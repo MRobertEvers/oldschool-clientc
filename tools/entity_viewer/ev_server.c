@@ -2399,7 +2399,11 @@ compare_models(
 
     EV_CMP_OPT("face_colors", face_colors, a->face_count);
     EV_CMP_OPT("face_alphas", face_alphas, a->face_count);
-    EV_CMP_OPT("face_infos", face_infos, a->face_count);
+    EV_CMP("face_infos presence", (a->face_infos.words == NULL) == (b->face_infos.words == NULL));
+    for( int i = 0; i < a->face_count; i++ )
+        EV_CMP(
+            "face_infos",
+            ToriDraw_FaceInfosTypeAt(a->face_infos, i) == ToriDraw_FaceInfosTypeAt(b->face_infos, i));
     EV_CMP_OPT("face_textures", face_textures, a->face_count);
     EV_CMP_OPT("face_priorities", face_priorities, (a->face_count + 1) / 2);
     EV_CMP_OPT("face_colors_a", face_colors_a, a->face_count);

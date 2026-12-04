@@ -208,6 +208,19 @@ ToriDraw_WireGetArray(
 /* ---- models ------------------------------------------------------------------ */
 
 /*
+ * A model's face types: count, flags, then the words (or none). Read back as
+ * words of its own -- a part carries no sharing; the store re-shares a clone's
+ * words with its template on arrival (ToriDraw_SharedFacesStoreLend).
+ */
+void
+ToriDraw_WireFaceInfosPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_FaceInfos fi);
+
+struct ToriDraw_FaceInfos
+ToriDraw_WireFaceInfosGet(struct ToriDraw_WireIn* in);
+
+/*
  * A whole ToriDraw_Model as it stands, every array it holds (the geometry, the
  * bind pose, normals, bones, animaya). The geometry read back is the model's
  * own (kind MODEL), its arrays one allocation each -- except a model that was

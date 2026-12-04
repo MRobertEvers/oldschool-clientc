@@ -25,6 +25,7 @@
 #include "toridraw_hsl16.c"
 #include "toridraw_intrusive_list.c"
 #include "toridraw_light_model.c"
+#include "toridraw_face_infos.c"
 #include "toridraw_lighting.c"
 #include "toridraw_map.c"
 #include "toridraw_math.c"

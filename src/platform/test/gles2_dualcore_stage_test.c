@@ -106,13 +106,12 @@ make_model(bool translucent, bool hide_some)
     model->face_colors_a = calloc(MODEL_FACES, sizeof(hsl16_t));
     model->face_colors_b = calloc(MODEL_FACES, sizeof(hsl16_t));
     model->face_colors_c = calloc(MODEL_FACES, sizeof(hsl16_t));
-    model->face_infos = calloc(MODEL_FACES, sizeof(int));
+    model->face_infos = ToriDraw_FaceInfosZero(MODEL_FACES);
     if( translucent )
         model->face_alphas = calloc(MODEL_FACES, sizeof(alphaint_t));
     assert(model->vertices_x && model->vertices_y && model->vertices_z);
     assert(model->face_indices_a && model->face_indices_b && model->face_indices_c);
     assert(model->face_colors_a && model->face_colors_b && model->face_colors_c);
-    assert(model->face_infos);
 
     for( i = 0; i < MODEL_VERTICES; i++ )
     {
@@ -135,7 +134,6 @@ make_model(bool translucent, bool hide_some)
         model->face_colors_a[i] = (hsl16_t)rng_range(1, 0x7FFE);
         model->face_colors_b[i] = (hsl16_t)rng_range(1, 0x7FFE);
         model->face_colors_c[i] = (hsl16_t)rng_range(1, 0x7FFE);
-        model->face_infos[i] = 0;
         if( hide_some && (i % 7) == 3 )
             model->face_colors_c[i] = TORIDRAWHSL16_HIDDEN;
         if( translucent && (i % 4) == 1 )

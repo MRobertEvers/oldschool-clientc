@@ -3,6 +3,7 @@
 
 #include "impl/projection/projection.scalar_reference.h"
 #include "graphics/zdepth.h"
+#include "toridraw_face_infos.h"
 #include "toridraw_intrusive_list.h"
 #include "toridraw_texture_mapping.h"
 
@@ -308,7 +309,10 @@ struct ToriDraw_Model
     faceint_t* face_textures;
 
     alphaint_t* face_alphas;
-    int* face_infos;
+    /* Per-face render types, two bits a face, possibly the clone template's
+     * (TORIDRAW_FACEINFOS_SHARED). count == face_count whenever words is set.
+     * @see toridraw_face_infos.h */
+    struct ToriDraw_FaceInfos face_infos;
     /** Two 4-bit priorities per byte (low nibble = even face index). Values 0–12. */
     uint8_t* face_priorities;
     /** Per-face depth bias, or NULL: the rev-241 depth buffer takes twice it

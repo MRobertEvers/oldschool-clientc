@@ -217,7 +217,9 @@ struct ToriDraw_SharedFaces
     hsl16_t* template_face_colors_a;
     hsl16_t* template_face_colors_b;
     hsl16_t* template_face_colors_c;
-    int* template_face_infos;
+    /* Owned by the set. Clones point at these words
+     * (TORIDRAW_FACEINFOS_SHARED) until a seam hide makes their own. */
+    struct ToriDraw_FaceInfos template_face_infos;
     bool has_template;
 
     /* Bookkeeping. The store this set belongs to, so a release can unlink
@@ -291,6 +293,19 @@ shared_faces_dup(
     assert(dst);
     memcpy(dst, src, (size_t)count * elem_size);
     return dst;
+}
+
+/* Do two face-type sets describe the same `face_count` faces the same way?
+ * Absent words are all type 0 whatever count they were left with. */
+static bool
+shared_faces_infos_same(
+    struct ToriDraw_FaceInfos a,
+    struct ToriDraw_FaceInfos b,
+    int face_count)
+{
+    a.count = (uint32_t)face_count;
+    b.count = (uint32_t)face_count;
+    return ToriDraw_FaceInfosEqual(a, b);
 }
 
 static struct ToriDraw_SharedFaces*
@@ -411,8 +426,7 @@ ToriDraw_SharedFacesStoreBorrow(
             shared_faces_dup(lent->base.face_colors_b, lent->base.face_count, sizeof(hsl16_t));
         faces->template_face_colors_c =
             shared_faces_dup(lent->base.face_colors_c, lent->base.face_count, sizeof(hsl16_t));
-        faces->template_face_infos =
-            shared_faces_dup(lent->base.face_infos, lent->base.face_count, sizeof(int));
+        faces->template_face_infos = ToriDraw_FaceInfosCopy(lent->base.face_infos);
         /* Every array the clone must produce has to be present, or a clone
          * would hand out a model with a hole a fresh build would have filled. */
         faces->has_template = faces->template_vertices_x && faces->template_vertices_y &&
@@ -511,7 +525,6 @@ ToriDraw_SharedFacesStoreClone(
             shared_faces_carve_bytes(faces->template_vertices_x, vc, sizeof(vertexint_t), va) +
             shared_faces_carve_bytes(faces->template_vertices_y, vc, sizeof(vertexint_t), va) +
             shared_faces_carve_bytes(faces->template_vertices_z, vc, sizeof(vertexint_t), va) +
-            (fc > 0 ? (size_t)fc * sizeof(int) : 0) +
             shared_faces_carve_bytes(faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u) +
             shared_faces_carve_bytes(faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u) +
             shared_faces_carve_bytes(faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
@@ -524,21 +537,11 @@ ToriDraw_SharedFacesStoreClone(
         lent->base.vertices_x = shared_faces_carve(&at, faces->template_vertices_x, vc, sizeof(vertexint_t), va);
         lent->base.vertices_y = shared_faces_carve(&at, faces->template_vertices_y, vc, sizeof(vertexint_t), va);
         lent->base.vertices_z = shared_faces_carve(&at, faces->template_vertices_z, vc, sizeof(vertexint_t), va);
-        /* face_infos always: a template without any reads as all-zero infos,
-         * and a block's arrays may never be allocated later
-         * (ToriDraw_Model::arrays_block) -- sharelight's seam hiding fills
-         * this one in on its first merged face. */
-        if( fc > 0 )
-        {
-            lent->base.face_infos = (int*)at;
-            if( faces->template_face_infos )
-                memcpy(at, faces->template_face_infos, (size_t)fc * sizeof(int));
-            else
-                memset(at, 0, (size_t)fc * sizeof(int));
-            at += (size_t)fc * sizeof(int);
-        }
-        else
-            lent->base.face_infos = NULL;
+        /* face_infos is not in the block: the clone shares the template's
+         * words (or has none), and sharelight's seam hiding makes its own
+         * with ToriDraw_FaceInfosMakeOwn on the first merged face. */
+        lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
+        lent->base.face_infos.count = (uint32_t)fc;
         lent->base.face_colors_a = shared_faces_carve(&at, faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u);
         lent->base.face_colors_b = shared_faces_carve(&at, faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u);
         lent->base.face_colors_c = shared_faces_carve(&at, faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
@@ -609,7 +612,7 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
     TORIDRAW_FREE(faces->template_face_colors_a);
     TORIDRAW_FREE(faces->template_face_colors_b);
     TORIDRAW_FREE(faces->template_face_colors_c);
-    TORIDRAW_FREE(faces->template_face_infos);
+    ToriDraw_FaceInfosFree(&faces->template_face_infos);
     TORIDRAW_FREE(faces->template_cold);
 
 #define TORIDRAW_SHARED_FACES_FREE(field) TORIDRAW_FREE(faces->field);
@@ -676,7 +679,7 @@ ToriDraw_WireSharedFacesPut(
         memcpy(&head, &faces->template_model, sizeof(head));
         head.vertices_x = head.vertices_y = head.vertices_z = NULL;
         head.face_colors_a = head.face_colors_b = head.face_colors_c = NULL;
-        head.face_infos = NULL;
+        head.face_infos = ToriDraw_FaceInfosZero(0);
         head.cold = NULL;
         head.arrays_block = NULL;
 #define SHARED_FACES_HEAD_CLEAR(field) head.field = NULL;
@@ -694,7 +697,8 @@ ToriDraw_WireSharedFacesPut(
         ToriDraw_WirePutArray(out, faces->template_face_colors_a, (size_t)fc * sizeof(hsl16_t));
         ToriDraw_WirePutArray(out, faces->template_face_colors_b, (size_t)fc * sizeof(hsl16_t));
         ToriDraw_WirePutArray(out, faces->template_face_colors_c, (size_t)fc * sizeof(hsl16_t));
-        ToriDraw_WirePutArray(out, faces->template_face_infos, (size_t)fc * sizeof(int));
+        ToriDraw_WireFaceInfosPut(out, faces->template_face_infos);
+        (void)fc;
     }
     /* The placement record, or none: every pointer in it is NULL already. */
     ToriDraw_WirePutI32(out, faces->template_cold ? 1 : 0);
@@ -736,7 +740,8 @@ ToriDraw_WireSharedFacesGet(
         faces->template_face_colors_a = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
         faces->template_face_colors_b = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
         faces->template_face_colors_c = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(hsl16_t));
-        faces->template_face_infos = ToriDraw_WireGetArray(in, (size_t)fc * sizeof(int));
+        faces->template_face_infos = ToriDraw_WireFaceInfosGet(in);
+        assert(faces->template_face_infos.count == (uint32_t)fc);
         if( ToriDraw_WireGetI32(in) )
         {
             faces->template_cold = TORIDRAW_MALLOC(sizeof(*faces->template_cold));
@@ -761,7 +766,7 @@ ToriDraw_WireSharedFacesGet(
         TORIDRAW_FREE(faces->template_face_colors_a);
         TORIDRAW_FREE(faces->template_face_colors_b);
         TORIDRAW_FREE(faces->template_face_colors_c);
-        TORIDRAW_FREE(faces->template_face_infos);
+        ToriDraw_FaceInfosFree(&faces->template_face_infos);
         TORIDRAW_FREE(faces->template_cold);
         TORIDRAW_FREE(faces);
         return;
@@ -801,6 +806,16 @@ ToriDraw_SharedFacesStoreLend(
     lent->base.field = faces->field;
     TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_LEND)
 #undef SHARED_FACES_LEND
+    /* A part carries no sharing: a placement whose types are still the
+     * template's (no seam hide wrote them) points at the template's words
+     * again rather than keeping the copy it arrived with. */
+    if( faces->has_template &&
+        shared_faces_infos_same(lent->base.face_infos, faces->template_face_infos, lent->base.face_count) )
+    {
+        ToriDraw_FaceInfosFree(&lent->base.face_infos);
+        lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
+        lent->base.face_infos.count = (uint32_t)lent->base.face_count;
+    }
     faces->lenders++;
     lent->faces = faces;
     return ToriDraw_ModelHandleLentFaces(lent);

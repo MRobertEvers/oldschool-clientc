@@ -83,7 +83,6 @@ struct Mesh
     hsl16_t ca[MAX_FACES];
     hsl16_t cb[MAX_FACES];
     hsl16_t cc[MAX_FACES];
-    int infos[MAX_FACES];
     faceint_t textures[MAX_FACES];
 };
 
@@ -101,7 +100,7 @@ mesh_init(struct Mesh* m)
     m->model.face_colors_a = m->ca;
     m->model.face_colors_b = m->cb;
     m->model.face_colors_c = m->cc;
-    m->model.face_infos = m->infos;
+    m->model.face_infos = ToriDraw_FaceInfosZero(MAX_FACES);
     m->model.has_bounds_cylinder = true;
 
     m->model.bounds_cylinder.radius = EXTENT * 2;
@@ -145,7 +144,6 @@ mesh_add_face(struct Mesh* m, int a, int b, int c, int texture_id, bool flat_sha
     m->ca[at] = TEX_SHADE;
     m->cb[at] = TEX_SHADE;
     m->cc[at] = flat_shaded ? TORIDRAWHSL16_FLAT : TEX_SHADE;
-    m->infos[at] = 0;
     m->textures[at] = (faceint_t)texture_id;
     m->model.face_count = at + 1;
     return at;

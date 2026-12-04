@@ -96,11 +96,11 @@ ToriDraw_BufCopy(
     X(texture_render_types)                                                                        \
     X(face_texture_coords)
 
-/** Every face array a model has: the lendable set plus the one that is always
- *  its own. The free path walks this; the loan walks the set above. */
-#define TORIDRAW_MODEL_FACE_FIELDS(X)                                                              \
-    TORIDRAW_SHARED_FACE_FIELDS(X)                                                                 \
-    X(face_infos)
+/** Every face array a model has: the lendable set. face_infos is not an
+ *  array but a ToriDraw_FaceInfos, freed by ToriDraw_FaceInfosFree (which
+ *  leaves a clone's shared words to their template). The free path walks
+ *  this; the loan walks the same set. */
+#define TORIDRAW_MODEL_FACE_FIELDS(X) TORIDRAW_SHARED_FACE_FIELDS(X)
 
 static inline struct ToriDraw_Model*
 ToriDraw_ModelNew(
@@ -113,7 +113,24 @@ ToriDraw_ModelNew(
     model->flags = flags;
     model->vertex_count = vertex_count;
     model->face_count = face_count;
+    model->face_infos = ToriDraw_FaceInfosZero(face_count);
     return model;
+}
+
+/*
+ * Before writing a face type into `model`: its own words, sized to its faces.
+ * Shared words (a clone's, the template's) are copied; absent ones are made
+ * zeroed. The allocation is the calling scope's (a placed model's: the
+ * world's arena).
+ */
+static inline void
+ToriDraw_ModelFaceInfosMakeOwn(struct ToriDraw_Model* model)
+{
+    assert(model);
+    if( !model->face_infos.words )
+        model->face_infos.count = (uint32_t)model->face_count;
+    assert(model->face_infos.count == (uint32_t)model->face_count);
+    ToriDraw_FaceInfosMakeOwn(&model->face_infos);
 }
 
 /* Read the environment switches the model paths cache, on the thread that may

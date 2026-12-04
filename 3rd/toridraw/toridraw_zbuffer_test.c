@@ -124,7 +124,6 @@ struct Mesh
     hsl16_t cb[MAX_FACES];
     hsl16_t cc[MAX_FACES];
     alphaint_t alpha[MAX_FACES];
-    int infos[MAX_FACES];
     uint8_t priorities[MAX_FACES];
 };
 
@@ -142,7 +141,7 @@ mesh_init(struct Mesh* m)
     m->model.face_colors_a = m->ca;
     m->model.face_colors_b = m->cb;
     m->model.face_colors_c = m->cc;
-    m->model.face_infos = m->infos;
+    m->model.face_infos = ToriDraw_FaceInfosZero(MAX_FACES);
     m->model.has_bounds_cylinder = true;
 
     /* A sphere about the origin that contains every vertex any test builds, so
@@ -198,7 +197,6 @@ mesh_add_face(struct Mesh* m, int a, int b, int c, int hsl, int face_alpha)
     m->cb[at] = (hsl16_t)hsl;
     m->cc[at] = TORIDRAWHSL16_FLAT;
     m->alpha[at] = (alphaint_t)face_alpha;
-    m->infos[at] = 0;
     m->model.face_count = at + 1;
     return at;
 }

@@ -176,19 +176,6 @@ slh_reserve(
     }
 }
 
-static int*
-ToriDraw_ModelFaceInfosEnsureZero(struct ToriDraw_Model* model)
-{
-    assert(model);
-    if( !model->face_infos && model->face_count > 0 )
-    {
-        /* lib:toridraw: the scene model's own array; ToriDraw_ModelFree frees it. */
-        model->face_infos = TORIDRAW_CALLOC((size_t)model->face_count, sizeof(int));
-        assert(model->face_infos);
-    }
-    return model->face_infos;
-}
-
 /**
  * Hide the seam: every face whose three corners all landed on the neighbour
  * stops being drawn, because the neighbour's own face is there instead.
@@ -208,7 +195,7 @@ hide_merged_faces(
     faceint_t const* fa;
     faceint_t const* fb;
     faceint_t const* fc;
-    int* infos;
+    bool own;
     int face;
 
     assert(model);
@@ -218,7 +205,7 @@ hide_merged_faces(
     fa = model->face_indices_a;
     fb = model->face_indices_b;
     fc = model->face_indices_c;
-    infos = NULL;
+    own = false;
 
     for( face = 0; face < face_count; face++ )
     {
@@ -227,12 +214,15 @@ hide_merged_faces(
             vertex_merge_index[fc[face]] != g_merge_index )
             continue;
 
-        if( !infos )
+        /* A clone shares its template's words until here: the first seam
+         * face makes them this placement's own (the scope is the world's
+         * arena), and every later write lands in them. */
+        if( !own )
         {
-            infos = ToriDraw_ModelFaceInfosEnsureZero(model);
-            assert(infos);
+            ToriDraw_ModelFaceInfosMakeOwn(model);
+            own = true;
         }
-        infos[face] = 2;
+        ToriDraw_FaceInfosSet(&model->face_infos, face, 2);
     }
 }
 

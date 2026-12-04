@@ -328,7 +328,7 @@ model_hash(
     for( int f = 0; f < m->face_count; f++ )
     {
         /* A NULL face_infos and an all-zero one draw the same. */
-        int info = m->face_infos ? m->face_infos[f] : 0;
+        int info = ToriDraw_FaceInfosTypeAt(m->face_infos, f);
         hash = fnv(hash, &info, sizeof(info));
     }
     return hash;

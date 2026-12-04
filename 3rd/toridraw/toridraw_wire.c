@@ -51,8 +51,37 @@ ToriDraw_WireGetArray(
     X(textured_m_coordinate, (size_t)(m)->textured_face_count * sizeof(faceint_t), 1)              \
     X(textured_n_coordinate, (size_t)(m)->textured_face_count * sizeof(faceint_t), 1)              \
     X(texture_render_types, (size_t)(m)->textured_face_count * sizeof(uint8_t), 1)                 \
-    X(face_texture_coords, (size_t)(m)->face_count * sizeof(faceint_t), 1)                         \
-    X(face_infos, (size_t)(m)->face_count * sizeof(int), 0)
+    X(face_texture_coords, (size_t)(m)->face_count * sizeof(faceint_t), 1)
+
+/* face_infos travels after these, on its own (ToriDraw_WireFaceInfosPut):
+ * it is never in a carved block. */
+
+void
+ToriDraw_WireFaceInfosPut(
+    struct ToriDraw_WireOut* out,
+    struct ToriDraw_FaceInfos fi)
+{
+    assert(out);
+    ToriDraw_WirePutI32(out, (int32_t)fi.count);
+    ToriDraw_WirePutI32(out, (int32_t)(fi.flags & TORIDRAW_FACEINFOS_ANY_MASK));
+    ToriDraw_WirePutArray(
+        out, fi.words, (size_t)ToriDraw_FaceInfosWordCount(fi.count) * sizeof(uint32_t));
+}
+
+struct ToriDraw_FaceInfos
+ToriDraw_WireFaceInfosGet(struct ToriDraw_WireIn* in)
+{
+    struct ToriDraw_FaceInfos fi;
+
+    assert(in);
+    fi.count = (uint32_t)ToriDraw_WireGetI32(in);
+    fi.flags = (uint32_t)ToriDraw_WireGetI32(in);
+    fi.words = ToriDraw_WireGetArray(
+        in, (size_t)ToriDraw_FaceInfosWordCount(fi.count) * sizeof(uint32_t));
+    if( !fi.words )
+        fi.flags = 0;
+    return fi;
+}
 
 /* The arrays arrays_block covers when a model was carved: all of the above
  * (ToriDraw_ModelFree_arrays frees the block instead of any of them). The
@@ -227,6 +256,7 @@ td_wire_model_put(
 #define TD_WIRE_CLEAR(field, bytes, face) head.field = NULL;
         TD_WIRE_ARRAYS(TD_WIRE_CLEAR, m)
 #undef TD_WIRE_CLEAR
+        head.face_infos = ToriDraw_FaceInfosZero(0);
         head.cold = NULL;
         /* Only a whole model travels carved; a lent placement's private half
          * travels as separate arrays whatever its sender packed it in, and
@@ -239,6 +269,7 @@ td_wire_model_put(
         ToriDraw_WirePutArray(out, m->field, (bytes));
     TD_WIRE_ARRAYS(TD_WIRE_PUT, m)
 #undef TD_WIRE_PUT
+    ToriDraw_WireFaceInfosPut(out, m->face_infos);
     ToriDraw_WirePutI32(out, m->cold ? 1 : 0);
     if( m->cold )
     {
@@ -336,6 +367,7 @@ td_wire_model_get(
         m->field = NULL;
     TD_WIRE_ARRAYS(TD_WIRE_GET, m)
 #undef TD_WIRE_GET
+    m->face_infos = ToriDraw_WireFaceInfosGet(in);
     m->cold = NULL;
     if( ToriDraw_WireGetI32(in) )
     {

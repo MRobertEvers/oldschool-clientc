@@ -543,6 +543,9 @@ ToriDraw_ModelFree_arrays(struct ToriDraw_Model* m)
         TORIDRAW_MODEL_FACE_FIELDS(TORIDRAW_FACE_FREE)
 #undef TORIDRAW_FACE_FREE
     }
+    /* Never in the block: owned words are their own allocation, shared ones
+     * the template's. */
+    ToriDraw_FaceInfosFree(&m->face_infos);
 
     if( m->cold )
     {
@@ -682,13 +685,13 @@ ToriDraw_ModelAssertPnmTextureInvariant(struct ToriDraw_Model const* model)
 static int
 ToriDraw_ModelNeedsFaceNormals(struct ToriDraw_Model* model)
 {
-    const int* fi = model->face_infos;
-    if( !fi )
+    struct ToriDraw_FaceInfos const fi = model->face_infos;
+    if( !fi.words || !(fi.flags & TORIDRAW_FACEINFOS_ANY_FLAT) )
         return 0;
     int fc = model->face_count;
     for( int i = 0; i < fc; i++ )
     {
-        if( (fi[i] == 1) )
+        if( ToriDraw_FaceInfosType(fi, i) == 1 )
             return 1;
     }
     return 0;

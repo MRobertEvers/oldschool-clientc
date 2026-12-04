@@ -185,7 +185,8 @@ toridraw_model_from_torirs(
     TORIDRAW_MODEL_COPY(dst, face_colors, src->face_colors, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_alphas, src->face_alphas, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_z_offsets, src->face_z_offsets, src->face_count);
-    TORIDRAW_MODEL_COPY(dst, face_infos, src->face_infos, src->face_count);
+    if( src->face_infos && src->face_count > 0 )
+        dst->face_infos = ToriDraw_FaceInfosPack(src->face_infos, src->face_count);
     TORIDRAW_MODEL_COPY(dst, face_textures, src->face_textures, src->face_count);
     TORIDRAW_MODEL_COPY(
         dst, textured_p_coordinate, src->textured_p_coordinate, src->textured_face_count);

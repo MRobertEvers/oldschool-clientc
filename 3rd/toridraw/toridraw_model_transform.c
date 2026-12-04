@@ -149,7 +149,9 @@ ToriDraw_ModelMoveArrays(
     MODEL_MOVE(face_colors);
     MODEL_MOVE(face_textures);
     MODEL_MOVE(face_alphas);
-    MODEL_MOVE(face_infos);
+    /* Not an array: the whole view moves, owned or shared. */
+    dst->face_infos = src->face_infos;
+    src->face_infos = ToriDraw_FaceInfosZero(0);
     MODEL_MOVE(face_priorities);
     MODEL_MOVE(face_z_offsets);
     MODEL_MOVE(face_texture_coords);
@@ -240,7 +242,7 @@ ToriDraw_ModelHeapBytes(const struct ToriDraw_Model* model)
     BYTES_IF(face_textures, model->face_count, faceint_t)
     BYTES_IF(face_alphas, model->face_count, alphaint_t)
     BYTES_IF(face_z_offsets, model->face_count, int8_t)
-    BYTES_IF(face_infos, model->face_count, int)
+    total += ToriDraw_FaceInfosOwnedBytes(model->face_infos);
     BYTES_IF(face_texture_coords, model->face_count, faceint_t)
 
     BYTES_IF(textured_p_coordinate, model->textured_face_count, faceint_t)
@@ -414,11 +416,7 @@ ToriDraw_ModelCopy(const struct ToriDraw_Model* src)
         src->textured_face_count,
         uint8_t);
 
-    if( src->face_infos && src->face_count > 0 )
-    {
-        dst->face_infos = (int*)TORIDRAW_MALLOC((size_t)src->face_count * sizeof(int));
-        memcpy(dst->face_infos, src->face_infos, (size_t)src->face_count * sizeof(int));
-    }
+    dst->face_infos = ToriDraw_FaceInfosCopy(src->face_infos);
 
     if( src->face_priorities && src->face_count > 0 )
     {
@@ -503,7 +501,6 @@ ToriDraw_ModelNewMerge(
     bool has_face_textures = false;
     bool has_face_alphas = false;
     bool has_face_z_offsets = false;
-    bool has_face_infos = false;
     bool has_face_priorities = false;
     bool has_tex_coords = false;
     bool has_textured_coords = false;
@@ -526,8 +523,6 @@ ToriDraw_ModelNewMerge(
             has_face_alphas = true;
         if( m->face_z_offsets )
             has_face_z_offsets = true;
-        if( m->face_infos )
-            has_face_infos = true;
         /* A source with a uniform model_priority needs the merged array too: without it its faces
          * fall to priority 0 and the depth sort interleaves parts that must stay layered (the
          * classic case is a loc whose base and body are separate models). */
@@ -607,8 +602,10 @@ ToriDraw_ModelNewMerge(
             out->face_z_offsets = (int8_t*)TORIDRAW_CALLOC((size_t)total_faces, sizeof(int8_t));
             assert(out->face_z_offsets);
         }
-        if( has_face_infos )
-            out->face_infos = (int*)TORIDRAW_CALLOC((size_t)total_faces, sizeof(int));
+        /* Zero faces until a source with types copies its own in
+         * (ToriDraw_FaceInfosCopyInto below); a merge of type-0-only sources
+         * keeps no words at all. */
+        out->face_infos = ToriDraw_FaceInfosZero(total_faces);
         if( has_face_priorities )
             out->face_priorities =
                 (uint8_t*)TORIDRAW_CALLOC(ToriDraw_FacePrioritiesByteCount(total_faces), 1);
@@ -687,6 +684,7 @@ ToriDraw_ModelNewMerge(
             }
         }
 
+        ToriDraw_FaceInfosCopyInto(&out->face_infos, face_off, m->face_infos);
         for( int f = 0; f < m->face_count; f++ )
         {
             int dst = face_off + f;
@@ -708,8 +706,6 @@ ToriDraw_ModelNewMerge(
                 out->face_alphas[dst] = m->face_alphas[f];
             if( out->face_z_offsets && m->face_z_offsets )
                 out->face_z_offsets[dst] = m->face_z_offsets[f];
-            if( out->face_infos && m->face_infos )
-                out->face_infos[dst] = m->face_infos[f];
             if( out->face_priorities )
                 ToriDraw_SetFacePriority(
                     out->face_priorities,

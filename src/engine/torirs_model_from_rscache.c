@@ -274,11 +274,9 @@ torirs_model_move_from_rscache(
 
     if( src->face_infos && fc > 0 )
     {
-        dst->face_infos = ToriMem_Alloc(ToriMem_Assets(), (size_t)fc * sizeof(int));
-        assert(dst->face_infos);
-        for( int i = 0; i < fc; i++ )
-            dst->face_infos[i] = (int)src->face_infos[i];
-        RSCACHE_FREE(src->face_infos);
+        /* Kept as the cache's byte; packed when a ToriDraw_Model is made. */
+        dst->face_infos = ToriMem_TakeFromRSCache(
+            ToriMem_Assets(), src->face_infos, (size_t)fc * sizeof(*src->face_infos));
         src->face_infos = NULL;
     }
 

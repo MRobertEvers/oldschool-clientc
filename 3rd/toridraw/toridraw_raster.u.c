@@ -45,7 +45,13 @@ struct ToriDrawModelRasterContext
 {
     uint32_t bench_flag;
     toripixel_t* pixel_buffer;
-    int* face_infos;
+    /* The model's face types, for the debug histogram; the face loop reads
+     * only hidden_words. */
+    struct ToriDraw_FaceInfos face_infos;
+    /* Resolved once per model (ToriDraw_FaceInfosHiddenWords): NULL when no
+     * face can be hidden, which is the common case and costs the loop no
+     * read at all. */
+    const uint32_t* hidden_words;
     faceint_t* face_indices_a;
     faceint_t* face_indices_b;
     faceint_t* face_indices_c;
@@ -532,7 +538,6 @@ ToriDraw_RasterModelFaceKernel(
 {
     TORIDRAW_DBG_RASTER_LOCAL(ctx)
     struct ToriDraw_RasterFaceSD prepared;
-    int raw_type;
     int color_a;
     int color_b;
     int color_c;
@@ -540,9 +545,9 @@ ToriDraw_RasterModelFaceKernel(
 
     assert(face >= 0 && face < ctx->num_faces);
 
-    raw_type = ctx->face_infos ? ctx->face_infos[face] : 0;
-    TORIDRAW_DBG_RASTER_TYPE(dbg, raw_type);
-    if( raw_type == 2 || raw_type < 0 || raw_type > 3 )
+    TORIDRAW_DBG_RASTER_TYPE(dbg, ToriDraw_FaceInfosTypeAt(ctx->face_infos, face));
+    /* Types are clamped at pack time: 2 is the only one a kernel drops. */
+    if( ctx->hidden_words && ToriDraw_FaceInfosWordsHidden(ctx->hidden_words, face) )
     {
         TORIDRAW_DBG_RASTER_BUMP(dbg, skipped_type);
         return;
@@ -779,6 +784,7 @@ context_from_handle(
         struct ToriDraw_Model* m = model_as_full(hnd);
         ctx->num_faces = m->face_count;
         ctx->face_infos = m->face_infos;
+        ctx->hidden_words = ToriDraw_FaceInfosHiddenWords(m->face_infos);
         ctx->face_indices_a = m->face_indices_a;
         ctx->face_indices_b = m->face_indices_b;
         ctx->face_indices_c = m->face_indices_c;

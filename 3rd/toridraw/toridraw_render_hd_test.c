@@ -87,7 +87,7 @@ build_model(int with_alpha_on_last_quad)
     m->face_colors_a = (hsl16_t*)calloc(FACES, sizeof(hsl16_t));
     m->face_colors_b = (hsl16_t*)calloc(FACES, sizeof(hsl16_t));
     m->face_colors_c = (hsl16_t*)calloc(FACES, sizeof(hsl16_t));
-    m->face_infos = (int*)calloc(FACES, sizeof(int));
+    m->face_infos = ToriDraw_FaceInfosZero(FACES);
     m->face_textures = (faceint_t*)calloc(FACES, sizeof(faceint_t));
     m->face_texture_coords = (faceint_t*)calloc(FACES, sizeof(faceint_t));
     m->face_alphas = (alphaint_t*)calloc(FACES, sizeof(alphaint_t));
@@ -131,7 +131,6 @@ build_model(int with_alpha_on_last_quad)
             m->face_colors_a[f + k] = 90;
             m->face_colors_b[f + k] = 90;
             m->face_colors_c[f + k] = 90;
-            m->face_infos[f + k] = 0;
             m->face_textures[f + k] = (faceint_t)q; /* texture id == quad index */
             m->face_texture_coords[f + k] = (faceint_t)q;
             m->face_alphas[f + k] =
@@ -562,7 +561,7 @@ build_crossing_model(void)
     m->face_colors_a = (hsl16_t*)calloc(4, sizeof(hsl16_t));
     m->face_colors_b = (hsl16_t*)calloc(4, sizeof(hsl16_t));
     m->face_colors_c = (hsl16_t*)calloc(4, sizeof(hsl16_t));
-    m->face_infos = (int*)calloc(4, sizeof(int));
+    m->face_infos = ToriDraw_FaceInfosZero(4);
     m->face_textures = (faceint_t*)calloc(4, sizeof(faceint_t));
     m->face_texture_coords = (faceint_t*)calloc(4, sizeof(faceint_t));
 
@@ -761,7 +760,7 @@ build_foreign_frame_model(void)
     m->face_colors_a = (hsl16_t*)calloc(NF, sizeof(hsl16_t));
     m->face_colors_b = (hsl16_t*)calloc(NF, sizeof(hsl16_t));
     m->face_colors_c = (hsl16_t*)calloc(NF, sizeof(hsl16_t));
-    m->face_infos = (int*)calloc(NF, sizeof(int));
+    m->face_infos = ToriDraw_FaceInfosZero(NF);
     m->face_textures = (faceint_t*)calloc(NF, sizeof(faceint_t));
     m->face_texture_coords = (faceint_t*)calloc(NF, sizeof(faceint_t));
     m->face_alphas = (alphaint_t*)calloc(NF, sizeof(alphaint_t));

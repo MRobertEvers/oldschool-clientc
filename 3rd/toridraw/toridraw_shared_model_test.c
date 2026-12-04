@@ -51,8 +51,7 @@ make_placement(void)
     m->face_indices_b = calloc(TEST_FACE_COUNT, sizeof(*m->face_indices_b));
     m->face_indices_c = calloc(TEST_FACE_COUNT, sizeof(*m->face_indices_c));
     m->face_colors = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors));
-    m->face_infos = calloc(TEST_FACE_COUNT, sizeof(*m->face_infos));
-    CHECK(m->vertices_x && m->face_indices_a && m->face_infos);
+    CHECK(m->vertices_x && m->face_indices_a);
 
     for( int v = 0; v < 4; v++ )
         m->vertices_x[v] = (vertexint_t)(v * 64);
@@ -100,12 +99,13 @@ test_seam_hide_does_not_reach_the_sibling(void)
     CHECK(p1->face_indices_a == p2->face_indices_a);
     CHECK(p1->face_colors == p2->face_colors);
     CHECK(p1->vertices_x != p2->vertices_x);
-    CHECK(p1->face_infos != p2->face_infos);
 
     /* What the seam hide does. */
-    p2->face_infos[0] = 2;
-    CHECK(p2->face_infos[0] == 2);
-    CHECK(p1->face_infos[0] == 0);
+    ToriDraw_ModelFaceInfosMakeOwn(p2);
+    ToriDraw_FaceInfosSet(&p2->face_infos, 0, 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(p2->face_infos, 0) == 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(p1->face_infos, 0) == 0);
+    CHECK(p1->face_infos.words != p2->face_infos.words);
 
     ToriDraw_ModelHandleFree(h2);
     /* h1 is still a lender; the set goes only with the last one. */
@@ -130,8 +130,10 @@ test_single_lender_owns_its_face_infos(void)
     CHECK(ToriDraw_SharedFacesStoreCount(store) == 1);
 
     priv = ToriDraw_ModelLentFacesPrivate(h);
-    priv->face_infos[1] = 2;
-    CHECK(priv->face_infos[1] == 2);
+    ToriDraw_ModelFaceInfosMakeOwn(priv);
+    ToriDraw_FaceInfosSet(&priv->face_infos, 1, 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(priv->face_infos, 1) == 2);
+    CHECK(ToriDraw_FaceInfosAnyHidden(priv->face_infos));
     CHECK(priv->face_colors[1] == (hsl16_t)(0x4B40 + 1));
 
     ToriDraw_ModelHandleFree(h);
@@ -190,6 +192,7 @@ test_clone_vertex_arrays_are_aligned(void)
     struct ToriDraw_ModelHandle lender;
     struct ToriDraw_ModelHandle clone;
     struct ToriDraw_Model* c;
+    int types[3];
     int64_t const key = 77;
 
     CHECK(store);
@@ -203,7 +206,6 @@ test_clone_vertex_arrays_are_aligned(void)
     m->face_colors_a = calloc((size_t)fc, sizeof(*m->face_colors_a));
     m->face_colors_b = calloc((size_t)fc, sizeof(*m->face_colors_b));
     m->face_colors_c = calloc((size_t)fc, sizeof(*m->face_colors_c));
-    m->face_infos = calloc((size_t)fc, sizeof(*m->face_infos));
     CHECK(m->vertices_x);
     CHECK(m->face_colors_c);
     for( int v = 0; v < vc; v++ )
@@ -220,8 +222,10 @@ test_clone_vertex_arrays_are_aligned(void)
         m->face_colors_a[f] = (hsl16_t)(0x100 + f);
         m->face_colors_b[f] = (hsl16_t)(0x200 + f);
         m->face_colors_c[f] = (hsl16_t)(0x300 + f);
-        m->face_infos[f] = f;
+        types[f] = f;
     }
+    /* Anything past 3 is packed as 2, the way every kernel treated it. */
+    m->face_infos = ToriDraw_FaceInfosPackInts(types, fc);
 
     lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
     clone = ToriDraw_SharedFacesStoreClone(store, key);
@@ -232,14 +236,15 @@ test_clone_vertex_arrays_are_aligned(void)
     CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_x));
     CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_y));
     CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_z));
-    CHECK(((uintptr_t)c->face_infos & (sizeof(int) - 1u)) == 0);
+    CHECK(((uintptr_t)c->face_infos.words & (sizeof(uint32_t) - 1u)) == 0);
     CHECK(((uintptr_t)c->face_colors_a & (sizeof(hsl16_t) - 1u)) == 0);
 
     /* And still the template's bytes. */
     CHECK(c->vertices_x[4] == 256);
     CHECK(c->vertices_y[4] == -4);
     CHECK(c->vertices_z[4] == 12);
-    CHECK(c->face_infos[2] == 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(c->face_infos, 2) == 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(c->face_infos, 1) == 1);
     CHECK(c->face_colors_a[2] == 0x102);
     CHECK(c->face_colors_c[2] == 0x302);
 
@@ -249,6 +254,100 @@ test_clone_vertex_arrays_are_aligned(void)
     ToriDraw_SharedFacesStoreFree(store);
 }
 
+/*
+ * A clone points at its template's face types and owns none, until the seam
+ * hide writes one: then it gets its own words, and neither the template nor
+ * a sibling clone sees the write.
+ */
+static void
+test_clone_shares_face_infos_until_written(void)
+{
+    struct ToriDraw_SharedFacesStore* store = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_Model* m = make_placement();
+    struct ToriDraw_ModelHandle lender;
+    struct ToriDraw_ModelHandle h1;
+    struct ToriDraw_ModelHandle h2;
+    struct ToriDraw_Model* c1;
+    struct ToriDraw_Model* c2;
+    int types[TEST_FACE_COUNT] = { 0 };
+    int64_t const key = 4321;
+
+    CHECK(store);
+    m->face_colors_a = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_a));
+    m->face_colors_b = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_b));
+    m->face_colors_c = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_c));
+    types[1] = 1;
+    m->face_infos = ToriDraw_FaceInfosPackInts(types, TEST_FACE_COUNT);
+    CHECK(m->face_infos.words);
+    CHECK(!ToriDraw_FaceInfosAnyHidden(m->face_infos));
+
+    lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
+    h1 = ToriDraw_SharedFacesStoreClone(store, key);
+    h2 = ToriDraw_SharedFacesStoreClone(store, key);
+    CHECK(h1.kind == TORIDRAWMK_MODEL_LENT_FACES);
+    CHECK(h2.kind == TORIDRAWMK_MODEL_LENT_FACES);
+    c1 = ToriDraw_ModelLentFacesPrivate(h1);
+    c2 = ToriDraw_ModelLentFacesPrivate(h2);
+
+    /* Shared: the same words, owned by neither. */
+    CHECK(c1->face_infos.words == c2->face_infos.words);
+    CHECK(!ToriDraw_FaceInfosOwned(c1->face_infos));
+    CHECK(ToriDraw_FaceInfosOwnedBytes(c1->face_infos) == 0);
+    CHECK(ToriDraw_FaceInfosTypeAt(c1->face_infos, 1) == 1);
+
+    /* The seam hide on one clone. */
+    ToriDraw_ModelFaceInfosMakeOwn(c1);
+    ToriDraw_FaceInfosSet(&c1->face_infos, 0, 2);
+    CHECK(ToriDraw_FaceInfosOwned(c1->face_infos));
+    CHECK(c1->face_infos.words != c2->face_infos.words);
+    CHECK(ToriDraw_FaceInfosTypeAt(c1->face_infos, 0) == 2);
+    CHECK(ToriDraw_FaceInfosTypeAt(c1->face_infos, 1) == 1);
+    CHECK(ToriDraw_FaceInfosHiddenWords(c1->face_infos) != NULL);
+    CHECK(ToriDraw_FaceInfosTypeAt(c2->face_infos, 0) == 0);
+    CHECK(ToriDraw_FaceInfosHiddenWords(c2->face_infos) == NULL);
+    CHECK(ToriDraw_FaceInfosTypeAt(ToriDraw_ModelLentFacesPrivate(lender)->face_infos, 0) == 0);
+
+    ToriDraw_ModelHandleFree(h1);
+    ToriDraw_ModelHandleFree(h2);
+    ToriDraw_ModelHandleFree(lender);
+    CHECK(ToriDraw_SharedFacesStoreCount(store) == 0);
+    ToriDraw_SharedFacesStoreFree(store);
+}
+
+/* Packing clamps, and the word mask names exactly the hidden faces. */
+static void
+test_face_infos_pack_and_hidden_mask(void)
+{
+    uint8_t bytes[20] = { 0 };
+    struct ToriDraw_FaceInfos fi;
+    uint32_t mask;
+
+    CHECK(ToriDraw_FaceInfosPack(bytes, 20).words == NULL);
+    bytes[0] = 1;
+    bytes[3] = 2;
+    bytes[5] = 3;
+    bytes[15] = 200; /* outside 0..3: dropped like a 2 */
+    bytes[17] = 2;
+    fi = ToriDraw_FaceInfosPack(bytes, 20);
+    CHECK(fi.words);
+    CHECK(fi.count == 20);
+    CHECK(fi.flags & TORIDRAW_FACEINFOS_ANY_FLAT);
+    CHECK(fi.flags & TORIDRAW_FACEINFOS_ANY_HIDDEN);
+    CHECK(fi.flags & TORIDRAW_FACEINFOS_ANY_TYPE3);
+    CHECK(ToriDraw_FaceInfosType(fi, 0) == 1);
+    CHECK(ToriDraw_FaceInfosType(fi, 5) == 3);
+    CHECK(ToriDraw_FaceInfosType(fi, 15) == 2);
+    CHECK(ToriDraw_FaceInfosType(fi, 19) == 0);
+    mask = TORIDRAW_FACEINFOS_HIDDEN_MASK(ToriDraw_FaceInfosWord(fi, 0));
+    CHECK(mask == ((1u << (3 * 2 + 1)) | (1u << (15 * 2 + 1))));
+    mask = TORIDRAW_FACEINFOS_HIDDEN_MASK(ToriDraw_FaceInfosWord(fi, 1));
+    CHECK(mask == (1u << (1 * 2 + 1)));
+    CHECK(ToriDraw_FaceInfosWordsHidden(fi.words, 17));
+    CHECK(!ToriDraw_FaceInfosWordsHidden(fi.words, 5));
+    ToriDraw_FaceInfosFree(&fi);
+    CHECK(fi.words == NULL);
+}
+
 int
 main(void)
 {
@@ -256,6 +355,8 @@ main(void)
     test_single_lender_owns_its_face_infos();
     test_acquire_hands_back_a_shared_handle();
     test_clone_vertex_arrays_are_aligned();
+    test_clone_shares_face_infos_until_written();
+    test_face_infos_pack_and_hidden_mask();
 
     if( g_fail )
     {

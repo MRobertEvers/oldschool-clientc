@@ -60,7 +60,6 @@ struct SDFixture
     hsl16_t shade_b[SD_FACE_COUNT];
     hsl16_t shade_c[SD_FACE_COUNT];
     alphaint_t alpha[SD_FACE_COUNT];
-    int face_info[SD_FACE_COUNT];
     faceint_t texture[SD_FACE_COUNT];
 };
 
@@ -205,7 +204,7 @@ sd_fixture_init(struct SDFixture* fixture)
     fixture->model.face_colors_b = fixture->shade_b;
     fixture->model.face_colors_c = fixture->shade_c;
     fixture->model.face_alphas = fixture->alpha;
-    fixture->model.face_infos = fixture->face_info;
+    fixture->model.face_infos = ToriDraw_FaceInfosZero(SD_FACE_COUNT);
     fixture->model.face_textures = fixture->texture;
     fixture->model.textured_face_count = 1;
 
@@ -822,7 +821,6 @@ struct HDFixture
     hsl16_t shade_c[HD_FACE_COUNT];
     hsl16_t authored_color[HD_FACE_COUNT];
     alphaint_t alpha[HD_FACE_COUNT];
-    int face_info[HD_FACE_COUNT];
     faceint_t texture[HD_FACE_COUNT];
     faceint_t texture_coord[HD_FACE_COUNT];
     uint8_t render_type[HD_TEXTURE_COUNT];
@@ -852,7 +850,7 @@ hd_fixture_init(struct HDFixture* fixture)
     model->face_colors_c = fixture->shade_c;
     model->face_colors = fixture->authored_color;
     model->face_alphas = fixture->alpha;
-    model->face_infos = fixture->face_info;
+    model->face_infos = ToriDraw_FaceInfosZero(HD_FACE_COUNT);
     model->face_textures = fixture->texture;
     model->face_texture_coords = fixture->texture_coord;
     model->textured_face_count = HD_TEXTURE_COUNT;

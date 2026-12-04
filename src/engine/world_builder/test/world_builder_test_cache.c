@@ -494,7 +494,7 @@ test_world_builder_cache_render(void)
 
     TEST_ASSERT(builder->paint->painter != NULL, "rebuild allocated painter");
     TEST_ASSERT(
-        world->entities.terrain.active_count > 0 || world->entities.scenery.active_count > 0,
+        World_TerrainCount(world) > 0 || world->entities.scenery.active_count > 0,
         "rebuild produced terrain or scenery elements");
 
     strip_scene_face_textures(scene);
@@ -751,8 +751,8 @@ wb_fold_model(
                 ((unsigned long long)(uint16_t)dm->face_colors_a[f] << 32) ^
                     ((unsigned long long)(uint16_t)dm->face_colors_b[f] << 16) ^
                     (unsigned long long)(uint16_t)dm->face_colors_c[f]);
-        if( dm->face_infos )
-            h = wb_fold(h, (unsigned long long)(uint32_t)dm->face_infos[f]);
+        /* Absent words and all-zero ones draw the same. */
+        h = wb_fold(h, (unsigned long long)(uint32_t)ToriDraw_FaceInfosTypeAt(dm->face_infos, f));
     }
     return h;
 }

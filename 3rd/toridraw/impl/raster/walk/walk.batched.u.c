@@ -408,7 +408,6 @@ toridraw_raster_batch_classify(
     int face,
     struct ToriDraw_RasterBatchFace* out)
 {
-    int raw_type;
     int color_c;
     int alpha;
     int texture_id;
@@ -417,8 +416,7 @@ toridraw_raster_batch_classify(
     assert(out);
     assert(face >= 0 && face < ctx->num_faces);
 
-    raw_type = ctx->face_infos ? ctx->face_infos[face] : 0;
-    if( raw_type == 2 || raw_type < 0 || raw_type > 3 )
+    if( ctx->hidden_words && ToriDraw_FaceInfosWordsHidden(ctx->hidden_words, face) )
         return TORIDRAW_RASTER_BATCH_NONE;
 
     color_c = ctx->colors_c[face];
@@ -624,8 +622,7 @@ toridraw_raster_batch_face_is_drawn(
     struct ToriDrawModelRasterContext* ctx,
     int face)
 {
-    int raw_type = ctx->face_infos ? ctx->face_infos[face] : 0;
-    if( raw_type == 2 || raw_type < 0 || raw_type > 3 )
+    if( ctx->hidden_words && ToriDraw_FaceInfosWordsHidden(ctx->hidden_words, face) )
         return 0;
     if( ctx->colors_c[face] == TORIDRAWHSL16_HIDDEN )
         return 0;

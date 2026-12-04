@@ -352,6 +352,8 @@ struct hd_ctx
 {
     struct ToriDraw_Model* m;
     struct ToriDraw_ModelHD* hd;
+    /* ToriDraw_FaceInfosHiddenWords(m->face_infos), once per model. */
+    const uint32_t* hidden_words;
     struct ToriDraw_Scene* scene;
     toripixel_t* pixel_buffer;
     int stride;
@@ -861,8 +863,8 @@ hd_draw_face(
     struct ToriDraw_Model* m = ctx->m;
     struct ToriDraw_HDRenderStats* st = ctx->stats;
 
-    int raw_type = m->face_infos ? m->face_infos[face] : 0;
-    if( raw_type == 2 || raw_type < 0 || raw_type > 3 )
+    /* Types are clamped at pack time: 2 is the only one dropped. */
+    if( ctx->hidden_words && ToriDraw_FaceInfosWordsHidden(ctx->hidden_words, face) )
     {
         if( st )
             st->skipped_hidden++;
@@ -1100,6 +1102,7 @@ hd_ctx_setup(
 {
     memset(ctx, 0, sizeof(*ctx));
     ctx->m = model_as_full(hnd);
+    ctx->hidden_words = ToriDraw_FaceInfosHiddenWords(ctx->m->face_infos);
     ctx->hd = ToriDraw_ModelAsHD(hnd);
     ctx->scene = scene;
     ctx->materials = materials;

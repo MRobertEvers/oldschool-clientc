@@ -453,7 +453,7 @@ main(int argc, char** argv)
                 if( t != ids[i] )
                     continue;
                 total++;
-                int raw = model->face_infos ? model->face_infos[f] : 0;
+                int raw = ToriDraw_FaceInfosTypeAt(model->face_infos, f);
                 if( raw == 2 || raw < 0 || raw > 3 )
                     info2++;
                 if( !model->face_colors_a || !model->face_colors_c )

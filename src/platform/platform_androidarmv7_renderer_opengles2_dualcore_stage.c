@@ -454,7 +454,7 @@ GLES2DualCoreStage_ModelHasBlendedFaces(struct ToriDraw_ModelHandle handle)
         return false;
     for( face = 0; face < model->face_count; face++ )
     {
-        int const raw_type = model->face_infos ? model->face_infos[face] : 0;
+        int const raw_type = ToriDraw_FaceInfosTypeAt(model->face_infos, face);
         unsigned alpha;
         if( raw_type == 2 || raw_type < 0 || raw_type > 3 ||
             model->face_colors_c[face] == TORIDRAWHSL16_HIDDEN )

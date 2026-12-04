@@ -93,7 +93,9 @@ struct ToriRS_Model
     /* Per-face depth bias for the rev-241 depth buffer, or NULL
      * [class131.field1755]. RSCache_Model.face_z_offsets. */
     int8_t* face_z_offsets;
-    int* face_infos;
+    /* The cache's render-type byte per face, or NULL (all type 0). Packed to
+     * two bits a face when a ToriDraw_Model is made from this one. */
+    uint8_t* face_infos;
     uint8_t* face_priorities;
     /* Uniform priority for models that carry no per-face array (header priority != 255). Only
      * meaningful when merging: the merged model's faces inherit it, which is what keeps a loc's

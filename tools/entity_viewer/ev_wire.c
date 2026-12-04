@@ -122,7 +122,8 @@ ev_wire_write_model(
 
     PUT_OPT(out, m->face_colors, m->face_count, m->face_colors[i_]);
     PUT_OPT(out, m->face_alphas, m->face_count, m->face_alphas[i_]);
-    PUT_OPT(out, m->face_infos, m->face_count, m->face_infos[i_]);
+    /* Still an int a face on the wire: the viewer's format is unchanged. */
+    PUT_OPT(out, m->face_infos.words, m->face_count, ToriDraw_FaceInfosTypeAt(m->face_infos, i_));
     PUT_OPT(out, m->face_textures, m->face_count, m->face_textures[i_]);
     /* Two 4-bit priorities per byte, so the array is half as long as the rest. */
     PUT_OPT(out, m->face_priorities, (m->face_count + 1) / 2, m->face_priorities[i_]);
@@ -459,7 +460,14 @@ ev_wire_read_model(
 
     READ_OPT(&cur, m->face_colors, face_count, hsl16_t);
     READ_OPT(&cur, m->face_alphas, face_count, alphaint_t);
-    READ_OPT(&cur, m->face_infos, face_count, int);
+    {
+        int* infos_ = NULL;
+
+        READ_OPT(&cur, infos_, face_count, int);
+        m->face_infos = infos_ ? ToriDraw_FaceInfosPackInts(infos_, face_count)
+                               : ToriDraw_FaceInfosZero(face_count);
+        free(infos_);
+    }
     READ_OPT(&cur, m->face_textures, face_count, faceint_t);
     READ_OPT(&cur, m->face_priorities, (face_count + 1) / 2, uint8_t);
     READ_OPT(&cur, m->face_colors_a, face_count, hsl16_t);

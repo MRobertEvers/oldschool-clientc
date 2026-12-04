@@ -238,7 +238,7 @@ ToriDraw_ApplyLighting(
     const hsl16_t* face_colors_hsl16, // The flat color.
     alphaint_t* face_alphas,
     faceint_t* face_textures,
-    int* face_infos,
+    struct ToriDraw_FaceInfos face_infos,
     int light_ambient,
     int light_attenuation,
     int lightsrc_x,
@@ -274,11 +274,9 @@ ToriDraw_ApplyLighting(
         // 	public final ModelUnlit calculateNormals(int arg0, int arg1, int arg2, int arg3, int
         // arg4) {
 
-        int type = 0;
-        if( !face_infos )
-            type = 0;
-        else
-            type = face_infos[i];
+        /* Packed and clamped: anything the cache stored outside 0..3 is a
+         * 2 here, which hides the face exactly as the old catch-all did. */
+        int type = ToriDraw_FaceInfosTypeAt(face_infos, i);
 
         /* Cache alphas are transparency bytes (0 opaque … 255 hidden). The
          * reference stores them in an Int8Array, so raw 255/254 read back as

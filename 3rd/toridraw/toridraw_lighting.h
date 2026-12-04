@@ -30,7 +30,7 @@ ToriDraw_ApplyLighting(
     const hsl16_t* face_colors_hsl16,
     alphaint_t* face_alphas,
     faceint_t* face_textures,
-    int* face_infos,
+    struct ToriDraw_FaceInfos face_infos,
     int light_ambient,
     int light_attenuation,
     int lightsrc_x,

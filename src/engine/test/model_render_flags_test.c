@@ -96,7 +96,6 @@ struct Source
     gc_hsl16_t ca[MAX_FACES];
     gc_hsl16_t cb[MAX_FACES];
     gc_hsl16_t cc[MAX_FACES];
-    int infos[MAX_FACES];
     uint8_t priorities[(MAX_FACES + 1) / 2];
     struct ToriRS_BoundsCylinder bounds;
     /* Which faces belong to the emblem, by index into the model. */
@@ -118,7 +117,7 @@ source_init(struct Source* s)
     s->model.face_colors_a = s->ca;
     s->model.face_colors_b = s->cb;
     s->model.face_colors_c = s->cc;
-    s->model.face_infos = s->infos;
+    s->model.face_infos = NULL; /* every face type 0 */
     s->model.face_priorities = s->priorities;
     s->model.bounds_cylinder = &s->bounds;
 
@@ -172,7 +171,6 @@ source_add_face(struct Source* s, int a, int b, int c, int hsl, int prio)
     s->ca[at] = (gc_hsl16_t)hsl;
     s->cb[at] = (gc_hsl16_t)hsl;
     s->cc[at] = TORIDRAWHSL16_FLAT;
-    s->infos[at] = 0;
     s->model.face_count = at + 1;
     source_set_priority(s, at, prio);
     return at;

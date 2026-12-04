@@ -198,7 +198,7 @@ d3d9_world_face_pass(
         uint8_t alpha;
         if( !model || face >= (uint32_t)model->face_count )
             return D3D9_WORLD_FACE_SKIP;
-        raw_type = model->face_infos ? model->face_infos[face] : 0;
+        raw_type = ToriDraw_FaceInfosTypeAt(model->face_infos, face);
         if( raw_type == 2 || raw_type < 0 || raw_type > 3 ||
             model->face_colors_c[face] == TORIDRAWHSL16_HIDDEN )
             return D3D9_WORLD_FACE_SKIP;

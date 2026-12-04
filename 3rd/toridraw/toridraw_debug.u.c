@@ -2216,7 +2216,7 @@ toridraw_dbg_report_tex_mode(int face, int coord, unsigned int render_type)
             struct ToriDraw_RasterDebugFrame const dbg_frame_ = { \
                 (model_ptr),          (ctx)->num_faces,           (ctx)->num_vertices, \
                 (ctx)->ordered_faces, (ctx)->near_plane_z,        (int)(ctx)->allow_near_clip, \
-                (int)(ctx)->near_clipped, (ctx)->face_infos ? 1 : 0 \
+                (int)(ctx)->near_clipped, (ctx)->face_infos.words ? 1 : 0 \
             }; \
             toridraw_raster_debug_print((ctx)->raster_debug, &dbg_frame_); \
         } \

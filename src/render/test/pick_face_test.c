@@ -308,7 +308,7 @@ test_alpha_254_stays_pickable_255_does_not(void)
     _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vy[3] = { 0, 0, 10 };
     _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vz[3] = { 0, 0, 0 };
     struct ToriDraw_Normal normals[3];
-    int face_infos[2] = { 0, 0 };
+    struct ToriDraw_FaceInfos const face_infos = ToriDraw_FaceInfosZero(2);
 
     memset(normals, 0, sizeof(normals));
 

@@ -242,14 +242,9 @@ finish_model(
                 (int)src->face_texture_coords[i], tfc);
     }
 
-    /* face_infos is int in ToriDraw and uint8_t in the cache. */
+    /* The cache's byte per face, packed to two bits (clamped to 0..3). */
     if( src->face_infos && fc > 0 )
-    {
-        dst->face_infos = TORIDRAW_MALLOC((size_t)fc * sizeof(int));
-        assert(dst->face_infos);
-        for( i = 0; i < fc; i++ )
-            dst->face_infos[i] = (int)src->face_infos[i];
-    }
+        dst->face_infos = ToriDraw_FaceInfosPack(src->face_infos, fc);
 
     /* Whether a model has bones is answered HERE, once, by the side that can
      * see the bone map -- not inside bones_from_bone_map. */
