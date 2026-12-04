@@ -62,22 +62,6 @@ RS_EntitySync_Free(struct RS_EntitySync* sync)
     World_EntityRegistryFree(&sync->registry);
 }
 
-static void
-registry_remove(
-    struct World_EntityRegistry* reg,
-    int entity_id)
-{
-    for( int i = 0; i < reg->count; i++ )
-    {
-        if( reg->records[i].entity_id == entity_id )
-        {
-            reg->records[i] = reg->records[reg->count - 1];
-            reg->count--;
-            return;
-        }
-    }
-}
-
 int
 RS_EntitySync_FindPlayer(
     struct RS_EntitySync* sync,
@@ -157,7 +141,7 @@ RS_EntitySync_RemovePlayer(
     {
         if( world )
             World_PlayerDespawn(world, world_idx);
-        registry_remove(&sync->registry, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_PLAYER, server_pid));
+        World_EntityRegistryRemove(&sync->registry, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_PLAYER, server_pid));
     }
 }
 
@@ -173,7 +157,7 @@ RS_EntitySync_RemoveNpc(
     {
         if( world )
             World_NpcDespawn(world, world_idx);
-        registry_remove(&sync->registry, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, server_slot));
+        World_EntityRegistryRemove(&sync->registry, WORLD_ENTITY_ID(WORLD_ENTITY_KIND_NPC, server_slot));
     }
 }
 

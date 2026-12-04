@@ -491,6 +491,17 @@ struct World
      *  ONE entity for its whole life, where the pool index and the slot are
      *  both reused (the key a continuation holds, game/rs_pending.h). */
     uint32_t entity_spawn_serial;
+    /** Server slot -> npc pool index + 1, and server pid -> player pool index
+     *  + 1 (0 = none): World_NpcGetByServerSlot / World_PlayerGetByServerPid
+     *  without walking the pool, for every facing target and projectile end
+     *  every cycle. Written by World_NpcSetServerSlot /
+     *  World_PlayerSetServerPid and the despawns; a hit is checked against the
+     *  record, so a slot written around the setter (to -1) reads as none.
+     *  Grown to the highest slot seen. */
+    uint16_t* npc_by_slot;
+    int npc_by_slot_cap;
+    uint16_t* player_by_pid;
+    int player_by_pid_cap;
     /** The last serial a body or chathead customisation took
      *  (WorldNpcOverride.serial; the reference's class86.field1242 / 1240). */
     uint32_t npc_override_serial;
@@ -1156,8 +1167,23 @@ World_SceneryRegister(
     char const actions[5][32],
     int interactive);
 
-/** Pool walk by the server's own slot number — the id space faceEntity uses.
- * Returns NULL for an unsynced/unknown slot. */
+/** Name pool row `idx` as the server's npc `server_slot` (-1: none), so
+ *  World_NpcGetByServerSlot finds it. */
+void
+World_NpcSetServerSlot(
+    struct World* world,
+    int idx,
+    int server_slot);
+
+/** Name pool row `idx` as the server's player `server_pid` (-1: none). */
+void
+World_PlayerSetServerPid(
+    struct World* world,
+    int idx,
+    int server_pid);
+
+/** By the server's own slot number — the id space faceEntity uses: a table,
+ * not a walk (World.npc_by_slot). Returns NULL for an unsynced/unknown slot. */
 struct WorldEntity_NPC*
 World_NpcGetByServerSlot(
     struct World* world,

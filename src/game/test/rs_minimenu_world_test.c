@@ -636,7 +636,7 @@ test_local_player_pick_expands_stacked_npcs(void)
 
     int lp = World_PlayerSpawn(world, 100, 0, 25, 25, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
     snprintf(local->name, sizeof(local->name), "You");
 
     int n0 = World_NpcSpawn(world, 101, 500, 0, 25, 25, 1, idle);
@@ -704,11 +704,11 @@ test_player_ops_six_to_eight_are_rows(void)
     struct World* world = World_TestMakeReady(104);
     int lp = World_PlayerSpawn(world, 100, 0, 25, 25, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
     world->local_pid = 7;
     int op = World_PlayerSpawn(world, 200, 0, 30, 30, idle);
     struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-    other->server_pid = 8;
+    World_PlayerSetServerPid(world, op, 8);
     other->combat_level = 10;
     snprintf(other->name, sizeof(other->name), "Bob");
 
@@ -774,12 +774,12 @@ test_other_player_stack_rows(void)
 
     int lp = World_PlayerSpawn(world, 200, 0, 30, 30, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
     snprintf(local->name, sizeof(local->name), "You");
 
     int op = World_PlayerSpawn(world, 201, 0, 30, 30, idle);
     struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-    other->server_pid = 8;
+    World_PlayerSetServerPid(world, op, 8);
     other->combat_level = 10;
     snprintf(other->name, sizeof(other->name), "Bob");
 
@@ -874,7 +874,7 @@ test_target_mask_gates_the_armed_player_row(void)
     World_PlayerSpawn(world, 200, 0, 30, 30, idle);
     op = World_PlayerSpawn(world, 201, 0, 31, 30, idle);
     other = World_EntityPoolGet(&world->entities.player, op);
-    other->server_pid = 2;
+    World_PlayerSetServerPid(world, op, 2);
     other->combat_level = 1;
     snprintf(other->name, sizeof(other->name), "Deckhand");
 
@@ -967,7 +967,7 @@ test_local_player_pick_expands_ground_items(void)
 
     int lp = World_PlayerSpawn(world, 400, 0, 22, 22, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
 
     World_ObjStackAdd(world, 401, 22, 22, 0, 995, 1, "Coins", actions);
     World_ObjStackAdd(world, 402, 22, 22, 0, 526, 1, "Bones", actions);
@@ -1079,7 +1079,7 @@ test_local_alone_no_player_ops(void)
 
     int lp = World_PlayerSpawn(world, 300, 0, 40, 40, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
     snprintf(local->name, sizeof(local->name), "You");
 
     struct World_PickSet picks;
@@ -1137,7 +1137,7 @@ test_walk_here_ground_fallback(void)
 
     int lp = World_PlayerSpawn(world, 400, 0, 50, 50, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(world, lp, 7);
 
     struct World_PickSet picks;
     World_PickSetReset(&picks); /* nothing drew under the cursor at all */
@@ -1234,7 +1234,7 @@ attack_fixture_init(struct AttackFixture* fx, int local_level, int other_level, 
 
     int lp = World_PlayerSpawn(fx->world, 200, 0, 30, 30, idle);
     struct WorldEntity_Player* local = World_EntityPoolGet(&fx->world->entities.player, lp);
-    local->server_pid = 7;
+    World_PlayerSetServerPid(fx->world, lp, 7);
     local->combat_level = local_level;
     snprintf(local->name, sizeof(local->name), "You");
 
@@ -1252,7 +1252,7 @@ attack_fixture_init(struct AttackFixture* fx, int local_level, int other_level, 
     {
         int op = World_PlayerSpawn(fx->world, 201, 0, 30, 30, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&fx->world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(fx->world, op, 8);
         other->combat_level = other_level;
         snprintf(other->name, sizeof(other->name), "Bob");
         snprintf(fx->player_ops[0], sizeof(fx->player_ops[0]), "Follow");
@@ -1567,7 +1567,7 @@ test_player_get_by_element_id(void)
     struct World* world = World_TestMakeReady(64);
     int pi = World_PlayerSpawn(world, 42, 0, 5, 5, World_TestDefaultIdle());
     struct WorldEntity_Player* p = World_EntityPoolGet(&world->entities.player, pi);
-    p->server_pid = 3;
+    World_PlayerSetServerPid(world, pi, 3);
 
     TEST_ASSERT(World_PlayerGetByElementId(world, 42) == p, "hit");
     TEST_ASSERT(World_PlayerGetByElementId(world, 99) == NULL, "miss");

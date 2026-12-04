@@ -230,8 +230,8 @@ test_a_crowded_player_info_reads_whole(void)
     reference_count = read_unbounded(pi_read, packet, len, &reference);
     memcpy(&after_reference, &g_pi, sizeof(g_pi));
     printf("  a %d-byte packet of %d ops (a list holds %d by default)\n", len, reference_count,
-           (int)ENTITY_INFO_SCRATCH_OPS_MAX);
-    CHECK(reference_count > ENTITY_INFO_SCRATCH_OPS_MAX, "the packet needs more than a default list");
+           (int)ENTITY_INFO_SCRATCH_OPS_START);
+    CHECK(reference_count > ENTITY_INFO_SCRATCH_OPS_START, "the packet needs more than a default list");
 
     memcpy(&g_pi, &before, sizeof(g_pi));
     memset(&slot, 0, sizeof(slot));
@@ -333,7 +333,7 @@ test_a_crowded_npc_info_reads_whole(void)
 
     reference_count = read_unbounded(npc_info_rs254, packet, len, &reference);
     printf("  a %d-byte packet of %d ops\n", len, reference_count);
-    CHECK(reference_count > ENTITY_INFO_SCRATCH_OPS_MAX, "the packet needs more than a default list");
+    CHECK(reference_count > ENTITY_INFO_SCRATCH_OPS_START, "the packet needs more than a default list");
     memset(&slot, 0, sizeof(slot));
     EntityInfoScratch_Borrow(&slot, &list);
     read_count = EntityInfoScratch_Read(&slot, &list, &reader, packet, len);

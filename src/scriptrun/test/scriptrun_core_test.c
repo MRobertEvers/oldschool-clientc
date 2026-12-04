@@ -217,7 +217,7 @@ test_entity_setters(void)
     ScriptrunCore_SetLocalIndex(core, pid);
     pi = World_PlayerSpawn(world, 1, 0, 50, 50, no_idle());
     player = World_EntityPoolGet(&world->entities.player, pi);
-    player->server_pid = pid;
+    World_PlayerSetServerPid(world, pi, pid);
     RS_EntitySync_RegisterPlayer(core->esync, pid, 1, pi);
     ni = World_NpcSpawn(world, 2, 3106, 0, 52, 50, 1, no_idle());
     npc = World_EntityPoolGet(&world->entities.npc, ni);

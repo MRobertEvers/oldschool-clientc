@@ -42,7 +42,7 @@ spawn(
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, idx);
 
     assert(player);
-    player->server_pid = pid;
+    World_PlayerSetServerPid(world, idx, pid);
     return player;
 }
 

@@ -347,7 +347,7 @@ test_player_npc(void)
     World_NpcSetAnimation(world, ni, 9, WORLD_ANIMATION_TYPE_PRIMARY);
     World_NpcPathPushStep(world, ni, WORLD_PATHSTEP_RUN, 6);
     World_NpcPathJump(world, ni, false, 8, 8);
-    npc->server_slot = 77;
+    World_NpcSetServerSlot(world, ni, 77);
     npc->combat_level = 42;
     npc->combat.healthbar_type = 3;
     npc->combat.healthbar_end_fill = 0;
@@ -481,7 +481,7 @@ test_projectile_source(void)
 
     int ni = World_NpcSpawn(world, 2, 1, 0, 50, 50, 1, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
-    npc->server_slot = 5;
+    World_NpcSetServerSlot(world, ni, 5);
 
     /* Launched from the npc's tile, starting 2 cycles on, at a fixed tile. */
     int idx = World_ProjectileSpawn(
@@ -633,11 +633,11 @@ test_projectile_target(void)
 
     int ni = World_NpcSpawn(world, 2, 1, 0, 50, 50, 1, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
-    npc->server_slot = 3;
+    World_NpcSetServerSlot(world, ni, 3);
 
     int pi = World_PlayerSpawn(world, 1, 0, 20, 20, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
-    player->server_pid = 7;
+    World_PlayerSetServerPid(world, pi, 7);
 
     /* Cast at the npc's tile — the wire destination is its position right now. */
     int idx = World_ProjectileSpawn(
@@ -1301,7 +1301,7 @@ test_entity_face(void)
 
     int pi = World_PlayerSpawn(world, 1, 0, 50, 50, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
-    player->server_pid = 7;
+    World_PlayerSetServerPid(world, pi, 7);
 
     /* Face-coord: the wire value is absolute half-tiles in the server's
      * (tile << 1) + 1 form, which lands exactly on the tile centre once
@@ -1349,7 +1349,7 @@ test_entity_face(void)
      * (unlike the one-shot square) and re-aims as the target moves. */
     int ni = World_NpcSpawn(world, 2, 1, 0, 50, 60, 1, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
-    npc->server_slot = 3;
+    World_NpcSetServerSlot(world, ni, 3);
     World_PlayerFaceEntity(world, pi, 3);
     for( int t = 0; t < 64; t++ )
         World_TestCycle(world, 1);
@@ -2017,7 +2017,7 @@ test_exact_move_across_far_teleport(void)
         world->local_pid = 7;
         int pi = World_PlayerSpawn(world, 1, 0, 60, 70, idle);
         struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
-        player->server_pid = 7;
+        World_PlayerSetServerPid(world, pi, 7);
         int ni = World_NpcSpawn(world, 2, 5, 0, 61, 70, 1, idle);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
@@ -2073,10 +2073,10 @@ test_exact_move_across_far_teleport(void)
         world->local_pid = 7;
         int lp = World_PlayerSpawn(world, 1, 0, 14, 40, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7;
+        World_PlayerSetServerPid(world, lp, 7);
         int rp = World_PlayerSpawn(world, 2, 0, 14, 60, idle);
         struct WorldEntity_Player* remote = World_EntityPoolGet(&world->entities.player, rp);
-        remote->server_pid = 8;
+        World_PlayerSetServerPid(world, rp, 8);
 
         World_PlayerSetExactMove(world, lp, 14, 40, 5, 40, 20, 0, 3);
         World_PlayerSetExactMove(world, rp, 14, 60, 5, 60, 20, 0, 3);
@@ -2699,8 +2699,8 @@ test_entity_face_across_frames(void)
     int pi = World_PlayerSpawn(world, 1, 0, 4, 4, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
 
-    npc->server_slot = 900;
-    player->server_pid = 7;
+    World_NpcSetServerSlot(world, ni, 900);
+    World_PlayerSetServerPid(world, pi, 7);
     struct WorldSet set;
     struct WorldviewRegistry views;
     struct Wevs wevs;
@@ -3114,7 +3114,7 @@ test_rev239_faces_before_it_moves(void)
         struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-        npc->server_slot = 3;
+        World_NpcSetServerSlot(world, ni, 3);
         World_PlayerFaceEntity(world, pi, 3);
         World_TestCycle(world, 64);
         TEST_ASSERT(player->orientation.yaw == 0, "faces the npc to the south");
@@ -3538,8 +3538,8 @@ test_rev239_step_arrival_rules(void)
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, li);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, oi);
 
-        local->server_pid = 5;
-        other->server_pid = 6;
+        World_PlayerSetServerPid(world, li, 5);
+        World_PlayerSetServerPid(world, oi, 6);
         world->local_pid = 5;
         World_PlayerPathJump(world, li, true, 10, 40);
         World_PlayerPathJump(world, oi, true, 10, 50);
@@ -3678,7 +3678,7 @@ test_rev239_exact_move_order(void)
         struct WorldEntity_Player* player = World_EntityPoolGet(&world->entities.player, pi);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
-        npc->server_slot = 3;
+        World_NpcSetServerSlot(world, ni, 3);
         World_PlayerFaceEntity(world, pi, 3);
         World_TestCycle(world, 64);
         World_PlayerSetExactMoveDetailed(world, pi, 41, 40, 45, 40, 10, 5, 512, true);
@@ -3795,7 +3795,7 @@ test_rev239_projectile_ends(void)
         struct World* world = World_TestMakeReadyEra(104, ToriRS_Features_OSRS());
         int ni = World_NpcSpawn(world, 2, 1, 0, 20, 20, 1, idle);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
-        npc->server_slot = 3;
+        World_NpcSetServerSlot(world, ni, 3);
         World_TestFlatTerrain(world, 500);
         World_SetProjectileTerrainHeights(world, true);
 
@@ -3820,7 +3820,7 @@ test_rev239_projectile_ends(void)
         struct World* world = World_TestMakeReadyEra(104, eras[e]);
         int ni = World_NpcSpawn(world, 2, 1, 0, 50, 50, 1, idle);
         struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
-        npc->server_slot = 3;
+        World_NpcSetServerSlot(world, ni, 3);
 
         int idx = World_ProjectileSpawn(
             world, 41, 0, 0, 10 * 128 + 64, 10 * 128 + 64, 50 * 128 + 64, 50 * 128 + 64, 100, 0,

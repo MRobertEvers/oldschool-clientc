@@ -126,7 +126,7 @@ fixture_init(struct Fixture* fx)
 
     idx = World_PlayerSpawn(fx->app.world, 1, 0, 25, 25, idle);
     fx->local = World_EntityPoolGet(&fx->app.world->entities.player, idx);
-    fx->local->server_pid = 7;
+    World_PlayerSetServerPid(fx->app.world, idx, 7);
     fx->app.esync.local_pid = 7;
     fx->app.world->local_pid = 7;
     RS_EntitySync_RegisterPlayer(&fx->app.esync, 7, 1, idx);
@@ -167,7 +167,7 @@ spawn_marked(
     struct WorldEntity_Player* player = World_EntityPoolGet(&fx->app.world->entities.player, idx);
     int const cycle = fx->app.world->cycle;
 
-    player->server_pid = pid;
+    World_PlayerSetServerPid(fx->app.world, idx, pid);
     player->skull_icon = 0;
     player->headicon = 1 << 2;
     player->combat.healthbar_type = 0;

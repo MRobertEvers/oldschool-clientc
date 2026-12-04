@@ -1221,11 +1221,11 @@ test_tile_stack_dedup(void)
 
         int lp = World_PlayerSpawn(world, 100, 0, 25, 25, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7; /* == local_pid => the self entity */
+        World_PlayerSetServerPid(world, lp, 7); /* == local_pid => the self entity */
 
         int op = World_PlayerSpawn(world, 101, 0, 25, 25, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         World_NpcSpawn(world, 102, 500, 0, 25, 25, 1, idle);
 
@@ -1245,7 +1245,7 @@ test_tile_stack_dedup(void)
 
         int op = World_PlayerSpawn(world, 110, 0, 30, 30, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         int nn = World_NpcSpawn(world, 111, 500, 0, 30, 30, 1, idle);
         struct WorldEntity_NPC* aot = World_EntityPoolGet(&world->entities.npc, nn);
@@ -1273,7 +1273,7 @@ test_tile_stack_dedup(void)
 
         int mp = World_PlayerSpawn(world, 121, 0, 34, 35, idle);
         struct WorldEntity_Player* moving = World_EntityPoolGet(&world->entities.player, mp);
-        moving->server_pid = 8;
+        World_PlayerSetServerPid(world, mp, 8);
         World_PlayerPathPushStep(world, mp, WORLD_PATHSTEP_WALK, 4); /* east */
 
         World_TestCycle(world, 1);
@@ -1303,12 +1303,12 @@ test_minusedlevel_entity_draw(void)
 
         int lp = World_PlayerSpawn(world, 200, 0, 40, 40, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7;
+        World_PlayerSetServerPid(world, lp, 7);
 
         /* Stored level 1, but must paint on local plane 0. */
         int op = World_PlayerSpawn(world, 201, 1, 41, 40, idle);
         struct WorldEntity_Player* other = World_EntityPoolGet(&world->entities.player, op);
-        other->server_pid = 8;
+        World_PlayerSetServerPid(world, op, 8);
 
         World_NpcSpawn(world, 202, 500, 1, 42, 40, 1, idle);
 
@@ -1337,7 +1337,7 @@ test_minusedlevel_entity_draw(void)
 
         int lp = World_PlayerSpawn(world, 210, 0, 50, 50, idle);
         struct WorldEntity_Player* local = World_EntityPoolGet(&world->entities.player, lp);
-        local->server_pid = 7;
+        World_PlayerSetServerPid(world, lp, 7);
 
         /* Fine coords for a tile-centred projectile near (45,45). */
         int sx = 45 * 128 + 64;

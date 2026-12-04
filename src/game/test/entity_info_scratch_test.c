@@ -64,8 +64,8 @@ test_borrow_keeps_one_list(void)
     CHECK(scratch.npc.busy == 1, "a lent list is not marked busy");
     CHECK(list.ops == scratch.npc.ops, "the list is not the kept ops");
     CHECK(list.bytes == scratch.npc.bytes, "the list is not the kept bytes");
-    CHECK(list.cap == ENTITY_INFO_SCRATCH_OPS_MAX, "the list cap is %d", list.cap);
-    CHECK(list.bytes_cap == ENTITY_INFO_SCRATCH_BYTES_MAX, "the bytes cap is %d", list.bytes_cap);
+    CHECK(list.cap == ENTITY_INFO_SCRATCH_OPS_START, "the list cap is %d", list.cap);
+    CHECK(list.bytes_cap == ENTITY_INFO_SCRATCH_BYTES_START, "the bytes cap is %d", list.bytes_cap);
     CHECK(scratch.player.ops == NULL, "borrowing the npc slot allocated the player slot");
     first_ops = scratch.npc.ops;
     first_bytes = scratch.npc.bytes;
@@ -103,7 +103,7 @@ test_busy_slot_lends_a_fallback(void)
     CHECK(fallback.ops != NULL, "a busy slot lent no list");
     CHECK(fallback.ops != kept.ops, "a busy slot lent its kept list twice");
     CHECK(fallback.bytes != kept.bytes, "a busy slot lent its kept bytes twice");
-    CHECK(fallback.cap == ENTITY_INFO_SCRATCH_OPS_MAX, "the fallback cap is %d", fallback.cap);
+    CHECK(fallback.cap == ENTITY_INFO_SCRATCH_OPS_START, "the fallback cap is %d", fallback.cap);
     CHECK(scratch.player.ops == kept.ops, "the fallback replaced the kept list");
 
     /* Handing the fallback back frees it and leaves the kept list lent. */

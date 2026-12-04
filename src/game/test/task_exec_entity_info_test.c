@@ -131,7 +131,7 @@ register_npc(
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
     int idx = World_NpcSpawn(app->world, element_id, npc_type, 0, tile_x, tile_z, 1, idle);
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&app->world->entities.npc, idx);
-    npc->server_slot = server_slot;
+    World_NpcSetServerSlot(app->world, idx, server_slot);
     RS_EntitySync_RegisterNpc(&app->esync, server_slot, element_id, idx);
     app->esync.active_npcs[app->esync.active_npc_count++] = server_slot;
 }
@@ -147,7 +147,7 @@ register_local_player(
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
     int idx = World_PlayerSpawn(app->world, element_id, 0, tile_x, tile_z, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&app->world->entities.player, idx);
-    player->server_pid = server_pid;
+    World_PlayerSetServerPid(app->world, idx, server_pid);
     app->esync.local_pid = server_pid;
     app->world->local_pid = server_pid;
     RS_EntitySync_RegisterPlayer(&app->esync, server_pid, element_id, idx);
@@ -175,7 +175,7 @@ register_other_player(
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
     int idx = World_PlayerSpawn(app->world, element_id, 0, tile_x, tile_z, idle);
     struct WorldEntity_Player* player = World_EntityPoolGet(&app->world->entities.player, idx);
-    player->server_pid = server_pid;
+    World_PlayerSetServerPid(app->world, idx, server_pid);
     RS_EntitySync_RegisterPlayer(&app->esync, server_pid, element_id, idx);
     app->esync.active_players[app->esync.active_player_count++] = server_pid;
 }

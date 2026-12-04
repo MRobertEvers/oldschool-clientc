@@ -1025,7 +1025,7 @@ test_npc_head_custom_loads_its_models(void)
     RS_EntitySync_Init(&fx.app.esync);
     idx = World_NpcSpawn(fx.app.world, 9, 500, 0, 10, 10, 1, (struct WorldEntityFacet_IdleAnimations){ 0 });
     npc = World_EntityPoolGet(&fx.app.world->entities.npc, idx);
-    npc->server_slot = 12;
+    World_NpcSetServerSlot(fx.app.world, idx, 12);
     RS_EntitySync_RegisterNpc(&fx.app.esync, 12, 9, idx);
     {
         struct WorldNpcOverrideIn in = { .models_sent = true, .model_count = 2, .models = models };
@@ -1186,7 +1186,7 @@ test_npc_head_custom_empty_list_shows_nothing(void)
     RS_EntitySync_Init(&fx.app.esync);
     idx = World_NpcSpawn(fx.app.world, 9, 500, 0, 10, 10, 1, (struct WorldEntityFacet_IdleAnimations){ 0 });
     npc = World_EntityPoolGet(&fx.app.world->entities.npc, idx);
-    npc->server_slot = 12;
+    World_NpcSetServerSlot(fx.app.world, idx, 12);
     RS_EntitySync_RegisterNpc(&fx.app.esync, 12, 9, idx);
     {
         struct WorldNpcOverrideIn in = { .models_sent = true, .model_count = 0 };
@@ -1239,7 +1239,7 @@ test_active_head_follows_its_npc(void)
     RS_EntitySync_Init(&fx.app.esync);
     idx = World_NpcSpawn(fx.app.world, 9, 501, 0, 10, 10, 1, (struct WorldEntityFacet_IdleAnimations){ 0 });
     npc = World_EntityPoolGet(&fx.app.world->entities.npc, idx);
-    npc->server_slot = 13;
+    World_NpcSetServerSlot(fx.app.world, idx, 13);
     RS_EntitySync_RegisterNpc(&fx.app.esync, 13, 9, idx);
     {
         struct WorldNpcOverrideIn in = { .models_sent = true, .model_count = 1, .models = first };
@@ -1415,7 +1415,7 @@ test_active_head_follow_is_a_want_not_a_bind(void)
     RS_EntitySync_Init(&fx.app.esync);
     idx = World_NpcSpawn(fx.app.world, 9, 502, 0, 10, 10, 1, (struct WorldEntityFacet_IdleAnimations){ 0 });
     npc = World_EntityPoolGet(&fx.app.world->entities.npc, idx);
-    npc->server_slot = 14;
+    World_NpcSetServerSlot(fx.app.world, idx, 14);
     RS_EntitySync_RegisterNpc(&fx.app.esync, 14, 9, idx);
     {
         struct WorldNpcOverrideIn in = { .models_sent = true, .model_count = 1, .models = first };
@@ -1523,7 +1523,7 @@ test_custom_heads_are_released(void)
     RS_EntitySync_Init(&fx.app.esync);
     idx = World_NpcSpawn(fx.app.world, 9, 501, 0, 10, 10, 1, (struct WorldEntityFacet_IdleAnimations){ 0 });
     npc = World_EntityPoolGet(&fx.app.world->entities.npc, idx);
-    npc->server_slot = 13;
+    World_NpcSetServerSlot(fx.app.world, idx, 13);
     RS_EntitySync_RegisterNpc(&fx.app.esync, 13, 9, idx);
 
     for( int change = 0; change < 200; change++ )

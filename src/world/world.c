@@ -168,6 +168,16 @@ World_ArenasRetired(void)
 
 static void
 world_spotanims_free(struct WorldEntityFacet_EntitySpotanims* spotanims);
+static void
+world_npc_slot_forget(
+    struct World* world,
+    int idx,
+    int slot);
+static void
+world_player_pid_forget(
+    struct World* world,
+    int idx,
+    int pid);
 
 void
 World_Free(struct World* world)
@@ -175,6 +185,8 @@ World_Free(struct World* world)
     if( !world )
         return;
     World_EventsClear(world);
+    ToriMem_Free(ToriMem_Scene(), world->npc_by_slot);
+    ToriMem_Free(ToriMem_Scene(), world->player_by_pid);
     if( world->heightmap )
         heightmap_free(world->heightmap);
     if( world->minimap )
@@ -1366,6 +1378,7 @@ World_PlayerDespawn(
         return;
 
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
+    world_player_pid_forget(world, idx, player->server_pid);
     world_spotanims_free(&player->spotanims);
     World_EmitEntityRemoved(world, player->element_id);
     world_freeze_free(&player->freeze);
@@ -1443,6 +1456,7 @@ World_NpcDespawn(
         return;
 
     struct WorldEntity_NPC* npc = World_EntityPoolAt(pool, idx);
+    world_npc_slot_forget(world, idx, npc->server_slot);
     /* Its graphics go with the row: no reader of the removal's snapshot
      * reads them. */
     world_spotanims_free(&npc->spotanims);
@@ -2377,22 +2391,139 @@ World_SceneryRegister(
     return idx;
 }
 
+/* The table cell for `slot`, growing the table to hold it. */
+static uint16_t*
+world_slot_cell_grow(
+    uint16_t** table,
+    int* cap,
+    int slot)
+{
+    assert(slot >= 0);
+    if( slot >= *cap )
+    {
+        int new_cap = *cap ? *cap : 256;
+        uint16_t* grown;
+
+        while( new_cap <= slot )
+            new_cap *= 2;
+        grown = ToriMem_Realloc(ToriMem_Scene(), *table, (size_t)new_cap * sizeof(*grown));
+        assert(grown);
+        memset(grown + *cap, 0, (size_t)(new_cap - *cap) * sizeof(*grown));
+        *table = grown;
+        *cap = new_cap;
+    }
+    return &(*table)[slot];
+}
+
+/* Npc row `idx` no longer answers for `slot`: when the table named it, name
+ * whichever other live row still carries the slot (a world-entity view's npc
+ * can share a root slot number), or none. Runs at a despawn or a renaming,
+ * never per frame. */
+static void
+world_npc_slot_forget(
+    struct World* world,
+    int idx,
+    int slot)
+{
+    struct World_EntityPool* pool = &world->entities.npc;
+
+    if( slot < 0 || slot >= world->npc_by_slot_cap || world->npc_by_slot[slot] != idx + 1 )
+        return;
+    world->npc_by_slot[slot] = 0;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_NPC const* npc = World_EntityPoolAt(pool, i);
+        if( i != idx && npc->server_slot == slot )
+        {
+            world->npc_by_slot[slot] = (uint16_t)(i + 1);
+            return;
+        }
+    }
+}
+
+static void
+world_player_pid_forget(
+    struct World* world,
+    int idx,
+    int pid)
+{
+    struct World_EntityPool* pool = &world->entities.player;
+
+    if( pid < 0 || pid >= world->player_by_pid_cap || world->player_by_pid[pid] != idx + 1 )
+        return;
+    world->player_by_pid[pid] = 0;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Player const* player = World_EntityPoolAt(pool, i);
+        if( i != idx && player->server_pid == pid )
+        {
+            world->player_by_pid[pid] = (uint16_t)(i + 1);
+            return;
+        }
+    }
+}
+
+void
+World_NpcSetServerSlot(
+    struct World* world,
+    int idx,
+    int server_slot)
+{
+    struct WorldEntity_NPC* npc;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.npc, idx));
+    assert(idx < 0xFFFF);
+    npc = World_EntityPoolAt(&world->entities.npc, idx);
+    if( npc->server_slot != server_slot )
+        world_npc_slot_forget(world, idx, npc->server_slot);
+    npc->server_slot = server_slot;
+    if( server_slot >= 0 )
+        *world_slot_cell_grow(&world->npc_by_slot, &world->npc_by_slot_cap, server_slot) =
+            (uint16_t)(idx + 1);
+}
+
+void
+World_PlayerSetServerPid(
+    struct World* world,
+    int idx,
+    int server_pid)
+{
+    struct WorldEntity_Player* player;
+
+    assert(world);
+    assert(World_EntityPoolIsActive(&world->entities.player, idx));
+    assert(idx < 0xFFFF);
+    player = World_EntityPoolAt(&world->entities.player, idx);
+    if( player->server_pid != server_pid )
+        world_player_pid_forget(world, idx, player->server_pid);
+    player->server_pid = server_pid;
+    if( server_pid >= 0 )
+        *world_slot_cell_grow(&world->player_by_pid, &world->player_by_pid_cap, server_pid) =
+            (uint16_t)(idx + 1);
+}
+
 struct WorldEntity_NPC*
 World_NpcGetByServerSlot(
     struct World* world,
     int server_slot)
 {
+    struct World_EntityPool* pool;
+    struct WorldEntity_NPC* npc;
+    int idx;
+
     assert(world);
-    if( server_slot < 0 )
+    if( server_slot < 0 || server_slot >= world->npc_by_slot_cap )
         return NULL;
-    struct World_EntityPool* pool = &world->entities.npc;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
-    {
-        struct WorldEntity_NPC* npc = World_EntityPoolGet(pool, i);
-        if( npc && npc->server_slot == server_slot )
-            return npc;
-    }
-    return NULL;
+    idx = world->npc_by_slot[server_slot] - 1;
+    if( idx < 0 )
+        return NULL;
+    pool = &world->entities.npc;
+    /* A table entry outlives a pool reset (World_EntityPoolReset). */
+    if( idx >= pool->count || !World_EntityPoolIsActive(pool, idx) )
+        return NULL;
+    npc = World_EntityPoolAt(pool, idx);
+    return npc->server_slot == server_slot ? npc : NULL;
 }
 
 struct WorldEntity_Player*
@@ -2400,17 +2531,22 @@ World_PlayerGetByServerPid(
     struct World* world,
     int server_pid)
 {
+    struct World_EntityPool* pool;
+    struct WorldEntity_Player* player;
+    int idx;
+
     assert(world);
-    if( server_pid < 0 )
+    if( server_pid < 0 || server_pid >= world->player_by_pid_cap )
         return NULL;
-    struct World_EntityPool* pool = &world->entities.player;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
-    {
-        struct WorldEntity_Player* player = World_EntityPoolGet(pool, i);
-        if( player && player->server_pid == server_pid )
-            return player;
-    }
-    return NULL;
+    idx = world->player_by_pid[server_pid] - 1;
+    if( idx < 0 )
+        return NULL;
+    pool = &world->entities.player;
+    /* A table entry outlives a pool reset (World_EntityPoolReset). */
+    if( idx >= pool->count || !World_EntityPoolIsActive(pool, idx) )
+        return NULL;
+    player = World_EntityPoolAt(pool, idx);
+    return player->server_pid == server_pid ? player : NULL;
 }
 
 /* Usernames compare with case folded and a space equal to an underscore. */

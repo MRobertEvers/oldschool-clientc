@@ -625,7 +625,7 @@ player_ensure_now(struct PlayerApply* self)
         struct WorldEntity_Player* player = World_EntityPoolGet(&in->world->entities.player, idx);
         if( player )
         {
-            player->server_pid = self->cur_pid;
+            World_PlayerSetServerPid(in->world, idx, self->cur_pid);
             RS_EntitySync_RegisterPlayer(in->esync, self->cur_pid, player->element_id, idx);
         }
     }
@@ -1757,7 +1757,7 @@ npc_spawn_now(struct NpcApply* self)
             /* A deck stream's npc stands in that view's own tiles, as a
              * rider does (PLAYER_INFO's staging homing). */
             npc->view_placement.home_view = self->view;
-            npc->server_slot = self->cur_slot;
+            World_NpcSetServerSlot(in->world, idx, self->cur_slot);
             element_id = npc->element_id;
             RS_EntitySync_RegisterNpc(in->esync, self->cur_slot, element_id, idx);
             {

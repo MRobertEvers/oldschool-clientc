@@ -1,3 +1,4 @@
+#include <assert.h>
 /*
  * Minimap dot gating (reference Client.ts minimapDraw).
  *
@@ -93,7 +94,8 @@ fixture_init(struct DotFixture* fx)
     {
         struct WorldEntity_Player* local =
             World_EntityPoolGet(&fx->app.world->entities.player, idx);
-        local->server_pid = 7;
+        (void)local;
+        World_PlayerSetServerPid(fx->app.world, idx, 7);
     }
     fx->app.esync.local_pid = 7;
     fx->app.world->local_pid = 7;
@@ -119,6 +121,20 @@ spawn_npc(
     struct WorldEntityFacet_IdleAnimations idle = World_TestDefaultIdle();
     int idx = World_NpcSpawn(fx->app.world, element_id, 500, 0, tile_x, tile_z, 1, idle);
     return World_EntityPoolGet(&fx->app.world->entities.npc, idx);
+}
+
+/* Name `npc` as the server's npc `slot` (World_NpcSetServerSlot). */
+static void
+set_npc_slot(
+    struct DotFixture* fx,
+    struct WorldEntity_NPC* npc,
+    int slot)
+{
+    int idx = -1;
+
+    (void)World_NpcGetByElementId(fx->app.world, npc->element_id, &idx);
+    assert(idx >= 0);
+    World_NpcSetServerSlot(fx->app.world, idx, slot);
 }
 
 static void
@@ -253,7 +269,7 @@ test_the_hint_marks_its_subject(void)
 
     fixture_init(&fx);
     npc = spawn_npc(&fx, 10, 28, 25);
-    npc->server_slot = 41;
+    set_npc_slot(&fx, npc, 41);
 
     /* No hint: the pack is bound and the npc is there, and still nothing --
      * so the marker below is the hint's and not some other pass's. */
@@ -297,7 +313,7 @@ test_the_hint_blinks(void)
 
     fixture_init(&fx);
     npc = spawn_npc(&fx, 10, 28, 25);
-    npc->server_slot = 41;
+    set_npc_slot(&fx, npc, 41);
     fx.app.hint_arrow.type = RS_HINT_ARROW_NPC;
     fx.app.hint_arrow.target = 41;
 
@@ -351,7 +367,7 @@ test_a_hint_off_the_map_points_from_the_rim(void)
     /* 25 tiles due east: 100 map pixels, well past the 65 the marker band
      * ends at and well short of the 300 the rim gives up at. */
     npc = spawn_npc(&fx, 10, 50, 25);
-    npc->server_slot = 41;
+    set_npc_slot(&fx, npc, 41);
     fx.app.hint_arrow.type = RS_HINT_ARROW_NPC;
     fx.app.hint_arrow.target = 41;
 
@@ -392,7 +408,7 @@ test_a_hint_off_the_map_points_from_the_rim(void)
 
         fx.app.hint_arrow.target = 42;
         far_npc = spawn_npc(&fx, 11, 25, 25);
-        far_npc->server_slot = 42;
+        set_npc_slot(&fx, far_npc, 42);
         far_npc->draw_position.x = (float)(25 * 128 + 64 + 300 * 32);
         count = App_MinimapBuildDots(&fx.app, &dots);
         TEST_ASSERT(count_dots(dots, count, fx.edge_scene, 0) == 0,

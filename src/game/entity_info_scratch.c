@@ -17,8 +17,8 @@ EntityInfoScratch_Borrow(
 {
     struct RsprotInfoOp* ops;
     uint8_t* bytes;
-    int ops_cap = ENTITY_INFO_SCRATCH_OPS_MAX;
-    int bytes_cap = ENTITY_INFO_SCRATCH_BYTES_MAX;
+    int ops_cap = ENTITY_INFO_SCRATCH_OPS_START;
+    int bytes_cap = ENTITY_INFO_SCRATCH_BYTES_START;
 
     assert(slot);
     assert(list);
@@ -64,9 +64,9 @@ grow(
     assert(list->cap > 0);
     assert(list->bytes_cap > 0);
     /* A list is bounded by its packet (at most 65,535 bytes): doubling from
-     * the defaults reaches any it can need long before this. */
-    assert(ops_cap <= ENTITY_INFO_SCRATCH_OPS_MAX * 1024);
-    assert(bytes_cap <= ENTITY_INFO_SCRATCH_BYTES_MAX * 1024);
+     * the start reaches any it can need before these. */
+    assert(ops_cap <= ENTITY_INFO_SCRATCH_OPS_CEIL * 2);
+    assert(bytes_cap <= ENTITY_INFO_SCRATCH_BYTES_CEIL * 2);
     ToriMem_Free(group, list->ops);
     ToriMem_Free(group, list->bytes);
     ops = ToriMem_Calloc(group, (size_t)ops_cap, sizeof(*ops));

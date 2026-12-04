@@ -10,8 +10,12 @@
  * blobs live in. Both packets arrive every server tick, so each decoder has
  * one list that it borrows for a packet and hands back when the task that read
  * it is freed, instead of allocating and freeing one per packet. The list is
- * allocated on its first borrow, ENTITY_INFO_SCRATCH_OPS_MAX ops and
- * ENTITY_INFO_SCRATCH_BYTES_MAX bytes.
+ * allocated on its first borrow at ENTITY_INFO_SCRATCH_OPS_START ops and
+ * ENTITY_INFO_SCRATCH_BYTES_START bytes, and grows to what the packets it
+ * reads need (below). A tick of a quiet scene is a few dozen ops: the list
+ * that was 4,096 ops (88 bytes each on 32-bit) and 69 KB of bytes per stream,
+ * 0.86 MB of session memory whatever the scene, is now what the busiest
+ * packet so far needed.
  *
  * A LIST IS NEVER APPLIED INCOMPLETE. Legal server data can need more than
  * those: a tick in which every one of the 255 players an observer tracks
@@ -46,11 +50,16 @@ struct ToriMem_Group;
 
 enum
 {
-    /** Ops in one borrowed list. */
-    ENTITY_INFO_SCRATCH_OPS_MAX = 4096,
-    /** The list's strings and blobs: no more than the payload (a var-short)
-     *  and a NUL per op. */
-    ENTITY_INFO_SCRATCH_BYTES_MAX = 65536 + ENTITY_INFO_SCRATCH_OPS_MAX,
+    /** Ops in a list when it is first lent: a quiet tick's worth. */
+    ENTITY_INFO_SCRATCH_OPS_START = 64,
+    /** Its strings and blobs when first lent. */
+    ENTITY_INFO_SCRATCH_BYTES_START = 2048,
+    /** What one packet can ever need: its payload is at most a var-short, and
+     *  every op is at least one bit of it; the bytes no more than the payload
+     *  widened four times (a BODY_CUSTOM's two-byte models kept as ints) and a
+     *  NUL per op. Doubling from the start never passes these. */
+    ENTITY_INFO_SCRATCH_OPS_CEIL = 65536 * 8,
+    ENTITY_INFO_SCRATCH_BYTES_CEIL = 65536 * 4 + ENTITY_INFO_SCRATCH_OPS_CEIL,
 };
 
 /** One decoder's kept list. */

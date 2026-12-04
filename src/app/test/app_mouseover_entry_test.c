@@ -73,7 +73,7 @@ test_entry_subject_is_the_acting_row(void)
     {
         struct WorldEntity_NPC* hidden = World_EntityPoolGet(&world->entities.npc, hidden_index);
         hidden->multinpc_hidden = true;
-        hidden->server_slot = 11;
+        World_NpcSetServerSlot(world, hidden_index, 11);
         snprintf(hidden->name, sizeof(hidden->name), "QuestGhost");
         snprintf(hidden->actions[0].name, sizeof(hidden->actions[0].name), "Talk-to");
     }
@@ -81,7 +81,7 @@ test_entry_subject_is_the_acting_row(void)
     visible_index = World_NpcSpawn(world, NPC_VISIBLE_ELEMENT, NPC_VISIBLE_ID, 0, 25, 25, 1, idle);
     {
         struct WorldEntity_NPC* visible = World_EntityPoolGet(&world->entities.npc, visible_index);
-        visible->server_slot = 5;
+        World_NpcSetServerSlot(world, visible_index, 5);
         snprintf(visible->name, sizeof(visible->name), "Romeo");
         snprintf(visible->actions[0].name, sizeof(visible->actions[0].name), "Talk-to");
     }
