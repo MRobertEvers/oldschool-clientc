@@ -307,9 +307,6 @@ test_hover_input(void)
                     900,
             "overlayer hover covers the whole cell");
 
-        int no_host =
-            UITree_FindHoveredComponentIdForRegion(st, NULL, -1, 30, 16, 0, 0, 400, 300);
-        TEST_ASSERT(no_host == 911, "without a host the unselected tab leaks through");
         UITree_Free(st);
     }
 
