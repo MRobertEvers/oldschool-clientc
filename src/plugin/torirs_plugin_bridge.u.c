@@ -5307,6 +5307,11 @@ app_plugin_text_width(void* user, char const* text)
     font_id = app_hitsplat_font_scene_id(app);
     if( font_id < 0 || !ToriDraw_SceneFontGet(app->scene, font_id) )
         return -1;
+    /* A panel well's text is a chrome TEXT prim, drawn plain (every byte a
+     * glyph, torirs_frame.c): measured the same way, or a `<` in it measures
+     * as markup and the caller lays out a box the drawn text does not fill. */
+    if( OverlayStage_OpenSurface(&app->overlays) == OVERLAY_SURFACE_PANEL )
+        return ToriDraw_FontMeasurePlain(ToriDraw_SceneFontGet(app->scene, font_id), text);
     return app_measure_text_cb(app, font_id, text);
 }
 

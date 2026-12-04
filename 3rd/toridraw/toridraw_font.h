@@ -229,6 +229,44 @@ ToriDraw2D_DrawString(
     int shadowed,
     toripixel_t* pixel_buffer);
 
+/*
+ * Plain text: one line, every byte drawn as its own glyph. Nothing is markup
+ * -- `<col=...>`, `<img=N>`, `<br>`, `<lt>`, `@...@` translation keys and a
+ * bare `<` all appear as typed -- and there is no line break and no rule.
+ * For text the game's own interfaces did not write: the chrome's labels,
+ * captions, list rows, tooltips, every string a plugin supplies (owner,
+ * 2026-12-03). The game's interfaces and chat keep ToriDraw2D_DrawString.
+ * Measure and draw agree: ToriDraw_FontMeasurePlain is the drawn width.
+ */
+int
+ToriDraw_FontMeasurePlain(
+    struct ToriDraw_Font* font,
+    char const* text);
+
+void
+ToriDraw_FontVisitGlyphsPlain(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int x,
+    int y,
+    int color_rgb,
+    bool center,
+    ToriDraw_FontGlyphCallback callback,
+    void* ctx);
+
+/** ToriDraw2D_DrawString for plain text. */
+int
+ToriDraw2D_DrawStringPlain(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_ViewPort* view_port,
+    int x,
+    int y,
+    char const* text,
+    int color,
+    bool center,
+    int shadowed,
+    toripixel_t* pixel_buffer);
+
 /**
  * Scale every later text draw on this thread from layout to buffer pixels:
  * positions, advances and line heights stay in layout units, glyphs and rules

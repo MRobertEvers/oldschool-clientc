@@ -1135,6 +1135,72 @@ visual_clipping(void)
         count_not(0, r.y, r.x, r.h, BG_RGB) == 0, "text did not escape the left edge");
 }
 
+/* ---- plain text ---------------------------------------------------------- */
+
+/*
+ * The chrome's text is plain (owner, 2026-12-03: "Do not allow markup"): a
+ * label or a button caption a plugin supplies draws every byte it holds, `<`
+ * and `@` included, in its own colour, and the ink ends where the chrome's
+ * measure says the text ends. Before, "< Plugins" drew nothing at all -- the
+ * font read the `<` as an unclosed tag -- and `<col=ff0000>` turned it red.
+ */
+static void
+visual_plain_text(void)
+{
+    static char const* const texts[] = { "< Plugins", "<col=ff0000>red", "<img=1>", "@key@ <b>x</b>" };
+    struct ToriRSChromePrim const* prims;
+    int panel;
+    int count = 0;
+    int seen = 0;
+
+    printf("VISUAL: plugin text is drawn as typed\n");
+    ToriRSChrome_Init(&g_ui);
+    panel = ToriRSChrome_PanelAdd(&g_ui, TORIRS_CHROME_PANEL_WINDOW, 20, 20, 300, "Plain");
+    ToriRSChrome_Label(&g_ui, panel, texts[0]);
+    ToriRSChrome_Label(&g_ui, panel, texts[1]);
+    ToriRSChrome_Button(&g_ui, panel, texts[2]);
+    ToriRSChrome_Label(&g_ui, panel, texts[3]);
+    ToriRSChrome_Build(&g_ui);
+    render("plain_text");
+    prims = ToriRSChrome_Prims(&g_ui, &count);
+    for( int i = 0; i < count; i++ )
+    {
+        struct ToriRSChromePrim const* p = &prims[i];
+        int which = -1;
+        int measured;
+        int line;
+        int rightmost = -1;
+        int ink = 0;
+        uint32_t const rgb = p->color & 0xFFFFFFu;
+
+        if( p->kind != TORIRS_CHROME_PRIM_TEXT || !p->text )
+            continue;
+        for( int t = 0; t < (int)(sizeof(texts) / sizeof(texts[0])); t++ )
+            if( strcmp(p->text, texts[t]) == 0 )
+                which = t;
+        if( which < 0 )
+            continue;
+        seen++;
+        measured = ToriRSChrome_MeasureText(p->font_slot, g_ui.scale, p->text);
+        line = ToriRSChrome_FontLineBox(p->font_slot, g_ui.scale);
+        for( int y = p->y - line; y < p->y + 3; y++ )
+            for( int x = p->x; x < p->x + measured + 8 && x < CANVAS_W; x++ )
+                if( y >= 0 && y < CANVAS_H && px(x, y) == rgb )
+                {
+                    ink++;
+                    if( x > rightmost )
+                        rightmost = x;
+                }
+        printf("  \"%s\": measured %d, ink %d px, ink ends at +%d\n", p->text, measured, ink, rightmost - p->x);
+        VT_ASSERT(ink > 0, "the plain text draws");
+        VT_ASSERT(
+            rightmost >= p->x + measured - 4 && rightmost <= p->x + measured,
+            "the ink ends where the measure says the text ends");
+    }
+    VT_ASSERT(seen == 4, "every plain string reached the display list");
+    VT_ASSERT(count_eq(0, 0, CANVAS_W, CANVAS_H, 0xFF0000u) == 0, "<col=ff0000> coloured nothing");
+}
+
 /* ---- 7. everything at once ----------------------------------------------- */
 
 /*
@@ -2728,6 +2794,7 @@ main(void)
     visual_stacked_caption();
     visual_damage();
     visual_clipping();
+    visual_plain_text();
     visual_kitchen_sink();
     visual_skin();
     visual_panel_drag();

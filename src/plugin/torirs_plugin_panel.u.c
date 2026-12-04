@@ -1738,10 +1738,12 @@ app_plugin_panel_sync(struct App* app)
          * only other way back is knowing that the pressed Manage stone reopens
          * the roster. A registered semantic page is its own destination and
          * does not get one -- its stone is the way in and out. */
-        /* Said in words, never "< Plugins": the in-canvas chrome draws its
-         * text in the cache's fonts, where a `<` opens a markup tag and one
-         * never closed swallows the rest of the line -- that label drew as an
-         * empty button under Fullscreen on every phone (2026-12-03). */
+        /* Said in words. It was "< Plugins", which drew as an empty button
+         * under Fullscreen on every phone (2026-12-03): the in-canvas chrome
+         * read its `<` as an unclosed markup tag. The chrome's text is plain
+         * now (torirs_frame.c, ToriDraw2D_DrawStringPlain), so a `<` would
+         * draw; the words stay because every other control here is labelled
+         * in words, not glyphs. */
         if( !on_page && app_plugin_editor_page(app) < 0 )
         {
             g_plugin_back_widget =

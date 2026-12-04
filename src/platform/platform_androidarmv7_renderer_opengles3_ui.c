@@ -2619,7 +2619,8 @@ es3_ui_draw_font_text(
     int y,
     int color,
     bool shadow,
-    bool center)
+    bool center,
+    bool plain)
 {
     struct ES3UIFontGlyphContext context;
     if( !text || !text[0] || !slot || !slot->font || !slot->baked || !slot->texture )
@@ -2628,6 +2629,12 @@ es3_ui_draw_font_text(
     context.slot = slot;
     context.clip = *clip;
     context.shadow = shadow;
+    /* Plain text (the chrome's): every byte a glyph, no icon, no rule. */
+    if( plain )
+    {
+        ToriDraw_FontVisitGlyphsPlain(slot->font, text, x, y, color, center, es3_ui_font_glyph, &context);
+        return;
+    }
     ToriDraw_FontVisitGlyphsStyledIcons(
         slot->font, text, x, y, color, center, es3_ui_font_glyph, es3_ui_font_icon, &context);
     if( !shadow )
@@ -2904,6 +2911,8 @@ es3_ui_draw_font(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_Render
     font = slot ? slot->font : NULL;
     if( !font || !slot->baked || !ToriDraw_FontValidate(font) )
         return;
+    /* Plain is a baseline line (the chrome's), never a laid-out box. */
+    assert(!command->plain || command->baseline);
     if( command->baseline )
     {
         int y = command->y - font->line_height;
@@ -2913,10 +2922,11 @@ es3_ui_draw_font(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_Render
             int dx,dy;ToriDraw_FontShadowOffset(command->shadowed,pass,&dx,&dy);
             es3_ui_draw_font_text(
                 renderer, slot, &clip, command->text, command->x + dx, y + dy, command->color,
-                true, center);
+                true, center, command->plain != 0);
         }
         es3_ui_draw_font_text(
-            renderer, slot, &clip, command->text, command->x, y, command->color, false, center);
+            renderer, slot, &clip, command->text, command->x, y, command->color, false, center,
+            command->plain != 0);
         return;
     }
     {

@@ -931,4 +931,44 @@ const railFor = generation => ({
   const layout = page.out.filter(m => m.type === 'layout').pop();
   assert(layout && layout.view === 'page', 'layout too, so the host fences its own sequence');
 }
+
+/* Plugin text is plain text (owner, 2026-12-03: "Do not allow markup"): a
+ * label, a caption, a list option and a page title that look like HTML or like
+ * the game's markup are drawn as the characters they are. The runtime writes
+ * text through innerText / text nodes only; a node that had innerHTML assigned
+ * would carry it as an own property here, which is what this rules out. */
+{
+  const made = popoutRuntime('');
+  const markup = ['<b>bold</b>', '< Plugins', '<col=ff0000>red', '<img=1>', '@yel@key@', '<img src=x onerror=alert(1)>'];
+  made.runtime.receive(railFor(31));
+  assert(made.runtime.receive({
+    protocol: 1, type: 'page.snapshot', pageGeneration: 90, panel: 3, title: '<b>Title</b>',
+    commands: [command(3, { text: '<b>Title</b>' }),
+      command(8, { w: 1, v: 7, text: markup[0], s: 301 }),
+      command(8, { w: 2, v: 2, label: markup[1], text: markup[2], s: 302 }),
+      command(8, { w: 3, v: 0, label: markup[3], text: markup[4], cw: 3, s: 303 }),
+      command(8, { w: 4, v: 5, label: markup[5], s: 304 }),
+      command(17, { w: 4, v: 2 }),
+      command(18, { w: 4, v: 0, text: '<i>one</i>' }),
+      command(18, { w: 4, v: 1, text: '<u>two</u>' }),
+      command(15, { w: 4, v: 1 })]
+  }), 'the page builds');
+  const shown = [];
+  let html = 0;
+  (function walk(item) {
+    if (Object.prototype.hasOwnProperty.call(item, 'innerHTML') ||
+        Object.prototype.hasOwnProperty.call(item, 'outerHTML')) html++;
+    if (typeof item.innerText === 'string') shown.push(item.innerText);
+    if (typeof item.textContent === 'string') shown.push(item.textContent);
+    if (typeof item.nodeValue === 'string') shown.push(item.nodeValue);
+    if (typeof item.data === 'string') shown.push(item.data);
+    if (typeof item.value === 'string' && item.value) shown.push(item.value);
+    if (item.title) shown.push(item.title);
+    (item.children || []).forEach(walk);
+  })(made.ids['tpc-shell']);
+  assert.strictEqual(html, 0, 'no plugin string is ever parsed as HTML');
+  const all = shown.join('\n');
+  markup.concat(['<b>Title</b>', '<u>two</u>']).forEach(text =>
+    assert(all.indexOf(text) >= 0, `"${text}" is shown as typed`));
+}
 console.log('modern plugin chrome runtime: ok');

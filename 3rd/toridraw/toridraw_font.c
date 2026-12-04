@@ -830,11 +830,17 @@ font_next_line(
     return p;
 }
 
+/*
+ * `markup` false is plain text (ToriDraw_FontMeasurePlain and the other
+ * *Plain entry points): every byte is its own glyph -- `<`, `>`, `@` and what
+ * follows them included -- so a string measures and draws as it was typed.
+ */
 static int
-font_measure_range(
+font_measure_range_mode(
     struct ToriDraw_Font* font,
     char const* text,
-    int len)
+    int len,
+    bool markup)
 {
     assert(font && text && len > 0);
 
@@ -845,7 +851,7 @@ font_measure_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, 0, NULL, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, 0, NULL, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -868,6 +874,15 @@ font_measure_range(
     return width;
 }
 
+static int
+font_measure_range(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int len)
+{
+    return font_measure_range_mode(font, text, len, true);
+}
+
 int
 ToriDraw2D_MeasureString(
     struct ToriDraw_Font* font,
@@ -884,7 +899,9 @@ ToriDraw2D_MeasureString(
         int break_advance = 0;
         font_next_line(rest, &line_len, &break_advance);
 
-        int const line_width = font_measure_range(font, rest, line_len);
+        /* An empty line (an empty string, a leading or doubled `<br>`) is
+         * zero wide; the range walker takes only a non-empty range. */
+        int const line_width = line_len > 0 ? font_measure_range(font, rest, line_len) : 0;
         if( line_width > max_width )
             max_width = line_width;
 
@@ -1304,7 +1321,8 @@ font_visit_glyphs_range(
     struct ToriDraw_FontStyle style,
     ToriDraw_FontGlyphCallback callback,
     ToriDraw_FontIconCallback icon_callback,
-    void* ctx)
+    void* ctx,
+    bool markup)
 {
     assert(font && text && len > 0 && callback);
 
@@ -1316,7 +1334,7 @@ font_visit_glyphs_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, default_color_rgb, &style, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, default_color_rgb, &style, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -1413,7 +1431,8 @@ ToriDraw_FontVisitGlyphsStyledIcons(
                 font_markup_style_init(default_color_rgb),
                 callback,
                 icon_callback,
-                ctx);
+                ctx,
+                true);
 
         if( break_advance == 0 )
             break;
@@ -1449,7 +1468,8 @@ ToriDraw_FontVisitBoxLine(
         line->style,
         callback,
         icon_callback,
-        ctx);
+        ctx,
+        true);
 }
 
 static void
@@ -1622,7 +1642,8 @@ font_draw_string_range(
     int cr,
     int cb,
     int stride,
-    toripixel_t* pixel_buffer)
+    toripixel_t* pixel_buffer,
+    bool markup)
 {
     assert(font && text && len > 0 && pixel_buffer);
 
@@ -1639,7 +1660,7 @@ font_draw_string_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, color, &style, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, color, &style, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -1727,7 +1748,8 @@ font_draw_string_shadow_range(
     int cr,
     int cb,
     int stride,
-    toripixel_t* pixel_buffer)
+    toripixel_t* pixel_buffer,
+    bool markup)
 {
     assert(font && text && len > 0 && pixel_buffer);
 
@@ -1739,7 +1761,7 @@ font_draw_string_shadow_range(
     {
         unsigned char emit_char = 0;
         int const consumed =
-            font_try_consume_markup(text, len, i, 0, NULL, &emit_char);
+            markup ? font_try_consume_markup(text, len, i, 0, NULL, &emit_char) : 0;
         if( consumed > 0 )
         {
             if( emit_char )
@@ -1837,7 +1859,7 @@ ToriDraw2D_DrawString(
             {
                 int dx,dy;ToriDraw_FontShadowOffset(shadowed,pass,&dx,&dy);
                 pixels_written += font_draw_string_shadow_range(
-                    font, rest, line_len, line_x+dx-1, y+dy-1, cl, ct, cr, cb, stride, pixel_buffer);
+                    font, rest, line_len, line_x+dx-1, y+dy-1, cl, ct, cr, cb, stride, pixel_buffer, true);
             }
             /* Every line here follows a `<br>` or a newline, which resets the
              * style (deob class671 method14556 "br"), so each starts afresh. */
@@ -1854,7 +1876,8 @@ ToriDraw2D_DrawString(
                 cr,
                 cb,
                 stride,
-                pixel_buffer);
+                pixel_buffer,
+                true);
         }
 
         if( break_advance == 0 )
@@ -1864,6 +1887,97 @@ ToriDraw2D_DrawString(
         rest = break_at + break_advance;
     }
 
+    return pixels_written;
+}
+
+/*
+ * Plain text: one line, every byte its own glyph. For text the client did not
+ * write for the game's own interfaces -- a plugin's label, a chrome caption --
+ * where `<`, `@...@`, `<col=...>` and `<img=N>` are characters a person typed,
+ * not markup (owner, 2026-12-03: "Do not allow markup"). Measuring and drawing
+ * walk the same bytes the same way, so a measured box is the drawn one.
+ */
+int
+ToriDraw_FontMeasurePlain(
+    struct ToriDraw_Font* font,
+    char const* text)
+{
+    int len;
+
+    assert(font);
+    assert(text);
+    len = (int)strlen(text);
+    if( len == 0 )
+        return 0;
+    return font_measure_range_mode(font, text, len, false);
+}
+
+void
+ToriDraw_FontVisitGlyphsPlain(
+    struct ToriDraw_Font* font,
+    char const* text,
+    int x,
+    int y,
+    int color_rgb,
+    bool center,
+    ToriDraw_FontGlyphCallback callback,
+    void* ctx)
+{
+    int len;
+
+    assert(font);
+    assert(text);
+    assert(callback);
+    len = (int)strlen(text);
+    if( len == 0 )
+        return;
+    if( center )
+        x -= font_measure_range_mode(font, text, len, false) / 2;
+    font_visit_glyphs_range(
+        font, text, len, x, y, color_rgb, font_markup_style_init(color_rgb), callback, NULL, ctx, false);
+}
+
+int
+ToriDraw2D_DrawStringPlain(
+    struct ToriDraw_Font* font,
+    struct ToriDraw_ViewPort* view_port,
+    int x,
+    int y,
+    char const* text,
+    int color,
+    bool center,
+    int shadowed,
+    toripixel_t* pixel_buffer)
+{
+    int pixels_written = 0;
+    int len;
+
+    assert(font);
+    assert(view_port);
+    assert(text);
+    assert(pixel_buffer);
+    if( !ToriDraw_FontValidate(font) )
+    {
+        assert(!"ToriDraw2D_DrawStringPlain: invalid font");
+        return 0;
+    }
+    len = (int)strlen(text);
+    if( len == 0 )
+        return 0;
+    y -= font->line_height;
+    if( center )
+        x -= font_measure_range_mode(font, text, len, false) / 2;
+    for( int pass = 0; pass < ToriDraw_FontShadowPassCount(shadowed); ++pass )
+    {
+        int dx, dy;
+        ToriDraw_FontShadowOffset(shadowed, pass, &dx, &dy);
+        pixels_written += font_draw_string_shadow_range(
+            font, text, len, x + dx - 1, y + dy - 1, view_port->clip_left, view_port->clip_top,
+            view_port->clip_right, view_port->clip_bottom, view_port->stride, pixel_buffer, false);
+    }
+    pixels_written += font_draw_string_range(
+        font, text, len, x, y, color, font_markup_style_init(color), view_port->clip_left, view_port->clip_top,
+        view_port->clip_right, view_port->clip_bottom, view_port->stride, pixel_buffer, false);
     return pixels_written;
 }
 
@@ -2364,7 +2478,7 @@ ToriDraw2D_DrawStringBox(
         {
             int dx,dy;ToriDraw_FontShadowOffset(shadowed,pass,&dx,&dy);
             pixels_written += font_draw_string_shadow_range(
-                font, line->text, line->len, line->x+dx-1, line->y+dy-1, cl, ct, cr, cb, stride, pixel_buffer);
+                font, line->text, line->len, line->x+dx-1, line->y+dy-1, cl, ct, cr, cb, stride, pixel_buffer, true);
         }
         pixels_written += font_draw_string_range(
             font,
@@ -2379,7 +2493,8 @@ ToriDraw2D_DrawStringBox(
             cr,
             cb,
             stride,
-            pixel_buffer);
+            pixel_buffer,
+            true);
     }
 
     return pixels_written;

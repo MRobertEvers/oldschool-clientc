@@ -1034,6 +1034,8 @@ frame_emit_overlay_item(
          * not a widget-box top. Without this the number lands ~1 line
          * height too low and drifts off the hitmark sprite. */
         out->u.font.baseline = 1;
+        /* Hitsplats and the world overlay layer keep the game's markup. */
+        out->u.font.plain = 0;
         out->u.font.scissor_x = clip_x;
         out->u.font.scissor_y = clip_y;
         out->u.font.scissor_w = clip_w;
@@ -1148,6 +1150,8 @@ translate_ui_cmd(
         out->u.font.line_height = desc->text_line_height;
         out->u.font.shadowed = desc->text_shadowed;
         out->u.font.baseline = desc->text_baseline;
+        /* The game's interfaces: markup is theirs. */
+        out->u.font.plain = 0;
         /* CS1 %N expansion supersedes the raw cache text when present. */
         out->u.font.text = UITree_EmitDescText(frame->emit_text, desc);
         out->u.font.scissor_x = desc->clip.x;
@@ -1574,6 +1578,13 @@ translate_ui_cmd(
             /* The overlay lays out from the baked advance tables and places a
              * baseline, matching ToriDraw2D_DrawString's `y -= line_height`. */
             out->u.font.baseline = prim->baseline;
+            /* The chrome's text is plain: its labels, captions, rows and
+             * tooltips are the plugins' and its own, and every byte of them
+             * is drawn as typed -- `<` included (owner, 2026-12-03: "Do not
+             * allow markup"). The one place that says so, for every
+             * renderer; the chrome measures with the same rule (its advance
+             * tables are per byte). */
+            out->u.font.plain = 1;
             out->u.font.scissor_x = prim->clip.x;
             out->u.font.scissor_y = prim->clip.y;
             out->u.font.scissor_w = prim->clip.w;

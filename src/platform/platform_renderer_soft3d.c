@@ -1186,6 +1186,15 @@ soft3d_draw_font(
 
     vp =
         viewport_from_scissor(soft, cmd->scissor_x, cmd->scissor_y, cmd->scissor_w, cmd->scissor_h);
+    /* Plain is a baseline line (the chrome's), never a laid-out box. */
+    assert(!cmd->plain || cmd->baseline);
+    if( cmd->baseline && cmd->plain )
+    {
+        /* The chrome's text: every byte a glyph (ToriDraw2D_DrawStringPlain). */
+        (void)ToriDraw2D_DrawStringPlain(
+            font, &vp, cmd->x, cmd->y, cmd->text, cmd->color, cmd->center != 0, cmd->shadowed, soft->pixels);
+        return;
+    }
     if( cmd->baseline )
     {
         /* Baseline text (world overlays like hitsplats): y is the text bottom,

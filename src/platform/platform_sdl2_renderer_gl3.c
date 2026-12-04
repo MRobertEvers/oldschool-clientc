@@ -2088,7 +2088,8 @@ gl3_draw_font_glyphs(
     int default_color_rgb,
     float alpha,
     bool shadow,
-    bool center)
+    bool center,
+    bool plain)
 {
     if( !text || !slot->baked || !font || slot->texture == 0u )
         return;
@@ -2102,16 +2103,20 @@ gl3_draw_font_glyphs(
         .shadow = shadow,
         .quad_count = 0,
     };
-    ToriDraw_FontVisitGlyphsStyledIcons(
-        font,
-        text,
-        x,
-        y,
-        default_color_rgb,
-        center,
-        gl3_font_glyph_callback,
-        gl3_font_icon_callback,
-        &ctx);
+    /* Plain text (the chrome's): every byte a glyph, no icon. */
+    if( plain )
+        ToriDraw_FontVisitGlyphsPlain(font, text, x, y, default_color_rgb, center, gl3_font_glyph_callback, &ctx);
+    else
+        ToriDraw_FontVisitGlyphsStyledIcons(
+            font,
+            text,
+            x,
+            y,
+            default_color_rgb,
+            center,
+            gl3_font_glyph_callback,
+            gl3_font_icon_callback,
+            &ctx);
 
     if( gl3_text_debug_enabled() )
     {
@@ -2918,6 +2923,8 @@ gl3_ev_font(
 
     if( !command->u.font.baseline )
     {
+        /* Plain is a baseline line (the chrome's), never a laid-out box. */
+        assert(!command->u.font.plain);
         gl3_draw_font_box(renderer, slot, font, &command->u.font);
         return;
     }
@@ -2941,7 +2948,8 @@ gl3_ev_font(
             command->u.font.color,
             1.0f,
             true,
-            center);
+            center,
+            command->u.font.plain != 0);
     }
 
     gl3_draw_font_glyphs(
@@ -2954,7 +2962,8 @@ gl3_ev_font(
         command->u.font.color,
         1.0f,
         false,
-        center);
+        center,
+        command->u.font.plain != 0);
 }
 
 

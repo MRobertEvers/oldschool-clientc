@@ -2789,7 +2789,8 @@ d3d9_ui_draw_font_text(
     int y,
     int color,
     bool shadow,
-    bool center)
+    bool center,
+    bool plain)
 {
     struct D3D9UIFontGlyphContext context;
     if( !text || !text[0] || !slot || !slot->font || !slot->baked || !slot->texture )
@@ -2799,6 +2800,12 @@ d3d9_ui_draw_font_text(
     context.scissor = *scissor;
     context.command = command;
     context.shadow = shadow;
+    /* Plain text (the chrome's): every byte a glyph, no icon, no rule. */
+    if( plain )
+    {
+        ToriDraw_FontVisitGlyphsPlain(slot->font, text, x, y, color, center, d3d9_ui_font_glyph, &context);
+        return;
+    }
     ToriDraw_FontVisitGlyphsStyledIcons(
         slot->font,
         text,
@@ -3104,6 +3111,8 @@ d3d9_ui_draw_font(
     font = slot ? slot->font : NULL;
     if( !font || !slot->baked || !ToriDraw_FontValidate(font) )
         return;
+    /* Plain is a baseline line (the chrome's), never a laid-out box. */
+    assert(!command->plain || command->baseline);
     if( command->baseline )
     {
         int y = command->y - font->line_height;
@@ -3113,11 +3122,11 @@ d3d9_ui_draw_font(
             int dx,dy;ToriDraw_FontShadowOffset(command->shadowed,pass,&dx,&dy);
             d3d9_ui_draw_font_text(
                 renderer, slot, command, &scissor, command->text, command->x + dx, y + dy,
-                command->color, true, center);
+                command->color, true, center, command->plain != 0);
         }
         d3d9_ui_draw_font_text(
             renderer, slot, command, &scissor, command->text, command->x, y,
-            command->color, false, center);
+            command->color, false, center, command->plain != 0);
         return;
     }
     {

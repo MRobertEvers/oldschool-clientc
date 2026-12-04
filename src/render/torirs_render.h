@@ -348,6 +348,10 @@ struct ToriRS_RenderCommand_Font
      * hitsplats, which the reference draws with `centreString`, not a widget
      * box. When 0, y/w/h/y_align describe a box (widget text). */
     int baseline;
+    /** 1: the text is plain -- every byte a glyph, no markup, one line
+     *  (ToriDraw2D_DrawStringPlain). Set for the chrome's text, which is the
+     *  plugins' and the chrome's own, never the game's. Baseline mode only. */
+    int plain;
     char const* text;
     int scissor_x;
     int scissor_y;

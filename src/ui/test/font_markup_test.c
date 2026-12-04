@@ -555,6 +555,78 @@ main(void)
             "<at> renders as @");
         ToriDraw_FontClearTranslations();
     }
+
+    /* Plain text -- the chrome's and every plugin's (owner, 2026-12-03: "Do
+     * not allow markup"): every byte is a glyph, so the string measures as
+     * the sum of its bytes' advances and draws every one of them, while the
+     * same string through the markup path still colours, swallows and keys
+     * exactly as above (the game's interfaces and chat). */
+    printf("plain text draws as typed\n");
+    {
+        static char const* const literal[] = {
+            "< Plugins", "<col=ff0000>red", "<img=1>", "@key@", "a<b", "<br>two", "<lt>",
+        };
+        ToriDraw_FontSetTranslation("key", "<col=ff0000>");
+        for( size_t t = 0; t < sizeof(literal) / sizeof(literal[0]); t++ )
+        {
+            char const* const text = literal[t];
+            char what[128];
+            int bytes_w = 0;
+            int printable = 0;
+            struct GlyphCount visit = { 0 };
+
+            for( char const* c = text; *c; c++ )
+            {
+                char one[2] = { *c, 0 };
+                /* A lone `<` is an unclosed tag to the markup measure: its
+                 * glyph is what `<lt>` draws. */
+                bytes_w += ToriDraw2D_MeasureString(font, *c == '<' ? "<lt>" : one);
+                printable += *c != ' ';
+            }
+            (void)snprintf(what, sizeof(what), "plain \"%s\" measures as its bytes", text);
+            check(ToriDraw_FontMeasurePlain(font, text) == bytes_w, what);
+            (void)snprintf(what, sizeof(what), "plain \"%s\" measures wider than marked-up", text);
+            check(ToriDraw_FontMeasurePlain(font, text) != ToriDraw2D_MeasureString(font, text) ||
+                      strcmp(text, "<lt>") == 0,
+                what);
+            ToriDraw_FontVisitGlyphsPlain(font, text, TEXT_X, TEXT_BASELINE, TEXT_RGB, false, count_glyph, &visit);
+            (void)snprintf(what, sizeof(what), "plain \"%s\" walks one glyph per byte", text);
+            check(visit.count == printable, what);
+        }
+        check(ToriDraw_FontMeasurePlain(font, "") == 0, "plain empty string is zero wide");
+
+        /* The pixels: "< Plugins" through the markup path draws nothing (the
+         * unclosed `<` swallows the line -- the Back button's empty caption);
+         * plain draws the `<` and the word in the caption's own colour. */
+        canvas_draw(canvas, font, "< Plugins");
+        check(canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) == 0, "markup: \"< Plugins\" draws nothing");
+        canvas_init(canvas);
+        ToriDraw2D_DrawStringPlain(
+            font, &canvas->view_port, TEXT_X, TEXT_BASELINE, "< Plugins", TEXT_RGB, false, 0, canvas->pixels);
+        {
+            int const plain_px = canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB));
+            canvas_init(canvas);
+            ToriDraw2D_DrawStringPlain(
+                font, &canvas->view_port, TEXT_X, TEXT_BASELINE, " Plugins", TEXT_RGB, false, 0, canvas->pixels);
+            check(plain_px > canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) &&
+                      canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) > 0,
+                "plain: \"< Plugins\" draws the < and the word");
+        }
+        canvas_init(canvas);
+        ToriDraw2D_DrawStringPlain(
+            font, &canvas->view_port, TEXT_X, TEXT_BASELINE, "<col=ff0000>red", TEXT_RGB, false, 0, canvas->pixels);
+        check(canvas_count(canvas, (int)0xFFFF0000) == 0 && canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) > 0,
+            "plain: <col=ff0000> does not colour; the tag is drawn in the caption's colour");
+        /* The game's path, same string: red, and the tag not drawn. */
+        canvas_draw(canvas, font, "<col=ff0000>red");
+        check(canvas_count(canvas, (int)0xFFFF0000) > 0 && canvas_count(canvas, (int)(0xFF000000u | TEXT_RGB)) == 0,
+            "markup (the game's chat and interfaces): <col=ff0000> still colours");
+        check(ToriDraw2D_MeasureString(font, "@key@abcd") == plain_w && ToriDraw_FontMeasurePlain(font, "@key@abcd") > plain_w,
+            "markup: @key@ is still a key (no glyphs); plain draws it");
+        canvas_draw(canvas, font, "@key@abcd");
+        check(canvas_count(canvas, (int)0xFFFF0000) > 0, "markup: @key@ still translates to its colour");
+        ToriDraw_FontClearTranslations();
+    }
     free(canvas);
 
     if( Failures > 0 )
