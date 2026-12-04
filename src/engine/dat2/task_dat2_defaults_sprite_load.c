@@ -96,8 +96,8 @@ Task_Dat2DefaultsSpriteLoad_Run(
     }
 
     if( !RSCache_Dat2DefaultsDecode(
-            (const uint8_t*)task->group->filelist->files[pos],
-            task->group->filelist->file_sizes[pos], &defaults) )
+            (const uint8_t*)Dat2Group_Member(task->group, pos),
+            Dat2Group_MemberSize(task->group, pos), &defaults) )
     {
         /* A record this decoder does not recognise — the RS2 branch's schema,
          * most likely. Declining beats binding a slot to a misread id. */

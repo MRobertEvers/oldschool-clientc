@@ -1,7 +1,9 @@
 #ifndef RSCACHE_FILELIST_H
 #define RSCACHE_FILELIST_H
 
+#include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 struct RSCache_FileList
@@ -18,42 +20,88 @@ RSCache_FileListNewFromDecode(
     int num_files);
 
 /**
- * Same split, but every member's bytes land in ONE shared allocation, returned
- * through `out_blob`; `files[i]` alias it. For a caller that keeps the whole
- * list resident (the client's group cache), the per-member allocations of the
- * plain decode are pure overhead — a configs group holds tens of thousands of
- * members of a few dozen bytes each, so the headers rival the payload.
+ * A group split without copying it: where each member ends, and nothing else.
  *
- * The member pointers must never be freed or reseated individually. Free the
- * result with RSCache_FileListFreeShared, not RSCache_FileListFree.
+ * Member i is the bytes [end(i-1), end(i)) of `data` (end(-1) = 0). `data` is
+ * the group's own decompressed bytes -- the caller's, borrowed, and it must
+ * outlive this -- except for a group written in several interleaved chunks,
+ * whose members are not contiguous there; for one of those the split copies
+ * the payload once, into the same block as the ends, and `data` points into
+ * that. Either way one allocation, `ends`, freed by RSCache_FileListPackedFree.
+ *
+ * This replaced a per-member pointer array, a per-member size array and a
+ * copy of the whole payload: 12 bytes a member on a 64-bit build (8 on
+ * 32-bit) and a second copy of every byte, for groups the client keeps
+ * resident (the loc group alone is 63,926 members and 5 MB). The ends cost 4
+ * bytes a member and the payload is the archive the caller already holds.
  */
-struct RSCache_FileList*
-RSCache_FileListNewFromDecodeShared(
-    char* data,
+struct RSCache_FileListPacked
+{
+    const char* data;
+    uint32_t* ends;
+    int count;
+};
+
+/** Member `i`'s first byte. The decoders take `char*`; nothing writes it. */
+static inline char*
+RSCache_FileListPackedMember(
+    const struct RSCache_FileListPacked* packed,
+    int i)
+{
+    assert(packed);
+    assert(i >= 0);
+    assert(i < packed->count);
+    return (char*)(uintptr_t)(packed->data + (i ? packed->ends[i - 1] : 0u));
+}
+
+/** Member `i`'s length in bytes. */
+static inline int
+RSCache_FileListPackedSize(
+    const struct RSCache_FileListPacked* packed,
+    int i)
+{
+    assert(packed);
+    assert(i >= 0);
+    assert(i < packed->count);
+    return (int)(packed->ends[i] - (i ? packed->ends[i - 1] : 0u));
+}
+
+/** The split run to its end: 0, or -1 for a malformed group (nothing to free). */
+int
+RSCache_FileListPackedDecode(
+    const char* data,
     int data_size,
     int num_files,
-    char** out_blob);
+    struct RSCache_FileListPacked* out);
+
+/** Free the block. NULL, and a packed list already freed, are accepted. */
+void
+RSCache_FileListPackedFree(struct RSCache_FileListPacked* packed);
+
+/** The block's bytes: the ends, plus the payload copy an interleaved group made. */
+size_t
+RSCache_FileListPackedBlockBytes(const struct RSCache_FileListPacked* packed);
 
 /**
- * RSCache_FileListNewFromDecodeShared a bounded amount at a time, for a
- * caller that must not spend a whole group's split in one go (a client's
- * time-sliced queue: the loc config group is 56,000 members). One "entry" is
- * one member in one pass over the group: the size table (chunks x members),
- * the layout (members, twice) and the copy (chunks x members). The result is
- * byte for byte RSCache_FileListNewFromDecodeShared's -- that function is
- * this one run to its end.
+ * RSCache_FileListPackedDecode a bounded amount at a time, for a caller that
+ * must not spend a whole group's split in one go (a client's time-sliced
+ * queue: the loc config group is 64,000 members). One "entry" is one member
+ * in one pass over the group: the size table (chunks x members), the check
+ * (members), and for an interleaved group the copy (chunks x members). The
+ * result is RSCache_FileListPackedDecode's -- that function is this one run
+ * to its end.
  *
- * `data` is read until the split ends and stays the caller's.
+ * `data` is read until the split ends and, for a one-chunk group, for as long
+ * as the result lives; it stays the caller's.
  *   Begin: 0, or -1 when the group is malformed (nothing to free).
  *   Step:  1 when the list is ready, 0 when entries remain, -1 when the group
  *          turned out malformed (everything is freed).
- *   Take:  the list and its blob (free with RSCache_FileListFreeShared); the
- *          split is spent.
+ *   Take:  the list (free with RSCache_FileListPackedFree); the split is spent.
  *   Abandon: frees a split that will not be finished. Accepts one that ended.
  */
 struct RSCache_FileListSplit
 {
-    char* data;
+    const char* data;
     int data_size;
     int num_files;
     int phase;
@@ -62,20 +110,21 @@ struct RSCache_FileListSplit
     int id;
     int chunk_size;
     uint32_t position;
+    uint32_t payload_bytes;
     uint64_t total;
-    /** The block's size, once the layout is known: the sum of every member. */
-    uint64_t blob_bytes;
-    int** chunk_sizes;
-    int* sizes;
+    /** chunks x members chunk lengths: an interleaved group only. */
+    int* chunk_sizes;
+    /** Bytes of each member copied so far: an interleaved group only. */
     int* file_offsets;
-    struct RSCache_FileList* filelist;
-    char* blob;
+    /** The result's block: each member's length, then its end; then the copy. */
+    uint32_t* block;
+    const char* payload;
 };
 
 int
 RSCache_FileListSplitBegin(
     struct RSCache_FileListSplit* split,
-    char* data,
+    const char* data,
     int data_size,
     int num_files);
 
@@ -84,19 +133,13 @@ RSCache_FileListSplitStep(
     struct RSCache_FileListSplit* split,
     int entries);
 
-struct RSCache_FileList*
+void
 RSCache_FileListSplitTake(
     struct RSCache_FileListSplit* split,
-    char** out_blob);
+    struct RSCache_FileListPacked* out);
 
 void
 RSCache_FileListSplitAbandon(struct RSCache_FileListSplit* split);
-
-/** Free a list made by RSCache_FileListNewFromDecodeShared and its blob. */
-void
-RSCache_FileListFreeShared(
-    struct RSCache_FileList* filelist,
-    char* blob);
 
 /**
  * Encode a dat2 group: the member payloads followed by the size table.

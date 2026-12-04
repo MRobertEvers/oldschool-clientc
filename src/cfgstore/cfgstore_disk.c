@@ -215,13 +215,13 @@ CfgStore_ContainersFree(struct CfgStore_Containers* c)
 
 /* ----------------------------------------------------------------- input --- */
 
-/* The decompressed groups and their file lists. */
+/* The decompressed groups and where their members end. The members are read
+ * in place in `raw`: no copy of a group is made. */
 struct input_owned
 {
     char** raw;       /* decompressed group bytes (RSCACHE_MALLOC) */
     int* raw_size;
-    struct RSCache_FileList** lists;
-    char** blobs;     /* the lists' shared member blocks */
+    struct RSCache_FileListPacked* lists;
     struct CfgStore_Group* dbindex;
     int* dbindex_tables;
     int count;
@@ -246,13 +246,11 @@ input_owned_new(
     own->raw = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->raw));
     own->raw_size = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->raw_size));
     own->lists = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->lists));
-    own->blobs = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->blobs));
     own->dbindex = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->dbindex));
     own->dbindex_tables = ToriMem_Calloc(ToriMem_Assets(), (size_t)n, sizeof(*own->dbindex_tables));
     assert(own->raw);
     assert(own->raw_size);
     assert(own->lists);
-    assert(own->blobs);
     assert(own->dbindex);
     assert(own->dbindex_tables);
     out->owned = own;
@@ -269,7 +267,7 @@ input_attach(
     struct input_owned* own = (struct input_owned*)out->owned;
     struct CfgStore_Group* g = NULL;
 
-    assert(own->lists[i]);
+    assert(own->lists[i].ends);
     out->bytes_compressed += (uint64_t)c->size;
     out->bytes_raw += (uint64_t)own->raw_size[i];
     if( c->table == CFGSTORE_TABLE_CONFIGS )
@@ -294,8 +292,8 @@ input_attach(
     }
     g->count = c->file_count;
     g->ids = c->file_ids;
-    g->data = own->lists[i]->files;
-    g->sizes = own->lists[i]->file_sizes;
+    g->data = own->lists[i].data;
+    g->ends = own->lists[i].ends;
 }
 
 /* Container i decompressed whole (any compression), into own->raw[i]. */
@@ -337,10 +335,26 @@ CfgStore_DiskInputFromContainers(
     {
         const struct CfgStore_Container* c = &containers->items[i];
         input_decompress_whole(own, c, i);
-        own->lists[i] =
-            RSCache_FileListNewFromDecodeShared(own->raw[i], own->raw_size[i], c->file_count, &own->blobs[i]);
-        assert(own->lists[i]);
+        {
+            int const rc = RSCache_FileListPackedDecode(own->raw[i], own->raw_size[i], c->file_count, &own->lists[i]);
+            assert(rc == 0 && "cfgstore: a config group is malformed");
+            (void)rc;
+        }
         input_attach(out, c, i);
+    }
+}
+
+/* The groups' bytes and ends: everything the builder's Steps read and its
+ * Finish does not (it reads only ids and counts, which are the containers'). */
+static void
+input_release_groups(struct input_owned* own)
+{
+    for( int i = 0; i < own->count; i++ )
+    {
+        RSCache_FileListPackedFree(&own->lists[i]);
+        if( own->raw[i] )
+            RSCACHE_FREE(own->raw[i]);
+        own->raw[i] = NULL;
     }
 }
 
@@ -351,17 +365,10 @@ CfgStore_DiskInputFree(struct CfgStore_DiskInput* in)
     if( !in || !in->owned )
         return;
     own = (struct input_owned*)in->owned;
-    for( int i = 0; i < own->count; i++ )
-    {
-        if( own->lists[i] )
-            RSCache_FileListFreeShared(own->lists[i], own->blobs[i]);
-        if( own->raw[i] )
-            RSCACHE_FREE(own->raw[i]);
-    }
+    input_release_groups(own);
     ToriMem_Free(ToriMem_Assets(), own->raw);
     ToriMem_Free(ToriMem_Assets(), own->raw_size);
     ToriMem_Free(ToriMem_Assets(), own->lists);
-    ToriMem_Free(ToriMem_Assets(), own->blobs);
     ToriMem_Free(ToriMem_Assets(), own->dbindex);
     ToriMem_Free(ToriMem_Assets(), own->dbindex_tables);
     ToriMem_Free(ToriMem_Assets(), own);
@@ -500,8 +507,7 @@ CfgStore_StagedStep(struct CfgStore_Staged* s)
         assert(rc >= 0 && "cfgstore: a config group is malformed");
         if( rc == 0 )
             return 0;
-        own->lists[s->at] = RSCache_FileListSplitTake(&s->split, &own->blobs[s->at]);
-        assert(own->lists[s->at]);
+        RSCache_FileListSplitTake(&s->split, &own->lists[s->at]);
         input_attach(&s->in, &s->containers->items[s->at], s->at);
         s->at++;
         s->phase = s->at < s->containers->count ? STAGED_DECOMPRESS : STAGED_BUILD;
@@ -513,6 +519,9 @@ CfgStore_StagedStep(struct CfgStore_Staged* s)
             s->builder = CfgStore_BuilderNew(&s->in.input);
         if( !CfgStore_BuilderStep(s->builder, CFGSTORE_STAGED_RECORDS) )
             return 0;
+        /* Every record is decoded: the 10 MB of decompressed groups go now,
+         * before Finish lays out the store's block beside the staging. */
+        input_release_groups(own);
         s->phase = STAGED_READY;
         return 1;
     }

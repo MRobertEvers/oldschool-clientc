@@ -156,13 +156,13 @@ loc_archive(struct Lane* lane)
 static int
 same_members(
     struct RSCache_FileList const* want,
-    struct RSCache_FileList const* got)
+    struct RSCache_FileListPacked const* got)
 {
-    if( want->file_count != got->file_count )
+    if( want->file_count != got->count )
         return 0;
     for( int i = 0; i < want->file_count; i++ )
-        if( want->file_sizes[i] != got->file_sizes[i] ||
-            memcmp(want->files[i], got->files[i], (size_t)want->file_sizes[i]) != 0 )
+        if( want->file_sizes[i] != RSCache_FileListPackedSize(got, i) ||
+            memcmp(want->files[i], RSCache_FileListPackedMember(got, i), (size_t)want->file_sizes[i]) != 0 )
             return 0;
     return 1;
 }
@@ -184,8 +184,7 @@ test_the_split_in_steps_is_the_per_member_decode(char const* root)
     for( size_t k = 0; k < sizeof(step_sizes) / sizeof(step_sizes[0]); k++ )
     {
         struct RSCache_FileListSplit split;
-        struct RSCache_FileList* list;
-        char* blob = NULL;
+        struct RSCache_FileListPacked list;
         int steps = 0;
         int done;
 
@@ -194,11 +193,12 @@ test_the_split_in_steps_is_the_per_member_decode(char const* root)
         while( (done = RSCache_FileListSplitStep(&split, step_sizes[k])) == 0 )
             steps++;
         CHECK(done == 1, "the split failed at %d entries a step", step_sizes[k]);
-        list = RSCache_FileListSplitTake(&split, &blob);
-        CHECK(same_members(reference, list), "%d entries a step: the members differ", step_sizes[k]);
+        RSCache_FileListSplitTake(&split, &list);
+        CHECK(same_members(reference, &list), "%d entries a step: the members differ", step_sizes[k]);
+        CHECK(list.data == archive->data, "%d entries a step: a one-chunk group was copied", step_sizes[k]);
         printf("   %d entries a step: %d steps, %d members identical\n", step_sizes[k], steps + 1,
-            list->file_count);
-        RSCache_FileListFreeShared(list, blob);
+            list.count);
+        RSCache_FileListPackedFree(&list);
     }
     /* And a truncated group is refused, not read past. */
     {
@@ -304,7 +304,7 @@ test_a_world_builds_loc_loads_split_the_group_in_slices(char const* root)
     resident = Dat2GroupCache_Get(lane.bc->group_cache, RSCACHE_DAT2_TABLE_CONFIGS, LOC_GROUP);
     CHECK(resident != NULL, "the loc group is not resident");
     if( resident )
-        CHECK(same_members(reference, resident->filelist),
+        CHECK(same_members(reference, &resident->members),
             "the resident loc group is not the per-member decode");
     printf("   %d more loads: %d frame(s), the split in flight across %d; %d locs resident; group "
            "identical\n",
@@ -330,14 +330,14 @@ test_the_longest_step(char const* root)
     /* What the uncut split costs in this build: the least of three. */
     for( int i = 0; i < 3; i++ )
     {
-        char* blob = NULL;
+        struct RSCache_FileListPacked list;
         uint64_t const start = cpu_now(NULL);
-        struct RSCache_FileList* list =
-            RSCache_FileListNewFromDecodeShared(archive->data, archive->data_size, archive->file_count, &blob);
+        int const rc = RSCache_FileListPackedDecode(archive->data, archive->data_size, archive->file_count, &list);
         uint64_t const spent = cpu_now(NULL) - start;
 
-        assert(list);
-        RSCache_FileListFreeShared(list, blob);
+        assert(rc == 0);
+        (void)rc;
+        RSCache_FileListPackedFree(&list);
         if( spent < whole_us )
             whole_us = spent;
     }

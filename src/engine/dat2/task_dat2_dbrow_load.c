@@ -65,7 +65,7 @@ Task_Dat2DbRowLoad_Run(
     assert(row);
     row->id = task->row_id;
     RSCache_Dat2ConfigDbRowDecodeInplace(
-        row, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        row, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     CacheProvider_DbRowAdd(&task->bc->base, task->row_id, row);
 

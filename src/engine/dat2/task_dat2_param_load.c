@@ -51,7 +51,7 @@ Task_Dat2ParamLoad_Run(
     {
         entry.id = task->param_id;
         RSCache_Dat2ConfigParamDecodeInplace(
-            &entry, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+            &entry, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
     }
     else
     {

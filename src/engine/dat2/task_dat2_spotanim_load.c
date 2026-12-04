@@ -57,8 +57,8 @@ Task_Dat2SpotanimLoad_Run(
     {
         rscache_spotanim = RSCache_Dat2ConfigSpotanimNewDecode(
             task->group->revision,
-            task->group->filelist->files[pos],
-            task->group->filelist->file_sizes[pos]);
+            Dat2Group_Member(task->group, pos),
+            Dat2Group_MemberSize(task->group, pos));
     }
 
     if( rscache_spotanim )

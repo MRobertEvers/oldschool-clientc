@@ -345,12 +345,12 @@ Task_Dat2SequenceLoad_Run(
                             ? (self->seq_id & self->addr.file_mask)
                             : self->seq_id;
         int pos = Dat2Group_IndexOf(self->group, want_file);
-        if( pos >= 0 && self->group->filelist->files[pos] )
+        if( pos >= 0 )
         {
             self->seq = RSCache_Dat2ConfigSequenceNewDecodeProfile(
                 CacheProvider_Profile(self->provider),
-                self->group->filelist->files[pos],
-                self->group->filelist->file_sizes[pos]);
+                Dat2Group_Member(self->group, pos),
+                Dat2Group_MemberSize(self->group, pos));
         }
     }
     /* 1b. Skeletal (Animaya) sequence — no classic frames at all. Modern

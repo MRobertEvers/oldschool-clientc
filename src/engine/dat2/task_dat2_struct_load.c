@@ -64,7 +64,7 @@ Task_Dat2StructLoad_Run(
 
     entry.id = task->struct_id;
     RSCache_Dat2ConfigStructDecodeInplace(
-        &entry, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        &entry, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     torirs = ToriRS_StructFromRSCacheDat2(task->struct_id, &entry);
     if( !torirs )

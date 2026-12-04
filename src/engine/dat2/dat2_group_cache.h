@@ -3,8 +3,9 @@
 
 #include <stddef.h>
 
+#include "filelist.h"
+
 struct RSCache_Dat2DiskArchive;
-struct RSCache_FileList;
 
 /*
  * An LRU of *parsed* dat2 groups.
@@ -30,23 +31,45 @@ struct Dat2Group
 {
     int table;
     int group;
-    struct RSCache_FileList* filelist;
-    /** Backing store for every member's bytes — `filelist->files[i]` point into
-     *  it (RSCache_FileListNewFromDecodeShared). One block instead of one per
-     *  member: the resident config groups hold ~160k members averaging tens of
-     *  bytes, so per-member headers cost megabytes against the same payload. */
-    char* blob;
-    /* The archive's member ids, copied — a sharded group numbers its members
+    /** The decompressed archive, held (RSCache_Dat2DiskArchiveRetain): the
+     *  members' bytes are its data, read in place, and their ids its
+     *  file_ids. Shared read-only with the IO layer's archive LRU, so a group
+     *  both hold is in memory once. */
+    struct RSCache_Dat2DiskArchive* archive;
+    /** Where each member ends in the archive's data (one uint32 a member).
+     *  Read it through Dat2Group_Member / Dat2Group_MemberSize. This replaced
+     *  a copy of the payload plus a pointer and a size per member: the loc
+     *  group's 63,926 members cost 12 bytes each on a 64-bit build beside a
+     *  second 5 MB of the bytes the archive already held. */
+    struct RSCache_FileListPacked members;
+    /* The archive's member ids -- a sharded group numbers its members
      * locally and they are not necessarily dense, so the id->index map cannot
-     * be recovered from the file list alone. NULL when the archive had none,
-     * which means index == id. */
-    int* file_ids;
+     * be recovered from the members alone. NULL when the archive had none,
+     * which means index == id. Points into `archive`. */
+    int const* file_ids;
     int file_count;
     /** The archive's revision. Some record decoders pick their opcode set from
-     *  it (spotanims), and the archive it came from is gone by then. */
+     *  it (spotanims). */
     int revision;
     size_t bytes;
 };
+
+/** Member `pos`'s bytes (Dat2Group_IndexOf gives `pos`). Nothing writes them. */
+static inline char*
+Dat2Group_Member(
+    struct Dat2Group const* group,
+    int pos)
+{
+    return RSCache_FileListPackedMember(&group->members, pos);
+}
+
+static inline int
+Dat2Group_MemberSize(
+    struct Dat2Group const* group,
+    int pos)
+{
+    return RSCache_FileListPackedSize(&group->members, pos);
+}
 
 struct Dat2GroupCache;
 
@@ -64,8 +87,9 @@ Dat2GroupCache_Get(
     int group);
 
 /*
- * Split `archive` and keep the result. The archive stays the caller's to free —
- * the split copies every member's bytes out of it.
+ * Split `archive` and keep the result. The archive stays the caller's to free:
+ * the cache adds its own holder (RSCache_Dat2DiskArchiveRetain) and reads the
+ * members in place.
  *
  * Returns the resident parse, or NULL if the split failed. Re-putting a group
  * that is already resident returns the existing entry and re-parses nothing.

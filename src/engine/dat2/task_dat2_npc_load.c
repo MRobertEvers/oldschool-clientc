@@ -129,11 +129,11 @@ Task_Dat2NpcLoad_Run(
                             ? (task->npc_id & task->addr.file_mask)
                             : task->npc_id;
         int pos = Dat2Group_IndexOf(task->group, want_file);
-        if( pos >= 0 && task->group->filelist->files[pos] )
+        if( pos >= 0 )
             task->npc = RSCache_Dat2ConfigNpcNewDecodeProfile(
                 CacheProvider_Profile(&task->bc->base),
-                task->group->filelist->files[pos],
-                task->group->filelist->file_sizes[pos]);
+                Dat2Group_Member(task->group, pos),
+                Dat2Group_MemberSize(task->group, pos));
     }
 
     if( !task->npc )

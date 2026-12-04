@@ -23,13 +23,14 @@
 #define CFGSTORE_SYNTH_MAX 16
 #define CFGSTORE_SYNTH_BYTES 512
 
+/* The group packed as the boot's is (CfgStore_Group): the records end to
+ * end in `bytes`, and where each ends. */
 struct CfgStoreSynthGroup
 {
     int count;
     int ids[CFGSTORE_SYNTH_MAX];
-    char* data[CFGSTORE_SYNTH_MAX];
-    int sizes[CFGSTORE_SYNTH_MAX];
-    char bytes[CFGSTORE_SYNTH_MAX][CFGSTORE_SYNTH_BYTES];
+    uint32_t ends[CFGSTORE_SYNTH_MAX];
+    char bytes[CFGSTORE_SYNTH_MAX * CFGSTORE_SYNTH_BYTES];
 };
 
 struct CfgStoreSynth
@@ -46,8 +47,7 @@ cfgstore_synth_record(
     assert(g->count < CFGSTORE_SYNTH_MAX);
     assert(g->count == 0 || g->ids[g->count - 1] < id);
     g->ids[g->count] = id;
-    g->data[g->count] = g->bytes[g->count];
-    return g->bytes[g->count];
+    return g->bytes + (g->count ? g->ends[g->count - 1] : 0u);
 }
 
 static inline void
@@ -55,8 +55,9 @@ cfgstore_synth_end(
     struct CfgStoreSynthGroup* g,
     char const* end)
 {
-    g->sizes[g->count] = (int)(end - g->data[g->count]);
-    assert(g->sizes[g->count] <= CFGSTORE_SYNTH_BYTES);
+    uint32_t const start = g->count ? g->ends[g->count - 1] : 0u;
+    assert(end - (g->bytes + start) <= CFGSTORE_SYNTH_BYTES);
+    g->ends[g->count] = (uint32_t)(end - g->bytes);
     g->count++;
 }
 
@@ -148,8 +149,8 @@ CfgStoreSynth_Build(struct CfgStoreSynth* sy)
     profile = RSCache_ProfileDat2Osrs242();
     memset(&in, 0, sizeof(in));
     in.profile = &profile;
-    in.params = (struct CfgStore_Group){ sy->params.count, sy->params.ids, sy->params.data, sy->params.sizes };
-    in.enums = (struct CfgStore_Group){ sy->enums.count, sy->enums.ids, sy->enums.data, sy->enums.sizes };
+    in.params = (struct CfgStore_Group){ sy->params.count, sy->params.ids, sy->params.bytes, sy->params.ends };
+    in.enums = (struct CfgStore_Group){ sy->enums.count, sy->enums.ids, sy->enums.bytes, sy->enums.ends };
     return CfgStore_Build(&in, NULL);
 }
 

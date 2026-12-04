@@ -15,7 +15,9 @@
  *  - CfgStore_BuilderNew, then CfgStore_BuilderStep until it returns 1, then
  *    CfgStore_BuilderFinish: at most `budget` records per step, so a boot
  *    frame under the loading bar can take a slice.
- * The input must stay alive and unchanged until Finish.
+ * The input's bytes must stay alive and unchanged until the last Step, and
+ * its ids and counts until Finish (which reads nothing else of it): a staged
+ * build gives the decompressed groups back before Finish lays out the block.
  */
 
 #include "cfgstore/cfgstore.h"
@@ -24,14 +26,34 @@
 
 struct RSCache;
 
-/* One group's files: file ids ascending, the bytes and sizes beside them. */
+/* One group's files: file ids ascending, and the group's packed members
+ * (filelist.h, RSCache_FileListPacked): file i is the bytes
+ * [ends[i-1], ends[i]) of `data`, ends[-1] being 0. Read them through
+ * CfgStore_GroupMember / CfgStore_GroupSize. */
 struct CfgStore_Group
 {
     int count;
     const int* ids;
-    char* const* data;
-    const int* sizes;
+    const char* data;
+    const uint32_t* ends;
 };
+
+/* File `i`'s bytes. The decoders take `char*`; none writes it. */
+static inline char*
+CfgStore_GroupMember(
+    const struct CfgStore_Group* g,
+    int i)
+{
+    return (char*)(uintptr_t)(g->data + (i ? g->ends[i - 1] : 0u));
+}
+
+static inline int
+CfgStore_GroupSize(
+    const struct CfgStore_Group* g,
+    int i)
+{
+    return (int)(g->ends[i] - (i ? g->ends[i - 1] : 0u));
+}
 
 struct CfgStore_Input
 {

@@ -376,6 +376,7 @@ str_ref(
     struct CfgStore_Builder* b,
     const char* s)
 {
+    /* null-sentinel: NULL is ref 0 */
     if( !s )
         return 0;
     b->stats.strings_seen++;
@@ -492,7 +493,7 @@ build_param(
     struct CfgStore_ParamType* t = (struct CfgStore_ParamType*)b->param.data + g->ids[i];
     memset(&p, 0, sizeof(p));
     RSCache_Dat2ConfigParamInit(&p);
-    RSCache_Dat2ConfigParamDecodeInplace(&p, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigParamDecodeInplace(&p, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     t->type_char = (uint8_t)p.type;
     t->base = p.type == 's' ? CFGSTORE_PARAM_STRING
                             : ((uint8_t)p.type == 0xCF ? CFGSTORE_PARAM_LONG : CFGSTORE_PARAM_INT);
@@ -538,7 +539,7 @@ build_obj(
     struct RSCache_Dat2ConfigObj* r;
     struct obj_stage* o = &b->objs[g->ids[i]];
 
-    r = RSCache_Dat2ConfigObjNewDecodeProfile(b->in.profile, g->data[i], g->sizes[i]);
+    r = RSCache_Dat2ConfigObjNewDecodeProfile(b->in.profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     assert(r);
     o->present = 1;
     o->done = 0;
@@ -929,7 +930,7 @@ build_npc(
 {
     const struct CfgStore_Group* g = &b->in.npc;
     struct RSCache_Dat2ConfigNpc* r =
-        RSCache_Dat2ConfigNpcNewDecodeProfile(b->in.profile, g->data[i], g->sizes[i]);
+        RSCache_Dat2ConfigNpcNewDecodeProfile(b->in.profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     struct CfgStore_Npc* n;
     assert(r);
     n = (struct CfgStore_Npc*)b->npc.data + g->ids[i];
@@ -948,7 +949,7 @@ build_loc(
 {
     const struct CfgStore_Group* g = &b->in.loc;
     struct RSCache_Dat2ConfigLoc* r =
-        RSCache_Dat2ConfigLocNewDecodeProfile(b->in.profile, g->data[i], g->sizes[i]);
+        RSCache_Dat2ConfigLocNewDecodeProfile(b->in.profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     assert(r);
     b->loc_run_by_id[g->ids[i]] = params_run(b, &r->params);
     RSCache_Dat2ConfigLocFree(r);
@@ -995,7 +996,7 @@ build_struct(
     const struct CfgStore_Group* g = &b->in.structs;
     struct RSCache_Dat2ConfigStruct r;
     memset(&r, 0, sizeof(r));
-    RSCache_Dat2ConfigStructDecodeInplace(&r, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigStructDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     ((uint32_t*)b->struct_dir.data)[g->ids[i]] = params_run(b, &r.params);
     RSCache_Dat2ConfigStructFreeInplace(&r);
 }
@@ -1146,7 +1147,7 @@ build_enum(
     struct RSCache_Dat2ConfigEnum e;
     memset(&e, 0, sizeof(e));
     e.id = g->ids[i];
-    RSCache_Dat2ConfigEnumDecodeInplace(&e, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     ((uint32_t*)b->enum_dir.data)[g->ids[i]] = enum_record(b, &e);
     RSCache_Dat2ConfigEnumFreeInplace(&e);
 }
@@ -1161,7 +1162,7 @@ build_inv(
     const struct CfgStore_Group* g = &b->in.inv;
     struct RSCache_Dat2ConfigInv r;
     memset(&r, 0, sizeof(r));
-    RSCache_Dat2ConfigInvDecodeInplace(&r, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigInvDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     assert(r.size >= 0 && r.size <= 0xFFFF);
     ((uint16_t*)b->inv.data)[g->ids[i]] = (uint16_t)r.size;
     RSCache_Dat2ConfigInvFreeInplace(&r);
@@ -1177,7 +1178,7 @@ build_mapelement(
     struct CfgStore_MapElement* m = (struct CfgStore_MapElement*)b->mapelement.data + g->ids[i];
     memset(&r, 0, sizeof(r));
     RSCache_MapElementInit(&r);
-    RSCache_MapElementDecodeInplace(&r, g->data[i], g->sizes[i]);
+    RSCache_MapElementDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     m->text = str_ref(b, r.name);
     m->sprite = r.sprite_id;
     m->category = r.category;
@@ -1252,7 +1253,7 @@ build_dbtable(
     struct RSCache_Dat2ConfigDbTable r;
     struct db_table_stage* t;
     memset(&r, 0, sizeof(r));
-    RSCache_Dat2ConfigDbTableDecodeInplace(&r, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigDbTableDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     t = db_table_stage(b, g->ids[i], r.column_count);
     t->present = 1;
     for( int c = 0; c < r.column_count; c++ )
@@ -1288,7 +1289,7 @@ build_dbrow(
     struct RSCache_Dat2ConfigDbRow r;
     uint32_t* meta = (uint32_t*)b->dbrow_meta.data;
     memset(&r, 0, sizeof(r));
-    RSCache_Dat2ConfigDbRowDecodeInplace(&r, g->data[i], g->sizes[i]);
+    RSCache_Dat2ConfigDbRowDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     if( r.table_id >= 0 )
     {
         struct db_table_stage* t = db_table_stage(b, r.table_id, r.column_count);
@@ -1637,7 +1638,7 @@ build_dbindex(
     {
         struct RSCache_DbIndexFile f;
         memset(&f, 0, sizeof(f));
-        RSCache_Dat2DbIndexFileDecodeInplace(&f, g->ids[k], g->data[k], g->sizes[k]);
+        RSCache_Dat2DbIndexFileDecodeInplace(&f, g->ids[k], CfgStore_GroupMember(g, k), CfgStore_GroupSize(g, k));
         files[g->ids[k]] = dbindex_file(b, &f);
         RSCache_Dat2DbIndexFileFreeInplace(&f);
     }
@@ -1898,8 +1899,6 @@ CfgStore_Digest(const struct CfgStore* store)
     return fnv1a((const uint8_t*)store + sizeof(h), store->total_bytes - (uint32_t)sizeof(h), d);
 }
 
-#define CFGSTORE_BLOCK_ROUND ((uint32_t)1 << 20)
-
 struct CfgStore*
 CfgStore_BuilderFinish(
     struct CfgStore_Builder* b,
@@ -1981,10 +1980,15 @@ CfgStore_BuilderFinish(
         }
         h.total_bytes = at;
 
-        /* The one block: a page from the pool, sized to whole MiB so a
-         * rebuild from the same cache takes the same page class back. Each
-         * section's staging is given back as soon as it is copied. */
-        page_bytes = (at + CFGSTORE_BLOCK_ROUND - 1) & ~(CFGSTORE_BLOCK_ROUND - 1);
+        /* The one block: a page, because it is past TORIMEM_BIG_BLOCK_BYTES
+         * and a new provider builds it again. Exactly the store's size: page
+         * classes are exact sizes, so a rebuild from the same cache takes the
+         * same class back without rounding, and the whole-MiB rounding this
+         * replaced left 0.66 MB of a 7 MiB page unused on the OSRS 243 cache
+         * (6,644,248 bytes). The floor is the pool's least page, which only a
+         * test's handful of records is under. Each section's staging is
+         * given back as soon as it is copied. */
+        page_bytes = at < (uint32_t)TORIMEM_PAGE_MIN_BYTES ? (uint32_t)TORIMEM_PAGE_MIN_BYTES : at;
         block = ToriMem_PageAlloc(ToriMem_Assets(), page_bytes);
         assert(block);
         g_staging_live += page_bytes;

@@ -74,8 +74,8 @@ Task_Dat2EnumLoad_Run(
     entry.id = task->enum_id;
     RSCache_Dat2ConfigEnumDecodeInplace(
         &entry,
-        task->group->filelist->files[pos],
-        task->group->filelist->file_sizes[pos]);
+        Dat2Group_Member(task->group, pos),
+        Dat2Group_MemberSize(task->group, pos));
 
     torirs = ToriRS_EnumFromRSCacheDat2(task->enum_id, &entry);
     RSCache_Dat2ConfigEnumFreeInplace(&entry);

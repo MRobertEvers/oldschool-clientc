@@ -54,8 +54,8 @@ obj_adapt_member(
      */
     rscache_obj = RSCache_Dat2ConfigObjNewDecodeProfile(
         CacheProvider_Profile(&dat2_buildcache->base),
-        group->filelist->files[pos],
-        group->filelist->file_sizes[pos]);
+        Dat2Group_Member(group, pos),
+        Dat2Group_MemberSize(group, pos));
     if( !rscache_obj )
         return 0;
     rscache_obj->_id = obj_id;
@@ -219,7 +219,7 @@ Task_Dat2ObjLoadAll_Run(
     /* This one really does want every record — OC_FIND searches names — but it
      * wants the *adapted* objtypes. Decoding and releasing each raw record in
      * turn keeps one of them live at a time instead of all 30,891. */
-    for( idx = 0; idx < task->group->filelist->file_count; idx++ )
+    for( idx = 0; idx < task->group->members.count; idx++ )
     {
         int obj_id = task->group->file_ids ? task->group->file_ids[idx] : idx;
 

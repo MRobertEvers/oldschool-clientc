@@ -56,7 +56,7 @@ Task_Dat2MapElementLoad_Run(
 
     entry.id = task->element_id;
     RSCache_MapElementDecodeInplace(
-        &entry, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        &entry, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     torirs = ToriRS_MapElementFromRSCacheDat2(task->element_id, &entry);
     RSCache_MapElementFreeInplace(&entry);

@@ -77,8 +77,7 @@ today_enum_int(
     struct ToriRS_Enum const* e,
     int key)
 {
-    if( !e )
-        return -1;
+    assert(e);
     if( e->output_is_string )
         return -1;
     if( !e->keys || e->count <= 0 )
@@ -94,6 +93,7 @@ today_enum_string(
     struct ToriRS_Enum const* e,
     int key)
 {
+    /* null-sentinel: NULL names no enum */
     if( !e || !e->output_is_string || !e->keys )
         return "null";
     for( int i = 0; i < e->count; i++ )
@@ -563,7 +563,7 @@ compare_enum_layouts(void)
         int id = g->ids[i];
         int64_t* pairs;
         memset(&e, 0, sizeof(e));
-        RSCache_Dat2ConfigEnumDecodeInplace(&e, g->data[i], g->sizes[i]);
+        RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         sorted[id].def = direct[id].def = e.default_int;
         if( e.count && e.int_values )
         {
@@ -699,7 +699,7 @@ load_today(void)
         struct RSCache_Dat2ConfigParam p;
         memset(&p, 0, sizeof(p));
         RSCache_Dat2ConfigParamInit(&p);
-        RSCache_Dat2ConfigParamDecodeInplace(&p, IN->params.data[i], IN->params.sizes[i]);
+        RSCache_Dat2ConfigParamDecodeInplace(&p, CfgStore_GroupMember(&IN->params, i), CfgStore_GroupSize(&IN->params, i));
         CacheProvider_ParamAdd(&P, IN->params.ids[i], ToriRS_ParamTypeFromRSCacheDat2(IN->params.ids[i], &p));
     }
     g_today_bytes[0] = assets_live() - before;
@@ -707,7 +707,7 @@ load_today(void)
     for( int i = 0; i < IN->obj.count; i++ )
     {
         struct RSCache_Dat2ConfigObj* r =
-            RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, IN->obj.data[i], IN->obj.sizes[i]);
+            RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, CfgStore_GroupMember(&IN->obj, i), CfgStore_GroupSize(&IN->obj, i));
         r->_id = IN->obj.ids[i];
         CacheProvider_ObjtypeAdd(&P, IN->obj.ids[i], ToriRS_ObjtypeFromRSCacheDat2(IN->obj.ids[i], r));
         RSCache_Dat2ConfigObjFree(r);
@@ -717,7 +717,7 @@ load_today(void)
     for( int i = 0; i < IN->npc.count; i++ )
     {
         struct RSCache_Dat2ConfigNpc* r =
-            RSCache_Dat2ConfigNpcNewDecodeProfile(IN->profile, IN->npc.data[i], IN->npc.sizes[i]);
+            RSCache_Dat2ConfigNpcNewDecodeProfile(IN->profile, CfgStore_GroupMember(&IN->npc, i), CfgStore_GroupSize(&IN->npc, i));
         CacheProvider_NpctypeAdd(&P, IN->npc.ids[i], ToriRS_NpctypeFromRSCacheDat2(IN->npc.ids[i], r));
         RSCache_Dat2ConfigNpcFree(r);
     }
@@ -728,7 +728,7 @@ load_today(void)
         struct RSCache_Dat2ConfigEnum e;
         memset(&e, 0, sizeof(e));
         e.id = IN->enums.ids[i];
-        RSCache_Dat2ConfigEnumDecodeInplace(&e, IN->enums.data[i], IN->enums.sizes[i]);
+        RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(&IN->enums, i), CfgStore_GroupSize(&IN->enums, i));
         CacheProvider_EnumAdd(&P, IN->enums.ids[i], ToriRS_EnumFromRSCacheDat2(IN->enums.ids[i], &e));
         RSCache_Dat2ConfigEnumFreeInplace(&e);
     }
@@ -738,7 +738,7 @@ load_today(void)
     {
         struct RSCache_Dat2ConfigStruct r;
         memset(&r, 0, sizeof(r));
-        RSCache_Dat2ConfigStructDecodeInplace(&r, IN->structs.data[i], IN->structs.sizes[i]);
+        RSCache_Dat2ConfigStructDecodeInplace(&r, CfgStore_GroupMember(&IN->structs, i), CfgStore_GroupSize(&IN->structs, i));
         CacheProvider_StructAdd(&P, IN->structs.ids[i], ToriRS_StructFromRSCacheDat2(IN->structs.ids[i], &r));
     }
     g_today_bytes[4] = assets_live() - before;
@@ -747,7 +747,7 @@ load_today(void)
     {
         struct RSCache_Dat2ConfigInv r;
         memset(&r, 0, sizeof(r));
-        RSCache_Dat2ConfigInvDecodeInplace(&r, IN->inv.data[i], IN->inv.sizes[i]);
+        RSCache_Dat2ConfigInvDecodeInplace(&r, CfgStore_GroupMember(&IN->inv, i), CfgStore_GroupSize(&IN->inv, i));
         CacheProvider_InvtypeAdd(&P, IN->inv.ids[i], r.size);
         RSCache_Dat2ConfigInvFreeInplace(&r);
     }
@@ -756,7 +756,7 @@ load_today(void)
         struct RSCache_MapElement r;
         memset(&r, 0, sizeof(r));
         RSCache_MapElementInit(&r);
-        RSCache_MapElementDecodeInplace(&r, IN->mapelement.data[i], IN->mapelement.sizes[i]);
+        RSCache_MapElementDecodeInplace(&r, CfgStore_GroupMember(&IN->mapelement, i), CfgStore_GroupSize(&IN->mapelement, i));
         CacheProvider_MapElementAdd(&P, IN->mapelement.ids[i],
             ToriRS_MapElementFromRSCacheDat2(IN->mapelement.ids[i], &r));
     }
@@ -769,7 +769,7 @@ load_today(void)
         for( int i = 0; i < IN->dbrow.count; i++ )
         {
             struct RSCache_Dat2ConfigDbRow* r = calloc(1, sizeof(*r));
-            RSCache_Dat2ConfigDbRowDecodeInplace(r, IN->dbrow.data[i], IN->dbrow.sizes[i]);
+            RSCache_Dat2ConfigDbRowDecodeInplace(r, CfgStore_GroupMember(&IN->dbrow, i), CfgStore_GroupSize(&IN->dbrow, i));
             bytes += sizeof(*r) + (uint64_t)r->column_count * sizeof(struct RSCache_DbColumn);
             for( int c = 0; c < r->column_count; c++ )
             {
@@ -785,7 +785,7 @@ load_today(void)
         for( int i = 0; i < IN->dbtable.count; i++ )
         {
             struct RSCache_Dat2ConfigDbTable* t = calloc(1, sizeof(*t));
-            RSCache_Dat2ConfigDbTableDecodeInplace(t, IN->dbtable.data[i], IN->dbtable.sizes[i]);
+            RSCache_Dat2ConfigDbTableDecodeInplace(t, CfgStore_GroupMember(&IN->dbtable, i), CfgStore_GroupSize(&IN->dbtable, i));
             CacheProvider_DbTableAdd(&P, IN->dbtable.ids[i], t);
         }
         for( int k = 0; k < IN->dbindex_count; k++ )
@@ -799,7 +799,7 @@ load_today(void)
             for( int f = 0; f < ig->count; f++ )
             {
                 idx->file_ids[f] = ig->ids[f];
-                RSCache_Dat2DbIndexFileDecodeInplace(&idx->files[f], ig->ids[f], ig->data[f], ig->sizes[f]);
+                RSCache_Dat2DbIndexFileDecodeInplace(&idx->files[f], ig->ids[f], CfgStore_GroupMember(ig, f), CfgStore_GroupSize(ig, f));
                 for( int t = 0; t < idx->files[f].tuple_size; t++ )
                     for( int e = 0; e < idx->files[f].tuples[t].entry_count; e++ )
                         bytes += sizeof(struct RSCache_DbIndexEntry) + 4u * (uint64_t)idx->files[f].tuples[t].entries[e].row_count;
@@ -965,7 +965,7 @@ raw_candidates(void)
         {
             struct RSCache_Dat2ConfigEnum e;
             memset(&e, 0, sizeof(e));
-            RSCache_Dat2ConfigEnumDecodeInplace(&e, IN->enums.data[i], IN->enums.sizes[i]);
+            RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(&IN->enums, i), CfgStore_GroupSize(&IN->enums, i));
             for( int k = 0; k < e.count; k++ )
                 if( e.keys[k] == y )
                 {
@@ -984,7 +984,7 @@ raw_candidates(void)
         {
             struct RSCache_Dat2ConfigStruct r;
             memset(&r, 0, sizeof(r));
-            RSCache_Dat2ConfigStructDecodeInplace(&r, IN->structs.data[i], IN->structs.sizes[i]);
+            RSCache_Dat2ConfigStructDecodeInplace(&r, CfgStore_GroupMember(&IN->structs, i), CfgStore_GroupSize(&IN->structs, i));
             acc += (uint32_t)r.params.count;
             RSCache_Dat2ConfigStructFreeInplace(&r);
         }
@@ -996,7 +996,7 @@ raw_candidates(void)
         if( x >= 0 && x < IN->obj.count )
         {
             struct RSCache_Dat2ConfigObj* r =
-                RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, IN->obj.data[x], IN->obj.sizes[x]);
+                RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, CfgStore_GroupMember(&IN->obj, x), CfgStore_GroupSize(&IN->obj, x));
             acc += (uint32_t)r->params.count;
             RSCache_Dat2ConfigObjFree(r);
         }
@@ -1010,7 +1010,7 @@ raw_candidates(void)
         {
             struct RSCache_Dat2ConfigDbRow r;
             memset(&r, 0, sizeof(r));
-            RSCache_Dat2ConfigDbRowDecodeInplace(&r, IN->dbrow.data[i], IN->dbrow.sizes[i]);
+            RSCache_Dat2ConfigDbRowDecodeInplace(&r, CfgStore_GroupMember(&IN->dbrow, i), CfgStore_GroupSize(&IN->dbrow, i));
             acc += (uint32_t)r.column_count;
             RSCache_Dat2ConfigDbRowFreeInplace(&r);
         }

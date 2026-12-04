@@ -124,8 +124,8 @@ Task_Dat2LocLoad_Run(
     if( pos >= 0 )
         rscache_loc = RSCache_Dat2ConfigLocNewDecodeProfile(
             CacheProvider_Profile(&task->bc->base),
-            task->group->filelist->files[pos],
-            task->group->filelist->file_sizes[pos]);
+            Dat2Group_Member(task->group, pos),
+            Dat2Group_MemberSize(task->group, pos));
     if( !rscache_loc )
     {
         /* Not a record of this cache. One the map editor's lane made since

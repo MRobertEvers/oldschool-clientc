@@ -199,9 +199,8 @@ RSCache_FileListNewFromDecode(
 enum
 {
     SPLIT_SIZES = 1, /* the size table: chunks x members int32 deltas */
-    SPLIT_CHECK,     /* every member's length, and the block they need */
-    SPLIT_LAYOUT,    /* every member's place in the block */
-    SPLIT_COPY,      /* the payload: chunks x members */
+    SPLIT_CHECK,     /* every member's length, its end, and the block */
+    SPLIT_COPY,      /* an interleaved group's payload: chunks x members */
     SPLIT_DONE,
     SPLIT_TAKEN,
     SPLIT_FAILED,
@@ -210,15 +209,8 @@ enum
 static void
 split_free_tables(struct RSCache_FileListSplit* split)
 {
-    if( split->chunk_sizes )
-    {
-        for( int i = 0; i < split->chunks; i++ )
-            RSCACHE_FREE(split->chunk_sizes[i]);
-        RSCACHE_FREE(split->chunk_sizes);
-    }
+    RSCACHE_FREE(split->chunk_sizes);
     split->chunk_sizes = NULL;
-    RSCACHE_FREE(split->sizes);
-    split->sizes = NULL;
     RSCACHE_FREE(split->file_offsets);
     split->file_offsets = NULL;
 }
@@ -227,22 +219,15 @@ static void
 split_fail(struct RSCache_FileListSplit* split)
 {
     split_free_tables(split);
-    RSCACHE_FREE(split->blob);
-    split->blob = NULL;
-    if( split->filelist )
-    {
-        RSCACHE_FREE(split->filelist->files);
-        RSCACHE_FREE(split->filelist->file_sizes);
-        RSCACHE_FREE(split->filelist);
-    }
-    split->filelist = NULL;
+    RSCACHE_FREE(split->block);
+    split->block = NULL;
     split->phase = SPLIT_FAILED;
 }
 
 int
 RSCache_FileListSplitBegin(
     struct RSCache_FileListSplit* split,
-    char* data,
+    const char* data,
     int data_size,
     int num_files)
 {
@@ -253,32 +238,26 @@ RSCache_FileListSplitBegin(
     memset(split, 0, sizeof(*split));
     split->phase = SPLIT_FAILED;
     /* A group's member count is the archive's: input, not a contract. */
-    if( num_files <= 0 )
+    if( num_files <= 0 || data_size < 0 )
         return -1;
     split->data = data;
     split->data_size = data_size;
     split->num_files = num_files;
-    split->filelist = RSCACHE_MALLOC(sizeof(struct RSCache_FileList));
-    assert(split->filelist);
-    split->filelist->files = RSCACHE_CALLOC((size_t)num_files, sizeof(char*));
-    assert(split->filelist->files);
-    split->filelist->file_sizes = RSCACHE_CALLOC((size_t)num_files, sizeof(int));
-    assert(split->filelist->file_sizes);
-    split->filelist->file_count = num_files;
 
     if( num_files == 1 )
     {
-        split->blob = RSCACHE_MALLOC((size_t)data_size > 0 ? (size_t)data_size : 1u);
-        assert(split->blob);
-        memcpy(split->blob, data, (size_t)data_size);
-        split->filelist->files[0] = split->blob;
-        split->filelist->file_sizes[0] = data_size;
-        split->blob_bytes = data_size > 0 ? (uint64_t)data_size : 0;
+        /* The whole group is its one member: the block is that member's end. */
+        split->block = RSCACHE_MALLOC(sizeof(uint32_t));
+        assert(split->block);
+        split->block[0] = (uint32_t)data_size;
+        split->payload = data;
         split->phase = SPLIT_DONE;
         return 0;
     }
 
-    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_BufferInit(&buffer, (uint8_t*)(uintptr_t)data, (uint32_t)data_size);
+    if( data_size < 1 )
+        return -1;
     buffer.position = buffer.size - 1;
     split->chunks = g1(&buffer);
     /* As filelist_new_from_decode: the size table has to fit the payload. */
@@ -289,16 +268,19 @@ RSCache_FileListSplitBegin(
         split_fail(split);
         return -1;
     }
-    split->chunk_sizes = RSCACHE_MALLOC((size_t)split->chunks * sizeof(int*));
-    assert(split->chunk_sizes);
-    for( int i = 0; i < split->chunks; i++ )
+    split->payload_bytes = buffer.size - 1u - (uint32_t)split->chunks * (uint32_t)num_files * 4u;
+    split->position = split->payload_bytes;
+    /* The ends, and for an interleaved group the copy, share one block:
+     * [num_files uint32 ends][payload copy]. A one-chunk group -- every group
+     * of every cache here -- needs no copy: its members already lie end to
+     * end in `data`, in order. The copy is sized once the ends are known. */
+    split->block = RSCACHE_CALLOC((size_t)num_files, sizeof(uint32_t));
+    assert(split->block);
+    if( split->chunks > 1 )
     {
-        split->chunk_sizes[i] = RSCACHE_MALLOC((size_t)num_files * sizeof(int));
-        assert(split->chunk_sizes[i]);
+        split->chunk_sizes = RSCACHE_MALLOC((size_t)split->chunks * (size_t)num_files * sizeof(int));
+        assert(split->chunk_sizes);
     }
-    split->sizes = RSCACHE_CALLOC((size_t)num_files, sizeof(int));
-    assert(split->sizes);
-    split->position = buffer.size - 1 - (uint32_t)split->chunks * (uint32_t)num_files * 4u;
     split->phase = SPLIT_SIZES;
     return 0;
 }
@@ -309,7 +291,7 @@ RSCache_FileListSplitStep(
     int entries)
 {
     struct RSCache_Buffer buffer;
-    int const n = split->num_files;
+    int n;
 
     assert(split);
     assert(entries > 0);
@@ -317,7 +299,8 @@ RSCache_FileListSplitStep(
         return 1;
     assert(split->phase >= SPLIT_SIZES);
     assert(split->phase <= SPLIT_COPY);
-    RSCache_BufferInit(&buffer, (uint8_t*)split->data, (uint32_t)split->data_size);
+    n = split->num_files;
+    RSCache_BufferInit(&buffer, (uint8_t*)(uintptr_t)split->data, (uint32_t)split->data_size);
     buffer.position = split->position;
     while( entries > 0 && split->phase != SPLIT_DONE )
     {
@@ -326,8 +309,12 @@ RSCache_FileListSplitStep(
             int delta = g4(&buffer);
 
             split->chunk_size += delta;
-            split->chunk_sizes[split->chunk][split->id] = split->chunk_size;
-            split->sizes[split->id] += split->chunk_size;
+            if( split->chunk_sizes )
+                split->chunk_sizes[(size_t)split->chunk * (size_t)n + (size_t)split->id] = split->chunk_size;
+            /* `block` holds each member's length until SPLIT_CHECK turns it
+             * into the member's end. Wrapping is caught there: the lengths
+             * are checked as signed. */
+            split->block[split->id] = (uint32_t)((int)split->block[split->id] + split->chunk_size);
             if( ++split->id == n )
             {
                 split->id = 0;
@@ -344,60 +331,62 @@ RSCache_FileListSplitStep(
         {
             /* Signed deltas summed can make any length; the members partition
              * the payload, so no length and no sum may pass it. */
-            int const size = split->sizes[split->id];
+            int const size = (int)split->block[split->id];
 
-            if( size < 0 || (uint64_t)size > (uint64_t)buffer.size )
+            if( size < 0 || (uint64_t)size > (uint64_t)split->payload_bytes )
             {
                 split_fail(split);
                 return -1;
             }
             split->total += (uint64_t)size;
-            if( ++split->id == n )
+            if( split->total > (uint64_t)split->payload_bytes )
             {
-                if( split->total > (uint64_t)buffer.size )
-                {
-                    split_fail(split);
-                    return -1;
-                }
-                split->blob = RSCACHE_MALLOC(split->total > 0 ? (size_t)split->total : 1u);
-                assert(split->blob);
-                split->blob_bytes = split->total;
-                split->file_offsets = RSCACHE_CALLOC((size_t)n, sizeof(int));
-                assert(split->file_offsets);
-                split->id = 0;
-                split->total = 0;
-                split->phase = SPLIT_LAYOUT;
+                split_fail(split);
+                return -1;
             }
-        }
-        else if( split->phase == SPLIT_LAYOUT )
-        {
-            split->filelist->files[split->id] = split->blob + split->total;
-            split->total += (uint64_t)split->sizes[split->id];
+            split->block[split->id] = (uint32_t)split->total;
             if( ++split->id == n )
             {
                 split->id = 0;
-                buffer.position = 0;
-                split->phase = SPLIT_COPY;
+                if( split->chunks == 1 )
+                {
+                    split->payload = split->data;
+                    split->phase = SPLIT_DONE;
+                }
+                else
+                {
+                    uint32_t* grown = RSCACHE_REALLOC(
+                        split->block, (size_t)n * sizeof(uint32_t) + (size_t)split->total + 1u);
+                    assert(grown);
+                    split->block = grown;
+                    split->file_offsets = RSCACHE_CALLOC((size_t)n, sizeof(int));
+                    assert(split->file_offsets);
+                    buffer.position = 0;
+                    split->phase = SPLIT_COPY;
+                }
             }
         }
         else
         {
             int const id = split->id;
-            int const chunk_size = split->chunk_sizes[split->chunk][id];
+            int const chunk_size = split->chunk_sizes[(size_t)split->chunk * (size_t)n + (size_t)id];
+            uint32_t const start = id ? split->block[id - 1] : 0u;
+            uint32_t const size = split->block[id] - start;
+            char* copy = (char*)(split->block + n);
 
             greadto(
                 &buffer,
-                split->filelist->files[id] + split->file_offsets[id],
-                split->sizes[id] - split->file_offsets[id],
+                copy + start + (uint32_t)split->file_offsets[id],
+                (int)size - split->file_offsets[id],
                 chunk_size);
             split->file_offsets[id] += chunk_size;
-            split->filelist->file_sizes[id] += chunk_size;
             if( ++split->id == n )
             {
                 split->id = 0;
                 if( ++split->chunk == split->chunks )
                 {
                     split_free_tables(split);
+                    split->payload = copy;
                     split->phase = SPLIT_DONE;
                 }
             }
@@ -405,77 +394,83 @@ RSCache_FileListSplitStep(
         entries--;
     }
     split->position = buffer.position;
+    if( split->phase == SPLIT_DONE )
+        split_free_tables(split);
     return split->phase == SPLIT_DONE;
 }
 
-struct RSCache_FileList*
+void
 RSCache_FileListSplitTake(
     struct RSCache_FileListSplit* split,
-    char** out_blob)
+    struct RSCache_FileListPacked* out)
 {
-    struct RSCache_FileList* filelist;
-
     assert(split);
-    assert(out_blob);
+    assert(out);
     assert(split->phase == SPLIT_DONE);
-    filelist = split->filelist;
-    *out_blob = split->blob;
-    split->filelist = NULL;
-    split->blob = NULL;
+    out->ends = split->block;
+    out->data = split->payload;
+    out->count = split->num_files;
+    split->block = NULL;
     split->phase = SPLIT_TAKEN;
-    return filelist;
 }
 
 void
 RSCache_FileListSplitAbandon(struct RSCache_FileListSplit* split)
 {
-    if( !split )
-        return;
+    assert(split);
     if( split->phase == SPLIT_TAKEN || split->phase == SPLIT_FAILED )
         return;
     split_fail(split);
 }
 
-struct RSCache_FileList*
-RSCache_FileListNewFromDecodeShared(
-    char* data,
+int
+RSCache_FileListPackedDecode(
+    const char* data,
     int data_size,
     int num_files,
-    char** out_blob)
+    struct RSCache_FileListPacked* out)
 {
     struct RSCache_FileListSplit split;
     int done;
 
-    assert(out_blob);
-    *out_blob = NULL;
+    assert(out);
+    memset(out, 0, sizeof(*out));
     /* One implementation: the split run to its end. */
     if( RSCache_FileListSplitBegin(&split, data, data_size, num_files) != 0 )
-        return NULL;
+        return -1;
     done = RSCache_FileListSplitStep(&split, INT_MAX);
     if( done < 0 )
-        return NULL;
+        return -1;
     assert(done == 1);
-    return RSCache_FileListSplitTake(&split, out_blob);
+    RSCache_FileListSplitTake(&split, out);
+    return 0;
 }
 
 void
-RSCache_FileListFreeShared(
-    struct RSCache_FileList* filelist,
-    char* blob)
+RSCache_FileListPackedFree(struct RSCache_FileListPacked* packed)
 {
-    RSCACHE_FREE(blob);
-    if( !filelist )
+    if( !packed )
         return;
-    RSCACHE_FREE(filelist->files);
-    RSCACHE_FREE(filelist->file_sizes);
-    RSCACHE_FREE(filelist);
+    RSCACHE_FREE(packed->ends);
+    memset(packed, 0, sizeof(*packed));
+}
+
+size_t
+RSCache_FileListPackedBlockBytes(const struct RSCache_FileListPacked* packed)
+{
+    assert(packed);
+    if( !packed->ends )
+        return 0;
+    /* The ends, and the copy when the payload is not the caller's. */
+    if( packed->data == (const char*)(packed->ends + packed->count) )
+        return (size_t)packed->count * sizeof(uint32_t) + (size_t)packed->ends[packed->count - 1] + 1u;
+    return (size_t)packed->count * sizeof(uint32_t);
 }
 
 uint32_t
 RSCache_FileListEncodeBound(const struct RSCache_FileList* filelist)
 {
-    if( !filelist )
-        return 0;
+    assert(filelist);
 
     uint32_t total = 0;
     for( int i = 0; i < filelist->file_count; i++ )
@@ -494,7 +489,9 @@ RSCache_FileListEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !filelist || !out || !filelist->files || !filelist->file_sizes )
+    assert(filelist);
+    assert(out);
+    if( !filelist->files || !filelist->file_sizes )
         return 0;
     if( filelist->file_count <= 0 )
         return 0;
@@ -750,8 +747,7 @@ patch_u24(
 uint32_t
 RSCache_FileListDatEncodeBound(const struct RSCache_FileListDat* filelist)
 {
-    if( !filelist )
-        return 0;
+    assert(filelist);
 
     uint32_t payload = 0;
     for( int i = 0; i < filelist->file_count; i++ )
@@ -771,8 +767,9 @@ RSCache_FileListDatEncode(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !filelist || !out || !filelist->files || !filelist->file_sizes ||
-        !filelist->file_name_hashes )
+    assert(filelist);
+    assert(out);
+    if( !filelist->files || !filelist->file_sizes || !filelist->file_name_hashes )
         return 0;
     if( filelist->file_count < 0 )
         return 0;
@@ -931,8 +928,7 @@ RSCache_FileListDatIndexedNewFromDecode(
 uint32_t
 RSCache_FileListDatIndexedEncodeIndexBound(const struct RSCache_FileListDatIndexed* filelist)
 {
-    if( !filelist )
-        return 0;
+    assert(filelist);
     return 2u + (uint32_t)filelist->offset_count * 2u;
 }
 
@@ -942,7 +938,9 @@ RSCache_FileListDatIndexedEncodeIndex(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    if( !filelist || !out || !filelist->offsets )
+    assert(filelist);
+    assert(out);
+    if( !filelist->offsets )
         return 0;
 
     struct RSCache_Buffer buffer;

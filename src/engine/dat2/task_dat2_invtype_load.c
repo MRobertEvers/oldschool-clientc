@@ -65,16 +65,16 @@ Task_Dat2InvtypeLoad_Run(
     {
         file_id = task->addr.group_shift ? (task->inv_id & task->addr.file_mask) : task->inv_id;
         pos = Dat2Group_IndexOf(task->group, file_id);
-        if( pos >= 0 && task->group->filelist->file_sizes[pos] > 0 )
+        if( pos >= 0 && Dat2Group_MemberSize(task->group, pos) > 0 )
         {
             entry.id = task->inv_id;
             RSCache_Dat2ConfigInvDecodeInplace(
-                &entry, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
-            if( entry._consumed != task->group->filelist->file_sizes[pos] )
+                &entry, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
+            if( entry._consumed != Dat2Group_MemberSize(task->group, pos) )
                 TORIRS_LOG("invtype %d: decode consumed %d of %d bytes\n",
                     task->inv_id,
                     entry._consumed,
-                    task->group->filelist->file_sizes[pos]);
+                    Dat2Group_MemberSize(task->group, pos));
             size = entry.size;
             RSCache_Dat2ConfigInvFreeInplace(&entry);
         }

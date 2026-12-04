@@ -65,7 +65,7 @@ Task_Dat2DbTableLoad_Run(
     assert(table);
     table->id = task->table_id;
     RSCache_Dat2ConfigDbTableDecodeInplace(
-        table, task->group->filelist->files[pos], task->group->filelist->file_sizes[pos]);
+        table, Dat2Group_Member(task->group, pos), Dat2Group_MemberSize(task->group, pos));
 
     CacheProvider_DbTableAdd(&task->bc->base, task->table_id, table);
 

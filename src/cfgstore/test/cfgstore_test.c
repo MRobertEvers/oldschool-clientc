@@ -65,6 +65,7 @@ str_eq(
     const char* a,
     const char* b)
 {
+    /* null-sentinel: two NULLs are equal */
     if( !a || !b )
         return a == b;
     return strcmp(a, b) == 0;
@@ -128,7 +129,7 @@ load_params(void)
         struct oparam* o = &g_params[g->ids[i]];
         memset(&p, 0, sizeof(p));
         RSCache_Dat2ConfigParamInit(&p);
-        RSCache_Dat2ConfigParamDecodeInplace(&p, g->data[i], g->sizes[i]);
+        RSCache_Dat2ConfigParamDecodeInplace(&p, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         o->present = 1;
         o->base = p.type == 's' ? CFGSTORE_PARAM_STRING
                                 : ((unsigned char)p.type == 0xCF ? CFGSTORE_PARAM_LONG : CFGSTORE_PARAM_INT);
@@ -380,7 +381,7 @@ load_objs(void)
     g_obj_n = max_id(g) + 1;
     g_objs = calloc((size_t)g_obj_n + 1, sizeof(*g_objs));
     for( int i = 0; i < g->count; i++ )
-        g_objs[g->ids[i]].r = RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, g->data[i], g->sizes[i]);
+        g_objs[g->ids[i]].r = RSCache_Dat2ConfigObjNewDecodeProfile(IN->profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     for( int id = 0; id < g_obj_n; id++ )
         oobj_resolve(id);
     oobj_resolve(-1);
@@ -512,7 +513,7 @@ test_npcs(void)
     {
         int i = group_index(g, id);
         struct RSCache_Dat2ConfigNpc* r =
-            i >= 0 ? RSCache_Dat2ConfigNpcNewDecodeProfile(IN->profile, g->data[i], g->sizes[i]) : NULL;
+            i >= 0 ? RSCache_Dat2ConfigNpcNewDecodeProfile(IN->profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i)) : NULL;
         CHECK(str_eq(CfgStore_NpcName(S, id), r ? r->name : "null"), "npc %d name", id);
         CHECK(CfgStore_NpcCombatLevel(S, id) == (r ? r->combat_level : -1), "npc %d combat", id);
         check_params_of("npc", id, r ? &r->params : NULL, CfgStore_NpcParamInt, CfgStore_NpcParamString);
@@ -529,7 +530,7 @@ test_locs(void)
     {
         int i = group_index(g, id);
         struct RSCache_Dat2ConfigLoc* r =
-            i >= 0 ? RSCache_Dat2ConfigLocNewDecodeProfile(IN->profile, g->data[i], g->sizes[i]) : NULL;
+            i >= 0 ? RSCache_Dat2ConfigLocNewDecodeProfile(IN->profile, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i)) : NULL;
         check_params_of("loc", id, r ? &r->params : NULL, CfgStore_LocParamInt, CfgStore_LocParamString);
         if( r )
             RSCache_Dat2ConfigLocFree(r);
@@ -548,7 +549,7 @@ test_structs(void)
         struct RSCache_Dat2ConfigStruct r;
         memset(&r, 0, sizeof(r));
         if( i >= 0 )
-            RSCache_Dat2ConfigStructDecodeInplace(&r, g->data[i], g->sizes[i]);
+            RSCache_Dat2ConfigStructDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         check_params_of("struct", id, i >= 0 ? &r.params : NULL, CfgStore_StructParamInt, CfgStore_StructParamString);
         if( i >= 0 )
             RSCache_Dat2ConfigStructFreeInplace(&r);
@@ -600,7 +601,7 @@ test_enums(void)
         int lo = INT_MAX, hi = INT_MIN;
         memset(&e, 0, sizeof(e));
         if( i >= 0 )
-            RSCache_Dat2ConfigEnumDecodeInplace(&e, g->data[i], g->sizes[i]);
+            RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         CHECK(CfgStore_EnumCount(S, id) == e.count, "enum %d count", id);
         CHECK(CfgStore_EnumInputType(S, id) == (unsigned char)e.input_type, "enum %d in type", id);
         CHECK(CfgStore_EnumOutputType(S, id) == (unsigned char)e.output_type, "enum %d out type", id);
@@ -642,7 +643,7 @@ test_inv_mapel(void)
         struct RSCache_Dat2ConfigInv r;
         memset(&r, 0, sizeof(r));
         if( i >= 0 )
-            RSCache_Dat2ConfigInvDecodeInplace(&r, g->data[i], g->sizes[i]);
+            RSCache_Dat2ConfigInvDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         CHECK(CfgStore_InvSize(S, id) == (i >= 0 ? r.size : 0), "inv %d size", id);
         if( i >= 0 )
             RSCache_Dat2ConfigInvFreeInplace(&r);
@@ -656,7 +657,7 @@ test_inv_mapel(void)
         memset(&r, 0, sizeof(r));
         RSCache_MapElementInit(&r);
         if( i >= 0 )
-            RSCache_MapElementDecodeInplace(&r, g->data[i], g->sizes[i]);
+            RSCache_MapElementDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         CHECK(str_eq(CfgStore_MapElementText(S, id), i >= 0 ? r.name : NULL), "mapelement %d text", id);
         CHECK(m->sprite == (i >= 0 ? r.sprite_id : -1), "mapelement %d sprite", id);
         CHECK(m->category == (i >= 0 ? r.category : -1), "mapelement %d category", id);
@@ -770,7 +771,7 @@ test_db(void)
     g_table_n = max_id(g) + 1;
     g_tables = calloc((size_t)g_table_n + 1, sizeof(*g_tables));
     for( int i = 0; i < g->count; i++ )
-        RSCache_Dat2ConfigDbTableDecodeInplace(&g_tables[g->ids[i]], g->data[i], g->sizes[i]);
+        RSCache_Dat2ConfigDbTableDecodeInplace(&g_tables[g->ids[i]], CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
     g = &IN->dbrow;
     for( int row = -2; row < max_id(g) + 3; row++ )
     {
@@ -780,7 +781,7 @@ test_db(void)
         memset(&r, 0, sizeof(r));
         r.table_id = -1;
         if( i >= 0 )
-            RSCache_Dat2ConfigDbRowDecodeInplace(&r, g->data[i], g->sizes[i]);
+            RSCache_Dat2ConfigDbRowDecodeInplace(&r, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         CHECK(CfgStore_DbRowTable(S, row) == r.table_id, "db row %d table %d want %d", row,
             CfgStore_DbRowTable(S, row), r.table_id);
         table = r.table_id >= 0 ? r.table_id : 0;
@@ -806,7 +807,7 @@ test_db(void)
         {
             struct RSCache_DbIndexFile x;
             memset(&x, 0, sizeof(x));
-            RSCache_Dat2DbIndexFileDecodeInplace(&x, ig->ids[f], ig->data[f], ig->sizes[f]);
+            RSCache_Dat2DbIndexFileDecodeInplace(&x, ig->ids[f], CfgStore_GroupMember(ig, f), CfgStore_GroupSize(ig, f));
             for( int t = 0; t < x.tuple_size; t++ )
             {
                 const struct RSCache_DbIndexTuple* tu = &x.tuples[t];
@@ -885,7 +886,7 @@ test_random(void)
         int key;
         memset(&e, 0, sizeof(e));
         if( i >= 0 )
-            RSCache_Dat2ConfigEnumDecodeInplace(&e, g->data[i], g->sizes[i]);
+            RSCache_Dat2ConfigEnumDecodeInplace(&e, CfgStore_GroupMember(g, i), CfgStore_GroupSize(g, i));
         key = (e.count && (rnd() & 1)) ? e.keys[rnd() % (unsigned)e.count] + (int)(rnd() % 3) - 1 : (int)rnd();
         check_enum_key(id, i >= 0 ? &e : NULL, key);
         if( i >= 0 )
