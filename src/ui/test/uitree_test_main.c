@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 void test_plugin_contract_native(void);
+void test_tree_arrays_bounded(void);
 void test_native_geometry_audit(void);
 void test_native_object_swap_state(void);
 void test_native_hook_slot_ownership(void);
@@ -125,6 +126,7 @@ main(void)
     test_component_params();
     test_inkwell_spec_copy();
     test_open_close_steady();
+    test_tree_arrays_bounded();
     test_mounted_component_inherits_container_hidden();
     test_clear_hooks_preserves_sibling_on_op();
     test_click_hook_inherits_nearest_parent();
