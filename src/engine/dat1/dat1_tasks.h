@@ -136,6 +136,15 @@ CreateTask_Dat1TextureLoad(
     struct CacheProvider* provider,
     int texture_id);
 
+struct Dat1BuildCache;
+struct ToriMem_Group;
+
+/** [memory] lowmem: bake every texture the archive holds, then free it. */
+void
+Dat1_TexturesBakeAllAndRelease(
+    struct Dat1BuildCache* bc,
+    struct ToriMem_Group* mem);
+
 struct ToriRS_Task*
 CreateTask_Dat1SequenceLoad(
     struct CacheProvider* provider,

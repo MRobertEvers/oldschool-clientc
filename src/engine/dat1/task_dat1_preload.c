@@ -416,6 +416,8 @@ Task_Dat1Preload_Run(
                 task->slot->keep_table(task->bc, jagfile);
             else
                 task->slot->set(task->bc, jagfile);
+            if( task->slot->set == dat1_buildcache_set_textures_jagfile && task->bc->base.lowmem )
+                Dat1_TexturesBakeAllAndRelease(task->bc, ToriRS_TaskMem(&task->task));
             continue;
         }
 
