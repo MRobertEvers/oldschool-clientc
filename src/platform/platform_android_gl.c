@@ -319,6 +319,12 @@ ToriPlatform_GLContext_MakeCurrent(ToriPlatform_GLWindow* window, ToriPlatform_G
     return 0;
 }
 
+bool
+PlatformAndroidGL_ContextLive(void)
+{
+    return g_context != EGL_NO_CONTEXT;
+}
+
 void
 ToriPlatform_GLContext_Delete(ToriPlatform_GLContext context)
 {

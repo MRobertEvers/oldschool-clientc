@@ -48,6 +48,7 @@
 #include <android/log.h>
 #include <unistd.h>
 #include <android/native_window.h>
+#include <sys/system_properties.h>
 
 #include <assert.h>
 #include <pthread.h>
@@ -1650,7 +1651,36 @@ bool
 PlatformWindow_SetPresent(struct PlatformWindow* p, enum PlatformPresent present)
 {
     assert(p);
+    /*
+     * The one move this Surface can make: from a GL window no EGL context
+     * holds to a CPU canvas -- the end of the launch's fallback chain, when
+     * neither OpenGL ES renderer would start (main_boot_window.c). The EGL
+     * surface, if one was made, went with the context
+     * (ToriPlatform_GLContext_Delete disconnects it), so the Surface is free
+     * for ANativeWindow_lock. The other way stays a new SurfaceView away
+     * (PlatformWindow_PresentAvailable).
+     */
+    if( present == PLATFORM_PRESENT_SOFTWARE && p->gl_mode && !PlatformAndroidGL_ContextLive() )
+    {
+        if( !android_make_canvas(p, p->width, p->height) )
+            return false;
+        p->gl_mode = 0;
+        __android_log_print(
+            ANDROID_LOG_INFO, ANDROID_LOG_TAG, "software canvas %dx%d (no GL renderer started)", p->width,
+            p->height);
+        return true;
+    }
     return PlatformWindow_PresentAvailable(p, present);
+}
+
+int
+PlatformAndroid_GLESVersion(void)
+{
+    char value[PROP_VALUE_MAX];
+
+    if( __system_property_get("ro.opengles.version", value) <= 0 )
+        return 0;
+    return (int)strtol(value, NULL, 10);
 }
 
 /* ---- time ---------------------------------------------------------------- */

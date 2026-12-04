@@ -1004,6 +1004,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	render/world_views.c \
 	render/skybox_slot.c \
 	render/render_skip.c \
+	render/renderer_launch.c \
 	render/wev_flat.c \
 	render/wev_flat_live.c \
 	render/minimap_bake.c \
@@ -2772,6 +2773,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-replay-chase
 	$(MAKE) test-save-debounce
 	$(MAKE) test-render-skip
+	$(MAKE) test-renderer-launch
 	$(MAKE) test-frame-clock
 	$(MAKE) test-boot-pump-stats
 	$(MAKE) test-net-link-watch
@@ -3447,6 +3449,15 @@ test-render-skip: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/render_skip_test$(PLATFORM_EXE_SUFFIX) \
 		render/test/render_skip_test.c render/render_skip.c $(LDFLAGS)
 	./$(OBJ_DIR)/render_skip_test$(PLATFORM_EXE_SUFFIX)
+
+# The launch's renderer: a flag wins, then a saved pick the first window can
+# be made for, then the lane's default (Android: the GPU painter, ES3 where the
+# device reports it); a failed start walks ES3 -> ES2 -> Soft3D.
+.PHONY: test-renderer-launch
+test-renderer-launch: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/renderer_launch_test$(PLATFORM_EXE_SUFFIX) \
+		render/test/renderer_launch_test.c render/renderer_launch.c $(LDFLAGS)
+	./$(OBJ_DIR)/renderer_launch_test$(PLATFORM_EXE_SUFFIX)
 
 # The frame loop's counters: the fixed-step accumulator (carry, clamp, the
 # frame-locked pay and the refund), the fps window and the idle timer. A

@@ -145,6 +145,9 @@ struct ClientSettingsState
     char high_dpi_now[PORCELAIN_ROW_TEXT_MAX];
     /* A renderer pick the client has not honoured, as last described. */
     char renderer_now[PORCELAIN_ROW_TEXT_MAX];
+    /* "Default" names the renderer it stands for here, so it is built per
+     * describe (TORIRS_DISPLAY_RENDERER_DEFAULT). */
+    char renderer_default_label[64];
     /* The describe function is handed only its `user`, so the api travels
      * with the state rather than through a file-scope pointer. */
     struct ToriRS_Api* api;
@@ -234,6 +237,9 @@ _Static_assert(
     sizeof(CS_RENDERER_VALUE) / sizeof(CS_RENDERER_VALUE[0]) == TORIRS_RENDERER_COUNT,
     "one renderer value per kind");
 static char const* const CS_RENDERER_LABEL[TORIRS_RENDERER_COUNT] = TORIRS_RENDERER_LABELS;
+/* RS_CS2_RENDERER_LAUNCH_DEFAULT: no pick saved. */
+#define CS_RENDERER_DEFAULT_VALUE "0"
+
 
 static char const* const CS_FRAME_FILTER_VALUE[] = { "0", "1", "2", "3" };
 static char const* const CS_FRAME_FILTER_LABEL[] = {
@@ -636,8 +642,15 @@ cs_renderer_now(struct ToriRS_Api* api, char* out, size_t out_size)
 }
 
 /*
- * The Renderer row: every renderer this lane can start, and nothing when that
- * is only the one already drawing -- a choice of one is not a setting.
+ * The Renderer row: Default, then every renderer this lane can start, and
+ * nothing when that is only the one already drawing -- a choice of one is not
+ * a setting.
+ *
+ * Default (value 0) is not a renderer of its own: it is "whatever this launch
+ * would pick with no pick saved" -- the launch flag's, else the lane's default
+ * (Android: the GPU painter) -- and it is named after the renderer it stands
+ * for on this device. Choosing it clears the saved pick; the next launch with
+ * no flag starts the lane's default.
  */
 static void
 cs_renderer_row(
@@ -649,7 +662,9 @@ cs_renderer_row(
     int request = 0;
     int active = 0;
     int available = 0;
+    int default_kind = -1;
     int count = 0;
+    int kinds = 0;
     char const* selected = NULL;
 
     if( !cs_display_value(api, TORIRS_DISPLAY_RENDERER, &request) ||
@@ -658,6 +673,20 @@ cs_renderer_row(
         return;
     assert(active >= 0);
     assert(active < TORIRS_RENDERER_COUNT);
+    if( cs_display_value(api, TORIRS_DISPLAY_RENDERER_DEFAULT, &default_kind) && default_kind >= 0 &&
+        default_kind < TORIRS_RENDERER_COUNT )
+        (void)snprintf(state->renderer_default_label, sizeof(state->renderer_default_label), "Default (%s)",
+            CS_RENDERER_LABEL[default_kind]);
+    else
+        (void)snprintf(state->renderer_default_label, sizeof(state->renderer_default_label), "Default");
+    memset(&options[count], 0, sizeof(options[count]));
+    options[count].struct_size = sizeof(options[count]);
+    options[count].value = CS_RENDERER_DEFAULT_VALUE;
+    options[count].label = state->renderer_default_label;
+    options[count].enabled = true;
+    count++;
+    if( request == 0 )
+        selected = CS_RENDERER_DEFAULT_VALUE;
     for( int kind = 0; kind < TORIRS_RENDERER_COUNT; kind++ )
     {
         if( !(available & (1 << kind)) )
@@ -668,12 +697,11 @@ cs_renderer_row(
         options[count].label = CS_RENDERER_LABEL[kind];
         options[count].enabled = true;
         count++;
-        /* The launch's own choice is not an option of its own: it shows as
-         * the renderer it resolved to. */
-        if( kind + 1 == request || (request == 0 && kind == active) )
+        kinds++;
+        if( kind + 1 == request )
             selected = CS_RENDERER_VALUE[kind];
     }
-    if( count < 2 )
+    if( kinds < 2 )
         return;
     /* A saved pick this lane does not offer: show what is drawing. */
     if( !selected )
@@ -1544,7 +1572,8 @@ cs_describe(struct ToriRS_PorcelainDescribe* describe, void* user)
     struct ToriRS_SelectOption limit_options[CS_PIXEL_LIMIT_ROWS];
     struct ToriRS_SelectOption frame_filter_options[CS_FRAME_FILTER_ROWS];
     struct ToriRS_SelectOption high_dpi_options[CS_HIGH_DPI_ROWS];
-    struct ToriRS_SelectOption renderer_options[TORIRS_RENDERER_COUNT];
+    /* Default, then one per kind. */
+    struct ToriRS_SelectOption renderer_options[TORIRS_RENDERER_COUNT + 1];
     struct PorcelainRow row;
     int value = 0, min = 0, max = 0, width = 0;
     int stretch = -1;

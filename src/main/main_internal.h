@@ -482,8 +482,10 @@ struct MainRenderer
      * the next frame with a different renderer.
      */
     enum ToriRS_RendererKind active;
-    /* What the launch's flags chose -- the meaning of RS_CS2_RENDERER_LAUNCH_DEFAULT.
-     * Moved to the renderer actually running if the launch's could not start. */
+    /* The meaning of RS_CS2_RENDERER_LAUNCH_DEFAULT: the flag's renderer, else
+     * the lane's default (render/renderer_launch.h) -- not a saved pick, which
+     * may be what started instead. Moved down the fallback chain when it was
+     * started and would not. */
     enum ToriRS_RendererKind launch;
     /* The option value whose start failed, or 0. Not retried until the pick
      * moves, or every frame would tear the renderer down and fail again. */
@@ -496,6 +498,10 @@ struct MainRenderer
     bool gles3_dualcore;
     /* A renderer flag was given: the saved pick does not decide this launch. */
     bool launch_flagged;
+    /* This launch started the saved pick (or its fallback): until the player
+     * picks this session, a Default read from a store not yet loaded is not
+     * a request (MainRenderer_FollowRequest). */
+    bool started_saved_pick;
     /* The window was asked to start the client over for a renderer it cannot
      * present live (PlatformWindow_PresentOnRestart); asked once. */
     bool restart_asked;

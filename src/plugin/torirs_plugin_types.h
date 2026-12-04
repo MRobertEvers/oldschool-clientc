@@ -1236,6 +1236,12 @@ enum ToriRS_DisplaySetting
      *  painters (TORIRS_RENDERER_GLES2, TORIRS_RENDERER_GLES3), at the next
      *  frame; every other renderer ignores it. Persisted. */
     TORIRS_DISPLAY_DUAL_CORE,
+    /** The TORIRS_RENDERER_* that TORIRS_DISPLAY_RENDERER 0 ("Default")
+     *  stands for on this launch: the launch flag's renderer, else the lane's
+     *  default (Android: its OpenGL ES 3 painter where the device has ES 3,
+     *  OpenGL ES 2 otherwise; Software on every other lane), moved down the
+     *  ES 3 -> ES 2 -> Software chain when it would not start. Read-only. */
+    TORIRS_DISPLAY_RENDERER_DEFAULT,
 
     TORIRS_DISPLAY_SETTING_COUNT
 };

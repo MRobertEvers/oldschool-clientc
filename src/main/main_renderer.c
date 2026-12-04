@@ -329,6 +329,7 @@ MainRenderer_Publish(struct MainHost* host)
         (int)host->renderer.active,
         MainRenderer_Available(host),
         host->renderer.refused,
+        (int)host->renderer.launch,
         host->renderer.launch_flagged);
 #if defined(__EMSCRIPTEN__)
     {
@@ -512,6 +513,19 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
 }
 
 
+/* `request` could not be honoured: a pick is marked refused (not retried
+ * until it moves); Default, which `refused` cannot name, comes to mean the
+ * renderer running. */
+static void
+renderer_refuse(struct MainHost* host, int request)
+{
+    assert(host);
+    if( request == RS_CS2_RENDERER_LAUNCH_DEFAULT )
+        host->renderer.launch = host->renderer.active;
+    else
+        host->renderer.refused = request;
+}
+
 /*
  * Between two frames: start the renderer Client Settings asks for, if it is
  * not the one running.
@@ -521,13 +535,26 @@ MainRenderer_FollowRequest(struct MainHost* host)
 {
     assert(host);
     int const request = RS_CS2Host_RendererRequest(&host->app.host);
-    enum ToriRS_RendererKind const wanted = request == RS_CS2_RENDERER_LAUNCH_DEFAULT
-                                                ? host->renderer.launch
-                                                : (enum ToriRS_RendererKind)(request - 1);
+    /* A launch that started the saved pick (Android) reads Default from the
+     * store until preferences have loaded into it, a few frames in: that is
+     * not the player asking for the lane default, and following it restarted
+     * the client into the same saved pick forever. Default means the lane's
+     * default once the player has picked this session. */
+    bool const default_is_running = host->renderer.started_saved_pick && !host->app.host.renderer_picked;
+    enum ToriRS_RendererKind const wanted = request != RS_CS2_RENDERER_LAUNCH_DEFAULT
+                                                ? (enum ToriRS_RendererKind)(request - 1)
+                                            : default_is_running ? host->renderer.active
+                                                                 : host->renderer.launch;
 
     if( host->renderer.refused && request != host->renderer.refused )
         host->renderer.refused = 0;
-    if( wanted != host->renderer.active && request != host->renderer.refused )
+    /* `refused` 0 is "nothing refused", so Default (request 0) is never held
+     * off by it: a Default that cannot be honoured moves Default to what is
+     * running instead (renderer_refuse), the launch fallback's own rule. A
+     * fresh Android install's Default is a GL painter, so "Default" picked
+     * under a saved Software must still restart into it. */
+    if( wanted != host->renderer.active &&
+        (request == RS_CS2_RENDERER_LAUNCH_DEFAULT || request != host->renderer.refused) )
     {
         if( !(MainRenderer_Available(host) & TORIRS_RENDERER_KIND_BIT(wanted)) )
         {
@@ -535,7 +562,7 @@ MainRenderer_FollowRequest(struct MainHost* host)
              * lacks. Left in the store: it is the player's, and the machine
              * that can honour it still reads the same file. */
             TORIRS_REPORT("renderer: %d is not available here\n", (int)wanted);
-            host->renderer.refused = request;
+            renderer_refuse(host, request);
         }
         /* A world load mid-batch has members still to be announced; the
          * replay would bake them before the batch does. Next frame. */
@@ -560,13 +587,13 @@ MainRenderer_FollowRequest(struct MainHost* host)
                     "renderer: %d needs a new window; restarting the client%s\n", (int)wanted,
                     resume ? " (reconnecting)" : "");
                 if( !PlatformWindow_RequestRestart(host->platform, args, resume ? 4 : 0) )
-                    host->renderer.refused = request;
+                    renderer_refuse(host, request);
             }
         }
         else if( !ToriDraw_SceneBatchBuilding(host->app.scene) )
         {
             if( !renderer_switch(host, wanted) )
-                host->renderer.refused = request;
+                renderer_refuse(host, request);
         }
     }
     MainRenderer_Publish(host);

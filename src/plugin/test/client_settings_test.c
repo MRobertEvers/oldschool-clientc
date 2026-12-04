@@ -746,19 +746,20 @@ main(void)
     CHECK(!fake_row("renderer") && !fake_row("renderer_now"),
         "a lane with a single renderer offers no renderer row");
 
-    /* A desktop GL build: Software and both OpenGL passes. The launch's own
-     * choice shows as the renderer drawing. */
+    /* A desktop GL build: Default, then Software and both OpenGL passes.
+     * Default is named after the renderer it stands for (the desktop lane's
+     * is Software) and is what shows with no pick saved. */
+    fake.display[TORIRS_DISPLAY_RENDERER_DEFAULT] = TORIRS_RENDERER_SOFTWARE;
     fake.display[TORIRS_DISPLAY_RENDERERS_AVAILABLE] = (1 << TORIRS_RENDERER_SOFTWARE) |
                                                      (1 << TORIRS_RENDERER_OPENGL3) |
                                                      (1 << TORIRS_RENDERER_OPENGL3_DEPTH);
     frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
     row = fake_row("renderer");
-    CHECK(row && row->option_count == 3 && strcmp(row->option_label[0], "Software") == 0 &&
-          strcmp(row->option_label[1], "OpenGL") == 0 &&
-          strcmp(row->option_label[2], "OpenGL (depth buffer)") == 0,
-        "the renderer row lists exactly what the lane can start, in order");
-    CHECK(row && strcmp(row->selected_value, "1") == 0,
-        "the launch default shows as the renderer drawing");
+    CHECK(row && row->option_count == 4 && strcmp(row->option_label[0], "Default (Software)") == 0 &&
+          strcmp(row->option_label[1], "Software") == 0 && strcmp(row->option_label[2], "OpenGL") == 0 &&
+          strcmp(row->option_label[3], "OpenGL (depth buffer)") == 0,
+        "the renderer row lists Default, then exactly what the lane can start, in order");
+    CHECK(row && strcmp(row->selected_value, "0") == 0, "no pick saved: Default is selected");
     CHECK(!fake_row("renderer_now"), "nothing to explain while the pick is what is drawing");
 
     pick(state, "renderer", "2");
@@ -791,6 +792,35 @@ main(void)
         CHECK(fake.display[TORIRS_DISPLAY_RENDERER] == 3 && fake.logs == logs + 1,
             "a pick the lane cannot start is refused and logged");
     }
+
+    /* Android: Default names the GPU painter it stands for on this device,
+     * a pick of Software is stored as one, and Default again clears it. */
+    fake.display[TORIRS_DISPLAY_RENDERER_REFUSED] = 0;
+    fake.display[TORIRS_DISPLAY_RENDERER] = 0;
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_GLES3;
+    fake.display[TORIRS_DISPLAY_RENDERER_DEFAULT] = TORIRS_RENDERER_GLES3;
+    fake.display[TORIRS_DISPLAY_RENDERERS_AVAILABLE] =
+        (1 << TORIRS_RENDERER_SOFTWARE) | (1 << TORIRS_RENDERER_GLES2) | (1 << TORIRS_RENDERER_GLES3);
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("renderer");
+    CHECK(row && row->option_count == 4 && strcmp(row->option_label[0], "Default (OpenGL ES 3)") == 0 &&
+          strcmp(row->selected_value, "0") == 0,
+        "Android's Default says it is the OpenGL ES 3 painter, and is selected");
+    pick(state, "renderer", "1");
+    CHECK(fake.display[TORIRS_DISPLAY_RENDERER] == 1, "Software is a pick, and stored");
+    fake.display[TORIRS_DISPLAY_RENDERER_ACTIVE] = TORIRS_RENDERER_SOFTWARE;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("renderer");
+    CHECK(row && strcmp(row->selected_value, "1") == 0 &&
+          strcmp(row->option_label[0], "Default (OpenGL ES 3)") == 0,
+        "under a saved Software, Default still names the painter");
+    pick(state, "renderer", "0");
+    CHECK(fake.display[TORIRS_DISPLAY_RENDERER] == 0, "Default clears the saved pick");
+    /* On a device with no ES 3 the launch's default is the ES 2 painter. */
+    fake.display[TORIRS_DISPLAY_RENDERER_DEFAULT] = TORIRS_RENDERER_GLES2;
+    frame_with_page(state, TORIRS_PANEL_VIEW_PAGE);
+    row = fake_row("renderer");
+    CHECK(row && strcmp(row->option_label[0], "Default (OpenGL ES 2)") == 0, "no ES 3: Default is OpenGL ES 2");
 
     /* ------------------------------------------------------------ dual-core */
 

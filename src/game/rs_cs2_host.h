@@ -1641,6 +1641,10 @@ struct RS_CS2Host
     int renderer_active;
     unsigned renderer_available;
     int renderer_refused;
+    /* The renderer RS_CS2_RENDERER_LAUNCH_DEFAULT stands for on this launch
+     * (enum ToriRS_RendererKind): the flag's, else the lane's default
+     * (render/renderer_launch.h). What Client Settings names its Default. */
+    int renderer_default;
     /* The launch named a renderer flag, so the saved pick is not applied... */
     bool renderer_launch_flagged;
     /* ...until the player picks a renderer this session. */
@@ -2405,6 +2409,7 @@ RS_CS2Host_SetRendererStatus(
     int active,
     unsigned available,
     int refused,
+    int default_kind,
     bool launch_flagged);
 
 /**

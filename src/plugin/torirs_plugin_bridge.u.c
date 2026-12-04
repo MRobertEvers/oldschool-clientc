@@ -3929,6 +3929,7 @@ app_plugin_display_setting(
     case TORIRS_DISPLAY_RENDERER_ACTIVE:
     case TORIRS_DISPLAY_RENDERERS_AVAILABLE:
     case TORIRS_DISPLAY_RENDERER_REFUSED:
+    case TORIRS_DISPLAY_RENDERER_DEFAULT:
         /* The shell has not started a renderer yet: nothing to say, and a
          * zero would name Software. */
         if( app->host.renderer_active < 0 )
@@ -3947,6 +3948,10 @@ app_plugin_display_setting(
         case TORIRS_DISPLAY_RENDERERS_AVAILABLE:
             value = (int)app->host.renderer_available;
             max = (1 << TORIRS_RENDERER_COUNT) - 1;
+            break;
+        case TORIRS_DISPLAY_RENDERER_DEFAULT:
+            value = app->host.renderer_default;
+            max = TORIRS_RENDERER_COUNT - 1;
             break;
         default:
             value = app->host.renderer_refused;

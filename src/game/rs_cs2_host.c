@@ -2097,6 +2097,7 @@ RS_CS2Host_SetRendererStatus(
     int active,
     unsigned available,
     int refused,
+    int default_kind,
     bool launch_flagged)
 {
     assert(host);
@@ -2104,9 +2105,12 @@ RS_CS2Host_SetRendererStatus(
     assert(available & (1u << (unsigned)active));
     assert(refused >= RS_CS2_RENDERER_LAUNCH_DEFAULT);
     assert(refused <= RS_CS2_RENDERER_MAX);
+    assert(default_kind >= 0);
+    assert(default_kind < RS_CS2_RENDERER_MAX);
     host->renderer_active = active;
     host->renderer_available = available;
     host->renderer_refused = refused;
+    host->renderer_default = default_kind;
     host->renderer_launch_flagged = launch_flagged;
 }
 
@@ -13253,7 +13257,7 @@ RS_CS2Host_Exec(
     F(worldmap_continuation)                                                                       \
     F(assets) F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
     F(viewport_h) F(battery_percent) F(battery_charging) F(network_kind) F(renderer_active)        \
-    F(renderer_available) F(renderer_refused) F(renderer_launch_flagged) F(renderer_picked)        \
+    F(renderer_available) F(renderer_refused) F(renderer_default) F(renderer_launch_flagged) F(renderer_picked)        \
     F(safe_area_px) F(safe_area_window_w) F(safe_area_window_h) F(mouse_x) F(mouse_y)              \
     F(event_mouse_x) F(event_mouse_y) F(event_drag_target_id) F(event_drag_target_child_index)     \
     F(event_key_typed) F(event_key_pressed) F(event_op_index) F(event_op_subindex)                 \

@@ -30,6 +30,7 @@
  * run the loop the same way every native lane does.
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /*
@@ -295,6 +296,23 @@ PlatformAndroid_PostKey(int android_keycode, int down, int unicode);
  */
 void
 PlatformAndroidGL_SwapBuffers(void);
+
+/**
+ * Is an EGL context up? @see platform_android_gl.c. False after a renderer
+ * that failed to start deleted its own: the window may then be made a CPU
+ * canvas (PlatformWindow_SetPresent), as no EGL surface holds the Surface.
+ */
+bool
+PlatformAndroidGL_ContextLive(void);
+
+/**
+ * The OpenGL ES version the device reports before any context exists, as
+ * Android encodes it (major << 16 | minor: 0x30000 is ES 3.0): the system
+ * property ro.opengles.version, which is what the platform itself reads to
+ * answer ConfigurationInfo.reqGlEsVersion. 0 when the device does not say.
+ */
+int
+PlatformAndroid_GLESVersion(void);
 
 /**
  * Raise or dismiss the soft keyboard. @see platform_android_jni.c.

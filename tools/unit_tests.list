@@ -271,6 +271,7 @@ test-redraw-request
 test-render-hd
 test-render-mode
 test-render-skip
+test-renderer-launch
 test-replay-chase
 test-replay-ledger
 test-replay-scrub

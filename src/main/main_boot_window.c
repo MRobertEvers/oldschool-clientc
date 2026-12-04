@@ -1,5 +1,11 @@
 #include "telemetry/telemetry.h"
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
+#if defined(TORIRS_PLATFORM_ANDROID)
+#include "platform/platform_android.h"
+#endif
+
+#include <string.h>
 
 /**
  * The touch layer's "is this point a window rather than the world?".
@@ -124,51 +130,98 @@ MainBoot_Window(struct MainHost* host)
         host->renderer.gles2_dualcore = host->args.gles2_dualcore != 0;
         host->renderer.gles3_dualcore = host->args.gles3_dualcore != 0;
         host->renderer.launch_flagged = host->args.renderer_flag != 0;
-        host->renderer.launch = host->args.soft3d_rszbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF
+        enum ToriRS_RendererKind flag_kind;
+        enum ToriRS_RendererKind start;
+        unsigned built;
+        int saved_pick;
+        bool start_from_saved;
+
+        flag_kind = host->args.soft3d_rszbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF
                           : host->args.soft3d_zbuffer ? TORIRS_RENDERER_KIND_SOFTWARE_DEPTH
                                            : TORIRS_RENDERER_KIND_SOFTWARE;
         if( host->args.use_webgl2 )
-            host->renderer.launch = host->args.webgl2_zbuffer == 3 ? TORIRS_RENDERER_KIND_WEBGL2_OS241TFA
+            flag_kind = host->args.webgl2_zbuffer == 3 ? TORIRS_RENDERER_KIND_WEBGL2_OS241TFA
                               : host->args.webgl2_zbuffer == 2 ? TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING
                               : host->args.webgl2_zbuffer    ? TORIRS_RENDERER_KIND_WEBGL2_DEPTH
                                                   : TORIRS_RENDERER_KIND_WEBGL2;
         else if( host->args.use_webgl1 )
-            host->renderer.launch =
+            flag_kind =
                 host->args.webgl1_zbuffer ? TORIRS_RENDERER_KIND_WEBGL1_DEPTH : TORIRS_RENDERER_KIND_WEBGL1;
         else if( host->args.use_gles3 )
-            host->renderer.launch = host->args.gles3_zbuffer == 3 ? TORIRS_RENDERER_KIND_GLES3_OS241TFA
+            flag_kind = host->args.gles3_zbuffer == 3 ? TORIRS_RENDERER_KIND_GLES3_OS241TFA
                               : host->args.gles3_zbuffer == 2 ? TORIRS_RENDERER_KIND_GLES3_OS235SAILING
                               : host->args.gles3_zbuffer    ? TORIRS_RENDERER_KIND_GLES3_DEPTH
                                                  : TORIRS_RENDERER_KIND_GLES3;
         else if( host->args.use_gles2 )
-            host->renderer.launch =
+            flag_kind =
                 host->args.gles2_zbuffer ? TORIRS_RENDERER_KIND_GLES2_DEPTH : TORIRS_RENDERER_KIND_GLES2;
         else if( host->args.use_opengl3 )
-            host->renderer.launch = host->args.gl3_zbuffer == 3 ? TORIRS_RENDERER_KIND_OPENGL3_OS241TFA
+            flag_kind = host->args.gl3_zbuffer == 3 ? TORIRS_RENDERER_KIND_OPENGL3_OS241TFA
                               : host->args.gl3_zbuffer == 2 ? TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING
                               : host->args.gl3_zbuffer    ? TORIRS_RENDERER_KIND_OPENGL3_DEPTH
                                                : TORIRS_RENDERER_KIND_OPENGL3;
         else if( host->args.use_d3d9 )
-            host->renderer.launch =
+            flag_kind =
                 host->args.d3d9_zbuffer == 3   ? TORIRS_RENDERER_KIND_D3D9_OS241TFA
                 : host->args.d3d9_zbuffer == 2 ? TORIRS_RENDERER_KIND_D3D9_OS235SAILING
                 : host->args.d3d9_zbuffer      ? TORIRS_RENDERER_KIND_D3D9_DEPTH
                                     : TORIRS_RENDERER_KIND_D3D9;
-        /* No flag, on a lane whose window is made for one present for good:
-         * make it for the saved pick, which could not be switched to later. */
-        if( !host->renderer.launch_flagged )
+        /*
+         * The renderer this launch starts, decided before the window exists
+         * (render/renderer_launch.h has the rule and its test): the flag, else
+         * a saved pick the first window can be made for (Android), else the
+         * lane's default -- the GPU painter on Android, Soft3D elsewhere. On a
+         * lane whose window is made for one present for good the first surface
+         * must already be the right one, or a fresh install restarts on its
+         * first launch.
+         */
         {
-            int const pick = MainRenderer_SavedPick();
+            struct ToriRS_RendererLaunchAsk ask;
+            enum ToriRS_RendererLaunchFrom from = TORIRS_RENDERER_LAUNCH_FROM_DEFAULT;
+            int gles_version = 0;
 
-            if( pick != RS_CS2_RENDERER_LAUNCH_DEFAULT && pick - 1 < TORIRS_RENDERER_KIND_COUNT &&
-                MainRenderer_Built((enum ToriRS_RendererKind)(pick - 1)) &&
-                PlatformWindow_PresentOnRestart(
-                    host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)(pick - 1))) )
-                host->renderer.launch = (enum ToriRS_RendererKind)(pick - 1);
+            memset(&ask, 0, sizeof(ask));
+#if defined(TORIRS_PLATFORM_ANDROID)
+            ask.lane = TORIRS_RENDERER_LANE_ANDROID;
+            gles_version = PlatformAndroid_GLESVersion();
+            /* 0 is a device that did not say: try ES 3, the chain catches it. */
+            ask.gles3_offered = gles_version == 0 || gles_version >= 0x30000;
+#elif defined(__EMSCRIPTEN__)
+            ask.lane = TORIRS_RENDERER_LANE_WEB;
+#else
+            ask.lane = TORIRS_RENDERER_LANE_DESKTOP;
+#endif
+            ask.flag_kind = host->renderer.launch_flagged ? (int)flag_kind : -1;
+            ask.saved_pick = host->renderer.launch_flagged ? RS_CS2_RENDERER_LAUNCH_DEFAULT : MainRenderer_SavedPick();
+            for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
+            {
+                if( !MainRenderer_Built((enum ToriRS_RendererKind)kind) )
+                    continue;
+                ask.built |= TORIRS_RENDERER_KIND_BIT(kind);
+                if( PlatformWindow_PresentOnRestart(
+                        host->platform, MainRenderer_WindowPresent((enum ToriRS_RendererKind)kind)) )
+                    ask.launchable |= TORIRS_RENDERER_KIND_BIT(kind);
+            }
+            built = ask.built;
+            saved_pick = ask.saved_pick;
+            host->renderer.launch = ToriRS_RendererLaunchDefault(&ask);
+            start = ToriRS_RendererLaunchPick(&ask, &from);
+            start_from_saved = from == TORIRS_RENDERER_LAUNCH_FROM_SAVED;
+            /* Kept through a fallback: the store's Default is still not a
+             * request until it has loaded (MainRenderer_FollowRequest). */
+            host->renderer.started_saved_pick = start_from_saved;
+            TORIRS_REPORT(
+                "renderer: %d first, from the %s (default %d, GLES version 0x%x)\n",
+                (int)start,
+                from == TORIRS_RENDERER_LAUNCH_FROM_FLAG    ? "flag"
+                : from == TORIRS_RENDERER_LAUNCH_FROM_SAVED ? "saved pick"
+                                                            : "lane default",
+                (int)host->renderer.launch,
+                (unsigned)gles_version);
         }
-        assert(MainRenderer_Built(host->renderer.launch));
+        assert(MainRenderer_Built(start));
 
-        if( MainRenderer_WindowPresent(host->renderer.launch) == PLATFORM_PRESENT_GL
+        if( MainRenderer_WindowPresent(start) == PLATFORM_PRESENT_GL
                 ? !PlatformWindow_InitForOpenGL3(
                       host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title)
                 : !PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title) )
@@ -182,26 +235,40 @@ MainBoot_Window(struct MainHost* host)
          * once the window exists, before anything is drawn in it. */
         if( host->editor_launch.window_placed )
             PlatformWindow_SetWindowPosition(host->platform, host->editor_launch.window_x, host->editor_launch.window_y);
-        if( !PlatformWindow_SetPresent(host->platform, MainRenderer_WindowPresent(host->renderer.launch)) ||
-            !MainRenderer_Start(host, host->renderer.launch) )
+        /*
+         * A renderer that will not start is not a failed launch: the next one
+         * down is tried -- OpenGL ES 3 -> OpenGL ES 2 -> Soft3D
+         * (ToriRS_RendererLaunchFallback) -- and Soft3D draws the same frame
+         * on any machine, on every lane; a live switch already ends there when
+         * nothing else will start (renderer_switch). A GL lane used to exit
+         * here -- "the flag asked for it" -- which in a browser is a page that
+         * never draws because a WebGL context was refused.
+         */
+        while( !PlatformWindow_SetPresent(host->platform, MainRenderer_WindowPresent(start)) ||
+               !MainRenderer_Start(host, start) )
         {
-            /* A renderer that will not start is not a failed launch: Soft3D
-             * draws the same frame on any machine, on every lane, and a live
-             * switch already ends there when nothing else will start
-             * (renderer_switch). A GL lane used to exit here -- "the flag
-             * asked for it" -- which in a browser is a page that never
-             * draws because a WebGL context was refused. */
-            TORIRS_ERR(
-                "renderer: %d would not start; falling back to Soft3D\n", (int)host->renderer.launch);
-            host->renderer.launch = TORIRS_RENDERER_KIND_SOFTWARE;
+            enum ToriRS_RendererKind const next = ToriRS_RendererLaunchFallback(start, built);
+
+            TORIRS_ERR("renderer: %d would not start; falling back to %d\n", (int)start, (int)next);
+            /* The player's pick stays in the store (the machine that can
+             * honour it reads the same file) and is not retried this run. */
+            if( start_from_saved )
+                host->renderer.refused = saved_pick;
+            start_from_saved = false;
+            /* "Default" names what this launch's default actually runs. */
+            if( start == host->renderer.launch )
+                host->renderer.launch = next;
+            start = next;
+            if( ToriRS_RendererKindIsSoftware(start) )
             {
                 bool const software = PlatformWindow_SetPresent(host->platform, PLATFORM_PRESENT_SOFTWARE) &&
-                                      MainRenderer_Start(host, TORIRS_RENDERER_KIND_SOFTWARE);
+                                      MainRenderer_Start(host, start);
                 assert(software);
                 (void)software;
+                break;
             }
         }
-        host->renderer.active = host->renderer.launch;
+        host->renderer.active = start;
         /* Soft3D reads the scene directly: no resource loads queued for it. */
         ToriDraw_SceneSetRendererResources(host->app.scene, !MainRenderer_IsSoftware(host->renderer.active));
         MainRenderer_Publish(host);
