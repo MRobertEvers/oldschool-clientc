@@ -2540,7 +2540,7 @@ test-world-load-state: $(OBJ_DIR)
 # the cancel. A wrong one is a job built for the wrong zone, a held packet
 # stream that never lifts, or a timing report that lies.
 # The stuck-world watchdog's decision (app/app_world_stuck.h): when a world
-# left pending behind the loading box is reported and when it is recovered.
+# left pending behind the loading box is stuck (the client then aborts).
 .PHONY: test-app-world-stuck
 test-app-world-stuck: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/app_world_stuck_test app/app_world_stuck.c app/test/app_world_stuck_test.c

@@ -163,6 +163,10 @@ struct ToriRS_Frame
      *  taken from, so a re-pointed scene cannot be served a stale queue. */
     struct ToriDraw_EventQueue* scene_events;
     const struct ToriDraw_Scene* scene_events_of;
+    /** Set by ToriRS_FrameLeaveSceneEvents: this frame draws its emit list into
+     *  pixels of its own and is not the scene's presenting frame, so it neither
+     *  takes the scene's resource events nor ends the scene's frame. */
+    bool leaves_scene_events;
     /* TORIRS_FRAME_DEBUG counters — painted commands that did / did not become
      * draws. Diagnostic only; nothing reads them outside the debug print. */
     int dbg_emit_element;
@@ -217,6 +221,19 @@ void
 ToriRS_FrameSetScene(
     struct ToriRS_Frame* frame,
     struct ToriDraw_Scene* scene);
+
+/*
+ * A frame that draws an emit list into pixels of its own (a plugin panel's
+ * custom frame, the chrome's widgets) beside the frame the renderer presents.
+ * The scene's event queue -- world batches, model, animation and texture loads
+ * -- belongs to the renderer that presents the scene, and a frame that takes
+ * it hands those events to a renderer that throws them away: the presenting
+ * renderer never sees the world's BATCH3D_BEGIN and the world stays pending
+ * (live sid d77d9ce7, 2026-12-04: a plugin panel's frame took Fortis's rebuild).
+ * Call after ToriRS_FrameSetScene, before ToriRS_FrameBegin.
+ */
+void
+ToriRS_FrameLeaveSceneEvents(struct ToriRS_Frame* frame);
 
 void
 ToriRS_FrameSetCanvas(

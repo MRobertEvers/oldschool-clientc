@@ -82,8 +82,6 @@ PlatformWindow_ThreadCpuUs(void);
  * a fifth of a 20 ms frame in one piece of work. */
 #define APP_BACKGROUND_UNIT_FACTOR 2u
 
-/* The next job is built in place: the stuck-world watchdog's recovery. */
-static int g_world_job_in_place_next;
 static struct AppWorldStuck g_world_stuck;
 
 /* What the floor spends freeing a swapped-out scene's models per frame. */
@@ -1487,11 +1485,6 @@ app_world_rebuild_stage_fits(
             app_world_stage_element_limit());
         return 0;
     }
-    if( g_world_job_in_place_next )
-    {
-        g_world_job_in_place_next = 0;
-        return 0;
-    }
     /* The revision's word first: [memory] world_stage_mb=0 never holds a
      * second scene beside the first (a 64 MB client: a staged region doubled
      * the scene group). Any other value leaves it to the renderer's, the
@@ -2293,15 +2286,6 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 
     /* The new scene will be about the size of the one it replaces. */
     estimate = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
-    /* The stuck-world watchdog's rebuild: in place, nothing staged. */
-    if( g_world_job_in_place_next )
-    {
-        g_world_job_in_place_next = 0;
-        TORI_TELEM_EVENT(WEB_EVENTS, 
-            "world_job_stage", "{\"zone_x\":%d,\"zone_z\":%d,\"in_place\":\"recovery\"}", job->zone_x, job->zone_z);
-        app_world_job_mark_crowded(app);
-        return;
-    }
     /* [memory] world_stage_mb=0: never a second scene beside the first, as
      * app_world_rebuild_stage_fits decides for the worker's build. */
     if( app->revconfig_profile.memory.world_stage_mb == 0 )
@@ -3984,8 +3968,8 @@ app_world_stuck_report(
     struct PlatformIOBudgetStats io;
     char chain[256];
 
-    /* The REPORT (telemetry's world_stuck source); the decision and the
-     * recovery are App_WorldStuckFrame's and run either way. */
+    /* The REPORT (telemetry's world_stuck source), the black box's last word
+     * before App_WorldStuckFrame aborts, which it does either way. */
     if( !TORI_TELEM_ON(WORLD_STUCK) )
         return;
     memset(&io, 0, sizeof(io));
@@ -4002,7 +3986,7 @@ app_world_stuck_report(
         "world_stuck: %s (%s): zone %d,%d pending %.1f s: replace_queued=%d world_pending=%d job_pending=%d "
         "last_swap=%s hold_kept=%d io_held=%d chain=%s\n",
         act, why, job->zone_x, job->zone_z,
-        (double)g_world_stuck.acted_after_us / 1e6,
+        (double)g_world_stuck.pending_for_us / 1e6,
         scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0,
         WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap), app->world_hold.kept,
         io.held_now, chain[0] ? chain : "-");
@@ -4011,66 +3995,38 @@ app_world_stuck_report(
         "world_stuck",
         "{\"act\":\"%s\",\"why\":\"%s\",\"zone\":\"%d,%d\",\"pending_ms\":%llu,\"replace_queued\":%d,\"world_pending\":%d,"
         "\"job_pending\":%d,\"last_swap\":\"%s\",\"hold_kept\":%d,\"io_held\":%d,\"chain\":\"%.120s\"}",
-        act, why, job->zone_x, job->zone_z, (unsigned long long)(g_world_stuck.acted_after_us / 1000u),
+        act, why, job->zone_x, job->zone_z, (unsigned long long)(g_world_stuck.pending_for_us / 1000u),
         scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0,
         App_WorldJobPending(app) ? 1 : 0, WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap),
         app->world_hold.kept, io.held_now, chain[0] ? chain : "-");
 }
 
-/* Let go of the held picture and build the zone the player is in again, in
- * place, through the world job (as a superseded REBUILD restarts it). Not
- * while a job is out (its own commit is what will end this), nor on a lane
- * that builds blocking (no job to start). */
-static char const*
-app_world_stuck_recover(struct App* app)
-{
-    struct WorldRebuildJob* job = &app->world_job;
-    int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
-    int32_t zones[WORLD_REBUILD_JOB_ZONES];
-    int chunk_count;
-    int zone_x;
-    int zone_z;
-    int have_zones;
-
-    app->world_hold.kept = 0;
-    if( App_WorldJobPending(app) )
-        return "a job is out";
-    if( !App_WorldJobWanted(app) || job->chunk_count <= 0 )
-        return "no job to start";
-    memcpy(chunks, job->chunks, sizeof(chunks));
-    memcpy(zones, job->zones, sizeof(zones));
-    chunk_count = job->chunk_count;
-    zone_x = job->zone_x;
-    zone_z = job->zone_z;
-    have_zones = job->have_zones;
-    g_world_job_in_place_next = 1;
-    if( !App_WorldRebuildBegin(app, zone_x, zone_z, 1, 1) )
-    {
-        g_world_job_in_place_next = 0;
-        return "the rebuild was refused";
-    }
-    App_WorldJobStart(app, chunks, chunk_count, zone_x, zone_z, have_zones ? zones : NULL);
-    return "rebuilt in place";
-}
-
+/*
+ * A world that stays pending is a bug, never a state to recover from: the
+ * fault is whatever kept the renderer from taking or finishing the build (a
+ * frame that took the scene's events and threw them away, 2026-12-04), and a
+ * rebuild in place hid it for a session. Said, then the client stops.
+ */
 void
 App_WorldStuckFrame(struct App* app)
 {
-    enum AppWorldStuckAct act;
+    struct ToriDraw_Scene const* scene;
 
     assert(app);
-    act = AppWorldStuck_Frame(
-        &g_world_stuck, App_WorldHoldClockUs(app), app->scene && ToriDraw_SceneWorldPending(app->scene),
-        App_FrameLocked());
-    if( act == APP_WORLD_STUCK_RECOVER )
-    {
-        char const* how;
-        app_world_stuck_report(app, "recover", "pending 10 s");
-        how = app_world_stuck_recover(app);
-        TORI_TELEM_LINE(WORLD_STUCK, "world_stuck: recovery: %s\n", how);
-    }
-    else if( act == APP_WORLD_STUCK_REPORT )
-        app_world_stuck_report(app, "report", "pending 10 s, recoveries spent");
+    if( !AppWorldStuck_Frame(
+            &g_world_stuck, App_WorldHoldClockUs(app), app->scene && ToriDraw_SceneWorldPending(app->scene),
+            App_FrameLocked()) )
+        return;
+    app_world_stuck_report(app, "abort", "pending 10 s");
+    scene = app->scene;
+    fprintf(
+        stderr,
+        "fatal: the world has been pending %.1f s (zone %d,%d replace_queued=%d world_pending=%d "
+        "job_pending=%d): aborting\n",
+        (double)g_world_stuck.pending_for_us / 1e6, app->world_job.zone_x, app->world_job.zone_z,
+        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0);
+    fflush(stderr);
+    abort();
 }
 
 /* ---- the low-memory mode's build (App::lowmem) ------------------------- */

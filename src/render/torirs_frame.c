@@ -2851,6 +2851,14 @@ ToriRS_FrameSetScene(
 }
 
 void
+ToriRS_FrameLeaveSceneEvents(struct ToriRS_Frame* frame)
+{
+    assert(frame);
+    assert(frame->scene);
+    frame->leaves_scene_events = true;
+}
+
+void
 ToriRS_FrameSetCanvas(
     struct ToriRS_Frame* frame,
     int width,
@@ -3076,7 +3084,7 @@ ToriRS_FrameNextCommand(
      * model/pose buffers and asynchronous textures are ready for the pass.
      * A world-only replay leaves them to the frame that draws: they are
      * loads and unloads of renderer resources, not part of the walk. */
-    if( !frame->world_only && frame_take_scene_event(frame, out) )
+    if( !frame->world_only && !frame->leaves_scene_events && frame_take_scene_event(frame, out) )
         return true;
 
 again:
@@ -3285,7 +3293,9 @@ ToriRS_FrameEnd(struct ToriRS_Frame* frame)
     frame_flat_free(frame->flat_arena);
     frame->flat_arena = NULL;
     frame->prepare_gpu_poses = false;
-    if( frame->scene )
+    /* The scene's frame is the presenting frame's to end: ending it clears
+     * the event queue that frame has not taken yet. */
+    if( frame->scene && !frame->leaves_scene_events )
         ToriDraw_SceneFrameEnd(frame->scene);
     frame->pass = TORIRS_FRAME_PASS_NONE;
     frame->emit_index = 0;

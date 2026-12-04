@@ -3175,6 +3175,9 @@ app_plugin_panel_raster_custom(
 
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetScene(&frame, app->scene);
+        /* The panel's pixels, not the game's: the scene's events stay for
+         * the renderer that presents it. */
+        ToriRS_FrameLeaveSceneEvents(&frame);
         ToriRS_FrameSetCanvas(
             &frame, row->custom_region.w, row->custom_region.h);
         ToriRS_FrameSetEmit(&frame, &desc, 1);

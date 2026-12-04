@@ -190,7 +190,7 @@ they say is telemetry.
 | GL census | The frame's per-draw counts: the black-world watch's inputs. Only the 600-frame sum and line are the source. |
 | Black-world / black-frame watch | The verdict, the debug assert, and `gpu_world_black` to the page, which takes the renderer down (`torirs_host.js`): sent through `ToriPlatformWeb_Telemetry`, the page's signal path, whatever telemetry says. |
 | GPU build refused | `gpu_world_alloc` with `ok:0`: the page takes the renderer down on it; the signal path. |
-| Stuck-world watchdog | The decision and the recovery (a world rebuilt in place, twice a session). |
+| Stuck-world watchdog | The decision and the abort: a world pending 10 s of running frames stops the client (no recovery; the cause is the bug). |
 | ToriMem | The big-block check, its count and `TORIRS_MEM_STRICT`'s abort on churn; leak and misuse lines are errors. |
 | Pacer | The adaptation (its clock read included). |
 | Device score | The device lock's policy and the DEVICE_REPORT frame to the server. |

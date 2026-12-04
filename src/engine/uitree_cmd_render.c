@@ -32,6 +32,9 @@ UITreeCmd_RenderToPixelsWith(
 
     ToriRS_FrameInit(&frame);
     ToriRS_FrameSetScene(&frame, scene);
+    /* Pixels of the caller's own, beside whatever renderer presents the
+     * scene: its event queue is that renderer's (ToriRS_FrameLeaveSceneEvents). */
+    ToriRS_FrameLeaveSceneEvents(&frame);
     ToriRS_FrameSetCanvas(&frame, width, height);
     ToriRS_FrameSetEmit(&frame, cmds, cmd_count);
     ToriPlatform_Renderer_Soft3D_Init(soft, scene, pixels, width, height);
