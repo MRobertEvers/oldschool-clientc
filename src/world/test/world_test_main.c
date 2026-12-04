@@ -12,6 +12,7 @@ main(void)
     test_pickset();
     test_mover_text();
     test_mover_text_churn();
+    test_minimap_door_churn();
     test_world_slot_tables();
     test_terrain();
     test_player_npc();

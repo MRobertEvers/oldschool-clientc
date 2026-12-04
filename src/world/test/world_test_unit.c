@@ -6,6 +6,7 @@
 
 #include "entity_objstack.h"
 #include "entity_scenery.h"
+#include "world/map/minimap.h"
 #include "engine/world_builder/scenery_element.h"
 
 #include <math.h>
@@ -468,6 +469,45 @@ test_pickset(void)
 
     World_PickSetReset(&set);
     TEST_ASSERT(set.count == 0, "reset again");
+}
+
+/*
+ * The minimap is rebuilt with its scene (a bulk lifetime: freed whole by
+ * World_ResetSceneAlloc), so its palette needs no free list -- only that
+ * nothing between two rebuilds grows it. A long session of doors (a wall
+ * line added and removed, the tile's colours restated) keeps the palette at
+ * the scene's colours and the dirty list at its fixed size.
+ */
+void
+test_minimap_door_churn(void)
+{
+    struct Minimap* mm = minimap_new(64, 64);
+    int colours;
+
+    printf("TEST: minimap door churn\n");
+    for( int x = 0; x < 64; x++ )
+        for( int z = 0; z < 64; z++ )
+            minimap_set_tile_color(mm, x, z, 0, 0x102030u + (uint32_t)((x * 64 + z) % 40), MINIMAP_BACKGROUND);
+    minimap_dirty_clear(mm);
+    colours = mm->colour_count;
+    TEST_ASSERT(colours == 41, "the scene's forty colours and none");
+    for( int n = 0; n < 20000; n++ )
+    {
+        int const x = n % 50;
+        int const z = (n / 50) % 50;
+
+        if( n & 1 )
+            minimap_del_tile_wall(mm, x, z, 0, MINIMAP_WALL_NORTH);
+        else
+            minimap_add_tile_wall(mm, x, z, 0, MINIMAP_WALL_NORTH);
+        minimap_set_tile_color(mm, x, z, 0, 0x102030u + (uint32_t)((x * 64 + z) % 40), MINIMAP_BACKGROUND);
+        if( n % 16 == 15 )
+            minimap_dirty_clear(mm);
+    }
+    TEST_ASSERT(mm->colour_count == colours, "20,000 door changes added no colour");
+    TEST_ASSERT(minimap_dirty_count(mm) >= 0 && minimap_dirty_count(mm) <= MINIMAP_DIRTY_MAX,
+        "and the dirty list stayed within its fixed size");
+    minimap_free(mm);
 }
 
 void

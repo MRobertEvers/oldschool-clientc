@@ -228,6 +228,7 @@ void test_registry(void);
 void test_pickset(void);
 void test_mover_text(void);
 void test_mover_text_churn(void);
+void test_minimap_door_churn(void);
 void test_world_slot_tables(void);
 void test_terrain(void);
 void test_player_npc(void);

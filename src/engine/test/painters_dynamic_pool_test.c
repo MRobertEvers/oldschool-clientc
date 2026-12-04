@@ -357,6 +357,59 @@ test_pool_does_not_grow(void)
     painter_free(p);
 }
 
+/*
+ * 4. A long session of doors and movers leaves the scenegrid's records where
+ *    the static build put them. A tile holds a record (GridContent) only when
+ *    something stands on it; the build's records are the static set, and a
+ *    frame's dynamics give a tile that held nothing a record of its own,
+ *    which painter_reset_to_static hands back -- the per-frame records are
+ *    freed together, so the array needs no free list, only that every frame
+ *    truncates to the static mark. Five thousand frames with the movers
+ *    walking over empty tiles and a door opening and closing (the baked door
+ *    released, its runtime replacement registered per frame on its own tile
+ *    or the next one) must leave the count at the static mark after every
+ *    reset, and the capacity at what the first cycle of each shape needed.
+ */
+static void
+test_scenegrid_records_churn(void)
+{
+    struct Painter* p = make_painter();
+    int const static_records = p->grid.content_count;
+    int capacity = -1;
+    int owner_capacity = -1;
+    int flat = 1;
+
+    printf("the scenegrid's records stay at the static mark over a long session\n");
+    expect(p->grid.static_content_count == static_records, "the mark recorded the static records");
+    /* The door: the baked wall at (20,20) is released, as a LOC_DEL does. */
+    painter_release_wall(p, 20, 20, 0, 300);
+    expect(p->grid.content_count == static_records, "a static release keeps its tile's record, adds none");
+    for( int f = 0; f < 5000; f++ )
+    {
+        int const open = (f / 10) & 1;
+
+        painter_reset_to_static(p);
+        if( p->grid.content_count != static_records )
+            flat = 0;
+        register_dynamics(p, f % 7);
+        /* Closed: the runtime door on the baked door's tile (a static
+         * record). Open: on the tile beside it, which holds nothing. */
+        painter_add_wall(p, 20, open ? 21 : 20, 0, 3000, WALL_A, 0);
+        if( f == 20 )
+        {
+            capacity = p->grid.content_capacity;
+            owner_capacity = p->grid.dynamic_owner_capacity;
+        }
+    }
+    expect(flat, "every reset left exactly the static records");
+    expect(p->grid.content_count > static_records, "a frame's dynamics do make records");
+    expect(p->grid.content_capacity == capacity, "the records array never grew after the first cycles");
+    expect(p->grid.dynamic_owner_capacity == owner_capacity, "nor the owner list");
+    painter_reset_to_static(p);
+    expect(p->grid.content_count == static_records, "and the last reset hands every one back");
+    painter_free(p);
+}
+
 static void
 test_journal_is_invisible_to_the_paint(void)
 {
@@ -478,6 +531,7 @@ main(void)
     test_static_release_after_payload_permutation();
     test_dynamic_release_after_payload_permutation();
     test_pool_does_not_grow();
+    test_scenegrid_records_churn();
     test_journal_is_invisible_to_the_paint();
     if( g_failures )
     {

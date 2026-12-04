@@ -391,6 +391,62 @@ test_lit_colours_interned_by_content(void)
     ToriDraw_SharedFacesStoreFree(store);
 }
 
+/*
+ * A long session of runtime loc changes: placements of one loc made, lit and
+ * removed thousands of times. Face sets and lit-colour blocks are records of
+ * their own, counted by their holders: while placements live, identical
+ * colours are one block and a set is one per key; when the last one goes,
+ * both stores are empty again -- nothing a removed placement held stays.
+ */
+static void
+test_lit_colours_churn(void)
+{
+    struct ToriDraw_SharedFacesStore* store = ToriDraw_SharedFacesStoreNew();
+    struct ToriDraw_LitColoursStore* colours = ToriDraw_LitColoursStoreNew();
+    int bounded = 1;
+    int emptied = 1;
+
+    CHECK(store);
+    CHECK(colours);
+    for( int cycle = 0; cycle < 3000; cycle++ )
+    {
+        struct ToriDraw_Model* m = make_placement();
+        struct ToriDraw_ModelHandle lender;
+        struct ToriDraw_ModelHandle clones[4];
+        hsl16_t scratch[3 * TEST_FACE_COUNT];
+        int64_t const key = 1000 + cycle % 5;
+
+        m->face_colors_a = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_a));
+        m->face_colors_b = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_b));
+        m->face_colors_c = calloc(TEST_FACE_COUNT, sizeof(*m->face_colors_c));
+        lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
+        for( int i = 0; i < 4; i++ )
+        {
+            clones[i] = ToriDraw_SharedFacesStoreClone(store, key, (i & 1) != 0);
+            CHECK(clones[i].kind == TORIDRAWMK_MODEL_LENT_FACES);
+            ToriDraw_LitColoursBeginWrite(clones[i], scratch, TEST_FACE_COUNT);
+            /* Two placements lit alike, two each their own way. */
+            for( int f = 0; f < TEST_FACE_COUNT; f++ )
+                clones[i].u.lent->base.face_colors_a[f] = (hsl16_t)((i < 2 ? 100 : 200 + i) + f + cycle % 3);
+            CHECK(ToriDraw_LitColoursIntern(colours, clones[i], 7));
+        }
+        if( ToriDraw_LitColoursStoreCount(colours) != 3 || ToriDraw_SharedFacesStoreCount(store) != 1 )
+            bounded = 0;
+        /* Removed in another order than they were made. */
+        ToriDraw_ModelHandleFree(clones[2]);
+        ToriDraw_ModelHandleFree(lender);
+        ToriDraw_ModelHandleFree(clones[0]);
+        ToriDraw_ModelHandleFree(clones[3]);
+        ToriDraw_ModelHandleFree(clones[1]);
+        if( ToriDraw_LitColoursStoreCount(colours) != 0 || ToriDraw_SharedFacesStoreCount(store) != 0 )
+            emptied = 0;
+    }
+    CHECK(bounded);
+    CHECK(emptied);
+    ToriDraw_LitColoursStoreFree(colours);
+    ToriDraw_SharedFacesStoreFree(store);
+}
+
 /* Packing clamps, and the word mask names exactly the hidden faces. */
 static void
 test_face_infos_pack_and_hidden_mask(void)
@@ -434,6 +490,7 @@ main(void)
     test_clone_vertex_arrays_are_aligned();
     test_clone_shares_face_infos_until_written();
     test_lit_colours_interned_by_content();
+    test_lit_colours_churn();
     test_face_infos_pack_and_hidden_mask();
 
     if( g_fail )
