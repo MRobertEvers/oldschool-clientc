@@ -42,10 +42,6 @@ struct WorldAssetSourceOps
     bool (*texture_is_sd)(void* ud, int texture_id);
     struct ToriRS_Model* (*model)(void* ud, int model_id);
     struct RSCache const* (*profile)(void* ud);
-    /* The build has finished reading models: a source that caches them may
-     * let the build-only ones go (the provider's
-     * CacheProvider_DropBuildOnlyModels). NULL: the source keeps them. */
-    void (*build_done)(void* ud);
 };
 
 struct WorldAssetSource
@@ -125,14 +121,6 @@ WorldAssets_Model(
     int model_id)
 {
     return src->ops->model(src->ud, model_id);
-}
-
-/* The build that read `src` has finished (see WorldAssetSourceOps::build_done). */
-static inline void
-WorldAssets_BuildDone(struct WorldAssetSource const* src)
-{
-    if( src->ops->build_done )
-        src->ops->build_done(src->ud);
 }
 
 static inline struct RSCache const*

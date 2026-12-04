@@ -466,6 +466,7 @@ Task_GameProtoExec_Run(
             rebuild_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
             self->zone_z, app->revconfig_profile.memory.working_map, self->packet._map_rebuild.zones);
         WorldLoad_ReportTiming(&self->gather_report);
+        App_WorldBuildCachesCleanup(app);
         /* The build replaced the scene synchronously (no frame renders in
          * between): relocate the kept entities before any later packet or
          * frame reads them, then run the post-load wiring (height fn,
@@ -602,6 +603,7 @@ Task_GameProtoExec_Run(
             wev_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
             self->zone_z, self->wev_scene_size, self->wev_zones);
         WorldLoad_ReportTiming(&self->gather_report);
+        App_WorldBuildCachesCleanup(app);
         /* The finish a root rebuild runs, for this view: its locs' LOC_ADD
          * triggers, its ground stacks' models, its loc changes put back on
          * the scene built from the map, its textures. A deck rebuild is

@@ -3222,6 +3222,18 @@ App_WorldBuildPrepare(
     struct App* app,
     struct WorldBuilder* builder);
 
+/**
+ * After a scene build has landed: what the reference client drops from its
+ * caches at the end of Client.mapBuild, explicitly. Every mode: the source
+ * models only the build read (`LocType.mc1.clear()`;
+ * CacheProvider_DropBuildOnlyModels). Under [lowmem] unload_models: every
+ * model whose model_index use shares no bit with unload_models_keep_use
+ * (`(getModelUse & 0x79) == 0` -> Model.unload;
+ * CacheProvider_CleanupSceneModels).
+ */
+void
+App_WorldBuildCachesCleanup(struct App* app);
+
 /** Keep the root REBUILD's square list, centre and instance grid (NULL when
  *  none) as App::lowmem_rebuild. Copied. */
 void

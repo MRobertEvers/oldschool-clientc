@@ -146,6 +146,11 @@ struct CacheProvider
     bool build_models_drop_pending;
     /** Models dropped by CacheProvider_DropBuildOnlyModels, for the census. */
     int build_models_dropped;
+    /** CacheProvider_CleanupSceneModels asked while a trim was held: its
+     *  keep mask + 1, run at the last release; 0 = none pending. */
+    int scene_models_cleanup_pending;
+    /** Models dropped by CacheProvider_CleanupSceneModels, for the census. */
+    int scene_models_dropped;
 
     /** Monotonic version of provider assets which can change a UITree host
      *  answer before the asset has been published through UITreeSceneBridge.
@@ -617,6 +622,17 @@ struct CacheProviderVTable
     struct ToriRS_Task* (*Task_ModelLoad)(
         struct CacheProvider* provider,
         int model_id);
+    /**
+     * Each model's use flags, by model id (the dat1 version list's
+     * "model_index": 0x01 tutorial island, 0x02 dynamic, 0x04 npc and mapped
+     * scenery, 0x08/0x10 worn items, 0x20/0x40 inventory items, 0x80 player
+     * chatheads), and their count in *out_count. NULL on a provider that
+     * records none (dat2, test providers). What
+     * CacheProvider_CleanupSceneModels reads.
+     */
+    uint8_t const* (*ModelUseFlags)(
+        struct CacheProvider* provider,
+        int* out_count);
     struct ToriRS_Task* (*Task_ComponentPackLoad)(
         struct CacheProvider* provider,
         int iface_id);
@@ -876,19 +892,33 @@ CacheProvider_ModelGetForBuild(
     int model_id);
 
 /*
- * A world build has finished: drop every model a build read and nothing else
- * has (a model loaded and not read yet -- a loc change's, waiting for the
- * rebuild -- is not a build's and stays). The
- * scene keeps no pointer into a source model (each placement converted its
- * own), so what is left is build input -- the reference client decodes its
- * loc models per build too. A model an entity or an interface read stays, as
- * does everything while a trim is held (a staged build still reading): the
- * drop then runs at the last CacheProvider_TrimRelease. A later build, a loc
- * change or an edit loads what it needs again through the assets table, which
- * asks this cache.
+ * Drop every model a world build read and nothing else has (a model loaded and
+ * not read yet -- a loc change's, waiting for the rebuild -- is not a build's
+ * and stays). The scene keeps no pointer into a source model (each placement
+ * converted its own), so these are build input. A model an entity or an
+ * interface read stays. Mechanism only: the game asks for it when a build has
+ * landed (App_WorldBuildCachesCleanup, the reference's `LocType.mc1.clear()`).
+ * While a trim is held (a staged build still reading) it runs at the last
+ * CacheProvider_TrimRelease. A later build, a loc change or an edit loads what
+ * it needs again through the assets table, which asks this cache.
  */
 void
 CacheProvider_DropBuildOnlyModels(struct CacheProvider* provider);
+
+/*
+ * Drop every resident model whose use flags (CacheProviderVTable::ModelUseFlags)
+ * share no bit with `keep_use_mask` (0..255); a model past the table counts as
+ * used by nothing. The reference's low-memory unload after a map build
+ * (Client.mapBuild: `(onDemand.getModelUse(i) & 0x79) == 0` -> Model.unload).
+ * Mechanism only, asked by the game (App_WorldBuildCachesCleanup). The
+ * provider must record model use (asserted). While a trim is held it runs at
+ * the last CacheProvider_TrimRelease. Whatever is dropped loads again on its
+ * next ask, as the reference's Model.get refetches.
+ */
+void
+CacheProvider_CleanupSceneModels(
+    struct CacheProvider* provider,
+    int keep_use_mask);
 
 void
 CacheProvider_ModelsCleanup(struct CacheProvider* provider);

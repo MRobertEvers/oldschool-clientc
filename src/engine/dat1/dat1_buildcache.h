@@ -51,6 +51,10 @@ struct Dat1BuildCache
      * every archive at login instead; the seq task sweeps them on demand. */
     uint16_t* anim_versions;
     int anim_version_count;
+    /** The version list's "model_index": one use byte per model, decoded on
+     *  first ask (Dat1_ModelUseFlags). */
+    uint8_t* model_use;
+    int model_use_count;
     /** Global anim-frame directory: frame id -> frame (borrowed from the
      * owning archive in animbaseframes_hmap), filled as archives load. */
     struct RSCache_Dat1AnimFrame const** anim_frame_dir;

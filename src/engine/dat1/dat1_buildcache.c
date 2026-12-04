@@ -10,6 +10,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "log/torirs_log.h"
 
 struct MapEntry_CacheModel
@@ -158,8 +159,45 @@ dat1_jagfile_clear(struct RSCache_FileListDat** slot)
     *slot = NULL;
 }
 
+/*
+ * CacheProviderVTable::ModelUseFlags: the version list's "model_index", one
+ * byte per model (OnDemand.modelUse; LostCity's packer names the bits). Read
+ * once from the resident version list, kept with it. NULL before a version
+ * list is resident, or on a cache that has none (225 loads its models from a
+ * jagfile and has no on-demand index).
+ */
+static uint8_t const*
+Dat1_ModelUseFlags(
+    struct CacheProvider* provider,
+    int* out_count)
+{
+    struct Dat1BuildCache* bc = (struct Dat1BuildCache*)provider;
+    struct RSCache_FileListDat* versionlist;
+    int data_idx;
+
+    assert(provider);
+    assert(out_count);
+    *out_count = 0;
+    if( !bc->model_use )
+    {
+        versionlist = bc->versionlist_jagfile;
+        if( !versionlist )
+            return NULL;
+        data_idx = RSCache_FileListDatFindFileByName(versionlist, "model_index");
+        if( data_idx < 0 || versionlist->file_sizes[data_idx] <= 0 )
+            return NULL;
+        bc->model_use_count = versionlist->file_sizes[data_idx];
+        bc->model_use = ToriMem_Alloc(ToriMem_Assets(), (size_t)bc->model_use_count);
+        assert(bc->model_use);
+        memcpy(bc->model_use, versionlist->files[data_idx], (size_t)bc->model_use_count);
+    }
+    *out_count = bc->model_use_count;
+    return bc->model_use;
+}
+
 static struct CacheProviderVTable dat1_vtable = {
     .Task_ModelLoad = CreateTask_Dat1ModelLoad,
+    .ModelUseFlags = Dat1_ModelUseFlags,
     .Task_ComponentPackLoad = CreateTask_Dat1ComponentPackLoad,
     .Task_ClientScriptLoad = CreateTask_Dat1ClientScriptLoad,
     .ComponentPackDecode = Dat1_ComponentPackDecodeResident,
@@ -233,6 +271,9 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
     dat1_jagfile_clear(&dat1_buildcache->versionlist_jagfile);
     ToriMem_Free(ToriMem_Assets(), dat1_buildcache->anim_versions);
     dat1_buildcache->anim_versions = NULL;
+    ToriMem_Free(ToriMem_Assets(), dat1_buildcache->model_use);
+    dat1_buildcache->model_use = NULL;
+    dat1_buildcache->model_use_count = 0;
     ToriMem_Free(ToriMem_Assets(), dat1_buildcache->anim_frame_dir);
     dat1_buildcache->anim_frame_dir = NULL;
     dat1_jagfile_clear(&dat1_buildcache->media_2d_graphics_jagfile);

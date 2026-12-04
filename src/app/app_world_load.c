@@ -474,6 +474,7 @@ app_world_local_load_poll(struct App* app)
     /* The build and the finish, in the order Task_WorldLoad ran them. */
     App_WorldBuildPrepare(app, app->world_builder);
     WorldLoad_Build(app->world_builder, ll->chunks, ll->chunk_count, -1, -1, 104, NULL);
+    App_WorldBuildCachesCleanup(app);
     App_WorldLoadFinish(app);
     if( WorldBuilder_TimingOn() )
         TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: local load built %llu frame(s) after it began\n",

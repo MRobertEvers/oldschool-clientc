@@ -2636,6 +2636,10 @@ app_world_job_end(
 
     App_ViewRebuildEnd(app, &job->rebuild, committed);
     ToriRS_TaskJob_End(&job->job, committed);
+    /* The scene is the new one: what the build only read leaves the caches
+     * (the reference's end of mapBuild). */
+    if( committed )
+        App_WorldBuildCachesCleanup(app);
     /* No stage is coming any more: what the pool made for it are spares,
      * kept or shrunk by its own rules. */
     ToriDraw_SceneSetStageExpected(app->scene, 0);
@@ -4089,6 +4093,23 @@ App_WorldBuildPrepare(
     else if( level >= WORLD_MAP_TERRAIN_LEVELS )
         level = WORLD_MAP_TERRAIN_LEVELS - 1;
     builder->lowmem_level = level;
+}
+
+void
+App_WorldBuildCachesCleanup(struct App* app)
+{
+    assert(app);
+    assert(app->provider);
+    /* LocType.mc1.clear() at the end of every Client.mapBuild: the scene
+     * keeps no pointer into a source model (each placement converted its
+     * own), so what only the build read goes. */
+    CacheProvider_DropBuildOnlyModels(app->provider);
+    /* Low memory (Client.mapBuild 5961): `if ((getModelUse(i) & 0x79) == 0)
+     * Model.unload(i)` -- every model no item or tutorial-island use keeps. */
+    if( app->lowmem.unload_models )
+        CacheProvider_CleanupSceneModels(app->provider, app->lowmem.unload_models_keep_use);
+    TORIRS_LOG("lowmem: build landed; models dropped so far: build-only %d, low-memory unload %d\n",
+        app->provider->build_models_dropped, app->provider->scene_models_dropped);
 }
 
 void

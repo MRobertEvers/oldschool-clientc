@@ -1861,9 +1861,9 @@ world_builder_end_report(
 
     if( builder->edit )
         world_edit_on_bake_end(builder);
-    /* Every placement converted its own geometry: the source models only
-     * this build read are build input, not scene state. */
-    WorldAssets_BuildDone(&builder->assets);
+    /* The source models only this build read are build input, not scene
+     * state; the game drops them when the build has landed
+     * (App_WorldBuildCachesCleanup), not this. */
 }
 
 void

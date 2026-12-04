@@ -75,12 +75,6 @@ wasp_model(
     return CacheProvider_ModelGetForBuild((struct CacheProvider*)ud, model_id);
 }
 
-static void
-wasp_build_done(void* ud)
-{
-    CacheProvider_DropBuildOnlyModels((struct CacheProvider*)ud);
-}
-
 static struct RSCache const*
 wasp_profile(void* ud)
 {
@@ -97,7 +91,6 @@ static struct WorldAssetSourceOps const k_world_assets_provider = {
     .texture_is_sd = wasp_texture_is_sd,
     .model = wasp_model,
     .profile = wasp_profile,
-    .build_done = wasp_build_done,
 };
 
 struct WorldAssetSource
