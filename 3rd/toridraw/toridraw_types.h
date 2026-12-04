@@ -579,6 +579,21 @@ struct ToriDraw_ModelLentFaces
 {
     struct ToriDraw_Model base;
     struct ToriDraw_SharedFaces* faces;
+    /*
+     * The placement's lit colours when they are a ToriDraw_LitColours block
+     * (a clone's always are; ToriDraw_LitColoursIntern makes a lender's one):
+     * base.face_colors_a/b/c point into it, and identical blocks are one
+     * block shared by every placement that lit the same. NULL: the colour
+     * arrays are base's own, freed with it.
+     */
+    struct ToriDraw_LitColours* colours;
+    /*
+     * Made by ToriDraw_SharedFacesStoreClone: this struct and the placement's
+     * own vertices are ONE allocation, or the vertices are the template's
+     * (a placement that is never contoured). Either way base.vertices_* are
+     * not freed on their own.
+     */
+    bool record;
 };
 
 struct ToriDraw_ModelHandle

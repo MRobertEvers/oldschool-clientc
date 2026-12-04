@@ -154,7 +154,27 @@ ToriDraw_SharedFacesStoreBorrow(
 struct ToriDraw_ModelHandle
 ToriDraw_SharedFacesStoreClone(
     struct ToriDraw_SharedFacesStore* store,
-    int64_t key);
+    int64_t key,
+    bool own_vertices);
+
+/*
+ * `own_vertices`: the placement will have its vertices written (contoured to
+ * the ground), so it gets its own copy inside its one allocation. Otherwise
+ * it draws the template's vertices, which are byte-identical to the copy a
+ * build would make, and must never write them.
+ */
+
+/*
+ * A lent placement's lit colours: its three per-corner arrays in one block
+ * (a clone's from the start), released with the placement.
+ */
+struct ToriDraw_LitColours;
+struct ToriDraw_LitColoursStore;
+
+/** Drop one holder, freeing the block at the last. */
+void
+ToriDraw_LitColoursRelease(struct ToriDraw_LitColours* colours);
+
 
 /**
  * Drop one lender of a buffer set, freeing it at the last.

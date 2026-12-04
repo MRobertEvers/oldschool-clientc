@@ -209,6 +209,17 @@ ToriDraw_ModelFree(struct ToriDraw_Model* model);
 void
 ToriDraw_ModelFree_arrays(struct ToriDraw_Model* m);
 
+/*
+ * Move every geometry array the model owns -- vertices, per-corner colours
+ * and the TORIDRAW_SHARED_FACE_FIELDS -- into ONE block
+ * (ToriDraw_Model::arrays_block), each slice 8-aligned. For a model that is
+ * finished and will not have an array replaced or grown again: a published
+ * shared model. One allocation where there were up to nineteen; the arrays'
+ * bytes are unchanged. A model already carved is left alone.
+ */
+void
+ToriDraw_ModelPackArrays(struct ToriDraw_Model* m);
+
 /** Release a lent-faces placement: its own arrays, then its share of the loan. */
 void
 ToriDraw_ModelLentFacesFree(struct ToriDraw_ModelLentFaces* lent);

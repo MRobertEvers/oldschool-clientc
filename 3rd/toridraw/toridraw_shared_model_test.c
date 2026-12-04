@@ -228,10 +228,12 @@ test_clone_vertex_arrays_are_aligned(void)
     m->face_infos = ToriDraw_FaceInfosPackInts(types, fc);
 
     lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
-    clone = ToriDraw_SharedFacesStoreClone(store, key);
+    /* A contoured placement: its own vertices, inside its one allocation. */
+    clone = ToriDraw_SharedFacesStoreClone(store, key, true);
     CHECK(clone.kind == TORIDRAWMK_MODEL_LENT_FACES);
     c = ToriDraw_ModelLentFacesPrivate(clone);
-    CHECK(c->arrays_block != NULL);
+    CHECK(clone.u.lent->record);
+    CHECK((unsigned char*)c->vertices_x > (unsigned char*)clone.u.lent);
 
     CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_x));
     CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c->vertices_y));
@@ -282,12 +284,17 @@ test_clone_shares_face_infos_until_written(void)
     CHECK(!ToriDraw_FaceInfosAnyHidden(m->face_infos));
 
     lender = ToriDraw_SharedFacesStoreBorrow(store, key, ToriDraw_ModelHandleOwned(m));
-    h1 = ToriDraw_SharedFacesStoreClone(store, key);
-    h2 = ToriDraw_SharedFacesStoreClone(store, key);
+    h1 = ToriDraw_SharedFacesStoreClone(store, key, false);
+    h2 = ToriDraw_SharedFacesStoreClone(store, key, false);
     CHECK(h1.kind == TORIDRAWMK_MODEL_LENT_FACES);
     CHECK(h2.kind == TORIDRAWMK_MODEL_LENT_FACES);
     c1 = ToriDraw_ModelLentFacesPrivate(h1);
     c2 = ToriDraw_ModelLentFacesPrivate(h2);
+
+    /* Never contoured: both draw the template's vertices. */
+    CHECK(c1->vertices_x == c2->vertices_x);
+    CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c1->vertices_x));
+    CHECK(TORIDRAW_VERTEX_ARRAY_ALIGNED(c1->vertices_z));
 
     /* Shared: the same words, owned by neither. */
     CHECK(c1->face_infos.words == c2->face_infos.words);

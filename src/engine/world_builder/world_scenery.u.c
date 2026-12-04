@@ -1161,9 +1161,12 @@ scenery_load_model(
     if( hnd.kind == TORIDRAWMK_NONE && !proto_shareable && config_loc->seq_id == -1 &&
         !WB_ENV_NO_FACE_CLONE() )
     {
+        /* Contouring is the one writer of a clone's vertices: a loc that is
+         * never contoured draws its template's. */
         hnd = ToriDraw_SharedFacesStoreClone(
             shared_faces,
-            World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)));
+            World_ArenaKey(world, scenery_model_key(config_loc->id, shape_select, rotation)),
+            config_loc->contour_ground_type != 0);
         if( hnd.kind != TORIDRAWMK_NONE )
         {
             /* The build this replaced ended with a wants report off its final

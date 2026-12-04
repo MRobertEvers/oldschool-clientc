@@ -565,6 +565,78 @@ ToriDraw_ModelFree_arrays(struct ToriDraw_Model* m)
     }
 }
 
+/* Every array ToriDraw_ModelPackArrays moves, with its byte length. */
+#define TD_MODEL_PACK_ARRAYS(X, m)                                                                 \
+    X(vertices_x, (size_t)(m)->vertex_count * sizeof(vertexint_t))                                 \
+    X(vertices_y, (size_t)(m)->vertex_count * sizeof(vertexint_t))                                 \
+    X(vertices_z, (size_t)(m)->vertex_count * sizeof(vertexint_t))                                 \
+    X(face_colors_a, (size_t)(m)->face_count * sizeof(hsl16_t))                                    \
+    X(face_colors_b, (size_t)(m)->face_count * sizeof(hsl16_t))                                    \
+    X(face_colors_c, (size_t)(m)->face_count * sizeof(hsl16_t))                                    \
+    X(face_indices_a, (size_t)(m)->face_count * sizeof(faceint_t))                                 \
+    X(face_indices_b, (size_t)(m)->face_count * sizeof(faceint_t))                                 \
+    X(face_indices_c, (size_t)(m)->face_count * sizeof(faceint_t))                                 \
+    X(face_colors, (size_t)(m)->face_count * sizeof(hsl16_t))                                      \
+    X(face_textures, (size_t)(m)->face_count * sizeof(faceint_t))                                  \
+    X(face_alphas, (size_t)(m)->face_count * sizeof(alphaint_t))                                   \
+    X(face_priorities, ((size_t)(m)->face_count + 1u) / 2u) /* two 4-bit priorities a byte */     \
+    X(face_z_offsets, (size_t)(m)->face_count * sizeof(int8_t))                                    \
+    X(textured_p_coordinate, (size_t)(m)->textured_face_count * sizeof(faceint_t))                 \
+    X(textured_m_coordinate, (size_t)(m)->textured_face_count * sizeof(faceint_t))                 \
+    X(textured_n_coordinate, (size_t)(m)->textured_face_count * sizeof(faceint_t))                 \
+    X(texture_render_types, (size_t)(m)->textured_face_count * sizeof(uint8_t))                    \
+    X(face_texture_coords, (size_t)(m)->face_count * sizeof(faceint_t))
+
+/* A slice's bytes rounded up to the vertex alignment, so every slice after it
+ * starts on that boundary too. */
+static size_t
+td_model_pack_slice(size_t bytes)
+{
+    return (bytes + (TORIDRAW_VERTEX_ARRAY_ALIGN - 1u)) & ~(size_t)(TORIDRAW_VERTEX_ARRAY_ALIGN - 1u);
+}
+
+void
+ToriDraw_ModelPackArrays(struct ToriDraw_Model* m)
+{
+    size_t total = 0;
+    unsigned char* block;
+    unsigned char* at;
+
+    assert(m);
+    if( m->arrays_block )
+        return;
+#define TD_PACK_SIZE(field, bytes)                                                                 \
+    if( m->field && (bytes) > 0 )                                                                  \
+        total += td_model_pack_slice(bytes);
+    TD_MODEL_PACK_ARRAYS(TD_PACK_SIZE, m)
+#undef TD_PACK_SIZE
+    if( total == 0 )
+        return;
+
+    block = TORIDRAW_MALLOC(total);
+    assert(block);
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(block));
+    at = block;
+#define TD_PACK_MOVE(field, bytes)                                                                 \
+    if( m->field && (bytes) > 0 )                                                                  \
+    {                                                                                              \
+        memcpy(at, m->field, (bytes));                                                             \
+        TORIDRAW_FREE(m->field);                                                                   \
+        m->field = (void*)at;                                                                      \
+        at += td_model_pack_slice(bytes);                                                          \
+    }                                                                                              \
+    else if( m->field )                                                                            \
+    {                                                                                              \
+        /* A zero-length array: nothing to keep, and nothing the block covers. */                 \
+        TORIDRAW_FREE(m->field);                                                                   \
+        m->field = NULL;                                                                           \
+    }
+    TD_MODEL_PACK_ARRAYS(TD_PACK_MOVE, m)
+#undef TD_PACK_MOVE
+    assert(at == block + total);
+    m->arrays_block = block;
+}
+
 void
 ToriDraw_ModelAnimayaFree(struct ToriDraw_Model* model)
 {

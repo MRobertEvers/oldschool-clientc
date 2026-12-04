@@ -115,6 +115,8 @@ ToriDraw_SharedModelStorePublish(
     assert(entry);
     entry->base = *model;
     TORIDRAW_FREE(model);
+    /* Finished and read-only from here: its arrays become one block. */
+    ToriDraw_ModelPackArrays(&entry->base);
     entry->store = store;
     entry->key = key;
     entry->holders = 1;
@@ -222,6 +224,16 @@ struct ToriDraw_SharedFaces
     struct ToriDraw_FaceInfos template_face_infos;
     bool has_template;
 
+    /*
+     * One block for the thirteen face arrays above, and one for the template
+     * arrays (its face_infos words included, flagged SHARED so only the block
+     * frees them), when the set was cut from a lender on this side
+     * (shared_faces_pack_*). NULL for a set read off the wire, whose arrays
+     * are one allocation each.
+     */
+    void* face_block;
+    void* template_block;
+
     /* Bookkeeping. The store this set belongs to, so a release can unlink
      * itself without every call site passing a store it has no other reason to
      * know about; and the lenders, which the store is not one of. */
@@ -278,23 +290,6 @@ ToriDraw_SharedFacesStoreCount(const struct ToriDraw_SharedFacesStore* store)
     return store->count;
 }
 
-/* An owned copy of an optional array, or NULL when there was none. */
-static void*
-shared_faces_dup(
-    const void* src,
-    int count,
-    size_t elem_size)
-{
-    void* dst;
-
-    if( !src || count <= 0 )
-        return NULL;
-    dst = TORIDRAW_MALLOC((size_t)count * elem_size);
-    assert(dst);
-    memcpy(dst, src, (size_t)count * elem_size);
-    return dst;
-}
-
 /* Do two face-type sets describe the same `face_count` faces the same way?
  * Absent words are all type 0 whatever count they were left with. */
 static bool
@@ -319,6 +314,235 @@ shared_faces_find(struct ToriDraw_SharedFacesStore* store, int64_t key)
             return faces;
     }
     return NULL;
+}
+
+/* ---- lit colours ---------------------------------------------------------- */
+
+/*
+ * A placement's three per-corner colour arrays in one block, so that the
+ * placement's lighting writes one allocation and placements that light to the
+ * same bytes can later hold the same block (the store and refs below; a block
+ * that is not in a store has refs == 1 and is its placement's alone).
+ */
+struct ToriDraw_LitColours
+{
+    /* NULL until interned. */
+    struct ToriDraw_LitColoursStore* store;
+    struct ToriDraw_LitColours* next;
+    /* The world the block's memory belongs to (World_ArenaKey's namespace):
+     * a block is only shared within it. */
+    int64_t salt;
+    uint32_t hash;
+    int face_count;
+    int refs;
+    /* a[face_count], b[face_count], c[face_count] */
+    hsl16_t colours[];
+};
+
+#define TORIDRAW_LIT_COLOURS_BUCKETS 1024
+
+struct ToriDraw_LitColoursStore
+{
+    struct ToriDraw_LitColours* buckets[TORIDRAW_LIT_COLOURS_BUCKETS];
+    int count;
+};
+
+static hsl16_t*
+lit_colours_a(struct ToriDraw_LitColours* lc)
+{
+    return lc->colours;
+}
+
+static hsl16_t*
+lit_colours_b(struct ToriDraw_LitColours* lc)
+{
+    return lc->colours + lc->face_count;
+}
+
+static hsl16_t*
+lit_colours_c(struct ToriDraw_LitColours* lc)
+{
+    return lc->colours + 2 * lc->face_count;
+}
+
+/* A placement's own block (refs 1, not in a store), copied from a, b, c. */
+static struct ToriDraw_LitColours*
+lit_colours_new(
+    int face_count,
+    hsl16_t const* a,
+    hsl16_t const* b,
+    hsl16_t const* c)
+{
+    size_t const n = (size_t)face_count;
+    struct ToriDraw_LitColours* lc =
+        TORIDRAW_MALLOC(sizeof(*lc) + 3u * n * sizeof(hsl16_t));
+
+    assert(lc);
+    assert(face_count > 0);
+    assert(a);
+    assert(b);
+    assert(c);
+    lc->store = NULL;
+    lc->next = NULL;
+    lc->salt = 0;
+    lc->hash = 0;
+    lc->face_count = face_count;
+    lc->refs = 1;
+    memcpy(lit_colours_a(lc), a, n * sizeof(hsl16_t));
+    memcpy(lit_colours_b(lc), b, n * sizeof(hsl16_t));
+    memcpy(lit_colours_c(lc), c, n * sizeof(hsl16_t));
+    return lc;
+}
+
+void
+ToriDraw_LitColoursRelease(struct ToriDraw_LitColours* lc)
+{
+    assert(lc);
+    assert(lc->refs > 0);
+    if( --lc->refs > 0 )
+        return;
+    if( lc->store )
+    {
+        struct ToriDraw_LitColours** link =
+            &lc->store->buckets[lc->hash % TORIDRAW_LIT_COLOURS_BUCKETS];
+
+        while( *link && *link != lc )
+            link = &(*link)->next;
+        assert(*link == lc);
+        *link = lc->next;
+        lc->store->count--;
+    }
+    TORIDRAW_FREE(lc);
+}
+
+/* A slice of a packed block: its bytes rounded up to the vertex alignment, so
+ * every slice after it starts on that boundary too. */
+static size_t
+shared_faces_slice(size_t bytes)
+{
+    return (bytes + (TORIDRAW_VERTEX_ARRAY_ALIGN - 1u)) &
+           ~(size_t)(TORIDRAW_VERTEX_ARRAY_ALIGN - 1u);
+}
+
+/* The bytes of one shared face field, by its name (defined below). */
+static int
+shared_faces_field_count(
+    int face_count,
+    int textured_face_count,
+    char const* name);
+
+#define SHARED_FACES_FIELD_BYTES(f, field)                                                         \
+    ((size_t)shared_faces_field_count((f)->face_count, (f)->textured_face_count, #field) *          \
+     sizeof(*(f)->field))
+
+/*
+ * Move the set's thirteen face arrays (just taken from its first lender) into
+ * one block the set owns, and point the lender's aliases at the new home.
+ */
+static void
+shared_faces_pack_faces(
+    struct ToriDraw_SharedFaces* faces,
+    struct ToriDraw_Model* lender)
+{
+    size_t total = 0;
+    unsigned char* block;
+    unsigned char* at;
+
+#define SHARED_FACES_PACK_SIZE(field)                                                              \
+    if( faces->field && SHARED_FACES_FIELD_BYTES(faces, field) > 0 )                               \
+        total += shared_faces_slice(SHARED_FACES_FIELD_BYTES(faces, field));
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_PACK_SIZE)
+#undef SHARED_FACES_PACK_SIZE
+    if( total == 0 )
+        return;
+    block = TORIDRAW_MALLOC(total);
+    assert(block);
+    at = block;
+#define SHARED_FACES_PACK_MOVE(field)                                                              \
+    if( faces->field && SHARED_FACES_FIELD_BYTES(faces, field) > 0 )                               \
+    {                                                                                              \
+        memcpy(at, faces->field, SHARED_FACES_FIELD_BYTES(faces, field));                          \
+        TORIDRAW_FREE(faces->field);                                                               \
+        faces->field = (void*)at;                                                                  \
+        at += shared_faces_slice(SHARED_FACES_FIELD_BYTES(faces, field));                          \
+    }                                                                                              \
+    else if( faces->field )                                                                        \
+    {                                                                                              \
+        TORIDRAW_FREE(faces->field);                                                               \
+        faces->field = NULL;                                                                       \
+    }                                                                                              \
+    lender->field = faces->field;
+    TORIDRAW_SHARED_FACE_FIELDS(SHARED_FACES_PACK_MOVE)
+#undef SHARED_FACES_PACK_MOVE
+    assert(at == block + total);
+    faces->face_block = block;
+}
+
+/*
+ * The template's private half -- vertices, per-corner colours, face types --
+ * copied from the first lender into ONE block the set owns. The words are
+ * flagged SHARED: the block frees them, and every clone points at them.
+ */
+static void
+shared_faces_pack_template(
+    struct ToriDraw_SharedFaces* faces,
+    struct ToriDraw_Model const* lender)
+{
+    int const vc = lender->vertex_count;
+    int const fc = lender->face_count;
+    size_t const vb = (size_t)vc * sizeof(vertexint_t);
+    size_t const cb = (size_t)fc * sizeof(hsl16_t);
+    size_t const wb = lender->face_infos.words
+                          ? (size_t)ToriDraw_FaceInfosWordCount((uint32_t)fc) * sizeof(uint32_t)
+                          : 0;
+    size_t total = 0;
+    unsigned char* block;
+    unsigned char* at;
+
+    assert(vc > 0);
+    assert(fc > 0);
+    if( lender->vertices_x )
+        total += shared_faces_slice(vb);
+    if( lender->vertices_y )
+        total += shared_faces_slice(vb);
+    if( lender->vertices_z )
+        total += shared_faces_slice(vb);
+    if( lender->face_colors_a )
+        total += shared_faces_slice(cb);
+    if( lender->face_colors_b )
+        total += shared_faces_slice(cb);
+    if( lender->face_colors_c )
+        total += shared_faces_slice(cb);
+    total += shared_faces_slice(wb);
+    block = TORIDRAW_MALLOC(total > 0 ? total : 8u);
+    assert(block);
+    assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(block));
+    at = block;
+#define SHARED_FACES_TEMPLATE_CARVE(dst, src, bytes)                                               \
+    if( (src) )                                                                                    \
+    {                                                                                              \
+        memcpy(at, (src), (bytes));                                                                \
+        (dst) = (void*)at;                                                                         \
+        at += shared_faces_slice(bytes);                                                           \
+    }
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_x, lender->vertices_x, vb)
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_y, lender->vertices_y, vb)
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_vertices_z, lender->vertices_z, vb)
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_a, lender->face_colors_a, cb)
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_b, lender->face_colors_b, cb)
+    SHARED_FACES_TEMPLATE_CARVE(faces->template_face_colors_c, lender->face_colors_c, cb)
+#undef SHARED_FACES_TEMPLATE_CARVE
+    faces->template_face_infos = ToriDraw_FaceInfosZero(fc);
+    if( wb > 0 )
+    {
+        memcpy(at, lender->face_infos.words, wb);
+        faces->template_face_infos.words = (uint32_t const*)(void const*)at;
+        faces->template_face_infos.flags =
+            (lender->face_infos.flags & TORIDRAW_FACEINFOS_ANY_MASK) | TORIDRAW_FACEINFOS_SHARED;
+        at += shared_faces_slice(wb);
+    }
+    assert(at <= block + (total > 0 ? total : 8u));
+    faces->template_block = block;
 }
 
 struct ToriDraw_ModelHandle
@@ -375,6 +599,9 @@ ToriDraw_SharedFacesStoreBorrow(
 #define TORIDRAW_SHARED_FACES_TAKE(field) faces->field = lent->base.field;
     TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_TAKE)
 #undef TORIDRAW_SHARED_FACES_TAKE
+    /* Thirteen allocations become one, for as long as the set lives. */
+    if( !lent->base.arrays_block )
+        shared_faces_pack_faces(faces, &lent->base);
 
     /*
      * Snapshot the private half for the clone path, unless this model carries
@@ -414,19 +641,7 @@ ToriDraw_SharedFacesStoreBorrow(
             record->post_offset_z = lender_cold->post_offset_z;
             faces->template_cold = record;
         }
-        faces->template_vertices_x =
-            shared_faces_dup(lent->base.vertices_x, lent->base.vertex_count, sizeof(vertexint_t));
-        faces->template_vertices_y =
-            shared_faces_dup(lent->base.vertices_y, lent->base.vertex_count, sizeof(vertexint_t));
-        faces->template_vertices_z =
-            shared_faces_dup(lent->base.vertices_z, lent->base.vertex_count, sizeof(vertexint_t));
-        faces->template_face_colors_a =
-            shared_faces_dup(lent->base.face_colors_a, lent->base.face_count, sizeof(hsl16_t));
-        faces->template_face_colors_b =
-            shared_faces_dup(lent->base.face_colors_b, lent->base.face_count, sizeof(hsl16_t));
-        faces->template_face_colors_c =
-            shared_faces_dup(lent->base.face_colors_c, lent->base.face_count, sizeof(hsl16_t));
-        faces->template_face_infos = ToriDraw_FaceInfosCopy(lent->base.face_infos);
+        shared_faces_pack_template(faces, &lent->base);
         /* Every array the clone must produce has to be present, or a clone
          * would hand out a model with a hole a fresh build would have filled. */
         faces->has_template = faces->template_vertices_x && faces->template_vertices_y &&
@@ -446,44 +661,11 @@ ToriDraw_SharedFacesStoreBorrow(
     return ToriDraw_ModelHandleLentFaces(lent);
 }
 
-/* What shared_faces_carve takes for one array: its bytes rounded up to
- * `align`, so the next array starts on that boundary too. */
-static size_t
-shared_faces_carve_bytes(
-    const void* src,
-    int count,
-    size_t elem_size,
-    size_t align)
-{
-    size_t const bytes = src && count > 0 ? (size_t)count * elem_size : 0;
-
-    return (bytes + align - 1u) & ~(align - 1u);
-}
-
-/* A clone's private array, carved from its block at *at: a copy of `src`, or
- * NULL where shared_faces_dup would give NULL (no source, no elements). */
-static void*
-shared_faces_carve(
-    unsigned char** at,
-    const void* src,
-    int count,
-    size_t elem_size,
-    size_t align)
-{
-    void* dst;
-
-    if( !src || count <= 0 )
-        return NULL;
-    dst = *at;
-    memcpy(dst, src, (size_t)count * elem_size);
-    *at += shared_faces_carve_bytes(src, count, elem_size, align);
-    return dst;
-}
-
 struct ToriDraw_ModelHandle
 ToriDraw_SharedFacesStoreClone(
     struct ToriDraw_SharedFacesStore* store,
-    int64_t key)
+    int64_t key,
+    bool own_vertices)
 {
     struct ToriDraw_SharedFaces* faces;
     struct ToriDraw_ModelLentFaces* lent;
@@ -495,61 +677,76 @@ ToriDraw_SharedFacesStoreClone(
     if( !faces || !faces->has_template )
         return none;
 
-    lent = TORIDRAW_CALLOC(1, sizeof(*lent));
-    assert(lent);
-
-    /* Scalars first, then every pointer is replaced: the template's own
-     * pointers belong to the first lender and must not survive this copy. */
-    lent->base = faces->template_model;
-
     /*
-     * The private half -- the seven arrays this placement transforms and
-     * lights for itself -- in ONE block (ToriDraw_Model::arrays_block), not
-     * seven: a scene holds a clone per placement, tens of thousands of them,
-     * and on a 32-bit client each allocation costs its own headers. Still this
-     * placement's alone, freed with it (ToriDraw_ModelLentFacesFree NULLs the
-     * lent aliases, then ToriDraw_ModelFree_arrays frees the block).
+     * The placement is ONE allocation: this struct, then -- only for a
+     * placement that will be contoured, the one writer of a clone's vertices
+     * -- its own vertex arrays, each on TORIDRAW_VERTEX_ARRAY_ALIGN (the
+     * armv7 projection kernel loads them with an 8-byte alignment hint and
+     * faults on less). A placement that is never contoured draws the
+     * template's vertices, which are identical to the copy it used to make.
      *
-     * The vertex arrays first, each rounded up to TORIDRAW_VERTEX_ARRAY_ALIGN:
-     * the armv7 projection kernel loads them with an 8-byte alignment hint
-     * and faults on less. face_infos used to lead, which put vertices_x at
-     * 4 * face_count -- a SIGBUS on the phone for every odd face count. Then
-     * the ints, on an 8-byte boundary after the padded vertices, then the
-     * 16-bit colours.
+     * Its lit colours are a ToriDraw_LitColours block of their own, and its
+     * face types are the template's words until a seam hide writes
+     * them (ToriDraw_ModelFaceInfosMakeOwn).
      */
     {
         int const vc = faces->template_model.vertex_count;
         int const fc = faces->template_model.face_count;
-        size_t const va = TORIDRAW_VERTEX_ARRAY_ALIGN;
-        size_t const bytes =
-            shared_faces_carve_bytes(faces->template_vertices_x, vc, sizeof(vertexint_t), va) +
-            shared_faces_carve_bytes(faces->template_vertices_y, vc, sizeof(vertexint_t), va) +
-            shared_faces_carve_bytes(faces->template_vertices_z, vc, sizeof(vertexint_t), va) +
-            shared_faces_carve_bytes(faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u) +
-            shared_faces_carve_bytes(faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u) +
-            shared_faces_carve_bytes(faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
-        unsigned char* block = TORIDRAW_MALLOC(bytes > 0 ? bytes : 8u);
-        unsigned char* at = block;
+        size_t const head = shared_faces_slice(sizeof(*lent));
+        size_t const vb = shared_faces_slice((size_t)vc * sizeof(vertexint_t));
+        size_t const bytes = head + (own_vertices ? 3u * vb : 0u);
+        unsigned char* record = TORIDRAW_MALLOC(bytes);
 
-        assert(block);
-        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(block));
-        lent->base.arrays_block = block;
-        lent->base.vertices_x = shared_faces_carve(&at, faces->template_vertices_x, vc, sizeof(vertexint_t), va);
-        lent->base.vertices_y = shared_faces_carve(&at, faces->template_vertices_y, vc, sizeof(vertexint_t), va);
-        lent->base.vertices_z = shared_faces_carve(&at, faces->template_vertices_z, vc, sizeof(vertexint_t), va);
-        /* face_infos is not in the block: the clone shares the template's
-         * words (or has none), and sharelight's seam hiding makes its own
-         * with ToriDraw_FaceInfosMakeOwn on the first merged face. */
+        assert(record);
+        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(record));
+        memset(record, 0, head);
+        lent = (struct ToriDraw_ModelLentFaces*)(void*)record;
+
+        /* Scalars first, then every pointer is replaced: the template's own
+         * pointers belong to the first lender and must not survive this copy. */
+        lent->base = faces->template_model;
+        lent->base.arrays_block = NULL;
+        lent->base.cold = NULL;
+        lent->record = true;
+        if( own_vertices )
+        {
+            unsigned char* at = record + head;
+
+            lent->base.vertices_x = (vertexint_t*)(void*)at;
+            memcpy(at, faces->template_vertices_x, (size_t)vc * sizeof(vertexint_t));
+            at += vb;
+            lent->base.vertices_y = (vertexint_t*)(void*)at;
+            memcpy(at, faces->template_vertices_y, (size_t)vc * sizeof(vertexint_t));
+            at += vb;
+            lent->base.vertices_z = (vertexint_t*)(void*)at;
+            memcpy(at, faces->template_vertices_z, (size_t)vc * sizeof(vertexint_t));
+            at += vb;
+            assert(at == record + bytes);
+        }
+        else
+        {
+            lent->base.vertices_x = faces->template_vertices_x;
+            lent->base.vertices_y = faces->template_vertices_y;
+            lent->base.vertices_z = faces->template_vertices_z;
+        }
+        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(lent->base.vertices_x));
+        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(lent->base.vertices_y));
+        assert(TORIDRAW_VERTEX_ARRAY_ALIGNED(lent->base.vertices_z));
+
+        lent->colours = lit_colours_new(
+            fc,
+            faces->template_face_colors_a,
+            faces->template_face_colors_b,
+            faces->template_face_colors_c);
+        lent->base.face_colors_a = lit_colours_a(lent->colours);
+        lent->base.face_colors_b = lit_colours_b(lent->colours);
+        lent->base.face_colors_c = lit_colours_c(lent->colours);
+
         lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
         lent->base.face_infos.count = (uint32_t)fc;
-        lent->base.face_colors_a = shared_faces_carve(&at, faces->template_face_colors_a, fc, sizeof(hsl16_t), 1u);
-        lent->base.face_colors_b = shared_faces_carve(&at, faces->template_face_colors_b, fc, sizeof(hsl16_t), 1u);
-        lent->base.face_colors_c = shared_faces_carve(&at, faces->template_face_colors_c, fc, sizeof(hsl16_t), 1u);
-        assert(at == block + bytes);
     }
 
     /* The template's placement record, its own copy, or none. */
-    lent->base.cold = NULL;
     if( faces->template_cold )
         *ToriDraw_ModelColdWrite(&lent->base) = *faces->template_cold;
 
@@ -581,6 +778,23 @@ ToriDraw_ModelLentFacesFree(struct ToriDraw_ModelLentFaces* lent)
     TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_DISOWN)
 #undef TORIDRAW_SHARED_FACES_DISOWN
 
+    /* A clone's vertices are in this allocation, or the template's. */
+    if( lent->record )
+    {
+        lent->base.vertices_x = NULL;
+        lent->base.vertices_y = NULL;
+        lent->base.vertices_z = NULL;
+    }
+    /* Colours in a block: one holder fewer, not a free. */
+    if( lent->colours )
+    {
+        lent->base.face_colors_a = NULL;
+        lent->base.face_colors_b = NULL;
+        lent->base.face_colors_c = NULL;
+        ToriDraw_LitColoursRelease(lent->colours);
+        lent->colours = NULL;
+    }
+
     ToriDraw_ModelFree_arrays(&lent->base);
     ToriDraw_SharedFacesRelease(lent->faces);
     TORIDRAW_FREE(lent);
@@ -606,18 +820,30 @@ ToriDraw_SharedFacesRelease(struct ToriDraw_SharedFaces* faces)
     *link = faces->next;
     store->count--;
 
-    TORIDRAW_FREE(faces->template_vertices_x);
-    TORIDRAW_FREE(faces->template_vertices_y);
-    TORIDRAW_FREE(faces->template_vertices_z);
-    TORIDRAW_FREE(faces->template_face_colors_a);
-    TORIDRAW_FREE(faces->template_face_colors_b);
-    TORIDRAW_FREE(faces->template_face_colors_c);
+    /* One block or one allocation per array, by how the set was made. */
+    if( faces->template_block )
+        TORIDRAW_FREE(faces->template_block);
+    else
+    {
+        TORIDRAW_FREE(faces->template_vertices_x);
+        TORIDRAW_FREE(faces->template_vertices_y);
+        TORIDRAW_FREE(faces->template_vertices_z);
+        TORIDRAW_FREE(faces->template_face_colors_a);
+        TORIDRAW_FREE(faces->template_face_colors_b);
+        TORIDRAW_FREE(faces->template_face_colors_c);
+    }
+    /* Shared (in the block) words are left; the wire's own are freed. */
     ToriDraw_FaceInfosFree(&faces->template_face_infos);
     TORIDRAW_FREE(faces->template_cold);
 
+    if( faces->face_block )
+        TORIDRAW_FREE(faces->face_block);
+    else
+    {
 #define TORIDRAW_SHARED_FACES_FREE(field) TORIDRAW_FREE(faces->field);
-    TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_FREE)
+        TORIDRAW_SHARED_FACE_FIELDS(TORIDRAW_SHARED_FACES_FREE)
 #undef TORIDRAW_SHARED_FACES_FREE
+    }
     TORIDRAW_FREE(faces);
 }
 
@@ -630,11 +856,6 @@ ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent)
     assert(lent->faces);
     return lent->faces->key;
 }
-
-/* The bytes of one shared face field, by its name. */
-#define SHARED_FACES_FIELD_BYTES(f, field)                                                         \
-    ((size_t)shared_faces_field_count((f)->face_count, (f)->textured_face_count, #field) *          \
-     sizeof(*(f)->field))
 
 static int
 shared_faces_field_count(
@@ -815,6 +1036,28 @@ ToriDraw_SharedFacesStoreLend(
         ToriDraw_FaceInfosFree(&lent->base.face_infos);
         lent->base.face_infos = ToriDraw_FaceInfosShare(faces->template_face_infos);
         lent->base.face_infos.count = (uint32_t)lent->base.face_count;
+    }
+    /* Likewise vertices no contouring moved: the template's, as a clone on
+     * the sending side drew them. */
+    if( faces->has_template && !lent->base.arrays_block &&
+        lent->base.vertex_count == faces->template_model.vertex_count && lent->base.vertices_x &&
+        lent->base.vertices_y && lent->base.vertices_z )
+    {
+        size_t const vb = (size_t)lent->base.vertex_count * sizeof(vertexint_t);
+
+        if( memcmp(lent->base.vertices_x, faces->template_vertices_x, vb) == 0 &&
+            memcmp(lent->base.vertices_y, faces->template_vertices_y, vb) == 0 &&
+            memcmp(lent->base.vertices_z, faces->template_vertices_z, vb) == 0 )
+        {
+            TORIDRAW_FREE(lent->base.vertices_x);
+            TORIDRAW_FREE(lent->base.vertices_y);
+            TORIDRAW_FREE(lent->base.vertices_z);
+            lent->base.vertices_x = faces->template_vertices_x;
+            lent->base.vertices_y = faces->template_vertices_y;
+            lent->base.vertices_z = faces->template_vertices_z;
+            /* Not this struct's to free, as a clone's are not. */
+            lent->record = true;
+        }
     }
     faces->lenders++;
     lent->faces = faces;
