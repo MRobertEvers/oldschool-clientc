@@ -1,3 +1,4 @@
+#include "painters/test/painters_test_planes.h"
 #include "test_harness.h"
 
 #include "engine/cache_provider.h"
@@ -15,6 +16,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <rscache.h>
 #include <toridraw.h>
@@ -25,6 +27,7 @@ void
 test_painters_smoke(void)
 {
     struct Painter* painter = painter_new(32, 32, 4, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(painter, 32);
     TEST_ASSERT(painter != NULL, "painter_new");
     if( !painter )
         return;
@@ -74,6 +77,7 @@ void
 test_painters_tile_order(void)
 {
     struct Painter* painter = painter_new(32, 32, 4, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(painter, 32);
     TEST_ASSERT(painter != NULL, "painter_new (tile order)");
     if( !painter )
         return;
@@ -258,6 +262,64 @@ test_minimap_vis_below_keeps_walls(void)
     TEST_ASSERT(px[(y + 2) * pw + x + 2] == grey, "vis below: overhang ground drawn");
     free(px);
 
+    minimap_free(mm);
+}
+
+/* A door opening redraws its tile alone (minimap_bake_redraw_tile): the
+ * map it leaves must be the map a full bake of the changed tiles draws, the
+ * VisBelow layer above included, and no neighbour may move. */
+void
+test_minimap_redraw_tile_matches_bake(void)
+{
+    struct Minimap* mm = minimap_new(6, 6);
+    uint8_t flags[6 * 6 * MINIMAP_LEVELS] = { 0 };
+    int pw = 0, ph = 0, pw2 = 0, ph2 = 0;
+    uint32_t* before;
+    uint32_t* after;
+
+    for( int x = 0; x < 6; x++ )
+        for( int z = 0; z < 6; z++ )
+        {
+            minimap_set_tile_color(mm, x, z, 0, 0x206020u + (uint32_t)(x * 8 + z), MINIMAP_BACKGROUND);
+            if( (x + z) % 3 == 0 )
+            {
+                minimap_set_tile_color(mm, x, z, 0, 0x808080u, MINIMAP_FOREGROUND);
+                minimap_set_tile_shape(mm, x, z, 0, 3, (x + z) & 3);
+            }
+        }
+    minimap_add_tile_wall(mm, 2, 3, 0, MINIMAP_WALL_NORTH | MINIMAP_WALL_WEST);
+    minimap_add_tile_wall(mm, 3, 3, 0, MINIMAP_DOOR_NORTH);
+    minimap_set_tile_color(mm, 3, 2, 1, 0x333333u, MINIMAP_BACKGROUND);
+    minimap_add_tile_wall(mm, 3, 2, 1, MINIMAP_WALL_EAST);
+    flags[3 + 2 * 6 + 1 * 36] = MINIMAP_FLAG_VIS_BELOW;
+
+    before = minimap_bake_argb(mm, 0, flags, &pw, &ph);
+    minimap_dirty_clear(mm);
+    TEST_ASSERT(minimap_dirty_count(mm) == 0, "redraw tile: a bake leaves nothing outstanding");
+
+    /* The door opens: its line leaves the north edge for the west one, and
+     * the overhang's own wall goes. */
+    minimap_del_tile_wall(mm, 3, 3, 0, MINIMAP_DOOR_NORTH);
+    minimap_add_tile_wall(mm, 3, 3, 0, MINIMAP_DOOR_WEST);
+    minimap_del_tile_wall(mm, 3, 2, 1, MINIMAP_WALL_EAST);
+    TEST_ASSERT(minimap_dirty_count(mm) == 2, "redraw tile: two columns changed");
+    for( int i = 0; i < mm->dirty_count; i++ )
+        minimap_bake_redraw_tile(mm, before, pw, ph, 0, flags, mm->dirty_x[i], mm->dirty_z[i]);
+
+    after = minimap_bake_argb(mm, 0, flags, &pw2, &ph2);
+    TEST_ASSERT(pw == pw2 && ph == ph2, "redraw tile: same size");
+    TEST_ASSERT(
+        memcmp(before, after, (size_t)pw * (size_t)ph * sizeof(uint32_t)) == 0,
+        "redraw tile: the redrawn map is the full bake's");
+    free(before);
+    free(after);
+
+    /* A build changes far more than a runtime change: the list overflows and
+     * says "bake". */
+    for( int x = 0; x < 6; x++ )
+        for( int z = 0; z < 6; z++ )
+            minimap_add_tile_wall(mm, x, z, 2, MINIMAP_WALL_SOUTH);
+    TEST_ASSERT(minimap_dirty_count(mm) < 0, "redraw tile: past the list a full bake is asked for");
     minimap_free(mm);
 }
 

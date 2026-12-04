@@ -837,13 +837,9 @@ world_build_scene_terrain_step(
                 ToriDraw_SceneElementSetPosition(
                     builder->scene, element_id, x * WORLD_TILE_SIZE, 0, z * WORLD_TILE_SIZE, 0);
 
+                /* The one copy: the painter reads the world's plane in place
+                 * (painter_bind_terrain) to stamp terrain commands. */
                 World_TerrainSet(world, element_id, x, z, level);
-
-                /* The paint walk stamps the id onto the terrain command
-
-                 * (World_TerrainElementAt is the pool walk the frame need not make). */
-
-                painter_set_terrain_element(builder->paint->painter, x, z, level, element_id);
                 cur->dbg_added++;
             }
         }

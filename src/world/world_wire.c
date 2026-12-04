@@ -180,15 +180,13 @@ World_WireScenePut(
     ToriDraw_WirePutI32(out, world->minimap->width);
     ToriDraw_WirePutI32(out, world->minimap->height);
     ToriDraw_WirePutI32(out, world->minimap->levels);
-    ToriDraw_WirePutI32(out, world->minimap->tiles_count);
-    ToriDraw_WirePutI32(out, world->minimap->locs_count);
-    ToriDraw_WirePutI32(out, world->minimap->locs_capacity);
+    ToriDraw_WirePutI32(out, world->minimap->colour_count);
+    ToriDraw_WirePut(out, world->minimap->colours, (size_t)world->minimap->colour_count * sizeof(uint32_t));
     ToriDraw_WirePut(
         out,
-        world->minimap->tiles,
+        world->minimap->cells,
         (size_t)world->minimap->width * (size_t)world->minimap->height * MINIMAP_LEVELS *
-            sizeof(struct MinimapTile));
-    ToriDraw_WirePut(out, world->minimap->locs, (size_t)world->minimap->locs_count * sizeof(struct MinimapLoc));
+            sizeof(struct MinimapCell));
 
     ToriDraw_WirePutI32(out, world->mapfunc_count);
     ToriDraw_WirePut(out, world->mapfuncs, (size_t)world->mapfunc_count * sizeof(world->mapfuncs[0]));
@@ -232,9 +230,7 @@ World_WireScenePut(
     }
     world_wire_info_index_free(&index);
 
-    world_wire_pool_put(out, &world->entities.terrain);
-    for( int i = 0; i < world->entities.terrain.count; i++ )
-        ToriDraw_WirePut(out, World_EntityPoolAt(&world->entities.terrain, i), sizeof(struct WorldEntity_Terrain));
+    ToriDraw_WirePut(out, world->terrain_element, (size_t)n * sizeof(int32_t));
 
 }
 
@@ -286,30 +282,26 @@ World_WireSceneGet(
     ToriDraw_WireGet(in, world->obj_raise, (size_t)n * sizeof(int16_t));
 
     {
-        struct Minimap built;
         struct Minimap* mm = world->minimap;
+        int width = ToriDraw_WireGetI32(in);
+        int height = ToriDraw_WireGetI32(in);
+        int levels = ToriDraw_WireGetI32(in);
+        int colour_count = ToriDraw_WireGetI32(in);
+        uint32_t* colours;
 
-        memset(&built, 0, sizeof(built));
-        built.width = ToriDraw_WireGetI32(in);
-        built.height = ToriDraw_WireGetI32(in);
-        built.levels = ToriDraw_WireGetI32(in);
-        built.tiles_count = ToriDraw_WireGetI32(in);
-        built.locs_count = ToriDraw_WireGetI32(in);
-        built.locs_capacity = ToriDraw_WireGetI32(in);
-        assert(built.width == mm->width);
-        assert(built.height == mm->height);
-        assert(built.levels == mm->levels);
+        assert(width == mm->width);
+        assert(height == mm->height);
+        assert(levels == mm->levels);
+        (void)width;
+        (void)height;
+        (void)levels;
+        colours = ToriMem_Alloc(ToriMem_Scene(), (size_t)colour_count * sizeof(uint32_t));
+        assert(colours);
+        ToriDraw_WireGet(in, colours, (size_t)colour_count * sizeof(uint32_t));
+        minimap_palette_restore(mm, colours, colour_count);
+        ToriMem_Free(ToriMem_Scene(), colours);
         ToriDraw_WireGet(
-            in, mm->tiles, (size_t)mm->width * (size_t)mm->height * MINIMAP_LEVELS * sizeof(struct MinimapTile));
-        mm->tiles_count = built.tiles_count;
-        if( built.locs_count > mm->locs_capacity )
-        {
-            mm->locs = ToriMem_Realloc(ToriMem_Scene(), mm->locs, (size_t)built.locs_capacity * sizeof(struct MinimapLoc));
-            assert(mm->locs);
-            mm->locs_capacity = built.locs_capacity;
-        }
-        ToriDraw_WireGet(in, mm->locs, (size_t)built.locs_count * sizeof(struct MinimapLoc));
-        mm->locs_count = built.locs_count;
+            in, mm->cells, (size_t)mm->width * (size_t)mm->height * MINIMAP_LEVELS * sizeof(struct MinimapCell));
     }
 
     world->mapfunc_count = ToriDraw_WireGetI32(in);
@@ -363,13 +355,7 @@ World_WireSceneGet(
         rec->info = info_plus1 > 0 ? world->scenery_info.entries[info_plus1 - 1] : NULL;
     }
 
-    world_wire_pool_get(in, &world->entities.terrain);
-    for( int i = 0; i < world->entities.terrain.count; i++ )
-    {
-        struct WorldEntity_Terrain* rec = World_EntityPoolAt(&world->entities.terrain, i);
-
-        ToriDraw_WireGet(in, rec, sizeof(*rec));
-    }
+    ToriDraw_WireGet(in, world->terrain_element, (size_t)n * sizeof(int32_t));
 
     world->scenery_changed_count = 0;
     world->scenery_changed_overflow = true;
@@ -442,7 +428,7 @@ World_SceneSummaryOf(
         /* Order-free: added, each entity's own checksum. */
         out->sum_scenery += world_wire_sum(2166136261u, fields, sizeof(fields));
     }
-    out->terrain = world->entities.terrain.active_count;
+    out->terrain = World_TerrainCount(world);
     if( world->heightmap )
         out->sum_heights = world_wire_sum(
             2166136261u,
@@ -467,22 +453,28 @@ World_SceneSummaryOf(
 
         for( int i = 0; i < tiles; i++ )
         {
-            struct MinimapTile const* t = &mm->tiles[i];
+            struct MinimapCell const* t = &mm->cells[i];
+            uint32_t const background_rgb = mm->colours[t->background];
+            uint32_t const foreground_rgb = mm->colours[t->foreground];
+            uint32_t const wall = t->bits & MINIMAP_CELL_WALL_MASK;
+            uint8_t const shape_rotation[2] = {
+                (uint8_t)((t->bits & MINIMAP_CELL_SHAPE_MASK) >> MINIMAP_CELL_SHAPE_SHIFT),
+                (uint8_t)((t->bits & MINIMAP_CELL_ROTATION_MASK) >> MINIMAP_CELL_ROTATION_SHIFT),
+            };
 
-            if( t->background_rgb != 0u || t->foreground_rgb != 0u )
+            if( background_rgb != 0u || foreground_rgb != 0u )
                 out->minimap_ground++;
-            if( t->background_rgb != 0u )
+            if( background_rgb != 0u )
                 out->minimap_underlay++;
-            if( t->wall != 0u )
+            if( wall != 0u )
                 out->minimap_walls++;
-            /* Field by field: a tile's padding is not the build's. */
+            /* The values, not the cell: the palette's order is the build's. */
             out->sum_minimap = world_wire_sum(out->sum_minimap ? out->sum_minimap : 2166136261u,
-                &t->background_rgb, sizeof(t->background_rgb));
-            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->foreground_rgb, sizeof(t->foreground_rgb));
-            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->wall, sizeof(t->wall));
-            out->sum_minimap = world_wire_sum(out->sum_minimap, &t->shape, 2u);
+                &background_rgb, sizeof(background_rgb));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, &foreground_rgb, sizeof(foreground_rgb));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, &wall, sizeof(wall));
+            out->sum_minimap = world_wire_sum(out->sum_minimap, shape_rotation, 2u);
         }
-        out->minimap_locs = mm->locs_count;
     }
     out->mapfuncs = world->mapfunc_count;
     out->mapscenes = world->mapscene_count;

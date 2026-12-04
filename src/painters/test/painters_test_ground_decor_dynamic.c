@@ -30,6 +30,7 @@
  *
  * Build/run: make -C src test-painters-ground-decor
  */
+#include "painters/test/painters_test_planes.h"
 #include "painters/painters.h"
 
 #include <assert.h>
@@ -62,6 +63,7 @@ static struct Painter*
 make_painter(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     assert(p && "painter_new");
     painter_set_draw_distance(p, SCENE);
     return p;

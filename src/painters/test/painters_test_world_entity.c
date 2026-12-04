@@ -32,6 +32,7 @@
  *
  * Build/run: make -C src test-painters-world-entity
  */
+#include "painters/test/painters_test_planes.h"
 #include "graphics/shared_tables.h"
 #include "painters/painters.h"
 #include "world/wev.h"
@@ -82,6 +83,7 @@ static struct Painter*
 make_painter(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     assert(p && "painter_new");
     painter_set_draw_distance(p, SCENE);
     painter_mark_static_count(p);

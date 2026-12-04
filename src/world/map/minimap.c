@@ -18,27 +18,134 @@ minimap_coord_idx(
     return sx + sz * minimap->width + level * minimap->width * minimap->height;
 }
 
+static inline struct MinimapCell*
+minimap_cell(
+    struct Minimap* minimap,
+    int sx,
+    int sz,
+    int level)
+{
+    assert(sx >= 0 && sx < minimap->width);
+    assert(sz >= 0 && sz < minimap->height);
+    return &minimap->cells[minimap_coord_idx(minimap, sx, sz, level)];
+}
+
+/* Every write to a cell names its column here: whatever level it touched, the
+ * baked level's 4x4 at (sx, sz) may show it (own level or VisBelow above). */
+static void
+minimap_note_dirty(
+    struct Minimap* minimap,
+    int sx,
+    int sz)
+{
+    if( minimap->dirty_overflow )
+        return;
+    for( int i = 0; i < minimap->dirty_count; i++ )
+        if( minimap->dirty_x[i] == sx && minimap->dirty_z[i] == sz )
+            return;
+    if( minimap->dirty_count == MINIMAP_DIRTY_MAX )
+    {
+        minimap->dirty_overflow = 1;
+        return;
+    }
+    minimap->dirty_x[minimap->dirty_count] = (int16_t)sx;
+    minimap->dirty_z[minimap->dirty_count] = (int16_t)sz;
+    minimap->dirty_count++;
+}
+
+/* Starting palette: the ground colours of one dense scene fit without a
+ * regrow more often than not. */
+#define MINIMAP_PALETTE_INITIAL 1024
+
+static inline uint32_t
+minimap_palette_hash(uint32_t rgb)
+{
+    return (rgb * 2654435761u) >> 7;
+}
+
+static void
+minimap_palette_rehash(
+    struct Minimap* minimap,
+    int slot_count)
+{
+    uint16_t* slots = ToriMem_Calloc(ToriMem_Scene(), (size_t)slot_count, sizeof(uint16_t));
+    assert(slots);
+    for( int i = 1; i < minimap->colour_count; i++ )
+    {
+        uint32_t at = minimap_palette_hash(minimap->colours[i]) & (uint32_t)(slot_count - 1);
+        while( slots[at] != 0 )
+            at = (at + 1u) & (uint32_t)(slot_count - 1);
+        slots[at] = (uint16_t)i;
+    }
+    ToriMem_Free(ToriMem_Scene(), minimap->palette_slots);
+    minimap->palette_slots = slots;
+    minimap->palette_slot_count = slot_count;
+}
+
+/* The palette index of `rgb`, added when new. 0 is "no colour". */
+static uint16_t
+minimap_palette_index(
+    struct Minimap* minimap,
+    uint32_t rgb)
+{
+    uint32_t mask;
+    uint32_t at;
+
+    if( rgb == 0u )
+        return 0;
+    mask = (uint32_t)(minimap->palette_slot_count - 1);
+    at = minimap_palette_hash(rgb) & mask;
+    while( minimap->palette_slots[at] != 0 )
+    {
+        uint16_t const index = minimap->palette_slots[at];
+        if( minimap->colours[index] == rgb )
+            return index;
+        at = (at + 1u) & mask;
+    }
+
+    /* A uint16 index: 0 is "none", the rest are colours. */
+    assert(minimap->colour_count < 0xFFFF);
+    if( minimap->colour_count == minimap->colour_capacity )
+    {
+        minimap->colour_capacity *= 2;
+        minimap->colours = ToriMem_Realloc(
+            ToriMem_Scene(), minimap->colours, (size_t)minimap->colour_capacity * sizeof(uint32_t));
+        assert(minimap->colours);
+    }
+    minimap->colours[minimap->colour_count] = rgb;
+    minimap->palette_slots[at] = (uint16_t)minimap->colour_count;
+    minimap->colour_count++;
+    /* Load factor at most one half. */
+    if( minimap->colour_count * 2 > minimap->palette_slot_count )
+        minimap_palette_rehash(minimap, minimap->palette_slot_count * 2);
+    return (uint16_t)(minimap->colour_count - 1);
+}
 
 struct Minimap*
 minimap_new(
     int width,
     int height)
 {
-    struct Minimap* minimap = ToriMem_Alloc(ToriMem_Scene(), sizeof(struct Minimap));
-    memset(minimap, 0, sizeof(struct Minimap));
+    struct Minimap* minimap = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(struct Minimap));
+    assert(minimap);
 
     minimap->width = width;
     minimap->height = height;
     minimap->levels = MINIMAP_LEVELS;
 
-    size_t const tile_bytes =
-        (size_t)width * (size_t)height * MINIMAP_LEVELS * sizeof(struct MinimapTile);
-    minimap->tiles = ToriMem_Alloc(ToriMem_Scene(), tile_bytes);
-    memset(minimap->tiles, 0, tile_bytes);
+    minimap->cells = ToriMem_Calloc(
+        ToriMem_Scene(),
+        (size_t)width * (size_t)height * MINIMAP_LEVELS,
+        sizeof(struct MinimapCell));
+    assert(minimap->cells);
 
-    minimap->locs = ToriMem_Alloc(ToriMem_Scene(), 1024 * sizeof(struct MinimapLoc));
-    minimap->locs_count = 0;
-    minimap->locs_capacity = 1024;
+    minimap->colours =
+        ToriMem_Alloc(ToriMem_Scene(), (size_t)MINIMAP_PALETTE_INITIAL * sizeof(uint32_t));
+    assert(minimap->colours);
+    minimap->colours[0] = 0u;
+    minimap->colour_count = 1;
+    minimap->colour_capacity = MINIMAP_PALETTE_INITIAL;
+    minimap_palette_rehash(minimap, MINIMAP_PALETTE_INITIAL * 2);
 
     return minimap;
 }
@@ -48,40 +155,39 @@ minimap_free(struct Minimap* minimap)
 {
     if( !minimap )
         return;
-    ToriMem_Free(ToriMem_Scene(), minimap->tiles);
-    ToriMem_Free(ToriMem_Scene(), minimap->locs);
+    ToriMem_Free(ToriMem_Scene(), minimap->cells);
+    ToriMem_Free(ToriMem_Scene(), minimap->colours);
+    ToriMem_Free(ToriMem_Scene(), minimap->palette_slots);
     ToriMem_Free(ToriMem_Scene(), minimap);
 }
 
-static void
-ensure_loc_capacity(
-    struct Minimap* minimap,
-    int count)
-{
-    if( minimap->locs_count + count > minimap->locs_capacity )
-    {
-        minimap->locs_capacity *= 2;
-        minimap->locs = ToriMem_Realloc(
-            ToriMem_Scene(), minimap->locs, minimap->locs_capacity * sizeof(struct MinimapLoc));
-    }
-}
-
 void
-minimap_add_loc(
+minimap_palette_restore(
     struct Minimap* minimap,
-    int sx,
-    int sz,
-    enum MinimapLocType type)
+    uint32_t const* colours,
+    int colour_count)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
+    int slots = MINIMAP_PALETTE_INITIAL * 2;
 
-    ensure_loc_capacity(minimap, 1);
-    assert(minimap->locs_count < minimap->locs_capacity);
-    struct MinimapLoc* loc = &minimap->locs[minimap->locs_count++];
-    loc->tile_sx = sx;
-    loc->tile_sz = sz;
-    loc->type = type;
+    assert(minimap);
+    assert(colours);
+    assert(colour_count >= 1);
+    assert(colour_count <= 0xFFFF);
+    assert(colours[0] == 0u);
+    if( colour_count > minimap->colour_capacity )
+    {
+        minimap->colours =
+            ToriMem_Realloc(ToriMem_Scene(), minimap->colours, (size_t)colour_count * sizeof(uint32_t));
+        assert(minimap->colours);
+        minimap->colour_capacity = colour_count;
+    }
+    memcpy(minimap->colours, colours, (size_t)colour_count * sizeof(uint32_t));
+    minimap->colour_count = colour_count;
+    while( colour_count * 2 > slots )
+        slots *= 2;
+    minimap_palette_rehash(minimap, slots);
+    /* The cells that come with it are all new. */
+    minimap->dirty_overflow = 1;
 }
 
 void
@@ -92,13 +198,9 @@ minimap_add_tile_wall(
     int level,
     enum MinimapWallFlag wall)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    tile->wall |= wall;
+    assert((uint32_t)wall <= MINIMAP_CELL_WALL_MASK);
+    minimap_cell(minimap, sx, sz, level)->bits |= (uint32_t)wall;
+    minimap_note_dirty(minimap, sx, sz);
 }
 
 void
@@ -109,13 +211,9 @@ minimap_del_tile_wall(
     int level,
     enum MinimapWallFlag wall)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    tile->wall &= ~(uint32_t)wall;
+    assert((uint32_t)wall <= MINIMAP_CELL_WALL_MASK);
+    minimap_cell(minimap, sx, sz, level)->bits &= ~(uint32_t)wall;
+    minimap_note_dirty(minimap, sx, sz);
 }
 
 void
@@ -127,16 +225,14 @@ minimap_set_tile_color(
     uint32_t color_rgb,
     int is_foreground)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
+    struct MinimapCell* cell = minimap_cell(minimap, sx, sz, level);
+    uint16_t const index = minimap_palette_index(minimap, color_rgb);
 
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-
-    struct MinimapTile* tile = &minimap->tiles[idx];
     if( is_foreground == MINIMAP_FOREGROUND )
-        tile->foreground_rgb = color_rgb;
+        cell->foreground = index;
     else
-        tile->background_rgb = color_rgb;
+        cell->background = index;
+    minimap_note_dirty(minimap, sx, sz);
 }
 
 void
@@ -148,14 +244,14 @@ minimap_set_tile_shape(
     int shape,
     int rotation)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
+    struct MinimapCell* cell = minimap_cell(minimap, sx, sz, level);
 
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    tile->shape = shape;
-    tile->rotation = rotation;
+    assert(shape >= 0 && shape < 16);
+    assert(rotation >= 0 && rotation < 4);
+    cell->bits = (cell->bits & MINIMAP_CELL_WALL_MASK) |
+                 ((uint32_t)shape << MINIMAP_CELL_SHAPE_SHIFT) |
+                 ((uint32_t)rotation << MINIMAP_CELL_ROTATION_SHIFT);
+    minimap_note_dirty(minimap, sx, sz);
 }
 
 void
@@ -167,11 +263,12 @@ minimap_push_down_tiles(
     assert(sx >= 0 && sx < minimap->width);
     assert(sz >= 0 && sz < minimap->height);
 
-    struct MinimapTile tmp = minimap->tiles[minimap_coord_idx(minimap, sx, sz, 0)];
+    struct MinimapCell tmp = minimap->cells[minimap_coord_idx(minimap, sx, sz, 0)];
+    minimap_note_dirty(minimap, sx, sz);
     for( int level = 0; level < minimap->levels - 1; level++ )
-        minimap->tiles[minimap_coord_idx(minimap, sx, sz, level)] =
-            minimap->tiles[minimap_coord_idx(minimap, sx, sz, level + 1)];
-    minimap->tiles[minimap_coord_idx(minimap, sx, sz, minimap->levels - 1)] = tmp;
+        minimap->cells[minimap_coord_idx(minimap, sx, sz, level)] =
+            minimap->cells[minimap_coord_idx(minimap, sx, sz, level + 1)];
+    minimap->cells[minimap_coord_idx(minimap, sx, sz, minimap->levels - 1)] = tmp;
 
     /*
      * A deck that states no floor of its own keeps the underpass colour.
@@ -194,13 +291,13 @@ minimap_push_down_tiles(
      * shift brought down (the pier railings) stay on top of it.
      */
     {
-        struct MinimapTile* base = &minimap->tiles[minimap_coord_idx(minimap, sx, sz, 0)];
-        if( base->foreground_rgb == 0 && base->background_rgb == 0 )
+        struct MinimapCell* base = &minimap->cells[minimap_coord_idx(minimap, sx, sz, 0)];
+        if( base->foreground == 0 && base->background == 0 )
         {
-            base->foreground_rgb = tmp.foreground_rgb;
-            base->background_rgb = tmp.background_rgb;
-            base->shape = tmp.shape;
-            base->rotation = tmp.rotation;
+            base->foreground = tmp.foreground;
+            base->background = tmp.background;
+            base->bits = (base->bits & MINIMAP_CELL_WALL_MASK) |
+                         (tmp.bits & ~MINIMAP_CELL_WALL_MASK);
         }
     }
 }
@@ -213,12 +310,8 @@ minimap_tile_rgb(
     int level,
     int is_foreground)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    return is_foreground == MINIMAP_FOREGROUND ? tile->foreground_rgb : tile->background_rgb;
+    struct MinimapCell const* cell = minimap_cell(minimap, sx, sz, level);
+    return (int)minimap->colours[is_foreground == MINIMAP_FOREGROUND ? cell->foreground : cell->background];
 }
 
 int
@@ -228,13 +321,9 @@ minimap_tile_wall(
     int sz,
     int level)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    return tile->wall;
+    return (int)(minimap_cell(minimap, sx, sz, level)->bits & MINIMAP_CELL_WALL_MASK);
 }
+
 int
 minimap_tile_shape(
     struct Minimap* minimap,
@@ -242,12 +331,8 @@ minimap_tile_shape(
     int sz,
     int level)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    return tile->shape;
+    return (int)((minimap_cell(minimap, sx, sz, level)->bits & MINIMAP_CELL_SHAPE_MASK) >>
+                 MINIMAP_CELL_SHAPE_SHIFT);
 }
 
 int
@@ -257,19 +342,6 @@ minimap_tile_rotation(
     int sz,
     int level)
 {
-    assert(sx >= 0 && sx < minimap->width);
-    assert(sz >= 0 && sz < minimap->height);
-
-    int idx = minimap_coord_idx(minimap, sx, sz, level);
-    struct MinimapTile* tile = &minimap->tiles[idx];
-    return tile->rotation;
-}
-
-enum MinimapLocType
-minimap_loc_type(
-    struct Minimap* minimap,
-    int idx)
-{
-    assert(idx >= 0 && idx < minimap->locs_count);
-    return minimap->locs[idx].type;
+    return (int)((minimap_cell(minimap, sx, sz, level)->bits & MINIMAP_CELL_ROTATION_MASK) >>
+                 MINIMAP_CELL_ROTATION_SHIFT);
 }

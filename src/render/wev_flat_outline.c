@@ -327,6 +327,43 @@ struct OutlineStats
     int rects;
 };
 
+/*
+ * The deck's drawn elements as one sequence: positions [0, terrain_tiles)
+ * are the terrain plane's tiles (those with a mesh), the rest the scenery
+ * pool's slots (the live ones). Returns the first position at or after
+ * `from` that names an element, -1 past the end.
+ */
+static int
+outline_first_element(
+    struct World* deck,
+    struct World_EntityPool* scenery,
+    int terrain_tiles,
+    int from)
+{
+    for( int i = from; i < terrain_tiles; i++ )
+        if( deck->terrain_element[i] >= 0 )
+            return i;
+    if( from < terrain_tiles )
+        from = terrain_tiles;
+    for( int i = from - terrain_tiles; i < scenery->count; i++ )
+        if( World_EntityPoolIsActive(scenery, i) )
+            return terrain_tiles + i;
+    return -1;
+}
+
+static int
+outline_element_at(
+    struct World* deck,
+    struct World_EntityPool* scenery,
+    int terrain_tiles,
+    int position)
+{
+    if( position < terrain_tiles )
+        return deck->terrain_element[position];
+    return ((struct WorldEntity_Scenery*)World_EntityPoolGet(scenery, position - terrain_tiles))
+        ->element_id;
+}
+
 static struct ToriDraw_Model*
 outline_build_model(
     struct ToriDraw_Scene* scene,
@@ -337,7 +374,8 @@ outline_build_model(
     int* out_z,
     struct OutlineStats* stats)
 {
-    struct World_EntityPool* pools[2] = { &deck->entities.terrain, &deck->entities.scenery };
+    struct World_EntityPool* scenery = &deck->entities.scenery;
+    int const terrain_tiles = deck->_scene_size * deck->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
     int min_x = INT_MAX, max_x = INT_MIN, min_z = INT_MAX, max_z = INT_MIN, low_y = INT_MIN;
     int sources = 0;
 
@@ -347,15 +385,12 @@ outline_build_model(
     /* Pass 1: the extent of every visible face, and the bottom of the stack
      * (Y grows downwards). The patch sits at the bottom: squashed, the live
      * deck's faces span its whole height, and a full hull overlapping it must
-     * stay in front of all of them, its own low deck floor included. */
-    for( int p = 0; p < 2; ++p )
-        for( int i = World_EntityPoolHead(pools[p]); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pools[p], i) )
+     * stay in front of all of them, its own low deck floor included. The
+     * terrain plane's tiles, then the scenery records. */
+    for( int i = outline_first_element(deck, scenery, terrain_tiles, 0); i >= 0;
+         i = outline_first_element(deck, scenery, terrain_tiles, i + 1) )
         {
-            /* Both records lead with element_id. */
-            int element_id = p == 0
-                ? ((struct WorldEntity_Terrain*)World_EntityPoolGet(pools[p], i))->element_id
-                : ((struct WorldEntity_Scenery*)World_EntityPoolGet(pools[p], i))->element_id;
+            int element_id = outline_element_at(deck, scenery, terrain_tiles, i);
             struct OutlineSource s;
             if( !outline_source(scene, element_id, &s) )
                 continue;
@@ -391,13 +426,11 @@ outline_build_model(
     int grid_h = ((max_z - min_z) >> OUTLINE_CELL_SHIFT) + 1;
     uint8_t* grid = ToriMem_Calloc(ToriMem_Scene(), (size_t)grid_w * (size_t)grid_h, 1);
     assert(grid);
-    for( int p = 0; p < 2; ++p )
-        for( int i = World_EntityPoolHead(pools[p]); i != WORLD_ENTITY_NIL;
-             i = World_EntityPoolNext(pools[p], i) )
+    /* The terrain plane's tiles, then the scenery records. */
+    for( int i = outline_first_element(deck, scenery, terrain_tiles, 0); i >= 0;
+         i = outline_first_element(deck, scenery, terrain_tiles, i + 1) )
         {
-            int element_id = p == 0
-                ? ((struct WorldEntity_Terrain*)World_EntityPoolGet(pools[p], i))->element_id
-                : ((struct WorldEntity_Scenery*)World_EntityPoolGet(pools[p], i))->element_id;
+            int element_id = outline_element_at(deck, scenery, terrain_tiles, i);
             struct OutlineSource s;
             if( !outline_source(scene, element_id, &s) )
                 continue;
@@ -522,13 +555,12 @@ outline_signature(
 
     assert(scene);
     assert(deck);
-    pool = &deck->entities.terrain;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    for( int i = 0; i < deck->_scene_size * deck->_scene_size * WORLD_MAP_TERRAIN_LEVELS; i++ )
     {
-        struct WorldEntity_Terrain* t = World_EntityPoolGet(pool, i);
+        if( deck->terrain_element[i] < 0 )
+            continue;
         h = outline_mix(h, (uint64_t)i);
-        h = outline_mix(h, outline_model_shape(scene, t->element_id));
+        h = outline_mix(h, outline_model_shape(scene, deck->terrain_element[i]));
     }
     pool = &deck->entities.scenery;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;

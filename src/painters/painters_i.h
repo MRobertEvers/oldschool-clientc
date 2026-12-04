@@ -32,34 +32,25 @@ enum TileOcclusion
     TILE_OCCLUSION_VISIBLE = 2,
 };
 
+/*
+ * One tile's paint state for the current paint, 8 bytes (frame scratch over
+ * the whole grid, so its width is the walk's cache footprint). The link stays
+ * 32-bit: a chunk-list scene (the editor's) reaches 512 x 512 x 4 tiles, past
+ * any 16-bit index. The flags share one byte as bitfields.
+ */
 struct TilePaint
 {
-    int32_t queue_next; /* bucket intrusive list; -1 = end (valid only when in_queue) */
+    union
+    {
+        /* Bucket painter: the intrusive list link; -1 = end (valid only when
+         * in_queue). */
+        int32_t queue_next;
+        /* Distance-metric painter: queued revisits outstanding. One painter
+         * runs a paint, so the two never share a frame. */
+        int32_t queue_count;
+    };
     uint8_t step;
-    uint8_t queue_count; /* distancemetric painter only */
     uint8_t near_wall_flags;
-    uint8_t in_queue;
-    /** Scenery chain already in reference emission order this paint (see
-     *  scenery_chain_sort_once). Cleared in the classify pass. */
-    uint8_t scenery_sorted;
-    /**
-     * Per-frame ground-occlusion tri-state for this tile:
-     *   0 = not yet computed
-     *   1 = ground hidden behind an occluder
-     *   2 = ground visible
-     * Computed once in the ground pass; emit sites read it instead of
-     * re-running the four-corner test.
-     */
-    uint8_t occlusion;
-    /** Bucket painter: the ground pass was let through by the seam exception
-     *  while a far neighbour was still pending, so this tile has put down its
-     *  TERRAIN and nothing else -- its walls, decor, ground objects and ground
-     *  decor are deferred to the release site. Two things wait on the plain
-     *  reference gate because of that: the tile's own scenery and completion,
-     *  and (painter_paint_bucket's readiness test) any element whose footprint
-     *  covers this tile, which would otherwise be emitted BEFORE the ground
-     *  decor it is standing on. Cleared in the classify pass. */
-    uint8_t seam_relaxed;
     /** Bucket painter: memoized seam-exception scan of THIS tile as a
      *  neighbour. 0 = not yet scanned this paint (cleared in classify).
      *  Else 1 + clamped max near-corner distance of this tile's pending
@@ -68,7 +59,29 @@ struct TilePaint
      *  an upper bound: a stale value can only delay a relaxation (the gate
      *  blocks and the tile retries), never grant one wrongly. */
     uint8_t seam_scan;
+    /**
+     * Per-frame ground-occlusion tri-state for this tile (enum
+     * TileOcclusion): not yet computed, hidden behind an occluder, or
+     * visible. Computed once in the ground pass; emit sites read it instead
+     * of re-running the four-corner test.
+     */
+    uint8_t occlusion : 2;
+    uint8_t in_queue : 1;
+    /** Scenery chain already in reference emission order this paint (see
+     *  scenery_chain_sort_once). Cleared in the classify pass. */
+    uint8_t scenery_sorted : 1;
+    /** Bucket painter: the ground pass was let through by the seam exception
+     *  while a far neighbour was still pending, so this tile has put down its
+     *  TERRAIN and nothing else -- its walls, decor, ground objects and ground
+     *  decor are deferred to the release site. Two things wait on the plain
+     *  reference gate because of that: the tile's own scenery and completion,
+     *  and (painter_paint_bucket's readiness test) any element whose footprint
+     *  covers this tile, which would otherwise be emitted BEFORE the ground
+     *  decor it is standing on. Cleared in the classify pass. */
+    uint8_t seam_relaxed : 1;
 };
+
+_Static_assert(sizeof(struct TilePaint) == 8, "TilePaint is the walk's 8-byte scratch");
 
 #define SEAM_SCAN_DISQUALIFIED 255
 
@@ -166,11 +179,15 @@ struct Painter
     int static_scenery_pool_count;
 
     /** The scene element each terrain mesh draws with, indexed like tiles
-     *  (painter_coord_idx over sx, sz, mesh level); -1 where no mesh was set.
-     *  Written from World_TerrainSet, read by the paint walk so a terrain
-     *  command carries its element id and the frame need not resolve it
-     *  through the world's entity pool. */
-    int32_t* terrain_element;
+     *  (painter_coord_idx over sx, sz, mesh level); -1 where no mesh. The
+     *  world's plane, borrowed (painter_bind_terrain): read by the paint walk
+     *  so a terrain command carries its element id. */
+    int32_t const* terrain_element;
+    /** The heightmap's plane, borrowed with it: what painter_wire_get hands
+     *  a scene's occluders read off the wire. */
+    int16_t const* ground_heights;
+    int ground_heights_width;
+    int ground_heights_height;
 
     /* The dynamic registration journal (TORIRS_PAINTER_DYN_SKIP). Between
      * painter_dynamics_begin and painter_dynamics_commit the add calls are

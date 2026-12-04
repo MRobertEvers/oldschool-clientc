@@ -857,7 +857,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     TEST_WEVR_ASSERT(boat_world->heightmap != NULL, "boat heightmap allocated");
     TEST_WEVR_ASSERT(boat_builder->paint->painter != NULL, "boat world owns its own painter");
     TEST_WEVR_ASSERT(
-        boat_world->entities.terrain.active_count > 0, "deck tiles land in the BOAT world");
+        World_TerrainCount(boat_world) > 0, "deck tiles land in the BOAT world");
     TEST_WEVR_ASSERT(
         boat_world->entities.scenery.active_count > 0, "castle locs land in the BOAT world");
     TEST_WEVR_ASSERT(
@@ -866,7 +866,7 @@ test_raft_deck_rebuild(char const* cache_dir)
     /* The root world must be exactly as World_New left it: no tiles, no locs,
      * no scene alloc — the rebuild was built against the boat's view. */
     TEST_WEVR_ASSERT(
-        root_world->entities.terrain.active_count == 0, "no tiles leak into the root world");
+        World_TerrainCount(root_world) == 0, "no tiles leak into the root world");
     TEST_WEVR_ASSERT(
         root_world->entities.scenery.active_count == 0, "no locs leak into the root world");
     TEST_WEVR_ASSERT(root_world->heightmap == NULL, "root scene never allocated");
@@ -910,7 +910,7 @@ test_raft_deck_rebuild(char const* cache_dir)
                 NULL));
         TEST_WEVR_ASSERT(root_world->load_complete, "root load completes");
         TEST_WEVR_ASSERT(
-            root_world->entities.terrain.active_count > 0, "root rebuild fills the root world");
+            World_TerrainCount(root_world) > 0, "root rebuild fills the root world");
 
         for( int x = 0; x < 8; x++ )
             for( int z = 0; z < 8; z++ )
@@ -960,7 +960,7 @@ test_raft_deck_rebuild(char const* cache_dir)
         ToriDraw_SceneElementIsLive(scene, root_entity_element),
         "the boat's dynamic sweep left the mainland's entity element alone");
     TEST_WEVR_ASSERT(
-        root_world->entities.terrain.active_count > 0, "the mainland's tiles survive too");
+        World_TerrainCount(root_world) > 0, "the mainland's tiles survive too");
     /* The sweep is scoped, not disabled: the boat's own unclaimed element is
      * still reclaimed by the boat's own rebuild. */
     TEST_WEVR_ASSERT(
@@ -1004,7 +1004,7 @@ test_raft_deck_rebuild(char const* cache_dir)
             WorldviewRegistry_Register(&registry,id,1000+id,world,builder,base,RAFT_BASE_TILE,8,8,0);
             run_task(queue,io,px,CreateTask_WorldLoad(provider,builder,queue,chunks,1,
                 base/8,RAFT_BASE_TILE/8,8,zones,NULL,NULL));
-            TEST_WEVR_ASSERT(world->load_complete && world->entities.terrain.active_count>0 &&
+            TEST_WEVR_ASSERT(world->load_complete && World_TerrainCount(world)>0 &&
                 world->entities.scenery.active_count>0,"every actual-cache deck finished terrain and loc loading");
             pool_snapshot_take(&decks[id],scene,TORIDRAW_SCENE_POOL_STATIC_VIEW(id));
             TEST_WEVR_ASSERT(decks[id].count>0,"every static deck pool contains real geometry");

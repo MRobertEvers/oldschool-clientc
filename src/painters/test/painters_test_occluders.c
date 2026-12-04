@@ -53,7 +53,6 @@ test_point_hidden_behind_wall(void)
     for( i = 0; i < n; i++ )
         heights[i] = 0;
     scene_occluders_set_ground_heights(occ, heights, gw, gh, 4);
-    free(heights);
 
     /* Constant-X wall at x=10*128, spanning z=8..18 tiles, y from -240..0. */
     expect(
@@ -97,6 +96,7 @@ test_point_hidden_behind_wall(void)
         "point in front of wall is visible");
 
     scene_occluders_free(occ);
+    free(heights); /* the occluders read it in place */
 }
 
 static void
@@ -114,7 +114,6 @@ test_camera_dead_zone(void)
     for( i = 0; i < n; i++ )
         heights[i] = 0;
     scene_occluders_set_ground_heights(occ, heights, gw, gh, 4);
-    free(heights);
 
     expect(
         scene_occluders_add(
@@ -144,6 +143,7 @@ test_camera_dead_zone(void)
     expect(occ->active_count == 0, "dead zone rejects near-plane eye");
 
     scene_occluders_free(occ);
+    free(heights); /* the occluders read it in place */
 }
 
 static void
@@ -252,7 +252,6 @@ test_footprint_hidden_size_args(void)
     for( i = 0; i < n; i++ )
         heights[i] = 0;
     scene_occluders_set_ground_heights(occ, heights, gw, gh, 4);
-    free(heights);
 
     /* Constant-X wall at x=10*128, spanning z=8..18. */
     expect(
@@ -302,6 +301,7 @@ test_footprint_hidden_size_args(void)
         "2x2 on camera side is visible");
 
     scene_occluders_free(occ);
+    free(heights); /* the occluders read it in place */
 }
 
 int

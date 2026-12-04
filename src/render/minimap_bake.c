@@ -7,21 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The same clamp-to-levels indexing world/map/minimap.c uses for its tiles. */
-static inline int
-minimap_bake_tile_idx(
-    struct Minimap* minimap,
-    int sx,
-    int sz,
-    int level)
-{
-    if( level < 0 )
-        level = 0;
-    if( level >= minimap->levels )
-        level = minimap->levels - 1;
-    return sx + sz * minimap->width + level * minimap->width * minimap->height;
-}
-
 static int g_minimap_tile_rotation_map[4][16] = {
     { 0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15 },
     { 12, 8,  4,  0,  13, 9,  5,  1,  14, 10, 6,  2,  15, 11, 7,  3  },
@@ -352,6 +337,44 @@ minimap_bake_tile_detail(
         minimap_draw_wall(pixels, pw, sx * 4, (minimap->height - sz) * 4, wall, pw, ph);
 }
 
+/* One pass of one tile of the bake: pass 0 its ground, pass 1 its lines,
+ * for the level itself and the VisBelow layer above it (see
+ * minimap_bake_argb). Writes only the tile's own 4x4 pixels. */
+static void
+minimap_bake_tile_pass(
+    struct Minimap* minimap,
+    uint32_t* pixels,
+    int pw,
+    int ph,
+    int level,
+    uint8_t const* tile_flags,
+    int sx,
+    int sz,
+    int pass)
+{
+    int const plane = minimap->width * minimap->height;
+    int const idx = sx + sz * minimap->width;
+    int const own = tile_flags ? tile_flags[idx + level * plane] : 0;
+    bool const draw_own = (own & (MINIMAP_FLAG_VIS_BELOW | MINIMAP_FLAG_FORCE_HIGH_DETAIL)) == 0;
+    bool const draw_above = level + 1 < minimap->levels && tile_flags &&
+                            (tile_flags[idx + (level + 1) * plane] & MINIMAP_FLAG_VIS_BELOW) != 0;
+
+    if( pass == 0 )
+    {
+        if( draw_own )
+            minimap_bake_tile_ground(minimap, pixels, pw, ph, sx, sz, level);
+        if( draw_above )
+            minimap_bake_tile_ground(minimap, pixels, pw, ph, sx, sz, level + 1);
+    }
+    else
+    {
+        if( draw_own )
+            minimap_bake_tile_detail(minimap, pixels, pw, ph, sx, sz, level);
+        if( draw_above )
+            minimap_bake_tile_detail(minimap, pixels, pw, ph, sx, sz, level + 1);
+    }
+}
+
 /* TORIRS_MINIMAP_DUMP=1: per-level tile counts, then the grid as one char per
  * tile — ' ' nothing, '.' underlay only, 'O' overlay, 'W'/'D' a wall/door line
  * (which wins the cell, since a wall is what a bare outline looks like).
@@ -369,19 +392,21 @@ minimap_dump_level(
     uint32_t sample_fg = 0;
     for( int i = 0; i < minimap->width * minimap->height; i++ )
     {
-        struct MinimapTile* tile =
-            &minimap->tiles[i + (level * minimap->width * minimap->height)];
-        if( tile->background_rgb )
+        int const sx = i % minimap->width;
+        int const sz = i / minimap->width;
+        uint32_t const bg = (uint32_t)minimap_tile_rgb(minimap, sx, sz, level, MINIMAP_BACKGROUND);
+        uint32_t const fg = (uint32_t)minimap_tile_rgb(minimap, sx, sz, level, MINIMAP_FOREGROUND);
+        if( bg )
         {
             n_bg++;
-            sample_bg = tile->background_rgb;
+            sample_bg = bg;
         }
-        if( tile->foreground_rgb )
+        if( fg )
         {
             n_fg++;
-            sample_fg = tile->foreground_rgb;
+            sample_fg = fg;
         }
-        if( tile->wall )
+        if( minimap_tile_wall(minimap, sx, sz, level) )
             n_wall++;
     }
     fprintf(
@@ -400,15 +425,14 @@ minimap_dump_level(
         fprintf(stderr, "%3d ", sz);
         for( int sx = 0; sx < minimap->width; sx++ )
         {
-            struct MinimapTile* tile =
-                &minimap->tiles[minimap_bake_tile_idx(minimap, sx, sz, level)];
+            int const wall = minimap_tile_wall(minimap, sx, sz, level);
             char cell = ' ';
-            if( tile->foreground_rgb )
+            if( minimap_tile_rgb(minimap, sx, sz, level, MINIMAP_FOREGROUND) )
                 cell = 'O';
-            else if( tile->background_rgb )
+            else if( minimap_tile_rgb(minimap, sx, sz, level, MINIMAP_BACKGROUND) )
                 cell = '.';
-            if( tile->wall )
-                cell = (tile->wall >> MINIMAP_DOOR_SHIFT) ? 'D' : 'W';
+            if( wall )
+                cell = (wall >> MINIMAP_DOOR_SHIFT) ? 'D' : 'W';
             fputc(cell, stderr);
         }
         fputc('\n', stderr);
@@ -429,7 +453,6 @@ minimap_bake_argb(
 
     const int pw = minimap->width * 4;
     const int ph = minimap->height * 4;
-    const int plane = minimap->width * minimap->height;
     /* lib:toridraw: the one caller hands it to ToriDraw_SpriteNewFromArgbOwned. */
     uint32_t* pixels =
         (uint32_t*)TORIDRAW_MALLOC((size_t)pw * (size_t)ph * sizeof(uint32_t));
@@ -468,40 +491,52 @@ minimap_bake_argb(
      * painting it per tile right after this level's walls erased the wall
      * lines under it — ToB Maiden's L-wall corners at the corridor junctions. */
     for( int pass = 0; pass < 2; pass++ )
-    {
         for( int sx = 0; sx < minimap->width; sx++ )
-        {
             for( int sz = 0; sz < minimap->height; sz++ )
-            {
-                int const idx = sx + sz * minimap->width;
-                int const own = tile_flags ? tile_flags[idx + level * plane] : 0;
-                bool const draw_own =
-                    (own & (MINIMAP_FLAG_VIS_BELOW | MINIMAP_FLAG_FORCE_HIGH_DETAIL)) == 0;
-                bool const draw_above =
-                    level + 1 < minimap->levels && tile_flags &&
-                    (tile_flags[idx + (level + 1) * plane] & MINIMAP_FLAG_VIS_BELOW) != 0;
-
-                if( pass == 0 )
-                {
-                    if( draw_own )
-                        minimap_bake_tile_ground(minimap, pixels, pw, ph, sx, sz, level);
-                    if( draw_above )
-                        minimap_bake_tile_ground(minimap, pixels, pw, ph, sx, sz, level + 1);
-                }
-                else
-                {
-                    if( draw_own )
-                        minimap_bake_tile_detail(minimap, pixels, pw, ph, sx, sz, level);
-                    if( draw_above )
-                        minimap_bake_tile_detail(minimap, pixels, pw, ph, sx, sz, level + 1);
-                }
-            }
-        }
-    }
+                minimap_bake_tile_pass(minimap, pixels, pw, ph, level, tile_flags, sx, sz, pass);
 
     *out_width = pw;
     *out_height = ph;
     return pixels;
+}
+
+void
+minimap_bake_redraw_tile(
+    struct Minimap* minimap,
+    uint32_t* pixels,
+    int pw,
+    int ph,
+    int level,
+    uint8_t const* tile_flags,
+    int sx,
+    int sz)
+{
+    int const x = sx * 4;
+    int const y = (minimap->height - sz) * 4;
+
+    assert(minimap);
+    assert(pixels);
+    assert(pw == minimap->width * 4);
+    assert(ph == minimap->height * 4);
+    assert(sx >= 0 && sx < minimap->width);
+    assert(sz >= 0 && sz < minimap->height);
+    if( level < 0 )
+        level = 0;
+    if( level >= minimap->levels )
+        level = minimap->levels - 1;
+
+    /* The bake's black, then its two passes, on this tile's pixels alone:
+     * every pass writes inside its own tile, so the rest of the map is
+     * exactly what the full bake left. */
+    for( int row = y; row < y + 4; row++ )
+    {
+        if( row < 0 || row >= ph )
+            continue;
+        for( int col = x; col < x + 4 && col < pw; col++ )
+            pixels[row * pw + col] = 0xFF000000u;
+    }
+    minimap_bake_tile_pass(minimap, pixels, pw, ph, level, tile_flags, sx, sz, 0);
+    minimap_bake_tile_pass(minimap, pixels, pw, ph, level, tile_flags, sx, sz, 1);
 }
 
 void
@@ -577,11 +612,59 @@ minimap_plot_mapscene(
     int loc_w,
     int loc_l)
 {
+    minimap_plot_mapscene_clipped(
+        destination,
+        destination_w,
+        destination_h,
+        sprite_argb,
+        sprite_w,
+        sprite_h,
+        sprite_crop_x,
+        sprite_crop_y,
+        tile_x,
+        tile_z,
+        map_height,
+        loc_w,
+        loc_l,
+        0,
+        0,
+        destination_w,
+        destination_h);
+}
+
+void
+minimap_plot_mapscene_clipped(
+    uint32_t* destination,
+    int destination_w,
+    int destination_h,
+    uint32_t const* sprite_argb,
+    int sprite_w,
+    int sprite_h,
+    int sprite_crop_x,
+    int sprite_crop_y,
+    int tile_x,
+    int tile_z,
+    int map_height,
+    int loc_w,
+    int loc_l,
+    int clip_x0,
+    int clip_y0,
+    int clip_x1,
+    int clip_y1)
+{
     int base_x;
     int base_y;
 
     assert(destination);
     assert(sprite_argb);
+    if( clip_x0 < 0 )
+        clip_x0 = 0;
+    if( clip_y0 < 0 )
+        clip_y0 = 0;
+    if( clip_x1 > destination_w )
+        clip_x1 = destination_w;
+    if( clip_y1 > destination_h )
+        clip_y1 = destination_h;
 
     base_x = tile_x * 4 + (loc_w * 4 - sprite_w) / 2 + sprite_crop_x;
     base_y = (map_height - tile_z - (loc_l - 1)) * 4 + (loc_l * 4 - sprite_h) / 2 + sprite_crop_y;
@@ -592,7 +675,7 @@ minimap_plot_mapscene(
         uint32_t const* source_row;
         uint32_t* destination_row;
 
-        if( destination_y < 0 || destination_y >= destination_h )
+        if( destination_y < clip_y0 || destination_y >= clip_y1 )
             continue;
         source_row = sprite_argb + (size_t)y * sprite_w;
         destination_row = destination + (size_t)destination_y * destination_w;
@@ -601,7 +684,7 @@ minimap_plot_mapscene(
             int destination_x = base_x + x;
             uint32_t pixel = source_row[x];
 
-            if( destination_x < 0 || destination_x >= destination_w || (pixel >> 24) == 0 )
+            if( destination_x < clip_x0 || destination_x >= clip_x1 || (pixel >> 24) == 0 )
                 continue;
             destination_row[destination_x] = pixel;
         }

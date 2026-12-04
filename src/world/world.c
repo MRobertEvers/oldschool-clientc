@@ -202,6 +202,7 @@ World_Free(struct World* world)
     ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_seq);
     ToriMem_Free(ToriMem_Scene(), world->seq_table.spot_pending);
     ToriMem_Free(ToriMem_Scene(), world->tile_flags);
+    ToriMem_Free(ToriMem_Scene(), world->terrain_element);
     ToriMem_Free(ToriMem_Scene(), world->obj_raise);
     ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
     ToriMem_Free(ToriMem_Scene(), world->mapscenes);
@@ -912,6 +913,7 @@ World_SwapScene(
     WORLD_SWAP_FIELD(live, staged, collision_maps);
     WORLD_SWAP_FIELD(live, staged, minimap);
     WORLD_SWAP_FIELD(live, staged, tile_flags);
+    WORLD_SWAP_FIELD(live, staged, terrain_element);
     WORLD_SWAP_FIELD(live, staged, obj_raise);
     WORLD_SWAP_FIELD(live, staged, tile_last_occupied_cycle);
     WORLD_SWAP_FIELD(live, staged, scene_cycle);
@@ -928,11 +930,6 @@ World_SwapScene(
     /* A pass cached against the old pool's epoch must not match the new one
      * by coincidence: a pool reset in place bumps it, and so does this. */
     live->entities.scenery.epoch = epoch + 1;
-    epoch = live->entities.terrain.epoch > staged->entities.terrain.epoch
-                ? live->entities.terrain.epoch
-                : staged->entities.terrain.epoch;
-    WORLD_SWAP_FIELD(live, staged, entities.terrain);
-    live->entities.terrain.epoch = epoch + 1;
     WORLD_SWAP_FIELD(live, staged, scenery_info);
     WORLD_SWAP_FIELD(live, staged, runtime_spawn_count);
     WORLD_SWAP_FIELD(live, staged, mapfuncs);
@@ -984,7 +981,6 @@ World_ResetSceneAlloc(
         world->collision_maps[i] = NULL;
     }
 
-    World_TerrainReset(world);
     /* Scenery records mirror the builder's static scene elements, which the
      * rebuild frees and recreates — stale records would alias the new
      * elements' reused ids. Movers/objstacks stay: the rebuild shift
@@ -1020,6 +1016,13 @@ World_ResetSceneAlloc(
     ToriMem_Free(ToriMem_Scene(), world->tile_flags);
     world->tile_flags = (uint8_t*)ToriMem_Calloc(
         ToriMem_Scene(), (size_t)(scene_size * scene_size * WORLD_MAP_TERRAIN_LEVELS), 1);
+    assert(world->tile_flags);
+
+    ToriMem_Free(ToriMem_Scene(), world->terrain_element);
+    world->terrain_element = (int32_t*)ToriMem_Alloc(
+        ToriMem_Scene(), (size_t)(scene_size * scene_size * WORLD_MAP_TERRAIN_LEVELS) * sizeof(int32_t));
+    assert(world->terrain_element);
+    World_TerrainReset(world);
 
     ToriMem_Free(ToriMem_Scene(), world->obj_raise);
     world->obj_raise = (int16_t*)ToriMem_Calloc(
@@ -1031,13 +1034,10 @@ World_ResetSceneAlloc(
      * can never equal scene_cycle once it starts at 1, so a fresh scene reads
      * as unoccupied without an explicit clear. */
     ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
-    world->tile_last_occupied_cycle =
-        (int*)ToriMem_Calloc(ToriMem_Scene(), (size_t)(scene_size * scene_size), sizeof(int));
+    world->tile_last_occupied_cycle = (uint16_t*)ToriMem_Calloc(
+        ToriMem_Scene(), (size_t)(scene_size * scene_size), sizeof(uint16_t));
+    assert(world->tile_last_occupied_cycle);
     world->scene_cycle = 0;
-
-
-    int terrain_tile_count = scene_size * scene_size * WORLD_MAP_TERRAIN_LEVELS;
-    World_EntityPoolReserve(&world->entities.terrain, terrain_tile_count);
 }
 
 void
@@ -1122,8 +1122,13 @@ World_ResetSceneChunkList(
 void
 World_TerrainReset(struct World* world)
 {
+    int count;
+
     assert(world);
-    World_EntityPoolReset(&world->entities.terrain);
+    assert(world->terrain_element);
+    count = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
+    for( int i = 0; i < count; i++ )
+        world->terrain_element[i] = -1;
     world->geometry_serial++;
 }
 
@@ -1136,17 +1141,12 @@ World_TerrainSet(
     int level)
 {
     assert(world);
+    assert(world->terrain_element);
+    assert(x >= 0 && x < world->_scene_size);
+    assert(z >= 0 && z < world->_scene_size);
+    assert(level >= 0 && level < WORLD_MAP_TERRAIN_LEVELS);
 
-    int idx = World_TerrainTileIdx(world, x, z, level);
-    struct World_EntityPool* pool = &world->entities.terrain;
-    (void)World_EntityPoolEnsureSlot(pool, idx);
-
-    struct WorldEntity_Terrain* terrain = World_EntityPoolAt(pool, idx);
-
-    terrain->element_id = element_id;
-    terrain->grid_position.level = level;
-    terrain->grid_position.x = x;
-    terrain->grid_position.z = z;
+    world->terrain_element[World_TerrainTileIdx(world, x, z, level)] = element_id;
     world->geometry_serial++;
 }
 
@@ -1162,16 +1162,26 @@ World_TerrainElementAt(
         return -1;
     if( x >= world->_scene_size || z >= world->_scene_size || level >= WORLD_MAP_TERRAIN_LEVELS )
         return -1;
+    /* In bounds of a scene: the scene's plane exists. */
+    assert(world->terrain_element);
+    return world->terrain_element[World_TerrainTileIdx(world, x, z, level)];
+}
 
-    int idx = World_TerrainTileIdx(world, x, z, level);
-    struct World_EntityPool* pool = &world->entities.terrain;
-    if( idx < 0 || idx >= pool->count || !World_EntityPoolIsActive(pool, idx) )
-        return -1;
+int
+World_TerrainCount(struct World const* world)
+{
+    int count;
+    int meshes = 0;
 
-    struct WorldEntity_Terrain* terrain = World_EntityPoolGet(pool, idx);
-    if( !terrain )
-        return -1;
-    return terrain->element_id;
+    assert(world);
+    count = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
+    if( count == 0 )
+        return 0;
+    assert(world->terrain_element);
+    for( int i = 0; i < count; i++ )
+        if( world->terrain_element[i] >= 0 )
+            meshes++;
+    return meshes;
 }
 
 void

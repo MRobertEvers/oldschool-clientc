@@ -40,32 +40,6 @@ enum MinimapWallFlag
     MINIMAP_DOOR_CORNER_SOUTHWEST = MINIMAP_WALL_CORNER_SOUTHWEST << MINIMAP_DOOR_SHIFT,
 };
 
-struct MinimapTile
-{
-    uint32_t background_rgb;
-    uint32_t foreground_rgb;
-    uint32_t wall;
-    uint16_t locs[8];
-    uint8_t shape;
-    uint8_t rotation;
-    uint8_t locs_count;
-};
-
-enum MinimapLocType
-{
-    MINIMAP_LOC_TYPE_NONE = 0,
-    MINIMAP_LOC_TYPE_PLAYER = 1,
-    MINIMAP_LOC_TYPE_NPC = 2,
-    MINIMAP_LOC_TYPE_OBJECT = 3,
-};
-
-struct MinimapLoc
-{
-    int tile_sx;
-    int tile_sz;
-    enum MinimapLocType type;
-};
-
 /** Cache land-settings bits the bake composition reads (Client-TS MapFlag);
  * the same values RSCACHE_FLOFLAG_* uses, redeclared so this stays leaf. */
 enum MinimapTileFlag
@@ -83,20 +57,79 @@ enum MinimapTileFlag
 #define MINIMAP_TILE_SHAPE_PLAIN 0
 #define MINIMAP_TILE_SHAPE_DIAGONAL 1
 
+/*
+ * One tile of one level, 8 bytes, dense over the scene (it was a 32-byte
+ * record carrying two 24-bit colours as 32-bit words and an eight-slot loc
+ * list nothing ever wrote). The colours are indices into the minimap's own
+ * palette of distinct rgb values (index 0 = no colour): a scene has a few
+ * thousand distinct ground colours at most, and the map's bake reads them
+ * once per level, never per frame.
+ *
+ * `bits`: the wall/door lines (MinimapWallFlag, 20 bits), the overlay shape
+ * (0 = none, else map shape + 1) and its rotation.
+ */
+struct MinimapCell
+{
+    uint16_t background;
+    uint16_t foreground;
+    uint32_t bits;
+};
+
+/* Tiles a runtime change may queue for a one-tile redraw before the next
+ * bake gives up and redraws the map. */
+#define MINIMAP_DIRTY_MAX 32
+
+#define MINIMAP_CELL_WALL_BITS 20
+#define MINIMAP_CELL_WALL_MASK ((1u << MINIMAP_CELL_WALL_BITS) - 1u)
+#define MINIMAP_CELL_SHAPE_SHIFT MINIMAP_CELL_WALL_BITS
+#define MINIMAP_CELL_SHAPE_MASK (0xFu << MINIMAP_CELL_SHAPE_SHIFT)
+#define MINIMAP_CELL_ROTATION_SHIFT (MINIMAP_CELL_SHAPE_SHIFT + 4)
+#define MINIMAP_CELL_ROTATION_MASK (0x3u << MINIMAP_CELL_ROTATION_SHIFT)
+
 struct Minimap
 {
     int width;
     int height;
     int levels;
 
-    struct MinimapTile* tiles;
-    int tiles_count;
-    int tiles_capacity;
+    /* width * height * levels, indexed x + z*width + level*width*height. */
+    struct MinimapCell* cells;
 
-    struct MinimapLoc* locs;
-    int locs_count;
-    int locs_capacity;
+    /* The palette: colours[0] is "none" (0). A small open-addressed index
+     * (palette_slots, a power of two, entries are colour index + 1) finds a
+     * colour's index at build. */
+    uint32_t* colours;
+    int colour_count;
+    int colour_capacity;
+    uint16_t* palette_slots;
+    int palette_slot_count;
+
+    /* Tiles whose cell changed since the map was last baked
+     * (minimap_dirty_clear), so a door's line is redrawn on its own tile
+     * instead of rebaking the map. A build changes thousands: past
+     * MINIMAP_DIRTY_MAX the list only says "overflowed", which means a full
+     * bake. */
+    int16_t dirty_x[MINIMAP_DIRTY_MAX];
+    int16_t dirty_z[MINIMAP_DIRTY_MAX];
+    int dirty_count;
+    int dirty_overflow;
 };
+
+/** Changed tiles since the last bake, or overflow (a full bake). 0 when the
+ *  map has nothing new to draw. */
+static inline int
+minimap_dirty_count(struct Minimap const* minimap)
+{
+    return minimap->dirty_overflow ? -1 : minimap->dirty_count;
+}
+
+/** The map was baked: nothing is outstanding. */
+static inline void
+minimap_dirty_clear(struct Minimap* minimap)
+{
+    minimap->dirty_count = 0;
+    minimap->dirty_overflow = 0;
+}
 
 struct Minimap*
 minimap_new(
@@ -106,12 +139,13 @@ minimap_new(
 void
 minimap_free(struct Minimap* minimap);
 
+/** Replace the palette with `colours` (colours[0] must be 0, "none"), as a
+ * scene read off the wire states it: the cells that came with it index it. */
 void
-minimap_add_loc(
+minimap_palette_restore(
     struct Minimap* minimap,
-    int sx,
-    int sz,
-    enum MinimapLocType type);
+    uint32_t const* colours,
+    int colour_count);
 
 void
 minimap_add_tile_wall(
@@ -162,11 +196,6 @@ minimap_tile_rotation(
     int sx,
     int sz,
     int level);
-
-enum MinimapLocType
-minimap_loc_type(
-    struct Minimap* minimap,
-    int idx);
 
 void
 minimap_set_tile_color(

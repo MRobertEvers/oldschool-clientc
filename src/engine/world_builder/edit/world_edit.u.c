@@ -2117,10 +2117,7 @@ we_remesh_tile(
         if( element_id >= 0 )
         {
             ToriDraw_SceneElementRemove(builder->scene, element_id);
-            World_EntityPoolRelease(
-                &world->entities.terrain, World_TerrainTileIdx(world, x, z, level));
-            if( builder->paint->painter )
-                painter_set_terrain_element(builder->paint->painter, x, z, level, -1);
+            World_TerrainSet(world, -1, x, z, level);
         }
     }
     else
@@ -2140,9 +2137,6 @@ we_remesh_tile(
             ToriDraw_SceneElementSetPosition(
                 builder->scene, element_id, x * WORLD_TILE_SIZE, 0, z * WORLD_TILE_SIZE, 0);
             World_TerrainSet(world, element_id, x, z, level);
-            /* The paint walk stamps the id onto the terrain command
-             * (World_TerrainElementAt is the pool walk the frame need not make). */
-            painter_set_terrain_element(builder->paint->painter, x, z, level, element_id);
         }
         else
             ToriDraw_SceneElementSetModel(builder->scene, element_id, hnd);

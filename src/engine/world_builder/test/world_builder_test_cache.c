@@ -781,8 +781,7 @@ wb_lighting_checksum(
                 ((unsigned long long)(uint16_t)dm->face_colors_a[f] << 32) ^
                 ((unsigned long long)(uint16_t)dm->face_colors_b[f] << 16) ^
                 (unsigned long long)(uint16_t)dm->face_colors_c[f];
-            if( dm->face_infos )
-                v ^= (unsigned long long)dm->face_infos[f] << 48;
+            v ^= (unsigned long long)ToriDraw_FaceInfosTypeAt(dm->face_infos, f) << 48;
             sum = (sum ^ v) * 1099511628211ull;
         }
     }
@@ -915,18 +914,16 @@ wb_state_checksum(
     if( world->minimap )
     {
         struct Minimap* mm = world->minimap;
-        h = wb_fold(h, (unsigned long long)mm->tiles_count);
-        for( int i = 0; i < mm->tiles_count; i++ )
-        {
-            struct MinimapTile const* t = &mm->tiles[i];
-            h = wb_fold(h, t->background_rgb);
-            h = wb_fold(h, t->foreground_rgb);
-            h = wb_fold(h, t->wall);
-            h = wb_fold(h, ((unsigned long long)t->shape << 16) | ((unsigned long long)t->rotation << 8) |
-                               t->locs_count);
-            for( int k = 0; k < t->locs_count && k < 8; k++ )
-                h = wb_fold(h, t->locs[k]);
-        }
+        for( int l = 0; l < mm->levels; l++ )
+            for( int z = 0; z < mm->height; z++ )
+                for( int x = 0; x < mm->width; x++ )
+                {
+                    h = wb_fold(h, (uint32_t)minimap_tile_rgb(mm, x, z, l, MINIMAP_BACKGROUND));
+                    h = wb_fold(h, (uint32_t)minimap_tile_rgb(mm, x, z, l, MINIMAP_FOREGROUND));
+                    h = wb_fold(h, (uint32_t)minimap_tile_wall(mm, x, z, l));
+                    h = wb_fold(h, ((unsigned long long)minimap_tile_shape(mm, x, z, l) << 16) |
+                                       ((unsigned long long)minimap_tile_rotation(mm, x, z, l) << 8));
+                }
     }
 
     WB_SUM_MARK(WB_SUM_MINIMAP);
@@ -1197,7 +1194,7 @@ test_world_builder_bench(void)
 
     printf(
         "bench: scene elements terrain=%d scenery=%d\n",
-        world->entities.terrain.active_count,
+        World_TerrainCount(world),
         world->entities.scenery.active_count);
 
     /* Lighting checksum over every scenery model's lit face colours: any

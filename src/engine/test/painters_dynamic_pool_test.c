@@ -16,6 +16,7 @@
  *
  * Build/run: make -C src test-painters-dynamic-pool
  */
+#include "painters/test/painters_test_planes.h"
 #include "painters/painters.h"
 #include "painters_i.h"
 
@@ -50,6 +51,7 @@ static struct Painter*
 make_painter(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     assert(p);
     painter_set_draw_distance(p, 25);
     for( int i = 0; i < 8; i++ )
@@ -141,6 +143,7 @@ static void
 test_permuted_chain_survives_reset(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     struct PaintersTile* tile;
     int high_water;
     int static_element;
@@ -208,6 +211,7 @@ static void
 test_static_release_after_payload_permutation(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     struct PaintersTile* tile;
     int high_water;
     int dynamic_element;
@@ -269,6 +273,7 @@ static void
 test_dynamic_release_after_payload_permutation(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     struct PaintersTile* tile;
     int high_water;
     int static_element;

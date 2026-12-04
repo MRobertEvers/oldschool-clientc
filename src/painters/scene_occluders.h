@@ -137,19 +137,24 @@ struct SceneOccluders
      */
     struct SceneOccluderPacked packed[OCCLUDER_MAX_PER_LEVEL];
 
-    /** Copy of ground heights at build time (scene units). Indexed like
-     * heightmap: x + z * width + level * width * height. Size is
+    /** The scene's ground heights (scene units), the world heightmap's
+     * plane read in place -- borrowed, never copied
+     * (scene_occluders_set_ground_heights). Indexed like the heightmap:
+     * x + z * width + level * width * height. Size is
      * (width+1)*(height+1)*levels so corner samples are in range. */
-    int16_t* ground_heights;
+    int16_t const* ground_heights;
     int ground_width;
     int ground_height;
 
     /**
-     * Per-tile cache of ground-occlusion verdicts for the current frame.
-     * +frame_no = hidden, -frame_no = visible, anything else = not yet
-     * computed. Sized width * height * levels.
+     * Per-tile cache of ground-occlusion verdicts for the current frame, one
+     * 16-bit stamp a tile: (frame_no & 0x7FFF) << 1, plus 1 when hidden. A
+     * stamp whose upper 15 bits are not the current frame's is "not yet
+     * computed". Sized width * height * levels. scene_occluders_begin_frame
+     * clears the stamps when the 15 bits wrap, so a stale stamp never
+     * matches.
      */
-    int32_t* tile_cycle;
+    uint16_t* tile_cycle;
     int32_t frame_no;
 
     int camera_sx;
@@ -184,8 +189,11 @@ scene_occluders_add(
     int max_y,
     int max_z);
 
-/** Copy ground heights from a heightmap-shaped int16 array (size
- * ground_width * ground_height * levels). Called once at scene build. */
+/** Read ground heights from a heightmap-shaped int16 array (size
+ * ground_width * ground_height * levels) in place: the occluders keep the
+ * pointer, not a copy, so `heights` must outlive them (the world's heightmap
+ * does: a scene's painter, its occluders and its heightmap go together).
+ * Called once at scene build. */
 void
 scene_occluders_set_ground_heights(
     struct SceneOccluders* occ,

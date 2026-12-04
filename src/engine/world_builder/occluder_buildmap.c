@@ -163,8 +163,8 @@ occluder_buildmap_build_occluders(
 
     scene_occluders_clear(out);
 
-    /* Copy ground heights so the painters TU can sample corners without
-     * depending on world_builder/heightmap. */
+    /* The heightmap's plane, read in place: the painters TU samples corners
+     * without depending on world_builder/heightmap, and keeps no copy. */
     scene_occluders_set_ground_heights(
         out,
         heightmap->heights,

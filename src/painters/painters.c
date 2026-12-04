@@ -511,10 +511,7 @@ painter_new(
     painter->scenery_pool_capacity = 0;
     painter->static_scenery_pool_count = 0;
 
-    painter->terrain_element = ToriMem_Alloc(ToriMem_Scene(), (size_t)tile_count * sizeof(int32_t));
-    assert(painter->terrain_element);
-    for( int i = 0; i < tile_count; i++ )
-        painter->terrain_element[i] = -1;
+    painter->terrain_element = NULL;
 
     painter->dyn_recording = 0;
     painter->dyn_skip_override = -1;
@@ -568,7 +565,6 @@ painter_new(
         ToriMem_Free(ToriMem_Scene(), painter->tile_paints);
         ToriMem_Free(ToriMem_Scene(), painter->elements);
         ToriMem_Free(ToriMem_Scene(), painter->element_paints);
-        ToriMem_Free(ToriMem_Scene(), painter->terrain_element);
         ToriMem_Free(ToriMem_Scene(), painter);
         return NULL;
     }
@@ -793,7 +789,6 @@ painter_free(struct Painter* painter)
     ToriMem_Free(ToriMem_Scene(), painter->tile_paints);
     ToriMem_Free(ToriMem_Scene(), painter->elements);
     ToriMem_Free(ToriMem_Scene(), painter->element_paints);
-    ToriMem_Free(ToriMem_Scene(), painter->terrain_element);
     ToriMem_Free(ToriMem_Scene(), painter->dyn_journal);
     ToriMem_Free(ToriMem_Scene(), painter->dyn_previous);
     bucket_ctx_free(painter);
@@ -1248,15 +1243,22 @@ painter_mark_static_count(struct Painter* painter)
 }
 
 void
-painter_set_terrain_element(
+painter_bind_terrain(
     struct Painter* painter,
-    int sx,
-    int sz,
-    int slevel,
-    int element_id)
+    int32_t const* terrain_element,
+    int16_t const* ground_heights,
+    int heights_width,
+    int heights_height)
 {
     assert(painter);
-    painter->terrain_element[painter_coord_idx(painter, sx, sz, slevel)] = element_id;
+    assert(terrain_element);
+    assert(ground_heights);
+    assert(heights_width > painter->width);
+    assert(heights_height > painter->height);
+    painter->terrain_element = terrain_element;
+    painter->ground_heights = ground_heights;
+    painter->ground_heights_width = heights_width;
+    painter->ground_heights_height = heights_height;
 }
 
 int
@@ -1267,15 +1269,8 @@ painter_terrain_element_at(
     int slevel)
 {
     assert(painter);
+    assert(painter->terrain_element);
     return painter->terrain_element[painter_coord_idx(painter, sx, sz, slevel)];
-}
-
-void
-painter_clear_terrain_elements(struct Painter* painter)
-{
-    assert(painter);
-    for( int i = 0; i < painter->tile_capacity; i++ )
-        painter->terrain_element[i] = -1;
 }
 
 void

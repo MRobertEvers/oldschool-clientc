@@ -34,7 +34,11 @@ app_bake_mapscenes(
     uint32_t* argb,
     int pw,
     int ph,
-    int level);
+    int level,
+    int clip_x0,
+    int clip_y0,
+    int clip_x1,
+    int clip_y1);
 static void
 app_rebuild_world_map(
     struct App* app,
@@ -77,7 +81,11 @@ app_bake_mapscenes(
     uint32_t* argb,
     int pw,
     int ph,
-    int level)
+    int level,
+    int clip_x0,
+    int clip_y0,
+    int clip_x1,
+    int clip_y1)
 {
     struct World* world = app->world;
     int mapscene_scene;
@@ -118,7 +126,7 @@ app_bake_mapscenes(
         if( !spr || !spr->pixels_argb || spr->width <= 0 || spr->height <= 0 )
             continue;
 
-        minimap_plot_mapscene(
+        minimap_plot_mapscene_clipped(
             argb,
             pw,
             ph,
@@ -131,7 +139,11 @@ app_bake_mapscenes(
             icon->z,
             world->minimap->height,
             icon->width,
-            icon->length);
+            icon->length,
+            clip_x0,
+            clip_y0,
+            clip_x1,
+            clip_y1);
     }
 }
 
@@ -141,30 +153,19 @@ app_bake_mapscenes(
  *
  * The bake is per level (reference minimapBuildBuffer(minusedlevel)), so it has
  * to be redone whenever the local player changes floor — app_world_map_poll. */
+/* Hand a baked map image to the scene and the minimap widget. A new sprite
+ * every time (SceneSpriteAdd frees the old one): the GPU renderers see the
+ * change as a new sprite, which is the only "pixels changed" they know. */
 static void
-app_rebuild_world_map(
+app_world_map_publish(
     struct App* app,
+    uint32_t* argb,
+    int pixel_w,
+    int pixel_h,
     int level)
 {
-    int pixel_w = 0;
-    int pixel_h = 0;
-    uint32_t* argb;
     struct ToriDraw_Sprite* sprite;
     struct ToriDraw_Sprite** sprites;
-
-    assert(app);
-    assert(app->world);
-
-    if( !app->world->minimap )
-        return;
-
-    argb =
-        minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, &pixel_w, &pixel_h);
-    assert(argb);
-
-    /* Reference drawDetail plots loc mapscene sprites (trees, rocks, altars, …)
-     * into the same minimap image as the tiles/walls. */
-    app_bake_mapscenes(app, argb, pixel_w, pixel_h, level);
 
     /* TORIRS_MINIMAP_BMP=path: the baked map straight to disk. The on-screen
      * minimap is a rotated, camera-anchored crop of this and needs a local
@@ -201,6 +202,85 @@ app_rebuild_world_map(
 #endif
 }
 
+/* Bake the loaded world's minimap tiles into a single scene sprite the minimap
+ * widget blits from (v1 GameRunescape_RebuildWorldMap). SceneSpriteAdd frees any
+ * previous entry, so the reload hotkey just overwrites in place.
+ *
+ * The bake is per level (reference minimapBuildBuffer(minusedlevel)), so it has
+ * to be redone whenever the local player changes floor — app_world_map_poll. */
+static void
+app_rebuild_world_map(
+    struct App* app,
+    int level)
+{
+    int pixel_w = 0;
+    int pixel_h = 0;
+    uint32_t* argb;
+
+    assert(app);
+    assert(app->world);
+
+    if( !app->world->minimap )
+        return;
+
+    argb =
+        minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, &pixel_w, &pixel_h);
+    assert(argb);
+    minimap_dirty_clear(app->world->minimap);
+
+    /* Reference drawDetail plots loc mapscene sprites (trees, rocks, altars, …)
+     * into the same minimap image as the tiles/walls. */
+    app_bake_mapscenes(app, argb, pixel_w, pixel_h, level, 0, 0, pixel_w, pixel_h);
+
+    app_world_map_publish(app, argb, pixel_w, pixel_h, level);
+}
+
+/*
+ * A runtime loc change moved a few wall/door lines on the level the map is
+ * baked for (the minimap's dirty list): copy the baked image and redraw just
+ * those tiles -- each one's 4x4 from its cell, then the mapscene icons over
+ * it, clipped to it -- rather than rebaking every tile. The reference rebuilds
+ * the buffer only on a level change; the one-tile redraw is how an opened
+ * door's line moves here without the whole bake. Returns 0 when there is no
+ * baked image of the right size to start from (the caller bakes).
+ */
+static int
+app_redraw_world_map_tiles(
+    struct App* app,
+    int level)
+{
+    struct Minimap* mm = app->world->minimap;
+    struct ToriDraw_Sprite** frames;
+    struct ToriDraw_Sprite const* baked;
+    int count = 0;
+    int const pw = mm->width * 4;
+    int const ph = mm->height * 4;
+    uint32_t* argb;
+
+    frames = ToriDraw_SceneSpriteGet(app->scene, UITREE_SCENE_WORLD_MAP_SPRITE_ID, &count);
+    if( !frames || count < 1 || !frames[0] )
+        return 0;
+    baked = frames[0];
+    if( !baked->pixels_argb || baked->width != pw || baked->height != ph )
+        return 0;
+
+    /* lib:toridraw: published as a sprite, which owns it. */
+    argb = (uint32_t*)TORIDRAW_MALLOC((size_t)pw * (size_t)ph * sizeof(uint32_t));
+    assert(argb);
+    memcpy(argb, baked->pixels_argb, (size_t)pw * (size_t)ph * sizeof(uint32_t));
+    for( int i = 0; i < mm->dirty_count; i++ )
+    {
+        int const x = mm->dirty_x[i] * 4;
+        int const y = (mm->height - mm->dirty_z[i]) * 4;
+
+        minimap_bake_redraw_tile(mm, argb, pw, ph, level, app->world->tile_flags, mm->dirty_x[i], mm->dirty_z[i]);
+        app_bake_mapscenes(app, argb, pw, ph, level, x, y, x + 4, y + 4);
+    }
+    minimap_dirty_clear(mm);
+    app_world_map_publish(app, argb, pw, ph, level);
+    return 1;
+}
+
 /* The level the minimap lives at: aboard, the rider's own level is a DECK
  * plane (the planking is authored at plane 1) while the minimap is the ROOT
  * world's — the deob renders it from the main world around the projected
@@ -234,6 +314,15 @@ app_world_map_poll(struct App* app)
     if( app_minimap_level(app, local) == MinimapView_MapLevel(&app->minimap) &&
         baked_minimap_seq == app->world->minimap_seq )
         return;
+    /* The same level, and only a few tiles' lines moved: redraw those. */
+    if( app_minimap_level(app, local) == MinimapView_MapLevel(&app->minimap) &&
+        app->world->minimap && minimap_dirty_count(app->world->minimap) > 0 &&
+        app_redraw_world_map_tiles(app, app_minimap_level(app, local)) )
+    {
+        baked_minimap_seq = app->world->minimap_seq;
+        RedrawRequest_Raise(&app->redraw_request);
+        return;
+    }
     baked_minimap_seq = app->world->minimap_seq;
     app_rebuild_world_map(app, app_minimap_level(app, local));
     RedrawRequest_Raise(&app->redraw_request);

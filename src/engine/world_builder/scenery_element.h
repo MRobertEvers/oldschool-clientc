@@ -98,7 +98,7 @@ SceneryElement_Remap(
 /*
  * The reader's half of World_WireSceneGet: the records still name the
  * WRITER's scene elements, in the writer's slots. Terrain is remapped in
- * place (its slots are tiles). Scenery moves: the reader's scene gave each
+ * place (World.terrain_element is indexed by tile). Scenery moves: the reader's scene gave each
  * element an index of its own, and a record's slot is its element's index, so
  * each live record goes to the slot of its remapped element, in the writer's
  * live order -- otherwise a pick after a threaded swap finds no scenery
@@ -116,16 +116,16 @@ SceneryElement_WireRemap(
 
     assert(world);
     assert(remap || remap_limit == 0);
-    pool = &world->entities.terrain;
-    for( int i = 0; i < pool->count; i++ )
     {
-        struct WorldEntity_Terrain* rec = (struct WorldEntity_Terrain*)World_EntityPoolAt(pool, i);
+        int const tiles = world->_scene_size * world->_scene_size * WORLD_MAP_TERRAIN_LEVELS;
 
-        if( pool->nodes[i].active && rec->element_id >= 0 )
-        {
-            rec->element_id = SceneryElement_Remap(rec->element_id, remap, remap_limit);
-            assert(rec->element_id >= 0);
-        }
+        for( int i = 0; i < tiles; i++ )
+            if( world->terrain_element[i] >= 0 )
+            {
+                world->terrain_element[i] =
+                    SceneryElement_Remap(world->terrain_element[i], remap, remap_limit);
+                assert(world->terrain_element[i] >= 0);
+            }
     }
 
     pool = &world->entities.scenery;

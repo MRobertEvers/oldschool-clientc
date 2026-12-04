@@ -25,6 +25,7 @@
  *
  * Build/run: make -C src test-painters-terrain-levels
  */
+#include "painters/test/painters_test_planes.h"
 #include "painters/painters.h"
 /* For scenery_sort_ready_batch — the reference batch order is unit-tested on
  * the helper directly (see test_ready_batch_sorts_by_far_corner). */
@@ -86,6 +87,7 @@ static struct Painter*
 make_painter(void)
 {
     struct Painter* p = painter_new(SCENE, SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SCENE);
     assert(p && "painter_new");
     painter_set_draw_distance(p, SCENE);
     return p;
@@ -624,6 +626,7 @@ test_bucket_emits_one_globally_distance_ordered_sweep(void)
 #define ORDER_SCENE 24
 #define ORDER_CAM 12
     struct Painter* p = painter_new(ORDER_SCENE, ORDER_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, ORDER_SCENE);
     struct PaintersBuffer* buf = painter_buffer_new();
     int prev = -1;
     int runs = 1;
@@ -702,6 +705,7 @@ test_seam_between_two_large_locs_keeps_the_sweep(void)
 #define SEAM_CAM_X 16
 #define SEAM_CAM_Z 4
     struct Painter* p = painter_new(SEAM_SCENE, SEAM_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, SEAM_SCENE);
     struct PaintersBuffer* buf = painter_buffer_new();
     const int west_loc = 1300;
     const int east_loc = 1301;
@@ -793,6 +797,7 @@ test_loc_behind_a_tile_in_depth_is_emitted_first(void)
 #define BEHIND_CAM_X 16
 #define BEHIND_CAM_Z 4
     struct Painter* p = painter_new(BEHIND_SCENE, BEHIND_SCENE, LEVELS, PAINTER_NEW_CTX_BUCKET);
+    painters_test_bind_planes(p, BEHIND_SCENE);
     struct PaintersBuffer* buf = painter_buffer_new();
     const int ledge = 1400;
     int ledge_i = -1;

@@ -453,6 +453,13 @@ struct World
      * camera->player (Client-TS roofCheck). scene_size^2 per level. */
     uint8_t* tile_flags;
 
+    /** The scene element each tile's terrain mesh draws with, indexed
+     *  x + z*scene_size + level*scene_size^2 (World_TerrainTileIdx); -1
+     *  where the tile has no mesh. The only per-tile terrain reference: the
+     *  painter reads it in place (painter_bind_terrain), the world's lookups
+     *  (World_TerrainElementAt) read it, nothing keeps a second copy. */
+    int32_t* terrain_element;
+
     /** Per-tile ground-stack raise height (Client-TS Model.objRaise / LocType
      * raiseobject). Written at loc place when raiseobject==1 as max(-vy);
      * App_WorldObjStackAdd subtracts it from ground Y so items sit on tables.
@@ -467,9 +474,11 @@ struct World
      *  (in add order: local player, alwaysontop NPC, other players, normal
      *  NPCs) wins and the rest are skipped, preventing stacked models from
      *  z-fighting. NULL until the scene is allocated. */
-    int* tile_last_occupied_cycle;
-    /** Monotonic frame counter (reference Client.sceneCycle): bumped once per
-     *  dynamic-registration pass so the stamp above never needs clearing. */
+    uint16_t* tile_last_occupied_cycle;
+    /** Frame counter (reference Client.sceneCycle): bumped once per
+     *  dynamic-registration pass. The stamps above are its low 16 bits;
+     *  World_SceneCycleAdvance clears them when those wrap, so a stamp
+     *  65,536 passes old never reads as this pass's. */
     int scene_cycle;
     /** How many scenery records carry `runtime_spawn` (a LOC_ADD_CHANGE loc
      *  spawned after the static painter set was baked). The per-cycle painter
@@ -987,6 +996,11 @@ World_TerrainElementAt(
     int x,
     int z,
     int level);
+
+/** Tiles with a terrain mesh, over every level. A whole-plane count: for
+ *  summaries and tests, never a frame. */
+int
+World_TerrainCount(struct World const* world);
 
 int
 World_PlayerSpawn(

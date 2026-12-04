@@ -85,6 +85,29 @@ minimap_plot_mapscene(
     int loc_w,
     int loc_l);
 
+/** minimap_plot_mapscene, writing only inside [clip_x0, clip_x1) x
+ * [clip_y0, clip_y1) -- how a one-tile redraw puts back the icons over that
+ * tile without touching its neighbours. */
+void
+minimap_plot_mapscene_clipped(
+    uint32_t* destination,
+    int destination_w,
+    int destination_h,
+    uint32_t const* sprite_argb,
+    int sprite_w,
+    int sprite_h,
+    int sprite_crop_x,
+    int sprite_crop_y,
+    int tile_x,
+    int tile_z,
+    int map_height,
+    int loc_w,
+    int loc_l,
+    int clip_x0,
+    int clip_y0,
+    int clip_x1,
+    int clip_y1);
+
 /** Returns a malloc'd (width*4 x height*4) ARGB buffer of the whole map for one
  * level; caller owns. tile_flags is the per-level land-settings plane
  * (World.tile_flags, indexed x + z*width + level*width*height) used for the
@@ -96,6 +119,22 @@ minimap_bake_argb(
     uint8_t const* tile_flags,
     int* out_width,
     int* out_height);
+
+/** Redraw tile (sx, sz) of a level already baked into `pixels` (pw x ph, as
+ * minimap_bake_argb made it), from the tile as it is now: its 4x4 pixels come
+ * out exactly as a full bake would draw them, before the mapscene icons (the
+ * caller re-plots those over the tile, clipped to it). How a door's line
+ * moves without rebaking the map. */
+void
+minimap_bake_redraw_tile(
+    struct Minimap* minimap,
+    uint32_t* pixels,
+    int pw,
+    int ph,
+    int level,
+    uint8_t const* tile_flags,
+    int sx,
+    int sz);
 
 /** Map-texture pivot for the camera position (matches minimap_bake_argb tile layout). */
 void

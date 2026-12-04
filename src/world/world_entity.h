@@ -9,11 +9,9 @@
 #include "entity_projectile.h"
 #include "entity_scenery.h"
 #include "entity_spotanim.h"
-#include "entity_terrain.h"
 
 struct World_EntityList
 {
-    struct World_EntityPool terrain;
     struct World_EntityPool scenery;
     struct World_EntityPool player;
     struct World_EntityPool npc;

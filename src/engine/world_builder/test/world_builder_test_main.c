@@ -22,6 +22,7 @@ main(void)
     test_minimap_push_down_colourless_deck();
     test_minimap_wall_corner_pixel();
     test_minimap_vis_below_keeps_walls();
+    test_minimap_redraw_tile_matches_bake();
     test_builder_lifecycle();
     test_missing_square_edges_continue_the_ground();
     test_instance_void_zone_edges_continue_the_ground();

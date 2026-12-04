@@ -820,17 +820,27 @@ void
 painter_mark_static_count(struct Painter* painter);
 
 /**
- * The element id each terrain mesh draws with, kept beside the tiles so the
- * paint walk can put it on the command. World_TerrainSet writes it; a scene
- * reset clears it.
+ * The world's terrain planes, read in place -- the painter keeps no copy of
+ * either:
+ *
+ *   terrain_element  the element id each terrain mesh draws with
+ *                    (World.terrain_element, indexed like the painter's tiles
+ *                    over sx, sz, mesh level; -1 where no mesh), stamped on
+ *                    terrain commands by the paint walk.
+ *   ground_heights   the heightmap's corner heights (heights_width x
+ *                    heights_height x levels), handed to the scene's
+ *                    occluders for their ground tests.
+ *
+ * Bound once per painter, before its first paint; the planes must outlive
+ * the painter (both are the scene's, and a scene swap moves them together).
  */
 void
-painter_set_terrain_element(
+painter_bind_terrain(
     struct Painter* painter,
-    int sx,
-    int sz,
-    int slevel,
-    int element_id);
+    int32_t const* terrain_element,
+    int16_t const* ground_heights,
+    int heights_width,
+    int heights_height);
 
 int
 painter_terrain_element_at(
@@ -838,9 +848,6 @@ painter_terrain_element_at(
     int sx,
     int sz,
     int slevel);
-
-void
-painter_clear_terrain_elements(struct Painter* painter);
 
 /**
  * The per-cycle dynamic pass, bracketed. Between the two, painter_add_normal_scenery(_ex),

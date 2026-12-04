@@ -1038,7 +1038,7 @@ bucket_paint_world(
 
             /*
              * The whole row of the box starts DONE and cleared, written as one
-             * sequential pass -- three word stores a tile, vectorisable --
+             * sequential pass -- two word stores a tile, vectorisable --
              * and the per-tile tests below run only over the row's visible
              * span. Before this every tile in the box (a 51 x 51 x 4 box is
              * ten thousand of them, of which ~1,300 are painted) took six
@@ -1050,7 +1050,6 @@ bucket_paint_world(
                 struct TilePaint const done = {
                     .queue_next = -1,
                     .step = PAINT_STEP_DONE,
-                    .queue_count = 0,
                     .near_wall_flags = 0,
                     .in_queue = 0,
                     .scenery_sorted = 0,
@@ -1759,6 +1758,8 @@ painter_paint_bucket(
 {
     assert(painter);
     assert(buffer);
+    /* The world's terrain ids, which every terrain command carries. */
+    assert(painter->terrain_element);
 
     struct BucketPaintStack stack;
     stack.depth = 0;

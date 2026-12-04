@@ -20,6 +20,7 @@ scene_occluders_new(
     assert(levels > 0 && levels <= 4);
 
     occ = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*occ));
+    assert(occ);
 
     occ->width = width;
     occ->height = height;
@@ -33,7 +34,8 @@ scene_occluders_new(
     }
 
     occ->tile_cycle = ToriMem_Calloc(
-        ToriMem_Scene(), (size_t)width * (size_t)height * (size_t)levels, sizeof(int32_t));
+        ToriMem_Scene(), (size_t)width * (size_t)height * (size_t)levels, sizeof(uint16_t));
+    assert(occ->tile_cycle);
 
     return occ;
 }
@@ -46,7 +48,6 @@ scene_occluders_free(struct SceneOccluders* occ)
         return;
     for( i = 0; i < 4; i++ )
         ToriMem_Free(ToriMem_Scene(), occ->level_occluders[i]);
-    ToriMem_Free(ToriMem_Scene(), occ->ground_heights);
     ToriMem_Free(ToriMem_Scene(), occ->tile_cycle);
     ToriMem_Free(ToriMem_Scene(), occ);
 }
@@ -115,15 +116,12 @@ scene_occluders_set_ground_heights(
     int ground_height,
     int levels)
 {
-    size_t n;
     assert(occ);
     assert(heights);
     assert(levels == occ->levels);
+    (void)levels;
 
-    n = (size_t)ground_width * (size_t)ground_height * (size_t)levels;
-    ToriMem_Free(ToriMem_Scene(), occ->ground_heights);
-    occ->ground_heights = ToriMem_Alloc(ToriMem_Scene(), n * sizeof(int16_t));
-    memcpy(occ->ground_heights, heights, n * sizeof(int16_t));
+    occ->ground_heights = heights;
     occ->ground_width = ground_width;
     occ->ground_height = ground_height;
 }
@@ -370,10 +368,17 @@ scene_occluders_select_for_camera(
     occ->camera_sx = camera_sx;
     occ->camera_sz = camera_sz;
     occ->frame_no++;
-    if( occ->frame_no == 0 )
-        occ->frame_no = 1;
-    /* Wipe the tile cache? Not needed — the signed-frame trick means a stale
-     * +/-frame_no from a previous frame never equals the current frame_no. */
+    /* The tile stamps carry the frame's low 15 bits. When those wrap, clear
+     * the stamps and skip 0, so a stamp 32,768 frames old never reads as
+     * this frame's (one 87 KB memset every ~9 minutes at 60 fps). */
+    if( (occ->frame_no & 0x7FFF) == 0 )
+    {
+        memset(
+            occ->tile_cycle,
+            0,
+            (size_t)occ->width * (size_t)occ->height * (size_t)occ->levels * sizeof(uint16_t));
+        occ->frame_no++;
+    }
 
     occ->active_count = 0;
     for( i = 0; i < 6; i++ )
@@ -622,7 +627,8 @@ scene_occluders_ground_tile_hidden(
     int z)
 {
     int idx;
-    int32_t cycle;
+    uint16_t stamp;
+    uint16_t const frame = (uint16_t)((occ->frame_no & 0x7FFF) << 1);
     int sx;
     int sz;
 
@@ -638,13 +644,13 @@ scene_occluders_ground_tile_hidden(
     g_scene_occluder_census.tile_calls++;
 #endif
     idx = tile_cycle_idx(occ, level, x, z);
-    cycle = occ->tile_cycle[idx];
-    if( cycle == -occ->frame_no || cycle == occ->frame_no )
+    stamp = occ->tile_cycle[idx];
+    if( (stamp & 0xFFFEu) == frame )
     {
 #if defined(TORIDRAW_OCC_CENSUS) && TORIDRAW_OCC_CENSUS
         g_scene_occluder_census.tile_cached++;
 #endif
-        return cycle == occ->frame_no;
+        return (stamp & 1u) != 0;
     }
 
     sx = x << 7;
@@ -667,10 +673,10 @@ scene_occluders_ground_tile_hidden(
             scene_occluders_ground_height(occ, x, z + 1, level),
             sz + 128 - 1) )
     {
-        occ->tile_cycle[idx] = occ->frame_no;
+        occ->tile_cycle[idx] = (uint16_t)(frame | 1u);
         return true;
     }
-    occ->tile_cycle[idx] = -occ->frame_no;
+    occ->tile_cycle[idx] = frame;
     return false;
 }
 
@@ -890,7 +896,8 @@ scene_occluders_footprint_hidden(
                 if( x < 0 || z < 0 || x >= occ->width || z >= occ->height )
                     return false;
                 idx = tile_cycle_idx(occ, level, x, z);
-                if( occ->tile_cycle[idx] == -occ->frame_no )
+                /* Computed this frame, and visible. */
+                if( occ->tile_cycle[idx] == (uint16_t)((occ->frame_no & 0x7FFF) << 1) )
                     return false;
             }
 

@@ -15,6 +15,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct WorldPaint*
 WorldPaint_New(
@@ -62,12 +63,27 @@ WorldPaint_Reset(struct WorldPaint* paint)
         painter_free(paint->painter);
         paint->painter = NULL;
     }
+    /* The bucket drain is the frame's painter. The reference cascade's
+     * scratch (PAINTER_NEW_CTX_WORLD3D, 12 B a tile) is made by
+     * painter_paint_world3d the first time something asks for it
+     * (TORIRS_PAINTER_W3D, the ALT pair), never for a client that does not. */
     paint->painter = painter_new(
         scene_size,
         scene_size,
         WORLD_MAP_TERRAIN_LEVELS,
-        PAINTER_NEW_CTX_BUCKET | PAINTER_NEW_CTX_WORLD3D);
+        PAINTER_NEW_CTX_BUCKET);
     assert(paint->painter);
+    /* World_ResetScene* made this scene's planes first (every caller resets
+     * the world, then the paint): the painter reads its terrain ids and
+     * heights in place. */
+    assert(paint->world->terrain_element);
+    assert(paint->world->heightmap);
+    painter_bind_terrain(
+        paint->painter,
+        paint->world->terrain_element,
+        paint->world->heightmap->heights,
+        paint->world->heightmap->size_x,
+        paint->world->heightmap->size_z);
     /* Default nocull; the client installs a per-frame analytic span cull once
      * the world viewport is known (app_update_painter_cull). TORIRS_PAINTER_NOCULL=1
      * keeps this stub; TORIRS_PAINTER_CULL=baked restores the CPU-baked table. */
@@ -173,10 +189,11 @@ world_dyn_tile_claim(
         return false; /* mover / multi-tile: exempt from the dedup entirely */
 
     int idx = grid_x + grid_z * world->_scene_size;
-    if( !force && world->tile_last_occupied_cycle[idx] == world->scene_cycle )
+    uint16_t const stamp = (uint16_t)world->scene_cycle;
+    if( !force && world->tile_last_occupied_cycle[idx] == stamp )
         return true;
 
-    world->tile_last_occupied_cycle[idx] = world->scene_cycle;
+    world->tile_last_occupied_cycle[idx] = stamp;
     return false;
 }
 
@@ -394,6 +411,18 @@ worldpaint_register(struct WorldPaint* paint)
      * last one (TORIRS_PAINTER_DYN_SKIP), else the tiles keep what they hold. */
     painter_dynamics_begin(paint->painter);
     world->scene_cycle++;
+    /* The tile stamps are the counter's low 16 bits. When those wrap, every
+     * stamp is cleared and 0 skipped, so a stamp from 65,536 passes ago never
+     * reads as this pass's claim (the clear is one 21 KB memset every ~18
+     * minutes at 60 passes a second). */
+    if( (uint16_t)world->scene_cycle == 0 )
+    {
+        memset(
+            world->tile_last_occupied_cycle,
+            0,
+            (size_t)world->_scene_size * (size_t)world->_scene_size * sizeof(uint16_t));
+        world->scene_cycle++;
+    }
 
     /* Runtime-spawned locs (zone LOC_ADD_CHANGE, e.g. an open door). The painter
      * static set is baked at build time, so these live in the scenery pool but
