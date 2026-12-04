@@ -20,6 +20,7 @@
 #include <assert.h>
 #include <ctype.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -787,7 +788,15 @@ PlatformWindow_PluginBrowserPoll(
         return 0;
     }
     if( bytes.length >= (NSUInteger)capacity )
+    {
+        /* Too long for the caller's buffer: dropped and said, not left at the
+         * head of the queue where it would hold back every message after it. */
+        fprintf(stderr, "chrome: browser message of %lu bytes dropped (buffer %d)\n",
+                (unsigned long)bytes.length, capacity);
+        [g_mac_browser.inbound removeObjectAtIndex:0];
+        mac_acknowledge_first(g_mac_browser);
         return 0;
+    }
     [g_mac_browser.inbound removeObjectAtIndex:0];
     memcpy(out_json, bytes.bytes, bytes.length);
     out_json[bytes.length] = '\0';

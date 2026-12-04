@@ -16,7 +16,16 @@
 #include <string.h>
 
 #define WINBROWSER_COMMAND_MAX TORIRS_CHROME_PROTOCOL_COMMAND_MAX
-#define WINBROWSER_RAW_MAX (8 * 1024 * 1024)
+/* One inbound page message: rail.select, page.popout, layout, widget.intent
+ * or transport.loss. The largest is widget.intent, whose text is cut to
+ * TORIRS_CHROME_TEXT_MAX bytes anyway (at most ~1.2 KB of JSON escapes); 64 KB
+ * is that with room to spare. A message that does not fit is dropped with a
+ * line on stderr, never parsed truncated. */
+#define WINBROWSER_RAW_MAX (64 * 1024)
+/* The command batch starts at this many and doubles up to
+ * WINBROWSER_COMMAND_MAX: the plugin rail's own batches are a few dozen
+ * commands, and only an editor-sized snapshot needs thousands. */
+#define WINBROWSER_COMMAND_INITIAL 64
 /* Outbound page envelopes. Separate from the inbound RAW buffer because only
  * this one grows with the model: a full snapshot of the editor-sized chrome
  * (TORIRS_CHROME_PROTOCOL_COMMAND_MAX commands) can pass 8 MiB of JSON, and
@@ -41,7 +50,10 @@ struct WinBrowserExec
 {
     struct PlatformWindow* platform;
     struct ToriRSChromeMirror mirror;
-    struct ToriRSChromeCmd commands[WINBROWSER_COMMAND_MAX];
+    /* The batch being collected, grown on demand to its largest batch so far
+     * (a bulk buffer: emptied whole at every SYNC_BEGIN/END). */
+    struct ToriRSChromeCmd* commands;
+    int command_capacity;
     int command_count;
     int collecting;
     int command_overflow;
@@ -88,8 +100,9 @@ struct WinBrowserExec
 
 /* Made by the executor's first callback -- the rail's first sync or the
  * window's first begin -- not a static, and not by ToriRSChromeExec_Browser:
- * the struct is ~31 MB (the command batch and the raw page buffer), and a
- * client that never mounts the plugin chrome must not carry it. A static is
+ * the struct holds the widget tables and the inbound message buffer (about
+ * 300 KB; the command batch is grown separately), and a client that never
+ * mounts the plugin chrome must not carry it. A static is
  * committed with the image on Windows (private bytes) and is the module's
  * memory on the web, used or not; the vtable is handed over at boot whether
  * or not anyone opens the window. */
@@ -602,6 +615,16 @@ static void browser_apply(void* user, struct ToriRSChromeCmd const* cmd)
     }
     if( s->command_count >= WINBROWSER_COMMAND_MAX )
     { s->command_count = 0; s->command_overflow = 1; return; }
+    if( s->command_count >= s->command_capacity )
+    {
+        int grown = s->command_capacity ? s->command_capacity * 2 : WINBROWSER_COMMAND_INITIAL;
+        if( grown > WINBROWSER_COMMAND_MAX )
+            grown = WINBROWSER_COMMAND_MAX;
+        s->commands = ToriMem_Realloc(
+            ToriMem_Ui(), s->commands, (size_t)grown * sizeof(*s->commands));
+        assert(s->commands);
+        s->command_capacity = grown;
+    }
     s->commands[s->command_count++] = *cmd;
 }
 
@@ -812,6 +835,12 @@ static void drain_messages(struct WinBrowserExec* s)
         int const length = PlatformWindow_PluginBrowserPoll(
             s->platform, s->raw, (int)sizeof(s->raw));
         if( length <= 0 ) break;
+        if( length >= (int)sizeof(s->raw) - 1 )
+        {
+            fprintf(stderr, "chrome: browser message of %d+ bytes dropped (buffer %d)\n",
+                    length, (int)sizeof(s->raw));
+            continue;
+        }
         if( json_int(s->raw, "protocol", 0) != 1 ) continue;
         if( json_type(s->raw, "transport.loss") )
         {
@@ -1043,6 +1072,7 @@ ToriRSChromeExec_BrowserShutdown(void)
     if( !g_winbrowser )
         return;
     ToriMem_Free(ToriMem_Ui(), g_winbrowser->page_json);
+    ToriMem_Free(ToriMem_Ui(), g_winbrowser->commands);
     ToriMem_Free(ToriMem_Ui(), g_winbrowser);
     g_winbrowser = NULL;
 }
