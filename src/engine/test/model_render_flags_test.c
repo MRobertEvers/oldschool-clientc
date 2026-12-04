@@ -87,9 +87,9 @@ CacheProvider_TextureIsSd(struct CacheProvider* provider, int texture_id)
 struct Source
 {
     struct ToriRS_Model model;
-    gc_vertexint_t vx[MAX_VERTICES];
-    gc_vertexint_t vy[MAX_VERTICES];
-    gc_vertexint_t vz[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vx[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vy[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) gc_vertexint_t vz[MAX_VERTICES];
     gc_faceint_t fa[MAX_FACES];
     gc_faceint_t fb[MAX_FACES];
     gc_faceint_t fc[MAX_FACES];

@@ -51,9 +51,9 @@ struct Fixture
      * pick. Left at zero with a zeroed camera, the ray starts at the model
      * origin, inside its box, so every face case passes that half and stays a
      * statement about the face rule alone. */
-    vertexint_t vx[MAX_V];
-    vertexint_t vy[MAX_V];
-    vertexint_t vz[MAX_V];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vx[MAX_V];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vy[MAX_V];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vz[MAX_V];
 
     faceint_t fa[MAX_F];
     faceint_t fb[MAX_F];
@@ -304,9 +304,9 @@ test_alpha_254_stays_pickable_255_does_not(void)
     faceint_t fa[2] = { 0, 0 };
     faceint_t fb[2] = { 1, 1 };
     faceint_t fc[2] = { 2, 2 };
-    vertexint_t vx[3] = { 0, 10, 0 };
-    vertexint_t vy[3] = { 0, 0, 10 };
-    vertexint_t vz[3] = { 0, 0, 0 };
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vx[3] = { 0, 10, 0 };
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vy[3] = { 0, 0, 10 };
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vz[3] = { 0, 0, 0 };
     struct ToriDraw_Normal normals[3];
     int face_infos[2] = { 0, 0 };
 

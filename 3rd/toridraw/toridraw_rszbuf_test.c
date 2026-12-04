@@ -242,9 +242,9 @@ struct Mesh
 {
     struct ToriDraw_Model model;
     struct ToriDraw_ModelHandle hnd;
-    vertexint_t vx[MAX_VERTICES];
-    vertexint_t vy[MAX_VERTICES];
-    vertexint_t vz[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vx[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vy[MAX_VERTICES];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vz[MAX_VERTICES];
     faceint_t fa[MAX_FACES];
     faceint_t fb[MAX_FACES];
     faceint_t fc[MAX_FACES];

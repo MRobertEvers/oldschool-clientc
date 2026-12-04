@@ -39,9 +39,9 @@ struct Fixture
     struct ToriDraw_Model model;
     struct ToriDraw_ModelHandle hnd;
     struct ToriDraw_BoundsCylinder bounds;
-    vertexint_t model_x[3];
-    vertexint_t model_y[3];
-    vertexint_t model_z[3];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t model_x[3];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t model_y[3];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t model_z[3];
     faceint_t face_a[1];
     faceint_t face_b[1];
     faceint_t face_c[1];

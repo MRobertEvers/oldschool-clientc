@@ -67,7 +67,7 @@ seed_one_face_at_depth(
 static void
 check_selectable_depth_capacity(void)
 {
-    vertexint_t vertices[3] = { 0, 0, 0 };
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertices[3] = { 0, 0, 0 };
     faceint_t face_a[1] = { 0 };
     faceint_t face_b[1] = { 1 };
     faceint_t face_c[1] = { 2 };

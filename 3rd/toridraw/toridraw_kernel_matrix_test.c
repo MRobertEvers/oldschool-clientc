@@ -125,9 +125,9 @@ struct StackModel
 {
     struct ToriDraw_Model model;
     struct ToriDraw_ModelHandle handle;
-    vertexint_t vertex_x[STACK_VERTS];
-    vertexint_t vertex_y[STACK_VERTS];
-    vertexint_t vertex_z[STACK_VERTS];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_x[STACK_VERTS];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_y[STACK_VERTS];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_z[STACK_VERTS];
     faceint_t face_a[STACK_FACES];
     faceint_t face_b[STACK_FACES];
     faceint_t face_c[STACK_FACES];

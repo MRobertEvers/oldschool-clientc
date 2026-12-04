@@ -50,9 +50,9 @@ struct SDFixture
 {
     struct ToriDraw_Model model;
     struct ToriDraw_ModelHandle handle;
-    vertexint_t vertex_x[SD_VERTEX_COUNT];
-    vertexint_t vertex_y[SD_VERTEX_COUNT];
-    vertexint_t vertex_z[SD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_x[SD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_y[SD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_z[SD_VERTEX_COUNT];
     faceint_t face_a[SD_FACE_COUNT];
     faceint_t face_b[SD_FACE_COUNT];
     faceint_t face_c[SD_FACE_COUNT];
@@ -811,9 +811,9 @@ struct HDFixture
 {
     struct ToriDraw_ModelHD hd;
     struct ToriDraw_ModelHandle handle;
-    vertexint_t vertex_x[HD_VERTEX_COUNT];
-    vertexint_t vertex_y[HD_VERTEX_COUNT];
-    vertexint_t vertex_z[HD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_x[HD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_y[HD_VERTEX_COUNT];
+    _Alignas(TORIDRAW_VERTEX_ARRAY_ALIGN) vertexint_t vertex_z[HD_VERTEX_COUNT];
     faceint_t face_a[HD_FACE_COUNT];
     faceint_t face_b[HD_FACE_COUNT];
     faceint_t face_c[HD_FACE_COUNT];
