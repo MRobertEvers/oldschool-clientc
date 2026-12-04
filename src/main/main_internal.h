@@ -35,9 +35,6 @@
 #include "torirs_env.h"
 
 #include <inttypes.h>
-#if defined(TORIRS_FRAME_TIMES)
-#include "../tools/perf/gles2_frame_times.h"
-#endif
 #include "platform/net_transport.h"
 #include "net/rsprox_recording.h"
 #include "replay/replay_digest.h"

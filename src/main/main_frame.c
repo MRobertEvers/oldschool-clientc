@@ -726,9 +726,6 @@ frame_post(struct MainHost* host, struct MainFrame* f)
         ToriTelemetry_FrameWorkEnd(work_end_us);
         App_NoteFrameTime(&host->app, work_end_us - f->frame_start_us, f->frame_start_us);
     }
-#if defined(TORIRS_FRAME_TIMES)
-    ToriRS_FrameTimes_End(PlatformWindow_TicksUs());
-#endif
 }
 
 /** One iteration of the frame loop. Returns 0 when the client should stop. */

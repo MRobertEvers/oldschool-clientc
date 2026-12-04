@@ -351,9 +351,6 @@ MainPacing_FrameBegin(struct MainHost* host, struct MainFrame* f)
     defined(TORIRS_HAVE_WEBGL1) || defined(TORIRS_HAVE_GLES2) || defined(TORIRS_HAVE_D3D9)
     host->pacing.s_timing_frame_start_us = f->frame_start_us;
 #endif
-#if defined(TORIRS_FRAME_TIMES)
-    ToriRS_FrameTimes_Begin(f->frame_start_us);
-#endif
     /* Carry the wall gap since the previous frame start, then open the frame:
      * FRAME_BEGIN moves the carry into this frame's bucket. Work and pace each
      * miss part of the loop, so only this is the period the player sees. */

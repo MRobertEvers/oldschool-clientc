@@ -13,7 +13,7 @@
 
 struct PipelinePmuThread { int fd; uint64_t last; };
 static struct {
-    bool initialized, enabled, measuring, timings;
+    bool initialized, enabled, measuring;
     const char *event, *target;
     unsigned warmup, frames, sample, block, arm;
     uint64_t draw_sum, worker_sum, models, worker_models, faces;
@@ -25,12 +25,9 @@ static void pipeline_pmu_error(const char* what)
     TORIRS_ERR("pipeline-pmu: %s: %s (no fallback)\n", what, strerror(errno));
     abort();
 }
-#if defined(TORIRS_FRAME_TIMES)
-#include "gles2_frame_times.u.h"
-#endif
 static void pipeline_pmu_begin_thread(struct PipelinePmuThread* thread)
 {
-    if( !pipeline_pmu.measuring || pipeline_pmu.timings ) return;
+    if( !pipeline_pmu.measuring ) return;
     if( !thread->fd )
     {
         struct perf_event_attr a = {0};
@@ -51,7 +48,7 @@ static void pipeline_pmu_begin_thread(struct PipelinePmuThread* thread)
 }
 static void pipeline_pmu_end_thread(struct PipelinePmuThread* thread)
 {
-    if( !pipeline_pmu.measuring || pipeline_pmu.timings ) return;
+    if( !pipeline_pmu.measuring ) return;
     struct { uint64_t value, enabled, running; } count;
     if( ioctl(thread->fd,PERF_EVENT_IOC_DISABLE,0) || read(thread->fd,&count,sizeof(count))!=sizeof(count)
         || !count.running || count.running!=count.enabled ) pipeline_pmu_error("counter unavailable/multiplexed");
@@ -74,15 +71,6 @@ static void pipeline_pmu_frame_begin(struct ToriPlatformAndroid_Renderer_GLES2* 
         v=getenv("TORIRS_PIPELINE_FRAMES");
         if( v ) pipeline_pmu.frames=(unsigned)atoi(v);
         if( !pipeline_pmu.frames ) pipeline_pmu_error("zero frame window");
-#if defined(TORIRS_FRAME_TIMES)
-        pipeline_pmu.timings=!strcmp(pipeline_pmu.event,"frame-time");
-        if( pipeline_pmu.timings ) {
-            if( pipeline_pmu.frames>1024 ) pipeline_pmu_error("frame-time window too large");
-            frame_times.capacity=12*pipeline_pmu.frames;
-            frame_times.rows=calloc(frame_times.capacity,sizeof(*frame_times.rows));
-            if( !frame_times.rows ) pipeline_pmu_error("frame-time allocation");
-        }
-#endif
     }
     if( !pipeline_pmu.enabled || pipeline_pmu.sample>=12 ) return;
     pipeline_pmu.arm=(pipeline_pmu.sample%4==1 || pipeline_pmu.sample%4==2);
@@ -164,13 +152,6 @@ static void pipeline_pmu_frame_begin(struct ToriPlatformAndroid_Renderer_GLES2* 
         UITree_EmitSetOverlayRetain(0);
     }
     pipeline_pmu.measuring=!pipeline_pmu.warmup && pipeline_pmu.block>=6;
-#if defined(TORIRS_FRAME_TIMES)
-    if( pipeline_pmu.timings && pipeline_pmu.measuring ) {
-        frame_times.record=true;
-        frame_times.pending.sample=pipeline_pmu.sample;
-        frame_times.pending.arm=pipeline_pmu.arm;
-    }
-#endif
     pipeline_pmu.worker.last=0;
     pipeline_pmu_begin_thread(&pipeline_pmu.draw);
 }
@@ -178,7 +159,7 @@ static void pipeline_pmu_frame_end(struct ToriPlatformAndroid_Renderer_GLES2_Dua
 {
     if( !pipeline_pmu.enabled || pipeline_pmu.sample>=12 ) return;
     if( pipeline_pmu.warmup ) { pipeline_pmu.warmup--; return; }
-    if( pipeline_pmu.measuring && !pipeline_pmu.timings )
+    if( pipeline_pmu.measuring )
     {
         pipeline_pmu_end_thread(&pipeline_pmu.draw);
         pipeline_pmu.draw_sum+=pipeline_pmu.draw.last;
@@ -188,11 +169,7 @@ static void pipeline_pmu_frame_end(struct ToriPlatformAndroid_Renderer_GLES2_Dua
         for( uint32_t i=0;i<lane->arena.result_count;i++ )
             pipeline_pmu.worker_models+=!lane->arena.results[i].taken_by_draw;
     }
-#if defined(TORIRS_FRAME_TIMES)
-    if( frame_times.record ) frame_times.pending.models=lane->take_index;
-#endif
     if( ++pipeline_pmu.block < pipeline_pmu.frames+6 ) return;
-    if( !pipeline_pmu.timings )
     TORIRS_ERR("pipeline,%s,%s,%u,%u,%u,%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64 "\n",
         pipeline_pmu.event,pipeline_pmu.target,pipeline_pmu.sample,pipeline_pmu.arm,pipeline_pmu.frames,
         pipeline_pmu.draw_sum,pipeline_pmu.worker_sum,pipeline_pmu.models,pipeline_pmu.worker_models,pipeline_pmu.faces);

@@ -43,43 +43,11 @@ with `--probe normal` to remove all such diagnostics.
 
 ## Whole-frame time and presentation cadence
 
-The frame-time diagnostic was added at the user's explicit request for
-milliseconds. Hardware counters remain the profiling mechanism; this is a
-separate end-to-end timing comparison, with no cycle-to-time conversion.
-
-```sh
-python3 tools/perf/build_android_renderer.py --probe frame-times --install
-python3 tools/perf/gles2_frame_times.py --scene grand-exchange-ground \
-  --uncapped --out build/model-chain/ge-frame-times.json
-```
-
-Omit `--uncapped` to measure the normal application pacer. For live gameplay,
-pass `--manifest` with the device manifest and `--args-file` with a private
-local arguments file. The account must already be in the world. Confirm the
-saved screenshot; a character-creation panel is not a gameplay sample.
-
-Twelve ABBA windows compare all accepted runtime switches in one binary,
-after 600 warmup frames and six settling frames between windows. Each arm
-contributes 1,080 frames by default. The main-loop timer includes game updates,
-scene construction, UI, rendering, EGL swap waits and audio, and ends before
-the artificial pacing wait. Completed-swap intervals include pacing and any
-skipped draws. They measure submission cadence, not display scanout latency.
-The renderer requests EGL swap interval zero in both arms. The driver may
-still impose buffer-queue waits.
-
-The dedicated build disables hardware-counter ioctls in timing mode and keeps
-`TORIRS_PERF=0`. It buffers raw timestamps in memory and writes the CSV only
-after the final measured frame; it does not insert `glFinish`. JSON reports
-mean, median, p95 and p99 for work, swap wait and completed-swap cadence.
-CSV retains every frame and the window/arm labels. The driver rejects missing
-frames, invalid ABBA windows and nonmonotonic timestamps. Launch settings are
-restored even when a capture fails.
-
-Return to the normal app using `--probe normal --install`. The build helper
-also rebuilds `main.c` when switching probes so timing hooks cannot remain in
-the normal APK through stale objects.
-
-See [the live frame-time recheck](../benchmarks/krait_model_chains/FRAME_TIME_RECHECK.md).
+The frame-time diagnostic (`--probe frame-times`, `TORIRS_FRAME_TIMES`,
+`tools/perf/gles2_frame_times.py`) was retired on 2026-12-03: it no longer
+compiled (DEFECTS.tsv ANDROID-DUALCORE-PIPELINE-PMU-INCLUDES-STALE). Measure
+frame time with simpleperf (`task-clock` on the frame thread). Its last results
+stay in [the live frame-time recheck](../benchmarks/krait_model_chains/FRAME_TIME_RECHECK.md).
 
 ~~~sh
 make -f tools/perf/model_chain.mk -j3

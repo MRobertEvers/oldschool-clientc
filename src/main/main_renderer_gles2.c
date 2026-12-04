@@ -193,13 +193,7 @@ gles2_present_frame(
     App_DrawComplete(p->app, capture_from_gles2, gles2);
     TORIRS_PERF_SCOPE(TORIRS_PERF_STAGE_PRESENT)
     {
-#if defined(TORIRS_FRAME_TIMES)
-        uint64_t before_us = PlatformWindow_TicksUs();
-#endif
         PlatformWindow_PresentGL(p->platform);
-#if defined(TORIRS_FRAME_TIMES)
-        ToriRS_FrameTimes_Present(before_us, PlatformWindow_TicksUs());
-#endif
     }
 }
 

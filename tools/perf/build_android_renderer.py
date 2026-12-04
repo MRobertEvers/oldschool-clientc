@@ -20,7 +20,6 @@ PROBES={
     'animation':'-DTORIRS_ANIM_CHAIN_CAPTURE=1',
     'pose-verify':'-DTORIRS_POSE_VERIFY=1',
     'pipeline-pmu':'-DTORIRS_PIPELINE_PMU=1',
-    'frame-times':'-DTORIRS_PIPELINE_PMU=1 -DTORIRS_FRAME_TIMES=1',
     'canvas-capture':'-DTORIRS_CANVAS_CAPTURE=1',
 }
 def main():

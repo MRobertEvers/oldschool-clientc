@@ -105,7 +105,8 @@ real UI-query replay, and a copy ownership inventory.
    settings. Preserve the successful Lumbridge manifest/camera recipe and a
    dedicated initialized test account. Screenshot-gate entry into the world;
    character creation, loading and region transitions are not steady samples.
-2. Extend `tools/perf/gles2_frame_times.py` and the diagnostic controls with a
+2. Extend the frame-time A/B (`tools/perf/gles2_frame_times.py`, retired
+   2026-12-03; use simpleperf) and the diagnostic controls with a
    new comparison target for this pass. **Keep every existing optimization on
    in both arms.** Vary only the selected new candidate or the new cumulative
    bundle. The existing `complete` target compares against the pre-pass runtime
