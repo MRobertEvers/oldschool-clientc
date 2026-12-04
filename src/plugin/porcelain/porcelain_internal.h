@@ -590,9 +590,13 @@ struct Porcelain
     bool frame_root_known;
     uint32_t frame_root_stamp;
 
-    struct PorcelainNormalItem scratch_items[PORCELAIN_ITEMS_MAX];
+    /** The describe's workspace: PORCELAIN_ITEMS_MAX items and
+     *  PORCELAIN_EDITS_MAX edits shared by every open handle (62 KB once, not
+     *  per plugin), and this handle's only from its describe to its
+     *  reconcile -- handles fence one at a time, and the two assert it. */
+    struct PorcelainNormalItem* scratch_items;
     int scratch_item_count;
-    struct PorcelainNormalEdit scratch_edits[PORCELAIN_EDITS_MAX];
+    struct PorcelainNormalEdit* scratch_edits;
     int scratch_edit_count;
     /** The describe run errored or overran; the applied description stands. */
     bool scratch_poisoned;

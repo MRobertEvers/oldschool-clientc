@@ -1948,6 +1948,9 @@ App_Shutdown(struct App* app)
     app->chrome_compositor = NULL;
     if( app->plugin_win )
         App_ReportChromeUsage("plugin_window", &app->plugin_win->ui);
+    /* The window's sync shadow, if it was ever shown (ToriRSChromeSync_Init). */
+    if( app->plugin_win )
+        ToriRSChromeSync_Free(&app->plugin_win->sync);
     PluginPanel_Free(app->plugin_win);
     app->plugin_win = NULL;
     ToriPlatform_Renderer_Soft3D_Free(app->soft);

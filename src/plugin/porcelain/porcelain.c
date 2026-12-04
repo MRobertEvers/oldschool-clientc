@@ -50,6 +50,13 @@
  * none -- a static table of 32 was 5.8 MB of every image (no big statics). */
 static struct Porcelain* g_handles[PORCELAIN_HANDLES_MAX];
 static int g_handle_count;
+/* The one describe workspace (Porcelain::scratch_items), made by the first
+ * open handle and freed with the last; g_scratch_owner is the handle whose
+ * describe filled it. */
+static struct PorcelainNormalItem* g_scratch_items;
+static struct PorcelainNormalEdit* g_scratch_edits;
+static int g_scratch_users;
+static struct Porcelain const* g_scratch_owner;
 static struct PorcelainClaim g_claims[PORCELAIN_CLAIMS_MAX];
 
 /*
@@ -1567,6 +1574,7 @@ porcelain_push_item(struct ToriRS_PorcelainDescribe* describe, enum PorcelainIte
      * that states none, so every overlay keeps its anchorless form.
      * @see the gameframe-layout port report.
      */
+    assert(g_scratch_owner == porcelain);
     if( porcelain->scratch_item_count >= PORCELAIN_ITEMS_MAX )
     {
         porcelain->scratch_poisoned = true;
@@ -1727,6 +1735,7 @@ porcelain_push_edit(struct ToriRS_PorcelainDescribe* describe, enum PorcelainEdi
     struct PorcelainNormalEdit* edit;
 
     assert(element.kind > PORCELAIN_EL_NONE && element.kind < PORCELAIN_EL_KIND_COUNT);
+    assert(g_scratch_owner == porcelain);
     if( porcelain->scratch_edit_count >= PORCELAIN_EDITS_MAX )
     {
         porcelain->scratch_poisoned = true;
@@ -3225,6 +3234,7 @@ porcelain_run_describe(struct Porcelain* porcelain)
 {
     porcelain->run++;
     porcelain->counters.describe_runs++;
+    g_scratch_owner = porcelain;
     porcelain->scratch_item_count = 0;
     porcelain->scratch_edit_count = 0;
     porcelain->scratch_poisoned = false;
@@ -3239,6 +3249,8 @@ porcelain_run_describe(struct Porcelain* porcelain)
 static void
 porcelain_reconcile(struct Porcelain* porcelain)
 {
+    /* The shared scratch still holds THIS handle's describe. */
+    assert(g_scratch_owner == porcelain);
     /* A describe that overran a capacity leaves the applied description
      * exactly as it was. Half a description is the flicker class. */
     if( porcelain->scratch_poisoned )
@@ -3978,6 +3990,19 @@ Porcelain_Open(struct ToriRS_Api* api, struct ToriRS_PluginDef const* def, void*
     assert(porcelain);
 
     memset(porcelain, 0, sizeof(*porcelain));
+    if( !g_scratch_items )
+    {
+        assert(g_scratch_users == 0);
+        g_scratch_items =
+            ToriMem_Alloc(ToriMem_Plugins(), (size_t)PORCELAIN_ITEMS_MAX * sizeof(*g_scratch_items));
+        assert(g_scratch_items);
+        g_scratch_edits =
+            ToriMem_Alloc(ToriMem_Plugins(), (size_t)PORCELAIN_EDITS_MAX * sizeof(*g_scratch_edits));
+        assert(g_scratch_edits);
+    }
+    g_scratch_users++;
+    porcelain->scratch_items = g_scratch_items;
+    porcelain->scratch_edits = g_scratch_edits;
     porcelain->used = true;
     porcelain->order = g_handle_count++;
     porcelain->api = api;
@@ -3989,6 +4014,17 @@ Porcelain_Open(struct ToriRS_Api* api, struct ToriRS_PluginDef const* def, void*
     Porcelain_CopyString(porcelain->plugin_id, sizeof(porcelain->plugin_id), def->id);
     porcelain_builder_init(porcelain);
     return porcelain;
+}
+
+static void
+porcelain_scratch_free(void)
+{
+    ToriMem_Free(ToriMem_Plugins(), g_scratch_items);
+    ToriMem_Free(ToriMem_Plugins(), g_scratch_edits);
+    g_scratch_items = NULL;
+    g_scratch_edits = NULL;
+    g_scratch_users = 0;
+    g_scratch_owner = NULL;
 }
 
 void
@@ -4013,6 +4049,11 @@ Porcelain_Close(struct Porcelain* porcelain)
     for( int i = 0; i < PORCELAIN_HANDLES_MAX; i++ )
         if( g_handles[i] == porcelain )
             g_handles[i] = NULL;
+    if( g_scratch_owner == porcelain )
+        g_scratch_owner = NULL;
+    assert(g_scratch_users > 0);
+    if( --g_scratch_users == 0 )
+        porcelain_scratch_free();
     ToriMem_Free(ToriMem_Plugins(), porcelain);
 }
 
@@ -4106,6 +4147,7 @@ Porcelain_ResetForTesting(void)
         ToriMem_Free(ToriMem_Plugins(), g_handles[i]);
         g_handles[i] = NULL;
     }
+    porcelain_scratch_free();
     memset(g_claims, 0, sizeof(g_claims));
     Porcelain_PanelResetForTesting();
     g_handle_count = 0;

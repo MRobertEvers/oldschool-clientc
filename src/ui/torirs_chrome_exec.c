@@ -1,3 +1,4 @@
+#include "mem/torirs_mem.h"
 #include "telemetry/telemetry.h"
 #include "torirs_chrome_exec.h"
 
@@ -172,6 +173,9 @@ sync_emit_options(
 
 /* ---- sync ---------------------------------------------------------------- */
 
+#define SYNC_PANELS_BYTES ((size_t)TORIRS_CHROME_MAX_PANELS * sizeof(struct ToriRSChromeShadowPanel))
+#define SYNC_WIDGETS_BYTES ((size_t)TORIRS_CHROME_MAX_WIDGETS * sizeof(struct ToriRSChromeShadowWidget))
+
 void
 ToriRSChromeSync_Invalidate(struct ToriRSChromeSync* sync, uint32_t page_epoch)
 {
@@ -182,8 +186,10 @@ ToriRSChromeSync_Invalidate(struct ToriRSChromeSync* sync, uint32_t page_epoch)
      * `live` describe the BINDING, which has not changed -- this is a page
      * boundary, not a rebind, and taking the executor down and up again here
      * would close and reopen the window. */
-    memset(sync->panels, 0, sizeof(sync->panels));
-    memset(sync->widgets, 0, sizeof(sync->widgets));
+    assert(sync->panels);
+    assert(sync->widgets);
+    memset(sync->panels, 0, SYNC_PANELS_BYTES);
+    memset(sync->widgets, 0, SYNC_WIDGETS_BYTES);
     sync->primed = 0;
     /* Announced to the executor by the next transaction's SYNC_BEGIN, so the
      * drop and the replacement are one ordered pair rather than two events on
@@ -198,10 +204,31 @@ ToriRSChromeSync_Invalidate(struct ToriRSChromeSync* sync, uint32_t page_epoch)
 int
 ToriRSChromeSync_Init(struct ToriRSChromeSync* sync, struct ToriRSChromeExec const* exec)
 {
+    struct ToriRSChromeShadowPanel* panels;
+    struct ToriRSChromeShadowWidget* widgets;
+
     assert(sync);
     assert(exec);
 
+    /* The shadow is made on the first bind and kept across rebinds (a
+     * refused executor falls back to the buffer one with a second Init). */
+    panels = sync->panels;
+    widgets = sync->widgets;
+    if( !panels )
+    {
+        panels = ToriMem_Alloc(ToriMem_Ui(), SYNC_PANELS_BYTES);
+        assert(panels);
+    }
+    if( !widgets )
+    {
+        widgets = ToriMem_Alloc(ToriMem_Ui(), SYNC_WIDGETS_BYTES);
+        assert(widgets);
+    }
+    memset(panels, 0, SYNC_PANELS_BYTES);
+    memset(widgets, 0, SYNC_WIDGETS_BYTES);
     memset(sync, 0, sizeof(*sync));
+    sync->panels = panels;
+    sync->widgets = widgets;
     sync->exec = *exec;
     /* Not a style any model can hold, so the first Run states the real one --
      * @see ToriRSChromeSync::check_style. The scale is the executor's own
@@ -236,6 +263,16 @@ ToriRSChromeSync_Shutdown(struct ToriRSChromeSync* sync)
     assert(sync);
     if( sync->live && sync->exec.end )
         sync->exec.end(sync->exec.user);
+    ToriRSChromeSync_Free(sync);
+}
+
+void
+ToriRSChromeSync_Free(struct ToriRSChromeSync* sync)
+{
+    if( !sync )
+        return;
+    ToriMem_Free(ToriMem_Ui(), sync->panels);
+    ToriMem_Free(ToriMem_Ui(), sync->widgets);
     memset(sync, 0, sizeof(*sync));
 }
 
@@ -1188,8 +1225,8 @@ ToriRSChromeSync_Run(struct ToriRSChromeSync* sync, struct ToriRSChrome* ui)
     sync->transaction_restate = full;
     if( full )
     {
-        memset(sync->panels, 0, sizeof(sync->panels));
-        memset(sync->widgets, 0, sizeof(sync->widgets));
+        memset(sync->panels, 0, SYNC_PANELS_BYTES);
+        memset(sync->widgets, 0, SYNC_WIDGETS_BYTES);
         sync->check_style = -1;
         payload = sync_snapshot(sync, ui);
         if( payload < 0 )

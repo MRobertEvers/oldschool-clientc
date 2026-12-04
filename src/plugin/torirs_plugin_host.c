@@ -397,11 +397,11 @@ struct ToriRS_PluginHost
 {
     struct ToriRS_PluginEngine engine;
 
-    /** TORIRS_PLUGIN_MAX contexts (about 19 KB each), made by the first
-     *  registration: a host no plugin registers with -- plugins=none,
-     *  compatibility mode -- never holds the 600 KB. Every index into it is a
-     *  registered plugin's, so NULL is only ever seen with plugin_count 0. */
-    struct PluginContext* plugins;
+    /** One context (about 19 KB) per registered plugin, each made by its
+     *  registration and never moved -- a context's address is handed out
+     *  (ctx->host, the v2 api) -- behind TORIRS_PLUGIN_MAX pointers: a client
+     *  that registers its four built-ins holds four, not the table's 600 KB. */
+    struct PluginContext* plugins[TORIRS_PLUGIN_MAX];
     int plugin_count;
 
     /** Stable callback orders computed once at registration. Event callbacks
@@ -714,7 +714,7 @@ plugin_at(
     assert(host);
     assert(index >= 0);
     assert(index < host->plugin_count);
-    return &host->plugins[index];
+    return host->plugins[index];
 }
 
 static struct ToriRS_ConfigItem const*
@@ -1010,14 +1010,14 @@ plugin_dispatch(
     int const* order = plugin_ev_is_draw(ev) ? host->draw_order : host->event_order;
     for( int i=0;i<host->plugin_count;++i )
     {
-        struct PluginContext const* ctx=&host->plugins[order[i]];
+        struct PluginContext const* ctx=host->plugins[order[i]];
         if( ctx->enabled && ctx->running && plugin_v2_has_event_callback(ctx->def,ev) )
             snapshot[count++]=(struct DispatchEntry){order[i],ctx->lifecycle};
     }
     for( int i = 0; i < count; i++ )
     {
         int const plugin = snapshot[i].plugin;
-        struct PluginContext* ctx = &host->plugins[plugin];
+        struct PluginContext* ctx = host->plugins[plugin];
         if( !ctx->enabled || !ctx->running || ctx->lifecycle!=snapshot[i].lifecycle ||
             !plugin_v2_has_event_callback(ctx->def, ev) )
             continue;
@@ -1406,7 +1406,7 @@ PluginHost_ConfigGet(
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
 
-    struct PluginContext const* ctx = &host->plugins[plugin_index];
+    struct PluginContext const* ctx = host->plugins[plugin_index];
     for( int i = 0; i < ctx->config_count; i++ )
     {
         if( strcmp(ctx->config[i].key, key) == 0 )
@@ -2840,7 +2840,7 @@ plugin_model_publish(
     {
         TORIRS_LOG(
             "plugin: %s model '%s' would not decode (%d bytes); it draws nothing\n",
-            host->plugins[slot->plugin].name,
+            host->plugins[slot->plugin]->name,
             slot->asset,
             size);
         return;
@@ -3111,7 +3111,7 @@ plugin_image_publish(
     {
         TORIRS_LOG(
             "plugin: %s image '%s' would not decode (%d bytes); it draws nothing\n",
-            host->plugins[slot->plugin].name,
+            host->plugins[slot->plugin]->name,
             slot->asset,
             size);
         return 0;
@@ -3963,7 +3963,7 @@ PluginHost_AssetDeliver(
         plugin_panel_bump(&host->panel_registry_revision);
     }
 
-    struct PluginContext* ctx = &host->plugins[plugin];
+    struct PluginContext* ctx = host->plugins[plugin];
     if( !ctx->enabled || !ctx->running )
         return;
 
@@ -4907,7 +4907,7 @@ plugin_panel_deactivate(struct ToriRS_PluginHost* host)
         return 0;
 
     if( host->panel_has_layout && host->panel_visible && !host->panel_transitioning &&
-        old < host->plugin_count && host->plugins[old].running )
+        old < host->plugin_count && host->plugins[old]->running )
     {
         memset(&ev, 0, sizeof(ev));
         ev.width = host->panel_width;
@@ -4992,7 +4992,7 @@ plugin_panel_build_active(
         return 0;
     plugin = host->panel_active;
     if( plugin < 0 || plugin >= host->plugin_count || !host->panel_registered[plugin] ||
-        !host->plugins[plugin].running )
+        !host->plugins[plugin]->running )
         return 0;
     if( !host->panel_needs_build )
         return 1;
@@ -5843,7 +5843,7 @@ plugin_entity_paint_looks(struct ToriRS_PluginHost* host)
             continue;
         if( !(row->scopes & PLUGIN_ENTITY_APPEARANCE) || !row->look.hull )
             continue;
-        if( !(host->plugins[row->plugin].enabled && host->plugins[row->plugin].running) )
+        if( !(host->plugins[row->plugin]->enabled && host->plugins[row->plugin]->running) )
             continue;
         (void)host->engine.draw_hull(
             host->engine.user,
@@ -5940,7 +5940,7 @@ plugin_entity_row_holder(
             continue;
         if( !(claim->scopes & PLUGIN_ENTITY_HITBOX) )
             continue;
-        if( !(host->plugins[claim->plugin].enabled && host->plugins[claim->plugin].running) )
+        if( !(host->plugins[claim->plugin]->enabled && host->plugins[claim->plugin]->running) )
             continue;
         kind = plugin_entity_parse(claim->part, &a, &b, &c, &d);
         switch( kind )
@@ -6263,7 +6263,7 @@ PluginHost_Free(struct ToriRS_PluginHost* host)
 
     for( int i = host->plugin_count - 1; i >= 0; i-- )
     {
-        struct PluginContext* ctx = &host->plugins[i];
+        struct PluginContext* ctx = host->plugins[i];
         if( !ctx->running )
             continue;
         host->dispatching = i;
@@ -6303,22 +6303,23 @@ PluginHost_Free(struct ToriRS_PluginHost* host)
     {
         /* plugin_teardown frees these on a runtime disable; Free never runs
          * it, so a plugin that armed an op or a watch still holds them. */
-        ToriMem_Free(ToriMem_Plugins(), host->plugins[i].widget_ops);
-        host->plugins[i].widget_ops = NULL;
-        ToriMem_Free(ToriMem_Plugins(), host->plugins[i].widget_watches);
-        host->plugins[i].widget_watches = NULL;
+        ToriMem_Free(ToriMem_Plugins(), host->plugins[i]->widget_ops);
+        host->plugins[i]->widget_ops = NULL;
+        ToriMem_Free(ToriMem_Plugins(), host->plugins[i]->widget_watches);
+        host->plugins[i]->widget_watches = NULL;
     }
     for( int i = 0; i < host->plugin_count; i++ )
-        if( host->plugins[i].v2 )
+        if( host->plugins[i]->v2 )
         {
-            ToriMem_Free(ToriMem_Plugins(), host->plugins[i].v2->state);
-            host->plugins[i].v2->state = NULL;
-            ToriMem_Free(ToriMem_Plugins(), host->plugins[i].v2);
-            host->plugins[i].v2 = NULL;
+            ToriMem_Free(ToriMem_Plugins(), host->plugins[i]->v2->state);
+            host->plugins[i]->v2->state = NULL;
+            ToriMem_Free(ToriMem_Plugins(), host->plugins[i]->v2);
+            host->plugins[i]->v2 = NULL;
         }
     ToriMem_Free(ToriMem_Plugins(), host->menu_text);
     ToriMem_Free(ToriMem_Plugins(), host->panel_select_options);
-    ToriMem_Free(ToriMem_Plugins(), host->plugins);
+    for( int i = 0; i < host->plugin_count; i++ )
+        ToriMem_Free(ToriMem_Plugins(), host->plugins[i]);
     ToriMem_Free(ToriMem_Plugins(), host);
 }
 
@@ -7213,18 +7214,18 @@ plugin_v2_order_insert(
     int draw_at = count;
 
     for( int i = 0; i < count; i++ )
-        if( host->plugins[plugin].def->event_priority >
-                host->plugins[host->event_order[i]].def->event_priority ||
-            (host->plugins[plugin].def->event_priority ==
-                 host->plugins[host->event_order[i]].def->event_priority &&
-             strcmp(host->plugins[plugin].name, host->plugins[host->event_order[i]].name) < 0) )
+        if( host->plugins[plugin]->def->event_priority >
+                host->plugins[host->event_order[i]]->def->event_priority ||
+            (host->plugins[plugin]->def->event_priority ==
+                 host->plugins[host->event_order[i]]->def->event_priority &&
+             strcmp(host->plugins[plugin]->name, host->plugins[host->event_order[i]]->name) < 0) )
         {
             event_at = i;
             break;
         }
     for( int i = 0; i < count; i++ )
-        if( host->plugins[plugin].def->draw_order <
-            host->plugins[host->draw_order[i]].def->draw_order )
+        if( host->plugins[plugin]->def->draw_order <
+            host->plugins[host->draw_order[i]]->def->draw_order )
         {
             draw_at = i;
             break;
@@ -7238,7 +7239,7 @@ plugin_v2_order_insert(
 
     for( int event = 0; event < PLUGIN_CALLBACK_COUNT; event++ )
         if( plugin_v2_has_event_callback(
-                host->plugins[plugin].def,
+                host->plugins[plugin]->def,
                 (enum PluginCallbackKind)event) )
             host->callback_count[event]++;
 }
@@ -7349,14 +7350,11 @@ PluginHost_Register(
         return -1;
     }
     index = host->plugin_count;
-    if( !host->plugins )
+    assert(!host->plugins[index]);
+    host->plugins[index] = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*host->plugins[index]));
+    assert(host->plugins[index]);
     {
-        host->plugins = ToriMem_Calloc(ToriMem_Plugins(), TORIRS_PLUGIN_MAX, sizeof(*host->plugins));
-        assert(host->plugins);
-    }
-    {
-        struct PluginContext* ctx = &host->plugins[index];
-        memset(ctx, 0, sizeof(*ctx));
+        struct PluginContext* ctx = host->plugins[index];
         ctx->host = host;
         ctx->def = v2->definition;
         ctx->v2 = v2;
@@ -7391,7 +7389,7 @@ PluginHost_Start(struct ToriRS_PluginHost* host)
 
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        struct PluginContext* ctx = &host->plugins[i];
+        struct PluginContext* ctx = host->plugins[i];
         /* `refused` and not `enabled`, so a plugin that stood down on this
          * lane stays down for every later Start -- a script finishing its load
          * runs this again, and without the flag every refusal would be
@@ -7667,13 +7665,13 @@ PluginHost_IsEnabled(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return host->plugins[plugin_index].enabled && !host->plugins[plugin_index].refused;
+    return host->plugins[plugin_index]->enabled && !host->plugins[plugin_index]->refused;
 }
 
 bool PluginHost_IsRunning(struct ToriRS_PluginHost const* host, int plugin_index)
 {
     return host && plugin_index>=0 && plugin_index<host->plugin_count &&
-           host->plugins[plugin_index].running && PluginHost_IsEnabled(host,plugin_index);
+           host->plugins[plugin_index]->running && PluginHost_IsEnabled(host,plugin_index);
 }
 
 int
@@ -7691,7 +7689,7 @@ PluginHost_Name(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return host->plugins[plugin_index].name;
+    return host->plugins[plugin_index]->name;
 }
 
 char const*
@@ -7702,7 +7700,7 @@ PluginHost_Title(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return host->plugins[plugin_index].title;
+    return host->plugins[plugin_index]->title;
 }
 
 bool
@@ -7714,7 +7712,7 @@ PluginHost_IsRuntimeHost(
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
     return plugin_policy(
-        &host->plugins[plugin_index], TORIRS_PLUGIN_RUNTIME_HOST);
+        host->plugins[plugin_index], TORIRS_PLUGIN_RUNTIME_HOST);
 }
 
 bool
@@ -7725,7 +7723,7 @@ PluginHost_IsHidden(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return plugin_policy(&host->plugins[plugin_index], TORIRS_PLUGIN_HIDDEN);
+    return plugin_policy(host->plugins[plugin_index], TORIRS_PLUGIN_HIDDEN);
 }
 
 bool
@@ -7737,7 +7735,7 @@ PluginHost_IsEssential(
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
     return plugin_policy(
-        &host->plugins[plugin_index], TORIRS_PLUGIN_ESSENTIAL);
+        host->plugins[plugin_index], TORIRS_PLUGIN_ESSENTIAL);
 }
 
 char const*
@@ -7748,7 +7746,7 @@ PluginHost_Error(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return host->plugins[plugin_index].error[0] ? host->plugins[plugin_index].error : NULL;
+    return host->plugins[plugin_index]->error[0] ? host->plugins[plugin_index]->error : NULL;
 }
 
 void
@@ -7777,7 +7775,7 @@ PluginHost_IndexOf(
     assert(name);
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        if( strcmp(host->plugins[i].name, name) == 0 )
+        if( strcmp(host->plugins[i]->name, name) == 0 )
             return i;
     }
     return -1;
@@ -7796,8 +7794,8 @@ PluginHost_FrameStart(
     /* The frame boundary is also where per-frame draw budgets reset. */
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        host->plugins[i].draw_used = 0;
-        host->plugins[i].draw_clipped = false;
+        host->plugins[i]->draw_used = 0;
+        host->plugins[i]->draw_clipped = false;
     }
     plugin_panel_show_pending(host);
 
@@ -7844,7 +7842,7 @@ bool PluginHost_WidgetOperation(struct ToriRS_PluginHost* host,uint64_t owner,
      * missing one. */
     if( op_chosen<1 || op_chosen>TORIRS_WIDGET_OP_SLOTS ) return false;
     int index=(int)owner-1;
-    struct PluginContext* ctx=&host->plugins[index];
+    struct PluginContext* ctx=host->plugins[index];
     if( !ctx->enabled || !ctx->running || ctx->tearing_down || !ctx->v2 || !ctx->widget_ops ) return false;
     for( int i=0;i<PLUGIN_WIDGET_OP_MAX;++i )
     {
@@ -7868,7 +7866,7 @@ bool PluginHost_WidgetOperation(struct ToriRS_PluginHost* host,uint64_t owner,
 static struct PluginWidgetWatch*
 plugin_widget_watch_current(struct ToriRS_PluginHost* host, int owner, int slot, uint64_t serial)
 {
-    struct PluginContext* ctx = &host->plugins[owner];
+    struct PluginContext* ctx = host->plugins[owner];
     if( !ctx->enabled || !ctx->running || ctx->tearing_down || !ctx->widget_watches ||
         ctx->widget_watches[slot].serial != serial ) return NULL;
     return &ctx->widget_watches[slot];
@@ -7883,7 +7881,7 @@ plugin_widget_watch_call(struct ToriRS_PluginHost* host, int owner, int slot, ui
     int previous_owner = host->dispatching, previous_event = host->dispatch_event;
     host->dispatching = owner;
     host->dispatch_event = PLUGIN_CALLBACK_WIDGET_BINDING;
-    watch->listener(&host->plugins[owner].v2->runtime.api, watch->user, event);
+    watch->listener(&host->plugins[owner]->v2->runtime.api, watch->user, event);
     host->dispatching = previous_owner;
     host->dispatch_event = previous_event;
 }
@@ -7906,7 +7904,7 @@ PluginHost_WidgetsChanged(struct ToriRS_PluginHost* host, uint64_t instance, uin
     for( int order = 0; order < host->plugin_count; ++order )
     {
         int owner = host->event_order[order];
-        struct PluginContext* ctx = &host->plugins[owner];
+        struct PluginContext* ctx = host->plugins[owner];
         if( !ctx->running || !ctx->enabled || !ctx->widget_watches ) continue;
         int const first = count;
         for( int slot = 0; slot < PLUGIN_WIDGET_WATCH_MAX; ++slot )
@@ -8013,7 +8011,7 @@ PluginHost_WidgetStates(struct ToriRS_PluginHost* host)
     for( int order = 0; order < host->plugin_count; ++order )
     {
         int owner = host->event_order[order];
-        struct PluginContext* ctx = &host->plugins[owner];
+        struct PluginContext* ctx = host->plugins[owner];
         if( !ctx->running || !ctx->enabled || !ctx->widget_watches ) continue;
         int const first = count;
         for( int slot = 0; slot < PLUGIN_WIDGET_WATCH_MAX; ++slot )
@@ -8106,7 +8104,7 @@ plugin_wants(struct ToriRS_PluginHost const* host, enum PluginCallbackKind ev)
         return false;
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        struct PluginContext const* ctx = &host->plugins[i];
+        struct PluginContext const* ctx = host->plugins[i];
         if( ctx->enabled && ctx->running && plugin_v2_has_event_callback(ctx->def, ev) )
             return true;
     }
@@ -8391,7 +8389,7 @@ plugin_script_watched_elsewhere(struct ToriRS_PluginHost const* host, int except
 {
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        struct PluginContext const* other = &host->plugins[i];
+        struct PluginContext const* other = host->plugins[i];
         if( i == except )
             continue;
         for( int w = 0; w < other->script_watch_count; w++ )
@@ -8747,14 +8745,14 @@ plugin_dispatch_menu_build(
     assert(menu);
     for( int i = 0; i < host->plugin_count; ++i )
     {
-        struct PluginContext const* ctx = &host->plugins[host->event_order[i]];
+        struct PluginContext const* ctx = host->plugins[host->event_order[i]];
         if( ctx->enabled && ctx->running && plugin_v2_has_event_callback(ctx->def, ev) )
             snapshot[count++] = (struct DispatchEntry){ host->event_order[i], ctx->lifecycle };
     }
     for( int i = 0; i < count; i++ )
     {
         int const plugin = snapshot[i].plugin;
-        struct PluginContext* ctx = &host->plugins[plugin];
+        struct PluginContext* ctx = host->plugins[plugin];
         enum ToriRS_CallbackResult verdict;
 
         if( !ctx->enabled || !ctx->running || ctx->lifecycle != snapshot[i].lifecycle ||
@@ -8874,7 +8872,7 @@ PluginHost_MenuSelect(
     {
         /* Owned rows go only to their owner: two plugins adding rows in the
          * same build must not see each other's selections. */
-        struct PluginContext* ctx = &host->plugins[route->plugin];
+        struct PluginContext* ctx = host->plugins[route->plugin];
         ev.owned = true;
         if( ctx->enabled && ctx->running )
             plugin_dispatch_one(
@@ -8911,7 +8909,7 @@ PluginHost_ConfigApply(
     if( index < 0 )
         return;
 
-    struct PluginContext* ctx = &host->plugins[index];
+    struct PluginContext* ctx = host->plugins[index];
 
     /* `enabled` is host state, not plugin config: it is what the settings
      * panel toggles and what a crashed script gets cleared by. */
@@ -9048,7 +9046,7 @@ PluginHost_ConfigEncode(
     size_t cap = 512;
     for( int i = 0; i < host->plugin_count; i++ )
         cap +=
-            96 + (size_t)host->plugins[i].config_count * (64 + TORIRS_PLUGIN_CONFIG_VALUE_MAX + 4);
+            96 + (size_t)host->plugins[i]->config_count * (64 + TORIRS_PLUGIN_CONFIG_VALUE_MAX + 4);
 
     char* buf = ToriMem_Alloc(ToriMem_Plugins(), cap);
 
@@ -9070,7 +9068,7 @@ PluginHost_ConfigEncode(
 
     for( int i = 0; i < host->plugin_count; i++ )
     {
-        struct PluginContext const* ctx = &host->plugins[i];
+        struct PluginContext const* ctx = host->plugins[i];
         /* A section is written only when it carries something: an all-default,
          * enabled plugin leaves no trace, the way RS_Prefs omits defaults. */
         bool wrote_section = false;
@@ -9137,7 +9135,7 @@ PluginHost_ConfigCount(
     assert(host);
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
-    return host->plugins[plugin_index].schema_count;
+    return host->plugins[plugin_index]->schema_count;
 }
 
 struct ToriRS_ConfigItem const*
@@ -9150,7 +9148,7 @@ PluginHost_ConfigItem(
     assert(plugin_index >= 0);
     assert(plugin_index < host->plugin_count);
 
-    struct PluginContext const* ctx = &host->plugins[plugin_index];
+    struct PluginContext const* ctx = host->plugins[plugin_index];
     if( !plugin_schema(ctx) || item_index < 0 || item_index >= ctx->schema_count )
         return NULL;
     return &plugin_schema(ctx)[item_index];
@@ -9184,7 +9182,7 @@ plugin_dispatch_one(
     if( plugin_index < 0 || plugin_index >= host->plugin_count )
         return;
 
-    struct PluginContext* ctx = &host->plugins[plugin_index];
+    struct PluginContext* ctx = host->plugins[plugin_index];
     if( !ctx->enabled || !ctx->running ||
         !plugin_v2_has_event_callback(ctx->def, ev) )
         return;
@@ -9204,7 +9202,7 @@ PluginHost_PanelHasPage(
     assert(host);
     if( plugin_index < 0 || plugin_index >= host->plugin_count )
         return false;
-    return host->panel_registered[plugin_index] && host->plugins[plugin_index].running;
+    return host->panel_registered[plugin_index] && host->plugins[plugin_index]->running;
 }
 
 char const*
@@ -9289,7 +9287,7 @@ PluginHost_PanelIconPixels(
     if( plugin_index < 0 ||
         plugin_index >= host->plugin_count ||
         !host->panel_registered[plugin_index] ||
-        !host->plugins[plugin_index].running ||
+        !host->plugins[plugin_index]->running ||
         max_pixels <= 0 )
         return 0;
     assert(out_argb);
@@ -9380,8 +9378,8 @@ PluginHost_PanelSelectView(
     if( view < TORIRS_PANEL_VIEW_PAGE || view > TORIRS_PANEL_VIEW_SETTINGS )
         return 0;
     if( plugin_index < 0 || plugin_index >= host->plugin_count ||
-        !host->panel_registered[plugin_index] || !host->plugins[plugin_index].enabled ||
-        !host->plugins[plugin_index].running )
+        !host->panel_registered[plugin_index] || !host->plugins[plugin_index]->enabled ||
+        !host->plugins[plugin_index]->running )
         return 0;
 
     /*
@@ -9396,8 +9394,8 @@ PluginHost_PanelSelectView(
 
     (void)plugin_panel_deactivate(host);
     /* The old plugin's invisible callback may have changed lifecycle state. */
-    if( !host->panel_registered[plugin_index] || !host->plugins[plugin_index].enabled ||
-        !host->plugins[plugin_index].running )
+    if( !host->panel_registered[plugin_index] || !host->plugins[plugin_index]->enabled ||
+        !host->plugins[plugin_index]->running )
         return 0;
 
     plugin_panel_generation_next(host);
@@ -9545,7 +9543,7 @@ PluginHost_PanelLayout(
     if( selection_generation == 0 || selection_generation != host->panel_selection_generation )
         return 0;
     plugin = host->panel_active;
-    if( plugin < 0 || !host->panel_registered[plugin] || !host->plugins[plugin].running )
+    if( plugin < 0 || !host->panel_registered[plugin] || !host->plugins[plugin]->running )
         return 0;
     if( width < 0 || height < 0 || scale_milli <= 0 || size_class < TORIRS_PANEL_SIZE_COMPACT ||
         size_class > TORIRS_PANEL_SIZE_EXPANDED || (visible && (width == 0 || height == 0)) )
@@ -9660,7 +9658,7 @@ PluginHost_PanelDispatch(
         return 0;
     assert(widget_id);
     plugin = host->panel_active;
-    if( plugin < 0 || !host->panel_registered[plugin] || !host->plugins[plugin].running )
+    if( plugin < 0 || !host->panel_registered[plugin] || !host->plugins[plugin]->running )
         return 0;
     slot = plugin_panel_find_serial(host, widget_serial);
     if( slot < 0 || strcmp(host->panel_widgets[slot].id, widget_id) != 0 )

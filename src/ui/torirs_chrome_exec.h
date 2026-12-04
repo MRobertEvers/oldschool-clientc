@@ -788,8 +788,12 @@ struct ToriRSChromeSync
     /** Transient lazy-transaction state, non-zero only inside Run. */
     int transaction_open;
     int transaction_restate;
-    struct ToriRSChromeShadowPanel panels[TORIRS_CHROME_MAX_PANELS];
-    struct ToriRSChromeShadowWidget widgets[TORIRS_CHROME_MAX_WIDGETS];
+    /** The shadow: TORIRS_CHROME_MAX_PANELS and TORIRS_CHROME_MAX_WIDGETS
+     *  entries (1.9 MB), made by the first ToriRSChromeSync_Init -- the window
+     *  being shown -- and kept across rebinds; ToriRSChromeSync_Shutdown or
+     *  ToriRSChromeSync_Free gives them back. A window never shown has none. */
+    struct ToriRSChromeShadowPanel* panels;
+    struct ToriRSChromeShadowWidget* widgets;
 };
 
 /* ---- driving an executor ------------------------------------------------- */
@@ -806,6 +810,11 @@ ToriRSChromeSync_Init(struct ToriRSChromeSync* sync, struct ToriRSChromeExec con
 /** Take the executor down and forget the shadow. Safe on an inert sync. */
 void
 ToriRSChromeSync_Shutdown(struct ToriRSChromeSync* sync);
+
+/** The owner's teardown: frees the shadow without ending the binding (the
+ *  executor may already be gone). Accepts a sync never initialised. */
+void
+ToriRSChromeSync_Free(struct ToriRSChromeSync* sync);
 
 /**
  * Drain retained changes recorded by `ui` since the previous call.
