@@ -6684,7 +6684,7 @@ check-cs2-asset-waits:
 # The world module, whole: src/world and src/world/map, and the only code
 # outside them they may reach (the memory groups, the feature table, toridraw's
 # trig tables -- tools/world_deps_audit.py's allowed set).
-WORLD_MODULE_SRCS = $(wildcard world/*.c world/map/*.c)
+WORLD_MODULE_SRCS = $(filter-out %.u.c,$(wildcard world/*.c world/map/*.c))
 WORLD_MODULE_DEPS = $(TORIMEM_SRCS) features/features.c $(TORIDRAW_DIR)/graphics/shared_tables.c
 
 # The module linked alone, with no dead-code strip: every symbol it names must
