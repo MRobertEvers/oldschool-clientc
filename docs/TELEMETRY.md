@@ -79,7 +79,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 17 BAKE_PROFILE | `bake_profile` | scope | N A W | -- | web | -- | `make BAKE_PROFILING=1` builds (row 18): compile-time only. |
 | 18 CS2_PROFILE | `cs2_profile` | scope | N A W | -- | stderr | TORIRS_CS2_PROFILE | `make CS2VM2_PROFILING=1` builds' script profile (row 19). |
 | 19 CS2_JIT_STATS | `cs2_jit_stats` | counter | N A W | -- | stderr | TORIRS_CS2_JIT_STATS | The JIT cache's `cs2jit:` line and timers (row 20). |
-| 20 MEMCPY_PROFILE | `memcpy_profile` | counter | N A | -- | stderr | -- | `TORIRS_MEMCPY_PROFILE` / `TORIRS_HELPER_PROFILE` builds (row 21): compile-time only, every memcpy is the hot path. |
+| 20 MEMCPY_PROFILE | `memcpy_profile` | counter | N A | in a `make MEMCPY_PROFILE=1` build | stderr | -- | Who calls memcpy, by call site and bytes, every 600 frames: `memcpy_profile:` lines (src/perf/memcpy_profile.h). A build of its own (below); off, no copy is recorded. |
 | 21 PACER | `pacer` | event | N A W | N A W | stderr | TORIRS_PACER_TRACE (level) | The `pacer:` line at init; at a level the `[pacer]` trace (row 22). The pacer's adaptation is behaviour. |
 | 22 FPS | `fps` | event | N A W | -- | stderr | TORIRS_FPS_REPORT | The `[fps]` line every 2 s (row 22). |
 | 23 DRAW_SUMMARY | `draw_summary` | counter | N A W | -- | stderr | TORIRS_SWAP_DEBUG | `draw:` every 300 frames, and the platforms' `swap:` present timings (row 23). |
@@ -98,6 +98,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 36 FRAME_HISTORY | `frame_history` | sampler | N A W | N A W | status | -- | The frame-history ring (row 2): a UI feature, written every frame whatever telemetry says (below); its two clock reads are the frame loop's begin and work end, shared through the module. |
 | 37 WORLD_SWAP | `world_swap` | event | N A W | N A W | stderr, web | -- | The per-rebuild `world_swap:` summary and event. |
 | 38 RETIRED_38 | -- | | | | | | Was `ui_stats` (TORIRS_STATS), deleted 2026-12-03. |
+| 39 HELPER_PROFILE | `helper_profile` | counter | N A | in a `make HELPER_PROFILE=1` build | stderr | -- | Who calls the ARMv7 divide helpers and strcmp/strncmp, by call site, every 600 frames: `helper_profile:` lines (src/perf/memcpy_profile.h, perf/helper_profile_arm.S). A build of its own (below); off, no call is recorded. |
 
 ## Aliases
 
@@ -290,10 +291,27 @@ Listed with the reason, for the owner to decide:
   The replay digest and checkpoint traces (TORIRS_REPLAY_*), the memtrace
   build's parameters, and the server and tool processes' own traces are not
   telemetry and were left alone.
-- **Compile-time profiling builds** (BAKE_PROFILING, CS2VM2_PROFILING's
-  counting, TORIRS_MEMCPY_PROFILE, TORIRS_HELPER_PROFILE, TASK_PROFILING's
-  clocks): already compiled out by default; a
-  runtime bit in front of every memcpy would cost more than it saves.
+- **BAKE_PROFILING** (next).
+- **CS2VM2_PROFILING's counting and TASK_PROFILING's clocks.** Compile-time
+  builds whose switches are already the module's sources (`cs2_profile`,
+  `task_profile`); their counting is the build's.
+
+## Profiling builds
+
+Two sources exist only in a build of their own, because their mechanism
+cannot be a runtime switch at an acceptable cost; inside that build the
+source's bit, the self-meter and the one output path are the module's (on by
+default there; `TORIRS_TELEMETRY_OFF=<name>` silences one, the master all),
+their lines are byte for byte what they printed before the port, and with
+`make TELEMETRY=0` none of it exists (the makefile refuses the pair).
+
+| build | source | why it stays a build | inside it |
+| --- | --- | --- | --- |
+| `MEMCPY_PROFILE=1` (Android) | `memcpy_profile` | It is `-Wl,--wrap=memcpy`: every copy in the client goes through it. | The note tests the source's bit and counts a hook; the 600-frame dump is `TORI_TELEM_LINE`. |
+| `HELPER_PROFILE=1` (armeabi-v7a) | `helper_profile` | It replaces the run-time library's divide helpers and strcmp (perf/helper_profile_arm.S, assembled and linked by the makefile). | As above; nothing on its path divides or compares strings. |
+
+`make -C src test-memcpy-profile` checks the memcpy and helper lines against
+the pre-port output (perf/test/memcpy_profile_golden.txt).
 
 ## Gates
 

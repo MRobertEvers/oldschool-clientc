@@ -1,16 +1,16 @@
 /*
  * The memcpy and helper profiles' state, histograms and 600-frame dumps:
- * profiling builds only (TORIRS_MEMCPY_PROFILE, TORIRS_HELPER_PROFILE). In
- * any other build this unit is empty. @see perf/memcpy_profile.h.
+ * profiling builds only (make MEMCPY_PROFILE=1, HELPER_PROFILE=1), and only
+ * with the telemetry module: their sources are memcpy_profile and
+ * helper_profile, so the bit, the meter and the one output path are the
+ * module's. In any other build this unit is empty. @see perf/memcpy_profile.h.
  */
-#include "log/torirs_log.h"
+#include "perf/memcpy_profile.h"
 
 #include <stdint.h>
 #include <string.h>
 
-#if defined(TORIRS_MEMCPY_PROFILE)
-/* @see perf/memcpy_profile.h. Profiling build only. */
-#include "perf/memcpy_profile.h"
+#if TORIRS_MEMCPY_PROFILE_IN
 #include <dlfcn.h>
 
 #define MEMCPY_PROFILE_SLOTS 4096u
@@ -25,6 +25,11 @@ static uint64_t g_memcpy_dropped;
 static void
 memcpy_profile_note(uintptr_t site, size_t n)
 {
+    /* Off (TORIRS_TELEMETRY_OFF=memcpy_profile, or the master): the copy is
+     * not recorded. */
+    if( !ToriTelemetry_On(TORI_TELEM_SRC_MEMCPY_PROFILE) )
+        return;
+    ToriTelemetry_Hook(TORI_TELEM_SRC_MEMCPY_PROFILE);
     uint32_t h = (uint32_t)((site >> 1) * 2654435761u) & (MEMCPY_PROFILE_SLOTS - 1u);
     for( uint32_t probe = 0; probe < 32u; probe++, h = (h + 1u) & (MEMCPY_PROFILE_SLOTS - 1u) )
     {
@@ -84,6 +89,8 @@ void
 MemcpyProfile_Frame(void)
 {
     static unsigned frames;
+    if( !TORI_TELEM_ON(MEMCPY_PROFILE) )
+        return;
     if( ++frames < 600u )
         return;
     frames = 0;
@@ -108,7 +115,7 @@ MemcpyProfile_Frame(void)
         if( at < 24 )
             top[at] = (int)i;
     }
-    TORIRS_REPORT("memcpy_profile: frames=600 calls=%llu bytes=%llu dropped=%llu\n",
+    TORI_TELEM_LINE(MEMCPY_PROFILE, "memcpy_profile: frames=600 calls=%llu bytes=%llu dropped=%llu\n",
         (unsigned long long)total_calls, (unsigned long long)total_bytes,
         (unsigned long long)g_memcpy_dropped);
     for( int k = 0; k < top_count; k++ )
@@ -125,7 +132,7 @@ MemcpyProfile_Frame(void)
             if( slash )
                 lib = slash + 1;
         }
-        TORIRS_REPORT("memcpy_profile: site %s+0x%lx calls=%llu bytes=%llu\n", lib,
+        TORI_TELEM_LINE(MEMCPY_PROFILE, "memcpy_profile: site %s+0x%lx calls=%llu bytes=%llu\n", lib,
             (unsigned long)(site - base), (unsigned long long)g_memcpy_sites[top[k]].calls,
             (unsigned long long)g_memcpy_sites[top[k]].bytes);
     }
@@ -134,10 +141,9 @@ MemcpyProfile_Frame(void)
 }
 #endif
 
-#if defined(TORIRS_HELPER_PROFILE)
-/* @see perf/memcpy_profile.h. Profiling build only. Nothing here may divide
- * or call strcmp: the helpers this counts call HelperProfile_Note. */
-#include "perf/memcpy_profile.h"
+#if TORIRS_HELPER_PROFILE_IN
+/* Nothing here may divide or call strcmp: the helpers this counts call
+ * HelperProfile_Note (the module's On, Hook and line path do neither). */
 #include <dlfcn.h>
 
 enum
@@ -157,11 +163,12 @@ static struct
 } g_helper_sites[HELPER_PROFILE_SLOTS];
 static uint64_t g_helper_dropped;
 
-void HelperProfile_Note(uintptr_t site, uint32_t kind);
-
 void
 HelperProfile_Note(uintptr_t site, uint32_t kind)
 {
+    if( !ToriTelemetry_On(TORI_TELEM_SRC_HELPER_PROFILE) )
+        return;
+    ToriTelemetry_Hook(TORI_TELEM_SRC_HELPER_PROFILE);
     /* The site and the kind together: one call site can reach two helpers. */
     uintptr_t const key = site ^ ((uintptr_t)kind << 28);
     uint32_t h = (uint32_t)((key >> 1) * 2654435761u) & (HELPER_PROFILE_SLOTS - 1u);
@@ -189,6 +196,8 @@ HelperProfile_Frame(void)
     int top[HELPER_PROFILE_TOP];
     int top_count = 0;
 
+    if( !TORI_TELEM_ON(HELPER_PROFILE) )
+        return;
     if( ++frames < 600u )
         return;
     frames = 0;
@@ -209,9 +218,9 @@ HelperProfile_Frame(void)
             top[at] = (int)i;
     }
     /* Totals for the 600 frames; the reader divides. */
-    TORIRS_REPORT("helper_profile: frames=600 dropped=%llu\n", (unsigned long long)g_helper_dropped);
+    TORI_TELEM_LINE(HELPER_PROFILE, "helper_profile: frames=600 dropped=%llu\n", (unsigned long long)g_helper_dropped);
     for( int k = 0; k < HELPER_PROFILE_KINDS; k++ )
-        TORIRS_REPORT("helper_profile: kind %s calls=%llu\n", g_helper_names[k],
+        TORI_TELEM_LINE(HELPER_PROFILE, "helper_profile: kind %s calls=%llu\n", g_helper_names[k],
             (unsigned long long)per_kind[k]);
     for( int k = 0; k < top_count; k++ )
     {
@@ -220,7 +229,7 @@ HelperProfile_Frame(void)
         uintptr_t base = 0;
         if( dladdr((void*)site, &info) && info.dli_fbase )
             base = (uintptr_t)info.dli_fbase;
-        TORIRS_REPORT("helper_profile: site +0x%lx %s calls=%llu\n", (unsigned long)(site - base),
+        TORI_TELEM_LINE(HELPER_PROFILE, "helper_profile: site +0x%lx %s calls=%llu\n", (unsigned long)(site - base),
             g_helper_names[g_helper_sites[top[k]].kind],
             (unsigned long long)g_helper_sites[top[k]].calls);
     }

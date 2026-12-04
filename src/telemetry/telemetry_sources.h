@@ -33,6 +33,22 @@
  * at ToriTelemetry_Init, into the mask.
  */
 
+/*
+ * The profiling builds' sources are on by default in the build that compiles
+ * their mechanism in (make MEMCPY_PROFILE=1, HELPER_PROFILE=1): such a build
+ * exists to print them. Elsewhere the row is there and nothing feeds it.
+ */
+#if defined(TORIRS_MEMCPY_PROFILE)
+#define TORI_TELEM_MEMCPY_PROFILE_DEFAULT (TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID)
+#else
+#define TORI_TELEM_MEMCPY_PROFILE_DEFAULT 0
+#endif
+#if defined(TORIRS_HELPER_PROFILE)
+#define TORI_TELEM_HELPER_PROFILE_DEFAULT (TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID)
+#else
+#define TORI_TELEM_HELPER_PROFILE_DEFAULT 0
+#endif
+
 /* clang-format off */
 #define TORI_TELEM_SOURCES(X)                                                                                       \
     X(SELF,            "telemetry",       SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
@@ -55,7 +71,7 @@
     X(BAKE_PROFILE,    "bake_profile",    SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_WEB)    \
     X(CS2_PROFILE,     "cs2_profile",     SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(CS2_JIT_STATS,   "cs2_jit_stats",   COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
-    X(MEMCPY_PROFILE,  "memcpy_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, 0, TORI_TELEM_SINK_STDERR) \
+    X(MEMCPY_PROFILE,  "memcpy_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, TORI_TELEM_MEMCPY_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR) \
     X(PACER,           "pacer",           EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR) \
     X(FPS,             "fps",             EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(DRAW_SUMMARY,    "draw_summary",    COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
@@ -73,7 +89,8 @@
     X(IO_BUDGET,       "io_budget",       EVENT,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(FRAME_HISTORY,   "frame_history",   SAMPLER,  TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STATUS) \
     X(WORLD_SWAP,      "world_swap",      EVENT,    TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
-    X(RETIRED_38,      "retired_38",      COUNTER,  0,                    0,                    0)
+    X(RETIRED_38,      "retired_38",      COUNTER,  0,                    0,                    0)                      \
+    X(HELPER_PROFILE,  "helper_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, TORI_TELEM_HELPER_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR)
 /* clang-format on */
 
 #endif /* SRC_TELEMETRY_TELEMETRY_SOURCES_H */

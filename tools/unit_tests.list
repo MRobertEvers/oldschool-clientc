@@ -153,6 +153,7 @@ test-frame-clock
 test-frame-history
 test-client-monitor
 test-telemetry
+test-memcpy-profile
 test-frame-entity-overlay-sprite
 test-frame-flat
 test-frame-modifiers

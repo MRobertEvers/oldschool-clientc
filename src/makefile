@@ -229,11 +229,44 @@ TELEMETRY_SUFFIX =
 ifeq ($(TELEMETRY),0)
 TELEMETRY_SUFFIX = _notelem
 endif
+# MEMCPY_PROFILE=1 / HELPER_PROFILE=1: who calls memcpy, and who calls the
+# ARMv7 divide helpers and strcmp, by call site, printed every 600 frames
+# (src/perf/memcpy_profile.h; the telemetry sources memcpy_profile and
+# helper_profile, on by default in their build). Each interposes a function
+# every object calls -- --wrap=memcpy, and perf/helper_profile_arm.S's stubs
+# for the run-time library's helpers -- so each is a build of its own, Android
+# only (HELPER_PROFILE armeabi-v7a only), with -g for addr2line, an object
+# directory suffix of its own, and the telemetry module: none of it exists
+# under TELEMETRY=0.
+MEMCPY_PROFILE ?= 0
+HELPER_PROFILE ?= 0
+CALLSITE_PROFILE_SUFFIX =
+ifeq ($(MEMCPY_PROFILE),1)
+CALLSITE_PROFILE_SUFFIX := $(CALLSITE_PROFILE_SUFFIX)_memcpyprof
+endif
+ifeq ($(HELPER_PROFILE),1)
+CALLSITE_PROFILE_SUFFIX := $(CALLSITE_PROFILE_SUFFIX)_helperprof
+endif
+ifneq ($(filter 1,$(MEMCPY_PROFILE) $(HELPER_PROFILE)),)
+ifeq ($(TELEMETRY),0)
+$(error MEMCPY_PROFILE and HELPER_PROFILE are telemetry sources: they need TELEMETRY=1)
+endif
+endif
+ifneq ($(filter 1,$(MEMCPY_PROFILE) $(HELPER_PROFILE)),)
+ifneq ($(PLATFORM),android)
+$(error MEMCPY_PROFILE and HELPER_PROFILE are Android builds (PLATFORM=android))
+endif
+endif
+ifeq ($(HELPER_PROFILE),1)
+ifneq ($(ANDROID_ABI),armeabi-v7a)
+$(error HELPER_PROFILE is the ARMv7 run-time helpers: ANDROID_ABI=armeabi-v7a)
+endif
+endif
 ifeq ($(OPT),1)
-OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = -O3
 else
-OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
+OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
 endif
 
@@ -509,6 +542,13 @@ endif
 ifeq ($(BAKE_PROFILING),1)
 CFLAGS += -DTORIRS_BAKE_PROFILING=1
 endif
+ifeq ($(MEMCPY_PROFILE),1)
+CFLAGS += -DTORIRS_MEMCPY_PROFILE=1 -g
+endif
+ifeq ($(HELPER_PROFILE),1)
+CFLAGS += -DTORIRS_HELPER_PROFILE=1 -g
+HELPER_PROFILE_OBJ = $(OBJ_DIR)/helper_profile_arm.o
+endif
 ifeq ($(TORIRS_CLIENT_MONITOR),0)
 CFLAGS += -DTORIRS_CLIENT_MONITOR=0
 endif
@@ -689,6 +729,9 @@ RSPROT_CFLAGS   += $(OPT_RELEASE_CFLAGS)
 COMPRESS_CFLAGS += $(OPT_RELEASE_CFLAGS)
 TORIDRAW_CFLAGS += $(OPT_RELEASE_CFLAGS)
 LDFLAGS         += $(OPT_RELEASE_LDFLAGS)
+ifeq ($(MEMCPY_PROFILE),1)
+LDFLAGS += -Wl,--wrap=memcpy
+endif
 
 # Neither sanitizer exists on the Windows lanes, and that is not a matter of
 # picking a better toolchain: GCC's libsanitizer has no *-w64-mingw32 entry in
@@ -1628,7 +1671,7 @@ OBJS = $(sort $(addprefix $(OBJ_DIR)/,$(notdir $(SRCS:.c=.o))) $(OBJC_OBJS) \
 	$(OBJ_DIR)/toridraw_model_sprite.o \
 	$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 	$(OBJ_DIR)/tommath.o $(OBJ_DIR)/lua_unity.o \
-	$(OBJ_DIR)/stb_image_impl.o \
+	$(OBJ_DIR)/stb_image_impl.o $(HELPER_PROFILE_OBJ) \
 	$(WB_OBJS))
 
 # The objects main() and its modules compile to; every test link drops them.
@@ -2924,6 +2967,18 @@ test-telemetry: $(OBJ_DIR)
 		-o $(OBJ_DIR)/telemetry_off_test$(PLATFORM_EXE_SUFFIX) \
 		telemetry/test/telemetry_test.c telemetry/telemetry.c $(LDFLAGS)
 	./$(OBJ_DIR)/telemetry_off_test$(PLATFORM_EXE_SUFFIX)
+
+# The memcpy and helper profiles as telemetry sources (perf/memcpy_profile.h):
+# their lines byte for byte against the pre-port golden
+# (perf/test/memcpy_profile_golden.txt), the self-meter, and nothing recorded
+# or said with the sources off. Built with both profiles' defines; no --wrap
+# needed, the test calls the note functions itself.
+.PHONY: test-memcpy-profile
+test-memcpy-profile: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG -DTORIRS_TELEMETRY=%,$(CFLAGS)) -UNDEBUG -DTORIRS_MEMCPY_PROFILE=1 -DTORIRS_HELPER_PROFILE=1 \
+		-o $(OBJ_DIR)/memcpy_profile_test$(PLATFORM_EXE_SUFFIX) \
+		perf/test/memcpy_profile_test.c telemetry/telemetry.c $(LDFLAGS)
+	./$(OBJ_DIR)/memcpy_profile_test$(PLATFORM_EXE_SUFFIX)
 
 # The frame history (perf/frame_history.h): the mean over the frames HELD and
 # not over the ring, the newest across the wrap, the saturating store, the
@@ -4711,6 +4766,10 @@ endif
 # $(PLATFORM_CC) matters on the cross lanes: the .S files are guarded on
 # __arm__ / __aarch64__ and would assemble to nothing under the host compiler.
 ifneq ($(NEON_TRI_ASM_OBJS),)
+# HELPER_PROFILE=1's stubs (src/perf/memcpy_profile.h).
+$(OBJ_DIR)/helper_profile_arm.o: perf/helper_profile_arm.S | $(OBJ_DIR)
+	$(CC) -c $< -o $@
+
 $(OBJ_DIR)/flat_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.flat.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
 	$(CC) -I$(TORIDRAW_DIR) $(NEON_TRI_ASM_FLAGS) -c $< -o $@
 $(OBJ_DIR)/gouraud_tri_neon.o: $(TORIDRAW_DIR)/impl/raster/asm/tri.gouraudhsllightness.$(NEON_TRI_ASM_ISA).S $(NEON_TRI_EDGE_INC) | $(OBJ_DIR)
