@@ -34,7 +34,11 @@
  *             SCRIPTEDPROJ_ADD / _CHANGE: one-shot effects.
  *   STREAM    LOGOUT, LOGOUT_WITHREASON, LOGOUT_TRANSFER (the session's end,
  *             as linear play has it), PACKET_GROUP_START (a no-op that only
- *             sizes a group). The replay's own messages (the chase's tile and
+ *             sizes a group). DATA_LAND, DATA_LOC and their _DONE frames
+ *             (LostCity 225's map transfer): net hands them to the cache
+ *             source as they arrive, before the packet queue, so the chase
+ *             never executes them; they are the transport's, like the rest
+ *             of this row. The replay's own messages (the chase's tile and
  *             chat, the keyframe) are control frames, not packets
  *             (net/torirs_control.h), and have no class.
  */
@@ -200,6 +204,10 @@ static unsigned char const k_class[PKT_NAME_COUNT] = {
     [PKT_NAME_REFLECTION_CHECKER] = S,
     [PKT_NAME_LOGOUT_WITHREASON] = X,
     [PKT_NAME_PACKET_GROUP_START] = X,
+    [PKT_NAME_DATA_LAND] = X,
+    [PKT_NAME_DATA_LOC] = X,
+    [PKT_NAME_DATA_LAND_DONE] = X,
+    [PKT_NAME_DATA_LOC_DONE] = X,
     [PKT_NAME_SET_INTERACTION_MODE] = S,
     [PKT_NAME_RESET_INTERACTION_MODE] = S,
     [PKT_NAME_NPC_HEADICON_SPECIFIC] = W,
