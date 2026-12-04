@@ -1800,7 +1800,8 @@ route_tiles_impl(
         cm, src_x, src_z, dst_x, dst_z, approach, mover_size, extra_flag, coll_type, enter_block,
         dir_map, dist_map, queue_x, queue_z, &end_x, &end_z);
 
-    if( !arrived &&
+    /* `nearest` NULL is "no fallback" (collision_map.h); the helper asserts it. */
+    if( !arrived && nearest &&
         collision_nearest_fallback(cm, dst_x, dst_z, approach, nearest, dist_map, &end_x, &end_z) )
     {
         arrived = 1;
@@ -1949,7 +1950,8 @@ collision_map_try_route(
      * the caller's era table (ground_click_nearest_model), not to the router —
      * the 2004 client's 3x3 ring and the official 21x21 rect search are both
      * "walk as close as you can" and they disagree on most real clicks. */
-    if( !arrived &&
+    /* `nearest` NULL is "no fallback" (collision_map.h); the helper asserts it. */
+    if( !arrived && nearest &&
         collision_nearest_fallback(cm, dst_x, dst_z, NULL, nearest, dist_map, &end_x, &end_z) )
     {
         arrived = 1;
@@ -2005,7 +2007,8 @@ collision_map_try_route_op(
         cm, src_x, src_z, dst_x, dst_z, approach, 1, 0, COLL_TYPE_NORMAL, 0, dir_map, dist_map,
         queue_x, queue_z, &end_x, &end_z);
 
-    if( !arrived &&
+    /* `nearest` NULL is "no fallback" (collision_map.h); the helper asserts it. */
+    if( !arrived && nearest &&
         collision_nearest_fallback(cm, dst_x, dst_z, approach, nearest, dist_map, &end_x, &end_z) )
     {
         arrived = 1;
