@@ -8,7 +8,6 @@
 #include "app/app_internal.h"
 #include "app/app_frame_phases.h"
 #include "mem/torirs_mem.h"
-#include "perf_audit.h"
 #include "perf/memcpy_profile.h"
 
 #include <stdio.h>

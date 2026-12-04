@@ -17,7 +17,6 @@
 #include "taskworker/taskworker.h"
 #include "app/app_frame_phases.h"
 #include "platform/platform_web_telemetry.h"
-#include "perf_audit.h"
 #include "perf/frame_stats.h"
 #include "perf/long_frame.h"
 #include "engine/asset_load_task.h"
@@ -592,7 +591,6 @@ App_NoteFrameTime(
 {
     assert(app);
 
-    PerfAudit_EndFrame(frame_us);
     FrameHistory_Push(&app->frame_clock.frame_history, frame_us, start_us);
     app_rebuild_frames_note(app, frame_us);
 }
@@ -2381,8 +2379,7 @@ app_frame_reconcile(
     assert(other);
     assert(back);
 
-    { uint64_t const pa_w0 = PerfAudit_Now(); App_PluginLayoutTick(app);
-      PA_ADD(layout_tick_ns, PerfAudit_Now() - pa_w0); }
+    App_PluginLayoutTick(app);
     /* A popup retained from the previous frame must not keep native rows live
      * after that reconciliation suppressed or rebuilt their component. */
     app_minimenu_close_if_stale(app);

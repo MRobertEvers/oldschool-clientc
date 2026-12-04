@@ -49,7 +49,9 @@ name, and is not listed by the Status page, the agent API or the page's meter.
 Deleted on 2026-12-03, by the owner's decision, with their mechanisms:
 `iface_stats` and `ui_stats` (they printed only through TORIRS_LOG, which
 every release build compiles out, and TORIRS_STATS walked every component
-every 250 ticks while on).
+every 250 ticks while on); `perf_audit` (the `TORIRS_PERF_AUDIT_BUILD=1`
+build's PA_ADD / PA_INC counters, which had no makefile recipe left and no
+reader that ships).
 
 | id | name | class | compiled | default on | sinks | aliases | what it is (inventory row) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,7 +66,7 @@ every 250 ticks while on).
 | 8 RETIRED_8 | -- | | | | | | Was `iface_stats` (TORIRS_IFACE_STATS), deleted 2026-12-03. |
 | 9 PERF | `perf` | scope | N A W | -- | stderr | TORIRS_PERF | TORIRS_PERF's stage timers, counters, CSV and window (row 10). `TORIRS_PERF_CSV` / `_WINDOW` are its parameters. |
 | 10 EDITOR_FRAMES | `editor_frames` | scope | N A W | -- | stderr | TORIRS_EDITOR_FRAME_STATS | The editor's frame phase clocks (row 11); `_FROM` / `_SLOW` its parameters. |
-| 11 PERF_AUDIT | `perf_audit` | counter | N | -- | stderr | TORIRS_PERF_AUDIT | `TORIRS_PERF_AUDIT_BUILD=1` builds' counters (row 12); `_LO` / `_HI` its parameters. |
+| 11 RETIRED_11 | -- | | | | | | Was `perf_audit` (TORIRS_PERF_AUDIT, `TORIRS_PERF_AUDIT_BUILD=1` builds), deleted 2026-12-03. |
 | 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines. |
 | 13 GL_CENSUS | `gl_census` | counter | N A W | -- | stderr | TORIRS_REBUILD_TIMING | The renderers' 600-frame `es2_frame:` / `es3_frame:` census (row 14). |
 | 14 WORLD_WATCH | `world_watch` | watchdog | N A W | N A W | stderr, web | -- | The black-world / black-frame watches' REPORT (row 15): the `BLACK` lines and `gpu_frame_black`. |
@@ -109,7 +111,6 @@ into the mask by the rule of the site it replaced (`k_tori_telem_aliases` in
 | TORIRS_SCAN_METER_TRACE | scan_meter | atoi != 0; the level (1: a line a frame, 2: every site) |
 | TORIRS_PERF | perf | not empty, not starting with 0 |
 | TORIRS_EDITOR_FRAME_STATS | editor_frames | first character 1 |
-| TORIRS_PERF_AUDIT | perf_audit | not empty, not starting with 0 |
 | TORIRS_REBUILD_TIMING | rebuild_timing, gl_census, io_budget | not empty, not starting with 0; level atoi (2: units) |
 | TORIRS_IO_BUDGET_TRACE | io_budget | a value (ms) |
 | TORIRS_CS2_PROFILE | cs2_profile | set at all |
@@ -124,14 +125,13 @@ into the mask by the rule of the site it replaced (`k_tori_telem_aliases` in
 | TORIRS_HOTKEY_DEBUG | hotkey | not empty, not starting with 0 |
 | TORIRS_MEM_STATS | mem | not empty, not starting with 0; level 1 = the dumps |
 
-Two rules changed by a hair, each where two sites of one variable disagreed:
+One rule changed by a hair, where two sites of one variable disagreed:
 `TORIRS_MEM_STATS=0` now means off everywhere (ToriMem's dump already read it
-that way; the `trspk: holds` and chrome usage lines read any value as on), and
-`TORIRS_PERF_AUDIT` takes the rule of its one reader.
+that way; the `trspk: holds` and chrome usage lines read any value as on).
 
 Parameters that only shape an output that is on (`TORIRS_PERF_CSV`,
-`TORIRS_PERF_WINDOW`, `TORIRS_EDITOR_FRAME_STATS_FROM` / `_SLOW`,
-`TORIRS_PERF_AUDIT_LO` / `_HI`) are read where they were. Switches that ACT --
+`TORIRS_PERF_WINDOW`, `TORIRS_EDITOR_FRAME_STATS_FROM` / `_SLOW`) are read
+where they were. Switches that ACT --
 `TORIRS_SCAN_METER_STRICT` (abort), `TORIRS_QUEUE_CONTRACT_STRICT` (abort),
 `TORIRS_MEM_STRICT` (abort), `TORIRS_QUEUE_CONTRACT_UNIT_MS` /
 `_COMPUTE_MS` (the contract's thresholds) -- are behaviour and are not
@@ -290,7 +290,7 @@ Listed with the reason, for the owner to decide:
   telemetry and were left alone.
 - **Compile-time profiling builds** (BAKE_PROFILING, CS2VM2_PROFILING's
   counting, TORIRS_MEMCPY_PROFILE, TORIRS_HELPER_PROFILE, TASK_PROFILING's
-  clocks, TORIRS_PERF_AUDIT_BUILD): already compiled out by default; a
+  clocks): already compiled out by default; a
   runtime bit in front of every memcpy would cost more than it saves.
 
 ## Gates

@@ -1,5 +1,4 @@
 #include "uitree_hover.h"
-#include "perf_audit.h"
 
 #include "perf/torirs_perf.h"
 #include "uitree_layout.h"
@@ -324,8 +323,6 @@ UITree_FindHoveredComponentIdForRegion(
                                            tree, host, tree->components[root].parent, -1, false));
     if( ordered.items )
     {
-        g_pa_site = 2;
-        PA_INC(hover_items_calls);
         ordered.count = UITree_FrameReorder(tree, host, ordered.items, ordered.count,
                           sizeof(*ordered.items), offsetof(struct FrameHoverEvent, node_plus_one));
         for( int i = 0; i < ordered.count; i++ )

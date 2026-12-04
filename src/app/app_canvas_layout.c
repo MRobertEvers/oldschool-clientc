@@ -9,7 +9,6 @@
 
 #include "telemetry/telemetry.h"
 #include "app/app_internal.h"
-#include "perf_audit.h"
 
 /* Most hooks a single canvas change dispatches. The gameframe registers one
  * onResize per open interface root (script 901 does it for the toplevel; panels
@@ -682,7 +681,6 @@ App_PluginLayoutTick(struct App* app)
 {
     assert(app);
 
-    PA_INC(layout_tick_calls);
     if( !app->plugins )
         return;
     /* Once, when the host has started: the lane's window mode is restated a

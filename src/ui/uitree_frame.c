@@ -11,7 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "log/torirs_log.h"
-#include "perf_audit.h"
 
 /*
  * The tree's slot enum and the plugin contract's are one enum written twice.
@@ -998,16 +997,11 @@ frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const*
     unsigned long iterations = 0;
     int units;
     int written = 0;
-    uint64_t const pa_t0 = PerfAudit_Now();
 
     assert(order_out);
     *order_out = NULL;
-    PA_INC(reorder_calls);
     if( count <= 0 || UITree_WidgetAnchorCount(tree) <= 0 )
         return count;
-    PA_INC(reorder_bodies);
-    PA_ADD(reorder_records, count);
-    PA_ADD(reorder_n, tree->component_count);
     plan = anchor_plan_of(mut);
     if( !plan->built || plan->built_anchor_generation != tree->anchor_generation ||
         plan->built_generation != tree->generation )
@@ -1120,7 +1114,7 @@ frame_reorder_widget_anchors(struct UITree const* tree, struct UITreeHost const*
     }
     *order_out = plan->order;
     plan->iterations = iterations;
-    { PA_ADD(reorder_ns, PerfAudit_Now() - pa_t0); return written; }
+    return written;
 }
 
 int
@@ -1137,12 +1131,7 @@ UITree_FrameReorder(struct UITree const* tree, struct UITreeHost const* host, vo
     assert((size_t)count <= SIZE_MAX / stride);
     written = frame_reorder_widget_anchors(tree, host, records, count, stride, node_offset, &order);
     if( order )
-    {
-        int const moved = anchor_plan_apply_order(
-            order, count, (unsigned char*)records, stride, tree->anchor_plan->cycle_temp);
-        PA_ADD(reorder_moved, moved);
-        (void)moved;
-    }
+        anchor_plan_apply_order(order, count, (unsigned char*)records, stride, tree->anchor_plan->cycle_temp);
     return written;
 }
 
@@ -1207,9 +1196,6 @@ void
 UITree_FrameBind(struct UITree* tree)
 {
     assert(tree);
-    PA_INC(frame_bind_calls);
-    uint64_t const pa_t0 = PerfAudit_Now();
     if( tree->frame_binder )
         tree->frame_binder(tree, tree->frame_binder_user);
-    PA_ADD(frame_bind_ns, PerfAudit_Now() - pa_t0);
 }

@@ -1,7 +1,6 @@
 #include "uitree_role.h"
 #include "mem/torirs_mem.h"
 
-#include "perf_audit.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -156,7 +155,6 @@ UITree_RoleFind(struct UITreeRoleTable const* table, char const* name)
     assert(table);
     assert(name);
 
-    PA_INC(role_find_calls);
     if( table->count == 0 )
         return 0;
     /* The index is maintained by the one writer, UITree_RoleIntern; a table
@@ -167,7 +165,6 @@ UITree_RoleFind(struct UITreeRoleTable const* table, char const* name)
     for( uint32_t slot = role_name_hash(name) & mask;; slot = (slot + 1) & mask )
     {
         uint16_t const id = table->name_index[slot];
-        PA_INC(role_find_iters);
         if( id == 0 )
             return 0;
         if( strcmp(table->entries[id - 1].name, name) == 0 )
@@ -376,7 +373,6 @@ role_find_authored(struct UITree const* tree, uint16_t role_id)
     assert(tree);
     assert(role_id);
 
-    PA_ADD(role_authored_iters, tree->component_count);
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
@@ -452,8 +448,6 @@ UITree_RoleNode(
     assert(tree);
     assert(table);
 
-    uint64_t const pa_t0 = PerfAudit_Now();
-    PA_INC(role_node_calls);
     if( role_id == 0 || (int)role_id > table->count )
         return -1;
 
@@ -492,7 +486,7 @@ UITree_RoleNode(
          * "no" every frame. */
         if( entry->memo_node < 0 ||
             (entry->memo_node >= 0 && role_node_alive(tree, entry->memo_node)) )
-        { PA_INC(role_memo_hits); PA_ADD(role_ns, PerfAudit_Now() - pa_t0); return entry->memo_node; }
+            return entry->memo_node;
     }
 
     /* The authored tag first: a profile that stamped a node has named it
@@ -506,7 +500,7 @@ UITree_RoleNode(
     if( node < 0 && adapted != -2 ) node = adapted < 0 ? -1 : adapted;
     else
         for( int i = 0; node < 0 && i < entry->matcher_count; i++ )
-        { PA_INC(role_matcher_calls); node = role_resolve_matcher(tree, &entry->matchers[i]); }
+            node = role_resolve_matcher(tree, &entry->matchers[i]);
     if( entry->derive_fact[0] == '\0' )
     {
         entry->memo_node = node;
@@ -516,8 +510,6 @@ UITree_RoleNode(
         entry->memo_final = adapted != -3;
         entry->memo_valid = 1;
     }
-    PA_INC(role_memo_misses);
-    PA_ADD(role_ns, PerfAudit_Now() - pa_t0);
     return node;
 }
 

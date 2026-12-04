@@ -8,7 +8,6 @@
 #include "ui/uitree_minimenu.h"
 
 #include "perf/client_monitor.h"
-#include "perf_audit.h"
 #include <assert.h>
 #include <inttypes.h>
 #include <limits.h>
@@ -7890,12 +7889,10 @@ void
 PluginHost_WidgetsChanged(struct ToriRS_PluginHost* host, uint64_t instance, uint64_t generation)
 {
     if( !host ) return;
-    PA_INC(widgets_changed_calls);
-    uint64_t const pa_t0 = PerfAudit_Now();
     if( host->widget_watch_dispatching ) { host->widget_watch_pending = true; return; }
     if( !host->widget_watch_pending && host->widget_tree_instance == instance &&
         host->widget_tree_generation == generation )
-    { PA_ADD(widgets_changed_ns, PerfAudit_Now() - pa_t0); return; }
+        return;
     host->widget_tree_instance = instance;
     host->widget_tree_generation = generation;
     host->widget_watch_pending = false;
@@ -8661,7 +8658,6 @@ PluginHost_DrawWorld(struct ToriRS_PluginHost* host, int width, int height)
     /* Entity claims bind to this frame's elements before anybody draws, so
      * the draw_hull gate and the standing looks below agree about which
      * element is whose. */
-    PA_INC(draw_world_calls);
     plugin_entity_resolve_all(host);
 
     /* The surface token is the host's own address: it is not dereferenced,
@@ -8702,8 +8698,6 @@ PluginHost_DrawCanvas(
      * there is all it takes for a handler that kept the wrong event's surface
      * to be caught by the same assert that catches drawing outside a window.
      */
-    PA_INC(draw_canvas_calls);
-    uint64_t const pa_t0 = PerfAudit_Now();
     host->draw_surface = host;
     host->draw_canvas = PLUGIN_DRAW_SURFACE_CANVAS;
     host->engine.draw_select_canvas(host->engine.user, PLUGIN_DRAW_SURFACE_CANVAS);
@@ -8714,7 +8708,6 @@ PluginHost_DrawCanvas(
     host->draw_surface = NULL;
     host->draw_canvas = PLUGIN_DRAW_SURFACE_WORLD;
     host->engine.draw_select_canvas(host->engine.user, PLUGIN_DRAW_SURFACE_WORLD);
-    PA_ADD(draw_canvas_ns, PerfAudit_Now() - pa_t0);
 }
 
 /*

@@ -46,7 +46,7 @@
     X(RETIRED_8,       "retired_8",       COUNTER,  0,                    0,                    0)                      \
     X(PERF,            "perf",            SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(EDITOR_FRAMES,   "editor_frames",   SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
-    X(PERF_AUDIT,      "perf_audit",      COUNTER,  TORI_TELEM_P_NATIVE,  0,                    TORI_TELEM_SINK_STDERR) \
+    X(RETIRED_11,      "retired_11",      COUNTER,  0,                    0,                    0)                      \
     X(REBUILD_TIMING,  "rebuild_timing",  SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(GL_CENSUS,       "gl_census",       COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(WORLD_WATCH,     "world_watch",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \

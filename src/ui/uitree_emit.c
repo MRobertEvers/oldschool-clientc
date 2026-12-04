@@ -36,7 +36,6 @@ clip_intersect(
     int h);
 
 #include <assert.h>
-#include "perf_audit.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -3689,9 +3688,6 @@ emit_publish_order(struct UITree const* tree, struct UITreeHost const* host, str
 
     assert(tree);
     assert(out);
-    PA_INC(emit_walk_calls);
-    PA_ADD(emit_cmds, n);
-    g_pa_site = 0;
     if( n <= 0 )
         return;
     emit_order_reserve(out, n);
@@ -3743,11 +3739,7 @@ emit_publish_order(struct UITree const* tree, struct UITreeHost const* host, str
     /* The dropped follow the published, ahead of what the reorder dropped;
      * order[kept, n) already holds those. */
     memcpy(&order[published], scratch, (size_t)dropped * sizeof(*order));
-    {
-        int const moved = UITree_FrameApplyOrder(order, n, out->cmds, sizeof(*out->cmds), &temp);
-        PA_ADD(emit_order_moved, moved);
-        (void)moved;
-    }
+    UITree_FrameApplyOrder(order, n, out->cmds, sizeof(*out->cmds), &temp);
     out->count = published;
 }
 
@@ -3972,7 +3964,6 @@ UITree_EmitWalk(
         if( out->volatile_overlay_seen & (uint8_t)(1u << source) )
             out->volatile_refs++;
 
-    PA_ADD(emit_descs, out->count);
     out->text.walk_len = out->text.len;
     emit_overlay_range_capture(tree, out);
     UITree_HostInputStampCapture(

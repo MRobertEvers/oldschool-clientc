@@ -19,93 +19,6 @@
 #include <string.h>
 #include "log/torirs_log.h"
 
-/* ---- TEMPORARY perf-audit instrumentation (perf audit worktree) ---- */
-#include "perf_audit.h"
-#include <time.h>
-#if defined(TORIRS_PERF_AUDIT_BUILD) && TORIRS_PERF_AUDIT_BUILD
-struct PerfAudit g_pa;
-struct PerfAudit g_pa_sum;
-int g_pa_on = -1;
-uint64_t g_pa_frame;
-int g_pa_site;
-static uint64_t g_pa_lo = 200, g_pa_hi = 600;
-int PerfAudit_On(void)
-{
-    if( g_pa_on < 0 )
-    {
-        /* Telemetry's perf_audit source (alias TORIRS_PERF_AUDIT); _LO and
-         * _HI are its parameters. */
-        g_pa_on = TORI_TELEM_ON(PERF_AUDIT) ? 1 : 0;
-        char const* lo = getenv("TORIRS_PERF_AUDIT_LO");
-        char const* hi = getenv("TORIRS_PERF_AUDIT_HI");
-        if( lo ) g_pa_lo = strtoull(lo, NULL, 10);
-        if( hi ) g_pa_hi = strtoull(hi, NULL, 10);
-    }
-    return g_pa_on;
-}
-#define PA_SUMF(f) g_pa_sum.f += g_pa.f
-void PerfAudit_EndFrame(uint64_t work_us)
-{
-    g_pa_frame++;
-    g_pa.frames = 1;
-    g_pa.frame_work_us_total = work_us;
-    if( !PerfAudit_On() ) { memset(&g_pa, 0, sizeof(g_pa)); return; }
-    if( g_pa_frame >= g_pa_lo && g_pa_frame <= g_pa_hi )
-    {
-        uint64_t* d = (uint64_t*)&g_pa_sum;
-        uint64_t const* s = (uint64_t const*)&g_pa;
-        for( size_t i = 0; i < sizeof(g_pa) / sizeof(uint64_t); i++ ) d[i] += s[i];
-    }
-    if( g_pa_frame == g_pa_hi )
-    {
-        struct PerfAudit const* a = &g_pa_sum;
-        double const F = a->frames ? (double)a->frames : 1.0;
-        fprintf(stderr, "PERF_AUDIT_WINDOW frames=%llu lo=%llu hi=%llu\n",
-                (unsigned long long)a->frames, (unsigned long long)g_pa_lo, (unsigned long long)g_pa_hi);
-#define PA_P(f) fprintf(stderr, "PA %-28s total=%-12llu perframe=%.3f\n", #f, (unsigned long long)a->f, (double)a->f / F)
-        PA_P(frame_work_us_total);
-        PA_P(reorder_calls); PA_P(reorder_bodies); PA_P(reorder_records); PA_P(reorder_moved); PA_P(emit_order_moved); PA_P(emit_descs); PA_P(reorder_n);
-        PA_P(reorder_units); PA_P(reorder_init_iters); PA_P(reorder_treefirst_calls);
-        PA_P(reorder_treefirst_iters); PA_P(reorder_writetree_iters); PA_P(reorder_root_scan_iters);
-        PA_P(reorder_unitof_iters); PA_P(reorder_bytes); PA_P(reorder_ns);
-        PA_P(reorder_site_emit); PA_P(reorder_site_input); PA_P(reorder_site_hover);
-        PA_P(reorder_rec_emit); PA_P(reorder_rec_input); PA_P(reorder_rec_hover);
-        PA_P(reorder_ns_emit); PA_P(reorder_ns_input); PA_P(reorder_ns_hover);
-        PA_P(input_events_calls); PA_P(input_events_bytes);
-        PA_P(hover_items_calls); PA_P(hover_items_bytes);
-        PA_P(create_calls); PA_P(create_hits); PA_P(create_sibling_iters); PA_P(create_cap_iters); PA_P(create_ns);
-        PA_P(set_geometry_calls); PA_P(set_geometry_same); PA_P(set_geometry_slot_iters); PA_P(set_geometry_allocs);
-        PA_P(set_hidden_calls); PA_P(set_hidden_same); PA_P(set_hidden_slot_iters);
-        PA_P(set_anchor_calls); PA_P(set_anchor_same); PA_P(set_skin_calls); PA_P(set_skin_same);
-        PA_P(set_graphic_calls); PA_P(set_transparency_calls); PA_P(set_text_calls);
-        PA_P(widget_edit_allocs); PA_P(widget_edit_bytes); PA_P(note_mutation_calls); PA_P(setter_ns);
-        PA_P(override_calls); PA_P(override_iters); PA_P(override_hits); PA_P(override_ns);
-        PA_P(reassert_calls); PA_P(frame_apply_calls); PA_P(frame_apply_equal);
-        PA_P(collect_slots_calls); PA_P(collect_slots_iters);
-        PA_P(collect_chrome_calls); PA_P(collect_chrome_iters); PA_P(collect_chrome_bytes);
-        PA_P(stretch_calls); PA_P(stretch_iters); PA_P(frame_apply_ns);
-        PA_P(layout_tick_calls); PA_P(layout_tick_ns);
-        PA_P(frame_bind_calls); PA_P(frame_bind_ns); PA_P(frame_bind_stamp_calls);
-        PA_P(slots_stale_calls); PA_P(slots_stale_bytes); PA_P(slots_stale_ns); PA_P(slots_stale_true);
-        PA_P(widgets_changed_calls); PA_P(widgets_changed_ns);
-        PA_P(plugin_host_layout_calls); PA_P(plugin_host_layout_ns);
-        PA_P(role_node_calls); PA_P(role_memo_hits); PA_P(role_memo_misses);
-        PA_P(role_find_calls); PA_P(role_find_iters); PA_P(role_authored_iters);
-        PA_P(role_matcher_calls); PA_P(role_ns);
-        PA_P(find_all_calls); PA_P(find_all_iters); PA_P(find_all_ns); PA_P(widget_request_calls);
-        PA_P(emit_walk_calls); PA_P(emit_cmds);
-        PA_P(draw_canvas_calls); PA_P(draw_world_calls); PA_P(draw_canvas_ns);
-        PA_P(plugin_mallocs); PA_P(plugin_malloc_bytes); PA_P(getenv_calls);
-#undef PA_P
-        fprintf(stderr, "PERF_AUDIT_END\n");
-        fflush(stderr);
-    }
-    memset(&g_pa, 0, sizeof(g_pa));
-}
-#else
-int g_pa_site;
-#endif /* TORIRS_PERF_AUDIT_BUILD */
-/* ---- end perf-audit ---- */
 
 struct UITreeWidgetGeometry
 {
@@ -5421,15 +5334,11 @@ uitree_widget_geometry(struct UITreeComponent* c, uint64_t owner)
     int count = 0;
     for( struct UITreeWidgetGeometry* edit = c->widget_geometry; edit; edit = edit->next )
     {
-        PA_INC(set_geometry_slot_iters);
         if( edit->owner == owner ) return edit;
         ++count;
     }
-    PA_INC(set_geometry_slot_iters);
     if( count >= 32 ) return NULL;
     struct UITreeWidgetGeometry* edit = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*edit));
-    PA_INC(widget_edit_allocs);
-    PA_ADD(widget_edit_bytes, sizeof(*edit));
     if( !edit ) return NULL;
     edit->owner = owner;
     edit->next = c->widget_geometry;
@@ -5504,7 +5413,6 @@ uitree_widget_set_geometry(struct UITree* tree, struct UITreeNodeRef ref,
                           uint64_t owner, int a, int b, bool size)
 {
     int32_t idx = UITree_ResolveRef(tree, ref);
-    PA_INC(set_geometry_calls);
     if( idx < 0 || !owner || (size && (a < 0 || b < 0)) || widget_geometry_serial == UINT64_MAX )
         return false;
     struct UITreeComponent* c = &tree->components[idx];
@@ -5526,7 +5434,6 @@ uitree_widget_set_geometry(struct UITree* tree, struct UITreeNodeRef ref,
     if( !edit ) return false;
     if( size )
     {
-        if( edit->size_serial && edit->width == a && edit->height == b ) PA_INC(set_geometry_same);
         if( edit->width == a && edit->height == b &&
             uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_SIZE) )
             return true;
@@ -5538,11 +5445,9 @@ uitree_widget_set_geometry(struct UITree* tree, struct UITreeNodeRef ref,
         if( edit->x == a && edit->y == b &&
             uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_POSITION) )
             return true;
-        if( edit->position_serial && edit->x == a && edit->y == b ) PA_INC(set_geometry_same);
         edit->x = a; edit->y = b;
         edit->position_serial = ++widget_geometry_serial;
     }
-    PA_INC(note_mutation_calls);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_LAYOUT_SELF | UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -5581,7 +5486,7 @@ static void uitree_widget_refresh_hidden(struct UITree* tree,int32_t idx)
     struct UITreeComponent* c=&tree->components[idx];
     struct UITreeWidgetGeometry const* last=NULL;
     for( struct UITreeWidgetGeometry const* e=c->widget_geometry;e;e=e->next )
-    { PA_INC(set_hidden_slot_iters);
+    {
         if( e->hidden_serial && (!last || e->hidden_serial>last->hidden_serial) ) last=e; }
     bool hidden=last && last->hidden;
     last=NULL;
@@ -5598,13 +5503,11 @@ static void uitree_widget_refresh_hidden(struct UITree* tree,int32_t idx)
 bool UITree_WidgetSetHidden(struct UITree* tree,struct UITreeNodeRef ref,uint64_t owner,bool hidden)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    PA_INC(set_hidden_calls);
     if( idx<0 || !owner || widget_geometry_serial==UINT64_MAX ) return false;
     struct UITreeComponent* c=&tree->components[idx];
     if( c->plugin_owner && c->plugin_owner!=owner ) return false;
     struct UITreeWidgetGeometry* edit=uitree_widget_geometry(c,owner);
     if( !edit ) return false;
-    if( edit->hidden_serial && edit->hidden==hidden ) PA_INC(set_hidden_same);
     if( edit->hidden==hidden && uitree_widget_edit_wins_aspect(c,edit,UITREE_WIDGET_ASPECT_HIDDEN) )
         return true;
     edit->hidden=hidden;
@@ -5674,7 +5577,6 @@ UITree_WidgetSetAnchor(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
 {
     assert(tree);
     assert(owner);
-    PA_INC(set_anchor_calls);
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX )
         return UITREE_WIDGET_ANCHOR_STALE;
@@ -5715,7 +5617,6 @@ UITree_WidgetSetAnchor(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
     if( edit->anchor_relation == (int)relation && uitree_widget_ref_same(edit->anchor_target, stated) &&
         uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_ANCHOR) )
     {
-        PA_INC(set_anchor_same);
         return UITREE_WIDGET_ANCHOR_OK;
     }
     if( !edit->anchor_serial )
@@ -5740,7 +5641,6 @@ static bool uitree_widget_set_skin(struct UITree* tree, struct UITreeNodeRef ref
 {
     assert(tree);
     assert(owner);
-    PA_INC(set_skin_calls);
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX ) return false;
     struct UITreeComponent* c = &tree->components[idx];
@@ -5750,8 +5650,6 @@ static bool uitree_widget_set_skin(struct UITree* tree, struct UITreeNodeRef ref
              : (!uitree_widget_art_type(c->type) || scene_id <= 0) ) return false;
     struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
     if( !edit ) return false;
-    if( mask ? (edit->mask_serial && edit->mask_scene_id == scene_id)
-             : (edit->art_serial && edit->art_scene_id == scene_id) ) PA_INC(set_skin_same);
     if( mask )
     {
         if( edit->mask_scene_id == scene_id &&
@@ -6166,18 +6064,16 @@ int32_t UITree_WidgetCreateText(struct UITree* tree, struct UITreeNodeRef parent
     int32_t p = UITree_ResolveRef(tree,parent);
     if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
         (tree->components[p].plugin_owner && tree->components[p].plugin_owner != owner) ) return -1;
-    PA_INC(create_calls);
     for( int32_t child=tree->components[p].first_child; child>=0; child=tree->components[child].next_sibling )
-    {   PA_INC(create_sibling_iters);
+    {
         if( tree->components[child].plugin_owner == owner && tree->components[child].plugin_key &&
-            strcmp(tree->components[child].plugin_key,key)==0 ) { PA_INC(create_hits); return child; } }
+            strcmp(tree->components[child].plugin_key,key)==0 ) return child; }
     struct UITreeOwnedCount const* owned=uitree_owned_count_find(tree,owner,true);
     int count;
     if( owned ) count=owned->live;
     else
     {   /* The owner table is full: count the way this always did. */
         count=0;
-        PA_ADD(create_cap_iters, tree->component_count);
         UITREE_SCAN_METER(tree);
         for( uint32_t i=0; i<tree->component_count; ++i )
             if( !tree->components[i].freed && tree->components[i].plugin_owner==owner ) ++count; }
@@ -6203,18 +6099,16 @@ static int32_t uitree_widget_create_owned(struct UITree* tree, struct UITreeNode
     int32_t p = UITree_ResolveRef(tree,parent);
     if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
         (tree->components[p].plugin_owner && tree->components[p].plugin_owner != owner) ) return -1;
-    PA_INC(create_calls);
     for( int32_t child=tree->components[p].first_child; child>=0; child=tree->components[child].next_sibling )
-    {   PA_INC(create_sibling_iters);
+    {
         if( tree->components[child].plugin_owner == owner && tree->components[child].plugin_key &&
-            strcmp(tree->components[child].plugin_key,key)==0 ) { PA_INC(create_hits); return child; } }
+            strcmp(tree->components[child].plugin_key,key)==0 ) return child; }
     struct UITreeOwnedCount const* owned=uitree_owned_count_find(tree,owner,true);
     int count;
     if( owned ) count=owned->live;
     else
     {   /* The owner table is full: count the way this always did. */
         count=0;
-        PA_ADD(create_cap_iters, tree->component_count);
         UITREE_SCAN_METER(tree);
         for( uint32_t i=0; i<tree->component_count; ++i )
             if( !tree->components[i].freed && tree->components[i].plugin_owner==owner ) ++count; }
@@ -6265,7 +6159,6 @@ bool UITree_WidgetSetGraphic(struct UITree* tree,struct UITreeNodeRef ref,uint64
                              int scene_id,int width,int height)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    PA_INC(set_graphic_calls);
     if( idx<0 || !owner || scene_id<0 || width<0 || height<0 || width>4096 || height>4096 ) return false;
     struct UITreeComponent* c=&tree->components[idx];
     if( c->plugin_owner!=owner || c->type!=UIELEM_RS_GRAPHIC ) return false;
@@ -6293,7 +6186,6 @@ int UITree_WidgetClearGraphic(struct UITree* tree, int scene_id)
 bool UITree_WidgetSetTransparency(struct UITree* tree,struct UITreeNodeRef ref,uint64_t owner,int transparency)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    PA_INC(set_transparency_calls);
     if( idx<0 || !owner || transparency<0 || transparency>255 ) return false;
     struct UITreeComponent* c=&tree->components[idx];
     if( c->plugin_owner!=owner ) return false;
@@ -6417,14 +6309,12 @@ uitree_widget_position_override(struct UITree const* tree, int32_t idx, uint64_t
 {
     assert(tree);
     assert(out);
-    PA_INC(override_calls);
     if( idx < 0 || (uint32_t)idx >= tree->component_count ) return 0;
     struct UITreeWidgetGeometry const* position = NULL;
     struct UITreeWidgetGeometry const* size = NULL;
     for( struct UITreeWidgetGeometry const* edit = tree->components[idx].widget_geometry;
          edit; edit = edit->next )
     {
-        PA_INC(override_iters);
         if( owner && edit->owner != owner ) continue;
         if( edit->position_serial && (!position || edit->position_serial > position->position_serial) ) position = edit;
         if( edit->size_serial && (!size || edit->size_serial > size->size_serial) ) size = edit;
@@ -6444,7 +6334,6 @@ uitree_widget_position_override(struct UITree const* tree, int32_t idx, uint64_t
         out->width = size->width; out->height = size->height;
         out->width_mode = out->height_mode = 0;
     }
-    if( position || size ) PA_INC(override_hits);
     return (position ? 1 : 0) | (size ? 2 : 0);
 }
 

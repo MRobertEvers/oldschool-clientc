@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "uitree_input.h"
-#include "perf_audit.h"
 
 #include "perf/torirs_perf.h"
 #include "uitree_inv_view.h"
@@ -840,8 +839,6 @@ frame_input_events(struct UITree const* tree, struct UITreeHost const* host,
                  * here because "root" means "walk start", not "parentless". */
                 UITree_NodeNativeChainPresent(
                     tree, host, tree->components[root].parent, -1, true));
-    g_pa_site = 1;
-    PA_INC(input_events_calls);
     *count = UITree_FrameReorder(tree, host, ctx.events, ctx.count, sizeof(*ctx.events),
                                 offsetof(struct FrameInputEvent, node_plus_one));
     return ctx.events;

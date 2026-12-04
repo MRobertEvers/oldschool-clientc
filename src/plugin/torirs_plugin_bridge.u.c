@@ -6837,7 +6837,6 @@ app_plugin_trace_find_all(
 
     assert(app);
     assert(role);
-    PA_INC(getenv_calls);
     if( !ToriTelemetry_DebugEnv("TORIRS_TRACE_PLUGIN_WORLD") )
         return;
     for( at = 0; at < seen_count; at++ )
@@ -7799,7 +7798,6 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
 {
     struct App* app = user;
     struct UITree* tree = app->tree;
-    PA_INC(widget_request_calls);
     if( r->kind == PLUGIN_WIDGET_RESET_OWNER )
     {
         UITree_WidgetResetOwner(tree, owner);
@@ -7837,8 +7835,6 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
     }
     if( r->kind==PLUGIN_WIDGET_FIND_ALL )
     {
-        PA_INC(find_all_calls);
-        uint64_t const pa_fa0 = PerfAudit_Now();
         /* A frame role spread over MEMBERS -- the four chat filters, the
          * fourteen side panels, the orb block's children -- answers them in
          * the role's own numbering: slot m IS member m, a member this frame
@@ -7853,7 +7849,6 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         {
             uint32_t missing=0;
             UITree_FrameBind(tree);
-            PA_ADD(find_all_iters, UITREE_FRAME_SLOT_NODES_MAX);
             for( int member=0; member<UITREE_FRAME_SLOT_NODES_MAX; ++member )
             {
                 int32_t node=UITree_FrameSlotMemberNode(tree,slot,member);
@@ -7865,12 +7860,10 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
             if( *r->count )
             {
                 app_plugin_trace_find_all(app,owner,r->name,*r->count,missing&((1u<<*r->count)-1));
-                PA_ADD(find_all_ns, PerfAudit_Now() - pa_fa0);
                 return *r->count>r->capacity ? TORIRS_CONTRACT_BUDGET_EXCEEDED : TORIRS_CONTRACT_OK;
             }
         }
         int32_t idx=app_plugin_role_node(app,r->name);
-        PA_ADD(find_all_ns, PerfAudit_Now() - pa_fa0);
         if( idx<0 ) return TORIRS_CONTRACT_UNAVAILABLE;
         *r->count=1;
         app_plugin_trace_find_all(app,owner,r->name,1,0);
@@ -8359,7 +8352,6 @@ app_plugin_frame_stamp_role(
     assert(tree);
     assert(next);
     assert(next_count);
-    PA_INC(frame_bind_stamp_calls);
     if( role_id == 0 || *next_count >= PLUGIN_FRAME_STAMP_MAX )
         return;
     node = UITree_RoleNode(tree, &app->ui_roles, role_id);

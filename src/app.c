@@ -15,7 +15,6 @@
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
 
-#include "perf_audit.h"
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
