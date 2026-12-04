@@ -324,6 +324,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_DEBUG_WIDGETS,
     RCFIELD_MEMORY_DEBUG_PRIMS,
     RCFIELD_MEMORY_MODEL_SCRATCH,
+    RCFIELD_MEMORY_WORKING_MAP,
     RCFIELD_ROLE_MATCH,
     /* [role:…] derive=<fact>[(<argument>)] -- rides UITreeRoleTable.fallback
      * instead of a match= chain. @see revconfig_parse_role_derive. */
@@ -1796,6 +1797,14 @@ struct RevConfigMemoryItem
      *  scale with it). The revision's own limit: the 2004 client projects into
      *  4096-entry arrays (Model.vertexScreenX), OldSchool needs 16384. */
     int model_scratch;
+    /** INI: working_map= -- the side, in tiles, of the square of world the
+     *  client builds and keeps around the player: the root scene a REBUILD
+     *  makes, and with it every per-tile table sized from the scene (terrain,
+     *  collision, the painter's and the minimap's tiles). 104 -- thirteen
+     *  zones, the player's zone and six on each side (RS_RebuildRegion_
+     *  SceneBaseX) -- is the only value accepted: it is what the server's
+     *  coordinates are relative to at every revision this client speaks. */
+    int working_map;
     uint8_t has_heap_mb;
     uint8_t has_heap_mb_webgl1;
     uint8_t has_heap_mb_min;
@@ -1813,6 +1822,7 @@ struct RevConfigMemoryItem
     uint8_t has_debug_widgets;
     uint8_t has_debug_prims;
     uint8_t has_model_scratch;
+    uint8_t has_working_map;
 };
 
 /* A revision has fourteen sidebar tabs at most so far; 32 leaves room without

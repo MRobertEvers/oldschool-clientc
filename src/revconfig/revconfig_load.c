@@ -355,6 +355,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_DEBUG_PRIMS;
         else if( strcmp(key, "model_scratch") == 0 )
             kind = RCFIELD_MEMORY_MODEL_SCRATCH;
+        else if( strcmp(key, "working_map") == 0 )
+            kind = RCFIELD_MEMORY_WORKING_MAP;
         else
             TORIRS_ERR("revconfig: [memory] has no key '%s'\n", key);
         if( kind != RCFIELD_NONE )

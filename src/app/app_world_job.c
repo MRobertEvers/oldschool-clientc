@@ -97,7 +97,14 @@ static struct AppWorldStuck g_world_stuck;
 #define APP_WORLD_SWAP_DEADLINE_US 3000000u
 
 /* The scene side a root rebuild builds (the packet task passes the same). */
-#define APP_WORLD_JOB_SCENE_SIZE 104
+/* The REBUILD's scene: the revision's [memory] working_map. */
+static int
+app_world_job_scene_size(struct App const* app)
+{
+    assert(app);
+    assert(app->revconfig_profile.memory.working_map > 0);
+    return app->revconfig_profile.memory.working_map;
+}
 
 static uint64_t
 app_runner_clock(void* ud)
@@ -489,21 +496,21 @@ _Static_assert(APP_WORLD_STAGE_VIEW >= WORLDVIEW_MAX, "the staging pools belong 
  * builds in place as a scene too dense for two would have to
  * (WorldRebuildJob::stage_crowded).
  */
-#define APP_WORLD_STAGE_HEADROOM (APP_WORLD_JOB_SCENE_SIZE * APP_WORLD_JOB_SCENE_SIZE + 4096)
 
 /* TORIRS_WORLD_JOB_STAGE_HEADROOM=<slots> overrides it: the headless way to
  * make a scene "too dense for two" and run the in-place fallback. */
 static int
-app_world_stage_headroom(void)
+app_world_stage_headroom(struct App const* app)
 {
-    static long headroom = -1;
+    static long overridden = -2;
+    int const side = app_world_job_scene_size(app);
 
-    if( headroom < 0 )
+    if( overridden == -2 )
     {
         char const* value = getenv("TORIRS_WORLD_JOB_STAGE_HEADROOM");
-        headroom = value && value[0] ? strtol(value, NULL, 0) : APP_WORLD_STAGE_HEADROOM;
+        overridden = value && value[0] ? strtol(value, NULL, 0) : -1;
     }
-    return (int)headroom;
+    return overridden >= 0 ? (int)overridden : side * side + 4096;
 }
 
 /*
@@ -662,7 +669,7 @@ app_world_stage_expect_fits(
     assert(app);
     if( !ToriDraw_SceneBatchStagingSupported(app->scene) || estimate <= 0 )
         return 0;
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
         app_world_stage_element_limit() )
         return 0;
     return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
@@ -736,7 +743,7 @@ app_world_stage_would_fit(struct App* app)
     replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
     known = job->have_zones || job->zone_x < 0 ? 0 : app_world_size_known(job->zone_x, job->zone_z);
     estimate = known > replaced ? known : replaced;
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
         app_world_stage_element_limit() )
         return 0;
     return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
@@ -767,7 +774,7 @@ app_world_stage_crowded(struct App* app)
 {
     assert(app);
     return app_world_stage_element_limit() - ToriDraw_SceneElementLiveCount(app->scene) <
-           app_world_stage_headroom();
+           app_world_stage_headroom(app);
 }
 
 /*
@@ -1062,7 +1069,9 @@ app_wr_timeline(struct TaskWorker_Threaded_WorldRebuild* self)
 /* The window the REBUILD names, as both implementations' shared gather and
  * build take it (taskworker_world_rebuild_work.c). Borrows the job's arrays. */
 static struct TaskWorker_WorldRebuildWindow
-app_world_rebuild_window(struct WorldRebuildJob const* job)
+app_world_rebuild_window(
+    struct App const* app,
+    struct WorldRebuildJob const* job)
 {
     struct TaskWorker_WorldRebuildWindow window;
 
@@ -1070,7 +1079,7 @@ app_world_rebuild_window(struct WorldRebuildJob const* job)
     window.kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
     window.zone_x = job->zone_x;
     window.zone_z = job->zone_z;
-    window.scene_size = APP_WORLD_JOB_SCENE_SIZE;
+    window.scene_size = app_world_job_scene_size(app);
     window.chunks = job->chunks;
     window.chunk_count = job->chunk_count;
     window.zones = job->have_zones ? job->zones : NULL;
@@ -1095,7 +1104,7 @@ app_world_rebuild_start(struct App* app)
     st->kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
     st->zone_x = job->zone_x;
     st->zone_z = job->zone_z;
-    st->scene_size = APP_WORLD_JOB_SCENE_SIZE;
+    st->scene_size = app_world_job_scene_size(app);
     st->chunk_count = job->chunk_count;
     memcpy(st->chunks, job->chunks, (size_t)job->chunk_count * 2 * sizeof(int32_t));
     if( job->have_zones )
@@ -1421,7 +1430,7 @@ app_world_rebuild_stage_open(struct App* app)
     /* The window the worker's build reset its World to (asserted against the
      * scene part when it is read). */
     if( job->zone_x >= 0 || job->have_zones )
-        World_ResetScene(job->stage_world, job->zone_x, job->zone_z, APP_WORLD_JOB_SCENE_SIZE);
+        World_ResetScene(job->stage_world, job->zone_x, job->zone_z, app_world_job_scene_size(app));
     else
         World_ResetSceneChunkList(job->stage_world, job->chunks, job->chunk_count);
     WorldPaint_Reset(job->stage_builder->paint);
@@ -1452,11 +1461,11 @@ app_world_rebuild_stage_fits(
         job->zone_z,
         ToriDraw_SceneElementLiveCount(app->scene),
         estimate,
-        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
                 app_world_stage_element_limit()
             ? 1
             : 0);
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
         app_world_stage_element_limit() )
     {
         if( WorldBuilder_TimingOn() )
@@ -1473,7 +1482,7 @@ app_world_rebuild_stage_fits(
             job->zone_z,
             ToriDraw_SceneElementLiveCount(app->scene),
             estimate,
-            app_world_stage_headroom(),
+            app_world_stage_headroom(app),
             app_world_stage_element_limit());
         return 0;
     }
@@ -2308,11 +2317,11 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
         job->zone_z,
         ToriDraw_SceneElementLiveCount(app->scene),
         estimate,
-        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
                 app_world_stage_element_limit()
             ? 1
             : 0);
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom() >
+    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
         app_world_stage_element_limit() )
     {
         TORIRS_LOG(
@@ -2322,7 +2331,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
             job->zone_z,
             ToriDraw_SceneElementLiveCount(app->scene),
             estimate,
-            app_world_stage_headroom(),
+            app_world_stage_headroom(app),
             app_world_stage_element_limit());
         app_world_job_mark_crowded(app);
         return;
@@ -2366,7 +2375,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
     job->trim_held = 1;
 
     {
-        struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(job);
+        struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(app, job);
 
         TaskWorker_WorldRebuild_BuildBegin(job->stage_builder, &window);
     }
@@ -2393,7 +2402,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 static struct ToriRS_Task*
 app_world_job_inline_gather(struct App* app)
 {
-    struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(&app->world_job);
+    struct TaskWorker_WorldRebuildWindow const window = app_world_rebuild_window(app, &app->world_job);
 
     return TaskWorker_WorldRebuild_Gather(app->provider, app->background_runner.queue, &window, &app->world_job.report, NULL);
 }
@@ -2915,7 +2924,7 @@ app_world_job_commit(struct App* app)
             job->chunk_count,
             job->zone_x,
             job->zone_z,
-            APP_WORLD_JOB_SCENE_SIZE,
+            app_world_job_scene_size(app),
             job->have_zones ? job->zones : NULL);
     }
     t_swapped = TaskRunner_Now(&app->background_runner);

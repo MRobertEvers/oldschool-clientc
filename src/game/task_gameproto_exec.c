@@ -386,7 +386,7 @@ Task_GameProtoExec_Run(
         App_ViewRebuildBegin(app, &self->rebuild, WORLDVIEW_ROOT, ToriRS_TaskOwner(&self->task));
         PT_TASK_AWAITSELF_IF(CreateTask_WorldGather(
             app->provider, rebuild_view(self)->builder, app->frame_runner.queue, self->chunks,
-            self->chunk_count, self->zone_x, self->zone_z, 104,
+            self->chunk_count, self->zone_x, self->zone_z, app->revconfig_profile.memory.working_map,
             self->packet._map_rebuild.zones, &self->gather_report));
         if( rebuild_session_ended(self, 1) )
             PT_EXIT(&self->pt);
@@ -414,7 +414,7 @@ Task_GameProtoExec_Run(
         App_WorldDrainEntityRemovedFor(app, rebuild_view(self)->world);
         WorldLoad_Build(
             rebuild_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
-            self->zone_z, 104, self->packet._map_rebuild.zones);
+            self->zone_z, app->revconfig_profile.memory.working_map, self->packet._map_rebuild.zones);
         WorldLoad_ReportTiming(&self->gather_report);
         /* The build replaced the scene synchronously (no frame renders in
          * between): relocate the kept entities before any later packet or

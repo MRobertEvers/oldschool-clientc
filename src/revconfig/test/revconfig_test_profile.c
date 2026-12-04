@@ -90,7 +90,8 @@ test_profile(void)
             "debug=1\n"
             "debug_widgets=256\n"
             "debug_prims=2048\n"
-            "model_scratch=4096\n");
+            "model_scratch=4096\n"
+            "working_map=104\n");
         /* A second source -- the manifest's [revconfig:memory] -- moves one. */
         merge_ini(&profile, "[memory]\nheap_mb=256\n");
         TEST_ASSERT(profile.memory.heap_mb == 256, "memory heap_mb, later source wins");
@@ -110,6 +111,7 @@ test_profile(void)
         TEST_ASSERT(profile.memory.debug_widgets == 256, "memory debug_widgets");
         TEST_ASSERT(profile.memory.debug_prims == 2048, "memory debug_prims");
         TEST_ASSERT(profile.memory.model_scratch == 4096, "memory model_scratch");
+        TEST_ASSERT(profile.memory.working_map == 104, "memory working_map");
         TEST_ASSERT(
             profile.memory.has_heap_mb && profile.memory.has_heap_mb_webgl1 &&
                 profile.memory.has_heap_mb_min && profile.memory.has_worker_heap_mb &&

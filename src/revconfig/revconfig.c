@@ -1020,6 +1020,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_DEBUG_PRIMS";
     case RCFIELD_MEMORY_MODEL_SCRATCH:
         return "RCFIELD_MEMORY_MODEL_SCRATCH";
+    case RCFIELD_MEMORY_WORKING_MAP:
+        return "RCFIELD_MEMORY_WORKING_MAP";
     case RCFIELD_CAMERA_WHEEL_STEP:
         return "RCFIELD_CAMERA_WHEEL_STEP";
     case RCFIELD_CAMERA_ZOOM_CLOSEST:
@@ -2240,6 +2242,19 @@ revconfig_item_apply_memory_field(
         }
         else
             TORIRS_ERR("revconfig: [memory] model_scratch must be 2048, 4096, 8192 or 16384, got '%s'\n", value);
+    }
+    else if( kind == RCFIELD_MEMORY_WORKING_MAP )
+    {
+        if( strcmp(value, "104") == 0 )
+        {
+            memory->working_map = 104;
+            memory->has_working_map = 1;
+        }
+        else
+            TORIRS_ERR(
+                "revconfig: [memory] working_map must be 104 (thirteen zones, what a REBUILD's "
+                "coordinates are relative to), got '%s'\n",
+                value);
     }
 }
 

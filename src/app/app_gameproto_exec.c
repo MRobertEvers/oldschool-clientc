@@ -443,7 +443,7 @@ zone_effect_on_scene(
     void const* payload,
     struct ZoneAt const* at)
 {
-    int const size = app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+    int const size = app->world->_scene_size > 0 ? app->world->_scene_size : app->revconfig_profile.memory.working_map;
     int const bx = RS_SceneFrame_PlaceWireX(frame, at->base_x);
     int const bz = RS_SceneFrame_PlaceWireZ(frame, at->base_z);
     int pos = 0;
@@ -528,7 +528,7 @@ zone_exec_or_hold(
      */
     if( window && !hold )
     {
-        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : app->revconfig_profile.memory.working_map;
         int on_scene;
 
         if( zone_packet_is_effect(name) )
@@ -591,7 +591,7 @@ App_GameProto_ApplyHeldZoneOp(
     {
         struct RS_SceneFrame const frame = zone_frame(app, view);
 
-        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : 104;
+        int const size = app->world && app->world->_scene_size > 0 ? app->world->_scene_size : app->revconfig_profile.memory.working_map;
 
         at.base_x = RS_SceneFrame_AbsToWireX(&frame, base_x);
         at.base_z = RS_SceneFrame_AbsToWireZ(&frame, base_z);
