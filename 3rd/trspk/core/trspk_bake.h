@@ -366,6 +366,10 @@ struct TRSPK_BakeBackend
     /* Optional, profiling only: a capture's summary, a JSON object, for the
      * black box or the log (NULL: nowhere). */
     void (*report)(void* ctx, char const* kind, char const* json);
+    /* Optional, profiling only: is the profile on (the host's telemetry
+     * source), asked once a frame and handed the hooks and clock reads the
+     * profile made since it was last asked (NULL: always on). */
+    bool (*prof_on)(void* ctx, uint32_t hooks, uint32_t clock_reads);
     /* Optional, THE GPU POOL (both or neither): make a GPU buffer of
      * `vertices` x caps.vertex_bytes -- an arena (`arena`) or a static-group
      * page -- contents undefined; 0 when the GPU refused (the back end

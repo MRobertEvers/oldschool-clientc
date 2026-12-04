@@ -25,6 +25,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
 /* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
  * es3_report_line form, through the module). */
 #define es3_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
@@ -1934,7 +1935,7 @@ es3_bake_report(
     char const* json)
 {
     (void)ctx;
-    es3_report_line("es3_world: %s %s", kind, json);
+    TORI_TELEM_LINE(BAKE_PROFILE, "es3_world: %s %s\n", kind, json);
 }
 
 /* The world vertex's attributes as this lane specifies them
@@ -1969,6 +1970,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.stage_release = es3_bake_stage_release;
     backend.world_whole = es3_bake_world_whole;
     backend.report = es3_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
     caps.arena_pages = ES3_ARENA_PAGES;

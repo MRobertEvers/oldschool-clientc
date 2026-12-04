@@ -24,6 +24,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
 /* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
  * es2_report_line form, through the module). */
 #define es2_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
@@ -2015,9 +2016,8 @@ es2_bake_report(
     char const* kind,
     char const* json)
 {
-    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
-    if( renderer->rebuild_log )
-        es2_telem_line("es2_world: %s %s", kind, json);
+    (void)ctx;
+    TORI_TELEM_LINE(BAKE_PROFILE, "es2_world: %s %s\n", kind, json);
 }
 
 /* What changes the scheduler's plan on this lane: the depth path draws from
@@ -2094,6 +2094,7 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.stage_release = es2_bake_stage_release;
     backend.world_whole = es2_bake_world_whole;
     backend.report = es2_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.buffer_create = es2_bake_buffer_create;
     backend.buffer_delete = es2_bake_buffer_delete;
     memset(&caps, 0, sizeof(caps));

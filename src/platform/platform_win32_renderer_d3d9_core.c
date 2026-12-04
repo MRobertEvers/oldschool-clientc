@@ -16,6 +16,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
 #include "engine/boot_bar.h"
@@ -6984,7 +6985,7 @@ d3d9_bake_report(
     char const* json)
 {
     (void)ctx;
-    TORIRS_REPORT("d3d9_world: %s %s\n", kind, json);
+    TORI_TELEM_LINE(BAKE_PROFILE, "d3d9_world: %s %s\n", kind, json);
 }
 
 /* D3D9 locks a page of the buffer at a time: an upload into the drawn side
@@ -7005,6 +7006,7 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     backend.stage_prepared = d3d9_bake_stage_prepared;
     backend.stage_release = d3d9_bake_stage_release;
     backend.report = d3d9_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
     caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);

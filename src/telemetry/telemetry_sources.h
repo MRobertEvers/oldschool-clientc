@@ -35,13 +35,19 @@
 
 /*
  * The profiling builds' sources are on by default in the build that compiles
- * their mechanism in (make MEMCPY_PROFILE=1, HELPER_PROFILE=1): such a build
+ * their mechanism in (make BAKE_PROFILING=1, MEMCPY_PROFILE=1,
+ * HELPER_PROFILE=1): such a build
  * exists to print them. Elsewhere the row is there and nothing feeds it.
  */
 #if defined(TORIRS_MEMCPY_PROFILE)
 #define TORI_TELEM_MEMCPY_PROFILE_DEFAULT (TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID)
 #else
 #define TORI_TELEM_MEMCPY_PROFILE_DEFAULT 0
+#endif
+#if TORIRS_BAKE_PROFILING
+#define TORI_TELEM_BAKE_PROFILE_DEFAULT TORI_TELEM_P_ALL
+#else
+#define TORI_TELEM_BAKE_PROFILE_DEFAULT 0
 #endif
 #if defined(TORIRS_HELPER_PROFILE)
 #define TORI_TELEM_HELPER_PROFILE_DEFAULT (TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID)
@@ -68,7 +74,7 @@
     X(WORLD_WATCH,     "world_watch",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(WORLD_STUCK,     "world_stuck",     WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(MEM,             "mem",             WATCHDOG, TORI_TELEM_P_ALL,     TORI_TELEM_P_ALL,     TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
-    X(BAKE_PROFILE,    "bake_profile",    SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_WEB)    \
+    X(BAKE_PROFILE,    "bake_profile",    SCOPE,    TORI_TELEM_P_ALL,     TORI_TELEM_BAKE_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR | TORI_TELEM_SINK_WEB) \
     X(CS2_PROFILE,     "cs2_profile",     SCOPE,    TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(CS2_JIT_STATS,   "cs2_jit_stats",   COUNTER,  TORI_TELEM_P_ALL,     0,                    TORI_TELEM_SINK_STDERR) \
     X(MEMCPY_PROFILE,  "memcpy_profile",  COUNTER,  TORI_TELEM_P_NATIVE | TORI_TELEM_P_ANDROID, TORI_TELEM_MEMCPY_PROFILE_DEFAULT, TORI_TELEM_SINK_STDERR) \

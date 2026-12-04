@@ -284,6 +284,19 @@ ToriTelemetry_Hook(enum ToriTelemetrySource src)
     g_tori_telem_meter[src].hooks++;
 }
 
+/** Hooks and clock reads a source's mechanism counted itself, where it
+ *  cannot reach the meter (3rd/trspk's bake profile: the host hands them in
+ *  once a frame). */
+static inline void
+ToriTelemetry_Meter(
+    enum ToriTelemetrySource src,
+    uint64_t hooks,
+    uint64_t clock_reads)
+{
+    g_tori_telem_meter[src].hooks += hooks;
+    g_tori_telem_meter[src].clock_reads += clock_reads;
+}
+
 /** The start of a timed span: the clock when `src` is on, 0 when it is
  *  off (and ToriTelemetry_Since then returns 0 without reading it). */
 static inline uint64_t
@@ -448,6 +461,17 @@ static inline void
 ToriTelemetry_Hook(enum ToriTelemetrySource src)
 {
     (void)src;
+}
+
+static inline void
+ToriTelemetry_Meter(
+    enum ToriTelemetrySource src,
+    uint64_t hooks,
+    uint64_t clock_reads)
+{
+    (void)src;
+    (void)hooks;
+    (void)clock_reads;
 }
 
 static inline int

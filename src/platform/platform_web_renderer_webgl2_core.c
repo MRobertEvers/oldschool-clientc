@@ -25,6 +25,7 @@
  */
 
 #include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
 /* A line of telemetry's rebuild_timing source, in a rebuild_log block (the
  * es3_report_line form, through the module). */
 #define es3_telem_line(fmt, ...) TORI_TELEM_LINE(REBUILD_TIMING, fmt "\n", __VA_ARGS__)
@@ -2117,7 +2118,7 @@ es3_bake_report(
     char const* json)
 {
     struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    TORI_TELEM_EVENT(WEB_EVENTS, kind, "%s", json);
+    TORI_TELEM_EVENT(BAKE_PROFILE, kind, "%s", json);
     if( renderer->rebuild_log )
         es3_telem_line("es3_world: %s %s", kind, json);
 }
@@ -2224,6 +2225,7 @@ es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
     backend.stage_release = es3_bake_stage_release;
     backend.world_whole = es3_bake_world_whole;
     backend.report = es3_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.gpu_lag = TRSPK_BAKE_PROF_HOOK(es3_bake_gpu_lag);
     backend.device = TRSPK_BAKE_PROF_HOOK(es3_bake_device);
     backend.buffer_create = es3_bake_buffer_create;

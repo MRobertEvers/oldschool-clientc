@@ -15,6 +15,42 @@
 
 static int g_failures;
 
+#if TORIRS_BAKE_PROFILING
+/* The bake profile's reports, in order, every test's: what a renderer would
+ * say (kind, then the JSON), checked against the golden at the end. */
+static char g_reports[1u << 20];
+static size_t g_reports_len;
+/* The host's bake_profile bit (backend.prof_on), and what it was handed. */
+static bool g_prof_off;
+static uint64_t g_prof_hooks;
+static uint64_t g_prof_clock_reads;
+
+static bool
+fake_prof_on(
+    void* ctx,
+    uint32_t hooks,
+    uint32_t clock_reads)
+{
+    (void)ctx;
+    g_prof_hooks += hooks;
+    g_prof_clock_reads += clock_reads;
+    return !g_prof_off;
+}
+
+static void
+fake_report(
+    void* ctx,
+    char const* kind,
+    char const* json)
+{
+    int n;
+    (void)ctx;
+    n = snprintf(g_reports + g_reports_len, sizeof(g_reports) - g_reports_len, "%s %s\n", kind, json);
+    assert(n > 0 && g_reports_len + (size_t)n < sizeof(g_reports));
+    g_reports_len += (size_t)n;
+}
+#endif
+
 #define CHECK(cond, ...)                                                                           \
     do                                                                                             \
     {                                                                                              \
@@ -293,6 +329,10 @@ fake_init_with(
     backend.stage_prepared = fake_stage_prepared;
     backend.stage_release = fake_stage_release;
     backend.world_whole = fake_world_whole;
+#if TORIRS_BAKE_PROFILING
+    backend.report = fake_report;
+    backend.prof_on = fake_prof_on;
+#endif
     if( pooled )
     {
         backend.buffer_create = fake_buffer_create;
@@ -1990,6 +2030,57 @@ main(void)
     test_device_cap_decides_staging();
     test_paged_release();
     test_prep_budget_per_lane();
+#if TORIRS_BAKE_PROFILING
+    {
+        /* The reports against the ones the profile made before it was the
+         * telemetry source bake_profile (render/test/trspk_bake_profile_golden.txt).
+         * TRSPK_BAKE_PROFILE_GOLDEN_OUT=<path> writes them instead. */
+        char const* out = getenv("TRSPK_BAKE_PROFILE_GOLDEN_OUT");
+        printf("TEST: a profiling build's reports are the pre-port ones, byte for byte (%zu bytes)\n", g_reports_len);
+        if( out )
+        {
+            FILE* f = fopen(out, "wb");
+            assert(f);
+            fwrite(g_reports, 1, g_reports_len, f);
+            fclose(f);
+        }
+        else
+        {
+            static char golden[1u << 20];
+            FILE* f = fopen("render/test/trspk_bake_profile_golden.txt", "rb");
+            size_t n;
+            CHECK(f != NULL, "no golden");
+            n = f ? fread(golden, 1, sizeof(golden), f) : 0u;
+            if( f )
+                fclose(f);
+            CHECK(g_reports_len > 0u, "no report was made");
+            CHECK(n == g_reports_len && memcmp(golden, g_reports, n) == 0,
+                "the reports differ from the golden (%zu bytes, golden %zu)", g_reports_len, n);
+        }
+        printf("TEST: the host's meter is handed the profile's hooks and clock reads; off, nothing is "
+               "recorded or reported\n");
+        CHECK(g_prof_hooks > 0u && g_prof_clock_reads > 0u, "handed %llu hooks, %llu clock reads",
+            (unsigned long long)g_prof_hooks, (unsigned long long)g_prof_clock_reads);
+        {
+            /* A test that reports when on (the determinism run's two
+             * builds), run off twice -- the first ask off still hands over
+             * what the last frame on counted -- then on again. */
+            size_t before = g_reports_len;
+            test_determinism();
+            CHECK(g_reports_len > before, "the determinism run reports when on");
+            g_prof_off = true;
+            before = g_reports_len;
+            test_determinism();
+            g_prof_hooks = 0u;
+            g_prof_clock_reads = 0u;
+            test_determinism();
+            CHECK(g_reports_len == before, "%zu bytes reported while off", g_reports_len - before);
+            CHECK(g_prof_hooks == 0u && g_prof_clock_reads == 0u, "%llu hooks, %llu clock reads while off",
+                (unsigned long long)g_prof_hooks, (unsigned long long)g_prof_clock_reads);
+            g_prof_off = false;
+        }
+    }
+#endif
     if( g_failures )
     {
         printf("trspk_bake_test: %d FAILED\n", g_failures);

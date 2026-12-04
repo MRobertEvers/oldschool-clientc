@@ -53,6 +53,7 @@
  * upload and the draw.
  */
 #include "telemetry/telemetry.h"
+#include "render/trspk_bake_telemetry.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_toridraw.h"
@@ -3915,7 +3916,7 @@ gl3_bake_report(
     char const* json)
 {
     (void)ctx;
-    TORIRS_REPORT("gl3_world: %s %s\n", kind, json);
+    TORI_TELEM_LINE(BAKE_PROFILE, "gl3_world: %s %s\n", kind, json);
 }
 
 /* A desktop GL driver takes a ranged glBufferSubData into a buffer in use
@@ -3966,6 +3967,7 @@ gl3_bake_init(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     backend.device = TRSPK_BAKE_PROF_HOOK(gl3_bake_device);
     backend.stage_release = gl3_bake_stage_release;
     backend.report = gl3_bake_report;
+    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = true;
     caps.vertex_bytes = renderer->vertex_size;

@@ -77,6 +77,11 @@ struct TRSPK_BakeProfSummary
 
 static struct
 {
+    /* The host's bake_profile bit, read once a frame (trspk_bake_prof_ask). */
+    bool on;
+    /* What the profile did since the host last asked: its self-meter. */
+    uint32_t hooks;
+    uint32_t clock_reads;
     bool open;
     uint32_t tail; /* frames left after "baked", 0 while not baked */
     uint64_t start_us;
@@ -100,17 +105,41 @@ trspk_bake_prof_summary(void)
     return &g_trspk_bake_prof.captures[(g_trspk_bake_prof.capture_count - 1u) % TRSPK_BAKE_PROF_MAX_CAPTURES];
 }
 
+/* Ask the host whether the profile is on, handing it the hooks and clock
+ * reads since the last ask. Turned off, an open capture is dropped: it would
+ * close on frames it never saw. */
+static void
+trspk_bake_prof_ask(struct TRSPK_Bake* bake)
+{
+    bool const on = bake->backend.prof_on
+                        ? bake->backend.prof_on(bake->backend.ctx, g_trspk_bake_prof.hooks, g_trspk_bake_prof.clock_reads)
+                        : true;
+    g_trspk_bake_prof.hooks = 0u;
+    g_trspk_bake_prof.clock_reads = 0u;
+    if( !on && g_trspk_bake_prof.open )
+    {
+        g_trspk_bake_prof.open = false;
+        g_trspk_bake_prof.tail = 0u;
+    }
+    g_trspk_bake_prof.on = on;
+}
+
 void
 trspk_bake_prof_attach(struct TRSPK_Bake* bake)
 {
+    assert(bake);
     g_trspk_bake_prof.bake = bake;
+    trspk_bake_prof_ask(bake);
 }
 
 uint64_t
 trspk_bake_prof_clock(void)
 {
     struct TRSPK_Bake const* bake = g_trspk_bake_prof.bake;
-    return bake ? bake->backend.now_us(bake->backend.ctx) : 0u;
+    if( !g_trspk_bake_prof.on || !bake )
+        return 0u;
+    g_trspk_bake_prof.clock_reads++;
+    return bake->backend.now_us(bake->backend.ctx);
 }
 
 void
@@ -120,9 +149,13 @@ trspk_bake_prof_add(
     uint32_t count,
     uint64_t bytes)
 {
-    uint64_t const now = trspk_bake_prof_clock();
+    uint64_t now;
     struct TRSPK_BakeProfRow* row = &g_trspk_bake_prof.current;
     assert(phase < TRSPK_BAKE_PROF_PHASE_COUNT);
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
+    now = trspk_bake_prof_clock();
     row->phase_us[phase] += (uint32_t)(now > t0 ? now - t0 : 0u);
     row->phase_n[phase] += count;
     row->phase_bytes[phase] += (uint32_t)bytes;
@@ -134,12 +167,18 @@ trspk_bake_prof_count(
     uint32_t n)
 {
     assert(phase < TRSPK_BAKE_PROF_PHASE_COUNT);
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
     g_trspk_bake_prof.current.phase_n[phase] += n;
 }
 
 void
 trspk_bake_prof_budget(uint64_t budget_us)
 {
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
     g_trspk_bake_prof.current.budget_us = (uint32_t)budget_us;
 }
 
@@ -152,6 +191,11 @@ trspk_bake_prof_rendered(
     struct TRSPK_BakeProfRow* row = &g_trspk_bake_prof.current;
     assert(bake);
     g_trspk_bake_prof.bake = bake;
+    /* Once a frame: is the source on, and the meter's counts so far. */
+    trspk_bake_prof_ask(bake);
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
     now = trspk_bake_prof_clock();
     row->render_us = (uint32_t)(now > render_start_us ? now - render_start_us : 0u);
     row->interval_us = g_trspk_bake_prof.last_render_start_us && render_start_us > g_trspk_bake_prof.last_render_start_us
@@ -264,6 +308,9 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
 {
     struct TRSPK_BakeProfRow* row = &g_trspk_bake_prof.current;
     assert(bake);
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
     if( g_trspk_bake_prof.open )
     {
         struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
@@ -345,6 +392,9 @@ trspk_bake_prof_event(
     assert(bake);
     assert(kind);
     g_trspk_bake_prof.bake = bake;
+    if( !g_trspk_bake_prof.on )
+        return;
+    g_trspk_bake_prof.hooks++;
     now = trspk_bake_prof_clock();
     opens = strcmp(kind, "stage_begin") == 0 || strcmp(kind, "swap") == 0 || strcmp(kind, "end") == 0;
     if( !g_trspk_bake_prof.open && opens )
@@ -489,8 +539,9 @@ trspk_bake_prof_pool(struct TRSPK_Bake* bake)
     struct TRSPK_BakePool const* pool;
     char json[384];
     assert(bake);
-    if( !bake->backend.report )
+    if( !g_trspk_bake_prof.on || !bake->backend.report )
         return;
+    g_trspk_bake_prof.hooks++;
     pool = &bake->pool;
     snprintf(
         json,

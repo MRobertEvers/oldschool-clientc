@@ -76,7 +76,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 14 WORLD_WATCH | `world_watch` | watchdog | N A W | N A W | stderr, web | -- | The black-world / black-frame watches' REPORT (row 15): the `BLACK` lines and `gpu_frame_black`. |
 | 15 WORLD_STUCK | `world_stuck` | watchdog | N A W | N A W | stderr, web | -- | The stuck-world watchdog's REPORT (row 16): `world_stuck:` lines and the `world_stuck` event. |
 | 16 MEM | `mem` | watchdog | N A W | N A W | stderr, web | TORIRS_MEM_STATS (level) | ToriMem's big-block lines and `big_block` / `cpu_storage` events; at a level the exit dump, `trspk: ... holds` and the chrome usage lines (row 17). |
-| 17 BAKE_PROFILE | `bake_profile` | scope | N A W | -- | web | -- | `make BAKE_PROFILING=1` builds (row 18): compile-time only. |
+| 17 BAKE_PROFILE | `bake_profile` | scope | N A W | in a `make BAKE_PROFILING=1` build | stderr natively, web | -- | The bake scheduler's per-frame account of a world build (3rd/trspk/core/trspk_bake_profiling.h): natively a `<lane>_world: bake_profile {...}` / `bake_pool` line per capture, on the web the black box's `bake_profile` / `bake_pool` events and `Module._torirs_bake_profile_json()`. A build of its own (below); off, no clock is read and nothing is recorded. |
 | 18 CS2_PROFILE | `cs2_profile` | scope | N A W | -- | stderr | TORIRS_CS2_PROFILE | `make CS2VM2_PROFILING=1` builds' script profile (row 19). |
 | 19 CS2_JIT_STATS | `cs2_jit_stats` | counter | N A W | -- | stderr | TORIRS_CS2_JIT_STATS | The JIT cache's `cs2jit:` line and timers (row 20). |
 | 20 MEMCPY_PROFILE | `memcpy_profile` | counter | N A | in a `make MEMCPY_PROFILE=1` build | stderr | -- | Who calls memcpy, by call site and bytes, every 600 frames: `memcpy_profile:` lines (src/perf/memcpy_profile.h). A build of its own (below); off, no copy is recorded. |
@@ -291,14 +291,13 @@ Listed with the reason, for the owner to decide:
   The replay digest and checkpoint traces (TORIRS_REPLAY_*), the memtrace
   build's parameters, and the server and tool processes' own traces are not
   telemetry and were left alone.
-- **BAKE_PROFILING** (next).
 - **CS2VM2_PROFILING's counting and TASK_PROFILING's clocks.** Compile-time
   builds whose switches are already the module's sources (`cs2_profile`,
   `task_profile`); their counting is the build's.
 
 ## Profiling builds
 
-Two sources exist only in a build of their own, because their mechanism
+Three sources exist only in a build of their own, because their mechanism
 cannot be a runtime switch at an acceptable cost; inside that build the
 source's bit, the self-meter and the one output path are the module's (on by
 default there; `TORIRS_TELEMETRY_OFF=<name>` silences one, the master all),
@@ -307,11 +306,14 @@ their lines are byte for byte what they printed before the port, and with
 
 | build | source | why it stays a build | inside it |
 | --- | --- | --- | --- |
+| `BAKE_PROFILING=1` | `bake_profile` | A clock read around every record baked (17,885 on the osrs243 login build, ~19,500 in Varrock) and every upload, ~380 KB of capture rows (4,096 x 92 B), a web export: the owner's rule (profiling compiled out, one line a site) over a branch per record in every build. | 3rd/trspk cannot include the module: the host's `backend.prof_on` (src/render/trspk_bake_telemetry.h), asked once a frame, says whether the source is on and hands the meter the hooks and clock reads the profile counted; `backend.report` is the source's line (natively) or event (web). Off: no clock read, nothing recorded, an open capture dropped. |
 | `MEMCPY_PROFILE=1` (Android) | `memcpy_profile` | It is `-Wl,--wrap=memcpy`: every copy in the client goes through it. | The note tests the source's bit and counts a hook; the 600-frame dump is `TORI_TELEM_LINE`. |
 | `HELPER_PROFILE=1` (armeabi-v7a) | `helper_profile` | It replaces the run-time library's divide helpers and strcmp (perf/helper_profile_arm.S, assembled and linked by the makefile). | As above; nothing on its path divides or compares strings. |
 
 `make -C src test-memcpy-profile` checks the memcpy and helper lines against
-the pre-port output (perf/test/memcpy_profile_golden.txt).
+the pre-port output (perf/test/memcpy_profile_golden.txt). `make -C src
+test-trspk-bake-profile` runs the bake scheduler's tests in a profiling build
+and checks the reports against the pre-port ones.
 
 ## Gates
 

@@ -199,10 +199,12 @@ endif
 # frame, the uploads into the drawn and the staged buffer, the draw, the
 # poses held back, GPU lag by fence (WebGL2), the renderer string and the
 # world vertex's attribute formats (3rd/trspk/core/trspk_bake_profiling.h).
-# The page reads it with
-# Module._torirs_bake_profile_json() and the black box gets a `bake_profile`
-# event per rebuild. Off by default, where every hook is an empty inline. It
-# changes CFLAGS for every unit, so it owns its object directory suffix.
+# It is the telemetry source bake_profile (docs/TELEMETRY.md), on by default
+# in this build: natively a `<lane>_world: bake_profile {...}` line per
+# rebuild, on the web a `bake_profile` event in the black box, and the page
+# reads Module._torirs_bake_profile_json(). Off by default, where every hook is
+# an empty inline; it needs TELEMETRY=1. It changes CFLAGS for every unit, so
+# it owns its object directory suffix.
 BAKE_PROFILING ?= 0
 BAKE_PROFILING_SUFFIX =
 ifeq ($(BAKE_PROFILING),1)
@@ -247,9 +249,9 @@ endif
 ifeq ($(HELPER_PROFILE),1)
 CALLSITE_PROFILE_SUFFIX := $(CALLSITE_PROFILE_SUFFIX)_helperprof
 endif
-ifneq ($(filter 1,$(MEMCPY_PROFILE) $(HELPER_PROFILE)),)
+ifneq ($(filter 1,$(MEMCPY_PROFILE) $(HELPER_PROFILE) $(BAKE_PROFILING)),)
 ifeq ($(TELEMETRY),0)
-$(error MEMCPY_PROFILE and HELPER_PROFILE are telemetry sources: they need TELEMETRY=1)
+$(error BAKE_PROFILING, MEMCPY_PROFILE and HELPER_PROFILE are telemetry sources: they need TELEMETRY=1)
 endif
 endif
 ifneq ($(filter 1,$(MEMCPY_PROFILE) $(HELPER_PROFILE)),)
@@ -7231,6 +7233,16 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
+
+# The same tests in a BAKE_PROFILING build (the telemetry source bake_profile):
+# its reports, every test's, byte for byte against the ones the profile made
+# before the port (render/test/trspk_bake_profile_golden.txt).
+.PHONY: test-trspk-bake-profile
+test-trspk-bake-profile: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_BAKE_PROFILING=1 -o $(OBJ_DIR)/trspk_bake_profile_test $(TORIMEM_SRCS) \
+		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/trspk_bake_profile_test
 
 test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \

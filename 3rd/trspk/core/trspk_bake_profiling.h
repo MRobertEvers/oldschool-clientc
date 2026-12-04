@@ -32,13 +32,26 @@
  * -DTORIRS_BAKE_PROFILING=1 to every unit, its own object directory suffix
  * `_bakeprof`, and exports the page's function). Unset -- the default --
  * every function here is an empty `static inline` and TRSPK_BAKE_PROF() is its
- * statement alone: no clock read, no counter.
+ * statement alone: no clock read, no counter. A clock read on the path of
+ * every record baked is why it stays a build of its own.
+ *
+ * INSIDE THE BUILD it is the host's telemetry source `bake_profile`
+ * (docs/TELEMETRY.md), which this library cannot include: the host's
+ * backend.prof_on, asked once a frame, says whether the source is on and is
+ * handed the hooks and clock reads counted since (the module's self-meter);
+ * backend.report is the host's line or event for the source. Off
+ * (TORIRS_TELEMETRY_OFF=bake_profile, the master): no clock is read, nothing
+ * is recorded and an open capture is dropped. No prof_on (a test): on. The
+ * build needs the module: with TORIRS_TELEMETRY=0 it does not compile.
  */
 
 #include <stdint.h>
 
 #ifndef TORIRS_BAKE_PROFILING
 #define TORIRS_BAKE_PROFILING 0
+#endif
+#if TORIRS_BAKE_PROFILING && defined(TORIRS_TELEMETRY) && !TORIRS_TELEMETRY
+#error "BAKE_PROFILING=1 is the telemetry source bake_profile: it needs TELEMETRY=1"
 #endif
 
 struct TRSPK_Bake;
