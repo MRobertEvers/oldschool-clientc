@@ -354,8 +354,12 @@ RevConfigRefs_LoadSources(
     /* Same order as UIBuilderManifestSources: shared files first, the boot
      * manifest's own inline sections last, so a lane can override one id
      * without copying the whole profile. */
-    refs_load_one(refs, ui_ini, NULL);
-    refs_load_one(refs, cache_ini, NULL);
+    /* A source the manifest does not name is absent: the check is here, the
+     * loader asserts its path. */
+    if( ui_ini )
+        refs_load_one(refs, ui_ini, NULL);
+    if( cache_ini )
+        refs_load_one(refs, cache_ini, NULL);
     /*
      * The generated companion to a dat2 lane's cache ini -- tools/
      * revconfig_roles_from_pack.py's [iface:] output, chained here rather
@@ -377,7 +381,8 @@ RevConfigRefs_LoadSources(
             generated_roles,
             sizeof(generated_roles)) )
         refs_load_one(refs, generated_roles, NULL);
-    refs_load_one(refs, inline_ini, "revconfig");
+    if( inline_ini )
+        refs_load_one(refs, inline_ini, "revconfig");
     return refs->count;
 }
 

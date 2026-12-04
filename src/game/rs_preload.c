@@ -163,9 +163,14 @@ RS_Preload_LoadSources(
     char const* inline_ini)
 {
     assert(table);
-    load_one(table, ui_ini, NULL);
-    load_one(table, cache_ini, NULL);
-    load_one(table, inline_ini, "revconfig");
+    /* A source the manifest does not name is absent: the check is here, the
+     * loader asserts its path. */
+    if( ui_ini )
+        load_one(table, ui_ini, NULL);
+    if( cache_ini )
+        load_one(table, cache_ini, NULL);
+    if( inline_ini )
+        load_one(table, inline_ini, "revconfig");
     sort_by_order(table);
 }
 

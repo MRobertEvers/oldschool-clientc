@@ -672,9 +672,14 @@ RevConfigProfile_LoadSources(
     assert(profile);
     /* Same order as RevConfigRefs_LoadSources: shared files first, the boot
      * manifest's own inline sections last. */
-    profile_load_one(profile, ui_ini, NULL);
-    profile_load_one(profile, cache_ini, NULL);
-    profile_load_one(profile, inline_ini, "revconfig");
+    /* A source the manifest does not name is absent: the check is here, the
+     * loader asserts its path. */
+    if( ui_ini )
+        profile_load_one(profile, ui_ini, NULL);
+    if( cache_ini )
+        profile_load_one(profile, cache_ini, NULL);
+    if( inline_ini )
+        profile_load_one(profile, inline_ini, "revconfig");
 }
 
 int
