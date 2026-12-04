@@ -305,6 +305,9 @@ app_world_map_poll(struct App* app)
     static unsigned baked_minimap_seq = 0;
     struct WorldEntity_Player* local;
 
+    /* Client.checkMinimap's first half: the low-memory level change. */
+    if( App_WorldLowmemLevelPoll(app) )
+        return;
     if( !app->world || !app->world->load_complete || !MinimapView_HasMap(&app->minimap) )
         return;
     local = app_local_player(app);
@@ -469,6 +472,7 @@ app_world_local_load_poll(struct App* app)
     ll->gather = NULL;
     ll->pending = 0;
     /* The build and the finish, in the order Task_WorldLoad ran them. */
+    App_WorldBuildPrepare(app, app->world_builder);
     WorldLoad_Build(app->world_builder, ll->chunks, ll->chunk_count, -1, -1, 104, NULL);
     App_WorldLoadFinish(app);
     if( WorldBuilder_TimingOn() )

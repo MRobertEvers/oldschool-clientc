@@ -6,6 +6,7 @@
 
 #include "audio/torirs_mixer.h"
 #include "engine/cache_provider.h"
+#include "engine/torirs_lowmem.h"
 #include "engine/asset_requests.h"
 #include "features/features.h"
 #include "world/world.h"
@@ -60,6 +61,9 @@ void
 RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present)
 {
     assert(audio);
+    /* A device that comes (back) is told its channel mode again. */
+    if( present && !audio->device_present )
+        audio->lowmem_mono_sent = false;
     audio->device_present = present;
 }
 
@@ -69,14 +73,20 @@ static bool
 audio_effects_active(struct RS_Audio const* audio)
 {
     assert(audio);
-    return audio->enabled && audio->device_present && !audio->lowmem;
+    return audio->enabled && audio->device_present && !audio->lowmem_no_sound;
 }
 
 void
-RS_Audio_SetLowMem(struct RS_Audio* audio, bool lowmem)
+RS_Audio_SetLowMem(
+    struct RS_Audio* audio,
+    struct ToriRS_LowMem const* lowmem)
 {
     assert(audio);
-    audio->lowmem = lowmem;
+    assert(lowmem);
+    audio->lowmem_no_sound = lowmem->no_sound != 0;
+    audio->lowmem_no_music = lowmem->no_music != 0;
+    audio->lowmem_mono = lowmem->mono != 0;
+    audio->lowmem_mono_sent = false;
 }
 
 void
@@ -1277,8 +1287,8 @@ RS_Audio_Song(
     int fade_in_ms)
 {
     assert(audio);
-    /* Low memory: no music (RS_Audio::lowmem). */
-    if( audio->lowmem )
+    /* Low memory: no music (RS_Audio::lowmem_no_music). */
+    if( audio->lowmem_no_music )
         return;
     ToriRS_Music_Request(
         &audio->music, song_id, TORIRS_MUSIC_SOURCE_TRACK, loop, fade_out_ms, fade_in_ms);
@@ -1293,7 +1303,7 @@ RS_Audio_SongWithSecondary(
     int fade_in_ms)
 {
     assert(audio);
-    if( audio->lowmem )
+    if( audio->lowmem_no_music )
         return;
     ToriRS_Music_Request(
         &audio->music, primary_id, TORIRS_MUSIC_SOURCE_TRACK, true, fade_out_ms, fade_in_ms);
@@ -1332,7 +1342,7 @@ RS_Audio_Jingle(
      * needed to play one -- the sequencer knows when the track ends -- so it is
      * only traced. Trusting it would cut a jingle short on a slow load. */
     AUDIO_TRACE("rs_audio: jingle %d (server says %dms)\n", jingle_id, length_ms);
-    if( audio->lowmem )
+    if( audio->lowmem_no_music )
         return;
     ToriRS_Music_Request(&audio->music, jingle_id, TORIRS_MUSIC_SOURCE_JINGLE, false, 0, 0);
 }
@@ -1357,6 +1367,16 @@ RS_Audio_Tick(
     /* Kept monotonic on both paths: the overlap rule reads it as a timestamp,
      * so it must not stall while silent and then jump when a device appears. */
     audio->tick++;
+
+    /* Low memory, Old School: the output opens mono, once per device. */
+    if( audio->lowmem_mono && !audio->lowmem_mono_sent && audio->device_present && out )
+    {
+        struct ToriRS_AudioCommand command;
+        ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_OUTPUT_CHANNELS);
+        command.channels = 1;
+        if( ToriRS_AudioQueue_Push(out, &command) )
+            audio->lowmem_mono_sent = true;
+    }
 
     /*
      * With no sink, everything below decodes and mixes into nothing. The

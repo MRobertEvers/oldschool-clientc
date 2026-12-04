@@ -225,13 +225,20 @@ struct RS_Audio
      */
     bool device_present;
     /**
-     * The reference's low-memory mode (RevConfig [memory] lowmem=1): no sound
-     * effect is queued and no song or jingle requested -- Client's
-     * `waveEnabled && !lowMem` and `midiActive && !lowMem` -- so the sound
-     * bank is never decoded and no music is fetched. Set once at init
-     * (RS_Audio_SetLowMem); nothing in the session clears it.
+     * The low-memory mode's sound rules (RevConfig [lowmem] sound=/music=,
+     * struct ToriRS_LowMem): the 2004 clients queue no effect and request no
+     * song or jingle -- Client's `waveEnabled && !lowMem` and
+     * `midiActive && !lowMem` -- so the sound bank is never decoded and no
+     * music is fetched; Old School keeps both. Set once at init
+     * (RS_Audio_SetLowMem); nothing in the session clears them.
      */
-    bool lowmem;
+    bool lowmem_no_sound;
+    bool lowmem_no_music;
+    /** [lowmem] stereo=0: the output folds to mono (Old School's PCM player
+     *  opened with `!client.field831` channels); `lowmem_mono_sent` once its
+     *  OUTPUT_CHANNELS command has gone out to the present device. */
+    bool lowmem_mono;
+    bool lowmem_mono_sent;
     /**
      * Refuse a short effect while a longer one is sounding (the 2004 client's
      * monophony). Set from the era feature table; off for OldSchool, whose
@@ -329,10 +336,15 @@ RS_Audio_SetFeatures(
 void
 RS_Audio_SetDevicePresent(struct RS_Audio* audio, bool present);
 
-/** The reference's low-memory mode: no effects, no music (RS_Audio::lowmem).
- *  Call once, at init. */
+struct ToriRS_LowMem;
+
+/** The low-memory mode's sound rules: no effects and/or no music
+ *  (RS_Audio::lowmem_no_sound / lowmem_no_music), as the revision's [lowmem]
+ *  row states. Call once, at init. */
 void
-RS_Audio_SetLowMem(struct RS_Audio* audio, bool lowmem);
+RS_Audio_SetLowMem(
+    struct RS_Audio* audio,
+    struct ToriRS_LowMem const* lowmem);
 
 /** Release the music player and everything it holds. */
 void

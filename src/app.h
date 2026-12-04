@@ -9,6 +9,7 @@
 #include "engine/uitree_builder/task_interface_open.h"
 #include "engine/uitree_builder/uitree_builder.h"
 #include "engine/uitree_scene_bridge.h"
+#include "engine/torirs_lowmem.h"
 #include "engine/torirs_model_inst_cache.h"
 #include "engine/world_seq_source_toridraw.h"
 #include "features/features.h"
@@ -503,6 +504,12 @@ struct App
      * is read on every wheel notch, long after Task_UITreeBuild is gone.
      */
     struct RevConfigProfile revconfig_profile;
+
+    /** The reference's low-memory mode as this revision states it: [memory]
+     *  lowmem and the [lowmem] row, resolved once in App_Init (all zero but
+     *  texture_size_max=128 when the mode is off). Each subsystem is handed
+     *  its copy; the game layer reads the rest here. */
+    struct ToriRS_LowMem lowmem;
 
     /*
      * The third half: which NODE a semantic name means.
@@ -1660,6 +1667,19 @@ struct App
      * (`rebuild_window`). @see App_WorldJobPending.
      */
     struct WorldRebuildJob world_job;
+    /** The root REBUILD the scene was last built from (App_WorldRebuildRemember):
+     *  what the low-memory mode's level-change rebuild builds again at the
+     *  player's new level (App_WorldLowmemLevelPoll). */
+    struct AppLowmemRebuild
+    {
+        int valid;
+        int zone_x;
+        int zone_z;
+        int chunk_count;
+        int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
+        int have_zones;
+        int32_t zones[WORLD_REBUILD_JOB_ZONES];
+    } lowmem_rebuild;
     struct AppRebuildWindow rebuild_window;
     /**
      * A LOCAL world load (offline, the map editor's opens and edits, the
@@ -3189,6 +3209,39 @@ App_WorldJobStart(
 /** Is a background rebuild in progress (packets held, scene not yet built)? */
 int
 App_WorldJobPending(struct App const* app);
+
+struct WorldBuilder;
+
+/**
+ * Before a root-scene build: hand `builder` the low-memory rules (App::lowmem)
+ * and the level the build is for -- the player's (the reference's
+ * ClientBuild.minusedlevel = minusedlevel at checkScene).
+ */
+void
+App_WorldBuildPrepare(
+    struct App* app,
+    struct WorldBuilder* builder);
+
+/** Keep the root REBUILD's square list, centre and instance grid (NULL when
+ *  none) as App::lowmem_rebuild. Copied. */
+void
+App_WorldRebuildRemember(
+    struct App* app,
+    int const* chunks_xz,
+    int chunk_count,
+    int zone_x,
+    int zone_z,
+    int32_t const* zones);
+
+/**
+ * The low-memory mode's level change (Client.checkMinimap 5838; 225 client
+ * 10857): with [lowmem] build_level=current, when the player's level is no
+ * longer the one the scene was built for, say "Loading - please wait." and
+ * build the same region again at the new level. Returns 1 when it started
+ * that rebuild. Asked once a frame.
+ */
+int
+App_WorldLowmemLevelPoll(struct App* app);
 
 struct RS_Continuation;
 

@@ -713,3 +713,59 @@ test_instance_rotation_is_clockwise(void)
     }
     TEST_ASSERT(bad == 0, "instance zone rotation matches the reference, both directions");
 }
+
+/*
+ * The low-memory build's tile rule (WorldBuilder_LowmemSkips), per era.
+ *
+ * 2004 (ClientBuild.addLoc 480 / finishBuild 885): a 0x10 tile has no floor
+ * and no locs, and with build_current_level only tiles whose VisBelow level
+ * is the player's are built -- a bridge deck on level 1 draws at 0, a VisBelow
+ * tile on any level draws at 0. Old School (deob rl4 664): a 0x10 floor is
+ * kept on a level-0 bridge column, every loc is placed, every level built.
+ */
+void
+test_lowmem_tile_rule(void)
+{
+    struct ToriRS_LowMem rs2;
+    struct ToriRS_LowMem osrs;
+    struct ToriRS_LowMem off;
+
+    memset(&off, 0, sizeof(off));
+    off.texture_size_max = 128;
+    memset(&rs2, 0, sizeof(rs2));
+    rs2.on = 1;
+    rs2.floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP;
+    rs2.loc_high_detail_skip = 1;
+    rs2.build_current_level = 1;
+    memset(&osrs, 0, sizeof(osrs));
+    osrs.on = 1;
+    osrs.floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
+
+    /* Off: nothing skipped, whatever the flags. */
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 1, 0, 2, 0x10, 0, 0, 0), "off: floor built");
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&off, 1, 0, 2, 0x10, 0, 0, 1), "off: loc placed");
+
+    /* 2004 on level 0. */
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&rs2, 1, 0, 0, 0, 0, 0, 0), "2004: ground floor built");
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&rs2, 1, 0, 1, 0, 0, 0, 0), "2004: upper floor skipped");
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&rs2, 1, 0, 1, 0, 0, 0, 1), "2004: upper loc skipped");
+    TEST_ASSERT(
+        !WorldBuilder_LowmemSkips(&rs2, 1, 0, 1, 0x2, 0, 0x2, 0), "2004: a bridge deck draws at 0");
+    TEST_ASSERT(
+        !WorldBuilder_LowmemSkips(&rs2, 1, 0, 2, 0x8, 0, 0, 1), "2004: a VisBelow tile draws at 0");
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&rs2, 1, 0, 0, 0x10, 0, 0, 0), "2004: high-detail floor skipped");
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&rs2, 1, 0, 0, 0x10, 0, 0, 1), "2004: high-detail loc skipped");
+    /* 2004 on level 1: the ground is not built at all. */
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&rs2, 1, 1, 0, 0, 0, 0, 0), "2004 at 1: ground skipped");
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&rs2, 1, 1, 1, 0, 0, 0, 0), "2004 at 1: its floor built");
+    /* An exempt square's build (level_only 0) builds every level. */
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&rs2, 0, 0, 3, 0, 0, 0, 1), "2004 exempt: every level");
+
+    /* Old School. */
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&osrs, 0, 0, 2, 0, 0, 0, 0), "OSRS: upper floor built");
+    TEST_ASSERT(WorldBuilder_LowmemSkips(&osrs, 0, 0, 1, 0x10, 0, 0, 0), "OSRS: high-detail floor skipped");
+    TEST_ASSERT(
+        !WorldBuilder_LowmemSkips(&osrs, 0, 0, 1, 0x10, 0x2, 0, 0),
+        "OSRS: high-detail floor kept on a bridge column");
+    TEST_ASSERT(!WorldBuilder_LowmemSkips(&osrs, 0, 0, 1, 0x10, 0, 0, 1), "OSRS: its loc placed");
+}

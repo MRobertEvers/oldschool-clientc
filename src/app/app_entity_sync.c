@@ -213,12 +213,65 @@ app_world_apply_entity_anim_tracks(
     el->anim_frame = 0;
 }
 
+/*
+ * The low-memory crowd ([lowmem] crowd_players; 289 Client 5164, 225 client
+ * 2772, deob Statics 41399): with more players in the scene than the row
+ * states, every other player standing idle is drawn plain this frame.
+ * `playerCount` is the reference's list of the OTHER players, the local one
+ * not among them.
+ */
+static int
+app_lowmem_crowd(struct App* app)
+{
+    struct World_EntityPool* pool;
+    int count = 0;
+
+    assert(app);
+    if( !app->lowmem.crowd_players || !app->world )
+        return 0;
+    pool = &app->world->entities.player;
+    for( int pi = World_EntityPoolHead(pool); pi != WORLD_ENTITY_NIL;
+         pi = World_EntityPoolNext(pool, pi) )
+    {
+        struct WorldEntity_Player* player = World_EntityPoolGet(pool, pi);
+        if( player && player->server_pid >= 0 && player->server_pid != app->esync.local_pid )
+            count++;
+    }
+    return count > app->lowmem.crowd_players;
+}
+
+/* Idle, as the crowd rule means it: not the local player, its movement track
+ * is its ready seq (`secondaryAnim == readyanim`), and no loc rides with it
+ * (a P_LOCMERGE in its window clears the flag: Client 5180). */
+static int
+app_lowmem_crowd_idle(
+    struct App* app,
+    struct WorldEntity_Player const* player)
+{
+    assert(app);
+    assert(player);
+    if( player->server_pid < 0 || player->server_pid == app->esync.local_pid )
+        return 0;
+    if( player->loc_merge_id >= 0 && app->world->cycle >= player->loc_start_cycle &&
+        app->world->cycle < player->loc_stop_cycle )
+        return 0;
+    return player->animation.secondary.anim_id == (uint16_t)player->idle_animations.readyanim;
+}
+
 /* Push World animation state to the entity scene elements each frame (the
  * per-element modulo tick skips anim_external elements). */
 void
 app_world_sync_entity_animations(struct App* app)
 {
     struct World_EntityPool* pool;
+    int const crowd = app_lowmem_crowd(app);
+    struct WorldEntityFacet_Animation still;
+
+    /* An idle player of a low-memory crowd draws its body unanimated
+     * (ClientPlayer.getTempModel returns the unposed model when field477). */
+    memset(&still, 0, sizeof(still));
+    still.primary.anim_id = (uint16_t)-1;
+    still.secondary.anim_id = (uint16_t)-1;
 
     pool = &app->world->entities.player;
     for( int pi = World_EntityPoolHead(pool); pi != WORLD_ENTITY_NIL;
@@ -227,9 +280,12 @@ app_world_sync_entity_animations(struct App* app)
         struct WorldEntity_Player* player = World_EntityPoolGet(pool, pi);
         if( player )
         {
+            struct WorldEntityFacet_Animation const* drawn =
+                World_EntityDrawnAnimation(&player->animation, &player->freeze);
+            if( crowd && app->lowmem.crowd_idle_static && app_lowmem_crowd_idle(app, player) )
+                drawn = &still;
             app_world_apply_entity_anim_tracks(
-                app, player->element_id, World_EntityDrawnAnimation(&player->animation, &player->freeze),
-                &player->idle_animations);
+                app, player->element_id, drawn, &player->idle_animations);
             app_world_reconcile_player_body(app, player);
         }
     }
@@ -740,6 +796,7 @@ void
 app_world_sync_entity_spotanims(struct App* app)
 {
     struct World_EntityPool* pool;
+    int crowd;
 
     if( !app->world )
         return;
@@ -754,16 +811,20 @@ app_world_sync_entity_spotanims(struct App* app)
             app_entity_spotanim_detach(app, entry, false);
     }
 
+    crowd = app_lowmem_crowd(app);
     pool = &app->world->entities.player;
     for( int pi = World_EntityPoolHead(pool); pi != WORLD_ENTITY_NIL;
          pi = World_EntityPoolNext(pool, pi) )
     {
         struct WorldEntity_Player* player = World_EntityPoolGet(pool, pi);
+        /* An idle player of a low-memory crowd wears no graphic
+         * (ClientPlayer.getTempModel: `if (field477) return` before the
+         * spotanim merge): drawn with none, its combine detached. */
         if( player && player->element_id >= 0 )
             app_world_sync_one_entity_spotanim(
                 app,
                 player->spotanims.items,
-                player->spotanims.count,
+                crowd && app_lowmem_crowd_idle(app, player) ? 0 : player->spotanims.count,
                 player->element_id,
                 WORLD_ENTITY_ID(WORLD_ENTITY_KIND_PLAYER, player->server_pid));
     }

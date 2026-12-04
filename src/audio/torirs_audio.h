@@ -132,6 +132,10 @@ enum ToriRS_AudioCommandKind
     TORIRS_AUDIO_CMD_BUS_VOLUME,
     /** Silence everything currently sounding; assets and streams stay loaded. */
     TORIRS_AUDIO_CMD_STOP_ALL,
+    /** The output's channel mode: `channels` 1 folds every frame to mono
+     *  (each side the mean of both), 2 is stereo, the default. The Old School
+     *  low-memory mode opens its PCM player mono (deob Statics 31764). */
+    TORIRS_AUDIO_CMD_OUTPUT_CHANNELS,
 };
 
 /**

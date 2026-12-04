@@ -184,6 +184,157 @@ wb_env_tiledata(void)
     return g_wb_env_tiledata;
 }
 
+/*
+ * THE LOW-MEMORY BUILD (WorldBuilder::lowmem, the revision's [lowmem] row).
+ *
+ * A tile's settings byte (the reference's mapl): the build's flag map while it
+ * lives, the world's persisted copy after it (the terrain mesh runs after
+ * world_builder_end_passes frees the map).
+ */
+static int
+wb_tile_settings(
+    struct WorldBuilder* builder,
+    int x,
+    int z,
+    int level)
+{
+    if( builder->flag_map )
+        return flag_map_get(builder->flag_map, x, z, level);
+    return World_TileFlagGet(builder->world, x, z, level);
+}
+
+int
+WorldBuilder_LowmemSkips(
+    struct ToriRS_LowMem const* lowmem,
+    int level_only,
+    int built_level,
+    int level,
+    uint8_t settings,
+    uint8_t settings_level0,
+    uint8_t settings_level1,
+    int is_loc)
+{
+    int link_l1;
+
+    assert(lowmem);
+    assert(level >= 0);
+    assert(level < WORLD_MAP_TERRAIN_LEVELS);
+    if( !lowmem->on )
+        return 0;
+    if( (settings & RSCACHE_FLOFLAG_FORCE_HIGH_DETAIL) != 0 )
+    {
+        if( is_loc )
+        {
+            if( lowmem->loc_high_detail_skip )
+                return 1;
+        }
+        else if( lowmem->floor_high_detail == TORIRS_LOWMEM_FLOOR_SKIP )
+            return 1;
+        else if(
+            lowmem->floor_high_detail == TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE &&
+            (settings_level0 & RSCACHE_FLOFLAG_LINK_BELOW) == 0 )
+            return 1;
+    }
+    if( level_only )
+    {
+        /* ClientBuild.getVisBelowLevel: the level the tile draws at. */
+        link_l1 = (settings_level1 & RSCACHE_FLOFLAG_LINK_BELOW) != 0;
+        if( RSCache_MapFloorVisBelowDrawLevel(settings, level, link_l1) != built_level )
+            return 1;
+    }
+    return 0;
+}
+
+/*
+ * Whether the floor at (x, z, level) is left unbuilt (WorldBuilder_LowmemSkips):
+ *  - a 0x10 ("high detail") tile under floor_high_detail -- 2004 always
+ *    (ClientBuild.finishBuild 885), Old School unless level 0 of the column
+ *    is a bridge (deob rl4 664 / Statics 31195: flags[0] & 0x2);
+ *  - under build_current_level, a tile that does not draw at the player's
+ *    level (ClientBuild.finishBuild 885: getVisBelowLevel != minusedlevel).
+ */
+static int
+world_builder_lowmem_skips_floor(
+    struct WorldBuilder* builder,
+    int x,
+    int z,
+    int level)
+{
+    if( !builder->lowmem.on )
+        return 0;
+    return WorldBuilder_LowmemSkips(
+        &builder->lowmem,
+        builder->lowmem_level_only,
+        builder->lowmem_level,
+        level,
+        (uint8_t)wb_tile_settings(builder, x, z, level),
+        (uint8_t)wb_tile_settings(builder, x, z, 0),
+        (uint8_t)wb_tile_settings(builder, x, z, 1),
+        0);
+}
+
+/*
+ * Whether a map loc anchored at (x, z, level) is not placed at all -- no
+ * collision, no model (ClientBuild.addLoc 480 returns before either): a 0x10
+ * tile under loc_high_detail_skip, or a tile off the player's level under
+ * build_current_level. Old School places every loc (deob class454 has no
+ * such test). Build-time only: a loc change has its own rule.
+ */
+static int
+world_builder_lowmem_skips_loc(
+    struct WorldBuilder* builder,
+    int x,
+    int z,
+    int level)
+{
+    if( !builder->lowmem.on || builder->scenery_runtime_spawn )
+        return 0;
+    return WorldBuilder_LowmemSkips(
+        &builder->lowmem,
+        builder->lowmem_level_only,
+        builder->lowmem_level,
+        level,
+        (uint8_t)wb_tile_settings(builder, x, z, level),
+        (uint8_t)wb_tile_settings(builder, x, z, 0),
+        (uint8_t)wb_tile_settings(builder, x, z, 1),
+        1);
+}
+
+/*
+ * At a build's start: does build_current_level hold for it? Not when the rule
+ * is off, and not when the build covers one of the revision's exempt squares
+ * (Client.mapBuild 5913: ClientBuild.lowMem = false for 33,71..73, and
+ * World.fillBaseLevel(0)).
+ */
+static void
+world_builder_lowmem_decide(struct WorldBuilder* builder)
+{
+    struct ToriRS_LowMem const* lm = &builder->lowmem;
+    struct World* world = builder->world;
+
+    builder->lowmem_level_only = 0;
+    if( !lm->on || !lm->build_current_level )
+        return;
+    assert(builder->lowmem_level >= 0);
+    assert(builder->lowmem_level < WORLD_MAP_TERRAIN_LEVELS);
+    for( int i = 0; i < lm->full_build_square_count; i++ )
+    {
+        int square_x = lm->full_build_squares[i] >> 8;
+        int square_z = lm->full_build_squares[i] & 0xFF;
+        if( square_x >= world->_chunk_sw_x && square_x <= world->_chunk_ne_x &&
+            square_z >= world->_chunk_sw_z && square_z <= world->_chunk_ne_z )
+            return;
+    }
+    builder->lowmem_level_only = 1;
+}
+
+int
+WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder)
+{
+    assert(builder);
+    return builder->lowmem_level_only ? builder->lowmem_level : -1;
+}
+
 #include "edit/world_edit_hooks.h"
 
 // clang-format off
@@ -796,6 +947,8 @@ world_builder_alloc_build_maps(struct WorldBuilder* builder)
      * maxTileX+1 × maxTileZ+1). */
     builder->occluder_buildmap =
         occluder_buildmap_new(scene_size + 1, scene_size + 1, WORLD_MAP_TERRAIN_LEVELS);
+    /* Every build's begin comes here, after its window is set. */
+    world_builder_lowmem_decide(builder);
 }
 
 /* The maps, then EDIT told the window: the second half of a centerzone (and
@@ -951,6 +1104,9 @@ world_builder_square_scenery_step(
         builder->scenery_mapz = mapz;
         builder->scenery_base_loc_id = map_loc->loc_id;
 
+        /* Low memory: ClientBuild.addLoc returns before collision and model. */
+        if( world_builder_lowmem_skips_loc(builder, scene_x, scene_z, map_loc->chunk_pos_level) )
+            continue;
         world_collision_add_loc(builder, map_loc, config_loc, scene_x, scene_z);
         scenery_add(builder, map_loc, config_loc, scene_x, scene_z);
     }
@@ -1114,6 +1270,8 @@ WorldBuilder_RebuildInstanceZoneScenery(
         builder->scenery_mapz = mapz;
         builder->scenery_base_loc_id = placed.loc_id;
 
+        if( world_builder_lowmem_skips_loc(builder, scene_x, scene_z, dst_level) )
+            continue;
         world_collision_add_loc(builder, &placed, config_loc, scene_x, scene_z);
         scenery_add(builder, &placed, config_loc, scene_x, scene_z);
         /* `placed` already carries the rotated angle and the destination level,
@@ -2466,6 +2624,9 @@ WorldBuilder_HotSwap(
     staged->hidden_locs = hidden_locs;
     staged->hidden_loc_count = hidden_count;
     staged->hidden_loc_capacity = hidden_capacity;
+    /* The level the staged build was restricted to (WorldBuilder_LowmemLevelBuilt). */
+    live->lowmem_level = staged->lowmem_level;
+    live->lowmem_level_only = staged->lowmem_level_only;
 
     /*
      * The elements. The old scene's static set goes first -- for view 0 that

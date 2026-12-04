@@ -1114,7 +1114,8 @@ app_world_rebuild_start(struct App* app)
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
     memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
     st->timing = WorldBuilder_TimingOn();
-    st->lowmem = app->revconfig_profile.memory.lowmem;
+    st->lowmem = app->lowmem;
+    st->lowmem_level = app_cinema_level(app);
     values = (int32_t*)(st + 1);
     for( int i = 0; i < varps->varp_count; i++ )
         values[i] = varps->var[i];
@@ -1422,7 +1423,7 @@ app_world_rebuild_stage_open(struct App* app)
      * this builder is never stepped. */
     World_ArenaBegin(job->stage_world);
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
-    job->stage_builder->lowmem = app->revconfig_profile.memory.lowmem;
+    App_WorldBuildPrepare(app, job->stage_builder);
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
     CacheProvider_TrimHold(app->provider);
@@ -2366,7 +2367,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 
     job->stage_world = World_New();
     job->stage_builder = WorldBuilder_New(job->stage_world, app->provider, app->scene, &job->stage_varps);
-    job->stage_builder->lowmem = app->revconfig_profile.memory.lowmem;
+    App_WorldBuildPrepare(app, job->stage_builder);
     WorldBuilder_SetSceneView(job->stage_builder, APP_WORLD_STAGE_VIEW);
     ToriDraw_SceneSetDeferredPool(app->scene, job->stage_builder->static_pool);
     /* From here to the commit every unit re-reads what the gather made
@@ -2918,6 +2919,7 @@ app_world_job_commit(struct App* app)
         /* Built in place, as phase B did: against the live varps, now. */
         if( job->stage_builder )
             app_world_job_stage_free(app);
+        App_WorldBuildPrepare(app, root->builder);
         WorldLoad_Build(
             root->builder,
             job->chunks,
@@ -4065,4 +4067,91 @@ App_WorldStuckFrame(struct App* app)
     }
     else if( act == APP_WORLD_STUCK_REPORT )
         app_world_stuck_report(app, "report", "pending 10 s, recoveries spent");
+}
+
+/* ---- the low-memory mode's build (App::lowmem) ------------------------- */
+
+void
+App_WorldBuildPrepare(
+    struct App* app,
+    struct WorldBuilder* builder)
+{
+    int level;
+
+    assert(app);
+    assert(builder);
+    builder->lowmem = app->lowmem;
+    /* ClientBuild.minusedlevel = minusedlevel, at the build: the player's
+     * level, the root's while aboard (app_cinema_level). */
+    level = app_cinema_level(app);
+    if( level < 0 )
+        level = 0;
+    else if( level >= WORLD_MAP_TERRAIN_LEVELS )
+        level = WORLD_MAP_TERRAIN_LEVELS - 1;
+    builder->lowmem_level = level;
+}
+
+void
+App_WorldRebuildRemember(
+    struct App* app,
+    int const* chunks_xz,
+    int chunk_count,
+    int zone_x,
+    int zone_z,
+    int32_t const* zones)
+{
+    struct AppLowmemRebuild* r;
+
+    assert(app);
+    assert(chunks_xz);
+    assert(chunk_count >= 0);
+    assert(chunk_count <= WORLD_REBUILD_JOB_MAX_CHUNKS);
+    r = &app->lowmem_rebuild;
+    r->valid = 1;
+    r->zone_x = zone_x;
+    r->zone_z = zone_z;
+    r->chunk_count = chunk_count;
+    memcpy(r->chunks, chunks_xz, (size_t)chunk_count * 2 * sizeof(int));
+    r->have_zones = zones != NULL;
+    if( zones )
+        memcpy(r->zones, zones, sizeof(r->zones));
+}
+
+int
+App_WorldLowmemLevelPoll(struct App* app)
+{
+    struct AppLowmemRebuild* r;
+    int built;
+    int level;
+    int chunks[WORLD_REBUILD_JOB_MAX_CHUNKS * 2];
+    int32_t zones[WORLD_REBUILD_JOB_ZONES];
+
+    assert(app);
+    if( !app->lowmem.build_current_level )
+        return 0;
+    r = &app->lowmem_rebuild;
+    /* `sceneState == 2`: a scene is built and nothing is building one. */
+    if( !r->valid || !app->world || !app->world->load_complete || App_WorldJobPending(app) ||
+        WorldLoadState_Inflight(&app->world_load) || !app_local_player(app) )
+        return 0;
+    built = WorldBuilder_LowmemLevelBuilt(app->world_builder);
+    /* Built whole (an exempt square, Client.mapBuild 5913): every level is
+     * there already. */
+    if( built < 0 )
+        return 0;
+    level = app_cinema_level(app);
+    if( level == built )
+        return 0;
+    TORIRS_LOG("lowmem: level %d -> %d, the scene is built again at the new level\n", built, level);
+    /* Client.checkMinimap: "Loading - please wait." over the game area, then
+     * sceneState = 1 -- checkScene rebuilds the same squares (mapBuild with
+     * ClientBuild.minusedlevel = minusedlevel) and acknowledges it. */
+    memcpy(chunks, r->chunks, sizeof(chunks));
+    memcpy(zones, r->zones, sizeof(zones));
+    WorldLoadState_BeginRepeat(&app->world_load);
+    WorldLoadState_Stall(&app->world_load);
+    app_rebuild_frames_open(app, 1);
+    RedrawRequest_Raise(&app->redraw_request);
+    App_WorldJobStart(app, chunks, r->chunk_count, r->zone_x, r->zone_z, r->have_zones ? zones : NULL);
+    return 1;
 }

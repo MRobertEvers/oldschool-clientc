@@ -120,11 +120,19 @@ task_dat1_texture_decode(
     /* The canvas, not the trimmed image, is the texture: 64px textures stay 64
      * and 128px stay 128 (the renderer picks its u/v shift per texture). */
     dest_size = pix8->crop_width == 64 ? 64 : 128;
-    /* [memory] lowmem=1: the reference halves a 128 texture in low-memory
-     * mode (Pix3D.unpackTextures, halveSize). */
+    /* [lowmem] texture_size=64: the reference halves a 128 texture in
+     * low-memory mode (Pix3D.unpackTextures, halveSize). */
     if( bc->base.texture_size_max == 64 )
         dest_size = 64;
     dat1_texture_anim_params(texture_id, &animation_direction, &animation_speed);
+    /* [lowmem] texture_anim=0: Client.textureRunAnims returns at once under
+     * lowMem, so water (24) and lava (17) stand still. Baked with no scroll,
+     * every renderer draws them still -- the shader lanes read the speed too. */
+    if( bc->base.texture_anim_off )
+    {
+        animation_direction = 0;
+        animation_speed = 0;
+    }
 
     if( ToriTelemetry_DebugEnv("TORIRS_TEX_DEBUG") )
         TORIRS_LOG("dat1_tex: id=%d %dx%d crop=%dx%d at %d,%d palette=%d dest=%d\n",

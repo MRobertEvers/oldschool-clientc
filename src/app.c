@@ -484,6 +484,68 @@ app_map_data_sink(
 }
 #endif
 
+/*
+ * [memory] lowmem and the revision's [lowmem] row, as the subsystems read
+ * them (struct ToriRS_LowMem): every rule the row states, or nothing at all
+ * when the mode is off. RevConfigProfile_RequireLowmem has already refused a
+ * row with a key missing.
+ */
+static void
+app_lowmem_resolve(
+    struct RevConfigProfile const* profile,
+    struct ToriRS_LowMem* out)
+{
+    struct RevConfigLowmemItem const* row;
+
+    assert(profile);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    out->texture_size_max = 128;
+    if( !profile->memory.lowmem )
+        return;
+    row = &profile->lowmem;
+    _Static_assert(
+        REVCONFIG_LOWMEM_GROUND_TABLE_MAX == TORIRS_LOWMEM_GROUND_TABLE_MAX,
+        "the ground colour table travels whole");
+    _Static_assert(
+        REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX == TORIRS_LOWMEM_FULL_BUILD_SQUARES_MAX,
+        "the full-build squares travel whole");
+    out->on = 1;
+    out->texture_size_max = (int16_t)row->texture_size;
+    out->texture_anim_off = !row->texture_anim;
+    out->ground_untextured = (uint8_t)row->ground_untextured;
+    out->ground_colour_from_table = row->ground_colour == REVCONFIG_LOWMEM_GROUND_COLOUR_TABLE;
+    out->ground_light_divisor = (uint16_t)row->ground_light_divisor;
+    out->ground_colour_table_count = (uint8_t)row->ground_colour_table_count;
+    memcpy(out->ground_colour_table, row->ground_colour_table, sizeof(out->ground_colour_table));
+    out->ground_decor_filter = (row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_ALL) == 0;
+    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_ACTIVE )
+        out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_ACTIVE;
+    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_FORCEDECOR )
+        out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_FORCEDECOR;
+    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_BLOCKWALK )
+        out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_BLOCKWALK;
+    if( row->ground_decor_keep & REVCONFIG_LOWMEM_DECOR_HIDDEN_OVERLAY )
+        out->ground_decor_keep |= TORIRS_LOWMEM_DECOR_KEEP_HIDDEN_OVERLAY;
+    if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP )
+        out->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP;
+    else if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE )
+        out->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
+    out->loc_high_detail_skip = (uint8_t)row->loc_high_detail_skip;
+    out->build_current_level = (uint8_t)row->build_current_level;
+    out->full_build_square_count = (uint8_t)row->full_build_square_count;
+    memcpy(out->full_build_squares, row->full_build_squares, sizeof(out->full_build_squares));
+    out->loc_change_other_level_ignored = (uint8_t)row->loc_change_other_level_ignored;
+    out->unload_models = (uint8_t)row->unload_models;
+    out->unload_models_keep_use = (uint8_t)row->unload_models_keep_use;
+    out->crowd_players = (uint16_t)row->crowd_players;
+    out->crowd_idle_static = !row->crowd_idle_anim;
+    out->no_sound = !row->sound;
+    out->no_music = !row->music;
+    out->mono = !row->stereo;
+    out->login_flag = (uint8_t)row->login_flag;
+}
+
 void
 App_Init(
     struct App* app,
@@ -551,6 +613,10 @@ App_Init(
      * below are sized from it. */
     RevConfigProfile_RequireMemory(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    /* ...and with lowmem=1, every rule of its [lowmem] row. */
+    RevConfigProfile_RequireLowmem(
+        &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    app_lowmem_resolve(&app->revconfig_profile, &app->lowmem);
     /* `plugins=none` (or TORIRS_PLUGINS=none), decided before anything of the
      * plugin layer is made: then the plugin window, its executor bridge and the
      * chrome compositor are never made at all (app->plugin_win and
@@ -809,9 +875,12 @@ App_Init(
         budgets.sprite_keep = (size_t)app->revconfig_profile.memory.cache_sprites;
         budgets.map_square_keep = (size_t)app->revconfig_profile.memory.cache_map_squares;
         CacheProvider_SetBudgets(app->provider, &budgets);
-        /* The reference's low-memory mode halves textures to 64x64. */
-        app->provider->texture_size_max = app->revconfig_profile.memory.lowmem ? 64 : 128;
-        app->provider->lowmem = app->revconfig_profile.memory.lowmem;
+        /* The low-memory mode's texture size (the 2004 clients halve a 128
+         * texture to 64; rev 239 keeps 128) and its sound archive. */
+        app->provider->texture_size_max = app->lowmem.texture_size_max;
+        app->provider->lowmem = app->lowmem.on;
+        app->provider->no_sound = app->lowmem.no_sound;
+        app->provider->texture_anim_off = app->lowmem.texture_anim_off;
     }
     CacheProvider_SetAssetQueue(app->provider, app->frame_runner.queue);
     CacheProvider_SetComputeQueue(app->provider, app->background_runner.queue);
@@ -894,8 +963,8 @@ App_Init(
     assert(app->world);
     app->world_builder = WorldBuilder_New(app->world, app->provider, app->scene, &app->varps);
     assert(app->world_builder);
-    /* The reference's low-memory build: decor nobody can click is not placed. */
-    app->world_builder->lowmem = app->revconfig_profile.memory.lowmem;
+    /* The reference's low-memory build rules (WorldBuilder::lowmem). */
+    app->world_builder->lowmem = app->lowmem;
     /* [world:boot] layout: the map editor's EDIT builder or the game's STATIC. */
     WorldBuilder_SetLayout(app->world_builder, (enum WorldBuilderLayout)app->cfg.world_layout);
     /* Multi-world substrate (SAILING_PLAN C0): the root view borrows the pair
@@ -1051,8 +1120,8 @@ App_Init(
 
     RS_EntitySync_Init(&app->esync);
     RS_Audio_Init(&app->audio);
-    /* The reference's low-memory mode plays no effect and no music. */
-    RS_Audio_SetLowMem(&app->audio, app->revconfig_profile.memory.lowmem != 0);
+    /* The low-memory mode's sound: none at all (2004), or mono (Old School). */
+    RS_Audio_SetLowMem(&app->audio, &app->lowmem);
     ToriRS_AudioQueue_Reset(&app->audio_out);
     UIInvDrag_Reset(&app->inv_drag);
     RS_SessionInfo_Reset(&app->session_info);

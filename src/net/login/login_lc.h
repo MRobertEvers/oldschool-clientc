@@ -85,6 +85,8 @@ struct LoginProto
      * fresh login instead. See the opcode helper in loginproto.c.
      */
     int reconnect;
+    /** The low-memory flag byte of the block (Client.login: p1(lowMem)). */
+    int low_memory;
 
     uint8_t tempout[512];
     uint8_t tempin[512];
@@ -105,6 +107,12 @@ loginproto_set_seed_fn(
     struct LoginProto* loginproto,
     loginproto_seed_fn seed_fn,
     void* user);
+
+/** What the block's low-memory byte says (struct ToriRS_Network::lowmem). */
+void
+loginproto_set_low_memory(
+    struct LoginProto* loginproto,
+    int low_memory);
 
 /**
  * Ask for this handshake to be a reconnect (see LoginProto.reconnect).

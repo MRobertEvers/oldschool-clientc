@@ -600,6 +600,12 @@ ToriRS_Mixer_ApplyStaged(
         MIXER_TRACE("audio: stop all\n");
         break;
 
+    case TORIRS_AUDIO_CMD_OUTPUT_CHANNELS:
+        assert(command->channels == 1 || command->channels == 2);
+        mixer->mono = command->channels == 1;
+        MIXER_TRACE("audio: output %s\n", mixer->mono ? "mono" : "stereo");
+        break;
+
     case TORIRS_AUDIO_CMD_NONE:
     default:
         break;
@@ -858,6 +864,17 @@ ToriRS_Mixer_RenderBuses(
             render_stream(mixer, &mixer->streams[i], accumulator, frames);
     }
 
+    /* Mono output: both sides the mean of the two (the PCM player opened
+     * with one channel). */
+    if( mixer->mono )
+    {
+        for( int i = 0; i < frames; i++ )
+        {
+            int32_t mean = (accumulator[i * 2] + accumulator[i * 2 + 1]) / 2;
+            accumulator[i * 2] = mean;
+            accumulator[i * 2 + 1] = mean;
+        }
+    }
     for( int i = 0; i < frames * 2; i++ )
     {
         int32_t value = accumulator[i];

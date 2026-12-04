@@ -394,6 +394,11 @@ Task_GameProtoExec_Run(
             rebuild_put_keys(self);
         if( self->packet._map_rebuild.map_square_count > 0 )
             rebuild_expect_maps(self);
+        /* What the low-memory mode's level change builds again
+         * (App_WorldLowmemLevelPoll). */
+        App_WorldRebuildRemember(
+            app, self->chunks, self->chunk_count, self->zone_x, self->zone_z,
+            self->packet._map_rebuild.zones);
         /* Background mode (WorldRebuildJob_Background): the same rebuild
          * as a world job. Its gather runs on the background queue while the
          * old scene stays up and the pump holds every packet behind this
@@ -456,6 +461,7 @@ Task_GameProtoExec_Run(
          * next loc placed took an id a ground decoration still owned — six
          * decorations gone after a walk into Lumbridge (2026-11-12). */
         App_WorldDrainEntityRemovedFor(app, rebuild_view(self)->world);
+        App_WorldBuildPrepare(app, rebuild_view(self)->builder);
         WorldLoad_Build(
             rebuild_view(self)->builder, self->chunks, self->chunk_count, self->zone_x,
             self->zone_z, app->revconfig_profile.memory.working_map, self->packet._map_rebuild.zones);

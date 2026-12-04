@@ -235,6 +235,34 @@ terrain_adjust_lightness(
     return (hsl & 0xff80) + light;
 }
 
+/*
+ * A textured floor's corner drawn gouraud in low memory: the texture's colour
+ * with its lightness scaled by the corner's light. `light` is what a textured
+ * overlay's corner carries (its lightness, 2..126).
+ *
+ *   2004 (World.method93, divisor 160): (127 - c) * (hsl & 0x7F) / 160, where
+ *     c is the corner the 2004 build stores for a textured tile, 127 - light;
+ *   Old School (deob class112.method3919, divisor 128): (hsl & 0x7F) * c >> 7.
+ *
+ * Both are `light * (hsl & 0x7F) / divisor`, clamped to 2..126.
+ */
+int
+terrain_lowmem_ground_colour(
+    int hsl,
+    int light,
+    int divisor)
+{
+    int lightness;
+
+    assert(divisor > 0);
+    lightness = light * (hsl & 0x7F) / divisor;
+    if( lightness < 2 )
+        lightness = 2;
+    else if( lightness > 126 )
+        lightness = 126;
+    return (hsl & 0xFF80) + lightness;
+}
+
 // export function mixHsl(hslA: number, hslB: number): number {
 //     if (hslA === INVALID_HSL_COLOR || hslB === INVALID_HSL_COLOR) {
 //         return INVALID_HSL_COLOR;
@@ -312,7 +340,9 @@ decode_tile(
     int light_ne,
     int light_nw,
     int underlay_hsl16,
-    int overlay_hsl16)
+    int overlay_hsl16,
+    int ground_hsl16,
+    int ground_light_divisor)
 {
     // memset(tile, 0, sizeof(struct SceneTile));
     int tile_x = 0; // tile_coord_x * TILE_SIZE;
@@ -636,6 +666,14 @@ decode_tile(
             color_a = overlay_colors_hsl[a];
             color_b = overlay_colors_hsl[b];
             color_c = overlay_colors_hsl[c];
+            /* Low memory: the texture's colour, lit by the corner's light
+             * (world_decode_tile_untextured). The texture id is -1 here. */
+            if( ground_hsl16 >= 0 )
+            {
+                color_a = terrain_lowmem_ground_colour(ground_hsl16, color_a, ground_light_divisor);
+                color_b = terrain_lowmem_ground_colour(ground_hsl16, color_b, ground_light_divisor);
+                color_c = terrain_lowmem_ground_colour(ground_hsl16, color_c, ground_light_divisor);
+            }
 
             face_texture_id = texture_id;
             if( texture_id != -1 )
@@ -831,5 +869,47 @@ world_decode_tile(
         light_ne,
         light_nw,
         underlay_hsl16,
-        overlay_hsl16);
+        overlay_hsl16,
+        -1,
+        0);
+}
+
+struct ToriDraw_Model*
+world_decode_tile_untextured(
+    int shape,
+    int rotation,
+    int height_sw,
+    int height_se,
+    int height_ne,
+    int height_nw,
+    int light_sw,
+    int light_se,
+    int light_ne,
+    int light_nw,
+    int underlay_hsl16,
+    int ground_hsl16,
+    int ground_light_divisor)
+{
+    assert(ground_hsl16 >= 0);
+    assert(ground_hsl16 <= 0xFFFF);
+    assert(ground_light_divisor > 0);
+    /* The overlay as a textured one would be -- its corners carry only their
+     * lightness (TERRAIN_OVERLAY_HSL_LIGHTNESS_ONLY) -- but with no texture,
+     * and every overlay face recoloured from the ground colour. */
+    return decode_tile(
+        shape,
+        rotation,
+        -1,
+        height_sw,
+        height_se,
+        height_ne,
+        height_nw,
+        light_sw,
+        light_se,
+        light_ne,
+        light_nw,
+        underlay_hsl16,
+        TERRAIN_OVERLAY_HSL_LIGHTNESS_ONLY,
+        ground_hsl16,
+        ground_light_divisor);
 }

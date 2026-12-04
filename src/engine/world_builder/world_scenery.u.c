@@ -2928,6 +2928,44 @@ world_builder_minimap_add_chunk_walls(
     }
 }
 
+/*
+ * Low memory ([lowmem] ground_decor_keep): does this ground decoration still
+ * get placed? Any one of the row's reasons keeps it -- active (op 19 or its
+ * derived default), forcedecor (op 73), a blocks-walk-only loc (interact type
+ * 1, op 27), or a tile whose overlay is the untextured 0xFF00FF flo that
+ * draws nothing (deob class454.method10145: `method8711() < 0 &&
+ * method8708() == 16711935`).
+ */
+static int
+scenery_lowmem_keeps_ground_decor(
+    struct WorldBuilder* builder,
+    struct ToriRS_MapLoc const* map_loc,
+    struct ToriRS_Location const* config_loc,
+    int scene_x,
+    int scene_z)
+{
+    uint8_t keep = builder->lowmem.ground_decor_keep;
+
+    if( (keep & TORIRS_LOWMEM_DECOR_KEEP_ACTIVE) && config_loc->is_interactive )
+        return 1;
+    if( (keep & TORIRS_LOWMEM_DECOR_KEEP_FORCEDECOR) && config_loc->force_decor )
+        return 1;
+    if( (keep & TORIRS_LOWMEM_DECOR_KEEP_BLOCKWALK) && config_loc->blocks_walk == 1 )
+        return 1;
+    if( (keep & TORIRS_LOWMEM_DECOR_KEEP_HIDDEN_OVERLAY) && builder->overlaymap )
+    {
+        int overlay_id =
+            overlaymap_overlay(builder->overlaymap, scene_x, scene_z, map_loc->chunk_pos_level);
+        if( overlay_id >= 0 )
+        {
+            struct ToriRS_Flotype* flo = WorldAssets_Flotype(&builder->assets, overlay_id);
+            if( flo && flo->texture < 0 && (flo->rgb_color & 0xFFFFFF) == 0xFF00FF )
+                return 1;
+        }
+    }
+    return 0;
+}
+
 static void
 scenery_add(
     struct WorldBuilder* builder,
@@ -2985,11 +3023,13 @@ scenery_add(
         scenery_add_roof(builder, map_loc, config_loc, scene_x, scene_z);
         break;
     case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
-        /* ClientBuild.addLoc: `if (!lowMem || active || forcedecor)`. Its
-         * collision is unaffected: the reference blocks a ground decoration's
-         * tile only when it is active, and world_collision_add_loc ran already. */
-        if( builder->lowmem && !builder->scenery_runtime_spawn && !config_loc->is_interactive &&
-            !config_loc->force_decor )
+        /* ClientBuild.addLoc: `if (!lowMem || active || forcedecor)`; the
+         * deob's class454.method10145 adds a blocks-walk-only loc and a tile
+         * whose overlay draws nothing. Its collision is unaffected: the
+         * reference blocks a ground decoration's tile only when it is active,
+         * and world_collision_add_loc ran already. */
+        if( builder->lowmem.ground_decor_filter && !builder->scenery_runtime_spawn &&
+            !scenery_lowmem_keeps_ground_decor(builder, map_loc, config_loc, scene_x, scene_z) )
             break;
         scenery_add_floor_decoration(builder, map_loc, config_loc, scene_x, scene_z);
         break;

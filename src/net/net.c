@@ -339,6 +339,7 @@ connect_login(
         /* Whether the opcode actually changes is the revision's call, not this
          * one's -- see rev->reconnect_kind. */
         loginproto_set_reconnect(net->loginproto, net->reconnect);
+        loginproto_set_low_memory(net->loginproto, net->lowmem);
     }
 
     net->state = TORIRS_NET_LOGIN;

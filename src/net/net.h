@@ -138,6 +138,11 @@ struct ToriRS_Network
      *  resolved identity the cache scripts are told (CS2VM2_SetClientIdentity),
      *  so the server and the scripts agree on which gameframe this is. */
     int client_type;
+    /** The low-memory mode, as the login block states it ([lowmem]
+     *  login_flag: 289 Client 2968 `p1(lowMem ? 1 : 0)`, 225 client 7133;
+     *  rev 239 bit 0 of the client-settings byte, deob client.java 1349).
+     *  The app sets it with the identity above. */
+    int lowmem;
     int platform_type;
 
     loginproto_seed_fn seed_fn;

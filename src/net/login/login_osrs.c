@@ -250,7 +250,9 @@ build_login_block(struct LoginOsrs* h)
     /* --- XTEA body ----------------------------------------------------- */
     RSCache_BufferInit(&bbuf, body, sizeof(body));
     pjstr(&bbuf, h->username, 0);
-    p1(&bbuf, 0x2);  /* packedClientSettings: resizable, full detail */
+    /* packedClientSettings (deob client.java 1349): resizable << 1 | low
+     * detail -- resizable, and the low-memory mode as the app set it. */
+    p1(&bbuf, 0x2 | (h->net->lowmem ? 0x1 : 0));
     p2(&bbuf, 765);  /* width  */
     p2(&bbuf, 503);  /* height */
     for( int i = 0; i < OSRS_LOGIN_UUID_BYTES; i++ )

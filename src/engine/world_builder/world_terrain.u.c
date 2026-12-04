@@ -576,6 +576,34 @@ world_terrain_overlay_resolve(
         out->minimap_rgb_color = (uint32_t)overlay_flotype->secondary_rgb_color;
 }
 
+/*
+ * The colour a textured floor draws in under the low-memory mode
+ * ([lowmem] ground_colour): the 2004 clients' table by texture id
+ * (World.field330; a 2004 cache has no texture past its 50 entries, and a
+ * row shorter than the cache answers the table's filler, 41), or the
+ * texture's own average (the deob's class145.field2181, read from the
+ * texture definition).
+ */
+static int
+world_terrain_lowmem_ground_hsl(
+    struct WorldBuilder* builder,
+    int texture_id,
+    struct ToriRS_Texture const* texture)
+{
+    struct ToriRS_LowMem const* lm = &builder->lowmem;
+
+    assert(texture_id >= 0);
+    assert(texture);
+    if( lm->ground_colour_from_table )
+    {
+        assert(lm->ground_colour_table_count > 0);
+        if( texture_id < lm->ground_colour_table_count )
+            return lm->ground_colour_table[texture_id];
+        return 41;
+    }
+    return texture->average_hsl & 0xFFFF;
+}
+
 static int
 world_terrain_build_tile(
     struct WorldBuilder* builder,
@@ -590,6 +618,11 @@ world_terrain_build_tile(
     struct TerrainShapeMapTile* shape_tile =
         terrain_shape_map_get_tile(builder->terrain_shapemap, x, z, level);
     if( !shape_tile || !shape_tile->active )
+        return 0;
+    /* Low memory: a high-detail floor, or one off the player's level, is not
+     * built -- no mesh, no minimap colour, as the reference's square never
+     * gets its ground (world_builder_lowmem_skips_floor). */
+    if( world_builder_lowmem_skips_floor(builder, x, z, level) )
         return 0;
 
     struct OverlaymapTile overlay_resolved;
@@ -732,20 +765,36 @@ world_terrain_build_tile(
     struct ToriMem_Scope tile_scope = { 0 };
     if( world->arena )
         tile_scope = ToriMem_ScopeEnter(world->arena);
-    *out_model = world_decode_tile(
-        shape_tile->shape,
-        shape_tile->rotation,
-        texture_id,
-        height_sw,
-        height_se,
-        height_ne,
-        height_nw,
-        light_sw,
-        light_se,
-        light_ne,
-        light_nw,
-        (int)underlay_hsl,
-        overlay_hsl);
+    if( texture_id != -1 && builder->lowmem.ground_untextured )
+        *out_model = world_decode_tile_untextured(
+            shape_tile->shape,
+            shape_tile->rotation,
+            height_sw,
+            height_se,
+            height_ne,
+            height_nw,
+            light_sw,
+            light_se,
+            light_ne,
+            light_nw,
+            (int)underlay_hsl,
+            world_terrain_lowmem_ground_hsl(builder, texture_id, overlay_texture),
+            builder->lowmem.ground_light_divisor);
+    else
+        *out_model = world_decode_tile(
+            shape_tile->shape,
+            shape_tile->rotation,
+            texture_id,
+            height_sw,
+            height_se,
+            height_ne,
+            height_nw,
+            light_sw,
+            light_se,
+            light_ne,
+            light_nw,
+            (int)underlay_hsl,
+            overlay_hsl);
     if( world->arena )
         ToriMem_ScopeLeave(tile_scope);
     return 1;

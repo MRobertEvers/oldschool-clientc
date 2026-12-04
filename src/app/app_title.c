@@ -1017,6 +1017,8 @@ app_login_set_client_identity(struct App* app)
     assert(app);
     assert(app->net);
     app->net->client_type = CS2VM2_ClientType();
+    /* [lowmem] login_flag: the block says whether the low-memory mode is on. */
+    app->net->lowmem = app->lowmem.login_flag;
     /* LoginPlatformType: 2 ANDROID, 3 APPLE (the iOS client, 8). */
     app->net->platform_type = !CS2VM2_OnMobile()           ? 0
                               : CS2VM2_ClientType() == 8 ? 3

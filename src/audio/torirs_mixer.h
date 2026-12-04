@@ -143,6 +143,9 @@ struct ToriRS_Mixer
     struct ToriRS_MixerStream streams[TORIRS_MIXER_MAX_STREAMS];
     int bus_volume[TORIRS_AUDIO_BUS_COUNT];
     int32_t* accumulator; /* frames * 2 int32, grown on demand */
+    /** TORIRS_AUDIO_CMD_OUTPUT_CHANNELS 1: every rendered frame folded to
+     *  mono. false (stereo) by default. */
+    bool mono;
     int accumulator_frames;
     /** Staging for a pull source's block, grown on demand like the
      *  accumulator. Shared across streams: sources render one at a time. */

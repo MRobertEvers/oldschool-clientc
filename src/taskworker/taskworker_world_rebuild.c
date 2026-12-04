@@ -640,6 +640,7 @@ wr_build_begin(struct TaskWorker_WorldRebuild* self)
      * for the models it reads. */
     self->builder->note_texture_wants = 0;
     self->builder->lowmem = self->start.lowmem;
+    self->builder->lowmem_level = self->start.lowmem_level;
     ToriDraw_SceneSetDeferredPool(self->scene, self->builder->static_pool);
     /* The build the game thread's inline implementation begins. */
     TaskWorker_WorldRebuild_BuildBegin(self->builder, &self->window);

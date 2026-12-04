@@ -183,6 +183,13 @@ loc_place(
         end_time,
         c->op_flags,
         c->ops);
+    /* Low memory ([lowmem] loc_change_other_level=ignore; 289
+     * Client.locChangeUnchecked 7811, 225 client 7343): the scene holds only
+     * the player's level, so a change on another is not drawn -- kept in the
+     * record above, which the next build at that level places. */
+    if( app->lowmem.loc_change_other_level_ignored && view == WORLDVIEW_ROOT &&
+        c->level != app_cinema_level(app) )
+        return;
     WorldBuilder_ApplyLocChange(wv->builder, c->x, c->z, c->level, c->loc_id, c->shape, c->angle);
     /* RuneLite's ObjectDespawned and ObjectSpawned events (all four
      * object kinds): the scenery shows the change from here on. */

@@ -99,6 +99,15 @@ loginproto_set_seed_fn(
 }
 
 void
+loginproto_set_low_memory(
+    struct LoginProto* loginproto,
+    int low_memory)
+{
+    assert(loginproto);
+    loginproto->low_memory = low_memory != 0;
+}
+
+void
 loginproto_set_reconnect(
     struct LoginProto* loginproto,
     int reconnect)
@@ -263,7 +272,7 @@ loginproto_poll(struct LoginProto* loginproto)
 
         {
             int encrypted_len = out_encrypted.position;
-            int low_memory = 0;
+            int low_memory = loginproto->low_memory;
             RSCache_BufferInit(&out, loginproto->tempout, sizeof(loginproto->tempout));
 
             p1(&out, login_opcode(loginproto));
@@ -526,7 +535,7 @@ login_lc225_build(struct LoginLc225* h)
     assert(rev->client_version <= 254);
     p1(&out, enc.position + 36 + 1 + 1);
     p1(&out, rev->client_version);
-    p1(&out, 0); /* lowmem */
+    p1(&out, h->net->lowmem ? 1 : 0); /* client.login: p1(lowMemory ? 1 : 0) */
     for( int i = 0; i < 9; i++ )
         p4(&out, rev->jag_checksum[i]);
     pbuf(&out, enc.data, enc.position);

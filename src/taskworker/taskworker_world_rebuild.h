@@ -47,6 +47,7 @@
  * restart's replay (TASKWORKER_STATEFUL) gets the op it got the first time.
  */
 
+#include "engine/torirs_lowmem.h"
 #include "taskworker/taskworker.h"
 #include "toridraw_scene.h"
 
@@ -121,8 +122,10 @@ struct TaskWorker_WorldRebuildStart
     int32_t readbit[32];
     /* TORIRS_REBUILD_TIMING: the worker says what its build cost. */
     int32_t timing;
-    /* RevConfig [memory] lowmem: WorldBuilder::lowmem for the half's build. */
-    int32_t lowmem;
+    /* The low-memory rules (App::lowmem) and the player's level: the half's
+     * WorldBuilder::lowmem / lowmem_level. */
+    struct ToriRS_LowMem lowmem;
+    int32_t lowmem_level;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,

@@ -92,6 +92,54 @@ main(void)
             }
         }
 
+    /*
+     * The low-memory ground (world_decode_tile_untextured): the textured
+     * overlay drawn gouraud -- no texture, no affine flag -- every overlay
+     * face in the ground colour at the lightness the reference blends:
+     * light 96 x (39248 & 0x7F = 80) / 160 = 48 (World.method93), / 128 = 60
+     * (deob class112.method3919). The underlay keeps its own colour.
+     */
+    CHECK(terrain_lowmem_ground_colour(39248, 96, 160) == (39248 & 0xFF80) + 48, "2004 blend");
+    CHECK(terrain_lowmem_ground_colour(39248, 96, 128) == (39248 & 0xFF80) + 60, "OSRS blend");
+    CHECK(terrain_lowmem_ground_colour(39248, 0, 160) == (39248 & 0xFF80) + 2, "dark clamps to 2");
+    CHECK(terrain_lowmem_ground_colour(127, 127, 128) == 126, "bright clamps to 126");
+    for( int shape = 0; shape < 13; shape++ )
+        for( int rotation = 0; rotation < 4; rotation++ )
+        {
+            int overlay_faces = 0;
+            struct ToriDraw_Model* flat = world_decode_tile_untextured(
+                shape, rotation, 0, 0, 0, 0, 96, 96, 96, 96, 1000, 39248, 160);
+
+            CHECK(flat, "shape %d rot %d: low-memory tile did not build", shape, rotation);
+            if( !flat )
+                continue;
+            CHECK(flat->face_textures == NULL, "shape %d rot %d: low-memory tile textured", shape, rotation);
+            CHECK(
+                flat->flags == TORIDRAW_MODEL_FLAG_TERRAIN,
+                "shape %d rot %d: low-memory tile flags 0x%02x",
+                shape,
+                rotation,
+                flat->flags);
+            for( int f = 0; f < flat->face_count; f++ )
+            {
+                if( (flat->face_colors_a[f] & 0xFF80) != (39248 & 0xFF80) )
+                    continue;
+                overlay_faces++;
+                CHECK(
+                    flat->face_colors_a[f] == (39248 & 0xFF80) + 48 &&
+                        flat->face_colors_b[f] == (39248 & 0xFF80) + 48,
+                    "shape %d rot %d face %d: ground colour %d/%d",
+                    shape,
+                    rotation,
+                    f,
+                    flat->face_colors_a[f],
+                    flat->face_colors_b[f]);
+            }
+            /* Shape 0 is the plain underlay; every other has overlay faces. */
+            CHECK(shape == 0 || overlay_faces > 0, "shape %d rot %d: no ground face", shape, rotation);
+            ToriDraw_ModelFree(flat);
+        }
+
     if( failures )
     {
         fprintf(stderr, "terrain affine flag: %d failure(s)\n", failures);

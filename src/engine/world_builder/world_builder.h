@@ -4,6 +4,7 @@
 #include "engine/world_builder/world_paint.h"
 #include "world/world.h"
 #include "engine/world_builder/world_asset_source.h"
+#include "engine/torirs_lowmem.h"
 #include "contour_ground_queue.h"
 
 #include <stdbool.h>
@@ -369,12 +370,30 @@ struct WorldBuilder
     /** Note each placed model's textures in the game thread's wants table
      *  (1, WorldBuilder_New's default); 0 in a world rebuild worker half. */
     int note_texture_wants;
-    /** The reference's ClientBuild.lowMem (RevConfig [memory] lowmem=1): a
-     *  ground decoration (shape 22) that is neither active nor forcedecor is
-     *  not placed -- no entity, element or model for a daisy nobody can click.
-     *  A build-time rule: a loc spawned at runtime is placed regardless.
-     *  0 (WorldBuilder_New's default) places everything. */
-    int lowmem;
+    /** The reference's low-memory build rules, as the revision's [lowmem]
+     *  row states them (engine/torirs_lowmem.h; all zero places and builds
+     *  everything, WorldBuilder_New's default):
+     *    - ground_decor_filter: a ground decoration (shape 22) none of whose
+     *      ground_decor_keep reasons holds is not placed -- no entity,
+     *      element or model for a daisy nobody can click (ClientBuild.addLoc;
+     *      deob class454.method10145). A build-time rule: a loc spawned at
+     *      runtime is placed regardless.
+     *    - ground_untextured: a textured floor is meshed gouraud from the
+     *      texture's colour and the corner's light (World.java 928/1841;
+     *      deob class155).
+     *    - floor_high_detail / loc_high_detail_skip: a 0x10 tile's floor or
+     *      locs are not built (ClientBuild 480/885; deob rl4 664).
+     *    - build_current_level: only tiles whose VisBelow draw level is
+     *      lowmem_level are built (ClientBuild 480/885), unless the build
+     *      holds a full_build_squares square (Client.mapBuild 5913). */
+    struct ToriRS_LowMem lowmem;
+    /** The player's level the next build is for (the reference's
+     *  ClientBuild.minusedlevel); read only under lowmem.build_current_level.
+     *  The game sets it before each build (App_WorldBuildLevel). */
+    int lowmem_level;
+    /** This build's answer to build_current_level, decided at its start: 0
+     *  when the rule is off or one of its squares is exempt. */
+    int lowmem_level_only;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 
@@ -645,6 +664,34 @@ WorldBuilder_LocChangeCollisionInto(
  *  worker thread builds (the world rebuild pair's prepare). */
 void
 WorldBuilder_PrepareStatics(void);
+
+/**
+ * The level this builder's last build was restricted to under the
+ * low-memory rule build_current_level (WorldBuilder::lowmem_level), or -1
+ * when it built every level (the rule off, or an exempt square in the build).
+ */
+int
+WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder);
+
+/**
+ * The low-memory build's tile rule, pure: is a floor (is_loc 0) or a map loc
+ * (is_loc 1) at cache level `level` left unbuilt? `settings*` are the tile's
+ * settings bytes (the reference's mapl) at `level`, at 0 and at 1;
+ * `level_only` / `built_level` the build's build_current_level answer and its
+ * level. A 0x10 tile goes under floor_high_detail / loc_high_detail_skip
+ * (ClientBuild 480/885; deob rl4 664), and under level_only every tile whose
+ * VisBelow draw level is not built_level (ClientBuild.getVisBelowLevel).
+ */
+int
+WorldBuilder_LowmemSkips(
+    struct ToriRS_LowMem const* lowmem,
+    int level_only,
+    int built_level,
+    int level,
+    uint8_t settings,
+    uint8_t settings_level0,
+    uint8_t settings_level1,
+    int is_loc);
 
 /** A builder reading the provider's records (world_asset_source_provider.c). */
 struct WorldBuilder*
