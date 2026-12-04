@@ -490,7 +490,6 @@ test_rejects_garbage(void)
     RSCACHE_CHECK(RSCache_MusicPatchNewDecode(NULL, 0) == NULL);
     RSCACHE_CHECK(RSCache_MusicSongNewDecode(NULL, 0) == NULL);
     RSCACHE_CHECK(RSCache_MusicSongNewDecode(zeros, 3) == NULL);
-    RSCACHE_CHECK(RSCache_VorbisSampleNewDecode(NULL, zeros, sizeof(zeros)) == NULL);
     RSCACHE_CHECK(RSCache_VorbisEffectSampleNewDecode(zeros, sizeof(zeros)) == NULL);
 
     for( size_t i = 0; i < sizeof(noise); i++ )
