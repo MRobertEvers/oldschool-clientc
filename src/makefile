@@ -581,7 +581,7 @@ endif
 # build driven by ./launch, which does not forward make arguments:
 #
 #   rm -f src/build_win64_opt/toridraw_unity.o     # not dep-tracked for -D
-#   TORIDRAW_PROBE_CFLAGS=-DTORIDRAW_SPAN_TRACE=1 ./launch bench osrs239-bench ...
+#   TORIDRAW_PROBE_CFLAGS=-DTORIDRAW_SPAN_TRACE=1 ./launch run osrs239 ...
 #
 # Removing the unity object by hand is not optional: the .u.c files it pulls in
 # are not dependency-tracked, and an added -D forces no rebuild on its own.
