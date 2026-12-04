@@ -326,12 +326,6 @@ main(void)
          * the NAMED list, which is where this kind's subjects are. */
         apply(&st, CS2_OP_HIGHLIGHT_PLAYER_CLEAR, other, 1);
         CHECK(st.named_count == 0, "CLEAR empties the kind's own list");
-
-        /* A form that needs a name and is handed none is refused rather than
-         * recorded against "" -- that would be a highlight on nobody. */
-        CHECK(
-            apply(&st, CS2_OP_HIGHLIGHT_PLAYER_ON, group, 1) == -2,
-            "a name-keyed form with no name is refused");
     }
 
     /* ---- the OP GROUP block (7040..7044), keyed by a menu NAME ----------

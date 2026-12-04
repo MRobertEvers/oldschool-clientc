@@ -97,17 +97,15 @@ TitleFlames_SetPalettes(
 }
 
 /*
- * A fresh cooling map: noise, smoothed, with one rune glyph punched through it
- * as zeroes.
+ * A fresh cooling map: noise, smoothed. flame_stamp_rune then punches one rune
+ * glyph through it as zeroes.
  *
  * The zeroes are the point. Cooling subtracts this map from the heat field, so
  * a region of zero cools nothing and the glyph rises through the fire as a
  * bright silhouette. Nothing draws the rune; it is a hole in the cooling.
  */
 static void
-generate_cooling_map(
-    struct TitleFlames* flames,
-    struct TitleFlameRune const* rune)
+generate_cooling_map(struct TitleFlames* flames)
 {
     assert(flames);
 
@@ -131,7 +129,15 @@ generate_cooling_map(
         }
         memcpy(flames->cooling, flames->cooling_scratch, sizeof(flames->cooling));
     }
+}
 
+/* One rune glyph, punched through the cooling map as zeroes. */
+static void
+flame_stamp_rune(
+    struct TitleFlames* flames,
+    struct TitleFlameRune const* rune)
+{
+    assert(flames);
     assert(rune);
     if( !rune->mask )
         return;
@@ -262,10 +268,14 @@ flame_update(struct TitleFlames* flames)
     if( flames->cooling_scroll >= TORIRS_FLAME_CELLS )
     {
         flames->cooling_scroll -= TORIRS_FLAME_CELLS;
-        generate_cooling_map(
-            flames,
+        /* The rune is picked before the noise is drawn, as it always was, so
+         * the random sequence is unchanged. No rune sprites: no glyph. */
+        struct TitleFlameRune const* rune =
             flames->rune_count > 0 ? &flames->runes[flame_rand_below(flames, flames->rune_count)]
-                                   : NULL);
+                                   : NULL;
+        generate_cooling_map(flames);
+        if( rune )
+            flame_stamp_rune(flames, rune);
     }
 
     /* Lift the blurred field by one row and cool it. The row shift is the
@@ -500,8 +510,9 @@ TitleFlames_Init(
     }
 
     TitleFlames_SetPalettes(flames, k_default_stops);
-    generate_cooling_map(
-        flames, flames->rune_count > 0 ? &flames->runes[0] : NULL);
+    generate_cooling_map(flames);
+    if( flames->rune_count > 0 )
+        flame_stamp_rune(flames, &flames->runes[0]);
     flames->inited = 1;
 }
 

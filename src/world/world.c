@@ -4743,9 +4743,12 @@ World_PlayerSetSpotanim(
     struct World_EntityPool* pool = &world->entities.player;
     assert(World_EntityPoolIsActive(pool, idx));
     struct WorldEntity_Player* player = World_EntityPoolAt(pool, idx);
-    world_set_entity_spotanim(
-        world, world_spotanim_slot(&player->spotanims, slot, spotanim_id), spotanim_id, height,
-        cycle_delay, loop);
+    struct WorldEntityFacet_EntitySpotanim* spot =
+        world_spotanim_slot(&player->spotanims, slot, spotanim_id);
+    /* A clear of a slot that was never sent: nothing to clear. */
+    if( !spot )
+        return;
+    world_set_entity_spotanim(world, spot, spotanim_id, height, cycle_delay, loop);
 }
 
 void
@@ -4857,9 +4860,12 @@ World_NpcSetSpotanim(
         npc->spotanim_sent_cycle = world->cycle;
     }
     npc->spotanim_packet_id = (spotanim_id >= 0 && spotanim_id != 65535) ? spotanim_id : -1;
-    world_set_entity_spotanim(
-        world, world_spotanim_slot(&npc->spotanims, slot, spotanim_id), spotanim_id, height,
-        cycle_delay, loop);
+    struct WorldEntityFacet_EntitySpotanim* spot =
+        world_spotanim_slot(&npc->spotanims, slot, spotanim_id);
+    /* A clear of a slot that was never sent: nothing to clear. */
+    if( !spot )
+        return;
+    world_set_entity_spotanim(world, spot, spotanim_id, height, cycle_delay, loop);
 }
 
 void

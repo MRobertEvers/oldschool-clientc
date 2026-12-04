@@ -541,10 +541,10 @@ RS_HighlightApply(
     /*
      * The name-keyed forms, before the int-keyed switch.
      *
-     * A missing name is refused rather than treated as "": the string stack is
-     * the only place these carry their subject, so a NULL here means the VM
-     * and this disagree about the form -- the same class of mistake the
-     * arg_count check above catches, and just as silent if acted on.
+     * A missing name is asserted, never treated as "": the string stack is
+     * the only place these carry their subject, so a NULL here means the VM's
+     * opcode table and this one disagree about the form -- a build mistake,
+     * not a runtime case.
      */
     if( op->named )
     {

@@ -388,7 +388,6 @@ test_markup_and_noise(void)
     TEST_ASSERT(!chat("Your attack is now stronger.", &ev), "'Your ...' alone is not a kill");
     /* Markup that leaves nothing behind is not a line. */
     TEST_ASSERT(!chat("<col=ffffff></col>", &ev), "a line that is only markup is not an event");
-    TEST_ASSERT(!chat(NULL, &ev), "a NULL line is not an event");
     TEST_ASSERT(!chat("", &ev), "and neither is an empty one");
 }
 

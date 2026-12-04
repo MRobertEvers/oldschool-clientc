@@ -113,7 +113,7 @@ RS_LoginReplies_AddFromItems(
     }
 }
 
-/** Parse one source into `table`. `prefix` NULL/"" is the unprefixed dialect. */
+/** Parse one source into `table`; `path` is required. `prefix` NULL/"" is the unprefixed dialect. */
 static void
 load_one(
     struct RS_LoginReplyTable* table,
@@ -149,9 +149,14 @@ RS_LoginReplies_LoadSources(
     char const* inline_ini)
 {
     assert(table);
-    load_one(table, ui_ini, NULL);
-    load_one(table, cache_ini, NULL);
-    load_one(table, inline_ini, "revconfig");
+    /* A source the manifest does not name is absent: the check is here, the
+     * loader asserts its path. */
+    if( ui_ini )
+        load_one(table, ui_ini, NULL);
+    if( cache_ini )
+        load_one(table, cache_ini, NULL);
+    if( inline_ini )
+        load_one(table, inline_ini, "revconfig");
 }
 
 char const*

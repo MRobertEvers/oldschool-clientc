@@ -161,9 +161,11 @@ ToriRSMapEd_Open(
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
 
     /* Builds and the live link: empty until a host binds them, or the
-     * environment names a live lane (torirs_maped_live.h). */
+     * environment names a live lane (torirs_maped_live.h). No repo root: no
+     * baking, so no live lane either. */
     maped->jobs = jobs_create();
-    ToriRSMapEd_BindLiveFromEnv(maped, repo_root, content_dir);
+    if( repo_root )
+        ToriRSMapEd_BindLiveFromEnv(maped, repo_root, content_dir);
 }
 
 void

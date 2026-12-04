@@ -367,7 +367,9 @@ component_native_availability(struct UITree const* tree, int component, struct U
 {
     struct NativeAvailability result = { true, true };
     struct UITreeHostRequest req = { 0 };
-    assert(host);
+    /* null-sentinel: a host-less geometric walk (UITree_HitTest): no host state, all available */
+    if( !host )
+        return result;
     switch( UITree_CompType(tree, component) )
     {
     case UIELEM_BUILTIN_REDSTONE_TAB:

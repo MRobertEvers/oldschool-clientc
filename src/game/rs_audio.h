@@ -486,7 +486,8 @@ RS_Audio_SetVolumeLevel(
     int level,
     struct ToriRS_AudioQueue* out);
 
-/** Set one bus directly, 0..TORIRS_AUDIO_VOLUME_MAX. */
+/** Set one bus directly, 0..TORIRS_AUDIO_VOLUME_MAX. A NULL `out` sets the level
+ *  without queueing a command. */
 void
 RS_Audio_SetBusVolume(
     struct RS_Audio* audio,

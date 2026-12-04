@@ -135,10 +135,15 @@ note(
      * `present` would overwrite the strings it was handed. */
     assert(!g_note_strings.lent);
     g_note_strings.lent = true;
-    lent.sender = note_lend(g_note_strings.sender, sizeof(g_note_strings.sender), n->sender);
-    lent.sender_key =
-        note_lend(g_note_strings.sender_key, sizeof(g_note_strings.sender_key), n->sender_key);
-    lent.text = note_lend(g_note_strings.text, sizeof(g_note_strings.text), n->text);
+    /* A note's strings are its kind's own: `sender_key` is NULL for none, and
+     * a note that is not a line carries none of the three. */
+    if( n->sender )
+        lent.sender = note_lend(g_note_strings.sender, sizeof(g_note_strings.sender), n->sender);
+    if( n->sender_key )
+        lent.sender_key =
+            note_lend(g_note_strings.sender_key, sizeof(g_note_strings.sender_key), n->sender_key);
+    if( n->text )
+        lent.text = note_lend(g_note_strings.text, sizeof(g_note_strings.text), n->text);
     in->host->present(in->host->ctx, &lent);
     note_poison(g_note_strings.sender, sizeof(g_note_strings.sender));
     note_poison(g_note_strings.sender_key, sizeof(g_note_strings.sender_key));

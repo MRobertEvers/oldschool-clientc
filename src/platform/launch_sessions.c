@@ -379,8 +379,8 @@ parse_integer(char const* text, long low, long high, long* out)
     char* end = NULL;
     long value;
 
-    assert(text);
-    if( !text[0] )
+    /* null-sentinel: request_value's NULL is a parameter the request left out */
+    if( !text || !text[0] )
         return -1;
     errno = 0;
     value = strtol(text, &end, 10);
@@ -437,8 +437,8 @@ token_matches(char const* expected, char const* given)
     unsigned difference = 0;
     size_t length = strlen(expected);
 
-    assert(given);
-    if( strlen(given) != length )
+    /* null-sentinel: request_value's NULL is a token the request left out */
+    if( !given || strlen(given) != length )
         return 0;
     for( size_t i = 0; i < length; i++ )
         difference |= (unsigned)(expected[i] ^ given[i]);

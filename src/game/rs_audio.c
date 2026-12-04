@@ -380,7 +380,9 @@ publish_sound(
     published = ToriDraw_SceneSoundGet(scene, sound_id);
     if( published )
         return published;
-    assert(provider);
+    /* null-sentinel: a run with no cache has no provider; only what is published plays */
+    if( !provider )
+        return NULL;
     decoded = CacheProvider_SoundGet(provider, sound_id);
     if( !decoded || (!decoded->pcm && !decoded->pcm16) || decoded->sample_count <= 0 )
         return NULL;
@@ -579,10 +581,9 @@ audio_want_sound(
     struct Assets* assets,
     int sound_id)
 {
-    if( sound_id < 0 )
+    /* null-sentinel: a run with no cache has no provider or assets to ask */
+    if( !provider || !assets || sound_id < 0 )
         return;
-    assert(provider);
-    assert(assets);
     (void)Assets_Want(assets, AssetKey_Make(ASSET_KIND_SOUND, sound_id, 0));
 }
 
@@ -1398,16 +1399,18 @@ RS_Audio_Tick(
 
     tick_effect_queue(audio, provider, assets, scene, camera_tile_x, camera_tile_z, out);
     tick_ambient_bed(audio, provider, assets, scene, out);
-    tick_area_sounds(
-        audio,
-        provider,
-        assets,
-        scene,
-        world,
-        camera_tile_x,
-        camera_tile_z,
-        camera_level,
-        out);
+    /* No World yet (the title screen): no area sounds to place. */
+    if( world )
+        tick_area_sounds(
+            audio,
+            provider,
+            assets,
+            scene,
+            world,
+            camera_tile_x,
+            camera_tile_z,
+            camera_level,
+            out);
     ToriRS_Music_Tick(&audio->music, feedback, out);
 }
 
@@ -1447,7 +1450,9 @@ RS_Audio_SetBusVolume(
         return;
     }
 
-    assert(out);
+    /* null-sentinel: NULL out: set the level without queueing a command */
+    if( !out )
+        return;
     effective = volume * audio->master_volume / TORIRS_AUDIO_VOLUME_MAX;
     ToriRS_AudioCommand_Init(&command, TORIRS_AUDIO_CMD_BUS_VOLUME);
     command.target_bus = bus;
