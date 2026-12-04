@@ -344,8 +344,8 @@ add_obj_cell_rows(
     int obj_count,
     struct UIMinimenu* menu)
 {
-    struct UITreeMenuOptions component_ops =
-        *UITree_MenuOptions(&ctx->tree->components[cell->ops_node_index]);
+    struct UITreeMenuOptions component_ops;
+    UITree_MenuOptionsGet(ctx->tree, &ctx->tree->components[cell->ops_node_index], &component_ops);
     int const before = menu->option_count;
     struct ToriRS_Objtype const* obj = ensure_objtype(ctx, obj_id);
     struct UIMinimenuPick pick = pick_inv_slot(cell->component_id, cell->slot, obj_id, obj_count);
@@ -390,7 +390,7 @@ add_obj_cell_rows(
         {
             struct UITreeComponent const* ancestor =
                 &ctx->tree->components[target_ancestor];
-            target_verb = UITree_MenuOptions(ancestor)->target_verb.text;
+            target_verb = UITree_MenuTargetVerb(ctx->tree, ancestor).text;
             target_priority = ancestor->target_priority;
             target_ancestor = ancestor->parent;
         }
@@ -721,16 +721,30 @@ RS_Minimenu_IfButtonActionForType(int button_type)
     return if_button_action_for_type(button_type);
 }
 
+/* The node's options, decoded whole into `out` (ui/uitree_component_options.h):
+ * the row builders below read them as one struct. */
+static struct UITreeMenuOptions const*
+menu_options_copy(
+    struct UITree const* tree,
+    struct UITreeComponent const* node,
+    struct UITreeMenuOptions* out)
+{
+    UITree_MenuOptionsGet(tree, node, out);
+    return out;
+}
+
 /* "<verb> @gre@<base>" spell/prayer row for a BUTTON_TARGET component when no
  * mode is armed (reference addComponentOptions BUTTON_TARGET branch, targetMode
  * === 0). Clicking it arms target mode. The verb is the first word of
  * targetVerb (reference splits on the first space). */
 static bool
 add_target_button_row(
+    struct UITree const* tree,
     struct UITreeComponent const* node,
     struct UIMinimenu* menu)
 {
-    struct UITreeMenuOptions const* opts = UITree_MenuOptions(node);
+    struct UITreeMenuOptions opts_copy;
+    struct UITreeMenuOptions const* opts = menu_options_copy(tree, node, &opts_copy);
     struct UIMinimenuPick pick = pick_ui(node->component_id);
     char text[UITREE_MINIMENU_OPTION_LEN];
     char verb[UITREE_MENU_OPTION_LEN];
@@ -812,12 +826,13 @@ component_effective_target_mask(
  */
 static bool
 component_offers_if3_target(
+    struct UITree const* tree,
     struct UITreeComponent const* node,
     int events)
 {
     return node->behavior.button_type != REVCONFIG_BUTTON_TYPE_TARGET &&
            component_effective_target_mask(node, events) != 0 &&
-            UITree_MenuOptions(node)->target_verb.len != 0;
+           UITree_MenuTargetVerb(tree, node).len != 0;
 }
 
 /*
@@ -835,12 +850,14 @@ component_offers_if3_target(
  */
 static int
 add_if3_target_op_rows(
+    struct UITree const* tree,
     struct UIMinimenu* menu,
     struct UITreeComponent const* node,
     struct UITreeMenuOptions const* rows,
     struct UIMinimenuPick pick)
 {
-    struct UITreeMenuOptions const* opts = UITree_MenuOptions(node);
+    struct UITreeMenuOptions opts_copy;
+    struct UITreeMenuOptions const* opts = menu_options_copy(tree, node, &opts_copy);
     int const before = menu->option_count;
     /* IF3 has no targetText: the row's target is the component's opBase, which
      * is the same string its op rows are suffixed with and which the spellbook
@@ -915,7 +932,8 @@ add_component_rows(
     struct UIMinimenu* menu)
 {
     int const before = menu->option_count;
-    struct UITreeMenuOptions const* opts = UITree_MenuOptions(node);
+    struct UITreeMenuOptions opts_copy;
+    struct UITreeMenuOptions const* opts = menu_options_copy(ctx->tree, node, &opts_copy);
     struct UIMinimenuPick const pick = pick_ui(node->component_id);
     int ops_added;
     char const* label = NULL;
@@ -957,7 +975,7 @@ add_component_rows(
     /* A spell/prayer button turns into a "Cast <spell>" target-select row
      * rather than its op rows — but only when nothing is already armed
      * (reference gates the BUTTON_TARGET branch on targetMode === 0). */
-    if( select_mode == RS_MINIMENU_SELECT_NONE && add_target_button_row(node, menu) )
+    if( select_mode == RS_MINIMENU_SELECT_NONE && add_target_button_row(ctx->tree, node, menu) )
         return menu->option_count - before;
 
     /* At rev 230 an op string is not enough: either the server armed that op
@@ -1001,7 +1019,7 @@ add_component_rows(
             (node->component_id >> 16) & 0xFFFF, node->component_id & 0xFFFF,
             (int)node->if3, (unsigned)events,
             (unsigned)component_effective_target_mask(node, events),
-            node->target_priority, UITree_MenuOptions(node)->target_verb.text, opts->option.text);
+            node->target_priority, opts->target_verb.text, opts->option.text);
 
     /* An IF3 target component's verb and its ops are ONE ordered walk, not two
      * competing branches: High Alchemy carries "Animation" and "Warnings"
@@ -1009,9 +1027,9 @@ add_component_rows(
      * same loop. Falling into the plain op path instead would emit the ops and
      * silently drop the cast; taking the classic early-return would emit the
      * cast and drop the ops. */
-    if( select_mode == RS_MINIMENU_SELECT_NONE && component_offers_if3_target(node, events) )
+    if( select_mode == RS_MINIMENU_SELECT_NONE && component_offers_if3_target(ctx->tree, node, events) )
     {
-        ops_added = add_if3_target_op_rows(menu, node, rows, pick);
+        ops_added = add_if3_target_op_rows(ctx->tree, menu, node, rows, pick);
         if( ops_added > 0 )
             return menu->option_count - before;
     }

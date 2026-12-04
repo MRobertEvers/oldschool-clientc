@@ -362,7 +362,7 @@ opkey_component_eligible(
     assert(tree);
     assert(idx >= 0 && (uint32_t)idx < tree->component_count);
     c = &tree->components[idx];
-    if( !UITree_OpKeys(c)->has_bindings )
+    if( !UITree_OpKeysBound(tree, c) )
         return 0;
     address = c->component_id;
     if( c->dynamic && c->parent >= 0 )
@@ -2173,7 +2173,9 @@ interact_op_keys(
         {
             for( int slot = 0; slot < UITREE_OPKEY_SLOTS; slot++ )
             {
-                if( !opkey_slot_matches(&UITree_OpKeys(node)->slots[slot], &input->key_events[ev], input) )
+                struct UITreeOpKeyBinding binding;
+                (void)UITree_OpKeySlot(tree, node, slot, &binding);
+                if( !opkey_slot_matches(&binding, &input->key_events[ev], input) )
                     continue;
                 {
                     struct UIIntent intent = {

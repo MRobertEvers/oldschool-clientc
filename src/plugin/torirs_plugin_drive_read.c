@@ -513,8 +513,10 @@ lua_drive_widget_find_op(struct lua_State* L)
         nodes++;
         if( !c->freed && UITree_HasMenuOptions(c) )
         {
-            struct UITreeMenuOptions const* opts = UITree_MenuOptions(c);
+            struct UITreeMenuView view;
+            struct UITreeMenuView const* opts = &view;
             char option[UITREE_MENU_OPTION_LEN];
+            UITree_MenuOptionsView(tree, c, &view);
             drive_read_plain(opts->option.text, option, sizeof(option));
             /* What a miss reports: each op on offer, "op:option". */
             for( int i = 0; i < UITREE_MENU_OPTION_SLOTS && seen_len + 1 < sizeof(seen); i++ )

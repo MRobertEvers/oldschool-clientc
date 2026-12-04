@@ -154,12 +154,13 @@ probe_dump_opkeys(struct MainHost* host)
         for( uint32_t ki = 0; ki < host->app.tree->component_count; ki++ )
         {
             struct UITreeComponent const* c = &host->app.tree->components[ki];
-            if( c->freed || !UITree_OpKeys(c)->has_bindings )
+            if( c->freed || !UITree_HasOpKeys(c) )
                 continue;
             for( int slot = 0; slot < UITREE_OPKEY_SLOTS; slot++ )
             {
-                struct UITreeOpKeyBinding const* b = &UITree_OpKeys(c)->slots[slot];
-                if( !b->bound )
+                struct UITreeOpKeyBinding binding;
+                struct UITreeOpKeyBinding const* b = &binding;
+                if( !UITree_OpKeySlot(host->app.tree, c, slot, &binding) || !b->bound )
                     continue;
                 TORIRS_LOG(
                     "OPKEYDUMP com=0x%08x op=%d pairs=%d key0=(mods=%d,code=%d) "
@@ -190,13 +191,11 @@ probe_dump_ops(struct MainHost* host)
         for( uint32_t oi = 0; oi < host->app.tree->component_count; oi++ )
         {
             struct UITreeComponent const* c = &host->app.tree->components[oi];
-            struct UITreeMenuOptions const* mo = UITree_MenuOptions(c);
-            int has_ops = mo->option.len != 0;
-            for( int s = 0; s < UITREE_MENU_OPTION_SLOTS; s++ )
-                if( mo->ops[s].len != 0 )
-                    has_ops = 1;
-            if( c->freed || !has_ops )
+            struct UITreeMenuView view;
+            struct UITreeMenuView const* mo = &view;
+            if( c->freed || !UITree_MenuHasOpText(host->app.tree, c) )
                 continue;
+            UITree_MenuOptionsView(host->app.tree, c, &view);
             TORIRS_LOG(
                 "OPSDUMP com=0x%08x option=\"%s\" ops=[\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"]\n",
                 c->component_id,

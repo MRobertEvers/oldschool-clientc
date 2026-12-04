@@ -413,40 +413,20 @@ struct UITreeMenuOptions
     struct UITree_String target_base;
     int option_action;
     int op_actions[UITREE_MENU_OPTION_SLOTS];
-    /** CC/IF_SETOPSUBMENU rows, owned by the component, NULL until one is set.
-     *  10×32 64-byte labels is 20 KB — inline, that was two thirds of every
-     *  widget node, memset on every push and reclaim and strided over by every
-     *  linear walk, to carry a feature a handful of components use. Go through
-     *  UITree_MenuSubmenu* rather than dereferencing it. */
-    struct UITreeMenuSubmenuOptions* submenus;
 };
 
-/** Submenu label for op_index (1-based) / entry_index (1-based), "" when unset. */
-char const*
-UITree_MenuSubmenuEntry(
-    struct UITreeMenuOptions const* opts,
-    int op_index,
-    int entry_index);
-
-/** Set one submenu label (`len` bytes of `text`), allocating the block on
- *  first use. False if the indices are out of range. */
-bool
-UITree_MenuSubmenuSetEntry(
-    struct UITreeMenuOptions* opts,
-    int op_index,
-    int entry_index,
-    char const* text,
-    size_t len);
-
-/** Clear the labels of one op (1-based), or of every op when op_index <= 0. */
-void
-UITree_MenuSubmenuClear(
-    struct UITreeMenuOptions* opts,
-    int op_index);
-
-/** Release the block (component reclaim / tree free). */
-void
-UITree_MenuSubmenuFree(struct UITreeMenuOptions* opts);
+/** A node's menu options as read from its run (UITree_MenuOptionsView): every
+ *  text points into the tree's arena and is valid until the next write to the
+ *  tree's runs. "" with length 0 for a text the node does not have. */
+struct UITreeMenuView
+{
+    struct UITreeMenuText option;
+    struct UITreeMenuText ops[UITREE_MENU_OPTION_SLOTS];
+    struct UITreeMenuText target_verb;
+    struct UITreeMenuText target_base;
+    int option_action;
+    int op_actions[UITREE_MENU_OPTION_SLOTS];
+};
 
 /* Op slots 1..10; index 9 is the "typed key" slot the OPT opcode variants use. */
 #define UITREE_OPKEY_SLOTS 10
@@ -913,11 +893,16 @@ struct UITreeComponent
     /** CC/IF_SETTRANSBOT and CC_GETBLENDTRANS. Kept separately from `trans`,
      *  matching the reference widget's top/bottom transparency pair. */
     int trans_bot;
-    /* Lazily allocated — see ui/uitree_component_options.h. Read through
-     * UITree_MenuOptions / UITree_OpKeys (never NULL), write through the Mut
-     * accessors, test with the Has ones. */
-    struct UITreeMenuOptions* menu_options;
-    struct UITreeOpKeys* op_keys;
+    /* Runs in the tree's arena, 0 for none -- see
+     * ui/uitree_component_options.h. Read through UITree_MenuOptionsView /
+     * UITree_MenuOp / UITree_OpKeySlot, write through UITree_MenuOptionsSet /
+     * UITree_OpKeysSet, test with the Has ones. */
+    uint16_t menu_options;
+    uint16_t op_keys;
+    /** CC/IF_SETOPSUBMENU rows, owned by the component, NULL until one is set.
+     *  10x32 64-byte labels is 20 KB, for a feature a handful of components
+     *  use. Go through UITree_MenuSubmenu* rather than dereferencing it. */
+    struct UITreeMenuSubmenuOptions* menu_submenus;
     union
     {
         struct
@@ -1309,25 +1294,6 @@ UITree_HooksReleaseTo(
     struct UITree* tree,
     struct UITreeComponent* c);
 
-/** UITree_MenuOptionsMut for a node of `tree`, from the tree's pool likewise. */
-struct UITreeMenuOptions*
-UITree_MenuOptionsMutIn(
-    struct UITree* tree,
-    struct UITreeComponent* component);
-
-/** UITree_MenuOptionsSet for a node of `tree`: a block it has to allocate
- *  comes from the tree's pool. */
-void
-UITree_MenuOptionsSetIn(
-    struct UITree* tree,
-    struct UITreeComponent* component,
-    struct UITreeMenuOptions const* src);
-
-/** Release the options block into `tree`'s pool; its submenus are freed. */
-void
-UITree_MenuOptionsReleaseTo(
-    struct UITree* tree,
-    struct UITreeComponent* component);
 
 /**
  * Chrome actions a configured hotkey can trigger.
@@ -1661,11 +1627,12 @@ struct UITree
      *  chain. 64 KB, made by the first rebuild. */
     uint32_t id_dynamic_dups;
     uint16_t* id_high_counts;
-    /** The tree's own pools (ui/uitree_pool.h): released menu-options
-     *  blocks, handler blocks and handler argument lists, each capped
-     *  (UITREE_BLOCK_POOL_MAX, UITREE_HOOK_ARGV_POOL_MAX), and the cells its
-     *  short strings live in. Emptied when the tree is torn down. */
-    struct UITreeBlockPool menu_options_pool;
+    /** The tree's own pools (ui/uitree_pool.h): released handler blocks and
+     *  handler argument lists, each capped (UITREE_BLOCK_POOL_MAX,
+     *  UITREE_HOOK_ARGV_POOL_MAX), the cells its short strings live in, and
+     *  the arena its nodes' menu options and op-key bindings are runs in.
+     *  Emptied when the tree is torn down. */
+    struct UITreeRuns runs;
     struct UITreeBlockPool hooks_pool;
     struct UITreeBlockPool hook_argv_pool;
     struct UITreeStringPool string_pool;
@@ -3285,7 +3252,9 @@ bool
 UITree_ComponentIsClickable(struct UITreeComponent const* component);
 
 bool
-UITree_ComponentHasMenuOptions(struct UITreeComponent const* component);
+UITree_ComponentHasMenuOptions(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
 
 bool
 UITree_TypeIsAlwaysDirtyFrame(enum UITreeComponentType type);

@@ -38,8 +38,7 @@
 /*
  * UITreeBlockPool: released blocks of ONE size.
  *
- * For a node's menu-options block, its handler block and a handler's int
- * argument list. These stay ordinary ToriMem_Ui() blocks, each its own
+ * For a node's handler block and a handler's int argument list. These stay ordinary ToriMem_Ui() blocks, each its own
  * allocation, because code that holds only a component (a copy of a handler,
  * a test, a checkpoint) frees them with ToriMem_Free; a pooled one is simply
  * a block nobody has freed yet.
@@ -52,9 +51,7 @@ struct UITreeBlockPool
 };
 
 /** A released block AS IT WAS RELEASED (not zeroed), or NULL when the pool
- *  is empty. For a block type that empties itself in fewer stores than its
- *  size -- the menu-options block, whose texts are UITree_Strings and empty
- *  at a zero length (uitree_menu_options_empty in uitree.c). The caller must
+ *  is empty. UITreeBlockPool_Take zeroes what this returns. The caller must
  *  make every field it reads valid before anyone reads it. */
 static inline void*
 UITreeBlockPool_TakeUncleared(struct UITreeBlockPool* pool)
@@ -160,5 +157,98 @@ UITreeStringPool_Free(struct UITreeStringPool* pool, char* text);
 /** Free every chunk. No cell may still be in use. */
 void
 UITreeStringPool_Release(struct UITreeStringPool* pool);
+
+/*
+ * UITreeRuns: variable-length records in one arena the tree owns, each reached
+ * by a 16-bit handle (0 = none).
+ *
+ * For what a node only sometimes carries and reads only on the event that
+ * needs it: its menu options (a counted, length-prefixed run of the texts it
+ * has, ui/uitree_component_options.c) and its op-key bindings. The fixed
+ * blocks they replace held all thirteen 64-byte texts and all ten bindings
+ * whether a node had one or none: 896 and 484 bytes. A run holds what is
+ * there.
+ *
+ * A handle indexes a slot table (offset and length), so a run can move: an
+ * edit that grows a run appends it and leaves the old bytes dead, and when
+ * the dead bytes outweigh the live ones the arena is compacted. A pointer
+ * into the arena (UITreeRuns_At, a menu view) is therefore valid only until
+ * the next write to the same tree's runs. A handle is valid until it is
+ * dropped.
+ */
+struct UITreeRuns
+{
+    uint8_t* bytes;
+    uint32_t used;
+    uint32_t cap;
+    /** Bytes of dropped or outgrown runs not compacted away yet. */
+    uint32_t dead;
+    /** Per handle: the run's offset in `bytes`; for a free handle, the next
+     *  free handle. */
+    uint32_t* off;
+    /** Per handle: the run's length; 0 marks a free handle. */
+    uint16_t* len;
+    /** Handles made (slot 0 is never one), and the table's capacity. */
+    uint32_t handles;
+    uint32_t handle_cap;
+    uint32_t free_head;
+};
+
+/** A new run holding `len` bytes (1..65535) of `data`. */
+uint16_t
+UITreeRuns_Put(
+    struct UITreeRuns* runs,
+    void const* data,
+    size_t len);
+
+/** Replace run `handle`'s bytes; the handle stays the same. */
+void
+UITreeRuns_Replace(
+    struct UITreeRuns* runs,
+    uint16_t handle,
+    void const* data,
+    size_t len);
+
+/** A new run with the same bytes as `handle` (a node copied). */
+uint16_t
+UITreeRuns_Dup(
+    struct UITreeRuns* runs,
+    uint16_t handle);
+
+/** Drop run `handle`. */
+void
+UITreeRuns_Drop(
+    struct UITreeRuns* runs,
+    uint16_t handle);
+
+/** Free the arena and the slot table. */
+void
+UITreeRuns_Release(struct UITreeRuns* runs);
+
+/** `dst` (empty) becomes a copy of `src`, every handle the same. */
+void
+UITreeRuns_CopyFrom(
+    struct UITreeRuns* dst,
+    struct UITreeRuns const* src);
+
+/** Bytes the arena and its table hold. */
+size_t
+UITreeRuns_Bytes(struct UITreeRuns const* runs);
+
+/** Run `handle`'s bytes and length. Valid until the next write to `runs`. */
+static inline uint8_t const*
+UITreeRuns_At(
+    struct UITreeRuns const* runs,
+    uint16_t handle,
+    size_t* len_out)
+{
+    assert(runs);
+    assert(handle != 0);
+    assert(handle < runs->handles);
+    assert(runs->len[handle] != 0);
+    assert(len_out);
+    *len_out = runs->len[handle];
+    return runs->bytes + runs->off[handle];
+}
 
 #endif

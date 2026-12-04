@@ -5,6 +5,18 @@
 #include <stdlib.h>
 
 /* Give a component an onKey hook. Only script_id is read by the collector. */
+/* Op-key slot `slot` of `c`, by value (the bindings are a run in the arena). */
+static struct UITreeOpKeyBinding
+test_key_slot(
+    struct UITree const* tree,
+    struct UITreeComponent const* c,
+    int slot)
+{
+    struct UITreeOpKeyBinding b;
+    (void)UITree_OpKeySlot(tree, c, slot, &b);
+    return b;
+}
+
 static void
 set_on_key(
     struct UITree* tree,
@@ -270,8 +282,8 @@ test_key_dispatch(void)
             UITree_ApplyOpKey(tree, 12, 3, chars, codes, 1),
             "negative first key code is accepted");
         TEST_ASSERT(
-            !UITree_OpKeys(&tree->components[right])->slots[2].bound &&
-                !UITree_OpKeys(&tree->components[right])->has_bindings,
+            !test_key_slot(tree, &tree->components[right], 2).bound &&
+                !UITree_OpKeysBound(tree, &tree->components[right]),
             "negative first key code clears the slot rather than binding it");
 
         {
@@ -290,8 +302,8 @@ test_key_dispatch(void)
             TEST_ASSERT(UITree_ApplyOpKey(tree, 12, 2, esc_mods, esc_codes, 1), "bind Escape to op 2");
             TEST_ASSERT(UITree_ApplyOpKey(tree, 12, 5, shift_mods, shift_codes, 1), "bind shift+A to op 5");
             TEST_ASSERT(
-                UITree_OpKeys(&tree->components[right])->slots[1].key_codes[0] == 13 &&
-                    UITree_OpKeys(&tree->components[right])->slots[1].key_mods[0] == 0,
+                test_key_slot(tree, &tree->components[right], 1).key_codes[0] == 13 &&
+                    test_key_slot(tree, &tree->components[right], 1).key_mods[0] == 0,
                 "Escape slot stores key code 13, modifiers 0");
 
             LibToriRS_Input_Begin(input, 90);
@@ -337,7 +349,7 @@ test_key_dispatch(void)
             (void)UITree_ApplyOpKey(tree, 12, 2, esc_mods, none, 1);
             (void)UITree_ApplyOpKey(tree, 12, 5, esc_mods, none, 1);
         }
-        TEST_ASSERT(UITree_OpKeys(&tree->components[right])->has_bindings, "has_bindings set after bind");
+        TEST_ASSERT(UITree_OpKeysBound(tree, &tree->components[right]), "has_bindings set after bind");
         TEST_ASSERT(
             UITree_ApplyOpKey(tree, 12, 0, NULL, NULL, 1) == false, "op_index 0 is out of range");
         TEST_ASSERT(
@@ -376,8 +388,8 @@ test_key_dispatch(void)
         /* Rate config round-trips. */
         TEST_ASSERT(UITree_ApplyOpKeyRate(tree, 12, 3, 5, 1), "set op key rate");
         TEST_ASSERT(
-            UITree_OpKeys(&tree->components[right])->slots[2].rate == 5 &&
-                UITree_OpKeys(&tree->components[right])->slots[2].rate_enabled == 1,
+            test_key_slot(tree, &tree->components[right], 2).rate == 5 &&
+                test_key_slot(tree, &tree->components[right], 2).rate_enabled == 1,
             "rate and enabled stored");
     }
 
@@ -406,12 +418,14 @@ test_key_dispatch(void)
             struct UITreeComponent const src = copy_tree->components[src_idx];
             struct UITreeComponent dst;
             memset(&dst, 0, sizeof(dst));
-            dst.op_keys = src.op_keys;
+            UITree_OpKeysCopy(copy_tree, &dst, &src);
+            TEST_ASSERT(dst.op_keys != src.op_keys, "the copy has its own run");
             TEST_ASSERT(
-                UITree_OpKeys(&dst)->has_bindings && UITree_OpKeys(&dst)->slots[1].bound &&
-                    UITree_OpKeys(&dst)->slots[1].key_mods[0] == 'q' &&
-                    UITree_OpKeys(&dst)->slots[1].key_codes[0] == 7,
+                UITree_OpKeysBound(copy_tree, &dst) && test_key_slot(copy_tree, &dst, 1).bound &&
+                    test_key_slot(copy_tree, &dst, 1).key_mods[0] == 'q' &&
+                    test_key_slot(copy_tree, &dst, 1).key_codes[0] == 7,
                 "op keys survive a component copy");
+            UITree_OpKeysRelease(copy_tree, &dst);
         }
         UITree_Free(copy_tree);
     }
@@ -727,7 +741,7 @@ test_feedback_overlay_never_takes_a_click(void)
                 marker = (int32_t)i;
         TEST_ASSERT(marker >= 0, "the marker is in the tree");
         TEST_ASSERT(
-            UITree_ComponentIsPassThrough(&tree->components[marker], &host),
+            UITree_ComponentIsPassThrough(tree, &tree->components[marker], &host),
             "the marker is pass-through, so a hit test walks past it");
     }
     TEST_ASSERT(

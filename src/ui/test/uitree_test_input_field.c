@@ -54,7 +54,7 @@ test_input_field(void)
      * mask and no hook, every other rule in ComponentIsPassThrough calls the
      * field decoration and the click falls through to the panel behind it. */
     TEST_ASSERT(
-        !UITree_ComponentIsPassThrough(&tree->components[field], &host),
+        !UITree_ComponentIsPassThrough(tree, &tree->components[field], &host),
         "an input node is a click target on the strength of being one");
     TEST_ASSERT(
         UITree_InputHitTest(tree, &host, 10, 10) == field_id,

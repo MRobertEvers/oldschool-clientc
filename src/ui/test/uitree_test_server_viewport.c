@@ -57,7 +57,7 @@ test_server_driven_viewport_widgets(void)
     UITree_TestResolve(tree);
 
     TEST_ASSERT(
-        UITree_ComponentIsPassThrough(&tree->components[mapback], &host),
+        UITree_ComponentIsPassThrough(tree, &tree->components[mapback], &host),
         "bounded frame sprite remains decorative");
     TEST_ASSERT(
         UITree_HitTestInteractive(tree, &host, 680, 82) == map,

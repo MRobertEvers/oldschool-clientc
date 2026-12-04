@@ -7295,7 +7295,9 @@ app_widget_detail(struct App* app, int32_t idx, struct ToriRS_WidgetDetail* d)
         snprintf(d->text, sizeof(d->text), "%s", text ? text : "");
     }
     {
-        struct UITreeMenuOptions const* opts = UITree_MenuOptions(c);
+        struct UITreeMenuView view;
+        struct UITreeMenuView const* opts = &view;
+        UITree_MenuOptionsView(tree, c, &view);
         snprintf(d->name, sizeof(d->name), "%s", opts->option.text);
         for( int i = 0; i < TORIRS_WIDGET_DETAIL_ACTIONS && i < UITREE_MENU_OPTION_SLOTS; i++ )
         {

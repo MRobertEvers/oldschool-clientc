@@ -48,14 +48,9 @@ ckpt_node_dup_heap(
     for( int i = 0; i < src->params_count; i++ )
         dst->params[i].str = Ckpt_StrDup(g, src->params[i].str);
 
-    if( src->menu_options )
-    {
-        dst->menu_options = ToriMem_Memdup(g, src->menu_options, sizeof(*src->menu_options));
-        assert(dst->menu_options);
-        dst->menu_options->submenus =
-            Ckpt_Dup(g, src->menu_options->submenus, sizeof(*src->menu_options->submenus));
-    }
-    dst->op_keys = Ckpt_Dup(g, src->op_keys, sizeof(*src->op_keys));
+    /* menu_options and op_keys are handles into the tree's arena, which the
+     * tree copy copies whole (ckpt_tree_dup). */
+    dst->menu_submenus = Ckpt_Dup(g, src->menu_submenus, sizeof(*src->menu_submenus));
     if( src->runtime_hooks )
     {
         dst->runtime_hooks = UITree_HooksBlockNew();
@@ -118,9 +113,7 @@ ckpt_node_heap_bytes(struct UITreeComponent const* c)
     bytes += (size_t)c->params_capacity * sizeof(c->params[0]);
     for( int i = 0; i < c->params_count; i++ )
         bytes += c->params[i].str ? strlen(c->params[i].str) + 1u : 0u;
-    if( c->menu_options )
-        bytes += sizeof(*c->menu_options) + (c->menu_options->submenus ? sizeof(*c->menu_options->submenus) : 0u);
-    bytes += c->op_keys ? sizeof(*c->op_keys) : 0u;
+    bytes += c->menu_submenus ? sizeof(*c->menu_submenus) : 0u;
     if( c->runtime_hooks )
     {
         bytes += sizeof(*c->runtime_hooks);
@@ -193,6 +186,7 @@ ckpt_tree_dup(
     for( int i = 0; i < src->parked_edit_count; i++ )
         dst->parked_edits[i].edits = UITree_CheckpointGeometryDup(src->parked_edits[i].edits);
     dst->anchor_nodes = Ckpt_Dup(g, src->anchor_nodes, (size_t)src->anchor_node_capacity * sizeof(int32_t));
+    UITreeRuns_CopyFrom(&dst->runs, &src->runs);
 
     /* Caches: invalid in the copy, rebuilt on the first ask. */
     dst->id_index_keys = NULL;
@@ -225,8 +219,8 @@ ckpt_tree_dup(
     dst->canvas_candidate_capacity = 0;
     dst->canvas_candidates_valid = 0;
     dst->anchor_plan = NULL;
-    /* The pools hold the source tree's released blocks, not the copy's. */
-    memset(&dst->menu_options_pool, 0, sizeof(dst->menu_options_pool));
+    /* The pools hold the source tree's released blocks, not the copy's. The
+     * runs arena is copied above, whole: every node's handle stays valid. */
     memset(&dst->hooks_pool, 0, sizeof(dst->hooks_pool));
     memset(&dst->hook_argv_pool, 0, sizeof(dst->hook_argv_pool));
     memset(&dst->string_pool, 0, sizeof(dst->string_pool));
@@ -326,6 +320,7 @@ UITree_CheckpointBytes(struct UITree const* cp)
     for( uint32_t i = 0; i < cp->group_map_cap; i++ )
         bytes += ckpt_set_bytes(&cp->group_map[i].nodes);
     bytes += (size_t)cp->anchor_node_capacity * sizeof(int32_t);
+    bytes += UITreeRuns_Bytes(&cp->runs);
     return bytes;
 }
 
@@ -459,7 +454,9 @@ ckpt_union_equal(
 /* 1 when node `i` is the same in both; else 0 and the field in `*field`. */
 static int
 ckpt_node_equal(
+    struct UITree const* ta,
     struct UITreeComponent const* a,
+    struct UITree const* tb,
     struct UITreeComponent const* b,
     int world_placed,
     char const** field)
@@ -508,43 +505,44 @@ ckpt_node_equal(
             !Ckpt_StrEq(a->params[i].str, b->params[i].str) )
             return 0;
     *field = "menu_options";
-    if( !a->menu_options || !b->menu_options )
+    if( !a->menu_options != !b->menu_options )
+        return 0;
+    if( a->menu_options )
     {
-        if( a->menu_options != b->menu_options )
+        /* The runs, as bytes: the encoding is canonical (texts in field
+         * order, nothing padded), so equal options are equal runs. */
+        size_t la;
+        size_t lb;
+        uint8_t const* ra = UITreeRuns_At(&ta->runs, a->menu_options, &la);
+        uint8_t const* rb = UITreeRuns_At(&tb->runs, b->menu_options, &lb);
+        if( la != lb || memcmp(ra, rb, la) != 0 )
+            return 0;
+    }
+    *field = "menu_submenus";
+    if( !a->menu_submenus || !b->menu_submenus )
+    {
+        if( a->menu_submenus != b->menu_submenus )
             return 0;
     }
     else
     {
-        /* Field by field: a UITree_String's bytes past its length are not
-         * part of it (a write copies what it was given and is not padded),
-         * so the blocks cannot be compared as memory. */
-        struct UITreeMenuOptions const* ma = a->menu_options;
-        struct UITreeMenuOptions const* mb = b->menu_options;
-        if( !UITree_StringEquals(&ma->option, &mb->option) ||
-            !UITree_StringEquals(&ma->target_verb, &mb->target_verb) ||
-            !UITree_StringEquals(&ma->target_base, &mb->target_base) ||
-            ma->option_action != mb->option_action )
-            return 0;
-        for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-            if( !UITree_StringEquals(&ma->ops[i], &mb->ops[i]) || ma->op_actions[i] != mb->op_actions[i] )
-                return 0;
-        *field = "menu_options.submenus";
-        if( !ma->submenus || !mb->submenus )
-        {
-            if( ma->submenus != mb->submenus )
-                return 0;
-        }
-        else
-        {
-            for( int op = 0; op < UITREE_SUBMENU_OP_SLOTS; op++ )
-                for( int e = 0; e < UITREE_SUBMENU_ENTRY_SLOTS; e++ )
-                    if( !UITree_StringEquals(&ma->submenus->ops[op][e], &mb->submenus->ops[op][e]) )
-                        return 0;
-        }
+        for( int op = 0; op < UITREE_SUBMENU_OP_SLOTS; op++ )
+            for( int e = 0; e < UITREE_SUBMENU_ENTRY_SLOTS; e++ )
+                if( !UITree_StringEquals(&a->menu_submenus->ops[op][e], &b->menu_submenus->ops[op][e]) )
+                    return 0;
     }
     *field = "op_keys";
-    if( memcmp(UITree_OpKeys(a), UITree_OpKeys(b), sizeof(struct UITreeOpKeys)) != 0 )
+    if( !a->op_keys != !b->op_keys )
         return 0;
+    if( a->op_keys )
+    {
+        size_t la;
+        size_t lb;
+        uint8_t const* ra = UITreeRuns_At(&ta->runs, a->op_keys, &la);
+        uint8_t const* rb = UITreeRuns_At(&tb->runs, b->op_keys, &lb);
+        if( la != lb || memcmp(ra, rb, la) != 0 )
+            return 0;
+    }
     if( !ckpt_hooks_equal(a->runtime_hooks, b->runtime_hooks, field) )
         return 0;
     *field = "behavior.scripts";
@@ -625,7 +623,7 @@ UITree_CheckpointEqual(
         int const world_placed = ca->type == UIELEM_RS_LAYER && a->entity_overlay_index >= 0 &&
                                  ca->parent == a->entity_overlay_index;
 
-        if( !ckpt_node_equal(ca, &b->components[i], world_placed, &field) )
+        if( !ckpt_node_equal(a, ca, b, &b->components[i], world_placed, &field) )
         {
             Ckpt_Why(why, why_cap, "node %u (com 0x%08x %s, parent %d com 0x%08x) %s", i, (unsigned)ca->component_id,
                      UITree_ComponentTypeStr(ca->type), ca->parent,

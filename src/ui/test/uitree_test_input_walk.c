@@ -195,12 +195,12 @@ hit_test_interactive_recursive(
             (int)component->type,
             bx, by, bw, bh,
             (int)point_in_self,
-            (int)UITree_ComponentIsPassThrough(component, host),
+            (int)UITree_ComponentIsPassThrough(tree, component, host),
             (int)UITree_ComponentHitTestVisibleHost(component, -1, host));
 
     int32_t hit = -1;
     if( point_in_self &&
-        !UITree_ComponentIsPassThrough(component, host) &&
+        !UITree_ComponentIsPassThrough(tree, component, host) &&
         UITree_ComponentHitTestVisibleHost(component, -1, host) )
         hit = node_index;
 
@@ -391,7 +391,7 @@ collect_nodes_recursive(
     event.world = node_index == tree->world_index && point_in_self;
     event.geometric = point_in_self && component->type != UIELEM_RS_LAYER;
     event.interactive = point_in_self &&
-                        !UITree_ComponentIsPassThrough(component, host) &&
+                        !UITree_ComponentIsPassThrough(tree, component, host) &&
                         UITree_ComponentHitTestVisibleHost(component, -1, host);
     if( (point_in_self || inv_slot_hit) &&
         UITree_ComponentHitTestVisibleHost(component, -1, host) )
@@ -402,8 +402,7 @@ collect_nodes_recursive(
          * hook yet) are menu targets even though the click path treats them as
          * pass-through (reference collects any widget with option strings).
          * Chat panels carry social-op templates in their chat config. */
-        bool const has_ops = UITree_ComponentHasMenuOptions(component) ||
-                             UITree_MenuOptions(component)->option.len != 0 ||
+        bool const has_ops = UITree_MenuHasOpText(tree, component) ||
                              component->type == UIELEM_BUILTIN_CHAT;
         /* A script-created cell holding an obj is a menu target on the strength
          * of the obj alone. It carries no ops and no hook of its own — the
@@ -411,7 +410,7 @@ collect_nodes_recursive(
          * child — so every other test here calls it pass-through chrome and
          * drops it, and the equipment slots become unclickable. */
         bool const has_obj = component->item_id >= 0; /* obj 0 is an item */
-        event.menu = inv_grid || has_ops || has_obj || !UITree_ComponentIsPassThrough(component, host);
+        event.menu = inv_grid || has_ops || has_obj || !UITree_ComponentIsPassThrough(tree, component, host);
         if( event.menu && !ctx->events && ctx->count < ctx->max )
             ctx->out[ctx->count++] = node_index;
     }

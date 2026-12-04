@@ -62,9 +62,10 @@ void test_layer_clip_compounds(void)
     UITree_SetSizeModesAt(tree, box, 0, 0, 1, 1);
     /* An option makes the box a menu target, so the input walk reports it. */
     {
-        struct UITreeMenuOptions* opts = UITree_MenuOptionsMut(&tree->components[box]);
-        assert(opts);
-        UITree_StringSetC(&opts->option, "Check");
+        struct UITreeMenuOptions opts;
+        UITree_MenuOptionsGet(tree, &tree->components[box], &opts);
+        UITree_StringSetC(&opts.option, "Check");
+        UITree_MenuOptionsSet(tree, &tree->components[box], &opts);
     }
     UITree_TestHostInit(&host, &state);
     UITree_EmitBufferInit(&buffer);

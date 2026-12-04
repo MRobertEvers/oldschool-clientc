@@ -635,10 +635,7 @@ exit_trace_overlays(struct MainHost* host)
                         strlen(text),
                         hash);
                 }
-                bool has_op = false;
-                if( item->menu_options )
-                    for( int op = 0; op < UITREE_MENU_OPTION_SLOTS; ++op )
-                        has_op |= item->menu_options->ops[op].len != 0;
+                bool const has_op = UITree_ComponentHasMenuOptions(host->app.tree, item);
                 if( has_op )
                 {
                     ++buttons;

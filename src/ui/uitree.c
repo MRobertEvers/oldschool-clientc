@@ -632,7 +632,7 @@ uitree_live_register(
         UITreeNodeSet_Add(&tree->debug_overlays, idx);
     if( c->behavior.client_code > 0 )
         UITreeNodeSet_Add(&tree->client_code, idx);
-    if( UITree_OpKeys(c)->has_bindings )
+    if( UITree_HasOpKeys(c) )
         UITreeNodeSet_Add(&tree->opkeys, idx);
     if( c->component_id >= 0 )
         uitree_group_add(tree, (c->component_id >> 16) & 0xffff, idx);
@@ -746,7 +746,7 @@ UITree_VerifyLiveSets(struct UITree const* tree)
         assert(!!UITreeNodeSet_Contains(&tree->debug_overlays, (int32_t)i) == !!expect);
         expect = c->behavior.client_code > 0;
         assert(!!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i) == !!expect);
-        expect = c->op_keys.has_bindings != 0;
+        expect = c->op_keys != 0;
         assert(!!UITreeNodeSet_Contains(&tree->opkeys, (int32_t)i) == !!expect);
         expect = c->runtime_hooks && c->runtime_hooks->on_timer.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->timer_hooks, (int32_t)i) == !!expect);
@@ -773,72 +773,6 @@ UITree_VerifyLiveSets(struct UITree const* tree)
     }
 }
 #endif
-
-char const*
-UITree_MenuSubmenuEntry(
-    struct UITreeMenuOptions const* opts,
-    int op_index,
-    int entry_index)
-{
-    assert(opts);
-    if( !opts->submenus )
-        return "";
-    if( op_index < 1 || op_index > UITREE_SUBMENU_OP_SLOTS )
-        return "";
-    if( entry_index < 1 || entry_index > UITREE_SUBMENU_ENTRY_SLOTS )
-        return "";
-    return UITree_StringText(&opts->submenus->ops[op_index - 1][entry_index - 1]);
-}
-
-bool
-UITree_MenuSubmenuSetEntry(
-    struct UITreeMenuOptions* opts,
-    int op_index,
-    int entry_index,
-    char const* text,
-    size_t len)
-{
-    assert(opts);
-    if( op_index < 1 || op_index > UITREE_SUBMENU_OP_SLOTS )
-        return false;
-    if( entry_index < 1 || entry_index > UITREE_SUBMENU_ENTRY_SLOTS )
-        return false;
-    if( !opts->submenus )
-    {
-        opts->submenus = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*opts->submenus));
-        assert(opts->submenus);
-    }
-    UITree_StringSet(&opts->submenus->ops[op_index - 1][entry_index - 1], text, len);
-    return true;
-}
-
-void
-UITree_MenuSubmenuClear(
-    struct UITreeMenuOptions* opts,
-    int op_index)
-{
-    assert(opts);
-    if( !opts->submenus )
-        return;
-    if( op_index <= 0 )
-    {
-        /* Every op cleared = no submenus at all; drop the block. */
-        UITree_MenuSubmenuFree(opts);
-        return;
-    }
-    if( op_index > UITREE_SUBMENU_OP_SLOTS )
-        return;
-    for( int i = 0; i < UITREE_SUBMENU_ENTRY_SLOTS; i++ )
-        UITree_StringClear(&opts->submenus->ops[op_index - 1][i]);
-}
-
-void
-UITree_MenuSubmenuFree(struct UITreeMenuOptions* opts)
-{
-    assert(opts);
-    ToriMem_Free(ToriMem_Ui(), opts->submenus);
-    opts->submenus = NULL;
-}
 
 struct UITreeRuntimeHooks const uitree_hooks_none;
 
@@ -1003,65 +937,6 @@ UITree_HooksReleaseTo(
     UITree_HooksBlockClearTo(&tree->hook_argv_pool, hooks);
     if( !UITreeBlockPool_Give(&tree->hooks_pool, hooks, UITREE_BLOCK_POOL_MAX) )
         ToriMem_Free(ToriMem_Ui(), hooks);
-}
-
-/* An empty options block, in the stores that make it one: every text a zero
- * length (a UITree_String's bytes past its length are not part of it), every
- * action 0, no submenus. A released block came back with its submenus freed
- * (UITree_MenuOptionsReleaseTo), so this is the whole of what a ~900-byte
- * memset did, in about a tenth of the stores: the first cc_setop of every
- * row a bank build creates takes one. */
-static void
-uitree_menu_options_empty(struct UITreeMenuOptions* opts)
-{
-    UITree_StringClear(&opts->option);
-    UITree_StringClear(&opts->target_verb);
-    UITree_StringClear(&opts->target_base);
-    for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-        UITree_StringClear(&opts->ops[i]);
-    opts->option_action = 0;
-    memset(opts->op_actions, 0, sizeof(opts->op_actions));
-    opts->submenus = NULL;
-}
-
-struct UITreeMenuOptions*
-UITree_MenuOptionsMutIn(
-    struct UITree* tree,
-    struct UITreeComponent* component)
-{
-    assert(tree);
-    assert(component);
-    if( !component->menu_options )
-    {
-        struct UITreeMenuOptions* recycled =
-            (struct UITreeMenuOptions*)UITreeBlockPool_TakeUncleared(&tree->menu_options_pool);
-        if( recycled )
-        {
-            uitree_menu_options_empty(recycled);
-            component->menu_options = recycled;
-        }
-        else
-            (void)UITree_MenuOptionsMut(component);
-        assert(component->menu_options);
-    }
-    return component->menu_options;
-}
-
-void
-UITree_MenuOptionsReleaseTo(
-    struct UITree* tree,
-    struct UITreeComponent* component)
-{
-    struct UITreeMenuOptions* options;
-    assert(tree);
-    assert(component);
-    options = component->menu_options;
-    if( !options )
-        return;
-    component->menu_options = NULL;
-    UITree_MenuSubmenuFree(options);
-    if( !UITreeBlockPool_Give(&tree->menu_options_pool, options, UITREE_BLOCK_POOL_MAX) )
-        ToriMem_Free(ToriMem_Ui(), options);
 }
 
 /* The key UITree_FindChildBySubid matches a child on: its dynamic slot for
@@ -2282,10 +2157,10 @@ uitree_component_free_owned(struct UITree* tree, struct UITreeComponent* c)
     ToriMem_Free(ToriMem_Ui(), b->script_operand);
     b->script_operand = NULL;
     b->scripts_count = 0;
-    /* Both lazy blocks, and the submenus the options block owns — see
-     * ui/uitree_component_options.h. */
-    UITree_MenuOptionsReleaseTo(tree, c);
-    UITree_OpKeysFree(c);
+    /* Both runs, and the submenu block -- see ui/uitree_component_options.h. */
+    UITree_MenuOptionsRelease(tree, c);
+    UITree_MenuSubmenuFree(c);
+    UITree_OpKeysRelease(tree, c);
     UITree_HooksReleaseTo(tree, c);
 }
 
@@ -2414,7 +2289,7 @@ UITree_Free(struct UITree* tree)
     /* tree-walk-exempt: teardown */
     for( uint32_t i = 0; i < tree->component_count; i++ )
         uitree_component_free_owned(tree, &tree->components[i]);
-    UITreeBlockPool_Drain(&tree->menu_options_pool);
+    UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
     UITreeBlockPool_Drain(&tree->hook_argv_pool);
     UITreeStringPool_Release(&tree->string_pool);
@@ -2456,7 +2331,7 @@ UITree_CheckpointFreeContents(struct UITree* tree)
     /* tree-walk-exempt: session checkpoint teardown, never per frame */
     for( uint32_t i = 0; i < tree->component_count; i++ )
         uitree_component_free_owned(tree, &tree->components[i]);
-    UITreeBlockPool_Drain(&tree->menu_options_pool);
+    UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
     UITreeBlockPool_Drain(&tree->hook_argv_pool);
     UITreeStringPool_Release(&tree->string_pool);
@@ -3637,13 +3512,12 @@ UITree_Push(
     /* Both halves of the sub-id key are set now, so the parent's key ceiling can
      * absorb this child (push_element already linked it). */
     uitree_child_key_added(tree, component->parent, idx);
-    /* Specs carry labels and ops by value but never a submenu block (those only
-     * arrive later, via CC/IF_SETOPSUBMENU) — copy through so a spec that ever
-     * grows one is duplicated instead of aliased into the node. */
+    /* Specs carry labels and ops by value, encoded into the node's run here
+     * (submenus only arrive later, via CC/IF_SETOPSUBMENU). */
     if( spec->no_menu_options )
-        UITree_MenuOptionsReleaseTo(tree, component);
+        UITree_MenuOptionsRelease(tree, component);
     else
-        UITree_MenuOptionsSetIn(tree, component, &spec->menu_options);
+        UITree_MenuOptionsSet(tree, component, &spec->menu_options);
     component->slot_tag = spec->slot_tag;
     component->role_id = spec->role_id;
     component->no_click_through = spec->no_click_through;
@@ -4529,11 +4403,16 @@ UITree_CcCopy(
      * that came with `position` is not its box — the resolve treats a set flag
      * as "already correct" and would keep it. */
     dst->position.layout_resolved = 0;
-    /* Deep: the submenu block is owned per component, so the copy must not alias
-     * the source's (both are reclaimed independently). A template row with no
-     * menu options copies as none — dst was just pushed, so it has none yet. */
-    if( src.menu_options )
-        UITree_MenuOptionsSet(dst, src.menu_options);
+    /* Deep: a run and the submenu block are owned per component, so the copy
+     * must not alias the source's (both are reclaimed independently). A
+     * template row with no menu options copies as none -- dst was just pushed,
+     * so it has none yet. */
+    UITree_MenuOptionsCopy(tree, dst, &src);
+    if( src.menu_submenus )
+    {
+        dst->menu_submenus = ToriMem_Memdup(ToriMem_Ui(), src.menu_submenus, sizeof(*src.menu_submenus));
+        assert(dst->menu_submenus);
+    }
     /* Deep for the same reason as the submenu block above: the hook block is
      * owned per component. A template row with no hooks copies as none. */
     if( src.runtime_hooks )
@@ -4545,9 +4424,9 @@ UITree_CcCopy(
     /* Plain data, but it must be listed explicitly: this function copies field
      * by field rather than by struct assignment, so a template row that binds
      * op keys would silently lose them on copy. */
-    UITree_OpKeysSet(dst, src.op_keys);
+    UITree_OpKeysCopy(tree, dst, &src);
     uitree_sync_hook_sets(tree, idx);
-    if( UITree_OpKeys(dst)->has_bindings )
+    if( UITree_HasOpKeys(dst) )
         UITreeNodeSet_Add(&tree->opkeys, idx);
     else
         UITreeNodeSet_Remove(&tree->opkeys, idx);
@@ -5215,9 +5094,11 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
     struct UITreeNodeRef ref = UITree_RefAt(tree, idx);
     if( !ref.incarnation ) return 0;
     struct UITreeComponent const* c = &tree->components[idx];
-    struct UITreeMenuOptions const* options = UITree_MenuOptions(c);
+    struct UITreeMenuView options_view;
+    struct UITreeMenuView const* options = &options_view;
     struct UITreeRuntimeHooks const* hooks = UITree_Hooks(c);
     uint64_t hash = UINT64_C(14695981039346656037);
+    UITree_MenuOptionsView(tree, c, &options_view);
 #define ACTION_FIELD(field) hash = action_hash_int(hash, (uint64_t)c->field)
     ACTION_FIELD(incarnation); ACTION_FIELD(type); ACTION_FIELD(if3);
     ACTION_FIELD(behavior.button_type); ACTION_FIELD(behavior.client_code);
@@ -5230,20 +5111,20 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
      * action label/target from the text, even without an explicit opbase. */
     if( c->type == UIELEM_RS_TEXT )
         hash = action_hash_text(hash, c->u.rs_text.text);
-    hash = action_hash_text(hash, UITree_StringText(&options->option));
-    hash = action_hash_text(hash, UITree_StringText(&options->target_verb));
-    hash = action_hash_text(hash, UITree_StringText(&options->target_base));
+    hash = action_hash_text(hash, options->option.text);
+    hash = action_hash_text(hash, options->target_verb.text);
+    hash = action_hash_text(hash, options->target_base.text);
     hash = action_hash_int(hash, options->option_action);
     for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; ++i )
     {
-        hash = action_hash_text(hash, UITree_StringText(&options->ops[i]));
+        hash = action_hash_text(hash, options->ops[i].text);
         hash = action_hash_int(hash, options->op_actions[i]);
     }
-    if( options->submenus )
+    if( c->menu_submenus )
         for( int op = 1; op <= UITREE_SUBMENU_OP_SLOTS; ++op )
             for( int entry = 1; entry <= UITREE_SUBMENU_ENTRY_SLOTS; ++entry )
             {
-                char const* text = UITree_MenuSubmenuEntry(options, op, entry);
+                char const* text = UITree_MenuSubmenuEntry(c, op, entry);
                 if( !text[0] ) continue;
                 hash = action_hash_int(hash, (uint64_t)(op * 256 + entry));
                 hash = action_hash_text(hash, text);
@@ -6181,9 +6062,10 @@ bool UITree_WidgetSetOperation(struct UITree* tree,struct UITreeNodeRef ref,uint
         op<1 || op>UITREE_MENU_OPTION_SLOTS ||
         !label || strlen(label)>=UITREE_MENU_OPTION_LEN ) return false;
     struct UITreeComponent* c=&tree->components[idx];
-    struct UITreeMenuOptions* options=UITree_MenuOptionsMut(c);
-    if( !options ) return false;
-    UITree_StringSetC(&options->ops[op-1],label);
+    struct UITreeMenuOptions options;
+    UITree_MenuOptionsGet(tree,c,&options);
+    UITree_StringSetC(&options.ops[op-1],label);
+    UITree_MenuOptionsSet(tree,c,&options);
     c->plugin_op_serial=serial;
     uitree_note_mutation(tree,idx,UITREE_IMPACT_EMIT_SELF|UITREE_IMPACT_REACHABILITY);
     return true;
@@ -7496,9 +7378,7 @@ UITree_ClearOpSubmenu(
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
-    /* A node with no options block has no submenu to clear. */
-    if( UITree_HasMenuOptions(&tree->components[idx]) )
-        UITree_MenuSubmenuClear(UITree_MenuOptionsMutIn(tree, &tree->components[idx]), op_index);
+    UITree_MenuSubmenuClear(&tree->components[idx], op_index);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7569,16 +7449,17 @@ uitree_apply_menu_text(
     size_t len)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
+    struct UITreeMenuOptions opts;
     if( idx < 0 )
         return false;
-    struct UITreeMenuOptions const* now = UITree_MenuOptions(&tree->components[idx]);
+    UITree_MenuOptionsGet(tree, &tree->components[idx], &opts);
     if( UITree_StringEqualsBytes(
-            (struct UITree_String const*)((char const*)now + field_offset), text, len) )
+            (struct UITree_String const*)((char const*)&opts + field_offset), text, len) )
     {
         return true;
     }
-    struct UITreeMenuOptions* opts = UITree_MenuOptionsMutIn(tree, &tree->components[idx]);
-    UITree_StringSet((struct UITree_String*)((char*)opts + field_offset), text, len);
+    UITree_StringSet((struct UITree_String*)((char*)&opts + field_offset), text, len);
+    UITree_MenuOptionsSet(tree, &tree->components[idx], &opts);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7625,38 +7506,43 @@ UITree_ApplyTargetVerb(
 
 /* Op-key bindings have no visual effect, so unlike the op/text mutators these
  * deliberately do not mark the node dirty. */
-static struct UITreeOpKeyBinding*
-uitree_opkey_slot(
+/* The node an op-key apply addresses, and its bindings to edit (the whole
+ * run decoded); -1 when the op or the node is not there. */
+static int32_t
+uitree_opkey_edit(
     struct UITree* tree,
     int component_id,
     int op_index,
-    struct UITreeComponent** out_node)
+    struct UITreeOpKeys* keys)
 {
     int32_t idx;
 
     if( op_index < 1 || op_index > UITREE_OPKEY_SLOTS )
-        return NULL;
+        return -1;
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
-        return NULL;
-    if( out_node )
-        *out_node = &tree->components[idx];
-    {
-        struct UITreeOpKeys* keys = UITree_OpKeysMut(&tree->components[idx]);
-        return keys ? &keys->slots[op_index - 1] : NULL;
-    }
+        return -1;
+    UITree_OpKeysGet(tree, &tree->components[idx], keys);
+    return idx;
 }
 
+/* Write the edited bindings back, and keep the node's membership of the
+ * op-key set (nodes with a BOUND slot) in step. */
 static void
-uitree_opkey_refresh_has_bindings(struct UITreeComponent* node)
+uitree_opkey_commit(
+    struct UITree* tree,
+    int32_t idx,
+    struct UITreeOpKeys* keys)
 {
-    UITree_OpKeysMut(node)->has_bindings = 0;
+    keys->has_bindings = 0;
     for( int i = 0; i < UITREE_OPKEY_SLOTS; i++ )
-        if( UITree_OpKeys(node)->slots[i].bound )
-        {
-            UITree_OpKeysMut(node)->has_bindings = 1;
-            return;
-        }
+        if( keys->slots[i].bound )
+            keys->has_bindings = 1;
+    UITree_OpKeysSet(tree, &tree->components[idx], keys);
+    if( keys->has_bindings )
+        UITreeNodeSet_Add(&tree->opkeys, idx);
+    else
+        UITreeNodeSet_Remove(&tree->opkeys, idx);
 }
 
 bool
@@ -7668,11 +7554,13 @@ UITree_ApplyOpKey(
     int const* key_codes,
     int pair_count)
 {
-    struct UITreeComponent* node = NULL;
-    struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, &node);
+    struct UITreeOpKeys keys;
+    int32_t const idx = uitree_opkey_edit(tree, component_id, op_index, &keys);
+    struct UITreeOpKeyBinding* slot;
 
-    if( !slot )
+    if( idx < 0 )
         return false;
+    slot = &keys.slots[op_index - 1];
 
     if( pair_count > UITREE_OPKEY_PAIR_MAX )
         pair_count = UITREE_OPKEY_PAIR_MAX;
@@ -7682,11 +7570,7 @@ UITree_ApplyOpKey(
     if( pair_count <= 0 || !key_mods || !key_codes || key_codes[0] < 0 )
     {
         memset(slot, 0, sizeof(*slot));
-        uitree_opkey_refresh_has_bindings(node);
-        if( UITree_OpKeys(node)->has_bindings )
-            UITreeNodeSet_Add(&tree->opkeys, (int32_t)(node - tree->components));
-        else
-            UITreeNodeSet_Remove(&tree->opkeys, (int32_t)(node - tree->components));
+        uitree_opkey_commit(tree, idx, &keys);
         return true;
     }
 
@@ -7698,8 +7582,7 @@ UITree_ApplyOpKey(
         slot->key_mods[i] = key_mods[i];
         slot->key_codes[i] = key_codes[i];
     }
-    UITree_OpKeysMut(node)->has_bindings = 1;
-    UITreeNodeSet_Add(&tree->opkeys, (int32_t)(node - tree->components));
+    uitree_opkey_commit(tree, idx, &keys);
     return true;
 }
 
@@ -7711,11 +7594,13 @@ UITree_ApplyOpKeyRate(
     int rate,
     int enabled)
 {
-    struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, NULL);
-    if( !slot )
+    struct UITreeOpKeys keys;
+    int32_t const idx = uitree_opkey_edit(tree, component_id, op_index, &keys);
+    if( idx < 0 )
         return false;
-    slot->rate = rate;
-    slot->rate_enabled = enabled ? 1 : 0;
+    keys.slots[op_index - 1].rate = rate;
+    keys.slots[op_index - 1].rate_enabled = enabled ? 1 : 0;
+    uitree_opkey_commit(tree, idx, &keys);
     return true;
 }
 
@@ -7725,10 +7610,12 @@ UITree_ApplyOpKeyIgnoreHeld(
     int component_id,
     int op_index)
 {
-    struct UITreeOpKeyBinding* slot = uitree_opkey_slot(tree, component_id, op_index, NULL);
-    if( !slot )
+    struct UITreeOpKeys keys;
+    int32_t const idx = uitree_opkey_edit(tree, component_id, op_index, &keys);
+    if( idx < 0 )
         return false;
-    slot->ignore_held = 1;
+    keys.slots[op_index - 1].ignore_held = 1;
+    uitree_opkey_commit(tree, idx, &keys);
     return true;
 }
 
@@ -7854,12 +7741,18 @@ UITree_ComponentIsClickable(struct UITreeComponent const* component)
 }
 
 bool
-UITree_ComponentHasMenuOptions(struct UITreeComponent const* component)
+UITree_ComponentHasMenuOptions(
+    struct UITree const* tree,
+    struct UITreeComponent const* component)
 {
+    struct UITreeMenuView view;
     assert(component);
+    if( !component->menu_options )
+        return false;
+    UITree_MenuOptionsView(tree, component, &view);
     for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
     {
-        if( !UITree_StringEmpty(&UITree_MenuOptions(component)->ops[i]) )
+        if( view.ops[i].len != 0 )
             return true;
     }
     return false;

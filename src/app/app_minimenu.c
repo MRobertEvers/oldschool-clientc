@@ -2797,8 +2797,8 @@ app_minimenu_run_option(
             if( node->behavior.button_type == REVCONFIG_BUTTON_TYPE_TARGET )
                 UITargetSelect_SetTargetOpClassic(
                     &app->target_select,
-                    UITree_MenuOptions(node)->target_verb.text,
-                    UITree_MenuOptions(node)->target_base.text);
+                    UITree_MenuTargetVerb(app->tree, node).text,
+                    UITree_MenuTargetBase(app->tree, node).text);
             else
             {
                 /* IF3: one string, because that is the shape the world/
@@ -2807,8 +2807,8 @@ app_minimenu_run_option(
                  * add_if3_target_op_rows applies when it builds the row. */
                 UITargetSelect_SetTargetOpIf3(
                     &app->target_select,
-                    UITree_MenuOptions(node)->target_verb.text,
-                    UITree_MenuOptions(node)->option.text);
+                    UITree_MenuTargetVerb(app->tree, node).text,
+                    UITree_MenuOption(app->tree, node).text);
             }
         }
         if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )

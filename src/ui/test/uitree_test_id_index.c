@@ -12,6 +12,20 @@
 
 /* The oracle for UITree_FindChildBySubid: the sibling-list scan that the
  * child_key_max ceiling short-circuits. */
+/* Set op text `slot` of node `idx` (the options are a run: decode, edit, write). */
+static void
+test_set_op(
+    struct UITree* tree,
+    int32_t idx,
+    int slot,
+    char const* text)
+{
+    struct UITreeMenuOptions opts;
+    UITree_MenuOptionsGet(tree, &tree->components[idx], &opts);
+    UITree_StringSetC(&opts.ops[slot], text);
+    UITree_MenuOptionsSet(tree, &tree->components[idx], &opts);
+}
+
 static int32_t
 find_child_linear(
     struct UITree const* tree,
@@ -399,7 +413,7 @@ test_id_shortcuts(void)
         {
             int32_t r = UITree_CcCreate(tree, parent, parent_id, 4, sub);
             (void)UITree_SetTextAt(tree, r, "label");
-            UITree_StringSetC(&UITree_MenuOptionsMutIn(tree, &tree->components[r])->ops[0], "Use");
+            test_set_op(tree, r, 0, "Use");
             UITree_HookSetIn(
                 &tree->hook_argv_pool, &UITree_HooksMutIn(tree, &tree->components[r])->on_click, 9, args, 2, 0, NULL, 0);
         }
@@ -414,6 +428,7 @@ test_id_shortcuts(void)
     UITree_Free(tree);
     TEST_ASSERT(ToriMem_Ui()->live_blocks == blocks_before, "a freed tree leaves no block behind");
 }
+
 
 /* A reclaimed node's options and handler blocks go to the tree's pool and
  * come back, zeroed, for the next node that needs one. What must hold: a
@@ -436,19 +451,28 @@ test_block_pool(void)
 
     int32_t parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, parent_id, 0, 0, 100, 100);
     TEST_ASSERT(parent >= 0, "push parent");
-    TEST_ASSERT(tree->menu_options_pool.count == 0 && tree->hooks_pool.count == 0, "pools start empty");
+    TEST_ASSERT(tree->hooks_pool.count == 0 && tree->runs.handles == 0, "pools start empty");
     TEST_ASSERT(tree->hook_argv_pool.count == 0, "argument pool starts empty");
 
     /* Row 0: options with a submenu, and a handler with int and string
      * arguments. */
     int32_t row = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
     TEST_ASSERT(row >= 0, "create row");
-    TEST_ASSERT(!UITree_HasMenuOptions(&tree->components[row]), "a new row has no options block");
-    struct UITreeMenuOptions* opts = UITree_MenuOptionsMutIn(tree, &tree->components[row]);
-    TEST_ASSERT(opts != NULL, "options block on first write");
-    UITree_StringSetC(&opts->ops[0], "Withdraw-1");
-    UITree_StringSetC(&opts->option, "Bank");
-    TEST_ASSERT(UITree_MenuSubmenuSetEntry(opts, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set a submenu entry");
+    TEST_ASSERT(!UITree_HasMenuOptions(&tree->components[row]), "a new row has no options run");
+    test_set_op(tree, row, 0, "Withdraw-1");
+    {
+        struct UITreeMenuOptions opts;
+        UITree_MenuOptionsGet(tree, &tree->components[row], &opts);
+        UITree_StringSetC(&opts.option, "Bank");
+        UITree_MenuOptionsSet(tree, &tree->components[row], &opts);
+    }
+    uint16_t const run = tree->components[row].menu_options;
+    TEST_ASSERT(run != 0, "options run on first write");
+    TEST_ASSERT(
+        strcmp(UITree_MenuOp(tree, &tree->components[row], 0).text, "Withdraw-1") == 0 &&
+            strcmp(UITree_MenuOption(tree, &tree->components[row]).text, "Bank") == 0,
+        "both texts read back from the run");
+    TEST_ASSERT(UITree_MenuSubmenuSetEntry(&tree->components[row], 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set a submenu entry");
     struct UITreeRuntimeHooks* hooks = UITree_HooksMutIn(tree, &tree->components[row]);
     TEST_ASSERT(hooks != NULL, "handler block on first write");
     UITree_HookSet(&hooks->on_click, 1234, args, 3, 0, strs, 1);
@@ -461,38 +485,34 @@ test_block_pool(void)
     TEST_ASSERT(tree->components[row2].runtime_hooks == NULL, "the replacement has no handler block");
     if( pooling )
     {
-        TEST_ASSERT(tree->menu_options_pool.count == 1, "the options block was pooled");
+        TEST_ASSERT(tree->runs.free_head == run, "the options run's handle was released");
         TEST_ASSERT(tree->hooks_pool.count == 1, "the handler block was pooled");
         TEST_ASSERT(tree->hook_argv_pool.count == 1, "the handler's argument list was pooled");
     }
 
     /* The recycled blocks say nothing. */
-    struct UITreeMenuOptions* opts2 = UITree_MenuOptionsMutIn(tree, &tree->components[row2]);
     struct UITreeRuntimeHooks* hooks2 = UITree_HooksMutIn(tree, &tree->components[row2]);
     if( pooling )
     {
-        TEST_ASSERT(opts2 == opts, "the options block came back from the pool");
         TEST_ASSERT(hooks2 == hooks, "the handler block came back from the pool");
-        TEST_ASSERT(tree->menu_options_pool.count == 0 && tree->hooks_pool.count == 0, "pools emptied");
+        TEST_ASSERT(tree->hooks_pool.count == 0, "pools emptied");
     }
     {
-        struct UITreeMenuOptions zero_opts;
+        struct UITreeMenuView view;
         struct UITreeRuntimeHooks zero_hooks;
-        memset(&zero_opts, 0, sizeof(zero_opts));
         memset(&zero_hooks, 0, sizeof(zero_hooks));
-        /* Empty as a block of UITree_Strings is empty: zero lengths and no
-         * actions; the bytes past a zero length are not part of a string. */
-        int empty = UITree_StringEmpty(&opts2->option) && UITree_StringEmpty(&opts2->target_verb) &&
-                    UITree_StringEmpty(&opts2->target_base) && opts2->option_action == 0 &&
-                    opts2->submenus == NULL;
+        UITree_MenuOptionsView(tree, &tree->components[row2], &view);
+        int empty = view.option.len == 0 && view.target_verb.len == 0 && view.target_base.len == 0 &&
+                    view.option_action == 0 && tree->components[row2].menu_submenus == NULL;
         for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-            empty = empty && UITree_StringEmpty(&opts2->ops[i]) && opts2->ops[i].text[0] == '\0' &&
-                    opts2->op_actions[i] == 0;
-        (void)zero_opts;
-        TEST_ASSERT(empty, "recycled options block is empty");
+            empty = empty && view.ops[i].len == 0 && view.ops[i].text[0] == '\0' && view.op_actions[i] == 0;
+        TEST_ASSERT(empty, "the replacement's options read empty");
         TEST_ASSERT(memcmp(hooks2, &zero_hooks, sizeof(zero_hooks)) == 0, "recycled handler block is zeroed");
     }
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts2, 2, 3)[0] == '\0', "no submenu survives");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(&tree->components[row2], 2, 3)[0] == '\0', "no submenu survives");
+    /* The released handle is the next run's. */
+    test_set_op(tree, row2, 1, "Examine");
+    TEST_ASSERT(tree->components[row2].menu_options == run, "a released handle is reused");
 
     /* A released argument list serves a handler with a different count, and
      * carries none of the old values past the new count. */
@@ -524,7 +544,6 @@ test_block_pool(void)
     }
 
     /* The second time through the same accessor returns the same block. */
-    TEST_ASSERT(UITree_MenuOptionsMutIn(tree, &tree->components[row2]) == opts2, "accessor is stable");
     TEST_ASSERT(UITree_HooksMutIn(tree, &tree->components[row2]) == hooks2, "handler accessor is stable");
 
     /* Short text lives in the tree's string pool; a long string does not. A
@@ -599,15 +618,14 @@ test_block_pool(void)
         {
             int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
             TEST_ASSERT(r >= 0, "create many rows");
-            UITree_StringSetC(&UITree_MenuOptionsMutIn(tree, &tree->components[r])->ops[1], "Examine");
+            test_set_op(tree, r, 1, "Examine");
             UITree_HookSet(&UITree_HooksMutIn(tree, &tree->components[r])->on_timer, 77, args, 2, 0, NULL, 0);
         }
         UITree_CcDeleteAll(tree, parent);
-        TEST_ASSERT(tree->menu_options_pool.count <= UITREE_BLOCK_POOL_MAX, "options pool is bounded");
+        TEST_ASSERT(tree->runs.dead <= tree->runs.used, "the runs arena accounts for what it dropped");
         TEST_ASSERT(tree->hooks_pool.count <= UITREE_BLOCK_POOL_MAX, "handler pool is bounded");
         if( pooling )
         {
-            TEST_ASSERT(tree->menu_options_pool.count == UITREE_BLOCK_POOL_MAX, "options pool filled");
             TEST_ASSERT(tree->hooks_pool.count == UITREE_BLOCK_POOL_MAX, "handler pool filled");
         }
     }
@@ -619,12 +637,12 @@ test_block_pool(void)
         TEST_ASSERT(kept >= 0 && UITree_SetTextAt(tree, kept, "kept label"), "a short string before the checkpoint");
         struct UITree* cp = UITree_CheckpointTake(tree);
         TEST_ASSERT(cp != NULL, "checkpoint");
-        TEST_ASSERT(cp->menu_options_pool.count == 0 && cp->menu_options_pool.head == NULL, "copy has an empty options pool");
+        TEST_ASSERT(cp->runs.bytes != tree->runs.bytes || !tree->runs.bytes, "copy has its own runs arena");
         TEST_ASSERT(cp->hooks_pool.count == 0 && cp->hooks_pool.head == NULL, "copy has an empty handler pool");
         TEST_ASSERT(cp->hook_argv_pool.count == 0 && cp->hook_argv_pool.head == NULL, "copy has an empty argument pool");
         TEST_ASSERT(cp->string_pool.chunks == NULL && cp->string_pool.live == 0, "copy has an empty string pool");
         UITree_CheckpointRestore(tree, cp);
-        TEST_ASSERT(tree->menu_options_pool.count == 0 && tree->hooks_pool.count == 0, "a restored tree starts its pools again");
+        TEST_ASSERT(tree->hooks_pool.count == 0, "a restored tree starts its pools again");
         TEST_ASSERT(tree->string_pool.chunks == NULL && tree->string_pool.live == 0, "a restored tree starts its string pool again");
         kept = UITree_FindChildBySubid(tree, parent, parent_id, 77);
         TEST_ASSERT(
@@ -638,14 +656,14 @@ test_block_pool(void)
     /* Torn down with blocks pooled. */
     {
         int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
-        (void)UITree_MenuOptionsMutIn(tree, &tree->components[r]);
+        test_set_op(tree, r, 0, "Torn");
         (void)UITree_HooksMutIn(tree, &tree->components[r]);
         UITree_CcDeleteAll(tree, parent);
     }
     UITree_Free(tree);
 }
 
-/* The submenu block hangs off menu_options by pointer and is owned per component,
+/* The submenu block hangs off the component by pointer and is owned per component,
  * so the interesting cases are the ownership ones: a copy must not alias the
  * source, and reclaim/free must release it exactly once (run under ASan to check
  * that half). */
@@ -663,41 +681,39 @@ test_menu_submenus(void)
     int32_t row = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
     TEST_ASSERT(parent >= 0 && row >= 0, "push parent + row");
 
-    struct UITreeMenuOptions* opts = UITree_MenuOptionsMut(&tree->components[row]);
-    TEST_ASSERT(opts->submenus == NULL, "no block until a submenu is set");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 1, 1)[0] == '\0', "unset entry reads empty");
+    struct UITreeComponent* c = &tree->components[row];
+    TEST_ASSERT(c->menu_submenus == NULL, "no block until a submenu is set");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(c, 1, 1)[0] == '\0', "unset entry reads empty");
 
-    TEST_ASSERT(UITree_MenuSubmenuSetEntry(opts, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set entry");
-    TEST_ASSERT(opts->submenus != NULL, "block allocated on first write");
-    TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(opts, 2, 3), "Withdraw-10") == 0, "entry reads back");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 2, 4)[0] == '\0', "neighbour entry still empty");
-    TEST_ASSERT(!UITree_MenuSubmenuSetEntry(opts, 0, 1, "x", strlen("x")), "op index 0 rejected");
+    TEST_ASSERT(UITree_MenuSubmenuSetEntry(c, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set entry");
+    TEST_ASSERT(c->menu_submenus != NULL, "block allocated on first write");
+    TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(c, 2, 3), "Withdraw-10") == 0, "entry reads back");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(c, 2, 4)[0] == '\0', "neighbour entry still empty");
+    TEST_ASSERT(!UITree_MenuSubmenuSetEntry(c, 0, 1, "x", strlen("x")), "op index 0 rejected");
     TEST_ASSERT(
-        !UITree_MenuSubmenuSetEntry(opts, UITREE_SUBMENU_OP_SLOTS + 1, 1, "x", strlen("x")),
+        !UITree_MenuSubmenuSetEntry(c, UITREE_SUBMENU_OP_SLOTS + 1, 1, "x", strlen("x")),
         "op index past the end rejected");
 
     /* CC_COPY must give the copy its own block. */
     int32_t copy = UITree_CcCopy(tree, parent, parent_id, 0, 1);
     TEST_ASSERT(copy >= 0, "cc_copy row");
+    c = &tree->components[row];
     {
-        struct UITreeMenuOptions* dst = UITree_MenuOptionsMut(&tree->components[copy]);
-        TEST_ASSERT(dst->submenus != NULL, "copy carries the submenus");
-        TEST_ASSERT(dst->submenus != UITree_MenuOptions(&tree->components[row])->submenus, "copy is not an alias");
+        struct UITreeComponent* dst = &tree->components[copy];
+        TEST_ASSERT(dst->menu_submenus != NULL, "copy carries the submenus");
+        TEST_ASSERT(dst->menu_submenus != c->menu_submenus, "copy is not an alias");
         TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(dst, 2, 3), "Withdraw-10") == 0, "copied entry");
         TEST_ASSERT(UITree_MenuSubmenuSetEntry(dst, 2, 3, "Withdraw-X", strlen("Withdraw-X")), "write to the copy");
-        TEST_ASSERT(
-            strcmp(UITree_MenuSubmenuEntry(UITree_MenuOptions(&tree->components[row]), 2, 3),
-                   "Withdraw-10") == 0,
-            "source unchanged by the copy's write");
+        TEST_ASSERT(strcmp(UITree_MenuSubmenuEntry(c, 2, 3), "Withdraw-10") == 0, "source unchanged by the copy's write");
     }
 
     /* Clearing one op keeps the block; clearing all of them drops it. */
-    UITree_MenuSubmenuClear(opts, 2);
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 2, 3)[0] == '\0', "cleared op entry");
-    UITree_MenuSubmenuSetEntry(opts, 1, 1, "Ok", strlen("Ok"));
-    UITree_MenuSubmenuClear(opts, 0);
-    TEST_ASSERT(opts->submenus == NULL, "clear-all releases the block");
-    TEST_ASSERT(UITree_MenuSubmenuEntry(opts, 1, 1)[0] == '\0', "reads empty after release");
+    UITree_MenuSubmenuClear(c, 2);
+    TEST_ASSERT(UITree_MenuSubmenuEntry(c, 2, 3)[0] == '\0', "cleared op entry");
+    UITree_MenuSubmenuSetEntry(c, 1, 1, "Ok", strlen("Ok"));
+    UITree_MenuSubmenuClear(c, 0);
+    TEST_ASSERT(c->menu_submenus == NULL, "clear-all releases the block");
+    TEST_ASSERT(UITree_MenuSubmenuEntry(c, 1, 1)[0] == '\0', "reads empty after release");
 
     /* Reclaim (with a live block on the copy) then tree free: no leak, no double
      * free. */

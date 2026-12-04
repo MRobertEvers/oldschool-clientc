@@ -1,76 +1,193 @@
 #ifndef SRC_UI_UITREE_COMPONENT_OPTIONS_H
 #define SRC_UI_UITREE_COMPONENT_OPTIONS_H
 
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+struct UITree;
 struct UITreeComponent;
 struct UITreeMenuOptions;
+struct UITreeMenuView;
 struct UITreeOpKeys;
+struct UITreeOpKeyBinding;
 
 /*
- * The two blocks a component only sometimes needs: its right-click menu options
- * and its op key bindings.
+ * What a component only sometimes carries: its right-click menu options, its
+ * op-key bindings, and its CC/IF_SETOPSUBMENU rows.
  *
- * Inline they were 888 + 480 = **1,368 of `UITreeComponent`'s 2,104 bytes, 65%**,
- * carried by all ~7,100 live nodes — roughly 9 MB — to hold text and keys that
- * only a small minority of components have. (The `submenus` block inside
- * `UITreeMenuOptions` was made lazy for exactly this reason already; this is the
- * same argument one level out.)
+ * The options and the bindings are RUNS in the tree's arena (UITreeRuns,
+ * ui/uitree_pool.h), held by a 16-bit handle on the component, 0 for none.
+ * An options run is two masks -- which texts and which actions the node has
+ * -- then those actions and those texts, each a length byte, the bytes and a
+ * NUL; a bindings run is a mask of the bound slots and those slots. A node
+ * with one op word costs a few bytes for it, where the fixed blocks cost 896
+ * (thirteen 64-byte texts) and 484 (ten bindings) for any node that had any.
  *
- * Reading is NULL-free: the accessors hand back a shared zeroed singleton when
- * a component has no block, so `UITree_MenuOptions(c)->ops[i]` reads "" for a
- * component with no options, which is what every call site already expected.
- * Writing goes through the `Mut` accessors, which allocate. The `Has` tests are
- * for the walks that want to skip a node entirely.
+ * READING goes through a view (UITree_MenuOptionsView, or one text through
+ * UITree_MenuOp and friends): pointers into the arena, valid until the next
+ * write to the same tree's runs, so take the view, read it, and drop it.
+ * EDITING decodes the whole run into a struct UITreeMenuOptions on the
+ * caller's stack (UITree_MenuOptionsGet), changes it, and writes it back
+ * (UITree_MenuOptionsSet); an empty one releases the run.
  *
- * The singletons are `const` and shared. Never write through a `Mut` result you
- * obtained from a component you did not intend to give a block to — that is why
- * the read and write accessors are different functions rather than one.
+ * The submenu rows stay a block of their own on the component
+ * (menu_submenus), as rare as they are large.
  */
 
-/** The component's menu options, or a shared empty block. Never NULL. */
-struct UITreeMenuOptions const*
-UITree_MenuOptions(struct UITreeComponent const* component);
+/** One menu text in a view: NUL-terminated `text` of `len` bytes, "" with 0
+ *  when the node has none. */
+struct UITreeMenuText
+{
+    char const* text;
+    uint8_t len;
+};
 
-/** Allocate the block if absent and return it for writing. NULL only on OOM. */
-struct UITreeMenuOptions*
-UITree_MenuOptionsMut(struct UITreeComponent* component);
+/** The node's options, decoded into `out` (texts point into the arena). A node
+ *  with none reads as all-empty. */
+void
+UITree_MenuOptionsView(
+    struct UITree const* tree,
+    struct UITreeComponent const* component,
+    struct UITreeMenuView* out);
 
-/** Does this component carry a menu-options block at all? */
+/** Op text `index` (0-based, < UITREE_MENU_OPTION_SLOTS). */
+struct UITreeMenuText
+UITree_MenuOp(
+    struct UITree const* tree,
+    struct UITreeComponent const* component,
+    int index);
+
+/** The op-base `option` text. */
+struct UITreeMenuText
+UITree_MenuOption(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
+
+/** The target verb (BUTTON_TARGET spells, "Cast"). */
+struct UITreeMenuText
+UITree_MenuTargetVerb(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
+
+/** The target base ("Wind Strike"). */
+struct UITreeMenuText
+UITree_MenuTargetBase(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
+
+/** Does the node have an `option` or any op text? Two loads: the run's mask. */
+bool
+UITree_MenuHasOpText(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
+
+/** Does this component carry a menu-options run at all? */
 int
 UITree_HasMenuOptions(struct UITreeComponent const* component);
 
-/** Copy `src` onto the component, allocating only when `src` says something.
- *  Deep for the submenu block, which is owned per component. `src` may be NULL
- *  or empty, in which case the component's block is released. */
+/** The node's options, whole, into `out` (an editable copy). */
+void
+UITree_MenuOptionsGet(
+    struct UITree const* tree,
+    struct UITreeComponent const* component,
+    struct UITreeMenuOptions* out);
+
+/** Write `src` as the node's options; an empty `src` (or NULL) releases them. */
 void
 UITree_MenuOptionsSet(
+    struct UITree* tree,
     struct UITreeComponent* component,
     struct UITreeMenuOptions const* src);
 
-/** Release the block (and the submenus it owns). */
+/** The node `dst` gets a copy of `src`'s options (both of `tree`). */
 void
-UITree_MenuOptionsFree(struct UITreeComponent* component);
+UITree_MenuOptionsCopy(
+    struct UITree* tree,
+    struct UITreeComponent* dst,
+    struct UITreeComponent const* src);
 
-/** The component's op-key bindings, or a shared empty block. Never NULL. */
-struct UITreeOpKeys const*
-UITree_OpKeys(struct UITreeComponent const* component);
+/** Release the node's options run (not its submenus). */
+void
+UITree_MenuOptionsRelease(
+    struct UITree* tree,
+    struct UITreeComponent* component);
 
-/** Allocate the bindings if absent and return them for writing. */
-struct UITreeOpKeys*
-UITree_OpKeysMut(struct UITreeComponent* component);
+/** Submenu label for op_index (1-based) / entry_index (1-based), "" when unset. */
+char const*
+UITree_MenuSubmenuEntry(
+    struct UITreeComponent const* component,
+    int op_index,
+    int entry_index);
 
-/** Does this component carry op-key bindings at all? Cheaper than reading
- *  `has_bindings` through the singleton, and the match pass runs it per node. */
+/** Set one submenu label (`len` bytes of `text`), allocating the block on
+ *  first use. False if the indices are out of range. */
+bool
+UITree_MenuSubmenuSetEntry(
+    struct UITreeComponent* component,
+    int op_index,
+    int entry_index,
+    char const* text,
+    size_t len);
+
+/** Clear the labels of one op (1-based), or of every op when op_index <= 0. */
+void
+UITree_MenuSubmenuClear(
+    struct UITreeComponent* component,
+    int op_index);
+
+/** Release the submenu block. */
+void
+UITree_MenuSubmenuFree(struct UITreeComponent* component);
+
+/** Does this component carry an op-key run at all (a bound slot, or a rate
+ *  set ahead of one)? The match pass runs it per node, so it is the handle
+ *  test and nothing more. */
 int
 UITree_HasOpKeys(struct UITreeComponent const* component);
 
-/** Copy `src` onto the component, allocating only when it binds something. */
+/** Does any slot hold a key (not just a rate)? What has_bindings was. */
+bool
+UITree_OpKeysBound(
+    struct UITree const* tree,
+    struct UITreeComponent const* component);
+
+/** Binding `slot` (0-based, < UITREE_OPKEY_SLOTS) into `out`; false (and `out`
+ *  zeroed) when the run holds nothing for it. A slot can hold a rate set
+ *  ahead of its key: test `out->bound` for a binding. */
+bool
+UITree_OpKeySlot(
+    struct UITree const* tree,
+    struct UITreeComponent const* component,
+    int slot,
+    struct UITreeOpKeyBinding* out);
+
+/** Every binding, into `out` (an editable copy; `has_bindings` set). */
+void
+UITree_OpKeysGet(
+    struct UITree const* tree,
+    struct UITreeComponent const* component,
+    struct UITreeOpKeys* out);
+
+/** Write `src` as the node's bindings; one that binds nothing (or NULL)
+ *  releases them. */
 void
 UITree_OpKeysSet(
+    struct UITree* tree,
     struct UITreeComponent* component,
     struct UITreeOpKeys const* src);
 
+/** The node `dst` gets a copy of `src`'s bindings (both of `tree`). */
+void
+UITree_OpKeysCopy(
+    struct UITree* tree,
+    struct UITreeComponent* dst,
+    struct UITreeComponent const* src);
+
 /** Release the bindings. */
 void
-UITree_OpKeysFree(struct UITreeComponent* component);
+UITree_OpKeysRelease(
+    struct UITree* tree,
+    struct UITreeComponent* component);
 
 #endif

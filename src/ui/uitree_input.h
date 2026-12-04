@@ -106,6 +106,7 @@ UITree_HitTest(
 
 bool
 UITree_ComponentIsPassThrough(
+    struct UITree const* tree,
     struct UITreeComponent const* component,
     struct UITreeHost const* host);
 

@@ -17,13 +17,11 @@
  * the agent API) ran strlen over it again. A write now copies the bytes it was
  * given and one NUL; a read of the length is a load.
  *
- * WHY INLINE AND NOT ON THE TREE'S STRING POOL (UITreeStringPool,
- * uitree_pool.h). The text lives inside struct UITreeMenuOptions, a block the
- * tree already pools as a whole, copies by value (UITree_MenuOptionsSet,
- * a node spec's options, a checkpoint's copy) and reads on every menu build.
- * A pooled pointer per field would turn each of those copies into a deep copy
- * with its own release, and each read into a second cache line, to save 64
- * bytes the block already holds. Inline costs one byte per field.
+ * WHERE IT LIVES. Inline in struct UITreeMenuOptions, which is the EDITABLE
+ * form: a node spec's options, or a node's options decoded onto the stack to
+ * be changed (UITree_MenuOptionsGet / _Set). A node keeps its options as a
+ * run in the tree's arena (ui/uitree_component_options.h), holding only the
+ * texts it has, and reads them back through a view.
  *
  * Capacity and truncation are what strncpy(dst, src, UITREE_STRING_CAP)
  * did: at most UITREE_STRING_CAP bytes are kept, the rest is dropped.

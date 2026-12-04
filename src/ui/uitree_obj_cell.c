@@ -29,14 +29,11 @@ node_in_bounds(
 
 /** True when the component names at least one right-click verb of its own. */
 static bool
-menu_has_ops(struct UITreeMenuOptions const* opts)
+menu_has_ops(
+    struct UITree const* tree,
+    struct UITreeComponent const* node)
 {
-    for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-    {
-        if( !UITree_StringEmpty(&opts->ops[i]) )
-            return true;
-    }
-    return false;
+    return UITree_ComponentHasMenuOptions(tree, node);
 }
 
 /** The uid the wire names for a dynamic child: its static parent's. */
@@ -137,7 +134,7 @@ UITree_ObjCellForNode(
      * The child wins when it has any, which is also what the reference does —
      * it reads the ops off whatever component the cursor is over.
      */
-    out->ops_node_index = menu_has_ops(UITree_MenuOptions(node))
+    out->ops_node_index = menu_has_ops(tree, node)
                               ? node_index
                               : (node->parent >= 0 ? node->parent : node_index);
     out->component_id = dynamic_parent_component_id(tree, node);
@@ -153,7 +150,7 @@ UITree_ObjCellForNode(
      * nothing at rev 230 is draggable or a Use target until the server arms it.
      */
     out->can_drag = 0;
-    out->obj_ops = !menu_has_ops(UITree_MenuOptions(&tree->components[out->ops_node_index]));
+    out->obj_ops = !menu_has_ops(tree, &tree->components[out->ops_node_index]);
     out->obj_use = out->obj_ops;
     out->can_use_on = 0;
     out->can_drop = 0;

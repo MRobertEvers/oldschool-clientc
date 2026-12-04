@@ -66,24 +66,21 @@ UITree_PointInComponent(
 }
 
 static bool
-rs_node_is_decorative_passthrough(struct UITreeComponent const* component)
+rs_node_is_decorative_passthrough(
+    struct UITree const* tree,
+    struct UITreeComponent const* component)
 {
     if( component->behavior.button_type != 0 || component->behavior.client_code != 0 )
         return false;
     if( component->behavior.click_mask != 0 )
         return false;
-    if( !UITree_StringEmpty(&UITree_MenuOptions(component)->option) )
-        return false;
-    for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-    {
-        if( !UITree_StringEmpty(&UITree_MenuOptions(component)->ops[i]) )
-            return false;
-    }
-    return true;
+    /* An `option` or any op text. */
+    return !UITree_MenuHasOpText(tree, component);
 }
 
 bool
 UITree_ComponentIsPassThrough(
+    struct UITree const* tree,
     struct UITreeComponent const* component,
     struct UITreeHost const* host)
 {
@@ -153,14 +150,7 @@ UITree_ComponentIsPassThrough(
          */
         if( component->behavior.click_mask != 0 )
             return false;
-        if( !UITree_StringEmpty(&UITree_MenuOptions(component)->option) )
-            return false;
-        for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-        {
-            if( !UITree_StringEmpty(&UITree_MenuOptions(component)->ops[i]) )
-                return false;
-        }
-        return true;
+        return !UITree_MenuHasOpText(tree, component);
     case UIELEM_BUILTIN_CROSS:
         /* The click marker is decoration, same as the two arms below — it is
          * never a target. Gating this on GET_CROSS_ACTIVE (which is what
@@ -225,7 +215,7 @@ UITree_ComponentIsPassThrough(
     case UIELEM_RS_RECT:
     case UIELEM_RS_MODEL:
     case UIELEM_RS_LINE:
-        if( !rs_node_is_decorative_passthrough(component) )
+        if( !rs_node_is_decorative_passthrough(tree, component) )
             return false;
         /* Cache clickmask/ops make continue prompts live; choice rows are
          * cc_created TEXT with neither. At rev 230 the server arms them via
@@ -396,12 +386,12 @@ hit_test_interactive_recursive(
             (int)component->type,
             bx, by, bw, bh,
             (int)point_in_self,
-            (int)UITree_ComponentIsPassThrough(component, host),
+            (int)UITree_ComponentIsPassThrough(tree, component, host),
             (int)gate.hit_visible);
 
     int32_t hit = -1;
     if( point_in_self &&
-        !UITree_ComponentIsPassThrough(component, host) &&
+        !UITree_ComponentIsPassThrough(tree, component, host) &&
         gate.hit_visible )
         hit = node_index;
 
@@ -697,7 +687,7 @@ collect_nodes_recursive(
     int passthrough = -1;
 #define COLLECT_PASSTHROUGH()                                                                      \
     (passthrough >= 0 ? passthrough                                                                \
-                      : (passthrough = UITree_ComponentIsPassThrough(component, host) ? 1 : 0))
+                      : (passthrough = UITree_ComponentIsPassThrough(tree, component, host) ? 1 : 0))
 
     struct FrameInputEvent event = { .node_plus_one = node_index + 1 };
     event.barrier = point_in_self && component->no_click_through;
@@ -714,8 +704,7 @@ collect_nodes_recursive(
          * hook yet) are menu targets even though the click path treats them as
          * pass-through (reference collects any widget with option strings).
          * Chat panels carry social-op templates in their chat config. */
-        bool const has_ops = UITree_ComponentHasMenuOptions(component) ||
-                             !UITree_StringEmpty(&UITree_MenuOptions(component)->option) ||
+        bool const has_ops = UITree_MenuHasOpText(tree, component) ||
                              component->type == UIELEM_BUILTIN_CHAT;
         /* A script-created cell holding an obj is a menu target on the strength
          * of the obj alone. It carries no ops and no hook of its own — the

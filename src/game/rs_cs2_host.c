@@ -498,10 +498,12 @@ rs_cs2_apply_op(
     idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 )
         return;
-    UITree_StringSet(
-        &UITree_MenuOptionsMutIn(tree, &tree->components[idx])->ops[index - 1],
-        text,
-        len);
+    {
+        struct UITreeMenuOptions options;
+        UITree_MenuOptionsGet(tree, &tree->components[idx], &options);
+        UITree_StringSet(&options.ops[index - 1], text, len);
+        UITree_MenuOptionsSet(tree, &tree->components[idx], &options);
+    }
     /* TORIRS_OPS_DEBUG=1: which script wrote which verb onto which component.
      * The rev-230 inventory's rows are entirely script-assigned, so a wrong or
      * missing verb there is invisible until the menu is opened. */
@@ -529,11 +531,10 @@ rs_cs2_clear_ops(
     idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 )
         return;
-    /* A node with no options block has nothing to clear, and a block made
-     * only to be cleared is 888 bytes of zeroes the node then keeps: a
+    /* A node with no options and no submenus has nothing to clear: a
      * container rebuild clears the ops of every row it creates, before it
      * knows which rows will be given any. */
-    if( !UITree_HasMenuOptions(&tree->components[idx]) )
+    if( !UITree_HasMenuOptions(&tree->components[idx]) && !tree->components[idx].menu_submenus )
     {
         /* Nothing to clear, so nothing changed: the node is not marked
          * dirty either, as every applier that compares first leaves it
@@ -542,11 +543,13 @@ rs_cs2_clear_ops(
         return;
     }
     {
-        struct UITreeMenuOptions* const options = UITree_MenuOptionsMutIn(tree, &tree->components[idx]);
+        struct UITreeMenuOptions options;
+        UITree_MenuOptionsGet(tree, &tree->components[idx], &options);
         for( i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
-            UITree_StringClear(&options->ops[i]);
-        UITree_StringClear(&options->option);
-        UITree_MenuSubmenuClear(options, 0);
+            UITree_StringClear(&options.ops[i]);
+        UITree_StringClear(&options.option);
+        UITree_MenuOptionsSet(tree, &tree->components[idx], &options);
+        UITree_MenuSubmenuClear(&tree->components[idx], 0);
     }
     UITree_MarkNodeDirty(tree, idx);
 }
@@ -571,7 +574,7 @@ rs_cs2_apply_op_submenu(
     if( idx < 0 )
         return;
     UITree_MenuSubmenuSetEntry(
-        UITree_MenuOptionsMutIn(tree, &tree->components[idx]),
+        &tree->components[idx],
         op_index,
         sub_index,
         text,
@@ -9821,8 +9824,8 @@ exec_widget_get_op(
     struct UITreeComponent* node = rs_cs2_node(host, component_id);
     if( node && op_index >= 0 && op_index < UITREE_MENU_OPTION_SLOTS )
     {
-        struct UITree_String const* op = &UITree_MenuOptions(node)->ops[op_index];
-        return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, op->text, op->len));
+        struct UITreeMenuText const op = UITree_MenuOp(rs_cs2_tree(host), node, op_index);
+        return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, op.text, op.len));
     }
     return CS2VM2_PushStr(vm, CS2VM2_StrEmpty(vm));
 }
@@ -10247,8 +10250,8 @@ exec_widget_get_op_base(
     struct UITreeComponent* node = rs_cs2_node(host, component_id);
     if( node )
     {
-        struct UITree_String const* base = &UITree_MenuOptions(node)->option;
-        return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, base->text, base->len));
+        struct UITreeMenuText const base = UITree_MenuOption(rs_cs2_tree(host), node);
+        return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, base.text, base.len));
     }
     return CS2VM2_PushStr(vm, CS2VM2_StrEmpty(vm));
 }

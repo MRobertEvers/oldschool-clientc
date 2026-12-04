@@ -1502,7 +1502,7 @@ Task_CS2Run_Run(
                         int32_t opb =
                             UITree_FindByComponentId(self->host->tree, self->active_component_id);
                         if( opb >= 0 )
-                            s = UITree_MenuOptions(&self->host->tree->components[opb])->option.text;
+                            s = UITree_MenuOption(self->host->tree, &self->host->tree->components[opb]).text;
                     }
                     (void)CS2VM2_SetStringCurrentFrameLocal(thread, str_i, s);
                     str_i++;
