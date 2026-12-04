@@ -25,10 +25,10 @@ void test_widget_skin(void)
     int32_t minimap = UITree_TestPushXy(tree, root, UIELEM_BUILTIN_MINIMAP, (795 << 16) | 4, 50, 50, 100, 100);
     int32_t rect = UITree_TestPushXy(tree, root, UIELEM_RS_RECT, (795 << 16) | 5, 200, 200, 10, 10);
     int32_t owned = UITree_WidgetCreateGraphic(tree, UITree_RefAt(tree, root), 9, "own");
-    tree->components[sprite].u.sprite.scene_id = 5;
-    tree->components[compass].u.sprite.scene_id = 6;
-    tree->components[compass].u.sprite.mask_scene_id = 7;
-    tree->components[minimap].u.minimap.mask_scene_id = 8;
+    UITree_CompSpriteMut(tree, sprite)->scene_id = 5;
+    UITree_CompSpriteMut(tree, compass)->scene_id = 6;
+    UITree_CompSpriteMut(tree, compass)->mask_scene_id = 7;
+    UITree_CompMinimapMut(tree, minimap)->mask_scene_id = 8;
     tree->mask_keep_opaque = 1;
     TEST_ASSERT(owned >= 0 && UITree_WidgetSetGraphic(tree, UITree_RefAt(tree, owned), 9, 950, 8, 8), "an owned image control exists");
     UITree_TestHostInit(&host, &state);
@@ -92,7 +92,7 @@ void test_widget_skin(void)
     TEST_ASSERT(d && d->mask_scene_id == 7 && d->mask_keep_opaque == 1, "reset restores the native mask and its polarity");
 
     /* A native widget that stopped showing a graphic is not resurrected by a skin. */
-    tree->components[sprite].u.sprite.scene_id = 0;
+    UITree_CompSpriteMut(tree, sprite)->scene_id = 0;
     UITree_MarkNodeDirty(tree, sprite);
     PUBLISH();
     TEST_ASSERT(desc_for(&buffer, sprite, UITREE_EMIT_SPRITE) == NULL, "a skin does not substitute for a graphic the lane took away");
@@ -123,12 +123,12 @@ void test_widget_skin_survives_cc_rebuild(void)
     struct TestHostState state;
     struct UITreeEmitBuffer buffer;
     int32_t const root = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 162 << 16, 0, 0, 519, 165);
-    int const root_cid = tree->components[root].component_id;
+    int const root_cid = UITree_CompComponentId(tree, root);
     int32_t backing = UITree_CcCreate(tree, root, root_cid, 5, 0);
     struct UITreeEmitDesc const* d;
 
     TEST_ASSERT(backing >= 0, "a script-created graphic exists");
-    tree->components[backing].u.rs_graphic.scene_id = 40;
+    UITree_CompRsGraphicMut(tree, backing)->scene_id = 40;
     UITree_TestHostInit(&host, &state);
     UITree_EmitBufferInit(&buffer);
 #define PUBLISH() do { UITree_TestResolve(tree); buffer.count = 0; UITree_EmitWalk(tree, &host, &buffer, -1); } while( 0 )
@@ -141,14 +141,14 @@ void test_widget_skin_survives_cc_rebuild(void)
     UITree_CcDeleteAll(tree, root);
     backing = UITree_CcCreate(tree, root, root_cid, 5, 0);
     TEST_ASSERT(backing >= 0, "the script creates the graphic again");
-    tree->components[backing].u.rs_graphic.scene_id = 40;
+    UITree_CompRsGraphicMut(tree, backing)->scene_id = 40;
     PUBLISH();
     d = desc_of(&buffer, backing);
     TEST_ASSERT(d && d->scene_id == 900, "the rebuilt graphic still wears the plugin art the frame it is rebuilt");
 
     /* cc_create over the same sub id is the other rebuild shape. */
     backing = UITree_CcCreate(tree, root, root_cid, 5, 0);
-    tree->components[backing].u.rs_graphic.scene_id = 40;
+    UITree_CompRsGraphicMut(tree, backing)->scene_id = 40;
     PUBLISH();
     d = desc_of(&buffer, backing);
     TEST_ASSERT(d && d->scene_id == 900, "a create that replaces the child in place keeps the art");
@@ -158,7 +158,7 @@ void test_widget_skin_survives_cc_rebuild(void)
     PUBLISH();
     TEST_ASSERT(tree->parked_edit_count == 0, "an unclaimed parked edit is dropped at emit");
     backing = UITree_CcCreate(tree, root, root_cid, 5, 0);
-    tree->components[backing].u.rs_graphic.scene_id = 40;
+    UITree_CompRsGraphicMut(tree, backing)->scene_id = 40;
     PUBLISH();
     d = desc_of(&buffer, backing);
     TEST_ASSERT(d && d->scene_id == 40, "a child created after the emit is a new node with the lane's art");
@@ -167,7 +167,7 @@ void test_widget_skin_survives_cc_rebuild(void)
     TEST_ASSERT(UITree_WidgetSetArt(tree, UITree_RefAt(tree, backing), 7, 900), "re-skinned again");
     UITree_CcDeleteAll(tree, root);
     int32_t const rect = UITree_CcCreate(tree, root, root_cid, 3, 0);
-    TEST_ASSERT(rect >= 0 && tree->components[rect].widget_geometry == NULL,
+    TEST_ASSERT(rect >= 0 && UITree_CompWidgetGeometry(tree, rect) == NULL,
                 "a rect created at the graphic's sub id does not take the graphic's skin");
 #undef PUBLISH
     UITree_EmitBufferFree(&buffer);

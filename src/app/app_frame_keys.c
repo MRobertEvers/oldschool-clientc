@@ -78,9 +78,9 @@ app_key_target_node(
     assert(app);
     assert(target);
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count ||
-        app->tree->components[idx].freed ||
-        app->tree->components[idx].incarnation != target->node_incarnation ||
-        app->tree->components[idx].component_id != target->component_id ||
+        UITree_CompFreed(app->tree, idx) ||
+        UITree_CompIncarnation(app->tree, idx) != target->node_incarnation ||
+        UITree_CompComponentId(app->tree, idx) != target->component_id ||
         UITree_NodeOrAncestorDisplayHidden(app->tree, idx) )
         return -1;
     return idx;
@@ -107,7 +107,7 @@ app_key_broadcast_typed(
                 continue;
             /* Re-check the hook too: the id may have been reclaimed and handed
              * to a different node since collection. */
-            if( UITree_Hooks(&app->tree->components[idx])->on_key.script_id <= 0 )
+            if( UITree_Hooks(app->tree, idx)->on_key.script_id <= 0 )
                 continue;
             RS_CS2_SetEventMouse(
                 &app->host, f->out.key_mouse_x - target->abs_x, f->out.key_mouse_y - target->abs_y);
@@ -117,13 +117,13 @@ app_key_broadcast_typed(
                 TORIRS_LOG(
                     "key_dispatch: com=0x%08x script=%d typed=%d pressed=%d\n",
                     target->component_id,
-                    UITree_Hooks(&app->tree->components[idx])->on_key.script_id,
+                    UITree_Hooks(app->tree, idx)->on_key.script_id,
                     f->out.key_events[e].key_typed,
                     f->out.key_events[e].key_pressed);
             RS_CS2_DispatchHook(
                 &app->host,
                 target->component_id,
-                &UITree_Hooks(&app->tree->components[idx])->on_key);
+                &UITree_Hooks(app->tree, idx)->on_key);
             f->ran_cs2 = 1;
         }
     }
@@ -156,8 +156,8 @@ app_key_broadcast_codes(
                 idx = app_key_target_node(app, target);
                 if( idx < 0 )
                     continue;
-                hook = down ? &UITree_Hooks(&app->tree->components[idx])->on_key_down
-                            : &UITree_Hooks(&app->tree->components[idx])->on_key_up;
+                hook = down ? &UITree_Hooks(app->tree, idx)->on_key_down
+                            : &UITree_Hooks(app->tree, idx)->on_key_up;
                 if( hook->script_id <= 0 )
                     continue;
                 RS_CS2_SetEventMouse(
@@ -370,8 +370,8 @@ app_chat_line_mouse(
             int bx = 0, by = 0, bw = 0, bh = 0;
             if( chat_idx >= 0 )
             {
-                struct UITreeComponent const* node = &app->tree->components[chat_idx];
-                UITree_LayoutGetBounds(&node->position, &bx, &by, &bw, &bh);
+                int node = chat_idx;
+                UITree_LayoutGetBounds(app->tree, node, &bx, &by, &bw, &bh);
                 if( input->curr.mouse_x >= bx && input->curr.mouse_x < bx + bw &&
                     input->curr.mouse_y >= by && input->curr.mouse_y < by + bh )
                 {

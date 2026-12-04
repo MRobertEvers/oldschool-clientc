@@ -12,7 +12,7 @@ static int mutation_host(void* user, struct UITreeHostRequest* req)
     if( m->mutate && req->kind == UITREE_HOST_BEGIN_OVERLAYS )
     {
         m->mutate = 0;
-        UITree_SetHideAt(m->tree, m->node, !m->tree->components[m->node].behavior.hide);
+        UITree_SetHideAt(m->tree, m->node, !UITree_CompHide(m->tree, m->node));
     }
     return result;
 }

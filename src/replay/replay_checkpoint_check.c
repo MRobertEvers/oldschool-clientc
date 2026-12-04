@@ -234,21 +234,20 @@ ReplayCheckpointCheck_Frame(
 
             if( idx >= 0 && (uint32_t)idx < app->tree->component_count )
             {
-                struct UITreeComponent const* c = &app->tree->components[idx];
 
                 TORIRS_REPORT("replay: checkpoint node %d: com 0x%08x %s pos %d,%d %dx%d modes %d/%d dyn %d "
                               "first_child %d next %d hooks %p plugin_owner %llu key %s\n",
-                              idx, (unsigned)c->component_id, UITree_ComponentTypeStr(c->type), c->position.x,
-                              c->position.y, c->position.width, c->position.height, c->position.x_mode,
-                              c->position.y_mode, c->dynamic, c->first_child, c->next_sibling,
-                              (void*)c->runtime_hooks, (unsigned long long)c->plugin_owner,
-                              c->plugin_key ? c->plugin_key : "-");
-                if( c->runtime_hooks )
+                              idx, (unsigned)UITree_CompComponentId(app->tree, idx), UITree_ComponentTypeStr(UITree_CompType(app->tree, idx)), UITree_CompX(app->tree, idx),
+                              UITree_CompY(app->tree, idx), UITree_CompWidth(app->tree, idx), UITree_CompHeight(app->tree, idx), UITree_CompXMode(app->tree, idx),
+                              UITree_CompYMode(app->tree, idx), UITree_CompDynamic(app->tree, idx), UITree_CompFirstChild(app->tree, idx), UITree_CompNextSibling(app->tree, idx),
+                              (void*)UITree_CompRuntimeHooks(app->tree, idx), (unsigned long long)UITree_CompPluginOwner(app->tree, idx),
+                              UITree_CompPluginKey(app->tree, idx) ? UITree_CompPluginKey(app->tree, idx) : "-");
+                if( UITree_CompRuntimeHooks(app->tree, idx) )
                     for( int h = 0; h < UITree_HooksSlotCount(); h++ )
-                        if( UITree_HooksSlotAtConst(c->runtime_hooks, h)->script_id > 0 )
+                        if( UITree_HooksSlotAtConst(UITree_CompRuntimeHooks(app->tree, idx), h)->script_id > 0 )
                             TORIRS_REPORT("replay: checkpoint node %d hook %s script %d\n", idx,
                                           UITree_HooksSlotName(h),
-                                          UITree_HooksSlotAtConst(c->runtime_hooks, h)->script_id);
+                                          UITree_HooksSlotAtConst(UITree_CompRuntimeHooks(app->tree, idx), h)->script_id);
             }
         }
         return ckpt_check_end();

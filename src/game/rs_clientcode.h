@@ -6,7 +6,6 @@
 struct App;
 struct UITree;
 struct RS_Social;
-struct UITreeComponent;
 
 /*
  * clientCode-driven dynamic content, mirroring the reference clientComponent
@@ -107,6 +106,7 @@ RS_ClientCode_Tick(
 int
 RS_ClientCode_Button(
     struct App* app,
-    struct UITreeComponent const* component);
+    struct UITree const* tree,
+    int component);
 
 #endif

@@ -698,7 +698,7 @@ test_widgets_loaded_queues_stat_unhide(void)
     spec.component_id = (728 << 16) | 3;
     listener = UITree_Push(fx.tree, -1, &spec);
     CHECK(listener >= 0, "XP tracker listener component");
-    fx.tree->components[listener].behavior.hide = 1;
+    UITree_CompSetHide(fx.tree, listener, 1);
     /* The registry is heap-grown now, so a test that pokes slot 0 directly has
      * to give itself the slot first. */
     fx.host.stat_transmit_hooks =
@@ -721,7 +721,7 @@ test_widgets_loaded_queues_stat_unhide(void)
         fx.host.stat_transmit_hooks[0].pending_unhide == 1,
         "the hidden skill update remains pending");
 
-    fx.tree->components[listener].behavior.hide = 0;
+    UITree_CompSetHide(fx.tree, listener, 0);
     fx.host.widgets_loaded_dirty = 1;
     RS_CS2_PumpTransmits(&fx.host);
 
@@ -843,9 +843,9 @@ test_clear_hooks_preserves_compass_on_op(void)
     compass = UITree_CcCreate(fx.tree, compass_parent, (161 << 16) | 31, 4, 1);
     CHECK(compass >= 0, "compass dot");
     CHECK(
-        fx.tree->components[compass].component_id == ((161 << 16) | 0x8001),
+        UITree_CompComponentId(fx.tree, compass) == ((161 << 16) | 0x8001),
         "id 0xa18001");
-    hooks = UITree_HooksMut(&fx.tree->components[compass]);
+    hooks = UITree_HooksMut(fx.tree, compass);
     hooks->on_op.script_id = 1050;
     UITree_SyncHookMembership(fx.tree, compass);
 
@@ -860,7 +860,7 @@ test_clear_hooks_preserves_compass_on_op(void)
     spec.component_id = (12 << 16) | 1;
     leaf = UITree_Push(fx.tree, panel, &spec);
     CHECK(leaf >= 0, "bank leaf");
-    hooks = UITree_HooksMut(&fx.tree->components[leaf]);
+    hooks = UITree_HooksMut(fx.tree, leaf);
     hooks->on_timer.script_id = 99;
     hooks->on_click.script_id = 88;
     UITree_SyncHookMembership(fx.tree, leaf);
@@ -868,15 +868,15 @@ test_clear_hooks_preserves_compass_on_op(void)
     RS_CS2Host_ClearHooksForInterfaceGroup(&fx.host, 12);
 
     CHECK(
-        fx.tree->components[compass].runtime_hooks &&
-            fx.tree->components[compass].runtime_hooks->on_op.script_id == 1050,
+        UITree_CompRuntimeHooks(fx.tree, compass) &&
+            UITree_CompRuntimeHooks(fx.tree, compass)->on_op.script_id == 1050,
         "compass on_op survives ClearHooks(bank)");
     CHECK(
-        fx.tree->components[leaf].runtime_hooks &&
-            fx.tree->components[leaf].runtime_hooks->on_click.script_id == 88,
+        UITree_CompRuntimeHooks(fx.tree, leaf) &&
+            UITree_CompRuntimeHooks(fx.tree, leaf)->on_click.script_id == 88,
         "bank on_click kept");
     CHECK(
-        fx.tree->components[leaf].runtime_hooks->on_timer.script_id == 0,
+        UITree_CompRuntimeHooks(fx.tree, leaf)->on_timer.script_id == 0,
         "bank on_timer cleared");
     CHECK(fx.tree->timer_hooks.count == 0, "timer live set empty");
 
@@ -904,7 +904,7 @@ test_dynamic_drag_target_uses_parent_address(void)
     if( child >= 0 )
     {
         RS_CS2_SetEventDragTarget(
-            &fx.host, fx.tree, fx.tree->components[child].component_id);
+            &fx.host, fx.tree, UITree_CompComponentId(fx.tree, child));
         CHECK(fx.host.event_drag_target_id == parent_id, "event_drop is parent address");
         CHECK(fx.host.event_drag_target_child_index == 7, "event_dropsubid is child index");
     }
@@ -1162,7 +1162,7 @@ test_queued_callback_identity(void)
                                  .width=100, .height=100};
     int parent = UITree_Push(fx.tree, -1, &spec);
     int source = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    int id = fx.tree->components[source].component_id;
+    int id = UITree_CompComponentId(fx.tree, source);
     uint16_t opcodes[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
     int operands[] = {0x123456, 0, 0};
     char* strings[] = {NULL, NULL, NULL};
@@ -1171,16 +1171,16 @@ test_queued_callback_identity(void)
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
     struct ToriRS_Task* live = CreateTask_CS2RunScript(&fx.host, &script, id, id, NULL, 0);
     live->vtable->run(live, NULL);
-    CHECK(fx.tree->components[source].colour == 0x123456, "live CS2 callback writes native color");
+    CHECK(UITree_CompColour(fx.tree, source) == 0x123456, "live CS2 callback writes native color");
     live->vtable->free(live);
     CS2VM2_ScriptPrepare(&script); /* what a loader does */
     struct ToriRS_Task* queued = CreateTask_CS2RunScript(&fx.host, &script, id, id, NULL, 0);
     UITree_CcDelete(fx.tree, source);
     fx.tree->next_dynamic_uid = (uint16_t)(id & 0xffff);
     int replacement = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    CHECK(fx.tree->components[replacement].component_id == id, "callback fixture reuses native ID");
+    CHECK(UITree_CompComponentId(fx.tree, replacement) == id, "callback fixture reuses native ID");
     queued->vtable->run(queued, NULL);
-    CHECK(fx.tree->components[replacement].colour == 0, "queued CS2 callback cannot write recycled native ID");
+    CHECK(UITree_CompColour(fx.tree, replacement) == 0, "queued CS2 callback cannot write recycled native ID");
     queued->vtable->free(queued);
     uint16_t global_ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT,
                             CS2_OP_IF_SETCOLOUR, CS2_OP_RETURN};
@@ -1192,7 +1192,7 @@ test_queued_callback_identity(void)
     CS2VM2_ScriptPrepare(&global_script); /* what a loader does */
     struct ToriRS_Task* global = CreateTask_CS2RunScript(&fx.host, &global_script, -1, -1, NULL, 0);
     global->vtable->run(global, NULL);
-    CHECK(fx.tree->components[replacement].colour == 0xabcdef,
+    CHECK(UITree_CompColour(fx.tree, replacement) == 0xabcdef,
           "unbound native script can explicitly address current component");
     global->vtable->free(global);
     fixture_free(&fx);
@@ -1207,7 +1207,7 @@ test_transmit_registry_identity(void)
                                  .width=100, .height=100};
     int parent = UITree_Push(fx.tree, -1, &spec);
     int source = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    int id = fx.tree->components[source].component_id;
+    int id = UITree_CompComponentId(fx.tree, source);
     uint16_t opcodes[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
     int operands[] = {0x654321, 0, 0};
     char* strings[] = {NULL, NULL, NULL};
@@ -1231,9 +1231,9 @@ test_transmit_registry_identity(void)
     REGISTER(INV);
     REGISTER(VAR);
     REGISTER(STAT);
-    UITree_HookSet(&UITree_HooksMut(&fx.tree->components[source])->on_misc_transmit,
+    UITree_HookSet(&UITree_HooksMut(fx.tree, source)->on_misc_transmit,
                   script.script_id, NULL, 0, 0, NULL, 0);
-    UITree_HookSet(&UITree_HooksMut(&fx.tree->components[source])->on_sub_change,
+    UITree_HookSet(&UITree_HooksMut(fx.tree, source)->on_sub_change,
                   script.script_id, NULL, 0, 0, NULL, 0);
     struct ToriRS_Task* snapshots[] = {CreateTask_CS2SubChangeDispatch(&fx.host),
                                       CreateTask_CS2MiscTransmitDispatch(&fx.host)};
@@ -1246,7 +1246,7 @@ test_transmit_registry_identity(void)
         UITree_SetColourAt(fx.tree, replacement, 0);
         io->task = snapshots[i];
         CHECK(task_run(snapshots[i], io) == PT_ENDED, "stale snapshot dispatch %d drains", i);
-        CHECK(fx.tree->components[replacement].colour == 0, "snapshot callback %d cannot reach replacement", i);
+        CHECK(UITree_CompColour(fx.tree, replacement) == 0, "snapshot callback %d cannot reach replacement", i);
         task_free(snapshots[i]);
     }
     struct ToriRS_Task* tasks[] = {
@@ -1258,7 +1258,7 @@ test_transmit_registry_identity(void)
     {
         io->task = tasks[i];
         CHECK(task_run(tasks[i], io) == PT_ENDED, "stale registry dispatch %d drains", i);
-        CHECK(fx.tree->components[replacement].colour == 0, "registry callback %d cannot reach replacement", i);
+        CHECK(UITree_CompColour(fx.tree, replacement) == 0, "registry callback %d cannot reach replacement", i);
         task_free(tasks[i]);
     }
     REGISTER(INV);
@@ -1272,7 +1272,7 @@ test_transmit_registry_identity(void)
         UITree_SetColourAt(fx.tree, replacement, 0);
         io->task = tasks[i];
         CHECK(task_run(tasks[i], io) == PT_ENDED, "new registry dispatch %d drains", i);
-        CHECK(fx.tree->components[replacement].colour == 0x654321,
+        CHECK(UITree_CompColour(fx.tree, replacement) == 0x654321,
               "new registration %d gets initial update after ID reuse", i);
         task_free(tasks[i]);
     }
@@ -1292,7 +1292,7 @@ test_transmit_registry_identity(void)
         UITree_SetColourAt(fx.tree, copy, 0);
         io->task = tasks[i];
         CHECK(task_run(tasks[i], io) == PT_ENDED, "copied registry dispatch %d drains", i);
-        CHECK(fx.tree->components[copy].colour == 0x654321,
+        CHECK(UITree_CompColour(fx.tree, copy) == 0x654321,
               "copied native listener %d receives its initial update", i);
         task_free(tasks[i]);
     }
@@ -1310,7 +1310,7 @@ test_queued_widget_operations(void)
     struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x180000};
     int parent = UITree_Push(fx.tree, -1, &spec);
     int child = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
-    int id = fx.tree->components[child].component_id;
+    int id = UITree_CompComponentId(fx.tree, child);
     struct CS2VM2* vm = CS2VM2_Acquire();
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
@@ -1367,7 +1367,7 @@ test_if_triggerop_resolves_child(void)
     int parent = UITree_Push(fx.tree, -1, &spec);
     /* A graphic (type 5) at comsubid 3, as steelborder_228's close X is. */
     int child = UITree_CcCreate(fx.tree, parent, spec.component_id, 5, 3);
-    int child_id = fx.tree->components[child].component_id;
+    int child_id = UITree_CompComponentId(fx.tree, child);
     struct CS2VM2* vm = CS2VM2_Acquire();
     CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
     struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
@@ -1412,7 +1412,7 @@ test_callback_context_across_asset_yield(void)
         int active_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 0);
         int dot_node = UITree_CcCreate(fx.tree, parent, spec.component_id, 3, 1);
         int child = dot ? dot_node : active_node;
-        int id = fx.tree->components[child].component_id;
+        int id = UITree_CompComponentId(fx.tree, child);
         uint16_t ops[] = {CS2_OP_PUSH_CONSTANT_INT, CS2_OP_PUSH_CONSTANT_INT, CS2_OP_IF_SETMODEL,
                          CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_PUSH_CONSTANT_INT,
                          CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN};
@@ -1422,7 +1422,7 @@ test_callback_context_across_asset_yield(void)
             .int_operands=operands, .string_operands=strings, .int_stack_depth=4};
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         struct ToriRS_Task* callback = CreateTask_CS2RunScript(&fx.host, &script,
-            fx.tree->components[active_node].component_id, fx.tree->components[dot_node].component_id, NULL, 0);
+            UITree_CompComponentId(fx.tree, active_node), UITree_CompComponentId(fx.tree, dot_node), NULL, 0);
         struct ToriRS_IOBatch* io = ToriRS_IOBatch_New();
         io->task = callback;
         run_as_main_queue_task(callback, fx.runner.queue);
@@ -1443,9 +1443,9 @@ test_callback_context_across_asset_yield(void)
         CHECK(!fx.asset_queue->head, "the wait task has ended");
         io->task = callback;
         CHECK(task_run(callback, io) == PT_ENDED, "native callback resumes past the ended model load");
-        CHECK(fx.tree->components[child].colour == (stale ? 0 : dot ? 0x345678 : 0x234567),
+        CHECK(UITree_CompColour(fx.tree, child) == (stale ? 0 : dot ? 0x345678 : 0x234567),
               "resumed callback respects widget incarnation dot=%d stale=%d", dot, stale);
-        CHECK(fx.tree->components[dot ? active_node : dot_node].colour == (dot ? 0x234567 : 0x345678),
+        CHECK(UITree_CompColour(fx.tree, dot ? active_node : dot_node) == (dot ? 0x234567 : 0x345678),
               "stale context does not cancel independent live context dot=%d stale=%d", dot, stale);
         task_free(callback);
         ToriRS_IOBatch_Free(io);
@@ -1515,7 +1515,7 @@ test_registry_compaction_during_callback(void)
         CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
         struct CS2VM2_Thread* thread = CS2VM2_ThreadMain(vm);
         for( int i = 0; i < 3; ++i )
-            register_test_transmit(thread, channel, fx.tree->components[nodes[i]].component_id,
+            register_test_transmit(thread, channel, UITree_CompComponentId(fx.tree, nodes[i]),
                                    i == 1 ? 99991 : 99993);
         UITree_CcDelete(fx.tree, nodes[0]);
         struct ToriRS_Task* dispatch = test_transmit_task(&fx.host, channel);
@@ -1528,21 +1528,21 @@ test_registry_compaction_during_callback(void)
               "the model read is counted on the table channel=%d", channel);
         /* Adding D compacts the dead first entry. A and B move, while the
          * dispatcher is suspended inside A's resource load. */
-        register_test_transmit(thread, channel, fx.tree->components[nodes[3]].component_id, 99993);
+        register_test_transmit(thread, channel, UITree_CompComponentId(fx.tree, nodes[3]), 99993);
         fixture_end_model_load(&fx, 99992);
         fixture_step_assets(&fx, io);
         CHECK(!fx.asset_queue->head, "the wait task has ended channel=%d", channel);
         io->task = dispatch;
         CHECK(task_run(dispatch, io) == PT_ENDED, "dispatch finishes after compaction channel=%d", channel);
-        CHECK(fx.tree->components[nodes[2]].colour == 0x56789a,
+        CHECK(UITree_CompColour(fx.tree, nodes[2]) == 0x56789a,
               "compaction cannot skip original listener channel=%d", channel);
-        CHECK(fx.tree->components[nodes[3]].colour == 0,
+        CHECK(UITree_CompColour(fx.tree, nodes[3]) == 0,
               "new listener waits for next dispatch channel=%d", channel);
         task_free(dispatch);
         dispatch = test_transmit_task(&fx.host, channel);
         io->task = dispatch;
         CHECK(task_run(dispatch, io) == PT_ENDED, "next dispatch drains channel=%d", channel);
-        CHECK(fx.tree->components[nodes[3]].colour == 0x56789a,
+        CHECK(UITree_CompColour(fx.tree, nodes[3]) == 0x56789a,
               "new listener gets its initial update channel=%d", channel);
         task_free(dispatch);
         CS2VM2_Release(vm);
@@ -1559,25 +1559,25 @@ test_hidden_focus_does_not_receive_keys(void)
     struct UITreeNodeSpec spec = {.type=UIELEM_RS_LAYER, .component_id=0x1b0000};
     int parent = UITree_Push(fx.tree, -1, &spec);
     int field = UITree_CcCreate(fx.tree, parent, spec.component_id, 12, 0);
-    int id = fx.tree->components[field].component_id;
+    int id = UITree_CompComponentId(fx.tree, field);
     UITree_SetTextAt(fx.tree, field, "a");
     UITree_InputSetFocusId(fx.tree, id);
     CHECK(RS_CS2_InputKey(&fx.host, NULL, -1, 'b'), "visible focused field receives typing");
     for( int mode = 0; mode < 2; ++mode )
     {
         UITree_SetTextAt(fx.tree, field, "ab");
-        fx.tree->components[field].u.rs_text.caret = 2;
+        UITree_CompRsTextMut(fx.tree, field)->caret = 2;
         if( mode == 0 ) UITree_SetHideAt(fx.tree, parent, 1);
         if( mode == 1 ) UITree_SetMountHiddenAt(fx.tree, parent, 1);
         CHECK(!RS_CS2_InputKey(&fx.host, NULL, -1, 'x'), "unavailable focus rejects typing mode=%d", mode);
-        CHECK(strcmp(fx.tree->components[field].u.rs_text.text, "ab") == 0,
+        CHECK(strcmp(UITree_CompRsText(fx.tree, field)->text, "ab") == 0,
               "unavailable focus preserves text mode=%d", mode);
         UITree_SetHideAt(fx.tree, parent, 0);
         UITree_SetMountHiddenAt(fx.tree, parent, 0);
     }
     CHECK(UITree_InputFocusId(fx.tree) == id, "visibility does not transfer logical focus");
     CHECK(RS_CS2_InputKey(&fx.host, NULL, -1, 'c'), "same field receives keys when available again");
-    CHECK(strcmp(fx.tree->components[field].u.rs_text.text, "abc") == 0, "only available typing changed text");
+    CHECK(strcmp(UITree_CompRsText(fx.tree, field)->text, "abc") == 0, "only available typing changed text");
     fixture_free(&fx);
 }
 
@@ -1668,7 +1668,7 @@ test_widget_animation_instances(void)
     }
     ToriRS_FrameEnd(&frame);
     UITree_EmitBufferFree(&emit);
-    fx.tree->components[0].is_dirty = 0;
+    UITree_CompSetIsDirty(fx.tree, 0, 0);
     uint32_t dirty = fx.tree->dirty_gen;
     UITree_ApplyModelAnim(fx.tree, 0x1c0000, 202);
     CHECK(fx.tree->dirty_gen == dirty, "restating animation is a quiet native no-op");
@@ -1695,13 +1695,13 @@ test_widget_animation_instances(void)
     ToriDraw_SceneAnimationAdd(scene, 303, skeletal);
     UITree_SetModelAnimationAt(fx.tree, 0, 303, 0, 0, 0);
     UITreeAnim_Advance(fx.tree, scene, 1);
-    CHECK(fx.tree->components[0].u.rs_model.anim_frame == 1, "skeletal widget clock advances");
+    CHECK(UITree_CompRsModel(fx.tree, 0)->anim_frame == 1, "skeletal widget clock advances");
     struct ToriDraw_ModelHandle posed = UITreeAnim_ModelForDraw(scene,
-        UITree_ModelRenderCacheMut(&fx.tree->components[0]), 101, 303,
-        fx.tree->components[0].u.rs_model.anim_frame);
+        UITree_ModelRenderCacheMut(fx.tree, 0), 101, 303,
+        UITree_CompRsModel(fx.tree, 0)->anim_frame);
     CHECK(posed.u.model.model->vertices_x[0] == 400, "skeletal widget uses native skinning");
     CHECK(model->vertices_x[0] == 0, "skeletal posing preserves the asset");
-    struct UITreeModelRenderCache* cache = UITree_ModelRenderCacheMut(&fx.tree->components[0]);
+    struct UITreeModelRenderCache* cache = UITree_ModelRenderCacheMut(fx.tree, 0);
     struct ToriDraw_ModelHandle same = UITreeAnim_ModelForDraw(scene, cache, 101, 303, 1);
     CHECK(same.u.model.model == posed.u.model.model, "unchanged pose reuses its private model");
     uint64_t old_revision = ToriDraw_SceneModelRevision(scene, 101);
@@ -1745,7 +1745,7 @@ static int
 model_test_host(void* user, struct UITreeHostRequest* req)
 {
     (void)user;
-    if( req->kind == UITREE_HOST_IS_ACTIVE ) return req->u.is_active.component->cs1_active;
+    if( req->kind == UITREE_HOST_IS_ACTIVE ) return UITree_CompCs1Active(req->u.is_active.tree, req->u.is_active.node);
     return 0;
 }
 
@@ -1836,11 +1836,11 @@ test_opentop_keeps_unopened_groups(void)
     CHECK(UITree_FindByComponentId(tree, model_id) == idx, "the unopened group survives");
     CHECK(UITree_GroupPresent(tree, 378), "the kept group still answers as baked");
     CHECK(
-        tree->components[idx].u.rs_model.zoom == 2000 &&
-            tree->components[idx].u.rs_model.y_offset == 80,
+        UITree_CompRsModel(tree, idx)->zoom == 2000 &&
+            UITree_CompRsModel(tree, idx)->y_offset == 80,
         "the script's pose survives: zoom=%d yoff=%d",
-        tree->components[idx].u.rs_model.zoom,
-        tree->components[idx].u.rs_model.y_offset);
+        UITree_CompRsModel(tree, idx)->zoom,
+        UITree_CompRsModel(tree, idx)->y_offset);
     bool in_models = false;
     for( int i = 0; i < tree->models.count; i++ )
         in_models |= tree->models.slots[i] == idx;

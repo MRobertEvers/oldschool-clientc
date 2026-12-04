@@ -34,8 +34,8 @@ node_child_count(
     int count = 0;
     if( idx < 0 )
         return -1;
-    for( int32_t child = tree->components[idx].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, idx); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
         count++;
     return count;
 }
@@ -216,14 +216,14 @@ main(
         static int lengths[] = { 3 };
         static int operands[] = { 7 };
         int32_t idx = app.slots.main_modal_index;
-        struct UITreeComponent* node = &app.tree->components[idx];
-        int com_id = node->component_id = 0x7ABC;
+        int const com_id = 0x7ABC;
+        UITree_CompSetComponentId(app.tree, idx, com_id);
         app.tree->id_generation++;
-        node->behavior.scripts_count = 1;
-        node->behavior.scripts = scripts;
-        node->behavior.scripts_lengths = lengths;
-        node->behavior.comparator_count = 1;
-        node->behavior.script_operand = operands;
+        UITree_CompSetScriptsCount(app.tree, idx, 1);
+        UITree_CompSetScripts(app.tree, idx, scripts);
+        UITree_CompSetScriptsLengths(app.tree, idx, lengths);
+        UITree_CompSetComparatorCount(app.tree, idx, 1);
+        UITree_CompSetScriptOperand(app.tree, idx, operands);
 
         assert(VarPManager_GetVarp(&app.varps, 173) == 0);
         TEST_CHECK(RS_IF1_ApplyButtonClick(&app, com_id, REVCONFIG_MINIMENU_IF_BUTTON_TOGGLE));
@@ -233,11 +233,11 @@ main(
         TEST_CHECK(RS_IF1_ApplyButtonClick(&app, com_id, REVCONFIG_MINIMENU_IF_BUTTON_SELECT));
         assert(VarPManager_GetVarp(&app.varps, 173) == 7);
         /* Detach the synthetic behavior before shutdown frees the tree. */
-        node->behavior.scripts_count = 0;
-        node->behavior.scripts = NULL;
-        node->behavior.scripts_lengths = NULL;
-        node->behavior.comparator_count = 0;
-        node->behavior.script_operand = NULL;
+        UITree_CompSetScriptsCount(app.tree, idx, 0);
+        UITree_CompSetScripts(app.tree, idx, NULL);
+        UITree_CompSetScriptsLengths(app.tree, idx, NULL);
+        UITree_CompSetComparatorCount(app.tree, idx, 0);
+        UITree_CompSetScriptOperand(app.tree, idx, NULL);
         printf("PASS: IF1 toggle/select buttons drive varps\n");
     }
 

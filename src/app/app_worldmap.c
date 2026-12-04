@@ -1035,7 +1035,7 @@ app_worldmap_surface_live(struct App* app)
     idx = tree->worldmap_index;
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    if( tree->components[idx].freed || tree->components[idx].type != UIELEM_BUILTIN_WORLDMAP )
+    if( UITree_CompFreed(tree, idx) || UITree_CompType(tree, idx) != UIELEM_BUILTIN_WORLDMAP )
         return 0;
     /* Includes cache/script hide, plugin-frame suppression, mount-container
      * ancestry and root displayability.  The old local walk tested only

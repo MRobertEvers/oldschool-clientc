@@ -94,7 +94,7 @@ test_scripted_entity_overlay(void)
         UITree_Free(tree);
         return;
     }
-    TEST_ASSERT(tree->components[layer].parent == overlay, "the layer hangs off the builtin");
+    TEST_ASSERT(UITree_CompParent(tree, layer) == overlay, "the layer hangs off the builtin");
     struct UITreeNodeRef layer_ref=UITree_RefAt(tree,layer);
     TEST_ASSERT(UITree_WidgetSetProjectionHeight(tree,layer_ref,1,120) &&
         UITree_WidgetProjectionHeight(tree,layer)==120,"live overlay accepts world projection height");
@@ -109,20 +109,20 @@ test_scripted_entity_overlay(void)
 
     /* ... and what the App does each frame: put it where the subject projects.
      * Relative to the builtin, which is at the world rect. */
-    tree->components[layer].position.x = 100;
-    tree->components[layer].position.y = 80;
+    UITree_CompSetX(tree, layer, 100);
+    UITree_CompSetY(tree, layer, 80);
 
     /* What OVERLAY_CC_CREATE + cc_setsize does: a graphic inside it. */
-    child = UITree_CcCreate(tree, layer, tree->components[layer].component_id, 3, 0);
+    child = UITree_CcCreate(tree, layer, UITree_CompComponentId(tree, layer), 3, 0);
     TEST_ASSERT(child >= 0, "overlay child created");
     if( child < 0 )
     {
         UITree_Free(tree);
         return;
     }
-    child_com = tree->components[child].component_id;
-    tree->components[child].position.width = 36;
-    tree->components[child].position.height = 32;
+    child_com = UITree_CompComponentId(tree, child);
+    UITree_CompSetWidth(tree, child, 36);
+    UITree_CompSetHeight(tree, child, 32);
 
     UITree_TestHostInit(&host, &hs);
     UITree_LayoutInvalidateBoxes(tree);
@@ -180,7 +180,7 @@ test_scripted_entity_overlay(void)
             tree->dirty_gen != dirty_before,
             "moving a visible overlay invalidates the retained emit list");
         TEST_ASSERT(
-            !tree->components[layer].position.layout_resolved,
+            !UITree_CompLayoutResolved(tree, layer),
             "moving an overlay invalidates its cached absolute box");
 
         emit.count = 0;
@@ -209,8 +209,8 @@ test_scripted_entity_overlay(void)
             UITree_SetProjectionHiddenAt(tree, layer, 1),
             "failed camera projection suppresses its overlay layer");
         TEST_ASSERT(
-            tree->components[layer].projection_hidden &&
-                tree->components[layer].behavior.hide == 0 && tree->dirty_gen != dirty_before,
+            UITree_CompProjectionHidden(tree, layer) &&
+                UITree_CompHide(tree, layer) == 0 && tree->dirty_gen != dirty_before,
             "projection visibility is independent and invalidates retention");
         emit.count = 0;
         UITree_EmitWalk(tree, &host, &emit, -1);
@@ -225,7 +225,7 @@ test_scripted_entity_overlay(void)
             UITree_SetProjectionHiddenAt(tree, layer, 0),
             "valid camera projection reveals its overlay layer");
         TEST_ASSERT(
-            !tree->components[layer].projection_hidden && tree->dirty_gen != dirty_before,
+            !UITree_CompProjectionHidden(tree, layer) && tree->dirty_gen != dirty_before,
             "projection reveal invalidates old reachability");
         emit.count = 0;
         UITree_EmitWalk(tree, &host, &emit, -1);
@@ -299,18 +299,18 @@ test_scripted_entity_overlay_clipped(void)
         return;
     }
     /* Well past the right edge of the world rect, over the side panel. */
-    tree->components[layer].position.x = OV_WORLD_W + 40;
-    tree->components[layer].position.y = 40;
+    UITree_CompSetX(tree, layer, OV_WORLD_W + 40);
+    UITree_CompSetY(tree, layer, 40);
 
-    child = UITree_CcCreate(tree, layer, tree->components[layer].component_id, 3, 0);
+    child = UITree_CcCreate(tree, layer, UITree_CompComponentId(tree, layer), 3, 0);
     if( child < 0 )
     {
         UITree_Free(tree);
         return;
     }
-    child_com = tree->components[child].component_id;
-    tree->components[child].position.width = 36;
-    tree->components[child].position.height = 32;
+    child_com = UITree_CompComponentId(tree, child);
+    UITree_CompSetWidth(tree, child, 36);
+    UITree_CompSetHeight(tree, child, 32);
 
     UITree_TestHostInit(&host, &hs);
     UITree_LayoutInvalidateBoxes(tree);
@@ -387,12 +387,12 @@ test_scripted_overlay_arc(void)
         UITree_Free(tree);
         return;
     }
-    tree->components[layer].position.x = 100;
-    tree->components[layer].position.y = 80;
+    UITree_CompSetX(tree, layer, 100);
+    UITree_CompSetY(tree, layer, 80);
 
-    ring = UITree_CcCreate(tree, layer, tree->components[layer].component_id, 10, 0);
-    wedge = UITree_CcCreate(tree, layer, tree->components[layer].component_id, 10, 1);
-    outline = UITree_CcCreate(tree, layer, tree->components[layer].component_id, 10, 2);
+    ring = UITree_CcCreate(tree, layer, UITree_CompComponentId(tree, layer), 10, 0);
+    wedge = UITree_CcCreate(tree, layer, UITree_CompComponentId(tree, layer), 10, 1);
+    outline = UITree_CcCreate(tree, layer, UITree_CompComponentId(tree, layer), 10, 2);
     TEST_ASSERT(ring >= 0 && wedge >= 0 && outline >= 0, "three type-10 children created");
     if( ring < 0 || wedge < 0 || outline < 0 )
     {
@@ -406,42 +406,42 @@ test_scripted_overlay_arc(void)
      * is the whole bug this case exists for, and it is invisible on screen.
      */
     TEST_ASSERT(
-        tree->components[ring].type == UIELEM_RS_ARC &&
-            tree->components[wedge].type == UIELEM_RS_ARC &&
-            tree->components[outline].type == UIELEM_RS_ARC,
+        UITree_CompType(tree, ring) == UIELEM_RS_ARC &&
+            UITree_CompType(tree, wedge) == UIELEM_RS_ARC &&
+            UITree_CompType(tree, outline) == UIELEM_RS_ARC,
         "cc_create(.., 10, n) makes an arc, not an objbox");
 
-    ring_com = tree->components[ring].component_id;
-    wedge_com = tree->components[wedge].component_id;
-    outline_com = tree->components[outline].component_id;
+    ring_com = UITree_CompComponentId(tree, ring);
+    wedge_com = UITree_CompComponentId(tree, wedge);
+    outline_com = UITree_CompComponentId(tree, outline);
 
     /* cc_setsize(0, 0, 1, 1) -- the whole 25x25 layer, for all three. */
     for( int32_t n = 0; n < 3; n++ )
     {
         int32_t const idx = n == 0 ? ring : (n == 1 ? wedge : outline);
-        tree->components[idx].position.width = 25;
-        tree->components[idx].position.height = 25;
+        UITree_CompSetWidth(tree, idx, 25);
+        UITree_CompSetHeight(tree, idx, 25);
     }
 
     /* ...and the rest of what 5480 says, through the paths the host uses. */
     (void)UITree_ApplyColour(tree, ring_com, 0xFFFFFF);
     (void)UITree_ApplyColour(tree, wedge_com, 0xFFFFFF);
     (void)UITree_ApplyColour(tree, outline_com, 0xFFFFFF);
-    tree->components[ring].u.rs_arc.filled = 1;
-    tree->components[ring].trans = 200;
-    tree->components[ring].u.rs_arc.arc_start = 0;
-    tree->components[ring].u.rs_arc.arc_end = 65536;
-    tree->components[wedge].u.rs_arc.filled = 1;
-    tree->components[wedge].trans = 128;
-    tree->components[wedge].u.rs_arc.arc_start = 0;
-    tree->components[wedge].u.rs_arc.arc_end = swept;
-    tree->components[outline].u.rs_arc.filled = 0;
-    tree->components[outline].u.rs_arc.line_width = 1;
-    tree->components[outline].u.rs_arc.arc_start = 0;
-    tree->components[outline].u.rs_arc.arc_end = swept;
+    UITree_CompRsArcMut(tree, ring)->filled = 1;
+    UITree_CompSetTrans(tree, ring, 200);
+    UITree_CompRsArcMut(tree, ring)->arc_start = 0;
+    UITree_CompRsArcMut(tree, ring)->arc_end = 65536;
+    UITree_CompRsArcMut(tree, wedge)->filled = 1;
+    UITree_CompSetTrans(tree, wedge, 128);
+    UITree_CompRsArcMut(tree, wedge)->arc_start = 0;
+    UITree_CompRsArcMut(tree, wedge)->arc_end = swept;
+    UITree_CompRsArcMut(tree, outline)->filled = 0;
+    UITree_CompRsArcMut(tree, outline)->line_width = 1;
+    UITree_CompRsArcMut(tree, outline)->arc_start = 0;
+    UITree_CompRsArcMut(tree, outline)->arc_end = swept;
 
     TEST_ASSERT(
-        tree->components[ring].u.rs_arc.color == 0xFFFFFF,
+        UITree_CompRsArc(tree, ring)->color == 0xFFFFFF,
         "cc_setcolour reaches an arc (it used to only know rects and text)");
 
     UITree_TestHostInit(&host, &hs);

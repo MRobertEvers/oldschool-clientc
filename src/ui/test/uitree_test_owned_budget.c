@@ -103,7 +103,7 @@ void test_owned_canvas_position(void)
     TEST_ASSERT(native >= 0, "native orb pushed");
     cover = owned_child(tree, block, 7, "cover");
     TEST_ASSERT(cover >= 0, "the cover is created under the block");
-    TEST_ASSERT(tree->components[cover].parent == block, "and lives in the block's subtree");
+    TEST_ASSERT(UITree_CompParent(tree, cover) == block, "and lives in the block's subtree");
 
     TEST_ASSERT(UITree_WidgetSetCanvasPosition(tree, UITree_RefAt(tree, cover), 7, 522, 109),
                 "an owner pins its control to a canvas point");
@@ -139,7 +139,7 @@ void test_owned_canvas_position(void)
 
         TEST_ASSERT(UITree_WidgetMoveAfter(tree, UITree_RefAt(tree, cover), 7, UITree_RefAt(tree, native)),
                     "the owner orders its control after the native orb");
-        for( int32_t c = tree->components[block].first_child; c >= 0 && n < 4; c = tree->components[c].next_sibling )
+        for( int32_t c = UITree_CompFirstChild(tree, block); c >= 0 && n < 4; c = UITree_CompNextSibling(tree, c) )
             order[n++] = c;
         TEST_ASSERT(n == 3, "no child lost or duplicated by the move");
         TEST_ASSERT(n == 3 && order[0] == native && order[1] == cover && order[2] == menu,

@@ -322,7 +322,7 @@ test_inline_mount(void)
     TEST_ASSERT(g_pack_decodes == 1, "the group was decoded once, synchronously");
     root = UITree_FindByComponentId(fx.app.tree, GROUP << 16);
     TEST_ASSERT(root >= 0, "the group's root is in the tree");
-    TEST_ASSERT(root >= 0 && fx.app.tree->components[root].mount_hidden, "baked hidden: nobody opened it");
+    TEST_ASSERT(root >= 0 && UITree_CompMountHidden(fx.app.tree, root), "baked hidden: nobody opened it");
     TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK && top_int(fx.thread) == 1,
         "found again");
     TEST_ASSERT(g_pack_decodes == 1, "without decoding the group again");
@@ -349,9 +349,10 @@ test_inline_mount(void)
         "IF_SETMODELANGLE on an unmounted group completes at once");
     {
         int32_t const idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | MODEL_CHILD);
-        struct UITreeComponent const* node = idx >= 0 ? &fx.app.tree->components[idx] : NULL;
-        TEST_ASSERT(node && node->u.rs_model.y_offset == 80 && node->u.rs_model.xan == 2023 &&
-                        node->u.rs_model.yan == 1954 && node->u.rs_model.zoom == 2000,
+        TEST_ASSERT(idx >= 0, "the inline mount baked the model child");
+        struct UITreeArmRsModel const* model = UITree_CompRsModel(fx.app.tree, idx);
+        TEST_ASSERT(model->y_offset == 80 && model->xan == 2023 &&
+                        model->yan == 1954 && model->zoom == 2000,
             "the pose lands on the node the inline mount baked");
     }
     fixture_free(&fx);
@@ -400,7 +401,7 @@ test_late_sprite(void)
     TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
     scene_id = UITreeSceneBridge_EnsureSprite(&fx.app.bridge, 88);
     TEST_ASSERT(scene_id > 0, "the sprite is bound to a scene id at once");
-    TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_graphic.scene_id == scene_id,
+    TEST_ASSERT(idx >= 0 && UITree_CompRsGraphic(fx.app.tree, idx)->scene_id == scene_id,
         "and the node draws that id");
     TEST_ASSERT(!ToriDraw_SceneSpriteHas(fx.app.scene, scene_id), "which holds nothing yet: drawn late");
     TEST_ASSERT(App_SpriteFillPending(&fx.app, 88), "one fill task is pending");
@@ -434,7 +435,7 @@ test_late_font(void)
     TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETTEXTFONT does not yield");
     TEST_ASSERT(!fx.app.host.has_pending, "and parks no request");
     idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | TEXT_CHILD);
-    TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_text.font_id == 495, "the node names the font now");
+    TEST_ASSERT(idx >= 0 && UITree_CompRsText(fx.app.tree, idx)->font_id == 495, "the node names the font now");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_CONFIG, 495, ASSET_CONFIG_FONT) == 1, "one load of the font");
     TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "a second set does not yield either");
@@ -661,10 +662,10 @@ test_value_ops(void)
             int32_t const idx = UITree_FindByComponentId(fx.app.tree, (GROUP << 16) | MODEL_CHILD);
             pose = CfgStore_ObjCold(store, obj);
             printf("  obj %d: xan2d %d yan2d %d zan2d %d\n", obj, pose->xan2d, pose->yan2d, pose->zan2d);
-            TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_model.zan == pose->zan2d,
+            TEST_ASSERT(idx >= 0 && UITree_CompRsModel(fx.app.tree, idx)->zan == pose->zan2d,
                 "the widget's z angle is the obj's zan2d");
-            TEST_ASSERT(idx >= 0 && fx.app.tree->components[idx].u.rs_model.xan == pose->xan2d &&
-                            fx.app.tree->components[idx].u.rs_model.yan == pose->yan2d,
+            TEST_ASSERT(idx >= 0 && UITree_CompRsModel(fx.app.tree, idx)->xan == pose->xan2d &&
+                            UITree_CompRsModel(fx.app.tree, idx)->yan == pose->yan2d,
                 "and its x and y angles the obj's");
         }
     }
@@ -705,7 +706,7 @@ test_text_template(void)
     request.u.IF_SETTEXT.text =
         CS2VM2_StrDup(fx.thread, "<int_0=12><int_1=1234>Completed: <int_0:spacer>/<int_1:spacer>");
     TEST_ASSERT(RS_CS2Host_Exec(fx.thread, &request) == CS2VM_EXECNO_OK, "IF_SETTEXT answers");
-    text = idx >= 0 ? fx.app.tree->components[idx].u.rs_text.text : NULL;
+    text = idx >= 0 ? UITree_CompRsText(fx.app.tree, idx)->text : NULL;
     TEST_ASSERT(text && strcmp(text, "Completed: 12/1,234") == 0, "the node holds \"Completed: 12/1,234\"");
     if( text )
         printf("  text: \"%s\"\n", text);

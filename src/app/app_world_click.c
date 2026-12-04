@@ -54,7 +54,7 @@ app_scenery_approach(
 int
 app_world_viewport_component_live(struct App const* app)
 {
-    struct UITreeComponent const* node;
+    int node;
     int32_t idx;
 
     if( !app || !app->tree || !app->world_views.emit_valid )
@@ -62,11 +62,11 @@ app_world_viewport_component_live(struct App const* app)
     idx = app->world_views.emit_desc.node_index;
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count || idx != app->tree->world_index )
         return 0;
-    node = &app->tree->components[idx];
-    if( node->freed || node->type != UIELEM_BUILTIN_WORLD )
+    node = idx;
+    if( UITree_CompFreed(app->tree, node) || UITree_CompType(app->tree, node) != UIELEM_BUILTIN_WORLD )
         return 0;
     if( app->world_views.emit_desc.component_id >= 0 &&
-        node->component_id != app->world_views.emit_desc.component_id )
+        UITree_CompComponentId(app->tree, node) != app->world_views.emit_desc.component_id )
         return 0;
     return !UITree_NodeOrAncestorDisplayHidden(app->tree, idx);
 }

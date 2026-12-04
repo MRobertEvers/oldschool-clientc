@@ -260,7 +260,7 @@ test_drag_retain_gate(void)
     UITree_TestHostInit(&host, &hs);
     rect = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 690, 5, 6, 40, 30);
     TEST_ASSERT(rect >= 0, "drag retain-gate fixture component");
-    tree->components[rect].drag_behavior = 0; /* deferred picked-up drag */
+    UITree_CompSetDragBehavior(tree, rect, 0); /* deferred picked-up drag */
     UITree_TestResolve(tree);
     UITree_EmitBufferInit(&emit);
     UITree_EmitWalk(tree, &host, &emit, -1);
@@ -276,9 +276,9 @@ test_drag_retain_gate(void)
     {
         uint32_t const dirty_before = tree->dirty_gen;
         UITree_SetComponentDragActive(tree, rect, 1);
-        tree->components[rect].drag_visual_x = 55;
-        tree->components[rect].drag_visual_y = 66;
-        tree->components[rect].drag_visual_trans = 128;
+        UITree_CompSetDragVisualX(tree, rect, 55);
+        UITree_CompSetDragVisualY(tree, rect, 66);
+        UITree_CompSetDragVisualTrans(tree, rect, 128);
         TEST_ASSERT(
             tree->dirty_gen != dirty_before,
             "drag activation enters retained-list identity");
@@ -302,8 +302,8 @@ test_drag_retain_gate(void)
      * dirty generation. */
     {
         uint32_t const dirty_before = tree->dirty_gen;
-        tree->components[rect].drag_visual_x = 75;
-        tree->components[rect].drag_visual_y = 86;
+        UITree_CompSetDragVisualX(tree, rect, 75);
+        UITree_CompSetDragVisualY(tree, rect, 86);
         TEST_ASSERT(
             tree->dirty_gen == dirty_before,
             "drag movement fixture isolates the active-drag retain guard");
@@ -322,7 +322,7 @@ test_drag_retain_gate(void)
     {
         uint32_t const dirty_before = tree->dirty_gen;
         UITree_SetComponentDragActive(tree, rect, 0);
-        tree->components[rect].drag_visual_trans = -1;
+        UITree_CompSetDragVisualTrans(tree, rect, -1);
         TEST_ASSERT(
             tree->dirty_gen != dirty_before,
             "drag release enters retained-list identity");
@@ -478,36 +478,45 @@ test_host_input_epochs(void)
     {
         struct UITree* tree = UITree_New(8);
         struct UITreeEmitBuffer emit;
-        struct UITreeComponent cached_active = { 0 };
+        /* The two CS1 publications are read off nodes of their own tree, so
+         * the walk below sees only the compass. */
+        struct UITree* cached = UITree_New(4);
         struct UITreeEmitDesc cached_desc;
         int32_t const compass =
             UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_COMPASS, 700, 0, 0, 32, 32);
 
         TEST_ASSERT(compass >= 0, "push camera-dependent compass");
-        tree->components[compass].u.sprite.scene_id = 1;
-        cached_active.type = UIELEM_RS_RECT;
-        cached_active.u.rs_rect.color = 0xFF0000;
-        cached_active.u.rs_rect.filled = 1;
-        cached_active.behavior.active_color = 0x123456;
-        cached_active.cs1_active = 1;
+        UITree_CompSpriteMut(tree, compass)->scene_id = 1;
+        int32_t const cached_rect =
+            UITree_TestPushXy(cached, -1, UIELEM_RS_RECT, 701, 0, 0, 10, 10);
+        TEST_ASSERT(cached_rect >= 0, "push the cached-active rect");
+        UITree_CompRsRectMut(cached, cached_rect)->color = 0xFF0000;
+        UITree_CompRsRectMut(cached, cached_rect)->filled = 1;
+        UITree_CompSetActiveColor(cached, cached_rect, 0x123456);
+        UITree_CompSetCs1Active(cached, cached_rect, 1);
         memset(hs.request_count, 0, sizeof(hs.request_count));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &g_test_emit_text, &cached_desc) &&
+            UITree_EmitFill(cached, &host, cached_rect, -1, -1, &g_test_emit_text, &cached_desc) &&
                 cached_desc.color == 0x123456,
             "emit consumes the typed tree-owned CS1 active publication");
         TEST_ASSERT(
             hs.request_count[UITREE_HOST_IS_ACTIVE] == 0,
             "emit does not round-trip cached CS1 active state through the host");
-        memset(&cached_active, 0, sizeof(cached_active));
-        cached_active.type = UIELEM_RS_TEXT;
-        cached_active.behavior.scripts_count = 1;
-        cached_active.u.rs_text.text = "%1";
-        cached_active.u.rs_text.font_id = 1;
-        cached_active.cs1_values[0] = 42;
+        int32_t const cached_text =
+            UITree_TestPushXy(cached, -1, UIELEM_RS_TEXT, 702, 0, 0, 10, 10);
+        TEST_ASSERT(cached_text >= 0, "push the cached-placeholder text");
+        UITree_CompSetScriptsCount(cached, cached_text, 1);
+        UITree_CompRsTextMut(cached, cached_text)->text = "%1";
+        UITree_CompRsTextMut(cached, cached_text)->font_id = 1;
+        UITree_CompCs1ValuesMut(cached, cached_text)[0] = 42;
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &cached_active, -1, -1, &g_test_emit_text, &cached_desc) &&
+            UITree_EmitFill(cached, &host, cached_text, -1, -1, &g_test_emit_text, &cached_desc) &&
                 strcmp(UITree_EmitDescText(&g_test_emit_text, &cached_desc), "42") == 0,
             "emit formats typed tree-owned CS1 placeholder values");
+        /* Neither was allocated through the tree; it must not free them. */
+        UITree_CompRsTextMut(cached, cached_text)->text = NULL;
+        UITree_CompSetScriptsCount(cached, cached_text, 0);
+        UITree_Free(cached);
         TEST_ASSERT(
             hs.request_count[UITREE_HOST_EVAL_TEXT_PLACEHOLDER] == 0,
             "emit does not round-trip cached CS1 placeholder values through the host");
@@ -676,11 +685,11 @@ test_mutate_emit(void)
 
     int32_t layer = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 400, 0, 0, 200, 200);
     TEST_ASSERT(UITree_ApplyHide(tree, 400, 1), "apply hide");
-    TEST_ASSERT(tree->components[layer].behavior.hide == 1, "hide set");
-    TEST_ASSERT(!UITree_ComponentVisibleById(&tree->components[layer], -1), "hide gated");
+    TEST_ASSERT(UITree_CompHide(tree, layer) == 1, "hide set");
+    TEST_ASSERT(!UITree_ComponentVisibleById(tree, layer, -1), "hide gated");
     /* Runtime hide is a server/script veto. Authored IF1 tooltip reveal is
      * tested separately; it must not weaken a later explicit hide command. */
-    TEST_ASSERT(!UITree_ComponentVisibleById(&tree->components[layer], 400),
+    TEST_ASSERT(!UITree_ComponentVisibleById(tree, layer, 400),
                 "runtime hide remains hidden with a stale hover id");
     TEST_ASSERT(UITree_ApplyHide(tree, 400, 0), "unhide");
 
@@ -711,20 +720,20 @@ test_mutate_emit(void)
 
     int32_t dyn = UITree_CcCreate(tree, layer, 400, 3, 1);
     TEST_ASSERT(dyn >= 0, "cc_create");
-    TEST_ASSERT(tree->components[dyn].dynamic == 1, "dynamic");
-    TEST_ASSERT(tree->components[dyn].type == UIELEM_RS_RECT, "cc type rect for widget 3");
-    TEST_ASSERT(tree->components[dyn].u.rs_rect.filled == 0,
+    TEST_ASSERT(UITree_CompDynamic(tree, dyn) == 1, "dynamic");
+    TEST_ASSERT(UITree_CompType(tree, dyn) == UIELEM_RS_RECT, "cc type rect for widget 3");
+    TEST_ASSERT(UITree_CompRsRect(tree, dyn)->filled == 0,
                 "cc rect defaults to outline (scripts call setfill for tint)");
-    TEST_ASSERT(tree->components[dyn].if3 == 0, "cc inherits if3=0 from parent");
-    TEST_ASSERT(tree->components[layer].is_dirty == 1 || tree->components[dyn].is_dirty == 1,
+    TEST_ASSERT(UITree_CompIf3(tree, dyn) == 0, "cc inherits if3=0 from parent");
+    TEST_ASSERT(UITree_CompIsDirty(tree, layer) == 1 || UITree_CompIsDirty(tree, dyn) == 1,
                 "cc dirties");
 
-    tree->components[layer].if3 = 1;
+    UITree_CompSetIf3(tree, layer, 1);
     int32_t dyn_if3 = UITree_CcCreate(tree, layer, 400, 5, 2);
     TEST_ASSERT(dyn_if3 >= 0, "cc_create graphic under if3 parent");
-    TEST_ASSERT(tree->components[dyn_if3].if3 == 1, "cc inherits if3=1 from parent");
-    TEST_ASSERT(tree->components[dyn_if3].type == UIELEM_RS_GRAPHIC, "cc type graphic for widget 5");
-    tree->components[layer].if3 = 0;
+    TEST_ASSERT(UITree_CompIf3(tree, dyn_if3) == 1, "cc inherits if3=1 from parent");
+    TEST_ASSERT(UITree_CompType(tree, dyn_if3) == UIELEM_RS_GRAPHIC, "cc type graphic for widget 5");
+    UITree_CompSetIf3(tree, layer, 0);
 
     /* Widget types 6 (model) and 9 (line) must not fall through to CC_OBJ —
      * that left world-map key/overview icons blank (ApplyModel no-ops on
@@ -732,22 +741,22 @@ test_mutate_emit(void)
     {
         int32_t model = UITree_CcCreate(tree, layer, 400, 6, 3);
         TEST_ASSERT(model >= 0, "cc_create model");
-        TEST_ASSERT(tree->components[model].type == UIELEM_RS_MODEL, "cc type model for widget 6");
+        TEST_ASSERT(UITree_CompType(tree, model) == UIELEM_RS_MODEL, "cc type model for widget 6");
         TEST_ASSERT(
-            tree->components[model].u.rs_model.gamecache_model_id == -1,
+            UITree_CompRsModel(tree, model)->gamecache_model_id == -1,
             "model id unset until setmodel");
         TEST_ASSERT(
-            tree->components[model].u.rs_model.active_model_id == -1,
+            UITree_CompRsModel(tree, model)->active_model_id == -1,
             "active model id unset until set");
-        TEST_ASSERT(tree->components[model].u.rs_model.zoom == 100, "model default zoom 100");
-        TEST_ASSERT(UITree_ApplyModel(tree, tree->components[model].component_id, 42),
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->zoom == 100, "model default zoom 100");
+        TEST_ASSERT(UITree_ApplyModel(tree, UITree_CompComponentId(tree, model), 42),
                     "applymodel on cc model");
         TEST_ASSERT(
-            tree->components[model].u.rs_model.gamecache_model_id == 42, "applymodel wrote id");
+            UITree_CompRsModel(tree, model)->gamecache_model_id == 42, "applymodel wrote id");
 
         int32_t line = UITree_CcCreate(tree, layer, 400, 9, 4);
         TEST_ASSERT(line >= 0, "cc_create line");
-        TEST_ASSERT(tree->components[line].type == UIELEM_RS_LINE, "cc type line for widget 9");
+        TEST_ASSERT(UITree_CompType(tree, line) == UIELEM_RS_LINE, "cc type line for widget 9");
     }
 
     int indices[8];
@@ -756,8 +765,8 @@ test_mutate_emit(void)
 
     UITree_CcDeleteAll(tree, layer);
     int32_t still = UITree_FindChildBySubid(tree, layer, 400, 1);
-    TEST_ASSERT(still < 0 || !tree->components[still].dynamic ||
-                    tree->components[still].parent < 0,
+    TEST_ASSERT(still < 0 || !UITree_CompDynamic(tree, still) ||
+                    UITree_CompParent(tree, still) < 0,
                 "dynamic detached after deleteall");
 
     /* EmitFill kinds */
@@ -803,11 +812,11 @@ test_mutate_emit(void)
         UITree_TestResolve(tree);
 
         struct UITreeEmitDesc desc;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ri], ri, -1, &g_test_emit_text, &desc), "emit rect");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, ri, ri, -1, &g_test_emit_text, &desc), "emit rect");
         TEST_ASSERT(desc.kind == UITREE_EMIT_RECT, "kind rect");
         TEST_ASSERT(desc.color == 0x112233, "rect color");
 
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &g_test_emit_text, &desc), "emit text");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, ti, ti, -1, &g_test_emit_text, &desc), "emit text");
         TEST_ASSERT(desc.kind == UITREE_EMIT_TEXT, "kind text");
         TEST_ASSERT(desc.text && desc.text[0] == 'o', "text ptr");
 
@@ -816,44 +825,44 @@ test_mutate_emit(void)
          * renderer; a host-only opcode test cannot catch a dropped UITree
          * field. */
         TEST_ASSERT(UITree_ApplyTextAlign(tree, 502, 1, 1, 16), "apply text alignment");
-        TEST_ASSERT(tree->components[ti].u.rs_text.center == 1, "text horizontal centre set");
-        TEST_ASSERT(tree->components[ti].u.rs_text.y_align == 1, "text vertical centre set");
-        TEST_ASSERT(tree->components[ti].u.rs_text.line_height == 16, "text line height set");
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[ti], ti, -1, &g_test_emit_text, &desc),
+        TEST_ASSERT(UITree_CompRsText(tree, ti)->center == 1, "text horizontal centre set");
+        TEST_ASSERT(UITree_CompRsText(tree, ti)->y_align == 1, "text vertical centre set");
+        TEST_ASSERT(UITree_CompRsText(tree, ti)->line_height == 16, "text line height set");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, ti, ti, -1, &g_test_emit_text, &desc),
                     "emit aligned text");
         TEST_ASSERT(desc.text_center == 1, "emit horizontal centre");
         TEST_ASSERT(desc.text_y_align == 1, "emit vertical centre");
         TEST_ASSERT(desc.text_line_height == 16, "emit revision-239 line height");
 
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[gi], gi, -1, &g_test_emit_text, &desc), "emit graphic");
+        TEST_ASSERT(UITree_EmitFill(tree, &host, gi, gi, -1, &g_test_emit_text, &desc), "emit graphic");
         TEST_ASSERT(desc.kind == UITREE_EMIT_SPRITE, "kind sprite");
         TEST_ASSERT(desc.scene_id == 9, "sprite scene_id");
 
-        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[si], si, -1, &g_test_emit_text, &desc),
+        TEST_ASSERT(!UITree_EmitFill(tree, &host, si, si, -1, &g_test_emit_text, &desc),
                     "sidebar no emit");
-        TEST_ASSERT(!UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
+        TEST_ASSERT(!UITree_EmitFill(tree, &host, layer, layer, -1, &g_test_emit_text, &desc),
                     "layer no emit without scrollbar");
 
-        tree->components[layer].u.rs_layer.scroll_height = 400;
-        tree->components[layer].if3 = 0;
+        UITree_CompRsLayerMut(tree, layer)->scroll_height = 400;
+        UITree_CompSetIf3(tree, layer, 0);
         UITree_TestResolve(tree);
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
+        TEST_ASSERT(UITree_EmitFill(tree, &host, layer, layer, -1, &g_test_emit_text, &desc),
                     "layer emits scrollbar when scroll_height > height");
         TEST_ASSERT(desc.kind == UITREE_EMIT_SCROLLBAR_V, "kind scrollbar_v");
         TEST_ASSERT(desc.scroll_content == 400, "scroll_content height");
         TEST_ASSERT(desc.w == 16, "scrollbar thickness");
 
-        tree->components[layer].scroll_y = 50;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
+        UITree_CompSetScrollY(tree, layer, 50);
+        TEST_ASSERT(UITree_EmitFill(tree, &host, layer, layer, -1, &g_test_emit_text, &desc),
                     "scrollbar emit with scroll_y");
         TEST_ASSERT(desc.scroll_off_y == 50, "scroll_off_y from component");
 
-        tree->components[layer].scroll_y = 500;
-        TEST_ASSERT(UITree_EmitFill(tree, &host, &tree->components[layer], layer, -1, &g_test_emit_text, &desc),
+        UITree_CompSetScrollY(tree, layer, 500);
+        TEST_ASSERT(UITree_EmitFill(tree, &host, layer, layer, -1, &g_test_emit_text, &desc),
                     "scrollbar emit locally clamps an out-of-range value");
         TEST_ASSERT(desc.scroll_off_y == 200, "emit uses the clamped scrollbar offset");
         TEST_ASSERT(
-            tree->components[layer].scroll_y == 500,
+            UITree_CompScrollY(tree, layer) == 500,
             "emit does not mutate canonical scroll state during a read");
         TEST_ASSERT(UITree_SetScrollPosAt(tree, layer, 0, 50), "restore scroll through typed setter");
     }
@@ -895,15 +904,15 @@ test_mutate_emit(void)
             UITree_FindByComponentId(tree, TORIRS_REVCONFIG_ID_BASE + 0) == authored,
             "a profile-authored child survives the clear");
         TEST_ASSERT(
-            tree->components[owner].first_child == authored,
+            UITree_CompFirstChild(tree, owner) == authored,
             "the survivor is relinked as the owner's child");
         TEST_ASSERT(
-            tree->components[authored].next_sibling < 0,
+            UITree_CompNextSibling(tree, authored) < 0,
             "and the reclaimed sibling is not still linked after it");
         /* The whole subtree, not just the node with the id on it: the three
          * graphics and the label under a button carry no id of their own. */
         TEST_ASSERT(
-            !tree->components[authored_child].freed,
+            !UITree_CompFreed(tree, authored_child),
             "the survivor keeps its own children");
     }
 
@@ -925,24 +934,24 @@ test_apply_object_silhouette(void)
         int32_t c1 = UITree_CcCreate(tree, parent, 100, 2, 1);
         int32_t c2 = UITree_CcCreate(tree, parent, 100, 2, 2);
         TEST_ASSERT(c0 >= 0 && c1 >= 0 && c2 >= 0, "bank cc_create 0/1/2");
-        TEST_ASSERT(tree->components[c0].type == UIELEM_CC_OBJ, "c0 is cc_obj");
-        TEST_ASSERT(tree->components[c1].dynamic_child_index == 1, "c1 sub_id 1");
-        TEST_ASSERT(tree->components[c2].dynamic_child_index == 2, "c2 sub_id 2");
+        TEST_ASSERT(UITree_CompType(tree, c0) == UIELEM_CC_OBJ, "c0 is cc_obj");
+        TEST_ASSERT(UITree_CompDynamicChildIndex(tree, c1) == 1, "c1 sub_id 1");
+        TEST_ASSERT(UITree_CompDynamicChildIndex(tree, c2) == 2, "c2 sub_id 2");
 
         TEST_ASSERT(
-            UITree_ApplyObject(tree, tree->components[c0].component_id, 995, 1, 10, 0, 0),
+            UITree_ApplyObject(tree, UITree_CompComponentId(tree, c0), 995, 1, 10, 0, 0),
             "setobject bank slot 0");
         TEST_ASSERT(
-            UITree_ApplyObject(tree, tree->components[c1].component_id, 1333, 1, 11, 0, 0),
+            UITree_ApplyObject(tree, UITree_CompComponentId(tree, c1), 1333, 1, 11, 0, 0),
             "setobject bank slot 1");
-        TEST_ASSERT(!tree->components[c2].behavior.hide, "bank child 2 not hidden by siblings");
+        TEST_ASSERT(!UITree_CompHide(tree, c2), "bank child 2 not hidden by siblings");
 
         TEST_ASSERT(
-            UITree_ApplyObject(tree, tree->components[c2].component_id, 1153, 1, 12, 0, 0),
+            UITree_ApplyObject(tree, UITree_CompComponentId(tree, c2), 1153, 1, 12, 0, 0),
             "setobject bank slot 2");
-        TEST_ASSERT(!tree->components[c2].behavior.hide, "bank child 2 stays visible");
-        TEST_ASSERT(tree->components[c2].item_id == 1153, "bank child 2 item set");
-        TEST_ASSERT(tree->components[c2].item_scene_id == 12, "bank child 2 scene_id");
+        TEST_ASSERT(!UITree_CompHide(tree, c2), "bank child 2 stays visible");
+        TEST_ASSERT(UITree_CompItemId(tree, c2) == 1153, "bank child 2 item set");
+        TEST_ASSERT(UITree_CompItemSceneId(tree, c2) == 12, "bank child 2 scene_id");
     }
 
     /* Equipment-shaped containers do not grant SETOBJECT authority over sibling
@@ -952,23 +961,23 @@ test_apply_object_silhouette(void)
         int32_t overlay = UITree_CcCreate(tree, slot, 200, 2, 1);
         int32_t sil = UITree_CcCreate(tree, slot, 200, 5, 2);
         TEST_ASSERT(overlay >= 0 && sil >= 0, "equipment d1/d2 create");
-        TEST_ASSERT(tree->components[sil].type == UIELEM_RS_GRAPHIC, "d2 is graphic");
+        TEST_ASSERT(UITree_CompType(tree, sil) == UIELEM_RS_GRAPHIC, "d2 is graphic");
 
         TEST_ASSERT(
-            UITree_ApplyObject(tree, tree->components[overlay].component_id, 1153, 1, 20, 0, 0),
+            UITree_ApplyObject(tree, UITree_CompComponentId(tree, overlay), 1153, 1, 20, 0, 0),
             "setobject equipment overlay");
-        TEST_ASSERT(tree->components[sil].behavior.hide == 0, "content does not hide silhouette");
-        TEST_ASSERT(!tree->components[overlay].behavior.hide, "overlay visible");
+        TEST_ASSERT(UITree_CompHide(tree, sil) == 0, "content does not hide silhouette");
+        TEST_ASSERT(!UITree_CompHide(tree, overlay), "overlay visible");
 
         TEST_ASSERT(
-            UITree_ApplyObject(tree, tree->components[overlay].component_id, -1, 0, -1, 0, 0),
+            UITree_ApplyObject(tree, UITree_CompComponentId(tree, overlay), -1, 0, -1, 0, 0),
             "clear equipment overlay");
-        TEST_ASSERT(tree->components[sil].behavior.hide == 0, "content does not change silhouette hide");
+        TEST_ASSERT(UITree_CompHide(tree, sil) == 0, "content does not change silhouette hide");
 
         /* Static targets keep their identity even when they have dynamic children. */
         TEST_ASSERT(UITree_ApplyObject(tree, 200, 1725, 1, 21, 0, 0), "setobject via static parent");
-        TEST_ASSERT(tree->components[slot].item_id == 1725, "static target owns its content");
-        TEST_ASSERT(tree->components[overlay].item_id == UITREE_NO_OBJ, "static content does not redirect to child");
+        TEST_ASSERT(UITree_CompItemId(tree, slot) == 1725, "static target owns its content");
+        TEST_ASSERT(UITree_CompItemId(tree, overlay) == UITREE_NO_OBJ, "static content does not redirect to child");
     }
 
     /*
@@ -983,23 +992,23 @@ test_apply_object_silhouette(void)
         TEST_ASSERT(model >= 0, "push model widget");
 
         TEST_ASSERT(UITree_ApplyModelAnim(tree, 700, 588), "set chathead anim");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_seq_id == 588, "anim seq stored");
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_seq_id == 588, "anim seq stored");
 
         /* Two ticks of the animator. */
-        tree->components[model].u.rs_model.anim_frame = 7;
-        tree->components[model].u.rs_model.anim_frame_cycle = 3;
+        UITree_CompRsModelMut(tree, model)->anim_frame = 7;
+        UITree_CompRsModelMut(tree, model)->anim_frame_cycle = 3;
 
         TEST_ASSERT(UITree_ApplyModelAnim(tree, 700, 588), "re-apply the same anim");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_frame == 7,
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_frame == 7,
                     "re-applying the running anim keeps the frame");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_frame_cycle == 3,
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_frame_cycle == 3,
                     "re-applying the running anim keeps the cycle");
 
         TEST_ASSERT(UITree_ApplyModelAnim(tree, 700, 591), "switch to another anim");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_seq_id == 591, "new anim seq stored");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_frame == 0,
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_seq_id == 591, "new anim seq stored");
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_frame == 0,
                     "a different anim restarts at frame 0");
-        TEST_ASSERT(tree->components[model].u.rs_model.anim_frame_cycle == 0,
+        TEST_ASSERT(UITree_CompRsModel(tree, model)->anim_frame_cycle == 0,
                     "a different anim restarts at cycle 0");
     }
 

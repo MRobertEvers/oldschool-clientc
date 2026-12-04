@@ -60,7 +60,7 @@ DriveChat_ModalGroup(struct App* app, int* out_interface_id)
     if( host_idx < 0 )
         return DRIVE_NOT_VISIBLE;
 
-    host_component_id = app->tree->components[host_idx].component_id;
+    host_component_id = UITree_CompComponentId(app->tree, host_idx);
     record = UITree_InterfaceParentFind(app->tree, host_component_id);
     if( record < 0 )
         return DRIVE_NOT_VISIBLE;
@@ -97,7 +97,7 @@ DriveChat_PausePending(struct App* app, int* out_component_id)
     assert(out_component_id);
 
     idx = app->tree ? UITree_PausePendingIndex(app->tree) : -1;
-    *out_component_id = idx >= 0 ? app->tree->components[idx].component_id : -1;
+    *out_component_id = idx >= 0 ? UITree_CompComponentId(app->tree, idx) : -1;
     return DRIVE_OK;
 }
 
@@ -149,7 +149,7 @@ DriveChat_ClickArmed(struct App* app, int component_id, int* out_armed)
         return DRIVE_NOT_VISIBLE;
 
     idx = UITree_FindByComponentId(app->tree, component_id);
-    if( idx < 0 || app->tree->components[idx].freed )
+    if( idx < 0 || UITree_CompFreed(app->tree, idx) )
         return DRIVE_NOT_VISIBLE;
 
     /* The same test add_component_rows makes per row (rs_minimenu_build.c:1073),
@@ -204,15 +204,15 @@ static char const*
 drive_chat_role_text(struct App* app, char const* role)
 {
     int32_t idx;
-    struct UITreeComponent const* node;
+    int node;
 
     idx = drive_chat_role_index(app, role);
     if( idx < 0 )
         return NULL;
-    node = &app->tree->components[idx];
-    if( node->type != UIELEM_RS_TEXT )
+    node = idx;
+    if( UITree_CompType(app->tree, node) != UIELEM_RS_TEXT )
         return NULL;
-    return node->u.rs_text.text ? node->u.rs_text.text : "";
+    return UITree_CompRsText(app->tree, node)->text ? UITree_CompRsText(app->tree, node)->text : "";
 }
 
 enum DriveResult
@@ -264,7 +264,7 @@ DriveChat_OptionRow(struct App* app, int row, int* out_component_id)
     if( idx < 0 )
         return DRIVE_NOT_VISIBLE;
 
-    *out_component_id = app->tree->components[idx].component_id;
+    *out_component_id = UITree_CompComponentId(app->tree, idx);
     return DRIVE_OK;
 }
 

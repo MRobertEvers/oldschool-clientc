@@ -55,20 +55,20 @@ scrollbar_trace_claim(
     int mx,
     int my)
 {
-    struct UITreeComponent const* layer;
+    int layer;
 
     assert(tree);
     assert(hit);
     if( hit->layer_index < 0 || (uint32_t)hit->layer_index >= tree->component_count )
         return;
-    layer = &tree->components[hit->layer_index];
+    layer = hit->layer_index;
     TORIRS_LOG("scrollbardbg: press %d,%d claimed by com=0x%08x (%d|%d) kind=%d "
         "layer=%d,%d %dx%d scroll=%dx%d\n",
         mx,
         my,
-        (unsigned)layer->component_id,
-        (layer->component_id >> 16) & 0xFFFF,
-        layer->component_id & 0xFFFF,
+        (unsigned)UITree_CompComponentId(tree, layer),
+        (UITree_CompComponentId(tree, layer) >> 16) & 0xFFFF,
+        UITree_CompComponentId(tree, layer) & 0xFFFF,
         (int)hit->kind,
         hit->layer_x,
         hit->layer_y,
@@ -88,8 +88,8 @@ scrollbar_capture_live(
     if( hit->kind == UITREE_SCROLLBAR_NONE || hit->layer_index < 0 ||
         (uint32_t)hit->layer_index >= tree->component_count )
         return 0;
-    if( tree->components[hit->layer_index].freed || hit->layer_incarnation == 0 ||
-        tree->components[hit->layer_index].incarnation != hit->layer_incarnation )
+    if( UITree_CompFreed(tree, hit->layer_index) || hit->layer_incarnation == 0 ||
+        UITree_CompIncarnation(tree, hit->layer_index) != hit->layer_incarnation )
         return 0;
     return !UITree_NodeOrAncestorDisplayHidden(tree, hit->layer_index);
 }
@@ -141,11 +141,11 @@ intent_bind_node(
     assert(tree);
     assert(intent);
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count ||
-        tree->components[node_index].freed )
+        UITree_CompFreed(tree, node_index) )
         return;
     intent->has_node_identity = 1;
     intent->node_index = node_index;
-    intent->node_incarnation = tree->components[node_index].incarnation;
+    intent->node_incarnation = UITree_CompIncarnation(tree, node_index);
 }
 
 static void
@@ -157,11 +157,11 @@ intent_bind_drag_target(
     assert(tree);
     assert(intent);
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count ||
-        tree->components[node_index].freed )
+        UITree_CompFreed(tree, node_index) )
         return;
     intent->has_drag_target_identity = 1;
     intent->drag_target_node_index = node_index;
-    intent->drag_target_node_incarnation = tree->components[node_index].incarnation;
+    intent->drag_target_node_incarnation = UITree_CompIncarnation(tree, node_index);
 }
 
 static void
@@ -212,20 +212,19 @@ resolve_click_hook(
     if( leaf_index < 0 || (uint32_t)leaf_index >= tree->component_count )
         return NULL;
 
-    for( idx = leaf_index; idx >= 0; idx = tree->components[idx].parent )
+    for( idx = leaf_index; idx >= 0; idx = UITree_CompParent(tree, idx) )
     {
-        struct UITreeComponent const* node = &tree->components[idx];
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(node);
+        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, idx);
         if( hooks->on_op.script_id > 0 )
         {
-            *out_component_id = node->component_id;
+            *out_component_id = UITree_CompComponentId(tree, idx);
             if( out_node_index )
                 *out_node_index = idx;
             return &hooks->on_op;
         }
         if( hooks->on_click.script_id > 0 )
         {
-            *out_component_id = node->component_id;
+            *out_component_id = UITree_CompComponentId(tree, idx);
             if( out_node_index )
                 *out_node_index = idx;
             return &hooks->on_click;
@@ -261,18 +260,19 @@ find_wheel_scroll_layer(
     for( si = 0; si < tree->scroll_layers.count; si++ )
     {
         int32_t i = tree->scroll_layers.slots[si];
-        struct UITreeComponent const* c;
+        int c;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->type != UIELEM_RS_LAYER || c->if3 || c->freed || c->component_id < 0 )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompType(tree, c) != UIELEM_RS_LAYER || UITree_CompIf3(tree, c) || UITree_CompFreed(tree, c) || UITree_CompComponentId(tree, c) < 0 )
             continue;
         if( UITree_NodeOrAncestorDisplayHidden(tree, i) )
             continue;
-        if( !UITree_ScrollLayerNeedsVertical(c) )
+        if( !UITree_ScrollLayerNeedsVertical(tree, c) )
             continue;
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         if( bw <= 0 || bh <= 0 )
             continue;
         /* Native wheel handling uses the layer's drawn rectangle. This is not
@@ -311,18 +311,19 @@ find_wheel_hook_component(
     for( wi = 0; wi < tree->wheel_hooks.count; wi++ )
     {
         int32_t idx = tree->wheel_hooks.slots[wi];
-        struct UITreeComponent const* c;
+        int c;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed || c->component_id < 0 )
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompComponentId(tree, c) < 0 )
             continue;
-        if( UITree_Hooks(c)->on_scroll_wheel.script_id <= 0 )
+        if( UITree_Hooks(tree, c)->on_scroll_wheel.script_id <= 0 )
             continue;
         if( UITree_NodeOrAncestorDisplayHidden(tree, idx) )
             continue;
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         if( bw <= 0 || bh <= 0 )
             continue;
         UITree_AccumScrollOffset(tree, idx, &offx, &offy);
@@ -356,17 +357,18 @@ opkey_component_eligible(
     struct UITree const* tree,
     int32_t idx)
 {
-    struct UITreeComponent const* c;
+    int c;
     int address;
 
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
     if( !UITree_OpKeysBound(tree, c) )
         return 0;
-    address = c->component_id;
-    if( c->dynamic && c->parent >= 0 )
-        address = tree->components[c->parent].component_id;
+    address = UITree_CompComponentId(tree, c);
+    if( UITree_CompDynamic(tree, c) && UITree_CompParent(tree, c) >= 0 )
+        address = UITree_CompComponentId(tree, UITree_CompParent(tree, c));
     switch( tree->key_input_mode )
     {
     case UITREE_KEY_INPUT_ALL:
@@ -391,25 +393,26 @@ key_target_clipped_out(
     int32_t cur;
 
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     if( opkey_component_eligible(tree, idx) )
         return 0;
-    UITree_LayoutGetBounds(&tree->components[idx].position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, idx, &bx, &by, &bw, &bh);
     UITree_AccumScrollOffset(tree, idx, &offx, &offy);
     x0 = bx - offx;
     y0 = by - offy;
     x1 = x0 + bw;
     y1 = y0 + bh;
-    for( cur = tree->components[idx].parent; cur >= 0 && x0 < x1 && y0 < y1;
-         cur = tree->components[cur].parent )
+    for( cur = UITree_CompParent(tree, idx); cur >= 0 && x0 < x1 && y0 < y1;
+         cur = UITree_CompParent(tree, cur) )
     {
         int px = 0, py = 0, pw = 0, ph = 0;
         int poffx = 0, poffy = 0;
 
         assert((uint32_t)cur < tree->component_count);
-        if( !UITree_ComponentClipsChildren(&tree->components[cur]) )
+        if( !UITree_ComponentClipsChildren(tree, cur) )
             continue;
-        UITree_LayoutGetBounds(&tree->components[cur].position, &px, &py, &pw, &ph);
+        UITree_LayoutGetBounds(tree, cur, &px, &py, &pw, &ph);
         UITree_AccumScrollOffset(tree, cur, &poffx, &poffy);
         px -= poffx;
         py -= poffy;
@@ -460,16 +463,17 @@ collect_key_targets(
     for( i = 0; i < t->key_hooks.count && count < max_targets; i++ )
     {
         int32_t idx = t->key_hooks.slots[i];
-        struct UITreeComponent const* c;
+        int c;
         struct UITreeRuntimeHooks const* h;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
         int mask = 0;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed )
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) )
             continue;
-        h = UITree_Hooks(c);
+        h = UITree_Hooks(tree, c);
         if( h->on_key.script_id > 0 )
             mask |= UI_KEY_HOOK_TYPED;
         if( h->on_key_down.script_id > 0 )
@@ -482,11 +486,11 @@ collect_key_targets(
             continue;
         if( key_target_clipped_out(t, idx) )
             continue;
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         UITree_AccumScrollOffset(tree, idx, &offx, &offy);
-        out_targets[count].component_id = c->component_id;
+        out_targets[count].component_id = UITree_CompComponentId(tree, c);
         out_targets[count].node_index = idx;
-        out_targets[count].node_incarnation = c->incarnation;
+        out_targets[count].node_incarnation = UITree_CompIncarnation(tree, c);
         out_targets[count].abs_x = bx - offx;
         out_targets[count].abs_y = by - offy;
         out_targets[count].hooks = mask;
@@ -509,9 +513,9 @@ hover_event_coords_node(
     int offx = 0, offy = 0;
 
     if( idx < 0 || (uint32_t)idx >= tree->component_count ||
-        tree->components[idx].freed )
+        UITree_CompFreed(tree, idx) )
         return;
-    UITree_LayoutGetBounds(&tree->components[idx].position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, idx, &bx, &by, &bw, &bh);
     UITree_AccumScrollOffset(tree, idx, &offx, &offy);
     intent->has_event_mouse = 1;
     intent->event_mouse_x = mouse_x - (bx - offx);
@@ -534,7 +538,7 @@ static struct UITreeRuntimeScriptHook const*
 hook_by_component_id(
     struct UITree* tree,
     int component_id,
-    struct UITreeRuntimeScriptHook const* (*pick)(struct UITreeComponent const*))
+    struct UITreeRuntimeScriptHook const* (*pick)(struct UITree const*, int))
 {
     int32_t idx;
     if( component_id < 0 )
@@ -544,31 +548,31 @@ hook_by_component_id(
         return NULL;
     if( UITree_NodeOrAncestorDisplayHidden(tree, idx) )
         return NULL;
-    return pick(&tree->components[idx]);
+    return pick(tree, idx);
 }
 
 static struct UITreeRuntimeScriptHook const*
-pick_on_mouse_over(struct UITreeComponent const* node)
+pick_on_mouse_over(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_mouse_over;
+    return &UITree_Hooks(tree, node)->on_mouse_over;
 }
 
 static struct UITreeRuntimeScriptHook const*
-pick_on_mouse_leave(struct UITreeComponent const* node)
+pick_on_mouse_leave(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_mouse_leave;
+    return &UITree_Hooks(tree, node)->on_mouse_leave;
 }
 
 static struct UITreeRuntimeScriptHook const*
-pick_on_mouse_repeat(struct UITreeComponent const* node)
+pick_on_mouse_repeat(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_mouse_repeat;
+    return &UITree_Hooks(tree, node)->on_mouse_repeat;
 }
 
 static struct UITreeRuntimeScriptHook const*
-pick_on_drag_complete(struct UITreeComponent const* node)
+pick_on_drag_complete(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_drag_complete;
+    return &UITree_Hooks(tree, node)->on_drag_complete;
 }
 
 static struct UIInputResult
@@ -643,7 +647,7 @@ bridge_input_to_uitree(
         {
             int const idx = last.clicked >= 0 ? (int)last.clicked : (int)last.hovered;
             int const com = idx >= 0 && (uint32_t)idx < tree->component_count
-                                ? tree->components[idx].component_id
+                                ? UITree_CompComponentId(tree, idx)
                                 : -1;
             TORI_TELEM_EVENT(WEB_EVENTS, 
                 "ui_click",
@@ -722,17 +726,18 @@ touch_scroll_layer_at(
     for( si = 0; si < tree->scroll_layers.count; si++ )
     {
         int32_t const i = tree->scroll_layers.slots[si];
-        struct UITreeComponent const* c;
+        int c;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int64_t area;
 
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->freed || c->type != UIELEM_RS_LAYER )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_LAYER )
             continue;
-        if( !UITree_ScrollLayerNeedsVertical(c) )
+        if( !UITree_ScrollLayerNeedsVertical(tree, c) )
             continue;
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         if( bw <= 0 || bh <= 0 )
             continue;
         if( x < bx || x >= bx + bw || y < by || y >= by + bh )
@@ -759,9 +764,9 @@ touch_scroll_capture_live(
     if( interact->ts_layer < 0 ||
         (uint32_t)interact->ts_layer >= tree->component_count )
         return 0;
-    return !tree->components[interact->ts_layer].freed &&
+    return !UITree_CompFreed(tree, interact->ts_layer) &&
            interact->ts_incarnation != 0 &&
-           tree->components[interact->ts_layer].incarnation ==
+           UITree_CompIncarnation(tree, interact->ts_layer) ==
                interact->ts_incarnation &&
            !UITree_NodeOrAncestorDisplayHidden(tree, interact->ts_layer);
 }
@@ -814,7 +819,7 @@ touch_press_is_drag(
     hit = UITree_HitTestInteractive(tree, ui_host, x, y);
     if( hit < 0 || (uint32_t)hit >= tree->component_count )
         return 0;
-    return UITree_ComponentIsDraggable(&tree->components[hit]);
+    return UITree_ComponentIsDraggable(tree, hit);
 }
 
 static int
@@ -848,12 +853,12 @@ interact_touch_scroll(
             (int)LibToriRS_Input_IsClick(input, TORIRSM_LEFT));
         if( probe >= 0 )
         {
-            struct UITreeComponent const* c = &tree->components[probe];
+            int c = probe;
             int bx = 0, by = 0, bw = 0, bh = 0;
-            UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+            UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
             TORIRS_REPORT("swipe:   com=0x%x box=%d,%d %dx%d scroll_h=%d at %d\n",
-                (unsigned)c->component_id, bx, by, bw, bh, c->u.rs_layer.scroll_height,
-                c->scroll_y);
+                (unsigned)UITree_CompComponentId(tree, c), bx, by, bw, bh, UITree_CompRsLayer(tree, c)->scroll_height,
+                UITree_CompScrollY(tree, c));
         }
     }
     if( LibToriRS_Input_IsMouseDown(input, TORIRSM_LEFT) &&
@@ -869,16 +874,15 @@ interact_touch_scroll(
         interact->ts_layer = node;
         if( node >= 0 )
         {
-            struct UITreeComponent const* c = &tree->components[node];
-            interact->ts_incarnation = c->incarnation;
+            interact->ts_incarnation = UITree_CompIncarnation(tree, node);
             interact->ts_press_y = my;
-            interact->ts_start_scroll_y = c->scroll_y;
+            interact->ts_start_scroll_y = UITree_CompScrollY(tree, node);
         }
     }
     if( interact->ts_layer < 0 )
         return 0;
     if( (uint32_t)interact->ts_layer >= tree->component_count ||
-        tree->components[interact->ts_layer].incarnation != interact->ts_incarnation ||
+        UITree_CompIncarnation(tree, interact->ts_layer) != interact->ts_incarnation ||
         !touch_scroll_capture_live(interact, tree) )
     {
         interact->ts_layer = -1;
@@ -896,10 +900,10 @@ interact_touch_scroll(
         return 1;
     }
     {
-        struct UITreeComponent* layer = &tree->components[interact->ts_layer];
-        int const before = layer->scroll_y;
+        int layer = interact->ts_layer;
+        int const before = UITree_CompScrollY(tree, layer);
         UITree_SetScrollPosAt(
-            tree, interact->ts_layer, layer->scroll_x,
+            tree, interact->ts_layer, UITree_CompScrollX(tree, layer),
             interact->ts_start_scroll_y - (my - interact->ts_press_y));
         /*
          * Tell the interface its list moved, so a script-drawn scrollbar
@@ -917,17 +921,17 @@ interact_touch_scroll(
          * keeps its 1:1 travel, rather than the wheel's notches) and still
          * runs the half that moves the dragger.
          */
-        if( layer->scroll_y != before &&
-            UITree_Hooks(layer)->on_scroll_wheel.script_id > 0 )
+        if( UITree_CompScrollY(tree, layer) != before &&
+            UITree_Hooks(tree, layer)->on_scroll_wheel.script_id > 0 )
         {
             int bx = 0, by = 0, bw = 0, bh = 0;
             int offx = 0, offy = 0;
             struct UIIntent intent = {
-                .component_id = layer->component_id,
-                .hook = &UITree_Hooks(layer)->on_scroll_wheel,
+                .component_id = UITree_CompComponentId(tree, layer),
+                .hook = &UITree_Hooks(tree, layer)->on_scroll_wheel,
             };
             intent_bind_node(tree, &intent, interact->ts_layer);
-            UITree_LayoutGetBounds(&layer->position, &bx, &by, &bw, &bh);
+            UITree_LayoutGetBounds(tree, layer, &bx, &by, &bw, &bh);
             UITree_AccumScrollOffset(tree, interact->ts_layer, &offx, &offy);
             intent.has_event_mouse = 1;
             intent.event_mouse_x = mx - (bx - offx);
@@ -1114,11 +1118,10 @@ interact_wheel(
     layer_idx = find_wheel_scroll_layer(tree, mx, my);
     if( layer_idx >= 0 )
     {
-        struct UITreeComponent const* layer = &tree->components[layer_idx];
         int sx;
         int sy;
-        int const max_y = UITree_ScrollMaxY(layer);
-        UITree_ScrollGetClamped(layer, &sx, &sy);
+        int const max_y = UITree_ScrollMaxY(tree, layer_idx);
+        UITree_ScrollGetClamped(tree, layer_idx, &sx, &sy);
         /* Wheel up (positive) scrolls content up -> scroll_y down. */
         sy -= input->curr.mouse_wheel_y * UITREE_SCROLLBAR_WHEEL_STEP;
         if( sy < 0 )
@@ -1136,15 +1139,15 @@ interact_wheel(
         return;
 
     {
-        struct UITreeComponent* c = &tree->components[hook_idx];
+        int c = hook_idx;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
         struct UIIntent intent = {
-            .component_id = c->component_id,
-            .hook = &UITree_Hooks(c)->on_scroll_wheel,
+            .component_id = UITree_CompComponentId(tree, c),
+            .hook = &UITree_Hooks(tree, c)->on_scroll_wheel,
         };
         intent_bind_node(tree, &intent, hook_idx);
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         UITree_AccumScrollOffset(tree, hook_idx, &offx, &offy);
         intent.has_event_mouse = 1;
         intent.event_mouse_x = mx - (bx - offx);
@@ -1168,7 +1171,7 @@ interact_drag_push_ondrag(
     struct UIInputState* st,
     struct UIInteractOut* out)
 {
-    struct UITreeComponent* src;
+    int src;
     int parent_x = 0, parent_y = 0, parent_w = 0, parent_h = 0;
     int32_t parent_idx;
     struct UIIntent intent;
@@ -1179,11 +1182,11 @@ interact_drag_push_ondrag(
     assert(st->drag_source_idx >= 0);
     assert((uint32_t)st->drag_source_idx < tree->component_count);
 
-    src = &tree->components[st->drag_source_idx];
-    parent_idx = src->parent;
+    src = st->drag_source_idx;
+    parent_idx = UITree_CompParent(tree, src);
     intent = (struct UIIntent){
         .component_id = st->drag_source_id,
-        .hook = &UITree_Hooks(src)->on_drag,
+        .hook = &UITree_Hooks(tree, src)->on_drag,
         .has_drag_target = 1,
         .drag_target_id = st->drag_target_id,
     };
@@ -1194,7 +1197,7 @@ interact_drag_push_ondrag(
         intent.drag_target_node_index = st->drag_target_idx;
         intent.drag_target_node_incarnation = st->drag_target_incarnation;
     }
-    if( src->drag_render_area_uid >= 0 )
+    if( UITree_CompDragRenderAreaUid(tree, src) >= 0 )
     {
         int32_t area = UITree_ResolveDragRenderArea(tree, src);
         /* Miss must not wipe the widget parent: absolute screen coords
@@ -1206,7 +1209,7 @@ interact_drag_push_ondrag(
     {
         int poffx = 0, poffy = 0;
         UITree_LayoutGetBounds(
-            &tree->components[parent_idx].position,
+            tree, parent_idx,
             &parent_x,
             &parent_y,
             &parent_w,
@@ -1225,24 +1228,24 @@ interact_drag_push_ondrag(
     {
         int parent_scroll_x = 0;
         int parent_scroll_y = 0;
-        if( parent_idx >= 0 && tree->components[parent_idx].type == UIELEM_RS_LAYER )
+        if( parent_idx >= 0 && UITree_CompType(tree, parent_idx) == UIELEM_RS_LAYER )
             UITree_ScrollGetClamped(
-                &tree->components[parent_idx], &parent_scroll_x, &parent_scroll_y);
-        intent.event_mouse_x = src->drag_visual_x - parent_x + parent_scroll_x;
-        intent.event_mouse_y = src->drag_visual_y - parent_y + parent_scroll_y;
+                tree, parent_idx, &parent_scroll_x, &parent_scroll_y);
+        intent.event_mouse_x = UITree_CompDragVisualX(tree, src) - parent_x + parent_scroll_x;
+        intent.event_mouse_y = UITree_CompDragVisualY(tree, src) - parent_y + parent_scroll_y;
     }
     if( torirs_trace_drag() )
     {
         TORIRS_LOG("TORIRS_TRACE_DRAG on_drag src=%d area=%d area_uid=%d area_xywh=%d,%d,%d,%d "
             "visual_y=%d parent_y=%d event_y=%d hook=%d\n",
             st->drag_source_id,
-            parent_idx >= 0 ? tree->components[parent_idx].component_id : -1,
-            src->drag_render_area_uid,
+            parent_idx >= 0 ? UITree_CompComponentId(tree, parent_idx) : -1,
+            UITree_CompDragRenderAreaUid(tree, src),
             parent_x,
             parent_y,
             parent_w,
             parent_h,
-            src->drag_visual_y,
+            UITree_CompDragVisualY(tree, src),
             parent_y,
             intent.event_mouse_y,
             intent.hook ? intent.hook->script_id : -1);
@@ -1264,7 +1267,7 @@ interact_drag_consume_pending(
 {
     struct UIInputState* st;
     int32_t idx;
-    struct UITreeComponent* src;
+    int src;
     int mx;
     int my;
     int pending_x;
@@ -1300,11 +1303,11 @@ interact_drag_consume_pending(
         return 0;
     }
 
-    src = &tree->components[idx];
+    src = idx;
     /* getDragLayer null → no-op (Client.dragTryPickup). Without a render area
      * the track/list itself must not become a drag source. */
-    if( src->drag_render_area_uid < 0 &&
-        UITree_ClickMaskDragDepth(src->behavior.click_mask) == 0 )
+    if( UITree_CompDragRenderAreaUid(tree, src) < 0 &&
+        UITree_ClickMaskDragDepth(UITree_CompClickMask(tree, src)) == 0 )
     {
         tree->pending_drag_pickup = 0;
         return 0;
@@ -1315,8 +1318,8 @@ interact_drag_consume_pending(
     my = input->curr.mouse_y;
 
     st->drag_source_idx = idx;
-    st->drag_source_incarnation = src->incarnation;
-    st->drag_source_id = src->component_id;
+    st->drag_source_incarnation = UITree_CompIncarnation(tree, src);
+    st->drag_source_id = UITree_CompComponentId(tree, src);
     st->drag_pickup_x = pending_x;
     st->drag_pickup_y = pending_y;
     st->drag_click_x = mx;
@@ -1330,7 +1333,7 @@ interact_drag_consume_pending(
      * already chosen the grab offset; there is no deadzone to wait out. */
     st->drag_active = 1;
     UITree_SetComponentDragActive(tree, idx, 1);
-    src->drag_visual_trans = (src->drag_behavior == 1) ? -1 : 128;
+    UITree_CompSetDragVisualTrans(tree, src, (UITree_CompDragBehavior(tree, src) == 1) ? -1 : 128);
 
     /* Seed visual + clamp via the normal tick path. */
     (void)UITree_InputDragTick(st, tree, ui_host, mx, my, 1);
@@ -1339,11 +1342,11 @@ interact_drag_consume_pending(
     if( torirs_trace_drag() )
     {
         TORIRS_LOG("TORIRS_TRACE_DRAG pickup id=%d pickup_xy=%d,%d held=%d visual_y=%d\n",
-            src->component_id,
+            UITree_CompComponentId(tree, src),
             pending_x,
             pending_y,
             left_held,
-            src->drag_visual_y);
+            UITree_CompDragVisualY(tree, src));
     }
 
     /* Held is the normal case: `scrollbar_vertical_jump` picks the dragger up
@@ -1354,7 +1357,7 @@ interact_drag_consume_pending(
     {
         struct UIIntent complete = {
             .component_id = st->drag_source_id,
-            .hook = &UITree_Hooks(src)->on_drag_complete,
+            .hook = &UITree_Hooks(tree, src)->on_drag_complete,
             .has_drag_target = 1,
             .is_drag_complete = 1,
             .drag_target_id = st->drag_target_id,
@@ -1509,16 +1512,16 @@ interact_hold(
         return;
 
     {
-        struct UITreeComponent* c = &tree->components[st->pressed];
+        int c = st->pressed;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(c);
-        UITree_LayoutGetBounds(&c->position, &bx, &by, &bw, &bh);
+        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, c);
+        UITree_LayoutGetBounds(tree, c, &bx, &by, &bw, &bh);
         UITree_AccumScrollOffset(tree, st->pressed, &offx, &offy);
         if( hooks->on_hold.script_id > 0 )
         {
             struct UIIntent intent = {
-                .component_id = c->component_id,
+                .component_id = UITree_CompComponentId(tree, c),
                 .hook = &hooks->on_hold,
                 .has_event_mouse = 1,
                 .event_mouse_x = input->curr.mouse_x - (bx - offx),
@@ -1531,7 +1534,7 @@ interact_hold(
         if( hooks->on_click_repeat.script_id > 0 )
         {
             struct UIIntent intent = {
-                .component_id = c->component_id,
+                .component_id = UITree_CompComponentId(tree, c),
                 .hook = &hooks->on_click_repeat,
                 .has_event_mouse = 1,
                 .event_mouse_x = input->curr.mouse_x - (bx - offx),
@@ -1554,26 +1557,26 @@ interact_release(
     struct UIInteractOut* out)
 {
     int32_t idx = ui_result->released_source_idx;
-    struct UITreeComponent const* c;
+    int c;
     struct UITreeRuntimeScriptHook const* hook;
     struct UIIntent intent;
 
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
-    c = &tree->components[idx];
-    if( c->freed || c->incarnation != ui_result->released_source_incarnation ||
-        c->component_id != ui_result->released_source_id ||
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompIncarnation(tree, c) != ui_result->released_source_incarnation ||
+        UITree_CompComponentId(tree, c) != ui_result->released_source_id ||
         UITree_NodeOrAncestorDisplayHidden(tree, idx) )
         return;
-    hook = &UITree_Hooks(c)->on_release;
+    hook = &UITree_Hooks(tree, c)->on_release;
     if( hook->script_id <= 0 )
         return;
     memset(&intent, 0, sizeof(intent));
-    intent.component_id = c->component_id;
+    intent.component_id = UITree_CompComponentId(tree, c);
     intent.hook = hook;
     intent_bind_node(tree, &intent, idx);
     hover_event_coords(
-        tree, c->component_id, input->curr.mouse_x, input->curr.mouse_y, &intent);
+        tree, UITree_CompComponentId(tree, c), input->curr.mouse_x, input->curr.mouse_y, &intent);
     intent_push(tree, out, &intent);
     out->need_redraw = 1;
 }
@@ -1616,11 +1619,11 @@ interact_hover(
     {
         int32_t const idx = UITree_FindByComponentId(tree, interact->hover_com_id);
         if( idx >= 0 && (uint32_t)idx < tree->component_count &&
-            !tree->components[idx].freed &&
+            !UITree_CompFreed(tree, idx) &&
             !UITree_NodeOrAncestorDisplayHidden(tree, idx) )
         {
             interact->hover_node_index = idx;
-            interact->hover_node_incarnation = tree->components[idx].incarnation;
+            interact->hover_node_incarnation = UITree_CompIncarnation(tree, idx);
         }
     }
 
@@ -1631,14 +1634,14 @@ interact_hover(
     {
         int32_t const prev = interact->prev_hover_node_index;
         if( interact->prev_hover_com_id >= 0 && prev >= 0 &&
-            (uint32_t)prev < tree->component_count && !tree->components[prev].freed &&
-            tree->components[prev].incarnation == interact->prev_hover_node_incarnation &&
-            tree->components[prev].component_id == interact->prev_hover_com_id &&
+            (uint32_t)prev < tree->component_count && !UITree_CompFreed(tree, prev) &&
+            UITree_CompIncarnation(tree, prev) == interact->prev_hover_node_incarnation &&
+            UITree_CompComponentId(tree, prev) == interact->prev_hover_com_id &&
             !UITree_NodeOrAncestorDisplayHidden(tree, prev) )
         {
             struct UIIntent intent = {
                 .component_id = interact->prev_hover_com_id,
-                .hook = pick_on_mouse_leave(&tree->components[prev]),
+                .hook = pick_on_mouse_leave(tree, prev),
             };
             intent_bind_node(tree, &intent, prev);
             hover_event_coords_node(tree, prev, mx, my, &intent);
@@ -1649,7 +1652,7 @@ interact_hover(
             int32_t const curr = interact->hover_node_index;
             struct UIIntent intent = {
                 .component_id = interact->hover_com_id,
-                .hook = pick_on_mouse_over(&tree->components[curr]),
+                .hook = pick_on_mouse_over(tree, curr),
             };
             intent_bind_node(tree, &intent, curr);
             hover_event_coords_node(tree, curr, mx, my, &intent);
@@ -1670,7 +1673,7 @@ interact_hover(
     {
         int32_t const curr = interact->hover_node_index;
         struct UITreeRuntimeScriptHook const* repeat_hook =
-            pick_on_mouse_repeat(&tree->components[curr]);
+            pick_on_mouse_repeat(tree, curr);
         interact->last_repeat_cycle = interact->client_cycle;
         if( repeat_hook && repeat_hook->script_id > 0 )
         {
@@ -1967,12 +1970,11 @@ interact_click(
      * cycles its chat filter mode. Both consume the click. */
     if( ihit >= 0 && (uint32_t)ihit < tree->component_count && ui_host )
     {
-        struct UITreeComponent const* hit_c = &tree->components[ihit];
         int tabno = -1;
-        if( hit_c->type == UIELEM_BUILTIN_TAB_ICONS )
-            tabno = hit_c->u.tab_icon.tabno;
-        else if( hit_c->type == UIELEM_BUILTIN_REDSTONE_TAB )
-            tabno = hit_c->u.redstone_tab.tabno;
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_TAB_ICONS )
+            tabno = UITree_CompTabIcon(tree, ihit)->tabno;
+        else if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_REDSTONE_TAB )
+            tabno = UITree_CompRedstoneTab(tree, ihit)->tabno;
         if( tabno >= 0 )
         {
             struct UITreeHostRequest enabled_req = {
@@ -1990,28 +1992,28 @@ interact_click(
             }
             return;
         }
-        if( hit_c->type == UIELEM_BUILTIN_CHAT_BUTTON )
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_CHAT_BUTTON )
         {
             /* Reported, not cycled. @see UITreeInteractOut::chat_button_filter
              * -- a plugin layout may own this rectangle, and a filter cycled
              * here is one nothing downstream can put back. */
-            out->chat_button_filter = (int)UITree_ChatButton(hit_c)->filter;
+            out->chat_button_filter = (int)UITree_ChatButton(tree, ihit)->filter;
             out->need_redraw = 1;
             return;
         }
-        if( hit_c->type == UIELEM_BUILTIN_LOGIN_TOGGLE )
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_LOGIN_TOGGLE )
         {
             /* Same dispatch as the button below -- the action is resolved on
              * the node and the host owns what it changes. */
             struct UITreeHostRequest action_req = {
                 .kind = UITREE_HOST_TITLE_ACTION,
-                .u.title_action.action = hit_c->u.login_toggle.action,
+                .u.title_action.action = UITree_CompLoginToggle(tree, ihit)->action,
             };
             UITree_Host(ui_host, &action_req);
             out->need_redraw = 1;
             return;
         }
-        if( hit_c->type == UIELEM_BUILTIN_LOGIN_BUTTON )
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_LOGIN_BUTTON )
         {
             /* Dispatched here rather than reported like the chat button: the
              * title screen has no plugin layer that could own this rectangle,
@@ -2021,21 +2023,21 @@ interact_click(
              * origins and only agree by arithmetic coincidence. */
             struct UITreeHostRequest action_req = {
                 .kind = UITREE_HOST_TITLE_ACTION,
-                .u.title_action.action = hit_c->u.login_button.action,
-                .u.title_action.index = hit_c->u.login_button.index,
+                .u.title_action.action = UITree_CompLoginButton(tree, ihit)->action,
+                .u.title_action.index = UITree_CompLoginButton(tree, ihit)->index,
             };
             UITree_Host(ui_host, &action_req);
             out->need_redraw = 1;
             return;
         }
-        if( hit_c->type == UIELEM_BUILTIN_LOGIN_INPUT )
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_LOGIN_INPUT )
         {
             /* Click-to-focus. The reference tests only the y band and never
              * the x, so a click anywhere on the row lands -- reproduced by
              * making the row's own box the target. */
             struct UITreeHostRequest action_req = {
                 .kind = UITREE_HOST_TITLE_ACTION,
-                .u.title_action.action = UITree_LoginInput(hit_c)->field == 1
+                .u.title_action.action = UITree_LoginInput(tree, ihit)->field == 1
                                              ? UITREE_TITLE_ACTION_FOCUS_PASSWORD
                                              : UITREE_TITLE_ACTION_FOCUS_USERNAME,
             };
@@ -2043,7 +2045,7 @@ interact_click(
             out->need_redraw = 1;
             return;
         }
-        if( hit_c->type == UIELEM_BUILTIN_MINIMAP )
+        if( UITree_CompType(tree, ihit) == UIELEM_BUILTIN_MINIMAP )
         {
             /* Minimap click-to-walk: the widget has no component id, so it
              * cannot travel through clicked_com_id; report it as a chrome
@@ -2066,11 +2068,11 @@ interact_click(
     out->clicked_com_id =
         hook_com_id >= 0 ? hook_com_id
         : (ihit >= 0 && (uint32_t)ihit < tree->component_count
-               ? tree->components[ihit].component_id
-               : tree->components[ui_result->clicked].component_id);
+               ? UITree_CompComponentId(tree, ihit)
+               : UITree_CompComponentId(tree, ui_result->clicked));
     out->clicked_node = hook_com_id >= 0 && hook_node_index >= 0 ? hook_node_index
         : (ihit >= 0 && (uint32_t)ihit < tree->component_count ? ihit : ui_result->clicked);
-    out->clicked_incarnation = out->clicked_node >= 0 ? tree->components[out->clicked_node].incarnation : 0;
+    out->clicked_incarnation = out->clicked_node >= 0 ? UITree_CompIncarnation(tree, out->clicked_node) : 0;
     out->clicked_x = click_x;
     out->clicked_y = click_y;
 
@@ -2156,17 +2158,18 @@ interact_op_keys(
     for( oi = 0; oi < tree->opkeys.count; oi++ )
     {
         int32_t idx = tree->opkeys.slots[oi];
-        struct UITreeComponent const* node;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        node = &tree->components[idx];
-        if( node->freed || node->component_id < 0 || !UITree_HasOpKeys(node) )
+        int node;
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        node = idx;
+        if( UITree_CompFreed(tree, node) || UITree_CompComponentId(tree, node) < 0 || !UITree_HasOpKeys(tree, node) )
             continue;
         if( !opkey_component_eligible(tree, idx) )
             continue;
         /* No on_op is no reason to skip: the deob's match (class415, op keys:
          * method3750 -> method3476) runs the listener if there is one and
          * sends the armed op either way. */
-        if( UITree_ComponentOrAncestorDisplayHidden(tree, node->component_id) )
+        if( UITree_ComponentOrAncestorDisplayHidden(tree, UITree_CompComponentId(tree, node)) )
             continue;
 
         for( int ev = 0; ev < input->key_event_count; ev++ )
@@ -2179,8 +2182,8 @@ interact_op_keys(
                     continue;
                 {
                     struct UIIntent intent = {
-                        .component_id = node->component_id,
-                        .hook = &UITree_Hooks(node)->on_op,
+                        .component_id = UITree_CompComponentId(tree, node),
+                        .hook = &UITree_Hooks(tree, node)->on_op,
                         .op_index = slot + 1,
                         .is_op_key = 1,
                     };
@@ -2260,14 +2263,14 @@ interact_cancel_external_left_capture(
     /* Retire only render state still owned by the saved exact occupant. */
     if( state->drag_source_idx >= 0 &&
         (uint32_t)state->drag_source_idx < tree->component_count &&
-        !tree->components[state->drag_source_idx].freed &&
+        !UITree_CompFreed(tree, state->drag_source_idx) &&
         state->drag_source_incarnation != 0 &&
-        tree->components[state->drag_source_idx].incarnation ==
+        UITree_CompIncarnation(tree, state->drag_source_idx) ==
             state->drag_source_incarnation &&
-        tree->components[state->drag_source_idx].component_id == state->drag_source_id )
+        UITree_CompComponentId(tree, state->drag_source_idx) == state->drag_source_id )
     {
         UITree_SetComponentDragActive(tree, state->drag_source_idx, 0);
-        tree->components[state->drag_source_idx].drag_visual_trans = -1;
+        UITree_CompSetDragVisualTrans(tree, state->drag_source_idx, -1);
     }
     state->pressed = -1;
     state->pressed_incarnation = 0;

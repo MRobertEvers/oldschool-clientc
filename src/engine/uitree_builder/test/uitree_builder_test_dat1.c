@@ -254,7 +254,7 @@ main(
         int minimenus = 0;
         for( uint32_t i = 0; i < tree->component_count; i++ )
         {
-            switch( tree->components[i].type )
+            switch( UITree_CompType(tree, i) )
             {
             case UIELEM_BUILTIN_ENTITY_OVERLAY:
                 entity_overlays++;
@@ -292,12 +292,12 @@ main(
         CHECK(tree->hotkey_count == 22, "hotkey bindings resolved");
         for( int i = 0; i < tree->hotkey_count; i++ )
         {
-            struct UITreeComponent const* node = &tree->components[tree->hotkeys[i].node_index];
+            int node = tree->hotkeys[i].node_index;
             if( tree->hotkeys[i].effect == UITREE_HOTKEY_EFFECT_SELECT_TAB &&
-                node->type == UIELEM_BUILTIN_TAB_ICONS )
+                UITree_CompType(tree, node) == UIELEM_BUILTIN_TAB_ICONS )
                 well_formed++;
             if( tree->hotkeys[i].osrs_key == f3_key )
-                f3_tab = node->u.tab_icon.tabno;
+                f3_tab = UITree_CompTabIcon(tree, node)->tabno;
             if( tree->hotkeys[i].osrs_key == z_key )
                 z_bound = 1;
         }

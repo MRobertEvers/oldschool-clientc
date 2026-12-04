@@ -91,17 +91,17 @@ RS_CS2_SetEventDragTarget(
     if( target_id >= 0 )
     {
         int32_t tidx = UITree_FindByComponentId(tree, target_id);
-        if( tidx >= 0 && tree->components[tidx].dynamic )
+        if( tidx >= 0 && UITree_CompDynamic(tree, tidx) )
         {
-            int32_t const parent = tree->components[tidx].parent;
-            host->event_drag_target_child_index = tree->components[tidx].dynamic_child_index;
+            int32_t const parent = UITree_CompParent(tree, tidx);
+            host->event_drag_target_child_index = UITree_CompDynamicChildIndex(tree, tidx);
             /* A runtime child has no independent gamepack component address:
              * event_drop is its owner's packed component id and
              * event_dropsubid is the dynamic index, exactly like event_com /
              * event_comsubid in Task_CS2Run.  The C-only allocated node id must
              * never leak into CS2 or same-container reorder hooks return early. */
             if( parent >= 0 && (uint32_t)parent < tree->component_count )
-                host->event_drag_target_id = tree->components[parent].component_id;
+                host->event_drag_target_id = UITree_CompComponentId(tree, parent);
         }
     }
 }
@@ -281,8 +281,8 @@ cs2_timer_fire_task(struct Task_CS2TimerFire* self)
     idx = UITree_ResolveRef(tree, self->ref);
     if( idx < 0 )
         return NULL;
-    component_id = tree->components[idx].component_id;
-    hook = &UITree_Hooks(&tree->components[idx])->on_timer;
+    component_id = UITree_CompComponentId(tree, idx);
+    hook = &UITree_Hooks(tree, idx)->on_timer;
     /* Cleared since the pass (`if_setontimer(null)`): the reference would not
      * have fired it either. */
     if( component_id < 0 || hook->script_id <= 0 )

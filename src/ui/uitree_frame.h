@@ -97,7 +97,8 @@ void UITree_FrameReorderStats(struct UITree const* tree, unsigned long* out_allo
  */
 int
 UITree_FrameSlotIndex(
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     int slot);
 
 /**

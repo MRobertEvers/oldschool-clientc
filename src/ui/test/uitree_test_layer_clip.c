@@ -63,9 +63,9 @@ void test_layer_clip_compounds(void)
     /* An option makes the box a menu target, so the input walk reports it. */
     {
         struct UITreeMenuOptions opts;
-        UITree_MenuOptionsGet(tree, &tree->components[box], &opts);
+        UITree_MenuOptionsGet(tree, box, &opts);
         UITree_StringSetC(&opts.option, "Check");
-        UITree_MenuOptionsSet(tree, &tree->components[box], &opts);
+        UITree_MenuOptionsSet(tree, box, &opts);
     }
     UITree_TestHostInit(&host, &state);
     UITree_EmitBufferInit(&buffer);

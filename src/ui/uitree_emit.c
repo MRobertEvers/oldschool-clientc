@@ -72,23 +72,24 @@ host_static_sprite_scene(
 }
 
 static bool
-layer_needs_scroll_offset(struct UITreeComponent const* c)
+layer_needs_scroll_offset(struct UITree const* tree, int c)
 {
-    assert(c);
-    if( c->type != UIELEM_RS_LAYER )
+    assert(c >= 0);
+    if( UITree_CompType(tree, c) != UIELEM_RS_LAYER )
         return false;
-    return UITree_ScrollLayerNeedsVertical(c) || UITree_ScrollLayerNeedsHorizontal(c);
+    return UITree_ScrollLayerNeedsVertical(tree, c) || UITree_ScrollLayerNeedsHorizontal(tree, c);
 }
 
 static bool
-layer_is_if1_scrollbar(struct UITreeComponent const* c)
+layer_is_if1_scrollbar(struct UITree const* tree, int c)
 {
-    return layer_needs_scroll_offset(c) && !c->if3;
+    return layer_needs_scroll_offset(tree, c) && !UITree_CompIf3(tree, c);
 }
 
 static void
 fill_scrollbar_v(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int32_t node_index,
     int x,
     int y,
@@ -100,18 +101,18 @@ fill_scrollbar_v(
     int scroll_x;
     int scroll_y;
 
-    UITree_ScrollGetClamped(component, &scroll_x, &scroll_y);
+    UITree_ScrollGetClamped(tree, component, &scroll_x, &scroll_y);
     memset(out, 0, sizeof(*out));
     out->kind = UITREE_EMIT_SCROLLBAR_V;
     out->node_index = node_index;
-    out->component_id = component->component_id;
+    out->component_id = UITree_CompComponentId(tree, component);
     out->x = x + w;
     out->y = y;
     out->w = UITREE_SCROLLBAR_THICKNESS;
-    out->h = UITree_ScrollLayerNeedsHorizontal(component) ? h - UITREE_SCROLLBAR_THICKNESS : h;
+    out->h = UITree_ScrollLayerNeedsHorizontal(tree, component) ? h - UITREE_SCROLLBAR_THICKNESS : h;
     out->scroll_off_x = scroll_x;
     out->scroll_off_y = scroll_y;
-    out->scroll_content = component->u.rs_layer.scroll_height;
+    out->scroll_content = UITree_CompRsLayer(tree, component)->scroll_height;
     out->scene_id = scrollbar_scene;
     out->atlas_index = 0;
     out->if3 = 0;
@@ -119,7 +120,8 @@ fill_scrollbar_v(
 
 static void
 fill_scrollbar_h(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int32_t node_index,
     int x,
     int y,
@@ -131,18 +133,18 @@ fill_scrollbar_h(
     int scroll_x;
     int scroll_y;
 
-    UITree_ScrollGetClamped(component, &scroll_x, &scroll_y);
+    UITree_ScrollGetClamped(tree, component, &scroll_x, &scroll_y);
     memset(out, 0, sizeof(*out));
     out->kind = UITREE_EMIT_SCROLLBAR_H;
     out->node_index = node_index;
-    out->component_id = component->component_id;
+    out->component_id = UITree_CompComponentId(tree, component);
     out->x = x;
     out->y = y + h - UITREE_SCROLLBAR_THICKNESS;
-    out->w = UITree_ScrollLayerNeedsVertical(component) ? w - UITREE_SCROLLBAR_THICKNESS : w;
+    out->w = UITree_ScrollLayerNeedsVertical(tree, component) ? w - UITREE_SCROLLBAR_THICKNESS : w;
     out->h = UITREE_SCROLLBAR_THICKNESS;
     out->scroll_off_x = scroll_x;
     out->scroll_off_y = scroll_y;
-    out->scroll_content = component->u.rs_layer.scroll_width;
+    out->scroll_content = UITree_CompRsLayer(tree, component)->scroll_width;
     out->scene_id = scrollbar_scene;
     out->atlas_index = 0;
     out->if3 = 0;
@@ -159,19 +161,20 @@ fill_scrollbar_h(
  */
 static void
 uitree_emit_format_placeholders(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHost const* host,
     char const* text,
     char* dst,
     size_t cap)
 {
-    assert(component);
+    assert(component >= 0);
     assert(text);
     assert(dst);
     assert(cap > 0);
 
     dst[0] = '\0';
-    if( component->behavior.scripts_count <= 0 || !strchr(text, '%') )
+    if( UITree_CompScriptsCount(tree, component) <= 0 || !strchr(text, '%') )
         return;
 
     size_t written = 0;
@@ -179,7 +182,7 @@ uitree_emit_format_placeholders(
     {
         if( src[0] == '%' && src[1] >= '1' && src[1] <= '0' + UITREE_CS1_VALUE_MAX )
         {
-            int const value = host ? component->cs1_values[src[1] - '1'] : 0;
+            int const value = host ? UITree_CompCs1Values(tree, component)[src[1] - '1'] : 0;
 
             char buf[16];
             int len;
@@ -245,14 +248,14 @@ bool
 UITree_EmitFill(
     struct UITree const* tree,
     struct UITreeHost const* host,
-    struct UITreeComponent const* component,
+    int component,
     int32_t node_index,
     int hovered_component_id,
     struct UITreeEmitText* text_out,
     struct UITreeEmitDesc* out)
 {
     assert(tree);
-    assert(component);
+    assert(component >= 0);
     assert(text_out);
     assert(out);
 
@@ -269,14 +272,14 @@ UITree_EmitFill(
      * which the frame-to-frame byte compare in app.c depends on. */
     if( host )
     {
-        if( !UITree_ComponentShouldEmit(component, host) )
+        if( !UITree_ComponentShouldEmit(tree, component, host) )
         {
             return false;
         }
     }
 
     /* Fully transparent: skip self content; children still walked by emit_walk_node. */
-    if( component->trans >= 255 )
+    if( UITree_CompTrans(tree, component) >= 255 )
     {
         return false;
     }
@@ -287,34 +290,34 @@ UITree_EmitFill(
      * (hovered) colour / text / sprite variant. Active is host-evaluated; hover
      * matches this component's own id. */
     bool const hovered =
-        hovered_component_id >= 0 && component->component_id == hovered_component_id;
+        hovered_component_id >= 0 && UITree_CompComponentId(tree, component) == hovered_component_id;
     /* Task_CS1Eval publishes this through UITree_SetCS1ActiveAt before the
      * settled frame fence. Reading the tree-owned cache directly avoids one
      * host callback per drawable node and makes that typed publication the
      * single mutation seam that retention observes. */
-    bool const active = host && component->cs1_active != 0;
+    bool const active = host && UITree_CompCs1Active(tree, component) != 0;
 
     int x = 0, y = 0, w = 0, h = 0;
-    UITree_LayoutGetBounds(&component->position, &x, &y, &w, &h);
+    UITree_LayoutGetBounds(tree, component, &x, &y, &w, &h);
 
     out->node_index = node_index;
-    out->component_id = component->component_id;
+    out->component_id = UITree_CompComponentId(tree, component);
     out->x = x;
     out->y = y;
     out->w = w;
     out->h = h;
-    out->if3 = component->if3;
-    out->trans = component->trans;
+    out->if3 = UITree_CompIf3(tree, component);
+    out->trans = UITree_CompTrans(tree, component);
 
-    switch( component->type )
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_BUILTIN_SPRITE:
     case UIELEM_RS_GRAPHIC:
         out->kind = UITREE_EMIT_SPRITE;
-        if( component->type == UIELEM_BUILTIN_SPRITE )
+        if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SPRITE )
         {
-            out->scene_id = component->u.sprite.scene_id;
-            out->atlas_index = component->u.sprite.atlas_index;
+            out->scene_id = UITree_CompSprite(tree, component)->scene_id;
+            out->atlas_index = UITree_CompSprite(tree, component)->atlas_index;
         }
         else
         {
@@ -322,7 +325,7 @@ UITree_EmitFill(
              * as ordinary sprites (minimap mask would draw as opaque black).
              * uitree_build.c retypes these to their builtin, so this only catches
              * content slots that reached the tree some other way (CS2 dynamics). */
-            switch( component->behavior.client_code )
+            switch( UITree_CompClientCode(tree, component) )
             {
             case UITREE_CLIENT_CODE_CONTENT_WORLD:
             case UITREE_CLIENT_CODE_CONTENT_MINIMAP:
@@ -346,17 +349,17 @@ UITree_EmitFill(
              * - graphic_shadow != 0 (skill-guide rows): swap to the plain bake
              *   and forward outline/shadow for Soft3D post-process once.
              *   Stacking on a SHADOW bake doubles the shadow at +2px. */
-            if( component->item_id >= 0 && component->item_scene_id > 0 )
+            if( UITree_CompItemId(tree, component) >= 0 && UITree_CompItemSceneId(tree, component) > 0 )
             {
-                int outline = component->u.rs_graphic.outline;
-                int graphic_shadow = component->u.rs_graphic.graphic_shadow;
+                int outline = UITree_CompRsGraphic(tree, component)->outline;
+                int graphic_shadow = UITree_CompRsGraphic(tree, component)->graphic_shadow;
                 out->tiled = 0;
-                out->flip_h = component->u.rs_graphic.flip_h;
-                out->flip_v = component->u.rs_graphic.flip_v;
+                out->flip_h = UITree_CompRsGraphic(tree, component)->flip_h;
+                out->flip_v = UITree_CompRsGraphic(tree, component)->flip_v;
                 if( outline == 0 && graphic_shadow == 0 )
                 {
-                    out->scene_id = component->item_scene_id;
-                    out->atlas_index = component->item_atlas_index;
+                    out->scene_id = UITree_CompItemSceneId(tree, component);
+                    out->atlas_index = UITree_CompItemAtlasIndex(tree, component);
                     out->outline = 0;
                     out->graphic_shadow = 0;
                 }
@@ -367,9 +370,9 @@ UITree_EmitFill(
                     {
                         struct UITreeHostRequest req = {
                             .kind = UITREE_HOST_GET_OBJ_ICON_BORDERED,
-                            .u.get_obj_icon_bordered.obj_id = component->item_id,
+                            .u.get_obj_icon_bordered.obj_id = UITree_CompItemId(tree, component),
                             .u.get_obj_icon_bordered.count =
-                                component->item_count > 0 ? component->item_count : 1,
+                                UITree_CompItemCount(tree, component) > 0 ? UITree_CompItemCount(tree, component) : 1,
                         };
                         bordered = UITree_Host(host, &req);
                     }
@@ -388,14 +391,14 @@ UITree_EmitFill(
                         {
                             struct UITreeHostRequest req = {
                                 .kind = UITREE_HOST_GET_OBJ_ICON_PLAIN,
-                                .u.get_obj_icon_plain.obj_id = component->item_id,
+                                .u.get_obj_icon_plain.obj_id = UITree_CompItemId(tree, component),
                                 .u.get_obj_icon_plain.count =
-                                    component->item_count > 0 ? component->item_count : 1,
+                                    UITree_CompItemCount(tree, component) > 0 ? UITree_CompItemCount(tree, component) : 1,
                             };
                             plain = UITree_Host(host, &req);
                         }
-                        out->scene_id = plain > 0 ? plain : component->item_scene_id;
-                        out->atlas_index = plain > 0 ? 0 : component->item_atlas_index;
+                        out->scene_id = plain > 0 ? plain : UITree_CompItemSceneId(tree, component);
+                        out->atlas_index = plain > 0 ? 0 : UITree_CompItemAtlasIndex(tree, component);
                         out->outline = outline;
                         out->graphic_shadow = 0;
                     }
@@ -407,43 +410,43 @@ UITree_EmitFill(
                     {
                         struct UITreeHostRequest req = {
                             .kind = UITREE_HOST_GET_OBJ_ICON_PLAIN,
-                            .u.get_obj_icon_plain.obj_id = component->item_id,
+                            .u.get_obj_icon_plain.obj_id = UITree_CompItemId(tree, component),
                             .u.get_obj_icon_plain.count =
-                                component->item_count > 0 ? component->item_count : 1,
+                                UITree_CompItemCount(tree, component) > 0 ? UITree_CompItemCount(tree, component) : 1,
                         };
                         plain = UITree_Host(host, &req);
                     }
-                    out->scene_id = plain > 0 ? plain : component->item_scene_id;
-                    out->atlas_index = plain > 0 ? 0 : component->item_atlas_index;
+                    out->scene_id = plain > 0 ? plain : UITree_CompItemSceneId(tree, component);
+                    out->atlas_index = plain > 0 ? 0 : UITree_CompItemAtlasIndex(tree, component);
                     out->outline = outline;
                     out->graphic_shadow = graphic_shadow;
                 }
             }
-            else if( active && component->u.rs_graphic.scene_id_active > 0 )
+            else if( active && UITree_CompRsGraphic(tree, component)->scene_id_active > 0 )
             {
                 /* getIfActive -> graphic2 (TS Client TYPE_GRAPHIC draw). */
-                out->scene_id = component->u.rs_graphic.scene_id_active;
-                out->atlas_index = component->u.rs_graphic.atlas_index_active;
-                out->tiled = component->u.rs_graphic.tiled;
-                out->outline = component->u.rs_graphic.outline;
-                out->graphic_shadow = component->u.rs_graphic.graphic_shadow;
-                out->flip_h = component->u.rs_graphic.flip_h;
-                out->flip_v = component->u.rs_graphic.flip_v;
+                out->scene_id = UITree_CompRsGraphic(tree, component)->scene_id_active;
+                out->atlas_index = UITree_CompRsGraphic(tree, component)->atlas_index_active;
+                out->tiled = UITree_CompRsGraphic(tree, component)->tiled;
+                out->outline = UITree_CompRsGraphic(tree, component)->outline;
+                out->graphic_shadow = UITree_CompRsGraphic(tree, component)->graphic_shadow;
+                out->flip_h = UITree_CompRsGraphic(tree, component)->flip_h;
+                out->flip_v = UITree_CompRsGraphic(tree, component)->flip_v;
             }
             else
             {
-                out->scene_id = component->u.rs_graphic.scene_id;
-                out->atlas_index = component->u.rs_graphic.atlas_index;
-                out->tiled = component->u.rs_graphic.tiled;
-                out->outline = component->u.rs_graphic.outline;
-                out->graphic_shadow = component->u.rs_graphic.graphic_shadow;
-                out->flip_h = component->u.rs_graphic.flip_h;
-                out->flip_v = component->u.rs_graphic.flip_v;
+                out->scene_id = UITree_CompRsGraphic(tree, component)->scene_id;
+                out->atlas_index = UITree_CompRsGraphic(tree, component)->atlas_index;
+                out->tiled = UITree_CompRsGraphic(tree, component)->tiled;
+                out->outline = UITree_CompRsGraphic(tree, component)->outline;
+                out->graphic_shadow = UITree_CompRsGraphic(tree, component)->graphic_shadow;
+                out->flip_h = UITree_CompRsGraphic(tree, component)->flip_h;
+                out->flip_v = UITree_CompRsGraphic(tree, component)->flip_v;
             }
             /* Independent of which graphic variant was chosen above — the
              * angle is a property of the component, not of the sprite. */
-            out->sprite_angle_r2pi65536 = component->u.rs_graphic.sprite_angle_r2pi65536;
-            if( component->u.rs_graphic.graphic_hitbox_only )
+            out->sprite_angle_r2pi65536 = UITree_CompRsGraphic(tree, component)->sprite_angle_r2pi65536;
+            if( UITree_CompRsGraphic(tree, component)->graphic_hitbox_only )
                 return false;
         }
         if( out->scene_id <= 0 )
@@ -453,21 +456,21 @@ UITree_EmitFill(
 
     case UIELEM_RS_TEXT:
     {
-        char const* text = component->u.rs_text.text;
-        int color = component->u.rs_text.color;
+        char const* text = UITree_CompRsText(tree, component)->text;
+        int color = UITree_CompRsText(tree, component)->color;
         /* TS Client TYPE_TEXT: active -> colour2 (+ text2); else colour. Either way
          * a hover overrides to the matching *Over colour when non-zero. */
         if( active )
         {
-            color = component->behavior.active_color;
-            if( hovered && component->behavior.active_over_color != 0 )
-                color = component->behavior.active_over_color;
-            if( component->u.rs_text.text_active && component->u.rs_text.text_active[0] )
-                text = component->u.rs_text.text_active;
+            color = UITree_CompActiveColor(tree, component);
+            if( hovered && UITree_CompActiveOverColor(tree, component) != 0 )
+                color = UITree_CompActiveOverColor(tree, component);
+            if( UITree_CompRsText(tree, component)->text_active && UITree_CompRsText(tree, component)->text_active[0] )
+                text = UITree_CompRsText(tree, component)->text_active;
         }
-        else if( hovered && component->behavior.over_color != 0 )
+        else if( hovered && UITree_CompOverColor(tree, component) != 0 )
         {
-            color = component->behavior.over_color;
+            color = UITree_CompOverColor(tree, component);
         }
         /* A plugin's retained native text edit (UITree_WidgetSetNativeText /
          * Color): the string replaces whichever the node would draw, the colour
@@ -478,7 +481,7 @@ UITree_EmitFill(
         int const edits = tree ? UITree_WidgetNativeTextAt(tree, node_index, &edit_text, &edit_rgb) : 0;
         if( edits & 1 )
             text = edit_text;
-        if( (edits & 2) && !active && !(hovered && component->behavior.over_color != 0) )
+        if( (edits & 2) && !active && !(hovered && UITree_CompOverColor(tree, component) != 0) )
             color = edit_rgb;
         /*
          * The click has gone out and the server has not answered yet: this one
@@ -495,15 +498,15 @@ UITree_EmitFill(
         if( pause_index >= 0 && pause_index == node_index )
         {
             text = "Please wait...";
-            color = (edits & 2) ? edit_rgb : component->u.rs_text.color;
+            color = (edits & 2) ? edit_rgb : UITree_CompRsText(tree, component)->color;
         }
         /* An editable field with the caret in it draws even while empty --
          * the caret IS the content, and a box that shows nothing until the
          * first keystroke looks exactly like a box that did not take the
          * click. @see `rs_text.input` in uitree.h. */
         bool const focused_input =
-            component->u.rs_text.input && tree &&
-            UITree_InputFocusId(tree) == component->component_id;
+            UITree_CompRsText(tree, component)->input && tree &&
+            UITree_InputFocusId(tree) == UITree_CompComponentId(tree, component);
         if( (!text || text[0] == '\0') && !focused_input )
             return false;
         if( !text )
@@ -511,14 +514,14 @@ UITree_EmitFill(
         out->kind = UITREE_EMIT_TEXT;
         out->text = text;
         char composed[UITREE_EMIT_TEXT_FMT_MAX];
-        uitree_emit_format_placeholders(component, host, text, composed, sizeof(composed));
-        out->font_id = component->u.rs_text.font_id;
+        uitree_emit_format_placeholders(tree, component, host, text, composed, sizeof(composed));
+        out->font_id = UITree_CompRsText(tree, component)->font_id;
         out->color = color;
-        out->text_center = component->u.rs_text.center;
-        out->text_y_align = component->u.rs_text.y_align;
-        out->text_baseline = component->u.rs_text.baseline;
-        out->text_shadowed = component->widget_text_outline ? 2 : component->u.rs_text.shadowed;
-        out->text_line_height = component->u.rs_text.line_height;
+        out->text_center = UITree_CompRsText(tree, component)->center;
+        out->text_y_align = UITree_CompRsText(tree, component)->y_align;
+        out->text_baseline = UITree_CompRsText(tree, component)->baseline;
+        out->text_shadowed = UITree_CompWidgetTextOutline(tree, component) ? 2 : UITree_CompRsText(tree, component)->shadowed;
+        out->text_line_height = UITree_CompRsText(tree, component)->line_height;
         if( focused_input )
         {
             /*
@@ -534,7 +537,7 @@ UITree_EmitFill(
              * a second forever, defeating the retention gate on any frame a
              * panel with a focused box is open.
              */
-            int caret = component->u.rs_text.caret;
+            int caret = UITree_CompRsText(tree, component)->caret;
             int const length = (int)strlen(text);
             if( caret < 0 || caret > length )
                 caret = length;
@@ -552,38 +555,38 @@ UITree_EmitFill(
 
     case UIELEM_RS_RECT:
     {
-        int color = component->u.rs_rect.color;
+        int color = UITree_CompRsRect(tree, component)->color;
         if( active )
         {
-            color = component->behavior.active_color;
-            if( hovered && component->behavior.active_over_color != 0 )
-                color = component->behavior.active_over_color;
+            color = UITree_CompActiveColor(tree, component);
+            if( hovered && UITree_CompActiveOverColor(tree, component) != 0 )
+                color = UITree_CompActiveOverColor(tree, component);
         }
-        else if( hovered && component->behavior.over_color != 0 )
+        else if( hovered && UITree_CompOverColor(tree, component) != 0 )
         {
-            color = component->behavior.over_color;
+            color = UITree_CompOverColor(tree, component);
         }
         out->kind = UITREE_EMIT_RECT;
         out->color = color;
-        out->filled = component->u.rs_rect.filled;
+        out->filled = UITree_CompRsRect(tree, component)->filled;
         return true;
     }
 
     case UIELEM_RS_ARC:
         out->kind = UITREE_EMIT_ARC;
-        out->color = component->u.rs_arc.color;
-        out->filled = component->u.rs_arc.filled;
+        out->color = UITree_CompRsArc(tree, component)->color;
+        out->filled = UITree_CompRsArc(tree, component)->filled;
         out->line_width =
-            component->u.rs_arc.line_width > 0 ? component->u.rs_arc.line_width : 1;
-        out->arc_start = component->u.rs_arc.arc_start;
-        out->arc_end = component->u.rs_arc.arc_end;
+            UITree_CompRsArc(tree, component)->line_width > 0 ? UITree_CompRsArc(tree, component)->line_width : 1;
+        out->arc_start = UITree_CompRsArc(tree, component)->arc_start;
+        out->arc_end = UITree_CompRsArc(tree, component)->arc_end;
         return true;
 
     case UIELEM_RS_LINE:
         out->kind = UITREE_EMIT_LINE;
-        out->color = component->u.rs_line.color;
-        out->line_width = component->u.rs_line.line_width;
-        out->line_direction = component->u.rs_line.horizontal ? 1 : 0;
+        out->color = UITree_CompRsLine(tree, component)->color;
+        out->line_width = UITree_CompRsLine(tree, component)->line_width;
+        out->line_direction = UITree_CompRsLine(tree, component)->horizontal ? 1 : 0;
         return true;
 
     case UIELEM_BUILTIN_PLAYERMODEL:
@@ -602,13 +605,13 @@ UITree_EmitFill(
          * over a green bar, each with an if1script comparing varp 300 (spec
          * energy) against its threshold and no active model, so a cover
          * vanishes once the energy passes it. */
-        int model_id = active ? component->u.rs_model.active_model_id
-                              : component->u.rs_model.gamecache_model_id;
+        int model_id = active ? UITree_CompRsModel(tree, component)->active_model_id
+                              : UITree_CompRsModel(tree, component)->gamecache_model_id;
 
         /* clientCode 328 = local player preview; cache often has modelId=-1. */
         if( model_id < 0 )
         {
-            if( !active && component->behavior.client_code == 328 )
+            if( !active && UITree_CompClientCode(tree, component) == 328 )
             {
                 /* Explicit stub until appearance compositing exists — visible fill
                  * so the preview slot is not silently dropped from the emit list. */
@@ -621,11 +624,11 @@ UITree_EmitFill(
         }
         out->kind = UITREE_EMIT_MODEL;
         out->model_id = model_id;
-        out->model_anim_seq = active ? component->u.rs_model.active_anim_seq_id : component->u.rs_model.anim_seq_id;
-        out->model_anim_frame = component->u.rs_model.anim_frame;
+        out->model_anim_seq = active ? UITree_CompRsModel(tree, component)->active_anim_seq_id : UITree_CompRsModel(tree, component)->anim_seq_id;
+        out->model_anim_frame = UITree_CompRsModel(tree, component)->anim_frame;
         /* Like the ID index, this is derived cache allocation, not a native mutation. */
-        out->model_render_cache = UITree_ModelRenderCacheMut((struct UITreeComponent*)component);
-        out->model_zoom = component->u.rs_model.zoom;
+        out->model_render_cache = UITree_ModelRenderCacheMut((struct UITree*)tree, component);
+        out->model_zoom = UITree_CompRsModel(tree, component)->zoom;
         /*
          * An OBJ bound to a MODEL widget fills the widget; an obj icon fills a
          * 36x32 raster. Both go through the same projection, whose focal
@@ -645,37 +648,37 @@ UITree_EmitFill(
          * IF_SETOBJECT (`app_if_obj_pose`) both set it; IF1 IF_SETOBJECT does
          * not, and keeps the zoom its wire field asked for.
          */
-        if( component->item_id >= 0 )
+        if( UITree_CompItemId(tree, component) >= 0 )
         {
             int const box = w < h ? w : h;
 
             if( box > 0 )
-                out->model_zoom = component->u.rs_model.zoom * UITREE_OBJ_ICON_RASTER_H / box;
+                out->model_zoom = UITree_CompRsModel(tree, component)->zoom * UITREE_OBJ_ICON_RASTER_H / box;
             out->model_obj_composed = 1;
         }
-        out->model_xan = component->u.rs_model.xan;
-        out->model_yan = component->u.rs_model.yan;
-        out->model_zan = component->u.rs_model.zan;
-        out->model_x_offset = component->u.rs_model.x_offset;
-        out->model_y_offset = component->u.rs_model.y_offset;
-        out->model_orthog = component->u.rs_model.orthog;
-        out->model_fixed_zoom = component->u.rs_model.fixed_zoom;
+        out->model_xan = UITree_CompRsModel(tree, component)->xan;
+        out->model_yan = UITree_CompRsModel(tree, component)->yan;
+        out->model_zan = UITree_CompRsModel(tree, component)->zan;
+        out->model_x_offset = UITree_CompRsModel(tree, component)->x_offset;
+        out->model_y_offset = UITree_CompRsModel(tree, component)->y_offset;
+        out->model_orthog = UITree_CompRsModel(tree, component)->orthog;
+        out->model_fixed_zoom = UITree_CompRsModel(tree, component)->fixed_zoom;
         return true;
     }
 
     case UIELEM_CC_OBJ:
-        if( component->item_id < 0 )
+        if( UITree_CompItemId(tree, component) < 0 )
             return false;
         out->kind = UITREE_EMIT_CC_OBJ;
-        out->obj_id = component->item_id;
-        out->obj_count = component->item_count;
-        out->scene_id = component->item_scene_id;
-        out->atlas_index = component->item_atlas_index;
+        out->obj_id = UITree_CompItemId(tree, component);
+        out->obj_count = UITree_CompItemCount(tree, component);
+        out->scene_id = UITree_CompItemSceneId(tree, component);
+        out->atlas_index = UITree_CompItemAtlasIndex(tree, component);
         return true;
 
     case UIELEM_BUILTIN_WORLD:
         out->kind = UITREE_EMIT_WORLD;
-        out->world_level_mask = component->u.world.level_mask;
+        out->world_level_mask = UITree_CompWorld(tree, component)->level_mask;
         /* The reference draws the world into the part of the widget its
          * VIEWPORT_CLAMPFOV allows (class159.method5357 from the widget's draw,
          * class71.method2484) and paints the cut bands black. The box is kept
@@ -735,14 +738,14 @@ UITree_EmitFill(
         /* That mask placeholder clips the over-filled map to its round window.
          * Which side of the mask is the window is era art, not a widget
          * property — see UITree.mask_keep_opaque. */
-        out->mask_scene_id = component->u.minimap.mask_scene_id;
-        out->mask_atlas_index = component->u.minimap.mask_atlas_index;
+        out->mask_scene_id = UITree_CompMinimap(tree, component)->mask_scene_id;
+        out->mask_atlas_index = UITree_CompMinimap(tree, component)->mask_atlas_index;
         /* Native cache masks are era-dependent; a plugin mask (the widget skin
          * below) has one stable API convention: transparent pixels are the
          * window. */
         out->mask_keep_opaque = tree->mask_keep_opaque;
         emit_apply_widget_skin(tree, node_index, out);
-        out->rotation_r2pi2048 = UITree_ComponentSpriteRotation(component, host);
+        out->rotation_r2pi2048 = UITree_ComponentSpriteRotation(tree, component, host);
         /* Entity/flag overlay dots, computed by the host in center-relative
          * pixels (reference minimapDraw). */
         {
@@ -826,8 +829,8 @@ UITree_EmitFill(
     case UIELEM_BUILTIN_COMPASS:
     {
         out->kind = UITREE_EMIT_COMPASS;
-        out->scene_id = component->u.sprite.scene_id;
-        out->atlas_index = component->u.sprite.atlas_index;
+        out->scene_id = UITree_CompSprite(tree, component)->scene_id;
+        out->atlas_index = UITree_CompSprite(tree, component)->atlas_index;
         /* No RevConfig sprite= binding (interface-open path): fall back to the
          * client-hardcoded compass the host loaded. */
         if( out->scene_id <= 0 )
@@ -835,30 +838,30 @@ UITree_EmitFill(
         if( out->scene_id <= 0 )
             return false;
         /* The pack's placeholder graphic doubles as the circular clip. */
-        out->mask_scene_id = component->u.sprite.mask_scene_id;
-        out->mask_atlas_index = component->u.sprite.mask_atlas_index;
+        out->mask_scene_id = UITree_CompSprite(tree, component)->mask_scene_id;
+        out->mask_atlas_index = UITree_CompSprite(tree, component)->mask_atlas_index;
         out->mask_keep_opaque = tree->mask_keep_opaque;
         emit_apply_widget_skin(tree, node_index, out);
-        out->rotation_r2pi2048 = UITree_ComponentSpriteRotation(component, host);
+        out->rotation_r2pi2048 = UITree_ComponentSpriteRotation(tree, component, host);
         return true;
     }
 
     case UIELEM_RS_LAYER:
     {
         int sb_scene;
-        if( component->if3 )
+        if( UITree_CompIf3(tree, component) )
             return false;
-        if( !UITree_ScrollLayerNeedsVertical(component) &&
-            !UITree_ScrollLayerNeedsHorizontal(component) )
+        if( !UITree_ScrollLayerNeedsVertical(tree, component) &&
+            !UITree_ScrollLayerNeedsHorizontal(tree, component) )
             return false;
         sb_scene = host_scrollbar_scene(host);
         /* Prefer vertical when both axes need chrome (EmitWalk emits H after children). */
-        if( UITree_ScrollLayerNeedsVertical(component) )
+        if( UITree_ScrollLayerNeedsVertical(tree, component) )
         {
-            fill_scrollbar_v(component, node_index, x, y, w, h, sb_scene, out);
+            fill_scrollbar_v(tree, component, node_index, x, y, w, h, sb_scene, out);
             return true;
         }
-        fill_scrollbar_h(component, node_index, x, y, w, h, sb_scene, out);
+        fill_scrollbar_h(tree, component, node_index, x, y, w, h, sb_scene, out);
         return true;
     }
 
@@ -879,7 +882,7 @@ UITree_EmitFill(
         /* RevConfig's sprite= binding owns the revision-specific pack. Keep
          * the static-sprite lookup as compatibility for a configured cross
          * node whose old profile omitted sprite=. */
-        out->scene_id = component->u.sprite.scene_id;
+        out->scene_id = UITree_CompSprite(tree, component)->scene_id;
         if( out->scene_id <= 0 )
             out->scene_id = host_static_sprite_scene(host, UITREE_STATIC_SPRITE_CROSS);
         if( out->scene_id <= 0 )
@@ -914,10 +917,10 @@ UITree_EmitFill(
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_INKWELL,
             .u.get_inkwell = {
-                .style = component->u.inkwell.style,
-                .walk_color = component->u.inkwell.walk_color,
-                .interact_color = component->u.inkwell.interact_color,
-                .scene_id = component->u.inkwell.scene_id,
+                .style = UITree_CompInkwell(tree, component)->style,
+                .walk_color = UITree_CompInkwell(tree, component)->walk_color,
+                .interact_color = UITree_CompInkwell(tree, component)->interact_color,
+                .scene_id = UITree_CompInkwell(tree, component)->scene_id,
                 .out_x = &cx,
                 .out_y = &cy,
                 .out_atlas_index = &atlas,
@@ -959,11 +962,11 @@ UITree_EmitFill(
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_MULTIWAY };
         if( !UITree_Host(host, &req) )
             return false;
-        if( component->u.sprite.scene_id <= 0 )
+        if( UITree_CompSprite(tree, component)->scene_id <= 0 )
             return false;
         out->kind = UITREE_EMIT_SPRITE;
-        out->scene_id = component->u.sprite.scene_id;
-        out->atlas_index = component->u.sprite.atlas_index;
+        out->scene_id = UITree_CompSprite(tree, component)->scene_id;
+        out->atlas_index = UITree_CompSprite(tree, component)->atlas_index;
         return true;
     }
 
@@ -979,11 +982,11 @@ UITree_EmitFill(
         };
         if( !UITree_Host(host, &req) || !text || !text[0] )
             return false;
-        if( component->u.reboot_timer.font_id <= 0 )
+        if( UITree_CompRebootTimer(tree, component)->font_id <= 0 )
             return false;
         out->kind = UITREE_EMIT_TEXT;
-        out->font_id = component->u.reboot_timer.font_id;
-        out->color = component->u.reboot_timer.color;
+        out->font_id = UITree_CompRebootTimer(tree, component)->font_id;
+        out->color = UITree_CompRebootTimer(tree, component)->color;
         out->text = text;
         /* The reference expresses this as font.drawString(s, x, y), so the
          * layout's y is the baseline and the box does not align it. That is
@@ -999,7 +1002,7 @@ UITree_EmitFill(
          * phase is the client's clock and the mask hides a value the widget
          * must never be handed; the widget supplies the spelling of both, plus
          * the font, the colour and the place. */
-        struct UITreeLoginInputConfig const* cfg = UITree_LoginInput(component);
+        struct UITreeLoginInputConfig const* cfg = UITree_LoginInput(tree, component);
         char const* text = NULL;
         int focused = 0;
         struct UITreeHostRequest req = {
@@ -1031,11 +1034,11 @@ UITree_EmitFill(
          * uitree_interact's: a button that drew its own label would need the
          * label's font and offset here, which is one more thing the INI could
          * then not move. */
-        if( component->u.login_button.scene_id <= 0 )
+        if( UITree_CompLoginButton(tree, component)->scene_id <= 0 )
             return false;
         out->kind = UITREE_EMIT_SPRITE;
-        out->scene_id = component->u.login_button.scene_id;
-        out->atlas_index = component->u.login_button.atlas_index;
+        out->scene_id = UITree_CompLoginButton(tree, component)->scene_id;
+        out->atlas_index = UITree_CompLoginButton(tree, component)->atlas_index;
         return true;
     }
 
@@ -1048,32 +1051,32 @@ UITree_EmitFill(
          * login_button. */
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_TITLE_TOGGLE,
-            .u.get_title_toggle.toggle = component->u.login_toggle.toggle,
-            .u.get_title_toggle.song = component->u.login_toggle.song,
+            .u.get_title_toggle.toggle = UITree_CompLoginToggle(tree, component)->toggle,
+            .u.get_title_toggle.song = UITree_CompLoginToggle(tree, component)->song,
         };
         int on = host ? UITree_Host(host, &req) : 0;
-        int scene_id = component->u.login_toggle.scene_id;
-        int atlas_index = component->u.login_toggle.atlas_index;
+        int scene_id = UITree_CompLoginToggle(tree, component)->scene_id;
+        int atlas_index = UITree_CompLoginToggle(tree, component)->atlas_index;
 
         /* An `on` art the profile did not declare is not an error: a revision
          * whose checkbox is one plate plus a drawn mark declares one sprite
          * and both states wear it. */
-        if( on && component->u.login_toggle.scene_id_on > 0 )
+        if( on && UITree_CompLoginToggle(tree, component)->scene_id_on > 0 )
         {
-            scene_id = component->u.login_toggle.scene_id_on;
-            atlas_index = component->u.login_toggle.atlas_index_on;
+            scene_id = UITree_CompLoginToggle(tree, component)->scene_id_on;
+            atlas_index = UITree_CompLoginToggle(tree, component)->atlas_index_on;
         }
         /* Under the pointer, the hover twin of whichever plate that is: the
          * deob's method9360 picks one of four frames by (on, hovered). */
-        if( hovered && on && component->u.login_toggle.scene_id_on_hover > 0 )
+        if( hovered && on && UITree_CompLoginToggle(tree, component)->scene_id_on_hover > 0 )
         {
-            scene_id = component->u.login_toggle.scene_id_on_hover;
-            atlas_index = component->u.login_toggle.atlas_index_on_hover;
+            scene_id = UITree_CompLoginToggle(tree, component)->scene_id_on_hover;
+            atlas_index = UITree_CompLoginToggle(tree, component)->atlas_index_on_hover;
         }
-        else if( hovered && !on && component->u.login_toggle.scene_id_hover > 0 )
+        else if( hovered && !on && UITree_CompLoginToggle(tree, component)->scene_id_hover > 0 )
         {
-            scene_id = component->u.login_toggle.scene_id_hover;
-            atlas_index = component->u.login_toggle.atlas_index_hover;
+            scene_id = UITree_CompLoginToggle(tree, component)->scene_id_hover;
+            atlas_index = UITree_CompLoginToggle(tree, component)->atlas_index_hover;
         }
         if( scene_id <= 0 )
             return false;
@@ -1091,19 +1094,19 @@ UITree_EmitFill(
         char const* text = NULL;
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_TITLE_MESSAGE,
-            .u.get_title_message.index = component->u.login_message.index,
+            .u.get_title_message.index = UITree_CompLoginMessage(tree, component)->index,
             .u.get_title_message.out_text = &text,
         };
         if( !UITree_Host(host, &req) || !text || !text[0] )
             return false;
-        if( component->u.login_message.font_id <= 0 )
+        if( UITree_CompLoginMessage(tree, component)->font_id <= 0 )
             return false;
         out->kind = UITREE_EMIT_TEXT;
-        out->font_id = component->u.login_message.font_id;
-        out->color = component->u.login_message.color;
+        out->font_id = UITree_CompLoginMessage(tree, component)->font_id;
+        out->color = UITree_CompLoginMessage(tree, component)->color;
         out->text = text;
-        out->text_center = component->u.login_message.center;
-        out->text_shadowed = component->u.login_message.shadowed;
+        out->text_center = UITree_CompLoginMessage(tree, component)->center;
+        out->text_shadowed = UITree_CompLoginMessage(tree, component)->shadowed;
         out->text_baseline = 1;
         return true;
     }
@@ -1131,9 +1134,9 @@ UITree_EmitFill(
             percent = 0;
         if( percent > 100 )
             percent = 100;
-        scale = component->u.title_progress.px_per_percent;
+        scale = UITree_CompTitleProgress(tree, component)->px_per_percent;
         out->kind = UITREE_EMIT_RECT;
-        out->color = component->u.title_progress.color;
+        out->color = UITree_CompTitleProgress(tree, component)->color;
         out->filled = 1;
         out->w = scale > 0 ? percent * scale : (w * percent) / 100;
         if( out->w > w )
@@ -1152,14 +1155,14 @@ UITree_EmitFill(
         };
         if( !UITree_Host(host, &req) || !text || !text[0] )
             return false;
-        if( component->u.title_progress_text.font_id <= 0 )
+        if( UITree_CompTitleProgressText(tree, component)->font_id <= 0 )
             return false;
         out->kind = UITREE_EMIT_TEXT;
-        out->font_id = component->u.title_progress_text.font_id;
-        out->color = component->u.title_progress_text.color;
+        out->font_id = UITree_CompTitleProgressText(tree, component)->font_id;
+        out->color = UITree_CompTitleProgressText(tree, component)->color;
         out->text = text;
-        out->text_center = component->u.title_progress_text.center;
-        out->text_shadowed = component->u.title_progress_text.shadowed;
+        out->text_center = UITree_CompTitleProgressText(tree, component)->center;
+        out->text_shadowed = UITree_CompTitleProgressText(tree, component)->shadowed;
         out->text_baseline = 1;
         return true;
     }
@@ -1173,12 +1176,12 @@ UITree_EmitFill(
         int scene_id = -1;
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_TITLE_FLAMES,
-            .u.get_title_flames.side = component->u.title_flames.side,
-            .u.get_title_flames.bias = component->u.title_flames.bias,
-            .u.get_title_flames.sway = component->u.title_flames.sway,
-            .u.get_title_flames.run = component->u.title_flames.run,
-            .u.get_title_flames.row = component->u.title_flames.row,
-            .u.get_title_flames.blur = component->u.title_flames.blur,
+            .u.get_title_flames.side = UITree_CompTitleFlames(tree, component)->side,
+            .u.get_title_flames.bias = UITree_CompTitleFlames(tree, component)->bias,
+            .u.get_title_flames.sway = UITree_CompTitleFlames(tree, component)->sway,
+            .u.get_title_flames.run = UITree_CompTitleFlames(tree, component)->run,
+            .u.get_title_flames.row = UITree_CompTitleFlames(tree, component)->row,
+            .u.get_title_flames.blur = UITree_CompTitleFlames(tree, component)->blur,
             .u.get_title_flames.out_scene_id = &scene_id,
         };
         if( !UITree_Host(host, &req) || scene_id <= 0 )
@@ -1195,7 +1198,7 @@ UITree_EmitFill(
          * drawSidebarIcons gates on sideOverlayId[n] != -1). */
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_TAB_ENABLED,
-            .u.tab_enabled.tabno = component->u.tab_icon.tabno,
+            .u.tab_enabled.tabno = UITree_CompTabIcon(tree, component)->tabno,
         };
         if( host && !UITree_Host(host, &req) )
             return false;
@@ -1208,8 +1211,8 @@ UITree_EmitFill(
         if( host && UITree_Host(host, &req) )
             return false;
         out->kind = UITREE_EMIT_SPRITE;
-        out->scene_id = component->u.tab_icon.scene_id;
-        out->atlas_index = component->u.tab_icon.atlas_index;
+        out->scene_id = UITree_CompTabIcon(tree, component)->scene_id;
+        out->atlas_index = UITree_CompTabIcon(tree, component)->atlas_index;
         if( out->scene_id <= 0 )
             return false;
         return true;
@@ -1225,17 +1228,17 @@ UITree_EmitFill(
          * them unassigned, and the redstone must not glow over an empty slot. */
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_TAB_ENABLED,
-            .u.tab_enabled.tabno = component->u.redstone_tab.tabno,
+            .u.tab_enabled.tabno = UITree_CompRedstoneTab(tree, component)->tabno,
         };
         if( host && !UITree_Host(host, &req) )
             return false;
         out->kind = UITREE_EMIT_SPRITE;
-        out->scene_id = component->u.redstone_tab.scene_id_active > 0
-                            ? component->u.redstone_tab.scene_id_active
-                            : component->u.redstone_tab.scene_id;
-        out->atlas_index = component->u.redstone_tab.scene_id_active > 0
-                               ? component->u.redstone_tab.atlas_index_active
-                               : component->u.redstone_tab.atlas_index;
+        out->scene_id = UITree_CompRedstoneTab(tree, component)->scene_id_active > 0
+                            ? UITree_CompRedstoneTab(tree, component)->scene_id_active
+                            : UITree_CompRedstoneTab(tree, component)->scene_id;
+        out->atlas_index = UITree_CompRedstoneTab(tree, component)->scene_id_active > 0
+                               ? UITree_CompRedstoneTab(tree, component)->atlas_index_active
+                               : UITree_CompRedstoneTab(tree, component)->atlas_index;
         if( out->scene_id <= 0 )
             return false;
         return true;
@@ -1410,7 +1413,8 @@ emit_buffer_append(
 static void
 emit_minimenu_rect(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* clip,
     int x,
@@ -1423,7 +1427,7 @@ emit_minimenu_rect(
     memset(&desc, 0, sizeof(desc));
     desc.kind = UITREE_EMIT_RECT;
     desc.node_index = idx;
-    desc.component_id = c->component_id;
+    desc.component_id = UITree_CompComponentId(tree, c);
     desc.x = x;
     desc.y = y;
     desc.w = w;
@@ -1437,7 +1441,8 @@ emit_minimenu_rect(
 static void
 emit_minimenu_text(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* clip,
     int x,
@@ -1453,7 +1458,7 @@ emit_minimenu_text(
     memset(&desc, 0, sizeof(desc));
     desc.kind = UITREE_EMIT_TEXT;
     desc.node_index = idx;
-    desc.component_id = c->component_id;
+    desc.component_id = UITree_CompComponentId(tree, c);
     desc.x = x;
     desc.y = y;
     desc.w = w;
@@ -1469,7 +1474,8 @@ emit_minimenu_text(
 static void
 emit_minimenu_popup(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip,
     struct UIMinimenu const* menu,
@@ -1478,7 +1484,8 @@ emit_minimenu_popup(
 static void
 emit_minimenu_afterimage(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip,
     struct UIMinimenu const* menu);
@@ -1495,20 +1502,22 @@ static void
 emit_minimenu(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip)
 {
     struct UIMinimenu const* menu = NULL;
     struct UIMinimenu const* other = NULL;
 
-    assert(c && c->type == UIELEM_BUILTIN_MINIMENU);
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_MINIMENU);
     assert(out && parent_clip);
 
     if( !host )
         return;
     /* Same host gate EmitFill applies to every other node type. */
-    if( !UITree_ComponentShouldEmit(c, host) )
+    if( !UITree_ComponentShouldEmit(tree, c, host) )
         return;
     {
         struct UITreeHostRequest req = {
@@ -1522,17 +1531,18 @@ emit_minimenu(
     /* The other view's menu first, in its own colour, so the presented one
      * draws over it where they overlap. */
     if( other && other->visible && other->option_count > 0 )
-        emit_minimenu_popup(out, c, idx, parent_clip, other, UITREE_MINIMENU_COLOR_OTHER_VIEW);
+        emit_minimenu_popup(out, tree, c, idx, parent_clip, other, UITREE_MINIMENU_COLOR_OTHER_VIEW);
     if( menu->visible && menu->option_count > 0 )
-        emit_minimenu_popup(out, c, idx, parent_clip, menu, UITREE_MINIMENU_COLOR_BODY);
+        emit_minimenu_popup(out, tree, c, idx, parent_clip, menu, UITREE_MINIMENU_COLOR_BODY);
     if( UIMinimenu_AfterimageActive(menu) )
-        emit_minimenu_afterimage(out, c, idx, parent_clip, menu);
+        emit_minimenu_afterimage(out, tree, c, idx, parent_clip, menu);
 }
 
 static void
 emit_minimenu_popup(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip,
     struct UIMinimenu const* menu,
@@ -1543,18 +1553,18 @@ emit_minimenu_popup(
     int const mw = menu->width;
     int const mh = menu->height;
     struct UIMinimenuLayout const* layout = &menu->layout;
-    int font_id = c->u.minimenu.font_id > 0 ? c->u.minimenu.font_id : menu->font_id;
+    int font_id = UITree_CompMinimenu(tree, c)->font_id > 0 ? UITree_CompMinimenu(tree, c)->font_id : menu->font_id;
 
     /* Body + title bar + separator / bottom / left / right border strips. */
-    emit_minimenu_rect(out, c, idx, parent_clip, mx, my, mw, mh, body_color);
+    emit_minimenu_rect(out, tree, c, idx, parent_clip, mx, my, mw, mh, body_color);
     emit_minimenu_rect(
-        out, c, idx, parent_clip, mx + 1, my + 1, mw - 2, layout->header_bar_h, 0x000000);
+        out, tree, c, idx, parent_clip, mx + 1, my + 1, mw - 2, layout->header_bar_h, 0x000000);
     emit_minimenu_rect(
-        out, c, idx, parent_clip, mx + 1, my + layout->separator_y, mw - 2, 1, 0x000000);
-    emit_minimenu_rect(out, c, idx, parent_clip, mx + 1, my + mh - 2, mw - 2, 1, 0x000000);
+        out, tree, c, idx, parent_clip, mx + 1, my + layout->separator_y, mw - 2, 1, 0x000000);
+    emit_minimenu_rect(out, tree, c, idx, parent_clip, mx + 1, my + mh - 2, mw - 2, 1, 0x000000);
     emit_minimenu_rect(
         out,
-        c,
+        tree, c,
         idx,
         parent_clip,
         mx + 1,
@@ -1564,7 +1574,7 @@ emit_minimenu_popup(
         0x000000);
     emit_minimenu_rect(
         out,
-        c,
+        tree, c,
         idx,
         parent_clip,
         mx + mw - 2,
@@ -1578,7 +1588,7 @@ emit_minimenu_popup(
      * just under the border (header_text_top = 2 on the desktop layout). */
     emit_minimenu_text(
         out,
-        c,
+        tree, c,
         idx,
         parent_clip,
         mx + layout->text_inset_x,
@@ -1622,7 +1632,7 @@ emit_minimenu_popup(
             thumb_y = track_top + (track_h - thumb_h) * menu->scroll_y / scroll_max;
             if( track_h > 0 )
                 emit_minimenu_rect(
-                    out, c, idx, parent_clip, mx + mw - 5, thumb_y, 2, thumb_h, 0x000000);
+                    out, tree, c, idx, parent_clip, mx + mw - 5, thumb_y, 2, thumb_h, 0x000000);
         }
     }
 
@@ -1638,7 +1648,7 @@ emit_minimenu_popup(
             continue;
         emit_minimenu_text(
             out,
-            c,
+            tree, c,
             idx,
             &rows_clip,
             text_x,
@@ -1677,14 +1687,15 @@ emit_lerp_rgb(int from, int to, int t)
 static void
 emit_minimenu_afterimage(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip,
     struct UIMinimenu const* menu)
 {
     struct UIMinimenuAfterimage const* image = &menu->afterimage;
     int const trans = UIMinimenu_AfterimageTrans(menu);
-    int const font_id = c->u.minimenu.font_id > 0 ? c->u.minimenu.font_id : image->font_id;
+    int const font_id = UITree_CompMinimenu(tree, c)->font_id > 0 ? UITree_CompMinimenu(tree, c)->font_id : image->font_id;
     struct UITreeEmitDesc desc;
     struct
     {
@@ -1706,7 +1717,7 @@ emit_minimenu_afterimage(
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_RECT;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = rects[i].x;
         desc.y = rects[i].y;
         desc.w = rects[i].w;
@@ -1720,7 +1731,7 @@ emit_minimenu_afterimage(
 
     emit_minimenu_text(
         out,
-        c,
+        tree, c,
         idx,
         parent_clip,
         image->text_x,
@@ -1743,18 +1754,20 @@ static void
 emit_hovertext(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip)
 {
     struct UIHoverText const* hover = NULL;
 
-    assert(c && c->type == UIELEM_BUILTIN_HOVERTEXT);
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_HOVERTEXT);
     assert(out && parent_clip);
 
     if( !host )
         return;
-    if( !UITree_ComponentShouldEmit(c, host) )
+    if( !UITree_ComponentShouldEmit(tree, c, host) )
         return;
     {
         struct UITreeHostRequest req = {
@@ -1768,12 +1781,12 @@ emit_hovertext(
         return;
 
     {
-        int const font_id = c->u.hovertext.font_id > 0 ? c->u.hovertext.font_id : hover->font_id;
+        int const font_id = UITree_CompHovertext(tree, c)->font_id > 0 ? UITree_CompHovertext(tree, c)->font_id : hover->font_id;
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_TEXT;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = hover->x;
         desc.y = hover->y;
         /* Left-aligned single line; the app sizes the box from the viewport. */
@@ -1791,7 +1804,8 @@ emit_hovertext(
 static void
 emit_chat_span(
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* clip,
     int x,
@@ -1806,7 +1820,7 @@ emit_chat_span(
     memset(&desc, 0, sizeof(desc));
     desc.kind = UITREE_EMIT_TEXT;
     desc.node_index = idx;
-    desc.component_id = c->component_id;
+    desc.component_id = UITree_CompComponentId(tree, c);
     desc.x = x;
     /* Baseline semantics: box top = baseline - line height (p12 ascent 12). */
     desc.y = baseline_y - 12;
@@ -1830,14 +1844,16 @@ static void
 emit_chat(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip)
 {
     struct UIChatView const* view = NULL;
     int x = 0, y = 0, w = 0, h = 0;
 
-    assert(c && c->type == UIELEM_BUILTIN_CHAT);
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT);
     assert(out && parent_clip);
 
     if( !host )
@@ -1853,7 +1869,7 @@ emit_chat(
     if( !view->visible )
         return;
 
-    UITree_LayoutGetBounds(&c->position, &x, &y, &w, &h);
+    UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
 
     if( view->centered )
     {
@@ -1863,7 +1879,7 @@ emit_chat(
             for( int s = 0; s < line->span_count; s++ )
                 emit_chat_span(
                     out,
-                    c,
+                    tree, c,
                     idx,
                     parent_clip,
                     x,
@@ -1893,7 +1909,7 @@ emit_chat(
             for( int s = 0; s < line->span_count; s++ )
                 emit_chat_span(
                     out,
-                    c,
+                    tree, c,
                     idx,
                     &msg_clip,
                     x + line->spans[s].x,
@@ -1922,7 +1938,7 @@ emit_chat(
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_SCROLLBAR_V;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = x + 463;
         desc.y = y;
         desc.w = UITREE_SCROLLBAR_THICKNESS;
@@ -1942,7 +1958,7 @@ emit_chat(
         for( int s = 0; s < line->span_count; s++ )
             emit_chat_span(
                 out,
-                c,
+                tree, c,
                 idx,
                 parent_clip,
                 x + line->spans[s].x,
@@ -1962,7 +1978,7 @@ emit_chat(
             memset(&desc, 0, sizeof(desc));
             desc.kind = UITREE_EMIT_RECT;
             desc.node_index = idx;
-            desc.component_id = c->component_id;
+            desc.component_id = UITree_CompComponentId(tree, c);
             desc.x = x;
             desc.y = y + UI_CHATVIEW_WINDOW_H(h);
             desc.w = 463 + UITREE_SCROLLBAR_THICKNESS;
@@ -1985,7 +2001,8 @@ static void
 emit_chat_button(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip)
 {
@@ -1993,13 +2010,14 @@ emit_chat_button(
     int x = 0, y = 0, w = 0, h = 0;
     int mode = 0;
 
-    assert(c && c->type == UIELEM_BUILTIN_CHAT_BUTTON);
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT_BUTTON);
     assert(out && parent_clip);
 
     if( !host )
         return;
-    cfg = UITree_ChatButton(c);
-    UITree_LayoutGetBounds(&c->position, &x, &y, &w, &h);
+    cfg = UITree_ChatButton(tree, c);
+    UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
 
     {
         struct UITreeHostRequest req = {
@@ -2017,7 +2035,7 @@ emit_chat_button(
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_TEXT;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = x;
         desc.y = y + cfg->label_y;
         desc.w = w;
@@ -2037,7 +2055,7 @@ emit_chat_button(
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_TEXT;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = x;
         desc.y = y + cfg->mode_y;
         desc.w = w;
@@ -2061,7 +2079,8 @@ static void
 emit_rs_inv_text_slots(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     int x,
     int y,
@@ -2071,13 +2090,14 @@ emit_rs_inv_text_slots(
 {
     int slot = 0;
 
-    assert(c && c->type == UIELEM_RS_INV_TEXT);
-    if( !host || c->u.rs_inv_text.inv_source_id < 0 )
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_RS_INV_TEXT);
+    if( !host || UITree_CompRsInvText(tree, c)->inv_source_id < 0 )
         return;
 
-    for( int row = 0; row < c->u.rs_inv_text.rows; row++ )
+    for( int row = 0; row < UITree_CompRsInvText(tree, c)->rows; row++ )
     {
-        for( int col = 0; col < c->u.rs_inv_text.cols; col++, slot++ )
+        for( int col = 0; col < UITree_CompRsInvText(tree, c)->cols; col++, slot++ )
         {
             struct UIInvSlotData data = { 0 };
             char name[64] = { 0 };
@@ -2087,7 +2107,7 @@ emit_rs_inv_text_slots(
             {
                 struct UITreeHostRequest req = {
                     .kind = UITREE_HOST_GET_INV_SOURCE_SLOT,
-                    .u.get_inv_source_slot.source_id = c->u.rs_inv_text.inv_source_id,
+                    .u.get_inv_source_slot.source_id = UITree_CompRsInvText(tree, c)->inv_source_id,
                     .u.get_inv_source_slot.slot = slot,
                     .u.get_inv_source_slot.out = &data,
                 };
@@ -2109,16 +2129,16 @@ emit_rs_inv_text_slots(
             memset(&desc, 0, sizeof(desc));
             desc.kind = UITREE_EMIT_TEXT;
             desc.node_index = idx;
-            desc.component_id = c->component_id;
-            desc.x = x + col * (c->u.rs_inv_text.margin_x + 115) - scroll_off_x;
+            desc.component_id = UITree_CompComponentId(tree, c);
+            desc.x = x + col * (UITree_CompRsInvText(tree, c)->margin_x + 115) - scroll_off_x;
             /* Reference y is the baseline; our text box top sits one line up. */
-            desc.y = y + row * (c->u.rs_inv_text.margin_y + 12) - 12 - scroll_off_y;
+            desc.y = y + row * (UITree_CompRsInvText(tree, c)->margin_y + 12) - 12 - scroll_off_y;
             desc.w = 115;
             desc.h = 14;
-            desc.font_id = c->u.rs_inv_text.font_id;
-            desc.color = c->u.rs_inv_text.color;
-            desc.text_center = c->u.rs_inv_text.center;
-            desc.text_shadowed = c->u.rs_inv_text.shadowed;
+            desc.font_id = UITree_CompRsInvText(tree, c)->font_id;
+            desc.color = UITree_CompRsInvText(tree, c)->color;
+            desc.text_center = UITree_CompRsInvText(tree, c)->center;
+            desc.text_shadowed = UITree_CompRsInvText(tree, c)->shadowed;
             {
                 char composed[UITREE_EMIT_TEXT_FMT_MAX];
                 if( stackable || data.obj_count != 1 )
@@ -2181,19 +2201,19 @@ uitree_emit_inv_number(int amount, char* buf, size_t cap)
 static int
 uitree_emit_node_is_armed_cell(
     struct UITree const* tree,
-    struct UITreeComponent const* c,
+    int c,
     int armed_component,
     int armed_slot)
 {
     if( armed_component < 0 )
         return 0;
-    if( c->component_id == armed_component )
+    if( UITree_CompComponentId(tree, c) == armed_component )
         return 1;
-    if( !c->dynamic || c->dynamic_child_index != armed_slot )
+    if( !UITree_CompDynamic(tree, c) || UITree_CompDynamicChildIndex(tree, c) != armed_slot )
         return 0;
-    if( c->parent < 0 || (uint32_t)c->parent >= tree->component_count )
+    if( UITree_CompParent(tree, c) < 0 || (uint32_t)UITree_CompParent(tree, c) >= tree->component_count )
         return 0;
-    return tree->components[c->parent].component_id == armed_component;
+    return UITree_CompComponentId(tree, UITree_CompParent(tree, c)) == armed_component;
 }
 
 /*
@@ -2219,12 +2239,12 @@ static void
 emit_obj_selected_icon(
     struct UITree const* tree,
     struct UITreeHost const* host,
-    struct UITreeComponent const* c,
+    int c,
     struct UITreeEmitDesc* desc)
 {
     int armed_component = -1;
     int armed_slot = -1;
-    int obj_id = c->item_id;
+    int obj_id = UITree_CompItemId(tree, c);
     int obj_count;
     int outline_scene;
 
@@ -2235,7 +2255,7 @@ emit_obj_selected_icon(
     /* Same two kinds emit_obj_stack_count accepts: a node with a stale item_id
      * under a plain SETGRAPHIC sprite is not an item cell. */
     if( desc->kind != UITREE_EMIT_CC_OBJ &&
-        !(desc->kind == UITREE_EMIT_SPRITE && c->item_scene_id > 0) )
+        !(desc->kind == UITREE_EMIT_SPRITE && UITree_CompItemSceneId(tree, c) > 0) )
         return;
 
     {
@@ -2250,7 +2270,7 @@ emit_obj_selected_icon(
     if( !uitree_emit_node_is_armed_cell(tree, c, armed_component, armed_slot) )
         return;
 
-    obj_count = c->item_count > 0 ? c->item_count : 1;
+    obj_count = UITree_CompItemCount(tree, c) > 0 ? UITree_CompItemCount(tree, c) : 1;
     {
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_INV_SELECT_ICON,
@@ -2298,12 +2318,13 @@ static void
 emit_obj_stack_count(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     struct UITreeEmitDesc const* icon,
     struct UITreeEmitClip const* parent_clip)
 {
-    int obj_id = c->item_id;
+    int obj_id = UITree_CompItemId(tree, c);
     int obj_count;
     int font_id;
     int stackable = 0;
@@ -2316,7 +2337,7 @@ emit_obj_stack_count(
      * sprite that happens to sit on a node with a stale item_id must not
      * sprout a number. */
     if( icon->kind != UITREE_EMIT_CC_OBJ &&
-        !(icon->kind == UITREE_EMIT_SPRITE && c->item_scene_id > 0) )
+        !(icon->kind == UITREE_EMIT_SPRITE && UITree_CompItemSceneId(tree, c) > 0) )
         return;
     /* Two "never a number" signals: the _NONUM opcode variant (mode 2), and a
      * negative count on any variant — cc_setobject($obj, -1) is how the spell
@@ -2327,9 +2348,9 @@ emit_obj_stack_count(
      * and must print "0", so it falls through to the normal draw below rather
      * than being floored to 1 (that floor used to run unconditionally here
      * and made every 0-stock shop line read "1"). */
-    if( c->item_num_mode == 2 || c->item_count < 0 )
+    if( UITree_CompItemNumMode(tree, c) == 2 || UITree_CompItemCount(tree, c) < 0 )
         return;
-    obj_count = c->item_count;
+    obj_count = UITree_CompItemCount(tree, c);
 
     {
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_INV_COUNT_FONT };
@@ -2358,13 +2379,13 @@ emit_obj_stack_count(
      */
     /* _ALWAYS_NUM (mode 1) numbers even a lone unstackable; the plain opcode
      * numbers stacks only. */
-    if( c->item_num_mode != 1 && !stackable && obj_count == 1 )
+    if( UITree_CompItemNumMode(tree, c) != 1 && !stackable && obj_count == 1 )
         return;
 
     memset(&count_desc, 0, sizeof(count_desc));
     count_desc.kind = UITREE_EMIT_TEXT;
     count_desc.node_index = idx;
-    count_desc.component_id = c->component_id;
+    count_desc.component_id = UITree_CompComponentId(tree, c);
     count_desc.x = icon->x;
     count_desc.y = icon->y + 9;
     count_desc.text_baseline = 1;
@@ -2393,7 +2414,8 @@ static void
 emit_rs_inv_slots(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int32_t idx,
     int x,
     int y,
@@ -2414,7 +2436,8 @@ emit_rs_inv_slots(
     int slot_drag_dy = 0;
     int count_font_id = -1;
 
-    assert(c && c->type == UIELEM_RS_INV);
+    assert(c >= 0);
+    assert(UITree_CompType(tree, c) == UIELEM_RS_INV);
     assert(out && parent_clip);
 
     if( host )
@@ -2423,12 +2446,12 @@ emit_rs_inv_slots(
         count_font_id = UITree_Host(host, &req);
     }
 
-    layout.cols = c->u.rs_inv.cols;
-    layout.rows = c->u.rs_inv.rows;
-    layout.margin_x = c->u.rs_inv.margin_x;
-    layout.margin_y = c->u.rs_inv.margin_y;
-    layout.offset_x = UITree_InvSlots(c)->offset_x;
-    layout.offset_y = UITree_InvSlots(c)->offset_y;
+    layout.cols = UITree_CompRsInv(tree, c)->cols;
+    layout.rows = UITree_CompRsInv(tree, c)->rows;
+    layout.margin_x = UITree_CompRsInv(tree, c)->margin_x;
+    layout.margin_y = UITree_CompRsInv(tree, c)->margin_y;
+    layout.offset_x = UITree_InvSlots(tree, c)->offset_x;
+    layout.offset_y = UITree_InvSlots(tree, c)->offset_y;
     slot_limit = UITree_InvViewGridSlotLimit(&layout);
 
     /* Armed slot press/drag (reference TYPE_INV draw: only the objDragSlot
@@ -2466,7 +2489,7 @@ emit_rs_inv_slots(
         {
             struct UITreeHostRequest req = {
                 .kind = UITREE_HOST_GET_INV_SOURCE_SLOT,
-                .u.get_inv_source_slot.source_id = c->u.rs_inv.inv_source_id,
+                .u.get_inv_source_slot.source_id = UITree_CompRsInv(tree, c)->inv_source_id,
                 .u.get_inv_source_slot.slot = slot,
                 .u.get_inv_source_slot.out = &slot_data,
             };
@@ -2494,7 +2517,7 @@ emit_rs_inv_slots(
             {
                 struct UITreeHostRequest sel_req = {
                     .kind = UITREE_HOST_GET_INV_SELECT_ICON,
-                    .u.get_inv_select_icon.com_id = c->component_id,
+                    .u.get_inv_select_icon.com_id = UITree_CompComponentId(tree, c),
                     .u.get_inv_select_icon.slot = slot,
                     .u.get_inv_select_icon.obj_id = obj_id,
                     .u.get_inv_select_icon.count = obj_count,
@@ -2509,8 +2532,8 @@ emit_rs_inv_slots(
         }
         else if( slot < UI_INV_SLOT_OFFSET_MAX )
         {
-            int bg_scene = UITree_InvSlots(c)->bg_scene_id[slot];
-            int bg_atlas = UITree_InvSlots(c)->bg_atlas_index[slot];
+            int bg_scene = UITree_InvSlots(tree, c)->bg_scene_id[slot];
+            int bg_atlas = UITree_InvSlots(tree, c)->bg_atlas_index[slot];
             if( bg_scene < 0 )
                 continue;
             scene_id = bg_scene;
@@ -2526,7 +2549,7 @@ emit_rs_inv_slots(
         memset(&desc, 0, sizeof(desc));
         desc.kind = UITREE_EMIT_SPRITE;
         desc.node_index = idx;
-        desc.component_id = c->component_id;
+        desc.component_id = UITree_CompComponentId(tree, c);
         desc.x = slot_x;
         desc.y = slot_y;
         desc.w = slot_w;
@@ -2535,7 +2558,7 @@ emit_rs_inv_slots(
         desc.atlas_index = atlas_index;
         desc.obj_id = obj_id;
         desc.obj_count = obj_count;
-        desc.inv_source_id = c->u.rs_inv.inv_source_id;
+        desc.inv_source_id = UITree_CompRsInv(tree, c)->inv_source_id;
         desc.inv_slot = slot;
         desc.if3 = 0;
 
@@ -2550,7 +2573,7 @@ emit_rs_inv_slots(
          * (reference transPlotSprite(slotX+dx, slotY+dy, 128)); every other
          * slot stays put. Background fallbacks (UITREE_NO_OBJ) are never armed. */
         if( obj_id >= 0 && slot == slot_drag_slot &&
-            slot_drag_source == c->u.rs_inv.inv_source_id )
+            slot_drag_source == UITree_CompRsInv(tree, c)->inv_source_id )
         {
             desc.x += slot_drag_dx;
             desc.y += slot_drag_dy;
@@ -2558,8 +2581,8 @@ emit_rs_inv_slots(
         }
         if( in_deferred )
         {
-            if( c->drag_visual_trans >= 0 )
-                desc.trans = c->drag_visual_trans;
+            if( UITree_CompDragVisualTrans(tree, c) >= 0 )
+                desc.trans = UITree_CompDragVisualTrans(tree, c);
             else if( desc.trans < 128 )
                 desc.trans = 128;
         }
@@ -2594,7 +2617,7 @@ emit_rs_inv_slots(
                 memset(&count_desc, 0, sizeof(count_desc));
                 count_desc.kind = UITREE_EMIT_TEXT;
                 count_desc.node_index = idx;
-                count_desc.component_id = c->component_id;
+                count_desc.component_id = UITree_CompComponentId(tree, c);
                 count_desc.x = desc.x;
                 count_desc.y = desc.y + 9;
                 count_desc.text_baseline = 1;
@@ -2672,7 +2695,7 @@ static bool
 emit_fill_reserved(
     struct UITree const* tree,
     struct UITreeHost const* host,
-    struct UITreeComponent const* c,
+    int c,
     int32_t idx,
     int hovered_component_id,
     struct UITreeEmitBuffer* out,
@@ -2724,7 +2747,8 @@ static void
 emit_append_layer_scrollbars(
     struct UITreeHost const* host,
     struct UITreeEmitBuffer* out,
-    struct UITreeComponent* layer,
+    struct UITree const* tree,
+    int layer,
     int32_t idx,
     struct UITreeEmitClip const* parent_clip,
     int x,
@@ -2738,17 +2762,20 @@ emit_append_layer_scrollbars(
     struct UITreeEmitDesc desc;
     struct UITreeEmitClip bar_clip;
 
-    assert(layer && out && parent_clip);
-    assert(layer->type == UIELEM_RS_LAYER && !layer->if3);
+    assert(layer >= 0);
+    assert(out);
+    assert(parent_clip);
+    assert(UITree_CompType(tree, layer) == UIELEM_RS_LAYER);
+    assert(!UITree_CompIf3(tree, layer));
 
     sb_scene = host_scrollbar_scene(host);
-    vscroll = UITree_ScrollLayerNeedsVertical(layer);
-    hscroll = UITree_ScrollLayerNeedsHorizontal(layer);
+    vscroll = UITree_ScrollLayerNeedsVertical(tree, layer);
+    hscroll = UITree_ScrollLayerNeedsHorizontal(tree, layer);
 
     if( vscroll )
     {
         int bar_h = hscroll ? h - UITREE_SCROLLBAR_THICKNESS : h;
-        fill_scrollbar_v(layer, idx, x, y, w, h, sb_scene, &desc);
+        fill_scrollbar_v(tree, layer, idx, x, y, w, h, sb_scene, &desc);
         if( clip_intersect(
                 &bar_clip, parent_clip, x + w, y, UITREE_SCROLLBAR_THICKNESS, bar_h) )
         {
@@ -2759,7 +2786,7 @@ emit_append_layer_scrollbars(
     if( hscroll )
     {
         int bar_w = vscroll ? w - UITREE_SCROLLBAR_THICKNESS : w;
-        fill_scrollbar_h(layer, idx, x, y, w, h, sb_scene, &desc);
+        fill_scrollbar_h(tree, layer, idx, x, y, w, h, sb_scene, &desc);
         if( clip_intersect(
                 &bar_clip,
                 parent_clip,
@@ -2778,7 +2805,7 @@ static int
 child_is_interface_parent_mount(
     struct UITree const* tree,
     int container_uid,
-    struct UITreeComponent const* child)
+    int child)
 {
     return UITree_ChildMountType(tree, container_uid, child) >= 0;
 }
@@ -2805,7 +2832,8 @@ emit_hold_armed_cell(struct UITreeEmitBuffer* out, int from)
 {
     int const n = out->count - from;
 
-    assert(from >= 0 && from <= out->count);
+    assert(from >= 0);
+    assert(from <= out->count);
     /* One cell is armed at a time, and a cell is reached once per walk. */
     assert(out->held_drag_count == 0);
     assert(n <= UITREE_EMIT_HELD_DRAG_MAX);
@@ -2829,11 +2857,11 @@ emit_flush_held_drag(struct UITreeEmitBuffer* out, struct UITreeEmitClip const* 
 /* An interface group's root: a tree root, or a pack root mounted under an
  * InterfaceParent container (the reference's method5478 call). */
 static int
-emit_node_is_group_root(struct UITree const* tree, struct UITreeComponent const* c)
+emit_node_is_group_root(struct UITree const* tree, int c)
 {
-    if( c->parent < 0 || (uint32_t)c->parent >= tree->component_count )
+    if( UITree_CompParent(tree, c) < 0 || (uint32_t)UITree_CompParent(tree, c) >= tree->component_count )
         return 1;
-    return child_is_interface_parent_mount(tree, tree->components[c->parent].component_id, c);
+    return child_is_interface_parent_mount(tree, UITree_CompComponentId(tree, UITree_CompParent(tree, c)), c);
 }
 
 /* TORIRS_MODEL_CLIP_DEBUG, read once -- it sits on a per-model-desc path in
@@ -2866,7 +2894,7 @@ emit_walk_node(
     int in_deferred,
     int32_t verified_parent)
 {
-    struct UITreeComponent* c;
+    int c;
     struct UITreeEmitDesc* desc;
     struct UITreeEmitClip layer_clip;
     struct UITreeEmitClip layer_surface;
@@ -2887,7 +2915,7 @@ emit_walk_node(
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
 
-    c = &tree->components[idx];
+    c = idx;
     /*
      * Native visibility is this node's own state AND every ancestor's. A node
      * entered from its own parent (`verified_parent`, which this walk has just
@@ -2898,9 +2926,9 @@ emit_walk_node(
      * availability, 2026-12-03). A root, or a node reached any other way,
      * still asks the whole chain.
      */
-    if( verified_parent >= 0 && c->parent == verified_parent )
+    if( verified_parent >= 0 && UITree_CompParent(tree, c) == verified_parent )
     {
-        if( !UITree_NodeNativeGate(c, hovered_component_id, host).visible )
+        if( !UITree_NodeNativeGate(tree, c, hovered_component_id, host).visible )
             return;
     }
     else if( !UITree_NodeNativeVisible(tree, host, idx, hovered_component_id) )
@@ -2913,12 +2941,12 @@ emit_walk_node(
      * projection hiding prune the subtree the same way: they say the surface
      * itself is gone.
      */
-    if( c->screen_hidden || (c->projection_hidden || c->widget_hidden) )
+    if( UITree_CompScreenHidden(tree, c) || (UITree_CompProjectionHidden(tree, c) || UITree_CompWidgetHidden(tree, c)) )
     {
         return;
     }
     /* Hide-gated layers stay invisible unless their component_id is hovered. */
-    if( !UITree_ComponentVisibleById(c, hovered_component_id) )
+    if( !UITree_ComponentVisibleById(tree, c, hovered_component_id) )
     {
         return;
     }
@@ -2935,20 +2963,20 @@ emit_walk_node(
     /* Inactive sidebar tabs prune their whole mounted subtree (same gate as
      * UITree_ComponentVisibleHost; ShouldEmit only skips the container's own
      * draw, not its children). */
-    if( c->type == UIELEM_BUILTIN_SIDEBAR && host )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_SIDEBAR && host )
     {
         struct UITreeHostRequest tab_req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-        if( UITree_Host(host, &tab_req) != c->u.sidebar.tabno )
+        if( UITree_Host(host, &tab_req) != UITree_CompSidebar(tree, c)->tabno )
         {
             return;
         }
     }
 
-    UITree_LayoutGetBounds(&c->position, &x, &y, &w, &h);
+    UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
 
     /* Structural collapse is decided before drag: a zero-sized clipping
      * layer never enters the deferred-drag machinery. */
-    if( UITree_LayerCullsChildren(c, w, h) )
+    if( UITree_LayerCullsChildren(tree, c, w, h) )
     {
         return;
     }
@@ -2958,14 +2986,14 @@ emit_walk_node(
      * middle sprites) moves as one unit rather than only its own drawn content.
      * drag_visual_x/y are screen coords (mouse - pickup), so the delta is taken
      * against this node's pre-drag screen position (abs - scroll offset). */
-    if( c->drag_active )
+    if( UITree_CompDragActive(tree, c) )
     {
-        drag_dx = c->drag_visual_x - (x - scroll_off_x);
-        drag_dy = c->drag_visual_y - (y - scroll_off_y);
+        drag_dx = UITree_CompDragVisualX(tree, c) - (x - scroll_off_x);
+        drag_dy = UITree_CompDragVisualY(tree, c) - (y - scroll_off_y);
         in_drag = 1;
         /* Picked-up drags (behavior != 1) defer the whole subtree to the top
          * drag pass; scrollbar-style drags (behavior 1) stay in place. */
-        in_deferred = (c->drag_behavior != 1);
+        in_deferred = (UITree_CompDragBehavior(tree, c) != 1);
     }
 
     if( in_deferred )
@@ -2981,18 +3009,18 @@ emit_walk_node(
         /* On the drag pass, non-deferred nodes only descend to reach any
          * deferred drag source deeper in the tree; they do not draw here.
          * Same mount-last sweep as the draw path so both agree on order. */
-        int const has_mounts = UITree_ContainerHasMounts(tree, c->component_id);
+        int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, c));
         /* Children through the reachable-children sidecar: the hidden ones are
      * never entered. Re-read per step; a host callback can append. */
     { int32_t vis_count; (void)UITree_VisibleChildren(tree, idx, &vis_count); }
         for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
         {
-            for( int32_t vi = 0; vi < tree->components[idx].visible_child_count; vi++ )
+            for( int32_t vi = 0; vi < UITree_CompVisibleChildCount(tree, idx); vi++ )
             {
-                child = tree->components[idx].visible_children[vi];
+                child = UITree_CompVisibleChildren(tree, idx)[vi];
                 if( has_mounts &&
                     child_is_interface_parent_mount(
-                        tree, c->component_id, &tree->components[child]) != mount_sweep )
+                        tree, UITree_CompComponentId(tree, c), child) != mount_sweep )
                     continue;
                 emit_walk_node(
                     tree,
@@ -3015,8 +3043,8 @@ emit_walk_node(
         return;
     }
 
-    scroll_layer = layer_needs_scroll_offset(c);
-    if1_bar = layer_is_if1_scrollbar(c);
+    scroll_layer = layer_needs_scroll_offset(tree, c);
+    if1_bar = layer_is_if1_scrollbar(tree, c);
 
     child_scroll_x = scroll_off_x;
     child_scroll_y = scroll_off_y;
@@ -3024,10 +3052,10 @@ emit_walk_node(
     {
         int clamped_x;
         int clamped_y;
-        UITree_ScrollGetClamped(c, &clamped_x, &clamped_y);
-        if( UITree_ScrollLayerNeedsHorizontal(c) )
+        UITree_ScrollGetClamped(tree, c, &clamped_x, &clamped_y);
+        if( UITree_ScrollLayerNeedsHorizontal(tree, c) )
             child_scroll_x += clamped_x;
-        if( UITree_ScrollLayerNeedsVertical(c) )
+        if( UITree_ScrollLayerNeedsVertical(tree, c) )
             child_scroll_y += clamped_y;
     }
 
@@ -3079,7 +3107,7 @@ emit_walk_node(
          * host's health bars and hitsplats, which carry their own clip and
          * must still draw on a tree whose App never wrote a world rect here.
          */
-        if( c->type == UIELEM_BUILTIN_ENTITY_OVERLAY && w > 0 && h > 0 )
+        if( UITree_CompType(tree, c) == UIELEM_BUILTIN_ENTITY_OVERLAY && w > 0 && h > 0 )
         {
             struct UITreeScrollClip cc2 = surf;
             UITree_ScrollIntersectClip(&cc2, clip_x, clip_y, w, h);
@@ -3089,12 +3117,12 @@ emit_walk_node(
         }
     }
 
-    if( !if1_bar && c->type == UIELEM_RS_INV )
+    if( !if1_bar && UITree_CompType(tree, c) == UIELEM_RS_INV )
     {
         emit_rs_inv_slots(
             host,
             out,
-            c,
+            tree, c,
             idx,
             x,
             y,
@@ -3107,33 +3135,33 @@ emit_walk_node(
             parent_clip);
     }
     else if( !if1_bar &&
-             c->type == UIELEM_BUILTIN_MINIMENU )
+             UITree_CompType(tree, c) == UIELEM_BUILTIN_MINIMENU )
     {
         /* Screen-anchored popup chrome: multi-desc expansion, never scrolled
          * or dragged (same shape as the RS_INV slot expansion above). */
-        emit_minimenu(host, out, c, idx, parent_clip);
+        emit_minimenu(host, out, tree, c, idx, parent_clip);
     }
     else if( !if1_bar &&
-             c->type == UIELEM_BUILTIN_HOVERTEXT )
+             UITree_CompType(tree, c) == UIELEM_BUILTIN_HOVERTEXT )
     {
-        emit_hovertext(host, out, c, idx, parent_clip);
+        emit_hovertext(host, out, tree, c, idx, parent_clip);
     }
     else if( !if1_bar &&
-             c->type == UIELEM_BUILTIN_CHAT_BUTTON )
+             UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT_BUTTON )
     {
         /* Fixed chrome: multi-desc expansion, never scrolled or dragged. */
-        emit_chat_button(host, out, c, idx, parent_clip);
+        emit_chat_button(host, out, tree, c, idx, parent_clip);
     }
     else if( !if1_bar &&
-             c->type == UIELEM_BUILTIN_CHAT )
+             UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT )
     {
-        emit_chat(host, out, c, idx, parent_clip);
+        emit_chat(host, out, tree, c, idx, parent_clip);
     }
     else if( !if1_bar &&
-             c->type == UIELEM_RS_INV_TEXT )
+             UITree_CompType(tree, c) == UIELEM_RS_INV_TEXT )
     {
         emit_rs_inv_text_slots(
-            host, out, c, idx, x, y, scroll_off_x, scroll_off_y, parent_clip);
+            host, out, tree, c, idx, x, y, scroll_off_x, scroll_off_y, parent_clip);
     }
     else if( !if1_bar &&
              emit_fill_reserved(tree, host, c, idx, hovered_component_id, out, &desc) )
@@ -3172,7 +3200,7 @@ emit_walk_node(
              * one is that the drag machine armed it, which is a question about
              * identity and not about how it draws.
              */
-            if( host && c->component_id >= 0 )
+            if( host && UITree_CompComponentId(tree, c) >= 0 )
             {
                 int armed_component = -1;
                 int armed_slot = -1;
@@ -3201,11 +3229,11 @@ emit_walk_node(
                      * only the first is why the first version of this changed
                      * nothing at all.
                      */
-                    int is_armed = armed_component == c->component_id;
+                    int is_armed = armed_component == UITree_CompComponentId(tree, c);
 
-                    if( !is_armed && c->dynamic && c->dynamic_child_index == armed_slot &&
-                        c->parent >= 0 && (uint32_t)c->parent < tree->component_count )
-                        is_armed = tree->components[c->parent].component_id == armed_component;
+                    if( !is_armed && UITree_CompDynamic(tree, c) && UITree_CompDynamicChildIndex(tree, c) == armed_slot &&
+                        UITree_CompParent(tree, c) >= 0 && (uint32_t)UITree_CompParent(tree, c) < tree->component_count )
+                        is_armed = UITree_CompComponentId(tree, UITree_CompParent(tree, c)) == armed_component;
 
                     if( is_armed )
                     {
@@ -3220,8 +3248,8 @@ emit_walk_node(
             {
                 /* Ghost the picked-up widget (source uses its own trans;
                  * children fall back to a translucent default). */
-                if( c->drag_visual_trans >= 0 )
-                    desc->trans = c->drag_visual_trans;
+                if( UITree_CompDragVisualTrans(tree, c) >= 0 )
+                    desc->trans = UITree_CompDragVisualTrans(tree, c);
                 else if( desc->trans < 128 )
                     desc->trans = 128;
             }
@@ -3269,7 +3297,7 @@ emit_walk_node(
             emit_buffer_commit(out);
             /* `desc` is cmds[cell_from] until the next append can grow the
              * list; the stack count reads it before it appends. */
-            emit_obj_stack_count(host, out, c, idx, &out->cmds[cell_from], parent_clip);
+            emit_obj_stack_count(host, out, tree, c, idx, &out->cmds[cell_from], parent_clip);
             if( held_drag )
                 emit_hold_armed_cell(out, cell_from);
         }
@@ -3281,21 +3309,21 @@ emit_walk_node(
      * (task_cs2_run reparents the pack root under the container) and
      * link_under_parent appends, so without this they only stay on top until the
      * container gains another child. */
-    int const has_mounts = UITree_ContainerHasMounts(tree, c->component_id);
+    int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, c));
     /* Children through the reachable-children sidecar: the hidden ones are
      * never entered. Re-read per step; a host callback can append. */
     { int32_t vis_count; (void)UITree_VisibleChildren(tree, idx, &vis_count); }
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
     {
-        for( int32_t vi = 0; vi < tree->components[idx].visible_child_count; vi++ )
+        for( int32_t vi = 0; vi < UITree_CompVisibleChildCount(tree, idx); vi++ )
         {
-            child = tree->components[idx].visible_children[vi];
+            child = UITree_CompVisibleChildren(tree, idx)[vi];
             int sx = child_scroll_x;
             int sy = child_scroll_y;
             int const is_mount =
                 has_mounts
                     ? child_is_interface_parent_mount(
-                          tree, c->component_id, &tree->components[child])
+                          tree, UITree_CompComponentId(tree, c), child)
                     : 0;
             if( is_mount != mount_sweep )
                 continue;
@@ -3327,7 +3355,7 @@ emit_walk_node(
     if( if1_bar && !drag_pass )
     {
         emit_append_layer_scrollbars(
-            host, out, c, idx, parent_clip, x - scroll_off_x, y - scroll_off_y, w, h);
+            host, out, tree, c, idx, parent_clip, x - scroll_off_x, y - scroll_off_y, w, h);
     }
 
     /* The innermost group that took the armed cell in: its whole tree has
@@ -3357,7 +3385,7 @@ emit_walk_pass(
     root_clip.w = canvas_w;
     root_clip.h = canvas_h;
 
-    for( root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
         /* Don't render unplaced orphan interface groups (CS2 auto-mounts them for
          * property access, not display) — they would cover the gameframe. */
@@ -3416,12 +3444,11 @@ emit_debug_overlay_node(
     int32_t idx,
     struct UITreeEmitChromeFaces* faces)
 {
-    struct UITreeComponent const* c = &tree->components[idx];
     struct UITreeEmitDesc desc;
     struct UITreeHostRequest req;
 
-    assert(!c->freed);
-    assert(c->type == UIELEM_BUILTIN_DEBUG_OVERLAY);
+    assert(!UITree_CompFreed(tree, idx));
+    assert(UITree_CompType(tree, idx) == UIELEM_BUILTIN_DEBUG_OVERLAY);
 
     memset(&desc, 0, sizeof(desc));
     req.kind = UITREE_HOST_GET_DEBUG_OVERLAY;
@@ -3432,8 +3459,8 @@ emit_debug_overlay_node(
 
     desc.kind = UITREE_EMIT_DEBUG_OVERLAY;
     desc.node_index = idx;
-    desc.component_id = c->component_id;
-    struct UITreeDebugOverlayConfig const* overlay = UITree_DebugOverlay(c);
+    desc.component_id = UITree_CompComponentId(tree, idx);
+    struct UITreeDebugOverlayConfig const* overlay = UITree_DebugOverlay(tree, idx);
     assert(faces);
     faces->font_id[TORIRS_CHROME_FONT_SMALL] = overlay->font_id_small;
     faces->font_id[TORIRS_CHROME_FONT_MENU] = overlay->font_id_menu;
@@ -3549,7 +3576,7 @@ emit_plugin_canvas_pass(
 
             if( node < 0 || (uint32_t)node >= tree->component_count )
                 continue;
-            type = tree->components[node].type;
+            type = UITree_CompType(tree, node);
             if( type != UIELEM_BUILTIN_MINIMENU && type != UIELEM_BUILTIN_HOVERTEXT &&
                 type != UIELEM_BUILTIN_CROSS )
                 continue;
@@ -3606,7 +3633,7 @@ emit_is_in_entity_overlay(struct UITree const* tree, int32_t idx)
             return 1;
         if( (uint32_t)idx >= tree->component_count )
             return 0;
-        idx = tree->components[idx].parent;
+        idx = UITree_CompParent(tree, idx);
     }
     return 0;
 }
@@ -4030,7 +4057,7 @@ emit_overlay_insert_index(
                 debug = i;
             if( node >= 0 && (uint32_t)node < tree->component_count )
             {
-                enum UITreeComponentType const type = tree->components[node].type;
+                enum UITreeComponentType const type = UITree_CompType(tree, node);
                 if( type == UIELEM_BUILTIN_MINIMENU ||
                     type == UIELEM_BUILTIN_HOVERTEXT ||
                     type == UIELEM_BUILTIN_CROSS )
@@ -4263,7 +4290,7 @@ uitree_node_subtree_paints_art(
     int depth,
     uint32_t* visited)
 {
-    struct UITreeComponent const* component;
+    int component;
     struct UITreeNativeGate gate;
 
     assert(tree);
@@ -4277,14 +4304,14 @@ uitree_node_subtree_paints_art(
     /* A malformed parent/child cycle is a tree bug, not a reason to hang. */
     if( depth > (int)tree->component_count )
         return false;
-    component = &tree->components[node_index];
-    gate = UITree_NodeNativeGate(component, hovered_component_id, host);
+    component = node_index;
+    gate = UITree_NodeNativeGate(tree, component, hovered_component_id, host);
     /* The OWN half of what `presented` folds in: the gate carries freed,
      * screen, projection, the widget API's hide and the id test, and the
      * display fence adds the script's own hide and an unmounted group.
      * @see UITree_NodeOrAncestorDisplayHiddenEx.
      */
-    if( !gate.visible || component->behavior.hide || component->mount_hidden )
+    if( !gate.visible || UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) )
         return false;
     /* Only the kind is read: the composed text is dropped right away. */
     scratch_text->len = 0;
@@ -4296,9 +4323,9 @@ uitree_node_subtree_paints_art(
     /* Children through the reachable-children sidecar: the hidden ones are
      * never entered. Re-read per step; a host callback can append. */
     { int32_t vis_count; (void)UITree_VisibleChildren(tree, node_index, &vis_count); }
-    for( int32_t vi = 0; vi < tree->components[node_index].visible_child_count; vi++ )
+    for( int32_t vi = 0; vi < UITree_CompVisibleChildCount(tree, node_index); vi++ )
         if( uitree_node_subtree_paints_art(
-                tree, host, tree->components[node_index].visible_children[vi],
+                tree, host, UITree_CompVisibleChildren(tree, node_index)[vi],
                 hovered_component_id, scratch_text, scratch, depth + 1, visited) )
             return true;
     return false;

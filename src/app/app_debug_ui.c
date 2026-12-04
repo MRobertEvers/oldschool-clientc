@@ -614,7 +614,7 @@ app_xpdrop_debug_tick(struct App* app)
     {
         int32_t const uni = UITree_FindByComponentId(app->tree, APP_XPDROP_COM(0));
         struct UITreeRuntimeScriptHook const* t =
-            uni >= 0 ? &UITree_Hooks(&app->tree->components[uni])->on_timer : NULL;
+            uni >= 0 ? &UITree_Hooks(app->tree, uni)->on_timer : NULL;
         n += snprintf(
             line + n,
             sizeof(line) - (size_t)n,
@@ -648,10 +648,10 @@ app_xpdrop_debug_tick(struct App* app)
         int hid = 1;
         if( idx >= 0 )
         {
-            for( int32_t c = app->tree->components[idx].first_child; c >= 0;
-                 c = app->tree->components[c].next_sibling )
+            for( int32_t c = UITree_CompFirstChild(app->tree, idx); c >= 0;
+                 c = UITree_CompNextSibling(app->tree, c) )
                 kids++;
-            timer = UITree_Hooks(&app->tree->components[idx])->on_timer.script_id;
+            timer = UITree_Hooks(app->tree, idx)->on_timer.script_id;
             hid = UITree_ComponentOrAncestorHidden(app->tree, com) ? 1 : 0;
         }
         n += snprintf(
@@ -662,7 +662,7 @@ app_xpdrop_debug_tick(struct App* app)
             idx < 0 ? "gone" : (hid ? "hid" : "vis"),
             kids,
             timer,
-            idx >= 0 ? app->tree->components[idx].behavior.hide : -1);
+            idx >= 0 ? UITree_CompHide(app->tree, idx) : -1);
         if( n >= (int)sizeof(line) )
             break;
     }

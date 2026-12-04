@@ -4,9 +4,9 @@
  * widgetTreeDump.ts format (interface editor parity diffing). */
 
 static int
-dump_widget_type(struct UITreeComponent const* c)
+dump_widget_type(struct UITree const* tree, int c)
 {
-    switch( c->type )
+    switch( UITree_CompType(tree, c) )
     {
     case UIELEM_RS_LAYER:
         return 0;
@@ -25,14 +25,14 @@ dump_widget_type(struct UITreeComponent const* c)
     case UIELEM_RS_INV_TEXT:
         return 8;
     default:
-        return -(int)c->type;
+        return -(int)UITree_CompType(tree, c);
     }
 }
 
 static char const*
-dump_kind(struct UITreeComponent const* c)
+dump_kind(struct UITree const* tree, int c)
 {
-    switch( c->type )
+    switch( UITree_CompType(tree, c) )
     {
     case UIELEM_RS_LAYER:
         return "layer";
@@ -49,20 +49,20 @@ dump_kind(struct UITreeComponent const* c)
     case UIELEM_RS_LINE:
         return "line";
     default:
-        return UITree_ComponentTypeStr(c->type);
+        return UITree_ComponentTypeStr(UITree_CompType(tree, c));
     }
 }
 
 static int
-dump_file_id(struct UITreeComponent const* c)
+dump_file_id(struct UITree const* tree, int c)
 {
-    return c->dynamic ? -1 : (c->component_id & 0xFFFF);
+    return UITree_CompDynamic(tree, c) ? -1 : (UITree_CompComponentId(tree, c) & 0xFFFF);
 }
 
 static int
-dump_index(struct UITreeComponent const* c)
+dump_index(struct UITree const* tree, int c)
 {
-    return c->dynamic ? c->dynamic_child_index : (c->component_id & 0xFFFF);
+    return UITree_CompDynamic(tree, c) ? UITree_CompDynamicChildIndex(tree, c) : (UITree_CompComponentId(tree, c) & 0xFFFF);
 }
 
 struct DumpChildRef
@@ -91,9 +91,9 @@ MainDump_NodeHidden(
 {
     while( idx >= 0 )
     {
-        if( tree->components[idx].behavior.hide )
+        if( UITree_CompHide(tree, idx) )
             return 1;
-        idx = tree->components[idx].parent;
+        idx = UITree_CompParent(tree, idx);
     }
     return 0;
 }
@@ -105,66 +105,65 @@ dump_tree_node(
     int depth)
 {
     struct UITree const* tree = app->tree;
-    struct UITreeComponent const* c = &tree->components[idx];
-    char const* kind = dump_kind(c);
+    char const* kind = dump_kind(tree, idx);
     int i;
 
     for( i = 0; i < depth; i++ )
         TORIRS_REPORT("  ");
     TORIRS_REPORT(
         "[%d] kind=%s widget_type=%d trans=%d fill_mode=0 user_id=0x%08x (%d<<16|%d) %s",
-        dump_index(c),
+        dump_index(tree, idx),
         kind,
-        dump_widget_type(c),
-        c->trans,
-        (unsigned)c->component_id,
-        (c->component_id >> 16) & 0xFFFF,
-        c->component_id & 0xFFFF,
-        c->dynamic ? "dynamic" : "static");
+        dump_widget_type(tree, idx),
+        UITree_CompTrans(tree, idx),
+        (unsigned)UITree_CompComponentId(tree, idx),
+        (UITree_CompComponentId(tree, idx) >> 16) & 0xFFFF,
+        UITree_CompComponentId(tree, idx) & 0xFFFF,
+        UITree_CompDynamic(tree, idx) ? "dynamic" : "static");
 
-    if( c->type == UIELEM_RS_GRAPHIC )
+    if( UITree_CompType(tree, idx) == UIELEM_RS_GRAPHIC )
         TORIRS_REPORT(
             " graphic=%d",
-            UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, c->u.rs_graphic.scene_id));
-    else if( c->type == UIELEM_RS_TEXT )
+            UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, UITree_CompRsGraphic(tree, idx)->scene_id));
+    else if( UITree_CompType(tree, idx) == UIELEM_RS_TEXT )
         TORIRS_REPORT(
             " font=%d color=0x%x text=\"%s\"",
-            c->u.rs_text.font_id,
-            (unsigned)c->u.rs_text.color,
-            c->u.rs_text.text ? c->u.rs_text.text : "");
-    else if( c->type == UIELEM_RS_LINE )
+            UITree_CompRsText(tree, idx)->font_id,
+            (unsigned)UITree_CompRsText(tree, idx)->color,
+            UITree_CompRsText(tree, idx)->text ? UITree_CompRsText(tree, idx)->text : "");
+    else if( UITree_CompType(tree, idx) == UIELEM_RS_LINE )
         TORIRS_REPORT(
             " color=0x%x width=%d dir=%d",
-            (unsigned)c->u.rs_line.color,
-            c->u.rs_line.line_width,
-            c->u.rs_line.horizontal ? 1 : 0);
+            (unsigned)UITree_CompRsLine(tree, idx)->color,
+            UITree_CompRsLine(tree, idx)->line_width,
+            UITree_CompRsLine(tree, idx)->horizontal ? 1 : 0);
 
-    if( c->type != UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_LAYER )
         TORIRS_REPORT(
             " abs=%d,%d %dx%d hidden=%d ownhide=%d",
-            c->position.abs_x,
-            c->position.abs_y,
-            c->position.abs_w,
-            c->position.abs_h,
+            UITree_CompAbsX(tree, idx),
+            UITree_CompAbsY(tree, idx),
+            UITree_CompAbsW(tree, idx),
+            UITree_CompAbsH(tree, idx),
             MainDump_NodeHidden(tree, idx),
-            c->behavior.hide);
+            UITree_CompHide(tree, idx));
     TORIRS_REPORT("\n");
 
     {
         struct DumpChildRef refs[512];
         int count = 0;
-        int32_t child = c->first_child;
+        int32_t child = UITree_CompFirstChild(tree, idx);
         while( child >= 0 && count < 512 )
         {
-            struct UITreeComponent const* cc = &tree->components[child];
-            if( !cc->freed )
+            int cc = child;
+            if( !UITree_CompFreed(tree, cc) )
             {
                 refs[count].idx = child;
-                refs[count].file_id = dump_file_id(cc);
-                refs[count].child_index = cc->dynamic ? cc->dynamic_child_index : 0;
+                refs[count].file_id = dump_file_id(tree, cc);
+                refs[count].child_index = UITree_CompDynamic(tree, cc) ? UITree_CompDynamicChildIndex(tree, cc) : 0;
                 count++;
             }
-            child = cc->next_sibling;
+            child = UITree_CompNextSibling(tree, cc);
         }
         qsort(refs, (size_t)count, sizeof(refs[0]), dump_child_cmp);
         for( i = 0; i < count; i++ )
@@ -187,12 +186,11 @@ MainDump_Hooks(struct App* app)
     /* tree-walk-exempt: TORIRS_DUMP_HOOKS debug dump */
     for( i = 0; i < app->tree->component_count; i++ )
     {
-        struct UITreeComponent* c = &app->tree->components[i];
         struct UITreeRuntimeHooks const* hooks;
         int h;
-        if( c->freed )
+        if( UITree_CompFreed(app->tree, i) )
             continue;
-        hooks = UITree_Hooks(c);
+        hooks = UITree_Hooks(app->tree, i);
         for( h = 0; h < UITree_HooksSlotCount(); h++ )
         {
             struct UITreeRuntimeScriptHook const* slot = UITree_HooksSlotAtConst(hooks, h);
@@ -200,9 +198,9 @@ MainDump_Hooks(struct App* app)
                 continue;
             TORIRS_REPORT(
                 "HOOKDUMP com=0x%08x (%d|%d) %s script=%d argc=%d\n",
-                c->component_id,
-                (c->component_id >> 16) & 0xFFFF,
-                c->component_id & 0xFFFF,
+                UITree_CompComponentId(app->tree, i),
+                (UITree_CompComponentId(app->tree, i) >> 16) & 0xFFFF,
+                UITree_CompComponentId(app->tree, i) & 0xFFFF,
                 UITree_HooksSlotName(h),
                 slot->script_id,
                 slot->argc);
@@ -222,18 +220,17 @@ dump_tree_group_in(
     int32_t first,
     int group_id)
 {
-    for( int32_t i = first; i >= 0; i = app->tree->components[i].next_sibling )
+    for( int32_t i = first; i >= 0; i = UITree_CompNextSibling(app->tree, i) )
     {
-        struct UITreeComponent const* c = &app->tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(app->tree, i) )
             continue;
-        if( c->component_id >= 0 )
+        if( UITree_CompComponentId(app->tree, i) >= 0 )
         {
-            if( ((c->component_id >> 16) & 0xFFFF) == group_id )
+            if( ((UITree_CompComponentId(app->tree, i) >> 16) & 0xFFFF) == group_id )
                 dump_tree_node(app, i, 0);
             continue;
         }
-        dump_tree_group_in(app, c->first_child, group_id);
+        dump_tree_group_in(app, UITree_CompFirstChild(app->tree, i), group_id);
     }
 }
 
@@ -265,23 +262,22 @@ MainDump_Roots(struct App* app)
     int n = 0;
     if( !app->tree )
         return;
-    for( int32_t i = app->tree->root_index; i >= 0; i = app->tree->components[i].next_sibling )
+    for( int32_t i = app->tree->root_index; i >= 0; i = UITree_CompNextSibling(app->tree, i) )
     {
-        struct UITreeComponent const* c = &app->tree->components[i];
         int children = 0;
-        for( int32_t k = c->first_child; k >= 0; k = app->tree->components[k].next_sibling )
+        for( int32_t k = UITree_CompFirstChild(app->tree, i); k >= 0; k = UITree_CompNextSibling(app->tree, k) )
             children++;
         TORIRS_LOG(
             "ROOT[%d] index=%d type=%d com=0x%08x (%d|%d) hide=%d children=%d%s\n",
             n++,
             (int)i,
-            (int)c->type,
-            (unsigned)c->component_id,
-            (c->component_id >> 16) & 0xFFFF,
-            c->component_id & 0xFFFF,
-            c->behavior.hide,
+            (int)UITree_CompType(app->tree, i),
+            (unsigned)UITree_CompComponentId(app->tree, i),
+            (UITree_CompComponentId(app->tree, i) >> 16) & 0xFFFF,
+            UITree_CompComponentId(app->tree, i) & 0xFFFF,
+            UITree_CompHide(app->tree, i),
             children,
-            c->freed ? " freed" : "");
+            UITree_CompFreed(app->tree, i) ? " freed" : "");
     }
 }
 

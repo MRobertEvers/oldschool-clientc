@@ -46,20 +46,20 @@ test_emit_icons(void)
     gfx.height = 32;
     gfx.u.rs_graphic.scene_id = 7; /* SETGRAPHIC chrome; item overlay wins */
     int32_t gi = UITree_Push(tree, -1, &gfx);
-    tree->components[gi].item_id = 4151;
-    tree->components[gi].item_count = 1;
-    tree->components[gi].item_scene_id = 42;
-    tree->components[gi].item_atlas_index = 0;
+    UITree_CompSetItemId(tree, gi, 4151);
+    UITree_CompSetItemCount(tree, gi, 1);
+    UITree_CompSetItemSceneId(tree, gi, 42);
+    UITree_CompSetItemAtlasIndex(tree, gi, 0);
 
     /* RS_INV grid: slot 1 at col1/row0 with per-slot offsets. */
     int32_t grid = UITree_TestPushXy(tree, -1, UIELEM_RS_INV, 901, 200, 0, 100, 100);
-    tree->components[grid].u.rs_inv.inv_source_id = 1;
-    tree->components[grid].u.rs_inv.cols = 4;
-    tree->components[grid].u.rs_inv.rows = 7;
-    tree->components[grid].u.rs_inv.margin_x = 0;
-    tree->components[grid].u.rs_inv.margin_y = 0;
+    UITree_CompRsInvMut(tree, grid)->inv_source_id = 1;
+    UITree_CompRsInvMut(tree, grid)->cols = 4;
+    UITree_CompRsInvMut(tree, grid)->rows = 7;
+    UITree_CompRsInvMut(tree, grid)->margin_x = 0;
+    UITree_CompRsInvMut(tree, grid)->margin_y = 0;
     {
-        struct UITreeInvSlots* slots = UITree_InvSlotsMut(&tree->components[grid]);
+        struct UITreeInvSlots* slots = UITree_InvSlotsMut(tree, grid);
         slots->offset_x[1] = 5;
         slots->offset_y[1] = 3;
         for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX; i++ )
@@ -142,7 +142,7 @@ test_emit_stack_count_zero(void)
     spec.width = 36;
     spec.height = 32;
     int32_t idx = UITree_Push(tree, -1, &spec);
-    tree->components[idx].dynamic = 1;
+    UITree_CompSetDynamic(tree, idx, 1);
 
     TEST_ASSERT(
         UITree_ApplyObject(tree, 950, /*obj_id=*/5323 /* strawberry seed */, /*count=*/0,
@@ -207,7 +207,7 @@ test_emit_stack_count_placeholder(void)
     spec.width = 36;
     spec.height = 32;
     int32_t idx = UITree_Push(tree, -1, &spec);
-    tree->components[idx].dynamic = 1;
+    UITree_CompSetDynamic(tree, idx, 1);
 
     TEST_ASSERT(UITree_ApplyObject(tree, 951, /*obj_id=*/14730, /*count=*/0,
                                    /*scene_id=*/7, /*atlas_index=*/0, /*num_mode=*/0),

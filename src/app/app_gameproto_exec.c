@@ -224,16 +224,15 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
     UITREE_SCAN_METER(ctx->tree);
     for( uint32_t i = 0; i < ctx->tree->component_count; i++ )
     {
-        struct UITreeComponent const* node = &ctx->tree->components[i];
         struct UITreeRuntimeScriptHook hook;
-        if( node->freed || node->component_id < 0 )
+        if( UITree_CompFreed(ctx->tree, i) || UITree_CompComponentId(ctx->tree, i) < 0 )
             continue;
-        hook = UITree_Hooks(node)->on_dialog_abort;
+        hook = UITree_Hooks(ctx->tree, i)->on_dialog_abort;
         if( hook.script_id <= 0 )
             continue;
-        if( UITree_ComponentOrAncestorHidden(ctx->tree, node->component_id) )
+        if( UITree_ComponentOrAncestorHidden(ctx->tree, UITree_CompComponentId(ctx->tree, i)) )
             continue;
-        RS_CS2_DispatchHook(&app->host, node->component_id, &hook);
+        RS_CS2_DispatchHook(&app->host, UITree_CompComponentId(ctx->tree, i), &hook);
     }
     RedrawRequest_Raise(&app->redraw_request);
 }

@@ -75,7 +75,6 @@ UITree_MeasureRightChromeStripWidth(struct UITree const* tree)
     UITREE_SCAN_METER(tree);
     for( i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
         int right;
         int w;
 
@@ -86,14 +85,14 @@ UITree_MeasureRightChromeStripWidth(struct UITree const* tree)
          * nothing in the tree is a full-height right-docked fixed-width box, so
          * paying for the ancestor walk on every component — 7,142 of them in a
          * logged-in frame — was most of this function. */
-        w = c->position.abs_w;
-        if( w <= 0 || c->position.abs_x <= 0 || c->position.width_mode != 0 ||
-            c->position.height_mode != 1 || c->position.x_mode != 2 )
+        w = UITree_CompAbsW(tree, i);
+        if( w <= 0 || UITree_CompAbsX(tree, i) <= 0 || UITree_CompWidthMode(tree, i) != 0 ||
+            UITree_CompHeightMode(tree, i) != 1 || UITree_CompXMode(tree, i) != 2 )
             continue;
         /* Near full canvas height: the strip, not a minimap orb or tab icon. */
-        if( c->position.abs_h < canvas_h - 2 )
+        if( UITree_CompAbsH(tree, i) < canvas_h - 2 )
             continue;
-        right = c->position.abs_x + w;
+        right = UITree_CompAbsX(tree, i) + w;
         if( right != canvas_w )
             continue;
         /* A wider candidate cannot lose to the ancestor walk, so only ask the
@@ -188,17 +187,16 @@ UITree_MeasureLaneFrameCoreWidth(struct UITree const* tree)
     UITREE_SCAN_METER(tree);
     for( i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
-        struct UITreeComponent const* p;
+        int p;
 
         /* A block with a size of its own -- not one that follows whatever it
          * is put in, which by construction can never overflow. */
-        if( c->freed || c->position.width_mode != 0 || c->position.abs_w <= 0 )
+        if( UITree_CompFreed(tree, i) || UITree_CompWidthMode(tree, i) != 0 || UITree_CompAbsW(tree, i) <= 0 )
             continue;
-        if( c->parent < 0 || (uint32_t)c->parent >= tree->component_count )
+        if( UITree_CompParent(tree, i) < 0 || (uint32_t)UITree_CompParent(tree, i) >= tree->component_count )
             continue;
-        p = &tree->components[c->parent];
-        if( c->position.abs_w <= p->position.abs_w )
+        p = UITree_CompParent(tree, i);
+        if( UITree_CompAbsW(tree, i) <= UITree_CompAbsW(tree, p) )
             continue;
         /*
          * The parent must be the CARVED AREA: full-canvas height, docked on
@@ -208,19 +206,19 @@ UITree_MeasureLaneFrameCoreWidth(struct UITree const* tree)
          * parked inside the 42-column popout strip is the shape this would
          * otherwise measure, and it is not short of anything.
          */
-        if( p->position.width_mode != 1 || p->position.height_mode != 1 )
+        if( UITree_CompWidthMode(tree, p) != 1 || UITree_CompHeightMode(tree, p) != 1 )
             continue;
-        if( p->position.abs_x != 0 || p->position.abs_w != canvas_w - strip )
+        if( UITree_CompAbsX(tree, p) != 0 || UITree_CompAbsW(tree, p) != canvas_w - strip )
             continue;
-        if( p->position.abs_h < canvas_h - 2 )
+        if( UITree_CompAbsH(tree, p) < canvas_h - 2 )
             continue;
-        if( c->position.abs_w <= best )
+        if( UITree_CompAbsW(tree, i) <= best )
             continue;
         /* Ancestors too, for the reason the strip scan gives: a speculatively
          * baked panel keeps live-looking boxes under a hidden root. */
         if( UITree_ComponentHiddenOrOrphaned(tree, (int32_t)i) )
             continue;
-        best = c->position.abs_w;
+        best = UITree_CompAbsW(tree, i);
     }
 
     memo_tree = tree;

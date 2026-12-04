@@ -87,7 +87,7 @@ DriveUi_Component(struct App* app, char const* symbol, int sub, int* out_compone
         idx = UITree_FindChildBySubid(app->tree, idx, component_id, sub);
     if( idx < 0 )
         return DRIVE_NOT_VISIBLE;
-    *out_component_id = app->tree->components[idx].component_id;
+    *out_component_id = UITree_CompComponentId(app->tree, idx);
     return DRIVE_OK;
 }
 
@@ -120,7 +120,7 @@ drive_ui_model_pose(
     int sub,
     struct DriveUiModelPose* out)
 {
-    struct UITreeComponent const* c;
+    int c;
     int component_id;
     int32_t idx;
 
@@ -138,17 +138,17 @@ drive_ui_model_pose(
         idx = UITree_FindChildBySubid(app->tree, idx, component_id, sub);
     if( idx < 0 )
         return DRIVE_NOT_VISIBLE;
-    c = &app->tree->components[idx];
-    if( c->type != UIELEM_RS_MODEL )
+    c = idx;
+    if( UITree_CompType(app->tree, c) != UIELEM_RS_MODEL )
         return DRIVE_REFUSED;
-    out->component_id = c->component_id;
-    out->model = c->u.rs_model.gamecache_model_id;
-    out->xan = c->u.rs_model.xan;
-    out->yan = c->u.rs_model.yan;
-    out->zan = c->u.rs_model.zan;
-    out->zoom = c->u.rs_model.zoom;
-    out->rotate_x_speed = c->u.rs_model.rotate_x_speed;
-    out->rotate_y_speed = c->u.rs_model.rotate_y_speed;
+    out->component_id = UITree_CompComponentId(app->tree, c);
+    out->model = UITree_CompRsModel(app->tree, c)->gamecache_model_id;
+    out->xan = UITree_CompRsModel(app->tree, c)->xan;
+    out->yan = UITree_CompRsModel(app->tree, c)->yan;
+    out->zan = UITree_CompRsModel(app->tree, c)->zan;
+    out->zoom = UITree_CompRsModel(app->tree, c)->zoom;
+    out->rotate_x_speed = UITree_CompRsModel(app->tree, c)->rotate_x_speed;
+    out->rotate_y_speed = UITree_CompRsModel(app->tree, c)->rotate_y_speed;
     return DRIVE_OK;
 }
 

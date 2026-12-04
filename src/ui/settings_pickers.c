@@ -137,7 +137,7 @@ settings_colour_place(
 {
     int width;
     int32_t idx;
-    struct UITreeComponent const* anchor = NULL;
+    int anchor = -1;
     struct UIPopupPlacement placement;
 
     assert(pickers);
@@ -145,7 +145,7 @@ settings_colour_place(
     width = ToriRSChrome_Px(chrome, 230);
     idx = tree && component_id >= 0 ? UITree_FindByComponentId(tree, component_id) : -1;
     if( idx >= 0 )
-        anchor = &tree->components[idx];
+        anchor = idx;
 
     /* Two thirds: the colour picker's axis popup drops BELOW the panel, so it
      * needs room under itself as well as for itself. */
@@ -153,9 +153,9 @@ settings_colour_place(
         UITREE_LAYOUT_ROOT_W,
         UITREE_LAYOUT_ROOT_H,
         width,
-        anchor != NULL,
-        anchor ? anchor->position.abs_x : 0,
-        anchor ? anchor->position.abs_y : 0,
+        (anchor >= 0),
+        anchor >= 0 ? UITree_CompAbsX(tree, anchor) : 0,
+        anchor >= 0 ? UITree_CompAbsY(tree, anchor) : 0,
         ToriRSChrome_Px(chrome, 8),
         2,
         3);
@@ -411,7 +411,7 @@ settings_number_place(
 {
     int width;
     int32_t idx;
-    struct UITreeComponent const* anchor = NULL;
+    int anchor = -1;
     struct UIPopupPlacement placement;
 
     assert(pickers);
@@ -419,7 +419,7 @@ settings_number_place(
     width = ToriRSChrome_Px(chrome, 200);
     idx = tree && component_id >= 0 ? UITree_FindByComponentId(tree, component_id) : -1;
     if( idx >= 0 )
-        anchor = &tree->components[idx];
+        anchor = idx;
 
     /* Three quarters, not two thirds: a number entry has no axis popup under
      * it, so it may sit lower than the colour picker. */
@@ -427,9 +427,9 @@ settings_number_place(
         UITREE_LAYOUT_ROOT_W,
         UITREE_LAYOUT_ROOT_H,
         width,
-        anchor != NULL,
-        anchor ? anchor->position.abs_x : 0,
-        anchor ? anchor->position.abs_y : 0,
+        (anchor >= 0),
+        anchor >= 0 ? UITree_CompAbsX(tree, anchor) : 0,
+        anchor >= 0 ? UITree_CompAbsY(tree, anchor) : 0,
         ToriRSChrome_Px(chrome, 8),
         3,
         4);

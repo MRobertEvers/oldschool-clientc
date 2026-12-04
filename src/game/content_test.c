@@ -308,11 +308,10 @@ static void state_json(struct App* app, struct ToriRSServerEmbed* embed, char* o
         /* tree-walk-exempt: content-test harness, not the client */
         for( uint32_t i = 0; app->tree && i < app->tree->component_count; ++i )
         {
-            struct UITreeComponent const* c = &app->tree->components[i];
-            if( c->freed || !c->plugin_owner || !c->plugin_key )
+            if( UITree_CompFreed(app->tree, i) || !UITree_CompPluginOwner(app->tree, i) || !UITree_CompPluginKey(app->tree, i) )
                 continue;
             for( int k = 0; k < 4; ++k )
-                if( strcmp(c->plugin_key, orb_keys[k]) == 0 && !UITree_NodeOrAncestorDisplayHidden(app->tree, (int32_t)i) )
+                if( strcmp(UITree_CompPluginKey(app->tree, i), orb_keys[k]) == 0 && !UITree_NodeOrAncestorDisplayHidden(app->tree, (int32_t)i) )
                     ++visible_orbs;
         }
         int move_lx, move_lz, move_height, look_lx, look_lz, look_height;
@@ -457,11 +456,11 @@ static void widget_json(struct App* app, const char* name, int sub, char* out, s
         int x=0,y=0,w=0,h=0,hidden=1;
         if( idx >= 0 )
         {
-            UITree_LayoutGetBounds(&app->tree->components[idx].position, &x, &y, &w, &h);
-            hidden = app->tree->components[idx].behavior.hide;
+            UITree_LayoutGetBounds(app->tree, idx, &x, &y, &w, &h);
+            hidden = UITree_CompHide(app->tree, idx);
         }
         snprintf(result, sizeof(result), "{\"ok\":true,\"exists\":%s,\"index\":%d,\"x\":%d,\"y\":%d,\"w\":%d,\"h\":%d,\"hidden\":%d,\"trans\":%d}",
-                 idx >= 0 ? "true" : "false", idx,x,y,w,h,hidden, idx >= 0 ? app->tree->components[idx].trans : 0);
+                 idx >= 0 ? "true" : "false", idx,x,y,w,h,hidden, idx >= 0 ? UITree_CompTrans(app->tree, idx) : 0);
     snprintf(out, capacity, "%s", result);
 }
 
@@ -836,7 +835,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
                      * positional {component_id, op} puts the op index inside
                      * the ref and leaves op_index 0. @see rs_cs2_trigger_op_push. */
                     app->host.trigger_op[slot].component_id =
-                        app->tree->components[idx].component_id;
+                        UITree_CompComponentId(app->tree, idx);
                     app->host.trigger_op[slot].ref = UITree_RefAt(app->tree, idx);
                     app->host.trigger_op[slot].op_index = op;
                     app->packet_runner.frame_settle_pending = 1;
@@ -848,7 +847,7 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
             {
                 int idx = widget(app, name, -1);
                 if( idx < 0 ) error("resume widget missing");
-                else { app->host.resume_pausebutton_component_id = app->tree->components[idx].component_id; app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
+                else { app->host.resume_pausebutton_component_id = UITree_CompComponentId(app->tree, idx); app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }
             }
             else if( !strcmp(g_content_test.command, "close") )
             { app->host.close_modal_requested = true; app->packet_runner.frame_settle_pending = 1; g_content_test.publish_pending = 1; }

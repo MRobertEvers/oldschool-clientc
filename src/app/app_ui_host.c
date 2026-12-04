@@ -45,7 +45,7 @@ app_displayable_component_node(
         return -1;
     idx = UITree_FindByComponentId(app->tree, component_id);
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count ||
-        app->tree->components[idx].freed || UITree_NodeOrAncestorDisplayHidden(app->tree, idx) )
+        UITree_CompFreed(app->tree, idx) || UITree_NodeOrAncestorDisplayHidden(app->tree, idx) )
         return -1;
     return idx;
 }
@@ -57,14 +57,14 @@ app_intent_targets_live(
 {
     if( intent->has_node_identity )
     {
-        struct UITreeComponent const* node;
+        int node;
         if( !app || !app->tree || intent->node_index < 0 ||
             (uint32_t)intent->node_index >= app->tree->component_count )
             return 0;
-        node = &app->tree->components[intent->node_index];
-        if( node->freed || intent->node_incarnation == 0 ||
-            node->incarnation != intent->node_incarnation ||
-            (intent->component_id >= 0 && node->component_id != intent->component_id) ||
+        node = intent->node_index;
+        if( UITree_CompFreed(app->tree, node) || intent->node_incarnation == 0 ||
+            UITree_CompIncarnation(app->tree, node) != intent->node_incarnation ||
+            (intent->component_id >= 0 && UITree_CompComponentId(app->tree, node) != intent->component_id) ||
             UITree_NodeOrAncestorDisplayHidden(app->tree, intent->node_index) )
             return 0;
     }
@@ -73,14 +73,14 @@ app_intent_targets_live(
     /* -1 is the ordinary "no drop target" carried by onDrag. */
     if( intent->has_drag_target && intent->drag_target_id >= 0 && intent->has_drag_target_identity )
     {
-        struct UITreeComponent const* target;
+        int target;
         if( !app || !app->tree || intent->drag_target_node_index < 0 ||
             (uint32_t)intent->drag_target_node_index >= app->tree->component_count )
             return 0;
-        target = &app->tree->components[intent->drag_target_node_index];
-        if( target->freed || intent->drag_target_node_incarnation == 0 ||
-            target->incarnation != intent->drag_target_node_incarnation ||
-            target->component_id != intent->drag_target_id ||
+        target = intent->drag_target_node_index;
+        if( UITree_CompFreed(app->tree, target) || intent->drag_target_node_incarnation == 0 ||
+            UITree_CompIncarnation(app->tree, target) != intent->drag_target_node_incarnation ||
+            UITree_CompComponentId(app->tree, target) != intent->drag_target_id ||
             UITree_NodeOrAncestorDisplayHidden(app->tree, intent->drag_target_node_index) )
             return 0;
     }

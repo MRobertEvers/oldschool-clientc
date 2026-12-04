@@ -56,13 +56,12 @@ app_bind_configured_overlays(struct App* app)
     UITREE_SCAN_METER(app->tree);
     for( uint32_t i = 0; i < app->tree->component_count; i++ )
     {
-        struct UITreeComponent const* node = &app->tree->components[i];
-        if( node->freed )
+        if( UITree_CompFreed(app->tree, i) )
             continue;
-        if( node->type == UIELEM_BUILTIN_MINIMENU )
-            minimenu_font_id = node->u.minimenu.font_id;
-        else if( node->type == UIELEM_BUILTIN_HOVERTEXT )
-            app->hover_text.font_id = node->u.hovertext.font_id;
+        if( UITree_CompType(app->tree, i) == UIELEM_BUILTIN_MINIMENU )
+            minimenu_font_id = UITree_CompMinimenu(app->tree, i)->font_id;
+        else if( UITree_CompType(app->tree, i) == UIELEM_BUILTIN_HOVERTEXT )
+            app->hover_text.font_id = UITree_CompHovertext(app->tree, i)->font_id;
     }
     /* Every view's menu draws in the tree's face. */
     for( int view = 0; view < app->world_views.split.view_count; view++ )

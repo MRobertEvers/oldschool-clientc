@@ -25,13 +25,13 @@ test_scroll_hit(void)
 
     /* Scrollable layer: viewport 100x100 at origin, content 400 tall. */
     int32_t layer = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, TUID(3), 0, 0, 100, 100);
-    tree->components[layer].u.rs_layer.scroll_height = 400;
+    UITree_CompRsLayerMut(tree, layer)->scroll_height = 400;
 
     /* Interactive + hoverable button at content y=250 (below the viewport
      * until the layer scrolls down). */
     int32_t button = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, TUID(7), 10, 250, 60, 30);
-    tree->components[button].behavior.button_type = 1;
-    tree->components[button].behavior.over_color = 0xFFFFFF;
+    UITree_CompSetButtonType(tree, button, 1);
+    UITree_CompSetOverColor(tree, button, 0xFFFFFF);
 
     UITree_TestResolve(tree);
 
@@ -41,7 +41,7 @@ test_scroll_hit(void)
         "button not hit before scroll");
 
     /* Scroll down 200: button now drawn at y = 250 - 200 = 50..80. */
-    tree->components[layer].scroll_y = 200;
+    UITree_CompSetScrollY(tree, layer, 200);
 
     int32_t hit = UITree_HitTestInteractive(tree, &host, 20, 60);
     TEST_ASSERT(hit == button, "button hit at drawn position after scroll");
@@ -63,9 +63,9 @@ test_scroll_hit(void)
     /* A child scrolled fully out of the viewport must not be hit: place a
      * second button near the top of the content space. */
     int32_t above = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, TUID(8), 10, 10, 60, 30);
-    tree->components[above].behavior.button_type = 1;
+    UITree_CompSetButtonType(tree, above, 1);
     UITree_TestResolve(tree);
-    tree->components[layer].scroll_y = 200; /* re-assert after resolve */
+    UITree_CompSetScrollY(tree, layer, 200); /* re-assert after resolve */
     /* Drawn y would be 10 - 200 = -190: off-screen above the clip. */
     int32_t above_hit = UITree_HitTestInteractive(tree, &host, 20, 20);
     TEST_ASSERT(above_hit != above, "child scrolled out of viewport not hit");
@@ -79,7 +79,7 @@ test_scroll_hit(void)
     {
         struct UITreeScrollbarHitInfo sb;
         struct UITreeScrollbarHitInfo stale_down;
-        int const before_hidden = tree->components[layer].scroll_y;
+        int const before_hidden = UITree_CompScrollY(tree, layer);
         TEST_ASSERT(
             UITree_FindScrollbarAt(tree, &host, 108, 55, &sb) &&
                 sb.kind == UITREE_SCROLLBAR_V_GRIP,
@@ -102,7 +102,7 @@ test_scroll_hit(void)
          * they must honor that gate explicitly. Also reject a hit latched while
          * visible: a frame can replace the layer during an active arrow/grip
          * hold, before the interaction code consumes its saved hit record. */
-        tree->components[layer].widget_hidden = 1;
+        UITree_CompSetWidgetHidden(tree, layer, 1);
         TEST_ASSERT(
             !UITree_FindScrollbarAt(tree, &host, 108, 90, &sb),
             "a widget-hidden IF1 layer exposes no synthetic scrollbar hitbox");
@@ -112,20 +112,20 @@ test_scroll_hit(void)
                 UITREE_SCROLLBAR_ACTION_ARROW_STEP, 0),
             "a stale scrollbar hit cannot mutate a hidden layer");
         TEST_ASSERT(
-            tree->components[layer].scroll_y == before_hidden,
+            UITree_CompScrollY(tree, layer) == before_hidden,
             "hidden IF1 scrollbar leaves its native scroll offset unchanged");
 
         /* A rebuild can reuse the same id and array index. The saved hit still
          * belongs to the former occupant and must not scroll the replacement. */
-        tree->components[layer].widget_hidden = 0;
-        tree->components[layer].incarnation++;
+        UITree_CompSetWidgetHidden(tree, layer, 0);
+        UITree_CompSetIncarnation(tree, layer, UITree_CompIncarnation(tree, layer) + 1);
         TEST_ASSERT(
             !UITree_ScrollbarHandle(
                 tree, &stale_down, 108, 90,
                 UITREE_SCROLLBAR_ACTION_ARROW_STEP, 0),
             "a stale scrollbar capture cannot transfer to a recycled layer slot");
         TEST_ASSERT(
-            tree->components[layer].scroll_y == before_hidden,
+            UITree_CompScrollY(tree, layer) == before_hidden,
             "recycled layer keeps its native scroll offset");
 
         /* The release edge is no longer `held`. If the layer disappears on
@@ -146,7 +146,7 @@ test_scroll_hit(void)
             UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
             TEST_ASSERT(interact.sb_arrow_held, "visible scrollbar owns its press");
 
-            tree->components[layer].widget_hidden = 1;
+            UITree_CompSetWidgetHidden(tree, layer, 1);
             LibToriRS_Input_Begin(input, 20);
             LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, 108, 8);
             LibToriRS_Input_End(input);
@@ -156,7 +156,7 @@ test_scroll_hit(void)
                 "hidden scrollbar release is fenced from plugin regions");
             TEST_ASSERT(!out.left_click_miss, "hidden scrollbar release cannot reach world");
         }
-        tree->components[layer].widget_hidden = 0;
+        UITree_CompSetWidgetHidden(tree, layer, 0);
     }
 
     /* A raw offset can become out of range when the viewport is resized before
@@ -168,10 +168,10 @@ test_scroll_hit(void)
             UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, TUID(9), 10, 350, 60, 30);
         struct UITreeScrollbarHitInfo sb;
 
-        tree->components[bottom].behavior.button_type = 1;
-        tree->components[bottom].behavior.over_color = 0xFFFFFF;
+        UITree_CompSetButtonType(tree, bottom, 1);
+        UITree_CompSetOverColor(tree, bottom, 0xFFFFFF);
         UITree_TestResolve(tree);
-        tree->components[layer].scroll_y = 999;
+        UITree_CompSetScrollY(tree, layer, 999);
         TEST_ASSERT(
             UITree_HitTestInteractive(tree, &host, 20, 60) == bottom,
             "hit testing clamps the same out-of-range offset as emit");
@@ -185,7 +185,7 @@ test_scroll_hit(void)
             "scrollbar grip hit math uses the effective clamped offset");
         TEST_ASSERT(
             UITree_ApplyScrollPos(tree, TUID(3), 0, 999) &&
-                tree->components[layer].scroll_y == 300,
+                UITree_CompScrollY(tree, layer) == 300,
             "typed scroll publication stores a canonical offset");
     }
 
@@ -213,14 +213,14 @@ test_wheel_stops_at_interface(void)
     pane = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, TUID(20), 10, 10, 100, 100);
     child = UITree_TestPushXy(
         tree, pane, UIELEM_RS_RECT, TUID(21), 35, 35, 20, 20);
-    hooks = UITree_HooksMut(&tree->components[pane]);
+    hooks = UITree_HooksMut(tree, pane);
     hooks->on_scroll_wheel.script_id = 1234;
-    UITree_HooksMut(&tree->components[child])->on_scroll_wheel.script_id = 1235;
+    UITree_HooksMut(tree, child)->on_scroll_wheel.script_id = 1235;
     UITree_SyncHookMembership(tree, pane);
     UITree_SyncHookMembership(tree, child);
     UITree_TestResolve(tree);
     UITree_LayoutGetBounds(
-        &tree->components[child].position,
+        tree, child,
         &child_x,
         &child_y,
         &child_w,
@@ -259,7 +259,7 @@ test_wheel_stops_at_interface(void)
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, native, &host, input, 0, &out);
         TEST_ASSERT(
-            native->components[layer].scroll_y == UITREE_SCROLLBAR_WHEEL_STEP &&
+            UITree_CompScrollY(native, layer) == UITREE_SCROLLBAR_WHEEL_STEP &&
                 out.wheel_consumed,
             "a native scrollable layer acquires wheel input");
         UITree_Free(native);
@@ -276,20 +276,20 @@ test_wheel_stops_at_interface(void)
         struct UITree* mounted = UITree_New(8);
         int32_t outer =
             UITree_TestPushXy(mounted, -1, UIELEM_RS_LAYER, outer_uid, 0, 0, 300, 160);
-        mounted->components[outer].u.rs_layer.scroll_height = 300;
+        UITree_CompRsLayerMut(mounted, outer)->scroll_height = 300;
         int32_t mount_host =
             UITree_TestPushXy(mounted, outer, UIELEM_RS_LAYER, host_uid, 20, 110, 140, 100);
-        mounted->components[mount_host].u.rs_layer.scroll_height = 180;
+        UITree_CompRsLayerMut(mounted, mount_host)->scroll_height = 180;
         int32_t mounted_root = UITree_TestPushXy(
             mounted, -1, UIELEM_RS_LAYER, mounted_root_uid, 0, 0, 100, 80);
         int32_t native_pane =
             UITree_TestPushXy(mounted, mounted_root, UIELEM_RS_LAYER, pane_uid, 10, 10, 60, 50);
-        mounted->components[native_pane].u.rs_layer.scroll_height = 140;
+        UITree_CompRsLayerMut(mounted, native_pane)->scroll_height = 140;
         (void)UITree_InterfaceParentSet(mounted, host_uid, 561, 0);
         UITree_Reparent(mounted, mounted_root, mount_host);
         UITree_TestResolve(mounted);
-        mounted->components[outer].scroll_y = 40;
-        mounted->components[mount_host].scroll_y = 29;
+        UITree_CompSetScrollY(mounted, outer, 40);
+        UITree_CompSetScrollY(mounted, mount_host, 29);
 
         input = LibToriRS_Input_Init(&input_storage, 0);
         UIInteraction_Init(&interact);
@@ -300,10 +300,10 @@ test_wheel_stops_at_interface(void)
         UITree_InteractFrame(&interact, mounted, &host, input, 0, &out);
 
         TEST_ASSERT(
-            mounted->components[native_pane].scroll_y == UITREE_SCROLLBAR_WHEEL_STEP,
+            UITree_CompScrollY(mounted, native_pane) == UITREE_SCROLLBAR_WHEEL_STEP,
             "native wheel targets mounted pane at drawn outer-scrolled position");
         TEST_ASSERT(
-            mounted->components[outer].scroll_y == 40,
+            UITree_CompScrollY(mounted, outer) == 40,
             "mounted pane wins over outer scroller at the same wheel point");
         TEST_ASSERT(out.wheel_consumed, "mounted native pane consumes world wheel gesture");
         UITree_Free(mounted);

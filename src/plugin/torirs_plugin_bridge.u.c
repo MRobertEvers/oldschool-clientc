@@ -6063,15 +6063,15 @@ app_plugin_click_node(struct App* app, int32_t node, int op)
 
     if( node < 0 || (uint32_t)node >= app->tree->component_count )
         return 0;
-    if( app->tree->components[node].freed )
+    if( UITree_CompFreed(app->tree, node) )
         return 0;
 
     memset(&pick, 0, sizeof(pick));
     pick.kind = UI_MINIMENU_PICK_UI;
-    pick.id = app->tree->components[node].component_id;
+    pick.id = UITree_CompComponentId(app->tree, node);
     pick.has_node_identity = 1;
     pick.node_index = node;
-    pick.node_incarnation = app->tree->components[node].incarnation;
+    pick.node_incarnation = UITree_CompIncarnation(app->tree, node);
     /*
      * The frame plugin's own suppression is not a fence. Cache/script hiding
      * and any rebuild during menu interception remain hard lifetime fences.
@@ -6111,7 +6111,7 @@ app_plugin_click_node(struct App* app, int32_t node, int op)
      * number is the whole of what the component offers and buttonType is not
      * part of the vocabulary.
      */
-    button_type = app->tree->components[node].behavior.button_type;
+    button_type = UITree_CompButtonType(app->tree, node);
     action = op >= 1 ? REVCONFIG_MINIMENU_IF_BUTTON
                      : RS_Minimenu_IfButtonActionForType(button_type);
 
@@ -6599,18 +6599,18 @@ static int
 app_plugin_node_rect(
     struct App* app, int32_t node, int* out_x, int* out_y, int* out_w, int* out_h)
 {
-    struct UITreeComponent const* c;
+    int c;
 
     assert(app);
     if( !app->tree || node < 0 || (uint32_t)node >= app->tree->component_count )
         return 0;
-    c = &app->tree->components[node];
+    c = node;
     /* Unresolved or zero-sized is not a rectangle. A modal region that has
      * never been laid out answers nothing rather than answering (0,0,0,0),
      * which a caller would centre things on. */
-    if( c->freed || !c->position.layout_resolved )
+    if( UITree_CompFreed(app->tree, c) || !UITree_CompLayoutResolved(app->tree, c) )
         return 0;
-    if( c->position.abs_w <= 0 || c->position.abs_h <= 0 )
+    if( UITree_CompAbsW(app->tree, c) <= 0 || UITree_CompAbsH(app->tree, c) <= 0 )
         return 0;
     return UITree_NodeDrawnBounds(
         app->tree, node, out_x, out_y, out_w, out_h);
@@ -6654,7 +6654,8 @@ app_plugin_slot_node_cached(struct App* app, int slot)
 {
     assert(app);
     assert(app->tree);
-    assert(slot >= 0 && slot < TORIRS_HOST_SURFACE_PLACEABLE_COUNT);
+    assert(slot >= 0);
+    assert(slot < TORIRS_HOST_SURFACE_PLACEABLE_COUNT);
 
     if( !PluginFrameBinding_SlotNodesCurrent(&app->plugin_frame_binding, app->tree->generation) )
     {
@@ -6973,14 +6974,14 @@ app_plugin_node_stone_tabno(struct App* app, int32_t idx)
 }
 
 static int
-app_plugin_node_tabno(struct UITreeComponent const* c)
+app_plugin_node_tabno(struct UITree const* tree, int c)
 {
-    assert(c);
-    if( c->type == UIELEM_BUILTIN_SIDEBAR )
-        return c->u.sidebar.componentno >= 0 ? c->u.sidebar.tabno : -1;
-    if( c->slot_tag != UITREE_SLOT_SIDE_MODAL || !c->frame_member_plus1 )
+    assert(c >= 0);
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_SIDEBAR )
+        return UITree_CompSidebar(tree, c)->componentno >= 0 ? UITree_CompSidebar(tree, c)->tabno : -1;
+    if( UITree_CompSlotTag(tree, c) != UITREE_SLOT_SIDE_MODAL || !UITree_CompFrameMemberPlus1(tree, c) )
         return -1;
-    return (int)c->frame_member_plus1 - 1;
+    return (int)UITree_CompFrameMemberPlus1(tree, c) - 1;
 }
 
 /*
@@ -7039,7 +7040,7 @@ static uint32_t
 app_plugin_widget_facets(struct App* app, int32_t idx)
 {
     struct PluginFacetIds const* ids;
-    struct UITreeComponent const* c;
+    int c;
     uint32_t facets = 0;
     int tabno;
 
@@ -7050,7 +7051,7 @@ app_plugin_widget_facets(struct App* app, int32_t idx)
 
     app_plugin_facet_ids(app);
     ids = PluginFrameBinding_FacetIds(&app->plugin_frame_binding);
-    c = &app->tree->components[idx];
+    c = idx;
 
     /* A fact about the SCREEN, so it is reported on everything: a plugin's
      * own decoration has to fold away with the HUD it is drawn over. A lane
@@ -7061,7 +7062,7 @@ app_plugin_widget_facets(struct App* app, int32_t idx)
 
     /* The panel a tab opens, or the stone that opens it: a plugin dressing
      * either one is asking about the same tab. */
-    tabno = app_plugin_node_tabno(c);
+    tabno = app_plugin_node_tabno(app->tree, c);
     if( tabno < 0 )
         tabno = app_plugin_node_stone_tabno(app, idx);
     if( tabno >= 0 )
@@ -7075,14 +7076,14 @@ app_plugin_widget_facets(struct App* app, int32_t idx)
             facets |= TORIRS_WIDGET_FACET_FLASHING;
     }
 
-    if( c->type == UIELEM_BUILTIN_MINIMAP || c->type == UIELEM_BUILTIN_COMPASS )
+    if( UITree_CompType(app->tree, c) == UIELEM_BUILTIN_MINIMAP || UITree_CompType(app->tree, c) == UIELEM_BUILTIN_COMPASS )
     {
         /* Through the host and not RS_MinimapPermissions, deliberately: the
          * engine's minimap and compass gate their own paint on exactly these
          * requests, so the facet and the pixels cannot disagree. */
         struct UITreeHostRequest req;
         memset(&req, 0, sizeof(req));
-        req.kind = c->type == UIELEM_BUILTIN_MINIMAP ? UITREE_HOST_GET_MINIMAP_HIDDEN
+        req.kind = UITree_CompType(app->tree, c) == UIELEM_BUILTIN_MINIMAP ? UITREE_HOST_GET_MINIMAP_HIDDEN
                                                      : UITREE_HOST_GET_COMPASS_HIDDEN;
         if( !UITree_Host(&app->ui_host, &req) )
             facets |= TORIRS_WIDGET_FACET_DRAWN;
@@ -7210,17 +7211,16 @@ app_plugin_varp_values(void* user, int32_t const** out)
 static int
 app_widget_rl_id(struct UITree const* tree, int32_t idx)
 {
-    struct UITreeComponent const* c = &tree->components[idx];
-    if( c->dynamic && c->parent >= 0 )
-        return tree->components[c->parent].component_id;
-    return c->component_id;
+    if( UITree_CompDynamic(tree, idx) && UITree_CompParent(tree, idx) >= 0 )
+        return UITree_CompComponentId(tree, UITree_CompParent(tree, idx));
+    return UITree_CompComponentId(tree, idx);
 }
 
 /* net.runelite.api.widgets.WidgetType for a node, -1 for a client-built one. */
 static int
-app_widget_rl_type(struct UITreeComponent const* c)
+app_widget_rl_type(struct UITree const* tree, int c)
 {
-    switch( c->type )
+    switch( UITree_CompType(tree, c) )
     {
     case UIELEM_RS_LAYER: return 0;
     case UIELEM_RS_INV: return 2;
@@ -7239,36 +7239,35 @@ static void
 app_widget_detail(struct App* app, int32_t idx, struct ToriRS_WidgetDetail* d)
 {
     struct UITree* tree = app->tree;
-    struct UITreeComponent const* c = &tree->components[idx];
     uint32_t const declared = d->struct_size;
 
     memset(d, 0, sizeof(*d));
     d->struct_size = declared;
     d->id = app_widget_rl_id(tree, idx);
-    d->index = c->dynamic ? c->dynamic_child_index : -1;
-    d->type = app_widget_rl_type(c);
-    d->content_type = c->behavior.client_code;
-    d->item_id = c->item_id >= 0 ? c->item_id : -1;
-    d->item_quantity = c->item_id >= 0 ? c->item_count : 0;
+    d->index = UITree_CompDynamic(tree, idx) ? UITree_CompDynamicChildIndex(tree, idx) : -1;
+    d->type = app_widget_rl_type(tree, idx);
+    d->content_type = UITree_CompClientCode(tree, idx);
+    d->item_id = UITree_CompItemId(tree, idx) >= 0 ? UITree_CompItemId(tree, idx) : -1;
+    d->item_quantity = UITree_CompItemId(tree, idx) >= 0 ? UITree_CompItemCount(tree, idx) : 0;
     d->sprite_id = -1;
     d->model_id = -1;
     d->animation_id = -1;
     d->font_id = -1;
-    d->text_color = c->colour;
-    if( c->type == UIELEM_RS_GRAPHIC && c->item_id < 0 && c->u.rs_graphic.scene_id > 0 )
-        d->sprite_id = UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, c->u.rs_graphic.scene_id);
-    else if( c->type == UIELEM_BUILTIN_SPRITE && c->u.sprite.scene_id > 0 )
-        d->sprite_id = UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, c->u.sprite.scene_id);
-    if( c->type == UIELEM_RS_MODEL )
+    d->text_color = UITree_CompColour(tree, idx);
+    if( UITree_CompType(tree, idx) == UIELEM_RS_GRAPHIC && UITree_CompItemId(tree, idx) < 0 && UITree_CompRsGraphic(tree, idx)->scene_id > 0 )
+        d->sprite_id = UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, UITree_CompRsGraphic(tree, idx)->scene_id);
+    else if( UITree_CompType(tree, idx) == UIELEM_BUILTIN_SPRITE && UITree_CompSprite(tree, idx)->scene_id > 0 )
+        d->sprite_id = UITreeSceneBridge_SpriteCacheIdForScene(&app->bridge, UITree_CompSprite(tree, idx)->scene_id);
+    if( UITree_CompType(tree, idx) == UIELEM_RS_MODEL )
     {
-        d->model_id = c->u.rs_model.gamecache_model_id;
-        d->animation_id = c->u.rs_model.anim_seq_id;
+        d->model_id = UITree_CompRsModel(tree, idx)->gamecache_model_id;
+        d->animation_id = UITree_CompRsModel(tree, idx)->anim_seq_id;
         d->model_type = d->model_id >= 0 ? 1 : 0;
     }
     /* What IF_SETNPCHEAD / IF_SETPLAYERHEAD / IF_SETOBJECT / IF_SETMODEL bound,
      * as RuneLite's WidgetModelType names it. */
     {
-        int const head = UIIfModels_HeadIndex(&app->if_models, c->component_id);
+        int const head = UIIfModels_HeadIndex(&app->if_models, UITree_CompComponentId(tree, idx));
         if( head >= 0 )
         {
             struct UIIfHead const* h = &app->if_models.heads[head];
@@ -7278,26 +7277,26 @@ app_widget_detail(struct App* app, int32_t idx, struct ToriRS_WidgetDetail* d)
             else if( h->kind == UI_IFHEAD_MODEL ) { d->model_type = 1; d->model_id = h->npc_id; }
         }
     }
-    if( c->type == UIELEM_RS_TEXT )
+    if( UITree_CompType(tree, idx) == UIELEM_RS_TEXT )
     {
-        d->text_color = c->u.rs_text.color;
+        d->text_color = UITree_CompRsText(tree, idx)->color;
         /* A cache font's scene id IS its cache id (UITreeSceneBridge_EnsureFont);
          * the chrome's own faces live in the reserved band above it. */
-        if( c->u.rs_text.font_id >= 0 && c->u.rs_text.font_id < 0x40000000 )
-            d->font_id = c->u.rs_text.font_id;
+        if( UITree_CompRsText(tree, idx)->font_id >= 0 && UITree_CompRsText(tree, idx)->font_id < 0x40000000 )
+            d->font_id = UITree_CompRsText(tree, idx)->font_id;
     }
-    else if( c->type == UIELEM_RS_RECT )
-        d->text_color = c->u.rs_rect.color;
+    else if( UITree_CompType(tree, idx) == UIELEM_RS_RECT )
+        d->text_color = UITree_CompRsRect(tree, idx)->color;
     {
-        char const* text = c->type == UIELEM_RS_TEXT ? c->u.rs_text.text : NULL;
+        char const* text = UITree_CompType(tree, idx) == UIELEM_RS_TEXT ? UITree_CompRsText(tree, idx)->text : NULL;
         if( !text )
-            text = c->data_text;
+            text = UITree_CompDataText(tree, idx);
         snprintf(d->text, sizeof(d->text), "%s", text ? text : "");
     }
     {
         struct UITreeMenuView view;
         struct UITreeMenuView const* opts = &view;
-        UITree_MenuOptionsView(tree, c, &view);
+        UITree_MenuOptionsView(tree, idx, &view);
         snprintf(d->name, sizeof(d->name), "%s", opts->option.text);
         for( int i = 0; i < TORIRS_WIDGET_DETAIL_ACTIONS && i < UITREE_MENU_OPTION_SLOTS; i++ )
         {
@@ -7308,33 +7307,33 @@ app_widget_detail(struct App* app, int32_t idx, struct ToriRS_WidgetDetail* d)
     }
     d->hidden = UITree_NodeOrAncestorDisplayHidden(tree, idx) ||
                 !UITree_NodeNativeVisible(tree, &app->ui_host, idx, app->interact.published_hover_com_id);
-    d->self_hidden = c->behavior.hide != 0;
+    d->self_hidden = UITree_CompHide(tree, idx) != 0;
     UITree_EnsureLayoutFor(tree, idx);
     {
         int x = 0, y = 0, w = 0, h = 0;
         UITree_NodeDrawnBounds(tree, idx, &x, &y, &w, &h);
         d->x = x; d->y = y; d->width = w; d->height = h;
     }
-    d->original_x = c->position.x;
-    d->original_y = c->position.y;
-    d->original_width = c->position.width;
-    d->original_height = c->position.height;
-    d->relative_x = c->position.abs_x;
-    d->relative_y = c->position.abs_y;
-    if( c->parent >= 0 )
+    d->original_x = UITree_CompX(tree, idx);
+    d->original_y = UITree_CompY(tree, idx);
+    d->original_width = UITree_CompWidth(tree, idx);
+    d->original_height = UITree_CompHeight(tree, idx);
+    d->relative_x = UITree_CompAbsX(tree, idx);
+    d->relative_y = UITree_CompAbsY(tree, idx);
+    if( UITree_CompParent(tree, idx) >= 0 )
     {
-        d->relative_x -= tree->components[c->parent].position.abs_x;
-        d->relative_y -= tree->components[c->parent].position.abs_y;
+        d->relative_x -= UITree_CompAbsX(tree, UITree_CompParent(tree, idx));
+        d->relative_y -= UITree_CompAbsY(tree, UITree_CompParent(tree, idx));
     }
-    d->scroll_x = c->scroll_x;
-    d->scroll_y = c->scroll_y;
-    if( c->type == UIELEM_RS_LAYER )
+    d->scroll_x = UITree_CompScrollX(tree, idx);
+    d->scroll_y = UITree_CompScrollY(tree, idx);
+    if( UITree_CompType(tree, idx) == UIELEM_RS_LAYER )
     {
-        d->scroll_width = c->u.rs_layer.scroll_width;
-        d->scroll_height = c->u.rs_layer.scroll_height;
+        d->scroll_width = UITree_CompRsLayer(tree, idx)->scroll_width;
+        d->scroll_height = UITree_CompRsLayer(tree, idx)->scroll_height;
     }
-    d->opacity = c->trans;
-    d->parent_id = c->parent >= 0 ? app_widget_rl_id(tree, c->parent) : -1;
+    d->opacity = UITree_CompTrans(tree, idx);
+    d->parent_id = UITree_CompParent(tree, idx) >= 0 ? app_widget_rl_id(tree, UITree_CompParent(tree, idx)) : -1;
 }
 
 enum AppWidgetChildList
@@ -7347,17 +7346,15 @@ enum AppWidgetChildList
 static bool
 app_widget_child_in(struct UITree const* tree, int32_t parent, int32_t child, enum AppWidgetChildList which)
 {
-    struct UITreeComponent const* c = &tree->components[child];
-    struct UITreeComponent const* p = &tree->components[parent];
-    if( c->freed || c->plugin_owner )
+    if( UITree_CompFreed(tree, child) || UITree_CompPluginOwner(tree, child) )
         return false;
     if( which == APP_WIDGET_CHILDREN_DYNAMIC )
-        return c->dynamic != 0;
-    if( c->dynamic )
+        return UITree_CompDynamic(tree, child) != 0;
+    if( UITree_CompDynamic(tree, child) )
         return false;
     /* A root of ANOTHER interface hanging here is a mount: nested. */
-    bool const nested = c->component_id >= 0 && p->component_id >= 0 &&
-                        (c->component_id >> 16) != (p->component_id >> 16);
+    bool const nested = UITree_CompComponentId(tree, child) >= 0 && UITree_CompComponentId(tree, parent) >= 0 &&
+                        (UITree_CompComponentId(tree, child) >> 16) != (UITree_CompComponentId(tree, parent) >> 16);
     return which == APP_WIDGET_CHILDREN_NESTED ? nested : !nested;
 }
 
@@ -7404,8 +7401,8 @@ app_widget_child_list(
             ToriMem_Alloc(ToriMem_Plugins(), APP_WIDGET_CHILD_SORT_MAX * sizeof(*g_widget_child_sort));
         assert(g_widget_child_sort);
     }
-    for( int32_t child = tree->components[idx].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, idx); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
         if( !app_widget_child_in(tree, idx, child, which) )
             continue;
@@ -7413,7 +7410,7 @@ app_widget_child_list(
         {
             if( n < APP_WIDGET_CHILD_SORT_MAX )
             {
-                g_widget_child_sort[n].key = tree->components[child].dynamic_child_index;
+                g_widget_child_sort[n].key = UITree_CompDynamicChildIndex(tree, child);
                 g_widget_child_sort[n].node = child;
             }
             else
@@ -7438,8 +7435,8 @@ app_widget_child_list(
          * first child that did not fit; restart it whole so the order is one
          * order and not two. */
         *r->count = 0;
-        for( int32_t child = tree->components[idx].first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, idx); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             if( !app_widget_child_in(tree, idx, child, which) )
                 continue;
@@ -7513,26 +7510,26 @@ app_widget_transmit_listener(int component_id, int script_id, int const* int_arg
 }
 
 static enum ToriRS_ContractResult
-app_widget_listener(struct App* app, struct UITreeComponent const* c, struct PluginWidgetRequest* r)
+app_widget_listener(struct App* app, struct UITree const* tree, int c, struct PluginWidgetRequest* r)
 {
     int slot = -2;
     assert(app);
-    if( !c->plugin_owner && c->component_id >= 0 && strcmp(r->name, "onInvTransmit") == 0 )
+    if( !UITree_CompPluginOwner(tree, c) && UITree_CompComponentId(tree, c) >= 0 && strcmp(r->name, "onInvTransmit") == 0 )
     {
         for( int i = 0; i < app->host.inv_transmit_hook_count; i++ )
         {
             struct RS_CS2InvTransmitHook const* h = &app->host.inv_transmit_hooks[i];
-            if( h->component_id == c->component_id && h->script_id > 0 )
+            if( h->component_id == UITree_CompComponentId(tree, c) && h->script_id > 0 )
                 return app_widget_transmit_listener(h->component_id, h->script_id, h->int_args, h->int_arg_count,
                                                     h->str_arg_mask, h->str_arg_count, h->str_args, r);
         }
     }
-    if( !c->plugin_owner && c->component_id >= 0 && strcmp(r->name, "onVarTransmit") == 0 )
+    if( !UITree_CompPluginOwner(tree, c) && UITree_CompComponentId(tree, c) >= 0 && strcmp(r->name, "onVarTransmit") == 0 )
     {
         for( int i = 0; i < app->host.var_transmit_hook_count; i++ )
         {
             struct RS_CS2VarTransmitHook const* h = &app->host.var_transmit_hooks[i];
-            if( h->component_id == c->component_id && h->script_id > 0 )
+            if( h->component_id == UITree_CompComponentId(tree, c) && h->script_id > 0 )
                 return app_widget_transmit_listener(h->component_id, h->script_id, h->int_args, h->int_arg_count,
                                                     h->str_arg_mask, h->str_arg_count, h->str_args, r);
         }
@@ -7545,10 +7542,10 @@ app_widget_listener(struct App* app, struct UITreeComponent const* c, struct Plu
         }
     if( slot == -2 )
         return TORIRS_CONTRACT_INVALID_ARGUMENT;
-    if( slot < 0 || c->plugin_owner )
+    if( slot < 0 || UITree_CompPluginOwner(tree, c) )
         return TORIRS_CONTRACT_UNAVAILABLE;
     struct UITreeRuntimeScriptHook const* hook =
-        (struct UITreeRuntimeScriptHook const*)((char const*)UITree_Hooks(c) + slot);
+        (struct UITreeRuntimeScriptHook const*)((char const*)UITree_Hooks(tree, c) + slot);
     if( !UITree_HookIsSet(hook) )
         return TORIRS_CONTRACT_UNAVAILABLE;
     *r->count = (size_t)hook->argc + 1;
@@ -7708,7 +7705,7 @@ app_plugin_widget_items_pump(struct App* app)
     for( int i = g_widget_item_pending_count - 1; i >= 0; i-- )
     {
         int32_t const idx = UITree_ResolveRef(app->tree, g_widget_item_pending[i].ref);
-        bool done = idx < 0 || app->tree->components[idx].item_id != g_widget_item_pending[i].obj_id;
+        bool done = idx < 0 || UITree_CompItemId(app->tree, idx) != g_widget_item_pending[i].obj_id;
         if( !done )
         {
             int const scene = UITreeSceneBridge_EnsureObjIcon(
@@ -7834,11 +7831,10 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
                 overlay->static_type!=RS_OVERLAY_TYPE_COORD || overlay->slot!=0 ) continue;
             int32_t idx=UITree_FindByComponentId(tree,overlay->component_id);
             if( idx<0 ) continue;
-            for( int child=tree->components[idx].first_child;child>=0;child=tree->components[child].next_sibling )
+            for( int child=UITree_CompFirstChild(tree, idx);child>=0;child=UITree_CompNextSibling(tree, child) )
             {
-                struct UITreeComponent const* c=&tree->components[child];
-                if( c->freed || c->type!=UIELEM_RS_TEXT || c->position.width_mode!=1 ||
-                    c->position.width!=108 ) continue;
+                if( UITree_CompFreed(tree, child) || UITree_CompType(tree, child)!=UIELEM_RS_TEXT || UITree_CompWidthMode(tree, child)!=1 ||
+                    UITree_CompWidth(tree, child)!=108 ) continue;
                 if( *r->count<r->capacity ) r->refs[*r->count]=app_widget_ref(tree,child);
                 ++*r->count;
             }
@@ -7894,15 +7890,14 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         .index=(int32_t)r->ref.opaque[1] - 1, .incarnation=r->ref.opaque[2]};
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 ) return TORIRS_CONTRACT_STALE_REFERENCE;
-    struct UITreeComponent const* c = &tree->components[idx];
-    if( r->kind >= PLUGIN_WIDGET_POSITION && c->plugin_owner && c->plugin_owner != owner )
+    if( r->kind >= PLUGIN_WIDGET_POSITION && UITree_CompPluginOwner(tree, idx) && UITree_CompPluginOwner(tree, idx) != owner )
         return TORIRS_CONTRACT_NATIVE_BLOCKED;
     switch( r->kind )
     {
     case PLUGIN_WIDGET_SET_ON_OP:
         /* Native widgets keep their native operations; only owned controls
          * take a plugin operation. */
-        if( c->plugin_owner!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx)!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetOperation(tree,ref,owner,r->registration,r->op,r->name) ) return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_VISIBLE:
@@ -7952,10 +7947,10 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         return TORIRS_CONTRACT_OK;
     }
     case PLUGIN_WIDGET_PARENT:
-        *r->refs=app_widget_ref(tree,c->parent);
+        *r->refs=app_widget_ref(tree,UITree_CompParent(tree, idx));
         return r->refs->opaque[2] ? TORIRS_CONTRACT_OK : TORIRS_CONTRACT_UNAVAILABLE;
     case PLUGIN_WIDGET_PROJECTION_HEIGHT:
-        if( tree->entity_overlay_index<0 || c->parent!=tree->entity_overlay_index || c->type!=UIELEM_RS_LAYER ) return TORIRS_CONTRACT_UNSUPPORTED_LAYOUT;
+        if( tree->entity_overlay_index<0 || UITree_CompParent(tree, idx)!=tree->entity_overlay_index || UITree_CompType(tree, idx)!=UIELEM_RS_LAYER ) return TORIRS_CONTRACT_UNSUPPORTED_LAYOUT;
         if( !UITree_WidgetSetProjectionHeight(tree,ref,owner,r->a) ) return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_TEXT_OUTLINE:
@@ -7965,9 +7960,9 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         if( !UITree_WidgetSetHidden(tree,ref,owner,r->a!=0) ) return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_CHILDREN:
-        for( int32_t child = c->first_child; child >= 0; child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, idx); child >= 0; child = UITree_CompNextSibling(tree, child) )
         {
-            if( tree->components[child].freed ) continue;
+            if( UITree_CompFreed(tree, child) ) continue;
             if( *r->count < r->capacity ) r->refs[*r->count] = app_widget_ref(tree, child);
             ++*r->count;
         }
@@ -7978,11 +7973,11 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_LOCAL_BOUNDS:
         UITree_EnsureLayoutFor(tree, idx);
-        *r->bounds = (struct ToriRS_WidgetBounds){c->position.abs_x,c->position.abs_y,c->position.abs_w,c->position.abs_h};
-        if( c->parent >= 0 )
+        *r->bounds = (struct ToriRS_WidgetBounds){UITree_CompAbsX(tree, idx),UITree_CompAbsY(tree, idx),UITree_CompAbsW(tree, idx),UITree_CompAbsH(tree, idx)};
+        if( UITree_CompParent(tree, idx) >= 0 )
         {
-            r->bounds->x -= tree->components[c->parent].position.abs_x;
-            r->bounds->y -= tree->components[c->parent].position.abs_y;
+            r->bounds->x -= UITree_CompAbsX(tree, UITree_CompParent(tree, idx));
+            r->bounds->y -= UITree_CompAbsY(tree, UITree_CompParent(tree, idx));
         }
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_STATE:
@@ -8000,16 +7995,16 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         UITree_NodeDrawnBounds(tree, idx, &state->bounds.x, &state->bounds.y,
                                &state->bounds.width, &state->bounds.height);
         state->local = (struct ToriRS_WidgetBounds){
-            c->position.abs_x, c->position.abs_y, c->position.abs_w, c->position.abs_h};
-        if( c->parent >= 0 )
+            UITree_CompAbsX(tree, idx), UITree_CompAbsY(tree, idx), UITree_CompAbsW(tree, idx), UITree_CompAbsH(tree, idx)};
+        if( UITree_CompParent(tree, idx) >= 0 )
         {
-            state->local.x -= tree->components[c->parent].position.abs_x;
-            state->local.y -= tree->components[c->parent].position.abs_y;
+            state->local.x -= UITree_CompAbsX(tree, UITree_CompParent(tree, idx));
+            state->local.y -= UITree_CompAbsY(tree, UITree_CompParent(tree, idx));
         }
         state->presented = !display_hidden &&
             UITree_NodeNativeVisible(tree, &app->ui_host, idx, app->interact.published_hover_com_id);
-        state->own_hidden = c->behavior.hide != 0;
-        state->native_hidden = c->native_hide != 0;
+        state->own_hidden = UITree_CompHide(tree, idx) != 0;
+        state->native_hidden = UITree_CompNativeHide(tree, idx) != 0;
         /* What the LANE offers here, which is not the same question as
          * `presented` above and must not fold in the plugin layer's own
          * hiding. A plugin that covers a native control and keeps its action
@@ -8020,10 +8015,10 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
          * says no, because that one means the game says the button is gone. */
         state->input_present = UITree_NodeNativeInputPresent(tree, &app->ui_host, idx) &&
             !UITree_NodeOrAncestorDisplayHiddenEx(tree, idx, 1);
-        if( c->type == UIELEM_RS_GRAPHIC )
-        { scene_id = c->u.rs_graphic.scene_id; atlas_index = c->u.rs_graphic.atlas_index; }
-        else if( c->type == UIELEM_BUILTIN_SPRITE || c->type == UIELEM_BUILTIN_COMPASS )
-        { scene_id = c->u.sprite.scene_id; atlas_index = c->u.sprite.atlas_index; }
+        if( UITree_CompType(tree, idx) == UIELEM_RS_GRAPHIC )
+        { scene_id = UITree_CompRsGraphic(tree, idx)->scene_id; atlas_index = UITree_CompRsGraphic(tree, idx)->atlas_index; }
+        else if( UITree_CompType(tree, idx) == UIELEM_BUILTIN_SPRITE || UITree_CompType(tree, idx) == UIELEM_BUILTIN_COMPASS )
+        { scene_id = UITree_CompSprite(tree, idx)->scene_id; atlas_index = UITree_CompSprite(tree, idx)->atlas_index; }
         /* A CHANGE token and nothing else: art that differs gives a different
          * number, and no caller may read a scene id back out of it. */
         state->graphic_token =
@@ -8043,8 +8038,8 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
     }
     case PLUGIN_WIDGET_TEXT:
     {
-        if( c->type != UIELEM_RS_TEXT ) return TORIRS_CONTRACT_UNAVAILABLE;
-        char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
+        if( UITree_CompType(tree, idx) != UIELEM_RS_TEXT ) return TORIRS_CONTRACT_UNAVAILABLE;
+        char const* text = UITree_CompRsText(tree, idx)->text ? UITree_CompRsText(tree, idx)->text : "";
         *r->count = strlen(text) + 1;
         if( r->capacity ) snprintf(r->text, r->capacity, "%s", text);
         return *r->count > r->capacity ? TORIRS_CONTRACT_BUDGET_EXCEEDED : TORIRS_CONTRACT_OK;
@@ -8057,7 +8052,7 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         r->model->kind = TORIRS_WIDGET_MODEL_NONE;
         r->model->id = -1;
         {
-            int const i = UIIfModels_HeadIndex(&app->if_models, c->component_id);
+            int const i = UIIfModels_HeadIndex(&app->if_models, UITree_CompComponentId(tree, idx));
             if( i >= 0 )
             {
                 struct UIIfHead const* head = &app->if_models.heads[i];
@@ -8103,31 +8098,31 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         break;
     }
     case PLUGIN_WIDGET_SET_RECT:
-        if( c->plugin_owner != owner || c->type != UIELEM_RS_RECT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner || UITree_CompType(tree, idx) != UIELEM_RS_RECT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         (void)UITree_SetColourAt(tree, idx, r->a);
         (void)UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_FILL, r->b);
         break;
     case PLUGIN_WIDGET_SET_MODEL:
     {
-        if( c->plugin_owner != owner || c->type != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner || UITree_CompType(tree, idx) != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         enum ToriRS_ContractResult const result = app_widget_set_model(app, ref, idx, r->a, r->b);
         RedrawRequest_Raise(&app->redraw_request);
         return result;
     }
     case PLUGIN_WIDGET_SET_MODEL_POSE:
-        if( c->plugin_owner != owner || c->type != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner || UITree_CompType(tree, idx) != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         (void)UITree_SetModelPoseAt(tree, idx, 0, 0, r->a, r->b, r->id, r->op);
         break;
     case PLUGIN_WIDGET_NATIVE_HIDDEN:
-        if( c->plugin_owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetNativeHidden(tree, ref, owner, r->a != 0) ) return TORIRS_CONTRACT_BUDGET_EXCEEDED;
         break;
     case PLUGIN_WIDGET_SCROLL_SIZE:
-        if( c->plugin_owner || c->type != UIELEM_RS_LAYER ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) || UITree_CompType(tree, idx) != UIELEM_RS_LAYER ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_SetScrollSizeAt(tree, idx, r->a, r->b) ) return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_SET_MODEL_ANIM:
-        if( c->plugin_owner != owner || c->type != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner || UITree_CompType(tree, idx) != UIELEM_RS_MODEL ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         (void)UITree_SetModelAnimationAt(tree, idx, r->a, 0, 0, 0);
         break;
     case PLUGIN_WIDGET_DETAIL:
@@ -8140,24 +8135,24 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
     case PLUGIN_WIDGET_NESTED_CHILDREN:
         return app_widget_child_list(app, idx, APP_WIDGET_CHILDREN_NESTED, r);
     case PLUGIN_WIDGET_LISTENER:
-        return app_widget_listener(app, c, r);
+        return app_widget_listener(app, tree, idx, r);
     case PLUGIN_WIDGET_NATIVE_TEXT:
-        if( c->plugin_owner || c->type!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) || UITree_CompType(tree, idx)!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetNativeText(tree,ref,owner,r->name) ) return TORIRS_CONTRACT_BUDGET_EXCEEDED;
         break;
     case PLUGIN_WIDGET_NATIVE_TEXT_COLOR:
-        if( c->plugin_owner || c->type!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) || UITree_CompType(tree, idx)!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetNativeTextColor(tree,ref,owner,r->a) ) return TORIRS_CONTRACT_BUDGET_EXCEEDED;
         break;
     case PLUGIN_WIDGET_SET_ITEM:
     {
-        if( !c->plugin_owner && (c->type==UIELEM_RS_GRAPHIC || c->type==UIELEM_CC_OBJ) )
+        if( !UITree_CompPluginOwner(tree, idx) && (UITree_CompType(tree, idx)==UIELEM_RS_GRAPHIC || UITree_CompType(tree, idx)==UIELEM_CC_OBJ) )
         {
             enum ToriRS_ContractResult const native=app_widget_set_native_item(app,ref,owner,r->a,r->b,r->id);
             RedrawRequest_Raise(&app->redraw_request);
             return native;
         }
-        if( c->plugin_owner!=owner || c->type!=UIELEM_RS_GRAPHIC ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx)!=owner || UITree_CompType(tree, idx)!=UIELEM_RS_GRAPHIC ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         enum ToriRS_ContractResult const result=app_widget_set_item(app,ref,idx,r->a,r->b,r->id);
         RedrawRequest_Raise(&app->redraw_request);
         return result;
@@ -8168,7 +8163,7 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
          * when it lands, as it does for a script's cc_setgraphic. */
         int const scene=UITreeSceneBridge_BindSprite(&app->bridge,r->a);
         if( scene<=0 ) return TORIRS_CONTRACT_UNAVAILABLE;
-        if( c->plugin_owner==owner && c->type==UIELEM_RS_GRAPHIC )
+        if( UITree_CompPluginOwner(tree, idx)==owner && UITree_CompType(tree, idx)==UIELEM_RS_GRAPHIC )
         {
             if( !UITree_SetGraphicAt(tree,idx,scene,0) ) return TORIRS_CONTRACT_FAILED;
             /* "The control's art at its size": an IF3 graphic scales its
@@ -8176,8 +8171,8 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
              * sprite on a 384x2 rule painted a band over everything under it). */
             (void)UITree_SetNativeIntAt(tree,idx,UITREE_NATIVE_IF3,1);
         }
-        else if( !c->plugin_owner &&
-                 (c->type==UIELEM_BUILTIN_SPRITE || c->type==UIELEM_RS_GRAPHIC || c->type==UIELEM_BUILTIN_COMPASS) )
+        else if( !UITree_CompPluginOwner(tree, idx) &&
+                 (UITree_CompType(tree, idx)==UIELEM_BUILTIN_SPRITE || UITree_CompType(tree, idx)==UIELEM_RS_GRAPHIC || UITree_CompType(tree, idx)==UIELEM_BUILTIN_COMPASS) )
         {
             if( !UITree_WidgetSetArt(tree,ref,owner,scene) ) return TORIRS_CONTRACT_FAILED;
         }
@@ -8188,12 +8183,12 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         /* r->id is a validated plugin image slot; the tree draws it at the
          * scene id the publish used (UITreeSceneBridge_PublishPluginImage:
          * UITREE_SCENE_PLUGIN_IMAGE_BASE + slot). */
-        if( c->plugin_owner==owner && c->type==UIELEM_RS_GRAPHIC )
+        if( UITree_CompPluginOwner(tree, idx)==owner && UITree_CompType(tree, idx)==UIELEM_RS_GRAPHIC )
         {
             if( !UITree_WidgetSetGraphic(tree,ref,owner,UITREE_SCENE_PLUGIN_IMAGE_BASE+r->id,r->a,r->b) ) return TORIRS_CONTRACT_FAILED;
         }
-        else if( !c->plugin_owner &&
-                 (c->type==UIELEM_BUILTIN_SPRITE || c->type==UIELEM_RS_GRAPHIC || c->type==UIELEM_BUILTIN_COMPASS) )
+        else if( !UITree_CompPluginOwner(tree, idx) &&
+                 (UITree_CompType(tree, idx)==UIELEM_BUILTIN_SPRITE || UITree_CompType(tree, idx)==UIELEM_RS_GRAPHIC || UITree_CompType(tree, idx)==UIELEM_BUILTIN_COMPASS) )
         {
             /* Native re-skin: the widget keeps its own geometry; size is set_size's. */
             if( r->a || r->b ) return TORIRS_CONTRACT_INVALID_ARGUMENT;
@@ -8203,14 +8198,14 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
         RedrawRequest_Raise(&app->redraw_request);
         break;
     case PLUGIN_WIDGET_SET_MASK:
-        if( c->plugin_owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
-        if( c->type!=UIELEM_BUILTIN_MINIMAP && c->type!=UIELEM_BUILTIN_COMPASS && c->type!=UIELEM_BUILTIN_SPRITE )
+        if( UITree_CompPluginOwner(tree, idx) ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompType(tree, idx)!=UIELEM_BUILTIN_MINIMAP && UITree_CompType(tree, idx)!=UIELEM_BUILTIN_COMPASS && UITree_CompType(tree, idx)!=UIELEM_BUILTIN_SPRITE )
             return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetMask(tree,ref,owner,r->id<0 ? 0 : UITREE_SCENE_PLUGIN_IMAGE_BASE+r->id) ) return TORIRS_CONTRACT_FAILED;
         RedrawRequest_Raise(&app->redraw_request);
         break;
     case PLUGIN_WIDGET_OPACITY:
-        if( !c->plugin_owner )
+        if( !UITree_CompPluginOwner(tree, idx) )
         {
             /* A native node: the retained transparency edit (setOpacity on a
              * game widget -- the bank tab's missing-item cells). */
@@ -8218,7 +8213,7 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
             RedrawRequest_Raise(&app->redraw_request);
             break;
         }
-        if( c->plugin_owner!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx)!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetTransparency(tree,ref,owner,255-r->a) ) return TORIRS_CONTRACT_FAILED;
         RedrawRequest_Raise(&app->redraw_request);
         break;
@@ -8245,13 +8240,13 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
     case PLUGIN_WIDGET_SET_TEXT:
     case PLUGIN_WIDGET_TEXT_COLOR:
     case PLUGIN_WIDGET_TEXT_ALIGN:
-        if( c->plugin_owner!=owner || c->type!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx)!=owner || UITree_CompType(tree, idx)!=UIELEM_RS_TEXT ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( r->kind==PLUGIN_WIDGET_SET_TEXT ) UITree_SetTextAt(tree,idx,r->name);
         else if( r->kind==PLUGIN_WIDGET_TEXT_COLOR ) UITree_SetColourAt(tree,idx,r->a);
         else UITree_SetTextAlignAt(tree,idx,r->a,r->b,0);
         break;
     case PLUGIN_WIDGET_REMOVE:
-        if( c->plugin_owner!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx)!=owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetRemove(tree,ref,owner) ) return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_POSITION:
@@ -8262,14 +8257,14 @@ app_plugin_widget_request(void* user, uint64_t owner, struct PluginWidgetRequest
             return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_CANVAS_POSITION:
-        if( c->plugin_owner != owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !UITree_WidgetSetCanvasPosition(tree, ref, owner, r->a, r->b) )
             return TORIRS_CONTRACT_FAILED;
         break;
     case PLUGIN_WIDGET_MOVE_AFTER:
     {
         struct UITreeNodeRef sibling;
-        if( c->plugin_owner != owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
+        if( UITree_CompPluginOwner(tree, idx) != owner ) return TORIRS_CONTRACT_NATIVE_BLOCKED;
         if( !r->target.opaque[1] || r->target.opaque[1] > INT32_MAX ) return TORIRS_CONTRACT_STALE_REFERENCE;
         sibling = (struct UITreeNodeRef){.tree_instance=r->target.opaque[0],
             .index=(int32_t)r->target.opaque[1]-1, .incarnation=r->target.opaque[2]};
@@ -8358,7 +8353,7 @@ app_plugin_frame_stamp_role(
     int* next_count)
 {
     int32_t node;
-    struct UITreeComponent* c;
+    int c;
 
     assert(app);
     assert(tree);
@@ -8369,8 +8364,8 @@ app_plugin_frame_stamp_role(
     node = UITree_RoleNode(tree, &app->ui_roles, role_id);
     if( node < 0 || (uint32_t)node >= tree->component_count )
         return;
-    c = &tree->components[node];
-    if( c->freed )
+    c = node;
+    if( UITree_CompFreed(tree, c) )
         return;
     UITree_FrameStamp(tree, node, tag, (uint8_t)(member + 1));
     next[(*next_count)++] = node;
@@ -8590,7 +8585,7 @@ app_plugin_frame_role_audit(struct App* app, struct UITree* tree)
         checked++;
         node = UITree_RoleNode(tree, &app->ui_roles, (uint16_t)(i + 1));
         int const got = node < 0 || (uint32_t)node >= tree->component_count ||
-                        tree->components[node].freed ? -1 : tree->components[node].component_id;
+                        UITree_CompFreed(tree, node) ? -1 : UITree_CompComponentId(tree, node);
         int declared = got;
         if( key >= 0 || strncmp(entry->name, "chat_plate_", 11) == 0 )
             for( int m = 0; m < entry->matcher_count; m++ )
@@ -8731,7 +8726,7 @@ app_plugin_frame_bind(struct UITree* tree, void* user)
             int control = -1;
             (void)app_plugin_frame_role_enum_id(app, root, &control);
             int32_t const node = UITree_FindByComponentId(tree, control);
-            uint64_t const incarnation = node >= 0 ? tree->components[node].incarnation : 0;
+            uint64_t const incarnation = node >= 0 ? UITree_CompIncarnation(tree, node) : 0;
             if( (tree != audited_tree || root != audited_root || incarnation != audited_incarnation) &&
                 app_plugin_frame_role_audit(app, tree) )
             {
@@ -8748,13 +8743,13 @@ app_plugin_frame_bind(struct UITree* tree, void* user)
     {
         struct PluginFrameStamp const stamp = PluginFrameBinding_Stamp(&app->plugin_frame_binding, i);
         int32_t const idx = stamp.node;
-        struct UITreeComponent* c;
+        int c;
         int again = 0;
 
         if( idx < 0 || (uint32_t)idx >= tree->component_count )
             continue;
-        c = &tree->components[idx];
-        if( c->freed || c->incarnation != stamp.incarnation )
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompIncarnation(tree, c) != stamp.incarnation )
             continue;
         for( int n = 0; n < next_count && !again; n++ )
             again = next[n] == idx;
@@ -8765,7 +8760,7 @@ app_plugin_frame_bind(struct UITree* tree, void* user)
     PluginFrameBinding_ClearStamps(&app->plugin_frame_binding);
     for( int n = 0; n < next_count; n++ )
         PluginFrameBinding_PushStamp(
-            &app->plugin_frame_binding, next[n], tree->components[next[n]].incarnation);
+            &app->plugin_frame_binding, next[n], UITree_CompIncarnation(tree, next[n]));
     /* One line per pass the guard let through. The matrix counts them
      * against the distinct (generation, id_generation) pairs of the run: a
      * guard that stops working shows as one line per layout tick. */
@@ -8821,7 +8816,7 @@ app_plugin_tab_active(void* user)
             if( node < 0 )
                 continue;
             named = 1;
-            if( !app->tree->components[node].behavior.hide )
+            if( !UITree_CompHide(app->tree, node) )
                 return tab;
         }
         if( named )
@@ -9274,12 +9269,11 @@ app_plugin_menu_row(
         int32_t const idx = UITree_ResolveRef(app->tree, ref);
         if( idx >= 0 )
         {
-            struct UITreeComponent const* c = &app->tree->components[idx];
-            if3 = c->if3 != 0;
-            if( c->dynamic && c->parent >= 0 )
+            if3 = UITree_CompIf3(app->tree, idx) != 0;
+            if( UITree_CompDynamic(app->tree, idx) && UITree_CompParent(app->tree, idx) >= 0 )
             {
-                widget_component = app->tree->components[c->parent].component_id;
-                widget_child = c->dynamic_child_index;
+                widget_component = UITree_CompComponentId(app->tree, UITree_CompParent(app->tree, idx));
+                widget_child = UITree_CompDynamicChildIndex(app->tree, idx);
             }
         }
     }
@@ -9566,9 +9560,9 @@ App_PluginDriveTabSelect(struct App* app, int tabno)
     stone = UITree_RoleNodeByName(app->tree, &app->ui_roles, role);
     if( stone < 0 )
         return 1;
-    if( !(App_IfEventsGetEffective(app, app->tree->components[stone].component_id) & (1u << 1)) )
+    if( !(App_IfEventsGetEffective(app, UITree_CompComponentId(app->tree, stone)) & (1u << 1)) )
         return 1;
-    UIIfEventTable_ButtonTarget(app->tree, app->tree->components[stone].component_id, &target, &sub);
+    UIIfEventTable_ButtonTarget(app->tree, UITree_CompComponentId(app->tree, stone), &target, &sub);
     APP_NET_SEND(
         app,
         net_out_if_button_op(

@@ -45,10 +45,10 @@ test_server_driven_viewport_widgets(void)
 
     /* Both widgets carry what they draw with; revconfig fills these at bake,
      * and neither is allowed to invent one when the host says "draw". */
-    tree->components[multi].u.sprite.scene_id = 77;
-    tree->components[multi].u.sprite.atlas_index = 1;
-    tree->components[reboot].u.reboot_timer.font_id = 3;
-    tree->components[reboot].u.reboot_timer.color = 16776960;
+    UITree_CompSpriteMut(tree, multi)->scene_id = 77;
+    UITree_CompSpriteMut(tree, multi)->atlas_index = 1;
+    UITree_CompRebootTimerMut(tree, reboot)->font_id = 3;
+    UITree_CompRebootTimerMut(tree, reboot)->color = 16776960;
 
     UITree_TestHostInit(&host, &hs);
     /* A baked map to withhold. Without one the minimap emits nothing anyway,
@@ -57,7 +57,7 @@ test_server_driven_viewport_widgets(void)
     UITree_TestResolve(tree);
 
     TEST_ASSERT(
-        UITree_ComponentIsPassThrough(tree, &tree->components[mapback], &host),
+        UITree_ComponentIsPassThrough(tree, mapback, &host),
         "bounded frame sprite remains decorative");
     TEST_ASSERT(
         UITree_HitTestInteractive(tree, &host, 680, 82) == map,
@@ -158,7 +158,7 @@ test_server_driven_viewport_widgets(void)
 
     /* An armed widget with nothing to draw with stays silent rather than
      * emitting a blank blit: the sprite pack can fail to load. */
-    tree->components[multi].u.sprite.scene_id = -1;
+    UITree_CompSpriteMut(tree, multi)->scene_id = -1;
     UITree_EmitBufferInit(&emit);
     UITree_EmitWalk(tree, &host, &emit, -1);
     {

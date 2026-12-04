@@ -56,7 +56,7 @@
 static char const*
 test_row_text(struct UITree const* tree, int32_t idx)
 {
-    char const* text = tree->components[idx].u.rs_text.text;
+    char const* text = UITree_CompRsText(tree, idx)->text;
     return text ? text : "";
 }
 
@@ -774,7 +774,7 @@ main(void)
         idx = UITree_FindByComponentId(tree, 0x1234);
         assert(idx >= 0);
         TEST_EXEC_ASSERT(
-            strcmp(tree->components[idx].u.rs_text.text, "before") == 0,
+            strcmp(UITree_CompRsText(tree, idx)->text, "before") == 0,
             "with no App the node is left to the App's setter");
         printf("ok - the App-free half writes the model and the tree-only arms\n");
     }
@@ -895,7 +895,7 @@ main(void)
         {
             int32_t idx = UITree_FindByComponentId(tree, 0x1234);
             assert(idx >= 0);
-            assert(strcmp(tree->components[idx].u.rs_text.text, "after") == 0);
+            assert(strcmp(UITree_CompRsText(tree, idx)->text, "after") == 0);
         }
         printf("ok - IF_SETTEXT applied\n");
     }
@@ -2134,7 +2134,7 @@ main(void)
                 test_row_text(wtree, rows[0]),
                 "You last logged in 3 days ago from: 10.0.2.5") == 0);
         assert(strcmp(test_row_text(wtree, rows[1]), "2 unread messages") == 0);
-        assert(wtree->components[rows[1]].u.rs_text.color == RS_CC_WELCOME_COLOUR_GREEN);
+        assert(UITree_CompRsText(wtree, rows[1])->color == RS_CC_WELCOME_COLOUR_GREEN);
         assert(
             strcmp(
                 test_row_text(wtree, rows[2]),
@@ -2155,7 +2155,7 @@ main(void)
             strcmp(test_row_text(wtree, rows[0]), "You last logged in earlier today.") ==
             0);
         assert(strcmp(test_row_text(wtree, rows[1]), "0 unread messages") == 0);
-        assert(wtree->components[rows[1]].u.rs_text.color == RS_CC_WELCOME_COLOUR_YELLOW);
+        assert(UITree_CompRsText(wtree, rows[1])->color == RS_CC_WELCOME_COLOUR_YELLOW);
 
         /* 201 = nothing to say about recovery questions; the three rows go to
          * the member warning when there is one, and blank when there is not. */
@@ -2441,10 +2441,10 @@ main(void)
         UIIfIntStore_Set(&hides, other, 0);
 
         InterfaceOpen_ApplyStoredValues(t, host, 233, &texts, &hides, &colours);
-        TEST_EXEC_ASSERT(!t->components[icon_idx].behavior.hide,
+        TEST_EXEC_ASSERT(!UITree_CompHide(t, icon_idx),
                          "the opened group's stored unhide is on its node before its scripts run");
         TEST_EXEC_ASSERT(host->widgets_loaded_dirty, "and the unhide resumes the deferred hooks");
-        TEST_EXEC_ASSERT(t->components[other_idx].behavior.hide,
+        TEST_EXEC_ASSERT(UITree_CompHide(t, other_idx),
                          "another group's stored value is left for its own mount");
 
         UIIfIntStore_Free(&hides);
@@ -2632,7 +2632,7 @@ main(void)
         TEST_EXEC_ASSERT(app->packet_runner.queue->head == NULL, "the relink ran");
         TEST_EXEC_ASSERT(UITree_FindByComponentId(app->tree, moved_child) == child_idx,
                          "the moved group's nodes are kept, not unloaded and re-baked");
-        TEST_EXEC_ASSERT(app->tree->components[root_idx].parent == dest_idx,
+        TEST_EXEC_ASSERT(UITree_CompParent(app->tree, root_idx) == dest_idx,
                          "the moved group hangs under the destination");
         rec = UITree_InterfaceParentFind(app->tree, dest);
         TEST_EXEC_ASSERT(rec >= 0 && app->tree->interface_parents[rec].group_id == 500,

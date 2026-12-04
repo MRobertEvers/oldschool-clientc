@@ -144,7 +144,7 @@ UIIfEventTable_ButtonTarget(
     int* out_sub_id)
 {
     int32_t idx;
-    struct UITreeComponent const* node;
+    int node;
     int32_t parent;
 
     assert(out_com_id);
@@ -157,15 +157,15 @@ UIIfEventTable_ButtonTarget(
     idx = UITree_FindByComponentId(tree, com_id);
     if( idx < 0 )
         return;
-    node = &tree->components[idx];
-    if( !node->dynamic )
+    node = idx;
+    if( !UITree_CompDynamic(tree, node) )
         return;
 
-    parent = node->parent;
+    parent = UITree_CompParent(tree, node);
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return;
-    *out_com_id = tree->components[parent].component_id;
-    *out_sub_id = node->dynamic_child_index;
+    *out_com_id = UITree_CompComponentId(tree, parent);
+    *out_sub_id = UITree_CompDynamicChildIndex(tree, node);
 }
 
 unsigned
@@ -195,7 +195,7 @@ UIIfEventTable_Effective(
         return 0;
     idx = UITree_FindByComponentId(tree, com_id);
     if( idx >= 0 )
-        return (unsigned)tree->components[idx].behavior.click_mask;
+        return (unsigned)UITree_CompClickMask(tree, idx);
     return 0;
 }
 

@@ -32,22 +32,21 @@ probe_world_node(struct MainHost* host)
         TORIRS_LOG("world node idx=%d\n", widx);
         if( widx >= 0 )
         {
-            struct UITreeComponent const* wc = &host->app.tree->components[widx];
             TORIRS_LOG(
                 "world node: com=0x%08x client_code=%d type=%d hide=%d trans=%d freed=%d "
                 "parent=%d next_sib=%d\n",
-                wc->component_id,
-                wc->behavior.client_code,
-                (int)wc->type,
-                (int)wc->behavior.hide,
-                (int)wc->trans,
-                (int)wc->freed,
-                wc->parent,
-                wc->next_sibling);
+                UITree_CompComponentId(host->app.tree, widx),
+                UITree_CompClientCode(host->app.tree, widx),
+                (int)UITree_CompType(host->app.tree, widx),
+                (int)UITree_CompHide(host->app.tree, widx),
+                (int)UITree_CompTrans(host->app.tree, widx),
+                (int)UITree_CompFreed(host->app.tree, widx),
+                UITree_CompParent(host->app.tree, widx),
+                UITree_CompNextSibling(host->app.tree, widx));
         }
         TORIRS_LOG("root chain:");
-        for( int32_t r = host->app.tree->root_index; r >= 0; r = host->app.tree->components[r].next_sibling )
-            TORIRS_LOG(" 0x%08x", host->app.tree->components[r].component_id);
+        for( int32_t r = host->app.tree->root_index; r >= 0; r = UITree_CompNextSibling(host->app.tree, r) )
+            TORIRS_LOG(" 0x%08x", UITree_CompComponentId(host->app.tree, r));
         TORIRS_LOG("\n");
     }
 }
@@ -153,19 +152,18 @@ probe_dump_opkeys(struct MainHost* host)
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t ki = 0; ki < host->app.tree->component_count; ki++ )
         {
-            struct UITreeComponent const* c = &host->app.tree->components[ki];
-            if( c->freed || !UITree_HasOpKeys(c) )
+            if( UITree_CompFreed(host->app.tree, ki) || !UITree_HasOpKeys(host->app.tree, ki) )
                 continue;
             for( int slot = 0; slot < UITREE_OPKEY_SLOTS; slot++ )
             {
                 struct UITreeOpKeyBinding binding;
                 struct UITreeOpKeyBinding const* b = &binding;
-                if( !UITree_OpKeySlot(host->app.tree, c, slot, &binding) || !b->bound )
+                if( !UITree_OpKeySlot(host->app.tree, ki, slot, &binding) || !b->bound )
                     continue;
                 TORIRS_LOG(
                     "OPKEYDUMP com=0x%08x op=%d pairs=%d key0=(mods=%d,code=%d) "
                     "rate=%d/%d ignore_held=%d on_op=%d\n",
-                    c->component_id,
+                    UITree_CompComponentId(host->app.tree, ki),
                     slot + 1,
                     b->pair_count,
                     b->key_mods[0],
@@ -173,7 +171,7 @@ probe_dump_opkeys(struct MainHost* host)
                     b->rate,
                     b->rate_enabled,
                     b->ignore_held,
-                    UITree_Hooks(c)->on_op.script_id);
+                    UITree_Hooks(host->app.tree, ki)->on_op.script_id);
             }
         }
     }
@@ -190,15 +188,14 @@ probe_dump_ops(struct MainHost* host)
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t oi = 0; oi < host->app.tree->component_count; oi++ )
         {
-            struct UITreeComponent const* c = &host->app.tree->components[oi];
             struct UITreeMenuView view;
             struct UITreeMenuView const* mo = &view;
-            if( c->freed || !UITree_MenuHasOpText(host->app.tree, c) )
+            if( UITree_CompFreed(host->app.tree, oi) || !UITree_MenuHasOpText(host->app.tree, oi) )
                 continue;
-            UITree_MenuOptionsView(host->app.tree, c, &view);
+            UITree_MenuOptionsView(host->app.tree, oi, &view);
             TORIRS_LOG(
                 "OPSDUMP com=0x%08x option=\"%s\" ops=[\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"]\n",
-                c->component_id,
+                UITree_CompComponentId(host->app.tree, oi),
                 mo->option.text,
                 mo->ops[0].text,
                 mo->ops[1].text,
@@ -244,10 +241,10 @@ probe_dump_roles(struct MainHost* host)
             /* tree-walk-exempt: startup option, before the frame loop */
             for( uint32_t gi = 0; gi < host->app.tree->component_count; gi++ )
             {
-                int id = host->app.tree->components[gi].component_id;
+                int id = UITree_CompComponentId(host->app.tree, gi);
                 int group;
                 int seen = 0;
-                if( host->app.tree->components[gi].freed || id < 0 )
+                if( UITree_CompFreed(host->app.tree, gi) || id < 0 )
                     continue;
                 group = (id >> 16) & 0xffff;
                 for( int k = 0; k < group_count; k++ )
@@ -276,19 +273,19 @@ probe_dump_roles(struct MainHost* host)
                     entry->matcher_count);
                 continue;
             }
-            struct UITreeComponent const* c = &host->app.tree->components[node];
+            int c = node;
             TORIRS_LOG(
                 "  %-24s node=%d com=0x%08x type=%d%s%s box=%d,%d %dx%d\n",
                 entry->name,
                 (int)node,
-                c->component_id,
-                (int)c->type,
-                c->dynamic ? " dynamic" : "",
-                c->behavior.hide ? " hidden" : "",
-                c->position.abs_x,
-                c->position.abs_y,
-                c->position.abs_w,
-                c->position.abs_h);
+                UITree_CompComponentId(host->app.tree, c),
+                (int)UITree_CompType(host->app.tree, c),
+                UITree_CompDynamic(host->app.tree, c) ? " dynamic" : "",
+                UITree_CompHide(host->app.tree, c) ? " hidden" : "",
+                UITree_CompAbsX(host->app.tree, c),
+                UITree_CompAbsY(host->app.tree, c),
+                UITree_CompAbsW(host->app.tree, c),
+                UITree_CompAbsH(host->app.tree, c));
         }
     }
 }
@@ -311,22 +308,22 @@ probe_dump_clientcodes(struct MainHost* host)
         for( int32_t si = 0; si < host->app.tree->client_code.count; si++ )
         {
             int32_t idx = host->app.tree->client_code.slots[si];
-            struct UITreeComponent const* c;
+            int c;
             if( idx < 0 || (uint32_t)idx >= host->app.tree->component_count )
                 continue;
-            c = &host->app.tree->components[idx];
-            if( c->freed )
+            c = idx;
+            if( UITree_CompFreed(host->app.tree, c) )
                 continue;
             TORIRS_LOG(
                 "  code=%-5d node=%d com=0x%08x type=%d box=%d,%d %dx%d\n",
-                c->behavior.client_code,
+                UITree_CompClientCode(host->app.tree, c),
                 (int)idx,
-                c->component_id,
-                (int)c->type,
-                c->position.abs_x,
-                c->position.abs_y,
-                c->position.abs_w,
-                c->position.abs_h);
+                UITree_CompComponentId(host->app.tree, c),
+                (int)UITree_CompType(host->app.tree, c),
+                UITree_CompAbsX(host->app.tree, c),
+                UITree_CompAbsY(host->app.tree, c),
+                UITree_CompAbsW(host->app.tree, c),
+                UITree_CompAbsH(host->app.tree, c));
         }
     }
 }
@@ -448,34 +445,33 @@ probe_dump_layout(struct MainHost* host)
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t li = 0; li < host->app.tree->component_count; li++ )
         {
-            struct UITreeComponent const* c = &host->app.tree->components[li];
-            struct UITreeElemPosition const* pos = &c->position;
+            int c = li;
+            struct UITreeElemPosition const* pos = UITree_CompPosition(host->app.tree, c);
             int parent_w = UITREE_LAYOUT_ROOT_W;
             int parent_h = UITREE_LAYOUT_ROOT_H;
             int parent_id = -1;
-            if( c->freed )
+            if( UITree_CompFreed(host->app.tree, c) )
                 continue;
-            if( c->parent >= 0 && (uint32_t)c->parent < host->app.tree->component_count )
+            if( UITree_CompParent(host->app.tree, c) >= 0 && (uint32_t)UITree_CompParent(host->app.tree, c) < host->app.tree->component_count )
             {
-                struct UITreeComponent const* parent = &host->app.tree->components[c->parent];
-                parent_id = parent->component_id;
-                parent_w = parent->position.abs_w;
-                parent_h = parent->position.abs_h;
+                parent_id = UITree_CompComponentId(host->app.tree, UITree_CompParent(host->app.tree, c));
+                parent_w = UITree_CompAbsW(host->app.tree, UITree_CompParent(host->app.tree, c));
+                parent_h = UITree_CompAbsH(host->app.tree, UITree_CompParent(host->app.tree, c));
                 /* Same scroll-content substitution UITree_LayoutResolve applies. */
-                if( parent->type == UIELEM_RS_LAYER )
+                if( UITree_CompType(host->app.tree, UITree_CompParent(host->app.tree, c)) == UIELEM_RS_LAYER )
                 {
-                    if( parent->u.rs_layer.scroll_width > 0 )
-                        parent_w = parent->u.rs_layer.scroll_width;
-                    if( parent->u.rs_layer.scroll_height > 0 )
-                        parent_h = parent->u.rs_layer.scroll_height;
+                    if( UITree_CompRsLayer(host->app.tree, UITree_CompParent(host->app.tree, c))->scroll_width > 0 )
+                        parent_w = UITree_CompRsLayer(host->app.tree, UITree_CompParent(host->app.tree, c))->scroll_width;
+                    if( UITree_CompRsLayer(host->app.tree, UITree_CompParent(host->app.tree, c))->scroll_height > 0 )
+                        parent_h = UITree_CompRsLayer(host->app.tree, UITree_CompParent(host->app.tree, c))->scroll_height;
                 }
             }
             TORIRS_LOG(
                 "LAYOUT com=0x%08x type=%d if3=%d parent=0x%08x pwh=%dx%d "
                 "raw=%d,%d %dx%d modes=x%d,y%d,w%d,h%d abs=%d,%d %dx%d\n",
-                c->component_id,
-                (int)c->type,
-                (int)c->if3,
+                UITree_CompComponentId(host->app.tree, c),
+                (int)UITree_CompType(host->app.tree, c),
+                (int)UITree_CompIf3(host->app.tree, c),
                 parent_id,
                 parent_w,
                 parent_h,
@@ -507,34 +503,32 @@ probe_dump_order(struct MainHost* host)
         /* tree-walk-exempt: startup option, before the frame loop */
         for( uint32_t p = 0; p < host->app.tree->component_count; p++ )
         {
-            struct UITreeComponent const* parent = &host->app.tree->components[p];
+            int parent = p;
             int32_t child;
             int prev_sub = -1;
             int inverted = 0;
-            if( parent->freed || parent->first_child < 0 )
+            if( UITree_CompFreed(host->app.tree, parent) || UITree_CompFirstChild(host->app.tree, parent) < 0 )
                 continue;
-            for( child = parent->first_child; child >= 0;
-                 child = host->app.tree->components[child].next_sibling )
+            for( child = UITree_CompFirstChild(host->app.tree, parent); child >= 0;
+                 child = UITree_CompNextSibling(host->app.tree, child) )
             {
-                struct UITreeComponent const* cc = &host->app.tree->components[child];
-                if( !cc->dynamic )
+                if( !UITree_CompDynamic(host->app.tree, child) )
                     continue;
-                if( cc->dynamic_child_index < prev_sub )
+                if( UITree_CompDynamicChildIndex(host->app.tree, child) < prev_sub )
                     inverted = 1;
-                prev_sub = cc->dynamic_child_index;
+                prev_sub = UITree_CompDynamicChildIndex(host->app.tree, child);
             }
             if( !inverted )
                 continue;
-            TORIRS_LOG("ORDER parent=0x%08x link order:", parent->component_id);
-            for( child = parent->first_child; child >= 0;
-                 child = host->app.tree->components[child].next_sibling )
+            TORIRS_LOG("ORDER parent=0x%08x link order:", UITree_CompComponentId(host->app.tree, parent));
+            for( child = UITree_CompFirstChild(host->app.tree, parent); child >= 0;
+                 child = UITree_CompNextSibling(host->app.tree, child) )
             {
-                struct UITreeComponent const* cc = &host->app.tree->components[child];
                 TORIRS_LOG(
                     " %s(0x%08x,sub=%d)",
-                    cc->dynamic ? "dyn" : "sta",
-                    cc->component_id,
-                    cc->dynamic ? cc->dynamic_child_index : -1);
+                    UITree_CompDynamic(host->app.tree, child) ? "dyn" : "sta",
+                    UITree_CompComponentId(host->app.tree, child),
+                    UITree_CompDynamic(host->app.tree, child) ? UITree_CompDynamicChildIndex(host->app.tree, child) : -1);
             }
             TORIRS_LOG("\n");
         }

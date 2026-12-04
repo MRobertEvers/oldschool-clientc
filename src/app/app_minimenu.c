@@ -1064,21 +1064,21 @@ app_minimenu_stamp_node_identities(
         else if( pick->kind == UI_MINIMENU_PICK_INV_SLOT )
         {
             int32_t parent = UITree_FindByComponentId(app->tree, pick->id);
-            if( parent >= 0 && app->tree->components[parent].type == UIELEM_RS_INV )
+            if( parent >= 0 && UITree_CompType(app->tree, parent) == UIELEM_RS_INV )
                 idx = parent;
             else
                 (void)UITree_ObjCellDynamicAtSlot(
                     app->tree, pick->id, pick->secondary_id, &idx, NULL, NULL);
         }
         if( idx < 0 || (uint32_t)idx >= app->tree->component_count ||
-            app->tree->components[idx].freed )
+            UITree_CompFreed(app->tree, idx) )
             continue;
         UITree_StampMenuPick(app->tree, idx, pick);
         pick->has_native_events = 1;
         pick->native_events =
             pick->kind == UI_MINIMENU_PICK_INV_SLOT
                 ? (unsigned)App_IfEventsGetAt(app, pick->id, pick->secondary_id)
-                : App_IfEventsGetEffective(app, app->tree->components[idx].component_id);
+                : App_IfEventsGetEffective(app, UITree_CompComponentId(app->tree, idx));
     }
 }
 
@@ -1200,8 +1200,8 @@ app_minimenu_open(
                 menu->font_id = resolved;
                 UITREE_SCAN_METER(app->tree);
                 for( uint32_t i = 0; i < app->tree->component_count; i++ )
-                    if( !app->tree->components[i].freed &&
-                        app->tree->components[i].type == UIELEM_BUILTIN_MINIMENU )
+                    if( !UITree_CompFreed(app->tree, i) &&
+                        UITree_CompType(app->tree, i) == UIELEM_BUILTIN_MINIMENU )
                     {
                         (void)UITree_SetMinimenuFontAt(app->tree, (int32_t)i, resolved);
                         break;
@@ -1312,8 +1312,8 @@ app_targetsel_dispatch_hook(
     idx = UITree_FindByComponentId(app->tree, app->target_select.target.component_id);
     if( idx < 0 )
         return;
-    hook = entering ? UITree_Hooks(&app->tree->components[idx])->on_target_enter
-                    : UITree_Hooks(&app->tree->components[idx])->on_target_leave;
+    hook = entering ? UITree_Hooks(app->tree, idx)->on_target_enter
+                    : UITree_Hooks(app->tree, idx)->on_target_leave;
     RS_CS2_DispatchHook(&app->host, app->target_select.target.component_id, &hook);
 }
 
@@ -1806,9 +1806,9 @@ app_inv_resolve_drop(
          * terminal flag.  Their container/ancestors must still be effectively
          * visible. */
         if( node < 0 || (uint32_t)node >= app->tree->component_count ||
-            app->tree->components[node].freed ||
-            (app->tree->components[node].parent >= 0 &&
-             UITree_NodeOrAncestorDisplayHidden(app->tree, app->tree->components[node].parent)) )
+            UITree_CompFreed(app->tree, node) ||
+            (UITree_CompParent(app->tree, node) >= 0 &&
+             UITree_NodeOrAncestorDisplayHidden(app->tree, UITree_CompParent(app->tree, node))) )
             continue;
         /* from/to of -1 mean a plain widget (not a sub-id range). */
         if( app->if_events.ranges[i].from >= 0 && app->if_events.ranges[i].to >= 0 &&
@@ -1817,8 +1817,8 @@ app_inv_resolve_drop(
         *out_com = com;
         *out_slot = slot;
         *out_node = node;
-        if( node >= 0 && app->tree->components[node].item_id >= 0 )
-            *out_obj = app->tree->components[node].item_id;
+        if( node >= 0 && UITree_CompItemId(app->tree, node) >= 0 )
+            *out_obj = UITree_CompItemId(app->tree, node);
         return 1;
     }
     return 0;
@@ -1924,8 +1924,8 @@ app_inv_drag_drop(
             hook_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
         if( hook_idx >= 0 )
         {
-            hook = &UITree_Hooks(&app->tree->components[hook_idx])->on_drag_complete;
-            hook_com = app->tree->components[hook_idx].component_id;
+            hook = &UITree_Hooks(app->tree, hook_idx)->on_drag_complete;
+            hook_com = UITree_CompComponentId(app->tree, hook_idx);
             if( hook->script_id <= 0 )
             {
                 /* Fall back to the container: some paint scripts put the hook
@@ -1933,7 +1933,7 @@ app_inv_drag_drop(
                 parent_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
                 if( parent_idx >= 0 )
                 {
-                    hook = &UITree_Hooks(&app->tree->components[parent_idx])->on_drag_complete;
+                    hook = &UITree_Hooks(app->tree, parent_idx)->on_drag_complete;
                     hook_com = app->inv_drag.component_id;
                 }
             }
@@ -1942,7 +1942,7 @@ app_inv_drag_drop(
         parent_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
         if( parent_idx >= 0 )
         {
-            UITree_LayoutGetBounds(&app->tree->components[parent_idx].position, &bx, &by, &bw, &bh);
+            UITree_LayoutGetBounds(app->tree, parent_idx, &bx, &by, &bw, &bh);
             UITree_AccumScrollOffset(app->tree, parent_idx, &offx, &offy);
         }
 
@@ -1952,7 +1952,7 @@ app_inv_drag_drop(
             int target_id = dst_com;
             UITree_HookInitCopy(&hook_copy, hook);
             if( dst_node >= 0 )
-                target_id = app->tree->components[dst_node].component_id;
+                target_id = UITree_CompComponentId(app->tree, dst_node);
             RS_CS2_SetEventOp(&app->host, 1, 0);
             RS_CS2_SetEventMouse(&app->host, mouse_x - (bx - offx), mouse_y - (by - offy));
             RS_CS2_SetEventDragTarget(&app->host, app->tree, target_id);
@@ -2059,15 +2059,15 @@ app_inv_drag_promoted(struct App const* app)
 static int
 app_inv_drag_source_live(struct App const* app)
 {
-    struct UITreeComponent const* armed;
+    int armed;
     int32_t parent;
 
     if( app->inv_drag.component_id < 0 || !app->tree || app->inv_drag.node_index < 0 ||
         (uint32_t)app->inv_drag.node_index >= app->tree->component_count )
         return 0;
-    armed = &app->tree->components[app->inv_drag.node_index];
-    if( armed->freed || app->inv_drag.node_incarnation == 0 ||
-        armed->incarnation != app->inv_drag.node_incarnation ||
+    armed = app->inv_drag.node_index;
+    if( UITree_CompFreed(app->tree, armed) || app->inv_drag.node_incarnation == 0 ||
+        UITree_CompIncarnation(app->tree, armed) != app->inv_drag.node_incarnation ||
         UITree_NodeOrAncestorDisplayHidden(app->tree, app->inv_drag.node_index) )
         return 0;
     parent = app_displayable_component_node(app, app->inv_drag.component_id);
@@ -2170,20 +2170,20 @@ app_inv_drag_tick(
         int const press_y = input->press_origin_y[TORIRSM_LEFT];
         if( app_obj_cell_at(app, press_x, press_y, &cell) )
         {
-            struct UITreeComponent const* node =
+            int const node =
                 (cell.node_index >= 0 && (uint32_t)cell.node_index < app->tree->component_count)
-                    ? &app->tree->components[cell.node_index]
-                    : NULL;
+                    ? cell.node_index
+                    : -1;
             struct UIInvDragPress press;
             press.component_id = cell.component_id;
             press.node_index = cell.node_index;
-            press.node_incarnation = node ? node->incarnation : 0;
+            press.node_incarnation = node >= 0 ? UITree_CompIncarnation(app->tree, node) : 0;
             press.can_drag = cell.can_drag != 0;
             press.slot = cell.slot;
             press.inv_source_id = cell.inv_source_id;
             press.obj_id = cell.obj_id;
-            press.dead_zone = node ? node->drag_dead_zone : 0;
-            press.dead_time = node ? node->drag_dead_time : 0;
+            press.dead_zone = node >= 0 ? UITree_CompDragDeadZone(app->tree, node) : 0;
+            press.dead_time = node >= 0 ? UITree_CompDragDeadTime(app->tree, node) : 0;
             UIInvDrag_Arm(&app->inv_drag, &press, press_x, press_y);
             /* Both logics fade the armed cell on the down edge, so the frame
              * that arms is a frame that changed. */
@@ -2291,7 +2291,7 @@ app_minimenu_ui_pick_live_reason(
          * re-resolve (container, slot) and require the same node back.
          */
         if( pick->kind == UI_MINIMENU_PICK_UI && pick->id >= 0 &&
-            app->tree->components[pick->node_index].component_id != pick->id )
+            UITree_CompComponentId(app->tree, pick->node_index) != pick->id )
             PICK_NOT_LIVE("another component now occupies that node");
         if( UITree_NodeOrAncestorDisplayHiddenEx(
                 app->tree, pick->node_index, pick->allow_plugin_hidden) )
@@ -2313,19 +2313,19 @@ app_minimenu_ui_pick_live_reason(
         unsigned current =
             pick->kind == UI_MINIMENU_PICK_INV_SLOT
                 ? (unsigned)App_IfEventsGetAt(app, pick->id, pick->secondary_id)
-                : App_IfEventsGetEffective(app, app->tree->components[idx].component_id);
+                : App_IfEventsGetEffective(app, UITree_CompComponentId(app->tree, idx));
         if( current != pick->native_events )
             PICK_NOT_LIVE("the component's armed event mask changed");
     }
     if( pick->kind == UI_MINIMENU_PICK_INV_SLOT &&
-        app->tree->components[idx].type == UIELEM_RS_INV )
+        UITree_CompType(app->tree, idx) == UIELEM_RS_INV )
     {
         struct InvSlot slot;
         if( pick->has_node_identity && pick->node_index != idx )
             PICK_NOT_LIVE("the stamped node is not the container's node any more");
         if( !InvManager_GetSlot(
                 &app->invs,
-                app->tree->components[idx].u.rs_inv.inv_source_id,
+                UITree_CompRsInv(app->tree, idx)->inv_source_id,
                 pick->secondary_id,
                 &slot) ||
             slot.obj_id <= INV_MANAGER_EMPTY_OBJ_ID ||
@@ -2753,12 +2753,11 @@ app_minimenu_run_option(
         int32_t node = opt.pick.node_index;
         if( opt.pick.has_node_identity && node >= 0 && (uint32_t)node < app->tree->component_count )
         {
-            struct UITreeComponent const* c = &app->tree->components[node];
             PluginHost_WidgetOperation(
                 app->plugins,
-                c->plugin_owner,
+                UITree_CompPluginOwner(app->tree, node),
                 app_widget_ref(app->tree, node),
-                c->plugin_op_serial,
+                UITree_CompPluginOpSerial(app->tree, node),
                 opt.action_index + 1);
         }
         return 0;
@@ -2785,7 +2784,6 @@ app_minimenu_run_option(
         UITargetSelect_ArmTarget(&app->target_select, opt.pick.id);
         if( idx >= 0 )
         {
-            struct UITreeComponent const* node = &app->tree->components[idx];
             /* The EFFECTIVE mask, not the decoded one: the row that was just
              * clicked was built from the server's IF_SETEVENTS declaration
              * (rs_minimenu_build's component_effective_target_mask), so the arm
@@ -2794,11 +2792,11 @@ app_minimenu_run_option(
             UITargetSelect_SetTargetMask(
                 &app->target_select, app_component_target_mask(app, opt.pick.id));
             /* target.op only feeds the "Cast <spell> on ..." prompt text. */
-            if( node->behavior.button_type == REVCONFIG_BUTTON_TYPE_TARGET )
+            if( UITree_CompButtonType(app->tree, idx) == REVCONFIG_BUTTON_TYPE_TARGET )
                 UITargetSelect_SetTargetOpClassic(
                     &app->target_select,
-                    UITree_MenuTargetVerb(app->tree, node).text,
-                    UITree_MenuTargetBase(app->tree, node).text);
+                    UITree_MenuTargetVerb(app->tree, idx).text,
+                    UITree_MenuTargetBase(app->tree, idx).text);
             else
             {
                 /* IF3: one string, because that is the shape the world/
@@ -2807,8 +2805,8 @@ app_minimenu_run_option(
                  * add_if3_target_op_rows applies when it builds the row. */
                 UITargetSelect_SetTargetOpIf3(
                     &app->target_select,
-                    UITree_MenuTargetVerb(app->tree, node).text,
-                    UITree_MenuOption(app->tree, node).text);
+                    UITree_MenuTargetVerb(app->tree, idx).text,
+                    UITree_MenuOption(app->tree, idx).text);
             }
         }
         if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )

@@ -64,7 +64,7 @@ qf_off_canvas_overlay(void)
 
     printf("TEST: overlay layout -- an overlay layer wholly off the canvas draws and hits nothing\n");
     UITree_TestHostInit(&host, &hs);
-    int const child_id = tree->components[s.layer_child].component_id;
+    int const child_id = UITree_CompComponentId(tree, s.layer_child);
 
     /* On canvas: the child draws (the fixture is honest). */
     UITree_EntityOverlaySetLayerPosition(tree, s.layer, 100, 80);
@@ -85,8 +85,8 @@ qf_off_canvas_overlay(void)
         UITree_EmitBufferInit(&shown);
         UITree_EmitWalk(tree, &host, &shown, -1);
         TEST_ASSERT(!qf_emit_mentions(&shown, child_id), "an off-canvas overlay layer draws nothing");
-        int const hit_x = tree->components[s.layer_child].position.abs_x + 1;
-        int const hit_y = tree->components[s.layer_child].position.abs_y + 1;
+        int const hit_x = UITree_CompAbsX(tree, s.layer_child) + 1;
+        int const hit_y = UITree_CompAbsY(tree, s.layer_child) + 1;
         int32_t collected[16];
         int const n = UITree_CollectNodesAt(tree, &host, hit_x, hit_y, collected, 16);
         for( int i = 0; i < n; i++ )

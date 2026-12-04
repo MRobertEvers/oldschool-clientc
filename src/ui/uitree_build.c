@@ -245,7 +245,6 @@ UITree_PushBuildComponent(
     if( idx < 0 )
         return -1;
 
-    struct UITreeComponent* node = &tree->components[idx];
 
     /* Routed through UITree_SetBehavior rather than poking fields directly so
      * the CS1 script arrays get its deep copy — the node owns them. */
@@ -274,7 +273,7 @@ UITree_PushBuildComponent(
     UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_DRAG_DEAD_ZONE, comp->drag_dead_zone);
     UITree_SetNativeIntAt(tree, idx, UITREE_NATIVE_DRAG_DEAD_TIME, comp->drag_dead_time);
     if( comp->drag_dead_zone || comp->drag_dead_time )
-        UITree_SetDragAreaAt(tree, idx, 1, node->drag_render_area_uid, node->drag_render_area_child_index);
+        UITree_SetDragAreaAt(tree, idx, 1, UITree_CompDragRenderAreaUid(tree, idx), UITree_CompDragRenderAreaChildIndex(tree, idx));
 
     return idx;
 }
@@ -360,10 +359,10 @@ UITree_BuildFromSource(
         int32_t idx = index_map[i];
         if( idx < 0 )
             continue;
-        if( tree->components[idx].parent >= 0 )
+        if( UITree_CompParent(tree, idx) >= 0 )
             continue;
         /* Not yet on the root list (unlinked alloc). */
-        tree->components[idx].next_sibling = -1;
+        UITree_CompSetNextSibling(tree, idx, -1);
         UITree_LinkUnderParent(tree, -1, idx);
     }
 

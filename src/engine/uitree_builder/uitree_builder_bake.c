@@ -569,7 +569,7 @@ uitree_builder_bake_pack_under_owner(
                 parent_idx = owner_idx;
         }
 
-        if( tree->components[index_map[i]].parent != parent_idx )
+        if( UITree_CompParent(tree, index_map[i]) != parent_idx )
             UITree_Reparent(tree, index_map[i], parent_idx);
     }
 
@@ -583,17 +583,17 @@ uitree_builder_bake_pack_under_owner(
     {
         for( int i = 0; i < pack->component_count; i++ )
         {
-            struct UITreeComponent* node;
+            int node;
             int cache_id;
             int scene_id;
             if( index_map[i] < 0 )
                 continue;
-            node = &tree->components[index_map[i]];
-            if( node->type != UIELEM_RS_MODEL )
+            node = index_map[i];
+            if( UITree_CompType(tree, node) != UIELEM_RS_MODEL )
                 continue;
-            if( node->u.rs_model.active_model_id >= 0 )
-                (void)UITreeSceneBridge_EnsureModel(builder->bridge, node->u.rs_model.active_model_id);
-            cache_id = node->u.rs_model.gamecache_model_id;
+            if( UITree_CompRsModel(tree, node)->active_model_id >= 0 )
+                (void)UITreeSceneBridge_EnsureModel(builder->bridge, UITree_CompRsModel(tree, node)->active_model_id);
+            cache_id = UITree_CompRsModel(tree, node)->gamecache_model_id;
             if( cache_id < 0 )
             {
                 /* Local-player preview (client_code 327/328): composite the
@@ -601,7 +601,7 @@ uitree_builder_bake_pack_under_owner(
                  * reference (CC_DESIGN_PREVIEW) poses the composite once at
                  * SeqType.list[readyanim].frames[0] and never advances it —
                  * only modelYAn spins — so hold the frame. */
-                if( node->behavior.client_code == 327 || node->behavior.client_code == 328 )
+                if( UITree_CompClientCode(tree, node) == 327 || UITree_CompClientCode(tree, node) == 328 )
                 {
                     scene_id = UITreeSceneBridge_EnsurePlayerModel(builder->bridge);
                     if( scene_id >= 0 )
@@ -611,7 +611,7 @@ uitree_builder_bake_pack_under_owner(
                          * 808 is a bind-pose snap or a wrong pose, silently. */
                         (void)UITree_SetModelAt(tree, index_map[i], scene_id);
                         (void)UITree_SetModelAnimationAt(tree, index_map[i],
-                            node->u.rs_model.anim_seq_id < 0 ? builder->bridge->player_idle_seq : node->u.rs_model.anim_seq_id,
+                            UITree_CompRsModel(tree, node)->anim_seq_id < 0 ? builder->bridge->player_idle_seq : UITree_CompRsModel(tree, node)->anim_seq_id,
                             0, 0, 1);
                     }
                 }
@@ -622,7 +622,7 @@ uitree_builder_bake_pack_under_owner(
                 (void)UITree_SetModelAt(tree, index_map[i], scene_id);
             else if( torirs_env_anim_debug() )
                 TORIRS_LOG("bake: model widget com=0x%x cache_id=%d not loadable\n",
-                    (unsigned)node->component_id,
+                    (unsigned)UITree_CompComponentId(tree, node),
                     cache_id);
         }
     }
@@ -823,7 +823,8 @@ push_builtin_op(
         if( op->has_font_ref && op->font_ref[0] )
         {
             int font_id = UITreeBuilder_ResolveFontName(builder, op->font_ref);
-            assert(font_id >= 0 && "reboot_timer font missing");
+            assert(font_id >= 0);
+            assert("reboot_timer font missing");
             spec.u.reboot_timer.font_id = font_id;
         }
         else if( op->font >= 0 )
@@ -941,7 +942,8 @@ push_builtin_op(
         if( op->has_font_ref && op->font_ref[0] )
         {
             int font_id = UITreeBuilder_ResolveFontName(builder, op->font_ref);
-            assert(font_id >= 0 && "hovertext font missing");
+            assert(font_id >= 0);
+            assert("hovertext font missing");
             spec.u.hovertext.font_id = font_id;
         }
         else if( op->font >= 0 )
@@ -954,7 +956,8 @@ push_builtin_op(
         if( op->has_font_ref && op->font_ref[0] )
         {
             int font_id = UITreeBuilder_ResolveFontName(builder, op->font_ref);
-            assert(font_id >= 0 && "minimenu font missing");
+            assert(font_id >= 0);
+            assert("minimenu font missing");
             spec.u.minimenu.font_id = font_id;
         }
         else if( op->font >= 0 )
@@ -1011,7 +1014,8 @@ push_builtin_op(
         if( op->has_font_ref && op->font_ref[0] )
         {
             int font_id = UITreeBuilder_ResolveFontName(builder, op->font_ref);
-            assert(font_id >= 0 && "chat font missing");
+            assert(font_id >= 0);
+            assert("chat font missing");
             spec.u.chat.font_id = font_id;
         }
         strncpy(
@@ -1060,7 +1064,8 @@ push_builtin_op(
         if( op->has_font_ref && op->font_ref[0] )
         {
             int font_id = UITreeBuilder_ResolveFontName(builder, op->font_ref);
-            assert(font_id >= 0 && "chat_button font missing");
+            assert(font_id >= 0);
+            assert("chat_button font missing");
             cb->font_id = font_id;
         }
         else if( op->font >= 0 )
@@ -1224,7 +1229,7 @@ bake_hotkeys(
                 continue;
             if( node_index[op] < 0 )
                 continue;
-            if( (tree->components[node_index[op]].hotkey_effects & effect) == 0 )
+            if( (UITree_CompHotkeyEffects(tree, node_index[op]) & effect) == 0 )
                 continue;
             if( tree->hotkey_count >= UITREE_HOTKEY_MAX )
                 return;
@@ -1325,9 +1330,9 @@ uitree_builder_hide_unmounted_spillover(
 {
     int32_t root;
     assert(tree);
-    for( root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
-        int cid = tree->components[root].component_id;
+        int cid = UITree_CompComponentId(tree, root);
         int group = (cid >> 16) & 0xffff;
         if( cid < 0 || group <= 0 )
             continue;
@@ -1338,7 +1343,7 @@ uitree_builder_hide_unmounted_spillover(
         /* Keep already-mounted groups and chrome that parents them. A pack baked
          * under a revconfig `rs_iface` owner is parented by construction, which
          * is what makes a declared mount immune to this sweep. */
-        if( tree->components[root].parent >= 0 )
+        if( UITree_CompParent(tree, root) >= 0 )
             continue;
         /* Never hide the active toplevel root group (e.g. 161) while subs are
          * mounted into it — only hide accidental sibling spillover packs.
@@ -1385,14 +1390,15 @@ uitree_builder_reassert_player_idle_anim(
     for( mi = 0; mi < tree->models.count; mi++ )
     {
         int32_t i = tree->models.slots[mi];
-        struct UITreeComponent* c;
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->type != UIELEM_RS_MODEL )
+        int c;
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompType(tree, c) != UIELEM_RS_MODEL )
             continue;
-        if( c->behavior.client_code != 327 && c->behavior.client_code != 328 )
+        if( UITree_CompClientCode(tree, c) != 327 && UITree_CompClientCode(tree, c) != 328 )
             continue;
-        if( c->u.rs_model.gamecache_model_id != UITREE_SCENE_PLAYER_MODEL_ID )
+        if( UITree_CompRsModel(tree, c)->gamecache_model_id != UITREE_SCENE_PLAYER_MODEL_ID )
             continue;
         (void)UITree_SetModelAnimationAt(tree, i, bridge->player_idle_seq, 0, 0, 1);
     }

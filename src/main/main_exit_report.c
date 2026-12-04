@@ -156,8 +156,7 @@ exit_dump_bounds(struct MainHost* host)
         /* tree-walk-exempt: teardown */
         for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
         {
-            struct UITreeComponent const* c = &host->app.tree->components[i];
-            if( c->freed || (want >= 0 && ((c->component_id >> 16) & 0xFFFF) != want) )
+            if( UITree_CompFreed(host->app.tree, i) || (want >= 0 && ((UITree_CompComponentId(host->app.tree, i) >> 16) & 0xFFFF) != want) )
                 continue;
             /* TORIRS_REPORT, not TORIRS_LOG: the lever is the env var,
              * and the optimised build is the one the geometry question is
@@ -166,32 +165,32 @@ exit_dump_bounds(struct MainHost* host)
                 "BOUNDS com=0x%08x (%d|%d) type=%d graphic=%d hidden=%d "
                 "abs=%d,%d %dx%d "
                 "wh=%d,%d modes=w%d,h%d,x%d,y%d scroll=%dx%d off=%d,%d\n",
-                (unsigned)c->component_id,
-                (c->component_id >> 16) & 0xFFFF,
-                c->component_id & 0xFFFF,
-                (int)c->type,
+                (unsigned)UITree_CompComponentId(host->app.tree, i),
+                (UITree_CompComponentId(host->app.tree, i) >> 16) & 0xFFFF,
+                UITree_CompComponentId(host->app.tree, i) & 0xFFFF,
+                (int)UITree_CompType(host->app.tree, i),
                 /* Which sprite a graphic node resolved to. A settings
                  * slider bobble is 2860 when green and 4894 when grey, and
                  * that pair is the only way to tell the two apart from
                  * outside the renderer. */
-                c->type == UIELEM_RS_GRAPHIC ? UITreeSceneBridge_SpriteCacheIdForScene(
-                                                   &host->app.bridge, c->u.rs_graphic.scene_id)
+                UITree_CompType(host->app.tree, i) == UIELEM_RS_GRAPHIC ? UITreeSceneBridge_SpriteCacheIdForScene(
+                                                   &host->app.bridge, UITree_CompRsGraphic(host->app.tree, i)->scene_id)
                                              : -1,
                 MainDump_NodeHidden(host->app.tree, (int32_t)i),
-                c->position.abs_x,
-                c->position.abs_y,
-                c->position.abs_w,
-                c->position.abs_h,
-                c->position.width,
-                c->position.height,
-                (int)c->position.width_mode,
-                (int)c->position.height_mode,
-                (int)c->position.x_mode,
-                (int)c->position.y_mode,
-                c->type == UIELEM_RS_LAYER ? c->u.rs_layer.scroll_width : -1,
-                c->type == UIELEM_RS_LAYER ? c->u.rs_layer.scroll_height : -1,
-                c->scroll_x,
-                c->scroll_y);
+                UITree_CompAbsX(host->app.tree, i),
+                UITree_CompAbsY(host->app.tree, i),
+                UITree_CompAbsW(host->app.tree, i),
+                UITree_CompAbsH(host->app.tree, i),
+                UITree_CompWidth(host->app.tree, i),
+                UITree_CompHeight(host->app.tree, i),
+                (int)UITree_CompWidthMode(host->app.tree, i),
+                (int)UITree_CompHeightMode(host->app.tree, i),
+                (int)UITree_CompXMode(host->app.tree, i),
+                (int)UITree_CompYMode(host->app.tree, i),
+                UITree_CompType(host->app.tree, i) == UIELEM_RS_LAYER ? UITree_CompRsLayer(host->app.tree, i)->scroll_width : -1,
+                UITree_CompType(host->app.tree, i) == UIELEM_RS_LAYER ? UITree_CompRsLayer(host->app.tree, i)->scroll_height : -1,
+                UITree_CompScrollX(host->app.tree, i),
+                UITree_CompScrollY(host->app.tree, i));
             /* The plugin anchor this node carries, so a capture rule can
              * assert "the camera REPLACES the report button" instead of
              * inferring it from paint bits. 0:-1 when none. */
@@ -205,77 +204,77 @@ exit_dump_bounds(struct MainHost* host)
                     "member=%u role=%u "
                     "box=%d,%d,%d,%d cs1_scripts=%d active=%d anchor=%d:%d plugin_hidden=%d\n",
                     i,
-                    c->incarnation,
-                    c->parent,
-                    c->component_id,
-                    UITree_ComponentTypeStr(c->type),
+                    UITree_CompIncarnation(host->app.tree, i),
+                    UITree_CompParent(host->app.tree, i),
+                    UITree_CompComponentId(host->app.tree, i),
+                    UITree_ComponentTypeStr(UITree_CompType(host->app.tree, i)),
                     MainDump_NodeHidden(host->app.tree, (int32_t)i),
                     UITree_NodeNativeVisible(
                         host->app.tree, &host->app.ui_host, (int32_t)i, host->app.interact.published_hover_com_id),
                     UITree_NodeNativeInputPresent(host->app.tree, &host->app.ui_host, (int32_t)i),
-                    c->native_hide,
-                    c->slot_tag,
-                    c->frame_member_plus1,
-                    c->role_id,
-                    c->position.abs_x,
-                    c->position.abs_y,
-                    c->position.abs_w,
-                    c->position.abs_h,
-                    c->behavior.scripts_count,
-                    c->cs1_active,
+                    UITree_CompNativeHide(host->app.tree, i),
+                    UITree_CompSlotTag(host->app.tree, i),
+                    UITree_CompFrameMemberPlus1(host->app.tree, i),
+                    UITree_CompRoleId(host->app.tree, i),
+                    UITree_CompAbsX(host->app.tree, i),
+                    UITree_CompAbsY(host->app.tree, i),
+                    UITree_CompAbsW(host->app.tree, i),
+                    UITree_CompAbsH(host->app.tree, i),
+                    UITree_CompScriptsCount(host->app.tree, i),
+                    UITree_CompCs1Active(host->app.tree, i),
                     (int)anchor_relation,
                     anchor_target,
-                    (int)c->widget_hidden);
+                    (int)UITree_CompWidgetHidden(host->app.tree, i));
             /* Every widget a plugin OWNS, by the key it created it under:
              * a text's length and hash, so a caption's content can be
              * checked; an image's scene id, so its draw command can be
              * found in the EMIT_EXIT list; and whether it is hidden, so a
              * plate the plugin put away is not read as one it drew. */
-            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner &&
-                c->type == UIELEM_RS_TEXT )
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && UITree_CompPluginOwner(host->app.tree, i) &&
+                UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT )
             {
-                char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
+                char const* text = UITree_CompRsText(host->app.tree, i)->text ? UITree_CompRsText(host->app.tree, i)->text : "";
                 uint64_t hash = UITree_NodeTextHash(host->app.tree, (int32_t)i);
                 TORIRS_REPORT(
                     "OWNED_WIDGET owner=%" PRIu64
                     " key=%s node=%u box=%d,%d,%d,%d len=%zu hash=%016" PRIx64 " hidden=%d\n",
-                    c->plugin_owner,
-                    c->plugin_key ? c->plugin_key : "",
+                    UITree_CompPluginOwner(host->app.tree, i),
+                    UITree_CompPluginKey(host->app.tree, i) ? UITree_CompPluginKey(host->app.tree, i) : "",
                     i,
-                    c->position.abs_x,
-                    c->position.abs_y,
-                    c->position.abs_w,
-                    c->position.abs_h,
+                    UITree_CompAbsX(host->app.tree, i),
+                    UITree_CompAbsY(host->app.tree, i),
+                    UITree_CompAbsW(host->app.tree, i),
+                    UITree_CompAbsH(host->app.tree, i),
                     strlen(text),
                     hash,
                     MainDump_NodeHidden(host->app.tree, (int32_t)i));
             }
-            else if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->plugin_owner )
+            else if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && UITree_CompPluginOwner(host->app.tree, i) )
             {
                 TORIRS_REPORT(
                     "OWNED_WIDGET owner=%" PRIu64
                     " key=%s node=%u box=%d,%d,%d,%d type=%s scene=%d hidden=%d\n",
-                    c->plugin_owner,
-                    c->plugin_key ? c->plugin_key : "",
+                    UITree_CompPluginOwner(host->app.tree, i),
+                    UITree_CompPluginKey(host->app.tree, i) ? UITree_CompPluginKey(host->app.tree, i) : "",
                     i,
-                    c->position.abs_x,
-                    c->position.abs_y,
-                    c->position.abs_w,
-                    c->position.abs_h,
-                    UITree_ComponentTypeStr(c->type),
-                    c->type == UIELEM_RS_GRAPHIC ? c->u.rs_graphic.scene_id : -1,
+                    UITree_CompAbsX(host->app.tree, i),
+                    UITree_CompAbsY(host->app.tree, i),
+                    UITree_CompAbsW(host->app.tree, i),
+                    UITree_CompAbsH(host->app.tree, i),
+                    UITree_ComponentTypeStr(UITree_CompType(host->app.tree, i)),
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_GRAPHIC ? UITree_CompRsGraphic(host->app.tree, i)->scene_id : -1,
                     MainDump_NodeHidden(host->app.tree, (int32_t)i));
             }
-            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && c->type == UIELEM_RS_TEXT &&
-                c->u.rs_text.input )
+            if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT &&
+                UITree_CompRsText(host->app.tree, i)->input )
             {
-                char const* text = c->u.rs_text.text ? c->u.rs_text.text : "";
+                char const* text = UITree_CompRsText(host->app.tree, i)->text ? UITree_CompRsText(host->app.tree, i)->text : "";
                 uint64_t hash = UITree_NodeTextHash(host->app.tree, (int32_t)i);
                 TORIRS_REPORT(
                     "NATIVE_INPUT parent=%d com=%d focused=%d len=%zu hash=%016" PRIx64 "\n",
-                    c->parent >= 0 ? host->app.tree->components[c->parent].component_id : -1,
-                    c->component_id,
-                    UITree_InputFocusId(host->app.tree) == c->component_id,
+                    UITree_CompParent(host->app.tree, i) >= 0 ? UITree_CompComponentId(host->app.tree, UITree_CompParent(host->app.tree, i)) : -1,
+                    UITree_CompComponentId(host->app.tree, i),
+                    UITree_InputFocusId(host->app.tree) == UITree_CompComponentId(host->app.tree, i),
                     strlen(text),
                     hash);
             }
@@ -287,19 +286,19 @@ exit_dump_bounds(struct MainHost* host)
         for( int ri = 0; ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") && ri < host->app.ui_roles.count; ri++ )
         {
             int32_t const node = UITree_RoleNode(host->app.tree, &host->app.ui_roles, (uint16_t)(ri + 1));
-            struct UITreeComponent const* c;
+            int c;
             if( node < 0 )
                 continue;
-            c = &host->app.tree->components[node];
+            c = node;
             TORIRS_REPORT(
                 "ROLE_WIDGET role=%s node=%d com=0x%08x box=%d,%d,%d,%d hidden=%d\n",
                 host->app.ui_roles.entries[ri].name,
                 (int)node,
-                (unsigned)c->component_id,
-                c->position.abs_x,
-                c->position.abs_y,
-                c->position.abs_w,
-                c->position.abs_h,
+                (unsigned)UITree_CompComponentId(host->app.tree, c),
+                UITree_CompAbsX(host->app.tree, c),
+                UITree_CompAbsY(host->app.tree, c),
+                UITree_CompAbsW(host->app.tree, c),
+                UITree_CompAbsH(host->app.tree, c),
                 MainDump_NodeHidden(host->app.tree, node));
         }
     }
@@ -500,17 +499,16 @@ exit_net_debug(struct MainHost* host)
         /* tree-walk-exempt: teardown */
         for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
         {
-            struct UITreeComponent const* c = &host->app.tree->components[i];
-            if( c->type == UIELEM_BUILTIN_TAB_ICONS )
+            if( UITree_CompType(host->app.tree, i) == UIELEM_BUILTIN_TAB_ICONS )
                 TORIRS_LOG(
                     "exit: tab_icon idx=%u tab=%d freed=%d hide=%d scene=%d x=%d y=%d\n",
                     i,
-                    c->u.tab_icon.tabno,
-                    (int)c->freed,
-                    (int)c->behavior.hide,
-                    c->u.tab_icon.scene_id,
-                    c->position.abs_x,
-                    c->position.abs_y);
+                    UITree_CompTabIcon(host->app.tree, i)->tabno,
+                    (int)UITree_CompFreed(host->app.tree, i),
+                    (int)UITree_CompHide(host->app.tree, i),
+                    UITree_CompTabIcon(host->app.tree, i)->scene_id,
+                    UITree_CompAbsX(host->app.tree, i),
+                    UITree_CompAbsY(host->app.tree, i));
         }
         for( int t = 0; t < 14; t++ )
             TORIRS_LOG(
@@ -540,8 +538,7 @@ exit_net_debug(struct MainHost* host)
             /* tree-walk-exempt: teardown */
             for( uint32_t i = 0; i < host->app.tree->component_count; i++ )
             {
-                struct UITreeComponent const* c = &host->app.tree->components[i];
-                if( c->component_id != want )
+                if( UITree_CompComponentId(host->app.tree, i) != want )
                     continue;
                 TORIRS_LOG(
                     "exit: com=%d idx=%u type=%d freed=%d hide=%d text='%s' "
@@ -549,20 +546,20 @@ exit_net_debug(struct MainHost* host)
                     "textalign=%d,%d lineheight=%d parent=%d\n",
                     want,
                     i,
-                    (int)c->type,
-                    (int)c->freed,
-                    (int)c->behavior.hide,
-                    c->type == UIELEM_RS_TEXT && c->u.rs_text.text ? c->u.rs_text.text : "",
-                    c->position.abs_x,
-                    c->position.abs_y,
-                    c->position.abs_w,
-                    c->position.abs_h,
-                    c->type == UIELEM_RS_TEXT ? c->u.rs_text.font_id : -1,
-                    c->type == UIELEM_RS_TEXT ? c->u.rs_text.color : 0,
-                    c->type == UIELEM_RS_TEXT ? c->u.rs_text.center : -1,
-                    c->type == UIELEM_RS_TEXT ? c->u.rs_text.y_align : -1,
-                    c->type == UIELEM_RS_TEXT ? c->u.rs_text.line_height : -1,
-                    c->parent);
+                    (int)UITree_CompType(host->app.tree, i),
+                    (int)UITree_CompFreed(host->app.tree, i),
+                    (int)UITree_CompHide(host->app.tree, i),
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT && UITree_CompRsText(host->app.tree, i)->text ? UITree_CompRsText(host->app.tree, i)->text : "",
+                    UITree_CompAbsX(host->app.tree, i),
+                    UITree_CompAbsY(host->app.tree, i),
+                    UITree_CompAbsW(host->app.tree, i),
+                    UITree_CompAbsH(host->app.tree, i),
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT ? UITree_CompRsText(host->app.tree, i)->font_id : -1,
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT ? UITree_CompRsText(host->app.tree, i)->color : 0,
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT ? UITree_CompRsText(host->app.tree, i)->center : -1,
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT ? UITree_CompRsText(host->app.tree, i)->y_align : -1,
+                    UITree_CompType(host->app.tree, i) == UIELEM_RS_TEXT ? UITree_CompRsText(host->app.tree, i)->line_height : -1,
+                    UITree_CompParent(host->app.tree, i));
             }
         }
     }
@@ -595,21 +592,20 @@ exit_trace_overlays(struct MainHost* host)
                         ++emitted;
                         break;
                     }
-                    node = host->app.tree->components[node].parent;
+                    node = UITree_CompParent(host->app.tree, node);
                 }
             }
-            struct UITreeComponent const* c = &host->app.tree->components[root];
+            int c = root;
             int captions = 0, hidden_captions = 0, caption_emits = 0, buttons = 0,
                 live_buttons = 0;
-            for( int child = c->first_child; child >= 0;
-                 child = host->app.tree->components[child].next_sibling )
+            for( int child = UITree_CompFirstChild(host->app.tree, c); child >= 0;
+                 child = UITree_CompNextSibling(host->app.tree, child) )
             {
-                struct UITreeComponent const* item = &host->app.tree->components[child];
-                if( item->type == UIELEM_RS_TEXT && item->position.width_mode == 1 &&
-                    item->position.width == 108 )
+                if( UITree_CompType(host->app.tree, child) == UIELEM_RS_TEXT && UITree_CompWidthMode(host->app.tree, child) == 1 &&
+                    UITree_CompWidth(host->app.tree, child) == 108 )
                 {
                     ++captions;
-                    hidden_captions += item->widget_hidden != 0;
+                    hidden_captions += UITree_CompWidgetHidden(host->app.tree, child) != 0;
                     int painted = 0;
                     for( int j = 0; j < host->app.emit.count; ++j )
                         if( host->app.emit.cmds[j].node_index == child )
@@ -617,7 +613,7 @@ exit_trace_overlays(struct MainHost* host)
                             ++caption_emits;
                             ++painted;
                         }
-                    char const* text = item->u.rs_text.text ? item->u.rs_text.text : "";
+                    char const* text = UITree_CompRsText(host->app.tree, child)->text ? UITree_CompRsText(host->app.tree, child)->text : "";
                     uint64_t hash = UINT64_C(14695981039346656037);
                     for( unsigned char const* p = (unsigned char const*)text; *p; ++p )
                         hash = (hash ^ *p) * UINT64_C(1099511628211);
@@ -627,15 +623,15 @@ exit_trace_overlays(struct MainHost* host)
                         root,
                         child,
                         painted,
-                        item->position.abs_x,
-                        item->position.abs_y,
-                        item->position.abs_w,
-                        item->position.abs_h,
-                        item->u.rs_text.color & 0xffffffu,
+                        UITree_CompAbsX(host->app.tree, child),
+                        UITree_CompAbsY(host->app.tree, child),
+                        UITree_CompAbsW(host->app.tree, child),
+                        UITree_CompAbsH(host->app.tree, child),
+                        UITree_CompRsText(host->app.tree, child)->color & 0xffffffu,
                         strlen(text),
                         hash);
                 }
-                bool const has_op = UITree_ComponentHasMenuOptions(host->app.tree, item);
+                bool const has_op = UITree_ComponentHasMenuOptions(host->app.tree, child);
                 if( has_op )
                 {
                     ++buttons;
@@ -646,10 +642,10 @@ exit_trace_overlays(struct MainHost* host)
                         root,
                         child,
                         live,
-                        item->position.abs_x,
-                        item->position.abs_y,
-                        item->position.abs_w,
-                        item->position.abs_h);
+                        UITree_CompAbsX(host->app.tree, child),
+                        UITree_CompAbsY(host->app.tree, child),
+                        UITree_CompAbsW(host->app.tree, child),
+                        UITree_CompAbsH(host->app.tree, child));
                 }
             }
             TORIRS_REPORT(
@@ -657,8 +653,8 @@ exit_trace_overlays(struct MainHost* host)
                 "coord=%d captions=%d hidden_captions=%d caption_emits=%d buttons=%d "
                 "live_buttons=%d\n",
                 root,
-                c->widget_hidden,
-                c->native_hide,
+                UITree_CompWidgetHidden(host->app.tree, c),
+                UITree_CompNativeHide(host->app.tree, c),
                 emitted,
                 overlay->coord,
                 captions,

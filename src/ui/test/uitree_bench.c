@@ -81,7 +81,7 @@ main(void)
             }
             /* A real script follows every create with geometry writes that
              * resolve the widget by id — the lookup path, not just the push. */
-            int const uid = tree->components[idx].component_id;
+            int const uid = UITree_CompComponentId(tree, idx);
             UITree_ApplyPosition(tree, uid, 0, row * 32);
             UITree_ApplySize(tree, uid, 32, 32);
             created++;

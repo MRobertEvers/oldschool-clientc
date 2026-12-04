@@ -305,8 +305,8 @@ later_packet_applies(
     App_GameProto_Exec(&fx->app, &state, &p);
     idx = UITree_FindByComponentId(fx->app.tree, component_id);
     TEST_ASSERT(
-        idx >= 0 && fx->app.tree->components[idx].u.rs_text.text &&
-            strcmp(fx->app.tree->components[idx].u.rs_text.text, "later") == 0,
+        idx >= 0 && UITree_CompRsText(fx->app.tree, idx)->text &&
+            strcmp(UITree_CompRsText(fx->app.tree, idx)->text, "later") == 0,
         "a later packet applies while the model is out");
     TEST_ASSERT(fx->app.packet_runner.queue->head == NULL, "and nothing waits on the packet queue");
 }
@@ -316,7 +316,7 @@ node_key(
     struct Fixture const* fx,
     int32_t idx)
 {
-    int const cid = fx->app.tree->components[idx].component_id;
+    int const cid = UITree_CompComponentId(fx->app.tree, idx);
     return RS_PendingKey_Component(cid, UITree_GroupCloseSerial(fx->app.tree, (cid >> 16) & 0xffff));
 }
 
@@ -359,7 +359,7 @@ test_group_mount(void)
     TEST_ASSERT(RS_Pending_Count(fx.app.pending, APP_CONTINUATION_MOUNT_MODEL) == 0, "the bind ended the task");
 
     /* Mounted again with a model not here; then the group closes. */
-    fx.app.tree->components[a].u.rs_model.gamecache_model_id = 72;
+    UITree_CompRsModelMut(fx.app.tree, a)->gamecache_model_id = 72;
     TEST_ASSERT(App_MountVisualsContinuation(&fx.app, group) == 1, "the widget's new model is a task");
     pump(&fx);
     TEST_ASSERT(loads_of(ASSET_KIND_MODEL, 72, 0) == 1, "it asked for it");
@@ -396,7 +396,7 @@ test_replaced_node_binds_nothing(void)
     pump(&fx);
     TEST_ASSERT(queued(fx.app.frame_runner.queue) == 0, "the task ended");
     TEST_ASSERT(UITree_ResolveRef(fx.app.tree, UITree_RefAt(fx.app.tree, a)) < 0 ||
-                    fx.app.tree->components[a].u.rs_model.gamecache_model_id == 81,
+                    UITree_CompRsModel(fx.app.tree, a)->gamecache_model_id == 81,
                 "and the new node keeps what it shows");
     fixture_free(&fx);
 }

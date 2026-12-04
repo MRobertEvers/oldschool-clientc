@@ -655,7 +655,7 @@ test_dialog_abort_runs_on_the_packet_queue(void)
     fixture_init(&fx);
 
     idx = UITree_FindByComponentId(fx.app->tree, WIDGET);
-    hook = &UITree_HooksMut(&fx.app->tree->components[idx])->on_dialog_abort;
+    hook = &UITree_HooksMut(fx.app->tree, idx)->on_dialog_abort;
     UITree_HookSet(hook, 1234, NULL, 0, 0, NULL, 0);
 
     /* A RUNCLIENTSCRIPT earlier in the tick, held for the fence. */
@@ -823,15 +823,15 @@ test_a_clear_outlives_an_obj_model(void)
         "the cold obj's model has no task");
     step_parallel(&fx);
     CHECK(host_set_object(t, WIDGET, -1, 0) == CS2VM_EXECNO_OK, "the clear stopped the script");
-    CHECK(fx.app->tree->components[idx].item_id == UITREE_NO_OBJ, "the clear did not clear the node");
+    CHECK(UITree_CompItemId(fx.app->tree, idx) == UITREE_NO_OBJ, "the clear did not clear the node");
 
     /* The older set's model comes. */
     Assets_Finished(fx.app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, COLD_OBJ, 1), true);
     step_parallel(&fx);
     CHECK(queued_all(fx.app) == 0, "the obj model task did not end");
-    CHECK(fx.app->tree->components[idx].item_id == UITREE_NO_OBJ,
+    CHECK(UITree_CompItemId(fx.app->tree, idx) == UITREE_NO_OBJ,
         "the widget holds obj %d again: the older set's task undid the later clear",
-        fx.app->tree->components[idx].item_id);
+        UITree_CompItemId(fx.app->tree, idx));
 
     CS2VM2_Free(&vm);
     UITreeSceneBridge_Free(&fx.app->bridge);
@@ -885,36 +885,36 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
      * 4151), written inside the op: the fake objtype above only supplies the
      * model the continuation waits for. */
     assert(g_store);
-    CHECK(fx.app->tree->components[idx].u.rs_model.zoom == CfgStore_ObjCold(g_store, COLD_OBJ)->zoom2d &&
-              fx.app->tree->components[idx].u.rs_model.xan == CfgStore_ObjCold(g_store, COLD_OBJ)->xan2d &&
-              fx.app->tree->components[idx].u.rs_model.yan == CfgStore_ObjCold(g_store, COLD_OBJ)->yan2d,
+    CHECK(UITree_CompRsModel(fx.app->tree, idx)->zoom == CfgStore_ObjCold(g_store, COLD_OBJ)->zoom2d &&
+              UITree_CompRsModel(fx.app->tree, idx)->xan == CfgStore_ObjCold(g_store, COLD_OBJ)->xan2d &&
+              UITree_CompRsModel(fx.app->tree, idx)->yan == CfgStore_ObjCold(g_store, COLD_OBJ)->yan2d,
         "the set did not pose the widget from the store's obj (zoom %d, xan %d, yan %d): "
         "cc_getmodelzoom after cc_setobject reads what the reference's opcode wrote",
-        fx.app->tree->components[idx].u.rs_model.zoom,
-        fx.app->tree->components[idx].u.rs_model.xan,
-        fx.app->tree->components[idx].u.rs_model.yan);
+        UITree_CompRsModel(fx.app->tree, idx)->zoom,
+        UITree_CompRsModel(fx.app->tree, idx)->xan,
+        UITree_CompRsModel(fx.app->tree, idx)->yan);
     step_parallel(&fx);
 
     /* The script's own pose, after the set (loading_icon_orbit_build). */
     CHECK(host_set_model_zoom(t, WIDGET, 2700) == CS2VM_EXECNO_OK, "the angle set stopped the script");
-    CHECK(fx.app->tree->components[idx].u.rs_model.zoom == 2700, "cc_setmodelangle did not write the zoom");
+    CHECK(UITree_CompRsModel(fx.app->tree, idx)->zoom == 2700, "cc_setmodelangle did not write the zoom");
 
     /* The model lands. */
     CacheProvider_ModelAdd(fx.app->provider, COLD_OBJ_MODEL, one_triangle());
     Assets_Finished(fx.app->assets, AssetKey_Make(ASSET_KIND_OBJ_MODEL, COLD_OBJ, 1), true);
     step_parallel(&fx);
     CHECK(queued_all(fx.app) == 0, "the obj model task did not end");
-    CHECK(fx.app->tree->components[idx].item_id == COLD_OBJ, "the widget lost its obj");
-    CHECK(fx.app->tree->components[idx].u.rs_model.gamecache_model_id > 0,
+    CHECK(UITree_CompItemId(fx.app->tree, idx) == COLD_OBJ, "the widget lost its obj");
+    CHECK(UITree_CompRsModel(fx.app->tree, idx)->gamecache_model_id > 0,
         "the landed model was not bound to the widget");
-    CHECK(fx.app->tree->components[idx].u.rs_model.zoom == 2700 &&
-              fx.app->tree->components[idx].u.rs_model.xan == 512 &&
-              fx.app->tree->components[idx].u.rs_model.yan == 1024,
+    CHECK(UITree_CompRsModel(fx.app->tree, idx)->zoom == 2700 &&
+              UITree_CompRsModel(fx.app->tree, idx)->xan == 512 &&
+              UITree_CompRsModel(fx.app->tree, idx)->yan == 1024,
         "the model's landing re-posed the widget over the script's later cc_setmodelangle "
         "(zoom %d, xan %d, yan %d; the script wrote 2700, 512, 1024)",
-        fx.app->tree->components[idx].u.rs_model.zoom,
-        fx.app->tree->components[idx].u.rs_model.xan,
-        fx.app->tree->components[idx].u.rs_model.yan);
+        UITree_CompRsModel(fx.app->tree, idx)->zoom,
+        UITree_CompRsModel(fx.app->tree, idx)->xan,
+        UITree_CompRsModel(fx.app->tree, idx)->yan);
 
     CS2VM2_Free(&vm);
     UITreeSceneBridge_Free(&fx.app->bridge);
@@ -1002,8 +1002,8 @@ test_a_script_gone_mid_read_is_forgotten(void)
         child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
         dot = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 1);
         CHECK(child >= 0 && dot >= 0, "no dynamic children");
-        child_id = fx.app->tree->components[child].component_id;
-        dot_id = fx.app->tree->components[dot].component_id;
+        child_id = UITree_CompComponentId(fx.app->tree, child);
+        dot_id = UITree_CompComponentId(fx.app->tree, dot);
         CS2VM2_ScriptPrepare(&script); /* what a loader does */
         task = CreateTask_CS2RunScript(&fx.app->host, &script, child_id, dot_id, NULL, 0);
         fx.io->task = task;
@@ -1016,7 +1016,7 @@ test_a_script_gone_mid_read_is_forgotten(void)
         UITree_CcDelete(fx.app->tree, child);
         fx.app->tree->next_dynamic_uid = (uint16_t)(child_id & 0xffff);
         child = UITree_CcCreate(fx.app->tree, root, GROUP << 16, 3, 0);
-        CHECK(fx.app->tree->components[child].component_id == child_id, "the id was not reused");
+        CHECK(UITree_CompComponentId(fx.app->tree, child) == child_id, "the id was not reused");
         /* The read ends without the model: the set leaves the widget. */
         Assets_Finished(fx.app->assets, missing, false);
         CHECK(Assets_JoinCount(fx.app->assets, ASSET_KIND_MODEL) == 0,
@@ -1027,9 +1027,9 @@ test_a_script_gone_mid_read_is_forgotten(void)
         ToriRS_IOBatch_Reset(fx.io);
         fx.io->task = task;
         CHECK(task_run(task, fx.io) == PT_ENDED, "the script did not carry on past its model");
-        CHECK(fx.app->tree->components[child].colour == 0,
+        CHECK(UITree_CompColour(fx.app->tree, child) == 0,
             "a write through the stale context reached the component that took its id");
-        CHECK(fx.app->tree->components[dot].colour == 0x345678,
+        CHECK(UITree_CompColour(fx.app->tree, dot) == 0x345678,
             "the stale context cancelled the live dot context");
         task_free(task);
         fixture_free(&fx);
@@ -1276,7 +1276,7 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
     root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
     CHECK(widget >= 0 && root >= 0, "the fixture's two nodes");
-    UITree_HookSet(&UITree_HooksMut(&fx.app->tree->components[widget])->on_drag_complete,
+    UITree_HookSet(&UITree_HooksMut(fx.app->tree, widget)->on_drag_complete,
         DROP_SCRIPT, NULL, 0, 0, NULL, 0);
     /* The root is armed as a drag target (IF_SETEVENTS bit 20). */
     App_IfEventsSet(fx.app, GROUP << 16, -1, -1, UITREE_FLAG_DRAG_ON);
@@ -1287,14 +1287,14 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     intent->component_id = WIDGET;
     intent->has_node_identity = 1;
     intent->node_index = widget;
-    intent->node_incarnation = fx.app->tree->components[widget].incarnation;
-    intent->hook = &UITree_Hooks(&fx.app->tree->components[widget])->on_drag_complete;
+    intent->node_incarnation = UITree_CompIncarnation(fx.app->tree, widget);
+    intent->hook = &UITree_Hooks(fx.app->tree, widget)->on_drag_complete;
     intent->has_drag_target = 1;
     intent->is_drag_complete = 1;
     intent->drag_target_id = GROUP << 16;
     intent->has_drag_target_identity = 1;
     intent->drag_target_node_index = root;
-    intent->drag_target_node_incarnation = fx.app->tree->components[root].incarnation;
+    intent->drag_target_node_incarnation = UITree_CompIncarnation(fx.app->tree, root);
     f.out.intent_count = 1;
 
     app_frame_dispatch_intents(fx.app, &f);

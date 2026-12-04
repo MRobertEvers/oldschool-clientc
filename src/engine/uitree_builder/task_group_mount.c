@@ -208,7 +208,7 @@ group_mount_bake_pack(
         if( parent_idx >= 0 )
             UITree_Reparent(tree, root_idx, parent_idx);
     }
-    if( root_idx >= 0 && tree->components[root_idx].parent < 0 &&
+    if( root_idx >= 0 && UITree_CompParent(tree, root_idx) < 0 &&
         !UITree_InterfaceParentIsMountedGroup(tree, group) )
         (void)UITree_SetMountHiddenAt(tree, root_idx, 1);
 

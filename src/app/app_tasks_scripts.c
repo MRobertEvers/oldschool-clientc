@@ -111,7 +111,7 @@ app_script_widget_live(
     if( UITree_GroupCloseSerial(app->tree, w->group) != w->close_serial )
         return -1;
     idx = UITree_ResolveRef(app->tree, w->ref);
-    if( idx < 0 || app->tree->components[idx].type != UIELEM_RS_MODEL )
+    if( idx < 0 || UITree_CompType(app->tree, idx) != UIELEM_RS_MODEL )
         return -1;
     return idx;
 }
@@ -260,8 +260,8 @@ Task_ScriptObjModelContinuation_Run(
      * with -1), or an obj drawn at once from its icon -- wrote the node
      * without cancelling this one. The node holds what the latest set put
      * there; this task's obj is not it any more. */
-    if( app->tree->components[idx].item_id != self->obj_id ||
-        app->tree->components[idx].item_count != self->count )
+    if( UITree_CompItemId(app->tree, idx) != self->obj_id ||
+        UITree_CompItemCount(app->tree, idx) != self->count )
         PT_EXIT(&self->pt);
     /* Failed or not, finish as a script that waited would have: the model
      * from what arrived, else the obj's icon. Not the pose: the set wrote it,
@@ -384,17 +384,17 @@ app_script_pack_models_bind(struct Task_ScriptPackModelsContinuation* self)
     for( int mi = 0; mi < tree->models.count; mi++ )
     {
         int32_t idx = tree->models.slots[mi];
-        struct UITreeComponent* c;
+        int c;
         int scene_id;
 
         assert(idx >= 0);
         assert((uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->type != UIELEM_RS_MODEL || ((c->component_id >> 16) & 0xffff) != self->group )
+        c = idx;
+        if( UITree_CompType(tree, c) != UIELEM_RS_MODEL || ((UITree_CompComponentId(tree, c) >> 16) & 0xffff) != self->group )
             continue;
-        if( c->u.rs_model.gamecache_model_id < 0 )
+        if( UITree_CompRsModel(tree, c)->gamecache_model_id < 0 )
             continue;
-        scene_id = UITreeSceneBridge_EnsureModel(&app->bridge, c->u.rs_model.gamecache_model_id);
+        scene_id = UITreeSceneBridge_EnsureModel(&app->bridge, UITree_CompRsModel(tree, c)->gamecache_model_id);
         if( scene_id < 0 )
             continue;
         (void)UITree_SetModelAt(tree, idx, scene_id);
@@ -525,9 +525,9 @@ app_worldmap_element(struct App* app)
     memset(&w, 0, sizeof(w));
     w.component_id = -1;
     w.group = -1;
-    if( idx < 0 || app->tree->components[idx].freed || app->tree->components[idx].component_id < 0 )
+    if( idx < 0 || UITree_CompFreed(app->tree, idx) || UITree_CompComponentId(app->tree, idx) < 0 )
         return w;
-    w.component_id = app->tree->components[idx].component_id;
+    w.component_id = UITree_CompComponentId(app->tree, idx);
     w.group = (w.component_id >> 16) & 0xffff;
     w.close_serial = UITree_GroupCloseSerial(app->tree, w.group);
     w.ref = UITree_RefAt(app->tree, idx);
@@ -556,7 +556,7 @@ app_worldmap_element_live(
     if( UITree_GroupCloseSerial(app->tree, w->group) != w->close_serial )
         return false;
     idx = UITree_ResolveRef(app->tree, w->ref);
-    return idx >= 0 && app->tree->components[idx].type == UIELEM_BUILTIN_WORLDMAP;
+    return idx >= 0 && UITree_CompType(app->tree, idx) == UIELEM_BUILTIN_WORLDMAP;
 }
 
 struct Task_WorldMapContinuation

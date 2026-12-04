@@ -117,14 +117,14 @@ struct UITreeGeometryAudit
 };
 
 static void
-uitree_geometry_values(struct UITreeComponent const* c, int32_t* values)
+uitree_geometry_values(struct UITree const* tree, int c, int32_t* values)
 {
     int i = 0;
-#define AUDIT_VALUE(field) values[i++] = (int32_t)c->field;
+#define AUDIT_VALUE(field) values[i++] = (int32_t)uitree_comp_at(tree, c)->field;
     UITREE_NATIVE_GEOMETRY_FIELDS(AUDIT_VALUE)
 #undef AUDIT_VALUE
-    values[i++] = c->type == UIELEM_RS_LAYER ? c->u.rs_layer.scroll_width : 0;
-    values[i++] = c->type == UIELEM_RS_LAYER ? c->u.rs_layer.scroll_height : 0;
+    values[i++] = UITree_CompType(tree, c) == UIELEM_RS_LAYER ? UITree_CompRsLayer(tree, c)->scroll_width : 0;
+    values[i++] = UITree_CompType(tree, c) == UIELEM_RS_LAYER ? UITree_CompRsLayer(tree, c)->scroll_height : 0;
 }
 
 static void
@@ -139,8 +139,8 @@ uitree_geometry_audit_stamp(struct UITree* tree, int32_t idx)
         audit->records = ToriMem_Realloc(ToriMem_Ui(), audit->records, (size_t)audit->capacity * sizeof(*audit->records));
         memset(audit->records + old, 0, (size_t)(audit->capacity-old) * sizeof(*audit->records));
     }
-    audit->records[idx].incarnation = tree->components[idx].incarnation;
-    uitree_geometry_values(&tree->components[idx], audit->records[idx].values);
+    audit->records[idx].incarnation = UITree_CompIncarnation(tree, idx);
+    uitree_geometry_values(tree, idx, audit->records[idx].values);
 }
 
 static bool
@@ -148,17 +148,16 @@ uitree_geometry_audit_node(struct UITree const* tree, int32_t idx, char const* w
 {
     struct UITreeGeometryAudit const* audit = tree->geometry_audit;
     if( !audit || idx < 0 || (uint32_t)idx >= audit->capacity ) return true;
-    struct UITreeComponent const* c = &tree->components[idx];
     struct UITreeGeometryRecord const* record = &audit->records[idx];
     /* A new incarnation is unsealed only until its constructor returns. */
-    if( c->freed || record->incarnation != c->incarnation ) return true;
+    if( UITree_CompFreed(tree, idx) || record->incarnation != UITree_CompIncarnation(tree, idx) ) return true;
     int32_t current[GEOMETRY_FIELD_COUNT];
-    uitree_geometry_values(c, current);
+    uitree_geometry_values(tree, idx, current);
     for( size_t i = 0; i < GEOMETRY_FIELD_COUNT; ++i )
         if( current[i] != record->values[i] )
         {
             TORIRS_REPORT("MUTATION_AUDIT unclassified geometry com=%d node=%d field=%s old=%d new=%d observed=%s\n",
-                c->component_id, idx, geometry_field_names[i], record->values[i], current[i], where);
+                UITree_CompComponentId(tree, idx), idx, geometry_field_names[i], record->values[i], current[i], where);
             return false;
         }
     return true;
@@ -172,7 +171,7 @@ UITree_GeometryAuditEnable(struct UITree* tree)
     tree->geometry_audit = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*tree->geometry_audit));
     /* tree-walk-exempt: debug geometry audit, opt-in */
     for( uint32_t i = 0; i < tree->component_count; ++i )
-        if( !tree->components[i].freed ) uitree_geometry_audit_stamp(tree, (int32_t)i);
+        if( !UITree_CompFreed(tree, i) ) uitree_geometry_audit_stamp(tree, (int32_t)i);
 }
 
 bool
@@ -536,7 +535,7 @@ uitree_timer_order_note_link(
     struct UITree* tree,
     int32_t idx)
 {
-    if( tree->components[idx].first_child >= 0 ||
+    if( UITree_CompFirstChild(tree, idx) >= 0 ||
         UITreeNodeSet_Contains(&tree->timer_hooks, idx) )
         tree->timer_walk_order_stale = 1;
 }
@@ -546,12 +545,13 @@ uitree_sync_hook_sets(
     struct UITree* tree,
     int32_t idx)
 {
-    struct UITreeComponent const* c;
+    int c;
     struct UITreeRuntimeHooks const* h;
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    h = c->runtime_hooks;
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
+    h = UITree_CompRuntimeHooks(tree, c);
     {
         int const want = h && h->on_timer.script_id > 0;
         /* A re-armed timer (the same node, every cycle) is not a change. */
@@ -589,10 +589,11 @@ uitree_live_unregister(
     struct UITree* tree,
     int32_t idx)
 {
-    struct UITreeComponent const* c;
+    int c;
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
     UITreeNodeSet_Remove(&tree->models, idx);
     if( UITreeNodeSet_Contains(&tree->timer_hooks, idx) )
         tree->timer_walk_order_stale = 1;
@@ -605,8 +606,8 @@ uitree_live_unregister(
     UITreeNodeSet_Remove(&tree->sub_change_hooks, idx);
     UITreeNodeSet_Remove(&tree->scroll_layers, idx);
     UITreeNodeSet_Remove(&tree->debug_overlays, idx);
-    if( c->component_id >= 0 )
-        uitree_group_remove(tree, (c->component_id >> 16) & 0xffff, idx);
+    if( UITree_CompComponentId(tree, c) >= 0 )
+        uitree_group_remove(tree, (UITree_CompComponentId(tree, c) >> 16) & 0xffff, idx);
     if( tree->world_index == idx )
         tree->world_index = -1;
     if( tree->worldmap_index == idx )
@@ -620,27 +621,28 @@ uitree_live_register(
     struct UITree* tree,
     int32_t idx)
 {
-    struct UITreeComponent const* c;
+    int c;
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    if( c->type == UIELEM_RS_MODEL )
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
+    if( UITree_CompType(tree, c) == UIELEM_RS_MODEL )
         UITreeNodeSet_Add(&tree->models, idx);
-    if( c->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, c) == UIELEM_RS_LAYER )
         UITreeNodeSet_Add(&tree->scroll_layers, idx);
-    if( c->type == UIELEM_BUILTIN_DEBUG_OVERLAY )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_DEBUG_OVERLAY )
         UITreeNodeSet_Add(&tree->debug_overlays, idx);
-    if( c->behavior.client_code > 0 )
+    if( UITree_CompClientCode(tree, c) > 0 )
         UITreeNodeSet_Add(&tree->client_code, idx);
-    if( UITree_HasOpKeys(c) )
+    if( UITree_HasOpKeys(tree, c) )
         UITreeNodeSet_Add(&tree->opkeys, idx);
-    if( c->component_id >= 0 )
-        uitree_group_add(tree, (c->component_id >> 16) & 0xffff, idx);
-    if( c->type == UIELEM_BUILTIN_WORLD )
+    if( UITree_CompComponentId(tree, c) >= 0 )
+        uitree_group_add(tree, (UITree_CompComponentId(tree, c) >> 16) & 0xffff, idx);
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_WORLD )
         tree->world_index = idx;
-    if( c->type == UIELEM_BUILTIN_WORLDMAP )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_WORLDMAP )
         tree->worldmap_index = idx;
-    if( c->type == UIELEM_BUILTIN_ENTITY_OVERLAY )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_ENTITY_OVERLAY )
         tree->entity_overlay_index = idx;
     uitree_sync_hook_sets(tree, idx);
 }
@@ -651,7 +653,8 @@ UITree_SyncHookMembership(
     int32_t idx)
 {
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     uitree_sync_hook_sets(tree, idx);
 }
 
@@ -661,7 +664,8 @@ UITree_FreeHooksAt(
     int32_t idx)
 {
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
     if( UITreeNodeSet_Contains(&tree->timer_hooks, idx) )
         tree->timer_walk_order_stale = 1;
     UITreeNodeSet_Remove(&tree->timer_hooks, idx);
@@ -669,7 +673,7 @@ UITree_FreeHooksAt(
     UITreeNodeSet_Remove(&tree->wheel_hooks, idx);
     UITreeNodeSet_Remove(&tree->resize_hooks, idx);
     UITreeNodeSet_Remove(&tree->sub_change_hooks, idx);
-    UITree_HooksFree(&tree->components[idx]);
+    UITree_HooksFree(tree, idx);
 }
 
 struct UITreeNodeSet const*
@@ -729,46 +733,45 @@ UITree_VerifyLiveSets(struct UITree const* tree)
     /* tree-walk-exempt: UITREE_NODE_SET_VERIFY oracle */
     for( i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
         int expect;
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
         {
             assert(!UITreeNodeSet_Contains(&tree->models, (int32_t)i));
             assert(!UITreeNodeSet_Contains(&tree->timer_hooks, (int32_t)i));
             assert(!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i));
             continue;
         }
-        expect = c->type == UIELEM_RS_MODEL;
+        expect = UITree_CompType(tree, i) == UIELEM_RS_MODEL;
         assert(!!UITreeNodeSet_Contains(&tree->models, (int32_t)i) == !!expect);
-        expect = c->type == UIELEM_RS_LAYER;
+        expect = UITree_CompType(tree, i) == UIELEM_RS_LAYER;
         assert(!!UITreeNodeSet_Contains(&tree->scroll_layers, (int32_t)i) == !!expect);
-        expect = c->type == UIELEM_BUILTIN_DEBUG_OVERLAY;
+        expect = UITree_CompType(tree, i) == UIELEM_BUILTIN_DEBUG_OVERLAY;
         assert(!!UITreeNodeSet_Contains(&tree->debug_overlays, (int32_t)i) == !!expect);
-        expect = c->behavior.client_code > 0;
+        expect = UITree_CompClientCode(tree, i) > 0;
         assert(!!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i) == !!expect);
-        expect = c->op_keys != 0;
+        expect = UITree_CompOpKeys(tree, i) != 0;
         assert(!!UITreeNodeSet_Contains(&tree->opkeys, (int32_t)i) == !!expect);
-        expect = c->runtime_hooks && c->runtime_hooks->on_timer.script_id > 0;
+        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_timer.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->timer_hooks, (int32_t)i) == !!expect);
-        expect = c->runtime_hooks && c->runtime_hooks->on_key.script_id > 0;
+        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_key.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->key_hooks, (int32_t)i) == !!expect);
-        expect = c->runtime_hooks && c->runtime_hooks->on_scroll_wheel.script_id > 0;
+        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_scroll_wheel.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->wheel_hooks, (int32_t)i) == !!expect);
-        expect = c->runtime_hooks && c->runtime_hooks->on_resize.script_id > 0;
+        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_resize.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->resize_hooks, (int32_t)i) == !!expect);
-        expect = c->runtime_hooks && c->runtime_hooks->on_sub_change.script_id > 0;
+        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_sub_change.script_id > 0;
         assert(!!UITreeNodeSet_Contains(&tree->sub_change_hooks, (int32_t)i) == !!expect);
-        if( c->component_id >= 0 )
+        if( UITree_CompComponentId(tree, i) >= 0 )
         {
-            int group = (c->component_id >> 16) & 0xffff;
+            int group = (UITree_CompComponentId(tree, i) >> 16) & 0xffff;
             struct UITreeNodeSet const* g = UITree_GroupNodes(tree, group);
             assert(g && uitree_set_has_slot(g, (int32_t)i));
         }
-        if( c->type == UIELEM_BUILTIN_WORLD )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLD )
             assert(tree->world_index == (int32_t)i);
-        if( c->type == UIELEM_BUILTIN_WORLDMAP )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLDMAP )
             assert(tree->worldmap_index == (int32_t)i);
-        if( c->type == UIELEM_BUILTIN_ENTITY_OVERLAY )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_ENTITY_OVERLAY )
             assert(tree->entity_overlay_index == (int32_t)i);
     }
 }
@@ -783,23 +786,23 @@ struct UITreeInvSlots const uitree_inv_slots_none = {
 };
 
 struct UITreeInvSlots const*
-UITree_InvSlots(struct UITreeComponent const* c)
+UITree_InvSlots(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->u.rs_inv.slots ? c->u.rs_inv.slots : &uitree_inv_slots_none;
+    assert(c >= 0);
+    return UITree_CompRsInv(tree, c)->slots ? UITree_CompRsInv(tree, c)->slots : &uitree_inv_slots_none;
 }
 
 struct UITreeInvSlots*
-UITree_InvSlotsMut(struct UITreeComponent* c)
+UITree_InvSlotsMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->u.rs_inv.slots )
+    assert(c >= 0);
+    if( !UITree_CompRsInv(tree, c)->slots )
     {
-        c->u.rs_inv.slots = ToriMem_Alloc(ToriMem_Ui(), sizeof(*c->u.rs_inv.slots));
-        assert(c->u.rs_inv.slots);
-        *c->u.rs_inv.slots = uitree_inv_slots_none;
+        UITree_CompRsInvMut(tree, c)->slots = ToriMem_Alloc(ToriMem_Ui(), sizeof(struct UITreeInvSlots));
+        assert(UITree_CompRsInv(tree, c)->slots);
+        *UITree_CompRsInv(tree, c)->slots = uitree_inv_slots_none;
     }
-    return c->u.rs_inv.slots;
+    return UITree_CompRsInv(tree, c)->slots;
 }
 
 struct UITreeChatConfig const uitree_chat_none = { 0 };
@@ -808,132 +811,132 @@ struct UITreeChatButtonConfig const uitree_chat_button_none = { 0 };
 struct UITreeLoginInputConfig const uitree_login_input_none = { 0 };
 
 struct UITreeChatConfig const*
-UITree_Chat(struct UITreeComponent const* c)
+UITree_Chat(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->u.chat ? c->u.chat : &uitree_chat_none;
+    assert(c >= 0);
+    return UITree_CompChatPtr(tree, c) ? UITree_CompChatPtr(tree, c) : &uitree_chat_none;
 }
 
 struct UITreeChatConfig*
-UITree_ChatMut(struct UITreeComponent* c)
+UITree_ChatMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->u.chat )
+    assert(c >= 0);
+    if( !UITree_CompChatPtr(tree, c) )
     {
-        c->u.chat = ToriMem_Alloc(ToriMem_Ui(), sizeof(*c->u.chat));
-        assert(c->u.chat);
-        *c->u.chat = uitree_chat_none;
+        UITree_CompSetChatPtr(tree, c, ToriMem_Alloc(ToriMem_Ui(), sizeof(struct UITreeChatConfig)));
+        assert(UITree_CompChatPtr(tree, c));
+        *UITree_CompChatPtr(tree, c) = uitree_chat_none;
     }
-    return c->u.chat;
+    return UITree_CompChatPtr(tree, c);
 }
 
 struct UITreeDebugOverlayConfig const*
-UITree_DebugOverlay(struct UITreeComponent const* c)
+UITree_DebugOverlay(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->u.debug_overlay ? c->u.debug_overlay : &uitree_debug_overlay_none;
+    assert(c >= 0);
+    return UITree_CompDebugOverlayPtr(tree, c) ? UITree_CompDebugOverlayPtr(tree, c) : &uitree_debug_overlay_none;
 }
 
 struct UITreeDebugOverlayConfig*
-UITree_DebugOverlayMut(struct UITreeComponent* c)
+UITree_DebugOverlayMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->u.debug_overlay )
+    assert(c >= 0);
+    if( !UITree_CompDebugOverlayPtr(tree, c) )
     {
-        c->u.debug_overlay = ToriMem_Alloc(ToriMem_Ui(), sizeof(*c->u.debug_overlay));
-        assert(c->u.debug_overlay);
-        *c->u.debug_overlay = uitree_debug_overlay_none;
+        UITree_CompSetDebugOverlayPtr(tree, c, ToriMem_Alloc(ToriMem_Ui(), sizeof(struct UITreeDebugOverlayConfig)));
+        assert(UITree_CompDebugOverlayPtr(tree, c));
+        *UITree_CompDebugOverlayPtr(tree, c) = uitree_debug_overlay_none;
     }
-    return c->u.debug_overlay;
+    return UITree_CompDebugOverlayPtr(tree, c);
 }
 
 struct UITreeChatButtonConfig const*
-UITree_ChatButton(struct UITreeComponent const* c)
+UITree_ChatButton(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->u.chat_button ? c->u.chat_button : &uitree_chat_button_none;
+    assert(c >= 0);
+    return UITree_CompChatButtonPtr(tree, c) ? UITree_CompChatButtonPtr(tree, c) : &uitree_chat_button_none;
 }
 
 struct UITreeChatButtonConfig*
-UITree_ChatButtonMut(struct UITreeComponent* c)
+UITree_ChatButtonMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->u.chat_button )
+    assert(c >= 0);
+    if( !UITree_CompChatButtonPtr(tree, c) )
     {
-        c->u.chat_button = ToriMem_Alloc(ToriMem_Ui(), sizeof(*c->u.chat_button));
-        assert(c->u.chat_button);
-        *c->u.chat_button = uitree_chat_button_none;
+        UITree_CompSetChatButtonPtr(tree, c, ToriMem_Alloc(ToriMem_Ui(), sizeof(struct UITreeChatButtonConfig)));
+        assert(UITree_CompChatButtonPtr(tree, c));
+        *UITree_CompChatButtonPtr(tree, c) = uitree_chat_button_none;
     }
-    return c->u.chat_button;
+    return UITree_CompChatButtonPtr(tree, c);
 }
 
 struct UITreeLoginInputConfig const*
-UITree_LoginInput(struct UITreeComponent const* c)
+UITree_LoginInput(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->u.login_input ? c->u.login_input : &uitree_login_input_none;
+    assert(c >= 0);
+    return UITree_CompLoginInputPtr(tree, c) ? UITree_CompLoginInputPtr(tree, c) : &uitree_login_input_none;
 }
 
 struct UITreeLoginInputConfig*
-UITree_LoginInputMut(struct UITreeComponent* c)
+UITree_LoginInputMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->u.login_input )
+    assert(c >= 0);
+    if( !UITree_CompLoginInputPtr(tree, c) )
     {
-        c->u.login_input = ToriMem_Alloc(ToriMem_Ui(), sizeof(*c->u.login_input));
-        assert(c->u.login_input);
-        *c->u.login_input = uitree_login_input_none;
+        UITree_CompSetLoginInputPtr(tree, c, ToriMem_Alloc(ToriMem_Ui(), sizeof(struct UITreeLoginInputConfig)));
+        assert(UITree_CompLoginInputPtr(tree, c));
+        *UITree_CompLoginInputPtr(tree, c) = uitree_login_input_none;
     }
-    return c->u.login_input;
+    return UITree_CompLoginInputPtr(tree, c);
 }
 
 struct UITreeRuntimeHooks*
-UITree_HooksMut(struct UITreeComponent* c)
+UITree_HooksMut(struct UITree* tree, int c)
 {
-    assert(c);
-    if( !c->runtime_hooks )
-        c->runtime_hooks = UITree_HooksBlockNew();
-    return c->runtime_hooks;
+    assert(c >= 0);
+    if( !UITree_CompRuntimeHooks(tree, c) )
+        UITree_CompSetRuntimeHooks(tree, c, UITree_HooksBlockNew());
+    return UITree_CompRuntimeHooks(tree, c);
 }
 
 void
-UITree_HooksFree(struct UITreeComponent* c)
+UITree_HooksFree(struct UITree* tree, int c)
 {
-    assert(c);
-    UITree_HooksBlockFree(c->runtime_hooks);
-    c->runtime_hooks = NULL;
+    assert(c >= 0);
+    UITree_HooksBlockFree(UITree_CompRuntimeHooks(tree, c));
+    UITree_CompSetRuntimeHooks(tree, c, NULL);
 }
 
 struct UITreeRuntimeHooks*
 UITree_HooksMutIn(
     struct UITree* tree,
-    struct UITreeComponent* c)
+    int c)
 {
     assert(tree);
-    assert(c);
-    if( !c->runtime_hooks )
+    assert(c >= 0);
+    if( !UITree_CompRuntimeHooks(tree, c) )
     {
-        c->runtime_hooks = (struct UITreeRuntimeHooks*)UITreeBlockPool_Take(
-            &tree->hooks_pool, sizeof(struct UITreeRuntimeHooks));
-        if( !c->runtime_hooks )
-            c->runtime_hooks = UITree_HooksBlockNew();
-        assert(c->runtime_hooks);
+        UITree_CompSetRuntimeHooks(tree, c, (struct UITreeRuntimeHooks*)UITreeBlockPool_Take(
+            &tree->hooks_pool, sizeof(struct UITreeRuntimeHooks)));
+        if( !UITree_CompRuntimeHooks(tree, c) )
+            UITree_CompSetRuntimeHooks(tree, c, UITree_HooksBlockNew());
+        assert(UITree_CompRuntimeHooks(tree, c));
     }
-    return c->runtime_hooks;
+    return UITree_CompRuntimeHooks(tree, c);
 }
 
 void
 UITree_HooksReleaseTo(
     struct UITree* tree,
-    struct UITreeComponent* c)
+    int c)
 {
     struct UITreeRuntimeHooks* hooks;
     assert(tree);
-    assert(c);
-    hooks = c->runtime_hooks;
+    assert(c >= 0);
+    hooks = UITree_CompRuntimeHooks(tree, c);
     if( !hooks )
         return;
-    c->runtime_hooks = NULL;
+    UITree_CompSetRuntimeHooks(tree, c, NULL);
     UITree_HooksBlockClearTo(&tree->hook_argv_pool, hooks);
     if( !UITreeBlockPool_Give(&tree->hooks_pool, hooks, UITREE_BLOCK_POOL_MAX) )
         ToriMem_Free(ToriMem_Ui(), hooks);
@@ -943,25 +946,25 @@ UITree_HooksReleaseTo(
  * cc_create'd children, the low half of its uid for cache-baked ones. Immutable
  * while the child is linked (both fields are set once, at push). */
 static int32_t
-uitree_child_key(struct UITreeComponent const* child)
+uitree_child_key(struct UITree const* tree, int child)
 {
-    if( child->plugin_owner ) return -1;
-    return child->dynamic ? child->dynamic_child_index : (child->component_id & 0xFFFF);
+    if( UITree_CompPluginOwner(tree, child) ) return -1;
+    return UITree_CompDynamic(tree, child) ? UITree_CompDynamicChildIndex(tree, child) : (UITree_CompComponentId(tree, child) & 0xFFFF);
 }
 
 /* Slot a key occupies in `child_key_index`: the dynamic half or the static one. */
 static inline int32_t
-uitree_child_key_slot(struct UITreeComponent const* child, int32_t key, int32_t cap)
+uitree_child_key_slot(struct UITree const* tree, int child, int32_t key, int32_t cap)
 {
-    return child->dynamic ? key : cap + key;
+    return UITree_CompDynamic(tree, child) ? key : cap + key;
 }
 
 static void
-uitree_child_index_drop(struct UITreeComponent* parent)
+uitree_child_index_drop(struct UITree* tree, int parent)
 {
-    ToriMem_Free(ToriMem_Ui(), parent->child_key_index);
-    parent->child_key_index = NULL;
-    parent->child_key_index_cap = 0;
+    ToriMem_Free(ToriMem_Ui(), UITree_CompChildKeyIndex(tree, parent));
+    UITree_CompSetChildKeyIndex(tree, parent, NULL);
+    UITree_CompSetChildKeyIndexCap(tree, parent, 0);
 }
 
 /* ---- the reachable-children sidecar (UITreeComponent::visible_children) --- */
@@ -971,33 +974,33 @@ uitree_visible_children_invalidate(struct UITree* tree, int32_t parent)
 {
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return;
-    tree->components[parent].visible_children_valid = 0;
+    UITree_CompSetVisibleChildrenValid(tree, parent, 0);
 }
 
 static void
-uitree_visible_children_push(struct UITree* tree, struct UITreeComponent* p, int32_t child)
+uitree_visible_children_push(struct UITree* tree, int p, int32_t child)
 {
-    (void)tree;
-    if( p->visible_child_count == p->visible_child_capacity )
+    if( UITree_CompVisibleChildCount(tree, p) == UITree_CompVisibleChildCapacity(tree, p) )
     {
-        int32_t cap = p->visible_child_capacity ? p->visible_child_capacity * 2 : 8;
-        int32_t* grown = ToriMem_Realloc(ToriMem_Ui(), p->visible_children, (size_t)cap * sizeof(int32_t));
+        int32_t cap = UITree_CompVisibleChildCapacity(tree, p) ? UITree_CompVisibleChildCapacity(tree, p) * 2 : 8;
+        int32_t* grown = ToriMem_Realloc(ToriMem_Ui(), UITree_CompVisibleChildren(tree, p), (size_t)cap * sizeof(int32_t));
         assert(grown);
-        p->visible_children = grown;
-        p->visible_child_capacity = cap;
+        UITree_CompSetVisibleChildren(tree, p, grown);
+        UITree_CompSetVisibleChildCapacity(tree, p, cap);
     }
-    p->visible_children[p->visible_child_count++] = child;
+    int32_t const n = UITree_CompVisibleChildCount(tree, p);
+    UITree_CompVisibleChildren(tree, p)[n] = child;
+    UITree_CompSetVisibleChildCount(tree, p, n + 1);
 }
 
 static void
 uitree_visible_children_rebuild(struct UITree* tree, int32_t parent)
 {
-    struct UITreeComponent* p = &tree->components[parent];
-    p->visible_child_count = 0;
-    for( int32_t child = p->first_child; child >= 0; child = tree->components[child].next_sibling )
-        if( !UITree_ChildHiddenForWalks(&tree->components[child]) )
-            uitree_visible_children_push(tree, p, child);
-    p->visible_children_valid = 1;
+    UITree_CompSetVisibleChildCount(tree, parent, 0);
+    for( int32_t child = UITree_CompFirstChild(tree, parent); child >= 0; child = UITree_CompNextSibling(tree, child) )
+        if( !UITree_ChildHiddenForWalks(tree, child) )
+            uitree_visible_children_push(tree, parent, child);
+    UITree_CompSetVisibleChildrenValid(tree, parent, 1);
 }
 
 /* A child appended at the tail of `parent`'s sibling list (uitree_append_child):
@@ -1005,18 +1008,17 @@ uitree_visible_children_rebuild(struct UITree* tree, int32_t parent)
 static void
 uitree_visible_children_appended(struct UITree* tree, int32_t parent, int32_t child)
 {
-    struct UITreeComponent* p = &tree->components[parent];
-    if( !p->visible_children_valid )
+    if( !UITree_CompVisibleChildrenValid(tree, parent) )
         return;
-    if( !UITree_ChildHiddenForWalks(&tree->components[child]) )
-        uitree_visible_children_push(tree, p, child);
+    if( !UITree_ChildHiddenForWalks(tree, child) )
+        uitree_visible_children_push(tree, parent, child);
 }
 
 static int32_t
-uitree_visible_children_find(struct UITreeComponent const* p, int32_t child)
+uitree_visible_children_find(struct UITree const* tree, int p, int32_t child)
 {
-    for( int32_t i = 0; i < p->visible_child_count; i++ )
-        if( p->visible_children[i] == child )
+    for( int32_t i = 0; i < UITree_CompVisibleChildCount(tree, p); i++ )
+        if( UITree_CompVisibleChildren(tree, p)[i] == child )
             return i;
     return -1;
 }
@@ -1025,19 +1027,19 @@ uitree_visible_children_find(struct UITreeComponent const* p, int32_t child)
 static void
 uitree_visible_children_removed(struct UITree* tree, int32_t parent, int32_t child)
 {
-    struct UITreeComponent* p;
+    int p;
     int32_t at;
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return;
-    p = &tree->components[parent];
-    if( !p->visible_children_valid )
+    p = parent;
+    if( !UITree_CompVisibleChildrenValid(tree, p) )
         return;
-    at = uitree_visible_children_find(p, child);
+    at = uitree_visible_children_find(tree, p, child);
     if( at < 0 )
         return;
-    memmove(&p->visible_children[at], &p->visible_children[at + 1],
-            (size_t)(p->visible_child_count - at - 1) * sizeof(int32_t));
-    p->visible_child_count--;
+    memmove(&UITree_CompVisibleChildren(tree, p)[at], &UITree_CompVisibleChildren(tree, p)[at + 1],
+            (size_t)(UITree_CompVisibleChildCount(tree, p) - at - 1) * sizeof(int32_t));
+    UITree_CompSetVisibleChildCount(tree, p, UITree_CompVisibleChildCount(tree, p) - 1);
 }
 
 /* A reachability flag on `idx` changed (uitree_note_mutation). Becoming
@@ -1047,22 +1049,21 @@ uitree_visible_children_removed(struct UITree* tree, int32_t parent, int32_t chi
 static void
 uitree_visible_children_reconcile(struct UITree* tree, int32_t idx)
 {
-    struct UITreeComponent const* c = &tree->components[idx];
-    int32_t const parent = c->parent;
-    struct UITreeComponent* p;
+    int32_t const parent = UITree_CompParent(tree, idx);
+    int p;
     bool hidden;
     bool present;
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return;
-    p = &tree->components[parent];
-    if( !p->visible_children_valid )
+    p = parent;
+    if( !UITree_CompVisibleChildrenValid(tree, p) )
         return;
-    hidden = UITree_ChildHiddenForWalks(c);
-    present = uitree_visible_children_find(p, idx) >= 0;
+    hidden = UITree_ChildHiddenForWalks(tree, idx);
+    present = uitree_visible_children_find(tree, p, idx) >= 0;
     if( hidden && present )
         uitree_visible_children_removed(tree, parent, idx);
     else if( !hidden && !present )
-        p->visible_children_valid = 0;
+        UITree_CompSetVisibleChildrenValid(tree, p, 0);
 }
 
 int32_t const*
@@ -1070,15 +1071,16 @@ UITree_VisibleChildren(struct UITree const* tree, int32_t parent, int32_t* out_c
 {
     /* Scratch, not tree state -- the same argument as UITree::emit_visited. */
     struct UITree* mut = (struct UITree*)tree;
-    struct UITreeComponent* p;
+    int p;
     assert(tree);
     assert(out_count);
-    assert(parent >= 0 && (uint32_t)parent < tree->component_count);
-    p = &mut->components[parent];
-    if( !p->visible_children_valid )
+    assert(parent >= 0);
+    assert((uint32_t)parent < tree->component_count);
+    p = parent;
+    if( !UITree_CompVisibleChildrenValid(mut, p) )
         uitree_visible_children_rebuild(mut, parent);
-    *out_count = p->visible_child_count;
-    return p->visible_children;
+    *out_count = UITree_CompVisibleChildCount(mut, p);
+    return UITree_CompVisibleChildren(mut, p);
 }
 
 /* Fold a newly appended child into its parent's key ceiling. Leaves an unknown
@@ -1092,39 +1094,38 @@ uitree_child_key_added(
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return;
 
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    int32_t const key = uitree_child_key(&tree->components[child_index]);
+    int32_t const key = uitree_child_key(tree, child_index);
     if( key < 0 ) return;
 
-    if( parent->child_key_index )
+    if( UITree_CompChildKeyIndex(tree, parent_index) )
     {
-        int32_t const cap = parent->child_key_index_cap;
+        int32_t const cap = UITree_CompChildKeyIndexCap(tree, parent_index);
         if( key < 0 || key >= cap )
         {
             /* Outside the built range: the next long walk sizes a new map. */
-            uitree_child_index_drop(parent);
+            uitree_child_index_drop(tree, parent_index);
         }
         else
         {
-            int32_t const slot = uitree_child_key_slot(&tree->components[child_index], key, cap);
-            if( parent->child_key_index[slot] >= 0 )
+            int32_t const slot = uitree_child_key_slot(tree, child_index, key, cap);
+            if( UITree_CompChildKeyIndex(tree, parent_index)[slot] >= 0 )
             {
                 /* A second live child on this key: only the walk can say which
                  * one comes first in sibling order. */
-                parent->child_key_index_bad = 1;
-                uitree_child_index_drop(parent);
+                UITree_CompSetChildKeyIndexBad(tree, parent_index, 1);
+                uitree_child_index_drop(tree, parent_index);
             }
             else
             {
-                parent->child_key_index[slot] = child_index;
+                UITree_CompChildKeyIndex(tree, parent_index)[slot] = child_index;
             }
         }
     }
 
-    if( parent->child_key_max == UITREE_CHILD_KEY_UNKNOWN )
+    if( UITree_CompChildKeyMax(tree, parent_index) == UITREE_CHILD_KEY_UNKNOWN )
         return;
-    if( parent->child_key_max == UITREE_CHILD_KEY_NONE || key > parent->child_key_max )
-        parent->child_key_max = key;
+    if( UITree_CompChildKeyMax(tree, parent_index) == UITREE_CHILD_KEY_NONE || key > UITree_CompChildKeyMax(tree, parent_index) )
+        UITree_CompSetChildKeyMax(tree, parent_index, key);
 }
 
 /* Removing a child can only lower the ceiling, and only if it *was* the ceiling —
@@ -1139,26 +1140,25 @@ uitree_child_key_removed(
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return;
 
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    int32_t const key = uitree_child_key(&tree->components[child_index]);
+    int32_t const key = uitree_child_key(tree, child_index);
     if( key < 0 ) return;
 
-    if( parent->child_key_index && key >= 0 && key < parent->child_key_index_cap )
+    if( UITree_CompChildKeyIndex(tree, parent_index) && key >= 0 && key < UITree_CompChildKeyIndexCap(tree, parent_index) )
     {
-        int32_t const cap = parent->child_key_index_cap;
-        int32_t const slot = uitree_child_key_slot(&tree->components[child_index], key, cap);
+        int32_t const cap = UITree_CompChildKeyIndexCap(tree, parent_index);
+        int32_t const slot = uitree_child_key_slot(tree, child_index, key, cap);
         /* Only clear the slot this child actually owns: a replace-in-slot
          * rebuild reclaims the old row before pushing the new one, so leaving
          * the map allocated (and merely emptied) is what keeps the rebuild
          * linear instead of dropping the map 500 times. */
-        if( parent->child_key_index[slot] == child_index )
-            parent->child_key_index[slot] = -1;
+        if( UITree_CompChildKeyIndex(tree, parent_index)[slot] == child_index )
+            UITree_CompChildKeyIndex(tree, parent_index)[slot] = -1;
     }
 
-    if( parent->child_key_max == UITREE_CHILD_KEY_UNKNOWN )
+    if( UITree_CompChildKeyMax(tree, parent_index) == UITREE_CHILD_KEY_UNKNOWN )
         return;
-    if( key >= parent->child_key_max )
-        parent->child_key_max = UITREE_CHILD_KEY_UNKNOWN;
+    if( key >= UITree_CompChildKeyMax(tree, parent_index) )
+        UITree_CompSetChildKeyMax(tree, parent_index, UITREE_CHILD_KEY_UNKNOWN);
 }
 
 /* Build the key->child map for `parent_index` from one sibling walk. Called
@@ -1169,15 +1169,14 @@ uitree_child_key_removed(
 static void
 uitree_child_index_build(struct UITree* tree, int32_t parent_index)
 {
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    if( parent->child_key_index_bad )
+    if( UITree_CompChildKeyIndexBad(tree, parent_index) )
         return;
 
     int32_t max_key = -1;
-    for( int32_t child = parent->first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        int32_t const key = uitree_child_key(&tree->components[child]);
+        int32_t const key = uitree_child_key(tree, child);
         if( key > max_key )
             max_key = key;
     }
@@ -1192,25 +1191,25 @@ uitree_child_index_build(struct UITree* tree, int32_t parent_index)
     for( int32_t i = 0; i < cap * 2; i++ )
         index[i] = -1;
 
-    for( int32_t child = parent->first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        int32_t const key = uitree_child_key(&tree->components[child]);
+        int32_t const key = uitree_child_key(tree, child);
         if( key < 0 || key >= cap )
             continue;
-        int32_t const slot = uitree_child_key_slot(&tree->components[child], key, cap);
+        int32_t const slot = uitree_child_key_slot(tree, child, key, cap);
         if( index[slot] >= 0 )
         {
-            parent->child_key_index_bad = 1;
+            UITree_CompSetChildKeyIndexBad(tree, parent_index, 1);
             ToriMem_Free(ToriMem_Ui(), index);
             return;
         }
         index[slot] = child;
     }
 
-    uitree_child_index_drop(parent);
-    parent->child_key_index = index;
-    parent->child_key_index_cap = cap;
+    uitree_child_index_drop(tree, parent_index);
+    UITree_CompSetChildKeyIndex(tree, parent_index, index);
+    UITree_CompSetChildKeyIndexCap(tree, parent_index, cap);
 }
 
 /* Ceiling for `parent_index`, walking the sibling list once if it is unknown.
@@ -1221,19 +1220,18 @@ uitree_child_key_ceiling(
     struct UITree* tree,
     int32_t parent_index)
 {
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    if( parent->child_key_max != UITREE_CHILD_KEY_UNKNOWN )
-        return parent->child_key_max;
+    if( UITree_CompChildKeyMax(tree, parent_index) != UITREE_CHILD_KEY_UNKNOWN )
+        return UITree_CompChildKeyMax(tree, parent_index);
 
     int32_t max = UITREE_CHILD_KEY_NONE;
-    for( int32_t child = parent->first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        int32_t const key = uitree_child_key(&tree->components[child]);
+        int32_t const key = uitree_child_key(tree, child);
         if( max == UITREE_CHILD_KEY_NONE || key > max )
             max = key;
     }
-    parent->child_key_max = max;
+    UITree_CompSetChildKeyMax(tree, parent_index, max);
     return max;
 }
 
@@ -1248,28 +1246,27 @@ uitree_append_child(
     int32_t parent_index,
     int32_t child_index)
 {
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    if( parent->first_child < 0 )
+    if( UITree_CompFirstChild(tree, parent_index) < 0 )
     {
-        parent->first_child = child_index;
-        parent->last_child_hint = child_index;
+        UITree_CompSetFirstChild(tree, parent_index, child_index);
+        UITree_CompSetLastChildHint(tree, parent_index, child_index);
         uitree_visible_children_appended(tree, parent_index, child_index);
         return;
     }
 
-    int32_t walk = parent->last_child_hint;
+    int32_t walk = UITree_CompLastChildHint(tree, parent_index);
     if( walk < 0 || (uint32_t)walk >= tree->component_count || walk == child_index ||
-        tree->components[walk].freed || tree->components[walk].parent != parent_index ||
-        tree->components[walk].next_sibling >= 0 )
+        UITree_CompFreed(tree, walk) || UITree_CompParent(tree, walk) != parent_index ||
+        UITree_CompNextSibling(tree, walk) >= 0 )
     {
-        walk = parent->first_child;
-        while( tree->components[walk].next_sibling >= 0 )
-            walk = tree->components[walk].next_sibling;
+        walk = UITree_CompFirstChild(tree, parent_index);
+        while( UITree_CompNextSibling(tree, walk) >= 0 )
+            walk = UITree_CompNextSibling(tree, walk);
     }
     if( walk == child_index )
         return; /* already the tail */
-    tree->components[walk].next_sibling = child_index;
-    parent->last_child_hint = child_index;
+    UITree_CompSetNextSibling(tree, walk, child_index);
+    UITree_CompSetLastChildHint(tree, parent_index, child_index);
     uitree_visible_children_appended(tree, parent_index, child_index);
 }
 
@@ -1281,11 +1278,10 @@ link_under_parent(
 {
     tree->canvas_candidates_valid = 0;
     uitree_timer_order_note_link(tree, new_index);
-    struct UITreeComponent* new_c = &tree->components[new_index];
-    new_c->parent = parent_index;
+    UITree_CompSetParent(tree, new_index, parent_index);
     /* Preserve first_child (bake may attach children before the parent is
      * linked into the root list). */
-    new_c->next_sibling = -1;
+    UITree_CompSetNextSibling(tree, new_index, -1);
 
     if( parent_index >= 0 && (uint32_t)parent_index >= tree->component_count )
     {
@@ -1294,12 +1290,12 @@ link_under_parent(
             (int)new_index,
             tree->component_count);
         parent_index = -1;
-        new_c->parent = -1;
+        UITree_CompSetParent(tree, new_index, -1);
     }
 
     if( parent_index < 0 )
     {
-        new_c->parent = -1;
+        UITree_CompSetParent(tree, new_index, -1);
         if( tree->root_index < 0 )
         {
             tree->root_index = new_index;
@@ -1309,14 +1305,14 @@ link_under_parent(
         {
             int32_t walk = tree->last_root_index;
             if( walk < 0 || (uint32_t)walk >= tree->component_count || walk == new_index ||
-                tree->components[walk].parent >= 0 )
+                UITree_CompParent(tree, walk) >= 0 )
             {
                 walk = tree->root_index;
-                while( tree->components[walk].next_sibling >= 0 )
-                    walk = tree->components[walk].next_sibling;
+                while( UITree_CompNextSibling(tree, walk) >= 0 )
+                    walk = UITree_CompNextSibling(tree, walk);
             }
             if( walk != new_index )
-                tree->components[walk].next_sibling = new_index;
+                UITree_CompSetNextSibling(tree, walk, new_index);
             tree->last_root_index = new_index;
         }
         return new_index;
@@ -1333,7 +1329,8 @@ UITree_LinkUnderParent(
     int32_t child_index)
 {
     assert(tree);
-    assert(child_index >= 0 && (uint32_t)child_index < tree->component_count);
+    assert(child_index >= 0);
+    assert((uint32_t)child_index < tree->component_count);
     if( parent_index == UITREE_PARENT_UNLINKED )
         return;
     link_under_parent(tree, parent_index, child_index);
@@ -1350,7 +1347,7 @@ push_element_unlinked(struct UITree* tree)
     if( tree->free_head >= 0 )
     {
         idx = tree->free_head;
-        tree->free_head = tree->components[idx].free_next;
+        tree->free_head = UITree_CompFreeNext(tree, idx);
         /* A freed slot has not been touched since its node was reclaimed, so
          * it is cold; a rebuild takes hundreds in a row. Ask for the next one
          * now and it has arrived by the time the next node is pushed. */
@@ -1386,7 +1383,6 @@ push_element_unlinked(struct UITree* tree)
         idx = (int32_t)tree->component_count++;
     }
 
-    struct UITreeComponent* component = &tree->components[idx];
     /* Retained native caches may outlive the tree they originally read.
      * A process-wide nonce prevents their index/incarnation pairs from ever
      * matching a component allocated in another tree.
@@ -1398,27 +1394,27 @@ push_element_unlinked(struct UITree* tree)
     static _Atomic uint64_t next_incarnation = 1;
     uint64_t const incarnation = atomic_fetch_add(&next_incarnation, 1);
     if( !incarnation ) abort();
-    memset(component, 0, sizeof(struct UITreeComponent));
-    component->incarnation = incarnation;
-    component->parent = -1;
-    component->first_child = -1;
-    component->next_sibling = -1;
-    component->last_child_hint = -1;
-    component->child_key_max = UITREE_CHILD_KEY_NONE;
-    component->free_next = -1;
-    component->component_id = -1;
-    component->item_id = UITREE_NO_OBJ;
-    component->behavior.over_layer_id = -1;
-    component->drag_render_area_uid = -1;
-    component->drag_render_area_child_index = -1;
-    component->drag_visual_trans = -1;
+    memset(uitree_comp_at_mut(tree, idx), 0, sizeof(struct UITreeComponent));
+    UITree_CompSetIncarnation(tree, idx, incarnation);
+    UITree_CompSetParent(tree, idx, -1);
+    UITree_CompSetFirstChild(tree, idx, -1);
+    UITree_CompSetNextSibling(tree, idx, -1);
+    UITree_CompSetLastChildHint(tree, idx, -1);
+    UITree_CompSetChildKeyMax(tree, idx, UITREE_CHILD_KEY_NONE);
+    UITree_CompSetFreeNext(tree, idx, -1);
+    UITree_CompSetComponentId(tree, idx, -1);
+    UITree_CompSetItemId(tree, idx, UITREE_NO_OBJ);
+    UITree_CompSetOverLayerId(tree, idx, -1);
+    UITree_CompSetDragRenderAreaUid(tree, idx, -1);
+    UITree_CompSetDragRenderAreaChildIndex(tree, idx, -1);
+    UITree_CompSetDragVisualTrans(tree, idx, -1);
     /* Widget.field4122 starts at 4 in the rev239 gamepack.  method5229 uses
      * that value as the boundary between ordinary component operations and
      * CC_OP_LOW_PRIORITY: leaving calloc's zero here incorrectly demoted ops
      * 2..4 on every script-created item cell (including the bank's default
      * Deposit operation), so a short left click found no normal default row. */
-    component->target_priority = 4;
-    component->is_dirty = 1;
+    UITree_CompSetTargetPriority(tree, idx, 4);
+    UITree_CompSetIsDirty(tree, idx, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -1515,31 +1511,30 @@ UITree_UnlinkChild(
         (uint32_t)child_index >= tree->component_count )
         return;
 
-    struct UITreeComponent* parent = &tree->components[parent_index];
     int32_t prev = -1;
-    int32_t walk = parent->first_child;
+    int32_t walk = UITree_CompFirstChild(tree, parent_index);
     while( walk >= 0 )
     {
         if( walk == child_index )
         {
-            int32_t const next = tree->components[walk].next_sibling;
+            int32_t const next = UITree_CompNextSibling(tree, walk);
             if( prev < 0 )
-                parent->first_child = next;
+                UITree_CompSetFirstChild(tree, parent_index, next);
             else
-                tree->components[prev].next_sibling = next;
+                UITree_CompSetNextSibling(tree, prev, next);
             uitree_child_key_removed(tree, parent_index, walk);
             uitree_visible_children_removed(tree, parent_index, walk);
             uitree_timer_order_note_link(tree, walk);
-            tree->components[walk].parent = -1;
-            tree->components[walk].next_sibling = -1;
-            parent->is_dirty = 1;
+            UITree_CompSetParent(tree, walk, -1);
+            UITree_CompSetNextSibling(tree, walk, -1);
+            UITree_CompSetIsDirty(tree, parent_index, 1);
             uitree_topo_bump(tree, __LINE__);
             tree->canvas_candidates_valid = 0;
             tree->generation++;
             return;
         }
         prev = walk;
-        walk = tree->components[walk].next_sibling;
+        walk = UITree_CompNextSibling(tree, walk);
     }
 }
 
@@ -1549,7 +1544,8 @@ UITree_UnlinkFromRootList(
     int32_t child_index)
 {
     assert(tree);
-    assert(child_index >= 0 && (uint32_t)child_index < tree->component_count);
+    assert(child_index >= 0);
+    assert((uint32_t)child_index < tree->component_count);
 
     if( tree->root_index < 0 )
         return;
@@ -1557,33 +1553,33 @@ UITree_UnlinkFromRootList(
 
     if( tree->root_index == child_index )
     {
-        tree->root_index = tree->components[child_index].next_sibling;
+        tree->root_index = UITree_CompNextSibling(tree, child_index);
         if( tree->last_root_index == child_index )
             tree->last_root_index = tree->root_index;
-        tree->components[child_index].next_sibling = -1;
-        tree->components[child_index].parent = -1;
+        UITree_CompSetNextSibling(tree, child_index, -1);
+        UITree_CompSetParent(tree, child_index, -1);
         tree->canvas_candidates_valid = 0;
         tree->generation++;
         return;
     }
 
     int32_t prev = tree->root_index;
-    int32_t walk = tree->components[prev].next_sibling;
+    int32_t walk = UITree_CompNextSibling(tree, prev);
     while( walk >= 0 )
     {
         if( walk == child_index )
         {
-            tree->components[prev].next_sibling = tree->components[walk].next_sibling;
+            UITree_CompSetNextSibling(tree, prev, UITree_CompNextSibling(tree, walk));
             if( tree->last_root_index == child_index )
                 tree->last_root_index = prev;
-            tree->components[walk].next_sibling = -1;
-            tree->components[walk].parent = -1;
+            UITree_CompSetNextSibling(tree, walk, -1);
+            UITree_CompSetParent(tree, walk, -1);
             tree->canvas_candidates_valid = 0;
             tree->generation++;
             return;
         }
         prev = walk;
-        walk = tree->components[walk].next_sibling;
+        walk = UITree_CompNextSibling(tree, walk);
     }
 }
 
@@ -1594,11 +1590,11 @@ UITree_Reparent(
     int32_t new_parent_index)
 {
     if( !tree || child_index < 0 || (uint32_t)child_index >= tree->component_count ||
-        tree->components[child_index].freed || new_parent_index < -1 )
+        UITree_CompFreed(tree, child_index) || new_parent_index < -1 )
         return false;
     if( new_parent_index >= 0 && (uint32_t)new_parent_index < tree->component_count &&
-        tree->components[new_parent_index].plugin_owner &&
-        tree->components[new_parent_index].plugin_owner != tree->components[child_index].plugin_owner )
+        UITree_CompPluginOwner(tree, new_parent_index) &&
+        UITree_CompPluginOwner(tree, new_parent_index) != UITree_CompPluginOwner(tree, child_index) )
         return false;
     /* Validate the entire proposed ancestor chain before changing any links. */
     int32_t ancestor = new_parent_index;
@@ -1606,13 +1602,12 @@ UITree_Reparent(
     while( ancestor >= 0 )
     {
         if( (uint32_t)ancestor >= tree->component_count || ancestor == child_index ||
-            tree->components[ancestor].freed || visited++ >= tree->component_count )
+            UITree_CompFreed(tree, ancestor) || visited++ >= tree->component_count )
             return false;
-        ancestor = tree->components[ancestor].parent;
+        ancestor = UITree_CompParent(tree, ancestor);
     }
 
-    struct UITreeComponent* child = &tree->components[child_index];
-    int32_t old_parent = child->parent;
+    int32_t old_parent = UITree_CompParent(tree, child_index);
     if( old_parent == new_parent_index )
         return true;
 
@@ -1623,11 +1618,11 @@ UITree_Reparent(
     uitree_timer_order_note_link(tree, child_index);
 
     /* Preserve first_child subtree; only splice into new sibling list. */
-    child->parent = new_parent_index;
-    child->next_sibling = -1;
-    child->is_dirty = 1;
+    UITree_CompSetParent(tree, child_index, new_parent_index);
+    UITree_CompSetNextSibling(tree, child_index, -1);
+    UITree_CompSetIsDirty(tree, child_index, 1);
     uitree_topo_bump(tree, __LINE__);
-    child->position.layout_resolved = 0;
+    UITree_CompSetLayoutResolved(tree, child_index, 0);
     /* The node that moved is known, and a box depends only on its ancestors:
      * the resolve recomputes it and its descendants. Without a node this cost
      * a sweep of the whole tree for every interface mounted. */
@@ -1644,13 +1639,13 @@ UITree_Reparent(
         {
             int32_t walk = tree->last_root_index;
             if( walk < 0 || (uint32_t)walk >= tree->component_count ||
-                tree->components[walk].parent >= 0 )
+                UITree_CompParent(tree, walk) >= 0 )
             {
                 walk = tree->root_index;
-                while( tree->components[walk].next_sibling >= 0 )
-                    walk = tree->components[walk].next_sibling;
+                while( UITree_CompNextSibling(tree, walk) >= 0 )
+                    walk = UITree_CompNextSibling(tree, walk);
             }
-            tree->components[walk].next_sibling = child_index;
+            UITree_CompSetNextSibling(tree, walk, child_index);
             tree->last_root_index = child_index;
         }
     }
@@ -1658,7 +1653,7 @@ UITree_Reparent(
     {
         uitree_append_child(tree, new_parent_index, child_index);
         uitree_child_key_added(tree, new_parent_index, child_index);
-        tree->components[new_parent_index].is_dirty = 1;
+        UITree_CompSetIsDirty(tree, new_parent_index, 1);
         uitree_topo_bump(tree, __LINE__);
     }
     tree->canvas_candidates_valid = 0;
@@ -1687,13 +1682,13 @@ UITree_ComponentHiddenOrOrphaned(
     assert(tree);
     for( guard = 0; idx >= 0 && guard < 256; guard++ )
     {
-        struct UITreeComponent const* component;
+        int component;
 
         assert((uint32_t)idx < tree->component_count);
-        component = &tree->components[idx];
-        if( component->freed || component->behavior.hide || component->mount_hidden )
+        component = idx;
+        if( UITree_CompFreed(tree, component) || UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) )
             return 1;
-        idx = component->parent;
+        idx = UITree_CompParent(tree, component);
     }
     return 0;
 }
@@ -1813,14 +1808,15 @@ uitree_cs1_script_nodes_drop(struct UITree* tree)
 }
 
 struct UITreeModelRenderCache*
-UITree_ModelRenderCacheMut(struct UITreeComponent* component)
+UITree_ModelRenderCacheMut(struct UITree* tree, int component)
 {
-    assert(component && component->type == UIELEM_RS_MODEL);
-    if( !component->model_render_cache )
+    assert(component >= 0);
+    assert(UITree_CompType(tree, component) == UIELEM_RS_MODEL);
+    if( !UITree_CompModelRenderCache(tree, component) )
     {
-        component->model_render_cache = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*component->model_render_cache));
+        UITree_CompSetModelRenderCache(tree, component, ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(struct UITreeModelRenderCache)));
     }
-    return component->model_render_cache;
+    return UITree_CompModelRenderCache(tree, component);
 }
 
 /* Free a component's heap-owned resources and NULL the pointers so the slot is
@@ -1882,14 +1878,16 @@ UITree_ParkedEditsDrop(struct UITree* tree)
 static void
 uitree_park_edits(struct UITree* tree, int32_t parent_index, int32_t idx)
 {
-    struct UITreeComponent* c;
+    int c;
     struct UITreeParkedEdits* slot;
 
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    assert(parent_index >= 0 && (uint32_t)parent_index < tree->component_count);
-    c = &tree->components[idx];
-    if( !c->dynamic || c->plugin_owner || !c->widget_geometry )
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    assert(parent_index >= 0);
+    assert((uint32_t)parent_index < tree->component_count);
+    c = idx;
+    if( !UITree_CompDynamic(tree, c) || UITree_CompPluginOwner(tree, c) || !UITree_CompWidgetGeometry(tree, c) )
         return;
     if( tree->parked_edit_count == UITREE_PARKED_EDITS_MAX )
     {
@@ -1902,7 +1900,7 @@ uitree_park_edits(struct UITree* tree, int32_t parent_index, int32_t idx)
      * (a dialogue page's options are deleted and created again), so it does
      * not survive the rebuild: carried over it would draw the old option's
      * words over the new one, and nothing would ever take them back. */
-    for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
     {
         ToriMem_Free(ToriMem_Ui(), e->text);
         e->text = NULL;
@@ -1920,11 +1918,11 @@ uitree_park_edits(struct UITree* tree, int32_t parent_index, int32_t idx)
     }
     slot = &tree->parked_edits[tree->parked_edit_count++];
     slot->parent_index = parent_index;
-    slot->parent_component_id = tree->components[parent_index].component_id;
-    slot->sub_id = c->dynamic_child_index;
-    slot->type = (int)c->type;
-    slot->edits = c->widget_geometry;
-    c->widget_geometry = NULL;
+    slot->parent_component_id = UITree_CompComponentId(tree, parent_index);
+    slot->sub_id = UITree_CompDynamicChildIndex(tree, c);
+    slot->type = (int)UITree_CompType(tree, c);
+    slot->edits = UITree_CompWidgetGeometry(tree, c);
+    UITree_CompSetWidgetGeometry(tree, c, NULL);
 }
 
 static void uitree_anchor_node_remember(struct UITree* tree, int32_t idx);
@@ -1934,23 +1932,24 @@ static void uitree_anchor_node_remember(struct UITree* tree, int32_t idx);
 static void
 uitree_adopt_edits(struct UITree* tree, int32_t idx)
 {
-    struct UITreeComponent* c;
+    int c;
 
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
     for( int i = 0; i < tree->parked_edit_count; i++ )
     {
         struct UITreeParkedEdits const* slot = &tree->parked_edits[i];
         bool anchored = false;
 
-        if( slot->parent_index != c->parent || slot->sub_id != c->dynamic_child_index ||
-            slot->type != (int)c->type ||
-            slot->parent_component_id != tree->components[c->parent].component_id )
+        if( slot->parent_index != UITree_CompParent(tree, c) || slot->sub_id != UITree_CompDynamicChildIndex(tree, c) ||
+            slot->type != (int)UITree_CompType(tree, c) ||
+            slot->parent_component_id != UITree_CompComponentId(tree, UITree_CompParent(tree, c)) )
             continue;
-        assert(!c->widget_geometry);
-        c->widget_geometry = slot->edits;
-        for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+        assert(!UITree_CompWidgetGeometry(tree, c));
+        UITree_CompSetWidgetGeometry(tree, c, slot->edits);
+        for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
             anchored = anchored || e->anchor_serial != 0;
         if( anchored )
         {
@@ -2064,13 +2063,13 @@ uitree_text_free(struct UITree* tree, char* text)
 }
 
 static void
-uitree_component_free_owned(struct UITree* tree, struct UITreeComponent* c)
+uitree_component_free_owned(struct UITree* tree, int c)
 {
     assert(tree);
-    assert(c);
-    if( c->plugin_owner )
+    assert(c >= 0);
+    if( UITree_CompPluginOwner(tree, c) )
     {
-        struct UITreeOwnedCount* owned = uitree_owned_count_find(tree, c->plugin_owner, false);
+        struct UITreeOwnedCount* owned = uitree_owned_count_find(tree, UITree_CompPluginOwner(tree, c), false);
         /* No slot only when the owner table overflowed, which also makes the
          * create path count by hand; a slot that exists must not go negative. */
         if( owned )
@@ -2079,70 +2078,70 @@ uitree_component_free_owned(struct UITree* tree, struct UITreeComponent* c)
             owned->live--;
         }
     }
-    ToriMem_Free(ToriMem_Ui(), c->plugin_key);
-    c->plugin_key = NULL;
-    ToriMem_Free(ToriMem_Ui(), c->visible_children);
-    c->visible_children = NULL;
-    c->visible_child_count = 0;
-    c->visible_child_capacity = 0;
-    c->visible_children_valid = 0;
-    uitree_widget_geometry_free_list(tree, c->widget_geometry);
-    c->widget_geometry = NULL;
-    if( c->model_render_cache )
+    ToriMem_Free(ToriMem_Ui(), UITree_CompPluginKey(tree, c));
+    UITree_CompSetPluginKey(tree, c, NULL);
+    ToriMem_Free(ToriMem_Ui(), UITree_CompVisibleChildren(tree, c));
+    UITree_CompSetVisibleChildren(tree, c, NULL);
+    UITree_CompSetVisibleChildCount(tree, c, 0);
+    UITree_CompSetVisibleChildCapacity(tree, c, 0);
+    UITree_CompSetVisibleChildrenValid(tree, c, 0);
+    uitree_widget_geometry_free_list(tree, UITree_CompWidgetGeometry(tree, c));
+    UITree_CompSetWidgetGeometry(tree, c, NULL);
+    if( UITree_CompModelRenderCache(tree, c) )
     {
-        if( c->model_render_cache->release )
-            c->model_render_cache->release(c->model_render_cache->data);
-        ToriMem_Free(ToriMem_Ui(), c->model_render_cache);
-        c->model_render_cache = NULL;
+        if( UITree_CompModelRenderCache(tree, c)->release )
+            UITree_CompModelRenderCache(tree, c)->release(UITree_CompModelRenderCache(tree, c)->data);
+        ToriMem_Free(ToriMem_Ui(), UITree_CompModelRenderCache(tree, c));
+        UITree_CompSetModelRenderCache(tree, c, NULL);
     }
-    if( c->type == UIELEM_RS_TEXT && c->u.rs_text.text )
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->text )
     {
-        uitree_text_free(tree, (char*)c->u.rs_text.text);
-        c->u.rs_text.text = NULL;
+        uitree_text_free(tree, (char*)UITree_CompRsText(tree, c)->text);
+        UITree_CompRsTextMut(tree, c)->text = NULL;
     }
-    if( c->type == UIELEM_RS_TEXT && c->u.rs_text.text_active )
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->text_active )
     {
-        uitree_text_free(tree, (char*)c->u.rs_text.text_active);
-        c->u.rs_text.text_active = NULL;
+        uitree_text_free(tree, (char*)UITree_CompRsText(tree, c)->text_active);
+        UITree_CompRsTextMut(tree, c)->text_active = NULL;
     }
-    if( c->type == UIELEM_RS_INV )
+    if( UITree_CompType(tree, c) == UIELEM_RS_INV )
     {
-        ToriMem_Free(ToriMem_Ui(), c->u.rs_inv.slots);
-        c->u.rs_inv.slots = NULL;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompRsInv(tree, c)->slots);
+        UITree_CompRsInvMut(tree, c)->slots = NULL;
     }
-    if( c->type == UIELEM_BUILTIN_CHAT )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT )
     {
-        ToriMem_Free(ToriMem_Ui(), c->u.chat);
-        c->u.chat = NULL;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompChatPtr(tree, c));
+        UITree_CompSetChatPtr(tree, c, NULL);
     }
-    if( c->type == UIELEM_BUILTIN_DEBUG_OVERLAY )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_DEBUG_OVERLAY )
     {
-        ToriMem_Free(ToriMem_Ui(), c->u.debug_overlay);
-        c->u.debug_overlay = NULL;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompDebugOverlayPtr(tree, c));
+        UITree_CompSetDebugOverlayPtr(tree, c, NULL);
     }
-    if( c->type == UIELEM_BUILTIN_CHAT_BUTTON )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT_BUTTON )
     {
-        ToriMem_Free(ToriMem_Ui(), c->u.chat_button);
-        c->u.chat_button = NULL;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompChatButtonPtr(tree, c));
+        UITree_CompSetChatButtonPtr(tree, c, NULL);
     }
-    if( c->type == UIELEM_BUILTIN_LOGIN_INPUT )
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_LOGIN_INPUT )
     {
-        ToriMem_Free(ToriMem_Ui(), c->u.login_input);
-        c->u.login_input = NULL;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompLoginInputPtr(tree, c));
+        UITree_CompSetLoginInputPtr(tree, c, NULL);
     }
-    ToriMem_Free(ToriMem_Ui(), c->child_key_index);
-    c->child_key_index = NULL;
-    c->child_key_index_cap = 0;
-    c->child_key_index_bad = 0;
-    uitree_text_free(tree, c->data_text);
-    c->data_text = NULL;
-    for( int i = 0; i < c->params_count; i++ )
-        ToriMem_Free(ToriMem_Ui(), c->params[i].str);
-    ToriMem_Free(ToriMem_Ui(), c->params);
-    c->params = NULL;
-    c->params_count = 0;
-    c->params_capacity = 0;
-    struct UITreeBehavior* b = &c->behavior;
+    ToriMem_Free(ToriMem_Ui(), UITree_CompChildKeyIndex(tree, c));
+    UITree_CompSetChildKeyIndex(tree, c, NULL);
+    UITree_CompSetChildKeyIndexCap(tree, c, 0);
+    UITree_CompSetChildKeyIndexBad(tree, c, 0);
+    uitree_text_free(tree, UITree_CompDataText(tree, c));
+    UITree_CompSetDataText(tree, c, NULL);
+    for( int i = 0; i < UITree_CompParamsCount(tree, c); i++ )
+        ToriMem_Free(ToriMem_Ui(), UITree_CompParams(tree, c)[i].str);
+    ToriMem_Free(ToriMem_Ui(), UITree_CompParams(tree, c));
+    UITree_CompSetParams(tree, c, NULL);
+    UITree_CompSetParamsCount(tree, c, 0);
+    UITree_CompSetParamsCapacity(tree, c, 0);
+    struct UITreeBehavior* b = UITree_CompBehaviorMut(tree, c);
     if( b->scripts )
     {
         for( int s = 0; s < b->scripts_count; s++ )
@@ -2159,7 +2158,7 @@ uitree_component_free_owned(struct UITree* tree, struct UITreeComponent* c)
     b->scripts_count = 0;
     /* Both runs, and the submenu block -- see ui/uitree_component_options.h. */
     UITree_MenuOptionsRelease(tree, c);
-    UITree_MenuSubmenuFree(c);
+    UITree_MenuSubmenuFree(tree, c);
     UITree_OpKeysRelease(tree, c);
     UITree_HooksReleaseTo(tree, c);
 }
@@ -2177,24 +2176,23 @@ uitree_reclaim_subtree(
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
 
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->freed )
+    if( UITree_CompFreed(tree, idx) )
         return;
 
     /* Callers unlink before reclaiming, but a reclaim of a still-linked node must
      * not leave its parent claiming a key that just went away. */
-    uitree_child_key_removed(tree, c->parent, idx);
-    uitree_visible_children_removed(tree, c->parent, idx);
+    uitree_child_key_removed(tree, UITree_CompParent(tree, idx), idx);
+    uitree_visible_children_removed(tree, UITree_CompParent(tree, idx), idx);
 
-    int32_t child = c->first_child;
+    int32_t child = UITree_CompFirstChild(tree, idx);
     while( child >= 0 )
     {
-        int32_t const next = tree->components[child].next_sibling;
+        int32_t const next = UITree_CompNextSibling(tree, child);
         uitree_reclaim_subtree(tree, child);
         child = next;
     }
 
-    if( c->behavior.scripts_count > 0 )
+    if( UITree_CompScriptsCount(tree, idx) > 0 )
         uitree_cs1_script_nodes_drop(tree);
     /* A CC_DELETEALL can reclaim the node a drag is still running on. */
     UITree_SetComponentDragActive(tree, idx, 0);
@@ -2202,17 +2200,17 @@ uitree_reclaim_subtree(
     uitree_live_unregister(tree, idx);
     /* Must read the id, so before the memset clears it. */
     uitree_id_index_note_removed(tree, idx);
-    uitree_component_free_owned(tree, c);
-    memset(c, 0, sizeof(*c));
-    c->parent = -1;
-    c->first_child = -1;
-    c->next_sibling = -1;
-    c->last_child_hint = -1;
-    c->child_key_max = UITREE_CHILD_KEY_NONE;
-    c->component_id = -1;
-    c->item_id = UITREE_NO_OBJ;
-    c->freed = 1;
-    c->free_next = tree->free_head;
+    uitree_component_free_owned(tree, idx);
+    memset(uitree_comp_at_mut(tree, idx), 0, sizeof(struct UITreeComponent));
+    UITree_CompSetParent(tree, idx, -1);
+    UITree_CompSetFirstChild(tree, idx, -1);
+    UITree_CompSetNextSibling(tree, idx, -1);
+    UITree_CompSetLastChildHint(tree, idx, -1);
+    UITree_CompSetChildKeyMax(tree, idx, UITREE_CHILD_KEY_NONE);
+    UITree_CompSetComponentId(tree, idx, -1);
+    UITree_CompSetItemId(tree, idx, UITREE_NO_OBJ);
+    UITree_CompSetFreed(tree, idx, 1);
+    UITree_CompSetFreeNext(tree, idx, tree->free_head);
     tree->free_head = idx;
     /* The id_generation bump lives in uitree_id_index_note_removed above, which
      * needs the id this memset has now cleared. */
@@ -2288,7 +2286,7 @@ UITree_Free(struct UITree* tree)
 
     /* tree-walk-exempt: teardown */
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        uitree_component_free_owned(tree, &tree->components[i]);
+        uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
     UITreeBlockPool_Drain(&tree->hook_argv_pool);
@@ -2330,7 +2328,7 @@ UITree_CheckpointFreeContents(struct UITree* tree)
 
     /* tree-walk-exempt: session checkpoint teardown, never per frame */
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        uitree_component_free_owned(tree, &tree->components[i]);
+        uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
     UITreeBlockPool_Drain(&tree->hooks_pool);
     UITreeBlockPool_Drain(&tree->hook_argv_pool);
@@ -2442,8 +2440,7 @@ uitree_root_is_unopened_group(
     struct UITree const* tree,
     int32_t root)
 {
-    struct UITreeComponent const* c = &tree->components[root];
-    return c->mount_hidden && c->component_id > 0 && (c->component_id & 0xffff) == 0;
+    return UITree_CompMountHidden(tree, root) && UITree_CompComponentId(tree, root) > 0 && (UITree_CompComponentId(tree, root) & 0xffff) == 0;
 }
 
 static void
@@ -2452,8 +2449,8 @@ uitree_live_register_subtree(
     int32_t idx)
 {
     uitree_live_register(tree, idx);
-    for( int32_t child = tree->components[idx].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, idx); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
         uitree_live_register_subtree(tree, child);
 }
 
@@ -2470,15 +2467,15 @@ uitree_clear(
     while( tree->root_index >= 0 )
     {
         int32_t root = tree->root_index;
-        tree->root_index = tree->components[root].next_sibling;
+        tree->root_index = UITree_CompNextSibling(tree, root);
         if( tree->last_root_index == root )
             tree->last_root_index = tree->root_index;
-        tree->components[root].next_sibling = -1;
-        tree->components[root].parent = -1;
+        UITree_CompSetNextSibling(tree, root, -1);
+        UITree_CompSetParent(tree, root, -1);
         if( keep_unopened_groups && uitree_root_is_unopened_group(tree, root) )
         {
             if( kept_last >= 0 )
-                tree->components[kept_last].next_sibling = root;
+                UITree_CompSetNextSibling(tree, kept_last, root);
             else
                 kept_first = root;
             kept_last = root;
@@ -2506,7 +2503,7 @@ uitree_clear(
     UITree_ParkedEditsDrop(tree);
     /* Reclaim already unregistered each node; clear empties any leftover buckets. */
     uitree_all_sets_clear(tree);
-    for( int32_t root = kept_first; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = kept_first; root >= 0; root = UITree_CompNextSibling(tree, root) )
         uitree_live_register_subtree(tree, root);
     /* A plugin layout's hold names NODES, and every one of them has just
      * stopped existing. Dropping it rather than releasing it is deliberate:
@@ -2535,7 +2532,7 @@ UITree_MarkAllDirty(struct UITree* tree)
 
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        tree->components[i].is_dirty = 1;
+        UITree_CompSetIsDirty(tree, i, 1);
     /* Outside the loop deliberately: dirty_gen is a tree-level generation, so a
      * blanket mark is one change to it, not one per node. Braces above are not
      * optional here — without them this line reads as loop body. */
@@ -2551,7 +2548,7 @@ UITree_MarkNodeDirty(
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    tree->components[idx].is_dirty = 1;
+    UITree_CompSetIsDirty(tree, idx, 1);
     /* `is_dirty` is unconditional above: it is this node's repaint bit and the
      * caller is right about it either way. Only the emit-retention generation
      * is filtered, and only by reachability — a mark on a node the last walk
@@ -2609,24 +2606,24 @@ uitree_note_mutation(
     uint32_t impacts)
 {
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    assert(!tree->components[idx].freed);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    assert(!UITree_CompFreed(tree, idx));
 
 #if defined(TORIRS_UI_RETAIN_TRACE)
     if( g_ui_retain_trace_mutations )
     {
-        const struct UITreeComponent* c = &tree->components[idx];
         g_ui_retain_trace_mutations--;
         TORIRS_REPORT("ui-retain-mutation: node=%d id=%d parent=%d type=%d impact=%u hide=%d xy=%d,%d wh=%d,%d resolved=%d\n",
-            idx, c->component_id, c->parent, c->type, impacts, c->behavior.hide,
-            c->position.x, c->position.y, c->position.width, c->position.height,
-            c->position.layout_resolved);
+            idx, UITree_CompComponentId(tree, idx), UITree_CompParent(tree, idx), UITree_CompType(tree, idx),
+            impacts, UITree_CompHide(tree, idx), UITree_CompX(tree, idx), UITree_CompY(tree, idx),
+            UITree_CompWidth(tree, idx), UITree_CompHeight(tree, idx), UITree_CompLayoutResolved(tree, idx));
     }
 #endif
 
     if( impacts & UITREE_IMPACT_LAYOUT_SELF )
     {
-        tree->components[idx].position.layout_resolved = 0;
+        UITree_CompSetLayoutResolved(tree, idx, 0);
         UITree_LayoutInvalidateNode(tree, idx);
     }
     else if( impacts & UITREE_IMPACT_LAYOUT_PASS )
@@ -2643,17 +2640,18 @@ uitree_note_mutation(
         uitree_geometry_audit_stamp(tree, idx);
 }
 
-static struct UITreeComponent*
+/* `idx` when it names a live node of `tree` (audited), else -1. */
+static int
 uitree_component_at_mutable_checked(
     struct UITree* tree,
     int32_t idx,
     char const* where)
 {
     assert(tree);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed )
-        return NULL;
+    if( idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) )
+        return -1;
     if( !uitree_geometry_audit_node(tree, idx, where) ) abort();
-    return &tree->components[idx];
+    return idx;
 }
 
 #define uitree_component_at_mutable(tree, idx) uitree_component_at_mutable_checked(tree, idx, __func__)
@@ -2666,7 +2664,7 @@ UITree_MarkNodeVisibilityDirty(
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    tree->components[idx].is_dirty = 1;
+    UITree_CompSetIsDirty(tree, idx, 1);
     /* Visibility is also reachability. In particular, an unhidden node has a
      * zero emit_visited bit precisely because it was hidden last walk, so the
      * ordinary filtered mark cannot describe this transition. */
@@ -2681,14 +2679,14 @@ UITree_ClearNodeDirty(
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    tree->components[idx].is_dirty = 0;
+    UITree_CompSetIsDirty(tree, idx, 0);
 }
 
 bool
-UITree_NodeNeedsEmit(struct UITreeComponent const* component)
+UITree_NodeNeedsEmit(struct UITree const* tree, int component)
 {
-    assert(component);
-    return component->is_dirty || component->always_dirty;
+    assert(component >= 0);
+    return UITree_CompIsDirty(tree, component) || UITree_CompAlwaysDirty(tree, component);
 }
 
 bool
@@ -2708,10 +2706,9 @@ UITree_MarkFrameAlwaysDirtyTypes(struct UITree* tree)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent* c = &tree->components[i];
-        if( UITree_TypeIsAlwaysDirtyFrame(c->type) )
+        if( UITree_TypeIsAlwaysDirtyFrame(UITree_CompType(tree, i)) )
         {
-            c->is_dirty = 1;
+            UITree_CompSetIsDirty(tree, i, 1);
             /* No dirty_gen bump. This is the one place where "repaint this
              * node" and "this node's emit descriptor changed" genuinely come
              * apart, and conflating them is what defeated the Opt 11 retention
@@ -2720,8 +2717,8 @@ UITree_MarkFrameAlwaysDirtyTypes(struct UITree* tree)
              * of the ~45 bumps/frame all on its own. Saying a node always
              * repaints says nothing about whether what it emits changed — and
              * when it does change, the setter that changed it marks it. */
-            if( !c->always_dirty )
-                c->always_dirty = 1;
+            if( !UITree_CompAlwaysDirty(tree, i) )
+                UITree_CompSetAlwaysDirty(tree, i, 1);
         }
     }
 }
@@ -2918,9 +2915,9 @@ UITree_FindByComponentId_Linear(
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        if( tree->components[i].component_id != component_id )
+        if( UITree_CompComponentId(tree, (int)i) != component_id )
             continue;
-        if( tree->components[i].dynamic )
+        if( UITree_CompDynamic(tree, (int)i) )
             return (int32_t)i;
         if( fallback < 0 )
             fallback = (int32_t)i;
@@ -3032,8 +3029,8 @@ uitree_id_index_put(struct UITree* tree, int component_id, int32_t idx)
                     tree->id_index_tombs--;
                 return idx;
             }
-            int const new_dyn = tree->components[idx].dynamic ? 1 : 0;
-            int const cur_dyn = tree->components[cur].dynamic ? 1 : 0;
+            int const new_dyn = UITree_CompDynamic(tree, idx) ? 1 : 0;
+            int const cur_dyn = UITree_CompDynamic(tree, cur) ? 1 : 0;
             if( new_dyn && cur_dyn )
                 tree->id_dynamic_dups++;
             if( new_dyn != cur_dyn ? new_dyn : idx < cur )
@@ -3078,7 +3075,7 @@ UITree_RebuildIdIndex(struct UITree* tree)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        int const id = tree->components[i].component_id;
+        int const id = UITree_CompComponentId(tree, i);
         if( id >= 0 )
         {
             uitree_id_index_put(tree, id, (int32_t)i);
@@ -3099,7 +3096,7 @@ static void
 uitree_id_index_note_removed(struct UITree* tree, int32_t idx)
 {
     bool const in_step = tree->id_index_valid && tree->id_index_gen == tree->id_generation;
-    int const id = tree->components[idx].component_id;
+    int const id = UITree_CompComponentId(tree, idx);
     uint32_t const old_gen = tree->id_generation;
     tree->id_generation++;
     if( !in_step || id < 0 )
@@ -3158,9 +3155,9 @@ UITree_DebugOverlaySetFontIds(
      * this asks the question without a scan. */
     for( int32_t s = 0; s < tree->debug_overlays.count; s++ )
     {
-        struct UITreeComponent* c = &tree->components[tree->debug_overlays.slots[s]];
-        assert(c->type == UIELEM_BUILTIN_DEBUG_OVERLAY);
-        struct UITreeDebugOverlayConfig* overlay = UITree_DebugOverlayMut(c);
+        int c = tree->debug_overlays.slots[s];
+        assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_DEBUG_OVERLAY);
+        struct UITreeDebugOverlayConfig* overlay = UITree_DebugOverlayMut(tree, c);
         overlay->font_id_small = font_id_small;
         overlay->font_id_menu = font_id_menu;
         overlay->font_id_body = font_id_body;
@@ -3177,9 +3174,9 @@ UITree_DebugOverlaySetUiFontIds(
     /* Every overlay component, as UITree_DebugOverlaySetFontIds. */
     for( int32_t s = 0; s < tree->debug_overlays.count; s++ )
     {
-        struct UITreeComponent* c = &tree->components[tree->debug_overlays.slots[s]];
-        assert(c->type == UIELEM_BUILTIN_DEBUG_OVERLAY);
-        struct UITreeDebugOverlayConfig* overlay = UITree_DebugOverlayMut(c);
+        int c = tree->debug_overlays.slots[s];
+        assert(UITree_CompType(tree, c) == UIELEM_BUILTIN_DEBUG_OVERLAY);
+        struct UITreeDebugOverlayConfig* overlay = UITree_DebugOverlayMut(tree, c);
         for( int slot = TORIRS_CHROME_FONT_GAME_COUNT; slot < TORIRS_CHROME_FONT_SLOT_COUNT; slot++ )
             overlay->font_id_ui[slot - TORIRS_CHROME_FONT_GAME_COUNT] = font_ids[slot];
     }
@@ -3195,7 +3192,7 @@ uitree_id_index_note_added(struct UITree* tree, int32_t idx)
     if( !in_step )
         return;
 
-    int const id = tree->components[idx].component_id;
+    int const id = UITree_CompComponentId(tree, idx);
     /* Keep load factor <= 0.5; growing means rehashing, so leave that to the
      * next lookup's rebuild (which also picks the new capacity). */
     if( id >= 0 )
@@ -3220,11 +3217,11 @@ UITree_NoteDynamicChild(
     assert(tree);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
-    id = tree->components[idx].component_id;
+    id = UITree_CompComponentId(tree, idx);
     /* Certain only when the map is in step (so the duplicate count is
      * current), no dynamic node shares an id with another, and this node is
      * dynamic: then it is the node the map answers with for its id. */
-    if( id < 0 || !tree->components[idx].dynamic || tree->id_dynamic_dups != 0 ||
+    if( id < 0 || !UITree_CompDynamic(tree, idx) || tree->id_dynamic_dups != 0 ||
         !tree->id_index_valid || tree->id_index_gen != tree->id_generation )
         return;
 #ifdef UITREE_ID_INDEX_VERIFY
@@ -3319,19 +3316,19 @@ UITree_WalkAdvance(
     if( *io_current < 0 )
         return;
 
-    struct UITreeComponent const* c = &tree->components[*io_current];
+    int c = *io_current;
 
-    if( c->first_child >= 0 && current_visible && io_stack_top && stack &&
+    if( UITree_CompFirstChild(tree, c) >= 0 && current_visible && io_stack_top && stack &&
         *io_stack_top + 1 < stack_max )
     {
         stack[++(*io_stack_top)] = *io_current;
-        *io_current = c->first_child;
+        *io_current = UITree_CompFirstChild(tree, c);
         return;
     }
 
-    if( c->next_sibling >= 0 )
+    if( UITree_CompNextSibling(tree, c) >= 0 )
     {
-        *io_current = c->next_sibling;
+        *io_current = UITree_CompNextSibling(tree, c);
         return;
     }
 
@@ -3344,10 +3341,9 @@ UITree_WalkAdvance(
     while( *io_stack_top >= 0 )
     {
         int32_t parent_index = stack[(*io_stack_top)--];
-        struct UITreeComponent const* parent = &tree->components[parent_index];
-        if( parent->next_sibling >= 0 )
+        if( UITree_CompNextSibling(tree, parent_index) >= 0 )
         {
-            *io_current = parent->next_sibling;
+            *io_current = UITree_CompNextSibling(tree, parent_index);
             return;
         }
     }
@@ -3365,10 +3361,10 @@ UITree_SetBehavior(
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
 
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->freed )
+    int c = idx;
+    if( UITree_CompFreed(tree, c) )
         return;
-    struct UITreeBehavior* dst = &c->behavior;
+    struct UITreeBehavior* dst = UITree_CompBehaviorMut(tree, c);
     int old_client_code = dst->client_code;
     uint8_t const old_hide = dst->hide;
 
@@ -3495,59 +3491,58 @@ UITree_Push(
         return -1;
     }
 
-    struct UITreeComponent* component = &tree->components[idx];
-    component->type = spec->type;
-    component->plugin_owner = spec->plugin_owner;
-    if( component->plugin_owner )
+    UITree_CompSetType(tree, idx, spec->type);
+    UITree_CompSetPluginOwner(tree, idx, spec->plugin_owner);
+    if( UITree_CompPluginOwner(tree, idx) )
     {
         struct UITreeOwnedCount* owned =
-            uitree_owned_count_find(tree, component->plugin_owner, true);
+            uitree_owned_count_find(tree, UITree_CompPluginOwner(tree, idx), true);
         if( owned )
             owned->live++;
     }
-    component->component_id = spec->component_id;
-    component->dynamic = spec->dynamic ? 1 : 0;
+    UITree_CompSetComponentId(tree, idx, spec->component_id);
+    UITree_CompSetDynamic(tree, idx, spec->dynamic ? 1 : 0);
     uitree_id_index_note_added(tree, idx);
-    component->dynamic_child_index = spec->dynamic ? spec->dynamic_child_index : -1;
+    UITree_CompSetDynamicChildIndex(tree, idx, spec->dynamic ? spec->dynamic_child_index : -1);
     /* Both halves of the sub-id key are set now, so the parent's key ceiling can
      * absorb this child (push_element already linked it). */
-    uitree_child_key_added(tree, component->parent, idx);
+    uitree_child_key_added(tree, UITree_CompParent(tree, idx), idx);
     /* Specs carry labels and ops by value, encoded into the node's run here
      * (submenus only arrive later, via CC/IF_SETOPSUBMENU). */
     if( spec->no_menu_options )
-        UITree_MenuOptionsRelease(tree, component);
+        UITree_MenuOptionsRelease(tree, idx);
     else
-        UITree_MenuOptionsSet(tree, component, &spec->menu_options);
-    component->slot_tag = spec->slot_tag;
-    component->role_id = spec->role_id;
-    component->no_click_through = spec->no_click_through;
-    component->hotkey_effects = spec->hotkey_effects;
+        UITree_MenuOptionsSet(tree, idx, &spec->menu_options);
+    UITree_CompSetSlotTag(tree, idx, spec->slot_tag);
+    UITree_CompSetRoleId(tree, idx, spec->role_id);
+    UITree_CompSetNoClickThrough(tree, idx, spec->no_click_through);
+    UITree_CompSetHotkeyEffects(tree, idx, spec->hotkey_effects);
 
     if( spec->has_position )
     {
-        component->position = spec->position;
-        component->position.layout_resolved = 0;
-        component->position.abs_x = 0;
-        component->position.abs_y = 0;
-        component->position.abs_w = 0;
-        component->position.abs_h = 0;
+        *UITree_CompPositionMut(tree, idx) = spec->position;
+        UITree_CompSetLayoutResolved(tree, idx, 0);
+        UITree_CompSetAbsX(tree, idx, 0);
+        UITree_CompSetAbsY(tree, idx, 0);
+        UITree_CompSetAbsW(tree, idx, 0);
+        UITree_CompSetAbsH(tree, idx, 0);
     }
     else
     {
-        component->position.kind = UIPOS_XY;
-        component->position.x = spec->x;
-        component->position.y = spec->y;
-        component->position.width = spec->width;
-        component->position.height = spec->height;
-        component->position.anchor_x = spec->anchor_x;
-        component->position.anchor_y = spec->anchor_y;
-        component->position.x_mode = -1;
-        component->position.y_mode = -1;
-        component->position.width_mode = -1;
-        component->position.height_mode = -1;
+        UITree_CompSetPositionKind(tree, idx, UIPOS_XY);
+        UITree_CompSetX(tree, idx, spec->x);
+        UITree_CompSetY(tree, idx, spec->y);
+        UITree_CompSetWidth(tree, idx, spec->width);
+        UITree_CompSetHeight(tree, idx, spec->height);
+        UITree_CompSetAnchorX(tree, idx, spec->anchor_x);
+        UITree_CompSetAnchorY(tree, idx, spec->anchor_y);
+        UITree_CompSetXMode(tree, idx, -1);
+        UITree_CompSetYMode(tree, idx, -1);
+        UITree_CompSetWidthMode(tree, idx, -1);
+        UITree_CompSetHeightMode(tree, idx, -1);
         /* Slots come off the free list with whatever the previous occupant left
          * behind; the resolve treats a set flag as "box is already correct". */
-        component->position.layout_resolved = 0;
+        UITree_CompSetLayoutResolved(tree, idx, 0);
     }
     /* Only the new node is unresolved. A box is a pure function of the
      * node's own fields and its PARENT's box, so gaining a child moves
@@ -3560,10 +3555,10 @@ UITree_Push(
     case UIELEM_BUILTIN_COMPASS:
     case UIELEM_BUILTIN_CROSS:
     case UIELEM_BUILTIN_MULTIWAY:
-        component->u.sprite.scene_id = spec->u.sprite.scene_id;
-        component->u.sprite.atlas_index = spec->u.sprite.atlas_index;
-        component->u.sprite.mask_scene_id = spec->u.sprite.mask_scene_id;
-        component->u.sprite.mask_atlas_index = spec->u.sprite.mask_atlas_index;
+        UITree_CompSpriteMut(tree, idx)->scene_id = spec->u.sprite.scene_id;
+        UITree_CompSpriteMut(tree, idx)->atlas_index = spec->u.sprite.atlas_index;
+        UITree_CompSpriteMut(tree, idx)->mask_scene_id = spec->u.sprite.mask_scene_id;
+        UITree_CompSpriteMut(tree, idx)->mask_atlas_index = spec->u.sprite.mask_atlas_index;
         break;
 
     /* The inkwell's style and colours use -1 for "the profile said nothing"
@@ -3575,124 +3570,124 @@ UITree_Push(
      * every interact marker came out yellow however red the cross beside it
      * was, and `style=` in a profile was silently ignored. */
     case UIELEM_BUILTIN_INKWELL:
-        component->u.inkwell.scene_id = spec->u.inkwell.scene_id;
-        component->u.inkwell.style = spec->u.inkwell.style;
-        component->u.inkwell.walk_color = spec->u.inkwell.walk_color;
-        component->u.inkwell.interact_color = spec->u.inkwell.interact_color;
+        UITree_CompInkwellMut(tree, idx)->scene_id = spec->u.inkwell.scene_id;
+        UITree_CompInkwellMut(tree, idx)->style = spec->u.inkwell.style;
+        UITree_CompInkwellMut(tree, idx)->walk_color = spec->u.inkwell.walk_color;
+        UITree_CompInkwellMut(tree, idx)->interact_color = spec->u.inkwell.interact_color;
         break;
 
     case UIELEM_BUILTIN_MINIMENU:
-        component->u.minimenu.font_id = spec->u.minimenu.font_id;
+        UITree_CompMinimenuMut(tree, idx)->font_id = spec->u.minimenu.font_id;
         break;
 
     case UIELEM_BUILTIN_HOVERTEXT:
-        component->u.hovertext.font_id = spec->u.hovertext.font_id;
+        UITree_CompHovertextMut(tree, idx)->font_id = spec->u.hovertext.font_id;
         break;
 
     case UIELEM_BUILTIN_REBOOT_TIMER:
-        component->u.reboot_timer.font_id = spec->u.reboot_timer.font_id;
-        component->u.reboot_timer.color = spec->u.reboot_timer.color;
+        UITree_CompRebootTimerMut(tree, idx)->font_id = spec->u.reboot_timer.font_id;
+        UITree_CompRebootTimerMut(tree, idx)->color = spec->u.reboot_timer.color;
         break;
 
     case UIELEM_BUILTIN_DEBUG_OVERLAY:
         /* The spec arm is the same struct now, so the field-by-field copy
          * this replaced is one assignment. */
-        *UITree_DebugOverlayMut(component) = spec->u.debug_overlay;
+        *UITree_DebugOverlayMut(tree, idx) = spec->u.debug_overlay;
         break;
 
     case UIELEM_BUILTIN_CHAT:
-        *UITree_ChatMut(component) = spec->u.chat;
+        *UITree_ChatMut(tree, idx) = spec->u.chat;
         break;
 
     case UIELEM_BUILTIN_CHAT_BUTTON:
-        *UITree_ChatButtonMut(component) = spec->u.chat_button;
-        component->is_dirty = 1;
+        *UITree_ChatButtonMut(tree, idx) = spec->u.chat_button;
+        UITree_CompSetIsDirty(tree, idx, 1);
         uitree_topo_bump(tree, __LINE__);
         break;
 
     case UIELEM_BUILTIN_LOGIN_INPUT:
-        *UITree_LoginInputMut(component) = spec->u.login_input;
+        *UITree_LoginInputMut(tree, idx) = spec->u.login_input;
         break;
 
     case UIELEM_BUILTIN_LOGIN_BUTTON:
-        component->u.login_button.scene_id = spec->u.login_button.scene_id;
-        component->u.login_button.atlas_index = spec->u.login_button.atlas_index;
-        component->u.login_button.action = spec->u.login_button.action;
-        component->u.login_button.index = spec->u.login_button.index;
+        UITree_CompLoginButtonMut(tree, idx)->scene_id = spec->u.login_button.scene_id;
+        UITree_CompLoginButtonMut(tree, idx)->atlas_index = spec->u.login_button.atlas_index;
+        UITree_CompLoginButtonMut(tree, idx)->action = spec->u.login_button.action;
+        UITree_CompLoginButtonMut(tree, idx)->index = spec->u.login_button.index;
         break;
 
     case UIELEM_BUILTIN_LOGIN_TOGGLE:
-        component->u.login_toggle.scene_id = spec->u.login_toggle.scene_id;
-        component->u.login_toggle.atlas_index = spec->u.login_toggle.atlas_index;
-        component->u.login_toggle.scene_id_on = spec->u.login_toggle.scene_id_on;
-        component->u.login_toggle.atlas_index_on = spec->u.login_toggle.atlas_index_on;
-        component->u.login_toggle.scene_id_hover = spec->u.login_toggle.scene_id_hover;
-        component->u.login_toggle.atlas_index_hover = spec->u.login_toggle.atlas_index_hover;
-        component->u.login_toggle.scene_id_on_hover = spec->u.login_toggle.scene_id_on_hover;
-        component->u.login_toggle.atlas_index_on_hover =
+        UITree_CompLoginToggleMut(tree, idx)->scene_id = spec->u.login_toggle.scene_id;
+        UITree_CompLoginToggleMut(tree, idx)->atlas_index = spec->u.login_toggle.atlas_index;
+        UITree_CompLoginToggleMut(tree, idx)->scene_id_on = spec->u.login_toggle.scene_id_on;
+        UITree_CompLoginToggleMut(tree, idx)->atlas_index_on = spec->u.login_toggle.atlas_index_on;
+        UITree_CompLoginToggleMut(tree, idx)->scene_id_hover = spec->u.login_toggle.scene_id_hover;
+        UITree_CompLoginToggleMut(tree, idx)->atlas_index_hover = spec->u.login_toggle.atlas_index_hover;
+        UITree_CompLoginToggleMut(tree, idx)->scene_id_on_hover = spec->u.login_toggle.scene_id_on_hover;
+        UITree_CompLoginToggleMut(tree, idx)->atlas_index_on_hover =
             spec->u.login_toggle.atlas_index_on_hover;
-        component->u.login_toggle.action = spec->u.login_toggle.action;
-        component->u.login_toggle.toggle = spec->u.login_toggle.toggle;
-        component->u.login_toggle.song = spec->u.login_toggle.song;
+        UITree_CompLoginToggleMut(tree, idx)->action = spec->u.login_toggle.action;
+        UITree_CompLoginToggleMut(tree, idx)->toggle = spec->u.login_toggle.toggle;
+        UITree_CompLoginToggleMut(tree, idx)->song = spec->u.login_toggle.song;
         break;
 
     case UIELEM_BUILTIN_LOGIN_MESSAGE:
-        component->u.login_message.index = spec->u.login_message.index;
-        component->u.login_message.font_id = spec->u.login_message.font_id;
-        component->u.login_message.color = spec->u.login_message.color;
-        component->u.login_message.center = spec->u.login_message.center;
-        component->u.login_message.shadowed = spec->u.login_message.shadowed;
+        UITree_CompLoginMessageMut(tree, idx)->index = spec->u.login_message.index;
+        UITree_CompLoginMessageMut(tree, idx)->font_id = spec->u.login_message.font_id;
+        UITree_CompLoginMessageMut(tree, idx)->color = spec->u.login_message.color;
+        UITree_CompLoginMessageMut(tree, idx)->center = spec->u.login_message.center;
+        UITree_CompLoginMessageMut(tree, idx)->shadowed = spec->u.login_message.shadowed;
         break;
 
     case UIELEM_BUILTIN_TITLE_PROGRESS:
-        component->u.title_progress.color = spec->u.title_progress.color;
-        component->u.title_progress.px_per_percent = spec->u.title_progress.px_per_percent;
+        UITree_CompTitleProgressMut(tree, idx)->color = spec->u.title_progress.color;
+        UITree_CompTitleProgressMut(tree, idx)->px_per_percent = spec->u.title_progress.px_per_percent;
         break;
 
     case UIELEM_BUILTIN_TITLE_FLAMES:
-        component->u.title_flames.side = spec->u.title_flames.side;
-        component->u.title_flames.bias = spec->u.title_flames.bias;
-        component->u.title_flames.sway = spec->u.title_flames.sway;
-        component->u.title_flames.run = spec->u.title_flames.run;
-        component->u.title_flames.row = spec->u.title_flames.row;
-        component->u.title_flames.blur = spec->u.title_flames.blur;
+        UITree_CompTitleFlamesMut(tree, idx)->side = spec->u.title_flames.side;
+        UITree_CompTitleFlamesMut(tree, idx)->bias = spec->u.title_flames.bias;
+        UITree_CompTitleFlamesMut(tree, idx)->sway = spec->u.title_flames.sway;
+        UITree_CompTitleFlamesMut(tree, idx)->run = spec->u.title_flames.run;
+        UITree_CompTitleFlamesMut(tree, idx)->row = spec->u.title_flames.row;
+        UITree_CompTitleFlamesMut(tree, idx)->blur = spec->u.title_flames.blur;
         break;
 
     case UIELEM_BUILTIN_TITLE_PROGRESS_TEXT:
-        component->u.title_progress_text.font_id = spec->u.title_progress_text.font_id;
-        component->u.title_progress_text.color = spec->u.title_progress_text.color;
-        component->u.title_progress_text.center = spec->u.title_progress_text.center;
-        component->u.title_progress_text.shadowed = spec->u.title_progress_text.shadowed;
+        UITree_CompTitleProgressTextMut(tree, idx)->font_id = spec->u.title_progress_text.font_id;
+        UITree_CompTitleProgressTextMut(tree, idx)->color = spec->u.title_progress_text.color;
+        UITree_CompTitleProgressTextMut(tree, idx)->center = spec->u.title_progress_text.center;
+        UITree_CompTitleProgressTextMut(tree, idx)->shadowed = spec->u.title_progress_text.shadowed;
         break;
 
     case UIELEM_BUILTIN_REDSTONE_TAB:
-        component->u.redstone_tab.tabno = spec->u.redstone_tab.tabno;
-        component->u.redstone_tab.scene_id = spec->u.redstone_tab.scene_id;
-        component->u.redstone_tab.atlas_index = spec->u.redstone_tab.atlas_index;
-        component->u.redstone_tab.scene_id_active = spec->u.redstone_tab.scene_id_active;
-        component->u.redstone_tab.atlas_index_active = spec->u.redstone_tab.atlas_index_active;
+        UITree_CompRedstoneTabMut(tree, idx)->tabno = spec->u.redstone_tab.tabno;
+        UITree_CompRedstoneTabMut(tree, idx)->scene_id = spec->u.redstone_tab.scene_id;
+        UITree_CompRedstoneTabMut(tree, idx)->atlas_index = spec->u.redstone_tab.atlas_index;
+        UITree_CompRedstoneTabMut(tree, idx)->scene_id_active = spec->u.redstone_tab.scene_id_active;
+        UITree_CompRedstoneTabMut(tree, idx)->atlas_index_active = spec->u.redstone_tab.atlas_index_active;
         break;
 
     case UIELEM_BUILTIN_MINIMAP:
-        component->u.minimap.scene_id = spec->u.minimap.scene_id;
-        component->u.minimap.mask_scene_id = spec->u.minimap.mask_scene_id;
-        component->u.minimap.mask_atlas_index = spec->u.minimap.mask_atlas_index;
+        UITree_CompMinimapMut(tree, idx)->scene_id = spec->u.minimap.scene_id;
+        UITree_CompMinimapMut(tree, idx)->mask_scene_id = spec->u.minimap.mask_scene_id;
+        UITree_CompMinimapMut(tree, idx)->mask_atlas_index = spec->u.minimap.mask_atlas_index;
         break;
 
     case UIELEM_BUILTIN_WORLD:
-        component->u.world.level_mask = spec->u.world.level_mask;
+        UITree_CompWorldMut(tree, idx)->level_mask = spec->u.world.level_mask;
         break;
 
     case UIELEM_BUILTIN_SIDEBAR:
-        component->u.sidebar.tabno = spec->u.sidebar.tabno;
-        component->u.sidebar.componentno = spec->u.sidebar.componentno;
-        component->u.sidebar.inv_source_id = spec->u.sidebar.inv_source_id;
-        component->u.sidebar.selected = spec->u.sidebar.selected;
+        UITree_CompSidebarMut(tree, idx)->tabno = spec->u.sidebar.tabno;
+        UITree_CompSidebarMut(tree, idx)->componentno = spec->u.sidebar.componentno;
+        UITree_CompSidebarMut(tree, idx)->inv_source_id = spec->u.sidebar.inv_source_id;
+        UITree_CompSidebarMut(tree, idx)->selected = spec->u.sidebar.selected;
         break;
 
     case UIELEM_RS_LAYER:
-        component->u.rs_layer.scroll_height = spec->u.rs_layer.scroll_height;
-        component->u.rs_layer.scroll_width = spec->u.rs_layer.scroll_width;
+        UITree_CompRsLayerMut(tree, idx)->scroll_height = spec->u.rs_layer.scroll_height;
+        UITree_CompRsLayerMut(tree, idx)->scroll_width = spec->u.rs_layer.scroll_width;
         break;
 
     case UIELEM_RS_TEXT:
@@ -3700,8 +3695,8 @@ UITree_Push(
         int font_id = spec->u.rs_text.font_id;
         if( font_id < 0 )
             font_id = 1;
-        component->u.rs_text.font_id = font_id;
-        component->u.rs_text.color = spec->u.rs_text.color;
+        UITree_CompRsTextMut(tree, idx)->font_id = font_id;
+        UITree_CompRsTextMut(tree, idx)->color = spec->u.rs_text.color;
         /*
          * The GENERIC colour too, and for the same reason on the three types
          * below: `IF_GETCOLOUR` answers `node->colour`, which until now only
@@ -3712,86 +3707,86 @@ UITree_Push(
          * the answer to all ten of its buttons, so every label was drawn black
          * instead of the authored grey.
          */
-        component->colour = spec->u.rs_text.color;
-        component->u.rs_text.center = spec->u.rs_text.center;
-        component->u.rs_text.y_align = spec->u.rs_text.y_align;
-        component->u.rs_text.baseline = spec->u.rs_text.baseline;
-        component->u.rs_text.line_height = spec->u.rs_text.line_height;
-        component->u.rs_text.shadowed = spec->u.rs_text.shadowed;
-        component->u.rs_text.text = text_owned;
-        component->u.rs_text.text_active = text_active_owned;
+        UITree_CompSetColour(tree, idx, spec->u.rs_text.color);
+        UITree_CompRsTextMut(tree, idx)->center = spec->u.rs_text.center;
+        UITree_CompRsTextMut(tree, idx)->y_align = spec->u.rs_text.y_align;
+        UITree_CompRsTextMut(tree, idx)->baseline = spec->u.rs_text.baseline;
+        UITree_CompRsTextMut(tree, idx)->line_height = spec->u.rs_text.line_height;
+        UITree_CompRsTextMut(tree, idx)->shadowed = spec->u.rs_text.shadowed;
+        UITree_CompRsTextMut(tree, idx)->text = text_owned;
+        UITree_CompRsTextMut(tree, idx)->text_active = text_active_owned;
         text_owned = NULL;
         text_active_owned = NULL;
         break;
     }
 
     case UIELEM_RS_GRAPHIC:
-        component->u.rs_graphic.scene_id = spec->u.rs_graphic.scene_id;
-        component->u.rs_graphic.atlas_index = spec->u.rs_graphic.atlas_index;
-        component->u.rs_graphic.scene_id_active = spec->u.rs_graphic.scene_id_active;
-        component->u.rs_graphic.atlas_index_active = spec->u.rs_graphic.atlas_index_active;
-        component->u.rs_graphic.graphic_hitbox_only = spec->u.rs_graphic.graphic_hitbox_only;
-        component->u.rs_graphic.tiled = spec->u.rs_graphic.tiled;
-        component->u.rs_graphic.outline = spec->u.rs_graphic.outline;
-        component->u.rs_graphic.graphic_shadow = spec->u.rs_graphic.graphic_shadow;
-        component->u.rs_graphic.flip_h = spec->u.rs_graphic.flip_h;
-        component->u.rs_graphic.flip_v = spec->u.rs_graphic.flip_v;
-        component->u.rs_graphic.sprite_angle_r2pi65536 =
+        UITree_CompRsGraphicMut(tree, idx)->scene_id = spec->u.rs_graphic.scene_id;
+        UITree_CompRsGraphicMut(tree, idx)->atlas_index = spec->u.rs_graphic.atlas_index;
+        UITree_CompRsGraphicMut(tree, idx)->scene_id_active = spec->u.rs_graphic.scene_id_active;
+        UITree_CompRsGraphicMut(tree, idx)->atlas_index_active = spec->u.rs_graphic.atlas_index_active;
+        UITree_CompRsGraphicMut(tree, idx)->graphic_hitbox_only = spec->u.rs_graphic.graphic_hitbox_only;
+        UITree_CompRsGraphicMut(tree, idx)->tiled = spec->u.rs_graphic.tiled;
+        UITree_CompRsGraphicMut(tree, idx)->outline = spec->u.rs_graphic.outline;
+        UITree_CompRsGraphicMut(tree, idx)->graphic_shadow = spec->u.rs_graphic.graphic_shadow;
+        UITree_CompRsGraphicMut(tree, idx)->flip_h = spec->u.rs_graphic.flip_h;
+        UITree_CompRsGraphicMut(tree, idx)->flip_v = spec->u.rs_graphic.flip_v;
+        UITree_CompRsGraphicMut(tree, idx)->sprite_angle_r2pi65536 =
             spec->u.rs_graphic.sprite_angle_r2pi65536;
         break;
 
     case UIELEM_RS_RECT:
-        component->u.rs_rect.color = spec->u.rs_rect.color;
-        component->colour = spec->u.rs_rect.color;
-        component->u.rs_rect.filled = spec->u.rs_rect.filled;
+        UITree_CompRsRectMut(tree, idx)->color = spec->u.rs_rect.color;
+        UITree_CompSetColour(tree, idx, spec->u.rs_rect.color);
+        UITree_CompRsRectMut(tree, idx)->filled = spec->u.rs_rect.filled;
         break;
 
     case UIELEM_RS_ARC:
-        component->u.rs_arc.color = spec->u.rs_arc.color;
-        component->colour = spec->u.rs_arc.color;
-        component->u.rs_arc.filled = spec->u.rs_arc.filled;
-        component->u.rs_arc.line_width =
+        UITree_CompRsArcMut(tree, idx)->color = spec->u.rs_arc.color;
+        UITree_CompSetColour(tree, idx, spec->u.rs_arc.color);
+        UITree_CompRsArcMut(tree, idx)->filled = spec->u.rs_arc.filled;
+        UITree_CompRsArcMut(tree, idx)->line_width =
             spec->u.rs_arc.line_width > 0 ? spec->u.rs_arc.line_width : 1;
-        component->u.rs_arc.arc_start = spec->u.rs_arc.arc_start;
-        component->u.rs_arc.arc_end = spec->u.rs_arc.arc_end;
+        UITree_CompRsArcMut(tree, idx)->arc_start = spec->u.rs_arc.arc_start;
+        UITree_CompRsArcMut(tree, idx)->arc_end = spec->u.rs_arc.arc_end;
         break;
 
     case UIELEM_RS_MODEL:
-        component->u.rs_model.gamecache_model_id = spec->u.rs_model.gamecache_model_id;
-        component->u.rs_model.active_model_id = spec->u.rs_model.active_model_id;
-        component->u.rs_model.zoom = spec->u.rs_model.zoom;
-        component->u.rs_model.xan = spec->u.rs_model.xan;
-        component->u.rs_model.yan = spec->u.rs_model.yan;
-        component->u.rs_model.zan = spec->u.rs_model.zan;
-        component->u.rs_model.rotate_x_speed = spec->u.rs_model.rotate_x_speed;
-        component->u.rs_model.rotate_y_speed = spec->u.rs_model.rotate_y_speed;
-        component->u.rs_model.x_offset = spec->u.rs_model.x_offset;
-        component->u.rs_model.y_offset = spec->u.rs_model.y_offset;
-        component->u.rs_model.orthog = spec->u.rs_model.orthog;
-        component->u.rs_model.fixed_zoom = spec->u.rs_model.fixed_zoom;
-        component->u.rs_model.anim_seq_id = spec->u.rs_model.anim_seq_id;
-        component->u.rs_model.active_anim_seq_id = spec->u.rs_model.active_anim_seq_id;
-        component->u.rs_model.anim_frame = spec->u.rs_model.anim_frame;
-        component->u.rs_model.anim_frame_cycle = 0;
-        component->u.rs_model.anim_hold = spec->u.rs_model.anim_hold;
+        UITree_CompRsModelMut(tree, idx)->gamecache_model_id = spec->u.rs_model.gamecache_model_id;
+        UITree_CompRsModelMut(tree, idx)->active_model_id = spec->u.rs_model.active_model_id;
+        UITree_CompRsModelMut(tree, idx)->zoom = spec->u.rs_model.zoom;
+        UITree_CompRsModelMut(tree, idx)->xan = spec->u.rs_model.xan;
+        UITree_CompRsModelMut(tree, idx)->yan = spec->u.rs_model.yan;
+        UITree_CompRsModelMut(tree, idx)->zan = spec->u.rs_model.zan;
+        UITree_CompRsModelMut(tree, idx)->rotate_x_speed = spec->u.rs_model.rotate_x_speed;
+        UITree_CompRsModelMut(tree, idx)->rotate_y_speed = spec->u.rs_model.rotate_y_speed;
+        UITree_CompRsModelMut(tree, idx)->x_offset = spec->u.rs_model.x_offset;
+        UITree_CompRsModelMut(tree, idx)->y_offset = spec->u.rs_model.y_offset;
+        UITree_CompRsModelMut(tree, idx)->orthog = spec->u.rs_model.orthog;
+        UITree_CompRsModelMut(tree, idx)->fixed_zoom = spec->u.rs_model.fixed_zoom;
+        UITree_CompRsModelMut(tree, idx)->anim_seq_id = spec->u.rs_model.anim_seq_id;
+        UITree_CompRsModelMut(tree, idx)->active_anim_seq_id = spec->u.rs_model.active_anim_seq_id;
+        UITree_CompRsModelMut(tree, idx)->anim_frame = spec->u.rs_model.anim_frame;
+        UITree_CompRsModelMut(tree, idx)->anim_frame_cycle = 0;
+        UITree_CompRsModelMut(tree, idx)->anim_hold = spec->u.rs_model.anim_hold;
         break;
 
     case UIELEM_RS_INV:
-        component->u.rs_inv.inv_source_id = spec->u.rs_inv.inv_source_id;
-        component->u.rs_inv.cols = spec->u.rs_inv.cols;
-        component->u.rs_inv.rows = spec->u.rs_inv.rows;
-        component->u.rs_inv.margin_x = spec->u.rs_inv.margin_x;
-        component->u.rs_inv.margin_y = spec->u.rs_inv.margin_y;
-        component->u.rs_inv.can_drag = spec->u.rs_inv.can_drag;
-        component->u.rs_inv.obj_ops = spec->u.rs_inv.obj_ops;
-        component->u.rs_inv.obj_use = spec->u.rs_inv.obj_use;
+        UITree_CompRsInvMut(tree, idx)->inv_source_id = spec->u.rs_inv.inv_source_id;
+        UITree_CompRsInvMut(tree, idx)->cols = spec->u.rs_inv.cols;
+        UITree_CompRsInvMut(tree, idx)->rows = spec->u.rs_inv.rows;
+        UITree_CompRsInvMut(tree, idx)->margin_x = spec->u.rs_inv.margin_x;
+        UITree_CompRsInvMut(tree, idx)->margin_y = spec->u.rs_inv.margin_y;
+        UITree_CompRsInvMut(tree, idx)->can_drag = spec->u.rs_inv.can_drag;
+        UITree_CompRsInvMut(tree, idx)->obj_ops = spec->u.rs_inv.obj_ops;
+        UITree_CompRsInvMut(tree, idx)->obj_use = spec->u.rs_inv.obj_use;
         /* The block is only allocated when a spec actually carries per-slot
          * data. The no-override case is uitree_inv_slots_none, which already
          * reads as offset 0 and background -1 -- the same answer the explicit
          * -1 fill used to write into every inv component. */
         if( spec->u.rs_inv.inv_slot_offset_x && spec->u.rs_inv.inv_slot_offset_y )
         {
-            struct UITreeInvSlots* slots = UITree_InvSlotsMut(component);
+            struct UITreeInvSlots* slots = UITree_InvSlotsMut(tree, idx);
             memcpy(
                 slots->offset_x,
                 spec->u.rs_inv.inv_slot_offset_x,
@@ -3803,7 +3798,7 @@ UITree_Push(
         }
         if( spec->u.rs_inv.inv_slot_bg_scene_id && spec->u.rs_inv.inv_slot_bg_atlas_index )
         {
-            struct UITreeInvSlots* slots = UITree_InvSlotsMut(component);
+            struct UITreeInvSlots* slots = UITree_InvSlotsMut(tree, idx);
             memcpy(
                 slots->bg_scene_id,
                 spec->u.rs_inv.inv_slot_bg_scene_id,
@@ -3816,38 +3811,38 @@ UITree_Push(
         break;
 
     case UIELEM_CC_OBJ:
-        component->item_id = spec->u.cc_obj.obj_id;
-        component->item_count = spec->u.cc_obj.obj_count;
-        component->item_scene_id = spec->u.cc_obj.scene_id;
-        component->item_atlas_index = spec->u.cc_obj.atlas_index;
+        UITree_CompSetItemId(tree, idx, spec->u.cc_obj.obj_id);
+        UITree_CompSetItemCount(tree, idx, spec->u.cc_obj.obj_count);
+        UITree_CompSetItemSceneId(tree, idx, spec->u.cc_obj.scene_id);
+        UITree_CompSetItemAtlasIndex(tree, idx, spec->u.cc_obj.atlas_index);
         break;
 
     case UIELEM_BUILTIN_TAB_ICONS:
-        component->u.tab_icon.scene_id = spec->u.tab_icon.scene_id;
-        component->u.tab_icon.atlas_index = spec->u.tab_icon.atlas_index;
-        component->u.tab_icon.tabno = spec->u.tab_icon.tabno;
-        component->is_dirty = 1;
+        UITree_CompTabIconMut(tree, idx)->scene_id = spec->u.tab_icon.scene_id;
+        UITree_CompTabIconMut(tree, idx)->atlas_index = spec->u.tab_icon.atlas_index;
+        UITree_CompTabIconMut(tree, idx)->tabno = spec->u.tab_icon.tabno;
+        UITree_CompSetIsDirty(tree, idx, 1);
         uitree_topo_bump(tree, __LINE__);
         break;
 
     case UIELEM_RS_LINE:
-        component->u.rs_line.color = spec->u.rs_line.color;
-        component->colour = spec->u.rs_line.color;
-        component->u.rs_line.line_width =
+        UITree_CompRsLineMut(tree, idx)->color = spec->u.rs_line.color;
+        UITree_CompSetColour(tree, idx, spec->u.rs_line.color);
+        UITree_CompRsLineMut(tree, idx)->line_width =
             spec->u.rs_line.line_width > 0 ? spec->u.rs_line.line_width : 1;
-        component->u.rs_line.horizontal = spec->u.rs_line.horizontal ? 1 : 0;
+        UITree_CompRsLineMut(tree, idx)->horizontal = spec->u.rs_line.horizontal ? 1 : 0;
         break;
 
     case UIELEM_RS_INV_TEXT:
-        component->u.rs_inv_text.inv_source_id = spec->u.rs_inv_text.inv_source_id;
-        component->u.rs_inv_text.cols = spec->u.rs_inv_text.cols;
-        component->u.rs_inv_text.rows = spec->u.rs_inv_text.rows;
-        component->u.rs_inv_text.margin_x = spec->u.rs_inv_text.margin_x;
-        component->u.rs_inv_text.margin_y = spec->u.rs_inv_text.margin_y;
-        component->u.rs_inv_text.font_id = spec->u.rs_inv_text.font_id;
-        component->u.rs_inv_text.color = spec->u.rs_inv_text.color;
-        component->u.rs_inv_text.center = spec->u.rs_inv_text.center;
-        component->u.rs_inv_text.shadowed = spec->u.rs_inv_text.shadowed;
+        UITree_CompRsInvTextMut(tree, idx)->inv_source_id = spec->u.rs_inv_text.inv_source_id;
+        UITree_CompRsInvTextMut(tree, idx)->cols = spec->u.rs_inv_text.cols;
+        UITree_CompRsInvTextMut(tree, idx)->rows = spec->u.rs_inv_text.rows;
+        UITree_CompRsInvTextMut(tree, idx)->margin_x = spec->u.rs_inv_text.margin_x;
+        UITree_CompRsInvTextMut(tree, idx)->margin_y = spec->u.rs_inv_text.margin_y;
+        UITree_CompRsInvTextMut(tree, idx)->font_id = spec->u.rs_inv_text.font_id;
+        UITree_CompRsInvTextMut(tree, idx)->color = spec->u.rs_inv_text.color;
+        UITree_CompRsInvTextMut(tree, idx)->center = spec->u.rs_inv_text.center;
+        UITree_CompRsInvTextMut(tree, idx)->shadowed = spec->u.rs_inv_text.shadowed;
         break;
 
     default:
@@ -3855,7 +3850,7 @@ UITree_Push(
     }
 
     if( spec->always_dirty )
-        component->always_dirty = 1;
+        UITree_CompSetAlwaysDirty(tree, idx, 1);
 
     if( spec->behavior )
         UITree_SetBehavior(tree, idx, spec->behavior);
@@ -3873,7 +3868,7 @@ UITree_ClearSidebarChildren(
     assert(tree);
     if( sidebar_idx < 0 || (uint32_t)sidebar_idx >= tree->component_count )
         return;
-    if( tree->components[sidebar_idx].type != UIELEM_BUILTIN_SIDEBAR )
+    if( UITree_CompType(tree, sidebar_idx) != UIELEM_BUILTIN_SIDEBAR )
         return;
     UITree_ClearChildren(tree, sidebar_idx);
 }
@@ -3886,7 +3881,6 @@ UITree_ClearChildren(
     assert(tree);
     if( owner_idx < 0 || (uint32_t)owner_idx >= tree->component_count )
         return;
-    struct UITreeComponent* c = &tree->components[owner_idx];
     /* Reclaim the detached subtree, not just unlink it: an orphaned copy
      * keeps its component_id and shadows the remounted nodes in
      * FindByComponentId/ResolveComponentTarget (server IF_SETTEXT then lands
@@ -3906,20 +3900,20 @@ UITree_ClearChildren(
      *
      * Recognised by id band (TORIRS_REVCONFIG_GROUP). */
     {
-        int32_t child = c->first_child;
+        int32_t child = UITree_CompFirstChild(tree, owner_idx);
         int32_t kept_head = -1;
         int32_t kept_tail = -1;
 
         while( child >= 0 )
         {
-            int32_t const next = tree->components[child].next_sibling;
-            int const id = tree->components[child].component_id;
-            if( tree->components[child].plugin_owner ||
+            int32_t const next = UITree_CompNextSibling(tree, child);
+            int const id = UITree_CompComponentId(tree, child);
+            if( UITree_CompPluginOwner(tree, child) ||
                 (id >= 0 && ((id >> 16) & 0xFFFF) == TORIRS_REVCONFIG_GROUP) )
             {
-                tree->components[child].next_sibling = -1;
+                UITree_CompSetNextSibling(tree, child, -1);
                 if( kept_tail >= 0 )
-                    tree->components[kept_tail].next_sibling = child;
+                    UITree_CompSetNextSibling(tree, kept_tail, child);
                 else
                     kept_head = child;
                 kept_tail = child;
@@ -3930,13 +3924,13 @@ UITree_ClearChildren(
             }
             child = next;
         }
-        c->first_child = kept_head;
-        c->last_child_hint = kept_tail;
+        UITree_CompSetFirstChild(tree, owner_idx, kept_head);
+        UITree_CompSetLastChildHint(tree, owner_idx, kept_tail);
     }
-    c->child_key_max = UITREE_CHILD_KEY_NONE; /* nothing left to match by key */
-    uitree_child_index_drop(c);               /* ... and none left to index */
-    c->visible_children_valid = 0;
-    c->is_dirty = 1;
+    UITree_CompSetChildKeyMax(tree, owner_idx, UITREE_CHILD_KEY_NONE); /* nothing left to match by key */
+    uitree_child_index_drop(tree, owner_idx);               /* ... and none left to index */
+    UITree_CompSetVisibleChildrenValid(tree, owner_idx, 0);
+    UITree_CompSetIsDirty(tree, owner_idx, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -3980,13 +3974,12 @@ UITree_FindChildBySubid(
      * been built; it reproduces the walk below exactly (dynamic first, static
      * as the fallback), and is only ever built for a duplicate-free child list. */
     {
-        struct UITreeComponent* parent = &((struct UITree*)tree)->components[parent_index];
-        if( parent->child_key_index && sub_id >= 0 && sub_id < parent->child_key_index_cap )
+        if( UITree_CompChildKeyIndex(((struct UITree*)tree), parent_index) && sub_id >= 0 && sub_id < UITree_CompChildKeyIndexCap(((struct UITree*)tree), parent_index) )
         {
-            int32_t const cap = parent->child_key_index_cap;
-            int32_t hit = parent->child_key_index[sub_id];
+            int32_t const cap = UITree_CompChildKeyIndexCap(((struct UITree*)tree), parent_index);
+            int32_t hit = UITree_CompChildKeyIndex(((struct UITree*)tree), parent_index)[sub_id];
             if( hit < 0 )
-                hit = parent->child_key_index[cap + sub_id];
+                hit = UITree_CompChildKeyIndex(((struct UITree*)tree), parent_index)[cap + sub_id];
             return hit;
         }
     }
@@ -4003,18 +3996,17 @@ UITree_FindChildBySubid(
     int32_t static_match = -1;
     int32_t found = -1;
     int32_t steps = 0;
-    for( int32_t child = tree->components[parent_index].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
         steps++;
-        struct UITreeComponent const* c = &tree->components[child];
-        if( c->plugin_owner ) continue;
-        if( c->dynamic && c->dynamic_child_index == sub_id )
+        if( UITree_CompPluginOwner(tree, child) ) continue;
+        if( UITree_CompDynamic(tree, child) && UITree_CompDynamicChildIndex(tree, child) == sub_id )
         {
             found = child;
             break;
         }
-        if( !c->dynamic && static_match < 0 && (c->component_id & 0xFFFF) == (sub_id & 0xFFFF) )
+        if( !UITree_CompDynamic(tree, child) && static_match < 0 && (UITree_CompComponentId(tree, child) & 0xFFFF) == (sub_id & 0xFFFF) )
             static_match = child;
     }
     if( found < 0 )
@@ -4036,7 +4028,8 @@ UITree_FindDynamicChildBySubid(
     int sub_id)
 {
     assert(tree);
-    assert(parent_index >= 0 && (uint32_t)parent_index < tree->component_count);
+    assert(parent_index >= 0);
+    assert((uint32_t)parent_index < tree->component_count);
     /* A slot is never negative; a script can still ask for one. */
     if( sub_id < 0 )
         return -1;
@@ -4050,23 +4043,21 @@ UITree_FindDynamicChildBySubid(
         return -1;
     }
     {
-        struct UITreeComponent const* parent = &tree->components[parent_index];
-        if( parent->child_key_index && sub_id < parent->child_key_index_cap )
+        if( UITree_CompChildKeyIndex(tree, parent_index) && sub_id < UITree_CompChildKeyIndexCap(tree, parent_index) )
         {
-            int32_t const hit = parent->child_key_index[sub_id];
+            int32_t const hit = UITree_CompChildKeyIndex(tree, parent_index)[sub_id];
             return hit;
         }
     }
 
     int32_t found = -1;
     int32_t steps = 0;
-    for( int32_t child = tree->components[parent_index].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_index); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
         steps++;
-        struct UITreeComponent const* c = &tree->components[child];
-        if( c->plugin_owner ) continue;
-        if( c->dynamic && c->dynamic_child_index == sub_id )
+        if( UITree_CompPluginOwner(tree, child) ) continue;
+        if( UITree_CompDynamic(tree, child) && UITree_CompDynamicChildIndex(tree, child) == sub_id )
         {
             found = child;
             break;
@@ -4206,9 +4197,9 @@ UITree_CcCreate(
         return -1;
     /* Soft3D stretches IF3 graphics to layout size; CC_CREATE children must
      * inherit the parent's if3 flag (interfacex forces if3=1 on create). */
-    tree->components[idx].if3 = tree->components[parent_index].if3;
+    UITree_CompSetIf3(tree, idx, UITree_CompIf3(tree, parent_index));
     if( widget_type == 12 )
-        tree->components[idx].u.rs_text.input = 1;
+        UITree_CompRsTextMut(tree, idx)->input = 1;
     if( tree->parked_edit_count > 0 )
         uitree_adopt_edits(tree, idx);
     return idx;
@@ -4223,7 +4214,7 @@ UITree_EntityOverlayCreateLayer(struct UITree* tree, int sub_id, int width, int 
     if( parent < 0 )
         return -1;
 
-    int const parent_component_id = tree->components[parent].component_id;
+    int const parent_component_id = UITree_CompComponentId(tree, parent);
     int const iface_id = parent_component_id >= 0 ? (parent_component_id >> 16) : 0;
 
     /* Replace in slot, like CC_CREATE: a script that rebuilds its overlay every
@@ -4253,7 +4244,7 @@ UITree_EntityOverlayCreateLayer(struct UITree* tree, int sub_id, int width, int 
     /* The children the script creates inherit this, and every overlay this
      * cache builds is IF3 -- an if3=0 layer lays its graphics out at native
      * sprite size and ignores the cc_setsize the script just made. */
-    tree->components[idx].if3 = 1;
+    UITree_CompSetIf3(tree, idx, 1);
     return idx;
 }
 
@@ -4264,13 +4255,13 @@ UITree_EntityOverlaySetLayerPosition(
     int x,
     int y)
 {
-    struct UITreeComponent* c;
+    int c;
 
     assert(tree);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return false;
-    c = &tree->components[idx];
-    if( c->freed || c->type != UIELEM_RS_LAYER || c->parent != tree->entity_overlay_index )
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_LAYER || UITree_CompParent(tree, c) != tree->entity_overlay_index )
         return false;
     uint32_t dirty = tree->dirty_gen, layout = tree->layout_dirty_count;
     bool result = UITree_SetPositionAt(tree, idx, x, y);
@@ -4325,17 +4316,17 @@ UITree_CcCopy(
     if( idx < 0 )
         return -1;
 
-    struct UITreeComponent* dst = &tree->components[idx];
+    int dst = idx;
 
     /* Push owns default lazy blocks for builtin arms. Drop those before
      * installing an independently owned payload; identity/topology stay new. */
     uitree_component_free_owned(tree, dst);
-    dst->u = src.u;
+    uitree_comp_at_mut(tree, dst)->u = src.u;
     if( src.type == UIELEM_RS_TEXT )
     {
         /* Push allocated nothing for text (spec carried none); own fresh copies. */
-        dst->u.rs_text.text = src.u.rs_text.text ? ToriMem_Strdup(ToriMem_Ui(), src.u.rs_text.text) : NULL;
-        dst->u.rs_text.text_active =
+        UITree_CompRsTextMut(tree, dst)->text = src.u.rs_text.text ? ToriMem_Strdup(ToriMem_Ui(), src.u.rs_text.text) : NULL;
+        UITree_CompRsTextMut(tree, dst)->text_active =
             src.u.rs_text.text_active ? ToriMem_Strdup(ToriMem_Ui(), src.u.rs_text.text_active) : NULL;
     }
 
@@ -4343,9 +4334,9 @@ UITree_CcCopy(
      * normally copies IF3 payloads, but this internal operation also accepts
      * dynamic engine-created nodes. Never alias their inventory/chrome data. */
 #define COPY_OWNED_ARM(arm) do { \
-    dst->u.arm = src.u.arm ? ToriMem_Alloc(ToriMem_Ui(), sizeof(*src.u.arm)) : NULL; \
+    uitree_comp_at_mut(tree, dst)->u.arm = src.u.arm ? ToriMem_Alloc(ToriMem_Ui(), sizeof(*src.u.arm)) : NULL; \
     if( src.u.arm ) { \
-        *dst->u.arm = *src.u.arm; \
+        *uitree_comp_at_mut(tree, dst)->u.arm = *src.u.arm; \
     } \
 } while( 0 )
     switch( src.type )
@@ -4363,78 +4354,78 @@ UITree_CcCopy(
      * focus, mount bookkeeping, derived indexes and active gesture. Those
      * remain the freshly allocated destination's values. */
     UITree_SetBehavior(tree, idx, &src.behavior);
-    dst->native_hide = src.native_hide;
-    dst->colour = src.colour;
-    dst->fill_colour = src.fill_colour;
-    dst->data_text = src.data_text ? ToriMem_Strdup(ToriMem_Ui(), src.data_text) : NULL;
-    dst->cs1_active = src.cs1_active;
-    memcpy(dst->cs1_values, src.cs1_values, sizeof(dst->cs1_values));
-    dst->scroll_x = src.scroll_x;
-    dst->scroll_y = src.scroll_y;
-    dst->trans_bot = src.trans_bot;
-    dst->hotkey_effects = src.hotkey_effects;
-    dst->drag_render_area_uid = src.drag_render_area_uid;
-    dst->drag_render_area_child_index = src.drag_render_area_child_index;
-    dst->item_num_mode = src.item_num_mode;
+    UITree_CompSetNativeHide(tree, dst, src.native_hide);
+    UITree_CompSetColour(tree, dst, src.colour);
+    UITree_CompSetFillColour(tree, dst, src.fill_colour);
+    UITree_CompSetDataText(tree, dst, src.data_text ? ToriMem_Strdup(ToriMem_Ui(), src.data_text) : NULL);
+    UITree_CompSetCs1Active(tree, dst, src.cs1_active);
+    memcpy(UITree_CompCs1ValuesMut(tree, dst), src.cs1_values, sizeof(src.cs1_values));
+    UITree_CompSetScrollX(tree, dst, src.scroll_x);
+    UITree_CompSetScrollY(tree, dst, src.scroll_y);
+    UITree_CompSetTransBot(tree, dst, src.trans_bot);
+    UITree_CompSetHotkeyEffects(tree, dst, src.hotkey_effects);
+    UITree_CompSetDragRenderAreaUid(tree, dst, src.drag_render_area_uid);
+    UITree_CompSetDragRenderAreaChildIndex(tree, dst, src.drag_render_area_child_index);
+    UITree_CompSetItemNumMode(tree, dst, src.item_num_mode);
     for( int i = 0; i < src.params_count; ++i )
     {
         struct UITreeComponentParam const* param = &src.params[i];
-        if( !UITree_ApplyComponentParam(tree, dst->component_id, param->id, param->value,
+        if( !UITree_ApplyComponentParam(tree, UITree_CompComponentId(tree, dst), param->id, param->value,
                                        param->str) )
             abort();
     }
 
-    dst->trans = src.trans;
-    dst->if3 = src.if3;
-    dst->no_click_through = src.no_click_through;
-    dst->draggable = src.draggable;
-    dst->drag_behavior = src.drag_behavior;
-    dst->drag_dead_zone = src.drag_dead_zone;
-    dst->drag_dead_time = src.drag_dead_time;
-    dst->model_transparent = src.model_transparent;
-    dst->item_id = src.item_id;
-    dst->item_count = src.item_count;
-    dst->item_scene_id = src.item_scene_id;
-    dst->item_atlas_index = src.item_atlas_index;
-    dst->target_priority = src.target_priority;
-    dst->force_left_click = src.force_left_click;
-    dst->position = src.position;
+    UITree_CompSetTrans(tree, dst, src.trans);
+    UITree_CompSetIf3(tree, dst, src.if3);
+    UITree_CompSetNoClickThrough(tree, dst, src.no_click_through);
+    UITree_CompSetDraggable(tree, dst, src.draggable);
+    UITree_CompSetDragBehavior(tree, dst, src.drag_behavior);
+    UITree_CompSetDragDeadZone(tree, dst, src.drag_dead_zone);
+    UITree_CompSetDragDeadTime(tree, dst, src.drag_dead_time);
+    UITree_CompSetModelTransparent(tree, dst, src.model_transparent);
+    UITree_CompSetItemId(tree, dst, src.item_id);
+    UITree_CompSetItemCount(tree, dst, src.item_count);
+    UITree_CompSetItemSceneId(tree, dst, src.item_scene_id);
+    UITree_CompSetItemAtlasIndex(tree, dst, src.item_atlas_index);
+    UITree_CompSetTargetPriority(tree, dst, src.target_priority);
+    UITree_CompSetForceLeftClick(tree, dst, src.force_left_click);
+    *UITree_CompPositionMut(tree, dst) = src.position;
     /* The copy hangs off a different parent than the template row, so the box
      * that came with `position` is not its box — the resolve treats a set flag
      * as "already correct" and would keep it. */
-    dst->position.layout_resolved = 0;
+    UITree_CompSetLayoutResolved(tree, dst, 0);
     /* Deep: a run and the submenu block are owned per component, so the copy
      * must not alias the source's (both are reclaimed independently). A
      * template row with no menu options copies as none -- dst was just pushed,
      * so it has none yet. */
-    UITree_MenuOptionsCopy(tree, dst, &src);
+    UITree_MenuOptionsCopy(tree, dst, src_idx);
     if( src.menu_submenus )
     {
-        dst->menu_submenus = ToriMem_Memdup(ToriMem_Ui(), src.menu_submenus, sizeof(*src.menu_submenus));
-        assert(dst->menu_submenus);
+        UITree_CompSetMenuSubmenus(tree, dst, ToriMem_Memdup(ToriMem_Ui(), src.menu_submenus, sizeof(*src.menu_submenus)));
+        assert(UITree_CompMenuSubmenus(tree, dst));
     }
     /* Deep for the same reason as the submenu block above: the hook block is
      * owned per component. A template row with no hooks copies as none. */
     if( src.runtime_hooks )
     {
-        struct UITreeRuntimeHooks* hooks = UITree_HooksMut(dst);
+        struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, dst);
         if( hooks )
             UITree_HooksBlockCopy(hooks, src.runtime_hooks);
     }
     /* Plain data, but it must be listed explicitly: this function copies field
      * by field rather than by struct assignment, so a template row that binds
      * op keys would silently lose them on copy. */
-    UITree_OpKeysCopy(tree, dst, &src);
+    UITree_OpKeysCopy(tree, dst, src_idx);
     uitree_sync_hook_sets(tree, idx);
-    if( UITree_HasOpKeys(dst) )
+    if( UITree_HasOpKeys(tree, dst) )
         UITreeNodeSet_Add(&tree->opkeys, idx);
     else
         UITreeNodeSet_Remove(&tree->opkeys, idx);
 
     /* The copy above wrote reachability flags (native_hide, if3) straight into a
      * node the link seam already recorded as reachable. */
-    uitree_visible_children_invalidate(tree, dst->parent);
-    dst->is_dirty = 1;
+    uitree_visible_children_invalidate(tree, UITree_CompParent(tree, dst));
+    UITree_CompSetIsDirty(tree, dst, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -4465,19 +4456,18 @@ UITree_CcDelete(
     if( index < 0 || (uint32_t)index >= tree->component_count )
         return;
 
-    struct UITreeComponent* node = &tree->components[index];
-    int32_t parent_index = node->parent;
-    struct UITreeComponent* parent;
+    int32_t parent_index = UITree_CompParent(tree, index);
+    int parent;
     int32_t child;
     int32_t prev = -1;
 
-    if( !node->dynamic )
+    if( !UITree_CompDynamic(tree, index) )
         return;
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return;
 
-    parent = &tree->components[parent_index];
-    for( child = parent->first_child; child >= 0; child = tree->components[child].next_sibling )
+    parent = parent_index;
+    for( child = UITree_CompFirstChild(tree, parent); child >= 0; child = UITree_CompNextSibling(tree, child) )
     {
         if( child == index )
             break;
@@ -4488,25 +4478,25 @@ UITree_CcDelete(
     uitree_park_edits(tree, parent_index, index);
 
     if( prev < 0 )
-        parent->first_child = node->next_sibling;
+        UITree_CompSetFirstChild(tree, parent, UITree_CompNextSibling(tree, index));
     else
-        tree->components[prev].next_sibling = node->next_sibling;
+        UITree_CompSetNextSibling(tree, prev, UITree_CompNextSibling(tree, index));
     /* Out of the reachable-children sidecar HERE: `parent` is cleared below,
      * so the reclaim's own hook cannot find it, and a stale entry is worse
      * than a missed saving -- the slot is recycled by the next cc_create, which
      * appends it again, and the walks then enter one node once per copy. */
     uitree_visible_children_removed(tree, parent_index, index);
-    node->parent = -1;
-    node->next_sibling = -1;
+    UITree_CompSetParent(tree, index, -1);
+    UITree_CompSetNextSibling(tree, index, -1);
     uitree_reclaim_subtree(tree, index);
 
-    parent->last_child_hint = -1;
-    parent->child_key_max = UITREE_CHILD_KEY_UNKNOWN;
+    UITree_CompSetLastChildHint(tree, parent, -1);
+    UITree_CompSetChildKeyMax(tree, parent, UITREE_CHILD_KEY_UNKNOWN);
     /* Clearing `parent` above means the reclaim's per-child hook could not find
      * this parent, so the key->child map still points at the freed slot. It goes
      * with the ceiling, and the next long lookup rebuilds both. */
-    uitree_child_index_drop(parent);
-    parent->is_dirty = 1;
+    uitree_child_index_drop(tree, parent);
+    UITree_CompSetIsDirty(tree, parent, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -4521,23 +4511,22 @@ UITree_CcDeleteAll(
     if( parent_index < 0 || (uint32_t)parent_index >= tree->component_count )
         return;
 
-    struct UITreeComponent* parent = &tree->components[parent_index];
-    int32_t child = parent->first_child;
+    int32_t child = UITree_CompFirstChild(tree, parent_index);
     int32_t prev = -1;
     int removed_any = 0;
     while( child >= 0 )
     {
-        int32_t const next = tree->components[child].next_sibling;
-        if( tree->components[child].dynamic )
+        int32_t const next = UITree_CompNextSibling(tree, child);
+        if( UITree_CompDynamic(tree, child) )
         {
             removed_any = 1;
             uitree_park_edits(tree, parent_index, child);
             if( prev < 0 )
-                parent->first_child = next;
+                UITree_CompSetFirstChild(tree, parent_index, next);
             else
-                tree->components[prev].next_sibling = next;
-            tree->components[child].parent = -1;
-            tree->components[child].next_sibling = -1;
+                UITree_CompSetNextSibling(tree, prev, next);
+            UITree_CompSetParent(tree, child, -1);
+            UITree_CompSetNextSibling(tree, child, -1);
             /* Really delete (TS unregisterWidgetTree parity): recycle the slot
              * and free the uid instead of leaking an orphan that lookups,
              * layout, and uid allocation would keep paying for. */
@@ -4576,10 +4565,10 @@ UITree_CcDeleteAll(
      * script created next -- the quest list re-emitted each row once per
      * rebuild, 18,000 text descs by a quest's end. */
     uitree_visible_children_invalidate(tree, parent_index);
-    parent->last_child_hint = -1;
-    parent->child_key_max = UITREE_CHILD_KEY_UNKNOWN;
-    uitree_child_index_drop(parent);
-    parent->is_dirty = 1;
+    UITree_CompSetLastChildHint(tree, parent_index, -1);
+    UITree_CompSetChildKeyMax(tree, parent_index, UITREE_CHILD_KEY_UNKNOWN);
+    uitree_child_index_drop(tree, parent_index);
+    UITree_CompSetIsDirty(tree, parent_index, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -4603,12 +4592,11 @@ UITree_CollectDynamicChildIndices(
         return 0;
 
     int count = 0;
-    for( int32_t child = tree->components[parent_idx].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent_idx); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        struct UITreeComponent const* c = &tree->components[child];
         /* Keep static / unset slots out: they store dynamic_child_index = -1. */
-        if( !c->dynamic )
+        if( !UITree_CompDynamic(tree, child) )
             continue;
         /*
          * Inclusive lower bound: scripts pass start=1 to walk children whose
@@ -4618,10 +4606,10 @@ UITree_CollectDynamicChildIndices(
          * 9179 one short of the cc_setonop arm — Overview could not switch
          * back from Quest XP. `i >= start` matches the call sites.
          */
-        if( c->dynamic_child_index < start_index )
+        if( UITree_CompDynamicChildIndex(tree, child) < start_index )
             continue;
         if( count < out_cap )
-            out_indices[count++] = c->dynamic_child_index;
+            out_indices[count++] = UITree_CompDynamicChildIndex(tree, child);
     }
 
     for( int i = 1; i < count; i++ )
@@ -4641,11 +4629,11 @@ UITree_CollectDynamicChildIndices(
 bool
 UITree_SetMountHiddenAt(struct UITree* tree, int32_t idx, int hidden)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
     hidden = hidden ? 1 : 0;
-    if( c->mount_hidden == hidden ) return true;
-    c->mount_hidden = (uint8_t)hidden;
+    if( UITree_CompMountHidden(tree, c) == hidden ) return true;
+    UITree_CompSetMountHidden(tree, c, (uint8_t)hidden);
     /* Hidden or not, every box under it lays out the same (hit testing, the
      * emit walk and the chrome-strip measure read the flag, not the layout).
      * This used to unresolve every node in the tree, so each group mount and
@@ -4662,11 +4650,11 @@ UITree_SetHideAt(
     int32_t idx,
     int hide)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
     /* The game's own hide write drops a plugin's native hide edit. */
-    for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
     {
         e->hide_serial = 0;
         e->hide_native_saved = false;
@@ -4681,12 +4669,12 @@ UITree_SetHideAt(
      * Every applier below therefore compares first and leaves the node clean
      * when nothing changed; the position/size ones already did.
      */
-    if( c->behavior.hide == (uint8_t)hide && c->native_hide == (uint8_t)hide )
+    if( UITree_CompHide(tree, c) == (uint8_t)hide && UITree_CompNativeHide(tree, c) == (uint8_t)hide )
     {
         return true;
     }
-    c->behavior.hide = (uint8_t)hide;
-    c->native_hide = (uint8_t)hide;
+    UITree_CompSetHide(tree, c, (uint8_t)hide);
+    UITree_CompSetNativeHide(tree, c, (uint8_t)hide);
     uitree_note_mutation(
         tree,
         idx,
@@ -4698,13 +4686,13 @@ UITree_SetHideAt(
 static bool
 uitree_set_hide(struct UITree* tree, int32_t idx, uint8_t behavior_hide, uint8_t native_hide)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
-    if( c->behavior.hide == behavior_hide && c->native_hide == native_hide )
+    if( UITree_CompHide(tree, c) == behavior_hide && UITree_CompNativeHide(tree, c) == native_hide )
         return true;
-    c->behavior.hide = behavior_hide;
-    c->native_hide = native_hide;
+    UITree_CompSetHide(tree, c, behavior_hide);
+    UITree_CompSetNativeHide(tree, c, native_hide);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_REACHABILITY);
     return true;
 }
@@ -4715,13 +4703,13 @@ UITree_SetCS1ActiveAt(
     int32_t idx,
     int active)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
     active = active ? 1 : 0;
-    if( c->cs1_active == (uint8_t)active )
+    if( UITree_CompCs1Active(tree, c) == (uint8_t)active )
         return true;
-    c->cs1_active = (uint8_t)active;
+    UITree_CompSetCs1Active(tree, c, (uint8_t)active);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -4733,12 +4721,12 @@ UITree_SetCS1ValueAt(
     int value_index,
     int value)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || value_index < 0 || value_index >= UITREE_CS1_VALUE_MAX )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || value_index < 0 || value_index >= UITREE_CS1_VALUE_MAX )
         return false;
-    if( c->cs1_values[value_index] == value )
+    if( UITree_CompCs1Values(tree, c)[value_index] == value )
         return true;
-    c->cs1_values[value_index] = value;
+    UITree_CompCs1ValuesMut(tree, c)[value_index] = value;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -4749,13 +4737,13 @@ UITree_SetScreenHiddenAt(
     int32_t idx,
     int hidden)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
     hidden = hidden ? 1 : 0;
-    if( c->screen_hidden == (uint8_t)hidden )
+    if( UITree_CompScreenHidden(tree, c) == (uint8_t)hidden )
         return true;
-    c->screen_hidden = (uint8_t)hidden;
+    UITree_CompSetScreenHidden(tree, c, (uint8_t)hidden);
     uitree_note_mutation(
         tree,
         idx,
@@ -4769,13 +4757,13 @@ UITree_SetProjectionHiddenAt(
     int32_t idx,
     int hidden)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_LAYER || c->parent != tree->entity_overlay_index )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_LAYER || UITree_CompParent(tree, c) != tree->entity_overlay_index )
         return false;
     hidden = hidden ? 1 : 0;
-    if( c->projection_hidden == (uint8_t)hidden )
+    if( UITree_CompProjectionHidden(tree, c) == (uint8_t)hidden )
         return true;
-    c->projection_hidden = (uint8_t)hidden;
+    UITree_CompSetProjectionHidden(tree, c, (uint8_t)hidden);
     uitree_note_mutation(
         tree,
         idx,
@@ -4805,19 +4793,18 @@ UITree_ApplyComponentParam(
     if( idx < 0 )
         return false;
 
-    struct UITreeComponent* c = &tree->components[idx];
     char* owned;
 
-    for( int i = 0; i < c->params_count; i++ )
+    for( int i = 0; i < UITree_CompParamsCount(tree, idx); i++ )
     {
-        if( c->params[i].id != param_id )
+        if( UITree_CompParams(tree, idx)[i].id != param_id )
             continue;
         /* Restating a param that is already there was a strdup and a free to
          * arrive back where it started; the gameframe re-tags its rows on every
          * rebuild. Both-NULL is caught by the pointer compare. */
-        if( c->params[i].value == value &&
-            (c->params[i].str == str ||
-             (c->params[i].str && str && strcmp(c->params[i].str, str) == 0)) )
+        if( UITree_CompParams(tree, idx)[i].value == value &&
+            (UITree_CompParams(tree, idx)[i].str == str ||
+             (UITree_CompParams(tree, idx)[i].str && str && strcmp(UITree_CompParams(tree, idx)[i].str, str) == 0)) )
         {
             return true;
         }
@@ -4827,9 +4814,9 @@ UITree_ApplyComponentParam(
             owned = ToriMem_Strdup(ToriMem_Ui(), str);
             assert(owned);
         }
-        ToriMem_Free(ToriMem_Ui(), c->params[i].str);
-        c->params[i].str = owned;
-        c->params[i].value = value;
+        ToriMem_Free(ToriMem_Ui(), UITree_CompParams(tree, idx)[i].str);
+        UITree_CompParams(tree, idx)[i].str = owned;
+        UITree_CompParams(tree, idx)[i].value = value;
         return true;
     }
 
@@ -4840,21 +4827,21 @@ UITree_ApplyComponentParam(
         assert(owned);
     }
 
-    if( c->params_count == c->params_capacity )
+    if( UITree_CompParamsCount(tree, idx) == UITree_CompParamsCapacity(tree, idx) )
     {
         /* Four covers the tagging the gameframe scripts actually do (the widest
          * site writes four params onto one row), so the usual component never
          * reallocs. */
-        int capacity = c->params_capacity ? c->params_capacity * 2 : 4;
+        int capacity = UITree_CompParamsCapacity(tree, idx) ? UITree_CompParamsCapacity(tree, idx) * 2 : 4;
         struct UITreeComponentParam* grown =
-            ToriMem_Realloc(ToriMem_Ui(), c->params, (size_t)capacity * sizeof(*grown));
-        c->params = grown;
-        c->params_capacity = capacity;
+            ToriMem_Realloc(ToriMem_Ui(), UITree_CompParams(tree, idx), (size_t)capacity * sizeof(*grown));
+        UITree_CompSetParams(tree, idx, grown);
+        UITree_CompSetParamsCapacity(tree, idx, capacity);
     }
-    c->params[c->params_count].id = param_id;
-    c->params[c->params_count].value = value;
-    c->params[c->params_count].str = owned;
-    c->params_count++;
+    UITree_CompParams(tree, idx)[UITree_CompParamsCount(tree, idx)].id = param_id;
+    UITree_CompParams(tree, idx)[UITree_CompParamsCount(tree, idx)].value = value;
+    UITree_CompParams(tree, idx)[UITree_CompParamsCount(tree, idx)].str = owned;
+    UITree_CompSetParamsCount(tree, idx, UITree_CompParamsCount(tree, idx) + 1);
     return true;
 }
 
@@ -4868,11 +4855,10 @@ UITree_ComponentParamGetStr(
     if( idx < 0 )
         return NULL;
 
-    struct UITreeComponent const* c = &tree->components[idx];
-    for( int i = 0; i < c->params_count; i++ )
+    for( int i = 0; i < UITree_CompParamsCount(tree, idx); i++ )
     {
-        if( c->params[i].id == param_id )
-            return c->params[i].str;
+        if( UITree_CompParams(tree, idx)[i].id == param_id )
+            return UITree_CompParams(tree, idx)[i].str;
     }
     return NULL;
 }
@@ -4888,17 +4874,16 @@ UITree_ComponentParamGet(
     if( idx < 0 )
         return false;
 
-    struct UITreeComponent const* c = &tree->components[idx];
-    for( int i = 0; i < c->params_count; i++ )
+    for( int i = 0; i < UITree_CompParamsCount(tree, idx); i++ )
     {
-        if( c->params[i].id == param_id )
+        if( UITree_CompParams(tree, idx)[i].id == param_id )
         {
             /* A string entry is not an int answer: the int getter has to treat it
              * as absent so the caller falls through to the ParamType default. */
-            if( c->params[i].str )
+            if( UITree_CompParams(tree, idx)[i].str )
                 return false;
             if( out_value )
-                *out_value = c->params[i].value;
+                *out_value = UITree_CompParams(tree, idx)[i].value;
             return true;
         }
     }
@@ -4914,11 +4899,11 @@ UITree_ApplyClickMask(
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
-    if( tree->components[idx].behavior.click_mask == click_mask )
+    if( UITree_CompClickMask(tree, idx) == click_mask )
     {
         return true;
     }
-    tree->components[idx].behavior.click_mask = click_mask;
+    UITree_CompSetClickMask(tree, idx, click_mask);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -4931,9 +4916,9 @@ UITree_ApplyClickMask(
  * plugin edits.
  */
 static void
-uitree_widget_native_write_drops_edits(struct UITreeComponent* c, bool text, bool colour)
+uitree_widget_native_write_drops_edits(struct UITree* tree, int c, bool text, bool colour)
 {
-    for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
     {
         if( text && e->text_serial )
         {
@@ -4975,10 +4960,10 @@ UITree_SetTextAt(
     int32_t idx,
     char const* text)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
-    char const* text_now = c->type == UIELEM_RS_TEXT ? c->u.rs_text.text : c->data_text;
+    char const* text_now = UITree_CompType(tree, c) == UIELEM_RS_TEXT ? UITree_CompRsText(tree, c)->text : UITree_CompDataText(tree, c);
     char* copy;
 
     if( !text )
@@ -4993,11 +4978,11 @@ UITree_SetTextAt(
 
     copy = uitree_text_dup(tree, text);
 
-    if( c->type == UIELEM_RS_TEXT )
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT )
     {
-        uitree_text_free(tree, (char*)c->u.rs_text.text);
-        c->u.rs_text.text = copy;
-        uitree_widget_native_write_drops_edits(c, true, false);
+        uitree_text_free(tree, (char*)UITree_CompRsText(tree, c)->text);
+        UITree_CompRsTextMut(tree, c)->text = copy;
+        uitree_widget_native_write_drops_edits(tree, c, true, false);
         if( uitree_text_ends_in_caret(text) )
             tree->caret_text = UITree_RefAt(tree, idx);
     }
@@ -5005,8 +4990,8 @@ UITree_SetTextAt(
     {
         /* Layers (and other non-TEXT types) still accept if_settext — loot
          * script 4298 stores the source name on info-slot layers this way. */
-        uitree_text_free(tree, c->data_text);
-        c->data_text = copy;
+        uitree_text_free(tree, UITree_CompDataText(tree, c));
+        UITree_CompSetDataText(tree, c, copy);
     }
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
@@ -5027,19 +5012,19 @@ UITree_ApplyText(
 /* ------------------------------------------------------------------ */
 
 int
-UITree_IsInputNode(struct UITreeComponent const* c)
+UITree_IsInputNode(struct UITree const* tree, int c)
 {
-    assert(c);
-    return c->type == UIELEM_RS_TEXT && c->u.rs_text.input;
+    assert(c >= 0);
+    return UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->input;
 }
 
 struct UITreeNodeRef
 UITree_RefAt(struct UITree const* tree, int32_t index)
 {
     if( !tree || index < 0 || (uint32_t)index >= tree->component_count ||
-        tree->components[index].freed )
+        UITree_CompFreed(tree, index) )
         return (struct UITreeNodeRef){0};
-    return (struct UITreeNodeRef){tree->instance_id, tree->components[index].incarnation, index};
+    return (struct UITreeNodeRef){tree->instance_id, UITree_CompIncarnation(tree, index), index};
 }
 
 int32_t
@@ -5048,8 +5033,7 @@ UITree_ResolveRef(struct UITree const* tree, struct UITreeNodeRef ref)
     if( !tree || !ref.tree_instance || ref.tree_instance != tree->instance_id ||
         !ref.incarnation || ref.index < 0 || (uint32_t)ref.index >= tree->component_count )
         return -1;
-    struct UITreeComponent const* c = &tree->components[ref.index];
-    return !c->freed && c->incarnation == ref.incarnation ? ref.index : -1;
+    return !UITree_CompFreed(tree, ref.index) && UITree_CompIncarnation(tree, ref.index) == ref.incarnation ? ref.index : -1;
 }
 
 static uint64_t
@@ -5093,24 +5077,23 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
 {
     struct UITreeNodeRef ref = UITree_RefAt(tree, idx);
     if( !ref.incarnation ) return 0;
-    struct UITreeComponent const* c = &tree->components[idx];
     struct UITreeMenuView options_view;
     struct UITreeMenuView const* options = &options_view;
-    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(c);
+    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, idx);
     uint64_t hash = UINT64_C(14695981039346656037);
-    UITree_MenuOptionsView(tree, c, &options_view);
-#define ACTION_FIELD(field) hash = action_hash_int(hash, (uint64_t)c->field)
-    ACTION_FIELD(incarnation); ACTION_FIELD(type); ACTION_FIELD(if3);
-    ACTION_FIELD(behavior.button_type); ACTION_FIELD(behavior.client_code);
-    ACTION_FIELD(behavior.click_mask); ACTION_FIELD(behavior.target_mask);
-    ACTION_FIELD(target_priority); ACTION_FIELD(force_left_click);
-    ACTION_FIELD(item_id); ACTION_FIELD(item_count); ACTION_FIELD(plugin_op_serial);
+    UITree_MenuOptionsView(tree, idx, &options_view);
+#define ACTION_FIELD(Name) hash = action_hash_int(hash, (uint64_t)UITree_Comp##Name(tree, idx))
+    ACTION_FIELD(Incarnation); ACTION_FIELD(Type); ACTION_FIELD(If3);
+    ACTION_FIELD(ButtonType); ACTION_FIELD(ClientCode);
+    ACTION_FIELD(ClickMask); ACTION_FIELD(TargetMask);
+    ACTION_FIELD(TargetPriority); ACTION_FIELD(ForceLeftClick);
+    ACTION_FIELD(ItemId); ACTION_FIELD(ItemCount); ACTION_FIELD(PluginOpSerial);
 #undef ACTION_FIELD
-    hash = action_hash_text(hash, c->data_text);
+    hash = action_hash_text(hash, UITree_CompDataText(tree, idx));
     /* Native social rows and server-armed continue prompts derive their
      * action label/target from the text, even without an explicit opbase. */
-    if( c->type == UIELEM_RS_TEXT )
-        hash = action_hash_text(hash, c->u.rs_text.text);
+    if( UITree_CompType(tree, idx) == UIELEM_RS_TEXT )
+        hash = action_hash_text(hash, UITree_CompRsText(tree, idx)->text);
     hash = action_hash_text(hash, options->option.text);
     hash = action_hash_text(hash, options->target_verb.text);
     hash = action_hash_text(hash, options->target_base.text);
@@ -5120,11 +5103,11 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
         hash = action_hash_text(hash, options->ops[i].text);
         hash = action_hash_int(hash, options->op_actions[i]);
     }
-    if( c->menu_submenus )
+    if( UITree_CompMenuSubmenus(tree, idx) )
         for( int op = 1; op <= UITREE_SUBMENU_OP_SLOTS; ++op )
             for( int entry = 1; entry <= UITREE_SUBMENU_ENTRY_SLOTS; ++entry )
             {
-                char const* text = UITree_MenuSubmenuEntry(c, op, entry);
+                char const* text = UITree_MenuSubmenuEntry(tree, idx, op, entry);
                 if( !text[0] ) continue;
                 hash = action_hash_int(hash, (uint64_t)(op * 256 + entry));
                 hash = action_hash_text(hash, text);
@@ -5134,22 +5117,22 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
     hash = action_hash_hook(hash, &hooks->on_click);
     hash = action_hash_hook(hash, &hooks->on_target_enter);
     hash = action_hash_hook(hash, &hooks->on_target_leave);
-    hash = action_hash_int(hash, c->params_count);
-    for( int i = 0; i < c->params_count; ++i )
+    hash = action_hash_int(hash, UITree_CompParamsCount(tree, idx));
+    for( int i = 0; i < UITree_CompParamsCount(tree, idx); ++i )
     {
-        hash = action_hash_int(hash, c->params[i].id);
-        hash = action_hash_int(hash, c->params[i].str != NULL);
-        if( c->params[i].str ) hash = action_hash_text(hash, c->params[i].str);
-        else hash = action_hash_int(hash, c->params[i].value);
+        hash = action_hash_int(hash, UITree_CompParams(tree, idx)[i].id);
+        hash = action_hash_int(hash, UITree_CompParams(tree, idx)[i].str != NULL);
+        if( UITree_CompParams(tree, idx)[i].str ) hash = action_hash_text(hash, UITree_CompParams(tree, idx)[i].str);
+        else hash = action_hash_int(hash, UITree_CompParams(tree, idx)[i].value);
     }
-    if( c->type == UIELEM_RS_INV )
+    if( UITree_CompType(tree, idx) == UIELEM_RS_INV )
     {
-        hash = action_hash_int(hash, c->u.rs_inv.inv_source_id);
-        hash = action_hash_int(hash, c->u.rs_inv.obj_ops);
-        hash = action_hash_int(hash, c->u.rs_inv.obj_use);
+        hash = action_hash_int(hash, UITree_CompRsInv(tree, idx)->inv_source_id);
+        hash = action_hash_int(hash, UITree_CompRsInv(tree, idx)->obj_ops);
+        hash = action_hash_int(hash, UITree_CompRsInv(tree, idx)->obj_use);
     }
-    else if( c->type == UIELEM_RS_INV_TEXT ) hash = action_hash_int(hash, c->u.rs_inv_text.inv_source_id);
-    else if( c->type == UIELEM_BUILTIN_SIDEBAR ) hash = action_hash_int(hash, c->u.sidebar.inv_source_id);
+    else if( UITree_CompType(tree, idx) == UIELEM_RS_INV_TEXT ) hash = action_hash_int(hash, UITree_CompRsInvText(tree, idx)->inv_source_id);
+    else if( UITree_CompType(tree, idx) == UIELEM_BUILTIN_SIDEBAR ) hash = action_hash_int(hash, UITree_CompSidebar(tree, idx)->inv_source_id);
     return hash ? hash : 1;
 }
 
@@ -5169,16 +5152,16 @@ UITree_MenuPickCurrent(struct UITree const* tree, struct UIMinimenuPick const* p
 {
     if( !pick->has_node_identity ) return true;
     return tree && pick->node_index >= 0 && (uint32_t)pick->node_index < tree->component_count &&
-        !tree->components[pick->node_index].freed &&
-        tree->components[pick->node_index].incarnation == pick->node_incarnation &&
+        !UITree_CompFreed(tree, pick->node_index) &&
+        UITree_CompIncarnation(tree, pick->node_index) == pick->node_incarnation &&
         (!pick->action_signature || pick->action_signature == UITree_ActionSignatureAt(tree, pick->node_index));
 }
 
 static struct UITreeWidgetGeometry*
-uitree_widget_geometry(struct UITreeComponent* c, uint64_t owner)
+uitree_widget_geometry(struct UITree* tree, int c, uint64_t owner)
 {
     int count = 0;
-    for( struct UITreeWidgetGeometry* edit = c->widget_geometry; edit; edit = edit->next )
+    for( struct UITreeWidgetGeometry* edit = UITree_CompWidgetGeometry(tree, c); edit; edit = edit->next )
     {
         if( edit->owner == owner ) return edit;
         ++count;
@@ -5187,8 +5170,8 @@ uitree_widget_geometry(struct UITreeComponent* c, uint64_t owner)
     struct UITreeWidgetGeometry* edit = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*edit));
     if( !edit ) return NULL;
     edit->owner = owner;
-    edit->next = c->widget_geometry;
-    c->widget_geometry = edit;
+    edit->next = UITree_CompWidgetGeometry(tree, c);
+    UITree_CompSetWidgetGeometry(tree, c, edit);
     return edit;
 }
 
@@ -5233,16 +5216,17 @@ uitree_widget_aspect_serial(
  * aspect back, and that is load-bearing behaviour. */
 static bool
 uitree_widget_edit_wins_aspect(
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     struct UITreeWidgetGeometry const* edit,
     enum UITreeWidgetAspect aspect)
 {
-    assert(c);
+    assert(c >= 0);
     assert(edit);
     uint64_t const mine = uitree_widget_aspect_serial(edit, aspect);
     /* Serial 0 means "never stated": there is no value to have been the same. */
     if( !mine ) return false;
-    for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
         if( e != edit && uitree_widget_aspect_serial(e, aspect) > mine ) return false;
     return true;
 }
@@ -5261,27 +5245,26 @@ uitree_widget_set_geometry(struct UITree* tree, struct UITreeNodeRef ref,
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || !owner || (size && (a < 0 || b < 0)) || widget_geometry_serial == UINT64_MAX )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->plugin_owner )
+    if( UITree_CompPluginOwner(tree, idx) )
     {
-        if( c->plugin_owner != owner ) return false;
+        if( UITree_CompPluginOwner(tree, idx) != owner ) return false;
         if( size )
             return UITree_SetSizeAt(tree,idx,a,b);
         /* A parent-local position is the other placement: it ends a canvas pin. */
-        if( c->plugin_canvas_pinned )
+        if( UITree_CompPluginCanvasPinned(tree, idx) )
         {
-            c->plugin_canvas_pinned = 0;
-            c->position.layout_resolved = 0;
+            UITree_CompSetPluginCanvasPinned(tree, idx, 0);
+            UITree_CompSetLayoutResolved(tree, idx, 0);
             uitree_note_mutation(tree, idx, UITREE_IMPACT_LAYOUT_SELF | UITREE_IMPACT_EMIT_SELF);
         }
         return UITree_SetPositionAt(tree,idx,a,b);
     }
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit ) return false;
     if( size )
     {
         if( edit->width == a && edit->height == b &&
-            uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_SIZE) )
+            uitree_widget_edit_wins_aspect(tree, idx, edit, UITREE_WIDGET_ASPECT_SIZE) )
             return true;
         edit->width = a; edit->height = b;
         edit->size_serial = ++widget_geometry_serial;
@@ -5289,7 +5272,7 @@ uitree_widget_set_geometry(struct UITree* tree, struct UITreeNodeRef ref,
     else
     {
         if( edit->x == a && edit->y == b &&
-            uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_POSITION) )
+            uitree_widget_edit_wins_aspect(tree, idx, edit, UITREE_WIDGET_ASPECT_POSITION) )
             return true;
         edit->x = a; edit->y = b;
         edit->position_serial = ++widget_geometry_serial;
@@ -5307,42 +5290,41 @@ bool
 UITree_WidgetSetCanvasPosition(struct UITree* tree, struct UITreeNodeRef ref, uint64_t owner, int x, int y)
 {
     int32_t idx;
-    struct UITreeComponent* c;
+    int c;
 
     assert(tree);
     idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || !owner )
         return false;
-    c = &tree->components[idx];
+    c = idx;
     /* Native nodes keep their authored place; only a control this owner made
      * can be pinned. */
-    if( c->plugin_owner != owner )
+    if( UITree_CompPluginOwner(tree, c) != owner )
         return false;
-    if( c->plugin_canvas_pinned && c->plugin_canvas_x == x && c->plugin_canvas_y == y )
+    if( UITree_CompPluginCanvasPinned(tree, c) && UITree_CompPluginCanvasX(tree, c) == x && UITree_CompPluginCanvasY(tree, c) == y )
         return true;
-    c->plugin_canvas_pinned = 1;
-    c->plugin_canvas_x = x;
-    c->plugin_canvas_y = y;
+    UITree_CompSetPluginCanvasPinned(tree, c, 1);
+    UITree_CompSetPluginCanvasX(tree, c, x);
+    UITree_CompSetPluginCanvasY(tree, c, y);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_LAYOUT_SELF | UITREE_IMPACT_EMIT_SELF);
     return true;
 }
 
 static void uitree_widget_refresh_hidden(struct UITree* tree,int32_t idx)
 {
-    struct UITreeComponent* c=&tree->components[idx];
     struct UITreeWidgetGeometry const* last=NULL;
-    for( struct UITreeWidgetGeometry const* e=c->widget_geometry;e;e=e->next )
+    for( struct UITreeWidgetGeometry const* e=UITree_CompWidgetGeometry(tree, idx);e;e=e->next )
     {
         if( e->hidden_serial && (!last || e->hidden_serial>last->hidden_serial) ) last=e; }
     bool hidden=last && last->hidden;
     last=NULL;
-    for( struct UITreeWidgetGeometry const* e=c->widget_geometry;e;e=e->next )
+    for( struct UITreeWidgetGeometry const* e=UITree_CompWidgetGeometry(tree, idx);e;e=e->next )
         if( e->outline_serial && (!last || e->outline_serial>last->outline_serial) ) last=e;
     bool outline=last && last->outline;
-    if( c->widget_hidden==hidden && c->widget_text_outline==outline ) return;
-    bool visibility_changed=c->widget_hidden!=hidden;
-    c->widget_hidden=hidden;
-    c->widget_text_outline=outline;
+    if( UITree_CompWidgetHidden(tree, idx)==hidden && UITree_CompWidgetTextOutline(tree, idx)==outline ) return;
+    bool visibility_changed=UITree_CompWidgetHidden(tree, idx)!=hidden;
+    UITree_CompSetWidgetHidden(tree, idx, hidden);
+    UITree_CompSetWidgetTextOutline(tree, idx, outline);
     uitree_note_mutation(tree,idx,UITREE_IMPACT_EMIT_SELF|(visibility_changed ? UITREE_IMPACT_REACHABILITY : 0));
 }
 
@@ -5350,11 +5332,10 @@ bool UITree_WidgetSetHidden(struct UITree* tree,struct UITreeNodeRef ref,uint64_
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
     if( idx<0 || !owner || widget_geometry_serial==UINT64_MAX ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
-    if( c->plugin_owner && c->plugin_owner!=owner ) return false;
-    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(c,owner);
+    if( UITree_CompPluginOwner(tree, idx) && UITree_CompPluginOwner(tree, idx)!=owner ) return false;
+    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(tree, idx,owner);
     if( !edit ) return false;
-    if( edit->hidden==hidden && uitree_widget_edit_wins_aspect(c,edit,UITREE_WIDGET_ASPECT_HIDDEN) )
+    if( edit->hidden==hidden && uitree_widget_edit_wins_aspect(tree, idx,edit,UITREE_WIDGET_ASPECT_HIDDEN) )
         return true;
     edit->hidden=hidden;
     edit->hidden_serial=++widget_geometry_serial;
@@ -5367,10 +5348,10 @@ enum UITreeWidgetRelation UITree_WidgetAnchorAt(struct UITree const* tree, int32
     assert(tree);
     assert(out_target);
     *out_target = -1;
-    if( idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed )
+    if( idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) )
         return UITREE_WIDGET_RELATION_NATIVE;
     struct UITreeWidgetGeometry const* last = NULL;
-    for( struct UITreeWidgetGeometry const* e = tree->components[idx].widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         if( e->anchor_serial && (!last || e->anchor_serial > last->anchor_serial) ) last = e;
     if( !last || last->anchor_relation == UITREE_WIDGET_RELATION_NATIVE )
         return UITREE_WIDGET_RELATION_NATIVE;
@@ -5426,8 +5407,7 @@ UITree_WidgetSetAnchor(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX )
         return UITREE_WIDGET_ANCHOR_STALE;
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->plugin_owner && c->plugin_owner != owner )
+    if( UITree_CompPluginOwner(tree, idx) && UITree_CompPluginOwner(tree, idx) != owner )
         return UITREE_WIDGET_ANCHOR_BLOCKED;
     if( relation < UITREE_WIDGET_RELATION_NATIVE || relation > UITREE_WIDGET_RELATION_REPLACE )
         return UITREE_WIDGET_ANCHOR_INVALID;
@@ -5441,9 +5421,9 @@ UITree_WidgetSetAnchor(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
             return UITREE_WIDGET_ANCHOR_INVALID;
         /* An ordering unit is a subtree, and units must be disjoint: neither
          * side may contain the other. */
-        for( int32_t p = tree->components[t].parent; p >= 0; p = tree->components[p].parent )
+        for( int32_t p = UITree_CompParent(tree, t); p >= 0; p = UITree_CompParent(tree, p) )
             if( p == idx ) return UITREE_WIDGET_ANCHOR_INVALID;
-        for( int32_t p = c->parent; p >= 0; p = tree->components[p].parent )
+        for( int32_t p = UITree_CompParent(tree, idx); p >= 0; p = UITree_CompParent(tree, p) )
             if( p == t ) return UITREE_WIDGET_ANCHOR_INVALID;
         /* No cycle through the effective anchors the target already has. */
         int32_t at = t;
@@ -5456,12 +5436,12 @@ UITree_WidgetSetAnchor(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
             at = next;
         }
     }
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return UITREE_WIDGET_ANCHOR_BUDGET;
     struct UITreeNodeRef const stated = t >= 0 ? UITree_RefAt(tree, t) : (struct UITreeNodeRef){0};
     if( edit->anchor_relation == (int)relation && uitree_widget_ref_same(edit->anchor_target, stated) &&
-        uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_ANCHOR) )
+        uitree_widget_edit_wins_aspect(tree, idx, edit, UITREE_WIDGET_ASPECT_ANCHOR) )
     {
         return UITREE_WIDGET_ANCHOR_OK;
     }
@@ -5489,24 +5469,23 @@ static bool uitree_widget_set_skin(struct UITree* tree, struct UITreeNodeRef ref
     assert(owner);
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX ) return false;
-    struct UITreeComponent* c = &tree->components[idx];
     /* Owned controls carry their picture directly (UITree_WidgetSetGraphic). */
-    if( c->plugin_owner ) return false;
-    if( mask ? (!uitree_widget_mask_type(c->type) || scene_id < 0)
-             : (!uitree_widget_art_type(c->type) || scene_id <= 0) ) return false;
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    if( UITree_CompPluginOwner(tree, idx) ) return false;
+    if( mask ? (!uitree_widget_mask_type(UITree_CompType(tree, idx)) || scene_id < 0)
+             : (!uitree_widget_art_type(UITree_CompType(tree, idx)) || scene_id <= 0) ) return false;
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit ) return false;
     if( mask )
     {
         if( edit->mask_scene_id == scene_id &&
-            uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_MASK) )
+            uitree_widget_edit_wins_aspect(tree, idx, edit, UITREE_WIDGET_ASPECT_MASK) )
             return true;
         edit->mask_scene_id = scene_id; edit->mask_serial = ++widget_geometry_serial;
     }
     else
     {
         if( edit->art_scene_id == scene_id &&
-            uitree_widget_edit_wins_aspect(c, edit, UITREE_WIDGET_ASPECT_ART) )
+            uitree_widget_edit_wins_aspect(tree, idx, edit, UITREE_WIDGET_ASPECT_ART) )
             return true;
         edit->art_scene_id = scene_id; edit->art_serial = ++widget_geometry_serial;
     }
@@ -5524,10 +5503,10 @@ int UITree_WidgetSkinAt(struct UITree const* tree, int32_t idx, int* out_art_sce
     assert(tree);
     assert(out_art_scene_id);
     assert(out_mask_scene_id);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed ) return 0;
+    if( idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) ) return 0;
     struct UITreeWidgetGeometry const* art = NULL;
     struct UITreeWidgetGeometry const* mask = NULL;
-    for( struct UITreeWidgetGeometry const* e = tree->components[idx].widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
     {
         if( e->art_serial && (!art || e->art_serial > art->art_serial) ) art = e;
         if( e->mask_serial && (!mask || e->mask_serial > mask->mask_serial) ) mask = e;
@@ -5545,9 +5524,8 @@ int UITree_WidgetClearSkin(struct UITree* tree, int scene_id)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; ++i )
     {
-        struct UITreeComponent* c = &tree->components[i];
-        if( c->freed ) continue;
-        for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+        if( UITree_CompFreed(tree, i) ) continue;
+        for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, i); e; e = e->next )
         {
             if( e->art_serial && e->art_scene_id == scene_id ) { e->art_serial = 0; e->art_scene_id = 0; ++cleared; }
             if( e->mask_serial && e->mask_scene_id == scene_id ) { e->mask_serial = 0; e->mask_scene_id = 0; ++cleared; }
@@ -5563,12 +5541,11 @@ int UITree_WidgetClearSkin(struct UITree* tree, int scene_id)
 static void
 uitree_widget_native_content_restore(struct UITree* tree, int32_t idx, struct UITreeWidgetGeometry const* edit)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     if( edit->obj_serial )
     {
         struct UITreeWidgetGeometry const* next = NULL;
         bool won = true;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         {
             if( e->obj_serial > edit->obj_serial ) won = false;
             if( e->obj_serial && (!next || e->obj_serial > next->obj_serial) ) next = e;
@@ -5586,7 +5563,7 @@ uitree_widget_native_content_restore(struct UITree* tree, int32_t idx, struct UI
     {
         struct UITreeWidgetGeometry const* next = NULL;
         bool won = true;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         {
             if( e->hide_serial > edit->hide_serial ) won = false;
             if( e->hide_serial && (!next || e->hide_serial > next->hide_serial) ) next = e;
@@ -5600,7 +5577,7 @@ uitree_widget_native_content_restore(struct UITree* tree, int32_t idx, struct UI
     {
         struct UITreeWidgetGeometry const* next = NULL;
         bool won = true;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         {
             if( e->trans_serial > edit->trans_serial ) won = false;
             if( e->trans_serial && (!next || e->trans_serial > next->trans_serial) ) next = e;
@@ -5619,8 +5596,7 @@ uitree_widget_native_cell(struct UITree* tree, struct UITreeNodeRef ref)
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX )
         return -1;
-    struct UITreeComponent const* c = &tree->components[idx];
-    if( c->plugin_owner || (c->type != UIELEM_RS_GRAPHIC && c->type != UIELEM_CC_OBJ) )
+    if( UITree_CompPluginOwner(tree, idx) || (UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC && UITree_CompType(tree, idx) != UIELEM_CC_OBJ) )
         return -1;
     return idx;
 }
@@ -5635,8 +5611,7 @@ bool UITree_WidgetSetNativeObject(struct UITree* tree, struct UITreeNodeRef ref,
     int32_t const idx = uitree_widget_native_cell(tree, ref);
     if( idx < 0 )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return false;
     if( obj_id < 0 )
@@ -5646,7 +5621,7 @@ bool UITree_WidgetSetNativeObject(struct UITree* tree, struct UITreeNodeRef ref,
         scene_id = -1;
     }
     bool wins = edit->obj_serial != 0;
-    for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         if( e != edit && e->obj_serial > edit->obj_serial ) wins = false;
     /* A restatement already in force writes nothing. */
     if( wins && edit->obj_id == obj_id && edit->obj_count == obj_count && edit->obj_scene_id == scene_id &&
@@ -5657,13 +5632,13 @@ bool UITree_WidgetSetNativeObject(struct UITree* tree, struct UITreeNodeRef ref,
         /* The game's value: another edit's copy when there is one (the node
          * shows THAT edit now), else what the node holds. */
         struct UITreeWidgetGeometry const* held = NULL;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
             if( e != edit && e->obj_native_saved ) held = e;
-        edit->native_obj_id = held ? held->native_obj_id : c->item_id;
-        edit->native_obj_count = held ? held->native_obj_count : c->item_count;
-        edit->native_obj_scene_id = held ? held->native_obj_scene_id : c->item_scene_id;
-        edit->native_obj_atlas_index = held ? held->native_obj_atlas_index : c->item_atlas_index;
-        edit->native_obj_num_mode = held ? held->native_obj_num_mode : c->item_num_mode;
+        edit->native_obj_id = held ? held->native_obj_id : UITree_CompItemId(tree, idx);
+        edit->native_obj_count = held ? held->native_obj_count : UITree_CompItemCount(tree, idx);
+        edit->native_obj_scene_id = held ? held->native_obj_scene_id : UITree_CompItemSceneId(tree, idx);
+        edit->native_obj_atlas_index = held ? held->native_obj_atlas_index : UITree_CompItemAtlasIndex(tree, idx);
+        edit->native_obj_num_mode = held ? held->native_obj_num_mode : UITree_CompItemNumMode(tree, idx);
         edit->obj_native_saved = true;
     }
     edit->obj_id = obj_id;
@@ -5682,24 +5657,23 @@ bool UITree_WidgetSetNativeHidden(struct UITree* tree, struct UITreeNodeRef ref,
     assert(tree);
     assert(owner);
     int32_t const idx = UITree_ResolveRef(tree, ref);
-    if( idx < 0 || widget_geometry_serial == UINT64_MAX || tree->components[idx].plugin_owner )
+    if( idx < 0 || widget_geometry_serial == UINT64_MAX || UITree_CompPluginOwner(tree, idx) )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return false;
     bool wins = edit->hide_serial != 0;
-    for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         if( e != edit && e->hide_serial > edit->hide_serial ) wins = false;
     if( wins && edit->hide == hidden )
         return true;
     if( !edit->hide_native_saved )
     {
         struct UITreeWidgetGeometry const* held = NULL;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
             if( e != edit && e->hide_native_saved ) held = e;
-        edit->native_hide_behavior = held ? held->native_hide_behavior : c->behavior.hide;
-        edit->native_hide_native = held ? held->native_hide_native : c->native_hide;
+        edit->native_hide_behavior = held ? held->native_hide_behavior : UITree_CompHide(tree, idx);
+        edit->native_hide_native = held ? held->native_hide_native : UITree_CompNativeHide(tree, idx);
         edit->hide_native_saved = true;
     }
     edit->hide = hidden;
@@ -5716,23 +5690,22 @@ bool UITree_WidgetSetNativeTransparency(struct UITree* tree, struct UITreeNodeRe
     assert(transparency >= 0);
     assert(transparency <= 255);
     int32_t const idx = UITree_ResolveRef(tree, ref);
-    if( idx < 0 || widget_geometry_serial == UINT64_MAX || tree->components[idx].plugin_owner )
+    if( idx < 0 || widget_geometry_serial == UINT64_MAX || UITree_CompPluginOwner(tree, idx) )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return false;
     bool wins = edit->trans_serial != 0;
-    for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
         if( e != edit && e->trans_serial > edit->trans_serial ) wins = false;
     if( wins && edit->trans == transparency )
         return true;
     if( !edit->trans_native_saved )
     {
         struct UITreeWidgetGeometry const* held = NULL;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
             if( e != edit && e->trans_native_saved ) held = e;
-        edit->native_trans = held ? held->native_trans : c->trans;
+        edit->native_trans = held ? held->native_trans : UITree_CompTrans(tree, idx);
         edit->trans_native_saved = true;
     }
     edit->trans = transparency;
@@ -5745,14 +5718,16 @@ bool UITree_WidgetReset(struct UITree* tree, struct UITreeNodeRef ref, uint64_t 
 {
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || !owner ) return false;
-    struct UITreeWidgetGeometry** link = &tree->components[idx].widget_geometry;
-    while( *link )
+    struct UITreeWidgetGeometry* prev = NULL;
+    for( struct UITreeWidgetGeometry* edit = UITree_CompWidgetGeometry(tree, idx); edit; edit = edit->next )
     {
-        struct UITreeWidgetGeometry* edit = *link;
         if( edit->owner == owner )
         {
             bool const anchored = edit->anchor_serial != 0;
-            *link = edit->next;
+            if( prev )
+                prev->next = edit->next;
+            else
+                UITree_CompSetWidgetGeometry(tree, idx, edit->next);
             uitree_widget_native_content_restore(tree, idx, edit);
             if( anchored )
             {
@@ -5766,7 +5741,7 @@ bool UITree_WidgetReset(struct UITree* tree, struct UITreeNodeRef ref, uint64_t 
                                             (anchored ? UITREE_IMPACT_REACHABILITY : 0));
             break;
         }
-        link = &edit->next;
+        prev = edit;
     }
     return true;
 }
@@ -5775,9 +5750,8 @@ bool UITree_WidgetSetTextOutline(struct UITree* tree,struct UITreeNodeRef ref,ui
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
     if( idx<0 || !owner || widget_geometry_serial==UINT64_MAX ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
-    if( c->type!=UIELEM_RS_TEXT || (c->plugin_owner && c->plugin_owner!=owner) ) return false;
-    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(c,owner);
+    if( UITree_CompType(tree, idx)!=UIELEM_RS_TEXT || (UITree_CompPluginOwner(tree, idx) && UITree_CompPluginOwner(tree, idx)!=owner) ) return false;
+    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(tree, idx,owner);
     if( !edit ) return false;
     edit->outline=outline;edit->outline_serial=++widget_geometry_serial;
     uitree_widget_refresh_hidden(tree,idx);
@@ -5792,8 +5766,7 @@ uitree_widget_native_text_node(struct UITree* tree, struct UITreeNodeRef ref)
     int32_t idx = UITree_ResolveRef(tree, ref);
     if( idx < 0 || widget_geometry_serial == UINT64_MAX )
         return -1;
-    struct UITreeComponent const* c = &tree->components[idx];
-    if( c->type != UIELEM_RS_TEXT || c->plugin_owner )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_TEXT || UITree_CompPluginOwner(tree, idx) )
         return -1;
     return idx;
 }
@@ -5807,8 +5780,7 @@ bool UITree_WidgetSetNativeText(struct UITree* tree, struct UITreeNodeRef ref, u
     int32_t const idx = uitree_widget_native_text_node(tree, ref);
     if( idx < 0 )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return false;
     /* A restated string the readers already see changes nothing: no serial,
@@ -5817,7 +5789,7 @@ bool UITree_WidgetSetNativeText(struct UITree* tree, struct UITreeNodeRef ref, u
     if( same )
     {
         bool wins = true;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
             if( e != edit && e->text_serial > edit->text_serial ) wins = false;
         if( wins )
             return true;
@@ -5844,14 +5816,13 @@ bool UITree_WidgetSetNativeTextColor(struct UITree* tree, struct UITreeNodeRef r
     int32_t const idx = uitree_widget_native_text_node(tree, ref);
     if( idx < 0 )
         return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(c, owner);
+    struct UITreeWidgetGeometry* edit = uitree_widget_geometry(tree, idx, owner);
     if( !edit )
         return false;
     if( edit->text_color_serial && edit->text_color == rgb )
     {
         bool wins = true;
-        for( struct UITreeWidgetGeometry const* e = c->widget_geometry; e; e = e->next )
+        for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
             if( e != edit && e->text_color_serial > edit->text_color_serial ) wins = false;
         if( wins )
             return true;
@@ -5867,11 +5838,11 @@ int UITree_WidgetNativeTextAt(struct UITree const* tree, int32_t idx, char const
     assert(tree);
     assert(out_text);
     assert(out_rgb);
-    if( idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed )
+    if( idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) )
         return 0;
     struct UITreeWidgetGeometry const* text = NULL;
     struct UITreeWidgetGeometry const* color = NULL;
-    for( struct UITreeWidgetGeometry const* e = tree->components[idx].widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry const* e = UITree_CompWidgetGeometry(tree, idx); e; e = e->next )
     {
         if( e->text_serial && (!text || e->text_serial > text->text_serial) ) text = e;
         if( e->text_color_serial && (!color || e->text_color_serial > color->text_color_serial) ) color = e;
@@ -5885,10 +5856,9 @@ bool UITree_WidgetSetProjectionHeight(struct UITree* tree,struct UITreeNodeRef r
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
     if( idx<0 || !owner || height<0 || height>32767 || widget_geometry_serial==UINT64_MAX ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
-    if( tree->entity_overlay_index<0 || c->type!=UIELEM_RS_LAYER || c->parent!=tree->entity_overlay_index ||
-        (c->plugin_owner && c->plugin_owner!=owner) ) return false;
-    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(c,owner);
+    if( tree->entity_overlay_index<0 || UITree_CompType(tree, idx)!=UIELEM_RS_LAYER || UITree_CompParent(tree, idx)!=tree->entity_overlay_index ||
+        (UITree_CompPluginOwner(tree, idx) && UITree_CompPluginOwner(tree, idx)!=owner) ) return false;
+    struct UITreeWidgetGeometry* edit=uitree_widget_geometry(tree, idx,owner);
     if( !edit ) return false;
     edit->projection_height=height;edit->projection_serial=++widget_geometry_serial;
     uitree_note_mutation(tree,idx,UITREE_IMPACT_EMIT_SELF|UITREE_IMPACT_REACHABILITY);
@@ -5899,7 +5869,7 @@ int UITree_WidgetProjectionHeight(struct UITree const* tree,int32_t idx)
 {
     if( !tree || idx<0 || (uint32_t)idx>=tree->component_count ) return 0;
     struct UITreeWidgetGeometry const* last=NULL;
-    for( struct UITreeWidgetGeometry const* e=tree->components[idx].widget_geometry;e;e=e->next )
+    for( struct UITreeWidgetGeometry const* e=UITree_CompWidgetGeometry(tree, idx);e;e=e->next )
         if( e->projection_serial && (!last || e->projection_serial>last->projection_serial) ) last=e;
     return last ? last->projection_height : 0;
 }
@@ -5909,11 +5879,11 @@ int32_t UITree_WidgetCreateText(struct UITree* tree, struct UITreeNodeRef parent
 {
     int32_t p = UITree_ResolveRef(tree,parent);
     if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
-        (tree->components[p].plugin_owner && tree->components[p].plugin_owner != owner) ) return -1;
-    for( int32_t child=tree->components[p].first_child; child>=0; child=tree->components[child].next_sibling )
+        (UITree_CompPluginOwner(tree, p) && UITree_CompPluginOwner(tree, p) != owner) ) return -1;
+    for( int32_t child=UITree_CompFirstChild(tree, p); child>=0; child=UITree_CompNextSibling(tree, child) )
     {
-        if( tree->components[child].plugin_owner == owner && tree->components[child].plugin_key &&
-            strcmp(tree->components[child].plugin_key,key)==0 ) return child; }
+        if( UITree_CompPluginOwner(tree, child) == owner && UITree_CompPluginKey(tree, child) &&
+            strcmp(UITree_CompPluginKey(tree, child),key)==0 ) return child; }
     struct UITreeOwnedCount const* owned=uitree_owned_count_find(tree,owner,true);
     int count;
     if( owned ) count=owned->live;
@@ -5922,7 +5892,7 @@ int32_t UITree_WidgetCreateText(struct UITree* tree, struct UITreeNodeRef parent
         count=0;
         UITREE_SCAN_METER(tree);
         for( uint32_t i=0; i<tree->component_count; ++i )
-            if( !tree->components[i].freed && tree->components[i].plugin_owner==owner ) ++count; }
+            if( !UITree_CompFreed(tree, i) && UITree_CompPluginOwner(tree, i)==owner ) ++count; }
     if( count>=128 ) return -1;
     char* saved_key=ToriMem_Strdup(ToriMem_Ui(), key);
     struct UITreeNodeSpec spec={0};
@@ -5933,7 +5903,7 @@ int32_t UITree_WidgetCreateText(struct UITree* tree, struct UITreeNodeRef parent
     spec.u.rs_text.shadowed=1;
     int32_t index=UITree_Push(tree,p,&spec);
     if( index<0 ) { ToriMem_Free(ToriMem_Ui(), saved_key); return -1; }
-    tree->components[index].plugin_key=saved_key;
+    UITree_CompSetPluginKey(tree, index, saved_key);
     return index;
 }
 
@@ -5944,11 +5914,11 @@ static int32_t uitree_widget_create_owned(struct UITree* tree, struct UITreeNode
 {
     int32_t p = UITree_ResolveRef(tree,parent);
     if( p < 0 || !owner || !key || !*key || strlen(key) > 63 ||
-        (tree->components[p].plugin_owner && tree->components[p].plugin_owner != owner) ) return -1;
-    for( int32_t child=tree->components[p].first_child; child>=0; child=tree->components[child].next_sibling )
+        (UITree_CompPluginOwner(tree, p) && UITree_CompPluginOwner(tree, p) != owner) ) return -1;
+    for( int32_t child=UITree_CompFirstChild(tree, p); child>=0; child=UITree_CompNextSibling(tree, child) )
     {
-        if( tree->components[child].plugin_owner == owner && tree->components[child].plugin_key &&
-            strcmp(tree->components[child].plugin_key,key)==0 ) return child; }
+        if( UITree_CompPluginOwner(tree, child) == owner && UITree_CompPluginKey(tree, child) &&
+            strcmp(UITree_CompPluginKey(tree, child),key)==0 ) return child; }
     struct UITreeOwnedCount const* owned=uitree_owned_count_find(tree,owner,true);
     int count;
     if( owned ) count=owned->live;
@@ -5957,14 +5927,14 @@ static int32_t uitree_widget_create_owned(struct UITree* tree, struct UITreeNode
         count=0;
         UITREE_SCAN_METER(tree);
         for( uint32_t i=0; i<tree->component_count; ++i )
-            if( !tree->components[i].freed && tree->components[i].plugin_owner==owner ) ++count; }
+            if( !UITree_CompFreed(tree, i) && UITree_CompPluginOwner(tree, i)==owner ) ++count; }
     if( count>=128 ) return -1;
     char* saved_key=ToriMem_Strdup(ToriMem_Ui(), key);
     assert(saved_key);
     spec->component_id=-1; spec->plugin_owner=owner;
     int32_t index=UITree_Push(tree,p,spec);
     if( index<0 ) { ToriMem_Free(ToriMem_Ui(), saved_key); return -1; }
-    tree->components[index].plugin_key=saved_key;
+    UITree_CompSetPluginKey(tree, index, saved_key);
     return index;
 }
 
@@ -6006,8 +5976,7 @@ bool UITree_WidgetSetGraphic(struct UITree* tree,struct UITreeNodeRef ref,uint64
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
     if( idx<0 || !owner || scene_id<0 || width<0 || height<0 || width>4096 || height>4096 ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
-    if( c->plugin_owner!=owner || c->type!=UIELEM_RS_GRAPHIC ) return false;
+    if( UITree_CompPluginOwner(tree, idx)!=owner || UITree_CompType(tree, idx)!=UIELEM_RS_GRAPHIC ) return false;
     UITree_SetGraphicAt(tree,idx,scene_id,0);
     UITree_SetSizeModesAt(tree,idx,width,height,0,0);
     return true;
@@ -6021,8 +5990,7 @@ int UITree_WidgetClearGraphic(struct UITree* tree, int scene_id)
     UITREE_SCAN_METER(tree);
     for( uint32_t i=0; i<tree->component_count; ++i )
     {
-        struct UITreeComponent* c=&tree->components[i];
-        if( c->freed || !c->plugin_owner || c->type!=UIELEM_RS_GRAPHIC || c->u.rs_graphic.scene_id!=scene_id ) continue;
+        if( UITree_CompFreed(tree, i) || !UITree_CompPluginOwner(tree, i) || UITree_CompType(tree, i)!=UIELEM_RS_GRAPHIC || UITree_CompRsGraphic(tree, i)->scene_id!=scene_id ) continue;
         UITree_SetGraphicAt(tree,(int32_t)i,0,0);
         ++cleared;
     }
@@ -6033,8 +6001,7 @@ bool UITree_WidgetSetTransparency(struct UITree* tree,struct UITreeNodeRef ref,u
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
     if( idx<0 || !owner || transparency<0 || transparency>255 ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
-    if( c->plugin_owner!=owner ) return false;
+    if( UITree_CompPluginOwner(tree, idx)!=owner ) return false;
     return UITree_SetTransparencyAt(tree,idx,transparency);
 }
 
@@ -6058,15 +6025,14 @@ bool UITree_WidgetSetOperation(struct UITree* tree,struct UITreeNodeRef ref,uint
                                 uint64_t serial,int op,char const* label)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    if( idx<0 || !owner || tree->components[idx].plugin_owner!=owner ||
+    if( idx<0 || !owner || UITree_CompPluginOwner(tree, idx)!=owner ||
         op<1 || op>UITREE_MENU_OPTION_SLOTS ||
         !label || strlen(label)>=UITREE_MENU_OPTION_LEN ) return false;
-    struct UITreeComponent* c=&tree->components[idx];
     struct UITreeMenuOptions options;
-    UITree_MenuOptionsGet(tree,c,&options);
+    UITree_MenuOptionsGet(tree,idx,&options);
     UITree_StringSetC(&options.ops[op-1],label);
-    UITree_MenuOptionsSet(tree,c,&options);
-    c->plugin_op_serial=serial;
+    UITree_MenuOptionsSet(tree,idx,&options);
+    UITree_CompSetPluginOpSerial(tree, idx, serial);
     uitree_note_mutation(tree,idx,UITREE_IMPACT_EMIT_SELF|UITREE_IMPACT_REACHABILITY);
     return true;
 }
@@ -6074,8 +6040,8 @@ bool UITree_WidgetSetOperation(struct UITree* tree,struct UITreeNodeRef ref,uint
 bool UITree_WidgetRemove(struct UITree* tree, struct UITreeNodeRef ref, uint64_t owner)
 {
     int32_t idx=UITree_ResolveRef(tree,ref);
-    if( idx<0 || !owner || tree->components[idx].plugin_owner!=owner ) return false;
-    if( tree->components[idx].parent>=0 ) UITree_UnlinkChild(tree,tree->components[idx].parent,idx);
+    if( idx<0 || !owner || UITree_CompPluginOwner(tree, idx)!=owner ) return false;
+    if( UITree_CompParent(tree, idx)>=0 ) UITree_UnlinkChild(tree,UITree_CompParent(tree, idx),idx);
     else UITree_UnlinkFromRootList(tree,idx);
     uitree_reclaim_subtree(tree,idx);
     tree->generation++;
@@ -6089,7 +6055,7 @@ UITree_WidgetMoveAfter(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
     int32_t idx;
     int32_t sibling;
     int32_t parent_index;
-    struct UITreeComponent* parent;
+    int parent;
     int32_t prev = -1;
 
     assert(tree);
@@ -6097,34 +6063,34 @@ UITree_WidgetMoveAfter(struct UITree* tree, struct UITreeNodeRef ref, uint64_t o
     sibling = UITree_ResolveRef(tree, sibling_ref);
     if( idx < 0 || sibling < 0 || !owner || idx == sibling )
         return false;
-    if( tree->components[idx].plugin_owner != owner )
+    if( UITree_CompPluginOwner(tree, idx) != owner )
         return false;
-    parent_index = tree->components[idx].parent;
+    parent_index = UITree_CompParent(tree, idx);
     /* An order among SIBLINGS: re-parenting is a remove and a create. */
-    if( parent_index < 0 || tree->components[sibling].parent != parent_index )
+    if( parent_index < 0 || UITree_CompParent(tree, sibling) != parent_index )
         return false;
     /* Already there: no topology change, so no publication for a restatement. */
-    if( tree->components[sibling].next_sibling == idx )
+    if( UITree_CompNextSibling(tree, sibling) == idx )
         return true;
 
-    parent = &tree->components[parent_index];
+    parent = parent_index;
     uitree_timer_order_note_link(tree, idx);
-    for( int32_t walk = parent->first_child; walk >= 0; walk = tree->components[walk].next_sibling )
+    for( int32_t walk = UITree_CompFirstChild(tree, parent); walk >= 0; walk = UITree_CompNextSibling(tree, walk) )
     {
         if( walk == idx )
             break;
         prev = walk;
     }
     if( prev < 0 )
-        parent->first_child = tree->components[idx].next_sibling;
+        UITree_CompSetFirstChild(tree, parent, UITree_CompNextSibling(tree, idx));
     else
-        tree->components[prev].next_sibling = tree->components[idx].next_sibling;
-    tree->components[idx].next_sibling = tree->components[sibling].next_sibling;
-    tree->components[sibling].next_sibling = idx;
+        UITree_CompSetNextSibling(tree, prev, UITree_CompNextSibling(tree, idx));
+    UITree_CompSetNextSibling(tree, idx, UITree_CompNextSibling(tree, sibling));
+    UITree_CompSetNextSibling(tree, sibling, idx);
     /* The tail hint is validated on use; a moved tail simply costs one walk. */
-    parent->last_child_hint = -1;
-    parent->visible_children_valid = 0;
-    parent->is_dirty = 1;
+    UITree_CompSetLastChildHint(tree, parent, -1);
+    UITree_CompSetVisibleChildrenValid(tree, parent, 0);
+    UITree_CompSetIsDirty(tree, parent, 1);
     uitree_topo_bump(tree, __LINE__);
     tree->canvas_candidates_valid = 0;
     tree->generation++;
@@ -6138,10 +6104,10 @@ void UITree_WidgetResetOwner(struct UITree* tree, uint64_t owner)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; ++i )
     {
-        if( tree->components[i].freed ) continue;
-        if( tree->components[i].plugin_owner==owner )
+        if( UITree_CompFreed(tree, i) ) continue;
+        if( UITree_CompPluginOwner(tree, i)==owner )
             UITree_WidgetRemove(tree,UITree_RefAt(tree,(int32_t)i),owner);
-        else if( tree->components[i].widget_geometry )
+        else if( UITree_CompWidgetGeometry(tree, i) )
             UITree_WidgetReset(tree,UITree_RefAt(tree,(int32_t)i),owner);
     }
 }
@@ -6159,7 +6125,7 @@ uitree_widget_position_override(struct UITree const* tree, int32_t idx, uint64_t
     if( idx < 0 || (uint32_t)idx >= tree->component_count ) return 0;
     struct UITreeWidgetGeometry const* position = NULL;
     struct UITreeWidgetGeometry const* size = NULL;
-    for( struct UITreeWidgetGeometry const* edit = tree->components[idx].widget_geometry;
+    for( struct UITreeWidgetGeometry const* edit = UITree_CompWidgetGeometry(tree, idx);
          edit; edit = edit->next )
     {
         if( owner && edit->owner != owner ) continue;
@@ -6211,9 +6177,9 @@ UITree_InputFocusId(struct UITree const* tree)
 {
     assert(tree);
     int32_t idx = UITree_ResolveRef(tree, tree->input_focus);
-    if( idx < 0 || !UITree_IsInputNode(&tree->components[idx]) )
+    if( idx < 0 || !UITree_IsInputNode(tree, idx) )
         return -1;
-    return tree->components[idx].component_id;
+    return UITree_CompComponentId(tree, idx);
 }
 
 int32_t
@@ -6248,7 +6214,7 @@ UITree_SetPausePending(
     if( com_id >= 0 )
     {
         int32_t const idx = UITree_FindByComponentId(tree, com_id);
-        if( idx >= 0 && !tree->components[idx].freed )
+        if( idx >= 0 && !UITree_CompFreed(tree, idx) )
         {
             tree->pause_pending = UITree_RefAt(tree, idx);
             UITree_MarkNodeDirty(tree, idx);
@@ -6278,16 +6244,16 @@ UITree_InputSetFocusId(
     if( com_id >= 0 )
     {
         int32_t const idx = UITree_FindByComponentId(tree, com_id);
-        struct UITreeComponent* c;
-        if( idx < 0 || tree->components[idx].freed ||
-            !UITree_IsInputNode(&tree->components[idx]) )
+        int c;
+        if( idx < 0 || UITree_CompFreed(tree, idx) ||
+            !UITree_IsInputNode(tree, idx) )
             return lost;
-        c = &tree->components[idx];
+        c = idx;
         tree->input_focus = UITree_RefAt(tree, idx);
         /* The caret lands at the END of what is already there. Clicking a box
          * that holds a half-typed name has to let you finish it, and the
          * reference puts the cursor at the tail for the same reason. */
-        c->u.rs_text.caret = c->u.rs_text.text ? (int)strlen(c->u.rs_text.text) : 0;
+        UITree_CompRsTextMut(tree, c)->caret = UITree_CompRsText(tree, c)->text ? (int)strlen(UITree_CompRsText(tree, c)->text) : 0;
         UITree_MarkNodeDirty(tree, idx);
     }
     return lost;
@@ -6317,8 +6283,8 @@ UITree_InputHitTest(
      * for any field found anywhere in the stack would give the caret to that
      * field and never run the op the row is built around.
      */
-    if( count > 0 && UITree_IsInputNode(&tree->components[hits[0]]) )
-        return tree->components[hits[0]].component_id;
+    if( count > 0 && UITree_IsInputNode(tree, hits[0]) )
+        return UITree_CompComponentId(tree, hits[0]);
     return -1;
 }
 
@@ -6329,18 +6295,18 @@ UITree_SetGraphicAt(
     int scene_id,
     int atlas_index)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_GRAPHIC )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_GRAPHIC )
         return false;
-    if( c->u.rs_graphic.scene_id == scene_id &&
-        c->u.rs_graphic.atlas_index == atlas_index &&
-        c->u.rs_graphic.graphic_hitbox_only == 0 )
+    if( UITree_CompRsGraphic(tree, c)->scene_id == scene_id &&
+        UITree_CompRsGraphic(tree, c)->atlas_index == atlas_index &&
+        UITree_CompRsGraphic(tree, c)->graphic_hitbox_only == 0 )
     {
         return true;
     }
-    c->u.rs_graphic.scene_id = scene_id;
-    c->u.rs_graphic.atlas_index = atlas_index;
-    c->u.rs_graphic.graphic_hitbox_only = 0;
+    UITree_CompRsGraphicMut(tree, c)->scene_id = scene_id;
+    UITree_CompRsGraphicMut(tree, c)->atlas_index = atlas_index;
+    UITree_CompRsGraphicMut(tree, c)->graphic_hitbox_only = 0;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6362,37 +6328,37 @@ UITree_SetColourAt(
     int32_t idx,
     int colour)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
     /* Both the generic field and the type's own copy — they can be written from
      * different places, so "the generic one already matches" is not enough. */
     int const colour_now_matches =
-        c->colour == colour &&
-        (c->type != UIELEM_RS_TEXT || c->u.rs_text.color == colour) &&
-        (c->type != UIELEM_RS_RECT || c->u.rs_rect.color == colour) &&
-        (c->type != UIELEM_RS_ARC || c->u.rs_arc.color == colour) &&
-        (c->type != UIELEM_RS_LINE || c->u.rs_line.color == colour);
+        UITree_CompColour(tree, c) == colour &&
+        (UITree_CompType(tree, c) != UIELEM_RS_TEXT || UITree_CompRsText(tree, c)->color == colour) &&
+        (UITree_CompType(tree, c) != UIELEM_RS_RECT || UITree_CompRsRect(tree, c)->color == colour) &&
+        (UITree_CompType(tree, c) != UIELEM_RS_ARC || UITree_CompRsArc(tree, c)->color == colour) &&
+        (UITree_CompType(tree, c) != UIELEM_RS_LINE || UITree_CompRsLine(tree, c)->color == colour);
     if( colour_now_matches )
     {
         return true;
     }
-    c->colour = colour;
-    if( c->type == UIELEM_RS_TEXT )
+    UITree_CompSetColour(tree, c, colour);
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT )
     {
-        c->u.rs_text.color = colour;
-        uitree_widget_native_write_drops_edits(c, false, true);
+        UITree_CompRsTextMut(tree, c)->color = colour;
+        uitree_widget_native_write_drops_edits(tree, c, false, true);
     }
-    else if( c->type == UIELEM_RS_RECT )
-        c->u.rs_rect.color = colour;
-    else if( c->type == UIELEM_RS_ARC )
-        c->u.rs_arc.color = colour;
+    else if( UITree_CompType(tree, c) == UIELEM_RS_RECT )
+        UITree_CompRsRectMut(tree, c)->color = colour;
+    else if( UITree_CompType(tree, c) == UIELEM_RS_ARC )
+        UITree_CompRsArcMut(tree, c)->color = colour;
     /* A LINE keeps its own copy too, and the emit arm reads THAT
      * (`out->color = component->u.rs_line.color`). Missing it here meant
      * `cc_setcolour` on a line was accepted, stored in the generic field and
      * then never drawn: every script-built divider rule came out black. */
-    else if( c->type == UIELEM_RS_LINE )
-        c->u.rs_line.color = colour;
+    else if( UITree_CompType(tree, c) == UIELEM_RS_LINE )
+        UITree_CompRsLineMut(tree, c)->color = colour;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6413,14 +6379,14 @@ UITree_SetFillColourAt(
     int32_t idx,
     int colour)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
-    if( c->fill_colour == colour )
+    if( UITree_CompFillColour(tree, c) == colour )
     {
         return true;
     }
-    c->fill_colour = colour;
+    UITree_CompSetFillColour(tree, c, colour);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6443,10 +6409,10 @@ UITree_SetTransparencyAt(
     int32_t idx,
     int transparency)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
-    for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+    for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
     {
         e->trans_serial = 0;
         e->trans_native_saved = false;
@@ -6460,14 +6426,14 @@ uitree_set_transparency(
     int32_t idx,
     int transparency)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 )
         return false;
-    if( c->trans == transparency )
+    if( UITree_CompTrans(tree, c) == transparency )
     {
         return true;
     }
-    c->trans = transparency;
+    UITree_CompSetTrans(tree, c, transparency);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6478,14 +6444,14 @@ UITree_SetMinimenuFontAt(
     int32_t idx,
     int font_id)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_BUILTIN_MINIMENU )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_BUILTIN_MINIMENU )
         return false;
-    if( c->u.minimenu.font_id == font_id )
+    if( UITree_CompMinimenu(tree, c)->font_id == font_id )
     {
         return true;
     }
-    c->u.minimenu.font_id = font_id;
+    UITree_CompMinimenuMut(tree, c)->font_id = font_id;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6497,15 +6463,15 @@ UITree_SetArcAnglesAt(
     int arc_start,
     int arc_end)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_ARC )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_ARC )
         return false;
-    if( c->u.rs_arc.arc_start == arc_start && c->u.rs_arc.arc_end == arc_end )
+    if( UITree_CompRsArc(tree, c)->arc_start == arc_start && UITree_CompRsArc(tree, c)->arc_end == arc_end )
     {
         return true;
     }
-    c->u.rs_arc.arc_start = arc_start;
-    c->u.rs_arc.arc_end = arc_end;
+    UITree_CompRsArcMut(tree, c)->arc_start = arc_start;
+    UITree_CompRsArcMut(tree, c)->arc_end = arc_end;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6516,14 +6482,14 @@ UITree_SetModelAt(
     int32_t idx,
     int model_id)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return false;
-    if( c->u.rs_model.gamecache_model_id == model_id )
+    if( UITree_CompRsModel(tree, c)->gamecache_model_id == model_id )
     {
         return true;
     }
-    c->u.rs_model.gamecache_model_id = model_id;
+    UITree_CompRsModelMut(tree, c)->gamecache_model_id = model_id;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6539,22 +6505,22 @@ UITree_SetModelPoseAt(
     int z_angle,
     int zoom)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return false;
-    if( c->u.rs_model.x_offset == x_offset && c->u.rs_model.y_offset == y_offset &&
-        c->u.rs_model.xan == x_angle && c->u.rs_model.yan == y_angle &&
-        c->u.rs_model.zan == z_angle && (zoom <= 0 || c->u.rs_model.zoom == zoom) )
+    if( UITree_CompRsModel(tree, c)->x_offset == x_offset && UITree_CompRsModel(tree, c)->y_offset == y_offset &&
+        UITree_CompRsModel(tree, c)->xan == x_angle && UITree_CompRsModel(tree, c)->yan == y_angle &&
+        UITree_CompRsModel(tree, c)->zan == z_angle && (zoom <= 0 || UITree_CompRsModel(tree, c)->zoom == zoom) )
     {
         return true;
     }
-    c->u.rs_model.x_offset = x_offset;
-    c->u.rs_model.y_offset = y_offset;
-    c->u.rs_model.xan = x_angle;
-    c->u.rs_model.yan = y_angle;
-    c->u.rs_model.zan = z_angle;
+    UITree_CompRsModelMut(tree, c)->x_offset = x_offset;
+    UITree_CompRsModelMut(tree, c)->y_offset = y_offset;
+    UITree_CompRsModelMut(tree, c)->xan = x_angle;
+    UITree_CompRsModelMut(tree, c)->yan = y_angle;
+    UITree_CompRsModelMut(tree, c)->zan = z_angle;
     if( zoom > 0 )
-        c->u.rs_model.zoom = zoom;
+        UITree_CompRsModelMut(tree, c)->zoom = zoom;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6566,16 +6532,16 @@ UITree_SetPositionAt(
     int x,
     int y)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->position.x == x && com->position.y == y &&
-        com->position.layout_resolved )
+    if( UITree_CompX(tree, com) == x && UITree_CompY(tree, com) == y &&
+        UITree_CompLayoutResolved(tree, com) )
     {
         return true;
     }
-    com->position.x = x;
-    com->position.y = y;
+    UITree_CompSetX(tree, com, x);
+    UITree_CompSetY(tree, com, y);
     uitree_note_mutation(
         tree,
         idx,
@@ -6603,19 +6569,19 @@ UITree_SetXYBoxAt(
     int width,
     int height)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->position.kind == UIPOS_XY && com->position.x == x && com->position.y == y &&
-        com->position.width == width && com->position.height == height )
+    if( UITree_CompPositionKind(tree, com) == UIPOS_XY && UITree_CompX(tree, com) == x && UITree_CompY(tree, com) == y &&
+        UITree_CompWidth(tree, com) == width && UITree_CompHeight(tree, com) == height )
     {
         return true;
     }
-    com->position.kind = UIPOS_XY;
-    com->position.x = x;
-    com->position.y = y;
-    com->position.width = width;
-    com->position.height = height;
+    UITree_CompSetPositionKind(tree, com, UIPOS_XY);
+    UITree_CompSetX(tree, com, x);
+    UITree_CompSetY(tree, com, y);
+    UITree_CompSetWidth(tree, com, width);
+    UITree_CompSetHeight(tree, com, height);
     uitree_note_mutation(
         tree,
         idx,
@@ -6630,16 +6596,16 @@ UITree_SetSizeAt(
     int width,
     int height)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->position.width == width && com->position.height == height &&
-        com->position.layout_resolved )
+    if( UITree_CompWidth(tree, com) == width && UITree_CompHeight(tree, com) == height &&
+        UITree_CompLayoutResolved(tree, com) )
     {
         return true;
     }
-    com->position.width = width;
-    com->position.height = height;
+    UITree_CompSetWidth(tree, com, width);
+    UITree_CompSetHeight(tree, com, height);
     uitree_note_mutation(
         tree,
         idx,
@@ -6667,20 +6633,20 @@ UITree_SetPositionModesAt(
     int x_mode,
     int y_mode)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->position.x == x && com->position.y == y && com->position.x_mode == (int8_t)x_mode &&
-        com->position.y_mode == (int8_t)y_mode &&
-        com->position.layout_resolved )
+    if( UITree_CompX(tree, com) == x && UITree_CompY(tree, com) == y && UITree_CompXMode(tree, com) == (int8_t)x_mode &&
+        UITree_CompYMode(tree, com) == (int8_t)y_mode &&
+        UITree_CompLayoutResolved(tree, com) )
     {
         return true;
     }
-    com->position.x = x;
-    com->position.y = y;
-    if( com->position.x_mode!=(int8_t)x_mode ) tree->canvas_candidates_valid=0;
-    com->position.x_mode = (int8_t)x_mode;
-    com->position.y_mode = (int8_t)y_mode;
+    UITree_CompSetX(tree, com, x);
+    UITree_CompSetY(tree, com, y);
+    if( UITree_CompXMode(tree, com)!=(int8_t)x_mode ) tree->canvas_candidates_valid=0;
+    UITree_CompSetXMode(tree, com, (int8_t)x_mode);
+    UITree_CompSetYMode(tree, com, (int8_t)y_mode);
     uitree_note_mutation(
         tree,
         idx,
@@ -6710,22 +6676,22 @@ UITree_SetSizeModesAt(
     int width_mode,
     int height_mode)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->position.width == width && com->position.height == height &&
-        com->position.width_mode == (int8_t)width_mode &&
-        com->position.height_mode == (int8_t)height_mode &&
-        com->position.layout_resolved )
+    if( UITree_CompWidth(tree, com) == width && UITree_CompHeight(tree, com) == height &&
+        UITree_CompWidthMode(tree, com) == (int8_t)width_mode &&
+        UITree_CompHeightMode(tree, com) == (int8_t)height_mode &&
+        UITree_CompLayoutResolved(tree, com) )
     {
         return true;
     }
-    com->position.width = width;
-    com->position.height = height;
-    if( com->position.width_mode!=(int8_t)width_mode || com->position.height_mode!=(int8_t)height_mode )
+    UITree_CompSetWidth(tree, com, width);
+    UITree_CompSetHeight(tree, com, height);
+    if( UITree_CompWidthMode(tree, com)!=(int8_t)width_mode || UITree_CompHeightMode(tree, com)!=(int8_t)height_mode )
         tree->canvas_candidates_valid=0;
-    com->position.width_mode = (int8_t)width_mode;
-    com->position.height_mode = (int8_t)height_mode;
+    UITree_CompSetWidthMode(tree, com, (int8_t)width_mode);
+    UITree_CompSetHeightMode(tree, com, (int8_t)height_mode);
     uitree_note_mutation(
         tree,
         idx,
@@ -6753,14 +6719,14 @@ UITree_ApplyGraphicTiled(
     int tiled)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return false;
     tiled = tiled ? 1 : 0;
-    if( tree->components[idx].u.rs_graphic.tiled == tiled )
+    if( UITree_CompRsGraphic(tree, idx)->tiled == tiled )
     {
         return true;
     }
-    tree->components[idx].u.rs_graphic.tiled = tiled;
+    UITree_CompRsGraphicMut(tree, idx)->tiled = tiled;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -6772,13 +6738,13 @@ UITree_ApplyGraphicOutline(
     int outline)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return false;
-    if( tree->components[idx].u.rs_graphic.outline == outline )
+    if( UITree_CompRsGraphic(tree, idx)->outline == outline )
     {
         return true;
     }
-    tree->components[idx].u.rs_graphic.outline = outline;
+    UITree_CompRsGraphicMut(tree, idx)->outline = outline;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -6790,13 +6756,13 @@ UITree_ApplyGraphicShadow(
     int shadow_colour)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return false;
-    if( tree->components[idx].u.rs_graphic.graphic_shadow == shadow_colour )
+    if( UITree_CompRsGraphic(tree, idx)->graphic_shadow == shadow_colour )
     {
         return true;
     }
-    tree->components[idx].u.rs_graphic.graphic_shadow = shadow_colour;
+    UITree_CompRsGraphicMut(tree, idx)->graphic_shadow = shadow_colour;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -6808,7 +6774,7 @@ UITree_ApplyGraphic2DAngle(
     int angle_r2pi65536)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_GRAPHIC )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return false;
     /* Wrapped, not clamped: the world map's marker timer walks the angle up
      * past a full turn, and the rotate helper's tables want 0..65535. */
@@ -6823,11 +6789,11 @@ UITree_ApplyGraphic2DAngle(
         if( debug )
             TORIRS_LOG("set2dangle: com=0x%08x angle=%d\n", component_id, angle_r2pi65536);
     }
-    if( tree->components[idx].u.rs_graphic.sprite_angle_r2pi65536 == angle_r2pi65536 )
+    if( UITree_CompRsGraphic(tree, idx)->sprite_angle_r2pi65536 == angle_r2pi65536 )
     {
         return true;
     }
-    tree->components[idx].u.rs_graphic.sprite_angle_r2pi65536 = angle_r2pi65536;
+    UITree_CompRsGraphicMut(tree, idx)->sprite_angle_r2pi65536 = angle_r2pi65536;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -6839,7 +6805,7 @@ UITree_SetScrollSizeAt(
     int scroll_width,
     int scroll_height)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
+    int com = uitree_component_at_mutable(tree, idx);
     int changed;
     int box_width;
     int box_height;
@@ -6849,16 +6815,16 @@ UITree_SetScrollSizeAt(
     int clamped_y;
     int position_changed;
 
-    if( !com || com->type != UIELEM_RS_LAYER )
+    if( (com < 0) || UITree_CompType(tree, com) != UIELEM_RS_LAYER )
         return false;
     UITree_EnsureLayoutFor(tree, idx);
-    UITree_LayoutGetBounds(&com->position, NULL, NULL, &box_width, &box_height);
-    changed = com->u.rs_layer.scroll_width != scroll_width ||
-              com->u.rs_layer.scroll_height != scroll_height;
+    UITree_LayoutGetBounds(tree, com, NULL, NULL, &box_width, &box_height);
+    changed = UITree_CompRsLayer(tree, com)->scroll_width != scroll_width ||
+              UITree_CompRsLayer(tree, com)->scroll_height != scroll_height;
     if( changed )
     {
-        com->u.rs_layer.scroll_width = scroll_width;
-        com->u.rs_layer.scroll_height = scroll_height;
+        UITree_CompRsLayerMut(tree, com)->scroll_width = scroll_width;
+        UITree_CompRsLayerMut(tree, com)->scroll_height = scroll_height;
         /* The scroll extent is what this layer's children lay out against
          * (layout_parent_box), so it is a layout input for them and for no
          * other node: their boxes are recomputed, not the tree's. */
@@ -6875,8 +6841,8 @@ UITree_SetScrollSizeAt(
         max_x = 0;
     if( max_y < 0 )
         max_y = 0;
-    clamped_x = com->scroll_x;
-    clamped_y = com->scroll_y;
+    clamped_x = UITree_CompScrollX(tree, com);
+    clamped_y = UITree_CompScrollY(tree, com);
     if( clamped_x < 0 )
         clamped_x = 0;
     if( clamped_x > max_x )
@@ -6885,11 +6851,11 @@ UITree_SetScrollSizeAt(
         clamped_y = 0;
     if( clamped_y > max_y )
         clamped_y = max_y;
-    position_changed = com->scroll_x != clamped_x || com->scroll_y != clamped_y;
+    position_changed = UITree_CompScrollX(tree, com) != clamped_x || UITree_CompScrollY(tree, com) != clamped_y;
     if( position_changed )
     {
-        com->scroll_x = clamped_x;
-        com->scroll_y = clamped_y;
+        UITree_CompSetScrollX(tree, com, clamped_x);
+        UITree_CompSetScrollY(tree, com, clamped_y);
         uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_GEOMETRY_STATE);
     }
     return true;
@@ -6913,17 +6879,17 @@ UITree_SetScrollPosAt(
     int scroll_x,
     int scroll_y)
 {
-    struct UITreeComponent* const com = uitree_component_at_mutable(tree, idx);
-    if( !com )
+    int com = uitree_component_at_mutable(tree, idx);
+    if( com < 0 )
         return false;
-    if( com->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, com) == UIELEM_RS_LAYER )
     {
         int max_x;
         int max_y;
 
         UITree_EnsureLayoutFor(tree, idx);
-        max_x = UITree_ScrollMaxX(com);
-        max_y = UITree_ScrollMaxY(com);
+        max_x = UITree_ScrollMaxX(tree, com);
+        max_y = UITree_ScrollMaxY(tree, com);
         if( scroll_x < 0 )
             scroll_x = 0;
         if( scroll_x > max_x )
@@ -6933,12 +6899,12 @@ UITree_SetScrollPosAt(
         if( scroll_y > max_y )
             scroll_y = max_y;
     }
-    if( com->scroll_x == scroll_x && com->scroll_y == scroll_y )
+    if( UITree_CompScrollX(tree, com) == scroll_x && UITree_CompScrollY(tree, com) == scroll_y )
     {
         return true;
     }
-    com->scroll_x = scroll_x;
-    com->scroll_y = scroll_y;
+    UITree_CompSetScrollX(tree, com, scroll_x);
+    UITree_CompSetScrollY(tree, com, scroll_y);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_GEOMETRY_STATE);
     return true;
 }
@@ -6958,8 +6924,8 @@ static bool
 uitree_set_object(struct UITree* tree, int32_t idx, int obj_id, int obj_count,
                   int scene_id, int atlas_index, int num_mode)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
     /* Negative is "no obj" (CC_SETOBJECT(-1) / an empty inv_getobj); 0 is a
      * real obj (Dwarf remains) and is stored like any other. */
     if( obj_id < 0 )
@@ -6967,16 +6933,16 @@ uitree_set_object(struct UITree* tree, int32_t idx, int obj_id, int obj_count,
         obj_id = UITREE_NO_OBJ;
         obj_count = atlas_index = 0;
         scene_id = -1;
-        num_mode = c->item_num_mode;
+        num_mode = UITree_CompItemNumMode(tree, c);
     }
-    if( c->item_id == obj_id && c->item_count == obj_count && c->item_scene_id == scene_id &&
-        c->item_atlas_index == atlas_index && c->item_num_mode == (uint8_t)num_mode )
+    if( UITree_CompItemId(tree, c) == obj_id && UITree_CompItemCount(tree, c) == obj_count && UITree_CompItemSceneId(tree, c) == scene_id &&
+        UITree_CompItemAtlasIndex(tree, c) == atlas_index && UITree_CompItemNumMode(tree, c) == (uint8_t)num_mode )
         return true;
-    c->item_id = obj_id;
-    c->item_count = obj_count; /* -1 is the native icon-only count sentinel. */
-    c->item_scene_id = scene_id;
-    c->item_atlas_index = atlas_index;
-    c->item_num_mode = (uint8_t)num_mode;
+    UITree_CompSetItemId(tree, c, obj_id);
+    UITree_CompSetItemCount(tree, c, obj_count); /* -1 is the native icon-only count sentinel. */
+    UITree_CompSetItemSceneId(tree, c, scene_id);
+    UITree_CompSetItemAtlasIndex(tree, c, atlas_index);
+    UITree_CompSetItemNumMode(tree, c, (uint8_t)num_mode);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -6988,9 +6954,9 @@ bool
 UITree_SetObjectAt(struct UITree* tree, int32_t idx, int obj_id, int obj_count,
                    int scene_id, int atlas_index, int num_mode)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
-    for( struct UITreeWidgetGeometry* e = c->widget_geometry; e; e = e->next )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
+    for( struct UITreeWidgetGeometry* e = UITree_CompWidgetGeometry(tree, c); e; e = e->next )
     {
         e->obj_serial = 0;
         e->obj_native_saved = false;
@@ -7009,14 +6975,14 @@ UITree_ApplyObject(struct UITree* tree, int component_id, int obj_id, int obj_co
 bool
 UITree_SwapObjectStateAt(struct UITree* tree, int32_t a, int32_t b)
 {
-    struct UITreeComponent* first = uitree_component_at_mutable(tree, a);
-    struct UITreeComponent* second = uitree_component_at_mutable(tree, b);
-    if( !first || !second ) return false;
-    int id = first->item_id, count = first->item_count;
-    int scene = first->item_scene_id, atlas = first->item_atlas_index;
-    (void)UITree_SetObjectAt(tree, a, second->item_id, second->item_count,
-                            second->item_scene_id, second->item_atlas_index, first->item_num_mode);
-    (void)UITree_SetObjectAt(tree, b, id, count, scene, atlas, second->item_num_mode);
+    int first = uitree_component_at_mutable(tree, a);
+    int second = uitree_component_at_mutable(tree, b);
+    if( (first < 0) || (second < 0) ) return false;
+    int id = UITree_CompItemId(tree, first), count = UITree_CompItemCount(tree, first);
+    int scene = UITree_CompItemSceneId(tree, first), atlas = UITree_CompItemAtlasIndex(tree, first);
+    (void)UITree_SetObjectAt(tree, a, UITree_CompItemId(tree, second), UITree_CompItemCount(tree, second),
+                            UITree_CompItemSceneId(tree, second), UITree_CompItemAtlasIndex(tree, second), UITree_CompItemNumMode(tree, first));
+    (void)UITree_SetObjectAt(tree, b, id, count, scene, atlas, UITree_CompItemNumMode(tree, second));
     return true;
 }
 
@@ -7040,11 +7006,11 @@ UITree_ApplyModelTransparent(
     if( idx < 0 )
         return false;
     transparent = transparent ? 1 : 0;
-    if( tree->components[idx].model_transparent == (uint8_t)transparent )
+    if( UITree_CompModelTransparent(tree, idx) == (uint8_t)transparent )
     {
         return true;
     }
-    tree->components[idx].model_transparent = (uint8_t)transparent;
+    UITree_CompSetModelTransparent(tree, idx, (uint8_t)transparent);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7057,17 +7023,17 @@ UITree_ApplyModelOffset(
     int y_offset)
 {
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    struct UITreeComponent* const c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return false;
     return UITree_SetModelPoseAt(
         tree,
         idx,
         x_offset,
         y_offset,
-        c->u.rs_model.xan,
-        c->u.rs_model.yan,
-        c->u.rs_model.zan,
+        UITree_CompRsModel(tree, c)->xan,
+        UITree_CompRsModel(tree, c)->yan,
+        UITree_CompRsModel(tree, c)->zan,
         0);
 }
 
@@ -7080,17 +7046,17 @@ UITree_ApplyModelAngle(
     int zoom)
 {
     int32_t const idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    struct UITreeComponent* const c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL )
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return false;
     return UITree_SetModelPoseAt(
         tree,
         idx,
-        c->u.rs_model.x_offset,
-        c->u.rs_model.y_offset,
+        UITree_CompRsModel(tree, c)->x_offset,
+        UITree_CompRsModel(tree, c)->y_offset,
         xan,
         yan,
-        c->u.rs_model.zan,
+        UITree_CompRsModel(tree, c)->zan,
         zoom);
 }
 
@@ -7102,15 +7068,15 @@ UITree_ApplyModelRotateSpeed(
     int y_speed)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_MODEL )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_MODEL )
         return false;
-    if( tree->components[idx].u.rs_model.rotate_x_speed == x_speed &&
-        tree->components[idx].u.rs_model.rotate_y_speed == y_speed )
+    if( UITree_CompRsModel(tree, idx)->rotate_x_speed == x_speed &&
+        UITree_CompRsModel(tree, idx)->rotate_y_speed == y_speed )
     {
         return true;
     }
-    tree->components[idx].u.rs_model.rotate_x_speed = x_speed;
-    tree->components[idx].u.rs_model.rotate_y_speed = y_speed;
+    UITree_CompRsModelMut(tree, idx)->rotate_x_speed = x_speed;
+    UITree_CompRsModelMut(tree, idx)->rotate_y_speed = y_speed;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7119,17 +7085,17 @@ bool
 UITree_SetModelAnimationAt(struct UITree* tree, int32_t idx, int sequence,
                            int frame, int cycle, int hold)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL ) return false;
     hold = hold != 0;
-    if( c->u.rs_model.anim_seq_id == sequence && c->u.rs_model.anim_frame == frame &&
-        c->u.rs_model.anim_frame_cycle == cycle && c->u.rs_model.anim_hold == hold )
+    if( UITree_CompRsModel(tree, c)->anim_seq_id == sequence && UITree_CompRsModel(tree, c)->anim_frame == frame &&
+        UITree_CompRsModel(tree, c)->anim_frame_cycle == cycle && UITree_CompRsModel(tree, c)->anim_hold == hold )
         return true;
-    bool visual = c->u.rs_model.anim_seq_id != sequence || c->u.rs_model.anim_frame != frame;
-    c->u.rs_model.anim_seq_id = sequence;
-    c->u.rs_model.anim_frame = frame;
-    c->u.rs_model.anim_frame_cycle = cycle;
-    c->u.rs_model.anim_hold = (uint8_t)hold;
+    bool visual = UITree_CompRsModel(tree, c)->anim_seq_id != sequence || UITree_CompRsModel(tree, c)->anim_frame != frame;
+    UITree_CompRsModelMut(tree, c)->anim_seq_id = sequence;
+    UITree_CompRsModelMut(tree, c)->anim_frame = frame;
+    UITree_CompRsModelMut(tree, c)->anim_frame_cycle = cycle;
+    UITree_CompRsModelMut(tree, c)->anim_hold = (uint8_t)hold;
     uitree_note_mutation(tree, idx, visual ? UITREE_IMPACT_EMIT_SELF : 0);
     return true;
 }
@@ -7137,29 +7103,28 @@ UITree_SetModelAnimationAt(struct UITree* tree, int32_t idx, int sequence,
 bool
 UITree_SetModelAnimationCursorAt(struct UITree* tree, int32_t idx, int frame, int cycle)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || c->type != UIELEM_RS_MODEL ) return false;
-    return UITree_SetModelAnimationAt(tree, idx, c->u.rs_model.anim_seq_id, frame, cycle,
-                                      c->u.rs_model.anim_hold);
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || UITree_CompType(tree, c) != UIELEM_RS_MODEL ) return false;
+    return UITree_SetModelAnimationAt(tree, idx, UITree_CompRsModel(tree, c)->anim_seq_id, frame, cycle,
+                                      UITree_CompRsModel(tree, c)->anim_hold);
 }
 
 bool
 UITree_ApplyModelAnim(struct UITree* tree, int component_id, int anim_seq_id)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_MODEL ) return false;
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->u.rs_model.anim_seq_id == anim_seq_id ) return true;
-    return UITree_SetModelAnimationAt(tree, idx, anim_seq_id, 0, 0, c->u.rs_model.anim_hold);
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_MODEL ) return false;
+    if( UITree_CompRsModel(tree, idx)->anim_seq_id == anim_seq_id ) return true;
+    return UITree_SetModelAnimationAt(tree, idx, anim_seq_id, 0, 0, UITree_CompRsModel(tree, idx)->anim_hold);
 }
 
 bool
 UITree_SetButtonTypeAt(struct UITree* tree, int32_t idx, int button_type)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
-    if( c->behavior.button_type == button_type ) return true;
-    c->behavior.button_type = button_type;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
+    if( UITree_CompButtonType(tree, c) == button_type ) return true;
+    UITree_CompSetButtonType(tree, c, button_type);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_REACHABILITY);
     return true;
 }
@@ -7167,52 +7132,57 @@ UITree_SetButtonTypeAt(struct UITree* tree, int32_t idx, int button_type)
 bool
 UITree_SetNativeIntAt(struct UITree* tree, int32_t idx, enum UITreeNativeIntField field, int value)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
     uint32_t impacts = UITREE_IMPACT_EMIT_SELF;
-#define SET_NATIVE(member, val) do { \
-    if( c->member == (val) ) return true; \
-    c->member = (val); \
+#define SET_NATIVE(Name, val) do { \
+    if( UITree_Comp##Name(tree, c) == (val) ) return true; \
+    UITree_CompSet##Name(tree, c, (val)); \
+} while( 0 )
+#define SET_NATIVE_ARM(Arm, member, val) do { \
+    if( UITree_Comp##Arm(tree, c)->member == (val) ) return true; \
+    UITree_Comp##Arm##Mut(tree, c)->member = (val); \
 } while( 0 )
     switch( field )
     {
-    case UITREE_NATIVE_IF3: SET_NATIVE(if3, (uint8_t)(value != 0)); impacts |= UITREE_IMPACT_REACHABILITY; break;
+    case UITREE_NATIVE_IF3: SET_NATIVE(If3, (uint8_t)(value != 0)); impacts |= UITREE_IMPACT_REACHABILITY; break;
     case UITREE_NATIVE_HFLIP:
-        if( c->type != UIELEM_RS_GRAPHIC ) return false;
-        SET_NATIVE(u.rs_graphic.flip_h, (uint8_t)(value != 0)); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_GRAPHIC ) return false;
+        SET_NATIVE_ARM(RsGraphic, flip_h, (uint8_t)(value != 0)); break;
     case UITREE_NATIVE_VFLIP:
-        if( c->type != UIELEM_RS_GRAPHIC ) return false;
-        SET_NATIVE(u.rs_graphic.flip_v, (uint8_t)(value != 0)); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_GRAPHIC ) return false;
+        SET_NATIVE_ARM(RsGraphic, flip_v, (uint8_t)(value != 0)); break;
     case UITREE_NATIVE_LINE_WIDTH:
-        if( c->type == UIELEM_RS_LINE ) { SET_NATIVE(u.rs_line.line_width, value); }
-        else if( c->type == UIELEM_RS_ARC ) { SET_NATIVE(u.rs_arc.line_width, value > 0 ? value : 1); }
+        if( UITree_CompType(tree, c) == UIELEM_RS_LINE ) { SET_NATIVE_ARM(RsLine, line_width, value); }
+        else if( UITree_CompType(tree, c) == UIELEM_RS_ARC ) { SET_NATIVE_ARM(RsArc, line_width, value > 0 ? value : 1); }
         else return false;
         break;
     case UITREE_NATIVE_LINE_DIRECTION:
-        if( c->type != UIELEM_RS_LINE ) return false;
-        SET_NATIVE(u.rs_line.horizontal, value != 0); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_LINE ) return false;
+        SET_NATIVE_ARM(RsLine, horizontal, value != 0); break;
     case UITREE_NATIVE_NO_CLICK_THROUGH:
-        SET_NATIVE(no_click_through, (uint8_t)(value != 0)); impacts |= UITREE_IMPACT_REACHABILITY; break;
-    case UITREE_NATIVE_DRAG_DEAD_ZONE: SET_NATIVE(drag_dead_zone, (uint8_t)value); break;
-    case UITREE_NATIVE_DRAG_DEAD_TIME: SET_NATIVE(drag_dead_time, (uint8_t)value); break;
-    case UITREE_NATIVE_DRAG_BEHAVIOR: SET_NATIVE(drag_behavior, value); break;
+        SET_NATIVE(NoClickThrough, (uint8_t)(value != 0)); impacts |= UITREE_IMPACT_REACHABILITY; break;
+    case UITREE_NATIVE_DRAG_DEAD_ZONE: SET_NATIVE(DragDeadZone, (uint8_t)value); break;
+    case UITREE_NATIVE_DRAG_DEAD_TIME: SET_NATIVE(DragDeadTime, (uint8_t)value); break;
+    case UITREE_NATIVE_DRAG_BEHAVIOR: SET_NATIVE(DragBehavior, value); break;
     case UITREE_NATIVE_MODEL_ORTHOG:
-        if( c->type != UIELEM_RS_MODEL ) return false;
-        SET_NATIVE(u.rs_model.orthog, (uint8_t)(value != 0)); break;
-    case UITREE_NATIVE_TRANS_BOTTOM: SET_NATIVE(trans_bot, value); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_MODEL ) return false;
+        SET_NATIVE_ARM(RsModel, orthog, (uint8_t)(value != 0)); break;
+    case UITREE_NATIVE_TRANS_BOTTOM: SET_NATIVE(TransBot, value); break;
     case UITREE_NATIVE_INPUT_WRAP_WIDTH:
-        if( c->type != UIELEM_RS_TEXT ) return false;
-        SET_NATIVE(u.rs_text.input_wrap_width, value); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_TEXT ) return false;
+        SET_NATIVE_ARM(RsText, input_wrap_width, value); break;
     case UITREE_NATIVE_FILL:
-        if( c->type == UIELEM_RS_RECT ) { SET_NATIVE(u.rs_rect.filled, value != 0); }
-        else if( c->type == UIELEM_RS_ARC ) { SET_NATIVE(u.rs_arc.filled, value != 0); }
+        if( UITree_CompType(tree, c) == UIELEM_RS_RECT ) { SET_NATIVE_ARM(RsRect, filled, value != 0); }
+        else if( UITree_CompType(tree, c) == UIELEM_RS_ARC ) { SET_NATIVE_ARM(RsArc, filled, value != 0); }
         else return false;
         break;
     case UITREE_NATIVE_GRAPHIC_ACTIVE:
-        if( c->type != UIELEM_RS_GRAPHIC ) return false;
-        SET_NATIVE(u.rs_graphic.scene_id_active, value); break;
+        if( UITree_CompType(tree, c) != UIELEM_RS_GRAPHIC ) return false;
+        SET_NATIVE_ARM(RsGraphic, scene_id_active, value); break;
     default: return false;
     }
+#undef SET_NATIVE_ARM
 #undef SET_NATIVE
     uitree_note_mutation(tree, idx, impacts);
     return true;
@@ -7221,14 +7191,14 @@ UITree_SetNativeIntAt(struct UITree* tree, int32_t idx, enum UITreeNativeIntFiel
 bool
 UITree_SetDragAreaAt(struct UITree* tree, int32_t idx, int enabled, int uid, int child)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
     enabled = enabled != 0;
-    if( c->draggable == enabled && c->drag_render_area_uid == uid &&
-        c->drag_render_area_child_index == child ) return true;
-    c->draggable = (uint8_t)enabled;
-    c->drag_render_area_uid = uid;
-    c->drag_render_area_child_index = child;
+    if( UITree_CompDraggable(tree, c) == enabled && UITree_CompDragRenderAreaUid(tree, c) == uid &&
+        UITree_CompDragRenderAreaChildIndex(tree, c) == child ) return true;
+    UITree_CompSetDraggable(tree, c, (uint8_t)enabled);
+    UITree_CompSetDragRenderAreaUid(tree, c, uid);
+    UITree_CompSetDragRenderAreaChildIndex(tree, c, child);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF | UITREE_IMPACT_REACHABILITY);
     return true;
 }
@@ -7236,13 +7206,13 @@ UITree_SetDragAreaAt(struct UITree* tree, int32_t idx, int enabled, int uid, int
 bool
 UITree_SetInputCaretAt(struct UITree* tree, int32_t idx, int caret)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c || !UITree_IsInputNode(c) ) return false;
-    int length = c->u.rs_text.text ? (int)strlen(c->u.rs_text.text) : 0;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( (c < 0) || !UITree_IsInputNode(tree, c) ) return false;
+    int length = UITree_CompRsText(tree, c)->text ? (int)strlen(UITree_CompRsText(tree, c)->text) : 0;
     if( caret < 0 ) caret = 0;
     if( caret > length ) caret = length;
-    if( c->u.rs_text.caret == caret ) return true;
-    c->u.rs_text.caret = caret;
+    if( UITree_CompRsText(tree, c)->caret == caret ) return true;
+    UITree_CompRsTextMut(tree, c)->caret = caret;
     uitree_note_mutation(tree, idx, UITREE_IMPACT_EMIT_SELF);
     return true;
 }
@@ -7250,12 +7220,12 @@ UITree_SetInputCaretAt(struct UITree* tree, int32_t idx, int caret)
 bool
 UITree_SetInventorySourceAt(struct UITree* tree, int32_t idx, int source_id)
 {
-    struct UITreeComponent* c = uitree_component_at_mutable(tree, idx);
-    if( !c ) return false;
+    int c = uitree_component_at_mutable(tree, idx);
+    if( c < 0 ) return false;
     int* value = NULL;
-    if( c->type == UIELEM_BUILTIN_SIDEBAR ) value = &c->u.sidebar.inv_source_id;
-    else if( c->type == UIELEM_RS_INV ) value = &c->u.rs_inv.inv_source_id;
-    else if( c->type == UIELEM_RS_INV_TEXT ) value = &c->u.rs_inv_text.inv_source_id;
+    if( UITree_CompType(tree, c) == UIELEM_BUILTIN_SIDEBAR ) value = &UITree_CompSidebarMut(tree, c)->inv_source_id;
+    else if( UITree_CompType(tree, c) == UIELEM_RS_INV ) value = &UITree_CompRsInvMut(tree, c)->inv_source_id;
+    else if( UITree_CompType(tree, c) == UIELEM_RS_INV_TEXT ) value = &UITree_CompRsInvTextMut(tree, c)->inv_source_id;
     if( !value ) return false;
     if( *value == source_id ) return true;
     *value = source_id;
@@ -7270,13 +7240,13 @@ UITree_ApplyTextFont(
     int font_id)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_TEXT )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return false;
-    if( tree->components[idx].u.rs_text.font_id == font_id )
+    if( UITree_CompRsText(tree, idx)->font_id == font_id )
     {
         return true;
     }
-    tree->components[idx].u.rs_text.font_id = font_id;
+    UITree_CompRsTextMut(tree, idx)->font_id = font_id;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7289,17 +7259,17 @@ UITree_SetTextAlignAt(
     int v_align,
     int line_height)
 {
-    if( !tree || idx < 0 || (uint32_t)idx >= tree->component_count || tree->components[idx].freed || tree->components[idx].type != UIELEM_RS_TEXT )
+    if( !tree || idx < 0 || (uint32_t)idx >= tree->component_count || UITree_CompFreed(tree, idx) || UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return false;
-    if( tree->components[idx].u.rs_text.center == h_align &&
-        tree->components[idx].u.rs_text.y_align == v_align &&
-        tree->components[idx].u.rs_text.line_height == line_height )
+    if( UITree_CompRsText(tree, idx)->center == h_align &&
+        UITree_CompRsText(tree, idx)->y_align == v_align &&
+        UITree_CompRsText(tree, idx)->line_height == line_height )
     {
         return true;
     }
-    tree->components[idx].u.rs_text.center = h_align;
-    tree->components[idx].u.rs_text.y_align = v_align;
-    tree->components[idx].u.rs_text.line_height = line_height;
+    UITree_CompRsTextMut(tree, idx)->center = h_align;
+    UITree_CompRsTextMut(tree, idx)->y_align = v_align;
+    UITree_CompRsTextMut(tree, idx)->line_height = line_height;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7314,14 +7284,14 @@ UITree_ApplyTextShadow(
     int shadowed)
 {
     int32_t idx = UITree_ResolveComponentTarget(tree, component_id, -1);
-    if( idx < 0 || tree->components[idx].type != UIELEM_RS_TEXT )
+    if( idx < 0 || UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return false;
     shadowed = shadowed ? 1 : 0;
-    if( tree->components[idx].u.rs_text.shadowed == shadowed )
+    if( UITree_CompRsText(tree, idx)->shadowed == shadowed )
     {
         return true;
     }
-    tree->components[idx].u.rs_text.shadowed = shadowed;
+    UITree_CompRsTextMut(tree, idx)->shadowed = shadowed;
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7343,7 +7313,7 @@ UITree_ApplyTargetPriority(
         stored = priority - 1;
     else
         return false;
-    tree->components[idx].target_priority = stored;
+    UITree_CompSetTargetPriority(tree, idx, stored);
     return true;
 }
 
@@ -7357,11 +7327,11 @@ UITree_ApplyForceLeftClick(
     if( idx < 0 )
         return false;
     enabled = enabled ? 1 : 0;
-    if( tree->components[idx].force_left_click == (uint8_t)enabled )
+    if( UITree_CompForceLeftClick(tree, idx) == (uint8_t)enabled )
     {
         return true;
     }
-    tree->components[idx].force_left_click = (uint8_t)enabled;
+    UITree_CompSetForceLeftClick(tree, idx, (uint8_t)enabled);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7378,7 +7348,7 @@ UITree_ClearOpSubmenu(
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return false;
-    UITree_MenuSubmenuClear(&tree->components[idx], op_index);
+    UITree_MenuSubmenuClear(tree, idx, op_index);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7398,7 +7368,7 @@ UITree_ApplyRuntimeHook(
     assert(tree);
     int32_t idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 || !slot ) return false;
-    struct UITreeRuntimeHooks* hooks = tree->components[idx].runtime_hooks;
+    struct UITreeRuntimeHooks* hooks = UITree_CompRuntimeHooks(tree, idx);
     if( !hooks ) return false;
     uintptr_t offset = (uintptr_t)slot - (uintptr_t)hooks;
     if( offset >= sizeof(*hooks) || offset % sizeof(*slot) != 0 ||
@@ -7452,14 +7422,14 @@ uitree_apply_menu_text(
     struct UITreeMenuOptions opts;
     if( idx < 0 )
         return false;
-    UITree_MenuOptionsGet(tree, &tree->components[idx], &opts);
+    UITree_MenuOptionsGet(tree, idx, &opts);
     if( UITree_StringEqualsBytes(
             (struct UITree_String const*)((char const*)&opts + field_offset), text, len) )
     {
         return true;
     }
     UITree_StringSet((struct UITree_String*)((char*)&opts + field_offset), text, len);
-    UITree_MenuOptionsSet(tree, &tree->components[idx], &opts);
+    UITree_MenuOptionsSet(tree, idx, &opts);
     UITree_MarkNodeDirty(tree, idx);
     return true;
 }
@@ -7522,7 +7492,7 @@ uitree_opkey_edit(
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return -1;
-    UITree_OpKeysGet(tree, &tree->components[idx], keys);
+    UITree_OpKeysGet(tree, idx, keys);
     return idx;
 }
 
@@ -7538,7 +7508,7 @@ uitree_opkey_commit(
     for( int i = 0; i < UITREE_OPKEY_SLOTS; i++ )
         if( keys->slots[i].bound )
             keys->has_bindings = 1;
-    UITree_OpKeysSet(tree, &tree->components[idx], keys);
+    UITree_OpKeysSet(tree, idx, keys);
     if( keys->has_bindings )
         UITreeNodeSet_Add(&tree->opkeys, idx);
     else
@@ -7628,10 +7598,9 @@ UITree_GetLayoutWidth(
     if( idx < 0 )
         return 0;
     UITree_EnsureLayoutFor(tree, idx);
-    struct UITreeElemPosition const* pos = &tree->components[idx].position;
-    if( pos->layout_resolved )
-        return pos->abs_w > 0 ? pos->abs_w : 0;
-    return pos->width > 0 ? pos->width : 0;
+    int w = 0;
+    UITree_LayoutGetBounds(tree, idx, NULL, NULL, &w, NULL);
+    return w > 0 ? w : 0;
 }
 
 int
@@ -7643,10 +7612,9 @@ UITree_GetLayoutHeight(
     if( idx < 0 )
         return 0;
     UITree_EnsureLayoutFor(tree, idx);
-    struct UITreeElemPosition const* pos = &tree->components[idx].position;
-    if( pos->layout_resolved )
-        return pos->abs_h > 0 ? pos->abs_h : 0;
-    return pos->height > 0 ? pos->height : 0;
+    int h = 0;
+    UITree_LayoutGetBounds(tree, idx, NULL, NULL, NULL, &h);
+    return h > 0 ? h : 0;
 }
 
 int
@@ -7656,20 +7624,20 @@ UITree_GetRelativeX(
 {
     int32_t idx;
     int32_t parent_idx;
-    struct UITreeComponent const* node;
+    int node;
 
     assert(tree);
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return 0;
     UITree_EnsureLayoutFor(tree, idx);
-    node = &tree->components[idx];
-    if( !node->position.layout_resolved )
-        return node->position.x;
-    parent_idx = node->parent;
+    node = idx;
+    if( !UITree_CompLayoutResolved(tree, node) )
+        return UITree_CompX(tree, node);
+    parent_idx = UITree_CompParent(tree, node);
     if( parent_idx < 0 || (uint32_t)parent_idx >= tree->component_count )
-        return node->position.abs_x;
-    return node->position.abs_x - tree->components[parent_idx].position.abs_x;
+        return UITree_CompAbsX(tree, node);
+    return UITree_CompAbsX(tree, node) - UITree_CompAbsX(tree, parent_idx);
 }
 
 int
@@ -7679,37 +7647,38 @@ UITree_GetRelativeY(
 {
     int32_t idx;
     int32_t parent_idx;
-    struct UITreeComponent const* node;
+    int node;
 
     assert(tree);
     idx = UITree_ResolveComponentTarget(tree, component_id, -1);
     if( idx < 0 )
         return 0;
     UITree_EnsureLayoutFor(tree, idx);
-    node = &tree->components[idx];
-    if( !node->position.layout_resolved )
-        return node->position.y;
-    parent_idx = node->parent;
+    node = idx;
+    if( !UITree_CompLayoutResolved(tree, node) )
+        return UITree_CompY(tree, node);
+    parent_idx = UITree_CompParent(tree, node);
     if( parent_idx < 0 || (uint32_t)parent_idx >= tree->component_count )
-        return node->position.abs_y;
-    return node->position.abs_y - tree->components[parent_idx].position.abs_y;
+        return UITree_CompAbsY(tree, node);
+    return UITree_CompAbsY(tree, node) - UITree_CompAbsY(tree, parent_idx);
 }
 
 bool
 UITree_ComponentVisibleById(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int hovered_component_id)
 {
-    assert(component);
-    if( component->native_hide || component->mount_hidden ) return false;
-    if( !(component->behavior.hide || component->mount_hidden) )
+    assert(component >= 0);
+    if( UITree_CompNativeHide(tree, component) || UITree_CompMountHidden(tree, component) ) return false;
+    if( !(UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component)) )
         return true;
     /* IF1 uses hide for hover-gated tooltip layers. IF3/CS2 explicit hiding
      * is not a tooltip mechanism and must not be undone by last frame's hover. */
-    if( component->if3 ) return false;
-    if( component->component_id < 0 )
+    if( UITree_CompIf3(tree, component) ) return false;
+    if( UITree_CompComponentId(tree, component) < 0 )
         return true;
-    return hovered_component_id == component->component_id;
+    return hovered_component_id == UITree_CompComponentId(tree, component);
 }
 
 bool
@@ -7724,30 +7693,32 @@ UITree_ComponentHoveredByIds(
 
 bool
 UITree_ComponentVisibleByHoverIds(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHoverIds const* hover_ids)
 {
-    assert(component && hover_ids);
-    return UITree_ComponentVisibleById(component, hover_ids->main_com_id) ||
-           UITree_ComponentVisibleById(component, hover_ids->side_com_id) ||
-           UITree_ComponentVisibleById(component, hover_ids->chat_com_id);
+    assert(component >= 0);
+    assert(hover_ids);
+    return UITree_ComponentVisibleById(tree, component, hover_ids->main_com_id) ||
+           UITree_ComponentVisibleById(tree, component, hover_ids->side_com_id) ||
+           UITree_ComponentVisibleById(tree, component, hover_ids->chat_com_id);
 }
 
 bool
-UITree_ComponentIsClickable(struct UITreeComponent const* component)
+UITree_ComponentIsClickable(struct UITree const* tree, int component)
 {
-    assert(component);
-    return component->behavior.button_type != 0 || component->behavior.client_code > 0;
+    assert(component >= 0);
+    return UITree_CompButtonType(tree, component) != 0 || UITree_CompClientCode(tree, component) > 0;
 }
 
 bool
 UITree_ComponentHasMenuOptions(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     struct UITreeMenuView view;
-    assert(component);
-    if( !component->menu_options )
+    assert(component >= 0);
+    if( !UITree_CompMenuOptions(tree, component) )
         return false;
     UITree_MenuOptionsView(tree, component, &view);
     for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
@@ -7998,15 +7969,16 @@ UITree_ReclaimInterfaceGroup(
     for( gi = 0; gi < gset->count; gi++ )
     {
         int32_t idx = gset->slots[gi];
-        struct UITreeComponent* c;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed || c->component_id < 0 )
+        int c;
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompComponentId(tree, c) < 0 )
             continue;
-        if( ((c->component_id >> 16) & 0xffff) != group_id )
+        if( ((UITree_CompComponentId(tree, c) >> 16) & 0xffff) != group_id )
             continue;
-        if( c->parent >= 0 &&
-            ((tree->components[c->parent].component_id >> 16) & 0xffff) == group_id )
+        if( UITree_CompParent(tree, c) >= 0 &&
+            ((UITree_CompComponentId(tree, UITree_CompParent(tree, c)) >> 16) & 0xffff) == group_id )
             continue;
         roots[root_n++] = idx;
     }
@@ -8014,11 +7986,10 @@ UITree_ReclaimInterfaceGroup(
     for( i = 0; i < root_n; i++ )
     {
         int32_t idx = roots[i];
-        struct UITreeComponent* c = &tree->components[idx];
-        if( c->freed )
+        if( UITree_CompFreed(tree, idx) )
             continue;
-        if( c->parent >= 0 )
-            UITree_UnlinkChild(tree, c->parent, idx);
+        if( UITree_CompParent(tree, idx) >= 0 )
+            UITree_UnlinkChild(tree, UITree_CompParent(tree, idx), idx);
         else
             UITree_UnlinkFromRootList(tree, idx);
         uitree_reclaim_subtree(tree, idx);
@@ -8036,13 +8007,13 @@ UITree_SetComponentDragActive(
     int active)
 {
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
 
-    struct UITreeComponent* com = &tree->components[idx];
     uint8_t const want = active ? 1 : 0;
-    if( com->drag_active == want )
+    if( UITree_CompDragActive(tree, idx) == want )
         return;
-    com->drag_active = want;
+    UITree_CompSetDragActive(tree, idx, want);
     if( want )
         tree->drag_active_nodes++;
     else
@@ -8081,7 +8052,7 @@ int
 UITree_ChildMountType(
     struct UITree const* tree,
     int container_uid,
-    struct UITreeComponent const* child)
+    int child)
 {
     int group;
     int i;
@@ -8089,8 +8060,8 @@ UITree_ChildMountType(
     assert(tree);
     if( container_uid < 0 )
         return -1;
-    assert(child);
-    group = (child->component_id >> 16) & 0xffff;
+    assert(child >= 0);
+    group = (UITree_CompComponentId(tree, child) >> 16) & 0xffff;
     for( i = 0; i < tree->interface_parent_count; i++ )
     {
         if( tree->interface_parents[i].container_uid == container_uid &&
@@ -8109,7 +8080,7 @@ UITree_ChildMountType(
 static int32_t
 uitree_toplevel_root(struct UITree const* tree)
 {
-    for( int32_t r = tree->root_index; r >= 0; r = tree->components[r].next_sibling )
+    for( int32_t r = tree->root_index; r >= 0; r = UITree_CompNextSibling(tree, r) )
         if( !uitree_root_is_unopened_group(tree, r) )
             return r;
     return tree->root_index;
@@ -8134,8 +8105,8 @@ UITree_RootIsDisplayable(
      * the gameframe. Displayable = the active gameframe (which is baked as several
      * roots sharing the toplevel group id), or a group actually placed into a
      * slot (InterfaceParent-mounted). */
-    toplevel_group = (tree->components[uitree_toplevel_root(tree)].component_id >> 16) & 0xffff;
-    group = (tree->components[root].component_id >> 16) & 0xffff;
+    toplevel_group = (UITree_CompComponentId(tree, uitree_toplevel_root(tree)) >> 16) & 0xffff;
+    group = (UITree_CompComponentId(tree, root) >> 16) & 0xffff;
     if( group <= 0 || group == toplevel_group )
         return 1;
     return UITree_InterfaceParentIsMountedGroup(tree, group);
@@ -8144,25 +8115,25 @@ UITree_RootIsDisplayable(
 int32_t
 UITree_ResolveDragRenderArea(
     struct UITree const* tree,
-    struct UITreeComponent const* src)
+    int src)
 {
     int32_t parent_idx;
 
     assert(tree);
-    assert(src);
-    if( src->drag_render_area_uid < 0 )
+    assert(src >= 0);
+    if( UITree_CompDragRenderAreaUid(tree, src) < 0 )
         return -1;
-    parent_idx = UITree_FindByComponentId(tree, src->drag_render_area_uid);
+    parent_idx = UITree_FindByComponentId(tree, UITree_CompDragRenderAreaUid(tree, src));
     if( parent_idx < 0 )
         return -1;
     /* cc_setdraggable(parentUid, childIndex): host normally resolves to the
      * child's uid at set time (child_index left -1). Lazy form still used by
      * tests / older stores: render area is parent.children[childIndex]
      * (scrollbar track = child 0), falling back to the parent if missing. */
-    if( src->drag_render_area_child_index >= 0 )
+    if( UITree_CompDragRenderAreaChildIndex(tree, src) >= 0 )
     {
         int32_t child = UITree_FindDynamicChildBySubid(
-            tree, parent_idx, src->drag_render_area_child_index);
+            tree, parent_idx, UITree_CompDragRenderAreaChildIndex(tree, src));
         if( child >= 0 )
             return child;
     }
@@ -8170,28 +8141,28 @@ UITree_ResolveDragRenderArea(
 }
 
 int
-UITree_ComponentIsDraggable(struct UITreeComponent const* c)
+UITree_ComponentIsDraggable(struct UITree const* tree, int c)
 {
-    assert(c);
-    if( UITree_ClickMaskDragDepth(c->behavior.click_mask) != 0 )
+    assert(c >= 0);
+    if( UITree_ClickMaskDragDepth(UITree_CompClickMask(tree, c)) != 0 )
         return 1;
-    if( c->drag_render_area_uid >= 0 )
+    if( UITree_CompDragRenderAreaUid(tree, c) >= 0 )
         return 1;
-    if( c->draggable )
+    if( UITree_CompDraggable(tree, c) )
         return 1;
-    if( UITree_Hooks(c)->on_drag.script_id > 0 )
+    if( UITree_Hooks(tree, c)->on_drag.script_id > 0 )
         return 1;
     return 0;
 }
 
 int
-UITree_ComponentIsDropTarget(struct UITreeComponent const* c)
+UITree_ComponentIsDropTarget(struct UITree const* tree, int c)
 {
     struct UITreeRuntimeHooks const* hooks;
-    assert(c);
-    if( (c->behavior.click_mask & UITREE_FLAG_DRAG_ON) != 0 )
+    assert(c >= 0);
+    if( (UITree_CompClickMask(tree, c) & UITREE_FLAG_DRAG_ON) != 0 )
         return 1;
-    hooks = UITree_Hooks(c);
+    hooks = UITree_Hooks(tree, c);
     if( hooks->on_drag.script_id > 0 )
         return 1;
     if( hooks->on_drag_complete.script_id > 0 )
@@ -8247,7 +8218,7 @@ uitree_node_or_ancestor_hidden_why(
     *out_flag = NULL;
     while( idx >= 0 && (uint32_t)idx < tree->component_count )
     {
-        group = (tree->components[idx].component_id >> 16) & 0xffff;
+        group = (UITree_CompComponentId(tree, idx) >> 16) & 0xffff;
 
         /* Walk the component's pack-local parents first. InterfaceParent
          * mounts are not represented by UITreeComponent::parent: the mounted
@@ -8265,13 +8236,13 @@ uitree_node_or_ancestor_hidden_why(
              * place -- a synthesised press -- so a plugin that covers a native
              * control can still ask about the control underneath.
              * @see UITree_NodeOrAncestorDisplayHiddenEx. */
-            struct UITreeComponent const* c = &tree->components[idx];
-            char const* flag = c->behavior.hide    ? "hide"
-                               : c->mount_hidden ? "mount_hidden"
+            int c = idx;
+            char const* flag = UITree_CompHide(tree, c)    ? "hide"
+                               : UITree_CompMountHidden(tree, c) ? "mount_hidden"
                                : !include_plugin_hidden ? NULL
-                               : (c->widget_hidden && !ignore_plugin_hidden) ? "widget_hidden"
-                               : c->screen_hidden ? "screen_hidden"
-                               : c->projection_hidden ? "projection_hidden"
+                               : (UITree_CompWidgetHidden(tree, c) && !ignore_plugin_hidden) ? "widget_hidden"
+                               : UITree_CompScreenHidden(tree, c) ? "screen_hidden"
+                               : UITree_CompProjectionHidden(tree, c) ? "projection_hidden"
                                                       : NULL;
             if( flag )
             {
@@ -8279,7 +8250,7 @@ uitree_node_or_ancestor_hidden_why(
                 *out_flag = flag;
                 return 1;
             }
-            idx = tree->components[idx].parent;
+            idx = UITree_CompParent(tree, idx);
         } while( idx >= 0 && (uint32_t)idx < tree->component_count );
 
         /* Continue at the container this interface group is mounted into.
@@ -8320,9 +8291,9 @@ uitree_preorder_depth(
     int32_t idx)
 {
     int depth = 0;
-    while( tree->components[idx].parent >= 0 )
+    while( UITree_CompParent(tree, idx) >= 0 )
     {
-        idx = tree->components[idx].parent;
+        idx = UITree_CompParent(tree, idx);
         assert((uint32_t)idx < tree->component_count);
         depth++;
         assert(depth < UITREE_PREORDER_DEPTH_MAX);
@@ -8349,28 +8320,28 @@ uitree_preorder_compare(
     a_deeper_by = da - db;
     while( da > db )
     {
-        a = tree->components[a].parent;
+        a = UITree_CompParent(tree, a);
         da--;
     }
     while( db > da )
     {
-        b = tree->components[b].parent;
+        b = UITree_CompParent(tree, b);
         db--;
     }
     /* One was the other's ancestor: the walk reaches the ancestor first, and
      * the ancestor is the shallower of the two. */
     if( a == b )
         return a_deeper_by > 0 ? 1 : -1;
-    while( tree->components[a].parent != tree->components[b].parent )
+    while( UITree_CompParent(tree, a) != UITree_CompParent(tree, b) )
     {
-        a = tree->components[a].parent;
-        b = tree->components[b].parent;
+        a = UITree_CompParent(tree, a);
+        b = UITree_CompParent(tree, b);
     }
     /* Siblings: the parent's child list, or the root list for two roots. */
-    sib = tree->components[a].parent >= 0
-              ? tree->components[tree->components[a].parent].first_child
+    sib = UITree_CompParent(tree, a) >= 0
+              ? UITree_CompFirstChild(tree, UITree_CompParent(tree, a))
               : tree->root_index;
-    for( ; sib >= 0; sib = tree->components[sib].next_sibling )
+    for( ; sib >= 0; sib = UITree_CompNextSibling(tree, sib) )
     {
         if( sib == a )
             return -1;
@@ -8501,7 +8472,7 @@ UITree_NodeTextHash(
     struct UITree const* tree,
     int32_t node_index)
 {
-    struct UITreeComponent const* c;
+    int c;
     uint64_t hash;
     unsigned char const* p;
 
@@ -8509,11 +8480,11 @@ UITree_NodeTextHash(
     assert(node_index >= 0);
     assert((uint32_t)node_index < tree->component_count);
 
-    c = &tree->components[node_index];
-    if( c->type != UIELEM_RS_TEXT )
+    c = node_index;
+    if( UITree_CompType(tree, c) != UIELEM_RS_TEXT )
         return 0;
     hash = UINT64_C(14695981039346656037);
-    p = (unsigned char const*)(c->u.rs_text.text ? c->u.rs_text.text : "");
+    p = (unsigned char const*)(UITree_CompRsText(tree, c)->text ? UITree_CompRsText(tree, c)->text : "");
     for( ; *p; ++p )
         hash = (hash ^ *p) * UINT64_C(1099511628211);
     return hash;
@@ -8527,15 +8498,16 @@ UITree_NodeTextHash(
 static int
 drop_target_accepts(
     struct UITreeHost const* host,
-    struct UITreeComponent const* c)
+    struct UITree const* tree,
+    int c)
 {
-    if( UITree_ComponentIsDropTarget(c) )
+    if( UITree_ComponentIsDropTarget(tree, c) )
         return 1;
     if( host )
     {
         struct UITreeHostRequest req = {
             .kind = UITREE_HOST_GET_IF_EVENTS,
-            .u.get_if_events.com_id = c->component_id,
+            .u.get_if_events.com_id = UITree_CompComponentId(tree, c),
         };
         if( (UITree_Host(host, &req) & UITREE_FLAG_DRAG_ON) != 0 )
             return 1;
@@ -8560,7 +8532,7 @@ drop_target_pick_in_subtree(
     int* best_depth,
     int depth)
 {
-    struct UITreeComponent const* c;
+    int c;
     int32_t child;
     int x, y, w, h;
     int hit;
@@ -8571,17 +8543,17 @@ drop_target_pick_in_subtree(
 
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    c = &tree->components[idx];
-    if( c->behavior.hide || c->mount_hidden || c->screen_hidden ||
-        (c->projection_hidden || c->widget_hidden) )
+    c = idx;
+    if( UITree_CompHide(tree, c) || UITree_CompMountHidden(tree, c) || UITree_CompScreenHidden(tree, c) ||
+        (UITree_CompProjectionHidden(tree, c) || UITree_CompWidgetHidden(tree, c)) )
         return 0;
-    if( c->component_id == exclude_component_id )
+    if( UITree_CompComponentId(tree, c) == exclude_component_id )
         return 0;
 
     if( clip && clip->clip_w > 0 && clip->clip_h > 0 && !UITree_PointInClip(px, py, clip) )
         return 0;
 
-    UITree_LayoutGetBounds(&c->position, &x, &y, &w, &h);
+    UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
     /* Drop targets are picked at DRAWN positions using the same effective,
      * clamped ancestor scroll as emit and hit-testing. */
     hit = UITree_PointInScrolledBounds(px, py, x, y, w, h, scroll_off_x, scroll_off_y);
@@ -8597,7 +8569,7 @@ drop_target_pick_in_subtree(
         struct UITreeScrollClip cc, cs;
         /* Collapsed clipping layer: nothing under it is drawn, so nothing under
          * it can be hit either (same rule as emit_walk_node). */
-        if( UITree_LayerCullsChildren(c, w, h) )
+        if( UITree_LayerCullsChildren(tree, c, w, h) )
             return 0;
         enum UITreeChildClip const rule = UITree_LayerChildClip(
             tree, c, clip, surface, x - scroll_off_x, y - scroll_off_y, w, h, &cc, &cs);
@@ -8609,14 +8581,14 @@ drop_target_pick_in_subtree(
             child_surface = cs;
         }
     }
-    if( c->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, c) == UIELEM_RS_LAYER )
     {
         int effective_scroll_x;
         int effective_scroll_y;
-        UITree_ScrollGetClamped(c, &effective_scroll_x, &effective_scroll_y);
-        if( UITree_ScrollLayerNeedsHorizontal(c) )
+        UITree_ScrollGetClamped(tree, c, &effective_scroll_x, &effective_scroll_y);
+        if( UITree_ScrollLayerNeedsHorizontal(tree, c) )
             child_scroll_x += effective_scroll_x;
-        if( UITree_ScrollLayerNeedsVertical(c) )
+        if( UITree_ScrollLayerNeedsVertical(tree, c) )
             child_scroll_y += effective_scroll_y;
     }
 
@@ -8625,15 +8597,15 @@ drop_target_pick_in_subtree(
      * local scroll; InterfaceParent roots use the raw host origin. Keep the
      * existing drop-candidate semantics across a type-0 boundary: Java does
      * not clear its current dragged-on widget there. */
-    int const has_mounts = UITree_ContainerHasMounts(tree, c->component_id);
+    int const has_mounts = UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, c));
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
     {
-        for( child = c->first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( child = UITree_CompFirstChild(tree, c); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             int const is_mount =
                 has_mounts &&
-                UITree_ChildMountType(tree, c->component_id, &tree->components[child]) >= 0;
+                UITree_ChildMountType(tree, UITree_CompComponentId(tree, c), child) >= 0;
             if( is_mount != mount_sweep )
                 continue;
             drop_target_pick_in_subtree(
@@ -8654,11 +8626,11 @@ drop_target_pick_in_subtree(
         }
     }
 
-    if( hit && drop_target_accepts(host, c) &&
+    if( hit && drop_target_accepts(host, tree, c) &&
         depth >= *best_depth )
     {
         *best_depth = depth;
-        *best_id = c->component_id;
+        *best_id = UITree_CompComponentId(tree, c);
         *best_node = idx;
     }
     return *best_id >= 0;
@@ -8689,11 +8661,11 @@ UITree_FindDropTargetNodeHost(
     int best_id = -1;
     int best_depth = -1;
     assert(tree);
-    for( root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
-        if( tree->components[root].behavior.hide || tree->components[root].mount_hidden ||
-            tree->components[root].screen_hidden ||
-            (tree->components[root].projection_hidden || tree->components[root].widget_hidden) )
+        if( UITree_CompHide(tree, root) || UITree_CompMountHidden(tree, root) ||
+            UITree_CompScreenHidden(tree, root) ||
+            (UITree_CompProjectionHidden(tree, root) || UITree_CompWidgetHidden(tree, root)) )
             continue;
         drop_target_pick_in_subtree(
             tree,

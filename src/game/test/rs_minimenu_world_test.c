@@ -37,7 +37,7 @@ test_widget_target_priority_default(void)
     TEST_ASSERT(index >= 0, "widget target-priority fixture pushed");
     if( index >= 0 )
         TEST_ASSERT(
-            tree->components[index].target_priority == 4,
+            UITree_CompTargetPriority(tree, index) == 4,
             "rev239 widgets default target priority to op slot 4");
     UITree_Free(tree);
 }
@@ -251,7 +251,7 @@ test_if3_item_onop_and_target_rows_match_rev239(void)
     parent_index = UITree_Push(tree, -1, &parent);
     TEST_ASSERT(parent_index >= 0, "rev239 item parent pushed");
     if( parent_index >= 0 )
-        tree->components[parent_index].target_priority = 6;
+        UITree_CompSetTargetPriority(tree, parent_index, 6);
 
     child.type = UIELEM_CC_OBJ;
     child.component_id = 2;
@@ -268,7 +268,7 @@ test_if3_item_onop_and_target_rows_match_rev239(void)
         TEST_ASSERT(child_index >= 0, "rev239 item child pushed");
         if( child_index >= 0 )
         {
-            UITree_HookSet(&UITree_HooksMut(&tree->components[child_index])->on_op,
+            UITree_HookSet(&UITree_HooksMut(tree, child_index)->on_op,
                            123, NULL, 0, 0, NULL, 0);
         }
     }
@@ -359,16 +359,16 @@ test_if3_script_button_target_row_uses_declared_events(void)
         UITree_Free(tree);
         return;
     }
-    tree->components[child_index].if3 = 1;
+    UITree_CompSetIf3(tree, child_index, 1);
     /* What keeps a script-built node out of `rs_node_is_decorative_passthrough`
      * so the click collects it at all. A target verb ALONE should be enough —
      * the reference collects every widget under the cursor and lets
      * method12079 decide — and that predicate is the separate defect recorded
      * in editnav-arming-results.json. This fixture is about the row, so it
      * gives the node the op hook that gets it into the hit stack today. */
-    UITree_HooksMut(&tree->components[child_index])->on_op.script_id = 88;
+    UITree_HooksMut(tree, child_index)->on_op.script_id = 88;
     TEST_ASSERT(
-        tree->components[child_index].behavior.target_mask == 0,
+        UITree_CompTargetMask(tree, child_index) == 0,
         "a CC_CREATE child has no decoded target mask of its own");
 
     UITree_LayoutResolve(tree, 0, 0, 400, 400);
@@ -427,19 +427,19 @@ test_cc_settargetpriority_minus_one_is_the_default(void)
 
     TEST_ASSERT(
         UITree_ApplyTargetPriority(tree, spec.component_id, 7) &&
-            tree->components[index].target_priority == 6,
+            UITree_CompTargetPriority(tree, index) == 6,
         "1..32 stores value - 1");
     TEST_ASSERT(
         UITree_ApplyTargetPriority(tree, spec.component_id, -1) &&
-            tree->components[index].target_priority == 4,
+            UITree_CompTargetPriority(tree, index) == 4,
         "-1 resets the priority to the rev239 default of 4");
     TEST_ASSERT(
         !UITree_ApplyTargetPriority(tree, spec.component_id, 0) &&
-            tree->components[index].target_priority == 4,
+            UITree_CompTargetPriority(tree, index) == 4,
         "0 is ignored and leaves the stored priority alone");
     TEST_ASSERT(
         !UITree_ApplyTargetPriority(tree, spec.component_id, 33) &&
-            tree->components[index].target_priority == 4,
+            UITree_CompTargetPriority(tree, index) == 4,
         "a priority past 32 is ignored and leaves the stored priority alone");
     UITree_Free(tree);
 }
@@ -478,8 +478,8 @@ test_if3_target_row_after_reset_sits_at_slot_four(void)
         UITree_Free(tree);
         return;
     }
-    tree->components[index].if3 = 1;
-    UITree_HooksMut(&tree->components[index])->on_op.script_id = 77;
+    UITree_CompSetIf3(tree, index, 1);
+    UITree_HooksMut(tree, index)->on_op.script_id = 77;
     TEST_ASSERT(
         UITree_ApplyTargetPriority(tree, spec.component_id, -1),
         "the reset applies to the fixture");
@@ -1760,7 +1760,7 @@ static void test_checked_widget_native_actions(void)
         if( if3 ) UITree_StringSetC(&spec.menu_options.ops[1], "Activate");
         else UITree_StringSetC(&spec.menu_options.option, "Activate");
         int node=UITree_Push(tree,-1,&spec);
-        tree->components[node].if3=if3;
+        UITree_CompSetIf3(tree, node, if3);
         UITree_LayoutResolve(tree,0,0,200,100);
         struct TestEvents events={101,1<<2};
         struct RS_MinimenuBuildCtx ctx={.tree=tree,.events_for_component=test_events_for_component,.events_user=&events};

@@ -96,24 +96,23 @@ RS_UISlots_InitFromTree(
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
 
-        if( c->type == UIELEM_BUILTIN_SIDEBAR )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_SIDEBAR )
         {
-            int tabno = c->u.sidebar.tabno;
+            int tabno = UITree_CompSidebar(tree, i)->tabno;
             if( tabno < 0 || tabno >= RS_UI_SLOTS_TAB_MAX )
                 continue;
             slots->side_overlay_id[tabno] =
-                c->u.sidebar.componentno >= 0 ? c->u.sidebar.componentno : -1;
+                UITree_CompSidebar(tree, i)->componentno >= 0 ? UITree_CompSidebar(tree, i)->componentno : -1;
             slots->side_owner_index[tabno] = (int32_t)i;
-            if( c->u.sidebar.selected )
+            if( UITree_CompSidebar(tree, i)->selected )
                 slots->side_tab = tabno;
             continue;
         }
 
-        switch( (enum UITreeSlotTag)c->slot_tag )
+        switch( (enum UITreeSlotTag)UITree_CompSlotTag(tree, i) )
         {
         case UITREE_SLOT_MAIN_MODAL:
             slots->main_modal_index = (int32_t)i;
@@ -244,7 +243,7 @@ RS_UISlots_TabGiven(struct App* app, int tabno)
      * Walking up would read either as "the player has not got this tab" and
      * blank thirteen icons out of fourteen.
      */
-    return app->tree->components[node].behavior.hide ? 0 : 1;
+    return UITree_CompHide(app->tree, node) ? 0 : 1;
 }
 
 /* Wrapper protothread: run the mount, then relayout + CS1 re-request over
@@ -286,7 +285,7 @@ slot_owner_now(
     else if( tag == UITREE_SLOT_CHAT )
         idx = app->slots.chat_index;
     if( idx < 0 || !app->tree || (uint32_t)idx >= app->tree->component_count ||
-        app->tree->components[idx].freed )
+        UITree_CompFreed(app->tree, idx) )
         return -1;
     return idx;
 }
@@ -366,9 +365,8 @@ slot_mount(
     assert(app->tree);
     assert((uint32_t)owner_index < app->tree->component_count);
     {
-        struct UITreeComponent const* owner = &app->tree->components[owner_index];
-        task->owner_tab = owner->type == UIELEM_BUILTIN_SIDEBAR ? owner->u.sidebar.tabno : -1;
-        task->owner_tag = (int)owner->slot_tag;
+        task->owner_tab = UITree_CompType(app->tree, owner_index) == UIELEM_BUILTIN_SIDEBAR ? UITree_CompSidebar(app->tree, owner_index)->tabno : -1;
+        task->owner_tag = (int)UITree_CompSlotTag(app->tree, owner_index);
     }
     task->iface_id = iface_id;
     PT_INIT(&task->pt);

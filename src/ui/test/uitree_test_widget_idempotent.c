@@ -55,7 +55,7 @@ scene_open(struct IdemScene* s)
     s->rect = UITree_TestPushXy(s->tree, s->root, UIELEM_RS_RECT, (792 << 16) | 1, 10, 10, 50, 50);
     s->sprite = UITree_TestPushXy(s->tree, s->root, UIELEM_BUILTIN_SPRITE, (792 << 16) | 2, 100, 10, 32, 32);
     s->target = UITree_TestPushXy(s->tree, s->root, UIELEM_RS_RECT, (792 << 16) | 3, 200, 10, 50, 50);
-    s->tree->components[s->sprite].u.sprite.scene_id = SPRITE_NATIVE_ART;
+    UITree_CompSpriteMut(s->tree, s->sprite)->scene_id = SPRITE_NATIVE_ART;
 }
 
 static void
@@ -113,9 +113,9 @@ assert_quiet(struct IdemScene* s, struct Quiet const* before, int32_t node, char
     snprintf(msg, sizeof(msg), "%s: the layout resolve sequence does not move", what);
     TEST_ASSERT(s->tree->layout_resolve_seq == before->layout_resolve_seq, msg);
     snprintf(msg, sizeof(msg), "%s: the node keeps its resolved box", what);
-    TEST_ASSERT(s->tree->components[node].position.layout_resolved != 0, msg);
+    TEST_ASSERT(UITree_CompLayoutResolved(s->tree, node) != 0, msg);
     snprintf(msg, sizeof(msg), "%s: the node is not marked for emit", what);
-    TEST_ASSERT(!UITree_NodeNeedsEmit(&s->tree->components[node]), msg);
+    TEST_ASSERT(!UITree_NodeNeedsEmit(s->tree, node), msg);
     snprintf(msg, sizeof(msg), "%s: the retained-emit gate still retains", what);
     TEST_ASSERT(
         UITree_EmitRetainGateQuiet(s->tree, &s->host, &s->buffer, -1, &s->gate), msg);
@@ -130,13 +130,13 @@ assert_wrote(struct IdemScene* s, struct Quiet const* before, int32_t node, char
     snprintf(msg, sizeof(msg), "%s: the edit serial ticks", what);
     TEST_ASSERT(UITree_WidgetEditSerial() > before->serial, msg);
     snprintf(msg, sizeof(msg), "%s: the node is marked for emit", what);
-    TEST_ASSERT(UITree_NodeNeedsEmit(&s->tree->components[node]), msg);
+    TEST_ASSERT(UITree_NodeNeedsEmit(s->tree, node), msg);
 }
 
 static void
 effective_box(struct IdemScene const* s, int32_t node, int* x, int* y, int* w, int* h)
 {
-    struct UITreeElemPosition pos = s->tree->components[node].position;
+    struct UITreeElemPosition pos = *UITree_CompPosition(s->tree, node);
     UITree_WidgetPositionOverride(s->tree, node, &pos);
     *x = pos.x; *y = pos.y; *w = pos.width; *h = pos.height;
 }
@@ -193,7 +193,7 @@ test_idempotent_geometry(struct IdemScene* s)
     TEST_ASSERT(UITree_WidgetSetPosition(s->tree, r, OWNER_A, 41, 50), "a moved position applies");
     assert_wrote(s, &q, s->rect, "a changed position");
     TEST_ASSERT(s->tree->layout_stale, "a changed position invalidates layout");
-    TEST_ASSERT(!s->tree->components[s->rect].position.layout_resolved, "a changed position unresolves the node");
+    TEST_ASSERT(!UITree_CompLayoutResolved(s->tree, s->rect), "a changed position unresolves the node");
     settle(s);
     q = quiet_capture(s);
     TEST_ASSERT(UITree_WidgetSetSize(s->tree, r, OWNER_A, 65, 24), "a changed size applies");
@@ -244,32 +244,32 @@ test_idempotent_hidden(struct IdemScene* s)
 
     TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, true), "owner A hides the rect");
     settle(s);
-    TEST_ASSERT(s->tree->components[s->rect].widget_hidden, "the rect is hidden");
+    TEST_ASSERT(UITree_CompWidgetHidden(s->tree, s->rect), "the rect is hidden");
 
     /* (a) -- eight identical hidden writes, the measured steady frame. */
     q = quiet_capture(s);
     for( int i = 0; i < 8; ++i )
         TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, true), "an identical hide still reports success");
     assert_quiet(s, &q, s->rect, "eight identical hidden writes by the winner");
-    TEST_ASSERT(s->tree->components[s->rect].widget_hidden, "the rect is still hidden");
+    TEST_ASSERT(UITree_CompWidgetHidden(s->tree, s->rect), "the rect is still hidden");
 
     /* (b) */
     q = quiet_capture(s);
     TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, false), "unhiding applies");
     assert_wrote(s, &q, s->rect, "a changed hidden value");
     TEST_ASSERT(s->tree->dirty_gen != q.dirty_gen, "a visibility change is a reachability change");
-    TEST_ASSERT(!s->tree->components[s->rect].widget_hidden, "the rect is shown");
+    TEST_ASSERT(!UITree_CompWidgetHidden(s->tree, s->rect), "the rect is shown");
     settle(s);
 
     /* (c) */
     TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, true), "owner A hides");
     TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_B, false), "owner B shows");
     settle(s);
-    TEST_ASSERT(!s->tree->components[s->rect].widget_hidden, "the later writer decides visibility");
+    TEST_ASSERT(!UITree_CompWidgetHidden(s->tree, s->rect), "the later writer decides visibility");
     q = quiet_capture(s);
     TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, true), "owner A re-asserts hidden");
     assert_wrote(s, &q, s->rect, "an identical hide by a losing owner");
-    TEST_ASSERT(s->tree->components[s->rect].widget_hidden, "re-asserting hidden takes the win back");
+    TEST_ASSERT(UITree_CompWidgetHidden(s->tree, s->rect), "re-asserting hidden takes the win back");
 
     /* (d) */
     settle(s);
@@ -279,7 +279,7 @@ test_idempotent_hidden(struct IdemScene* s)
         TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_B, false), "owner B restates shown");
         TEST_ASSERT(UITree_WidgetSetHidden(s->tree, r, OWNER_A, true), "owner A restates hidden");
         TEST_ASSERT(UITree_WidgetEditSerial() == before + 2, "alternating hidden owners each pay one serial");
-        TEST_ASSERT(s->tree->components[s->rect].widget_hidden, "owner A ends each round hidden");
+        TEST_ASSERT(UITree_CompWidgetHidden(s->tree, s->rect), "owner A ends each round hidden");
         settle(s);
     }
 
@@ -516,15 +516,15 @@ test_native_text_edits(struct IdemScene* s)
     TEST_ASSERT(UITree_WidgetSetNativeTextColor(s->tree, r, OWNER_A, 0x00ff00), "owner A edits the colour");
     t = emitted_text(s, text, &color);
     TEST_ASSERT(t && strcmp(t, "<col=00ff00>Native line") == 0 && color == 0x00ff00, "the edit is what draws");
-    TEST_ASSERT(strcmp(s->tree->components[text].u.rs_text.text, "Native line") == 0 &&
-                s->tree->components[text].u.rs_text.color == 0x112233, "the node's own text and colour are untouched");
+    TEST_ASSERT(strcmp(UITree_CompRsText(s->tree, text)->text, "Native line") == 0 &&
+                UITree_CompRsText(s->tree, text)->color == 0x112233, "the node's own text and colour are untouched");
 
     settle(s);
     {
         struct Quiet const before = quiet_capture(s);
         TEST_ASSERT(UITree_WidgetSetNativeText(s->tree, r, OWNER_A, "<col=00ff00>Native line"), "restated text");
         TEST_ASSERT(UITree_WidgetSetNativeTextColor(s->tree, r, OWNER_A, 0x00ff00), "restated colour");
-        TEST_ASSERT(UITree_WidgetEditSerial() == before.serial && !UITree_NodeNeedsEmit(&s->tree->components[text]),
+        TEST_ASSERT(UITree_WidgetEditSerial() == before.serial && !UITree_NodeNeedsEmit(s->tree, text),
                     "restating the winning native text edit writes nothing");
     }
 
@@ -558,10 +558,9 @@ test_native_text_edits(struct IdemScene* s)
     TEST_ASSERT(t && strcmp(t, "A new page") == 0 && color == 0x445566, "the game's write is what draws");
     UITree_WidgetResetOwner(s->tree, OWNER_A);
     {
-        struct UITreeComponent* c = &s->tree->components[text];
-        c->plugin_owner = OWNER_A;
+        UITree_CompSetPluginOwner(s->tree, text, OWNER_A);
         TEST_ASSERT(!UITree_WidgetSetNativeText(s->tree, r, OWNER_A, "x"), "an owned control takes no native text edit");
-        c->plugin_owner = 0;
+        UITree_CompSetPluginOwner(s->tree, text, 0);
     }
     TEST_ASSERT(!UITree_WidgetSetNativeText(s->tree, UITree_RefAt(s->tree, s->rect), OWNER_A, "x"),
                 "a non-text node takes no native text edit");
@@ -579,13 +578,12 @@ test_native_cell_edits(struct IdemScene* s)
 {
     int32_t const cell = UITree_TestPushXy(s->tree, s->root, UIELEM_RS_GRAPHIC, (792 << 16) | 12, 10, 140, 36, 32);
     struct UITreeNodeRef const r = UITree_RefAt(s->tree, cell);
-    struct UITreeComponent* c = &s->tree->components[cell];
     UITree_SetObjectAt(s->tree, cell, 995, 5000, 41, 0, 0);
     UITree_SetTransparencyAt(s->tree, cell, 0);
     UITree_SetHideAt(s->tree, cell, 1);
 
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 1931, 2, 42, -1), "owner A re-lays the cell");
-    TEST_ASSERT(c->item_id == 1931 && c->item_count == 2 && c->item_scene_id == 42,
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 1931 && UITree_CompItemCount(s->tree, cell) == 2 && UITree_CompItemSceneId(s->tree, cell) == 42,
                 "the edit is written through: the cell holds the plugin's obj");
     settle(s);
     {
@@ -594,45 +592,45 @@ test_native_cell_edits(struct IdemScene* s)
         assert_quiet(s, &before, cell, "restating the winning native obj edit");
     }
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_B, 1925, 1, 43, -1), "owner B re-lays after A");
-    TEST_ASSERT(c->item_id == 1925, "the newest owner's obj shows");
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 1925, "the newest owner's obj shows");
     TEST_ASSERT(UITree_WidgetReset(s->tree, r, OWNER_B), "owner B resets");
-    TEST_ASSERT(c->item_id == 1931 && c->item_scene_id == 42, "a reset shows the remaining owner's obj");
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 1931 && UITree_CompItemSceneId(s->tree, cell) == 42, "a reset shows the remaining owner's obj");
     TEST_ASSERT(UITree_WidgetSetNativeTransparency(s->tree, r, OWNER_A, 120), "owner A fades the cell");
     TEST_ASSERT(UITree_WidgetSetNativeHidden(s->tree, r, OWNER_A, false), "owner A shows a cell the game hid");
-    TEST_ASSERT(c->trans == 120 && c->behavior.hide == 0 && c->native_hide == 0, "both are written through");
+    TEST_ASSERT(UITree_CompTrans(s->tree, cell) == 120 && UITree_CompHide(s->tree, cell) == 0 && UITree_CompNativeHide(s->tree, cell) == 0, "both are written through");
     UITree_WidgetResetOwner(s->tree, OWNER_A);
-    TEST_ASSERT(c->item_id == 995 && c->item_count == 5000 && c->item_scene_id == 41,
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 995 && UITree_CompItemCount(s->tree, cell) == 5000 && UITree_CompItemSceneId(s->tree, cell) == 41,
                 "teardown puts the game's obj back");
-    TEST_ASSERT(c->trans == 0 && c->behavior.hide == 1, "and its transparency and hide");
+    TEST_ASSERT(UITree_CompTrans(s->tree, cell) == 0 && UITree_CompHide(s->tree, cell) == 1, "and its transparency and hide");
 
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 1931, 2, 42, -1), "owner A re-lays again");
     TEST_ASSERT(UITree_WidgetSetNativeHidden(s->tree, r, OWNER_A, false), "and shows it");
     UITree_SetObjectAt(s->tree, cell, 590, 1, 44, 0, 0);
     UITree_SetHideAt(s->tree, cell, 1);
     UITree_WidgetResetOwner(s->tree, OWNER_A);
-    TEST_ASSERT(c->item_id == 590 && c->item_scene_id == 44 && c->behavior.hide == 1,
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 590 && UITree_CompItemSceneId(s->tree, cell) == 44 && UITree_CompHide(s->tree, cell) == 1,
                 "the game's own writes dropped the edits: a reset does not resurrect the old cell");
 
     /* The count rule rides the obj edit (setItemQuantityMode(ALWAYS) on a
      * re-laid bank cell): written through with it, the game's put back. */
-    TEST_ASSERT(c->item_num_mode == 0, "the game's cell numbers stacks only");
+    TEST_ASSERT(UITree_CompItemNumMode(s->tree, cell) == 0, "the game's cell numbers stacks only");
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 1931, 1, 42, 1), "re-lay with always-number");
-    TEST_ASSERT(c->item_num_mode == 1, "the edit's count rule is written through");
+    TEST_ASSERT(UITree_CompItemNumMode(s->tree, cell) == 1, "the edit's count rule is written through");
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 1931, 1, 42, -1), "the same obj, the game's rule");
-    TEST_ASSERT(c->item_num_mode == 0, "-1 draws with the game's own rule again");
+    TEST_ASSERT(UITree_CompItemNumMode(s->tree, cell) == 0, "-1 draws with the game's own rule again");
     TEST_ASSERT(UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 1931, 1, 42, 1), "always-number once more");
     UITree_WidgetResetOwner(s->tree, OWNER_A);
-    TEST_ASSERT(c->item_id == 590 && c->item_num_mode == 0, "teardown puts the game's obj and rule back");
+    TEST_ASSERT(UITree_CompItemId(s->tree, cell) == 590 && UITree_CompItemNumMode(s->tree, cell) == 0, "teardown puts the game's obj and rule back");
 
     {
         int32_t const text = UITree_TestPushXy(s->tree, s->root, UIELEM_RS_TEXT, (792 << 16) | 13, 10, 180, 36, 16);
         TEST_ASSERT(!UITree_WidgetSetNativeObject(s->tree, UITree_RefAt(s->tree, text), OWNER_A, 995, 1, 41, -1),
                     "only a graphic or objbox cell takes an obj re-lay");
     }
-    c->plugin_owner = OWNER_A;
+    UITree_CompSetPluginOwner(s->tree, cell, OWNER_A);
     TEST_ASSERT(!UITree_WidgetSetNativeObject(s->tree, r, OWNER_A, 995, 1, 41, -1), "an owned control takes no native re-lay");
     TEST_ASSERT(!UITree_WidgetSetNativeHidden(s->tree, r, OWNER_A, false), "nor a native hide");
-    c->plugin_owner = 0;
+    UITree_CompSetPluginOwner(s->tree, cell, 0);
 }
 
 /* The mount seam on_interface hangs off: a listener told every group mounted

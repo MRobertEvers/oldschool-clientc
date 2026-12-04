@@ -136,7 +136,7 @@ app_component_target_mask(
     int com_id)
 {
     int32_t idx;
-    struct UITreeComponent const* node;
+    int node;
     int mask;
 
     assert(app);
@@ -145,9 +145,9 @@ app_component_target_mask(
     idx = UITree_FindByComponentId(app->tree, com_id);
     if( idx < 0 )
         return 0;
-    node = &app->tree->components[idx];
-    mask = (int)node->behavior.target_mask;
-    if( node->if3 )
+    node = idx;
+    mask = (int)UITree_CompTargetMask(app->tree, node);
+    if( UITree_CompIf3(app->tree, node) )
         mask |= (int)((App_IfEventsGetEffective(app, com_id) >> TORIRS_TARGET_MASK_IF3_SHIFT) &
                       TORIRS_TARGET_MASK_IF3_BITS);
     return mask;

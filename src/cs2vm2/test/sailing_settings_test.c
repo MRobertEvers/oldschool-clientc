@@ -229,8 +229,8 @@ int main(void)
             {
                 int32_t idx = UITree_FindByComponentId(tree, PRIVACY_LABEL_COMPONENT);
                 assert(idx >= 0);
-                assert(tree->components[idx].u.rs_text.text);
-                assert(strcmp(tree->components[idx].u.rs_text.text, labels[choice]) == 0);
+                assert(UITree_CompRsText(tree, idx)->text);
+                assert(strcmp(UITree_CompRsText(tree, idx)->text, labels[choice]) == 0);
             }
         }
 

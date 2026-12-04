@@ -210,13 +210,13 @@ tree_with_dynamic_child(
     tree->components = calloc(2, sizeof(*tree->components));
     tree->component_count = 2;
 
-    tree->components[0].component_id = container_com_id;
-    tree->components[0].parent = -1;
+    UITree_CompSetComponentId(tree, 0, container_com_id);
+    UITree_CompSetParent(tree, 0, -1);
 
-    tree->components[1].component_id = child_com_id;
-    tree->components[1].parent = 0;
-    tree->components[1].dynamic = 1;
-    tree->components[1].dynamic_child_index = child_index;
+    UITree_CompSetComponentId(tree, 1, child_com_id);
+    UITree_CompSetParent(tree, 1, 0);
+    UITree_CompSetDynamic(tree, 1, 1);
+    UITree_CompSetDynamicChildIndex(tree, 1, child_index);
     return tree;
 }
 
@@ -274,7 +274,7 @@ test_a_dynamic_child_is_addressed_by_its_container(void)
 
     /* Nothing declared anywhere falls back to the widget's decoded mask. */
     UIIfEventTable_Clear(&table);
-    tree->components[0].behavior.click_mask = 0x21;
+    UITree_CompSetClickMask(tree, 0, 0x21);
     CHECK(
         UIIfEventTable_Effective(&table, tree, 216) == 0x21,
         "the decoded click mask was not the fallback");

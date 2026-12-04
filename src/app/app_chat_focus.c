@@ -39,7 +39,7 @@ app_chat_filters(struct App const* app)
 int32_t
 app_chat_node_index(struct App const* app)
 {
-    struct UITreeComponent const* node;
+    int node;
     int32_t idx;
 
     assert(app);
@@ -48,8 +48,8 @@ app_chat_node_index(struct App const* app)
     idx = app->slots.chat_index;
     if( idx < 0 || (uint32_t)idx >= app->tree->component_count )
         return -1;
-    node = &app->tree->components[idx];
-    if( node->freed || node->slot_tag != UITREE_SLOT_CHAT ||
+    node = idx;
+    if( UITree_CompFreed(app->tree, node) || UITree_CompSlotTag(app->tree, node) != UITREE_SLOT_CHAT ||
         UITree_NodeOrAncestorDisplayHidden(app->tree, idx) )
         return -1;
     return idx;
@@ -70,15 +70,15 @@ app_chat_region(
     int* out_height,
     int* out_font_id)
 {
-    struct UITreeComponent const* node;
+    int node;
     int32_t idx;
     int x = 0, y = 0, w = 0, h = 0;
 
     idx = app_chat_node_index(app);
     if( idx < 0 )
         return 0;
-    node = &app->tree->components[idx];
-    UITree_LayoutGetBounds(&node->position, &x, &y, &w, &h);
+    node = idx;
+    UITree_LayoutGetBounds(app->tree, node, &x, &y, &w, &h);
     if( out_x )
         *out_x = x;
     if( out_y )
@@ -86,7 +86,7 @@ app_chat_region(
     if( out_height )
         *out_height = h > 0 ? h : UI_CHATVIEW_NATIVE_HEIGHT;
     if( out_font_id )
-        *out_font_id = UITree_Chat(node)->font_id > 0 ? UITree_Chat(node)->font_id : 1;
+        *out_font_id = UITree_Chat(app->tree, node)->font_id > 0 ? UITree_Chat(app->tree, node)->font_id : 1;
     return 1;
 }
 
@@ -102,7 +102,7 @@ app_chat_prompt(struct App const* app)
     idx = app_chat_node_index(app);
     if( idx < 0 )
         return NULL;
-    return UITree_Chat(&app->tree->components[idx])->prompt;
+    return UITree_Chat(app->tree, idx)->prompt;
 }
 
 /* True when a canvas-space point lands inside the chat region's bounds. Used to
@@ -118,15 +118,15 @@ app_point_in_chat(
     int x,
     int y)
 {
-    struct UITreeComponent const* node;
+    int node;
     int32_t idx;
     int bx = 0, by = 0, bw = 0, bh = 0;
 
     idx = app_chat_node_index(app);
     if( idx < 0 )
         return 0;
-    node = &app->tree->components[idx];
-    UITree_LayoutGetBounds(&node->position, &bx, &by, &bw, &bh);
+    node = idx;
+    UITree_LayoutGetBounds(app->tree, node, &bx, &by, &bw, &bh);
     return x >= bx && x < bx + bw && y >= by && y < by + bh;
 }
 
@@ -422,8 +422,7 @@ app_chat_lock_text(
     struct App const* app,
     int32_t line)
 {
-    struct UITreeComponent const* node = &app->tree->components[line];
-    char const* text = node->type == UIELEM_RS_TEXT ? node->u.rs_text.text : node->data_text;
+    char const* text = UITree_CompType(app->tree, line) == UIELEM_RS_TEXT ? UITree_CompRsText(app->tree, line)->text : UITree_CompDataText(app->tree, line);
     return text ? text : "";
 }
 
@@ -481,7 +480,7 @@ app_chat_lock_keys(
         int bx = 0, by = 0, bw = 0, bh = 0;
         int const mx = input->curr.mouse_x;
         int const my = input->curr.mouse_y;
-        UITree_LayoutGetBounds(&app->tree->components[line].position, &bx, &by, &bw, &bh);
+        UITree_LayoutGetBounds(app->tree, line, &bx, &by, &bw, &bh);
         if( mx >= bx && mx < bx + bw && my >= by && my < by + bh )
             app_chat_lock_set_open(app, line, 1);
     }

@@ -257,7 +257,7 @@ Task_MountModelContinuation_Run(
             TORI_TELEM_LINE(QUEUE_CONTRACT,
                 "queue_contract: trace mounts: model %d bound onto 0x%08x at frame %ld\n",
                 self->model_id,
-                (unsigned)app->tree->components[idx].component_id,
+                (unsigned)UITree_CompComponentId(app->tree, idx),
                 g_torirs_frame_no);
     }
 
@@ -295,7 +295,7 @@ mount_model_key(
     struct UITree const* tree,
     int32_t idx)
 {
-    int const cid = tree->components[idx].component_id;
+    int const cid = UITree_CompComponentId(tree, idx);
 
     assert(cid >= 0);
     return RS_PendingKey_Component(cid, UITree_GroupCloseSerial(tree, (cid >> 16) & 0xffff));
@@ -321,7 +321,7 @@ mount_model_continuation(
     int added = 0;
     int n;
 
-    if( app->tree->components[idx].component_id < 0 )
+    if( UITree_CompComponentId(app->tree, idx) < 0 )
         return 0;
     n = InterfaceOpen_NodeModelWants(app->tree, app->provider, &app->bridge, idx, wants);
     for( int w = 0; w < n; w++ )
@@ -344,7 +344,7 @@ mount_model_continuation(
         strncpy(task->task.name, "MountModelContinuation", sizeof(task->task.name) - 1);
         task->app = app;
         task->ref = UITree_RefAt(app->tree, idx);
-        task->group = (app->tree->components[idx].component_id >> 16) & 0xffff;
+        task->group = (UITree_CompComponentId(app->tree, idx) >> 16) & 0xffff;
         task->close_serial = key.gen;
         task->want = wants[w].kind;
         task->model_id = wants[w].model_id;
@@ -354,7 +354,7 @@ mount_model_continuation(
         if( TaskRunner_ContractTrace() )
             TORI_TELEM_LINE(QUEUE_CONTRACT,
                 "queue_contract: trace mounts: 0x%08x waits for model %d at frame %ld\n",
-                (unsigned)app->tree->components[idx].component_id,
+                (unsigned)UITree_CompComponentId(app->tree, idx),
                 task->model_id,
                 g_torirs_frame_no);
     }
@@ -429,7 +429,7 @@ App_SlotVisualsCancel(
     {
         struct RS_PendingKey key;
 
-        if( app->tree->components[nodes[i]].component_id < 0 )
+        if( UITree_CompComponentId(app->tree, nodes[i]) < 0 )
             continue;
         key = mount_model_key(app->tree, nodes[i]);
         (void)RS_Pending_CancelKey(app->pending, APP_CONTINUATION_MOUNT_MODEL, key);

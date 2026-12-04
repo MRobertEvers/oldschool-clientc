@@ -87,7 +87,8 @@ struct UIInputResult
 
 bool
 UITree_PointInComponent(
-    struct UITreeElemPosition const* position,
+    struct UITree const* tree,
+    int node,
     int px,
     int py);
 
@@ -107,7 +108,7 @@ UITree_HitTest(
 bool
 UITree_ComponentIsPassThrough(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeHost const* host);
 
 int32_t

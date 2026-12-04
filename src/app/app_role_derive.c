@@ -71,13 +71,13 @@ role_derive_find_armed_continue(struct App const* app, int32_t parent)
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return -1;
 
-    for( int32_t child = tree->components[parent].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, parent); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
         int32_t found;
 
-        if( !tree->components[child].freed &&
-            (App_IfEventsGetEffective(app, tree->components[child].component_id) &
+        if( !UITree_CompFreed(tree, child) &&
+            (App_IfEventsGetEffective(app, UITree_CompComponentId(tree, child)) &
              RS_MINIMENU_EVENT_CLICK) )
             return child;
 

@@ -48,7 +48,7 @@ app_if_state_reapply(struct App* app)
             int32_t const idx = UITree_FindByComponentId(app->tree, app->if_hides.entries[i].com_id);
             bool ok;
             /* U4: an unhide resumes the hooks deferred while hidden. */
-            if( idx >= 0 && app->tree->components[idx].behavior.hide &&
+            if( idx >= 0 && UITree_CompHide(app->tree, idx) &&
                 !app->if_hides.entries[i].value )
                 app->host.widgets_loaded_dirty = 1;
             ok = UITree_ApplyHide(

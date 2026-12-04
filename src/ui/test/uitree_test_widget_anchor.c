@@ -33,11 +33,11 @@ static int emit_has_node(struct UITreeEmitBuffer const* buffer, int32_t node)
 static int32_t anchor_button(struct UITree* tree, int32_t parent, int id, int color, int x, int y, int w, int h)
 {
     int32_t node = UITree_TestPushXy(tree, parent, UIELEM_RS_RECT, id, x, y, w, h);
-    tree->components[node].if3 = 1;
-    tree->components[node].u.rs_rect.filled = 1;
-    tree->components[node].u.rs_rect.color = color;
-    UITree_HooksMut(&tree->components[node])->on_click.script_id = 42;
-    UITree_HooksMut(&tree->components[node])->on_mouse_over.script_id = 43;
+    UITree_CompSetIf3(tree, node, 1);
+    UITree_CompRsRectMut(tree, node)->filled = 1;
+    UITree_CompRsRectMut(tree, node)->color = color;
+    UITree_HooksMut(tree, node)->on_click.script_id = 42;
+    UITree_HooksMut(tree, node)->on_mouse_over.script_id = 43;
     return node;
 }
 

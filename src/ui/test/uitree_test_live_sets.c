@@ -10,11 +10,11 @@ ancestor_in_group(
 {
     while( idx >= 0 && (uint32_t)idx < tree->component_count )
     {
-        struct UITreeComponent const* c = &tree->components[idx];
-        if( !c->freed && c->component_id >= 0 &&
-            ((c->component_id >> 16) & 0xffff) == group_id )
+        int c = idx;
+        if( !UITree_CompFreed(tree, c) && UITree_CompComponentId(tree, c) >= 0 &&
+            ((UITree_CompComponentId(tree, c) >> 16) & 0xffff) == group_id )
             return 1;
-        idx = c->parent;
+        idx = UITree_CompParent(tree, c);
     }
     return 0;
 }
@@ -40,8 +40,8 @@ group_set_covers_node(
             int32_t child;
             if( cur == want )
                 return 1;
-            for( child = tree->components[cur].first_child; child >= 0;
-                 child = tree->components[child].next_sibling )
+            for( child = UITree_CompFirstChild(tree, cur); child >= 0;
+                 child = UITree_CompNextSibling(tree, child) )
             {
                 if( sp < (int)(sizeof(stack) / sizeof(stack[0])) )
                     stack[sp++] = child;
@@ -67,41 +67,40 @@ oracle_verify(struct UITree const* tree)
     uint32_t i;
     for( i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
         TEST_ASSERT(
-            set_has(&tree->models, (int32_t)i) == (c->type == UIELEM_RS_MODEL),
+            set_has(&tree->models, (int32_t)i) == (UITree_CompType(tree, i) == UIELEM_RS_MODEL),
             "models set");
         TEST_ASSERT(
-            set_has(&tree->scroll_layers, (int32_t)i) == (c->type == UIELEM_RS_LAYER),
+            set_has(&tree->scroll_layers, (int32_t)i) == (UITree_CompType(tree, i) == UIELEM_RS_LAYER),
             "scroll_layers set");
         TEST_ASSERT(
-            set_has(&tree->client_code, (int32_t)i) == (c->behavior.client_code > 0),
+            set_has(&tree->client_code, (int32_t)i) == (UITree_CompClientCode(tree, i) > 0),
             "client_code set");
         TEST_ASSERT(
             set_has(&tree->timer_hooks, (int32_t)i) ==
-                (c->runtime_hooks && c->runtime_hooks->on_timer.script_id > 0),
+                (UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_timer.script_id > 0),
             "timer_hooks set");
         TEST_ASSERT(
             set_has(&tree->resize_hooks, (int32_t)i) ==
-                (c->runtime_hooks && c->runtime_hooks->on_resize.script_id > 0),
+                (UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_resize.script_id > 0),
             "resize_hooks set");
         TEST_ASSERT(
-            set_has(&tree->opkeys, (int32_t)i) == (UITree_OpKeysBound(tree, c) ? 1 : 0),
+            set_has(&tree->opkeys, (int32_t)i) == (UITree_OpKeysBound(tree, i) ? 1 : 0),
             "opkeys set");
-        if( c->component_id >= 0 )
+        if( UITree_CompComponentId(tree, i) >= 0 )
         {
-            int group = (c->component_id >> 16) & 0xffff;
+            int group = (UITree_CompComponentId(tree, i) >> 16) & 0xffff;
             struct UITreeNodeSet const* gset = UITree_GroupNodes(tree, group);
             TEST_ASSERT(gset != NULL, "group bucket exists");
             TEST_ASSERT(
                 gset && set_has(gset, (int32_t)i),
                 "group set contains own-id node");
         }
-        if( c->type == UIELEM_BUILTIN_WORLD )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLD )
             TEST_ASSERT(tree->world_index == (int32_t)i, "world singleton");
-        if( c->type == UIELEM_BUILTIN_WORLDMAP )
+        if( UITree_CompType(tree, i) == UIELEM_BUILTIN_WORLDMAP )
             TEST_ASSERT(tree->worldmap_index == (int32_t)i, "worldmap singleton");
     }
 }
@@ -200,7 +199,7 @@ test_live_node_sets(void)
             {
                 int chars[1] = { 'a' };
                 int codes[1] = { 1 };
-                (void)UITree_ApplyOpKey(tree, tree->components[idx].component_id, 1, chars, codes, 1);
+                (void)UITree_ApplyOpKey(tree, UITree_CompComponentId(tree, idx), 1, chars, codes, 1);
             }
         }
         else if( action == 2 )
@@ -209,7 +208,7 @@ test_live_node_sets(void)
             if( idx >= 0 )
             {
                 struct UITreeRuntimeHooks* hooks =
-                    UITree_HooksMut(&tree->components[idx]);
+                    UITree_HooksMut(tree, idx);
                 hooks->on_timer.script_id = 42;
                 hooks->on_resize.script_id = 43;
                 UITree_SyncHookMembership(tree, idx);
@@ -227,7 +226,7 @@ test_live_node_sets(void)
         oracle_verify(tree);
     }
 
-    TEST_ASSERT(!tree->components[root].freed, "root survives deleteall");
+    TEST_ASSERT(!UITree_CompFreed(tree, root), "root survives deleteall");
     TEST_ASSERT(tree->world_index == world, "world singleton survives");
 
     UITree_Clear(tree);
@@ -298,7 +297,7 @@ test_timer_preorder(void)
         int32_t leaf;
         for( int k = 0; k < 3; k++ )
         {
-            UITree_HooksMut(&tree->components[armed[k]])->on_timer.script_id = 42;
+            UITree_HooksMut(tree, armed[k])->on_timer.script_id = 42;
             UITree_SyncHookMembership(tree, armed[k]);
         }
         n = UITree_TimerWalkOrder(tree, &walk);
@@ -334,7 +333,7 @@ test_timer_preorder(void)
             "a moved subtree carries its timers");
 
         /* Clearing one drops it from the order. */
-        UITree_HooksMut(&tree->components[tooltip])->on_timer.script_id = 0;
+        UITree_HooksMut(tree, tooltip)->on_timer.script_id = 0;
         UITree_SyncHookMembership(tree, tooltip);
         n = UITree_TimerWalkOrder(tree, &walk);
         TEST_ASSERT(n == 2 && walk[0] == gameframe && walk[1] == mouseover, "cleared timer gone");

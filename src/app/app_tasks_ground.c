@@ -548,7 +548,7 @@ static int
 widget_icon_apply(struct Task_WidgetIconContinuation* self)
 {
     struct App* app = self->app;
-    struct UITreeComponent const* cell;
+    int cell;
     int32_t idx;
     int scene_id;
 
@@ -559,10 +559,10 @@ widget_icon_apply(struct Task_WidgetIconContinuation* self)
     idx = UITree_FindByComponentId(app->tree, self->component_id);
     if( idx < 0 )
         return 1;
-    cell = &app->tree->components[idx];
-    if( cell->item_id != self->obj_id || cell->item_count != self->count )
+    cell = idx;
+    if( UITree_CompItemId(app->tree, cell) != self->obj_id || UITree_CompItemCount(app->tree, cell) != self->count )
         return 1;
-    if( cell->item_scene_id > 0 )
+    if( UITree_CompItemSceneId(app->tree, cell) > 0 )
         return 1;
 
     scene_id = UITreeSceneBridge_EnsureObjIcon(&app->bridge, self->obj_id, self->count);
@@ -575,7 +575,7 @@ widget_icon_apply(struct Task_WidgetIconContinuation* self)
             self->count,
             scene_id,
             0,
-            cell->item_num_mode);
+            UITree_CompItemNumMode(app->tree, cell));
         RS_Continuation_ProfApplied(&self->cont, App_ContinuationCycle(app));
         UITree_HostInputsChanged(&app->ui_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_ASSETS));
         RedrawRequest_Raise(&app->redraw_request);

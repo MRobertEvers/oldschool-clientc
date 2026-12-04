@@ -19,7 +19,7 @@
 static void
 bake_runtime_hook_from_torirs(
     struct UITree* tree,
-    struct UITreeComponent* node,
+    int node,
     int component_id,
     size_t slot_off,
     struct ToriRS_ScriptHook const* src)
@@ -33,7 +33,7 @@ bake_runtime_hook_from_torirs(
     int i;
 
     assert(tree);
-    assert(node);
+    assert(node >= 0);
     if( !src || src->argc <= 0 )
         return;
 
@@ -83,19 +83,17 @@ UITree_BakePackRuntimeHooks(
     {
         struct ToriRS_Component const* src = &pack->components[i];
         int32_t idx = UITree_FindByComponentId(tree, src->id);
-        struct UITreeComponent* node;
 
         if( idx < 0 )
             continue;
 #define BAKE_HOOK(member, kind)                        \
     bake_runtime_hook_from_torirs(                     \
         tree,                                          \
-        node,                                          \
+        idx,                                           \
         src->id,                                       \
         offsetof(struct UITreeRuntimeHooks, member),   \
         ToriRS_ComponentHookPeek(src, (kind)))
 
-        node = &tree->components[idx];
         BAKE_HOOK(on_click, TORIRS_COMPONENT_HOOK_CLICK);
         BAKE_HOOK(on_op, TORIRS_COMPONENT_HOOK_OP);
         BAKE_HOOK(on_mouse_over, TORIRS_COMPONENT_HOOK_MOUSE_OVER);
@@ -285,7 +283,8 @@ pack_get_component(
     int index)
 {
     struct pack_adapter_ctx* ctx = (struct pack_adapter_ctx*)ud;
-    assert(index >= 0 && index < ctx->pack->component_count);
+    assert(index >= 0);
+    assert(index < ctx->pack->component_count);
     UITree_FillBuildFromToriRS(&ctx->build_cache[index], &ctx->pack->components[index]);
     return &ctx->build_cache[index];
 }

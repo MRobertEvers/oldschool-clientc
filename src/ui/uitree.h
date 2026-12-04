@@ -1230,54 +1230,42 @@ extern struct UITreeLoginInputConfig const uitree_login_input_none;
 
 /** The component's chrome block, or the "none" block. Never NULL. */
 struct UITreeChatConfig const*
-UITree_Chat(struct UITreeComponent const* c);
+UITree_Chat(struct UITree const* tree, int c);
 struct UITreeDebugOverlayConfig const*
-UITree_DebugOverlay(struct UITreeComponent const* c);
+UITree_DebugOverlay(struct UITree const* tree, int c);
 struct UITreeChatButtonConfig const*
-UITree_ChatButton(struct UITreeComponent const* c);
+UITree_ChatButton(struct UITree const* tree, int c);
 struct UITreeLoginInputConfig const*
-UITree_LoginInput(struct UITreeComponent const* c);
+UITree_LoginInput(struct UITree const* tree, int c);
 
 /** The component's chrome block, allocating it on first use. */
 struct UITreeChatConfig*
-UITree_ChatMut(struct UITreeComponent* c);
+UITree_ChatMut(struct UITree* tree, int c);
 struct UITreeDebugOverlayConfig*
-UITree_DebugOverlayMut(struct UITreeComponent* c);
+UITree_DebugOverlayMut(struct UITree* tree, int c);
 struct UITreeChatButtonConfig*
-UITree_ChatButtonMut(struct UITreeComponent* c);
+UITree_ChatButtonMut(struct UITree* tree, int c);
 struct UITreeLoginInputConfig*
-UITree_LoginInputMut(struct UITreeComponent* c);
+UITree_LoginInputMut(struct UITree* tree, int c);
 
 /** The component's per-slot data, or the "none" block. Never NULL. */
 struct UITreeInvSlots const*
-UITree_InvSlots(struct UITreeComponent const* c);
+UITree_InvSlots(struct UITree const* tree, int c);
 
 /** The component's per-slot data, allocating it on first use. */
 struct UITreeInvSlots*
-UITree_InvSlotsMut(struct UITreeComponent* c);
-
-/**
- * A component's hook block for reading. Never NULL, so a caller may take the
- * address of any slot: an unregistered hook reads as script_id 0, which is what
- * "no hook" means on every dispatch path already.
- */
-static inline struct UITreeRuntimeHooks const*
-UITree_Hooks(struct UITreeComponent const* c)
-{
-    assert(c);
-    return c->runtime_hooks ? c->runtime_hooks : &uitree_hooks_none;
-}
+UITree_InvSlotsMut(struct UITree* tree, int c);
 
 /**
  * A component's hook block for writing, allocated zeroed on first use.
  * NULL only if the allocation failed.
  */
 struct UITreeRuntimeHooks*
-UITree_HooksMut(struct UITreeComponent* c);
+UITree_HooksMut(struct UITree* tree, int c);
 
 /** Release the block (component reclaim / tree free). */
 void
-UITree_HooksFree(struct UITreeComponent* c);
+UITree_HooksFree(struct UITree* tree, int c);
 
 struct UITree;
 
@@ -1286,13 +1274,13 @@ struct UITree;
 struct UITreeRuntimeHooks*
 UITree_HooksMutIn(
     struct UITree* tree,
-    struct UITreeComponent* c);
+    int c);
 
 /** Release the block into `tree`'s pool; its handlers' arguments are freed. */
 void
 UITree_HooksReleaseTo(
     struct UITree* tree,
-    struct UITreeComponent* c);
+    int c);
 
 
 /**
@@ -1861,6 +1849,18 @@ struct UITree
 /* Node field accessors: UITree_Comp<Field>(tree, node). */
 #include "ui/uitree_comp.h"
 
+/**
+ * A component's hook block for reading. Never NULL, so a caller may take the
+ * address of any slot: an unregistered hook reads as script_id 0, which is what
+ * "no hook" means on every dispatch path already.
+ */
+static inline struct UITreeRuntimeHooks const*
+UITree_Hooks(struct UITree const* tree, int c)
+{
+    assert(c >= 0);
+    return UITree_CompRuntimeHooks(tree, c) ? UITree_CompRuntimeHooks(tree, c) : &uitree_hooks_none;
+}
+
 struct UITreeNodeSpec
 {
     /* Internal initialization boundary for anonymous plugin-owned children. */
@@ -2313,7 +2313,7 @@ UITree_ClearNodeDirty(
 
 /** True if node should emit this frame: is_dirty || always_dirty. */
 bool
-UITree_NodeNeedsEmit(struct UITreeComponent const* component);
+UITree_NodeNeedsEmit(struct UITree const* tree, int component);
 
 /** Force dirty on types that redraw every frame (world/minimap/compass/cross/minimenu). */
 void
@@ -2551,7 +2551,7 @@ struct UITreeHost;
 
 /** Is this node an editable field? @see `rs_text.input`. */
 int
-UITree_IsInputNode(struct UITreeComponent const* c);
+UITree_IsInputNode(struct UITree const* tree, int c);
 
 /** Capture/resolve a live identity. Zero references and references from another
  * tree, deleted slots, or recycled slots resolve to -1. */
@@ -3050,7 +3050,7 @@ UITree_ApplyModelRotateSpeed(
 /** Set a MODEL widget's animation sequence (reference IF_SETANIM / modelAnim);
  * -1 clears it. Restarts playback only when the sequence actually changes —
  * re-applying the one already running must not reset the frame counters. */
-struct UITreeModelRenderCache* UITree_ModelRenderCacheMut(struct UITreeComponent* component);
+struct UITreeModelRenderCache* UITree_ModelRenderCacheMut(struct UITree* tree, int component);
 bool UITree_SetModelAnimationAt(struct UITree* tree, int32_t idx, int sequence,
                                 int frame, int cycle, int hold);
 bool UITree_SetModelAnimationCursorAt(struct UITree* tree, int32_t idx, int frame, int cycle);
@@ -3213,7 +3213,8 @@ UITree_GetRelativeY(
 /** Client.ts hide: only hide nodes are gated on hover id match. */
 bool
 UITree_ComponentVisibleById(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int hovered_component_id);
 
 /**
@@ -3225,11 +3226,11 @@ UITree_ComponentVisibleById(
  * every walk would have entered and rejected on these same flags.
  */
 static inline bool
-UITree_ChildHiddenForWalks(struct UITreeComponent const* c)
+UITree_ChildHiddenForWalks(struct UITree const* tree, int c)
 {
-    return c->freed || c->screen_hidden || c->projection_hidden || c->widget_hidden ||
-           c->mount_hidden || c->native_hide ||
-           (c->behavior.hide && c->if3);
+    return UITree_CompFreed(tree, c) || UITree_CompScreenHidden(tree, c) || UITree_CompProjectionHidden(tree, c) || UITree_CompWidgetHidden(tree, c) ||
+           UITree_CompMountHidden(tree, c) || UITree_CompNativeHide(tree, c) ||
+           (UITree_CompHide(tree, c) && UITree_CompIf3(tree, c));
 }
 
 /**
@@ -3248,16 +3249,17 @@ UITree_ComponentHoveredByIds(
 
 bool
 UITree_ComponentVisibleByHoverIds(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHoverIds const* hover_ids);
 
 bool
-UITree_ComponentIsClickable(struct UITreeComponent const* component);
+UITree_ComponentIsClickable(struct UITree const* tree, int component);
 
 bool
 UITree_ComponentHasMenuOptions(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 bool
 UITree_TypeIsAlwaysDirtyFrame(enum UITreeComponentType type);
@@ -3337,7 +3339,7 @@ int
 UITree_ChildMountType(
     struct UITree const* tree,
     int container_uid,
-    struct UITreeComponent const* child);
+    int child);
 
 /** 1 if anything is mounted on this container at all.
  *
@@ -3407,15 +3409,15 @@ UITree_ClickMaskDragDepth(int32_t click_mask)
 int32_t
 UITree_ResolveDragRenderArea(
     struct UITree const* tree,
-    struct UITreeComponent const* src);
+    int src);
 
 /** True if widget can start a drag (TS isWidgetDraggable). */
 int
-UITree_ComponentIsDraggable(struct UITreeComponent const* c);
+UITree_ComponentIsDraggable(struct UITree const* tree, int c);
 
 /** True if node is a valid drop target (FLAG_DRAG_ON or drag/op handlers). */
 int
-UITree_ComponentIsDropTarget(struct UITreeComponent const* c);
+UITree_ComponentIsDropTarget(struct UITree const* tree, int c);
 
 /**
  * Hit-test for drop under (px,py), excluding exclude_component_id.

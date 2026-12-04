@@ -345,7 +345,7 @@ test_role_cc_type_filter(void)
      * agree for neither value here, which is the point. */
     wrong_type = UITree_CcCreate(tree, parent, parent_uid, 3 /* TORIRS_COMPONENT_RECT */, 4);
     TEST_ASSERT(wrong_type >= 0, "cc_create sub 4 as a rect");
-    TEST_ASSERT(tree->components[wrong_type].type == UIELEM_RS_RECT, "cc_create built a rect");
+    TEST_ASSERT(UITree_CompType(tree, wrong_type) == UIELEM_RS_RECT, "cc_create built a rect");
     TEST_ASSERT(
         UITree_RoleNode(tree, &table, role) < 0,
         "a type filter refuses a sub id built as the wrong type");
@@ -357,7 +357,7 @@ test_role_cc_type_filter(void)
     UITree_CcDeleteAll(tree, parent);
     right_type = UITree_CcCreate(tree, parent, parent_uid, 4 /* TORIRS_COMPONENT_TEXT */, 4);
     TEST_ASSERT(right_type >= 0, "cc_create sub 4 as text");
-    TEST_ASSERT(tree->components[right_type].type == UIELEM_RS_TEXT, "cc_create built text");
+    TEST_ASSERT(UITree_CompType(tree, right_type) == UIELEM_RS_TEXT, "cc_create built text");
     TEST_ASSERT(
         UITree_RoleNode(tree, &table, role) == right_type,
         "the type filter accepts a sub id rebuilt as the stated type");
@@ -557,8 +557,8 @@ test_role_drawn_bounds_follow_scroll_and_drag(void)
     child = UITree_TestPushXy(
         tree, dragged, UIELEM_RS_RECT, (700 << 16) | 2, 7, 9, 10, 8);
     TEST_ASSERT(root >= 0 && dragged >= 0 && child >= 0, "drawn-bounds fixture");
-    tree->components[root].u.rs_layer.scroll_height = 200;
-    tree->components[root].scroll_y = 30;
+    UITree_CompRsLayerMut(tree, root)->scroll_height = 200;
+    UITree_CompSetScrollY(tree, root, 30);
     UITree_TestResolve(tree);
 
     TEST_ASSERT(
@@ -566,9 +566,9 @@ test_role_drawn_bounds_follow_scroll_and_drag(void)
             x == 22 && y == 49 && w == 10 && h == 8,
         "role geometry subtracts ancestor scroll like native paint");
 
-    tree->components[dragged].drag_behavior = 0;
-    tree->components[dragged].drag_visual_x = 80;
-    tree->components[dragged].drag_visual_y = 90;
+    UITree_CompSetDragBehavior(tree, dragged, 0);
+    UITree_CompSetDragVisualX(tree, dragged, 80);
+    UITree_CompSetDragVisualY(tree, dragged, 90);
     UITree_SetComponentDragActive(tree, dragged, 1);
     TEST_ASSERT(
         UITree_NodeDrawnBounds(tree, dragged, &x, &y, &w, &h) &&

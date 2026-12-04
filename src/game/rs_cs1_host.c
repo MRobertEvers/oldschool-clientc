@@ -97,7 +97,8 @@ rs_cs1_yield_load(
     return rs_cs1_yield(host, request);
 }
 
-static struct UITreeComponent const*
+/* The node `component_id` names in host->tree, or -1. */
+static int
 rs_cs1_node(
     struct RS_CS1Host* host,
     int component_id)
@@ -105,28 +106,24 @@ rs_cs1_node(
     assert(host);
 
     if( !host->tree )
-        return NULL;
-
-    int32_t idx = UITree_FindByComponentId(host->tree, component_id);
-    if( idx < 0 )
-        return NULL;
-    return &host->tree->components[idx];
+        return -1;
+    return UITree_FindByComponentId(host->tree, component_id);
 }
 
 /** The inv container a component draws from, or -1 if it is not an inv widget. */
 static int
-rs_cs1_component_inv_source(struct UITreeComponent const* component)
+rs_cs1_component_inv_source(struct UITree const* tree, int component)
 {
-    assert(component);
+    assert(component >= 0);
 
-    switch( component->type )
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_RS_INV:
-        return component->u.rs_inv.inv_source_id;
+        return UITree_CompRsInv(tree, component)->inv_source_id;
     case UIELEM_RS_INV_TEXT:
-        return component->u.rs_inv_text.inv_source_id;
+        return UITree_CompRsInvText(tree, component)->inv_source_id;
     case UIELEM_BUILTIN_SIDEBAR:
-        return component->u.sidebar.inv_source_id;
+        return UITree_CompSidebar(tree, component)->inv_source_id;
     default:
         return -1;
     }
@@ -153,8 +150,8 @@ rs_cs1_exec_inv(
     if( component_id < 0 || obj_id < 0 )
         return CS1VM_EXECNO_OK;
 
-    struct UITreeComponent const* component = rs_cs1_node(host, component_id);
-    if( !component && host->mount_group )
+    int component = rs_cs1_node(host, component_id);
+    if( (component < 0) && host->mount_group )
     {
         /* The reference reads the component from its group, decoded then and
          * there (Statics.method4840 op 4: method7918 on (a << 16) + b), so
@@ -162,17 +159,17 @@ rs_cs1_exec_inv(
          * group does not have counts 0. */
         if( host->mount_group(host->mount_user, component_id) )
             component = rs_cs1_node(host, component_id);
-        if( !component )
+        if( component < 0 )
             return CS1VM_EXECNO_OK;
     }
-    if( !component )
+    if( component < 0 )
     {
         if( rs_cs1_await_spent(host, request->kind, component_id) )
             return CS1VM_EXECNO_OK;
         return rs_cs1_yield_load(host, request, component_id);
     }
 
-    int source_id = rs_cs1_component_inv_source(component);
+    int source_id = rs_cs1_component_inv_source(host->tree, component);
     if( source_id < 0 || !host->invs )
         return CS1VM_EXECNO_OK;
 
@@ -309,25 +306,27 @@ RS_CS1Host_Exec(
 /** Borrowed view of a component's CS1 arrays, as stored by UITree_SetBehavior. */
 static void
 rs_cs1_component_scripts(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct CS1VM_ComponentScripts* out)
 {
-    assert(component);
+    assert(component >= 0);
     assert(out);
 
     memset(out, 0, sizeof(*out));
-    out->scripts_count = component->behavior.scripts_count;
-    out->scripts = component->behavior.scripts;
-    out->scripts_lengths = component->behavior.scripts_lengths;
-    out->comparator_count = component->behavior.comparator_count;
-    out->comparator = component->behavior.script_comparator;
-    out->operand = component->behavior.script_operand;
+    out->scripts_count = UITree_CompScriptsCount(tree, component);
+    out->scripts = UITree_CompScripts(tree, component);
+    out->scripts_lengths = UITree_CompScriptsLengths(tree, component);
+    out->comparator_count = UITree_CompComparatorCount(tree, component);
+    out->comparator = UITree_CompScriptComparator(tree, component);
+    out->operand = UITree_CompScriptOperand(tree, component);
 }
 
 enum CS1VM_EvalStatus
 RS_CS1Host_ComponentActive(
     struct RS_CS1Host* host,
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     bool* out_active)
 {
     struct CS1VM_ComponentScripts set;
@@ -336,17 +335,18 @@ RS_CS1Host_ComponentActive(
     assert(out_active);
 
     *out_active = false;
-    if( !component || component->behavior.scripts_count <= 0 )
+    if( (component < 0) || UITree_CompScriptsCount(tree, component) <= 0 )
         return CS1VM_EVAL_DONE;
 
-    rs_cs1_component_scripts(component, &set);
+    rs_cs1_component_scripts(tree, component, &set);
     return CS1VM_EvalActive(&host->vm, &set, out_active);
 }
 
 enum CS1VM_EvalStatus
 RS_CS1Host_ComponentValue(
     struct RS_CS1Host* host,
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int script_index,
     int* out_value)
 {
@@ -356,10 +356,10 @@ RS_CS1Host_ComponentValue(
     assert(out_value);
 
     *out_value = 0;
-    if( !component || component->behavior.scripts_count <= 0 )
+    if( (component < 0) || UITree_CompScriptsCount(tree, component) <= 0 )
         return CS1VM_EVAL_DONE;
 
-    rs_cs1_component_scripts(component, &set);
+    rs_cs1_component_scripts(tree, component, &set);
 
     int value = 0;
     enum CS1VM_EvalStatus status = CS1VM_EvalValue(&host->vm, &set, script_index, &value);

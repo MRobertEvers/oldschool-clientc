@@ -365,20 +365,20 @@ struct NativeAvailability { bool paint, input; };
 /* One native state interpretation feeds paint and input. Structural
  * containers are available even when they draw no pixels. */
 static struct NativeAvailability
-component_native_availability(struct UITreeComponent const* component, struct UITreeHost const* host)
+component_native_availability(struct UITree const* tree, int component, struct UITreeHost const* host)
 {
     struct NativeAvailability result = { true, true };
     struct UITreeHostRequest req = { 0 };
     if( !host ) return result;
-    switch( component->type )
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_BUILTIN_REDSTONE_TAB:
         req.kind = UITREE_HOST_GET_SELECTED_TAB;
-        result.paint = UITree_Host(host, &req) == component->u.redstone_tab.tabno;
+        result.paint = UITree_Host(host, &req) == UITree_CompRedstoneTab(tree, component)->tabno;
         break; /* An unlit tab is still a native tab-selection control. */
     case UIELEM_BUILTIN_SIDEBAR:
         req.kind = UITREE_HOST_GET_SELECTED_TAB;
-        result.paint = result.input = UITree_Host(host, &req) == component->u.sidebar.tabno;
+        result.paint = result.input = UITree_Host(host, &req) == UITree_CompSidebar(tree, component)->tabno;
         break;
     case UIELEM_BUILTIN_CROSS:
         req.kind = UITREE_HOST_GET_CROSS_ACTIVE;
@@ -413,13 +413,13 @@ node_native_available(struct UITree const* tree, struct UITreeHost const* host,
     if( !tree || node < 0 || (uint32_t)node >= tree->component_count ) return false;
     while( node >= 0 && (uint32_t)node < tree->component_count && guard++ < (int)tree->component_count )
     {
-        struct UITreeComponent const* c = &tree->components[node];
-        if( c->freed || c->screen_hidden || (c->projection_hidden || c->widget_hidden) ||
-            !UITree_ComponentVisibleById(c, hovered) ) return false;
-        struct NativeAvailability availability = component_native_availability(c, host);
+        int c = node;
+        if( UITree_CompFreed(tree, c) || UITree_CompScreenHidden(tree, c) || (UITree_CompProjectionHidden(tree, c) || UITree_CompWidgetHidden(tree, c)) ||
+            !UITree_ComponentVisibleById(tree, c, hovered) ) return false;
+        struct NativeAvailability availability = component_native_availability(tree, c, host);
         if( input && node == self ) { if( !availability.input ) return false; }
         else if( !availability.paint || (input && !availability.input) ) return false;
-        node = c->parent;
+        node = UITree_CompParent(tree, c);
     }
     return node < 0;
 }
@@ -432,17 +432,17 @@ node_native_available(struct UITree const* tree, struct UITreeHost const* host,
  * walks built on each). Fold them together and that proof evaporates.
  */
 struct UITreeNativeGate
-UITree_NodeNativeGate(struct UITreeComponent const* component, int hovered_component_id,
+UITree_NodeNativeGate(struct UITree const* tree, int component, int hovered_component_id,
                       struct UITreeHost const* host)
 {
-    assert(component);
+    assert(component >= 0);
 
-    struct NativeAvailability availability = component_native_availability(component, host);
-    bool const visible_by_id = UITree_ComponentVisibleById(component, hovered_component_id);
+    struct NativeAvailability availability = component_native_availability(tree, component, host);
+    bool const visible_by_id = UITree_ComponentVisibleById(tree, component, hovered_component_id);
     /* The flag half of node_native_available's loop body, shared by both the
      * self and the ancestor condition. */
-    bool const base = !component->freed && !component->screen_hidden &&
-                      !component->projection_hidden && !component->widget_hidden && visible_by_id;
+    bool const base = !UITree_CompFreed(tree, component) && !UITree_CompScreenHidden(tree, component) &&
+                      !UITree_CompProjectionHidden(tree, component) && !UITree_CompWidgetHidden(tree, component) && visible_by_id;
     struct UITreeNativeGate gate;
     gate.self_input = base && availability.input;
     gate.children_input = base && availability.paint && availability.input;
@@ -461,11 +461,11 @@ UITree_NodeNativeChainPresent(struct UITree const* tree, struct UITreeHost const
     while( node >= 0 && (uint32_t)node < tree->component_count &&
            guard++ < (int)tree->component_count )
     {
-        struct UITreeComponent const* component = &tree->components[node];
-        struct UITreeNativeGate gate = UITree_NodeNativeGate(component, hovered_component_id, host);
+        int component = node;
+        struct UITreeNativeGate gate = UITree_NodeNativeGate(tree, component, hovered_component_id, host);
         if( !(input ? gate.children_input : gate.visible) )
             return false;
-        node = component->parent;
+        node = UITree_CompParent(tree, component);
     }
     return node < 0;
 }
@@ -485,59 +485,64 @@ UITree_NodeNativeInputPresent(struct UITree const* tree, struct UITreeHost const
 
 bool
 UITree_ComponentVisibleHost(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHoverIds const* hover_ids,
     struct UITreeHost const* host)
 {
-    assert(component);
-    return UITree_ComponentVisibleByHoverIds(component, hover_ids) &&
-           component_native_availability(component, host).paint;
+    assert(component >= 0);
+    return UITree_ComponentVisibleByHoverIds(tree, component, hover_ids) &&
+           component_native_availability(tree, component, host).paint;
 }
 
 bool
-UITree_ComponentHitTestVisibleHost(struct UITreeComponent const* component,
+UITree_ComponentHitTestVisibleHost(struct UITree const* tree, int component,
                                   int hovered_component_id, struct UITreeHost const* host)
 {
-    assert(component);
-    return UITree_ComponentVisibleById(component, hovered_component_id) &&
-           component_native_availability(component, host).input;
+    assert(component >= 0);
+    return UITree_ComponentVisibleById(tree, component, hovered_component_id) &&
+           component_native_availability(tree, component, host).input;
 }
 
 bool
 UITree_ComponentIsActiveHost(
     struct UITreeHost const* host,
-    struct UITreeComponent const* component)
+    struct UITree const* tree,
+    int component)
 {
-    assert(component);
+    assert(component >= 0);
     assert(host);
 
     struct UITreeHostRequest req = {
         .kind = UITREE_HOST_IS_ACTIVE,
-        .u.is_active.component = component,
+        .u.is_active.tree = tree,
+        .u.is_active.node = component,
     };
 
     return UITree_Host(host, &req) != 0;
 }
 
 bool
-UITree_ComponentShouldEmit(struct UITreeComponent const* component, struct UITreeHost const* host)
+UITree_ComponentShouldEmit(struct UITree const* tree, int component, struct UITreeHost const* host)
 {
-    assert(component && host);
-    if( !component_native_availability(component, host).paint ) return false;
-    if( component->type == UIELEM_BUILTIN_SIDEBAR || component->type == UIELEM_BUILTIN_CHAT ) return false;
-    if( component->type == UIELEM_RS_LAYER )
-        return UITree_ScrollLayerNeedsVertical(component) || UITree_ScrollLayerNeedsHorizontal(component);
+    assert(component >= 0);
+    assert(host);
+    if( !component_native_availability(tree, component, host).paint ) return false;
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR || UITree_CompType(tree, component) == UIELEM_BUILTIN_CHAT ) return false;
+    if( UITree_CompType(tree, component) == UIELEM_RS_LAYER )
+        return UITree_ScrollLayerNeedsVertical(tree, component) || UITree_ScrollLayerNeedsHorizontal(tree, component);
     return true;
 }
 
 int
 UITree_ComponentSpriteRotation(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHost const* host)
 {
-    assert(component);
+    assert(component >= 0);
 
-    if( component->type == UIELEM_BUILTIN_COMPASS || component->type == UIELEM_BUILTIN_MINIMAP )
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_COMPASS || UITree_CompType(tree, component) == UIELEM_BUILTIN_MINIMAP )
     {
         if( !host )
             return 0;

@@ -115,26 +115,26 @@ upload_model_nodes(
     for( mi = 0; mi < tree->models.count; mi++ )
     {
         int32_t i = tree->models.slots[mi];
-        struct UITreeComponent* c;
+        int c;
         int cache_id;
         int scene_id;
         assert(i >= 0);
         assert((uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->type != UIELEM_RS_MODEL )
+        c = i;
+        if( UITree_CompType(tree, c) != UIELEM_RS_MODEL )
             continue;
-        if( c->u.rs_model.active_model_id >= 0 )
-            (void)UITreeSceneBridge_EnsureModel(bridge, c->u.rs_model.active_model_id);
-        cache_id = c->u.rs_model.gamecache_model_id;
+        if( UITree_CompRsModel(tree, c)->active_model_id >= 0 )
+            (void)UITreeSceneBridge_EnsureModel(bridge, UITree_CompRsModel(tree, c)->active_model_id);
+        cache_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
         if( torirs_env_anim_debug() )
             TORIRS_LOG("upload_model_nodes: com=0x%x cache_id=%d client_code=%d\n",
-                (unsigned)c->component_id,
+                (unsigned)UITree_CompComponentId(tree, c),
                 cache_id,
-                c->behavior.client_code);
+                UITree_CompClientCode(tree, c));
         if( cache_id < 0 )
         {
             /* Local-player / player-design preview: composite the default avatar. */
-            if( c->behavior.client_code == 327 || c->behavior.client_code == 328 )
+            if( UITree_CompClientCode(tree, c) == 327 || UITree_CompClientCode(tree, c) == 328 )
             {
                 scene_id = UITreeSceneBridge_EnsurePlayerModel(bridge);
                 if( torirs_env_anim_debug() )
@@ -148,7 +148,7 @@ upload_model_nodes(
                      * Held at frame 0 — the reference poses the design composite
                      * once and only spins modelYAn after that. */
                     (void)UITree_SetModelAnimationAt(tree, i,
-                        c->u.rs_model.anim_seq_id < 0 ? bridge->player_idle_seq : c->u.rs_model.anim_seq_id,
+                        UITree_CompRsModel(tree, c)->anim_seq_id < 0 ? bridge->player_idle_seq : UITree_CompRsModel(tree, c)->anim_seq_id,
                         0, 0, 1);
                 }
             }
@@ -393,7 +393,7 @@ InterfaceOpen_BindModelNode(
     struct UITreeSceneBridge* bridge,
     int32_t idx)
 {
-    struct UITreeComponent* c;
+    int c;
     int bound = 0;
     int cache_id;
     int scene_id;
@@ -402,17 +402,17 @@ InterfaceOpen_BindModelNode(
     assert(bridge);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    if( c->freed || c->type != UIELEM_RS_MODEL )
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return 0;
-    if( c->u.rs_model.active_model_id >= 0 &&
-        UITreeSceneBridge_EnsureModel(bridge, c->u.rs_model.active_model_id) >= 0 )
+    if( UITree_CompRsModel(tree, c)->active_model_id >= 0 &&
+        UITreeSceneBridge_EnsureModel(bridge, UITree_CompRsModel(tree, c)->active_model_id) >= 0 )
         bound = 1;
-    cache_id = c->u.rs_model.gamecache_model_id;
+    cache_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
     if( cache_id < 0 )
     {
         /* The default avatar, as upload_model_nodes poses it. */
-        if( c->behavior.client_code != 327 && c->behavior.client_code != 328 )
+        if( UITree_CompClientCode(tree, c) != 327 && UITree_CompClientCode(tree, c) != 328 )
         {
             if( bound )
                 UITree_MarkNodeDirty(tree, idx);
@@ -423,7 +423,7 @@ InterfaceOpen_BindModelNode(
         {
             (void)UITree_SetModelAt(tree, idx, scene_id);
             (void)UITree_SetModelAnimationAt(tree, idx,
-                c->u.rs_model.anim_seq_id < 0 ? bridge->player_idle_seq : c->u.rs_model.anim_seq_id,
+                UITree_CompRsModel(tree, c)->anim_seq_id < 0 ? bridge->player_idle_seq : UITree_CompRsModel(tree, c)->anim_seq_id,
                 0, 0, 1);
             bound = 1;
         }
@@ -474,7 +474,7 @@ InterfaceOpen_NodeModelWants(
     int32_t idx,
     struct InterfaceOpenModelWant* out)
 {
-    struct UITreeComponent const* c;
+    int c;
     int n = 0;
 
     assert(tree);
@@ -483,19 +483,19 @@ InterfaceOpen_NodeModelWants(
     assert(out);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    if( c->freed || c->type != UIELEM_RS_MODEL )
+    c = idx;
+    if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
         return 0;
-    if( interface_open_cache_model(c->u.rs_model.gamecache_model_id) &&
-        !CacheProvider_ModelHas(provider, c->u.rs_model.gamecache_model_id) )
+    if( interface_open_cache_model(UITree_CompRsModel(tree, c)->gamecache_model_id) &&
+        !CacheProvider_ModelHas(provider, UITree_CompRsModel(tree, c)->gamecache_model_id) )
     {
         out[n].kind = INTERFACE_OPEN_WANT_MODEL;
         out[n].index = idx;
-        out[n].model_id = c->u.rs_model.gamecache_model_id;
+        out[n].model_id = UITree_CompRsModel(tree, c)->gamecache_model_id;
         n++;
     }
-    else if( c->u.rs_model.gamecache_model_id < 0 &&
-             (c->behavior.client_code == 327 || c->behavior.client_code == 328) &&
+    else if( UITree_CompRsModel(tree, c)->gamecache_model_id < 0 &&
+             (UITree_CompClientCode(tree, c) == 327 || UITree_CompClientCode(tree, c) == 328) &&
              bridge->player_scene_id <= 0 )
     {
         out[n].kind = INTERFACE_OPEN_WANT_AVATAR;
@@ -503,12 +503,12 @@ InterfaceOpen_NodeModelWants(
         out[n].model_id = -1;
         n++;
     }
-    if( interface_open_cache_model(c->u.rs_model.active_model_id) &&
-        !CacheProvider_ModelHas(provider, c->u.rs_model.active_model_id) )
+    if( interface_open_cache_model(UITree_CompRsModel(tree, c)->active_model_id) &&
+        !CacheProvider_ModelHas(provider, UITree_CompRsModel(tree, c)->active_model_id) )
     {
         out[n].kind = INTERFACE_OPEN_WANT_ACTIVE_MODEL;
         out[n].index = idx;
-        out[n].model_id = c->u.rs_model.active_model_id;
+        out[n].model_id = UITree_CompRsModel(tree, c)->active_model_id;
         n++;
     }
     assert(n <= INTERFACE_OPEN_NODE_WANTS_MAX);
@@ -531,27 +531,27 @@ InterfaceOpen_SubtreeModelNodes(
     assert(out || cap == 0);
     /* Depth first, without a stack: down to a first child, else across to
      * the next sibling, else up until an ancestor below `owner` has one. */
-    idx = tree->components[owner].first_child;
+    idx = UITree_CompFirstChild(tree, owner);
     while( idx >= 0 )
     {
-        struct UITreeComponent const* c = &tree->components[idx];
+        int c = idx;
 
-        if( !c->freed && c->type == UIELEM_RS_MODEL )
+        if( !UITree_CompFreed(tree, c) && UITree_CompType(tree, c) == UIELEM_RS_MODEL )
         {
             if( found < cap )
                 out[found] = idx;
             found++;
         }
-        if( c->first_child >= 0 )
+        if( UITree_CompFirstChild(tree, c) >= 0 )
         {
-            idx = c->first_child;
+            idx = UITree_CompFirstChild(tree, c);
             continue;
         }
-        while( idx >= 0 && idx != owner && tree->components[idx].next_sibling < 0 )
-            idx = tree->components[idx].parent;
+        while( idx >= 0 && idx != owner && UITree_CompNextSibling(tree, idx) < 0 )
+            idx = UITree_CompParent(tree, idx);
         if( idx < 0 || idx == owner )
             break;
-        idx = tree->components[idx].next_sibling;
+        idx = UITree_CompNextSibling(tree, idx);
     }
     return found;
 }
@@ -589,7 +589,7 @@ InterfaceOpen_ApplyStoredValues(
         idx = UITree_FindByComponentId(tree, com_id);
         /* An unhide resumes the transmit hooks that deferred while it was
          * hidden, as a script's if_sethide unhide does. */
-        if( idx >= 0 && tree->components[idx].behavior.hide && !hide )
+        if( idx >= 0 && UITree_CompHide(tree, idx) && !hide )
             host->widgets_loaded_dirty = 1;
         (void)UITree_ApplyHide(tree, com_id, hide);
     }
@@ -654,7 +654,8 @@ InterfaceOpen_MountGroupUnder(
     assert(target_uid >= 0);
     assert(group > 0);
     mount_idx = UITree_FindByComponentId(tree, target_uid);
-    assert(mount_idx >= 0 && "openSub target must exist");
+    assert(mount_idx >= 0);
+    assert("openSub target must exist");
 
     (void)UITree_InterfaceParentSet(tree, target_uid, group, type);
 
@@ -664,24 +665,24 @@ InterfaceOpen_MountGroupUnder(
     for( gi = 0; gi < gset->count; gi++ )
     {
         int32_t i = gset->slots[gi];
-        struct UITreeComponent* c;
+        int c;
         int cid;
         assert(i >= 0);
         assert((uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        cid = c->component_id;
-        if( c->freed || cid < 0 )
+        c = i;
+        cid = UITree_CompComponentId(tree, c);
+        if( UITree_CompFreed(tree, c) || cid < 0 )
             continue;
         /* Pack-internal node (its parent belongs to the same group): the bake
          * already linked it, and its ancestor carries the mount. */
-        if( c->parent >= 0 && c->parent != mount_idx &&
-            ((tree->components[c->parent].component_id >> 16) & 0xffff) == group )
+        if( UITree_CompParent(tree, c) >= 0 && UITree_CompParent(tree, c) != mount_idx &&
+            ((UITree_CompComponentId(tree, UITree_CompParent(tree, c)) >> 16) & 0xffff) == group )
             continue;
-        if( c->mount_hidden )
+        if( UITree_CompMountHidden(tree, c) )
         {
             (void)UITree_SetMountHiddenAt(tree, i, 0);
         }
-        if( c->parent == mount_idx )
+        if( UITree_CompParent(tree, c) == mount_idx )
             continue;
         UITree_Reparent(tree, i, mount_idx);
     }
@@ -703,25 +704,25 @@ collect_sub_change_hooks(struct Task_InterfaceOpen* self)
     for( si = 0; si < set->count; si++ )
     {
         int32_t i = set->slots[si];
-        struct UITreeComponent const* c;
+        int c;
         struct UITreeRuntimeHooks const* hooks;
         struct UITreeRuntimeScriptHook const* slot;
         struct InterfaceOpenRuntimeHook* dst;
         assert(i >= 0);
         assert((uint32_t)i < self->tree->component_count);
-        c = &self->tree->components[i];
-        if( c->freed )
+        c = i;
+        if( UITree_CompFreed(self->tree, c) )
             continue;
-        hooks = UITree_Hooks(c);
+        hooks = UITree_Hooks(self->tree, c);
         slot = &hooks->on_sub_change;
         if( slot->script_id <= 0 )
             continue;
         if( torirs_env_onsubchange_debug() )
             TORIRS_LOG("onsubchange-collect: sub-iface=%d component 0x%08x (%d|%d) script=%d\n",
                 self->interface_id,
-                (unsigned)c->component_id,
-                (c->component_id >> 16) & 0xffff,
-                c->component_id & 0xffff,
+                (unsigned)UITree_CompComponentId(self->tree, c),
+                (UITree_CompComponentId(self->tree, c) >> 16) & 0xffff,
+                UITree_CompComponentId(self->tree, c) & 0xffff,
                 slot->script_id);
         dst = Task_InterfaceOpen_PushRuntimeHook(self);
         if( !dst )
@@ -730,7 +731,7 @@ collect_sub_change_hooks(struct Task_InterfaceOpen* self)
                     self->runtime_hook_count);
             break;
         }
-        dst->component_id = c->component_id;
+        dst->component_id = UITree_CompComponentId(self->tree, c);
         dst->script_id = slot->script_id;
         dst->argc = slot->argc;
         if( dst->argc > 32 )
@@ -867,13 +868,13 @@ Task_InterfaceOpen_Run(
         for( gi = 0; gset && gi < gset->count; gi++ )
         {
             int32_t idx = gset->slots[gi];
-            struct UITreeComponent* c;
+            int c;
             assert(idx >= 0);
             assert((uint32_t)idx < self->tree->component_count);
-            c = &self->tree->components[idx];
-            if( c->freed || c->component_id < 0 )
+            c = idx;
+            if( UITree_CompFreed(self->tree, c) || UITree_CompComponentId(self->tree, c) < 0 )
                 continue;
-            if( c->mount_hidden )
+            if( UITree_CompMountHidden(self->tree, c) )
             {
                 (void)UITree_SetMountHiddenAt(self->tree, idx, 0);
             }

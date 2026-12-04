@@ -61,9 +61,9 @@ snapshot_write(
 }
 
 static char const*
-snapshot_kind(struct UITreeComponent const* component)
+snapshot_kind(struct UITree const* tree, int component)
 {
-    switch( component->type )
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_RS_LAYER:
         return "layer";
@@ -87,9 +87,9 @@ snapshot_kind(struct UITreeComponent const* component)
 }
 
 static int
-snapshot_widget_type(struct UITreeComponent const* component)
+snapshot_widget_type(struct UITree const* tree, int component)
 {
-    switch( component->type )
+    switch( UITree_CompType(tree, component) )
     {
     case UIELEM_RS_LAYER:
         return 0;
@@ -108,7 +108,7 @@ snapshot_widget_type(struct UITreeComponent const* component)
     case UIELEM_RS_LINE:
         return 9;
     default:
-        return -(int)component->type;
+        return -(int)UITree_CompType(tree, component);
     }
 }
 
@@ -123,7 +123,7 @@ snapshot_depth(
     while( node >= 0 && (uint32_t)node < tree->component_count &&
            guard++ < tree->component_count )
     {
-        node = tree->components[node].parent;
+        node = UITree_CompParent(tree, node);
         if( node >= 0 )
             depth++;
     }
@@ -140,11 +140,11 @@ snapshot_node_or_ancestor_culled(
     while( node >= 0 && (uint32_t)node < tree->component_count &&
            guard++ < tree->component_count )
     {
-        struct UITreeComponent const* component = &tree->components[node];
+        int component = node;
         if( UITree_LayerCullsChildren(
-                component, component->position.abs_w, component->position.abs_h) )
+                tree, component, UITree_CompAbsW(tree, component), UITree_CompAbsH(tree, component)) )
             return 1;
-        node = component->parent;
+        node = UITree_CompParent(tree, component);
     }
     return 0;
 }
@@ -152,9 +152,10 @@ snapshot_node_or_ancestor_culled(
 static void
 snapshot_write_hooks(
     struct SnapshotWriter* writer,
-    struct UITreeComponent const* component)
+    struct UITree const* tree,
+    int component)
 {
-    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(component);
+    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, component);
     int first = 1;
 
     snapshot_write(writer, "\"hooks\":[");
@@ -184,23 +185,23 @@ snapshot_write_node(
     uint32_t node,
     int first)
 {
-    struct UITreeComponent const* component = &tree->components[node];
-    struct UITreeElemPosition const* position = &component->position;
+    int component = node;
+    struct UITreeElemPosition const* position = UITree_CompPosition(tree, component);
     struct SnapshotDraw const* draw = &draws[node];
-    int const uid = component->component_id;
+    int const uid = UITree_CompComponentId(tree, component);
     int const group = uid >= 0 ? (uid >> 16) & 0xffff : -1;
     int const file = uid >= 0 ? uid & 0xffff : -1;
-    int const own_hidden = (component->behavior.hide || component->mount_hidden) ? 1 : 0;
+    int const own_hidden = (UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component)) ? 1 : 0;
     int const effective_hidden = UITree_NodeOrAncestorDisplayHidden(tree, (int32_t)node) ? 1 : 0;
     int const culled = snapshot_node_or_ancestor_culled(tree, (int32_t)node);
     int const walked = tree->emit_visited && node < tree->emit_visited_cap
                            ? (tree->emit_visited[node] == tree->emit_epoch ? 1 : 0)
                            : 0;
-    int const scroll_width = component->type == UIELEM_RS_LAYER
-                                 ? component->u.rs_layer.scroll_width
+    int const scroll_width = UITree_CompType(tree, component) == UIELEM_RS_LAYER
+                                 ? UITree_CompRsLayer(tree, component)->scroll_width
                                  : 0;
-    int const scroll_height = component->type == UIELEM_RS_LAYER
-                                  ? component->u.rs_layer.scroll_height
+    int const scroll_height = UITree_CompType(tree, component) == UIELEM_RS_LAYER
+                                  ? UITree_CompRsLayer(tree, component)->scroll_height
                                   : 0;
 
     snapshot_write(
@@ -215,20 +216,20 @@ snapshot_write_node(
         uid,
         group,
         file,
-        component->parent,
-        component->first_child,
-        component->next_sibling,
+        UITree_CompParent(tree, component),
+        UITree_CompFirstChild(tree, component),
+        UITree_CompNextSibling(tree, component),
         snapshot_depth(tree, (int32_t)node),
-        component->dynamic ? "true" : "false",
-        component->dynamic ? component->dynamic_child_index : -1,
-        snapshot_kind(component),
-        (int)component->type,
-        snapshot_widget_type(component),
-        component->if3 ? "true" : "false",
-        component->trans,
-        component->behavior.client_code,
-        component->item_id,
-        component->item_count);
+        UITree_CompDynamic(tree, component) ? "true" : "false",
+        UITree_CompDynamic(tree, component) ? UITree_CompDynamicChildIndex(tree, component) : -1,
+        snapshot_kind(tree, component),
+        (int)UITree_CompType(tree, component),
+        snapshot_widget_type(tree, component),
+        UITree_CompIf3(tree, component) ? "true" : "false",
+        UITree_CompTrans(tree, component),
+        UITree_CompClientCode(tree, component),
+        UITree_CompItemId(tree, component),
+        UITree_CompItemCount(tree, component));
     snapshot_write(
         writer,
         "\"raw\":{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,"
@@ -249,8 +250,8 @@ snapshot_write_node(
         position->abs_w,
         position->abs_h,
         position->layout_resolved ? "true" : "false",
-        component->scroll_x,
-        component->scroll_y,
+        UITree_CompScrollX(tree, component),
+        UITree_CompScrollY(tree, component),
         scroll_width,
         scroll_height);
     snapshot_write(
@@ -263,7 +264,7 @@ snapshot_write_node(
         culled ? "true" : "false",
         walked ? "true" : "false",
         !effective_hidden && !culled ? "true" : "false");
-    snapshot_write_hooks(writer, component);
+    snapshot_write_hooks(writer, tree, component);
     if( draw->count > 0 )
     {
         struct UITreeEmitDesc const* desc = &draw->first;
@@ -327,10 +328,10 @@ UITreeSnapshot_WriteJson(
     }
     /* tree-walk-exempt: debug snapshot dump */
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        if( !tree->components[i].freed )
+        if( !UITree_CompFreed(tree, i) )
             live_count++;
     for( uint32_t i = 0; i < limit; i++ )
-        if( !tree->components[i].freed )
+        if( !UITree_CompFreed(tree, i) )
             exported_count++;
 
     writer.fp = fopen(path, "wb");
@@ -359,7 +360,7 @@ UITreeSnapshot_WriteJson(
         exported_count < live_count ? "true" : "false");
     for( uint32_t i = 0; i < limit; i++ )
     {
-        if( tree->components[i].freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
         snapshot_write_node(&writer, tree, draws, i, first);
         first = 0;

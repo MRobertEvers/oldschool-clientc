@@ -128,9 +128,9 @@ MainSim_Hook(struct MainHost* host)
             if( idx >= 0 )
             {
                 struct UITreeRuntimeScriptHook hook =
-                    UITree_Hooks(&host->app.tree->components[idx])->on_op;
+                    UITree_Hooks(host->app.tree, idx)->on_op;
                 if( hook.script_id <= 0 )
-                    hook = UITree_Hooks(&host->app.tree->components[idx])->on_click;
+                    hook = UITree_Hooks(host->app.tree, idx)->on_click;
                 TORIRS_LOG("sim_hook: com=0x%lx script=%d\n", hook_com, hook.script_id);
                 /* A real op click latches which op it was; an onop script
                  * that switches on event_opindex (every list row does) is

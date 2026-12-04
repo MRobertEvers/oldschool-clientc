@@ -183,16 +183,13 @@ rs_cs2_find_node(
     return UITree_FindByComponentId(tree, component_id);
 }
 
-static struct UITreeComponent*
+/* The node `component_id` names in rs_cs2_tree(host), or -1. */
+static int
 rs_cs2_node(
     struct RS_CS2Host* host,
     int component_id)
 {
-    struct UITree* tree = rs_cs2_tree(host);
-    int32_t idx = rs_cs2_find_node(host, component_id);
-    if( idx < 0 )
-        return NULL;
-    return &tree->components[idx];
+    return rs_cs2_find_node(host, component_id);
 }
 
 /*
@@ -211,14 +208,14 @@ rs_cs2_target_mask(
     struct RS_CS2Host* host,
     int component_id)
 {
-    struct UITreeComponent const* node;
+    int node;
     int events = 0;
 
     if( host->events_override_for_component &&
         host->events_override_for_component(host->events_user, component_id, &events) )
         return (events >> TORIRS_TARGET_MASK_IF3_SHIFT) & TORIRS_TARGET_MASK_IF3_BITS;
     node = rs_cs2_node(host, component_id);
-    return node ? (int)node->behavior.target_mask : 0;
+    return node >= 0 ? (int)UITree_CompTargetMask(rs_cs2_tree(host), node) : 0;
 }
 
 static int
@@ -500,9 +497,9 @@ rs_cs2_apply_op(
         return;
     {
         struct UITreeMenuOptions options;
-        UITree_MenuOptionsGet(tree, &tree->components[idx], &options);
+        UITree_MenuOptionsGet(tree, idx, &options);
         UITree_StringSet(&options.ops[index - 1], text, len);
-        UITree_MenuOptionsSet(tree, &tree->components[idx], &options);
+        UITree_MenuOptionsSet(tree, idx, &options);
     }
     /* TORIRS_OPS_DEBUG=1: which script wrote which verb onto which component.
      * The rev-230 inventory's rows are entirely script-assigned, so a wrong or
@@ -534,7 +531,7 @@ rs_cs2_clear_ops(
     /* A node with no options and no submenus has nothing to clear: a
      * container rebuild clears the ops of every row it creates, before it
      * knows which rows will be given any. */
-    if( !UITree_HasMenuOptions(&tree->components[idx]) && !tree->components[idx].menu_submenus )
+    if( !UITree_HasMenuOptions(tree, idx) && !UITree_CompMenuSubmenus(tree, idx) )
     {
         /* Nothing to clear, so nothing changed: the node is not marked
          * dirty either, as every applier that compares first leaves it
@@ -544,12 +541,12 @@ rs_cs2_clear_ops(
     }
     {
         struct UITreeMenuOptions options;
-        UITree_MenuOptionsGet(tree, &tree->components[idx], &options);
+        UITree_MenuOptionsGet(tree, idx, &options);
         for( i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
             UITree_StringClear(&options.ops[i]);
         UITree_StringClear(&options.option);
-        UITree_MenuOptionsSet(tree, &tree->components[idx], &options);
-        UITree_MenuSubmenuClear(&tree->components[idx], 0);
+        UITree_MenuOptionsSet(tree, idx, &options);
+        UITree_MenuSubmenuClear(tree, idx, 0);
     }
     UITree_MarkNodeDirty(tree, idx);
 }
@@ -574,7 +571,7 @@ rs_cs2_apply_op_submenu(
     if( idx < 0 )
         return;
     UITree_MenuSubmenuSetEntry(
-        &tree->components[idx],
+        tree, idx,
         op_index,
         sub_index,
         text,
@@ -598,10 +595,10 @@ rs_cs2_get_text(
     idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 )
         return;
-    if( tree->components[idx].type == UIELEM_RS_TEXT )
-        text = tree->components[idx].u.rs_text.text;
+    if( UITree_CompType(tree, idx) == UIELEM_RS_TEXT )
+        text = UITree_CompRsText(tree, idx)->text;
     if( !text )
-        text = tree->components[idx].data_text;
+        text = UITree_CompDataText(tree, idx);
     if( text )
     {
         strncpy(buf, text, (size_t)buf_len - 1);
@@ -630,10 +627,10 @@ rs_cs2_parent_component_id(
     idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 )
         return -1;
-    parent = tree->components[idx].parent;
+    parent = UITree_CompParent(tree, idx);
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return -1;
-    return tree->components[parent].component_id;
+    return UITree_CompComponentId(tree, parent);
 }
 
 /* IfType.layer never crosses an interface-group boundary. Mounted groups are
@@ -1422,7 +1419,7 @@ RS_CS2Host_TakeCallOnResize(struct RS_CS2Host* host, int* out_component_id)
         host->call_on_resize_count--;
         int32_t node = UITree_ResolveRef(host->tree, ref);
         if( node < 0 ) continue;
-        *out_component_id = host->tree->components[node].component_id;
+        *out_component_id = UITree_CompComponentId(host->tree, node);
         return true;
     }
     return false;
@@ -2318,33 +2315,34 @@ RS_CS2Host_TakeTriggerOpLocal(struct RS_CS2Host* host, struct RS_CS2TriggerOpLoc
 static int
 rs_cs2_input_fits(
     struct RS_CS2Host* host,
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     char const* text)
 {
     struct ToriRS_Font* font;
     int limit;
 
     assert(host);
-    assert(node);
+    assert(node >= 0);
     assert(text);
     font = rs_cs2_provider(host)
-               ? CacheProvider_FontGet(rs_cs2_provider(host), node->u.rs_text.font_id)
+               ? CacheProvider_FontGet(rs_cs2_provider(host), UITree_CompRsText(tree, node)->font_id)
                : NULL;
     /* No font yet means no measurement, and a field that refuses every key
      * until its font loads is worse than one that accepts a line slightly too
      * long for a frame. Fonts are resident by the time a panel is clickable. */
     if( !font )
         return 1;
-    limit = node->u.rs_text.input_wrap_width;
+    limit = UITree_CompRsText(tree, node)->input_wrap_width;
     if( limit <= 0 )
-        UITree_LayoutGetBounds(&node->position, NULL, NULL, &limit, NULL);
+        UITree_LayoutGetBounds(tree, node, NULL, NULL, &limit, NULL);
     if( limit <= 0 )
         return 1;
     return rs_cs2_measure_span(font->draw_width, text, (int)strlen(text)) <= limit;
 }
 
 /* The focused field when eligible for keyboard input; logical focus is separate. */
-static struct UITreeComponent*
+static int
 rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_host)
 {
     struct UITree* tree = rs_cs2_tree(host);
@@ -2352,12 +2350,12 @@ rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_h
     int32_t idx;
 
     if( com_id < 0 )
-        return NULL;
+        return -1;
     idx = UITree_FindByComponentId(tree, com_id);
     if( idx < 0 || UITree_NodeOrAncestorDisplayHidden(tree, idx) ||
         !UITree_NodeNativeInputPresent(tree, ui_host, idx) )
-        return NULL;
-    return &tree->components[idx];
+        return -1;
+    return idx;
 }
 
 /* Run one of the field's own hooks. A copy first, because the script may
@@ -2377,7 +2375,7 @@ rs_cs2_input_dispatch(
     if( idx < 0 )
         return;
     hook = (struct UITreeRuntimeScriptHook const*)((char const*)UITree_Hooks(
-               &tree->components[idx]) + slot_offset);
+               tree, idx) + slot_offset);
     if( !UITree_HookIsSet(hook) )
         return;
     UITree_HookInitCopy(&copy, hook);
@@ -2412,7 +2410,7 @@ RS_CS2_InputKey(
     int key_typed,
     int key_pressed)
 {
-    struct UITreeComponent* node;
+    int node;
     struct UITree* tree;
     char const* text;
     char edited[UITREE_INPUT_TEXT_MAX];
@@ -2423,13 +2421,13 @@ RS_CS2_InputKey(
 
     assert(host);
     node = rs_cs2_input_focused_node(host, ui_host);
-    if( !node )
+    if( node < 0 )
         return 0;
     tree = rs_cs2_tree(host);
-    com_id = node->component_id;
-    text = node->u.rs_text.text ? node->u.rs_text.text : "";
+    com_id = UITree_CompComponentId(tree, node);
+    text = UITree_CompRsText(tree, node)->text ? UITree_CompRsText(tree, node)->text : "";
     length = (int)strlen(text);
-    caret = node->u.rs_text.caret;
+    caret = UITree_CompRsText(tree, node)->caret;
     if( caret < 0 || caret > length )
         caret = length;
     next_caret = caret;
@@ -2460,15 +2458,15 @@ RS_CS2_InputKey(
         /* The focused node itself, not a lookup by its id: a dynamic input
          * with no id of its own would look up as -1. */
         if( caret > 0 )
-            (void)UITree_SetInputCaretAt(tree, (int32_t)(node - tree->components), caret - 1);
-        UITree_MarkNodeDirty(tree, (int32_t)(node - tree->components));
+            (void)UITree_SetInputCaretAt(tree, (int32_t)((node)), caret - 1);
+        UITree_MarkNodeDirty(tree, (int32_t)((node)));
         return 1;
     }
     if( key_typed == TORIRS_OSRSKEY_RIGHT )
     {
         if( caret < length )
-            (void)UITree_SetInputCaretAt(tree, (int32_t)(node - tree->components), caret + 1);
-        UITree_MarkNodeDirty(tree, (int32_t)(node - tree->components));
+            (void)UITree_SetInputCaretAt(tree, (int32_t)((node)), caret + 1);
+        UITree_MarkNodeDirty(tree, (int32_t)((node)));
         return 1;
     }
 
@@ -2490,7 +2488,7 @@ RS_CS2_InputKey(
         edited[caret] = (char)key_pressed;
         memcpy(edited + caret + 1, text + caret, (size_t)(length - caret));
         edited[length + 1] = '\0';
-        if( !rs_cs2_input_fits(host, node, edited) )
+        if( !rs_cs2_input_fits(host, tree, node, edited) )
             return 1;
         next_caret = caret + 1;
     }
@@ -3916,14 +3914,14 @@ exec_viewport(
 
         if( idx >= 0 && (uint32_t)idx < tree->component_count )
         {
-            struct UITreeComponent const* c;
+            int c;
             /* The reference reads the widget mid-layout, so its box is current
              * by construction; here a script can ask between a set and the next
              * resolve. */
             UITree_EnsureLayoutFor(tree, idx);
-            c = &tree->components[idx];
+            c = idx;
             rs_cs2_viewport_effective_size(
-                host, c->position.abs_w, c->position.abs_h, &width, &height);
+                host, UITree_CompAbsW(tree, c), UITree_CompAbsH(tree, c), &width, &height);
         }
 
         int result = CS2VM2_PushInt(thread, width);
@@ -5300,7 +5298,7 @@ rs_cs2_bind_object_model(
      */
     int32_t model_idx = UITree_FindByComponentId(tree, component_id);
 
-    if( model_idx >= 0 && tree->components[model_idx].type == UIELEM_RS_MODEL )
+    if( model_idx >= 0 && UITree_CompType(tree, model_idx) == UIELEM_RS_MODEL )
     {
         /* The stack variant, when the obj has one. Baking the BASE model
          * for a stackable asks for a model the loader never fetched — the
@@ -5339,7 +5337,7 @@ rs_cs2_bind_object_model(
             obj_id,
             scene_id,
             (int)dbg,
-            dbg >= 0 ? (int)tree->components[dbg].type : -1);
+            dbg >= 0 ? (int)UITree_CompType(tree, dbg) : -1);
     }
     (void)UITree_ApplyObject(tree, component_id, obj_id, count, scene_id, atlas_index, num_mode);
     *out_icon = scene_id;
@@ -5424,7 +5422,7 @@ exec_set_object(
         if( remembered > 0 && !torirs_objicon_debug() )
         {
             int32_t const cell = UITree_FindByComponentId(tree, component_id);
-            if( cell < 0 || tree->components[cell].type != UIELEM_RS_MODEL )
+            if( cell < 0 || UITree_CompType(tree, cell) != UIELEM_RS_MODEL )
             {
                 (void)UITree_ApplyObject(
                     tree, component_id, obj_id, count, remembered, 0, num_mode);
@@ -5456,7 +5454,7 @@ exec_set_object(
         int32_t const pending_idx =
             UITree_FindByComponentId(tree, component_id);
         bool const draws_model =
-            pending_idx >= 0 && tree->components[pending_idx].type == UIELEM_RS_MODEL;
+            pending_idx >= 0 && UITree_CompType(tree, pending_idx) == UIELEM_RS_MODEL;
 
         if( !draws_model && host->widget_obj_icon_continuation )
         {
@@ -5562,13 +5560,13 @@ exec_cc_copy(
         return CS2VM_EXECNO_ERROR;
 
     int32_t source = UITree_FindDynamicChildBySubid(tree, parent_idx, src_sub_id);
-    if( source < 0 || !rs_cs2_copy_transmit_hooks(host, tree->components[source].component_id,
-                                               tree->components[child_idx].component_id) )
+    if( source < 0 || !rs_cs2_copy_transmit_hooks(host, UITree_CompComponentId(tree, source),
+                                               UITree_CompComponentId(tree, child_idx)) )
     {
         UITree_CcDelete(tree, child_idx);
         return CS2VM_EXECNO_ERROR;
     }
-    rs_cs2_set_cc_target(vm, dot_operand, tree->components[child_idx].component_id);
+    rs_cs2_set_cc_target(vm, dot_operand, UITree_CompComponentId(tree, child_idx));
     return CS2VM_EXECNO_OK;
 }
 
@@ -5661,7 +5659,7 @@ rs_cs2_overlay_attach_layer(struct RS_CS2Host* host, int index)
         RS_OverlayDestroy(&host->tables->overlay, index);
         return -1;
     }
-    item->component_id = tree->components[node].component_id;
+    item->component_id = UITree_CompComponentId(tree, node);
     return index;
 }
 
@@ -5831,7 +5829,7 @@ exec_entity_overlay(
         int32_t child =
             parent >= 0 ? UITree_FindDynamicChildBySubid(tree, parent, a[1]) : -1;
         if( child >= 0 )
-            rs_cs2_set_cc_target(vm, dot_operand, tree->components[child].component_id);
+            rs_cs2_set_cc_target(vm, dot_operand, UITree_CompComponentId(tree, child));
         return CS2VM2_PushInt(vm, child >= 0 ? 1 : 0);
     }
     case CS2_OP_CC_CREATE_ENTITYOVERLAY:
@@ -5850,7 +5848,7 @@ exec_entity_overlay(
         child = UITree_CcCreate(tree, parent, component_id, a[1], a[2]);
         if( child < 0 )
             return CS2VM_EXECNO_ERROR;
-        rs_cs2_set_cc_target(vm, dot_operand, tree->components[child].component_id);
+        rs_cs2_set_cc_target(vm, dot_operand, UITree_CompComponentId(tree, child));
         return CS2VM_EXECNO_OK;
     }
     case CS2_OP_CC_DELETEALL_ENTITYOVERLAY:
@@ -5980,7 +5978,7 @@ exec_cc_create(
             (parent_id >> 16) & 0xffff,
             parent_id & 0xffff,
             child_index,
-            (unsigned)tree->components[child_idx].component_id,
+            (unsigned)UITree_CompComponentId(tree, child_idx),
             vm && vm->frame_sp > 0 && CS2VM_FRAME(vm)->script
                 ? CS2VM_FRAME(vm)->script->script_id
                 : -1);
@@ -5988,14 +5986,14 @@ exec_cc_create(
 #if UITREE_CLICK_DEBUG
     TORIRS_LOG("uitree_click: CC_CREATE parent_id=%d child_id=%d type=%d idx=%d size=%dx%d\n",
         parent_id,
-        tree->components[child_idx].component_id,
+        UITree_CompComponentId(tree, child_idx),
         component_type,
         (int)child_idx,
-        tree->components[child_idx].position.width,
-        tree->components[child_idx].position.height);
+        UITree_CompWidth(tree, child_idx),
+        UITree_CompHeight(tree, child_idx));
 #endif
 
-    rs_cs2_set_cc_target(vm, dot_operand, tree->components[child_idx].component_id);
+    rs_cs2_set_cc_target(vm, dot_operand, UITree_CompComponentId(tree, child_idx));
     return CS2VM_EXECNO_OK;
 }
 
@@ -6037,7 +6035,7 @@ exec_cc_find(
         if( child_idx >= 0 )
         {
             rs_cs2_set_cc_target(
-                vm, dot_operand, tree->components[child_idx].component_id);
+                vm, dot_operand, UITree_CompComponentId(tree, child_idx));
             /* The script sets this child's properties next, by id. */
             UITree_NoteDynamicChild(tree, child_idx);
             found = 1;
@@ -6097,7 +6095,6 @@ exec_cc_find_relative(
 
     if( idx >= 0 )
     {
-        struct UITreeComponent const* self = &tree->components[idx];
         switch( kind )
         {
         case CS2VM_HOST_REQUEST_CC_FIND_PARENT:
@@ -6109,7 +6106,7 @@ exec_cc_find_relative(
             while( layer >= 0 )
             {
                 int32_t layer_idx = UITree_FindByComponentId(tree, layer);
-                if( layer_idx < 0 || !tree->components[layer_idx].dynamic )
+                if( layer_idx < 0 || !UITree_CompDynamic(tree, layer_idx) )
                     break;
                 layer = rs_cs2_declared_layer_component_id(tree, layer);
             }
@@ -6118,19 +6115,18 @@ exec_cc_find_relative(
         }
         case CS2VM_HOST_REQUEST_CC_FIND_NEXT_SIBLING:
         {
-            if( !self->dynamic || self->parent < 0 )
+            if( !UITree_CompDynamic(tree, idx) || UITree_CompParent(tree, idx) < 0 )
                 break;
             int best_sub = -1;
-            for( int32_t child = tree->components[self->parent].first_child; child >= 0;
-                 child = tree->components[child].next_sibling )
+            for( int32_t child = UITree_CompFirstChild(tree, UITree_CompParent(tree, idx)); child >= 0;
+                 child = UITree_CompNextSibling(tree, child) )
             {
-                struct UITreeComponent const* c = &tree->components[child];
-                if( !c->dynamic || c->dynamic_child_index <= self->dynamic_child_index )
+                if( !UITree_CompDynamic(tree, child) || UITree_CompDynamicChildIndex(tree, child) <= UITree_CompDynamicChildIndex(tree, idx) )
                     continue;
-                if( best_sub < 0 || c->dynamic_child_index < best_sub )
+                if( best_sub < 0 || UITree_CompDynamicChildIndex(tree, child) < best_sub )
                 {
-                    best_sub = c->dynamic_child_index;
-                    found_id = c->component_id;
+                    best_sub = UITree_CompDynamicChildIndex(tree, child);
+                    found_id = UITree_CompComponentId(tree, child);
                 }
             }
             break;
@@ -6217,7 +6213,7 @@ exec_if_query_refine(
             parent_idx >= 0 ? UITree_FindDynamicChildBySubid(tree, parent_idx, sub_id) : -1;
         if( child_idx < 0 )
             continue;
-        int const component_id = tree->components[child_idx].component_id;
+        int const component_id = UITree_CompComponentId(tree, child_idx);
 
         /* The component's value, as the client would hold it: a string, an
          * int, or null. */
@@ -6320,30 +6316,29 @@ exec_cc_find_param(
 
     int best_sub = -1;
     int found_id = -1;
-    for( int32_t child = tree->components[layer_idx].first_child; child >= 0;
-         child = tree->components[child].next_sibling )
+    for( int32_t child = UITree_CompFirstChild(tree, layer_idx); child >= 0;
+         child = UITree_CompNextSibling(tree, child) )
     {
-        struct UITreeComponent const* c = &tree->components[child];
-        if( !c->dynamic )
+        if( !UITree_CompDynamic(tree, child) )
             continue;
-        if( best_sub >= 0 && c->dynamic_child_index >= best_sub )
+        if( best_sub >= 0 && UITree_CompDynamicChildIndex(tree, child) >= best_sub )
             continue;
         if( param1 >= 0 &&
             !rs_cs2_component_param_equals(
-                tree, store, c->component_id, param1,
+                tree, store, UITree_CompComponentId(tree, child), param1,
                 exact_request->u.CC_FIND_PARAM.type1,
                 exact_request->u.CC_FIND_PARAM.value1,
                 CS2VM2_StrCStr(exact_request->u.CC_FIND_PARAM.str_value1)) )
             continue;
         if( param2 >= 0 &&
             !rs_cs2_component_param_equals(
-                tree, store, c->component_id, param2,
+                tree, store, UITree_CompComponentId(tree, child), param2,
                 exact_request->u.CC_FIND_PARAM.type2,
                 exact_request->u.CC_FIND_PARAM.value2,
                 CS2VM2_StrCStr(exact_request->u.CC_FIND_PARAM.str_value2)) )
             continue;
-        best_sub = c->dynamic_child_index;
-        found_id = c->component_id;
+        best_sub = UITree_CompDynamicChildIndex(tree, child);
+        found_id = UITree_CompComponentId(tree, child);
     }
     if( found_id < 0 )
         return CS2VM2_PushInt(vm, 0);
@@ -6515,11 +6510,11 @@ exec_widget_set_int(
     enum CS2VM_WidgetIntField field,
     int value)
 {
-    struct UITreeComponent* node = rs_cs2_node(host, component_id);
+    int node = rs_cs2_node(host, component_id);
     int32_t idx;
     (void)vm;
     (void)exact_request;
-    if( !node )
+    if( node < 0 )
     {
         /* Scripts set properties on other groups (e.g. interface 100's search
          * button targets chatbox 162:36). Mount the group now; once it is
@@ -6527,7 +6522,7 @@ exec_widget_set_int(
          * absent widgets). */
         rs_cs2_mount_if_group_missing(host, component_id);
         node = rs_cs2_node(host, component_id);
-        if( !node )
+        if( node < 0 )
             return CS2VM_EXECNO_OK;
     }
 
@@ -6615,7 +6610,7 @@ exec_widget_set_arc(
         if( idx < 0 )
             return CS2VM_EXECNO_OK;
     }
-    if( tree->components[idx].type != UIELEM_RS_ARC )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_ARC )
         return CS2VM_EXECNO_OK;
     (void)UITree_SetArcAnglesAt(tree, idx, arc_start, arc_end);
     return CS2VM_EXECNO_OK;
@@ -6659,7 +6654,7 @@ exec_widget_set_model_angle(
         if( idx < 0 )
             return CS2VM_EXECNO_OK;
     }
-    if( tree->components[idx].type != UIELEM_RS_MODEL )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_MODEL )
         return CS2VM_EXECNO_OK;
     (void)UITree_SetModelPoseAt(
         tree,
@@ -7471,11 +7466,11 @@ rs_cs2_component_in_interface_group(
 {
     while( idx >= 0 && (uint32_t)idx < tree->component_count )
     {
-        struct UITreeComponent const* c = &tree->components[idx];
-        if( !c->freed && c->component_id >= 0 &&
-            ((c->component_id >> 16) & 0xffff) == group_id )
+        int c = idx;
+        if( !UITree_CompFreed(tree, c) && UITree_CompComponentId(tree, c) >= 0 &&
+            ((UITree_CompComponentId(tree, c) >> 16) & 0xffff) == group_id )
             return 1;
-        idx = c->parent;
+        idx = UITree_CompParent(tree, c);
     }
     return 0;
 }
@@ -7519,13 +7514,14 @@ rs_cs2_clear_reactive_hooks_at(
     struct UITree* tree,
     int32_t idx)
 {
-    struct UITreeComponent* c;
+    int c;
     struct UITreeRuntimeHooks* hooks;
 
     assert(tree);
-    assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    hooks = c->runtime_hooks;
+    assert(idx >= 0);
+    assert((uint32_t)idx < tree->component_count);
+    c = idx;
+    hooks = UITree_CompRuntimeHooks(tree, c);
     if( !hooks )
         return;
 
@@ -7573,7 +7569,8 @@ rs_cs2_clear_hooks_subtree(
     int cap = 0;
 
     assert(tree);
-    assert(root >= 0 && (uint32_t)root < tree->component_count);
+    assert(root >= 0);
+    assert((uint32_t)root < tree->component_count);
 
     stack = (int32_t*)ToriMem_Alloc(ToriMem_Script(), 64 * sizeof(int32_t));
     assert(stack);
@@ -7584,20 +7581,20 @@ rs_cs2_clear_hooks_subtree(
     {
         int32_t cur = stack[--sp];
         int32_t child;
-        int cid = tree->components[cur].component_id;
+        int cid = UITree_CompComponentId(tree, cur);
         /* Do not walk into / clear foreign-group descendants under a closed
          * root (nested mounts, or a live gameframe child that somehow nested). */
         if( cid >= 0 && ((cid >> 16) & 0xffff) == group_id &&
-            tree->components[cur].runtime_hooks )
+            UITree_CompRuntimeHooks(tree, cur) )
             rs_cs2_clear_reactive_hooks_at(tree, cur);
-        for( child = tree->components[cur].first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( child = UITree_CompFirstChild(tree, cur); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
-            int child_cid = tree->components[child].component_id;
+            int child_cid = UITree_CompComponentId(tree, child);
             /* Plugin-owned controls sit at id -1 under cache nodes; the
              * group filter below would walk into them and clear hooks they
              * never had. They are the plugin's to remove, not the group's. */
-            if( tree->components[child].plugin_owner )
+            if( UITree_CompPluginOwner(tree, child) )
                 continue;
             if( child_cid >= 0 && ((child_cid >> 16) & 0xffff) != group_id )
                 continue;
@@ -7686,15 +7683,16 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
             {
                 int32_t idx = gset->slots[gi];
                 int32_t parent;
-                assert(idx >= 0 && (uint32_t)idx < tree->component_count);
+                assert(idx >= 0);
+                assert((uint32_t)idx < tree->component_count);
                 /* Only start a subtree walk from group roots relative to this
                  * group — children that are also in the set are visited from
                  * their ancestor, avoiding double clears. */
-                parent = tree->components[idx].parent;
+                parent = UITree_CompParent(tree, idx);
                 if( parent >= 0 &&
-                    !tree->components[parent].freed &&
-                    tree->components[parent].component_id >= 0 &&
-                    ((tree->components[parent].component_id >> 16) & 0xffff) ==
+                    !UITree_CompFreed(tree, parent) &&
+                    UITree_CompComponentId(tree, parent) >= 0 &&
+                    ((UITree_CompComponentId(tree, parent) >> 16) & 0xffff) ==
                         group_id )
                     continue;
                 rs_cs2_clear_hooks_subtree(tree, idx, group_id);
@@ -7920,13 +7918,13 @@ exec_set_on_cc_transmit(
 static struct UITreeRuntimeScriptHook*
 rs_cs2_runtime_hook_slot(
     struct UITree* tree,
-    struct UITreeComponent* node,
+    int node,
     enum CS2VM_HostRequestKind kind)
 {
     struct UITreeRuntimeHooks* hooks;
 
     assert(tree);
-    assert(node);
+    assert(node >= 0);
     /* Registration is the only writer, so it is also where the block is born. */
     hooks = UITree_HooksMutIn(tree, node);
     switch( kind )
@@ -8152,20 +8150,20 @@ exec_set_on_if_event(
     struct CS2VM2_Str* const str_args[CS2VM_SETON_STR_ARG_MAX])
 {
     struct UITree* tree;
-    struct UITreeComponent* node;
+    int node;
     struct UITreeRuntimeScriptHook* slot;
 
     assert(host);
     tree = rs_cs2_tree(host);
 
     node = rs_cs2_node(host, component_id);
-    if( !node )
+    if( node < 0 )
         return CS2VM_EXECNO_OK;
     /* Disarming a node that never had a handler: there is nothing to clear,
      * and no reason to give it a hook block to say so. An empty block and no
      * block read the same everywhere (UITree_Hooks). The bank disarms two
      * slots on each of its 1,410 cells every time it builds. */
-    if( script_id <= 0 && !node->runtime_hooks )
+    if( script_id <= 0 && !UITree_CompRuntimeHooks(tree, node) )
         return CS2VM_EXECNO_OK;
 
     slot = rs_cs2_runtime_hook_slot(tree, node, kind);
@@ -8213,7 +8211,7 @@ exec_set_on_cc_event(
 {
     (void)vm;
     struct UITree* tree;
-    struct UITreeComponent* node;
+    int node;
     struct UITreeRuntimeScriptHook* slot;
 
     assert(host);
@@ -8224,13 +8222,13 @@ exec_set_on_cc_event(
      * scrollbar/dropdown procs attach handlers to several dot children in a
      * row, so re-reading the active register here binds the wrong child). */
     node = rs_cs2_node(host, component_id);
-    if( !node )
+    if( node < 0 )
         return CS2VM_EXECNO_OK;
     /* Disarming a node that never had a handler: there is nothing to clear,
      * and no reason to give it a hook block to say so. An empty block and no
      * block read the same everywhere (UITree_Hooks). The bank disarms two
      * slots on each of its 1,410 cells every time it builds. */
-    if( script_id <= 0 && !node->runtime_hooks )
+    if( script_id <= 0 && !UITree_CompRuntimeHooks(tree, node) )
         return CS2VM_EXECNO_OK;
 
     slot = rs_cs2_runtime_hook_slot(tree, node, kind);
@@ -9821,8 +9819,8 @@ exec_widget_get_op(
     int one_based_op_index)
 {
     int const op_index = one_based_op_index - 1;
-    struct UITreeComponent* node = rs_cs2_node(host, component_id);
-    if( node && op_index >= 0 && op_index < UITREE_MENU_OPTION_SLOTS )
+    int node = rs_cs2_node(host, component_id);
+    if( (node >= 0) && op_index >= 0 && op_index < UITREE_MENU_OPTION_SLOTS )
     {
         struct UITreeMenuText const op = UITree_MenuOp(rs_cs2_tree(host), node, op_index);
         return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, op.text, op.len));
@@ -9859,7 +9857,7 @@ exec_widget_set_hide(
     /* One lookup: the node whose flag is read here is the one written below
      * (UITree_SetHideAt, which is what UITree_ApplyHide resolved the id to). */
     int32_t const hide_idx = UITree_FindByComponentId(tree, component_id);
-    int const was_hidden = hide_idx >= 0 && tree->components[hide_idx].behavior.hide;
+    int const was_hidden = hide_idx >= 0 && UITree_CompHide(tree, hide_idx);
 
 #if UITREE_CLICK_DEBUG
     TORIRS_LOG("uitree_click: IF_SETHIDE component_id=%d hide=%d\n",
@@ -9983,9 +9981,9 @@ exec_widget_set_scroll_pos(
     int scroll_y)
 {
     struct UITree* tree = rs_cs2_tree(host);
-    struct UITreeComponent* node = rs_cs2_node(host, component_id);
+    int node = rs_cs2_node(host, component_id);
     int const requested_y = scroll_y;
-    if( node && node->type == UIELEM_RS_LAYER )
+    if( (node >= 0) && UITree_CompType(tree, node) == UIELEM_RS_LAYER )
     {
         /* The clamp reads this layer's own box and nothing else, and a box
          * depends only on its ancestors: resolve that chain, not the tree. A
@@ -9993,8 +9991,8 @@ exec_widget_set_scroll_pos(
          * ends on if_setscrollsize) otherwise pays for laying every one of
          * them out here, and the settle pass lays them out again. */
         UITree_EnsureLayoutFor(tree, rs_cs2_find_node(host, component_id));
-        int const max_x = UITree_ScrollMaxX(node);
-        int const max_y = UITree_ScrollMaxY(node);
+        int const max_x = UITree_ScrollMaxX(tree, node);
+        int const max_y = UITree_ScrollMaxY(tree, node);
         if( scroll_x < 0 )
             scroll_x = 0;
         if( scroll_x > max_x )
@@ -10010,15 +10008,15 @@ exec_widget_set_scroll_pos(
                 requested_y,
                 max_y,
                 scroll_y,
-                node->u.rs_layer.scroll_height,
-                node->position.abs_h);
+                UITree_CompRsLayer(tree, node)->scroll_height,
+                UITree_CompAbsH(tree, node));
         (void)UITree_ApplyScrollPos(tree, component_id, scroll_x, scroll_y);
     }
     else if( torirs_trace_drag() )
-        TORIRS_LOG("TORIRS_TRACE_DRAG setscrollpos SKIP id=%d node=%p type=%d req_sy=%d\n",
+        TORIRS_LOG("TORIRS_TRACE_DRAG setscrollpos SKIP id=%d node=%d type=%d req_sy=%d\n",
             component_id,
-            (void*)node,
-            node ? (int)node->type : -1,
+            node,
+            node >= 0 ? (int)UITree_CompType(tree, node) : -1,
             requested_y);
     return CS2VM_EXECNO_OK;
 }
@@ -10033,15 +10031,15 @@ exec_widget_set_scroll_size(
     struct UITree* tree = rs_cs2_tree(host);
     if( UITree_ApplyScrollSize(tree, component_id, scroll_width, scroll_height) )
     {
-        struct UITreeComponent* node = rs_cs2_node(host, component_id);
-        if( node && node->type == UIELEM_RS_LAYER )
+        int node = rs_cs2_node(host, component_id);
+        if( (node >= 0) && UITree_CompType(tree, node) == UIELEM_RS_LAYER )
         {
             int32_t const idx = rs_cs2_find_node(host, component_id);
             int scroll_x;
             int scroll_y;
             /* The layer's own box only; see exec_widget_set_scroll_pos. */
             UITree_EnsureLayoutFor(tree, idx);
-            UITree_ScrollGetClamped(node, &scroll_x, &scroll_y);
+            UITree_ScrollGetClamped(tree, node, &scroll_x, &scroll_y);
             (void)UITree_SetScrollPosAt(tree, idx, scroll_x, scroll_y);
         }
     }
@@ -10172,9 +10170,9 @@ exec_widget_set_draggable(
     int child_index)
 {
     struct UITree* tree = rs_cs2_tree(host);
-    struct UITreeComponent* node = rs_cs2_node(host, component_id);
+    int node = rs_cs2_node(host, component_id);
     int area_uid = parent_uid;
-    if( !node )
+    if( node < 0 )
         return CS2VM_EXECNO_OK;
     if( parent_uid >= 0 && child_index >= 0 )
     {
@@ -10184,7 +10182,7 @@ exec_widget_set_draggable(
             int32_t const child =
                 UITree_FindDynamicChildBySubid(tree, parent_idx, child_index);
             if( child >= 0 )
-                area_uid = tree->components[child].component_id;
+                area_uid = UITree_CompComponentId(tree, child);
         }
     }
     (void)UITree_SetDragAreaAt(tree, rs_cs2_find_node(host, component_id), 1, area_uid, -1);
@@ -10247,8 +10245,8 @@ exec_widget_get_op_base(
     struct CS2VM2_Thread* vm,
     int component_id)
 {
-    struct UITreeComponent* node = rs_cs2_node(host, component_id);
-    if( node )
+    int node = rs_cs2_node(host, component_id);
+    if( node >= 0 )
     {
         struct UITreeMenuText const base = UITree_MenuOption(rs_cs2_tree(host), node);
         return CS2VM2_PushStr(vm, CS2VM2_StrDupLen(vm, base.text, base.len));
@@ -10340,14 +10338,14 @@ exec_widget_drag_pickup(
     int pickup_y)
 {
     struct UITree* tree = rs_cs2_tree(host);
-    struct UITreeComponent* node;
+    int node;
     node = rs_cs2_node(host, component_id);
-    if( !node )
+    if( node < 0 )
         return CS2VM_EXECNO_OK;
-    if( node->drag_render_area_uid < 0 &&
-        UITree_ClickMaskDragDepth(node->behavior.click_mask) == 0 )
+    if( UITree_CompDragRenderAreaUid(tree, node) < 0 &&
+        UITree_ClickMaskDragDepth(UITree_CompClickMask(tree, node)) == 0 )
         return CS2VM_EXECNO_OK;
-    (void)UITree_StageDragPickup(tree, (int32_t)(node - tree->components), pickup_x, pickup_y);
+    (void)UITree_StageDragPickup(tree, (int32_t)((node)), pickup_x, pickup_y);
     return CS2VM_EXECNO_OK;
 }
 
@@ -10371,7 +10369,7 @@ RS_CS2Host_Exec(
 {
     struct RS_CS2Host* host;
     struct UITree* tree;
-    struct UITreeComponent* node;
+    int node;
 
     assert(vm);
     assert(request);
@@ -10729,15 +10727,15 @@ RS_CS2Host_Exec(
     case CS2VM_HOST_REQUEST_##opname:                                          \
         node = rs_cs2_node(host, request->u.opname.component_id);              \
         return CS2VM2_PushInt(                                                 \
-            vm, node && node->type == UIELEM_RS_MODEL                         \
-                    ? node->u.rs_model.member                                  \
+            vm, node >= 0 && UITree_CompType(tree, node) == UIELEM_RS_MODEL     \
+                    ? UITree_CompRsModel(tree, node)->member                   \
                     : 0)
 #define RS_CS2_WIDGET_MODEL_TRANSPARENT_GET_CASE(opname)                       \
     case CS2VM_HOST_REQUEST_##opname:                                          \
         node = rs_cs2_node(host, request->u.opname.component_id);              \
         return CS2VM2_PushInt(                                                 \
-            vm, node && node->type == UIELEM_RS_MODEL                         \
-                    ? (node->model_transparent ? 1 : 0)                        \
+            vm, node >= 0 && UITree_CompType(tree, node) == UIELEM_RS_MODEL     \
+                    ? (UITree_CompModelTransparent(tree, node) ? 1 : 0)        \
                     : 0)
 #define RS_CS2_UNMODELED_INPUT_CASE(opname) \
     case CS2VM_HOST_REQUEST_##opname: \
@@ -11462,7 +11460,7 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_CC_GETHIDE:
         node = rs_cs2_node(host, request->u.CC_GETHIDE.component_id);
-        return CS2VM2_PushInt(vm, node && node->behavior.hide ? 1 : 0);
+        return CS2VM2_PushInt(vm, (node >= 0) && UITree_CompHide(tree, node) ? 1 : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETLAYER:
         return CS2VM2_PushInt(
@@ -11496,11 +11494,11 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_CC_GETSCROLLX:
         node = rs_cs2_node(host, request->u.CC_GETSCROLLX.component_id);
-        return CS2VM2_PushInt(vm, node ? node->scroll_x : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompScrollX(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETSCROLLY:
         node = rs_cs2_node(host, request->u.CC_GETSCROLLY.component_id);
-        return CS2VM2_PushInt(vm, node ? node->scroll_y : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompScrollY(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETTEXT:
     {
@@ -11513,12 +11511,12 @@ RS_CS2Host_Exec(
     case CS2VM_HOST_REQUEST_CC_GETSCROLLWIDTH:
         node = rs_cs2_node(host, request->u.CC_GETSCROLLWIDTH.component_id);
         return CS2VM2_PushInt(
-            vm, (node && node->type == UIELEM_RS_LAYER) ? node->u.rs_layer.scroll_width : 0);
+            vm, (node >= 0 && UITree_CompType(tree, node) == UIELEM_RS_LAYER) ? UITree_CompRsLayer(tree, node)->scroll_width : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETSCROLLHEIGHT:
         node = rs_cs2_node(host, request->u.CC_GETSCROLLHEIGHT.component_id);
         return CS2VM2_PushInt(
-            vm, (node && node->type == UIELEM_RS_LAYER) ? node->u.rs_layer.scroll_height : 0);
+            vm, (node >= 0 && UITree_CompType(tree, node) == UIELEM_RS_LAYER) ? UITree_CompRsLayer(tree, node)->scroll_height : 0);
 
         RS_CS2_WIDGET_MODEL_GET_CASE(CC_GETMODELZOOM, zoom);
 
@@ -11530,31 +11528,31 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_CC_GETTRANS:
         node = rs_cs2_node(host, request->u.CC_GETTRANS.component_id);
-        return CS2VM2_PushInt(vm, node ? node->trans : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompTrans(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETBLENDTRANS:
         node = rs_cs2_node(host, request->u.CC_GETBLENDTRANS.component_id);
-        return CS2VM2_PushInt(vm, node ? node->trans_bot : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompTransBot(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETCOLOUR:
         node = rs_cs2_node(host, request->u.CC_GETCOLOUR.component_id);
-        return CS2VM2_PushInt(vm, node ? node->colour : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompColour(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETBLENDCOLOUR:
         node = rs_cs2_node(host, request->u.CC_GETBLENDCOLOUR.component_id);
-        return CS2VM2_PushInt(vm, node ? node->fill_colour : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompFillColour(tree, node) : 0);
 
         RS_CS2_WIDGET_MODEL_TRANSPARENT_GET_CASE(CC_GETMODELTRANSPARENT);
 
     case CS2VM_HOST_REQUEST_CC_GETARCSTART:
         node = rs_cs2_node(host, request->u.CC_GETARCSTART.component_id);
         return CS2VM2_PushInt(
-            vm, node && node->type == UIELEM_RS_ARC ? node->u.rs_arc.arc_start : 0);
+            vm, (node >= 0) && UITree_CompType(tree, node) == UIELEM_RS_ARC ? UITree_CompRsArc(tree, node)->arc_start : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETARCEND:
         node = rs_cs2_node(host, request->u.CC_GETARCEND.component_id);
         return CS2VM2_PushInt(
-            vm, node && node->type == UIELEM_RS_ARC ? node->u.rs_arc.arc_end : 0);
+            vm, (node >= 0) && UITree_CompType(tree, node) == UIELEM_RS_ARC ? UITree_CompRsArc(tree, node)->arc_end : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETBLENDMODE:
         /* The blend mode is not modelled: CC_/IF_SETBLENDMODE are accepted and
@@ -11566,17 +11564,17 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_CC_GETINVOBJECT:
         node = rs_cs2_node(host, request->u.CC_GETINVOBJECT.component_id);
-        return CS2VM2_PushInt(vm, node ? node->item_id : UITREE_NO_OBJ);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompItemId(tree, node) : UITREE_NO_OBJ);
 
     case CS2VM_HOST_REQUEST_CC_GETINVCOUNT:
         node = rs_cs2_node(host, request->u.CC_GETINVCOUNT.component_id);
-        return CS2VM2_PushInt(vm, node ? node->item_count : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompItemCount(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_CC_GETID:
         node = rs_cs2_node(host, request->u.CC_GETID.component_id);
-        assert(node);
+        assert(node >= 0);
 
-        return CS2VM2_PushInt(vm, node->dynamic ? node->dynamic_child_index : -1);
+        return CS2VM2_PushInt(vm, UITree_CompDynamic(tree, node) ? UITree_CompDynamicChildIndex(tree, node) : -1);
 
     case CS2VM_HOST_REQUEST_CC_PARAM:
         return exec_cc_getcomponentparam(
@@ -11608,28 +11606,27 @@ RS_CS2Host_Exec(
     /* The key input mode (deob Statics.java 3136..3140): which op-key
      * components may answer a key (interact_op_keys). */
     case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_COMPONENT:
-        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
-        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_COMPONENT.args.ints[0];
+        tree->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
+        tree->key_input_target = request->u.SETKEYINPUTMODE_COMPONENT.args.ints[0];
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_INTERFACE:
-        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_INTERFACE;
-        rs_cs2_tree(host)->key_input_target = request->u.SETKEYINPUTMODE_INTERFACE.args.ints[0];
+        tree->key_input_mode = UITREE_KEY_INPUT_INTERFACE;
+        tree->key_input_target = request->u.SETKEYINPUTMODE_INTERFACE.args.ints[0];
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ALL:
-        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_ALL;
+        tree->key_input_mode = UITREE_KEY_INPUT_ALL;
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_NONE:
-        rs_cs2_tree(host)->key_input_mode = UITREE_KEY_INPUT_NONE;
+        tree->key_input_mode = UITREE_KEY_INPUT_NONE;
         return CS2VM_EXECNO_OK;
     case CS2VM_HOST_REQUEST_SETKEYINPUTMODE_ACTIVECOMPONENT:
     {
         /* The deob stores the active component's field4035, its address: a
          * dynamic child's is its parent's. */
-        struct UITree* tree = rs_cs2_tree(host);
         int address = request->u.SETKEYINPUTMODE_ACTIVECOMPONENT.component_id;
         int32_t node = UITree_FindByComponentId(tree, address);
-        if( node >= 0 && tree->components[node].dynamic && tree->components[node].parent >= 0 )
-            address = tree->components[tree->components[node].parent].component_id;
+        if( node >= 0 && UITree_CompDynamic(tree, node) && UITree_CompParent(tree, node) >= 0 )
+            address = UITree_CompComponentId(tree, UITree_CompParent(tree, node));
         tree->key_input_mode = UITREE_KEY_INPUT_COMPONENT;
         tree->key_input_target = address;
         return CS2VM_EXECNO_OK;
@@ -11643,7 +11640,6 @@ RS_CS2Host_Exec(
          * queued id is the resolved node's own, so the drain
          * (app_cs2_enqueue_followups) runs THAT node's on_op and puts its
          * (container, sub) on the wire as a menu row's IF_BUTTON would. */
-        struct UITree* tree = rs_cs2_tree(host);
         int32_t node = UITree_FindByComponentId(tree, request->u.IF_TRIGGEROP.component_id);
         if( node >= 0 && request->u.IF_TRIGGEROP.sub_id != -1 )
             node = UITree_FindDynamicChildBySubid(tree, node, request->u.IF_TRIGGEROP.sub_id);
@@ -11651,7 +11647,7 @@ RS_CS2Host_Exec(
             return CS2VM_EXECNO_ERROR;
         rs_cs2_trigger_op_push(
             host,
-            tree->components[node].component_id,
+            UITree_CompComponentId(tree, node),
             request->u.IF_TRIGGEROP.op_index);
         return CS2VM_EXECNO_OK;
     }
@@ -11901,7 +11897,7 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_IF_GETHIDE:
         node = rs_cs2_node(host, request->u.IF_GETHIDE.component_id);
-        return CS2VM2_PushInt(vm, node && node->behavior.hide ? 1 : 0);
+        return CS2VM2_PushInt(vm, (node >= 0) && UITree_CompHide(tree, node) ? 1 : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETLAYER:
     {
@@ -11930,11 +11926,11 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_IF_GETSCROLLX:
         node = rs_cs2_node(host, request->u.IF_GETSCROLLX.component_id);
-        return CS2VM2_PushInt(vm, node ? node->scroll_x : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompScrollX(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETSCROLLY:
         node = rs_cs2_node(host, request->u.IF_GETSCROLLY.component_id);
-        return CS2VM2_PushInt(vm, node ? node->scroll_y : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompScrollY(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETTEXT:
     {
@@ -11954,45 +11950,45 @@ RS_CS2Host_Exec(
 
     case CS2VM_HOST_REQUEST_IF_GETTRANS:
         node = rs_cs2_node(host, request->u.IF_GETTRANS.component_id);
-        return CS2VM2_PushInt(vm, node ? node->trans : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompTrans(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETSCROLLWIDTH:
         node = rs_cs2_node(host, request->u.IF_GETSCROLLWIDTH.component_id);
         return CS2VM2_PushInt(
-            vm, (node && node->type == UIELEM_RS_LAYER) ? node->u.rs_layer.scroll_width : 0);
+            vm, (node >= 0 && UITree_CompType(tree, node) == UIELEM_RS_LAYER) ? UITree_CompRsLayer(tree, node)->scroll_width : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETSCROLLHEIGHT:
     {
         int cid = request->u.IF_GETSCROLLHEIGHT.component_id;
         int sh = 0;
         node = rs_cs2_node(host, cid);
-        if( node && node->type == UIELEM_RS_LAYER )
-            sh = node->u.rs_layer.scroll_height;
+        if( (node >= 0) && UITree_CompType(tree, node) == UIELEM_RS_LAYER )
+            sh = UITree_CompRsLayer(tree, node)->scroll_height;
         if( torirs_trace_drag() )
             TORIRS_LOG("TORIRS_TRACE_DRAG if_getscrollheight id=%d type=%d -> %d\n",
                 cid,
-                node ? (int)node->type : -1,
+                node >= 0 ? (int)UITree_CompType(tree, node) : -1,
                 sh);
         return CS2VM2_PushInt(vm, sh);
     }
 
     case CS2VM_HOST_REQUEST_IF_GETCOLOUR:
         node = rs_cs2_node(host, request->u.IF_GETCOLOUR.component_id);
-        return CS2VM2_PushInt(vm, node ? node->colour : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompColour(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_IF_GETBLENDCOLOUR:
         node = rs_cs2_node(host, request->u.IF_GETBLENDCOLOUR.component_id);
-        return CS2VM2_PushInt(vm, node ? node->fill_colour : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompFillColour(tree, node) : 0);
 
         RS_CS2_WIDGET_MODEL_TRANSPARENT_GET_CASE(IF_GETMODELTRANSPARENT);
 
     case CS2VM_HOST_REQUEST_IF_GETINVOBJECT:
         node = rs_cs2_node(host, request->u.IF_GETINVOBJECT.component_id);
-        return CS2VM2_PushInt(vm, node ? node->item_id : UITREE_NO_OBJ);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompItemId(tree, node) : UITREE_NO_OBJ);
 
     case CS2VM_HOST_REQUEST_IF_GETINVCOUNT:
         node = rs_cs2_node(host, request->u.IF_GETINVCOUNT.component_id);
-        return CS2VM2_PushInt(vm, node ? node->item_count : 0);
+        return CS2VM2_PushInt(vm, node >= 0 ? UITree_CompItemCount(tree, node) : 0);
 
     case CS2VM_HOST_REQUEST_IF_HASSUB:
     {

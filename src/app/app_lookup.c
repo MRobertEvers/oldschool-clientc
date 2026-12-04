@@ -110,10 +110,9 @@ app_minimenu_font_scene_id(struct App* app)
         UITREE_SCAN_METER(app->tree);
         for( uint32_t i = 0; i < app->tree->component_count; i++ )
         {
-            struct UITreeComponent const* node = &app->tree->components[i];
-            if( !node->freed && node->type == UIELEM_RS_TEXT && node->u.rs_text.font_id > 0 )
+            if( !UITree_CompFreed(app->tree, i) && UITree_CompType(app->tree, i) == UIELEM_RS_TEXT && UITree_CompRsText(app->tree, i)->font_id > 0 )
             {
-                scene_id = node->u.rs_text.font_id;
+                scene_id = UITree_CompRsText(app->tree, i)->font_id;
                 break;
             }
         }

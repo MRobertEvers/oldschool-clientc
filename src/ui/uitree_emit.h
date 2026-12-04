@@ -234,7 +234,7 @@ bool
 UITree_EmitFill(
     struct UITree const* tree,
     struct UITreeHost const* host,
-    struct UITreeComponent const* component,
+    int component,
     int32_t node_index,
     int hovered_component_id,
     struct UITreeEmitText* text,

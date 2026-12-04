@@ -24,12 +24,11 @@ set_node_text(
     int32_t idx,
     char const* text)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     char const* current;
 
-    if( c->type != UIELEM_RS_TEXT )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_TEXT )
         return 0;
-    current = c->u.rs_text.text ? c->u.rs_text.text : "";
+    current = UITree_CompRsText(tree, idx)->text ? UITree_CompRsText(tree, idx)->text : "";
     if( strcmp(current, text) == 0 )
         return 0;
 
@@ -42,8 +41,7 @@ set_button_type(
     int32_t idx,
     int button_type)
 {
-    struct UITreeComponent* c = &tree->components[idx];
-    if( c->behavior.button_type == button_type )
+    if( UITree_CompButtonType(tree, idx) == button_type )
         return 0;
     (void)UITree_SetButtonTypeAt(tree, idx, button_type);
     return 1;
@@ -57,15 +55,14 @@ set_list_scroll_height(
     int32_t idx,
     int count)
 {
-    struct UITreeComponent const* c = &tree->components[idx];
     int scroll_height = count * 15 + 20;
-    int box_h = c->position.height;
+    int box_h = UITree_CompHeight(tree, idx);
     if( scroll_height <= box_h )
         scroll_height = box_h + 1;
-    if( c->type != UIELEM_RS_LAYER || c->u.rs_layer.scroll_height == scroll_height )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_LAYER || UITree_CompRsLayer(tree, idx)->scroll_height == scroll_height )
         return 0;
     return UITree_SetScrollSizeAt(
-               tree, idx, c->u.rs_layer.scroll_width, scroll_height)
+               tree, idx, UITree_CompRsLayer(tree, idx)->scroll_width, scroll_height)
                ? 1
                : 0;
 }
@@ -243,17 +240,16 @@ design_gender_button_tick(
     int32_t idx,
     int client_code)
 {
-    struct UITreeComponent* c = &tree->components[idx];
     struct RS_IdkDesign* design = &app->idk_design;
     int want;
 
-    if( c->type != UIELEM_RS_GRAPHIC )
+    if( UITree_CompType(tree, idx) != UIELEM_RS_GRAPHIC )
         return 0;
 
     if( !design->button_scene_valid )
     {
-        design->button_scene_id[0] = c->u.rs_graphic.scene_id;
-        design->button_scene_id[1] = c->u.rs_graphic.scene_id_active;
+        design->button_scene_id[0] = UITree_CompRsGraphic(tree, idx)->scene_id;
+        design->button_scene_id[1] = UITree_CompRsGraphic(tree, idx)->scene_id_active;
         design->button_scene_valid = 1;
     }
     /* A cache whose gender buttons carry no second sprite has nothing to swap;
@@ -267,9 +263,9 @@ design_gender_button_tick(
     want = ((client_code == RS_CC_SWITCH_TO_MALE) == (design->gender == 0))
                ? design->button_scene_id[1]
                : design->button_scene_id[0];
-    if( c->u.rs_graphic.scene_id == want )
+    if( UITree_CompRsGraphic(tree, idx)->scene_id == want )
         return 0;
-    (void)UITree_SetGraphicAt(tree, idx, want, c->u.rs_graphic.atlas_index);
+    (void)UITree_SetGraphicAt(tree, idx, want, UITree_CompRsGraphic(tree, idx)->atlas_index);
     return 1;
 }
 
@@ -330,7 +326,7 @@ static int
 welcome_unread_tick(
     struct App* app,
     struct UITree* tree,
-    struct UITreeComponent* c,
+    int c,
     int32_t idx)
 {
     char text[64];
@@ -339,7 +335,7 @@ welcome_unread_tick(
 
     assert(app);
     assert(tree);
-    assert(c);
+    assert(c >= 0);
     if( app->session_info.welcome.unread_messages == 1 )
     {
         snprintf(text, sizeof(text), "1 unread message");
@@ -358,7 +354,7 @@ welcome_unread_tick(
     }
 
     changed |= set_node_text(tree, idx, text);
-    if( c->type == UIELEM_RS_TEXT && c->u.rs_text.color != colour )
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->color != colour )
     {
         (void)UITree_SetColourAt(tree, idx, colour);
         changed = 1;
@@ -398,7 +394,8 @@ welcome_recovery_tick(
     /* The caller keys on the 652..654 range, so a row outside 0..2 means that
      * range and this arithmetic have drifted apart -- and the two array reads
      * below would be the first thing to notice, silently. */
-    assert(row >= 0 && row < 3);
+    assert(row >= 0);
+    assert(row < 3);
     if( app->session_info.welcome.days_since_recovery == RS_CC_RECOVERY_DAYS_SILENT )
         return set_node_text(
             tree, idx, app->session_info.welcome.member_warning == 1 ? k_members[row] : "");
@@ -444,13 +441,14 @@ RS_ClientCode_Tick(
     for( int ci = 0; ci < tree->client_code.count; ci++ )
     {
         int32_t i = tree->client_code.slots[ci];
-        struct UITreeComponent* c;
+        int c;
         int cc;
-        assert(i >= 0 && (uint32_t)i < tree->component_count);
-        c = &tree->components[i];
-        if( c->freed )
+        assert(i >= 0);
+        assert((uint32_t)i < tree->component_count);
+        c = i;
+        if( UITree_CompFreed(tree, c) )
             continue;
-        cc = c->behavior.client_code;
+        cc = UITree_CompClientCode(tree, c);
         if( cc <= 0 )
             continue;
 
@@ -470,20 +468,20 @@ RS_ClientCode_Tick(
             changed |= ignores_row_tick(tree, (int32_t)i, social, cc);
         else if( cc == RS_CC_IGNORES_SIZE )
             changed |= set_list_scroll_height(tree, (int32_t)i, social->ignore_count);
-        else if( cc == RS_CC_DESIGN_PREVIEW && c->type == UIELEM_RS_MODEL )
+        else if( cc == RS_CC_DESIGN_PREVIEW && UITree_CompType(tree, c) == UIELEM_RS_MODEL )
         {
             /* Reference: modelXAn=150, modelYAn=sin(loop/40)*256 wrapped. */
             int yan = ((int)(sin((double)loop_cycle / 40.0) * 256.0)) & 0x7ff;
-            if( c->u.rs_model.xan != 150 || c->u.rs_model.yan != yan )
+            if( UITree_CompRsModel(tree, c)->xan != 150 || UITree_CompRsModel(tree, c)->yan != yan )
             {
                 (void)UITree_SetModelPoseAt(
                     tree,
                     (int32_t)i,
-                    c->u.rs_model.x_offset,
-                    c->u.rs_model.y_offset,
+                    UITree_CompRsModel(tree, c)->x_offset,
+                    UITree_CompRsModel(tree, c)->y_offset,
                     150,
                     yan,
-                    c->u.rs_model.zan,
+                    UITree_CompRsModel(tree, c)->zan,
                     0);
                 changed = 1;
             }
@@ -509,13 +507,14 @@ RS_ClientCode_Tick(
 int
 RS_ClientCode_Button(
     struct App* app,
-    struct UITreeComponent const* component)
+    struct UITree const* tree,
+    int component)
 {
     int cc;
 
     assert(app);
-    assert(component);
-    cc = component->behavior.client_code;
+    assert(component >= 0);
+    cc = UITree_CompClientCode(tree, component);
 
     switch( cc )
     {

@@ -570,7 +570,7 @@ app_cs2_send_widget_op(
         return 0;
     idx = UITree_FindByComponentId(app->tree, component_id);
     assert(idx >= 0);
-    obj_id = app->tree->components[idx].item_id;
+    obj_id = UITree_CompItemId(app->tree, idx);
     UIIfEventTable_ButtonTarget(app->tree, component_id, &target, &sub);
     if( obj_id >= 0 ) /* obj 0 is an item; UITREE_NO_OBJ is none */
         APP_NET_SEND(
@@ -610,8 +610,8 @@ app_cs2_flush_triggeroplocal(struct App* app)
                 int node = UITree_FindByComponentId(app->tree, trig.component_id);
                 if( node >= 0 && trig.child >= 0 )
                     node = UITree_FindDynamicChildBySubid(app->tree, node, trig.child);
-                if( node >= 0 && app->tree->components[node].item_id >= 0 )
-                    object_id = app->tree->components[node].item_id;
+                if( node >= 0 && UITree_CompItemId(app->tree, node) >= 0 )
+                    object_id = UITree_CompItemId(app->tree, node);
                 APP_NET_SEND(
                     app,
                     net_out_if_script_trigger(
@@ -671,7 +671,7 @@ app_cs2_enqueue_followups(struct App* app)
             RS_CS2_DispatchHook(
                 &app->host,
                 com_id,
-                &UITree_Hooks(&app->tree->components[idx])->on_resize);
+                &UITree_Hooks(app->tree, idx)->on_resize);
             queued = 1;
         }
     }
@@ -690,7 +690,7 @@ app_cs2_enqueue_followups(struct App* app)
             RS_CS2_DispatchHook(
                 &app->host,
                 trig.component_id,
-                &UITree_Hooks(&app->tree->components[idx])->on_op);
+                &UITree_Hooks(app->tree, idx)->on_op);
             /*
              * ...and then answer the server, exactly as a picked menu row
              * would (reference method3476, which is the *shared* body: run the

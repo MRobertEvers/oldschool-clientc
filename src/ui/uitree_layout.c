@@ -168,7 +168,7 @@ UITree_LayoutInvalidate(struct UITree* tree)
     UITREE_LAYOUT_BLAME_HERE(tree);
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        tree->components[i].position.layout_resolved = 0;
+        UITree_CompSetLayoutResolved(tree, i, 0);
     /* Every box is now unresolved, so there is no useful seed set. */
     tree->layout_dirty_overflow = 1;
     tree->layout_stale = 1;
@@ -246,11 +246,11 @@ UITree_LayoutInvalidateChildrenOf(struct UITree* tree, int32_t idx)
      * the seed: recomputing an unresolved node always counts as a move, so
      * both resolves go on to its children, and from each one that moves to
      * theirs. No other box in the tree is touched. */
-    tree->components[idx].position.layout_resolved = 0;
-    for( int32_t child = tree->components[idx].first_child;
+    UITree_CompSetLayoutResolved(tree, idx, 0);
+    for( int32_t child = UITree_CompFirstChild(tree, idx);
          child >= 0 && (uint32_t)child < tree->component_count;
-         child = tree->components[child].next_sibling )
-        tree->components[child].position.layout_resolved = 0;
+         child = UITree_CompNextSibling(tree, child) )
+        UITree_CompSetLayoutResolved(tree, child, 0);
     UITree_LayoutInvalidateNode(tree, idx);
 }
 
@@ -397,7 +397,7 @@ layout_parent_box(
     int* out_w,
     int* out_h)
 {
-    struct UITreeComponent const* p;
+    int p;
 
     *out_x = root_x;
     *out_y = root_y;
@@ -407,17 +407,17 @@ layout_parent_box(
     if( parent < 0 || (uint32_t)parent >= tree->component_count )
         return;
 
-    p = &tree->components[parent];
-    *out_x = p->position.abs_x;
-    *out_y = p->position.abs_y;
-    *out_w = p->position.abs_w;
-    *out_h = p->position.abs_h;
-    if( p->type == UIELEM_RS_LAYER )
+    p = parent;
+    *out_x = UITree_CompAbsX(tree, p);
+    *out_y = UITree_CompAbsY(tree, p);
+    *out_w = UITree_CompAbsW(tree, p);
+    *out_h = UITree_CompAbsH(tree, p);
+    if( UITree_CompType(tree, p) == UIELEM_RS_LAYER )
     {
-        if( p->u.rs_layer.scroll_width > 0 )
-            *out_w = p->u.rs_layer.scroll_width;
-        if( p->u.rs_layer.scroll_height > 0 )
-            *out_h = p->u.rs_layer.scroll_height;
+        if( UITree_CompRsLayer(tree, p)->scroll_width > 0 )
+            *out_w = UITree_CompRsLayer(tree, p)->scroll_width;
+        if( UITree_CompRsLayer(tree, p)->scroll_height > 0 )
+            *out_h = UITree_CompRsLayer(tree, p)->scroll_height;
     }
 }
 
@@ -437,8 +437,8 @@ layout_compute_node(
     int pw,
     int ph)
 {
-    struct UITreeComponent* c = &tree->components[i];
-    struct UITreeElemPosition* pos = &c->position;
+    int c = i;
+    struct UITreeElemPosition* pos = UITree_CompPositionMut(tree, c);
     struct UITreeElemPosition override;
     struct UITreeElemPosition const* spec = pos;
     int const was_resolved = pos->layout_resolved;
@@ -486,7 +486,7 @@ layout_compute_node(
         }
     }
 
-    if( c->parent < 0 && w == 0 && h == 0 && !(widget_override & 2) )
+    if( UITree_CompParent(tree, c) < 0 && w == 0 && h == 0 && !(widget_override & 2) )
     {
         w = pw;
         h = ph;
@@ -506,10 +506,10 @@ layout_compute_node(
     pos->abs_y = py + ry;
     /* Still a pure function of the node's own fields: a pinned control's
      * origin is its own, not its parent's. @see UITree_WidgetSetCanvasPosition */
-    if( c->plugin_canvas_pinned )
+    if( UITree_CompPluginCanvasPinned(tree, c) )
     {
-        pos->abs_x = c->plugin_canvas_x;
-        pos->abs_y = c->plugin_canvas_y;
+        pos->abs_x = UITree_CompPluginCanvasX(tree, c);
+        pos->abs_y = UITree_CompPluginCanvasY(tree, c);
     }
     pos->abs_w = w;
     pos->abs_h = h;
@@ -552,7 +552,7 @@ UITree_EnsureLayoutFor(
         return;
 
     for( cur = idx; cur >= 0 && (uint32_t)cur < t->component_count;
-         cur = t->components[cur].parent )
+         cur = UITree_CompParent(t, cur) )
     {
         /* Over-deep (or a cycle in the parent links): fall back to the full
          * resolve rather than produce a half-laid-out node. */
@@ -573,7 +573,7 @@ UITree_EnsureLayoutFor(
         int ph;
         layout_parent_box(
             t,
-            t->components[node].parent,
+            UITree_CompParent(t, node),
             0,
             0,
             UITREE_LAYOUT_ROOT_W,
@@ -604,7 +604,7 @@ layout_depth_of(struct UITree const* tree, int32_t idx)
     int d = 0;
     while( idx >= 0 && (uint32_t)idx < tree->component_count )
     {
-        idx = tree->components[idx].parent;
+        idx = UITree_CompParent(tree, idx);
         d++;
     }
     return d;
@@ -631,7 +631,7 @@ layout_depth_of_memo(
 
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    parent = tree->components[idx].parent;
+    parent = UITree_CompParent(tree, idx);
     if( parent != memo->parent )
     {
         memo->parent = parent;
@@ -750,7 +750,7 @@ layout_resolve_dirty(
         int ph;
         int jit_moved;
 
-        if( i < 0 || (uint32_t)i >= n || tree->components[i].freed )
+        if( i < 0 || (uint32_t)i >= n || UITree_CompFreed(tree, i) )
             continue;
 
         /*
@@ -779,7 +779,7 @@ layout_resolve_dirty(
             tree->layout_changed[i] = 0;
 
         layout_parent_box(
-            tree, tree->components[i].parent, root_x, root_y, root_w, root_h,
+            tree, UITree_CompParent(tree, i), root_x, root_y, root_w, root_h,
             &px, &py, &pw, &ph);
         if( !layout_compute_node(tree, (uint32_t)i, px, py, pw, ph) && !jit_moved )
             continue;
@@ -787,8 +787,8 @@ layout_resolve_dirty(
         /* The box moved, so every descendant reads a different parent box.
          * Appending only the direct children is enough: each one that moves
          * in turn appends its own. */
-        for( int32_t c = tree->components[i].first_child; c >= 0 && (uint32_t)c < n;
-             c = tree->components[c].next_sibling )
+        for( int32_t c = UITree_CompFirstChild(tree, i); c >= 0 && (uint32_t)c < n;
+             c = UITree_CompNextSibling(tree, c) )
         {
             assert(tree->layout_dirty_count < tree->layout_dirty_cap);
             tree->layout_dirty[tree->layout_dirty_count++] = c;
@@ -884,7 +884,7 @@ UITree_LayoutResolve(
         int max_depth = 0;
         for( uint32_t i = 0; i < n; i++ )
         {
-            if( tree->components[i].freed )
+            if( UITree_CompFreed(tree, i) )
             {
                 depth[i] = -1;
                 /* Freed slots are excluded from `order`, so nothing writes their
@@ -917,7 +917,7 @@ UITree_LayoutResolve(
                 if( run >= n )
                     break;
                 order[run++] = cur;
-                cur = tree->components[cur].parent;
+                cur = UITree_CompParent(tree, cur);
             }
 
             /* A parent that is out of range, absent or freed makes its child a
@@ -971,7 +971,7 @@ UITree_LayoutResolve(
     for( uint32_t k = 0; k < tree->layout_order_count; k++ )
     {
         int const i = order[k];
-        int32_t const parent = tree->components[i].parent;
+        int32_t const parent = UITree_CompParent(tree, i);
         bool const parent_changed = (parent >= 0 && (uint32_t)parent < n) ? changed[parent] != 0
                                                                          : root_changed;
         int px;
@@ -979,7 +979,7 @@ UITree_LayoutResolve(
         int pw;
         int ph;
 
-        if( !force && !parent_changed && tree->components[i].position.layout_resolved )
+        if( !force && !parent_changed && UITree_CompLayoutResolved(tree, i) )
         {
             /* changed[i] is left alone: a JIT chain resolve may have set it, and
              * this node's children have not read it yet. */
@@ -1010,24 +1010,30 @@ UITree_LayoutResolve(
 
 void
 UITree_LayoutGetBounds(
-    struct UITreeElemPosition const* position,
+    struct UITree const* tree,
+    int node,
     int* out_x,
     int* out_y,
     int* out_w,
     int* out_h)
 {
-    assert(position);
-
-    int x = position->x;
-    int y = position->y;
-    int w = position->width;
-    int h = position->height;
-    if( position->layout_resolved )
+    int x;
+    int y;
+    int w;
+    int h;
+    if( UITree_CompLayoutResolved(tree, node) )
     {
-        x = position->abs_x;
-        y = position->abs_y;
-        w = position->abs_w;
-        h = position->abs_h;
+        x = UITree_CompAbsX(tree, node);
+        y = UITree_CompAbsY(tree, node);
+        w = UITree_CompAbsW(tree, node);
+        h = UITree_CompAbsH(tree, node);
+    }
+    else
+    {
+        x = UITree_CompX(tree, node);
+        y = UITree_CompY(tree, node);
+        w = UITree_CompWidth(tree, node);
+        h = UITree_CompHeight(tree, node);
     }
     if( out_x )
         *out_x = x;
@@ -1055,19 +1061,20 @@ UITree_SnapshotResizeHooks(
     for( int i = 0; i < tree->resize_hooks.count && count < max_entries; i++ )
     {
         int32_t const idx = tree->resize_hooks.slots[i];
-        struct UITreeComponent const* c;
+        int c;
 
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed || c->component_id < 0 )
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompComponentId(tree, c) < 0 )
             continue;
-        if( UITree_Hooks(c)->on_resize.script_id <= 0 )
+        if( UITree_Hooks(tree, c)->on_resize.script_id <= 0 )
             continue;
 
         out_entries[count].node_index = idx;
-        out_entries[count].component_id = c->component_id;
-        out_entries[count].width = c->position.abs_w;
-        out_entries[count].height = c->position.abs_h;
+        out_entries[count].component_id = UITree_CompComponentId(tree, c);
+        out_entries[count].width = UITree_CompAbsW(tree, c);
+        out_entries[count].height = UITree_CompAbsH(tree, c);
         count++;
     }
     return count;
@@ -1093,20 +1100,20 @@ UITree_CollectResizedHookIds(
     {
         struct UITreeResizeHookSnapshot const* before = &entries[i];
         int32_t idx = before->node_index;
-        struct UITreeComponent const* c;
+        int c;
 
         /* Component ids are the durable identity. The slot is only a fast
          * hint: topology work can move/reuse storage between the two phases. */
         if( idx < 0 || (uint32_t)idx >= tree->component_count ||
-            tree->components[idx].freed ||
-            tree->components[idx].component_id != before->component_id )
+            UITree_CompFreed(tree, idx) ||
+            UITree_CompComponentId(tree, idx) != before->component_id )
             idx = UITree_FindByComponentId(tree, before->component_id);
         if( idx < 0 )
             continue;
-        c = &tree->components[idx];
-        if( UITree_Hooks(c)->on_resize.script_id <= 0 )
+        c = idx;
+        if( UITree_Hooks(tree, c)->on_resize.script_id <= 0 )
             continue;
-        if( c->position.abs_w == before->width && c->position.abs_h == before->height )
+        if( UITree_CompAbsW(tree, c) == before->width && UITree_CompAbsH(tree, c) == before->height )
             continue;
 
         out_component_ids[count++] = before->component_id;

@@ -14,14 +14,14 @@ static bool
 node_in_bounds(
     struct UITree const* tree,
     int32_t node_index,
-    struct UITreeComponent const* node,
+    int node,
     int px,
     int py)
 {
     int bx = 0, by = 0, bw = 0, bh = 0;
     int offx = 0, offy = 0;
 
-    UITree_LayoutGetBounds(&node->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, node, &bx, &by, &bw, &bh);
     UITree_AccumScrollOffset(tree, node_index, &offx, &offy);
     return px >= bx - offx && py >= by - offy && px < bx - offx + bw &&
            py < by - offy + bh;
@@ -31,7 +31,7 @@ node_in_bounds(
 static bool
 menu_has_ops(
     struct UITree const* tree,
-    struct UITreeComponent const* node)
+    int node)
 {
     return UITree_ComponentHasMenuOptions(tree, node);
 }
@@ -40,18 +40,18 @@ menu_has_ops(
 static int
 dynamic_parent_component_id(
     struct UITree const* tree,
-    struct UITreeComponent const* node)
+    int node)
 {
-    if( node->parent < 0 )
-        return node->component_id;
-    return tree->components[node->parent].component_id;
+    if( UITree_CompParent(tree, node) < 0 )
+        return UITree_CompComponentId(tree, node);
+    return UITree_CompComponentId(tree, UITree_CompParent(tree, node));
 }
 
 static bool
 grid_cell(
     struct UITree const* tree,
     int32_t node_index,
-    struct UITreeComponent const* node,
+    int node,
     int px,
     int py,
     struct UITreeObjCell* out)
@@ -61,14 +61,14 @@ grid_cell(
     int offx = 0, offy = 0;
     int slot;
 
-    layout.cols = node->u.rs_inv.cols;
-    layout.rows = node->u.rs_inv.rows;
-    layout.margin_x = node->u.rs_inv.margin_x;
-    layout.margin_y = node->u.rs_inv.margin_y;
-    layout.offset_x = UITree_InvSlots(node)->offset_x;
-    layout.offset_y = UITree_InvSlots(node)->offset_y;
+    layout.cols = UITree_CompRsInv(tree, node)->cols;
+    layout.rows = UITree_CompRsInv(tree, node)->rows;
+    layout.margin_x = UITree_CompRsInv(tree, node)->margin_x;
+    layout.margin_y = UITree_CompRsInv(tree, node)->margin_y;
+    layout.offset_x = UITree_InvSlots(tree, node)->offset_x;
+    layout.offset_y = UITree_InvSlots(tree, node)->offset_y;
 
-    UITree_LayoutGetBounds(&node->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, node, &bx, &by, &bw, &bh);
     UITree_AccumScrollOffset(tree, node_index, &offx, &offy);
     slot = UITree_InvViewGridHitTest(bx, by, &layout, px + offx, py + offy);
     if( slot < 0 )
@@ -77,15 +77,15 @@ grid_cell(
     out->kind = UITREE_OBJ_CELL_GRID;
     out->node_index = node_index;
     out->ops_node_index = node_index;
-    out->component_id = node->component_id;
+    out->component_id = UITree_CompComponentId(tree, node);
     out->slot = slot;
-    out->inv_source_id = node->u.rs_inv.inv_source_id;
+    out->inv_source_id = UITree_CompRsInv(tree, node)->inv_source_id;
     /* The grid cell's obj is the container slot's; the caller reads it. */
     out->obj_id = UITREE_NO_OBJ;
     out->obj_count = 0;
-    out->can_drag = node->u.rs_inv.can_drag;
-    out->obj_ops = node->u.rs_inv.obj_ops;
-    out->obj_use = node->u.rs_inv.obj_use;
+    out->can_drag = UITree_CompRsInv(tree, node)->can_drag;
+    out->obj_ops = UITree_CompRsInv(tree, node)->obj_ops;
+    out->obj_use = UITree_CompRsInv(tree, node)->obj_use;
     /* CS1 grids: usable-on / drop until ApplyEvents overrides for rev-230. */
     out->can_use_on = 1;
     out->can_drop = 1;
@@ -100,23 +100,23 @@ UITree_ObjCellForNode(
     int py,
     struct UITreeObjCell* out)
 {
-    struct UITreeComponent const* node;
+    int node;
 
     assert(tree && out);
     if( node_index < 0 || (uint32_t)node_index >= tree->component_count )
         return false;
-    node = &tree->components[node_index];
-    if( node->freed )
+    node = node_index;
+    if( UITree_CompFreed(tree, node) )
         return false;
 
-    if( node->type == UIELEM_RS_INV )
+    if( UITree_CompType(tree, node) == UIELEM_RS_INV )
         return grid_cell(tree, node_index, node, px, py, out);
 
     /* A CS2 item child. `item_id` is set by CC_SETOBJECT and is the only thing
      * that distinguishes an item cell from the chrome graphics beside it — the
      * backpack's slots and the worn tab's silhouettes are all plain dynamic
      * RS_GRAPHICs otherwise. Obj 0 is a real item; empty is UITREE_NO_OBJ. */
-    if( !node->dynamic || node->item_id < 0 )
+    if( !UITree_CompDynamic(tree, node) || UITree_CompItemId(tree, node) < 0 )
         return false;
 
     out->kind = UITREE_OBJ_CELL_DYNAMIC;
@@ -136,12 +136,12 @@ UITree_ObjCellForNode(
      */
     out->ops_node_index = menu_has_ops(tree, node)
                               ? node_index
-                              : (node->parent >= 0 ? node->parent : node_index);
+                              : (UITree_CompParent(tree, node) >= 0 ? UITree_CompParent(tree, node) : node_index);
     out->component_id = dynamic_parent_component_id(tree, node);
-    out->slot = node->dynamic_child_index;
+    out->slot = UITree_CompDynamicChildIndex(tree, node);
     out->inv_source_id = -1;
-    out->obj_id = node->item_id;
-    out->obj_count = node->item_count > 0 ? node->item_count : 1;
+    out->obj_id = UITree_CompItemId(tree, node);
+    out->obj_count = UITree_CompItemCount(tree, node) > 0 ? UITree_CompItemCount(tree, node) : 1;
     /*
      * ObjType vs component verbs: a container that named none of its own
      * (backpack) falls back to Wear/Eat/Drop/Use; one that named some (worn
@@ -150,7 +150,7 @@ UITree_ObjCellForNode(
      * nothing at rev 230 is draggable or a Use target until the server arms it.
      */
     out->can_drag = 0;
-    out->obj_ops = !menu_has_ops(tree, &tree->components[out->ops_node_index]);
+    out->obj_ops = !menu_has_ops(tree, out->ops_node_index);
     out->obj_use = out->obj_ops;
     out->can_use_on = 0;
     out->can_drop = 0;
@@ -226,17 +226,16 @@ UITree_ObjCellDynamicSlotNodeAt(
     if( parent_idx < 0 )
         return -1;
 
-    for( int32_t idx = tree->components[parent_idx].first_child; idx >= 0;
-         idx = tree->components[idx].next_sibling )
+    for( int32_t idx = UITree_CompFirstChild(tree, parent_idx); idx >= 0;
+         idx = UITree_CompNextSibling(tree, idx) )
     {
-        struct UITreeComponent const* child = &tree->components[idx];
-        if( child->freed || !child->dynamic )
+        if( UITree_CompFreed(tree, idx) || !UITree_CompDynamic(tree, idx) )
             continue;
-        if( node_in_bounds(tree, idx, child, px, py) )
+        if( node_in_bounds(tree, idx, idx, px, py) )
         {
             if( out_node_index )
                 *out_node_index = idx;
-            return child->dynamic_child_index;
+            return UITree_CompDynamicChildIndex(tree, idx);
         }
     }
     return -1;
@@ -249,11 +248,10 @@ dynamic_child_at_slot(
     int32_t parent_idx,
     int slot)
 {
-    for( int32_t idx = tree->components[parent_idx].first_child; idx >= 0;
-         idx = tree->components[idx].next_sibling )
+    for( int32_t idx = UITree_CompFirstChild(tree, parent_idx); idx >= 0;
+         idx = UITree_CompNextSibling(tree, idx) )
     {
-        struct UITreeComponent const* child = &tree->components[idx];
-        if( !child->freed && child->dynamic && child->dynamic_child_index == slot )
+        if( !UITree_CompFreed(tree, idx) && UITree_CompDynamic(tree, idx) && UITree_CompDynamicChildIndex(tree, idx) == slot )
             return idx;
     }
     return -1;
@@ -281,9 +279,9 @@ UITree_ObjCellDynamicAtSlot(
     if( out_node_index )
         *out_node_index = idx;
     if( out_obj_id )
-        *out_obj_id = tree->components[idx].item_id;
+        *out_obj_id = UITree_CompItemId(tree, idx);
     if( out_obj_count )
-        *out_obj_count = tree->components[idx].item_count;
+        *out_obj_count = UITree_CompItemCount(tree, idx);
     return true;
 }
 

@@ -332,7 +332,7 @@ role_node_alive(struct UITree const* tree, int32_t idx)
     assert(tree);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    return !tree->components[idx].freed;
+    return !UITree_CompFreed(tree, idx);
 }
 
 /** The lowest-indexed live node carrying `client_code`, or -1. */
@@ -358,7 +358,7 @@ role_find_client_code(struct UITree const* tree, int client_code)
         int32_t idx = tree->client_code.slots[i];
         if( !role_node_alive(tree, idx) )
             continue;
-        if( tree->components[idx].behavior.client_code != client_code )
+        if( UITree_CompClientCode(tree, idx) != client_code )
             continue;
         if( best < 0 || idx < best )
             best = idx;
@@ -376,9 +376,9 @@ role_find_authored(struct UITree const* tree, uint16_t role_id)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        if( tree->components[i].freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
-        if( tree->components[i].role_id == role_id )
+        if( UITree_CompRoleId(tree, i) == role_id )
             return (int32_t)i;
     }
     return -1;
@@ -426,7 +426,7 @@ role_resolve_matcher(
         idx = UITree_FindChildBySubid(tree, parent, m->uid, m->value);
         if( !role_node_alive(tree, idx) )
             return -1;
-        if( m->cc_type != 0 && tree->components[idx].type != (enum UITreeComponentType)m->cc_type )
+        if( m->cc_type != 0 && UITree_CompType(tree, idx) != (enum UITreeComponentType)m->cc_type )
             return -1;
         return idx;
     }

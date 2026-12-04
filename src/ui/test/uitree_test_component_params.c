@@ -52,7 +52,7 @@ test_component_params(void)
         UITree_ComponentParamGet(tree, child_id, 2365, &value) && value == 605,
         "rewrite replaces");
     TEST_ASSERT(
-        tree->components[child].params_count == 3,
+        UITree_CompParamsCount(tree, child) == 3,
         "rewrite does not grow the table");
 
     /* Past the initial capacity, since the table starts unallocated and grows. */
@@ -107,17 +107,17 @@ test_component_params(void)
      * a deleteall followed by a run of cc_creates that re-tag as they go. */
     int32_t dyn = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_TEXT, 0);
     TEST_ASSERT(dyn >= 0, "cc_create");
-    int const dyn_id = tree->components[dyn].component_id;
+    int const dyn_id = UITree_CompComponentId(tree, dyn);
     TEST_ASSERT(UITree_ApplyComponentParam(tree, dyn_id, 2365, 601, NULL), "tag the dynamic child");
 
     UITree_CcDeleteAll(tree, parent);
     int32_t reused = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_TEXT, 0);
     TEST_ASSERT(reused == dyn, "the reclaimed slot is the one handed back");
     TEST_ASSERT(
-        tree->components[reused].params_count == 0 && tree->components[reused].params == NULL,
+        UITree_CompParamsCount(tree, reused) == 0 && UITree_CompParams(tree, reused) == NULL,
         "a reclaimed slot carries no params forward");
     TEST_ASSERT(
-        !UITree_ComponentParamGet(tree, tree->components[reused].component_id, 2365, &value),
+        !UITree_ComponentParamGet(tree, UITree_CompComponentId(tree, reused), 2365, &value),
         "the recycled component reads as untagged");
 
     UITree_Free(tree);
@@ -159,13 +159,13 @@ test_inkwell_spec_copy(void)
     int32_t idx = UITree_Push(tree, -1, &spec);
     TEST_ASSERT(idx >= 0, "push the inkwell");
     TEST_ASSERT(
-        tree->components[idx].u.inkwell.style == TORIRS_INKWELL_RIPPLE,
+        UITree_CompInkwell(tree, idx)->style == TORIRS_INKWELL_RIPPLE,
         "style survives the push");
     TEST_ASSERT(
-        tree->components[idx].u.inkwell.walk_color == TORIRS_INKWELL_RED,
+        UITree_CompInkwell(tree, idx)->walk_color == TORIRS_INKWELL_RED,
         "walk_color survives the push");
     TEST_ASSERT(
-        tree->components[idx].u.inkwell.interact_color == TORIRS_INKWELL_RED,
+        UITree_CompInkwell(tree, idx)->interact_color == TORIRS_INKWELL_RED,
         "interact_color survives the push -- the red marker");
 
     /* And -1 stays -1: the host's default substitution reads that sentinel, so a
@@ -183,9 +183,9 @@ test_inkwell_spec_copy(void)
     int32_t unstated = UITree_Push(tree, -1, &spec);
     TEST_ASSERT(unstated >= 0, "push an unstated inkwell");
     TEST_ASSERT(
-        tree->components[unstated].u.inkwell.style == -1 &&
-            tree->components[unstated].u.inkwell.walk_color == -1 &&
-            tree->components[unstated].u.inkwell.interact_color == -1,
+        UITree_CompInkwell(tree, unstated)->style == -1 &&
+            UITree_CompInkwell(tree, unstated)->walk_color == -1 &&
+            UITree_CompInkwell(tree, unstated)->interact_color == -1,
         "\"the profile said nothing\" survives as -1");
 
     UITree_Free(tree);

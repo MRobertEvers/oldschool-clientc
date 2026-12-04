@@ -74,7 +74,7 @@ struct UITreeScrollbarHitInfo
  * hit/hover/drop walks so drawn pixels and hitboxes agree.
  */
 bool
-UITree_ComponentClipsChildren(struct UITreeComponent const* component);
+UITree_ComponentClipsChildren(struct UITree const* tree, int component);
 
 /**
  * True for containers that establish a new draw SURFACE (reference Pix2D PixMap:
@@ -83,7 +83,7 @@ UITree_ComponentClipsChildren(struct UITreeComponent const* component);
  * to intermediate ancestor layers (UITree_LayerChildClip).
  */
 bool
-UITree_ComponentEstablishesSurface(struct UITreeComponent const* component);
+UITree_ComponentEstablishesSurface(struct UITree const* tree, int component);
 
 /**
  * True when a clipping component has collapsed to nothing (zero or negative
@@ -101,7 +101,8 @@ UITree_ComponentEstablishesSurface(struct UITreeComponent const* component);
  */
 bool
 UITree_LayerCullsChildren(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int box_w,
     int box_h);
 
@@ -144,7 +145,7 @@ enum UITreeChildClip
 enum UITreeChildClip
 UITree_LayerChildClip(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeScrollClip const* enclosing,
     struct UITreeScrollClip const* surface,
     int box_x,
@@ -155,23 +156,24 @@ UITree_LayerChildClip(
     struct UITreeScrollClip* out_surface);
 
 bool
-UITree_ScrollLayerNeedsVertical(struct UITreeComponent const* layer);
+UITree_ScrollLayerNeedsVertical(struct UITree const* tree, int layer);
 
 bool
-UITree_ScrollLayerNeedsHorizontal(struct UITreeComponent const* layer);
+UITree_ScrollLayerNeedsHorizontal(struct UITree const* tree, int layer);
 
 int
-UITree_ScrollMaxX(struct UITreeComponent const* layer);
+UITree_ScrollMaxX(struct UITree const* tree, int layer);
 
 int
-UITree_ScrollMaxY(struct UITreeComponent const* layer);
+UITree_ScrollMaxY(struct UITree const* tree, int layer);
 
 /** Compute the canonical in-range scroll position without mutating the layer.
  * Runtime owners publish the result through `UITree_SetScrollPosAt`; emit and
  * hit testing may use the local result directly. */
 void
 UITree_ScrollGetClamped(
-    struct UITreeComponent const* layer,
+    struct UITree const* tree,
+    int layer,
     int* out_x,
     int* out_y);
 

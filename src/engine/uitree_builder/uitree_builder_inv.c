@@ -72,12 +72,11 @@ uitree_builder_inv_bind_tree(
         UITREE_SCAN_METER(tree);
         for( uint32_t ni = 0; ni < tree->component_count; ni++ )
         {
-            struct UITreeComponent* c = &tree->components[ni];
-            if( c->type == UIELEM_BUILTIN_SIDEBAR && c->component_id == op->componentno )
+            if( UITree_CompType(tree, ni) == UIELEM_BUILTIN_SIDEBAR && UITree_CompComponentId(tree, ni) == op->componentno )
             {
                 (void)UITree_SetInventorySourceAt(tree, (int32_t)ni, source_id);
             }
-            else if( c->type == UIELEM_RS_INV && c->component_id == op->componentno )
+            else if( UITree_CompType(tree, ni) == UIELEM_RS_INV && UITree_CompComponentId(tree, ni) == op->componentno )
             {
                 (void)UITree_SetInventorySourceAt(tree, (int32_t)ni, source_id);
             }

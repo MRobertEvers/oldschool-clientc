@@ -388,15 +388,18 @@ struct UITreeHostRequest
     {
         struct
         {
-            struct UITreeComponent const* component;
+            struct UITree const* tree;
+            int node;
         } is_active;
         struct
         {
-            struct UITreeComponent const* component;
+            struct UITree const* tree;
+            int node;
         } apply_button_click;
         struct
         {
-            struct UITreeComponent const* component;
+            struct UITree const* tree;
+            int node;
             int script_idx;
         } eval_text_placeholder;
         struct
@@ -753,7 +756,8 @@ struct UITreeNativeGate
 
 struct UITreeNativeGate
 UITree_NodeNativeGate(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int hovered_component_id,
     struct UITreeHost const* host);
 
@@ -774,29 +778,34 @@ UITree_NodeNativeChainPresent(
 
 bool
 UITree_ComponentVisibleHost(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHoverIds const* hover_ids,
     struct UITreeHost const* host);
 
 bool
 UITree_ComponentHitTestVisibleHost(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int hovered_component_id,
     struct UITreeHost const* host);
 
 bool
 UITree_ComponentIsActiveHost(
     struct UITreeHost const* host,
-    struct UITreeComponent const* component);
+    struct UITree const* tree,
+    int component);
 
 bool
 UITree_ComponentShouldEmit(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHost const* host);
 
 int
 UITree_ComponentSpriteRotation(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     struct UITreeHost const* host);
 
 #endif

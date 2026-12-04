@@ -42,12 +42,12 @@ vc_parity(struct UITree* t)
         int32_t n = 0;
         int32_t k = 0;
         int32_t const* v;
-        if( t->components[i].freed )
+        if( UITree_CompFreed(t, i) )
             continue;
         v = UITree_VisibleChildren(t, (int32_t)i, &n);
-        for( int32_t c = t->components[i].first_child; c >= 0; c = t->components[c].next_sibling )
+        for( int32_t c = UITree_CompFirstChild(t, i); c >= 0; c = UITree_CompNextSibling(t, c) )
         {
-            if( UITree_ChildHiddenForWalks(&t->components[c]) )
+            if( UITree_ChildHiddenForWalks(t, c) )
                 continue;
             if( k >= n || v[k] != c )
                 return 0;
@@ -73,7 +73,7 @@ vc_run(uint32_t seed, int check_every, int steps)
     {
         int op = vc_range(&rng, 0, 99);
         int32_t node = live[vc_range(&rng, 0, live_count - 1)];
-        if( t->components[node].freed )
+        if( UITree_CompFreed(t, node) )
             continue;
         if( op < 35 && live_count < 512 )
         {
@@ -83,11 +83,11 @@ vc_run(uint32_t seed, int check_every, int steps)
             /* An IF3 node's script hide is unconditional, an IF1 node's is
              * hover-gated: the sidecar must tell them apart. Set at creation,
              * before any hide, the way CC_CREATE does. */
-            t->components[idx].if3 = (uint8_t)vc_range(&rng, 0, 1);
+            UITree_CompSetIf3(t, idx, (uint8_t)vc_range(&rng, 0, 1));
             /* Half of them script-created, so cc_delete / cc_deleteall have
              * rows to remove and the slots they free are recycled by the
              * creates that follow -- the path that left stale entries. */
-            t->components[idx].dynamic = (uint8_t)vc_range(&rng, 0, 1);
+            UITree_CompSetDynamic(t, idx, (uint8_t)vc_range(&rng, 0, 1));
             live[live_count++] = idx;
         }
         else if( op < 60 )
@@ -99,7 +99,7 @@ vc_run(uint32_t seed, int check_every, int steps)
         else if( op < 92 )
         {
             int32_t target = vc_range(&rng, 0, 4) == 0 ? -1 : live[vc_range(&rng, 0, live_count - 1)];
-            if( target < 0 || !t->components[target].freed )
+            if( target < 0 || !UITree_CompFreed(t, target) )
                 (void)UITree_Reparent(t, node, target);
         }
         else if( op < 94 )

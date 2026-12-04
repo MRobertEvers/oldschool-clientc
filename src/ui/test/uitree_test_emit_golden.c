@@ -102,15 +102,15 @@ build_reference_tree(struct UITree* tree, struct UITreeHost* host)
     /* Scrolled list: viewport 120 tall, content 300, scrolled by 60. */
     int32_t list =
         UITree_TestPushXy(tree, root, UIELEM_RS_LAYER, (500 << 16) | 2, 10, 30, 200, 120);
-    tree->components[list].u.rs_layer.scroll_height = 300;
+    UITree_CompRsLayerMut(tree, list)->scroll_height = 300;
 
     for( int row = 0; row < 6; row++ )
     {
         int32_t r = UITree_TestPushXy(
             tree, list, UIELEM_RS_RECT, (500 << 16) | (10 + row), 4, row * 48, 180, 40);
-        tree->components[r].behavior.button_type = 1;
-        tree->components[r].u.rs_rect.color = 0x101010 * (row + 1);
-        tree->components[r].u.rs_rect.filled = 1;
+        UITree_CompSetButtonType(tree, r, 1);
+        UITree_CompRsRectMut(tree, r)->color = 0x101010 * (row + 1);
+        UITree_CompRsRectMut(tree, r)->filled = 1;
     }
 
     /* Item icon graphic (type-5 with item overlay). */
@@ -124,9 +124,9 @@ build_reference_tree(struct UITree* tree, struct UITreeHost* host)
     gfx.height = 32;
     gfx.u.rs_graphic.scene_id = 5;
     int32_t gi = UITree_Push(tree, root, &gfx);
-    tree->components[gi].item_id = 4151;
-    tree->components[gi].item_count = 1;
-    tree->components[gi].item_scene_id = 42;
+    UITree_CompSetItemId(tree, gi, 4151);
+    UITree_CompSetItemCount(tree, gi, 1);
+    UITree_CompSetItemSceneId(tree, gi, 42);
 
     /* Non-scrollable layer with an oversized child: every positive-size layer
      * clips its children, not only scrollable ones (readme "interfacex — layer
@@ -136,8 +136,8 @@ build_reference_tree(struct UITree* tree, struct UITreeHost* host)
         UITree_TestPushXy(tree, root, UIELEM_RS_LAYER, (500 << 16) | 40, 240, 140, 100, 40);
     int32_t divider = UITree_TestPushXy(
         tree, frame, UIELEM_RS_RECT, (500 << 16) | 41, -10, 10, 150, 8);
-    tree->components[divider].u.rs_rect.color = 0x704A2C;
-    tree->components[divider].u.rs_rect.filled = 1;
+    UITree_CompRsRectMut(tree, divider)->color = 0x704A2C;
+    UITree_CompRsRectMut(tree, divider)->filled = 1;
 
     /* A dragged widget rendered on the deferred pass. */
     struct UITreeNodeSpec drag;
@@ -150,14 +150,14 @@ build_reference_tree(struct UITree* tree, struct UITreeHost* host)
     drag.height = 40;
     drag.u.rs_graphic.scene_id = 6;
     int32_t di = UITree_Push(tree, root, &drag);
-    tree->components[di].draggable = 1;
+    UITree_CompSetDraggable(tree, di, 1);
     UITree_SetComponentDragActive(tree, di, 1);
-    tree->components[di].drag_visual_x = 320;
-    tree->components[di].drag_visual_y = 180;
-    tree->components[di].drag_visual_trans = 128;
+    UITree_CompSetDragVisualX(tree, di, 320);
+    UITree_CompSetDragVisualY(tree, di, 180);
+    UITree_CompSetDragVisualTrans(tree, di, 128);
 
     UITree_TestResolve(tree);
-    tree->components[list].scroll_y = 60;
+    UITree_CompSetScrollY(tree, list, 60);
 }
 
 void

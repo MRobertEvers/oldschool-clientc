@@ -6,7 +6,6 @@
 #include <stdint.h>
 
 struct UITree;
-struct UITreeComponent;
 struct UITreeMenuOptions;
 struct UITreeMenuView;
 struct UITreeOpKeys;
@@ -48,75 +47,76 @@ struct UITreeMenuText
 void
 UITree_MenuOptionsView(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeMenuView* out);
 
 /** Op text `index` (0-based, < UITREE_MENU_OPTION_SLOTS). */
 struct UITreeMenuText
 UITree_MenuOp(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     int index);
 
 /** The op-base `option` text. */
 struct UITreeMenuText
 UITree_MenuOption(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 /** The target verb (BUTTON_TARGET spells, "Cast"). */
 struct UITreeMenuText
 UITree_MenuTargetVerb(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 /** The target base ("Wind Strike"). */
 struct UITreeMenuText
 UITree_MenuTargetBase(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 /** Does the node have an `option` or any op text? Two loads: the run's mask. */
 bool
 UITree_MenuHasOpText(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 /** Does this component carry a menu-options run at all? */
 int
-UITree_HasMenuOptions(struct UITreeComponent const* component);
+UITree_HasMenuOptions(struct UITree const* tree, int component);
 
 /** The node's options, whole, into `out` (an editable copy). */
 void
 UITree_MenuOptionsGet(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeMenuOptions* out);
 
 /** Write `src` as the node's options; an empty `src` (or NULL) releases them. */
 void
 UITree_MenuOptionsSet(
     struct UITree* tree,
-    struct UITreeComponent* component,
+    int component,
     struct UITreeMenuOptions const* src);
 
 /** The node `dst` gets a copy of `src`'s options (both of `tree`). */
 void
 UITree_MenuOptionsCopy(
     struct UITree* tree,
-    struct UITreeComponent* dst,
-    struct UITreeComponent const* src);
+    int dst,
+    int src);
 
 /** Release the node's options run (not its submenus). */
 void
 UITree_MenuOptionsRelease(
     struct UITree* tree,
-    struct UITreeComponent* component);
+    int component);
 
 /** Submenu label for op_index (1-based) / entry_index (1-based), "" when unset. */
 char const*
 UITree_MenuSubmenuEntry(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int op_index,
     int entry_index);
 
@@ -124,7 +124,8 @@ UITree_MenuSubmenuEntry(
  *  first use. False if the indices are out of range. */
 bool
 UITree_MenuSubmenuSetEntry(
-    struct UITreeComponent* component,
+    struct UITree* tree,
+    int component,
     int op_index,
     int entry_index,
     char const* text,
@@ -133,24 +134,25 @@ UITree_MenuSubmenuSetEntry(
 /** Clear the labels of one op (1-based), or of every op when op_index <= 0. */
 void
 UITree_MenuSubmenuClear(
-    struct UITreeComponent* component,
+    struct UITree* tree,
+    int component,
     int op_index);
 
 /** Release the submenu block. */
 void
-UITree_MenuSubmenuFree(struct UITreeComponent* component);
+UITree_MenuSubmenuFree(struct UITree* tree, int component);
 
 /** Does this component carry an op-key run at all (a bound slot, or a rate
  *  set ahead of one)? The match pass runs it per node, so it is the handle
  *  test and nothing more. */
 int
-UITree_HasOpKeys(struct UITreeComponent const* component);
+UITree_HasOpKeys(struct UITree const* tree, int component);
 
 /** Does any slot hold a key (not just a rate)? What has_bindings was. */
 bool
 UITree_OpKeysBound(
     struct UITree const* tree,
-    struct UITreeComponent const* component);
+    int component);
 
 /** Binding `slot` (0-based, < UITREE_OPKEY_SLOTS) into `out`; false (and `out`
  *  zeroed) when the run holds nothing for it. A slot can hold a rate set
@@ -158,7 +160,7 @@ UITree_OpKeysBound(
 bool
 UITree_OpKeySlot(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     int slot,
     struct UITreeOpKeyBinding* out);
 
@@ -166,7 +168,7 @@ UITree_OpKeySlot(
 void
 UITree_OpKeysGet(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeOpKeys* out);
 
 /** Write `src` as the node's bindings; one that binds nothing (or NULL)
@@ -174,20 +176,20 @@ UITree_OpKeysGet(
 void
 UITree_OpKeysSet(
     struct UITree* tree,
-    struct UITreeComponent* component,
+    int component,
     struct UITreeOpKeys const* src);
 
 /** The node `dst` gets a copy of `src`'s bindings (both of `tree`). */
 void
 UITree_OpKeysCopy(
     struct UITree* tree,
-    struct UITreeComponent* dst,
-    struct UITreeComponent const* src);
+    int dst,
+    int src);
 
 /** Release the bindings. */
 void
 UITree_OpKeysRelease(
     struct UITree* tree,
-    struct UITreeComponent* component);
+    int component);
 
 #endif

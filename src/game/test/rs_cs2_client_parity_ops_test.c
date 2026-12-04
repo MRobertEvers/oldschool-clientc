@@ -221,8 +221,8 @@ test_query_refine(void)
         fx.provider->cfgstore = CfgStoreSynth_Build(&sy);
     }
 
-    int const child1 = fx.tree->components[UITree_FindChildBySubid(fx.tree, parent, parent_id, 1)].component_id;
-    int const child0 = fx.tree->components[UITree_FindChildBySubid(fx.tree, parent, parent_id, 0)].component_id;
+    int const child1 = UITree_CompComponentId(fx.tree, UITree_FindChildBySubid(fx.tree, parent, parent_id, 1));
+    int const child0 = UITree_CompComponentId(fx.tree, UITree_FindChildBySubid(fx.tree, parent, parent_id, 0));
     UITree_ApplyComponentParam(fx.tree, child0, 50, 7, NULL);
     UITree_ApplyComponentParam(fx.tree, child1, 50, 9, NULL);
     UITree_ApplyComponentParam(fx.tree, child1, 51, 0, "a");
@@ -293,7 +293,7 @@ test_find_param(void)
 
     int child[3];
     for( int sub = 0; sub < 3; sub++ )
-        child[sub] = fx.tree->components[UITree_FindChildBySubid(fx.tree, layer, layer_id, sub)].component_id;
+        child[sub] = UITree_CompComponentId(fx.tree, UITree_FindChildBySubid(fx.tree, layer, layer_id, sub));
     /* Two tab highlights (kind 2) for tabs 1 and 2, and one of kind 1. */
     UITree_ApplyComponentParam(fx.tree, child[0], 60, 1, NULL);
     UITree_ApplyComponentParam(fx.tree, child[0], 61, 1, NULL);

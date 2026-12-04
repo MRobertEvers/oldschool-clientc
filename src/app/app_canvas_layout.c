@@ -56,7 +56,7 @@ app_dispatch_resize_hook_ids(
         RS_CS2_DispatchHook(
             &app->host,
             ids[i],
-            &UITree_Hooks(&app->tree->components[idx])->on_resize);
+            &UITree_Hooks(app->tree, idx)->on_resize);
     }
 }
 
@@ -837,7 +837,7 @@ app_text_focus_box(
         /* A login_input's row y is its text's baseline: the line, caret and
          * all, starts one line above it (as App_TakeCredentialForm). */
         font = ToriDraw_SceneFontGet(app->scene,
-                                     UITree_LoginInput(&app->tree->components[node])->font_id);
+                                     UITree_LoginInput(app->tree, node)->font_id);
         if( font )
         {
             *out_y -= font->line_height;
@@ -849,8 +849,8 @@ app_text_focus_box(
     node = UITree_ResolveRef(app->tree, app->tree->caret_text);
     if( node < 0 )
         return -2;
-    for( int32_t up = node; up >= 0; up = app->tree->components[up].parent )
-        if( !UITree_ComponentVisibleById(&app->tree->components[up], -1) )
+    for( int32_t up = node; up >= 0; up = UITree_CompParent(app->tree, up) )
+        if( !UITree_ComponentVisibleById(app->tree, up, -1) )
             return -3;
     return UITree_NodeDrawnBounds(app->tree, node, out_x, out_y, out_w, out_h) ? node : -4;
 }

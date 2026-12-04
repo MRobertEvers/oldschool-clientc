@@ -49,16 +49,17 @@ cs1_test_host_request(void* user, struct UITreeHostRequest* req)
     switch( req->kind )
     {
     case UITREE_HOST_IS_ACTIVE:
-        if( !req->u.is_active.component )
+        if( req->u.is_active.node < 0 )
             return 0;
-        return req->u.is_active.component->cs1_active ? 1 : 0;
+        return UITree_CompCs1Active(req->u.is_active.tree, req->u.is_active.node) ? 1 : 0;
     case UITREE_HOST_EVAL_TEXT_PLACEHOLDER:
-        if( !req->u.eval_text_placeholder.component ||
+        if( req->u.eval_text_placeholder.node < 0 ||
             req->u.eval_text_placeholder.script_idx < 0 ||
             req->u.eval_text_placeholder.script_idx >= UITREE_CS1_VALUE_MAX )
             return 0;
-        return req->u.eval_text_placeholder.component
-            ->cs1_values[req->u.eval_text_placeholder.script_idx];
+        return UITree_CompCs1Values(
+            req->u.eval_text_placeholder.tree,
+            req->u.eval_text_placeholder.node)[req->u.eval_text_placeholder.script_idx];
     default:
         return 0;
     }
@@ -73,18 +74,17 @@ cs1_test_eval_tree(
 {
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent* component = &tree->components[i];
-        if( component->freed || component->behavior.scripts_count <= 0 )
+        if( UITree_CompFreed(tree, i) || UITree_CompScriptsCount(tree, i) <= 0 )
             continue;
 
         bool active = false;
-        if( RS_CS1Host_ComponentActive(host, component, &active) == CS1VM_EVAL_DONE )
+        if( RS_CS1Host_ComponentActive(host, tree, i, &active) == CS1VM_EVAL_DONE )
             UITree_SetCS1ActiveAt(tree, (int32_t)i, active ? 1 : 0);
 
         for( int s = 0; s < UITREE_CS1_VALUE_MAX; s++ )
         {
             int value = 0;
-            if( RS_CS1Host_ComponentValue(host, component, s, &value) == CS1VM_EVAL_DONE )
+            if( RS_CS1Host_ComponentValue(host, tree, i, s, &value) == CS1VM_EVAL_DONE )
                 UITree_SetCS1ValueAt(tree, (int32_t)i, s, value);
         }
     }
@@ -146,16 +146,15 @@ test_scripts_reach_the_tree(void)
         tree, 100, "plain", "active", script, 3, CS1VM_COMPARATOR_EQUAL, 7);
     TEST_ASSERT(idx >= 0, "component pushed");
 
-    struct UITreeComponent const* component = &tree->components[idx];
-    TEST_ASSERT(component->behavior.scripts_count == 1, "scripts_count carried");
-    TEST_ASSERT(component->behavior.comparator_count == 1, "comparator_count carried");
-    TEST_ASSERT(component->behavior.scripts != NULL, "scripts array copied");
-    TEST_ASSERT(component->behavior.scripts[0] != script, "scripts deep-copied, not aliased");
-    TEST_ASSERT(component->behavior.scripts_lengths[0] == 3, "script length carried");
-    TEST_ASSERT(component->behavior.scripts[0][1] == 42, "script contents carried");
-    TEST_ASSERT(component->behavior.script_comparator[0] == CS1VM_COMPARATOR_EQUAL,
+    TEST_ASSERT(UITree_CompScriptsCount(tree, idx) == 1, "scripts_count carried");
+    TEST_ASSERT(UITree_CompComparatorCount(tree, idx) == 1, "comparator_count carried");
+    TEST_ASSERT(UITree_CompScripts(tree, idx) != NULL, "scripts array copied");
+    TEST_ASSERT(UITree_CompScripts(tree, idx)[0] != script, "scripts deep-copied, not aliased");
+    TEST_ASSERT(UITree_CompScriptsLengths(tree, idx)[0] == 3, "script length carried");
+    TEST_ASSERT(UITree_CompScripts(tree, idx)[0][1] == 42, "script contents carried");
+    TEST_ASSERT(UITree_CompScriptComparator(tree, idx)[0] == CS1VM_COMPARATOR_EQUAL,
                 "comparator carried");
-    TEST_ASSERT(component->behavior.script_operand[0] == 7, "operand carried");
+    TEST_ASSERT(UITree_CompScriptOperand(tree, idx)[0] == 7, "operand carried");
 
     UITree_Free(tree);
 }
@@ -187,16 +186,15 @@ test_active_state_from_varp(void)
     int32_t idx = push_scripted_text(
         tree, 100, "off", "on", script, 3, CS1VM_COMPARATOR_EQUAL, 7);
 
-    struct UITreeComponent* component = &tree->components[idx];
     bool active = true;
 
     VarPManager_SetVarpOptimistic(&varps, 42, 0);
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, component, &active) == CS1VM_EVAL_DONE,
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
                 "eval completes with varp mismatched");
     TEST_ASSERT(!active, "varp 0 != 7 -> inactive");
 
     VarPManager_SetVarpOptimistic(&varps, 42, 7);
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, component, &active) == CS1VM_EVAL_DONE,
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
                 "eval completes with varp matched");
     TEST_ASSERT(active, "varp 7 == 7 -> active");
 
@@ -362,9 +360,8 @@ test_inv_count_opcode(void)
     int32_t idx = push_scripted_text(
         tree, 100, "off", "on", script, 4, CS1VM_COMPARATOR_EQUAL, 2);
 
-    struct UITreeComponent* component = &tree->components[idx];
     bool active = false;
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, component, &active) == CS1VM_EVAL_DONE,
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
                 "inv count evaluates without yielding for a mounted component");
     TEST_ASSERT(active, "two coins counted");
 
@@ -395,10 +392,9 @@ test_inv_yields_for_unmounted_component(void)
     int32_t idx = push_scripted_text(
         tree, 100, "off", "on", script, 4, CS1VM_COMPARATOR_EQUAL, 0);
 
-    struct UITreeComponent* component = &tree->components[idx];
     bool active = false;
 
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, component, &active) == CS1VM_EVAL_YIELDED,
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_YIELDED,
                 "missing component yields");
     TEST_ASSERT(host.has_pending, "yield staged a pending request");
     TEST_ASSERT(host.pending.kind == CS1VM_HOST_REQUEST_INV_COUNT, "pending kind is the inv read");
@@ -407,7 +403,7 @@ test_inv_yields_for_unmounted_component(void)
     /* Driver services the load; the component still does not exist, so the
      * await is spent and the retry must complete with a default of 0. */
     host.has_pending = false;
-    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, component, &active) == CS1VM_EVAL_DONE,
+    TEST_ASSERT(RS_CS1Host_ComponentActive(&host, tree, idx, &active) == CS1VM_EVAL_DONE,
                 "retry completes instead of yielding again");
     TEST_ASSERT(active, "absent inventory counts as 0, matching the operand");
 
@@ -438,13 +434,12 @@ test_stat_defaults(void)
     int32_t idx = push_scripted_text(
         tree, 100, "hp", NULL, script, 3, CS1VM_COMPARATOR_EQUAL, 10);
 
-    struct UITreeComponent* component = &tree->components[idx];
     bool active = false;
-    RS_CS1Host_ComponentActive(&host, component, &active);
+    RS_CS1Host_ComponentActive(&host, tree, idx, &active);
     TEST_ASSERT(active, "default hitpoints base level is 10");
 
     stats.base_level[RS_SKILL_HITPOINTS] = 42;
-    RS_CS1Host_ComponentActive(&host, component, &active);
+    RS_CS1Host_ComponentActive(&host, tree, idx, &active);
     TEST_ASSERT(!active, "stat reads follow the store");
 
     /* The xp table is the classic curve: level 2 needs 83 xp. */
@@ -477,7 +472,7 @@ test_cs1_under_frame_ownership(void)
     ui_host.request = cs1_test_host_request;
     int script[] = { CS1_OP_PUSH_VARP, 42, CS1_OP_RETURN };
     int32_t text = push_scripted_text(tree, 100, "Off %1", "On %1", script, 3, CS1VM_COMPARATOR_EQUAL, 7);
-    UITree_FrameStamp(tree, text, UITREE_SLOT_CHAT, tree->components[text].frame_member_plus1);
+    UITree_FrameStamp(tree, text, UITREE_SLOT_CHAT, UITree_CompFrameMemberPlus1(tree, text));
     struct UITreeNodeSpec world = { .type = UIELEM_BUILTIN_WORLD, .component_id = 101,
                                     .width = 200, .height = 120 };
     int32_t world_node = UITree_Push(tree, -1, &world);
@@ -518,7 +513,7 @@ test_cs1_under_frame_ownership(void)
     UITree_EmitWalk(tree, &ui_host, &buffer, 100);
     int visible = 0;
     for( int i = 0; i < buffer.count; i++ ) visible |= buffer.cmds[i].node_index == text;
-    TEST_ASSERT(!visible && tree->components[text].cs1_active, "CS1 continues while server-hidden and frame release cannot unhide it");
+    TEST_ASSERT(!visible && UITree_CompCs1Active(tree, text), "CS1 continues while server-hidden and frame release cannot unhide it");
     UITree_ApplyHide(tree, 100, 0);
     buffer.count = 0;
     UITree_EmitWalk(tree, &ui_host, &buffer, -1);

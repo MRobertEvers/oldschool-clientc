@@ -102,7 +102,7 @@ DriveRead_WidgetText(struct App* app, int64_t widget, char const** out_text)
 {
     struct UITree* tree;
     int32_t idx;
-    struct UITreeComponent const* c;
+    int c;
 
     assert(app);
     assert(out_text);
@@ -114,9 +114,9 @@ DriveRead_WidgetText(struct App* app, int64_t widget, char const** out_text)
     if( idx < 0 )
         return DRIVE_NOT_FOUND;
 
-    c = &tree->components[idx];
-    if( c->type == UIELEM_RS_TEXT && c->u.rs_text.text )
-        *out_text = c->u.rs_text.text;
+    c = idx;
+    if( UITree_CompType(tree, c) == UIELEM_RS_TEXT && UITree_CompRsText(tree, c)->text )
+        *out_text = UITree_CompRsText(tree, c)->text;
     return DRIVE_OK;
 }
 
@@ -160,7 +160,7 @@ DriveRead_WidgetOwnHidden(struct App* app, int64_t widget, int* out_own_hidden)
     if( idx < 0 )
         return DRIVE_NOT_FOUND;
 
-    *out_own_hidden = tree->components[idx].behavior.hide != 0;
+    *out_own_hidden = UITree_CompHide(tree, idx) != 0;
     return DRIVE_OK;
 }
 
@@ -210,7 +210,7 @@ DriveRead_WidgetAt(struct App* app, int x, int y, int* out_component_id)
     *out_component_id = -1;
     count = UITree_CollectNodesAt(app->tree, &app->ui_host, x, y, hits, UITREE_INPUT_HIT_STACK_MAX);
     if( count > 0 )
-        *out_component_id = app->tree->components[hits[0]].component_id;
+        *out_component_id = UITree_CompComponentId(app->tree, hits[0]);
     return DRIVE_OK;
 }
 
@@ -241,9 +241,8 @@ DriveRead_TitleButton(
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* comp = &tree->components[i];
-        if( comp->freed || comp->type != UIELEM_BUILTIN_LOGIN_BUTTON ||
-            comp->u.login_button.action != wanted )
+        if( UITree_CompFreed(tree, i) || UITree_CompType(tree, i) != UIELEM_BUILTIN_LOGIN_BUTTON ||
+            UITree_CompLoginButton(tree, i)->action != wanted )
             continue;
         UITree_EnsureLayoutFor(tree, (int32_t)i);
         if( !UITree_NodeDrawnBounds(tree, (int32_t)i, out_x, out_y, out_width, out_height) )
@@ -420,7 +419,7 @@ lua_drive_widget_node(struct lua_State* L)
 {
     struct App* app = PluginDrive_App();
     int64_t widget = PluginDrive_ArgHandle(L, 1);
-    struct UITreeComponent const* c;
+    int c;
     int32_t node;
 
     assert(app);
@@ -429,22 +428,22 @@ lua_drive_widget_node(struct lua_State* L)
     node = PluginDrive_HandleNode(app->tree, widget);
     if( node < 0 )
         return PluginDrive_PushResult(L, DRIVE_NOT_FOUND, NULL);
-    c = &app->tree->components[node];
+    c = node;
     lua_pushstring(L, DriveResultName(DRIVE_OK));
     lua_createtable(L, 0, 7);
     lua_pushinteger(L, node);
     lua_setfield(L, -2, "node");
-    lua_pushinteger(L, c->component_id);
+    lua_pushinteger(L, UITree_CompComponentId(app->tree, c));
     lua_setfield(L, -2, "component_id");
-    lua_pushinteger(L, c->parent);
+    lua_pushinteger(L, UITree_CompParent(app->tree, c));
     lua_setfield(L, -2, "parent");
-    lua_pushinteger(L, c->parent >= 0 ? app->tree->components[c->parent].component_id : -1);
+    lua_pushinteger(L, UITree_CompParent(app->tree, c) >= 0 ? UITree_CompComponentId(app->tree, UITree_CompParent(app->tree, c)) : -1);
     lua_setfield(L, -2, "parent_component_id");
-    lua_pushboolean(L, c->dynamic != 0);
+    lua_pushboolean(L, UITree_CompDynamic(app->tree, c) != 0);
     lua_setfield(L, -2, "dynamic");
-    lua_pushinteger(L, c->dynamic ? c->dynamic_child_index : -1);
+    lua_pushinteger(L, UITree_CompDynamic(app->tree, c) ? UITree_CompDynamicChildIndex(app->tree, c) : -1);
     lua_setfield(L, -2, "sub");
-    lua_pushboolean(L, c->freed != 0);
+    lua_pushboolean(L, UITree_CompFreed(app->tree, c) != 0);
     lua_setfield(L, -2, "freed");
     return 2;
 }
@@ -506,12 +505,12 @@ lua_drive_widget_find_op(struct lua_State* L)
         return PluginDrive_PushResult(L, DRIVE_NOT_FOUND, NULL);
     /* tree-walk-exempt: one layer's subtree, asked on demand by a test
      * driver, never by the frame loop. */
-    n = tree->components[root].first_child;
+    n = UITree_CompFirstChild(tree, root);
     while( n >= 0 && n != root )
     {
-        struct UITreeComponent const* c = &tree->components[n];
+        int c = n;
         nodes++;
-        if( !c->freed && UITree_HasMenuOptions(c) )
+        if( !UITree_CompFreed(tree, c) && UITree_HasMenuOptions(tree, c) )
         {
             struct UITreeMenuView view;
             struct UITreeMenuView const* opts = &view;
@@ -542,10 +541,10 @@ lua_drive_widget_find_op(struct lua_State* L)
                     continue;
                 if( name && !strstr(option, name) )
                     continue;
-                if( c->dynamic && c->parent >= 0 )
-                    handle = PluginDrive_Handle(tree->components[c->parent].component_id, c->dynamic_child_index);
+                if( UITree_CompDynamic(tree, c) && UITree_CompParent(tree, c) >= 0 )
+                    handle = PluginDrive_Handle(UITree_CompComponentId(tree, UITree_CompParent(tree, c)), UITree_CompDynamicChildIndex(tree, c));
                 else
-                    handle = c->component_id;
+                    handle = UITree_CompComponentId(tree, c);
                 UITree_EnsureLayoutFor(tree, n);
                 UITree_NodeDrawnBounds(tree, n, &x, &y, &w, &h);
                 lua_pushstring(L, DriveResultName(DRIVE_OK));
@@ -572,16 +571,16 @@ lua_drive_widget_find_op(struct lua_State* L)
                 return 2;
             }
         }
-        if( c->first_child >= 0 )
+        if( UITree_CompFirstChild(tree, c) >= 0 )
         {
-            n = c->first_child;
+            n = UITree_CompFirstChild(tree, c);
             continue;
         }
-        while( n != root && tree->components[n].next_sibling < 0 )
-            n = tree->components[n].parent;
+        while( n != root && UITree_CompNextSibling(tree, n) < 0 )
+            n = UITree_CompParent(tree, n);
         if( n == root )
             break;
-        n = tree->components[n].next_sibling;
+        n = UITree_CompNextSibling(tree, n);
     }
     {
         char detail[600];

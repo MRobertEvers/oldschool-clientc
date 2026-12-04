@@ -405,16 +405,17 @@ app_host_request(
     /* CS1 answers come from the per-tick evaluation cached on each node, so
      * drawing never runs the VM and never has to handle a mid-frame yield. */
     case UITREE_HOST_IS_ACTIVE:
-        if( !req->u.is_active.component )
+        if( req->u.is_active.node < 0 )
             return 0;
-        return req->u.is_active.component->cs1_active ? 1 : 0;
+        return UITree_CompCs1Active(req->u.is_active.tree, req->u.is_active.node) ? 1 : 0;
     case UITREE_HOST_EVAL_TEXT_PLACEHOLDER:
-        if( !req->u.eval_text_placeholder.component ||
+        if( req->u.eval_text_placeholder.node < 0 ||
             req->u.eval_text_placeholder.script_idx < 0 ||
             req->u.eval_text_placeholder.script_idx >= UITREE_CS1_VALUE_MAX )
             return 0;
-        return req->u.eval_text_placeholder.component
-            ->cs1_values[req->u.eval_text_placeholder.script_idx];
+        return UITree_CompCs1Values(
+            req->u.eval_text_placeholder.tree,
+            req->u.eval_text_placeholder.node)[req->u.eval_text_placeholder.script_idx];
     /* Tab + privacy-bar state lives on RS_UISlots (reference sideTab /
      * sideOverlayId / chat*Mode). A side modal suppresses the tab subtree by
      * answering -1, which no sidebar tabno matches. */
@@ -452,13 +453,13 @@ app_host_request(
         RedrawRequest_Raise(&app->redraw_request);
         return RS_UISlots_CycleChatFilter(&app->slots, req->u.chat_filter.filter);
     case UITREE_HOST_APPLY_BUTTON_CLICK:
-        if( !req->u.apply_button_click.component )
+        if( req->u.apply_button_click.node < 0 )
             return 0;
         return RS_IF1_ApplyButtonClick(
             app,
-            req->u.apply_button_click.component->component_id,
+            UITree_CompComponentId(req->u.apply_button_click.tree, req->u.apply_button_click.node),
             RS_Minimenu_IfButtonActionForType(
-                req->u.apply_button_click.component->behavior.button_type));
+                UITree_CompButtonType(req->u.apply_button_click.tree, req->u.apply_button_click.node)));
     case UITREE_HOST_GET_CHAT_STATE:
         assert(req->u.get_chat_state.out);
         *req->u.get_chat_state.out = &app->chat_view;

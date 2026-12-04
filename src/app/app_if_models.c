@@ -752,13 +752,12 @@ App_SetInterfaceObjModel(
  * The IF3 half was missing: an IF3 item model (objectbox 193, the chatbox's
  * one-item box) drew with no 2D offsets and an IF1 zoom, so an obj whose icon
  * is offset -- logs among them -- sat off the centre of its box. */
-static struct UITreeComponent const*
+static int
 app_if_obj_node(
     struct App const* app,
     int com_id)
 {
-    int32_t idx = UITree_FindByComponentId(app->tree, com_id);
-    return idx >= 0 ? &app->tree->components[idx] : NULL;
+    return UITree_FindByComponentId(app->tree, com_id);
 }
 
 /* The obj an IF3 widget draws for `count` (ObjType.getCountObj). */
@@ -785,8 +784,8 @@ app_if_obj_shown(
     struct App* app,
     struct UIIfHead const* head)
 {
-    struct UITreeComponent const* node = app_if_obj_node(app, head->com_id);
-    if( node && node->if3 )
+    int node = app_if_obj_node(app, head->com_id);
+    if( (node >= 0) && UITree_CompIf3(app->tree, node) )
         return app_if_obj_count_variant(app, head->npc_id, head->zoom);
     return head->npc_id;
 }
@@ -796,13 +795,13 @@ app_if_obj_pose(
     struct App* app,
     struct UIIfHead const* head)
 {
-    struct UITreeComponent const* node = app_if_obj_node(app, head->com_id);
+    int node = app_if_obj_node(app, head->com_id);
     struct ToriRS_Objtype* obj =
         CacheProvider_ObjtypeGet(app->provider, app_if_obj_shown(app, head));
 
-    if( !obj || !node )
+    if( !obj || (node < 0) )
         return;
-    if( node->if3 )
+    if( UITree_CompIf3(app->tree, node) )
     {
         int32_t const idx = UITree_FindByComponentId(app->tree, head->com_id);
 
@@ -815,7 +814,7 @@ app_if_obj_pose(
          * does. Without the obj the chatbox objectbox drew its item high by
          * half the model. */
         (void)UITree_SetObjectAt(
-            app->tree, idx, head->npc_id, head->zoom, -1, 0, node->item_num_mode);
+            app->tree, idx, head->npc_id, head->zoom, -1, 0, UITree_CompItemNumMode(app->tree, node));
         (void)UITree_SetModelPoseAt(
             app->tree,
             idx,
@@ -1113,21 +1112,22 @@ app_player_model_poll(struct App* app)
     for( int mi = 0; mi < app->tree->client_code.count; mi++ )
     {
         int32_t i = app->tree->client_code.slots[mi];
-        struct UITreeComponent* node;
-        assert(i >= 0 && (uint32_t)i < app->tree->component_count);
-        node = &app->tree->components[i];
-        if( node->freed || node->type != UIELEM_RS_MODEL )
+        int node;
+        assert(i >= 0);
+        assert((uint32_t)i < app->tree->component_count);
+        node = i;
+        if( UITree_CompFreed(app->tree, node) || UITree_CompType(app->tree, node) != UIELEM_RS_MODEL )
             continue;
-        if( node->behavior.client_code != UITREE_CLIENT_CODE_LOCAL_PLAYER_MODEL )
+        if( UITree_CompClientCode(app->tree, node) != UITREE_CLIENT_CODE_LOCAL_PLAYER_MODEL )
             continue;
         int const anim_changed =
-            node->u.rs_model.anim_frame != seq_frame || node->u.rs_model.anim_seq_id != seq_id;
-        if( node->u.rs_model.gamecache_model_id != scene_id || node->u.rs_model.xan != 150 ||
-            node->u.rs_model.yan != yan || node->u.rs_model.zan != 0 || anim_changed )
+            UITree_CompRsModel(app->tree, node)->anim_frame != seq_frame || UITree_CompRsModel(app->tree, node)->anim_seq_id != seq_id;
+        if( UITree_CompRsModel(app->tree, node)->gamecache_model_id != scene_id || UITree_CompRsModel(app->tree, node)->xan != 150 ||
+            UITree_CompRsModel(app->tree, node)->yan != yan || UITree_CompRsModel(app->tree, node)->zan != 0 || anim_changed )
             RedrawRequest_Raise(&app->redraw_request);
         (void)UITree_SetModelAt(app->tree, i, scene_id);
         (void)UITree_SetModelPoseAt(
-            app->tree, i, node->u.rs_model.x_offset, node->u.rs_model.y_offset, 150, yan, 0, 0);
+            app->tree, i, UITree_CompRsModel(app->tree, node)->x_offset, UITree_CompRsModel(app->tree, node)->y_offset, 150, yan, 0, 0);
         /* The entity owns this clock; the UI driver must not advance it again. */
         (void)UITree_SetModelAnimationAt(app->tree, i, seq_id, seq_frame, 0, 1);
         bound = 1;

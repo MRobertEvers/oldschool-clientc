@@ -36,25 +36,25 @@ test_input_field(void)
     panel = UITree_TestPushXy(tree, root, UIELEM_RS_LAYER, 0x00010001, 0, 0, 200, 40);
     field = UITree_CcCreate(tree, panel, 0x00010001, 12, 2);
     TEST_ASSERT(field >= 0, "cc_create(type 12) makes a node");
-    field_id = tree->components[field].component_id;
-    tree->components[field].position.x = 0;
-    tree->components[field].position.y = 0;
-    tree->components[field].position.width = 200;
-    tree->components[field].position.height = 20;
-    tree->components[field].u.rs_text.font_id = 1;
+    field_id = UITree_CompComponentId(tree, field);
+    UITree_CompSetX(tree, field, 0);
+    UITree_CompSetY(tree, field, 0);
+    UITree_CompSetWidth(tree, field, 200);
+    UITree_CompSetHeight(tree, field, 20);
+    UITree_CompRsTextMut(tree, field)->font_id = 1;
     UITree_LayoutInvalidateBoxes(tree);
     UITree_TestResolve(tree);
 
     TEST_ASSERT(
-        tree->components[field].type == UIELEM_RS_TEXT,
+        UITree_CompType(tree, field) == UIELEM_RS_TEXT,
         "a type-12 field draws as text");
     TEST_ASSERT(
-        UITree_IsInputNode(&tree->components[field]), "a type-12 field is an input node");
+        UITree_IsInputNode(tree, field), "a type-12 field is an input node");
     /* The whole of "clicking the text box did nothing": with no op, no click
      * mask and no hook, every other rule in ComponentIsPassThrough calls the
      * field decoration and the click falls through to the panel behind it. */
     TEST_ASSERT(
-        !UITree_ComponentIsPassThrough(tree, &tree->components[field], &host),
+        !UITree_ComponentIsPassThrough(tree, field, &host),
         "an input node is a click target on the strength of being one");
     TEST_ASSERT(
         UITree_InputHitTest(tree, &host, 10, 10) == field_id,
@@ -70,18 +70,18 @@ test_input_field(void)
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
+            UITree_EmitFill(tree, &host, field, field, -1, &g_test_emit_text, &desc),
             "an empty focused field still draws");
         TEST_ASSERT(strcmp(UITree_EmitDescText(&g_test_emit_text, &desc), "|") == 0, "an empty field draws just a caret");
     }
 
     UITree_SetTextAt(tree, field, "ab");
-    tree->components[field].u.rs_text.caret = 1;
+    UITree_CompRsTextMut(tree, field)->caret = 1;
     {
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
+            UITree_EmitFill(tree, &host, field, field, -1, &g_test_emit_text, &desc),
             "a focused field with text draws");
         TEST_ASSERT(
             strcmp(UITree_EmitDescText(&g_test_emit_text, &desc), "a|b") == 0, "the caret draws at its own position");
@@ -94,7 +94,7 @@ test_input_field(void)
         struct UITreeEmitDesc desc;
         memset(&desc, 0, sizeof(desc));
         TEST_ASSERT(
-            UITree_EmitFill(tree, &host, &tree->components[field], field, -1, &g_test_emit_text, &desc),
+            UITree_EmitFill(tree, &host, field, field, -1, &g_test_emit_text, &desc),
             "an unfocused field with text still draws");
         TEST_ASSERT(desc.text_fmt_len == 0, "an unfocused field draws no caret");
     }

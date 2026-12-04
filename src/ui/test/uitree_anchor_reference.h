@@ -49,11 +49,11 @@ ref_anchor_unit_of(struct RefAnchorWork* w, int32_t node)
     {
         if( w->unit_of[walk] != -2 ) break;
         if( w->target[walk] >= 0 || w->is_target[walk] ) { w->unit_of[walk] = walk; break; }
-        walk = tree->components[walk].parent;
+        walk = UITree_CompParent(tree, walk);
     }
     int32_t unit = walk < 0 ? -1 : w->unit_of[walk];
     /* Memoise the whole path walked. */
-    for( int32_t p = node; p >= 0 && p != walk; p = tree->components[p].parent )
+    for( int32_t p = node; p >= 0 && p != walk; p = UITree_CompParent(tree, p) )
         w->unit_of[p] = unit;
     return unit;
 }

@@ -26,25 +26,22 @@ uitree_canvas_hidden(struct UITree const* tree, int32_t idx)
 static inline int
 uitree_canvas_strip(struct UITree const* tree, uint32_t i, int width, int height, int best)
 {
-    struct UITreeComponent const* c=&tree->components[i];
-    int w=c->position.abs_w;
-    if( w<=0 || c->position.abs_x<=0 || c->position.width_mode!=0 ||
-        c->position.height_mode!=1 || c->position.x_mode!=2 ||
-        c->position.abs_h<height-2 || c->position.abs_x+w!=width || w<=best ) return best;
+    int w=UITree_CompAbsW(tree, i);
+    if( w<=0 || UITree_CompAbsX(tree, i)<=0 || UITree_CompWidthMode(tree, i)!=0 ||
+        UITree_CompHeightMode(tree, i)!=1 || UITree_CompXMode(tree, i)!=2 ||
+        UITree_CompAbsH(tree, i)<height-2 || UITree_CompAbsX(tree, i)+w!=width || w<=best ) return best;
     return uitree_canvas_hidden(tree,(int32_t)i) ? best : w;
 }
 static inline int
 uitree_canvas_core(struct UITree const* tree, uint32_t i, int width, int height, int strip, int best)
 {
-    struct UITreeComponent const* c=&tree->components[i];
-    if( c->freed || c->position.width_mode!=0 || c->position.abs_w<=0 ||
-        c->parent<0 || (uint32_t)c->parent>=tree->component_count ) return best;
-    struct UITreeComponent const* p=&tree->components[c->parent];
-    if( c->position.abs_w<=p->position.abs_w || p->position.width_mode!=1 ||
-        p->position.height_mode!=1 || p->position.abs_x!=0 ||
-        p->position.abs_w!=width-strip || p->position.abs_h<height-2 ||
-        c->position.abs_w<=best ) return best;
-    return uitree_canvas_hidden(tree,(int32_t)i) ? best : c->position.abs_w;
+    if( UITree_CompFreed(tree, i) || UITree_CompWidthMode(tree, i)!=0 || UITree_CompAbsW(tree, i)<=0 ||
+        UITree_CompParent(tree, i)<0 || (uint32_t)UITree_CompParent(tree, i)>=tree->component_count ) return best;
+    if( UITree_CompAbsW(tree, i)<=UITree_CompAbsW(tree, UITree_CompParent(tree, i)) || UITree_CompWidthMode(tree, UITree_CompParent(tree, i))!=1 ||
+        UITree_CompHeightMode(tree, UITree_CompParent(tree, i))!=1 || UITree_CompAbsX(tree, UITree_CompParent(tree, i))!=0 ||
+        UITree_CompAbsW(tree, UITree_CompParent(tree, i))!=width-strip || UITree_CompAbsH(tree, UITree_CompParent(tree, i))<height-2 ||
+        UITree_CompAbsW(tree, i)<=best ) return best;
+    return uitree_canvas_hidden(tree,(int32_t)i) ? best : UITree_CompAbsW(tree, i);
 }
 static inline struct UITreeCanvasWidths
 UITree_CanvasMeasureReference(struct UITree const* tree, int width, int height)
@@ -80,13 +77,11 @@ UITree_CanvasMeasureCompact(struct UITree const* source, int width, int height)
         assert(tree->component_count<0x80000000u);
         UITREE_SCAN_METER(tree);
         for( uint32_t i=0;i<tree->component_count;i++ ) {
-            struct UITreeComponent const* c=&tree->components[i];
-            if( c->freed || c->position.width_mode!=0 ) continue;
-            if( c->position.height_mode==1 && c->position.x_mode==2 )
+            if( UITree_CompFreed(tree, i) || UITree_CompWidthMode(tree, i)!=0 ) continue;
+            if( UITree_CompHeightMode(tree, i)==1 && UITree_CompXMode(tree, i)==2 )
                 uitree_canvas_candidate_add(tree,i|0x80000000u);
-            if( c->parent>=0 && (uint32_t)c->parent<tree->component_count ) {
-                struct UITreeComponent const* p=&tree->components[c->parent];
-                if( p->position.width_mode==1 && p->position.height_mode==1 )
+            if( UITree_CompParent(tree, i)>=0 && (uint32_t)UITree_CompParent(tree, i)<tree->component_count ) {
+                if( UITree_CompWidthMode(tree, UITree_CompParent(tree, i))==1 && UITree_CompHeightMode(tree, UITree_CompParent(tree, i))==1 )
                     uitree_canvas_candidate_add(tree,i);
             }
         }

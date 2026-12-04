@@ -57,13 +57,13 @@ struct Task_CS1Eval
 
 /** True when the component's text carries a %N placeholder. */
 static bool
-task_cs1_text_has_placeholder(struct UITreeComponent const* component)
+task_cs1_text_has_placeholder(struct UITree const* tree, int component)
 {
-    if( component->type != UIELEM_RS_TEXT )
+    if( UITree_CompType(tree, component) != UIELEM_RS_TEXT )
         return false;
 
-    char const* text = component->u.rs_text.text;
-    char const* active = component->u.rs_text.text_active;
+    char const* text = UITree_CompRsText(tree, component)->text;
+    char const* active = UITree_CompRsText(tree, component)->text_active;
     return (text && strchr(text, '%')) || (active && strchr(active, '%'));
 }
 
@@ -71,8 +71,7 @@ task_cs1_text_has_placeholder(struct UITreeComponent const* component)
 static bool
 task_cs1_component_has_scripts(struct Task_CS1Eval* self)
 {
-    struct UITreeComponent const* component = &self->host->tree->components[self->cursor];
-    return !component->freed && component->behavior.scripts_count > 0;
+    return !UITree_CompFreed(self->host->tree, self->cursor) && UITree_CompScriptsCount(self->host->tree, self->cursor) > 0;
 }
 
 /**
@@ -87,37 +86,36 @@ task_cs1_eval_component(struct Task_CS1Eval* self)
 
     /* Resolved from the cursor rather than passed in: a pointer local in the
      * run loop would be skipped by the protothread's resume jump. */
-    struct UITreeComponent* component = &self->host->tree->components[self->cursor];
 
-    enum CS1VM_EvalStatus status = RS_CS1Host_ComponentActive(self->host, component, &active);
+    enum CS1VM_EvalStatus status = RS_CS1Host_ComponentActive(self->host, self->host->tree, self->cursor, &active);
     if( status != CS1VM_EVAL_DONE )
         return status;
 
-    if( component->cs1_active != (active ? 1 : 0) )
+    if( UITree_CompCs1Active(self->host->tree, self->cursor) != (active ? 1 : 0) )
     {
         (void)UITree_SetCS1ActiveAt(self->host->tree, self->cursor, active ? 1 : 0);
         if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
             TORIRS_REPORT("NATIVE_CS1 com=%d incarnation=%" PRIu64 " active=%d\n",
-                component->component_id, component->incarnation, component->cs1_active);
+                UITree_CompComponentId(self->host->tree, self->cursor), UITree_CompIncarnation(self->host->tree, self->cursor), UITree_CompCs1Active(self->host->tree, self->cursor));
         self->host->eval_dirty = true;
     }
 
-    if( !task_cs1_text_has_placeholder(component) )
+    if( !task_cs1_text_has_placeholder(self->host->tree, self->cursor) )
         return CS1VM_EVAL_DONE;
 
     for( int i = 0; i < UITREE_CS1_VALUE_MAX; i++ )
     {
         int value = 0;
-        status = RS_CS1Host_ComponentValue(self->host, component, i, &value);
+        status = RS_CS1Host_ComponentValue(self->host, self->host->tree, self->cursor, i, &value);
         if( status != CS1VM_EVAL_DONE )
             return status;
 
-        if( component->cs1_values[i] != value )
+        if( UITree_CompCs1Values(self->host->tree, self->cursor)[i] != value )
         {
             (void)UITree_SetCS1ValueAt(self->host->tree, self->cursor, i, value);
             if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
                 TORIRS_REPORT("NATIVE_CS1 com=%d incarnation=%" PRIu64 " value[%d]=%d\n",
-                    component->component_id, component->incarnation, i, component->cs1_values[i]);
+                    UITree_CompComponentId(self->host->tree, self->cursor), UITree_CompIncarnation(self->host->tree, self->cursor), i, UITree_CompCs1Values(self->host->tree, self->cursor)[i]);
             self->host->eval_dirty = true;
         }
     }

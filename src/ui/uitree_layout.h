@@ -170,9 +170,12 @@ UITree_CollectResizedHookIds(
     int* out_component_ids,
     int max_ids);
 
+/** The node's box: the resolved one once layout has run, else the authored
+ *  x/y/width/height. Any out pointer may be NULL. */
 void
 UITree_LayoutGetBounds(
-    struct UITreeElemPosition const* position,
+    struct UITree const* tree,
+    int node,
     int* out_x,
     int* out_y,
     int* out_w,

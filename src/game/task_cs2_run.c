@@ -422,11 +422,11 @@ task_cs2_set_int_local(
         int active_component_id = self->active_component_id;
         int32_t idx = UITree_FindByComponentId(host->tree, active_component_id);
         int com = active_component_id;
-        if( idx >= 0 && host->tree->components[idx].dynamic )
+        if( idx >= 0 && UITree_CompDynamic(host->tree, idx) )
         {
-            int32_t parent = host->tree->components[idx].parent;
+            int32_t parent = UITree_CompParent(host->tree, idx);
             if( parent >= 0 && (uint32_t)parent < host->tree->component_count )
-                com = host->tree->components[parent].component_id;
+                com = UITree_CompComponentId(host->tree, parent);
         }
         CS2VM2_SetIntCurrentFrameLocal(thread, local_idx, com);
         break;
@@ -444,8 +444,8 @@ task_cs2_set_int_local(
     {
         int32_t idx = UITree_FindByComponentId(host->tree, self->active_component_id);
         int child = -1;
-        if( idx >= 0 && host->tree->components[idx].dynamic )
-            child = host->tree->components[idx].dynamic_child_index;
+        if( idx >= 0 && UITree_CompDynamic(host->tree, idx) )
+            child = UITree_CompDynamicChildIndex(host->tree, idx);
         CS2VM2_SetIntCurrentFrameLocal(thread, local_idx, child);
         break;
     }
@@ -932,9 +932,9 @@ task_cs2_resume_forget_stale_context(struct Task_CS2Run* self)
     active = UITree_ResolveRef(self->host->tree, self->resume_active_ref);
     dot = UITree_ResolveRef(self->host->tree, self->resume_dot_ref);
     if( active < 0 ||
-        self->host->tree->components[active].component_id != thread->active_component_id )
+        UITree_CompComponentId(self->host->tree, active) != thread->active_component_id )
         thread->active_component_id = -1;
-    if( dot < 0 || self->host->tree->components[dot].component_id != thread->dot_component_id )
+    if( dot < 0 || UITree_CompComponentId(self->host->tree, dot) != thread->dot_component_id )
         thread->dot_component_id = -1;
 }
 
@@ -1502,7 +1502,7 @@ Task_CS2Run_Run(
                         int32_t opb =
                             UITree_FindByComponentId(self->host->tree, self->active_component_id);
                         if( opb >= 0 )
-                            s = UITree_MenuOption(self->host->tree, &self->host->tree->components[opb]).text;
+                            s = UITree_MenuOption(self->host->tree, opb).text;
                     }
                     (void)CS2VM2_SetStringCurrentFrameLocal(thread, str_i, s);
                     str_i++;
@@ -2945,15 +2945,14 @@ CreateTask_CS2SubChangeDispatch(struct RS_CS2Host* host)
              i < host->tree->component_count && self->hook_count < TASK_SUBCHANGE_HOOK_MAX;
              i++ )
         {
-            struct UITreeComponent const* node = &host->tree->components[i];
-            struct UITreeRuntimeScriptHook const* slot = &UITree_Hooks(node)->on_sub_change;
+            struct UITreeRuntimeScriptHook const* slot = &UITree_Hooks(host->tree, i)->on_sub_change;
             struct Task_CS2SubChangeHook* dst;
 
-            if( node->freed || slot->script_id <= 0 )
+            if( UITree_CompFreed(host->tree, i) || slot->script_id <= 0 )
                 continue;
             dst = &self->hooks[self->hook_count++];
-            dst->component_id = node->component_id;
-            dst->ref = UITree_RefAt(host->tree, (int32_t)(node - host->tree->components));
+            dst->component_id = UITree_CompComponentId(host->tree, i);
+            dst->ref = UITree_RefAt(host->tree, (int32_t)((i)));
             dst->script_id = slot->script_id;
             dst->argc = slot->argc > UITREE_HOOK_ARG_MAX ? UITREE_HOOK_ARG_MAX : slot->argc;
             for( int ai = 0; ai < dst->argc; ai++ )
@@ -3050,7 +3049,7 @@ static struct ToriRS_Task*
 create_no_trigger_transmit_dispatch(
     struct RS_CS2Host* host,
     char const* task_name,
-    struct UITreeRuntimeScriptHook const* (*slot_of)(struct UITreeComponent const*))
+    struct UITreeRuntimeScriptHook const* (*slot_of)(struct UITree const*, int))
 {
     struct Task_CS2MiscTransmitDispatch* self;
 
@@ -3068,20 +3067,19 @@ create_no_trigger_transmit_dispatch(
              i < host->tree->component_count && self->hook_count < TASK_SUBCHANGE_HOOK_MAX;
              i++ )
         {
-            struct UITreeComponent const* node = &host->tree->components[i];
-            struct UITreeRuntimeScriptHook const* slot = slot_of(node);
+            struct UITreeRuntimeScriptHook const* slot = slot_of(host->tree, (int)i);
             struct Task_CS2SubChangeHook* dst;
 
-            if( node->freed || slot->script_id <= 0 )
+            if( UITree_CompFreed(host->tree, i) || slot->script_id <= 0 )
                 continue;
             /* Unmounted packs stay in the tree hidden; their listeners were
              * cleared by ClearHooksForInterfaceGroup, but skip anyway so a
              * missed clear cannot keep firing. */
-            if( UITree_ComponentOrAncestorHidden(host->tree, node->component_id) )
+            if( UITree_ComponentOrAncestorHidden(host->tree, UITree_CompComponentId(host->tree, i)) )
                 continue;
             dst = &self->hooks[self->hook_count++];
-            dst->component_id = node->component_id;
-            dst->ref = UITree_RefAt(host->tree, (int32_t)(node - host->tree->components));
+            dst->component_id = UITree_CompComponentId(host->tree, i);
+            dst->ref = UITree_RefAt(host->tree, (int32_t)((i)));
             dst->script_id = slot->script_id;
             dst->argc = slot->argc > UITREE_HOOK_ARG_MAX ? UITREE_HOOK_ARG_MAX : slot->argc;
             for( int ai = 0; ai < dst->argc; ai++ )
@@ -3099,51 +3097,51 @@ create_no_trigger_transmit_dispatch(
 }
 
 static struct UITreeRuntimeScriptHook const*
-misc_transmit_slot(struct UITreeComponent const* node)
+misc_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_misc_transmit;
+    return &UITree_Hooks(tree, node)->on_misc_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-friend_transmit_slot(struct UITreeComponent const* node)
+friend_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_friend_transmit;
+    return &UITree_Hooks(tree, node)->on_friend_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-chat_transmit_slot(struct UITreeComponent const* node)
+chat_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_chat_transmit;
+    return &UITree_Hooks(tree, node)->on_chat_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-clan_transmit_slot(struct UITreeComponent const* node)
+clan_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_clan_transmit;
+    return &UITree_Hooks(tree, node)->on_clan_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-stock_transmit_slot(struct UITreeComponent const* node)
+stock_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_stock_transmit;
+    return &UITree_Hooks(tree, node)->on_stock_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-active_offers_transmit_slot(struct UITreeComponent const* node)
+active_offers_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_active_offers_transmit;
+    return &UITree_Hooks(tree, node)->on_active_offers_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-clan_settings_transmit_slot(struct UITreeComponent const* node)
+clan_settings_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_clan_settings_transmit;
+    return &UITree_Hooks(tree, node)->on_clan_settings_transmit;
 }
 
 static struct UITreeRuntimeScriptHook const*
-clan_channel_transmit_slot(struct UITreeComponent const* node)
+clan_channel_transmit_slot(struct UITree const* tree, int node)
 {
-    return &UITree_Hooks(node)->on_clan_channel_transmit;
+    return &UITree_Hooks(tree, node)->on_clan_channel_transmit;
 }
 
 struct ToriRS_Task*

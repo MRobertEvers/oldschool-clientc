@@ -313,15 +313,15 @@ menu_encode(
 static uint8_t const*
 menu_run(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     size_t* len)
 {
     assert(tree);
-    assert(component);
+    assert(component >= 0);
     *len = 0;
-    if( !component->menu_options )
+    if( !UITree_CompMenuOptions(tree, component) )
         return NULL;
-    return UITreeRuns_At(&tree->runs, component->menu_options, len);
+    return UITreeRuns_At(&tree->runs, UITree_CompMenuOptions(tree, component), len);
 }
 
 static struct UITreeMenuText const k_menu_text_none = { "", 0 };
@@ -329,7 +329,7 @@ static struct UITreeMenuText const k_menu_text_none = { "", 0 };
 void
 UITree_MenuOptionsView(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeMenuView* out)
 {
     uint8_t const* run;
@@ -386,7 +386,7 @@ UITree_MenuOptionsView(
 static struct UITreeMenuText
 menu_text_at(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     int want)
 {
     uint8_t const* run;
@@ -419,7 +419,7 @@ menu_text_at(
 struct UITreeMenuText
 UITree_MenuOp(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     int index)
 {
     assert(index >= 0);
@@ -430,7 +430,7 @@ UITree_MenuOp(
 struct UITreeMenuText
 UITree_MenuOption(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     return menu_text_at(tree, component, MENU_TEXT_OPTION);
 }
@@ -438,7 +438,7 @@ UITree_MenuOption(
 struct UITreeMenuText
 UITree_MenuTargetVerb(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     return menu_text_at(tree, component, MENU_TEXT_VERB);
 }
@@ -446,7 +446,7 @@ UITree_MenuTargetVerb(
 struct UITreeMenuText
 UITree_MenuTargetBase(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     return menu_text_at(tree, component, MENU_TEXT_BASE);
 }
@@ -454,7 +454,7 @@ UITree_MenuTargetBase(
 bool
 UITree_MenuHasOpText(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     uint8_t const* run;
     uint16_t text_mask;
@@ -468,16 +468,16 @@ UITree_MenuHasOpText(
 }
 
 int
-UITree_HasMenuOptions(struct UITreeComponent const* component)
+UITree_HasMenuOptions(struct UITree const* tree, int component)
 {
-    assert(component);
-    return component->menu_options != 0;
+    assert(component >= 0);
+    return UITree_CompMenuOptions(tree, component) != 0;
 }
 
 void
 UITree_MenuOptionsGet(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeMenuOptions* out)
 {
     struct UITreeMenuView view;
@@ -498,51 +498,51 @@ UITree_MenuOptionsGet(
 void
 UITree_MenuOptionsSet(
     struct UITree* tree,
-    struct UITreeComponent* component,
+    int component,
     struct UITreeMenuOptions const* src)
 {
     uint8_t run[MENU_RUN_MAX];
     size_t len;
 
     assert(tree);
-    assert(component);
+    assert(component >= 0);
     len = src ? menu_encode(src, run) : 0;
     if( len == 0 )
     {
         UITree_MenuOptionsRelease(tree, component);
         return;
     }
-    if( component->menu_options )
-        UITreeRuns_Replace(&tree->runs, component->menu_options, run, len);
+    if( UITree_CompMenuOptions(tree, component) )
+        UITreeRuns_Replace(&tree->runs, UITree_CompMenuOptions(tree, component), run, len);
     else
-        component->menu_options = UITreeRuns_Put(&tree->runs, run, len);
+        UITree_CompSetMenuOptions(tree, component, UITreeRuns_Put(&tree->runs, run, len));
 }
 
 void
 UITree_MenuOptionsCopy(
     struct UITree* tree,
-    struct UITreeComponent* dst,
-    struct UITreeComponent const* src)
+    int dst,
+    int src)
 {
     assert(tree);
-    assert(dst);
-    assert(src);
+    assert(dst >= 0);
+    assert(src >= 0);
     UITree_MenuOptionsRelease(tree, dst);
-    if( src->menu_options )
-        dst->menu_options = UITreeRuns_Dup(&tree->runs, src->menu_options);
+    if( UITree_CompMenuOptions(tree, src) )
+        UITree_CompSetMenuOptions(tree, dst, UITreeRuns_Dup(&tree->runs, UITree_CompMenuOptions(tree, src)));
 }
 
 void
 UITree_MenuOptionsRelease(
     struct UITree* tree,
-    struct UITreeComponent* component)
+    int component)
 {
     assert(tree);
-    assert(component);
-    if( !component->menu_options )
+    assert(component >= 0);
+    if( !UITree_CompMenuOptions(tree, component) )
         return;
-    UITreeRuns_Drop(&tree->runs, component->menu_options);
-    component->menu_options = 0;
+    UITreeRuns_Drop(&tree->runs, UITree_CompMenuOptions(tree, component));
+    UITree_CompSetMenuOptions(tree, component, 0);
 }
 
 /* ------------------------------------------------------------------ */
@@ -551,68 +551,71 @@ UITree_MenuOptionsRelease(
 
 char const*
 UITree_MenuSubmenuEntry(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int op_index,
     int entry_index)
 {
-    assert(component);
-    if( !component->menu_submenus )
+    assert(component >= 0);
+    if( !UITree_CompMenuSubmenus(tree, component) )
         return "";
     if( op_index < 1 || op_index > UITREE_SUBMENU_OP_SLOTS )
         return "";
     if( entry_index < 1 || entry_index > UITREE_SUBMENU_ENTRY_SLOTS )
         return "";
-    return UITree_StringText(&component->menu_submenus->ops[op_index - 1][entry_index - 1]);
+    return UITree_StringText(&UITree_CompMenuSubmenus(tree, component)->ops[op_index - 1][entry_index - 1]);
 }
 
 bool
 UITree_MenuSubmenuSetEntry(
-    struct UITreeComponent* component,
+    struct UITree* tree,
+    int component,
     int op_index,
     int entry_index,
     char const* text,
     size_t len)
 {
-    assert(component);
+    assert(component >= 0);
     if( op_index < 1 || op_index > UITREE_SUBMENU_OP_SLOTS )
         return false;
     if( entry_index < 1 || entry_index > UITREE_SUBMENU_ENTRY_SLOTS )
         return false;
-    if( !component->menu_submenus )
+    if( !UITree_CompMenuSubmenus(tree, component) )
     {
-        component->menu_submenus = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*component->menu_submenus));
-        assert(component->menu_submenus);
+        UITree_CompSetMenuSubmenus(tree, component, ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(struct UITreeMenuSubmenuOptions)));
+        assert(UITree_CompMenuSubmenus(tree, component));
     }
-    UITree_StringSet(&component->menu_submenus->ops[op_index - 1][entry_index - 1], text, len);
+    UITree_StringSet(&UITree_CompMenuSubmenus(tree, component)->ops[op_index - 1][entry_index - 1], text, len);
     return true;
 }
 
 void
 UITree_MenuSubmenuClear(
-    struct UITreeComponent* component,
+    struct UITree* tree,
+    int component,
     int op_index)
 {
-    assert(component);
-    if( !component->menu_submenus )
+    assert(component >= 0);
+    if( !UITree_CompMenuSubmenus(tree, component) )
         return;
     if( op_index <= 0 )
     {
         /* Every op cleared = no submenus at all; drop the block. */
-        UITree_MenuSubmenuFree(component);
+        UITree_MenuSubmenuFree(tree, component);
         return;
     }
     if( op_index > UITREE_SUBMENU_OP_SLOTS )
         return;
     for( int i = 0; i < UITREE_SUBMENU_ENTRY_SLOTS; i++ )
-        UITree_StringClear(&component->menu_submenus->ops[op_index - 1][i]);
+        UITree_StringClear(&UITree_CompMenuSubmenus(tree, component)->ops[op_index - 1][i]);
 }
 
 void
-UITree_MenuSubmenuFree(struct UITreeComponent* component)
+UITree_MenuSubmenuFree(struct UITree* tree, int component)
 {
-    assert(component);
-    ToriMem_Free(ToriMem_Ui(), component->menu_submenus);
-    component->menu_submenus = NULL;
+    assert(component >= 0);
+    ToriMem_Free(ToriMem_Ui(), UITree_CompMenuSubmenus(tree, component));
+    UITree_CompSetMenuSubmenus(tree, component, NULL);
 }
 
 /* ------------------------------------------------------------------ */
@@ -627,16 +630,16 @@ UITree_MenuSubmenuFree(struct UITreeComponent* component)
 #define OPKEY_RUN_MAX (2 + UITREE_OPKEY_SLOTS * sizeof(struct UITreeOpKeyBinding))
 
 int
-UITree_HasOpKeys(struct UITreeComponent const* component)
+UITree_HasOpKeys(struct UITree const* tree, int component)
 {
-    assert(component);
-    return component->op_keys != 0;
+    assert(component >= 0);
+    return UITree_CompOpKeys(tree, component) != 0;
 }
 
 bool
 UITree_OpKeySlot(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     int slot,
     struct UITreeOpKeyBinding* out)
 {
@@ -646,14 +649,14 @@ UITree_OpKeySlot(
     size_t at = 2;
 
     assert(tree);
-    assert(component);
+    assert(component >= 0);
     assert(out);
     assert(slot >= 0);
     assert(slot < UITREE_OPKEY_SLOTS);
     memset(out, 0, sizeof(*out));
-    if( !component->op_keys )
+    if( !UITree_CompOpKeys(tree, component) )
         return false;
-    run = UITreeRuns_At(&tree->runs, component->op_keys, &len);
+    run = UITreeRuns_At(&tree->runs, UITree_CompOpKeys(tree, component), &len);
     memcpy(&mask, run, 2);
     if( !(mask & (1u << slot)) )
         return false;
@@ -667,7 +670,7 @@ UITree_OpKeySlot(
 bool
 UITree_OpKeysBound(
     struct UITree const* tree,
-    struct UITreeComponent const* component)
+    int component)
 {
     struct UITreeOpKeyBinding b;
     for( int i = 0; i < UITREE_OPKEY_SLOTS; i++ )
@@ -679,7 +682,7 @@ UITree_OpKeysBound(
 void
 UITree_OpKeysGet(
     struct UITree const* tree,
-    struct UITreeComponent const* component,
+    int component,
     struct UITreeOpKeys* out)
 {
     assert(out);
@@ -692,7 +695,7 @@ UITree_OpKeysGet(
 void
 UITree_OpKeysSet(
     struct UITree* tree,
-    struct UITreeComponent* component,
+    int component,
     struct UITreeOpKeys const* src)
 {
     uint8_t run[OPKEY_RUN_MAX];
@@ -700,7 +703,7 @@ UITree_OpKeysSet(
     size_t at = 2;
 
     assert(tree);
-    assert(component);
+    assert(component >= 0);
     for( int i = 0; src && i < UITREE_OPKEY_SLOTS; i++ )
     {
         static struct UITreeOpKeyBinding const k_unset;
@@ -716,35 +719,35 @@ UITree_OpKeysSet(
         return;
     }
     memcpy(run, &mask, 2);
-    if( component->op_keys )
-        UITreeRuns_Replace(&tree->runs, component->op_keys, run, at);
+    if( UITree_CompOpKeys(tree, component) )
+        UITreeRuns_Replace(&tree->runs, UITree_CompOpKeys(tree, component), run, at);
     else
-        component->op_keys = UITreeRuns_Put(&tree->runs, run, at);
+        UITree_CompSetOpKeys(tree, component, UITreeRuns_Put(&tree->runs, run, at));
 }
 
 void
 UITree_OpKeysCopy(
     struct UITree* tree,
-    struct UITreeComponent* dst,
-    struct UITreeComponent const* src)
+    int dst,
+    int src)
 {
     assert(tree);
-    assert(dst);
-    assert(src);
+    assert(dst >= 0);
+    assert(src >= 0);
     UITree_OpKeysRelease(tree, dst);
-    if( src->op_keys )
-        dst->op_keys = UITreeRuns_Dup(&tree->runs, src->op_keys);
+    if( UITree_CompOpKeys(tree, src) )
+        UITree_CompSetOpKeys(tree, dst, UITreeRuns_Dup(&tree->runs, UITree_CompOpKeys(tree, src)));
 }
 
 void
 UITree_OpKeysRelease(
     struct UITree* tree,
-    struct UITreeComponent* component)
+    int component)
 {
     assert(tree);
-    assert(component);
-    if( !component->op_keys )
+    assert(component >= 0);
+    if( !UITree_CompOpKeys(tree, component) )
         return;
-    UITreeRuns_Drop(&tree->runs, component->op_keys);
-    component->op_keys = 0;
+    UITreeRuns_Drop(&tree->runs, UITree_CompOpKeys(tree, component));
+    UITree_CompSetOpKeys(tree, component, 0);
 }

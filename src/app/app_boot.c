@@ -1002,14 +1002,13 @@ Task_AppBoot_Run(
         /* tree-walk-exempt: boot, before the frame loop */
         for( uint32_t i = 0; i < app->tree->component_count; i++ )
         {
-            struct UITreeComponent const* node = &app->tree->components[i];
-            if( node->freed || node->type != UIELEM_RS_MODEL )
+            if( UITree_CompFreed(app->tree, i) || UITree_CompType(app->tree, i) != UIELEM_RS_MODEL )
                 continue;
             TORIRS_LOG(
                 "anim_debug: com=0x%x model=%d seq=%d\n",
-                node->component_id,
-                node->u.rs_model.gamecache_model_id,
-                node->u.rs_model.anim_seq_id);
+                UITree_CompComponentId(app->tree, i),
+                UITree_CompRsModel(app->tree, i)->gamecache_model_id,
+                UITree_CompRsModel(app->tree, i)->anim_seq_id);
         }
     }
 

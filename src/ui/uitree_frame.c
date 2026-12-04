@@ -58,7 +58,7 @@ frame_node_alive(
     assert(tree);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return 0;
-    return !tree->components[idx].freed;
+    return !UITree_CompFreed(tree, idx);
 }
 
 /*
@@ -92,12 +92,12 @@ frame_node_alive(
  * the same commit, or the arm is dead.
  */
 static int
-frame_node_may_be_slot(struct UITreeComponent const* c)
+frame_node_may_be_slot(struct UITree const* tree, int c)
 {
-    assert(c);
-    if( c->slot_tag != UITREE_SLOT_NONE )
+    assert(c >= 0);
+    if( UITree_CompSlotTag(tree, c) != UITREE_SLOT_NONE )
         return 1;
-    switch( c->type )
+    switch( UITree_CompType(tree, c) )
     {
     case UIELEM_BUILTIN_WORLD:
     case UIELEM_BUILTIN_MINIMAP:
@@ -113,18 +113,19 @@ frame_node_may_be_slot(struct UITreeComponent const* c)
 
 static int
 frame_node_is_slot(
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int slot)
 {
-    assert(c);
-    if( !frame_node_may_be_slot(c) )
+    assert(c >= 0);
+    if( !frame_node_may_be_slot(tree, c) )
         return 0;
     switch( slot )
     {
     case UITREE_FRAME_SLOT_VIEWPORT:
-        return c->type == UIELEM_BUILTIN_WORLD;
+        return UITree_CompType(tree, c) == UIELEM_BUILTIN_WORLD;
     case UITREE_FRAME_SLOT_MINIMAP:
-        return c->type == UIELEM_BUILTIN_MINIMAP;
+        return UITree_CompType(tree, c) == UIELEM_BUILTIN_MINIMAP;
     case UITREE_FRAME_SLOT_COMPASS:
         /*
          * Two nodes on a cache toplevel, and only one of them paints.
@@ -136,10 +137,10 @@ frame_node_is_slot(
          * frame_collect_follows is what then gives it the rose's box, so the
          * compass answers the pointer where it is drawn.
          */
-        return c->type == UIELEM_BUILTIN_COMPASS ||
-               c->slot_tag == UITREE_SLOT_COMPASS_CLICK;
+        return UITree_CompType(tree, c) == UIELEM_BUILTIN_COMPASS ||
+               UITree_CompSlotTag(tree, c) == UITREE_SLOT_COMPASS_CLICK;
     case UITREE_FRAME_SLOT_CHAT:
-        return c->type == UIELEM_BUILTIN_CHAT || c->slot_tag == UITREE_SLOT_CHAT;
+        return UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT || UITree_CompSlotTag(tree, c) == UITREE_SLOT_CHAT;
     case UITREE_FRAME_SLOT_SIDEBAR:
         /*
          * A mount with no interface behind it is not a sidebar PANEL.
@@ -156,16 +157,16 @@ frame_node_is_slot(
          * number a node ANSWERS TO: this mount does answer to seven. What it
          * is not is a member of the role.
          */
-        if( c->type == UIELEM_BUILTIN_SIDEBAR )
-            return c->u.sidebar.componentno >= 0;
-        return c->slot_tag == UITREE_SLOT_SIDE_MODAL;
+        if( UITree_CompType(tree, c) == UIELEM_BUILTIN_SIDEBAR )
+            return UITree_CompSidebar(tree, c)->componentno >= 0;
+        return UITree_CompSlotTag(tree, c) == UITREE_SLOT_SIDE_MODAL;
     case UITREE_FRAME_SLOT_MAIN_MODAL:
-        return c->slot_tag == UITREE_SLOT_MAIN_MODAL;
+        return UITree_CompSlotTag(tree, c) == UITREE_SLOT_MAIN_MODAL;
     case UITREE_FRAME_SLOT_CHAT_BUTTONS:
-        return c->type == UIELEM_BUILTIN_CHAT_BUTTON || c->slot_tag == UITREE_SLOT_CHAT_BUTTON;
+        return UITree_CompType(tree, c) == UIELEM_BUILTIN_CHAT_BUTTON || UITree_CompSlotTag(tree, c) == UITREE_SLOT_CHAT_BUTTON;
     case UITREE_FRAME_SLOT_ORBS:
         /* Only ever a binder's stamp: no revconfig frame authors one. */
-        return c->slot_tag == UITREE_SLOT_ORBS;
+        return UITree_CompSlotTag(tree, c) == UITREE_SLOT_ORBS;
     default:
         return 0;
     }
@@ -190,38 +191,40 @@ frame_node_is_slot(
  */
 static int
 frame_node_is_own_member(
-    struct UITreeComponent const* c,
+    struct UITree const* tree,
+    int c,
     int slot)
 {
-    assert(c);
+    assert(c >= 0);
     if( slot == UITREE_FRAME_SLOT_COMPASS )
-        return c->slot_tag == UITREE_SLOT_COMPASS_CLICK;
-    return slot == UITREE_FRAME_SLOT_ORBS && UITree_FrameSlotIndex(c, slot) >= 0;
+        return UITree_CompSlotTag(tree, c) == UITREE_SLOT_COMPASS_CLICK;
+    return slot == UITREE_FRAME_SLOT_ORBS && UITree_FrameSlotIndex(tree, c, slot) >= 0;
 }
 
 int
 UITree_FrameSlotIndex(
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     int slot)
 {
-    assert(node);
+    assert(node >= 0);
     switch( slot )
     {
     case UITREE_FRAME_SLOT_CHAT_BUTTONS:
-        if( node->type == UIELEM_BUILTIN_CHAT_BUTTON )
-            return (int)UITree_ChatButton(node)->filter;
-        return (int)node->frame_member_plus1 - 1;
+        if( UITree_CompType(tree, node) == UIELEM_BUILTIN_CHAT_BUTTON )
+            return (int)UITree_ChatButton(tree, node)->filter;
+        return (int)UITree_CompFrameMemberPlus1(tree, node) - 1;
     case UITREE_FRAME_SLOT_SIDEBAR:
-        if( node->type == UIELEM_BUILTIN_SIDEBAR )
-            return node->u.sidebar.tabno;
+        if( UITree_CompType(tree, node) == UIELEM_BUILTIN_SIDEBAR )
+            return UITree_CompSidebar(tree, node)->tabno;
         /* A cache gameframe's `sideN`, numbered by the binder. Its side-modal
          * region -- the one node a 2004 frame tags -- carries no number and
          * answers -1 here on both kinds of frame. */
-        return (int)node->frame_member_plus1 - 1;
+        return (int)UITree_CompFrameMemberPlus1(tree, node) - 1;
     case UITREE_FRAME_SLOT_ORBS:
         /* A button inside the orb pack the binder named on its own (the
          * activity adviser); the block itself carries no number. */
-        return (int)node->frame_member_plus1 - 1;
+        return (int)UITree_CompFrameMemberPlus1(tree, node) - 1;
     default:
         /* One surface, nothing to number. */
         return -1;
@@ -286,8 +289,7 @@ frame_slot_candidates_refresh(struct UITree const* tree)
     UITREE_SCAN_METER(tree);
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed || !frame_node_may_be_slot(c) )
+        if( UITree_CompFreed(tree, i) || !frame_node_may_be_slot(tree, i) )
             continue;
         if( frame_slot_candidates.ids_count == frame_slot_candidates.ids_capacity )
         {
@@ -315,16 +317,16 @@ UITree_FrameStamp(
     uint8_t slot_tag,
     uint8_t frame_member_plus1)
 {
-    struct UITreeComponent* c;
+    int c;
 
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    c = &tree->components[idx];
-    if( c->slot_tag == slot_tag && c->frame_member_plus1 == frame_member_plus1 )
+    c = idx;
+    if( UITree_CompSlotTag(tree, c) == slot_tag && UITree_CompFrameMemberPlus1(tree, c) == frame_member_plus1 )
         return;
-    c->slot_tag = slot_tag;
-    c->frame_member_plus1 = frame_member_plus1;
+    UITree_CompSetSlotTag(tree, c, slot_tag);
+    UITree_CompSetFrameMemberPlus1(tree, c, frame_member_plus1);
     tree->frame_stamp_serial++;
 }
 
@@ -375,8 +377,8 @@ UITree_FrameSlotNode(
     cached = frame_slot_cache_entry(tree, slot, -1);
     if( *cached >= 0 )
     {
-        struct UITreeComponent const* c = &tree->components[*cached];
-        if( !c->freed && frame_node_is_slot(c, slot) && !frame_node_is_own_member(c, slot) )
+        int c = *cached;
+        if( !UITree_CompFreed(tree, c) && frame_node_is_slot(tree, c, slot) && !frame_node_is_own_member(tree, c, slot) )
             return *cached;
         *cached = -2;
     }
@@ -394,10 +396,9 @@ UITree_FrameSlotNode(
     for( uint32_t k = 0; k < frame_slot_candidates.ids_count; k++ )
     {
         int32_t const i = frame_slot_candidates.ids[k];
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
-        if( frame_node_is_slot(c, slot) && !frame_node_is_own_member(c, slot) )
+        if( frame_node_is_slot(tree, i, slot) && !frame_node_is_own_member(tree, i, slot) )
             return *cached = i;
     }
     return -1;
@@ -413,11 +414,11 @@ UITree_FrameSlotGroupNode(struct UITree const* tree, int slot)
     frame_slot_candidates_refresh(tree);
     for( uint32_t k=0; k<frame_slot_candidates.ids_count; ++k )
     {
-        struct UITreeComponent const* c=&tree->components[frame_slot_candidates.ids[k]];
-        if( c->freed || !c->frame_member_plus1 || !frame_node_is_slot(c,slot) ) continue;
-        if( c->parent < 0 || (parent >= 0 && parent != c->parent) )
+        int c=frame_slot_candidates.ids[k];
+        if( UITree_CompFreed(tree, c) || !UITree_CompFrameMemberPlus1(tree, c) || !frame_node_is_slot(tree, c,slot) ) continue;
+        if( UITree_CompParent(tree, c) < 0 || (parent >= 0 && parent != UITree_CompParent(tree, c)) )
             return frame_slot_cache.group[slot]=-1;
-        parent=c->parent;
+        parent=UITree_CompParent(tree, c);
     }
     return frame_slot_cache.group[slot] = parent;
 }
@@ -439,8 +440,8 @@ UITree_FrameSlotMemberNode(
     cached = frame_slot_cache_entry(tree, slot, member);
     if( *cached >= 0 )
     {
-        struct UITreeComponent const* c = &tree->components[*cached];
-        if( !c->freed && frame_node_is_slot(c, slot) && UITree_FrameSlotIndex(c, slot) == member )
+        int c = *cached;
+        if( !UITree_CompFreed(tree, c) && frame_node_is_slot(tree, c, slot) && UITree_FrameSlotIndex(tree, c, slot) == member )
             return *cached;
         *cached = -2;
     }
@@ -449,12 +450,11 @@ UITree_FrameSlotMemberNode(
     for( uint32_t k = 0; k < frame_slot_candidates.ids_count; k++ )
     {
         int32_t const i = frame_slot_candidates.ids[k];
-        struct UITreeComponent const* c = &tree->components[i];
-        if( c->freed )
+        if( UITree_CompFreed(tree, i) )
             continue;
-        if( !frame_node_is_slot(c, slot) )
+        if( !frame_node_is_slot(tree, i, slot) )
             continue;
-        if( UITree_FrameSlotIndex(c, slot) == member )
+        if( UITree_FrameSlotIndex(tree, i, slot) == member )
             return *cached = i;
     }
     return -1;
@@ -473,8 +473,7 @@ UITree_FrameCompassClickNode(struct UITree const* tree)
     for( uint32_t k = 0; k < frame_slot_candidates.ids_count; k++ )
     {
         int32_t const i = frame_slot_candidates.ids[k];
-        struct UITreeComponent const* c = &tree->components[i];
-        if( !c->freed && c->slot_tag == UITREE_SLOT_COMPASS_CLICK )
+        if( !UITree_CompFreed(tree, i) && UITree_CompSlotTag(tree, i) == UITREE_SLOT_COMPASS_CLICK )
             return i;
     }
     return -1;
@@ -910,13 +909,13 @@ anchor_plan_unit_of(struct UITreeAnchorPlan* plan, struct UITree const* tree, in
     {
         if( plan->unit_stamp[walk] == plan->build_epoch ) { unit = plan->unit_slot_at[walk]; break; }
         if( plan->node_stamp[walk] == plan->memo_epoch ) { unit = plan->node_unit[walk]; break; }
-        walk = tree->components[walk].parent;
+        walk = UITree_CompParent(tree, walk);
         (*iterations)++;
     }
     guard = 0;
     /* tree-walk-exempt: ancestor chain, bounded by the count */
     for( int32_t p = node; p >= 0 && p != walk && guard++ <= tree->component_count;
-         p = tree->components[p].parent )
+         p = UITree_CompParent(tree, p) )
     {
         plan->node_unit[p] = unit;
         plan->node_stamp[p] = plan->memo_epoch;

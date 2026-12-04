@@ -110,7 +110,7 @@ app_ui_hotkeys(
     for( int i = 0; i < app->tree->hotkey_count; i++ )
     {
         struct UITreeHotkey const* binding = &app->tree->hotkeys[i];
-        struct UITreeComponent const* node;
+        int node;
 
         if( binding->osrs_key < 0 || binding->osrs_key >= TORIRS_OSRSKEY_COUNT )
             continue;
@@ -119,8 +119,8 @@ app_ui_hotkeys(
         if( binding->node_index < 0 || (uint32_t)binding->node_index >= app->tree->component_count )
             continue;
 
-        node = &app->tree->components[binding->node_index];
-        if( node->freed || UITree_NodeOrAncestorDisplayHidden(app->tree, binding->node_index) )
+        node = binding->node_index;
+        if( UITree_CompFreed(app->tree, node) || UITree_NodeOrAncestorDisplayHidden(app->tree, binding->node_index) )
             continue;
 
         switch( binding->effect )
@@ -131,12 +131,12 @@ app_ui_hotkeys(
              * gestures), enabled-gate included: a tab with no interface
              * mounted is not selectable by key any more than by mouse. */
             int tabno = -1;
-            if( node->type == UIELEM_BUILTIN_TAB_ICONS )
-                tabno = node->u.tab_icon.tabno;
-            else if( node->type == UIELEM_BUILTIN_REDSTONE_TAB )
-                tabno = node->u.redstone_tab.tabno;
-            else if( node->type == UIELEM_BUILTIN_SIDEBAR )
-                tabno = node->u.sidebar.tabno;
+            if( UITree_CompType(app->tree, node) == UIELEM_BUILTIN_TAB_ICONS )
+                tabno = UITree_CompTabIcon(app->tree, node)->tabno;
+            else if( UITree_CompType(app->tree, node) == UIELEM_BUILTIN_REDSTONE_TAB )
+                tabno = UITree_CompRedstoneTab(app->tree, node)->tabno;
+            else if( UITree_CompType(app->tree, node) == UIELEM_BUILTIN_SIDEBAR )
+                tabno = UITree_CompSidebar(app->tree, node)->tabno;
             if( tabno < 0 )
                 break;
             {

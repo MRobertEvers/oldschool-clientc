@@ -1081,7 +1081,7 @@ App_IfHideShow(
     assert(app);
     {
         int32_t const idx = app->tree ? UITree_FindByComponentId(app->tree, com_id) : -1;
-        int const was_hidden = idx >= 0 && app->tree->components[idx].behavior.hide;
+        int const was_hidden = idx >= 0 && UITree_CompHide(app->tree, idx);
         bool applied = UITree_ApplyHide(app->tree, com_id, hide);
         if( torirs_env_net_debug() )
             TORIRS_REPORT("if_sethide: com=%d hide=%d applied=%d\n", com_id, hide, (int)applied);

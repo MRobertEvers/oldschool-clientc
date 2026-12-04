@@ -174,89 +174,88 @@ digest_ui(
     /* tree-walk-exempt: replay seek check, two walks per run under --replay-digest */
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeComponent const* c = &tree->components[i];
         uint64_t h;
         int parent_id = -1;
 
-        if( c->freed || c->component_id < 0 )
+        if( UITree_CompFreed(tree, i) || UITree_CompComponentId(tree, i) < 0 )
             continue;
         /* Excluded as presentation: a dynamic node under no component (no
          * parent, or a native container with no id) is in no interface. These are the entity overlay's layers (headbars,
          * hitsplats, overhead text), laid out by the emit pass at the
          * entities' projected screen positions (app_entity_overlay_layout):
          * camera and interpolation, rebuilt every drawn frame. */
-        if( c->parent >= 0 && (uint32_t)c->parent < tree->component_count )
-            parent_id = tree->components[c->parent].component_id;
-        if( c->dynamic && parent_id < 0 )
+        if( UITree_CompParent(tree, i) >= 0 && (uint32_t)UITree_CompParent(tree, i) < tree->component_count )
+            parent_id = UITree_CompComponentId(tree, UITree_CompParent(tree, i));
+        if( UITree_CompDynamic(tree, i) && parent_id < 0 )
             continue;
         /* Likewise anything of interface 0, which no cache interface is: the
          * client's own native nodes and what hangs under them -- the ground
          * item labels (app_ground_items_tick), the overlay layers above --
          * whose ids are handed out as they are made. */
-        if( (c->dynamic ? parent_id : c->component_id) >> 16 == 0 )
+        if( (UITree_CompDynamic(tree, i) ? parent_id : UITree_CompComponentId(tree, i)) >> 16 == 0 )
             continue;
         /* A dynamic node's id is handed out as it is created, so it counts
          * the creations before it; the node is its parent's child at an
          * index. */
-        h = fnv_int(FNV_OFFSET, c->dynamic ? -1 : c->component_id);
-        h = fnv_int(h, c->dynamic ? c->dynamic_child_index : -1);
+        h = fnv_int(FNV_OFFSET, UITree_CompDynamic(tree, i) ? -1 : UITree_CompComponentId(tree, i));
+        h = fnv_int(h, UITree_CompDynamic(tree, i) ? UITree_CompDynamicChildIndex(tree, i) : -1);
         h = fnv_int(h, parent_id);
-        h = fnv_int(h, c->type);
-        h = fnv_int(h, c->behavior.hide);
-        h = fnv_int(h, c->mount_hidden);
-        h = fnv_int(h, c->trans);
-        h = fnv_int(h, c->colour);
-        h = fnv_int(h, c->fill_colour);
-        h = fnv_int(h, c->position.x);
-        h = fnv_int(h, c->position.y);
-        h = fnv_int(h, c->position.width);
-        h = fnv_int(h, c->position.height);
-        h = fnv_int(h, c->position.x_mode);
-        h = fnv_int(h, c->position.y_mode);
-        h = fnv_int(h, c->position.width_mode);
-        h = fnv_int(h, c->position.height_mode);
-        h = fnv_int(h, c->item_id);
-        h = fnv_int(h, c->item_count);
-        h = fnv_int(h, c->scroll_x);
-        h = fnv_int(h, c->scroll_y);
-        h = fnv_str(h, c->data_text);
-        if( c->type == UIELEM_RS_TEXT )
+        h = fnv_int(h, UITree_CompType(tree, i));
+        h = fnv_int(h, UITree_CompHide(tree, i));
+        h = fnv_int(h, UITree_CompMountHidden(tree, i));
+        h = fnv_int(h, UITree_CompTrans(tree, i));
+        h = fnv_int(h, UITree_CompColour(tree, i));
+        h = fnv_int(h, UITree_CompFillColour(tree, i));
+        h = fnv_int(h, UITree_CompX(tree, i));
+        h = fnv_int(h, UITree_CompY(tree, i));
+        h = fnv_int(h, UITree_CompWidth(tree, i));
+        h = fnv_int(h, UITree_CompHeight(tree, i));
+        h = fnv_int(h, UITree_CompXMode(tree, i));
+        h = fnv_int(h, UITree_CompYMode(tree, i));
+        h = fnv_int(h, UITree_CompWidthMode(tree, i));
+        h = fnv_int(h, UITree_CompHeightMode(tree, i));
+        h = fnv_int(h, UITree_CompItemId(tree, i));
+        h = fnv_int(h, UITree_CompItemCount(tree, i));
+        h = fnv_int(h, UITree_CompScrollX(tree, i));
+        h = fnv_int(h, UITree_CompScrollY(tree, i));
+        h = fnv_str(h, UITree_CompDataText(tree, i));
+        if( UITree_CompType(tree, i) == UIELEM_RS_TEXT )
         {
-            h = fnv_str(h, c->u.rs_text.text);
-            h = fnv_int(h, c->u.rs_text.font_id);
-            h = fnv_int(h, c->u.rs_text.color);
+            h = fnv_str(h, UITree_CompRsText(tree, i)->text);
+            h = fnv_int(h, UITree_CompRsText(tree, i)->font_id);
+            h = fnv_int(h, UITree_CompRsText(tree, i)->color);
         }
-        else if( c->type == UIELEM_RS_MODEL )
+        else if( UITree_CompType(tree, i) == UIELEM_RS_MODEL )
         {
-            h = fnv_int(h, c->u.rs_model.gamecache_model_id);
-            h = fnv_int(h, c->u.rs_model.active_model_id);
-            h = fnv_int(h, c->u.rs_model.zoom);
-            h = fnv_int(h, c->u.rs_model.xan);
-            h = fnv_int(h, c->u.rs_model.yan);
-            h = fnv_int(h, c->u.rs_model.zan);
-            h = fnv_int(h, c->u.rs_model.anim_seq_id);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->gamecache_model_id);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->active_model_id);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->zoom);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->xan);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->yan);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->zan);
+            h = fnv_int(h, UITree_CompRsModel(tree, i)->anim_seq_id);
         }
-        else if( c->type == UIELEM_RS_RECT )
+        else if( UITree_CompType(tree, i) == UIELEM_RS_RECT )
         {
-            h = fnv_int(h, c->u.rs_rect.color);
-            h = fnv_int(h, c->u.rs_rect.filled);
+            h = fnv_int(h, UITree_CompRsRect(tree, i)->color);
+            h = fnv_int(h, UITree_CompRsRect(tree, i)->filled);
         }
         if( dump )
             fprintf(dump,
                     "ui %d dyn=%d parent=%d type=%d hide=%d mh=%d trans=%d col=%d fill=%d "
                     "pos=%d,%d,%d,%d modes=%d,%d,%d,%d item=%d,%d scroll=%d,%d text=%s rstext=%s "
                     "model=%d,%d anim=%d plugin=%llu role=%d hash=%016llx\n",
-                    c->component_id, c->dynamic ? c->dynamic_child_index : -1, parent_id,
-                    (int)c->type, c->behavior.hide, c->mount_hidden, c->trans, c->colour,
-                    c->fill_colour, c->position.x, c->position.y, c->position.width,
-                    c->position.height, c->position.x_mode, c->position.y_mode,
-                    c->position.width_mode, c->position.height_mode, c->item_id, c->item_count,
-                    c->scroll_x, c->scroll_y, c->data_text ? c->data_text : "(null)",
-                    c->type == UIELEM_RS_TEXT && c->u.rs_text.text ? c->u.rs_text.text : "-",
-                    c->type == UIELEM_RS_MODEL ? c->u.rs_model.gamecache_model_id : -1,
-                    c->type == UIELEM_RS_MODEL ? c->u.rs_model.active_model_id : -1,
-                    c->type == UIELEM_RS_MODEL ? c->u.rs_model.anim_seq_id : -1,
-                    (unsigned long long)c->plugin_owner, (int)c->role_id, (unsigned long long)h);
+                    UITree_CompComponentId(tree, i), UITree_CompDynamic(tree, i) ? UITree_CompDynamicChildIndex(tree, i) : -1, parent_id,
+                    (int)UITree_CompType(tree, i), UITree_CompHide(tree, i), UITree_CompMountHidden(tree, i), UITree_CompTrans(tree, i), UITree_CompColour(tree, i),
+                    UITree_CompFillColour(tree, i), UITree_CompX(tree, i), UITree_CompY(tree, i), UITree_CompWidth(tree, i),
+                    UITree_CompHeight(tree, i), UITree_CompXMode(tree, i), UITree_CompYMode(tree, i),
+                    UITree_CompWidthMode(tree, i), UITree_CompHeightMode(tree, i), UITree_CompItemId(tree, i), UITree_CompItemCount(tree, i),
+                    UITree_CompScrollX(tree, i), UITree_CompScrollY(tree, i), UITree_CompDataText(tree, i) ? UITree_CompDataText(tree, i) : "(null)",
+                    UITree_CompType(tree, i) == UIELEM_RS_TEXT && UITree_CompRsText(tree, i)->text ? UITree_CompRsText(tree, i)->text : "-",
+                    UITree_CompType(tree, i) == UIELEM_RS_MODEL ? UITree_CompRsModel(tree, i)->gamecache_model_id : -1,
+                    UITree_CompType(tree, i) == UIELEM_RS_MODEL ? UITree_CompRsModel(tree, i)->active_model_id : -1,
+                    UITree_CompType(tree, i) == UIELEM_RS_MODEL ? UITree_CompRsModel(tree, i)->anim_seq_id : -1,
+                    (unsigned long long)UITree_CompPluginOwner(tree, i), (int)UITree_CompRoleId(tree, i), (unsigned long long)h);
         sum += mix(h);
     }
     return sum;

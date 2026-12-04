@@ -1019,7 +1019,7 @@ drive_pointer_world_gate(
         {
             *out_why = "ui";
             if( interactive_hit >= 0 && (uint32_t)interactive_hit < app->tree->component_count )
-                *out_component_id = app->tree->components[interactive_hit].component_id;
+                *out_component_id = UITree_CompComponentId(app->tree, interactive_hit);
             return DRIVE_OK;
         }
     }
@@ -1910,7 +1910,7 @@ drive_pointer_spell_arm(
     struct UIMinimenu scratch;
     struct UIMinimenu saved;
     struct UIMinimenuPick pick;
-    struct UITreeComponent const* c;
+    int c;
     char const* verb;
     int32_t node;
     int offers;
@@ -1936,9 +1936,9 @@ drive_pointer_spell_arm(
         *out_was_armed = 1;
         return DRIVE_OK;
     }
-    c = &app->tree->components[node];
+    c = node;
     verb = UITree_MenuTargetVerb(app->tree, c).text;
-    if( c->behavior.button_type == REVCONFIG_BUTTON_TYPE_TARGET )
+    if( UITree_CompButtonType(app->tree, c) == REVCONFIG_BUTTON_TYPE_TARGET )
         offers = verb[0] != '\0';
     else
         offers = verb[0] != '\0' && app_component_target_mask(app, component_id) != 0;
@@ -1953,7 +1953,7 @@ drive_pointer_spell_arm(
     pick.id = component_id;
     pick.has_node_identity = 1;
     pick.node_index = node;
-    pick.node_incarnation = c->incarnation;
+    pick.node_incarnation = UITree_CompIncarnation(app->tree, c);
     *out_reason = app_minimenu_pick_refusal(app, &pick);
     if( *out_reason )
     {
@@ -1965,7 +1965,7 @@ drive_pointer_spell_arm(
 
         if( UITree_NodeOrAncestorDisplayHiddenWhy(app->tree, node, 0, &hid, &flag) && hid >= 0 )
         {
-            int const com = app->tree->components[hid].component_id;
+            int const com = UITree_CompComponentId(app->tree, hid);
             int mounted = -1;
 
             /* A side panel the tab switch leaves hidden is one with nothing

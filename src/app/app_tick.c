@@ -820,8 +820,9 @@ app_logic_tick(struct App* app)
         {
             int32_t idx = timer_order[i];
             int com_id;
-            assert(idx >= 0 && (uint32_t)idx < app->tree->component_count);
-            com_id = app->tree->components[idx].component_id;
+            assert(idx >= 0);
+            assert((uint32_t)idx < app->tree->component_count);
+            com_id = UITree_CompComponentId(app->tree, idx);
             if( com_id < 0 )
                 continue;
             if( UITree_ComponentOrAncestorHidden(app->tree, com_id) )
@@ -831,7 +832,7 @@ app_logic_tick(struct App* app)
             else
             {
                 struct UITreeRuntimeScriptHook const* on_timer =
-                    &UITree_Hooks(&app->tree->components[idx])->on_timer;
+                    &UITree_Hooks(app->tree, idx)->on_timer;
                 if( RS_CS2_HookIsSet(com_id, on_timer) )
                     s_timer_fires_snapshot++;
                 RS_CS2_DispatchHook(&app->host, com_id, on_timer);
@@ -1033,17 +1034,16 @@ app_logic_tick(struct App* app)
             UITREE_SCAN_METER(app->tree);
             for( uint32_t i = 0; i < app->tree->component_count; i++ )
             {
-                struct UITreeComponent const* node = &app->tree->components[i];
-                if( node->freed || node->type != UIELEM_RS_MODEL )
+                if( UITree_CompFreed(app->tree, i) || UITree_CompType(app->tree, i) != UIELEM_RS_MODEL )
                     continue;
-                if( node->u.rs_model.anim_seq_id < 0 )
+                if( UITree_CompRsModel(app->tree, i)->anim_seq_id < 0 )
                     continue;
                 TORIRS_LOG(
                     "anim_tick t=%d com=0x%x seq=%d frame=%d gen=%u\n",
                     anim_dbg_tick,
-                    node->component_id,
-                    node->u.rs_model.anim_seq_id,
-                    node->u.rs_model.anim_frame,
+                    UITree_CompComponentId(app->tree, i),
+                    UITree_CompRsModel(app->tree, i)->anim_seq_id,
+                    UITree_CompRsModel(app->tree, i)->anim_frame,
                     app->tree->generation);
             }
         }

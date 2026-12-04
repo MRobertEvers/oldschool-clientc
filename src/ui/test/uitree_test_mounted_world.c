@@ -78,17 +78,17 @@ test_mounted_world_resize(void)
     /* A canvas-sized world with a right/bottom-aligned mount host over it. */
     int32_t root = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, root_uid, 0, 0, 0, 0);
     int32_t world = UITree_TestPushXy(tree, root, UIELEM_BUILTIN_WORLD, world_uid, 0, 0, 0, 0);
-    tree->components[world].position.width_mode = 1;
-    tree->components[world].position.height_mode = 1;
+    UITree_CompSetWidthMode(tree, world, 1);
+    UITree_CompSetHeightMode(tree, world, 1);
 
     int32_t mount_host = UITree_TestPushXy(
         tree, root, UIELEM_RS_LAYER, mount_host_uid, RIGHT_INSET, BOTTOM_INSET, PANEL_W, PANEL_H);
-    tree->components[mount_host].position.x_mode = 2;
-    tree->components[mount_host].position.y_mode = 2;
-    tree->components[mount_host].u.rs_layer.scroll_width = PANEL_W + 80;
-    tree->components[mount_host].u.rs_layer.scroll_height = PANEL_H + 70;
-    tree->components[mount_host].scroll_x = HOST_SCROLL_X;
-    tree->components[mount_host].scroll_y = HOST_SCROLL_Y;
+    UITree_CompSetXMode(tree, mount_host, 2);
+    UITree_CompSetYMode(tree, mount_host, 2);
+    UITree_CompRsLayerMut(tree, mount_host)->scroll_width = PANEL_W + 80;
+    UITree_CompRsLayerMut(tree, mount_host)->scroll_height = PANEL_H + 70;
+    UITree_CompSetScrollX(tree, mount_host, HOST_SCROLL_X);
+    UITree_CompSetScrollY(tree, mount_host, HOST_SCROLL_Y);
 
     /* Build the sub-interface as its own group, then mount it exactly as
      * IF_OPENSUB does. The mounted root is deliberately smaller than its host:
@@ -98,18 +98,18 @@ test_mounted_world_resize(void)
         UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, modal_root_uid, 0, 0, MODAL_W, MODAL_H);
     int32_t modal_rect =
         UITree_TestPushXy(tree, modal_root, UIELEM_RS_RECT, modal_rect_uid, 12, 14, 72, 38);
-    tree->components[modal_rect].behavior.button_type = 1;
-    tree->components[modal_rect].behavior.click_mask |= UITREE_FLAG_DRAG_ON;
-    tree->components[modal_rect].behavior.over_color = 0xFFFFFF;
+    UITree_CompSetButtonType(tree, modal_rect, 1);
+    UITree_CompSetClickMask(tree, modal_rect, UITree_CompClickMask(tree, modal_rect) | (UITREE_FLAG_DRAG_ON));
+    UITree_CompSetOverColor(tree, modal_rect, 0xFFFFFF);
     {
         struct UITreeMenuOptions ops_edit;
-        UITree_MenuOptionsGet(tree, &tree->components[modal_rect], &ops_edit);
+        UITree_MenuOptionsGet(tree, modal_rect, &ops_edit);
         UITree_StringSetC(&ops_edit.ops[0], "Mounted action");
-        UITree_MenuOptionsSet(tree, &tree->components[modal_rect], &ops_edit);
+        UITree_MenuOptionsSet(tree, modal_rect, &ops_edit);
     }
     int32_t modal_scroll =
         UITree_TestPushXy(tree, modal_root, UIELEM_RS_LAYER, modal_scroll_uid, 82, 8, 30, 64);
-    tree->components[modal_scroll].u.rs_layer.scroll_height = 160;
+    UITree_CompRsLayerMut(tree, modal_scroll)->scroll_height = 160;
     (void)UITree_InterfaceParentSet(tree, mount_host_uid, 600, 0);
     UITree_Reparent(tree, modal_root, mount_host);
 
@@ -126,15 +126,15 @@ test_mounted_world_resize(void)
         PANEL_H - 18 + HOST_SCROLL_Y,
         24,
         20);
-    tree->components[underlay].item_id = 995;
-    tree->components[underlay].item_count = 1;
+    UITree_CompSetItemId(tree, underlay, 995);
+    UITree_CompSetItemCount(tree, underlay, 1);
 
     /* Both roots listen for resize. The canvas-sized top root changes extent;
      * the mounted interface root only follows its right/bottom-aligned host.
      * Rev239 queues the former, not the latter. */
-    UITree_HooksMut(&tree->components[root])->on_resize.script_id = 901;
+    UITree_HooksMut(tree, root)->on_resize.script_id = 901;
     UITree_SyncHookMembership(tree, root);
-    UITree_HooksMut(&tree->components[modal_root])->on_resize.script_id = 1903;
+    UITree_HooksMut(tree, modal_root)->on_resize.script_id = 1903;
     UITree_SyncHookMembership(tree, modal_root);
 
     UITree_TestHostInit(&host, &hs);
@@ -144,15 +144,15 @@ test_mounted_world_resize(void)
 
     UITree_LayoutSetRootSize(FIXED_W, FIXED_H);
     UITree_TestResolve(tree);
-    fixed_panel_x = tree->components[modal_root].position.abs_x;
-    fixed_panel_y = tree->components[modal_root].position.abs_y;
+    fixed_panel_x = UITree_CompAbsX(tree, modal_root);
+    fixed_panel_y = UITree_CompAbsY(tree, modal_root);
     TEST_ASSERT(
         fixed_panel_x == FIXED_W - RIGHT_INSET - PANEL_W &&
             fixed_panel_y == FIXED_H - BOTTOM_INSET - PANEL_H,
         "fixed modal resolves at its right/bottom-aligned mount host");
     TEST_ASSERT(
-        tree->components[mount_host].position.abs_x == fixed_panel_x &&
-            tree->components[mount_host].position.abs_y == fixed_panel_y,
+        UITree_CompAbsX(tree, mount_host) == fixed_panel_x &&
+            UITree_CompAbsY(tree, mount_host) == fixed_panel_y,
         "fixed mounted root shares host origin");
     UITree_EmitWalk(tree, &host, &fixed_emit, -1);
     fixed_rect = find_emit_desc(&fixed_emit, modal_rect_uid);
@@ -167,7 +167,7 @@ test_mounted_world_resize(void)
     /* Register a third listener after the snapshot. Its world-sized box will
      * change below, but it must wait for a later resize rather than joining the
      * already-snapshotted dispatch. */
-    UITree_HooksMut(&tree->components[world])->on_resize.script_id = 902;
+    UITree_HooksMut(tree, world)->on_resize.script_id = 902;
     UITree_SyncHookMembership(tree, world);
 
     /* Resize without rebuilding or remounting. Layout, emitted pixels and input
@@ -199,15 +199,15 @@ test_mounted_world_resize(void)
     TEST_ASSERT(
         !node_list_contains(resized_hook_ids, resized_hook_count, world_uid),
         "listener registered after resize snapshot is deferred");
-    resized_panel_x = tree->components[modal_root].position.abs_x;
-    resized_panel_y = tree->components[modal_root].position.abs_y;
+    resized_panel_x = UITree_CompAbsX(tree, modal_root);
+    resized_panel_y = UITree_CompAbsY(tree, modal_root);
     TEST_ASSERT(
         resized_panel_x == fixed_panel_x + (RESIZABLE_W - FIXED_W) &&
             resized_panel_y == fixed_panel_y + (RESIZABLE_H - FIXED_H),
         "mounted modal follows right/bottom host after root resize");
     TEST_ASSERT(
-        tree->components[mount_host].position.abs_x == resized_panel_x &&
-            tree->components[mount_host].position.abs_y == resized_panel_y,
+        UITree_CompAbsX(tree, mount_host) == resized_panel_x &&
+            UITree_CompAbsY(tree, mount_host) == resized_panel_y,
         "resized mounted root shares moved host origin");
 
     UITree_EmitWalk(tree, &host, &resized_emit, -1);
@@ -324,12 +324,12 @@ test_mounted_world_resize(void)
                 UITree_TestPushXy(centered, -1, UIELEM_RS_LAYER, (700 << 16) | 0, 50, 60, 101, 101);
             int32_t center_child = UITree_TestPushXy(
                 centered, center_parent, UIELEM_RS_RECT, (700 << 16) | 1, 0, 0, 102, 104);
-            centered->components[center_child].position.x_mode = 1;
-            centered->components[center_child].position.y_mode = 1;
+            UITree_CompSetXMode(centered, center_child, 1);
+            UITree_CompSetYMode(centered, center_child, 1);
             UITree_LayoutResolve(centered, 0, 0, saved_root_w, saved_root_h);
             TEST_ASSERT(
-                centered->components[center_child].position.abs_x == 50 &&
-                    centered->components[center_child].position.abs_y == 59,
+                UITree_CompAbsX(centered, center_child) == 50 &&
+                    UITree_CompAbsY(centered, center_child) == 59,
                 "negative odd centered overhang truncates toward zero like Java /2");
             UITree_Free(centered);
         }

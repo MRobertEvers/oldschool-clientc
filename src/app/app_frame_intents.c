@@ -151,9 +151,9 @@ app_frame_dispatch_intents(
                 int32_t dst_idx = UITree_FindByComponentId(app->tree, intent->drag_target_id);
 
                 drops[drop_count].src_obj =
-                    src_idx >= 0 ? app->tree->components[src_idx].item_id : UITREE_NO_OBJ;
+                    src_idx >= 0 ? UITree_CompItemId(app->tree, src_idx) : UITREE_NO_OBJ;
                 drops[drop_count].dst_obj =
-                    dst_idx >= 0 ? app->tree->components[dst_idx].item_id : UITREE_NO_OBJ;
+                    dst_idx >= 0 ? UITree_CompItemId(app->tree, dst_idx) : UITREE_NO_OBJ;
                 UIIfEventTable_ButtonTarget(app->tree, intent->component_id,
                     &drops[drop_count].src_com, &drops[drop_count].src_sub);
                 UIIfEventTable_ButtonTarget(app->tree, intent->drag_target_id,
@@ -199,7 +199,7 @@ app_frame_drag_pickup(
     {
         int32_t node = UITree_ResolveRef(app->tree, app->tree->pending_drag_pickup_ref);
         if( node < 0 || app_displayable_component_node(
-                            app, app->tree->components[node].component_id) < 0 )
+                            app, UITree_CompComponentId(app->tree, node)) < 0 )
             app->tree->pending_drag_pickup = 0;
     }
     if( app->tree && app->tree->pending_drag_pickup )

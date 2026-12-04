@@ -259,7 +259,7 @@ test_minimenu_emit(void)
 
     node = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_MINIMENU, 900, 0, 0, 0, 0);
     TEST_ASSERT(node >= 0, "minimenu node pushed");
-    tree->components[node].u.minimenu.font_id = 5;
+    UITree_CompMinimenuMut(tree, node)->font_id = 5;
     UITree_TestResolve(tree);
 
     UIMinimenu_Reset(&menu);
@@ -384,7 +384,7 @@ test_minimenu_afterimage(void)
     UITree_TestHostInit(&host, &host_state);
     UITree_EmitBufferInit(&emit);
     node = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_MINIMENU, 900, 0, 0, 0, 0);
-    tree->components[node].u.minimenu.font_id = 5;
+    UITree_CompMinimenuMut(tree, node)->font_id = 5;
     UITree_TestResolve(tree);
 
     UIMinimenu_Reset(&menu);
@@ -422,7 +422,7 @@ test_minimenu_afterimage(void)
     host_state.minimenu_visible = 0;
     host_state.minimenu_state = &menu;
     TEST_ASSERT(
-        UITree_ComponentShouldEmit(&tree->components[node], &host),
+        UITree_ComponentShouldEmit(tree, node, &host),
         "node emits for the afterimage alone");
     UITree_EmitWalk(tree, &host, &emit, -1);
     TEST_ASSERT(emit.count == 6, "afterimage is five rects and a text");
@@ -460,7 +460,7 @@ test_minimenu_afterimage(void)
     UIMinimenu_AfterimageTick(&menu, UITREE_MINIMENU_AFTERIMAGE_FADE_MS);
     TEST_ASSERT(!UIMinimenu_AfterimageActive(&menu), "gone after hold + fade");
     TEST_ASSERT(
-        !UITree_ComponentShouldEmit(&tree->components[node], &host),
+        !UITree_ComponentShouldEmit(tree, node, &host),
         "node stops emitting with it");
     emit.count = 0;
     UITree_EmitWalk(tree, &host, &emit, -1);
@@ -840,14 +840,14 @@ test_interact_hover_uses_host(void)
 
     {
         int32_t shown = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_SIDEBAR, 400, 0, 0, 200, 200);
-        tree->components[shown].u.sidebar.tabno = 1;
+        UITree_CompSidebarMut(tree, shown)->tabno = 1;
         int32_t shown_cell = UITree_TestPushXy(tree, shown, UIELEM_RS_LAYER, 401, 0, 0, 64, 32);
-        tree->components[shown_cell].behavior.over_layer_id = 900;
+        UITree_CompSetOverLayerId(tree, shown_cell, 900);
 
         int32_t other = UITree_TestPushXy(tree, -1, UIELEM_BUILTIN_SIDEBAR, 410, 0, 0, 200, 200);
-        tree->components[other].u.sidebar.tabno = 2;
+        UITree_CompSidebarMut(tree, other)->tabno = 2;
         int32_t other_cell = UITree_TestPushXy(tree, other, UIELEM_RS_LAYER, 411, 0, 0, 64, 32);
-        tree->components[other_cell].behavior.over_layer_id = 911;
+        UITree_CompSetOverLayerId(tree, other_cell, 911);
     }
     UITree_TestResolve(tree);
     host_state.selected_tab = 1;

@@ -22,8 +22,8 @@ test_click_event_coords(void)
     tree = UITree_New(8);
     UITree_TestHostInit(&host, &hs);
     track = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 700, 100, 40, 200, 20);
-    tree->components[track].if3 = 1;
-    UITree_HooksMut(&tree->components[track])->on_click.script_id = 9226;
+    UITree_CompSetIf3(tree, track, 1);
+    UITree_HooksMut(tree, track)->on_click.script_id = 9226;
     UITree_TestResolve(tree);
 
     UIInteraction_Init(&interact);
@@ -74,11 +74,11 @@ test_pointer_owner_blocks_tree(void)
     tree = UITree_New(8);
     UITree_TestHostInit(&host, &hs);
     btn = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 700, 100, 40, 200, 20);
-    tree->components[btn].if3 = 1;
-    UITree_HooksMut(&tree->components[btn])->on_click.script_id = 9226;
+    UITree_CompSetIf3(tree, btn, 1);
+    UITree_HooksMut(tree, btn)->on_click.script_id = 9226;
     /* A hover hook as well, so "was it hovered" is a question with a yes: the
      * hover walk reports components the reference would offer options for. */
-    UITree_HooksMut(&tree->components[btn])->on_mouse_over.script_id = 9227;
+    UITree_HooksMut(tree, btn)->on_mouse_over.script_id = 9227;
     UITree_TestResolve(tree);
 
     UIInteraction_Init(&interact);
@@ -153,13 +153,13 @@ test_hover_input(void)
     btn.u.rs_rect.color = 0x00FF00;
     btn.u.rs_rect.filled = 1;
     int32_t button = UITree_Push(tree, layer, &btn);
-    tree->components[button].behavior.button_type = 1;
-    tree->components[button].behavior.over_color = 0xFFFFFF;
+    UITree_CompSetButtonType(tree, button, 1);
+    UITree_CompSetOverColor(tree, button, 0xFFFFFF);
 
     /* Later overlapping sibling (wins paint / hit) */
     int32_t top = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 13, 50, 50, 40, 40);
-    tree->components[top].behavior.button_type = 1;
-    tree->components[top].behavior.over_color = 0xEEEEEE;
+    UITree_CompSetButtonType(tree, top, 1);
+    UITree_CompSetOverColor(tree, top, 0xEEEEEE);
 
     UITree_TestResolve(tree);
 
@@ -177,26 +177,26 @@ test_hover_input(void)
     TEST_ASSERT(miss < 0, "interactive miss outside interactive nodes");
 
     /* hide visibility */
-    TEST_ASSERT(UITree_ComponentVisibleById(&tree->components[button], -1), "non-hide visible with -1");
-    tree->components[button].behavior.hide = 1;
-    TEST_ASSERT(!UITree_ComponentVisibleById(&tree->components[button], -1), "hide invisible with -1");
-    TEST_ASSERT(UITree_ComponentVisibleById(&tree->components[button], 12), "hide visible when id matches");
-    tree->components[button].behavior.hide = 0;
+    TEST_ASSERT(UITree_ComponentVisibleById(tree, button, -1), "non-hide visible with -1");
+    UITree_CompSetHide(tree, button, 1);
+    TEST_ASSERT(!UITree_ComponentVisibleById(tree, button, -1), "hide invisible with -1");
+    TEST_ASSERT(UITree_ComponentVisibleById(tree, button, 12), "hide visible when id matches");
+    UITree_CompSetHide(tree, button, 0);
 
     /* Scroll-aware hit (canonical component scroll offset) */
     {
         struct UITree* st = UITree_New(8);
         int32_t L = UITree_TestPushXy(st, -1, UIELEM_RS_LAYER, 50, 0, 0, 100, 50);
-        st->components[L].u.rs_layer.scroll_height = 200;
+        UITree_CompRsLayerMut(st, L)->scroll_height = 200;
         int32_t child = UITree_TestPushXy(st, L, UIELEM_RS_RECT, 51, 0, 100, 40, 30);
-        st->components[child].behavior.button_type = 1;
+        UITree_CompSetButtonType(st, child, 1);
         UITree_TestResolve(st);
 
         /* Child at content y=100; viewport 50 tall — without scroll, point (10,20) is in layer but not child */
         int32_t before = UITree_HitTestInteractive(st, &host, 10, 20);
         TEST_ASSERT(before != child, "child not hit before scroll");
 
-        st->components[L].scroll_y = 100;
+        UITree_CompSetScrollY(st, L, 100);
         int32_t after = UITree_HitTestInteractive(st, &host, 10, 20);
         TEST_ASSERT(after == child, "child hit after scroll_y");
         UITree_Free(st);
@@ -212,18 +212,18 @@ test_hover_input(void)
             tree, &host, tree->root_index, 60, 60, 0, 0, 400, 300);
         TEST_ASSERT(inside == 13, "hover deepest component_id is top rect");
 
-        tree->components[top].behavior.over_layer_id = 99;
+        UITree_CompSetOverLayerId(tree, top, 99);
         int redirected = UITree_FindHoveredComponentIdForRegion(
             tree, &host, tree->root_index, 60, 60, 0, 0, 400, 300);
         TEST_ASSERT(redirected == 99, "over_layer_id redirect");
-        tree->components[top].behavior.over_layer_id = -1;
+        UITree_CompSetOverLayerId(tree, top, -1);
     }
 
     /* A component whose only hover script is on_mouse_repeat must still be
      * reported hovered so the dispatcher can fire it. */
     {
         int32_t rep = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 14, 200, 10, 30, 30);
-        UITree_HooksMut(&tree->components[rep])->on_mouse_repeat.script_id = 5;
+        UITree_HooksMut(tree, rep)->on_mouse_repeat.script_id = 5;
         UITree_TestResolve(tree);
         int id = UITree_FindHoveredComponentIdForRegion(
             tree, &host, tree->root_index, 210, 20, 0, 0, 400, 300);
@@ -240,17 +240,17 @@ test_hover_input(void)
         struct UITree* st = UITree_New(8);
         int32_t L = UITree_TestPushXy(st, -1, UIELEM_RS_LAYER, 300, 0, 0, 100, 100);
         int32_t enchant = UITree_TestPushXy(st, L, UIELEM_RS_RECT, 301, 10, 10, 24, 24);
-        UITree_HooksMut(&st->components[enchant])->on_mouse_repeat.script_id = 2622;
+        UITree_HooksMut(st, enchant)->on_mouse_repeat.script_id = 2622;
         int32_t lumbridge = UITree_TestPushXy(st, L, UIELEM_RS_RECT, 302, 10, 10, 24, 24);
-        UITree_HooksMut(&st->components[lumbridge])->on_mouse_repeat.script_id = 2622;
-        st->components[lumbridge].behavior.hide = 1;
+        UITree_HooksMut(st, lumbridge)->on_mouse_repeat.script_id = 2622;
+        UITree_CompSetHide(st, lumbridge, 1);
         UITree_TestResolve(st);
 
         int id = UITree_FindHoveredComponentIdForRegion(
             st, &host, -1, 20, 20, 0, 0, 400, 300);
         TEST_ASSERT(id == 301, "hidden later sibling with on_mouse_repeat does not win hover");
 
-        st->components[enchant].behavior.hide = 1;
+        UITree_CompSetHide(st, enchant, 1);
         id = UITree_FindHoveredComponentIdForRegion(
             st, &host, -1, 20, 20, 0, 0, 400, 300);
         TEST_ASSERT(id < 0, "lone hidden hooked child reports no hover");
@@ -281,17 +281,17 @@ test_hover_input(void)
     {
         struct UITree* st = UITree_New(16);
         int32_t vis_tab = UITree_TestPushXy(st, -1, UIELEM_BUILTIN_SIDEBAR, 200, 0, 0, 200, 200);
-        st->components[vis_tab].u.sidebar.tabno = 1;
+        UITree_CompSidebarMut(st, vis_tab)->tabno = 1;
         int32_t vis_cell = UITree_TestPushXy(st, vis_tab, UIELEM_RS_LAYER, 201, 0, 0, 64, 32);
-        st->components[vis_cell].behavior.over_layer_id = 900;
+        UITree_CompSetOverLayerId(st, vis_cell, 900);
 
         /* Same screen box, but parked on a tab that is not selected, and
          * pushed later so it wins any last-match-wins tie. */
         int32_t hidden_tab = UITree_TestPushXy(st, -1, UIELEM_BUILTIN_SIDEBAR, 210, 0, 0, 200, 200);
-        st->components[hidden_tab].u.sidebar.tabno = 2;
+        UITree_CompSidebarMut(st, hidden_tab)->tabno = 2;
         int32_t hidden_cell =
             UITree_TestPushXy(st, hidden_tab, UIELEM_RS_LAYER, 211, 0, 0, 64, 32);
-        st->components[hidden_cell].behavior.over_layer_id = 911;
+        UITree_CompSetOverLayerId(st, hidden_cell, 911);
         UITree_TestResolve(st);
 
         hs.selected_tab = 1;
@@ -328,18 +328,18 @@ test_hover_input(void)
 
         /* Active tab (tabno 1) with a collectable inventory item. */
         int32_t inv_tab = UITree_TestPushXy(st, -1, UIELEM_BUILTIN_SIDEBAR, 400, 0, 0, 200, 200);
-        st->components[inv_tab].u.sidebar.tabno = 1;
+        UITree_CompSidebarMut(st, inv_tab)->tabno = 1;
         int32_t item = UITree_TestPushXy(st, inv_tab, UIELEM_RS_RECT, 401, 0, 0, 64, 32);
-        st->components[item].behavior.button_type = 1;
-        st->components[item].behavior.over_color = 0xFFFFFF;
+        UITree_CompSetButtonType(st, item, 1);
+        UITree_CompSetOverColor(st, item, 0xFFFFFF);
 
         /* Inactive tab (tabno 2), same screen box, pushed LATER (wins ties) and
          * carrying no_click_through — the blocker that used to eat the item. */
         int32_t blk_tab = UITree_TestPushXy(st, -1, UIELEM_BUILTIN_SIDEBAR, 410, 0, 0, 200, 200);
-        st->components[blk_tab].u.sidebar.tabno = 2;
-        st->components[blk_tab].no_click_through = 1;
+        UITree_CompSidebarMut(st, blk_tab)->tabno = 2;
+        UITree_CompSetNoClickThrough(st, blk_tab, 1);
         int32_t blk_child = UITree_TestPushXy(st, blk_tab, UIELEM_RS_RECT, 411, 0, 0, 200, 200);
-        st->components[blk_child].no_click_through = 1;
+        UITree_CompSetNoClickThrough(st, blk_child, 1);
         UITree_TestResolve(st);
 
         hs.selected_tab = 1;
@@ -364,7 +364,7 @@ test_hover_input(void)
     {
         struct UITree* st = UITree_New(8);
         int32_t panel = UITree_TestPushXy(st, -1, UIELEM_RS_RECT, 300, 0, 0, 100, 100);
-        st->components[panel].behavior.button_type = 1;
+        UITree_CompSetButtonType(st, panel, 1);
         /* Pushed after the panel, unsized — exactly how app.c pushes them. */
         int32_t overlay = UITree_TestPushXy(st, -1, UIELEM_BUILTIN_ENTITY_OVERLAY, 301, 0, 0, 0, 0);
         (void)overlay;
@@ -423,8 +423,8 @@ test_hover_input(void)
          * edges (rel x=-20, w=200 → abs 80..280 vs layer 100..200). */
         int32_t lay = UITree_TestPushXy(ct, -1, UIELEM_RS_LAYER, 60, 100, 100, 100, 40);
         int32_t wide = UITree_TestPushXy(ct, lay, UIELEM_RS_RECT, 61, -20, 10, 200, 20);
-        ct->components[wide].behavior.button_type = 1;
-        ct->components[wide].behavior.over_color = 0xFFFFFF;
+        UITree_CompSetButtonType(ct, wide, 1);
+        UITree_CompSetOverColor(ct, wide, 0xFFFFFF);
         UITree_TestResolve(ct);
 
         int32_t in_both = UITree_HitTestInteractive(ct, &host, 150, 115);
@@ -447,7 +447,7 @@ test_hover_input(void)
         struct UITree* ct = UITree_New(8);
         int32_t grid = UITree_TestPushXy(ct, -1, UIELEM_RS_INV, 70, 50, 50, 60, 60);
         int32_t spill = UITree_TestPushXy(ct, grid, UIELEM_RS_RECT, 71, 40, 10, 60, 20);
-        ct->components[spill].behavior.button_type = 1;
+        UITree_CompSetButtonType(ct, spill, 1);
         UITree_TestResolve(ct);
 
         TEST_ASSERT(
@@ -467,10 +467,10 @@ test_hover_input(void)
     {
         struct UITree* ct = UITree_New(8);
         int32_t grid = UITree_TestPushXy(ct, -1, UIELEM_RS_INV, 70, 70, 50, 4, 7);
-        ct->components[grid].u.rs_inv.cols = 4;
-        ct->components[grid].u.rs_inv.rows = 7;
-        ct->components[grid].u.rs_inv.margin_x = 0;
-        ct->components[grid].u.rs_inv.margin_y = 0;
+        UITree_CompRsInvMut(ct, grid)->cols = 4;
+        UITree_CompRsInvMut(ct, grid)->rows = 7;
+        UITree_CompRsInvMut(ct, grid)->margin_x = 0;
+        UITree_CompRsInvMut(ct, grid)->margin_y = 0;
         UITree_TestResolve(ct);
 
         int32_t hits[8];
@@ -499,13 +499,13 @@ test_hover_input(void)
     {
         struct UITree* ct = UITree_New(8);
         int32_t outer = UITree_TestPushXy(ct, -1, UIELEM_RS_LAYER, 90, 0, 0, 100, 100);
-        ct->components[outer].u.rs_layer.scroll_height = 300;
+        UITree_CompRsLayerMut(ct, outer)->scroll_height = 300;
         /* Inner layer at content y=120 draws at y=20 once scrolled by 100. */
         int32_t inner = UITree_TestPushXy(ct, outer, UIELEM_RS_LAYER, 91, 0, 120, 80, 40);
         int32_t item = UITree_TestPushXy(ct, inner, UIELEM_RS_RECT, 92, -10, 0, 120, 40);
-        ct->components[item].behavior.button_type = 1;
+        UITree_CompSetButtonType(ct, item, 1);
         UITree_TestResolve(ct);
-        ct->components[outer].scroll_y = 100;
+        UITree_CompSetScrollY(ct, outer, 100);
 
         TEST_ASSERT(
             UITree_HitTestInteractive(ct, &host, 40, 30) == item,
@@ -569,14 +569,14 @@ test_hover_input(void)
         int saw_replacement_leave = 0;
 
         printf("TEST: hover identity survives same-id/same-slot recycle\n");
-        ht->components[old].position.x = 10;
-        ht->components[old].position.y = 10;
-        ht->components[old].position.width = 100;
-        ht->components[old].position.height = 100;
-        UITree_HooksMut(&ht->components[old])->on_mouse_over.script_id = 851;
-        UITree_HooksMut(&ht->components[old])->on_mouse_leave.script_id = 852;
+        UITree_CompSetX(ht, old, 10);
+        UITree_CompSetY(ht, old, 10);
+        UITree_CompSetWidth(ht, old, 100);
+        UITree_CompSetHeight(ht, old, 100);
+        UITree_HooksMut(ht, old)->on_mouse_over.script_id = 851;
+        UITree_HooksMut(ht, old)->on_mouse_leave.script_id = 852;
         UITree_TestResolve(ht);
-        old_incarnation = ht->components[old].incarnation;
+        old_incarnation = UITree_CompIncarnation(ht, old);
         UIInteraction_Init(&interact);
         input = LibToriRS_Input_Init(&storage, 0);
 
@@ -595,14 +595,14 @@ test_hover_input(void)
                 ht, parent, parent_id, UIELEM_RS_RECT, 0);
             TEST_ASSERT(replacement == old, "hover fixture reuses the same array slot");
             TEST_ASSERT(
-                ht->components[replacement].incarnation != old_incarnation,
+                UITree_CompIncarnation(ht, replacement) != old_incarnation,
                 "replacement has a fresh incarnation");
-            ht->components[replacement].position.x = 10;
-            ht->components[replacement].position.y = 10;
-            ht->components[replacement].position.width = 100;
-            ht->components[replacement].position.height = 100;
-            UITree_HooksMut(&ht->components[replacement])->on_mouse_over.script_id = 861;
-            UITree_HooksMut(&ht->components[replacement])->on_mouse_leave.script_id = 862;
+            UITree_CompSetX(ht, replacement, 10);
+            UITree_CompSetY(ht, replacement, 10);
+            UITree_CompSetWidth(ht, replacement, 100);
+            UITree_CompSetHeight(ht, replacement, 100);
+            UITree_HooksMut(ht, replacement)->on_mouse_over.script_id = 861;
+            UITree_HooksMut(ht, replacement)->on_mouse_leave.script_id = 862;
         }
         UITree_TestResolve(ht);
         interact.client_cycle++;
@@ -665,28 +665,28 @@ test_cc_create_layer_is_passthrough(void)
      * the highlight scripts build into. Later sibling, so it is drawn -- and
      * hit-tested -- over the button. */
     button = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 500, 20, 20, 60, 40);
-    tree->components[button].behavior.button_type = 1;
+    UITree_CompSetButtonType(tree, button, 1);
     highlights = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, 501, 0, 0, 800, 500);
 
     /* cc_create(ui_highlights, ^iftype_layer, sub, 0) */
     scripted = UITree_CcCreate(tree, highlights, 501, 0, 255);
     TEST_ASSERT(scripted >= 0, "the scripted child is created");
     TEST_ASSERT(
-        tree->components[scripted].type == UIELEM_RS_LAYER,
+        UITree_CompType(tree, scripted) == UIELEM_RS_LAYER,
         "widget type 0 is a LAYER, not the unknown-type item box");
 
     /* cc_setsize(0, 0, ^setsize_minus, ^setsize_minus): zero size in a mode
      * that resolves against the parent, which here is the whole canvas. */
-    tree->components[scripted].position.width = 0;
-    tree->components[scripted].position.height = 0;
-    tree->components[scripted].position.width_mode = 1;
-    tree->components[scripted].position.height_mode = 1;
+    UITree_CompSetWidth(tree, scripted, 0);
+    UITree_CompSetHeight(tree, scripted, 0);
+    UITree_CompSetWidthMode(tree, scripted, 1);
+    UITree_CompSetHeightMode(tree, scripted, 1);
     UITree_LayoutInvalidate(tree);
     UITree_TestResolve(tree);
 
     TEST_ASSERT(
-        tree->components[scripted].position.abs_w >= 800 &&
-            tree->components[scripted].position.abs_h >= 500,
+        UITree_CompAbsW(tree, scripted) >= 800 &&
+            UITree_CompAbsH(tree, scripted) >= 500,
         "the scripted layer does cover the canvas -- that is the point");
     TEST_ASSERT(
         UITree_HitTestInteractive(tree, &host, 40, 40) == button,

@@ -7,20 +7,19 @@
 static int
 emit_overlay_plain_subtree(struct UITree const* tree, int32_t node, unsigned depth, unsigned* budget)
 {
-    for( ; node >= 0; node = tree->components[node].next_sibling )
+    for( ; node >= 0; node = UITree_CompNextSibling(tree, node) )
     {
         if( depth >= 63 || !*budget || (uint32_t)node >= tree->component_count ) return 0;
         --*budget;
-        struct UITreeComponent const* c = &tree->components[node];
-        if( c->freed ) return 0;
-        switch( c->type )
+        if( UITree_CompFreed(tree, node) ) return 0;
+        switch( UITree_CompType(tree, node) )
         {
         case UIELEM_RS_LAYER: case UIELEM_RS_RECT: case UIELEM_RS_TEXT:
         case UIELEM_RS_GRAPHIC: case UIELEM_RS_LINE: case UIELEM_RS_ARC:
             break;
         default: return 0;
         }
-        if( !emit_overlay_plain_subtree(tree, c->first_child, depth + 1, budget) ) return 0;
+        if( !emit_overlay_plain_subtree(tree, UITree_CompFirstChild(tree, node), depth + 1, budget) ) return 0;
     }
     return 1;
 }
@@ -40,11 +39,10 @@ emit_overlay_root_valid(struct UITree const* tree)
         UITree_FrameHasDepth(tree) || UITree_HasActiveDrag(tree) ||
         tree->layout_resolved_root_w != UITREE_LAYOUT_ROOT_W ||
         tree->layout_resolved_root_h != UITREE_LAYOUT_ROOT_H ) return 0;
-    struct UITreeComponent const* c = &tree->components[root];
-    return c->parent < 0 && c->type == UIELEM_BUILTIN_ENTITY_OVERLAY &&
-        !c->freed && !c->behavior.hide && !c->screen_hidden && !c->projection_hidden &&
-        !c->widget_hidden &&
-        UITree_RootIsDisplayable(tree, root) && !UITree_ContainerHasMounts(tree, c->component_id);
+    return UITree_CompParent(tree, root) < 0 && UITree_CompType(tree, root) == UIELEM_BUILTIN_ENTITY_OVERLAY &&
+        !UITree_CompFreed(tree, root) && !UITree_CompHide(tree, root) && !UITree_CompScreenHidden(tree, root) && !UITree_CompProjectionHidden(tree, root) &&
+        !UITree_CompWidgetHidden(tree, root) &&
+        UITree_RootIsDisplayable(tree, root) && !UITree_ContainerHasMounts(tree, UITree_CompComponentId(tree, root));
 }
 
 static void
@@ -56,7 +54,7 @@ emit_overlay_range_capture(struct UITree const* tree, struct UITreeEmitBuffer* o
         !emit_overlay_root_valid(tree) ) return;
     unsigned budget = tree->component_count;
     int32_t root = tree->entity_overlay_index;
-    if( !emit_overlay_plain_subtree(tree, tree->components[root].first_child, 1, &budget) ) return;
+    if( !emit_overlay_plain_subtree(tree, UITree_CompFirstChild(tree, root), 1, &budget) ) return;
     int world = -1;
     for( int i = 0; i < out->count; ++i )
         if( out->cmds[i].kind == UITREE_EMIT_WORLD ) world = i;
@@ -68,11 +66,11 @@ emit_overlay_range_capture(struct UITree const* tree, struct UITreeEmitBuffer* o
     for( unsigned guard = 0; world_root >= 0 && guard < tree->component_count; ++guard )
     {
         if( (uint32_t)world_root >= tree->component_count ) return;
-        if( tree->components[world_root].parent < 0 ) break;
-        world_root = tree->components[world_root].parent;
+        if( UITree_CompParent(tree, world_root) < 0 ) break;
+        world_root = UITree_CompParent(tree, world_root);
     }
     int seen_world = 0, ordered = 0;
-    for( int32_t r = tree->root_index; r >= 0; r = tree->components[r].next_sibling )
+    for( int32_t r = tree->root_index; r >= 0; r = UITree_CompNextSibling(tree, r) )
     {
         if( r == world_root ) seen_world = 1;
         if( r == root ) { ordered = seen_world && r != world_root; break; }
@@ -131,7 +129,7 @@ UITree_EmitOverlayMotionEnd(struct UITree* tree, struct UITreeEmitRetainGate con
     {
         int32_t node = tree->layout_dirty[i];
         if( node < 0 || (uint32_t)node >= tree->component_count ||
-            tree->components[node].parent != tree->entity_overlay_index ) return false;
+            UITree_CompParent(tree, node) != tree->entity_overlay_index ) return false;
     }
     UITree_EnsureLayout(tree);
     if( tree->layout_stale || tree->layout_force_full ||
@@ -168,18 +166,18 @@ UITree_EmitOverlayMotionRefresh(struct UITree const* tree, struct UITreeHost con
         host = &observed;
     }
     int32_t root = tree->entity_overlay_index;
-    struct UITreeComponent const* c = &tree->components[root];
+    int c = root;
     struct UITreeEmitClip clip = {0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H};
     int x, y, w, h;
-    UITree_LayoutGetBounds(&c->position, &x, &y, &w, &h);
+    UITree_LayoutGetBounds(tree, c, &x, &y, &w, &h);
     if( w > 0 && h > 0 )
     {
         struct UITreeEmitClip canvas = clip;
         clip_intersect(&clip, &canvas, x, y, w, h);
     }
     { int32_t vis_count; (void)UITree_VisibleChildren(tree, root, &vis_count); }
-    for( int32_t vi = 0; vi < tree->components[root].visible_child_count; vi++ )
-        emit_walk_node(tree, host, &scratch, tree->components[root].visible_children[vi],
+    for( int32_t vi = 0; vi < UITree_CompVisibleChildCount(tree, root); vi++ )
+        emit_walk_node(tree, host, &scratch, UITree_CompVisibleChildren(tree, root)[vi],
             &clip, &clip, 0, 0, *hovered, 0, 0, 0, 0, 0, -1);
     out->overlay_scratch = scratch.cmds;
     out->overlay_scratch_cap = scratch.cap;

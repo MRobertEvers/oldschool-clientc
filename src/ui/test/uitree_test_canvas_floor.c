@@ -114,13 +114,13 @@ canvas_floor_cases(char const* mode)
 
     /* The geometry every case below leans on, stated rather than assumed. */
     TEST_ASSERT(
-        tree->components[strip].position.abs_x == CANVAS_W - FIXTURE_STRIP_W,
+        UITree_CompAbsX(tree, strip) == CANVAS_W - FIXTURE_STRIP_W,
         "fixture strip is not docked on the right edge");
     TEST_ASSERT(
-        tree->components[strip].position.abs_h == CANVAS_H,
+        UITree_CompAbsH(tree, strip) == CANVAS_H,
         "fixture strip is not full canvas height");
     TEST_ASSERT(
-        tree->components[area].position.abs_w == FIXTURE_AREA_W,
+        UITree_CompAbsW(tree, area) == FIXTURE_AREA_W,
         "fixture area is not the canvas minus the strip");
 
     snprintf(what, sizeof(what), "[%s] the shipping shape", mode);
@@ -138,7 +138,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetPositionModesAt(tree, decoy, 0, 0, 2, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[decoy].position.abs_x == 0,
+        UITree_CompAbsX(tree, decoy) == 0,
         "the canvas-wide decoy did not land at x 0");
     snprintf(what, sizeof(what), "[%s] a canvas-wide right-docked layer is not a strip", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);
@@ -153,7 +153,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetPositionModesAt(tree, decoy, 1, 0, 2, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[decoy].position.abs_x + tree->components[decoy].position.abs_w ==
+        UITree_CompAbsX(tree, decoy) + UITree_CompAbsW(tree, decoy) ==
             CANVAS_W - 1,
         "the inset decoy is not one pixel short of the right edge");
     snprintf(what, sizeof(what), "[%s] a box inset from the right edge is not a strip", mode);
@@ -176,7 +176,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, absolute, 60, 0, 0, 1);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[absolute].position.abs_x + tree->components[absolute].position.abs_w ==
+        UITree_CompAbsX(tree, absolute) + UITree_CompAbsW(tree, absolute) ==
             CANVAS_W,
         "the absolutely-placed decoy is not on the right edge");
     snprintf(what, sizeof(what), "[%s] an absolutely placed column is not the strip", mode);
@@ -193,8 +193,8 @@ canvas_floor_cases(char const* mode)
     UITree_SetPositionModesAt(tree, filler, 0, 0, 2, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[filler].position.abs_w == CANVAS_W - 60 &&
-            tree->components[filler].position.abs_x == 60,
+        UITree_CompAbsW(tree, filler) == CANVAS_W - 60 &&
+            UITree_CompAbsX(tree, filler) == 60,
         "the fill-width decoy does not span from a positive x to the right edge");
     snprintf(what, sizeof(what), "[%s] a fill-width root reaching the edge is not the strip", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);
@@ -226,7 +226,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetPositionModesAt(tree, rival, 0, 0, 2, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[rival].position.abs_h == CANVAS_H - 3,
+        UITree_CompAbsH(tree, rival) == CANVAS_H - 3,
         "the rival column is not three pixels short of the canvas");
     snprintf(what, sizeof(what), "[%s] three pixels short of full height is not the strip", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);
@@ -312,7 +312,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, core, 0, 100, 1, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[core].position.abs_w == FIXTURE_AREA_W,
+        UITree_CompAbsW(tree, core) == FIXTURE_AREA_W,
         "the fill-width block did not take its area's width");
     snprintf(what, sizeof(what), "[%s] a fill-width block cannot overflow its area", mode);
     check_floor(tree, FIXTURE_STRIP_W, 0, what);
@@ -324,7 +324,7 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, core, -100, 100, 1, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[core].position.abs_w == FIXTURE_AREA_W + 100,
+        UITree_CompAbsW(tree, core) == FIXTURE_AREA_W + 100,
         "the overhanging fill-width block did not come out wider than its area");
     snprintf(what, sizeof(what), "[%s] an overhanging fill-width block is not the floor", mode);
     check_floor(tree, FIXTURE_STRIP_W, 0, what);
@@ -372,11 +372,11 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, block, 800, 100, 0, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[fixed_area].position.abs_w == FIXTURE_AREA_W &&
-            tree->components[fixed_area].position.abs_h == CANVAS_H,
+        UITree_CompAbsW(tree, fixed_area) == FIXTURE_AREA_W &&
+            UITree_CompAbsH(tree, fixed_area) == CANVAS_H,
         "the fixed-width area decoy is not the carved area's size");
     TEST_ASSERT(
-        tree->components[block].position.abs_w == 800,
+        UITree_CompAbsW(tree, block) == 800,
         "the fixed-width area decoy's block is not 800 wide");
     snprintf(what, sizeof(what), "[%s] a fixed-width container is not the carved area", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);
@@ -392,11 +392,11 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, block, 800, 100, 0, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[short_area].position.abs_w == FIXTURE_AREA_W &&
-            tree->components[short_area].position.abs_h == 300,
+        UITree_CompAbsW(tree, short_area) == FIXTURE_AREA_W &&
+            UITree_CompAbsH(tree, short_area) == 300,
         "the short area decoy is not the carved area's width at a third its height");
     TEST_ASSERT(
-        tree->components[block].position.abs_w == 800,
+        UITree_CompAbsW(tree, block) == 800,
         "the short area decoy's block is not 800 wide");
     snprintf(what, sizeof(what), "[%s] a short container is not the carved area", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);
@@ -412,11 +412,11 @@ canvas_floor_cases(char const* mode)
     UITree_SetSizeModesAt(tree, block, 800, 100, 0, 0);
     UITree_LayoutResolve(tree, 0, 0, CANVAS_W, CANVAS_H);
     TEST_ASSERT(
-        tree->components[offset_area].position.abs_w == FIXTURE_AREA_W &&
-            tree->components[offset_area].position.abs_x == 20,
+        UITree_CompAbsW(tree, offset_area) == FIXTURE_AREA_W &&
+            UITree_CompAbsX(tree, offset_area) == 20,
         "the offset area decoy is not the carved area's width, inset from the left");
     TEST_ASSERT(
-        tree->components[block].position.abs_w == 800,
+        UITree_CompAbsW(tree, block) == 800,
         "the offset area decoy's block is not 800 wide");
     snprintf(what, sizeof(what), "[%s] a container inset from the left is not the carved area", mode);
     check_floor(tree, FIXTURE_STRIP_W, FIXTURE_CORE_W, what);

@@ -608,23 +608,23 @@ static bool
 app_overlay_layer_off_canvas(
     struct UITree const* tree,
     int32_t parent,
-    struct UITreeComponent const* layer,
+    int layer,
     int x,
     int y,
     int w,
     int h)
 {
     assert(tree);
-    assert(layer);
+    assert(layer >= 0);
     /* The parent's XY is its screen place only when it is a root (the
      * revconfig places it as a late root sibling); anywhere else, ask nothing. */
-    if( w <= 0 || h <= 0 || !tree->layer_clip_compounds || !UITree_ComponentClipsChildren(layer) ||
-        tree->components[parent].parent >= 0 )
+    if( w <= 0 || h <= 0 || !tree->layer_clip_compounds || !UITree_ComponentClipsChildren(tree, layer) ||
+        UITree_CompParent(tree, parent) >= 0 )
         return false;
     /* Screen box: the parent's place in the layout, then the keyboard pan
      * that lifts every resolved box (UITree_LayoutResolve). */
-    int const sx = tree->components[parent].position.x + x;
-    int const sy = tree->components[parent].position.y + y - UITree_LayoutPanY;
+    int const sx = UITree_CompX(tree, parent) + x;
+    int const sy = UITree_CompY(tree, parent) + y - UITree_LayoutPanY;
     return sx + w <= 0 || sy + h <= 0 || sx >= UITREE_LAYOUT_ROOT_W || sy >= UITREE_LAYOUT_ROOT_H;
 }
 
@@ -660,7 +660,7 @@ app_entity_overlay_layout(struct App* app)
      * the rect. A tree whose world has not been emitted yet has no rect and so
      * no overlays -- which is right, because there is nothing to anchor to. */
     {
-        struct UITreeElemPosition const* pos = &app->tree->components[parent].position;
+        struct UITreeElemPosition const* pos = UITree_CompPosition(app->tree, parent);
         int const w = app->world_views.emit_valid ? app->world_views.emit_desc.w : 0;
         int const h = app->world_views.emit_valid ? app->world_views.emit_desc.h : 0;
         int const x = app->world_views.emit_valid ? app->world_views.emit_desc.x : 0;
@@ -728,8 +728,7 @@ app_entity_overlay_layout(struct App* app)
             continue;
         }
 
-        struct UITreeComponent* c = &app->tree->components[node];
-        struct UITreeElemPosition allocation = c->position;
+        struct UITreeElemPosition allocation = *UITree_CompPosition(app->tree, node);
         UITree_WidgetPositionOverride(app->tree, node, &allocation);
         int const w = allocation.width;
         int const h = allocation.height;
@@ -749,8 +748,8 @@ app_entity_overlay_layout(struct App* app)
 
         /* The box is the parent's, so subtract the world rect the parent sits
          * at -- the projection is in screen pixels and the layout is not. */
-        x -= app->tree->components[parent].position.x;
-        y -= app->tree->components[parent].position.y;
+        x -= UITree_CompX(app->tree, parent);
+        y -= UITree_CompY(app->tree, parent);
 
         /* Wholly off the canvas: hidden once, and not moved while it stays
          * there. Nothing such a layer holds can be drawn or hit -- the emit
@@ -761,14 +760,14 @@ app_entity_overlay_layout(struct App* app)
          * shown, on the frame it comes back. The conditions are the ones that
          * make that clip empty: a clipping layer with a box, OldSchool's
          * compounding rule. */
-        if( app_overlay_layer_off_canvas(app->tree, parent, c, x, y, w, h) )
+        if( app_overlay_layer_off_canvas(app->tree, parent, node, x, y, w, h) )
         {
             (void)UITree_SetProjectionHiddenAt(app->tree, node, 1);
             continue;
         }
         (void)UITree_SetProjectionHiddenAt(app->tree, node, 0);
 
-        if( c->position.x != x || c->position.y != y )
+        if( UITree_CompX(app->tree, node) != x || UITree_CompY(app->tree, node) != y )
         {
             /* This is a retained-tree mutation, not just a repaint request.
              * The setter clears the cached absolute box and bumps dirty_gen,
@@ -780,7 +779,7 @@ app_entity_overlay_layout(struct App* app)
         if( torirs_env_overlay_script_debug() )
         {
             int kids = 0;
-            for( int32_t k = c->first_child; k >= 0; k = app->tree->components[k].next_sibling )
+            for( int32_t k = UITree_CompFirstChild(app->tree, node); k >= 0; k = UITree_CompNextSibling(app->tree, k) )
                 kids++;
             TORIRS_LOG(
                 "overlay: #%d anchor=%d slot=%d band=%d com=0x%08x box=%d,%d %dx%d kids=%d "
@@ -795,7 +794,7 @@ app_entity_overlay_layout(struct App* app)
                 w,
                 h,
                 kids,
-                (int)c->behavior.hide);
+                (int)UITree_CompHide(app->tree, node));
         }
     }
 }

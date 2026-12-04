@@ -345,7 +345,7 @@ add_obj_cell_rows(
     struct UIMinimenu* menu)
 {
     struct UITreeMenuOptions component_ops;
-    UITree_MenuOptionsGet(ctx->tree, &ctx->tree->components[cell->ops_node_index], &component_ops);
+    UITree_MenuOptionsGet(ctx->tree, cell->ops_node_index, &component_ops);
     int const before = menu->option_count;
     struct ToriRS_Objtype const* obj = ensure_objtype(ctx, obj_id);
     struct UIMinimenuPick pick = pick_inv_slot(cell->component_id, cell->slot, obj_id, obj_count);
@@ -379,20 +379,20 @@ add_obj_cell_rows(
     if( cell->kind == UITREE_OBJ_CELL_DYNAMIC )
     {
         int const ev = events < 0 ? 0 : events;
-        struct UITreeComponent const* ops_node =
-            &ctx->tree->components[cell->ops_node_index];
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(ops_node);
+        int ops_node =
+            cell->ops_node_index;
+        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(ctx->tree, ops_node);
         int const has_on_op = hooks->on_op.script_id > 0;
         char const* target_verb = component_ops.target_verb.text;
-        int target_priority = ops_node->target_priority;
-        int32_t target_ancestor = ops_node->parent;
+        int target_priority = UITree_CompTargetPriority(ctx->tree, ops_node);
+        int32_t target_ancestor = UITree_CompParent(ctx->tree, ops_node);
         while( target_verb[0] == '\0' && target_ancestor >= 0 )
         {
-            struct UITreeComponent const* ancestor =
-                &ctx->tree->components[target_ancestor];
+            int ancestor =
+                target_ancestor;
             target_verb = UITree_MenuTargetVerb(ctx->tree, ancestor).text;
-            target_priority = ancestor->target_priority;
-            target_ancestor = ancestor->parent;
+            target_priority = UITree_CompTargetPriority(ctx->tree, ancestor);
+            target_ancestor = UITree_CompParent(ctx->tree, ancestor);
         }
         /* The three things that decide an item cell's rows, in one line —
          * which container the wire will name, and whether its verbs are live. */
@@ -507,22 +507,23 @@ add_inv_slot_rows(
  * (v1's ignore path); rows are skipped when the label is empty. */
 static bool
 add_social_rows(
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     struct UIMinimenu* menu)
 {
-    int const client_code = node->behavior.client_code;
+    int const client_code = UITree_CompClientCode(tree, node);
     char const* label = NULL;
     char text[UITREE_MINIMENU_OPTION_LEN];
 
-    if( node->type == UIELEM_RS_TEXT && node->u.rs_text.text )
-        label = node->u.rs_text.text;
+    if( UITree_CompType(tree, node) == UIELEM_RS_TEXT && UITree_CompRsText(tree, node)->text )
+        label = UITree_CompRsText(tree, node)->text;
     if( !label || label[0] == '\0' )
         return false;
 
     if( client_code_is_friend_list_entry(client_code) )
     {
         int const slot = client_code_friend_slot_index(client_code);
-        struct UIMinimenuPick pick = pick_ui(node->component_id);
+        struct UIMinimenuPick pick = pick_ui(UITree_CompComponentId(tree, node));
         pick.secondary_id = slot;
 
         snprintf(text, sizeof(text), "Remove @whi@%s", label);
@@ -535,7 +536,7 @@ add_social_rows(
     if( client_code_is_ignore_list_entry(client_code) )
     {
         int const slot = client_code_ignore_slot_index(client_code);
-        struct UIMinimenuPick pick = pick_ui(node->component_id);
+        struct UIMinimenuPick pick = pick_ui(UITree_CompComponentId(tree, node));
         pick.secondary_id = slot;
 
         snprintf(text, sizeof(text), "Remove @whi@%s", label);
@@ -611,12 +612,13 @@ add_chat_template_row(
 static int
 add_chat_rows(
     struct RS_MinimenuBuildCtx const* ctx,
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     int click_x,
     int click_y,
     struct UIMinimenu* menu)
 {
-    struct UITreeChatMinimenuConfig const* config = &UITree_Chat(node)->minimenu;
+    struct UITreeChatMinimenuConfig const* config = &UITree_Chat(tree, node)->minimenu;
     char sender[UITREE_MINIMENU_OPTION_LEN];
     int chat_type = 0;
     int const before = menu->option_count;
@@ -654,17 +656,18 @@ add_chat_rows(
 static int
 add_chat_button_rows(
     struct RS_MinimenuBuildCtx const* ctx,
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     struct UIMinimenu* menu)
 {
     (void)ctx;
-    struct UITreeChatButtonConfig const* cfg = UITree_ChatButton(node);
+    struct UITreeChatButtonConfig const* cfg = UITree_ChatButton(tree, node);
     int const filter = (int)cfg->filter;
     int const modes = RS_UISlots_ChatFilterModeCount(filter);
     int const before = menu->option_count;
 
     assert(ctx);
-    assert(node);
+    assert(node >= 0);
     assert(menu);
     if( modes <= 1 )
         return 0;
@@ -688,7 +691,7 @@ add_chat_button_rows(
             -1,
             (struct UIMinimenuPick){
                 .kind = UI_MINIMENU_PICK_UI,
-                .id = node->component_id,
+                .id = UITree_CompComponentId(tree, node),
                 .secondary_id = filter,
                 .tertiary_id = mode,
             });
@@ -726,7 +729,7 @@ RS_Minimenu_IfButtonActionForType(int button_type)
 static struct UITreeMenuOptions const*
 menu_options_copy(
     struct UITree const* tree,
-    struct UITreeComponent const* node,
+    int node,
     struct UITreeMenuOptions* out)
 {
     UITree_MenuOptionsGet(tree, node, out);
@@ -740,17 +743,17 @@ menu_options_copy(
 static bool
 add_target_button_row(
     struct UITree const* tree,
-    struct UITreeComponent const* node,
+    int node,
     struct UIMinimenu* menu)
 {
     struct UITreeMenuOptions opts_copy;
     struct UITreeMenuOptions const* opts = menu_options_copy(tree, node, &opts_copy);
-    struct UIMinimenuPick pick = pick_ui(node->component_id);
+    struct UIMinimenuPick pick = pick_ui(UITree_CompComponentId(tree, node));
     char text[UITREE_MINIMENU_OPTION_LEN];
     char verb[UITREE_MENU_OPTION_LEN];
     char const* space;
 
-    if( node->behavior.button_type != REVCONFIG_BUTTON_TYPE_TARGET )
+    if( UITree_CompButtonType(tree, node) != REVCONFIG_BUTTON_TYPE_TARGET )
         return false;
     if( opts->target_verb.len == 0 )
         return false;
@@ -805,11 +808,12 @@ minimenu_debug_enabled(void)
  */
 static int
 component_effective_target_mask(
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     int events)
 {
-    int mask = (int)node->behavior.target_mask;
-    if( node->if3 )
+    int mask = (int)UITree_CompTargetMask(tree, node);
+    if( UITree_CompIf3(tree, node) )
         mask |= (events >> TORIRS_TARGET_MASK_IF3_SHIFT) & TORIRS_TARGET_MASK_IF3_BITS;
     return mask;
 }
@@ -827,11 +831,11 @@ component_effective_target_mask(
 static bool
 component_offers_if3_target(
     struct UITree const* tree,
-    struct UITreeComponent const* node,
+    int node,
     int events)
 {
-    return node->behavior.button_type != REVCONFIG_BUTTON_TYPE_TARGET &&
-           component_effective_target_mask(node, events) != 0 &&
+    return UITree_CompButtonType(tree, node) != REVCONFIG_BUTTON_TYPE_TARGET &&
+           component_effective_target_mask(tree, node, events) != 0 &&
            UITree_MenuTargetVerb(tree, node).len != 0;
 }
 
@@ -852,7 +856,7 @@ static int
 add_if3_target_op_rows(
     struct UITree const* tree,
     struct UIMinimenu* menu,
-    struct UITreeComponent const* node,
+    int node,
     struct UITreeMenuOptions const* rows,
     struct UIMinimenuPick pick)
 {
@@ -879,10 +883,10 @@ add_if3_target_op_rows(
      * that mapping. Nothing may reach this walk with a negative slot: the
      * reference's own loop (`for (var3 = 31; var3 >= 0; var3--)`, target row at
      * `var3 == priority`) would drop the row on the floor. */
-    assert(node->target_priority >= 0);
-    int const priority = node->target_priority >= UITREE_MENU_OPTION_SLOTS
+    assert(UITree_CompTargetPriority(tree, node) >= 0);
+    int const priority = UITree_CompTargetPriority(tree, node) >= UITREE_MENU_OPTION_SLOTS
                              ? UITREE_MENU_OPTION_SLOTS - 1
-                             : node->target_priority;
+                             : UITree_CompTargetPriority(tree, node);
 
     for( int i = UITREE_MENU_OPTION_SLOTS - 1; i >= 0; i-- )
     {
@@ -927,14 +931,15 @@ add_if3_target_op_rows(
 static int
 add_component_rows(
     struct RS_MinimenuBuildCtx const* ctx,
-    struct UITreeComponent const* node,
+    struct UITree const* tree,
+    int node,
     enum RS_MinimenuSelectMode select_mode,
     struct UIMinimenu* menu)
 {
     int const before = menu->option_count;
     struct UITreeMenuOptions opts_copy;
     struct UITreeMenuOptions const* opts = menu_options_copy(ctx->tree, node, &opts_copy);
-    struct UIMinimenuPick const pick = pick_ui(node->component_id);
+    struct UIMinimenuPick const pick = pick_ui(UITree_CompComponentId(tree, node));
     int ops_added;
     char const* label = NULL;
     int events = 0;
@@ -955,21 +960,21 @@ add_component_rows(
      * native op row uses, and app_minimenu_run_option hands it back to the
      * plugin as ToriRS_WidgetEvent::operation.
      */
-    if( node->plugin_owner )
+    if( UITree_CompPluginOwner(tree, node) )
     {
-        if( node->plugin_op_serial )
+        if( UITree_CompPluginOpSerial(tree, node) )
             for( int i = UITREE_MENU_OPTION_SLOTS - 1; i >= 0; i-- )
             {
                 struct UIMinimenuPick owned=pick;
                 if( opts->ops[i].len == 0 )
                     continue;
-                UITree_StampMenuPick(ctx->tree,(int32_t)(node-ctx->tree->components),&owned);
+                UITree_StampMenuPick(ctx->tree,(int32_t)((node)),&owned);
                 UIMinimenu_AddOption(menu,opts->ops[i].text,RS_MINIMENU_ACTION_PLUGIN_WIDGET,i,owned);
             }
         return menu->option_count-before;
     }
 
-    if( add_social_rows(node, menu) )
+    if( add_social_rows(tree, node, menu) )
         return menu->option_count - before;
 
     /* A spell/prayer button turns into a "Cast <spell>" target-select row
@@ -983,12 +988,12 @@ add_component_rows(
      * Ops with neither produce "minimenu: no hook" and steal the default click
      * from a real control underneath (fixed-mode gameframe dynamics). */
     {
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(node);
+        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, node);
         has_local_hook =
             hooks->on_op.script_id > 0 || hooks->on_click.script_id > 0;
     }
     if( ctx->events_for_component )
-        events = ctx->events_for_component(ctx->events_user, node->component_id, -1);
+        events = ctx->events_for_component(ctx->events_user, UITree_CompComponentId(tree, node), -1);
 
     if( !has_local_hook )
     {
@@ -1016,10 +1021,10 @@ add_component_rows(
     if( minimenu_debug_enabled() )
         TORIRS_REPORT(
             "component: com=%d|%d if3=%d events=0x%x mask=0x%x prio=%d target=\"%s\" base=\"%s\"\n",
-            (node->component_id >> 16) & 0xFFFF, node->component_id & 0xFFFF,
-            (int)node->if3, (unsigned)events,
-            (unsigned)component_effective_target_mask(node, events),
-            node->target_priority, opts->target_verb.text, opts->option.text);
+            (UITree_CompComponentId(tree, node) >> 16) & 0xFFFF, UITree_CompComponentId(tree, node) & 0xFFFF,
+            (int)UITree_CompIf3(tree, node), (unsigned)events,
+            (unsigned)component_effective_target_mask(tree, node, events),
+            UITree_CompTargetPriority(tree, node), opts->target_verb.text, opts->option.text);
 
     /* An IF3 target component's verb and its ops are ONE ordered walk, not two
      * competing branches: High Alchemy carries "Animation" and "Warnings"
@@ -1045,11 +1050,11 @@ add_component_rows(
 
     if( opts->option.len != 0 )
         label = opts->option.text;
-    else if( node->behavior.button_type == REVCONFIG_BUTTON_TYPE_CLOSE )
+    else if( UITree_CompButtonType(tree, node) == REVCONFIG_BUTTON_TYPE_CLOSE )
         label = "Close";
     else if(
-        node->behavior.button_type == REVCONFIG_BUTTON_TYPE_OK &&
-        node->behavior.client_code == 0 )
+        UITree_CompButtonType(tree, node) == REVCONFIG_BUTTON_TYPE_OK &&
+        UITree_CompClientCode(tree, node) == 0 )
         label = "Ok";
 
     if( label )
@@ -1074,7 +1079,7 @@ add_component_rows(
          */
         int const from_button_type = opts->option_action == 0;
         int const action = from_button_type
-                               ? if_button_action_for_type(node->behavior.button_type)
+                               ? if_button_action_for_type(UITree_CompButtonType(tree, node))
                                : opts->option_action;
         UIMinimenu_AddOption(menu, label, action, from_button_type ? -1 : 0, pick);
         return menu->option_count - before;
@@ -1090,9 +1095,9 @@ add_component_rows(
         /* A text component's own string is the label the player is
          * already reading ("Click here to continue"); anything else falls
          * back to a generic verb. */
-        char const* text = (node->type == UIELEM_RS_TEXT && node->u.rs_text.text &&
-                            node->u.rs_text.text[0] != '\0')
-                               ? node->u.rs_text.text
+        char const* text = (UITree_CompType(tree, node) == UIELEM_RS_TEXT && UITree_CompRsText(tree, node)->text &&
+                            UITree_CompRsText(tree, node)->text[0] != '\0')
+                               ? UITree_CompRsText(tree, node)->text
                                : "Continue";
 
         UIMinimenu_AddOption(menu, text, REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON, -1, pick);
@@ -1131,20 +1136,19 @@ RS_Minimenu_AddWidgetRows(struct RS_MinimenuBuildCtx const* ctx, int32_t index,
         (uint32_t)index >= ctx->tree->component_count ||
         UITree_NodeOrAncestorDisplayHidden(ctx->tree, index) ||
         !UITree_NodeNativeInputPresent(ctx->tree, ctx->ui_host, index) ) return 0;
-    struct UITreeComponent const* node = &ctx->tree->components[index];
     int before = out->option_count;
-    if( node->type == UIELEM_BUILTIN_CHAT_BUTTON )
-        add_chat_button_rows(ctx, node, out);
-    else if( node->type != UIELEM_BUILTIN_CHAT && node->type != UIELEM_RS_INV &&
-             node->type != UIELEM_RS_INV_TEXT )
-        add_component_rows(ctx, node, RS_MINIMENU_SELECT_NONE, out);
+    if( UITree_CompType(ctx->tree, index) == UIELEM_BUILTIN_CHAT_BUTTON )
+        add_chat_button_rows(ctx, ctx->tree, index, out);
+    else if( UITree_CompType(ctx->tree, index) != UIELEM_BUILTIN_CHAT && UITree_CompType(ctx->tree, index) != UIELEM_RS_INV &&
+             UITree_CompType(ctx->tree, index) != UIELEM_RS_INV_TEXT )
+        add_component_rows(ctx, ctx->tree, index, RS_MINIMENU_SELECT_NONE, out);
     for( int i = before; i < out->option_count; ++i )
     {
         UITree_StampMenuPick(ctx->tree, index, &out->options[i].pick);
         if( ctx->events_for_component )
         {
             out->options[i].pick.has_native_events = 1;
-            out->options[i].pick.native_events = ctx->events_for_component(ctx->events_user, node->component_id, -1);
+            out->options[i].pick.native_events = ctx->events_for_component(ctx->events_user, UITree_CompComponentId(ctx->tree, index), -1);
         }
     }
     return out->option_count - before;
@@ -1187,9 +1191,9 @@ RS_Minimenu_Build(
         for( int i = 0; i < hit_count; i++ )
             TORIRS_REPORT(
                 " [%d]=%d|%d(type=%d)", i,
-                (ctx->tree->components[hits[i]].component_id >> 16) & 0xFFFF,
-                ctx->tree->components[hits[i]].component_id & 0xFFFF,
-                (int)ctx->tree->components[hits[i]].type);
+                (UITree_CompComponentId(ctx->tree, hits[i]) >> 16) & 0xFFFF,
+                UITree_CompComponentId(ctx->tree, hits[i]) & 0xFFFF,
+                (int)UITree_CompType(ctx->tree, hits[i]));
         TORIRS_REPORT("\n");
     }
 
@@ -1213,7 +1217,7 @@ RS_Minimenu_Build(
      * top-most component's rows land on top of the menu. */
     for( int i = hit_count - 1; i >= 0; i-- )
     {
-        struct UITreeComponent const* node = &ctx->tree->components[hits[i]];
+        int node = hits[i];
         bool is_claimed = false;
 
         /* An item cell wins over its own component rows: a rev-230 backpack
@@ -1221,18 +1225,18 @@ RS_Minimenu_Build(
          * it and dispatch a CS2 hook instead of sending an inventory op. */
         if( add_inv_slot_rows(ctx, hits[i], click_x, click_y, out) > 0 )
             continue;
-        if( node->type == UIELEM_RS_INV )
+        if( UITree_CompType(ctx->tree, node) == UIELEM_RS_INV )
             continue;
         for( int j = 0; j < claimed_count; j++ )
             is_claimed = is_claimed || claimed[j] == hits[i];
         if( is_claimed )
             continue;
-        if( node->type == UIELEM_BUILTIN_CHAT )
-            add_chat_rows(ctx, node, click_x, click_y, out);
-        else if( node->type == UIELEM_BUILTIN_CHAT_BUTTON )
-            add_chat_button_rows(ctx, node, out);
+        if( UITree_CompType(ctx->tree, node) == UIELEM_BUILTIN_CHAT )
+            add_chat_rows(ctx, ctx->tree, node, click_x, click_y, out);
+        else if( UITree_CompType(ctx->tree, node) == UIELEM_BUILTIN_CHAT_BUTTON )
+            add_chat_button_rows(ctx, ctx->tree, node, out);
         else
-            add_component_rows(ctx, node, ctx->selection.mode, out);
+            add_component_rows(ctx, ctx->tree, node, ctx->selection.mode, out);
     }
 
     /*

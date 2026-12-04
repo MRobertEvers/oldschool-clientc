@@ -388,7 +388,7 @@ test_transparent_entity_overlay_stays_absent_on_refresh(void)
         tree, root, UIELEM_BUILTIN_ENTITY_OVERLAY, FRAME_ENTITY_OVERLAY_ID,
         0, 0, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
     TEST_ASSERT(root >= 0 && entity_overlay >= 0, "transparent entity overlay fixture");
-    tree->components[entity_overlay].trans = 255;
+    UITree_CompSetTrans(tree, entity_overlay, 255);
 
     UITree_EmitBufferInit(&buf);
     UITree_EmitWalk(tree, &host, &buf, -1);
@@ -428,7 +428,7 @@ test_synthetic_press_sees_through_widget_hidden(void)
     button = UITree_TestPushXy(tree, orb, UIELEM_RS_GRAPHIC, 904, 3, 5, 50, 26);
     UITree_TestResolve(tree);
 
-    tree->components[orb].widget_hidden = 1;
+    UITree_CompSetWidgetHidden(tree, orb, 1);
     TEST_ASSERT(
         UITree_NodeOrAncestorDisplayHidden(tree, button),
         "a click on pixels still refuses a widget-hidden subtree");
@@ -436,11 +436,11 @@ test_synthetic_press_sees_through_widget_hidden(void)
         !UITree_NodeOrAncestorDisplayHiddenEx(tree, button, 1),
         "a synthesised press reaches the button under a plugin's own cover");
 
-    tree->components[orb].behavior.hide = 1;
+    UITree_CompSetHide(tree, orb, 1);
     TEST_ASSERT(
         UITree_NodeOrAncestorDisplayHiddenEx(tree, button, 1),
         "a hide the cache or a script authored still fences it");
-    tree->components[orb].behavior.hide = 0;
+    UITree_CompSetHide(tree, orb, 0);
 
     /* The node the plugin hid, asked about itself: a cover that replaces a
      * control delegates to THAT control as often as to a child of it. */
@@ -476,10 +476,10 @@ stamping_binder(struct UITree* tree, void* user)
     (void)user;
     g_binder_calls++;
     UITree_FrameStamp(tree, g_binder_chat, UITREE_SLOT_CHAT,
-                      tree->components[g_binder_chat].frame_member_plus1);
+                      UITree_CompFrameMemberPlus1(tree, g_binder_chat));
     UITree_FrameStamp(tree, g_binder_side3, UITREE_SLOT_SIDE_MODAL, 3 + 1);
     UITree_FrameStamp(tree, g_binder_orbs, UITREE_SLOT_ORBS,
-                      tree->components[g_binder_orbs].frame_member_plus1);
+                      UITree_CompFrameMemberPlus1(tree, g_binder_orbs));
     /* A button INSIDE the orb block the profile names on its own, as the
      * activity adviser is: orbs member 0. */
     UITree_FrameStamp(tree, g_binder_adviser, UITREE_SLOT_ORBS, 0 + 1);
@@ -601,8 +601,8 @@ test_binder_stamps_cache_regions_and_layer_chrome(void)
             status_host >= 0 && status_glyph >= 0 && status_tint >= 0,
         "cache frame fixture with layers builds");
     TEST_ASSERT(
-        (tree->components[tip_plate].component_id >> 16) == FRAME_GROUP &&
-            (tree->components[panel_border].component_id >> 16) == FRAME_GROUP,
+        (UITree_CompComponentId(tree, tip_plate) >> 16) == FRAME_GROUP &&
+            (UITree_CompComponentId(tree, panel_border) >> 16) == FRAME_GROUP,
         "a cc_create child is given the group of the container it was made in");
 
     TEST_ASSERT(
@@ -641,7 +641,7 @@ test_binder_stamps_cache_regions_and_layer_chrome(void)
         UITree_FrameSlotMemberNode(tree, UITREE_FRAME_SLOT_ORBS, 1) == globe,
         "and the stamped globe is orbs member 1");
     TEST_ASSERT(
-        UITree_FrameSlotIndex(&tree->components[side3], UITREE_FRAME_SLOT_SIDEBAR) == 3,
+        UITree_FrameSlotIndex(tree, side3, UITREE_FRAME_SLOT_SIDEBAR) == 3,
         "the member number is read off the stamp");
     UITree_Free(tree);
 }

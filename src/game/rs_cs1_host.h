@@ -7,7 +7,6 @@
 #include <stdbool.h>
 
 struct UITree;
-struct UITreeComponent;
 struct CacheProvider;
 struct InvManager;
 struct VarPManager;
@@ -94,14 +93,16 @@ RS_CS1Host_Exec(
 enum CS1VM_EvalStatus
 RS_CS1Host_ComponentActive(
     struct RS_CS1Host* host,
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     bool* out_active);
 
 /** getIfVar for %N substitution. *out_value is 0 unless evaluation completed. */
 enum CS1VM_EvalStatus
 RS_CS1Host_ComponentValue(
     struct RS_CS1Host* host,
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int script_index,
     int* out_value);
 

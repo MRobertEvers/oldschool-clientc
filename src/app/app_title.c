@@ -74,12 +74,11 @@ app_title_caret_blink(struct App const* app)
     UITREE_SCAN_METER(app->tree);
     for( uint32_t i = 0; i < app->tree->component_count; i++ )
     {
-        struct UITreeComponent const* comp = &app->tree->components[i];
-        if( comp->freed || comp->type != UIELEM_BUILTIN_LOGIN_INPUT )
+        if( UITree_CompFreed(app->tree, i) || UITree_CompType(app->tree, i) != UIELEM_BUILTIN_LOGIN_INPUT )
             continue;
-        if( UITree_LoginInput(comp)->field != app->title.focus )
+        if( UITree_LoginInput(app->tree, i)->field != app->title.focus )
             continue;
-        return UITree_LoginInput(comp)->caret_blink;
+        return UITree_LoginInput(app->tree, i)->caret_blink;
     }
     return 0;
 }
@@ -552,7 +551,8 @@ app_accounts_begin_signin(
     RS_AccountSignIn_Begin(&app->accounts.signin, grant);
     if( grant == RS_ACCOUNT_SIGNIN_REFRESH )
     {
-        assert(index >= 0 && index < app->accounts.device.count);
+        assert(index >= 0);
+        assert(index < app->accounts.device.count);
         snprintf(app->accounts.signin.username, sizeof(app->accounts.signin.username), "%s",
                  app->accounts.device.list[index].name);
         snprintf(app->accounts.signin.refresh_token, sizeof(app->accounts.signin.refresh_token),
@@ -560,7 +560,8 @@ app_accounts_begin_signin(
     }
     else if( grant == RS_ACCOUNT_SIGNIN_SITE )
     {
-        assert(index >= 0 && index < app->accounts.site.count);
+        assert(index >= 0);
+        assert(index < app->accounts.site.count);
         snprintf(app->accounts.signin.username, sizeof(app->accounts.signin.username), "%s",
                  app->accounts.site.players[index]);
     }
@@ -1478,7 +1479,7 @@ App_TakeCredentialForm(
          * ascent above it and is as tall as the font's line box. That line,
          * not the node's box below it, is where the input has to be. */
         font = ToriDraw_SceneFontGet(app->scene,
-                                     UITree_LoginInput(&app->tree->components[node])->font_id);
+                                     UITree_LoginInput(app->tree, node)->font_id);
         if( font )
         {
             now.y[i] -= font->line_height;

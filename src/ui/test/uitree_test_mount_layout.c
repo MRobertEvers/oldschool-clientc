@@ -62,7 +62,7 @@ ml_boxes(struct UITree const* tree)
     /* tree-walk-exempt: test snapshot */
     for( uint32_t i = 0; i < tree->component_count; i++ )
     {
-        struct UITreeElemPosition const* p = &tree->components[i].position;
+        struct UITreeElemPosition const* p = UITree_CompPosition(tree, i);
         out[i * 5 + 0] = p->abs_x;
         out[i * 5 + 1] = p->abs_y;
         out[i * 5 + 2] = p->abs_w;
@@ -115,9 +115,9 @@ test_mount_layout(void)
         int leaf_x;
 
         ml_build(tree, &f);
-        leaf_x = tree->components[f.a_leaf].position.abs_x;
+        leaf_x = UITree_CompAbsX(tree, f.a_leaf);
 
-        tree->components[f.b_leaf].position.abs_x = -12345;
+        UITree_CompSetAbsX(tree, f.b_leaf, -12345);
         seq = tree->layout_resolve_seq;
         UITree_SetMountHiddenAt(tree, f.group_a, 0);
         UITree_SetMountHiddenAt(tree, f.group_b, 0);
@@ -128,13 +128,13 @@ test_mount_layout(void)
         TEST_ASSERT(tree->layout_dirty_count == 0, "a mount flip names no node");
         /* tree-walk-exempt: test check */
         for( uint32_t i = 0; i < tree->component_count; i++ )
-            TEST_ASSERT(tree->components[i].position.layout_resolved, "a mount flip unresolves no box");
+            TEST_ASSERT(UITree_CompLayoutResolved(tree, i), "a mount flip unresolves no box");
 
         UITree_TestResolve(tree);
         TEST_ASSERT(tree->layout_resolve_seq == seq + 1u, "three flips, one pass");
         TEST_ASSERT(!tree->layout_stale, "the pass ran");
-        TEST_ASSERT(tree->components[f.b_leaf].position.abs_x == -12345, "the pass computed no node");
-        TEST_ASSERT(tree->components[f.a_leaf].position.abs_x == leaf_x, "boxes unchanged");
+        TEST_ASSERT(UITree_CompAbsX(tree, f.b_leaf) == -12345, "the pass computed no node");
+        TEST_ASSERT(UITree_CompAbsX(tree, f.a_leaf) == leaf_x, "boxes unchanged");
 
         UITree_TestResolve(tree);
         TEST_ASSERT(tree->layout_resolve_seq == seq + 1u, "nothing pending: the next resolve skips");

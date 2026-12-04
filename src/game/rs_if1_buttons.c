@@ -13,9 +13,9 @@
 /* IF1 value-script opcode 5 = "read varp"; a button whose first script starts
  * with it toggles/selects that varp (reference TOGGLE_BUTTON/SELECT_BUTTON). */
 static int
-button_varp_id(struct UITreeComponent const* c)
+button_varp_id(struct UITree const* tree, int c)
 {
-    struct UITreeBehavior const* b = &c->behavior;
+    struct UITreeBehavior const* b = UITree_CompBehavior(tree, c);
     if( b->scripts_count <= 0 || !b->scripts || !b->scripts[0] )
         return -1;
     if( !b->scripts_lengths || b->scripts_lengths[0] < 2 )
@@ -41,13 +41,13 @@ RS_IF1_ApplyButtonClick(
     int action)
 {
     int32_t idx;
-    struct UITreeComponent const* c;
+    int c;
 
     assert(app);
     idx = UITree_FindByComponentId(app->tree, com_id);
     if( idx < 0 )
         return 0;
-    c = &app->tree->components[idx];
+    c = idx;
 
     switch( action )
     {
@@ -56,8 +56,8 @@ RS_IF1_ApplyButtonClick(
         int notify = 1;
         /* client_code is an old-gen (IF1/CS1) baked behavior; modern components
          * never carry one, but gate on ui logic too so intent is explicit. */
-        if( c->behavior.client_code > 0 && App_UiLogic(app) == APP_UI_LOGIC_CS1 )
-            notify = RS_ClientCode_Button(app, c);
+        if( UITree_CompClientCode(app->tree, c) > 0 && App_UiLogic(app) == APP_UI_LOGIC_CS1 )
+            notify = RS_ClientCode_Button(app, app->tree, c);
         if( notify )
             sink_if_button(app, com_id);
         RedrawRequest_Raise(&app->redraw_request);
@@ -66,7 +66,7 @@ RS_IF1_ApplyButtonClick(
 
     case REVCONFIG_MINIMENU_IF_BUTTON_TOGGLE:
     {
-        int varp = button_varp_id(c);
+        int varp = button_varp_id(app->tree, c);
         sink_if_button(app, com_id);
         if( varp >= 0 )
         {
@@ -79,11 +79,11 @@ RS_IF1_ApplyButtonClick(
 
     case REVCONFIG_MINIMENU_IF_BUTTON_SELECT:
     {
-        int varp = button_varp_id(c);
+        int varp = button_varp_id(app->tree, c);
         sink_if_button(app, com_id);
-        if( varp >= 0 && c->behavior.script_operand && c->behavior.comparator_count > 0 )
+        if( varp >= 0 && UITree_CompScriptOperand(app->tree, c) && UITree_CompComparatorCount(app->tree, c) > 0 )
         {
-            int target = c->behavior.script_operand[0];
+            int target = UITree_CompScriptOperand(app->tree, c)[0];
             if( VarPManager_GetVarp(&app->varps, varp) != target )
                 VarPManager_SetVarpOptimistic(&app->varps, varp, target);
         }

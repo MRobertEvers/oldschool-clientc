@@ -32,7 +32,7 @@ test_drag_scrolled(void)
 
     /* Scrollable layer: viewport 200x100, content 400 tall, scrolled by 120. */
     int32_t layer = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, TUID(3), 0, 0, 200, 100);
-    tree->components[layer].u.rs_layer.scroll_height = 400;
+    UITree_CompRsLayerMut(tree, layer)->scroll_height = 400;
 
     /* Draggable item at content (20,200) → drawn at (20,80) once scrolled. */
     struct UITreeNodeSpec item;
@@ -45,16 +45,16 @@ test_drag_scrolled(void)
     item.height = 30;
     item.u.rs_graphic.scene_id = 1;
     int32_t src = UITree_Push(tree, layer, &item);
-    tree->components[src].draggable = 1;
-    tree->components[src].drag_dead_zone = 5;
-    tree->components[src].drag_dead_time = 3;
+    UITree_CompSetDraggable(tree, src, 1);
+    UITree_CompSetDragDeadZone(tree, src, 5);
+    UITree_CompSetDragDeadTime(tree, src, 3);
 
     /* Drop target at content (120,160) → drawn at (120,40). */
     int32_t tgt = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, TUID(11), 120, 160, 40, 30);
-    UITree_HooksMut(&tree->components[tgt])->on_drag_complete.script_id = 1;
+    UITree_HooksMut(tree, tgt)->on_drag_complete.script_id = 1;
 
     UITree_TestResolve(tree);
-    tree->components[layer].scroll_y = 120;
+    UITree_CompSetScrollY(tree, layer, 120);
 
     /* Press at the item's DRAWN location; grab point is (+10,+5) inside it. */
     struct UIInputState st = { .hovered = -1, .pressed = -1 };
@@ -74,8 +74,8 @@ test_drag_scrolled(void)
     /* No jump on grab: the widget's drawn top-left must track
      * mouse - pickup, where pickup was recorded against the DRAWN position
      * (20,80), i.e. pickup = (10,5). */
-    TEST_ASSERT(tree->components[src].drag_visual_x == mx - 10, "no horizontal jump");
-    TEST_ASSERT(tree->components[src].drag_visual_y == my - 5, "no vertical jump");
+    TEST_ASSERT(UITree_CompDragVisualX(tree, src) == mx - 10, "no horizontal jump");
+    TEST_ASSERT(UITree_CompDragVisualY(tree, src) == my - 5, "no vertical jump");
 
     /* Emit places the dragged source at drag_visual on the deferred pass. */
     {

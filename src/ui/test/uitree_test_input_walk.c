@@ -70,7 +70,8 @@ static int32_t frame_ordered_hit(struct UITree const* tree, struct UITreeHost co
 
 static bool
 collect_inv_grid_slot_hit(
-    struct UITreeComponent const* component,
+    struct UITree const* tree,
+    int component,
     int bx,
     int by,
     int px,
@@ -80,15 +81,15 @@ collect_inv_grid_slot_hit(
 {
     struct UITreeInvGridLayout layout;
 
-    if( component->type != UIELEM_RS_INV )
+    if( UITree_CompType(tree, component) != UIELEM_RS_INV )
         return false;
 
-    layout.cols = component->u.rs_inv.cols;
-    layout.rows = component->u.rs_inv.rows;
-    layout.margin_x = component->u.rs_inv.margin_x;
-    layout.margin_y = component->u.rs_inv.margin_y;
-    layout.offset_x = UITree_InvSlots(component)->offset_x;
-    layout.offset_y = UITree_InvSlots(component)->offset_y;
+    layout.cols = UITree_CompRsInv(tree, component)->cols;
+    layout.rows = UITree_CompRsInv(tree, component)->rows;
+    layout.margin_x = UITree_CompRsInv(tree, component)->margin_x;
+    layout.margin_y = UITree_CompRsInv(tree, component)->margin_y;
+    layout.offset_x = UITree_InvSlots(tree, component)->offset_x;
+    layout.offset_y = UITree_InvSlots(tree, component)->offset_y;
 
     return UITree_InvViewGridHitTest(bx, by, &layout, px + scroll_off_x, py + scroll_off_y) >= 0;
 }
@@ -128,7 +129,7 @@ hit_test_interactive_recursive(
     if( clip && clip->clip_w > 0 && clip->clip_h > 0 && !UITree_PointInClip(px, py, clip) )
         return -1;
 
-    struct UITreeComponent const* component = &tree->components[node_index];
+    int component = node_index;
 
     /* Match emit: hidden subtrees are not interactive.
      *
@@ -140,8 +141,8 @@ hit_test_interactive_recursive(
      * info screen's "Try again" plate, which covers the right half of Login
      * and the left half of Cancel -- both buttons visibly lit and dead over
      * the overlap. */
-    if( component->behavior.hide || component->mount_hidden || component->screen_hidden ||
-        (component->projection_hidden || component->widget_hidden) )
+    if( UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) || UITree_CompScreenHidden(tree, component) ||
+        (UITree_CompProjectionHidden(tree, component) || UITree_CompWidgetHidden(tree, component)) )
         return -1;
 
     /* Inactive sidebar tabs contribute nothing — gate FIRST, exactly like the
@@ -149,10 +150,10 @@ hit_test_interactive_recursive(
      * overlapping siblings; if this ran only on recursion (below) an inactive
      * tab carrying no_click_through would still set *out_blocks and discard the
      * active tab's already-found hit. Return -1 with blocks left 0. */
-    if( component->type == UIELEM_BUILTIN_SIDEBAR && host )
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR && host )
     {
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-        if( UITree_Host(host, &req) != component->u.sidebar.tabno )
+        if( UITree_Host(host, &req) != UITree_CompSidebar(tree, component)->tabno )
             return -1;
     }
 
@@ -161,17 +162,17 @@ hit_test_interactive_recursive(
     int by = 0;
     int bw = 0;
     int bh = 0;
-    UITree_LayoutGetBounds(&component->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, component, &bx, &by, &bw, &bh);
 
     /* A drag in progress moves the widget (and its whole subtree) on screen but
      * leaves position.abs_* untouched (emit applies the same translation). Fold
      * the drag delta into the scroll offset — PointInScrolledBounds tests against
      * bx - scroll_off, so subtracting the delta shifts the hitbox to match what
      * is drawn. This keeps a dragged item's hitbox under the cursor. */
-    if( component->drag_active )
+    if( UITree_CompDragActive(tree, component) )
     {
-        scroll_off_x -= component->drag_visual_x - (bx - scroll_off_x);
-        scroll_off_y -= component->drag_visual_y - (by - scroll_off_y);
+        scroll_off_x -= UITree_CompDragVisualX(tree, component) - (bx - scroll_off_x);
+        scroll_off_y -= UITree_CompDragVisualY(tree, component) - (by - scroll_off_y);
     }
 
     bool const point_in_self =
@@ -191,22 +192,22 @@ hit_test_interactive_recursive(
     if( hit_trace_armed() )
         TORIRS_REPORT("hit: idx=%d com=%d type=%d box=%d,%d %dx%d in_self=%d passthru=%d vis=%d\n",
             node_index,
-            component->component_id,
-            (int)component->type,
+            UITree_CompComponentId(tree, component),
+            (int)UITree_CompType(tree, component),
             bx, by, bw, bh,
             (int)point_in_self,
             (int)UITree_ComponentIsPassThrough(tree, component, host),
-            (int)UITree_ComponentHitTestVisibleHost(component, -1, host));
+            (int)UITree_ComponentHitTestVisibleHost(tree, component, -1, host));
 
     int32_t hit = -1;
     if( point_in_self &&
         !UITree_ComponentIsPassThrough(tree, component, host) &&
-        UITree_ComponentHitTestVisibleHost(component, -1, host) )
+        UITree_ComponentHitTestVisibleHost(tree, component, -1, host) )
         hit = node_index;
 
     /* A no_click_through node covering the point blocks click-through to nodes
      * rendered underneath it (even if the node itself is a passthrough container). */
-    int blocks = (point_in_self && component->no_click_through) ? 1 : 0;
+    int blocks = (point_in_self && UITree_CompNoClickThrough(tree, component)) ? 1 : 0;
     int blocks_world = blocks;
 
     int child_scroll_x = scroll_off_x;
@@ -229,7 +230,7 @@ hit_test_interactive_recursive(
          * A collapsed sibling next to a real interactive target (e.g. the
          * stat-orbs panel next to the minimap in the rev-230 gameframe) made
          * every click on the target resolve to node 0 instead. */
-        if( UITree_LayerCullsChildren(component, bw, bh) )
+        if( UITree_LayerCullsChildren(tree, component, bw, bh) )
             return -1;
         enum UITreeChildClip const rule = UITree_LayerChildClip(
             tree, component, clip, surface, bx - scroll_off_x, by - scroll_off_y, bw, bh, &cc, &cs);
@@ -241,14 +242,14 @@ hit_test_interactive_recursive(
             child_surface = cs;
         }
     }
-    if( component->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, component) == UIELEM_RS_LAYER )
     {
         int effective_scroll_x;
         int effective_scroll_y;
-        UITree_ScrollGetClamped(component, &effective_scroll_x, &effective_scroll_y);
-        if( UITree_ScrollLayerNeedsHorizontal(component) )
+        UITree_ScrollGetClamped(tree, component, &effective_scroll_x, &effective_scroll_y);
+        if( UITree_ScrollLayerNeedsHorizontal(tree, component) )
             child_scroll_x += effective_scroll_x;
-        if( UITree_ScrollLayerNeedsVertical(component) )
+        if( UITree_ScrollLayerNeedsVertical(tree, component) )
             child_scroll_y += effective_scroll_y;
     }
 
@@ -261,7 +262,7 @@ hit_test_interactive_recursive(
      * host's clipped rectangle. That discards the host/ordinary-child hit just
      * as class415 clears earlier mouse/menu work, while allowing the mounted
      * subtree walked next to become the target. */
-    int const mount_rec = UITree_InterfaceParentFind(tree, component->component_id);
+    int const mount_rec = UITree_InterfaceParentFind(tree, UITree_CompComponentId(tree, component));
     int const has_mounts = mount_rec >= 0;
     int const mount_type = has_mounts ? tree->interface_parents[mount_rec].type : -1;
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
@@ -273,13 +274,13 @@ hit_test_interactive_recursive(
             blocks_world = 1;
         }
 
-        for( int32_t child = component->first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, component); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             int const is_mount =
                 has_mounts &&
                 UITree_ChildMountType(
-                    tree, component->component_id, &tree->components[child]) >= 0;
+                    tree, UITree_CompComponentId(tree, component), child) >= 0;
             int child_blocks = 0;
             int child_blocks_world = 0;
             int32_t child_hit;
@@ -341,20 +342,20 @@ collect_nodes_recursive(
     bool const clipped = clip && clip->clip_w > 0 && clip->clip_h > 0 && !UITree_PointInClip(px, py, clip);
     if( clipped && !ctx->events ) return;
 
-    struct UITreeComponent const* component = &tree->components[node_index];
+    int component = node_index;
 
-    if( component->behavior.hide || component->mount_hidden || component->screen_hidden ||
-        (component->projection_hidden || component->widget_hidden) ) return;
+    if( UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) || UITree_CompScreenHidden(tree, component) ||
+        (UITree_CompProjectionHidden(tree, component) || UITree_CompWidgetHidden(tree, component)) ) return;
     if( !UITree_NodeNativeInputPresent(tree, host, node_index) ) return;
 
     /* Inactive sidebar tabs contribute nothing — gate FIRST (like the emit
      * walk), before the no_click_through barrier below. Otherwise an inactive
      * but overlapping tab carrying no_click_through raises ctx->barrier and
      * discards the active tab's already-collected inventory/menu entries. */
-    if( component->type == UIELEM_BUILTIN_SIDEBAR && host )
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR && host )
     {
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-        if( UITree_Host(host, &req) != component->u.sidebar.tabno )
+        if( UITree_Host(host, &req) != UITree_CompSidebar(tree, component)->tabno )
             return;
     }
 
@@ -363,12 +364,12 @@ collect_nodes_recursive(
     int by = 0;
     int bw = 0;
     int bh = 0;
-    UITree_LayoutGetBounds(&component->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, component, &bx, &by, &bw, &bh);
 
-    if( component->drag_active )
+    if( UITree_CompDragActive(tree, component) )
     {
-        scroll_off_x -= component->drag_visual_x - (bx - scroll_off_x);
-        scroll_off_y -= component->drag_visual_y - (by - scroll_off_y);
+        scroll_off_x -= UITree_CompDragVisualX(tree, component) - (bx - scroll_off_x);
+        scroll_off_y -= UITree_CompDragVisualY(tree, component) - (by - scroll_off_y);
     }
 
     bool const point_in_self =
@@ -377,39 +378,39 @@ collect_nodes_recursive(
     /* A blocking panel discards everything rendered under it — including
      * entries already collected — but keeps itself and its subtree. */
     if( !ctx->events && point_in_self &&
-        component->no_click_through && ctx->count > ctx->barrier )
+        UITree_CompNoClickThrough(tree, component) && ctx->count > ctx->barrier )
         ctx->barrier = ctx->count;
 
     /* An RS_INV grid's clickable area is the union of its slot rects, not its
      * (cols x rows)-pixel layout bounds — collect it when a slot is hit even if
      * the click misses the tiny node box. */
     bool const inv_slot_hit =
-        !clipped && collect_inv_grid_slot_hit(component, bx, by, px, py, scroll_off_x, scroll_off_y);
+        !clipped && collect_inv_grid_slot_hit(tree, component, bx, by, px, py, scroll_off_x, scroll_off_y);
 
     struct FrameInputEvent event = { .node_plus_one = node_index + 1 };
-    event.barrier = point_in_self && component->no_click_through;
+    event.barrier = point_in_self && UITree_CompNoClickThrough(tree, component);
     event.world = node_index == tree->world_index && point_in_self;
-    event.geometric = point_in_self && component->type != UIELEM_RS_LAYER;
+    event.geometric = point_in_self && UITree_CompType(tree, component) != UIELEM_RS_LAYER;
     event.interactive = point_in_self &&
                         !UITree_ComponentIsPassThrough(tree, component, host) &&
-                        UITree_ComponentHitTestVisibleHost(component, -1, host);
+                        UITree_ComponentHitTestVisibleHost(tree, component, -1, host);
     if( (point_in_self || inv_slot_hit) &&
-        UITree_ComponentHitTestVisibleHost(component, -1, host) )
+        UITree_ComponentHitTestVisibleHost(tree, component, -1, host) )
     {
         bool const inv_grid =
-            component->type == UIELEM_RS_INV || component->type == UIELEM_RS_INV_TEXT;
+            UITree_CompType(tree, component) == UIELEM_RS_INV || UITree_CompType(tree, component) == UIELEM_RS_INV_TEXT;
         /* Op-bearing containers (e.g. an IF3 layer with cache ops but no CS2
          * hook yet) are menu targets even though the click path treats them as
          * pass-through (reference collects any widget with option strings).
          * Chat panels carry social-op templates in their chat config. */
         bool const has_ops = UITree_MenuHasOpText(tree, component) ||
-                             component->type == UIELEM_BUILTIN_CHAT;
+                             UITree_CompType(tree, component) == UIELEM_BUILTIN_CHAT;
         /* A script-created cell holding an obj is a menu target on the strength
          * of the obj alone. It carries no ops and no hook of its own — the
          * rev-230 worn tab puts "Remove" on the slot LAYER, not on the item
          * child — so every other test here calls it pass-through chrome and
          * drops it, and the equipment slots become unclickable. */
-        bool const has_obj = component->item_id >= 0; /* obj 0 is an item */
+        bool const has_obj = UITree_CompItemId(tree, component) >= 0; /* obj 0 is an item */
         event.menu = inv_grid || has_ops || has_obj || !UITree_ComponentIsPassThrough(tree, component, host);
         if( event.menu && !ctx->events && ctx->count < ctx->max )
             ctx->out[ctx->count++] = node_index;
@@ -426,7 +427,7 @@ collect_nodes_recursive(
         struct UITreeScrollClip cc, cs;
         /* Collapsed clipping layer: nothing under it is drawn, so nothing under
          * it can be hit either (same rule as emit_walk_node). */
-        if( UITree_LayerCullsChildren(component, bw, bh) )
+        if( UITree_LayerCullsChildren(tree, component, bw, bh) )
             return;
         enum UITreeChildClip const rule = UITree_LayerChildClip(
             tree, component, clip, surface, bx - scroll_off_x, by - scroll_off_y, bw, bh, &cc, &cs);
@@ -438,14 +439,14 @@ collect_nodes_recursive(
             child_surface = cs;
         }
     }
-    if( component->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, component) == UIELEM_RS_LAYER )
     {
         int effective_scroll_x;
         int effective_scroll_y;
-        UITree_ScrollGetClamped(component, &effective_scroll_x, &effective_scroll_y);
-        if( UITree_ScrollLayerNeedsHorizontal(component) )
+        UITree_ScrollGetClamped(tree, component, &effective_scroll_x, &effective_scroll_y);
+        if( UITree_ScrollLayerNeedsHorizontal(tree, component) )
             child_scroll_x += effective_scroll_x;
-        if( UITree_ScrollLayerNeedsVertical(component) )
+        if( UITree_ScrollLayerNeedsVertical(tree, component) )
             child_scroll_y += effective_scroll_y;
     }
 
@@ -453,7 +454,7 @@ collect_nodes_recursive(
      * rendering. At the type-0 boundary, slice away the host and everything
      * below/inside its ordinary subtree; mounted entries appended afterwards
      * remain eligible. */
-    int const mount_rec = UITree_InterfaceParentFind(tree, component->component_id);
+    int const mount_rec = UITree_InterfaceParentFind(tree, UITree_CompComponentId(tree, component));
     int const has_mounts = mount_rec >= 0;
     int const mount_type = has_mounts ? tree->interface_parents[mount_rec].type : -1;
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
@@ -465,13 +466,13 @@ collect_nodes_recursive(
             else ctx->barrier = ctx->count;
         }
 
-        for( int32_t child = component->first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, component); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             int const is_mount =
                 has_mounts &&
                 UITree_ChildMountType(
-                    tree, component->component_id, &tree->components[child]) >= 0;
+                    tree, UITree_CompComponentId(tree, component), child) >= 0;
             if( is_mount != mount_sweep )
                 continue;
             collect_nodes_recursive(
@@ -496,7 +497,7 @@ frame_input_events(struct UITree const* tree, struct UITreeHost const* host,
     struct collect_nodes_ctx ctx = { .max = (int)tree->component_count * 2 + 1 };
     ctx.events = calloc((size_t)ctx.max, sizeof(*ctx.events));
     assert(ctx.events);
-    for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
         if( UITree_RootIsDisplayable(tree, root) )
             collect_nodes_recursive(tree, host, root, px, py, 0, 0, NULL, NULL, &ctx);
     *count = UITree_FrameReorder(tree, host, ctx.events, ctx.count, sizeof(*ctx.events),
@@ -532,7 +533,7 @@ ref_hit_test(
         return -1;
 
     int32_t hit = -1;
-    for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
         int32_t root_hit;
         if( !UITree_RootIsDisplayable(tree, root) )
@@ -571,7 +572,7 @@ ref_collect_nodes_at(
         return kept;
     }
 
-    for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
         if( !UITree_RootIsDisplayable(tree, root) )
             continue;
@@ -606,7 +607,7 @@ ref_hit_test_interactive(
         return -1;
 
     int32_t hit = -1;
-    for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
         int root_blocks = 0;
         int32_t root_hit;
@@ -649,7 +650,7 @@ ref_point_blocks_world(
         return blocked;
     }
 
-    for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+    for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
     {
         int root_blocks = 0;
         int root_blocks_world = 0;
@@ -701,7 +702,7 @@ find_hovered_recursive(
                          !UITree_PointInClip(mouse_x, mouse_y, clip);
     if( clipped && !ordered->items ) return;
 
-    struct UITreeComponent const* component = &tree->components[node_index];
+    int component = node_index;
     if( !UITree_NodeNativeVisible(tree, host, node_index, -1) ) return;
 
     /* Match hit-test / emit: any hidden node is pruned (no self-report, no
@@ -710,16 +711,16 @@ find_hovered_recursive(
      * visible jewellery-enchant sibling (last-match-wins). IF1 overlayer
      * tooltips stay correct: the visible cell redirects via over_layer_id;
      * the hidden tooltip layer never needs to self-report. */
-    if( component->behavior.hide || component->mount_hidden || component->screen_hidden ||
-        (component->projection_hidden || component->widget_hidden) ) return;
+    if( UITree_CompHide(tree, component) || UITree_CompMountHidden(tree, component) || UITree_CompScreenHidden(tree, component) ||
+        (UITree_CompProjectionHidden(tree, component) || UITree_CompWidgetHidden(tree, component)) ) return;
 
     /* Inactive sidebar tabs contribute nothing — gate FIRST (like the emit
      * walk), before this node can self-report as hovered via over_layer_id /
      * over_color / hover hooks below. */
-    if( component->type == UIELEM_BUILTIN_SIDEBAR && host )
+    if( UITree_CompType(tree, component) == UIELEM_BUILTIN_SIDEBAR && host )
     {
         struct UITreeHostRequest req = { .kind = UITREE_HOST_GET_SELECTED_TAB };
-        if( UITree_Host(host, &req) != component->u.sidebar.tabno )
+        if( UITree_Host(host, &req) != UITree_CompSidebar(tree, component)->tabno )
             return;
     }
 
@@ -727,7 +728,7 @@ find_hovered_recursive(
     int by = 0;
     int bw = 0;
     int bh = 0;
-    UITree_LayoutGetBounds(&component->position, &bx, &by, &bw, &bh);
+    UITree_LayoutGetBounds(tree, component, &bx, &by, &bw, &bh);
 
     bool const mouse_in_bounds = !clipped && UITree_PointInScrolledBounds(
         mouse_x, mouse_y, bx, by, bw, bh, scroll_off_x, scroll_off_y);
@@ -738,22 +739,22 @@ find_hovered_recursive(
      * become hovered below. */
     int candidate = -1;
     int const reset = mouse_in_bounds &&
-                      (component->no_click_through || (ordered->items && node_index == tree->world_index));
+                      (UITree_CompNoClickThrough(tree, component) || (ordered->items && node_index == tree->world_index));
 
-    if( mouse_in_bounds && component->component_id >= 0 )
+    if( mouse_in_bounds && UITree_CompComponentId(tree, component) >= 0 )
     {
         /* IF1 over-layer / colourOver redirect (TS addComponentOptions). */
-        if( component->behavior.over_layer_id >= 0 )
-            candidate = component->behavior.over_layer_id;
-        else if( component->behavior.over_color != 0 )
-            candidate = component->component_id;
+        if( UITree_CompOverLayerId(tree, component) >= 0 )
+            candidate = UITree_CompOverLayerId(tree, component);
+        else if( UITree_CompOverColor(tree, component) != 0 )
+            candidate = UITree_CompComponentId(tree, component);
         /* CS2/IF3 addition: components with hover scripts must also report as
          * hovered so on_mouse_over / on_mouse_leave / on_mouse_repeat dispatch
          * (main loop). */
-        else if( UITree_Hooks(component)->on_mouse_over.script_id > 0 ||
-                 UITree_Hooks(component)->on_mouse_leave.script_id > 0 ||
-                 UITree_Hooks(component)->on_mouse_repeat.script_id > 0 )
-            candidate = component->component_id;
+        else if( UITree_Hooks(tree, component)->on_mouse_over.script_id > 0 ||
+                 UITree_Hooks(tree, component)->on_mouse_leave.script_id > 0 ||
+                 UITree_Hooks(tree, component)->on_mouse_repeat.script_id > 0 )
+            candidate = UITree_CompComponentId(tree, component);
     }
 
     if( ordered->items )
@@ -783,7 +784,7 @@ find_hovered_recursive(
         struct UITreeScrollClip cc, cs;
         /* Collapsed clipping layer: nothing under it is drawn, so nothing under
          * it can be hit either (same rule as emit_walk_node). */
-        if( UITree_LayerCullsChildren(component, bw, bh) )
+        if( UITree_LayerCullsChildren(tree, component, bw, bh) )
             return;
         enum UITreeChildClip const rule = UITree_LayerChildClip(
             tree, component, clip, surface, bx - scroll_off_x, by - scroll_off_y, bw, bh, &cc, &cs);
@@ -795,14 +796,14 @@ find_hovered_recursive(
             child_surface = cs;
         }
     }
-    if( component->type == UIELEM_RS_LAYER )
+    if( UITree_CompType(tree, component) == UIELEM_RS_LAYER )
     {
         int effective_scroll_x;
         int effective_scroll_y;
-        UITree_ScrollGetClamped(component, &effective_scroll_x, &effective_scroll_y);
-        if( UITree_ScrollLayerNeedsHorizontal(component) )
+        UITree_ScrollGetClamped(tree, component, &effective_scroll_x, &effective_scroll_y);
+        if( UITree_ScrollLayerNeedsHorizontal(tree, component) )
             child_scroll_x += effective_scroll_x;
-        if( UITree_ScrollLayerNeedsVertical(component) )
+        if( UITree_ScrollLayerNeedsVertical(tree, component) )
             child_scroll_y += effective_scroll_y;
     }
 
@@ -811,7 +812,7 @@ find_hovered_recursive(
      * and origin or a mounted control can draw in one place and fire hover
      * hooks in another. Type-0 capture also clears hover selected underneath
      * the host before the mounted subtree gets its turn. */
-    int const mount_rec = UITree_InterfaceParentFind(tree, component->component_id);
+    int const mount_rec = UITree_InterfaceParentFind(tree, UITree_CompComponentId(tree, component));
     int const has_mounts = mount_rec >= 0;
     int const mount_type = has_mounts ? tree->interface_parents[mount_rec].type : -1;
     for( int mount_sweep = 0; mount_sweep <= has_mounts; mount_sweep++ )
@@ -819,13 +820,13 @@ find_hovered_recursive(
         if( mount_sweep == 1 && mount_type == 0 )
             *out_hovered_component_id = -1;
 
-        for( int32_t child = component->first_child; child >= 0;
-             child = tree->components[child].next_sibling )
+        for( int32_t child = UITree_CompFirstChild(tree, component); child >= 0;
+             child = UITree_CompNextSibling(tree, child) )
         {
             int const is_mount =
                 has_mounts &&
                 UITree_ChildMountType(
-                    tree, component->component_id, &tree->components[child]) >= 0;
+                    tree, UITree_CompComponentId(tree, component), child) >= 0;
             if( is_mount != mount_sweep )
                 continue;
             find_hovered_recursive(
@@ -864,7 +865,7 @@ ref_find_hovered_for_region(
         find_hovered_recursive(tree, host, root_index, mouse_x, mouse_y, 0, 0,
                                NULL, NULL, &hovered, &ordered);
     else
-        for( int32_t root = tree->root_index; root >= 0; root = tree->components[root].next_sibling )
+        for( int32_t root = tree->root_index; root >= 0; root = UITree_CompNextSibling(tree, root) )
             if( UITree_RootIsDisplayable(tree, root) )
                 find_hovered_recursive(tree, host, root, mouse_x, mouse_y, 0, 0,
                                        NULL, NULL, &hovered, &ordered);
@@ -985,7 +986,7 @@ walk_node_depth(struct UITree const* tree, int32_t node)
     int depth = 0;
     while( node >= 0 )
     {
-        node = tree->components[node].parent;
+        node = UITree_CompParent(tree, node);
         depth++;
     }
     return depth;
@@ -1116,43 +1117,42 @@ scene_build(struct WalkScene* scene, uint32_t seed, int allow_minimenu, struct W
         scene->nodes[scene->node_count++] = node;
 
         {
-            struct UITreeComponent* component = &scene->tree->components[node];
             if( walk_chance(&rng, 15) )
-                component->behavior.click_mask = 6;
+                UITree_CompSetClickMask(scene->tree, node, 6);
             if( walk_chance(&rng, 12) )
             {
-                UITree_HooksMut(component)->on_click.script_id = 42;
-                UITree_HooksMut(component)->on_mouse_over.script_id = 43;
+                UITree_HooksMut(scene->tree, node)->on_click.script_id = 42;
+                UITree_HooksMut(scene->tree, node)->on_mouse_over.script_id = 43;
             }
             /* The three things that make a node self-report as hovered. */
             if( walk_chance(&rng, 10) )
-                UITree_HooksMut(component)->on_mouse_repeat.script_id = 44;
+                UITree_HooksMut(scene->tree, node)->on_mouse_repeat.script_id = 44;
             if( walk_chance(&rng, 10) )
-                component->behavior.over_color = 0x00ff00;
+                UITree_CompSetOverColor(scene->tree, node, 0x00ff00);
             if( walk_chance(&rng, 6) )
-                component->behavior.over_layer_id = spec.component_id;
+                UITree_CompSetOverLayerId(scene->tree, node, spec.component_id);
             if( walk_chance(&rng, 8) )
-                component->item_id = walk_range(&rng, 1, 9999);
+                UITree_CompSetItemId(scene->tree, node, walk_range(&rng, 1, 9999));
             if( walk_chance(&rng, 8) )
             {
-                component->no_click_through = 1;
+                UITree_CompSetNoClickThrough(scene->tree, node, 1);
                 scene->has_barrier = 1;
             }
             /* Low per-node odds on purpose: any hidden flag prunes a whole
              * subtree, and at 5% a tree 40 deep is dead before the point ever
              * reaches a leaf. */
-            if( walk_chance(&rng, 2) ) { component->behavior.hide = 1; scene->has_hidden_flag = 1; }
-            if( walk_chance(&rng, 2) ) { component->mount_hidden = 1; scene->has_hidden_flag = 1; }
-            if( walk_chance(&rng, 2) ) { component->screen_hidden = 1; scene->has_hidden_flag = 1; }
-            if( walk_chance(&rng, 2) ) { component->projection_hidden = 1; scene->has_hidden_flag = 1; }
-            if( walk_chance(&rng, 2) ) { component->widget_hidden = 1; scene->has_hidden_flag = 1; }
+            if( walk_chance(&rng, 2) ) { UITree_CompSetHide(scene->tree, node, 1); scene->has_hidden_flag = 1; }
+            if( walk_chance(&rng, 2) ) { UITree_CompSetMountHidden(scene->tree, node, 1); scene->has_hidden_flag = 1; }
+            if( walk_chance(&rng, 2) ) { UITree_CompSetScreenHidden(scene->tree, node, 1); scene->has_hidden_flag = 1; }
+            if( walk_chance(&rng, 2) ) { UITree_CompSetProjectionHidden(scene->tree, node, 1); scene->has_hidden_flag = 1; }
+            if( walk_chance(&rng, 2) ) { UITree_CompSetWidgetHidden(scene->tree, node, 1); scene->has_hidden_flag = 1; }
             /* The frame-hidden flag's draw, kept so every scene seed stays the scene it was. */
             (void)walk_chance(&rng, 2);
             if( walk_chance(&rng, 5) )
             {
                 UITree_SetComponentDragActive(scene->tree, node, 1);
-                component->drag_visual_x = walk_range(&rng, -40, 240);
-                component->drag_visual_y = walk_range(&rng, -40, 200);
+                UITree_CompSetDragVisualX(scene->tree, node, walk_range(&rng, -40, 240));
+                UITree_CompSetDragVisualY(scene->tree, node, walk_range(&rng, -40, 200));
                 scene->has_drag = 1;
             }
             if( type == UIELEM_RS_LAYER && walk_chance(&rng, 18) )
@@ -1173,19 +1173,18 @@ scene_build(struct WalkScene* scene, uint32_t seed, int allow_minimenu, struct W
     {
         int const host_slot = walk_range(&rng, 0, scene->node_count - 1);
         int32_t const host_node = scene->nodes[host_slot];
-        int32_t const child = scene->tree->components[host_node].first_child;
+        int32_t const child = UITree_CompFirstChild(scene->tree, host_node);
         if( child < 0 )
             continue;
-        scene->tree->components[child].component_id =
-            (WALK_MOUNT_GROUP << 16) | (int)(walk_rand(&rng) % 4000u);
-        UITree_InterfaceParentSet(scene->tree, scene->tree->components[host_node].component_id,
+        UITree_CompSetComponentId(scene->tree, child, (WALK_MOUNT_GROUP << 16) | (int)(walk_rand(&rng) % 4000u));
+        UITree_InterfaceParentSet(scene->tree, UITree_CompComponentId(scene->tree, host_node),
                                   WALK_MOUNT_GROUP, walk_range(&rng, 0, 1) ? 0 : 1);
         scene->has_mount = 1;
     }
 
     for( int i = 0; i < scene->node_count; i++ )
     {
-        enum UITreeComponentType const type = scene->tree->components[scene->nodes[i]].type;
+        enum UITreeComponentType const type = UITree_CompType(scene->tree, scene->nodes[i]);
         if( type != UIELEM_BUILTIN_MINIMAP && type != UIELEM_BUILTIN_REDSTONE_TAB &&
             type != UIELEM_BUILTIN_COMPASS && type != UIELEM_BUILTIN_CROSS )
             continue;
@@ -1461,7 +1460,7 @@ test_input_walk_equivalence(void)
                 /* Aim at a node so the walks actually resolve hits. */
                 int32_t const node = scene.nodes[walk_range(&rng, 0, scene.node_count - 1)];
                 int bx = 0, by = 0, bw = 0, bh = 0;
-                UITree_LayoutGetBounds(&scene.tree->components[node].position, &bx, &by, &bw, &bh);
+                UITree_LayoutGetBounds(scene.tree, node, &bx, &by, &bw, &bh);
                 px = bx + bw / 2 + walk_range(&rng, -2, 2);
                 py = by + bh / 2 + walk_range(&rng, -2, 2);
             }

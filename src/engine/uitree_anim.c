@@ -129,14 +129,15 @@ UITreeAnim_RequestMissing(
     for( mi = 0; mi < model_n; mi++ )
     {
         int32_t idx = tree->models.slots[mi];
-        struct UITreeComponent const* c;
+        int c;
         int seq;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed || c->type != UIELEM_RS_MODEL )
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
             continue;
-        seq = c->cs1_active ? c->u.rs_model.active_anim_seq_id : c->u.rs_model.anim_seq_id;
-        if( seq < 0 || (c->cs1_active ? c->u.rs_model.active_model_id : c->u.rs_model.gamecache_model_id) < 0 )
+        seq = UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_anim_seq_id : UITree_CompRsModel(tree, c)->anim_seq_id;
+        if( seq < 0 || (UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_model_id : UITree_CompRsModel(tree, c)->gamecache_model_id) < 0 )
             continue;
         if( ToriDraw_SceneAnimationGet(scene, seq) )
             continue;
@@ -164,35 +165,36 @@ UITreeAnim_Advance(
     for( mi = 0; mi < model_n; mi++ )
     {
         int32_t idx = tree->models.slots[mi];
-        struct UITreeComponent* c;
+        int c;
         int seq;
         int model_id;
         struct ToriDraw_Animation* anim;
         struct ToriDraw_ModelHandle hnd;
-        assert(idx >= 0 && (uint32_t)idx < tree->component_count);
-        c = &tree->components[idx];
-        if( c->freed || c->type != UIELEM_RS_MODEL )
+        assert(idx >= 0);
+        assert((uint32_t)idx < tree->component_count);
+        c = idx;
+        if( UITree_CompFreed(tree, c) || UITree_CompType(tree, c) != UIELEM_RS_MODEL )
             continue;
         if( cycles > 0 &&
-            (c->u.rs_model.rotate_x_speed != 0 || c->u.rs_model.rotate_y_speed != 0) )
+            (UITree_CompRsModel(tree, c)->rotate_x_speed != 0 || UITree_CompRsModel(tree, c)->rotate_y_speed != 0) )
         {
             int const xan =
-                (c->u.rs_model.xan + c->u.rs_model.rotate_x_speed * cycles) & 2047;
+                (UITree_CompRsModel(tree, c)->xan + UITree_CompRsModel(tree, c)->rotate_x_speed * cycles) & 2047;
             int const yan =
-                (c->u.rs_model.yan + c->u.rs_model.rotate_y_speed * cycles) & 2047;
+                (UITree_CompRsModel(tree, c)->yan + UITree_CompRsModel(tree, c)->rotate_y_speed * cycles) & 2047;
             (void)UITree_SetModelPoseAt(
                 tree,
                 idx,
-                c->u.rs_model.x_offset,
-                c->u.rs_model.y_offset,
+                UITree_CompRsModel(tree, c)->x_offset,
+                UITree_CompRsModel(tree, c)->y_offset,
                 xan,
                 yan,
-                c->u.rs_model.zan,
+                UITree_CompRsModel(tree, c)->zan,
                 0);
             applied = 1;
         }
-        seq = c->cs1_active ? c->u.rs_model.active_anim_seq_id : c->u.rs_model.anim_seq_id;
-        model_id = c->cs1_active ? c->u.rs_model.active_model_id : c->u.rs_model.gamecache_model_id;
+        seq = UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_anim_seq_id : UITree_CompRsModel(tree, c)->anim_seq_id;
+        model_id = UITree_CompCs1Active(tree, c) ? UITree_CompRsModel(tree, c)->active_model_id : UITree_CompRsModel(tree, c)->gamecache_model_id;
         if( seq < 0 || model_id < 0 )
             continue;
 
@@ -211,7 +213,7 @@ UITreeAnim_Advance(
                 debug = torirs_env_anim_debug() != NULL;
             if( debug )
                 TORIRS_ERR("uitree_anim: com=0x%x seq=%d not posable (anim=%p base=%p frames=%d)\n",
-                    c->component_id,
+                    UITree_CompComponentId(tree, c),
                     seq,
                     (void*)anim,
                     (void*)(anim ? anim->base : NULL),
@@ -224,15 +226,15 @@ UITreeAnim_Advance(
             continue;
 
         {
-            int fr = c->u.rs_model.anim_frame;
-            int cyc = c->u.rs_model.anim_frame_cycle + cycles;
+            int fr = UITree_CompRsModel(tree, c)->anim_frame;
+            int cyc = UITree_CompRsModel(tree, c)->anim_frame_cycle + cycles;
 
             if( fr < 0 || fr >= anim->frame_count )
                 fr = 0;
 
             /* Held nodes stay on anim_frame — the reference poses the design
              * preview once and only spins modelYAn afterwards. */
-            if( c->u.rs_model.anim_hold )
+            if( UITree_CompRsModel(tree, c)->anim_hold )
             {
                 cyc = 0;
             }

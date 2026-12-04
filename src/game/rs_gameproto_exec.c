@@ -26,23 +26,23 @@ clearinv_node(
     struct UITree* tree,
     int32_t idx)
 {
-    struct UITreeComponent* c;
+    int c;
 
     assert(tree);
     if( idx < 0 || (uint32_t)idx >= tree->component_count )
         return;
-    c = &tree->components[idx];
-    if( c->freed )
+    c = idx;
+    if( UITree_CompFreed(tree, c) )
         return;
     /* A plugin-owned control under a cache container is not the server's
      * inventory: it carries no obj and neither do its children. The slot
      * remount sweep keeps owned children the same way. */
-    if( c->plugin_owner )
+    if( UITree_CompPluginOwner(tree, c) )
         return;
-    (void)UITree_SetObjectAt(tree, idx, 0, 0, -1, 0, c->item_num_mode);
-    for( int32_t child = c->first_child; child >= 0; )
+    (void)UITree_SetObjectAt(tree, idx, 0, 0, -1, 0, UITree_CompItemNumMode(tree, c));
+    for( int32_t child = UITree_CompFirstChild(tree, c); child >= 0; )
     {
-        int32_t next = tree->components[child].next_sibling;
+        int32_t next = UITree_CompNextSibling(tree, child);
         clearinv_node(tree, child);
         child = next;
     }

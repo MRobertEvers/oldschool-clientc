@@ -65,7 +65,7 @@ agent_role_text(
     struct App* app,
     const char* role)
 {
-    const struct UITreeComponent* node;
+    int node;
     int32_t index;
 
     if( !app->tree )
@@ -73,10 +73,10 @@ agent_role_text(
     index = UITree_RoleNodeByName(app->tree, &app->ui_roles, role);
     if( index < 0 )
         return NULL;
-    node = &app->tree->components[index];
-    if( node->type != UIELEM_RS_TEXT )
+    node = index;
+    if( UITree_CompType(app->tree, node) != UIELEM_RS_TEXT )
         return NULL;
-    return node->u.rs_text.text ? node->u.rs_text.text : "";
+    return UITree_CompRsText(app->tree, node)->text ? UITree_CompRsText(app->tree, node)->text : "";
 }
 
 /** The same, only while the node is on screen: neither it nor anything above
