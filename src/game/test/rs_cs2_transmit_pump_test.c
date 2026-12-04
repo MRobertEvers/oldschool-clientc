@@ -1685,12 +1685,15 @@ test_widget_animation_instances(void)
     skeletal->frame_count = 2; skeletal->frame_step = 2;
     skeletal->skeletal = calloc(1, sizeof(*skeletal->skeletal));
     skeletal->skeletal->frame_count = 2; skeletal->skeletal->bone_count = 1;
-    skeletal->skeletal->matrices = calloc(32, sizeof(float));
-    for( int i = 0; i < 2; ++i )
     {
-        float* m = skeletal->skeletal->matrices + i*16;
-        m[0] = m[5] = m[10] = m[15] = 1;
-        m[12] = 300 + 100*i;
+        float matrices[32] = { 0 };
+        for( int i = 0; i < 2; ++i )
+        {
+            float* m = matrices + i*16;
+            m[0] = m[5] = m[10] = m[15] = 1;
+            m[12] = 300 + 100*i;
+        }
+        ToriDraw_SkeletalTrackFromArray(&skeletal->skeletal->palette, matrices, 2, 1);
     }
     ToriDraw_SceneAnimationAdd(scene, 303, skeletal);
     UITree_SetModelAnimationAt(fx.tree, 0, 303, 0, 0, 0);

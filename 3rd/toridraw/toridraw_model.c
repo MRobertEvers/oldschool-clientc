@@ -1189,11 +1189,11 @@ tori_skeletal_apply_alpha(
 }
 
 /* Skin every animaya vertex by the weighted sum of its bones' matrices.
- * frame_matrices[bone * 16 .. +15] is the column-major mat4 for that bone. */
+ * bone_matrices[bone] is the column-major mat4 for that bone. */
 static void
 tori_skeletal_skin(
     struct ToriDraw_Model* model,
-    const float* frame_matrices,
+    const float* const* bone_matrices,
     int bone_count)
 {
     const struct ToriDraw_ModelCold* bind = ToriDraw_ModelColdRead(model);
@@ -1228,7 +1228,7 @@ tori_skeletal_skin(
                 continue;
 
             /* Column-major mat4 multiply: out = (scale/255) * M * [ox, oy, oz, 1] */
-            const float* M = &frame_matrices[bone * 16];
+            const float* M = bone_matrices[bone];
             if( !tori_skeletal_matrix_is_finite(M) )
                 continue;
 
@@ -1260,19 +1260,34 @@ ToriDraw_ModelAnimateSkeletal(
     const struct ToriDraw_SkeletalAnim* skeletal,
     int frame_index)
 {
-    assert(model && skeletal && frame_index >= 0 && frame_index < skeletal->frame_count);
+    assert(model);
+    assert(skeletal);
+    assert(frame_index >= 0);
+    assert(frame_index < skeletal->frame_count);
     assert(ToriDraw_ModelColdRead(model)->original_vertices_x);
     assert(ToriDraw_ModelColdRead(model)->original_vertices_y);
     assert(ToriDraw_ModelColdRead(model)->original_vertices_z);
     assert(ToriDraw_ModelColdRead(model)->animaya_group_counts);
     assert(ToriDraw_ModelColdRead(model)->animaya_groups);
     assert(ToriDraw_ModelColdRead(model)->animaya_scales);
-    assert(skeletal->matrices);
+    assert(ToriDraw_SkeletalTrackBaked(&skeletal->palette));
 
-    tori_skeletal_skin(
-        model,
-        &skeletal->matrices[(size_t)frame_index * (size_t)skeletal->bone_count * 16],
-        skeletal->bone_count);
+    /* The frame's row of the dense palette, resolved once per pose rather
+     * than per vertex influence. Rigs run to ~250 bones; a wider one takes
+     * the heap. */
+    int const bones = skeletal->bone_count;
+    const float* bone_matrices_stack[256] = { NULL };
+    const float** bone_matrices = bone_matrices_stack;
+    if( bones > 256 )
+    {
+        bone_matrices = TORIDRAW_MALLOC((size_t)bones * sizeof(*bone_matrices));
+        assert(bone_matrices);
+    }
+    for( int b = 0; b < bones; b++ )
+        bone_matrices[b] = ToriDraw_SkeletalTrackMatrix(&skeletal->palette, frame_index, b);
+    tori_skeletal_skin(model, bone_matrices, bones);
+    if( bone_matrices != bone_matrices_stack )
+        TORIDRAW_FREE(bone_matrices);
 
     /* After the bones, as the client's method4872. */
     tori_skeletal_apply_alpha(model, skeletal, frame_index);
@@ -1338,9 +1353,9 @@ ToriDraw_ModelAnimateSkeletalMasked(
     assert(action_frame >= 0 && action_frame < action->frame_count);
     assert(walk_frame >= 0 && walk_frame < walk->frame_count);
     assert(ToriDraw_SkeletalAnimSharesRig(action, walk));
-    assert(action->locals);
+    assert(ToriDraw_SkeletalTrackBaked(&action->locals));
     assert(action->parents);
-    assert(walk->locals);
+    assert(ToriDraw_SkeletalTrackBaked(&walk->locals));
     assert(walk->inverse_binds);
     assert(ToriDraw_ModelColdRead(model)->original_vertices_x);
     assert(ToriDraw_ModelColdRead(model)->original_vertices_y);
@@ -1350,8 +1365,6 @@ ToriDraw_ModelAnimateSkeletalMasked(
     assert(ToriDraw_ModelColdRead(model)->animaya_scales);
 
     int const bones = action->bone_count;
-    const float* action_locals = &action->locals[(size_t)action_frame * (size_t)bones * 16];
-    const float* walk_locals = &walk->locals[(size_t)walk_frame * (size_t)bones * 16];
     const float** bone_locals = TORIDRAW_MALLOC((size_t)bones * sizeof(*bone_locals));
     float* model_matrices = TORIDRAW_MALLOC((size_t)bones * 16 * sizeof(float));
     float* palette = TORIDRAW_MALLOC((size_t)bones * 16 * sizeof(float));
@@ -1365,15 +1378,20 @@ ToriDraw_ModelAnimateSkeletalMasked(
      * false, the walk pass every bone whose mask is true. The mask is 256
      * wide; a bone past it the client would never reach. */
     for( int b = 0; b < bones; b++ )
-        bone_locals[b] = (b < 256 && masks[b]) ? &walk_locals[b * 16] : &action_locals[b * 16];
+        bone_locals[b] = (b < 256 && masks[b])
+                             ? ToriDraw_SkeletalTrackMatrix(&walk->locals, walk_frame, b)
+                             : ToriDraw_SkeletalTrackMatrix(&action->locals, action_frame, b);
     for( int b = 0; b < bones; b++ )
         tori_skeletal_compose(model_matrices, state, action->parents, bone_locals, b);
     /* Skinned once, after the walk pass, with the walk anim's pose
      * (class174.method5754 with var6 only on the second pass). */
     for( int b = 0; b < bones; b++ )
         tori_mat4_mul(&palette[b * 16], &model_matrices[b * 16], &walk->inverse_binds[b * 16]);
+    /* The composed palette's rows, for the skin (bone_locals is spent). */
+    for( int b = 0; b < bones; b++ )
+        bone_locals[b] = &palette[b * 16];
 
-    tori_skeletal_skin(model, palette, bones);
+    tori_skeletal_skin(model, bone_locals, bones);
 
     TORIDRAW_FREE(state);
     TORIDRAW_FREE(palette);

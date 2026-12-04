@@ -124,6 +124,34 @@ RSCache_Dat2SkeletalBaseBake(
     float** locals_out);
 
 /**
+ * The bake one tick at a time: `emit(ctx, frame, palette, locals)` for each
+ * frame in order, `palette` and `locals` each [bone_count * 16] and valid only
+ * for the call (the next tick reuses them). Bit-identical, entry for entry, to
+ * RSCache_Dat2SkeletalBaseBake's arrays, without holding every tick at once:
+ * the caller keeps what it wants in whatever form it wants. Returns the frame
+ * count (`frame_limit` as there).
+ */
+typedef void (*RSCache_Dat2SkeletalBakeEmit)(
+    void* ctx,
+    int frame,
+    const float* palette,
+    const float* locals);
+
+int
+RSCache_Dat2SkeletalBaseBakeEach(
+    const struct RSCache_Dat2AnimMaya* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    int frame_limit,
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx);
+
+/** The frame count RSCache_Dat2SkeletalBaseBakeEach will emit. */
+int
+RSCache_Dat2SkeletalBaseBakeFrameCount(
+    const struct RSCache_Dat2AnimMaya* maya,
+    int frame_limit);
+
+/**
  * The same ticks as RSCache_Dat2SkeletalBaseBakePalette, before the hierarchy:
  * each bone's own animMatrix (its curves over this animation's bind pose),
  *

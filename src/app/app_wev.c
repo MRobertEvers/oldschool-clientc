@@ -1830,7 +1830,7 @@ app_wev_advance_bobs(struct App* app)
             frame = sk->frame_count - 1;
 
         /* Column-major 4x4: the translation column is elements 12..14. */
-        wev->bob_y = -(int)lroundf(sk->matrices[(size_t)(frame * sk->bone_count) * 16 + 13]);
+        wev->bob_y = -(int)lroundf(ToriDraw_SkeletalTrackMatrix(&sk->palette, frame, 0)[13]);
         if( app_wev_debug_enabled() && frame % 60 == 0 )
             fprintf(
                 stderr,

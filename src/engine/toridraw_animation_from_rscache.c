@@ -332,16 +332,11 @@ static void
 skeletal_rig_from_rscache(
     struct ToriDraw_SkeletalAnim* skeletal,
     struct RSCache_Dat2AnimMaya const* maya,
-    struct RSCache_Dat2SkeletalBase* base,
-    float* locals)
+    struct RSCache_Dat2SkeletalBase* base)
 {
     int const bones = skeletal->bone_count;
 
-    assert(locals);
     skeletal->base_id = base->id;
-    if( ToriMem_ToriDrawInstalled() )
-        locals = ToriMem_Adopt(locals, ToriMem_LibToriDraw());
-    skeletal->locals = locals;
     skeletal->parents = TORIDRAW_MALLOC((size_t)bones * sizeof(int));
     skeletal->inverse_binds = TORIDRAW_MALLOC((size_t)bones * 16 * sizeof(float));
     assert(skeletal->parents);
@@ -359,6 +354,28 @@ skeletal_rig_from_rscache(
     }
 }
 
+/* The bake's ticks, straight into the two dense tracks: no tick is held
+ * beyond the one in hand except as a distinct matrix. */
+struct skeletal_bake_sink
+{
+    struct ToriDraw_SkeletalTrackBuilder palette;
+    struct ToriDraw_SkeletalTrackBuilder locals;
+};
+
+static void
+skeletal_bake_emit(
+    void* ctx,
+    int frame,
+    const float* palette,
+    const float* locals)
+{
+    struct skeletal_bake_sink* sink = ctx;
+    (void)frame;
+    assert(frame == sink->palette.frames_pushed);
+    ToriDraw_SkeletalTrackPush(&sink->palette, palette);
+    ToriDraw_SkeletalTrackPush(&sink->locals, locals);
+}
+
 struct ToriDraw_SkeletalAnim*
 ToriDraw_SkeletalAnimFromRSCache(
     int seq_id,
@@ -368,10 +385,9 @@ ToriDraw_SkeletalAnimFromRSCache(
     int frame_limit)
 {
     struct ToriDraw_SkeletalAnim* skeletal;
-    float* palette = NULL;
-    float* locals = NULL;
-    int frame_count = 0;
-    int bone_count = 0;
+    struct skeletal_bake_sink sink;
+    int frame_count;
+    int bone_count;
 
     assert(maya);
     assert(base);
@@ -380,25 +396,27 @@ ToriDraw_SkeletalAnimFromRSCache(
     /* A rig with no bones has nothing to bake (the palette path's NULL). */
     if( base->bone_count <= 0 )
         return NULL;
+    frame_count = RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit);
+    bone_count = base->bone_count;
+    /* Even a curveless animation has its tick 0. */
+    assert(frame_count > 0);
     /* The palette and the walkmerge's locals in one pass: each bone's
-     * animMatrix is built once for both. */
-    RSCache_Dat2SkeletalBaseBake(
-        maya, base, frame_limit, &frame_count, &bone_count, &palette, &locals);
+     * animMatrix is built once for both, and each is kept as its distinct
+     * runs (ToriDraw_SkeletalTrack), bit-identical to the whole arrays. */
+    ToriDraw_SkeletalTrackBegin(&sink.palette, frame_count, bone_count);
+    ToriDraw_SkeletalTrackBegin(&sink.locals, frame_count, bone_count);
+    int const baked = RSCache_Dat2SkeletalBaseBakeEach(maya, base, frame_limit, skeletal_bake_emit, &sink);
+    assert(baked == frame_count);
+    (void)baked;
 
     skeletal = TORIDRAW_CALLOC(1, sizeof(*skeletal));
     assert(skeletal);
     skeletal->id = seq_id;
     skeletal->bone_count = bone_count;
     skeletal->frame_count = frame_count;
-    /* rscache's palette becomes toridraw's; ToriDraw_SkeletalAnimFree releases
-     * it. Both libraries allocate through ToriMem or both through libc
-     * (install every library or none), so the handoff moves nothing -- with
-     * ToriMem it only re-labels the block as toridraw's. */
-    assert(ToriMem_RSCacheInstalled() == ToriMem_ToriDrawInstalled());
-    if( ToriMem_ToriDrawInstalled() )
-        palette = ToriMem_Adopt(palette, ToriMem_LibToriDraw());
-    skeletal->matrices = palette;
+    ToriDraw_SkeletalTrackEnd(&sink.palette, &skeletal->palette);
+    ToriDraw_SkeletalTrackEnd(&sink.locals, &skeletal->locals);
     skeletal_alpha_from_rscache(skeletal, maya, framemap);
-    skeletal_rig_from_rscache(skeletal, maya, base, locals);
+    skeletal_rig_from_rscache(skeletal, maya, base);
     return skeletal;
 }

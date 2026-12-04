@@ -2592,7 +2592,7 @@ es3_animation_pose_frame(
     if( skeletal )
     {
         int skeletal_frame = frame < skeletal->frame_count ? frame : 0;
-        if( skeletal->frame_count > 0 && skeletal->matrices &&
+        if( skeletal->frame_count > 0 && ToriDraw_SkeletalTrackBaked(&skeletal->palette) &&
             skin->animaya_vertex_count > 0 && skin->animaya_group_counts &&
             skin->animaya_groups && skin->animaya_scales )
         {

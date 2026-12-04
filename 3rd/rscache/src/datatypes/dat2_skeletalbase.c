@@ -603,36 +603,44 @@ skb_bone_chain_still(
 }
 
 /*
- * The bake: every tick's animMatrix per bone into `locals`, and its skinning
- * matrix into `palette`, both [frame_count * bone_count * 16].
+ * The bake: every tick's animMatrix per bone (`locals`) and its skinning
+ * matrix (`palette`), handed to `emit` one tick at a time in frame-sized
+ * buffers ([bone_count * 16] each) that are reused for the next tick.
  *
  * Each animMatrix is built once and composed through the parents from the
  * locals (it used to be built twice, once per output). A bone no curve drives
  * has the same animMatrix at every tick, and a bone whose whole chain is
- * undriven the same palette entry: those are computed on tick 0 and copied.
- * A ship's 121-bone sail drives few of its bones over 811 ticks, and baking it
- * whole was a 40 ms frame each time the sail changed state (RSProx 4407).
+ * undriven the same palette entry: those are computed on tick 0 and left in
+ * the buffers untouched. A ship's 121-bone sail drives few of its bones over
+ * 811 ticks, and baking it whole was a 40 ms frame each time the sail changed
+ * state (RSProx 4407).
  */
 static void
 skb_bake(
     const struct RSCache_Dat2AnimMaya* maya,
     struct RSCache_Dat2SkeletalBase* base,
     int frame_count,
-    float* palette,
-    float* locals)
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx)
 {
     int const bone_count = base->bone_count;
     size_t const frame_floats = (size_t)bone_count * 16;
     RSCache_SkeletalMat4* anim_model_matrices;
+    float* frame_palette;
+    float* frame_locals;
     uint8_t* done;
     uint8_t* unanimated;
     uint8_t* chain;
 
     anim_model_matrices = RSCACHE_MALLOC((size_t)bone_count * sizeof(RSCache_SkeletalMat4));
+    frame_palette = RSCACHE_MALLOC(frame_floats * sizeof(float));
+    frame_locals = RSCACHE_MALLOC(frame_floats * sizeof(float));
     done = RSCACHE_MALLOC((size_t)bone_count);
     unanimated = RSCACHE_MALLOC((size_t)bone_count);
     chain = RSCACHE_MALLOC((size_t)bone_count);
     assert(anim_model_matrices);
+    assert(frame_palette);
+    assert(frame_locals);
     assert(done);
     assert(unanimated);
     assert(chain);
@@ -644,16 +652,10 @@ skb_bake(
 
     for( int f = 0; f < frame_count; f++ )
     {
-        float* frame_locals = &locals[(size_t)f * frame_floats];
-        float* frame_palette = &palette[(size_t)f * frame_floats];
-
+        /* An undriven bone's animMatrix stays as tick 0 left it. */
         for( int b = 0; b < bone_count; b++ )
-        {
-            if( f > 0 && unanimated[b] )
-                memcpy(&frame_locals[(size_t)b * 16], &locals[(size_t)b * 16], 16 * sizeof(float));
-            else
+            if( f == 0 || !unanimated[b] )
                 skb_build_anim_matrix(&frame_locals[(size_t)b * 16], maya, base, b, f);
-        }
 
         /* A still chain's animModelMatrix stays as tick 0 left it. */
         for( int b = 0; b < bone_count; b++ )
@@ -661,26 +663,83 @@ skb_bake(
         for( int b = 0; b < bone_count; b++ )
             skb_compute_anim_model_matrix(anim_model_matrices, done, base, frame_locals, b);
 
-        /* Skinning matrix = animModelMatrix * invertedModelMatrix(poseId). */
+        /* Skinning matrix = animModelMatrix * invertedModelMatrix(poseId); a
+         * still chain's stays as tick 0 left it. */
         for( int b = 0; b < bone_count; b++ )
         {
             if( f > 0 && chain[b] == SKB_CHAIN_STILL )
-            {
-                memcpy(&frame_palette[(size_t)b * 16], &palette[(size_t)b * 16], 16 * sizeof(float));
                 continue;
-            }
             const RSCache_SkeletalMat4* inv_mm =
                 RSCache_Dat2SkeletalBoneInvertedModelMatrix(base, b, maya->pose_id);
             RSCache_SkeletalMat4 final_m;
             skb_mat4_mul(final_m, anim_model_matrices[b], *inv_mm);
             memcpy(&frame_palette[(size_t)b * 16], final_m, 16 * sizeof(float));
         }
+        emit(ctx, f, frame_palette, frame_locals);
     }
 
     RSCACHE_FREE(chain);
     RSCACHE_FREE(unanimated);
     RSCACHE_FREE(done);
+    RSCACHE_FREE(frame_locals);
+    RSCACHE_FREE(frame_palette);
     RSCACHE_FREE(anim_model_matrices);
+}
+
+int
+RSCache_Dat2SkeletalBaseBakeEach(
+    const struct RSCache_Dat2AnimMaya* maya,
+    struct RSCache_Dat2SkeletalBase* base,
+    int frame_limit,
+    RSCache_Dat2SkeletalBakeEmit emit,
+    void* ctx)
+{
+    int frame_count;
+
+    assert(maya);
+    assert(base);
+    assert(base->bone_count > 0);
+    assert(emit);
+
+    frame_count = skb_bake_frame_count(maya);
+    if( frame_limit > 0 && frame_count > frame_limit )
+        frame_count = frame_limit;
+    skb_bake(maya, base, frame_count, emit, ctx);
+    return frame_count;
+}
+
+int
+RSCache_Dat2SkeletalBaseBakeFrameCount(
+    const struct RSCache_Dat2AnimMaya* maya,
+    int frame_limit)
+{
+    int frame_count;
+
+    assert(maya);
+    frame_count = skb_bake_frame_count(maya);
+    if( frame_limit > 0 && frame_count > frame_limit )
+        frame_count = frame_limit;
+    return frame_count;
+}
+
+/* The whole-array bake: each tick's buffers copied to their place. */
+struct skb_full_bake
+{
+    size_t frame_floats;
+    float* palette;
+    float* locals;
+};
+
+static void
+skb_full_emit(
+    void* ctx,
+    int frame,
+    const float* palette,
+    const float* locals)
+{
+    struct skb_full_bake* full = ctx;
+    memcpy(&full->palette[(size_t)frame * full->frame_floats], palette, full->frame_floats * sizeof(float));
+    memcpy(&full->locals[(size_t)frame * full->frame_floats], locals, full->frame_floats * sizeof(float));
 }
 
 float*
@@ -722,16 +781,21 @@ RSCache_Dat2SkeletalBaseBake(
     assert(palette_out);
     assert(locals_out);
 
-    frame_count = skb_bake_frame_count(maya);
-    if( frame_limit > 0 && frame_count > frame_limit )
-        frame_count = frame_limit;
+    frame_count = RSCache_Dat2SkeletalBaseBakeFrameCount(maya, frame_limit);
     bone_count = base->bone_count;
     floats = (size_t)frame_count * (size_t)bone_count * 16;
     *palette_out = RSCACHE_MALLOC(floats * sizeof(float));
     *locals_out = RSCACHE_MALLOC(floats * sizeof(float));
     assert(*palette_out);
     assert(*locals_out);
-    skb_bake(maya, base, frame_count, *palette_out, *locals_out);
+    {
+        struct skb_full_bake full = {
+            .frame_floats = (size_t)bone_count * 16,
+            .palette = *palette_out,
+            .locals = *locals_out,
+        };
+        RSCache_Dat2SkeletalBaseBakeEach(maya, base, frame_limit, skb_full_emit, &full);
+    }
     *frame_count_out = frame_count;
     *bone_count_out = bone_count;
 }

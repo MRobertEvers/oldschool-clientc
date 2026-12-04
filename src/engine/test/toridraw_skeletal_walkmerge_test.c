@@ -241,7 +241,9 @@ main(int argc, char** argv)
     struct ToriDraw_SkeletalAnim* action = bake(content, 1, 994, &fm, &base);
     struct ToriDraw_SkeletalAnim* walk = bake(content, 2, 1004, &fm, &base);
     CHECK(ToriDraw_SkeletalAnimSharesRig(action, walk));
-    CHECK(action->locals && action->parents && action->inverse_binds);
+    CHECK(ToriDraw_SkeletalTrackBaked(&action->locals));
+    CHECK(action->parents);
+    CHECK(action->inverse_binds);
 
     int const bones = action->bone_count;
     struct ToriDraw_Model* model = bone_probe_model(bones);

@@ -2,6 +2,7 @@
 #define TORIDRAW_ANIMATION_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 struct ToriDraw_AnimBase
@@ -183,9 +184,108 @@ void
 ToriDraw_AnimationFree(struct ToriDraw_Animation* anim);
 
 /**
+ * One baked per-(frame, bone) 4x4 float matrix track, stored densely.
+ *
+ * A bone's matrix holds still for runs of frames: every frame for a bone no
+ * curve drives (and, in the palette, every bone whose whole parent chain is
+ * undriven), and for the stretches where its curves are flat. So the track
+ * keeps each bone's DISTINCT consecutive matrices once, bone-major:
+ *
+ *   pool[(bone_base[bone] + index[frame * bone_count + bone]) * 16 .. +15]
+ *
+ * `index` is that bone's run number at that frame (0 .. its run count - 1,
+ * so a u16 holds any track of up to 65,536 frames). Runs are found by
+ * comparing bytes, so every (frame, bone) reads back the exact bits the bake
+ * produced: the dense form changes no output, only where the bits live.
+ *
+ * One allocation, owned by `bone_base`: [bone_base u32 x bone_count]
+ * [index u16 x frame_count * bone_count][pad to 16][pool].
+ */
+struct ToriDraw_SkeletalTrack
+{
+    int frame_count;
+    int bone_count;
+    int pool_count;     /* distinct matrices in `pool` */
+    uint32_t* bone_base; /* [bone_count]; owns the block */
+    uint16_t* index;     /* [frame_count * bone_count] */
+    float* pool;         /* [pool_count * 16], column-major 4x4 */
+};
+
+/** The matrix of `bone` at `frame`: 16 floats, column-major. */
+static inline const float*
+ToriDraw_SkeletalTrackMatrix(
+    const struct ToriDraw_SkeletalTrack* track,
+    int frame,
+    int bone)
+{
+    size_t const at = (size_t)frame * (size_t)track->bone_count + (size_t)bone;
+    return &track->pool[((size_t)track->bone_base[bone] + track->index[at]) * 16];
+}
+
+/** Whether the track holds anything (a zeroed track does not). */
+static inline bool
+ToriDraw_SkeletalTrackBaked(const struct ToriDraw_SkeletalTrack* track)
+{
+    return track->bone_base != NULL;
+}
+
+/*
+ * Building a track one frame at a time, in frame order: Begin, then Push
+ * exactly `frame_count` frames of [bone_count * 16] floats, then End. The
+ * builder holds only the distinct matrices seen so far.
+ */
+struct ToriDraw_SkeletalTrackBuilder
+{
+    int frame_count;
+    int bone_count;
+    int frames_pushed;
+    int pool_count;
+    int pool_cap;
+    float* pool;       /* [pool_cap * 16], in push order */
+    uint16_t* owner;   /* [pool_cap], the bone each pool entry is for */
+    int* last;         /* [bone_count], the bone's latest pool entry */
+    uint16_t* runs;    /* [bone_count], the bone's run count so far */
+    uint16_t* index;   /* [frame_count * bone_count] */
+};
+
+void
+ToriDraw_SkeletalTrackBegin(
+    struct ToriDraw_SkeletalTrackBuilder* builder,
+    int frame_count,
+    int bone_count);
+
+void
+ToriDraw_SkeletalTrackPush(
+    struct ToriDraw_SkeletalTrackBuilder* builder,
+    const float* frame_matrices);
+
+/** Lays the track out bone-major into one block and releases the builder. */
+void
+ToriDraw_SkeletalTrackEnd(
+    struct ToriDraw_SkeletalTrackBuilder* builder,
+    struct ToriDraw_SkeletalTrack* track_out);
+
+/** A track from a whole [frame_count * bone_count * 16] array (tests, and any
+ *  caller that already has one). */
+void
+ToriDraw_SkeletalTrackFromArray(
+    struct ToriDraw_SkeletalTrack* track_out,
+    const float* matrices,
+    int frame_count,
+    int bone_count);
+
+/** Release the block and zero the track. A zeroed track is a no-op. */
+void
+ToriDraw_SkeletalTrackFree(struct ToriDraw_SkeletalTrack* track);
+
+/** Bytes the track's block holds. */
+size_t
+ToriDraw_SkeletalTrackBytes(const struct ToriDraw_SkeletalTrack* track);
+
+/**
  * A baked skeletal (Animaya) animation.
  *
- * matrices[(frame * bone_count + bone) * 16 .. +15] is the column-major 4x4
+ * ToriDraw_SkeletalTrackMatrix(&palette, frame, bone) is the column-major 4x4
  * float skinning matrix for that bone at that frame.
  */
 struct ToriDraw_SkeletalAnim
@@ -193,7 +293,7 @@ struct ToriDraw_SkeletalAnim
     int id;
     int bone_count;
     int frame_count;
-    float* matrices; /* [frame_count * bone_count * 16] */
+    struct ToriDraw_SkeletalTrack palette;
     /* Transparency (rev-239 class144.method4834): the framemap groups of type 5
      * that the animation drives with a TRANSPARENCY curve. Each frame adds
      * value * 255 to the alpha of every face carrying one of the group's
@@ -208,7 +308,7 @@ struct ToriDraw_SkeletalAnim
      * them through (rev-241 class128.method4376, class174.method5804). */
     int base_id;          /* the SeqBase the rig is from */
     int* parents;         /* [bone_count], -1 = root */
-    float* locals;        /* [frame_count * bone_count * 16] animMatrix */
+    struct ToriDraw_SkeletalTrack locals; /* animMatrix per (frame, bone) */
     float* inverse_binds; /* [bone_count * 16] this animation's pose */
 };
 
