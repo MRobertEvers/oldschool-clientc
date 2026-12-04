@@ -293,6 +293,11 @@ profile_merge_memory(
         dst->cache_map_squares = src->cache_map_squares;
         dst->has_cache_map_squares = 1;
     }
+    if( src->has_cache_locs )
+    {
+        dst->cache_locs = src->cache_locs;
+        dst->has_cache_locs = 1;
+    }
     if( src->has_lowmem )
     {
         dst->lowmem = src->lowmem;
@@ -548,6 +553,8 @@ RevConfigProfile_RequireMemory(
         missing[count++] = "cache_sprites";
     if( !memory->has_cache_map_squares )
         missing[count++] = "cache_map_squares";
+    if( !memory->has_cache_locs )
+        missing[count++] = "cache_locs";
     if( !memory->has_lowmem )
         missing[count++] = "lowmem";
     if( !memory->has_debug )

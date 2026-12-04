@@ -64,6 +64,15 @@ add_models(
         CacheProvider_ModelAdd(p, id, fake_model());
 }
 
+static struct ToriRS_Location*
+fake_location(void)
+{
+    struct ToriRS_Location* loc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*loc));
+
+    assert(loc);
+    return loc;
+}
+
 static int
 resident(
     struct CacheProvider* p,
@@ -175,10 +184,67 @@ test_owner_seams(void)
     CacheProvider_FreeEngineCaches(&fx.provider);
 }
 
+/* Loc types: the default never trims them; a bound keeps location_keep, and
+ * with location_hold_last never one touched since the previous trim. */
+static void
+test_locations_keep_the_drawn_scene(void)
+{
+    struct Fixture fx;
+    struct CacheProviderBudgets b = CacheProvider_BudgetsDefault();
+
+    fixture_init(&fx);
+    CHECK(b.location_keep == CACHE_PROVIDER_LOCATION_KEEP_ALL);
+    for( int id = 1; id <= 50; id++ )
+        CacheProvider_LocationAdd(&fx.provider, id, fake_location());
+    CacheProvider_TrimDerivedCaches(&fx.provider);
+    CHECK(fx.provider.location_cache->size == 50);
+    CacheProvider_FreeEngineCaches(&fx.provider);
+
+    fixture_init(&fx);
+    b.location_keep = 0;
+    b.location_hold_last = 1;
+    CacheProvider_SetBudgets(&fx.provider, &b);
+    /* Scene A: 1..40. The trim before scene B holds all of it. */
+    for( int id = 1; id <= 40; id++ )
+        CacheProvider_LocationAdd(&fx.provider, id, fake_location());
+    CacheProvider_TrimDerivedCaches(&fx.provider);
+    CHECK(fx.provider.location_cache->size == 40);
+    /* Scene B: 31..60 (31..40 shared, looked up again). */
+    for( int id = 31; id <= 40; id++ )
+        CHECK(CacheProvider_LocationGet(&fx.provider, id) != NULL);
+    for( int id = 41; id <= 60; id++ )
+        CacheProvider_LocationAdd(&fx.provider, id, fake_location());
+    /* The trim before scene C: A's own go, B's stay. */
+    CacheProvider_TrimDerivedCaches(&fx.provider);
+    CHECK(fx.provider.location_cache->size == 30);
+    CHECK(!CacheProvider_LocationHas(&fx.provider, 30));
+    CHECK(CacheProvider_LocationHas(&fx.provider, 31));
+    CHECK(CacheProvider_LocationHas(&fx.provider, 60));
+    CacheProvider_FreeEngineCaches(&fx.provider);
+
+    /* A keep is the most recent, and what was touched since the last trim
+     * stays on top of it. */
+    fixture_init(&fx);
+    b.location_keep = 5;
+    CacheProvider_SetBudgets(&fx.provider, &b);
+    for( int id = 1; id <= 20; id++ )
+        CacheProvider_LocationAdd(&fx.provider, id, fake_location());
+    CacheProvider_TrimDerivedCaches(&fx.provider);
+    CacheProvider_LocationAdd(&fx.provider, 100, fake_location());
+    CacheProvider_TrimDerivedCaches(&fx.provider);
+    CHECK(fx.provider.location_cache->size == 5);
+    CHECK(CacheProvider_LocationHas(&fx.provider, 100));
+    CHECK(CacheProvider_LocationHas(&fx.provider, 20));
+    CHECK(CacheProvider_LocationHas(&fx.provider, 17));
+    CHECK(!CacheProvider_LocationHas(&fx.provider, 16));
+    CacheProvider_FreeEngineCaches(&fx.provider);
+}
+
 int
 main(void)
 {
     test_defaults();
+    test_locations_keep_the_drawn_scene();
     test_ceiling_holds_what_the_build_touched();
     test_owner_seams();
     if( g_failures )

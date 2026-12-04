@@ -350,6 +350,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_MEMORY_CACHE_SPRITES;
         else if( strcmp(key, "cache_map_squares") == 0 )
             kind = RCFIELD_MEMORY_CACHE_MAP_SQUARES;
+        else if( strcmp(key, "cache_locs") == 0 )
+            kind = RCFIELD_MEMORY_CACHE_LOCS;
         else if( strcmp(key, "lowmem") == 0 )
             kind = RCFIELD_MEMORY_LOWMEM;
         else if( strcmp(key, "debug") == 0 )

@@ -1014,6 +1014,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_MEMORY_CACHE_SPRITES";
     case RCFIELD_MEMORY_CACHE_MAP_SQUARES:
         return "RCFIELD_MEMORY_CACHE_MAP_SQUARES";
+    case RCFIELD_MEMORY_CACHE_LOCS:
+        return "RCFIELD_MEMORY_CACHE_LOCS";
     case RCFIELD_MEMORY_LOWMEM:
         return "RCFIELD_MEMORY_LOWMEM";
     case RCFIELD_MEMORY_DEBUG:
@@ -2582,6 +2584,9 @@ revconfig_item_apply_memory_field(
         (void)memory_parse_count(
             "cache_map_squares", value, 1 << 16, &memory->cache_map_squares,
             &memory->has_cache_map_squares);
+    else if( kind == RCFIELD_MEMORY_CACHE_LOCS )
+        (void)memory_parse_count(
+            "cache_locs", value, 1 << 20, &memory->cache_locs, &memory->has_cache_locs);
     else if( kind == RCFIELD_MEMORY_LOWMEM )
     {
         if( strcmp(value, "0") == 0 || strcmp(value, "1") == 0 )

@@ -86,6 +86,7 @@ test_profile(void)
             "cache_models=384\n"
             "cache_sprites=256\n"
             "cache_map_squares=9\n"
+            "cache_locs=512\n"
             "lowmem=1\n"
             "debug=1\n"
             "debug_widgets=256\n"
@@ -106,6 +107,7 @@ test_profile(void)
         TEST_ASSERT(profile.memory.chrome_widgets == 512, "memory chrome_widgets");
         TEST_ASSERT(profile.memory.chrome_prims == 4096, "memory chrome_prims");
         TEST_ASSERT(profile.memory.cache_map_squares == 9, "memory cache_map_squares");
+        TEST_ASSERT(profile.memory.cache_locs == 512, "memory cache_locs");
         TEST_ASSERT(profile.memory.lowmem == 1, "memory lowmem");
         TEST_ASSERT(profile.memory.debug == 1, "memory debug");
         TEST_ASSERT(profile.memory.debug_widgets == 256, "memory debug_widgets");

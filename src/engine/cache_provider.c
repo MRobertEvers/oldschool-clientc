@@ -285,7 +285,8 @@ struct MapEntry_ProviderLocation
     int id;
     struct ToriRS_Location* location;
     /* derived_clock at its last get or add; stamped only when the instance
-     * bounds its locations (CacheProviderBudgets::location_keep). */
+     * bounds its locations (CacheProviderBudgets::location_keep is not
+     * CACHE_PROVIDER_LOCATION_KEEP_ALL). */
     uint64_t last_used;
 };
 
@@ -1118,11 +1119,13 @@ cache_provider_trim_map_scenery(
 }
 
 /* The location configs past `keep`, least recently used first (only an
- * instance that bounds them stamps them: CacheProviderBudgets::location_keep). */
+ * instance that bounds them stamps them: CacheProviderBudgets::location_keep),
+ * never one touched after `held_above`. */
 static void
 cache_provider_trim_locations(
     struct CacheProvider* provider,
-    size_t keep)
+    size_t keep,
+    uint64_t held_above)
 {
     struct HMapIter* iter;
     struct MapEntry_ProviderLocation* entry;
@@ -1130,7 +1133,7 @@ cache_provider_trim_locations(
     int* doomed;
     int doomed_count = 0;
 
-    assert(keep > 0);
+    assert(keep != CACHE_PROVIDER_LOCATION_KEEP_ALL);
     if( !provider->location_cache || (size_t)provider->location_cache->size <= keep )
         return;
 
@@ -1139,6 +1142,8 @@ cache_provider_trim_locations(
         sizeof(*entry),
         offsetof(struct MapEntry_ProviderLocation, last_used),
         keep);
+    if( threshold > held_above )
+        threshold = held_above;
     if( threshold == 0 )
         return;
 
@@ -1177,8 +1182,14 @@ CacheProvider_TrimDerivedCaches(struct CacheProvider* provider)
     cache_provider_trim_sprites(provider, provider->budgets.sprite_keep, UINT64_MAX);
     cache_provider_trim_map_terrain(provider, provider->budgets.map_square_keep, UINT64_MAX);
     cache_provider_trim_map_scenery(provider, provider->budgets.map_square_keep, UINT64_MAX);
-    if( provider->budgets.location_keep )
-        cache_provider_trim_locations(provider, provider->budgets.location_keep);
+    if( provider->budgets.location_keep != CACHE_PROVIDER_LOCATION_KEEP_ALL )
+    {
+        cache_provider_trim_locations(
+            provider,
+            provider->budgets.location_keep,
+            provider->budgets.location_hold_last ? provider->location_mark : UINT64_MAX);
+        provider->location_mark = provider->derived_clock;
+    }
 }
 
 /* ---- the instance's budgets (struct CacheProviderBudgets) ---------------- */
@@ -1192,6 +1203,7 @@ CacheProvider_BudgetsDefault(void)
     b.model_keep = CACHE_PROVIDER_MODEL_KEEP;
     b.sprite_keep = CACHE_PROVIDER_SPRITE_KEEP;
     b.map_square_keep = CACHE_PROVIDER_MAP_SQUARE_KEEP;
+    b.location_keep = CACHE_PROVIDER_LOCATION_KEEP_ALL;
     return b;
 }
 
@@ -4050,7 +4062,9 @@ CacheProvider_LocationAdd(
     if( entry->location && entry->location != location )
         ToriRS_LocationFree(entry->location);
     entry->location = location;
-    entry->last_used = provider->budgets.location_keep ? ++provider->derived_clock : 0;
+    entry->last_used = provider->budgets.location_keep != CACHE_PROVIDER_LOCATION_KEEP_ALL
+                           ? ++provider->derived_clock
+                           : 0;
 }
 
 int
@@ -4126,7 +4140,7 @@ CacheProvider_LocationGet(
         provider->location_cache, &loc_id, HMAP_FIND);
     if( !entry )
         return NULL;
-    if( provider->budgets.location_keep )
+    if( provider->budgets.location_keep != CACHE_PROVIDER_LOCATION_KEEP_ALL )
         entry->last_used = ++provider->derived_clock;
     return entry->location;
 }

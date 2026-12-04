@@ -321,6 +321,7 @@ enum RevConfigFieldKind
     RCFIELD_MEMORY_CACHE_MODELS,
     RCFIELD_MEMORY_CACHE_SPRITES,
     RCFIELD_MEMORY_CACHE_MAP_SQUARES,
+    RCFIELD_MEMORY_CACHE_LOCS,
     RCFIELD_MEMORY_LOWMEM,
     RCFIELD_MEMORY_DEBUG,
     RCFIELD_MEMORY_DEBUG_WIDGETS,
@@ -1807,6 +1808,14 @@ struct RevConfigMemoryItem
     int cache_models;
     int cache_sprites;
     int cache_map_squares;
+    /** INI: cache_locs= -- the loc types (struct ToriRS_Location) the game
+     *  thread's cache provider keeps between builds, most recently used first
+     *  (CacheProviderBudgets::location_keep). A loc touched since the previous
+     *  build -- the drawn scene's, a clicked one, a world map's -- is kept as
+     *  well, whatever this says (CacheProviderBudgets::location_hold_last), so
+     *  a staged rebuild never loses the scene it draws beside. 0 keeps only
+     *  those: a client with world_stage_mb=0. */
+    int cache_locs;
     /** INI: lowmem= -- 0, or 1: the reference client's low-memory mode, the
      *  one switch Client.setLowMem throws (applet param `lowmem=1`, CLI
      *  `lowmem`; the rev-239 deob's client.field831). WHAT it switches on is
@@ -1851,6 +1860,7 @@ struct RevConfigMemoryItem
     uint8_t has_cache_models;
     uint8_t has_cache_sprites;
     uint8_t has_cache_map_squares;
+    uint8_t has_cache_locs;
     uint8_t has_lowmem;
     uint8_t has_debug;
     uint8_t has_debug_widgets;

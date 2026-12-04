@@ -105,13 +105,21 @@ struct CacheProviderAudioLoads
  *                 counts it) rather than lose a record under a build.
  *
  *   location_keep the location configs CacheProvider_TrimDerivedCaches keeps,
- *                 least recently used first out; 0: never trimmed (the
- *                 default, and the game thread's: CS2 and the world refer to
- *                 a loc by id for the whole session). A provider whose only
- *                 reader is a build (a worker's) bounds them: a long session
- *                 of rebuilds otherwise keeps every loc it ever placed. The
+ *                 least recently used first out; CACHE_PROVIDER_LOCATION_KEEP_ALL
+ *                 (the default): never trimmed. A long session of rebuilds
+ *                 otherwise keeps every loc it ever placed (OSRS: ~7,400
+ *                 types, 6 MB, over one teleport sweep). Every reader looks a
+ *                 loc up by id when it needs it and loads it on a miss, so a
+ *                 dropped one costs a config decode, not a wrong answer. The
  *                 other config caches a build reads (underlays, flotypes) are
  *                 bounded by their tables (a few hundred records).
+ *
+ *   location_hold_last  1: a trim never drops a loc touched since the
+ *                 previous trim, whatever location_keep says -- the game
+ *                 thread's, whose drawn scene (its menus, its varp remorphs,
+ *                 an open world map) reads its locs between builds; keep then
+ *                 adds the most recent of what older scenes left. 0: a worker's, whose
+ *                 trim follows its own build and keeps location_keep alone.
  *
  * Entry counts, not bytes: the provider does not know what a decoded record
  * occupies.
@@ -125,7 +133,11 @@ struct CacheProviderBudgets
     size_t sprite_insert_max;
     size_t map_square_insert_max;
     size_t location_keep;
+    int location_hold_last;
 };
+
+/** CacheProviderBudgets::location_keep: never trim the location configs. */
+#define CACHE_PROVIDER_LOCATION_KEEP_ALL SIZE_MAX
 
 struct CacheProvider
 {
@@ -468,6 +480,10 @@ struct CacheProvider
     /** derived_clock at the last CacheProvider_BudgetMark: an entry whose
      *  last_used is above it is held against an insert's eviction. */
     uint64_t budget_mark;
+    /** derived_clock at the last location trim: with
+     *  CacheProviderBudgets::location_hold_last, a loc whose last_used is above
+     *  it is held against the next one. */
+    uint64_t location_mark;
     /** Inserts that left a cache over its ceiling because every entry left
      *  was held (struct CacheProviderBudgets). */
     uint64_t budget_overruns;

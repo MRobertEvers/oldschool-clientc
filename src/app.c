@@ -874,6 +874,10 @@ App_Init(
         budgets.model_keep = (size_t)app->revconfig_profile.memory.cache_models;
         budgets.sprite_keep = (size_t)app->revconfig_profile.memory.cache_sprites;
         budgets.map_square_keep = (size_t)app->revconfig_profile.memory.cache_map_squares;
+        /* Loc types: the drawn scene's are held, the rest past cache_locs go
+         * (a caller re-looks a loc up by id, and loads it on a miss). */
+        budgets.location_keep = (size_t)app->revconfig_profile.memory.cache_locs;
+        budgets.location_hold_last = 1;
         CacheProvider_SetBudgets(app->provider, &budgets);
         /* The low-memory mode's texture size (the 2004 clients halve a 128
          * texture to 64; rev 239 keeps 128) and its sound archive. */
