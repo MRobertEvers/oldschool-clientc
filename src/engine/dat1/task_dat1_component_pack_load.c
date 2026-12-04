@@ -15,21 +15,22 @@
 #include "log/torirs_log.h"
 
 /*
- * A dat1 ComponentPack: the requested subtree converted from the interfaces
- * list, and its sprite refs resolved against the media jagfile.
+ * A dat1 ComponentPack: the requested subtree decoded from the encoded
+ * interfaces store and converted, and its sprite refs resolved against the
+ * media jagfile.
  *
- * Both are the boot's (task_dat1_preload.c, the profile's [preload:interface]
- * and [preload:media] steps): the preload decompresses the two jagfiles and
- * decodes the interfaces list -- 4.0 ms and 0.6-0.8 ms of processor time for
- * the interfaces jagfile of the dat1 test cache -- on the main queue under the
- * loading bar, before the boot bakes anything. So this task, on the provider's
- * asset queue (the parallel queue; app.h, THE FRAME CONTRACT), only converts:
- * the subtree (0.01-0.1 ms) and its sprite refs (0.0-0.12 ms), in the pump it
- * is first stepped in. It reads nothing and hands nothing to another queue.
+ * Both sources are the boot's (task_dat1_preload.c, the profile's
+ * [preload:interface] and [preload:media] steps): the preload decompresses
+ * the two jagfiles and indexes the interfaces "data" file (ui/ifstore.h) on
+ * the main queue under the loading bar, before the boot bakes anything. So
+ * this task, on the provider's asset queue (the parallel queue; app.h, THE
+ * FRAME CONTRACT), only decodes and converts the subtree and resolves its
+ * sprite refs, in the pump it is first stepped in. It reads nothing and hands
+ * nothing to another queue.
  *
  * Every host that reaches it preloads: the client (and so the map editor and
  * the web and phone builds) through its boot, and test-uitree-builder-dat1 by
- * running the same preload task before its build. A list that is not resident
+ * running the same preload task before its build. A store that is not resident
  * is a boot that skipped its preload or a profile without the two steps, and
  * is asserted.
  */
@@ -79,9 +80,9 @@ dat1_pack_resolve_sprite_refs(
 
 /*
  * The provider's ComponentPackDecode for dat1: the same conversion as the task
- * below, on the calling thread. The interfaces list and the media jagfile are
+ * below, on the calling thread. The interfaces store and the media jagfile are
  * resident from the boot's preload (the header above), so this reads nothing.
- * NULL when the list has no such subtree, or the preload has not run.
+ * NULL when the store has no such subtree, or the preload has not run.
  */
 struct ToriRS_ComponentPack*
 Dat1_ComponentPackDecodeResident(
@@ -92,9 +93,9 @@ Dat1_ComponentPackDecodeResident(
     struct ToriRS_ComponentPack* pack;
 
     assert(provider);
-    if( !dat1_buildcache_get_interfaces_list(bc) || !dat1_buildcache_get_media_2d_graphics_jagfile(bc) )
+    if( !dat1_buildcache_get_interfaces_store(bc) || !dat1_buildcache_get_media_2d_graphics_jagfile(bc) )
         return NULL;
-    pack = ToriRS_ComponentPackFromRSCacheDat1(dat1_buildcache_get_interfaces_list(bc), iface_id);
+    pack = ToriRS_ComponentPackFromRSCacheDat1(dat1_buildcache_get_interfaces_store(bc), iface_id);
     if( !pack )
         return NULL;
     dat1_pack_resolve_sprite_refs(bc, pack);
@@ -114,24 +115,18 @@ Task_Dat1ComponentPackLoad_Run(
     PT_BEGIN(&task->pt);
 
     /* The boot's preload left both (see the header). Component GRAPHIC/INV
-     * sprite refs decode from the media jagfile; the subtree converts from
-     * the list. */
+     * sprite refs decode from the media jagfile; the subtree decodes from
+     * the interfaces store. */
     assert(dat1_buildcache_get_media_2d_graphics_jagfile(task->bc));
-    assert(dat1_buildcache_get_interfaces_list(task->bc));
+    assert(dat1_buildcache_get_interfaces_store(task->bc));
 
     torirs_pack = ToriRS_ComponentPackFromRSCacheDat1(
-        dat1_buildcache_get_interfaces_list(task->bc), task->iface_id);
+        dat1_buildcache_get_interfaces_store(task->bc), task->iface_id);
     if( !torirs_pack )
     {
-        struct RSCache_Dat1ConfigComponentList* dbg_list =
-            dat1_buildcache_get_interfaces_list(task->bc);
-        TORIRS_ERR("Failed to convert dat1 component pack %d (list count=%d entry=%s)\n",
+        TORIRS_ERR("Failed to convert dat1 component pack %d (store count=%d: no such record)\n",
             task->iface_id,
-            dbg_list ? dbg_list->components_count : -1,
-            dbg_list && task->iface_id >= 0 && task->iface_id < dbg_list->components_count &&
-                    dbg_list->components[task->iface_id]
-                ? "present"
-                : "null");
+            IfStore_Count(dat1_buildcache_get_interfaces_store(task->bc)));
         PT_EXIT(&task->pt);
     }
 

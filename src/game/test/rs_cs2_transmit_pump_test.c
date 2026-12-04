@@ -1766,8 +1766,8 @@ test_cache_model_animation_variants(void)
         }
         else
         {
-            struct RSCache_Dat1ConfigComponent source;
-            RSCache_Dat1ConfigComponentInit(&source);
+            IfDef source;
+            RSCache_Dat1ComponentViewInit(&source);
             source.id=777; source.type=6; source.width=50; source.height=50;
             source.modelType=1; source.model=101; source.activeModelType=1; source.activeModel=101;
             source.anim=202; source.activeAnim=303;

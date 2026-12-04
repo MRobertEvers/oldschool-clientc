@@ -24,9 +24,10 @@ struct Dat1BuildCache
     struct RSCache_FileListDat* versionlist_jagfile;
     struct RSCache_FileListDat* media_2d_graphics_jagfile;
     struct RSCache_FileListDat* title_fonts_jagfile;
-    /** Decoded INTERFACES jagfile "data" file; decoded once by the boot's
-     *  preload (task_dat1_preload.c), read by every ComponentPack load. */
-    struct RSCache_Dat1ConfigComponentList* interfaces_list;
+    /** The INTERFACES jagfile's "data" file, kept encoded and indexed by the
+     *  boot's preload (task_dat1_preload.c); every ComponentPack load decodes
+     *  its interface's definitions from it (ui/ifstore.h). */
+    struct IfStore* interfaces_store;
     /** "loc.idx" + "loc.dat" paired into id -> offset lookups. Held here
      * because building it copies the whole loc.dat, which must not happen once
      * per requested loc id. */
@@ -304,13 +305,14 @@ dat1_buildcache_map_scenery_cleanup(struct Dat1BuildCache* dat1_buildcache);
 void
 dat1_buildcache_prune(struct Dat1BuildCache* dat1_buildcache);
 
+/** The store takes ownership of `store`, freeing any earlier one. */
 void
-dat1_buildcache_set_interfaces_list(
+dat1_buildcache_set_interfaces_store(
     struct Dat1BuildCache* dat1_buildcache,
-    struct RSCache_Dat1ConfigComponentList* interfaces_list);
+    struct IfStore* store);
 
-struct RSCache_Dat1ConfigComponentList*
-dat1_buildcache_get_interfaces_list(struct Dat1BuildCache* dat1_buildcache);
+struct IfStore*
+dat1_buildcache_get_interfaces_store(struct Dat1BuildCache* dat1_buildcache);
 
 int
 dat1_buildcache_sprite_id_alloc(struct Dat1BuildCache* dat1_buildcache);

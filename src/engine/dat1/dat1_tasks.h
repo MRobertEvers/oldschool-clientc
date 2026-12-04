@@ -160,8 +160,8 @@ struct RS_LoginReplyTable;
  * squares) the same way the reference does before its title screen. A disk
  * world skips the ondemand steps: there is no wire to warm.
  *
- * The `interface` step also decodes the interfaces list
- * (dat1_buildcache_set_interfaces_list): CreateTask_Dat1ComponentPackLoad
+ * The `interface` step also keeps the interfaces "data" file encoded and
+ * indexed (dat1_buildcache_set_interfaces_store): CreateTask_Dat1ComponentPackLoad
  * asserts it, and the media jagfile, resident.
  *
  * NULL when the profile names none this client holds whole -- an absent

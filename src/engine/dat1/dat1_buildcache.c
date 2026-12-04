@@ -5,6 +5,7 @@
 #include "engine/dat1/dat1_tasks.h"
 #include "engine/torirs_sprite_from_rscache.h"
 #include "engine/torirs_types.h"
+#include "ui/ifstore.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -242,11 +243,8 @@ dat1_buildcache_free(struct Dat1BuildCache* dat1_buildcache)
         RSCache_FileListDatIndexedFree(dat1_buildcache->loc_index);
         dat1_buildcache->loc_index = NULL;
     }
-    if( dat1_buildcache->interfaces_list )
-    {
-        RSCache_Dat1ConfigComponentListFree(dat1_buildcache->interfaces_list);
-        dat1_buildcache->interfaces_list = NULL;
-    }
+    IfStore_Free(dat1_buildcache->interfaces_store);
+    dat1_buildcache->interfaces_store = NULL;
 
     dat1_buildcache_models_cleanup(dat1_buildcache);
     dat1_buildcache_objs_cleanup(dat1_buildcache);
@@ -1207,21 +1205,20 @@ dat1_buildcache_idks_cleanup(struct Dat1BuildCache* dat1_buildcache)
 }
 
 void
-dat1_buildcache_set_interfaces_list(
+dat1_buildcache_set_interfaces_store(
     struct Dat1BuildCache* dat1_buildcache,
-    struct RSCache_Dat1ConfigComponentList* interfaces_list)
+    struct IfStore* store)
 {
     assert(dat1_buildcache);
-    if( dat1_buildcache->interfaces_list )
-        RSCache_Dat1ConfigComponentListFree(dat1_buildcache->interfaces_list);
-    dat1_buildcache->interfaces_list = interfaces_list;
+    IfStore_Free(dat1_buildcache->interfaces_store);
+    dat1_buildcache->interfaces_store = store;
 }
 
-struct RSCache_Dat1ConfigComponentList*
-dat1_buildcache_get_interfaces_list(struct Dat1BuildCache* dat1_buildcache)
+struct IfStore*
+dat1_buildcache_get_interfaces_store(struct Dat1BuildCache* dat1_buildcache)
 {
     assert(dat1_buildcache);
-    return dat1_buildcache->interfaces_list;
+    return dat1_buildcache->interfaces_store;
 }
 
 int

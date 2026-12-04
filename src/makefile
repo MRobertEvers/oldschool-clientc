@@ -1132,7 +1132,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	engine/boot_bar.c \
 	engine/dat2/task_dat2_title_panel_load.c \
 	engine/uitree_from_component.c engine/texture_palette_bake.c \
-	engine/dat1/dat1_buildcache.c engine/dat1/task_dat1_model_load.c \
+	engine/dat1/dat1_buildcache.c ui/ifstore.c engine/dat1/task_dat1_model_load.c \
 	engine/dat1/task_dat1_component_pack_load.c engine/dat1/task_dat1_clientscript_load.c \
 	engine/dat1/task_dat1_obj_load.c engine/dat1/task_dat1_npc_load.c \
 	engine/dat1/task_dat1_spotanim_load.c engine/dat1/task_dat1_sound_load.c \

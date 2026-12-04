@@ -8,6 +8,7 @@
 #include "engine/cache_provider.h"
 #include "engine/dat1/dat1_buildcache.h"
 #include "engine/dat1/dat1_tasks.h"
+#include "ui/ifstore.h"
 #include "engine/static_sprites.h"
 #include "game/rs_preload.h"
 #include "engine/torirs_types.h"
@@ -134,6 +135,15 @@ main(
 
     struct Dat1BuildCache* bc = dat1_buildcache_new();
     struct CacheProvider* provider = dat1_buildcache_as_provider(bc);
+    {
+        /* The preload decodes the interfaces in the record variant the
+         * profile names (RSCache_Dat1ConfigComponentCodecVersion). */
+        struct RSCache profile;
+        bool const found = RSCache_ProfileByName("lc254", &profile);
+        assert(found);
+        (void)found;
+        CacheProvider_SetProfile(provider, &profile);
+    }
     CacheProvider_SetAssetQueue(provider, runner.queue);
     /* One runner: a load joins its compute half there. */
     ToriRS_TaskQueue_SetTriggers(background.queue, ToriRS_TaskQueue_Triggers(runner.queue));
@@ -181,7 +191,7 @@ main(
         assert(preload);
         ToriRS_TaskQueue_Add(runner.queue, preload);
         drain_both(&runner, &background);
-        CHECK(dat1_buildcache_get_interfaces_list(bc) != NULL, "the preload decoded the interfaces list");
+        CHECK(dat1_buildcache_get_interfaces_store(bc) != NULL, "the preload kept the interfaces store");
         CHECK(dat1_buildcache_get_media_2d_graphics_jagfile(bc) != NULL, "the preload kept the media jagfile");
     }
 
@@ -191,7 +201,7 @@ main(
     /* Jagfiles loaded through the CONFIGS-table IO path. */
     CHECK(dat1_buildcache_get_media_2d_graphics_jagfile(bc) != NULL, "media jagfile loaded");
     CHECK(dat1_buildcache_get_title_fonts_jagfile(bc) != NULL, "title jagfile loaded");
-    CHECK(dat1_buildcache_get_interfaces_list(bc) != NULL, "interfaces list decoded");
+    CHECK(dat1_buildcache_get_interfaces_store(bc) != NULL, "interfaces store kept");
 
     /* pix8 named sprite. */
     struct ToriRS_Sprite* invback = sprite_by_name(provider, "invback");
@@ -334,28 +344,30 @@ main(
      * InterfaceOpen_SubtreeModelNodes finds them.
      */
     {
-        struct RSCache_Dat1ConfigComponentList* list = dat1_buildcache_get_interfaces_list(bc);
+        IfStore* store = dat1_buildcache_get_interfaces_store(bc);
         int iface = -1;
         int model_id = -1;
 
-        for( int i = 0; list && i < list->components_count && iface <= 0; i++ )
+        for( int i = 0; store && i < IfStore_Count(store) && iface <= 0; i++ )
         {
-            struct RSCache_Dat1ConfigComponent* c = list->components[i];
-            struct RSCache_Dat1ConfigComponent* root;
+            IfDef c;
+            IfDef root;
             int hops = 0;
 
-            if( !c || c->modelType != 1 || c->model < 0 )
+            if( !IfStore_Has(store, i) )
+                continue;
+            IfStore_Decode(store, i, &c);
+            if( c.modelType != 1 || c.model < 0 )
                 continue;
             root = c;
-            while( root->layer >= 0 && root->layer != root->id && root->layer < list->components_count &&
-                   list->components[root->layer] && hops++ < 64 )
-                root = list->components[root->layer];
+            while( root.layer >= 0 && root.layer != root.id && IfStore_Has(store, root.layer) && hops++ < 64 )
+                IfStore_Decode(store, root.layer, &root);
             /* The model must not be in the cache yet (the build may have
              * loaded it for another pack). */
-            if( CacheProvider_ModelHas(provider, c->model) || root->id <= 0 )
+            if( CacheProvider_ModelHas(provider, c.model) || root.id <= 0 )
                 continue;
-            iface = root->id;
-            model_id = c->model;
+            iface = root.id;
+            model_id = c.model;
         }
         CHECK(iface > 0, "a dat1 interface that shows a model");
         if( iface > 0 )

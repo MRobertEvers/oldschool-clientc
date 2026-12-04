@@ -3,6 +3,8 @@
 
 #include "engine/torirs_types.h"
 
+#include "ui/ifstore.h"
+
 #include <rscache.h>
 
 struct ToriRS_Component*
@@ -19,16 +21,17 @@ ToriRS_ComponentPackFromRSCacheDat2(const struct RSCache_Dat2ComponentPack* src)
  * title-font slot 0-3.
  */
 struct ToriRS_Component*
-ToriRS_ComponentFromRSCacheDat1(const struct RSCache_Dat1ConfigComponent* src);
+ToriRS_ComponentFromRSCacheDat1(const IfDef* src);
 
 /**
  * Build a pack from the DFS subtree rooted at root_id (preorder; children keep
- * dat1 walk layout rel = childX + child->x). Components keep raw dat1 ids.
- * Returns NULL when root_id is missing from the list.
+ * dat1 walk layout rel = childX + child->x), each definition decoded from the
+ * encoded store as it is reached. Components keep raw dat1 ids. Returns NULL
+ * when the store has no root_id.
  */
 struct ToriRS_ComponentPack*
 ToriRS_ComponentPackFromRSCacheDat1(
-    const struct RSCache_Dat1ConfigComponentList* list,
+    const IfStore* store,
     int root_id);
 
 #endif

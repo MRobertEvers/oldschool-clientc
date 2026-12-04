@@ -25,11 +25,11 @@
  * This knows only how to fetch one and where to put it.
  *
  * The interfaces archive is the one jagfile kept as a table rather than whole:
- * its step decompresses it and decodes the component list it carries
- * (dat1_buildcache_set_interfaces_list), about 4.0 + 0.7 ms against cache254,
- * here, on the main queue under the bar. That is what lets
- * Task_Dat1ComponentPackLoad convert a ComponentPack without ever decoding
- * anything itself, and so without handing work to another queue.
+ * its step decompresses it and keeps its "data" file encoded, indexed by
+ * component (ui/ifstore.h, dat1_buildcache_set_interfaces_store), here, on
+ * the main queue under the bar. That is what lets Task_Dat1ComponentPackLoad
+ * convert a ComponentPack -- decoding only its own interface's definitions --
+ * without reading anything, and so without handing work to another queue.
  */
 #include "telemetry/telemetry.h"
 #include "engine/dat1/dat1_tasks.h"
@@ -38,6 +38,7 @@
 #include "engine/dat1/dat1_buildcache.h"
 #include "game/rs_login_replies.h"
 #include "game/rs_preload.h"
+#include "ui/ifstore.h"
 
 #include "asyncio.h"
 #include "cache/rscache_io.h"
@@ -75,20 +76,21 @@ struct Dat1PreloadSlot
 };
 
 static int
-interfaces_list_resident(struct Dat1BuildCache* bc)
+interfaces_store_resident(struct Dat1BuildCache* bc)
 {
     assert(bc);
-    return dat1_buildcache_get_interfaces_list(bc) != NULL;
+    return dat1_buildcache_get_interfaces_store(bc) != NULL;
 }
 
-/* The interfaces jagfile's "data" file, decoded into the component list every
- * ComponentPack is converted from. Takes the jagfile and frees it. */
+/* The interfaces jagfile's "data" file, kept encoded and indexed (the
+ * ifstore every ComponentPack is converted from). Takes the jagfile and frees
+ * it. */
 static void
-interfaces_list_keep(
+interfaces_store_keep(
     struct Dat1BuildCache* bc,
     struct RSCache_FileListDat* jagfile)
 {
-    struct RSCache_Dat1ConfigComponentList* list;
+    IfStore* store;
     int data_file_idx;
 
     assert(bc);
@@ -104,24 +106,19 @@ interfaces_list_keep(
     }
     /* In the record variant this cache carries (225's differs from 245.2's;
      * rev_dat1_lc225.c). */
-    list = RSCache_Dat1ConfigComponentListNewDecodeCodec(
-        jagfile->files[data_file_idx],
-        jagfile->file_sizes[data_file_idx],
+    store = IfStore_NewDat1(
+        (const uint8_t*)jagfile->files[data_file_idx],
+        (size_t)jagfile->file_sizes[data_file_idx],
         RSCache_Dat1ConfigComponentCodecVersion(CacheProvider_Profile(&bc->base)));
     RSCache_FileListDatFree(jagfile);
-    if( !list )
-    {
-        TORIRS_ERR("preload: the dat1 interfaces list did not decode\n");
-        return;
-    }
-    dat1_buildcache_set_interfaces_list(bc, list);
+    dat1_buildcache_set_interfaces_store(bc, store);
 
     if( ToriTelemetry_DebugEnv("TORIRS_IF_DEBUG") )
     {
         int nulls = 0, first_null = -1, last_null = -1;
-        for( int i = 0; i < list->components_count; i++ )
+        for( int i = 0; i < IfStore_Count(store); i++ )
         {
-            if( !list->components[i] )
+            if( !IfStore_Has(store, i) )
             {
                 nulls++;
                 if( first_null < 0 )
@@ -129,11 +126,12 @@ interfaces_list_keep(
                 last_null = i;
             }
         }
-        TORIRS_ERR("preload: dat1 interfaces: count=%d nulls=%d first_null=%d last_null=%d\n",
-            list->components_count,
+        TORIRS_ERR("preload: dat1 interfaces: count=%d nulls=%d first_null=%d last_null=%d bytes=%zu\n",
+            IfStore_Count(store),
             nulls,
             first_null,
-            last_null);
+            last_null,
+            IfStore_Bytes(store));
     }
 }
 
@@ -150,8 +148,8 @@ static struct Dat1PreloadSlot const k_slots[] = {
       RSCACHE_DAT1_CONFIG_INTERFACES,
       NULL,
       NULL,
-      interfaces_list_resident,
-      interfaces_list_keep },
+      interfaces_store_resident,
+      interfaces_store_keep },
     { "config",
       RSCACHE_DAT1_CONFIG_CONFIGS,
       dat1_buildcache_get_config_jagfile,

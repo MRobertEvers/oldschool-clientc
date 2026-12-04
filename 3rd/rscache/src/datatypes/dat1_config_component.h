@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_DAT1_CONFIG_COMPONENT_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 // Interface widgets from the dat1 INTERFACES jagfile (single file "data").
 // See Client-TS Component.unpack / v0 dat1a_config_component.
@@ -97,6 +98,165 @@ struct RSCache_Dat1ConfigComponent
     // Title-font slot 0-3 (p11/p12/b12/q8), not an archive id.
     int font;
 };
+
+#define RSCACHE_DAT1_COMPONENT_INV_SLOTS 20
+#define RSCACHE_DAT1_COMPONENT_IOPS 5
+/** Where the first record starts: after the archive's g2 component count. */
+#define RSCACHE_DAT1_COMPONENT_FIRST_RECORD 2
+
+/** A string inside an encoded record: `len` bytes at `p`, NOT terminated.
+ *  `p` NULL: the record has no such string. */
+struct RSCache_Dat1ComponentStr
+{
+    const char* p;
+    int len;
+};
+
+/**
+ * One component read in place (RSCache_Dat1ComponentViewRead): every scalar
+ * decoded, every variable-length part a pointer into the encoded bytes. It
+ * allocates nothing -- fill it on the stack -- and is valid while the bytes
+ * it was read from are. Field names and defaults are the heap record's.
+ *
+ * Strings that the heap record holds as "" when present and empty (graphic,
+ * text, target verb and text, option) have `p` set and `len` 0; the ones it
+ * holds as NULL when empty (an inventory slot's graphic, an item op) have `p`
+ * NULL. An empty option of an OK / TOGGLE / SELECT / CONTINUE button is the
+ * button's own word ("Ok", "Select", "Continue"), as the heap record's is.
+ */
+struct RSCache_Dat1ComponentView
+{
+    int id;
+    int layer;
+    int type;
+    int buttonType;
+    int clientCode;
+    int width;
+    int height;
+    int alpha;
+    int overlayer;
+    /** comparator_count entries of 3 bytes: g1 comparator, g2 operand
+     *  (RSCache_Dat1ComponentViewComparator). */
+    int comparator_count;
+    const uint8_t* comparators;
+    /** scripts_count scripts, each a g2 length then that many g2 opcodes
+     *  (RSCache_Dat1ComponentViewScript). */
+    int scripts_count;
+    const uint8_t* scripts;
+    int scroll;
+    bool hide;
+    /** children_count entries of 6 bytes: g2 id, g2b x, g2b y
+     *  (RSCache_Dat1ComponentViewChild). */
+    int children_count;
+    const uint8_t* children;
+    bool draggable;
+    bool interactable;
+    bool usable;
+    bool swappable;
+    int marginX;
+    int marginY;
+    /** An INV's slot offsets and graphics. */
+    bool has_inv_slots;
+    int16_t invSlotOffsetX[RSCACHE_DAT1_COMPONENT_INV_SLOTS];
+    int16_t invSlotOffsetY[RSCACHE_DAT1_COMPONENT_INV_SLOTS];
+    struct RSCache_Dat1ComponentStr invSlotGraphic[RSCACHE_DAT1_COMPONENT_INV_SLOTS];
+    /** An INV's or INV_TEXT's item ops. */
+    bool has_iop;
+    struct RSCache_Dat1ComponentStr iop[RSCACHE_DAT1_COMPONENT_IOPS];
+    bool fill;
+    bool center;
+    bool shadowed;
+    int font;
+    int colour;
+    int activeColour;
+    int overColour;
+    int activeOverColour;
+    struct RSCache_Dat1ComponentStr text;
+    struct RSCache_Dat1ComponentStr activeText;
+    struct RSCache_Dat1ComponentStr graphic;
+    struct RSCache_Dat1ComponentStr activeGraphic;
+    int modelType;
+    int model;
+    int activeModelType;
+    int activeModel;
+    int anim;
+    int activeAnim;
+    int zoom;
+    int xan;
+    int yan;
+    struct RSCache_Dat1ComponentStr targetVerb;
+    struct RSCache_Dat1ComponentStr targetText;
+    int targetMask;
+    struct RSCache_Dat1ComponentStr option;
+};
+
+/** A view with the heap record's defaults (RSCache_Dat1ConfigComponentInit). */
+void
+RSCache_Dat1ComponentViewInit(struct RSCache_Dat1ComponentView* view);
+
+/**
+ * Read the record body at `body` (just past its id preamble) in the variant
+ * `codec_version` names (RSCache_Dat1ConfigComponentCodecVersion), as
+ * component `id` of interface `layer`. Returns where the record ends.
+ */
+int
+RSCache_Dat1ComponentViewRead(
+    struct RSCache_Dat1ComponentView* out,
+    const void* data,
+    int size,
+    int body,
+    int id,
+    int layer,
+    int codec_version);
+
+/**
+ * Step over the record at *pos_inout (start it at
+ * RSCACHE_DAT1_COMPONENT_FIRST_RECORD and *layer_inout at -1): its id, the
+ * sticky layer its 65535 preamble sets, and where its body starts. false at
+ * the end of the data.
+ */
+bool
+RSCache_Dat1ComponentNext(
+    const void* data,
+    int size,
+    int codec_version,
+    int* pos_inout,
+    int* layer_inout,
+    int* id_out,
+    int* body_out);
+
+/** Script `index`'s opcodes (big-endian g2 each) and their count. */
+const uint8_t*
+RSCache_Dat1ComponentViewScript(
+    const struct RSCache_Dat1ComponentView* view,
+    int index,
+    int* length_out);
+
+static inline void
+RSCache_Dat1ComponentViewChild(
+    const struct RSCache_Dat1ComponentView* view,
+    int index,
+    int* id_out,
+    int* x_out,
+    int* y_out)
+{
+    const uint8_t* at = view->children + 6 * index;
+    *id_out = (at[0] << 8) | at[1];
+    *x_out = (int16_t)((at[2] << 8) | at[3]);
+    *y_out = (int16_t)((at[4] << 8) | at[5]);
+}
+
+static inline void
+RSCache_Dat1ComponentViewComparator(
+    const struct RSCache_Dat1ComponentView* view,
+    int index,
+    int* comparator_out,
+    int* operand_out)
+{
+    const uint8_t* at = view->comparators + 3 * index;
+    *comparator_out = at[0];
+    *operand_out = (at[1] << 8) | at[2];
+}
 
 // components[] is indexed by component id; entries may be NULL (filtered or gaps).
 struct RSCache_Dat1ConfigComponentList
