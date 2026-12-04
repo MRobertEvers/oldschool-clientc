@@ -127,8 +127,8 @@ struct Fixture
 };
 
 /* The CS2 config store every fixture's provider reads (built once from the
- * cache, cfgstore_test_store.h; NULL without one, which only a case that
- * reads a value would notice: its op asserts). */
+ * cache, cfgstore_test_store.h; NULL without one). A case whose op reads a
+ * value skips without it: in an OPT build the op's read is a segfault. */
 static struct CfgStore* g_store;
 
 static void
@@ -799,6 +799,11 @@ test_a_clear_outlives_an_obj_model(void)
     int32_t idx;
 
     printf("TEST: a clear after a cold obj model on a MODEL widget is not undone when the model lands\n");
+    if( !g_store )
+    {
+        printf("  skipped: no config store (CFGSTORE_CACHE); cc_setobject poses a MODEL widget from it\n");
+        return;
+    }
     fixture_init(&fx);
     Assets_SetLoader(fx.app->assets, ASSET_KIND_OBJ_MODEL, &loader);
     fx.app->scene = ToriDraw_SceneNew(
@@ -859,6 +864,11 @@ test_a_cold_obj_model_keeps_the_scripts_pose(void)
 
     printf("TEST: a cold obj model on a MODEL widget is posed by the set; its landing keeps the "
            "script's later zoom\n");
+    if( !g_store )
+    {
+        printf("  skipped: no config store (CFGSTORE_CACHE); cc_setobject poses a MODEL widget from it\n");
+        return;
+    }
     fixture_init(&fx);
     Assets_SetLoader(fx.app->assets, ASSET_KIND_OBJ_MODEL, &loader);
     fx.app->scene = ToriDraw_SceneNew(
@@ -1339,7 +1349,7 @@ main(void)
 {
     g_store = CfgStoreTest_BuildFromCache();
     if( !g_store )
-        printf("note: no cache for the config store (CFGSTORE_CACHE): a case whose script reads a value would assert\n");
+        printf("note: no cache for the config store (CFGSTORE_CACHE): the cases whose ops read a value are skipped\n");
     test_a_drag_complete_hook_runs_on_the_main_queue();
     test_a_timer_fire_is_pending_once();
     test_a_newer_set_cancels_a_loc_model();
