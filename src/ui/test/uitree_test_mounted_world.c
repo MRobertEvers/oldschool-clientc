@@ -132,9 +132,9 @@ test_mounted_world_resize(void)
     /* Both roots listen for resize. The canvas-sized top root changes extent;
      * the mounted interface root only follows its right/bottom-aligned host.
      * Rev239 queues the former, not the latter. */
-    UITree_HooksMut(tree, root)->on_resize.script_id = 901;
+    UITree_HookWriteAt(tree, root, UITREE_HOOK_ON_RESIZE, 901, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, root);
-    UITree_HooksMut(tree, modal_root)->on_resize.script_id = 1903;
+    UITree_HookWriteAt(tree, modal_root, UITREE_HOOK_ON_RESIZE, 1903, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, modal_root);
 
     UITree_TestHostInit(&host, &hs);
@@ -167,7 +167,7 @@ test_mounted_world_resize(void)
     /* Register a third listener after the snapshot. Its world-sized box will
      * change below, but it must wait for a later resize rather than joining the
      * already-snapshotted dispatch. */
-    UITree_HooksMut(tree, world)->on_resize.script_id = 902;
+    UITree_HookWriteAt(tree, world, UITREE_HOOK_ON_RESIZE, 902, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, world);
 
     /* Resize without rebuilding or remounting. Layout, emitted pixels and input

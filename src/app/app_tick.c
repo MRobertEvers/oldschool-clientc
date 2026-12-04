@@ -831,11 +831,11 @@ app_logic_tick(struct App* app)
                 RS_CS2_DispatchTimer(&app->host, idx);
             else
             {
-                struct UITreeRuntimeScriptHook const* on_timer =
-                    &UITree_Hooks(app->tree, idx)->on_timer;
-                if( RS_CS2_HookIsSet(com_id, on_timer) )
+                struct UITreeRuntimeScriptHook const on_timer =
+                    UITree_Hook(app->tree, idx, UITREE_HOOK_ON_TIMER);
+                if( RS_CS2_HookIsSet(com_id, &on_timer) )
                     s_timer_fires_snapshot++;
-                RS_CS2_DispatchHook(&app->host, com_id, on_timer);
+                RS_CS2_DispatchHook(&app->host, com_id, &on_timer);
             }
             /*
              * Unconditional, and it has to stay that way until the emit walk

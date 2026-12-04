@@ -53,10 +53,7 @@ app_dispatch_resize_hook_ids(
         int32_t idx = UITree_FindByComponentId(app->tree, ids[i]);
         if( idx < 0 )
             continue;
-        RS_CS2_DispatchHook(
-            &app->host,
-            ids[i],
-            &UITree_Hooks(app->tree, idx)->on_resize);
+        RS_CS2_DispatchNodeHook(&app->host, ids[i], app->tree, idx, UITREE_HOOK_ON_RESIZE);
     }
 }
 

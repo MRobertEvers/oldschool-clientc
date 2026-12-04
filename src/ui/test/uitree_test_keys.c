@@ -23,9 +23,7 @@ set_on_key(
     int32_t idx,
     int script_id)
 {
-    struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, idx);
-    memset(&hooks->on_key, 0, sizeof(hooks->on_key));
-    hooks->on_key.script_id = script_id;
+    UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_KEY, script_id, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, idx);
 }
 
@@ -35,9 +33,7 @@ set_on_op(
     int32_t idx,
     int script_id)
 {
-    struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, idx);
-    memset(&hooks->on_op, 0, sizeof(hooks->on_op));
-    hooks->on_op.script_id = script_id;
+    UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_OP, script_id, NULL, 0, 0, NULL, 0);
 }
 
 static int
@@ -364,7 +360,8 @@ test_key_dispatch(void)
         TEST_ASSERT(out.intents[0].component_id == 12, "intent targets the bound component");
         TEST_ASSERT(out.intents[0].op_index == 3, "intent reports the bound op index");
         TEST_ASSERT(
-            out.intents[0].hook == &UITree_Hooks(tree, right)->on_op,
+            out.intents[0].has_hook && out.intents[0].hook_node == right &&
+                out.intents[0].hook_kind == UITREE_HOOK_ON_OP,
             "op key dispatches through on_op");
 
         /* A different key does not fire it. */
@@ -526,7 +523,7 @@ test_touch_swipe_scrolls_layer(void)
     TEST_ASSERT(UITree_SetScrollSizeAt(tree, list, 200, 400), "the list is taller than its box");
     /* The cache hangs the scrollbar's own handler on the CONTENT layer
      * (scrollbar_vertical_31: `if_setonscrollwheel(..., $content)`). */
-    UITree_HooksMut(tree, list)->on_scroll_wheel.script_id = 77;
+    UITree_HookWriteAt(tree, list, UITREE_HOOK_ON_SCROLL_WHEEL, 77, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, list);
     TEST_ASSERT(UITree_ScrollLayerNeedsVertical(tree, list), "and so needs scrolling");
     input = LibToriRS_Input_Init(&input_storage, 0);
@@ -551,9 +548,9 @@ test_touch_swipe_scrolls_layer(void)
         int found = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].component_id != 10 || !out.intents[i].hook )
+            if( out.intents[i].component_id != 10 || !out.intents[i].has_hook )
                 continue;
-            if( out.intents[i].hook->script_id != 77 )
+            if( UIIntent_Hook(tree, &out.intents[i]).script_id != 77 )
                 continue;
             found = 1;
             TEST_ASSERT(out.intents[i].has_event_mouse, "the notify carries an event mouse");
@@ -644,7 +641,7 @@ test_touch_drag_on_draggable_does_not_swipe(void)
     UITree_CompSetDraggable(tree, slot, 1);
     UITree_CompSetDragDeadZone(tree, slot, 0);
     UITree_CompSetDragDeadTime(tree, slot, 0);
-    UITree_HooksMut(tree, slot)->on_drag.script_id = 284;
+    UITree_HookWriteAt(tree, slot, UITREE_HOOK_ON_DRAG, 284, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, slot);
     UITree_TestResolve(tree);
     TEST_ASSERT(UITree_SetScrollSizeAt(tree, list, 200, 400), "the list is taller than its box");
@@ -667,8 +664,8 @@ test_touch_drag_on_draggable_does_not_swipe(void)
     TEST_ASSERT(UITree_CompScrollY(tree, list) == 0, "the list did not scroll under it");
     found = 0;
     for( int i = 0; i < out.intent_count; i++ )
-        if( out.intents[i].component_id == 11 && out.intents[i].hook &&
-            out.intents[i].hook->script_id == 284 )
+        if( out.intents[i].component_id == 11 && out.intents[i].has_hook &&
+            UIIntent_Hook(tree, &out.intents[i]).script_id == 284 )
             found = 1;
     TEST_ASSERT(found, "the slot's onDrag ran (that is what scrolls at the edge)");
 

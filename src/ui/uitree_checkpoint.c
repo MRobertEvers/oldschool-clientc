@@ -34,13 +34,6 @@ ckpt_node_dup_heap(
     dst->visible_child_count = 0;
     dst->visible_child_capacity = 0;
     dst->visible_children_valid = 0;
-    dst->runtime_hooks = NULL;
-    if( src->runtime_hooks )
-    {
-        dst->runtime_hooks = UITree_HooksBlockNew();
-        assert(dst->runtime_hooks);
-        UITree_HooksBlockCopy(dst->runtime_hooks, src->runtime_hooks);
-    }
 
     /* The union members that own heap -- the same list uitree.c frees. */
     switch( src->type )
@@ -94,8 +87,8 @@ ckpt_ext_dup_heap(
     for( int i = 0; i < src->params_count; i++ )
         dst->params[i].str = Ckpt_StrDup(g, src->params[i].str);
 
-    /* menu_options and op_keys are handles into the tree's arena, which the
-     * tree copy copies whole (ckpt_tree_dup). */
+    /* menu_options, op_keys and hooks are handles into the tree's arena,
+     * which the tree copy copies whole (ckpt_tree_dup). */
     dst->menu_submenus = Ckpt_Dup(g, src->menu_submenus, sizeof(*src->menu_submenus));
 
     dst->scripts = NULL;
@@ -122,18 +115,6 @@ ckpt_node_heap_bytes(struct UITreeComponent const* c)
 
     if( c->freed )
         return 0;
-    if( c->runtime_hooks )
-    {
-        bytes += sizeof(*c->runtime_hooks);
-        for( int i = 0; i < UITree_HooksSlotCount(); i++ )
-        {
-            struct UITreeRuntimeScriptHook const* h = UITree_HooksSlotAtConst(c->runtime_hooks, i);
-
-            bytes += (size_t)h->argc * sizeof(int) + (size_t)h->str_argc * sizeof(char*);
-            for( int s = 0; s < h->str_argc; s++ )
-                bytes += h->strv[s] ? strlen(h->strv[s]) + 1u : 0u;
-        }
-    }
     if( c->type == UIELEM_RS_TEXT )
     {
         bytes += c->u.rs_text.text ? strlen(c->u.rs_text.text) + 1u : 0u;
@@ -251,10 +232,8 @@ ckpt_tree_dup(
     dst->canvas_candidate_capacity = 0;
     dst->canvas_candidates_valid = 0;
     dst->anchor_plan = NULL;
-    /* The pools hold the source tree's released blocks, not the copy's. The
-     * runs arena is copied above, whole: every node's handle stays valid. */
-    memset(&dst->hooks_pool, 0, sizeof(dst->hooks_pool));
-    memset(&dst->hook_argv_pool, 0, sizeof(dst->hook_argv_pool));
+    /* The string pool holds the source tree's cells, not the copy's. The runs
+     * arena is copied above, whole: every node's handle stays valid. */
     memset(&dst->string_pool, 0, sizeof(dst->string_pool));
     /* Scratch the live tree keeps for itself. */
     dst->emit_visited = NULL;
@@ -390,31 +369,6 @@ UITree_CheckpointBytes(struct UITree const* cp)
     F(target_priority) F(force_left_click) F(plugin_owner) F(plugin_canvas_x) F(plugin_canvas_y)   \
     F(hotkey_effects) F(trans_bot) F(script_kind) F(comparator_count) F(target_mask) F(anchor_x)   \
     F(anchor_y)
-
-static int
-ckpt_hooks_equal(
-    struct UITreeRuntimeHooks const* a,
-    struct UITreeRuntimeHooks const* b,
-    char const** slot)
-{
-    for( int i = 0; i < UITree_HooksSlotCount(); i++ )
-    {
-        struct UITreeRuntimeScriptHook const* ha = a ? UITree_HooksSlotAtConst(a, i) : NULL;
-        struct UITreeRuntimeScriptHook const* hb = b ? UITree_HooksSlotAtConst(b, i) : NULL;
-        int const sa = ha ? ha->script_id : 0;
-        int const sb = hb ? hb->script_id : 0;
-
-        *slot = UITree_HooksSlotName(i);
-        if( sa != sb )
-            return 0;
-        if( sa == 0 )
-            continue;
-        if( !UITree_HookEquals(ha, hb->script_id, hb->argv, hb->argc, hb->str_mask,
-                               (char const* const*)hb->strv, hb->str_argc) )
-            return 0;
-    }
-    return 1;
-}
 
 static int
 ckpt_union_equal(
@@ -587,7 +541,8 @@ ckpt_node_equal(
         if( la != lb || memcmp(ra, rb, la) != 0 )
             return 0;
     }
-    if( !ckpt_hooks_equal(a->runtime_hooks, b->runtime_hooks, field) )
+    /* Hooks compare by kind, through views: a field name says which differs. */
+    if( !UITree_HooksEqualAcross(ta, (int)(a - ta->components), tb, (int)(b - tb->components), field) )
         return 0;
     *field = "behavior.scripts";
     for( int s = 0; s < a->scripts_count; s++ )

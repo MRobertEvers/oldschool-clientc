@@ -23,7 +23,7 @@ test_click_event_coords(void)
     UITree_TestHostInit(&host, &hs);
     track = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 700, 100, 40, 200, 20);
     UITree_CompSetIf3(tree, track, 1);
-    UITree_HooksMut(tree, track)->on_click.script_id = 9226;
+    UITree_HookWriteAt(tree, track, UITREE_HOOK_ON_CLICK, 9226, NULL, 0, 0, NULL, 0);
     UITree_TestResolve(tree);
 
     UIInteraction_Init(&interact);
@@ -36,7 +36,7 @@ test_click_event_coords(void)
 
     for( int i = 0; i < out.intent_count; i++ )
     {
-        if( !out.intents[i].hook || out.intents[i].hook->script_id != 9226 )
+        if( !out.intents[i].has_hook || UIIntent_Hook(tree, &out.intents[i]).script_id != 9226 )
             continue;
         found = 1;
         TEST_ASSERT(out.intents[i].is_click, "onClick intent is classified as a click");
@@ -75,10 +75,10 @@ test_pointer_owner_blocks_tree(void)
     UITree_TestHostInit(&host, &hs);
     btn = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 700, 100, 40, 200, 20);
     UITree_CompSetIf3(tree, btn, 1);
-    UITree_HooksMut(tree, btn)->on_click.script_id = 9226;
+    UITree_HookWriteAt(tree, btn, UITREE_HOOK_ON_CLICK, 9226, NULL, 0, 0, NULL, 0);
     /* A hover hook as well, so "was it hovered" is a question with a yes: the
      * hover walk reports components the reference would offer options for. */
-    UITree_HooksMut(tree, btn)->on_mouse_over.script_id = 9227;
+    UITree_HookWriteAt(tree, btn, UITREE_HOOK_ON_MOUSE_OVER, 9227, NULL, 0, 0, NULL, 0);
     UITree_TestResolve(tree);
 
     UIInteraction_Init(&interact);
@@ -90,7 +90,7 @@ test_pointer_owner_blocks_tree(void)
     UITree_InteractFrameWithPointerOwner(&interact, tree, &host, input, 0, 0, 1, &out);
 
     for( int i = 0; i < out.intent_count; i++ )
-        if( out.intents[i].hook && out.intents[i].hook->script_id == 9226 )
+        if( out.intents[i].has_hook && UIIntent_Hook(tree, &out.intents[i]).script_id == 9226 )
             clicked = 1;
     TEST_ASSERT(!clicked, "a press under the overlay runs no onClick");
     TEST_ASSERT(out.hover_com_id == -1, "nothing under the overlay is hovered");
@@ -223,7 +223,7 @@ test_hover_input(void)
      * reported hovered so the dispatcher can fire it. */
     {
         int32_t rep = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, 14, 200, 10, 30, 30);
-        UITree_HooksMut(tree, rep)->on_mouse_repeat.script_id = 5;
+        UITree_HookWriteAt(tree, rep, UITREE_HOOK_ON_MOUSE_REPEAT, 5, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(tree);
         int id = UITree_FindHoveredComponentIdForRegion(
             tree, &host, tree->root_index, 210, 20, 0, 0, 400, 300);
@@ -240,9 +240,9 @@ test_hover_input(void)
         struct UITree* st = UITree_New(8);
         int32_t L = UITree_TestPushXy(st, -1, UIELEM_RS_LAYER, 300, 0, 0, 100, 100);
         int32_t enchant = UITree_TestPushXy(st, L, UIELEM_RS_RECT, 301, 10, 10, 24, 24);
-        UITree_HooksMut(st, enchant)->on_mouse_repeat.script_id = 2622;
+        UITree_HookWriteAt(st, enchant, UITREE_HOOK_ON_MOUSE_REPEAT, 2622, NULL, 0, 0, NULL, 0);
         int32_t lumbridge = UITree_TestPushXy(st, L, UIELEM_RS_RECT, 302, 10, 10, 24, 24);
-        UITree_HooksMut(st, lumbridge)->on_mouse_repeat.script_id = 2622;
+        UITree_HookWriteAt(st, lumbridge, UITREE_HOOK_ON_MOUSE_REPEAT, 2622, NULL, 0, 0, NULL, 0);
         UITree_CompSetHide(st, lumbridge, 1);
         UITree_TestResolve(st);
 
@@ -570,8 +570,8 @@ test_hover_input(void)
         UITree_CompSetY(ht, old, 10);
         UITree_CompSetWidth(ht, old, 100);
         UITree_CompSetHeight(ht, old, 100);
-        UITree_HooksMut(ht, old)->on_mouse_over.script_id = 851;
-        UITree_HooksMut(ht, old)->on_mouse_leave.script_id = 852;
+        UITree_HookWriteAt(ht, old, UITREE_HOOK_ON_MOUSE_OVER, 851, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(ht, old, UITREE_HOOK_ON_MOUSE_LEAVE, 852, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(ht);
         old_incarnation = UITree_CompIncarnation(ht, old);
         UIInteraction_Init(&interact);
@@ -582,7 +582,7 @@ test_hover_input(void)
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, ht, &host, input, 0, &out);
         for( int i = 0; i < out.intent_count; i++ )
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 851 )
+            if( out.intents[i].has_hook && UIIntent_Hook(ht, &out.intents[i]).script_id == 851 )
                 saw_old_over = 1;
         TEST_ASSERT(saw_old_over, "initial occupant receives mouse-over");
 
@@ -598,8 +598,8 @@ test_hover_input(void)
             UITree_CompSetY(ht, replacement, 10);
             UITree_CompSetWidth(ht, replacement, 100);
             UITree_CompSetHeight(ht, replacement, 100);
-            UITree_HooksMut(ht, replacement)->on_mouse_over.script_id = 861;
-            UITree_HooksMut(ht, replacement)->on_mouse_leave.script_id = 862;
+            UITree_HookWriteAt(ht, replacement, UITREE_HOOK_ON_MOUSE_OVER, 861, NULL, 0, 0, NULL, 0);
+            UITree_HookWriteAt(ht, replacement, UITREE_HOOK_ON_MOUSE_LEAVE, 862, NULL, 0, 0, NULL, 0);
         }
         UITree_TestResolve(ht);
         interact.client_cycle++;
@@ -608,9 +608,9 @@ test_hover_input(void)
         UITree_InteractFrame(&interact, ht, &host, input, 20, &out);
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 861 )
+            if( out.intents[i].has_hook && UIIntent_Hook(ht, &out.intents[i]).script_id == 861 )
                 saw_new_over = 1;
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 862 )
+            if( out.intents[i].has_hook && UIIntent_Hook(ht, &out.intents[i]).script_id == 862 )
                 saw_replacement_leave = 1;
         }
         TEST_ASSERT(saw_new_over, "same-id replacement receives a fresh mouse-over");

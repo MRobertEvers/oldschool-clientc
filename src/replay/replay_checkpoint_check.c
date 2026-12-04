@@ -236,18 +236,17 @@ ReplayCheckpointCheck_Frame(
             {
 
                 TORIRS_REPORT("replay: checkpoint node %d: com 0x%08x %s pos %d,%d %dx%d modes %d/%d dyn %d "
-                              "first_child %d next %d hooks %p plugin_owner %llu key %s\n",
+                              "first_child %d next %d hooks %u plugin_owner %llu key %s\n",
                               idx, (unsigned)UITree_CompComponentId(app->tree, idx), UITree_ComponentTypeStr(UITree_CompType(app->tree, idx)), UITree_CompX(app->tree, idx),
                               UITree_CompY(app->tree, idx), UITree_CompWidth(app->tree, idx), UITree_CompHeight(app->tree, idx), UITree_CompXMode(app->tree, idx),
                               UITree_CompYMode(app->tree, idx), UITree_CompDynamic(app->tree, idx), UITree_CompFirstChild(app->tree, idx), UITree_CompNextSibling(app->tree, idx),
-                              (void*)UITree_CompRuntimeHooks(app->tree, idx), (unsigned long long)UITree_CompPluginOwner(app->tree, idx),
+                              (unsigned)UITree_CompHooks(app->tree, idx), (unsigned long long)UITree_CompPluginOwner(app->tree, idx),
                               UITree_CompPluginKey(app->tree, idx) ? UITree_CompPluginKey(app->tree, idx) : "-");
-                if( UITree_CompRuntimeHooks(app->tree, idx) )
-                    for( int h = 0; h < UITree_HooksSlotCount(); h++ )
-                        if( UITree_HooksSlotAtConst(UITree_CompRuntimeHooks(app->tree, idx), h)->script_id > 0 )
-                            TORIRS_REPORT("replay: checkpoint node %d hook %s script %d\n", idx,
-                                          UITree_HooksSlotName(h),
-                                          UITree_HooksSlotAtConst(UITree_CompRuntimeHooks(app->tree, idx), h)->script_id);
+                for( int h = 0; h < UITREE_HOOK_KIND_COUNT; h++ )
+                    if( UITree_HasHook(app->tree, idx, (enum UITreeHookKind)h) )
+                        TORIRS_REPORT("replay: checkpoint node %d hook %s script %d\n", idx,
+                                      UITree_HookKindName((enum UITreeHookKind)h),
+                                      UITree_Hook(app->tree, idx, (enum UITreeHookKind)h).script_id);
             }
         }
         return ckpt_check_end();

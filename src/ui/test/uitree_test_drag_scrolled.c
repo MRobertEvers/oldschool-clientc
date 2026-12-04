@@ -51,7 +51,7 @@ test_drag_scrolled(void)
 
     /* Drop target at content (120,160) → drawn at (120,40). */
     int32_t tgt = UITree_TestPushXy(tree, layer, UIELEM_RS_RECT, TUID(11), 120, 160, 40, 30);
-    UITree_HooksMut(tree, tgt)->on_drag_complete.script_id = 1;
+    UITree_HookWriteAt(tree, tgt, UITREE_HOOK_ON_DRAG_COMPLETE, 1, NULL, 0, 0, NULL, 0);
 
     UITree_TestResolve(tree);
     UITree_CompSetScrollY(tree, layer, 120);

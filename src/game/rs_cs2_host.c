@@ -2359,26 +2359,25 @@ rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_h
 }
 
 /* Run one of the field's own hooks. A copy first, because the script may
- * rebuild the very component the slot lives in -- the hiscores lookup deletes
+ * rebuild the very component the hook lives in -- the hiscores lookup deletes
  * and re-creates the search box from inside `torirs_hiscores_from_text`. */
 static void
 rs_cs2_input_dispatch(
     struct RS_CS2Host* host,
     int com_id,
-    size_t slot_offset)
+    enum UITreeHookKind kind)
 {
     struct UITree* tree = rs_cs2_tree(host);
     int32_t const idx = UITree_FindByComponentId(tree, com_id);
-    struct UITreeRuntimeScriptHook const* hook;
+    struct UITreeRuntimeScriptHook hook;
     struct UITreeRuntimeScriptHook copy;
 
     if( idx < 0 )
         return;
-    hook = (struct UITreeRuntimeScriptHook const*)((char const*)UITree_Hooks(
-               tree, idx) + slot_offset);
-    if( !UITree_HookIsSet(hook) )
+    hook = UITree_Hook(tree, idx, kind);
+    if( !UITree_HookIsSet(&hook) )
         return;
-    UITree_HookInitCopy(&copy, hook);
+    UITree_HookInitCopy(&copy, &hook);
     RS_CS2_DispatchHook(host, com_id, &copy);
     UITree_HookClear(&copy);
 }
@@ -2400,7 +2399,7 @@ RS_CS2_InputSetFocus(
     assert(host);
     lost = UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
     if( lost >= 0 )
-        rs_cs2_input_dispatch(host, lost, offsetof(struct UITreeRuntimeHooks, on_input_focus_changed));
+        rs_cs2_input_dispatch(host, lost, UITREE_HOOK_ON_INPUT_FOCUS_CHANGED);
 }
 
 int
@@ -2440,7 +2439,7 @@ RS_CS2_InputKey(
      * the lookup; `torirs_hiscores_input_guard` is the focus-changed one. */
     if( key_typed == TORIRS_OSRSKEY_ENTER )
     {
-        rs_cs2_input_dispatch(host, com_id, offsetof(struct UITreeRuntimeHooks, on_input_submit));
+        rs_cs2_input_dispatch(host, com_id, UITREE_HOOK_ON_INPUT_SUBMIT);
         RS_CS2_InputSetFocus(host, -1);
         return 1;
     }
@@ -2501,7 +2500,7 @@ RS_CS2_InputKey(
 
     UITree_SetTextAt(tree, UITree_FindByComponentId(tree, com_id), edited);
     UITree_SetInputCaretAt(tree, UITree_FindByComponentId(tree, com_id), next_caret);
-    rs_cs2_input_dispatch(host, com_id, offsetof(struct UITreeRuntimeHooks, on_input_update));
+    rs_cs2_input_dispatch(host, com_id, UITREE_HOOK_ON_INPUT_UPDATE);
     return 1;
 }
 
@@ -7481,7 +7480,7 @@ rs_cs2_component_in_interface_group(
 }
 
 /*
- * Is anything left in this block that the clear below deliberately kept?
+ * The kinds the clear below deliberately keeps: is any of them left?
  *
  * These must survive IF_CLOSE on a reused bake — the compass `on_op` is
  * installed once by the gameframe onload and is not re-registered when a
@@ -7498,64 +7497,54 @@ rs_cs2_component_in_interface_group(
  * group was cleared. The preserved set and the retention test are one decision
  * written twice; keep them together.
  */
-static bool
-rs_cs2_hooks_survive_clear(struct UITreeRuntimeHooks const* hooks)
-{
-    assert(hooks);
-    return hooks->on_op.script_id > 0 || hooks->on_click.script_id > 0 ||
-           hooks->on_hold.script_id > 0 || hooks->on_click_repeat.script_id > 0 ||
-           hooks->on_release.script_id > 0 || hooks->on_target_enter.script_id > 0 ||
-           hooks->on_target_leave.script_id > 0 || hooks->on_drag.script_id > 0 ||
-           hooks->on_drag_complete.script_id > 0 ||
-           hooks->on_mouse_over.script_id > 0 || hooks->on_mouse_leave.script_id > 0 ||
-           hooks->on_mouse_repeat.script_id > 0 || hooks->on_scroll_wheel.script_id > 0;
-}
+#define RS_CS2_HOOKS_SURVIVE_CLEAR                                                                 \
+    (UITREE_HOOK_BIT(UITREE_HOOK_ON_OP) | UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK) |                  \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_HOLD) | UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK_REPEAT) |         \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_RELEASE) | UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_ENTER) |      \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_LEAVE) | UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG) |         \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG_COMPLETE) | UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_OVER) |  \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_LEAVE) | UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_REPEAT) |  \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_SCROLL_WHEEL))
+
+/* The reactive listeners a clear drops: timers, keys, every transmit, the
+ * dialog abort, resize and sub-change. */
+#define RS_CS2_HOOKS_REACTIVE                                                                      \
+    (UITREE_HOOK_BIT(UITREE_HOOK_ON_TIMER) | UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY) |                 \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY_DOWN) | UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY_UP) |           \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_VAR_TRANSMIT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_INV_TRANSMIT) | \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_MISC_TRANSMIT) |                                               \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_FRIEND_TRANSMIT) |                                             \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_CHAT_TRANSMIT) |                                               \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_CLAN_TRANSMIT) |                                               \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_STOCK_TRANSMIT) |                                              \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT) |                                      \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT) |                                      \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT) |                                       \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_DIALOG_ABORT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_RESIZE) |       \
+     UITREE_HOOK_BIT(UITREE_HOOK_ON_SUB_CHANGE))
 
 /* Drop reactive listeners on one node. Interaction hooks stay; if nothing
- * interactive remains the whole block is freed (purely reactive closed nodes
- * still drop ~10 KB). */
+ * interactive remains the node's whole run is released. */
 static void
 rs_cs2_clear_reactive_hooks_at(
     struct UITree* tree,
     int32_t idx)
 {
-    int c;
-    struct UITreeRuntimeHooks* hooks;
-
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    c = idx;
-    hooks = UITree_CompRuntimeHooks(tree, c);
-    if( !hooks )
+    if( UITree_HookMask(tree, idx) == 0 )
         return;
 
-    /* UITree_HookClear, not memset: a slot owns its argument tails now. */
-    UITree_HookClear(&hooks->on_timer);
-    UITree_HookClear(&hooks->on_key);
-    UITree_HookClear(&hooks->on_key_down);
-    UITree_HookClear(&hooks->on_key_up);
-    UITree_HookClear(&hooks->on_var_transmit);
-    UITree_HookClear(&hooks->on_inv_transmit);
-    UITree_HookClear(&hooks->on_misc_transmit);
-    UITree_HookClear(&hooks->on_friend_transmit);
-    UITree_HookClear(&hooks->on_chat_transmit);
-    UITree_HookClear(&hooks->on_clan_transmit);
-    UITree_HookClear(&hooks->on_stock_transmit);
-    UITree_HookClear(&hooks->on_active_offers_transmit);
-    UITree_HookClear(&hooks->on_clan_settings_transmit);
-    UITree_HookClear(&hooks->on_clan_channel_transmit);
-    UITree_HookClear(&hooks->on_dialog_abort);
-    UITree_HookClear(&hooks->on_resize);
-    UITree_HookClear(&hooks->on_sub_change);
+    UITree_HooksClearKinds(tree, idx, RS_CS2_HOOKS_REACTIVE);
     /* Mouse-over/leave/repeat and scroll-wheel are not interaction clicks but
      * are also not the transmit/timer/resize set ClearHooks is for; leave them.
      * They are cache-authored as often as script-authored, and a remount does
      * NOT put them back — `task_interface_open` reuses an already-baked group
      * rather than re-baking it — so dropping one here loses it for the session.
-     * `rs_cs2_hooks_survive_clear` counts them for that reason. */
+     * RS_CS2_HOOKS_SURVIVE_CLEAR counts them for that reason. */
 
-    if( !rs_cs2_hooks_survive_clear(hooks) )
+    if( !(UITree_HookMask(tree, idx) & RS_CS2_HOOKS_SURVIVE_CLEAR) )
         UITree_FreeHooksAt(tree, idx);
     else
         UITree_SyncHookMembership(tree, idx);
@@ -7590,7 +7579,7 @@ rs_cs2_clear_hooks_subtree(
         /* Do not walk into / clear foreign-group descendants under a closed
          * root (nested mounts, or a live gameframe child that somehow nested). */
         if( cid >= 0 && ((cid >> 16) & 0xffff) == group_id &&
-            UITree_CompRuntimeHooks(tree, cur) )
+            UITree_CompHooks(tree, cur) != 0 )
             rs_cs2_clear_reactive_hooks_at(tree, cur);
         for( child = UITree_CompFirstChild(tree, cur); child >= 0;
              child = UITree_CompNextSibling(tree, child) )
@@ -7920,149 +7909,141 @@ exec_set_on_cc_transmit(
     return CS2VM_EXECNO_OK;
 }
 
-static struct UITreeRuntimeScriptHook*
-rs_cs2_runtime_hook_slot(
-    struct UITree* tree,
-    int node,
-    enum CS2VM_HostRequestKind kind)
+/* The hook kind a CC/IF_SETON* request binds, or UITREE_HOOK_NONE. */
+static enum UITreeHookKind
+rs_cs2_runtime_hook_kind(enum CS2VM_HostRequestKind kind)
 {
-    struct UITreeRuntimeHooks* hooks;
-
-    assert(tree);
-    assert(node >= 0);
-    /* Registration is the only writer, so it is also where the block is born. */
-    hooks = UITree_HooksMutIn(tree, node);
     switch( kind )
     {
     case CS2VM_HOST_REQUEST_CC_SETONCLICK:
-        return &hooks->on_click;
+        return UITREE_HOOK_ON_CLICK;
     case CS2VM_HOST_REQUEST_CC_SETONHOLD:
-        return &hooks->on_hold;
+        return UITREE_HOOK_ON_HOLD;
     case CS2VM_HOST_REQUEST_CC_SETONRELEASE:
-        return &hooks->on_release;
+        return UITREE_HOOK_ON_RELEASE;
     case CS2VM_HOST_REQUEST_CC_SETONMOUSEOVER:
-        return &hooks->on_mouse_over;
+        return UITREE_HOOK_ON_MOUSE_OVER;
     case CS2VM_HOST_REQUEST_CC_SETONMOUSELEAVE:
-        return &hooks->on_mouse_leave;
+        return UITREE_HOOK_ON_MOUSE_LEAVE;
     case CS2VM_HOST_REQUEST_CC_SETONDRAG:
-        return &hooks->on_drag;
+        return UITREE_HOOK_ON_DRAG;
     case CS2VM_HOST_REQUEST_CC_SETONTARGETLEAVE:
-        return &hooks->on_target_leave;
+        return UITREE_HOOK_ON_TARGET_LEAVE;
     case CS2VM_HOST_REQUEST_CC_SETONTIMER:
-        return &hooks->on_timer;
+        return UITREE_HOOK_ON_TIMER;
     case CS2VM_HOST_REQUEST_CC_SETONOP:
-        return &hooks->on_op;
+        return UITREE_HOOK_ON_OP;
     case CS2VM_HOST_REQUEST_CC_SETONDRAGCOMPLETE:
-        return &hooks->on_drag_complete;
+        return UITREE_HOOK_ON_DRAG_COMPLETE;
     case CS2VM_HOST_REQUEST_CC_SETONCLICKREPEAT:
-        return &hooks->on_click_repeat;
+        return UITREE_HOOK_ON_CLICK_REPEAT;
     case CS2VM_HOST_REQUEST_CC_SETONMOUSEREPEAT:
-        return &hooks->on_mouse_repeat;
+        return UITREE_HOOK_ON_MOUSE_REPEAT;
     case CS2VM_HOST_REQUEST_CC_SETONTARGETENTER:
-        return &hooks->on_target_enter;
+        return UITREE_HOOK_ON_TARGET_ENTER;
     case CS2VM_HOST_REQUEST_CC_SETONSCROLLWHEEL:
-        return &hooks->on_scroll_wheel;
+        return UITREE_HOOK_ON_SCROLL_WHEEL;
     case CS2VM_HOST_REQUEST_CC_SETONCHATTRANSMIT:
-        return &hooks->on_chat_transmit;
+        return UITREE_HOOK_ON_CHAT_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONKEY:
-        return &hooks->on_key;
+        return UITREE_HOOK_ON_KEY;
     case CS2VM_HOST_REQUEST_CC_SETONFRIENDTRANSMIT:
-        return &hooks->on_friend_transmit;
+        return UITREE_HOOK_ON_FRIEND_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONMISCTRANSMIT:
-        return &hooks->on_misc_transmit;
+        return UITREE_HOOK_ON_MISC_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONCLANTRANSMIT:
-        return &hooks->on_clan_transmit;
+        return UITREE_HOOK_ON_CLAN_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONSTOCKTRANSMIT:
-        return &hooks->on_stock_transmit;
+        return UITREE_HOOK_ON_STOCK_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONACTIVEOFFERSTRANSMIT:
-        return &hooks->on_active_offers_transmit;
+        return UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONCLANSETTINGSTRANSMIT:
-        return &hooks->on_clan_settings_transmit;
+        return UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONCLANCHANNELTRANSMIT:
-        return &hooks->on_clan_channel_transmit;
+        return UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT;
     case CS2VM_HOST_REQUEST_CC_SETONDIALOGABORT:
-        return &hooks->on_dialog_abort;
+        return UITREE_HOOK_ON_DIALOG_ABORT;
     case CS2VM_HOST_REQUEST_CC_SETONSUBCHANGE:
-        return &hooks->on_sub_change;
+        return UITREE_HOOK_ON_SUB_CHANGE;
     case CS2VM_HOST_REQUEST_CC_SETONRESIZE:
-        return &hooks->on_resize;
+        return UITREE_HOOK_ON_RESIZE;
     case CS2VM_HOST_REQUEST_CC_SETONKEYDOWN:
-        return &hooks->on_key_down;
+        return UITREE_HOOK_ON_KEY_DOWN;
     case CS2VM_HOST_REQUEST_CC_SETONKEYUP:
-        return &hooks->on_key_up;
+        return UITREE_HOOK_ON_KEY_UP;
     /* rev-239 Statics stores 1436 in the field the input manager fires from
      * focus/blur (class153 method5040/5041) and 1438 in the one it fires on the
      * Enter key (key 84). These two were swapped, under swapped names, so a
      * field's blur handler ran on Enter and its submit handler ran on blur --
      * clicking out of the hiscores box ran a lookup. */
     case CS2VM_HOST_REQUEST_CC_INPUT_SETONFOCUSCHANGED:
-        return &hooks->on_input_focus_changed;
+        return UITREE_HOOK_ON_INPUT_FOCUS_CHANGED;
     case CS2VM_HOST_REQUEST_CC_INPUT_SETONCHANGE:
-        return &hooks->on_input_update;
+        return UITREE_HOOK_ON_INPUT_UPDATE;
     case CS2VM_HOST_REQUEST_CC_INPUT_SETONSUBMIT:
-        return &hooks->on_input_submit;
+        return UITREE_HOOK_ON_INPUT_SUBMIT;
     case CS2VM_HOST_REQUEST_IF_SETONCLICK:
-        return &hooks->on_click;
+        return UITREE_HOOK_ON_CLICK;
     case CS2VM_HOST_REQUEST_IF_SETONHOLD:
-        return &hooks->on_hold;
+        return UITREE_HOOK_ON_HOLD;
     case CS2VM_HOST_REQUEST_IF_SETONRELEASE:
-        return &hooks->on_release;
+        return UITREE_HOOK_ON_RELEASE;
     case CS2VM_HOST_REQUEST_IF_SETONMOUSEOVER:
-        return &hooks->on_mouse_over;
+        return UITREE_HOOK_ON_MOUSE_OVER;
     case CS2VM_HOST_REQUEST_IF_SETONMOUSELEAVE:
-        return &hooks->on_mouse_leave;
+        return UITREE_HOOK_ON_MOUSE_LEAVE;
     case CS2VM_HOST_REQUEST_IF_SETONDRAG:
-        return &hooks->on_drag;
+        return UITREE_HOOK_ON_DRAG;
     case CS2VM_HOST_REQUEST_IF_SETONTARGETLEAVE:
-        return &hooks->on_target_leave;
+        return UITREE_HOOK_ON_TARGET_LEAVE;
     case CS2VM_HOST_REQUEST_IF_SETONTIMER:
-        return &hooks->on_timer;
+        return UITREE_HOOK_ON_TIMER;
     case CS2VM_HOST_REQUEST_IF_SETONOP:
-        return &hooks->on_op;
+        return UITREE_HOOK_ON_OP;
     case CS2VM_HOST_REQUEST_IF_SETONDRAGCOMPLETE:
-        return &hooks->on_drag_complete;
+        return UITREE_HOOK_ON_DRAG_COMPLETE;
     case CS2VM_HOST_REQUEST_IF_SETONCLICKREPEAT:
-        return &hooks->on_click_repeat;
+        return UITREE_HOOK_ON_CLICK_REPEAT;
     case CS2VM_HOST_REQUEST_IF_SETONMOUSEREPEAT:
-        return &hooks->on_mouse_repeat;
+        return UITREE_HOOK_ON_MOUSE_REPEAT;
     case CS2VM_HOST_REQUEST_IF_SETONTARGETENTER:
-        return &hooks->on_target_enter;
+        return UITREE_HOOK_ON_TARGET_ENTER;
     case CS2VM_HOST_REQUEST_IF_SETONSCROLLWHEEL:
-        return &hooks->on_scroll_wheel;
+        return UITREE_HOOK_ON_SCROLL_WHEEL;
     case CS2VM_HOST_REQUEST_IF_SETONCHATTRANSMIT:
-        return &hooks->on_chat_transmit;
+        return UITREE_HOOK_ON_CHAT_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONKEY:
-        return &hooks->on_key;
+        return UITREE_HOOK_ON_KEY;
     case CS2VM_HOST_REQUEST_IF_SETONFRIENDTRANSMIT:
-        return &hooks->on_friend_transmit;
+        return UITREE_HOOK_ON_FRIEND_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONCLANTRANSMIT:
-        return &hooks->on_clan_transmit;
+        return UITREE_HOOK_ON_CLAN_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONSTOCKTRANSMIT:
-        return &hooks->on_stock_transmit;
+        return UITREE_HOOK_ON_STOCK_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONACTIVEOFFERSTRANSMIT:
-        return &hooks->on_active_offers_transmit;
+        return UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONCLANSETTINGSTRANSMIT:
-        return &hooks->on_clan_settings_transmit;
+        return UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONCLANCHANNELTRANSMIT:
-        return &hooks->on_clan_channel_transmit;
+        return UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONMISCTRANSMIT:
         /* The "misc" transmits are the ones with no registry of their own:
          * run energy and run weight at this revision. The field existed but
          * nothing resolved to it, so every registration was discarded and the
          * run orb never repainted on its own. */
-        return &hooks->on_misc_transmit;
+        return UITREE_HOOK_ON_MISC_TRANSMIT;
     case CS2VM_HOST_REQUEST_IF_SETONDIALOGABORT:
-        return &hooks->on_dialog_abort;
+        return UITREE_HOOK_ON_DIALOG_ABORT;
     case CS2VM_HOST_REQUEST_IF_SETONSUBCHANGE:
-        return &hooks->on_sub_change;
+        return UITREE_HOOK_ON_SUB_CHANGE;
     case CS2VM_HOST_REQUEST_IF_SETONRESIZE:
-        return &hooks->on_resize;
+        return UITREE_HOOK_ON_RESIZE;
     case CS2VM_HOST_REQUEST_IF_SETONKEYDOWN:
-        return &hooks->on_key_down;
+        return UITREE_HOOK_ON_KEY_DOWN;
     case CS2VM_HOST_REQUEST_IF_SETONKEYUP:
-        return &hooks->on_key_up;
+        return UITREE_HOOK_ON_KEY_UP;
     default:
-        return NULL;
+        return UITREE_HOOK_NONE;
     }
 }
 
@@ -8156,7 +8137,7 @@ exec_set_on_if_event(
 {
     struct UITree* tree;
     int node;
-    struct UITreeRuntimeScriptHook* slot;
+    enum UITreeHookKind hook_kind;
 
     assert(host);
     tree = rs_cs2_tree(host);
@@ -8164,15 +8145,12 @@ exec_set_on_if_event(
     node = rs_cs2_node(host, component_id);
     if( node < 0 )
         return CS2VM_EXECNO_OK;
-    /* Disarming a node that never had a handler: there is nothing to clear,
-     * and no reason to give it a hook block to say so. An empty block and no
-     * block read the same everywhere (UITree_Hooks). The bank disarms two
-     * slots on each of its 1,410 cells every time it builds. */
-    if( script_id <= 0 && !UITree_CompRuntimeHooks(tree, node) )
+    hook_kind = rs_cs2_runtime_hook_kind(kind);
+    if( hook_kind == UITREE_HOOK_NONE )
         return CS2VM_EXECNO_OK;
-
-    slot = rs_cs2_runtime_hook_slot(tree, node, kind);
-    if( !slot )
+    /* Disarming a kind the node does not have: there is nothing to clear. The
+     * bank disarms two kinds on each of its 1,410 cells every time it builds. */
+    if( script_id <= 0 && !UITree_HasHook(tree, node, hook_kind) )
         return CS2VM_EXECNO_OK;
 
 #if UITREE_CLICK_DEBUG
@@ -8190,7 +8168,7 @@ exec_set_on_if_event(
         (void)UITree_ApplyRuntimeHook(
             tree,
             component_id,
-            slot,
+            hook_kind,
             script_id,
             int_arg_count > 0 ? int_args : NULL,
             int_arg_count,
@@ -8217,7 +8195,7 @@ exec_set_on_cc_event(
     (void)vm;
     struct UITree* tree;
     int node;
-    struct UITreeRuntimeScriptHook* slot;
+    enum UITreeHookKind hook_kind;
 
     assert(host);
     assert(vm);
@@ -8229,15 +8207,12 @@ exec_set_on_cc_event(
     node = rs_cs2_node(host, component_id);
     if( node < 0 )
         return CS2VM_EXECNO_OK;
-    /* Disarming a node that never had a handler: there is nothing to clear,
-     * and no reason to give it a hook block to say so. An empty block and no
-     * block read the same everywhere (UITree_Hooks). The bank disarms two
-     * slots on each of its 1,410 cells every time it builds. */
-    if( script_id <= 0 && !UITree_CompRuntimeHooks(tree, node) )
+    hook_kind = rs_cs2_runtime_hook_kind(kind);
+    if( hook_kind == UITREE_HOOK_NONE )
         return CS2VM_EXECNO_OK;
-
-    slot = rs_cs2_runtime_hook_slot(tree, node, kind);
-    if( !slot )
+    /* Disarming a kind the node does not have: there is nothing to clear. The
+     * bank disarms two kinds on each of its 1,410 cells every time it builds. */
+    if( script_id <= 0 && !UITree_HasHook(tree, node, hook_kind) )
         return CS2VM_EXECNO_OK;
 
 #if UITREE_CLICK_DEBUG
@@ -8255,7 +8230,7 @@ exec_set_on_cc_event(
         (void)UITree_ApplyRuntimeHook(
             tree,
             component_id,
-            slot,
+            hook_kind,
             script_id,
             int_arg_count > 0 ? int_args : NULL,
             int_arg_count,

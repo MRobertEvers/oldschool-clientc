@@ -5973,7 +5973,7 @@ test-uitree: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 		ui/test/uitree_test_minimenu.c ui/test/uitree_test_keys.c \
 		ui/test/uitree_test_input_field.c ui/test/uitree_test_plugin_contract.c \
 		ui/test/uitree_test_id_index.c ui/test/uitree_test_component_params.c \
-		ui/test/uitree_test_open_close.c ui/test/uitree_test_bounded.c ui/test/uitree_test_live_sets.c \
+		ui/test/uitree_test_open_close.c ui/test/uitree_test_bounded.c ui/test/uitree_test_live_sets.c ui/test/uitree_test_hook_store.c \
 		ui/test/uitree_test_debug_overlay.c \
 		ui/test/uitree_test_chrome_exec.c ui/torirs_chrome_exec.c \
 		ui/test/uitree_test_chrome_panel_draw.c ui/torirs_chrome_panel_draw.c \

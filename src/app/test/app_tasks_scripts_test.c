@@ -642,7 +642,6 @@ static void
 test_dialog_abort_runs_on_the_packet_queue(void)
 {
     struct Fixture fx;
-    struct UITreeRuntimeScriptHook* hook;
     struct PktRunClientScript held;
     int32_t idx;
     struct VarPManager varps;
@@ -655,8 +654,7 @@ test_dialog_abort_runs_on_the_packet_queue(void)
     fixture_init(&fx);
 
     idx = UITree_FindByComponentId(fx.app->tree, WIDGET);
-    hook = &UITree_HooksMut(fx.app->tree, idx)->on_dialog_abort;
-    UITree_HookSet(hook, 1234, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(fx.app->tree, idx, UITREE_HOOK_ON_DIALOG_ABORT, 1234, NULL, 0, 0, NULL, 0);
 
     /* A RUNCLIENTSCRIPT earlier in the tick, held for the fence. */
     memset(&held, 0, sizeof(held));
@@ -1276,7 +1274,7 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
     root = UITree_FindByComponentId(fx.app->tree, GROUP << 16);
     CHECK(widget >= 0 && root >= 0, "the fixture's two nodes");
-    UITree_HookSet(&UITree_HooksMut(fx.app->tree, widget)->on_drag_complete,
+    UITree_HookWriteAt(fx.app->tree, widget, UITREE_HOOK_ON_DRAG_COMPLETE,
         DROP_SCRIPT, NULL, 0, 0, NULL, 0);
     /* The root is armed as a drag target (IF_SETEVENTS bit 20). */
     App_IfEventsSet(fx.app, GROUP << 16, -1, -1, UITREE_FLAG_DRAG_ON);
@@ -1288,7 +1286,7 @@ test_a_drag_complete_hook_runs_on_the_main_queue(void)
     intent->has_node_identity = 1;
     intent->node_index = widget;
     intent->node_incarnation = UITree_CompIncarnation(fx.app->tree, widget);
-    intent->hook = &UITree_Hooks(fx.app->tree, widget)->on_drag_complete;
+    UIIntent_SetHook(fx.app->tree, intent, widget, UITREE_HOOK_ON_DRAG_COMPLETE);
     intent->has_drag_target = 1;
     intent->is_drag_complete = 1;
     intent->drag_target_id = GROUP << 16;

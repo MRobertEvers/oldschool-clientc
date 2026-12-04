@@ -227,7 +227,7 @@ exec_trigger_on_dialog_abort(struct AppGameProtoCtx const* ctx)
         struct UITreeRuntimeScriptHook hook;
         if( UITree_CompFreed(ctx->tree, i) || UITree_CompComponentId(ctx->tree, i) < 0 )
             continue;
-        hook = UITree_Hooks(ctx->tree, i)->on_dialog_abort;
+        hook = UITree_Hook(ctx->tree, (int)i, UITREE_HOOK_ON_DIALOG_ABORT);
         if( hook.script_id <= 0 )
             continue;
         if( UITree_ComponentOrAncestorHidden(ctx->tree, UITree_CompComponentId(ctx->tree, i)) )

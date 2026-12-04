@@ -268,7 +268,7 @@ test_if3_item_onop_and_target_rows_match_rev239(void)
         TEST_ASSERT(child_index >= 0, "rev239 item child pushed");
         if( child_index >= 0 )
         {
-            UITree_HookSet(&UITree_HooksMut(tree, child_index)->on_op,
+            UITree_HookWriteAt(tree, child_index, UITREE_HOOK_ON_OP,
                            123, NULL, 0, 0, NULL, 0);
         }
     }
@@ -366,7 +366,7 @@ test_if3_script_button_target_row_uses_declared_events(void)
      * method12079 decide — and that predicate is the separate defect recorded
      * in editnav-arming-results.json. This fixture is about the row, so it
      * gives the node the op hook that gets it into the hit stack today. */
-    UITree_HooksMut(tree, child_index)->on_op.script_id = 88;
+    UITree_HookWriteAt(tree, child_index, UITREE_HOOK_ON_OP, 88, NULL, 0, 0, NULL, 0);
     TEST_ASSERT(
         UITree_CompTargetMask(tree, child_index) == 0,
         "a CC_CREATE child has no decoded target mask of its own");
@@ -479,7 +479,7 @@ test_if3_target_row_after_reset_sits_at_slot_four(void)
         return;
     }
     UITree_CompSetIf3(tree, index, 1);
-    UITree_HooksMut(tree, index)->on_op.script_id = 77;
+    UITree_HookWriteAt(tree, index, UITREE_HOOK_ON_OP, 77, NULL, 0, 0, NULL, 0);
     TEST_ASSERT(
         UITree_ApplyTargetPriority(tree, spec.component_id, -1),
         "the reset applies to the fixture");

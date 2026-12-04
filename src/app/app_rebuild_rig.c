@@ -492,7 +492,6 @@ app_rebuild_rig_uiset(
     /* tree-walk-exempt: rebuild-window rig digest, only under TORIRS_REBUILD_RIG_DIGEST */
     for( uint32_t i = 0; i < app->tree->component_count; i++ )
     {
-        struct UITreeRuntimeHooks const* hooks;
         int const group = (UITree_CompComponentId(app->tree, i) >> 16) & 0xFFFF;
         uint32_t h = 2166136261u;
 
@@ -501,16 +500,15 @@ app_rebuild_rig_uiset(
         h = app_rebuild_rig_mix(h, group);
         if( group != 0 )
             h = app_rebuild_rig_mix(h, UITree_CompDynamic(app->tree, i) ? 0x10000 + UITree_CompDynamicChildIndex(app->tree, i) : UITree_CompComponentId(app->tree, i) & 0xFFFF);
-        hooks = UITree_Hooks(app->tree, i);
-        for( int k = 0; k < UITree_HooksSlotCount(); k++ )
+        for( int k = 0; k < UITREE_HOOK_KIND_COUNT; k++ )
         {
-            struct UITreeRuntimeScriptHook const* slot = UITree_HooksSlotAtConst(hooks, k);
+            struct UITreeRuntimeScriptHook const slot = UITree_Hook(app->tree, (int)i, (enum UITreeHookKind)k);
 
-            if( !UITree_HookIsSet(slot) )
+            if( !UITree_HookIsSet(&slot) )
                 continue;
             h = app_rebuild_rig_mix(h, k);
-            h = app_rebuild_rig_mix(h, slot->script_id);
-            h = app_rebuild_rig_mix(h, slot->argc);
+            h = app_rebuild_rig_mix(h, slot.script_id);
+            h = app_rebuild_rig_mix(h, slot.argc);
         }
         sum += h;
         count++;

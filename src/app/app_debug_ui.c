@@ -613,14 +613,16 @@ app_xpdrop_debug_tick(struct App* app)
      * panel; once past it, script998 is supposed to disarm itself. */
     {
         int32_t const uni = UITree_FindByComponentId(app->tree, APP_XPDROP_COM(0));
-        struct UITreeRuntimeScriptHook const* t =
-            uni >= 0 ? &UITree_Hooks(app->tree, uni)->on_timer : NULL;
+        struct UITreeRuntimeScriptHook t;
+        memset(&t, 0, sizeof(t));
+        if( uni >= 0 )
+            t = UITree_Hook(app->tree, uni, UITREE_HOOK_ON_TIMER);
         n += snprintf(
             line + n,
             sizeof(line) - (size_t)n,
             "uni{timer=%d deadline=%d} ",
-            t ? t->script_id : -1,
-            (t && t->argc > 0) ? UITree_HookArg(t, t->argc - 1) : -1);
+            uni >= 0 ? t.script_id : -1,
+            t.argc > 0 ? UITree_HookArg(&t, t.argc - 1) : -1);
     }
 
     n += snprintf(
@@ -651,7 +653,7 @@ app_xpdrop_debug_tick(struct App* app)
             for( int32_t c = UITree_CompFirstChild(app->tree, idx); c >= 0;
                  c = UITree_CompNextSibling(app->tree, c) )
                 kids++;
-            timer = UITree_Hooks(app->tree, idx)->on_timer.script_id;
+            timer = UITree_Hook(app->tree, idx, UITREE_HOOK_ON_TIMER).script_id;
             hid = UITree_ComponentOrAncestorHidden(app->tree, com) ? 1 : 0;
         }
         n += snprintf(

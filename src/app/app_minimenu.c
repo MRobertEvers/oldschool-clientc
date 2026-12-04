@@ -1271,7 +1271,7 @@ app_inv_cell_op_flash(
 {
     int32_t idx = -1;
     int hook_com_id = -1;
-    struct UITreeRuntimeScriptHook const* hook;
+    struct UITreeRuntimeScriptHook hook;
     struct UITreeRuntimeScriptHook hook_copy;
 
     assert(app);
@@ -1282,13 +1282,12 @@ app_inv_cell_op_flash(
     if( idx < 0 )
         return;
     hook = UITree_ResolveClickHook(app->tree, idx, &hook_com_id);
-    if( !hook || hook->script_id <= 0 )
+    if( hook.script_id <= 0 )
         return;
-    /* A SNAPSHOT, and it has to be a deep one: the dispatch below can run
-     * scripts that rewrite this very hook, and a slot's arguments are owned
-     * allocations now, so the old `hook_copy = *hook` aliased tails the
-     * dispatch could free underneath it. */
-    UITree_HookInitCopy(&hook_copy, hook);
+    /* A SNAPSHOT that owns its arguments: the dispatch below can run scripts
+     * that rewrite this very hook, and a view into the tree's run arena is
+     * only good until the next write to it. */
+    UITree_HookInitCopy(&hook_copy, &hook);
     RS_CS2_SetEventOp(&app->host, op_index > 0 ? op_index : 1, 0);
     RS_CS2_DispatchHook(&app->host, hook_com_id, &hook_copy);
     RS_CS2_SetEventOp(&app->host, 1, 0);
@@ -1312,8 +1311,7 @@ app_targetsel_dispatch_hook(
     idx = UITree_FindByComponentId(app->tree, app->target_select.target.component_id);
     if( idx < 0 )
         return;
-    hook = entering ? UITree_Hooks(app->tree, idx)->on_target_enter
-                    : UITree_Hooks(app->tree, idx)->on_target_leave;
+    hook = UITree_Hook(app->tree, idx, entering ? UITREE_HOOK_ON_TARGET_ENTER : UITREE_HOOK_ON_TARGET_LEAVE);
     RS_CS2_DispatchHook(&app->host, app->target_select.target.component_id, &hook);
 }
 
@@ -1914,30 +1912,35 @@ app_inv_drag_drop(
             .dst_sub = to_slot,
         };
         int hook_com = app->inv_drag.component_id;
-        struct UITreeRuntimeScriptHook const* hook = NULL;
+        /* A copy (it owns its arguments): bounds and event setup run between
+         * here and the dispatch. Zero when no hook was found. */
+        struct UITreeRuntimeScriptHook hook_copy;
+        struct UITreeRuntimeScriptHook hook;
         int32_t hook_idx = src_node;
         int bx = 0, by = 0, bw = 0, bh = 0;
         int offx = 0, offy = 0;
         int32_t parent_idx;
 
+        memset(&hook, 0, sizeof(hook));
         if( hook_idx < 0 )
             hook_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
         if( hook_idx >= 0 )
         {
-            hook = &UITree_Hooks(app->tree, hook_idx)->on_drag_complete;
+            hook = UITree_Hook(app->tree, hook_idx, UITREE_HOOK_ON_DRAG_COMPLETE);
             hook_com = UITree_CompComponentId(app->tree, hook_idx);
-            if( hook->script_id <= 0 )
+            if( hook.script_id <= 0 )
             {
                 /* Fall back to the container: some paint scripts put the hook
                  * on the parent layer rather than every CC_CREATE child. */
                 parent_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
                 if( parent_idx >= 0 )
                 {
-                    hook = &UITree_Hooks(app->tree, parent_idx)->on_drag_complete;
+                    hook = UITree_Hook(app->tree, parent_idx, UITREE_HOOK_ON_DRAG_COMPLETE);
                     hook_com = app->inv_drag.component_id;
                 }
             }
         }
+        UITree_HookInitCopy(&hook_copy, &hook);
 
         parent_idx = UITree_FindByComponentId(app->tree, app->inv_drag.component_id);
         if( parent_idx >= 0 )
@@ -1946,11 +1949,9 @@ app_inv_drag_drop(
             UITree_AccumScrollOffset(app->tree, parent_idx, &offx, &offy);
         }
 
-        if( RS_CS2_HookIsSet(hook_com, hook) )
+        if( RS_CS2_HookIsSet(hook_com, &hook_copy) )
         {
-            struct UITreeRuntimeScriptHook hook_copy;
             int target_id = dst_com;
-            UITree_HookInitCopy(&hook_copy, hook);
             if( dst_node >= 0 )
                 target_id = UITree_CompComponentId(app->tree, dst_node);
             RS_CS2_SetEventOp(&app->host, 1, 0);
@@ -1959,7 +1960,6 @@ app_inv_drag_drop(
             /* Posted on the main queue like every client script; the packet
              * is posted behind it, so it is written once the script ends. */
             RS_CS2_DispatchHook(&app->host, hook_com, &hook_copy);
-            UITree_HookClear(&hook_copy);
             RedrawRequest_Raise(&app->redraw_request);
             app_buttond_post(app, &drop);
         }
@@ -1967,6 +1967,7 @@ app_inv_drag_drop(
         {
             app_buttond_send(app, &drop);
         }
+        UITree_HookClear(&hook_copy);
     }
 }
 
@@ -3024,7 +3025,7 @@ app_minimenu_run_option(
     case UI_MINIMENU_PICK_INV_SLOT:
     {
         int32_t idx = UITree_FindByComponentId(app->tree, opt.pick.id);
-        struct UITreeRuntimeScriptHook const* hook;
+        struct UITreeRuntimeScriptHook hook;
         struct UITreeRuntimeScriptHook hook_copy;
         int hook_com_id = -1;
 
@@ -3149,7 +3150,7 @@ app_minimenu_run_option(
                 }
             }
             hook = UITree_ResolveClickHook(app->tree, idx, &hook_com_id);
-            if( !hook || hook->script_id <= 0 )
+            if( hook.script_id <= 0 )
             {
                 /* Already answered the server (choice-menu IF_BUTTON1, or a
                  * numbered op). Do not also sink a plain IF_BUTTON with the
@@ -3169,7 +3170,7 @@ app_minimenu_run_option(
                 return 0;
             }
         }
-        UITree_HookInitCopy(&hook_copy, hook);
+        UITree_HookInitCopy(&hook_copy, &hook);
         RS_CS2_SetEventOp(&app->host, opt.action_index >= 0 ? opt.action_index + 1 : 1, 0);
         RS_CS2_SetEventMouse(&app->host, click_x, click_y);
         RS_CS2_DispatchHook(&app->host, hook_com_id, &hook_copy);

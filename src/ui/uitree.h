@@ -333,9 +333,8 @@ struct UITreeElemPosition
     int16_t aspect_h;
 };
 
-/* Runtime script hooks live in their own file: the slot type, its accessors and
- * its lifetime (the argument tails are owned allocations now, so a slot cannot
- * be memset or struct-copied by hand). See ui/uitree_hook.h. */
+/* Runtime script hooks live in their own file: the kinds, the run a node's
+ * hooks are kept in, and the view a read hands back. See ui/uitree_hook.h. */
 
 /** %1..%5 are the placeholders the reference client substitutes in text. */
 #define UITREE_CS1_VALUE_MAX 5
@@ -895,6 +894,11 @@ struct UITreeComponent
      * them an ext record. */
     uint16_t menu_options;
     uint16_t op_keys;
+    /** CS2 event hooks: a run in the tree's arena, 0 for none (ui/uitree_hook.h).
+     *  On the main record because the hover and hit walks ask each candidate
+     *  for its mouse hooks. Read through UITree_Hook / UITree_HookMask, write
+     *  through UITree_ApplyRuntimeHook / UITree_HookWriteAt. */
+    uint16_t hooks;
     struct UITreeElemPosition position;
     /**
      * Process-unique identity of this occupant of the component-array slot.
@@ -946,11 +950,6 @@ struct UITreeComponent
     int32_t* visible_children;
     uint16_t visible_child_count;
     uint16_t visible_child_capacity;
-    /** CS2 event hooks, owned by the component, NULL until one is registered.
-     *  On the main record because the hover and hit walks ask each candidate
-     *  for its mouse hooks. Go through UITree_Hooks / UITree_HooksMut rather
-     *  than dereferencing it. */
-    struct UITreeRuntimeHooks* runtime_hooks;
     union
     {
         struct UITreeArmSprite
@@ -1266,9 +1265,6 @@ struct UITreeComponent
     } u;
 };
 
-/** The all-zero block a component with no hooks reads as. Never written. */
-extern struct UITreeRuntimeHooks const uitree_hooks_none;
-
 /** Every slot at offset 0 with no background -- what an inv with no per-slot
  *  overrides behaves as. */
 extern struct UITreeInvSlots const uitree_inv_slots_none;
@@ -1306,33 +1302,6 @@ UITree_InvSlots(struct UITree const* tree, int c);
 /** The component's per-slot data, allocating it on first use. */
 struct UITreeInvSlots*
 UITree_InvSlotsMut(struct UITree* tree, int c);
-
-/**
- * A component's hook block for writing, allocated zeroed on first use.
- * NULL only if the allocation failed.
- */
-struct UITreeRuntimeHooks*
-UITree_HooksMut(struct UITree* tree, int c);
-
-/** Release the block (component reclaim / tree free). */
-void
-UITree_HooksFree(struct UITree* tree, int c);
-
-struct UITree;
-
-/** UITree_HooksMut for a node of `tree`: the block comes from the tree's pool
- *  of released blocks when it holds one. */
-struct UITreeRuntimeHooks*
-UITree_HooksMutIn(
-    struct UITree* tree,
-    int c);
-
-/** Release the block into `tree`'s pool; its handlers' arguments are freed. */
-void
-UITree_HooksReleaseTo(
-    struct UITree* tree,
-    int c);
-
 
 /**
  * Chrome actions a configured hotkey can trigger.
@@ -1373,7 +1342,7 @@ struct UITreeHotkey
  * `pos[slot]` is the index into `slots[]`, or -1 when absent. `pos` is allocated
  * lazily on first insert and must be regrown whenever component_capacity grows.
  * Written only at the centralized mutation seams (Push, reclaim, SetBehavior,
- * ApplyRuntimeHook, ApplyOpKey, HooksFree) — see docs/UI_RENDERER_ARCHITECTURE.md §9.
+ * ApplyRuntimeHook, ApplyOpKey, FreeHooksAt) — see docs/UI_RENDERER_ARCHITECTURE.md §9.
  */
 struct UITreeNodeSet
 {
@@ -1445,10 +1414,6 @@ struct UITreeIdCacheEntry
     int32_t id_plus1;
     int32_t idx;
 };
-
-/** How many released blocks a tree keeps of each kind (argument lists:
- *  UITREE_HOOK_ARGV_POOL_MAX, ui/uitree_hook.h). */
-#define UITREE_BLOCK_POOL_MAX 1024u
 
 struct UITree
 {
@@ -1686,14 +1651,10 @@ struct UITree
      *  chain. 64 KB, made by the first rebuild. */
     uint32_t id_dynamic_dups;
     uint16_t* id_high_counts;
-    /** The tree's own pools (ui/uitree_pool.h): released handler blocks and
-     *  handler argument lists, each capped (UITREE_BLOCK_POOL_MAX,
-     *  UITREE_HOOK_ARGV_POOL_MAX), the cells its short strings live in, and
-     *  the arena its nodes' menu options and op-key bindings are runs in.
-     *  Emptied when the tree is torn down. */
+    /** The tree's own pools (ui/uitree_pool.h): the cells its short strings
+     *  live in, and the arena its nodes' menu options, op-key bindings and
+     *  script hooks are runs in. Emptied when the tree is torn down. */
     struct UITreeRuns runs;
-    struct UITreeBlockPool hooks_pool;
-    struct UITreeBlockPool hook_argv_pool;
     struct UITreeStringPool string_pool;
     /** Cached layout scratch (see UITree_LayoutResolve). `order`/`depth` depend
      *  only on tree topology and are recomputed only when `generation` changes;
@@ -1920,17 +1881,6 @@ struct UITree
 /* Node field accessors: UITree_Comp<Field>(tree, node). */
 #include "ui/uitree_comp.h"
 
-/**
- * A component's hook block for reading. Never NULL, so a caller may take the
- * address of any slot: an unregistered hook reads as script_id 0, which is what
- * "no hook" means on every dispatch path already.
- */
-static inline struct UITreeRuntimeHooks const*
-UITree_Hooks(struct UITree const* tree, int c)
-{
-    assert(c >= 0);
-    return UITree_CompRuntimeHooks(tree, c) ? UITree_CompRuntimeHooks(tree, c) : &uitree_hooks_none;
-}
 
 struct UITreeNodeSpec
 {
@@ -3220,13 +3170,15 @@ UITree_ClearOpSubmenu(
     int component_id,
     int op_index);
 
-/** str_mask bit i marks arg position i as a string; strs[0..str_argc) are the
- * string values in position order. Pass 0/NULL/0 for int-only hooks. */
+/** Bind `kind` on the node `component_id` names (a `script_id <= 0` unbinds
+ * it), resync the hook sets and note the mutation; false when no node has the
+ * id. str_mask bit i marks arg position i as a string; strs[0..str_argc) are
+ * the string values in position order. Pass 0/NULL/0 for int-only hooks. */
 bool
 UITree_ApplyRuntimeHook(
     struct UITree* tree,
     int component_id,
-    struct UITreeRuntimeScriptHook* slot,
+    enum UITreeHookKind kind,
     int script_id,
     int const* argv,
     int argc,
@@ -3663,13 +3615,13 @@ UITree_NodeTextHash(
     int32_t node_index);
 
 /** Resync timer/key/wheel/resize/sub_change set membership from current hooks.
- *  Call after writing hook slots outside UITree_ApplyRuntimeHook (tests, etc.). */
+ *  Call after a raw write (UITree_HookWriteAt, UITree_HooksClearKinds). */
 void
 UITree_SyncHookMembership(
     struct UITree* tree,
     int32_t idx);
 
-/** Free runtime_hooks at idx and drop the node from every hook live set. */
+/** Release the node's hooks run and drop it from every hook live set. */
 void
 UITree_FreeHooksAt(
     struct UITree* tree,

@@ -131,9 +131,9 @@ struct UIInteraction
  *
  * A key dispatch is a broadcast -- every event this frame times every visible
  * onKey handler -- which routinely exceeds UI_INTENT_MAX. Raising that cap is
- * not an option: app.c snapshots a ~464-byte UITreeRuntimeScriptHook per intent,
- * so 16 is already a 7.4 KB stack array and a realistic key burst would push it
- * past 60 KB. A separate list also stops a key burst from starving
+ * not an option: the intent list is a fixed array in every frame's out record,
+ * and a realistic key burst would push it past a hundred entries. A separate
+ * list also stops a key burst from starving
  * click/hover/drag intents, which must not be dropped.
  *
  * Key targets carry an exact node incarnation rather than hook pointers,
@@ -178,7 +178,15 @@ struct UIIntent
     int has_node_identity;
     int32_t node_index;
     uint64_t node_incarnation;
-    struct UITreeRuntimeScriptHook const* hook;
+    /** The hook to run: kind `hook_kind` of node `hook_node` (that occupant,
+     *  `hook_incarnation`), read when it is dispatched (UIIntent_Hook) -- a
+     *  node's hooks are a run in the tree's arena, so the intent names the hook
+     *  rather than pointing at it. `has_hook` clear: nothing to run. Set with
+     *  UIIntent_SetHook. */
+    int has_hook;
+    int hook_kind;
+    int32_t hook_node;
+    uint64_t hook_incarnation;
     /** This intent is the component's primary pointer click. Kept separate
      *  from event_mouse because clicks and hover/drag hooks can both carry
      *  component-relative coordinates. */
@@ -342,12 +350,29 @@ UITree_InteractFrameWithPointerOwner(
     struct UIInteractOut* out);
 
 /** Prefer on_op, else on_click; walk parents from leaf until a hooked node is
- * found. Exposed for tests. */
-struct UITreeRuntimeScriptHook const*
+ * found. The hook as a view (ui/uitree_hook.h), all zero when none was found.
+ * Exposed for tests. */
+struct UITreeRuntimeScriptHook
 UITree_ResolveClickHook(
     struct UITree* tree,
     int32_t leaf_index,
     int* out_component_id);
+
+/** Name kind `kind` of node `node` as the hook `intent` runs. */
+void
+UIIntent_SetHook(
+    struct UITree const* tree,
+    struct UIIntent* intent,
+    int32_t node,
+    enum UITreeHookKind kind);
+
+/** The hook `intent` runs, read from its node now: a view, valid until the
+ *  next write to the tree's runs; all zero when the intent has none or its
+ *  node is gone. */
+struct UITreeRuntimeScriptHook
+UIIntent_Hook(
+    struct UITree const* tree,
+    struct UIIntent const* intent);
 
 /**
  * Apply a host-staged cc/if_dragpickup after CS2 has run in the same frame

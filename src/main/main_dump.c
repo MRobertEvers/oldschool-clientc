@@ -179,31 +179,29 @@ MainDump_Hooks(struct App* app)
 {
     uint32_t i;
 
-    /* Positional walk over the slots. The names and the range check belong to
-     * the slot type (ui/uitree_hook.h) rather than to a table kept here — the
-     * copy that used to live in this function drifted out of step with the
-     * struct and silently relabelled every hook past on_mouse_repeat. */
+    /* A walk over every kind. The names belong to the hook module
+     * (ui/uitree_hook.h) rather than to a table kept here — the copy that used
+     * to live in this function drifted out of step with the struct and
+     * silently relabelled every hook past on_mouse_repeat. */
     /* tree-walk-exempt: TORIRS_DUMP_HOOKS debug dump */
     for( i = 0; i < app->tree->component_count; i++ )
     {
-        struct UITreeRuntimeHooks const* hooks;
         int h;
         if( UITree_CompFreed(app->tree, i) )
             continue;
-        hooks = UITree_Hooks(app->tree, i);
-        for( h = 0; h < UITree_HooksSlotCount(); h++ )
+        for( h = 0; h < UITREE_HOOK_KIND_COUNT; h++ )
         {
-            struct UITreeRuntimeScriptHook const* slot = UITree_HooksSlotAtConst(hooks, h);
-            if( !UITree_HookIsSet(slot) )
+            struct UITreeRuntimeScriptHook const slot = UITree_Hook(app->tree, (int)i, (enum UITreeHookKind)h);
+            if( !UITree_HookIsSet(&slot) )
                 continue;
             TORIRS_REPORT(
                 "HOOKDUMP com=0x%08x (%d|%d) %s script=%d argc=%d\n",
                 UITree_CompComponentId(app->tree, i),
                 (UITree_CompComponentId(app->tree, i) >> 16) & 0xFFFF,
                 UITree_CompComponentId(app->tree, i) & 0xFFFF,
-                UITree_HooksSlotName(h),
-                slot->script_id,
-                slot->argc);
+                UITree_HookKindName((enum UITreeHookKind)h),
+                slot.script_id,
+                slot.argc);
         }
     }
 }

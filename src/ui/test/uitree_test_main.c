@@ -119,6 +119,7 @@ main(void)
     test_minimenu();
     test_id_index();
     test_block_pool();
+    test_hook_store_churn();
     test_id_shortcuts();
     test_child_subid();
     test_cc_find_dynamic_only();

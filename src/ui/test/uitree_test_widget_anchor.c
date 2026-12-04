@@ -36,8 +36,8 @@ static int32_t anchor_button(struct UITree* tree, int32_t parent, int id, int co
     UITree_CompSetIf3(tree, node, 1);
     UITree_CompRsRectMut(tree, node)->filled = 1;
     UITree_CompRsRectMut(tree, node)->color = color;
-    UITree_HooksMut(tree, node)->on_click.script_id = 42;
-    UITree_HooksMut(tree, node)->on_mouse_over.script_id = 43;
+    UITree_HookWriteAt(tree, node, UITREE_HOOK_ON_CLICK, 42, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, node, UITREE_HOOK_ON_MOUSE_OVER, 43, NULL, 0, 0, NULL, 0);
     return node;
 }
 

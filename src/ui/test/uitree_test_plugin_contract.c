@@ -225,16 +225,16 @@ void test_native_hook_slot_ownership(void)
     struct UITree* tree = UITree_New(4);
     int a = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 0x320000, 0, 0, 20, 20);
     int b = UITree_TestPushXy(tree, -1, UIELEM_RS_RECT, 0x320001, 30, 0, 20, 20);
-    struct UITreeRuntimeScriptHook* own = &UITree_HooksMut(tree, a)->on_click;
-    struct UITreeRuntimeScriptHook* other = &UITree_HooksMut(tree, b)->on_click;
-    UITree_HookSet(other, 111, NULL, 0, 0, NULL, 0);
-    TEST_ASSERT(!UITree_ApplyRuntimeHook(tree, 0x320000, other, 222, NULL, 0, 0, NULL, 0),
-                "hook mutation rejects another component's slot");
-    TEST_ASSERT(other->script_id == 111, "rejected hook mutation preserves its actual owner");
-    TEST_ASSERT(UITree_ApplyRuntimeHook(tree, 0x320000, own, 333, NULL, 0, 0, NULL, 0),
+    UITree_HookWriteAt(tree, b, UITREE_HOOK_ON_CLICK, 111, NULL, 0, 0, NULL, 0);
+    TEST_ASSERT(!UITree_ApplyRuntimeHook(tree, 0x32FFFF, UITREE_HOOK_ON_CLICK, 222, NULL, 0, 0, NULL, 0),
+                "hook mutation of an id no node has is refused");
+    TEST_ASSERT(UITree_ApplyRuntimeHook(tree, 0x320000, UITREE_HOOK_ON_CLICK, 333, NULL, 0, 0, NULL, 0),
                 "owned hook mutation succeeds");
+    TEST_ASSERT(UITree_Hook(tree, a, UITREE_HOOK_ON_CLICK).script_id == 333, "the hook lands on its own node");
+    TEST_ASSERT(UITree_Hook(tree, b, UITREE_HOOK_ON_CLICK).script_id == 111,
+                "another component's hook is untouched");
     uint32_t dirty = tree->dirty_gen;
-    UITree_ApplyRuntimeHook(tree, 0x320000, own, 333, NULL, 0, 0, NULL, 0);
+    UITree_ApplyRuntimeHook(tree, 0x320000, UITREE_HOOK_ON_CLICK, 333, NULL, 0, 0, NULL, 0);
     TEST_ASSERT(tree->dirty_gen == dirty, "identical hook binding is quiet");
     UITree_Free(tree);
 }
@@ -251,8 +251,7 @@ void test_retained_operation_state(void)
     UITree_SetColourAt(tree, node, 0x123456);
     UITree_SetTransparencyAt(tree, node, 80);
     TEST_ASSERT(UITree_MenuPickCurrent(tree, &pick), "geometry and skin changes preserve an operation");
-    UITree_ApplyRuntimeHook(tree, 0x330000, &UITree_HooksMut(tree, node)->on_timer,
-                           999, NULL, 0, 0, NULL, 0);
+    UITree_ApplyRuntimeHook(tree, 0x330000, UITREE_HOOK_ON_TIMER, 999, NULL, 0, 0, NULL, 0);
     TEST_ASSERT(UITree_MenuPickCurrent(tree, &pick), "unrelated timer changes preserve an operation");
     UITree_ApplyOpBase(tree, 0x330000, "Other target");
     TEST_ASSERT(!UITree_MenuPickCurrent(tree, &pick), "retained menu rejects changed operation labels");
@@ -260,8 +259,7 @@ void test_retained_operation_state(void)
     UITree_ApplyClickMask(tree, 0x330000, 4);
     TEST_ASSERT(!UITree_MenuPickCurrent(tree, &pick), "retained menu rejects changed operation masks");
     UITree_StampMenuPick(tree, node, &pick);
-    UITree_ApplyRuntimeHook(tree, 0x330000, &UITree_HooksMut(tree, node)->on_op,
-                           101, NULL, 0, 0, NULL, 0);
+    UITree_ApplyRuntimeHook(tree, 0x330000, UITREE_HOOK_ON_OP, 101, NULL, 0, 0, NULL, 0);
     TEST_ASSERT(!UITree_MenuPickCurrent(tree, &pick), "retained menu rejects changed action hooks");
     UITree_StampMenuPick(tree, node, &pick);
     UITree_ApplyComponentParam(tree, 0x330000, 2370, 7, NULL);

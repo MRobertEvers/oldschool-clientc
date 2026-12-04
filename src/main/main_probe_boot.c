@@ -171,7 +171,7 @@ probe_dump_opkeys(struct MainHost* host)
                     b->rate,
                     b->rate_enabled,
                     b->ignore_held,
-                    UITree_Hooks(host->app.tree, ki)->on_op.script_id);
+                    UITree_Hook(host->app.tree, ki, UITREE_HOOK_ON_OP).script_id);
             }
         }
     }

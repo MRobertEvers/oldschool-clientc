@@ -705,16 +705,15 @@ collect_sub_change_hooks(struct Task_InterfaceOpen* self)
     {
         int32_t i = set->slots[si];
         int c;
-        struct UITreeRuntimeHooks const* hooks;
-        struct UITreeRuntimeScriptHook const* slot;
+        struct UITreeRuntimeScriptHook view;
+        struct UITreeRuntimeScriptHook const* slot = &view;
         struct InterfaceOpenRuntimeHook* dst;
         assert(i >= 0);
         assert((uint32_t)i < self->tree->component_count);
         c = i;
         if( UITree_CompFreed(self->tree, c) )
             continue;
-        hooks = UITree_Hooks(self->tree, c);
-        slot = &hooks->on_sub_change;
+        view = UITree_Hook(self->tree, c, UITREE_HOOK_ON_SUB_CHANGE);
         if( slot->script_id <= 0 )
             continue;
         if( torirs_env_onsubchange_debug() )
@@ -737,15 +736,13 @@ collect_sub_change_hooks(struct Task_InterfaceOpen* self)
         if( dst->argc > 32 )
             dst->argc = 32;
         if( dst->argc > 0 )
-            memcpy(dst->argv, UITree_HookArgs(slot), (size_t)dst->argc * sizeof(int));
+            (void)UITree_HookArgsCopy(slot, dst->argv, dst->argc);
         dst->str_mask = slot->str_mask;
         dst->str_argc = slot->str_argc > UITREE_HOOK_STR_ARG_MAX ? UITREE_HOOK_STR_ARG_MAX
                                                                  : slot->str_argc;
-        /* `slot->strv` is the hook's heap tail — an array of `str_argc` char*,
-         * NULL when there are none — while `dst->strv` is a flat snapshot this
-         * task carries across its yields. Copying `sizeof(dst->strv)` raw bytes
-         * out of it read off the end of the tail, and off address zero for the
-         * (common) hook that carries no strings at all. Copy string by string.
+        /* The hook's strings are a view into the tree's run arena, while
+         * `dst->strv` is a flat snapshot this task carries across its yields.
+         * Copy string by string.
          *
          * The memset is not tidiness: `runtime_hook_count` resets to 0 on every
          * collect, so a slot reused by a later pass would otherwise still hold

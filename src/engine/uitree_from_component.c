@@ -12,28 +12,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* slot_off names the UITreeRuntimeHooks member to bake into, rather than a
- * pointer, because the hook block is allocated lazily: an unhooked pack
- * component must not be handed one just to be asked whether it has a hook, and
- * most of the pack is unhooked. */
+/* Bake one cache-declared hook into the node's run as hook kind `kind`. */
 static void
 bake_runtime_hook_from_torirs(
     struct UITree* tree,
-    int node,
     int component_id,
-    size_t slot_off,
+    enum UITreeHookKind kind,
     struct ToriRS_ScriptHook const* src)
 {
     int script_id;
     int const* args;
     int arg_count;
     char const* strp[TORIRS_COMPONENT_HOOK_STR_MAX];
-    struct UITreeRuntimeHooks* hooks;
-    struct UITreeRuntimeScriptHook* slot;
     int i;
 
     assert(tree);
-    assert(node >= 0);
     assert(src);
     if( src->argc <= 0 )
         return;
@@ -41,9 +34,6 @@ bake_runtime_hook_from_torirs(
     script_id = src->argv[0];
     if( script_id <= 0 )
         return;
-
-    hooks = UITree_HooksMutIn(tree, node);
-    slot = (struct UITreeRuntimeScriptHook*)((char*)hooks + slot_off);
 
     if( src->argc > 1 )
     {
@@ -61,7 +51,7 @@ bake_runtime_hook_from_torirs(
     (void)UITree_ApplyRuntimeHook(
         tree,
         component_id,
-        slot,
+        kind,
         script_id,
         args,
         arg_count,
@@ -87,30 +77,29 @@ UITree_BakePackRuntimeHooks(
 
         if( idx < 0 )
             continue;
-/* An unhooked component has no hook block: nothing to bake. */
-#define BAKE_HOOK(member, kind)                                                    \
+/* An unhooked component declares nothing: nothing to bake. */
+#define BAKE_HOOK(hook_kind, kind)                                                 \
     do                                                                             \
     {                                                                              \
         struct ToriRS_ScriptHook const* hook = ToriRS_ComponentHookPeek(src, (kind)); \
         if( hook )                                                                 \
-            bake_runtime_hook_from_torirs(                                         \
-                tree, idx, src->id, offsetof(struct UITreeRuntimeHooks, member), hook); \
+            bake_runtime_hook_from_torirs(tree, src->id, (hook_kind), hook);       \
     } while( 0 )
 
-        BAKE_HOOK(on_click, TORIRS_COMPONENT_HOOK_CLICK);
-        BAKE_HOOK(on_op, TORIRS_COMPONENT_HOOK_OP);
-        BAKE_HOOK(on_mouse_over, TORIRS_COMPONENT_HOOK_MOUSE_OVER);
-        BAKE_HOOK(on_mouse_leave, TORIRS_COMPONENT_HOOK_MOUSE_LEAVE);
-        BAKE_HOOK(on_drag, TORIRS_COMPONENT_HOOK_DRAG);
-        BAKE_HOOK(on_drag_complete, TORIRS_COMPONENT_HOOK_DRAG_COMPLETE);
-        BAKE_HOOK(on_hold, TORIRS_COMPONENT_HOOK_HOLD);
-        BAKE_HOOK(on_mouse_repeat, TORIRS_COMPONENT_HOOK_MOUSE_REPEAT);
-        BAKE_HOOK(on_scroll_wheel, TORIRS_COMPONENT_HOOK_SCROLL_WHEEL);
-        BAKE_HOOK(on_timer, TORIRS_COMPONENT_HOOK_TIMER);
-        BAKE_HOOK(on_click_repeat, TORIRS_COMPONENT_HOOK_CLICK_REPEAT);
-        BAKE_HOOK(on_release, TORIRS_COMPONENT_HOOK_RELEASE);
-        BAKE_HOOK(on_target_enter, TORIRS_COMPONENT_HOOK_TARGET_ENTER);
-        BAKE_HOOK(on_target_leave, TORIRS_COMPONENT_HOOK_TARGET_LEAVE);
+        BAKE_HOOK(UITREE_HOOK_ON_CLICK, TORIRS_COMPONENT_HOOK_CLICK);
+        BAKE_HOOK(UITREE_HOOK_ON_OP, TORIRS_COMPONENT_HOOK_OP);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_OVER, TORIRS_COMPONENT_HOOK_MOUSE_OVER);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_LEAVE, TORIRS_COMPONENT_HOOK_MOUSE_LEAVE);
+        BAKE_HOOK(UITREE_HOOK_ON_DRAG, TORIRS_COMPONENT_HOOK_DRAG);
+        BAKE_HOOK(UITREE_HOOK_ON_DRAG_COMPLETE, TORIRS_COMPONENT_HOOK_DRAG_COMPLETE);
+        BAKE_HOOK(UITREE_HOOK_ON_HOLD, TORIRS_COMPONENT_HOOK_HOLD);
+        BAKE_HOOK(UITREE_HOOK_ON_MOUSE_REPEAT, TORIRS_COMPONENT_HOOK_MOUSE_REPEAT);
+        BAKE_HOOK(UITREE_HOOK_ON_SCROLL_WHEEL, TORIRS_COMPONENT_HOOK_SCROLL_WHEEL);
+        BAKE_HOOK(UITREE_HOOK_ON_TIMER, TORIRS_COMPONENT_HOOK_TIMER);
+        BAKE_HOOK(UITREE_HOOK_ON_CLICK_REPEAT, TORIRS_COMPONENT_HOOK_CLICK_REPEAT);
+        BAKE_HOOK(UITREE_HOOK_ON_RELEASE, TORIRS_COMPONENT_HOOK_RELEASE);
+        BAKE_HOOK(UITREE_HOOK_ON_TARGET_ENTER, TORIRS_COMPONENT_HOOK_TARGET_ENTER);
+        BAKE_HOOK(UITREE_HOOK_ON_TARGET_LEAVE, TORIRS_COMPONENT_HOOK_TARGET_LEAVE);
 #undef BAKE_HOOK
     }
 }

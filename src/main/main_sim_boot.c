@@ -17,9 +17,9 @@ MainSim_BootClick(struct MainHost* host)
         if( idx >= 0 )
         {
             struct UITreeRuntimeScriptHook hook =
-                UITree_Hooks(host->app.tree, idx)->on_click;
+                UITree_Hook(host->app.tree, idx, UITREE_HOOK_ON_CLICK);
             if( hook.script_id <= 0 )
-                hook = UITree_Hooks(host->app.tree, idx)->on_op;
+                hook = UITree_Hook(host->app.tree, idx, UITREE_HOOK_ON_OP);
             TORIRS_LOG("sim_click: com=0x%x script=%d\n", com_id, hook.script_id);
             RS_CS2_DispatchHook(&host->app.host, com_id, &hook);
         }

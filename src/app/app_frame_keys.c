@@ -107,7 +107,7 @@ app_key_broadcast_typed(
                 continue;
             /* Re-check the hook too: the id may have been reclaimed and handed
              * to a different node since collection. */
-            if( UITree_Hooks(app->tree, idx)->on_key.script_id <= 0 )
+            if( !UITree_HasHook(app->tree, idx, UITREE_HOOK_ON_KEY) )
                 continue;
             RS_CS2_SetEventMouse(
                 &app->host, f->out.key_mouse_x - target->abs_x, f->out.key_mouse_y - target->abs_y);
@@ -117,13 +117,10 @@ app_key_broadcast_typed(
                 TORIRS_LOG(
                     "key_dispatch: com=0x%08x script=%d typed=%d pressed=%d\n",
                     target->component_id,
-                    UITree_Hooks(app->tree, idx)->on_key.script_id,
+                    UITree_Hook(app->tree, idx, UITREE_HOOK_ON_KEY).script_id,
                     f->out.key_events[e].key_typed,
                     f->out.key_events[e].key_pressed);
-            RS_CS2_DispatchHook(
-                &app->host,
-                target->component_id,
-                &UITree_Hooks(app->tree, idx)->on_key);
+            RS_CS2_DispatchNodeHook(&app->host, target->component_id, app->tree, idx, UITREE_HOOK_ON_KEY);
             f->ran_cs2 = 1;
         }
     }
@@ -149,16 +146,16 @@ app_key_broadcast_codes(
             for( int t = 0; t < f->out.key_target_count; t++ )
             {
                 struct UIKeyTarget const* target = &f->out.key_targets[t];
-                struct UITreeRuntimeScriptHook const* hook;
+                struct UITreeRuntimeScriptHook hook;
                 int32_t idx;
                 if( !(target->hooks & want) )
                     continue;
                 idx = app_key_target_node(app, target);
                 if( idx < 0 )
                     continue;
-                hook = down ? &UITree_Hooks(app->tree, idx)->on_key_down
-                            : &UITree_Hooks(app->tree, idx)->on_key_up;
-                if( hook->script_id <= 0 )
+                hook = UITree_Hook(
+                    app->tree, idx, down ? UITREE_HOOK_ON_KEY_DOWN : UITREE_HOOK_ON_KEY_UP);
+                if( hook.script_id <= 0 )
                     continue;
                 RS_CS2_SetEventMouse(
                     &app->host, f->out.key_mouse_x - target->abs_x, f->out.key_mouse_y - target->abs_y);
@@ -168,9 +165,9 @@ app_key_broadcast_codes(
                         "key_%s_dispatch: com=0x%08x script=%d key=%d\n",
                         down ? "down" : "up",
                         target->component_id,
-                        hook->script_id,
+                        hook.script_id,
                         codes[e]);
-                RS_CS2_DispatchHook(&app->host, target->component_id, hook);
+                RS_CS2_DispatchHook(&app->host, target->component_id, &hook);
                 f->ran_cs2 = 1;
             }
         }

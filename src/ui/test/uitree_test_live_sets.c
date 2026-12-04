@@ -80,11 +80,11 @@ oracle_verify(struct UITree const* tree)
             "client_code set");
         TEST_ASSERT(
             set_has(&tree->timer_hooks, (int32_t)i) ==
-                (UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_timer.script_id > 0),
+                (UITree_Hook(tree, i, UITREE_HOOK_ON_TIMER).script_id > 0),
             "timer_hooks set");
         TEST_ASSERT(
             set_has(&tree->resize_hooks, (int32_t)i) ==
-                (UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_resize.script_id > 0),
+                (UITree_Hook(tree, i, UITREE_HOOK_ON_RESIZE).script_id > 0),
             "resize_hooks set");
         TEST_ASSERT(
             set_has(&tree->opkeys, (int32_t)i) == (UITree_OpKeysBound(tree, i) ? 1 : 0),
@@ -207,10 +207,8 @@ test_live_node_sets(void)
             int32_t idx = UITree_CcCreate(tree, root, (50 << 16) | 0, 6, round + 50);
             if( idx >= 0 )
             {
-                struct UITreeRuntimeHooks* hooks =
-                    UITree_HooksMut(tree, idx);
-                hooks->on_timer.script_id = 42;
-                hooks->on_resize.script_id = 43;
+                UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
+                UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_RESIZE, 43, NULL, 0, 0, NULL, 0);
                 UITree_SyncHookMembership(tree, idx);
             }
         }
@@ -297,7 +295,7 @@ test_timer_preorder(void)
         int32_t leaf;
         for( int k = 0; k < 3; k++ )
         {
-            UITree_HooksMut(tree, armed[k])->on_timer.script_id = 42;
+            UITree_HookWriteAt(tree, armed[k], UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
             UITree_SyncHookMembership(tree, armed[k]);
         }
         n = UITree_TimerWalkOrder(tree, &walk);
@@ -333,7 +331,7 @@ test_timer_preorder(void)
             "a moved subtree carries its timers");
 
         /* Clearing one drops it from the order. */
-        UITree_HooksMut(tree, tooltip)->on_timer.script_id = 0;
+        UITree_HookWriteAt(tree, tooltip, UITREE_HOOK_ON_TIMER, 0, NULL, 0, 0, NULL, 0);
         UITree_SyncHookMembership(tree, tooltip);
         n = UITree_TimerWalkOrder(tree, &walk);
         TEST_ASSERT(n == 2 && walk[0] == gameframe && walk[1] == mouseover, "cleared timer gone");

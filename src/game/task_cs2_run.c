@@ -2945,10 +2945,14 @@ CreateTask_CS2SubChangeDispatch(struct RS_CS2Host* host)
              i < host->tree->component_count && self->hook_count < TASK_SUBCHANGE_HOOK_MAX;
              i++ )
         {
-            struct UITreeRuntimeScriptHook const* slot = &UITree_Hooks(host->tree, i)->on_sub_change;
+            struct UITreeRuntimeScriptHook view;
+            struct UITreeRuntimeScriptHook const* slot = &view;
             struct Task_CS2SubChangeHook* dst;
 
-            if( UITree_CompFreed(host->tree, i) || slot->script_id <= 0 )
+            if( UITree_CompFreed(host->tree, i) )
+                continue;
+            view = UITree_Hook(host->tree, (int)i, UITREE_HOOK_ON_SUB_CHANGE);
+            if( slot->script_id <= 0 )
                 continue;
             dst = &self->hooks[self->hook_count++];
             dst->component_id = UITree_CompComponentId(host->tree, i);
@@ -2973,7 +2977,7 @@ CreateTask_CS2SubChangeDispatch(struct RS_CS2Host* host)
  * Misc-transmit dispatch — the run-energy and run-weight orbs.
  *
  * Structurally identical to the sub-change walker above, reading
- * `runtime_hooks.on_misc_transmit`, and it is a separate task for the same
+ * the `on_misc_transmit` hook, and it is a separate task for the same
  * reason that one is: the snapshot has to be taken up front, because running a
  * hook can mutate the tree underneath the walk (a hook that rebuilds its own
  * subtree would otherwise invalidate the iteration mid-pass). The
@@ -3042,19 +3046,20 @@ static struct ToriRS_TaskVTable Task_CS2MiscTransmitDispatch_VTable = {
     .free = Task_CS2MiscTransmitDispatch_Free,
 };
 
-/* One walker, two channels: `slot_of` picks which hook field to snapshot. Both
- * channels are "no trigger list, re-run everything", so the only difference
- * between them is that one word. */
+/* One walker, every no-trigger channel: `kind` picks which hook to snapshot.
+ * The channels are all "no trigger list, re-run everything", so the only
+ * difference between them is that one word. */
 static struct ToriRS_Task*
 create_no_trigger_transmit_dispatch(
     struct RS_CS2Host* host,
     char const* task_name,
-    struct UITreeRuntimeScriptHook const* (*slot_of)(struct UITree const*, int))
+    enum UITreeHookKind kind)
 {
     struct Task_CS2MiscTransmitDispatch* self;
 
     assert(host);
-    assert(slot_of);
+    assert(kind >= 0);
+    assert(kind < UITREE_HOOK_KIND_COUNT);
     self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
     assert(self);
     self->task.vtable = &Task_CS2MiscTransmitDispatch_VTable;
@@ -3067,10 +3072,14 @@ create_no_trigger_transmit_dispatch(
              i < host->tree->component_count && self->hook_count < TASK_SUBCHANGE_HOOK_MAX;
              i++ )
         {
-            struct UITreeRuntimeScriptHook const* slot = slot_of(host->tree, (int)i);
+            struct UITreeRuntimeScriptHook view;
+            struct UITreeRuntimeScriptHook const* slot = &view;
             struct Task_CS2SubChangeHook* dst;
 
-            if( UITree_CompFreed(host->tree, i) || slot->script_id <= 0 )
+            if( UITree_CompFreed(host->tree, i) )
+                continue;
+            view = UITree_Hook(host->tree, (int)i, kind);
+            if( slot->script_id <= 0 )
                 continue;
             /* Unmounted packs stay in the tree hidden; their listeners were
              * cleared by ClearHooksForInterfaceGroup, but skip anyway so a
@@ -3096,58 +3105,10 @@ create_no_trigger_transmit_dispatch(
     return &self->task;
 }
 
-static struct UITreeRuntimeScriptHook const*
-misc_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_misc_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-friend_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_friend_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-chat_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_chat_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-clan_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_clan_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-stock_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_stock_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-active_offers_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_active_offers_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-clan_settings_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_clan_settings_transmit;
-}
-
-static struct UITreeRuntimeScriptHook const*
-clan_channel_transmit_slot(struct UITree const* tree, int node)
-{
-    return &UITree_Hooks(tree, node)->on_clan_channel_transmit;
-}
-
 struct ToriRS_Task*
 CreateTask_CS2MiscTransmitDispatch(struct RS_CS2Host* host)
 {
-    return create_no_trigger_transmit_dispatch(host, "CS2MiscTransmitDispatch", misc_transmit_slot);
+    return create_no_trigger_transmit_dispatch(host, "CS2MiscTransmitDispatch", UITREE_HOOK_ON_MISC_TRANSMIT);
 }
 
 /*
@@ -3164,14 +3125,14 @@ struct ToriRS_Task*
 CreateTask_CS2FriendTransmitDispatch(struct RS_CS2Host* host)
 {
     return create_no_trigger_transmit_dispatch(
-        host, "CS2FriendTransmitDispatch", friend_transmit_slot);
+        host, "CS2FriendTransmitDispatch", UITREE_HOOK_ON_FRIEND_TRANSMIT);
 }
 
 /* The friends chat changed: every CC/IF_SETONCLANTRANSMIT hook re-runs. */
 struct ToriRS_Task*
 CreateTask_CS2ClanTransmitDispatch(struct RS_CS2Host* host)
 {
-    return create_no_trigger_transmit_dispatch(host, "CS2ClanTransmitDispatch", clan_transmit_slot);
+    return create_no_trigger_transmit_dispatch(host, "CS2ClanTransmitDispatch", UITREE_HOOK_ON_CLAN_TRANSMIT);
 }
 
 /* The Grand Exchange offer slots changed: every CC/IF_SETONSTOCKTRANSMIT hook re-runs. */
@@ -3179,7 +3140,7 @@ struct ToriRS_Task*
 CreateTask_CS2StockTransmitDispatch(struct RS_CS2Host* host)
 {
     return create_no_trigger_transmit_dispatch(
-        host, "CS2StockTransmitDispatch", stock_transmit_slot);
+        host, "CS2StockTransmitDispatch", UITREE_HOOK_ON_STOCK_TRANSMIT);
 }
 
 /* The trading post offers changed: every CC/IF_SETONACTIVEOFFERSTRANSMIT hook re-runs. */
@@ -3187,7 +3148,7 @@ struct ToriRS_Task*
 CreateTask_CS2ActiveOffersTransmitDispatch(struct RS_CS2Host* host)
 {
     return create_no_trigger_transmit_dispatch(
-        host, "CS2ActiveOffersTransmitDispatch", active_offers_transmit_slot);
+        host, "CS2ActiveOffersTransmitDispatch", UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT);
 }
 
 /* The clan settings changed: every CC/IF_SETONCLANSETTINGSTRANSMIT hook re-runs. */
@@ -3195,7 +3156,7 @@ struct ToriRS_Task*
 CreateTask_CS2ClanSettingsTransmitDispatch(struct RS_CS2Host* host)
 {
     return create_no_trigger_transmit_dispatch(
-        host, "CS2ClanSettingsTransmitDispatch", clan_settings_transmit_slot);
+        host, "CS2ClanSettingsTransmitDispatch", UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT);
 }
 
 /* The clan channel changed: every CC/IF_SETONCLANCHANNELTRANSMIT hook re-runs. */
@@ -3203,7 +3164,7 @@ struct ToriRS_Task*
 CreateTask_CS2ClanChannelTransmitDispatch(struct RS_CS2Host* host)
 {
     return create_no_trigger_transmit_dispatch(
-        host, "CS2ClanChannelTransmitDispatch", clan_channel_transmit_slot);
+        host, "CS2ClanChannelTransmitDispatch", UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT);
 }
 
 /*
@@ -3220,5 +3181,5 @@ CreateTask_CS2ClanChannelTransmitDispatch(struct RS_CS2Host* host)
 struct ToriRS_Task*
 CreateTask_CS2ChatTransmitDispatch(struct RS_CS2Host* host)
 {
-    return create_no_trigger_transmit_dispatch(host, "CS2ChatTransmitDispatch", chat_transmit_slot);
+    return create_no_trigger_transmit_dispatch(host, "CS2ChatTransmitDispatch", UITREE_HOOK_ON_CHAT_TRANSMIT);
 }

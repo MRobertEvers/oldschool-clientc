@@ -111,9 +111,10 @@ app_frame_dispatch_intents(
      * target.  Compact before touching any retained hook pointer. */
     app_frame_intents_keep(app, &f->out, app_intent_keep_live);
 
-    /* Snapshot hooks by value before dispatching anything: intent->hook points
-     * into tree->components[], and an earlier intent's script can CC_CREATE
-     * (realloc) or CC_DELETEALL (reclaim/reuse the slot), dangling the pointer. */
+    /* Snapshot every intent's hook before dispatching anything: a copy that
+     * owns its arguments (UITree_HookInitCopy), because an earlier intent's
+     * script can CC_DELETEALL the node or re-arm the hook, and a view into the
+     * tree's run arena is only good until the next write to it. */
     {
         struct UITreeRuntimeScriptHook hook_copies[UI_INTENT_MAX];
         /* A widget dropped on a component the server armed as a drag target
@@ -131,13 +132,15 @@ app_frame_dispatch_intents(
         int posted = 0;
 
         for( int i = 0; i < f->out.intent_count; i++ )
-            if( f->out.intents[i].hook )
-                hook_copies[i] = *f->out.intents[i].hook;
+        {
+            struct UITreeRuntimeScriptHook const view = UIIntent_Hook(app->tree, &f->out.intents[i]);
+            UITree_HookInitCopy(&hook_copies[i], &view);
+        }
 
         for( int i = 0; i < f->out.intent_count; i++ )
         {
             struct UIIntent const* intent = &f->out.intents[i];
-            struct UITreeRuntimeScriptHook const* hook = intent->hook ? &hook_copies[i] : NULL;
+            struct UITreeRuntimeScriptHook const* hook = &hook_copies[i];
             /* An earlier intent in this same batch can hide/delete this one.
              * Re-resolve at the last possible point before dispatch. */
             if( !app_intent_targets_live(app, intent) )
@@ -170,6 +173,9 @@ app_frame_dispatch_intents(
             if( intent->is_op_key )
                 app_cs2_send_widget_op(app, intent->component_id, intent->op_index);
         }
+
+        for( int i = 0; i < f->out.intent_count; i++ )
+            UITree_HookClear(&hook_copies[i]);
 
         for( int i = 0; i < drop_count; i++ )
         {
@@ -212,17 +218,21 @@ app_frame_drag_pickup(
             struct UITreeRuntimeScriptHook hook_copies[UI_INTENT_MAX];
 
             for( int i = 0; i < pickup_out.intent_count; i++ )
-                if( pickup_out.intents[i].hook &&
-                    app_intent_targets_live(app, &pickup_out.intents[i]) )
-                    hook_copies[i] = *pickup_out.intents[i].hook;
+            {
+                struct UITreeRuntimeScriptHook const view = UIIntent_Hook(app->tree, &pickup_out.intents[i]);
+                UITree_HookInitCopy(&hook_copies[i], &view);
+            }
             for( int i = 0; i < pickup_out.intent_count; i++ )
             {
                 struct UIIntent const* intent = &pickup_out.intents[i];
-                if( !app_intent_targets_live(app, intent) )
-                    continue;
-                app_intent_set_event(app, intent);
-                RS_CS2_DispatchHook(&app->host, intent->component_id, intent->hook ? &hook_copies[i] : NULL);
+                if( app_intent_targets_live(app, intent) )
+                {
+                    app_intent_set_event(app, intent);
+                    RS_CS2_DispatchHook(&app->host, intent->component_id, &hook_copies[i]);
+                }
             }
+            for( int i = 0; i < pickup_out.intent_count; i++ )
+                UITree_HookClear(&hook_copies[i]);
             if( pickup_out.need_redraw )
                 RedrawRequest_Raise(&app->redraw_request);
         }

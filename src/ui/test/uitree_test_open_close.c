@@ -11,7 +11,7 @@ count_hook_blocks(struct UITree const* tree)
 {
     uint32_t n = 0;
     for( uint32_t i = 0; i < tree->component_count; i++ )
-        if( !UITree_CompFreed(tree, i) && UITree_CompRuntimeHooks(tree, i) )
+        if( !UITree_CompFreed(tree, i) && UITree_CompHooks(tree, i) != 0 )
             n++;
     return n;
 }
@@ -26,7 +26,7 @@ free_list_len(struct UITree const* tree)
 }
 
 /*
- * Copy of `rs_cs2_hooks_survive_clear`, and the copy is the hazard: this file
+ * Copy of RS_CS2_HOOKS_SURVIVE_CLEAR, and the copy is the hazard: this file
  * asserts against its own mirror, so the two drifting apart is invisible here
  * by construction. It drifted once — the mirror and the original both counted
  * only the click-shaped hooks, so a node whose only hooks were hover hooks had
@@ -34,15 +34,15 @@ free_list_len(struct UITree const* tree)
  * them together.
  */
 static int
-hooks_survive_clear(struct UITreeRuntimeHooks const* hooks)
+hooks_survive_clear(uint64_t hooks)
 {
-    return hooks->on_op.script_id > 0 || hooks->on_click.script_id > 0 ||
-           hooks->on_hold.script_id > 0 || hooks->on_click_repeat.script_id > 0 ||
-           hooks->on_release.script_id > 0 || hooks->on_target_enter.script_id > 0 ||
-           hooks->on_target_leave.script_id > 0 || hooks->on_drag.script_id > 0 ||
-           hooks->on_drag_complete.script_id > 0 ||
-           hooks->on_mouse_over.script_id > 0 || hooks->on_mouse_leave.script_id > 0 ||
-           hooks->on_mouse_repeat.script_id > 0 || hooks->on_scroll_wheel.script_id > 0;
+    return (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_HOLD)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK_REPEAT)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_RELEASE)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_ENTER)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_TARGET_LEAVE)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG_COMPLETE)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_OVER)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_LEAVE)) ||
+           (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_MOUSE_REPEAT)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_SCROLL_WHEEL));
 }
 
 /* Mirror RS_CS2Host_ClearHooksForInterfaceGroup's per-node policy: clear
@@ -51,19 +51,15 @@ hooks_survive_clear(struct UITreeRuntimeHooks const* hooks)
 static void
 clear_reactive_hooks_at(struct UITree* tree, int32_t idx)
 {
-    struct UITreeRuntimeHooks* hooks = UITree_CompRuntimeHooks(tree, idx);
-    if( !hooks )
+    if( UITree_HookMask(tree, idx) == 0 )
         return;
-    UITree_HookClear(&hooks->on_timer);
-    UITree_HookClear(&hooks->on_key);
-    UITree_HookClear(&hooks->on_var_transmit);
-    UITree_HookClear(&hooks->on_inv_transmit);
-    UITree_HookClear(&hooks->on_misc_transmit);
-    UITree_HookClear(&hooks->on_friend_transmit);
-    UITree_HookClear(&hooks->on_dialog_abort);
-    UITree_HookClear(&hooks->on_resize);
-    UITree_HookClear(&hooks->on_sub_change);
-    if( !hooks_survive_clear(hooks) )
+    UITree_HooksClearKinds(tree, idx,
+        UITREE_HOOK_BIT(UITREE_HOOK_ON_TIMER) | UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_VAR_TRANSMIT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_INV_TRANSMIT) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_MISC_TRANSMIT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_FRIEND_TRANSMIT) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_DIALOG_ABORT) | UITREE_HOOK_BIT(UITREE_HOOK_ON_RESIZE) |
+            UITREE_HOOK_BIT(UITREE_HOOK_ON_SUB_CHANGE));
+    if( !hooks_survive_clear(UITree_HookMask(tree, idx)) )
         UITree_FreeHooksAt(tree, idx);
     else
         UITree_SyncHookMembership(tree, idx);
@@ -82,7 +78,7 @@ clear_reactive_hooks_for_group(struct UITree* tree, int group_id)
         int cid = UITree_CompComponentId(tree, idx);
         if( cid < 0 || ((cid >> 16) & 0xffff) != group_id )
             continue;
-        if( UITree_CompRuntimeHooks(tree, idx) )
+        if( UITree_CompHooks(tree, idx) != 0 )
             clear_reactive_hooks_at(tree, idx);
     }
 }
@@ -131,9 +127,8 @@ test_open_close_steady(void)
         TEST_ASSERT(idx >= 0, "leaf push");
         if( i % 2 == 0 )
         {
-            struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, idx);
-            hooks->on_timer.script_id = 1000 + i;
-            hooks->on_click.script_id = 2000 + i;
+            UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 1000 + i, NULL, 0, 0, NULL, 0);
+            UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_CLICK, 2000 + i, NULL, 0, 0, NULL, 0);
             UITree_SyncHookMembership(tree, idx);
         }
     }
@@ -173,9 +168,8 @@ test_open_close_steady(void)
             if( ((UITree_CompComponentId(tree, i) & 0xffff) - 1) % 2 != 0 )
                 continue;
             {
-                struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, i);
-                hooks->on_timer.script_id = 1000;
-                hooks->on_click.script_id = 2000;
+                UITree_HookWriteAt(tree, i, UITREE_HOOK_ON_TIMER, 1000, NULL, 0, 0, NULL, 0);
+                UITree_HookWriteAt(tree, i, UITREE_HOOK_ON_CLICK, 2000, NULL, 0, 0, NULL, 0);
                 UITree_SyncHookMembership(tree, (int32_t)i);
             }
         }
@@ -193,7 +187,6 @@ test_open_close_steady(void)
     /* Purely reactive leaf: close must free the block. */
     {
         int32_t idx;
-        struct UITreeRuntimeHooks* hooks;
         memset(&leaf_spec, 0, sizeof(leaf_spec));
         leaf_spec.type = UIELEM_RS_RECT;
         leaf_spec.component_id = (12 << 16) | 99;
@@ -201,12 +194,11 @@ test_open_close_steady(void)
         leaf_spec.height = 8;
         idx = UITree_Push(tree, panel, &leaf_spec);
         TEST_ASSERT(idx >= 0, "reactive-only leaf");
-        hooks = UITree_HooksMut(tree, idx);
-        hooks->on_timer.script_id = 42;
+        UITree_HookWriteAt(tree, idx, UITREE_HOOK_ON_TIMER, 42, NULL, 0, 0, NULL, 0);
         UITree_SyncHookMembership(tree, idx);
         clear_reactive_hooks_for_group(tree, 12);
         TEST_ASSERT(
-            UITree_CompRuntimeHooks(tree, idx) == NULL,
+            UITree_CompHooks(tree, idx) == 0,
             "reactive-only block freed on close");
     }
 
@@ -337,27 +329,24 @@ test_click_hook_inherits_nearest_parent(void)
     spec.component_id = (505 << 16) | 2;
     child = UITree_Push(tree, target, &spec);
     TEST_ASSERT(root >= 0 && target >= 0 && child >= 0, "click hook fixture");
-    UITree_HooksMut(tree, root)->on_click.script_id = 610;
-    UITree_HooksMut(tree, target)->on_op.script_id = 611;
+    UITree_HookWriteAt(tree, root, UITREE_HOOK_ON_CLICK, 610, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, target, UITREE_HOOK_ON_OP, 611, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, root);
     UITree_SyncHookMembership(tree, target);
 
     TEST_ASSERT(
-        UITree_ResolveClickHook(tree, child, &hook_component) ==
-                &UITree_Hooks(tree, target)->on_op &&
+        UITree_ResolveClickHook(tree, child, &hook_component).script_id == 611 &&
             hook_component == UITree_CompComponentId(tree, target),
         "a child normally inherits its nearest parent's operation hook");
     TEST_ASSERT(
-        UITree_ResolveClickHook(tree, root, &hook_component) ==
-                &UITree_Hooks(tree, root)->on_click &&
+        UITree_ResolveClickHook(tree, root, &hook_component).script_id == 610 &&
             hook_component == UITree_CompComponentId(tree, root),
         "a node with only an onClick answers with that");
 
-    UITree_HooksMut(tree, target)->on_op.script_id = 0;
+    UITree_HookWriteAt(tree, target, UITREE_HOOK_ON_OP, 0, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, target);
     TEST_ASSERT(
-        UITree_ResolveClickHook(tree, child, &hook_component) ==
-                &UITree_Hooks(tree, root)->on_click &&
+        UITree_ResolveClickHook(tree, child, &hook_component).script_id == 610 &&
             hook_component == UITree_CompComponentId(tree, root),
         "with the parent's hook gone the walk continues to the outer ancestor");
 
@@ -377,7 +366,6 @@ test_clear_hooks_preserves_sibling_on_op(void)
     int32_t panel;
     int32_t leaf;
     int32_t hover_only;
-    struct UITreeRuntimeHooks* hooks;
 
     printf("TEST: clear hooks preserves sibling on_op\n");
 
@@ -403,8 +391,7 @@ test_clear_hooks_preserves_sibling_on_op(void)
     TEST_ASSERT(
         UITree_CompComponentId(tree, compass) == ((161 << 16) | 0x8001),
         "compass id is 161:0x8001");
-    hooks = UITree_HooksMut(tree, compass);
-    hooks->on_op.script_id = 1050;
+    UITree_HookWriteAt(tree, compass, UITREE_HOOK_ON_OP, 1050, NULL, 0, 0, NULL, 0);
     {
         struct UITreeMenuOptions ops_edit;
         UITree_MenuOptionsGet(tree, compass, &ops_edit);
@@ -424,9 +411,8 @@ test_clear_hooks_preserves_sibling_on_op(void)
     spec.component_id = (12 << 16) | 1;
     leaf = UITree_Push(tree, panel, &spec);
     TEST_ASSERT(leaf >= 0, "bank leaf");
-    hooks = UITree_HooksMut(tree, leaf);
-    hooks->on_timer.script_id = 99;
-    hooks->on_click.script_id = 88;
+    UITree_HookWriteAt(tree, leaf, UITREE_HOOK_ON_TIMER, 99, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, leaf, UITREE_HOOK_ON_CLICK, 88, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, leaf);
 
     /*
@@ -441,38 +427,35 @@ test_clear_hooks_preserves_sibling_on_op(void)
     spec.component_id = (12 << 16) | 2;
     hover_only = UITree_Push(tree, panel, &spec);
     TEST_ASSERT(hover_only >= 0, "hover-only label");
-    hooks = UITree_HooksMut(tree, hover_only);
-    hooks->on_mouse_over.script_id = 45;
-    hooks->on_mouse_leave.script_id = 45;
-    hooks->on_timer.script_id = 77;
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_MOUSE_OVER, 45, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_MOUSE_LEAVE, 45, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, hover_only, UITREE_HOOK_ON_TIMER, 77, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, hover_only);
 
     clear_reactive_hooks_for_group(tree, 12);
 
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, hover_only) != NULL,
-        "a hover-only label keeps its hook block through a clear");
+        UITree_CompHooks(tree, hover_only) != 0,
+        "a hover-only label keeps its hooks through a clear");
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, hover_only)->on_mouse_over.script_id == 45 &&
-            UITree_CompRuntimeHooks(tree, hover_only)->on_mouse_leave.script_id == 45,
+        UITree_Hook(tree, hover_only, UITREE_HOOK_ON_MOUSE_OVER).script_id == 45 &&
+            UITree_Hook(tree, hover_only, UITREE_HOOK_ON_MOUSE_LEAVE).script_id == 45,
         "and keeps both hover hooks");
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, hover_only)->on_timer.script_id == 0,
+        !UITree_HasHook(tree, hover_only, UITREE_HOOK_ON_TIMER),
         "while still losing its reactive on_timer");
 
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, compass) != NULL &&
-            UITree_CompRuntimeHooks(tree, compass)->on_op.script_id == 1050,
+        UITree_Hook(tree, compass, UITREE_HOOK_ON_OP).script_id == 1050,
         "compass on_op survives sibling pack clear");
     TEST_ASSERT(
         UITree_MenuOp(tree, compass, 0).len != 0,
         "compass Look North op text still present");
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, leaf) != NULL &&
-            UITree_CompRuntimeHooks(tree, leaf)->on_click.script_id == 88,
+        UITree_Hook(tree, leaf, UITREE_HOOK_ON_CLICK).script_id == 88,
         "bank on_click kept");
     TEST_ASSERT(
-        UITree_CompRuntimeHooks(tree, leaf)->on_timer.script_id == 0,
+        !UITree_HasHook(tree, leaf, UITREE_HOOK_ON_TIMER),
         "bank on_timer cleared");
     TEST_ASSERT(tree->timer_hooks.count == 0, "timer live set empty after clear");
 

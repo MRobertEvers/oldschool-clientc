@@ -592,15 +592,13 @@ uitree_sync_hook_sets(
     struct UITree* tree,
     int32_t idx)
 {
-    int c;
-    struct UITreeRuntimeHooks const* h;
+    uint64_t h;
     assert(tree);
     assert(idx >= 0);
     assert((uint32_t)idx < tree->component_count);
-    c = idx;
-    h = UITree_CompRuntimeHooks(tree, c);
+    h = UITree_HookMask(tree, idx);
     {
-        int const want = h && h->on_timer.script_id > 0;
+        int const want = (h & UITREE_HOOK_BIT(UITREE_HOOK_ON_TIMER)) != 0;
         /* A re-armed timer (the same node, every cycle) is not a change. */
         if( want != UITreeNodeSet_Contains(&tree->timer_hooks, idx) )
             tree->timer_walk_order_stale = 1;
@@ -612,20 +610,20 @@ uitree_sync_hook_sets(
     /* One set for all three keyboard hooks: they are collected in the same
      * scan and a component that carries any of them is rare enough that
      * splitting the set would only add bookkeeping. */
-    if( h && (h->on_key.script_id > 0 || h->on_key_down.script_id > 0 ||
-              h->on_key_up.script_id > 0) )
+    if( h & (UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY) | UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY_DOWN) |
+             UITREE_HOOK_BIT(UITREE_HOOK_ON_KEY_UP)) )
         UITreeNodeSet_Add(&tree->key_hooks, idx);
     else
         UITreeNodeSet_Remove(&tree->key_hooks, idx);
-    if( h && h->on_scroll_wheel.script_id > 0 )
+    if( h & UITREE_HOOK_BIT(UITREE_HOOK_ON_SCROLL_WHEEL) )
         UITreeNodeSet_Add(&tree->wheel_hooks, idx);
     else
         UITreeNodeSet_Remove(&tree->wheel_hooks, idx);
-    if( h && h->on_resize.script_id > 0 )
+    if( h & UITREE_HOOK_BIT(UITREE_HOOK_ON_RESIZE) )
         UITreeNodeSet_Add(&tree->resize_hooks, idx);
     else
         UITreeNodeSet_Remove(&tree->resize_hooks, idx);
-    if( h && h->on_sub_change.script_id > 0 )
+    if( h & UITREE_HOOK_BIT(UITREE_HOOK_ON_SUB_CHANGE) )
         UITreeNodeSet_Add(&tree->sub_change_hooks, idx);
     else
         UITreeNodeSet_Remove(&tree->sub_change_hooks, idx);
@@ -720,7 +718,7 @@ UITree_FreeHooksAt(
     UITreeNodeSet_Remove(&tree->wheel_hooks, idx);
     UITreeNodeSet_Remove(&tree->resize_hooks, idx);
     UITreeNodeSet_Remove(&tree->sub_change_hooks, idx);
-    UITree_HooksFree(tree, idx);
+    UITree_HooksRelease(tree, idx);
 }
 
 struct UITreeNodeSet const*
@@ -798,15 +796,15 @@ UITree_VerifyLiveSets(struct UITree const* tree)
         assert(!!UITreeNodeSet_Contains(&tree->client_code, (int32_t)i) == !!expect);
         expect = UITree_CompOpKeys(tree, i) != 0;
         assert(!!UITreeNodeSet_Contains(&tree->opkeys, (int32_t)i) == !!expect);
-        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_timer.script_id > 0;
+        expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_TIMER);
         assert(!!UITreeNodeSet_Contains(&tree->timer_hooks, (int32_t)i) == !!expect);
-        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_key.script_id > 0;
+        expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_KEY);
         assert(!!UITreeNodeSet_Contains(&tree->key_hooks, (int32_t)i) == !!expect);
-        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_scroll_wheel.script_id > 0;
+        expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_SCROLL_WHEEL);
         assert(!!UITreeNodeSet_Contains(&tree->wheel_hooks, (int32_t)i) == !!expect);
-        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_resize.script_id > 0;
+        expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_RESIZE);
         assert(!!UITreeNodeSet_Contains(&tree->resize_hooks, (int32_t)i) == !!expect);
-        expect = UITree_CompRuntimeHooks(tree, i) && UITree_CompRuntimeHooks(tree, i)->on_sub_change.script_id > 0;
+        expect = UITree_HasHook(tree, (int)i, UITREE_HOOK_ON_SUB_CHANGE);
         assert(!!UITreeNodeSet_Contains(&tree->sub_change_hooks, (int32_t)i) == !!expect);
         if( UITree_CompComponentId(tree, i) >= 0 )
         {
@@ -823,8 +821,6 @@ UITree_VerifyLiveSets(struct UITree const* tree)
     }
 }
 #endif
-
-struct UITreeRuntimeHooks const uitree_hooks_none;
 
 /* Not the zeroed block: an absent background is -1, not 0. */
 struct UITreeInvSlots const uitree_inv_slots_none = {
@@ -935,58 +931,6 @@ UITree_LoginInputMut(struct UITree* tree, int c)
         *UITree_CompLoginInputPtr(tree, c) = uitree_login_input_none;
     }
     return UITree_CompLoginInputPtr(tree, c);
-}
-
-struct UITreeRuntimeHooks*
-UITree_HooksMut(struct UITree* tree, int c)
-{
-    assert(c >= 0);
-    if( !UITree_CompRuntimeHooks(tree, c) )
-        UITree_CompSetRuntimeHooks(tree, c, UITree_HooksBlockNew());
-    return UITree_CompRuntimeHooks(tree, c);
-}
-
-void
-UITree_HooksFree(struct UITree* tree, int c)
-{
-    assert(c >= 0);
-    UITree_HooksBlockFree(UITree_CompRuntimeHooks(tree, c));
-    UITree_CompSetRuntimeHooks(tree, c, NULL);
-}
-
-struct UITreeRuntimeHooks*
-UITree_HooksMutIn(
-    struct UITree* tree,
-    int c)
-{
-    assert(tree);
-    assert(c >= 0);
-    if( !UITree_CompRuntimeHooks(tree, c) )
-    {
-        UITree_CompSetRuntimeHooks(tree, c, (struct UITreeRuntimeHooks*)UITreeBlockPool_Take(
-            &tree->hooks_pool, sizeof(struct UITreeRuntimeHooks)));
-        if( !UITree_CompRuntimeHooks(tree, c) )
-            UITree_CompSetRuntimeHooks(tree, c, UITree_HooksBlockNew());
-        assert(UITree_CompRuntimeHooks(tree, c));
-    }
-    return UITree_CompRuntimeHooks(tree, c);
-}
-
-void
-UITree_HooksReleaseTo(
-    struct UITree* tree,
-    int c)
-{
-    struct UITreeRuntimeHooks* hooks;
-    assert(tree);
-    assert(c >= 0);
-    hooks = UITree_CompRuntimeHooks(tree, c);
-    if( !hooks )
-        return;
-    UITree_CompSetRuntimeHooks(tree, c, NULL);
-    UITree_HooksBlockClearTo(&tree->hook_argv_pool, hooks);
-    if( !UITreeBlockPool_Give(&tree->hooks_pool, hooks, UITREE_BLOCK_POOL_MAX) )
-        ToriMem_Free(ToriMem_Ui(), hooks);
 }
 
 /* The key UITree_FindChildBySubid matches a child on: its dynamic slot for
@@ -2442,7 +2386,7 @@ uitree_component_free_owned(struct UITree* tree, int c)
     UITree_MenuOptionsRelease(tree, c);
     UITree_MenuSubmenuFree(tree, c);
     UITree_OpKeysRelease(tree, c);
-    UITree_HooksReleaseTo(tree, c);
+    UITree_HooksRelease(tree, c);
 }
 
 static void uitree_id_index_note_removed(struct UITree* tree, int32_t idx);
@@ -2572,8 +2516,6 @@ UITree_Free(struct UITree* tree)
     for( int32_t i = UITree_LiveFirst(tree); i >= 0; i = UITree_LiveNext(tree, i) )
         uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
-    UITreeBlockPool_Drain(&tree->hooks_pool);
-    UITreeBlockPool_Drain(&tree->hook_argv_pool);
     UITreeStringPool_Release(&tree->string_pool);
     UITree_ParkedEditsDrop(tree);
     ToriMem_Free(ToriMem_Ui(), tree->id_index_keys);
@@ -2614,8 +2556,6 @@ UITree_CheckpointFreeContents(struct UITree* tree)
     for( int32_t i = UITree_LiveFirst(tree); i >= 0; i = UITree_LiveNext(tree, i) )
         uitree_component_free_owned(tree, i);
     UITreeRuns_Release(&tree->runs);
-    UITreeBlockPool_Drain(&tree->hooks_pool);
-    UITreeBlockPool_Drain(&tree->hook_argv_pool);
     UITreeStringPool_Release(&tree->string_pool);
     UITree_ParkedEditsDrop(tree);
     ToriMem_Free(ToriMem_Ui(), tree->id_index_keys);
@@ -4815,14 +4755,9 @@ UITree_CcCopy(
         UITree_CompSetMenuSubmenus(tree, dst, ToriMem_Memdup(ToriMem_Ui(), srcx.menu_submenus, sizeof(*srcx.menu_submenus)));
         assert(UITree_CompMenuSubmenus(tree, dst));
     }
-    /* Deep for the same reason as the submenu block above: the hook block is
-     * owned per component. A template row with no hooks copies as none. */
-    if( src.runtime_hooks )
-    {
-        struct UITreeRuntimeHooks* hooks = UITree_HooksMut(tree, dst);
-        if( hooks )
-            UITree_HooksBlockCopy(hooks, src.runtime_hooks);
-    }
+    /* A run of its own, like the menu options: the copy's hooks are reclaimed
+     * independently of the template row's. None copies as none. */
+    UITree_HooksCopy(tree, dst, src_idx);
     /* Plain data, but it must be listed explicitly: this function copies field
      * by field rather than by struct assignment, so a template row that binds
      * op keys would silently lose them on copy. */
@@ -5494,7 +5429,7 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
     if( !ref.incarnation ) return 0;
     struct UITreeMenuView options_view;
     struct UITreeMenuView const* options = &options_view;
-    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, idx);
+    struct UITreeRuntimeScriptHook hook;
     uint64_t hash = UINT64_C(14695981039346656037);
     UITree_MenuOptionsView(tree, idx, &options_view);
 #define ACTION_FIELD(Name) hash = action_hash_int(hash, (uint64_t)UITree_Comp##Name(tree, idx))
@@ -5528,10 +5463,14 @@ UITree_ActionSignatureAt(struct UITree const* tree, int32_t idx)
                 hash = action_hash_text(hash, text);
             }
     hash = action_hash_int(hash, 0);
-    hash = action_hash_hook(hash, &hooks->on_op);
-    hash = action_hash_hook(hash, &hooks->on_click);
-    hash = action_hash_hook(hash, &hooks->on_target_enter);
-    hash = action_hash_hook(hash, &hooks->on_target_leave);
+    hook = UITree_Hook(tree, idx, UITREE_HOOK_ON_OP);
+    hash = action_hash_hook(hash, &hook);
+    hook = UITree_Hook(tree, idx, UITREE_HOOK_ON_CLICK);
+    hash = action_hash_hook(hash, &hook);
+    hook = UITree_Hook(tree, idx, UITREE_HOOK_ON_TARGET_ENTER);
+    hash = action_hash_hook(hash, &hook);
+    hook = UITree_Hook(tree, idx, UITREE_HOOK_ON_TARGET_LEAVE);
+    hash = action_hash_hook(hash, &hook);
     hash = action_hash_int(hash, UITree_CompParamsCount(tree, idx));
     for( int i = 0; i < UITree_CompParamsCount(tree, idx); ++i )
     {
@@ -7790,7 +7729,7 @@ bool
 UITree_ApplyRuntimeHook(
     struct UITree* tree,
     int component_id,
-    struct UITreeRuntimeScriptHook* slot,
+    enum UITreeHookKind kind,
     int script_id,
     int const* argv,
     int argc,
@@ -7798,44 +7737,40 @@ UITree_ApplyRuntimeHook(
     char const* const* strs,
     int str_argc)
 {
+    struct UITreeRuntimeScriptHook current;
+
     assert(tree);
+    assert(kind >= 0);
+    assert(kind < UITREE_HOOK_KIND_COUNT);
     int32_t idx = UITree_FindByComponentId(tree, component_id);
     if( idx < 0 ) return false;
-    assert(slot);
-    struct UITreeRuntimeHooks* hooks = UITree_CompRuntimeHooks(tree, idx);
-    if( !hooks ) return false;
-    uintptr_t offset = (uintptr_t)slot - (uintptr_t)hooks;
-    if( offset >= sizeof(*hooks) || offset % sizeof(*slot) != 0 ||
-        UITree_HooksSlotAt(hooks, (int)(offset / sizeof(*slot))) != slot )
-        return false;
 
     /*
      * A re-registration that names the binding already here has nothing to do.
      * Scripts re-arm `if_seton*` wholesale every time they rebuild an interface
      * — the inventory's per-slot hooks come back identical on every
-     * inv_transmit — and setting the same thing again means freeing both tails,
-     * mallocing them back at the same sizes, strdup'ing every string, then
-     * resolving the component id and rewriting five set memberships to their
-     * current values. `UITree_HookEquals` answers "would that change anything"
-     * against post-clamp values, so a true here means byte-identical, and the
-     * sets are a pure function of the slot, so they cannot have drifted while it
-     * held still.
+     * inv_transmit — and setting the same thing again means re-encoding the
+     * node's run, then rewriting five set memberships to their current values.
+     * `UITree_HookEquals` answers "would that change anything" against
+     * post-clamp values, so a true here means byte-identical, and the sets are
+     * a pure function of the hooks, so they cannot have drifted while it held
+     * still.
      */
-    if( UITree_HookEquals(slot, script_id, argv, argc, str_mask, strs, str_argc) )
+    current = UITree_Hook(tree, idx, kind);
+    if( UITree_HookEquals(&current, script_id, argv, argc, str_mask, strs, str_argc) )
     {
         return true;
     }
 
-    /* Clamping and the tail allocations both belong to the slot type — see
-     * ui/uitree_hook.h for why they are no longer inline arrays. */
-    UITree_HookSetIn(&tree->hook_argv_pool, slot, script_id, argv, argc, str_mask, strs, str_argc);
-    /* The hook sets are a function of seven slots (uitree_sync_hook_sets);
-     * any other slot -- the drag pair the bank arms on every cell, the clicks,
+    /* Clamping and the encoding belong to the hook module (ui/uitree_hook.c). */
+    UITree_HookWriteAt(tree, idx, kind, script_id, argv, argc, str_mask, strs, str_argc);
+    /* The hook sets are a function of seven kinds (uitree_sync_hook_sets);
+     * any other kind -- the drag pair the bank arms on every cell, the clicks,
      * the ops -- cannot move a membership, so the five set updates are not
      * redone for it. */
-    if( slot == &hooks->on_timer || slot == &hooks->on_key || slot == &hooks->on_key_down ||
-        slot == &hooks->on_key_up || slot == &hooks->on_scroll_wheel ||
-        slot == &hooks->on_resize || slot == &hooks->on_sub_change )
+    if( kind == UITREE_HOOK_ON_TIMER || kind == UITREE_HOOK_ON_KEY || kind == UITREE_HOOK_ON_KEY_DOWN ||
+        kind == UITREE_HOOK_ON_KEY_UP || kind == UITREE_HOOK_ON_SCROLL_WHEEL ||
+        kind == UITREE_HOOK_ON_RESIZE || kind == UITREE_HOOK_ON_SUB_CHANGE )
         uitree_sync_hook_sets(tree, idx);
     uitree_note_mutation(tree, idx, UITREE_IMPACT_REACHABILITY);
     return true;
@@ -8586,7 +8521,7 @@ UITree_ComponentIsDraggable(struct UITree const* tree, int c)
         return 1;
     if( UITree_CompDraggable(tree, c) )
         return 1;
-    if( UITree_Hooks(tree, c)->on_drag.script_id > 0 )
+    if( UITree_HasHook(tree, c, UITREE_HOOK_ON_DRAG) )
         return 1;
     return 0;
 }
@@ -8594,18 +8529,18 @@ UITree_ComponentIsDraggable(struct UITree const* tree, int c)
 int
 UITree_ComponentIsDropTarget(struct UITree const* tree, int c)
 {
-    struct UITreeRuntimeHooks const* hooks;
+    uint64_t hooks;
     assert(c >= 0);
     if( (UITree_CompClickMask(tree, c) & UITREE_FLAG_DRAG_ON) != 0 )
         return 1;
-    hooks = UITree_Hooks(tree, c);
-    if( hooks->on_drag.script_id > 0 )
+    hooks = UITree_HookMask(tree, c);
+    if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG)) )
         return 1;
-    if( hooks->on_drag_complete.script_id > 0 )
+    if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG_COMPLETE)) )
         return 1;
-    if( hooks->on_op.script_id > 0 )
+    if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) )
         return 1;
-    if( hooks->on_click.script_id > 0 )
+    if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK)) )
         return 1;
     return 0;
 }

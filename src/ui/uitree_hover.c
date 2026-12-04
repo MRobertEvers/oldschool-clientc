@@ -168,9 +168,9 @@ find_hovered_recursive(
         /* CS2/IF3 addition: components with hover scripts must also report as
          * hovered so on_mouse_over / on_mouse_leave / on_mouse_repeat dispatch
          * (main loop). */
-        else if( UITree_Hooks(tree, component)->on_mouse_over.script_id > 0 ||
-                 UITree_Hooks(tree, component)->on_mouse_leave.script_id > 0 ||
-                 UITree_Hooks(tree, component)->on_mouse_repeat.script_id > 0 )
+        else if( UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_OVER) ||
+                 UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_LEAVE) ||
+                 UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_REPEAT) )
             candidate = UITree_CompComponentId(tree, component);
         /* A login checkbox with hover art: the deob swaps the plate while the
          * pointer is inside the box (class56.field472/473). */

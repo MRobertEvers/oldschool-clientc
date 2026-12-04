@@ -205,7 +205,6 @@ test_wheel_stops_at_interface(void)
     int32_t pane;
     int32_t child;
     int child_x, child_y, child_w, child_h;
-    struct UITreeRuntimeHooks* hooks;
 
     printf("TEST: interface wheel stops propagation to world gestures\n");
     UITree_TestHostInit(&host, &hs);
@@ -213,9 +212,8 @@ test_wheel_stops_at_interface(void)
     pane = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, TUID(20), 10, 10, 100, 100);
     child = UITree_TestPushXy(
         tree, pane, UIELEM_RS_RECT, TUID(21), 35, 35, 20, 20);
-    hooks = UITree_HooksMut(tree, pane);
-    hooks->on_scroll_wheel.script_id = 1234;
-    UITree_HooksMut(tree, child)->on_scroll_wheel.script_id = 1235;
+    UITree_HookWriteAt(tree, pane, UITREE_HOOK_ON_SCROLL_WHEEL, 1234, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, child, UITREE_HOOK_ON_SCROLL_WHEEL, 1235, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(tree, pane);
     UITree_SyncHookMembership(tree, child);
     UITree_TestResolve(tree);

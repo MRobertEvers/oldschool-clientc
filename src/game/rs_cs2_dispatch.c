@@ -126,6 +126,22 @@ rs_cs2_post(
     host->main_queue->frame_settle_pending = 1;
 }
 
+void
+RS_CS2_DispatchNodeHook(
+    struct RS_CS2Host* host,
+    int component_id,
+    struct UITree const* tree,
+    int32_t node,
+    enum UITreeHookKind kind)
+{
+    struct UITreeRuntimeScriptHook hook;
+
+    assert(host);
+    assert(tree);
+    hook = UITree_Hook(tree, node, kind);
+    RS_CS2_DispatchHook(host, component_id, &hook);
+}
+
 int
 RS_CS2_HookIsSet(
     int component_id,
@@ -135,7 +151,8 @@ RS_CS2_HookIsSet(
 }
 
 /* The task RS_CS2_DispatchHook posts. Built only to be posted: a hook never
- * runs on a queue of its own. */
+ * runs on a queue of its own. The task copies the arguments, so a view into
+ * the tree's run arena is enough here. */
 static struct ToriRS_Task*
 rs_cs2_hook_task(
     struct RS_CS2Host* host,
@@ -143,6 +160,8 @@ rs_cs2_hook_task(
     struct UITreeRuntimeScriptHook const* hook)
 {
     char const* strp[UITREE_HOOK_STR_ARG_MAX];
+    int argv[UITREE_HOOK_ARG_MAX];
+    int argc;
 
     assert(host);
     /* Whether there is a hook to run is the caller's test (RS_CS2_HookIsSet). */
@@ -150,13 +169,14 @@ rs_cs2_hook_task(
     assert(hook->script_id > 0);
     assert(component_id >= 0);
     UITree_HookStrArgv(hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
+    argc = UITree_HookArgsCopy(hook, argv, UITREE_HOOK_ARG_MAX);
     return CreateTask_CS2RunMixed(
         host,
         hook->script_id,
         component_id,
         component_id,
-        UITree_HookArgs(hook),
-        hook->argc,
+        argc > 0 ? argv : NULL,
+        argc,
         hook->str_mask,
         strp,
         hook->str_argc);
@@ -272,8 +292,10 @@ static struct ToriRS_Task*
 cs2_timer_fire_task(struct Task_CS2TimerFire* self)
 {
     struct UITree* tree = self->host->tree;
-    struct UITreeRuntimeScriptHook const* hook;
+    struct UITreeRuntimeScriptHook hook;
     char const* strp[UITREE_HOOK_STR_ARG_MAX];
+    int argv[UITREE_HOOK_ARG_MAX];
+    int argc;
     int32_t idx;
     int component_id;
 
@@ -282,22 +304,23 @@ cs2_timer_fire_task(struct Task_CS2TimerFire* self)
     if( idx < 0 )
         return NULL;
     component_id = UITree_CompComponentId(tree, idx);
-    hook = &UITree_Hooks(tree, idx)->on_timer;
+    hook = UITree_Hook(tree, idx, UITREE_HOOK_ON_TIMER);
     /* Cleared since the pass (`if_setontimer(null)`): the reference would not
      * have fired it either. */
-    if( component_id < 0 || hook->script_id <= 0 )
+    if( component_id < 0 || hook.script_id <= 0 )
         return NULL;
-    UITree_HookStrArgv(hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
+    UITree_HookStrArgv(&hook, strp, (int)(sizeof(strp) / sizeof(strp[0])));
+    argc = UITree_HookArgsCopy(&hook, argv, UITREE_HOOK_ARG_MAX);
     return CreateTask_CS2RunMixed(
         self->host,
-        hook->script_id,
+        hook.script_id,
         component_id,
         component_id,
-        UITree_HookArgs(hook),
-        hook->argc,
-        hook->str_mask,
+        argc > 0 ? argv : NULL,
+        argc,
+        hook.str_mask,
         strp,
-        hook->str_argc);
+        hook.str_argc);
 }
 
 static int

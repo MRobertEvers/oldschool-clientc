@@ -413,8 +413,7 @@ test_id_shortcuts(void)
             int32_t r = UITree_CcCreate(tree, parent, parent_id, 4, sub);
             (void)UITree_SetTextAt(tree, r, "label");
             test_set_op(tree, r, 0, "Use");
-            UITree_HookSetIn(
-                &tree->hook_argv_pool, &UITree_HooksMutIn(tree, r)->on_click, 9, args, 2, 0, NULL, 0);
+            UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_CLICK, 9, args, 2, 0, NULL, 0);
         }
         for( int sub = 100; sub < 120; sub++ )
             (void)UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
@@ -429,12 +428,12 @@ test_id_shortcuts(void)
 }
 
 
-/* A reclaimed node's options and handler blocks go to the tree's pool and
- * come back, zeroed, for the next node that needs one. What must hold: a
- * recycled block carries nothing of the node that had it; the pool is bounded;
- * and a tree torn down with blocks pooled frees them (the leak audit and ASan
- * see that half). Under ASan nothing is pooled, so the counts are checked
- * only where free lists are on. */
+/* A reclaimed node's options and handler runs are released to the tree's run
+ * arena and their handles come back for the next node that needs one. What
+ * must hold: a recycled handle carries nothing of the node that had it; the
+ * arena accounts for what it dropped; and a tree torn down with runs live
+ * frees them (the leak audit and ASan see that half). Under ASan the string
+ * pool keeps nothing, so its counts are checked only where it is on. */
 void
 test_block_pool(void)
 {
@@ -450,8 +449,7 @@ test_block_pool(void)
 
     int32_t parent = UITree_TestPushXy(tree, -1, UIELEM_RS_LAYER, parent_id, 0, 0, 100, 100);
     TEST_ASSERT(parent >= 0, "push parent");
-    TEST_ASSERT(tree->hooks_pool.count == 0 && tree->runs.handles == 0, "pools start empty");
-    TEST_ASSERT(tree->hook_argv_pool.count == 0, "argument pool starts empty");
+    TEST_ASSERT(tree->runs.handles == 0, "the runs arena starts empty");
 
     /* Row 0: options with a submenu, and a handler with int and string
      * arguments. */
@@ -472,78 +470,62 @@ test_block_pool(void)
             strcmp(UITree_MenuOption(tree, row).text, "Bank") == 0,
         "both texts read back from the run");
     TEST_ASSERT(UITree_MenuSubmenuSetEntry(tree, row, 2, 3, "Withdraw-10", strlen("Withdraw-10")), "set a submenu entry");
-    struct UITreeRuntimeHooks* hooks = UITree_HooksMutIn(tree, row);
-    TEST_ASSERT(hooks != NULL, "handler block on first write");
-    UITree_HookSet(&hooks->on_click, 1234, args, 3, 0, strs, 1);
-    TEST_ASSERT(hooks->on_click.script_id == 1234, "handler stored");
+    TEST_ASSERT(UITree_CompHooks(tree, row) == 0, "a new row has no hooks run");
+    UITree_HookWriteAt(tree, row, UITREE_HOOK_ON_CLICK, 1234, args, 3, 0, strs, 1);
+    uint16_t const hooks_run = UITree_CompHooks(tree, row);
+    TEST_ASSERT(hooks_run != 0, "hooks run on first write");
+    TEST_ASSERT(UITree_Hook(tree, row, UITREE_HOOK_ON_CLICK).script_id == 1234, "handler stored");
+    uint32_t const handles = tree->runs.handles;
 
-    /* Replace the row: its blocks are released. */
+    /* Replace the row: its runs are released. */
     int32_t row2 = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
     TEST_ASSERT(row2 >= 0, "replace row");
     TEST_ASSERT(!UITree_HasMenuOptions(tree, row2), "the replacement has no options block");
-    TEST_ASSERT(UITree_CompRuntimeHooks(tree, row2) == NULL, "the replacement has no handler block");
-    if( pooling )
-    {
-        TEST_ASSERT(tree->runs.free_head == run, "the options run's handle was released");
-        TEST_ASSERT(tree->hooks_pool.count == 1, "the handler block was pooled");
-        TEST_ASSERT(tree->hook_argv_pool.count == 1, "the handler's argument list was pooled");
-    }
+    TEST_ASSERT(UITree_CompHooks(tree, row2) == 0, "the replacement has no hooks run");
+    TEST_ASSERT(UITree_HookMask(tree, row2) == 0, "and reads as having no hooks");
+    TEST_ASSERT(tree->runs.len[run] == 0 && tree->runs.len[hooks_run] == 0, "both runs' handles were released");
 
-    /* The recycled blocks say nothing. */
-    struct UITreeRuntimeHooks* hooks2 = UITree_HooksMutIn(tree, row2);
-    if( pooling )
-    {
-        TEST_ASSERT(hooks2 == hooks, "the handler block came back from the pool");
-        TEST_ASSERT(tree->hooks_pool.count == 0, "pools emptied");
-    }
     {
         struct UITreeMenuView view;
-        struct UITreeRuntimeHooks zero_hooks;
-        memset(&zero_hooks, 0, sizeof(zero_hooks));
         UITree_MenuOptionsView(tree, row2, &view);
         int empty = view.option.len == 0 && view.target_verb.len == 0 && view.target_base.len == 0 &&
                     view.option_action == 0 && UITree_CompMenuSubmenus(tree, row2) == NULL;
         for( int i = 0; i < UITREE_MENU_OPTION_SLOTS; i++ )
             empty = empty && view.ops[i].len == 0 && view.ops[i].text[0] == '\0' && view.op_actions[i] == 0;
         TEST_ASSERT(empty, "the replacement's options read empty");
-        TEST_ASSERT(memcmp(hooks2, &zero_hooks, sizeof(zero_hooks)) == 0, "recycled handler block is zeroed");
     }
     TEST_ASSERT(UITree_MenuSubmenuEntry(tree, row2, 2, 3)[0] == '\0', "no submenu survives");
-    /* The released handle is the next run's. */
+    /* The released handles are the next runs'. */
     test_set_op(tree, row2, 1, "Examine");
-    TEST_ASSERT(UITree_CompMenuOptions(tree, row2) == run, "a released handle is reused");
+    TEST_ASSERT(
+        UITree_CompMenuOptions(tree, row2) == run || UITree_CompMenuOptions(tree, row2) == hooks_run,
+        "a released handle is reused");
 
-    /* A released argument list serves a handler with a different count, and
-     * carries none of the old values past the new count. */
+    /* A handler's arguments are exactly what it was given, whatever was there
+     * before it. */
     {
         int const one[1] = { 42 };
         int const five[5] = { 1, 2, 3, 4, 5 };
-        int many[UITREE_HOOK_ARGV_SMALL + 3];
-        for( int i = 0; i < UITREE_HOOK_ARGV_SMALL + 3; i++ )
+        int many[UITREE_HOOK_ARG_MAX + 3];
+        for( int i = 0; i < UITREE_HOOK_ARG_MAX + 3; i++ )
             many[i] = 100 + i;
-        UITree_HookSetIn(&tree->hook_argv_pool, &hooks2->on_click, 500, one, 1, 0, NULL, 0);
-        if( pooling )
-            TEST_ASSERT(tree->hook_argv_pool.count == 0, "the argument list came back from the pool");
-        TEST_ASSERT(hooks2->on_click.argc == 1 && UITree_HookArg(&hooks2->on_click, 0) == 42, "one argument reads back");
-        TEST_ASSERT(hooks2->on_click.argv[1] == 0 && hooks2->on_click.argv[2] == 0, "the recycled list is zeroed past the count");
-        UITree_HookSetIn(&tree->hook_argv_pool, &hooks2->on_click, 501, five, 5, 0, NULL, 0);
-        TEST_ASSERT(hooks2->on_click.argc == 5 && UITree_HookArg(&hooks2->on_click, 4) == 5, "five arguments read back in the same slot");
-        if( pooling )
-            TEST_ASSERT(tree->hook_argv_pool.count == 0, "replacing a handler reuses its own list");
-        /* A long list is exact and is never pooled. */
-        UITree_HookSetIn(&tree->hook_argv_pool, &hooks2->on_timer, 502, many, UITREE_HOOK_ARGV_SMALL + 3, 0, NULL, 0);
-        TEST_ASSERT(UITree_HookArg(&hooks2->on_timer, UITREE_HOOK_ARGV_SMALL + 2) == 100 + UITREE_HOOK_ARGV_SMALL + 2, "a long list reads back");
-        UITree_HookClearTo(&tree->hook_argv_pool, &hooks2->on_timer);
-        TEST_ASSERT(tree->hook_argv_pool.count == 0, "a long list is freed, not pooled");
-        /* Set without a pool, cleared into one: the sizes agree. */
-        UITree_HookSet(&hooks2->on_timer, 503, five, 5, 0, NULL, 0);
-        UITree_HookClearTo(&tree->hook_argv_pool, &hooks2->on_timer);
-        if( pooling )
-            TEST_ASSERT(tree->hook_argv_pool.count == 1, "a list set without a pool can be pooled");
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_CLICK, 500, one, 1, 0, NULL, 0);
+        TEST_ASSERT(tree->runs.handles == handles, "the hooks run took a released handle");
+        struct UITreeRuntimeScriptHook h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.argc == 1 && UITree_HookArg(&h, 0) == 42 && h.str_argc == 0, "one argument reads back");
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_CLICK, 501, five, 5, 0, NULL, 0);
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.script_id == 501 && h.argc == 5 && UITree_HookArg(&h, 4) == 5, "five arguments read back");
+        /* A list past the cap is cut to it. */
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_TIMER, 502, many, UITREE_HOOK_ARG_MAX + 3, 0, NULL, 0);
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_TIMER);
+        TEST_ASSERT(h.argc == UITREE_HOOK_ARG_MAX && UITree_HookArg(&h, UITREE_HOOK_ARG_MAX - 1) == 100 + UITREE_HOOK_ARG_MAX - 1,
+            "a long list reads back, cut at the cap");
+        h = UITree_Hook(tree, row2, UITREE_HOOK_ON_CLICK);
+        TEST_ASSERT(h.script_id == 501 && UITree_HookArg(&h, 0) == 1, "the other hook is untouched");
+        UITree_HookWriteAt(tree, row2, UITREE_HOOK_ON_TIMER, 0, NULL, 0, 0, NULL, 0);
+        TEST_ASSERT(UITree_HookMask(tree, row2) == UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK), "unbinding one kind keeps the rest");
     }
-
-    /* The second time through the same accessor returns the same block. */
-    TEST_ASSERT(UITree_HooksMutIn(tree, row2) == hooks2, "handler accessor is stable");
 
     /* Short text lives in the tree's string pool; a long string does not. A
      * recycled cell carries nothing of the last string. */
@@ -610,38 +592,30 @@ test_block_pool(void)
         }
     }
 
-    /* The pool is bounded: more rows than it holds, all released at once. */
+    /* Many rows with options and a handler, all released at once. */
     {
-        int const rows = (int)UITREE_BLOCK_POOL_MAX + 40;
+        int const rows = 1024 + 40;
         for( int sub = 0; sub < rows; sub++ )
         {
             int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, sub);
             TEST_ASSERT(r >= 0, "create many rows");
             test_set_op(tree, r, 1, "Examine");
-            UITree_HookSet(&UITree_HooksMutIn(tree, r)->on_timer, 77, args, 2, 0, NULL, 0);
+            UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_TIMER, 77, args, 2, 0, NULL, 0);
         }
         UITree_CcDeleteAll(tree, parent);
         TEST_ASSERT(tree->runs.dead <= tree->runs.used, "the runs arena accounts for what it dropped");
-        TEST_ASSERT(tree->hooks_pool.count <= UITREE_BLOCK_POOL_MAX, "handler pool is bounded");
-        if( pooling )
-        {
-            TEST_ASSERT(tree->hooks_pool.count == UITREE_BLOCK_POOL_MAX, "handler pool filled");
-        }
     }
 
-    /* A checkpoint's copy does not share the live tree's pooled blocks, and a
-     * string that was in a cell survives the round trip. */
+    /* A checkpoint's copy does not share the live tree's arena or string
+     * cells, and a string that was in a cell survives the round trip. */
     {
         int32_t kept = UITree_CcCreate(tree, parent, parent_id, 4, 77);
         TEST_ASSERT(kept >= 0 && UITree_SetTextAt(tree, kept, "kept label"), "a short string before the checkpoint");
         struct UITree* cp = UITree_CheckpointTake(tree);
         TEST_ASSERT(cp != NULL, "checkpoint");
         TEST_ASSERT(cp->runs.bytes != tree->runs.bytes || !tree->runs.bytes, "copy has its own runs arena");
-        TEST_ASSERT(cp->hooks_pool.count == 0 && cp->hooks_pool.head == NULL, "copy has an empty handler pool");
-        TEST_ASSERT(cp->hook_argv_pool.count == 0 && cp->hook_argv_pool.head == NULL, "copy has an empty argument pool");
         TEST_ASSERT(cp->string_pool.chunks == NULL && cp->string_pool.live == 0, "copy has an empty string pool");
         UITree_CheckpointRestore(tree, cp);
-        TEST_ASSERT(tree->hooks_pool.count == 0, "a restored tree starts its pools again");
         TEST_ASSERT(tree->string_pool.chunks == NULL && tree->string_pool.live == 0, "a restored tree starts its string pool again");
         kept = UITree_FindChildBySubid(tree, parent, parent_id, 77);
         TEST_ASSERT(
@@ -652,12 +626,14 @@ test_block_pool(void)
         UITree_CheckpointFree(cp);
     }
 
-    /* Torn down with blocks pooled. */
+    /* Torn down with runs released and live. */
     {
         int32_t r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 0);
         test_set_op(tree, r, 0, "Torn");
-        (void)UITree_HooksMutIn(tree, r);
+        UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_OP, 5, args, 3, 0, strs, 1);
         UITree_CcDeleteAll(tree, parent);
+        r = UITree_CcCreate(tree, parent, parent_id, UIELEM_RS_RECT, 1);
+        UITree_HookWriteAt(tree, r, UITREE_HOOK_ON_OP, 6, args, 3, 0, strs, 1);
     }
     UITree_Free(tree);
 }

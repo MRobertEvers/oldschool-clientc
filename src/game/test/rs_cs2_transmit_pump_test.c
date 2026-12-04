@@ -819,7 +819,6 @@ test_clear_hooks_preserves_compass_on_op(void)
     int32_t compass;
     int32_t panel;
     int32_t leaf;
-    struct UITreeRuntimeHooks* hooks;
 
     printf("pump: ClearHooksForInterfaceGroup preserves sibling on_op\n");
 
@@ -845,8 +844,7 @@ test_clear_hooks_preserves_compass_on_op(void)
     CHECK(
         UITree_CompComponentId(fx.tree, compass) == ((161 << 16) | 0x8001),
         "id 0xa18001");
-    hooks = UITree_HooksMut(fx.tree, compass);
-    hooks->on_op.script_id = 1050;
+    UITree_HookWriteAt(fx.tree, compass, UITREE_HOOK_ON_OP, 1050, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(fx.tree, compass);
 
     memset(&spec, 0, sizeof(spec));
@@ -860,23 +858,20 @@ test_clear_hooks_preserves_compass_on_op(void)
     spec.component_id = (12 << 16) | 1;
     leaf = UITree_Push(fx.tree, panel, &spec);
     CHECK(leaf >= 0, "bank leaf");
-    hooks = UITree_HooksMut(fx.tree, leaf);
-    hooks->on_timer.script_id = 99;
-    hooks->on_click.script_id = 88;
+    UITree_HookWriteAt(fx.tree, leaf, UITREE_HOOK_ON_TIMER, 99, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(fx.tree, leaf, UITREE_HOOK_ON_CLICK, 88, NULL, 0, 0, NULL, 0);
     UITree_SyncHookMembership(fx.tree, leaf);
 
     RS_CS2Host_ClearHooksForInterfaceGroup(&fx.host, 12);
 
     CHECK(
-        UITree_CompRuntimeHooks(fx.tree, compass) &&
-            UITree_CompRuntimeHooks(fx.tree, compass)->on_op.script_id == 1050,
+        UITree_Hook(fx.tree, compass, UITREE_HOOK_ON_OP).script_id == 1050,
         "compass on_op survives ClearHooks(bank)");
     CHECK(
-        UITree_CompRuntimeHooks(fx.tree, leaf) &&
-            UITree_CompRuntimeHooks(fx.tree, leaf)->on_click.script_id == 88,
+        UITree_Hook(fx.tree, leaf, UITREE_HOOK_ON_CLICK).script_id == 88,
         "bank on_click kept");
     CHECK(
-        UITree_CompRuntimeHooks(fx.tree, leaf)->on_timer.script_id == 0,
+        !UITree_HasHook(fx.tree, leaf, UITREE_HOOK_ON_TIMER),
         "bank on_timer cleared");
     CHECK(fx.tree->timer_hooks.count == 0, "timer live set empty");
 
@@ -1231,9 +1226,9 @@ test_transmit_registry_identity(void)
     REGISTER(INV);
     REGISTER(VAR);
     REGISTER(STAT);
-    UITree_HookSet(&UITree_HooksMut(fx.tree, source)->on_misc_transmit,
+    UITree_HookWriteAt(fx.tree, source, UITREE_HOOK_ON_MISC_TRANSMIT,
                   script.script_id, NULL, 0, 0, NULL, 0);
-    UITree_HookSet(&UITree_HooksMut(fx.tree, source)->on_sub_change,
+    UITree_HookWriteAt(fx.tree, source, UITREE_HOOK_ON_SUB_CHANGE,
                   script.script_id, NULL, 0, 0, NULL, 0);
     struct ToriRS_Task* snapshots[] = {CreateTask_CS2SubChangeDispatch(&fx.host),
                                       CreateTask_CS2MiscTransmitDispatch(&fx.host)};

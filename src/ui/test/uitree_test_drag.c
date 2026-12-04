@@ -12,10 +12,13 @@ find_desc(struct UITreeEmitBuffer const* buf, int component_id)
 }
 
 static int
-out_has_script(struct UIInteractOut const* out, int script_id)
+out_has_script(
+    struct UITree const* tree,
+    struct UIInteractOut const* out,
+    int script_id)
 {
     for( int i = 0; i < out->intent_count; i++ )
-        if( out->intents[i].hook && out->intents[i].hook->script_id == script_id )
+        if( out->intents[i].has_hook && UIIntent_Hook(tree, &out->intents[i]).script_id == script_id )
             return 1;
     return 0;
 }
@@ -151,7 +154,7 @@ test_drag_scrollbar_ondrag_held(void)
     /* Live CS2 encoding before/alongside host eager resolve. */
     UITree_CompSetDragRenderAreaUid(tree, thumb, 900); /* bar */
     UITree_CompSetDragRenderAreaChildIndex(tree, thumb, 0);
-    UITree_HooksMut(tree, thumb)->on_drag.script_id = 35;
+    UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG, 35, NULL, 0, 0, NULL, 0);
 
     UITree_TestResolve(tree);
 
@@ -200,9 +203,9 @@ test_drag_scrollbar_ondrag_held(void)
         int found = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].component_id != 902 || !out.intents[i].hook )
+            if( out.intents[i].component_id != 902 || !out.intents[i].has_hook )
                 continue;
-            if( out.intents[i].hook->script_id != 35 )
+            if( UIIntent_Hook(tree, &out.intents[i]).script_id != 35 )
                 continue;
             found = 1;
             TEST_ASSERT(out.intents[i].has_event_mouse, "on_drag carries event mouse");
@@ -394,7 +397,7 @@ test_drag_scrollbar_137_geometry(void)
     UITree_CompSetDragDeadTime(tree, thumb, 0);
     UITree_CompSetDragRenderAreaUid(tree, thumb, UITree_CompComponentId(tree, track));
     UITree_CompSetDragRenderAreaChildIndex(tree, thumb, -1);
-    UITree_HooksMut(tree, thumb)->on_drag.script_id = 35;
+    UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG, 35, NULL, 0, 0, NULL, 0);
 
     UITree_TestResolve(tree);
 
@@ -428,8 +431,8 @@ test_drag_scrollbar_137_geometry(void)
         int found = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( !out.intents[i].has_event_mouse || !out.intents[i].hook ||
-                out.intents[i].hook->script_id != 35 )
+            if( !out.intents[i].has_event_mouse || !out.intents[i].has_hook ||
+                UIIntent_Hook(tree, &out.intents[i]).script_id != 35 )
                 continue;
             found = 1;
             int ey = out.intents[i].event_mouse_y;
@@ -483,9 +486,9 @@ test_drag_cc_dragpickup_seeds(void)
     UITree_CompSetDraggable(tree, thumb, 1);
     UITree_CompSetDragBehavior(tree, thumb, 1);
     UITree_CompSetDragRenderAreaUid(tree, thumb, UITree_CompComponentId(tree, track));
-    UITree_HooksMut(tree, thumb)->on_drag.script_id = 35;
-    UITree_HooksMut(tree, thumb)->on_drag_complete.script_id = 35;
-    UITree_HooksMut(tree, track)->on_click.script_id = 34;
+    UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG, 35, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, thumb, UITREE_HOOK_ON_DRAG_COMPLETE, 35, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, track, UITREE_HOOK_ON_CLICK, 34, NULL, 0, 0, NULL, 0);
 
     UITree_TestResolve(tree);
 
@@ -508,7 +511,7 @@ test_drag_cc_dragpickup_seeds(void)
         int found_click = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 34 )
+            if( out.intents[i].has_hook && UIIntent_Hook(tree, &out.intents[i]).script_id == 34 )
                 found_click = 1;
         }
         TEST_ASSERT(found_click, "track on_click on press");
@@ -528,7 +531,7 @@ test_drag_cc_dragpickup_seeds(void)
         int found_drag = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 35 &&
+            if( out.intents[i].has_hook && UIIntent_Hook(tree, &out.intents[i]).script_id == 35 &&
                 out.intents[i].has_event_mouse )
                 found_drag = 1;
         }
@@ -547,7 +550,7 @@ test_drag_cc_dragpickup_seeds(void)
         int found = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].hook && out.intents[i].hook->script_id == 35 )
+            if( out.intents[i].has_hook && UIIntent_Hook(tree, &out.intents[i]).script_id == 35 )
                 found = 1;
         }
         TEST_ASSERT(found, "on_drag while held");
@@ -571,8 +574,8 @@ test_press_repeat_and_release(void)
 
     int32_t button = UITree_TestPushXy(
         tree, -1, UIELEM_RS_GRAPHIC, 980, 100, 100, 40, 40);
-    UITree_HooksMut(tree, button)->on_click_repeat.script_id = 801;
-    UITree_HooksMut(tree, button)->on_release.script_id = 802;
+    UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_CLICK_REPEAT, 801, NULL, 0, 0, NULL, 0);
+    UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_RELEASE, 802, NULL, 0, 0, NULL, 0);
     UITree_TestResolve(tree);
 
     struct UIInteraction interact;
@@ -590,8 +593,8 @@ test_press_repeat_and_release(void)
         int found_repeat = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].component_id == 980 && out.intents[i].hook &&
-                out.intents[i].hook->script_id == 801 )
+            if( out.intents[i].component_id == 980 && out.intents[i].has_hook &&
+                UIIntent_Hook(tree, &out.intents[i]).script_id == 801 )
             {
                 found_repeat = 1;
                 TEST_ASSERT(out.intents[i].has_event_mouse, "repeat has event mouse");
@@ -613,8 +616,8 @@ test_press_repeat_and_release(void)
         int found_release = 0;
         for( int i = 0; i < out.intent_count; i++ )
         {
-            if( out.intents[i].component_id == 980 && out.intents[i].hook &&
-                out.intents[i].hook->script_id == 802 )
+            if( out.intents[i].component_id == 980 && out.intents[i].has_hook &&
+                UIIntent_Hook(tree, &out.intents[i]).script_id == 802 )
             {
                 found_release = 1;
                 TEST_ASSERT(out.intents[i].has_event_mouse, "release has event mouse");
@@ -657,12 +660,12 @@ test_widget_hidden_cancels_active_input(void)
         UITree_CompSetDraggable(tree, button, 1);
         UITree_CompSetDragDeadZone(tree, button, 0);
         UITree_CompSetDragDeadTime(tree, button, 0);
-        UITree_HooksMut(tree, button)->on_click.script_id = 811;
-        UITree_HooksMut(tree, button)->on_hold.script_id = 812;
-        UITree_HooksMut(tree, button)->on_click_repeat.script_id = 813;
-        UITree_HooksMut(tree, button)->on_release.script_id = 814;
-        UITree_HooksMut(tree, button)->on_drag.script_id = 815;
-        UITree_HooksMut(tree, button)->on_drag_complete.script_id = 816;
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_CLICK, 811, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_HOLD, 812, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_CLICK_REPEAT, 813, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_RELEASE, 814, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_DRAG, 815, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_DRAG_COMPLETE, 816, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(tree);
         UIInteraction_Init(&interact);
         input = LibToriRS_Input_Init(&storage, 0);
@@ -713,8 +716,8 @@ test_widget_hidden_cancels_active_input(void)
         UITree_TestHostInit(&host, &hs);
         button = UITree_TestPushXy(
             tree, -1, UIELEM_RS_GRAPHIC, 990, 100, 100, 40, 40);
-        UITree_HooksMut(tree, button)->on_click_repeat.script_id = 821;
-        UITree_HooksMut(tree, button)->on_release.script_id = 822;
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_CLICK_REPEAT, 821, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_RELEASE, 822, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(tree);
         UIInteraction_Init(&interact);
         input = LibToriRS_Input_Init(&storage, 0);
@@ -725,14 +728,14 @@ test_widget_hidden_cancels_active_input(void)
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 0, &out);
         TEST_ASSERT(interact.input_state.pressed == button, "visible button owns the press");
-        TEST_ASSERT(out_has_script(&out, 821), "visible press emits click-repeat");
+        TEST_ASSERT(out_has_script(tree, &out, 821), "visible press emits click-repeat");
 
         UITree_CompSetWidgetHidden(tree, button, 1);
         LibToriRS_Input_Begin(input, 20);
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 20, &out);
-        TEST_ASSERT(!out_has_script(&out, 821), "hidden press owner emits no click-repeat");
-        TEST_ASSERT(!out_has_script(&out, 822), "hiding does not synthesize on-release");
+        TEST_ASSERT(!out_has_script(tree, &out, 821), "hidden press owner emits no click-repeat");
+        TEST_ASSERT(!out_has_script(tree, &out, 822), "hiding does not synthesize on-release");
         TEST_ASSERT(
             interact.input_state.pressed < 0 && interact.input_state.drag_source_idx < 0 &&
                 !interact.input_state.deferred_click,
@@ -742,8 +745,8 @@ test_widget_hidden_cancels_active_input(void)
         LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, 110, 110);
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 40, &out);
-        TEST_ASSERT(!out_has_script(&out, 821), "cancelled mouse-up emits no repeat");
-        TEST_ASSERT(!out_has_script(&out, 822), "cancelled mouse-up emits no hidden release");
+        TEST_ASSERT(!out_has_script(tree, &out, 821), "cancelled mouse-up emits no repeat");
+        TEST_ASSERT(!out_has_script(tree, &out, 822), "cancelled mouse-up emits no hidden release");
         TEST_ASSERT(!out.left_click_miss, "cancelled UI press does not leak into a world click");
         TEST_ASSERT(
             out.cancelled_pointer_click,
@@ -761,12 +764,12 @@ test_widget_hidden_cancels_active_input(void)
         UITree_InteractFrame(&interact, tree, &host, input, 60, &out);
         TEST_ASSERT(interact.input_state.pressed == button, "rebuilt fixture owns fresh press");
         UITree_CompSetIncarnation(tree, button, UITree_CompIncarnation(tree, button) + 1);
-        UITree_HooksMut(tree, button)->on_click_repeat.script_id = 823;
+        UITree_HookWriteAt(tree, button, UITREE_HOOK_ON_CLICK_REPEAT, 823, NULL, 0, 0, NULL, 0);
 
         LibToriRS_Input_Begin(input, 80);
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 80, &out);
-        TEST_ASSERT(!out_has_script(&out, 823), "recycled same-id node inherits no held hook");
+        TEST_ASSERT(!out_has_script(tree, &out, 823), "recycled same-id node inherits no held hook");
         TEST_ASSERT(interact.input_state.pressed < 0, "recycle cancels stored press identity");
 
         LibToriRS_Input_Begin(input, 100);
@@ -800,9 +803,9 @@ test_widget_hidden_cancels_active_input(void)
         UITree_CompSetDraggable(tree, source, 1);
         UITree_CompSetDragDeadZone(tree, source, 0);
         UITree_CompSetDragDeadTime(tree, source, 0);
-        UITree_HooksMut(tree, source)->on_drag.script_id = 831;
-        UITree_HooksMut(tree, source)->on_drag_complete.script_id = 832;
-        UITree_HooksMut(tree, source)->on_release.script_id = 833;
+        UITree_HookWriteAt(tree, source, UITREE_HOOK_ON_DRAG, 831, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, source, UITREE_HOOK_ON_DRAG_COMPLETE, 832, NULL, 0, 0, NULL, 0);
+        UITree_HookWriteAt(tree, source, UITREE_HOOK_ON_RELEASE, 833, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(tree);
         UIInteraction_Init(&interact);
         input = LibToriRS_Input_Init(&storage, 0);
@@ -820,15 +823,15 @@ test_widget_hidden_cancels_active_input(void)
         UITree_InteractFrame(&interact, tree, &host, input, 20, &out);
         TEST_ASSERT(interact.input_state.drag_active, "visible source begins active drag");
         TEST_ASSERT(UITree_CompDragActive(tree, source), "drag render state is active");
-        TEST_ASSERT(out_has_script(&out, 831), "visible source emits on-drag");
+        TEST_ASSERT(out_has_script(tree, &out, 831), "visible source emits on-drag");
 
         UITree_CompSetWidgetHidden(tree, source, 1);
         LibToriRS_Input_Begin(input, 40);
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 40, &out);
-        TEST_ASSERT(!out_has_script(&out, 831), "hidden drag source emits no on-drag");
-        TEST_ASSERT(!out_has_script(&out, 832), "hiding does not complete the drag");
-        TEST_ASSERT(!out_has_script(&out, 833), "hiding does not release the drag source");
+        TEST_ASSERT(!out_has_script(tree, &out, 831), "hidden drag source emits no on-drag");
+        TEST_ASSERT(!out_has_script(tree, &out, 832), "hiding does not complete the drag");
+        TEST_ASSERT(!out_has_script(tree, &out, 833), "hiding does not release the drag source");
         TEST_ASSERT(
             !interact.input_state.drag_active && interact.input_state.drag_source_idx < 0 &&
                 interact.input_state.pressed < 0,
@@ -841,8 +844,8 @@ test_widget_hidden_cancels_active_input(void)
         LibToriRS_Input_PushMouseUp(input, TORIRSM_LEFT, 120, 120);
         LibToriRS_Input_End(input);
         UITree_InteractFrame(&interact, tree, &host, input, 60, &out);
-        TEST_ASSERT(!out_has_script(&out, 832), "cancelled drag mouse-up does not complete");
-        TEST_ASSERT(!out_has_script(&out, 833), "cancelled drag mouse-up does not release");
+        TEST_ASSERT(!out_has_script(tree, &out, 832), "cancelled drag mouse-up does not complete");
+        TEST_ASSERT(!out_has_script(tree, &out, 833), "cancelled drag mouse-up does not release");
         TEST_ASSERT(!out.left_click_miss, "cancelled drag does not leak into a world click");
 
         UITree_Free(tree);
@@ -873,7 +876,7 @@ test_widget_hidden_cancels_active_input(void)
         UITree_CompSetDragDeadZone(tree, source, 0);
         UITree_CompSetDragDeadTime(tree, source, 0);
         UITree_CompSetClickMask(tree, target, UITree_CompClickMask(tree, target) | (UITREE_FLAG_DRAG_ON));
-        UITree_HooksMut(tree, source)->on_drag_complete.script_id = 842;
+        UITree_HookWriteAt(tree, source, UITREE_HOOK_ON_DRAG_COMPLETE, 842, NULL, 0, 0, NULL, 0);
         UITree_TestResolve(tree);
         UIInteraction_Init(&interact);
         input = LibToriRS_Input_Init(&storage, 0);
@@ -902,7 +905,7 @@ test_widget_hidden_cancels_active_input(void)
         for( int i = 0; i < out.intent_count; i++ )
         {
             struct UIIntent const* intent = &out.intents[i];
-            if( !intent->hook || intent->hook->script_id != 842 )
+            if( !intent->has_hook || UIIntent_Hook(tree, intent).script_id != 842 )
                 continue;
             found_complete = 1;
             TEST_ASSERT(

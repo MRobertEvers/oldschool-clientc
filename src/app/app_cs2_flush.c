@@ -668,10 +668,7 @@ app_cs2_enqueue_followups(struct App* app)
             int32_t idx = UITree_FindByComponentId(app->tree, com_id);
             if( idx < 0 )
                 continue;
-            RS_CS2_DispatchHook(
-                &app->host,
-                com_id,
-                &UITree_Hooks(app->tree, idx)->on_resize);
+            RS_CS2_DispatchNodeHook(&app->host, com_id, app->tree, idx, UITREE_HOOK_ON_RESIZE);
             queued = 1;
         }
     }
@@ -687,10 +684,7 @@ app_cs2_enqueue_followups(struct App* app)
             if( idx < 0 )
                 continue;
             RS_CS2_SetEventOp(&app->host, trig.op_index, 0);
-            RS_CS2_DispatchHook(
-                &app->host,
-                trig.component_id,
-                &UITree_Hooks(app->tree, idx)->on_op);
+            RS_CS2_DispatchNodeHook(&app->host, trig.component_id, app->tree, idx, UITREE_HOOK_ON_OP);
             /*
              * ...and then answer the server, exactly as a picked menu row
              * would (reference method3476, which is the *shared* body: run the

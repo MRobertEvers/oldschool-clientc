@@ -157,20 +157,22 @@ snapshot_write_hooks(
     struct UITree const* tree,
     int component)
 {
-    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, component);
+    uint64_t const hooks = UITree_HookMask(tree, component);
     int first = 1;
 
     snapshot_write(writer, "\"hooks\":[");
-    for( int i = 0; i < UITree_HooksSlotCount(); i++ )
+    for( int i = 0; i < UITREE_HOOK_KIND_COUNT; i++ )
     {
-        struct UITreeRuntimeScriptHook const* hook = UITree_HooksSlotAtConst(hooks, i);
-        if( !UITree_HookIsSet(hook) )
+        struct UITreeRuntimeScriptHook view;
+        struct UITreeRuntimeScriptHook const* hook = &view;
+        if( !(hooks & UITREE_HOOK_BIT(i)) )
             continue;
+        view = UITree_Hook(tree, component, (enum UITreeHookKind)i);
         snapshot_write(
             writer,
             "%s{\"name\":\"%s\",\"script\":%d,\"argc\":%d,\"string_argc\":%d}",
             first ? "" : ",",
-            UITree_HooksSlotName(i),
+            UITree_HookKindName((enum UITreeHookKind)i),
             hook->script_id,
             hook->argc,
             hook->str_argc);

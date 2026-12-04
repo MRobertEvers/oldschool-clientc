@@ -751,9 +751,9 @@ find_hovered_recursive(
         /* CS2/IF3 addition: components with hover scripts must also report as
          * hovered so on_mouse_over / on_mouse_leave / on_mouse_repeat dispatch
          * (main loop). */
-        else if( UITree_Hooks(tree, component)->on_mouse_over.script_id > 0 ||
-                 UITree_Hooks(tree, component)->on_mouse_leave.script_id > 0 ||
-                 UITree_Hooks(tree, component)->on_mouse_repeat.script_id > 0 )
+        else if( UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_OVER) ||
+                 UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_LEAVE) ||
+                 UITree_HasHook(tree, component, UITREE_HOOK_ON_MOUSE_REPEAT) )
             candidate = UITree_CompComponentId(tree, component);
     }
 
@@ -1121,12 +1121,12 @@ scene_build(struct WalkScene* scene, uint32_t seed, int allow_minimenu, struct W
                 UITree_CompSetClickMask(scene->tree, node, 6);
             if( walk_chance(&rng, 12) )
             {
-                UITree_HooksMut(scene->tree, node)->on_click.script_id = 42;
-                UITree_HooksMut(scene->tree, node)->on_mouse_over.script_id = 43;
+                UITree_HookWriteAt(scene->tree, node, UITREE_HOOK_ON_CLICK, 42, NULL, 0, 0, NULL, 0);
+                UITree_HookWriteAt(scene->tree, node, UITREE_HOOK_ON_MOUSE_OVER, 43, NULL, 0, 0, NULL, 0);
             }
             /* The three things that make a node self-report as hovered. */
             if( walk_chance(&rng, 10) )
-                UITree_HooksMut(scene->tree, node)->on_mouse_repeat.script_id = 44;
+                UITree_HookWriteAt(scene->tree, node, UITREE_HOOK_ON_MOUSE_REPEAT, 44, NULL, 0, 0, NULL, 0);
             if( walk_chance(&rng, 10) )
                 UITree_CompSetOverColor(scene->tree, node, 0x00ff00);
             if( walk_chance(&rng, 6) )

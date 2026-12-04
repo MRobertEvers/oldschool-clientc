@@ -88,10 +88,10 @@ UITree_ComponentIsPassThrough(
 
     /* Runtime click/op/hold/drag hooks make the node a real click target even
      * if it is a layer or decorative graphic (scrollbar arrows are hold-only). */
-    struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, component);
-    if( hooks->on_click.script_id > 0 || hooks->on_op.script_id > 0 ||
-        hooks->on_hold.script_id > 0 || hooks->on_click_repeat.script_id > 0 ||
-        hooks->on_release.script_id > 0 || hooks->on_drag.script_id > 0 ||
+    uint64_t const hooks = UITree_HookMask(tree, component);
+    if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) ||
+        (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_HOLD)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK_REPEAT)) ||
+        (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_RELEASE)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_DRAG)) ||
         UITree_ComponentIsDraggable(tree, component) )
         return false;
 
@@ -1216,8 +1216,8 @@ UITree_InputUpdate(
                  * Scrollbar tracks call cc_dragpickup from onclick — that must
                  * run while the button is still held. Hold-only chrome (arrow
                  * on_hold) must not get a synthetic click here. */
-                struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, c);
-                if( hooks->on_click.script_id > 0 || hooks->on_op.script_id > 0 )
+                uint64_t const hooks = UITree_HookMask(tree, c);
+                if( (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) )
                 {
                     result.clicked = state->pressed;
                     result.press_click = 1;

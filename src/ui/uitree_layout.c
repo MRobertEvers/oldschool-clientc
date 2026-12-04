@@ -1068,7 +1068,7 @@ UITree_SnapshotResizeHooks(
         c = idx;
         if( UITree_CompFreed(tree, c) || UITree_CompComponentId(tree, c) < 0 )
             continue;
-        if( UITree_Hooks(tree, c)->on_resize.script_id <= 0 )
+        if( !UITree_HasHook(tree, c, UITREE_HOOK_ON_RESIZE) )
             continue;
 
         out_entries[count].node_index = idx;
@@ -1112,7 +1112,7 @@ UITree_CollectResizedHookIds(
         if( idx < 0 )
             continue;
         c = idx;
-        if( UITree_Hooks(tree, c)->on_resize.script_id <= 0 )
+        if( !UITree_HasHook(tree, c, UITREE_HOOK_ON_RESIZE) )
             continue;
         if( UITree_CompAbsW(tree, c) == before->width && UITree_CompAbsH(tree, c) == before->height )
             continue;

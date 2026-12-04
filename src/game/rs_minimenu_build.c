@@ -381,8 +381,8 @@ add_obj_cell_rows(
         int const ev = events < 0 ? 0 : events;
         int ops_node =
             cell->ops_node_index;
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(ctx->tree, ops_node);
-        int const has_on_op = hooks->on_op.script_id > 0;
+        uint64_t const hooks = UITree_HookMask(ctx->tree, ops_node);
+        int const has_on_op = (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP));
         char const* target_verb = component_ops.target_verb.text;
         int target_priority = UITree_CompTargetPriority(ctx->tree, ops_node);
         int32_t target_ancestor = UITree_CompParent(ctx->tree, ops_node);
@@ -989,9 +989,9 @@ add_component_rows(
      * Ops with neither produce "minimenu: no hook" and steal the default click
      * from a real control underneath (fixed-mode gameframe dynamics). */
     {
-        struct UITreeRuntimeHooks const* hooks = UITree_Hooks(tree, node);
+        uint64_t const hooks = UITree_HookMask(tree, node);
         has_local_hook =
-            hooks->on_op.script_id > 0 || hooks->on_click.script_id > 0;
+            (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_OP)) || (hooks & UITREE_HOOK_BIT(UITREE_HOOK_ON_CLICK));
     }
     if( ctx->events_for_component )
         events = ctx->events_for_component(ctx->events_user, UITree_CompComponentId(tree, node), -1);

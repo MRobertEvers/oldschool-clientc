@@ -29,6 +29,17 @@ RS_CS2_DispatchHook(
     int component_id,
     struct UITreeRuntimeScriptHook const* hook);
 
+/** RS_CS2_DispatchHook for kind `kind` of node `node` of `tree`: the hook is
+ *  read now and its arguments copied into the posted task. No-op when the node
+ *  has no hook of that kind. */
+void
+RS_CS2_DispatchNodeHook(
+    struct RS_CS2Host* host,
+    int component_id,
+    struct UITree const* tree,
+    int32_t node,
+    enum UITreeHookKind kind);
+
 /** Is there a script to run: `hook` is not NULL, names a script, and the
  *  component id is real. The existence test RS_CS2_DispatchHook makes; a
  *  caller that must know whether a hook was posted makes it too. */

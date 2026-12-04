@@ -7452,26 +7452,27 @@ app_widget_child_list(
     return *r->count > r->capacity ? TORIRS_CONTRACT_BUDGET_EXCEEDED : TORIRS_CONTRACT_OK;
 }
 
-/* RuneLite's listener names, and the hook slot behind each. -1: a name this
- * client knows of and does not keep (onLoad runs at the mount). */
+/* RuneLite's listener names, and the hook kind behind each. -1
+ * (UITREE_HOOK_NONE): a name this client knows of and does not keep (onLoad
+ * runs at the mount). */
 static struct { char const* name; int slot; } const APP_WIDGET_LISTENERS[] = {
-    {"onClick", (int)offsetof(struct UITreeRuntimeHooks, on_click)},
-    {"onHold", (int)offsetof(struct UITreeRuntimeHooks, on_hold)},
-    {"onMouseOver", (int)offsetof(struct UITreeRuntimeHooks, on_mouse_over)},
-    {"onMouseLeave", (int)offsetof(struct UITreeRuntimeHooks, on_mouse_leave)},
-    {"onMouseRepeat", (int)offsetof(struct UITreeRuntimeHooks, on_mouse_repeat)},
-    {"onRelease", (int)offsetof(struct UITreeRuntimeHooks, on_release)},
-    {"onTargetEnter", (int)offsetof(struct UITreeRuntimeHooks, on_target_enter)},
-    {"onTargetLeave", (int)offsetof(struct UITreeRuntimeHooks, on_target_leave)},
-    {"onDrag", (int)offsetof(struct UITreeRuntimeHooks, on_drag)},
-    {"onDragComplete", (int)offsetof(struct UITreeRuntimeHooks, on_drag_complete)},
-    {"onScrollWheel", (int)offsetof(struct UITreeRuntimeHooks, on_scroll_wheel)},
-    {"onKey", (int)offsetof(struct UITreeRuntimeHooks, on_key)},
-    {"onOp", (int)offsetof(struct UITreeRuntimeHooks, on_op)},
-    {"onTimer", (int)offsetof(struct UITreeRuntimeHooks, on_timer)},
-    {"onVarTransmit", (int)offsetof(struct UITreeRuntimeHooks, on_var_transmit)},
-    {"onInvTransmit", (int)offsetof(struct UITreeRuntimeHooks, on_inv_transmit)},
-    {"onDialogAbort", (int)offsetof(struct UITreeRuntimeHooks, on_dialog_abort)},
+    {"onClick", UITREE_HOOK_ON_CLICK},
+    {"onHold", UITREE_HOOK_ON_HOLD},
+    {"onMouseOver", UITREE_HOOK_ON_MOUSE_OVER},
+    {"onMouseLeave", UITREE_HOOK_ON_MOUSE_LEAVE},
+    {"onMouseRepeat", UITREE_HOOK_ON_MOUSE_REPEAT},
+    {"onRelease", UITREE_HOOK_ON_RELEASE},
+    {"onTargetEnter", UITREE_HOOK_ON_TARGET_ENTER},
+    {"onTargetLeave", UITREE_HOOK_ON_TARGET_LEAVE},
+    {"onDrag", UITREE_HOOK_ON_DRAG},
+    {"onDragComplete", UITREE_HOOK_ON_DRAG_COMPLETE},
+    {"onScrollWheel", UITREE_HOOK_ON_SCROLL_WHEEL},
+    {"onKey", UITREE_HOOK_ON_KEY},
+    {"onOp", UITREE_HOOK_ON_OP},
+    {"onTimer", UITREE_HOOK_ON_TIMER},
+    {"onVarTransmit", UITREE_HOOK_ON_VAR_TRANSMIT},
+    {"onInvTransmit", UITREE_HOOK_ON_INV_TRANSMIT},
+    {"onDialogAbort", UITREE_HOOK_ON_DIALOG_ABORT},
     {"onLoad", -1},
 };
 
@@ -7549,8 +7550,8 @@ app_widget_listener(struct App* app, struct UITree const* tree, int c, struct Pl
         return TORIRS_CONTRACT_INVALID_ARGUMENT;
     if( slot < 0 || UITree_CompPluginOwner(tree, c) )
         return TORIRS_CONTRACT_UNAVAILABLE;
-    struct UITreeRuntimeScriptHook const* hook =
-        (struct UITreeRuntimeScriptHook const*)((char const*)UITree_Hooks(tree, c) + slot);
+    struct UITreeRuntimeScriptHook const hook_view = UITree_Hook(tree, c, (enum UITreeHookKind)slot);
+    struct UITreeRuntimeScriptHook const* hook = &hook_view;
     if( !UITree_HookIsSet(hook) )
         return TORIRS_CONTRACT_UNAVAILABLE;
     *r->count = (size_t)hook->argc + 1;

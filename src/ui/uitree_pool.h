@@ -7,13 +7,13 @@
  * A container rebuild reclaims every row and creates it again. Opening the
  * bank used to cost about 3,500 trips to the allocator for the per-node data
  * those rows carry: 2,000 option and handler blocks of 900 to 1,300 bytes,
- * 1,000 handler argument lists, 200 short strings. A tree keeps what a
- * reclaimed row releases and hands it to the next row, in two pools of its
- * own. Both belong to one tree, are emptied when it is torn down, and start
- * empty in a checkpoint's copy.
+ * 1,000 handler argument lists, 200 short strings. The options, op keys and
+ * handlers are now runs in one arena per tree (UITreeRuns, below); the short
+ * strings are cells of a pool the tree keeps. Both belong to one tree and are
+ * emptied when it is torn down.
  *
- * Under AddressSanitizer neither keeps anything (UITREE_POOLS_ON is 0): a
- * recycled block would hide the use after free the sanitizer reports.
+ * Under AddressSanitizer the string pool keeps nothing (UITREE_POOLS_ON is
+ * 0): a recycled cell would hide the use after free the sanitizer reports.
  */
 
 #include "mem/torirs_mem.h"
@@ -34,82 +34,6 @@
 #ifndef UITREE_POOLS_ON
 #define UITREE_POOLS_ON 1
 #endif
-
-/*
- * UITreeBlockPool: released blocks of ONE size.
- *
- * For a node's handler block and a handler's int argument list. These stay ordinary ToriMem_Ui() blocks, each its own
- * allocation, because code that holds only a component (a copy of a handler,
- * a test, a checkpoint) frees them with ToriMem_Free; a pooled one is simply
- * a block nobody has freed yet.
- */
-struct UITreeBlockPool
-{
-    /** Released blocks, linked through their first pointer-sized bytes. */
-    void* head;
-    uint32_t count;
-};
-
-/** A released block AS IT WAS RELEASED (not zeroed), or NULL when the pool
- *  is empty. UITreeBlockPool_Take zeroes what this returns. The caller must
- *  make every field it reads valid before anyone reads it. */
-static inline void*
-UITreeBlockPool_TakeUncleared(struct UITreeBlockPool* pool)
-{
-    void* block;
-    assert(pool);
-    block = pool->head;
-    if( !block )
-        return NULL;
-    memcpy(&pool->head, block, sizeof(void*));
-    pool->count--;
-    /* A released block has not been touched since, so it is cold, and a
-     * rebuild takes hundreds in a row: ask for the next one now. */
-    if( pool->head )
-        __builtin_prefetch(pool->head, 1);
-    return block;
-}
-
-/** A zeroed block of `size` bytes, or NULL when the pool is empty. */
-static inline void*
-UITreeBlockPool_Take(struct UITreeBlockPool* pool, size_t size)
-{
-    void* block;
-    assert(size >= sizeof(void*));
-    block = UITreeBlockPool_TakeUncleared(pool);
-    if( block )
-        memset(block, 0, size);
-    return block;
-}
-
-/** Keep `block` for reuse. False when the pool already holds `max`: the
- *  caller frees it. The block must own nothing by now. */
-static inline bool
-UITreeBlockPool_Give(struct UITreeBlockPool* pool, void* block, uint32_t max)
-{
-    assert(pool);
-    assert(block);
-    if( !UITREE_POOLS_ON || pool->count >= max )
-        return false;
-    memcpy(block, &pool->head, sizeof(void*));
-    pool->head = block;
-    pool->count++;
-    return true;
-}
-
-/** Free every pooled block. */
-static inline void
-UITreeBlockPool_Drain(struct UITreeBlockPool* pool)
-{
-    assert(pool);
-    while( pool->head )
-    {
-        void* const block = pool->head;
-        memcpy(&pool->head, block, sizeof(void*));
-        ToriMem_Free(ToriMem_Ui(), block);
-    }
-    pool->count = 0;
-}
 
 /*
  * UITreeStringPool: short strings, in cells the tree owns.
