@@ -94,7 +94,9 @@ td_wire_put_normals(
     struct ToriDraw_Normals const* normals)
 {
     ToriDraw_WirePutI32(out, normals ? 1 : 0);
-    assert(normals);
+    /* null-sentinel: no normals, written as absent (the flag above) */
+    if( !normals )
+        return;
     ToriDraw_WirePutI32(out, normals->vertex_normals_count);
     ToriDraw_WirePutI32(out, normals->face_normals_count);
     ToriDraw_WirePut(
@@ -131,7 +133,9 @@ td_wire_put_bones(
     struct ToriDraw_Bones const* bones)
 {
     ToriDraw_WirePutI32(out, bones ? 1 : 0);
-    assert(bones);
+    /* null-sentinel: no bones, written as absent (the flag above) */
+    if( !bones )
+        return;
     ToriDraw_WirePutI32(out, bones->bones_count);
     ToriDraw_WirePut(out, bones->bones_sizes, (size_t)bones->bones_count * sizeof(boneint_t));
     for( int i = 0; i < bones->bones_count; i++ )

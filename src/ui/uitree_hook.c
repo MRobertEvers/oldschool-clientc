@@ -276,8 +276,7 @@ UITree_HookInitCopy(
 void
 UITree_HookClear(struct UITreeRuntimeScriptHook* hook)
 {
-    if( !hook )
-        return;
+    assert(hook);
     ToriMem_Free(ToriMem_Ui(), hook->owned);
     memset(hook, 0, sizeof(*hook));
 }

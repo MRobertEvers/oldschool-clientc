@@ -6245,6 +6245,16 @@ test-scene-element-serial: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/scene_element_serial_test
 
+# A model through the wire with its cold block's optional parts absent: what
+# follows it reads back where it was written (render/test/model_wire_test.c).
+.PHONY: test-model-wire
+test-model-wire: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
+		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/model_wire_test $(TORIMEM_SRCS) \
+		render/test/model_wire_test.c \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/model_wire_test
+
 .PHONY: test-frame-flat
 test-frame-flat: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
