@@ -150,7 +150,12 @@ journal transcript): the same layout with LostCity's wording.
   (Drop) and comes back out at login; Pick-up's anim and Drop's shape are the
   phoenix's (unrecorded). Its Talk-to/Chase/Interact ops are unbound.
 - **The way out over the fence** (north to south) is the recorded hop
-  mirrored, unrecorded.
+  mirrored, unrecorded. The mirror is about the fence LINE (the north edge of
+  the fence's row: the posh fencing either side is shape 0 rotation 1), not the
+  fence tile: from 3308,3493, exactmove 3308,3492 -> 3308,3491, down on
+  3308,3491. Mirrored about the tile (until 2026-12-07) it teleported the player
+  onto the fence tile, through the fence, before the climb and played the
+  climb a tile too far south, landing on 3308,3490.
 - **The short boys' form** is fitted on two talks: the brother within 2 tiles
   or not.
 - **The stage-4 empty crate at [445]** faced and never answered; the next

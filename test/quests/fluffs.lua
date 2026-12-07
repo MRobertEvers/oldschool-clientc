@@ -125,12 +125,13 @@ return {
 
         -- The lumber yard's broken fence (index 4401 [404..409]): from
         -- 3308,3491 a step onto the fence tile 3308,3492, then a hop to
-        -- 3308,3494 (exactmove 3493 -> 3494). The way out is the same shape
-        -- mirrored, 3308,3493 -> 3308,3490 (unrecorded). Graded on the tile,
-        -- which only the crossing reaches.
+        -- 3308,3494 (exactmove 3493 -> 3494). The way out is that shape
+        -- mirrored about the fence line (the north edge of the fence's row),
+        -- unrecorded: from 3308,3493, exactmove 3492 -> 3491, down on
+        -- 3308,3491. Graded on the tile, which only the crossing reaches.
         local function cross_fence(prefix, entering)
             local near_z = entering and 3491 or 3493
-            local far_z = entering and 3494 or 3490
+            local far_z = entering and 3494 or 3491
             t.player.walk_to(3308, near_z, 30)
             local nr, nt = t.world.tile()
             t.check(prefix .. ".atFence", nr == "ok" and nt.x == 3308 and nt.z == near_z and nt.level == 0,

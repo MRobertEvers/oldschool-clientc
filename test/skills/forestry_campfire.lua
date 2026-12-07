@@ -92,6 +92,32 @@ return {
         wait_for(t, "oak.burned", 60, function() return select(2, t.inv.count("oak_logs")) == 0 end, "oak gone")
         await_line(t, "oak.finish", since, "You finish adding the Oak logs to the fire.", 5)
 
+        -- Lighting logs on the campfire's own tile is refused: a fire is
+        -- blockwalk=0, so the tile is walkable, and before ~area_allow_loc_add
+        -- looked for a fire there the new fire replaced the campfire.
+        local cr, camp = t.world.loc_near("forestry_fire", 3)
+        t.expect("onCampfire.found", cr, camp and (camp.tile_x .. "," .. camp.tile_z) or tostring(camp))
+        if cr == "ok" then
+            t.cheat("::give logs 1")
+            t.player.goto_tile(camp.tile_x, camp.tile_z, 0)
+            local fr, ft = t.world.tile()
+            t.expect("onCampfire.standing",
+                (fr == "ok" and ft.x == camp.tile_x and ft.z == camp.tile_z) and "ok" or "elsewhere",
+                fr == "ok" and (ft.x .. "," .. ft.z) or tostring(fr))
+            since = newest(t)
+            t.ticklog.mark("light_on_campfire")
+            t.player.use_item_on_item("tinderbox", "logs")
+            await_line(t, "onCampfire.refused", since, "You can't light a fire here.", 6)
+            t.ticks(6)
+            t.expect("onCampfire.noFire",
+                t.world.loc_near("fire", 1, { at = { camp.tile_x, camp.tile_z, 0 } }) ~= "ok"
+                    and "ok" or "lit", "no plain fire on the campfire's tile")
+            t.expect("onCampfire.kept", t.world.loc_near("forestry_fire", 3) == "ok" and "ok" or "gone",
+                "the campfire still stands")
+            t.expect("onCampfire.logsKept", select(2, t.inv.count("logs")) == 1 and "ok" or "used",
+                "the log stays in the backpack")
+        end
+
         -- Made with logs (102) + 4 logs (12) + 3 oak (30): it burns out on its
         -- own, and leaves ashes on its tile.
         t.ticklog.mark("burn_out")
