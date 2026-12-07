@@ -112,8 +112,14 @@ The stage values are Jagex's (varp 180 `fluffs`, 0..6), `transmit=yes`:
 <col=000080>I still need to <col=800000>get her to follow me home.
 ```
 
-Every other stage is UNVERIFIED (no recording opens it, and the wiki has no
-journal transcript): the same layout with LostCity's wording.
+No other session in the index opens this journal (searched 2026-12-07: varp
+180, and every journal row's text), and the wiki has none. Every other stage
+is LostCity's 2004 journal verbatim (LostCityRS/content
+`quest_fluffs/scripts/fluffs_journal.rs2`, from 2004 video), whose stage 3 is
+the four rows above word for word, so the 2004 text is what Jagex still sends.
+Until 2026-12-07 those stages were instructions written for this port
+("climb the broken fence into the Lumber Yard...", "I should return to
+Gertrude"), not either source.
 
 ## Wire audit (ours = scriptrun, 2026-10-28; wire log ticks, the tick log runs one later)
 
