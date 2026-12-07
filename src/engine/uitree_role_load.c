@@ -291,9 +291,13 @@ UITreeRoleLoad_LoadSources(
     assert(refs);
 
     /* Same order as RevConfigRefs_LoadSources: shared files first, the boot
-     * manifest's own inline sections last. */
-    role_load_one(table, refs, ui_ini, NULL);
-    role_load_one(table, refs, cache_ini, NULL);
+     * manifest's own inline sections last. Each source is optional (the 243
+     * manifests name no revconfig_ui), so the test is here, as in
+     * RevConfigRefs_LoadSources; role_load_one asserts its path. */
+    if( ui_ini )
+        role_load_one(table, refs, ui_ini, NULL);
+    if( cache_ini )
+        role_load_one(table, refs, cache_ini, NULL);
     /*
      * tools/revconfig_roles_from_pack.py's generated [role:]/[iface:]
      * companion, a SEPARATE file next to a dat2 lane's cache ini
@@ -312,5 +316,6 @@ UITreeRoleLoad_LoadSources(
             generated_roles,
             sizeof(generated_roles)) )
         role_load_one(table, refs, generated_roles, NULL);
-    role_load_one(table, refs, inline_ini, "revconfig");
+    if( inline_ini )
+        role_load_one(table, refs, inline_ini, "revconfig");
 }
