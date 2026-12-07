@@ -394,6 +394,10 @@ struct WorldBuilder
     /** This build's answer to build_current_level, decided at its start: 0
      *  when the rule is off or one of its squares is exempt. */
     int lowmem_level_only;
+    /** ToriRS_FeatureTable::loc_occluders_off for this build: 1 drops the
+     *  occluder marks locs make, leaving only the terrain's flat floors
+     *  (rev 242). 0, WorldBuilder_New's default, is Client-TS's rule. */
+    int loc_occluders_off;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 

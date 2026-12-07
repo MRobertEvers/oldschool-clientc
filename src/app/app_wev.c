@@ -406,6 +406,7 @@ App_WevSpawn(
      * is the root's to answer (App_WorldBuildPrepare). */
     builder->lowmem = app->lowmem;
     builder->lowmem.build_current_level = 0;
+    builder->loc_occluders_off = app->features.loc_occluders_off;
     /* One scene, one element namespace, one pool pair per view: the deck's
      * terrain and scenery are allocated in view `id`'s static pool, so its
      * rebuild frees the deck and nothing else, and the root's rebuild sweeps

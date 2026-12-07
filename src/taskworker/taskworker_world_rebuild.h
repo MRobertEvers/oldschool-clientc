@@ -126,6 +126,8 @@ struct TaskWorker_WorldRebuildStart
      * WorldBuilder::lowmem / lowmem_level. */
     struct ToriRS_LowMem lowmem;
     int32_t lowmem_level;
+    /* App::features.loc_occluders_off: WorldBuilder::loc_occluders_off. */
+    int32_t loc_occluders_off;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,

@@ -288,6 +288,10 @@ scenery_occluder_mark(struct WorldBuilder* builder, int x, int z, int level, uin
 {
     if( !builder->occluder_buildmap )
         return;
+    /* Rev 242 ORs these into a map its occluder build never reads
+     * (ToriRS_FeatureTable::loc_occluders_off). */
+    if( builder->loc_occluders_off )
+        return;
     occluder_buildmap_or_mark(builder->occluder_buildmap, x, z, level, bits);
 }
 

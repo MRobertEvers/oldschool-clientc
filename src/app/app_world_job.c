@@ -1114,6 +1114,7 @@ app_world_rebuild_start(struct App* app)
     st->timing = WorldBuilder_TimingOn();
     st->lowmem = app->lowmem;
     st->lowmem_level = app_cinema_level(app);
+    st->loc_occluders_off = app->features.loc_occluders_off;
     values = (int32_t*)(st + 1);
     for( int i = 0; i < varps->varp_count; i++ )
         values[i] = varps->var[i];
@@ -4041,6 +4042,7 @@ App_WorldBuildPrepare(
     assert(app);
     assert(builder);
     builder->lowmem = app->lowmem;
+    builder->loc_occluders_off = app->features.loc_occluders_off;
     /* ClientBuild.minusedlevel = minusedlevel, at the build: the player's
      * level, the root's while aboard (app_cinema_level). */
     level = app_cinema_level(app);

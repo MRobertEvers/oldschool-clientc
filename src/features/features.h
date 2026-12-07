@@ -484,6 +484,22 @@ struct ToriRS_FeatureTable
      */
     int painter_draw_distance;
 
+    /**
+     * 0: a loc marks the scene's occluder map, as Client-TS's ClientBuild
+     * does -- full-height walls (shapes 0/2) and roofs (12..17 but 13) above
+     * level 0 -- so those surfaces build planar occluders beside the flat
+     * floors. 1, as rev 242 does: the loc build (deob class229) still ORs the
+     * same 0x249/0x492/0x924 bits, but into rl4.field5904, which nothing
+     * reads; the occluder build (Statics.method3388) reads only the terrain
+     * pass's flat-floor map (Statics.field4790). So only flat floors occlude.
+     *
+     * The difference is visible: Seers' Village roofs are kr_*_roofkit locs
+     * whose every model is a flat, downward-facing ceiling quad, so seen from
+     * above nothing is drawn at roof height. As roof occluders they culled
+     * the rooms beneath and left holes of clear colour over every house.
+     */
+    int loc_occluders_off;
+
     /* --- model lighting -------------------------------------------------- */
 
     /**
