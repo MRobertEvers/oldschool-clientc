@@ -810,6 +810,45 @@ loc_release_model_table(struct RSCache_Dat2ConfigLoc* loc)
     loc->shapes_and_model_count = 0;
 }
 
+/*
+ * A record may carry a second model table after the first: the low-detail
+ * models. Both clients keep the first and skip the later one, unless they run
+ * in low memory:
+ *   2004 LocType.decode, opcodes 1 and 5:
+ *       if( models == null || lowMemory ) read; else skip
+ *   OSRS 242 class406 opcodes 6 and 7 (deob class406.java:536,562):
+ *       if( var4 == null || field4985 ) read; else skip
+ * (field4985 is client.field1101, set through Statics.method5294.) We draw
+ * high detail, so a later table is consumed and dropped. Keeping the last
+ * one instead drew the Seers' Village roofkit (25913) with its low-detail
+ * models 27349..27374: 47-byte flat black placeholders, so no roofs.
+ */
+static bool
+loc_model_table_held(const struct RSCache_Dat2ConfigLoc* loc)
+{
+    return loc->models != NULL;
+}
+
+/* Consume one opcode-1/5/6/7 model table the client does not keep. */
+static void
+loc_skip_model_table(
+    struct RSCache_Buffer* buffer,
+    int count,
+    bool shaped,
+    bool int_ids,
+    unsigned flags)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        if( int_ids )
+            (void)g4(buffer);
+        else
+            (void)LOC_READ_MODEL_ID(buffer, flags);
+        if( shaped )
+            (void)g1(buffer);
+    }
+}
+
 static bool
 loc_read_models_rs2(
     struct RSCache_Dat2ConfigLoc* loc,
@@ -1025,6 +1064,12 @@ RSCache_Dat2ConfigLocDecodeOp(
                 break;
             }
 
+            if( loc_model_table_held(loc) )
+            {
+                loc_skip_model_table(buffer, count, true, false, flags);
+                break;
+            }
+
             loc_release_model_table(loc);
             loc->shapes = (int*)RSCACHE_MALLOC(count * sizeof(int));
             loc->models = (int**)RSCACHE_MALLOC(count * sizeof(int*));
@@ -1084,6 +1129,12 @@ RSCache_Dat2ConfigLocDecodeOp(
                 break;
             }
 
+            if( loc_model_table_held(loc) )
+            {
+                loc_skip_model_table(buffer, count, false, false, flags);
+                break;
+            }
+
             loc_release_model_table(loc);
             loc->shapes_and_model_count = 1;
 
@@ -1112,6 +1163,12 @@ RSCache_Dat2ConfigLocDecodeOp(
             if( count == 0 )
             {
                 loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS, false);
+                break;
+            }
+
+            if( loc_model_table_held(loc) )
+            {
+                loc_skip_model_table(buffer, count, true, true, flags);
                 break;
             }
 
@@ -1144,6 +1201,12 @@ RSCache_Dat2ConfigLocDecodeOp(
             if( count == 0 )
             {
                 loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS_FLAT, false);
+                break;
+            }
+
+            if( loc_model_table_held(loc) )
+            {
+                loc_skip_model_table(buffer, count, false, true, flags);
                 break;
             }
 
