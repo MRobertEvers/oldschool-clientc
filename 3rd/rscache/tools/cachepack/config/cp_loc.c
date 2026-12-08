@@ -107,7 +107,7 @@ const struct CP_KeySpec cp_loc_keys[] = {
     { "shape", CP_KEY_INDEXED, NULL, NULL },
     { "models", CP_KEY_LIST, NULL, NULL },
     /* The low-detail table: a later opcode 1/5/6/7 (see
-     * RSCache_Dat2ConfigLoc's low_detail), in the same two forms. */
+     * RSCache_Dat2ConfigLoc's low_detail_model_table), in the same two forms. */
     { "ldshape", CP_KEY_INDEXED, NULL, NULL },
     { "ldmodels", CP_KEY_LIST, NULL, NULL },
     { "width", 0, NULL, NULL },
@@ -246,7 +246,7 @@ emit_models(
     if( !shaped && !flat )
         return;
 
-    if( entry->shapes_and_model_count == 0 )
+    if( entry->model_table.count == 0 )
     {
         cp_lines_add_empty(out, shaped ? "shape" : "models");
         return;
@@ -255,23 +255,27 @@ emit_models(
      * answers whatever shape the map asks for, and the decoder marks it by
      * leaving `shapes` NULL. */
     if( shaped )
-        assert(entry->shapes);
+        assert(entry->model_table.shapes);
     else
-        assert(!entry->shapes);
+        assert(!entry->model_table.shapes);
 
-    for( int s = 0; s < entry->shapes_and_model_count; s++ )
+    for( int s = 0; s < entry->model_table.count; s++ )
     {
         char buf[4096];
         int w = 0;
         buf[0] = '\0';
-        for( int m = 0; m < entry->lengths[s]; m++ )
+        for( int m = 0; m < entry->model_table.lengths[s]; m++ )
         {
-            w += snprintf(buf + w, sizeof(buf) - (size_t)w, m ? ",%d" : "%d",
-                          entry->models[s][m]);
+            w += snprintf(
+                buf + w,
+                sizeof(buf) - (size_t)w,
+                m ? ",%d" : "%d",
+                entry->model_table.models[s][m]);
             assert(w < (int)sizeof(buf) - 12);
         }
         if( shaped )
-            cp_lines_addf(out, "shape%d=%d%s%s", s + 1, entry->shapes[s], w ? "," : "", buf);
+            cp_lines_addf(
+                out, "shape%d=%d%s%s", s + 1, entry->model_table.shapes[s], w ? "," : "", buf);
         else if( w )
             cp_lines_addf(out, "models=%s", buf);
         else
@@ -291,13 +295,13 @@ emit_low_detail_models(
 {
     const struct RSCache_Dat2ConfigLocModelTable* table;
 
-    if( entry->low_detail.count == 0 )
+    if( entry->low_detail_model_table.count == 0 )
     {
         cp_lines_add_default(out, "ldshape");
         cp_lines_add_default(out, "ldmodels");
         return;
     }
-    table = &entry->low_detail;
+    table = &entry->low_detail_model_table;
     if( !table->shapes )
         cp_lines_add_default(out, "ldshape");
     for( int s = 0; s < table->count; s++ )
@@ -1369,17 +1373,17 @@ cp_pack_loc(
     {
         /* Opcode 5's shape: one model list, no shapes. `shapes == NULL` with a
          * count of 1 is what the decoder produces and what the encoder tests. */
-        entry->shapes = NULL;
-        entry->lengths = flat_models.count ? &flat_models.count : NULL;
-        entry->models = flat_models.count ? &flat_models.items : NULL;
-        entry->shapes_and_model_count = flat_models.count ? 1 : 0;
+        entry->model_table.shapes = NULL;
+        entry->model_table.lengths = flat_models.count ? &flat_models.count : NULL;
+        entry->model_table.models = flat_models.count ? &flat_models.items : NULL;
+        entry->model_table.count = flat_models.count ? 1 : 0;
     }
     else
     {
-        entry->shapes = shapes.shapes;
-        entry->models = shapes.models;
-        entry->lengths = shapes.lengths;
-        entry->shapes_and_model_count = shapes.count;
+        entry->model_table.shapes = shapes.shapes;
+        entry->model_table.models = shapes.models;
+        entry->model_table.lengths = shapes.lengths;
+        entry->model_table.count = shapes.count;
     }
     if( ld_shapes.count && ld_flat_models.count )
     {
@@ -1393,7 +1397,7 @@ cp_pack_loc(
         /* Written after the first table, under the form this profile's
          * decoder reads it in (6 / 7 from rev 237, else 1 / 5). */
         bool int_ids = (loc_flags(ctx) & RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS) != 0;
-        if( !entry->models )
+        if( !entry->model_table.models )
         {
             fprintf(stderr, "cachepack: loc [%s]: a low-detail table (ldshapeN / ldmodels) "
                             "follows the first model table -- state shapeN or models too\n",
@@ -1418,7 +1422,7 @@ cp_pack_loc(
             ld_table.lengths = &ld_flat_models.count;
             ld_table.count = 1;
         }
-        entry->low_detail = ld_table;
+        entry->low_detail_model_table = ld_table;
     }
     if( LOC_HAS(MULTI) || LOC_HAS(MULTI_DEFAULT) )
     {
@@ -1446,11 +1450,11 @@ cp_pack_loc(
 #undef LOC_HAS
 
 done:
-    entry->shapes = NULL;
-    entry->models = NULL;
-    entry->lengths = NULL;
-    entry->shapes_and_model_count = 0;
-    memset(&entry->low_detail, 0, sizeof(entry->low_detail));
+    entry->model_table.shapes = NULL;
+    entry->model_table.models = NULL;
+    entry->model_table.lengths = NULL;
+    entry->model_table.count = 0;
+    memset(&entry->low_detail_model_table, 0, sizeof(entry->low_detail_model_table));
     entry->transforms = NULL;
     entry->ambient_sound_ids = NULL;
     entry->campaign_ids = NULL;

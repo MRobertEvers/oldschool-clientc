@@ -99,9 +99,11 @@ find_locs(struct Tool_Dat2Cache* c, const struct EV_Index* index, int* out_multi
         if( !loc )
             continue;
 
-        if( *out_multi < 0 && loc->shapes && loc->shapes_and_model_count > 1 && loc->models )
+        if( *out_multi < 0 && loc->model_table.shapes && loc->model_table.count > 1 &&
+            loc->model_table.models )
             *out_multi = index->locs[i].id;
-        if( *out_mirror < 0 && loc->mirrored && loc->models && loc->shapes_and_model_count > 0 )
+        if( *out_mirror < 0 && loc->mirrored && loc->model_table.models &&
+            loc->model_table.count > 0 )
             *out_mirror = index->locs[i].id;
 
         RSCache_Dat2ConfigLocFree(loc);
@@ -122,8 +124,8 @@ shape_absent_from(struct Tool_Dat2Cache* c, int loc_id)
     for( int s = 0; s <= 22 && absent < 0; s++ )
     {
         int carried = 0;
-        for( int g = 0; g < loc->shapes_and_model_count && loc->shapes; g++ )
-            if( loc->shapes[g] == s )
+        for( int g = 0; g < loc->model_table.count && loc->model_table.shapes; g++ )
+            if( loc->model_table.shapes[g] == s )
                 carried = 1;
         if( !carried )
             absent = s;
@@ -253,11 +255,11 @@ main(int argc, char** argv)
     else
     {
         struct RSCache_Dat2ConfigLoc* loc = ev_loc_load(&cache, multi_loc);
-        int first_shape = loc->shapes[0];
+        int first_shape = loc->model_table.shapes[0];
         int other_shape = -1;
-        for( int g = 1; g < loc->shapes_and_model_count; g++ )
-            if( loc->shapes[g] != first_shape )
-                other_shape = loc->shapes[g];
+        for( int g = 1; g < loc->model_table.count; g++ )
+            if( loc->model_table.shapes[g] != first_shape )
+                other_shape = loc->model_table.shapes[g];
         RSCache_Dat2ConfigLocFree(loc);
 
         struct ToriDraw_Model* a = ev_build_loc_model(&cache, multi_loc, first_shape);
@@ -316,10 +318,11 @@ main(int argc, char** argv)
         struct RSCache_Dat2ConfigLoc* loc = ev_loc_load(&cache, mirror_loc);
         int plain = loc->resize_x == 128 && loc->resize_height == 128 && loc->resize_z == 128 &&
                     loc->offset_x == 0 && loc->offset_y == 0 && loc->offset_z == 0 &&
-                    loc->recolor_count == 0 && loc->retexture_count == 0 && loc->lengths &&
-                    loc->lengths[0] == 1 && loc->models;
-        int model_id = plain ? loc->models[0][0] : -1;
-        int shape = loc->shapes ? loc->shapes[0] : -1;
+                    loc->recolor_count == 0 && loc->retexture_count == 0 &&
+                    loc->model_table.lengths && loc->model_table.lengths[0] == 1 &&
+                    loc->model_table.models;
+        int model_id = plain ? loc->model_table.models[0][0] : -1;
+        int shape = loc->model_table.shapes ? loc->model_table.shapes[0] : -1;
         RSCache_Dat2ConfigLocFree(loc);
 
         if( !plain )

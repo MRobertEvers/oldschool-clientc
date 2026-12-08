@@ -137,7 +137,8 @@ enum RSCache_Dat2ConfigLocField
 /*
  * One model table as a record states it: opcode 1 or 6 (a model per entry,
  * each with its shape) or 5 or 7 (one flat list, `shapes` NULL, count 1).
- * The same layout as RSCache_Dat2ConfigLoc's shapes/models/lengths.
+ * `opcode` is the one it was stated under; the encoder writes the low-detail
+ * table back under it (the regular table goes by `present`). `count` 0: none.
  */
 struct RSCache_Dat2ConfigLocModelTable
 {
@@ -159,24 +160,18 @@ struct RSCache_Dat2ConfigLoc
     int _id;
 
     /**
-     * Sometimes multiple models are specified in a single loc config,
-     * and the shape_select field of the map loc selects which one to use.
-     * E.g. Walls will have multiple angles.
+     * A record states up to two model tables (opcode 1/5/6/7), and the decoder
+     * keeps both as stated: the first in `model_table`, the second in
+     * `low_detail_model_table` (`count` 0 when it states one). Which one is
+     * drawn is the caller's choice: the client draws the first, and in low
+     * memory the second when there is one (OSRS 239 deob class393:438/454,
+     * 242 deob class406:536/562, where one slot is read first-wins or, in low
+     * memory, last-wins). Per entry a shape picks the model list, so the map
+     * loc's shape selects e.g. a wall's angle. The encoder writes both back,
+     * the regular table first.
      */
-    int* shapes;
-    int** models;
-    int* lengths;
-    int shapes_and_model_count;
-
-    /**
-     * The low-detail model table: a model table (opcode 1/5/6/7) the record
-     * states after the one above. The client holds ONE table: the first
-     * stated, unless it runs in low memory, where a later one replaces it
-     * (OSRS 239 deob class393:438/454, 242 deob class406:536/562). So a
-     * record carries a regular table and, at most, this one; `count` 0 when
-     * it states only the regular table. The encoder writes it after the first.
-     */
-    struct RSCache_Dat2ConfigLocModelTable low_detail;
+    struct RSCache_Dat2ConfigLocModelTable model_table;
+    struct RSCache_Dat2ConfigLocModelTable low_detail_model_table;
 
     // Null terminated strings
     char* name;
@@ -483,11 +478,6 @@ RSCache_Dat2ConfigLocEncodeFlags(
 /** An upper bound on what `RSCache_Dat2ConfigLocEncode` will write. */
 uint32_t
 RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc);
-
-/** The table a low-memory client draws: `low_detail`, or NULL when the
- *  record states only one table (then both modes draw shapes/models/lengths). */
-const struct RSCache_Dat2ConfigLocModelTable*
-RSCache_Dat2ConfigLocLowDetailTable(const struct RSCache_Dat2ConfigLoc* loc);
 
 void
 RSCache_Dat2ConfigLocFree(struct RSCache_Dat2ConfigLoc* loc);

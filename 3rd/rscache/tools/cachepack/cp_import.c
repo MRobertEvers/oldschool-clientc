@@ -1959,9 +1959,13 @@ static int import_run(struct Import_Manifest* m, int apply)
     {
         struct RSCache_Dat2ConfigLoc* loc = loc_load(&src, m->locs.v[i].source_id);
         if( !loc ) { ok = 0; break; }
-        for( int s = 0; ok && s < loc->shapes_and_model_count; s++ )
-            for( int k = 0; ok && k < loc->lengths[s]; k++ )
-                ok = ints_add(&models, loc->models[s][k]);
+        /* Both model tables: the low-detail one's models come along too. */
+        const struct RSCache_Dat2ConfigLocModelTable* tables[2] = { &loc->model_table,
+                                                                    &loc->low_detail_model_table };
+        for( int t = 0; ok && t < 2; t++ )
+            for( int s = 0; ok && s < tables[t]->count; s++ )
+                for( int k = 0; ok && k < tables[t]->lengths[s]; k++ )
+                    ok = ints_add(&models, tables[t]->models[s][k]);
         if( ok && loc->seq_id >= 0 ) ok = ints_add(&seqs, loc->seq_id);
         for( int k = 0; ok && k < loc->random_seq_id_count; k++ )
             ok = ints_add(&seqs, loc->random_seq_ids[k]);
@@ -2432,9 +2436,13 @@ static int import_run(struct Import_Manifest* m, int apply)
         for( int i = 0; ok && locout && i < m->locs.n; i++ )
         {
             int dest_id = map_id(&loc_map, m->locs.v[i].source_id);
-            for( int s = 0; s < locs[i]->shapes_and_model_count; s++ )
-                for( int k = 0; k < locs[i]->lengths[s]; k++ )
-                    locs[i]->models[s][k] = map_id(&model_map, locs[i]->models[s][k]);
+            struct RSCache_Dat2ConfigLocModelTable* tables[2] = {
+                &locs[i]->model_table, &locs[i]->low_detail_model_table
+            };
+            for( int t = 0; t < 2; t++ )
+                for( int s = 0; s < tables[t]->count; s++ )
+                    for( int k = 0; k < tables[t]->lengths[s]; k++ )
+                        tables[t]->models[s][k] = map_id(&model_map, tables[t]->models[s][k]);
             if( locs[i]->seq_id >= 0 ) locs[i]->seq_id = map_id(&seq_map, locs[i]->seq_id);
             for( int k = 0; k < locs[i]->random_seq_id_count; k++ )
                 locs[i]->random_seq_ids[k] = map_id(&seq_map, locs[i]->random_seq_ids[k]);

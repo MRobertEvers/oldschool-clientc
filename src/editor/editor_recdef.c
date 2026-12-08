@@ -696,18 +696,18 @@ Editor_RecDefLoc(
     {
         if( flat.count > 0 )
         {
-            loc.shapes = NULL;
-            loc.models = &flat_models_ptr;
-            loc.lengths = &flat_length;
-            loc.shapes_and_model_count = 1;
+            loc.model_table.shapes = NULL;
+            loc.model_table.models = &flat_models_ptr;
+            loc.model_table.lengths = &flat_length;
+            loc.model_table.count = 1;
         }
     }
     else if( shape_rows > 0 )
     {
-        loc.shapes = shape_of.items;
-        loc.models = shape_models;
-        loc.lengths = shape_lengths;
-        loc.shapes_and_model_count = shape_rows;
+        loc.model_table.shapes = shape_of.items;
+        loc.model_table.models = shape_models;
+        loc.model_table.lengths = shape_lengths;
+        loc.model_table.count = shape_rows;
     }
     /* The default sits last, where the decoder parks it. */
     if( multi_stated && transforms.count >= 2 )
@@ -735,10 +735,10 @@ Editor_RecDefLoc(
     loc.desc = NULL;
     for( int i = 0; i < 10; i++ )
         loc.actions[i] = NULL;
-    loc.shapes = NULL;
-    loc.models = NULL;
-    loc.lengths = NULL;
-    loc.shapes_and_model_count = 0;
+    loc.model_table.shapes = NULL;
+    loc.model_table.models = NULL;
+    loc.model_table.lengths = NULL;
+    loc.model_table.count = 0;
     loc.transforms = NULL;
     loc.ambient_sound_ids = NULL;
     loc.recolors_from = loc.recolors_to = NULL;

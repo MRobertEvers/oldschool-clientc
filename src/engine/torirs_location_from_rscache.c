@@ -46,7 +46,7 @@ torirs_location_copy_shapes_models(
     struct ToriRS_Location* dst,
     const struct RSCache_Dat2ConfigLoc* src)
 {
-    dst->shapes_and_model_count = src->shapes_and_model_count;
+    dst->shapes_and_model_count = src->model_table.count;
     /* A loc encoded with opcode 5 is a single-model loc: the decoder sets a
      * count of 1 and leaves `shapes` NULL on purpose, because shape_select is
      * not used for it. Absent in, absent out — every reader of this field
@@ -54,34 +54,33 @@ torirs_location_copy_shapes_models(
      * task_world_load.c, task_dat2_loc_load.c). `lengths` carries no such
      * case: both decode paths allocate it whenever the count is set, so a NULL
      * there is a decoder bug and the assert inside must keep catching it. */
-    dst->shapes = src->shapes
-                      ? torirs_dup_int_array(src->shapes, src->shapes_and_model_count)
+    dst->shapes = src->model_table.shapes
+                      ? torirs_dup_int_array(src->model_table.shapes, src->model_table.count)
                       : NULL;
-    dst->lengths = torirs_dup_int_array(src->lengths, src->shapes_and_model_count);
+    dst->lengths = torirs_dup_int_array(src->model_table.lengths, src->model_table.count);
 
-    if( !src->models || src->shapes_and_model_count <= 0 )
+    if( !src->model_table.models || src->model_table.count <= 0 )
         return;
 
-    dst->models = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->shapes_and_model_count, sizeof(int*));
+    dst->models = ToriMem_Calloc(ToriMem_Assets(), (size_t)src->model_table.count, sizeof(int*));
     assert(dst->models);
-    for( int i = 0; i < src->shapes_and_model_count; i++ )
+    for( int i = 0; i < src->model_table.count; i++ )
     {
-        int len = src->lengths ? src->lengths[i] : 0;
-        dst->models[i] = torirs_dup_int_array(src->models[i], len);
+        int len = src->model_table.lengths ? src->model_table.lengths[i] : 0;
+        dst->models[i] = torirs_dup_int_array(src->model_table.models[i], len);
     }
 }
 
-/* The record's low-detail table, if it states one (see ToriRS_Location's
- * low_detail). Copied whole so the client can pick it under low memory. */
+/* The record's low-detail model table (see ToriRS_Location's low_detail).
+ * Copied whole so the client can pick it under low memory
+ * (ToriRS_LocationModelTable). */
 static void
 torirs_location_copy_low_detail(
     struct ToriRS_Location* dst,
-    const struct RSCache_Dat2ConfigLoc* src)
+    const struct RSCache_Dat2ConfigLocModelTable* table)
 {
-    const struct RSCache_Dat2ConfigLocModelTable* table = RSCache_Dat2ConfigLocLowDetailTable(src);
-
-    if( !table )
-        return;
+    assert(dst);
+    assert(table);
     assert(table->count > 0);
     assert(table->models);
     assert(table->lengths);
@@ -164,7 +163,8 @@ ToriRS_LocationFromRSCacheDat2(
     if( src->actions )
         torirs_copy_menu_actions(loc->actions, src->actions);
     torirs_location_copy_shapes_models(loc, src);
-    torirs_location_copy_low_detail(loc, src);
+    if( src->low_detail_model_table.count > 0 )
+        torirs_location_copy_low_detail(loc, &src->low_detail_model_table);
 
     /* LocType.active (Client-TS LocType.ts:248-256): the decoder already
      * derives it when opcode 19 is absent. A non-active loc gets its scene

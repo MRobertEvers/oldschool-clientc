@@ -29,9 +29,9 @@ test_loc_530_opcode_95_has_no_payload(void)
     RSCACHE_CHECK(loc != NULL);
     RSCACHE_CHECK_EQ(loc->_consumed, sizeof(record));
     RSCACHE_CHECK_EQ(loc->contour_ground_type, 5);
-    RSCACHE_CHECK_EQ(loc->shapes_and_model_count, 1);
-    RSCACHE_CHECK_EQ(loc->lengths[0], 1);
-    RSCACHE_CHECK_EQ(loc->models[0][0], 35219);
+    RSCACHE_CHECK_EQ(loc->model_table.count, 1);
+    RSCACHE_CHECK_EQ(loc->model_table.lengths[0], 1);
+    RSCACHE_CHECK_EQ(loc->model_table.models[0][0], 35219);
 
     RSCache_Dat2ConfigLocFree(loc);
 }
@@ -61,11 +61,11 @@ test_loc_530_obelisk_model_list(void)
     RSCACHE_CHECK_EQ(loc->size_x, 2);
     RSCACHE_CHECK_EQ(loc->size_z, 2);
     RSCACHE_CHECK_EQ(loc->seq_id, 8510);
-    RSCACHE_CHECK_EQ(loc->shapes_and_model_count, 1);
-    RSCACHE_CHECK(loc->shapes == NULL);
-    RSCACHE_CHECK(loc->lengths != NULL);
-    RSCACHE_CHECK_EQ(loc->lengths[0], 1);
-    RSCACHE_CHECK_EQ(loc->models[0][0], 31686);
+    RSCACHE_CHECK_EQ(loc->model_table.count, 1);
+    RSCACHE_CHECK(loc->model_table.shapes == NULL);
+    RSCACHE_CHECK(loc->model_table.lengths != NULL);
+    RSCACHE_CHECK_EQ(loc->model_table.lengths[0], 1);
+    RSCACHE_CHECK_EQ(loc->model_table.models[0][0], 31686);
     RSCACHE_CHECK(loc->actions[0] && strcmp(loc->actions[0], "Infuse-pouch") == 0);
     RSCACHE_CHECK(loc->actions[1] && strcmp(loc->actions[1], "Renew-points") == 0);
 

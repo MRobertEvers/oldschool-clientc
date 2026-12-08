@@ -2026,6 +2026,31 @@ visit_npc(
 
 /* ------------------------------------------------------------------ loc --- */
 
+/* Both of a loc's model tables: the regular one and the low-detail one. */
+static bool
+loc_model_table_equal(
+    const struct RSCache_Dat2ConfigLocModelTable* lhs,
+    const struct RSCache_Dat2ConfigLocModelTable* rhs)
+{
+    if( lhs->count != rhs->count )
+        return false;
+    if( !!lhs->shapes != !!rhs->shapes )
+        return false;
+    for( int i = 0; i < lhs->count; i++ )
+    {
+        if( lhs->shapes && lhs->shapes[i] != rhs->shapes[i] )
+            return false;
+        if( lhs->lengths[i] != rhs->lengths[i] )
+            return false;
+        for( int j = 0; j < lhs->lengths[i]; j++ )
+        {
+            if( lhs->models[i][j] != rhs->models[i][j] )
+                return false;
+        }
+    }
+    return true;
+}
+
 static bool
 loc_equal(
     const struct RSCache_Dat2ConfigLoc* lhs,
@@ -2076,22 +2101,10 @@ loc_equal(
             return false;
     }
 
-    if( lhs->shapes_and_model_count != rhs->shapes_and_model_count )
+    if( !loc_model_table_equal(&lhs->model_table, &rhs->model_table) )
         return false;
-    if( !!lhs->shapes != !!rhs->shapes )
+    if( !loc_model_table_equal(&lhs->low_detail_model_table, &rhs->low_detail_model_table) )
         return false;
-    for( int i = 0; i < lhs->shapes_and_model_count; i++ )
-    {
-        if( lhs->shapes && lhs->shapes[i] != rhs->shapes[i] )
-            return false;
-        if( lhs->lengths[i] != rhs->lengths[i] )
-            return false;
-        for( int j = 0; j < lhs->lengths[i]; j++ )
-        {
-            if( lhs->models[i][j] != rhs->models[i][j] )
-                return false;
-        }
-    }
 
     for( int i = 0; i < 9; i++ )
     {

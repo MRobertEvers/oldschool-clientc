@@ -383,12 +383,15 @@ dump_loc(const char* cache_dir, const struct RSCache* selected_profile, int loc_
             &loc, (char*)data, size, RSCache_Dat2ConfigLocFlags(&profile));
         printf("  consumed %d/%d\n", loc._consumed, size);
         printf("  name=%s size=%dx%d\n", loc.name ? loc.name : "(null)", loc.size_x, loc.size_z);
-        printf("  entries=%d (shapes %s)\n", loc.shapes_and_model_count, loc.shapes ? "yes" : "no");
-        for( int e = 0; e < loc.shapes_and_model_count; e++ )
+        printf(
+            "  entries=%d (shapes %s)\n",
+            loc.model_table.count,
+            loc.model_table.shapes ? "yes" : "no");
+        for( int e = 0; e < loc.model_table.count; e++ )
         {
-            printf("    shape %3d:", loc.shapes ? loc.shapes[e] : -1);
-            for( int m = 0; m < loc.lengths[e]; m++ )
-                printf(" %d", loc.models[e][m]);
+            printf("    shape %3d:", loc.model_table.shapes ? loc.model_table.shapes[e] : -1);
+            for( int m = 0; m < loc.model_table.lengths[e]; m++ )
+                printf(" %d", loc.model_table.models[e][m]);
             printf("\n");
         }
         RSCache_Dat2ConfigLocFreeInplace(&loc);

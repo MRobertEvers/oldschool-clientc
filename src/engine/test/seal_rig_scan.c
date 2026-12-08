@@ -339,9 +339,10 @@ find_locs_for_model(struct RSCache_Dat2Disk* disk, struct RSCache const* profile
             profile, files->files[i], files->file_sizes[i]);
         if( !loc )
             continue;
-        for( int g = 0; g < loc->shapes_and_model_count && !hit; g++ )
-            for( int k = 0; k < (loc->lengths ? loc->lengths[g] : 0); k++ )
-                if( loc->models && loc->models[g] && loc->models[g][k] == model_id )
+        for( int g = 0; g < loc->model_table.count && !hit; g++ )
+            for( int k = 0; k < (loc->model_table.lengths ? loc->model_table.lengths[g] : 0); k++ )
+                if( loc->model_table.models && loc->model_table.models[g] &&
+                    loc->model_table.models[g][k] == model_id )
                 {
                     hit = 1;
                     break;

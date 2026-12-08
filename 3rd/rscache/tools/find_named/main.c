@@ -609,11 +609,14 @@ dump_loc(
     }
     printf("loc %d  \"%s\"\n", id, loc->name ? loc->name : "(null)");
     printf("  %-22s%d x %d\n", "width x length", loc->size_x, loc->size_z);
-    for( int i = 0; i < loc->shapes_and_model_count; i++ )
+    for( int i = 0; i < loc->model_table.count; i++ )
     {
-        printf("  %-22sshape %d:", "models", loc->shapes ? loc->shapes[i] : -1);
-        for( int j = 0; j < (loc->lengths ? loc->lengths[i] : 0); j++ )
-            printf(" %d", loc->models[i][j]);
+        printf(
+            "  %-22sshape %d:",
+            "models",
+            loc->model_table.shapes ? loc->model_table.shapes[i] : -1);
+        for( int j = 0; j < (loc->model_table.lengths ? loc->model_table.lengths[i] : 0); j++ )
+            printf(" %d", loc->model_table.models[i][j]);
         printf("\n");
     }
     /* The placement transform. A loc's model is drawn centred on its footprint
@@ -1347,9 +1350,11 @@ main(int argc, char** argv)
                     if( loc->name && strcasestr_ascii(loc->name, name) )
                     {
                         printf("loc %6d  \"%s\"  models", ids[i], loc->name);
-                        for( int s = 0; s < loc->shapes_and_model_count; s++ )
-                            for( int j = 0; j < (loc->lengths ? loc->lengths[s] : 0); j++ )
-                                printf(" %d", loc->models[s][j]);
+                        for( int s = 0; s < loc->model_table.count; s++ )
+                            for( int j = 0;
+                                 j < (loc->model_table.lengths ? loc->model_table.lengths[s] : 0);
+                                 j++ )
+                                printf(" %d", loc->model_table.models[s][j]);
                         printf("\n");
                     }
                     RSCache_Dat2ConfigLocFree(loc);

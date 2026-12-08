@@ -287,10 +287,10 @@ lc_export_loc(
      * slots, and the first is unnumbered. */
     int model_slot = 0;
     int truncated = 0;
-    for( int g = 0; g < loc->shapes_and_model_count; g++ )
+    for( int g = 0; g < loc->model_table.count; g++ )
     {
-        int shape = loc->shapes ? loc->shapes[g] : 10;
-        for( int m = 0; m < loc->lengths[g]; m++ )
+        int shape = loc->model_table.shapes ? loc->model_table.shapes[g] : 10;
+        for( int m = 0; m < loc->model_table.lengths[g]; m++ )
         {
             if( model_slot >= 5 )
             {
@@ -298,7 +298,7 @@ lc_export_loc(
                 continue;
             }
             char base[160];
-            if( lc_export_model(ctx, loc->models[g][m], shape, base, sizeof(base)) < 0 )
+            if( lc_export_model(ctx, loc->model_table.models[g][m], shape, base, sizeof(base)) < 0 )
                 continue;
             if( model_slot == 0 )
                 lc_str_addf(cfg, "model=%s\n", base);
@@ -315,7 +315,7 @@ lc_export_loc(
             src_loc_id,
             name,
             truncated);
-    if( loc->shapes_and_model_count > 0 && emitted_models == 0 )
+    if( loc->model_table.count > 0 && emitted_models == 0 )
     {
         /* The LostCity packer throws on a loc that names models and resolves
          * none, so a loc whose geometry all failed must not carry a model line

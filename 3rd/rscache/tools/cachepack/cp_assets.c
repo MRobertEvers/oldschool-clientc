@@ -552,15 +552,16 @@ cp_assets_name_models(struct CP_Ctx* ctx)
             if( !loc )
                 continue;
             const char* base = cp_name_ensure(ctx, CP_TYPE_LOC, id);
-            for( int s = 0; s < loc->shapes_and_model_count; s++ )
+            for( int s = 0; s < loc->model_table.count; s++ )
             {
                 /* `shapes == NULL` is opcode 5's shapeless list — the models apply
                  * to whatever shape the map asks for, so there is no suffix. */
                 const char* suffix = "";
-                if( loc->shapes && loc->shapes[s] >= 0 && loc->shapes[s] < 23 )
-                    suffix = LOC_SHAPE_SUFFIX[loc->shapes[s]];
-                for( int m = 0; m < loc->lengths[s]; m++ )
-                    name_model(ctx, loc->models[s][m], "loc", base, suffix);
+                if( loc->model_table.shapes && loc->model_table.shapes[s] >= 0 &&
+                    loc->model_table.shapes[s] < 23 )
+                    suffix = LOC_SHAPE_SUFFIX[loc->model_table.shapes[s]];
+                for( int m = 0; m < loc->model_table.lengths[s]; m++ )
+                    name_model(ctx, loc->model_table.models[s][m], "loc", base, suffix);
             }
             RSCache_Dat2ConfigLocFree(loc);
         }

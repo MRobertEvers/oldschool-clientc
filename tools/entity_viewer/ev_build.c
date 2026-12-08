@@ -715,23 +715,23 @@ loc_shape_model_ids(
 
     assert(loc);
     assert(out);
-    if( !loc->models || loc->shapes_and_model_count <= 0 || !loc->lengths )
+    if( !loc->model_table.models || loc->model_table.count <= 0 || !loc->model_table.lengths )
         return 0;
 
-    if( !loc->shapes )
+    if( !loc->model_table.shapes )
     {
-        int n = loc->lengths[0];
+        int n = loc->model_table.lengths[0];
         for( int i = 0; i < n && count < out_cap; i++ )
-            out[count++] = loc->models[0][i];
+            out[count++] = loc->model_table.models[0][i];
         return count;
     }
 
-    for( int g = 0; g < loc->shapes_and_model_count; g++ )
+    for( int g = 0; g < loc->model_table.count; g++ )
     {
-        if( shape >= 0 && loc->shapes[g] != shape )
+        if( shape >= 0 && loc->model_table.shapes[g] != shape )
             continue;
-        for( int i = 0; i < loc->lengths[g] && count < out_cap; i++ )
-            out[count++] = loc->models[g][i];
+        for( int i = 0; i < loc->model_table.lengths[g] && count < out_cap; i++ )
+            out[count++] = loc->model_table.models[g][i];
         /* -1 takes the first group only; a named shape takes every group that
          * carries it, which is what scenery_load_model does. */
         if( shape < 0 )

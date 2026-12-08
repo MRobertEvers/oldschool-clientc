@@ -1590,22 +1590,22 @@ handle_loc_json(int fd, int loc_id)
      * page has no way to caveat.
      */
     str_add(&s, ",\"shapes\":[");
-    for( int g = 0; g < loc->shapes_and_model_count; g++ )
+    for( int g = 0; g < loc->model_table.count; g++ )
     {
-        int shape = loc->shapes ? loc->shapes[g] : -1;
-        int count = loc->lengths ? loc->lengths[g] : 0;
+        int shape = loc->model_table.shapes ? loc->model_table.shapes[g] : -1;
+        int count = loc->model_table.lengths ? loc->model_table.lengths[g] : 0;
         str_add(&s, g ? ",{" : "{");
         str_add(&s, "\"shape\":%d,\"label\":", shape);
         str_add_json(&s, shape >= 0 ? loc_shape_label(shape) : "single model");
         str_add(&s, ",\"models\":[");
-        for( int m = 0; m < count && loc->models; m++ )
-            str_add(&s, m ? ",%d" : "%d", loc->models[g][m]);
+        for( int m = 0; m < count && loc->model_table.models; m++ )
+            str_add(&s, m ? ",%d" : "%d", loc->model_table.models[g][m]);
         str_add(&s, "]}");
 
         /* The single-model form has one group by definition; a record claiming
          * more of them without a shape list would have every group answer to
          * the same -1 and the picker would show duplicates. */
-        if( !loc->shapes )
+        if( !loc->model_table.shapes )
             break;
     }
     str_add(&s, "]");
