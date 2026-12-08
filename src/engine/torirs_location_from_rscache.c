@@ -71,6 +71,29 @@ torirs_location_copy_shapes_models(
     }
 }
 
+/* The record's low-detail table, if it states one (see ToriRS_Location's
+ * low_detail). Copied whole so the client can pick it under low memory. */
+static void
+torirs_location_copy_low_detail(
+    struct ToriRS_Location* dst,
+    const struct RSCache_Dat2ConfigLoc* src)
+{
+    const struct RSCache_Dat2ConfigLocModelTable* table = RSCache_Dat2ConfigLocLowDetailTable(src);
+
+    if( !table )
+        return;
+    assert(table->count > 0);
+    assert(table->models);
+    assert(table->lengths);
+    dst->low_detail.count = table->count;
+    dst->low_detail.shapes = table->shapes ? torirs_dup_int_array(table->shapes, table->count) : NULL;
+    dst->low_detail.lengths = torirs_dup_int_array(table->lengths, table->count);
+    dst->low_detail.models = ToriMem_Calloc(ToriMem_Assets(), (size_t)table->count, sizeof(int*));
+    assert(dst->low_detail.models);
+    for( int i = 0; i < table->count; i++ )
+        dst->low_detail.models[i] = torirs_dup_int_array(table->models[i], table->lengths[i]);
+}
+
 
 /*
  * The record's params (opcode 249), carried whole for CS2's `lc_param`.
@@ -141,6 +164,7 @@ ToriRS_LocationFromRSCacheDat2(
     if( src->actions )
         torirs_copy_menu_actions(loc->actions, src->actions);
     torirs_location_copy_shapes_models(loc, src);
+    torirs_location_copy_low_detail(loc, src);
 
     /* LocType.active (Client-TS LocType.ts:248-256): the decoder already
      * derives it when opcode 19 is absent. A non-active loc gets its scene

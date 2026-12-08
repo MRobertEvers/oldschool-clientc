@@ -73,6 +73,57 @@ torirs_location_free_models(struct ToriRS_Location* loc)
     loc->models = NULL;
 }
 
+static void
+torirs_location_models_free(struct ToriRS_LocationModels* table)
+{
+    assert(table);
+    if( table->models )
+    {
+        for( int i = 0; i < table->count; i++ )
+            ToriMem_Free(ToriMem_Assets(), table->models[i]);
+        ToriMem_Free(ToriMem_Assets(), table->models);
+    }
+    ToriMem_Free(ToriMem_Assets(), table->shapes);
+    ToriMem_Free(ToriMem_Assets(), table->lengths);
+    memset(table, 0, sizeof(*table));
+}
+
+static size_t
+torirs_location_models_table_sizeof(const struct ToriRS_LocationModels* table)
+{
+    size_t bytes = 0;
+
+    assert(table);
+    if( table->shapes )
+        bytes += (size_t)table->count * sizeof(*table->shapes);
+    if( table->lengths )
+        bytes += (size_t)table->count * sizeof(*table->lengths);
+    if( table->models )
+    {
+        bytes += (size_t)table->count * sizeof(*table->models);
+        for( int i = 0; i < table->count; i++ )
+            bytes += (size_t)table->lengths[i] * sizeof(**table->models);
+    }
+    return bytes;
+}
+
+struct ToriRS_LocationModels
+ToriRS_LocationModelTable(
+    const struct ToriRS_Location* loc,
+    int low_detail)
+{
+    struct ToriRS_LocationModels table;
+
+    assert(loc);
+    if( low_detail && loc->low_detail.count > 0 )
+        return loc->low_detail;
+    table.shapes = loc->shapes;
+    table.models = loc->models;
+    table.lengths = loc->lengths;
+    table.count = loc->shapes_and_model_count;
+    return table;
+}
+
 static size_t
 torirs_location_models_sizeof(const struct ToriRS_Location* loc)
 {
@@ -95,6 +146,7 @@ ToriRS_LocationSizeOf(const struct ToriRS_Location* loc)
     if( loc->shapes )
         bytes += (size_t)loc->shapes_and_model_count * sizeof(*loc->shapes);
     bytes += torirs_location_models_sizeof(loc);
+    bytes += torirs_location_models_table_sizeof(&loc->low_detail);
     if( loc->lengths )
         bytes += (size_t)loc->shapes_and_model_count * sizeof(*loc->lengths);
     if( loc->recolors_from )
@@ -118,6 +170,7 @@ ToriRS_LocationFree(struct ToriRS_Location* loc)
     ToriMem_Free(ToriMem_Assets(), loc->shapes);
     torirs_location_free_models(loc);
     ToriMem_Free(ToriMem_Assets(), loc->lengths);
+    torirs_location_models_free(&loc->low_detail);
     ToriMem_Free(ToriMem_Assets(), loc->recolors_from);
     ToriMem_Free(ToriMem_Assets(), loc->recolors_to);
     ToriMem_Free(ToriMem_Assets(), loc->retextures_from);

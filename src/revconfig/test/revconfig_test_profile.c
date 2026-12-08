@@ -399,6 +399,7 @@ test_profile(void)
             "ground_decor_keep=active,forcedecor\n"
             "floor_high_detail=skip\n"
             "loc_high_detail=skip\n"
+            "loc_low_detail_models=1\n"
             "build_level=current\n"
             "full_build_squares=33_71,33_72\n"
             "loc_change_other_level=ignore\n"
@@ -422,6 +423,7 @@ test_profile(void)
             "lowmem ground_decor_keep");
         TEST_ASSERT(profile.lowmem.floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP, "lowmem floor_high_detail");
         TEST_ASSERT(profile.lowmem.loc_high_detail_skip == 1, "lowmem loc_high_detail");
+        TEST_ASSERT(profile.lowmem.loc_low_detail_models == 1, "lowmem loc_low_detail_models");
         TEST_ASSERT(profile.lowmem.build_current_level == 1, "lowmem build_level");
         TEST_ASSERT(profile.lowmem.full_build_square_count == 2, "lowmem full_build_squares count");
         TEST_ASSERT(profile.lowmem.full_build_squares[1] == ((33 << 8) | 72), "lowmem full_build_squares entry");
@@ -513,6 +515,7 @@ test_profile(void)
                 TEST_ASSERT(row->sound == 1 && row->music == 1 && row->stereo == 0, "OSRS: sound, mono");
                 TEST_ASSERT(row->crowd_idle_anim == 1, "OSRS: idle crowd still animates");
             }
+            TEST_ASSERT(row->loc_low_detail_models == 1, "every era: a later loc model table is the low-detail one");
         }
     }
 }

@@ -22,6 +22,8 @@ decode_loc(
     char* data,
     int data_size,
     int flags);
+static void
+loc_free_later_model_tables(struct RSCache_Dat2ConfigLoc* loc);
 
 /* Empirical (TORIRS_LOC_SCAN exact-consumption over the jan2026 OSRS cache,
  * 60601/60601 files): OSRS >= 220 payload shapes apply, model ids stay plain
@@ -149,6 +151,7 @@ RSCache_Dat2ConfigLocFreeInplace(struct RSCache_Dat2ConfigLoc* loc)
     }
 
     RSCACHE_FREE(loc->lengths);
+    loc_free_later_model_tables(loc);
 
     RSCACHE_FREE(loc->recolors_from);
     RSCACHE_FREE(loc->recolors_to);
@@ -180,6 +183,15 @@ RSCache_Dat2ConfigLocDecodeInplace(
     int flags)
 {
     decode_loc(loc, data, data_size, flags);
+}
+
+const struct RSCache_Dat2ConfigLocModelTable*
+RSCache_Dat2ConfigLocLowDetailTable(const struct RSCache_Dat2ConfigLoc* loc)
+{
+    assert(loc);
+    if( loc->later_model_table_count <= 0 )
+        return NULL;
+    return &loc->later_model_tables[loc->later_model_table_count - 1];
 }
 
 void
@@ -395,6 +407,47 @@ RSCache_Dat2ConfigLocEncodeFlags(
                     p4(&buffer, loc->models[0][i]);
                 else
                     LOC_WRITE_MODEL_ID(&buffer, flags, loc->models[0][i]);
+            }
+        }
+    }
+
+    /* The later (low-detail) tables, after the first and in the order read,
+     * so a decode of what this writes keeps the same first table. Each goes
+     * back under the opcode it came in on, whose id width it was read at. */
+    for( int t = 0; t < loc->later_model_table_count; t++ )
+    {
+        const struct RSCache_Dat2ConfigLocModelTable* table = &loc->later_model_tables[t];
+        bool table_int_ids = table->opcode == 6 || table->opcode == 7;
+        bool table_shaped = table->opcode == 1 || table->opcode == 6;
+
+        p1(&buffer, table->opcode);
+        if( table_shaped )
+        {
+            assert(table->shapes);
+            assert(table->count <= 0xFF);
+            p1(&buffer, table->count);
+            for( int i = 0; i < table->count; i++ )
+            {
+                assert(table->lengths[i] == 1);
+                if( table_int_ids )
+                    p4(&buffer, table->models[i][0]);
+                else
+                    LOC_WRITE_MODEL_ID(&buffer, flags, table->models[i][0]);
+                p1(&buffer, table->shapes[i]);
+            }
+        }
+        else
+        {
+            assert(!table->shapes);
+            assert(table->count == 1);
+            assert(table->lengths[0] <= 0xFF);
+            p1(&buffer, table->lengths[0]);
+            for( int i = 0; i < table->lengths[0]; i++ )
+            {
+                if( table_int_ids )
+                    p4(&buffer, table->models[0][i]);
+                else
+                    LOC_WRITE_MODEL_ID(&buffer, flags, table->models[0][i]);
             }
         }
     }
@@ -785,13 +838,12 @@ RSCache_Dat2ConfigLocEncode(
  * Drop any shape/model table a previous opcode in THIS record already
  * installed.
  *
- * Opcodes 1, 5, 6, 7 and the RS2 nested form each write loc->shapes,
- * loc->models and loc->lengths outright. A record carrying two of them --
- * which rev-237+ caches do, pairing a legacy table with its int-model-id
- * sibling -- had the second overwrite the first's arrays in place, so every
- * decode of that record leaked one whole table. Releasing first leaves the
- * decoded result identical (the later opcode won before and still wins) and
- * costs nothing on the single-opcode records, where all three are NULL.
+ * The RS2 nested form writes loc->shapes, loc->models and loc->lengths
+ * outright, and so do opcodes 1, 5, 6 and 7 when they install the first
+ * table. (A later 1/5/6/7 table no longer replaces it: it is the low-detail
+ * table and goes to later_model_tables; see loc_model_table_held.)
+ * Releasing first keeps a replaced table from leaking, and costs nothing
+ * when all three are NULL.
  */
 static void
 loc_release_model_table(struct RSCache_Dat2ConfigLoc* loc)
@@ -811,17 +863,21 @@ loc_release_model_table(struct RSCache_Dat2ConfigLoc* loc)
 }
 
 /*
- * A record may carry a second model table after the first: the low-detail
- * models. Both clients keep the first and skip the later one, unless they run
- * in low memory:
- *   2004 LocType.decode, opcodes 1 and 5:
- *       if( models == null || lowMemory ) read; else skip
- *   OSRS 242 class406 opcodes 6 and 7 (deob class406.java:536,562):
+ * A record may state a model table (opcode 1, 5, 6 or 7) more than once. The
+ * client keeps the FIRST one unless it runs in low memory, where each later
+ * one replaces it:
+ *   OSRS 239 deob class397 opcodes 6 and 7 (class397.java:430,446):
+ *       if( var4 != null && !field4938 ) skip; else read
+ *       field4938 is client.field913 (Statics.method5943)
+ *   OSRS 242 deob class406 opcodes 6 and 7 (class406.java:536,562):
  *       if( var4 == null || field4985 ) read; else skip
- * (field4985 is client.field1101, set through Statics.method5294.) We draw
- * high detail, so a later table is consumed and dropped. Keeping the last
- * one instead drew the Seers' Village roofkit (25913) with its low-detail
- * models 27349..27374: 47-byte flat black placeholders, so no roofs.
+ *       field4985 is client.field1101 (Statics.method5294)
+ * So the later table is the low-detail one. The record keeps every table:
+ * the first in shapes/models/lengths, the rest in later_model_tables, in
+ * stream order. Which one a scene draws is the client's low-memory rule
+ * (RSCache_Dat2ConfigLocLowDetailTable). Seers' Village shows the
+ * difference: its roofkit (25913) lists the slate roofs 15211..15228 first
+ * and the flat placeholders 27349..27374 second.
  */
 static bool
 loc_model_table_held(const struct RSCache_Dat2ConfigLoc* loc)
@@ -829,24 +885,82 @@ loc_model_table_held(const struct RSCache_Dat2ConfigLoc* loc)
     return loc->models != NULL;
 }
 
-/* Consume one opcode-1/5/6/7 model table the client does not keep. */
+/* Read one opcode-1/5/6/7 table that follows the held one onto the end of
+ * later_model_tables. `count` (> 0) has been read. */
 static void
-loc_skip_model_table(
+loc_read_later_model_table(
+    struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
+    int opcode,
     int count,
     bool shaped,
     bool int_ids,
     unsigned flags)
 {
-    for( int i = 0; i < count; i++ )
+    struct RSCache_Dat2ConfigLocModelTable* table;
+
+    assert(count > 0);
+    loc->later_model_tables = (struct RSCache_Dat2ConfigLocModelTable*)RSCACHE_REALLOC(
+        loc->later_model_tables,
+        (size_t)(loc->later_model_table_count + 1) * sizeof(*loc->later_model_tables));
+    assert(loc->later_model_tables);
+    table = &loc->later_model_tables[loc->later_model_table_count++];
+    memset(table, 0, sizeof(*table));
+    table->opcode = opcode;
+
+    if( shaped )
     {
-        if( int_ids )
-            (void)g4(buffer);
-        else
-            (void)LOC_READ_MODEL_ID(buffer, flags);
-        if( shaped )
-            (void)g1(buffer);
+        /* One (model, shape) pair per entry, as opcodes 1 and 6 install it. */
+        table->count = count;
+        table->shapes = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
+        table->models = (int**)RSCACHE_MALLOC((size_t)count * sizeof(int*));
+        table->lengths = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
+        assert(table->shapes);
+        assert(table->models);
+        assert(table->lengths);
+        for( int i = 0; i < count; i++ )
+        {
+            table->models[i] = (int*)RSCACHE_MALLOC(sizeof(int));
+            assert(table->models[i]);
+            table->models[i][0] = int_ids ? g4(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+            table->shapes[i] = g1(buffer);
+            table->lengths[i] = 1;
+        }
     }
+    else
+    {
+        /* One flat list, as opcodes 5 and 7 install it: no shapes. */
+        table->count = 1;
+        table->models = (int**)RSCACHE_MALLOC(sizeof(int*));
+        table->lengths = (int*)RSCACHE_MALLOC(sizeof(int));
+        assert(table->models);
+        assert(table->lengths);
+        table->models[0] = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
+        assert(table->models[0]);
+        table->lengths[0] = count;
+        for( int i = 0; i < count; i++ )
+            table->models[0][i] = int_ids ? g4(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+    }
+}
+
+static void
+loc_free_later_model_tables(struct RSCache_Dat2ConfigLoc* loc)
+{
+    for( int t = 0; t < loc->later_model_table_count; t++ )
+    {
+        struct RSCache_Dat2ConfigLocModelTable* table = &loc->later_model_tables[t];
+        if( table->models )
+        {
+            for( int i = 0; i < table->count; i++ )
+                RSCACHE_FREE(table->models[i]);
+            RSCACHE_FREE(table->models);
+        }
+        RSCACHE_FREE(table->shapes);
+        RSCACHE_FREE(table->lengths);
+    }
+    RSCACHE_FREE(loc->later_model_tables);
+    loc->later_model_tables = NULL;
+    loc->later_model_table_count = 0;
 }
 
 static bool
@@ -1066,7 +1180,7 @@ RSCache_Dat2ConfigLocDecodeOp(
 
             if( loc_model_table_held(loc) )
             {
-                loc_skip_model_table(buffer, count, true, false, flags);
+                loc_read_later_model_table(loc, buffer, 1, count, true, false, flags);
                 break;
             }
 
@@ -1131,7 +1245,7 @@ RSCache_Dat2ConfigLocDecodeOp(
 
             if( loc_model_table_held(loc) )
             {
-                loc_skip_model_table(buffer, count, false, false, flags);
+                loc_read_later_model_table(loc, buffer, 5, count, false, false, flags);
                 break;
             }
 
@@ -1168,7 +1282,7 @@ RSCache_Dat2ConfigLocDecodeOp(
 
             if( loc_model_table_held(loc) )
             {
-                loc_skip_model_table(buffer, count, true, true, flags);
+                loc_read_later_model_table(loc, buffer, 6, count, true, true, flags);
                 break;
             }
 
@@ -1206,7 +1320,7 @@ RSCache_Dat2ConfigLocDecodeOp(
 
             if( loc_model_table_held(loc) )
             {
-                loc_skip_model_table(buffer, count, false, true, flags);
+                loc_read_later_model_table(loc, buffer, 7, count, false, true, flags);
                 break;
             }
 
@@ -1886,6 +2000,13 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
     /* Opcode 1/5/6/7 carry one model list per shape; worst case g4 per id, plus a
      * shape byte and per-list count. */
     need += (uint32_t)loc->shapes_and_model_count * 8u + 4u;
+    for( i = 0; i < loc->later_model_table_count; i++ )
+    {
+        const struct RSCache_Dat2ConfigLocModelTable* table = &loc->later_model_tables[i];
+        need += 3u + (uint32_t)table->count * 2u;
+        for( int j = 0; j < table->count; j++ )
+            need += (uint32_t)table->lengths[j] * 5u;
+    }
     if( loc->lengths )
     {
         for( i = 0; i < loc->shapes_and_model_count; i++ )

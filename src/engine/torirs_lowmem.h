@@ -92,6 +92,13 @@ struct ToriRS_LowMem
     uint8_t floor_high_detail; /* enum ToriRS_LowMemHighDetailFloor */
     /** A loc on a 0x10 tile is not placed (ClientBuild.addLoc 480). */
     uint8_t loc_high_detail_skip;
+    /** A loc is drawn with its low-detail model table, the last one its
+     *  record states, where it states more than one (ToriRS_Location's
+     *  low_detail). The client keeps a record's first table and, in low
+     *  memory, lets each later one replace it: deob class393 438/454
+     *  `var4 != null && !field4926` skips it (RuneLite 1.12.33; rev 242
+     *  class406 536/562 the same). */
+    uint8_t loc_low_detail_models;
     /** Only the player's level is built: a tile whose VisBelow draw level is
      *  not it has no floor and no locs (ClientBuild.addLoc 480, finishBuild
      *  885), the scene starts at that level (World.fillBaseLevel), and a

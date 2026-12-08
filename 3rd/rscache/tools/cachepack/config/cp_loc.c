@@ -106,6 +106,10 @@ const struct CP_KeySpec cp_loc_keys[] = {
     { "desc", 0, NULL, NULL },
     { "shape", CP_KEY_INDEXED, NULL, NULL },
     { "models", CP_KEY_LIST, NULL, NULL },
+    /* The low-detail table: a later opcode 1/5/6/7 (see
+     * RSCache_Dat2ConfigLoc's later_model_tables), in the same two forms. */
+    { "ldshape", CP_KEY_INDEXED, NULL, NULL },
+    { "ldmodels", CP_KEY_LIST, NULL, NULL },
     { "width", 0, NULL, NULL },
     { "length", 0, NULL, NULL },
     { "blockwalk", 0, NULL, NULL },
@@ -275,6 +279,47 @@ emit_models(
     }
 }
 
+/*
+ * The low-detail table (the record's later model table): `ldshapeN=` lines for
+ * opcode 1 / 6, one `ldmodels=` line for 5 / 7. The text holds one; no cache
+ * states more (cache.osrs243: 202 records with one, none with two).
+ */
+static void
+emit_low_detail_models(
+    const struct RSCache_Dat2ConfigLoc* entry,
+    struct CP_Lines* out)
+{
+    const struct RSCache_Dat2ConfigLocModelTable* table;
+
+    assert(entry->later_model_table_count <= 1 && "the text holds one low-detail table");
+    if( entry->later_model_table_count == 0 )
+    {
+        cp_lines_add_default(out, "ldshape");
+        cp_lines_add_default(out, "ldmodels");
+        return;
+    }
+    table = &entry->later_model_tables[0];
+    if( !table->shapes )
+        cp_lines_add_default(out, "ldshape");
+    for( int s = 0; s < table->count; s++ )
+    {
+        char buf[4096];
+        int w = 0;
+        buf[0] = '\0';
+        for( int m = 0; m < table->lengths[s]; m++ )
+        {
+            w += snprintf(buf + w, sizeof(buf) - (size_t)w, m ? ",%d" : "%d", table->models[s][m]);
+            assert(w < (int)sizeof(buf) - 12);
+        }
+        if( table->shapes )
+            cp_lines_addf(out, "ldshape%d=%d,%s", s + 1, table->shapes[s], buf);
+        else
+            cp_lines_addf(out, "ldmodels=%s", buf);
+    }
+    if( table->shapes )
+        cp_lines_add_default(out, "ldmodels");
+}
+
 static void
 emit_loc(
     struct CP_Ctx* ctx,
@@ -295,6 +340,7 @@ emit_loc(
         cp_lines_add_default(out, "desc");
 
     emit_models(entry, out);
+    emit_low_detail_models(entry, out);
 
     emit_int(out, "width", LOC_HAS(SIZE_X), entry->size_x);
     emit_int(out, "length", LOC_HAS(SIZE_Z), entry->size_z);
@@ -662,6 +708,9 @@ cp_pack_loc(
 
     struct ShapeList shapes = { 0 };
     struct CP_IntList flat_models = { 0 };
+    struct ShapeList ld_shapes = { 0 };
+    struct CP_IntList ld_flat_models = { 0 };
+    struct RSCache_Dat2ConfigLocModelTable ld_table = { 0 };
     struct CP_IntList transforms = { 0 };
     int contour_type = -1;
     struct CP_IntList sounds = { 0 };
@@ -729,6 +778,48 @@ cp_pack_loc(
                         ok = cp_parse_int(parts[f], &models[model_count++]);
                     if( ok )
                         ok = shapes_set(&shapes, index, shape, models, model_count);
+                }
+            }
+        }
+        else if( (index = cp_indexed_key(key, "ldshape")) >= 0 )
+        {
+            char big[8192];
+            char* parts[256];
+            if( strlen(value) >= sizeof(big) )
+                ok = 0;
+            else
+            {
+                int n = cp_split(value, big, parts, 256);
+                int shape = 0;
+                int models[255];
+                int model_count = 0;
+                ok = n == 2 && cp_parse_int(parts[0], &shape);
+                for( int f = 1; f < n && ok; f++ )
+                    ok = cp_parse_int(parts[f], &models[model_count++]);
+                if( ok )
+                    ok = shapes_set(&ld_shapes, index, shape, models, model_count);
+            }
+        }
+        else if( strcmp(key, "ldshape") == 0 )
+            ok = cp_value_is_default(value);
+        else if( strcmp(key, "ldmodels") == 0 )
+        {
+            if( !cp_value_is_default(value) )
+            {
+                char big[8192];
+                char* parts[256];
+                if( strlen(value) >= sizeof(big) )
+                    ok = 0;
+                else
+                {
+                    int n = cp_split(value, big, parts, 256);
+                    ok = n >= 1;
+                    for( int f = 0; f < n && ok; f++ )
+                    {
+                        int model = 0;
+                        ok = cp_parse_int(parts[f], &model);
+                        cp_intlist_push(&ld_flat_models, model);
+                    }
                 }
             }
         }
@@ -1291,6 +1382,46 @@ cp_pack_loc(
         entry->lengths = shapes.lengths;
         entry->shapes_and_model_count = shapes.count;
     }
+    if( ld_shapes.count && ld_flat_models.count )
+    {
+        fprintf(stderr, "cachepack: loc [%s]: ldshapeN and ldmodels are two forms of the one "
+                        "low-detail table -- state one\n",
+                config->debugname);
+        goto done;
+    }
+    if( ld_shapes.count || ld_flat_models.count )
+    {
+        /* Written after the first table, under the form this profile's
+         * decoder reads it in (6 / 7 from rev 237, else 1 / 5). */
+        bool int_ids = (loc_flags(ctx) & RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS) != 0;
+        if( !entry->models )
+        {
+            fprintf(stderr, "cachepack: loc [%s]: a low-detail table (ldshapeN / ldmodels) "
+                            "follows the first model table -- state shapeN or models too\n",
+                    config->debugname);
+            goto done;
+        }
+        if( ld_shapes.count )
+        {
+            for( int i = 0; i < ld_shapes.count; i++ )
+                assert(ld_shapes.lengths[i] == 1);
+            ld_table.opcode = int_ids ? 6 : 1;
+            ld_table.shapes = ld_shapes.shapes;
+            ld_table.models = ld_shapes.models;
+            ld_table.lengths = ld_shapes.lengths;
+            ld_table.count = ld_shapes.count;
+        }
+        else
+        {
+            ld_table.opcode = int_ids ? 7 : 5;
+            ld_table.shapes = NULL;
+            ld_table.models = &ld_flat_models.items;
+            ld_table.lengths = &ld_flat_models.count;
+            ld_table.count = 1;
+        }
+        entry->later_model_tables = &ld_table;
+        entry->later_model_table_count = 1;
+    }
     if( LOC_HAS(MULTI) || LOC_HAS(MULTI_DEFAULT) )
     {
         /* The default already sits last, where the decoder parks it. */
@@ -1321,6 +1452,8 @@ done:
     entry->models = NULL;
     entry->lengths = NULL;
     entry->shapes_and_model_count = 0;
+    entry->later_model_tables = NULL;
+    entry->later_model_table_count = 0;
     entry->transforms = NULL;
     entry->ambient_sound_ids = NULL;
     entry->campaign_ids = NULL;
@@ -1331,6 +1464,8 @@ done:
     RSCache_Dat2ConfigLocFree(entry);
     shapes_free(&shapes);
     cp_intlist_free(&flat_models);
+    shapes_free(&ld_shapes);
+    cp_intlist_free(&ld_flat_models);
     cp_intlist_free(&transforms);
     cp_intlist_free(&sounds);
     cp_intlist_free(&campaigns);

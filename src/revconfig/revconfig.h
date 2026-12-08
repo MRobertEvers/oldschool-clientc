@@ -338,6 +338,7 @@ enum RevConfigFieldKind
     RCFIELD_LOWMEM_GROUND_DECOR_KEEP,
     RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL,
     RCFIELD_LOWMEM_LOC_HIGH_DETAIL,
+    RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS,
     RCFIELD_LOWMEM_BUILD_LEVEL,
     RCFIELD_LOWMEM_FULL_BUILD_SQUARES,
     RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL,
@@ -1900,6 +1901,7 @@ struct RevConfigMemoryItem
  *                       blockwalk, hidden_overlay
  *   floor_high_detail   "keep" | "skip" | "skip_unless_bridge"
  *   loc_high_detail     "keep" | "skip"
+ *   loc_low_detail_models 0 | 1    a loc's later model table replaces its first
  *   build_level         "all" | "current"
  *   full_build_squares  "none", or a comma list of <x>_<z> map squares
  *   loc_change_other_level "apply" | "ignore"
@@ -1945,6 +1947,7 @@ struct RevConfigLowmemItem
     int ground_decor_keep; /* REVCONFIG_LOWMEM_DECOR_* */
     int floor_high_detail; /* enum RevConfigLowmemFloor */
     int loc_high_detail_skip;
+    int loc_low_detail_models;
     int build_current_level;
     int full_build_square_count;
     uint16_t full_build_squares[REVCONFIG_LOWMEM_FULL_BUILD_SQUARES_MAX]; /* (x << 8) | z */
@@ -1966,6 +1969,7 @@ struct RevConfigLowmemItem
     uint8_t has_ground_decor_keep;
     uint8_t has_floor_high_detail;
     uint8_t has_loc_high_detail;
+    uint8_t has_loc_low_detail_models;
     uint8_t has_build_level;
     uint8_t has_full_build_squares;
     uint8_t has_loc_change_other_level;

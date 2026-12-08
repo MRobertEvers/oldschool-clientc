@@ -377,6 +377,11 @@ profile_merge_lowmem(
         dst->loc_high_detail_skip = src->loc_high_detail_skip;
         dst->has_loc_high_detail = 1;
     }
+    if( src->has_loc_low_detail_models )
+    {
+        dst->loc_low_detail_models = src->loc_low_detail_models;
+        dst->has_loc_low_detail_models = 1;
+    }
     if( src->has_build_level )
     {
         dst->build_current_level = src->build_current_level;
@@ -471,6 +476,8 @@ RevConfigProfile_RequireLowmem(
         missing[count++] = "floor_high_detail";
     if( !lowmem->has_loc_high_detail )
         missing[count++] = "loc_high_detail";
+    if( !lowmem->has_loc_low_detail_models )
+        missing[count++] = "loc_low_detail_models";
     if( !lowmem->has_build_level )
         missing[count++] = "build_level";
     if( !lowmem->has_loc_change_other_level )

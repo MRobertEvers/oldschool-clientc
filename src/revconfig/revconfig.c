@@ -1046,6 +1046,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL";
     case RCFIELD_LOWMEM_LOC_HIGH_DETAIL:
         return "RCFIELD_LOWMEM_LOC_HIGH_DETAIL";
+    case RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS:
+        return "RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS";
     case RCFIELD_LOWMEM_BUILD_LEVEL:
         return "RCFIELD_LOWMEM_BUILD_LEVEL";
     case RCFIELD_LOWMEM_FULL_BUILD_SQUARES:
@@ -2461,6 +2463,12 @@ revconfig_item_apply_lowmem_field(
             lowmem->has_loc_high_detail = 1;
         }
     }
+    else if( kind == RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS )
+        lowmem_parse_bool(
+            "loc_low_detail_models",
+            value,
+            &lowmem->loc_low_detail_models,
+            &lowmem->has_loc_low_detail_models);
     else if( kind == RCFIELD_LOWMEM_BUILD_LEVEL )
     {
         if( lowmem_parse_word("build_level", value, k_build_level, &n) )

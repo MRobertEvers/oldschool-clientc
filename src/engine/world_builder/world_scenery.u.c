@@ -864,8 +864,12 @@ scenery_build_loc_model(
 {
     int model_ids[10] = { 0 };
     int models_count = 0;
+    /* The low-memory mode draws a loc's low-detail table where it has one
+     * (ToriRS_LowMem::loc_low_detail_models). */
+    struct ToriRS_LocationModels const table =
+        ToriRS_LocationModelTable(config_loc, builder->lowmem.loc_low_detail_models);
 
-    if( !config_loc->shapes )
+    if( !table.shapes )
     {
         /*
          * A loc whose models carry no shape list is a CENTREPIECE model and
@@ -887,24 +891,24 @@ scenery_build_loc_model(
                     shape_select);
             return NULL;
         }
-        int count = config_loc->lengths ? config_loc->lengths[0] : 0;
+        int count = table.lengths ? table.lengths[0] : 0;
         for( int i = 0; i < count && models_count < 10; i++ )
         {
-            int model_id = config_loc->models[0][i];
+            int model_id = table.models[0][i];
             model_ids[models_count++] = model_id;
         }
     }
     else
     {
         bool found = false;
-        for( int i = 0; i < config_loc->shapes_and_model_count; i++ )
+        for( int i = 0; i < table.count; i++ )
         {
-            if( config_loc->shapes[i] != shape_select )
+            if( table.shapes[i] != shape_select )
                 continue;
-            int count_inner = config_loc->lengths[i];
+            int count_inner = table.lengths[i];
             for( int j = 0; j < count_inner && models_count < 10; j++ )
             {
-                int model_id = config_loc->models[i][j];
+                int model_id = table.models[i][j];
 
                 model_ids[models_count++] = model_id;
                 found = true;
@@ -919,7 +923,7 @@ scenery_build_loc_model(
                     "  scenery_load_model: loc %d shape %d NOT in config (groups=%d)\n",
                     builder->scenery_base_loc_id,
                     shape_select,
-                    config_loc->shapes_and_model_count);
+                    table.count);
             return NULL;
         }
     }
@@ -932,7 +936,7 @@ scenery_build_loc_model(
                 "  scenery_load_model: loc %d shape %d NO MODEL IDS (shapes=%s)\n",
                 builder->scenery_base_loc_id,
                 shape_select,
-                config_loc->shapes ? "yes" : "no");
+                table.shapes ? "yes" : "no");
         return NULL;
     }
 

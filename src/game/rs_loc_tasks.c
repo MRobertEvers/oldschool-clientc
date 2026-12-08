@@ -155,6 +155,16 @@ loc_change_want_models(struct Task_LocChangeContinuation* self)
                 (void)Assets_Await(
                     assets, AssetKey_Make(ASSET_KIND_MODEL, cfg->models[i][j], 0),
                     &self->cont.join);
+    /* The low-detail table too: the host does not know the low-memory rule
+     * the build will draw it under (ToriRS_LowMem::loc_low_detail_models). */
+    if( cfg && cfg->low_detail.count > 0 )
+        for( int i = 0; i < cfg->low_detail.count; i++ )
+            for( int j = 0; j < cfg->low_detail.lengths[i]; j++ )
+                if( cfg->low_detail.models[i][j] >= 0 )
+                    (void)Assets_Await(
+                        assets,
+                        AssetKey_Make(ASSET_KIND_MODEL, cfg->low_detail.models[i][j], 0),
+                        &self->cont.join);
     self->seq_id = cfg && cfg->seq_id >= 0 ? cfg->seq_id : self->base_seq;
     if( self->seq_id >= 0 )
         (void)Assets_Await(

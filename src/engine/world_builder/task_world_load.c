@@ -427,26 +427,51 @@ world_load_collect_loc_transforms(
 }
 
 static void
-world_load_collect_loc_models(
-    struct ToriRS_Location* loc,
+world_load_collect_table_models(
+    struct ToriRS_LocationModels const* table,
     struct WorldLoadIdSet* models)
 {
-    assert(loc);
+    assert(table);
 
-    if( !loc->shapes )
+    if( !table->shapes )
     {
-        int count = loc->lengths ? loc->lengths[0] : 0;
-        for( int j = 0; j < count && loc->models && loc->models[0]; j++ )
-            idset_add(models, loc->models[0][j]);
+        int count = table->lengths ? table->lengths[0] : 0;
+        for( int j = 0; j < count && table->models && table->models[0]; j++ )
+            idset_add(models, table->models[0][j]);
         return;
     }
 
-    for( int i = 0; i < loc->shapes_and_model_count; i++ )
+    for( int i = 0; i < table->count; i++ )
     {
-        int count = loc->lengths ? loc->lengths[i] : 0;
-        for( int j = 0; j < count && loc->models && loc->models[i]; j++ )
-            idset_add(models, loc->models[i][j]);
+        int count = table->lengths ? table->lengths[i] : 0;
+        for( int j = 0; j < count && table->models && table->models[i]; j++ )
+            idset_add(models, table->models[i][j]);
     }
+}
+
+/* The models the build will ask for: the table its low-memory rule picks
+ * (ToriRS_LocationModelTable, as scenery_build_loc_model picks it). A gather
+ * with no builder (CreateTask_WorldGatherFor) does not know the rule, so it
+ * takes both tables. */
+static void
+world_load_collect_loc_models(
+    struct Task_WorldLoad const* self,
+    struct ToriRS_Location* loc,
+    struct WorldLoadIdSet* models)
+{
+    struct ToriRS_LocationModels table;
+
+    assert(loc);
+    if( self->builder )
+    {
+        table = ToriRS_LocationModelTable(loc, self->builder->lowmem.loc_low_detail_models);
+        world_load_collect_table_models(&table, models);
+        return;
+    }
+    table = ToriRS_LocationModelTable(loc, 0);
+    world_load_collect_table_models(&table, models);
+    if( loc->low_detail.count > 0 )
+        world_load_collect_table_models(&loc->low_detail, models);
 }
 
 static void
@@ -670,7 +695,7 @@ Task_WorldLoad_Run(
         /* A loc the cache could not serve has no models to collect; its
          * loader already said so. */
         if( dbg )
-            world_load_collect_loc_models(dbg, &self->models);
+            world_load_collect_loc_models(self, dbg, &self->models);
         if( dbg && dbg->seq_id >= 0 )
             idset_add(&self->seqs, dbg->seq_id);
     }

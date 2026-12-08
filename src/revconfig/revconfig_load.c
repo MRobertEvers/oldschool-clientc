@@ -386,6 +386,7 @@ push_field_from_ini_kv(
             { "ground_decor_keep", RCFIELD_LOWMEM_GROUND_DECOR_KEEP },
             { "floor_high_detail", RCFIELD_LOWMEM_FLOOR_HIGH_DETAIL },
             { "loc_high_detail", RCFIELD_LOWMEM_LOC_HIGH_DETAIL },
+            { "loc_low_detail_models", RCFIELD_LOWMEM_LOC_LOW_DETAIL_MODELS },
             { "build_level", RCFIELD_LOWMEM_BUILD_LEVEL },
             { "full_build_squares", RCFIELD_LOWMEM_FULL_BUILD_SQUARES },
             { "loc_change_other_level", RCFIELD_LOWMEM_LOC_CHANGE_OTHER_LEVEL },

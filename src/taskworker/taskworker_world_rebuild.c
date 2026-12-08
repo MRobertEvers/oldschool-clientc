@@ -997,18 +997,22 @@ wr_placed_faces(
         {
             struct ToriRS_MapLoc const* at = &square->locs[k];
             struct ToriRS_Location const* loc = CacheProvider_LocationGet(p, at->loc_id);
+            struct ToriRS_LocationModels table;
             int entry = -1;
 
-            if( !loc || loc->shapes_and_model_count <= 0 || !loc->models )
+            if( !loc )
                 continue;
-            for( int e = 0; e < loc->shapes_and_model_count && entry < 0; e++ )
-                if( !loc->shapes || loc->shapes[e] == at->shape_select )
+            table = ToriRS_LocationModelTable(loc, self->start.lowmem.loc_low_detail_models);
+            if( table.count <= 0 || !table.models )
+                continue;
+            for( int e = 0; e < table.count && entry < 0; e++ )
+                if( !table.shapes || table.shapes[e] == at->shape_select )
                     entry = e;
             if( entry < 0 )
                 entry = 0;
-            for( int m = 0; m < loc->lengths[entry]; m++ )
+            for( int m = 0; m < table.lengths[entry]; m++ )
             {
-                struct ToriRS_Model const* model = CacheProvider_ModelGet(p, loc->models[entry][m]);
+                struct ToriRS_Model const* model = CacheProvider_ModelGet(p, table.models[entry][m]);
 
                 if( model )
                     faces += model->face_count;

@@ -532,6 +532,7 @@ app_lowmem_resolve(
     else if( row->floor_high_detail == REVCONFIG_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE )
         out->floor_high_detail = TORIRS_LOWMEM_FLOOR_SKIP_UNLESS_BRIDGE;
     out->loc_high_detail_skip = (uint8_t)row->loc_high_detail_skip;
+    out->loc_low_detail_models = (uint8_t)row->loc_low_detail_models;
     out->build_current_level = (uint8_t)row->build_current_level;
     out->full_build_square_count = (uint8_t)row->full_build_square_count;
     memcpy(out->full_build_squares, row->full_build_squares, sizeof(out->full_build_squares));

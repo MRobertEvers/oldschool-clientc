@@ -395,6 +395,20 @@ struct ToriRS_Flotype
 /* 64: matches UITREE_MENU_OPTION_LEN; col-tagged labels exceed 32 chars. */
 #define TORIRS_MENU_ACTION_LEN 64
 
+/*
+ * A loc's model table: per entry a shape and its model list; `shapes` NULL is
+ * one flat list (config opcode 5 / 7) that answers shape 10 only. The same
+ * layout as ToriRS_Location's own shapes / models / lengths, which this can
+ * view (ToriRS_LocationModelTable).
+ */
+struct ToriRS_LocationModels
+{
+    int* shapes;
+    int** models;
+    int* lengths;
+    int count;
+};
+
 struct ToriRS_Location
 {
     int id;
@@ -407,6 +421,12 @@ struct ToriRS_Location
     int** models;
     int* lengths;
     int shapes_and_model_count;
+    /** The low-detail table: what a low-memory client draws instead of the
+     *  table above. The record's LAST model table when it states more than one
+     *  (RSCache_Dat2ConfigLocLowDetailTable); `count` 0 when it states one,
+     *  and then both modes draw the table above. Pick through
+     *  ToriRS_LocationModelTable. */
+    struct ToriRS_LocationModels low_detail;
     int size_x;
     int size_z;
     int blocks_walk;
@@ -1646,6 +1666,18 @@ ToriRS_FlotypeFree(struct ToriRS_Flotype* flotype);
 
 void
 ToriRS_LocationFree(struct ToriRS_Location* loc);
+
+/*
+ * The model table a scene draws `loc` with: its low-detail table when
+ * `low_detail` (ToriRS_LowMem::loc_low_detail_models) and the loc has one,
+ * else its own shapes / models / lengths. A view: nothing is copied, and it
+ * lives as long as `loc`. Every reader that picks models to load or to build
+ * asks here, so a load and the build it feeds never pick different tables.
+ */
+struct ToriRS_LocationModels
+ToriRS_LocationModelTable(
+    const struct ToriRS_Location* loc,
+    int low_detail);
 
 void
 ToriRS_NpctypeFree(struct ToriRS_Npctype* npctype);

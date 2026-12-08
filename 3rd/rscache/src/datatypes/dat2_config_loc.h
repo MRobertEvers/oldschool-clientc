@@ -134,6 +134,20 @@ enum RSCache_Dat2ConfigLocField
     RSCACHE_LOC_FIELD_COUNT
 };
 
+/*
+ * One model table as a record states it: opcode 1 or 6 (a model per entry,
+ * each with its shape) or 5 or 7 (one flat list, `shapes` NULL, count 1).
+ * The same layout as RSCache_Dat2ConfigLoc's shapes/models/lengths.
+ */
+struct RSCache_Dat2ConfigLocModelTable
+{
+    int opcode;
+    int* shapes;
+    int** models;
+    int* lengths;
+    int count;
+};
+
 struct RSCache_Dat2ConfigLoc
 {
     /** Which `RSCache_Dat2ConfigLocField`s the stream stated. The encoder writes
@@ -153,6 +167,17 @@ struct RSCache_Dat2ConfigLoc
     int** models;
     int* lengths;
     int shapes_and_model_count;
+
+    /**
+     * Every non-empty model table the record states AFTER the one above, in
+     * stream order. The client keeps the first table and, in low memory, lets
+     * each later one replace it (OSRS 239 deob class397 / 242 deob class406,
+     * opcodes 6 and 7), so the last of these is the low-detail table:
+     * RSCache_Dat2ConfigLocLowDetailTable. The encoder writes them back after
+     * the first, in this order.
+     */
+    struct RSCache_Dat2ConfigLocModelTable* later_model_tables;
+    int later_model_table_count;
 
     // Null terminated strings
     char* name;
@@ -459,6 +484,12 @@ RSCache_Dat2ConfigLocEncodeFlags(
 /** An upper bound on what `RSCache_Dat2ConfigLocEncode` will write. */
 uint32_t
 RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc);
+
+/** The table a low-memory client ends a decode with: the last of
+ *  `later_model_tables`, or NULL when the record states only one table (then
+ *  both modes draw shapes/models/lengths). */
+const struct RSCache_Dat2ConfigLocModelTable*
+RSCache_Dat2ConfigLocLowDetailTable(const struct RSCache_Dat2ConfigLoc* loc);
 
 void
 RSCache_Dat2ConfigLocFree(struct RSCache_Dat2ConfigLoc* loc);
