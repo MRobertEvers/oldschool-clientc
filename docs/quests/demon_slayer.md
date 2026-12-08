@@ -563,16 +563,16 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_demon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/01_talk_aris.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/03_prysin_keys.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/04_rovin_key.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/05_drain_pour.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/06_sewer_key.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/07_traiborn.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/08_silverlight.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/09_boss_delrith_precheat.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/10_boss_delrith_skip.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/11_reward_scroll.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/01_talk_aris.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/03_prysin_keys.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/04_rovin_key.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/05_drain_pour.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/06_sewer_key.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/07_traiborn.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/08_silverlight.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/09_boss_delrith_precheat.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/10_boss_delrith_skip.png`
+- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/11_reward_scroll.png`
 
 Gate D: **verified-modern** (boss deferred; cheat `demon_skipboss`).

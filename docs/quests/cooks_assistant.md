@@ -353,7 +353,7 @@ expanding Cook's Assistant state.
 
 | Priority | Defect | Player impact | Required proof |
 | --- | --- | --- | --- |
-| P0 | `fat_cow` Milk op is owned by Cold War cowbell logic | Canonical self-gather route cannot obtain milk; starter teaching route fails | **Closed 2026-09-09.** `[oploc1,fat_cow]` / `[oplocu,fat_cow]` milk; Cold War still owns `[oploc2,fat_cow]`. Selftest `milk_fat_cow` + BMP `04_oploc_dairy_cow.bmp` |
+| P0 | `fat_cow` Milk op is owned by Cold War cowbell logic | Canonical self-gather route cannot obtain milk; starter teaching route fails | **Closed 2026-09-09.** `[oploc1,fat_cow]` / `[oplocu,fat_cow]` milk; Cold War still owns `[oploc2,fat_cow]`. Selftest `milk_fat_cow` + BMP `04_oploc_dairy_cow.png` |
 | P0 | Ingredient deletion precedes a non-persistent, unguarded completion queue | Disconnect/cancel can destroy required items without completion; duplicate delivery can duplicate XP | **Closed 2026-09-09.** `~cooks_assistant_commit` deletes then writes state/XP/QP with no yield; second talk is idempotent. Selftest `handin_complete` + `postquest_retalk` |
 | P0 | Cook-o-matic is usable before completion and item-on-range is shadowed by a self-test | Reward is granted early; normal item-on-range cooking is broken after completion | **Closed 2026-09-09.** `[oploc1,cooksquestrange]` + cooking `oplocu` gate; `selftest_useon.rs2` declines non-probe items. Selftest `range_denied_pre` / `range_useon_denied_pre` / `range_allowed_post` |
 | P1 | Windmills use global authored booleans instead of native count/visual state | Empty visual, cross-mill state leakage, one-pot cap versus 30 | Multi-player/multi-mill, relog, visual morph, and 0/1/30-pot tests |
@@ -518,17 +518,17 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 under `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_cook/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/03_range_denied.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/04_oploc_dairy_cow.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/05_take_egg.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/06_hopper_fill.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/07_hopper_operate.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/08_millbase_take.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/09_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/10_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/11_postquest_retalk.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/12_range_allowed.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/03_range_denied.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/04_oploc_dairy_cow.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/05_take_egg.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/06_hopper_fill.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/07_hopper_operate.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/08_millbase_take.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/09_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/10_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/11_postquest_retalk.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/12_range_allowed.png`
 
 Gate D: **verified-modern**.

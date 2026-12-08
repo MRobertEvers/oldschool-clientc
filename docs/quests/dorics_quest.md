@@ -451,13 +451,13 @@ BMP list (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_doric/
 
 | File | What it shows |
 | --- | --- |
-| `01_arrive_hut.bmp` | Teleported to Doric's hut |
-| `02_greeting.bmp` | Talk-to: "Hello traveller, what brings you to my humble smithy?" |
-| `03_start_options.bmp` | Five-option start menu (anvils / whetstone / insult / landscape / what do you make) |
-| `04_accept_pickaxe.bmp` | Accept grant line: 6 clay / 4 copper / 2 iron + "Take this pickaxe with you..." |
-| `05_midquest_materials.bmp` | Re-talk: "Have you got my materials yet, traveller?" |
-| `06_handin.bmp` | Hand-in: "Many thanks. Pass them here, please." |
-| `07_complete_scroll.bmp` | Modern scroll: 1 QP, 180 coins, 1300 Mining XP, use of Doric's anvils |
-| `08_anvil.bmp` | Post-quest OPLOC1 on `dorics_anvil` opens the bar picker (incl. blurite) |
+| `01_arrive_hut.png` | Teleported to Doric's hut |
+| `02_greeting.png` | Talk-to: "Hello traveller, what brings you to my humble smithy?" |
+| `03_start_options.png` | Five-option start menu (anvils / whetstone / insult / landscape / what do you make) |
+| `04_accept_pickaxe.png` | Accept grant line: 6 clay / 4 copper / 2 iron + "Take this pickaxe with you..." |
+| `05_midquest_materials.png` | Re-talk: "Have you got my materials yet, traveller?" |
+| `06_handin.png` | Hand-in: "Many thanks. Pass them here, please." |
+| `07_complete_scroll.png` | Modern scroll: 1 QP, 180 coins, 1300 Mining XP, use of Doric's anvils |
+| `08_anvil.png` | Post-quest OPLOC1 on `dorics_anvil` opens the bar picker (incl. blurite) |
 
 Release classification is `verified-modern`. `::doricrun` remains a named cheat/reset only and is not completion evidence. The Quest Helper extractor alias is an audit-tool defect, not a missing dbrow.

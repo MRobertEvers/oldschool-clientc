@@ -457,22 +457,22 @@ Headless BMPs (`SDL_VIDEODRIVER=dummy`, `TORIRSSERVER_SAVES=$(mktemp -d)`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_imp/scenes/` (paths
 relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/01_arrive_four_beads.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/02_give_me_a_quest.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/03_quest_what.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/04_three_way_choice.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/05_please_path.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/06_grayzag_army.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/07_four_beads_stolen.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/08_get_beads_back.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/09_start_quest_choice.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/10_surprise_shortcut.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/11_accusation.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/12_handin_check.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/13_give_beads_wait.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/14_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/15_postquest_options.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/16_grayzag_complete.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/01_arrive_four_beads.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/02_give_me_a_quest.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/03_quest_what.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/04_three_way_choice.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/05_please_path.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/06_grayzag_army.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/07_four_beads_stolen.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/08_get_beads_back.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/09_start_quest_choice.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/10_surprise_shortcut.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/11_accusation.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/12_handin_check.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/13_give_beads_wait.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/14_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/15_postquest_options.png`
+- `osrs-content/server/scripts/selftest/quests/quest_imp/scenes/16_grayzag_complete.png`
 
 2006 ending: content plays jingle 133 (`mizgog_s_beads_imp_catcher`),
 `mizgog_placebeads` / `mizgog_beads` synths, `qip_imp_catcher_wizard` +

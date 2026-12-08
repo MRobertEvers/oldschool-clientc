@@ -747,20 +747,20 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/01_talk_lawgof.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/03_railing_inspect.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/04_tower_remains.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/05_cave_enter.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/06_lollk_crate.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/07_toolkit_grant.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/08_cannon_repair.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/09_talk_nulodion.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/10_handin_lawgof.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/11_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/12_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/01_talk_lawgof.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/03_railing_inspect.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/04_tower_remains.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/05_cave_enter.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/06_lollk_crate.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/07_toolkit_grant.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/08_cannon_repair.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/09_talk_nulodion.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/10_handin_lawgof.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/12_postquest.png`
 
-No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.bmp`. Twelve unique MD5s;
+No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Twelve unique MD5s;
 mean luma 120–132 (not black/login).
 
 `::mcannonrun` is reset-only. Not playthrough evidence. No boss; no boss cheat.

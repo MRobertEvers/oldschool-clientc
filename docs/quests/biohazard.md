@@ -497,18 +497,18 @@ PASS biohazard cleanup trigger=WorldNpcFree spawns reaped
 
 Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_biohazard/scenes/`, 13 unique MD5s):
 
-- `01_talk_elena.bmp`
-- `02_choice_accept.bmp`
-- `03_talk_jerico.bmp`
-- `04_watchtower_feed.bmp`
-- `05_talk_omart.bmp`
-- `06_cauldron_poison.bmp`
-- `07_talk_chemist.bmp`
-- `08_talk_hops.bmp`
-- `09_varrock_gate.bmp`
-- `10_talk_guidor.bmp`
-- `11_talk_lathas.bmp`
-- `12_reward_scroll.bmp`
-- `13_postquest.bmp`
+- `01_talk_elena.png`
+- `02_choice_accept.png`
+- `03_talk_jerico.png`
+- `04_watchtower_feed.png`
+- `05_talk_omart.png`
+- `06_cauldron_poison.png`
+- `07_talk_chemist.png`
+- `08_talk_hops.png`
+- `09_varrock_gate.png`
+- `10_talk_guidor.png`
+- `11_talk_lathas.png`
+- `12_reward_scroll.png`
+- `13_postquest.png`
 
 Leftovers (disclosed, not faked): `%biohazard_postquest_chat` has no proven owner; chemist plague-sample branch still jumps into Guidor flavour; Asyff grants both robe pieces (audit) vs transcript naming only the top; journal was not rewritten with equipment/recovery hints; mournerstew2 has no authored combat block (named cheat-skip only).

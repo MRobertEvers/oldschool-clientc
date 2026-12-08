@@ -607,23 +607,23 @@ silently complete.
 
 Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_ghostsahoy/scenes/`, 14 unique MD5s):
 
-- `01_talk_velorina.bmp`
-- `02_choice_accept.bmp`
-- `03_talk_necrovarus.bmp`
-- `04_talk_velorina_return.bmp`
-- `05_talk_crone.bmp`
-- `06_give_tea.bmp`
-- `07_talk_captain.bmp`
-- `08_crone_handins.bmp`
-- `09_enchant_amulet.bmp`
-- `10_command_necrovarus.bmp`
-- `11_reward_scroll.bmp`
-- `12_postquest.bmp`
-- `13_barrier.bmp`
-- `14_ectophial.bmp`
+- `01_talk_velorina.png`
+- `02_choice_accept.png`
+- `03_talk_necrovarus.png`
+- `04_talk_velorina_return.png`
+- `05_talk_crone.png`
+- `06_give_tea.png`
+- `07_talk_captain.png`
+- `08_crone_handins.png`
+- `09_enchant_amulet.png`
+- `10_command_necrovarus.png`
+- `11_reward_scroll.png`
+- `12_postquest.png`
+- `13_barrier.png`
+- `14_ectophial.png`
 
 `ls` of that folder shows those 14 named files only (no `frame_NNNNN.bmp`,
-no `exit.bmp`). Unique MD5s; luma 64–91 with `TORIRS_PLUGINS=0` and
+no `exit.png`). Unique MD5s; luma 64–91 with `TORIRS_PLUGINS=0` and
 `TORIRS_NET_CHEAT=god 1;ahoybmp_*`. Talk shows Velorina trapped; choice shows
 "Yes, I will help."; reward scroll shows 2 QP + 2400 Prayer XP + Ectophial;
 every shot is 10/10 HP in Port Phasmatys / crone shack / Dragontooth / Ectofuntus.

@@ -177,7 +177,7 @@ DEFAULT_FIXTURE = "fresh_lumbridge.ini"
 # run; this directory is inside the OSRS-Content submodule, under
 # selftest/quests/<quest_dir>/play/, BESIDE selftest/quests/<quest_dir>/scenes/
 # -- the per-quest Gate D BMP sets the content audits already commit
-# (server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.bmp, ...) --
+# (server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.png, ...) --
 # so the shots a quest test took are versioned with the content they
 # photograph, and everything about one quest's evidence sits under one
 # directory (2026-09-23, selftest/quests/README.md).

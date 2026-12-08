@@ -489,18 +489,18 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_death/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/01_talk_denulth.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/03_talk_eohric.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/04_talk_harold.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/05_give_ale.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/06_iou.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/07_place_balls.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/08_talk_saba.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/09_talk_tenzing.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/10_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/11_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/12_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/01_talk_denulth.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/03_talk_eohric.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/04_talk_harold.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/05_give_ale.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/06_iou.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/07_place_balls.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/08_talk_saba.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/09_talk_tenzing.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/10_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_death/scenes/12_postquest.png`
 
 `ls` of that folder shows those 12 named files only (no `frame_NNNNN.bmp`).
 Unique MD5s. No boss; no named CHEAT-SKIP.

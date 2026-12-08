@@ -501,12 +501,12 @@ BMP list (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_blackk
 
 | File | What it shows |
 | --- | --- |
-| `01_talk_amik.bmp` | Sir Amik: "I am the leader of the White Knights of Falador. Why do you seek my audience?" |
-| `02_choice_accept.bmp` | `Start the Black Knights' Fortress quest?` Yes / No |
-| `03_disguise_door.bmp` | Fortress sturdy door + Fortress Guard entrance warning |
-| `04_grill.bmp` | Listen-at: Black Knight Captain "So... how's the secret weapon coming along?" |
-| `05_cabbage.bmp` | Witch: "Where has Greldo got to with that magic cabbage!" |
-| `06_handin.bmp` | Sir Amik: "Absolutely right. Please accept this reward." |
-| `07_reward_scroll.bmp` | Modern scroll: 3 QP, 2500 coins |
+| `01_talk_amik.png` | Sir Amik: "I am the leader of the White Knights of Falador. Why do you seek my audience?" |
+| `02_choice_accept.png` | `Start the Black Knights' Fortress quest?` Yes / No |
+| `03_disguise_door.png` | Fortress sturdy door + Fortress Guard entrance warning |
+| `04_grill.png` | Listen-at: Black Knight Captain "So... how's the secret weapon coming along?" |
+| `05_cabbage.png` | Witch: "Where has Greldo got to with that magic cabbage!" |
+| `06_handin.png` | Sir Amik: "Absolutely right. Please accept this reward." |
+| `07_reward_scroll.png` | Modern scroll: 3 QP, 2500 coins |
 
 Release classification is `verified-modern`. `::blackknightrun` remains a named cheat/reset only and is not completion evidence. The Quest Helper extractor alias is an audit-tool defect, not a missing dbrow. Native speedrun loadout/timer/trophy remains an unresolved shared-service dependency (Package 4).

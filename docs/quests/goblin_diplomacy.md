@@ -566,19 +566,19 @@ Headless BMPs (`SDL_VIDEODRIVER=dummy`, `TORIRSSERVER_SAVES=$(mktemp -d)`,
 
 | File | What it shows |
 | --- | --- |
-| `01_arrive_village.bmp` | Teleported to Goblin Village; live red Bentnoze + green Wartface |
-| `02_generals_hut.bmp` | Same hut after settle; generals still in world |
-| `03_crate_north.bmp` | North crate tile 2959,3514,0 (`0_46_54_15_58`) |
-| `04_crate_west.bmp` | West crate tile 2951,3508,0 (`0_46_54_7_52`) |
-| `05_crate_upstairs.bmp` | Upstairs crate tile 2955,3498,2 (`2_46_54_11_42`) |
-| `exit.bmp` | Final frame of the village tele run |
-| `frame_00180.bmp` | BMP series at village |
-| `frame_00220.bmp` | BMP series at village |
-| `frame_00260.bmp` | BMP series at village |
-| `frame_00300.bmp` | BMP series at village |
-| `frame_00340.bmp` | BMP series at village |
-| `frame_00380.bmp` | BMP series at village |
-| `frame_00420.bmp` | BMP series at village |
+| `01_arrive_village.png` | Teleported to Goblin Village; live red Bentnoze + green Wartface |
+| `02_generals_hut.png` | Same hut after settle; generals still in world |
+| `03_crate_north.png` | North crate tile 2959,3514,0 (`0_46_54_15_58`) |
+| `04_crate_west.png` | West crate tile 2951,3508,0 (`0_46_54_7_52`) |
+| `05_crate_upstairs.png` | Upstairs crate tile 2955,3498,2 (`2_46_54_11_42`) |
+| `exit.png` | Final frame of the village tele run |
+| `frame_00180.png` | BMP series at village |
+| `frame_00220.png` | BMP series at village |
+| `frame_00260.png` | BMP series at village |
+| `frame_00300.png` | BMP series at village |
+| `frame_00340.png` | BMP series at village |
+| `frame_00380.png` | BMP series at village |
+| `frame_00420.png` | BMP series at village |
 
 `::gobdiprun` is a named reset/cheat only (`GOBDIPRUN RESET`); it does not
 assign complete.

@@ -538,18 +538,18 @@ Mutation that proved a check: temporarily required `haunted == 99` on the atomic
 Headless BMPs (12) under `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/01_talk_veronica.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/03_manor_door.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/04_compost.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/05_fountain.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/06_closet.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/07_levers.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/08_oil_can.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/09_oddenstein.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/10_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/11_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/12_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/01_talk_veronica.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/03_manor_door.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/04_compost.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/05_fountain.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/06_closet.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/07_levers.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/08_oil_can.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/09_oddenstein.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/10_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/12_postquest.png`
 
 Gate D: **verified-modern**.
 

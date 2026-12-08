@@ -721,18 +721,18 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_cog/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/01_talk_kojo.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/03_red_cog.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/04_red_spindle.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/05_blue_cog.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/06_black_cog.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/07_lever_cage.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/08_poison_trough.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/09_white_cog.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/10_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/11_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/12_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/01_talk_kojo.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/03_red_cog.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/04_red_spindle.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/05_blue_cog.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/06_black_cog.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/07_lever_cage.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/08_poison_trough.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/09_white_cog.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/10_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_cog/scenes/12_postquest.png`
 
 `ls` of that folder shows those 12 named files only (no `frame_NNNNN.bmp`).
 Unique MD5s; luma 72–106 (not black/login). Talk shows Brother Kojo; choice

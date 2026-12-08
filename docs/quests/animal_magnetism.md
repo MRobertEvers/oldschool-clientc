@@ -721,23 +721,23 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 BMPs under
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/`
 (paths relative to `OSRS-Content/`; 15 unique MD5s; no `frame_*.bmp` /
-`exit.bmp`):
+`exit.png`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/01_talk_ava.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/03_talk_malcolm.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/04_talk_alice.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/05_talk_crone.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/06_give_amulet.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/07_buy_chickens.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/08_talk_witch.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/09_hammer_magnet.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/10_give_magnet.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/11_chop_tree.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/12_talk_turael.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/13_notes.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/14_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/15_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/01_talk_ava.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/03_talk_malcolm.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/04_talk_alice.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/05_talk_crone.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/06_give_amulet.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/07_buy_chickens.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/08_talk_witch.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/09_hammer_magnet.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/10_give_magnet.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/11_chop_tree.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/12_talk_turael.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/13_notes.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/14_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/15_postquest.png`
 
 Pinned oldids: article 15292390, guide 15126950, transcript 15263367, Ava
 15153599, device 15271380, attractor 15270656, accumulator 15186234, blessed

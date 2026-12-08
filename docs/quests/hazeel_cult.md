@@ -691,23 +691,23 @@ PASS hazeelcult cleanup trigger=WorldNpcFree spawns reaped
 
 Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_hazeelcult/scenes/`, 18 unique MD5s):
 
-- `01_talk_ceril.bmp`
-- `02_choice_accept.bmp`
-- `03_talk_clivet.bmp`
-- `04_choice_refuse.bmp`
-- `05_valve_turn.bmp`
-- `06_raft_board.bmp`
-- `07_alomone_pre.bmp`
-- `08_alomone_skip.bmp`
-- `09_chest_armour.bmp`
-- `10_handin_ceril.bmp`
-- `11_cupboard_evidence.bmp`
-- `12_reward_scroll.bmp`
-- `13_poison_range.bmp`
-- `14_mark_clivet.bmp`
-- `15_scroll_chest.bmp`
-- `16_ritual_hazeel.bmp`
-- `17_reward_scroll_evil.bmp`
-- `18_postquest.bmp`
+- `01_talk_ceril.png`
+- `02_choice_accept.png`
+- `03_talk_clivet.png`
+- `04_choice_refuse.png`
+- `05_valve_turn.png`
+- `06_raft_board.png`
+- `07_alomone_pre.png`
+- `08_alomone_skip.png`
+- `09_chest_armour.png`
+- `10_handin_ceril.png`
+- `11_cupboard_evidence.png`
+- `12_reward_scroll.png`
+- `13_poison_range.png`
+- `14_mark_clivet.png`
+- `15_scroll_chest.png`
+- `16_ritual_hazeel.png`
+- `17_reward_scroll_evil.png`
+- `18_postquest.png`
 
 Leftovers (disclosed, not faked): Historian Minas 5 Kudos (museum system missing); Secrets of the North route-aware Alomone-vs-Clivet intro; full 2026 transcript / Henryeta / combat-10 warning.

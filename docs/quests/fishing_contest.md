@@ -597,18 +597,18 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/01_talk_austri.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/03_morris_gate.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/04_grandpa_jack.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/05_vine_worms.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/06_garlic_pipe.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/07_catch_carp.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/08_bonzo_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/09_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/10_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/01_talk_austri.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/03_morris_gate.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/04_grandpa_jack.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/05_vine_worms.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/06_garlic_pipe.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/07_catch_carp.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/08_bonzo_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/09_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fishingcompo/scenes/10_postquest.png`
 
-No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.bmp`. Ten unique MD5s;
+No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Ten unique MD5s;
 mean luma 77–100 (not black/login).
 
 `::fishingcomporun` is reset-only (`FISHINGCOMPORUN OK`). Not playthrough

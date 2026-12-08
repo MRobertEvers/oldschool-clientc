@@ -716,7 +716,7 @@ does not silently complete.
 Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_anothersliceofham/scenes/`, 16 unique MD5s):
 
 - `01_talk_urtag.bmp`
-- `02_choice_accept.bmp`
+- `02_choice_accept.png`
 - `03_talk_tegdak.bmp`
 - `04_dig_hotspot.bmp`
 - `05_clean_table.bmp`
@@ -733,7 +733,7 @@ Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_ano
 - `16_postquest.bmp`
 
 `ls` of that folder shows those 16 named files only (no `frame_NNNNN.bmp`,
-no `exit.bmp`). Unique MD5s; luma 62–106 with `TORIRS_PLUGINS=0`. Talk shows
+no `exit.png`). Unique MD5s; luma 62–106 with `TORIRS_PLUGINS=0`. Talk shows
 Ur-tag; choice shows "Help Ur-tag with the dig?"; Oldak is the talkable lab
 NPC; reward scroll shows 1 QP + 3000 Mining XP + 3000 Prayer XP + Ancient
 mace icon.

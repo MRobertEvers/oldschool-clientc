@@ -544,15 +544,15 @@ Headless BMPs (`SDL_VIDEODRIVER=dummy`, `TORIRSSERVER_SAVES=$(mktemp -d)`,
 `TORIRS_NET_CHEAT=tele 0_45_54_45_30`, `TORIRS_BMP_SERIES` + `TORIRS_EXIT_BMP`):
 9 files under `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_druid/scenes/`
 
-- `frame_00150.bmp`
-- `frame_00190.bmp`
-- `frame_00230.bmp`
-- `frame_00270.bmp`
-- `frame_00310.bmp`
-- `frame_00350.bmp`
-- `frame_00390.bmp`
-- `frame_00430.bmp`
-- `exit.bmp`
+- `frame_00150.png`
+- `frame_00190.png`
+- `frame_00230.png`
+- `frame_00270.png`
+- `frame_00310.png`
+- `frame_00350.png`
+- `frame_00390.png`
+- `frame_00430.png`
+- `exit.png`
 
 Suit cheat: none. Optional avoidable combat; production Attack does not write
 completion. Static suit locs remain (honest engine limit). `::druidrun` reset

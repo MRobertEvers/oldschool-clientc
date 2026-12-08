@@ -517,19 +517,19 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/01_talk_trufitus.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/03_snake_vine.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/04_ardrigal_palm.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/05_sito_earth.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/06_volencia_rock.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/07_pothole_enter.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/08_rogues_purse.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/09_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/10_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/11_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/01_talk_trufitus.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/03_snake_vine.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/04_ardrigal_palm.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/05_sito_earth.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/06_volencia_rock.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/07_pothole_enter.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/08_rogues_purse.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/09_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/10_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/11_postquest.png`
 
-No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.bmp`. Eleven unique
+No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Eleven unique
 MD5s; mean luma 60.7–99.0 (not black/login). `python3 tools/questhelper_extract.py
 junglepotion --check` exits 0.
 

@@ -556,15 +556,15 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/01_talk_gertrude.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/02_choice_accept.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/03_children_shilop.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/04_fence.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/05_talk_fluffs.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/06_crate_search.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/07_handin.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/08_reward_scroll.bmp`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/09_postquest.bmp`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/01_talk_gertrude.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/03_children_shilop.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/04_fence.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/05_talk_fluffs.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/06_crate_search.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/07_handin.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/08_reward_scroll.png`
+- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/09_postquest.png`
 
 The six search targets are world `kittens_mew` NPCs (cache name=Crate), not
 `gertrudeempty_crate` locs. `SceneFindLocId` proves `gertrudefence`. All six
