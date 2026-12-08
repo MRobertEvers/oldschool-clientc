@@ -169,15 +169,14 @@ struct RSCache_Dat2ConfigLoc
     int shapes_and_model_count;
 
     /**
-     * Every non-empty model table the record states AFTER the one above, in
-     * stream order. The client keeps the first table and, in low memory, lets
-     * each later one replace it (OSRS 239 deob class397 / 242 deob class406,
-     * opcodes 6 and 7), so the last of these is the low-detail table:
-     * RSCache_Dat2ConfigLocLowDetailTable. The encoder writes them back after
-     * the first, in this order.
+     * The low-detail model table: a model table (opcode 1/5/6/7) the record
+     * states after the one above. The client holds ONE table: the first
+     * stated, unless it runs in low memory, where a later one replaces it
+     * (OSRS 239 deob class393:438/454, 242 deob class406:536/562). So a
+     * record carries a regular table and, at most, this one; `count` 0 when
+     * it states only the regular table. The encoder writes it after the first.
      */
-    struct RSCache_Dat2ConfigLocModelTable* later_model_tables;
-    int later_model_table_count;
+    struct RSCache_Dat2ConfigLocModelTable low_detail;
 
     // Null terminated strings
     char* name;
@@ -485,9 +484,8 @@ RSCache_Dat2ConfigLocEncodeFlags(
 uint32_t
 RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc);
 
-/** The table a low-memory client ends a decode with: the last of
- *  `later_model_tables`, or NULL when the record states only one table (then
- *  both modes draw shapes/models/lengths). */
+/** The table a low-memory client draws: `low_detail`, or NULL when the
+ *  record states only one table (then both modes draw shapes/models/lengths). */
 const struct RSCache_Dat2ConfigLocModelTable*
 RSCache_Dat2ConfigLocLowDetailTable(const struct RSCache_Dat2ConfigLoc* loc);
 

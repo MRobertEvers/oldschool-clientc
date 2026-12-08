@@ -107,7 +107,7 @@ const struct CP_KeySpec cp_loc_keys[] = {
     { "shape", CP_KEY_INDEXED, NULL, NULL },
     { "models", CP_KEY_LIST, NULL, NULL },
     /* The low-detail table: a later opcode 1/5/6/7 (see
-     * RSCache_Dat2ConfigLoc's later_model_tables), in the same two forms. */
+     * RSCache_Dat2ConfigLoc's low_detail), in the same two forms. */
     { "ldshape", CP_KEY_INDEXED, NULL, NULL },
     { "ldmodels", CP_KEY_LIST, NULL, NULL },
     { "width", 0, NULL, NULL },
@@ -291,14 +291,13 @@ emit_low_detail_models(
 {
     const struct RSCache_Dat2ConfigLocModelTable* table;
 
-    assert(entry->later_model_table_count <= 1 && "the text holds one low-detail table");
-    if( entry->later_model_table_count == 0 )
+    if( entry->low_detail.count == 0 )
     {
         cp_lines_add_default(out, "ldshape");
         cp_lines_add_default(out, "ldmodels");
         return;
     }
-    table = &entry->later_model_tables[0];
+    table = &entry->low_detail;
     if( !table->shapes )
         cp_lines_add_default(out, "ldshape");
     for( int s = 0; s < table->count; s++ )
@@ -1419,8 +1418,7 @@ cp_pack_loc(
             ld_table.lengths = &ld_flat_models.count;
             ld_table.count = 1;
         }
-        entry->later_model_tables = &ld_table;
-        entry->later_model_table_count = 1;
+        entry->low_detail = ld_table;
     }
     if( LOC_HAS(MULTI) || LOC_HAS(MULTI_DEFAULT) )
     {
@@ -1452,8 +1450,7 @@ done:
     entry->models = NULL;
     entry->lengths = NULL;
     entry->shapes_and_model_count = 0;
-    entry->later_model_tables = NULL;
-    entry->later_model_table_count = 0;
+    memset(&entry->low_detail, 0, sizeof(entry->low_detail));
     entry->transforms = NULL;
     entry->ambient_sound_ids = NULL;
     entry->campaign_ids = NULL;

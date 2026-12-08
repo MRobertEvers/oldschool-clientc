@@ -422,7 +422,7 @@ struct ToriRS_Location
     int* lengths;
     int shapes_and_model_count;
     /** The low-detail table: what a low-memory client draws instead of the
-     *  table above. The record's LAST model table when it states more than one
+     *  table above: the record's second model table
      *  (RSCache_Dat2ConfigLocLowDetailTable); `count` 0 when it states one,
      *  and then both modes draw the table above. Pick through
      *  ToriRS_LocationModelTable. */
