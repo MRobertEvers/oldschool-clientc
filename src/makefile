@@ -2240,7 +2240,7 @@ IO_SERVER_SRCS = $(TORIMEM_SRCS) ioserver/io_server_main.c $(IO_SERVER_CORE_SRCS
 # server and the hiscores server it can host, and their clients.
 WEBSITE_CORE_SRCS = websiteserver/website_gate.c websiteserver/website_links.c \
 	websiteserver/website_site.c websiteserver/website_ctl.c websiteserver/website_users.c \
-	websiteserver/website_users_db.c torirsserver/torirs_server_oauth.c \
+	websiteserver/website_users_db.c websiteserver/website_deploy.c torirsserver/torirs_server_oauth.c \
 	torirsmaped/torirs_maped_acctsave.c net/flat_json.c
 WEBSITE_SERVER_SRCS = $(TORIMEM_SRCS) websiteserver/website_server_main.c \
 	$(WEBSITE_CORE_SRCS) $(IO_SERVER_CORE_SRCS) $(ACCOUNT_SERVER_CORE_SRCS) \

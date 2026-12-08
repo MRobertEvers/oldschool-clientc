@@ -2,6 +2,7 @@
  * The account site. See website_site.h.
  */
 #include "website_site.h"
+#include "website_deploy.h"
 
 #include "website_gate.h"
 #include "website_links.h"
@@ -435,6 +436,16 @@ site_is_staff(
     return 0;
 }
 
+int
+WebsiteSite_IsStaff(
+    struct WebsiteGate const* gate,
+    char const* who)
+{
+    assert(gate);
+    assert(who);
+    return site_is_staff(gate, who);
+}
+
 /* The staff login behind this request when staff have signed in as another
  * login (website_gate.h WebsiteGate_SignInAs), else "". Set per request by
  * WebsiteSite_Handle; the handlers run one at a time, as g_view assumes. */
@@ -554,13 +565,30 @@ page_begin_as(
             { "/admin/players", "Players" },
             { "/admin/recordings", "Recordings" },
             { "/admin/tests", "Tests" },
+            { "/admin/deploy", "Deploy" },
         };
+        struct WebsiteDeployVersion version;
 
         buf_puts(b, "<nav class=\"subnav\">");
         for( size_t i = 0; i < sizeof(k_admin) / sizeof(k_admin[0]); i++ )
             buf_printf(b, "<a href=\"%s\"%s>%s</a>", k_admin[i][0],
                        strcmp(nav, k_admin[i][0]) == 0 ? " class=\"on\"" : "", k_admin[i][1]);
         buf_puts(b, "</nav>\n");
+        /* What is live, on every staff page. */
+        WebsiteDeploy_Version(&version);
+        buf_puts(b, "<p class=\"note\" style=\"text-align:center;margin:-14px 0 18px\">Live: ");
+        if( version.found )
+        {
+            buf_puts(b, "commit <code>");
+            buf_esc(b, version.commit[0] ? version.commit : "?");
+            buf_puts(b, "</code> &middot; content <code>");
+            buf_esc(b, version.content[0] ? version.content : "?");
+            buf_puts(b, "</code> &middot; built ");
+            buf_esc(b, version.built[0] ? version.built : "?");
+        }
+        else
+            buf_puts(b, "no VERSION.txt (not a package)");
+        buf_puts(b, "</p>\n");
     }
 }
 
@@ -1697,6 +1725,118 @@ page_staff_only(
     page_send(&b, res, 403);
 }
 
+/* Staff: what is live, the last deploy and its log, and the button. */
+static void
+page_deploy(
+    struct WebsiteGate* gate,
+    char const* who,
+    struct HttpResponse* res,
+    int status,
+    char const* flash,
+    int flash_ok)
+{
+    struct SiteBuf b;
+    struct WebsiteDeployVersion v;
+    struct WebsiteDeployStatus s;
+    char* tail = ToriMem_Alloc(ToriMem_Net(), 6000);
+
+    assert(tail);
+    WebsiteDeploy_Version(&v);
+    WebsiteDeploy_Status(&s);
+    WebsiteDeploy_LogTail(tail, 6000);
+    page_begin(&b, gate, who, "Deploy", "/admin/deploy");
+    buf_puts(&b, "<div class=\"title\"><h1>Deploy<small>the latest v3 code and content, built "
+                 "and restarted</small></h1></div>\n");
+    if( flash )
+    {
+        buf_printf(&b, "<p class=\"flash %s\">", flash_ok ? "ok" : "bad");
+        buf_esc(&b, flash);
+        buf_puts(&b, "</p>");
+    }
+    buf_puts(&b, "<div class=\"grid\">\n<section class=\"panel\"><h2>Live</h2>");
+    if( v.found )
+    {
+        buf_puts(&b, "<table><tbody><tr><th>Package</th><td>");
+        buf_esc(&b, v.package);
+        buf_puts(&b, "</td></tr><tr><th>Commit</th><td><code>");
+        buf_esc(&b, v.commit);
+        buf_puts(&b, "</code></td></tr><tr><th>Content</th><td><code>");
+        buf_esc(&b, v.content);
+        buf_puts(&b, "</code></td></tr><tr><th>Lane</th><td>");
+        buf_esc(&b, v.lane);
+        buf_puts(&b, "</td></tr><tr><th>Built</th><td>");
+        buf_esc(&b, v.built);
+        buf_puts(&b, "</td></tr></tbody></table>");
+    }
+    else
+        buf_puts(&b, "<p>No VERSION.txt beside the servers: this is not a package from "
+                     "tools/deploy/build_package.py.</p>");
+
+    buf_puts(&b, "<h2>Deploy now</h2>");
+    if( WebsiteDeploy_Configured() )
+        buf_puts(&b, "<form method=\"post\" action=\"/admin/deploy\">"
+                     "<label style=\"font-weight:normal\"><input type=\"checkbox\" name=\"kick_players\" "
+                     "value=\"1\" style=\"display:inline;width:auto;margin-right:6px\">Restart even "
+                     "with players online (they are kicked; their saves are kept)</label>"
+                     "<button class=\"btn\">Deploy the latest v3</button></form>"
+                     "<p class=\"note\" style=\"margin-top:12px\">Fetches origin/v3 and the "
+                     "content it names, builds the package, backs up the saves, and restarts the "
+                     "world: about six minutes, and this site goes down for the restart. An agent "
+                     "does the same through /api/deploy with a token a staff login approves at "
+                     "<a href=\"/device\">/device</a>.</p>");
+    else
+        buf_puts(&b, "<p>Deploys are not set up on this server: its torirsd.ini has no "
+                     "TORIRS_DEPLOY_CMD (build_package.py --deploy-cmd).</p>");
+    buf_puts(&b, "</section>\n<section class=\"panel\"><h2>Last deploy</h2>");
+    if( s.found )
+    {
+        buf_puts(&b, "<table><tbody><tr><th>State</th><td><b>");
+        buf_esc(&b, s.state);
+        buf_puts(&b, "</b>");
+        if( s.step[0] )
+        {
+            buf_puts(&b, " &middot; ");
+            buf_esc(&b, s.step);
+        }
+        buf_puts(&b, "</td></tr><tr><th>Asked by</th><td>");
+        buf_esc(&b, s.by);
+        if( s.client[0] )
+        {
+            buf_puts(&b, " <span class=\"note\">via ");
+            buf_esc(&b, s.client);
+            buf_puts(&b, "</span>");
+        }
+        buf_puts(&b, "</td></tr><tr><th>From</th><td><code>");
+        buf_esc(&b, s.from);
+        buf_puts(&b, "</code></td></tr><tr><th>To</th><td><code>");
+        buf_esc(&b, s.target);
+        buf_puts(&b, "</code></td></tr><tr><th>Started</th><td>");
+        buf_esc(&b, s.started);
+        buf_puts(&b, "</td></tr><tr><th>Finished</th><td>");
+        buf_esc(&b, s.finished);
+        buf_puts(&b, "</td></tr></tbody></table>");
+        if( s.message[0] )
+        {
+            buf_puts(&b, "<p>");
+            buf_esc(&b, s.message);
+            buf_puts(&b, "</p>");
+        }
+    }
+    else
+        buf_puts(&b, "<p class=\"note\">None yet.</p>");
+    if( tail[0] )
+    {
+        buf_puts(&b, "<h2>Log</h2><pre style=\"max-height:420px;overflow:auto;white-space:pre-wrap;"
+                     "font-size:12px;background:#fffbef;border:1px solid #c9b48a;padding:8px\">");
+        buf_esc(&b, tail);
+        buf_puts(&b, "</pre>");
+    }
+    buf_puts(&b, "<p class=\"note\"><a href=\"/admin/deploy\">Reload</a> to follow it.</p>"
+                 "</section>\n</div>\n");
+    ToriMem_Free(ToriMem_Net(), tail);
+    page_send(&b, res, status);
+}
+
 /* One player account's row in the "who is recorded" table. */
 struct SiteRecordedAccount
 {
@@ -2722,6 +2862,34 @@ WebsiteSite_Handle(
         if( is_get && WebsiteGate_PathIs(req->path, "/admin/players") )
         {
             page_players(gate, who, req, res, 200, NULL);
+            return 1;
+        }
+        if( is_get && WebsiteGate_PathIs(req->path, "/admin/deploy") )
+        {
+            page_deploy(gate, who, res, 200, NULL, 0);
+            return 1;
+        }
+        if( is_post && WebsiteGate_PathIs(req->path, "/admin/deploy") )
+        {
+            char kick[8] = "";
+            char const* refused;
+
+            WebsiteGate_FormField(req, "kick_players", kick, sizeof(kick));
+            /* Sign in as does not lend staff powers: the deploy is the
+             * staff login's own, and it must be the one signed in. */
+            if( g_staff_behind[0] )
+            {
+                page_deploy(gate, who, res, 403, "Return to your own login to deploy.", 0);
+                return 1;
+            }
+            refused = WebsiteDeploy_Start(who, "site", strcmp(kick, "1") == 0);
+            if( refused )
+                page_deploy(gate, who, res, 409, refused, 0);
+            else
+                page_deploy(gate, who, res, 202,
+                            "Deploy started. This site goes down while the world restarts; reload "
+                            "this page to follow it.",
+                            1);
             return 1;
         }
         if( pe_route(gate, who, req, res, is_get, is_post) )

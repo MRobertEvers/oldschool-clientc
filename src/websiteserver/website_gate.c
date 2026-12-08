@@ -2,6 +2,7 @@
  * The sign-in gate. See website_gate.h.
  */
 #include "website_gate.h"
+#include "website_deploy.h"
 #include "website_links.h"
 #include "website_site.h"
 
@@ -851,9 +852,95 @@ handle_device_authorize(
     json_response(res, 200, body);
 }
 
-/* The approval page, behind the ticket check. */
+/* What each scope an agent may ask for gives, in plain words, and whether
+ * only staff may approve it. */
+static struct
+{
+    char const* scope;
+    char const* words;
+    int staff_only;
+} const k_agent_scopes[] = {
+    { TORIRSSERVER_OAUTH_SCOPE_DEPLOY,
+      "pull the latest v3 code and content onto the server, build them, and restart "
+      "the world on them; and read how the deploy went",
+      1 },
+};
+
+/* The scope entry for `scope`, or NULL for one this site does not grant. */
+static int
+agent_scope_index(char const* scope)
+{
+    for( size_t i = 0; i < sizeof(k_agent_scopes) / sizeof(k_agent_scopes[0]); i++ )
+        if( strcmp(k_agent_scopes[i].scope, scope) == 0 )
+            return (int)i;
+    return -1;
+}
+
+/* 1 when any scope of the space-separated `scope` needs staff. */
+static int
+agent_scope_needs_staff(char const* scope)
+{
+    for( size_t i = 0; i < sizeof(k_agent_scopes) / sizeof(k_agent_scopes[0]); i++ )
+        if( k_agent_scopes[i].staff_only && ToriRSServer_OAuthScopeHas(scope, k_agent_scopes[i].scope) )
+            return 1;
+    return 0;
+}
+
+/* The approval page for an agent's code: the client, as what it calls
+ * itself, and every scope in plain words. */
+static void
+device_page_oauth(
+    struct HttpResponse* res,
+    int status,
+    char const* who_html,
+    int staff,
+    struct WebsiteGateDeviceCode const* d)
+{
+    char body[WEBSITE_GATE_PAGE_MAX / 2];
+    char client_html[(TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX + 1) * 6];
+    char scopes_html[1024] = "";
+    size_t used = 0;
+    int refused = agent_scope_needs_staff(d->scope) && !staff;
+
+    html_escape(d->client_id, client_html, sizeof(client_html));
+    for( size_t i = 0; i < sizeof(k_agent_scopes) / sizeof(k_agent_scopes[0]); i++ )
+    {
+        if( !ToriRSServer_OAuthScopeHas(d->scope, k_agent_scopes[i].scope) )
+            continue;
+        used += (size_t)snprintf(scopes_html + used, sizeof(scopes_html) - used,
+                                 "<li><b>%s</b>: %s%s</li>\n", k_agent_scopes[i].scope,
+                                 k_agent_scopes[i].words,
+                                 k_agent_scopes[i].staff_only ? " (staff only)" : "");
+        if( used >= sizeof(scopes_html) )
+            break;
+    }
+    snprintf(body, sizeof(body),
+             "<p>A client that calls itself <b>%s</b> asks to act as <b>%s</b> for one hour, "
+             "to:</p>\n<ul>\n%s</ul>\n"
+             "<p>Check that it shows this code:</p>\n"
+             "<p class=\"code\" style=\"font-size:1.6em;letter-spacing:.15em\">%s</p>\n"
+             "%s"
+             "<form method=\"post\" action=\"/device/approve\">\n"
+             "<input type=\"hidden\" name=\"code\" value=\"%s\">\n"
+             "%s"
+             "<button name=\"decision\" value=\"deny\">Deny</button>\n"
+             "</form>\n"
+             "<p class=\"note\">Approve only a request you started. It gets no ticket and no "
+             "password: a token for these scopes, which ends in an hour.</p>\n",
+             client_html, who_html, scopes_html, d->user_code,
+             refused ? "<p class=\"error\">Only staff can approve this: a web login with a "
+                       "linked admin player account.</p>\n"
+                     : "",
+             d->user_code,
+             refused ? "" : "<button name=\"decision\" value=\"approve\">Approve</button>\n");
+    gate_page(res, status, body);
+}
+
+/* The approval page, behind the ticket check. `code` is what the visitor
+ * gave (NULL from a form post); with no code at all, the form to type one. */
 static void
 device_page(
+    struct WebsiteGate* gate,
     struct HttpResponse* res,
     int status,
     char const* who,
@@ -872,6 +959,11 @@ device_page(
                  message ? message : "This code has expired or has already been used. "
                                      "Start the sign-in again from the app.");
         gate_page(res, status, body);
+        return;
+    }
+    if( d->kind == WEBSITE_GATE_DEVICE_KIND_OAUTH )
+    {
+        device_page_oauth(res, status, who_html, WebsiteSite_IsStaff(gate, who), d);
         return;
     }
     html_escape(d->device, device_html, sizeof(device_html));
@@ -899,12 +991,32 @@ handle_device_page(
     struct HttpResponse* res,
     char const* who)
 {
+    char raw[32] = "";
     char code[16] = "";
+    size_t n = 0;
 
-    WebsiteGate_QueryField(req, "code", code, sizeof(code));
-    for( char* c = code; *c; c++ )
-        *c = (char)toupper((unsigned char)*c);
-    device_page(res, 200, who, device_code_by_user(gate, code, (long long)time(NULL)), NULL);
+    WebsiteGate_QueryField(req, "code", raw, sizeof(raw));
+    /* As typed: case, spaces and the dash do not matter. */
+    for( char const* c = raw; *c && n < 8; c++ )
+        if( isalpha((unsigned char)*c) )
+        {
+            if( n == 4 )
+                code[n + 0] = '-';
+            code[n + (n >= 4)] = (char)toupper((unsigned char)*c);
+            n++;
+        }
+    code[n + (n > 4)] = '\0';
+    if( !raw[0] )
+    {
+        gate_page(res, 200,
+                  "<p>Enter the code the app or agent shows you.</p>\n"
+                  "<form method=\"get\" action=\"/device\">\n"
+                  "<label>Code<input name=\"code\" autocomplete=\"off\" autocapitalize=\"characters\" "
+                  "placeholder=\"BCDF-GHJK\" required autofocus></label>\n"
+                  "<button>Continue</button>\n</form>\n");
+        return;
+    }
+    device_page(gate, res, 200, who, device_code_by_user(gate, code, (long long)time(NULL)), NULL);
 }
 
 /* POST /device/approve: code, decision=approve|deny. Behind the ticket check,
@@ -925,22 +1037,78 @@ handle_device_approve(
     d = device_code_by_user(gate, code, (long long)time(NULL));
     if( !d || d->state != WEBSITE_GATE_DEVICE_PENDING )
     {
-        device_page(res, 400, who, NULL, NULL);
+        device_page(gate, res, 400, who, NULL, NULL);
+        return;
+    }
+    if( strcmp(decision, "approve") == 0 && d->kind == WEBSITE_GATE_DEVICE_KIND_OAUTH &&
+        agent_scope_needs_staff(d->scope) && !WebsiteSite_IsStaff(gate, who) )
+    {
+        device_page(gate, res, 403, who, NULL,
+                    "Only staff can approve this. Nothing was approved; the request is still "
+                    "waiting for someone who can.");
         return;
     }
     if( strcmp(decision, "approve") == 0 )
     {
         d->state = WEBSITE_GATE_DEVICE_APPROVED;
         snprintf(d->name, sizeof(d->name), "%s", who);
+        if( d->kind == WEBSITE_GATE_DEVICE_KIND_OAUTH )
+        {
+            fprintf(stderr, "website_server: gate: '%s' approved agent code %s (\"%s\", scope \"%s\")\n",
+                    who, d->user_code, d->client_id, d->scope);
+            device_page(gate, res, 200, who, NULL,
+                        "Approved. You can close this tab and go back to the agent.");
+            return;
+        }
         fprintf(stderr, "website_server: gate: '%s' approved device code %s (\"%s\")\n", who, d->user_code,
                 d->device);
-        device_page(res, 200, who, NULL, "Signed in. You can close this tab and go back to the app.");
+        device_page(gate, res, 200, who, NULL, "Signed in. You can close this tab and go back to the app.");
     }
     else
     {
         d->state = WEBSITE_GATE_DEVICE_DENIED;
-        device_page(res, 200, who, NULL, "Denied. The app was not signed in.");
+        device_page(gate, res, 200, who, NULL,
+                    d->kind == WEBSITE_GATE_DEVICE_KIND_OAUTH ? "Denied. The agent was given nothing."
+                                                              : "Denied. The app was not signed in.");
     }
+}
+
+/* RFC 8628 3.5's answers while a code waits, each with its
+ * error_description; 1 when `res` is one of them, 0 when `d` is approved. An
+ * expired or denied code is spent by the answer. */
+static int
+device_code_wait(
+    struct WebsiteGateDeviceCode* d,
+    long long now,
+    struct HttpResponse* res)
+{
+    if( now >= d->expires )
+    {
+        d->state = WEBSITE_GATE_DEVICE_FREE;
+        json_response(res, 400, "{\"error\":\"expired_token\",\"error_description\":"
+                                "\"The code expired before it was approved. Ask for a new one.\"}");
+        return 1;
+    }
+    if( d->state == WEBSITE_GATE_DEVICE_DENIED )
+    {
+        d->state = WEBSITE_GATE_DEVICE_FREE;
+        json_response(res, 400, "{\"error\":\"access_denied\",\"error_description\":"
+                                "\"The person denied the request.\"}");
+        return 1;
+    }
+    if( d->state == WEBSITE_GATE_DEVICE_PENDING )
+    {
+        int early = d->last_poll && now - d->last_poll < WEBSITE_GATE_DEVICE_POLL_SECONDS - 1;
+
+        d->last_poll = now;
+        json_response(res, 400,
+                      early ? "{\"error\":\"slow_down\",\"error_description\":"
+                              "\"Polling faster than the interval.\"}"
+                            : "{\"error\":\"authorization_pending\",\"error_description\":"
+                              "\"Waiting for the person to approve on the device page.\"}");
+        return 1;
+    }
+    return 0;
 }
 
 /* The device-code grant of POST /device/token. RFC 8628 3.5's answers while
@@ -958,31 +1126,13 @@ device_code_grant(
     enum ToriRSServerOAuthError error;
 
     if( !form_field(req, "device_code", device_code, sizeof(device_code)) ||
-        !(d = device_code_by_device(gate, device_code)) )
+        !(d = device_code_by_device(gate, device_code)) || d->kind != WEBSITE_GATE_DEVICE_KIND_GATE )
     {
         json_response(res, 400, "{\"error\":\"invalid_grant\"}");
         return;
     }
-    if( now >= d->expires )
-    {
-        d->state = WEBSITE_GATE_DEVICE_FREE;
-        json_response(res, 400, "{\"error\":\"expired_token\"}");
+    if( device_code_wait(d, now, res) )
         return;
-    }
-    if( d->state == WEBSITE_GATE_DEVICE_DENIED )
-    {
-        d->state = WEBSITE_GATE_DEVICE_FREE;
-        json_response(res, 400, "{\"error\":\"access_denied\"}");
-        return;
-    }
-    if( d->state == WEBSITE_GATE_DEVICE_PENDING )
-    {
-        int early = d->last_poll && now - d->last_poll < WEBSITE_GATE_DEVICE_POLL_SECONDS - 1;
-
-        d->last_poll = now;
-        json_response(res, 400, early ? "{\"error\":\"slow_down\"}" : "{\"error\":\"authorization_pending\"}");
-        return;
-    }
     error = ToriRSServer_GateDeviceSignIn(d->name, now, tokens);
     d->state = WEBSITE_GATE_DEVICE_FREE;
     if( error != TORIRSSERVER_OAUTH_OK )
@@ -1347,37 +1497,332 @@ handle_play(
 
 /* GET /.well-known/oauth-authorization-server (RFC 8414). Absolute https
  * URLs on the Host the request came to: the gate is only served behind TLS. */
+/* The Host the request came to, made safe for a JSON string and a URL. */
+static void
+request_host(
+    struct HttpRequest const* req,
+    char* host,
+    size_t cap)
+{
+    int host_len = 0;
+    char const* header = HttpRequest_Header(req, "Host", &host_len);
+
+    snprintf(host, cap, "localhost");
+    if( header && host_len > 0 && host_len < (int)cap )
+    {
+        memcpy(host, header, (size_t)host_len);
+        host[host_len] = '\0';
+        for( char* scan = host; *scan; scan++ )
+            if( *scan == '"' || *scan == '\\' || *scan == '/' || *scan == '?' || *scan == '#' ||
+                (unsigned char)*scan <= ' ' )
+                *scan = '_';
+    }
+}
+
 static void
 handle_metadata(
     struct HttpRequest const* req,
     struct HttpResponse* res)
 {
-    char host[128] = "localhost";
-    char body[1400];
-    int host_len = 0;
-    char const* header = HttpRequest_Header(req, "Host", &host_len);
+    char host[128];
+    char body[1800];
 
-    if( header && host_len > 0 && host_len < (int)sizeof(host) )
-    {
-        memcpy(host, header, (size_t)host_len);
-        host[host_len] = '\0';
-        for( char* scan = host; *scan; scan++ )
-            if( *scan == '"' || *scan == '\\' || (unsigned char)*scan < ' ' )
-                *scan = '_';
-    }
+    request_host(req, host, sizeof(host));
     snprintf(body, sizeof(body),
              "{\"issuer\":\"https://%s\","
              "\"authorization_endpoint\":\"https://%s/oauth/authorize\","
              "\"token_endpoint\":\"https://%s/oauth/token\","
+             "\"device_authorization_endpoint\":\"https://%s/oauth/device_authorization\","
              "\"revocation_endpoint\":\"https://%s/oauth/revoke\","
              "\"response_types_supported\":[\"code\"],"
-             "\"grant_types_supported\":[\"authorization_code\",\"password\",\"refresh_token\"],"
+             "\"grant_types_supported\":[\"authorization_code\",\"password\",\"refresh_token\","
+             "\"urn:ietf:params:oauth:grant-type:device_code\"],"
              "\"code_challenge_methods_supported\":[\"S256\"],"
              "\"token_endpoint_auth_methods_supported\":[\"none\"],"
              "\"revocation_endpoint_auth_methods_supported\":[\"none\"],"
-             "\"scopes_supported\":[\"" TORIRSSERVER_OAUTH_SCOPE "\"]}",
-             host, host, host, host);
+             "\"scopes_supported\":[\"" TORIRSSERVER_OAUTH_SCOPE "\",\"" TORIRSSERVER_OAUTH_SCOPE_DEPLOY "\"],"
+             "\"torirs_agent_token_header\":\"" WEBSITE_GATE_AGENT_HEADER "\"}",
+             host, host, host, host, host);
     json_response(res, 200, body);
+}
+
+/* ------------------------------------------------------------------ */
+/* The OAuth device grant (website_gate.h), for agents                  */
+/* ------------------------------------------------------------------ */
+
+/* POST /oauth/device_authorization, before the ticket check. */
+static void
+handle_oauth_device_authorization(
+    struct WebsiteGate* gate,
+    struct HttpRequest const* req,
+    struct HttpResponse* res)
+{
+    struct WebsiteGateDeviceCode* slot = NULL;
+    long long now = (long long)time(NULL);
+    char client[TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX + 2] = "";
+    char asked[256] = "";
+    char scope[64] = "";
+    char host[128];
+    uint8_t bytes[32];
+    char body[1024];
+    size_t used = 0;
+
+    if( strcmp(req->method, "POST") != 0 )
+    {
+        res->status = 405;
+        return;
+    }
+    if( !form_field(req, "client_id", client, sizeof(client)) || !client[0] ||
+        strlen(client) > TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX )
+    {
+        oauth_error(res, TORIRSSERVER_OAUTH_INVALID_REQUEST,
+                    "client_id is required: what the client calls itself, 1 to 64 printable characters.");
+        return;
+    }
+    for( char const* c = client; *c; c++ )
+        if( (unsigned char)*c < ' ' || (unsigned char)*c > '~' )
+        {
+            oauth_error(res, TORIRSSERVER_OAUTH_INVALID_REQUEST,
+                        "client_id must be printable ASCII.");
+            return;
+        }
+    form_field(req, "scope", asked, sizeof(asked));
+    /* Each scope known, each once, in the order asked. */
+    for( char* at = asked; *at; )
+    {
+        size_t len;
+        char one[64];
+
+        while( *at == ' ' )
+            at++;
+        len = strcspn(at, " ");
+        if( len == 0 )
+            break;
+        if( len >= sizeof(one) )
+            len = sizeof(one) - 1;
+        memcpy(one, at, len);
+        one[len] = '\0';
+        at += strcspn(at, " ");
+        if( agent_scope_index(one) < 0 )
+        {
+            json_response(res, 400, "{\"error\":\"invalid_scope\",\"error_description\":"
+                                    "\"This site grants agents only: " TORIRSSERVER_OAUTH_SCOPE_DEPLOY "\"}");
+            return;
+        }
+        if( ToriRSServer_OAuthScopeHas(scope, one) )
+            continue;
+        if( used + len + 2 > sizeof(scope) )
+            break;
+        used += (size_t)snprintf(scope + used, sizeof(scope) - used, "%s%s", used ? " " : "", one);
+    }
+    if( !scope[0] )
+    {
+        json_response(res, 400, "{\"error\":\"invalid_scope\",\"error_description\":"
+                                "\"scope is required: " TORIRSSERVER_OAUTH_SCOPE_DEPLOY "\"}");
+        return;
+    }
+
+    for( int i = 0; i < WEBSITE_GATE_DEVICE_CODES && !slot; i++ )
+        if( gate->device_codes[i].state == WEBSITE_GATE_DEVICE_FREE || now >= gate->device_codes[i].expires )
+            slot = &gate->device_codes[i];
+    if( !slot )
+    {
+        json_response(res, 503, "{\"error\":\"temporarily_unavailable\",\"error_description\":"
+                                "\"Too many requests are waiting. Try again in a few minutes.\"}");
+        return;
+    }
+    memset(slot, 0, sizeof(*slot));
+    slot->kind = WEBSITE_GATE_DEVICE_KIND_OAUTH;
+    snprintf(slot->client_id, sizeof(slot->client_id), "%s", client);
+    snprintf(slot->scope, sizeof(slot->scope), "%s", scope);
+    snprintf(slot->device, sizeof(slot->device), "%.47s", client);
+    ToriRSServer_AuthRandom(bytes, sizeof(bytes));
+    ToriRSServer_AuthHex(bytes, sizeof(bytes), slot->device_code);
+    do
+    {
+        ToriRSServer_AuthRandom(bytes, 8);
+        for( int k = 0, at = 0; k < 8; k++ )
+        {
+            if( k == 4 )
+                slot->user_code[at++] = '-';
+            slot->user_code[at++] = k_user_code_letters[bytes[k] % (sizeof(k_user_code_letters) - 1)];
+        }
+        slot->user_code[9] = '\0';
+    } while( device_code_by_user(gate, slot->user_code, now) );
+    memset(bytes, 0, sizeof(bytes));
+    slot->expires = now + WEBSITE_GATE_DEVICE_CODE_SECONDS;
+    slot->state = WEBSITE_GATE_DEVICE_PENDING;
+
+    request_host(req, host, sizeof(host));
+    snprintf(body, sizeof(body),
+             "{\"device_code\":\"%s\",\"user_code\":\"%s\","
+             "\"verification_uri\":\"https://%s/device\","
+             "\"verification_uri_complete\":\"https://%s/device?code=%s\","
+             "\"expires_in\":%d,\"interval\":%d,\"scope\":\"%s\"}",
+             slot->device_code, slot->user_code, host, host, slot->user_code,
+             WEBSITE_GATE_DEVICE_CODE_SECONDS, WEBSITE_GATE_DEVICE_POLL_SECONDS, scope);
+    fprintf(stderr, "website_server: gate: agent code %s for client \"%s\" (scope \"%s\")\n",
+            slot->user_code, slot->client_id, slot->scope);
+    json_response(res, 200, body);
+}
+
+/* POST /oauth/token with the device_code grant, before the ticket check (an
+ * agent has none). */
+static void
+handle_oauth_device_token(
+    struct WebsiteGate* gate,
+    struct HttpRequest const* req,
+    struct HttpResponse* res)
+{
+    char device_code[80];
+    char client[TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX + 2] = "";
+    char token[TORIRSSERVER_OAUTH_TOKEN_MAX];
+    char* body;
+    struct WebsiteGateDeviceCode* d;
+    long long now = (long long)time(NULL);
+    int len;
+
+    if( !form_field(req, "device_code", device_code, sizeof(device_code)) ||
+        !(d = device_code_by_device(gate, device_code)) || d->kind != WEBSITE_GATE_DEVICE_KIND_OAUTH )
+    {
+        json_response(res, 400, "{\"error\":\"invalid_grant\",\"error_description\":"
+                                "\"No such device code.\"}");
+        return;
+    }
+    /* The code answers only to the client that asked for it. */
+    if( !form_field(req, "client_id", client, sizeof(client)) || strcmp(client, d->client_id) != 0 )
+    {
+        json_response(res, 400, "{\"error\":\"invalid_grant\",\"error_description\":"
+                                "\"This device code was issued to another client_id.\"}");
+        return;
+    }
+    if( device_code_wait(d, now, res) )
+        return;
+    d->state = WEBSITE_GATE_DEVICE_FREE;
+    /* Approved; still staff now? */
+    if( agent_scope_needs_staff(d->scope) && !WebsiteSite_IsStaff(gate, d->name) )
+    {
+        json_response(res, 400, "{\"error\":\"access_denied\",\"error_description\":"
+                                "\"The approving login is no longer staff.\"}");
+        return;
+    }
+    ToriRSServer_OAuthAgentMint(d->name, d->client_id, d->scope, now, token);
+    body = ToriMem_Alloc(ToriMem_Net(), TORIRSSERVER_OAUTH_TOKEN_MAX + 256);
+    assert(body);
+    len = snprintf(body, TORIRSSERVER_OAUTH_TOKEN_MAX + 256,
+                   "{\"access_token\":\"%s\",\"token_type\":\"Bearer\",\"expires_in\":%d,"
+                   "\"scope\":\"%s\"}",
+                   token, TORIRSSERVER_OAUTH_AGENT_SECONDS, d->scope);
+    assert(len > 0 && len < TORIRSSERVER_OAUTH_TOKEN_MAX + 256);
+    memset(token, 0, sizeof(token));
+    fprintf(stderr, "website_server: gate: agent token for '%s' to client \"%s\" (scope \"%s\")\n",
+            d->name, d->client_id, d->scope);
+    res->status = 200;
+    snprintf(res->content_type, sizeof(res->content_type), "application/json");
+    res->body = body;
+    res->body_len = len;
+    res->owns_body = 1;
+}
+
+/* The agent token a request carries, from WEBSITE_GATE_AGENT_HEADER, else
+ * from Authorization: 1 when it is good for `scope` (claims in `out`); else
+ * `res` is the RFC 6750 refusal and 0. */
+static int
+agent_bearer(
+    struct HttpRequest const* req,
+    char const* scope,
+    struct ToriRSServerOAuthClaims* out,
+    struct HttpResponse* res)
+{
+    char token[TORIRSSERVER_OAUTH_TOKEN_MAX] = "";
+    int len = 0;
+    char const* header = HttpRequest_Header(req, WEBSITE_GATE_AGENT_HEADER, &len);
+
+    if( !header )
+        header = HttpRequest_Header(req, "Authorization", &len);
+    if( header && len > 7 && strncasecmp(header, "Bearer ", 7) == 0 && len - 7 < (int)sizeof(token) )
+    {
+        memcpy(token, header + 7, (size_t)(len - 7));
+        token[len - 7] = '\0';
+        token[strcspn(token, " \t\r\n")] = '\0';
+    }
+    if( token[0] && ToriRSServer_OAuthAgentVerify(token, scope, (long long)time(NULL), out) )
+        return 1;
+    if( token[0] && ToriRSServer_OAuthVerify(token, (long long)time(NULL), out) &&
+        strcmp(out->typ, "agent") == 0 )
+    {
+        snprintf(res->www_authenticate, sizeof(res->www_authenticate),
+                 "Bearer error=\"insufficient_scope\", scope=\"%s\"", scope);
+        json_response(res, 403, "{\"error\":\"insufficient_scope\"}");
+        return 0;
+    }
+    snprintf(res->www_authenticate, sizeof(res->www_authenticate),
+             token[0] ? "Bearer error=\"invalid_token\", scope=\"%s\"" : "Bearer scope=\"%s\"", scope);
+    json_response(res, 401, token[0] ? "{\"error\":\"invalid_token\",\"error_description\":"
+                                       "\"A live agent token, please, from /oauth/device_authorization.\"}"
+                                     : "{\"error\":\"invalid_token\",\"error_description\":"
+                                       "\"An agent token is required, as " WEBSITE_GATE_AGENT_HEADER
+                                       ": Bearer <token>.\"}");
+    return 0;
+}
+
+/* GET|POST /api/deploy, before the ticket check: an agent token with the
+ * deploy scope, whose login is staff now. POST starts one (kick_players=1
+ * lets it restart the world with players on), and answers as GET does. */
+static void
+handle_api_deploy(
+    struct WebsiteGate* gate,
+    struct HttpRequest const* req,
+    struct HttpResponse* res)
+{
+    struct ToriRSServerOAuthClaims claims;
+    char kick[8] = "";
+    char const* refused;
+    char* body;
+    int len;
+    int is_post = strcmp(req->method, "POST") == 0;
+
+    if( !is_post && strcmp(req->method, "GET") != 0 && strcmp(req->method, "HEAD") != 0 )
+    {
+        res->status = 405;
+        return;
+    }
+    if( !agent_bearer(req, TORIRSSERVER_OAUTH_SCOPE_DEPLOY, &claims, res) )
+        return;
+    if( !WebsiteSite_IsStaff(gate, claims.sub) )
+    {
+        json_response(res, 403, "{\"error\":\"access_denied\",\"error_description\":"
+                                "\"The login that approved this token is no longer staff.\"}");
+        return;
+    }
+    if( is_post )
+    {
+        form_field(req, "kick_players", kick, sizeof(kick));
+        refused = WebsiteDeploy_Start(claims.sub, claims.client, strcmp(kick, "1") == 0);
+        if( refused )
+        {
+            char escaped[512];
+            char out[640];
+            size_t used = 0;
+
+            for( char const* scan = refused; *scan && used + 2 < sizeof(escaped); scan++ )
+            {
+                if( *scan == '"' || *scan == '\\' )
+                    escaped[used++] = '\\';
+                escaped[used++] = *scan;
+            }
+            escaped[used] = '\0';
+            snprintf(out, sizeof(out), "{\"error\":\"refused\",\"error_description\":\"%s\"}", escaped);
+            json_response(res, 409, out);
+            return;
+        }
+    }
+    body = WebsiteDeploy_Json(&len);
+    res->status = is_post ? 202 : 200;
+    snprintf(res->content_type, sizeof(res->content_type), "application/json");
+    res->body = body;
+    res->body_len = len;
+    res->owns_body = 1;
 }
 
 /* The authorize page: a player-account login, carrying the request's
@@ -2208,6 +2653,34 @@ WebsiteGate_Handle(
     if( path_is(req->path, "/device/authorize") )
     {
         handle_device_authorize(gate, req, res);
+        return 1;
+    }
+    /* The standard device grant for agents, and what its token opens: all
+     * before the ticket check, since an agent holds no ticket. */
+    if( path_is(req->path, "/oauth/device_authorization") )
+    {
+        handle_oauth_device_authorization(gate, req, res);
+        return 1;
+    }
+    if( is_post && path_is(req->path, "/oauth/token") )
+    {
+        char grant[64] = "";
+
+        form_field(req, "grant_type", grant, sizeof(grant));
+        if( strcmp(grant, "urn:ietf:params:oauth:grant-type:device_code") == 0 )
+        {
+            handle_oauth_device_token(gate, req, res);
+            return 1;
+        }
+    }
+    if( path_is(req->path, "/api/deploy") )
+    {
+        handle_api_deploy(gate, req, res);
+        return 1;
+    }
+    if( is_get && path_is(req->path, "/.well-known/oauth-authorization-server") )
+    {
+        handle_metadata(req, res);
         return 1;
     }
     /* The approval page, signed out: through the sign-in form and back. */

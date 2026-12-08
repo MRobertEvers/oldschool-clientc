@@ -266,7 +266,79 @@ ToriRSServer_OAuthVerify(
     FlatJson_String((const char*)claims, (size_t)claims_len, "scope", out->scope,
                     sizeof(out->scope));
     FlatJson_String((const char*)claims, (size_t)claims_len, "fam", out->fam, sizeof(out->fam));
+    FlatJson_String((const char*)claims, (size_t)claims_len, "azp", out->client,
+                    sizeof(out->client));
     return out->exp > now;
+}
+
+int
+ToriRSServer_OAuthScopeHas(
+    const char* list,
+    const char* scope)
+{
+    size_t want;
+
+    assert(list);
+    assert(scope);
+    want = strlen(scope);
+    if( want == 0 )
+        return 0;
+    for( const char* at = list; *at; )
+    {
+        size_t len;
+
+        while( *at == ' ' )
+            at++;
+        len = strcspn(at, " ");
+        if( len == want && memcmp(at, scope, want) == 0 )
+            return 1;
+        at += len;
+    }
+    return 0;
+}
+
+void
+ToriRSServer_OAuthAgentMint(
+    const char* login,
+    const char* client_id,
+    const char* scope,
+    long long now,
+    char out[TORIRSSERVER_OAUTH_TOKEN_MAX])
+{
+    char claims[768];
+    char login_json[160];
+    char client_json[TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX * 2 + 1];
+    char scope_json[128];
+    char jti[TORIRSSERVER_OAUTH_ID_HEX + 1];
+
+    assert(login);
+    assert(client_id);
+    assert(scope);
+    assert(out);
+    json_escape(login, login_json, sizeof(login_json));
+    json_escape(client_id, client_json, sizeof(client_json));
+    json_escape(scope, scope_json, sizeof(scope_json));
+    new_id(jti);
+    snprintf(claims, sizeof(claims),
+             "{\"iss\":\"%s\",\"aud\":\"%s\",\"sub\":\"%s\",\"name\":\"%s\",\"azp\":\"%s\","
+             "\"scope\":\"%s\",\"typ\":\"agent\",\"iat\":%lld,\"exp\":%lld,\"jti\":\"%s\"}",
+             TORIRSSERVER_OAUTH_ISSUER, TORIRSSERVER_OAUTH_AUDIENCE, login_json, login_json,
+             client_json, scope_json, now, now + TORIRSSERVER_OAUTH_AGENT_SECONDS, jti);
+    jwt_sign(claims, out);
+}
+
+int
+ToriRSServer_OAuthAgentVerify(
+    const char* token,
+    const char* scope,
+    long long now,
+    struct ToriRSServerOAuthClaims* out)
+{
+    assert(token);
+    assert(scope);
+    assert(out);
+    return ToriRSServer_OAuthVerify(token, now, out) && strcmp(out->typ, "agent") == 0 &&
+           out->client[0] && ToriRSServer_OAuthScopeHas(out->scope, scope);
 }
 
 /* ------------------------------------------------------------------ */

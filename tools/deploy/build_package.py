@@ -949,12 +949,17 @@ ready = {web_port}
 """
 
 
-def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: str) -> None:
+def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: str,
+                        deploy_cmd: str = "") -> None:
     """torirsd.ini: the five servers, their order and their environment."""
     landing = "/?args=--manifest,manifests/manifest_latest.ini&ws=ws"
+    gate_env = f"TORIRSSERVER_GATE_URL = {gate_url}\n" if gate_url else ""
+    if deploy_cmd:
+        # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
+        gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
     text = TORIRSD_INI.format(
         world=WORLD, exe=EXE, game_port=game_port, web_port=web_port,
-        gate_env=f"TORIRSSERVER_GATE_URL = {gate_url}\n" if gate_url else "",
+        gate_env=gate_env,
         website_gate=f'--gate "{landing}" ' if gate_url else "",
         game_gate=" --gate" if gate_url else "")
     (stage / "torirsd.ini").write_text(text, encoding="utf-8")
@@ -1017,6 +1022,11 @@ def main() -> int:
                     help="put the world behind the sign-in gate (torirsd.ini runs the "
                          "website and the game with --gate); PUBLIC_URL, e.g. "
                          "https://torirs.example.com, is what invite links name")
+    ap.add_argument("--deploy-cmd", default="", metavar="ABSOLUTE_PATH",
+                    help="the command the website runs to deploy the latest v3 when staff "
+                         "ask (TORIRS_DEPLOY_CMD in torirsd.ini), e.g. the checkout's "
+                         "tools/deploy/autodeploy.sh; unset, the Deploy page says deploys "
+                         "are not set up")
     ap.add_argument("--android", action="store_true",
                     help="also build the prod Android app's game pack into "
                          "build-web/android/ (needs the NDK: ANDROID_NDK_HOME, "
@@ -1125,7 +1135,7 @@ def main() -> int:
     copy_tree(REPO / "script", stage / "script")
     stage_quest_tests(stage)
     stage_scripts(stage, args.game_port, args.web_port, args.ws_host, sha, content_sha, date)
-    write_daemon_config(stage, args.game_port, args.web_port, args.gate)
+    write_daemon_config(stage, args.game_port, args.web_port, args.gate, args.deploy_cmd)
     # The staged torirsd reads the staged file: a config it refuses fails the
     # package here, not the deployment's first start.
     check = subprocess.run([str(stage / "bin" / f"torirsd{EXE}"), "--check", "torirsd.ini"],

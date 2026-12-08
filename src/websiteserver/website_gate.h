@@ -18,6 +18,13 @@
  *                          name + password, or its last refresh token -> a
  *                          ticket and a rotated 30-day refresh token
  *   POST /device/revoke    sign that device out
+ *   POST /oauth/device_authorization, and /oauth/token with the device_code
+ *                          grant: the standard device grant, for an agent
+ *                          (below, "OAuth device grant")
+ *   GET|POST /api/deploy   an agent token with the `deploy` scope: what is
+ *                          live and the last deploy / start one
+ *                          (website_deploy.h)
+ *   GET  /.well-known/oauth-authorization-server   RFC 8414, to anyone
  *   anything else          the game's own routes, with a good ticket; without
  *                          one a GET goes to /login and the rest are 401
  *
@@ -42,6 +49,7 @@
  */
 
 #include "service/http_server.h"
+#include "torirsserver/torirs_server_oauth.h"
 
 #include <stddef.h>
 
@@ -77,6 +85,41 @@ struct WebsiteLinks;
 #define WEBSITE_GATE_DEVICE_CODE_SECONDS 600
 #define WEBSITE_GATE_DEVICE_POLL_SECONDS 5
 
+/*
+ * The OAuth device grant: RFC 8628 in its standard shape, as the IaP in front
+ * of the site (auth.mrobertevers.com) offers it, for a client that should get
+ * LESS than a web login's whole session -- an AI agent asked in chat to deploy.
+ *
+ *   POST /oauth/device_authorization   client_id (what the client calls
+ *        itself, 1-64 printable characters, unregistered) and scope (`deploy`)
+ *        -> device_code, user_code, verification_uri(_complete), expires_in,
+ *           interval
+ *   the person opens /device (or types the code there), signed in to the
+ *        gate, sees the client's name and every scope in plain words, and
+ *        approves. `deploy` is approved only by STAFF (website_site.h
+ *        WebsiteSite_IsStaff).
+ *   POST /oauth/token  grant_type=urn:ietf:params:oauth:grant-type:device_code,
+ *        device_code, client_id (the one that asked)
+ *        -> authorization_pending | slow_down | access_denied | expired_token
+ *           | invalid_grant, or an access token (torirs_server_oauth.h "AGENT
+ *           token") for TORIRSSERVER_OAUTH_AGENT_SECONDS. No refresh token.
+ *
+ * The token is presented as `X-ToriRS-Authorization: Bearer <token>`, or as
+ * `Authorization: Bearer` where nothing in front of the site needs that header:
+ * behind the IaP, Authorization carries the IaP's own token. Its codes and the
+ * gate's own (/device/authorize, /device/token) are never redeemable at each
+ * other's endpoint, and staff is checked again on every use.
+ */
+#define WEBSITE_GATE_AGENT_HEADER "X-ToriRS-Authorization"
+
+enum WebsiteGateDeviceKind
+{
+    /** /device/authorize: a gate ticket for an app (the RuneLite plugin). */
+    WEBSITE_GATE_DEVICE_KIND_GATE = 0,
+    /** /oauth/device_authorization: a scoped agent token. */
+    WEBSITE_GATE_DEVICE_KIND_OAUTH,
+};
+
 enum WebsiteGateDeviceState
 {
     WEBSITE_GATE_DEVICE_FREE = 0,
@@ -88,6 +131,11 @@ enum WebsiteGateDeviceState
 struct WebsiteGateDeviceCode
 {
     enum WebsiteGateDeviceState state;
+    enum WebsiteGateDeviceKind kind;
+    /** KIND_OAUTH: the client_id that asked (only it may redeem the code),
+     *  and the scopes it asked for, space-separated. */
+    char client_id[TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX + 1];
+    char scope[64];
     /** 64 hex digits: what the client polls with, never shown. */
     char device_code[65];
     /** "BCDF-GHJK": what the person sees and the page is opened with. */

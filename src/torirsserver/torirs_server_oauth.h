@@ -67,6 +67,22 @@
 /* An id, code or OTL: 16 random bytes as hex. */
 #define TORIRSSERVER_OAUTH_ID_HEX 32
 
+/*
+ * A web login's AGENT token: what the gate's standard device-code grant
+ * (RFC 8628 in the shape the IaP in front of the site uses, website_gate.h
+ * "OAuth device grant") gives a client such as an AI agent -- an access token
+ * for an hour, good only for its scopes, never a gate ticket. A JWT with typ
+ * "agent", so no endpoint that takes a player's access token takes it (or the
+ * reverse). `sub` is the web login as keyed, `azp` the client_id that asked.
+ * Stateless: it outlives the restart a deploy makes, which is what lets an
+ * agent read back the deploy it started. No refresh token: each grant is one
+ * approval by a person.
+ */
+#define TORIRSSERVER_OAUTH_AGENT_SECONDS 3600
+#define TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX 64
+/* Build and deploy the latest v3 code and content, and read how it went. */
+#define TORIRSSERVER_OAUTH_SCOPE_DEPLOY "deploy"
+
 enum ToriRSServerOAuthError
 {
     TORIRSSERVER_OAUTH_OK = 0,
@@ -238,6 +254,8 @@ struct ToriRSServerOAuthClaims
     char typ[16];
     char jti[TORIRSSERVER_OAUTH_ID_HEX + 1];
     char fam[TORIRSSERVER_OAUTH_ID_HEX + 1];
+    /** An agent token's client (its "azp"); "" for every other token. */
+    char client[TORIRSSERVER_OAUTH_AGENT_CLIENT_MAX + 1];
     long long iat;
     long long exp;
 };
@@ -249,6 +267,33 @@ ToriRSServer_OAuthVerify(
     const char* token,
     long long now,
     struct ToriRSServerOAuthClaims* out);
+
+/** An agent token (above) for web login `login` (as keyed), asked for by
+ *  `client_id` with the space-separated `scope`, good from `now` for
+ *  TORIRSSERVER_OAUTH_AGENT_SECONDS. Who may be given which scope is the
+ *  caller's to have checked. */
+void
+ToriRSServer_OAuthAgentMint(
+    const char* login,
+    const char* client_id,
+    const char* scope,
+    long long now,
+    char out[TORIRSSERVER_OAUTH_TOKEN_MAX]);
+
+/** 1 when `token` is an agent token this key signed, unexpired at `now`, whose
+ *  scope list holds `scope`; `out` gets its claims. */
+int
+ToriRSServer_OAuthAgentVerify(
+    const char* token,
+    const char* scope,
+    long long now,
+    struct ToriRSServerOAuthClaims* out);
+
+/** 1 when the space-separated `list` holds the scope `scope`. */
+int
+ToriRSServer_OAuthScopeHas(
+    const char* list,
+    const char* scope);
 
 /** base64url without padding (RFC 4648 5), for PKCE and the tests.
  *  `out` holds 4 * ceil(len / 3) + 1 bytes. */
