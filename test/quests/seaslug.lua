@@ -744,6 +744,14 @@ return {
 
         t.quest.expect_complete() -- writes quest.varp_complete/quest.scroll_title/quest.points/quest.journal
 
+        -- RSProx index 4406: the Fishing xp lands mid-dialogue [994], the scroll
+        -- opens on the last page [996], and the level-up follows the scroll's
+        -- close [1004..1005]. It never showed on the live world (2026-12-06):
+        -- [advancestat,fishing] was compiled under the music track's id.
+        t.check("finish.levelupAfterScroll", t.await({ level = function() return t.chat.kind() == "levelup" end,
+            note = "the Fishing level-up box after the scroll" }, 6) == "ok", "levelup box after the scroll")
+        t.chat.close()
+
         -- caroline.rs2's [queue,seaslug_quest_complete]: stat_advance(fishing,
         -- 71750) (7175 Fishing XP at the pack's 10x fixed-point scale) and
         -- inv_add(inv, bigoysterpearls, 1) -- the two rewards the scroll

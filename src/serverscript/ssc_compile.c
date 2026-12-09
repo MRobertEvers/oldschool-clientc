@@ -3286,7 +3286,7 @@ parse_header(
          * walkthrough fallback owned the key and won. The pendant did nothing,
          * and nothing said why.
          *
-         * The fallback is deliberate: only loc/npc/obj are mapped here, so a
+         * The fallback is deliberate: only loc/npc/obj/stat are mapped here, so a
          * trigger family this does not know about resolves exactly as before.
          */
         if( !is_category )
@@ -3312,6 +3312,14 @@ parse_header(
                      strcmp(trigger_name, "opplayeru") == 0 ||
                      strcmp(trigger_name, "applayeru") == 0 )
                 want = SSC_SYM_OBJ;
+            /* A skill. `fishing` is also a music track, and the track sorts
+             * first: `[advancestat,fishing]` was keyed by the track's id, the
+             * engine's lookup for stat 10 found nothing, and no Fishing
+             * level-up ever showed (Sea Slug and Fishing Contest on the live
+             * world, 2026-12-06/07). */
+            else if( strcmp(trigger_name, "advancestat") == 0 ||
+                     strcmp(trigger_name, "changestat") == 0 )
+                want = SSC_SYM_STAT;
 
             /* `opheldt`/`opnpct` and friends take an interface COMPONENT
              * (`magic_spellbook:magic_dart`), not an obj or npc — the colon is
@@ -3335,9 +3343,10 @@ parse_header(
                                 "subject '%s' of trigger '%s' is not a %s; "
                                 "use the trigger that matches what it is",
                                 subject, trigger_name,
-                                want == SSC_SYM_LOC   ? "loc"
-                                : want == SSC_SYM_NPC ? "npc"
-                                                      : "obj");
+                                want == SSC_SYM_LOC    ? "loc"
+                                : want == SSC_SYM_NPC  ? "npc"
+                                : want == SSC_SYM_STAT ? "stat"
+                                                       : "obj");
                 }
             }
         }

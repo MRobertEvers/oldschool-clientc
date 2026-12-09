@@ -60,6 +60,14 @@ EXCLUDE = re.compile(
     r"^tbwcu_|^safalaan|^pirate_irate|_bubbles$|_inactive$|^flytrap|^gnomeballer|^nasty_tree|_sitting$|"
     r"_invisible\d*$|^warguild_|^mudskipper|^castle_drakan_|^sotfa_")
 
+# The wiki's `aggressive = Varies` reads as not aggressive. Where the page says
+# which version varies and it is not this id, the answer for this id is here.
+VARIES = {
+    # "Guard dog": only the Xeric's Glade dogs by the fruit stalls (version 2,
+    # hosidius_guarddog 7209) wait for a thief. Version 1 (id 114) is the one in
+    # McGrubor's Wood, Handelmort Mansion and the Black Arm hideout, and hunts.
+    "guarddog": "wiki 'Guard dog' (aggressive = Varies: only version 2, Xeric's Glade, waits for a thief)",
+}
 AI = re.compile(r"^\[(ai_timer|ai_hunt|ai_opplayer2|ai_applayer2|ai_queue1),([a-z0-9_]+)\]", re.M)
 
 
@@ -138,13 +146,15 @@ def main():
         wiki = None
         if out["status"] == "resolved":
             wiki = bool(G.extract_fields(out["version"]["fields"], level, size).get("aggressive"))
+        if wiki is False and name in VARIES:
+            wiki = True
         if wiki is False or (wiki is None and name not in recorded):
             if name in recorded:
                 skipped.append((name, "wiki says not aggressive", out.get("title") or ""))
             continue
         if name not in spawned or not re.fullmatch(r"[a-z0-9_]+", name):
             continue
-        title = ("wiki %r (aggressive = Yes)" % out.get("title")) if wiki else recorded[name]
+        title = VARIES.get(name) or (("wiki %r (aggressive = Yes)" % out.get("title")) if wiki else recorded[name])
         if wiki and name in recorded:
             title += "; " + recorded[name]
         why = None

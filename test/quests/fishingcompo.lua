@@ -397,8 +397,13 @@ return {
             "player:In where?",
             "npc:Why the tunnel of course!",
             "player:Excellent. That will come in most handy.",
-            "end",
         })
+        -- RSProx index 4404: the Fishing level-up the reward earned opens when
+        -- the dwarf's last page shuts (no empty chatbox between), not before
+        -- his pages.
+        t.check("finish.levelupAfterDwarf", t.await({ level = function() return t.chat.kind() == "levelup" end,
+            note = "the Fishing level-up box after the dwarf's pages" }, 6) == "ok", "levelup box after the dwarf")
+        t.chat.close()
         t.finish(0)
     end,
 }
