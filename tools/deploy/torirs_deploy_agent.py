@@ -265,7 +265,9 @@ def main():
                                         "status", "deploy", "logout"))
     ap.add_argument("--site", default="https://torirs.mrobertevers.com")
     ap.add_argument("--issuer", default="https://auth.mrobertevers.com")
-    ap.add_argument("--client", default=f"Claude Code deploy agent on {socket.gethostname().split('.')[0]}")
+    # The IaP refuses a client_id with spaces ("1 to 64 printable ASCII characters,
+    # no spaces", 2026-12-09).
+    ap.add_argument("--client", default=f"claude-code-deploy-{socket.gethostname().split('.')[0]}"[:64])
     ap.add_argument("--direct", action="store_true", help="no IaP in front (the LAN address)")
     ap.add_argument("--offline", action="store_true", help="iap-start: also ask for offline_access")
     ap.add_argument("--kick-players", action="store_true", help="deploy: restart even with players on")
