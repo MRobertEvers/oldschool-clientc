@@ -872,6 +872,11 @@ main(
     srv.members_world = ToriRSServer_FlagDefaultOn("TORIRSSERVER_MEMBERS_WORLD");
     ToriRSServer_WorldEventsFromEnv(&srv);
     srv.wire = wire;
+    /* The logout phase's clocks, now rather than at the first login: a bad
+     * revconfig [logout] stops the boot, not a player's login. The selftest,
+     * --botrun and --scriptrun choose their own wire and load at WorldInit. */
+    if( !selftest && !botrun && !scriptrun )
+        ToriRSServer_LogoutClocksLoad(&srv);
     {
         /* `--dev` beats TORIRSSERVER_DEV beats the build's default. */
         char const* dev_env = getenv("TORIRSSERVER_DEV");

@@ -294,7 +294,7 @@ enum
      * sends past 50 (deob client.java, `field709.field1556 > 50`; Client.ts:2181
      * says one second). Cycles and not wall time, so an unlocked clock that
      * runs ticks faster than real time still answers the server's
-     * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS in ticks. */
+     * no-response logout clock (revconfig [logout]) in ticks. */
     APP_NET_KEEPALIVE_CYCLES = 50,
     /* Mouseover text origin inside the viewport. The reference container puts
      * its text child at (0,0); the classic client drew the same line at

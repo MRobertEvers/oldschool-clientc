@@ -86,10 +86,15 @@ so there is nothing in base content to hang it on. It belongs in a Leagues lane.
 Ported 2026-12-09 into `phase_logouts` (torirs_server_world.c):
 
 - **Forced:** everyone on a shutdown (told `updating`, reason 2), and a player the
-  world has heard nothing from for 100 ticks (60 s). A force skips
+  world has heard nothing from for `no_response_ticks`. A force skips
   `p_preventlogout`, but still waits for the player's queues and access.
-- **Idle request:** 50 ticks (30 s) with no connection. A request waits out any
-  hold and sends no message.
+- **Idle request:** `no_connection_ticks` with no connection. A request waits out
+  any hold and sends no message.
+- **The two clocks** are the revision's revconfig `[logout]` section
+  (`ToriRSServer_LogoutClocksLoad`). LostCity's are 50 and 100 ticks (30 s, 60 s);
+  osrs243 gives both 500 (five minutes), at the owner's word (2026-12-09), so a
+  dropped connection or a hidden tab keeps its player in the world for five
+  minutes. A revision whose revconfig does not state them runs LostCity's.
 - **The client's IDLE** packet is an idle request too, told `kicked`.
 - **Invalid while logging out:** a player the logout phase is holding or has let go
   is not valid (`ToriRSServer_PlayerIsValid`, the reference's `isValid`). Npc hunts,
@@ -121,7 +126,7 @@ Ported 2026-12-09 into `phase_logouts` (torirs_server_world.c):
 | Colosseum wave hold | 14 ticks, unverified. The other wave-start refusal in the index, 3938 (normal world), could not be transcribed: the blob share was not mounted |
 | idle logout | client-driven: 5 min of no mouse or keys (wall clock) sends IDLE, and the server answers `kicked` |
 | six-hour limit | 33000 / 35000 / 35500 warnings, then a kick request from 36000 |
-| no connection 30 s / silent 60 s / shutdown | LostCity's rules, in the phase |
+| no connection / silent / shutdown | LostCity's rules, in the phase; the clocks are revconfig `[logout]` (osrs243: 5 min each) |
 | "wait a few moments" hold | Leagues task hold (see 4). Not in base content |
 
 Open rows: `tools/porcelain_gate/shots/DEFECTS.tsv`, SERVER-LOGOUT-*.

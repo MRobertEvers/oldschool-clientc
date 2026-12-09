@@ -1299,11 +1299,16 @@ enum
  * input clock of its own for it.
  *
  * A player with no connection asks for an idle logout after
- * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS (the reference's TIMEOUT_NO_CONNECTION,
- * 30 s), which `p_preventlogout` defers; one the world has heard nothing from for
- * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS (TIMEOUT_NO_RESPONSE, 60 s) is forced
+ * `srv->logout_no_connection_ticks`, which `p_preventlogout` defers; one the
+ * world has heard nothing from for `srv->logout_no_response_ticks` is forced
  * out, a hold or not -- as everyone is on a shutdown. A forced logout still waits
  * for the player's queues and access, as every logout does.
+ *
+ * Both clocks are the revision's revconfig `[logout]` section
+ * (ToriRSServer_LogoutClocksLoad; osrs243 gives a dropped connection and a
+ * silent one -- a hidden web tab -- five minutes each). A revision whose
+ * revconfig does not state them runs the reference's: TIMEOUT_NO_CONNECTION
+ * (30 s) and TIMEOUT_NO_RESPONSE (60 s), below.
  */
 #define TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS 50
 #define TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS 100
@@ -4159,8 +4164,8 @@ struct ToriRSServerPlayer
      * to it (World.ts "reconnect a new socket with player in the world");
      * here the same is ToriRSServer_WorldDetachPlayer /
      * ToriRSServer_WorldAttachPlayer. What ends it is the world's logout
-     * phase: an idle request after TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
-     * forced after TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
+     * phase: an idle request after srv->logout_no_connection_ticks,
+     * forced after srv->logout_no_response_ticks.
      */
     int detached;
     /** The cipher seed of the session last attached: what a GAMERECONNECT
@@ -4198,7 +4203,7 @@ struct ToriRSServerPlayer
     int logout_reason;
     /** The reference's `lastResponse`: the tick the world last heard any
      *  packet from this player's client, keepalives included. The logout
-     *  phase forces out a player silent for TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
+     *  phase forces out a player silent for srv->logout_no_response_ticks.
      *  TORIRSSERVER_INPUT_TICK_NEVER for a slot with no client (a fixture, a bot). */
     int32_t last_response_tick;
     /** The reference's `lastConnected`: the last tick a session was attached,
@@ -5791,6 +5796,13 @@ struct ToriRSServer
      *  (the reference's `World.shutdown`), told `updating`. */
     int shutting_down;
 
+    /** The logout phase's two clocks, in ticks, from the revconfig's `[logout]`
+     *  section (ToriRSServer_LogoutClocksLoad): an idle logout after this long
+     *  with no connection, a forced one after this long with nothing heard.
+     *  0 until loaded. */
+    int32_t logout_no_connection_ticks;
+    int32_t logout_no_response_ticks;
+
     /** 1 once the npc pool exists and the roster may be stood up into it.
      *  `ToriRSServer_WorldSceneRebuild` runs before `ToriRSServer_WorldBuildEntities`
      *  at login — it has to, collision comes first — and that rebuild would
@@ -6763,7 +6775,7 @@ ToriRSServer_WorldRemovePlayer(
  * The player's connection went, and nothing logged it out: it stays in the
  * world, as it was, with no client (ToriRSServerPlayer::detached). No
  * `[logout]`, no save, no slot freed -- the session is still the player's
- * until the world's logout phase ends it (TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS)
+ * until the world's logout phase ends it (srv->logout_no_connection_ticks)
  * or a reconnect takes it back (ToriRSServer_WorldAttachPlayer). Every send to it
  * is dropped meanwhile, as for any sessionless player.
  */
@@ -8703,6 +8715,18 @@ ToriRSServer_PlayerCanAccess(
  *  (Zone.getAllPlayersSafe, PathingEntity's target check, Npc's). */
 int
 ToriRSServer_PlayerIsValid(const struct ToriRSServerPlayer* player);
+
+/*
+ * The logout phase's clocks for this world's revision: `[logout]`
+ * no_connection_ticks= and no_response_ticks= in the revision's revconfig cache
+ * INI -- TORIRSSERVER_REVCONFIG names it, else revconfig/<rev>/<rev>_dat2_cache.ini
+ * from the working directory. A revision with no such file or section runs
+ * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS / _NO_RESPONSE_TICKS; the environment's
+ * variables of those names beat both (a test's short clock). Says on stderr which
+ * it took. Needs `srv->wire`; idempotent.
+ */
+void
+ToriRSServer_LogoutClocksLoad(struct ToriRSServer* srv);
 
 /** `Player.closeModal(clearWeakQueue)`. The `false` form has exactly one caller
  *  in the reference and exactly one here: the automatic chat close when a parked

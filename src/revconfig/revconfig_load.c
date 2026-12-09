@@ -162,6 +162,15 @@ push_element_from_ini_header(
         }
     }
 
+    /* `[logout]` is the world's, not the client's: torirsserver reads it from
+     * the same cache INI (ToriRSServer_LogoutClocksLoad). Skipped whole, keys
+     * included, as a section for another platform is. */
+    if( strcmp(item_type, "logout") == 0 )
+    {
+        s_ini_section_skipped = 1;
+        return;
+    }
+
     strncpy(s_ini_item_type, item_type, sizeof(s_ini_item_type) - 1);
     s_ini_item_type[sizeof(s_ini_item_type) - 1] = '\0';
 

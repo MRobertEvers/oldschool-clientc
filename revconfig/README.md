@@ -125,6 +125,25 @@ low memory too (client.drawFlames has no test of it), and Pix3D's texel pool
 addressing) follow from `texture_size` -- this client bakes every texture once
 at its size and its kernels address 64 or 128 per texture.
 
+## [logout]: the world's logout clocks (read by torirsserver)
+
+The one section the client does not read: the loader skips it whole
+(`revconfig_load.c`), and `torirsserver` reads it from the same cache INI at boot
+(`ToriRSServer_LogoutClocksLoad`: `TORIRSSERVER_REVCONFIG`, else
+`revconfig/<rev>/<rev>_dat2_cache.ini` from its working directory, the package
+root on the NUC).
+
+```ini
+[logout]
+no_connection_ticks=500 ; a dropped connection: an idle logout after this, deferred by combat
+no_response_ticks=500   ; nothing heard (dropped, or a hidden tab whose page stopped): forced
+```
+
+Game ticks. Undeclared, the server runs LostCity's `TIMEOUT_NO_CONNECTION` and
+`TIMEOUT_NO_RESPONSE` (50 and 100) and says so on its boot line; the environment
+variables `TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS` / `_NO_RESPONSE_TICKS` beat
+both (a test's short clock).
+
 ## Var names
 
 A `[varbit:]` / `[varp:]` / `[varc:]` section is named the way the content tree

@@ -236,4 +236,30 @@ test_load(void)
 
     revconfig_buffer_free(fields);
     revconfig_item_buffer_free(items);
+
+    /* `[logout]` is torirsserver's (ToriRSServer_LogoutClocksLoad): the client
+     * takes nothing from it -- no item, no field, no "has no key" line -- and
+     * the section after it loads as usual. */
+    {
+        static char const server_ini[] = "[logout]\n"
+                                         "no_connection_ticks=500\n"
+                                         "no_response_ticks=500\n"
+                                         "\n"
+                                         "[frame]\n"
+                                         "cap_fps=50\n";
+        struct RevConfigBuffer* server_fields = revconfig_buffer_new(16);
+
+        TEST_ASSERT(server_fields != NULL, "alloc");
+        revconfig_load_fields_from_ini_bytes(
+            (const uint8_t*)server_ini, (uint32_t)(sizeof(server_ini) - 1), server_fields);
+        TEST_ASSERT(count_kind(server_fields, RCFIELD_ITEMTYPE) == 1, "[logout] makes no item");
+        for( uint32_t i = 0; i < server_fields->field_count; i++ )
+            TEST_ASSERT(strcmp(server_fields->fields[i].value, "500") != 0, "[logout] keys are not fields");
+        for( uint32_t i = 0; i < server_fields->field_count; i++ )
+            if( server_fields->fields[i].kind == RCFIELD_ITEMTYPE )
+                TEST_ASSERT(strcmp(server_fields->fields[i].value, "frame") == 0,
+                            "the one item is the section after [logout]");
+        TEST_ASSERT(count_kind(server_fields, RCFIELD_FRAME_CAP_FPS) == 1, "and keeps its key");
+        revconfig_buffer_free(server_fields);
+    }
 }

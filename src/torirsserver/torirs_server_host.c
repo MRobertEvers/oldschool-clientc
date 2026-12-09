@@ -1860,8 +1860,8 @@ host_logout_everyone(struct ToriRSServerHost* host)
 
 /*
  * The players the world's logout phase let go that have no connection to end:
- * a detached player's idle request (TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS),
- * its forced logout (TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS), a shutdown. A
+ * a detached player's idle request (srv->logout_no_connection_ticks),
+ * its forced logout (srv->logout_no_response_ticks), a shutdown. A
  * connected one was told LOGOUT_WITHREASON and its session killed; the teardown
  * that follows removes rather than detaches it (logout_requested).
  */

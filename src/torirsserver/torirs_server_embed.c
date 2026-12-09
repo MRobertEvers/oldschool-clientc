@@ -214,6 +214,7 @@ ToriRSServer_EmbedStart(char const* rev_name)
         }
         embed->srv.wire = wire;
         fprintf(stderr, "torirsserver: embedded wire %s\n", wire->name);
+        ToriRSServer_LogoutClocksLoad(&embed->srv);
     }
     /* The world's cache, once, for this embedded server's life (it starts
      * with the session and stops with it): every module reads through

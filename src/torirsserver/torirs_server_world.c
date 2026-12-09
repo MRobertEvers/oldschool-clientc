@@ -38,6 +38,7 @@
 #include "torirs_server_scene.h"
 #include "torirs_server_control.h"
 #include "torirs_server_world_internal.h"
+#include "3rd/ini/ini.h"
 #include "streams/face_write.h"
 #include "torirsserver/wire/core/wire_if_inbound.h"
 #include "world/map/collision_map.h"
@@ -17339,6 +17340,9 @@ ToriRSServer_WorldInit(
         return;
     }
     srv->world_built = 1;
+    /* Already loaded at boot by a socket server or an embed; a scriptrun or
+     * the selftest builds its world here. */
+    ToriRSServer_LogoutClocksLoad(srv);
 
     srv->zone_x = zone_x;
     srv->zone_z = zone_z;
@@ -20281,40 +20285,149 @@ phase_players(struct ToriRSServer* srv)
 }
 
 /*
- * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS / _NO_RESPONSE_TICKS, or the same
- * names in the environment: a shorter clock for a test that would otherwise
- * wait 30 or 60 s (test-torirsserver-host-reattach).
+ * A clock from the environment (a test's short one), 0 when unset.
+ * test-torirsserver-host-reattach waits 20 ticks for a dropped connection, not
+ * five minutes.
  */
 static int32_t
-logout_timeout_ticks(
-    const char* env,
-    int32_t fallback)
+logout_clock_from_env(const char* env)
 {
     const char* configured = getenv(env);
 
-    return configured && atoi(configured) > 0 ? (int32_t)atoi(configured) : fallback;
+    return configured && atoi(configured) > 0 ? (int32_t)atoi(configured) : 0;
 }
 
+/* One `[logout]` key's value as ticks; a value that is not a positive number
+ * stops the boot, naming the file. */
 static int32_t
-timeout_no_connection_ticks(void)
+logout_clock_parse(
+    const char* path,
+    const char* key,
+    const char* value)
 {
-    static int32_t ticks = -1;
+    char* end = NULL;
+    long ticks = strtol(value, &end, 10);
 
-    if( ticks < 0 )
-        ticks = logout_timeout_ticks("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS",
-                                     TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS);
-    return ticks;
+    while( end && (*end == ' ' || *end == '\t') )
+        end++;
+    if( !end || end == value || (*end != '\0' && *end != ';') || ticks <= 0 || ticks > INT32_MAX )
+    {
+        fprintf(stderr, "torirsserver: %s [logout] %s=%s is not a tick count\n", path, key, value);
+        abort();
+    }
+    return (int32_t)ticks;
 }
 
-static int32_t
-timeout_no_response_ticks(void)
+/*
+ * `[logout]` no_connection_ticks= / no_response_ticks= from the revconfig cache
+ * INI at `path`. Leaves *out untouched for a key the file does not state; 0 when
+ * there is no such file.
+ */
+static int
+logout_clocks_read(
+    const char* path,
+    int32_t* no_connection,
+    int32_t* no_response)
 {
-    static int32_t ticks = -1;
+    FILE* file = fopen(path, "rb");
+    struct INIReader reader;
+    struct INIElement element;
+    uint8_t* data;
+    long size;
+    int in_section = 0;
 
-    if( ticks < 0 )
-        ticks = logout_timeout_ticks("TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS",
-                                     TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS);
-    return ticks;
+    if( !file )
+        return 0;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    assert(size >= 0);
+    data = ToriMem_Calloc(ToriMem_ServerWorld(), (size_t)size + 1, 1);
+    assert(data);
+    if( fread(data, 1, (size_t)size, file) != (size_t)size )
+    {
+        fprintf(stderr, "torirsserver: could not read %s\n", path);
+        abort();
+    }
+    fclose(file);
+    ini_reader_init(&reader);
+    for( ;; )
+    {
+        int status = ini_reader_next(&reader, data, (uint32_t)size, &element);
+
+        if( status != TORI_INI_ERR_OK )
+        {
+            if( status != TORI_INI_ERR_NONE )
+            {
+                fprintf(stderr, "torirsserver: %s does not parse (%d)\n", path, status);
+                abort();
+            }
+            break;
+        }
+        if( element.kind == INI_ELEMENT_SECTION )
+        {
+            in_section = strcmp(element._section.name, "logout") == 0;
+            continue;
+        }
+        if( element.kind != INI_ELEMENT_KEYVAL || !in_section )
+            continue;
+        if( strcmp(element._keyval.name, "no_connection_ticks") == 0 )
+            *no_connection = logout_clock_parse(path, element._keyval.name, element._keyval.value);
+        else if( strcmp(element._keyval.name, "no_response_ticks") == 0 )
+            *no_response = logout_clock_parse(path, element._keyval.name, element._keyval.value);
+        else
+        {
+            fprintf(stderr, "torirsserver: %s [logout] has no key '%s'\n", path, element._keyval.name);
+            abort();
+        }
+    }
+    ToriMem_Free(ToriMem_ServerWorld(), data);
+    return 1;
+}
+
+void
+ToriRSServer_LogoutClocksLoad(struct ToriRSServer* srv)
+{
+    char fallback_path[256];
+    const char* path = getenv("TORIRSSERVER_REVCONFIG");
+    int32_t no_connection = 0;
+    int32_t no_response = 0;
+    int32_t env_connection;
+    int32_t env_response;
+    int found;
+
+    assert(srv);
+    assert(srv->wire);
+    assert(srv->wire->name);
+    if( srv->logout_no_connection_ticks > 0 )
+        return;
+    if( !path || !path[0] )
+    {
+        snprintf(fallback_path, sizeof(fallback_path), "revconfig/%s/%s_dat2_cache.ini",
+                 srv->wire->name, srv->wire->name);
+        path = fallback_path;
+    }
+    found = logout_clocks_read(path, &no_connection, &no_response);
+    fprintf(stderr,
+            "torirsserver: logout clocks: no connection %d ticks%s, no response %d ticks%s (%s%s)\n",
+            no_connection > 0 ? no_connection : TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
+            no_connection > 0 ? "" : " [reference]",
+            no_response > 0 ? no_response : TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS,
+            no_response > 0 ? "" : " [reference]",
+            path,
+            !found ? ": no such file" : no_connection > 0 || no_response > 0 ? " [logout]" : " has no [logout]");
+    if( no_connection <= 0 )
+        no_connection = TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS;
+    if( no_response <= 0 )
+        no_response = TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS;
+    env_connection = logout_clock_from_env("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS");
+    env_response = logout_clock_from_env("TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS");
+    if( env_connection > 0 || env_response > 0 )
+        fprintf(stderr, "torirsserver: logout clocks from the environment:%s%s\n",
+                env_connection > 0 ? " TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS" : "",
+                env_response > 0 ? " TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS" : "");
+    srv->logout_no_connection_ticks = env_connection > 0 ? env_connection : no_connection;
+    srv->logout_no_response_ticks = env_response > 0 ? env_response : no_response;
 }
 
 /*
@@ -20361,10 +20474,11 @@ session_limit_warn(
  * Who asks:
  * - the button's `p_logout` (`requestLogout`), told why once when a hold refuses it;
  * - the client's IDLE and the six-hour limit (`requestIdleLogout`, told `kicked`);
- * - TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS with no connection (`requestIdleLogout`);
+ * - `srv->logout_no_connection_ticks` with no connection (`requestIdleLogout`);
  * and who is forced, past any `p_preventlogout`: everyone on a shutdown (told
  * `updating`), and a player the world has heard nothing from for
- * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
+ * `srv->logout_no_response_ticks` (both from the revconfig's [logout]:
+ * ToriRSServer_LogoutClocksLoad).
  *
  * A request nothing holds, or a force, makes the player `logging_out`. A player
  * logging out is no longer valid (ToriRSServer_PlayerIsValid), and leaves once it
@@ -20385,6 +20499,8 @@ phase_logouts(struct ToriRSServer* srv)
     struct ToriRSServerPlayer* player;
     int32_t const tick = (int32_t)srv->tick;
 
+    assert(srv->logout_no_connection_ticks > 0);
+    assert(srv->logout_no_response_ticks > 0);
     TORIRSSERVER_FOR_EACH_PLAYER(srv, player)
     {
         int discardable = 1;
@@ -20398,17 +20514,17 @@ phase_logouts(struct ToriRSServer* srv)
         session_limit_warn(srv, player);
         if( srv->shutting_down ||
             (player->last_response_tick != TORIRSSERVER_INPUT_TICK_NEVER &&
-             tick - player->last_response_tick >= timeout_no_response_ticks()) )
+             tick - player->last_response_tick >= srv->logout_no_response_ticks) )
         {
-            /* World shutdown, or x-logged / timed out for 60 s: forced. */
+            /* World shutdown, or x-logged / heard nothing from: forced. */
             player->logging_out = 1;
             force = 1;
             if( srv->shutting_down )
                 player->logout_reason = TORIRSSERVER_LOGOUT_UPDATING;
         }
         else if( player->last_connected_tick != TORIRSSERVER_INPUT_TICK_NEVER &&
-                 tick - player->last_connected_tick >= timeout_no_connection_ticks() )
-            /* Connection lost for 30 s: an idle logout, which a hold defers. */
+                 tick - player->last_connected_tick >= srv->logout_no_connection_ticks )
+            /* Connection lost: an idle logout, which a hold defers. */
             player->request_idle_logout = 1;
 
         if( player->request_logout || player->request_idle_logout )
