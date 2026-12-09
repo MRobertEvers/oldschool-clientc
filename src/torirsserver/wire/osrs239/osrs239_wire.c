@@ -1290,6 +1290,9 @@ static const int k_transcribed_osrs239[] = {
      * client answers by closing and returning to the title, never reconnecting
      * (torirs_server_control.c CTL_LOGOUT). */
     PKT_NAME_LOGOUT,
+    /* One byte, the reason (0 requested, 1 kicked, 2 updating): the answer to
+     * the Logout button (ToriRSServer_SendLogout). */
+    PKT_NAME_LOGOUT_WITHREASON,
     PKT_NAME_TRIGGER_ONDIALOGABORT,
 };
 

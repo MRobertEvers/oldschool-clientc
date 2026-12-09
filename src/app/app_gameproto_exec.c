@@ -3419,7 +3419,11 @@ exec_logout_withreason(
     exec_chat_add(ctx, RS_CHAT_TYPE_GAME, NULL, NULL, "You have been logged out.");
     App_Logout(app);
     /* What the login screen says, by reason (deob Statics.method7871:
-     * 1 kicked, 2 the servers updating) -- the profile's words. */
+     * 1 kicked, 2 the servers updating) -- the profile's words. Reason 0 is
+     * the answer to the Logout button, and its switch has no case for it:
+     * the plain title screen, as a bare LOGOUT leaves it. */
+    if( p->reason != 1 && p->reason != 2 )
+        return;
     for( int i = 0; i < 3; i++ )
     {
         snprintf(key, sizeof(key), "logout_reason_%d_line%d",

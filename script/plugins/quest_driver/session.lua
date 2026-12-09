@@ -15,13 +15,12 @@
 --       `logout:logout` (182:8, "Click here to logout") as op 1 through
 --       api_drive.if_click -- the dispatcher a real click reaches.  The
 --       server answers with `[if_button,logout:logout] p_logout;`
---       (interface_logout/scripts/logout.rs2); the client's app_logout_tick
---       reads the closed session and App_Logout puts the title screen up.
+--       (interface_logout/scripts/logout.rs2): LOGOUT_WITHREASON reason 0,
+--       then the session ends, and App_Logout puts the title screen up.
 --       The verb settles on the SCREEN (api.core.screen(): 30 game -> 10
---       title) and says how many frames that took, so a logout that only
---       happened because the client's own 5 s fallback fired (content
---       refused, combat) reads as such: that fallback is 250 logic cycles,
---       and the server's answer lands within a tick or two.
+--       title) and says how many frames that took. A refused logout
+--       (combat) is answered by nothing: the client's 250-cycle window runs
+--       out and the player stays in the world, so the verb times out.
 --
 --   t.session.login(user, password)  does what a person at the login screen
 --       does.  App_Logout empties both fields and puts the MAIN MENU up
@@ -72,11 +71,10 @@ QD.session.PASSWORD = "test"
 -- One run frame is one 20 ms logic cycle (TORIRS_EMBED_CLOCK_MS=20) and a
 -- server tick is 600 ms, so 30 polls ~ one tick.  Budgets below are polls.
 QD.session.POLLS_PER_TICK = 30
--- Logout: the server answers within a tick or two; the client's own
--- fallback ends the session at 250 cycles (APP_LOGOUT_WAIT_CYCLES). 400
--- covers both with room, and the detail says which it was.
+-- Logout: the server answers within a tick or two (RSProx: 0-1 ticks after
+-- the click). Nothing else ends it: a refusal leaves the player in the world
+-- once the client's 250-cycle window (SESSION_END_LOGOUT_WAIT_CYCLES) runs out.
 QD.session.LOGOUT_POLLS = 400
-QD.session.LOGOUT_FALLBACK_POLLS = 250
 -- The logout panel paints after its tab press (TAB_PAINT_TICKS' 12 ticks).
 QD.session.LOGOUT_PAINT_POLLS = 12 * 30
 -- No screen change this long after a displayed press = the press was lost.
@@ -225,9 +223,9 @@ function QD.session.logout()
     local repressed = ""
     if not left and api_core.screen() == QD.session.SCREEN.game then
         -- Nothing moved in three ticks: the server's answer lands within one
-        -- or two.  A second press is harmless -- app_logout_tick never
-        -- restarts a wait that is already armed -- and the detail says it
-        -- happened.
+        -- or two.  A second press is harmless -- it opens the client's
+        -- 250-cycle window again, as the reference's does -- and the detail
+        -- says it happened.
         api_drive.if_click(component, 1)
         local more
         left, more = QD.session._await_polls(
@@ -243,12 +241,9 @@ function QD.session.logout()
             "session.logout: pressed logout:logout at %s; still on the %s screen after %d frame(s)%s",
             from, name, polls, repressed)
     end
-    local how = polls < QD.session.LOGOUT_FALLBACK_POLLS
-        and "the server closed the session"
-        or "the client's own 5 s fallback ended it (the server never answered)"
     return "ok", string.format(
-        "logged out from %s via logout:logout (displayed after %d frame(s)); title screen after %d frame(s) -- %s%s%s",
-        from, shown_polls, polls, how, repressed, closed_first)
+        "logged out from %s via logout:logout (displayed after %d frame(s)); title screen after %d frame(s)%s%s",
+        from, shown_polls, polls, repressed, closed_first)
 end
 
 -- t.session.login(user, password) -> ok | refused | timeout

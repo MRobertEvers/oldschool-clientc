@@ -2533,6 +2533,7 @@ core_packet(
         }
         break;
     case PKT_NAME_LOGOUT:
+    case PKT_NAME_LOGOUT_WITHREASON:
         core->logged_out = 1;
         /* The real client goes to its title screen, which forgets them. */
         UITreeKeptMounts_Clear(&core->kept_mounts);

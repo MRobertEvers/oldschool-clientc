@@ -202,6 +202,8 @@ struct NetTransportReplay
      * (replay/replay_scrub.h). */
     struct ReplayScrub* scrub;
     int logout_wire;
+    /** LOGOUT_WITHREASON: a recording that ends on it has its own ending. */
+    int logout_withreason_wire;
     int logout_transfer_wire;
     /** A recorded RECONNECT handed out (-1: none): the session goes on after
      *  it, over the connection whose login it answers. Nothing is staged
@@ -828,7 +830,8 @@ play(
              * (ReplaySession.logoutClient): with its own LOGOUT when it has
              * one. */
             if( self->rec.frame_count == 0 ||
-                self->rec.frames[self->rec.frame_count - 1].opcode != self->logout_wire )
+                (self->rec.frames[self->rec.frame_count - 1].opcode != self->logout_wire &&
+                 self->rec.frames[self->rec.frame_count - 1].opcode != self->logout_withreason_wire) )
                 pend_packet(self, self->logout_wire, NULL, 0);
             self->phase = REPLAY_ENDED;
             TORIRS_REPORT("replay: finished at tick %d (%.1f s of recording)\n", self->rec.tick_count,
@@ -1075,6 +1078,7 @@ NetTransport_NewReplay(
     assert(self->dec);
     self->map_build_complete_wire = rev->packetout_code(PKTOUT_NAME_MAP_BUILD_COMPLETE);
     self->logout_wire = rev->packetin_wire(PKT_NAME_LOGOUT);
+    self->logout_withreason_wire = rev->packetin_wire(PKT_NAME_LOGOUT_WITHREASON);
     self->logout_transfer_wire = rev->packetin_wire(PKT_NAME_LOGOUT_TRANSFER);
     assert(self->map_build_complete_wire >= 0);
     assert(self->logout_wire >= 0);

@@ -323,6 +323,23 @@ packet_group_queue(
 }
 
 void
+ToriRSServer_SendLogout(
+    struct ToriRSServerPlayer* player,
+    enum ToriRSServerLogoutReason reason)
+{
+    const struct ToriRSServerWire* wire;
+    uint8_t const body[1] = { (uint8_t)reason };
+
+    assert(player);
+    wire = (player->world && player->world->wire) ? player->world->wire : ToriRSServer_WireDefault();
+    if( ToriRSServer_WireOpcode(wire, PKT_NAME_LOGOUT_WITHREASON) >= 0 &&
+        ToriRSServer_WireCanWrite(wire, PKT_NAME_LOGOUT_WITHREASON) )
+        ToriRSServer_Send(player, PKT_NAME_LOGOUT_WITHREASON, body, 1, 0);
+    else
+        ToriRSServer_Send(player, PKT_NAME_LOGOUT, NULL, 0, 0);
+}
+
+void
 ToriRSServer_Send(
     struct ToriRSServerPlayer* player,
     int pkt_name,

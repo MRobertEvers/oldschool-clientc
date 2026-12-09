@@ -9746,6 +9746,29 @@ ToriRSServer_Send(
     int len,
     int var);
 
+/** LOGOUT_WITHREASON's reason byte (RSProx: requested, kicked, updating). */
+enum ToriRSServerLogoutReason
+{
+    TORIRSSERVER_LOGOUT_REQUESTED = 0,
+    TORIRSSERVER_LOGOUT_KICKED = 1,
+    TORIRSSERVER_LOGOUT_UPDATING = 2,
+};
+
+/**
+ * Tell the client its session is over: LOGOUT_WITHREASON with `reason`, or a
+ * bare LOGOUT on a wire that has no reasoned form (the 230 hybrid). Sent
+ * before the session is killed; the connection's last flush carries it.
+ *
+ * The answer to the Logout button is REQUESTED: RSProx records 599 sessions
+ * ending on `logout_withreason reason=requested`, 0-1 ticks after
+ * `if_button logout:logout`. A client that sees it goes to the title screen
+ * at once, instead of finding out from a socket that may never say.
+ */
+void
+ToriRSServer_SendLogout(
+    struct ToriRSServerPlayer* player,
+    enum ToriRSServerLogoutReason reason);
+
 /**
  * A control frame (net/torirs_control.h) to `player`: the escape through the
  * session's cipher, then magic, type, length and `payload`, in the same output

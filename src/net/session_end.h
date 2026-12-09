@@ -7,13 +7,21 @@
  *
  * A logout is a request, not an ending. The click raises it; the next logic
  * tick drains it, after the button's IF_BUTTON is already in the outbound
- * ring, and arms a wait for the server's answer. The wait has no end of its
- * own: nothing counts it down, so a logout the server refuses leaves the
- * player in the world they are still playing. What ends it is the server --
- * its LOGOUT packet, or the socket it closes instead -- and a closed socket
- * while a logout is waiting, or still undrained, is that answer rather than a
- * lost connection. With no session in the game stream there is nobody to
- * wait for, and the request is the ending.
+ * ring, and arms a 250-cycle (5 s) window. What ends the session is the
+ * server: its LOGOUT_WITHREASON (or LOGOUT) packet, which the client obeys at
+ * once. A connection that is lost INSIDE the window is read as the logout
+ * too -- the server, or the network, ended it -- and the client goes to the
+ * title screen instead of redialling. The window running out ends nothing: a
+ * logout the server refused (combat) leaves the player in the world, and a
+ * connection lost after that is an ordinary lost connection. With no session
+ * in the game stream there is nobody to wait for, and the request is the
+ * ending.
+ *
+ * That is the rev-239 client's logoutTimer (client.field865): set to 250 by
+ * the CS2 logout op and CS1 clientCode 205 on every click, counted down by
+ * one per in-game cycle (client.java:8873, method2036), and read once, by the
+ * connection-lost routine (Statics.method6722: above 0, log out; else
+ * reconnect).
  *
  * A LOGOUT_TRANSFER packet names the world the session moves to. It is parked
  * here and taken once, at the head of the next frame, so the session is not
@@ -28,12 +36,9 @@
 #include <stdbool.h>
 
 /**
- * The value the wait is armed with when a logout is requested.
- *
- * The rev-239 client's logoutTimer value: its CS2 logout op (5630) and CS1
- * clientCode 205 both store 250. It is NOT counted down, there or here: the
- * rev-239 client has no decrement of that field, and the session ends only
- * when the server ends it (a LOGOUT packet, or the socket it closes).
+ * The window a logout request opens, in logic cycles: 250, five seconds. The
+ * rev-239 client's logoutTimer value, counted down one per in-game cycle
+ * (SessionEnd_Cycle).
  */
 #define SESSION_END_LOGOUT_WAIT_CYCLES 250
 
@@ -50,12 +55,13 @@ struct SessionEnd
      */
     int logout_requested;
     /**
-     * Logic cycles left to wait for the server to answer that request.
+     * Logic cycles left in the window that request opened.
      *
      * Non-zero means the request is on the wire and the session has NOT ended:
      * the world is still up, the player is still in it, and the screen has not
-     * changed. It stays armed until the session ends: nothing counts it down
-     * (@see SESSION_END_LOGOUT_WAIT_CYCLES).
+     * changed. A lost connection now is the logout. Counted down by
+     * SessionEnd_Cycle; reaching 0 ends nothing (@see
+     * SESSION_END_LOGOUT_WAIT_CYCLES).
      */
     int logout_wait_cycles;
     /** A LOGOUT_TRANSFER executed and has not been taken yet. */
@@ -87,18 +93,24 @@ SessionEnd_RequestLogout(struct SessionEnd* end);
  * Drain the logout request, once per logic tick, and say what to do about it.
  *
  * `session_up` is whether a session in the game stream is there to answer
- * the request. A second request while the wait is armed changes nothing: its
- * IF_BUTTON goes out beside the first one's, and the wait stays armed.
+ * the request. A second request while the window is open opens it again from
+ * 250, as the reference's every click does; its IF_BUTTON goes out beside the
+ * first one's.
  */
 enum SessionEndAction
 SessionEnd_Step(
     struct SessionEnd* end,
     bool session_up);
 
+/** One in-game logic cycle: the window closes by one. Nothing happens when
+ *  it reaches 0. */
+void
+SessionEnd_Cycle(struct SessionEnd* end);
+
 /**
- * The player has asked to leave and the session has not ended: a wait is
- * armed, or the request is still undrained. A closed socket now is the
- * server's answer, not a lost connection.
+ * The player has asked to leave and the session has not ended: the window is
+ * open, or the request is still undrained. A closed socket now is the
+ * logout, not a lost connection.
  */
 bool
 SessionEnd_LogoutPending(struct SessionEnd const* end);

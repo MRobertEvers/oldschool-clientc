@@ -163,11 +163,12 @@ test_the_click_does_not_end_the_session(void)
 /*
  * A logout the server REFUSES -- the 16-tick combat rule -- is answered by
  * nothing at all: no LOGOUT, no closed socket, only a chat line. The player is
- * still in the world and still in the fight, so the client must be too, for as
- * long as it takes. This used to end the session itself when 250 cycles ran
- * out (CONTENT_BUGS ENG-29). The rev-239 client never counts its logoutTimer
- * down: the only things that end the wait are the server's answer and the
- * session reset (app/app_net.c, app_logout_tick).
+ * still in the world and still in the fight, so the client must be too. This
+ * used to end the session itself when 250 cycles ran out (CONTENT_BUGS
+ * ENG-29), and then stopped counting at all, so a logout sent into a dead
+ * socket waited for good. The rev-239 client counts its logoutTimer down one
+ * per in-game cycle (client.java:8873) and reaching 0 does nothing: it only
+ * decides what a connection lost INSIDE the window means.
  */
 static void
 test_a_refused_logout_keeps_the_session(void)
@@ -180,30 +181,60 @@ test_a_refused_logout_keeps_the_session(void)
 
     SessionEnd_RequestLogout(&app->session_end);
     app_logout_tick(app);
+    TEST_ASSERT(
+        app->session_end.logout_wait_cycles == SESSION_END_LOGOUT_WAIT_CYCLES,
+        "the click opened the 250-cycle window");
     for( int cycle = 1; cycle <= 4 * SESSION_END_LOGOUT_WAIT_CYCLES && ended_on_cycle < 0; cycle++ )
     {
         if( app_logout_tick(app) )
             ended_on_cycle = cycle;
-        /* A second click half way through: the one a player makes once the
-         * combat delay has run out. It goes to the server; it ends nothing
-         * here either. */
+        if( cycle == SESSION_END_LOGOUT_WAIT_CYCLES )
+            TEST_ASSERT(app->session_end.logout_wait_cycles == 0, "the window closed after 250 cycles");
+        /* A second click once the combat delay has run out: the window opens
+         * again from 250, and still ends nothing by itself. */
         if( cycle == 2 * SESSION_END_LOGOUT_WAIT_CYCLES )
             SessionEnd_RequestLogout(&app->session_end);
+        if( cycle == 2 * SESSION_END_LOGOUT_WAIT_CYCLES + 1 )
+            TEST_ASSERT(
+                app->session_end.logout_wait_cycles == SESSION_END_LOGOUT_WAIT_CYCLES,
+                "a later click opened the window again");
     }
 
     TEST_ASSERT(ended_on_cycle < 0, "nothing but the server ended the session");
-    TEST_ASSERT(
-        app->session_end.logout_wait_cycles == SESSION_END_LOGOUT_WAIT_CYCLES,
-        "the wait is still armed, so the server's answer is still read as a logout");
+    TEST_ASSERT(app->session_end.logout_wait_cycles == 0, "the window ran out");
     TEST_ASSERT(net->state == TORIRS_NET_GAME, "still in the game stream");
     TEST_ASSERT(!disconnect_queued(net), "nothing closed the socket on the player's behalf");
 
-    /* ...and the answer, whenever it comes, is still the logout. */
+    /* ...and a connection lost after the window is an ordinary lost
+     * connection: redial, not the title screen. */
     app_net_lost(app, "socket closed");
-    TEST_ASSERT(app->session_end.logout_wait_cycles == 0, "the answer ended the wait");
-    TEST_ASSERT(
-        !NetLinkWatch_Lost(&app->net_link),
-        "the late answer was not read as a lost connection to redial");
+    TEST_ASSERT(NetLinkWatch_Lost(&app->net_link), "a loss after the window was read as a logout");
+
+    free_app(app);
+    free(net);
+}
+
+/*
+ * Inside the window, a lost connection IS the logout: the iPhone case of
+ * 2026-12-09, a request sent into a socket the phone had killed.
+ */
+static void
+test_a_loss_inside_the_window_is_the_logout(void)
+{
+    struct ToriRS_Network* net = make_net_in_game();
+    struct App* app = make_app(net);
+
+    printf("TEST: a connection lost inside the logout window is the logout\n");
+
+    SessionEnd_RequestLogout(&app->session_end);
+    app_logout_tick(app);
+    for( int cycle = 1; cycle < SESSION_END_LOGOUT_WAIT_CYCLES; cycle++ )
+        app_logout_tick(app);
+    TEST_ASSERT(app->session_end.logout_wait_cycles == 1, "one cycle of the window left");
+
+    app_net_lost(app, "socket closed");
+    TEST_ASSERT(app->session_end.logout_wait_cycles == 0, "the loss ended the wait");
+    TEST_ASSERT(!NetLinkWatch_Lost(&app->net_link), "the logout was read as a lost connection to redial");
     TEST_ASSERT(net->state == TORIRS_NET_DISCONNECTED, "the session ended");
 
     free_app(app);
@@ -564,6 +595,7 @@ main(void)
 
     test_the_click_does_not_end_the_session();
     test_a_refused_logout_keeps_the_session();
+    test_a_loss_inside_the_window_is_the_logout();
     test_a_closed_socket_is_the_answer();
     test_a_closed_socket_with_no_logout_pending_still_reconnects();
     test_a_logout_forgets_the_resumable_session();

@@ -344,26 +344,29 @@ App_Logout(struct App* app)
  * The logout the player asked for: send it, then WAIT.
  *
  * The click does not end the session. The reference arms `logoutTimer = 250`
- * and keeps playing until the server answers (Client.ts:11212), and everything
- * about the answer is the server's: a LOGOUT packet, or -- what every server
- * in this tree's own content actually does, `p_logout` being a session kill --
- * the socket simply going away. Ending it here instead is what put the title
+ * and keeps playing until the server answers (Statics.java:49303 and :53205, the CS2
+ * logout op and CS1 clientCode 205, set client.field865), and everything
+ * about the answer is the server's: LOGOUT_WITHREASON (what `p_logout` sends,
+ * and Jagex's server after `if_button logout:logout`), a bare LOGOUT, or the
+ * connection going away inside the window. Ending it here instead is what put the title
  * screen up while the server was still deciding whether the player was allowed
  * to leave, which is the one moment the two can disagree: ten seconds of
  * combat logout delay looked, from the client, exactly like a logout.
  *
- * The wait has no end of its own. This used to count the 250 cycles down and
- * end the session locally when they ran out, so a logout the server REFUSED
- * (the 16-tick combat rule) still put the title screen up about eight ticks
- * later, with the player's fight going on under it (CONTENT_BUGS ENG-29;
- * waves seam pass 5, build/quest_gate/sf_logout_before2: refused at server
- * tick 12, title at 20, hits still landing at 16 and 20). The rev-239 client
- * (toolchains/unpacked_deob/deob/gamepack-deob.jar, `javap -c -p`) never
- * counts its logoutTimer down: the field (client.field865) has four uses --
- * set to 250 by CS2 op 5630 (method6568) and by CS1 clientCode 205
- * (method8893), set to 0 by the session reset, and read once, on a lost
- * socket (method6722: armed -> back to the title, else connection lost and
- * redial). So the session ends when the server ends it, and not before.
+ * The window running out ends nothing. This used to end the session locally
+ * when the 250 cycles ran out, so a logout the server REFUSED (the 16-tick
+ * combat rule) still put the title screen up about eight ticks later, with
+ * the player's fight going on under it (CONTENT_BUGS ENG-29; waves seam pass
+ * 5, build/quest_gate/sf_logout_before2: refused at server tick 12, title at
+ * 20, hits still landing at 16 and 20). Then it stopped counting at all, and a
+ * logout sent into a dead socket waited for good: the iPhone of 2026-12-09
+ * pressed Logout fifteen times on a connection iOS had killed. The rev-239
+ * client (src_osrs239_rl1_12_33) counts its logoutTimer (client.field865)
+ * down one per in-game cycle (client.java:8873, method2036), sets it to 250 on
+ * every click, and reads it once, on a lost connection (Statics.method6722:
+ * above 0 -> back to the title, else connection lost and redial). That is
+ * this: SessionEnd_Cycle every in-game cycle, and app_net_tear_down_session
+ * asking SessionEnd_LogoutPending.
  *
  * Run once per logic tick. True when the screen changed.
  */
@@ -380,11 +383,15 @@ app_logout_tick(struct App* app)
      * waiting five seconds to say so would be five seconds of a client that
      * looks like it ignored the button.
      *
-     * A second click while the first is still waiting changes nothing: its
+     * A second click while the window is open opens it again from 250: its
      * IF_BUTTON goes out beside the first one's, and the server answers
      * whichever it likes -- a click after the combat delay has run out is the
-     * one it says yes to. The wait is already armed and stays armed.
+     * one it says yes to.
      */
+    /* The window closes by a cycle while in the game, before a click this
+     * tick opens it again: 250 cycles from the click, as the reference's. */
+    if( app->net && app->net->state == TORIRS_NET_GAME )
+        SessionEnd_Cycle(&app->session_end);
     action = SessionEnd_Step(&app->session_end, app->net && app->net->state == TORIRS_NET_GAME);
     if( action == SESSION_END_LOGOUT )
     {
@@ -455,11 +462,11 @@ app_net_tear_down_session(
     assert(app->net);
 
     /*
-     * A session that goes away while the player is waiting to be logged out is
-     * the server ANSWERING, not a connection that was lost -- most servers,
-     * this tree's own included, answer the button by killing the session
-     * rather than by sending LOGOUT. The reference draws the same line in
-     * `lostCon` (Client.ts:2735): logoutTimer up, log out, do not redial.
+     * A session that goes away inside the logout window is the logout, not a
+     * connection that was lost: the server answered by closing, or the
+     * network took the socket the request went into. The reference draws the
+     * same line (Statics.method6722): logoutTimer above 0, log out, do not
+     * redial.
      * Redialling here would put the player back into the world they asked to
      * leave, and would do it automatically.
      *

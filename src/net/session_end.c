@@ -32,12 +32,23 @@ SessionEnd_Step(
     if( !session_up )
         return SESSION_END_LOGOUT;
 
-    /* Already waiting: the wait stays armed as it is. */
+    /* Every click opens the window again; only the first one says so. */
     if( end->logout_wait_cycles > 0 )
+    {
+        end->logout_wait_cycles = SESSION_END_LOGOUT_WAIT_CYCLES;
         return SESSION_END_IDLE;
+    }
 
     end->logout_wait_cycles = SESSION_END_LOGOUT_WAIT_CYCLES;
     return SESSION_END_WAIT_ARMED;
+}
+
+void
+SessionEnd_Cycle(struct SessionEnd* end)
+{
+    assert(end);
+    if( end->logout_wait_cycles > 0 )
+        end->logout_wait_cycles--;
 }
 
 bool

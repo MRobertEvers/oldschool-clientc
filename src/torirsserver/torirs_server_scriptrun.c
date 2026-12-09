@@ -5245,7 +5245,11 @@ core_log(lua_State* L)
 static int
 core_screen(lua_State* L)
 {
-    lua_pushinteger(L, 30); /* the gameframe (enum AppScreen) */
+    struct ScriptBot* bot = bot_of(L);
+    /* enum AppScreen: the title (10) once the server's LOGOUT or
+     * LOGOUT_WITHREASON has landed, as the real client's App_Logout puts it
+     * up; the gameframe (30) until then. */
+    lua_pushinteger(L, bot->core->logged_out ? 10 : 30);
     return 1;
 }
 

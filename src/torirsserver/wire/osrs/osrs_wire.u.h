@@ -1381,6 +1381,9 @@ static const int k_wosrs_transcribed[] = {
      * client answers by closing and returning to the title, never reconnecting
      * (torirs_server_control.c CTL_LOGOUT). */
     PKT_NAME_LOGOUT,
+    /* One byte, the reason (0 requested, 1 kicked, 2 updating): the answer to
+     * the Logout button (ToriRSServer_SendLogout). */
+    PKT_NAME_LOGOUT_WITHREASON,
     PKT_NAME_TRIGGER_ONDIALOGABORT,
     /* SET_PLAYER_OP, IF_CLEARINV and MAP_ANIM_SPECIFIC: the hooks above. */
     PKT_NAME_SET_PLAYER_OP,

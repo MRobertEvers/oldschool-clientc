@@ -359,11 +359,12 @@ restaged to 2: run a real-run leg first. Wave 67 never spawns its Jad today (ENG
 `[if_button,logout:logout]` refuses while fewer than 16 server ticks have passed
 since the last `hit_player` row (wiki Logout button:9), with the chat line
 "You can't log out until 10 seconds after the end of combat." (the text is
-unsourced, an open row). From +16 the server closes the session. Until seam pass 5
-the client's own 5 s fallback (`app_net.c`) logged a refused player out about 8 ticks
-later (ENG-29); it is gone (the rev-239 client never counts its logoutTimer down), so a
-refused player stays in the world indefinitely and `t.session.logout` inside 16 ticks
-of a hit answers timeout (its detail text still names the old fallback, ENG-69): press
+unsourced, an open row). From +16 the server answers LOGOUT_WITHREASON and closes
+the session. Until seam pass 5 the client's own 5 s fallback (`app_net.c`) logged a
+refused player out about 8 ticks later (ENG-29); it is gone. The rev-239 client's
+logoutTimer (250 cycles from the click, counted down each cycle) only decides what a
+connection lost inside it means: a logout, not a reconnect. So a refused player stays
+in the world and `t.session.logout` inside 16 ticks of a hit answers timeout: press
 again after the last hit +16. A logout watch must poll the screen inside one `t.await`:
 `t.ticks` stops on the title screen (it counts the client's world cycle). `t.ui.widget`
 takes `"logout:logout"` as one string; a second string argument raises.

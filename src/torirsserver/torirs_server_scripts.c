@@ -16233,9 +16233,10 @@ script_command(
     /*
      * p_logout: end the session.
      *
-     * Killing the session is the whole of it — the socket loop and the embedded
-     * pump both exit on a dead session, and the teardown that follows is what
-     * saves the player. Doing anything more here would duplicate that path.
+     * Tell the client (LOGOUT_WITHREASON, requested), then kill the session:
+     * the socket loop and the embedded pump both exit on a dead session after
+     * one last flush, and the teardown that follows is what saves the
+     * player.
      */
     case SS_OP_P_LOGOUT:
         /* The bound player (LostCity PlayerOps.P_LOGOUT: `state.activePlayer`).
@@ -16245,6 +16246,10 @@ script_command(
         /* A logout, not a lost link: the host removes the player rather than
          * leaving it in the world detached (torirs_server_host.c). */
         player->logout_requested = 1;
+        /* Answered, then closed: the client is told before the socket goes,
+         * as Jagex's server does (ToriRSServer_SendLogout). A scriptrun bot
+         * has no session but reads the answer through the packet sink. */
+        ToriRSServer_SendLogout(player, TORIRSSERVER_LOGOUT_REQUESTED);
         if( player->session )
             ToriRSServer_SessionKill(player->session);
         return 1;

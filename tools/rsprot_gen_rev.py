@@ -136,6 +136,9 @@ CANON_IN = {
     "UPDATE_FRIENDLIST": "UPDATE_FRIENDLIST",
     "UPDATE_IGNORELIST": "UPDATE_IGNORELIST",
     "LOGOUT": "LOGOUT",
+    # The answer to the Logout button (RSProx: 599 sessions end on
+    # logout_withreason reason=requested, 0-1 ticks after if_button logout).
+    "LOGOUT_WITHREASON": "LOGOUT_WITHREASON",
     "UPDATE_RUNWEIGHT": "UPDATE_RUNWEIGHT",
     "UPDATE_RUNENERGY": "UPDATE_RUNENERGY",
     # One prot for both the set and the clear; the payload says which.
