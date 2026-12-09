@@ -150,11 +150,20 @@ App_SpeedScale(void)
 uint64_t
 App_SpeedScaleClock(uint64_t wall_ms)
 {
+    /*
+     * The unlocked clock wins (App_SpeedScaleSet): its world time is the
+     * cycles it ran, so the frame's time stays the wall's own. A replay
+     * switched from 4x to Unlocked keeps its transport's 4x for the relock;
+     * scaled here as well, the link watch read the recording's quiet stretch
+     * before a RECONNECT as "no packets for 15s", dropped the session, and
+     * the replay restarted from tick 0 (20261207-215900.bin, tick 304).
+     */
+    int const scale = s_speed_unlocked ? 1000 : s_speed_scale;
     uint64_t scaled;
 
     if( !s_speed_scaled )
     {
-        if( s_speed_scale == 1000 )
+        if( scale == 1000 )
             return wall_ms;
         /* The first scaled frame starts from real time, so nothing jumps. */
         s_speed_scaled = 1;
@@ -165,7 +174,7 @@ App_SpeedScaleClock(uint64_t wall_ms)
     /* A clock that went back (a test clock, a replaced pacer) is no time. */
     if( wall_ms > s_speed_wall_last )
     {
-        scaled = (wall_ms - s_speed_wall_last) * (uint64_t)s_speed_scale + s_speed_carry;
+        scaled = (wall_ms - s_speed_wall_last) * (uint64_t)scale + s_speed_carry;
         s_speed_clock += scaled / 1000;
         s_speed_carry = scaled % 1000;
     }
