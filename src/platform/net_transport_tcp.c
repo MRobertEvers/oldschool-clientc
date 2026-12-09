@@ -43,6 +43,7 @@ tcp_free(struct NetTransport* t)
 static struct NetTransportVTable const k_tcp_vtable = {
     .poll = tcp_poll,
     .free_ = tcp_free,
+    .peer_remote = 1,
 };
 
 struct NetTransport*

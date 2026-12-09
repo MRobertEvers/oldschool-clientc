@@ -514,6 +514,7 @@ ws_free(struct NetTransport* t)
 static struct NetTransportVTable const k_ws_vtable = {
     .poll = ws_poll,
     .free_ = ws_free,
+    .peer_remote = 1,
 };
 
 struct NetTransport*

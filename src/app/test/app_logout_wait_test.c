@@ -113,6 +113,8 @@ make_net_in_game(void)
     TEST_ASSERT(net != NULL, "allocated the net fixture");
     net->rev = GameProtoRev_RS254();
     net->state = TORIRS_NET_GAME;
+    /* A server across a network: the link watch's timers apply. */
+    net->peer_remote = 1;
     return net;
 }
 

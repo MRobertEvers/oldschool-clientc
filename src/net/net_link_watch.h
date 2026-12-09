@@ -117,6 +117,11 @@ struct NetLinkSighting
      *  machine has fallen back to disconnected. Before a session was ever up,
      *  that is merely the initial state and means nothing. */
     bool socket_closed;
+    /** The peer is across a network (NetTransport_PeerRemote). Only then do
+     *  the stall, silence and attempt timers run: an in-process server or a
+     *  replay closes the connection when it means to, and its quiet
+     *  stretches are the session's own. */
+    bool peer_remote;
     /** A harness asked for the link to be severed now. The headless
      *  equivalent of the reference's `::clientdrop`, because a harness has no
      *  chat box to type into and this path is otherwise reached only by

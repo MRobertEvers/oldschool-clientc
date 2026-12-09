@@ -120,6 +120,10 @@ struct ToriRS_Network
     int game_stream_serial;
 
     int conn_status;
+    /** The transport's NetTransport_PeerRemote, set when the host attaches
+     *  it: 1 for a server across a network, whose silence the link watch
+     *  times (app_net_link_watch); 0 for an in-process or replayed one. */
+    int peer_remote;
 
     char host[128];
     char username[64];

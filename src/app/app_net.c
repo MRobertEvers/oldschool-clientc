@@ -595,6 +595,7 @@ app_net_link_watch(
     seen.socket_closed = (app->net->conn_status == TORIRS_NET_STATUS_DISCONNECTED ||
                           app->net->conn_status == TORIRS_NET_STATUS_FAILED) &&
                          app->net->state == TORIRS_NET_DISCONNECTED;
+    seen.peer_remote = app->net->peer_remote != 0;
     seen.drop_requested = app_net_drop_requested(app, now_ms);
 
     switch( NetLinkWatch_Step(&app->net_link, &seen, &why) )

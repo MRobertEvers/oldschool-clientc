@@ -100,7 +100,7 @@ NetLinkWatch_Step(
             return net_link_lost(watch, "drop requested", out_reason);
 
         /* 1. This process stopped running. */
-        if( seen->frame_gap_ms >= (uint64_t)NET_LINK_STALL_MS )
+        if( seen->peer_remote && seen->frame_gap_ms >= (uint64_t)NET_LINK_STALL_MS )
             return net_link_lost(watch, "client was not running", out_reason);
 
         /*
@@ -115,7 +115,7 @@ NetLinkWatch_Step(
          * ordering test applied (app_net_link_watch); this is that test, said
          * about the other detector.
          */
-        if( seen->in_game && seen->now_ms > watch->last_recv_ms &&
+        if( seen->peer_remote && seen->in_game && seen->now_ms > watch->last_recv_ms &&
             seen->now_ms - watch->last_recv_ms >= (uint64_t)NET_LINK_TIMEOUT_MS )
             return net_link_lost(watch, "no packets for 15s", out_reason);
 
@@ -141,7 +141,8 @@ NetLinkWatch_Step(
     /* An attempt is still in flight while the login machine runs; only a
      * machine that fell back to disconnected has failed -- or one that has run
      * for longer than an attempt may, which is abandoned and counted. */
-    if( seen->logging_in && seen->now_ms - watch->attempt_started_ms < (uint64_t)NET_LINK_ATTEMPT_TIMEOUT_MS )
+    if( seen->logging_in &&
+        (!seen->peer_remote || seen->now_ms - watch->attempt_started_ms < (uint64_t)NET_LINK_ATTEMPT_TIMEOUT_MS) )
         return NET_LINK_IDLE;
     if( watch->reconnect_failed )
         return NET_LINK_IDLE;

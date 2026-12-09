@@ -193,15 +193,6 @@ main_rsprox_replay_seek_frame(struct MainHost* host)
         host->rsprox_replay.seek.master_volume = host->app.audio.master_volume;
         RS_Audio_SetMasterVolume(&host->app.audio, 0, &host->app.audio_out);
     }
-    /* Held, or seeking past a quiet stretch, the replay sends nothing for as
-     * long as the page likes; that is not a server gone quiet
-     * (NET_LINK_TIMEOUT_MS). */
-    if( (seeking || NetTransport_ReplayHeld(host->sock)) && host->app.net_link.last_recv_ms &&
-        !NetLinkWatch_Lost(&host->app.net_link) &&
-        FrameClockSerial_LastFrameMs(&host->app.frame_clock.serial) > host->app.net_link.last_recv_ms )
-        NetLinkWatch_NotePacket(
-            &host->app.net_link, FrameClockSerial_LastFrameMs(&host->app.frame_clock.serial));
-
     /* --replay-at: the next tick in the list, once the session plays and the
      * seek before it has landed. */
     if( host->rsprox_replay.at && !seeking )

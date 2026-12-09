@@ -991,6 +991,7 @@ party_member_poll(
 static struct NetTransportVTable const k_embed_vtable = {
     .poll = embed_poll,
     .free_ = embed_free,
+    .peer_remote = 0,
 };
 
 struct ToriRSServerEmbed*

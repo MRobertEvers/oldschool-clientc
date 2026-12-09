@@ -87,6 +87,9 @@ MainBoot_Net(struct MainHost* host)
                                      host->cfg.net.connect_port > 0 ? host->cfg.net.connect_port : 43594,
                                      host->app.net->rev->name)
                                : NULL;
+            /* Whether the link watch's timers apply (NetTransport_PeerRemote). */
+            if( host->sock )
+                host->app.net->peer_remote = NetTransport_PeerRemote(host->sock);
 
             /*
              * THE UNLOCKED CLOCK: `--unlocked`, TORIRS_UNLOCKED=1, or

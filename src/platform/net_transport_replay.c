@@ -987,6 +987,7 @@ replay_free(struct NetTransport* transport)
 static struct NetTransportVTable const k_replay_vtable = {
     .poll = replay_poll,
     .free_ = replay_free,
+    .peer_remote = 0,
 };
 
 /*

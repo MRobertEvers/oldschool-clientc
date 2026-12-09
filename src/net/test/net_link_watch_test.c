@@ -65,6 +65,7 @@ healthy(uint64_t now_ms)
     seen.now_ms = now_ms;
     seen.frame_gap_ms = 16;
     seen.in_game = true;
+    seen.peer_remote = true;
     return seen;
 }
 
@@ -608,6 +609,44 @@ test_the_drop_hook(void)
     CHECK(why && strstr(why, "drop"), "the reason does not name the request: %s", why ? why : "");
 }
 
+/*
+ * A peer in this process or replayed (NetTransport_PeerRemote 0) is never
+ * timed: an RSProx replay's recorded gaps, a hold and a seek are quiet
+ * stretches of the session itself, and reading one as a dead server restarted
+ * a replay from tick 0 (20261207-215900.bin, tick 304). Only the transport
+ * closing the connection ends it.
+ */
+static void
+test_a_local_peer_is_never_timed(void)
+{
+    struct NetLinkWatch watch = live_session();
+    struct NetLinkSighting seen;
+
+    printf("TEST: an in-process or replayed peer is never timed out\n");
+
+    seen = healthy(1000 + NET_LINK_TIMEOUT_MS * 20);
+    seen.peer_remote = false;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's silence dropped the session");
+
+    seen.frame_gap_ms = NET_LINK_STALL_MS * 4;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's long frame dropped the session");
+
+    /* The transport closing it is still the end of it, and the redial is
+     * waited for however long its login takes. */
+    seen.frame_gap_ms = 16;
+    seen.socket_closed = true;
+    CHECK(step(&watch, &seen) == NET_LINK_LOST, "a local peer's close was not seen");
+    seen = healthy(400000);
+    seen.peer_remote = false;
+    seen.in_game = false;
+    CHECK(step(&watch, &seen) == NET_LINK_RECONNECT, "no redial after a local close");
+    seen = healthy(400000 + NET_LINK_ATTEMPT_TIMEOUT_MS * 10);
+    seen.peer_remote = false;
+    seen.in_game = false;
+    seen.logging_in = true;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's login was abandoned on a timer");
+}
+
 int
 main(void)
 {
@@ -629,6 +668,7 @@ main(void)
     test_a_deliberate_logout_disarms_the_watch();
     test_an_out_of_band_drop();
     test_the_drop_hook();
+    test_a_local_peer_is_never_timed();
 
     if( g_failures )
     {

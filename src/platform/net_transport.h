@@ -22,6 +22,17 @@ struct NetTransportVTable
 {
     void (*poll)(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus* bus);
     void (*free_)(struct NetTransport* t);
+    /**
+     * 1: the peer is across a network (TCP, WebSocket), so it can go quiet,
+     * or this client can stop running under it, without the socket closing --
+     * the link watch's silence, stall and attempt timers exist for that
+     * (net/net_link_watch.h). 0: the peer is in this process or in lock step
+     * with it (the embedded server, a party, an RSProx replay): it closes the
+     * connection outright when it means to, and its quiet stretches are the
+     * session's own (a replay's recorded gaps, a hold, a seek), so no timer
+     * may read them as a dead link.
+     */
+    int peer_remote;
 };
 
 struct NetTransport
@@ -63,6 +74,14 @@ static inline void
 NetTransport_Poll(struct NetTransport* t, struct ToriRS_Network* net, struct ToriRS_CmdBus* bus)
 {
     t->ops->poll(t, net, bus);
+}
+
+/** The kind's peer_remote (NetTransportVTable): whether the link watch's
+ *  timers apply to a session over `t`. */
+static inline int
+NetTransport_PeerRemote(struct NetTransport const* t)
+{
+    return t->vtable->peer_remote;
 }
 
 static inline void
