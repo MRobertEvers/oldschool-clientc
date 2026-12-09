@@ -7469,6 +7469,15 @@ test-sailing-navigation: $(OBJ_DIR) $(OBJS)
 		$(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/sailing_navigation_test
 
+# A game socket whose send failed is closed, not quiet: a real local socket
+# reset by its peer, then a send (platform/test/platform_socket_dead_test.c).
+.PHONY: test-platform-socket-dead
+test-platform-socket-dead: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/platform_socket_dead_test \
+		platform/test/platform_socket_dead_test.c \
+		$(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/platform_socket_dead_test
+
 # The logout button asks; the SERVER ends the session. Ending it locally was
 # fine against a server that always says yes, and wrong against every rule that
 # can refuse -- combat delay, a script that says not here -- because the client
