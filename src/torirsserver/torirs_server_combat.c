@@ -3538,7 +3538,7 @@ nearest_victim(
         struct ToriRSServerPlayer* player = &srv->players[i];
         int distance;
 
-        if( !player->active || player->dying || player->level != npc->level )
+        if( !ToriRSServer_PlayerIsValid(player) || player->dying || player->level != npc->level )
             continue;
         {
             int px;
@@ -4470,7 +4470,8 @@ ToriRSServer_CombatNpcTick(
      * leaves a hole in the pool, so the npc gives up rather than swinging at
      * whoever takes the slot next. */
     player = &srv->players[npc->combat_target];
-    if( !player->active )
+    /* Or one logging out: the reference's Npc target check asks isValid. */
+    if( !ToriRSServer_PlayerIsValid(player) )
     {
         ToriRSServer_CombatStopNpc(srv, slot);
         return;

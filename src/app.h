@@ -1193,6 +1193,10 @@ struct App
      * of the next frame (app_net.c). @see App_Logout.
      */
     struct SessionEnd session_end;
+    /** A test driver called the drive API this frame (PluginDrive_App): input
+     *  for the idle logout, which a driver's pointer-less actions would
+     *  otherwise never reset. Read and cleared by app_frame.c. */
+    int drive_activity;
     /** Client-behaviour era table (src/features/features.h): the app's own
      *  copy, so a `[features:boot]` per-item override lands somewhere
      *  writable and the era singleton stays pristine. App_Init copies the

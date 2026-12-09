@@ -50,8 +50,14 @@ may have earned in the Colosseum." (index 1161 [271], 1162 [243]). No closes it
 (1226 [559]). Yes logs out the next tick with nothing in between, and in particular
 no teleport (1226 [561..562], 1161 [273]).
 
-**Fight Caves.** No recorded press inside the cave: 24 of the 29 fight-cave sessions
-are cached and none has one. Our pause texts there are unrecorded.
+**Fight Caves.** No recorded press inside the cave. All 1451 cached transcripts were
+tallied for every logout line on 2026-12-09 (build/logout_private/logout_clicks.py over
+the 37 sessions that enter square 9551): none has a Fight Caves request or pause line.
+Index 549 is the nearest: a six-hour kick at [36004], after the run had ended. The
+pause line is RuneLite's own regex, "The (?:Inferno|Fight Cave) has been paused. You
+may now log out." (infernostats ChatHandler.java:47), and varbit 1548 is named
+`tzhaar_fightcave_logout`: the Inferno's pause is this cave's mechanism. The request
+line and the wave-start hold are taken from the Inferno.
 
 ## 4. Logouts the server starts (`reason=kicked`)
 
@@ -62,21 +68,60 @@ are cached and none has one. Our pause texts there are unrecorded.
   client.java:9616). The server answers.
 - **Six hours:** index 549, 1144, 1748 are kicked about 36000 ticks in, after
   "<col=7f007f>You will be logged out in approximately 30 / 10 / 5 minutes. Make sure
-  you move to a safe area or log out now."
+  you move to a safe area or log out now." The warnings land on session ticks 33000,
+  35000 and 35500 exactly. The kick is a request: index 549 goes at [36004], and two
+  others at [36093] (a dialogue open) and [36107] (in combat).
 
-## 5. Ours, 2026-12-09
+**"You need to wait a few moments before you can log out."** (engine, type 4). Four
+sessions in the index have it: 206, 1154, 2162 and 4043, and all four are Leagues
+worlds. In the two cached ones a League task had just completed: index 206 has the
+task at [1239], the refusal at [1255] and the logout at [1258]; index 4043 has the
+Prison Pete task at [5193] and the refusal at [5207]. Nothing else is common to them:
+206 is in combat, 4043 has just dropped an item and is not. So the hold belongs to
+the League task, with a length between 17 and 19 ticks. We have no League task system,
+so there is nothing in base content to hang it on. It belongs in a Leagues lane.
+
+## 4a. The engine's own procedure (LostCity `World.processLogouts`)
+
+Ported 2026-12-09 into `phase_logouts` (torirs_server_world.c):
+
+- **Forced:** everyone on a shutdown (told `updating`, reason 2), and a player the
+  world has heard nothing from for 100 ticks (60 s). A force skips
+  `p_preventlogout`, but still waits for the player's queues and access.
+- **Idle request:** 50 ticks (30 s) with no connection. A request waits out any
+  hold and sends no message.
+- **The client's IDLE** packet is an idle request too, told `kicked`.
+- **Invalid while logging out:** a player the logout phase is holding or has let go
+  is not valid (`ToriRSServer_PlayerIsValid`, the reference's `isValid`). Npc hunts,
+  `huntall`, interaction targets and npc combat targets skip them.
+- **`[logout]` runs in the phase,** on the tick the logout goes ahead, as
+  `World.ts:780` does just before `removePlayer`. It used to run only in the host's
+  teardown, a tick or more later. Once the player was invalid, that left a minigame
+  arena standing with nobody its npcs could find: the Inferno's pillar timer stopped
+  on `inferno_bind_player` the tick after a logout. The teardown still runs it for a
+  removal that had no phase (a lost link, the shutdown backstop), at most once per
+  session.
+- **The server closes the connection** after the LOGOUT_WITHREASON. It no longer
+  waits for the client to hang up.
+- **Shutdown** drains through the phase for up to 30 s. Then the old teardown takes
+  anyone stuck.
+
+## 5. Ours, 2026-12-09 (second pass)
 
 | rule | state |
 |---|---|
 | plain logout, 5 s client window | matches |
-| combat hold (engine, 16) | matches; its line went out as type 0, now type 4 |
-| Inferno pause request / pause / final wave texts and varbit 1548 | match |
-| Inferno wave hold | was content `mes` (type 0) with its own told-timer; now `p_preventlogout` at "Wave completed!", 20 |
-| Colosseum prompt | had the rewards line before any wave, and Yes teleported to the lobby; fixed |
-| Colosseum wave hold | missing; added at wave start, 14 ticks (the Inferno's start-to-release length; unverified) |
-| idle logout | WRONG: our client sends IDLE_TIMER at ~90 s without opening its window, the server ignores it and runs its own 500-tick clock, and sends `requested` |
-| six-hour limit | missing |
-| "wait a few moments" hold | missing; cause not yet known |
-| Fight Caves pause texts | unrecorded |
+| combat hold (engine, 16) | matches. Its line was type 0 and is now type 4. Its content timer is gone: `p_preventlogout` alone (real-client gate `lo_combat`) |
+| Inferno pause request / pause / final-wave texts, varbit 1548 | match. Real-client gate `lo_pause_inf`: request, clear, pause, logout inside the arena, relog resumes the next wave |
+| Inferno wave hold | `p_preventlogout` at "Wave completed!", 20 ticks. A pause that took arms none (2107, 2109, 2118) |
+| Inferno mid-wave logout (second press, idle, lost link) | `[logout]` saves the wave for its repeat |
+| Fight Caves pause | ported from the Inferno's mechanism. Real-client gate `lo_pause_fc` passes. Texts: the pause line is RuneLite's; the request line is the Inferno's |
+| Fight Caves wave timer | WAS BROKEN (not a logout bug; the gate found it): the softtimer never cleared, so each wave restarted every 8 ticks, and one kill took wave 1 to 3. Fixed |
+| Colosseum prompt | fixed (rewards line only after a wave; Yes does not teleport) |
+| Colosseum wave hold | 14 ticks, unverified. The other wave-start refusal in the index, 3938 (normal world), could not be transcribed: the blob share was not mounted |
+| idle logout | client-driven: 5 min of no mouse or keys (wall clock) sends IDLE, and the server answers `kicked` |
+| six-hour limit | 33000 / 35000 / 35500 warnings, then a kick request from 36000 |
+| no connection 30 s / silent 60 s / shutdown | LostCity's rules, in the phase |
+| "wait a few moments" hold | Leagues task hold (see 4). Not in base content |
 
 Open rows: `tools/porcelain_gate/shots/DEFECTS.tsv`, SERVER-LOGOUT-*.

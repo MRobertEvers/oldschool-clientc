@@ -1287,21 +1287,36 @@ enum
 #define TORIRSSERVER_AFK_COMBAT_TICKS 2000
 
 /*
- * How long a player stays logged in with no input of their own: the idle
- * logout.
+ * The logouts the world starts, as World.processLogouts (LostCity) has them and
+ * RSProx shows them (docs/rsprox-analysis/logout/README.md s4).
  *
- * The rev-239 client asks for it after 15000 client cycles (20 ms) without
- * mouse or keyboard -- five minutes, `client.field983`'s default, which
- * setIdleTimeout clamps to 15000..90000 -- and the reference's logout phase
- * honours it once nothing prevents the logout (World.processLogouts,
- * `requestIdleLogout` against `preventLogoutUntil`). Here the server keeps the
- * clock itself, off `last_input_tick`, so it runs the same whether a client is
- * attached or its connection went: a player whose tab was hidden stays in the
- * world (ToriRSServerPlayer::detached) until this ends the session, not until
- * the socket closes. 300 s / 600 ms = 500 ticks. `p_preventlogout` defers it
- * as it defers the button (the world's logout phase).
+ * The idle logout is the CLIENT's: after `client.field983` cycles (20 ms) with
+ * neither mouse nor keyboard -- 15000, five minutes, by default; setIdleTimeout
+ * clamps it to 15000..90000 -- it opens its 250-cycle logout window and sends
+ * IDLE (deob client.java:9616), and the server answers with a logout once
+ * nothing prevents it, reason `kicked` (RSProx: ~500 ticks of no input in index
+ * 43xx-47xx, 2500-3000 under RuneLite's longer setting). The server keeps no
+ * input clock of its own for it.
+ *
+ * A player with no connection asks for an idle logout after
+ * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS (the reference's TIMEOUT_NO_CONNECTION,
+ * 30 s), which `p_preventlogout` defers; one the world has heard nothing from for
+ * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS (TIMEOUT_NO_RESPONSE, 60 s) is forced
+ * out, a hold or not -- as everyone is on a shutdown. A forced logout still waits
+ * for the player's queues and access, as every logout does.
  */
-#define TORIRSSERVER_IDLE_LOGOUT_TICKS 500
+#define TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS 50
+#define TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS 100
+
+/*
+ * The six-hour session: RSProx index 549, 1144, 1748 -- "<col=7f007f>You will be
+ * logged out in approximately 30 / 10 / 5 minutes. Make sure you move to a safe
+ * area or log out now." on ticks 33000, 35000 and 35500 of the session, every
+ * one exact, and then an idle-kind request each tick from 36000 that the holds
+ * and the queues defer (1748: in combat, out at 36107; 1144: in a dialogue, out
+ * at 36093), answered `kicked`.
+ */
+#define TORIRSSERVER_SESSION_LIMIT_TICKS 36000
 
 /*
  * How long a swing keeps a player and an npc in combat with each other, for
@@ -4143,8 +4158,9 @@ struct ToriRSServerPlayer
      * (World.processLogouts) and a GAMERECONNECT re-attaches the new socket
      * to it (World.ts "reconnect a new socket with player in the world");
      * here the same is ToriRSServer_WorldDetachPlayer /
-     * ToriRSServer_WorldAttachPlayer. What ends it is the idle logout
-     * (TORIRSSERVER_IDLE_LOGOUT_TICKS), as for a player still connected.
+     * ToriRSServer_WorldAttachPlayer. What ends it is the world's logout
+     * phase: an idle request after TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
+     * forced after TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
      */
     int detached;
     /** The cipher seed of the session last attached: what a GAMERECONNECT
@@ -4155,6 +4171,11 @@ struct ToriRSServerPlayer
      *  the player rather than detaching it. Set by the world's logout phase
      *  once the logout goes ahead, never by a request. */
     int logout_requested;
+    /** `[logout]` has run for this session: in the logout phase, on the tick
+     *  the logout went ahead (World.processLogouts runs it there, then
+     *  removePlayer), or in ToriRSServer_WorldRemovePlayer for a removal that
+     *  had no phase (a lost link, the shutdown backstop). Once, either way. */
+    int logout_trigger_ran;
     /** `p_logout` ran: the reference's `requestLogout`, resolved by the
      *  world's logout phase (World.processLogouts) on the same tick. */
     int request_logout;
@@ -4171,6 +4192,21 @@ struct ToriRSServerPlayer
     int32_t prevent_logout_until;
     int prevent_logout_message_set;
     char prevent_logout_message[256];
+    /** What the logout tells the client (enum ToriRSServerLogoutReason): the
+     *  button's `requested`; `kicked` for the client's IDLE and the six-hour
+     *  limit; `updating` for a shutdown. */
+    int logout_reason;
+    /** The reference's `lastResponse`: the tick the world last heard any
+     *  packet from this player's client, keepalives included. The logout
+     *  phase forces out a player silent for TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
+     *  TORIRSSERVER_INPUT_TICK_NEVER for a slot with no client (a fixture, a bot). */
+    int32_t last_response_tick;
+    /** The reference's `lastConnected`: the last tick a session was attached,
+     *  stamped by the logout phase. TORIRSSERVER_INPUT_TICK_NEVER: no client. */
+    int32_t last_connected_tick;
+    /** The tick this session logged in, for TORIRSSERVER_SESSION_LIMIT_TICKS;
+     *  a re-attach keeps it. TORIRSSERVER_INPUT_TICK_NEVER: no client. */
+    int32_t session_start_tick;
     /** The scene barrier (`login_scene_pending`) is a re-attach's: its
      *  MAP_BUILD_COMPLETE sends the resync, not the login burst. */
     int resume_burst;
@@ -5751,6 +5787,10 @@ struct ToriRSServer
      *  respawning the roster under the first player. */
     int world_built;
 
+    /** The host is shutting down: the logout phase forces every player out
+     *  (the reference's `World.shutdown`), told `updating`. */
+    int shutting_down;
+
     /** 1 once the npc pool exists and the roster may be stood up into it.
      *  `ToriRSServer_WorldSceneRebuild` runs before `ToriRSServer_WorldBuildEntities`
      *  at login — it has to, collision comes first — and that rebuild would
@@ -6723,8 +6763,8 @@ ToriRSServer_WorldRemovePlayer(
  * The player's connection went, and nothing logged it out: it stays in the
  * world, as it was, with no client (ToriRSServerPlayer::detached). No
  * `[logout]`, no save, no slot freed -- the session is still the player's
- * until the idle logout ends it (TORIRSSERVER_IDLE_LOGOUT_TICKS) or a
- * reconnect takes it back (ToriRSServer_WorldAttachPlayer). Every send to it
+ * until the world's logout phase ends it (TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS)
+ * or a reconnect takes it back (ToriRSServer_WorldAttachPlayer). Every send to it
  * is dropped meanwhile, as for any sessionless player.
  */
 void
@@ -8656,6 +8696,13 @@ int
 ToriRSServer_PlayerCanAccess(
     const struct ToriRSServer* srv,
     const struct ToriRSServerPlayer* player);
+
+/** The reference's `Player.isValid()`: in the world, and not on its way out --
+ *  a player logging out is no longer found by a hunt, chosen by an aggressive
+ *  npc, or kept as anyone's interaction or combat target
+ *  (Zone.getAllPlayersSafe, PathingEntity's target check, Npc's). */
+int
+ToriRSServer_PlayerIsValid(const struct ToriRSServerPlayer* player);
 
 /** `Player.closeModal(clearWeakQueue)`. The `false` form has exactly one caller
  *  in the reference and exactly one here: the automatic chat close when a parked

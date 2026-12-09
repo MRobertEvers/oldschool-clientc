@@ -11,7 +11,8 @@
  * reconnect re-attaches the new socket to it (World.processLogouts, World.ts
  * "reconnect a new socket with player in the world"); so does this host now
  * (ToriRSServer_WorldDetachPlayer / ToriRSServer_WorldAttachPlayer), and only
- * the idle logout ends the session (TORIRSSERVER_IDLE_LOGOUT_TICKS).
+ * the world's logout phase ends the session: the client's IDLE, or no
+ * connection for TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS.
  *
  * The real server binary on a loopback port, with its own account server and
  * a throwaway saves directory, against the real client login machine over a
@@ -135,6 +136,8 @@ struct Client
     int stats;
     int varp_resets;
     int logouts;
+    /** The last LOGOUT_WITHREASON's reason; -1 for none (or a bare LOGOUT). */
+    int logout_reason;
     /* MINIMAP_TOGGLE / HIDE*OPS seen, the last minimap state, and how many
      * of the hide-ops said "hidden". */
     int minimap_toggles;
@@ -266,6 +269,8 @@ client_pump(struct Client* client)
          * wire has it, the bare LOGOUT where it does not. */
         if( packet.packet_type == PKT_NAME_LOGOUT || packet.packet_type == PKT_NAME_LOGOUT_WITHREASON )
             client->logouts++;
+        if( packet.packet_type == PKT_NAME_LOGOUT_WITHREASON )
+            client->logout_reason = packet._logout_withreason.reason;
     }
 }
 
@@ -316,8 +321,8 @@ server_start(
         setenv("TORIRSSERVER_SAVES", saves, 1);
         setenv("TORIRSSERVER_WORLD", "reattach-test:43651", 1);
         setenv("TORIRSSERVER_BIND", "127.0.0.1", 1);
-        /* 12 s instead of five minutes; every wait above it stays well under. */
-        setenv("TORIRSSERVER_IDLE_LOGOUT_TICKS", "20", 1);
+        /* 12 s instead of 30; every wait above it stays well under. */
+        setenv("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS", "20", 1);
         snprintf(port, sizeof(port), "%d", TEST_PORT);
         execl(binary, binary, port, "--rev", "osrs242", (char*)NULL);
         _exit(127);
@@ -436,15 +441,20 @@ main(
         client_settle(&fresh, 1000);
     }
 
-    /* 6. The idle logout, connected: no input for the idle clock and the
-     *    client is told LOGOUT, the player removed rather than detached. */
+    /* 6. The idle logout, connected: the client's own idle clock sends IDLE
+     *    (deob client.java:9616), and the server answers with a logout -- the
+     *    player removed rather than detached. */
     {
         long until = now_ms() + 30000;
+        uint8_t buf[64];
+        int len = net_out_idle_timer(fresh.net.rev, fresh.net.random_out, buf, sizeof(buf));
 
+        check(len > 0, "the client builds IDLE");
+        ToriRS_Network_SendRaw(&fresh.net, buf, len);
         while( now_ms() < until && !fresh.logouts )
             client_pump(&fresh);
         check(fresh.logouts == 1, "an idle connected client is sent LOGOUT");
-        check(log_wait("reattach idle for", 1, 2000), "the server says why");
+        check(log_wait("reattach idle (the client's IDLE)", 1, 2000), "the server says why");
         client_settle(&fresh, 1500);
         check(log_count("reattach lost its connection") == 2,
               "and its socket's close did not detach it");
@@ -467,8 +477,8 @@ main(
         index = a.net.local_index;
         client_drop(&a);
         check(log_wait("lost its connection", 3, 5000), "its dropped socket detaches it");
-        check(log_wait("reattach logged out (idle", 1, 30000),
-              "the idle clock logs the detached player out");
+        check(log_wait("reattach logged out (no connection", 1, 30000),
+              "no connection for the timeout logs the detached player out");
         client_init(&fresh, 0x13572468);
         ToriRS_Network_ArmResume(&fresh.net, seed, index);
         /* A same-tab reconnect: as ToriRS_Network_Reconnect sends it. */
@@ -480,6 +490,33 @@ main(
         client_connected(&fresh);
         check(!client_until_game(&fresh, 10000), "and is refused: the session ended");
         check(log_wait("has no session to reclaim", 1, 2000), "the server says so");
+    }
+
+    /* 8. A shutdown with a player in the world goes through the logout phase:
+     *    the client is told the servers are updating (reason 2), `[logout]`
+     *    runs and the save is written, before the process goes. */
+    {
+        long until;
+        int status = 0;
+
+        client_init(&a, 0x2468ace0);
+        ToriRS_Network_ConnectLogin(&a.net, "127.0.0.1", "reattach", "Tabhidden-7q");
+        client_connected(&a);
+        check(client_until_game(&a, 60000), "a login for the shutdown reached the game");
+        client_settle(&a, 1000);
+        a.logout_reason = -1;
+        kill(server, SIGTERM);
+        until = now_ms() + 30000;
+        while( now_ms() < until && !a.logouts )
+            client_pump(&a);
+        check(a.logouts == 1, "a shutdown sends the connected player a logout");
+        check(a.logout_reason == 2, "with reason 2, the servers updating");
+        check(log_wait("update: logging 1 player(s) out", 1, 2000),
+              "through the world's logout phase");
+        waitpid(server, &status, 0);
+        server = -1;
+        check(log_count("shutting down") == 1, "the server shut down cleanly");
+        check(log_count("saving 0 player(s)") == 1, "with nobody left for the backstop");
     }
 
 done:

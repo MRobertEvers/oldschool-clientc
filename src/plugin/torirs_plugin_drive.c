@@ -389,6 +389,11 @@ DriveCore_SessionDir(void)
 struct App*
 PluginDrive_App(void)
 {
+    /* A driver at the controls is someone at the controls: the client's idle
+     * logout (app_frame.c) counts every drive call as input, waits included,
+     * since a driver acts without the pointer or the keyboard. */
+    if( g_host.app )
+        g_host.app->drive_activity = 1;
     return g_host.app;
 }
 

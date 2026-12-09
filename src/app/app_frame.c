@@ -2368,14 +2368,31 @@ app_frame_after_input(
         app_worldmap_drag_tick(app, input, f->out.minimenu_consumed_pointer);
     }
 
-    /* Idle timer (reference IDLE_TIMER after ~90s of no input). */
-    if( FrameClockIdle_Note(
-            &app->frame_clock.idle,
-            input->key_event_count > 0 || input->curr.mouse_button_down[TORIRSM_LEFT] ||
-                input->curr.mouse_button_down[TORIRSM_RIGHT]) )
+    /*
+     * The client's idle logout (deob client.java:9616): no mouse and no
+     * keyboard for FRAME_CLOCK_IDLE_TIMEOUT_MS, and it opens its own 250-cycle
+     * logout window and sends IDLE, which the server answers with a logout
+     * (reason `kicked`) once nothing holds it. A test driver's calls count as
+     * input (App::drive_activity): it acts without the pointer.
+     */
     {
-        APP_NET_SEND(
-            app, net_out_idle_timer(app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf)));
+        int had_input = input->key_event_count > 0 || input->curr.mouse_button_down[TORIRSM_LEFT] ||
+                        input->curr.mouse_button_down[TORIRSM_RIGHT] ||
+                        input->curr.mouse_x != input->prev.mouse_x ||
+                        input->curr.mouse_y != input->prev.mouse_y || app->drive_activity;
+
+        app->drive_activity = 0;
+        if( FrameClockIdle_Note(
+                &app->frame_clock.idle,
+                had_input,
+                FrameClockSerial_LastFrameMs(&app->frame_clock.serial),
+                FRAME_CLOCK_IDLE_TIMEOUT_MS) &&
+            app->net && app->net->state == TORIRS_NET_GAME )
+        {
+            SessionEnd_RequestLogout(&app->session_end);
+            APP_NET_SEND(
+                app, net_out_idle_timer(app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf)));
+        }
     }
 }
 

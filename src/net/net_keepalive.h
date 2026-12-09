@@ -5,8 +5,8 @@
  * When the client has been quiet long enough to owe the server a keepalive.
  *
  * This is an idle timer, not a heartbeat. Every packet that goes out stamps
- * the clock; a keepalive is due once the stamp is `idle_ms` or more behind
- * the frame clock. During normal play something is always going out, so the
+ * the clock; a keepalive is due once the stamp is `idle` or more behind
+ * the caller's clock (the app's: client cycles, as the reference counts it). During normal play something is always going out, so the
  * keepalive never fires; it is what keeps a player standing still from
  * idling the connection out.
  *
@@ -25,28 +25,28 @@
 
 struct NetKeepalive
 {
-    /** Frame clock, in ms, when a packet last went out; 0 = none yet. */
-    uint64_t last_send_ms;
+    /** The caller's clock when a packet last went out; 0 = none yet. */
+    uint64_t last_send;
 };
 
 /** Nothing sent yet. */
 void
 NetKeepalive_Reset(struct NetKeepalive* keepalive);
 
-/** A packet went out on the frame stamped `now_ms`. */
+/** A packet went out at `now` on the caller's clock. */
 void
 NetKeepalive_NoteSend(
     struct NetKeepalive* keepalive,
-    uint64_t now_ms);
+    uint64_t now);
 
 /**
- * Whether nothing has gone out for `idle_ms` or more: `now_ms` less the last
- * send, in 64-bit unsigned arithmetic, against the bound.
+ * Whether nothing has gone out for `idle` or more: `now` less the last send,
+ * in 64-bit unsigned arithmetic, against the bound.
  */
 bool
 NetKeepalive_Due(
     struct NetKeepalive const* keepalive,
-    uint64_t now_ms,
-    uint64_t idle_ms);
+    uint64_t now,
+    uint64_t idle);
 
 #endif /* SRC_NET_NET_KEEPALIVE_H */

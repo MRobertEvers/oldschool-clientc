@@ -73,6 +73,9 @@
 #include <time.h>
 
 #define TORIRSSERVER_TICK_MS 600
+/* How long a shutdown keeps the world ticking for its logout phase to let every
+ * player go (50 ticks; systemd's stop waits 90 s). */
+#define TORIRSSERVER_SHUTDOWN_DRAIN_MS 30000
 
 /*
  * Pool threads for blocking calls. Logins and saves of different accounts run
@@ -297,6 +300,9 @@ struct ToriRSServerHost
     } parked[TORIRSSERVER_PLAYER_MAX];
     /* Set at the top of a shutdown: every session's end is then a logout. */
     int shutting_down;
+    /** now_ms() by which the shutdown's drain through the logout phase gives
+     *  up and host_logout_everyone takes the rest. */
+    long shutdown_drain_until;
 
     /* The characters this world holds leases on; empty in development mode,
      * which takes none. At most one per connection. */
@@ -1762,7 +1768,14 @@ host_drain_queue(struct ToriRSServerHost* host)
     }
 }
 
-/* After a tick, every connection with output gets a resume to send it. */
+/*
+ * After a tick, every connection with output gets a resume to send it, and
+ * every one whose session the world ended (the logout phase's SessionKill)
+ * gets one to close it: the coroutine flushes the LOGOUT_WITHREASON, its pump
+ * fails on the dead session, and the teardown removes the player. Waiting for
+ * the client to hang up instead leaves a logged-out player standing in the
+ * world for as long as a client that never reads its socket keeps it open.
+ */
 static void
 host_ready_output(struct ToriRSServerHost* host)
 {
@@ -1771,7 +1784,7 @@ host_ready_output(struct ToriRSServerHost* host)
         struct ToriRSServerHostConn* c = host->conns[i];
 
         if( c && c->state == TORIRSSERVER_HOST_CONN_LIVE && !c->awaiting_login &&
-            ToriRSServer_ConnPending(&c->conn) > 0 )
+            (ToriRSServer_ConnPending(&c->conn) > 0 || !ToriRSServer_SessionAlive(&c->session)) )
             ToriRSServer_CoreReady(&host->core, &c->co);
     }
 }
@@ -1846,70 +1859,36 @@ host_logout_everyone(struct ToriRSServerHost* host)
 }
 
 /*
- * The idle logout, once per tick: TORIRSSERVER_IDLE_LOGOUT_TICKS with no input
- * of the player's own asks for a logout, whether a client is attached or the
- * player stands in the world detached -- the connection is not what decides
- * it. It is the reference's `requestIdleLogout`: the world's logout phase
- * answers it as it answers the button (phase_logouts), so `p_preventlogout`
- * (combat) holds it off, and the player leaves once its queues allow.
- *
- * A connected player is then sent LOGOUT, which its client answers as its
- * own Logout button -- back to the title, no reconnect -- and the session is
- * ended; the teardown that follows removes rather than detaches it
- * (logout_requested). A detached one has nothing to tell, and goes here.
+ * The players the world's logout phase let go that have no connection to end:
+ * a detached player's idle request (TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS),
+ * its forced logout (TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS), a shutdown. A
+ * connected one was told LOGOUT_WITHREASON and its session killed; the teardown
+ * that follows removes rather than detaches it (logout_requested).
  */
-static int
-host_idle_logout_ticks(void)
-{
-    /* TORIRSSERVER_IDLE_LOGOUT_TICKS=<n>: a shorter clock for a test that
-     * would otherwise wait five minutes (test-torirsserver-host-reattach). */
-    static int ticks = -1;
-
-    if( ticks < 0 )
-    {
-        const char* configured = getenv("TORIRSSERVER_IDLE_LOGOUT_TICKS");
-
-        ticks = configured && atoi(configured) > 0 ? atoi(configured)
-                                                   : TORIRSSERVER_IDLE_LOGOUT_TICKS;
-    }
-    return ticks;
-}
-
 static void
-host_idle_logouts(struct ToriRSServerHost* host)
+host_parked_logouts(struct ToriRSServerHost* host)
 {
     struct ToriRSServer* srv = host->srv;
-    int const idle_ticks = host_idle_logout_ticks();
 
     for( int pid = 0; pid < srv->player_count; pid++ )
     {
         struct ToriRSServerPlayer* player = &srv->players[pid];
-        if( !player->active )
-            continue;
-        /* The world's logout phase let a player with no connection go: there
-         * is no session to end, so the host removes it here. Only the idle
-         * clock asks for one (there is no client to press the button). */
-        if( player->logout_requested && player->detached )
-        {
-            host_parked_logout(host, pid, "idle");
-            continue;
-        }
-        if( player->logout_requested )
-            continue;
-        /* A slot with no client behind it at all (a selftest's, a bot's) has
-         * no clock; a detached one keeps the clock its client left. */
-        if( !player->session && !player->detached )
-            continue;
-        if( player->last_input_tick == TORIRSSERVER_INPUT_TICK_NEVER ||
-            (int32_t)srv->tick - player->last_input_tick < idle_ticks )
-            continue;
-        if( (int32_t)srv->tick - player->last_input_tick == idle_ticks )
-            fprintf(stderr, "torirsserver: %s idle for %d ticks; asking to log out (pid %d)\n",
-                    player->display_name, idle_ticks, pid);
-        /* Asked every tick it stays idle; the next tick's logout phase answers
-         * it, deferred by p_preventlogout as the button is. */
-        player->request_idle_logout = 1;
+
+        if( player->active && player->detached && player->logout_requested )
+            host_parked_logout(host, pid, srv->shutting_down ? "shutdown" : "no connection");
     }
+}
+
+/* Anyone still in the world, connected or not. */
+static int
+host_players_in_world(const struct ToriRSServerHost* host)
+{
+    int n = 0;
+
+    for( int pid = 0; pid < host->srv->player_count; pid++ )
+        if( host->srv->players[pid].active )
+            n++;
+    return n;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2009,8 +1988,32 @@ ToriRSServer_HostRun(
          * 600 ms, which is what Windows relies on -- there a signal does not
          * interrupt the wait at all.
          */
-        if( ToriRSServer_HostShutdownRequested() )
+        /*
+         * A shutdown goes through the world's logout phase first, as the
+         * reference's does (World.shutdown forces every player in
+         * processLogouts): each player's queues and access are waited for,
+         * `[logout]` runs, and the client is told `updating`. The world keeps
+         * ticking for that, up to TORIRSSERVER_SHUTDOWN_DRAIN_MS; then
+         * host_logout_everyone takes whoever is left -- a player stuck in a
+         * queue that never ends -- by the plain teardown, which saves them.
+         */
+        if( ToriRSServer_HostShutdownRequested() && host->srv->world_built &&
+            !host->srv->shutting_down && host_players_in_world(host) > 0 )
         {
+            host->srv->shutting_down = 1;
+            host->shutdown_drain_until = now_ms() + TORIRSSERVER_SHUTDOWN_DRAIN_MS;
+            fprintf(stderr, "torirsserver: update: logging %d player(s) out through the logout phase\n",
+                    host_players_in_world(host));
+        }
+        if( ToriRSServer_HostShutdownRequested() &&
+            (!host->srv->shutting_down || host_players_in_world(host) == 0 ||
+             now_ms() >= host->shutdown_drain_until) )
+        {
+            if( host->srv->shutting_down )
+                fprintf(stderr, "torirsserver: update: %s\n",
+                        host_players_in_world(host) == 0
+                            ? "the logout phase let everyone go"
+                            : "the drain ran out; the rest are taken by the teardown");
             host_logout_everyone(host);
             ToriRSServer_CoreShutdown(&host->core);
             ToriRSServer_SaveSetSink(NULL, NULL);
@@ -2037,7 +2040,7 @@ ToriRSServer_HostRun(
             if( host->srv->world_built )
             {
                 ToriRSServer_WorldTick(host->srv);
-                host_idle_logouts(host);
+                host_parked_logouts(host);
             }
             else
                 /* The control link still answers before the first login (who

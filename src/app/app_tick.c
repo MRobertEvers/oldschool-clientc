@@ -310,8 +310,8 @@ app_logic_tick(struct App* app)
         if( app->net->state == TORIRS_NET_GAME &&
             NetKeepalive_Due(
                 &app->net_keepalive,
-                FrameClockSerial_LastFrameMs(&app->frame_clock.serial),
-                APP_NET_KEEPALIVE_MS) )
+                FrameClockSerial_LogicCycle(&app->frame_clock.serial),
+                APP_NET_KEEPALIVE_CYCLES) )
             APP_NET_SEND(
                 app,
                 net_out_no_timeout(app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf)));

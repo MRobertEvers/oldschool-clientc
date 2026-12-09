@@ -43,7 +43,7 @@ test_nothing_sent_counts_from_zero(void)
 
     printf("TEST: with nothing sent, the wait is measured from 0\n");
 
-    TEST_ASSERT(keepalive.last_send_ms == 0, "a reset forgets the last send");
+    TEST_ASSERT(keepalive.last_send == 0, "a reset forgets the last send");
     TEST_ASSERT(!NetKeepalive_Due(&keepalive, 999, 1000), "not due a millisecond early");
     TEST_ASSERT(NetKeepalive_Due(&keepalive, 1000, 1000), "due at the bound exactly");
 }

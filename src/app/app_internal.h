@@ -289,10 +289,13 @@ enum
      * client that looks merely slow for a reason nothing reports.
      */
     APP_ASYNC_STEP_LIMIT = 5000,
-    /* Outbound silence that has to pass before the NO_TIMEOUT keepalive goes
-     * out. The reference's own figure (Client.ts:2181), and far below the
-     * server's idle cutoff, so one late tick cannot cost the session. */
-    APP_NET_KEEPALIVE_MS = 1000,
+    /* Outbound silence, in client cycles, that has to pass before the
+     * NO_TIMEOUT keepalive goes out: the reference counts it per cycle and
+     * sends past 50 (deob client.java, `field709.field1556 > 50`; Client.ts:2181
+     * says one second). Cycles and not wall time, so an unlocked clock that
+     * runs ticks faster than real time still answers the server's
+     * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS in ticks. */
+    APP_NET_KEEPALIVE_CYCLES = 50,
     /* Mouseover text origin inside the viewport. The reference container puts
      * its text child at (0,0); the classic client drew the same line at
      * (4, 15) — one padded cell in, with the baseline a line down. Ours is a
@@ -332,7 +335,7 @@ enum
                 ToriRS_Network_SendRaw((app)->net, _nsbuf, _nslen);                                \
                 NetKeepalive_NoteSend(                                                             \
                     &(app)->net_keepalive,                                                         \
-                    FrameClockSerial_LastFrameMs(&(app)->frame_clock.serial));                     \
+                    FrameClockSerial_LogicCycle(&(app)->frame_clock.serial));                      \
             }                                                                                      \
         }                                                                                          \
     } while( 0 )

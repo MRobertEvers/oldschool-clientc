@@ -210,20 +210,25 @@ static void
 test_idle_timer_says_once(void)
 {
     struct FrameClock clock;
+    uint64_t const t0 = 1000;
+    uint64_t const timeout = FRAME_CLOCK_IDLE_TIMEOUT_MS;
     int said = 0;
 
     FrameClock_Reset(&clock);
-    for( int i = 0; i < FRAME_CLOCK_IDLE_TIMER_FRAMES; i++ )
-        said += FrameClockIdle_Note(&clock.idle, 0);
-    TEST_ASSERT(said == 0, "not due at the threshold itself");
-    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0) == 1, "due one frame past it");
-    for( int i = 0; i < 100; i++ )
-        said += FrameClockIdle_Note(&clock.idle, 0);
-    TEST_ASSERT(said == 0, "said once");
-    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 1) == 0, "input resets");
-    for( int i = 0; i <= FRAME_CLOCK_IDLE_TIMER_FRAMES; i++ )
-        said += FrameClockIdle_Note(&clock.idle, 0);
-    TEST_ASSERT(said == 1, "due again after input");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0, t0, timeout) == 0, "the first frame arms it");
+    for( uint64_t t = t0; t <= t0 + timeout; t += 20 )
+        said += FrameClockIdle_Note(&clock.idle, 0, t, timeout);
+    TEST_ASSERT(said == 0, "not due at the timeout itself");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0, t0 + timeout + 20, timeout) == 1, "due past it");
+    for( uint64_t t = t0 + timeout + 40; t < t0 + timeout + 20 + FRAME_CLOCK_IDLE_REPEAT_MS; t += 20 )
+        said += FrameClockIdle_Note(&clock.idle, 0, t, timeout);
+    TEST_ASSERT(said == 0, "said once in the repeat window");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0, t0 + timeout + 20 + FRAME_CLOCK_IDLE_REPEAT_MS, timeout) == 1,
+                "and again a repeat later, still idle");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 1, t0 + 2 * timeout, timeout) == 0, "input resets");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0, t0 + 3 * timeout, timeout) == 0,
+                "a whole timeout after the input is not past it");
+    TEST_ASSERT(FrameClockIdle_Note(&clock.idle, 0, t0 + 3 * timeout + 1, timeout) == 1, "due again after input");
 }
 
 static void

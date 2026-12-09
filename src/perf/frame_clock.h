@@ -27,9 +27,9 @@
  * after the window opened. Beside it, every frame drawn since boot: what a
  * frame-rate readout differences.
  *
- * The idle timer: frames since the last input. It says once when the count
- * passes FRAME_CLOCK_IDLE_TIMER_FRAMES, and not again until input has reset
- * it.
+ * The idle timer: wall time since the last input (the reference measures it
+ * in nanoseconds, client.method2057). It says once when that passes the
+ * timeout, and again every FRAME_CLOCK_IDLE_REPEAT_MS while no input comes.
  *
  * The frame history: the last 1,024 frames' work and starts, in
  * microseconds (perf/frame_history.h). Written every frame whether or not
@@ -48,9 +48,15 @@
 
 #include <stdint.h>
 
-/** Frames of no input before the idle timer is due: about 90 seconds at
- *  the 50 Hz the loop runs at. */
-#define FRAME_CLOCK_IDLE_TIMER_FRAMES 4500
+/** No mouse or keyboard for this long and the client logs itself out: deob
+ *  client.java:9616, `field983` = 15000 cycles of 20 ms (its default; the
+ *  setIdleTimeout clamp allows 15000..90000, five to thirty minutes). */
+#define FRAME_CLOCK_IDLE_TIMEOUT_MS 300000u
+
+/** While still idle, asked again this much later: the reference sets the
+ *  idle count back to 14500 of its 15000 when it fires, 500 cycles = 10 s.
+ *  (Inferred: the transcripts do not carry the client's IDLE packets.) */
+#define FRAME_CLOCK_IDLE_REPEAT_MS 10000u
 
 /** 20ms logic cycles in one second — the client's own clock read as wall time. */
 #define APP_LOGIC_CYCLES_PER_SECOND 50
@@ -95,10 +101,10 @@ struct FrameClockFps
 
 struct FrameClockIdle
 {
-    /** Frames since the last input. */
-    long frames;
-    /** 1: the timer was due since the last input, and said so. */
-    int sent;
+    /** Wall ms of the last input; 0 until the first note arms it. */
+    uint64_t last_input_ms;
+    /** When it is due next, once it has said so since the last input; 0: not yet. */
+    uint64_t next_due_ms;
 };
 
 struct FrameClock
@@ -233,13 +239,15 @@ FrameClockSerial_LastFrameMs(struct FrameClockSerial const* serial)
 }
 
 /**
- * One frame: `had_input` resets the count. Returns 1 on the one frame the
- * idle timer is due -- the count past FRAME_CLOCK_IDLE_TIMER_FRAMES and not
- * yet said since the last input -- and 0 on every other.
+ * One frame at `now_ms`: `had_input` resets the clock. Returns 1 on the frame
+ * the idle timer is due -- `timeout_ms` past the last input, then every
+ * FRAME_CLOCK_IDLE_REPEAT_MS after while no input comes -- and 0 on every other.
  */
 int
 FrameClockIdle_Note(
     struct FrameClockIdle* idle,
-    int had_input);
+    int had_input,
+    uint64_t now_ms,
+    uint64_t timeout_ms);
 
 #endif /* SRC_PERF_FRAME_CLOCK_H */

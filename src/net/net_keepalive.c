@@ -13,18 +13,18 @@ NetKeepalive_Reset(struct NetKeepalive* keepalive)
 void
 NetKeepalive_NoteSend(
     struct NetKeepalive* keepalive,
-    uint64_t now_ms)
+    uint64_t now)
 {
     assert(keepalive);
-    keepalive->last_send_ms = now_ms;
+    keepalive->last_send = now;
 }
 
 bool
 NetKeepalive_Due(
     struct NetKeepalive const* keepalive,
-    uint64_t now_ms,
-    uint64_t idle_ms)
+    uint64_t now,
+    uint64_t idle)
 {
     assert(keepalive);
-    return now_ms - keepalive->last_send_ms >= idle_ms;
+    return now - keepalive->last_send >= idle;
 }

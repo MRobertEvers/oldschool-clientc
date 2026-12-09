@@ -131,21 +131,26 @@ FrameClockFps_Fps(struct FrameClockFps const* fps)
 int
 FrameClockIdle_Note(
     struct FrameClockIdle* idle,
-    int had_input)
+    int had_input,
+    uint64_t now_ms,
+    uint64_t timeout_ms)
 {
     assert(idle);
-    if( had_input )
+    if( had_input || idle->last_input_ms == 0 )
     {
-        idle->frames = 0;
-        idle->sent = 0;
+        idle->last_input_ms = now_ms;
+        idle->next_due_ms = 0;
         return 0;
     }
-    if( ++idle->frames > FRAME_CLOCK_IDLE_TIMER_FRAMES && !idle->sent )
+    if( idle->next_due_ms == 0 )
     {
-        idle->sent = 1;
-        return 1;
+        if( now_ms - idle->last_input_ms <= timeout_ms )
+            return 0;
     }
-    return 0;
+    else if( now_ms < idle->next_due_ms )
+        return 0;
+    idle->next_due_ms = now_ms + FRAME_CLOCK_IDLE_REPEAT_MS;
+    return 1;
 }
 
 void

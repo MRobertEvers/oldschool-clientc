@@ -1626,6 +1626,13 @@ ToriRSServer_PlayerCanAccess(
     return 1;
 }
 
+int
+ToriRSServer_PlayerIsValid(const struct ToriRSServerPlayer* player)
+{
+    assert(player);
+    return player->active && !player->logging_out && !player->logout_requested;
+}
+
 /*
  * Report a script abort, once per site.
  *
@@ -9097,7 +9104,8 @@ script_command(
         {
             struct ToriRSServerPlayer* other = &srv->players[i];
 
-            if( i >= srv->player_count || !other->active ||
+            /* Zone.getAllPlayersSafe: a player logging out is not found. */
+            if( i >= srv->player_count || !ToriRSServer_PlayerIsValid(other) ||
                 other->level != coord_level(coord) )
                 continue;
             dx = other->x - coord_x(coord);

@@ -1723,8 +1723,9 @@ interaction_target(
         if( interaction->npc_slot < 0 || interaction->npc_slot >= srv->player_count )
             return 0;
         target = &srv->players[interaction->npc_slot];
-        /* Logged out, or the slot now holds somebody else. */
-        if( !target->active || target->pid != interaction->target_id ||
+        /* Logged out or on its way out (the reference's isValid), or the
+         * slot now holds somebody else. */
+        if( !ToriRSServer_PlayerIsValid(target) || target->pid != interaction->target_id ||
             target->login_generation != interaction->target_generation )
             return 0;
         if( target == srv->active_player )
@@ -5804,7 +5805,7 @@ npc_mode_player(
         if( npc->mode_target_pid < 0 || npc->mode_target_pid >= TORIRSSERVER_PLAYER_MAX )
             return NULL;
         player = &srv->players[npc->mode_target_pid];
-        if( !player->active || player->login_generation != npc->mode_target_gen )
+        if( !ToriRSServer_PlayerIsValid(player) || player->login_generation != npc->mode_target_gen )
             return NULL;
         return player;
     }
@@ -14610,6 +14611,34 @@ handle_idle_timer(
 }
 
 /*
+ * IDLE: the client's own idle logout (deob client.java:9616 -- mouse and
+ * keyboard idle past `field983` cycles; it has opened its 250-cycle logout
+ * window, and asks again every 500 cycles while the player stays away). The
+ * reference's `requestIdleLogout`: the logout phase answers it once nothing
+ * prevents it, silently, and the client is told `kicked` (RSProx index
+ * 43xx-47xx: `logout_withreason reason=kicked` ~500 ticks after the last input).
+ */
+static void
+handle_idle_logout(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+
+    (void)name;
+    (void)payload;
+    (void)len;
+    assert(player);
+    if( !player->request_idle_logout && !player->logging_out )
+        fprintf(stderr, "torirsserver: %s idle (the client's IDLE); asking to log out (pid %d)\n",
+                player->display_name, player->pid);
+    player->request_idle_logout = 1;
+    player->logout_reason = TORIRSSERVER_LOGOUT_KICKED;
+}
+
+/*
  * Revision 239 does not apply packets queued behind REBUILD_NORMAL until its
  * asynchronous WorldView load has finished. The authoritative client reports
  * that exact transition with MAP_BUILD_COMPLETE. Treating it as an idle packet
@@ -15845,7 +15874,7 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_RESUME_P_OBJDIALOG, handle_resume_objdialog },
     { PKTOUT_NAME_CLICK_WORLD_MAP, handle_click_world_map },
     { PKTOUT_NAME_CLOSE_MODAL, handle_close_modal },
-    { PKTOUT_NAME_IDLE_TIMER, handle_idle_timer },
+    { PKTOUT_NAME_IDLE_TIMER, handle_idle_logout },
     { PKTOUT_NAME_NO_TIMEOUT, handle_idle_timer },
     { PKTOUT_NAME_EVENT_MOUSE_MOVE, handle_idle_timer },
     { PKTOUT_NAME_MAP_BUILD_COMPLETE, handle_map_build_complete },
@@ -15934,6 +15963,9 @@ ToriRSServer_WorldHandle(
         return;
     srv = player->world;
     ToriRSServer_WorldSetActive(srv, player);
+    /* The reference's `lastResponse` (NetworkPlayer.decodeIn): any packet,
+     * keepalives included, says the client is there. */
+    player->last_response_tick = (int32_t)srv->tick;
 
     /* A loading rev-239 WorldView is not a playable client. It may report its
      * canvas and liveness, but clicks/resumes/movement must not start scripts
@@ -16711,6 +16743,12 @@ world_seat_player(
      * session has no client to time out — see `last_input_tick`. */
     player->last_input_tick =
         session ? (int32_t)srv->tick : TORIRSSERVER_INPUT_TICK_NEVER;
+    /* The logout phase's clocks (PlayerLoading.ts: lastConnected and
+     * lastResponse are the login tick), and the six-hour session's start. */
+    player->last_response_tick = player->last_input_tick;
+    player->last_connected_tick = player->last_input_tick;
+    player->session_start_tick = player->last_input_tick;
+    player->logout_reason = TORIRSSERVER_LOGOUT_REQUESTED;
     ToriRSServer_IfStateInit(&player->interfaces);
     if( pid >= srv->player_count )
         srv->player_count = pid + 1;
@@ -16841,6 +16879,53 @@ ToriRSServer_WorldPlayerReap(struct ToriRSServer* srv)
 }
 
 
+/*
+ * `[logout]`, once per session, as the active player.
+ *
+ * The reference puts it in the logout phase -- `World.ts:780`,
+ * `getByTriggerSpecific(LOGOUT, -1, -1)` with a protected active player,
+ * immediately before `removePlayer` -- and its content
+ * (`login_logout/logout.rs2`) is a list of per-feature teardowns:
+ * `~duel_arena_logout`, `~castlewars_logout`, the follower, the skull, a
+ * minigame's arena. phase_logouts runs it there, on the tick the logout goes
+ * ahead: from then on the player is not valid (ToriRSServer_PlayerIsValid), so
+ * an arena left standing until the host's teardown a tick later would run its
+ * npcs' scripts with nobody to find (the Inferno's and the Fight Cave's
+ * `*_bind_player` stop on exactly that).
+ *
+ * ToriRSServer_WorldRemovePlayer runs it too, for the removals that had no
+ * logout phase -- a socket that vanished mid-encounter, the shutdown backstop,
+ * the control link -- and the flag keeps it to once.
+ *
+ * A logout script that suspends is dropped rather than parked, because the
+ * slot it would park on is about to be reused.
+ */
+static void
+world_run_logout_trigger(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    struct ToriRSServerPlayer* was_active = srv->active_player;
+
+    assert(player);
+    if( player->logout_trigger_ran )
+        return;
+    player->logout_trigger_ran = 1;
+    /* Session-local mechanic state must not reach [logout]. */
+    player->action_locked = 0;
+    ToriRSServer_WorldSetActive(srv, player);
+    ToriRSServer_ScriptsRunTriggerSpecific(srv, SS_TRIGGER_LOGOUT, -1, -1, -1);
+    if( player->active_script )
+    {
+        fprintf(stderr,
+                "torirsserver: [logout] suspended for %s; dropping the parked "
+                "script — a logout cannot wait for it\n",
+                player->display_name);
+        ToriRSServer_ScriptsReleaseState(srv, player->active_script);
+    }
+    ToriRSServer_WorldSetActive(srv, was_active == player ? NULL : was_active);
+}
+
 void
 ToriRSServer_WorldRemovePlayer(
     struct ToriRSServer* srv,
@@ -16865,50 +16950,20 @@ ToriRSServer_WorldRemovePlayer(
     snprintf(account_name, sizeof(account_name), "%s", player->account_name);
 
     /*
-     * `[logout]`, and it runs *above* the save on purpose.
-     *
-     * The reference puts this in the logout phase — `World.ts:780`,
-     * `getByTriggerSpecific(LOGOUT, -1, -1)` with a protected active player,
-     * immediately before `removePlayer` — and its content
-     * (`login_logout/logout.rs2`) is a list of per-feature teardowns:
-     * `~duel_arena_logout`, `~castlewars_logout`, the follower, the skull. That
-     * is the shape of everything a session holds and nothing else can give
-     * back.
-     *
-     * Here it hangs off `remove_player` rather than off `phase_logouts`,
-     * because this function is the *only* logout path either host has (see the
-     * save comment below): a socket disconnect calls it from the transport, not
-     * through a tick phase, so a phase-only dispatch would silently skip the
-     * case that matters most — the client that vanished mid-encounter.
-     *
-     * Above the save because a logout script's whole job may be to *move* the
-     * player: a run that ends inside a map instance has to leave a saved coord
-     * that is still map when the reservation goes back to the pool. Save first
-     * and the character is stored standing on void.
+     * `[logout]` (world_run_logout_trigger: in the logout phase when there was
+     * one), and it runs *above* the save on purpose: a logout script's whole
+     * job may be to *move* the player. A run that ends inside a map instance
+     * has to leave a saved coord that is still map when the reservation goes
+     * back to the pool. Save first and the character is stored standing on
+     * void.
      *
      * The deferral is not here: a logout the player or the idle clock asked
      * for has already waited for `p_preventlogout` and its queues in the
      * logout phase (phase_logouts) before its session was ended. What reaches
-     * this without that wait -- a shutdown, the control link, a login whose
-     * burst never finished -- does not wait. A logout script that suspends is
-     * dropped rather than parked, because the slot it would park on is about
-     * to be reused.
+     * this without that wait -- a lost link, a shutdown, the control link, a
+     * login whose burst never finished -- does not wait.
      */
-    {
-        struct ToriRSServerPlayer* was_active = srv->active_player;
-
-        ToriRSServer_WorldSetActive(srv, player);
-        ToriRSServer_ScriptsRunTriggerSpecific(srv, SS_TRIGGER_LOGOUT, -1, -1, -1);
-        if( player->active_script )
-        {
-            fprintf(stderr,
-                    "torirsserver: [logout] suspended for %s; dropping the parked "
-                    "script — a logout cannot wait for it\n",
-                    display_name);
-            ToriRSServer_ScriptsReleaseState(srv, player->active_script);
-        }
-        ToriRSServer_WorldSetActive(srv, was_active == player ? NULL : was_active);
-    }
+    world_run_logout_trigger(srv, player);
     /* A logout script may itself touch encounter state; the disconnected slot
      * still leaves unlocked regardless. */
     player->action_locked = 0;
@@ -18828,12 +18883,15 @@ ToriRSServer_WorldAttachPlayer(
     player->session = session;
     player->detached = 0;
     player->logout_requested = 0;
+    player->logout_trigger_ran = 0;
     memcpy(player->session_seed, session->seed, sizeof(player->session_seed));
     player->client_type = session->client_type;
     player->platform_type = session->platform_type;
     /* Coming back to the tab is the person at the client: the idle clock
      * restarts here, as it would for a click. */
     player->last_input_tick = (int32_t)srv->tick;
+    player->last_response_tick = (int32_t)srv->tick;
+    player->last_connected_tick = (int32_t)srv->tick;
     ToriRSServer_WorldSetActive(srv, player);
 
     /*
@@ -20222,45 +20280,146 @@ phase_players(struct ToriRSServer* srv)
     }
 }
 
+/*
+ * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS / _NO_RESPONSE_TICKS, or the same
+ * names in the environment: a shorter clock for a test that would otherwise
+ * wait 30 or 60 s (test-torirsserver-host-reattach).
+ */
+static int32_t
+logout_timeout_ticks(
+    const char* env,
+    int32_t fallback)
+{
+    const char* configured = getenv(env);
+
+    return configured && atoi(configured) > 0 ? (int32_t)atoi(configured) : fallback;
+}
+
+static int32_t
+timeout_no_connection_ticks(void)
+{
+    static int32_t ticks = -1;
+
+    if( ticks < 0 )
+        ticks = logout_timeout_ticks("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS",
+                                     TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS);
+    return ticks;
+}
+
+static int32_t
+timeout_no_response_ticks(void)
+{
+    static int32_t ticks = -1;
+
+    if( ticks < 0 )
+        ticks = logout_timeout_ticks("TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS",
+                                     TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS);
+    return ticks;
+}
+
+/*
+ * The six-hour session's warnings (TORIRSSERVER_SESSION_LIMIT_TICKS): ticks
+ * 33000, 35000 and 35500 of it, exact in every recorded session.
+ */
+static void
+session_limit_warn(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    static const struct
+    {
+        int32_t before;
+        int minutes;
+    } k_warnings[] = { { 3000, 30 }, { 1000, 10 }, { 500, 5 } };
+    int32_t age;
+
+    if( player->session_start_tick == TORIRSSERVER_INPUT_TICK_NEVER )
+        return;
+    age = (int32_t)srv->tick - player->session_start_tick;
+    for( size_t i = 0; i < sizeof(k_warnings) / sizeof(k_warnings[0]); i++ )
+    {
+        char line[160];
+
+        if( age != TORIRSSERVER_SESSION_LIMIT_TICKS - k_warnings[i].before )
+            continue;
+        snprintf(line, sizeof(line),
+                 "<col=7f007f>You will be logged out in approximately %d minutes. Make sure you "
+                 "move to a safe area or log out now.",
+                 k_warnings[i].minutes);
+        ToriRSServer_SendMessage(player, line);
+    }
+    if( age >= TORIRSSERVER_SESSION_LIMIT_TICKS )
+    {
+        player->request_idle_logout = 1;
+        player->logout_reason = TORIRSSERVER_LOGOUT_KICKED;
+    }
+}
+
 /**
- * 6. Logouts: Engine-TS World.processLogouts, after every player has run.
+ * 6. Logouts: LostCity's World.processLogouts, after every player has run.
  *
- * A request -- `p_logout`'s, or the idle logout's (the host sets that one
- * after the tick, torirs_server_host.c host_idle_logouts) -- either finds
- * `p_preventlogout` still holding, and the button's press is told why once,
- * or makes the player `logging_out`. A player logging out leaves once it can
- * be accessed, its engine queue is empty and every queued script left is a
- * `^discard` long queue; until then it waits, its modal closed each tick,
- * its timers stopped and its `^accelerate` long queues due.
+ * Who asks:
+ * - the button's `p_logout` (`requestLogout`), told why once when a hold refuses it;
+ * - the client's IDLE and the six-hour limit (`requestIdleLogout`, told `kicked`);
+ * - TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS with no connection (`requestIdleLogout`);
+ * and who is forced, past any `p_preventlogout`: everyone on a shutdown (told
+ * `updating`), and a player the world has heard nothing from for
+ * TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS.
  *
- * Leaving is the client told (LOGOUT_WITHREASON, requested) and the session
- * ended: the host flushes that last packet, and its teardown removes the
- * player, which is where `[logout]` runs (ToriRSServer_WorldRemovePlayer;
- * the reference runs it here, then removePlayer). A player standing in the
- * world with no connection is removed by the host after this tick. A
- * scriptrun bot has neither: it is told, through the packet sink, and stays.
+ * A request nothing holds, or a force, makes the player `logging_out`. A player
+ * logging out is no longer valid (ToriRSServer_PlayerIsValid), and leaves once it
+ * can be accessed, its engine queue is empty and every queued script left is a
+ * `^discard` long queue; until then it waits, its modal closed each tick, its
+ * timers stopped and its `^accelerate` long queues due.
  *
- * Not ported: the reference's forced logout (shutdown, 60 s with no
- * response) -- the host owns shutdown and the lost link, which parks the
- * player instead -- and its `isValid()` answering false for a player logging
- * out (this engine has no single validity check to put it in).
+ * Leaving is the client told (LOGOUT_WITHREASON) and the session ended: the host
+ * flushes that last packet, and its teardown removes the player, which is where
+ * `[logout]` runs (ToriRSServer_WorldRemovePlayer; the reference runs it here,
+ * then removePlayer). A player standing in the world with no connection is
+ * removed by the host after this tick. A scriptrun bot has neither clock: it is
+ * told, through the packet sink, and stays.
  */
 static void
 phase_logouts(struct ToriRSServer* srv)
 {
     struct ToriRSServerPlayer* player;
+    int32_t const tick = (int32_t)srv->tick;
 
     TORIRSSERVER_FOR_EACH_PLAYER(srv, player)
     {
         int discardable = 1;
+        int force = 0;
 
         if( player->logout_requested )
             continue;
         ToriRSServer_WorldSetActive(srv, player);
+        if( player->session )
+            player->last_connected_tick = tick;
+        session_limit_warn(srv, player);
+        if( srv->shutting_down ||
+            (player->last_response_tick != TORIRSSERVER_INPUT_TICK_NEVER &&
+             tick - player->last_response_tick >= timeout_no_response_ticks()) )
+        {
+            /* World shutdown, or x-logged / timed out for 60 s: forced. */
+            player->logging_out = 1;
+            force = 1;
+            if( srv->shutting_down )
+                player->logout_reason = TORIRSSERVER_LOGOUT_UPDATING;
+        }
+        else if( player->last_connected_tick != TORIRSSERVER_INPUT_TICK_NEVER &&
+                 tick - player->last_connected_tick >= timeout_no_connection_ticks() )
+            /* Connection lost for 30 s: an idle logout, which a hold defers. */
+            player->request_idle_logout = 1;
+
         if( player->request_logout || player->request_idle_logout )
         {
-            if( (int32_t)srv->tick >= player->prevent_logout_until )
+            if( tick >= player->prevent_logout_until )
+            {
+                /* The button's answer is `requested`, whatever else asked. */
+                if( player->request_logout && !player->logging_out )
+                    player->logout_reason = TORIRSSERVER_LOGOUT_REQUESTED;
                 player->logging_out = 1;
+            }
             else if( player->request_logout && player->prevent_logout_message_set )
             {
                 /* Chat type 4, ENGINE: Jagex's refusal lines are all this kind
@@ -20274,7 +20433,7 @@ phase_logouts(struct ToriRSServer* srv)
             player->request_logout = 0;
             player->request_idle_logout = 0;
         }
-        if( !player->logging_out || (int32_t)srv->tick < player->prevent_logout_until )
+        if( !player->logging_out || (!force && tick < player->prevent_logout_until) )
             continue;
 
         ToriRSServer_WorldCloseModal(srv);
@@ -20298,7 +20457,8 @@ phase_logouts(struct ToriRSServer* srv)
             continue;
 
         player->logout_requested = 1;
-        ToriRSServer_SendLogout(player, TORIRSSERVER_LOGOUT_REQUESTED);
+        world_run_logout_trigger(srv, player);
+        ToriRSServer_SendLogout(player, (enum ToriRSServerLogoutReason)player->logout_reason);
         if( player->session )
             ToriRSServer_SessionKill(player->session);
     }
