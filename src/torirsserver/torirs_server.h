@@ -1298,8 +1298,8 @@ enum
  * clock itself, off `last_input_tick`, so it runs the same whether a client is
  * attached or its connection went: a player whose tab was hidden stays in the
  * world (ToriRSServerPlayer::detached) until this ends the session, not until
- * the socket closes. 300 s / 600 ms = 500 ticks. Content may defer it,
- * `[proc,idle_logout_allowed]` (combat, a locked minigame wave).
+ * the socket closes. 300 s / 600 ms = 500 ticks. `p_preventlogout` defers it
+ * as it defers the button (the world's logout phase).
  */
 #define TORIRSSERVER_IDLE_LOGOUT_TICKS 500
 
@@ -2472,8 +2472,8 @@ struct ToriRSServerQueued
     /** enum ToriRSServerQueueKind. */
     int kind;
     /** LONG only: `^accelerate` (0) means "run it early when the player logs
-     *  out" rather than discarding it. Stored and not yet read — `phase_logouts`
-     *  is empty (osrs230_mockserver.md §3.9). */
+     *  out"; `^discard` (1) means a logout may leave it behind. Every other
+     *  queued entry holds a logout back (`phase_logouts`). */
     int logout_action;
     /** The client cycle the projectile this entry's hit rides lands on, or 0;
      *  see `ToriRSServer_ProjectileLandCycleFor`. */
@@ -4152,8 +4152,25 @@ struct ToriRSServerPlayer
     int32_t session_seed[4];
     /** The session's end is a logout -- the button's p_logout, the idle
      *  logout, the control link -- and not a lost link: the host removes
-     *  the player rather than detaching it. */
+     *  the player rather than detaching it. Set by the world's logout phase
+     *  once the logout goes ahead, never by a request. */
     int logout_requested;
+    /** `p_logout` ran: the reference's `requestLogout`, resolved by the
+     *  world's logout phase (World.processLogouts) on the same tick. */
+    int request_logout;
+    /** The idle logout's request, the reference's `requestIdleLogout`: the
+     *  same deferral, and no refusal message. */
+    int request_idle_logout;
+    /** The reference's `loggingOut`: a logout that nothing prevents any more
+     *  and that waits only for the player's queues. Timers stop, `^accelerate`
+     *  long queues come due, and `busy` answers 1. */
+    int logging_out;
+    /** `p_preventlogout`: no logout before this tick (the reference's
+     *  `preventLogoutUntil`), and the line a refused button press shows,
+     *  once (`preventLogoutMessage`). */
+    int32_t prevent_logout_until;
+    int prevent_logout_message_set;
+    char prevent_logout_message[256];
     /** The scene barrier (`login_scene_pending`) is a re-attach's: its
      *  MAP_BUILD_COMPLETE sends the resync, not the login burst. */
     int resume_burst;
@@ -8632,6 +8649,13 @@ ToriRSServer_WorldInteractionClearAt(struct ToriRSServerPlayer* player);
  */
 void
 ToriRSServer_WorldCloseModal(struct ToriRSServer* srv);
+
+/** The reference's `canAccess()`: not delayed, and no modal up. What a
+ *  queue, a NORMAL timer and the logout phase wait for. */
+int
+ToriRSServer_PlayerCanAccess(
+    const struct ToriRSServer* srv,
+    const struct ToriRSServerPlayer* player);
 
 /** `Player.closeModal(clearWeakQueue)`. The `false` form has exactly one caller
  *  in the reference and exactly one here: the automatic chat close when a parked

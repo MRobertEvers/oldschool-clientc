@@ -16886,11 +16886,13 @@ ToriRSServer_WorldRemovePlayer(
      * that is still map when the reservation goes back to the pool. Save first
      * and the character is stored standing on void.
      *
-     * Two divergences from the reference, both stated rather than hidden:
-     * it cannot *defer* (`canAccess()` / a non-empty engine queue make the
-     * reference wait a tick, and a closed socket cannot wait), and a logout
-     * script that suspends is dropped rather than parked, because the slot it
-     * would park on is about to be reused.
+     * The deferral is not here: a logout the player or the idle clock asked
+     * for has already waited for `p_preventlogout` and its queues in the
+     * logout phase (phase_logouts) before its session was ended. What reaches
+     * this without that wait -- a shutdown, the control link, a login whose
+     * burst never finished -- does not wait. A logout script that suspends is
+     * dropped rather than parked, because the slot it would park on is about
+     * to be reused.
      */
     {
         struct ToriRSServerPlayer* was_active = srv->active_player;
@@ -20221,20 +20223,80 @@ phase_players(struct ToriRSServer* srv)
 }
 
 /**
- * 6. Logouts.
+ * 6. Logouts: Engine-TS World.processLogouts, after every player has run.
  *
- * Empty, and the `[logout]` trigger it used to promise is **not** missing — it
- * lives in `ToriRSServer_WorldRemovePlayer`, because that is the only path either
- * host removes a player through and a dropped socket does not wait for a tick
- * phase. What is genuinely absent here is the reference's *deferral*: a
- * `p_logout` that has to wait for `canAccess()` or for the engine queue to
- * drain (`World.ts:764`). Nothing in this engine requests a logout and then
- * waits, so there is nothing for this phase to hold.
+ * A request -- `p_logout`'s, or the idle logout's (the host sets that one
+ * after the tick, torirs_server_host.c host_idle_logouts) -- either finds
+ * `p_preventlogout` still holding, and the button's press is told why once,
+ * or makes the player `logging_out`. A player logging out leaves once it can
+ * be accessed, its engine queue is empty and every queued script left is a
+ * `^discard` long queue; until then it waits, its modal closed each tick,
+ * its timers stopped and its `^accelerate` long queues due.
+ *
+ * Leaving is the client told (LOGOUT_WITHREASON, requested) and the session
+ * ended: the host flushes that last packet, and its teardown removes the
+ * player, which is where `[logout]` runs (ToriRSServer_WorldRemovePlayer;
+ * the reference runs it here, then removePlayer). A player standing in the
+ * world with no connection is removed by the host after this tick. A
+ * scriptrun bot has neither: it is told, through the packet sink, and stays.
+ *
+ * Not ported: the reference's forced logout (shutdown, 60 s with no
+ * response) -- the host owns shutdown and the lost link, which parks the
+ * player instead -- and its `isValid()` answering false for a player logging
+ * out (this engine has no single validity check to put it in).
  */
 static void
 phase_logouts(struct ToriRSServer* srv)
 {
-    (void)srv;
+    struct ToriRSServerPlayer* player;
+
+    TORIRSSERVER_FOR_EACH_PLAYER(srv, player)
+    {
+        int discardable = 1;
+
+        if( player->logout_requested )
+            continue;
+        ToriRSServer_WorldSetActive(srv, player);
+        if( player->request_logout || player->request_idle_logout )
+        {
+            if( (int32_t)srv->tick >= player->prevent_logout_until )
+                player->logging_out = 1;
+            else if( player->request_logout && player->prevent_logout_message_set )
+            {
+                ToriRSServer_SendMessage(player, player->prevent_logout_message);
+                player->prevent_logout_message_set = 0;
+            }
+            player->request_logout = 0;
+            player->request_idle_logout = 0;
+        }
+        if( !player->logging_out || (int32_t)srv->tick < player->prevent_logout_until )
+            continue;
+
+        ToriRSServer_WorldCloseModal(srv);
+        for( int i = 0; i < TORIRSSERVER_QUEUE_MAX; i++ )
+        {
+            const struct ToriRSServerQueued* entry = &player->queue[i];
+
+            /* The reference's `queue` list: weak entries live apart from it
+             * (and the modal close just discarded them). */
+            if( !entry->active || entry->kind == TORIRSSERVER_QUEUE_WEAK )
+                continue;
+            if( entry->kind == TORIRSSERVER_QUEUE_LONG && entry->logout_action == 1 )
+                continue;
+            discardable = 0;
+            break;
+        }
+        for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX && discardable; i++ )
+            if( player->engine_queue[i].active )
+                discardable = 0;
+        if( !discardable || !ToriRSServer_PlayerCanAccess(srv, player) )
+            continue;
+
+        player->logout_requested = 1;
+        ToriRSServer_SendLogout(player, TORIRSSERVER_LOGOUT_REQUESTED);
+        if( player->session )
+            ToriRSServer_SessionKill(player->session);
+    }
 }
 
 /** 7. Logins, which run the [login] trigger. */

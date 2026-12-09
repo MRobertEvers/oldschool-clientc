@@ -1609,8 +1609,16 @@ ToriRSServer_ScriptsReleaseState(
 static int
 player_can_access(struct ToriRSServer* srv)
 {
-    struct ToriRSServerPlayer* player = srv->active_player;
+    return ToriRSServer_PlayerCanAccess(srv, srv->active_player);
+}
 
+int
+ToriRSServer_PlayerCanAccess(
+    const struct ToriRSServer* srv,
+    const struct ToriRSServerPlayer* player)
+{
+    assert(srv);
+    assert(player);
     if( srv->tick < player->delayed_until )
         return 0;
     if( player->mainmodal_group > 0 || player->chatmodal_group > 0 )
@@ -2214,6 +2222,11 @@ drain_queue(
             continue;
         if( (entry->kind == TORIRSSERVER_QUEUE_WEAK) != (weak != 0) )
             continue;
+        /* `^accelerate` (logout action 0): a long queue a logout brings
+         * forward, due now (Player.processQueue: `request.delay = 0`). */
+        if( srv->active_player->logging_out && entry->kind == TORIRSSERVER_QUEUE_LONG &&
+            entry->logout_action == 0 )
+            entry->delay = 0;
 
         /*
          * Decrement unconditionally and gate only the *run*, which is what
@@ -2315,6 +2328,10 @@ ToriRSServer_ScriptsProcessTimers(struct ToriRSServer* srv)
     static const int k_order[2] = { TORIRSSERVER_TIMER_NORMAL, TORIRSSERVER_TIMER_SOFT };
 
     if( !srv->scripts_ok )
+        return;
+    /* `if (!player.loggingOut)` around both passes (World.processPlayers):
+     * a player on the way out runs no timer of either kind. */
+    if( srv->active_player->logging_out )
         return;
 
     for( int pass = 0; pass < 2; pass++ )
@@ -12704,7 +12721,9 @@ script_command(
      * mid-conversation.
      */
     case SS_OP_BUSY:
-        SSVM_PushInt(state, !player_can_access(srv));
+        /* `busy() || loggingOut` (PlayerOps.ts BUSY): a player on the way
+         * out is busy to every script that asks. */
+        SSVM_PushInt(state, !player_can_access(srv) || srv->active_player->logging_out);
         return 1;
 
     /*
@@ -16231,28 +16250,42 @@ script_command(
     }
 
     /*
-     * p_logout: end the session.
+     * p_logout: ask for the session to end (Engine-TS PlayerOps.ts P_LOGOUT:
+     * `activePlayer.requestLogout = true`, and nothing else).
      *
-     * Tell the client (LOGOUT_WITHREASON, requested), then kill the session:
-     * the socket loop and the embedded pump both exit on a dead session after
-     * one last flush, and the teardown that follows is what saves the
-     * player.
+     * The world's logout phase answers it on this same tick, after the
+     * players have run (World.processLogouts; phase_logouts in
+     * torirs_server_world.c): refused with the `p_preventlogout` line while
+     * that holds, otherwise the player is logging out and leaves -- LOGOUT,
+     * then the session ends -- once its queues allow.
      */
     case SS_OP_P_LOGOUT:
-        /* The bound player (LostCity PlayerOps.P_LOGOUT: `state.activePlayer`).
-         * A selftest player has no session; that is a real state, not a
-         * contract violation. */
         assert(player);
-        /* A logout, not a lost link: the host removes the player rather than
-         * leaving it in the world detached (torirs_server_host.c). */
-        player->logout_requested = 1;
-        /* Answered, then closed: the client is told before the socket goes,
-         * as Jagex's server does (ToriRSServer_SendLogout). A scriptrun bot
-         * has no session but reads the answer through the packet sink. */
-        ToriRSServer_SendLogout(player, TORIRSSERVER_LOGOUT_REQUESTED);
-        if( player->session )
-            ToriRSServer_SessionKill(player->session);
+        player->request_logout = 1;
         return 1;
+
+    /*
+     * p_preventlogout(string $message, int $duration) (PlayerOps.ts
+     * P_PREVENTLOGOUT): no logout for $duration ticks, and $message is what a
+     * refused press shows. "A short antilog can overwrite a long one in osrs,
+     * so no checks here" -- the reference's own note, kept.
+     */
+    case SS_OP_P_PREVENTLOGOUT:
+    {
+        const char* message;
+        int32_t duration;
+
+        assert(player);
+        if( !SSVM_PopInt(state, &duration) )
+            return 1;
+        if( !SSVM_PopStr(state, &message) )
+            return 1;
+        snprintf(player->prevent_logout_message, sizeof(player->prevent_logout_message), "%s",
+                 message);
+        player->prevent_logout_message_set = 1;
+        player->prevent_logout_until = (int32_t)srv->tick + duration;
+        return 1;
+    }
 
     case SS_OP_STAT_HEAL:
     {

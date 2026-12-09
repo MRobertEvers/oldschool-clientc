@@ -10,7 +10,7 @@
  *
  * Coverage by layer:
  *     64  VM core
- *    449  host commands
+ *    450  host commands
  *      9  host commands (db)
  *     10  host commands (inv)
  *      8  host commands (loc)
@@ -19,7 +19,7 @@
  *      2  host commands (param)
  *      8  host commands (player)
  *     18  host commands (poh)
- *    590  total, of 638 declared opcodes
+ *    591  total, of 638 declared opcodes
  */
 
 #ifndef SRC_TORIRSSERVER_TORIRS_SERVER_OPCODE_COVERAGE_GEN_H
@@ -27,7 +27,7 @@
 
 #include <stdint.h>
 
-#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 590
+#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 591
 #define TORIRSSERVER_OPCODE_DECLARED_COUNT 638
 
 /*
@@ -168,6 +168,7 @@ static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_
     2082, /* SS_OP_P_OPOBJ (host commands (player)) */
     2083, /* SS_OP_P_OPPLAYER (host commands (player)) */
     2085, /* SS_OP_P_PAUSEBUTTON (host commands) */
+    2086, /* SS_OP_P_PREVENTLOGOUT (host commands) */
     2088, /* SS_OP_P_TEMPRUN (host commands (player)) */
     2089, /* SS_OP_P_STOPACTION (host commands) */
     2090, /* SS_OP_P_TELEJUMP (host commands) */

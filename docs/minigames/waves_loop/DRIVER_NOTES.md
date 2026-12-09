@@ -356,8 +356,9 @@ restaged to 2: run a real-run leg first. Wave 67 never spawns its Jad today (ENG
 
 ## The combat logout delay (seam pass 3)
 
-`[if_button,logout:logout]` refuses while fewer than 16 server ticks have passed
-since the last `hit_player` row (wiki Logout button:9), with the chat line
+The engine's logout phase refuses `[if_button,logout:logout]`'s `p_logout` while
+fewer than 16 server ticks have passed since the last `hit_player` row (wiki Logout
+button:9; every hit calls `p_preventlogout`, as LostCity's content does), with the chat line
 "You can't log out until 10 seconds after the end of combat." (the text is
 unsourced, an open row). From +16 the server answers LOGOUT_WITHREASON and closes
 the session. Until seam pass 5 the client's own 5 s fallback (`app_net.c`) logged a

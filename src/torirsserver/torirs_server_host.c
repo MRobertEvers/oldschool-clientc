@@ -1847,15 +1847,16 @@ host_logout_everyone(struct ToriRSServerHost* host)
 
 /*
  * The idle logout, once per tick: TORIRSSERVER_IDLE_LOGOUT_TICKS with no input
- * of the player's own ends the session, whether a client is attached or the
+ * of the player's own asks for a logout, whether a client is attached or the
  * player stands in the world detached -- the connection is not what decides
- * it. Content may hold it off (`[proc,idle_logout_allowed]`: combat, a locked
- * wave), as it holds the button off; asked again every tick until it says yes.
+ * it. It is the reference's `requestIdleLogout`: the world's logout phase
+ * answers it as it answers the button (phase_logouts), so `p_preventlogout`
+ * (combat) holds it off, and the player leaves once its queues allow.
  *
- * A connected player is sent LOGOUT, which its client answers as its own
- * Logout button -- back to the title, no reconnect -- and the session is
+ * A connected player is then sent LOGOUT, which its client answers as its
+ * own Logout button -- back to the title, no reconnect -- and the session is
  * ended; the teardown that follows removes rather than detaches it
- * (logout_requested). A detached one has nothing to tell, and goes now.
+ * (logout_requested). A detached one has nothing to tell, and goes here.
  */
 static int
 host_idle_logout_ticks(void)
@@ -1883,10 +1884,17 @@ host_idle_logouts(struct ToriRSServerHost* host)
     for( int pid = 0; pid < srv->player_count; pid++ )
     {
         struct ToriRSServerPlayer* player = &srv->players[pid];
-        struct ToriRSServerPlayer* was_active;
-        int32_t allowed = 1;
-
-        if( !player->active || player->logout_requested )
+        if( !player->active )
+            continue;
+        /* The world's logout phase let a player with no connection go: there
+         * is no session to end, so the host removes it here. Only the idle
+         * clock asks for one (there is no client to press the button). */
+        if( player->logout_requested && player->detached )
+        {
+            host_parked_logout(host, pid, "idle");
+            continue;
+        }
+        if( player->logout_requested )
             continue;
         /* A slot with no client behind it at all (a selftest's, a bot's) has
          * no clock; a detached one keeps the clock its client left. */
@@ -1895,22 +1903,12 @@ host_idle_logouts(struct ToriRSServerHost* host)
         if( player->last_input_tick == TORIRSSERVER_INPUT_TICK_NEVER ||
             (int32_t)srv->tick - player->last_input_tick < idle_ticks )
             continue;
-        was_active = srv->active_player;
-        ToriRSServer_WorldSetActive(srv, player);
-        ToriRSServer_ScriptsRunProcInt(srv, "[proc,idle_logout_allowed]", NULL, 0, &allowed);
-        ToriRSServer_WorldSetActive(srv, was_active == player ? NULL : was_active);
-        if( !allowed )
-            continue;
-        player->logout_requested = 1;
-        if( player->detached )
-        {
-            host_parked_logout(host, pid, "idle");
-            continue;
-        }
-        fprintf(stderr, "torirsserver: %s idle for %d ticks; logging out (pid %d)\n",
-                player->display_name, (int)srv->tick - player->last_input_tick, pid);
-        ToriRSServer_Send(player, PKT_NAME_LOGOUT, NULL, 0, 0);
-        ToriRSServer_SessionKill(player->session);
+        if( (int32_t)srv->tick - player->last_input_tick == idle_ticks )
+            fprintf(stderr, "torirsserver: %s idle for %d ticks; asking to log out (pid %d)\n",
+                    player->display_name, idle_ticks, pid);
+        /* Asked every tick it stays idle; the next tick's logout phase answers
+         * it, deferred by p_preventlogout as the button is. */
+        player->request_idle_logout = 1;
     }
 }
 

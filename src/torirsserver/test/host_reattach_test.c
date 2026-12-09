@@ -262,7 +262,9 @@ client_pump(struct Client* client)
             if( packet._hide_ops.hidden )
                 client->hide_ops_hidden++;
         }
-        if( packet.packet_type == PKT_NAME_LOGOUT )
+        /* Either kind: the logout phase sends LOGOUT_WITHREASON where the
+         * wire has it, the bare LOGOUT where it does not. */
+        if( packet.packet_type == PKT_NAME_LOGOUT || packet.packet_type == PKT_NAME_LOGOUT_WITHREASON )
             client->logouts++;
     }
 }
