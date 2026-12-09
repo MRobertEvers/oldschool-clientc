@@ -544,7 +544,6 @@ app_net_link_watch(
     struct NetLinkSighting seen;
     char const* why = NULL;
     int hop_world;
-    uint64_t last_frame_ms;
 
     assert(app);
     if( !App_NetEnabled(app) )
@@ -588,8 +587,7 @@ app_net_link_watch(
 
     memset(&seen, 0, sizeof(seen));
     seen.now_ms = now_ms;
-    last_frame_ms = FrameClockSerial_LastFrameMs(&app->frame_clock.serial);
-    seen.frame_gap_ms = last_frame_ms && now_ms > last_frame_ms ? now_ms - last_frame_ms : 0;
+    seen.asleep_total_ms = GameClock_AsleepTotalMs(app->game_clock);
     seen.in_game = app->net->state == TORIRS_NET_GAME;
     seen.logging_in = app->net->state == TORIRS_NET_LOGIN;
     seen.socket_closed = (app->net->conn_status == TORIRS_NET_STATUS_DISCONNECTED ||
@@ -602,6 +600,16 @@ app_net_link_watch(
     {
     case NET_LINK_LOST:
         app_net_tear_down_session(app, why);
+        break;
+    case NET_LINK_WOKE:
+        /* The question the watch asks of a session back from sleep: anything
+         * sent now meets either the server or a socket that is gone. The
+         * keepalive is the packet that carries no meaning of its own. */
+        TORIRS_LOG(
+            "net: back after %llu ms away; asking the server (%d ms to answer)\n",
+            (unsigned long long)app->net_link.woke_after_ms,
+            NET_LINK_WAKE_ANSWER_MS);
+        NetKeepalive_Reset(&app->net_keepalive);
         break;
     case NET_LINK_REESTABLISHED:
         TORIRS_LOG(

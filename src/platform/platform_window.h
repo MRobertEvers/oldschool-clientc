@@ -969,6 +969,30 @@ uint64_t
 PlatformWindow_TicksUs(void);
 
 /**
+ * How long, in total since boot, this client has not been running because the
+ * platform put it away: the machine asleep, or the page or app hidden. Never
+ * goes backwards; only the difference of two readings means anything (the
+ * first reading of a run is a baseline, not news).
+ *
+ * Per lane, each a measurement and not a guess from a frame's length:
+ *   macos   CLOCK_MONOTONIC_RAW less CLOCK_UPTIME_RAW (the second stops while
+ *           the machine sleeps);
+ *   linux   CLOCK_BOOTTIME less CLOCK_MONOTONIC (the same pair);
+ *   android that pair, plus the time the activity spent in the background
+ *           (the system may freeze a backgrounded app without sleeping);
+ *   windows GetTickCount64 less QueryUnbiasedInterruptTime, looked up at run
+ *           time; 0 on XP, which has neither and is never put to sleep here;
+ *   web     the time the page spent hidden (visibilitychange), which on a
+ *           phone covers a locked screen and a switched-away app.
+ * A process stopped by a debugger or a signal is not counted on any of them.
+ *
+ * The link watch (net/net_link_watch.h) reads it, through the game clock
+ * (GameClock_AsleepTotalMs), to tell a session that came back from sleep.
+ */
+uint64_t
+PlatformWindow_AsleepMs(void);
+
+/**
  * The calling thread's processor time, in microseconds: what a piece of work
  * COST, as against how long it took. A step measured while other processes
  * load every core takes longer on the wall clock but costs the same here, so

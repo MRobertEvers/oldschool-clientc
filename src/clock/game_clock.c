@@ -140,6 +140,23 @@ GameClock_SetRecordedNow(
     clock->recorded_now = ms;
 }
 
+void
+GameClock_SetAsleepTotal(
+    struct GameClock* clock,
+    uint64_t ms)
+{
+    assert(clock);
+    if( ms > clock->asleep_total )
+        clock->asleep_total = ms;
+}
+
+uint64_t
+GameClock_AsleepTotalMs(struct GameClock const* clock)
+{
+    assert(clock);
+    return clock->asleep_total;
+}
+
 enum GameClockSource
 GameClock_Source(struct GameClock const* clock)
 {

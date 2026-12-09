@@ -145,6 +145,9 @@ frame_input(struct MainHost* host, struct MainFrame* f)
             GameClock_SetVirtualNow(&host->clock, ContentTest_Begin(&host->app, host->sock, &host->bus, &host->clock, wall_ms));
         else
             GameClock_SetPacedNow(&host->clock, ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, wall_ms));
+        /* How long the platform has put the client away (asleep, hidden):
+         * the link watch's sign that a session came back from sleep. */
+        GameClock_SetAsleepTotal(&host->clock, PlatformWindow_AsleepMs());
         frame = GameClock_BeginFrame(&host->clock, wall_ms);
         f->now = frame.frame_ms;
         f->logic_now = frame.game_ms;

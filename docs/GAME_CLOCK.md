@@ -134,6 +134,17 @@ stats. A reviewer can tell them apart by what they are subtracted from.
 - **A seek's 30 cycles a frame** is its own setting
   (`SetSeekCyclesPerFrame`) beside the env's k, which still stretches time.
 - STEP never moved the client's own time, only the world's.
+- **Time away** (added after the module landed): the host hands the clock
+  `PlatformWindow_AsleepMs()` each frame (`GameClock_SetAsleepTotal`), the
+  platform's running total of time the client was put away -- the machine
+  asleep (a pair of monotonic clocks, one of which stops in sleep, on macOS,
+  linux, android and Windows 7+), an Android activity in the background, a
+  page hidden (web, which on a phone covers a locked screen). No game time is
+  made from it. The link watch reads `GameClock_AsleepTotalMs`: a session that
+  comes back after a second or more away sends its keepalive at once and is
+  lost only if the server does not answer within 5 s
+  (`NET_LINK_WAKE_ANSWER_MS`). It replaced the 30 s stall detector, which
+  guessed a suspend from a frame's length and so also fired on slow frames.
 
 ## Rules
 

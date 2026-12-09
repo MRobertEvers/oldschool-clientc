@@ -7,13 +7,16 @@
  * never lost. A session that ends and does NOT come back looks like a slow
  * server. And a session that is dropped when it was perfectly healthy looks
  * like a bad connection, which is what this codebase already once shipped:
- * at the old stall threshold a Windows XP client working flat out concluded
- * twelve times in a thousand frames that it had not been running, and dropped
- * a good session each time.
+ * a stall detector that read a long frame as a suspended client had a Windows
+ * XP client working flat out drop a good session twelve times in a thousand
+ * frames. There is no such detector now: being away is the platform's
+ * measurement (asleep_total_ms), and coming back is a question put to the
+ * server, not a verdict.
  *
- * So the cases here are the three detectors on their own, the boundary of
- * each, the backoff, the give-up, and the one thing that must NOT happen --
- * a client that has never heard from a server deciding it has lost one.
+ * So the cases here are the detectors on their own, the boundary of each, a
+ * wake that is answered and one that is not, the backoff, the give-up, and the
+ * one thing that must NOT happen -- a client that has never heard from a
+ * server deciding it has lost one.
  *
  *   make -C src test-net-link-watch
  */
@@ -47,6 +50,8 @@ action_name(enum NetLinkAction action)
         return "LOST";
     case NET_LINK_REESTABLISHED:
         return "REESTABLISHED";
+    case NET_LINK_WOKE:
+        return "WOKE";
     case NET_LINK_RECONNECT:
         return "RECONNECT";
     case NET_LINK_GAVE_UP:
@@ -63,7 +68,6 @@ healthy(uint64_t now_ms)
 
     memset(&seen, 0, sizeof(seen));
     seen.now_ms = now_ms;
-    seen.frame_gap_ms = 16;
     seen.in_game = true;
     seen.peer_remote = true;
     return seen;
@@ -132,9 +136,13 @@ test_a_client_that_was_never_connected_loses_nothing(void)
     NetLinkWatch_Reset(&watch);
 
     seen = healthy(100000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS * 4;
     seen.in_game = false;
     CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a long boot frame lost a session");
+
+    /* A sleep before there was a session is not a wake. */
+    seen = healthy(100000);
+    seen.asleep_total_ms = 600000;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a sleep before any session was news");
 
     /* The socket also reads as closed before it was ever opened -- that is
      * simply the initial state of a transport. */
@@ -252,34 +260,97 @@ test_the_login_handshake_may_sit_quiet(void)
     CHECK(!NetLinkWatch_Lost(&watch), "a quiet handshake lost the session");
 }
 
-static void
-test_the_client_not_running(void)
+/* A live session, its asleep baseline taken at t=2000 with nothing away. */
+static struct NetLinkWatch
+live_baselined(void)
 {
     struct NetLinkWatch watch = live_session();
-    struct NetLinkSighting seen;
-    char const* why = NULL;
+    struct NetLinkSighting seen = healthy(2000);
 
-    printf("TEST: this client stopped running\n");
+    (void)step(&watch, &seen);
+    NetLinkWatch_NotePacket(&watch, 2000);
+    return watch;
+}
+
+static void
+test_coming_back_from_sleep_asks_the_server(void)
+{
+    struct NetLinkWatch watch = live_baselined();
+    struct NetLinkSighting seen;
+    uint64_t const woke = 2000 + 600000;
+
+    printf("TEST: a client back from sleep asks, and a live session answers\n");
 
     /*
-     * A different question from the one above -- not "has the server gone
-     * quiet" but "was this client scheduled" -- and it has its own, much
-     * larger number. A hidden tab's socket keeps filling while nothing drains
-     * it, and replaying that backlog is what made a returning tab spend
-     * seconds fast-forwarding with input ignored.
-     *
-     * Note the sighting: a packet arrived THIS frame. The stall detector must
-     * not be satisfied by recency, because a backlog delivers a packet the
-     * instant the tab comes back.
+     * Ten minutes asleep. The last packet is ten minutes old, which is far
+     * past the silence bound -- and none of it was the server's silence: the
+     * client was not listening. Dropping here is what the stall detector did
+     * to sessions that were perfectly alive.
      */
-    seen = healthy(2000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS - 1;
-    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "dropped one ms below the stall bound");
+    seen = healthy(woke);
+    seen.asleep_total_ms = 600000;
+    CHECK(step(&watch, &seen) == NET_LINK_WOKE, "coming back from sleep was not noticed");
+    CHECK(!NetLinkWatch_Lost(&watch), "coming back from sleep lost the session");
+    CHECK(watch.woke_after_ms == 600000, "the time away was not kept for the log");
 
-    seen = healthy(2000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
-    CHECK(NetLinkWatch_Step(&watch, &seen, &why) == NET_LINK_LOST, "did not drop on the stall bound");
-    CHECK(why && strstr(why, "running"), "the reason does not name the stall: %s", why ? why : "");
+    /* The server answers on a later frame; the session carries on, and the
+     * silence bound runs from the wake, not from before the sleep. */
+    NetLinkWatch_NotePacket(&watch, woke + 600);
+    seen = healthy(woke + NET_LINK_WAKE_ANSWER_MS * 2);
+    seen.asleep_total_ms = 600000;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "an answered wake was dropped");
+    CHECK(watch.woke_ms == 0, "the answer did not settle the wake");
+}
+
+static void
+test_an_unanswered_wake_is_lost(void)
+{
+    struct NetLinkWatch watch = live_baselined();
+    struct NetLinkSighting seen;
+    char const* why = NULL;
+    uint64_t const woke = 2000 + 60000;
+
+    printf("TEST: a client back from sleep that hears nothing loses the session\n");
+
+    seen = healthy(woke);
+    seen.asleep_total_ms = 60000;
+    CHECK(step(&watch, &seen) == NET_LINK_WOKE, "coming back from sleep was not noticed");
+
+    /*
+     * A packet noted on the wake frame itself was waiting before the question
+     * was asked: a phone browser's socket can hold what arrived before the
+     * screen locked and still be dead. It answers nothing.
+     */
+    NetLinkWatch_NotePacket(&watch, woke);
+    seen = healthy(woke + NET_LINK_WAKE_ANSWER_MS - 1);
+    seen.asleep_total_ms = 60000;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "dropped before the answer bound");
+
+    seen = healthy(woke + NET_LINK_WAKE_ANSWER_MS);
+    seen.asleep_total_ms = 60000;
+    CHECK(NetLinkWatch_Step(&watch, &seen, &why) == NET_LINK_LOST, "an unanswered wake kept the session");
+    CHECK(why && strstr(why, "waking"), "the reason does not name the wake: %s", why ? why : "");
+}
+
+static void
+test_a_moment_away_is_not_a_wake(void)
+{
+    struct NetLinkWatch watch = live_baselined();
+    struct NetLinkSighting seen;
+
+    printf("TEST: less than a second away is not a wake\n");
+
+    /* Two clocks read a moment apart, a page hidden and shown at once. */
+    seen = healthy(2016);
+    seen.asleep_total_ms = NET_LINK_WAKE_MIN_MS - 1;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a moment away was a wake");
+    CHECK(watch.woke_ms == 0, "a moment away is waiting for an answer");
+
+    /* Away while not in the game stream (the login screen): nothing to ask. */
+    seen = healthy(2032 + 600000);
+    seen.in_game = false;
+    seen.asleep_total_ms = 600000;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a sleep outside the game stream was a wake");
 }
 
 static void
@@ -292,20 +363,15 @@ test_a_long_frame_is_not_a_stall(void)
 
     /*
      * The worst legitimate frame measured on the Windows XP lane, hydrating a
-     * sparse cache over JS5 while rebuilding the world, was 11.04 seconds.
-     * The threshold has to clear it -- at the old value of 4000 a client
-     * working flat out dropped a healthy session twelve times in a thousand
-     * frames, which is what made that profile unusable.
-     *
-     * The frame ran from t=8960 to t=20000 and drained the socket on its way
-     * in, so the silence is that same 11.04s. Both detectors are therefore in
-     * play, which is the real shape of this: a client too busy to drain a
-     * socket is also a client that has not heard anything.
+     * sparse cache over JS5 while rebuilding the world, was 11.04 seconds. A
+     * stall detector at 4000 dropped a healthy session twelve times in a
+     * thousand frames there. A slow frame is not time away (the platform's
+     * asleep total does not move), and an 11.04 s silence is inside the
+     * server's bound.
      */
     NetLinkWatch_Reset(&watch);
     NetLinkWatch_NotePacket(&watch, 8960);
     seen = healthy(20000);
-    seen.frame_gap_ms = 11040;
     CHECK(step(&watch, &seen) == NET_LINK_IDLE, "the worst measured legitimate frame was dropped");
     CHECK(!NetLinkWatch_Lost(&watch), "a slow frame lost the session");
 }
@@ -335,21 +401,19 @@ test_losing_it_is_idempotent(void)
     printf("TEST: two detectors firing together tear the session down once\n");
 
     /*
-     * A stalled tab both misses packets and reports a huge frame gap, so more
+     * A dead link both goes silent and reports its socket closed, so more
      * than one detector is true in the same frame and they are true again in
      * the next. The first to arrive owns the transition; a second LOST would
      * have the caller queue a second DISCONNECT and reset a session it has
      * already reset.
      */
     seen = healthy(1000 + NET_LINK_TIMEOUT_MS * 2);
-    seen.frame_gap_ms = NET_LINK_STALL_MS * 2;
     seen.socket_closed = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "the first frame did not declare it lost");
 
     /* The next frame is in the reconnect machine, not the detectors. */
     seen = healthy(1000 + NET_LINK_TIMEOUT_MS * 2);
     seen.in_game = false;
-    seen.frame_gap_ms = NET_LINK_STALL_MS * 2;
     seen.socket_closed = true;
     CHECK(step(&watch, &seen) != NET_LINK_LOST, "the session was declared lost twice");
 
@@ -368,7 +432,7 @@ test_the_backoff(void)
     printf("TEST: the retry cadence, and giving up\n");
 
     seen = healthy(now);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
+    seen.drop_requested = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "did not lose the session");
 
     /*
@@ -426,7 +490,7 @@ test_an_attempt_in_flight_is_waited_for(void)
     printf("TEST: an attempt that is still dialling is not overtaken\n");
 
     seen = healthy(5000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
+    seen.drop_requested = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "did not lose the session");
 
     seen = healthy(5000);
@@ -455,7 +519,7 @@ test_a_hung_attempt_is_abandoned(void)
     printf("TEST: an attempt that never finishes is counted, and the attempts end\n");
 
     seen = healthy(now);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
+    seen.drop_requested = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "did not lose the session");
     seen = healthy(now);
     seen.in_game = false;
@@ -493,7 +557,7 @@ test_a_refused_dial_stops_the_machine(void)
     printf("TEST: a dial that could not be started is the end of it\n");
 
     seen = healthy(5000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
+    seen.drop_requested = true;
     (void)step(&watch, &seen);
     seen = healthy(5000);
     seen.in_game = false;
@@ -522,7 +586,7 @@ test_coming_back(void)
     printf("TEST: the session comes back\n");
 
     seen = healthy(5000);
-    seen.frame_gap_ms = NET_LINK_STALL_MS;
+    seen.drop_requested = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "did not lose the session");
     seen = healthy(5000);
     seen.in_game = false;
@@ -569,7 +633,6 @@ test_a_deliberate_logout_disarms_the_watch(void)
     seen = healthy(1000 + NET_LINK_TIMEOUT_MS * 10);
     seen.in_game = false;
     seen.socket_closed = true;
-    seen.frame_gap_ms = NET_LINK_STALL_MS * 2;
     CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a deliberate logout read as a lost connection");
     CHECK(!NetLinkWatch_Lost(&watch), "a deliberate logout left the watch armed");
 }
@@ -628,12 +691,11 @@ test_a_local_peer_is_never_timed(void)
     seen.peer_remote = false;
     CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's silence dropped the session");
 
-    seen.frame_gap_ms = NET_LINK_STALL_MS * 4;
-    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's long frame dropped the session");
+    seen.asleep_total_ms = 600000;
+    CHECK(step(&watch, &seen) == NET_LINK_IDLE, "a local peer's sleep was a wake");
 
     /* The transport closing it is still the end of it, and the redial is
      * waited for however long its login takes. */
-    seen.frame_gap_ms = 16;
     seen.socket_closed = true;
     CHECK(step(&watch, &seen) == NET_LINK_LOST, "a local peer's close was not seen");
     seen = healthy(400000);
@@ -656,7 +718,9 @@ main(void)
     test_the_server_going_quiet();
     test_a_clock_that_went_backwards_is_not_silence();
     test_the_login_handshake_may_sit_quiet();
-    test_the_client_not_running();
+    test_coming_back_from_sleep_asks_the_server();
+    test_an_unanswered_wake_is_lost();
+    test_a_moment_away_is_not_a_wake();
     test_a_long_frame_is_not_a_stall();
     test_the_socket_going_away();
     test_losing_it_is_idempotent();

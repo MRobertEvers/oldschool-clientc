@@ -81,6 +81,10 @@ make_app(struct ToriRS_Network* net)
 
     TEST_ASSERT(app != NULL, "allocated the app fixture");
     app->features.name = "test";
+    /* The host's clock, which App_Init asserts and the link watch reads. */
+    app->game_clock = calloc(1, sizeof(*app->game_clock));
+    TEST_ASSERT(app->game_clock != NULL, "allocated the game clock");
+    GameClock_Init(app->game_clock);
     RS_Social_Init(&app->social);
     RS_CS2Host_SetSocial(&app->host, &app->social, app->slots.chat_filter_mode, app->social.node_id);
     RS_EntitySync_Init(&app->esync);
@@ -99,6 +103,7 @@ free_app(struct App* app)
     App_PendingFree(app);
     App_AssetsFree(app);
     logout_test_provider_free(app->provider);
+    free(app->game_clock);
     free(app);
 }
 

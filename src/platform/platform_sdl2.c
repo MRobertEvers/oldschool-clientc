@@ -5962,6 +5962,67 @@ PlatformWindow_TicksUs(void)
 #endif
 }
 
+#if defined(TORIRS_PLATFORM_WEB)
+/*
+ * The page's hidden time, kept in JS: a listener of its own (addEventListener
+ * leaves main_web.c's emscripten handler in place), installed on the first
+ * reading. Date.now() is wall time, so it keeps counting while a phone is
+ * locked or the machine sleeps; a step of the system clock backwards adds
+ * nothing.
+ */
+EM_JS(double, platform_web_hidden_total_ms, (void), {
+    var s = Module.__torirsHidden;
+    if( !s )
+    {
+        s = Module.__torirsHidden = { total : 0, since : document.hidden ? Date.now() : -1 };
+        document.addEventListener('visibilitychange', function() {
+            if( document.hidden )
+            {
+                if( s.since < 0 )
+                    s.since = Date.now();
+            }
+            else if( s.since >= 0 )
+            {
+                var d = Date.now() - s.since;
+                if( d > 0 )
+                    s.total += d;
+                s.since = -1;
+            }
+        });
+    }
+    return s.total;
+});
+#endif
+
+uint64_t
+PlatformWindow_AsleepMs(void)
+{
+#if defined(TORIRS_PLATFORM_WEB)
+    return (uint64_t)platform_web_hidden_total_ms();
+#elif defined(__APPLE__)
+    uint64_t const awake_or_asleep = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
+    uint64_t const awake = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+
+    return awake_or_asleep > awake ? (awake_or_asleep - awake) / 1000000u : 0;
+#elif defined(__linux__)
+    struct timespec boot;
+    struct timespec mono;
+    int rc = clock_gettime(CLOCK_BOOTTIME, &boot);
+
+    assert(rc == 0);
+    rc = clock_gettime(CLOCK_MONOTONIC, &mono);
+    assert(rc == 0);
+    (void)rc;
+    {
+        uint64_t const boot_ms = (uint64_t)boot.tv_sec * 1000u + (uint64_t)(boot.tv_nsec / 1000000);
+        uint64_t const mono_ms = (uint64_t)mono.tv_sec * 1000u + (uint64_t)(mono.tv_nsec / 1000000);
+        return boot_ms > mono_ms ? boot_ms - mono_ms : 0;
+    }
+#else
+    return 0;
+#endif
+}
+
 uint64_t
 PlatformWindow_ThreadCpuUs(void)
 {

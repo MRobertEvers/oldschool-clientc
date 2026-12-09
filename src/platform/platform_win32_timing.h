@@ -32,4 +32,11 @@ PlatformWin32Timing_ThreadCpuUs(void);
 int
 PlatformWin32Timing_ThreadCpuIsWall(void);
 
+/* Milliseconds the machine has slept since boot (PlatformWindow_AsleepMs):
+ * GetTickCount64, which counts through sleep, less QueryUnbiasedInterruptTime,
+ * which does not. Both resolved through GetProcAddress (Vista and 7); 0 where
+ * either is missing, which is the XP lane. */
+uint64_t
+PlatformWin32Timing_AsleepMs(void);
+
 #endif

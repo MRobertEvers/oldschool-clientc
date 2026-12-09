@@ -59,6 +59,12 @@
  *
  * Only its steps mean anything (the embed server schedules on deltas, the
  * replay advances by them); `stepped` says whether this frame moved it.
+ *
+ * ASLEEP is not a source: it is how long, in total, the platform has put the
+ * client away -- the machine asleep, the page or app hidden
+ * (PlatformWindow_AsleepMs). The host hands it over each frame and the link
+ * watch reads it to tell a session that came back from sleep. No game time is
+ * made from it.
  */
 
 #include <stdint.h>
@@ -139,6 +145,8 @@ struct GameClock
     uint64_t paced_now;
     uint64_t virtual_now;
     uint64_t recorded_now;
+    /* the platform's asleep total, its highest reading */
+    uint64_t asleep_total;
 
     uint64_t cycles_run;
 
@@ -252,6 +260,14 @@ GameClock_SetRecordedNow(
     struct GameClock* clock,
     uint64_t ms);
 
+/** The platform's running total of time the client was put away
+ *  (PlatformWindow_AsleepMs). A reading lower than an earlier one is the
+ *  noise of two clocks read a moment apart, and is not kept. */
+void
+GameClock_SetAsleepTotal(
+    struct GameClock* clock,
+    uint64_t ms);
+
 struct GameClockFrame
 GameClock_BeginFrame(
     struct GameClock* clock,
@@ -304,5 +320,10 @@ GameClock_World(struct GameClock const* clock);
 
 uint64_t
 GameClock_WorldMs(struct GameClock const* clock);
+
+/** The asleep total (GameClock_SetAsleepTotal): only the difference of two
+ *  readings means anything. 0 on a lane that cannot tell. */
+uint64_t
+GameClock_AsleepTotalMs(struct GameClock const* clock);
 
 #endif

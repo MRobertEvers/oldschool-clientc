@@ -258,9 +258,10 @@ static int web_hidden_restarts;
  * registered. Measured (pf_web_run, 2026-11-19, headless Chrome, window
  * minimized): every runner's pass count stood still for the whole 40 s hide
  * -- no packet popped, no parallel or background step, nothing drained from
- * the socket -- and on return the link watch dropped the session
- * (NET_LINK_STALL_MS) and the client came back through GAMERECONNECT and a
- * full rebuild.
+ * the socket -- and on return the link watch dropped the session (its stall
+ * detector then; the hidden time is now PlatformWindow_AsleepMs, and coming
+ * back asks the server rather than dropping) and the client came back through
+ * GAMERECONNECT and a full rebuild.
  *
  * So the switch is made here, on the visibilitychange event, which a hidden
  * tab still gets: the timing goes to settimeout(50) and the loop is paused and

@@ -3349,6 +3349,12 @@ PlatformWindow_TicksUs(void)
 }
 
 uint64_t
+PlatformWindow_AsleepMs(void)
+{
+    return PlatformWin32Timing_AsleepMs();
+}
+
+uint64_t
 PlatformWindow_ThreadCpuUs(void)
 {
     return PlatformWin32Timing_ThreadCpuUs();

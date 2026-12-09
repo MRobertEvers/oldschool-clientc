@@ -280,6 +280,45 @@ PlatformWin32Timing_SleepUntilMs(uint64_t deadline_ms)
     }
 }
 
+/* --- the machine's sleep (PlatformWindow_AsleepMs) ----------------------- */
+typedef ULONGLONG(WINAPI* Win32GetTickCount64Fn)(void);
+typedef BOOL(WINAPI* Win32QueryUnbiasedInterruptTimeFn)(PULONGLONG);
+
+static struct
+{
+    int resolved;
+    Win32GetTickCount64Fn ticks;
+    Win32QueryUnbiasedInterruptTimeFn unbiased;
+} sleep_clock;
+
+uint64_t
+PlatformWin32Timing_AsleepMs(void)
+{
+    ULONGLONG unbiased_100ns = 0;
+    uint64_t with_sleep_ms;
+    uint64_t without_sleep_ms;
+
+    if( !sleep_clock.resolved )
+    {
+        HMODULE const kernel = GetModuleHandleA("kernel32.dll");
+
+        sleep_clock.resolved = 1;
+        if( kernel )
+        {
+            sleep_clock.ticks = (Win32GetTickCount64Fn)(void (*)(void))GetProcAddress(kernel, "GetTickCount64");
+            sleep_clock.unbiased =
+                (Win32QueryUnbiasedInterruptTimeFn)(void (*)(void))GetProcAddress(kernel, "QueryUnbiasedInterruptTime");
+        }
+    }
+    if( !sleep_clock.ticks || !sleep_clock.unbiased || !sleep_clock.unbiased(&unbiased_100ns) )
+        return 0;
+    /* Both are the interrupt time, one biased by sleep: their difference is
+     * the sleep, to the tick count's 15.6 ms granularity. */
+    with_sleep_ms = (uint64_t)sleep_clock.ticks();
+    without_sleep_ms = (uint64_t)(unbiased_100ns / 10000u);
+    return with_sleep_ms > without_sleep_ms ? with_sleep_ms - without_sleep_ms : 0;
+}
+
 /* --- the thread's processor time (PlatformWindow_ThreadCpuUs) -------------
  *
  * QueryThreadCycleTime is exact (no 15.6 ms scheduler granularity, which

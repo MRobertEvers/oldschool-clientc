@@ -126,6 +126,12 @@ static int g_window_w;
 static int g_window_h;
 static int g_density = 1;
 static int g_activity_foreground;
+/* Background time for PlatformWindow_AsleepMs, CLOCK_MONOTONIC ms (which
+ * stops while the device sleeps, so a sleep in the background is not counted
+ * twice): the total of finished stays, and when the current one began (0 when
+ * in the foreground or never yet in it). Under g_lock. */
+static uint64_t g_background_total_ms;
+static uint64_t g_background_since_ms;
 /** Surface rows the soft keyboard covers at the bottom; 0 = away.
  *  @see PlatformAndroid_SetKeyboardInset. */
 static int g_keyboard_inset_px;
@@ -288,10 +294,33 @@ PlatformAndroid_SetDensity(int density)
     pthread_mutex_unlock(&g_lock);
 }
 
+static uint64_t
+android_clock_ms(clockid_t id)
+{
+    struct timespec ts;
+    int const rc = clock_gettime(id, &ts);
+
+    assert(rc == 0);
+    (void)rc;
+    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)(ts.tv_nsec / 1000000);
+}
+
 void
 PlatformAndroid_SetForeground(int foreground)
 {
+    uint64_t const now_ms = android_clock_ms(CLOCK_MONOTONIC);
+
     pthread_mutex_lock(&g_lock);
+    /* A stay in the background starts at a pause that follows a resume (the
+     * activity's first resume ends no stay: there was no session to keep). */
+    if( !foreground && g_activity_foreground )
+        g_background_since_ms = now_ms;
+    else if( foreground && !g_activity_foreground && g_background_since_ms )
+    {
+        if( now_ms > g_background_since_ms )
+            g_background_total_ms += now_ms - g_background_since_ms;
+        g_background_since_ms = 0;
+    }
     g_activity_foreground = foreground ? 1 : 0;
     pthread_mutex_unlock(&g_lock);
 }
@@ -1694,6 +1723,24 @@ PlatformWindow_Ticks64(void)
      * clock the user or the network can step backwards produces a negative one. */
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000u + (uint64_t)(ts.tv_nsec / 1000000);
+}
+
+/* The device's sleep (CLOCK_BOOTTIME keeps counting through it,
+ * CLOCK_MONOTONIC does not) plus the activity's finished stays in the
+ * background: a backgrounded app may be frozen without the device sleeping.
+ * A stay still under way is not counted until it ends, which is the moment
+ * the client is back to read it. */
+uint64_t
+PlatformWindow_AsleepMs(void)
+{
+    uint64_t const boot_ms = android_clock_ms(CLOCK_BOOTTIME);
+    uint64_t const mono_ms = android_clock_ms(CLOCK_MONOTONIC);
+    uint64_t background_ms;
+
+    pthread_mutex_lock(&g_lock);
+    background_ms = g_background_total_ms;
+    pthread_mutex_unlock(&g_lock);
+    return (boot_ms > mono_ms ? boot_ms - mono_ms : 0) + background_ms;
 }
 
 uint64_t

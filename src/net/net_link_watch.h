@@ -10,11 +10,15 @@
  *   - The SERVER went quiet. Fifteen seconds without a packet, the reference's
  *     own bound, and only in the game stream -- the login handshake
  *     legitimately sits silent while a proof-of-work is solved.
- *   - THIS CLIENT stopped running. A hidden browser tab, a suspended machine:
- *     the process was not scheduled while the server kept writing, so what is
- *     queued behind the socket is a backlog to abandon rather than a stream to
- *     replay. Coming back and replaying it is what made a returning tab spend
- *     seconds fast-forwarding with input ignored.
+ *   - THIS CLIENT was put away and has come back: the machine slept, or the
+ *     phone locked the screen or switched apps. The platform measures that
+ *     (PlatformWindow_AsleepMs, through the game clock) -- it is not guessed
+ *     from a frame's length. Coming back is not evidence the session died:
+ *     the watch asks the server instead. The keepalive goes out at once, and a
+ *     session that has no answer within NET_LINK_WAKE_ANSWER_MS is lost. A
+ *     socket the server closed meanwhile usually says so when that packet
+ *     meets it; a phone browser's socket can stay "open" and dead, and the
+ *     answer bound is what ends that.
  *   - The SOCKET is gone, and the transport says so outright.
  *
  * None of them is observable after the fact. A session that ends and comes
@@ -37,16 +41,18 @@
  * (Client.ts:2443), and a server sends often enough that a healthy link never
  * comes close.
  *
- * STALL is not "has the server gone quiet" but "was this client running", and
- * the quantity it tests is the PREVIOUS FRAME'S WHOLE WALL DURATION -- work
- * included -- not the time the process spent descheduled. That conflation is
- * harmless where a frame is always short, and was not harmless on the Windows
- * XP lane: at the earlier value of 4000 a client working flat out concluded
- * twelve times in a thousand frames that it had not been running, and dropped
- * a healthy session each time. The worst legitimate frame measured there --
- * hydrating a sparse cache over JS5 while rebuilding the world -- was 11.04s
- * (docs/winxp_profiles/new-run1.csv). 30000 clears it by ~2.7x while staying
- * far below any real suspend, which is minutes.
+ * There is no bound on a frame's length. A stall detector that read a long
+ * frame as a suspended client (NET_LINK_STALL_MS, 4000 and then 30000) could
+ * not tell the two apart: on the Windows XP lane a client working flat out --
+ * an 11.04 s frame hydrating a sparse cache while rebuilding the world --
+ * dropped healthy sessions. A slow client is still connected; a suspended one
+ * is reported by its platform (WAKE below).
+ *
+ * WAKE_MIN is the least time away that counts as having been away: below it
+ * the reading is two clocks read a moment apart, or a page hidden and shown
+ * at once. WAKE_ANSWER is how long a session back from sleep has to be heard
+ * from. The server speaks every 600 ms tick in the game stream, so a live
+ * session answers well inside it.
  *
  * The retry figures: the reference retries once and falls back to the login
  * screen. A browser client that a phone backgrounded deserves more than one
@@ -55,7 +61,8 @@
 enum
 {
     NET_LINK_TIMEOUT_MS = 15000,
-    NET_LINK_STALL_MS = 30000,
+    NET_LINK_WAKE_MIN_MS = 1000,
+    NET_LINK_WAKE_ANSWER_MS = 5000,
     NET_LINK_RECONNECT_DELAY_MS = 2000,
     NET_LINK_RECONNECT_MAX_ATTEMPTS = 5,
     /* How long one attempt may stay in the login machine before it counts as
@@ -83,6 +90,15 @@ struct NetLinkWatch
     int reconnect_attempts;
     /** Set once the attempts are exhausted: lost, and not coming back. */
     int reconnect_failed;
+    /** The sighting's asleep total at the last step, and whether one has been
+     *  taken: the first reading after a reset is a baseline, not a wake. */
+    uint64_t asleep_seen;
+    int asleep_baselined;
+    /** The frame a session came back from sleep on, while it waits to be
+     *  answered; 0 = not waiting. */
+    uint64_t woke_ms;
+    /** How long it was away, for the caller's log line. */
+    uint64_t woke_after_ms;
 };
 
 /** What the caller saw this frame. Nothing here is read from a socket by the
@@ -104,11 +120,11 @@ struct NetLinkSighting
      */
     uint64_t now_ms;
     /**
-     * The previous frame's whole wall duration, 0 before the first frame.
-     * See NET_LINK_STALL_MS: this is not the time the process spent
-     * descheduled, and the threshold is sized for that.
+     * How long, in total, the platform has put this client away -- asleep,
+     * hidden (GameClock_AsleepTotalMs). Only its growth since the last step
+     * is read.
      */
-    uint64_t frame_gap_ms;
+    uint64_t asleep_total_ms;
     /** The handshake has reached the game stream. */
     bool in_game;
     /** An attempt is still in flight -- the login machine is running. */
@@ -118,7 +134,7 @@ struct NetLinkSighting
      *  that is merely the initial state and means nothing. */
     bool socket_closed;
     /** The peer is across a network (NetTransport_PeerRemote). Only then do
-     *  the stall, silence and attempt timers run: an in-process server or a
+     *  the wake, silence and attempt timers run: an in-process server or a
      *  replay closes the connection when it means to, and its quiet
      *  stretches are the session's own. */
     bool peer_remote;
@@ -138,6 +154,10 @@ enum NetLinkAction
     NET_LINK_LOST,
     /** It came back. */
     NET_LINK_REESTABLISHED,
+    /** The client is back from sleep with a session that may or may not
+     *  still be there: send the keepalive now, so the server answers or the
+     *  socket says it is gone. */
+    NET_LINK_WOKE,
     /** Dial again now. */
     NET_LINK_RECONNECT,
     /** Out of attempts. Say so; nothing else will. */
@@ -156,7 +176,7 @@ enum NetLinkAction
 void
 NetLinkWatch_Reset(struct NetLinkWatch* watch);
 
-/** A packet arrived. */
+/** A packet arrived. One on a later frame than a wake answers it. */
 void
 NetLinkWatch_NotePacket(
     struct NetLinkWatch* watch,

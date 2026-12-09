@@ -256,6 +256,28 @@ test_world_rules(void)
     TEST_ASSERT(w->ms == 20 && w->stepped, "a frame that ran a cycle");
 }
 
+/* Time away is a running total that only climbs, and makes no game time. */
+static void
+test_asleep_total(void)
+{
+    struct GameClock c;
+    uint64_t game_before;
+
+    GameClock_Init(&c);
+    TEST_ASSERT(GameClock_AsleepTotalMs(&c) == 0, "nothing away before the first reading");
+    GameClock_SetAsleepTotal(&c, 5000);
+    TEST_ASSERT(GameClock_AsleepTotalMs(&c) == 5000, "a reading is kept");
+    /* Two clocks read a moment apart can read a hair lower; it is not kept. */
+    GameClock_SetAsleepTotal(&c, 4999);
+    TEST_ASSERT(GameClock_AsleepTotalMs(&c) == 5000, "a lower reading moved the total back");
+
+    wall_frame(&c, 1000);
+    game_before = GameClock_GameMs(&c);
+    GameClock_SetAsleepTotal(&c, 605000);
+    wall_frame(&c, 1020);
+    TEST_ASSERT(GameClock_GameMs(&c) - game_before == 20, "time away moved game time");
+}
+
 int
 main(void)
 {
@@ -267,6 +289,7 @@ main(void)
     test_virtual_and_hold();
     test_recorded();
     test_world_rules();
+    test_asleep_total();
     if( g_failures )
     {
         printf("test-game-clock: %d FAILED\n", g_failures);

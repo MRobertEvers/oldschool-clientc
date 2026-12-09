@@ -20,6 +20,11 @@ NetLinkWatch_NotePacket(
     watch->last_recv_ms = now_ms;
     if( !watch->first_recv_ms )
         watch->first_recv_ms = now_ms;
+    /* Heard from after a wake: the session survived it. A packet noted on
+     * the wake frame itself was already waiting before the question was
+     * asked, and answers nothing. */
+    if( watch->woke_ms && now_ms > watch->woke_ms )
+        watch->woke_ms = 0;
 }
 
 bool
@@ -47,8 +52,8 @@ NetLinkWatch_NoteReconnectRefused(struct NetLinkWatch* watch)
  * Declare the session dead.
  *
  * Idempotent, because every detector can fire in the same frame as another --
- * a stalled tab both misses packets and reports a huge frame gap -- and the
- * first one to arrive owns the transition.
+ * a session back from sleep can be both unanswered and closed -- and the first
+ * one to arrive owns the transition.
  */
 static enum NetLinkAction
 net_link_lost(
@@ -60,6 +65,7 @@ net_link_lost(
         return NET_LINK_IDLE;
 
     watch->lost = 1;
+    watch->woke_ms = 0;
     watch->reconnect_attempts = 0;
     watch->reconnect_failed = 0;
     /* Immediately: the first attempt is the one most likely to work, and the
@@ -83,8 +89,23 @@ NetLinkWatch_Step(
     struct NetLinkSighting const* seen,
     char const** out_reason)
 {
+    uint64_t asleep_ms = 0;
+
     assert(watch);
     assert(seen);
+
+    /* Time away since the last step, read whatever state the session is in,
+     * so a sleep before a session cannot be news after it starts. */
+    if( !watch->asleep_baselined )
+    {
+        watch->asleep_baselined = 1;
+        watch->asleep_seen = seen->asleep_total_ms;
+    }
+    else if( seen->asleep_total_ms > watch->asleep_seen )
+    {
+        asleep_ms = seen->asleep_total_ms - watch->asleep_seen;
+        watch->asleep_seen = seen->asleep_total_ms;
+    }
 
     if( !watch->lost )
     {
@@ -99,9 +120,25 @@ NetLinkWatch_Step(
         if( seen->drop_requested )
             return net_link_lost(watch, "drop requested", out_reason);
 
-        /* 1. This process stopped running. */
-        if( seen->peer_remote && seen->frame_gap_ms >= (uint64_t)NET_LINK_STALL_MS )
-            return net_link_lost(watch, "client was not running", out_reason);
+        /*
+         * 1. Back from sleep. Not a loss: a question. The silence clock
+         * restarts here (time asleep is not the server's silence), and the
+         * caller sends the keepalive so the server answers or the socket
+         * reports it gone.
+         */
+        if( seen->peer_remote && seen->in_game && asleep_ms >= (uint64_t)NET_LINK_WAKE_MIN_MS )
+        {
+            watch->woke_ms = seen->now_ms ? seen->now_ms : 1;
+            watch->woke_after_ms = asleep_ms;
+            if( seen->now_ms > watch->last_recv_ms )
+                watch->last_recv_ms = seen->now_ms;
+            return NET_LINK_WOKE;
+        }
+
+        /* ... and not answered. */
+        if( watch->woke_ms && seen->peer_remote && seen->in_game && seen->now_ms > watch->woke_ms &&
+            seen->now_ms - watch->woke_ms >= (uint64_t)NET_LINK_WAKE_ANSWER_MS )
+            return net_link_lost(watch, "no answer after waking", out_reason);
 
         /*
          * 2. The server stopped speaking -- in the game stream only.
@@ -110,10 +147,7 @@ NetLinkWatch_Step(
          * stamped EARLIER than the last packet subtracts to something near
          * 2^64 and reads as a silence of half a billion years -- the timeout
          * fires instantly on a session that has just been spoken to. A clock
-         * that went backwards is not evidence of anything about the server,
-         * and the stall detector above is already handed its gap with the same
-         * ordering test applied (app_net_link_watch); this is that test, said
-         * about the other detector.
+         * that went backwards is not evidence of anything about the server.
          */
         if( seen->peer_remote && seen->in_game && seen->now_ms > watch->last_recv_ms &&
             seen->now_ms - watch->last_recv_ms >= (uint64_t)NET_LINK_TIMEOUT_MS )
@@ -130,6 +164,7 @@ NetLinkWatch_Step(
     if( seen->in_game )
     {
         watch->lost = 0;
+        watch->woke_ms = 0;
         watch->reconnect_attempts = 0;
         /* Stamped rather than left where it was, or the first frame back would
          * measure its silence from before the outage and drop the session it
