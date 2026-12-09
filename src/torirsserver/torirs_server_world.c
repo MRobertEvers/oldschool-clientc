@@ -20263,7 +20263,12 @@ phase_logouts(struct ToriRSServer* srv)
                 player->logging_out = 1;
             else if( player->request_logout && player->prevent_logout_message_set )
             {
-                ToriRSServer_SendMessage(player, player->prevent_logout_message);
+                /* Chat type 4, ENGINE: Jagex's refusal lines are all this kind
+                 * (RSProx: "You can't log out until 10 seconds after the end of
+                 * combat.", "You cannot logout at the start of a wave!", "You need
+                 * to wait a few moments before you can log out." -- every one
+                 * `type=engine`), never a game message. */
+                ToriRSServer_SendMessageTyped(player, 4, player->prevent_logout_message);
                 player->prevent_logout_message_set = 0;
             }
             player->request_logout = 0;

@@ -81,6 +81,7 @@ Generic tools (all take transcript paths):
 | `tools/rsprox/rsprox_timeline.py <txt> <t0> <t1>`, `rsprox_pages.py`, `rsprox_annotate.py` | quest/dialogue: ops, pages, choices, varbits; names rev-227 ids |
 | `tools/rsprox_frame_check.py <translated> <raw>` | which room cells a translated transcript measures right |
 | `tools/cox/rsprox_room.py` | one CoX room in template tiles (fixes quarter-turn mirroring) |
+| `tools/rsprox/rsprox_verb_survey.py --click <spelling>... --answer <re> --summary` | every recorded instance of one player verb (logout, a teleport, a respawn) across ALL cached transcripts: per map square with outcomes, then every message line, var, interface and clientscript string seen after a press. Required before writing an engine-level rule (§5a) |
 | `tools/rsprox/content_asset_inventory.py --names '<regex>'` | every cache symbol named after the content (npcs, locs, objs, seqs, spotanims, varbits, jingles, synths) that our scripts never use, and every multiloc/multinpc switch var we never write. Run it first for ported content (`rsprox-content` §16). |
 
 Per-content parsers are in `tools/rsprox_*.py`, `tools/cox/rsprox_*.py` and `tools/rsprox/`
@@ -118,6 +119,37 @@ To IMPLEMENT or rebuild content from a recording (ops, maplinks, locs, projectil
 3. Also check, per room: entry `loc_add_change` at E+0..3 against our `loc_set`; each npc's recorded death seq and defend sound against ours; whether the content is wired into shared hooks (`[playerdeath,_]`); party movement lines; every recorded message line. Delete invented messages: no recording, no line.
 4. Fix the side that is wrong (a server bug in the server). Diagnose visual complaints from the transcript and tick log first, with `tools/rsprox/npc_block_inventory.py` so no block kind goes unseen. When our wire matches block for block and the complaint stands, the client is the side that is wrong: read its own state (the `rsprox-content` skill, §15).
 5. Write it up in `docs/rsprox-analysis/<topic>/README.md`. Cite the session ids (with the "index"/"rsprox.net" prefix), the tick numbers `[n]`, the tool, and the counts behind each rule ("37/37"). Keep a ledger row per defect (e.g. `toa/AUDIT.tsv`).
+
+## 5a. Engine-level verbs: survey every instance, not the usual one
+
+Logout, a home teleport, death and respawn, the idle kick: anything the engine
+owns and content can override. **Its special cases are a few rows in a thousand,
+in one map square, with their own message lines.** Counting the majority outcome
+and stopping there is how the Inferno's pause request, the Colosseum's chatmenu,
+the wave-start hold, the six-hour kick and the client-driven idle kick were all
+missed on 2026-12-09, after "599/800 presses log out at once" was taken as the rule.
+Before you write down the rule:
+
+1. **Run `rsprox_verb_survey.py --summary` and read all four lists to the end.** Read
+   every map square whose outcomes are not all the same, every message line, and
+   every var a press moved. A line seen in one square only is a special case to look up.
+2. **Give every spelling of the trigger.** Rev-227 transcripts print `com=182:8`,
+   later ones `com=logout:logout (182:8)`, and buttons are `if_button1` or
+   `if_buttonx`. Matching one spelling silently drops every session of the other
+   (all the Leagues V Inferno presses were lost to that).
+3. **Keep the presses that got no answer.** A refusal is the finding: who refused it,
+   with what line, and when the first press that worked came.
+4. **`type=engine` lines are engine holds** (chat type 4: `p_preventlogout` and its
+   kind). Each one names a hold with its own arm and length. Time each one from its
+   arming event to the first press that worked. A game-type line is content's.
+5. **Search the index for the verb's words** (`search message_game "log out"`,
+   `"logout"`, `"pause"`). Read each hit's square. Also search the minigames whose
+   wiki page mentions the verb (`search mapsquare` over their squares).
+6. **Look for what the server starts**: `reason=kicked`, and a countdown before it.
+   An outcome no press caused is still part of the verb.
+7. **LostCity, Near-Reality and our own code are hints.** Write each rule from
+   recordings, citing the counts, then compare ours to it row by row
+   (docs/rsprox-analysis/logout/README.md is the worked example).
 
 ## 6. When the server misbehaves
 
