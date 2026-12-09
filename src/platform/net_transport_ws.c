@@ -302,11 +302,12 @@ ws_read_socket(struct NetTransportWs* self, struct ToriRS_CmdBus* bus)
             if( n < (int)sizeof(chunk) )
                 break;
         }
-        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED )
+        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED || n == SOCKSTREAM_ERROR_INVALID_STREAM )
         {
-            /* Both, for the reason platform_socket.c's read loop spells out:
-             * sockstream_recv signals a dead connection with the code, never
-             * with a zero-length read. */
+            /* All three, for the reasons platform_socket.c's read loop spells
+             * out: sockstream_recv signals a dead connection with the code,
+             * never with a zero-length read, and a stream whose send failed
+             * reads as INVALID_STREAM from then on. */
             ws_close(self, bus, TORIRS_NET_STATUS_DISCONNECTED);
             return 0;
         }

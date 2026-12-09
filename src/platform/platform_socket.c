@@ -263,8 +263,16 @@ PlatformSocket_Poll(
              * combat, where the burst is longest). On native the extra
              * recv() costs one EWOULDBLOCK syscall per poll. */
         }
-        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED )
+        else if( n == 0 || n == SOCKSTREAM_ERROR_CLOSED || n == SOCKSTREAM_ERROR_INVALID_STREAM )
         {
+            /*
+             * INVALID_STREAM too: it is what every read returns once a SEND
+             * has failed (sockstream_send marks the stream ERROR). An iPhone
+             * that locked its screen has its WebSocket killed; the first
+             * packet after unlocking fails "Socket not connected", and read as
+             * would-block that left the client in the game on a dead socket,
+             * sending a logout nobody could answer (2026-12-09).
+             */
             /*
              * Peer closed the connection.
              *
