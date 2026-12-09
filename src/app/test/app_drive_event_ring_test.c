@@ -148,6 +148,10 @@ test_dat1_chat_open_close_stamps_the_ring(
 {
     struct App app;
     struct AppConfig cfg = { 0 };
+    /* The host's game clock (clock/game_clock.h): every App needs one. */
+    static struct GameClock clock;
+    GameClock_Init(&clock);
+    cfg.game_clock = &clock;
     struct RS_Event out[32];
     int count = -1;
     uint32_t serial = 0;

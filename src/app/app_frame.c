@@ -46,63 +46,6 @@
 #define APP_SETTING_CLEAR_TILE_MARKERS "clear_tile_markers"
 #define APP_SETTING_CLEAR_NPC_TAGS "clear_npc_tags"
 
-/*
- * TORIRS_LOGIC_CYCLES_PER_FRAME=k (headless only; raid seam21). A bounded
- * headless frame (TORIRS_MAX_FRAMES) pays k 20 ms logic cycles in a row instead
- * of one, and the embed transport's clock moves k x 20 ms per poll, so a 600 ms
- * server tick is still 30 client cycles -- every clientscript clock, animation
- * and timer sees the same 50 Hz -- while the frame loop (net poll, Lua driver
- * step, plugin pump, bookkeeping) runs 30/k times per tick instead of 30. k
- * must divide 30. 1 is the default and changes nothing. A shot taken at k > 1
- * is of the frame's last cycle.
- */
-int
-app_logic_cycles_per_frame(void)
-{
-#ifdef TORIRS_EMBED_SERVER
-    return ToriRSServer_EmbedLogicCyclesPerFrame();
-#else
-    static int cached;
-
-    if( cached == 0 )
-    {
-        char const* env = getenv("TORIRS_LOGIC_CYCLES_PER_FRAME");
-        int k = env && env[0] ? atoi(env) : 1;
-
-        if( k < 1 || k > 30 || 30 % k != 0 )
-        {
-            fprintf(stderr, "app: TORIRS_LOGIC_CYCLES_PER_FRAME=%s must divide 30\n",
-                    env ? env : "");
-            abort();
-        }
-        cached = k;
-    }
-    return cached;
-#endif
-}
-
-/* The ms clock a frame hands its timers. At k > 1 a frame is k x 20 ms of
- * game time, so the frame clock (content_test.c's virtual clock steps 20 ms a
- * frame) is stretched by k about its first reading, the same way the embed
- * transport stretches its own (net_transport_embed.c embed_clock_step). k = 1
- * returns `now_ms` untouched. */
-static uint64_t
-app_frame_clock(uint64_t now_ms)
-{
-    static int origin_set;
-    static uint64_t origin;
-    int const k = app_logic_cycles_per_frame();
-
-    if( k == 1 )
-        return now_ms;
-    if( !origin_set )
-    {
-        origin_set = 1;
-        origin = now_ms;
-    }
-    return now_ms >= origin ? origin + (now_ms - origin) * (uint64_t)k : now_ms;
-}
-
 /* Private to this unit, declared up front so definition order is free. */
 static void
 app_frame_latch_note(
@@ -119,21 +62,6 @@ app_frame_latch_note(
  * loop is told there is ready work on the parallel queue (below) rather than
  * napping through it. */
 static uint32_t g_wakes_at_pump;
-
-/* This frame's content-test clock is held (App_LogicClockHold). */
-static int s_logic_clock_held = 0;
-
-void
-App_LogicClockHold(int held)
-{
-    s_logic_clock_held = held != 0;
-}
-
-int
-App_LogicClockHeld(void)
-{
-    return s_logic_clock_held;
-}
 
 static int
 app_woken_since_pump(const struct App* app)
@@ -1095,7 +1023,7 @@ app_io_budget_us(struct App const* app)
      * clock's, so such a run is not one to compare byte for byte). */
     if( env >= 0 )
         return (uint64_t)env;
-    if( App_FrameLocked() )
+    if( App_FrameLocked(app) )
         return 0;
     return (uint64_t)APP_IO_BUDGET_US_DEFAULT;
 }
@@ -1761,7 +1689,7 @@ App_PumpAsync(
      * them, as landed reads do; a frame-locked run never opens one. An App a
      * test built by hand has no service (App_Init makes it). */
     if( app->workers )
-        TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64());
+        TaskWorker_ServicePump(app->workers, App_WorkerThreadAllowed(app), PlatformWindow_Ticks64()); /* wall-clock: the worker service pump's deadline */
     if( app->worker_thread )
         ToriPlatform_WorkerThread_SetAllowed(app->worker_thread, App_WorkerThreadAllowed(app));
     main_passes_before = app->packet_runner.passes;
@@ -2110,7 +2038,8 @@ app_frame_begin(
     /* Exactly one frame per transport poll while a party link is up. */
     ToriRSServer_EmbedPartyAuditFrame();
 #endif
-    now_ms = app_frame_clock(now_ms);
+    /* `now_ms` is the game clock's game_ms (clock/game_clock.h): already
+     * stretched by k, already on the replay's speed limit. */
     f->now_ms = now_ms;
 
     /* The shell keeps this input frame intact when settlement returns before

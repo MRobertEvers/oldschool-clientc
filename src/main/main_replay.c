@@ -13,9 +13,10 @@
 /*
  * A replay's unlock, followed every frame. --unlocked or the page
  * (torirs_replay_set_unlocked) sets it on the transport, and the client's own
- * clock follows: one logic cycle a frame and no frame cap (App_SpeedUnlock)
- * while it is set, the wall clock again when it is not. The transport reads
- * the cycles, so the recording's gaps are kept in cycles either way.
+ * clock follows: one logic cycle a frame and no frame cap
+ * (GAME_CLOCK_LOCK_UNLOCKED) while it is set, the wall clock again when it is
+ * not. The transport plays by the game clock's world, so the recording's gaps
+ * are kept in cycles whenever the client's are.
  */
 /*
  * A seek from a client that is not in a session: the recording finished, its
@@ -109,7 +110,7 @@ main_rsprox_replay_seek_report(struct MainHost* host)
 {
     assert(host);
     struct ReplaySeekTimes t;
-    uint64_t const now = PlatformWindow_Ticks64();
+    uint64_t const now = PlatformWindow_Ticks64(); /* wall-clock: the seek report's spans */
     uint64_t chase_from;
     uint64_t preroll_from;
 
@@ -165,11 +166,11 @@ main_rsprox_replay_seek_frame(struct MainHost* host)
     if( seeking && !host->rsprox_replay.seek.active )
     {
         host->rsprox_replay.seek.active = 1;
-        host->rsprox_replay.seek.cycles_per_frame = App_LogicCyclesPerFrameSet();
+        host->rsprox_replay.seek.cycles_per_frame = GameClock_SeekCyclesPerFrame(&host->clock);
         host->rsprox_replay.seek.master_volume = host->app.audio.master_volume;
         host->rsprox_replay.seek.device_present = host->app.audio.device_present;
         RS_Audio_SetDevicePresent(&host->app.audio, false);
-        App_SetLogicCyclesPerFrame(RSPROX_REPLAY_SEEK_CYCLES_PER_FRAME);
+        GameClock_SetSeekCyclesPerFrame(&host->clock, RSPROX_REPLAY_SEEK_CYCLES_PER_FRAME);
         App_RenderSkipHold(&host->app, 1);
     }
     else if( !seeking && host->rsprox_replay.seek.present_pending )
@@ -181,7 +182,7 @@ main_rsprox_replay_seek_frame(struct MainHost* host)
     {
         host->rsprox_replay.seek.active = 0;
         host->rsprox_replay.seek.present_pending = 1;
-        App_SetLogicCyclesPerFrame(host->rsprox_replay.seek.cycles_per_frame);
+        GameClock_SetSeekCyclesPerFrame(&host->clock, host->rsprox_replay.seek.cycles_per_frame);
         App_RenderSkipHold(&host->app, 0);
         RS_Audio_SetDevicePresent(&host->app.audio, host->rsprox_replay.seek.device_present);
         RS_Audio_SetMasterVolume(&host->app.audio, host->rsprox_replay.seek.master_volume, &host->app.audio_out);
@@ -259,32 +260,30 @@ MainReplay_Frame(struct MainHost* host)
     main_rsprox_replay_seek_frame(host);
     /* The speed limit (NetTransport_ReplaySetSpeed): the client runs its
      * cycles at that multiple of the wall clock, which the transport then
-     * plays the recording off. */
-    if( NetTransport_ReplaySpeed(host->sock) != App_SpeedScale() )
-        App_SpeedScaleSet(NetTransport_ReplaySpeed(host->sock));
+     * plays the recording off. The speed moves WALL only: an unlocked or
+     * frame-locked client's time is its cycles' (clock/game_clock.h). */
+    if( NetTransport_ReplaySpeed(host->sock) != GameClock_Speed(&host->clock) )
+        GameClock_SetSpeed(&host->clock, NetTransport_ReplaySpeed(host->sock));
     unlocked = NetTransport_ReplayUnlocked(host->sock);
-    if( unlocked != App_SpeedUnlocked() )
+    if( unlocked != GameClock_Unlocked(&host->clock) )
     {
-        if( unlocked )
-            App_SpeedUnlock();
-        else
-            App_SpeedRelock();
+        GameClock_Lock(&host->clock, GAME_CLOCK_LOCK_UNLOCKED, unlocked);
         host->pacing.uncapped = unlocked ? 1 : host->rsprox_replay.uncapped;
     }
     /*
      * A client frame-locked from boot (TORIRS_MAX_FRAMES, which the browser's
      * fast-forward recipe sets beside TORIRS_LOGIC_CYCLES_PER_FRAME=k) never
-     * goes back to the wall clock: App_SpeedRelock leaves its frame lock on,
-     * and it keeps paying k cycles a frame. Locked, the replay plays off those
-     * cycles too (NetTransport_ReplayClientFrameLocked), so a lock does not
-     * slow such a run: hold and step it instead. It is not slowed to one cycle
-     * a frame on purpose: the frame clock keeps the env's k stretch
-     * (app_frame.c app_frame_clock), and at one cycle a frame the link watch's
-     * 15 s silence rule read that clock and dropped the session between two
-     * ticks.
+     * goes back to the wall clock: releasing the unlock leaves its bounded
+     * lock on, and it keeps paying k cycles a frame. Locked, the replay plays
+     * off those cycles too (the game clock's world is the cycles under any
+     * lock), so a lock does not slow such a run: hold and step it instead.
+     * It is not slowed to one cycle a frame on purpose: game time keeps the
+     * env's k stretch, and at one cycle a frame the link watch's 15 s
+     * silence rule read that clock and dropped the session between two
+     * ticks. The world clock itself is handed over before the poll
+     * (main_frame.c, NetTransport_ReplayClock).
      */
-    NetTransport_ReplayClientFrameLocked(host->sock, !unlocked && App_FrameLocked());
-    NetTransport_ReplayClock(host->sock, App_LogicCyclesRun());
+    NetTransport_ReplayClientFrameLocked(host->sock, !unlocked && GameClock_FrameLocked(&host->clock));
 }
 
 /*

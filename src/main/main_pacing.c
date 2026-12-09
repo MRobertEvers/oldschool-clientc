@@ -277,7 +277,7 @@ MainPacing_WebPaceNextFrame(struct MainHost* host)
      * keep: setImmediate (a posted message, so no 4 ms timer clamp) runs
      * the next frame as soon as this one returns, and the transport plays
      * the recording at whatever rate that is (MainReplay_Frame). */
-    int fast = host->rsprox_replay.path && App_SpeedUnlocked();
+    int fast = host->rsprox_replay.path && GameClock_Unlocked(&host->clock);
     int mode = fast                  ? EM_TIMING_SETIMMEDIATE
                : (waiting || hidden) ? EM_TIMING_SETTIMEOUT
                                      : EM_TIMING_RAF;
@@ -395,12 +395,12 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         };
         f->loop_wait = ToriRS_Pacer_LoopWait(&wait_in);
     }
-    /* A frame-locked run (App_FrameLocked) sleeps a NAP out whole: the
+    /* A frame-locked run (GameClock_FrameLocked) sleeps a NAP out whole: the
      * pumps between naps would move the parallel and background queues by
      * however many naps the wall clock fitted in, and such a run's frames
      * must not depend on that (app_background_deadline). The next frame's
      * pumps take up whatever answered meanwhile. */
-    if( f->loop_wait == TORIRS_LOOP_WAIT_NAP && App_FrameLocked() )
+    if( f->loop_wait == TORIRS_LOOP_WAIT_NAP && GameClock_FrameLocked(&host->clock) )
         f->loop_wait = TORIRS_LOOP_WAIT_SLEEP;
     /* TORIRS_LOOP_NAP=0: the A/B for the nap -- work that only waits goes
      * straight into the next frame, as the loop did before it napped. */
@@ -437,7 +437,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
          * reads as the next overrun.
          */
         uint64_t wait_until_ms =
-            App_FrameLocked()
+            GameClock_FrameLocked(&host->clock)
                 ? ToriRS_Pacer_LockedDeadline(&host->pacing.frame_pacer, PlatformWindow_Ticks64())
                 : ToriRS_Pacer_WaitDeadline(&host->pacing.frame_pacer, f->frame_start_ms, PlatformWindow_Ticks64());
 
@@ -448,7 +448,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
          * floor already ran the queue to a standstill, and slack measured
          * on the wall clock is the machine's to give. */
         uint64_t const slack_begin_us = PlatformWindow_TicksUs();
-        if( !App_FrameLocked() )
+        if( !GameClock_FrameLocked(&host->clock) )
             MainPacing_GiveBackgroundSlack(host, wait_until_ms);
 
         if( host->pacing.pace_spin )
@@ -500,7 +500,7 @@ MainPacing_Wait(struct MainHost* host, struct MainFrame* f)
         slack_end_us =
             period_us > 0 ? ToriRS_Pacer_SlackEndUs(f->frame_start_us, period_us, display_us, PlatformWindow_TicksUs()) : 0;
         /* None in a frame-locked run, as on the native loop. */
-        if( slack_end_us && !App_FrameLocked() )
+        if( slack_end_us && !GameClock_FrameLocked(&host->clock) )
             App_RunBackground(&host->app, slack_end_us);
     }
 #endif

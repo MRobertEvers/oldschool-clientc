@@ -142,7 +142,7 @@ app_background_deadline(
     uint64_t slice_us)
 {
     assert(app);
-    if( App_FrameLocked() )
+    if( App_FrameLocked(app) )
         return APP_BACKGROUND_DEADLINE_NEVER;
     return TaskRunner_Now(&app->background_runner) + slice_us;
 }
@@ -161,7 +161,7 @@ app_world_job_deadline_clock_us(
     uint64_t queue_now_us)
 {
     assert(app);
-    if( App_FrameLocked() )
+    if( App_FrameLocked(app) )
         return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
     return queue_now_us;
 }
@@ -3629,7 +3629,7 @@ app_run_background_floor(struct App* app)
         /* Deterministic mode frees the whole graveyard in the frame after
          * the swap: which models are freed, and so which pool slots a later
          * allocation reuses, must not be the wall clock's choice. */
-        int const all = App_FrameLocked();
+        int const all = App_FrameLocked(app);
         uint64_t const until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
         while( ToriDraw_SceneGraveyardDrain(app->scene, 512) > 0 && (all || PlatformWindow_TicksUs() < until) )
             ;
@@ -4016,7 +4016,7 @@ App_WorldStuckFrame(struct App* app)
     assert(app);
     if( !AppWorldStuck_Frame(
             &g_world_stuck, App_WorldHoldClockUs(app), app->scene && ToriDraw_SceneWorldPending(app->scene),
-            App_FrameLocked()) )
+            App_FrameLocked(app)) )
         return;
     app_world_stuck_report(app, "abort", "pending 10 s");
     scene = app->scene;

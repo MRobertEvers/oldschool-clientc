@@ -565,7 +565,6 @@ struct Task_SpawnContinuation
 };
 
 /* ---- variables shared across the layer ---- */
-extern long g_torirs_max_frames;
 extern long g_torirs_frame_no;
 extern int g_plugin_page;
 extern int g_plugin_page_built;

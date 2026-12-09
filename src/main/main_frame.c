@@ -25,108 +25,6 @@ eip_sample_warmup_frames(void)
     return warmup;
 }
 /*
- * The world clock of a WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23).
- *
- * The quest driver needs the in-process world (t.cheat, the server readers),
- * and the only way a NetTransport hands it out is NetTransport_TestClock --
- * which also puts the embedded server on the clock it is given. So this gives
- * it the clock the transport would have run on anyway: the wall clock
- * (PlatformWindow_Ticks64) for a person watching at real speed, or, under
- * TORIRS_EMBED_CLOCK_MS=n, n ms per frame -- the frame-locked clock a
- * headless proof uses -- exactly the step the transport's own poll clock
- * takes (net_transport_embed.c, embed_poll_clock_ms). Read once.
- *
- * A client frame-locked at run time (App_FrameLockEngage: the Scripts tab
- * hosting a party) leaves the wall clock where it stands and steps 20 ms a
- * frame from there on, the step a frame-locked launch is given, so the
- * world's clock never runs backwards across the switch.
- */
-static unsigned long long
-on_demand_world_clock(void)
-{
-    static int step_ms = -1;
-    static unsigned long long frame_clock;
-
-    if( step_ms < 0 )
-    {
-        char const* knob = getenv("TORIRS_EMBED_CLOCK_MS");
-        step_ms = knob && knob[0] ? atoi(knob) : 0;
-        if( step_ms < 0 )
-            step_ms = 0;
-    }
-    if( step_ms == 0 && !App_FrameLocked() )
-    {
-        frame_clock = PlatformWindow_Ticks64();
-        return frame_clock;
-    }
-    /* An unlocked client (App_SpeedUnlock) steps only on a frame that ran
-     * its cycles, the rule the transport's own cycle clock keeps: a frame
-     * that ran none (a loading screen, a settle pause) must not move the
-     * world, or 30 cycles stop being one tick. The transport stretches the
-     * step by k as it does every test clock's. */
-    if( App_SpeedUnlocked() && step_ms == 0 )
-    {
-        static uint64_t cycles_seen;
-        uint64_t const cycles = App_LogicCyclesRun();
-
-        if( cycles != cycles_seen )
-            frame_clock += 20u;
-        cycles_seen = cycles;
-        return frame_clock;
-    }
-    frame_clock += (unsigned long long)(step_ms > 0 ? step_ms : 20);
-    return frame_clock;
-}
-
-/*
- * The frame's clock (`now`, every frame that is not a content test's or a
- * command recording's): the wall clock, except in a run whose frames are not
- * the wall's (App_FrameLocked: `--unlocked`, TORIRS_MAX_FRAMES, a party host),
- * where it is 20 ms for every frame that ran logic cycles, the rule the
- * unlocked clock already keeps for the embedded server (net_transport_embed.c
- * embed_clock_step) and for a watched client's world (on_demand_world_clock)
- * -- App_RunOnce stretches it by k at TORIRS_LOGIC_CYCLES_PER_FRAME=k
- * (app_frame.c app_frame_clock), so it is 20 ms a cycle. A frame that ran no
- * cycle (a boot frame, a held one) moves it not at all, as it moves the
- * server not at all.
- *
- * That clock is what the CS2 idle timer, the asset retry back-off, the link
- * watch's silence and stall rules, NO_TIMEOUT, the trading post's ages and the
- * plugins' frame time read, so in such a run none of them depends on how fast
- * the machine got through the frames. A run frame-locked from its first frame
- * starts at 1000 ms, the content test's virtual clock's origin; one that locks
- * later (a party host) carries on from where the wall clock had it, and one
- * that is released (a replay's App_SpeedRelock) carries on by the wall's
- * steps from there, so the clock never runs backwards or jumps.
- */
-static uint64_t
-main_frame_clock(uint64_t wall_ms)
-{
-    static int started;
-    static uint64_t clock_ms;
-    static uint64_t wall_last;
-    static uint64_t cycles_seen;
-    uint64_t const cycles = App_LogicCyclesRun();
-    int const locked = App_FrameLocked();
-
-    if( !started )
-    {
-        started = 1;
-        clock_ms = locked ? 1000u : wall_ms;
-    }
-    else if( locked )
-    {
-        if( cycles != cycles_seen )
-            clock_ms += 20u;
-    }
-    else if( wall_ms > wall_last )
-        clock_ms += wall_ms - wall_last;
-    wall_last = wall_ms;
-    cycles_seen = cycles;
-    return clock_ms;
-}
-
-/*
  * TORIRS_BOOT_STATS: the loading screen as it is shown, one line each time
  * the bar's position or caption changes on a boot frame -- the check that the
  * boot, now on the main queue, still shows its progress frame by frame.
@@ -212,51 +110,55 @@ frame_input(struct MainHost* host, struct MainFrame* f)
     assert(host);
     if( host->cmd_replay )
     {
-        if( !CmdReplay_PumpFrame(host->cmd_replay, &host->bus, &host->cmd_replay_now) )
+        uint64_t recorded_ms = 0;
+        struct GameClockFrame frame;
+
+        if( !CmdReplay_PumpFrame(host->cmd_replay, &host->bus, &recorded_ms) )
             return 0; /* recording exhausted */
-        f->now = host->cmd_replay_now;
-        /* A recording carries its own clock and is not paced at all (the wait
-         * below is skipped for `replay`). Feeding those timestamps to a rate
-         * estimator would have it measure the recording rather than the
-         * machine, and would make replay depend on which pacer was selected. */
-        f->logic_now = f->now;
+        /* A recording carries its own clock (GAME_CLOCK_RECORDED) and is not
+         * paced at all (the wait below is skipped for `replay`). Feeding
+         * those timestamps to a rate estimator would have it measure the
+         * recording rather than the machine, and would make replay depend on
+         * which pacer was selected. */
+        GameClock_SetRecordedNow(&host->clock, recorded_ms);
+        frame = GameClock_BeginFrame(&host->clock, PlatformWindow_Ticks64()); /* wall-clock: the game clock's input */
+        f->now = frame.frame_ms;
+        f->logic_now = frame.game_ms;
     }
     else
     {
-        uint64_t const wall_ms = PlatformWindow_Ticks64();
-        /* Kept every frame, so a lock engaged later carries on from it. */
-        uint64_t const frame_ms = main_frame_clock(wall_ms);
+        uint64_t const wall_ms = PlatformWindow_Ticks64(); /* wall-clock: the game clock's input */
+        struct GameClockFrame frame;
 
-        /* A content test keeps its own virtual clock (and its mailbox
-         * mode its wall reading); every other run takes the frame clock,
-         * which outside a frame-locked run is the wall clock itself. */
-        f->now = ContentTest_Begin(&host->app, host->sock, &host->bus, wall_ms);
-        if( !ContentTest_Enabled() )
-            f->now = frame_ms;
+        /* An RSProx replay's speed, unlock and seek pace are its transport's:
+         * followed before the clock decides the frame, so the source in force
+         * is decided once, by the clock (docs/GAME_CLOCK.md). */
+        if( host->sock && host->rsprox_replay.path )
+            MainReplay_Frame(host);
+        /* A content test keeps its own virtual clock (GAME_CLOCK_VIRTUAL),
+         * and sets the clock's hold. Every other run gives the clock the
+         * pacer's estimate of the wall: this is the sample point the
+         * GameShell pacer's ten-iteration ring is built on, once per
+         * iteration before any frame work. The clock reads it only under
+         * WALL; a frame-locked run's time is its cycles'. */
+        if( ContentTest_Enabled() )
+            GameClock_SetVirtualNow(&host->clock, ContentTest_Begin(&host->app, host->sock, &host->bus, &host->clock, wall_ms));
+        else
+            GameClock_SetPacedNow(&host->clock, ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, wall_ms));
+        frame = GameClock_BeginFrame(&host->clock, wall_ms);
+        f->now = frame.frame_ms;
+        f->logic_now = frame.game_ms;
         /* A WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23): the
          * driver gets the two handles ContentTest_Begin hands a test run's
          * driver, and its frame boundary, here -- outside every plugin
-         * callback. Without the knob nothing below runs. */
+         * callback. Its world's clock is the game clock's watched rule
+         * (GameClock_SetWorldWatched), handed over before the poll below.
+         * Without the knob nothing below runs. */
         if( PluginDrive_OnDemand() )
         {
             if( !ContentTest_Enabled() )
-                PluginDrive_OnDemandHandOver(
-                    host->sock ? NetTransport_TestClock(host->sock, on_demand_world_clock()) : NULL, &host->bus);
+                PluginDrive_OnDemandHandOver(host->sock ? NetTransport_EmbedServer(host->sock) : NULL, &host->bus);
             PluginDrive_FrameBoundary();
-        }
-        /* Once per iteration, before any frame work: this is the sample
-         * point the GameShell pacer's ten-iteration ring is built on. It
-         * samples the WALL clock, which is what it paces against; a
-         * frame-locked run pays its cycles by the frame (app_frame.c), so
-         * its logic is handed the frame clock above, not the pacer's
-         * estimate of the wall. */
-        if( ContentTest_Enabled() )
-            f->logic_now = f->now;
-        else
-        {
-            f->logic_now = ToriRS_Pacer_BeginFrame(&host->pacing.frame_pacer, wall_ms);
-            if( App_FrameLocked() )
-                f->logic_now = f->now;
         }
         CmdBus_PushFrame(&host->bus, f->now);
         /*
@@ -304,20 +206,16 @@ frame_input(struct MainHost* host, struct MainFrame* f)
         }
         if( host->sock )
         {
-            /* The unlocked clock: the server's time is the cycles
-             * the client has run, so it is handed over before the
-             * poll that may tick it. */
+            /* The world's clock, the game clock's decision alone, handed
+             * over before the poll that may tick it. */
             if( host->rsprox_replay.path )
-                MainReplay_Frame(host);
+                NetTransport_ReplayClock(host->sock, GameClock_WorldMs(&host->clock));
             else if( NetTransport_IsEmbed(host->sock) )
             {
-                /* A frame-locked client (App_FrameLocked: unlocked,
-                 * or TORIRS_MAX_FRAMES) hands its cycles over too:
-                 * a world started under it ticks on them and dates
-                 * itself by its ticks (net_transport_embed.c). */
-                NetTransport_EmbedClientFrameLocked(host->sock, App_FrameLocked());
-                if( App_FrameLocked() )
-                    NetTransport_CycleClock(host->sock, App_LogicCyclesRun());
+                /* A frame-locked client's world dates itself by its ticks
+                 * (net_transport_embed.c). */
+                NetTransport_EmbedClientFrameLocked(host->sock, GameClock_FrameLocked(&host->clock));
+                NetTransport_WorldClock(host->sock, GameClock_World(&host->clock));
             }
             NetTransport_Poll(host->sock, host->app.net, &host->bus);
         }
@@ -333,7 +231,7 @@ frame_services(struct MainHost* host, struct MainFrame* f)
     assert(host);
 #if !defined(TORIRS_PLATFORM_WEB)
     if( host->executor_cfg.js5_enabled &&
-        PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64()) < 0 )
+        PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64()) < 0 ) /* wall-clock: the JS5 pump's deadline */
     {
         TORIRS_ERR(
             "torirs: JS5 cache producer stopped (error=%d)\n",
@@ -375,9 +273,8 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
     f->app_redraw = 0;
     if( host->loop_trace.frames == 0 )
         host->loop_trace.cycle_start = FrameClockSerial_LogicCycle(&host->app.frame_clock.serial);
-    /* The frame's time on the replay's speed limit: the wall clock's own
-     * unless a replay is sped up (App_SpeedScaleSet). */
-    f->app_redraw = App_RunOnce(&host->app, App_SpeedScaleClock(f->logic_now), host->input);
+    /* The frame's game time (GameClock_BeginFrame in frame_input). */
+    f->app_redraw = App_RunOnce(&host->app, f->logic_now, host->input);
     f->app_committed = f->app_redraw;
     main_boot_bar_report(host, f->app_committed);
     if( host->loop_trace.start_us == 0 )
@@ -450,10 +347,10 @@ frame_run_app(struct MainHost* host, struct MainFrame* f)
      * drawn -- and so what a screenshot showed -- depend on how fast the
      * machine ran them (pm-fx3-win P2). Its draws are decided by frame
      * (render skip) alone. */
-    if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !App_FrameLocked() &&
+    if( f->app_redraw && !host->pacing.uncapped && !host->cmd_replay && !GameClock_FrameLocked(&host->clock) &&
         (App_AsyncPending(&host->app) || draw_period_ms > host->pacing.frame_pacer.period_ms) )
     {
-        uint64_t const draw_now = PlatformWindow_Ticks64();
+        uint64_t const draw_now = PlatformWindow_Ticks64(); /* wall-clock: the draw pace */
         if( draw_now < next_draw_ms )
             f->app_redraw = 0;
         else
@@ -494,7 +391,7 @@ frame_draw(struct MainHost* host, struct MainFrame* f)
     /* The retained renderer's bake is the frame step's: under the frame-locked
      * rule when the frames are not the wall clock's, and stepped below on a
      * frame its renderer did not reach (core/trspk_bake.h). */
-    trspk_bake_host_frame_begin(App_FrameLocked() != 0);
+    trspk_bake_host_frame_begin(GameClock_FrameLocked(&host->clock) != 0);
     f->surfaceless = !PlatformWindow_CanPresent(host->platform);
     if( f->surfaceless )
         f->app_redraw = 0;

@@ -145,7 +145,7 @@ test_locked_owed_cycles(void)
     TEST_ASSERT(FrameClockStep_PayLocked(&clock.step, 1, TICK) == 3, "the last debt is the one paid");
 }
 
-/* The content test held its virtual clock (App_LogicClockHold): a locked
+/* The content test held its virtual clock (GameClock_Hold): a locked
  * frame then runs no cycle and moves nothing, and the debt waits for the
  * frame that does pay. Before it, a locked client ran a cycle a frame
  * through every hold, so its clock ran ahead of the held server's and a

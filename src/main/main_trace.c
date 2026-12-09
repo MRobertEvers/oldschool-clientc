@@ -276,7 +276,7 @@ MainTrace_FpsReport(struct MainFrame const* f)
         /* Telemetry's fps source (alias TORIRS_FPS_REPORT). */
         if( TORI_TELEM_ON(FPS) )
         {
-            uint64_t now_ms = PlatformWindow_Ticks64();
+            uint64_t now_ms = PlatformWindow_Ticks64(); /* wall-clock: the fps telemetry window */
             if( win_start_ms == 0 )
                 win_start_ms = now_ms;
             /*

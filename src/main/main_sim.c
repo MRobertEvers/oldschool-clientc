@@ -1,5 +1,8 @@
 #include "telemetry/telemetry.h"
 #include "main/main_internal.h"
+#if defined(TORIRS_EMBED_SERVER)
+#include "torirsserver/torirs_server_embed.h"
+#endif
 
 /* Render one frame into a BMP for the CS2 harness. Same path TORIRS_EXIT_BMP
  * uses, so a harness frame and an exit frame are the same picture. */
@@ -99,6 +102,8 @@ MainSim_BootCmdReplay(struct MainHost* host)
             MainTeardown_Shutdown(host, &host->app);
             return 1;
         }
+        /* A recording carries its own clock (GAME_CLOCK_RECORDED). */
+        GameClock_SetSource(&host->clock, GAME_CLOCK_RECORDED);
     }
     return MAIN_CONTINUE;
 }
@@ -136,18 +141,72 @@ MainSim_BootLoopCaps(struct MainHost* host)
     host->harness.sim_after_ready =
         getenv("TORIRS_SIM_AFTER_READY") && atoi(getenv("TORIRS_SIM_AFTER_READY"));
     host->harness.sim_ready = host->harness.sim_ready_failed = 0;
-    host->harness.sim_ready_start_ms = PlatformWindow_Ticks64();
+    host->harness.sim_ready_start_ms = PlatformWindow_Ticks64(); /* wall-clock: harness timing */
     host->harness.sim_next_frame_ms = 0;
     host->harness.frame_count = host->harness.sim_after_ready ? -1 : 0;
+    /* The game clock needs this too: a bounded run ticks once per frame
+     * rather than on the wall clock (GAME_CLOCK_LOCK_BOUNDED), so `clientclock`
+     * lands on the same cycle every run and an emit dump is reproducible. A
+     * readiness-based native scenario uses the ordinary logic clock. Only its
+     * synthetic actions and exit fence use scenario ticks. */
+    GameClock_Lock(&host->clock, GAME_CLOCK_LOCK_BOUNDED,
+                   !host->harness.sim_after_ready && host->harness.max_frames > 0);
+}
+
+void
+MainSim_BootClock(struct MainHost* host)
+{
+    assert(host);
+    char const* step_knob = getenv("TORIRS_EMBED_CLOCK_MS");
+    int step_ms = step_knob && step_knob[0] ? atoi(step_knob) : 0;
+    int k;
+
+    /*
+     * TORIRS_LOGIC_CYCLES_PER_FRAME=k (headless only; raid seam21). A bounded
+     * headless frame (TORIRS_MAX_FRAMES) pays k 20 ms logic cycles in a row
+     * instead of one, and the world's clock moves k x 20 ms a frame, so a
+     * 600 ms server tick is still 30 client cycles -- every clientscript
+     * clock, animation and timer sees the same 50 Hz -- while the frame loop
+     * runs 30/k times per tick instead of 30. k must divide 30. The embedded
+     * server reads the same knob (its party seats carry it), so an embed build
+     * takes its answer.
+     */
+#ifdef TORIRS_EMBED_SERVER
+    k = ToriRSServer_EmbedLogicCyclesPerFrame();
+#else
     {
-        /* The logic pacer needs this too: a bounded run ticks once per
-         * frame rather than on the wall clock, so `clientclock` lands on
-         * the same cycle every run and an emit dump is reproducible. */
-        extern long g_torirs_max_frames;
-        /* A readiness-based native scenario uses the ordinary logic clock.
-         * Only its synthetic actions and exit fence use scenario ticks. */
-        g_torirs_max_frames = host->harness.sim_after_ready ? 0 : host->harness.max_frames;
+        char const* env = getenv("TORIRS_LOGIC_CYCLES_PER_FRAME");
+
+        k = env && env[0] ? atoi(env) : 1;
+        if( k < 1 || k > GAME_CLOCK_CYCLES_PER_TICK || GAME_CLOCK_CYCLES_PER_TICK % k != 0 )
+        {
+            fprintf(stderr, "app: TORIRS_LOGIC_CYCLES_PER_FRAME=%s must divide 30\n", env ? env : "");
+            abort();
+        }
     }
+#endif
+    GameClock_SetCyclesPerFrame(&host->clock, k);
+    /* A content test keeps its own virtual clock (content_test.c). */
+    if( ContentTest_Enabled() )
+        GameClock_SetSource(&host->clock, GAME_CLOCK_VIRTUAL);
+    /* TORIRS_EMBED_CLOCK_MS=<ms>: the in-process server's world steps this
+     * many ms a frame instead of following the wall clock, so a bounded
+     * headless run of a live world comes out the same every time (two runs
+     * of the Zuk encounter put the glyph in different places on the wall
+     * clock). 20 matches the client's cycle: 30 frames make one tick. A
+     * replay's world is its recording's, which the knob never moved. */
+    if( step_ms < 0 )
+        step_ms = 0;
+    if( !host->rsprox_replay.path )
+        GameClock_SetWorldStep(&host->clock, step_ms);
+    /* A replay's world on the wall clock: a stall (a hidden tab, a
+     * synchronous load) is not recorded time. */
+    if( host->rsprox_replay.path )
+        GameClock_SetWorldStallCap(&host->clock, NET_TRANSPORT_REPLAY_MAX_STEP_MS);
+    /* A WATCHED client (TORIRS_DRIVE_ON_DEMAND=1, raid seam23) hands its
+     * world the watched rule a content test's driver would have had. */
+    GameClock_SetWorldWatched(&host->clock, PluginDrive_OnDemand() && !ContentTest_Enabled());
+    host->cfg.game_clock = &host->clock;
 }
 
 /* The offline scenario knobs the frame loop acts on once the client is up:
@@ -188,7 +247,7 @@ MainSim_BootScenario(struct MainHost* host)
      * budget — those are frames that had more work ready and were stopped. */
     /* Telemetry's boot source at a level (alias TORIRS_BOOT_STATS). */
     host->harness.boot_stats = ToriTelemetry_Level(TORI_TELEM_SRC_BOOT) > 0;
-    host->harness.boot_start_ms = PlatformWindow_Ticks64();
+    host->harness.boot_start_ms = PlatformWindow_Ticks64(); /* wall-clock: harness timing */
     host->harness.boot_reported = 0;
     host->harness.world_reported = 0;
     ToriRS_BootTelemetry_Mark("frame_loop");
@@ -221,7 +280,7 @@ MainSim_FrameGate(struct MainHost* host)
     assert(host);
     if( host->harness.sim_after_ready )
     {
-        uint64_t const simulation_now = PlatformWindow_Ticks64();
+        uint64_t const simulation_now = PlatformWindow_Ticks64(); /* wall-clock: a readiness scenario's pace */
         if( !host->harness.sim_ready )
         {
             if( RS_ClientPhase_Ready(&host->app.phase) && RS_ClientPhase_Screen(&host->app.phase) == APP_SCREEN_GAME &&
@@ -345,7 +404,7 @@ MainSim_BeforeInput(struct MainHost* host)
         host->harness.boot_reported = 1;
         TORIRS_ERR(
             "boot: %llums  frames=%d steps=%ld capped=%d\n",
-            (unsigned long long)(PlatformWindow_Ticks64() - host->harness.boot_start_ms),
+            (unsigned long long)(PlatformWindow_Ticks64() - host->harness.boot_start_ms), /* wall-clock: boot stats */
             BootPumpStats_BootFrames(&host->app.pump_stats),
             BootPumpStats_BootSteps(&host->app.pump_stats),
             BootPumpStats_BootFramesCapped(&host->app.pump_stats));

@@ -82,12 +82,12 @@ executor_prime_js5_reference_tables(struct MainHost* host, struct RSCache_Dat2Di
 
     while( status == 0 )
     {
-        if( PlatformXIOJs5Cache_Tick(prime, PlatformWindow_Ticks64()) < 0 )
+        if( PlatformXIOJs5Cache_Tick(prime, PlatformWindow_Ticks64()) < 0 ) /* wall-clock: the JS5 pump's deadline */
             status = -1;
         else if( PlatformXIOJs5Cache_MetadataReady(prime) )
             status = 1;
         else
-            PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1u);
+            PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1u); /* wall-clock: the JS5 pump's wait */
     }
 
     {
@@ -159,7 +159,7 @@ MainExecutor_AttachAndPrimeJs5(struct MainHost* host)
      * reference tables may satisfy the subsequent checks, but no core task is
      * stepped until all server-authoritative metadata is installed.
      */
-    while( (status = PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64())) == 0 )
+    while( (status = PlatformXIO_Js5Pump(host->app.frame_runner.px, PlatformWindow_Ticks64())) == 0 ) /* wall-clock: the JS5 pump's deadline and wait */
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1u);
     if( status < 0 )
     {

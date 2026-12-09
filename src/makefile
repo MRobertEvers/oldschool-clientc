@@ -930,6 +930,7 @@ MAIN_SRCS = main.c \
 	main/main_web.c
 
 SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
+	clock/game_clock.c \
 	$(TORIMEM_SRCS) \
 	cfgstore/cfgstore.c cfgstore/cfgstore_build.c cfgstore/cfgstore_disk.c \
 	app/app_audio.c \
@@ -3521,6 +3522,14 @@ test-renderer-launch: $(OBJ_DIR)
 # frame-locked pay and the refund), the fps window and the idle timer. A
 # wrong accumulator runs the world faster or slower than the clock and says
 # nothing.
+# The game clock (docs/GAME_CLOCK.md): each source, speed moving WALL only, a
+# continuous switch of source or speed, the hold, k and the world's rules.
+.PHONY: test-game-clock
+test-game-clock: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/game_clock_test$(PLATFORM_EXE_SUFFIX) \
+		clock/test/game_clock_test.c clock/game_clock.c $(LDFLAGS)
+	./$(OBJ_DIR)/game_clock_test$(PLATFORM_EXE_SUFFIX)
+
 .PHONY: test-frame-clock
 test-frame-clock: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/frame_clock_test$(PLATFORM_EXE_SUFFIX) \
@@ -6730,6 +6739,15 @@ check-telemetry:
 	@python3 $(REPO_ROOT)/tools/telemetry_audit.py . | tail -1 | grep -q "^total 0$$" \
 		&& echo "check-telemetry: PASS (one telemetry module, every source documented)" \
 		|| (python3 $(REPO_ROOT)/tools/telemetry_audit.py . && echo "check-telemetry: FAIL" && exit 1)
+
+# check-game-clock: no game logic reads the wall clock (docs/GAME_CLOCK.md):
+# every PlatformWindow_Ticks64 read outside the clock, platform/, perf/,
+# telemetry/, main/main_pacing.c and tests says why it is not game time.
+.PHONY: check-game-clock
+check-game-clock:
+	@python3 $(REPO_ROOT)/tools/game_clock_audit.py . | tail -1 | grep -q "^total 0$$" \
+		&& echo "check-game-clock: PASS (one game clock; every other wall read is marked)" \
+		|| (python3 $(REPO_ROOT)/tools/game_clock_audit.py . && echo "check-game-clock: FAIL" && exit 1)
 
 check-pt-switch:
 	@python3 $(REPO_ROOT)/tools/pt_switch_audit.py . | tail -1 | grep -q "^total 0$$" \

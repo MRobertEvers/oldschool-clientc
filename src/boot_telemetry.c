@@ -30,7 +30,7 @@ ToriRS_BootTelemetry_Mark(char const* name)
     mark = &g_marks[g_mark_count++];
     strncpy(mark->name, name, sizeof(mark->name) - 1);
     mark->name[sizeof(mark->name) - 1] = '\0';
-    mark->at_ms = PlatformWindow_Ticks64();
+    mark->at_ms = PlatformWindow_Ticks64(); /* wall-clock: a boot telemetry stamp */
 }
 
 void

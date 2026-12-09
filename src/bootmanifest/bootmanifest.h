@@ -319,7 +319,7 @@ struct BootManifest
     /* [net:boot] */
     char rev_name[32];
     char transport[16]; /* "tcp" | "ws"; "" = unset */
-    /* clock=real|unlocked: 1 = the unlocked clock (App_SpeedUnlock); the
+    /* clock=real|unlocked: 1 = the unlocked clock (GAME_CLOCK_LOCK_UNLOCKED); the
      * client and its embedded server run as fast as the machine allows, 30
      * client cycles a server tick. 0 = real time (the default). */
     int clock_unlocked;

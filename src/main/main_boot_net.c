@@ -98,11 +98,11 @@ MainBoot_Net(struct MainHost* host)
              *
              * The client stops pacing itself and runs as fast as the machine
              * allows: every frame pays exactly one logic cycle (the frame
-             * lock, App_FrameLocked) and the frame-cap wait is skipped
+             * lock, GameClock_FrameLocked) and the frame-cap wait is skipped
              * (--uncapped). The ONE invariant is the ratio -- 30 client cycles
              * to one 600 ms server tick -- so the server has to be unlocked
              * with it: the embedded server's tick is clocked off the cycles
-             * the client has run (NetTransport_CycleClock, every frame below).
+             * the client has run (the game clock's world, NetTransport_WorldClock).
              * A server across a socket ticks on its own wall clock; a client
              * running faster than it would play its animations and timers
              * ahead of the world, so that is refused. No transport at all (an
@@ -144,7 +144,7 @@ MainBoot_Net(struct MainHost* host)
                                 "own clock, and 30 client cycles must stay one tick\n");
                         exit(2);
                     }
-                    App_SpeedUnlock();
+                    GameClock_Lock(&host->clock, GAME_CLOCK_LOCK_UNLOCKED, 1);
                     host->pacing.uncapped = 1;
                     TORIRS_REPORT("clock: unlocked (one logic cycle a frame, no frame cap; "
                                   "the embedded server ticks every 30 cycles)\n");

@@ -499,7 +499,7 @@ Task_AppBoot_Run(
         self->cfgstore_slice_t0 = TaskRunner_Now(&app->background_runner);
         while( !CfgStore_StagedStep(self->cfgstore_staged) )
         {
-            if( !App_FrameLocked() &&
+            if( !App_FrameLocked(app) &&
                 TaskRunner_Now(&app->background_runner) - self->cfgstore_slice_t0 >= APP_BOOT_CFGSTORE_SLICE_US )
             {
                 PT_TASK_YIELD_TO_RENDER(

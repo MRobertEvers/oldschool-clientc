@@ -11,6 +11,7 @@ main_host_defaults(struct MainHost* host)
 {
     assert(host);
     memset(host, 0, sizeof(*host));
+    GameClock_Init(&host->clock);
     host->cfg.cache_dir = NULL; /* resolved from cache_kind below */
     host->cfg.config_dir = CONFIG_DIR;
     host->cfg.script_dir = SCRIPT_DIR;
@@ -223,6 +224,8 @@ main_run(
     if( (rc = MainConfig_Settle(host, &preview_width, &preview_height)) != MAIN_CONTINUE )
         return rc;
 
+    MainSim_BootClock(host);
+
     if( (rc = MainBoot_App(host, preview_width, preview_height)) != MAIN_CONTINUE )
         return rc;
 
@@ -241,7 +244,7 @@ main_run(
     if( (rc = MainSim_BootCmdReplay(host)) != MAIN_CONTINUE )
         return rc;
 
-    host->input = LibToriRS_Input_Init(&host->input_storage, PlatformWindow_Ticks64());
+    host->input = LibToriRS_Input_Init(&host->input_storage, PlatformWindow_Ticks64()); /* wall-clock: the input's origin */
 
     MainSim_BootSeedChat(host);
 

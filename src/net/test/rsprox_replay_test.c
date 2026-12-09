@@ -267,7 +267,7 @@ frame(
     struct RevPacket packet;
 
     (*cycles)++;
-    NetTransport_ReplayClock(t, *cycles);
+    NetTransport_ReplayClock(t, *cycles * 20u);
     NetTransport_Poll(t, net, bus);
     while( CmdBus_Pop(bus, &header, payload) )
         ToriRS_Network_HandleCmd(net, header.type, payload, (int)header.length);
@@ -605,7 +605,7 @@ run_reconnect(
             TEST_CHECK(ToriRS_Network_Reconnect(&net));
         }
         cycles++;
-        NetTransport_ReplayClock(t, cycles);
+        NetTransport_ReplayClock(t, cycles * 20u);
         NetTransport_Poll(t, &net, &bus);
         while( CmdBus_Pop(&bus, &header, payload) )
             ToriRS_Network_HandleCmd(&net, header.type, payload, (int)header.length);
@@ -817,7 +817,7 @@ test_replay_answers_prompts_where_the_recording_did(void)
         if( i == 200 )
             map_built(rev, &net, 0);
         cycles++;
-        NetTransport_ReplayClock(t, cycles);
+        NetTransport_ReplayClock(t, cycles * 20u);
         NetTransport_Poll(t, &net, &bus);
         while( CmdBus_Pop(&bus, &header, payload) )
             ToriRS_Network_HandleCmd(&net, header.type, payload, (int)header.length);

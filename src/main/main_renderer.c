@@ -428,7 +428,7 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
     assert(host);
     enum ToriRS_RendererKind const previous = host->renderer.active;
     bool started;
-    uint64_t const begin_ms = PlatformWindow_Ticks64();
+    uint64_t const begin_ms = PlatformWindow_Ticks64(); /* wall-clock: a renderer timing report */
 
     assert(kind != host->renderer.active);
     MainRenderer_Stop(host);
@@ -469,7 +469,7 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
         (int)previous,
         (int)kind,
         started ? "started" : "refused",
-        (unsigned long long)(PlatformWindow_Ticks64() - begin_ms));
+        (unsigned long long)(PlatformWindow_Ticks64() - begin_ms)); /* wall-clock: a renderer timing report */
     return started;
 }
 
@@ -486,7 +486,7 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
 {
     assert(host);
     enum ToriRS_RendererKind const kind = host->renderer.active;
-    uint64_t const begin_ms = PlatformWindow_Ticks64();
+    uint64_t const begin_ms = PlatformWindow_Ticks64(); /* wall-clock: a renderer timing report */
 
     assert(!MainRenderer_IsSoftware(kind));
     MainRenderer_Stop(host);
@@ -509,7 +509,7 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
         (int)kind,
         (int)host->renderer.active,
         frames_without,
-        (unsigned long long)(PlatformWindow_Ticks64() - begin_ms));
+        (unsigned long long)(PlatformWindow_Ticks64() - begin_ms)); /* wall-clock: a renderer timing report */
 }
 
 

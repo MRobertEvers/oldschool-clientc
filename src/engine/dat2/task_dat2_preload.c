@@ -267,7 +267,7 @@ Task_Dat2IndexOpen_Run(
         (int)task->table_id,
         task->archive,
         table->id_count,
-        (unsigned long long)(PlatformWindow_Ticks64() - task->asked_ms));
+        (unsigned long long)(PlatformWindow_Ticks64() - task->asked_ms)); /* wall-clock: an IO wait report */
     if( dat2_buildcache_reference_table_has(task->bc, task->table_id) )
         RSCache_ReferenceTableFree(table);
     else
@@ -303,7 +303,7 @@ CreateTask_Dat2IndexOpen(
     task->bc = bc;
     task->table_id = table_id;
     strncpy(task->archive, archive, sizeof(task->archive) - 1);
-    task->asked_ms = PlatformWindow_Ticks64();
+    task->asked_ms = PlatformWindow_Ticks64(); /* wall-clock: an IO wait report */
     PT_INIT(&task->pt);
     return &task->task;
 }
@@ -506,7 +506,7 @@ Task_Dat2Preload_Run(
         if( !task->index_step )
         {
             task->index_step = task->step;
-            task->indices_asked_ms = PlatformWindow_Ticks64();
+            task->indices_asked_ms = PlatformWindow_Ticks64(); /* wall-clock: an IO wait report */
         }
         if( task->bc->base.asset_queue )
             Task_Spawn(
@@ -564,7 +564,7 @@ Task_Dat2Preload_Run(
         TORI_TELEM_EVENT(WEB_EVENTS, 
             "preload_indices",
             "{\"ms\":%llu}",
-            (unsigned long long)(PlatformWindow_Ticks64() - task->indices_asked_ms));
+            (unsigned long long)(PlatformWindow_Ticks64() - task->indices_asked_ms)); /* wall-clock: an IO wait report */
     }
 
     /*

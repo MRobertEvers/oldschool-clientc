@@ -23,7 +23,7 @@
  * stack; nothing keeps a pointer to it past the frame. */
 struct AppFrame
 {
-    /* The frame's clock (app_frame_clock), set by app_frame_begin. */
+    /* The frame's game time (GameClock's game_ms), set by app_frame_begin. */
     uint64_t now_ms;
     struct LibToriRS_Input* input;
     /* The interact walk's answer (app_frame_interact). The click and intent
@@ -49,8 +49,6 @@ int
 app_frame_withheld(
     struct App* app,
     enum SettleGateWithhold why);
-int
-app_logic_cycles_per_frame(void);
 enum TaskRunnerStat
 app_pump_parallel(
     struct App* app,

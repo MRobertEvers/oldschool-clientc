@@ -50,10 +50,11 @@ app_frame_pay_ticks(
      */
     /* One clamp, shared: a stall must cost the movers and the animations
      * the same amount of time, or they resume out of step. */
-    /* A sped-up replay (App_SpeedScaleSet) pays its multiple of a stall
+    /* A sped-up replay (GameClock_SetSpeed) pays its multiple of a stall
      * too: 4x on a 50 ms frame is ten cycles, not the five a real-time
      * stall is held to. */
-    int const catchup = APP_MAX_CATCHUP_TICKS * ((App_SpeedScale() + 999) / 1000);
+    struct GameClock const* const clock = app->game_clock;
+    int const catchup = APP_MAX_CATCHUP_TICKS * ((GameClock_Speed(clock) + 999) / 1000);
     int ticks = FrameClockStep_Pay(&app->frame_clock.step, now_ms, APP_LOGIC_TICK_MS, catchup);
     /*
      * A bounded headless run ticks ONCE per frame, on the frame and not on
@@ -73,24 +74,23 @@ app_frame_pay_ticks(
      * that one tick for the same reason.
      */
     /*
-     * TORIRS_LOGIC_CYCLES_PER_FRAME=k makes that k cycles in a row (see
-     * app_logic_cycles_per_frame), plus any a fence held back last frame.
-     * It is a headless knob: without TORIRS_MAX_FRAMES the accumulator
-     * pays whatever the wall clock says, and k would mean nothing.
+     * TORIRS_LOGIC_CYCLES_PER_FRAME=k makes that k cycles in a row (the
+     * game clock's k, GameClock_SetCyclesPerFrame), plus any a fence held
+     * back last frame. It is a headless knob: without TORIRS_MAX_FRAMES the
+     * accumulator pays whatever the wall clock says, and k would mean
+     * nothing.
      *
-     * A replay seek sets k at run time (App_SetLogicCyclesPerFrame) while
-     * it holds the frame lock; it is 0, and this the env's k, otherwise.
+     * A replay seek sets its own k at run time (GameClock_SetSeekCyclesPerFrame)
+     * while it holds the frame lock; GameClock_CyclesPerFrame answers it then.
      */
-    int const cycles_per_frame = App_FrameLocked() && App_LogicCyclesPerFrameSet() > 0
-                                     ? App_LogicCyclesPerFrameSet()
-                                     : app_logic_cycles_per_frame();
+    int const cycles_per_frame = GameClock_CyclesPerFrame(clock);
 
-    if( App_FrameLocked() )
+    if( GameClock_FrameLocked(clock) )
     {
         /* Plus any cycles owed to this frame (FrameClockStep_Owe). The
          * frame loop owes none: nothing on the main queue stops a catch-up
          * part way, so every cycle a frame is charged runs in it. */
-        ticks = App_LogicClockHeld() ? FrameClockStep_PayHeld(&app->frame_clock.step)
+        ticks = GameClock_Held(clock) ? FrameClockStep_PayHeld(&app->frame_clock.step)
                                      : FrameClockStep_PayLocked(
                                            &app->frame_clock.step, cycles_per_frame, APP_LOGIC_TICK_MS);
     }
@@ -104,7 +104,7 @@ app_frame_pay_ticks(
 #ifdef TORIRS_EMBED_SERVER
     /* A party client's frame pays exactly k cycles (a fence's carry is
      * last frame's, not this one's); the accumulator's 0..N is refused. */
-    ToriRSServer_EmbedPartyAuditCycles(App_FrameLocked() ? cycles_per_frame : ticks);
+    ToriRSServer_EmbedPartyAuditCycles(GameClock_FrameLocked(clock) ? cycles_per_frame : ticks);
 #endif
     return ticks;
 }
@@ -237,10 +237,10 @@ app_frame_logic(
     app_frame_view_clocks(app);
 
     ticks = app_frame_run_ticks(app, ticks);
-    /* The cycles that ran, not the ones paid: the unlocked clock ticks the
-     * world off this count (App_SpeedUnlock), so a cycle the fence owed
+    /* The cycles that ran, not the ones paid: the game clock's CYCLES source
+     * and a frame-locked world tick off this count, so a cycle the fence owed
      * to the next frame is counted when it runs there. */
-    App_LogicCyclesNote(ticks);
+    GameClock_NoteCyclesRun(app->game_clock, ticks);
 
     /* The movers interpolate the same elapsed time the tick accumulator
      * was just given -- already clamped, and measured off the same clock.

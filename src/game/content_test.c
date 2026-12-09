@@ -660,23 +660,25 @@ static int content_test_clock_held(struct App* app)
     return App_AsyncPending(app);
 }
 
-/* The test's clock into the transport, and the in-process server it ticks
- * (NULL for a socket transport). A client with no net has no transport and
- * nothing to clock. */
+/* The in-process server the test's clock ticks (NULL for a socket transport).
+ * The clock itself reaches the transport through the host's game clock
+ * (GAME_CLOCK_VIRTUAL, GameClock_SetVirtualNow on this file's return). A
+ * client with no net has no transport and no server. */
 static struct ToriRSServerEmbed*
 content_test_clock(struct NetTransport* transport)
 {
-    return transport ? NetTransport_TestClock(transport, g_content_test.test_now) : NULL;
+    return transport ? NetTransport_EmbedServer(transport) : NULL;
 }
 
 uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
-                          struct ToriRS_CmdBus* bus, uint64_t real_now)
+                          struct ToriRS_CmdBus* bus, struct GameClock* clock, uint64_t real_now)
 {
     if( !ContentTest_Enabled() ) return real_now;
     assert(app);
     assert(bus);
+    assert(clock);
     /* Decided below, every frame; a frame that decides nothing holds nothing. */
-    App_LogicClockHold(0);
+    GameClock_Hold(clock, 0);
     g_content_test_driver_held = 0;
     struct ToriRSServerEmbed* embed = content_test_clock(transport);
     /* t.cheat needs the embedded struct ToriRSServer* to call a debugproc
@@ -709,16 +711,15 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
         int const wants = !g_content_test.capture_path[0] && PluginDrive_ClockWantsStep(app);
         int const held = wants && content_test_clock_held(app);
         /* Held: the client's frame-locked cycles stand still with the server
-         * (App_LogicClockHold). In the oracle and race modes they stand still
+         * (GameClock_Hold). In the oracle and race modes they stand still
          * on EVERY frame the clock does not step -- a screenshot's, a frame
          * before the driver wants time -- so the client runs exactly one
          * cycle per step and its clock cannot drift from the server's however
          * the frames fall; by default only a hold stops them, as before. */
-        App_LogicClockHold(content_test_mode() > 0 ? !(wants && !held) : held);
+        GameClock_Hold(clock, content_test_mode() > 0 ? !(wants && !held) : held);
         g_content_test_driver_held = held && content_test_mode() > 0;
         if( wants && !held )
             g_content_test.test_now += quest_clock_step_ms();
-        content_test_clock(transport);
         return g_content_test.test_now;
     }
     uint64_t elapsed = g_content_test.last_real ? real_now - g_content_test.last_real : 0;
@@ -930,14 +931,13 @@ uint64_t ContentTest_Begin(struct App* app, struct NetTransport* transport,
         g_content_test.click_phase++;
         RedrawRequest_Raise(&app->redraw_request);
     }
-    App_LogicClockHold(g_content_test.remaining > 0 && content_test_clock_held(app));
+    GameClock_Hold(clock, g_content_test.remaining > 0 && content_test_clock_held(app));
     if( g_content_test.remaining > 0 && !content_test_clock_held(app) )
     {
         g_content_test.test_now += 20;
         g_content_test.remaining--;
     }
     else if( g_content_test.running && settled(app) ) g_content_test.test_now += elapsed > 100 ? 100 : elapsed;
-    content_test_clock(transport);
     return g_content_test.test_now;
 }
 
@@ -955,7 +955,7 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
          * draws. --render-every-frame keeps it, so that A/B is today's run. */
         if( !g_content_test.running && settled(app) &&
             !(PluginDrive_QuestScriptPath() && App_RenderSkipEnabled(app)) )
-            PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
+            PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1); /* wall-clock: a pacing nap */
         return;
     }
     /* Immediate IF_/varp replies may open a UI transaction between scheduled
@@ -1259,9 +1259,9 @@ void ContentTest_End(struct App* app, struct NetTransport* transport)
 #else
 int ContentTest_DrawRequested(struct App* app) { (void)app; return 0; }
 uint64_t ContentTest_Begin(struct App* app, struct NetTransport* t,
-                          struct ToriRS_CmdBus* bus, uint64_t now)
+                          struct ToriRS_CmdBus* bus, struct GameClock* clock, uint64_t now)
 {
-    (void)app; (void)t; (void)bus;
+    (void)app; (void)t; (void)bus; (void)clock;
     if( ContentTest_Enabled() ) { fprintf(stderr, "content test requires EMBED_SERVER=1\n"); exit(2); }
     return now;
 }

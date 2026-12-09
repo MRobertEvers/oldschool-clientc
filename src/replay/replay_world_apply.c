@@ -337,7 +337,7 @@ Task_ReplayWorldApply_Run(
     (void)io;
     PT_BEGIN(&self->pt);
 
-    self->t0 = PlatformWindow_Ticks64();
+    self->t0 = PlatformWindow_Ticks64(); /* wall-clock: a timing report */
     assert(app->world);
     assert(app->net);
     /* Done already when the chase began (exec_control_replay_coord); a seek
@@ -383,7 +383,7 @@ Task_ReplayWorldApply_Run(
                   "(%.1f ms)\n",
                   self->d->tick, self->rebuilt ? "rebuilt" : "kept, its zones reset",
                   self->d->kf.zone_op_count, self->d->kf.player_count, self->d->kf.npc_count,
-                  (double)(PlatformWindow_Ticks64() - self->t0));
+                  (double)(PlatformWindow_Ticks64() - self->t0)); /* wall-clock: a timing report */
 
     PT_END(&self->pt);
 }

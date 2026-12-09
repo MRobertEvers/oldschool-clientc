@@ -21,6 +21,7 @@
  */
 
 #include "net_transport.h"
+#include "clock/game_clock.h"
 #include "mem/torirs_mem.h"
 
 #include "cmd/cmdbus.h"
@@ -53,9 +54,6 @@
 /* The server's own tick. Matched to the real one rather than to the frame rate:
  * a client rendering at 144 Hz must not run the world 144 times a second. */
 #define EMBED_TICK_MS 600
-/* The client's logic cycle (APP_LOGIC_TICK_MS): the unlocked clock's step, so
- * EMBED_TICK_MS / EMBED_CYCLE_MS = 30 cycles make one tick. */
-#define EMBED_CYCLE_MS 20
 
 struct NetTransportEmbed
 {
@@ -71,36 +69,22 @@ struct NetTransportEmbed
     char const* rev_name;
     int last_status;
     long next_tick_ms;
-    int test_clock;
-    unsigned long long test_now;
-    /* TORIRS_EMBED_CLOCK_MS: ms this transport pretends have passed per poll,
-     * instead of reading the wall clock. @see embed_poll_clock_ms. */
-    int poll_clock_ms;
-    unsigned long long poll_clock_now;
-    /* The unlocked clock (NetTransport_CycleClock): the client's logic cycles
-     * run so far, and the count the last clock step saw. */
-    int cycle_clock;
-    unsigned long long cycle_now;
-    unsigned long long cycle_last;
+    /* The world's clock (NetTransport_WorldClock, clock/game_clock.h): handed
+     * over every frame before the poll; the tick falls where it crosses the
+     * next 600 ms. */
+    int world_handed;
+    struct GameClockWorld world;
     /* NetTransport_EmbedClientFrameLocked: the client's frames are not the
      * wall clock's. Latched at the first poll in `frame_clocked`, for the
-     * transport's whole life: the world (a leader's, or the one a member
-     * plays in) then ticks on the client's cycles (the cycle clock), and a
-     * world this transport starts dates itself by its ticks
-     * (ToriRSServer_EmbedDateFromTicks). A client that locks later (a party
-     * host) keeps the clock it started on, which never runs backwards. */
+     * transport's whole life: a world this transport starts dates itself by
+     * its ticks (ToriRSServer_EmbedDateFromTicks). A client that locks later
+     * (a party host) keeps the wall's date, which never runs backwards. */
     int client_frame_locked;
     int frame_clocked;
     int frame_clocked_latched;
-    /* TORIRS_LOGIC_CYCLES_PER_FRAME (k): a frame is k logic cycles, so each
-     * clock step is k x 20 ms of game time. @see embed_clock_step. */
+    /* TORIRS_LOGIC_CYCLES_PER_FRAME (k): a party's frames per tick are 30/k,
+     * and a member's seat says k to the leader. */
     int cycles_per_frame;
-    /* The test clock's first reading and its last: the clock this transport
-     * runs on is origin + (test_now - origin) x k, which at k = 1 is
-     * test_now itself (a one-client run is byte-identical). */
-    int test_origin_set;
-    unsigned long long test_origin;
-    unsigned long long test_last;
     /* Clock frames (polls that advanced the clock) since the last boundary:
      * a member's READY carries it, the leader checks its own. */
     int clock_frames;
@@ -149,42 +133,6 @@ struct NetTransportEmbed
     int lead_out_len;
     int lead_out_cap;
 };
-
-/*
- * TORIRS_EMBED_CLOCK_MS=<ms> — drive the server's 600 ms tick off the POLL
- * COUNT instead of the wall clock.
- *
- * `TORIRS_MAX_FRAMES` already frame-locks the client half: app_frame.c pays
- * exactly one 20 ms logic tick per frame "so that three frames mean the same
- * three cycles every run". The server half was still on the wall clock, so the
- * world ticked whenever the host machine happened to get there — and a bounded
- * headless run of a live world came out DIFFERENT every time. Two runs of the
- * Zuk encounter under an identical command line put the glyph in different
- * places and its animation on a different frame, which is enough to make an
- * A/B of anything in the scene meaningless (tools/zuk_glyph/ needs exactly
- * that A/B).
- *
- * 20 matches the client's own logic tick, so 30 polls make one server tick.
- * Unset, nothing changes: a real session stays on the real clock, because a
- * client that stalls must not have the world stall with it.
- *
- * Read once.
- */
-static int
-embed_poll_clock_ms(void)
-{
-    static int cached = -1;
-
-    if( cached < 0 )
-    {
-        char const* env = getenv("TORIRS_EMBED_CLOCK_MS");
-
-        cached = (env && env[0]) ? atoi(env) : 0;
-        if( cached < 0 )
-            cached = 0;
-    }
-    return cached;
-}
 
 /*
  * The party knobs (torirs_server_embed.h; test/raids/README.md).
@@ -348,74 +296,33 @@ emit_status(
 }
 
 /*
- * Advance this transport's clock to this poll and say whether it crossed the
- * next 600 ms boundary. The leader runs the world's tick on it; a member
- * sends READY on it and waits for the leader's TICK.
+ * Take this poll's world clock (NetTransport_WorldClock) and say whether it
+ * crossed the next 600 ms boundary. The leader runs the world's tick on it; a
+ * member sends READY on it and waits for the leader's TICK.
+ *
+ * Which clock is the game clock's decision alone (clock/game_clock.h, the
+ * world's rules): the content test's virtual clock x k, a frame-locked
+ * client's cycles x 20 ms (so the tick falls on every 30th cycle however fast
+ * frames come, and a frame that ran no cycle moves the world not at all),
+ * TORIRS_EMBED_CLOCK_MS x k a frame, or the wall.
  */
 static int
 embed_clock_step(struct NetTransportEmbed* self)
 {
     long now;
     int run_tick;
-    int stepped;
+    int const stepped = self->world.stepped;
 
-    /*
-     * Which clock. In a quest run the content-test virtual clock
-     * (content_test.c: 20 ms per frame, held while a screenshot or async IO is
-     * in flight) wins over TORIRS_EMBED_CLOCK_MS; both are a pure function of
-     * the frame sequence. Under TORIRS_LOGIC_CYCLES_PER_FRAME=k a frame is k
-     * cycles of game time, so the clock moves k x its step and a 600 ms tick
-     * is 30/k frames (torirs_server_embed.h, "Lockstep, pinned").
-     */
-    if( self->test_clock )
+    assert(self->world_handed);
+    /* A party paced by the wall clock is a party whose boundaries fall
+     * wherever the host machine got to: no lock step at all. */
+    if( (self->party_join_port > 0 || self->party_listener >= 0) && self->world.source == GAME_CLOCK_WALL )
     {
-        if( !self->test_origin_set )
-        {
-            self->test_origin_set = 1;
-            self->test_origin = self->test_now;
-            self->test_last = self->test_now;
-        }
-        stepped = self->test_now != self->test_last;
-        self->test_last = self->test_now;
-        now = (long)(self->test_origin +
-                     (self->test_now - self->test_origin) * (unsigned long long)self->cycles_per_frame);
+        TORIRS_ERR("net: party: a party client needs a frame clock (TORIRS_MAX_FRAMES with "
+                   "the quest driver, or TORIRS_EMBED_CLOCK_MS); refusing the wall clock\n");
+        abort();
     }
-    else if( self->cycle_clock && self->frame_clocked )
-    {
-        /* The unlocked clock: world time is the client's cycles x 20 ms, so
-         * the tick below falls on every 30th cycle however fast frames come,
-         * and a frame that ran no cycle (a loading screen, a settle pause)
-         * moves the world not at all. Already k cycles a frame at k > 1.
-         * The same for every client frame-locked when this world started
-         * (TORIRS_MAX_FRAMES without --unlocked: a capped bounded run, the
-         * scan meter gate's), whose world ticked on the wall clock against
-         * frames that pay one cycle each -- so how many frames a tick took
-         * was the machine's speed. Not for a client that locks later (a
-         * party host): `frame_clocked` is latched at the first poll. */
-        stepped = self->cycle_now != self->cycle_last;
-        self->cycle_last = self->cycle_now;
-        now = (long)(self->cycle_now * EMBED_CYCLE_MS);
-    }
-    else if( self->poll_clock_ms > 0 )
-    {
-        self->poll_clock_now +=
-            (unsigned long long)self->poll_clock_ms * (unsigned long long)self->cycles_per_frame;
-        now = (long)self->poll_clock_now;
-        stepped = 1;
-    }
-    else
-    {
-        /* A party paced by the wall clock is a party whose boundaries fall
-         * wherever the host machine got to: no lock step at all. */
-        if( self->party_join_port > 0 || self->party_listener >= 0 )
-        {
-            TORIRS_ERR("net: party: a party client needs a frame clock (TORIRS_MAX_FRAMES with "
-                       "the quest driver, or TORIRS_EMBED_CLOCK_MS); refusing the wall clock\n");
-            abort();
-        }
-        now = (long)PlatformWindow_Ticks64();
-        stepped = 1;
-    }
+    now = (long)self->world.ms;
     if( stepped )
         self->clock_frames++;
     run_tick = self->next_tick_ms == 0 || now >= self->next_tick_ms;
@@ -995,27 +902,25 @@ static struct NetTransportVTable const k_embed_vtable = {
 };
 
 struct ToriRSServerEmbed*
-NetTransport_TestClock(struct NetTransport* t, unsigned long long now)
+NetTransport_EmbedServer(struct NetTransport* t)
 {
     assert(t);
-    /* A socket transport has no test clock: that is an answer, not a
+    /* A socket transport has no in-process server: that is an answer, not a
      * violation. "There is no transport" is the caller's to know. */
     if( t->vtable != &k_embed_vtable )
         return NULL;
-    struct NetTransportEmbed* self = (struct NetTransportEmbed*)t;
-    self->test_clock = 1;
-    self->test_now = now;
-    return self->embed;
+    return ((struct NetTransportEmbed*)t)->embed;
 }
 
 void
-NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles)
+NetTransport_WorldClock(struct NetTransport* t, struct GameClockWorld const* world)
 {
     assert(t);
+    assert(world);
     assert(t->vtable == &k_embed_vtable);
     struct NetTransportEmbed* self = (struct NetTransportEmbed*)t;
-    self->cycle_clock = 1;
-    self->cycle_now = cycles;
+    self->world_handed = 1;
+    self->world = *world;
 }
 
 int
@@ -1043,7 +948,6 @@ NetTransport_NewEmbed(int default_port, char const* rev_name)
     NetTransport_Init(&self->base, &k_embed_vtable);
     self->rev_name = rev_name;
     self->last_status = -1;
-    self->poll_clock_ms = embed_poll_clock_ms();
     self->cycles_per_frame = ToriRSServer_EmbedLogicCyclesPerFrame();
     self->party_listener = -1;
     self->party_fd = -1;
@@ -1080,23 +984,22 @@ NetTransport_NewEmbed(int default_port, char const* rev_name)
 }
 
 struct ToriRSServerEmbed*
-NetTransport_TestClock(struct NetTransport* t, unsigned long long now)
+NetTransport_EmbedServer(struct NetTransport* t)
 {
     assert(t);
     (void)t;
-    (void)now;
-    /* No embed transport exists in this build: no test clock. */
+    /* No embed transport exists in this build: no in-process server. */
     return NULL;
 }
 
 void
-NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles)
+NetTransport_WorldClock(struct NetTransport* t, struct GameClockWorld const* world)
 {
-    (void)cycles;
+    (void)world;
     assert(t);
     (void)t;
     /* No embed transport exists in this build, so `t` is a socket one. */
-    assert(!"NetTransport_CycleClock: this build has no embedded server");
+    assert(!"NetTransport_WorldClock: this build has no embedded server");
 }
 
 int

@@ -35,18 +35,22 @@
  *     silence rule (net_link_watch.h), so a client that never answers is
  *     played on rather than dropped.
  *
- * THE CLOCK. Packets keep the recording's relative timing. Locked, the replay
- * clock is the wall clock (one recorded second a second). Unlocked, it is the
- * client's logic cycles x 20 ms -- the unlocked clock's rule (App_SpeedUnlock)
- * that 30 client cycles are one 600 ms tick -- so a client running as fast as
- * the machine allows plays the recording as fast as it can while every
- * animation, timer and clientscript clock still sees the gaps the recorder saw.
- * Both are deltas, so switching between them mid-replay does not jump.
+ * THE CLOCK. Packets keep the recording's relative timing, played by the
+ * steps of the world clock the client hands over every frame
+ * (NetTransport_ReplayClock: the game clock's GameClock_WorldMs, which alone
+ * decides it, clock/game_clock.h). Locked, it is the wall clock (one recorded
+ * second a second; a stall is capped, NET_TRANSPORT_REPLAY_MAX_STEP_MS).
+ * Unlocked, it is the client's logic cycles x 20 ms -- the unlocked clock's
+ * rule that 30 client cycles are one 600 ms tick -- so a client running as
+ * fast as the machine allows plays the recording as fast as it can while
+ * every animation, timer and clientscript clock still sees the gaps the
+ * recorder saw. The game clock adds steps, so switching mid-replay does not
+ * jump.
  *
  * A SPEED between the two (NetTransport_ReplaySetSpeed: 1.5x, 2x, 4x, the
  * account site's replay page) is the unlocked rule under a limit: the clock
  * is the client's cycles x 20 ms, and the client runs its cycles at that
- * multiple of the wall clock (App_SpeedScaleSet), so the recording, the
+ * multiple of the wall clock (GameClock_SetSpeed), so the recording, the
  * animations and the clientscript clocks all keep the one ratio.
  *
  * THE SESSION'S CONNECTIONS. A login is one of three things, and the answer is
@@ -131,10 +135,6 @@
 #define REPLAY_LOGIN_OK_LENGTH 37
 #define REPLAY_LOGIN_OK_BODY 34
 
-#define REPLAY_CYCLE_MS 20
-/* A locked frame advances the clock by its wall time, but never by more than
- * this: a stall (a hidden tab, a synchronous load) is not recorded time. */
-#define REPLAY_MAX_STEP_MS 1000
 /* Bytes enciphered ahead of the bus. Unlocked, a frame can owe many ticks;
  * this keeps the staging buffer from holding the whole recording. */
 #define REPLAY_PENDING_CAP (256 * 1024)
@@ -231,12 +231,13 @@ struct NetTransportReplay
     /** NetTransport_ReplaySetSpeed: the client's pace in thousandths of real
      *  time while locked; 1000 is the recording's own. */
     int speed_milli;
-    /** NetTransport_ReplayClientFrameLocked: the client's cycles do not follow
-     *  the wall clock, so neither may the replay's. */
+    /** NetTransport_ReplayClientFrameLocked: the client's frames are its own
+     *  clock (the scrubber's frames-clocked rule). */
     int client_frame_locked;
-    unsigned long long cycles_now;
-    unsigned long long cycles_last;
-    uint64_t wall_last;
+    /** NetTransport_ReplayClock: the world's time, and where the last play()
+     *  left it. */
+    unsigned long long world_now;
+    unsigned long long world_last;
 };
 
 static struct NetTransportVTable const k_replay_vtable;
@@ -627,8 +628,7 @@ answer_handshake(
         }
         isaac_seed(self->dec, seed, 4);
         isaac_seed(self->enc, seed_in, 4);
-        self->wall_last = PlatformWindow_Ticks64();
-        self->cycles_last = self->cycles_now;
+        self->world_last = self->world_now;
         self->phase = REPLAY_PLAYING;
         /* A continued session keeps its cursor and its executed-tick count;
          * a new one counts from here. */
@@ -689,20 +689,12 @@ read_client_stream(struct NetTransportReplay* self)
 
 /* --- playback ------------------------------------------------------------ */
 
-/* The clock moves with the client's cycles while unlocked, and with the wall
- * clock while locked. A seek runs unlocked whatever the setting. */
+/* Unlocked, as the setting says or while a seek runs: the client follows this
+ * (main_replay.c), and its game clock then hands over its cycles x 20 ms. */
 static int
 replay_unlocked(struct NetTransportReplay* self)
 {
     return self->unlocked || ReplayScrub_Seeking(self->scrub);
-}
-
-/* Unlocked, locked at a speed other than real time, or a client whose frames
- * pay a fixed count of cycles: the client's cycles are the clock in each. */
-static int
-replay_follows_cycles(struct NetTransportReplay* self)
-{
-    return replay_unlocked(self) || self->speed_milli != 1000 || self->client_frame_locked;
 }
 
 /*
@@ -729,19 +721,12 @@ play(
     struct NetTransportReplay* self,
     struct ToriRS_CmdBus* bus)
 {
-    uint64_t const wall = PlatformWindow_Ticks64();
-    uint64_t step;
+    uint64_t const wall = PlatformWindow_Ticks64(); /* the scrubber's watchdog, not the playhead */
+    /* The playhead moves by the world's step: the game clock has decided
+     * whether that is the cycles, the wall or nothing at all. */
+    uint64_t const step = self->world_now > self->world_last ? self->world_now - self->world_last : 0;
 
-    if( replay_follows_cycles(self) )
-        step = (uint64_t)(self->cycles_now - self->cycles_last) * REPLAY_CYCLE_MS;
-    else
-    {
-        step = wall > self->wall_last ? wall - self->wall_last : 0;
-        if( step > REPLAY_MAX_STEP_MS )
-            step = REPLAY_MAX_STEP_MS;
-    }
-    self->cycles_last = self->cycles_now;
-    self->wall_last = wall;
+    self->world_last = self->world_now;
     /* The client's frames are its own clock when it is unlocked (a seek
      * unlocks it too: main_replay.c follows NetTransport_ReplayUnlocked) or
      * frame-locked from boot. */
@@ -1169,9 +1154,9 @@ NetTransport_IsReplay(struct NetTransport const* t)
 void
 NetTransport_ReplayClock(
     struct NetTransport* t,
-    unsigned long long cycles)
+    unsigned long long world_ms)
 {
-    as_replay(t)->cycles_now = cycles;
+    as_replay(t)->world_now = world_ms;
 }
 
 void

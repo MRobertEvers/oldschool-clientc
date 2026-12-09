@@ -5,6 +5,7 @@
  * share. Nothing outside those files includes it. */
 
 #include "app.h"
+#include "clock/game_clock.h"
 #include "engine/asset_requests.h"
 #include "agent/agent_server.h"
 #include "boot_telemetry.h"
@@ -264,7 +265,7 @@ struct MainPacing
     uint64_t s_timing_frame_start_us;
 #endif
     int uncapped;
-    /* --unlocked: the unlocked clock (App_SpeedUnlock), resolved with
+    /* --unlocked: the unlocked clock (GAME_CLOCK_LOCK_UNLOCKED), resolved with
      * TORIRS_UNLOCKED and `[net:boot] clock=` where the transport is chosen. */
     int unlocked_opt;
     /* TORIRS_PACE_SPIN=1: burn the pacing wait instead of sleeping it. Profiling
@@ -525,6 +526,10 @@ struct MainHost
 {
     struct App app;
     struct AppConfig cfg;
+    /* THE game clock (clock/game_clock.h, docs/GAME_CLOCK.md): configured at
+     * boot (MainSim_BootClock), begun once a frame (frame_input), handed to
+     * the App through cfg.game_clock. */
+    struct GameClock clock;
     struct ToriRS_ExecutorConfig executor_cfg;
     struct PlatformWindow* platform;
     struct LibToriRS_Input input_storage;
@@ -536,7 +541,6 @@ struct MainHost
      * inbound one stays the replay record. */
     struct ToriRS_CmdBus platform_bus;
     FILE* cmd_replay;
-    uint64_t cmd_replay_now;
     struct NetTransport* sock;
     struct PlatformAudio* audio;
     struct ToriRS_AudioCommand audio_commands[TORIRS_AUDIO_QUEUE_MAX];
@@ -578,14 +582,13 @@ extern struct MainHost* main_host;
  */
 struct MainFrame
 {
-    /* The frame's real time: input stamps, plugin frame starts, animation. */
+    /* The frame's input and command-bus stamp (GameClockFrame::frame_ms). */
     uint64_t now;
     /*
-     * The clock App_RunOnce derives its logic tick count from. Equal to `now`
-     * under the deadline pacer; under the GameShell pacer it is the pacer's own
-     * clock, advanced by exactly the ticks its `ratio` owes this iteration.
-     * Nothing else in the frame may use it -- input stamps, plugin frame starts
-     * and animation all want real time.
+     * The frame's game time (GameClockFrame::game_ms), what App_RunOnce is
+     * handed: under WALL the pacer's estimate on the replay's speed limit,
+     * otherwise the source's own, stretched by k. Nothing else in the frame
+     * may use it -- input stamps and plugin frame starts want `now`.
      */
     uint64_t logic_now;
     /* The pacing budget's origin (native), and the work timer's. */
@@ -954,6 +957,10 @@ void
 MainSim_BootSeedChat(struct MainHost* host);
 void
 MainSim_BootLoopCaps(struct MainHost* host);
+/* The game clock's knobs (TORIRS_LOGIC_CYCLES_PER_FRAME, TORIRS_EMBED_CLOCK_MS,
+ * the content test, a watched client), before the App is made. */
+void
+MainSim_BootClock(struct MainHost* host);
 void
 MainSim_BootScenario(struct MainHost* host);
 

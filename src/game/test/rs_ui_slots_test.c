@@ -47,6 +47,10 @@ main(
 {
     struct App app;
     struct AppConfig cfg = { 0 };
+    /* The host's game clock (clock/game_clock.h): every App needs one. */
+    static struct GameClock clock;
+    GameClock_Init(&clock);
+    cfg.game_clock = &clock;
 
     cfg.cache_dir = argc > 1 ? argv[1] : "../cache254";
     cfg.cache_kind = APP_CACHE_DAT1;

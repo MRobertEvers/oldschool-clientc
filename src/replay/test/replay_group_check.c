@@ -76,7 +76,7 @@ frame(struct Client* c)
 
     c->cycles += 1;
     NetTransport_ReplayClientTicks(c->t, c->serial);
-    NetTransport_ReplayClock(c->t, c->cycles);
+    NetTransport_ReplayClock(c->t, c->cycles * 20u);
     NetTransport_Poll(c->t, &c->net, &c->bus);
     while( CmdBus_Pop(&c->bus, &header, payload) )
         ToriRS_Network_HandleCmd(&c->net, header.type, payload, (int)header.length);

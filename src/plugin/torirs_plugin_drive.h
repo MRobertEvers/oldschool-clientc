@@ -431,8 +431,8 @@ struct lua_State* PluginLua_TestThreadCreate(
 /*
  * Once a frame from main.c, outside every plugin callback, ONLY in an
  * on-demand client that is not also a content-test run.  `embed` is the
- * in-process world (NetTransport_TestClock, fed by main.c with a clock that
- * reproduces the transport's own) and `bus` the frame's command bus: the two
+ * in-process world (NetTransport_EmbedServer; its clock is the game clock's
+ * watched rule, GameClock_SetWorldWatched) and `bus` the frame's command bus: the two
  * handles content_test.c hands a test run's driver every frame.  Either may be
  * NULL (a socket-server run has no embed).  Owner: core-scheduler.
  */
@@ -1635,7 +1635,7 @@ char const* DriveCore_SessionDir(void);
 /*
  * The in-process embedded server for THIS frame, or NULL on a socket-server
  * run. content_test.c is the one place that already turns a NetTransport into
- * a struct ToriRSServerEmbed* (NetTransport_TestClock); it hands the result
+ * a struct ToriRSServerEmbed* (NetTransport_EmbedServer); it hands the result
  * here once per frame because DriveCore_Cheat's whole reason to exist is
  * calling ToriRSServer_RunDebugprocForTest directly, in-process, with no
  * packet -- the socket-server fallback is U8, not built yet. */

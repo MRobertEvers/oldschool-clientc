@@ -55,7 +55,7 @@
 /** 20ms logic cycles in one second — the client's own clock read as wall time. */
 #define APP_LOGIC_CYCLES_PER_SECOND 50
 
-/** The most App_SetLogicCyclesPerFrame takes: ten server ticks a frame. */
+/** The most a replay seek pays a frame (GameClock_SetSeekCyclesPerFrame, GAME_CLOCK_SEEK_CYCLES_PER_FRAME_MAX): ten server ticks. */
 #define APP_LOGIC_CYCLES_PER_FRAME_MAX 300
 
 struct FrameClockStep
@@ -145,7 +145,7 @@ FrameClockStep_PayLocked(
     int ticks,
     int tick_ms);
 
-/** A frame-locked frame whose clock is HELD (App_LogicClockHold: the content
+/** A frame-locked frame whose clock is HELD (GameClock_Hold: the content
  *  test's virtual clock did not step) pays nothing: no cycle, no mover time,
  *  and the debt and the accumulator are kept for the frame that does pay.
  *  Returns 0. */

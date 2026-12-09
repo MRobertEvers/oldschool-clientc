@@ -34,6 +34,7 @@
 #include "game/rs_client_trigger.h"
 #include "perf/boot_pump_stats.h"
 #include "perf/frame_clock.h"
+#include "clock/game_clock.h"
 #include "net/net_keepalive.h"
 #include "net/net_link_watch.h"
 #include "net/net_once.h"
@@ -218,6 +219,9 @@ enum AppUiLogic
 
 struct AppConfig
 {
+    /* The host's game clock (clock/game_clock.h, docs/GAME_CLOCK.md): every
+     * App reads game time from it. Required. */
+    struct GameClock* game_clock;
     char const* cache_dir;
     char const* config_dir;
     char const* script_dir;
@@ -480,6 +484,10 @@ struct AppRebuildWindow
 struct App
 {
     struct AppConfig cfg;
+    /* cfg.game_clock: the host owns it. The app reads it, and writes only the
+     * cycles its frames ran (GameClock_NoteCyclesRun) and a party host's lock
+     * (App_FrameLockEngage). */
+    struct GameClock* game_clock;
 
     /*
      * Every cache id this client knows by name rather than by literal: the
@@ -2269,17 +2277,15 @@ App_ViewAttachPlayerClient(
 void
 App_ViewDetachPlayerClient(struct App* app);
 
-/** FRAME LOCK: every frame pays exactly k logic cycles
- *  (TORIRS_LOGIC_CYCLES_PER_FRAME, default 1) instead of what the wall clock
- *  owes, and a watched client's world clock steps 20 ms a frame (main.c
- *  on_demand_world_clock). A bounded run (TORIRS_MAX_FRAMES) is locked from
- *  boot; a client that hosts a party (api.drive.party_host) engages it there,
- *  because a party plays in lock step; an unlocked client (App_SpeedUnlock)
- *  is locked from boot. At the 50 fps pace that is real speed.
- *  Never released, not even when the party is: the world clock has stepped
- *  20 ms a frame since, and the wall clock may be behind it. */
+/** FRAME LOCK (GameClock_FrameLocked): every frame pays exactly k logic
+ *  cycles (TORIRS_LOGIC_CYCLES_PER_FRAME, default 1) instead of what the wall
+ *  clock owes, and the game clock's source is CYCLES (clock/game_clock.h). A
+ *  bounded run (TORIRS_MAX_FRAMES) and the unlocked clock are locked from
+ *  boot; a client that hosts a party (api.drive.party_host) engages it there
+ *  (App_FrameLockEngage), because a party plays in lock step. Never released
+ *  but by a replay's unlock. */
 int
-App_FrameLocked(void);
+App_FrameLocked(struct App const* app);
 
 /** May work go to the platform's worker thread now: not frame-locked, and the
  *  Client Settings "Worker thread" toggle on (RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF
@@ -2294,87 +2300,9 @@ App_WorkerThreadAllowed(struct App const* app);
 int
 App_WorkerThreadOffered(struct App* app);
 
+/** A party host's frame lock (GAME_CLOCK_LOCK_PARTY): never released. */
 void
-App_FrameLockEngage(void);
-
-/** HELD CLOCK: the content test did not step its virtual clock this frame
- *  (content_test.c, ContentTest_Begin), so a frame-locked frame pays no
- *  logic cycle either (FrameClockStep_PayHeld): the server and the client
- *  stand still together, as "one virtual clock" means. Without it the client
- *  ran a cycle a frame through every hold, and a quest driver deadline,
- *  counted in client cycles, expired with no server tick run. Set every
- *  frame by its caller; 0 outside a content test. */
-void
-App_LogicClockHold(int held);
-
-int
-App_LogicClockHeld(void);
-
-/** UNLOCKED CLOCK (`--unlocked`, TORIRS_UNLOCKED=1, `[net:boot]
- *  clock=unlocked`): the client runs as fast as the machine allows, and so
- *  does the world it plays in. Implies the FRAME LOCK above -- every frame
- *  pays exactly k logic cycles, whatever the wall clock says -- and main.c
- *  drops the frame-cap wait. The one thing that does not move is the ratio:
- *  the embedded server's 600 ms tick is clocked off App_LogicCyclesRun
- *  (NetTransport_CycleClock), so a server tick is always 30 client cycles
- *  however fast either one runs. Only the in-process server's clock and an
- *  RSProx replay's are this client's to drive, so main.c refuses it on any
- *  other transport. Set at boot; only a replay releases it (App_SpeedRelock),
- *  and may set it again later. */
-void
-App_SpeedUnlock(void);
-
-/** Release the unlocked clock: back to the wall clock and the frame cap. For
- *  an RSProx replay only (main/main_replay.c MainReplay_Frame), whose transport is
- *  the one clock that shares the client's: the embedded server's tick, a
- *  party's lock step and a bounded run's frame clock stay locked once locked. */
-void
-App_SpeedRelock(void);
-
-int
-App_SpeedUnlocked(void);
-
-/** THE SPEED LIMIT between real time and unlocked: the frame's clock (the
- *  `now` App_RunOnce is handed) runs at `milli` thousandths of the wall clock,
- *  so the logic accumulator pays that multiple of 50 cycles a second and every
- *  animation, timer and clientscript clock follows. 1000 is real time, the
- *  default. For an RSProx replay only (main/main_replay.c MainReplay_Frame follows
- *  its transport's NetTransport_ReplaySpeed), whose clock is the client's
- *  cycles at any speed but 1000; no server across a socket would keep step.
- *  The unlocked clock above, when set, wins: it does not read the time. */
-void
-App_SpeedScaleSet(int milli);
-
-int
-App_SpeedScale(void);
-
-/** `wall_ms` on the scaled clock: continuous across a change of speed (only
- *  the time since the last call is scaled), and `wall_ms` itself while the
- *  speed has never left 1000. Call once a frame with the frame's time. */
-uint64_t
-App_SpeedScaleClock(uint64_t wall_ms);
-
-/** Every logic cycle the frame loop actually ran, counted after the settle
- *  fence (a cycle charged and owed to the next frame is counted when it
- *  runs). The unlocked clock's world time is this x 20 ms. */
-void
-App_LogicCyclesNote(int cycles);
-
-uint64_t
-App_LogicCyclesRun(void);
-
-
-/** Run `cycles` logic cycles a frame while the frame lock is on, in place of
- *  TORIRS_LOGIC_CYCLES_PER_FRAME (0 puts the env's value back). For a replay
- *  seek (main/main_replay.c MainReplay_Frame), which runs the client as fast as
- *  it goes: the replay's clock is the client's cycles, so any k keeps a tick
- *  at 30 cycles. The frame clock a frame hands its timers keeps the env's
- *  stretch, and nothing in an embedded-server build calls this. */
-void
-App_SetLogicCyclesPerFrame(int cycles);
-
-int
-App_LogicCyclesPerFrameSet(void);
+App_FrameLockEngage(struct App* app);
 
 /** Swap which view the input stage acts through: 1 = the PlayerClient view
  *  (its menu is moved into interact.minimenu, the storage the UI step

@@ -91,31 +91,30 @@ NetTransport_Free(struct NetTransport* t)
         t->vtable->free_(t);
 }
 
-/* Explicit test clock: the in-process transport's server, or NULL for any
- * other kind. `t` must be a transport: a client with none (no net) asks
- * nothing. */
+/* The in-process transport's server, or NULL for any other kind. `t` must be
+ * a transport: a client with no net asks nothing. */
 struct ToriRSServerEmbed;
-struct ToriRSServerEmbed* NetTransport_TestClock(struct NetTransport* t, unsigned long long now);
+struct ToriRSServerEmbed* NetTransport_EmbedServer(struct NetTransport* t);
 
-/* The unlocked clock (App_SpeedUnlock), and any frame-locked client's
- * (NetTransport_EmbedClientFrameLocked): `cycles` is every client logic cycle
- * run so far, handed over each frame before the poll. The in-process server
- * then runs on cycles x 20 ms instead of the wall clock, so its 600 ms tick is
- * exactly 30 client cycles however fast frames come. A test clock, when one is
- * handed over, still wins: its driver owns the world's time. Only the embed
- * transport has a server whose clock is this client's; `t` must be one. */
-void NetTransport_CycleClock(struct NetTransport* t, unsigned long long cycles);
+/* The world's clock (clock/game_clock.h GameClock_World), handed over every
+ * frame before the poll: the in-process server's 600 ms tick falls where this
+ * crosses the next 600 ms, and a party member's READY counts the frames that
+ * stepped it. The game clock decides it alone -- the content test's virtual
+ * clock, the cycles a frame-locked client ran (so a tick is always 30 client
+ * cycles), TORIRS_EMBED_CLOCK_MS's step, or the wall. A party refuses the
+ * wall. `t` must be an embed transport, and every poll needs one. */
+struct GameClockWorld;
+void NetTransport_WorldClock(struct NetTransport* t, struct GameClockWorld const* world);
 
 /* Is `t` the in-process transport (NetTransport_NewEmbed)? */
 int NetTransport_IsEmbed(struct NetTransport const* t);
 
-/* The client's frames are not the wall clock's (App_FrameLocked: `--unlocked`,
- * TORIRS_MAX_FRAMES), handed over every frame before the poll. Read when the
- * in-process server starts and kept for its life: such a client's world ticks
- * on the cycles NetTransport_CycleClock hands over (a test clock still wins)
- * and dates itself by its ticks (ToriRSServer_EmbedDateFromTicks), so neither
- * its tick nor `date_vars` / `date_minutes` depends on the wall clock. `t` must
- * be an embed transport. */
+/* The client's frames are not the wall clock's (GameClock_FrameLocked:
+ * `--unlocked`, TORIRS_MAX_FRAMES), handed over every frame before the poll.
+ * Read when the in-process server starts and kept for its life: such a
+ * client's world dates itself by its ticks (ToriRSServer_EmbedDateFromTicks),
+ * so `date_vars` / `date_minutes` do not depend on the wall clock. `t` must be
+ * an embed transport. */
 void NetTransport_EmbedClientFrameLocked(struct NetTransport* t, int frame_locked);
 
 /*
@@ -133,9 +132,15 @@ NetTransport_NewReplay(struct RsproxRecording* rec, struct GameProtoRevTable con
 
 int NetTransport_IsReplay(struct NetTransport const* t);
 
-/** The client's logic cycles run so far, every frame before the poll: the
- *  unlocked replay clock is cycles x 20 ms. `t` must be a replay transport. */
-void NetTransport_ReplayClock(struct NetTransport* t, unsigned long long cycles);
+/** The world's time (clock/game_clock.h GameClock_WorldMs), every frame
+ *  before the poll: the recording plays by its steps. The game clock decides
+ *  it -- the client's cycles x 20 ms when it is frame-locked or at a speed
+ *  other than real time (30 cycles are one 600 ms tick however fast frames
+ *  come), the wall otherwise, a frame's stall capped at
+ *  NET_TRANSPORT_REPLAY_MAX_STEP_MS (a stall is not recorded time). `t` must
+ *  be a replay transport. */
+#define NET_TRANSPORT_REPLAY_MAX_STEP_MS 1000
+void NetTransport_ReplayClock(struct NetTransport* t, unsigned long long world_ms);
 
 /** Unlocked: play as fast as the client runs, the recording's gaps kept in
  *  cycles. Locked (the default): at the recording's own pace. Switchable at
@@ -147,15 +152,15 @@ int NetTransport_ReplayUnlocked(struct NetTransport* t);
 /** The pace while locked, in thousandths of the recording's own: 1500, 2000,
  *  4000 (the account site's replay page). Any speed but 1000 takes the clock
  *  from the client's cycles, which the client runs at that multiple of the
- *  wall clock (main.c follows this every frame, App_SpeedScaleSet). Unlocked
- *  overrides it. */
+ *  wall clock (main_replay.c follows this every frame, GameClock_SetSpeed).
+ *  Unlocked overrides it. */
 #define NET_TRANSPORT_REPLAY_SPEED_MIN 250
 #define NET_TRANSPORT_REPLAY_SPEED_MAX 16000
 void NetTransport_ReplaySetSpeed(struct NetTransport* t, int speed_milli);
 int NetTransport_ReplaySpeed(struct NetTransport* t);
 
 /** The client pays a fixed count of cycles a frame whatever the wall clock
- *  says (App_FrameLocked: a bounded run, TORIRS_MAX_FRAMES, as the browser's
+ *  says (GameClock_FrameLocked: a bounded run, TORIRS_MAX_FRAMES, as the browser's
  *  fast-forward recipe sets it), every frame. Its cycles are then its clock
  *  even while the replay is locked, so the replay plays off them too: off the
  *  wall clock, a client running k cycles a frame outran the packets k times

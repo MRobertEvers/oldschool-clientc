@@ -3565,9 +3565,10 @@ lua_drive_party_host(struct lua_State* L)
         return PluginDrive_PushResult(L, DRIVE_REFUSED,
             "drive.party_host: this client already hosts a party");
     }
-    if( !App_FrameLocked() )
+    assert(g_host.app);
+    if( !App_FrameLocked(g_host.app) )
     {
-        App_FrameLockEngage();
+        App_FrameLockEngage(g_host.app);
         fprintf(stderr, "quest-driver: party_host: this client is frame-locked from here on (one "
             "logic cycle and 20 ms of world clock a frame)\n");
     }
@@ -3648,7 +3649,7 @@ lua_drive_party(struct lua_State* L)
     lua_setfield(L, -2, "launch_session");
     lua_pushstring(L, g_demand.launch_own_token);
     lua_setfield(L, -2, "launch_token");
-    lua_pushboolean(L, App_FrameLocked());
+    lua_pushboolean(L, g_host.app && App_FrameLocked(g_host.app));
     lua_setfield(L, -2, "frame_locked");
     lua_pushinteger(L, answers);
     lua_setfield(L, -2, "mail_answers");

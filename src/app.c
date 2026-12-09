@@ -67,27 +67,25 @@ int g_torirs_painter_force = 0;
  * frame_count, which only advances when TORIRS_MAX_FRAMES bounded the run;
  * a camera path has to keep moving in an unbounded session too. */
 long g_torirs_frame_no = 0;
-/* TORIRS_MAX_FRAMES, mirrored here from main.c so the logic pacer can see it.
- * Zero in an ordinary session. See the pacer for what it changes. */
-long g_torirs_max_frames = 0;
-/* Engaged at run time by a party host (App_FrameLockEngage). */
-static int s_frame_lock_engaged = 0;
-/* Set once at boot by the unlocked-clock setting (App_SpeedUnlock). */
-static int s_speed_unlocked = 0;
-/* Logic cycles the frame loop has run, ever (App_LogicCyclesRun). */
-static uint64_t s_logic_cycles_run = 0;
-
 int
-App_FrameLocked(void)
+App_FrameLocked(struct App const* app)
 {
-    return g_torirs_max_frames > 0 || s_frame_lock_engaged || s_speed_unlocked;
+    assert(app);
+    return GameClock_FrameLocked(app->game_clock);
+}
+
+void
+App_FrameLockEngage(struct App* app)
+{
+    assert(app);
+    GameClock_Lock(app->game_clock, GAME_CLOCK_LOCK_PARTY, 1);
 }
 
 int
 App_WorkerThreadAllowed(struct App const* app)
 {
     assert(app);
-    if( App_FrameLocked() )
+    if( App_FrameLocked(app) )
         return 0;
     /* RevConfig [memory] worker_heap_mb=0: this revision gives the worker no
      * heap, so there is no worker thread, whatever the setting says. */
@@ -109,114 +107,6 @@ App_WorkerThreadOffered(struct App* app)
     return ToriPlatform_WorkerThread_Budget(app->worker_thread)->workers > 0;
 }
 
-void
-App_SpeedUnlock(void)
-{
-    s_speed_unlocked = 1;
-}
-
-void
-App_SpeedRelock(void)
-{
-    s_speed_unlocked = 0;
-}
-
-int
-App_SpeedUnlocked(void)
-{
-    return s_speed_unlocked;
-}
-
-/* App_SpeedScaleSet: thousandths of real time; and the scaled clock's state. */
-static int s_speed_scale = 1000;
-static int s_speed_scaled;
-static uint64_t s_speed_wall_last;
-static uint64_t s_speed_clock;
-static uint64_t s_speed_carry;
-
-void
-App_SpeedScaleSet(int milli)
-{
-    assert(milli > 0);
-    s_speed_scale = milli;
-}
-
-int
-App_SpeedScale(void)
-{
-    return s_speed_scale;
-}
-
-uint64_t
-App_SpeedScaleClock(uint64_t wall_ms)
-{
-    /*
-     * The unlocked clock wins (App_SpeedScaleSet): its world time is the
-     * cycles it ran, so the frame's time stays the wall's own. A replay
-     * switched from 4x to Unlocked keeps its transport's 4x for the relock;
-     * scaled here as well, the link watch read the recording's quiet stretch
-     * before a RECONNECT as "no packets for 15s", dropped the session, and
-     * the replay restarted from tick 0 (20261207-215900.bin, tick 304).
-     */
-    int const scale = s_speed_unlocked ? 1000 : s_speed_scale;
-    uint64_t scaled;
-
-    if( !s_speed_scaled )
-    {
-        if( scale == 1000 )
-            return wall_ms;
-        /* The first scaled frame starts from real time, so nothing jumps. */
-        s_speed_scaled = 1;
-        s_speed_clock = wall_ms;
-        s_speed_wall_last = wall_ms;
-        return wall_ms;
-    }
-    /* A clock that went back (a test clock, a replaced pacer) is no time. */
-    if( wall_ms > s_speed_wall_last )
-    {
-        scaled = (wall_ms - s_speed_wall_last) * (uint64_t)scale + s_speed_carry;
-        s_speed_clock += scaled / 1000;
-        s_speed_carry = scaled % 1000;
-    }
-    s_speed_wall_last = wall_ms;
-    return s_speed_clock;
-}
-
-void
-App_LogicCyclesNote(int cycles)
-{
-    assert(cycles >= 0);
-    s_logic_cycles_run += (uint64_t)cycles;
-}
-
-uint64_t
-App_LogicCyclesRun(void)
-{
-    return s_logic_cycles_run;
-}
-
-/* Set at run time by a replay seek (App_SetLogicCyclesPerFrame); 0 = none. */
-static int s_logic_cycles_per_frame_set = 0;
-
-void
-App_SetLogicCyclesPerFrame(int cycles)
-{
-    assert(cycles >= 0);
-    assert(cycles <= APP_LOGIC_CYCLES_PER_FRAME_MAX);
-    s_logic_cycles_per_frame_set = cycles;
-}
-
-int
-App_LogicCyclesPerFrameSet(void)
-{
-    return s_logic_cycles_per_frame_set;
-}
-
-void
-App_FrameLockEngage(void)
-{
-    s_frame_lock_engaged = 1;
-}
 /*
  * The CS2 load-time jit and its platform cache (docs/CS2_JIT.md 4.1, 4.11).
  * After the cache profile, because the scripts' dialect is the profile's.
@@ -315,7 +205,7 @@ app_cs2jit_frame(struct App* app)
     if( !app->cs2jit || !app->cs2jit_store )
         return;
     (void)CS2JitCache_MaybeStore(
-        app->cs2jit, PlatformWindow_Ticks64(), app->background_runner.queue, App_CS2JitLookup, app->provider);
+        app->cs2jit, PlatformWindow_Ticks64(), app->background_runner.queue, App_CS2JitLookup, app->provider); /* wall-clock: the CS2 jit cache store's write-behind delay */
 }
 
 /*
@@ -338,7 +228,7 @@ app_cs2jit_flush(struct App* app)
     if( !app->cs2jit || !app->cs2jit_store || !app->provider )
         return;
     CS2JitCache_SetStoreMs(app->cs2jit, 0);
-    if( !CS2JitCache_StoreWanted(app->cs2jit, PlatformWindow_Ticks64()) )
+    if( !CS2JitCache_StoreWanted(app->cs2jit, PlatformWindow_Ticks64()) ) /* wall-clock: the CS2 jit cache store's write-behind delay */
         return;
     CS2JitCache_StoreBegin(app->cs2jit);
     io = ToriRS_IOBatch_New();
@@ -563,9 +453,14 @@ App_Init(
 {
     assert(app);
     assert(cfg);
+    assert(cfg->game_clock);
     memset(app, 0, sizeof(*app));
     App_WorldViewsInit(app);
     app->cfg = *cfg;
+    /* The host's game clock (clock/game_clock.h): the app reads it, and writes
+     * only the cycles it ran (GameClock_NoteCyclesRun) and a party host's lock
+     * (App_FrameLockEngage). */
+    app->game_clock = cfg->game_clock;
     /* 0 is a legal component uid, so "nothing has mounted a modal yet" needs a
      * value of its own. */
     RS_UISlots_SetModalHost(&app->slots, -1);

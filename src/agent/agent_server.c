@@ -1623,7 +1623,7 @@ AgentServer_Frame(
     ctx.bus = bus;
     ctx.platform = platform;
     ctx.frame = server->frame;
-    ctx.now_ms = PlatformWindow_Ticks64();
+    ctx.now_ms = PlatformWindow_Ticks64(); /* wall-clock: the agent's request deadlines */
 
     agent_accept(server);
     for( int i = 0; i < AGENT_CONNS_MAX; i++ )
