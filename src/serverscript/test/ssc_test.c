@@ -1929,6 +1929,24 @@ test_subject_namespace(void)
                  "oploc1 took the LOC id, not the obj that sorts first");
     fixture_close(&fixture);
 
+    /* Every trigger, not only loc/npc/obj: `[advancestat,fishing]` was keyed by
+     * the music track `fishing` and no Fishing level-up ever showed
+     * (2026-12-09). `hitpoints` is param 2100 and stat 3 in the fixture, and
+     * PARAM sorts first. */
+    if( !fixture_compile(&fixture,
+                         "[advancestat,hitpoints]\n"
+                         "mes(\"a level\");\n",
+                         "subjectstat") )
+        return;
+    script = SSVM_ProviderGetByName(&fixture.provider, "[advancestat,hitpoints]");
+    CHECK(script != NULL, "the advancestat script compiled");
+    if( script )
+    {
+        CHECK_EQ(script->lookup_key & 0xff, SS_TRIGGER_ADVANCESTAT, "the advancestat trigger byte");
+        CHECK_EQ(script->lookup_key >> 10, 3, "advancestat took the STAT id, not the param");
+    }
+    fixture_close(&fixture);
+
     /* And when the name is not of the trigger's kind at all, falling back would
      * silently compile it against the wrong namespace — the shape that made 21
      * `[opheldu,<loc>]` triggers inert. */

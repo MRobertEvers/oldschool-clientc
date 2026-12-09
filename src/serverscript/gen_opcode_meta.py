@@ -8,6 +8,7 @@ Outputs (checked in; this never runs at build time):
     ss_opcode.h        SS_OP_* ids, SS_OPCODE_MAX, SS_OPCODE_COUNT
     ss_trigger.h       SS_TRIGGER_* ids, SS_TRIGGER_MAX
     ss_meta.gen.h      opcode-name table, opcode-meta table, trigger-name table
+    ss_trigger_subject.gen.h  what each trigger's [trigger,subject] names
 
 Sources, all inside the reference server:
 
@@ -15,6 +16,8 @@ Sources, all inside the reference server:
     engine/src/engine/script/ServerTriggerType.ts     trigger id <-> name
     engine/src/engine/script/ScriptOpcodePointers.ts  require / require2
     content/scripts/engine.rs2                        arity and argument types
+and one from the reference's compiler (second argument, default ../RuneScriptTS):
+    src/runescript/trigger/ServerTriggerType.ts       each trigger's subjectMode
 
 engine.rs2 is the authoritative signature file: every command the language can
 call is declared there as `[command,name](args)(returns)`, so the arity table is
@@ -32,6 +35,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_REF = HERE.parent.parent.parent / "LostCity_Server"
+DEFAULT_COMPILER_REF = HERE.parent.parent.parent / "RuneScriptTS"
 
 # ---------------------------------------------------------------------------
 # Manual overrides
@@ -2021,6 +2025,29 @@ EXTRA_TRIGGERS: dict[str, int] = {
     "AI_HUNT": 183,
 }
 
+# The subject of each trigger RuneScriptTS does not declare: (mode, type,
+# category, global), the same four facts its SubjectMode carries. Every
+# EXTRA_TRIGGERS entry needs one, and the run fails if one is missing -- an
+# undeclared subject is exactly how `[advancestat,fishing]` came to be keyed by
+# the music track `fishing` (2026-12-09).
+EXTRA_TRIGGER_SUBJECTS: dict[str, tuple[str, str, bool, bool]] = {
+    # The npc taking the step; LostCity_Server dispatches it by npc type
+    # (Npc.ts), but RuneScriptTS has no entry for it.
+    "AI_WALKTRIGGER": ("type", "npc", True, True),
+    # The interface component clicked, as IF_BUTTON (147).
+    **{f"IF_BUTTON{n}": ("type", "component", False, False) for n in range(1, 11)},
+    # The interface that opened, as IF_CLOSE (148) names the one that closed.
+    "IF_OPEN": ("type", "interface", True, True),
+    # About the player, not a config: `[friendlogin,_]`.
+    "FRIENDLOGIN": ("none", "", False, True),
+    "FRIENDLOGOUT": ("none", "", False, True),
+    "PLAYERDEATH": ("none", "", False, True),
+    # The floor loc stepped on.
+    "LOCSTEP": ("type", "loc", True, True),
+    # The hunting npc, as every other ai_ trigger.
+    "AI_HUNT": ("type", "npc", True, True),
+}
+
 # Opcodes whose operand is the script id / an index rather than the dot flag.
 # The VM needs this to know when NOT to treat the operand as a pointer select.
 NON_DOT_OPERAND = {
@@ -2540,6 +2567,103 @@ def emit_trigger_h(triggers: dict[str, int], out: Path) -> None:
     out.write_text("\n".join(lines), encoding="utf-8")
 
 
+# RuneScriptTS's subject types, as this compiler names them.
+SUBJECT_TYPES = {
+    "ScriptVarType.NPC": "npc",
+    "ScriptVarType.NAMEDOBJ": "obj",
+    "ScriptVarType.LOC": "loc",
+    "ScriptVarType.COMPONENT": "component",
+    "ScriptVarType.INTERFACE": "interface",
+    "ScriptVarType.STAT": "stat",
+    "PrimitiveType.MAPZONE": "mapzone",
+    "PrimitiveType.COORD": "coord",
+}
+
+
+def parse_trigger_subjects(path: Path) -> dict[int, tuple[str, str, bool, bool]]:
+    """trigger id -> (mode, type, category, global), from each `new
+    ServerTriggerType({...})` in RuneScriptTS. A trigger with no subjectMode is
+    Name-addressed (TriggerType's constructor default)."""
+    text = path.read_text(encoding="utf-8")
+    out: dict[int, tuple[str, str, bool, bool]] = {}
+    for block in re.finditer(r"new ServerTriggerType\(\{(.*?)\}\);", text, re.S):
+        body = block.group(1)
+        trigger_id = int(re.search(r"\bid:\s*(\d+)", body).group(1))
+        mode = re.search(r"subjectMode:\s*SubjectMode\.(\w+)(?:\(([^)]*)\))?", body)
+        if not mode or mode.group(1) == "Name":
+            row = ("name", "", False, False)
+        elif mode.group(1) == "None":
+            row = ("none", "", False, True)
+        elif mode.group(1) == "Type":
+            args = [a.strip() for a in mode.group(2).split(",")]
+            assert args[0] in SUBJECT_TYPES, f"trigger {trigger_id}: subject type {args[0]} is not mapped"
+            category = args[1] != "false" if len(args) > 1 else True
+            global_ = args[2] != "false" if len(args) > 2 else True
+            row = ("type", SUBJECT_TYPES[args[0]], category, global_)
+        else:
+            raise AssertionError(f"trigger {trigger_id}: unknown SubjectMode.{mode.group(1)}")
+        # INV_BUTTONn and IF_BUTTONn share an id; they must agree.
+        assert out.get(trigger_id, row) == row, f"trigger {trigger_id} declared twice, differently"
+        out[trigger_id] = row
+    return out
+
+
+def emit_trigger_subject_h(
+    triggers: dict[str, int],
+    subjects: dict[int, tuple[str, str, bool, bool]],
+    out: Path,
+) -> None:
+    hi = max(triggers.values())
+    by_id = {value: name for name, value in sorted(triggers.items(), key=lambda kv: kv[0])}
+    lines = [
+        BANNER,
+        "#ifndef SRC_SERVERSCRIPT_SS_TRIGGER_SUBJECT_GEN_H",
+        "#define SRC_SERVERSCRIPT_SS_TRIGGER_SUBJECT_GEN_H",
+        "",
+        "/* What the subject of `[trigger,subject]` names, per trigger: RuneScriptTS's",
+        " * SubjectMode (src/runescript/trigger/ServerTriggerType.ts), and",
+        " * EXTRA_TRIGGER_SUBJECTS in the generator for the triggers it does not have.",
+        " * The compiler resolves a subject in its trigger's type and nowhere else. */",
+        "",
+        "enum SS_SubjectMode",
+        "{",
+        "    SS_SUBJECT_UNDEFINED = 0, /* no trigger has this id */",
+        "    SS_SUBJECT_NAME,          /* part of the script's name: [proc,x], [queue,x] */",
+        "    SS_SUBJECT_NONE,          /* only `_`: [login,_] */",
+        "    SS_SUBJECT_TYPE,          /* a config of `type`, a `_category`, or `_` */",
+        "};",
+        "",
+        "enum SS_SubjectType",
+        "{",
+        "    SS_SUBJTYPE_NONE = 0,",
+    ]
+    order = ["npc", "obj", "loc", "component", "interface", "stat", "mapzone", "coord"]
+    lines += [f"    SS_SUBJTYPE_{t.upper()}," for t in order]
+    lines += [
+        "};",
+        "",
+        "struct SS_TriggerSubject",
+        "{",
+        "    unsigned char mode;     /* enum SS_SubjectMode */",
+        "    unsigned char type;     /* enum SS_SubjectType */",
+        "    unsigned char category; /* `_name` allowed */",
+        "    unsigned char global;   /* `_` allowed */",
+        "};",
+        "",
+        f"static const struct SS_TriggerSubject g_ss_trigger_subjects[{hi + 1}] = {{",
+    ]
+    for trigger_id in range(hi + 1):
+        if trigger_id not in by_id:
+            continue
+        mode, type_, category, global_ = subjects[trigger_id]
+        lines.append(
+            f"    [{trigger_id}] = {{ SS_SUBJECT_{mode.upper()}, SS_SUBJTYPE_{(type_ or 'none').upper()}, "
+            f"{int(category)}, {int(global_)} }}, /* {by_id[trigger_id].lower()} */"
+        )
+    lines += ["};", "", "#endif", ""]
+    out.write_text("\n".join(lines), encoding="utf-8")
+
+
 def emit_meta_gen_h(
     opcodes: dict[str, int],
     triggers: dict[str, int],
@@ -2628,16 +2752,20 @@ def emit_meta_gen_h(
 
 def main() -> int:
     ref = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_REF
+    compiler_ref = Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT_COMPILER_REF
+    subject_source = compiler_ref / "src/runescript/trigger/ServerTriggerType.ts"
     script_dir = ref / "engine/src/engine/script"
     for required in (
         script_dir / "ScriptOpcode.ts",
         script_dir / "ServerTriggerType.ts",
         script_dir / "ScriptOpcodePointers.ts",
         ref / "content/scripts/engine.rs2",
+        subject_source,
     ):
         if not required.exists():
             print(f"missing input: {required}", file=sys.stderr)
-            print(f"usage: {sys.argv[0]} [path-to-LostCity_Server]", file=sys.stderr)
+            print(f"usage: {sys.argv[0]} [path-to-LostCity_Server] [path-to-RuneScriptTS]",
+                  file=sys.stderr)
             return 1
 
     opcodes = parse_opcodes(script_dir / "ScriptOpcode.ts")
@@ -2671,6 +2799,14 @@ def main() -> int:
 
     emit_opcode_h(opcodes, HERE / "ss_opcode.h")
     emit_trigger_h(triggers, HERE / "ss_trigger.h")
+    subjects = parse_trigger_subjects(subject_source)
+    for name, trigger_id in triggers.items():
+        if name in EXTRA_TRIGGER_SUBJECTS:
+            assert trigger_id not in subjects, f"{name} is declared by RuneScriptTS too"
+            subjects[trigger_id] = EXTRA_TRIGGER_SUBJECTS[name]
+        assert trigger_id in subjects, (
+            f"trigger {name} ({trigger_id}) has no subject: add it to EXTRA_TRIGGER_SUBJECTS")
+    emit_trigger_subject_h(triggers, subjects, HERE / "ss_trigger_subject.gen.h")
     known, total = emit_meta_gen_h(opcodes, triggers, sigs, pointers, HERE / "ss_meta.gen.h")
 
     unmatched = sorted(set(sigs) - set(opcodes))

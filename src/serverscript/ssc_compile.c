@@ -23,6 +23,7 @@
 
 #include "mem/torirs_mem.h"
 #include "ss_meta.h"
+#include "ss_trigger_subject.gen.h"
 #include "ssc_command_kinds.gen.h"
 #include "ssc_lex.h"
 #include "ssvm_provider.h"
@@ -3139,6 +3140,56 @@ parse_statement(struct SSC_Compiler* compiler)
 /* Script headers                                                      */
 /* ------------------------------------------------------------------ */
 
+/** The symbol kind a trigger's subject type is looked up in. */
+static enum SSC_SymbolKind
+subject_kind(int type)
+{
+    switch( type )
+    {
+    case SS_SUBJTYPE_NPC:
+        return SSC_SYM_NPC;
+    case SS_SUBJTYPE_OBJ:
+        return SSC_SYM_OBJ;
+    case SS_SUBJTYPE_LOC:
+        return SSC_SYM_LOC;
+    case SS_SUBJTYPE_COMPONENT:
+        return SSC_SYM_COMPONENT;
+    case SS_SUBJTYPE_INTERFACE:
+        return SSC_SYM_INTERFACE;
+    case SS_SUBJTYPE_STAT:
+        return SSC_SYM_STAT;
+    default:
+        assert(0 && "a subject type with no symbol kind");
+        return SSC_SYM_UNKNOWN;
+    }
+}
+
+static const char*
+subject_type_name(int type)
+{
+    switch( type )
+    {
+    case SS_SUBJTYPE_NPC:
+        return "npc";
+    case SS_SUBJTYPE_OBJ:
+        return "obj";
+    case SS_SUBJTYPE_LOC:
+        return "loc";
+    case SS_SUBJTYPE_COMPONENT:
+        return "component";
+    case SS_SUBJTYPE_INTERFACE:
+        return "interface";
+    case SS_SUBJTYPE_STAT:
+        return "stat";
+    case SS_SUBJTYPE_MAPZONE:
+        return "mapzone";
+    case SS_SUBJTYPE_COORD:
+        return "coord";
+    default:
+        return "subject";
+    }
+}
+
 /**
  * Parse `[trigger,subject]` and everything the header implies.
  *
@@ -3158,6 +3209,7 @@ parse_header(
     int trigger;
     int subject_is_coord = 0;
     int32_t subject_value = 0;
+    const struct SS_TriggerSubject* subject_mode;
 
     if( !SSC_LexIsPunct(lexer, "[") )
         return fail(compiler, "expected '[' to start a script header");
@@ -3215,20 +3267,44 @@ parse_header(
 
     snprintf(out_name, name_capacity, "[%.32s,%.90s]", trigger_name, subject);
 
+    /*
+     * What the subject names is the trigger's to say, not the name's: the
+     * table is RuneScriptTS's own SubjectMode per trigger
+     * (ss_trigger_subject.gen.h, gen_opcode_meta.py). A subject is looked up in
+     * that one namespace and nowhere else.
+     *
+     * This compiler used to look a subject up in every namespace and take the
+     * kind that sorts first, with a hand list for loc/npc/obj triggers patched
+     * in after `[oploc1,grim_pendant]` (obj 11197 and loc 24780) filed the
+     * pendant under the obj. The list never covered the rest: `fishing` is a
+     * music track as well as a skill, so `[advancestat,fishing]` was keyed by
+     * the track, and no Fishing level-up showed for months (2026-12-09).
+     */
+    subject_mode = trigger < (int)(sizeof(g_ss_trigger_subjects) / sizeof(g_ss_trigger_subjects[0]))
+                       ? &g_ss_trigger_subjects[trigger]
+                       : NULL;
+    if( !subject_mode || subject_mode->mode == SS_SUBJECT_UNDEFINED )
+        return fail(compiler, "trigger '%s' declares no subject; add it to the generator's "
+                              "EXTRA_TRIGGER_SUBJECTS", trigger_name);
+
     /* Name-addressed triggers carry -1: they are reached by script id from a
      * gosub or a queue, never looked up by trigger. */
-    if( trigger == SS_TRIGGER_PROC || trigger == SS_TRIGGER_LABEL ||
-        trigger == SS_TRIGGER_DEBUGPROC || trigger == SS_TRIGGER_QUEUE ||
-        trigger == SS_TRIGGER_TIMER || trigger == SS_TRIGGER_SOFTTIMER ||
-        trigger == SS_TRIGGER_WALKTRIGGER )
+    if( subject_mode->mode == SS_SUBJECT_NAME )
     {
         *out_lookup_key = -1;
     }
     else if( strcmp(subject, "_") == 0 )
     {
+        if( !subject_mode->global )
+            return fail(compiler, "trigger '%s' needs a subject, not '_'", trigger_name);
         *out_lookup_key = (int32_t)SSVM_LookupKey(trigger, SS_LOOKUP_GLOBAL, 0);
     }
-    else if( subject_is_coord )
+    else if( subject_mode->mode == SS_SUBJECT_NONE )
+    {
+        return fail(compiler, "trigger '%s' takes no subject; write [%s,_]", trigger_name,
+                    trigger_name);
+    }
+    else if( subject_mode->type == SS_SUBJTYPE_MAPZONE || subject_mode->type == SS_SUBJTYPE_COORD )
     {
         /*
          * A coord subject is **name-addressed**, like a proc: -1, so it is not
@@ -3263,6 +3339,9 @@ parse_header(
          * compiled pack, so its duplicate counts describe the reference's
          * compiler rather than this one.
          */
+        if( !subject_is_coord )
+            return fail(compiler, "subject '%s' of trigger '%s' is not a coord", subject,
+                        trigger_name);
         (void)subject_value;
         *out_lookup_key = -1;
     }
@@ -3273,92 +3352,36 @@ parse_header(
          * compiled name keeps the underscore (`[oploc1,_outpost_gate]`), so
          * only the lookup strips it. */
         int is_category = subject[0] == '_' && subject[1] != '\0';
-        const struct SSC_Symbol* symbol = NULL;
+        enum SSC_SymbolKind want = subject_kind(subject_mode->type);
+        const struct SSC_Symbol* symbol;
 
-        /*
-         * Resolve the subject in the namespace the trigger implies, before
-         * falling back to "any".
-         *
-         * A name can exist in more than one namespace, and an unqualified
-         * lookup takes whichever kind sorts first. `grim_pendant` is obj 11197
-         * AND loc 24780, so `[oploc1,grim_pendant]` resolved to the OBJ and
-         * filed Grim Tales' pendant under an unrelated loc id, where the
-         * walkthrough fallback owned the key and won. The pendant did nothing,
-         * and nothing said why.
-         *
-         * The fallback is deliberate: only loc/npc/obj/stat are mapped here, so a
-         * trigger family this does not know about resolves exactly as before.
-         */
-        if( !is_category )
+        if( subject_is_coord )
+            return fail(compiler, "subject '%s' of trigger '%s' is a coord, not a %s", subject,
+                        trigger_name, subject_type_name(subject_mode->type));
+        if( is_category && !subject_mode->category )
+            return fail(compiler, "trigger '%s' takes a %s, not a category ('%s')", trigger_name,
+                        subject_type_name(subject_mode->type), subject);
+
+        symbol = SSC_SymbolsFind(compiler->symbols, is_category ? subject + 1 : subject,
+                                 is_category ? SSC_SYM_CATEGORY : want);
+        if( !symbol )
         {
-            enum SSC_SymbolKind want = SSC_SYM_UNKNOWN;
-
-            if( strncmp(trigger_name, "ai_", 3) == 0 )
-                want = SSC_SYM_NPC; /* the npc running the AI, whatever it acts on */
-            else if( strncmp(trigger_name, "oploc", 5) == 0 ||
-                     strncmp(trigger_name, "aplloc", 6) == 0 ||
-                     strncmp(trigger_name, "opheldloc", 9) == 0 ||
-                     strcmp(trigger_name, "locstep") == 0 )
-                want = SSC_SYM_LOC;
-            else if( strncmp(trigger_name, "opnpc", 5) == 0 ||
-                     strncmp(trigger_name, "apnpc", 5) == 0 )
-                want = SSC_SYM_NPC;
-            else if( strncmp(trigger_name, "opheld", 6) == 0 ||
-                     strncmp(trigger_name, "opobj", 5) == 0 ||
-                     strncmp(trigger_name, "apobj", 5) == 0 ||
-                     /* An item used on a player is keyed by the ITEM: there is
-                      * no player type, and the reference names `[applayeru,
-                      * rotten_tomato]` after the thrown obj. */
-                     strcmp(trigger_name, "opplayeru") == 0 ||
-                     strcmp(trigger_name, "applayeru") == 0 )
-                want = SSC_SYM_OBJ;
-            /* A skill. `fishing` is also a music track, and the track sorts
-             * first: `[advancestat,fishing]` was keyed by the track's id, the
-             * engine's lookup for stat 10 found nothing, and no Fishing
-             * level-up ever showed (Sea Slug and Fishing Contest on the live
-             * world, 2026-12-06/07). */
-            else if( strcmp(trigger_name, "advancestat") == 0 ||
-                     strcmp(trigger_name, "changestat") == 0 )
-                want = SSC_SYM_STAT;
-
-            /* `opheldt`/`opnpct` and friends take an interface COMPONENT
-             * (`magic_spellbook:magic_dart`), not an obj or npc — the colon is
-             * what says so, and every one of them in this tree has it. */
-            if( want != SSC_SYM_UNKNOWN && !strchr(subject, ':') )
-            {
-                symbol = SSC_SymbolsFind(compiler->symbols, subject, want);
-                if( !symbol && SSC_SymbolsFind(compiler->symbols, subject, SSC_SYM_UNKNOWN) )
-                {
-                    /*
-                     * The name exists, but not as the kind this trigger acts
-                     * on. Falling back would compile it against the wrong
-                     * namespace's id and register the body somewhere unrelated
-                     * — which is how `[opheldu,mdaughter_cliff_boulder]` (a
-                     * loc, written as an item-on-item) meant that using the
-                     * rope on the boulder did nothing, 30 times over. There is
-                     * no reading of that which is correct, so it is an error
-                     * rather than a fallback.
-                     */
-                    return fail(compiler,
-                                "subject '%s' of trigger '%s' is not a %s; "
-                                "use the trigger that matches what it is",
-                                subject, trigger_name,
-                                want == SSC_SYM_LOC    ? "loc"
-                                : want == SSC_SYM_NPC  ? "npc"
-                                : want == SSC_SYM_STAT ? "stat"
-                                                       : "obj");
-                }
-            }
-        }
-        if( !symbol )
-            symbol = SSC_SymbolsFind(
-                compiler->symbols,
-                is_category ? subject + 1 : subject,
-                is_category ? SSC_SYM_CATEGORY : SSC_SYM_UNKNOWN);
-
-        if( !symbol )
+            /*
+             * The name exists, but not as the kind this trigger acts on.
+             * Compiling it against another namespace's id would register the
+             * body somewhere unrelated — `[opheldu,mdaughter_cliff_boulder]`
+             * (a loc, written as an item-on-item) did nothing, 30 times over —
+             * so it is an error, not a fallback.
+             */
+            if( !is_category && SSC_SymbolsFind(compiler->symbols, subject, SSC_SYM_UNKNOWN) )
+                return fail(compiler,
+                            "subject '%s' of trigger '%s' is not a %s; "
+                            "use the trigger that matches what it is",
+                            subject, trigger_name, subject_type_name(subject_mode->type));
             return fail(compiler, "unknown %s subject '%s' for trigger '%s'",
-                        is_category ? "category" : "type", subject, trigger_name);
+                        is_category ? "category" : subject_type_name(subject_mode->type),
+                        subject, trigger_name);
+        }
 
         /*
          * The on-disk key is an i32 with the subject at bit 10, so anything at
@@ -3389,10 +3412,7 @@ parse_header(
         }
 
         *out_lookup_key = (int32_t)SSVM_LookupKey(
-            trigger,
-            (is_category || symbol->kind == SSC_SYM_CATEGORY) ? SS_LOOKUP_CATEGORY
-                                                              : SS_LOOKUP_TYPE,
-            symbol->value);
+            trigger, is_category ? SS_LOOKUP_CATEGORY : SS_LOOKUP_TYPE, symbol->value);
     }
     return 1;
 }
