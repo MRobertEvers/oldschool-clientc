@@ -10,34 +10,44 @@
  * calls, as designated initialisers, e.g.
  *     #define RSCACHE_LOC_SLOTS_OSRS239 { .decode_x = x_v3_decode, ... }
  * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
- * `{ 0 }` means "not migrated yet": every member NULL.
+ *
+ * Every value is the form whose flag word equals what
+ * RSCache_Dat2ConfigLocFlags derived for that revision's profile before the
+ * forms migration (game, epoch, revision, quirks and the codec pins of
+ * src/revisions/rev_*.c): dat1 -> DAT; the Kronos 184 build -> KRONOS (its
+ * quirk is its own revision, osrs184_kronos); OldSchool 220..236 -> OSRS_220,
+ * 237..241 adds REV237_*, 242+ adds REV242_MULTI24; the 530/558 pin
+ * (RSCACHE_CODEC_LOC_RS2_530) -> RS2|RS2_530; the 634/643 pin
+ * (RSCACHE_CODEC_LOC_RS2) -> RS2|RS2_NESTED_MODELS; the 727 pin
+ * (RSCACHE_CODEC_LOC_RS2_727) adds LARGE_MODEL_IDS. test_loc_forms checks
+ * each against a verbatim copy of that derivation.
  */
 
 #include "../../forms/loc/loc_slots.h"
 
-#define RSCACHE_LOC_SLOTS_LC225 { 0 }
-#define RSCACHE_LOC_SLOTS_LC245_2 { 0 }
-#define RSCACHE_LOC_SLOTS_LC254 { 0 }
-#define RSCACHE_LOC_SLOTS_LC289 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS184_KRONOS { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS230 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS231 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS232 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS233 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS234 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS235 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS236 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS237 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS238 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS239 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS241 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS242 { 0 }
-#define RSCACHE_LOC_SLOTS_OSRS243 { 0 }
-#define RSCACHE_LOC_SLOTS_RS530 { 0 }
-#define RSCACHE_LOC_SLOTS_RS558 { 0 }
-#define RSCACHE_LOC_SLOTS_RS634 { 0 }
-#define RSCACHE_LOC_SLOTS_RS634_VOID { 0 }
-#define RSCACHE_LOC_SLOTS_RS643 { 0 }
-#define RSCACHE_LOC_SLOTS_RS727 { 0 }
+#define RSCACHE_LOC_SLOTS_LC225 { .loc = &loc_jag_v1 }
+#define RSCACHE_LOC_SLOTS_LC245_2 { .loc = &loc_jag_v1 }
+#define RSCACHE_LOC_SLOTS_LC254 { .loc = &loc_jag_v1 }
+#define RSCACHE_LOC_SLOTS_LC289 { .loc = &loc_jag_v1 }
+#define RSCACHE_LOC_SLOTS_OSRS184_KRONOS { .loc = &loc_osrs_kronos_v1 }
+#define RSCACHE_LOC_SLOTS_OSRS230 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS231 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS232 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS233 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS234 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS235 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS236 { .loc = &loc_osrs_v2 }
+#define RSCACHE_LOC_SLOTS_OSRS237 { .loc = &loc_osrs_v3 }
+#define RSCACHE_LOC_SLOTS_OSRS238 { .loc = &loc_osrs_v3 }
+#define RSCACHE_LOC_SLOTS_OSRS239 { .loc = &loc_osrs_v3 }
+#define RSCACHE_LOC_SLOTS_OSRS241 { .loc = &loc_osrs_v3 }
+#define RSCACHE_LOC_SLOTS_OSRS242 { .loc = &loc_osrs_v4 }
+#define RSCACHE_LOC_SLOTS_OSRS243 { .loc = &loc_osrs_v4 }
+#define RSCACHE_LOC_SLOTS_RS530 { .loc = &loc_rs2_v1 }
+#define RSCACHE_LOC_SLOTS_RS558 { .loc = &loc_rs2_v1 }
+#define RSCACHE_LOC_SLOTS_RS634 { .loc = &loc_rs2_v2 }
+#define RSCACHE_LOC_SLOTS_RS634_VOID { .loc = &loc_rs2_v2 }
+#define RSCACHE_LOC_SLOTS_RS643 { .loc = &loc_rs2_v2 }
+#define RSCACHE_LOC_SLOTS_RS727 { .loc = &loc_rs2_v3 }
 
 #endif

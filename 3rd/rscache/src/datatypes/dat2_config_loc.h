@@ -385,19 +385,16 @@ struct RSCache_Dat2ConfigLoc
  * is none); 242 writes every 77/92 record that way. */
 #define RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 512
 
-/* --- codec versions -------------------------------------------------------- */
+/* --- codec pins ------------------------------------------------------------ */
 /*
- * Loc has two *structural* codecs, not one flag-driven codec.
- *
- * The distinction this library draws: field-level differences (a byte appears, a width
- * grows) are absorbed by RSCache_Dat2ConfigLocFlags; a different *stream shape* gets its
- * own codec version. RS2 is the latter — opcodes 1 and 5 invert the model-list nesting, so
- * the same opcode number means a different structure rather than a wider field.
- *
- * A revision module pins the codec explicitly (see rev_dat2_rs643.c); the derivation below
- * is only the fallback for a cache nobody declared.
+ * What a revision module pins in `cache.codec[RSCACHE_TYPE_LOC]` (see
+ * rev_dat2_rs643.c). Since the forms migration a profile with a revision table
+ * takes its layout from the table (`cache->rev->loc.loc`, src/forms/loc/);
+ * these ids are read only by the legacy-profile bridge for a profile built by
+ * hand, and by the profile functions that set them.
  */
 #define RSCACHE_CODEC_LOC_OSRS 1
+/** RS2 634/643: opcodes 1 and 5 invert the model-list nesting. */
 #define RSCACHE_CODEC_LOC_RS2 2
 /**
  * Late pre-EoC RS2 locs retain the nested RS2 model-list shape, but every model,
@@ -409,14 +406,17 @@ struct RSCache_Dat2ConfigLoc
 /** Rev 530 RS2 opcode semantics with the earlier flat opcode 1/5 model lists. */
 #define RSCACHE_CODEC_LOC_RS2_530 4
 
-/** Which loc codec this cache uses. */
-int
-RSCache_Dat2ConfigLocCodecVersion(const struct RSCache* cache);
-
-/** Era payload flags for this cache. The canonical entry point: it is the only
- *  thing that can set RSCACHE_CONFIG_LOC_DECODE_KRONOS, since that quirk is a
- *  client-build difference no revision comparison implies. Prefer this to any
- *  archive-revision-only form. */
+/**
+ * The RSCACHE_CONFIG_LOC_DECODE_* word naming this profile's loc layout.
+ *
+ * Every word it returns names exactly one canonical form (src/forms/loc/
+ * loc_forms.h lists them): a profile with a revision table answers its
+ * slot's word; a profile built by hand (`rev` NULL) the word the pre-forms
+ * derivation gave, the only path that can still answer a word with no form
+ * (e.g. the Kronos quirk on a >= 220 identity), which the decode and encode
+ * entry points then refuse. Callers test its bits as features (cachepack's
+ * cp_loc) or hand it back to the flag-taking entry points below.
+ */
 int
 RSCache_Dat2ConfigLocFlags(const struct RSCache* cache);
 
@@ -466,8 +466,10 @@ RSCache_Dat2ConfigLocEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_Dat2ConfigLocEncode, for callers holding raw
- *  RSCACHE_CONFIG_LOC_DECODE_* flags rather than a profile. */
+/** As RSCache_Dat2ConfigLocEncode, for callers holding a
+ *  RSCACHE_CONFIG_LOC_DECODE_* word rather than a profile. The word must be
+ *  one a layout has (RSCache_Dat2ConfigLocFlags of some profile); any other
+ *  asserts. */
 uint32_t
 RSCache_Dat2ConfigLocEncodeFlags(
     const struct RSCache_Dat2ConfigLoc* loc,
@@ -489,7 +491,8 @@ void
 RSCache_Dat2ConfigLocInit(struct RSCache_Dat2ConfigLoc* loc);
 
 /**
- * Fix up the record once its stream is exhausted.
+ * Fix up the record once its stream is exhausted. `flags` is unused (the
+ * fix-ups are the same in every layout); kept for opcode_codec's row.
  *
  * `blocks_walk`/`blocks_projectiles` collapse when `break_routefinding` is set,
  * and `is_interactive` is derived from the models, shapes and action count. None
@@ -499,7 +502,9 @@ void
 RSCache_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc* loc, unsigned flags);
 
 /**
- * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
+ * Handle one opcode, advancing `buffer`, through the form `flags` names (as
+ * for RSCache_Dat2ConfigLocEncodeFlags). True when consumed, false when
+ * unknown (logged) or rejected.
  *
  * The extension point a server-side loc record delegates through. See
  * `opcode_codec.h`.
@@ -511,6 +516,8 @@ RSCache_Dat2ConfigLocDecodeOp(
     struct RSCache_Buffer* buffer,
     unsigned flags);
 
+/** Decode into `loc` (reset to the defaults first) through the form a
+ *  RSCACHE_CONFIG_LOC_DECODE_* word names; see RSCache_Dat2ConfigLocEncodeFlags. */
 void
 RSCache_Dat2ConfigLocDecodeInplace(
     struct RSCache_Dat2ConfigLoc* loc,

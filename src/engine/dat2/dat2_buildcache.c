@@ -1434,9 +1434,12 @@ dat2_buildcache_locs_init_from_archive_based(
         return;
 
     /* TORIRS_LOC_SCAN=1: exact-consumption scan — decode every file under
-     * each era-flag combination and report how many consume the file exactly.
-     * Pins the correct payload flags for this cache empirically (misaligned
-     * decodes stop early or overrun). */
+     * each OldSchool loc layout and report how many consume the file exactly.
+     * Pins the correct layout for this cache empirically (misaligned decodes
+     * stop early or overrun). Each word names a canonical form
+     * (3rd/rscache/src/forms/loc/); the big-smart-id OldSchool combinations
+     * this once also tried name none (no OldSchool layout widens its ids:
+     * they misaligned 15k of 60601 files) and the decoder now refuses them. */
     if( getenv("TORIRS_LOC_SCAN") )
     {
         static const struct
@@ -1445,10 +1448,14 @@ dat2_buildcache_locs_init_from_archive_based(
             int flags;
         } combos[] = {
             { "plain", RSCACHE_CONFIG_LOC_DECODE_DAT2 },
-            { "large_ids", RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS },
             { "osrs220", RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
-            { "large_ids+osrs220",
-              RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS | RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
+            { "osrs237",
+              RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
+                  RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS },
+            { "osrs242",
+              RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
+                  RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS |
+                  RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 },
         };
         TORIRS_LOG("loc_scan: archive revision=%d files=%d (flags for revision: 0x%x)\n",
             archive->revision,
