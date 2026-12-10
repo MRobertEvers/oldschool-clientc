@@ -226,9 +226,10 @@ so cachepack, the server and the client share one implementation.
 
 ## Phases
 
-1. **Saves by name.** varps, inventories, item vars, poh dbrows. Old numeric
+1. **Saves by name.** *(done)* varps, inventories, item vars, poh dbrows. Old numeric
    saves load and convert on their next write.
-2. **rscache: the pack revconfig.** Parser, nested `@` groups, namespace
+2. **rscache: the pack revconfig.** *(done: `3rd/rscache/src/rscache_packrevconfig.{h,c}`,
+   `test/test_packrevconfig.c`)* Parser, nested `@` groups, namespace
    checks, server-band id assignment, the stamp format. Library and tests;
    nothing switches to it yet.
 3. **cachepack writes both caches from a pack revconfig.** Client output
