@@ -67,6 +67,8 @@ struct Builder
     char* string_operands[BUILD_MAX_OPS];
     struct SSVM_SwitchTable tables[BUILD_MAX_TABLES];
     struct SSVM_SwitchCase cases[BUILD_MAX_TABLES][BUILD_MAX_CASES];
+    int32_t line_pcs[BUILD_MAX_OPS];
+    int32_t line_numbers[BUILD_MAX_OPS];
     char name[64];
 };
 
@@ -82,6 +84,19 @@ build_init(struct Builder* builder, const char* name, int32_t lookup_key)
     builder->script.int_operands = builder->int_operands;
     builder->script.string_operands = builder->string_operands;
     builder->script.switch_tables = builder->tables;
+    builder->script.line_pcs = builder->line_pcs;
+    builder->script.line_numbers = builder->line_numbers;
+}
+
+/** Start source line `line` at the next instruction, the way the compiler's
+ *  emit() opens a line-table row. */
+static void
+line(struct Builder* builder, int32_t number)
+{
+    int row = builder->script.line_count++;
+
+    builder->line_pcs[row] = builder->script.op_count;
+    builder->line_numbers[row] = number;
 }
 
 /** Returns the instruction index, so branch deltas can be computed. */
@@ -982,6 +997,243 @@ test_random_is_java_compatible(void)
     CHECK_EQ(SSVM_Random(&env, 0), 0, "a zero bound is zero, not a division fault");
 }
 
+/* ------------------------------------------------------------------ */
+/* Debugger                                                            */
+/* ------------------------------------------------------------------ */
+
+/*
+ * caller (script 0):            callee (script 1):
+ *   10  $a = 5                    20  $x = $arg0 * 2
+ *   11  $b = ~callee($a)          21  return($x)
+ *   12  $a = $b + 1
+ *   13  return($a)
+ */
+static void
+build_debug_pair(struct Builder* builders)
+{
+    build_init(&builders[1], "[proc,callee]", -1);
+    builders[1].script.int_arg_count = 1;
+    builders[1].script.int_local_count = 2;
+    line(&builders[1], 20);
+    emit(&builders[1], SS_OP_PUSH_INT_LOCAL, 0);
+    emit(&builders[1], SS_OP_PUSH_CONSTANT_INT, 2);
+    emit(&builders[1], SS_OP_MULTIPLY, 0);
+    emit(&builders[1], SS_OP_POP_INT_LOCAL, 1);
+    line(&builders[1], 21);
+    emit(&builders[1], SS_OP_PUSH_INT_LOCAL, 1);
+    emit(&builders[1], SS_OP_RETURN, 0);
+
+    build_init(&builders[0], "[proc,caller]", -1);
+    builders[0].script.int_local_count = 2;
+    line(&builders[0], 10);
+    emit(&builders[0], SS_OP_PUSH_CONSTANT_INT, 5);
+    emit(&builders[0], SS_OP_POP_INT_LOCAL, 0);
+    line(&builders[0], 11);
+    emit(&builders[0], SS_OP_PUSH_INT_LOCAL, 0);
+    emit(&builders[0], SS_OP_GOSUB_WITH_PARAMS, 1);
+    emit(&builders[0], SS_OP_POP_INT_LOCAL, 1);
+    line(&builders[0], 12);
+    emit(&builders[0], SS_OP_PUSH_INT_LOCAL, 1);
+    emit(&builders[0], SS_OP_PUSH_CONSTANT_INT, 1);
+    emit(&builders[0], SS_OP_ADD, 0);
+    emit(&builders[0], SS_OP_POP_INT_LOCAL, 0);
+    line(&builders[0], 13);
+    emit(&builders[0], SS_OP_PUSH_INT_LOCAL, 0);
+    emit(&builders[0], SS_OP_RETURN, 0);
+}
+
+static int32_t
+halted_line(struct SSVM_State* state)
+{
+    return SSVM_ScriptLineNumber(state->script, state->pc + 1);
+}
+
+static void
+test_debug_breakpoint(void)
+{
+    struct Builder builders[2];
+    struct Fixture fixture;
+    struct SSVM_Debug debug;
+    struct SSVM_State* state;
+    enum SSVM_Exec status;
+    int32_t lines[1] = { 12 };
+    uint16_t ids[1] = { 7 };
+    int32_t landed[1] = { -1 };
+    int32_t opcount;
+
+    printf("debugger: line breakpoint\n");
+
+    build_debug_pair(builders);
+    if( !fixture_open(&fixture, builders, 2) )
+        return;
+    SSVM_DebugInit(&debug);
+    fixture.env.debug = &debug;
+
+    CHECK_EQ(SSVM_DebugSetLineBreakpoints(&debug, SSVM_ProviderGet(&fixture.provider, 0), lines,
+                                          ids, 1, landed),
+             1, "the breakpoint landed");
+    CHECK_EQ(landed[0], 12, "on the line asked for");
+
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED, "the script halts at the breakpoint");
+    CHECK_EQ(state->dbg.halt_reason, SSVM_HALT_BREAKPOINT, "and says why");
+    CHECK_EQ(state->dbg.breakpoint, 7, "naming the breakpoint");
+    CHECK_EQ(halted_line(state), 12, "before line 12 runs");
+    CHECK_EQ(state->int_locals[1], 10, "with line 11's result in $b");
+    CHECK_EQ(state->int_locals[0], 5, "and line 12 not yet run ($a still 5)");
+
+    /* What a debugger's setVariable does: write the local, then continue. */
+    state->int_locals[1] = 100;
+    opcount = state->opcount;
+    SSVM_DebugResume(&debug, state);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_FINISHED, "continue runs it to the end");
+    CHECK_EQ(state->int_stack[state->isp - 1], 101, "and an edited local is what it read");
+    CHECK(state->opcount > opcount, "the budget carried on from the halt");
+
+    SSVM_StateRelease(state);
+
+    /* A breakpoint on a line with no code slides to the next line that has
+     * some; past the last line it does not land at all. */
+    lines[0] = 14;
+    CHECK_EQ(SSVM_DebugSetLineBreakpoints(&debug, SSVM_ProviderGet(&fixture.provider, 0), lines,
+                                          ids, 1, landed),
+             0, "a line past the end lands nowhere");
+    CHECK_EQ(landed[0], 0, "and reports line 0");
+    CHECK_EQ(debug.breakpoints.armed_pcs, 0, "replacing a script's set dropped the old one");
+
+    fixture.env.debug = NULL;
+    SSVM_DebugFree(&debug);
+    fixture_close(&fixture);
+}
+
+static void
+test_debug_stepping(void)
+{
+    struct Builder builders[2];
+    struct Fixture fixture;
+    struct SSVM_Debug debug;
+    struct SSVM_State* state;
+    enum SSVM_Exec status;
+
+    printf("debugger: entry, step in / over / out\n");
+
+    build_debug_pair(builders);
+    if( !fixture_open(&fixture, builders, 2) )
+        return;
+    SSVM_DebugInit(&debug);
+    fixture.env.debug = &debug;
+
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_ENTRY);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED, "stop-on-entry halts");
+    CHECK_EQ(state->dbg.halt_reason, SSVM_HALT_ENTRY, "as an entry stop");
+    CHECK_EQ(halted_line(state), 10, "before the first line");
+    CHECK_EQ(debug.steppers, 0, "the entry stop is spent");
+
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED && halted_line(state) == 11, "step over: line 11");
+
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_IN);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED, "step in halts");
+    CHECK_EQ(state->fp, 1, "inside the gosub");
+    CHECK_EQ(halted_line(state), 20, "on the callee's first line");
+    CHECK_EQ(state->int_locals[0], 5, "with its argument bound");
+
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OUT);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED, "step out halts");
+    CHECK_EQ(state->fp, 0, "back in the caller");
+    CHECK_EQ(halted_line(state), 12, "at the next statement after the call");
+    CHECK_EQ(state->int_locals[1], 10, "with the call's result stored");
+
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED && halted_line(state) == 13, "step over: line 13");
+
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_FINISHED, "stepping off the last line finishes the script");
+    CHECK_EQ(state->int_stack[state->isp - 1], 11, "with the undisturbed answer");
+    SSVM_StateRelease(state);
+    CHECK_EQ(debug.steppers, 0, "releasing a state mid-step leaves no stepper behind");
+
+    /* Step over a call from the line that makes it: the callee runs whole. */
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_ENTRY);
+    SSVM_Execute(state);
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    SSVM_Execute(state);
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED && state->fp == 0 && halted_line(state) == 12,
+          "step over a gosub line does not stop inside the callee");
+
+    /* A step still pending when the state is released must not leave the
+     * debugger counting a stepper that no longer exists. */
+    SSVM_DebugResume(&debug, state);
+    SSVM_DebugStep(&debug, state, SSVM_STEP_OVER);
+    SSVM_StateRelease(state);
+    CHECK_EQ(debug.steppers, 0, "a released stepper is forgotten");
+
+    fixture.env.debug = NULL;
+    SSVM_DebugFree(&debug);
+    fixture_close(&fixture);
+}
+
+static void
+test_debug_unhaltable(void)
+{
+    struct Builder builders[2];
+    struct Fixture fixture;
+    struct SSVM_Debug debug;
+    struct SSVM_State* state;
+    enum SSVM_Exec status;
+    int32_t lines[1] = { 20 };
+    uint16_t ids[1] = { 3 };
+    int32_t landed[1];
+
+    printf("debugger: a state the host cannot hold\n");
+
+    build_debug_pair(builders);
+    if( !fixture_open(&fixture, builders, 2) )
+        return;
+    SSVM_DebugInit(&debug);
+    fixture.env.debug = &debug;
+    SSVM_DebugSetLineBreakpoints(&debug, SSVM_ProviderGet(&fixture.provider, 1), lines, ids, 1,
+                                 landed);
+
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    state->dbg.unhaltable = 1;
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_FINISHED, "an unhaltable state runs through a breakpoint");
+    CHECK_EQ(state->int_stack[state->isp - 1], 11, "and answers as if no debugger were there");
+    CHECK_EQ(debug.unhaltable_hits, 1, "the hit is counted for the host to report");
+    CHECK_EQ(debug.last_unhaltable_breakpoint, 3, "naming the breakpoint");
+    SSVM_StateRelease(state);
+
+    /* The same breakpoint through a haltable state stops inside the gosub. */
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED && state->fp == 1, "a breakpoint in a proc halts its caller");
+    SSVM_StateRelease(state);
+
+    fixture.env.debug = NULL;
+    SSVM_DebugFree(&debug);
+    fixture_close(&fixture);
+}
+
 int
 main(void)
 {
@@ -1000,6 +1252,9 @@ main(void)
     test_suspend_resume();
     test_unknown_command();
     test_random_is_java_compatible();
+    test_debug_breakpoint();
+    test_debug_stepping();
+    test_debug_unhaltable();
 
     if( g_fail )
     {

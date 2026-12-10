@@ -24,6 +24,7 @@
  */
 
 #include "ss_meta.h"
+#include "ssvm_debug.h"
 #include "ssvm_provider.h"
 #include "ssvm_strpool.h"
 
@@ -84,6 +85,9 @@ enum SSVM_Exec
     SSVM_WORLD_SUSPENDED = 6,
     /** Waiting for a player-name dialog reply. */
     SSVM_NAMEDIALOG = 7,
+    /** Held by the script debugger before the instruction at pc + 1 (see
+     *  ssvm_debug.h). Not a reference status: no content can produce it. */
+    SSVM_DEBUG_HALTED = 8,
 };
 
 /** Active-entity slots. Index with SSVM_PRIMARY / SSVM_SECONDARY. */
@@ -152,6 +156,10 @@ struct SSVM_Env
     /** Opcodes already reported by the loud stub, so a script in a tick loop
      *  says it once rather than every 600 ms. */
     uint8_t* reported;
+
+    /** The attached script debugger, or NULL. Owned by the host; the VM only
+     *  asks it SSVM_DebugCheck before each instruction (ssvm_debug.h). */
+    struct SSVM_Debug* debug;
 };
 
 void
@@ -263,6 +271,9 @@ struct SSVM_State
     size_t locals_used;
 
     struct SSVM_Error err;
+
+    /** Script-debugger bookkeeping (ssvm_debug.h). Zeroed with the state. */
+    struct SSVM_DebugState dbg;
 
     /**
      * Host bookkeeping the VM stores and never reads.

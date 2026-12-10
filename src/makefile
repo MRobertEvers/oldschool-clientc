@@ -1329,7 +1329,7 @@ endif
 # with "no such file or directory: build/ssvm.o" for things it never compiled.
 SS_SRCS = serverscript/ss_meta.c serverscript/ssvm_script.c \
 	serverscript/ssvm_provider.c serverscript/ssvm_strpool.c serverscript/ssvm.c \
-	$(RSPROT_BUF_SRC)
+	serverscript/ssvm_debug.c $(RSPROT_BUF_SRC)
 
 # The wire layer (torirsserver/wire/, see torirs_server_wire.h): the
 # revision-independent core every OSRS revision shares, then each revision's
@@ -5392,7 +5392,7 @@ test-ss-roundtrip: $(OBJ_DIR) $(SS_SRCS) serverscript/test/ss_roundtrip_test.c
 # these cases cover the encoder and reader on the way past. No corpus needed.
 test-ss-vm: $(OBJ_DIR) $(SS_SRCS) serverscript/test/ss_vm_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_vm_test $(TORIMEM_SRCS) \
-		$(SS_SRCS) serverscript/test/ss_vm_test.c
+		$(SS_SRCS) serverscript/test/ss_vm_test.c -lm
 	./$(OBJ_DIR)/ss_vm_test
 
 # The trigger lookup order â exact type, then category, then the bare `_`, and
@@ -9295,6 +9295,15 @@ test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_MapInstanceTest
+
+# The script debugger's pure halves: the zone/instance/world halt registry and
+# the DAP JSON reader and writer (docs/SCRIPT_DEBUGGER.md). No world, no cache.
+.PHONY: test-torirsserver-debug
+test-torirsserver-debug: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/debug_test torirsserver/test/debug_test.c \
+		torirsserver/torirs_server_debug_halt.c torirsserver/torirs_server_debug_json.c \
+		torirsserver/torirs_server_zone_index.c
+	./$(OBJ_DIR)/debug_test
 
 # `split_init`: which markup a continuation row inherits. Links the splitter and
 # the string pool only -- the world and the VM are supplied as two stub seams in
