@@ -20,6 +20,8 @@
 
 struct ToriRSServer;
 struct ToriRSServerDebug;
+struct ToriRSServerNpc;
+struct ToriRSServerPlayer;
 struct SSVM_State;
 struct SSVM_Provider;
 
@@ -35,6 +37,36 @@ struct SSVM_Provider;
 #define TORIRSSERVER_DEBUG_HIDDEN(srv, x, z, level)                                        \
     ((srv)->debug_halt && (srv)->debug_halt->any && !(srv)->debug_halt->driving &&         \
      ToriRSServer_DebugHaltIs((srv)->debug_halt, (x), (z), (level)))
+
+/*
+ * Clocks in a halted zone (docs/SCRIPT_DEBUGGER.md §4.4).
+ *
+ * Most of the world's waits are absolute deadlines ("swing again at tick
+ * 1203"). A zone halted for 300 ticks would otherwise wake with every one of
+ * them overdue: every timer firing on the first tick back, every drop gone,
+ * every npc swinging at once. So each tick a thing is held, the tick calls
+ * one of these on it, and each deadline still ahead of it (>= now) moves one
+ * tick later. A deadline already behind is a sentinel or spent, and is left.
+ *
+ * Countdowns (queues, `frozen_ticks`, loc reverts) need nothing: the phase
+ * that would have counted them down did not run.
+ */
+void
+ToriRSServer_DebugFreezeClock(
+    const struct ToriRSServer* srv,
+    int* deadline);
+
+/** Every pending deadline on one npc the tick skipped. */
+void
+ToriRSServer_DebugFreezeNpc(
+    const struct ToriRSServer* srv,
+    struct ToriRSServerNpc* npc);
+
+/** Every pending deadline on one player the tick skipped, timers included. */
+void
+ToriRSServer_DebugFreezePlayer(
+    const struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player);
 
 /**
  * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.

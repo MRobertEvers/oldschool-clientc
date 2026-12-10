@@ -4691,12 +4691,17 @@ ToriRSServer_CombatRespawnTick(struct ToriRSServer* srv)
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
 
-        if( npc->active || !npc->def || npc->respawn_tick < 0 ||
-            srv->tick < npc->respawn_tick )
+        if( npc->active || !npc->def || npc->respawn_tick < 0 )
             continue;
-        /* Nothing appears in a zone the script debugger halted: the respawn
-         * is due, and happens on the first tick after the zone resumes. */
+        /* Nothing appears in a zone the script debugger halted, and the wait
+         * does not run down there either: a respawn 20 ticks off when the
+         * zone stopped is 20 ticks off when it resumes. */
         if( TORIRSSERVER_DEBUG_HALTED(srv, npc->spawn_x, npc->spawn_z, npc->spawn_level) )
+        {
+            ToriRSServer_DebugFreezeClock(srv, &npc->respawn_tick);
+            continue;
+        }
+        if( srv->tick < npc->respawn_tick )
             continue;
 
         npc->generation = (uint16_t)(npc->generation + 1u);

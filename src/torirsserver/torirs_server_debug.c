@@ -3389,3 +3389,58 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv)
     free(dbg->outbuf);
     free(dbg);
 }
+
+/* ------------------------------------------------------------------ */
+/* Clocks in a halted zone                                             */
+/* ------------------------------------------------------------------ */
+
+void
+ToriRSServer_DebugFreezeClock(
+    const struct ToriRSServer* srv,
+    int* deadline)
+{
+    assert(srv);
+    assert(deadline);
+    if( *deadline >= srv->tick )
+        (*deadline)++;
+}
+
+void
+ToriRSServer_DebugFreezeNpc(
+    const struct ToriRSServer* srv,
+    struct ToriRSServerNpc* npc)
+{
+    assert(npc);
+    ToriRSServer_DebugFreezeClock(srv, &npc->delayed_until);
+    ToriRSServer_DebugFreezeClock(srv, &npc->despawn_tick);
+    ToriRSServer_DebugFreezeClock(srv, &npc->attack_clock);
+    ToriRSServer_DebugFreezeClock(srv, &npc->next_roam_tick);
+    ToriRSServer_DebugFreezeClock(srv, &npc->poison_clock);
+    ToriRSServer_DebugFreezeClock(srv, &npc->death_tick);
+}
+
+void
+ToriRSServer_DebugFreezePlayer(
+    const struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    assert(player);
+    ToriRSServer_DebugFreezeClock(srv, &player->delayed_until);
+    ToriRSServer_DebugFreezeClock(srv, &player->run_block_until);
+    ToriRSServer_DebugFreezeClock(srv, &player->remote_view_until);
+    {
+        int until = (int)player->prevent_logout_until;
+
+        ToriRSServer_DebugFreezeClock(srv, &until);
+        player->prevent_logout_until = until;
+    }
+    /* A timer fires at clock + interval; `gettimer` reads the clock, so it
+     * moves as the deadline does. */
+    for( int i = 0; i < TORIRSSERVER_TIMER_MAX; i++ )
+    {
+        struct ToriRSServerTimer* timer = &player->timers[i];
+
+        if( timer->active && timer->clock + timer->interval >= srv->tick )
+            timer->clock++;
+    }
+}

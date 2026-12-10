@@ -793,6 +793,49 @@ main(
     CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 1234, 2345, 2), "the world runs again");
     CHECK(thread_listed(t2), "a held script outlives a world resume");
 
+    printf("clocks in a halted zone wait\n");
+    {
+        struct ToriRSServerNpc npc;
+        struct ToriRSServerPlayer* player = calloc(1, sizeof(*player));
+        int saved_tick = srv.tick;
+
+        assert(player);
+        memset(&npc, 0, sizeof(npc));
+        srv.tick = 100;
+        npc.delayed_until = 103;   /* ahead: waits */
+        npc.attack_clock = 100;    /* due this tick, which it did not get */
+        npc.despawn_tick = -1;     /* none */
+        npc.next_roam_tick = 90;   /* spent */
+        npc.death_tick = -1;
+        npc.poison_clock = 0;
+        ToriRSServer_DebugFreezeNpc(&srv, &npc);
+        CHECK(npc.delayed_until == 104, "a deadline ahead moves a tick later");
+        CHECK(npc.attack_clock == 101, "a deadline due this tick moves too");
+        CHECK(npc.despawn_tick == -1 && npc.death_tick == -1 && npc.poison_clock == 0,
+              "sentinels stay");
+        CHECK(npc.next_roam_tick == 90, "a spent deadline stays");
+
+        player->timers[0].active = 1;
+        player->timers[0].interval = 10;
+        player->timers[0].clock = 95;  /* fires at 105 */
+        player->timers[1].active = 1;
+        player->timers[1].interval = 5;
+        player->timers[1].clock = 80;  /* overdue already: leave it */
+        player->delayed_until = 0;
+        player->prevent_logout_until = 116;
+        for( int i = 0; i < 30; i++ )
+        {
+            ToriRSServer_DebugFreezePlayer(&srv, player);
+            srv.tick++;
+        }
+        CHECK(player->timers[0].clock == 125, "a timer 5 ticks off is 5 ticks off after a 30 tick halt");
+        CHECK(player->timers[1].clock == 80, "an overdue timer is not pushed back");
+        CHECK(player->prevent_logout_until == 146, "the logout guard waits as well");
+        CHECK(player->delayed_until == 0, "no delay stays no delay");
+        free(player);
+        srv.tick = saved_tick;
+    }
+
     printf("disconnect releases everything\n");
     CHECK(call("disconnect", NULL), "disconnect");
     for( int i = 0; i < 10; i++ )

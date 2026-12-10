@@ -7023,6 +7023,16 @@ ground_tick(struct ToriRSServer* srv)
     {
         struct ToriRSServerGroundObj* obj = &srv->ground[i];
 
+        /* Halted by the script debugger: a drop's clocks wait, so it neither
+         * turns public nor vanishes while the zone is stopped. */
+        if( (obj->active || obj->respawn_tick >= 0) &&
+            TORIRSSERVER_DEBUG_HALTED(srv, obj->x, obj->z, obj->level) )
+        {
+            ToriRSServer_DebugFreezeClock(srv, &obj->respawn_tick);
+            ToriRSServer_DebugFreezeClock(srv, &obj->public_tick);
+            ToriRSServer_DebugFreezeClock(srv, &obj->despawn_tick);
+            continue;
+        }
         if( !obj->active )
         {
             /* A taken spawn comes back where it was. */
@@ -19756,7 +19766,10 @@ phase_npcs(struct ToriRSServer* srv)
          * an npc that took no turn. */
         if( TORIRSSERVER_DEBUG_HALTED(srv, srv->npcs[slot].x, srv->npcs[slot].z,
                                       srv->npcs[slot].level) )
+        {
+            ToriRSServer_DebugFreezeNpc(srv, &srv->npcs[slot]);
             continue;
+        }
         /* Resume before anything else: a delayed npc is busy, and starting a
          * second script on it would interleave two sets of writes.
          *
@@ -20364,7 +20377,10 @@ phase_players(struct ToriRSServer* srv)
          * swing. Its client is still sent every frame (phase_clients_out),
          * which with nothing changing reads as standing idle. */
         if( TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level) )
+        {
+            ToriRSServer_DebugFreezePlayer(srv, player);
             continue;
+        }
         phase_player(player);
     }
 }
@@ -20980,6 +20996,11 @@ ToriRSServer_WorldLocReverts(struct ToriRSServer* srv)
 
         if( !entry->active )
             continue;
+        /* In a zone the script debugger halted the countdown waits with
+         * everything else there: a stump stays a stump, an arrow stays in
+         * the air. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, entry->x, entry->z, entry->level) )
+            continue;
         if( --entry->delay > 0 )
             continue;
         entry->active = 0;
@@ -21270,6 +21291,11 @@ ToriRSServer_WorldObjDelayed(struct ToriRSServer* srv)
         struct ToriRSServerObjDelayed* entry = &srv->obj_delayed[i];
 
         if( !entry->active )
+            continue;
+        /* In a zone the script debugger halted the countdown waits with
+         * everything else there: a stump stays a stump, an arrow stays in
+         * the air. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, entry->x, entry->z, entry->level) )
             continue;
         if( --entry->delay > 0 )
             continue;
