@@ -41,13 +41,25 @@
  *
  * The `k` vocabulary (one per field the page edits):
  *   stat.<id>.level   <1..99>          stat.<id>.xp   <0..200000000>
- *   item.<inv|worn|bank|container.<inv id>>.<slot>   "<obj> <count>" | ""
- *   clear.<inv|worn|bank|container.<inv id>>
- *   varp.<id>         <value> (0 removes the line)
+ *   item.<inv|worn|bank|container.<inv>>.<slot>   "<obj> <count>" | ""
+ *   clear.<inv|worn|bank|container.<inv>>
+ *   varp.<varp>       <value> (0 removes the line)
  *   pos               "<x> <z> <level>"
+ *
+ * A save names its objs, invs and varps (torirs_server_save.h: "Records are
+ * saved by NAME"), and a save written before that holds their ids. This
+ * half has no content to turn one into the other, so <obj>, <inv> and
+ * <varp> are the save's own TOKEN, a name or a number, passed through both
+ * ways: the state carries them as strings, the page resolves them with its
+ * art indexes (objs.json, varps.json, invs.json) and sends names back. A
+ * token is letters, digits and underscores (pe_token).
  */
 
 #include "website_ctl.h"
+
+#include <assert.h>
+#include <ctype.h>
+#include <string.h>
 #include "accountserver/account_client.h"
 #include "torirsmaped/torirs_maped_acctsave.h"
 
@@ -63,6 +75,23 @@
 #define PE_STATS 25
 #define PE_SLOT_MAX 4096
 #define PE_LOGOUT_WAIT_MS 8000
+/* A save token: a content name (the longest is 68) or a legacy id. */
+#define PE_TOKEN_MAX 128
+
+/* A save token the vocabulary accepts: [A-Za-z0-9_]+. */
+static int
+pe_token(char const* text)
+{
+    assert(text);
+    if( !text[0] || strlen(text) >= PE_TOKEN_MAX )
+        return 0;
+    for( char const* c = text; *c; c++ )
+    {
+        if( !isalnum((unsigned char)*c) && *c != '_' )
+            return 0;
+    }
+    return 1;
+}
 
 /* A value for an attribute or a script block: quotes, backslashes, control
  * bytes and `<` escaped, so `</script>` can never close the block. */
@@ -99,7 +128,8 @@ pe_snapshot_path(
     snprintf(out, cap, "%s/snapshots/%s.ini", ToriRSServer_SaveDir(), key);
 }
 
-/* `[section]`'s `<slot> = <obj> <count>` lines as `[[slot,obj,count],...]`. */
+/* `[section]`'s `<slot> = <obj> <count>` lines as `[[slot,"obj",count],...]`,
+ * the obj as the save's token. */
 static void
 pe_items_json(
     struct SiteBuf* b,
@@ -107,18 +137,21 @@ pe_items_json(
     char const* section)
 {
     char k[64];
-    char v[128];
+    char v[256];
 
     buf_puts(b, "[");
     for( int i = 0, first = 1; ToriRSMapEd_AcctSaveNth(save, section, i, k, sizeof(k), v, sizeof(v));
          i++ )
     {
-        int obj = -1;
+        char obj[PE_TOKEN_MAX];
         int count = 0;
 
-        if( sscanf(v, "%d %d", &obj, &count) != 2 || obj < 0 || count <= 0 )
+        /* A placeholder is an obj at 0 and is not an item to edit. */
+        if( sscanf(v, "%127s %d", obj, &count) != 2 || !pe_token(obj) || count <= 0 )
             continue;
-        buf_printf(b, "%s[%d,%d,%d]", first ? "" : ",", atoi(k), obj, count);
+        buf_printf(b, "%s[%d,", first ? "" : ",", atoi(k));
+        buf_json(b, obj);
+        buf_printf(b, ",%d]", count);
         first = 0;
     }
     buf_puts(b, "]");
@@ -139,6 +172,7 @@ pe_state_json(
 {
     char v[256];
     char k[64];
+    char varp[PE_TOKEN_MAX];
     char owner[64] = "";
     int boosted[PE_STATS];
     long long xp_tenths[PE_STATS];
@@ -216,13 +250,15 @@ pe_state_json(
     for( int i = 0, first = 1; i < save->count; i++ )
     {
         char const* line = save->lines[i];
-        char section[64];
-        int inv;
+        char section[PE_TOKEN_MAX + 16];
+        char inv[PE_TOKEN_MAX];
 
-        if( sscanf(line, "[container.%d]", &inv) != 1 )
+        if( sscanf(line, "[container.%127[A-Za-z0-9_]]", inv) != 1 )
             continue;
-        snprintf(section, sizeof(section), "container.%d", inv);
-        buf_printf(b, "%s{\"inv\":%d,\"items\":", first ? "" : ",", inv);
+        snprintf(section, sizeof(section), "container.%s", inv);
+        buf_printf(b, "%s{\"inv\":", first ? "" : ",");
+        buf_json(b, inv);
+        buf_puts(b, ",\"items\":");
         pe_items_json(b, save, section);
         buf_puts(b, "}");
         first = 0;
@@ -230,10 +266,15 @@ pe_state_json(
     buf_puts(b, "]");
 
     buf_puts(b, ",\"varps\":[");
-    for( int i = 0, first = 1; ToriRSMapEd_AcctSaveNth(save, "varps", i, k, sizeof(k), v, sizeof(v));
+    for( int i = 0, first = 1; ToriRSMapEd_AcctSaveNth(save, "varps", i, varp, sizeof(varp), v,
+                                                       sizeof(v));
          i++ )
     {
-        buf_printf(b, "%s[%d,%d]", first ? "" : ",", atoi(k), atoi(v));
+        if( !pe_token(varp) )
+            continue;
+        buf_puts(b, first ? "[" : ",[");
+        buf_json(b, varp);
+        buf_printf(b, ",%d]", atoi(v));
         first = 0;
     }
     buf_puts(b, "]}");
@@ -365,7 +406,7 @@ pe_reply(
     pe_json_send(&b, res, 200);
 }
 
-/* An item section the vocabulary names: inv, worn, bank, container.<n>.
+/* An item section the vocabulary names: inv, worn, bank, container.<inv>.
  * Its var section and its slot limit into the outs; 0 when not one. */
 static int
 pe_section(
@@ -374,18 +415,15 @@ pe_section(
     size_t var_cap,
     int* out_slots)
 {
-    int inv;
-    char tail;
-
     if( strcmp(name, "inv") == 0 || strcmp(name, "worn") == 0 || strcmp(name, "bank") == 0 )
     {
         snprintf(out_var, var_cap, "%s_var", name);
         *out_slots = name[0] == 'i' ? 28 : name[0] == 'w' ? 14 : PE_SLOT_MAX;
         return 1;
     }
-    if( sscanf(name, "container.%d%c", &inv, &tail) == 1 && inv >= 0 )
+    if( strncmp(name, "container.", 10) == 0 && pe_token(name + 10) )
     {
-        snprintf(out_var, var_cap, "container_var.%d", inv);
+        snprintf(out_var, var_cap, "container_var.%s", name + 10);
         *out_slots = PE_SLOT_MAX;
         return 1;
     }
@@ -423,8 +461,8 @@ pe_apply_offline(
 {
     int stat;
     char field[16];
-    char section[64];
-    char var_section[64];
+    char section[PE_TOKEN_MAX + 16];
+    char var_section[PE_TOKEN_MAX + 16];
     char text[64];
     int slots;
     int slot;
@@ -461,7 +499,7 @@ pe_apply_offline(
     if( strncmp(k, "item.", 5) == 0 )
     {
         char const* dot = strrchr(k, '.');
-        int obj;
+        char obj[PE_TOKEN_MAX];
         long long count;
 
         if( dot == k + 4 || (size_t)(dot - (k + 5)) >= sizeof(section) )
@@ -480,15 +518,16 @@ pe_apply_offline(
             snprintf(what, what_cap, "%s slot %d emptied", section, slot);
             return NULL;
         }
-        if( sscanf(v, "%d %lld", &obj, &count) != 2 || obj < 0 || count < 1 || count > 2147483647LL )
-            return "An item is an obj id and a count of at least 1.";
+        if( sscanf(v, "%127s %lld", obj, &count) != 2 || !pe_token(obj) || count < 1 ||
+            count > 2147483647LL )
+            return "An item is an obj name (or id) and a count of at least 1.";
         {
-            char line[64];
+            char line[PE_TOKEN_MAX + 24];
 
-            snprintf(line, sizeof(line), "%d %lld", obj, count);
+            snprintf(line, sizeof(line), "%s %lld", obj, count);
             ToriRSMapEd_AcctSaveSet(save, section, text, line);
         }
-        snprintf(what, what_cap, "%s slot %d = obj %d x %lld", section, slot, obj, count);
+        snprintf(what, what_cap, "%s slot %d = %s x %lld", section, slot, obj, count);
         return NULL;
     }
     if( strncmp(k, "clear.", 6) == 0 )
@@ -508,22 +547,23 @@ pe_apply_offline(
     }
     if( strncmp(k, "varp.", 5) == 0 )
     {
-        int id = atoi(k + 5);
+        char const* varp = k + 5;
         long long value = atoll(v);
 
-        if( !isdigit((unsigned char)k[5]) || id < 0 || id > 65535 )
+        if( !pe_token(varp) )
             return "No such varp.";
         if( value < -2147483648LL || value > 2147483647LL )
             return "A varp holds a 32-bit number.";
-        snprintf(section, sizeof(section), "%d", id);
+        /* The save's own line, whether it says the name or (written before
+         * names) the id: the page sends back the token the state showed. */
         if( value == 0 )
-            ToriRSMapEd_AcctSaveRemove(save, "varps", section);
+            ToriRSMapEd_AcctSaveRemove(save, "varps", varp);
         else
         {
             snprintf(text, sizeof(text), "%lld", value);
-            ToriRSMapEd_AcctSaveSet(save, "varps", section, text);
+            ToriRSMapEd_AcctSaveSet(save, "varps", varp, text);
         }
-        snprintf(what, what_cap, "varp %d = %lld", id, value);
+        snprintf(what, what_cap, "varp %s = %lld", varp, value);
         return NULL;
     }
     if( strcmp(k, "pos") == 0 )
@@ -560,7 +600,7 @@ pe_online_cheats(
     int stat;
     char field[16];
     int slot;
-    int obj;
+    char obj[PE_TOKEN_MAX];
     int count;
 
     *why = NULL;
@@ -577,25 +617,29 @@ pe_online_cheats(
     }
     if( strncmp(k, "varp.", 5) == 0 )
     {
-        /* null-sentinel: the form named no varp */
-        if( !varp_name || !varp_name[0] )
+        /* The form's name, else the token when it is one (not an id). */
+        char const* name = varp_name && varp_name[0] ? varp_name : k + 5;
+
+        if( !pe_token(name) || isdigit((unsigned char)name[0]) )
         {
             *why = "Online, a varp is set by its name, and this one has none: log the player "
                    "out to set it.";
             return 0;
         }
-        snprintf(lines[0], 128, "setvar %s %d", varp_name, atoi(v));
+        snprintf(lines[0], 128, "setvar %s %d", name, atoi(v));
         return 1;
     }
-    if( sscanf(k, "item.inv.%d", &slot) == 1 && v[0] && sscanf(v, "%d %d", &obj, &count) == 2 )
+    if( sscanf(k, "item.inv.%d", &slot) == 1 && v[0] && sscanf(v, "%127s %d", obj, &count) == 2 &&
+        pe_token(obj) )
     {
-        snprintf(lines[0], 128, "item %d %d", obj, count);
+        snprintf(lines[0], 128, "item %.100s %d", obj, count);
         return 1;
     }
-    if( sscanf(k, "item.worn.%d", &slot) == 1 && v[0] && sscanf(v, "%d %d", &obj, &count) == 2 )
+    if( sscanf(k, "item.worn.%d", &slot) == 1 && v[0] && sscanf(v, "%127s %d", obj, &count) == 2 &&
+        pe_token(obj) )
     {
-        snprintf(lines[0], 128, "item %d %d", obj, count);
-        snprintf(lines[1], 128, "wield %d", obj);
+        snprintf(lines[0], 128, "item %.100s %d", obj, count);
+        snprintf(lines[1], 128, "wield %.100s", obj);
         return 2;
     }
     if( strcmp(k, "clear.inv") == 0 )
@@ -616,8 +660,8 @@ pe_handle_set(
     struct HttpRequest const* req,
     struct HttpResponse* res)
 {
-    char k[96] = "";
-    char v[128] = "";
+    char k[192] = "";
+    char v[192] = "";
     char n[96] = "";
     char what[256] = "";
     char message[1200];

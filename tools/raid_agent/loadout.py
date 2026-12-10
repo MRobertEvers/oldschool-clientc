@@ -138,14 +138,22 @@ end
             f.write("[player]\n" + "".join(base.get("player", [])))
             # the kit's varps (quests done, spec energy, settings) under the base
             # account's two (the tutorial and the character creator finished)
-            merged, order = {}, []
+            # A save keys a varp by NAME (`varp281_tutorial = 1000`) and one
+            # from before names by id (`281 = 1000`): one varp either way,
+            # written once, under its name when either side has it.
+            merged, token, order = {}, {}, []
             for line in snapped.get("varps", []) + base.get("varps", []):
-                m = re.match(r"^(\d+)\s*=\s*(-?\d+)", line)
+                m = re.match(r"^(\w+)\s*=\s*(-?\d+)", line)
                 if m:
-                    if m.group(1) not in merged:
-                        order.append(m.group(1))
-                    merged[m.group(1)] = m.group(2)
-            f.write("[varps]\n" + "".join("%s = %s\n" % (k, merged[k]) for k in order) + "\n")
+                    named = re.match(r"^varp(\d+)_", m.group(1))
+                    key = m.group(1) if m.group(1).isdigit() else named.group(1) if named else m.group(1)
+                    if key not in merged:
+                        order.append(key)
+                        token[key] = m.group(1)
+                    elif token[key].isdigit():
+                        token[key] = m.group(1)
+                    merged[key] = m.group(2)
+            f.write("[varps]\n" + "".join("%s = %s\n" % (token[k], merged[k]) for k in order) + "\n")
             for name in KEEP:
                 if name in snapped:
                     f.write("[%s]\n" % name + "".join(snapped[name]))

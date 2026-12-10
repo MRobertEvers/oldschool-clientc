@@ -1000,6 +1000,27 @@ struct ImportFields
     int quest_points;
 };
 
+/* A save's `[varps]` key as the cache's varp id. Saves name varps
+ * (docs/PACK_REVCONFIG.md); a Jagex varp's name carries its id
+ * (`varp101_qp`), and an older save wrote the bare number. -1 for a name with
+ * neither, which is one of the server's own varps. */
+static int
+save_varp_id(char const* key)
+{
+    char const* digits = key;
+
+    if( strncmp(key, "varp", 4) == 0 )
+        digits = key + 4;
+    if( !isdigit((unsigned char)digits[0]) )
+        return -1;
+    for( char const* c = digits; *c; c++ )
+    {
+        if( !isdigit((unsigned char)*c) )
+            return *c == '_' && digits != key ? atoi(digits) : -1;
+    }
+    return digits == key ? atoi(digits) : -1;
+}
+
 static void
 import_field(
     char const* section,
@@ -1023,7 +1044,7 @@ import_field(
         if( stat >= 0 && stat < TORIRSSERVER_HISCORESLOG_STATS && xp )
             f->xp_tenths[stat] = atoi(xp + 1);
     }
-    else if( strcmp(section, "varps") == 0 && atoi(key) == ACCOUNTS_VARP_QP )
+    else if( strcmp(section, "varps") == 0 && save_varp_id(key) == ACCOUNTS_VARP_QP )
         f->quest_points = atoi(value);
 }
 

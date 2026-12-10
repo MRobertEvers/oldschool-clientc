@@ -15,6 +15,7 @@
 #include "3rd/ini/ini.h"
 #include "content/content_register.h"
 
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +31,124 @@
  * a reader cannot detect on its own.
  */
 #define TORIRSSERVER_SAVE_VERSION 1
+
+/* ------------------------------------------------------------------ */
+/* Names                                                               */
+/* ------------------------------------------------------------------ */
+
+const char*
+ToriRSServer_SaveName(
+    enum ToriRSServerPackKind kind,
+    int id,
+    char* buf,
+    size_t buf_size)
+{
+    const char* name;
+
+    assert(buf);
+    assert(buf_size >= 16);
+    if( id < 0 )
+        return "null";
+    name = ToriRSServer_ContentSymbolName(kind, id);
+    if( name && name[0] )
+        return name;
+    snprintf(buf, buf_size, "%d", id);
+    return buf;
+}
+
+/* A key or section header the reader can hold: `prefix` bytes, then `name`.
+ * 3rd/ini stops at the first line over its bound and drops every line after
+ * it, so a save that wrote one would lose its [random], its varps, its bank
+ * at the next login. Checked at the write, where the name is. */
+#define SAVE_KEY_MAX sizeof(((struct INIElement*)0)->_keyval.name)
+#define SAVE_SECTION_MAX sizeof(((struct INIElement*)0)->_section.name)
+
+static void
+save_assert_fits(
+    const char* name,
+    size_t prefix,
+    size_t bound)
+{
+    assert(name);
+    assert(prefix + strlen(name) < bound);
+}
+
+/* A token that is all digits: a save written before names. */
+static int
+save_token_is_number(const char* token)
+{
+    if( !token[0] )
+        return 0;
+    for( const char* c = token; *c; c++ )
+    {
+        if( !isdigit((unsigned char)*c) )
+            return 0;
+    }
+    return 1;
+}
+
+/* `varp6402_bankpin_code` -> `bankpin_code`; NULL when the name carries no
+ * var kind-and-id prefix. */
+static const char*
+save_var_base(const char* name)
+{
+    const char* c;
+
+    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
+        return NULL;
+    c = name + 4;
+    if( !isdigit((unsigned char)*c) )
+        return NULL;
+    while( isdigit((unsigned char)*c) )
+        c++;
+    return *c == '_' && c[1] ? c + 1 : NULL;
+}
+
+int
+ToriRSServer_SaveId(
+    enum ToriRSServerPackKind kind,
+    const char* token)
+{
+    int id;
+
+    assert(token);
+    if( strcmp(token, "null") == 0 )
+        return TORIRSSERVER_SAVE_ID_NULL;
+    if( save_token_is_number(token) )
+        return atoi(token);
+    id = ToriRSServer_ContentSymbol(kind, token);
+    if( id >= 0 )
+        return id;
+    if( kind == TORIRSSERVER_PACK_VARP || kind == TORIRSSERVER_PACK_VARBIT )
+    {
+        /* Saved with the prefix, named without it now (or the reverse). */
+        const char* base = save_var_base(token);
+
+        if( base )
+        {
+            id = ToriRSServer_ContentSymbol(kind, base);
+            if( id < 0 )
+                id = ToriRSServer_ContentVarSymbol(kind, base);
+        }
+        else
+            id = ToriRSServer_ContentVarSymbol(kind, token);
+        if( id >= 0 )
+            return id;
+    }
+    return TORIRSSERVER_SAVE_ID_UNKNOWN;
+}
+
+/* A token a load could not place: said once per line, and the line dropped,
+ * never loaded into whatever record now holds an old id. */
+static void
+save_report_unknown(
+    const struct ToriRSServerPlayer* player,
+    const char* what,
+    const char* token)
+{
+    fprintf(stderr, "torirsserver: save %s: %s '%s' is not in this content; dropped\n",
+            player->account_name[0] ? player->account_name : "?", what, token);
+}
 
 /* ------------------------------------------------------------------ */
 /* Write                                                               */
@@ -133,6 +252,8 @@ write_items(
     const struct ToriRSServerItem* slots,
     int slot_count)
 {
+    char name[32];
+
     save_printf(file, "\n[%s]\n; <slot> = <obj> <count>\n", section);
     for( int slot = 0; slot < slot_count; slot++ )
     {
@@ -144,7 +265,10 @@ write_items(
          * next login. */
         if( slots[slot].count <= 0 && !save_is_placeholder(slots[slot].obj_id) )
             continue;
-        save_printf(file, "%d = %d %d\n", slot, slots[slot].obj_id, slots[slot].count);
+        save_printf(file, "%d = %s %d\n", slot,
+                    ToriRSServer_SaveName(TORIRSSERVER_PACK_OBJ, slots[slot].obj_id, name,
+                                          sizeof(name)),
+                    slots[slot].count);
     }
 }
 
@@ -156,6 +280,7 @@ write_item_vars(
     int slot_count)
 {
     int any = 0;
+    char name[32];
 
     for( int slot = 0; slot < slot_count; slot++ )
     {
@@ -170,8 +295,11 @@ write_item_vars(
                 save_printf(file, "\n[%s]\n; <slot> <key_obj> = <value>\n", section);
                 any = 1;
             }
-            save_printf(file, "%d %d = %d\n", slot, slots[slot].var_key[v],
-                    slots[slot].var_val[v]);
+            const char* key_name = ToriRSServer_SaveName(
+                TORIRSSERVER_PACK_OBJ, slots[slot].var_key[v], name, sizeof(name));
+
+            save_assert_fits(key_name, 8, SAVE_KEY_MAX); /* "<slot> " */
+            save_printf(file, "%d %s = %d\n", slot, key_name, slots[slot].var_val[v]);
         }
     }
 }
@@ -224,6 +352,8 @@ write_poh(
             poh->treasure_ready_minute, poh->boss_jars, poh->dummy_variants,
             poh->games_prize_coins, poh->style_unlocks);
 
+    char name[32];
+
     save_printf(file,
             "\n[poh_rooms]\n"
             "; <slot> = <room_dbrow> <x> <z> <level> <rotation> <door_mask>\n");
@@ -231,8 +361,9 @@ write_poh(
     {
         const struct ToriRSServerPohRoom* room = &poh->rooms[i];
 
-        save_printf(file, "%d = %d %d %d %d %d %d\n", i, room->dbrow, room->x,
-                room->z, room->level, room->rotation, room->door_mask);
+        save_printf(file, "%d = %s %d %d %d %d %d\n", i,
+                ToriRSServer_SaveName(TORIRSSERVER_PACK_DBROW, room->dbrow, name, sizeof(name)),
+                room->x, room->z, room->level, room->rotation, room->door_mask);
     }
 
     save_printf(file,
@@ -242,8 +373,10 @@ write_poh(
     {
         const struct ToriRSServerPohDecoration* decoration = &poh->decorations[i];
 
-        save_printf(file, "%d = %d %d %d %d %d\n", i, decoration->room,
-                decoration->hotspot, decoration->furniture_dbrow,
+        save_printf(file, "%d = %d %d %s %d %d\n", i, decoration->room,
+                decoration->hotspot,
+                ToriRSServer_SaveName(TORIRSSERVER_PACK_DBROW, decoration->furniture_dbrow, name,
+                                      sizeof(name)),
                 decoration->rotation, decoration->flags);
     }
 }
@@ -442,13 +575,18 @@ save_player_write(
     for( int i = 0; i < TORIRSSERVER_CONTAINER_MAX; i++ )
     {
         const struct ToriRSServerContainer* row = &player->containers[i];
-        char section[64];
+        char section[SAVE_SECTION_MAX];
+        char inv_name[32];
+        const char* inv;
 
         if( !row->used || !row->owns_items || !row->items || row->slots <= 0 )
             continue;
-        snprintf(section, sizeof(section), "container.%d", (int)row->inv_id);
+        inv = ToriRSServer_SaveName(TORIRSSERVER_PACK_INV, (int)row->inv_id, inv_name,
+                                    sizeof(inv_name));
+        save_assert_fits(inv, sizeof("container_var."), SAVE_SECTION_MAX);
+        snprintf(section, sizeof(section), "container.%s", inv);
         write_items(file, section, row->items, row->slots);
-        snprintf(section, sizeof(section), "container_var.%d", (int)row->inv_id);
+        snprintf(section, sizeof(section), "container_var.%s", inv);
         write_item_vars(file, section, row->items, row->slots);
     }
 
@@ -466,6 +604,7 @@ save_player_write(
     for( int varp = 0; varp < TORIRSSERVER_VARP_COUNT; varp++ )
     {
         const struct ToriRSServerVarpDef* def;
+        char name[32];
 
         /* At its default (`varp_defaults`, else 0) it needs no line: the load
          * puts the default back first. A 0 on a varp whose default is -1 is a
@@ -475,7 +614,13 @@ save_player_write(
         def = ToriRSServer_ContentVarp(varp);
         if( !checkpoint && (!def || !def->scope_perm) )
             continue;
-        save_printf(file, "%d = %d\n", varp, (int)ToriRSServer_Varp(player, varp));
+        {
+            const char* varp_name =
+                ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, name, sizeof(name));
+
+            save_assert_fits(varp_name, 0, SAVE_KEY_MAX);
+            save_printf(file, "%s = %d\n", varp_name, (int)ToriRSServer_Varp(player, varp));
+        }
     }
 
     write_poh(file, &player->poh);
@@ -633,6 +778,7 @@ checkpoint_restore_clock(
 
 static void
 load_item(
+    const struct ToriRSServerPlayer* player,
     struct ToriRSServerItem* slots,
     int slot_count,
     const char* key,
@@ -641,11 +787,15 @@ load_item(
     int slot = atoi(key);
     int obj_id = -1;
     int count = 0;
+    char obj[128];
 
     if( slot < 0 || slot >= slot_count )
         return;
-    if( sscanf(value, "%d %d", &obj_id, &count) != 2 )
+    if( sscanf(value, "%127s %d", obj, &count) != 2 )
         return;
+    obj_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
+    if( obj_id == TORIRSSERVER_SAVE_ID_UNKNOWN )
+        save_report_unknown(player, "obj", obj);
     if( obj_id < 0 )
         return;
     /* A placeholder is saved at its count of 0 (write_items). */
@@ -657,6 +807,7 @@ load_item(
 
 static void
 load_item_var(
+    const struct ToriRSServerPlayer* player,
     struct ToriRSServerItem* slots,
     int slot_count,
     const char* key,
@@ -665,13 +816,31 @@ load_item_var(
     int slot = -1;
     int key_obj = -1;
     int val = 0;
+    char obj[128];
 
-    if( sscanf(key, "%d %d", &slot, &key_obj) != 2 )
+    if( sscanf(key, "%d %127s", &slot, obj) != 2 )
         return;
+    key_obj = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
+    if( key_obj == TORIRSSERVER_SAVE_ID_UNKNOWN )
+        save_report_unknown(player, "obj", obj);
     if( slot < 0 || slot >= slot_count || key_obj < 0 )
         return;
     val = atoi(value);
     ToriRSServer_ItemSetVar(&slots[slot], key_obj, val);
+}
+
+/* A `[container.<inv>]` section's inv: its name, or the id an older save
+ * wrote. -1 (the section's rows are skipped) for one this content lacks. */
+static int
+save_section_inv(
+    const struct ToriRSServerPlayer* player,
+    const char* token)
+{
+    int inv = ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, token);
+
+    if( inv == TORIRSSERVER_SAVE_ID_UNKNOWN )
+        save_report_unknown(player, "inv", token);
+    return inv < 0 ? -1 : inv;
 }
 
 int
@@ -729,6 +898,7 @@ ToriRSServer_LoadPlayerFrom(
     int version = 0;
     int poh_version = 0;
     int checkpoint_clock = -1;
+    int read;
 
 
     assert(player);
@@ -759,7 +929,8 @@ ToriRSServer_LoadPlayerFrom(
     player->friendchat_saved_channel[0] = '\0';
 
     ini_reader_init(&reader);
-    while( ini_reader_next(&reader, (uint8_t*)data, (uint32_t)size, &element) == TORI_INI_ERR_OK )
+    while( (read = ini_reader_next(&reader, (uint8_t*)data, (uint32_t)size, &element)) ==
+           TORI_INI_ERR_OK )
     {
         const char* key;
         const char* value;
@@ -809,9 +980,10 @@ ToriRSServer_LoadPlayerFrom(
             else if( strncmp(element._section.name, "container_var.", 14) == 0 )
             {
                 section = SAVE_CONTAINER_VAR;
-                section_inv = atoi(element._section.name + 14);
-                section_row =
-                    ToriRSServer_ContainerResolve(player->world, player, (int32_t)section_inv);
+                section_inv = save_section_inv(player, element._section.name + 14);
+                section_row = section_inv < 0 ? NULL
+                                              : ToriRSServer_ContainerResolve(
+                                                    player->world, player, (int32_t)section_inv);
             }
             else if( strncmp(element._section.name, "container.", 10) == 0 )
             {
@@ -824,9 +996,10 @@ ToriRSServer_LoadPlayerFrom(
                  * the format has.
                  */
                 section = SAVE_CONTAINER;
-                section_inv = atoi(element._section.name + 10);
-                section_row =
-                    ToriRSServer_ContainerResolve(player->world, player, (int32_t)section_inv);
+                section_inv = save_section_inv(player, element._section.name + 10);
+                section_row = section_inv < 0 ? NULL
+                                              : ToriRSServer_ContainerResolve(
+                                                    player->world, player, (int32_t)section_inv);
             }
             else
                 section = SAVE_NONE; /* a section from a newer server */
@@ -1044,39 +1217,41 @@ ToriRSServer_LoadPlayerFrom(
         }
 
         case SAVE_INV:
-            load_item(player->inv, TORIRSSERVER_INV_SLOTS, key, value);
+            load_item(player, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
             break;
         case SAVE_WORN:
-            load_item(player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
+            load_item(player, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
             break;
         case SAVE_BANK:
             if( player->bank.slots && player->bank.size > 0 )
-                load_item(player->bank.slots, player->bank.size, key, value);
+                load_item(player, player->bank.slots, player->bank.size, key, value);
             break;
         case SAVE_INV_VAR:
-            load_item_var(player->inv, TORIRSSERVER_INV_SLOTS, key, value);
+            load_item_var(player, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
             break;
         case SAVE_WORN_VAR:
-            load_item_var(player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
+            load_item_var(player, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
             break;
         case SAVE_BANK_VAR:
             if( player->bank.slots && player->bank.size > 0 )
-                load_item_var(player->bank.slots, player->bank.size, key, value);
+                load_item_var(player, player->bank.slots, player->bank.size, key, value);
             break;
 
         case SAVE_CONTAINER:
             if( section_row && section_row->items )
-                load_item(section_row->items, section_row->slots, key, value);
+                load_item(player, section_row->items, section_row->slots, key, value);
             break;
         case SAVE_CONTAINER_VAR:
             if( section_row && section_row->items )
-                load_item_var(section_row->items, section_row->slots, key, value);
+                load_item_var(player, section_row->items, section_row->slots, key, value);
             break;
 
         case SAVE_VARPS:
         {
-            int varp = atoi(key);
+            int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, key);
 
+            if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
+                save_report_unknown(player, "varp", key);
             if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
                 ToriRSServer_VarpPut(player, varp, (int32_t)atoi(value));
             break;
@@ -1172,6 +1347,7 @@ ToriRSServer_LoadPlayerFrom(
         {
             int slot = atoi(key);
             int dbrow;
+            char row[128];
             int x;
             int z;
             int level;
@@ -1180,9 +1356,15 @@ ToriRSServer_LoadPlayerFrom(
 
             if( slot != player->poh.room_count )
                 break;
-            if( sscanf(value, "%d %d %d %d %d %d", &dbrow, &x, &z, &level,
+            if( sscanf(value, "%127s %d %d %d %d %d", row, &x, &z, &level,
                        &rotation, &door_mask) != 6 )
                 break;
+            dbrow = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, row);
+            if( dbrow == TORIRSSERVER_SAVE_ID_UNKNOWN )
+            {
+                save_report_unknown(player, "dbrow", row);
+                break;
+            }
             ToriRSServer_PohRoomAdd(&player->poh, dbrow, x, z, level, rotation, door_mask);
             break;
         }
@@ -1193,14 +1375,21 @@ ToriRSServer_LoadPlayerFrom(
             int room;
             int hotspot;
             int furniture;
+            char row[128];
             int rotation;
             int flags;
 
             if( slot != player->poh.decoration_count )
                 break;
-            if( sscanf(value, "%d %d %d %d %d", &room, &hotspot, &furniture,
+            if( sscanf(value, "%d %d %127s %d %d", &room, &hotspot, row,
                        &rotation, &flags) != 5 )
                 break;
+            furniture = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, row);
+            if( furniture == TORIRSSERVER_SAVE_ID_UNKNOWN )
+            {
+                save_report_unknown(player, "dbrow", row);
+                break;
+            }
             ToriRSServer_PohDecorationSet(
                 &player->poh, room, hotspot, furniture, rotation, flags);
             break;
@@ -1212,6 +1401,15 @@ ToriRSServer_LoadPlayerFrom(
         }
     }
 
+    /* The reader stops at a line it cannot hold (a key or section name over
+     * 3rd/ini's bound) and everything after it is lost to this load. The
+     * writer asserts every name fits (save_assert_key), so this is a save
+     * edited by hand or written by another tool -- said, not passed over. */
+    if( read != TORI_INI_ERR_NONE )
+        fprintf(stderr,
+                "torirsserver: %s stopped reading at byte %u (ini error %d): every line "
+                "after it was ignored\n",
+                path, (unsigned)reader.offset, read);
     if( version > TORIRSSERVER_SAVE_VERSION )
         fprintf(stderr,
                 "torirsserver: %s is version %d and this server writes %d — fields this "

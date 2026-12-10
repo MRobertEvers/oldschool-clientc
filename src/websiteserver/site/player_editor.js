@@ -32,6 +32,28 @@
   var VARP_NAME = {};       /* id -> name */
   var VARPS = [];           /* [[id, name], ...] */
   var INV_NAME = {};        /* inv id -> name */
+  var OBJ_ID = {}, VARP_ID = {}, INV_ID = {};   /* name -> id */
+
+  /* A save names its objs, invs and varps (a save from before names holds
+   * their ids), and the state passes the save's TOKEN through as a string.
+   * The page works in ids, resolved here from the art indexes; a token they
+   * do not know stays a string and shows as itself. Edits go back as names
+   * (objTok, varpTok, invTok), else as the token the save had. */
+  function resolve(t, byName) {
+    if (typeof t === 'number') return t;
+    if (/^\d+$/.test(t)) return +t;
+    return byName[t] !== undefined ? byName[t] : t;
+  }
+  function objTok(id) { var r = typeof id === 'number' ? BY[id] : null; return r && r[2] ? r[2] : String(id); }
+  function varpTok(id) { return typeof id === 'number' && VARP_NAME[id] ? VARP_NAME[id] : String(id); }
+  function invTok(id) { return typeof id === 'number' && INV_NAME[id] ? INV_NAME[id] : String(id); }
+  /* The state's tokens as ids, where the indexes know them. */
+  function normalize() {
+    function items(list) { list.forEach(function (it) { it[1] = resolve(it[1], OBJ_ID); }); }
+    items(S.inv); items(S.worn); items(S.bank);
+    S.containers.forEach(function (c) { c.inv = resolve(c.inv, INV_ID); items(c.items); });
+    S.varps.forEach(function (v) { v[0] = resolve(v[0], VARP_ID); });
+  }
   var tab = 'skills';
   try { tab = localStorage.getItem('pe.tab') || 'skills'; } catch (e) { }
 
@@ -129,7 +151,7 @@
       if (!r.ok) throw new Error('The site answered ' + r.status + '.');
       return r.json();
     }).then(function (res) {
-      if (res.state) S = res.state;
+      if (res.state) { S = res.state; normalize(); }
       if (res.message) toast(res.message, !res.ok);
       render();
       return res;
@@ -144,7 +166,7 @@
   /* Online edits are the game's cheats: these can, the rest wait for a logout. */
   function canOnline(k, v) {
     if (/^stat\.\d+\.level$/.test(k)) return true;
-    if (/^varp\.\d+$/.test(k)) return true;
+    if (/^varp\.\w+$/.test(k)) return true;
     if (/^item\.(inv|worn)\.\d+$/.test(k)) return v !== '';
     return k === 'clear.inv';
   }
@@ -176,7 +198,7 @@
   /* Pick an item for `section` slot `slot`. */
   function itemDialog(section, slot, current) {
     var sectionName = section === 'inv' ? 'Backpack' : section === 'worn' ? 'Equipment' :
-      section === 'bank' ? 'Bank' : invLabel(+section.split('.')[1]);
+      section === 'bank' ? 'Bank' : invLabel(resolve(section.slice(10), INV_ID));
     var wearpos = section === 'worn' ? slot : null;
     var key = 'item.' + section + '.' + slot;
     var chosen = current ? current[0] : null;
@@ -224,7 +246,7 @@
       if (chosen === null) return;
       var n = Math.max(1, parseInt(count.value, 10) || 1);
       closeDialog();
-      set(key, chosen + ' ' + n);
+      set(key, objTok(chosen) + ' ' + n);
     }
     q.addEventListener('input', results);
     q.addEventListener('keydown', function (e) {
@@ -319,7 +341,7 @@
   /* ---- the panels ---------------------------------------------------------- */
 
   function invLabel(inv) {
-    var n = INV_NAME[inv];
+    var n = typeof inv === 'number' ? INV_NAME[inv] : inv;
     return n ? n.replace(/_/g, ' ') : 'Container ' + inv;
   }
 
@@ -427,7 +449,8 @@
   function containersPanel() {
     if (!S.containers.length) return h('div', { class: 'pe-empty', text: 'No other containers in this save.' });
     return h('div', { class: 'stack' }, S.containers.map(function (c) {
-      return bankLike('container.' + c.inv, c.items, invLabel(c.inv) + '  (#' + c.inv + ')');
+      return bankLike('container.' + invTok(c.inv), c.items, invLabel(c.inv) +
+        (typeof c.inv === 'number' ? '  (#' + c.inv + ')' : ''));
     }));
   }
 
@@ -442,24 +465,29 @@
       var input = h('input', { type: 'number', value: value });
       var tr;
       var save = h('button', { class: 'btn quiet', text: isNew ? 'Add' : 'Save', onclick: function () {
-        set('varp.' + id, input.value, VARP_NAME[id] || '');
+        set('varp.' + varpTok(id), input.value, VARP_NAME[id] || '');
       } });
       input.addEventListener('input', function () { tr.classList.toggle('changed', String(input.value) !== String(value)); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') save.click(); });
-      tr = h('tr', null, [h('td', { class: 'id', text: String(id) }), h('td', { class: 'name', text: VARP_NAME[id] || '' }),
+      tr = h('tr', null, [h('td', { class: 'id', text: typeof id === 'number' ? String(id) : '?' }),
+        h('td', { class: 'name', text: VARP_NAME[id] || (typeof id === 'number' ? '' : id) }),
         h('td', null, [input]), h('td', { class: 'row-actions' }, [save, isNew ? null : h('button', {
           class: 'pe-x', title: 'Set to 0 (removes it from the save)', text: '×',
-          onclick: function () { set('varp.' + id, 0, VARP_NAME[id] || ''); } })])]);
-      if (S.online && !VARP_NAME[id]) { save.disabled = true; save.title = 'Online, a varp is set by its name, and this one has none.'; }
+          onclick: function () { set('varp.' + varpTok(id), 0, VARP_NAME[id] || ''); } })])]);
+      if (S.online && !VARP_NAME[id] && typeof id === 'number') { save.disabled = true; save.title = 'Online, a varp is set by its name, and this one has none.'; }
       return tr;
     }
     function draw() {
       body.textContent = '';
       var text = filter.value.trim().toLowerCase();
-      var ids = Object.keys(have).map(Number).sort(function (a, b) { return a - b; });
+      /* Ids in order, then the save's names this build's index does not know. */
+      var ids = Object.keys(have).map(function (k) { return /^\d+$/.test(k) ? +k : k; }).sort(function (a, b) {
+        var an = typeof a === 'number', bn = typeof b === 'number';
+        return an && bn ? a - b : an ? -1 : bn ? 1 : a < b ? -1 : a > b ? 1 : 0;
+      });
       var shown = 0;
       ids.forEach(function (id) {
-        var name = (VARP_NAME[id] || '').toLowerCase();
+        var name = (VARP_NAME[id] || (typeof id === 'number' ? '' : id)).toLowerCase();
         if (text && name.indexOf(text) < 0 && String(id).indexOf(text) !== 0) return;
         body.appendChild(row(id, have[id], false));
         shown++;
@@ -553,10 +581,11 @@
     if (all[0]) {
       OBJS = all[0].objs;
       GRIDINFO = all[0];
-      OBJS.forEach(function (r) { BY[r[0]] = r; });
+      OBJS.forEach(function (r) { BY[r[0]] = r; if (r[2]) OBJ_ID[r[2]] = r[0]; });
     } else toast('The item icons are not in this build, so items show as ids.', true);
-    if (all[1]) { VARPS = all[1].varps; VARPS.forEach(function (v) { VARP_NAME[v[0]] = v[1]; }); }
-    if (all[2]) all[2].invs.forEach(function (v) { INV_NAME[v[0]] = v[1]; });
+    if (all[1]) { VARPS = all[1].varps; VARPS.forEach(function (v) { VARP_NAME[v[0]] = v[1]; VARP_ID[v[1]] = v[0]; }); }
+    if (all[2]) all[2].invs.forEach(function (v) { INV_NAME[v[0]] = v[1]; INV_ID[v[1]] = v[0]; });
+    normalize();
     if (!open) render();
   });
 })();

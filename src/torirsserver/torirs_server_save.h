@@ -23,8 +23,16 @@
  * field `ToriRSServerVarpDef.scope_perm` has been carried and unread since the
  * config reader was written. Anything undeclared is server bookkeeping and is
  * deliberately not saved, which is the same default the transmit gate uses.
+ *
+ * **Records are saved by NAME, never by id** (docs/PACK_REVCONFIG.md, "Names,
+ * not ids, in saves"): a varp, an obj, an inv and a dbrow are written as the
+ * name the content's tables give them. An id the server assigned is free to
+ * move between builds; a name is what a character keeps. A save written before
+ * names (a number where the name goes) still loads, through the tables the
+ * server booted with, and the next write spells it by name.
  */
 
+#include "torirs_server_content.h"
 #include "torirs_server_savefile.h"
 
 #include <stddef.h>
@@ -111,5 +119,37 @@ ToriRSServer_LoadPlayerFrom(
     const uint8_t* data,
     long size,
     const char* path);
+
+/**
+ * How a save spells record `id` of `kind`: its name, `null` for a negative id,
+ * or -- for an id no table names -- the number, which loads back the old way.
+ * Returns `buf` or a table's own string; `buf` holds at least 16 bytes.
+ */
+const char*
+ToriRSServer_SaveName(
+    enum ToriRSServerPackKind kind,
+    int id,
+    char* buf,
+    size_t buf_size);
+
+/** What ToriRSServer_SaveId answers besides an id. */
+enum
+{
+    /** `null`: the save says "none". */
+    TORIRSSERVER_SAVE_ID_NULL = -1,
+    /** A name this content does not have: the caller drops the line. */
+    TORIRSSERVER_SAVE_ID_UNKNOWN = -2,
+};
+
+/**
+ * The id a save's token names: a name in `kind`'s table, or a number (a save
+ * written before names). A var name is also matched without its `varp<id>_`
+ * prefix, either way round, so a record keeps its value when the content
+ * renames it from `varp6402_bankpin_code` to `bankpin_code` or back.
+ */
+int
+ToriRSServer_SaveId(
+    enum ToriRSServerPackKind kind,
+    const char* token);
 
 #endif

@@ -10332,7 +10332,9 @@ reset_character_apply_fixture(
         }
         else if( strcmp(section, "varps") == 0 )
         {
-            int varp = atoi(key);
+            /* By name, as a save spells it (an old fixture's number still
+             * resolves). */
+            int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, key);
 
             if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT &&
                 varp_count < RESET_CHARACTER_FIXTURE_VARPS )
@@ -10370,10 +10372,14 @@ reset_character_apply_fixture(
         {
             int obj_id = -1;
             int count = 0;
+            char obj[128];
 
             if( item_count >= (int)(sizeof(items) / sizeof(items[0])) )
                 continue;
-            if( sscanf(value, "%d %d", &obj_id, &count) != 2 || obj_id < 0 || count <= 0 )
+            if( sscanf(value, "%127s %d", obj, &count) != 2 || count <= 0 )
+                continue;
+            obj_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
+            if( obj_id < 0 )
                 continue;
             items[item_count].inv_id = strcmp(section, "inv") == 0    ? ids->inv_backpack
                                        : strcmp(section, "worn") == 0 ? ids->inv_worn
