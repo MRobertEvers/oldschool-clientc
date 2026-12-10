@@ -16843,6 +16843,7 @@ ToriRSServer_WorldPlayerFree(
      * and releases first) dropped it on the floor. Idempotent. */
     ToriRSServer_BankShutdownPlayer(player);
     ToriRSServer_VarpsFree(&player->varps);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
     ToriRSServer_WorldInputFree(player);
 
     if( srv->player_free_queue_count < TORIRSSERVER_PLAYER_MAX )
@@ -17144,6 +17145,7 @@ ToriRSServer_WorldRemovePlayer(
     ToriRSServer_ContainerShutdownPlayer(player);
     /* And the varp map, after the save above has read it. */
     ToriRSServer_VarpsFree(&player->varps);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
     ToriRSServer_WorldInputFree(player);
     /*
      * The friend service is told before the slot goes, because it is keyed by
@@ -17435,6 +17437,7 @@ ToriRSServer_WorldPlayerInit(struct ToriRSServerPlayer* player)
     ToriRSServer_BankShutdownPlayer(player);
     ToriRSServer_ContainerShutdownPlayer(player);
     ToriRSServer_VarpsFree(&player->varps);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
     ToriRSServer_WorldInputFree(player);
 
     /*

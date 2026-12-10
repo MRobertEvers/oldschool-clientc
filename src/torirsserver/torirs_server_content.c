@@ -1574,6 +1574,164 @@ pack_kind_for_type(const char* name)
     return TORIRSSERVER_PACK_COUNT;
 }
 
+/* ------------------------------------------------------------------ */
+/* Renames                                                             */
+/* ------------------------------------------------------------------ */
+
+struct Rename
+{
+    enum ToriRSServerPackKind kind;
+    char* old_name;
+    char* new_name;
+};
+
+static struct Rename* g_renames;
+static int g_rename_count;
+static int g_rename_capacity;
+/* The file the table was read from, whether or not it exists. */
+static char g_renames_path[1024];
+
+static void
+renames_free(void)
+{
+    for( int i = 0; i < g_rename_count; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerContent(), g_renames[i].old_name);
+        ToriMem_Free(ToriMem_ServerContent(), g_renames[i].new_name);
+    }
+    ToriMem_Free(ToriMem_ServerContent(), g_renames);
+    g_renames = NULL;
+    g_rename_count = 0;
+    g_rename_capacity = 0;
+}
+
+static char*
+rename_copy(const char* text)
+{
+    size_t size = strlen(text) + 1;
+    char* copy = (char*)ToriMem_Alloc(ToriMem_ServerContent(), size);
+
+    assert(copy);
+    memcpy(copy, text, size);
+    return copy;
+}
+
+static int
+rename_compare(
+    const void* a,
+    const void* b)
+{
+    const struct Rename* left = (const struct Rename*)a;
+    const struct Rename* right = (const struct Rename*)b;
+
+    if( left->kind != right->kind )
+        return left->kind < right->kind ? -1 : 1;
+    return strcmp(left->old_name, right->old_name);
+}
+
+const char*
+ToriRSServer_ContentRenamesPath(void)
+{
+    return g_renames_path;
+}
+
+/*
+ * A missing file is no renames. A line this cannot read is a content error:
+ * a rename silently not applied is a player's item silently held back.
+ */
+void
+ToriRSServer_ContentLoadRenames(const char* path)
+{
+    FILE* file;
+    char raw[512];
+    int line_number = 0;
+    char keep[sizeof(g_renames_path)];
+
+    assert(path);
+    /* `path` may be g_renames_path itself (a reload of the same table). */
+    snprintf(keep, sizeof(keep), "%s", path);
+    renames_free();
+    snprintf(g_renames_path, sizeof(g_renames_path), "%s", keep);
+    path = g_renames_path;
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    while( fgets(raw, sizeof(raw), file) )
+    {
+        char* line = ToriRSServer_ContentCleanLine(raw);
+        char* type = line;
+        char* old_name;
+        char* new_name;
+        enum ToriRSServerPackKind kind;
+
+        line_number++;
+        if( !*line )
+            continue;
+        old_name = line;
+        while( *old_name && !isspace((unsigned char)*old_name) )
+            old_name++;
+        if( *old_name )
+            *old_name++ = '\0';
+        while( isspace((unsigned char)*old_name) )
+            old_name++;
+        new_name = ToriRSServer_ContentSplitKeyValue(old_name);
+        kind = pack_kind_for_type(type);
+        if( kind == TORIRSSERVER_PACK_COUNT || !*old_name || !new_name || !*new_name )
+        {
+            CONTENT_ERROR("%s:%d: a rename is `<type> <old>=<new>`\n", path, line_number);
+            continue;
+        }
+        if( g_rename_count == g_rename_capacity )
+        {
+            int capacity = g_rename_capacity ? g_rename_capacity * 2 : 64;
+
+            g_renames = (struct Rename*)ToriMem_Realloc(ToriMem_ServerContent(), g_renames,
+                                                        (size_t)capacity * sizeof(*g_renames));
+            assert(g_renames);
+            g_rename_capacity = capacity;
+        }
+        g_renames[g_rename_count].kind = kind;
+        g_renames[g_rename_count].old_name = rename_copy(old_name);
+        g_renames[g_rename_count].new_name = rename_copy(new_name);
+        g_rename_count++;
+    }
+    fclose(file);
+    if( g_rename_count > 1 )
+        qsort(g_renames, (size_t)g_rename_count, sizeof(*g_renames), rename_compare);
+    for( int i = 1; i < g_rename_count; i++ )
+    {
+        if( rename_compare(&g_renames[i - 1], &g_renames[i]) == 0 )
+            CONTENT_ERROR("%s: `%s %s` is renamed twice\n", path,
+                          pack_kind_name(g_renames[i].kind), g_renames[i].old_name);
+    }
+}
+
+const char*
+ToriRSServer_ContentRenamed(
+    enum ToriRSServerPackKind kind,
+    const char* old_name)
+{
+    int low = 0;
+    int high = g_rename_count;
+
+    assert(old_name);
+    while( low < high )
+    {
+        int mid = low + (high - low) / 2;
+        const struct Rename* entry = &g_renames[mid];
+        int order = entry->kind != kind ? (entry->kind < kind ? -1 : 1)
+                                        : strcmp(entry->old_name, old_name);
+
+        if( order < 0 )
+            low = mid + 1;
+        else if( order > 0 )
+            high = mid;
+        else
+            return entry->new_name;
+    }
+    return NULL;
+}
+
 /*
  * Rank-0 enums — the cache export at `configs/all.enum`.
  *
@@ -3194,6 +3352,8 @@ ToriRSServer_ContentLoad(
         snprintf(path, sizeof(path), "%s/pack/%s.alloc", dir, name);
         symbols += pack_load(&g_packs[kind], path, 1);
     }
+    snprintf(path, sizeof(path), "%s/pack/renames.compack", dir);
+    ToriRSServer_ContentLoadRenames(path);
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);
     /* After the loop: it needs the interface pack to already be loaded. */
@@ -4109,6 +4269,7 @@ void
 ToriRSServer_ContentFree(void)
 {
     ToriRSServer_ParamTableFree(&g_struct_overlay);
+    renames_free();
     for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
     {
         pack_names_free(&g_packs[kind]);

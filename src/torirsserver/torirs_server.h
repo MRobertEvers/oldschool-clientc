@@ -108,6 +108,7 @@ struct RSCache_ServerPack;
 
 #include "torirs_server_bank.h"
 #include "torirs_server_varps.h"
+#include "torirs_server_save_kept.h"
 #include "torirs_server_interface_state.h"
 #include "torirs_server_poh.h"
 #include "torirs_server_wire.h"
@@ -5112,6 +5113,11 @@ struct ToriRSServerPlayer
      *  storage, so ToriRSServer_VarpsFree must run before the struct is
      *  cleared, as the bank's shutdown does. */
     struct ToriRSServerVarps varps;
+
+    /** The lines of this player's save the content could not place, written
+     *  back by every save (torirs_server_save_kept.h). Heap storage:
+     *  ToriRSServer_SaveKeptFree runs wherever ToriRSServer_VarpsFree does. */
+    struct ToriRSServerSaveKept save_kept;
 
     /** Durable POH model. Active instance coordinates and loc handles never
      *  enter this record; Construction content rebuilds those from these room

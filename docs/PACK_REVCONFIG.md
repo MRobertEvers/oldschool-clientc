@@ -287,11 +287,17 @@ Nothing on disk may hold an id the build assigned.
   tables the server booted with, so every existing save loads. The next
   write is by name.
 - **A name the content does not have is kept, not dropped.** The loader
-  reports it and holds the line; the next save writes it back unchanged. A
-  record that is renamed or temporarily missing costs the player nothing.
+  reports it and holds the line; every save writes it back, under
+  `[kept.<section>]` at the end of the file, so the regular sections hold
+  only what is live. A later load places a held line once the content can
+  name it: an item goes to its slot if that is free and to the first free
+  slot otherwise, never over what the slot holds now. A house (its rooms and
+  decorations) is held and restored whole. A record that is renamed or
+  temporarily missing costs the player nothing.
 - **Renames.** A pack revconfig may name a rename table
   (`renames = renames.compack`, lines of `<type> <old>=<new>`). The loader
-  consults it before reporting a name as unknown. The cache-upgrade tool
+  consults it before reporting a name as unknown. Until the server reads a
+  pack revconfig it reads `<content>/pack/renames.compack`. The cache-upgrade tool
   writes one whenever a Jagex record's name changes between revisions (the
   id is the same, so the pair is known).
 - Appearance kits (idk) and stat indexes are Jagex-fixed and stay numeric.

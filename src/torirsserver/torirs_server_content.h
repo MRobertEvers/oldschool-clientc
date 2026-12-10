@@ -204,6 +204,32 @@ ToriRSServer_ContentVarSymbol(
     enum ToriRSServerPackKind kind,
     const char* base);
 
+/**
+ * The name the record called `old_name` goes by now, or NULL.
+ *
+ * From `<content>/pack/renames.compack`, lines of `<type> <old>=<new>`
+ * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"): the cache upgrade
+ * writes one whenever a record keeps its id and changes its name, so a save
+ * that names the old one still finds it. A rename can itself be renamed; the
+ * caller follows the chain.
+ */
+const char*
+ToriRSServer_ContentRenamed(
+    enum ToriRSServerPackKind kind,
+    const char* old_name);
+
+/**
+ * Read a rename table, replacing the one loaded: one `<type> <old>=<new>` a
+ * line, `//` comments. ToriRSServer_ContentLoad reads
+ * `<content>/pack/renames.compack`; a missing file is no renames.
+ */
+void
+ToriRSServer_ContentLoadRenames(const char* path);
+
+/** The file the loaded rename table was read from. "" before any load. */
+const char*
+ToriRSServer_ContentRenamesPath(void);
+
 /** Symbol for an id, or NULL. Only for diagnostics — the reverse map is a
  *  linear scan. */
 const char*

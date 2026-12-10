@@ -104,14 +104,14 @@ save_var_base(const char* name)
     return *c == '_' && c[1] ? c + 1 : NULL;
 }
 
-int
-ToriRSServer_SaveId(
+/* The id `token` names as it is written, with no rename applied. */
+static int
+save_id_direct(
     enum ToriRSServerPackKind kind,
     const char* token)
 {
     int id;
 
-    assert(token);
     if( strcmp(token, "null") == 0 )
         return TORIRSSERVER_SAVE_ID_NULL;
     if( save_token_is_number(token) )
@@ -138,16 +138,163 @@ ToriRSServer_SaveId(
     return TORIRSSERVER_SAVE_ID_UNKNOWN;
 }
 
-/* A token a load could not place: said once per line, and the line dropped,
- * never loaded into whatever record now holds an old id. */
+/* The longest chain of renames followed for one token: a record renamed in
+ * each of this many cache upgrades in a row. */
+#define SAVE_RENAME_HOPS 8
+
+int
+ToriRSServer_SaveId(
+    enum ToriRSServerPackKind kind,
+    const char* token)
+{
+    int id;
+
+    assert(token);
+    id = save_id_direct(kind, token);
+    /* A name the content no longer has may be one it renamed
+     * (pack/renames.compack, written by the cache upgrade). */
+    for( int hop = 0; id == TORIRSSERVER_SAVE_ID_UNKNOWN && hop < SAVE_RENAME_HOPS; hop++ )
+    {
+        token = ToriRSServer_ContentRenamed(kind, token);
+        if( !token )
+            break;
+        id = save_id_direct(kind, token);
+    }
+    return id;
+}
+
+/* ------------------------------------------------------------------ */
+/* Kept lines                                                          */
+/* ------------------------------------------------------------------ */
+
+static char*
+save_kept_copy(const char* text)
+{
+    size_t size = strlen(text) + 1;
+    char* copy = (char*)ToriMem_Alloc(ToriMem_ServerPlayers(), size);
+
+    assert(copy);
+    memcpy(copy, text, size);
+    return copy;
+}
+
+void
+ToriRSServer_SaveKeptFree(struct ToriRSServerSaveKept* kept)
+{
+    if( !kept )
+        return;
+    for( int i = 0; i < kept->count; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerPlayers(), kept->lines[i].section);
+        ToriMem_Free(ToriMem_ServerPlayers(), kept->lines[i].key);
+        ToriMem_Free(ToriMem_ServerPlayers(), kept->lines[i].value);
+    }
+    ToriMem_Free(ToriMem_ServerPlayers(), kept->lines);
+    kept->lines = NULL;
+    kept->count = 0;
+    kept->capacity = 0;
+}
+
+/* What one load held back, for the one line it says about it. */
+struct SaveKeptReport
+{
+    int count;
+    /* The first line held: why, the name it turns on, and its section. */
+    char what[40];
+    char token[128];
+    char section[64];
+};
+
+/*
+ * Hold a line the load could not place. `what` and `token` name the record
+ * that is missing, for the report.
+ *
+ * The one line that is not held is one whose section name leaves no room for
+ * the `kept.` in front of it: it could be written but never read back
+ * (3rd/ini stops at a header over its bound, and takes the rest of the file
+ * with it). No name this server writes is that long.
+ */
 static void
-save_report_unknown(
-    const struct ToriRSServerPlayer* player,
+save_lines_push(
+    struct ToriRSServerSaveKept* list,
+    const char* section,
+    const char* key,
+    const char* value)
+{
+    struct ToriRSServerSaveKeptLine* line;
+
+    assert(section);
+    assert(key);
+    assert(value);
+    if( list->count == list->capacity )
+    {
+        int capacity = list->capacity ? list->capacity * 2 : 8;
+
+        list->lines = (struct ToriRSServerSaveKeptLine*)ToriMem_Realloc(
+            ToriMem_ServerPlayers(), list->lines, (size_t)capacity * sizeof(*list->lines));
+        assert(list->lines);
+        list->capacity = capacity;
+    }
+    line = &list->lines[list->count++];
+    line->section = save_kept_copy(section);
+    line->key = save_kept_copy(key);
+    line->value = save_kept_copy(value);
+}
+
+static void
+save_keep(
+    struct ToriRSServerPlayer* player,
+    struct SaveKeptReport* report,
+    const char* section,
+    const char* key,
+    const char* value,
     const char* what,
     const char* token)
 {
-    fprintf(stderr, "torirsserver: save %s: %s '%s' is not in this content; dropped\n",
-            player->account_name[0] ? player->account_name : "?", what, token);
+    assert(section);
+    if( strlen(section) + sizeof("kept.") > SAVE_SECTION_MAX )
+    {
+        fprintf(stderr,
+                "torirsserver: save %s: [%s] is too long a section to keep a line of; "
+                "'%s = %s' is dropped\n",
+                player->account_name[0] ? player->account_name : "?", section, key, value);
+        return;
+    }
+    save_lines_push(&player->save_kept, section, key, value);
+    if( report->count++ == 0 )
+    {
+        snprintf(report->what, sizeof(report->what), "%s", what);
+        snprintf(report->token, sizeof(report->token), "%s", token);
+        snprintf(report->section, sizeof(report->section), "%s", section);
+    }
+}
+
+/* One load: the player, the section being read, and what it held back. */
+struct SaveLoad
+{
+    struct ToriRSServerPlayer* player;
+    struct SaveKeptReport report;
+    /* The section being read, without the `kept.` of a held one. */
+    char section[SAVE_SECTION_MAX];
+    /* 1 inside a [kept.<section>]: its lines were held by an earlier load and
+     * are placed around what the regular sections loaded, not over it. */
+    int kept;
+    /* The house's lines, [poh_rooms] and [poh_decorations], from the regular
+     * sections and from the held ones. Applied once the file is read: a house
+     * loads whole or not at all (save_load_house). */
+    struct ToriRSServerSaveKept house;
+    struct ToriRSServerSaveKept house_kept;
+};
+
+static void
+save_load_keep(
+    struct SaveLoad* load,
+    const char* key,
+    const char* value,
+    const char* what,
+    const char* token)
+{
+    save_keep(load->player, &load->report, load->section, key, value, what, token);
 }
 
 /* ------------------------------------------------------------------ */
@@ -378,6 +525,41 @@ write_poh(
                 ToriRSServer_SaveName(TORIRSSERVER_PACK_DBROW, decoration->furniture_dbrow, name,
                                       sizeof(name)),
                 decoration->rotation, decoration->flags);
+    }
+}
+
+/*
+ * The lines the load could not place, each under `[kept.<section>]`
+ * (torirs_server_save_kept.h). Written after every regular section, so the
+ * load that reads them back already holds what those sections placed.
+ */
+static void
+write_kept(
+    struct SaveText* file,
+    const struct ToriRSServerSaveKept* kept)
+{
+    for( int i = 0; i < kept->count; i++ )
+    {
+        const char* section = kept->lines[i].section;
+        int first = 1;
+
+        /* One header per section, at its first line. */
+        for( int j = 0; j < i && first; j++ )
+            first = strcmp(kept->lines[j].section, section) != 0;
+        if( !first )
+            continue;
+        save_assert_fits(section, sizeof("kept.") - 1, SAVE_SECTION_MAX);
+        save_printf(file,
+                    "\n[kept.%s]\n; held: this content could not place these lines. Loaded "
+                    "again when it can.\n",
+                    section);
+        for( int j = i; j < kept->count; j++ )
+        {
+            if( strcmp(kept->lines[j].section, section) != 0 )
+                continue;
+            save_assert_fits(kept->lines[j].key, 0, SAVE_KEY_MAX);
+            save_printf(file, "%s = %s\n", kept->lines[j].key, kept->lines[j].value);
+        }
     }
 }
 
@@ -640,6 +822,8 @@ save_player_write(
             (unsigned)player->random.engine, (unsigned long long)player->random.script,
             (int)player->random.seeded);
 
+    write_kept(file, &player->save_kept);
+
     if( checkpoint )
     {
         /* Read back by the [clock] case of ToriRSServer_LoadPlayer
@@ -776,9 +960,36 @@ checkpoint_restore_clock(
             path, saved_clock - delta, saved_clock);
 }
 
+/* 1 for a section whose lines name records by name, and so can be held. */
+static int
+save_section_holds(const char* name)
+{
+    static const char* const k_sections[] = {
+        "inv", "worn", "bank", "inv_var", "worn_var", "bank_var", "varps", "poh_rooms",
+        "poh_decorations",
+    };
+
+    for( size_t i = 0; i < sizeof(k_sections) / sizeof(k_sections[0]); i++ )
+        if( strcmp(name, k_sections[i]) == 0 )
+            return 1;
+    return strncmp(name, "container.", 10) == 0 || strncmp(name, "container_var.", 14) == 0;
+}
+
+/* The first empty slot, or -1. */
+static int
+save_free_slot(
+    const struct ToriRSServerItem* slots,
+    int slot_count)
+{
+    for( int slot = 0; slot < slot_count; slot++ )
+        if( slots[slot].obj_id < 0 )
+            return slot;
+    return -1;
+}
+
 static void
 load_item(
-    const struct ToriRSServerPlayer* player,
+    struct SaveLoad* load,
     struct ToriRSServerItem* slots,
     int slot_count,
     const char* key,
@@ -789,17 +1000,32 @@ load_item(
     int count = 0;
     char obj[128];
 
-    if( slot < 0 || slot >= slot_count )
-        return;
     if( sscanf(value, "%127s %d", obj, &count) != 2 )
         return;
     obj_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
     if( obj_id == TORIRSSERVER_SAVE_ID_UNKNOWN )
-        save_report_unknown(player, "obj", obj);
+    {
+        save_load_keep(load, key, value, "obj", obj);
+        return;
+    }
     if( obj_id < 0 )
         return;
     /* A placeholder is saved at its count of 0 (write_items). */
     if( count <= 0 && !save_is_placeholder(obj_id) )
+        return;
+    if( load->kept )
+    {
+        /* A held line coming back. The slot it was read from may hold
+         * something else by now, and it does not go over that. */
+        if( slot < 0 || slot >= slot_count || slots[slot].obj_id >= 0 )
+            slot = save_free_slot(slots, slot_count);
+        if( slot < 0 )
+        {
+            save_load_keep(load, key, value, "no free slot for obj", obj);
+            return;
+        }
+    }
+    else if( slot < 0 || slot >= slot_count )
         return;
     slots[slot].obj_id = obj_id;
     slots[slot].count = count < 0 ? 0 : count;
@@ -807,7 +1033,7 @@ load_item(
 
 static void
 load_item_var(
-    const struct ToriRSServerPlayer* player,
+    struct SaveLoad* load,
     struct ToriRSServerItem* slots,
     int slot_count,
     const char* key,
@@ -822,25 +1048,201 @@ load_item_var(
         return;
     key_obj = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
     if( key_obj == TORIRSSERVER_SAVE_ID_UNKNOWN )
-        save_report_unknown(player, "obj", obj);
+    {
+        save_load_keep(load, key, value, "obj", obj);
+        return;
+    }
     if( slot < 0 || slot >= slot_count || key_obj < 0 )
         return;
+    /* A held var belongs to the item that was in its slot when it was held;
+     * with the slot empty there is nothing to give it to. */
+    if( load->kept && slots[slot].obj_id < 0 )
+    {
+        save_load_keep(load, key, value, "no item for the var keyed by obj", obj);
+        return;
+    }
     val = atoi(value);
     ToriRSServer_ItemSetVar(&slots[slot], key_obj, val);
 }
 
-/* A `[container.<inv>]` section's inv: its name, or the id an older save
- * wrote. -1 (the section's rows are skipped) for one this content lacks. */
-static int
-save_section_inv(
-    const struct ToriRSServerPlayer* player,
-    const char* token)
-{
-    int inv = ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, token);
+/* ------------------------------------------------------------------ */
+/* The house                                                           */
+/* ------------------------------------------------------------------ */
 
-    if( inv == TORIRSSERVER_SAVE_ID_UNKNOWN )
-        save_report_unknown(player, "inv", token);
-    return inv < 0 ? -1 : inv;
+struct SaveHouseLine
+{
+    int room_line; /* a [poh_rooms] line, else a [poh_decorations] one */
+    int slot;
+    char row[128];
+    int a, b, c, d, e;
+};
+
+/* 1 when `line` is a house line this server can read. */
+static int
+save_house_parse(
+    const struct ToriRSServerSaveKeptLine* line,
+    struct SaveHouseLine* out)
+{
+    out->room_line = strcmp(line->section, "poh_rooms") == 0;
+    out->slot = atoi(line->key);
+    if( out->room_line )
+        /* <room_dbrow> <x> <z> <level> <rotation> <door_mask> */
+        return sscanf(line->value, "%127s %d %d %d %d %d", out->row, &out->a, &out->b, &out->c,
+                      &out->d, &out->e) == 6;
+    /* <room> <hotspot> <furniture_dbrow> <rotation> <flags> */
+    return sscanf(line->value, "%d %d %127s %d %d", &out->a, &out->b, out->row, &out->c,
+                  &out->d) == 5;
+}
+
+/* 1 when this content has every dbrow the first `count` lines name; else 0
+ * and the first one it lacks in `token`. */
+static int
+save_house_resolves(
+    const struct ToriRSServerSaveKept* lines,
+    int count,
+    char* token,
+    size_t token_size)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        struct SaveHouseLine parsed;
+
+        if( !save_house_parse(&lines->lines[i], &parsed) )
+            continue;
+        if( ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, parsed.row) ==
+            TORIRSSERVER_SAVE_ID_UNKNOWN )
+        {
+            snprintf(token, token_size, "%s", parsed.row);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Build the rooms and decorations the first `count` lines state, in order. */
+static void
+save_house_apply(
+    struct ToriRSServerPohState* poh,
+    const struct ToriRSServerSaveKept* lines,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        struct SaveHouseLine parsed;
+        int dbrow;
+
+        if( !save_house_parse(&lines->lines[i], &parsed) )
+            continue;
+        dbrow = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, parsed.row);
+        if( parsed.room_line )
+        {
+            if( parsed.slot != poh->room_count || dbrow < 0 )
+                continue;
+            ToriRSServer_PohRoomAdd(poh, dbrow, parsed.a, parsed.b, parsed.c, parsed.d, parsed.e);
+        }
+        else
+        {
+            if( parsed.slot != poh->decoration_count )
+                continue;
+            ToriRSServer_PohDecorationSet(poh, parsed.a, parsed.b, dbrow, parsed.c, parsed.d);
+        }
+    }
+}
+
+/* How many of the held lines are one house: up to where a section's slots
+ * start over, which is where a second held house begins. */
+static int
+save_house_first(const struct ToriRSServerSaveKept* lines)
+{
+    int last_room = -1;
+    int last_decoration = -1;
+
+    for( int i = 0; i < lines->count; i++ )
+    {
+        struct SaveHouseLine parsed;
+        int* last;
+
+        if( !save_house_parse(&lines->lines[i], &parsed) )
+            continue;
+        last = parsed.room_line ? &last_room : &last_decoration;
+        if( parsed.slot <= *last )
+            return i;
+        *last = parsed.slot;
+    }
+    return lines->count;
+}
+
+static void
+save_house_clear_rooms(struct ToriRSServerPohState* poh)
+{
+    memset(poh->rooms, 0, sizeof(poh->rooms));
+    memset(poh->decorations, 0, sizeof(poh->decorations));
+    poh->room_count = 0;
+    poh->decoration_count = 0;
+}
+
+/*
+ * The house, once the whole file is read.
+ *
+ * A decoration names its room by index and a room its place in the grid, so
+ * a house with one room held back is a different house: the decorations
+ * after it land in the wrong rooms. It loads whole or it is held whole.
+ *
+ *   - The regular sections' house loads when this content has every dbrow it
+ *     names. Otherwise every one of its lines is held and the player has no
+ *     rooms.
+ *   - A held house comes back only into a house with no rooms and no
+ *     decorations, and only whole. If the player built another meanwhile it
+ *     stays held: nothing is lost, and nothing is merged.
+ *   - Two houses can end up held (one was held, the next was built and then
+ *     held too). The first comes back first; the second stays in the file.
+ */
+static void
+save_load_house(struct SaveLoad* load)
+{
+    struct ToriRSServerPohState* poh = &load->player->poh;
+    char token[128];
+    int restored = 0;
+
+    if( load->house.count > 0 )
+    {
+        if( save_house_resolves(&load->house, load->house.count, token, sizeof(token)) )
+            save_house_apply(poh, &load->house, load->house.count);
+        else
+        {
+            for( int i = 0; i < load->house.count; i++ )
+                save_keep(load->player, &load->report, load->house.lines[i].section,
+                          load->house.lines[i].key, load->house.lines[i].value, "dbrow", token);
+        }
+    }
+    if( load->house_kept.count > 0 )
+    {
+        int first = save_house_first(&load->house_kept);
+        const char* why = "a house is built over the held one; dbrow";
+
+        token[0] = '\0';
+        if( poh->room_count == 0 && poh->decoration_count == 0 )
+        {
+            why = "dbrow";
+            if( save_house_resolves(&load->house_kept, first, token, sizeof(token)) )
+            {
+                save_house_apply(poh, &load->house_kept, first);
+                if( ToriRSServer_PohValidate(poh) )
+                    restored = first;
+                else
+                {
+                    why = "the held house is not a valid one; dbrow";
+                    save_house_clear_rooms(poh);
+                }
+            }
+        }
+        for( int i = restored; i < load->house_kept.count; i++ )
+            save_keep(load->player, &load->report, load->house_kept.lines[i].section,
+                      load->house_kept.lines[i].key, load->house_kept.lines[i].value,
+                      i < first ? why : "a second held house; dbrow", token);
+    }
+    ToriRSServer_SaveKeptFree(&load->house);
+    ToriRSServer_SaveKeptFree(&load->house_kept);
 }
 
 int
@@ -894,7 +1296,11 @@ ToriRSServer_LoadPlayerFrom(
     struct INIElement element;
     enum SaveSection section = SAVE_NONE;
     int section_inv = -1;
+    /* The inv a [container.<inv>] names, when this content has no such inv:
+     * every line of the section is held. NULL otherwise. */
+    const char* section_inv_unknown = NULL;
     struct ToriRSServerContainer* section_row = NULL;
+    struct SaveLoad load = { 0 };
     int version = 0;
     int poh_version = 0;
     int checkpoint_clock = -1;
@@ -912,6 +1318,9 @@ ToriRSServer_LoadPlayerFrom(
      * record. An absent save returned above and leaves the new-character
      * default alone. */
     ToriRSServer_PohInit(&player->poh);
+    /* And the lines the previous record held back: this file states its own. */
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    load.player = player;
     memset(&player->sailing, 0, sizeof(player->sailing));
     /* A save with no [chat] section is one written before the key existed, and
      * it means the same thing a fresh character does: all three modes ON, which
@@ -937,55 +1346,74 @@ ToriRSServer_LoadPlayerFrom(
 
         if( element.kind == INI_ELEMENT_SECTION )
         {
+            const char* name;
+
             ContentIni_Trim(element._section.name);
-            if( strcmp(element._section.name, "player") == 0 )
+            name = element._section.name;
+            /* [kept.<section>] is <section>'s lines, held by an earlier load
+             * (torirs_server_save_kept.h). */
+            load.kept = strncmp(name, "kept.", 5) == 0;
+            if( load.kept )
+                name += 5;
+            snprintf(load.section, sizeof(load.section), "%s", name);
+            section_inv_unknown = NULL;
+            if( load.kept && !save_section_holds(name) )
+            {
+                /* Not a section a load ever holds a line of; its lines are
+                 * not loaded as the regular section's. */
+                section = SAVE_NONE;
+                continue;
+            }
+            if( strcmp(name, "player") == 0 )
                 section = SAVE_PLAYER;
-            else if( strcmp(element._section.name, "sailing") == 0 )
+            else if( strcmp(name, "sailing") == 0 )
                 section = SAVE_SAILING;
-            else if( strcmp(element._section.name, "chat") == 0 )
+            else if( strcmp(name, "chat") == 0 )
                 section = SAVE_CHAT;
-            else if( strcmp(element._section.name, "friendchat") == 0 )
+            else if( strcmp(name, "friendchat") == 0 )
             {
                 section = SAVE_FRIENDCHAT;
                 player->friendchat_saved = 1;
             }
-            else if( strcmp(element._section.name, "appearance") == 0 )
+            else if( strcmp(name, "appearance") == 0 )
                 section = SAVE_APPEARANCE;
-            else if( strcmp(element._section.name, "stats") == 0 )
+            else if( strcmp(name, "stats") == 0 )
                 section = SAVE_STATS;
-            else if( strcmp(element._section.name, "inv") == 0 )
+            else if( strcmp(name, "inv") == 0 )
                 section = SAVE_INV;
-            else if( strcmp(element._section.name, "worn") == 0 )
+            else if( strcmp(name, "worn") == 0 )
                 section = SAVE_WORN;
-            else if( strcmp(element._section.name, "bank") == 0 )
+            else if( strcmp(name, "bank") == 0 )
                 section = SAVE_BANK;
-            else if( strcmp(element._section.name, "inv_var") == 0 )
+            else if( strcmp(name, "inv_var") == 0 )
                 section = SAVE_INV_VAR;
-            else if( strcmp(element._section.name, "worn_var") == 0 )
+            else if( strcmp(name, "worn_var") == 0 )
                 section = SAVE_WORN_VAR;
-            else if( strcmp(element._section.name, "bank_var") == 0 )
+            else if( strcmp(name, "bank_var") == 0 )
                 section = SAVE_BANK_VAR;
-            else if( strcmp(element._section.name, "varps") == 0 )
+            else if( strcmp(name, "varps") == 0 )
                 section = SAVE_VARPS;
-            else if( strcmp(element._section.name, "poh") == 0 )
+            else if( strcmp(name, "poh") == 0 )
                 section = SAVE_POH;
-            else if( strcmp(element._section.name, "random") == 0 )
+            else if( strcmp(name, "random") == 0 )
                 section = SAVE_RANDOM;
-            else if( strcmp(element._section.name, "clock") == 0 )
+            else if( strcmp(name, "clock") == 0 )
                 section = SAVE_CLOCK;
-            else if( strcmp(element._section.name, "poh_rooms") == 0 )
+            else if( strcmp(name, "poh_rooms") == 0 )
                 section = SAVE_POH_ROOMS;
-            else if( strcmp(element._section.name, "poh_decorations") == 0 )
+            else if( strcmp(name, "poh_decorations") == 0 )
                 section = SAVE_POH_DECORATIONS;
-            else if( strncmp(element._section.name, "container_var.", 14) == 0 )
+            else if( strncmp(name, "container_var.", 14) == 0 )
             {
                 section = SAVE_CONTAINER_VAR;
-                section_inv = save_section_inv(player, element._section.name + 14);
+                section_inv = ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, load.section + 14);
+                if( section_inv == TORIRSSERVER_SAVE_ID_UNKNOWN )
+                    section_inv_unknown = load.section + 14;
                 section_row = section_inv < 0 ? NULL
                                               : ToriRSServer_ContainerResolve(
                                                     player->world, player, (int32_t)section_inv);
             }
-            else if( strncmp(element._section.name, "container.", 10) == 0 )
+            else if( strncmp(name, "container.", 10) == 0 )
             {
                 /*
                  * Resolve-or-create, exactly as a script naming the container
@@ -996,7 +1424,9 @@ ToriRSServer_LoadPlayerFrom(
                  * the format has.
                  */
                 section = SAVE_CONTAINER;
-                section_inv = save_section_inv(player, element._section.name + 10);
+                section_inv = ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, load.section + 10);
+                if( section_inv == TORIRSSERVER_SAVE_ID_UNKNOWN )
+                    section_inv_unknown = load.section + 10;
                 section_row = section_inv < 0 ? NULL
                                               : ToriRSServer_ContainerResolve(
                                                     player->world, player, (int32_t)section_inv);
@@ -1217,33 +1647,47 @@ ToriRSServer_LoadPlayerFrom(
         }
 
         case SAVE_INV:
-            load_item(player, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
+            load_item(&load, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
             break;
         case SAVE_WORN:
-            load_item(player, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
+            load_item(&load, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
             break;
         case SAVE_BANK:
             if( player->bank.slots && player->bank.size > 0 )
-                load_item(player, player->bank.slots, player->bank.size, key, value);
+                load_item(&load, player->bank.slots, player->bank.size, key, value);
+            else if( load.kept )
+                save_load_keep(&load, key, value, "no bank to place it in; inv", "bank");
             break;
         case SAVE_INV_VAR:
-            load_item_var(player, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
+            load_item_var(&load, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
             break;
         case SAVE_WORN_VAR:
-            load_item_var(player, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
+            load_item_var(&load, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
             break;
         case SAVE_BANK_VAR:
             if( player->bank.slots && player->bank.size > 0 )
-                load_item_var(player, player->bank.slots, player->bank.size, key, value);
+                load_item_var(&load, player->bank.slots, player->bank.size, key, value);
+            else if( load.kept )
+                save_load_keep(&load, key, value, "no bank to place it in; inv", "bank");
             break;
 
         case SAVE_CONTAINER:
-            if( section_row && section_row->items )
-                load_item(player, section_row->items, section_row->slots, key, value);
+            if( section_inv_unknown )
+                save_load_keep(&load, key, value, "inv", section_inv_unknown);
+            else if( section_row && section_row->items )
+                load_item(&load, section_row->items, section_row->slots, key, value);
+            else if( load.kept )
+                save_load_keep(&load, key, value, "no container to place it in; inv",
+                               load.section + 10);
             break;
         case SAVE_CONTAINER_VAR:
-            if( section_row && section_row->items )
-                load_item_var(player, section_row->items, section_row->slots, key, value);
+            if( section_inv_unknown )
+                save_load_keep(&load, key, value, "inv", section_inv_unknown);
+            else if( section_row && section_row->items )
+                load_item_var(&load, section_row->items, section_row->slots, key, value);
+            else if( load.kept )
+                save_load_keep(&load, key, value, "no container to place it in; inv",
+                               load.section + 14);
             break;
 
         case SAVE_VARPS:
@@ -1251,7 +1695,7 @@ ToriRSServer_LoadPlayerFrom(
             int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, key);
 
             if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
-                save_report_unknown(player, "varp", key);
+                save_load_keep(&load, key, value, "varp", key);
             if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
                 ToriRSServer_VarpPut(player, varp, (int32_t)atoi(value));
             break;
@@ -1344,56 +1788,11 @@ ToriRSServer_LoadPlayerFrom(
             break;
 
         case SAVE_POH_ROOMS:
-        {
-            int slot = atoi(key);
-            int dbrow;
-            char row[128];
-            int x;
-            int z;
-            int level;
-            int rotation;
-            int door_mask;
-
-            if( slot != player->poh.room_count )
-                break;
-            if( sscanf(value, "%127s %d %d %d %d %d", row, &x, &z, &level,
-                       &rotation, &door_mask) != 6 )
-                break;
-            dbrow = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, row);
-            if( dbrow == TORIRSSERVER_SAVE_ID_UNKNOWN )
-            {
-                save_report_unknown(player, "dbrow", row);
-                break;
-            }
-            ToriRSServer_PohRoomAdd(&player->poh, dbrow, x, z, level, rotation, door_mask);
-            break;
-        }
-
         case SAVE_POH_DECORATIONS:
-        {
-            int slot = atoi(key);
-            int room;
-            int hotspot;
-            int furniture;
-            char row[128];
-            int rotation;
-            int flags;
-
-            if( slot != player->poh.decoration_count )
-                break;
-            if( sscanf(value, "%d %d %127s %d %d", &room, &hotspot, row,
-                       &rotation, &flags) != 5 )
-                break;
-            furniture = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, row);
-            if( furniture == TORIRSSERVER_SAVE_ID_UNKNOWN )
-            {
-                save_report_unknown(player, "dbrow", row);
-                break;
-            }
-            ToriRSServer_PohDecorationSet(
-                &player->poh, room, hotspot, furniture, rotation, flags);
+            /* Applied when the whole file is read: save_load_house. */
+            save_lines_push(load.kept ? &load.house_kept : &load.house, load.section, key,
+                            value);
             break;
-        }
 
         case SAVE_NONE:
         default:
@@ -1420,6 +1819,14 @@ ToriRSServer_LoadPlayerFrom(
                 "torirsserver: %s has POH schema %d and this server writes %d — "
                 "unknown POH fields were ignored\n",
                 path, poh_version, TORIRSSERVER_POH_SCHEMA_VERSION);
+    save_load_house(&load);
+    if( load.report.count > 0 )
+        fprintf(stderr,
+                "torirsserver: save %s: %d line%s held, not loaded (the first: %s '%s' in [%s] "
+                "is not in this content). Every save writes them back under [kept.*]\n",
+                player->account_name[0] ? player->account_name : "?", load.report.count,
+                load.report.count == 1 ? "" : "s", load.report.what, load.report.token,
+                load.report.section);
     if( !ToriRSServer_PohValidate(&player->poh) )
     {
         fprintf(stderr, "torirsserver: %s contains an invalid POH record; using an empty house\n",

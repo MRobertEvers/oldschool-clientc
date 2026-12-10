@@ -1322,6 +1322,7 @@ ToriRSServer_BankShutdown(struct ToriRSServer* srv)
          * blocks a teardown owes; every host that tears down calls this, so
          * they are released here. */
         ToriRSServer_VarpsFree(&srv->players[i].varps);
+        ToriRSServer_SaveKeptFree(&srv->players[i].save_kept);
         ToriRSServer_WorldInputFree(&srv->players[i]);
     }
 }

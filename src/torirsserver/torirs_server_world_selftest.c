@@ -1291,6 +1291,7 @@ selftest_drop_player(struct ToriRSServerPlayer* player)
     ToriRSServer_BankShutdownPlayer(player);
     ToriRSServer_ContainerShutdownPlayer(player);
     ToriRSServer_VarpsFree(&player->varps);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
     ToriRSServer_WorldInputFree(player);
     player->active = 0;
 }
@@ -2891,6 +2892,222 @@ selftest_clear_inv(struct ToriRSServerPlayer* player)
         player->inv[i].count = 0;
     }
     player->inv_dirty = 0xfffffffu;
+}
+
+/* Write `text` as the save at `path`. 1 on success. */
+static int
+selftest_write_save(
+    const char* path,
+    const char* text)
+{
+    FILE* file = fopen(path, "wb");
+    size_t length = strlen(text);
+    int ok;
+
+    if( !file )
+        return 0;
+    ok = fwrite(text, 1, length, file) == length;
+    fclose(file);
+    return ok;
+}
+
+/* 1 when the save at `path` contains `needle`. */
+static int
+selftest_save_has(
+    const char* path,
+    const char* needle)
+{
+    FILE* file = fopen(path, "rb");
+    char text[16384];
+    size_t length;
+
+    if( !file )
+        return 0;
+    length = fread(text, 1, sizeof(text) - 1, file);
+    fclose(file);
+    text[length] = '\0';
+    return strstr(text, needle) != NULL;
+}
+
+/*
+ * A save line that names a record this content does not have is held, not
+ * dropped (torirs_server_save_kept.h): written back by every save, and placed
+ * by the first load that can name it.
+ *
+ * The case this exists for cost nothing to reproduce by hand: rename one obj
+ * in the content, log a player holding it in and out, and the item was gone
+ * from the file.
+ */
+static void
+selftest_save_kept(struct ToriRSServerPlayer* player)
+{
+    const char* path = ToriRSServer_SavePath("save_kept_selftest");
+    char renames_before[1024];
+    char renames_path[1100];
+    int coins = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "coins");
+    int sword = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_sword");
+    int dagger = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_dagger");
+    int garden = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "poh_dummy_garden");
+    int parlour = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "poh_dummy_parlour");
+
+    SELFTEST_CHECK(coins >= 0 && sword >= 0 && dagger >= 0 && garden >= 0 && parlour >= 0,
+                   "the kept-line fixture's records should resolve (%d/%d/%d/%d/%d)", coins,
+                   sword, dagger, garden, parlour);
+
+    /* ---- a load holds what it cannot name ---------------------------- */
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[inv]\n"
+                                       "0 = coins 5\n"
+                                       "1 = zz_no_such_obj 3\n"
+                                       "[varps]\n"
+                                       "zz_no_such_varp = 7\n"
+                                       "[container.zz_no_such_inv]\n"
+                                       "0 = coins 9\n"
+                                       "[poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = zz_no_such_room 4 4 1 2 4\n"
+                                       "[poh_decorations]\n"
+                                       "0 = 0 7 poh_plantsmall1a 3 5\n"),
+                   "the kept-line fixture save should be written to %s", path);
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[0].obj_id == coins && player->inv[0].count == 5,
+                   "a line the content can name still loads (slot 0 holds %d x%d)",
+                   player->inv[0].obj_id, player->inv[0].count);
+    SELFTEST_CHECK(player->inv[1].obj_id < 0, "the unknown obj's slot is left empty, holds %d",
+                   player->inv[1].obj_id);
+    SELFTEST_CHECK(player->save_kept.count == 6,
+                   "the obj, the varp, the container's line and the house's three lines are "
+                   "held: 6, got %d",
+                   player->save_kept.count);
+    SELFTEST_CHECK(player->poh.room_count == 0 && player->poh.decoration_count == 0,
+                   "a house with one room it cannot name is held whole, not loaded in part "
+                   "(%d rooms, %d decorations)",
+                   player->poh.room_count, player->poh.decoration_count);
+
+    /* ---- and the next save writes it back ---------------------------- */
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path), "the save is written again");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.inv]\n") &&
+                       selftest_save_has(path, "\n1 = zz_no_such_obj 3\n"),
+                   "the unknown obj's line is in the new save, under [kept.inv]");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.varps]\n") &&
+                       selftest_save_has(path, "\nzz_no_such_varp = 7\n"),
+                   "and the unknown varp's, under [kept.varps]");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.container.zz_no_such_inv]\n") &&
+                       selftest_save_has(path, "\n0 = coins 9\n"),
+                   "and the unknown container's");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.poh_rooms]\n") &&
+                       selftest_save_has(path, "\n0 = poh_dummy_garden 4 3 1 0 15\n") &&
+                       selftest_save_has(path, "\n1 = zz_no_such_room 4 4 1 2 4\n") &&
+                       selftest_save_has(path, "[kept.poh_decorations]\n"),
+                   "and every line of the held house, the rooms it could name included");
+
+    /* A second round trip holds the same six: held lines are not held twice,
+     * and not lost on the way through. */
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "that save reads back");
+    SELFTEST_CHECK(player->save_kept.count == 6, "with the same 6 lines held, got %d",
+                   player->save_kept.count);
+
+    /* ---- a load that can name them places them ----------------------- */
+    /* What the file above is once the content has the records: the same
+     * [kept.*] lines under names it knows, and slot 1 taken meanwhile. */
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[inv]\n"
+                                       "0 = coins 5\n"
+                                       "1 = bronze_dagger 1\n"
+                                       "[kept.inv]\n"
+                                       "1 = bronze_sword 1\n"
+                                       "[kept.varps]\n"
+                                       "zz_no_such_varp = 7\n"
+                                       "[kept.poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = poh_dummy_parlour 4 4 1 2 4\n"
+                                       "[kept.poh_decorations]\n"
+                                       "0 = 0 7 poh_plantsmall1a 3 5\n"
+                                       "[kept.player]\n"
+                                       "x = 1\n"),
+                   "the second fixture save should be written");
+    {
+        int x_before = player->x;
+
+        SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+        SELFTEST_CHECK(player->x == x_before,
+                       "a [kept.<section>] of a section that holds nothing is not loaded as "
+                       "that section (x %d -> %d)",
+                       x_before, player->x);
+    }
+    SELFTEST_CHECK(player->inv[1].obj_id == dagger,
+                   "a held item does not go over what its slot holds now (slot 1 holds %d)",
+                   player->inv[1].obj_id);
+    SELFTEST_CHECK(player->inv[2].obj_id == sword && player->inv[2].count == 1,
+                   "it goes to the first free slot (slot 2 holds %d x%d)", player->inv[2].obj_id,
+                   player->inv[2].count);
+    SELFTEST_CHECK(player->poh.room_count == 2 && player->poh.decoration_count == 1 &&
+                       player->poh.rooms[1].dbrow == parlour,
+                   "the held house comes back whole into a house with no rooms (%d rooms, %d "
+                   "decorations)",
+                   player->poh.room_count, player->poh.decoration_count);
+    SELFTEST_CHECK(player->save_kept.count == 1 &&
+                       strcmp(player->save_kept.lines[0].key, "zz_no_such_varp") == 0,
+                   "only the varp the content still lacks stays held, %d do",
+                   player->save_kept.count);
+
+    /* A held house does not come back over one built since. */
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[poh_rooms]\n"
+                                       "0 = poh_dummy_parlour 4 3 1 0 15\n"
+                                       "[kept.poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = poh_dummy_parlour 4 4 1 2 4\n"),
+                   "the third fixture save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->poh.room_count == 1 && player->poh.rooms[0].dbrow == parlour &&
+                       player->save_kept.count == 2,
+                   "the built house stands and the held one stays held (%d rooms, %d held)",
+                   player->poh.room_count, player->save_kept.count);
+
+    /* ---- a rename is followed before a name is called unknown -------- */
+    snprintf(renames_before, sizeof(renames_before), "%s", ToriRSServer_ContentRenamesPath());
+    snprintf(renames_path, sizeof(renames_path), "%s.renames", path);
+    SELFTEST_CHECK(selftest_write_save(renames_path,
+                                       "// <type> <old>=<new>\n"
+                                       "obj zz_old_sword=zz_older_sword\n"
+                                       "obj zz_older_sword=bronze_sword\n"
+                                       "varp zz_old_sword=zz_not_a_varp\n"),
+                   "the rename table should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, "zz_old_sword") == sword,
+                   "a renamed obj resolves through two renames to %d, got %d", sword,
+                   ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, "zz_old_sword"));
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "zz_old_sword") ==
+                       TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename is of one type: the same name as an inv is still unknown");
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "zz_old_sword") ==
+                       TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename to a name the content lacks is still unknown");
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n[inv]\n3 = zz_old_sword 1\n"),
+                   "the renamed-obj save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[3].obj_id == sword && player->save_kept.count == 0,
+                   "the item saved under its old name loads, and nothing is held (slot 3 "
+                   "holds %d, %d held)",
+                   player->inv[3].obj_id, player->save_kept.count);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) &&
+                       selftest_save_has(path, "\n3 = bronze_sword 1\n") &&
+                       !selftest_save_has(path, "zz_old_sword"),
+                   "and its next save names it as the content does now");
+    ToriRSServer_ContentLoadRenames(renames_before);
+    remove(renames_path);
+    remove(path);
+
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    ToriRSServer_PohReset(&player->poh);
+    selftest_clear_inv(player);
 }
 
 static void
@@ -22051,6 +22268,8 @@ ToriRSServer_WorldSelftest(void)
                                    ToriRSServer_VarbitGet(player, vb_qty));
                     remove(path);
                 }
+
+                selftest_save_kept(player);
 
                 /*
                  * Put the world back the way it was found.

@@ -33,6 +33,7 @@
  */
 
 #include "torirs_server_content.h"
+#include "torirs_server_save_kept.h"
 #include "torirs_server_savefile.h"
 
 #include <stddef.h>
@@ -137,7 +138,8 @@ enum
 {
     /** `null`: the save says "none". */
     TORIRSSERVER_SAVE_ID_NULL = -1,
-    /** A name this content does not have: the caller drops the line. */
+    /** A name this content does not have, under any name it was renamed to:
+     *  the load holds the line (torirs_server_save_kept.h). */
     TORIRSSERVER_SAVE_ID_UNKNOWN = -2,
 };
 
@@ -145,7 +147,9 @@ enum
  * The id a save's token names: a name in `kind`'s table, or a number (a save
  * written before names). A var name is also matched without its `varp<id>_`
  * prefix, either way round, so a record keeps its value when the content
- * renames it from `varp6402_bankpin_code` to `bankpin_code` or back.
+ * renames it from `varp6402_bankpin_code` to `bankpin_code` or back. A name
+ * the content no longer has is looked up in its rename table
+ * (ToriRSServer_ContentRenamed) before it is called unknown.
  */
 int
 ToriRSServer_SaveId(
