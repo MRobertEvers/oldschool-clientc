@@ -5,3 +5,10 @@
  * area-local part in this directory, nothing else. Paths are relative to
  * this file.
  */
+
+// clang-format off
+#include "jmid_parts.c"
+#include "jmid_v1.c"
+#include "patch_v1.c"
+#include "vorbis_shared_v1.c"
+// clang-format on
