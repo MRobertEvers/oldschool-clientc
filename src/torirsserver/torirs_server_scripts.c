@@ -2096,7 +2096,8 @@ ToriRSServer_ScriptsDebugStart(
     struct ToriRSServer* srv,
     const char* name,
     struct ToriRSServerPlayer* player,
-    int npc_slot)
+    int npc_slot,
+    int stop_on_entry)
 {
     const struct SSVM_Script* script;
     struct SSVM_State* state;
@@ -2126,7 +2127,8 @@ ToriRSServer_ScriptsDebugStart(
         SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[npc_slot]);
         state->host_tag = npc_slot + 1;
     }
-    SSVM_DebugStep(srv->script_env->debug, state, SSVM_STEP_ENTRY);
+    if( stop_on_entry )
+        SSVM_DebugStep(srv->script_env->debug, state, SSVM_STEP_ENTRY);
     run_or_park(srv, state);
     ToriRSServer_WorldSetActive(srv, saved);
     return 1;

@@ -25,6 +25,7 @@
 #include "torirs_server_debug.h"
 
 #include "torirs_server.h"
+#include "torirs_server_content.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
 #include "torirs_server_zone.h"
@@ -59,6 +60,10 @@ enum
     DBG_SOURCES_MAX = 256,
     DBG_SOURCE_LINES_MAX = 64,
     DBG_FUNCTION_BPS_MAX = 32,
+    /* Line breakpoints that carry a condition, a hit count or a log message;
+     * a plain one needs no entry. */
+    DBG_LINE_EXTRAS_MAX = 256,
+    DBG_LOG_MAX = 256,
     DBG_PATH_MAX = 512,
     DBG_INBUF_MAX = 1 << 20,
     /* Thread ids below this are never a script's; 1 is the world pause. */
@@ -87,6 +92,37 @@ struct DbgThread
     int area;
     int zones[DBG_THREAD_ZONES_MAX];
     int zone_count;
+};
+
+/**
+ * Which entities a breakpoint is for (docs/SCRIPT_DEBUGGER.md §3.1). Every
+ * clause given must hold; a clause left at its "any" value is not asked.
+ */
+struct DbgScope
+{
+    int any_clause;
+    int never; /* a refused condition: armed, but never matches */
+    int npc_type; /* -1 any */
+    int npc_slot; /* -1 any */
+    char player[64];
+    int loc_type; /* -1 any */
+    int loc_x, loc_z, loc_level; /* loc_x -1 any; loc_level -1 any */
+    int zone_x, zone_z, zone_level; /* zone_x -1 any */
+    int inst_x, inst_z; /* inst_x -1 any */
+};
+
+/** What a breakpoint does beyond stopping: where, how often, or only log. */
+struct DbgBpExtra
+{
+    uint16_t id; /* line breakpoints: the VM's id; 0 = free entry */
+    struct DbgScope scope;
+    /* hitCondition: '=' stop on the Nth hit, '>' after N, '%' every Nth.
+     * 0 none. */
+    char hit_op;
+    uint32_t hit_n;
+    uint32_t hits;
+    /* logMessage: print this (with {$local} filled in) and do not stop. */
+    char log[DBG_LOG_MAX];
 };
 
 struct DbgSource
@@ -146,6 +182,8 @@ struct ToriRSServerDebug
     uint16_t next_bp_id;
 
     char function_bps[DBG_FUNCTION_BPS_MAX][128];
+    struct DbgBpExtra function_extra[DBG_FUNCTION_BPS_MAX];
+    struct DbgBpExtra line_extra[DBG_LINE_EXTRAS_MAX];
     int function_bp_count;
 
     char local_root[DBG_PATH_MAX];
@@ -544,8 +582,419 @@ glob_match(
     return glob_match(pattern + 1, text + 1);
 }
 
-/** Function breakpoints: halt at the first statement of a script whose name
- *  matches (`opnpc1:hans`, `[proc,foo]`, `ai_queue*`). */
+static int local_slot(const struct SSVM_Script* script, const char* label, int* is_string);
+
+/* ------------------------------------------------------------------ */
+/* Breakpoint scopes, hit counts and logpoints                         */
+/* ------------------------------------------------------------------ */
+
+static void
+scope_clear(struct DbgScope* scope)
+{
+    memset(scope, 0, sizeof(*scope));
+    scope->npc_type = -1;
+    scope->npc_slot = -1;
+    scope->loc_type = -1;
+    scope->loc_x = -1;
+    scope->loc_level = -1;
+    scope->zone_x = -1;
+    scope->inst_x = -1;
+}
+
+/* "3222,3218" or "3222,3218,1": 2 or 3 numbers read, else 0. */
+static int
+parse_coord(
+    const char* text,
+    int* x,
+    int* z,
+    int* level)
+{
+    int n = sscanf(text, "%d,%d,%d", x, z, level);
+
+    if( n == 2 )
+        *level = -1;
+    return n >= 2 ? n : 0;
+}
+
+/**
+ * Parse one scope: clauses joined by `&` or spaces, each `kind:value`:
+ *
+ *   npc:hans  npc:3105  npc:#12     a type by name or id, or one npc slot
+ *   player:bob                      a player by display name
+ *   loc:bank_booth  loc:10583       a loc type
+ *   loc:3222,3218[,0]               the loc at that tile
+ *   zone:3222,3218[,0]              any subject standing in that 8x8 zone
+ *   instance:3222,3218              any subject in the map instance there
+ *
+ * NULL on success, else what was wrong.
+ */
+static const char*
+scope_parse(
+    const char* text,
+    struct DbgScope* scope)
+{
+    char buf[256];
+    char* save = NULL;
+
+    scope_clear(scope);
+    snprintf(buf, sizeof(buf), "%s", text);
+    for( char* clause = strtok_r(buf, "& \t", &save); clause; clause = strtok_r(NULL, "& \t", &save) )
+    {
+        char* value = strchr(clause, ':');
+        int level = -1;
+
+        if( !value || !value[1] )
+            return "a scope is kind:value, e.g. npc:hans or player:bob";
+        *value++ = '\0';
+        scope->any_clause = 1;
+        if( strcmp(clause, "npc") == 0 )
+        {
+            if( value[0] == '#' )
+                scope->npc_slot = atoi(value + 1);
+            else if( value[0] >= '0' && value[0] <= '9' )
+                scope->npc_type = atoi(value);
+            else if( (scope->npc_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, value)) < 0 )
+                return "no npc type by that name";
+        }
+        else if( strcmp(clause, "player") == 0 )
+            snprintf(scope->player, sizeof(scope->player), "%s", value);
+        else if( strcmp(clause, "loc") == 0 )
+        {
+            if( strchr(value, ',') )
+            {
+                if( !parse_coord(value, &scope->loc_x, &scope->loc_z, &scope->loc_level) )
+                    return "loc:x,z[,level]";
+            }
+            else if( value[0] >= '0' && value[0] <= '9' )
+                scope->loc_type = atoi(value);
+            else if( (scope->loc_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, value)) < 0 )
+                return "no loc type by that name";
+        }
+        else if( strcmp(clause, "zone") == 0 )
+        {
+            if( !parse_coord(value, &scope->zone_x, &scope->zone_z, &level) )
+                return "zone:x,z[,level]";
+            scope->zone_level = level;
+        }
+        else if( strcmp(clause, "instance") == 0 )
+        {
+            if( !parse_coord(value, &scope->inst_x, &scope->inst_z, &level) )
+                return "instance:x,z";
+        }
+        else
+            return "scopes are npc:, player:, loc:, zone: and instance:";
+    }
+    return NULL;
+}
+
+/* The subjects a state runs for, for a scope to test. */
+struct DbgSubjects
+{
+    struct ToriRSServerPlayer* players[2];
+    struct ToriRSServerNpc* npcs[2];
+    const struct ToriRSServerSceneLoc* loc;
+    int loc_x, loc_z, loc_level, loc_type;
+};
+
+static void
+subjects_of(
+    struct ToriRSServerDebug* dbg,
+    struct SSVM_State* state,
+    struct DbgSubjects* out)
+{
+    memset(out, 0, sizeof(*out));
+    for( int which = 0; which < 2; which++ )
+    {
+        out->players[which] = (struct ToriRSServerPlayer*)state->active[SSVM_ENT_PLAYER][which];
+        out->npcs[which] = (struct ToriRSServerNpc*)state->active[SSVM_ENT_NPC][which];
+    }
+    if( state->active[SSVM_ENT_LOC][SSVM_PRIMARY] )
+    {
+        const struct ToriRSServerSceneLoc* loc =
+            ToriRSServer_ScriptLocResolve(dbg->srv, state->active[SSVM_ENT_LOC][SSVM_PRIMARY]);
+
+        if( loc )
+        {
+            /* Copied: the resolver's view of a zone loc lasts until the
+             * next resolve. */
+            out->loc = loc;
+            out->loc_x = loc->x;
+            out->loc_z = loc->z;
+            out->loc_level = loc->level;
+            out->loc_type = loc->loc_id;
+        }
+    }
+}
+
+static int
+in_zone(
+    int x,
+    int z,
+    int level,
+    const struct DbgScope* scope)
+{
+    return (x >> 3) == (scope->zone_x >> 3) && (z >> 3) == (scope->zone_z >> 3) &&
+           (scope->zone_level < 0 || level == scope->zone_level);
+}
+
+static int
+in_instance(
+    int x,
+    int z,
+    int handle)
+{
+    return handle > 0 && ToriRSServer_MapInstanceFind(x, z) == handle;
+}
+
+static int
+scope_matches(
+    struct ToriRSServerDebug* dbg,
+    struct SSVM_State* state,
+    const struct DbgScope* scope)
+{
+    struct DbgSubjects subj;
+    int ok;
+
+    if( !scope->any_clause )
+        return 1;
+    if( scope->never )
+        return 0;
+    subjects_of(dbg, state, &subj);
+    if( scope->npc_type >= 0 || scope->npc_slot >= 0 )
+    {
+        ok = 0;
+        for( int i = 0; i < 2; i++ )
+        {
+            const struct ToriRSServerNpc* n = subj.npcs[i];
+
+            if( !n || !n->active )
+                continue;
+            if( (scope->npc_type < 0 || n->type == scope->npc_type) &&
+                (scope->npc_slot < 0 || (int)(n - dbg->srv->npcs) == scope->npc_slot) )
+                ok = 1;
+        }
+        if( !ok )
+            return 0;
+    }
+    if( scope->player[0] )
+    {
+        ok = 0;
+        for( int i = 0; i < 2; i++ )
+            if( subj.players[i] && subj.players[i]->active &&
+                strcasecmp(subj.players[i]->display_name, scope->player) == 0 )
+                ok = 1;
+        if( !ok )
+            return 0;
+    }
+    if( scope->loc_type >= 0 && (!subj.loc || subj.loc_type != scope->loc_type) )
+        return 0;
+    if( scope->loc_x >= 0 &&
+        (!subj.loc || subj.loc_x != scope->loc_x || subj.loc_z != scope->loc_z ||
+         (scope->loc_level >= 0 && subj.loc_level != scope->loc_level)) )
+        return 0;
+    if( scope->zone_x >= 0 || scope->inst_x >= 0 )
+    {
+        int handle = scope->inst_x >= 0 ? ToriRSServer_MapInstanceFind(scope->inst_x, scope->inst_z) : 0;
+
+        if( scope->inst_x >= 0 && handle <= 0 )
+            return 0;
+        ok = 0;
+        for( int i = 0; i < 2; i++ )
+        {
+            const struct ToriRSServerPlayer* p = subj.players[i];
+            const struct ToriRSServerNpc* n = subj.npcs[i];
+
+            if( p && p->active &&
+                (scope->zone_x < 0 || in_zone(p->x, p->z, p->level, scope)) &&
+                (scope->inst_x < 0 || in_instance(p->x, p->z, handle)) )
+                ok = 1;
+            if( n && n->active &&
+                (scope->zone_x < 0 || in_zone(n->x, n->z, n->level, scope)) &&
+                (scope->inst_x < 0 || in_instance(n->x, n->z, handle)) )
+                ok = 1;
+        }
+        if( subj.loc && (scope->zone_x < 0 || in_zone(subj.loc_x, subj.loc_z, subj.loc_level, scope)) &&
+            (scope->inst_x < 0 || in_instance(subj.loc_x, subj.loc_z, handle)) )
+            ok = 1;
+        if( !ok )
+            return 0;
+    }
+    return 1;
+}
+
+/** "3", "=3", ">3", "%3": NULL on success. An empty text is no condition. */
+static const char*
+hit_parse(
+    const char* text,
+    struct DbgBpExtra* extra)
+{
+    const char* digits = text;
+    char* end = NULL;
+    long n;
+
+    extra->hit_op = 0;
+    extra->hit_n = 0;
+    while( *digits == ' ' )
+        digits++;
+    if( !*digits )
+        return NULL;
+    extra->hit_op = '=';
+    if( *digits == '=' || *digits == '>' || *digits == '%' )
+        extra->hit_op = *digits++;
+    if( digits[0] == '=' && extra->hit_op == '>' )
+        digits++; /* ">=" reads as ">" of one less */
+    n = strtol(digits, &end, 10);
+    if( end == digits || n <= 0 )
+    {
+        extra->hit_op = 0;
+        return "a hit count is N, =N, >N or %N";
+    }
+    extra->hit_n = (uint32_t)n;
+    if( text[0] == '>' && text[1] == '=' )
+        extra->hit_n--;
+    return NULL;
+}
+
+/* Count this hit; 1 when the count says stop. */
+static int
+hit_reached(struct DbgBpExtra* extra)
+{
+    extra->hits++;
+    if( !extra->hit_op )
+        return 1;
+    if( extra->hit_op == '=' )
+        return extra->hits == extra->hit_n;
+    if( extra->hit_op == '>' )
+        return extra->hits > extra->hit_n;
+    return extra->hits % extra->hit_n == 0;
+}
+
+/**
+ * A logpoint's message with each `{...}` filled in from the state about to
+ * run the line: `{$name}` or `{$i0}` a local, `{last_int}`, `{script}`,
+ * `{player}`, `{npc}` (its slot and type), `{loc}` (its type and tile).
+ * Anything else in braces is printed as written.
+ */
+static void
+log_format(
+    struct ToriRSServerDebug* dbg,
+    struct SSVM_State* state,
+    const char* message,
+    char* out,
+    size_t cap)
+{
+    size_t o = 0;
+
+    out[0] = '\0';
+    for( const char* c = message; *c && o + 1 < cap; )
+    {
+        const char* close;
+        char key[64];
+        char value[160];
+        size_t n;
+
+        if( *c != '{' || !(close = strchr(c, '}')) || (size_t)(close - c - 1) >= sizeof(key) )
+        {
+            out[o++] = *c++;
+            continue;
+        }
+        memcpy(key, c + 1, (size_t)(close - c - 1));
+        key[close - c - 1] = '\0';
+        value[0] = '\0';
+        if( key[0] == '$' && state->script )
+        {
+            int is_string = 0;
+            int slot = local_slot(state->script, key, &is_string);
+
+            if( slot < 0 )
+                snprintf(value, sizeof(value), "{%s?}", key);
+            else if( is_string )
+                snprintf(value, sizeof(value), "%s", state->str_locals[slot] ? state->str_locals[slot] : "");
+            else
+                snprintf(value, sizeof(value), "%d", (int)state->int_locals[slot]);
+        }
+        else if( strcmp(key, "last_int") == 0 )
+            snprintf(value, sizeof(value), "%d", (int)state->last_int);
+        else if( strcmp(key, "script") == 0 )
+            snprintf(value, sizeof(value), "%s", state->script ? state->script->name : "?");
+        else if( strcmp(key, "player") == 0 || strcmp(key, "npc") == 0 || strcmp(key, "loc") == 0 )
+        {
+            struct DbgSubjects subj;
+
+            subjects_of(dbg, state, &subj);
+            if( key[0] == 'p' )
+                snprintf(value, sizeof(value), "%s",
+                         subj.players[0] ? subj.players[0]->display_name : "null");
+            else if( key[0] == 'n' )
+            {
+                if( subj.npcs[0] )
+                    snprintf(value, sizeof(value), "npc #%d type %d",
+                             (int)(subj.npcs[0] - dbg->srv->npcs), subj.npcs[0]->type);
+                else
+                    snprintf(value, sizeof(value), "null");
+            }
+            else if( subj.loc )
+                snprintf(value, sizeof(value), "loc %d @ %d,%d,%d", subj.loc_type, subj.loc_x,
+                         subj.loc_z, subj.loc_level);
+            else
+                snprintf(value, sizeof(value), "null");
+        }
+        else
+            snprintf(value, sizeof(value), "{%s}", key);
+        n = strlen(value);
+        if( o + n >= cap )
+            n = cap - o - 1;
+        memcpy(out + o, value, n);
+        o += n;
+        c = close + 1;
+    }
+    out[o] = '\0';
+}
+
+/**
+ * The common decision for a breakpoint that has an extra: does this state
+ * match its scope, has the hit count come round, and is it only a logpoint?
+ * 1 to stop.
+ */
+static int
+extra_decides(
+    struct ToriRSServerDebug* dbg,
+    struct SSVM_State* state,
+    struct DbgBpExtra* extra)
+{
+    if( !scope_matches(dbg, state, &extra->scope) )
+        return 0;
+    if( !hit_reached(extra) )
+        return 0;
+    if( extra->log[0] )
+    {
+        char text[512];
+
+        log_format(dbg, state, extra->log, text, sizeof(text));
+        console(dbg, "%s", text);
+        return 0;
+    }
+    return 1;
+}
+
+/** VM callback: a line breakpoint was reached. */
+static int
+host_accept_breakpoint(
+    struct SSVM_State* state,
+    uint16_t breakpoint,
+    void* user)
+{
+    struct ToriRSServerDebug* dbg = (struct ToriRSServerDebug*)user;
+
+    for( int i = 0; i < DBG_LINE_EXTRAS_MAX; i++ )
+        if( dbg->line_extra[i].id == breakpoint )
+            return extra_decides(dbg, state, &dbg->line_extra[i]);
+    return 1;
+}
+
+/** Function breakpoints: halt at the entry (pc -1) of a script whose name
+ *  matches (`opnpc1,hans`, `[proc,foo]`, `ai_queue*`) and whose scope,
+ *  hit count and log message say so. */
 static int
 host_should_halt(
     struct SSVM_State* state,
@@ -566,7 +1015,8 @@ host_should_halt(
     if( n && bare[n - 1] == ']' )
         bare[n - 1] = '\0';
     for( int i = 0; i < dbg->function_bp_count; i++ )
-        if( glob_match(dbg->function_bps[i], bare) )
+        if( glob_match(dbg->function_bps[i], bare) &&
+            extra_decides(dbg, state, &dbg->function_extra[i]) )
             return 1;
     return 0;
 }
@@ -1862,6 +2312,9 @@ handle_initialize(
     ToriRSServer_DJsonBoolOut(m, "supportsFunctionBreakpoints", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsSetVariable", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsEvaluateForHovers", 1);
+    ToriRSServer_DJsonBoolOut(m, "supportsConditionalBreakpoints", 1);
+    ToriRSServer_DJsonBoolOut(m, "supportsHitConditionalBreakpoints", 1);
+    ToriRSServer_DJsonBoolOut(m, "supportsLogPoints", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsExceptionInfoRequest", 1);
     ToriRSServer_DJsonArrBegin(m, "exceptionBreakpointFilters");
     ToriRSServer_DJsonObjBegin(m, NULL);
@@ -1896,6 +2349,86 @@ handle_attach(
 }
 
 static void
+line_extra_drop(
+    struct ToriRSServerDebug* dbg,
+    uint16_t id)
+{
+    for( int i = 0; i < DBG_LINE_EXTRAS_MAX; i++ )
+        if( dbg->line_extra[i].id == id )
+            dbg->line_extra[i].id = 0;
+}
+
+/**
+ * Read one DAP breakpoint's `condition` (a scope, §3.1), `hitCondition` and
+ * `logMessage` into `extra`, on top of whatever scope it already has. NULL,
+ * or what was wrong with them.
+ */
+static const char*
+breakpoint_extra_fill(
+    struct ToriRSServerDebug* dbg,
+    int bp,
+    struct DbgBpExtra* extra)
+{
+    char text[DBG_LOG_MAX];
+    const char* refused;
+
+    if( ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "condition"), text,
+                                 sizeof(text)) &&
+        text[0] )
+    {
+        struct DbgScope more;
+
+        if( (refused = scope_parse(text, &more)) )
+            return refused;
+        if( extra->scope.any_clause )
+            return "give the scope after @ or as the condition, not both";
+        extra->scope = more;
+    }
+    if( ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "hitCondition"), text,
+                                 sizeof(text)) &&
+        (refused = hit_parse(text, extra)) )
+        return refused;
+    if( ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "logMessage"), text,
+                                 sizeof(text)) )
+        snprintf(extra->log, sizeof(extra->log), "%s", text);
+    return NULL;
+}
+
+/* A line breakpoint's extra, when it has one. NULL or the refusal. A
+ * refused breakpoint is still armed with an extra that never matches, so it
+ * cannot stop everything while it shows unverified. */
+static const char*
+breakpoint_extra_read(
+    struct ToriRSServerDebug* dbg,
+    int bp,
+    uint16_t id)
+{
+    struct DbgBpExtra extra;
+    const char* refused;
+    int slot = -1;
+
+    memset(&extra, 0, sizeof(extra));
+    scope_clear(&extra.scope);
+    refused = breakpoint_extra_fill(dbg, bp, &extra);
+    if( refused )
+    {
+        scope_clear(&extra.scope);
+        extra.scope.any_clause = 1;
+        extra.scope.never = 1;
+    }
+    else if( !extra.scope.any_clause && !extra.hit_op && !extra.log[0] )
+        return NULL; /* a plain breakpoint */
+    for( int i = 0; i < DBG_LINE_EXTRAS_MAX && slot < 0; i++ )
+        if( dbg->line_extra[i].id == 0 )
+            slot = i;
+    if( slot < 0 )
+        return "too many conditional breakpoints";
+    extra.id = id;
+    dbg->line_extra[slot] = extra;
+    return refused;
+}
+
+static void
 handle_set_breakpoints(
     struct ToriRSServerDebug* dbg,
     int64_t seq)
@@ -1906,6 +2439,7 @@ handle_set_breakpoints(
     int bps = arg_node(dbg, "breakpoints");
     int count = ToriRSServer_DJsonLength(&dbg->doc, bps);
     int32_t landed[DBG_SOURCE_LINES_MAX];
+    const char* refused[DBG_SOURCE_LINES_MAX];
 
     if( !ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "source.path"), path, sizeof(path)) )
     {
@@ -1927,15 +2461,19 @@ handle_set_breakpoints(
     }
     if( count > DBG_SOURCE_LINES_MAX )
         count = DBG_SOURCE_LINES_MAX;
+    /* This file's previous breakpoints, and their counts, are gone. */
+    for( int i = 0; i < src->count; i++ )
+        line_extra_drop(dbg, src->ids[i]);
     src->count = count;
     for( int i = 0; i < count; i++ )
     {
-        src->lines[i] = (int32_t)ToriRSServer_DJsonInt(
-            &dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, ToriRSServer_DJsonAt(&dbg->doc, bps, i), "line"),
-            0);
+        int bp = ToriRSServer_DJsonAt(&dbg->doc, bps, i);
+
+        src->lines[i] = (int32_t)ToriRSServer_DJsonInt(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "line"), 0);
         if( ++dbg->next_bp_id == 0 )
             dbg->next_bp_id = 1;
         src->ids[i] = dbg->next_bp_id;
+        refused[i] = breakpoint_extra_read(dbg, bp, src->ids[i]);
     }
     /* Re-arm everything: this file's old ids must go, and a table that
      * forgot one source's lines would silently drop them. */
@@ -1948,9 +2486,11 @@ handle_set_breakpoints(
     {
         ToriRSServer_DJsonObjBegin(m, NULL);
         ToriRSServer_DJsonNum(m, "id", src->ids[i]);
-        ToriRSServer_DJsonBoolOut(m, "verified", landed[i] != 0);
+        ToriRSServer_DJsonBoolOut(m, "verified", landed[i] != 0 && !refused[i]);
         ToriRSServer_DJsonNum(m, "line", landed[i] ? landed[i] : src->lines[i]);
-        if( !landed[i] )
+        if( refused[i] )
+            ToriRSServer_DJsonStr(m, "message", refused[i]);
+        else if( !landed[i] )
             ToriRSServer_DJsonStr(m, "message",
                                   "no loaded script was compiled from this line (check localRoot / "
                                   "remoteRoot, or recompile)");
@@ -1976,14 +2516,27 @@ handle_set_function_breakpoints(
     ToriRSServer_DJsonArrBegin(m, "breakpoints");
     for( int i = 0; i < count; i++ )
     {
-        char raw[128];
+        char raw[256];
         char* name = raw;
+        char* at;
+        int bp = ToriRSServer_DJsonAt(&dbg->doc, bps, i);
+        struct DbgBpExtra* extra = &dbg->function_extra[dbg->function_bp_count];
+        const char* refused = NULL;
         size_t n;
 
-        ToriRSServer_DJsonString(&dbg->doc,
-                                 ToriRSServer_DJsonGet(&dbg->doc, ToriRSServer_DJsonAt(&dbg->doc, bps, i),
-                                                       "name"),
-                                 raw, sizeof(raw));
+        ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "name"), raw, sizeof(raw));
+        memset(extra, 0, sizeof(*extra));
+        scope_clear(&extra->scope);
+        /* `opnpc1,*@npc:hans`: the scope after `@`, then the DAP condition
+         * (also a scope), the hit count and the log message. */
+        at = strchr(raw, '@');
+        if( at )
+        {
+            *at = '\0';
+            refused = scope_parse(at + 1, &extra->scope);
+        }
+        if( !refused )
+            refused = breakpoint_extra_fill(dbg, bp, extra);
         /* `[opnpc1,hans]`, `opnpc1,hans` and `opnpc1:hans` all mean one thing. */
         if( name[0] == '[' )
             name++;
@@ -1996,8 +2549,12 @@ handle_set_function_breakpoints(
         snprintf(dbg->function_bps[dbg->function_bp_count++], sizeof(dbg->function_bps[0]), "%s",
                  name);
         ToriRSServer_DJsonObjBegin(m, NULL);
-        ToriRSServer_DJsonBoolOut(m, "verified", name[0] != '\0');
+        ToriRSServer_DJsonBoolOut(m, "verified", name[0] != '\0' && !refused);
+        if( refused )
+            ToriRSServer_DJsonStr(m, "message", refused);
         ToriRSServer_DJsonObjEnd(m);
+        if( refused )
+            dbg->function_bp_count--; /* reported, never armed */
     }
     ToriRSServer_DJsonArrEnd(m);
     end_response(dbg);
@@ -2473,7 +3030,8 @@ handle_custom(
         int started;
 
         dbg->halt.driving++;
-        started = ToriRSServer_ScriptsDebugStart(srv, script, player, npc);
+        started = ToriRSServer_ScriptsDebugStart(srv, script, player, npc,
+                                                 ToriRSServer_DJsonBool(&dbg->doc, arg_node(dbg, "stopOnEntry"), 1));
         dbg->halt.driving--;
         if( !started )
         {
@@ -2683,6 +3241,7 @@ ToriRSServer_DebugOpen(
     ToriRSServer_DJsonOutInit(&dbg->msg);
     SSVM_DebugInit(&dbg->vm);
     dbg->vm.host_should_halt = host_should_halt;
+    dbg->vm.host_accept_breakpoint = host_accept_breakpoint;
     dbg->vm.host_user = dbg;
     dbg->vm.host_released = on_state_released;
     ToriRSServer_DebugHaltInit(&dbg->halt, ToriRSServer_MapInstanceFind);
@@ -2744,6 +3303,7 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
             SSVM_DebugClearBreakpoints(&dbg->vm);
             dbg->source_count = 0;
             dbg->function_bp_count = 0;
+            memset(dbg->line_extra, 0, sizeof(dbg->line_extra));
             dbg->vm.host_armed = 0;
             return;
         }

@@ -67,7 +67,8 @@ ToriRSServer_DJsonGet(
     int object,
     const char* key);
 
-/** Follow a dotted path of object keys from `node` ("arguments.source.path"). */
+/** Follow a dotted path from `node` ("arguments.source.path"); a number
+ *  steps into an array ("body.breakpoints.0.line"). */
 int
 ToriRSServer_DJsonPath(
     const struct ToriRSServerDJson* doc,

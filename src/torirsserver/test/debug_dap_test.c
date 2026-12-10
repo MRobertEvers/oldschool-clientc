@@ -384,6 +384,17 @@ variable(
     return -9999;
 }
 
+/* Scripts the debugger holds right now. */
+static int
+held_count(void)
+{
+    int held = 0;
+
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(&srv); i++ )
+        held += ToriRSServer_DebugHeldState(&srv, i) != NULL;
+    return held;
+}
+
 static int
 thread_listed(int id)
 {
@@ -669,6 +680,90 @@ main(
         for( int i = 0; i < 20; i++ )
             pump_once();
         CHECK(!thread_listed(t4), "with errors off the script just ends");
+    }
+
+    printf("conditions, hit counts and logpoints\n");
+    {
+        int held_before = held_count();
+        char text[256] = "";
+
+        /* A condition is a scope: this one names a player the forced run
+         * does not have, so it never stops. */
+        snprintf(args, sizeof(args),
+                 "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3,\"condition\":\"player:nobody\"}]}",
+                 g_src_path);
+        CHECK(call("setBreakpoints", args), "a conditional breakpoint");
+        CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.0.verified"), 0),
+              "is verified");
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it");
+        CHECK(held_count() == held_before, "a scope that does not match does not stop");
+
+        snprintf(args, sizeof(args),
+                 "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3,\"condition\":\"frog:1\"}]}",
+                 g_src_path);
+        CHECK(call("setBreakpoints", args), "a condition that is not a scope");
+        CHECK(!ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.0.verified"), 1),
+              "is shown unverified");
+        CHECK(ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.0.message"), text,
+                                       sizeof(text)) && strstr(text, "scopes are") != NULL,
+              "with the reason");
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it");
+        CHECK(held_count() == held_before, "and never stops");
+
+        snprintf(args, sizeof(args),
+                 "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3,\"hitCondition\":\"2\"}]}",
+                 g_src_path);
+        CHECK(call("setBreakpoints", args), "a hit count of 2");
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "first run");
+        CHECK(held_count() == held_before, "the first hit passes");
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "second run");
+        {
+            int t5 = await_stopped("breakpoint");
+
+            CHECK(held_count() == held_before + 1, "the second hit stops");
+            snprintf(args, sizeof(args), "{\"threadId\":%d}", t5);
+            CHECK(call("continue", args), "continue it");
+            CHECK(held_count() == held_before, "and it ends");
+        }
+
+        snprintf(args, sizeof(args),
+                 "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3,\"logMessage\":\"b={$b} a={$a} in {script} {nope}\"}]}",
+                 g_src_path);
+        CHECK(call("setBreakpoints", args), "a logpoint");
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it");
+        CHECK(await("event", "output"), "it prints");
+        body_str("output", text, sizeof(text));
+        CHECK(strstr(text, "b=40 a=20 in [proc,dbg_inner] {nope}") != NULL, "the locals and the script, filled in");
+        CHECK(held_count() == held_before, "and does not stop");
+
+        snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[]}", g_src_path);
+        CHECK(call("setBreakpoints", args), "clear the line breakpoints");
+
+        CHECK(call("setFunctionBreakpoints",
+                   "{\"breakpoints\":[{\"name\":\"proc:dbg_inner@zone:3200,3200\"},{\"name\":\"proc,x@npc:\"}]}"),
+              "scoped function breakpoints");
+        CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.0.verified"), 0),
+              "a zone scope is accepted");
+        CHECK(!ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.1.verified"), 1),
+              "an empty scope is refused");
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it");
+        CHECK(held_count() == held_before, "nothing of the run stands in that zone, so it does not stop");
+        CHECK(call("setFunctionBreakpoints", "{\"breakpoints\":[{\"name\":\"[proc,dbg_inner]\"}]}"),
+              "the same, unscoped");
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it");
+        {
+            int t6 = await_stopped("function breakpoint");
+
+            frames = top_frame(t6, name, sizeof(name), &line, &frame_id);
+            CHECK(strcmp(name, "[proc,dbg_inner]") == 0, "stops on entry to the callee");
+            CHECK(call("setFunctionBreakpoints", "{\"breakpoints\":[]}"), "clear");
+            snprintf(args, sizeof(args), "{\"threadId\":%d}", t6);
+            CHECK(call("continue", args), "continue");
+            CHECK(held_count() == held_before, "and it ends");
+        }
     }
 
     printf("zone and world pauses\n");

@@ -322,6 +322,9 @@ SSVM_DebugCheck(
         return 0;
     }
 
+    if( breakpoint && debug->host_accept_breakpoint &&
+        !debug->host_accept_breakpoint(state, breakpoint, debug->host_user) )
+        breakpoint = 0;
     if( breakpoint )
     {
         clear_step(debug, state);

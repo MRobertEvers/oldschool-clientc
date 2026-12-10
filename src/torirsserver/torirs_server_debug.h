@@ -102,15 +102,18 @@ ToriRSServer_ScriptsDebugRun(
     struct ToriRSServerPlayer* owner);
 
 /**
- * Start the script named `name` ("[opnpc1,hans]") for the debugger, halted
- * before its first statement: `player` as the active player (may be NULL) and
- * npc `npc_slot` (-1 for none) as the active npc. Returns 1 when it started.
+ * Start the script named `name` ("[opnpc1,hans]") for the debugger:
+ * `player` as the active player (may be NULL) and npc `npc_slot` (-1 for
+ * none) as the active npc. With `stop_on_entry` it halts before its first
+ * statement; without, it runs until a breakpoint or its end. Returns 1 when
+ * it started.
  */
 int
 ToriRSServer_ScriptsDebugStart(
     struct ToriRSServer* srv,
     const char* name,
     struct ToriRSServerPlayer* player,
-    int npc_slot);
+    int npc_slot,
+    int stop_on_entry);
 
 #endif

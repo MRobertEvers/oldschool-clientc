@@ -302,7 +302,11 @@ ToriRSServer_DJsonPath(
         assert(n < sizeof(key));
         memcpy(key, path, n);
         key[n] = '\0';
-        node = ToriRSServer_DJsonGet(doc, node, key);
+        /* `breakpoints.0.line`: a number steps into an array. */
+        if( node < doc->count && doc->nodes[node].kind == DJSON_ARRAY && key[0] >= '0' && key[0] <= '9' )
+            node = ToriRSServer_DJsonAt(doc, node, atoi(key));
+        else
+            node = ToriRSServer_DJsonGet(doc, node, key);
         path += n;
         if( *path == '.' )
             path++;

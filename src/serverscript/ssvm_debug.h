@@ -132,6 +132,13 @@ struct SSVM_Debug
     /** Optional, consulted at statement starts while `host_armed`: return 1 to
      *  halt with SSVM_HALT_HOST. */
     SSVM_DebugHostHalt host_should_halt;
+    /** Asked when a line breakpoint is reached in a haltable run: 0 runs on
+     *  as if there were none (a condition, a hit count, a logpoint). NULL
+     *  accepts every one. Shares host_user. */
+    int (*host_accept_breakpoint)(
+        struct SSVM_State* state,
+        uint16_t breakpoint,
+        void* user);
     void* host_user;
     int host_armed;
     /** Optional: told when a state is released, so a host that listed it (a
