@@ -729,6 +729,177 @@ test_mixed_record(void)
     RSCache_BufferRelease(&buf);
 }
 
+/* A borrowed buffer of `size` bytes over `backing`, whose bytes past `size` are
+ * a poison value: a reader that looks past the end sees non-zero data, so a
+ * zero result proves it stopped at `size` rather than read the poison. */
+static void
+short_buffer(
+    struct RSCache_Buffer* buf,
+    uint8_t* backing,
+    uint32_t backing_size,
+    const uint8_t* bytes,
+    uint32_t size)
+{
+    memset(backing, 0xff, backing_size);
+    if( size > 0 )
+        memcpy(backing, bytes, size);
+    RSCache_BufferInit(buf, backing, size);
+}
+
+static void
+test_short_read(void)
+{
+    RSCACHE_TEST_GROUP("short read latch");
+
+    uint8_t backing[16];
+    struct RSCache_Buffer buf;
+
+    /* Fresh buffers start unlatched, both modes. */
+    short_buffer(&buf, backing, sizeof(backing), NULL, 0);
+    RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    {
+        struct RSCache_Buffer owned;
+        RSCache_BufferInitAlloc(&owned, 0);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&owned));
+        RSCache_BufferRelease(&owned);
+    }
+    {
+        struct RSCache_Buffer designated = { .data = backing, .size = 0, .position = 0 };
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&designated));
+    }
+
+    /* An exact read-through does not latch. */
+    {
+        static const uint8_t bytes[] = { 1, 0, 2, 0, 0, 3, 0, 0, 0, 4 };
+        short_buffer(&buf, backing, sizeof(backing), bytes, sizeof(bytes));
+        RSCACHE_CHECK_EQ(g1(&buf), 1);
+        RSCACHE_CHECK_EQ(g2(&buf), 2);
+        RSCACHE_CHECK_EQ(g3(&buf), 3);
+        RSCACHE_CHECK_EQ(g4(&buf), 4);
+        RSCACHE_CHECK_EQ(buf.position, buf.size);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    }
+
+    /* Each fixed-width read: returns 0, does not advance, latches. One byte
+     * short of each width so the poison would be read by an unguarded reader. */
+    {
+        static const uint8_t bytes[] = { 0x7f, 0x7f, 0x7f };
+        struct
+        {
+            const char* name;
+            uint32_t size;
+            int which;
+        } cases[] = {
+            { "g1", 0, 1 }, { "g1b", 0, 2 }, { "g2", 1, 3 }, { "g2b", 1, 4 },
+            { "g3", 2, 5 }, { "g4", 3, 6 },  { "g8", 3, 7 }, { "gf", 3, 8 },
+        };
+        for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
+        {
+            short_buffer(&buf, backing, sizeof(backing), bytes, cases[i].size);
+            long long got = -1;
+            switch( cases[i].which )
+            {
+            case 1: got = g1(&buf); break;
+            case 2: got = g1b(&buf); break;
+            case 3: got = g2(&buf); break;
+            case 4: got = g2b(&buf); break;
+            case 5: got = g3(&buf); break;
+            case 6: got = g4(&buf); break;
+            case 7: got = g8(&buf); break;
+            case 8: got = (long long)gf(&buf); break;
+            }
+            RSCACHE_CHECK_EQ(got, 0);
+            RSCACHE_CHECK_EQ(buf.position, 0);
+            RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        }
+    }
+
+    /* The smart readers stop at the end instead of peeking the poison byte. */
+    {
+        int (*readers[])(struct RSCache_Buffer*) = {
+            RSCache_BufferReadVarUInt,
+            RSCache_BufferReadBigSmart,
+            RSCache_BufferReadShortSmart,
+            RSCache_BufferReadUnsignedShortSmart,
+            RSCache_BufferReadUnsignedIntSmartShortCompat,
+            RSCache_BufferReadVarInt2,
+        };
+        for( size_t i = 0; i < sizeof(readers) / sizeof(readers[0]); i++ )
+        {
+            short_buffer(&buf, backing, sizeof(backing), NULL, 0);
+            RSCACHE_CHECK_EQ(readers[i](&buf), 0);
+            RSCACHE_CHECK_EQ(buf.position, 0);
+            RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        }
+        /* Peek byte present but its second byte is not: the two-byte form
+         * fails through G2 and still latches. */
+        static const uint8_t wide[] = { 0x80 };
+        short_buffer(&buf, backing, sizeof(backing), wide, sizeof(wide));
+        RSCACHE_CHECK_EQ(gushortsmart(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        /* A varint2 whose continuation bit runs off the end. */
+        static const uint8_t cont[] = { 0x81 };
+        short_buffer(&buf, backing, sizeof(backing), cont, sizeof(cont));
+        RSCACHE_CHECK_EQ(gvarint2(&buf), 1);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+    }
+
+    /* Strings: a terminator in range does not latch; a missing one does, and
+     * the bytes found are still returned. */
+    {
+        static const uint8_t ok[] = { 'a', 'b', 0 };
+        short_buffer(&buf, backing, sizeof(backing), ok, sizeof(ok));
+        char* s = gcstring(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+
+        static const uint8_t cut[] = { 'a', 'b' };
+        short_buffer(&buf, backing, sizeof(backing), cut, sizeof(cut));
+        s = gcstring(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+
+        short_buffer(&buf, backing, sizeof(backing), cut, sizeof(cut));
+        s = gstringnewline(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+    }
+
+    /* Sticky: later in-range reads and a manual rewind leave it set; only the
+     * explicit clear (or a re-init) resets it. */
+    {
+        static const uint8_t bytes[] = { 9, 8 };
+        short_buffer(&buf, backing, sizeof(backing), bytes, sizeof(bytes));
+        RSCACHE_CHECK_EQ(g4(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g1(&buf), 9);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        buf.position = 0;
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCache_BufferClearShortRead(&buf);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g2(&buf), 0x0908);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g1(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCache_BufferInit(&buf, backing, sizeof(bytes));
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    }
+
+    /* Writes never latch, including into an owned buffer that grows. */
+    {
+        struct RSCache_Buffer owned;
+        RSCache_BufferInitAlloc(&owned, 1);
+        p4(&owned, 0x01020304);
+        p8(&owned, 5);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&owned));
+        RSCache_BufferRelease(&owned);
+    }
+}
+
 int
 main(void)
 {
@@ -745,5 +916,6 @@ main(void)
     test_params();
     test_ownership();
     test_mixed_record();
+    test_short_read();
     return rscache_test_report("rsbuffer");
 }

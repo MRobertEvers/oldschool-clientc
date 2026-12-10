@@ -50,7 +50,74 @@ struct RSCache_Buffer
     /* Trailing so existing `{ .data = .., .size = .., .position = .. }`
      * initialisers keep working and default to borrowed. */
     bool owns_data;
+    /** Sticky short-read latch — see "Short reads" below. Trailing for the
+     *  same reason as owns_data: every existing initialiser zeroes it. */
+    bool short_read;
 };
+
+/*
+ * ## Short reads
+ *
+ * A decoder ("form") may read a record straight through and test once at the
+ * end, instead of checking the cursor before every field:
+ *
+ *     int a = g1(buf); int b = g2(buf); char* s = gcstring(buf); ...
+ *     if( RSCache_BufferShortRead(buf) ) { ...record was truncated... }
+ *
+ * When a read below needs more bytes than remain it returns 0 (a NUL-terminated
+ * read returns what it found), does NOT advance `position`, never touches memory
+ * at or past `data[size]`, and sets `short_read`. The latch is sticky: only
+ * RSCache_BufferInit / RSCache_BufferInitAlloc / RSCache_BufferRelease /
+ * RSCache_BufferDetach / RSCache_BufferClearShortRead clear it. Rewinding
+ * `position` by hand does NOT clear it, and a buffer built field-by-field
+ * (`buf.data = ..; buf.size = ..;`) without a designated initialiser has an
+ * indeterminate latch until one of those runs. Values read after the latch
+ * has been set are meaningless (the cursor did not move, so later reads see
+ * shifted bytes); discard the record.
+ *
+ * These reads LATCH:
+ *   RSCache_BufferG1, G1b, G2, G2b, G3, G4, G8 (via G4),
+ *   RSCache_BufferReadFloat (via G4),
+ *   RSCache_BufferReadVarInt2 (end reached before the final group),
+ *   RSCache_BufferReadVarUInt, RSCache_BufferReadBigSmart,
+ *   RSCache_BufferReadShortSmart, RSCache_BufferReadUnsignedShortSmart,
+ *   RSCache_BufferReadUnsignedIntSmartShortCompat (via the above),
+ *   RSCache_BufferReadStringNullTerminated / NewlineTerminated (end reached
+ *   with no terminator; the bytes found are still returned, allocated),
+ *   and the g1/g2/... aliases in this header that forward to them.
+ *
+ * Before the latch existed every read in that list already returned 0 without
+ * advancing at the end, except the four smart readers (VarUInt, BigSmart,
+ * ShortSmart, UnsignedShortSmart), which peeked `data[position]` unchecked —
+ * an out-of-bounds read. They now stop at the end like the rest, and
+ * ShortSmart / UnsignedShortSmart, whose two-byte form used to return G2's 0
+ * minus the bias (-0xC000 / -0x8000) when one byte was left, return 0 there.
+ * No other behaviour changed: the latch is written only on the failure path and
+ * read by nobody but RSCache_BufferShortRead.
+ *
+ * These do NOT latch (unchanged behaviour):
+ *   RSCache_BufferReadUsmart   — asserts `position < size`;
+ *   RSCache_BufferReadto       — asserts the whole span is present;
+ *   RSCache_BufferReadParams   — has its own per-field checks, logs and
+ *                                returns a partial (freed) map;
+ *   the `*At(data, offset)` raw-pointer readers — no buffer, no bounds.
+ * A form that must read straight through checks RSCache_BufferRemaining before
+ * those, or uses a latching read.
+ */
+
+/** True once any latching read ran past the end since the last clear. */
+static inline bool
+RSCache_BufferShortRead(const struct RSCache_Buffer* buffer)
+{
+    return buffer->short_read;
+}
+
+/** Reset the latch, e.g. before decoding the next record from the same buffer. */
+static inline void
+RSCache_BufferClearShortRead(struct RSCache_Buffer* buffer)
+{
+    buffer->short_read = false;
+}
 
 /** Borrowed mode: wrap caller memory. `size` is a hard capacity. */
 void

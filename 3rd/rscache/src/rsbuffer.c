@@ -20,6 +20,7 @@ RSCache_BufferInit(
     buffer->size = size;
     buffer->position = 0;
     buffer->owns_data = false;
+    buffer->short_read = false;
 }
 
 bool
@@ -36,12 +37,14 @@ RSCache_BufferInitAlloc(
         buffer->size = 0;
         buffer->position = 0;
         buffer->owns_data = false;
+        buffer->short_read = false;
         return false;
     }
 
     buffer->size = initial_capacity;
     buffer->position = 0;
     buffer->owns_data = true;
+    buffer->short_read = false;
     return true;
 }
 
@@ -56,6 +59,7 @@ RSCache_BufferRelease(struct RSCache_Buffer* buffer)
     buffer->size = 0;
     buffer->position = 0;
     buffer->owns_data = false;
+    buffer->short_read = false;
 }
 
 uint8_t*
@@ -79,6 +83,7 @@ RSCache_BufferDetach(
     buffer->size = 0;
     buffer->position = 0;
     buffer->owns_data = false;
+    buffer->short_read = false;
     return data;
 }
 
@@ -126,11 +131,20 @@ buffer_reserve(
     (void)room;
 }
 
+/* The one failure path of every latching read: see "Short reads" in
+ * rsbuffer.h. Returns 0 so a reader can `return buffer_short(buffer);`. */
+static inline int
+buffer_short(struct RSCache_Buffer* buffer)
+{
+    buffer->short_read = true;
+    return 0;
+}
+
 int
 RSCache_BufferG1(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
-        return 0;
+        return buffer_short(buffer);
     return buffer->data[buffer->position++] & 0xff;
 }
 
@@ -149,7 +163,7 @@ int8_t
 RSCache_BufferG1b(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
-        return 0;
+        return (int8_t)buffer_short(buffer);
     return buffer->data[buffer->position++];
 }
 
@@ -167,7 +181,7 @@ int
 RSCache_BufferG2(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 2u > buffer->size )
-        return 0;
+        return buffer_short(buffer);
     int value =
         (buffer->data[buffer->position] & 0xff) << 8 | (buffer->data[buffer->position + 1] & 0xff);
     buffer->position += 2;
@@ -189,7 +203,7 @@ int
 RSCache_BufferG2b(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 2u > buffer->size )
-        return 0;
+        return buffer_short(buffer);
     int value =
         (buffer->data[buffer->position] & 0xff) << 8 | (buffer->data[buffer->position + 1] & 0xff);
     buffer->position += 2;
@@ -212,7 +226,7 @@ int
 RSCache_BufferG3(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 3u > buffer->size )
-        return 0;
+        return buffer_short(buffer);
     int value = (buffer->data[buffer->position] & 0xff) << 16 |
                 (buffer->data[buffer->position + 1] & 0xff) << 8 |
                 (buffer->data[buffer->position + 2] & 0xff);
@@ -235,7 +249,7 @@ int
 RSCache_BufferG4(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 4u > buffer->size )
-        return 0;
+        return buffer_short(buffer);
     /* Assembled in uint32_t: a first byte >= 0x80 shifted into bit 31 of an
      * int is undefined; the cast back is the two's-complement value. */
     int value = (int)((uint32_t)(buffer->data[buffer->position] & 0xff) << 24 |
@@ -284,7 +298,10 @@ RSCache_BufferReadVarInt2(struct RSCache_Buffer* buffer)
     do
     {
         if( buffer->position >= buffer->size )
+        {
+            buffer_short(buffer);
             break;
+        }
         byte = RSCache_BufferG1(buffer);
         value |= (byte & 0x7f) << bits;
         bits += 7;
@@ -437,6 +454,8 @@ RSCache_BufferWriteUsmart(
 int
 RSCache_BufferReadVarUInt(struct RSCache_Buffer* buffer)
 {
+    if( buffer->position >= buffer->size )
+        return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
         return RSCache_BufferG2(buffer);
@@ -446,6 +465,8 @@ RSCache_BufferReadVarUInt(struct RSCache_Buffer* buffer)
 int
 RSCache_BufferReadBigSmart(struct RSCache_Buffer* buffer)
 {
+    if( buffer->position >= buffer->size )
+        return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
     {
@@ -489,19 +510,24 @@ read_string(
     // the terminator is missing (e.g. a truncated network packet).
     int pos = buffer->position;
     int length = 0;
+    bool terminated = false;
     while( buffer->position < buffer->size )
     {
         int ch = RSCache_BufferG1(buffer);
         if( ch == stop_char )
         {
+            terminated = true;
             break;
         }
         length++;
     }
+    if( !terminated )
+        buffer_short(buffer);
 
     // Reset position and allocate string
     buffer->position = pos;
     char* string = RSCACHE_MALLOC(length + 1);
+    assert(string);
     int i = 0;
 
     while( buffer->position < buffer->size )
@@ -718,7 +744,12 @@ RSCache_BufferWriteUnsignedIntSmartShortCompat(
 int
 RSCache_BufferReadShortSmart(struct RSCache_Buffer* buffer)
 {
+    if( buffer->position >= buffer->size )
+        return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
+    /* Short in the two-byte form: 0, not the bias (-0xC000) applied to G2's 0. */
+    if( peek >= 128 && buffer->position + 2u > buffer->size )
+        return buffer_short(buffer);
     return peek < 128 ? (RSCache_BufferG1(buffer) - 64) : (RSCache_BufferG2(buffer) - 0xC000);
 }
 
@@ -737,7 +768,12 @@ RSCache_BufferWriteShortSmart(
 int
 RSCache_BufferReadUnsignedShortSmart(struct RSCache_Buffer* buffer)
 {
+    if( buffer->position >= buffer->size )
+        return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
+    /* Short in the two-byte form: 0, not the bias (-0x8000) applied to G2's 0. */
+    if( peek >= 128 && buffer->position + 2u > buffer->size )
+        return buffer_short(buffer);
     return peek < 128 ? RSCache_BufferG1(buffer) : (RSCache_BufferG2(buffer) - 0x8000);
 }
 
