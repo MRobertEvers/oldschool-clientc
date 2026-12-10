@@ -637,6 +637,47 @@ test_outputs(void)
     RSCACHE_CHECK(revconfig_fails("[pack]\nrevision = 1\n[dat2_pack:]\n", "section name"));
 }
 
+/* cachepack's `id=name` files put a comment after a line, ` // ...`: a name
+ * table may be one of them, listed unchanged. */
+static void
+test_trailing_comments(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevType* param;
+
+    RSCACHE_TEST_GROUP("comments: ` //` after a line ends it; `//` inside a name does not");
+    mkdirs("comments");
+    put("comments/pack_revconfig.ini",
+        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "2 = 2_configs.pack   // the configs\n"
+        "7 = 7_models.pack\n");
+    put("comments/2_configs.pack", "11 = param @ param.compack\t// the cache's\n");
+    put("comments/7_models.pack", "0 = npc//head\n1 = npc/body // a body\n");
+    put("comments/param.compack",
+        "// cachepack's header\n"
+        "388=trail_item_group  // cache: param_258\n"
+        "389=plain\n"
+        "unpinned_one // ours\n");
+    result = load("comments/pack_revconfig.ini", NULL, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result != RSCACHE_PACKREV_OK )
+    {
+        printf("    %s\n", err.message);
+        RSCache_PackRevFree(&config);
+        return;
+    }
+    param = RSCache_PackRevTypeNamed(&config, "param");
+    RSCACHE_CHECK(param && param->record_count == 3);
+    RSCACHE_CHECK_EQ(id_of(param, "trail_item_group"), 388);
+    RSCACHE_CHECK_EQ(id_of(param, "unpinned_one"), 390);
+    RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc//head"), 0);
+    RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/body"), 1);
+    RSCache_PackRevFree(&config);
+}
+
 static void
 test_namespace_errors(void)
 {
@@ -1563,6 +1604,7 @@ main(
     RSCache_PackRevFree(NULL);
     test_layout();
     test_outputs();
+    test_trailing_comments();
     test_namespace_errors();
     test_revconfig_errors();
     test_includes();

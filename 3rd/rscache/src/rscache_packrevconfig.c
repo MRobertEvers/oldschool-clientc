@@ -82,8 +82,11 @@ pr_fail(
     return 0;
 }
 
-/* One line of `text` at `*at`: [start, end) trimmed, with a `;` comment and a
- * whole-line `#` or `//` comment removed. 0 at the end of the text. */
+/* One line of `text` at `*at`: [start, end) trimmed, with a `;` comment, a
+ * whole-line `#` or `//` comment and a ` //` comment after whitespace removed
+ * (cachepack's own `id=name` files carry those: `388=trail_item_group  //
+ * cache: param_258`). A name holds no space, so ` //` cannot be part of one.
+ * 0 at the end of the text. */
 static int
 pr_next_line(
     const char* text,
@@ -106,7 +109,9 @@ pr_next_line(
     *at = end < length ? end + 1 : end;
     (*out_line)++;
     stop = start;
-    while( stop < end && text[stop] != ';' )
+    while( stop < end && text[stop] != ';' &&
+           !(stop > start && stop + 1 < end && text[stop] == '/' && text[stop + 1] == '/' &&
+             isspace((unsigned char)text[stop - 1])) )
         stop++;
     while( start < stop && isspace((unsigned char)text[start]) )
         start++;

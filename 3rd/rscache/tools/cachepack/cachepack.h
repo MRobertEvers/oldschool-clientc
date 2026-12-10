@@ -555,6 +555,19 @@ cp_names_emit_gamevals(
     const char* out_cache_dir);
 
 /**
+ * The payload of one flat gameval archive: a FileList of `pack`'s names, one
+ * file per named id, ascending. Returns 1 with `*out_payload` (malloc'd), its
+ * size and the member ids (malloc'd); 0 when the pack names nothing.
+ */
+int
+cp_gameval_payload(
+    const struct LC_Pack* pack,
+    uint8_t** out_payload,
+    uint32_t* out_size,
+    int** out_ids,
+    int* out_count);
+
+/**
  * The gameval archives the flat emit cannot regenerate, as raw container bytes.
  *
  * Archive 14 is nested (interface + component names), 10 is keyed (dbtable +

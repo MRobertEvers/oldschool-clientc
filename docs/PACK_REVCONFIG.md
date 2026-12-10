@@ -95,8 +95,10 @@ output.
   reached, each once. A file a carried line only names (the rename table) is
   not read and not hashed.
 - **`RSCache_PackSource`** is the adapter: `open_group` (optional; may set
-  the group's compression, version, name hash and file ids), `file` (the
-  bytes of one file), `close_group`.
+  the group's compression, version, name hash and file ids), `group`
+  (optional; hands over the group's stored container whole, so a group
+  carried from another cache, or one the caller encrypted, is written as
+  given), `file` (the bytes of one file), `close_group`.
 - **`RSCache_PackFileSourceNew(root)`** is the adapter over files on disk:
   `<root>/<index>/<group name>` is a one-file group, or a directory of files
   named by id; `<root>/<index>/<type>/<record name>` is a record.
@@ -197,12 +199,26 @@ mock_zone_clock
 - **A record is in a cache only if its name is in a table that cache's pack
   lists.** Records stay `[name]` blocks in the content tree. A listed name
   with no block is an error; a block no table names is not packed.
+  *Today's tree has 23 such names* (22 in Jagex's tables with no record
+  anywhere, and one npc); until they are cleaned up the build leaves them
+  out, as today's bake does, and prints the count.
+- **Comments.** `;`, `#` and `//` start a comment line, and ` //` after
+  whitespace ends a line: Jagex-derived tables carry notes that way
+  (`388=trail_item_group  // cache: param_258`).
 
 This is the whole replacement for `.alloc`, `.client`, `.server`,
 `ss_allocate.py`, the `content.ini` floors and `alloc_rebase.py`. The
 existing `.alloc` files are already `id=name` tables, so the first pack
-revconfig can list them unchanged (all pinned); they lose their ids later,
-once nothing on disk holds one (see [Phases](#phases)).
+revconfig lists them pinned; they lose their ids later, once nothing on
+disk holds one (see [Phases](#phases)). Two things keep them from being
+listed exactly as they are, and `tools/pack_revconfig_init.py` handles
+both when it writes the first pack revconfig:
+
+- The npc, loc and obj ledgers mix names the client cache carries with
+  server-only ones, so each is split by side into
+  `tables/<type>.client.alloc` and `tables/<type>.server.alloc`.
+- A lane's ledger repeats a few of the root ledger's lines (7 today). An
+  identical repeat is dropped; a conflicting one is an error.
 
 ### How unpinned names get ids
 
@@ -222,8 +238,11 @@ Ids are 32-bit everywhere on the server. For the records of a config type:
   outgrows 16 bits.
 - Client-visible ids must fit the client's field for that type on that
   revision (16 bits for npcs, locs, objs, seqs, spotanims and inventories on
-  osrs243). The build stops, naming the type and the count, when a type
-  runs out, unless that type is [wide](#wide-ids-on-the-client).
+  osrs243; every other type is held below the server range until its real
+  field width is written down). The build stops, naming the type and the
+  count, when a type runs out, unless that type is
+  [wide](#wide-ids-on-the-client). A pinned id a client pack lists is
+  checked the same way.
   Locs are the tight one: Jagex uses 63,925 of 65,536. We do not expect to
   add many.
 - Asset **groups** (models, map squares, scripts) are not put in the high
@@ -247,11 +266,31 @@ epoch = dat2
 include = ../osrs243/pack_revconfig_osrs243.ini   ; a lane, or a variant
 
 [sources]
+content = ../..
+base    = ../../../cache.osrs243
+rev     = osrs243
 configs = configs server/scripts
+lanes   =
+
+[name_hashes]
+8 = 8_sprites.hashes
 ```
 
-- `[sources]` lists the directories searched for record blocks. A custom
-  world names only its own.
+- `[sources]` is the packers' section, carried by rscache as written.
+  `content` is the content tree, `configs` the directories searched for
+  record blocks (a custom world names only its own), `lanes` the lanes
+  built in, `rev` the cache profile, and `base` the cache a client output
+  starts from. `--base` on the command line overrides `base`, so the file
+  need not hold a path from one machine.
+- **The client output is the base cache plus the tree's edits.** A group
+  the tree has no source for is carried from the base whole, and each
+  index's table version, group versions and name flags continue from the
+  base's. That is what makes the output identical to today's bake; a tree
+  with no base writes only what it states.
+- `[name_hashes]` is interim. 19,025 groups of Jagex's (music, sprites,
+  binary, clientscripts) are stored under a name hash that is not the hash
+  of any name the tree holds, so a pack-file line cannot express it. Each
+  index's `<group id> = <hash>` file carries them until pack files can.
 - `include` adds another pack revconfig's indexes, groups and tables to this
   one. It can only **add**: a second line for the same index or group
   appends its tables, and a duplicate name is still an error. A lane is a
@@ -472,7 +511,16 @@ share under `src/`.
    first osrs243 pack revconfig lists today's files as they are (`.alloc`
    tables pinned). cachepack supplies the client output through its
    adapter; the server's packer (new, under `src/`) holds the id policy.
-   Gate: the client cache is byte-identical to today's.
+   *(done.)* `tools/pack_revconfig_init.py` writes the pack revconfig;
+   `cachepack pack --revconfig` and `torirspack client` build the client
+   output, the second in one process with the server's id policy;
+   `tools/pack_cache_compare.py` is the gate. Against today's bake of the
+   same tree: the master-index CRC, all 23 reference tables and all 121,768
+   group containers are identical. The `.dat2` file is not, and should not
+   be: today's bake copies the base and appends every rewritten group
+   (519 MB); the new build writes each group once (265 MB).
+   The pack revconfig is generated, not yet committed to the content tree,
+   and today's `cachepack pack` stays the path every live build uses.
 4. **32-bit ids on the server.** *(done for variables, params, dbtable
    columns, script operands and the wire.)* Tested with synthetic
    server-range ids while the server still boots from today's pack.

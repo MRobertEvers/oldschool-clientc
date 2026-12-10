@@ -70,6 +70,28 @@ struct RSCache_PackGroupFormat
     const int32_t* file_name_hashes;
 };
 
+/**
+ * A group supplied whole: its container as stored, which rscache writes as
+ * given instead of compressing the group's files. For bytes the source already
+ * holds in container form (a group carried from another cache) or must
+ * frame itself (an encrypted group: rscache does not encrypt).
+ *
+ * `data` is a container (compression byte, length, [uncompressed length],
+ * body) optionally followed by a 2- or 4-byte version trailer, which is
+ * written too: `RSCache_PackBuildOptions.trailer` is not added to it. The
+ * reference table's CRC covers the container without the trailer, and its
+ * sizes (when the index stores them) are the container's length and
+ * `payload_size`.
+ */
+struct RSCache_PackWhole
+{
+    const uint8_t* data;
+    uint32_t size;
+    /** The decompressed size the reference table states (an encrypted
+     *  container's header cannot say it). */
+    uint32_t payload_size;
+};
+
 struct RSCache_PackSource
 {
     void* ctx;
@@ -90,6 +112,18 @@ struct RSCache_PackSource
         const struct RSCache_PackRevRecord* record,
         const uint8_t** data,
         uint32_t* size,
+        struct RSCache_PackRevError* err);
+    /** Optional: the group whole (RSCache_PackWhole), asked after open_group
+     *  and before any `file`. 1 with `whole->data` set: written as given, and
+     *  `file` is not asked; 1 with `whole->data` NULL: the group is built from
+     *  its files as usual; 0 with why in `err`. The bytes stay valid until
+     *  close_group. `format` (as open_group left it) still gives the group's
+     *  version, name hash and file ids for the reference table. */
+    int (*group)(
+        void* ctx,
+        const struct RSCache_PackBuildRef* ref,
+        const struct RSCache_PackGroupFormat* format,
+        struct RSCache_PackWhole* whole,
         struct RSCache_PackRevError* err);
     /** Optional: the group is written (or failed); release its bytes. */
     void (*close_group)(

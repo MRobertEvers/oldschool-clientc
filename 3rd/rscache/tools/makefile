@@ -152,6 +152,7 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_merge.c \
 	$(TOOLS)/cachepack/cp_decode.c \
 	$(TOOLS)/cachepack/cp_incremental.c \
+	$(TOOLS)/cachepack/cp_revconfig.c \
 	$(TOOLS)/cachepack/config/cp_flo.c \
 	$(TOOLS)/cachepack/config/cp_var.c \
 	$(TOOLS)/cachepack/config/cp_small.c \
@@ -259,6 +260,23 @@ endif
 
 $(TOOLS)/cachepack/cachepack$(EXE): $(CACHEPACK_SRCS) $(COMMON_OBJS) $(LIB_OBJS)
 	$(CC) $(CFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -o $@ $^ -lm -lpthread $(CACHEPACK_LDFLAGS)
+
+# cachepack as a library, for a packer that drives cp_revconfig.c from its
+# own main (src/torirspack): every cachepack source but main.c, with the
+# rscache and tool objects, in one archive under $(BUILD).
+CACHEPACK_LIB_SRCS := $(filter-out $(TOOLS)/cachepack/main.c,$(CACHEPACK_SRCS))
+CACHEPACK_LIB_OBJS := $(patsubst $(TOOLS)/%.c,$(BUILD)/cplib/%.o,$(CACHEPACK_LIB_SRCS))
+
+.PHONY: cachepack-lib
+cachepack-lib: $(BUILD)/libcachepack.a
+
+$(BUILD)/cplib/%.o: $(TOOLS)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -c -o $@ $<
+
+$(BUILD)/libcachepack.a: $(CACHEPACK_LIB_OBJS) $(COMMON_OBJS) $(LIB_OBJS)
+	rm -f $@
+	$(AR) rcs $@ $^
 
 clean:
 	rm -rf $(BUILD) $(TOOLS)/find_anims/find_anims $(TOOLS)/find_named/find_named $(TOOLS)/anim_compare/anim_compare $(TOOLS)/port_npc/port_npc \

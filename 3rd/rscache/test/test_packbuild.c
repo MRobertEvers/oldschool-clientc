@@ -703,6 +703,222 @@ test_memory_source(const struct RSCache_PackRevConfig* config)
     }
 }
 
+/* ---- groups supplied whole ------------------------------------------------ */
+
+/* The memory source, with two groups handed over as stored containers: the
+ * npc type (index 2: named, sized, digested) without a trailer, and `single`
+ * (index 7) with a 2-byte one the build must keep, not add to. */
+struct whole_source
+{
+    struct mem_source mem;
+    /* 0: as above; 1: not a container; 2: 3 bytes after it; 3: refuse. */
+    int fault;
+    uint8_t npc[512];
+    uint32_t npc_size;
+    uint8_t single[512];
+    uint32_t single_size;
+    int asked_files_of_whole;
+};
+
+static uint32_t
+encode_container(
+    uint8_t* out,
+    uint32_t capacity,
+    const char* text,
+    int compression)
+{
+    return RSCache_ArchiveEncode(out, capacity, (const uint8_t*)text, (uint32_t)strlen(text),
+                                 compression, NULL);
+}
+
+static int
+whole_group(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    const struct RSCache_PackGroupFormat* format,
+    struct RSCache_PackWhole* whole,
+    struct RSCache_PackRevError* err)
+{
+    struct whole_source* self = ctx;
+
+    (void)format;
+    if( strcmp(ref->group->name, "npc") == 0 )
+    {
+        if( self->fault == 3 )
+        {
+            snprintf(err->message, sizeof(err->message), "whole: refused %s", ref->group->name);
+            return 0;
+        }
+        whole->data = self->npc;
+        whole->size = self->npc_size;
+        whole->payload_size = 999;
+        if( self->fault == 1 )
+            whole->size = 3;
+        if( self->fault == 2 )
+            whole->size = self->npc_size + 3;
+    }
+    if( strcmp(ref->group->name, "single") == 0 )
+    {
+        whole->data = self->single;
+        whole->size = self->single_size;
+        whole->payload_size = 7;
+    }
+    return 1;
+}
+
+static int
+whole_file(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    uint32_t file_id,
+    const struct RSCache_PackRevRecord* record,
+    const uint8_t** data,
+    uint32_t* size,
+    struct RSCache_PackRevError* err)
+{
+    struct whole_source* self = ctx;
+
+    if( strcmp(ref->group->name, "npc") == 0 || strcmp(ref->group->name, "single") == 0 )
+        self->asked_files_of_whole++;
+    return mem_file(&self->mem, ref, file_id, record, data, size, err);
+}
+
+static int
+whole_open(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    struct RSCache_PackGroupFormat* format,
+    struct RSCache_PackRevError* err)
+{
+    struct whole_source* self = ctx;
+
+    if( strcmp(ref->group->name, "single") == 0 )
+        format->version = 0x1234;
+    return mem_open(&self->mem, ref, format, err);
+}
+
+static void
+whole_close(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref)
+{
+    struct whole_source* self = ctx;
+
+    mem_close(&self->mem, ref);
+}
+
+static void
+test_whole_source(const struct RSCache_PackRevConfig* config)
+{
+    static struct whole_source whole;
+    struct RSCache_PackSource source;
+    struct RSCache_PackRevError err;
+    struct RSCache_Dat2Disk* disk;
+    uint32_t crc = 0;
+    char dir[1024];
+    int ok;
+
+    RSCACHE_TEST_GROUP("whole groups: written as given, CRC over the container only");
+    memset(&whole, 0, sizeof(whole));
+    whole.npc_size = encode_container(whole.npc, sizeof(whole.npc), "the npc group, whole",
+                                      RSCACHE_ARCHIVE_COMPRESSION_GZIP);
+    whole.single_size = encode_container(whole.single, sizeof(whole.single), "carried",
+                                         RSCACHE_ARCHIVE_COMPRESSION_NONE);
+    RSCACHE_CHECK(whole.npc_size > 9 && whole.single_size == 12);
+    whole.single[whole.single_size] = 0x12;
+    whole.single[whole.single_size + 1] = 0x34;
+    whole.single_size += 2;
+
+    memset(&source, 0, sizeof(source));
+    source.ctx = &whole;
+    source.open_group = whole_open;
+    source.group = whole_group;
+    source.file = whole_file;
+    source.close_group = whole_close;
+    ok = build(config, "client", &source, "out/whole", NULL, 0, &crc, &err);
+    RSCACHE_CHECK(ok);
+    if( !ok )
+        printf("    %s\n", err.message);
+    RSCACHE_CHECK_EQ(whole.asked_files_of_whole, 0);
+    RSCACHE_CHECK_EQ(whole.mem.opens, 4);
+    RSCACHE_CHECK_EQ(whole.mem.closes, 4);
+
+    path_of(dir, sizeof(dir), "out/whole");
+    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    RSCACHE_CHECK(disk != NULL);
+    if( disk )
+    {
+        const struct RSCache_ReferenceTable* configs = disk->tables[2];
+        const struct RSCache_ReferenceTable* models = disk->tables[7];
+        struct RSCache_Dat2DiskArchive* raw = RSCache_Dat2DiskArchiveNewLoadRaw(disk, 2, 9);
+        uint8_t digest[RSCACHE_WHIRLPOOL_DIGEST_SIZE];
+        uint32_t master_crc = 0;
+        char text[256];
+        size_t size = 0;
+        uint8_t* master;
+
+        /* The npc group: its bytes, the layout's records as its files, the
+         * sizes the source stated and a digest of what was written. */
+        RSCACHE_CHECK(raw && raw->data_size == (int)whole.npc_size &&
+                      memcmp(raw->data, whole.npc, whole.npc_size) == 0);
+        RSCACHE_CHECK(configs && (uint32_t)RSCache_ReferenceTableCrc(configs, 9) ==
+                                     RSCache_Crc32Buffer(whole.npc, whole.npc_size));
+        RSCACHE_CHECK(configs && RSCache_ReferenceTableChildCount(configs, 9) == 3);
+        RSCACHE_CHECK(configs && RSCache_ReferenceTableChildId(configs, 9, 2) == 70001);
+        RSCACHE_CHECK(configs && RSCache_ReferenceTableCompressed(configs, 9) == (int)whole.npc_size);
+        RSCACHE_CHECK(configs && RSCache_ReferenceTableUncompressed(configs, 9) == 999);
+        RSCache_Whirlpool(whole.npc, whole.npc_size, digest);
+        RSCACHE_CHECK(configs && memcmp(RSCache_ReferenceTableWhirlpool(configs, 9), digest,
+                                        sizeof(digest)) == 0);
+        RSCACHE_CHECK(configs && RSCache_ReferenceTableIdentifier(configs, 9) == name_hash("npc"));
+        RSCache_Dat2DiskArchiveFree(raw);
+
+        /* `single`: the trailer is the source's, kept; the CRC stops before it. */
+        raw = RSCache_Dat2DiskArchiveNewLoadRaw(disk, 7, 0);
+        RSCACHE_CHECK(raw && raw->data_size == (int)whole.single_size &&
+                      memcmp(raw->data, whole.single, whole.single_size) == 0);
+        RSCACHE_CHECK(models && (uint32_t)RSCache_ReferenceTableCrc(models, 0) ==
+                                    RSCache_Crc32Buffer(whole.single, whole.single_size - 2));
+        RSCACHE_CHECK(models && RSCache_ReferenceTableVersion(models, 0) == 0x1234);
+        RSCache_Dat2DiskArchiveFree(raw);
+        {
+            struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoad(disk, 7, 0);
+
+            RSCACHE_CHECK(archive && archive->data_size == 7 &&
+                          memcmp(archive->data, "carried", 7) == 0);
+            RSCache_Dat2DiskArchiveFree(archive);
+        }
+        /* A group the source builds from files beside them is unchanged. */
+        raw = RSCache_Dat2DiskArchiveNewLoad(disk, 7, 70000);
+        RSCACHE_CHECK(raw && raw->data_size == (int)sizeof(g_big) &&
+                      memcmp(raw->data, g_big, sizeof(g_big)) == 0);
+        RSCache_Dat2DiskArchiveFree(raw);
+
+        master = RSCache_MasterIndexBuild(disk, &size, &master_crc, text, sizeof(text));
+        RSCACHE_CHECK(master && master_crc == crc);
+        RSCache_MasterIndexFree(master);
+        RSCache_Dat2DiskFree(disk);
+    }
+
+    RSCACHE_TEST_GROUP("whole groups: what is not a container is an error, nothing left open");
+    whole.mem.opens = whole.mem.closes = 0;
+    whole.fault = 1;
+    ok = build(config, "client", &source, "out/whole_bad", NULL, 0, &crc, &err);
+    RSCACHE_CHECK(!ok);
+    RSCACHE_CHECK(strstr(err.message, "index 2 group 9 (npc) of client: the whole group is not "
+                                      "a container") != NULL);
+    RSCACHE_CHECK(whole.mem.opens == whole.mem.closes && whole.mem.opens > 0);
+    whole.fault = 2;
+    ok = build(config, "client", &source, "out/whole_tail", NULL, 0, &crc, &err);
+    RSCACHE_CHECK(!ok);
+    RSCACHE_CHECK(strstr(err.message, "3 byte(s) after the container") != NULL);
+    whole.fault = 3;
+    ok = build(config, "client", &source, "out/whole_refused", NULL, 0, &crc, &err);
+    RSCACHE_CHECK(!ok);
+    RSCACHE_CHECK_STR_EQ(err.message, "whole: refused npc");
+    RSCACHE_CHECK(whole.mem.opens == whole.mem.closes);
+}
+
 int
 main(void)
 {
@@ -726,6 +942,7 @@ main(void)
     }
     test_file_source(&config);
     test_memory_source(&config);
+    test_whole_source(&config);
     RSCache_PackRevFree(&config);
 
     {

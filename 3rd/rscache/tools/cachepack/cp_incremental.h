@@ -150,6 +150,28 @@ cp_client_pack_type(
     int* out_records,
     int* out_failed);
 
+/**
+ * Capture the client record writes of the calls between begin and end
+ * instead of staging them, for a caller that writes the cache itself
+ * (`pack --revconfig`, cp_revconfig.c). begin drops anything captured
+ * before; the captured writes stay readable until the next begin.
+ */
+void
+cp_client_capture_begin(void);
+
+/** Stop capturing; returns how many writes were captured. */
+int
+cp_client_capture_end(void);
+
+/** The `i`th captured write (0 <= i < cp_client_capture_end's count). */
+void
+cp_client_captured(
+    int i,
+    int* out_archive,
+    int* out_file,
+    const uint8_t** out_data,
+    uint32_t* out_size);
+
 /** `pack --incremental --src S --out O [--base B]`. Returns 1 on success. */
 int
 cp_pack_client_incremental(

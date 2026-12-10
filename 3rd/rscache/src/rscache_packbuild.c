@@ -104,6 +104,30 @@ pb_encode_container(
     return container;
 }
 
+/* The length of the container at the start of `data` (its header says it),
+ * or 0 when `data` is not one. Any bytes after it are a version trailer. */
+static uint32_t
+pb_container_length(
+    const uint8_t* data,
+    uint32_t size)
+{
+    uint32_t body;
+    uint64_t total;
+
+    if( size < 5 )
+        return 0;
+    if( data[0] != RSCACHE_ARCHIVE_COMPRESSION_NONE &&
+        data[0] != RSCACHE_ARCHIVE_COMPRESSION_BZIP2 &&
+        data[0] != RSCACHE_ARCHIVE_COMPRESSION_GZIP )
+        return 0;
+    body = ((uint32_t)data[1] << 24) | ((uint32_t)data[2] << 16) | ((uint32_t)data[3] << 8) |
+           (uint32_t)data[4];
+    total = 5u + (uint64_t)body + (data[0] == RSCACHE_ARCHIVE_COMPRESSION_NONE ? 0u : 4u);
+    if( total > size )
+        return 0;
+    return (uint32_t)total;
+}
+
 static void
 pb_index_defaults(struct RSCache_PackIndexFormat* format)
 {
@@ -135,6 +159,9 @@ pb_build_group(
     uint32_t payload_size = 0;
     uint8_t* container = NULL;
     uint32_t container_size = 0;
+    struct RSCache_PackWhole whole;
+    uint32_t stored_size = 0;
+    const uint8_t* written = NULL;
     char what[700];
     int ok = 1;
 
@@ -188,14 +215,34 @@ pb_build_group(
             ok = pb_fail(err, NULL, "%s: file id %u needs reference-table protocol 7", what, id);
     }
 
-    if( ok )
+    memset(&whole, 0, sizeof(whole));
+    if( ok && source->group && !source->group(source->ctx, ref, &format, &whole, err) )
+    {
+        if( !err->message[0] )
+            pb_fail(err, NULL, "%s: the source refused it", what);
+        ok = 0;
+    }
+    if( ok && whole.data )
+    {
+        stored_size = pb_container_length(whole.data, whole.size);
+        if( stored_size == 0 )
+            ok = pb_fail(err, NULL, "%s: the whole group is not a container", what);
+        else if( whole.size - stored_size != 0 && whole.size - stored_size != 2 &&
+                 whole.size - stored_size != 4 )
+            ok = pb_fail(err, NULL, "%s: %u byte(s) after the container (a trailer is 2 or 4)",
+                         what, whole.size - stored_size);
+        container_size = stored_size;
+        payload_size = whole.payload_size;
+    }
+
+    if( ok && !whole.data )
     {
         files = RSCACHE_CALLOC((size_t)format.file_count, sizeof(*files));
         sizes = RSCACHE_CALLOC((size_t)format.file_count, sizeof(*sizes));
         assert(files);
         assert(sizes);
     }
-    for( int i = 0; ok && i < format.file_count; i++ )
+    for( int i = 0; ok && !whole.data && i < format.file_count; i++ )
     {
         const struct RSCache_PackRevRecord* record =
             type ? RSCache_PackRevRecordFind(type, format.file_ids[i]) : NULL;
@@ -218,7 +265,11 @@ pb_build_group(
         }
     }
 
-    if( ok && format.file_count == 1 )
+    if( ok && whole.data )
+    {
+        /* As given, trailer and all. */
+    }
+    else if( ok && format.file_count == 1 )
     {
         /* A one-file group is the file's bytes: no size trailer. */
         payload_size = (uint32_t)sizes[0];
@@ -243,18 +294,27 @@ pb_build_group(
             container = pb_encode_container(payload, payload_size, format.compression,
                                             &container_size);
     }
-    if( ok && !container )
+    if( ok && !whole.data && !container )
         ok = pb_fail(err, NULL, "%s: the container did not encode", what);
-    if( ok && !pb_write_container(out_dir, (int)ref->index->id, (int)group->id, container,
-                                  container_size, format.version, trailer) )
+    if( ok && whole.data &&
+        RSCache_Dat2DiskWriteArchive(out_dir, (int)ref->index->id, (int)group->id, whole.data,
+                                     (int)whole.size) != 0 )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
+    if( ok && !whole.data &&
+        !pb_write_container(out_dir, (int)ref->index->id, (int)group->id, container,
+                            container_size, format.version, trailer) )
+        ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
+    if( ok && whole.data )
+        written = whole.data;
+    else
+        written = container;
 
     if( ok )
     {
         struct RSCache_ReferenceTableArchive* archive = &table->archives[group->id];
 
         RSCache_ReferenceTableSetHasArchive(table, (int)group->id, true);
-        archive->crc = (int)RSCache_Crc32Buffer(container, container_size);
+        archive->crc = (int)RSCache_Crc32Buffer(written, container_size);
         archive->version = (int)format.version;
         archive->children.count = format.file_count;
         archive->children.files =
@@ -283,7 +343,7 @@ pb_build_group(
             RSCache_ReferenceTableSetSizes(table, (int)group->id, (int)container_size,
                                            (int)payload_size);
         if( index_format->whirlpool )
-            RSCache_Whirlpool(container, container_size,
+            RSCache_Whirlpool(written, container_size,
                               RSCache_ReferenceTableWhirlpoolSlot(table, (int)group->id));
     }
 

@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""tools/pack_revconfig_init.py on a synthetic content tree. Hermetic.
+
+    python3 tools/test_pack_revconfig_init.py
+"""
+
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pack_revconfig_init as init  # noqa: E402
+
+
+def put(root, rel, text):
+    path = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def read(root, rel):
+    with open(os.path.join(root, rel)) as f:
+        return f.read()
+
+
+def body(text):
+    """The lines that are not comments or blank."""
+    return [l for l in text.split("\n") if l.strip() and not l.lstrip().startswith(";")]
+
+
+class Tree(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="pack_revconfig_init.")
+        r = self.root
+        put(r, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n"
+                           "[source]\ndir = /caches/cache.osrs243\n")
+        put(r, "pack/2_configs.pack", "// header\n9=npc\n16=varp\n18=config_18\n")
+        put(r, "pack/7_models.pack", "0=npc/goblin\n1=npc/hans\n")
+        put(r, "pack/12_clientscripts.pack",
+            '0=tt_init hashcode(687955329)\n'
+            '1=hex hashname("[proc,hex]")\n'
+            '2=plain\n'
+            '3=commented hashname("3338")  // objectId pack\n')
+        put(r, "configs/all.npc.compack", "0=hans\n1=man  // cache: npc_1\n")
+        put(r, "configs/all.varp.compack", "0=mcannon\n")
+        put(r, "pack/npc.alloc", "// ledger\n27400=td_melee\n27401=td_server\n")
+        put(r, "pack/npc.client", "td_melee\nhans\n")
+        put(r, "pack/varp.alloc", "6400=bankpin\n")
+        put(r, "ported/lane_a/lane.ini", "; default=on in a comment is not the key\n"
+                                         "default=off\n")
+        put(r, "ported/lane_a/pack/npc.alloc", "27401=td_server\n20000=lane_npc\n")
+        put(r, "ported/lane_b/lane.ini", "default = on\n")
+        put(r, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def test_layout(self):
+        path, stats = init.generate(self.root, "osrs243", None)
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertEqual(path, os.path.join(out, "pack_revconfig_osrs243.ini"))
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertIn("revision = 243", rc)
+        self.assertIn("content = ../..", rc)
+        self.assertIn("rev = osrs243", rc)
+        self.assertIn("base = /caches/cache.osrs243", rc)
+        # lane_b is default=on, lane_a only says it in a comment.
+        self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
+        self.assertIn("lanes = lane_b", rc)
+        self.assertIn("12 = 12_clientscripts.hashes", rc)
+        self.assertIn("[dat2_pack:client]", rc)
+        self.assertIn("24 = 24_gamevals.pack", rc)
+        server = rc.split("[dat2_pack:server]")[1]
+        self.assertEqual(body(server), ["master_index = 255", "2 = 2_configs.server.pack"])
+
+        # Index 2: types name tables, a raw group names none.
+        self.assertEqual(body(read(out, "2_configs.pack")), [
+            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.alloc",
+            "16 = varp @ ../../configs/all.varp.compack",
+            "18 = config_18"])
+        # The server output lists the server-only ledgers too: varp's whole,
+        # unchanged; the lane's without the line pack/npc.alloc already states.
+        self.assertEqual(body(read(out, "2_configs.server.pack")), [
+            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.alloc "
+            "tables/npc.server.alloc tables/lane_a.npc.server.alloc",
+            "16 = varp @ ../../configs/all.varp.compack ../varp.alloc"])
+        self.assertEqual(body(read(out, "tables/npc.client.alloc")), ["27400=td_melee"])
+        self.assertEqual(body(read(out, "tables/npc.server.alloc")), ["27401=td_server"])
+        self.assertEqual(body(read(out, "tables/lane_a.npc.server.alloc")), ["20000=lane_npc"])
+        self.assertEqual(stats["restated"], 1)
+
+        # Names keep their ids; name hashes leave the pack line.
+        self.assertEqual(body(read(out, "12_clientscripts.pack")),
+                         ["0 = tt_init", "1 = hex", "2 = plain", "3 = commented"])
+        self.assertEqual(body(read(out, "12_clientscripts.hashes")), [
+            "0 = 687955329", "1 = %d" % init.dat2_name_hash("[proc,hex]"),
+            "3 = %d" % init.dat2_name_hash("3338")])
+        self.assertFalse(os.path.exists(os.path.join(out, "7_models.hashes")))
+        gv = body(read(out, "24_gamevals.pack"))
+        self.assertIn("1 = gameval_npc", gv)
+        self.assertIn("12 = gameval_8_sprites", gv)
+        self.assertIn("10 = gameval_10", gv)
+
+    def test_hash_matches_rscache(self):
+        # hash_djb2 over signed chars (RSCache_ArchiveNameHashDat2).
+        self.assertEqual(init.dat2_name_hash(""), 0)
+        self.assertEqual(init.dat2_name_hash("a"), 97)
+        self.assertEqual(init.dat2_name_hash("ab"), 97 * 31 + 98)
+        self.assertEqual(init.dat2_name_hash("\xe9"), -23)
+
+    def test_existing_needs_force(self):
+        init.generate(self.root, "osrs243", None)
+        with self.assertRaises(SystemExit):
+            init.generate(self.root, "osrs243", None)
+        init.generate(self.root, "osrs243", None, force=True)
+
+    def test_gap_conflicting_ledgers(self):
+        put(self.root, "ported/lane_a/pack/npc.alloc", "27999=td_server\n")
+        with self.assertRaises(init.Gap) as cm:
+            init.generate(self.root, "osrs243", None)
+        self.assertIn("td_server is 27999 here and 27401", str(cm.exception))
+
+    def test_gap_name_with_space(self):
+        put(self.root, "pack/7_models.pack", "0=npc/goblin extra(1)\n")
+        with self.assertRaises(init.Gap) as cm:
+            init.generate(self.root, "osrs243", None)
+        self.assertIn("7_models.pack:1", str(cm.exception))
+
+    def test_gap_raw_and_named_gameval(self):
+        put(self.root, "gamevals/gamevals.filepack", "1=gameval_1\n")
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "osrs243", None)
+
+
+if __name__ == "__main__":
+    unittest.main()

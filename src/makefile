@@ -10618,3 +10618,35 @@ test-canoes-server:
 test-sailing-server: torirsserver
 	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_SAILING_ONLY=1 TORIRSSERVER_REV=osrs239 \
 		TORIRSSERVER_CACHE=cache.$(OSRS_REV) ./src/$(OBJ_DIR)/torirsserver --selftest
+
+# torirspack: the game server's packer (docs/PACK_REVCONFIG.md, phase 3). Its
+# id policy and the carried lines it reads ([ids] wide, [sources], [pack]
+# renames) are src/torirspack/; the client output is written by cachepack's
+# revconfig source (3rd/rscache/tools/cachepack/cp_revconfig.c), linked as a
+# library built into this objdir. Nothing a live build uses depends on it.
+#   make -C src PLATFORM_OBJ_BASE=<objdir> torirspack
+#   ./src/<objdir>/torirspack check <pack_revconfig>
+#   ./src/<objdir>/torirspack client <pack_revconfig> --out DIR
+TORIRSPACK_TOOLS = $(abspath $(OBJ_DIR))/torirspack_tools
+TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src \
+	-I$(RSCACHE_DIR) -I$(RSCACHE_DIR)/tools/common -I$(RSCACHE_DIR)/tools/cachepack \
+	-I$(RSCACHE_DIR)/tools/port_lostcity
+TORIRSPACK_CFLAGS = -std=c11 -g -O2 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE
+
+.PHONY: torirspack torirspack-lib test-torirspack
+torirspack-lib:
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+
+torirspack: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
+		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+
+# The policy and the carried lines on small revconfigs it writes; no cache.
+test-torirspack: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_policy_test \
+		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_policy_test
