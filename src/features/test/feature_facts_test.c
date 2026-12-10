@@ -99,10 +99,31 @@ test_resolved(void)
     TEST_ASSERT(ToriRS_Features_Resolved(&table), "a copy of server_routed does");
 }
 
+static void
+test_idle_logout(void)
+{
+    struct ToriRS_FeatureTable table;
+
+    printf("TEST: each era's idle-logout timeout\n");
+    TEST_ASSERT(
+        ToriRS_Features_IdleLogoutCycles(ToriRS_Features_LostCity()) == 4500,
+        "lostcity: Client-TS's 4500 cycles");
+    TEST_ASSERT(
+        ToriRS_Features_IdleLogoutCycles(ToriRS_Features_OSRS()) == 15000,
+        "osrs: the deob's 15000 cycles");
+    TEST_ASSERT(
+        ToriRS_Features_IdleLogoutCycles(ToriRS_Features_ServerRouted()) == 15000,
+        "server_routed: the osrs value");
+    table = *ToriRS_Features_LostCity();
+    table.idle_logout_cycles = 9000;
+    TEST_ASSERT(ToriRS_Features_IdleLogoutCycles(&table) == 9000, "a stated value wins");
+}
+
 int
 main(void)
 {
     test_lighting();
+    test_idle_logout();
     test_mouseover_text();
     test_resolved();
     if( g_failures )

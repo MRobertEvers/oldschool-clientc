@@ -1357,6 +1357,16 @@ App_Init(
         }
         if( cfg->features_painter_draw_distance_set )
             app->features.painter_draw_distance = cfg->features_painter_draw_distance;
+        if( rc_features->idle_logout_cycles > 0 )
+        {
+            if( rc_features->idle_logout_cycles > TORIRS_IDLE_LOGOUT_CYCLES_MAX )
+                TORIRS_LOG(
+                    "app: [features] idle_logout_cycles must be 1..%d, got %d\n",
+                    TORIRS_IDLE_LOGOUT_CYCLES_MAX,
+                    rc_features->idle_logout_cycles);
+            else
+                app->features.idle_logout_cycles = rc_features->idle_logout_cycles;
+        }
 
         /*
          * The mover model, on top of the era.

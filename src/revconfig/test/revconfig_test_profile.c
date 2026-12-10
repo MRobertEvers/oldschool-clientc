@@ -328,11 +328,12 @@ test_profile(void)
     {
         struct RevConfigProfile profile;
         RevConfigProfile_Init(&profile);
-        merge_ini(&profile, "[features]\nera=osrs\nmover=frame\npainter_draw_distance=32\n");
+        merge_ini(&profile, "[features]\nera=osrs\nmover=frame\npainter_draw_distance=32\nidle_logout_cycles=4500\n");
         merge_ini(&profile, "[features]\nera=server_routed\n");
         TEST_ASSERT(strcmp(profile.features.era, "server_routed") == 0, "era overridden");
         TEST_ASSERT(strcmp(profile.features.mover, "frame") == 0, "mover survives");
         TEST_ASSERT(profile.features.painter_draw_distance == 32, "draw distance survives");
+        TEST_ASSERT(profile.features.idle_logout_cycles == 4500, "idle logout survives");
         TEST_ASSERT(
             profile.features.ground_click_nearest[0] == '\0', "nearest still unstated");
         TEST_ASSERT(profile.features.mouseover_text[0] == '\0', "mouseover_text unstated");

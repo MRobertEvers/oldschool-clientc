@@ -48,13 +48,16 @@
 
 #include <stdint.h>
 
-/** No mouse or keyboard for this long and the client logs itself out: deob
- *  client.java:9616, `field983` = 15000 cycles of 20 ms (its default; the
- *  setIdleTimeout clamp allows 15000..90000, five to thirty minutes). */
+/** No mouse or keyboard for this long and an OSRS client logs itself out:
+ *  deob client.java:9616, `field983` = 15000 cycles of 20 ms (its default; the
+ *  setIdleTimeout clamp allows 15000..90000, five to thirty minutes). The
+ *  client passes the era's own timeout instead (features
+ *  idle_logout_cycles: Client-TS is 4500); this stays for the tests. */
 #define FRAME_CLOCK_IDLE_TIMEOUT_MS 300000u
 
 /** While still idle, asked again this much later: the reference sets the
- *  idle count back to 14500 of its 15000 when it fires, 500 cycles = 10 s.
+ *  idle count back to 14500 of its 15000 when it fires, 500 cycles = 10 s
+ *  (Client-TS does the same, `idleCycles -= 500`).
  *  (Inferred: the transcripts do not carry the client's IDLE packets.) */
 #define FRAME_CLOCK_IDLE_REPEAT_MS 10000u
 

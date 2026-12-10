@@ -2369,8 +2369,9 @@ app_frame_after_input(
     }
 
     /*
-     * The client's idle logout (deob client.java:9616): no mouse and no
-     * keyboard for FRAME_CLOCK_IDLE_TIMEOUT_MS, and it opens its own 250-cycle
+     * The client's idle logout (deob client.java:9616; Client-TS
+     * `idleCycles > 4500`): no mouse and no keyboard for the era's
+     * idle_logout_cycles (revconfig [features]), and it opens its own 250-cycle
      * logout window and sends IDLE, which the server answers with a logout
      * (reason `kicked`) once nothing holds it. A test driver's calls count as
      * input (App::drive_activity): it acts without the pointer.
@@ -2386,7 +2387,8 @@ app_frame_after_input(
                 &app->frame_clock.idle,
                 had_input,
                 FrameClockSerial_LastFrameMs(&app->frame_clock.serial),
-                FRAME_CLOCK_IDLE_TIMEOUT_MS) &&
+                (uint64_t)ToriRS_Features_IdleLogoutCycles(&app->features) *
+                    TORIRS_IDLE_LOGOUT_CYCLE_MS) &&
             app->net && app->net->state == TORIRS_NET_GAME )
         {
             SessionEnd_RequestLogout(&app->session_end);

@@ -972,6 +972,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FEATURES_MOVER";
     case RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE:
         return "RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE";
+    case RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES:
+        return "RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES";
     case RCFIELD_FEATURES_CLIENTTYPE:
         return "RCFIELD_FEATURES_CLIENTTYPE";
     case RCFIELD_FEATURES_ON_MOBILE:
@@ -2071,6 +2073,9 @@ revconfig_item_apply_features_field(
         break;
     case RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE:
         features->painter_draw_distance = revconfig_parse_int(value);
+        break;
+    case RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES:
+        features->idle_logout_cycles = revconfig_parse_int(value);
         break;
     case RCFIELD_FEATURES_CLIENTTYPE:
         features->clienttype = revconfig_parse_int(value);

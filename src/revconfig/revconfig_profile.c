@@ -14,7 +14,8 @@ RevConfigProfile_Init(struct RevConfigProfile* profile)
     memset(profile, 0, sizeof(*profile));
 
     /* Not stated, for the three names and the two permissive extensions.
-     * painter_draw_distance's own sentinel is the 0 memset already left. */
+     * painter_draw_distance's and idle_logout_cycles' own sentinel is the 0
+     * memset already left. */
     profile->features.ground_click_unbounded = -1;
     profile->features.ground_click_offmap = -1;
     profile->features.clienttype = -1;
@@ -71,6 +72,8 @@ profile_merge_features(
         dst->ground_click_offmap = src->ground_click_offmap;
     if( src->painter_draw_distance > 0 )
         dst->painter_draw_distance = src->painter_draw_distance;
+    if( src->idle_logout_cycles > 0 )
+        dst->idle_logout_cycles = src->idle_logout_cycles;
     if( src->clienttype >= 0 )
         dst->clienttype = src->clienttype;
     if( src->on_mobile >= 0 )

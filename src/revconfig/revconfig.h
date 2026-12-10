@@ -292,6 +292,7 @@ enum RevConfigFieldKind
     RCFIELD_FEATURES_GROUND_CLICK_OFFMAP,
     RCFIELD_FEATURES_MOVER,
     RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE,
+    RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES,
     RCFIELD_FEATURES_CLIENTTYPE,
     RCFIELD_FEATURES_ON_MOBILE,
     RCFIELD_FEATURES_MOUSEOVER_TEXT,
@@ -1394,6 +1395,11 @@ struct RevConfigFeaturesItem
     /* INI: painter_draw_distance= — painter radius in tiles (the official
      * 25..90 band). 0 = not stated. */
     int painter_draw_distance;
+
+    /* INI: idle_logout_cycles= — no input for this many 20 ms cycles and the
+     * client logs itself out (Client-TS 4500, OSRS 15000; 1..90000). 0 = not
+     * stated. */
+    int idle_logout_cycles;
 
     /* INI: clienttype= — what the CLIENTTYPE clientscript opcode answers
      * (rev-239 values: 1 desktop Java, 2 Android, 3 iOS, 4 enhanced, 5 Mac,

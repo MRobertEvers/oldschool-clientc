@@ -235,6 +235,8 @@ test_items_build(void)
         features->u.features.ground_click_unbounded == -1, "features unbounded unstated");
     TEST_ASSERT(
         features->u.features.painter_draw_distance == 0, "features draw distance unstated");
+    TEST_ASSERT(
+        features->u.features.idle_logout_cycles == 0, "features idle logout unstated");
 
     struct RevConfigItem const* camera = &items->items[10];
     TEST_ASSERT(camera->kind == RCITEM_CAMERA, "camera item kind");

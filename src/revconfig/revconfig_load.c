@@ -244,6 +244,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_FEATURES_MOVER;
         else if( strcmp(key, "painter_draw_distance") == 0 )
             kind = RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE;
+        else if( strcmp(key, "idle_logout_cycles") == 0 )
+            kind = RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES;
         else if( strcmp(key, "clienttype") == 0 )
             kind = RCFIELD_FEATURES_CLIENTTYPE;
         else if( strcmp(key, "on_mobile") == 0 )

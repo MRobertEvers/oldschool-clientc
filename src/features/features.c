@@ -44,6 +44,8 @@ static struct ToriRS_FeatureTable const k_features_lostcity = {
     .attack_option_model = TORIRS_ATTACK_OPTION_MODEL_CLASSIC,
     .target_mask_held = TORIRS_TARGET_MASK_HELD_CLASSIC,
     .painter_draw_distance = 0,
+    /* Client-TS: 4500 cycles (see features.h). */
+    .idle_logout_cycles = 0,
     .loc_occluders_off = 0,
     .npc_light_uses_type_ambient_contrast = 0,
     .player_head_light_ambient = 0,
@@ -105,6 +107,8 @@ static struct ToriRS_FeatureTable const k_features_osrs = {
     /* Project default for OSRS; the official preference's valid range is
      * 25..90 and a manifest may select any value in it. */
     .painter_draw_distance = 32,
+    /* Deob client.java:9616 `field983`: 15000 cycles, five minutes. */
+    .idle_logout_cycles = TORIRS_IDLE_LOGOUT_CYCLES_OSRS,
     /* Only the terrain's flat floors build occluders (see features.h). */
     .loc_occluders_off = 1,
     /* Rev 239 lights an npc's model with its type's own values: class405
@@ -166,6 +170,8 @@ static struct ToriRS_FeatureTable const k_features_server_routed = {
     .attack_option_model = TORIRS_ATTACK_OPTION_MODEL_SETTINGS,
     .target_mask_held = TORIRS_TARGET_MASK_HELD_OSRS,
     .painter_draw_distance = 0,
+    /* Same modern client generation as osrs. */
+    .idle_logout_cycles = TORIRS_IDLE_LOGOUT_CYCLES_OSRS,
     /* xrsps is another client; what its occluder pass reads is unverified,
      * so it keeps the classic rule rather than inherit rev 242's. */
     .loc_occluders_off = 0,
@@ -353,6 +359,15 @@ ToriRS_Features_PainterDrawDistance(struct ToriRS_FeatureTable const* features)
 {
     assert(features);
     return ToriRS_Features_PainterDrawDistanceOf(features->painter_draw_distance);
+}
+
+int
+ToriRS_Features_IdleLogoutCycles(struct ToriRS_FeatureTable const* features)
+{
+    assert(features);
+    if( features->idle_logout_cycles <= 0 )
+        return TORIRS_IDLE_LOGOUT_CYCLES_CLASSIC;
+    return features->idle_logout_cycles;
 }
 
 int

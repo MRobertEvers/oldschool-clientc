@@ -117,6 +117,17 @@ enum
     TORIRS_PAINTER_DRAW_DISTANCE_MAX = 90,
 };
 
+/* The idle-logout timeout in 20 ms client cycles. Client-TS logs out after
+ * 4500 (90 s); OSRS's default is 15000 (5 min), and its setIdleTimeout clamp
+ * allows up to 90000 (30 min). Both ask again every 500 cycles while idle. */
+enum
+{
+    TORIRS_IDLE_LOGOUT_CYCLES_CLASSIC = 4500,
+    TORIRS_IDLE_LOGOUT_CYCLES_OSRS = 15000,
+    TORIRS_IDLE_LOGOUT_CYCLES_MAX = 90000,
+    TORIRS_IDLE_LOGOUT_CYCLE_MS = 20,
+};
+
 /**
  * How a running tick spends energy and an idle one gets it back — the one
  * place Agility level is arithmetic rather than a level gate.
@@ -484,6 +495,18 @@ struct ToriRS_FeatureTable
      */
     int painter_draw_distance;
 
+    /* --- idle logout ---------------------------------------------------- */
+
+    /**
+     * No mouse and no keyboard for this many 20 ms client cycles and the
+     * client sends IDLE and opens its logout window; it asks again every 500
+     * cycles while still idle. 0 means Client-TS's 4500 (`idleCycles > 4500`,
+     * then `idleCycles -= 500`: 90 s, then every 10 s), which preserves the
+     * table's zero-is-classic rule. OSRS's default is 15000 (deob
+     * client.java:9616 `field983`: 5 minutes, then reset to 14500).
+     */
+    int idle_logout_cycles;
+
     /**
      * 0: a loc marks the scene's occluder map, as Client-TS's ClientBuild
      * does -- full-height walls (shapes 0/2) and roofs (12..17 but 13) above
@@ -613,6 +636,11 @@ ToriRS_Features_RunEnergyModelName(int model);
 /** Resolve the feature table's 0 sentinel to Client-TS's 25-tile radius. */
 int
 ToriRS_Features_PainterDrawDistance(struct ToriRS_FeatureTable const* features);
+
+/** The idle-logout timeout in client cycles, the 0 sentinel resolved to
+ *  Client-TS's 4500. */
+int
+ToriRS_Features_IdleLogoutCycles(struct ToriRS_FeatureTable const* features);
 
 /**
  * Whether `features` holds an era: every era table names itself, so a copy of
