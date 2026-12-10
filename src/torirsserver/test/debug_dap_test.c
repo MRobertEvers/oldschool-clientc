@@ -892,6 +892,23 @@ main(
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "pausing a player's zone");
         game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3100, 3100, 0);
         CHECK(!srv.debug_halt->any, "and letting it go");
+        /* On a world that checks passwords only an admin account may: the
+         * rows are not offered to anyone else, and a request sent anyway is
+         * refused, not queued. */
+        {
+            int checked = srv.check_passwords;
+
+            srv.check_passwords = 1;
+            game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_ZONE, 3101, 3102, 0);
+            CHECK(!srv.debug_halt->any, "a player who is not an admin is refused");
+            admin->account_admin = 1;
+            game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_ZONE, 3101, 3102, 0);
+            CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "an admin account is not");
+            game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3100, 3100, 0);
+            CHECK(!srv.debug_halt->any, "and lets it go");
+            admin->account_admin = 0;
+            srv.check_passwords = checked;
+        }
         game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_WORLD, 0, 0, 0);
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 1, 1, 3), "Debug-pause world");
         /* The admin stands in the halted world: their request is still read. */
