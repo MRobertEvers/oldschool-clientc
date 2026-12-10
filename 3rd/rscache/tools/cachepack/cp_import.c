@@ -1471,7 +1471,8 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
         return 0;
     }
     struct RSCache_ModelProvenance* prov = NULL;
-    struct RSCache_Model* model = RSCache_ModelNewDecodeProvenance(raw.data, raw.size, &prov);
+    struct RSCache_Model* model =
+        RSCache_ModelNewDecodeProfileProvenance(&src->profile, raw.data, raw.size, &prov);
     if( !model || !prov )
     {
         fprintf(stderr, "cachepack import: model %d cannot be decoded with provenance\n", source_id);

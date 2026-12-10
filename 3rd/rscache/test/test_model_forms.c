@@ -291,6 +291,7 @@ rec_model(
     struct rec* r,
     const struct RSCache_Model* m)
 {
+    /* null-sentinel: NULL is "the decoder rejected the file", recorded as such */
     if( !m )
     {
         rec_int(r, "model", 0);
@@ -354,6 +355,7 @@ rec_prov(
     struct rec* r,
     const struct RSCache_ModelProvenance* p)
 {
+    /* null-sentinel: NULL is "no provenance came back", recorded as such */
     if( !p )
     {
         rec_int(r, "prov", 0);
