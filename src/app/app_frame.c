@@ -2382,14 +2382,27 @@ app_frame_after_input(
                         input->curr.mouse_x != input->prev.mouse_x ||
                         input->curr.mouse_y != input->prev.mouse_y || app->drive_activity;
 
+        /* A clientscript's idletimer_reset (3329) stamps the host's clock
+         * past the frame clock's last input: the same as input. */
+        if( app->host.client.last_input_ms > 0 &&
+            (uint64_t)app->host.client.last_input_ms > app->frame_clock.idle.last_input_ms )
+            had_input = 1;
+
         app->drive_activity = 0;
-        if( FrameClockIdle_Note(
+        uint64_t const idle_timeout_ms =
+            (uint64_t)ToriRS_Features_IdleLogoutCycles(&app->features) *
+            TORIRS_IDLE_LOGOUT_CYCLE_MS;
+        int const idle_due = FrameClockIdle_Note(
                 &app->frame_clock.idle,
                 had_input,
                 FrameClockSerial_LastFrameMs(&app->frame_clock.serial),
-                (uint64_t)ToriRS_Features_IdleLogoutCycles(&app->features) *
-                    TORIRS_IDLE_LOGOUT_CYCLE_MS) &&
-            app->net && app->net->state == TORIRS_NET_GAME )
+                idle_timeout_ms);
+        /* What idletimer_get (3328) counts down from. */
+        app->host.client.last_input_ms = app->frame_clock.idle.last_input_ms
+                                             ? (int64_t)app->frame_clock.idle.last_input_ms
+                                             : -1;
+        app->host.client.idle_timeout_ms = (int64_t)idle_timeout_ms;
+        if( idle_due && app->net && app->net->state == TORIRS_NET_GAME )
         {
             SessionEnd_RequestLogout(&app->session_end);
             APP_NET_SEND(

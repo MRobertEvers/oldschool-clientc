@@ -613,15 +613,19 @@ RS_CS2Host_ExecClientOp(
     /* The current world's flag mask. */
     case CS2_OP_WORLDFLAGS:
         return CS2VM2_PushInt(vm, state->world_flags);
-    /* The idle countdown (native 216 0xd00): five minutes after the last input,
-     * in milliseconds. */
+    /* The idle countdown (native 216 0xd00): the milliseconds left until the
+     * idle logout, the era's timeout after the last input. The frame loop
+     * keeps both from its idle timer. */
     case CS2_OP_IDLETIMER_GET:
     {
+        assert(state->idle_timeout_ms > 0);
         if( state->last_input_ms < 0 )
-            return CS2VM2_PushInt(vm, 300000);
-        int64_t const left = state->last_input_ms - state->now_ms + 300000;
+            return CS2VM2_PushInt(vm, (int)state->idle_timeout_ms);
+        int64_t const left = state->last_input_ms - state->now_ms + state->idle_timeout_ms;
         return CS2VM2_PushInt(vm, left < 0 ? 0 : (int)left);
     }
+    /* Back to a full countdown: the frame loop takes the newer stamp as
+     * input, so the idle logout restarts with it. */
     case CS2_OP_IDLETIMER_RESET:
         state->last_input_ms = state->now_ms;
         return CS2VM_EXECNO_OK;

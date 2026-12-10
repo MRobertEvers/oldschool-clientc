@@ -1,5 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "game/rs_cs2_host.h"
+#include "features/features.h"
 #include "mem/torirs_mem.h"
 #include "torirs_env.h"
 #include "torirs_viewport_letterbox.h"
@@ -946,6 +947,8 @@ RS_CS2Host_Init(
     host->hover_coord = -1;
     RS_CS2ClientState_Init(&host->client);
     host->client.last_input_ms = -1;
+    host->client.idle_timeout_ms =
+        (int64_t)TORIRS_IDLE_LOGOUT_CYCLES_OSRS * TORIRS_IDLE_LOGOUT_CYCLE_MS;
     RS_ClanStore_Init(&host->clan);
     /* The three tile-highlight TRIGGER scripts: trigger_48, trigger_49 and
      * trigger_47 -- see the header for what fires each and why the
@@ -13443,6 +13446,7 @@ RS_CS2Host_CheckpointEqual(
         memcpy(&cb, &b->client, sizeof(cb));
         ca.last_input_ms = cb.last_input_ms = 0;
         ca.now_ms = cb.now_ms = 0;
+        ca.idle_timeout_ms = cb.idle_timeout_ms = 0;
         if( memcmp(&ca, &cb, sizeof(ca)) != 0 )
         {
             Ckpt_Why(why, why_cap, "client (RS_CS2ClientState)");

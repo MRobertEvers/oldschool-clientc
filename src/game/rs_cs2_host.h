@@ -647,6 +647,10 @@ struct RS_CS2ClientState
     int platform_type;               /* 6527: 5 under a launcher session, else 0 */
     int64_t last_input_ms;           /* 3328/3329, -1 before any input */
     int64_t now_ms;
+    /* 3328: the era's idle-logout timeout (features idle_logout_cycles), in
+     * ms. The frame loop writes it, and last_input_ms, from the frame
+     * clock's idle timer every frame. */
+    int64_t idle_timeout_ms;
     int stat_unknown[RS_CS2_CLIENT_STAT_COUNT]; /* 3332 */
 };
 
