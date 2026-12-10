@@ -214,6 +214,25 @@ test_codec(void)
             "codec: the first block's key is rewritten in place, a new key lands in the last block");
         ToriRSMapEd_AcctSaveFree(&save);
     }
+    /* A save's held lines (`[kept.<section>]`, torirs_server_save_kept.h) are
+     * not the section they were held from: an edit of [inv] neither reads nor
+     * moves them, and every byte of them comes back. */
+    {
+        static const char held[] = "[player]\nname = bob\n\n[kept.inv]\n; held\n1 = zz_old_sword 1\n\n"
+                                   "[kept.inv_var]\n1 coins = 5 zz_old_sword\n";
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, held, sizeof(held) - 1);
+        check(!ToriRSMapEd_AcctSaveNth(&save, "inv", 0, key, sizeof(key), value, sizeof(value)),
+            "codec: [kept.inv] is not [inv]");
+        ToriRSMapEd_AcctSaveSet(&save, "inv", "1", "coins 3");
+        ToriRSMapEd_AcctSaveRemove(&save, "inv_var", "1 coins");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "[player]\nname = bob\n\n[kept.inv]\n; held\n1 = zz_old_sword 1\n\n"
+                          "[kept.inv_var]\n1 coins = 5 zz_old_sword\n\n[inv]\n1 = coins 3\n") == 0,
+            "codec: an [inv] edit leaves the held lines byte for byte (the server places held lines "
+            "after every regular section, wherever it is in the file)");
+        ToriRSMapEd_AcctSaveFree(&save);
+    }
     /* An empty text. */
     ToriRSMapEd_AcctSaveInit(&save);
     ToriRSMapEd_AcctSaveParse(&save, "", 0);
@@ -1317,6 +1336,15 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         FILE* f = fopen(path, "a");
         assert(f);
         fputs("\n[appearance]\n; gender, then <wearpos> = <idk> and colours\ngender = 1\nkit8 = 5\ncolours = 1 2 3 4 5\n", f);
+        /* Lines the server held (torirs_server_save_kept.h): no offline edit
+         * below may read them as their section or drop them. */
+        fputs("\n[kept.inv]\n; held: this content could not place these lines. Loaded again when it can.\n"
+              "1 = zz_renamed_sword 1\n"
+              "\n[kept.inv_var]\n1 coins = 5 zz_renamed_sword\n"
+              "\n[kept.container.tob_chests]\n4 = zz_held_obj 2\n"
+              "\n[kept.varps]\nzz_held_varp = 7\n"
+              "\n[kept.poh_rooms]\n0 = zz_held_room 4 3 1 0 15\n",
+            f);
         fclose(f);
     }
     check(set_ok(&a, "tester_one", "container.tob_chests.2", "coins 50", &status) && file_has(path, "[container.tob_chests]\n2 = coins 50\n"),
@@ -1390,6 +1418,13 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(set_ok(&a, "tester_one", "loadout", "melee set", &status) && strstr(status.message, "loadout melee_set: 1 worn, 1 in the backpack")
               && file_has(path, "3 = bronze_sword 1\n") && file_has(path, "0 = coins 7\n") && !file_has(path, "5 = coins 1\n"),
         "loadout: applying it offline replaces worn and backpack");
+    check(file_has(path, "\n[kept.inv]\n; held: this content could not place these lines. Loaded again when it can.\n"
+                         "1 = zz_renamed_sword 1\n")
+              && file_has(path, "\n[kept.inv_var]\n1 coins = 5 zz_renamed_sword\n")
+              && file_has(path, "\n[kept.container.tob_chests]\n4 = zz_held_obj 2\n")
+              && file_has(path, "\n[kept.varps]\nzz_held_varp = 7\n")
+              && file_has(path, "\n[kept.poh_rooms]\n0 = zz_held_room 4 3 1 0 15\n"),
+        "kept: every held line survives the container, backpack and loadout edits");
     check(!set_ok(&a, "tester_one", "loadout", "nothing", &status) && strstr(status.message, "no loadout"),
         "loadout: an unknown one is refused");
     ToriRSMapEd_PutString(&payload, "melee_set");

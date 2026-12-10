@@ -3352,7 +3352,13 @@ ToriRSServer_ContentLoad(
         snprintf(path, sizeof(path), "%s/pack/%s.alloc", dir, name);
         symbols += pack_load(&g_packs[kind], path, 1);
     }
-    snprintf(path, sizeof(path), "%s/pack/renames.compack", dir);
+    /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
+     * Not under pack/ or configs/: sscompile reads every .compack in pack/ as
+     * an `id=name` table, and everything under pack/ is an input of the server
+     * pack's fingerprint. A rename is neither -- the server reads it at boot,
+     * and only to resolve a save's names. port/ is where the cache upgrade
+     * that writes it keeps its other records. */
+    snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
     ToriRSServer_ContentLoadRenames(path);
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);

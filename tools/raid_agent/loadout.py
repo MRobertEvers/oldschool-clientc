@@ -83,9 +83,14 @@ KITS = {"verzik": _verzik, "maiden": _melee_room(16), "bloat": _melee_room(18)}
 
 
 def sections(text):
+    """A save's sections by name, each its lines after the header. Every header
+    starts a section: `[container.<inv>]` and `[kept.<section>]` (lines the
+    server held, torirs_server_save_kept.h) included -- a header this did not
+    match had its lines read as the previous section's, so a container's items
+    after [worn_var] were written into the loadout's [worn_var]."""
     out, name = {}, None
     for line in text.splitlines(True):
-        m = re.match(r"^\[([a-z_]+)\]\s*$", line)
+        m = re.match(r"^\[([^\]\s]+)\]\s*$", line)
         if m:
             name = m.group(1)
             out[name] = []
@@ -154,11 +159,22 @@ end
                         token[key] = m.group(1)
                     merged[key] = m.group(2)
             f.write("[varps]\n" + "".join("%s = %s\n" % (token[k], merged[k]) for k in order) + "\n")
-            for name in KEEP:
-                if name in snapped:
-                    f.write("[%s]\n" % name + "".join(snapped[name]))
+            write_kept_sections(f, snapped)
         print("wrote", os.path.relpath(path, ROOT))
     shutil.rmtree(work)
+
+
+def write_kept_sections(f, snapped):
+    """The sections a loadout keeps, and the lines the server held of each
+    (`[kept.<section>]`, written back by every save until the content can
+    place them): a loadout made from a save must not drop them."""
+    for name in KEEP:
+        if name in snapped:
+            f.write("[%s]\n" % name + "".join(snapped[name]))
+    for name in KEEP + ("varps",):
+        held = "kept." + name
+        if held in snapped:
+            f.write("[%s]\n" % held + "".join(snapped[held]))
 
 
 def lua_table(v):

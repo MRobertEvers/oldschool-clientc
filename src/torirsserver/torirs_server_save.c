@@ -152,12 +152,23 @@ ToriRSServer_SaveId(
     assert(token);
     id = save_id_direct(kind, token);
     /* A name the content no longer has may be one it renamed
-     * (pack/renames.compack, written by the cache upgrade). */
+     * (port/renames.compack, written by the cache upgrade). */
     for( int hop = 0; id == TORIRSSERVER_SAVE_ID_UNKNOWN && hop < SAVE_RENAME_HOPS; hop++ )
     {
-        token = ToriRSServer_ContentRenamed(kind, token);
-        if( !token )
+        const char* renamed = ToriRSServer_ContentRenamed(kind, token);
+
+        /* A var renamed under its prefixed name or its bare one, whichever
+         * way round the save spells it (save_id_direct's rule). */
+        if( !renamed && (kind == TORIRSSERVER_PACK_VARP || kind == TORIRSSERVER_PACK_VARBIT) )
+        {
+            const char* base = save_var_base(token);
+
+            if( base )
+                renamed = ToriRSServer_ContentRenamed(kind, base);
+        }
+        if( !renamed )
             break;
+        token = renamed;
         id = save_id_direct(kind, token);
     }
     return id;
@@ -195,19 +206,116 @@ ToriRSServer_SaveKeptFree(struct ToriRSServerSaveKept* kept)
     kept->capacity = 0;
 }
 
-/* What one load held back, for the one line it says about it. */
+/*
+ * Why a line is held. Each has its own sentence in the load's report
+ * (save_report_print): a line is held for more reasons than a name the
+ * content lacks, and "is not in this content" was false for every other one.
+ */
+enum SaveKeptWhy
+{
+    /** The line names a record this content does not have. */
+    SAVE_KEPT_UNKNOWN = 0,
+    /** A held item: every slot it could come back to is taken. */
+    SAVE_KEPT_NO_SLOT,
+    /** An item whose slot is past the end of its inventory. */
+    SAVE_KEPT_PAST_END,
+    /** A bank line, and this player has no bank. */
+    SAVE_KEPT_NO_BANK,
+    /** A `container.<inv>` line, and the inv is not a container here. */
+    SAVE_KEPT_NO_CONTAINER,
+    /** A held item: the stack it would join cannot take its count. */
+    SAVE_KEPT_OVERFLOW,
+    /** An item var: the item it belongs to is not in its slot. */
+    SAVE_KEPT_VAR_NO_ITEM,
+    /** An item var: the item already has TORIRSSERVER_ITEM_VAR_MAX others. */
+    SAVE_KEPT_VAR_FULL,
+    /** A house line: the house names a dbrow this content does not have. */
+    SAVE_KEPT_HOUSE_UNKNOWN,
+    /** A held house: the player has a house now, and it is not merged. */
+    SAVE_KEPT_HOUSE_BUILT,
+    /** A held house: another held house came back instead. */
+    SAVE_KEPT_HOUSE_QUEUED,
+    /** A held house: every dbrow resolves, and the house is not valid. */
+    SAVE_KEPT_HOUSE_INVALID,
+    /** A `[kept.<section>]` this server does not read. */
+    SAVE_KEPT_SECTION,
+    SAVE_KEPT_WHY_COUNT
+};
+
+/* Why a held line is let go: not lost, already stated by the save. */
+enum SaveDropWhy
+{
+    /** The save also states a value for the same record outside [kept.*],
+     *  written later than the held one. */
+    SAVE_DROP_NEWER = 0,
+    /** A held bank placeholder, and the bank holds the item or its
+     *  placeholder already. */
+    SAVE_DROP_PLACEHOLDER,
+    SAVE_DROP_WHY_COUNT
+};
+
+/* The first line of one reason, as the report quotes it. Heap copies, so
+ * nothing is cut short. */
+struct SaveReportFirst
+{
+    int count;
+    /* The kind of record `token` names ("obj", "varp", ...); static. */
+    const char* what;
+    char* token;
+    /* The section as the file spells it: `kept.inv` for a held line. */
+    char* section;
+};
+
+/* What one load held back and let go, for the one line it says about it. */
 struct SaveKeptReport
 {
     int count;
-    /* The first line held: why, the name it turns on, and its section. */
-    char what[40];
-    char token[128];
-    char section[64];
+    int dropped;
+    struct SaveReportFirst held[SAVE_KEPT_WHY_COUNT];
+    struct SaveReportFirst drop[SAVE_DROP_WHY_COUNT];
 };
+
+static void
+save_report_note(
+    struct SaveReportFirst* first,
+    const char* what,
+    const char* token,
+    const char* section,
+    int from_kept)
+{
+    char spelled[SAVE_SECTION_MAX + 8];
+
+    assert(what);
+    assert(token);
+    assert(section);
+    if( first->count++ > 0 )
+        return;
+    snprintf(spelled, sizeof(spelled), "%s%s", from_kept ? "kept." : "", section);
+    first->what = what;
+    first->token = save_kept_copy(token);
+    first->section = save_kept_copy(spelled);
+}
+
+static void
+save_report_free(struct SaveKeptReport* report)
+{
+    for( int i = 0; i < SAVE_KEPT_WHY_COUNT; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerPlayers(), report->held[i].token);
+        ToriMem_Free(ToriMem_ServerPlayers(), report->held[i].section);
+    }
+    for( int i = 0; i < SAVE_DROP_WHY_COUNT; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerPlayers(), report->drop[i].token);
+        ToriMem_Free(ToriMem_ServerPlayers(), report->drop[i].section);
+    }
+    memset(report, 0, sizeof(*report));
+}
 
 /*
  * Hold a line the load could not place. `what` and `token` name the record
- * that is missing, for the report.
+ * the reason turns on, for the report; `from_kept` says the line came from a
+ * [kept.*] section (the report quotes the section as the file spells it).
  *
  * The one line that is not held is one whose section name leaves no room for
  * the `kept.` in front of it: it could be written but never read back
@@ -248,10 +356,14 @@ save_keep(
     const char* section,
     const char* key,
     const char* value,
+    int from_kept,
+    enum SaveKeptWhy why,
     const char* what,
     const char* token)
 {
     assert(section);
+    assert(why >= 0);
+    assert(why < SAVE_KEPT_WHY_COUNT);
     if( strlen(section) + sizeof("kept.") > SAVE_SECTION_MAX )
     {
         fprintf(stderr,
@@ -261,13 +373,42 @@ save_keep(
         return;
     }
     save_lines_push(&player->save_kept, section, key, value);
-    if( report->count++ == 0 )
-    {
-        snprintf(report->what, sizeof(report->what), "%s", what);
-        snprintf(report->token, sizeof(report->token), "%s", token);
-        snprintf(report->section, sizeof(report->section), "%s", section);
-    }
+    report->count++;
+    save_report_note(&report->held[why], what, token, section, from_kept);
 }
+
+/* A section whose items a `<section>_var` / `container_var.<inv>` keys by
+ * slot: `inv` for `inv_var`. 0 when `var_section` is not one. */
+static int
+save_item_section(
+    const char* var_section,
+    char* out,
+    size_t out_size)
+{
+    size_t length = strlen(var_section);
+
+    if( strncmp(var_section, "container_var.", 14) == 0 )
+    {
+        snprintf(out, out_size, "container.%s", var_section + 14);
+        return 1;
+    }
+    if( length > 4 && strcmp(var_section + length - 4, "_var") == 0 )
+    {
+        snprintf(out, out_size, "%.*s", (int)(length - 4), var_section);
+        return 1;
+    }
+    return 0;
+}
+
+/* A held item that came back into a slot other than the one its line
+ * names, so its held vars can follow it. */
+struct SaveMoved
+{
+    char* section;
+    int from_slot;
+    int to_slot;
+    int obj_id;
+};
 
 /* One load: the player, the section being read, and what it held back. */
 struct SaveLoad
@@ -276,14 +417,25 @@ struct SaveLoad
     struct SaveKeptReport report;
     /* The section being read, without the `kept.` of a held one. */
     char section[SAVE_SECTION_MAX];
-    /* 1 inside a [kept.<section>]: its lines were held by an earlier load and
-     * are placed around what the regular sections loaded, not over it. */
+    /* 1 while a held line is placed (save_load_held): it was held by an
+     * earlier load and goes around what the regular sections loaded, not
+     * over it. */
     int kept;
-    /* The house's lines, [poh_rooms] and [poh_decorations], from the regular
-     * sections and from the held ones. Applied once the file is read: a house
-     * loads whole or not at all (save_load_house). */
+    /* The house's lines, [poh_rooms] and [poh_decorations]. Applied once the
+     * file is read: a house loads whole or not at all (save_load_house). */
     struct ToriRSServerSaveKept house;
     struct ToriRSServerSaveKept house_kept;
+    /* Every [kept.<section>] line, section without `kept.`, placed once the
+     * whole file is read: a hand edit or an offline tool can put a regular
+     * section after a held one, and the held line must not take a slot the
+     * regular one then writes over. */
+    struct ToriRSServerSaveKept held;
+    struct SaveMoved* moved;
+    int moved_count;
+    int moved_capacity;
+    /* The varps a regular [varps] line set: a held line for one of them is
+     * older than the value the save states, and is let go. */
+    uint8_t varp_loaded[(TORIRSSERVER_VARP_COUNT + 7) / 8];
 };
 
 static void
@@ -291,10 +443,112 @@ save_load_keep(
     struct SaveLoad* load,
     const char* key,
     const char* value,
+    enum SaveKeptWhy why,
     const char* what,
     const char* token)
 {
-    save_keep(load->player, &load->report, load->section, key, value, what, token);
+    save_keep(load->player, &load->report, load->section, key, value, load->kept, why, what,
+              token);
+}
+
+static void
+save_load_drop(
+    struct SaveLoad* load,
+    enum SaveDropWhy why,
+    const char* what,
+    const char* token)
+{
+    assert(why >= 0);
+    assert(why < SAVE_DROP_WHY_COUNT);
+    load->report.dropped++;
+    save_report_note(&load->report.drop[why], what, token, load->section, load->kept);
+}
+
+static void
+save_load_moved(
+    struct SaveLoad* load,
+    int from_slot,
+    int to_slot,
+    int obj_id)
+{
+    struct SaveMoved* moved;
+
+    if( load->moved_count == load->moved_capacity )
+    {
+        int capacity = load->moved_capacity ? load->moved_capacity * 2 : 8;
+
+        load->moved = (struct SaveMoved*)ToriMem_Realloc(
+            ToriMem_ServerPlayers(), load->moved, (size_t)capacity * sizeof(*load->moved));
+        assert(load->moved);
+        load->moved_capacity = capacity;
+    }
+    moved = &load->moved[load->moved_count++];
+    moved->section = save_kept_copy(load->section);
+    moved->from_slot = from_slot;
+    moved->to_slot = to_slot;
+    moved->obj_id = obj_id;
+}
+
+/* Where the held item of `item_section`'s `slot` came back to this load, if
+ * it is `obj_id` (any obj when -1); -1 when it did not. */
+static int
+save_load_moved_to(
+    const struct SaveLoad* load,
+    const char* item_section,
+    int slot,
+    int obj_id)
+{
+    for( int i = 0; i < load->moved_count; i++ )
+    {
+        const struct SaveMoved* moved = &load->moved[i];
+
+        if( moved->from_slot == slot && strcmp(moved->section, item_section) == 0 &&
+            (obj_id < 0 || moved->obj_id == obj_id) )
+            return moved->to_slot;
+    }
+    return -1;
+}
+
+/* The obj a line this load held names for `item_section`'s `slot`, into
+ * `out`; 0 when it held none. */
+static int
+save_load_held_item(
+    const struct SaveLoad* load,
+    const char* item_section,
+    int slot,
+    char* out,
+    size_t out_size)
+{
+    const struct ToriRSServerSaveKept* kept = &load->player->save_kept;
+
+    for( int i = 0; i < kept->count; i++ )
+    {
+        const struct ToriRSServerSaveKeptLine* line = &kept->lines[i];
+        char obj[128];
+
+        if( strcmp(line->section, item_section) != 0 || atoi(line->key) != slot )
+            continue;
+        if( sscanf(line->value, "%127s", obj) != 1 )
+            continue;
+        snprintf(out, out_size, "%s", obj);
+        return 1;
+    }
+    return 0;
+}
+
+static void
+save_load_free(struct SaveLoad* load)
+{
+    ToriRSServer_SaveKeptFree(&load->house);
+    ToriRSServer_SaveKeptFree(&load->house_kept);
+    ToriRSServer_SaveKeptFree(&load->held);
+    for( int i = 0; i < load->moved_count; i++ )
+        ToriMem_Free(ToriMem_ServerPlayers(), load->moved[i].section);
+    ToriMem_Free(ToriMem_ServerPlayers(), load->moved);
+    load->moved = NULL;
+    load->moved_count = 0;
+    load->moved_capacity = 0;
+    save_report_free(&load->report);
 }
 
 /* ------------------------------------------------------------------ */
@@ -558,6 +812,8 @@ write_kept(
             if( strcmp(kept->lines[j].section, section) != 0 )
                 continue;
             save_assert_fits(kept->lines[j].key, 0, SAVE_KEY_MAX);
+            save_assert_fits(kept->lines[j].value, 0,
+                             sizeof(((struct INIElement*)0)->_keyval.value));
             save_printf(file, "%s = %s\n", kept->lines[j].key, kept->lines[j].value);
         }
     }
@@ -902,6 +1158,8 @@ enum SaveSection
     SAVE_RANDOM,
     /** `[clock]` -- map_clock at the checkpoint; only a checkpoint writes it. */
     SAVE_CLOCK,
+    /** `[kept.<section>]` -- lines an earlier load held (save_load_held). */
+    SAVE_HELD,
 };
 
 /*
@@ -960,13 +1218,13 @@ checkpoint_restore_clock(
             path, saved_clock - delta, saved_clock);
 }
 
-/* 1 for a section whose lines name records by name, and so can be held. */
+/* 1 for a section whose lines name records by name, and so can be held. A
+ * held house may be one of several: `poh_rooms.<n>` (save_house_index). */
 static int
 save_section_holds(const char* name)
 {
     static const char* const k_sections[] = {
-        "inv", "worn", "bank", "inv_var", "worn_var", "bank_var", "varps", "poh_rooms",
-        "poh_decorations",
+        "inv", "worn", "bank", "inv_var", "worn_var", "bank_var", "varps",
     };
 
     for( size_t i = 0; i < sizeof(k_sections) / sizeof(k_sections[0]); i++ )
@@ -987,11 +1245,101 @@ save_free_slot(
     return -1;
 }
 
+/* The first slot holding `obj_id`, or -1. */
+static int
+save_find_obj(
+    const struct ToriRSServerItem* slots,
+    int slot_count,
+    int obj_id)
+{
+    for( int slot = 0; slot < slot_count; slot++ )
+        if( slots[slot].obj_id == obj_id )
+            return slot;
+    return -1;
+}
+
+/*
+ * Where a held item comes back, around what the regular sections loaded:
+ *
+ *   - a placeholder the bank already remembers (it holds the item, or its
+ *     placeholder) is let go: the bank states it already;
+ *   - an obj this inventory stacks joins the stack it has, if any;
+ *   - in the bank, an item takes its own placeholder's slot;
+ *   - otherwise the slot its line names if that is free, else the first free
+ *     one; with none it stays held.
+ *
+ * `always_stack` is the bank's policy; `row` is a registry container's, NULL
+ * for inv and worn.
+ */
+static void
+load_item_held(
+    struct SaveLoad* load,
+    struct ToriRSServerItem* slots,
+    int slot_count,
+    const struct ToriRSServerContainer* row,
+    int always_stack,
+    int slot,
+    int obj_id,
+    int count,
+    const char* key,
+    const char* value,
+    const char* obj)
+{
+    int to = -1;
+
+    if( save_is_placeholder(obj_id) )
+    {
+        int item = ToriRSServer_ObjInfo(obj_id)->placeholder_id;
+
+        if( save_find_obj(slots, slot_count, obj_id) >= 0 ||
+            (item >= 0 && save_find_obj(slots, slot_count, item) >= 0) )
+        {
+            save_load_drop(load, SAVE_DROP_PLACEHOLDER, "obj", obj);
+            return;
+        }
+    }
+    else
+    {
+        int stacks = always_stack || ToriRSServer_ObjInfo(obj_id)->stackable ||
+                     (row && ToriRSServer_ContainerStacksObj(row, obj_id));
+
+        if( stacks && (to = save_find_obj(slots, slot_count, obj_id)) >= 0 )
+        {
+            if( (long long)slots[to].count + count > 2147483647LL )
+            {
+                save_load_keep(load, key, value, SAVE_KEPT_OVERFLOW, "obj", obj);
+                return;
+            }
+            slots[to].count += count;
+            save_load_moved(load, slot, to, obj_id);
+            return;
+        }
+        if( always_stack )
+            to = ToriRSServer_ContainerPlaceholderSlot(slots, slot_count, obj_id);
+    }
+    if( to < 0 && slot >= 0 && slot < slot_count && slots[slot].obj_id < 0 )
+        to = slot;
+    if( to < 0 )
+        to = save_free_slot(slots, slot_count);
+    if( to < 0 )
+    {
+        save_load_keep(load, key, value, SAVE_KEPT_NO_SLOT, "obj", obj);
+        return;
+    }
+    /* A placeholder's slot, or an empty one: no vars of another item stay. */
+    ToriRSServer_ItemClearVars(&slots[to]);
+    slots[to].obj_id = obj_id;
+    slots[to].count = count;
+    save_load_moved(load, slot, to, obj_id);
+}
+
 static void
 load_item(
     struct SaveLoad* load,
     struct ToriRSServerItem* slots,
     int slot_count,
+    const struct ToriRSServerContainer* row,
+    int always_stack,
     const char* key,
     const char* value)
 {
@@ -1005,7 +1353,7 @@ load_item(
     obj_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
     if( obj_id == TORIRSSERVER_SAVE_ID_UNKNOWN )
     {
-        save_load_keep(load, key, value, "obj", obj);
+        save_load_keep(load, key, value, SAVE_KEPT_UNKNOWN, "obj", obj);
         return;
     }
     if( obj_id < 0 )
@@ -1013,24 +1361,56 @@ load_item(
     /* A placeholder is saved at its count of 0 (write_items). */
     if( count <= 0 && !save_is_placeholder(obj_id) )
         return;
+    if( count < 0 )
+        count = 0;
     if( load->kept )
     {
-        /* A held line coming back. The slot it was read from may hold
-         * something else by now, and it does not go over that. */
-        if( slot < 0 || slot >= slot_count || slots[slot].obj_id >= 0 )
-            slot = save_free_slot(slots, slot_count);
-        if( slot < 0 )
-        {
-            save_load_keep(load, key, value, "no free slot for obj", obj);
-            return;
-        }
-    }
-    else if( slot < 0 || slot >= slot_count )
+        load_item_held(load, slots, slot_count, row, always_stack, slot, obj_id, count, key, value,
+                       obj);
         return;
+    }
+    /* A slot this inventory does not have (it was made smaller): held, and
+     * the next load puts it in a free slot. */
+    if( slot < 0 || slot >= slot_count )
+    {
+        save_load_keep(load, key, value, SAVE_KEPT_PAST_END, "slot", key);
+        return;
+    }
     slots[slot].obj_id = obj_id;
-    slots[slot].count = count < 0 ? 0 : count;
+    slots[slot].count = count;
 }
 
+/* 1 when `item` has `key_obj` set, or a free entry for it. */
+static int
+save_item_var_room(
+    const struct ToriRSServerItem* item,
+    int key_obj)
+{
+    for( int v = 0; v < TORIRSSERVER_ITEM_VAR_MAX; v++ )
+        if( item->var_key[v] == key_obj || item->var_key[v] < 0 )
+            return 1;
+    return 0;
+}
+
+static int
+save_item_var_set(
+    const struct ToriRSServerItem* item,
+    int key_obj)
+{
+    for( int v = 0; v < TORIRSSERVER_ITEM_VAR_MAX; v++ )
+        if( item->var_key[v] == key_obj )
+            return 1;
+    return 0;
+}
+
+/*
+ * An item var: `<slot> <key_obj> = <value>`.
+ *
+ * A var belongs to the item in its slot, and a held var line says which one:
+ * its value is `<value> <owner_obj>`. Without the owner a held var came back
+ * onto whatever its slot held by then (another item, moved there since), or
+ * onto nothing when its item had come back to another slot.
+ */
 static void
 load_item_var(
     struct SaveLoad* load,
@@ -1042,27 +1422,109 @@ load_item_var(
     int slot = -1;
     int key_obj = -1;
     int val = 0;
+    int target = -1;
     char obj[128];
+    char owner[128];
+    char item_section[SAVE_SECTION_MAX];
+    char held_value[192];
+    int has_owner;
 
     if( sscanf(key, "%d %127s", &slot, obj) != 2 )
         return;
+    if( !save_item_section(load->section, item_section, sizeof(item_section)) )
+        return;
     key_obj = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
+    if( !load->kept )
+    {
+        int item_here = slot >= 0 && slot < slot_count && slots[slot].obj_id >= 0;
+
+        val = atoi(value);
+        /* The item the var belongs to: the one in its slot, or the one this
+         * load held from that slot. Neither: a var of an empty slot, which no
+         * save writes (write_item_vars skips them) and nothing can read. */
+        if( item_here )
+        {
+            char number[32];
+
+            snprintf(owner, sizeof(owner), "%s",
+                     ToriRSServer_SaveName(TORIRSSERVER_PACK_OBJ, slots[slot].obj_id, number,
+                                           sizeof(number)));
+        }
+        else if( !save_load_held_item(load, item_section, slot, owner, sizeof(owner)) )
+            return;
+        snprintf(held_value, sizeof(held_value), "%d %s", val, owner);
+        if( key_obj == TORIRSSERVER_SAVE_ID_UNKNOWN )
+        {
+            save_load_keep(load, key, held_value, SAVE_KEPT_UNKNOWN, "obj", obj);
+            return;
+        }
+        if( key_obj < 0 )
+            return;
+        if( !item_here )
+        {
+            save_load_keep(load, key, held_value, SAVE_KEPT_VAR_NO_ITEM, "obj", owner);
+            return;
+        }
+        if( !save_item_var_room(&slots[slot], key_obj) )
+        {
+            save_load_keep(load, key, held_value, SAVE_KEPT_VAR_FULL, "obj", owner);
+            return;
+        }
+        ToriRSServer_ItemSetVar(&slots[slot], key_obj, val);
+        return;
+    }
+
+    /* A held var coming back. */
     if( key_obj == TORIRSSERVER_SAVE_ID_UNKNOWN )
     {
-        save_load_keep(load, key, value, "obj", obj);
+        save_load_keep(load, key, value, SAVE_KEPT_UNKNOWN, "obj", obj);
         return;
     }
-    if( slot < 0 || slot >= slot_count || key_obj < 0 )
+    if( key_obj < 0 )
         return;
-    /* A held var belongs to the item that was in its slot when it was held;
-     * with the slot empty there is nothing to give it to. */
-    if( load->kept && slots[slot].obj_id < 0 )
+    has_owner = sscanf(value, "%d %127s", &val, owner) == 2;
+    if( !has_owner )
     {
-        save_load_keep(load, key, value, "no item for the var keyed by obj", obj);
+        /* A held var written without its owner: its slot's item, if any. */
+        val = atoi(value);
+        target = save_load_moved_to(load, item_section, slot, -1);
+        if( target < 0 && slot >= 0 && slot < slot_count && slots[slot].obj_id >= 0 )
+            target = slot;
+    }
+    else
+    {
+        int owner_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, owner);
+
+        if( owner_id >= 0 )
+        {
+            target = save_load_moved_to(load, item_section, slot, owner_id);
+            if( target < 0 && slot >= 0 && slot < slot_count && slots[slot].obj_id == owner_id )
+                target = slot;
+            /* Moved by the player since: the first of its kind without one. */
+            for( int s = 0; target < 0 && s < slot_count; s++ )
+                if( slots[s].obj_id == owner_id && !save_item_var_set(&slots[s], key_obj) )
+                    target = s;
+        }
+    }
+    if( target < 0 )
+    {
+        if( has_owner )
+            save_load_keep(load, key, value, SAVE_KEPT_VAR_NO_ITEM, "obj", owner);
+        else
+            save_load_keep(load, key, value, SAVE_KEPT_VAR_NO_ITEM, "slot", key);
         return;
     }
-    val = atoi(value);
-    ToriRSServer_ItemSetVar(&slots[slot], key_obj, val);
+    if( save_item_var_set(&slots[target], key_obj) )
+    {
+        save_load_drop(load, SAVE_DROP_NEWER, "obj", obj);
+        return;
+    }
+    if( !save_item_var_room(&slots[target], key_obj) )
+    {
+        save_load_keep(load, key, value, SAVE_KEPT_VAR_FULL, "slot", key);
+        return;
+    }
+    ToriRSServer_ItemSetVar(&slots[target], key_obj, val);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1077,13 +1539,55 @@ struct SaveHouseLine
     int a, b, c, d, e;
 };
 
-/* 1 when `line` is a house line this server can read. */
+/*
+ * Which held house a section is: `poh_rooms` / `poh_decorations` are the
+ * first, `poh_rooms.<n>` / `poh_decorations.<n>` the n+1th. Every held house
+ * has its own number, because a flat list cannot say where one ends: a house
+ * with no decorations followed by one with some read as one house.
+ * -1 when `section` is not a house section.
+ */
+static int
+save_house_index(
+    const char* section,
+    int* room_line)
+{
+    const char* rest;
+    int index = 0;
+
+    if( strncmp(section, "poh_rooms", 9) == 0 )
+    {
+        rest = section + 9;
+        *room_line = 1;
+    }
+    else if( strncmp(section, "poh_decorations", 15) == 0 )
+    {
+        rest = section + 15;
+        *room_line = 0;
+    }
+    else
+        return -1;
+    if( !*rest )
+        return 0;
+    if( *rest != '.' || !isdigit((unsigned char)rest[1]) )
+        return -1;
+    for( rest++; *rest; rest++ )
+    {
+        if( !isdigit((unsigned char)*rest) || index > 100000 )
+            return -1;
+        index = index * 10 + (*rest - '0');
+    }
+    return index;
+}
+
+/* 1 when `line` is a line of house `house` this server can read. */
 static int
 save_house_parse(
     const struct ToriRSServerSaveKeptLine* line,
+    int house,
     struct SaveHouseLine* out)
 {
-    out->room_line = strcmp(line->section, "poh_rooms") == 0;
+    if( save_house_index(line->section, &out->room_line) != house )
+        return 0;
     out->slot = atoi(line->key);
     if( out->room_line )
         /* <room_dbrow> <x> <z> <level> <rotation> <door_mask> */
@@ -1094,20 +1598,20 @@ save_house_parse(
                   &out->d) == 5;
 }
 
-/* 1 when this content has every dbrow the first `count` lines name; else 0
- * and the first one it lacks in `token`. */
+/* 1 when this content has every dbrow house `house` names; else 0 and the
+ * first one it lacks in `token`. */
 static int
 save_house_resolves(
     const struct ToriRSServerSaveKept* lines,
-    int count,
+    int house,
     char* token,
     size_t token_size)
 {
-    for( int i = 0; i < count; i++ )
+    for( int i = 0; i < lines->count; i++ )
     {
         struct SaveHouseLine parsed;
 
-        if( !save_house_parse(&lines->lines[i], &parsed) )
+        if( !save_house_parse(&lines->lines[i], house, &parsed) )
             continue;
         if( ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, parsed.row) ==
             TORIRSSERVER_SAVE_ID_UNKNOWN )
@@ -1119,19 +1623,19 @@ save_house_resolves(
     return 1;
 }
 
-/* Build the rooms and decorations the first `count` lines state, in order. */
+/* Build the rooms and decorations house `house` states, in order. */
 static void
 save_house_apply(
     struct ToriRSServerPohState* poh,
     const struct ToriRSServerSaveKept* lines,
-    int count)
+    int house)
 {
-    for( int i = 0; i < count; i++ )
+    for( int i = 0; i < lines->count; i++ )
     {
         struct SaveHouseLine parsed;
         int dbrow;
 
-        if( !save_house_parse(&lines->lines[i], &parsed) )
+        if( !save_house_parse(&lines->lines[i], house, &parsed) )
             continue;
         dbrow = ToriRSServer_SaveId(TORIRSSERVER_PACK_DBROW, parsed.row);
         if( parsed.room_line )
@@ -1149,29 +1653,6 @@ save_house_apply(
     }
 }
 
-/* How many of the held lines are one house: up to where a section's slots
- * start over, which is where a second held house begins. */
-static int
-save_house_first(const struct ToriRSServerSaveKept* lines)
-{
-    int last_room = -1;
-    int last_decoration = -1;
-
-    for( int i = 0; i < lines->count; i++ )
-    {
-        struct SaveHouseLine parsed;
-        int* last;
-
-        if( !save_house_parse(&lines->lines[i], &parsed) )
-            continue;
-        last = parsed.room_line ? &last_room : &last_decoration;
-        if( parsed.slot <= *last )
-            return i;
-        *last = parsed.slot;
-    }
-    return lines->count;
-}
-
 static void
 save_house_clear_rooms(struct ToriRSServerPohState* poh)
 {
@@ -1179,6 +1660,40 @@ save_house_clear_rooms(struct ToriRSServerPohState* poh)
     memset(poh->decorations, 0, sizeof(poh->decorations));
     poh->room_count = 0;
     poh->decoration_count = 0;
+}
+
+/* Hold every line of house `house` of `lines` as held house number
+ * `as_index`, for `why`. */
+static void
+save_house_hold(
+    struct SaveLoad* load,
+    const struct ToriRSServerSaveKept* lines,
+    int house,
+    int as_index,
+    int from_kept,
+    enum SaveKeptWhy why,
+    const char* token)
+{
+    for( int i = 0; i < lines->count; i++ )
+    {
+        const struct ToriRSServerSaveKeptLine* line = &lines->lines[i];
+        int room_line = 0;
+        char section[SAVE_SECTION_MAX];
+        const char* base;
+
+        if( save_house_index(line->section, &room_line) != house )
+            continue;
+        base = room_line ? "poh_rooms" : "poh_decorations";
+        if( as_index == 0 )
+            snprintf(section, sizeof(section), "%s", base);
+        else
+            snprintf(section, sizeof(section), "%s.%d", base, as_index);
+        save_lines_push(&load->player->save_kept, section, line->key, line->value);
+        load->report.count++;
+        /* The dbrow the house lacks; for the other reasons, the line's slot. */
+        save_report_note(&load->report.held[why], token[0] ? "dbrow" : "slot",
+                         token[0] ? token : line->key, line->section, from_kept);
+    }
 }
 
 /*
@@ -1192,57 +1707,245 @@ save_house_clear_rooms(struct ToriRSServerPohState* poh)
  *     names. Otherwise every one of its lines is held and the player has no
  *     rooms.
  *   - A held house comes back only into a house with no rooms and no
- *     decorations, and only whole. If the player built another meanwhile it
- *     stays held: nothing is lost, and nothing is merged.
- *   - Two houses can end up held (one was held, the next was built and then
- *     held too). The first comes back first; the second stays in the file.
+ *     decorations, and only whole and valid. If the player built another
+ *     meanwhile it stays held: nothing is lost, and nothing is merged.
+ *   - Several houses can end up held (one was held, the next was built and
+ *     then held too). Each keeps its own number (save_house_index); the first
+ *     that can come back does, and the rest stay held, renumbered from 0 in
+ *     the order they were held, the regular house's last.
  */
 static void
 save_load_house(struct SaveLoad* load)
 {
     struct ToriRSServerPohState* poh = &load->player->poh;
     char token[128];
-    int restored = 0;
+    int regular_held = 0;
+    char regular_token[128];
+    int restored = -1;
+    int next_index = 0;
+    int max_house = -1;
 
+    regular_token[0] = '\0';
     if( load->house.count > 0 )
     {
-        if( save_house_resolves(&load->house, load->house.count, token, sizeof(token)) )
-            save_house_apply(poh, &load->house, load->house.count);
+        if( save_house_resolves(&load->house, 0, regular_token, sizeof(regular_token)) )
+            save_house_apply(poh, &load->house, 0);
+        else
+            regular_held = 1;
+    }
+    for( int i = 0; i < load->house_kept.count; i++ )
+    {
+        int room_line = 0;
+        int house = save_house_index(load->house_kept.lines[i].section, &room_line);
+
+        if( house > max_house )
+            max_house = house;
+    }
+    for( int house = 0; house <= max_house; house++ )
+    {
+        enum SaveKeptWhy why;
+        int any = 0;
+
+        for( int i = 0; i < load->house_kept.count && !any; i++ )
+        {
+            int room_line = 0;
+
+            any = save_house_index(load->house_kept.lines[i].section, &room_line) == house;
+        }
+        if( !any )
+            continue;
+        token[0] = '\0';
+        if( restored >= 0 )
+            why = SAVE_KEPT_HOUSE_QUEUED;
+        else if( poh->room_count != 0 || poh->decoration_count != 0 )
+            why = SAVE_KEPT_HOUSE_BUILT;
+        else if( !save_house_resolves(&load->house_kept, house, token, sizeof(token)) )
+            why = SAVE_KEPT_HOUSE_UNKNOWN;
         else
         {
-            for( int i = 0; i < load->house.count; i++ )
-                save_keep(load->player, &load->report, load->house.lines[i].section,
-                          load->house.lines[i].key, load->house.lines[i].value, "dbrow", token);
-        }
-    }
-    if( load->house_kept.count > 0 )
-    {
-        int first = save_house_first(&load->house_kept);
-        const char* why = "a house is built over the held one; dbrow";
-
-        token[0] = '\0';
-        if( poh->room_count == 0 && poh->decoration_count == 0 )
-        {
-            why = "dbrow";
-            if( save_house_resolves(&load->house_kept, first, token, sizeof(token)) )
+            save_house_apply(poh, &load->house_kept, house);
+            if( ToriRSServer_PohValidate(poh) )
             {
-                save_house_apply(poh, &load->house_kept, first);
-                if( ToriRSServer_PohValidate(poh) )
-                    restored = first;
-                else
+                restored = house;
+                continue;
+            }
+            save_house_clear_rooms(poh);
+            why = SAVE_KEPT_HOUSE_INVALID;
+        }
+        save_house_hold(load, &load->house_kept, house, next_index++, 1, why, token);
+    }
+    if( regular_held )
+        save_house_hold(load, &load->house, 0, next_index++, 0, SAVE_KEPT_HOUSE_UNKNOWN,
+                        regular_token);
+}
+
+/*
+ * Every [kept.<section>] line, once the regular sections are all read:
+ * items, then item vars (a var follows its item to wherever it came back),
+ * then varps; house lines are gathered for save_load_house.
+ */
+static void
+save_load_held(struct SaveLoad* load)
+{
+    struct ToriRSServerPlayer* player = load->player;
+
+    load->kept = 1;
+    for( int pass = 0; pass < 2; pass++ )
+    {
+        for( int i = 0; i < load->held.count; i++ )
+        {
+            const struct ToriRSServerSaveKeptLine* line = &load->held.lines[i];
+            const char* section = line->section;
+            char item_section[SAVE_SECTION_MAX];
+            int is_var = save_item_section(section, item_section, sizeof(item_section)) &&
+                         save_section_holds(section);
+            int room_line = 0;
+
+            if( is_var != pass )
+                continue;
+            snprintf(load->section, sizeof(load->section), "%s", section);
+            if( save_house_index(section, &room_line) >= 0 )
+            {
+                save_lines_push(&load->house_kept, section, line->key, line->value);
+                continue;
+            }
+            if( !save_section_holds(section) )
+            {
+                save_load_keep(load, line->key, line->value, SAVE_KEPT_SECTION, "section",
+                               section);
+                continue;
+            }
+            if( strcmp(section, "varps") == 0 )
+            {
+                int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, line->key);
+
+                if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
+                    save_load_keep(load, line->key, line->value, SAVE_KEPT_UNKNOWN, "varp",
+                                   line->key);
+                else if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
                 {
-                    why = "the held house is not a valid one; dbrow";
-                    save_house_clear_rooms(poh);
+                    if( load->varp_loaded[varp / 8] & (1u << (varp % 8)) )
+                        save_load_drop(load, SAVE_DROP_NEWER, "varp", line->key);
+                    else
+                    {
+                        load->varp_loaded[varp / 8] |= (uint8_t)(1u << (varp % 8));
+                        ToriRSServer_VarpPut(player, varp, (int32_t)atoi(line->value));
+                    }
                 }
+                continue;
+            }
+            if( strcmp(section, "inv") == 0 )
+                load_item(load, player->inv, TORIRSSERVER_INV_SLOTS, NULL, 0, line->key,
+                          line->value);
+            else if( strcmp(section, "worn") == 0 )
+                load_item(load, player->worn, TORIRSSERVER_WORN_SLOTS, NULL, 0, line->key,
+                          line->value);
+            else if( strcmp(section, "inv_var") == 0 )
+                load_item_var(load, player->inv, TORIRSSERVER_INV_SLOTS, line->key, line->value);
+            else if( strcmp(section, "worn_var") == 0 )
+                load_item_var(load, player->worn, TORIRSSERVER_WORN_SLOTS, line->key,
+                              line->value);
+            else if( strcmp(section, "bank") == 0 || strcmp(section, "bank_var") == 0 )
+            {
+                if( !player->bank.slots || player->bank.size <= 0 )
+                    save_load_keep(load, line->key, line->value, SAVE_KEPT_NO_BANK, "section",
+                                   section);
+                else if( pass == 0 )
+                    load_item(load, player->bank.slots, player->bank.size, NULL, 1, line->key,
+                              line->value);
+                else
+                    load_item_var(load, player->bank.slots, player->bank.size, line->key,
+                                  line->value);
+            }
+            else
+            {
+                /* container.<inv> / container_var.<inv> */
+                const char* inv = section + (pass == 0 ? 10 : 14);
+                int inv_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, inv);
+                struct ToriRSServerContainer* row = NULL;
+
+                if( inv_id == TORIRSSERVER_SAVE_ID_UNKNOWN )
+                {
+                    save_load_keep(load, line->key, line->value, SAVE_KEPT_UNKNOWN, "inv", inv);
+                    continue;
+                }
+                if( inv_id < 0 )
+                    continue;
+                row = ToriRSServer_ContainerResolve(player->world, player, (int32_t)inv_id);
+                if( !row || !row->items )
+                    save_load_keep(load, line->key, line->value, SAVE_KEPT_NO_CONTAINER, "inv",
+                                   inv);
+                else if( pass == 0 )
+                    load_item(load, row->items, row->slots, row, 0, line->key, line->value);
+                else
+                    load_item_var(load, row->items, row->slots, line->key, line->value);
             }
         }
-        for( int i = restored; i < load->house_kept.count; i++ )
-            save_keep(load->player, &load->report, load->house_kept.lines[i].section,
-                      load->house_kept.lines[i].key, load->house_kept.lines[i].value,
-                      i < first ? why : "a second held house; dbrow", token);
     }
-    ToriRSServer_SaveKeptFree(&load->house);
-    ToriRSServer_SaveKeptFree(&load->house_kept);
+    load->kept = 0;
+}
+
+/* Append one reason's clause to the report. */
+static void
+save_report_clause(
+    struct SaveText* text,
+    const struct SaveReportFirst* first,
+    const char* because)
+{
+    if( first->count == 0 )
+        return;
+    save_printf(text, "%s%d because %s (the first: %s '%s' in [%s])", text->len ? "; " : "",
+                first->count, because, first->what, first->token, first->section);
+}
+
+/*
+ * The one line a load says about what it held and let go: how many, and for
+ * each reason how many and the first, in a sentence true of that reason.
+ */
+static void
+save_report_print(
+    const struct ToriRSServerPlayer* player,
+    const struct SaveKeptReport* report)
+{
+    static const char* const k_held[SAVE_KEPT_WHY_COUNT] = {
+        [SAVE_KEPT_UNKNOWN] = "this content has no record of that name",
+        [SAVE_KEPT_NO_SLOT] = "every slot they could come back to is taken",
+        [SAVE_KEPT_PAST_END] = "their slot is past the end of the inventory",
+        [SAVE_KEPT_NO_BANK] = "this player has no bank to put them in",
+        [SAVE_KEPT_NO_CONTAINER] = "their inv is not a container this server can make",
+        [SAVE_KEPT_OVERFLOW] = "the stack they would join cannot take their count",
+        [SAVE_KEPT_VAR_NO_ITEM] = "the item they are a var of is not where they can reach it",
+        [SAVE_KEPT_VAR_FULL] = "the item they are a var of has no room for another var",
+        [SAVE_KEPT_HOUSE_UNKNOWN] =
+            "they are a house that names a dbrow this content does not have, and a house "
+            "loads whole",
+        [SAVE_KEPT_HOUSE_BUILT] = "they are a held house, and the player has a house now",
+        [SAVE_KEPT_HOUSE_QUEUED] = "they are a held house, and an earlier held one came back",
+        [SAVE_KEPT_HOUSE_INVALID] = "they are a held house that is not a valid house",
+        [SAVE_KEPT_SECTION] = "they are in a held section this server does not read",
+    };
+    static const char* const k_drop[SAVE_DROP_WHY_COUNT] = {
+        [SAVE_DROP_NEWER] = "the save states a newer value for the same record",
+        [SAVE_DROP_PLACEHOLDER] = "the bank already holds the item or its placeholder",
+    };
+    struct SaveText held = { 0 };
+    struct SaveText dropped = { 0 };
+    const char* name = player->account_name[0] ? player->account_name : "?";
+
+    for( int i = 0; i < SAVE_KEPT_WHY_COUNT; i++ )
+        save_report_clause(&held, &report->held[i], k_held[i]);
+    for( int i = 0; i < SAVE_DROP_WHY_COUNT; i++ )
+        save_report_clause(&dropped, &report->drop[i], k_drop[i]);
+    if( report->count > 0 )
+        fprintf(stderr,
+                "torirsserver: save %s: %d line%s held, not loaded; every save writes them back "
+                "under [kept.*]: %s\n",
+                name, report->count, report->count == 1 ? "" : "s", held.data);
+    if( report->dropped > 0 )
+        fprintf(stderr, "torirsserver: save %s: %d held line%s let go: %s\n", name,
+                report->dropped, report->dropped == 1 ? "" : "s", dropped.data);
+    ToriMem_Free(ToriMem_ServerPlayers(), held.data);
+    ToriMem_Free(ToriMem_ServerPlayers(), dropped.data);
 }
 
 int
@@ -1350,20 +2053,18 @@ ToriRSServer_LoadPlayerFrom(
 
             ContentIni_Trim(element._section.name);
             name = element._section.name;
-            /* [kept.<section>] is <section>'s lines, held by an earlier load
-             * (torirs_server_save_kept.h). */
-            load.kept = strncmp(name, "kept.", 5) == 0;
-            if( load.kept )
-                name += 5;
-            snprintf(load.section, sizeof(load.section), "%s", name);
             section_inv_unknown = NULL;
-            if( load.kept && !save_section_holds(name) )
+            /* [kept.<section>] is <section>'s lines, held by an earlier load
+             * (torirs_server_save_kept.h). They are placed once the whole
+             * file is read (save_load_held), around what the regular
+             * sections loaded wherever in the file those are. */
+            if( strncmp(name, "kept.", 5) == 0 )
             {
-                /* Not a section a load ever holds a line of; its lines are
-                 * not loaded as the regular section's. */
-                section = SAVE_NONE;
+                snprintf(load.section, sizeof(load.section), "%s", name + 5);
+                section = SAVE_HELD;
                 continue;
             }
+            snprintf(load.section, sizeof(load.section), "%s", name);
             if( strcmp(name, "player") == 0 )
                 section = SAVE_PLAYER;
             else if( strcmp(name, "sailing") == 0 )
@@ -1646,17 +2347,21 @@ ToriRSServer_LoadPlayerFrom(
             break;
         }
 
+        case SAVE_HELD:
+            save_lines_push(&load.held, load.section, key, value);
+            break;
+
         case SAVE_INV:
-            load_item(&load, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
+            load_item(&load, player->inv, TORIRSSERVER_INV_SLOTS, NULL, 0, key, value);
             break;
         case SAVE_WORN:
-            load_item(&load, player->worn, TORIRSSERVER_WORN_SLOTS, key, value);
+            load_item(&load, player->worn, TORIRSSERVER_WORN_SLOTS, NULL, 0, key, value);
             break;
         case SAVE_BANK:
             if( player->bank.slots && player->bank.size > 0 )
-                load_item(&load, player->bank.slots, player->bank.size, key, value);
-            else if( load.kept )
-                save_load_keep(&load, key, value, "no bank to place it in; inv", "bank");
+                load_item(&load, player->bank.slots, player->bank.size, NULL, 1, key, value);
+            else
+                save_load_keep(&load, key, value, SAVE_KEPT_NO_BANK, "section", "bank");
             break;
         case SAVE_INV_VAR:
             load_item_var(&load, player->inv, TORIRSSERVER_INV_SLOTS, key, value);
@@ -1667,26 +2372,30 @@ ToriRSServer_LoadPlayerFrom(
         case SAVE_BANK_VAR:
             if( player->bank.slots && player->bank.size > 0 )
                 load_item_var(&load, player->bank.slots, player->bank.size, key, value);
-            else if( load.kept )
-                save_load_keep(&load, key, value, "no bank to place it in; inv", "bank");
+            else
+                save_load_keep(&load, key, value, SAVE_KEPT_NO_BANK, "section", "bank_var");
             break;
 
+        /* An inv the content names but cannot make a container of (it states
+         * no size) is held, as an unknown one is: it was dropped. A `null`
+         * inv names nothing, and its lines have nowhere to go. */
         case SAVE_CONTAINER:
             if( section_inv_unknown )
-                save_load_keep(&load, key, value, "inv", section_inv_unknown);
+                save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "inv", section_inv_unknown);
             else if( section_row && section_row->items )
-                load_item(&load, section_row->items, section_row->slots, key, value);
-            else if( load.kept )
-                save_load_keep(&load, key, value, "no container to place it in; inv",
+                load_item(&load, section_row->items, section_row->slots, section_row, 0, key,
+                          value);
+            else if( section_inv >= 0 )
+                save_load_keep(&load, key, value, SAVE_KEPT_NO_CONTAINER, "inv",
                                load.section + 10);
             break;
         case SAVE_CONTAINER_VAR:
             if( section_inv_unknown )
-                save_load_keep(&load, key, value, "inv", section_inv_unknown);
+                save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "inv", section_inv_unknown);
             else if( section_row && section_row->items )
                 load_item_var(&load, section_row->items, section_row->slots, key, value);
-            else if( load.kept )
-                save_load_keep(&load, key, value, "no container to place it in; inv",
+            else if( section_inv >= 0 )
+                save_load_keep(&load, key, value, SAVE_KEPT_NO_CONTAINER, "inv",
                                load.section + 14);
             break;
 
@@ -1695,9 +2404,12 @@ ToriRSServer_LoadPlayerFrom(
             int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, key);
 
             if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
-                save_load_keep(&load, key, value, "varp", key);
+                save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "varp", key);
             if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
+            {
+                load.varp_loaded[varp / 8] |= (uint8_t)(1u << (varp % 8));
                 ToriRSServer_VarpPut(player, varp, (int32_t)atoi(value));
+            }
             break;
         }
 
@@ -1790,8 +2502,7 @@ ToriRSServer_LoadPlayerFrom(
         case SAVE_POH_ROOMS:
         case SAVE_POH_DECORATIONS:
             /* Applied when the whole file is read: save_load_house. */
-            save_lines_push(load.kept ? &load.house_kept : &load.house, load.section, key,
-                            value);
+            save_lines_push(&load.house, load.section, key, value);
             break;
 
         case SAVE_NONE:
@@ -1819,14 +2530,10 @@ ToriRSServer_LoadPlayerFrom(
                 "torirsserver: %s has POH schema %d and this server writes %d — "
                 "unknown POH fields were ignored\n",
                 path, poh_version, TORIRSSERVER_POH_SCHEMA_VERSION);
+    save_load_held(&load);
     save_load_house(&load);
-    if( load.report.count > 0 )
-        fprintf(stderr,
-                "torirsserver: save %s: %d line%s held, not loaded (the first: %s '%s' in [%s] "
-                "is not in this content). Every save writes them back under [kept.*]\n",
-                player->account_name[0] ? player->account_name : "?", load.report.count,
-                load.report.count == 1 ? "" : "s", load.report.what, load.report.token,
-                load.report.section);
+    save_report_print(player, &load.report);
+    save_load_free(&load);
     if( !ToriRSServer_PohValidate(&player->poh) )
     {
         fprintf(stderr, "torirsserver: %s contains an invalid POH record; using an empty house\n",

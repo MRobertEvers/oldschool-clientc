@@ -16718,6 +16718,7 @@ world_seat_player(
      * heap bank on the floor. */
     assert(!player->bank.slots);
     assert(!player->varps.ids);
+    assert(!player->save_kept.lines);
     assert(!player->input_queue);
     generation = player->login_generation + 1;
     if( generation == 0 )

@@ -322,19 +322,33 @@ Nothing on disk may hold an id the build assigned.
   tables the server booted with, so every existing save loads. The next
   write is by name.
 - **A name the content does not have is kept, not dropped.** The loader
-  reports it and holds the line; every save writes it back, under
-  `[kept.<section>]` at the end of the file, so the regular sections hold
-  only what is live. A later load places a held line once the content can
-  name it: an item goes to its slot if that is free and to the first free
-  slot otherwise, never over what the slot holds now. A house (its rooms and
-  decorations) is held and restored whole. A record that is renamed or
-  temporarily missing costs the player nothing.
-- **Renames.** A pack revconfig may name a rename table
-  (`renames = renames.compack`, lines of `<type> <old>=<new>`). The loader
-  consults it before reporting a name as unknown. Until the server reads a
-  pack revconfig it reads `<content>/pack/renames.compack`. The cache-upgrade tool
-  writes one whenever a Jagex record's name changes between revisions (the
-  id is the same, so the pair is known).
+  holds the line and every save writes it back under `[kept.<section>]`,
+  after the regular sections, which hold only what is live. A record that is
+  renamed or temporarily missing costs the player nothing. The load prints
+  one line saying how many lines it held and why.
+- **A held line is placed by the first load that can name it**, after the
+  whole file is read, so the regular sections win their slots whatever the
+  order in the file:
+  - An item goes to the slot it names if that is free, else to the first
+    free slot, never over what a slot holds now. A stackable joins its
+    existing stack. In the bank it takes its own placeholder's slot.
+  - An item var is held with the item it belongs to and written as
+    `<value> <owner_obj>`, so it follows that item to wherever it lands.
+  - A varp gives way when the same save states a regular value for it.
+  - A house (its rooms and decorations) is held and restored whole, and only
+    into a house with no rooms. Held houses are numbered:
+    `[kept.poh_rooms]`, `[kept.poh_rooms.1]`, and so on.
+  - A line that still cannot be placed (no free slot, no such container, a
+    stack that would overflow) stays held.
+- **A `[kept.<section>]` for a section this server does not read** is held
+  and written back unchanged.
+- **Renames.** A rename table, lines of `<type> <old>=<new>`, is consulted
+  before a name is called unknown; a rename can itself be renamed. It is
+  `<content>/port/renames.compack`: not under `pack/`, because sscompile
+  reads every `pack/*.compack` as a symbol table and the pack's freshness
+  check covers `pack/`. A pack revconfig may name another
+  (`renames = <file>`). The cache-upgrade tool appends a line whenever a
+  Jagex record keeps its id and changes its name between revisions.
 - Appearance kits (idk) and stat indexes are Jagex-fixed and stay numeric.
 
 ## Agreement between client and server

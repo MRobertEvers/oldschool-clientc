@@ -50,6 +50,11 @@ protects, measured on 239 -> 241 (2026-10-20):
 10. references     filler names the new cache named are followed in authored
                    files; membership lists gain the new records; authored full
                    records gain the new revision's keys.
+10b. renames       port/renames.compack gains `<type> <old>=<new>` for every
+                   record whose name step 2 changed on the same id, so a player
+                   save that names the old one still finds it
+                   (cache_upgrade_names.py renames_merge: one line per old
+                   name, chains collapsed, a name live again dropped).
 11. apply          every file the patch changed is written into the tree where
                    the live file still matches the snapshot; one edited during
                    the run is kept and listed in port/cache_upgrade_kept_<rev>.tsv.
@@ -717,6 +722,27 @@ def step_var_prefix(x: Path, log: Log) -> None:
     log(f"var prefixes applied ({fixed} non-UTF-8 file(s) done byte-exact)")
 
 
+def step_renames(x: Path, rev: str, log: Log) -> None:
+    """The rename table gains this upgrade's renames (docs/PACK_REVCONFIG.md
+    "Names, not ids, on disk"). After every step that names records, so a name
+    the finished tree has is known to be live."""
+    sys.path.insert(0, str(REPO / "tools"))
+    import cache_upgrade_names as names  # noqa: E402
+
+    rows = names.read_log(x / "port" / f"cache_upgrade_names_{rev}.tsv")
+    before, after = names.write_renames(x, rows, f"cache upgrade {rev}")
+    if after == before:
+        log("renames: none")
+        return
+    path = x / names.RENAMES_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".tmp")
+    part.write_text(after, encoding="utf-8")
+    os.replace(part, path)
+    count = sum(1 for ln in after.splitlines() if names.RENAME_LINE.match(ln.split("//", 1)[0].strip()))
+    log(f"renames: {len(names.rename_pairs(rows))} from this upgrade; {path.relative_to(x)} holds {count}")
+
+
 def same_file(a: Path, b: Path) -> bool:
     sa, sb = a.stat(), b.stat()
     if sa.st_size != sb.st_size:
@@ -900,6 +926,7 @@ def main() -> int:
     step_rename_refs(tmp, rev, log)
     step_membership(tmp, raw_old, raw_new, rev, log)
     step_authored_new_keys(tmp, raw_old, raw_new, log)
+    step_renames(tmp, rev, log)
 
     apply_in_place(tree, old, tmp, rev, log)
 
