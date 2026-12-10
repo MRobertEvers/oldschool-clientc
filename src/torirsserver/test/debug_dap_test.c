@@ -53,7 +53,12 @@ static const char k_source[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
                                "def_int $x = 20;\n"              /* 7 */
                                "def_int $y = ~dbg_inner($x);\n"  /* 8 */
                                "$x = calc($y + 1);\n"            /* 9 */
-                               "return($x);\n";                  /* 10 */
+                               "return($x);\n"                   /* 10 */
+                               "\n"                              /* 11 */
+                               "[proc,dbg_fails]()(int)\n"       /* 12 */
+                               "def_int $zero = 0;\n"            /* 13 */
+                               "def_int $bad = calc(7 / $zero);\n" /* 14 */
+                               "return($bad);\n";                /* 15 */
 
 static struct ToriRSServer srv;
 static int g_fd = -1;
@@ -620,6 +625,51 @@ main(
     }
     CHECK(!thread_listed(t1), "and is gone from threads");
     CHECK(thread_listed(t2), "while the second is still held");
+
+    printf("a script error is held, then delivered\n");
+    CHECK(call("setExceptionBreakpoints", "{\"filters\":[\"errors\"]}"), "setExceptionBreakpoints");
+    CHECK(call("torirs/runTrigger", "{\"script\":\"[proc,dbg_fails]\"}"), "runTrigger a failing script");
+    {
+        int t3 = await_stopped("entry");
+        int ref3;
+        char description[160] = "";
+
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t3);
+        CHECK(call("continue", args), "continue into the error");
+        CHECK(await_stopped("exception") == t3, "the error holds the script instead of ending it");
+        frames = top_frame(t3, name, sizeof(name), &line, &frame_id);
+        CHECK(line == 14, "the top frame is the failing line");
+        ref3 = locals_ref(frame_id);
+        CHECK(variable(ref3, "$zero") == 0, "the locals at the failure read back");
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t3);
+        CHECK(call("exceptionInfo", args), "exceptionInfo");
+        body_str("description", description, sizeof(description));
+        CHECK(strstr(description, "by zero") != NULL, "it says what went wrong");
+        CHECK(call("continue", args), "continue past the error");
+        {
+            char reason[32] = "";
+            int exited = 0;
+
+            while( !exited && await("event", "thread") )
+            {
+                body_str("reason", reason, sizeof(reason));
+                exited = strcmp(reason, "exited") == 0 && body_int("threadId") == t3;
+            }
+            CHECK(exited, "the error is delivered and the script ends");
+        }
+        CHECK(!thread_listed(t3), "it is gone");
+    }
+    CHECK(call("setExceptionBreakpoints", "{\"filters\":[]}"), "errors off");
+    CHECK(call("torirs/runTrigger", "{\"script\":\"[proc,dbg_fails]\"}"), "run it again");
+    {
+        int t4 = await_stopped("entry");
+
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t4);
+        CHECK(call("continue", args), "continue");
+        for( int i = 0; i < 20; i++ )
+            pump_once();
+        CHECK(!thread_listed(t4), "with errors off the script just ends");
+    }
 
     printf("zone and world pauses\n");
     backlog_clear();

@@ -152,6 +152,7 @@ struct ToriRSServerDebug
     char remote_root[DBG_PATH_MAX];
 
     uint32_t reported_unhaltable;
+    uint32_t reported_unhaltable_errors;
 };
 
 /* ------------------------------------------------------------------ */
@@ -915,12 +916,16 @@ ToriRSServer_DebugHold(
     case SSVM_HALT_BREAKPOINT: reason = "breakpoint"; break;
     case SSVM_HALT_STEP: reason = "step"; break;
     case SSVM_HALT_ENTRY: reason = "entry"; break;
+    case SSVM_HALT_ERROR: reason = "exception"; break;
     default: reason = "function breakpoint"; break;
     }
     if( fresh )
         thread_event(dbg, t->id, "started");
-    snprintf(where, sizeof(where), "%s line %d", state->script ? state->script->name : "?",
-             state->script ? SSVM_ScriptLineNumber(state->script, state->pc + 1) : 0);
+    if( state->dbg.halt_reason == SSVM_HALT_ERROR )
+        snprintf(where, sizeof(where), "%s", state->err.message);
+    else
+        snprintf(where, sizeof(where), "%s line %d", state->script ? state->script->name : "?",
+                 state->script ? SSVM_ScriptLineNumber(state->script, state->pc + 1) : 0);
     stopped_event(dbg, t->id, reason, state->dbg.breakpoint, where);
     return 1;
 }
@@ -1294,7 +1299,9 @@ state_frame(
     if( frame == 0 )
     {
         *script = s->script;
-        *pc = s->pc + 1;
+        /* Halted before its next instruction -- or, held on an error, AT the
+         * instruction that failed. */
+        *pc = s->dbg.error_pending ? s->pc : s->pc + 1;
         *ints = s->int_locals;
         *strs = s->str_locals;
         return;
@@ -1855,6 +1862,16 @@ handle_initialize(
     ToriRSServer_DJsonBoolOut(m, "supportsFunctionBreakpoints", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsSetVariable", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsEvaluateForHovers", 1);
+    ToriRSServer_DJsonBoolOut(m, "supportsExceptionInfoRequest", 1);
+    ToriRSServer_DJsonArrBegin(m, "exceptionBreakpointFilters");
+    ToriRSServer_DJsonObjBegin(m, NULL);
+    ToriRSServer_DJsonStr(m, "filter", "errors");
+    ToriRSServer_DJsonStr(m, "label", "Script errors");
+    ToriRSServer_DJsonStr(m, "description",
+                          "Hold a script that aborts, at the failing line, instead of ending it");
+    ToriRSServer_DJsonBoolOut(m, "default", 1);
+    ToriRSServer_DJsonObjEnd(m);
+    ToriRSServer_DJsonArrEnd(m);
     ToriRSServer_DJsonBoolOut(m, "supportsSingleThreadExecutionRequests", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsTerminateRequest", 0);
     end_response(dbg);
@@ -2157,6 +2174,64 @@ handle_set_variable(
     end_response(dbg);
 }
 
+/** `setExceptionBreakpoints`: the one filter, "errors". */
+static void
+handle_set_exception_breakpoints(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq)
+{
+    int filters = arg_node(dbg, "filters");
+    int on = 0;
+
+    for( int i = 0; i < ToriRSServer_DJsonLength(&dbg->doc, filters); i++ )
+    {
+        char name[32];
+
+        if( ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonAt(&dbg->doc, filters, i), name,
+                                     sizeof(name)) &&
+            strcmp(name, "errors") == 0 )
+            on = 1;
+    }
+    dbg->vm.break_on_error = on;
+    begin_response(dbg, seq, "setExceptionBreakpoints", 1, NULL);
+    ToriRSServer_DJsonArrBegin(&dbg->msg, "breakpoints");
+    if( on )
+    {
+        ToriRSServer_DJsonObjBegin(&dbg->msg, NULL);
+        ToriRSServer_DJsonBoolOut(&dbg->msg, "verified", 1);
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+    }
+    ToriRSServer_DJsonArrEnd(&dbg->msg);
+    end_response(dbg);
+}
+
+/** `exceptionInfo`: what a thread held on an error died of, and where. */
+static void
+handle_exception_info(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq)
+{
+    int slot = thread_slot_by_id(dbg, arg_int(dbg, "threadId", -1));
+    struct SSVM_State* s;
+
+    if( slot < 0 || dbg->threads[slot].kind != DBG_THREAD_SCRIPT ||
+        !dbg->threads[slot].state->dbg.error_pending )
+    {
+        simple_response(dbg, seq, "exceptionInfo", 0, "that thread is not held on an error");
+        return;
+    }
+    s = dbg->threads[slot].state;
+    begin_response(dbg, seq, "exceptionInfo", 1, NULL);
+    ToriRSServer_DJsonStr(&dbg->msg, "exceptionId", "script error");
+    ToriRSServer_DJsonStr(&dbg->msg, "description", s->err.message);
+    ToriRSServer_DJsonStr(&dbg->msg, "breakMode", "always");
+    ToriRSServer_DJsonObjBegin(&dbg->msg, "details");
+    ToriRSServer_DJsonStr(&dbg->msg, "message", s->err.message);
+    ToriRSServer_DJsonStr(&dbg->msg, "typeName", s->script ? s->script->name : "?");
+    ToriRSServer_DJsonObjEnd(&dbg->msg);
+    end_response(dbg);
+}
+
 /**
  * `evaluate`: a hover or a Watch expression. A local of the frame by its
  * label (`$name`, `$i3`), or `last_int`. Nothing is executed: an
@@ -2442,7 +2517,9 @@ handle_message(
     else if( strcmp(command, "setFunctionBreakpoints") == 0 )
         handle_set_function_breakpoints(dbg, seq);
     else if( strcmp(command, "setExceptionBreakpoints") == 0 )
-        simple_response(dbg, seq, command, 1, NULL);
+        handle_set_exception_breakpoints(dbg, seq);
+    else if( strcmp(command, "exceptionInfo") == 0 )
+        handle_exception_info(dbg, seq);
     else if( strcmp(command, "threads") == 0 )
         handle_threads(dbg, seq);
     else if( strcmp(command, "stackTrace") == 0 )
@@ -2699,6 +2776,14 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
                 dbg->vm.last_unhaltable_breakpoint,
                 dbg->vm.unhaltable_hits - dbg->reported_unhaltable);
         dbg->reported_unhaltable = dbg->vm.unhaltable_hits;
+    }
+    if( dbg->vm.unhaltable_errors != dbg->reported_unhaltable_errors )
+    {
+        console(dbg,
+                "%u script error(s) where a script cannot be held; see the server log for the "
+                "backtrace",
+                dbg->vm.unhaltable_errors - dbg->reported_unhaltable_errors);
+        dbg->reported_unhaltable_errors = dbg->vm.unhaltable_errors;
     }
 
     while( dbg->client_fd >= 0 && dbg->outlen > 0 )

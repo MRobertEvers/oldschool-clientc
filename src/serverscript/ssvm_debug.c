@@ -353,3 +353,25 @@ SSVM_DebugCheck(
     }
     return 0;
 }
+
+int
+SSVM_DebugOnError(struct SSVM_State* state)
+{
+    struct SSVM_Debug* debug;
+
+    assert(state);
+    debug = state->env->debug;
+    assert(debug);
+    if( !debug->break_on_error )
+        return 0;
+    if( state->dbg.unhaltable )
+    {
+        debug->unhaltable_errors++;
+        return 0;
+    }
+    state->execution = SSVM_DEBUG_HALTED;
+    state->dbg.halt_reason = SSVM_HALT_ERROR;
+    state->dbg.breakpoint = 0;
+    state->dbg.error_pending = 1;
+    return 1;
+}

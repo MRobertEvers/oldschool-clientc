@@ -1345,6 +1345,13 @@ SSVM_Execute(struct SSVM_State* state)
      * already finished. */
     if( state->execution == SSVM_FINISHED || state->execution == SSVM_ABORTED )
         return state->execution;
+    /* Held by the debugger on an error: resuming delivers that error. */
+    if( state->dbg.error_pending )
+    {
+        state->dbg.error_pending = 0;
+        state->execution = SSVM_ABORTED;
+        return state->execution;
+    }
 
     if( g_ssvm_op_timing < 0 )
     {
@@ -1432,6 +1439,8 @@ SSVM_Execute(struct SSVM_State* state)
         }
     }
 
+    if( state->execution == SSVM_ABORTED && state->env->debug )
+        SSVM_DebugOnError(state);
     return state->execution;
 }
 

@@ -49,6 +49,9 @@ enum SSVM_HaltReason
     SSVM_HALT_ENTRY,
     /** The host's own predicate (`SSVM_Debug.host_should_halt`) said so. */
     SSVM_HALT_HOST,
+    /** The script aborted with the debugger set to break on errors. It is
+     *  held at the failing instruction; resuming it delivers the abort. */
+    SSVM_HALT_ERROR,
 };
 
 enum SSVM_StepMode
@@ -87,6 +90,9 @@ struct SSVM_DebugState
     const struct SSVM_Script* step_script;
     /** The breakpoint id that halted it (SSVM_HALT_BREAKPOINT), else 0. */
     uint16_t breakpoint;
+    /** Held on an error (SSVM_HALT_ERROR): the next SSVM_Execute delivers
+     *  the abort `err` already describes instead of running on. */
+    uint8_t error_pending;
     /** The host's name for this state while a debugger can see it (a DAP
      *  thread id). 0 until the host assigns one. */
     uint32_t serial;
@@ -138,6 +144,12 @@ struct SSVM_Debug
      *  hold. */
     uint32_t unhaltable_hits;
     uint16_t last_unhaltable_breakpoint;
+
+    /** Hold a script that aborts instead of ending it (the IDE's "Script
+     *  errors" exception filter). */
+    int break_on_error;
+    /** Errors that could not be held (an unhaltable run), for the console. */
+    uint32_t unhaltable_errors;
 };
 
 void
@@ -158,6 +170,14 @@ SSVM_DebugFree(struct SSVM_Debug* debug);
  *
  * Returns the number of breakpoints that landed.
  */
+/**
+ * Called by SSVM_Execute when `state` has just aborted. 1 when the debugger
+ * takes it instead: the state is left SSVM_DEBUG_HALTED with
+ * SSVM_HALT_ERROR, `err` intact, and `error_pending` set.
+ */
+int
+SSVM_DebugOnError(struct SSVM_State* state);
+
 int
 SSVM_DebugSetLineBreakpoints(
     struct SSVM_Debug* debug,

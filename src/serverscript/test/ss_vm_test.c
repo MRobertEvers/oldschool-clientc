@@ -1234,6 +1234,57 @@ test_debug_unhaltable(void)
     fixture_close(&fixture);
 }
 
+static void
+test_debug_break_on_error(void)
+{
+    struct Builder builders[1];
+    struct Fixture fixture;
+    struct SSVM_Debug debug;
+    struct SSVM_State* state;
+    enum SSVM_Exec status;
+
+    printf("debugger: break on error\n");
+
+    build_init(&builders[0], "[proc,divzero]", -1);
+    emit(&builders[0], SS_OP_PUSH_CONSTANT_INT, 1);
+    emit(&builders[0], SS_OP_PUSH_CONSTANT_INT, 0);
+    emit(&builders[0], SS_OP_DIVIDE, 0);
+    emit(&builders[0], SS_OP_RETURN, 0);
+    if( !fixture_open(&fixture, builders, 1) )
+        return;
+    SSVM_DebugInit(&debug);
+    fixture.env.debug = &debug;
+
+    /* Off: an error is an error. */
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    CHECK(SSVM_Execute(state) == SSVM_ABORTED, "with break_on_error off the script aborts");
+    SSVM_StateRelease(state);
+
+    debug.break_on_error = 1;
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_DEBUG_HALTED, "with it on, the error holds the script");
+    CHECK(state->dbg.halt_reason == SSVM_HALT_ERROR, "for an error");
+    CHECK_EQ(state->pc, 2, "at the failing instruction");
+    CHECK(strstr(state->err.message, "by zero") != NULL, "with the error's message kept");
+    SSVM_DebugResume(&debug, state);
+    status = SSVM_Execute(state);
+    CHECK(status == SSVM_ABORTED, "resuming delivers the error");
+    CHECK(strstr(state->err.message, "by zero") != NULL, "the same error");
+    CHECK(SSVM_Execute(state) == SSVM_ABORTED, "and it stays delivered");
+    SSVM_StateRelease(state);
+
+    state = SSVM_StateAlloc(&fixture.env, SSVM_ProviderGet(&fixture.provider, 0), NULL, 0, NULL, 0);
+    state->dbg.unhaltable = 1;
+    CHECK(SSVM_Execute(state) == SSVM_ABORTED, "an unhaltable run aborts as usual");
+    CHECK_EQ(debug.unhaltable_errors, 1, "and is counted for the host to report");
+    SSVM_StateRelease(state);
+
+    fixture.env.debug = NULL;
+    SSVM_DebugFree(&debug);
+    fixture_close(&fixture);
+}
+
 int
 main(void)
 {
@@ -1254,6 +1305,7 @@ main(void)
     test_random_is_java_compatible();
     test_debug_breakpoint();
     test_debug_stepping();
+    test_debug_break_on_error();
     test_debug_unhaltable();
 
     if( g_fail )
