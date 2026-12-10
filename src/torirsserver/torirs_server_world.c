@@ -9995,7 +9995,7 @@ reset_character_var(
     }
     else
     {
-        assert(id < TORIRSSERVER_VARP_COUNT);
+        assert(ToriRSServer_VarpSlot(id) >= 0);
         if( ToriRSServer_Varp(player, id) == 0 )
             return;
         ToriRSServer_WorldSetVarpOn(srv, player, id, 0);
@@ -10065,7 +10065,7 @@ reset_character_leave_raid(
         reset_character_append(tally->missing, sizeof(tally->missing), active_varp);
         return;
     }
-    assert(id < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(id) >= 0);
     if( ToriRSServer_Varp(player, id) == 0 )
         return;
     if( reset_character_proc(srv, leave_proc, tally) )
@@ -10336,7 +10336,7 @@ reset_character_apply_fixture(
              * resolves). */
             int varp = ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, key);
 
-            if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT &&
+            if( ToriRSServer_VarpSlot(varp) >= 0 &&
                 varp_count < RESET_CHARACTER_FIXTURE_VARPS )
             {
                 varp_ids[varp_count] = varp;
@@ -10406,10 +10406,13 @@ reset_character_apply_fixture(
             bank_cleared++;
         }
     }
-    for( int varp = 0; varp < TORIRSSERVER_VARP_COUNT; varp++ )
+    for( int slot = 0; slot < TORIRSSERVER_VARP_SLOTS; slot++ )
     {
+        int const varp = ToriRSServer_VarpAtSlot(slot);
         const struct ToriRSServerVarpDef* def;
 
+        if( varp < 0 )
+            continue;
         if( ToriRSServer_Varp(player, varp) == ToriRSServer_WorldVarpDefault(varp) )
             continue;
         def = ToriRSServer_ContentVarp(varp);
@@ -12127,7 +12130,7 @@ ToriRSServer_RunCheatLadder(
             say(srv, "::%s: this content has no varp6587_cox_active.", text);
             return TORIRSSERVER_TRIGGER_FAILED;
         }
-        assert(cox_active < TORIRSSERVER_VARP_COUNT);
+        assert(ToriRSServer_VarpSlot(cox_active) >= 0);
         if( cheat_run_kit(srv, player, text, kit, sizeof(kit) / sizeof(kit[0])) !=
             TORIRSSERVER_TRIGGER_RAN )
             return TORIRSSERVER_TRIGGER_FAILED;
@@ -16236,7 +16239,7 @@ ToriRSServer_WorldAttackStyle(const struct ToriRSServer* srv)
 {
     int varp = attack_style_varp();
 
-    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(varp) < 0 )
         return TORIRSSERVER_STYLE_ACCURATE;
     return ToriRSServer_Varp(srv->active_player, varp);
 }
@@ -16290,7 +16293,7 @@ ToriRSServer_WorldMarkVarp(
     const struct ToriRSServerVarpDef* def;
     int32_t value;
 
-    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(varp) < 0 )
         return;
     def = ToriRSServer_ContentVarp(varp);
     if( !def || !def->transmit )
@@ -16372,7 +16375,8 @@ static int g_carrier_write_last = -1;
  * tick, which is six dropped frames per attack. Reporting each varp once says
  * exactly as much and costs nothing after the first.
  */
-static uint8_t g_carrier_reported[TORIRSSERVER_VARP_COUNT];
+/* Indexed by varp slot (ToriRSServer_VarpSlot). */
+static uint8_t g_carrier_reported[TORIRSSERVER_VARP_SLOTS];
 
 int
 ToriRSServer_WorldCarrierWrites(int* out_last_varp)
@@ -16425,11 +16429,11 @@ check_carrier_write(
         return;
     g_carrier_writes++;
     g_carrier_write_last = varp;
-    if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(varp) >= 0 )
     {
-        if( g_carrier_reported[varp] )
+        if( g_carrier_reported[ToriRSServer_VarpSlot(varp)] )
             return;
-        g_carrier_reported[varp] = 1;
+        g_carrier_reported[ToriRSServer_VarpSlot(varp)] = 1;
     }
     fprintf(stderr,
             "torirsserver: whole-varp write to varp %d (%s) = %d — %d varbit(s) are packed into "
@@ -16488,7 +16492,7 @@ ToriRSServer_WorldSetVarpOn(
     int value)
 {
     assert(player);
-    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT || ToriRSServer_Varp(player, varp) == value )
+    if( ToriRSServer_VarpSlot(varp) < 0 || ToriRSServer_Varp(player, varp) == value )
         return;
     ToriRSServer_VarpPut(player, varp, value);
     ToriRSServer_WorldMarkVarp(player, varp);
@@ -16575,30 +16579,35 @@ ToriRSServer_WorldVarpDefault(int varp)
     /* Per thread: the host's pool serialises saves off the loop. */
     static _Thread_local const struct ToriRSServerEnumDef* s_from;
     static _Thread_local int s_from_count = -1;
-    static _Thread_local int32_t s_table[TORIRSSERVER_VARP_COUNT];
+    /* Indexed by varp slot. The cache is also keyed on the mapping it was built
+     * under: a test that installs a new one gets the table rebuilt. */
+    static _Thread_local int32_t s_table[TORIRSSERVER_VARP_SLOTS];
+    static _Thread_local struct ToriRSServerIdSlots s_slots;
     const struct ToriRSServerEnumDef* defaults = ToriRSServer_ContentEnum("varp_defaults");
+    const struct ToriRSServerIdSlots* slots = ToriRSServer_VarpSlots();
 
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(varp) >= 0);
     /* A content tree without the table (a lane of its own) starts every varp
      * at 0, as the client does. */
     if( !defaults )
         return 0;
-    if( defaults != s_from || defaults->count != s_from_count )
+    if( defaults != s_from || defaults->count != s_from_count ||
+        memcmp(&s_slots, slots, sizeof(s_slots)) != 0 )
     {
         memset(s_table, 0, sizeof(s_table));
         for( int i = 0; i < defaults->count; i++ )
         {
-            int const key = defaults->values[i].key;
+            int const key = ToriRSServer_VarpSlot(defaults->values[i].key);
 
             assert(key >= 0);
-            assert(key < TORIRSSERVER_VARP_COUNT);
             s_table[key] = defaults->values[i].value;
         }
         s_from = defaults;
         s_from_count = defaults->count;
+        s_slots = *slots;
     }
-    return s_table[varp];
+    return s_table[ToriRSServer_VarpSlot(varp)];
 }
 
 void
@@ -16614,7 +16623,7 @@ ToriRSServer_WorldVarpDefaults(struct ToriRSServerPlayer* player)
         int const varp = defaults->values[i].key;
 
         assert(varp >= 0);
-        assert(varp < TORIRSSERVER_VARP_COUNT);
+        assert(ToriRSServer_VarpSlot(varp) >= 0);
         ToriRSServer_VarpPut(player, varp, defaults->values[i].value);
     }
 }
@@ -18737,10 +18746,15 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
 static void
 world_send_varps_full(struct ToriRSServerPlayer* player)
 {
-    for( int varp = 0; varp < TORIRSSERVER_VARP_COUNT; varp++ )
+    for( int slot = 0; slot < TORIRSSERVER_VARP_SLOTS; slot++ )
     {
+        int const varp = ToriRSServer_VarpAtSlot(slot);
         const struct ToriRSServerVarpDef* def;
-        int32_t value = ToriRSServer_Varp(player, varp);
+        int32_t value;
+
+        if( varp < 0 )
+            continue;
+        value = ToriRSServer_Varp(player, varp);
 
         if( value == 0 )
             continue;
@@ -19252,7 +19266,8 @@ enum
 };
 
 static int32_t g_settings_varbit_max1[SETTINGS_VARBITS];
-static int32_t g_settings_varp_max1[TORIRSSERVER_VARP_COUNT];
+/* Indexed by varp slot (ToriRSServer_VarpSlot). */
+static int32_t g_settings_varp_max1[TORIRSSERVER_VARP_SLOTS];
 static const struct ToriRSServerEnumDef* g_settings_from[2];
 static int g_settings_count[2] = { -1, -1 };
 
@@ -19261,7 +19276,8 @@ settings_map_load(
     const char* symbol,
     int which,
     int32_t* map,
-    int capacity)
+    int capacity,
+    int keys_are_varps)
 {
     const struct ToriRSServerEnumDef* def = ToriRSServer_ContentEnum(symbol);
     int count = def ? def->count : 0;
@@ -19273,10 +19289,13 @@ settings_map_load(
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
     {
-        assert(def->values[i].key >= 0);
-        assert(def->values[i].key < capacity);
+        int const key =
+            keys_are_varps ? ToriRSServer_VarpSlot(def->values[i].key) : def->values[i].key;
+
+        assert(key >= 0);
+        assert(key < capacity);
         assert(def->values[i].value >= 0);
-        map[def->values[i].key] = def->values[i].value + 1;
+        map[key] = def->values[i].value + 1;
     }
     if( !def )
         fprintf(stderr, "torirsserver: the pack has no %s enum: every All Settings write is "
@@ -19308,7 +19327,7 @@ ToriRSServer_SettingsVarWrite(
         int startbit;
         int endbit;
 
-        settings_map_load("settings_player_varbit", 0, g_settings_varbit_max1, SETTINGS_VARBITS);
+        settings_map_load("settings_player_varbit", 0, g_settings_varbit_max1, SETTINGS_VARBITS, 0);
         if( var >= 0 && var < SETTINGS_VARBITS &&
             ToriRSServer_VarbitRange(var, &carrier, &startbit, &endbit) )
             max1 = g_settings_varbit_max1[var];
@@ -19317,11 +19336,12 @@ ToriRSServer_SettingsVarWrite(
     }
     else if( kind == TORIRS_CONTROL_SETTINGS_VARP )
     {
-        settings_map_load("settings_player_varp", 1, g_settings_varp_max1, TORIRSSERVER_VARP_COUNT);
-        if( var >= 0 && var < TORIRSSERVER_VARP_COUNT )
+        settings_map_load("settings_player_varp", 1, g_settings_varp_max1, TORIRSSERVER_VARP_SLOTS,
+                          1);
+        if( ToriRSServer_VarpSlot(var) >= 0 )
         {
             carrier = var;
-            max1 = g_settings_varp_max1[var];
+            max1 = g_settings_varp_max1[ToriRSServer_VarpSlot(var)];
         }
     }
 
@@ -19346,7 +19366,7 @@ ToriRSServer_SettingsVarWrite(
         /* The client already shows the refused value: send the server's
          * back over it. Marking transmits the varp as it stands, and only
          * where content transmits it at all. */
-        if( carrier >= 0 && carrier < TORIRSSERVER_VARP_COUNT )
+        if( ToriRSServer_VarpSlot(carrier) >= 0 )
             ToriRSServer_WorldMarkVarp(player, carrier);
     }
 

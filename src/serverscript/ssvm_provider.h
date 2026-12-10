@@ -26,9 +26,26 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/** The only compiler output this reader understands. LostCity bumps it on any
- *  format change, so a mismatch is a hard error rather than a best effort. */
-#define SSVM_COMPILER_VERSION 27
+/*
+ * The compiler versions this reader understands. LostCity bumps theirs on any
+ * format change, so anything else is a hard error rather than a best effort.
+ *
+ *   27   LostCity's, and this tree's compiler until 32-bit ids: a variable
+ *        operand is a 16-bit id with the secondary-player flag at bit 16.
+ *  128   This tree's compiler with 32-bit ids (docs/PACK_REVCONFIG.md, "32-bit
+ *        ids on the server"): the flag is at bit 30 and the id is the 30 bits
+ *        below it, so a server-only id (`0x01000000 + n`) is an operand. The
+ *        number is far from LostCity's so a future LostCity bump cannot be
+ *        mistaken for it; nothing else in the container changed.
+ *
+ * The provider records which one a pack carries on every script it loads
+ * (SSVM_Script.var_secondary_bit), and SSVM_VarOperandId / ..Secondary decode
+ * an operand by it, so a pack from either compiler runs.
+ */
+#define SSVM_COMPILER_VERSION_LOSTCITY 27
+#define SSVM_COMPILER_VERSION_WIDE_IDS 128
+/** What this tree's compiler writes. */
+#define SSVM_COMPILER_VERSION SSVM_COMPILER_VERSION_WIDE_IDS
 
 struct SSVM_NameEntry
 {

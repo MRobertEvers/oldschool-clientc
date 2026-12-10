@@ -68,17 +68,19 @@ ticklog_varp_clock_bits(int varp)
 static char const*
 ticklog_varp_name(int varp)
 {
-    static char const* names[TORIRSSERVER_VARP_COUNT];
-    static unsigned char looked[TORIRSSERVER_VARP_COUNT];
+    /* By varp slot (ToriRSServer_VarpSlot). */
+    static char const* names[TORIRSSERVER_VARP_SLOTS];
+    static unsigned char looked[TORIRSSERVER_VARP_SLOTS];
+    int const slot = ToriRSServer_VarpSlot(varp);
 
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
-    if( !looked[varp] )
+    assert(slot >= 0);
+    if( !looked[slot] )
     {
-        names[varp] = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, varp);
-        looked[varp] = 1;
+        names[slot] = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, varp);
+        looked[slot] = 1;
     }
-    return names[varp];
+    return names[slot];
 }
 
 struct TicklogState
@@ -1159,7 +1161,7 @@ ticklog_player_varp(
     int varp)
 {
     assert(player);
-    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(varp) < 0 )
         return -1;
     return ToriRSServer_Varp(player, varp);
 }
@@ -1341,8 +1343,12 @@ ticklog_digest(struct ToriRSServer* srv)
             shadow_rows(TORIRSSERVER_TICKLOG_PLAYER_STATE, pid, g_player_shadow[pid],
                         &g_player_shadow_seeded[pid], now, PLAYER_STATE_FIELDS);
         }
-        for( int v = 0; v < TORIRSSERVER_VARP_COUNT; v++ )
+        for( int slot = 0; slot < TORIRSSERVER_VARP_SLOTS; slot++ )
         {
+            int const v = ToriRSServer_VarpAtSlot(slot);
+
+            if( v < 0 )
+                continue;
             /* The clock vars move every tick (player_clock_vars): a row only
              * when something else in the word does (busy, in varp 3077). */
             uint32_t const clock_bits = ticklog_varp_clock_bits(v);

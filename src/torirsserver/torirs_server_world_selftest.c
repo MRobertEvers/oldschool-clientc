@@ -16138,7 +16138,9 @@ ToriRSServer_WorldSelftest(void)
             0x33, 0x44, 0x11, 0x22, 0x55,
         };
         static const uint8_t setplayermodel_obj[] = {
-            0x33, 0x44, 0x11, 0x22, 0x66, 0x55, 0x88, 0x77,
+            /* obj 0x00667788: an obj id below the server-only range
+             * (0x01000000), which the encoder refuses on the wire. */
+            0x33, 0x44, 0x11, 0x22, 0x66, 0x00, 0x88, 0x77,
         };
         static const uint8_t setplayermodel_self[] = {
             0x7f, 0x11, 0x22, 0x33, 0x44,
@@ -16220,7 +16222,7 @@ ToriRSServer_WorldSelftest(void)
                 player, 0x11223344, 0x55, 0x66);
             ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
             ToriRSServer_SendIfSetplayermodelObj(
-                player, 0x11223344, 0x55667788);
+                player, 0x11223344, 0x00667788);
             ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
             ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x1234);
             {
@@ -16298,7 +16300,7 @@ ToriRSServer_WorldSelftest(void)
                     player, 0x11223344, 0x55, 0x66);
                 ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
                 ToriRSServer_SendIfSetplayermodelObj(
-                    player, 0x11223344, 0x55667788);
+                    player, 0x11223344, 0x00667788);
                 ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
                 ToriRSServer_CaptureEnd(srv);
                 srv->wire = saved_wire;

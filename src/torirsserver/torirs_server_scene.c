@@ -1249,7 +1249,7 @@ ToriRSServer_LocResolveTransform(
         index = ToriRSServer_VarbitGet(player, cfg->transform_varbit);
     else if( cfg->transform_varp != -1 )
     {
-        if( cfg->transform_varp >= 0 && cfg->transform_varp < TORIRSSERVER_VARP_COUNT )
+        if( ToriRSServer_VarpSlot(cfg->transform_varp) >= 0 )
             index = (int)ToriRSServer_Varp(player, cfg->transform_varp);
     }
 

@@ -5462,6 +5462,16 @@ test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c
 	./$(OBJ_DIR)/ssc_test
 
+# 32-bit ids in the VM and compiler (docs/PACK_REVCONFIG.md): a var operand's
+# secondary flag at bit 30 in a version-128 pack and at bit 16 in a version-27
+# one, the compiler's server-only varp operands, and table:column handles on a
+# server-only dbtable beside Jagex's packing on a client one. Synthetic, no
+# corpus. -lm: the VM's math ops (atan2, lround) need it on Linux.
+test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_wide_ids_test $(TORIMEM_SRCS) $(SSC_SRCS) \
+		serverscript/test/ss_wide_ids_test.c -lm
+	./$(OBJ_DIR)/ss_wide_ids_test $(OBJ_DIR)/ss_wide_ids_scratch
+
 # CS1 VM core is engine-agnostic, so the suite links only the VM sources.
 test-cs1vm: $(OBJ_DIR) cs1vm/cs1vm.c cs1vm/cs1vm_script.c cs1vm/test/cs1vm_test.c
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/cs1vm -o $(OBJ_DIR)/cs1vm_test \
@@ -9426,6 +9436,25 @@ test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/npc_test
+
+# 32-bit content ids on the server (docs/PACK_REVCONFIG.md): the id-to-slot
+# mapping, a server-only varp set/read/saved by name/reloaded, `%varp` and
+# `.%varp` on one compiled and run through the real host (secondary flag at bit
+# 30), db_getfield through a server column handle on a server-only dbtable, and
+# the wire asserts. Synthetic ids, no cache, no content tree. Always built with
+# asserts on: the wire checks are asserts. The rsprot objects because the
+# encoders and the script host it calls reach the packet executor.
+.PHONY: test-torirsserver-wide-ids
+test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/wide_ids_test \
+		torirsserver/test/wide_ids_test.c $(PARAM_TEST_SRCS) \
+		$(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/pkt_exec.o $(PLATFORM_STRIP_LDFLAGS) -lm
+	./$(OBJ_DIR)/wide_ids_test $(OBJ_DIR)/wide_ids_scratch
 
 # The namespace register: defaults, [namespace:*] overlay, pack-filename
 # resolution. Its failure mode is silence â a misspelled content.ini loads

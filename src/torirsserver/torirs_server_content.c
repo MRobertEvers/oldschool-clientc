@@ -2577,20 +2577,29 @@ static int g_param_type_count;
  * default of all, so any in-band marker would collide with real data. */
 static int* g_param_defaults;
 
+/* The two tables above are indexed by SLOT (torirs_server_idslot.h): a
+ * client-range param is its own slot, a server-only one folds on after the
+ * highest of them. `g_param_type_count` is the slots in use. */
+static struct ToriRSServerIdSlots g_param_slots;
+
 int
 ToriRSServer_ContentParamDefault(int param_id)
 {
-    if( param_id < 0 || param_id >= g_param_type_count || !g_param_defaults )
+    int slot = ToriRSServer_IdSlot(&g_param_slots, param_id);
+
+    if( slot < 0 || slot >= g_param_type_count || !g_param_defaults )
         return 0;
-    return g_param_defaults[param_id];
+    return g_param_defaults[slot];
 }
 
 char
 ToriRSServer_ContentParamType(int param_id)
 {
-    if( param_id < 0 || param_id >= g_param_type_count )
+    int slot = ToriRSServer_IdSlot(&g_param_slots, param_id);
+
+    if( slot < 0 || slot >= g_param_type_count )
         return 0;
-    return g_param_types[param_id];
+    return g_param_types[slot];
 }
 
 /* ------------------------------------------------------------------ */
@@ -3028,6 +3037,11 @@ pack_kind_for_char(int ch)
     return type ? pack_kind_for_type(type->word) : TORIRSSERVER_PACK_COUNT;
 }
 
+static int32_t*
+symbol_ids(
+    enum ToriRSServerPackKind kind,
+    int* out_count);
+
 static int
 load_param_types_pack(struct RSCache_ServerPack* pack)
 {
@@ -3035,9 +3049,23 @@ load_param_types_pack(struct RSCache_ServerPack* pack)
 
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_PARAMS, &records) )
         return -1;
-    g_param_type_count = ToriRSServer_ServPackKindIdBound(&records);
-    if( g_param_type_count < ToriRSServer_ContentSymbolCount(TORIRSSERVER_PACK_PARAM) )
-        g_param_type_count = ToriRSServer_ContentSymbolCount(TORIRSSERVER_PACK_PARAM);
+    /* Sized to the records and the names together, as before (a param named
+     * but not in the pack still answers 0 / its type), through one mapping. */
+    {
+        int symbol_count = 0;
+        int32_t* symbols = symbol_ids(TORIRSSERVER_PACK_PARAM, &symbol_count);
+        int32_t* ids = (int32_t*)ToriMem_Alloc(
+            ToriMem_ServerContent(),
+            (size_t)(records.count + symbol_count + 1) * sizeof(*ids));
+
+        assert(ids);
+        memcpy(ids, records.ids, (size_t)records.count * sizeof(*ids));
+        memcpy(ids + records.count, symbols, (size_t)symbol_count * sizeof(*ids));
+        ToriRSServer_IdSlotsDense(ids, records.count + symbol_count, &g_param_slots);
+        ToriMem_Free(ToriMem_ServerContent(), ids);
+        ToriMem_Free(ToriMem_ServerContent(), symbols);
+    }
+    g_param_type_count = ToriRSServer_IdSlotsUsed(&g_param_slots);
     g_param_types =
         (char*)ToriMem_Calloc(ToriMem_ServerContent(), (size_t)g_param_type_count + 1, 1);
     assert(g_param_types);
@@ -3051,8 +3079,8 @@ load_param_types_pack(struct RSCache_ServerPack* pack)
 
         memset(&param, 0, sizeof(param));
         RSCache_Dat2ConfigParamDecodeInplace(&param, records.files[i], (int)records.sizes[i]);
-        g_param_types[id] = param.type;
-        g_param_defaults[id] = param.default_int;
+        g_param_types[ToriRSServer_IdSlot(&g_param_slots, id)] = param.type;
+        g_param_defaults[ToriRSServer_IdSlot(&g_param_slots, id)] = param.default_int;
         RSCache_Dat2ConfigParamFreeInplace(&param);
     }
     ToriRSServer_ServPackKindFree(&records);
@@ -3213,6 +3241,24 @@ load_varps_pack(struct RSCache_ServerPack* pack)
             def->clientcode = varp.clientcode;
     }
     ToriRSServer_ServPackKindFree(&records);
+    /* A server-only varp has no client copy to transmit to: the encoder
+     * refuses its id (TORIRSSERVER_WIRE_CLIENT_ID), so the declaration is
+     * refused here, by name, at boot. */
+    for( int i = 0; i < g_varp_def_count; i++ )
+    {
+        if( g_varp_defs[i].transmit && TORIRSSERVER_ID_IS_SERVER_ONLY(g_varp_defs[i].varp_id) )
+        {
+            fprintf(stderr,
+                    "torirsserver: varp %d (%s) is server-only and says transmit=yes; a "
+                    "client cannot hold it\n",
+                    g_varp_defs[i].varp_id,
+                    ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, g_varp_defs[i].varp_id)
+                        ? ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP,
+                                                         g_varp_defs[i].varp_id)
+                        : "?");
+            return -1;
+        }
+    }
     return bands;
 }
 
@@ -3263,37 +3309,82 @@ content_fields_check(const struct RSCache_Register* fields)
     return problems;
 }
 
+/*
+ * The varn and vars mappings (torirs_server_idslot.h). Identity over the whole
+ * array until a content load says otherwise -- the rule before 32-bit ids.
+ */
+static struct ToriRSServerIdSlots g_varn_slots = {
+    TORIRSSERVER_NPC_VAR_MAX, 0, TORIRSSERVER_NPC_VAR_MAX
+};
+static struct ToriRSServerIdSlots g_vars_slots = {
+    TORIRSSERVER_VARS_COUNT, 0, TORIRSSERVER_VARS_COUNT
+};
+
 int
-ToriRSServer_ContentLoad(
-    const char* dir,
-    struct RSCache_ServerPack* pack)
+ToriRSServer_VarnSlot(int varn)
+{
+    return ToriRSServer_IdSlot(&g_varn_slots, varn);
+}
+
+int
+ToriRSServer_VarsSlot(int vars)
+{
+    return ToriRSServer_IdSlot(&g_vars_slots, vars);
+}
+
+void
+ToriRSServer_VarnSlotsSet(const struct ToriRSServerIdSlots* slots)
+{
+    assert(slots);
+    assert(slots->capacity == TORIRSSERVER_NPC_VAR_MAX);
+    assert(ToriRSServer_IdSlotsUsed(slots) <= slots->capacity);
+    g_varn_slots = *slots;
+}
+
+void
+ToriRSServer_VarsSlotsSet(const struct ToriRSServerIdSlots* slots)
+{
+    assert(slots);
+    assert(slots->capacity == TORIRSSERVER_VARS_COUNT);
+    assert(ToriRSServer_IdSlotsUsed(slots) <= slots->capacity);
+    g_vars_slots = *slots;
+}
+
+/* Every id one symbol namespace names, in a block the caller frees. */
+static int32_t*
+symbol_ids(
+    enum ToriRSServerPackKind kind,
+    int* out_count)
+{
+    int count = ToriRSServer_ContentSymbolWalk(kind, -1, NULL, NULL);
+    int32_t* ids =
+        (int32_t*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)(count > 0 ? count : 1) * sizeof(*ids));
+
+    assert(ids);
+    assert(out_count);
+    for( int i = 0; i < count; i++ )
+    {
+        int id = -1;
+
+        ToriRSServer_ContentSymbolWalk(kind, i, &id, NULL);
+        ids[i] = id;
+    }
+    *out_count = count;
+    return ids;
+}
+
+/*
+ * The symbol tables alone: the register, every namespace's `id=name` index,
+ * the renames, the ported lanes and the components, checked against each
+ * other. The first half of ToriRSServer_ContentLoad, and all a reader of
+ * names (a save, a probe) needs from a tree. Returns the symbol count.
+ */
+static int
+content_load_symbols(const char* dir)
 {
     struct ContentRegister reg;
     char path[1024];
-    DIR* probe;
     int symbols = 0;
-
-    ToriRSServer_ContentFree();
-
-    probe = opendir(dir);
-    if( !probe )
-    {
-        /* Same fallback as the cache loaders: `make` leaves the binary in src/
-         * but the tree is addressed from the repo root. Not finding it is not
-         * an error — the engine defaults keep the mock running. */
-        static char parent[1024];
-
-        snprintf(parent, sizeof(parent), "../%s", dir);
-        probe = opendir(parent);
-        if( !probe )
-        {
-            fprintf(stderr, "torirsserver: no content tree at %s — engine defaults only\n", dir);
-            init_defaults();
-            return 0;
-        }
-        dir = parent;
-    }
-    closedir(probe);
 
     /*
      * The register, then one file per namespace.
@@ -3375,6 +3466,49 @@ ToriRSServer_ContentLoad(
     /* A symbol table that answers a name two ways is refused here rather than
      * resolved silently later. */
     validate_symbols(&reg);
+    return symbols;
+}
+
+int
+ToriRSServer_ContentLoadSymbols(const char* dir)
+{
+    assert(dir);
+    ToriRSServer_ContentFree();
+    return content_load_symbols(dir);
+}
+
+int
+ToriRSServer_ContentLoad(
+    const char* dir,
+    struct RSCache_ServerPack* pack)
+{
+    char path[1024];
+    DIR* probe;
+    int symbols = 0;
+
+    ToriRSServer_ContentFree();
+
+    probe = opendir(dir);
+    if( !probe )
+    {
+        /* Same fallback as the cache loaders: `make` leaves the binary in src/
+         * but the tree is addressed from the repo root. Not finding it is not
+         * an error — the engine defaults keep the mock running. */
+        static char parent[1024];
+
+        snprintf(parent, sizeof(parent), "../%s", dir);
+        probe = opendir(parent);
+        if( !probe )
+        {
+            fprintf(stderr, "torirsserver: no content tree at %s — engine defaults only\n", dir);
+            init_defaults();
+            return 0;
+        }
+        dir = parent;
+    }
+    closedir(probe);
+
+    symbols = content_load_symbols(dir);
 
     /*
      * A varp the per-player array cannot hold, refused at boot.
@@ -3390,8 +3524,15 @@ ToriRSServer_ContentLoad(
      * exactly which line of the engine has to move, and it says so once at
      * boot instead of once per swing.
      */
+    /*
+     * With 32-bit ids it is the varp MAPPING that has to hold each one
+     * (ToriRSServer_VarpSlot, set from the server pack by
+     * ToriRSServer_VarbitLoad before this runs). With no server-only varp in
+     * the pack that is the identity below TORIRSSERVER_VARP_COUNT, which is
+     * exactly the check this was.
+     */
     {
-        int highest = -1;
+        int unmapped = -1;
         int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, -1, NULL, NULL);
 
         for( int i = 0; i < count; i++ )
@@ -3399,53 +3540,61 @@ ToriRSServer_ContentLoad(
             int id = -1;
 
             ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, NULL);
-            if( id > highest )
-                highest = id;
+            if( id >= 0 && ToriRSServer_VarpSlot(id) < 0 && id > unmapped )
+                unmapped = id;
         }
-        if( highest >= TORIRSSERVER_VARP_COUNT )
+        if( unmapped >= 0 && ToriRSServer_VarpSlots()->server_count == 0 &&
+            unmapped < TORIRSSERVER_ID_SERVER_BASE )
             CONTENT_ERROR(
                 "the tree declares varp %d and ToriRSServerPlayer.varps holds %d — raise "
                 "TORIRSSERVER_VARP_SERVER_HEADROOM by at least %d (torirs_server.h)\n",
-                highest,
+                unmapped,
                 TORIRSSERVER_VARP_COUNT,
-                highest - TORIRSSERVER_VARP_COUNT + 1);
+                unmapped - TORIRSSERVER_VARP_COUNT + 1);
+        else if( unmapped >= 0 )
+            CONTENT_ERROR(
+                "the tree declares varp %d and the server pack's varp mapping does not hold it "
+                "(client range 0..%d, %d server-only) -- rebuild the server pack\n",
+                unmapped, ToriRSServer_VarpSlots()->client_top - 1,
+                ToriRSServer_VarpSlots()->server_count);
     }
 
     /* Per-NPC and world variables are authored allocation ledgers too. Refuse
      * the tree at boot if either one outgrows the array its bytecode indexes. */
+    /* Both namespaces are server-only by nature, so under the pack revconfig's
+     * id policy every name in them is `0x01000000 + n`: each is mapped onto
+     * its array (torirs_server_idslot.h), and the mapping has to fit it. */
     {
-        int highest = -1;
-        int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARN, -1, NULL, NULL);
+        struct ToriRSServerIdSlots slots;
+        int count = 0;
+        int32_t* ids = symbol_ids(TORIRSSERVER_PACK_VARN, &count);
 
-        for( int i = 0; i < count; i++ )
-        {
-            int id = -1;
-
-            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARN, i, &id, NULL);
-            if( id > highest )
-                highest = id;
-        }
-        if( highest >= TORIRSSERVER_NPC_VAR_MAX )
+        if( !ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_NPC_VAR_MAX,
+                                     TORIRSSERVER_NPC_VAR_MAX, &slots) )
             CONTENT_ERROR(
-                "the tree declares varn %d and ToriRSServerNpc.script_vars holds %d\n",
-                highest, TORIRSSERVER_NPC_VAR_MAX);
+                "the tree's varns need %d slots (%d client-range, %d server-only) and "
+                "ToriRSServerNpc.script_vars holds %d\n",
+                ToriRSServer_IdSlotsUsed(&slots), slots.client_top, slots.server_count,
+                TORIRSSERVER_NPC_VAR_MAX);
+        else
+            ToriRSServer_VarnSlotsSet(&slots);
+        ToriMem_Free(ToriMem_ServerContent(), ids);
     }
     {
-        int highest = -1;
-        int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARS, -1, NULL, NULL);
+        struct ToriRSServerIdSlots slots;
+        int count = 0;
+        int32_t* ids = symbol_ids(TORIRSSERVER_PACK_VARS, &count);
 
-        for( int i = 0; i < count; i++ )
-        {
-            int id = -1;
-
-            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARS, i, &id, NULL);
-            if( id > highest )
-                highest = id;
-        }
-        if( highest >= TORIRSSERVER_VARS_COUNT )
+        if( !ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_VARS_COUNT,
+                                     TORIRSSERVER_VARS_COUNT, &slots) )
             CONTENT_ERROR(
-                "the tree declares vars %d and ToriRSServer.vars holds %d\n",
-                highest, TORIRSSERVER_VARS_COUNT);
+                "the tree's vars need %d slots (%d client-range, %d server-only) and "
+                "ToriRSServer.vars holds %d\n",
+                ToriRSServer_IdSlotsUsed(&slots), slots.client_top, slots.server_count,
+                TORIRSSERVER_VARS_COUNT);
+        else
+            ToriRSServer_VarsSlotsSet(&slots);
+        ToriMem_Free(ToriMem_ServerContent(), ids);
     }
 
     /* After the packs (a default names its animations by symbol) and before the
@@ -4348,6 +4497,7 @@ ToriRSServer_ContentFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_param_defaults);
     g_param_defaults = NULL;
     g_param_type_count = 0;
+    memset(&g_param_slots, 0, sizeof(g_param_slots));
     ToriMem_Free(ToriMem_ServerContent(), g_idk_bodypart);
     g_idk_bodypart = NULL;
     g_idk_count = 0;

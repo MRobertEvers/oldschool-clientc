@@ -13,6 +13,7 @@
  */
 
 #include "ssc.h"
+#include "ss_dbcolumn.h"
 #include "ssc_hash.h"
 #include <assert.h>
 
@@ -1239,11 +1240,30 @@ load_dbtable_file(
                 continue;
             if( table_id >= 0 && *name )
             {
+                int32_t ref;
+
+                /* A client-range table keeps Jagex's packing, bit for bit; a
+                 * server-only one gets the server's column handle
+                 * (ss_dbcolumn.h), which only a server script carries. */
+                if( table_id < SS_DBCOLUMN_SERVER_BASE )
+                    ref = (table_id << 12) | (field_index << 4);
+                else if( SS_DbColumnTableFits(table_id) && field_index < SS_DBCOLUMN_COLUMNS )
+                    ref = SS_DbColumnRef(table_id, field_index);
+                else
+                {
+                    fprintf(stderr,
+                            "sscompile: %s: `%s:%s` (table %d, column %d) is past what a "
+                            "server column handle holds (%d server-only tables, %d "
+                            "columns); not declared\n",
+                            path, table_name, name, (int)table_id, field_index,
+                            SS_DBCOLUMN_SERVER_TABLES, SS_DBCOLUMN_COLUMNS);
+                    continue;
+                }
                 snprintf(qualified, sizeof(qualified), "%s:%s", table_name, name);
                 if( SSC_SymbolsAdd(
                         symbols,
                         qualified,
-                        (table_id << 12) | (field_index << 4),
+                        ref,
                         SSC_SYM_DBCOLUMN,
                         types) )
                     loaded++;

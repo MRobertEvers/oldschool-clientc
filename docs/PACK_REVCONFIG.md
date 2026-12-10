@@ -292,23 +292,52 @@ record that references one; that reference belongs in the server section.
 
 The server treats every content id as 32 bits:
 
-- **Script operands.** Variable operands are masked to 16 bits today, with
-  the secondary-player flag at bit 16. The flag moves to bit 30, keyed on
-  the script pack's compiler version, so LostCity's corpus still decodes.
-- **Tables indexed by id.** Each becomes dense through one mapping per type,
-  `slot = id < 0x01000000 ? id : client_top + (id - 0x01000000)`. Per-player
-  varp storage is the first of these.
-- **Packed values.** Anything that packs an id into part of an int is
-  widened or replaced:
-  - `table:column` packs the dbtable id into 20 bits. On the server it
-    becomes a column handle the compiler assigns, so a server-only dbtable
-    works. Client clientscripts keep Jagex's packing, so a client-visible
-    dbtable stays below 2^20.
-  - `(npc type << 16) | slot` values (`follower_npc` and the like) are
-    client formats: they stay as they are while npcs are not wide.
-  - The rest are found by audit in that phase; a packed id that cannot be
-    widened limits its type and is listed here.
-- **The wire.** A server-only id is never sent. The encoder asserts it.
+- **Script operands.** A variable operand was a 16-bit id with the
+  secondary-player flag at bit 16. The compiler now writes a 30-bit id with
+  the flag at bit 30 and stamps the pack with compiler version **128**. The
+  reader accepts 128 and 27 (LostCity's, and this tree's until now) and
+  decodes each pack's operands by its version, so an old pack and LostCity's
+  corpus still run.
+- **Tables indexed by id.** Each stays dense through one mapping per
+  namespace (`torirs_server_idslot.h`),
+  `slot = id < 0x01000000 ? id : client_top + (id - 0x01000000)`.
+  `client_top` is one past the namespace's highest client-range id; for
+  varps it is never below the client's own varp count. Mapped so far: varp
+  (and everything keyed by a varp), varbit, varn, vars, param. Per-player
+  varp storage is sparse and holds the full 32-bit id.
+  **Not mapped yet:** the obj, npc, loc and healthbar tables and the
+  compiler's varbit-width table are still sized by the highest id. They must
+  be mapped before a server-only record of one of those types exists.
+- **A server-only varp cannot be transmitted.** One declared with `transmit`
+  is refused at boot.
+- **Packed values.**
+  - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
+    form, and the server has always read 16 bits of table from it. A
+    client-visible dbtable keeps that form bit for bit. A server-only
+    dbtable's columns compile to a **server handle**: bit 31 set, the
+    table's server-only index in bits 12 to 30, column and tuple where Jagex
+    keeps them. The handle is a fixed function of the table id, so it is the
+    same in every build and needs no table from the compiler.
+  - `(npc type << 16) | slot` in the follower varp and
+    `(interface << 16) | child` component ids are client formats and stay.
+- **The wire.** A server-only id is never sent. Every packet encoder that
+  writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
+  asserts it. Asset ids (models, sounds, interfaces, clientscripts) are not
+  config records and are not checked.
+
+Limits that follow from the above:
+
+| What | Limit | Why |
+|---|---|---|
+| variable id in a script operand | 2^30 - 1 | the flag is at bit 30 |
+| server-only varps | 1,024 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX`; raise it when needed |
+| varn, vars | the npc's and the world's slot counts | checked at boot |
+| varbits with quest progress | 65,536 slots | the quest-progress table |
+| client-visible dbtables, on the server | 65,536 | the server reads 16 bits of table |
+| server-only dbtables | 524,288, 128 columns each | the handle's 19 and 7 bits |
+| interfaces | 65,536 | the component id packs the interface in 16 bits |
+| npc type in the follower varp | 65,536 | client format |
+| any id in a packet | that field's client width | until the type is wide (below) |
 
 ## Wide ids on the client
 
@@ -444,10 +473,11 @@ share under `src/`.
    tables pinned). cachepack supplies the client output through its
    adapter; the server's packer (new, under `src/`) holds the id policy.
    Gate: the client cache is byte-identical to today's.
-4. **32-bit ids on the server.** Script operands, the id-to-slot mapping,
-   column handles, split varp storage, the packed-value audit. Tested with
-   synthetic server-range ids while the server still boots from today's
-   pack.
+4. **32-bit ids on the server.** *(done for variables, params, dbtable
+   columns, script operands and the wire.)* Tested with synthetic
+   server-range ids while the server still boots from today's pack.
+   **Left:** the obj, npc, loc and healthbar tables and the compiler's
+   varbit-width table go onto the id-to-slot mapping.
 5. **The server cache.** The server's packer writes it through its adapter:
    two-section records, map spawns, and the scripts index from the blobs
    sscompile writes. Gate: every record decodes equal to today's

@@ -195,10 +195,12 @@ SSVM_ProviderLoadMem(
     provider->compiler_version = rsprot_g4_1234(&dat_buf);
     idx_entries = rsprot_g4_1234(&idx_buf);
 
-    if( provider->compiler_version != SSVM_COMPILER_VERSION )
+    if( provider->compiler_version != SSVM_COMPILER_VERSION_WIDE_IDS &&
+        provider->compiler_version != SSVM_COMPILER_VERSION_LOSTCITY )
         return SSVM_ErrorSet(
-            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d",
-            provider->compiler_version, SSVM_COMPILER_VERSION);
+            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d and %d",
+            provider->compiler_version, SSVM_COMPILER_VERSION_WIDE_IDS,
+            SSVM_COMPILER_VERSION_LOSTCITY);
 
     if( dat_entries != idx_entries )
         return SSVM_ErrorSet(
@@ -230,6 +232,8 @@ SSVM_ProviderLoadMem(
 
         provider->scripts[i].id = i;
         provider->scripts[i].lookup_key = -1;
+        provider->scripts[i].var_secondary_bit =
+            SSVM_VarSecondaryBitFor(provider->compiler_version);
 
         if( size == 0 )
             continue; /* no script compiled at this id */
@@ -247,6 +251,10 @@ SSVM_ProviderLoadMem(
             SSVM_ProviderFree(provider);
             return 0;
         }
+        /* The decode zeroes the script first; the pack's operand layout goes
+         * back on after it. */
+        provider->scripts[i].var_secondary_bit =
+            SSVM_VarSecondaryBitFor(provider->compiler_version);
 
         offset += (size_t)size;
         provider->loaded++;

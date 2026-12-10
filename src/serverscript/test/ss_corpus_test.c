@@ -461,7 +461,7 @@ main(int argc, char** argv)
     }
 
     printf("loaded %s\n", dir);
-    CHECK(provider.compiler_version == SSVM_COMPILER_VERSION, "compiler version");
+    CHECK(provider.compiler_version == SSVM_COMPILER_VERSION_LOSTCITY, "compiler version (LostCity's)");
     CHECK(provider.loaded > 0, "at least one script decoded");
     /* Absent slots are normal: the compiler leaves a hole where a script id was
      * retired. What matters is that every slot the idx claims has a size for

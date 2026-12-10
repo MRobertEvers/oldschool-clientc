@@ -1297,7 +1297,9 @@ ctl_handle_subscribe(
     {
         uint32_t id = ctl_read_u32(r);
 
-        if( c->sub_count < CTL_SUBSCRIBE_MAX && id < TORIRSSERVER_VARPS_EMPTY )
+        /* Any 32-bit varp id (a server-only one is `0x01000000 + n`); the store
+         * is keyed on the id itself. */
+        if( c->sub_count < CTL_SUBSCRIBE_MAX && id <= (uint32_t)INT32_MAX )
             c->sub_ids[c->sub_count++] = (int)id;
     }
     if( n == 0 )

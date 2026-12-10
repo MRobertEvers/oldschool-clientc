@@ -108,6 +108,7 @@ struct RSCache_ServerPack;
 
 #include "torirs_server_bank.h"
 #include "torirs_server_varps.h"
+#include "torirs_server_idslot.h"
 #include "torirs_server_save_kept.h"
 #include "torirs_server_interface_state.h"
 #include "torirs_server_poh.h"
@@ -554,6 +555,19 @@ enum
      */
     TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
+    /*
+     * Room for SERVER-ONLY varps, ids `0x01000000 + n` (docs/PACK_REVCONFIG.md,
+     * "How unpinned names get ids"). They map onto the slots past the pack's
+     * client-range varps (torirs_server_idslot.h), so a table indexed by varp
+     * is sized TORIRSSERVER_VARP_SLOTS and indexed by ToriRSServer_VarpSlot.
+     *
+     * TORIRSSERVER_VARP_COUNT stays the ceiling on a client-range id, exactly
+     * as before; this is added on top so the server-only range has room even
+     * while the client range fills the old array to its last slot (as the
+     * tree's own varps did on 2026-12-10: 9983 of 9984).
+     */
+    TORIRSSERVER_VARP_SERVER_ONLY_MAX = 1024,
+    TORIRSSERVER_VARP_SLOTS = TORIRSSERVER_VARP_COUNT + TORIRSSERVER_VARP_SERVER_ONLY_MAX,
     /*
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
      * world rather than one per player.
@@ -5470,8 +5484,57 @@ struct ToriRSServerPlayer
 
 };
 
-_Static_assert(TORIRSSERVER_VARP_COUNT < TORIRSSERVER_VARPS_EMPTY,
-               "a varp id must fit the sparse map's 16-bit slots below the empty marker");
+/*
+ * The varp namespace's id-to-slot mapping (torirs_server_idslot.h). Every
+ * table indexed by varp is indexed by the SLOT, and sized
+ * TORIRSSERVER_VARP_SLOTS. The mapping is the identity below
+ * TORIRSSERVER_VARP_COUNT until the server pack holds a server-only varp
+ * (ToriRSServer_VarbitLoad reads it off the pack's varp records).
+ */
+const struct ToriRSServerIdSlots*
+ToriRSServer_VarpSlots(void);
+
+/** Replace the varp mapping. The loader's, and a test's way to stand up
+ *  server-only varps with no pack. Asserts the mapping fits the slots. */
+void
+ToriRSServer_VarpSlotsSet(const struct ToriRSServerIdSlots* slots);
+
+/** The varp's slot in every table indexed by varp, or -1 for an id the
+ *  mapping does not hold (the old `varp < 0 || varp >= TORIRSSERVER_VARP_COUNT`). */
+static inline int
+ToriRSServer_VarpSlot(int varp)
+{
+    return ToriRSServer_IdSlot(ToriRSServer_VarpSlots(), varp);
+}
+
+/** The varp id at `slot` (0 .. TORIRSSERVER_VARP_SLOTS - 1), or -1 when the
+ *  slot holds none: a loop over every varp walks slots and asks this. */
+static inline int
+ToriRSServer_VarpAtSlot(int slot)
+{
+    return ToriRSServer_IdAtSlot(ToriRSServer_VarpSlots(), slot);
+}
+
+/** The varn's index into ToriRSServerNpc.script_vars, or -1. Identity until
+ *  a content load maps the tree's varns (server-only ids fold onto the array
+ *  past the client range; torirs_server_idslot.h). */
+int
+ToriRSServer_VarnSlot(int varn);
+
+/** The vars's index into ToriRSServer.vars, or -1. As ToriRSServer_VarnSlot. */
+int
+ToriRSServer_VarsSlot(int vars);
+
+/** Replace a mapping: the content load's, and a test's. Assert it fits. */
+void
+ToriRSServer_VarnSlotsSet(const struct ToriRSServerIdSlots* slots);
+void
+ToriRSServer_VarsSlotsSet(const struct ToriRSServerIdSlots* slots);
+
+/** The varbit's slot in the varbit tables loaded from the server pack, or -1
+ *  for an id the pack does not hold. */
+int
+ToriRSServer_VarbitSlot(int varbit);
 
 /** A player's varp. Unset reads 0, as the dense array's zero fill did. */
 static inline int32_t
@@ -5481,7 +5544,7 @@ ToriRSServer_Varp(
 {
     assert(player);
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(varp) >= 0);
     return ToriRSServer_VarpsGet(&player->varps, varp);
 }
 
@@ -5498,7 +5561,7 @@ ToriRSServer_VarpPut(
 {
     assert(player);
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(varp) >= 0);
     ToriRSServer_VarpsPut(&player->varps, varp, value);
 }
 

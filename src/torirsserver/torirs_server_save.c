@@ -435,7 +435,7 @@ struct SaveLoad
     int moved_capacity;
     /* The varps a regular [varps] line set: a held line for one of them is
      * older than the value the save states, and is let go. */
-    uint8_t varp_loaded[(TORIRSSERVER_VARP_COUNT + 7) / 8];
+    uint8_t varp_loaded[(TORIRSSERVER_VARP_SLOTS + 7) / 8]; /* by varp slot */
 };
 
 static void
@@ -1039,11 +1039,14 @@ save_player_write(
      * business making it outlive the session.
      */
     save_printf(file, "\n[varps]\n; only varps whose .varp config says scope=perm\n");
-    for( int varp = 0; varp < TORIRSSERVER_VARP_COUNT; varp++ )
+    for( int slot = 0; slot < TORIRSSERVER_VARP_SLOTS; slot++ )
     {
+        int const varp = ToriRSServer_VarpAtSlot(slot);
         const struct ToriRSServerVarpDef* def;
         char name[32];
 
+        if( varp < 0 )
+            continue;
         /* At its default (`varp_defaults`, else 0) it needs no line: the load
          * puts the default back first. A 0 on a varp whose default is -1 is a
          * value, and is written. */
@@ -1822,13 +1825,15 @@ save_load_held(struct SaveLoad* load)
                 if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
                     save_load_keep(load, line->key, line->value, SAVE_KEPT_UNKNOWN, "varp",
                                    line->key);
-                else if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
+                else if( ToriRSServer_VarpSlot(varp) >= 0 )
                 {
-                    if( load->varp_loaded[varp / 8] & (1u << (varp % 8)) )
+                    int const slot = ToriRSServer_VarpSlot(varp);
+
+                    if( load->varp_loaded[slot / 8] & (1u << (slot % 8)) )
                         save_load_drop(load, SAVE_DROP_NEWER, "varp", line->key);
                     else
                     {
-                        load->varp_loaded[varp / 8] |= (uint8_t)(1u << (varp % 8));
+                        load->varp_loaded[slot / 8] |= (uint8_t)(1u << (slot % 8));
                         ToriRSServer_VarpPut(player, varp, (int32_t)atoi(line->value));
                     }
                 }
@@ -2405,9 +2410,11 @@ ToriRSServer_LoadPlayerFrom(
 
             if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
                 save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "varp", key);
-            if( varp >= 0 && varp < TORIRSSERVER_VARP_COUNT )
+            if( ToriRSServer_VarpSlot(varp) >= 0 )
             {
-                load.varp_loaded[varp / 8] |= (uint8_t)(1u << (varp % 8));
+                int const slot = ToriRSServer_VarpSlot(varp);
+
+                load.varp_loaded[slot / 8] |= (uint8_t)(1u << (slot % 8));
                 ToriRSServer_VarpPut(player, varp, (int32_t)atoi(value));
             }
             break;

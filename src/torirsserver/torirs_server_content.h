@@ -1015,6 +1015,15 @@ ToriRSServer_ContentLoad(
     const char* dir,
     struct RSCache_ServerPack* pack);
 
+/**
+ * The symbol tables alone (the first half of ToriRSServer_ContentLoad): the
+ * register, each namespace's `id=name` index, the renames, the lanes and the
+ * components, validated. Frees what was loaded before. For a reader of names
+ * that needs no server pack: a save resolving its varps by name. Returns the
+ * number of symbols read.
+ */
+int
+ToriRSServer_ContentLoadSymbols(const char* dir);
 
 /**
  * The npc and loc definitions, from the server pack (`torirs_server_servpack.h`).

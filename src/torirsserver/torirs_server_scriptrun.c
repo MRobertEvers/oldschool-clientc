@@ -1223,7 +1223,7 @@ d_var_content(lua_State* L)
     const struct ToriRSServerVarpDef* def;
 
     assert(bot->player);
-    if( id < 0 || id >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(id) < 0 )
         return push_result(L, "not_found", NULL);
     def = ToriRSServer_ContentVarp(id);
     lua_pushstring(L, "ok");
@@ -1250,7 +1250,7 @@ d_varbit_content(lua_State* L)
     const struct ToriRSServerVarpDef* def;
 
     assert(bot->player);
-    if( !ToriRSServer_VarbitRange(id, &base, &startbit, &endbit) || base >= TORIRSSERVER_VARP_COUNT )
+    if( !ToriRSServer_VarbitRange(id, &base, &startbit, &endbit) || ToriRSServer_VarpSlot(base) < 0 )
         return push_result(L, "not_found", NULL);
     def = ToriRSServer_ContentVarp(base);
     lua_pushstring(L, "ok");
