@@ -22,18 +22,19 @@
  * ## Two mixing generations
  *
  * The tone synthesis is identical in both eras. How tones are summed into the
- * output is not, and each era is matched to its own reference client:
+ * output is not, and each era is matched to its own reference client. The
+ * revision's mixer slot (src/forms/sound/sound_slots.h) says which:
  *
- *   RSCACHE_CODEC_SOUND_WAVE  — Client-TS `Wave.generate` / Client3 `wave.c`.
+ *   synth_mix_v1 — Client-TS `Wave.generate` / Client3 `wave.c`.
  *     The buffer starts at -128 and tone contributions are added in **wrapping**
  *     signed-8-bit arithmetic. A sum loud enough to overflow wraps, which is
  *     audible, and reproducing it is what makes these effects sound like the
  *     2004 client rather than a cleaned-up version of it.
- *   RSCACHE_CODEC_SOUND_SYNTH — rt4 `SynthSound.getSamples`.
+ *   synth_mix_v2 — rt4 `SynthSound.getSamples`.
  *     The buffer starts at 0 and contributions **clamp** to [-128, 127].
  *
- * Both then interpret their byte as a sample; WAVE's is already biased by 128,
- * SYNTH's is signed and gets the bias added on the way out, so callers see one
+ * Both then interpret their byte as a sample; v1's is already biased by 128,
+ * v2's is signed and gets the bias added on the way out, so callers see one
  * format.
  *
  * ## Deviation: the noise table

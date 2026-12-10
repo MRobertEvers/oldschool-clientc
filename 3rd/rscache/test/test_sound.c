@@ -22,6 +22,7 @@
 #include "rscache_test.h"
 
 #include <rscache.h>
+#include <rscache_revs.h>
 
 #include <stdlib.h>
 
@@ -35,17 +36,18 @@ struct dat1_entry
 {
     const char* dir;
     int revision;
-    /* Expected codec, so a gate regression fails loudly rather than silently
-     * decoding the other flavour. */
-    int expect_codec;
+    /* Expected record form and mixer, so a gate regression fails loudly
+     * rather than silently decoding the other flavour. */
+    const struct RSCache_SynthForm* expect_synth;
+    const struct RSCache_SynthMixer* expect_mixer;
 };
 
 static const struct dat1_entry DAT1_CACHES[] = {
-    { "cache254", 254, RSCACHE_CODEC_SOUND_WAVE },
-    { "cache254.lostcity", 254, RSCACHE_CODEC_SOUND_WAVE },
-    { "cache.rs254_zuk", 254, RSCACHE_CODEC_SOUND_WAVE },
-    { "cache.rs254_steeltitan", 254, RSCACHE_CODEC_SOUND_WAVE },
-    { "cache.rs377", 377, RSCACHE_CODEC_SOUND_SYNTH },
+    { "cache254", 254, &RSCACHE_SYNTH_V1, &RSCACHE_SYNTH_MIX_V1 },
+    { "cache254.lostcity", 254, &RSCACHE_SYNTH_V1, &RSCACHE_SYNTH_MIX_V1 },
+    { "cache.rs254_zuk", 254, &RSCACHE_SYNTH_V1, &RSCACHE_SYNTH_MIX_V1 },
+    { "cache.rs254_steeltitan", 254, &RSCACHE_SYNTH_V1, &RSCACHE_SYNTH_MIX_V1 },
+    { "cache.rs377", 377, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_MIX_V2 },
 };
 
 struct dat2_entry
@@ -129,7 +131,8 @@ test_dat1_cache(const struct dat1_entry* entry)
         return;
     }
 
-    RSCACHE_CHECK_EQ(RSCache_SoundCodecVersion(&profile), entry->expect_codec);
+    RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->synth == entry->expect_synth);
+    RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->mixer == entry->expect_mixer);
 
     archive =
         RSCache_Dat1DiskArchiveNewLoad(disk, RSCACHE_DAT1_DISK_TABLE_CONFIGS,
@@ -191,9 +194,10 @@ test_dat1_cache(const struct dat1_entry* entry)
         }
 
         printf(
-            "   %-24s codec=%d effects=%4d bytes=%7d byte_exact=%s\n",
+            "   %-24s %s+%s effects=%4d bytes=%7d byte_exact=%s\n",
             entry->dir,
-            RSCache_SoundCodecVersion(&profile),
+            RSCache_SoundSlotsFor(&profile)->synth->name,
+            RSCache_SoundSlotsFor(&profile)->mixer->name,
             effects,
             bank->_consumed,
             byte_exact ? "yes" : "NO");
@@ -239,7 +243,9 @@ test_dat2_cache(const struct dat2_entry* entry)
     RSCache_Dat2DiskSetProfile(disk, &profile);
 
     /* Every dat2 cache measured carries the filtered layout. */
-    RSCACHE_CHECK_EQ(RSCache_SoundCodecVersion(&profile), RSCACHE_CODEC_SOUND_SYNTH);
+    RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->synth == &RSCACHE_SYNTH_V2);
+    RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->pack == &RSCACHE_SYNTH_ARCHIVE_V1);
+    RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->mixer == &RSCACHE_SYNTH_MIX_V2);
 
     table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_SOUND_EFFECTS);
     RSCACHE_CHECK(table >= 0);
@@ -740,19 +746,21 @@ test_wav_header(void)
 }
 
 /* The filter and the mixing generation are separate boundaries: 289 decodes
- * the filter but still mixes WAVE. No cache needed; the gate is profile-only. */
+ * the filter but still mixes the Wave way. No cache needed; the gate is
+ * profile-only. These profiles are built by hand (rev NULL), so this pins the
+ * legacy-profile bridge; test_sound_forms pins every revision table against it. */
 static void
 test_filter_gate(void)
 {
     static const struct
     {
         int revision;
-        int expect_flags;
-        int expect_codec;
+        const struct RSCache_SynthForm* expect_synth;
+        const struct RSCache_SynthMixer* expect_mixer;
     } rows[] = {
-        { 254, 0, RSCACHE_CODEC_SOUND_WAVE },
-        { 289, RSCACHE_SOUND_HAS_FILTER, RSCACHE_CODEC_SOUND_WAVE },
-        { 377, RSCACHE_SOUND_HAS_FILTER, RSCACHE_CODEC_SOUND_SYNTH },
+        { 254, &RSCACHE_SYNTH_V1, &RSCACHE_SYNTH_MIX_V1 },
+        { 289, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_MIX_V1 },
+        { 377, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_MIX_V2 },
     };
     for( size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++ )
     {
@@ -760,8 +768,9 @@ test_filter_gate(void)
         profile.game = RSCACHE_GAME_RS2;
         profile.epoch = RSCACHE_EPOCH_DAT1;
         profile.revision = rows[i].revision;
-        RSCACHE_CHECK_EQ(RSCache_SoundFlags(&profile), rows[i].expect_flags);
-        RSCACHE_CHECK_EQ(RSCache_SoundCodecVersion(&profile), rows[i].expect_codec);
+        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->synth == rows[i].expect_synth);
+        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->pack == &RSCACHE_SYNTH_BANK_V1);
+        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->mixer == rows[i].expect_mixer);
     }
 }
 
