@@ -97,6 +97,17 @@ void
 ToriRSServer_DebugDeliverHits(struct ToriRSServer* srv);
 
 /**
+ * A client connection has just taken player slot `pid`: a login, or a
+ * reconnect to a player still in the world. Forgets what the last client
+ * there was told (TORIRS_CONTROL_DEBUG_STATE), so this one is told afresh
+ * even when nothing halted has changed. The caller tests `srv->debug`.
+ */
+void
+ToriRSServer_DebugPlayerConnected(
+    struct ToriRSServer* srv,
+    int pid);
+
+/**
  * A TORIRS_CONTROL_DEBUG_REQ from a client (net/torirs_control.h): one of the
  * game's "Debug-" menu rows. Refused with a game message unless the player
  * may (ToriRSServer_PlayerMayCheat) and a debugger is open; else queued and

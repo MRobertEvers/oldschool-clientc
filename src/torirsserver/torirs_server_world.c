@@ -16825,6 +16825,9 @@ world_seat_player(
     if( pid >= srv->player_count )
         srv->player_count = pid + 1;
     ToriRSServer_WorldSetActive(srv, player);
+    /* A new client in this seat has been told nothing about halted zones. */
+    if( session && srv->debug )
+        ToriRSServer_DebugPlayerConnected(srv, pid);
     return player;
 }
 
@@ -18986,6 +18989,10 @@ ToriRSServer_WorldAttachPlayer(
 
     /* The parked recording continues, and RECONNECT_OK is its next record. */
     ToriRSServer_RecordingLogin(player, 1);
+    /* The new client kept its widgets but not what it was told about halted
+     * zones: App_NetSessionReset forgets the debug state with the scene. */
+    if( srv->debug )
+        ToriRSServer_DebugPlayerConnected(srv, player->pid);
     /* Before any game packet: the response is read raw, and it carries the
      * player-info init that seeds where the client stands. */
     player->login_reconnect = 1;

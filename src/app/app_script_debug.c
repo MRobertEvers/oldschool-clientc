@@ -18,6 +18,14 @@
 #define SCRIPT_DEBUG_ENTITIES_MAX 3
 
 void
+App_ScriptDebugReset(struct App* app)
+{
+    assert(app);
+    app->script_debug.flags = 0;
+    app->script_debug.zone_count = 0;
+}
+
+void
 App_ScriptDebugState(
     struct App* app,
     struct TorirsControlFrame const* frame)

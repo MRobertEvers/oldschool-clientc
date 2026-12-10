@@ -96,6 +96,12 @@ struct SSVM_DebugState
     /** The host's name for this state while a debugger can see it (a DAP
      *  thread id). 0 until the host assigns one. */
     uint32_t serial;
+    /** 1 once SSVM_DebugCheck has seen this state at all. */
+    uint8_t started;
+    /** 1 during the state's very first SSVM_DebugCheck only: the script is
+     *  starting, not entering a proc it calls or a label it jumps to (both of
+     *  which are also an entry, pc -1). For host_should_halt. */
+    uint8_t at_start;
 };
 
 /**

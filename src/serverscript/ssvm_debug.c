@@ -296,6 +296,11 @@ SSVM_DebugCheck(
     debug = state->env->debug;
     assert(debug);
 
+    /* Kept whether or not anything is armed, so a break set while a script
+     * runs still knows that script has started. */
+    state->dbg.at_start = !state->dbg.started;
+    state->dbg.started = 1;
+
     if( debug->breakpoints.armed_pcs == 0 && debug->steppers == 0 && !debug->host_armed )
         return 0;
     script = state->script;

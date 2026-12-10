@@ -853,6 +853,7 @@ main(
         struct ToriRSServerPlayer* admin = &srv.players[2];
         struct ToriRSServerNpc* npc = &srv.npcs[9];
         int held_before = held_count();
+        int npc_index; /* npc 9 as the admin's client names it */
 
         memset(admin, 0, sizeof(*admin));
         admin->active = 1;
@@ -867,18 +868,30 @@ main(
         npc->z = 3150;
         npc->death_tick = -1;
         npc->type = 42;
+        /* The client names an npc by its npc-info index, which the server
+         * maps per player: give npc 9 a name in the admin's map that is not
+         * 9, so a request read as a world slot would miss. */
+        ToriRSServer_SlotMapReset(admin);
+        ToriRSServer_SlotMapAcquire(admin, 0);
+        npc_index = ToriRSServer_SlotMapAcquire(admin, 9);
+        CHECK(npc_index >= 0 && npc_index != 9, "the admin's client has its own index for npc 9");
 
         backlog_clear();
         game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_ZONE, 3101, 3102, 0);
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "Debug-pause zone halts it");
         CHECK(await("event", "stopped"), "and VS Code is told");
-        game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE, 9, 0, 0);
+        game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE, npc_index, 0, 0);
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3150, 3150, 0), "pausing an npc's zone");
         game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3100, 3100, 0);
         CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "Debug-resume lets the zone go");
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3150, 3150, 0), "and only that one");
         game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3150, 3150, 0);
         CHECK(!srv.debug_halt->any, "both are running");
+        /* A player by its player-info index (pid 2 is index 3). */
+        game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE, ToriRSServer_WirePlayerIndex(2), 0, 0);
+        CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "pausing a player's zone");
+        game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3100, 3100, 0);
+        CHECK(!srv.debug_halt->any, "and letting it go");
         game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_WORLD, 0, 0, 0);
         CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 1, 1, 3), "Debug-pause world");
         /* The admin stands in the halted world: their request is still read. */
@@ -886,7 +899,7 @@ main(
         CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 1, 1, 3), "Debug-resume world");
 
         /* A break on the npc: the next script run for it stops, any script. */
-        game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, 9, 0, 0);
+        game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0);
         /* Read up to now (the pauses' own events land in the backlog). */
         CHECK(thread_listed(1), "threads");
         backlog_clear();
@@ -898,12 +911,28 @@ main(
         {
             int t7 = await_stopped("function breakpoint");
 
+            char cont[64];
+
             CHECK(held_count() == held_before + 1, "stops");
             CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3150, 3150, 0), "and halts the npc's zone");
-            game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, 9, 0, 0); /* toggled off */
+            /* The break is still on. The proc dbg_outer calls (dbg_inner) is
+             * the same script going on, not a new one for the npc: Continue
+             * runs it to its end instead of stopping at every call. */
+            snprintf(cont, sizeof(cont), "{\"threadId\":%d}", t7);
+            CHECK(call("continue", cont), "continue with the break still on");
+            CHECK(held_count() == held_before, "does not stop again in the proc it calls");
+            CHECK(!thread_listed(t7), "it ran to its end");
+        }
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"npc\":9,\"stopOnEntry\":false}"),
+              "a new script for the npc");
+        {
+            int t8 = await_stopped("function breakpoint");
+
+            CHECK(held_count() == held_before + 1, "stops again: it is a new start");
+            game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0); /* toggled off */
             game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3150, 3150, 0);
             CHECK(held_count() == held_before, "Debug-resume at the npc runs its script on");
-            CHECK(!thread_listed(t7), "to its end");
+            CHECK(!thread_listed(t8), "to its end");
         }
         CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"npc\":9,\"stopOnEntry\":false}"),
               "after the break is toggled off");

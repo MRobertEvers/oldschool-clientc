@@ -319,15 +319,25 @@ left click's default never do, so a click cannot pause the world:
 
 Rows are offered for the first three entities under the cursor. Each sends
 `TORIRS_CONTROL_DEBUG_REQ` (`u32 action, i32 a, b, c`; the actions are in
-`net/torirs_control.h`). The server reads it even from a player standing in
+`net/torirs_control.h`). An npc or a player is named as the client knows it:
+an npc by its npc-info index, which the server maps per player
+(`ToriRSServer_SlotMapWorld`), a player by its player-info index (pid + 1).
+The server translates both when the request arrives.
+
+The state is sent when it changes, and again whenever a client connection
+takes the player (a login or a reconnect,
+`ToriRSServer_DebugPlayerConnected`); the client forgets it when its session
+ends (`App_ScriptDebugReset`), so a client that reconnects, or logs in to a
+server with no debugger, never shows rows from the last one. The server reads it even from a player standing in
 a halted zone, checks the player may, applies it between ticks, and answers
 with a game message, which also goes to VS Code's Debug Console:
 
-- **Debug-break** toggles an in-game break: the next script that runs for
-  that npc (by slot), player or loc (tile and type) stops at its entry, as
-  a function breakpoint would. These belong to the game, not to VS Code:
-  they survive VS Code detaching, and a script they stop with no VS Code
-  attached is let go with *Debug-resume*.
+- **Debug-break** toggles an in-game break: each script that STARTS for
+  that npc, player or loc (tile and type) stops at its entry. The procs it
+  calls and the labels it jumps to are that script going on, so one
+  Continue runs it to its end (`SSVM_DebugState.at_start`). These belong to
+  the game, not to VS Code: they survive VS Code detaching, and a script
+  they stop with no VS Code attached is let go with *Debug-resume*.
 - **Debug-pause** adds a zone, instance or world pause (a thread VS Code
   shows).
 - **Debug-resume here** lets go of everything stopped on that tile: its

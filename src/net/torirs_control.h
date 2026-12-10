@@ -286,16 +286,19 @@ enum TorirsControlDebugAction
     TORIRS_CONTROL_DEBUG_PAUSE_INSTANCE = 3,
     TORIRS_CONTROL_DEBUG_PAUSE_WORLD = 4,
     TORIRS_CONTROL_DEBUG_RESUME_WORLD = 5,
-    /** a = npc index: break in the next script that runs for this npc, or
-     *  stop doing so (a toggle). */
+    /** a = npc index as the client knows it (the npc-info index, which the
+     *  server maps per player): break in the next script that runs for this
+     *  npc, or stop doing so (a toggle). */
     TORIRS_CONTROL_DEBUG_BREAK_NPC = 6,
-    /** a = player index: the same for a player. */
+    /** a = player index as the client knows it (the player-info index):
+     *  the same for a player. */
     TORIRS_CONTROL_DEBUG_BREAK_PLAYER = 7,
     /** a, b = tile x, z, c = loc id: the same for a loc. */
     TORIRS_CONTROL_DEBUG_BREAK_LOC = 8,
-    /** a = npc index: pause the zone the npc stands in. */
+    /** a = npc index, as for BREAK_NPC: pause the zone the npc stands in. */
     TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE = 9,
-    /** a = player index: pause the zone the player stands in. */
+    /** a = player index, as for BREAK_PLAYER: pause the zone the player
+     *  stands in. */
     TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE = 10,
 };
 

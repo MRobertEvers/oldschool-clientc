@@ -30,6 +30,10 @@ struct AppScriptDebug
     uint32_t zones[TORIRS_CONTROL_DEBUG_ZONES_MAX];
 };
 
+/** The session ended: no server has said anything yet, so no rows. */
+void
+App_ScriptDebugReset(struct App* app);
+
 /** DEBUG_STATE from the server. */
 void
 App_ScriptDebugState(

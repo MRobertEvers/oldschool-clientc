@@ -1145,7 +1145,12 @@ host_should_halt(
         if( glob_match(dbg->function_bps[i], bare) &&
             extra_decides(dbg, state, &dbg->function_extra[i]) )
             return 1;
-    /* An in-game "Debug-break": any script, for that npc, player or loc. */
+    /* An in-game "Debug-break": any script that STARTS for that npc, player
+     * or loc. Not the procs it calls or the labels it jumps to: those are the
+     * same script going on, and a break that stopped at each would stop again
+     * at every call after every Continue. */
+    if( !state->dbg.at_start )
+        return 0;
     for( int i = 0; i < dbg->game_bp_count; i++ )
         if( scope_matches(dbg, state, &dbg->game_bps[i].scope) )
         {
@@ -3392,6 +3397,15 @@ ToriRSServer_DebugGameRequest(
     req->a = (int)torirs_control_get_u32(payload + 4);
     req->b = (int)torirs_control_get_u32(payload + 8);
     req->c = (int)torirs_control_get_u32(payload + 12);
+    /* The client names npcs and players as the wire does: an npc by the
+     * index this player's npc info gave it, a player by its player-info
+     * index. Translated now, while this player's slot map is the one the
+     * click was made against; -1 (no such npc or player) reads as gone. */
+    if( req->action == TORIRS_CONTROL_DEBUG_BREAK_NPC || req->action == TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE )
+        req->a = ToriRSServer_SlotMapWorld(player, req->a);
+    else if( req->action == TORIRS_CONTROL_DEBUG_BREAK_PLAYER ||
+             req->action == TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE )
+        req->a = ToriRSServer_WirePlayerPid(req->a);
 }
 
 /* Say it in the game and in VS Code's Debug Console. */
@@ -3643,6 +3657,24 @@ game_state_send(
     dbg->state_sig[player->pid] = sig;
     dbg->state_name37[player->pid] = player->name37;
     ToriRSServer_SendControl(player, TORIRS_CONTROL_DEBUG_STATE, payload, (int)(8 + 4 * n));
+}
+
+void
+ToriRSServer_DebugPlayerConnected(
+    struct ToriRSServer* srv,
+    int pid)
+{
+    struct ToriRSServerDebug* dbg;
+
+    assert(srv);
+    assert(srv->debug);
+    assert(pid >= 0);
+    assert(pid < TORIRSSERVER_PLAYER_MAX);
+    dbg = srv->debug;
+    /* No name37 is 0, so the next pump's comparison fails and it sends. */
+    dbg->state_name37[pid] = 0;
+    dbg->state_sig[pid] = 0;
+    dbg->state_dirty = 1;
 }
 
 /* The game's half of the pump: requests first, then what changed is told. */
