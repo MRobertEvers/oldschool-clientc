@@ -7503,6 +7503,11 @@ ToriRSServer_WorldInput(
  */
 #define TORIRSSERVER_INPUT_SETTINGS_VAR (-1)
 
+/** The input-queue name of a DEBUG_REQ control frame (the game's "Debug-"
+ *  menu rows, ToriRSServer_DebugGameRequest). Read even from a player in a
+ *  halted zone, whose other input is dropped. */
+#define TORIRSSERVER_INPUT_DEBUG_REQ (-2)
+
 /**
  * A ToriRS client's control frame (net/torirs_control.h, client to server),
  * as the session read it. DEVICE_REPORT is latched here and applied in the

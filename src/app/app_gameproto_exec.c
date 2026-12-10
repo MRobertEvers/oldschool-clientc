@@ -2164,6 +2164,11 @@ exec_control(
         exec_control_setting_verdict(ctx, frame);
         return;
     }
+    if( frame->type == TORIRS_CONTROL_DEBUG_STATE )
+    {
+        App_ScriptDebugState(ctx->app, frame);
+        return;
+    }
     if( torirs_control_type_is_replay(frame->type) )
     {
         App_ReplayControlExec(ctx->app, frame);

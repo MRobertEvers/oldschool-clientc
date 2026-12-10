@@ -959,6 +959,10 @@ app_minimenu_apply_modes(
     /* The client ops first: the tile's hangs off the Walk here row, which a
      * blocked walk is about to take out. */
     app_clientop_menu_build(app, menu, opened ? 0 : 1);
+    /* The script debugger's rows: the opened menu only, so a left click can
+     * never pause the world. */
+    if( opened )
+        App_ScriptDebugMenuBuild(app, menu);
     app_minimenu_drop_blocked_rows(app, menu);
 }
 
@@ -2588,6 +2592,8 @@ app_minimenu_run_option(
      * behaviour behind this action id to fall through to. */
     if( opt.action == RS_MINIMENU_ACTION_CLIENTOP )
         return app_clientop_run(app, &opt);
+    if( opt.action == RS_MINIMENU_ACTION_SCRIPT_DEBUG )
+        return App_ScriptDebugRun(app, &opt);
 
     /*
      * Examine (OPLOC6/OPNPC6/OPOBJ6): resolved locally from the config desc, no

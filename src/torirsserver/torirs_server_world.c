@@ -19475,6 +19475,13 @@ ToriRSServer_WorldControlIn(
         ToriRSServer_WorldInput(player, TORIRSSERVER_INPUT_SETTINGS_VAR, payload, len);
         return;
     }
+    /* The script debugger's menu rows: through the tick too, where the
+     * server is at hand and the player's permission can be asked. */
+    if( type == TORIRS_CONTROL_DEBUG_REQ && len == TORIRS_CONTROL_DEBUG_REQ_BYTES )
+    {
+        ToriRSServer_WorldInput(player, TORIRSSERVER_INPUT_DEBUG_REQ, payload, len);
+        return;
+    }
     fprintf(stderr, "torirsserver: <- control %s (%d) of %d bytes not understood; dropped\n",
             torirs_control_type_name(type), type, len);
 }
@@ -19562,8 +19569,8 @@ phase_clients_in(struct ToriRSServer* srv)
         /* Halted by the script debugger: what the client sent is dropped, not
          * kept for later -- a click made while frozen is not a click the
          * player would expect to land when the zone resumes. */
-        if( TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level) )
-            at = len;
+        int const halted = TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level);
+
         while( at < len && player->active )
         {
             int name;
@@ -19575,7 +19582,13 @@ phase_clients_in(struct ToriRSServer* srv)
             at += WORLD_INPUT_HEADER;
             assert(body >= 0);
             assert(at + body <= len);
-            if( name == TORIRSSERVER_INPUT_SETTINGS_VAR )
+            /* An admin standing in the zone they stopped can still let it
+             * go: the debugger's own rows are read, the rest is dropped. */
+            if( name == TORIRSSERVER_INPUT_DEBUG_REQ )
+                ToriRSServer_DebugGameRequest(srv, player, records + at, body);
+            else if( halted )
+                ;
+            else if( name == TORIRSSERVER_INPUT_SETTINGS_VAR )
                 world_settings_var_in(srv, player, records + at, body);
             else
                 ToriRSServer_WorldHandle(player, name, body > 0 ? records + at : NULL, body);

@@ -936,6 +936,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_audio.c \
 	app/app_boot.c \
 	app/app_device_lock.c \
+	app/app_script_debug.c \
 	app/app_scene_export.c \
 	app/app_camera.c \
 	app/app_canvas_layout.c \

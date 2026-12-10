@@ -25,6 +25,7 @@
 #include "torirs_server_debug.h"
 
 #include "torirs_server.h"
+#include "net/torirs_control.h"
 #include "torirs_server_content.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
@@ -64,6 +65,9 @@ enum
      * a plain one needs no entry. */
     DBG_LINE_EXTRAS_MAX = 256,
     DBG_DEFERRED_HITS_MAX = 256,
+    /* In-game "Debug-" rows (docs/SCRIPT_DEBUGGER.md §6). */
+    DBG_GAME_REQS_MAX = 32,
+    DBG_GAME_BPS_MAX = 32,
     DBG_LOG_MAX = 256,
     DBG_PATH_MAX = 512,
     DBG_INBUF_MAX = 1 << 20,
@@ -208,6 +212,27 @@ struct ToriRSServerDebug
     } hits[DBG_DEFERRED_HITS_MAX];
     int hit_count;
     int hits_overflowed;
+
+    /* The game's "Debug-" rows: requests the tick queued, applied by the
+     * pump; the breakpoints they armed ("the next script for this npc");
+     * and what each staff client was last told is halted. */
+    struct DbgGameReq
+    {
+        int pid;
+        int64_t name37;
+        int action, a, b, c;
+    } game_reqs[DBG_GAME_REQS_MAX];
+    int game_req_count;
+    struct DbgGameBp
+    {
+        struct DbgScope scope;
+        char label[96];
+    } game_bps[DBG_GAME_BPS_MAX];
+    int game_bp_count;
+    uint32_t state_sig[TORIRSSERVER_PLAYER_MAX];
+    int64_t state_name37[TORIRSSERVER_PLAYER_MAX];
+    int32_t state_tick;
+    int state_dirty;
 };
 
 /* ------------------------------------------------------------------ */
@@ -1052,7 +1077,21 @@ host_should_halt(
         if( glob_match(dbg->function_bps[i], bare) &&
             extra_decides(dbg, state, &dbg->function_extra[i]) )
             return 1;
+    /* An in-game "Debug-break": any script, for that npc, player or loc. */
+    for( int i = 0; i < dbg->game_bp_count; i++ )
+        if( scope_matches(dbg, state, &dbg->game_bps[i].scope) )
+        {
+            console(dbg, "%s: stopped for the in-game break on %s", state->script->name,
+                    dbg->game_bps[i].label);
+            return 1;
+        }
     return 0;
+}
+
+static void
+rearm(struct ToriRSServerDebug* dbg)
+{
+    dbg->vm.host_armed = dbg->function_bp_count > 0 || dbg->game_bp_count > 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2592,7 +2631,7 @@ handle_set_function_breakpoints(
     }
     ToriRSServer_DJsonArrEnd(m);
     end_response(dbg);
-    dbg->vm.host_armed = dbg->function_bp_count > 0;
+    rearm(dbg);
 }
 
 static void
@@ -3197,6 +3236,332 @@ drain_input(struct ToriRSServerDebug* dbg)
 }
 
 /* ------------------------------------------------------------------ */
+/* The game's "Debug-" menu rows (docs/SCRIPT_DEBUGGER.md §6)          */
+/* ------------------------------------------------------------------ */
+
+void
+ToriRSServer_DebugGameRequest(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const uint8_t* payload,
+    int len)
+{
+    struct ToriRSServerDebug* dbg;
+    struct DbgGameReq* req;
+
+    assert(srv);
+    assert(player);
+    assert(payload);
+    assert(len == TORIRS_CONTROL_DEBUG_REQ_BYTES);
+    (void)len;
+    if( !ToriRSServer_PlayerMayCheat(srv, player) )
+    {
+        ToriRSServer_SendMessage(player, "Only an admin may use the script debugger.");
+        return;
+    }
+    dbg = srv->debug;
+    if( !dbg )
+    {
+        ToriRSServer_SendMessage(player, "No script debugger is running here: start the server "
+                                         "with --debug-port.");
+        return;
+    }
+    if( dbg->game_req_count >= DBG_GAME_REQS_MAX )
+        return; /* a client clicking faster than the pump runs; the next lands */
+    req = &dbg->game_reqs[dbg->game_req_count++];
+    req->pid = player->pid;
+    req->name37 = player->name37;
+    req->action = (int)torirs_control_get_u32(payload);
+    req->a = (int)torirs_control_get_u32(payload + 4);
+    req->b = (int)torirs_control_get_u32(payload + 8);
+    req->c = (int)torirs_control_get_u32(payload + 12);
+}
+
+/* Say it in the game and in VS Code's Debug Console. */
+static void
+game_say(
+    struct ToriRSServerDebug* dbg,
+    struct ToriRSServerPlayer* player,
+    const char* fmt,
+    ...)
+{
+    char text[160];
+    va_list args;
+
+    va_start(args, fmt);
+    vsnprintf(text, sizeof(text), fmt, args);
+    va_end(args);
+    ToriRSServer_SendMessage(player, text);
+    console(dbg, "in game, %s: %s", player->display_name, text);
+}
+
+/* Toggle one in-game break. 1 when it is now armed. */
+static int
+game_break_toggle(
+    struct ToriRSServerDebug* dbg,
+    const struct DbgScope* scope,
+    const char* label)
+{
+    for( int i = 0; i < dbg->game_bp_count; i++ )
+        if( memcmp(&dbg->game_bps[i].scope, scope, sizeof(*scope)) == 0 )
+        {
+            dbg->game_bps[i] = dbg->game_bps[--dbg->game_bp_count];
+            rearm(dbg);
+            return 0;
+        }
+    if( dbg->game_bp_count >= DBG_GAME_BPS_MAX )
+        return -1;
+    dbg->game_bps[dbg->game_bp_count].scope = *scope;
+    snprintf(dbg->game_bps[dbg->game_bp_count].label, sizeof(dbg->game_bps[0].label), "%s", label);
+    dbg->game_bp_count++;
+    rearm(dbg);
+    return 1;
+}
+
+/* Everything stopped on one tile runs again: its zone pause, the instance and
+ * world pauses over it, and every script held there. Returns what it let go. */
+static int
+resume_at(
+    struct ToriRSServerDebug* dbg,
+    int x,
+    int z,
+    int level)
+{
+    int zone = ToriRSServer_ZoneIndex(x, z, level);
+    int handle = ToriRSServer_MapInstanceFind(x, z);
+    int released = 0;
+
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        struct DbgThread* t = &dbg->threads[i];
+
+        if( (t->kind == DBG_THREAD_ZONE && t->area == zone) ||
+            (t->kind == DBG_THREAD_INSTANCE && handle > 0 && t->area == handle) ||
+            t->kind == DBG_THREAD_WORLD )
+        {
+            thread_free(dbg, i, "exited");
+            released++;
+        }
+    }
+    /* Scripts last, oldest first, each once: one that stops again (another
+     * breakpoint on its way) stays stopped. */
+    for( ;; )
+    {
+        int pick = -1;
+
+        for( int i = 0; i < DBG_THREADS_MAX; i++ )
+        {
+            struct DbgThread* t = &dbg->threads[i];
+            int here = 0;
+
+            if( t->kind != DBG_THREAD_SCRIPT || t->state->execution != SSVM_DEBUG_HALTED )
+                continue;
+            for( int k = 0; k < t->zone_count; k++ )
+                here |= t->zones[k] == zone;
+            if( here && (pick < 0 || t->id < dbg->threads[pick].id) )
+                pick = i;
+        }
+        if( pick < 0 )
+            break;
+        {
+            uint32_t id = dbg->threads[pick].id;
+
+            run_thread(dbg, pick, SSVM_STEP_NONE);
+            released++;
+            if( thread_slot_by_id(dbg, id) >= 0 )
+                break;
+        }
+    }
+    return released;
+}
+
+static void
+game_apply(
+    struct ToriRSServerDebug* dbg,
+    struct ToriRSServerPlayer* player,
+    const struct DbgGameReq* req)
+{
+    struct ToriRSServer* srv = dbg->srv;
+    int level = player->level & 3;
+    struct DbgScope scope;
+    char label[96];
+    int armed;
+
+    scope_clear(&scope);
+    scope.any_clause = 1;
+    if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE || req->action == TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE )
+    {
+        const struct ToriRSServerNpc* n =
+            req->action == TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE ? npc_at(srv, req->a) : NULL;
+        const struct ToriRSServerPlayer* p =
+            req->action == TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE ? player_at(srv, req->a) : NULL;
+
+        if( !n && !p )
+        {
+            game_say(dbg, player, "Debug: they are gone.");
+            return;
+        }
+        pause_zone(dbg, n ? n->x : p->x, n ? n->z : p->z, (n ? n->level : p->level) & 3);
+        game_say(dbg, player, "Debug: the zone at %d,%d is paused.", n ? n->x : p->x, n ? n->z : p->z);
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_ZONE )
+    {
+        if( pause_zone(dbg, req->a, req->b, level) )
+            game_say(dbg, player, "Debug: the zone at %d,%d is paused.", req->a, req->b);
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_RESUME_AT )
+    {
+        int released = resume_at(dbg, req->a, req->b, level);
+
+        if( released )
+            game_say(dbg, player, "Debug: %d pause(s) and script(s) at %d,%d let go.", released, req->a,
+                     req->b);
+        else
+            game_say(dbg, player, "Debug: nothing the debugger stopped is at %d,%d.", req->a, req->b);
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_INSTANCE )
+    {
+        int handle = ToriRSServer_MapInstanceFind(req->a, req->b);
+
+        if( handle <= 0 )
+            game_say(dbg, player, "Debug: %d,%d is not in a map instance.", req->a, req->b);
+        else if( pause_instance(dbg, handle) )
+            game_say(dbg, player, "Debug: the instance at %d,%d is paused.", req->a, req->b);
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_WORLD )
+    {
+        pause_world(dbg);
+        game_say(dbg, player, "Debug: the world is paused.");
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_RESUME_WORLD )
+    {
+        int slot = thread_slot_by_id(dbg, DBG_THREAD_WORLD_ID);
+
+        if( slot >= 0 )
+            thread_free(dbg, slot, "exited");
+        game_say(dbg, player, "Debug: the world runs.");
+        return;
+    }
+    if( req->action == TORIRS_CONTROL_DEBUG_BREAK_NPC )
+    {
+        const struct ToriRSServerNpc* n = npc_at(srv, req->a);
+
+        if( !n )
+            return;
+        scope.npc_slot = req->a;
+        snprintf(label, sizeof(label), "npc #%d (type %d)", req->a, n->type);
+    }
+    else if( req->action == TORIRS_CONTROL_DEBUG_BREAK_PLAYER )
+    {
+        const struct ToriRSServerPlayer* p = player_at(srv, req->a);
+
+        if( !p )
+            return;
+        snprintf(scope.player, sizeof(scope.player), "%s", p->display_name);
+        snprintf(label, sizeof(label), "player %s", p->display_name);
+    }
+    else if( req->action == TORIRS_CONTROL_DEBUG_BREAK_LOC )
+    {
+        scope.loc_x = req->a;
+        scope.loc_z = req->b;
+        scope.loc_level = level;
+        scope.loc_type = req->c;
+        snprintf(label, sizeof(label), "loc %d at %d,%d,%d", req->c, req->a, req->b, level);
+    }
+    else
+    {
+        game_say(dbg, player, "Debug: request %d is not one this server knows.", req->action);
+        return;
+    }
+    armed = game_break_toggle(dbg, &scope, label);
+    if( armed < 0 )
+        game_say(dbg, player, "Debug: %d in-game breaks are set already; clear one first.", DBG_GAME_BPS_MAX);
+    else
+        game_say(dbg, player, armed ? "Debug: the next script for %s stops." : "Debug: %s no longer stops.",
+                 label);
+}
+
+/* What a staff client is told is halted around it (TORIRS_CONTROL_DEBUG_STATE):
+ * the zones in a 13 x 13 view on every level. */
+static void
+game_state_send(
+    struct ToriRSServerDebug* dbg,
+    struct ToriRSServerPlayer* player,
+    int force)
+{
+    uint8_t payload[8 + 4 * TORIRS_CONTROL_DEBUG_ZONES_MAX];
+    uint32_t flags = TORIRS_CONTROL_DEBUG_AVAILABLE;
+    uint32_t n = 0;
+    uint32_t sig = 2166136261u;
+
+    if( dbg->halt.world_holds > 0 )
+        flags |= TORIRS_CONTROL_DEBUG_WORLD_HALTED;
+    if( dbg->client_fd >= 0 )
+        flags |= TORIRS_CONTROL_DEBUG_ATTACHED;
+    /* The world pause halts every zone: the flag says it once. */
+    if( dbg->halt.any && !(flags & TORIRS_CONTROL_DEBUG_WORLD_HALTED) )
+        for( int level = 0; level < 4; level++ )
+            for( int dz = -6; dz <= 6; dz++ )
+                for( int dx = -6; dx <= 6; dx++ )
+                {
+                    int x = ((player->x >> 3) + dx) << 3;
+                    int z = ((player->z >> 3) + dz) << 3;
+
+                    if( x < 0 || z < 0 || !ToriRSServer_DebugHaltIs(&dbg->halt, x, z, level) )
+                        continue;
+                    torirs_control_put_u32(payload + 8 + 4 * n, torirs_control_debug_zone_pack(x, z, level));
+                    n++;
+                }
+    torirs_control_put_u32(payload, flags);
+    torirs_control_put_u32(payload + 4, n);
+    for( uint32_t i = 0; i < 8 + 4 * n; i++ )
+        sig = (sig ^ payload[i]) * 16777619u;
+    if( !force && dbg->state_sig[player->pid] == sig && dbg->state_name37[player->pid] == player->name37 )
+        return;
+    dbg->state_sig[player->pid] = sig;
+    dbg->state_name37[player->pid] = player->name37;
+    ToriRSServer_SendControl(player, TORIRS_CONTROL_DEBUG_STATE, payload, (int)(8 + 4 * n));
+}
+
+/* The game's half of the pump: requests first, then what changed is told. */
+static void
+game_pump(struct ToriRSServerDebug* dbg)
+{
+    struct ToriRSServer* srv = dbg->srv;
+    int count = dbg->game_req_count;
+
+    dbg->game_req_count = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        struct DbgGameReq req = dbg->game_reqs[i];
+        struct ToriRSServerPlayer* player = player_at(srv, req.pid);
+
+        if( !player || player->name37 != req.name37 )
+            continue;
+        game_apply(dbg, player, &req);
+        dbg->state_dirty = 1;
+    }
+    /* Once a tick unless something here changed: a held thread, a pause or a
+     * step moves the halted set between ticks. */
+    if( dbg->state_tick == srv->tick && !dbg->state_dirty )
+        return;
+    dbg->state_tick = srv->tick;
+    dbg->state_dirty = 0;
+    for( int pid = 0; pid < TORIRSSERVER_PLAYER_MAX; pid++ )
+    {
+        struct ToriRSServerPlayer* p = &srv->players[pid];
+
+        if( p->active && ToriRSServer_PlayerMayCheat(srv, p) )
+            game_state_send(dbg, p, 0);
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* Lifecycle                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -3312,6 +3677,7 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
             fprintf(stderr, "torirsserver: debug client connected\n");
         }
     }
+    game_pump(dbg);
     if( dbg->client_fd < 0 )
         return;
 
@@ -3338,7 +3704,7 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
             dbg->source_count = 0;
             dbg->function_bp_count = 0;
             memset(dbg->line_extra, 0, sizeof(dbg->line_extra));
-            dbg->vm.host_armed = 0;
+            rearm(dbg); /* the in-game breaks are the game's, and stay */
             return;
         }
         break;

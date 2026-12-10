@@ -18,6 +18,8 @@
 
 #include "torirs_server_debug_halt.h"
 
+#include <stdint.h>
+
 struct ToriRSServer;
 struct ToriRSServerDebug;
 struct ToriRSServerNpc;
@@ -93,6 +95,19 @@ ToriRSServer_DebugDeferPlayerHit(
 /** Land the waiting hits whose targets have resumed. Once a tick. */
 void
 ToriRSServer_DebugDeliverHits(struct ToriRSServer* srv);
+
+/**
+ * A TORIRS_CONTROL_DEBUG_REQ from a client (net/torirs_control.h): one of the
+ * game's "Debug-" menu rows. Refused with a game message unless the player
+ * may (ToriRSServer_PlayerMayCheat) and a debugger is open; else queued and
+ * applied by the next ToriRSServer_DebugPump, between ticks.
+ */
+void
+ToriRSServer_DebugGameRequest(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const uint8_t* payload,
+    int len);
 
 /**
  * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.

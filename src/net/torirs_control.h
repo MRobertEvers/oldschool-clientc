@@ -242,7 +242,77 @@ enum TorirsControlType
      * apply hubs). The client's queue: rs_cs2_host.h `settings_mirror_id`.
      */
     TORIRS_CONTROL_SETTINGS_VAR = 11,
+
+    /**
+     * Server -> client, to a player who may use the script debugger
+     * (ToriRSServer_PlayerMayCheat) on a server running one
+     * (docs/SCRIPT_DEBUGGER.md §6): what is halted around them. Sent on
+     * login and whenever it changes. Payload `u32 flags, u32 n,
+     * n x u32 zone`: flags TORIRS_CONTROL_DEBUG_*, each zone packed by
+     * torirs_control_debug_zone_pack. A client that has had one shows the
+     * "Debug-" menu rows; flags 0 takes them away.
+     */
+    TORIRS_CONTROL_DEBUG_STATE = 12,
+
+    /**
+     * Client -> server: one of the "Debug-" menu rows.
+     * Payload `u32 action, i32 a, i32 b, i32 c` (TORIRS_CONTROL_DEBUG_*
+     * actions below). Refused, with a game message, for a player who may not
+     * debug. Read even while the player stands in a halted zone, whose other
+     * input is dropped.
+     */
+    TORIRS_CONTROL_DEBUG_REQ = 13,
 };
+
+/** TORIRS_CONTROL_DEBUG_STATE flags. */
+#define TORIRS_CONTROL_DEBUG_AVAILABLE 0x1u
+#define TORIRS_CONTROL_DEBUG_WORLD_HALTED 0x2u
+#define TORIRS_CONTROL_DEBUG_ATTACHED 0x4u
+
+/** The most zones one DEBUG_STATE lists: a 13 x 13 zone view on all four
+ *  levels. */
+#define TORIRS_CONTROL_DEBUG_ZONES_MAX (13 * 13 * 4)
+
+/** TORIRS_CONTROL_DEBUG_REQ actions and their arguments. */
+enum TorirsControlDebugAction
+{
+    /** a, b = tile x, z: pause the zone (on the player's level). */
+    TORIRS_CONTROL_DEBUG_PAUSE_ZONE = 1,
+    /** a, b = tile x, z: run again everything stopped on that tile -- its
+     *  zone pause, the instance or world pause over it, and every script
+     *  the debugger holds there. */
+    TORIRS_CONTROL_DEBUG_RESUME_AT = 2,
+    /** a, b = tile x, z: pause the map instance the tile is in. */
+    TORIRS_CONTROL_DEBUG_PAUSE_INSTANCE = 3,
+    TORIRS_CONTROL_DEBUG_PAUSE_WORLD = 4,
+    TORIRS_CONTROL_DEBUG_RESUME_WORLD = 5,
+    /** a = npc index: break in the next script that runs for this npc, or
+     *  stop doing so (a toggle). */
+    TORIRS_CONTROL_DEBUG_BREAK_NPC = 6,
+    /** a = player index: the same for a player. */
+    TORIRS_CONTROL_DEBUG_BREAK_PLAYER = 7,
+    /** a, b = tile x, z, c = loc id: the same for a loc. */
+    TORIRS_CONTROL_DEBUG_BREAK_LOC = 8,
+    /** a = npc index: pause the zone the npc stands in. */
+    TORIRS_CONTROL_DEBUG_PAUSE_NPC_ZONE = 9,
+    /** a = player index: pause the zone the player stands in. */
+    TORIRS_CONTROL_DEBUG_PAUSE_PLAYER_ZONE = 10,
+};
+
+#define TORIRS_CONTROL_DEBUG_REQ_BYTES 16
+
+/** A zone as DEBUG_STATE lists it: tile x >> 3, z >> 3 and the level. The
+ *  server's ToriRSServer_ZoneIndex, spelled out so the client needs no
+ *  server header. */
+static inline uint32_t
+torirs_control_debug_zone_pack(
+    int x,
+    int z,
+    int level)
+{
+    return ((uint32_t)(x >> 3) & 0x7ffu) | (((uint32_t)(z >> 3) & 0x7ffu) << 11) |
+           (((uint32_t)level & 3u) << 22);
+}
 
 /** TORIRS_CONTROL_SETTINGS_VAR's kinds. */
 #define TORIRS_CONTROL_SETTINGS_VARBIT 0
@@ -318,6 +388,10 @@ torirs_control_type_name(int type)
         return "SETTING_REQUEST";
     if( type == TORIRS_CONTROL_SETTINGS_VAR )
         return "SETTINGS_VAR";
+    if( type == TORIRS_CONTROL_DEBUG_STATE )
+        return "DEBUG_STATE";
+    if( type == TORIRS_CONTROL_DEBUG_REQ )
+        return "DEBUG_REQ";
     return "?";
 }
 
