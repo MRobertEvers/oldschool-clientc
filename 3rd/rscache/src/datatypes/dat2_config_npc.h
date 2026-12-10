@@ -328,23 +328,23 @@ struct RSCache_Dat2ConfigNpc
 #define RSCACHE_NPC_ARCHIVE_REV_210 1493
 
 /*
- * Codec versions.
- *
- * A field that merely got wider or gained a flag is absorbed by
- * RSCache_Dat2ConfigNpcFlags. A different *stream shape* gets a version here,
- * and a revision module pins it (see rev_dat2_rs727.c). The derivation below is
- * only the fallback for a cache nobody declared.
+ * Codec ids, as a revision module pins them (`cache.codec[RSCACHE_TYPE_NPC]`,
+ * see rev_dat2_rs727.c). Only the legacy-profile bridge in dat2_config_npc.c
+ * reads them, and only RSCACHE_CODEC_NPC_RS2_BUILD669 ever selected anything:
+ * a profile with a revision table takes its form from `rev->npc.npc`.
  */
 #define RSCACHE_CODEC_NPC_OSRS 1
 #define RSCACHE_CODEC_NPC_RS2 2
 /** RS2 build 669+: varuint model ids and the later opcode set. */
 #define RSCACHE_CODEC_NPC_RS2_BUILD669 3
 
-/** Which npc codec this cache uses. */
-int
-RSCache_Dat2ConfigNpcCodecVersion(const struct RSCache* cache);
-
-/** Era payload flags for this cache. */
+/**
+ * The era flags word for this cache: a name for the form its npc records are
+ * laid out in (src/forms/npc/npc_forms.h lists the eleven words and forms).
+ * For `RSCache_Dat2ConfigNpcDecodeOp` / `Finish` and for callers that ask
+ * whether a layout has an opcode (cachepack). Through the revision table when
+ * the profile has one, else the legacy derivation.
+ */
 int
 RSCache_Dat2ConfigNpcFlags(const struct RSCache* cache);
 
@@ -364,10 +364,12 @@ void
 RSCache_Dat2ConfigNpcInit(struct RSCache_Dat2ConfigNpc* npc);
 
 /**
- * Fix up the record once its stream is exhausted.
+ * Fix up the record once its stream is exhausted, for a caller that drives
+ * `RSCache_Dat2ConfigNpcDecodeOp` itself (the whole-record decode does this).
  *
  * `footprint_size` falls back to a value derived from `size`, which is only
- * knowable after the last opcode. Must run after decoding, by any path.
+ * knowable after the last opcode (rev-231+ layouts). `flags` must come from
+ * `RSCache_Dat2ConfigNpcFlags`; any other word is a contract violation.
  */
 void
 RSCache_Dat2ConfigNpcFinish(struct RSCache_Dat2ConfigNpc* npc, unsigned flags);
@@ -379,9 +381,11 @@ RSCache_Dat2ConfigNpcFinish(struct RSCache_Dat2ConfigNpc* npc, unsigned flags);
  * struct at offset zero, call this first, and handle only what comes back false.
  * See `opcode_codec.h`.
  *
- * `flags` must come from `RSCache_Dat2ConfigNpcFlags` — opcode 102 changes shape
- * at rev 210, and six further era gates ride on the same word. Passing 0 decodes
- * a modern cache wrongly and silently.
+ * `flags` must come from `RSCache_Dat2ConfigNpcFlags`: it names the layout (opcode
+ * 102 changes shape at rev 210, and seven further era gates ride on the same
+ * word). Passing 0 decodes a modern cache as pre-210 OldSchool, wrongly and
+ * silently; a word Flags never returns asserts. An unknown opcode leaves
+ * `_consumed` just past its code, as the whole-record decode does.
  */
 bool
 RSCache_Dat2ConfigNpcDecodeOp(
