@@ -54,7 +54,7 @@ what a server is.
 
 | Layer | Knows | Does not know |
 |---|---|---|
-| **rscache** (library) | The pack revconfig's file format: outputs, indexes, pack files, groups, name tables, `include`. The dat2 formats: containers, reference tables, the master index, CRCs. The canned layout and codecs of every known revision. Build state. How to write a cache from a layout plus a **source adapter**. | "client" and "server", which ids a client can see, the server-only id range, field widths and wide ids, two-section records, scripts, map spawns, and what `[sources]`, `[ids]` and `renames` mean |
+| **rscache** (library) | The pack revconfig's file format: outputs, indexes, pack files, groups, name tables, `include`. The dat2 formats: containers, reference tables, the master index, CRCs. Build state. How to write a cache from a layout plus a **source adapter**. | "client" and "server", which ids a client can see, the server-only id range, field widths and wide ids, two-section records, scripts, map spawns, and what `[sources]`, `[ids]` and `renames` mean |
 | **cachepack** (rscache's tool) | Jagex's client formats. Its source adapter turns the content tree's text and assets into client groups. | Server records |
 | **The server's packer** (in `src/`, server-owned) | Everything on the right of the first row: the id policy, the server section of a record, the scripts index, map spawns, the stamp's tag. Its source adapter supplies the server output's bytes. | How a dat2 cache is written |
 
@@ -71,33 +71,6 @@ what a server is.
 - **Sections rscache does not own are carried.** `[sources]`, `[ids]` and
   any `[pack]` key it does not know are handed to the caller as written, with
   the file and line they came from.
-
-### Known revisions are built in
-
-rscache already declares one profile per cache revision it reads
-(`3rd/rscache/src/revisions/rev_dat2_osrs243.c`), modelled on rsprot's
-per-revision tables: its game, epoch, revision, quirks and codec versions.
-Each profile also carries that revision's **layout**, so a known cache needs
-no file to describe it:
-
-- its indexes, by number and name (`0` animations, `2` configs, `5` maps,
-  `7` models, ...), and each one's reference-table protocol;
-- the config index's groups, by number and type (`9` npc, `16` varp, ...),
-  with the codec each type's records use;
-- the width of each type's id fields (16 bits for npc, loc, obj, seq,
-  spotanim and inv on osrs243). This is where the "type is full" limit comes
-  from; `[ids] wide` is still the caller's.
-
-`[pack] revision = osrs243` selects the profile. A pack revconfig for a known
-revision then states only what it adds: the name tables of each config
-group, and its own indexes and groups. A line that restates the canned
-layout is allowed and checked against it; one that contradicts it is an
-error. A revision rscache has no profile for (a fully custom cache) spells
-its whole layout in pack files, which is the general case the canned one
-fills in.
-
-The same profile opens a real cache of that revision for reading, as it does
-today, so reading and packing agree on one description.
 
 ### Scripts
 
@@ -415,8 +388,7 @@ share under `src/`.
    The generic parser (outputs by name, pinned and unpinned lines,
    `include`, carried sections), id assignment by a caller's policy, build
    state, the layout hash, the master-index function, the source adapter
-   interface, the file adapter, the function that writes an output, and the
-   canned layout of each known revision.
+   interface, the file adapter, and the function that writes an output.
 3. **cachepack and the server's packer build from a pack revconfig.** The
    first osrs243 pack revconfig lists today's files as they are (`.alloc`
    tables pinned). cachepack supplies the client output through its
