@@ -96,11 +96,6 @@ struct RSCache_Dat2Disk;
 struct RSCache_Dat2DiskArchive;
 struct RSCache_ReferenceTable;
 
-struct RSCache_Dat2Framemap*
-RSCache_Dat2FramemapNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int framemap_id);
-
 /** Decode as V1. Prefer NewFromArchiveProfile at call sites that know the cache. */
 struct RSCache_Dat2Framemap*
 RSCache_Dat2FramemapNewFromArchive(

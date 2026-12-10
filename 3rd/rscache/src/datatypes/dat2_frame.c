@@ -24,32 +24,6 @@ RSCache_Dat2FrameCodecVersion(const struct RSCache* cache)
     return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_FRAME, derived);
 }
 
-struct RSCache_Dat2Frame*
-RSCache_Dat2FrameNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int frame_id,
-    struct RSCache_Dat2Framemap* framemap)
-{
-    struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoad(
-        cache, RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_ANIMATIONS), frame_id);
-    if( !archive )
-    {
-        printf("Failed to load frame %d\n", frame_id);
-        return NULL;
-    }
-
-    struct RSCache_Dat2Frame* frame = RSCache_Dat2FrameNewDecodeProfile(
-        RSCache_Dat2DiskProfile(cache),
-        frame_id,
-        framemap,
-        archive->data,
-        archive->data_size);
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return frame;
-}
-
 static struct RSCache_Dat2Frame*
 frame_new_decode(
     int id,

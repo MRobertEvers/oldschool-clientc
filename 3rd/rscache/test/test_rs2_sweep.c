@@ -28,6 +28,8 @@
 #include "datatypes/maps.h"
 #include "datatypes/model.h"
 #include "filelist.h"
+#include "porcelain/porcelain_map.h"
+#include "porcelain/porcelain_model.h"
 #include "xtea_config.h"
 #include "reference_table.h"
 #include "revisions/revisions.h"
@@ -425,7 +427,7 @@ dump_model(const char* root, int model_id)
         return 1;
     }
 
-    struct RSCache_Model* model = RSCache_ModelNewFromCache(disk, model_id);
+    struct RSCache_Model* model = RSCache_PorcelainModelNewFromCache(disk, model_id);
     if( !model )
     {
         printf("model %d: decode failed\n", model_id);
@@ -489,7 +491,7 @@ dump_spawns(const char* root, int map_x, int map_z)
         RSCache_XteaConfigLoadKeys(path);
     }
 
-    struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(disk, map_x, map_z);
+    struct RSCache_MapLocs* locs = RSCache_PorcelainMapLocsNewFromCache(disk, map_x, map_z);
     if( !locs )
     {
         RSCache_Dat2DiskFree(disk);
@@ -703,7 +705,7 @@ dump_model_versions(const char* root, const char* cache_dir)
 
     for( int i = 0; i < table->id_count; i++ )
     {
-        struct RSCache_Model* model = RSCache_ModelNewFromCache(disk, table->ids[i]);
+        struct RSCache_Model* model = RSCache_PorcelainModelNewFromCache(disk, table->ids[i]);
         if( !model )
             continue;
         total++;

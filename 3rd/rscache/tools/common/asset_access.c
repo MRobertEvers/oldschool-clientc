@@ -692,7 +692,7 @@ tool_dat2_framemap_load(
     int framemap_id)
 {
     assert(c);
-    return RSCache_Dat2FramemapNewFromCache(c->disk, framemap_id);
+    return RSCache_PorcelainDat2FramemapNewFromCache(c->disk, framemap_id);
 }
 
 struct RSCache_Dat2AnimMaya*

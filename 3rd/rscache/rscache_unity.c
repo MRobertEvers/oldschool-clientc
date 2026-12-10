@@ -91,6 +91,10 @@
 #include "src/datatypes/dat2_font_metrics.c"
 #include "src/datatypes/dat1_config_component.c"
 #include "src/datatypes/dat1_version_list.c"
+/* Porcelain (src/porcelain/README.md): load-and-decode over the plumbing above. */
+#include "src/porcelain/porcelain_model.c"
+#include "src/porcelain/porcelain_anim.c"
+#include "src/porcelain/porcelain_map.c"
 #include "src/opcode_codec.c"
 #include "src/rscache_register.c"
 #include "src/rscache_band.c"

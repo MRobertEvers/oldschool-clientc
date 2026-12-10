@@ -89,6 +89,7 @@
 #include "datatypes/dat2_framemap.h"
 #include "datatypes/model.h"
 #include "filelist.h"
+#include "porcelain/porcelain_anim.h"
 
 #include "engine/toridraw_animation_from_rscache.h"
 #include "engine/toridraw_model_from_torirs.h"
@@ -426,10 +427,10 @@ load_animation_from_cache(
                 int const id = RSCache_Dat2FramemapIdFromFrameArchive(
                     files->files[pos], files->file_sizes[pos]);
                 if( id >= 0 )
-                    framemap = RSCache_Dat2FramemapNewFromCache(disk, id);
+                    framemap = RSCache_PorcelainDat2FramemapNewFromCache(disk, id);
             }
             /* Decoded from the archive MEMBER, not via
-             * RSCache_Dat2FrameNewFromCache: that helper treats the packed id
+             * RSCache_PorcelainDat2FrameNewFromCache: that helper treats the packed id
              * as a group of its own, which is the OSRS layout. This lane packs
              * a sequence's frames as members of one group, so the member is
              * what has to be handed to the decoder. task_dat2_sequence_load

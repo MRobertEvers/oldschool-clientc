@@ -139,7 +139,7 @@ resolve_seq(struct RSCache_Dat2Disk* disk, struct SeqInfo* s)
     if( s->framemap_id < 0 )
         goto done;
 
-    fm = RSCache_Dat2FramemapNewFromCache(disk, s->framemap_id);
+    fm = RSCache_PorcelainDat2FramemapNewFromCache(disk, s->framemap_id);
     if( !fm )
         goto done;
 
@@ -193,7 +193,7 @@ rank_cmp(void const* a, void const* b)
 static void
 report_model(struct RSCache_Dat2Disk* disk, int model_id)
 {
-    struct RSCache_Model* m = RSCache_ModelNewFromCache(disk, model_id);
+    struct RSCache_Model* m = RSCache_PorcelainModelNewFromCache(disk, model_id);
     unsigned char has_v[LABELS];
     unsigned char has_f[LABELS];
     int nv = 0;
@@ -427,7 +427,7 @@ main(int argc, char** argv)
         {
             for( int id = lo; id <= hi; id++ )
             {
-                struct RSCache_Model* m = RSCache_ModelNewFromCache(disk, id);
+                struct RSCache_Model* m = RSCache_PorcelainModelNewFromCache(disk, id);
                 unsigned char has_v[LABELS];
                 int nv = 0;
                 if( !m )

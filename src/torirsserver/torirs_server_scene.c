@@ -1845,7 +1845,7 @@ area_build_cache(
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
             struct RSCache_MapTerrain* terrain =
-                RSCache_MapTerrainNewFromCache(disk, map_x, map_z);
+                RSCache_PorcelainMapTerrainNewFromCache(disk, map_x, map_z);
 
             if( !terrain )
                 continue;
@@ -1861,7 +1861,7 @@ area_build_cache(
     {
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
-            struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(disk, map_x, map_z);
+            struct RSCache_MapLocs* locs = RSCache_PorcelainMapLocsNewFromCache(disk, map_x, map_z);
 
             if( !locs )
                 continue;
@@ -2000,7 +2000,7 @@ record_locs_zone(
  *
  * Both instanced passes are grouped by source square rather than by destination
  * zone: a house is dozens of destination zones pointing at a handful of source
- * squares — often one — and each `RSCache_MapTerrainNewFromCache` decrypts and
+ * squares — often one — and each `RSCache_PorcelainMapTerrainNewFromCache` decrypts and
  * decodes a whole 64x64x4 square. Walking destinations in the obvious order
  * would decode the same square up to 676 times.
  *
@@ -2085,7 +2085,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapTerrain* terrain =
-            RSCache_MapTerrainNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_PorcelainMapTerrainNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !terrain )
             continue;
@@ -2110,7 +2110,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapLocs* locs =
-            RSCache_MapLocsNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_PorcelainMapLocsNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !locs )
             continue;

@@ -139,21 +139,9 @@ dat2_maps_has_archive(
     return RSCache_ReferenceTableHasArchive(table, archive_id);
 }
 
-/**
- * Resolve the maps-table archive for a square.
- *
- * Classic (named) layout: separate `mX_Z` / `lX_Z` archives looked up by name
- * hash. Modern OldSchool caches (seen at revision 239) drop archive identifiers
- * and store one multi-file archive per region id (`(x<<8)|z`), with terrain in
- * file 0 and locs in file 1. Prefer the named form when present so a cache that
- * still has names — and may also list the numeric region id as a stub — keeps
- * working.
- *
- * `*out_file_index` is -1 for "whole archive payload", or the child file index
- * inside a region group.
- */
-static int
-dat2_map_resolve(
+/* Declared in maps.h, where its contract is documented. */
+int
+RSCache_MapDat2ArchiveId(
     struct RSCache_Dat2Disk* cache,
     int map_x,
     int map_z,
@@ -187,13 +175,12 @@ RSCache_MapSquareExists(
     assert(cache);
     if( map_x < 0 || map_z < 0 || map_x > 0xff || map_z > 0xff )
         return false;
-    return dat2_map_resolve(cache, map_x, map_z, false, &file_index) >= 0 ||
-           dat2_map_resolve(cache, map_x, map_z, true, &file_index) >= 0;
+    return RSCache_MapDat2ArchiveId(cache, map_x, map_z, false, &file_index) >= 0 ||
+           RSCache_MapDat2ArchiveId(cache, map_x, map_z, true, &file_index) >= 0;
 }
 
-/** Borrow terrain/locs bytes from a loaded maps archive (named or region-grouped). */
-static bool
-dat2_map_payload(
+bool
+RSCache_MapDat2Payload(
     struct RSCache_Dat2Disk* cache,
     struct RSCache_Dat2DiskArchive* archive,
     bool want_locs,
@@ -201,7 +188,10 @@ dat2_map_payload(
     int* out_size,
     struct RSCache_FileList** out_files)
 {
-    assert(archive && out_data && out_size && out_files);
+    assert(archive);
+    assert(out_data);
+    assert(out_size);
+    assert(out_files);
     *out_files = NULL;
     *out_data = archive->data;
     *out_size = archive->data_size;
@@ -226,61 +216,6 @@ dat2_map_payload(
     return true;
 }
 
-struct RSCache_MapTerrain*
-RSCache_MapTerrainNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z)
-{
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct RSCache_MapTerrain* map_terrain = NULL;
-    struct RSCache_FileList* files = NULL;
-    char* data;
-    int size;
-    int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, false, &file_index);
-
-    if( archive_id == -1 )
-    {
-        printf("Failed to load map terrain %d, %d (archive_id: %d)\n", map_x, map_z, archive_id);
-        return NULL;
-    }
-
-    archive = RSCache_Dat2DiskArchiveNewLoad(
-        cache, RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS), archive_id);
-    if( !archive )
-    {
-        printf("Failed to load map terrain %d, %d cache_load\n", map_x, map_z);
-        return NULL;
-    }
-    RSCache_Dat2DiskArchiveInitMetadata(cache, archive);
-
-    if( !dat2_map_payload(cache, archive, false, &data, &size, &files) )
-    {
-        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
-        RSCache_Dat2DiskArchiveFree(archive);
-        return NULL;
-    }
-
-    map_terrain = RSCache_MapTerrainNewFromDecodeFlags(
-        data,
-        size,
-        map_x,
-        map_z,
-        RSCache_MapTerrainFlags(RSCache_Dat2DiskProfile(cache)));
-    RSCache_FileListFree(files);
-    if( !map_terrain )
-    {
-        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
-        RSCache_Dat2DiskArchiveFree(archive);
-        return NULL;
-    }
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return map_terrain;
-}
-
 struct RSCache_Dat2DiskArchive*
 RSCache_MapTerrainArchiveNewLoad(
     struct RSCache_Dat2Disk* cache,
@@ -289,7 +224,7 @@ RSCache_MapTerrainArchiveNewLoad(
 {
     struct RSCache_Dat2DiskArchive* archive = NULL;
     int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, false, &file_index);
+    int archive_id = RSCache_MapDat2ArchiveId(cache, map_x, map_z, false, &file_index);
 
     if( archive_id == -1 )
     {
@@ -342,7 +277,7 @@ RSCache_MapTerrainNewFromArchiveProfileFlags(
     char* data;
     int size;
     struct RSCache_FileList* files = NULL;
-    if( !dat2_map_payload(NULL, archive, false, &data, &size, &files) )
+    if( !RSCache_MapDat2Payload(NULL, archive, false, &data, &size, &files) )
     {
         printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
         return NULL;
@@ -664,77 +599,6 @@ RSCache_MapTerrainFree(struct RSCache_MapTerrain* map_terrain)
 }
 
 struct RSCache_MapLocs*
-RSCache_MapLocsNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z)
-{
-    assert(cache);
-    const struct RSCache* profile = RSCache_Dat2DiskProfile(cache);
-    assert(profile && "Dat2DiskSetProfile required before map loc load");
-
-    int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, true, &file_index);
-    struct RSCache_MapLocs* map_locs = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct RSCache_FileList* files = NULL;
-    int maps_table = RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS);
-    uint32_t* xtea_key = NULL;
-    char* data;
-    int size;
-
-    if( archive_id < 0 )
-    {
-        printf("Failed to load map %d, %d (archive_id)\n", map_x, map_z);
-        goto error;
-    }
-
-    if( RSCache_MapLocsEncrypted(profile) )
-    {
-        xtea_key = RSCache_Dat2DiskArchiveXteaKey(cache, maps_table, archive_id);
-        if( !xtea_key )
-        {
-            printf("Failed to load xtea key for map %d, %d\n", map_x, map_z);
-            goto error;
-        }
-    }
-
-    archive =
-        RSCache_Dat2DiskArchiveNewLoadDecrypted(cache, maps_table, archive_id, xtea_key);
-    if( !archive )
-    {
-        printf("Failed to load map %d, %d\n", map_x, map_z);
-        goto error;
-    }
-    RSCache_Dat2DiskArchiveInitMetadata(cache, archive);
-
-    if( !dat2_map_payload(cache, archive, true, &data, &size, &files) )
-    {
-        printf("Failed to load map %d, %d (grouped payload)\n", map_x, map_z);
-        goto error;
-    }
-
-    map_locs = RSCache_MapLocsNewDecode(data, size);
-    RSCache_FileListFree(files);
-    files = NULL;
-    if( !map_locs )
-    {
-        printf("Failed to load map %d, %d\n", map_x, map_z);
-        goto error;
-    }
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return map_locs;
-
-error:
-    RSCache_FileListFree(files);
-    RSCache_MapLocsFree(map_locs);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return NULL;
-}
-
-struct RSCache_MapLocs*
 RSCache_MapLocsNewDecode(
     char* data,
     int data_size)
@@ -953,7 +817,7 @@ RSCache_MapLocsArchiveNewLoad(
     struct RSCache_Dat2DiskArchive* archive = NULL;
 
     int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, true, &file_index);
+    int archive_id = RSCache_MapDat2ArchiveId(cache, map_x, map_z, true, &file_index);
     int maps_table = RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS);
     if( archive_id < 0 )
     {

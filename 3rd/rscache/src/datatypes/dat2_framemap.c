@@ -27,27 +27,6 @@ RSCache_Dat2FramemapCodecVersion(const struct RSCache* cache)
 }
 
 struct RSCache_Dat2Framemap*
-RSCache_Dat2FramemapNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int framemap_id)
-{
-    struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoad(
-        cache, RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_SKELETONS), framemap_id);
-    if( !archive )
-    {
-        printf("Failed to load framemap %d\n", framemap_id);
-        return NULL;
-    }
-
-    struct RSCache_Dat2Framemap* framemap = RSCache_Dat2FramemapNewDecodeProfile(
-        RSCache_Dat2DiskProfile(cache), framemap_id, archive->data, archive->data_size);
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return framemap;
-}
-
-struct RSCache_Dat2Framemap*
 RSCache_Dat2FramemapNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
     int framemap_id)

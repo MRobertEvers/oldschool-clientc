@@ -76,13 +76,6 @@ struct RSCache;
 int
 RSCache_Dat2FrameCodecVersion(const struct RSCache* cache);
 
-struct RSCache_Dat2Disk;
-struct RSCache_Dat2Frame*
-RSCache_Dat2FrameNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int frame_id,
-    struct RSCache_Dat2Framemap* framemap);
-
 /** Decode with an explicit codec version (RSCACHE_CODEC_FRAME_V1 / V2). */
 struct RSCache_Dat2Frame*
 RSCache_Dat2FrameNewDecodeCodec(

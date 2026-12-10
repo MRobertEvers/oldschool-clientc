@@ -310,11 +310,6 @@ RSCache_ModelBonesNewDecode(
 struct RSCache_Dat2Disk;
 struct RSCache_Dat2DiskArchive;
 struct RSCache_Model*
-RSCache_ModelNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int model_id);
-
-struct RSCache_Model*
 RSCache_ModelNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
     int model_id);

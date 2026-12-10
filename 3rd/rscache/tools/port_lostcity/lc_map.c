@@ -426,14 +426,15 @@ lc_export_map(
     assert(ctx);
 
     struct RSCache_MapTerrain* terrain =
-        RSCache_MapTerrainNewFromCache(ctx->src->disk, map_x, map_z);
+        RSCache_PorcelainMapTerrainNewFromCache(ctx->src->disk, map_x, map_z);
     if( !terrain )
     {
         lc_out_warn(ctx->out, "map %d_%d: terrain not in source cache", map_x, map_z);
         return 0;
     }
 
-    struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(ctx->src->disk, map_x, map_z);
+    struct RSCache_MapLocs* locs =
+        RSCache_PorcelainMapLocsNewFromCache(ctx->src->disk, map_x, map_z);
     if( !locs )
         lc_out_warn(
             ctx->out,

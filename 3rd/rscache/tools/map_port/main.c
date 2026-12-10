@@ -35,6 +35,7 @@
 #include "datatypes/dat2_config_flo.h"
 #include "datatypes/maps.h"
 #include "filelist.h"
+#include "porcelain/porcelain_map.h"
 #include "reference_table.h"
 #include "rscache_profile.h"
 #include "xtea_config.h"
@@ -1015,8 +1016,9 @@ main(int argc, char** argv)
         }
         memcpy(squares[i].xtea, key, sizeof(squares[i].xtea));
         squares[i].terrain =
-            RSCache_MapTerrainNewFromCache(cache.disk, squares[i].x, squares[i].z);
-        squares[i].locs = RSCache_MapLocsNewFromCache(cache.disk, squares[i].x, squares[i].z);
+            RSCache_PorcelainMapTerrainNewFromCache(cache.disk, squares[i].x, squares[i].z);
+        squares[i].locs =
+            RSCache_PorcelainMapLocsNewFromCache(cache.disk, squares[i].x, squares[i].z);
         if( !squares[i].terrain || !squares[i].locs )
         {
             fprintf(stderr, "map_port: failed to load square %d_%d\n", squares[i].x,

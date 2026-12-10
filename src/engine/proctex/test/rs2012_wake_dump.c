@@ -12,6 +12,7 @@
 #include "datatypes/dat2_framemap.h"
 #include "dat2disk.h"
 #include "filelist.h"
+#include "porcelain/porcelain_anim.h"
 #include "revisions/revisions.h"
 
 #include <stdio.h>
@@ -132,7 +133,7 @@ main(int argc, char** argv)
         {
             int fm_id = RSCache_Dat2FramemapIdFromFrameArchive(files->files[pos], files->file_sizes[pos]);
             if( fm_id >= 0 )
-                framemap = RSCache_Dat2FramemapNewFromCache(disk, fm_id);
+                framemap = RSCache_PorcelainDat2FramemapNewFromCache(disk, fm_id);
             if( framemap )
             {
                 fprintf(stderr, "framemap id=%d bones=%d\n", framemap->id, framemap->length);
