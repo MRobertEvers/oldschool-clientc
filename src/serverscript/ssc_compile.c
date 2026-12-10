@@ -4100,6 +4100,28 @@ finish_script(struct SSC_Compiler* compiler)
                (size_t)build->line_count * sizeof(int32_t));
     }
 
+    /* The locals' names, for the debugger's Variables view (script.dbg). */
+    if( script->int_local_count + script->string_local_count > 0 )
+    {
+        int count = script->int_local_count + script->string_local_count;
+
+        script->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(script->local_names);
+        for( i = 0; i < build->local_count; i++ )
+        {
+            const struct SSC_Local* local = &build->locals[i];
+            int at = local->is_string ? script->int_local_count + local->slot : local->slot;
+            size_t n = strlen(local->name);
+
+            if( at < 0 || at >= count || script->local_names[at] )
+                continue;
+            script->local_names[at] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(script->local_names[at]);
+            memcpy(script->local_names[at], local->name, n + 1);
+        }
+    }
+
     if( index >= compiler->script_count )
         compiler->script_count = index + 1;
     return 1;
@@ -4202,6 +4224,27 @@ alias_script(struct SSC_Compiler* compiler, int src_index, const char* name, int
     {
         dst->line_pcs = NULL;
         dst->line_numbers = NULL;
+    }
+
+    dst->local_names = NULL;
+    if( src->local_names )
+    {
+        int count = src->int_local_count + src->string_local_count;
+
+        dst->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(dst->local_names);
+        for( i = 0; i < count; i++ )
+        {
+            size_t n;
+
+            if( !src->local_names[i] )
+                continue;
+            n = strlen(src->local_names[i]);
+            dst->local_names[i] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(dst->local_names[i]);
+            memcpy(dst->local_names[i], src->local_names[i], n + 1);
+        }
     }
 
     if( index >= compiler->script_count )
@@ -4731,6 +4774,36 @@ SSC_Write(
     ToriMem_Free(ToriMem_Compiler(), buffer);
     fclose(dat);
     fclose(idx);
+
+    /* The debugger's sidecar: local names, which the LostCity format has no
+     * room for. */
+    snprintf(path, sizeof(path), "%s/script.dbg", dir);
+    dat = fopen(path, "wb");
+    if( !dat )
+    {
+        if( diag )
+            snprintf(diag->message, sizeof(diag->message), "cannot write %.242s", path);
+        return 0;
+    }
+    fputs("torirs-script-dbg 1\n", dat);
+    for( i = 0; i < compiler->script_count; i++ )
+    {
+        const struct SSVM_Script* script = &compiler->scripts[i];
+        size_t needed;
+        char* text;
+
+        if( !script->op_count || !script->local_names )
+            continue;
+        needed = SSVM_ScriptLocalNamesFormat(script, NULL, 0);
+        if( needed == 0 )
+            continue;
+        text = (char*)ToriMem_Alloc(ToriMem_Compiler(), needed + 1);
+        assert(text);
+        SSVM_ScriptLocalNamesFormat(script, text, needed + 1);
+        fprintf(dat, "%d\t%s\n", i, text);
+        ToriMem_Free(ToriMem_Compiler(), text);
+    }
+    fclose(dat);
     return 1;
 }
 

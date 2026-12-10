@@ -1111,6 +1111,69 @@ pause_world(struct ToriRSServerDebug* dbg)
 /* Variables                                                           */
 /* ------------------------------------------------------------------ */
 
+/** A local's label: `$name` from script.dbg, else `$i3` / `$s0`. */
+static void
+local_label(
+    const struct SSVM_Script* script,
+    int is_string,
+    int slot,
+    char* out,
+    size_t cap)
+{
+    const char* name = SSVM_ScriptLocalName(script, is_string, slot);
+
+    if( name && name[0] )
+        snprintf(out, cap, "$%s", name);
+    else
+        snprintf(out, cap, "$%c%d", is_string ? 's' : 'i', slot);
+}
+
+/**
+ * The slot a label names in `script`: `$name` (from script.dbg) or the
+ * positional `$i3` / `$s0`, which always work. Sets `*is_string`. -1 when
+ * nothing matches.
+ */
+static int
+local_slot(
+    const struct SSVM_Script* script,
+    const char* label,
+    int* is_string)
+{
+    int index;
+    char tail;
+
+    if( label[0] != '$' )
+        return -1;
+    for( int kind = 0; kind < 2; kind++ )
+    {
+        int count = kind ? script->string_local_count : script->int_local_count;
+
+        for( int i = 0; i < count; i++ )
+        {
+            const char* name = SSVM_ScriptLocalName(script, kind, i);
+
+            if( name && strcmp(name, label + 1) == 0 )
+            {
+                *is_string = kind;
+                return i;
+            }
+        }
+    }
+    if( sscanf(label, "$i%d%c", &index, &tail) == 1 && index >= 0 &&
+        index < script->int_local_count )
+    {
+        *is_string = 0;
+        return index;
+    }
+    if( sscanf(label, "$s%d%c", &index, &tail) == 1 && index >= 0 &&
+        index < script->string_local_count )
+    {
+        *is_string = 1;
+        return index;
+    }
+    return -1;
+}
+
 static void
 var_int(
     struct ToriRSServerDJsonOut* m,
@@ -1282,14 +1345,16 @@ list_variables(
         if( frame > s->fp )
             return;
         state_frame(s, frame, &script, &pc, &ints, &strs);
+        /* Arguments are the first slots of each kind; they are named like
+         * any other local and listed first. */
         for( int i = 0; i < script->int_local_count; i++ )
         {
-            snprintf(name, sizeof(name), i < script->int_arg_count ? "$i%d (arg)" : "$i%d", i);
+            local_label(script, 0, i, name, sizeof(name));
             var_int(m, name, ints[i], 0);
         }
         for( int i = 0; i < script->string_local_count; i++ )
         {
-            snprintf(name, sizeof(name), i < script->string_arg_count ? "$s%d (arg)" : "$s%d", i);
+            local_label(script, 1, i, name, sizeof(name));
             var_string(m, name, strs[i]);
         }
         return;
@@ -1574,27 +1639,27 @@ set_variable(
         if( frame > s->fp )
             return "no such frame";
         state_frame(s, frame, &script, &pc, &ints, &strs);
-        if( sscanf(name, "$i%d", &index) == 1 )
         {
-            if( index < 0 || index >= script->int_local_count )
-                return "no such local";
-            if( !is_int )
-                return "an int local takes a number";
-            ints[index] = v;
-            return NULL;
-        }
-        if( sscanf(name, "$s%d", &index) == 1 )
-        {
-            char* copy;
+            int is_string = 0;
 
-            if( index < 0 || index >= script->string_local_count )
+            index = local_slot(script, name, &is_string);
+            if( index < 0 )
                 return "no such local";
-            copy = SSVM_StrPoolDup(&s->pool, unquote(value));
-            assert(copy);
-            strs[index] = copy;
+            if( !is_string )
+            {
+                if( !is_int )
+                    return "an int local takes a number";
+                ints[index] = v;
+                return NULL;
+            }
+            {
+                char* copy = SSVM_StrPoolDup(&s->pool, unquote(value));
+
+                assert(copy);
+                strs[index] = copy;
+            }
             return NULL;
         }
-        return "not a local";
     }
     case REF_STACK:
     {
@@ -1789,6 +1854,7 @@ handle_initialize(
     ToriRSServer_DJsonBoolOut(m, "supportsConfigurationDoneRequest", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsFunctionBreakpoints", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsSetVariable", 1);
+    ToriRSServer_DJsonBoolOut(m, "supportsEvaluateForHovers", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsSingleThreadExecutionRequests", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsTerminateRequest", 0);
     end_response(dbg);
@@ -2091,6 +2157,68 @@ handle_set_variable(
     end_response(dbg);
 }
 
+/**
+ * `evaluate`: a hover or a Watch expression. A local of the frame by its
+ * label (`$name`, `$i3`), or `last_int`. Nothing is executed: an
+ * expression is looked up, never run.
+ */
+static void
+handle_evaluate(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq)
+{
+    char expr[128];
+    char text[512];
+    int64_t frame_id = arg_int(dbg, "frameId", -1);
+    int slot = frame_id >= 0 ? (int)(frame_id / 64) : -1;
+    int frame = frame_id >= 0 ? (int)(frame_id % 64) : 0;
+    struct SSVM_State* s;
+    const struct SSVM_Script* script;
+    int32_t pc;
+    int32_t* ints;
+    char** strs;
+    int is_string = 0;
+    int index;
+    char* trimmed = expr;
+
+    ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "expression"), expr, sizeof(expr));
+    while( *trimmed == ' ' )
+        trimmed++;
+    for( size_t n = strlen(trimmed); n > 0 && trimmed[n - 1] == ' '; n-- )
+        trimmed[n - 1] = '\0';
+    if( slot < 0 || slot >= DBG_THREADS_MAX || dbg->threads[slot].kind != DBG_THREAD_SCRIPT )
+    {
+        simple_response(dbg, seq, "evaluate", 0, "select a halted script's frame");
+        return;
+    }
+    s = dbg->threads[slot].state;
+    if( frame > s->fp )
+    {
+        simple_response(dbg, seq, "evaluate", 0, "no such frame");
+        return;
+    }
+    state_frame(s, frame, &script, &pc, &ints, &strs);
+    if( strcmp(trimmed, "last_int") == 0 )
+        snprintf(text, sizeof(text), "%d", (int)s->last_int);
+    else
+    {
+        index = local_slot(script, trimmed, &is_string);
+        if( index < 0 )
+        {
+            simple_response(dbg, seq, "evaluate", 0, "not a local of this frame");
+            return;
+        }
+        if( is_string )
+            snprintf(text, sizeof(text), "\"%s\"", strs[index] ? strs[index] : "");
+        else
+            snprintf(text, sizeof(text), "%d", (int)ints[index]);
+    }
+    begin_response(dbg, seq, "evaluate", 1, NULL);
+    ToriRSServer_DJsonStr(&dbg->msg, "result", text);
+    ToriRSServer_DJsonNum(&dbg->msg, "variablesReference", 0);
+    end_response(dbg);
+}
+
 /** continue / next / stepIn / stepOut. */
 static void
 handle_run(
@@ -2323,6 +2451,8 @@ handle_message(
         handle_scopes(dbg, seq);
     else if( strcmp(command, "variables") == 0 )
         handle_variables(dbg, seq);
+    else if( strcmp(command, "evaluate") == 0 )
+        handle_evaluate(dbg, seq);
     else if( strcmp(command, "setVariable") == 0 )
         handle_set_variable(dbg, seq);
     else if( strcmp(command, "continue") == 0 )

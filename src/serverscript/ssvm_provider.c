@@ -306,7 +306,59 @@ SSVM_ProviderLoadDir(
 
     ToriMem_Free(ToriMem_ServerScripts(), dat);
     ToriMem_Free(ToriMem_ServerScripts(), idx);
+    if( ok )
+    {
+        char dbg_path[1024];
+        uint8_t* dbg;
+        size_t dbg_length = 0;
+
+        /* Optional: only the debugger reads it, and a pack without one
+         * (LostCity's, an older sscompile's) loads exactly as before. */
+        snprintf(dbg_path, sizeof(dbg_path), "%s/script.dbg", dir);
+        dbg = read_whole_file(dbg_path, &dbg_length);
+        if( dbg )
+        {
+            SSVM_ProviderLoadLocalNames(provider, (const char*)dbg, dbg_length);
+            ToriMem_Free(ToriMem_ServerScripts(), dbg);
+        }
+    }
     return ok;
+}
+
+int
+SSVM_ProviderLoadLocalNames(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length)
+{
+    size_t pos = 0;
+    int attached = 0;
+    static const char header[] = "torirs-script-dbg 1\n";
+
+    assert(provider);
+    assert(text);
+    if( length < sizeof(header) - 1 || memcmp(text, header, sizeof(header) - 1) != 0 )
+        return 0;
+    pos = sizeof(header) - 1;
+    while( pos < length )
+    {
+        const char* line = text + pos;
+        const char* nl = memchr(line, '\n', length - pos);
+        size_t line_length = nl ? (size_t)(nl - line) : length - pos;
+        char* end = NULL;
+        long id;
+
+        pos += line_length + 1;
+        id = strtol(line, &end, 10);
+        if( end == line || *end != '\t' || id < 0 || id >= provider->count )
+            continue;
+        if( provider->scripts[id].op_count == 0 )
+            continue;
+        end++;
+        attached += SSVM_ScriptLocalNamesParse(ToriMem_ServerScripts(), &provider->scripts[id], end,
+                                               line_length - (size_t)(end - line));
+    }
+    return attached;
 }
 
 void

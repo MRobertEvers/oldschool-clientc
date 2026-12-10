@@ -550,13 +550,26 @@ main(
     CHECK(line == 3, "at the breakpoint's line");
     ref = locals_ref(frame_id);
     CHECK(ref != 0, "the frame has locals");
-    CHECK(variable(ref, "$i0 (arg)") == 20, "the argument reads back");
-    CHECK(variable(ref, "$i1") == 40, "a local reads back");
+    CHECK(variable(ref, "$a") == 20, "the argument reads back under its source name");
+    CHECK(variable(ref, "$b") == 40, "a local reads back under its source name");
+    snprintf(args, sizeof(args), "{\"expression\":\"$b\",\"frameId\":%d,\"context\":\"hover\"}",
+             frame_id);
+    CHECK(call("evaluate", args), "evaluate a local");
+    {
+        char result[32] = "";
+
+        body_str("result", result, sizeof(result));
+        CHECK(strcmp(result, "40") == 0, "a hover shows the local's value");
+    }
 
     printf("set a local\n");
+    snprintf(args, sizeof(args), "{\"variablesReference\":%d,\"name\":\"$b\",\"value\":\"99\"}", ref);
+    CHECK(call("setVariable", args), "setVariable by name");
+    CHECK(variable(ref, "$b") == 99, "the new value reads back");
+    /* The positional label always works, named or not. */
     snprintf(args, sizeof(args), "{\"variablesReference\":%d,\"name\":\"$i1\",\"value\":\"100\"}", ref);
-    CHECK(call("setVariable", args), "setVariable");
-    CHECK(variable(ref, "$i1") == 100, "the new value reads back");
+    CHECK(call("setVariable", args), "setVariable by slot");
+    CHECK(variable(ref, "$b") == 100, "the slot is the same local");
 
     printf("a second script halts beside the first\n");
     CHECK(call("torirs/runTrigger", "{\"script\":\"[proc,dbg_outer]\"}"), "runTrigger again");
@@ -576,7 +589,7 @@ main(
     frames = top_frame(t1, name, sizeof(name), &line, &frame_id);
     CHECK(line == 4, "onto the next line");
     ref = locals_ref(frame_id);
-    CHECK(variable(ref, "$i1") == 101, "the line ran on the value the debugger wrote");
+    CHECK(variable(ref, "$b") == 101, "the line ran on the value the debugger wrote");
     frames = top_frame(t2, name, sizeof(name), &line, &frame_id);
     CHECK(frames == 2 && line == 3, "the second is still at its breakpoint");
 
@@ -588,7 +601,7 @@ main(
     CHECK(strcmp(name, "[proc,dbg_outer]") == 0, "in the caller");
     CHECK(line == 9, "on the statement after the call");
     ref = locals_ref(frame_id);
-    CHECK(variable(ref, "$i1") == 41, "the callee's answer was stored (20*2+1)");
+    CHECK(variable(ref, "$y") == 41, "the callee's answer was stored (20*2+1)");
 
     printf("a thread that runs to the end exits\n");
     snprintf(args, sizeof(args), "{\"threadId\":%d}", t1);

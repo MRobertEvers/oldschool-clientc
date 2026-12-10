@@ -463,6 +463,157 @@ SSVM_ScriptEncode(
 
 /* ------------------------------------------------------------------ */
 
+static void
+free_local_names(
+    struct ToriMem_Group* group,
+    struct SSVM_Script* script)
+{
+    int count = script->int_local_count + script->string_local_count;
+
+    if( !script->local_names )
+        return;
+    for( int i = 0; i < count; i++ )
+        ToriMem_Free(group, script->local_names[i]);
+    ToriMem_Free(group, script->local_names);
+    script->local_names = NULL;
+}
+
+/* Append `c` at `*length`, within `capacity` (one byte kept for the NUL). */
+static void
+names_put(
+    char* out,
+    size_t capacity,
+    size_t* length,
+    char c)
+{
+    if( out && *length + 1 < capacity )
+        out[*length] = c;
+    (*length)++;
+}
+
+size_t
+SSVM_ScriptLocalNamesFormat(
+    const struct SSVM_Script* script,
+    char* out,
+    size_t capacity)
+{
+    int count;
+    size_t length = 0;
+
+    assert(script);
+    count = script->int_local_count + script->string_local_count;
+    if( out && capacity )
+        out[0] = '\0';
+    if( !script->local_names || count == 0 )
+        return 0;
+    for( int i = 0; i < count; i++ )
+    {
+        const char* name = script->local_names[i] ? script->local_names[i] : "";
+
+        if( i == script->int_local_count )
+            names_put(out, capacity, &length, '\t');
+        else if( i > 0 )
+            names_put(out, capacity, &length, ',');
+        for( ; *name; name++ )
+            names_put(out, capacity, &length, *name);
+    }
+    if( script->string_local_count == 0 )
+        names_put(out, capacity, &length, '\t');
+    if( out && capacity )
+        out[length < capacity ? length : capacity - 1] = '\0';
+    return length;
+}
+
+/* Split `text[0..length)` on ',' into exactly `count` names at `names`;
+ * an empty text is zero names. 1 when the count matched. */
+static int
+names_split(
+    struct ToriMem_Group* group,
+    const char* text,
+    size_t length,
+    int count,
+    char** names)
+{
+    int index = 0;
+    size_t start = 0;
+
+    if( length == 0 )
+        return count == 0;
+    for( size_t i = 0; i <= length; i++ )
+    {
+        if( i < length && text[i] != ',' )
+            continue;
+        if( index >= count )
+            return 0;
+        if( i > start )
+        {
+            names[index] = (char*)ToriMem_Alloc(group, i - start + 1);
+            assert(names[index]);
+            memcpy(names[index], text + start, i - start);
+            names[index][i - start] = '\0';
+        }
+        index++;
+        start = i + 1;
+    }
+    return index == count;
+}
+
+int
+SSVM_ScriptLocalNamesParse(
+    struct ToriMem_Group* group,
+    struct SSVM_Script* script,
+    const char* text,
+    size_t length)
+{
+    int count;
+    const char* tab;
+    char** names;
+
+    assert(group);
+    assert(script);
+    assert(text);
+    free_local_names(group, script);
+    count = script->int_local_count + script->string_local_count;
+    tab = memchr(text, '\t', length);
+    if( !tab || memchr(tab + 1, '\t', length - (size_t)(tab + 1 - text)) )
+        return 0;
+    if( count == 0 )
+        return length == 1;
+    names = (char**)ToriMem_Calloc(group, (size_t)count, sizeof(char*));
+    assert(names);
+    if( names_split(group, text, (size_t)(tab - text), script->int_local_count, names) &&
+        names_split(group, tab + 1, length - (size_t)(tab + 1 - text), script->string_local_count,
+                    names + script->int_local_count) )
+    {
+        script->local_names = names;
+        return 1;
+    }
+    for( int i = 0; i < count; i++ )
+        ToriMem_Free(group, names[i]);
+    ToriMem_Free(group, names);
+    return 0;
+}
+
+const char*
+SSVM_ScriptLocalName(
+    const struct SSVM_Script* script,
+    int is_string,
+    int slot)
+{
+    assert(script);
+    if( !script->local_names || slot < 0 )
+        return NULL;
+    if( is_string )
+    {
+        if( slot >= script->string_local_count )
+            return NULL;
+        return script->local_names[script->int_local_count + slot];
+    }
+    if( slot >= script->int_local_count )
+        return NULL;
+    return script->local_names[slot];
+}
+
 void
 SSVM_ScriptFreeIn(
     struct ToriMem_Group* group,
@@ -495,6 +646,7 @@ SSVM_ScriptFreeIn(
 
     ToriMem_Free(group, script->line_pcs);
     ToriMem_Free(group, script->line_numbers);
+    free_local_names(group, script);
 
     memset(script, 0, sizeof(*script));
     script->lookup_key = -1;

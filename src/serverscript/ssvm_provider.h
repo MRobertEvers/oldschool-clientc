@@ -64,7 +64,23 @@ struct SSVM_Provider
     int32_t duplicate_keys;
 };
 
-/** Loads `<dir>/script.dat` and `<dir>/script.idx`. */
+/**
+ * Attach local names from a `script.dbg` sidecar's text:
+ *
+ *     torirs-script-dbg 1
+ *     <id>\t<int names, comma-separated>\t<string names, comma-separated>
+ *
+ * A line for a script the provider does not hold, or whose name counts do not
+ * match its local counts, is skipped. Returns the number of scripts named.
+ */
+int
+SSVM_ProviderLoadLocalNames(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length);
+
+/** Loads `<dir>/script.dat` and `<dir>/script.idx`, and `<dir>/script.dbg`
+ *  (local names, for the debugger) when there is one. */
 int
 SSVM_ProviderLoadDir(
     struct SSVM_Provider* provider,
