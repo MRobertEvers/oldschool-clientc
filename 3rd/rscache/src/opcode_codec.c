@@ -435,11 +435,14 @@ WRAP_BOUND(
 /*
  * seq keeps the whole-record path rather than taking a `decode_op`.
  *
- * It has *three* decoders — `decode_sequence_v1/v2/v3`, selected by codec version
- * — so a per-opcode split is three splits, and the opcode numbering differs
- * between them. Nothing needs to subclass seq: the server pack carries npc, loc
- * and obj. This is a deferral, not a structural limit like `enum`'s; if a
- * server-side seq ever needs fields, the split is still available.
+ * Its layouts are canonical forms (src/forms/seq/, seq_osrs_v1..v3 and
+ * seq_rs2_v1..v2) and `RSCache_Dat2ConfigSequenceDecodeProfile` runs the one the
+ * profile's revision names through the opcode-stream driver. A `decode_op` here
+ * would have to pick that form per call from `flags`, which this interface
+ * carries and forms refuse; a server-side seq that ever needs fields delegates
+ * with `RSCache_OpStreamDecodeOp(form, ...)` on the form it already holds. The
+ * dat1 row below does take `decode_op`: dat1 has one layout (seq_jag_v1), and
+ * `RSCache_Dat1ConfigSeqDecodeOp` is that form's per-opcode entry.
  */
 WRAP_INIT_ZERO(
     seq,

@@ -10,34 +10,41 @@
  * calls, as designated initialisers, e.g.
  *     #define RSCACHE_SEQ_SLOTS_OSRS239 { .decode_x = x_v3_decode, ... }
  * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
- * `{ 0 }` means "not migrated yet": every member NULL.
+ * Every value below is what RSCache_Dat2ConfigSequenceCodecVersion /
+ * RSCache_Dat2ConfigBasCodecVersion selected for that revision's profile before
+ * the forms migration (incl. the profile pins); test_seq_forms checks each one
+ * against a verbatim copy of that derivation. That includes the answers for
+ * records a revision does not have: a dat1 profile handed to the dat2 sequence
+ * entry points decoded seq_osrs_v3, and every non-727 profile handed to the bas
+ * entry points decoded bas_rs2_v1, so those are stated too rather than left
+ * NULL (which would change what those calls do).
  */
 
 #include "../../forms/seq/seq_slots.h"
 
-#define RSCACHE_SEQ_SLOTS_LC225 { 0 }
-#define RSCACHE_SEQ_SLOTS_LC245_2 { 0 }
-#define RSCACHE_SEQ_SLOTS_LC254 { 0 }
-#define RSCACHE_SEQ_SLOTS_LC289 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS184_KRONOS { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS230 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS231 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS232 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS233 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS234 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS235 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS236 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS237 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS238 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS239 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS241 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS242 { 0 }
-#define RSCACHE_SEQ_SLOTS_OSRS243 { 0 }
-#define RSCACHE_SEQ_SLOTS_RS530 { 0 }
-#define RSCACHE_SEQ_SLOTS_RS558 { 0 }
-#define RSCACHE_SEQ_SLOTS_RS634 { 0 }
-#define RSCACHE_SEQ_SLOTS_RS634_VOID { 0 }
-#define RSCACHE_SEQ_SLOTS_RS643 { 0 }
-#define RSCACHE_SEQ_SLOTS_RS727 { 0 }
+#define RSCACHE_SEQ_SLOTS_LC225 { .seq = &seq_osrs_v3, .seq_jag = &seq_jag_v1, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_LC245_2 { .seq = &seq_osrs_v3, .seq_jag = &seq_jag_v1, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_LC254 { .seq = &seq_osrs_v3, .seq_jag = &seq_jag_v1, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_LC289 { .seq = &seq_osrs_v3, .seq_jag = &seq_jag_v1, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS184_KRONOS { .seq = &seq_osrs_v1, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS230 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS231 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS232 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS233 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS234 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS235 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS236 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS237 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS238 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS239 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS241 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS242 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS243 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS530 { .seq = &seq_rs2_v1, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS558 { .seq = &seq_rs2_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS634 { .seq = &seq_rs2_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS634_VOID { .seq = &seq_rs2_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS643 { .seq = &seq_rs2_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_RS727 { .seq = &seq_rs2_v2, .seq_jag = NULL, .bas = &bas_rs2_v2 }
 
 #endif

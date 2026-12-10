@@ -145,7 +145,14 @@ struct RSCache_Dat2ConfigSequence
 void
 RSCache_Dat2ConfigSequenceSetDefaults(struct RSCache_Dat2ConfigSequence* sequence);
 
-/** Which sequence codec this cache needs. */
+/**
+ * Which sequence codec this cache needs: the codec id of the form its revision
+ * names (`cache->rev->seq.seq`), or, for a profile with no revision, the
+ * legacy derivation from game/archive revision and `cache.codec[]` pins.
+ *
+ * Kept for callers that reason in codec ids (tools/cachepack, tests). The
+ * library itself no longer branches on it: decode and encode run the form.
+ */
 int
 RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache);
 
@@ -180,7 +187,8 @@ RSCache_Dat2ConfigSequenceEncode(
     uint32_t out_capacity);
 
 /** As RSCache_Dat2ConfigSequenceEncode, for callers that already know the codec
- *  version (RSCACHE_CODEC_SEQUENCE_V1..V3 or RS2_530). */
+ *  version (RSCACHE_CODEC_SEQUENCE_*): a lookup of that id's form. Any other
+ *  value is a contract violation (asserts). */
 uint32_t
 RSCache_Dat2ConfigSequenceEncodeCodec(
     const struct RSCache_Dat2ConfigSequence* def,
@@ -205,53 +213,6 @@ RSCache_Dat2ConfigSequenceNewDecodeProfile(
     const struct RSCache* cache,
     char* data,
     int data_size);
-
-struct RSCache_Dat1ConfigSequence
-{
-    // frameCount: number = 0;
-    // frames: Int16Array | null = null;
-    // iframes: Int16Array | null = null;
-    // delay: Int16Array | null = null;
-    // loops: number = -1;
-    // walkmerge: Int32Array | null = null;
-    // stretches: boolean = false;
-    // priority: number = 5;
-    // replaceheldleft: number = -1;
-    // replaceheldright: number = -1;
-    // maxloops: number = 99;
-    // preanim_move: number = -1;
-    // postanim_move: number = -1;
-    // duplicatebehavior: number = -1;
-
-    int frame_count;
-    int* frames;
-    int* iframes;
-    int* delay;
-    int loops;
-    int* walkmerge;
-    bool stretches;
-    int priority;
-    int replaceheldleft;
-    int replaceheldright;
-    int maxloops;
-    int preanim_move;
-    int postanim_move;
-    int duplicate_behavior;
-};
-
-struct RSCache_Dat1ConfigSequence*
-RSCache_Dat1ConfigSequenceNewDecode(
-    char* buffer,
-    int buffer_size);
-
-int
-RSCache_Dat1ConfigSequenceDecodeInplace(
-    struct RSCache_Dat1ConfigSequence* sequence,
-    char* buffer,
-    int buffer_size);
-
-void
-RSCache_Dat1ConfigSequenceFree(struct RSCache_Dat1ConfigSequence* seq);
 
 void
 RSCache_Dat2ConfigSequenceFree(struct RSCache_Dat2ConfigSequence* sequence);

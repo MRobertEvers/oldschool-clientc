@@ -11,16 +11,28 @@
  * src/forms/seq/ directory and src/revisions/slots/slots_seq.h. See
  * src/forms/README.md.
  *
- * Members are function pointers to forms (or small const descriptors), never
- * flags or version numbers for a codec to branch on. A revision with no form
- * for a member leaves it NULL (the `{ 0 }` initialiser does that).
+ * A member is typed by the RECORD its form decodes, so a public entry point
+ * can never hand a form the wrong struct. Every revision states every member
+ * (src/revisions/slots/slots_seq.h), including for records it does not have
+ * (a dat1 cache's dat2 sequence, OldSchool bas): those name the form the dat2
+ * entry points always decoded such a profile with, so stating them changes no
+ * call. A public entry point uses its legacy-profile bridge ONLY when
+ * `cache->rev` is NULL.
  */
+
+#include "seq_forms.h"
 
 struct RSCache_SeqSlots
 {
-    /** Placeholder so the struct is not empty before the first seq form
-     *  lands. Delete it in the same change that adds the first real member. */
-    int _unmigrated;
+    /** Sequence records of a dat2 cache: `struct RSCache_Dat2ConfigSequence`
+     *  (seq_osrs_v1..v3, seq_rs2_v1..v2). */
+    const struct RSCache_OpForm* seq;
+    /** Entries of a dat1 "seq.dat": `struct RSCache_Dat1ConfigSeq`
+     *  (seq_jag_v1). NULL on dat2 revisions: no dat2 entry point reads
+     *  it, and the dat1 entry points take no profile (dat1 has one layout). */
+    const struct RSCache_OpForm* seq_jag;
+    /** BAS records: `struct RSCache_Dat2ConfigBas` (bas_rs2_v1..v2). */
+    const struct RSCache_OpForm* bas;
 };
 
 #endif
