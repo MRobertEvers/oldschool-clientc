@@ -3264,6 +3264,18 @@ parse_header(
     trigger = SSVM_TriggerFromName(trigger_name);
     if( trigger < 0 )
         return fail(compiler, "unknown trigger '%s'", trigger_name);
+    /* Two triggers this engine no longer fires. Each ran inside another
+     * script's command -- an IF_OPENSUB, a `damage` -- where the script
+     * debugger could not stop in it, and each is content's own call now. A
+     * script written against either would compile and never run. */
+    if( trigger == SS_TRIGGER_IF_OPEN )
+        return fail(compiler,
+                    "[if_open] is not fired: arm an interface in a proc and call it "
+                    "from [proc,if_opened] (player/if_opened.rs2), which its openers call");
+    if( trigger == SS_TRIGGER_PLAYERDEATH )
+        return fail(compiler,
+                    "[playerdeath] is not fired: a fatal hit queues [queue,player_death] "
+                    "(player/damage.rs2), whose head is the place for a death check");
 
     snprintf(out_name, name_capacity, "[%.32s,%.90s]", trigger_name, subject);
 

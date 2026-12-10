@@ -2265,6 +2265,7 @@ ToriRSServer_GameframeCarryMounts(
             TORIRSSERVER_COM_CHILD(uid),
             carried[i].interface_id,
             carried[i].type);
+        ToriRSServer_ScriptsEngineMounted(player, carried[i].interface_id);
     }
 }
 
@@ -2291,8 +2292,9 @@ send_varp_value(
  * desktop session re-sends either) -- whether or not it changed, which the
  * mark-on-change path would never do.
  *
- * Then `[if_open,<root>]`, which is where content arms the side stones every
- * switch arms (player/scripts/gameframe_stones.rs2).
+ * Then content hears the root went up (`[proc,if_opened]`, on the player's
+ * engine queue), which is where it arms the side stones every switch arms
+ * (player/scripts/gameframe_stones.rs2).
  */
 static void
 gameframe_root_opened(
@@ -2314,8 +2316,8 @@ gameframe_root_opened(
         if( varp >= 0 )
             send_varp_value(player, varp);
     }
-    if( srv && srv->scripts )
-        ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_IF_OPEN, group, -1, -1);
+    (void)srv;
+    ToriRSServer_ScriptsEngineMounted(player, group);
 }
 
 void
@@ -2385,6 +2387,7 @@ ToriRSServer_GameframeOpentop(
                 frame->values[i].key & 0xffff,
                 frame->values[i].value,
                 1);
+            ToriRSServer_ScriptsEngineMounted(player, frame->values[i].value);
             if( ids && frame->values[i].value == ids->iface_hpbar_hud )
                 hud_in_frame = 1;
         }
@@ -2507,6 +2510,7 @@ switch_top_open_after(
         if( gameframe_mount_index(&player->interfaces, uid) >= 0 )
             continue;
         ToriRSServer_SendIfOpensub(player, group, child, frame->values[i].value, 1);
+        ToriRSServer_ScriptsEngineMounted(player, frame->values[i].value);
     }
 }
 
@@ -2576,19 +2580,24 @@ ToriRSServer_GameframeSwitchTop(
         /* The orbs, opened again in the slot they were just moved to: every
          * recorded switch does, and always straight after xp_drops' move, the
          * one that follows their own (index 4339 [5]; 4398 [36], [44], [73]).
-         * It is what runs their onload against the new root. Their [if_open]
-         * re-synchronises the regen timers. */
+         * It is what runs their onload against the new root. Their arming
+         * (`[proc,if_opened]`) re-synchronises the regen timers. */
         if( strcmp(k_switch_top_roles[i], "xp_drops") == 0 )
         {
             int const orbs_slot = switch_top_slot(new_name, "orbs");
             int const at = orbs_slot > 0 ? gameframe_mount_index(&player->interfaces, orbs_slot) : -1;
 
             if( at >= 0 )
+            {
+                int const orbs = player->interfaces.mounts[at].interface_id;
+
                 ToriRSServer_SendIfOpensub(player,
                                            TORIRSSERVER_COM_GROUP(orbs_slot),
                                            TORIRSSERVER_COM_CHILD(orbs_slot),
-                                           player->interfaces.mounts[at].interface_id,
+                                           orbs,
                                            player->interfaces.mounts[at].type);
+                ToriRSServer_ScriptsEngineMounted(player, orbs);
+            }
         }
     }
 
@@ -2641,11 +2650,13 @@ ToriRSServer_SendIfOpensub(
      * box -- and the reference's containsModalInterface does not count it:
      * the player keeps acting, and walking does not close it. */
     ToriRSServer_NoteModalMount(srv, uid, type == 1 ? 0 : group);
-    /* OpenRune's onIfOpen: nested fills (e.g. side_journal → tab body) run
-     * here so their IF_OPENSUB is encoded immediately after the parent's on
-     * the wire. Subject is the interface id, same shape as IF_CLOSE. */
-    if( group > 0 && srv && srv->scripts )
-        ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_IF_OPEN, group, -1, -1);
+    /* No script runs from here. What an interface needs once it is up --
+     * events armed, an inventory transmitted, a nested body opened -- is
+     * content's `[proc,if_opened]`: called by the script that opened it, right
+     * after its `if_opensub`, or queued for the player
+     * (`ToriRSServer_ScriptsEngineMounted`) when the engine mounted it on its
+     * own. It was an `[if_open]` trigger run inside whichever script's command
+     * reached here, where the script debugger could not stop in it. */
 }
 
 /*

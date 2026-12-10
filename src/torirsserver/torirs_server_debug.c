@@ -4084,7 +4084,18 @@ ToriRSServer_DebugDeliverHits(struct ToriRSServer* srv)
                 continue;
             }
             ToriRSServer_WorldSetActive(srv, victim);
-            ToriRSServer_CombatHitPlayerFrom(srv, hit.type, hit.amount, dealer ? dealer->pid : -1);
+            {
+                /* The hit lands now, but what it means (the logout delay, the
+                 * sound, the death) is content's `~player_damage_landed`,
+                 * which the script that dealt it ran when nothing had landed.
+                 * The player's own turn runs it again for the hit as dealt. */
+                int32_t landed[3] = { hit.type, hit.amount, victim->hitpoints };
+
+                ToriRSServer_CombatHitPlayerFrom(srv, hit.type, hit.amount,
+                                                 dealer ? dealer->pid : -1);
+                ToriRSServer_ScriptsQueueEngineProc(srv, victim, "[proc,player_damage_landed]",
+                                                    landed, 3);
+            }
         }
         else
         {

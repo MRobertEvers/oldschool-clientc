@@ -1017,7 +1017,13 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     "VESSEL_CARGO": (11104, 1, 0, 2, 0),
     # Transfer slot contents between a rider and the captain cargo, safely bounded.
     "VESSEL_CARGO_TRANSFER": (11105, 5, 0, 1, 0),
-    "VESSEL_FURNISH": (11106, 1, 0, 1, 0),
+    # vessel_furnish(int $handle)(int $status, int $config, int $slot, coord $base, coord $src)
+    #
+    # The engine half of furnishing a spawned hull: the owned-boat slot, the
+    # deck terrain, the instance. $status 0 is refused; otherwise content's
+    # half runs next, [proc,sailing_deck_furnished] with these five (through
+    # ~sailing_furnish). It ran those procs itself, inside this command.
+    "VESSEL_FURNISH": (11106, 1, 0, 5, 0),
     "VESSEL_INFO": (11107, 1, 0, 2, 0),
     "VESSEL_GETFACILITY": (11108, 2, 0, 1, 0),
     # Set/read native hull stats; value -1 is a query.
@@ -1620,6 +1626,15 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # none per log tended -- RSProx index 4405 [166..255], eight logs, no
     # loc_add_change). A tile with no timed loc is a contract violation.
     "LOC_SETLIFETIME": (11376, 3, 0, 0, 0),
+
+    # vessel_restore_owned(int $handle)(boolean)
+    #
+    # A reconstructed owned hull takes back what its owner's save holds: HP,
+    # name, anchor, the motes and each facility's resources. True when the save
+    # held this hull -- the facilities then need their appearances redrawn
+    # (~sailing_facilities_restore), which content does; the engine used to run
+    # that proc from in here.
+    "VESSEL_RESTORE_OWNED": (11377, 1, 0, 1, 0),
 
     # npc_routeapproach(coord $coord)
     #
@@ -2792,6 +2807,16 @@ def main() -> int:
     # already be selected (with the same alternate context for the dot form).
     pointers["INVOTHER_TRANSMIT"] = (1 << POINTER_BITS["active_player"],
                                       1 << POINTER_BITS["active_player2"])
+    # The reference asks for the PROTECTED player. This engine asks only for
+    # the player: content's hit funnel (player/damage.rs2 `~player_damage`)
+    # re-arms the combat logout hold on every hit, and an npc's own script --
+    # a soft timer, an ai trigger that found its target with a hunt -- deals
+    # hits with a borrowed player, as it may `damage`, `stat_sub` and `queue`.
+    # The hold suspends nothing and touches no route: it is a number on the
+    # player, which is all a borrowed pointer is barred from protecting.
+    # (LostCity never meets this: its npcs hit through a player queue.)
+    pointers["P_PREVENTLOGOUT"] = (1 << POINTER_BITS["active_player"],
+                                    1 << POINTER_BITS["active_player2"])
     for extra_name, extra_mask in EXTRA_POINTERS.items():
         assert extra_name in EXTRA_OPCODES, f"{extra_name} is not an extra opcode"
         assert extra_name not in pointers, f"{extra_name} already has a reference mask"

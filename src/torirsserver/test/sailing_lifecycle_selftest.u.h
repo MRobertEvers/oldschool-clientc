@@ -36,7 +36,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
     if( !boat ) goto done;
     boat->owner_uid = player->pid + 1;
     boat->cargo_slot = 1;
-    SELFTEST_CHECK(ToriRSServer_VesselBuildPlayerDeck(srv, handle), "furnish native skiff");
+    SELFTEST_CHECK(ToriRSServer_VesselFurnish(srv, handle), "furnish native skiff");
     ToriRSServer_WorldTeleport(srv, 0, 3059, 2979);
     SELFTEST_CHECK(ToriRSServer_VesselRecover(srv, handle, 0, 3070, 2987),
                    "retrieve at the real Pandemonium gangplank");
@@ -338,7 +338,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
         {
             owned->owner_uid = owner->pid + 1;
             owned->cargo_slot = 1;
-            SELFTEST_CHECK(ToriRSServer_VesselBuildPlayerDeck(srv, owned_handle), "furnish disconnect raft");
+            SELFTEST_CHECK(ToriRSServer_VesselFurnish(srv, owned_handle), "furnish disconnect raft");
             owner->sailing.shore_x = 3059;
             owner->sailing.shore_z = 2979;
             SELFTEST_CHECK(ToriRSServer_VesselBoardPlayer(srv, owner, owned), "board before disconnect");
@@ -538,7 +538,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
             {
                 friend_boat->owner_uid = skipper->pid + 1;
                 friend_boat->cargo_slot = 1;
-                SELFTEST_CHECK(ToriRSServer_VesselBuildPlayerDeck(srv, friend_handle),
+                SELFTEST_CHECK(ToriRSServer_VesselFurnish(srv, friend_handle),
                                "furnish the captain's skiff");
                 ToriRSServer_WorldTeleport(srv, 0, 3059, 2979);
                 SELFTEST_CHECK(ToriRSServer_VesselRecover(srv, friend_handle, 0, 3070, 2987),

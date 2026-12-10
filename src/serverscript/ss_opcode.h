@@ -660,10 +660,11 @@
 #define SS_OP_NPC_FREEZE_IMMUNE 11374
 #define SS_OP_LOC_LIFETIME 11375
 #define SS_OP_LOC_SETLIFETIME 11376
+#define SS_OP_VESSEL_RESTORE_OWNED 11377
 
 /** One past the highest opcode id; the size of any opcode-indexed table. */
-#define SS_OPCODE_MAX 11377
+#define SS_OPCODE_MAX 11378
 /** Opcodes the reference actually defines (the table is sparse). */
-#define SS_OPCODE_COUNT 638
+#define SS_OPCODE_COUNT 639
 
 #endif

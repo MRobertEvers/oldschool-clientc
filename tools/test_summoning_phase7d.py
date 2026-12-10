@@ -126,7 +126,7 @@ def main() -> int:
         expect(f"entity_sync: npc type replacement={NPC}" in relog, "relog did not reconstruct the persisted pet")
         expect("You release your Clockwork cat." not in relog, "relog reconstructed pet by replaying release")
 
-        # ::die enters [playerdeath,_], so this is the ordinary death trigger,
+        # ::die queues [queue,player_death], the queue a fatal hit arms,
         # not a direct pet-state shortcut. A Clockwork cat runs off instead of
         # returning an item, preserving its independent pet lifecycle.
         death = run(saves, "", 420, "summoning_clockwork_cat_die")

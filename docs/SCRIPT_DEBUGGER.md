@@ -60,19 +60,34 @@ Call Stack view, like threads in a native debugger:
 
 ### 2.1 What can be held, and what cannot
 
-A script whose answer C reads **the moment SSVM_Execute returns** cannot be
-parked:
+Every script is held at a breakpoint except one started **from inside
+another script's command**. The only one left is `[if_close]`, which
+`if_close` and every interface replace (`if_opensub`, `p_opnpc`, ...) run
+before the command returns -- as LostCity's do. A breakpoint there is
+**counted, not honoured**: the debugger prints `breakpoint 3 hit 1 time(s)
+where a script cannot be held (...)` to the Debug Console and the script runs
+on. Holding it would leave the outer
+script carrying on as if it had finished.
 
-- `ToriRSServer_ScriptsRunHookIntSv`: a proc returning a value to C;
-- the claim seam: `true` means "I handled it";
-- any script started from inside another script's command
-  (`g_script_depth > 1`).
+Everything else that used to be in that position was moved out of the
+engine, so that the script runs on its own or as part of its caller:
 
-These run with `state->dbg.unhaltable = 1`. A breakpoint in one is **counted,
-not honoured**: the debugger prints `breakpoint 3 hit in [proc,combat_defend_anim]
-(a value proc C is waiting on — not held)` to the Debug Console and the script
-runs on. Holding one would mean C carrying on with a made-up answer. That is
-the silent wrong result the project rules forbid.
+| Was | Now |
+|---|---|
+| `[proc,player_attackrange]` asked by the engine's combat walker | content's `[apnpc2,_]` decides the reach with `p_aprange`; the walker is gone |
+| `[proc,npc_check_notcombat]` / `_self` / `npc_set_attack_vars` asked before each npc swing | every `[ai_opplayer2]` opens with `~npc_swing_check` (LostCity npc_combat.rs2:63) |
+| `[proc,interact_npc_claim]` / `interact_loc_claim` asked before every op | each clue target's own Talk-to / Search handler opens with `~trail_npc_claim` / `~trail_loc_claim` (tools/trail_claim_gates.py) |
+| `[proc,sailing_attack_target]` asked by the Attack click | the Attack's `[label,player_combat_start_ap]` asks it |
+| `[advancestat]`, `[proc,quest_progress_changed]` run inside `stat_add` / a varp write | the engine queue, next in the player's turn (LostCity's `processEngineQueue`) |
+| `[proc,combat_player_hit_received]` and `[playerdeath]` inside `damage` | `~player_damage` / `~player_overhit` do the hit's consequences and `queue(player_death)` (LostCity `~damage_self`) |
+| `[if_open,<iface>]` inside `if_opensub` | the opener calls `~if_opened(<iface>)`; an interface the engine mounts is reported through the engine queue |
+| `[proc,sailing_deck_built]` and the owned-boat procs inside `vessel_furnish` | `~sailing_furnish` calls `vessel_furnish`, then `~sailing_deck_furnished` |
+| `[proc,inv_full_message]` inside `inv_add` | the overflow goes on the floor at the player's feet, LostCity's `InvOps` INV_ADD |
+| a message proc (`ToriRSServer_Say`) inside a command -- a bank move's "bank full", a top-level `trigger_decline`'s "Nothing interesting happens" | run when the outermost script returns, as a run of its own |
+
+No engine code reads a value back from a script any more: the procs that
+answered C (`ToriRSServer_ScriptsRunHookIntSv`) are called only by the
+selftests, and a breakpoint in a proc run that way is counted the same way.
 
 `trigger_decline` is decided after the script ends. A held trigger counts as
 "ran" (as a suspended one does today), so the dispatcher does not try the
@@ -249,7 +264,7 @@ neither side runs, so neither side can time out, walk off or lose its target.
 | `phase_npcs` / `advance_npcs` | no resume, timer, queue, combat, mode, wander or step | npc steps into a halted zone are refused (it waits at the edge) |
 | `phase_players` / `phase_player` | no resume, queue, timer, interaction, movement or combat | player steps into a halted zone are refused; an interaction whose target is halted is **held** (treated as a delay: no try, no give-up), so the op fires once the zone resumes |
 | aggression, hunting (`nearest_victim`) | — | halted players are not candidates |
-| fights (`npc_run_mode`, `CombatPlayerApproach`, `CombatPlayerTick`, `CombatNpcTick`, npc-vs-npc) | — | a fight whose target is halted is **suspended**: no approach and no swing, and the target is kept, so it carries on when the zone resumes |
+| fights (`npc_run_mode`, the Attack interaction, `CombatPlayerTick`, `CombatNpcTick`, npc-vs-npc) | — | a fight whose target is halted is **suspended**: no approach and no swing, and the target is kept, so it carries on when the zone resumes |
 | script searches (`npc_huntall`, `npc_hunt`, `npc_findcat`, `npc_findallzone`, `npc_findall`, `npc_findnext`, `npc_find`, `npc_finduid`, `huntall`, `huntnext`, `p_finduid`, `loc_find`, `loc_findallzone`, `obj_find`) | — | halted entities, locs and piles are not found |
 | hits (`ToriRSServer_CombatHitNpc`, `..HitPlayerFrom`: a swing in flight, poison, `npc_damage`, `damage`) | — | a hit aimed into a halted zone **waits**, and lands on the first tick its target resumes; one whose target died elsewhere or logged out is dropped |
 | ground objs, loc reverts, delayed objs | a pile neither turns public nor despawns; a stump stays a stump; an arrow stays in the air | — |
@@ -440,8 +455,8 @@ Tests:
 
 Known limits:
 
-- a script run from inside another's command, or a value proc C waits on,
-  cannot be held (§2.1); a breakpoint there is counted in the Debug Console;
+- `[if_close]`, run inside the command that closed the interface, cannot be
+  held (§2.1); a breakpoint there is counted in the Debug Console;
 - the Debug- rows are offered for the first three entities under the
   cursor, and in-game breaks are at most 32;
 - a client's halted-zone view covers 13 x 13 zones around the player.

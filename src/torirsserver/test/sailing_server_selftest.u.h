@@ -405,15 +405,12 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                 ToriRSServer_WorldNpcFree(srv, goblin);
             }
 
-            /* The RANGED half: a weapon that out-ranges melee counts as
-             * REACHED from the projected tile (ToriRSServer_CombatAtRangeReady)
-             * so the OP dispatch — where content's combat loop swings — runs
-             * with no walk to adjacency, which a rider cannot perform across
-             * the gunwale. The engine has no attack clock, so with no script
-             * pack loaded here nothing engages; what the engine owns and this
-             * pins is the reach verdict and the dispatch-without-a-step. Four
-             * tiles off the hull is out of melee reach and inside the
-             * crossbow's five. */
+            /* The RANGED half: whether a weapon out-ranges melee is
+             * content's question ([apnpc2,_] sets p_aprange from the weapon),
+             * not the engine's, so with no script pack loaded here what the
+             * engine owns and this pins is the dispatch-without-a-step from the
+             * projected tile. Four tiles off the hull is out of melee reach and
+             * inside the crossbow's five. */
             {
                 int xbow =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "phoenix_crossbow");
@@ -431,8 +428,6 @@ selftest_sailing(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 
                     player->godmode = 1;
                     player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id = xbow;
-                    SELFTEST_CHECK(ToriRSServer_CombatAtRangeReady(srv, far_goblin),
-                                   "the crossbow is at-range ready across the gunwale");
                     ToriRSServer_WorldInteractionSet(srv, TORIRSSERVER_INTERACT_NPC, 2, far_goblin,
                                                   npc->type, npc->x, npc->z, npc->level,
                                                   info->size, info->size);

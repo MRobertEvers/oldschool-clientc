@@ -649,9 +649,7 @@ unequip_slot(
 /* Movement                                                            */
 /* ------------------------------------------------------------------ */
 
-/* Drop whatever route the player was walking. Exported because arriving at a
- * combat target ends the walk, and that decision is combat's
- * (`ToriRSServer_CombatPlayerApproach`), not this file's. */
+/* Drop whatever route the player was walking. */
 void
 ToriRSServer_WorldStepsClear(struct ToriRSServerPlayer* player)
 {
@@ -2432,20 +2430,6 @@ interaction_try(
     reached = ToriRSServer_SceneReached(
         ToriRSServer_PlayerReachLevel(srv, player, target_x, target_z), reach_x, reach_z,
         target_x, target_z, &approach);
-    /* The claimed Attack fires from WEAPON RANGE: within range of the reach
-     * position with LoS, the interaction counts as REACHED and the ordinary
-     * OP dispatch below runs content's combat loop ([opnpc2,_] swings and
-     * re-arms itself with p_opnpc). This — not an engine engage — is what
-     * makes a bow shoot from the deck: the engine has no attack clock of
-     * its own, so engage-and-clear produced a fight that never swung.
-     * Content's ap rung above still has first claim at range. */
-    if( !reached && interaction->kind == TORIRSSERVER_INTERACT_NPC &&
-        interaction->use_on == 0 && interaction->spell == 0 && interaction->op >= 1 &&
-        interaction->op <= 5 &&
-        ToriRSServer_WorldEngineClaimedVerb(
-            SS_TRIGGER_OPNPC1 + (interaction->op - 1), interaction->target_id) &&
-        ToriRSServer_CombatAtRangeReady(srv, interaction->npc_slot) )
-        reached = 1;
     /* Ground obj EXACT: standing on the tile. Retry 1x1 adjacent only when
      * we have finished trying to walk (no step this tick, no waypoints left)
      * — and never mutate `approach` itself: the re-route below must keep
@@ -2610,40 +2594,10 @@ interaction_try(
             return 1;
         }
 
-        /*
-         * Content's first refusal on the interaction, before any trigger.
-         *
-         * There is no way to write "ask me about every npc first" as a trigger
-         * — a name binding is exclusive and `[opnpc1,_]` shadows every specific
-         * handler in the game. Treasure Trails needs it (a cryptic clue can
-         * point at any of 218 npcs, 139 of which already own an `[opnpc1,…]`),
-         * and so will the Slayer and achievement-diary task hooks.
-         *
-         * Optional by construction: a tree that defines neither proc pays one
-         * failed name lookup and behaves exactly as it did. See
-         * `ToriRSServer_ScriptsRunClaim`.
-         */
-        {
-            int32_t claimed = 0;
-            int32_t claim_args[2] = { (int32_t)target_id, (int32_t)op_num };
-
-            if( kind == TORIRSSERVER_INTERACT_NPC &&
-                ToriRSServer_ScriptsRunClaim(srv, "[proc,interact_npc_claim]", slot, -1,
-                                          claim_args, 2, &claimed) &&
-                claimed )
-                return 1;
-            if( kind == TORIRSSERVER_INTERACT_LOC )
-            {
-                claim_args[0] = (int32_t)target_id;
-                if( ToriRSServer_ScriptsRunClaim(
-                        srv, "[proc,interact_loc_claim]", -1,
-                        find_interaction_loc(loc_x, loc_z, loc_level, target_id), claim_args, 2,
-                        &claimed) &&
-                    claimed )
-                    return 1;
-            }
-        }
-
+        /* No claim is asked before the trigger: a Treasure Trails target's
+         * own handler opens with the clue check (tools/trail_claim_gates.py),
+         * so the clue's dialogue is that handler's run, not a script started
+         * here ahead of it. */
         switch( kind )
         {
         case TORIRSSERVER_INTERACT_NPC:
@@ -5157,6 +5111,19 @@ ToriRSServer_WorldNpcOwner(
 }
 
 int
+ToriRSServer_WorldNpcFindable(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerNpc* npc,
+    const struct ToriRSServerPlayer* player)
+{
+    assert(npc);
+    /* null-sentinel: no player is a world-side search, which sees public npcs */
+    if( !player )
+        return npc->owner_gen == 0;
+    return ToriRSServer_WorldNpcVisibleTo(srv, npc, player);
+}
+
+int
 ToriRSServer_WorldNpcVisibleTo(
     struct ToriRSServer* srv,
     const struct ToriRSServerNpc* npc,
@@ -6188,34 +6155,11 @@ npc_run_mode(
          * and for the same reason. Continuous combat does not use this path:
          * combat_npc_tick fires AI_OPPLAYER2 on the attack clock instead. */
         npc->mode = TORIRSSERVER_NPCMODE_NONE;
-        /* `opplayer2` is a SWING, whoever set the mode (npc_retaliate's
-         * npc_setmode(opplayer2) is the common one), so it answers to the same
-         * single-way rule as combat_npc_tick's clock-owned swing: LostCity
-         * `[ai_opplayer2,_] gosub(npc_default_attack)` gives the player up
-         * with npc_setmode(null) when a DIFFERENT npc hit him in the last
-         * eight ticks, and otherwise stamps %lastcombat / %aggressive_npc
-         * through [proc,npc_set_attack_vars] (LostCity_Content2
-         * skill_combat/scripts/npc/npc_combat.rs2:1-4, 40-55, 338-352).
-         * This path used to fire the trigger and stamp nothing, so the first
-         * swing of a retaliating npc left the player unclaimed and a second
-         * monster free to engage him (seam22 passive_cheat_rows_regressed:
-         * combat_trace read claim=-1/0 after the prison-door suit's first
-         * swing). The rule is content's now (ToriRSServer_CombatNpcSwingSingles). */
-        if( op == 1 )
-        {
-            enum ToriRSServerSinglesSwing singles =
-                ToriRSServer_CombatNpcSwingSingles(srv, player, slot);
-
-            if( singles == TORIRSSERVER_SINGLES_GIVE_UP )
-                return 1;
-            /* "Doesnt change mode! Keeps trying!": put back the mode cleared
-             * above, so it asks again next turn. */
-            if( singles == TORIRSSERVER_SINGLES_WAIT )
-            {
-                npc->mode = TORIRSSERVER_NPCMODE_OPPLAYER1 + op;
-                return 1;
-            }
-        }
+        /* `opplayer2` is a SWING, whoever set the mode, and answers to the
+         * single-way rule the handler asks itself (~npc_swing_check, the
+         * first line of every [ai_opplayer2]): another npc's fight gives the
+         * player up, another player's fight puts this mode back to ask again
+         * next turn, and a swing that goes ahead is stamped. */
         ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_OPPLAYER1 + op, npc->type, -1, slot);
         return 1;
     }
@@ -8115,19 +8059,9 @@ handle_opnpc(
     ToriRSServer_WorldClearPendingAction(srv);
 
     info = ToriRSServer_NpcInfo(npc->type);
-    /* An operated ship weapon or a following crewmate consumes the same
-     * visible Attack intent. Content decides whether that order is naval;
-     * otherwise the ordinary player combat interaction below remains intact. */
-    if( op_num>=1 && op_num<=5 && info->ops[op_num-1] &&
-        strcmp(info->ops[op_num-1],"Attack")==0 && srv->scripts_ok &&
-        ToriRSServer_VesselAtTile(srv,srv->active_player->x,srv->active_player->z) )
-    {
-        const struct SSVM_Script* hook=SSVM_ProviderGetByName(srv->scripts,"[proc,sailing_attack_target]");
-        int32_t target=(int32_t)(((uint32_t)npc->generation<<16)|(uint32_t)slot);
-        int32_t handled=0;
-        if( hook && ToriRSServer_ScriptsRunHookInt(srv,hook,&target,1,&handled) && handled )
-            return;
-    }
+    /* An Attack from a ship's deck is content's to turn into a cannon order:
+     * the Attack's ap label asks ~sailing_attack_target on the first tick,
+     * before the rider steps. */
     ToriRSServer_WorldInteractionSet(srv, TORIRSSERVER_INTERACT_NPC, op_num, slot, npc->type, npc->x,
                                   npc->z, npc->level, info->size, info->size);
     {
@@ -9645,11 +9579,17 @@ vessel_deck_fill_from(
 }
 
 
-/* Both spawn commands build exactly the same furnished deck. The absolute
- * ocean fixture must not skip the content proc that equips normal boats. */
+/* The engine half of furnishing a deck: the owned-boat slot, the template's
+ * terrain copied into the instance, the instance built, and a newly owned
+ * boat's saved-boat varbits. Fills `out` with what content's half
+ * ([proc,sailing_deck_furnished]) needs -- the facilities, the owned boat's
+ * saved parts -- which runs after this returns: from content, after
+ * `vessel_furnish` (~sailing_furnish); from the spawn cheats, as a run of its
+ * own (vessel_deck_furnished_run). It used to run those procs from in here,
+ * inside the `vessel_furnish` command. */
 static void
 vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
-                  int src_x, int src_z)
+                  int src_x, int src_z, struct ToriRSServerDeckBuilt* out)
 {
     int base_x = 0, base_z = 0;
     assert(srv);
@@ -9681,9 +9621,6 @@ vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
     ToriRSServer_MapInstanceBuild(srv->cache, vessel->instance);
     ToriRSServer_WorldMapInstanceBuilt(srv, vessel->instance);
     ToriRSServer_MapInstanceBase(vessel->instance, &base_x, &base_z);
-    int32_t args[4] = { vessel->index, vessel->config_id,
-        coord_pack_deck(base_x, base_z), coord_pack_deck(src_x, src_z) };
-    int ran = ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_deck_built]", args, 4);
     if( newly_owned && vessel->cargo_slot>0 && srv->active_player )
     {
         const char* keys[] = {"owned","type","name_1","name_2","name_3","stored_hp","stored_maxhp"};
@@ -9697,30 +9634,34 @@ vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
             if( id>=0 ) ToriRSServer_VarbitSet(srv,id,values[i]);
         }
     }
-
+    out->status = TORIRSSERVER_DECK_BUILT;
     if( newly_owned )
-    {
-        int32_t owned_args[2]={vessel->index,vessel->cargo_slot};
-        ToriRSServer_ScriptsRunProc(srv,"[proc,sailing_custom_sync_slot]",owned_args,2);
-    }
+        out->status = TORIRSSERVER_DECK_BUILT_NEW_OWNED;
     else if( vessel->cargo_slot > 0 && srv->active_player )
-    {
-        /* Furnishing a reconstructed owned hull must not overwrite its saved
-         * name, HP or selected parts with the template's defaults. */
-        int32_t owned_args[2] = { vessel->index, vessel->cargo_slot };
-        ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_facilities_load_owned]", owned_args, 2);
-        ToriRSServer_VesselRestoreOwned(srv, vessel);
-    }
+        out->status = TORIRSSERVER_DECK_BUILT_OWNED;
+    out->config = vessel->config_id;
+    out->slot = vessel->cargo_slot;
+    out->base = coord_pack_deck(base_x, base_z);
+    out->src = coord_pack_deck(src_x, src_z);
+}
 
-    if( srv->verbose )
-        fprintf(stderr, "torirsserver: sailing_deck_built ran=%d handle=%d config=%d\n",
-                ran, vessel->index, vessel->config_id);
+/* Content's half of a deck a cheat built: a run of its own, not nested. */
+static void
+vessel_deck_furnished_run(struct ToriRSServer* srv, const struct ToriRSServerVessel* vessel,
+                          const struct ToriRSServerDeckBuilt* built)
+{
+    int32_t args[6] = { vessel->index, built->status, built->config, built->slot,
+                        built->base, built->src };
+    ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_deck_furnished]", args, 6);
 }
 
 int
-ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle)
+ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle,
+                                   struct ToriRSServerDeckBuilt* out)
 {
     assert(srv);
+    assert(out);
+    memset(out, 0, sizeof(*out));
     struct ToriRSServerVessel* vessel = ToriRSServer_VesselGet(srv, handle);
     /* Raft, skiff, sloop; config 4 is Will and Anne's boat in Pandemonium,
      * the cache's sailing_boat_will_anne (temporary_boat), whose deck is the
@@ -9731,7 +9672,19 @@ ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle)
     if( !ToriRSServer_VesselCanOccupy(vessel, vessel->fine_x, vessel->fine_z, vessel->angle) )
         return 0;
     int type = vessel->config_id - 1;
-    vessel_deck_build(srv, vessel, sources[type][0], sources[type][1]);
+    vessel_deck_build(srv, vessel, sources[type][0], sources[type][1], out);
+    return 1;
+}
+
+int
+ToriRSServer_VesselFurnish(struct ToriRSServer* srv, int handle)
+{
+    struct ToriRSServerDeckBuilt built;
+
+    assert(srv);
+    if( !ToriRSServer_VesselBuildPlayerDeck(srv, handle, &built) )
+        return 0;
+    vessel_deck_furnished_run(srv, ToriRSServer_VesselGet(srv, handle), &built);
     return 1;
 }
 
@@ -11600,6 +11553,7 @@ ToriRSServer_RunCheatLadder(
          * ones are on the castle's top floor, two staircases from the spawn
          * tile, which is a long way to go to check a packet. */
         ToriRSServer_BankOpen(srv);
+        ToriRSServer_ScriptsEngineMounted(player, ToriRSServer_Ids()->iface_bankmain);
         return TORIRSSERVER_TRIGGER_RAN;
     }
 
@@ -12701,7 +12655,12 @@ ToriRSServer_RunCheatLadder(
 
         ToriRSServer_VesselDeckZones(vessel, &zones_x, &zones_z);
         ToriRSServer_MapInstanceBase(vessel->instance, &base_tile_x, &base_tile_z);
-        vessel_deck_build(srv, vessel, src_x, src_z);
+        {
+            struct ToriRSServerDeckBuilt built;
+
+            vessel_deck_build(srv, vessel, src_x, src_z, &built);
+            vessel_deck_furnished_run(srv, vessel, &built);
+        }
 
         fprintf(
             stderr,
@@ -12849,7 +12808,12 @@ ToriRSServer_RunCheatLadder(
          * template's far edge past the ship's stern. */
         ToriRSServer_VesselDeckZones(vessel, &zones_x, &zones_z);
         ToriRSServer_MapInstanceBase(vessel->instance, &base_tile_x, &base_tile_z);
-        vessel_deck_build(srv, vessel, src_x, src_z);
+        {
+            struct ToriRSServerDeckBuilt built;
+
+            vessel_deck_build(srv, vessel, src_x, src_z, &built);
+            vessel_deck_furnished_run(srv, vessel, &built);
+        }
 
         say(srv, "Vessel %d (config %d, view %d) at %d,%d; deck %d,%d.", handle,
             config_id, vessel->view_id, tile_x, tile_z, base_tile_x, base_tile_z);
@@ -16795,6 +16759,13 @@ world_seat_player(
     player->world = srv;
     player->pid = pid;
     player->login_generation = generation;
+    /* Not fighting npc slot 0 and not walking to waypoint 0: the memset's 0
+     * means both. WorldPlayerInit sets them again; a seat that is ticked before
+     * it (a selftest's second player) used to walk a route nobody gave it, and
+     * the only thing that stopped it was the engine's combat walker failing to
+     * route to npc 0 and dropping the route on the way. */
+    player->combat_target = -1;
+    player->waypoint_index = -1;
     /* No dodge window, no dodge yet (a 0 would be tick 0's). */
     player->exact_yaw = -1;
     player->dodge_to_tick = -1;
@@ -17548,6 +17519,16 @@ ToriRSServer_WorldPlayerInit(struct ToriRSServerPlayer* player)
          */
         player->last_input_tick =
             session && world ? (int32_t)world->tick : TORIRSSERVER_INPUT_TICK_NEVER;
+        /* And the logout phase's three clocks with it, as world_seat_player
+         * stamps them. The memset left them at 0, which is not NEVER: a player
+         * with no session read as "connection lost since tick 0" and was
+         * idle-logged-out at world tick logout_no_connection_ticks (the
+         * selftest's player, mid-conversation), and a real login to a world
+         * older than TORIRSSERVER_SESSION_LIMIT_TICKS was a six-hour session
+         * on its first tick. */
+        player->last_response_tick = player->last_input_tick;
+        player->last_connected_tick = player->last_input_tick;
+        player->session_start_tick = player->last_input_tick;
         ToriRSServer_IfStateInit(&player->interfaces);
     }
     /* On the home tile, not in the middle of the scene: the scene is 104 tiles
@@ -18599,6 +18580,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
                                        TORIRSSERVER_COM_CHILD(ids->com_toplevel_display_orbs),
                                        mobile ? ids->iface_orbs_osm : ids->iface_orbs,
                                        1);
+            ToriRSServer_ScriptsEngineMounted(player, mobile ? ids->iface_orbs_osm : ids->iface_orbs);
             ToriRSServer_WorldOpenWelcomeScreen(player);
         }
         else
@@ -19060,7 +19042,6 @@ enum
     PP_FACE,
     PP_LOCKED,
     PP_INTERACT_PRE,
-    PP_APPROACH,
     PP_ADVANCE,
     PP_INTERACT_POST,
     PP_TAIL,
@@ -20272,10 +20253,6 @@ phase_player(struct ToriRSServerPlayer* player)
     }
     PP_MARK(bd_on, bd_t, PP_INTERACT_PRE);
 
-    /* Combat's every-tick pathToTarget — same pre-move slot as above, for the
-     * engaged fight that no longer holds a latched interaction. */
-    ToriRSServer_CombatPlayerApproach(srv);
-    PP_MARK(bd_on, bd_t, PP_APPROACH);
     /* advance_player fires an armed walktrigger immediately before each
      * concrete tile. That preserves the ordinary freeze/stun veto and also
      * gives controller-style content both tiles of a running tick. */
@@ -20693,6 +20670,8 @@ phase_logouts(struct ToriRSServer* srv)
         for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX && discardable; i++ )
             if( player->engine_queue[i].active )
                 discardable = 0;
+        if( player->quest_pending_count > 0 )
+            discardable = 0;
         if( !discardable || !ToriRSServer_PlayerCanAccess(srv, player) )
             continue;
 
@@ -23248,7 +23227,7 @@ static char const* const g_tick_bd_names[TICK_BD_PHASES] = {
 
 static char const* const g_pp_names[PP_COUNT] = {
     "scripts", "face", "locked",          "interact_pre",
-    "approach", "advance", "interact_post", "tail"
+    "advance", "interact_post", "tail"
 };
 
 static void

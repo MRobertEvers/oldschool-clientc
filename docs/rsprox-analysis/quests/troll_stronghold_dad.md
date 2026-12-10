@@ -151,8 +151,8 @@ kill him (no recording; LostCity's death handler kept, UNVERIFIED).
 2. **Owner re-latch (engine)**: an owned npc with no fight faces its owner
    (`torirs_server_world.c`, the familiar rule), so Dad faces the player from the add and never
    sends the recorded resets ([926], [981]).
-3. **A delayed player re-paths to its target (engine)**: `ToriRSServer_CombatPlayerApproach` and
-   `interaction_path_to_pathing_target` run while delayed (LostCity `pathToPathingTarget` returns
+3. **A delayed player re-paths to its target (engine)**: `interaction_path_to_pathing_target`
+   (the combat walker `ToriRSServer_CombatPlayerApproach` is gone since 2026-12) runs while delayed (LostCity `pathToPathingTarget` returns
    while `!canAccess()`), so a melee player steps off the throw's landing on S. Ranged/magic in
    reach (the recorder, both tests) do not move. Not patched in content: a stun ends the fight
    and the face release overwrites the angle.

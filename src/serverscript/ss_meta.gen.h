@@ -6,7 +6,7 @@
 /* Included by exactly one translation unit: ss_meta.c. */
 
 /* Opcode names, for traces and the loud stub's report. */
-static const char* const g_ss_opcode_names[11377] = {
+static const char* const g_ss_opcode_names[11378] = {
     [0] = "PUSH_CONSTANT_INT",
     [1] = "PUSH_VARP",
     [2] = "POP_VARP",
@@ -645,6 +645,7 @@ static const char* const g_ss_opcode_names[11377] = {
     [11374] = "NPC_FREEZE_IMMUNE",
     [11375] = "LOC_LIFETIME",
     [11376] = "LOC_SETLIFETIME",
+    [11377] = "VESSEL_RESTORE_OWNED",
 };
 
 /* Per-opcode stack signature and runtime-safety metadata.
@@ -654,7 +655,7 @@ static const char* const g_ss_opcode_names[11377] = {
  *
  * known == 0 means neither engine.rs2 nor MANUAL_META declared this
  * opcode, so its arity is unknown and it must not be executed. */
-static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11377] = {
+static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11378] = {
     [0] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* PUSH_CONSTANT_INT */
     [1] = { 0, 0, 1, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* PUSH_VARP */
     [2] = { 1, 0, 0, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* POP_VARP */
@@ -798,7 +799,7 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11377] = {
     [2083] = { 1, 0, 0, 0, 1, 0, 0, 1, 0x006, 0x009 }, /* P_OPPLAYER */
     [2084] = { 1, 0, 0, 0, 1, 0, 0, 0, 0x006, 0x009 }, /* P_OPPLAYERT */
     [2085] = { 0, 0, 0, 0, 1, 0, 0, 1, 0x004, 0x000 }, /* P_PAUSEBUTTON */
-    [2086] = { 1, 1, 0, 0, 1, 0, 0, 1, 0x004, 0x008 }, /* P_PREVENTLOGOUT */
+    [2086] = { 1, 1, 0, 0, 1, 0, 0, 1, 0x001, 0x002 }, /* P_PREVENTLOGOUT */
     [2087] = { 1, 0, 0, 0, 1, 0, 0, 0, 0x004, 0x008 }, /* P_RUN */
     [2088] = { 0, 0, 0, 0, 1, 0, 0, 0, 0x004, 0x008 }, /* P_TEMPRUN */
     [2089] = { 0, 0, 0, 0, 1, 0, 0, 1, 0x004, 0x008 }, /* P_STOPACTION */
@@ -1165,7 +1166,7 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11377] = {
     [11103] = { 2, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_CONTROL */
     [11104] = { 1, 0, 2, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_CARGO */
     [11105] = { 5, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_CARGO_TRANSFER */
-    [11106] = { 1, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_FURNISH */
+    [11106] = { 1, 0, 5, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_FURNISH */
     [11107] = { 1, 0, 2, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_INFO */
     [11108] = { 2, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_GETFACILITY */
     [11109] = { 3, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_STAT */
@@ -1293,6 +1294,7 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11377] = {
     [11374] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x010, 0x000 }, /* NPC_FREEZE_IMMUNE */
     [11375] = { 2, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* LOC_LIFETIME */
     [11376] = { 3, 0, 0, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* LOC_SETLIFETIME */
+    [11377] = { 1, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* VESSEL_RESTORE_OWNED */
 };
 
 /* Trigger names, for script-name parsing and diagnostics. */

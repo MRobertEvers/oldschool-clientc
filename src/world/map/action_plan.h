@@ -52,16 +52,15 @@
  *                      (:2544 waypoint_index > 0 returns): a route toward F0 that turns is
  *                      walked stale, a straight one is replaced by the route
  *                      toward F1 (no swing has gone out, so combat_target
- *                      is not set and CombatPlayerApproach does not route).
+ *                      is not set).
  *                   4. advance_player (:16728) walks run ? 2 : 1 tiles of
  *                      it; the post-move try (:16742) against F1 from the
  *                      end tile.
  *                  UNDER WAY (inter == i, combat_target set): step 2's try
- *                  against F1 from my tile; else CombatPlayerApproach
- *                  re-routes toward F1 every tick -- EXCEPT a ranged weapon
- *                  whose Chebyshev gap to F1 is <= range (no sight test, 0
- *                  included, in_attack_range_with :161): the route is
- *                  cleared and I stand without swinging; then step 4.
+ *                  against F1 from my tile (a ranged weapon's reach is
+ *                  content's [apnpc2,_] p_aprange: gap 1..range WITH
+ *                  sight; the engine has no ranged stop of its own); else
+ *                  the interaction's route toward F1; then step 4.
  *                  The swing goes out on the first try that reaches while t
  *                  >= swing_ready (lesson 8), from that try's tile (the swing
  *                  costs read it): value += target.value, swing_ready = t +

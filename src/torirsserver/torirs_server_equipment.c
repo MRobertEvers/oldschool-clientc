@@ -46,7 +46,7 @@ void
 ToriRSServer_EquipmentRefreshStats(struct ToriRSServer* srv)
 {
     /* No-op. Content paints via ~equipment_refresh from equip/unequip/openbank
-     * and [if_open,bankmain]. Kept so call sites and selftests compile. */
+     * and ~if_opened_bankmain. Kept so call sites and selftests compile. */
     (void)srv;
 }
 

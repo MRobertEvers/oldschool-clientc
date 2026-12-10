@@ -607,7 +607,7 @@ debugprocs go through `~map_instance_from_square(^inferno_template)`, and a
 headless `TORIRS_NET_CHEAT="zuk"` with `TORIRSSERVER_VERBOSE=1` prints `map instance 1
 reserved 8x8 zones at 6400,64` followed by `instanced scene built at zone 803,13`.
 So "one instance per encounter" was already true, and **death already released
-it** (`[playerdeath,_]` → `player/death.rs2` → `~inferno_on_death` →
+it** (`[playerdeath,_]`, now `~player_damage` → `[queue,player_death]` → `player/death.rs2` → `~inferno_on_death` →
 `~inferno_free_instance`, exactly one release per run, measured).
 
 What was not closed was the other two ends, and both are the kind of defect that

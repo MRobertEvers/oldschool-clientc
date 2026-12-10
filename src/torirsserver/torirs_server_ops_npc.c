@@ -202,7 +202,7 @@ search_matches(
     int32_t distance,
     int32_t checkvis)
 {
-    if( !npc->active || !ToriRSServer_WorldNpcVisibleTo(srv, npc, player) ||
+    if( !npc->active || !ToriRSServer_WorldNpcFindable(srv, npc, player) ||
         npc->level != ToriRSServer_CoordLevel(coord) ||
         TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
         return 0;
@@ -455,7 +455,7 @@ ToriRSServer_OpsNpc(
             const struct ToriRSServerNpc* npc = &srv->npcs[slot];
 
             if( !npc->active ||
-                !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
+                !ToriRSServer_WorldNpcFindable(srv, npc, srv->active_player) ||
                 npc->level != ToriRSServer_CoordLevel(coord) ||
                 TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;

@@ -175,14 +175,14 @@ ToriRSServer_VesselCapturePlayer(const struct ToriRSServerPlayer* player,
     }
 }
 
-void
+int
 ToriRSServer_VesselRestoreOwned(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel)
 {
     assert(srv);
     assert(vessel);
     struct ToriRSServerPlayer* player = srv->active_player;
     int slot = vessel->cargo_slot;
-    if( !player || vessel->owner_uid != player->pid + 1 || slot < 1 || slot > 5 ) return;
+    if( !player || vessel->owner_uid != player->pid + 1 || slot < 1 || slot > 5 ) return 0;
     const struct ToriRSServerSavedBoat* saved = &player->sailing.boats[slot - 1];
     int present = saved->config_id == vessel->config_id;
     vessel->hp = present ? saved->hp : vessel_owned_varbit(player, slot, "stored_hp");
@@ -192,17 +192,17 @@ ToriRSServer_VesselRestoreOwned(struct ToriRSServer* srv, struct ToriRSServerVes
     if( vessel->hp > vessel->hp_max ) vessel->hp = vessel->hp_max;
     vessel->name_descriptor = present ? saved->name_descriptor : vessel_owned_varbit(player, slot, "name_2");
     vessel->name_noun = present ? saved->name_noun : vessel_owned_varbit(player, slot, "name_3");
-    if( !present ) return;
+    if( !present ) return 0;
     vessel->anchored = saved->anchored != 0;
     ToriRSServer_MapInstanceVarSet(vessel->instance, 0, saved->motes);
     for( int h = 0; h < 13; ++h )
         for( int k = 0; k < 2; ++k )
             ToriRSServer_MapInstanceVarSet(vessel->instance, 9 + h * 7 + k, saved->resources[h][k]);
     /* Filled kegs and dropped anchors choose different native LOCs. The first
-     * furnishing pass had empty registers, so apply their real appearances
-     * after restoring resources instead of leaving usable contents invisible. */
-    int32_t args[1] = { vessel->index };
-    ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_facilities_restore]", args, 1);
+     * furnishing pass had empty registers, so the caller applies their real
+     * appearances (~sailing_facilities_restore) now that the resources are
+     * back, instead of leaving usable contents invisible. */
+    return 1;
 }
 
 void
@@ -276,7 +276,7 @@ ToriRSServer_VesselLogin(struct ToriRSServer* srv, struct ToriRSServerPlayer* pl
         vessel->cargo_slot = slot;
         vessel->fine_x = saved.fine_x;
         vessel->fine_z = saved.fine_z;
-        if( ToriRSServer_VesselBuildPlayerDeck(srv, handle) &&
+        if( ToriRSServer_VesselFurnish(srv, handle) &&
             ToriRSServer_VesselBoardPlayer(srv, player, vessel) )
         {
             int bx = 0, bz = 0;

@@ -1826,6 +1826,29 @@ script_random_stream(
  * flushed before the inner one loads and reloaded after, so neither re-draws
  * the other's numbers.
  */
+/* The messages commands asked for during the run that just returned
+ * (`say_deferred`), each now a run of its own for the player it was for. */
+static void
+say_deferred_flush(struct ToriRSServer* srv)
+{
+    struct ToriRSServerSayDeferred pending[TORIRSSERVER_SAY_DEFERRED_MAX];
+    struct ToriRSServerPlayer* saved = srv->active_player;
+    int count = srv->say_deferred_count;
+
+    memcpy(pending, srv->say_deferred, sizeof(pending[0]) * (size_t)count);
+    srv->say_deferred_count = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        /* A player who left between the command and now hears nothing. */
+        if( !pending[i].player || !pending[i].player->active )
+            continue;
+        ToriRSServer_WorldSetActive(srv, pending[i].player);
+        ToriRSServer_Say(srv, pending[i].name, pending[i].has_arg ? pending[i].arg : NULL);
+    }
+    if( saved )
+        ToriRSServer_WorldSetActive(srv, saved);
+}
+
 static enum SSVM_Exec
 script_execute(
     struct ToriRSServer* srv,
@@ -1847,18 +1870,22 @@ script_execute(
     state->dbg.unhaltable = !haltable || srv->script_command_state != NULL;
 
     if( srv->script_random_pinned )
-        return SSVM_Execute(state);
-
-    stream = script_random_stream(srv, state);
-    if( outer )
-        outer->script = srv->script_env->rng;
-    srv->script_env->rng = stream->script;
-    srv->script_random_loaded = stream;
-    status = SSVM_Execute(state);
-    stream->script = srv->script_env->rng;
-    srv->script_random_loaded = outer;
-    if( outer )
-        srv->script_env->rng = outer->script;
+        status = SSVM_Execute(state);
+    else
+    {
+        stream = script_random_stream(srv, state);
+        if( outer )
+            outer->script = srv->script_env->rng;
+        srv->script_env->rng = stream->script;
+        srv->script_random_loaded = stream;
+        status = SSVM_Execute(state);
+        stream->script = srv->script_env->rng;
+        srv->script_random_loaded = outer;
+        if( outer )
+            srv->script_env->rng = outer->script;
+    }
+    if( !srv->script_command_state && srv->say_deferred_count > 0 )
+        say_deferred_flush(srv);
     return status;
 }
 
@@ -2742,48 +2769,6 @@ ToriRSServer_ScriptsRunHookIntSv(
     return 1;
 }
 
-/*
- * The interaction CLAIM seam: content gets asked before the engine dispatches.
- *
- * ------------------------------------------------------------------
- * Why this exists, when the tree already has triggers
- * ------------------------------------------------------------------
- *
- * A trigger binds to one subject. `[opnpc1,<npc>]` is exclusive, a category
- * binding loses to a name binding, and `[opnpc1,_]` shadows every specific
- * handler in the game — which is the failure `inverted-script-fallback`
- * records. So there is no way, from content, to say "ask me about EVERY npc
- * before the npc's own handler runs".
- *
- * Treasure Trails needs exactly that. A cryptic or anagram clue can point at
- * any of 218 npcs and 139 of them already own an `[opnpc1,…]` — they are quest
- * NPCs, shopkeepers, slayer masters. In OSRS, talking to one of them while
- * holding a matching clue gives the CLUE response instead of the usual
- * dialogue, so the clue check has to run first and be able to consume the
- * interaction. Writing that as a trigger would mean either editing 139 quest
- * handlers or shadowing all of them.
- *
- * It is deliberately not a Treasure Trails seam. The same shape is what a
- * Slayer-task hook, an achievement-diary task hook and the loc-search half of
- * the clue targets all want: one question, asked of content, before the
- * ordinary dispatch, whose `true` means "I handled it, stop".
- *
- * ------------------------------------------------------------------
- * The contract
- * ------------------------------------------------------------------
- *
- * The proc is OPTIONAL. A tree that does not define it costs one failed
- * name lookup per interaction and behaves exactly as before — which is what
- * makes this safe to add to a dispatch every click goes through.
- *
- * It runs with the same actives a trigger would have: the player, and the npc
- * or loc that was clicked. So it can `~chatnpc`, and does not have to answer a
- * clue with a floating message.
- *
- * It must return a boolean and it must be cheap on the common path — it is
- * asked about every interaction in the game. Content's side of that bargain is
- * to answer `false` immediately when the player holds no clue.
- */
 /* Capture the loc's world coordinates while its owning scene is bound.
  * Activating a player binds that player's ocean window, and a bare scene slot
  * would then refer to an unrelated loc. Coordinate handles also survive a
@@ -2797,69 +2782,6 @@ script_trigger_loc_handle(int loc_slot)
     if( !loc || !loc->active )
         return NULL;
     return ToriRSServer_ScriptZoneLocHandle(loc->x, loc->z, loc->level, loc->shape);
-}
-
-int
-ToriRSServer_ScriptsRunClaim(
-    struct ToriRSServer* srv,
-    const char* name,
-    int npc_slot,
-    int loc_slot,
-    const int32_t* args,
-    int argc,
-    int32_t* out)
-{
-    const struct SSVM_Script* script;
-    struct SSVM_State* state;
-    enum SSVM_Exec status;
-
-    assert(name);
-    assert(out);
-    *out = 0;
-    if( !srv->scripts_ok )
-        return 0;
-    script = SSVM_ProviderGetByName(srv->scripts, name);
-    if( !script )
-        return 0;
-
-    state = SSVM_StateAlloc(srv->script_env, script, args, argc, NULL, 0);
-    if( !state )
-    {
-        fprintf(stderr, "torirsserver: %s rejected %d argument(s)\n", script->name, argc);
-        return 0;
-    }
-    if( srv->active_player )
-        state->last_int = srv->active_player->last_int;
-    SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_PRIMARY, srv->active_player);
-    SSVM_PointerAdd(state, SSVM_PTR_PROTECTED_PLAYER);
-    if( npc_slot >= 0 && npc_slot < TORIRSSERVER_NPC_MAX && srv->npcs[npc_slot].active )
-    {
-        SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[npc_slot]);
-        state->host_tag = npc_slot + 1;
-    }
-    void* loc_handle = script_trigger_loc_handle(loc_slot);
-    if( loc_handle )
-        SSVM_SetActive(state, SSVM_ENT_LOC, SSVM_PRIMARY, loc_handle);
-
-    status = script_execute(srv, state, 0);
-    if( status == SSVM_ABORTED )
-        fprintf(stderr, "torirsserver: %s", SSVM_Backtrace(state));
-    /*
-     * A claim proc that parks (a dialogue, a delay) has NOT answered, and is
-     * treated as no claim. Answering "claimed" for a parked script would eat
-     * the interaction on the strength of a script that has not decided yet;
-     * answering it later is not possible, because the engine has to dispatch
-     * now. Content that wants to talk should claim first and open the dialogue
-     * from the claim's own follow-up.
-     */
-    if( status != SSVM_FINISHED || state->isp < 1 )
-    {
-        SSVM_StateRelease(state);
-        return 0;
-    }
-    *out = state->int_stack[state->isp - 1];
-    SSVM_StateRelease(state);
-    return 1;
 }
 
 /** By name, for tests. See ToriRSServer_ScriptsRunProcSv on why the split. */
@@ -3044,7 +2966,9 @@ trigger_subject_kind(
         return 1;
     }
     /* IF_CLOSE / IF_OPEN subjects are bare interface ids (see close_modal's
-     * `[if_close,bankmain]` comment) — not packed component uids. */
+     * `[if_close,bankmain]` comment) — not packed component uids. The
+     * compiler refuses [if_open,...] now (content's ~if_opened procs replace
+     * it), so only an old pack reaches the IF_OPEN half. */
     if( trigger == SS_TRIGGER_IF_CLOSE || trigger == SS_TRIGGER_IF_OPEN )
     {
         *out_kind = TORIRSSERVER_PACK_INTERFACE;
@@ -4137,6 +4061,56 @@ ToriRSServer_ScriptsRunTriggerAt(
     return run_trigger_script(srv, script, -1, NULL, -1);
 }
 
+/*
+ * Put `script` on the player's engine queue: the reference's
+ * `enqueueScript(script, PlayerQueueType.ENGINE, args)`. `run_script_id` binds as
+ * many of `args` as the script declares and hands it `args[0]` as its
+ * `last_int` -- which is how `[advancestat]`, declaring none, reads the level it
+ * came from. Returns 0 when the queue is full, having said so.
+ */
+static int
+engine_enqueue(
+    struct ToriRSServerPlayer* player,
+    const struct SSVM_Script* script,
+    const int32_t* args,
+    int argc)
+{
+    assert(player);
+    assert(script);
+    assert(argc >= 0);
+    assert(argc <= TORIRSSERVER_QUEUE_ARG_MAX);
+    if( argc > 0 )
+        assert(args);
+    for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX; i++ )
+    {
+        if( player->engine_queue[i].active )
+            continue;
+        player->engine_queue[i].active = 1;
+        player->engine_queue[i].script_id = script->id;
+        /*
+         * Zero, not `delay + 1`. `enqueueScript` overwrites the delay with 0 for
+         * ENGINE, and `processEngineQueue` compares the value the counter had
+         * *before* its decrement — so the entry is due on the first drain after
+         * this one.
+         */
+        player->engine_queue[i].delay = 0;
+        memset(player->engine_queue[i].args, 0, sizeof(player->engine_queue[i].args));
+        for( int a = 0; a < argc; a++ )
+            player->engine_queue[i].args[a] = args[a];
+        player->engine_queue[i].argc = argc;
+        player->engine_queue[i].seq = ++player->engine_queue_seq;
+        player->engine_queue[i].kind = TORIRSSERVER_QUEUE_ENGINE;
+        player->engine_queue[i].logout_action = 0;
+        return 1;
+    }
+
+    /* Same argument as `queue_hook`'s: the reference's list has no cap, so an
+     * overflow is this engine's own and content cannot see it coming. */
+    fprintf(stderr, "torirsserver: %s dropped — the engine queue is full (%d)\n", script->name,
+            TORIRSSERVER_ENGINE_QUEUE_MAX);
+    return 0;
+}
+
 int
 ToriRSServer_ScriptsQueueTriggerAt(
     struct ToriRSServer* srv,
@@ -4152,50 +4126,191 @@ ToriRSServer_ScriptsQueueTriggerAt(
         return TORIRSSERVER_TRIGGER_NONE;
 
     player = srv->active_player;
+    return engine_enqueue(player, script, NULL, 0) ? TORIRSSERVER_TRIGGER_RAN
+                                                : TORIRSSERVER_TRIGGER_NONE;
+}
+
+int
+ToriRSServer_ScriptsQueueEngineProc(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const char* name,
+    const int32_t* args,
+    int argc)
+{
+    const struct SSVM_Script* script;
+
+    assert(srv);
+    assert(player);
+    assert(name);
+    if( !srv->scripts_ok )
+        return TORIRSSERVER_TRIGGER_NONE;
+    script = SSVM_ProviderGetByName(srv->scripts, name);
+    if( !script )
+        return TORIRSSERVER_TRIGGER_NONE;
+    return engine_enqueue(player, script, args, argc) ? TORIRSSERVER_TRIGGER_RAN
+                                                      : TORIRSSERVER_TRIGGER_NONE;
+}
+
+int
+ToriRSServer_ScriptsQueueEngineTrigger(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    int trigger,
+    int type,
+    int32_t last_int)
+{
+    const struct SSVM_Script* script;
+
+    assert(srv);
+    assert(player);
+    if( !srv->scripts_ok )
+        return TORIRSSERVER_TRIGGER_NONE;
+    script = SSVM_ProviderGetByTrigger(srv->scripts, trigger, type, -1);
+    if( !script )
+        return TORIRSSERVER_TRIGGER_NONE;
+    /* A level-up of a stat whose last level-up has not run yet is the same
+     * level-up, from further back: the waiting entry already holds the lower
+     * level it started from, which is the one levelup.rs2 needs to see every
+     * level crossed. So the queue holds at most one per stat, and a player
+     * kept busy through a long reward cannot overflow it. */
+    if( trigger == SS_TRIGGER_ADVANCESTAT )
+        for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX; i++ )
+            if( player->engine_queue[i].active && player->engine_queue[i].script_id == script->id )
+                return TORIRSSERVER_TRIGGER_RAN;
+    return engine_enqueue(player, script, &last_int, 1) ? TORIRSSERVER_TRIGGER_RAN
+                                                        : TORIRSSERVER_TRIGGER_NONE;
+}
+
+/*
+ * The engine queue's entry with the lowest `seq` above `after`, or NULL.
+ * Slots are reused, so index order is not queue order; the reference drains a
+ * list head to tail, and an entry appended while the drain runs is reached by
+ * the same drain (its `seq` is above every one already visited).
+ */
+static struct ToriRSServerQueued*
+engine_queue_next(
+    struct ToriRSServerPlayer* player,
+    uint32_t after)
+{
+    struct ToriRSServerQueued* best = NULL;
+
+    assert(player);
     for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX; i++ )
     {
-        if( player->engine_queue[i].active )
-            continue;
-        player->engine_queue[i].active = 1;
-        player->engine_queue[i].script_id = script->id;
-        /*
-         * Zero, not `delay + 1`. `enqueueScript` overwrites the delay with 0 for
-         * ENGINE, and `processEngineQueue` compares the value the counter had
-         * *before* its decrement — so the entry is due on the first drain after
-         * this one, which is phase 5 of the next tick.
-         */
-        player->engine_queue[i].delay = 0;
-        player->engine_queue[i].args[0] = 0;
-        player->engine_queue[i].argc = 0;
-        player->engine_queue[i].kind = TORIRSSERVER_QUEUE_ENGINE;
-        player->engine_queue[i].logout_action = 0;
-        return TORIRSSERVER_TRIGGER_RAN;
-    }
+        struct ToriRSServerQueued* entry = &player->engine_queue[i];
 
-    /* Same argument as `queue_hook`'s: the reference's list has no cap, so an
-     * overflow is this engine's own and content cannot see it coming. */
-    fprintf(stderr, "torirsserver: %s dropped — the engine queue is full (%d)\n", script->name,
-            TORIRSSERVER_ENGINE_QUEUE_MAX);
-    return TORIRSSERVER_TRIGGER_NONE;
+        if( !entry->active || entry->seq <= after )
+            continue;
+        if( !best || entry->seq < best->seq )
+            best = entry;
+    }
+    return best;
+}
+
+/*
+ * Report the quest-progress vars written since the last drain, one
+ * `[proc,quest_progress_changed](quest, old, now)` each, in the order they
+ * were first written. `now` is read here, so a var written twice in a tick is
+ * one report, and one written and put back is none.
+ */
+static void
+quest_pending_drain(struct ToriRSServer* srv)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+    const struct SSVM_Script* script;
+
+    if( player->quest_pending_count == 0 )
+        return;
+    script = SSVM_ProviderGetByName(srv->scripts, "[proc,quest_progress_changed]");
+    assert(script);
+    while( player->quest_pending_count > 0 && player_can_access(srv) )
+    {
+        struct ToriRSServerQuestPending entry = player->quest_pending[0];
+        int32_t args[3];
+        int32_t now;
+
+        player->quest_pending_count--;
+        memmove(&player->quest_pending[0], &player->quest_pending[1],
+                sizeof(player->quest_pending[0]) * (size_t)player->quest_pending_count);
+        now = entry.is_varbit ? ToriRSServer_VarbitGet(player, entry.var)
+                              : ToriRSServer_Varp(player, entry.var);
+        if( now == entry.old_value )
+            continue;
+        args[0] = entry.row;
+        args[1] = entry.old_value;
+        args[2] = now;
+        /* Protected, as the engine queue's runs are. */
+        run_script_id(srv, script->id, args, 3, -1, 1, "proc");
+    }
+}
+
+void
+ToriRSServer_ScriptsEngineMounted(
+    struct ToriRSServerPlayer* player,
+    int group)
+{
+    assert(player);
+    assert(group > 0);
+    for( int i = 0; i < player->if_opened_pending_count; i++ )
+        if( player->if_opened_pending[i] == group )
+            return;
+    assert(player->if_opened_pending_count < TORIRSSERVER_IF_MOUNT_MAX);
+    player->if_opened_pending[player->if_opened_pending_count++] = group;
+}
+
+/*
+ * Tell content what the engine mounted (`ToriRSServer_ScriptsEngineMounted`).
+ * Not gated on access, as the `[if_open]` these replace never was: arming a tab
+ * changes nothing in the world, and a player in a cutscene or a bank whose
+ * gameframe was rebuilt must not wait for the cutscene to end to have a
+ * clickable inventory again.
+ */
+static void
+if_opened_drain(struct ToriRSServer* srv)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+    const struct SSVM_Script* script;
+
+    if( player->if_opened_pending_count == 0 )
+        return;
+    script = SSVM_ProviderGetByName(srv->scripts, "[proc,if_opened]");
+    if( !script )
+    {
+        player->if_opened_pending_count = 0;
+        return;
+    }
+    while( player->if_opened_pending_count > 0 )
+    {
+        int32_t group = player->if_opened_pending[0];
+
+        player->if_opened_pending_count--;
+        memmove(&player->if_opened_pending[0], &player->if_opened_pending[1],
+                sizeof(player->if_opened_pending[0]) * (size_t)player->if_opened_pending_count);
+        run_script_id(srv, script->id, &group, 1, -1, 1, "proc");
+    }
 }
 
 void
 ToriRSServer_ScriptsProcessEngineQueue(struct ToriRSServer* srv)
 {
     struct ToriRSServerPlayer* player;
+    uint32_t after = 0;
 
     if( !srv->scripts_ok )
         return;
 
+    if_opened_drain(srv);
     player = srv->active_player;
-    for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX; i++ )
+    for( ;; )
     {
-        struct ToriRSServerQueued* entry = &player->engine_queue[i];
+        struct ToriRSServerQueued* entry = engine_queue_next(player, after);
         int script_id;
         int due;
 
-        if( !entry->active )
-            continue;
+        if( !entry )
+            break;
+        after = entry->seq;
 
         /*
          * `const delay = request.delay--; if (this.canAccess() && delay <= 0)`.
@@ -4210,8 +4325,10 @@ ToriRSServer_ScriptsProcessEngineQueue(struct ToriRSServer* srv)
         script_id = entry->script_id;
         entry->active = 0;
         /* Protected, as `processEngineQueue`'s `executeScript(script, true)`. */
-        run_script_id(srv, script_id, NULL, 0, -1, 1, "zone,zoneexit,mapzone,mapzoneexit");
+        run_script_id(srv, script_id, entry->argc > 0 ? entry->args : NULL, entry->argc, -1, 1,
+                      "zone,zoneexit,mapzone,mapzoneexit,advancestat,proc");
     }
+    quest_pending_drain(srv);
 }
 
 /*
@@ -6396,8 +6513,11 @@ var_player_missing(
 /*
  * A script moved a quest's stage: content's [proc,quest_progress_changed]
  * keeps the recent-quest varbits Jagex sends with every stage (RSProx 4680
- * [288], 4682 [264] and [4141]: right after the stage's varp, before the
- * script's next packet).
+ * [288], 4682 [264] and [4141]). Jagex sends them right after the stage's varp,
+ * before the script's next packet; here they follow on the player's next
+ * engine-queue drain, a tick later. That tick is the price of not running a
+ * script inside the `%var =` of another one, where the debugger could not hold
+ * it (docs/SCRIPT_DEBUGGER.md §2.1).
  *
  * Which vars are stages is content's table (quests/configs/quest_progress.enum,
  * generated from the client's quest_progress_get), read once into two dense
@@ -6440,7 +6560,6 @@ quest_progress_map_load(
 
 static void
 quest_progress_written(
-    struct ToriRSServer* srv,
     struct ToriRSServerPlayer* target,
     int is_varbit,
     int var,
@@ -6448,11 +6567,9 @@ quest_progress_written(
     int32_t new_value)
 {
     int32_t row_plus1;
-    int32_t args[3];
 
-    assert(srv);
     assert(target);
-    if( old_value == new_value || target != srv->active_player )
+    if( old_value == new_value )
         return;
     if( is_varbit )
     {
@@ -6470,10 +6587,21 @@ quest_progress_written(
     }
     if( row_plus1 == 0 )
         return;
-    args[0] = row_plus1 - 1;
-    args[1] = old_value;
-    args[2] = new_value;
-    ToriRSServer_ScriptsRunProc(srv, "[proc,quest_progress_changed]", args, 3);
+    /* Reported on the player's own turn (quest_pending_drain), not run here:
+     * this is the inside of a script's `%var =`, and a script started inside
+     * another script's command is one the debugger cannot hold. Any player's
+     * write counts, not only the running script's own player's. A var already
+     * waiting keeps its first old value; the drain reads the new one. */
+    for( int i = 0; i < target->quest_pending_count; i++ )
+        if( target->quest_pending[i].is_varbit == is_varbit && target->quest_pending[i].var == var )
+            return;
+    assert(g_quest_progress_count[0] + g_quest_progress_count[1] <= TORIRSSERVER_QUEST_PENDING_MAX);
+    assert(target->quest_pending_count < TORIRSSERVER_QUEST_PENDING_MAX);
+    target->quest_pending[target->quest_pending_count].row = row_plus1 - 1;
+    target->quest_pending[target->quest_pending_count].var = var;
+    target->quest_pending[target->quest_pending_count].is_varbit = is_varbit;
+    target->quest_pending[target->quest_pending_count].old_value = old_value;
+    target->quest_pending_count++;
 }
 
 static int
@@ -7327,14 +7455,30 @@ script_command(
          * *worn* slot and a bank slot past 31 shifted a 32-bit mask by its own
          * width). `assure_full` is off, matching the reference's INV_ADD.
          *
-         * What is still not the reference: the overflow. `InvOps.ts:73` puts
-         * whatever did not fit on the floor at the player's feet; this says so
-         * instead, which is a third different answer from the one
-         * `interaction_engine_obj` gives ("inv_no_space_message"). Noted rather
-         * than fixed — the floor-drop belongs with the `opheld` row's work.
+         * The overflow is the reference's (`InvOps.ts:73`): whatever did not
+         * fit goes on the floor at the player's feet, his for the private
+         * window and then everyone's. It used to run [proc,inv_full_message]
+         * here instead -- a script started from inside this command, which
+         * the script debugger cannot hold, and an answer the reference never
+         * gave. Content that wants to say so checks inv_freespace first, as
+         * cadava_bush.rs2 does.
          */
-        if( ToriRSServer_ContainerAdd(row, values[1], values[2], 0) < values[2] )
-            ToriRSServer_Say(srv, "inv_full_message", NULL);
+        {
+            int32_t added = ToriRSServer_ContainerAdd(row, values[1], values[2], 0);
+
+            if( added < values[2] )
+            {
+                if( !player )
+                {
+                    SSVM_Abort(state, "inv_add overflowed with no active player to drop it by");
+                    return 1;
+                }
+                ToriRSServer_WorldObjAddPrivate(srv, player, values[1], values[2] - added,
+                                                player->x, player->z, player->level,
+                                                TORIRSSERVER_INV_OVERFLOW_TICKS,
+                                                TORIRSSERVER_INV_OVERFLOW_PRIVATE_TICKS);
+            }
+        }
         return 1;
     }
 
@@ -7579,7 +7723,7 @@ script_command(
          * (`ToriRSServer_WorldSetVarpOn`'s rule). */
         if( target == player || target == srv->active_player )
             ToriRSServer_WorldVarpWritten(srv, varp, value);
-        quest_progress_written(srv, target, 0, varp, old_value, value);
+        quest_progress_written(target, 0, varp, old_value, value);
         return 1;
     }
 
@@ -7998,6 +8142,17 @@ script_command(
          */
         if( mode == TORIRSSERVER_NPCMODE_NULL )
             ToriRSServer_NpcResetDefaults(npc);
+        /*
+         * Both end the fight. In the reference an npc's combat IS its
+         * interaction (mode opplayer2 on its target), and `clearInteraction`
+         * / `resetDefaults` drop it. Here the fight is `combat_target`, held
+         * beside the mode, so it is dropped with it: an [ai_opplayer2] that
+         * gives its player up under single-way (~npc_swing_check) says so
+         * with `npc_setmode(null)`, as LostCity's npc_combat.rs2:64 does,
+         * and nothing else in content can say it.
+         */
+        if( mode == TORIRSSERVER_NPCMODE_NULL || mode == TORIRSSERVER_NPCMODE_NONE )
+            ToriRSServer_CombatStopNpc(srv, (int)(npc - srv->npcs));
         return 1;
     }
 
@@ -9065,7 +9220,7 @@ script_command(
             int dz;
 
             if( !npc->active ||
-                !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
+                !ToriRSServer_WorldNpcFindable(srv, npc, srv->active_player) ||
                 npc->level != coord_level(coord) ||
                 TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;
@@ -9103,7 +9258,7 @@ script_command(
             /* Re-checked, because the list was built before the loop body ran
              * and the body may have killed one of them. */
             if( !srv->npcs[slot].active ||
-                !ToriRSServer_WorldNpcVisibleTo(
+                !ToriRSServer_WorldNpcFindable(
                     srv, &srv->npcs[slot], srv->active_player) ||
                 TORIRSSERVER_DEBUG_HIDDEN(srv, srv->npcs[slot].x, srv->npcs[slot].z,
                                           srv->npcs[slot].level) )
@@ -9331,7 +9486,7 @@ script_command(
             int range;
 
             if( !npc->active || npc->type != npc_type ||
-                !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
+                !ToriRSServer_WorldNpcFindable(srv, npc, srv->active_player) ||
                 TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;
             if( npc->level != coord_level(coord) )
@@ -9402,7 +9557,7 @@ script_command(
         uint16_t generation = (uint16_t)((uint32_t)uid >> 16);
 
         if( slot < 0 || slot >= TORIRSSERVER_NPC_MAX || !srv->npcs[slot].active ||
-            !ToriRSServer_WorldNpcVisibleTo(srv, &srv->npcs[slot], srv->active_player) ||
+            !ToriRSServer_WorldNpcFindable(srv, &srv->npcs[slot], srv->active_player) ||
             generation == 0 || srv->npcs[slot].generation != generation ||
             TORIRSSERVER_DEBUG_HIDDEN(srv, srv->npcs[slot].x, srv->npcs[slot].z,
                                       srv->npcs[slot].level) )
@@ -15327,8 +15482,29 @@ script_command(
     case SS_OP_VESSEL_FURNISH:
     {
         int32_t handle;
+        struct ToriRSServerDeckBuilt built;
         if( !SSVM_PopInt(state, &handle) ) return 1;
-        SSVM_PushInt(state, ToriRSServer_VesselBuildPlayerDeck(srv, handle));
+        if( !ToriRSServer_VesselBuildPlayerDeck(srv, handle, &built) )
+            built.status = 0;
+        SSVM_PushInt(state, built.status);
+        SSVM_PushInt(state, built.config);
+        SSVM_PushInt(state, built.slot);
+        SSVM_PushInt(state, built.base);
+        SSVM_PushInt(state, built.src);
+        return 1;
+    }
+    case SS_OP_VESSEL_RESTORE_OWNED:
+    {
+        int32_t handle;
+        struct ToriRSServerVessel* vessel;
+        if( !SSVM_PopInt(state, &handle) ) return 1;
+        vessel = ToriRSServer_VesselGet(srv, handle);
+        if( !vessel )
+        {
+            SSVM_Abort(state, "vessel_restore_owned on no vessel %d", handle);
+            return 1;
+        }
+        SSVM_PushInt(state, ToriRSServer_VesselRestoreOwned(srv, vessel));
         return 1;
     }
     case SS_OP_VESSEL_PROJECT:
@@ -17366,7 +17542,7 @@ script_command(
                 SSVM_Abort(state, "varbit %d is not in the cache", varbit_id);
                 return 1;
             }
-            quest_progress_written(srv, target, 1, varbit_id, old_value, value);
+            quest_progress_written(target, 1, varbit_id, old_value, value);
         }
         return 1;
     }
@@ -17951,6 +18127,26 @@ ToriRSServer_Say(
 {
     char qualified[128];
 
+    assert(srv);
+    assert(name);
+    /* Inside a command: later, as a run of its own (`say_deferred`). */
+    if( srv->script_command_state )
+    {
+        struct ToriRSServerSayDeferred* d;
+
+        assert(srv->say_deferred_count < TORIRSSERVER_SAY_DEFERRED_MAX);
+        assert(strlen(name) < sizeof(d->name));
+        d = &srv->say_deferred[srv->say_deferred_count++];
+        d->player = srv->active_player;
+        snprintf(d->name, sizeof(d->name), "%s", name);
+        d->has_arg = arg != NULL;
+        if( arg )
+        {
+            assert(strlen(arg) < sizeof(d->arg));
+            snprintf(d->arg, sizeof(d->arg), "%s", arg);
+        }
+        return;
+    }
     snprintf(qualified, sizeof(qualified), "[proc,%s]", name);
     if( arg )
         ToriRSServer_ScriptsRunProcSv(srv, qualified, NULL, 0, &arg, 1);

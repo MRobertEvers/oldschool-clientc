@@ -719,13 +719,36 @@ enum
      * never `engineQueue`, so `clearqueue` cannot cancel a zone trigger. Sharing
      * one array would have made that a filter somebody could forget.
      *
-     * Four is the most one tick can add (mapzoneexit, mapzone, zoneexit, zone)
-     * and entries only accumulate while the player is busy — which is also when
-     * the reference refuses to walk them anywhere new. Eight is two crossings'
-     * worth of slack; an overflow is reported for the same reason
-     * `ToriRSServer_ScriptsQueueHook`'s is.
+     * What one tick can add: four zone crossings (mapzoneexit, mapzone,
+     * zoneexit, zone) and one `advancestat` per stat that levels (a reward that
+     * raises every stat at once is all 24). Entries only accumulate while the
+     * player is busy -- which is also when the reference refuses to walk them
+     * anywhere new. Thirty-two covers both at once; an overflow is reported
+     * for the same reason `ToriRSServer_ScriptsQueueHook`'s is. Quest-progress
+     * changes have their own list (`quest_pending`), bounded by the quest
+     * table rather than by a guess.
      */
-    TORIRSSERVER_ENGINE_QUEUE_MAX = 8,
+    TORIRSSERVER_ENGINE_QUEUE_MAX = 32,
+    /*
+     * One entry per quest-progress var written and not yet reported to
+     * `[proc,quest_progress_changed]`. A var written twice keeps one entry, so
+     * the list can never hold more than the quest table has vars (~220); the
+     * write asserts the table fits.
+     */
+    TORIRSSERVER_QUEST_PENDING_MAX = 512,
+    /*
+     * What `inv_add` could not fit, on the floor at the player's feet: the
+     * reference's `World.addObj(obj, player.hash64, 200)` (InvOps.ts INV_ADD),
+     * his alone for the first hundred ticks like any other drop.
+     */
+    /*
+     * Messages one script run can ask for from inside its commands before it
+     * returns (`say_deferred`): one per bank move or decline, and a script
+     * does one or two of those. Asserted, not dropped.
+     */
+    TORIRSSERVER_SAY_DEFERRED_MAX = 16,
+    TORIRSSERVER_INV_OVERFLOW_TICKS = 200,
+    TORIRSSERVER_INV_OVERFLOW_PRIVATE_TICKS = 100,
     /*
      * Player timers, and the one number here that was never sized against the
      * content tree.
@@ -2491,6 +2514,10 @@ struct ToriRSServerQueued
      *  `args[0]`, kept as a name because most callers state exactly one. */
     int32_t args[TORIRSSERVER_QUEUE_ARG_MAX];
     int argc;
+    /** Engine queue only: the order it was queued in (`engine_queue_seq`).
+     *  The reference's engine queue is a list drained head to tail; the slots
+     *  here are reused, so the drain goes by this instead of by index. */
+    uint32_t seq;
     /** enum ToriRSServerQueueKind. */
     int kind;
     /** LONG only: `^accelerate` (0) means "run it early when the player logs
@@ -5180,6 +5207,29 @@ struct ToriRSServerPlayer
     struct ToriRSServerQueued queue[TORIRSSERVER_QUEUE_MAX];
     /** `Player.engineQueue`. Zone triggers only; see `enum ToriRSServerQueueKind`. */
     struct ToriRSServerQueued engine_queue[TORIRSSERVER_ENGINE_QUEUE_MAX];
+    /** The last `seq` handed to an engine-queue entry. */
+    uint32_t engine_queue_seq;
+    /** Quest-progress vars written since their last report, in the order they
+     *  were first written, each with the value it had before that first write.
+     *  Drained beside the engine queue: the report runs on the player's own
+     *  turn as `[proc,quest_progress_changed](quest, old, now)`. */
+    struct ToriRSServerQuestPending
+    {
+        int32_t row;
+        int32_t var;
+        int32_t is_varbit;
+        int32_t old_value;
+    } quest_pending[TORIRSSERVER_QUEST_PENDING_MAX];
+    int quest_pending_count;
+    /** Interfaces the ENGINE mounted on its own since the last drain -- the
+     *  gameframe it builds at login and on a layout switch, the frame's tabs
+     *  and the mounts it carries across, `::bank` -- each once, in the order
+     *  first mounted. Drained beside the engine queue, one
+     *  `[proc,if_opened](interface)` each, so content arms what it did not
+     *  open itself. What a SCRIPT opens, the script arms (`~if_opened`
+     *  after its `if_opensub`). */
+    int32_t if_opened_pending[TORIRSSERVER_IF_MOUNT_MAX];
+    int if_opened_pending_count;
     struct ToriRSServerTimer timers[TORIRSSERVER_TIMER_MAX];
 
     /** Component uids that will release a p_pausebutton wait. Cleared whenever
@@ -5692,6 +5742,25 @@ struct ToriRSServer
      * zone's same-tick loc_anim check); nothing may act on it.
      */
     struct SSVM_State* script_command_state;
+
+    /**
+     * Content messages (`ToriRSServer_Say`) asked for while a script command
+     * was executing: a bank deposit's "Your bank is full" from
+     * `inv_moveitem_uncert`, a top-level `trigger_decline`'s "Nothing
+     * interesting happens". They run when the outermost script run returns
+     * (`script_execute`), as scripts of their own, instead of inside the
+     * command -- where the script debugger could not hold them and the outer
+     * script would go on as if they had finished. Each names the player it is
+     * for.
+     */
+    struct ToriRSServerSayDeferred
+    {
+        struct ToriRSServerPlayer* player;
+        char name[64];
+        char arg[128];
+        int has_arg;
+    } say_deferred[TORIRSSERVER_SAY_DEFERRED_MAX];
+    int say_deferred_count;
 
     /**
      * The server's player when the executing command began, before
@@ -6957,9 +7026,31 @@ ToriRSServer_WorldTick(struct ToriRSServer* srv);
  * Used by the opt-in persistent visual harness while its clock is paused. */
 void ToriRSServer_WorldPublish(struct ToriRSServer* srv);
 
-/** Build/furnish a spawned player boat using its revision-239 deck template.
- * Returns zero for an unsupported hull, missing vessel, or blocked launch. */
-int ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle);
+/** What building a deck leaves for content's half ([proc,sailing_deck_furnished]). */
+enum
+{
+    TORIRSSERVER_DECK_BUILT = 1,           /* furnish the facilities */
+    TORIRSSERVER_DECK_BUILT_NEW_OWNED = 2, /* ...and save them to the new owned slot */
+    TORIRSSERVER_DECK_BUILT_OWNED = 3,     /* ...and load the owned slot's saved parts */
+};
+struct ToriRSServerDeckBuilt
+{
+    int32_t status; /* 0 refused, else TORIRSSERVER_DECK_BUILT* */
+    int32_t config;
+    int32_t slot;
+    int32_t base; /* packed coords */
+    int32_t src;
+};
+
+/** Build a spawned player boat's deck from its revision-239 template: the
+ * engine half of `vessel_furnish`. Returns zero for an unsupported hull,
+ * missing vessel, or blocked launch; otherwise fills `out`. */
+int ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle,
+                                       struct ToriRSServerDeckBuilt* out);
+/** Both halves, for C that furnishes a hull outside any script (login's
+ * reconstruction of an owned boat, the selftests): the deck, then
+ * [proc,sailing_deck_furnished] as a run of its own. 0 when refused. */
+int ToriRSServer_VesselFurnish(struct ToriRSServer* srv, int handle);
 /** Native helm/sail station authority, including validated assigned crew. */
 int ToriRSServer_VesselPlayerControlAllowed(struct ToriRSServer* srv,
     struct ToriRSServerPlayer* player, struct ToriRSServerVessel* vessel, int sails);
@@ -7940,25 +8031,6 @@ ToriRSServer_TileMultiway(
     int z,
     int level);
 
-/** What content says of an npc's swing at a player, single-way. */
-enum ToriRSServerSinglesSwing
-{
-    TORIRSSERVER_SINGLES_SWING,   /* go ahead; the swing is stamped */
-    TORIRSSERVER_SINGLES_GIVE_UP, /* another npc is fighting him: drop him */
-    TORIRSSERVER_SINGLES_WAIT,    /* another player is fighting this npc */
-};
-
-/**
- * Ask `[proc,npc_check_notcombat]`, `[proc,npc_check_notcombat_self]` and, when
- * both pass, run `[proc,npc_set_attack_vars]`, with this npc and `player`
- * active. Called at the engine's two npc swing points.
- */
-enum ToriRSServerSinglesSwing
-ToriRSServer_CombatNpcSwingSingles(
-    struct ToriRSServer* srv,
-    struct ToriRSServerPlayer* player,
-    int slot);
-
 /** Ticks left on the player's `%lastcombat` + 8, or 0 when he is free. */
 int
 ToriRSServer_CombatSinglesTicksLeft(
@@ -8022,16 +8094,6 @@ ToriRSServer_CombatAddXp(
 /** Engage an npc in melee: face it, walk beside it, and start swinging. */
 void
 ToriRSServer_CombatEngage(
-    struct ToriRSServer* srv,
-    int slot);
-
-/** Is the claimed Attack ready to fire from range — weapon range and LoS
- *  judged from the player's reach position (a rider's projected tile)? 1 =
- *  treat the interaction as REACHED so the ordinary OP dispatch runs (the
- *  fight lives in content's [opnpc] loop; the engine has no attack clock).
- *  0 = fall through to the walk-to-adjacency path. */
-int
-ToriRSServer_CombatAtRangeReady(
     struct ToriRSServer* srv,
     int slot);
 
@@ -8162,16 +8224,6 @@ ToriRSServer_CombatNpcPoisonTick(struct ToriRSServer* srv, int slot);
 void
 ToriRSServer_CombatNpcRegenTick(struct ToriRSServer* srv, int slot);
 
-/**
- * Re-path the player to its combat target, before phase 5 moves it.
- *
- * The reference's `pathToTarget()`, in the reference's position: a step aimed
- * after the move is a step aimed at where the target used to be, and against a
- * target that moves that is enough to stop a fight ever starting.
- */
-void
-ToriRSServer_CombatPlayerApproach(struct ToriRSServer* srv);
-
 /** Called from tick phases 5, 4 and 1 respectively. */
 void
 ToriRSServer_CombatPlayerTick(struct ToriRSServer* srv);
@@ -8258,6 +8310,17 @@ struct ToriRSServerPlayer*
 ToriRSServer_WorldNpcOwner(
     struct ToriRSServer* srv,
     const struct ToriRSServerNpc* npc);
+
+/** Whether a script search (npc_find*, npc_huntall, npc_finduid) run on behalf
+ *  of `player` may find this npc. NULL is a sentinel, not an absent argument: a
+ *  search with no player at all -- an npc's own `[ai_*]` script in the npc
+ *  phase, which binds none -- and it finds the public npcs only, never one
+ *  that is private to some player. */
+int
+ToriRSServer_WorldNpcFindable(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerNpc* npc,
+    const struct ToriRSServerPlayer* player);
 
 /** Whether this player may observe/address an npc. Unowned npcs are public;
  * owned npcs are private to the exact login generation that owns them. */
@@ -9265,6 +9328,54 @@ ToriRSServer_ScriptsQueueTriggerAt(
     int z);
 
 /**
+ * The engine mounted `group` on the player by itself, outside any script's
+ * `if_open*` command (the gameframe build, a layout switch, `::bank`). Content
+ * hears it on the player's next engine-queue drain as
+ * `[proc,if_opened](group)`, where its arming lives. Once per interface per
+ * drain: a remount before the drain is the same news.
+ */
+void
+ToriRSServer_ScriptsEngineMounted(
+    struct ToriRSServerPlayer* player,
+    int group);
+
+/**
+ * Queue a script by name (`[proc,player_damage_landed]`) on a player's engine
+ * queue, with its arguments: it runs on the player's own turn, as a script of
+ * its own the debugger can hold. The engine's way to hand content something
+ * that happened outside any script -- a hit the script debugger held back and
+ * has now delivered. TORIRSSERVER_TRIGGER_NONE when the tree has no such
+ * script.
+ */
+int
+ToriRSServer_ScriptsQueueEngineProc(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const char* name,
+    const int32_t* args,
+    int argc);
+
+/**
+ * Queue `[trigger,<type>]` (or its category / wildcard binding) on `player`'s
+ * engine queue, with `last_int` for the script to read: the reference's
+ * `enqueueScript(script, PlayerQueueType.ENGINE)`. This is how the engine
+ * reports something that happened to a player while some other script was
+ * running -- `stat_advance` raising a level -- without running a script inside
+ * that script's command: it runs on the player's own turn, at the engine-queue
+ * drain, as a script of its own that the debugger can hold.
+ *
+ * Returns TORIRSSERVER_TRIGGER_RAN when queued, TORIRSSERVER_TRIGGER_NONE when
+ * nothing is bound or the queue is full.
+ */
+int
+ToriRSServer_ScriptsQueueEngineTrigger(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    int trigger,
+    int type,
+    int32_t last_int);
+
+/**
  * Dispatch "use item A on item B" — `[opheldu,…]` — over its four lookup rungs.
  *
  * The one member of the use-on family that is not an interaction: there is
@@ -9595,28 +9706,6 @@ int
 ToriRSServer_ScriptsRunProcInt(
     struct ToriRSServer* srv,
     const char* name,
-    const int32_t* args,
-    int argc,
-    int32_t* out);
-
-/**
- * Ask content whether it wants to consume an interaction, before the engine
- * dispatches it.
- *
- * `name` is a `[proc,…]` that takes `args` and returns a boolean. It runs with
- * the clicked npc or loc bound as the primary active entity, so it can answer
- * in dialogue rather than in a floating message. Returns 1 if the proc ran and
- * `out` holds its answer; 0 if the tree does not define it, if it parked, or if
- * it aborted — all of which mean "no claim".
- *
- * See the definition in torirs_server_scripts.c for why this is not a trigger.
- */
-int
-ToriRSServer_ScriptsRunClaim(
-    struct ToriRSServer* srv,
-    const char* name,
-    int npc_slot,
-    int loc_slot,
     const int32_t* args,
     int argc,
     int32_t* out);

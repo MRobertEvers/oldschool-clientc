@@ -219,89 +219,6 @@ in_attack_range_with(
     return (dx > dz ? dx : dz) <= range;
 }
 
-/** Player weapon reach, as CONTENT computes it: `[proc,player_attackrange]`
- *  (skill_combat/combat.rs2), the same proc the `[apnpc2,_]` trigger fires
- *  from -- the weapon's `weapon_attackrange` param capped at 10, two more on
- *  the Longrange style (wiki Combat Options :37 "Attack range is increased by +2 tiles
- *  up to a maximum of 10 tiles"), 10 while autocasting.  The engine used to read the bare
- *  param here, so the approach walked a Longrange bow or an Eye of Ayak on its
- *  Longrange slot two tiles closer than the trigger would have fired from
- *  (combat.rs2 said so: "the fix is for the approach to stop reading the param
- *  at all").  Melee answers 0 there and is reach 1 here.  The bare param is the
- *  fallback when no content proc answers (a tree without combat.rs2). */
-static int
-player_weapon_attackrange(
-    struct ToriRSServer* srv,
-    const struct ToriRSServerPlayer* player)
-{
-    int weapon = player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id;
-    int param_id;
-    const struct ToriRSServerObjParam* p;
-    int range = 1;
-    int32_t arg;
-    int32_t out = 0;
-
-    assert(srv);
-    assert(player);
-    if( player == srv->active_player )
-    {
-        arg = weapon;
-        if( ToriRSServer_ScriptsRunProcInt(srv, "[proc,player_attackrange]", &arg, 1, &out) )
-        {
-            if( out < 1 )
-                return 1;
-            return out > 10 ? 10 : out;
-        }
-    }
-    if( weapon < 0 )
-        return 1;
-    param_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_PARAM, "weapon_attackrange");
-    if( param_id < 0 )
-        return 1;
-    p = ToriRSServer_ObjParam(weapon, param_id);
-    if( p && p->ival > 0 )
-        range = p->ival;
-    if( range > 10 )
-        range = 10;
-    return range;
-}
-
-/*
- * The player is within his weapon's reach of the fight's target, so the walk
- * toward it is over: drop the route and take down the destination flag that
- * named it.
- *
- * Every swing re-arms through `p_opnpc(2)`, and that walks toward MELEE
- * adjacency and sends SET_MAP_FLAG for it (torirs_server_scripts.c), so a bow
- * or a staff standing at range had a flag on the monster's side for the whole
- * fight -- the route was dropped here but the flag never was, because
- * advance_player takes it down only after a step or on its own tile (seam22:
- * api_drive.player_idle stayed false under a stale flag). LostCity never
- * routes for an interaction that fires in range (`P_OPNPC` only latches it;
- * `pathToPathingTarget` runs only when `tryInteract` did not fire), and its
- * `unsetMapFlag()` is clearWaypoints + the UnsetMapFlag packet (Player.ts
- * 1258-1262, 1310-1313, 2249) -- so the route and the flag go together.
- */
-static void
-player_route_ends_in_range(struct ToriRSServerPlayer* player)
-{
-    assert(player);
-    ToriRSServer_WorldStepsClear(player);
-    if( player->dest_x >= 0 || player->dest_z >= 0 )
-        player->clear_map_flag = 1;
-    player->dest_x = -1;
-    player->dest_z = -1;
-}
-
-static int
-in_player_attack_range(
-    struct ToriRSServer* srv,
-    const struct ToriRSServerPlayer* player,
-    const struct ToriRSServerNpc* npc)
-{
-    return in_attack_range_with(srv, player, npc, player_weapon_attackrange(srv, player));
-}
-
 static int
 in_npc_attack_range(
     struct ToriRSServer* srv,
@@ -1331,9 +1248,17 @@ ToriRSServer_CombatAddXp(
          * the fanfare interface off it. Losing a level is not an advance.
          * `last_int` is the level it came from: one drop can cross several
          * levels (a quest reward), and the script's jingle depends on whether
-         * any level crossed unlocks something (levelup.rs2). */
+         * any level crossed unlocks something (levelup.rs2).
+         *
+         * Queued on the engine queue, as the reference does
+         * (`Player.addXp`: `enqueueScript(script, PlayerQueueType.ENGINE)`),
+         * not run here: xp is almost always paid from inside a script's
+         * `stat_advance`, and a script run from inside another script's
+         * command is one the debugger cannot hold and the outer script cannot
+         * see finish. */
         if( player->stat_level[stat] > before )
-            ToriRSServer_ScriptsRunTriggerLastint(srv, SS_TRIGGER_ADVANCESTAT, stat, -1, -1, before);
+            ToriRSServer_ScriptsQueueEngineTrigger(srv, player, SS_TRIGGER_ADVANCESTAT, stat,
+                                                   before);
     }
     if( stat != TORIRSSERVER_STAT_HITPOINTS && stat != TORIRSSERVER_STAT_SUMMONING )
     {
@@ -2610,39 +2535,14 @@ ToriRSServer_CombatHitPlayerFrom(
     ToriRSServer_CombatSyncHitpoints(player);
 
     /*
-     * The combat logout delay: every hit received, a 0 or a fully absorbed one
-     * included, re-arms it. OSRS Wiki, Logout button: "players in combat cannot
-     * log out until 16 game ticks, or 9.6 seconds, after they have last
-     * received a hit" (docs/minigames/inferno/sources/wiki/
-     * wiki_Logout_button.wikitext:9).
-     *
-     * The rule and its clock are content's (skill_combat/combat.rs2
-     * `[proc,combat_player_hit_received]`, interface_logout/scripts/logout.rs2);
-     * the engine's part is only to say "a hit landed", and to say it here
-     * because this is the one place every hit on a player ends -- an npc's
-     * default swing, a scripted projectile's queue, the `damage` opcode of a
-     * boss or of another player all arrive through it, and no single attack
-     * script sees them all. A tree without the proc (a selftest pack) runs
-     * nothing, which is the "no rule" it states.
+     * What the hit MEANS is content's: the combat logout delay, the hit or
+     * block sound, the Tombs of Amascut's damage tally and the death on the
+     * last of the health are `~player_damage_landed` (player/damage.rs2), run
+     * by the script that dealt the hit right after its `damage` -- LostCity's
+     * `~damage_self`. They were run from here as nested scripts, inside the
+     * dealing script's `damage` command, where the script debugger could
+     * neither stop in them nor step into them.
      */
-    {
-        /*
-         * Its one argument is the damage when the splat is the red one, else
-         * 0: content's hit sound keys on exactly that. RSProx 820, 843, 3389:
-         * every damage splat on the recorder with a value (727 of 727, 29 of
-         * 29, 129 of 129) came with one `human_hit_1..4` synth, and no 0,
-         * poison or other splat did. A block splat (a 0 that was not a fully
-         * absorbed hit) is -1: it has a sound of its own, the armour block
-         * synth (3,858 of 3,859 block splats on the recorders of RSProx 3299,
-         * 1754, 198, 199), which content picks by what the player wears.
-         */
-        int32_t const hit_args[1] = {
-            amount > 0 && hitsplat_family_of(type) == &HITSPLAT_FAMILIES[0]
-                ? amount
-                : (amount == 0 && !absorbed_fully ? -1 : 0)
-        };
-        ToriRSServer_ScriptsRunProc(srv, "[proc,combat_player_hit_received]", hit_args, 1);
-    }
 
     /*
      * The block animation is content's, played when the npc's attack is made:
@@ -2655,7 +2555,8 @@ ToriRSServer_CombatHitPlayerFrom(
         /*
          * Death is content's, all of it.
          *
-         * `[queue,player_death]` plays the animation, waits, says both lines,
+         * `~player_damage_landed` queues `[queue,player_death]`, which plays
+         * the animation, waits, says both lines,
          * teleports, restores and clears the prayers — the reference's
          * `[queue,player_death]` does exactly that list, and its engine
          * contributes nothing but the varps the script writes. What was here
@@ -2675,18 +2576,11 @@ ToriRSServer_CombatHitPlayerFrom(
         ToriRSServer_WorldPlayerUnlock(srv);
         player->dying = 1;
         ToriRSServer_CombatStopPlayer(srv);
-        /* And content's single-way stamp (`%lastcombat`), which outlives an
-         * interaction but not the player: a corpse that respawned inside the
-         * eight ticks would have its first Attack click refused. */
-        ToriRSServer_VarpPut(player, singles_varp_lastcombat(), 0);
         for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
         {
             if( srv->npcs[i].combat_target == player->pid )
                 ToriRSServer_CombatStopNpc(srv, i);
         }
-        /* Content queues [queue,player_death] from wrappers; raw hit paths fire
-         * PLAYERDEATH so the sequence still starts. */
-        ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_PLAYERDEATH, -1, -1, -1);
     }
 }
 
@@ -2931,51 +2825,6 @@ singles_hunt_refused(
     return 0;
 }
 
-/*
- * An npc's swing at `player`, asked of content before it is made.
- *
- * `[proc,npc_check_notcombat]` false: another npc is hitting him, and this one
- * gives him up -- the reference's `npc_setmode(null)`, which is how two monsters
- * that both noticed a player sort themselves out: the first to swing has him.
- * `[proc,npc_check_notcombat_self]` false: another player is fighting this npc,
- * and it keeps its target and asks again ("Doesnt change mode! Keeps
- * trying!"). Otherwise `[proc,npc_set_attack_vars]` stamps the swing, which the
- * shared attack procs stamp again; this one is for a scripted
- * `[ai_opplayer2,<npc>]` that deals its damage some other way.
- *
- * LostCity asks all three inside its attack scripts (npc_combat.rs2:63-67); the
- * engine asks at its two swing points instead so that no handler can skip it.
- */
-enum ToriRSServerSinglesSwing
-ToriRSServer_CombatNpcSwingSingles(
-    struct ToriRSServer* srv,
-    struct ToriRSServerPlayer* player,
-    int slot)
-{
-    struct ToriRSServerPlayer* saved;
-    int32_t ok = 1;
-    enum ToriRSServerSinglesSwing answer = TORIRSSERVER_SINGLES_SWING;
-
-    assert(srv);
-    assert(player);
-    assert(slot >= 0);
-    assert(slot < TORIRSSERVER_NPC_MAX);
-    saved = srv->active_player;
-    srv->active_player = player;
-    if( ToriRSServer_ScriptsRunProcIntOnNpc(srv, "[proc,npc_check_notcombat]", slot, NULL, 0,
-                                            &ok) &&
-        !ok )
-        answer = TORIRSSERVER_SINGLES_GIVE_UP;
-    else if( ToriRSServer_ScriptsRunProcIntOnNpc(srv, "[proc,npc_check_notcombat_self]", slot,
-                                                 NULL, 0, &ok) &&
-             !ok )
-        answer = TORIRSSERVER_SINGLES_WAIT;
-    else
-        ToriRSServer_ScriptsRunProcOnNpc(srv, "[proc,npc_set_attack_vars]", slot);
-    srv->active_player = saved;
-    return answer;
-}
-
 /** Does this npc's cache record offer an Attack option? That is the same test
  *  the client's minimenu makes, so the two ends cannot disagree about what is
  *  a valid target. */
@@ -3016,56 +2865,6 @@ ToriRSServer_CombatPlayerAfk(const struct ToriRSServerPlayer* player)
     if( !player->world || player->last_input_tick == TORIRSSERVER_INPUT_TICK_NEVER )
         return 0;
     return player->world->tick - player->last_input_tick >= TORIRSSERVER_AFK_COMBAT_TICKS;
-}
-
-/*
- * Is the claimed Attack READY to fire from range (SAILING SAIL-68's ranged
- * half, but ashore too)? A weapon that out-ranges melee does not need to
- * arrive at adjacency: within weapon range of the reach position (a rider's
- * projected tile) with LoS, the interaction counts as REACHED and the
- * ordinary OP dispatch runs — which is where the actual fight lives
- * (content's [opnpc2,_] swings and re-arms itself via p_opnpc; the engine
- * has no attack clock of its own, so an engage-and-clear here produced a
- * fight that never swung). Melee (range <= 1), out-of-range and out-of-LoS
- * all return 0 and keep the walk-to-adjacency path unchanged.
- */
-int
-ToriRSServer_CombatAtRangeReady(
-    struct ToriRSServer* srv,
-    int slot)
-{
-    struct ToriRSServerPlayer* player = srv->active_player;
-    struct ToriRSServerNpc* npc;
-    int npc_size;
-    int px;
-    int pz;
-
-    if( slot < 0 || slot >= TORIRSSERVER_NPC_MAX )
-        return 0;
-    npc = &srv->npcs[slot];
-    if( !npc->active || npc->death_tick >= 0 )
-        return 0;
-    if( srv->verbose )
-        fprintf(stderr,
-                "torirsserver: at-range ready? slot=%d range=%d in_range=%d\n",
-                slot, player_weapon_attackrange(srv, player),
-                in_player_attack_range(srv, player, npc));
-    if( player_weapon_attackrange(srv, player) <= 1 )
-        return 0;
-    if( !in_player_attack_range(srv, player, npc) )
-        return 0;
-    npc_size = npc->size > 0 ? npc->size : 1;
-    ToriRSServer_PlayerReachTile(srv, player, npc->x, npc->z, &px, &pz);
-    if( !ToriRSServer_SceneApproached(
-            npc->level, px, pz, npc->x, npc->z, 1, 1, npc_size, npc_size) )
-    {
-        if( srv->verbose )
-            fprintf(stderr, "torirsserver: at-range ready: no LoS from %d,%d\n", px, pz);
-        return 0;
-    }
-    if( srv->verbose )
-        fprintf(stderr, "torirsserver: at-range ready -> op dispatches from range\n");
-    return 1;
 }
 
 void
@@ -3112,25 +2911,16 @@ ToriRSServer_CombatEngage(
         ToriRSServer_WorldInteractionSet(srv, TORIRSSERVER_INTERACT_NPC, 2, slot, npc->type,
                                       npc->x, npc->z, npc->level, size, size);
         /*
-         * Only walk if the click did not already land in range.
-         *
-         * `ToriRSServer_SceneNpcApproach` builds a melee-adjacency shape (the
-         * npc's own footprint, not the attacker's reach), so issuing this
-         * unconditionally sent every ranged/magic "Attack" click on a
-         * satisfied target straight toward melee adjacency — a bow already
-         * standing at range 9 of a range-10 target got yanked in on every
-         * click. `ToriRSServer_CombatPlayerApproach` (the per-tick repath,
-         * below) already gates the same walk on `in_player_attack_range`;
-         * this is that same gate, just on the click that starts the fight
-         * rather than the tick that continues it.
+         * The walk every npc op takes on its click: toward melee adjacency.
+         * How far the weapon reaches is content's (`[apnpc2,_]`, whose
+         * `p_aprange` holds the interaction until the player is within it);
+         * the player's turn tries the interaction before it steps, so a bow
+         * already in reach fires without moving, and the route is dropped
+         * then (`interaction_try`). The engine used to ask content for the
+         * reach here, and walk its own way to it every tick after.
          */
-        if( in_player_attack_range(srv, player, npc) )
-            player_route_ends_in_range(player);
-        else
-        {
-            ToriRSServer_SceneNpcApproach(size, &approach);
-            ToriRSServer_WorldWalkToApproach(srv, npc->x, npc->z, &approach);
-        }
+        ToriRSServer_SceneNpcApproach(size, &approach);
+        ToriRSServer_WorldWalkToApproach(srv, npc->x, npc->z, &approach);
     }
 }
 
@@ -3143,57 +2933,6 @@ ToriRSServer_CombatEngage(
  * an engine attack_clock that fires OPNPC2. combat_player_tick only cleans up
  * a dead target / finished death.
  */
-
-/*
- * Re-path to the target, every tick, *before* the player takes a step.
- *
- * The reference's order, and it is not a detail: `Player.processInteraction`
- * runs `pathToTarget()` and only then `updateMovement()`, so a step is always
- * aimed at where the target is now. This used to top the route up after the
- * move and only when the queue had run dry, which meant every step the player
- * took was aimed one tick into the past.
- *
- * With a stationary target that is invisible. With one that moves — which npcs
- * only became once they could chase — it is a deadlock: the npc closes onto the
- * tile between the two, the player's stale step lands on that same tile, and
- * they end up stacked. Neither is then in range (a shared tile is not adjacent),
- * so both walk again, and the pair shuffles across the map without a blow being
- * struck. That is what the combat selftest saw the moment npcs could pursue.
- *
- * Clearing the queue on arrival is the other half: the reference's walk ends
- * when the target is reached, and a step left over from the approach would walk
- * the player straight back out of range on the next tick.
- */
-void
-ToriRSServer_CombatPlayerApproach(struct ToriRSServer* srv)
-{
-    struct ToriRSServerPlayer* player = srv->active_player;
-    struct ToriRSServerNpc* npc;
-
-    if( player->dying || player->combat_target < 0 )
-        return;
-    npc = &srv->npcs[player->combat_target];
-    if( !npc->active || npc->death_tick >= 0 )
-        return;
-    /* Target in a zone the script debugger halted: hold, keep the target. */
-    if( TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
-        return;
-
-    if( in_player_attack_range(srv, player, npc) )
-    {
-        player_route_ends_in_range(player);
-        return;
-    }
-    /* Nothing else is walking the player while a combat target is set: every
-     * other click clears the target first (see the OPNPC/OPLOC/MOVE handlers),
-     * so this owns the step queue and can recompute it outright. */
-    {
-        struct CollisionApproach approach;
-        const struct ToriRSServerNpcInfo* info = ToriRSServer_NpcInfo(npc->type);
-        ToriRSServer_SceneNpcApproach(info ? info->size : 1, &approach);
-        ToriRSServer_WorldWalkToApproach(srv, npc->x, npc->z, &approach);
-    }
-}
 
 /*
  * Tolerance (wiki Tolerance), the player half.
@@ -4667,20 +4406,10 @@ ToriRSServer_CombatNpcTick(
 
     if( srv->tick < npc->attack_clock )
         return;
-    /* Single-way, asked of content before the clock moves: another npc's
-     * fight gives him up, another player's fight is waited out a tick at a
-     * time, and a swing that goes ahead is stamped (on the swing, not the hit:
-     * a monster that misses you has still put you in combat). */
-    switch( ToriRSServer_CombatNpcSwingSingles(srv, player, slot) )
-    {
-    case TORIRSSERVER_SINGLES_GIVE_UP:
-        ToriRSServer_CombatStopNpc(srv, slot);
-        return;
-    case TORIRSSERVER_SINGLES_WAIT:
-        return;
-    case TORIRSSERVER_SINGLES_SWING:
-        break;
-    }
+    /* Single-way is the handler's own question, LostCity's order
+     * (npc_combat.rs2:63-67): every [ai_opplayer2] opens with
+     * ~npc_swing_check, which gives the player up (npc_setmode(null)), waits
+     * a tick (npc_attackdelay(1)), or stamps the swing. */
     npc->attack_clock = srv->tick + npc_def(npc)->attackrate;
 
     /*
