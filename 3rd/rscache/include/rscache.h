@@ -84,6 +84,8 @@
 #include "datatypes/dat1_version_list.h"
 /* Above the datatypes: a revision module names the codecs it binds. */
 #include "revisions/revisions.h"
+/* Revision tables (struct RSCache_Rev) and their registry. */
+#include "rscache_revs.h"
 // clang-format on
 
 #endif

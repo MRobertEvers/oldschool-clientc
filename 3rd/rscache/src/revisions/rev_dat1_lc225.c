@@ -28,5 +28,7 @@ RSCache_ProfileDat1Lc225(void)
     cache.quirks = RSCACHE_QUIRK_NONE;
     cache.codec[RSCACHE_TYPE_COMPONENT] = 1;
 
+    cache.rev = &RSCACHE_REV_LC225;
+
     return cache;
 }

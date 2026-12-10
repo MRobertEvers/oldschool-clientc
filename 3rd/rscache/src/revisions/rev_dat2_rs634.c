@@ -90,6 +90,8 @@ RSCache_ProfileDat2Rs634(void)
     cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_634;
 
     /* NPC and SPOTANIM are deliberately derived; see the header comment. */
+    cache.rev = &RSCACHE_REV_RS634;
+
     return cache;
 }
 
@@ -100,6 +102,8 @@ RSCache_ProfileDat2Void634(void)
 
     /* Map locs pre-decrypted at repack time; there are no keys to want. */
     cache.quirks |= RSCACHE_QUIRK_VOID_RS634_NO_XTEAS;
+
+    cache.rev = &RSCACHE_REV_RS634_VOID;
 
     return cache;
 }

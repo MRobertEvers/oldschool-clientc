@@ -23,5 +23,7 @@ RSCache_ProfileDat2Osrs235(void)
 
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V3;
 
+    cache.rev = &RSCACHE_REV_OSRS235;
+
     return cache;
 }

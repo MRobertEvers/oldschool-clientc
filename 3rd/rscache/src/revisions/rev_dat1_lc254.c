@@ -23,5 +23,7 @@ RSCache_ProfileDat1Lc254(void)
     cache.revision = 254;
     cache.quirks = RSCACHE_QUIRK_NONE;
 
+    cache.rev = &RSCACHE_REV_LC254;
+
     return cache;
 }

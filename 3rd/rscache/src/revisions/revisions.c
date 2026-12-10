@@ -107,5 +107,9 @@ RSCache_ProfileForIdentity(
         }
     }
 
+    /* The table is matched on all four fields, quirks included: a stock 184
+     * must not pick up the Kronos build's forms. NULL when none is listed. */
+    profile.rev = RSCache_RevForIdentity(game, epoch, revision, quirks);
+
     return profile;
 }

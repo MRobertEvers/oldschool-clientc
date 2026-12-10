@@ -74,5 +74,7 @@ RSCache_ProfileDat2Rs727(void)
     cache.codec[RSCACHE_TYPE_NPC] = RSCACHE_CODEC_NPC_RS2_BUILD669;
     cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_BUILD670;
 
+    cache.rev = &RSCACHE_REV_RS727;
+
     return cache;
 }

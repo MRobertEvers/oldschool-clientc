@@ -31,5 +31,7 @@ RSCache_ProfileDat2Osrs184Kronos(void)
 
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V1;
 
+    cache.rev = &RSCACHE_REV_OSRS184_KRONOS;
+
     return cache;
 }

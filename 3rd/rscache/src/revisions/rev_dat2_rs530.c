@@ -35,5 +35,7 @@ RSCache_ProfileDat2Rs530(void)
     cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_530;
 
     /* FRAME is deliberately derived: rev 530 is FRAME_V1, below threshold 610. */
+    cache.rev = &RSCACHE_REV_RS530;
+
     return cache;
 }

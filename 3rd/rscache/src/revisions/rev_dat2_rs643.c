@@ -78,5 +78,7 @@ RSCache_ProfileDat2Rs643(void)
     cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_634;
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
 
+    cache.rev = &RSCACHE_REV_RS643;
+
     return cache;
 }

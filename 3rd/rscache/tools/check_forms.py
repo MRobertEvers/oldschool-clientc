@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Canonical forms take bytes, not a revision; revision tables are data.
+
+    python3 tools/check_forms.py [rscache-root]   (or: make -C 3rd/rscache check-forms)
+
+Scans src/forms/**/*.{c,h,inc} and fails on any of:
+
+  profile    `struct RSCache` (the profile; `struct RSCache_Buffer` etc. are
+             fine), `cache->`, or `->rev` -- a form never sees the profile.
+  revision   `->revision`
+  lineage    RSCache_IsDat1 / RSCache_IsOsrs / RSCache_IsRs2Dat2
+  quirk      RSCache_HasQuirk
+  ladder     RSCache_RevisionAtLeast*
+  flags      `flags & RSCACHE_`
+
+`*_slots.h` and the public-entry shims `*_api.c` are exempt from `profile`
+only: they are the one place a profile is consulted. They are not exempt from
+the others.
+
+Scans src/revisions/tables/*.c and src/revisions/slots/*.h and fails on
+`if`, `switch`, `for`, `while` or `?` (logic): those files are data.
+
+Comments and string literals are ignored. Prints each hit and `total N`;
+exits 1 when N > 0.
+"""
+import os
+import re
+import sys
+
+# An rscache root may be passed to lint a copy (e.g. a scratch tree seeded
+# with violations); the default is the tree this script lives in.
+RSCACHE = (os.path.abspath(sys.argv[1]) if len(sys.argv) > 1
+           else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FORMS = os.path.join(RSCACHE, "src", "forms")
+DATA_DIRS = [
+    os.path.join(RSCACHE, "src", "revisions", "tables"),
+    os.path.join(RSCACHE, "src", "revisions", "slots"),
+]
+
+FORM_RULES = [
+    ("profile", re.compile(r"\bstruct\s+RSCache\b|\bcache\s*->|->\s*rev\b")),
+    ("revision", re.compile(r"->\s*revision\b")),
+    ("lineage", re.compile(r"\bRSCache_Is(?:Dat1|Osrs|Rs2Dat2)\b")),
+    ("quirk", re.compile(r"\bRSCache_HasQuirk\b")),
+    ("ladder", re.compile(r"\bRSCache_RevisionAtLeast\w*")),
+    ("flags", re.compile(r"\bflags\s*&\s*RSCACHE_")),
+]
+PROFILE_EXEMPT = re.compile(r"(_slots\.h|_api\.c)$")
+
+DATA_RULES = [
+    ("logic", re.compile(r"\b(?:if|switch|for|while)\b|\?")),
+]
+
+
+def strip_comments_and_strings(text):
+    """Blank out comments and string/char literals, keeping line structure."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:j]))
+            i = j
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(c + " " * max(0, j - i - 2) + (c if j - i >= 2 else ""))
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def scan(path, rules, exempt_profile=False):
+    hits = []
+    with open(path, encoding="latin-1") as f:
+        raw = f.read()
+    code = strip_comments_and_strings(raw).split("\n")
+    lines = raw.split("\n")
+    for number, line in enumerate(code, 1):
+        for name, rule in rules:
+            if exempt_profile and name == "profile":
+                continue
+            if rule.search(line):
+                rel = os.path.relpath(path, RSCACHE)
+                hits.append("%s:%d: %s: %s" % (rel, number, name, lines[number - 1].strip()))
+    return hits
+
+
+def walk(root, suffixes):
+    if not os.path.isdir(root):
+        return
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for filename in sorted(filenames):
+            if filename.endswith(suffixes):
+                yield os.path.join(dirpath, filename)
+
+
+def main():
+    hits = []
+    for path in walk(FORMS, (".c", ".h", ".inc")):
+        hits += scan(path, FORM_RULES, bool(PROFILE_EXEMPT.search(path)))
+    for root in DATA_DIRS:
+        for path in walk(root, (".c", ".h")):
+            hits += scan(path, DATA_RULES)
+    for hit in hits:
+        print(hit)
+    print("total %d" % len(hits))
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

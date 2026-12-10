@@ -18,6 +18,7 @@ RSCache_ProfileZero(void)
     cache.epoch = RSCACHE_EPOCH_UNSET;
     cache.revision = RSCACHE_REVISION_UNKNOWN;
     cache.quirks = RSCACHE_QUIRK_NONE;
+    cache.rev = NULL;
 
     for( int i = 0; i < RSCACHE_TYPE_COUNT; i++ )
     {

@@ -2,6 +2,7 @@
 #define RSCACHE_REVISIONS_H
 
 #include "rscache_profile.h"
+#include "../../include/rscache_revs.h"
 
 /*
  * One explicit profile per supported revision.

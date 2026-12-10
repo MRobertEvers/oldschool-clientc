@@ -17,6 +17,11 @@
 #include "src/cache_edit.c"
 #include "src/dat1disk.c"
 #include "src/filelist.c"
+/* Canonical forms (src/forms/README.md): below the containers and buffer they
+ * read from, above the datatypes whose public entry points forward to them.
+ * Before the datatypes on purpose -- a form cannot reach a datatype's static
+ * helpers. Each area adds its files to its own src/forms/<area>/<area>_unity.inc. */
+#include "src/forms/forms_unity.inc"
 #include "src/datatypes/mapsquares.c"
 #include "src/datatypes/noise.c"
 #include "src/datatypes/maps.c"
@@ -93,6 +98,33 @@
 #include "src/rscache_valuetype.c"
 /* Revision modules last: they sit above the datatypes and name the codecs they
  * bind, so they must see every datatype header. */
+/* Revision tables (data only) and their registry, then the profile functions
+ * that point `struct RSCache::rev` at them. */
+#include "src/revisions/tables/lc225.c"
+#include "src/revisions/tables/lc245_2.c"
+#include "src/revisions/tables/lc254.c"
+#include "src/revisions/tables/lc289.c"
+#include "src/revisions/tables/osrs184_kronos.c"
+#include "src/revisions/tables/osrs230.c"
+#include "src/revisions/tables/osrs231.c"
+#include "src/revisions/tables/osrs232.c"
+#include "src/revisions/tables/osrs233.c"
+#include "src/revisions/tables/osrs234.c"
+#include "src/revisions/tables/osrs235.c"
+#include "src/revisions/tables/osrs236.c"
+#include "src/revisions/tables/osrs237.c"
+#include "src/revisions/tables/osrs238.c"
+#include "src/revisions/tables/osrs239.c"
+#include "src/revisions/tables/osrs241.c"
+#include "src/revisions/tables/osrs242.c"
+#include "src/revisions/tables/osrs243.c"
+#include "src/revisions/tables/rs530.c"
+#include "src/revisions/tables/rs558.c"
+#include "src/revisions/tables/rs634.c"
+#include "src/revisions/tables/rs634_void.c"
+#include "src/revisions/tables/rs643.c"
+#include "src/revisions/tables/rs727.c"
+#include "src/rscache_rev.c"
 #include "src/revisions/revisions.c"
 #include "src/revisions/rev_dat1_lc225.c"
 #include "src/revisions/rev_dat1_lc245_2.c"

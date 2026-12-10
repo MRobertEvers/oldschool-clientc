@@ -157,6 +157,9 @@ enum RSCache_Type
 /** Codec version "derive it from the profile" — the default for every slot. */
 #define RSCACHE_CODEC_AUTO 0
 
+/* src/rscache_rev.h — a revision's canonical-form table. */
+struct RSCache_Rev;
+
 struct RSCache
 {
     /** enum RSCache_Game — which lineage `revision` is numbered in. */
@@ -176,6 +179,13 @@ struct RSCache
     /** Explicit per-datatype codec version, or RSCACHE_CODEC_AUTO. A revision
      *  module sets only the slots where the derivation rule would be wrong. */
     int16_t codec[RSCACHE_TYPE_COUNT];
+    /** The revision table (include/rscache_revs.h) this profile was made for:
+     *  set by every revision profile function, RSCache_ProfileByName and, on an
+     *  exact (game, epoch, revision, quirks) match, RSCache_ProfileForIdentity.
+     *  NULL from RSCache_ProfileZero and for identities no table lists. Public
+     *  entry points forward through it (`cache->rev->obj.<slot>`); forms never
+     *  see it. Last, so it is the only field a by-hand profile leaves NULL. */
+    const struct RSCache_Rev* rev;
 };
 
 /** A profile with nothing known: every identity field UNSET, no quirks, every
