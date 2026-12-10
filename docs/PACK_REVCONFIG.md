@@ -47,6 +47,40 @@ The pack revconfig and the server revconfig live with the content, in
 `<content>/pack/osrs243/`. The client revconfig stays in this repository's
 `revconfig/` tree for now, under its new name.
 
+## Who knows what
+
+rscache packs a cache from a layout and a source of bytes. It does not know
+what a server is.
+
+| Layer | Knows | Does not know |
+|---|---|---|
+| **rscache** (library) | The pack revconfig's file format: outputs, indexes, pack files, groups, name tables, `include`. The dat2 formats: containers, reference tables, the master index, CRCs. Build state. How to write a cache from a layout plus a **source adapter**. | "client" and "server", which ids a client can see, the server-only id range, field widths and wide ids, two-section records, scripts, map spawns, and what `[sources]`, `[ids]` and `renames` mean |
+| **cachepack** (rscache's tool) | Jagex's client formats. Its source adapter turns the content tree's text and assets into client groups. | Server records |
+| **The server's packer** (in `src/`, server-owned) | Everything on the right of the first row: the id policy, the server section of a record, the scripts index, map spawns, the stamp's tag. Its source adapter supplies the server output's bytes. | How a dat2 cache is written |
+
+- **Outputs are names.** `[dat2_pack:client]` and `[dat2_pack:server]` are
+  two outputs to rscache, nothing more. Each group and each name carries the
+  set of outputs that list it.
+- **The source adapter** is a small interface the caller implements: rscache
+  asks it for the bytes of each file of each group it is about to write.
+  rscache ships one adapter of its own, over files on disk laid out by index
+  and group name.
+- **The id policy is the caller's.** rscache assigns an unpinned name the
+  next id of the class the caller's policy puts it in, and keeps the build
+  state. The classes themselves (below) are the server packer's.
+- **Sections rscache does not own are carried.** `[sources]`, `[ids]` and
+  any `[pack]` key it does not know are handed to the caller as written, with
+  the file and line they came from.
+
+### Scripts
+
+sscompile writes each compiled script as a blob on disk, and the server's
+packer packs those blobs into the scripts index through the file adapter.
+The compiler and the packer stay separate programs, an incremental compile
+rewrites only the blobs that changed, and a blob can be inspected on its own.
+The same adapter interface lets a compiler hand its output to the packer
+directly, with no files between, if that is ever wanted.
+
 ## The pack revconfig
 
 ```ini
@@ -136,6 +170,7 @@ once nothing on disk holds one (see [Phases](#phases)).
 
 ### How unpinned names get ids
 
+These are the server packer's classes, given to rscache as its id policy.
 Ids are 32-bit everywhere on the server. For the records of a config type:
 
 | Names | Id |
@@ -326,9 +361,10 @@ gets it beside its files (`pack.stamp`).
    response, not a session. A client running from a local cache with no JS5
    shows that message and must be given a new package.
 
-rscache owns the pack revconfig parser, the id assignment, the stamp and
-the master-index function, so cachepack, sscompile, the server and the
-client share one implementation.
+rscache owns the pack revconfig parser, the build state, the layout hash and
+the master-index function. The stamp's content beyond those two numbers (the
+wide-id set) and both checks are the server's and the client's, in code they
+share under `src/`.
 
 ## What goes away
 
@@ -336,6 +372,7 @@ client share one implementation.
 - `tools/ss_allocate.py`, the `content.ini` floors, `tools/alloc_rebase.py`'s
   id step, and the `varpNNNN_` prefix on names this tree added
 - the server pack's groups 64+, 192 and 193, and its band archives
+- `rscache_serverpack.{h,c}`: the server's layout leaves the library
 - `script.dat` / `script.idx` as the server's format (the LostCity reader
   stays, for the corpus tests)
 - `TORIRSSERVER_CACHE` as a second source of map squares and models: the
@@ -347,19 +384,23 @@ client share one implementation.
    Old numeric saves load and convert on their next write.
    **1b. Unknown names are kept**, and the rename table. Before phase 1 is
    deployed.
-2. **rscache: the pack revconfig.** *(first version done; being reworked to
-   this revision: side from the pack listing, pinned and unpinned lines,
-   `include`, `[sources]`, `[ids]`.)* Parser, namespaces, id assignment,
-   build state, the stamp, the master-index function.
-3. **cachepack and sscompile build from a pack revconfig.** The first
-   osrs243 pack revconfig lists today's files as they are (`.alloc` tables
-   pinned). Gate: the client cache is byte-identical to today's.
+2. **rscache: the pack revconfig and the pack engine.** *(in progress.)*
+   The generic parser (outputs by name, pinned and unpinned lines,
+   `include`, carried sections), id assignment by a caller's policy, build
+   state, the layout hash, the master-index function, the source adapter
+   interface, the file adapter, and the function that writes an output.
+3. **cachepack and the server's packer build from a pack revconfig.** The
+   first osrs243 pack revconfig lists today's files as they are (`.alloc`
+   tables pinned). cachepack supplies the client output through its
+   adapter; the server's packer (new, under `src/`) holds the id policy.
+   Gate: the client cache is byte-identical to today's.
 4. **32-bit ids on the server.** Script operands, the id-to-slot mapping,
    column handles, split varp storage, the packed-value audit. Tested with
    synthetic server-range ids while the server still boots from today's
    pack.
-5. **The server cache.** cachepack writes it (two-section records, the
-   scripts index, map spawns). Gate: every record decodes equal to today's
+5. **The server cache.** The server's packer writes it through its adapter:
+   two-section records, map spawns, and the scripts index from the blobs
+   sscompile writes. Gate: every record decodes equal to today's
    server pack. Then the server boots from it and checks the stamp.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
