@@ -2,214 +2,366 @@
 #define RSCACHE_PACKREVCONFIG_H
 
 /*
- * The pack revconfig: one file per revision that says how the client cache and
- * the server cache are built from the content tree (docs/PACK_REVCONFIG.md).
+ * The pack revconfig: a layout of one or more dat2 caches ("outputs"), index
+ * by index, and the pack files and name tables each is built from. rscache
+ * reads the layout, gives every name an id and keeps those ids stable across
+ * builds; what the ids MEAN (which cache a reader may see, what ranges a field
+ * can hold) is the caller's policy, handed in as id classes.
  *
- *   ; <content>/pack/osrs243/pack_revconfig_osrs243.ini
  *   [pack]
  *   revision = 243
  *   epoch = dat2
+ *   include = ../base/pack_revconfig.ini   ; applied first, wherever it sits
  *
- *   [dat2_pack:client]
+ *   [dat2_pack:<output>]                   ; any name; up to 32 outputs
  *   master_index = 255
  *   2 = 2_configs.pack
  *   7 = 7_models.pack
  *
- *   [dat2_pack:server]
- *   master_index = 255
- *   2  = 2_configs.server.pack
- *   24 = 24_scripts.pack
+ *   [anything_else]                        ; carried for the caller, verbatim
+ *   key = value
  *
- * A section is one output. An index line names the pack file its groups come
- * from, relative to the revconfig's directory. A pack file is `id = name`
- * lines, one per group; a config index's lines go one level deeper and name
- * the type's name tables after `@`:
+ * A pack file lists one index's groups: `id = name` (pinned) or `name`
+ * (unpinned). A group whose records are named in tables lists them after `@`:
  *
- *   16 = varp @ varp.compack varp.server.compack
+ *   9 = npc @ npc.compack extra/npc.compack
  *
- * `<type>.compack` is `id=name` (the client cache's records, Jagex's ids);
- * `<type>.server.compack` is one name per line, no ids (records only the
- * server has). A group's tables form ONE namespace: a name in two of them is
- * an error. A client section may not name a `.server.compack`.
+ * A name table's lines are `id=name` (pinned) or `name` (unpinned). A record is
+ * in an output when a pack file of that output lists its table. All of a
+ * type's tables are one namespace across every output; all of an index's
+ * groups likewise. A name twice, or an id pinned twice, is an error.
  *
- * Server-only names get ids in a band no client field can hold,
- * RSCACHE_PACKREV_SERVER_BASE + ordinal. The ordinal comes from build state
- * when one is given (a name keeps the id it had), else from the names' sorted
- * order; new names follow the highest id in use. Nothing on disk outside the
- * build stores one (saves name their records), so a clean build may renumber.
+ * Ids: pinned names keep their id. Each unpinned name is put in an id class by
+ * the caller's policy (RSCache_PackRevPolicy); a class issues ids densely,
+ * from its base or after the highest pinned id in its range, in table order
+ * then line order, never past its limit. Build state keeps every issued id
+ * across builds and never reissues a retired one; when it cannot be honoured,
+ * loading answers RSCACHE_PACKREV_RESTART.
  *
- * Both caches are stamped (RSCache_PackStamp) with the hash of everything this
- * file and its pack files and tables say, and the CRC of the client cache's
- * master index: the server refuses a client cache that does not match.
- *
- * Only dat2: the server does not run dat1 revisions.
+ * Paths: an include and a pack file are relative to the revconfig that names
+ * it, a name table to the pack file that names it. Carried values come with
+ * the directory of their file, so the caller can resolve its own paths.
  */
 
 #include <stddef.h>
 #include <stdint.h>
 
-/** The first id of the server-only band. */
-#define RSCACHE_PACKREV_SERVER_BASE 0x01000000u
-/** A type's `[default]` record's file id in the server cache. */
-#define RSCACHE_PACKREV_DEFAULT_FILE 0x00FFFFFFu
+struct RSCache_Dat2Disk;
 
-enum RSCache_PackRevOutput
+#define RSCACHE_PACKREV_MAX_OUTPUTS 32
+#define RSCACHE_PACKREV_MAX_CLASSES 16
+#define RSCACHE_PACKSTAMP_TAG_MAX 256
+
+enum RSCache_PackRevResult
 {
-    RSCACHE_PACKREV_CLIENT = 0,
-    RSCACHE_PACKREV_SERVER = 1,
-    RSCACHE_PACKREV_OUTPUTS = 2
+    RSCACHE_PACKREV_OK = 0,
+    /** The content is wrong: a malformed line, a duplicate, a full class. */
+    RSCACHE_PACKREV_ERROR = 1,
+    /** The content is fine but the build state cannot be honoured: an id
+     *  would change meaning under whatever runs on the previous build. Build
+     *  clean (load again with no state) once that is acceptable. */
+    RSCACHE_PACKREV_RESTART = 2
 };
 
-/** One name of a config group's namespace. */
-struct RSCache_PackRevName
+/** Why a load did not answer OK. `message` is whole ("<file>:<line>: ..."). */
+struct RSCache_PackRevError
+{
+    /** The file at fault ("build state" for the state text), or "". */
+    char file[1024];
+    /** Its 1-based line, or 0 when the fault is the whole file. */
+    int line;
+    char message[2048];
+};
+
+/** One `[dat2_pack:<name>]` output. Its ordinal is its bit in the
+ *  `outputs` masks below (1u << ordinal). */
+struct RSCache_PackRevOutput
+{
+    char* name;
+    uint32_t master_index;
+    /** Where it was first declared. */
+    char* revconfig;
+    int line;
+};
+
+/** A line of a section (or a `[pack]` key) rscache does not own. */
+struct RSCache_PackRevValue
+{
+    /** Without brackets: "sources", "pack". */
+    char* section;
+    char* key;
+    /** May be empty. */
+    char* value;
+    char* revconfig;
+    /** The revconfig's directory, to resolve a relative path against. */
+    char* dir;
+    int line;
+};
+
+/** One index line of an output section: a pack file for that index. */
+struct RSCache_PackRevPack
+{
+    /** Resolved and normalised. */
+    char* path;
+    int output;
+    char* revconfig;
+    int line;
+};
+
+/** One name table of a type. */
+struct RSCache_PackRevTable
+{
+    /** Resolved and normalised. */
+    char* path;
+    /** The outputs whose pack files list it. */
+    uint32_t outputs;
+    /** The first pack file line that listed it (a borrowed pack path). */
+    const char* pack;
+    int pack_line;
+};
+
+/** One record of a type. */
+struct RSCache_PackRevRecord
 {
     char* name;
     uint32_t id;
-    /** From a `.server.compack`: its id is in the server band. */
-    uint8_t server_only;
+    uint8_t pinned;
+    /** The policy's class for an unpinned name (index into the type's
+     *  `class_labels`); -1 when pinned. */
+    int id_class;
+    /** Its table's `outputs`. */
+    uint32_t outputs;
+    /** Index into its type's `tables`, and the table's line. */
+    int table;
+    int line;
 };
 
-/** One line of a pack file: a group. `tables` only on a `@` line. */
+/** An unpinned name the build state remembers but the content no longer has:
+ *  its id stays spent. */
+struct RSCache_PackRevRetired
+{
+    char* name;
+    uint32_t id;
+    char* id_class;
+};
+
+/** A group whose records are named in tables: one namespace over every table
+ *  of every output. */
+struct RSCache_PackRevType
+{
+    char* name;
+    /** Its index and (final) group id. */
+    uint32_t index;
+    uint32_t group;
+    int table_count;
+    struct RSCache_PackRevTable* tables;
+    /** In table order, then line order. */
+    int record_count;
+    struct RSCache_PackRevRecord* records;
+    /** `records` indexes sorted by name and by id. */
+    int* by_name;
+    int* by_id;
+    /** The policy's classes for this namespace, by label. */
+    int class_count;
+    char** class_labels;
+    int retired_count;
+    struct RSCache_PackRevRetired* retired;
+};
+
+/** One group of an index. */
 struct RSCache_PackRevGroup
 {
-    uint32_t id;
     char* name;
-    int table_count;
-    char** tables;
-    /** A `@` group's namespace, sorted by name. */
-    int name_count;
-    struct RSCache_PackRevName* names;
-    /** The same names by id (indexes into `names`), sorted by id. */
-    int* by_id;
+    uint32_t id;
+    uint8_t pinned;
+    /** As RSCache_PackRevRecord.id_class, over the index's classes. */
+    int id_class;
+    /** The outputs whose pack files declare it. */
+    uint32_t outputs;
+    /** Where it was first declared (a borrowed pack path) and the line. */
+    const char* pack;
+    int line;
+    /** The type when its line has `@` tables, else NULL. Owned by the
+     *  config. */
+    struct RSCache_PackRevType* type;
 };
 
-/** One index line of an output section. */
+/** One index: one namespace over every pack file of every output. */
 struct RSCache_PackRevIndex
 {
     uint32_t id;
-    /** The pack file, as the line names it. */
-    char* pack;
+    uint32_t outputs;
+    /** Every pack file of every output, in declaration order. */
+    int pack_count;
+    struct RSCache_PackRevPack* packs;
+    /** In declaration order (outputs in ordinal order). */
     int group_count;
     struct RSCache_PackRevGroup* groups;
-};
-
-struct RSCache_PackRevLayout
-{
-    int present;
-    uint32_t master_index;
-    int index_count;
-    struct RSCache_PackRevIndex* indexes;
+    int* by_name;
+    int* by_id;
+    int class_count;
+    char** class_labels;
+    int retired_count;
+    struct RSCache_PackRevRetired* retired;
 };
 
 struct RSCache_PackRevConfig
 {
-    /** The revconfig's directory: pack files and tables are relative to it. */
-    char* dir;
+    /** The top revconfig's path, as given. */
+    char* path;
     int revision;
-    struct RSCache_PackRevLayout outputs[RSCACHE_PACKREV_OUTPUTS];
-    /** FNV-1a 64 over the revconfig and every pack file and table it reaches,
-     *  in layout order (RSCache_PackRevLoad). */
+    int output_count;
+    struct RSCache_PackRevOutput outputs[RSCACHE_PACKREV_MAX_OUTPUTS];
+    /** Sorted by id. */
+    int index_count;
+    struct RSCache_PackRevIndex* indexes;
+    /** Every type, in declaration order. */
+    int type_count;
+    struct RSCache_PackRevType** types;
+    /** Carried lines, base revconfig first, every duplicate kept in order. */
+    int value_count;
+    struct RSCache_PackRevValue* values;
+    /** FNV-1a 64 over every revconfig, pack file and name table reached, in
+     *  the order `files` lists them. The build state does not enter it. */
     uint64_t hash;
+    int file_count;
+    char** files;
+    /** Build state sections for namespaces the content no longer has, kept
+     *  so their ids stay spent (written back by RSCache_PackRevStateWrite). */
+    char* orphan_state;
+};
+
+/* ---- the caller's id policy -------------------------------------------- */
+
+/** A range unpinned names take ids from. */
+struct RSCache_PackRevIdClass
+{
+    /** Recorded in the build state: a name whose label changes needs a
+     *  restart. Letters, digits, `_` and `-`. */
+    const char* label;
+    /** Non-zero: issue after the highest pinned id inside [base, limit].
+     *  Zero: issue from `base`. Either way, after every id the build state
+     *  ever issued inside the range, and skipping every id already taken. */
+    int after_pinned;
+    uint32_t base;
+    /** The highest id the class may issue. */
+    uint32_t limit;
 };
 
 /**
- * Parse a revconfig's text into `out` (the layout only: no pack file is read).
- * 1, or 0 with why in `err`. `dir` is kept for RSCache_PackRevLoad.
+ * The caller's id policy. `classes` gives a namespace its classes (an index's
+ * groups: `type` NULL; a type's records: `type` set) and returns how many,
+ * 1..capacity. `classify` puts one unpinned name in one of them: a group
+ * (`record` NULL) or a record of `type`. Pinned ids are not shown to the
+ * policy; a caller that limits them checks them after loading.
  */
-int
-RSCache_PackRevParse(
-    const char* text,
-    size_t length,
-    const char* dir,
-    struct RSCache_PackRevConfig* out,
-    char* err,
-    size_t err_size);
+struct RSCache_PackRevPolicy
+{
+    void* ctx;
+    int (*classes)(
+        void* ctx,
+        const struct RSCache_PackRevConfig* config,
+        const struct RSCache_PackRevIndex* index,
+        const struct RSCache_PackRevType* type,
+        struct RSCache_PackRevIdClass* out,
+        int capacity);
+    int (*classify)(
+        void* ctx,
+        const struct RSCache_PackRevConfig* config,
+        const struct RSCache_PackRevIndex* index,
+        const struct RSCache_PackRevType* type,
+        const struct RSCache_PackRevGroup* group,
+        const struct RSCache_PackRevRecord* record);
+};
+
+struct RSCache_PackRevLoadOptions
+{
+    /** NULL: one class, "all", after the highest pin, up to 0xFFFFFFFF. */
+    const struct RSCache_PackRevPolicy* policy;
+    /** The previous build's state (RSCache_PackRevStateWrite's text), or
+     *  NULL for a clean build. */
+    const char* state;
+    size_t state_length;
+};
 
 /**
- * Parse one pack file's text into `index`'s groups. `server` says which
- * output it is for: a client index may not name a `.server.compack`.
+ * Read the revconfig at `path`, everything it includes, every pack file and
+ * name table they reach; build every namespace and assign every id. `options`
+ * is required (zero it for defaults). On OK `out` is complete; on ERROR or
+ * RESTART `err` says why and `out` must still be released with
+ * RSCache_PackRevFree.
  */
-int
-RSCache_PackRevParsePack(
-    const char* text,
-    size_t length,
-    int server,
-    struct RSCache_PackRevIndex* index,
-    char* err,
-    size_t err_size);
-
-/**
- * A `@` group's namespace from its tables' texts (`texts[i]` is
- * `group->tables[i]`'s contents). Server names get band ids: from `state`
- * (text RSCache_PackRevStateWrite wrote, or NULL), else sorted order. 1, or 0
- * with why: a name twice, an id twice in a compack, a malformed line.
- */
-int
-RSCache_PackRevBuildNames(
-    struct RSCache_PackRevGroup* group,
-    const char* const* texts,
-    const size_t* lengths,
-    const char* state,
-    size_t state_length,
-    char* err,
-    size_t err_size);
-
-/**
- * Read `path` and every pack file and table it reaches, build every `@`
- * group's namespace and the hash. `state_dir` (or NULL) holds the build state
- * of server ids, `<state_dir>/<index>.<group>.ids`. 1, or 0 with why.
- */
-int
+enum RSCache_PackRevResult
 RSCache_PackRevLoad(
     const char* path,
-    const char* state_dir,
+    const struct RSCache_PackRevLoadOptions* options,
     struct RSCache_PackRevConfig* out,
-    char* err,
-    size_t err_size);
+    struct RSCache_PackRevError* err);
 
-/** Release everything RSCache_PackRevParse / Load allocated, after a
- *  success or a failure alike. NULL is fine. */
+/** Release what RSCache_PackRevLoad allocated, after any result. NULL is
+ *  fine. */
 void
 RSCache_PackRevFree(struct RSCache_PackRevConfig* config);
 
-/** The index `id` of `output`, or NULL. */
+/** The ordinal of the output named `name`, or -1. */
+int
+RSCache_PackRevOutputNamed(
+    const struct RSCache_PackRevConfig* config,
+    const char* name);
+
+/** The index of the first carried value after `after` (-1 to start) in
+ *  `section` whose key is `key` (NULL: any key); -1 when there is none. */
+int
+RSCache_PackRevValueNext(
+    const struct RSCache_PackRevConfig* config,
+    const char* section,
+    const char* key,
+    int after);
+
+/** The index `id`, or NULL. */
 struct RSCache_PackRevIndex*
 RSCache_PackRevIndexFind(
-    struct RSCache_PackRevConfig* config,
-    enum RSCache_PackRevOutput output,
+    const struct RSCache_PackRevConfig* config,
     uint32_t id);
 
 /** The group `id` of `index`, or NULL. */
 struct RSCache_PackRevGroup*
 RSCache_PackRevGroupFind(
-    struct RSCache_PackRevIndex* index,
+    const struct RSCache_PackRevIndex* index,
     uint32_t id);
 
-/** The group of `index` named `name` (a config type: "varp"), or NULL. */
+/** The group named `name` of `index`, or NULL. */
 struct RSCache_PackRevGroup*
 RSCache_PackRevGroupNamed(
-    struct RSCache_PackRevIndex* index,
+    const struct RSCache_PackRevIndex* index,
     const char* name);
 
-/** `name`'s entry in a `@` group's namespace, or NULL. */
-const struct RSCache_PackRevName*
-RSCache_PackRevNameFind(
-    const struct RSCache_PackRevGroup* group,
+/** The type named `name`, or NULL. */
+struct RSCache_PackRevType*
+RSCache_PackRevTypeNamed(
+    const struct RSCache_PackRevConfig* config,
     const char* name);
 
-/** The entry with id `id`, or NULL. */
-const struct RSCache_PackRevName*
-RSCache_PackRevIdFind(
-    const struct RSCache_PackRevGroup* group,
+/** The record named `name` of `type`, or NULL. */
+const struct RSCache_PackRevRecord*
+RSCache_PackRevRecordNamed(
+    const struct RSCache_PackRevType* type,
+    const char* name);
+
+/** The record with id `id` of `type`, or NULL. */
+const struct RSCache_PackRevRecord*
+RSCache_PackRevRecordFind(
+    const struct RSCache_PackRevType* type,
     uint32_t id);
 
 /**
- * The group's server ids as build state, `name=id` lines, into an allocated
- * string (`*out_length` its length); release it with RSCache_PackRevStateFree.
+ * The build state for the next incremental build: every id the build issued,
+ * retired ones included, with its class label, as text in an allocation
+ * (`*out_length` its length). Release with RSCache_PackRevStateFree.
  */
 char*
 RSCache_PackRevStateWrite(
-    const struct RSCache_PackRevGroup* group,
+    const struct RSCache_PackRevConfig* config,
     size_t* out_length);
 
 void
@@ -217,22 +369,38 @@ RSCache_PackRevStateFree(char* state);
 
 /* ---- the stamp -------------------------------------------------------- */
 
-/** What both caches carry so the server can tell they belong together. */
+/** What the caches of one build carry so a reader can tell they belong
+ *  together. */
 struct RSCache_PackStamp
 {
-    uint64_t revconfig_hash;
-    /** CRC-32 of the client cache's 255/255 container bytes. */
-    uint32_t client_master_crc;
+    /** RSCache_PackRevConfig.hash. */
+    uint64_t layout_hash;
+    /** The CRC-32 of a cache's 255/255 (RSCache_MasterIndexBuild). */
+    uint32_t master_crc;
+    /** Whatever else the caller needs agreed, compared as bytes. */
+    uint32_t tag_length;
+    uint8_t tag[RSCACHE_PACKSTAMP_TAG_MAX];
 };
 
-/** The stamp's text form into `out`; its length (snprintf's). */
+/** Fill `stamp`. `tag_length` is at most RSCACHE_PACKSTAMP_TAG_MAX. */
+void
+RSCache_PackStampInit(
+    struct RSCache_PackStamp* stamp,
+    uint64_t layout_hash,
+    uint32_t master_crc,
+    const void* tag,
+    uint32_t tag_length);
+
+/** The stamp's text form (the tag in hex) into `out`; its length
+ *  (snprintf's). */
 int
 RSCache_PackStampWrite(
     const struct RSCache_PackStamp* stamp,
     char* out,
     size_t out_size);
 
-/** Parse a stamp's text. 1, or 0 when a field is missing or malformed. */
+/** Parse a stamp's text. 1, or 0 when a field is missing, repeated or
+ *  malformed. */
 int
 RSCache_PackStampParse(
     const char* text,
@@ -245,10 +413,66 @@ RSCache_PackStampMatch(
     const struct RSCache_PackStamp* a,
     const struct RSCache_PackStamp* b);
 
-/** The CRC a stamp records for a client cache's master index container. */
-uint32_t
-RSCache_PackStampMasterCrc(
-    const uint8_t* container,
-    size_t length);
+/* ---- the master index (255/255) --------------------------------------- */
+
+/*
+ * 255/255 is not on disk: it is built from the reference tables. Its container
+ * is uncompressed:
+ *
+ *   [0]     0 (no compression)
+ *   [1..4]  body length, 8 * N
+ *   [5..]   N entries of CRC-32 (u32), version (u32)
+ *
+ * N is the highest present index + 1; an absent index is zero-filled. An
+ * entry's CRC is over the index's reference-table container as served at
+ * 255/i (no version trailer); its version is the table's decoded version.
+ */
+
+#define RSCACHE_MASTER_INDEX_MAX_ENTRIES 255
+
+struct RSCache_MasterIndexEntry
+{
+    uint8_t present;
+    uint32_t crc;
+    uint32_t version;
+};
+
+/**
+ * The entry for a reference-table container as it is stored at 255/i (a u16
+ * or u32 version trailer is allowed and ignored); its version is decoded from
+ * the container. 1, or 0 when the bytes are not a reference-table container.
+ */
+int
+RSCache_MasterIndexEntryFromContainer(
+    const uint8_t* data,
+    size_t size,
+    struct RSCache_MasterIndexEntry* out);
+
+/** Encode `entries[0..count)` as 255/255 into an allocation (`*out_size` its
+ *  size). Release with RSCache_MasterIndexFree. */
+uint8_t*
+RSCache_MasterIndexEncode(
+    const struct RSCache_MasterIndexEntry* entries,
+    int count,
+    size_t* out_size);
+
+/**
+ * THE master index of a dat2 cache: every index whose reference table the
+ * disk has (RSCache_Dat2DiskReferenceTable non-NULL), its CRC over the raw
+ * 255/i container, its version from the decoded table. Returns the 255/255
+ * container and its CRC-32 in `*out_crc`; NULL with why in `err` when the
+ * cache has no reference table or one is malformed.
+ */
+uint8_t*
+RSCache_MasterIndexBuild(
+    struct RSCache_Dat2Disk* disk,
+    size_t* out_size,
+    uint32_t* out_crc,
+    char* err,
+    size_t err_size);
+
+/** NULL is fine. */
+void
+RSCache_MasterIndexFree(uint8_t* master);
 
 #endif /* RSCACHE_PACKREVCONFIG_H */

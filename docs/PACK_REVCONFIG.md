@@ -72,6 +72,42 @@ what a server is.
   any `[pack]` key it does not know are handed to the caller as written, with
   the file and line they came from.
 
+### The library's API
+
+`rscache_packrevconfig.h` reads the layout; `rscache_packbuild.h` writes an
+output.
+
+- **`RSCache_PackRevLoad`** reads a pack revconfig, its includes, every pack
+  file and every name table, and assigns ids. It answers OK, ERROR (with file
+  and line) or RESTART (the build state cannot be honoured: a name's class
+  changed, or its stored id is now pinned to another name).
+- **The id policy** is two callbacks. `classes` gives the id classes of one
+  namespace (a config type, or an index's groups): each a label, a range
+  `base..limit`, and whether it starts after the highest pinned id in that
+  range. `classify` puts an unpinned name in one of them; it sees the set of
+  outputs that list the name. Within a class, ids follow table order then
+  line order. A class with no id left is an error naming the type, the class
+  and the count. rscache does not range-check pinned ids; the caller does.
+- **Carried lines.** Every section other than `[pack]` and `[dat2_pack:*]`,
+  and every `[pack]` key other than `revision`, `epoch` and `include`, is
+  kept with its file, directory and line; included files first.
+- **The layout hash** covers every revconfig, pack file and name table
+  reached, each once. A file a carried line only names (the rename table) is
+  not read and not hashed.
+- **`RSCache_PackSource`** is the adapter: `open_group` (optional; may set
+  the group's compression, version, name hash and file ids), `file` (the
+  bytes of one file), `close_group`.
+- **`RSCache_PackFileSourceNew(root)`** is the adapter over files on disk:
+  `<root>/<index>/<group name>` is a one-file group, or a directory of files
+  named by id; `<root>/<index>/<type>/<record name>` is a record.
+- **`RSCache_PackBuild`** writes one output as a complete dat2 cache and
+  returns its master-index CRC. Each index chooses reference-table protocol
+  6 or 7; group ids past 65,535 and, under protocol 7, file ids past 65,535
+  are written. Every build writes a fresh cache: it does not update one in
+  place, and it does not encrypt groups (XTEA).
+- **The stamp** is the layout hash, the master-index CRC and a tag the
+  caller chooses; all three must match.
+
 ### Scripts
 
 sscompile writes each compiled script as a blob on disk, and the server's
@@ -398,7 +434,7 @@ share under `src/`.
    Old numeric saves load and convert on their next write.
    **1b. Unknown names are kept**, and the rename table. Before phase 1 is
    deployed.
-2. **rscache: the pack revconfig and the pack engine.** *(in progress.)*
+2. **rscache: the pack revconfig and the pack engine.** *(done.)*
    The generic parser (outputs by name, pinned and unpinned lines,
    `include`, carried sections), id assignment by a caller's policy, build
    state, the layout hash, the master-index function, the source adapter

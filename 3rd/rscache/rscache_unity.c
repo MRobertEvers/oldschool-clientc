@@ -92,6 +92,7 @@
 #include "src/rscache_serverpack.c"
 #include "src/rscache_valuetype.c"
 #include "src/rscache_packrevconfig.c"
+#include "src/rscache_packbuild.c"
 /* Revision modules last: they sit above the datatypes and name the codecs they
  * bind, so they must see every datatype header. */
 #include "src/revisions/revisions.c"
