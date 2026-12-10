@@ -478,6 +478,85 @@ record_codec(
     }
 }
 
+/*
+ * The oracle child's allocator: every block ends flush against a PROT_NONE
+ * page, so the old decoders' reads past one of their own arrays (a texture
+ * coordinate index past the triangles, say) fault instead of reading the
+ * malloc slack. Child-only; never installed in the parent.
+ */
+struct guard_head
+{
+    void* map;
+    size_t map_size;
+    size_t size;
+};
+
+static void*
+guard_malloc(
+    size_t size,
+    void* user)
+{
+    (void)user;
+    long page = sysconf(_SC_PAGESIZE);
+    size_t need = size + sizeof(struct guard_head);
+    size_t span = (need + (size_t)page - 1) / (size_t)page * (size_t)page;
+    uint8_t* map = mmap(NULL, span + (size_t)page, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if( map == MAP_FAILED )
+        return NULL;
+    mprotect(map + span, (size_t)page, PROT_NONE);
+    uint8_t* block = map + span - size;
+    struct guard_head head = { map, span + (size_t)page, size };
+    memcpy(block - sizeof(head), &head, sizeof(head));
+    return block;
+}
+
+static void
+guard_free(
+    void* ptr,
+    void* user)
+{
+    (void)user;
+    if( !ptr )
+        return;
+    struct guard_head head;
+    memcpy(&head, (uint8_t*)ptr - sizeof(head), sizeof(head));
+    munmap(head.map, head.map_size);
+}
+
+static void*
+guard_calloc(
+    size_t count,
+    size_t size,
+    void* user)
+{
+    void* p = guard_malloc(count * size, user);
+    if( p )
+        memset(p, 0, count * size);
+    return p;
+}
+
+static void*
+guard_realloc(
+    void* ptr,
+    size_t size,
+    void* user)
+{
+    void* p = guard_malloc(size, user);
+    if( p && ptr )
+    {
+        struct guard_head head;
+        memcpy(&head, (uint8_t*)ptr - sizeof(head), sizeof(head));
+        memcpy(p, ptr, head.size < size ? head.size : size);
+        guard_free(ptr, user);
+    }
+    return p;
+}
+
+static const struct RSCache_Allocator g_guard_allocator = {
+    guard_malloc, guard_calloc, guard_realloc, guard_free, NULL
+};
+
 enum old_outcome
 {
     OLD_MODEL,
@@ -485,14 +564,17 @@ enum old_outcome
     OLD_UB
 };
 
-/** Run the oracle on `data` in a child; fill `r` with its record. */
+/** Run the oracle on `data` in a child; fill `r` with its record. `ob2_only`:
+ *  the record is just the old OB2 decoder's model and provenance (no stamp
+ *  dispatch, no face-alpha fill) -- what the OB2 retry would have produced. */
 static enum old_outcome
 record_old(
     struct rec* r,
     const uint8_t* data,
     int size,
     char* why,
-    size_t why_size)
+    size_t why_size,
+    int ob2_only)
 {
     int fds[2];
     if( pipe(fds) != 0 )
@@ -531,11 +613,23 @@ record_old(
         uint8_t* in = map + span - (size_t)size;
         memcpy(in, data, (size_t)size);
 
+        RSCache_SetAllocator(&g_guard_allocator);
         g_oracle_base = in;
         g_oracle_size = size;
         g_oracle_oob = 0;
         struct rec mine = { 0 };
-        record_codec(&mine, in, size, 1);
+        if( ob2_only )
+        {
+            struct RSCache_ModelProvenance* p = calloc(1, sizeof(*p));
+            assert(p);
+            struct RSCache_Model* m = decode_ob2(in, size, p);
+            rec_model(&mine, m);
+            rec_prov(&mine, m ? p : NULL);
+        }
+        else
+        {
+            record_codec(&mine, in, size, 1);
+        }
         uint8_t status = g_oracle_oob ? 2 : 0;
         if( write(fds[1], &status, 1) != 1 )
             _exit(4);
@@ -610,9 +704,16 @@ struct tally
     int byte_exact;
     int ub_new_rejected;
     int ub_new_accepted;
+    int ub_rescued;
 };
 
 static int g_verbose_budget = 20;
+
+static struct RSCache_Model* form_decode(
+    const struct RSCache_ModelForm* form,
+    const uint8_t* data,
+    int size,
+    struct RSCache_ModelProvenance** out_prov);
 
 /** Compare old and new on one input; returns 1 if the new code accepted it. */
 static int
@@ -631,7 +732,7 @@ compare_one(
     struct rec old_rec = { 0 };
     struct rec new_rec = { 0 };
     char why[256] = "";
-    enum old_outcome oc = record_old(&old_rec, data, size, why, sizeof(why));
+    enum old_outcome oc = record_old(&old_rec, data, size, why, sizeof(why), 0);
     record_codec(&new_rec, copy, size, 0);
 
     int new_accepted = 0;
@@ -686,7 +787,48 @@ compare_one(
     {
         t->old_ub++;
         rscache_test_checks++;
-        if( new_accepted )
+        /* The one way the new code may accept what the old code could not read:
+         * the stamped form rejects (the old stamped decoder ran off the input),
+         * and the OB2 retry -- dead code before, since the old stamped decoders
+         * never returned NULL -- decodes the file. Then the result must be what
+         * the old OB2 decoder makes of the same bytes. */
+        int rescued = 0;
+        int stamp = RSCACHE_MODEL_STAMP_NONE;
+        if( size >= 2 && copy[size - 2] == 0xFF )
+            stamp = copy[size - 1] == 0xFF   ? RSCACHE_MODEL_STAMP_FFFF
+                    : copy[size - 1] == 0xFE ? RSCACHE_MODEL_STAMP_FFFE
+                    : copy[size - 1] == 0xFD ? RSCACHE_MODEL_STAMP_FFFD
+                                             : RSCACHE_MODEL_STAMP_NONE;
+        if( new_accepted && stamp != RSCACHE_MODEL_STAMP_NONE )
+        {
+            const struct RSCache_ModelForm* stamped =
+                RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL.by_stamp[stamp];
+            struct RSCache_Model* sm = stamped->new_decode(copy, size, NULL);
+            if( !sm )
+            {
+                struct rec o = { 0 }, n = { 0 };
+                char why2[256] = "";
+                enum old_outcome o2 = record_old(&o, data, size, why2, sizeof(why2), 1);
+                struct RSCache_ModelProvenance* p = NULL;
+                struct RSCache_Model* m = form_decode(&RSCACHE_MODEL_FORM_OB2_V1, copy, size, &p);
+                rec_model(&n, m);
+                rec_prov(&n, p);
+                rescued = o2 == OLD_MODEL && o.size == n.size && memcmp(o.data, n.data, o.size) == 0;
+                RSCache_ModelFree(m);
+                RSCache_ModelProvenanceFree(p);
+                rec_free(&o);
+                rec_free(&n);
+            }
+            RSCache_ModelFree(sm);
+        }
+        if( strncmp(label, "random", 6) == 0 && g_verbose_budget-- > 0 )
+            printf("   NOTE %s: the old encoder wrote a file the old decoder cannot read (%s); "
+                   "new %s\n", label, why, new_accepted ? "accepts" : "rejects");
+        if( rescued )
+        {
+            t->ub_rescued++;
+        }
+        else if( new_accepted )
         {
             t->ub_new_accepted++;
             if( g_verbose_budget-- > 0 )
@@ -714,6 +856,19 @@ compare_one(
             rscache_test_failures++;
             char diff[512];
             rec_diff(&old_rec, &new_rec, diff, sizeof(diff));
+            /* MODEL_FORMS_DUMP=<dir>: keep the input for a closer look. */
+            const char* dump = getenv("MODEL_FORMS_DUMP");
+            if( dump )
+            {
+                char path[512];
+                snprintf(path, sizeof(path), "%s/disagree_%d.bin", dump, t->inputs);
+                FILE* f = fopen(path, "wb");
+                if( f )
+                {
+                    fwrite(copy, 1, (size_t)size, f);
+                    fclose(f);
+                }
+            }
             if( g_verbose_budget-- > 0 )
                 printf("   FAIL %s (size %d): old and new differ at %s; new decoded as %s, stamp %02x%02x\n", label, size, diff, new_form, size >= 2 ? copy[size - 2] : 0, size >= 2 ? copy[size - 1] : 0);
         }
@@ -749,9 +904,9 @@ tally_print(
 {
     printf(
         "   %s: %d inputs; old: %d model, %d null, %d UB | agree %d, disagree %d | "
-        "UB: new rejected %d, new accepted %d | byte-exact %d\n",
+        "UB: new rejected %d, rescued by the OB2 retry %d, new accepted %d | byte-exact %d\n",
         name, t->inputs, t->old_model, t->old_null, t->old_ub, t->agree, t->disagree,
-        t->ub_new_rejected, t->ub_new_accepted, t->byte_exact);
+        t->ub_new_rejected, t->ub_rescued, t->ub_new_accepted, t->byte_exact);
 }
 
 /* ========================================================== sample corpus === */
