@@ -7,3 +7,9 @@
  * part with another area reports it instead of adding it here. See
  * src/forms/README.md.
  */
+
+// clang-format off
+/* The opcode-stream driver every opcode-stream form is a table for. See
+ * src/forms/parts/README.md. */
+#include "opstream.c"
+// clang-format on
