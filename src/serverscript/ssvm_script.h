@@ -158,6 +158,17 @@ struct SSVM_Script
      *  script's bytes: the provider sets it from the pack's header. 0 (a script
      *  assembled in memory) reads as the current layout. */
     uint8_t var_secondary_bit;
+
+    /**
+     * The locals' source names, for the debugger: `[int_local_count +
+     * string_local_count]`, the int slots first, each owned and without the
+     * `$`. NULL when the pack carried no `script.dbg` (a LostCity corpus, an
+     * older build); one entry is NULL when the slot had no name.
+     *
+     * Not part of the LostCity bytecode, so SSVM_ScriptEncode never writes
+     * it: it travels in a sidecar (SSVM_ScriptLocalNamesFormat / Parse).
+     */
+    char** local_names;
 };
 
 /*
@@ -262,6 +273,39 @@ void
 SSVM_ScriptFreeIn(
     struct ToriMem_Group* group,
     struct SSVM_Script* script);
+
+/**
+ * The local names as one line of sidecar text, `a,b\tc`: the int locals
+ * comma-separated, a tab, then the string locals. An unnamed slot is empty.
+ * Writes at most `capacity` bytes (NUL included) and returns the length the
+ * whole text needs, excluding the NUL; 0 when the script has no names.
+ */
+size_t
+SSVM_ScriptLocalNamesFormat(
+    const struct SSVM_Script* script,
+    char* out,
+    size_t capacity);
+
+/**
+ * Attach names parsed from `text` (`length` bytes, the format above) to a
+ * script, allocated in `group`. Replaces any names it had. Returns 0, and
+ * leaves the script without names, when the text does not hold exactly
+ * int_local_count + string_local_count entries -- a sidecar from another
+ * build -- so a mismatched sidecar shows `$i0`, never a wrong name.
+ */
+int
+SSVM_ScriptLocalNamesParse(
+    struct ToriMem_Group* group,
+    struct SSVM_Script* script,
+    const char* text,
+    size_t length);
+
+/** The source name of an int (`is_string` 0) or string local, or NULL. */
+const char*
+SSVM_ScriptLocalName(
+    const struct SSVM_Script* script,
+    int is_string,
+    int slot);
 
 /** Source line for a pc, or 0 when there is no line table. */
 int32_t

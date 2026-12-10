@@ -19,6 +19,7 @@
 #include "mem/torirs_mem.h"
 #include "torirs_server.h"
 #include "torirs_server_recording.h"
+#include "torirs_server_debug.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"
 
@@ -648,9 +649,7 @@ unequip_slot(
 /* Movement                                                            */
 /* ------------------------------------------------------------------ */
 
-/* Drop whatever route the player was walking. Exported because arriving at a
- * combat target ends the walk, and that decision is combat's
- * (`ToriRSServer_CombatPlayerApproach`), not this file's. */
+/* Drop whatever route the player was walking. */
 void
 ToriRSServer_WorldStepsClear(struct ToriRSServerPlayer* player)
 {
@@ -2431,20 +2430,6 @@ interaction_try(
     reached = ToriRSServer_SceneReached(
         ToriRSServer_PlayerReachLevel(srv, player, target_x, target_z), reach_x, reach_z,
         target_x, target_z, &approach);
-    /* The claimed Attack fires from WEAPON RANGE: within range of the reach
-     * position with LoS, the interaction counts as REACHED and the ordinary
-     * OP dispatch below runs content's combat loop ([opnpc2,_] swings and
-     * re-arms itself with p_opnpc). This — not an engine engage — is what
-     * makes a bow shoot from the deck: the engine has no attack clock of
-     * its own, so engage-and-clear produced a fight that never swung.
-     * Content's ap rung above still has first claim at range. */
-    if( !reached && interaction->kind == TORIRSSERVER_INTERACT_NPC &&
-        interaction->use_on == 0 && interaction->spell == 0 && interaction->op >= 1 &&
-        interaction->op <= 5 &&
-        ToriRSServer_WorldEngineClaimedVerb(
-            SS_TRIGGER_OPNPC1 + (interaction->op - 1), interaction->target_id) &&
-        ToriRSServer_CombatAtRangeReady(srv, interaction->npc_slot) )
-        reached = 1;
     /* Ground obj EXACT: standing on the tile. Retry 1x1 adjacent only when
      * we have finished trying to walk (no step this tick, no waypoints left)
      * — and never mutate `approach` itself: the re-route below must keep
@@ -2609,40 +2594,10 @@ interaction_try(
             return 1;
         }
 
-        /*
-         * Content's first refusal on the interaction, before any trigger.
-         *
-         * There is no way to write "ask me about every npc first" as a trigger
-         * — a name binding is exclusive and `[opnpc1,_]` shadows every specific
-         * handler in the game. Treasure Trails needs it (a cryptic clue can
-         * point at any of 218 npcs, 139 of which already own an `[opnpc1,…]`),
-         * and so will the Slayer and achievement-diary task hooks.
-         *
-         * Optional by construction: a tree that defines neither proc pays one
-         * failed name lookup and behaves exactly as it did. See
-         * `ToriRSServer_ScriptsRunClaim`.
-         */
-        {
-            int32_t claimed = 0;
-            int32_t claim_args[2] = { (int32_t)target_id, (int32_t)op_num };
-
-            if( kind == TORIRSSERVER_INTERACT_NPC &&
-                ToriRSServer_ScriptsRunClaim(srv, "[proc,interact_npc_claim]", slot, -1,
-                                          claim_args, 2, &claimed) &&
-                claimed )
-                return 1;
-            if( kind == TORIRSSERVER_INTERACT_LOC )
-            {
-                claim_args[0] = (int32_t)target_id;
-                if( ToriRSServer_ScriptsRunClaim(
-                        srv, "[proc,interact_loc_claim]", -1,
-                        find_interaction_loc(loc_x, loc_z, loc_level, target_id), claim_args, 2,
-                        &claimed) &&
-                    claimed )
-                    return 1;
-            }
-        }
-
+        /* No claim is asked before the trigger: a Treasure Trails target's
+         * own handler opens with the clue check (tools/trail_claim_gates.py),
+         * so the clue's dialogue is that handler's run, not a script started
+         * here ahead of it. */
         switch( kind )
         {
         case TORIRSSERVER_INTERACT_NPC:
@@ -3312,6 +3267,11 @@ player_take_step(struct ToriRSServerPlayer* player)
     prev_x = player->x;
     prev_z = player->z;
     dir = player_plan_step(player, &next_x, &next_z);
+    /* A zone the script debugger halted is a wall to everyone outside it: the
+     * player stops at its edge with the route kept, as at any blocked tile. */
+    if( dir >= 0 &&
+        ToriRSServer_DebugHaltRefusesStep(prev_x, prev_z, next_x, next_z, player->level) )
+        dir = -1;
     if( dir < 0 )
     {
         player->last_step_x = prev_x;
@@ -5151,6 +5111,19 @@ ToriRSServer_WorldNpcOwner(
 }
 
 int
+ToriRSServer_WorldNpcFindable(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerNpc* npc,
+    const struct ToriRSServerPlayer* player)
+{
+    assert(npc);
+    /* null-sentinel: no player is a world-side search, which sees public npcs */
+    if( !player )
+        return npc->owner_gen == 0;
+    return ToriRSServer_WorldNpcVisibleTo(srv, npc, player);
+}
+
+int
 ToriRSServer_WorldNpcVisibleTo(
     struct ToriRSServer* srv,
     const struct ToriRSServerNpc* npc,
@@ -5390,6 +5363,16 @@ npc_take_step(struct ToriRSServerNpc* npc)
         try_dz = dz;
     }
     /* else stall — keep waypoint */
+
+    /* A zone the script debugger halted is a wall to everything outside it:
+     * the npc keeps its route and waits at the edge. */
+    if( (try_dx != 0 || try_dz != 0) &&
+        ToriRSServer_DebugHaltRefusesStep(npc->x, npc->z, npc->x + try_dx, npc->z + try_dz,
+                                          npc->level) )
+    {
+        try_dx = 0;
+        try_dz = 0;
+    }
 
     npc->last_step_x = prev_x;
     npc->last_step_z = prev_z;
@@ -5920,6 +5903,42 @@ npc_mode_target_valid(
  * Returns 1 when the mode took the npc's movement for this tick, so the roam
  * below leaves it alone.
  */
+/*
+ * 1 when the active player's latched interaction points into a zone the
+ * script debugger halted. The interaction is held, not cleared: the player
+ * stands, and the op fires once the zone resumes.
+ */
+static int
+interaction_target_debug_hidden(struct ToriRSServer* srv)
+{
+    const struct ToriRSServerPlayer* player = srv->active_player;
+    const struct ToriRSServerInteraction* interaction = &player->interaction;
+
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        return 0;
+    if( interaction->kind == TORIRSSERVER_INTERACT_NPC )
+    {
+        const struct ToriRSServerNpc* npc;
+
+        if( interaction->npc_slot < 0 || interaction->npc_slot >= TORIRSSERVER_NPC_MAX )
+            return 0;
+        npc = &srv->npcs[interaction->npc_slot];
+        return TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level);
+    }
+    if( interaction->kind == TORIRSSERVER_INTERACT_PLAYER )
+    {
+        const struct ToriRSServerPlayer* other;
+
+        if( interaction->npc_slot < 0 || interaction->npc_slot >= TORIRSSERVER_PLAYER_MAX )
+            return 0;
+        other = &srv->players[interaction->npc_slot];
+        return TORIRSSERVER_DEBUG_HIDDEN(srv, other->x, other->z, other->level);
+    }
+    if( interaction->kind == TORIRSSERVER_INTERACT_NONE )
+        return 0;
+    return TORIRSSERVER_DEBUG_HIDDEN(srv, interaction->x, interaction->z, interaction->level);
+}
+
 int
 npc_run_mode(
     struct ToriRSServer* srv,
@@ -5956,6 +5975,11 @@ npc_run_mode(
             ToriRSServer_NpcResetDefaults(npc);
             return 0;
         }
+        /* A target in a zone the script debugger halted is out of reach:
+         * the npc stands where it is and does not act, and keeps its mode so
+         * the fight carries on when the zone is resumed. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, player->x, player->z, player->level) )
+            return 1;
         range = npc_player_range(npc, player);
     }
 
@@ -6131,34 +6155,11 @@ npc_run_mode(
          * and for the same reason. Continuous combat does not use this path:
          * combat_npc_tick fires AI_OPPLAYER2 on the attack clock instead. */
         npc->mode = TORIRSSERVER_NPCMODE_NONE;
-        /* `opplayer2` is a SWING, whoever set the mode (npc_retaliate's
-         * npc_setmode(opplayer2) is the common one), so it answers to the same
-         * single-way rule as combat_npc_tick's clock-owned swing: LostCity
-         * `[ai_opplayer2,_] gosub(npc_default_attack)` gives the player up
-         * with npc_setmode(null) when a DIFFERENT npc hit him in the last
-         * eight ticks, and otherwise stamps %lastcombat / %aggressive_npc
-         * through [proc,npc_set_attack_vars] (LostCity_Content2
-         * skill_combat/scripts/npc/npc_combat.rs2:1-4, 40-55, 338-352).
-         * This path used to fire the trigger and stamp nothing, so the first
-         * swing of a retaliating npc left the player unclaimed and a second
-         * monster free to engage him (seam22 passive_cheat_rows_regressed:
-         * combat_trace read claim=-1/0 after the prison-door suit's first
-         * swing). The rule is content's now (ToriRSServer_CombatNpcSwingSingles). */
-        if( op == 1 )
-        {
-            enum ToriRSServerSinglesSwing singles =
-                ToriRSServer_CombatNpcSwingSingles(srv, player, slot);
-
-            if( singles == TORIRSSERVER_SINGLES_GIVE_UP )
-                return 1;
-            /* "Doesnt change mode! Keeps trying!": put back the mode cleared
-             * above, so it asks again next turn. */
-            if( singles == TORIRSSERVER_SINGLES_WAIT )
-            {
-                npc->mode = TORIRSSERVER_NPCMODE_OPPLAYER1 + op;
-                return 1;
-            }
-        }
+        /* `opplayer2` is a SWING, whoever set the mode, and answers to the
+         * single-way rule the handler asks itself (~npc_swing_check, the
+         * first line of every [ai_opplayer2]): another npc's fight gives the
+         * player up, another player's fight puts this mode back to ask again
+         * next turn, and a swing that goes ahead is stamped. */
         ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_AI_OPPLAYER1 + op, npc->type, -1, slot);
         return 1;
     }
@@ -6278,6 +6279,10 @@ advance_npcs(struct ToriRSServer* srv)
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
+
+        /* Halted by the script debugger: not even its despawn clock runs. */
+        if( npc->active && TORIRSSERVER_DEBUG_HALTED(srv, npc->x, npc->z, npc->level) )
+            continue;
 
         /*
          * An `npc_add` with a duration expires here, before anything else in
@@ -6962,6 +6967,16 @@ ground_tick(struct ToriRSServer* srv)
     {
         struct ToriRSServerGroundObj* obj = &srv->ground[i];
 
+        /* Halted by the script debugger: a drop's clocks wait, so it neither
+         * turns public nor vanishes while the zone is stopped. */
+        if( (obj->active || obj->respawn_tick >= 0) &&
+            TORIRSSERVER_DEBUG_HALTED(srv, obj->x, obj->z, obj->level) )
+        {
+            ToriRSServer_DebugFreezeClock(srv, &obj->respawn_tick);
+            ToriRSServer_DebugFreezeClock(srv, &obj->public_tick);
+            ToriRSServer_DebugFreezeClock(srv, &obj->despawn_tick);
+            continue;
+        }
         if( !obj->active )
         {
             /* A taken spawn comes back where it was. */
@@ -8044,19 +8059,9 @@ handle_opnpc(
     ToriRSServer_WorldClearPendingAction(srv);
 
     info = ToriRSServer_NpcInfo(npc->type);
-    /* An operated ship weapon or a following crewmate consumes the same
-     * visible Attack intent. Content decides whether that order is naval;
-     * otherwise the ordinary player combat interaction below remains intact. */
-    if( op_num>=1 && op_num<=5 && info->ops[op_num-1] &&
-        strcmp(info->ops[op_num-1],"Attack")==0 && srv->scripts_ok &&
-        ToriRSServer_VesselAtTile(srv,srv->active_player->x,srv->active_player->z) )
-    {
-        const struct SSVM_Script* hook=SSVM_ProviderGetByName(srv->scripts,"[proc,sailing_attack_target]");
-        int32_t target=(int32_t)(((uint32_t)npc->generation<<16)|(uint32_t)slot);
-        int32_t handled=0;
-        if( hook && ToriRSServer_ScriptsRunHookInt(srv,hook,&target,1,&handled) && handled )
-            return;
-    }
+    /* An Attack from a ship's deck is content's to turn into a cannon order:
+     * the Attack's ap label asks ~sailing_attack_target on the first tick,
+     * before the rider steps. */
     ToriRSServer_WorldInteractionSet(srv, TORIRSSERVER_INTERACT_NPC, op_num, slot, npc->type, npc->x,
                                   npc->z, npc->level, info->size, info->size);
     {
@@ -9574,11 +9579,17 @@ vessel_deck_fill_from(
 }
 
 
-/* Both spawn commands build exactly the same furnished deck. The absolute
- * ocean fixture must not skip the content proc that equips normal boats. */
+/* The engine half of furnishing a deck: the owned-boat slot, the template's
+ * terrain copied into the instance, the instance built, and a newly owned
+ * boat's saved-boat varbits. Fills `out` with what content's half
+ * ([proc,sailing_deck_furnished]) needs -- the facilities, the owned boat's
+ * saved parts -- which runs after this returns: from content, after
+ * `vessel_furnish` (~sailing_furnish); from the spawn cheats, as a run of its
+ * own (vessel_deck_furnished_run). It used to run those procs from in here,
+ * inside the `vessel_furnish` command. */
 static void
 vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
-                  int src_x, int src_z)
+                  int src_x, int src_z, struct ToriRSServerDeckBuilt* out)
 {
     int base_x = 0, base_z = 0;
     assert(srv);
@@ -9610,9 +9621,6 @@ vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
     ToriRSServer_MapInstanceBuild(srv->cache, vessel->instance);
     ToriRSServer_WorldMapInstanceBuilt(srv, vessel->instance);
     ToriRSServer_MapInstanceBase(vessel->instance, &base_x, &base_z);
-    int32_t args[4] = { vessel->index, vessel->config_id,
-        coord_pack_deck(base_x, base_z), coord_pack_deck(src_x, src_z) };
-    int ran = ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_deck_built]", args, 4);
     if( newly_owned && vessel->cargo_slot>0 && srv->active_player )
     {
         const char* keys[] = {"owned","type","name_1","name_2","name_3","stored_hp","stored_maxhp"};
@@ -9626,30 +9634,34 @@ vessel_deck_build(struct ToriRSServer* srv, struct ToriRSServerVessel* vessel,
             if( id>=0 ) ToriRSServer_VarbitSet(srv,id,values[i]);
         }
     }
-
+    out->status = TORIRSSERVER_DECK_BUILT;
     if( newly_owned )
-    {
-        int32_t owned_args[2]={vessel->index,vessel->cargo_slot};
-        ToriRSServer_ScriptsRunProc(srv,"[proc,sailing_custom_sync_slot]",owned_args,2);
-    }
+        out->status = TORIRSSERVER_DECK_BUILT_NEW_OWNED;
     else if( vessel->cargo_slot > 0 && srv->active_player )
-    {
-        /* Furnishing a reconstructed owned hull must not overwrite its saved
-         * name, HP or selected parts with the template's defaults. */
-        int32_t owned_args[2] = { vessel->index, vessel->cargo_slot };
-        ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_facilities_load_owned]", owned_args, 2);
-        ToriRSServer_VesselRestoreOwned(srv, vessel);
-    }
+        out->status = TORIRSSERVER_DECK_BUILT_OWNED;
+    out->config = vessel->config_id;
+    out->slot = vessel->cargo_slot;
+    out->base = coord_pack_deck(base_x, base_z);
+    out->src = coord_pack_deck(src_x, src_z);
+}
 
-    if( srv->verbose )
-        fprintf(stderr, "torirsserver: sailing_deck_built ran=%d handle=%d config=%d\n",
-                ran, vessel->index, vessel->config_id);
+/* Content's half of a deck a cheat built: a run of its own, not nested. */
+static void
+vessel_deck_furnished_run(struct ToriRSServer* srv, const struct ToriRSServerVessel* vessel,
+                          const struct ToriRSServerDeckBuilt* built)
+{
+    int32_t args[6] = { vessel->index, built->status, built->config, built->slot,
+                        built->base, built->src };
+    ToriRSServer_ScriptsRunProc(srv, "[proc,sailing_deck_furnished]", args, 6);
 }
 
 int
-ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle)
+ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle,
+                                   struct ToriRSServerDeckBuilt* out)
 {
     assert(srv);
+    assert(out);
+    memset(out, 0, sizeof(*out));
     struct ToriRSServerVessel* vessel = ToriRSServer_VesselGet(srv, handle);
     /* Raft, skiff, sloop; config 4 is Will and Anne's boat in Pandemonium,
      * the cache's sailing_boat_will_anne (temporary_boat), whose deck is the
@@ -9660,7 +9672,19 @@ ToriRSServer_VesselBuildPlayerDeck(struct ToriRSServer* srv, int handle)
     if( !ToriRSServer_VesselCanOccupy(vessel, vessel->fine_x, vessel->fine_z, vessel->angle) )
         return 0;
     int type = vessel->config_id - 1;
-    vessel_deck_build(srv, vessel, sources[type][0], sources[type][1]);
+    vessel_deck_build(srv, vessel, sources[type][0], sources[type][1], out);
+    return 1;
+}
+
+int
+ToriRSServer_VesselFurnish(struct ToriRSServer* srv, int handle)
+{
+    struct ToriRSServerDeckBuilt built;
+
+    assert(srv);
+    if( !ToriRSServer_VesselBuildPlayerDeck(srv, handle, &built) )
+        return 0;
+    vessel_deck_furnished_run(srv, ToriRSServer_VesselGet(srv, handle), &built);
     return 1;
 }
 
@@ -11538,6 +11562,7 @@ ToriRSServer_RunCheatLadder(
          * ones are on the castle's top floor, two staircases from the spawn
          * tile, which is a long way to go to check a packet. */
         ToriRSServer_BankOpen(srv);
+        ToriRSServer_ScriptsEngineMounted(player, ToriRSServer_Ids()->iface_bankmain);
         return TORIRSSERVER_TRIGGER_RAN;
     }
 
@@ -12639,7 +12664,12 @@ ToriRSServer_RunCheatLadder(
 
         ToriRSServer_VesselDeckZones(vessel, &zones_x, &zones_z);
         ToriRSServer_MapInstanceBase(vessel->instance, &base_tile_x, &base_tile_z);
-        vessel_deck_build(srv, vessel, src_x, src_z);
+        {
+            struct ToriRSServerDeckBuilt built;
+
+            vessel_deck_build(srv, vessel, src_x, src_z, &built);
+            vessel_deck_furnished_run(srv, vessel, &built);
+        }
 
         fprintf(
             stderr,
@@ -12787,7 +12817,12 @@ ToriRSServer_RunCheatLadder(
          * template's far edge past the ship's stern. */
         ToriRSServer_VesselDeckZones(vessel, &zones_x, &zones_z);
         ToriRSServer_MapInstanceBase(vessel->instance, &base_tile_x, &base_tile_z);
-        vessel_deck_build(srv, vessel, src_x, src_z);
+        {
+            struct ToriRSServerDeckBuilt built;
+
+            vessel_deck_build(srv, vessel, src_x, src_z, &built);
+            vessel_deck_furnished_run(srv, vessel, &built);
+        }
 
         say(srv, "Vessel %d (config %d, view %d) at %d,%d; deck %d,%d.", handle,
             config_id, vessel->view_id, tile_x, tile_z, base_tile_x, base_tile_z);
@@ -16740,6 +16775,13 @@ world_seat_player(
     player->world = srv;
     player->pid = pid;
     player->login_generation = generation;
+    /* Not fighting npc slot 0 and not walking to waypoint 0: the memset's 0
+     * means both. WorldPlayerInit sets them again; a seat that is ticked before
+     * it (a selftest's second player) used to walk a route nobody gave it, and
+     * the only thing that stopped it was the engine's combat walker failing to
+     * route to npc 0 and dropping the route on the way. */
+    player->combat_target = -1;
+    player->waypoint_index = -1;
     /* No dodge window, no dodge yet (a 0 would be tick 0's). */
     player->exact_yaw = -1;
     player->dodge_to_tick = -1;
@@ -16770,6 +16812,9 @@ world_seat_player(
     if( pid >= srv->player_count )
         srv->player_count = pid + 1;
     ToriRSServer_WorldSetActive(srv, player);
+    /* A new client in this seat has been told nothing about halted zones. */
+    if( session && srv->debug )
+        ToriRSServer_DebugPlayerConnected(srv, pid);
     return player;
 }
 
@@ -17493,6 +17538,16 @@ ToriRSServer_WorldPlayerInit(struct ToriRSServerPlayer* player)
          */
         player->last_input_tick =
             session && world ? (int32_t)world->tick : TORIRSSERVER_INPUT_TICK_NEVER;
+        /* And the logout phase's three clocks with it, as world_seat_player
+         * stamps them. The memset left them at 0, which is not NEVER: a player
+         * with no session read as "connection lost since tick 0" and was
+         * idle-logged-out at world tick logout_no_connection_ticks (the
+         * selftest's player, mid-conversation), and a real login to a world
+         * older than TORIRSSERVER_SESSION_LIMIT_TICKS was a six-hour session
+         * on its first tick. */
+        player->last_response_tick = player->last_input_tick;
+        player->last_connected_tick = player->last_input_tick;
+        player->session_start_tick = player->last_input_tick;
         ToriRSServer_IfStateInit(&player->interfaces);
     }
     /* On the home tile, not in the middle of the scene: the scene is 104 tiles
@@ -18544,6 +18599,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
                                        TORIRSSERVER_COM_CHILD(ids->com_toplevel_display_orbs),
                                        mobile ? ids->iface_orbs_osm : ids->iface_orbs,
                                        1);
+            ToriRSServer_ScriptsEngineMounted(player, mobile ? ids->iface_orbs_osm : ids->iface_orbs);
             ToriRSServer_WorldOpenWelcomeScreen(player);
         }
         else
@@ -18939,6 +18995,10 @@ ToriRSServer_WorldAttachPlayer(
 
     /* The parked recording continues, and RECONNECT_OK is its next record. */
     ToriRSServer_RecordingLogin(player, 1);
+    /* The new client kept its widgets but not what it was told about halted
+     * zones: App_NetSessionReset forgets the debug state with the scene. */
+    if( srv->debug )
+        ToriRSServer_DebugPlayerConnected(srv, player->pid);
     /* Before any game packet: the response is read raw, and it carries the
      * player-info init that seeds where the client stands. */
     player->login_reconnect = 1;
@@ -19006,7 +19066,6 @@ enum
     PP_FACE,
     PP_LOCKED,
     PP_INTERACT_PRE,
-    PP_APPROACH,
     PP_ADVANCE,
     PP_INTERACT_POST,
     PP_TAIL,
@@ -19147,9 +19206,14 @@ world_mapinstance_linger(struct ToriRSServer* srv)
 static void
 phase_world(struct ToriRSServer* srv)
 {
-    ToriRSServer_ScriptsResumeWorld(srv);
+    /* A world pause holds the world's own scripts too. */
+    if( !srv->debug_halt || srv->debug_halt->world_holds == 0 )
+        ToriRSServer_ScriptsResumeWorld(srv);
     ToriRSServer_CombatRespawnTick(srv);
-    world_mapinstance_linger(srv);
+    /* No instance is released while anything is halted: a held script or a
+     * paused zone may be inside it, and the linger only waits longer. */
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        world_mapinstance_linger(srv);
 }
 
 /*
@@ -19429,6 +19493,13 @@ ToriRSServer_WorldControlIn(
         ToriRSServer_WorldInput(player, TORIRSSERVER_INPUT_SETTINGS_VAR, payload, len);
         return;
     }
+    /* The script debugger's menu rows: through the tick too, where the
+     * server is at hand and the player's permission can be asked. */
+    if( type == TORIRS_CONTROL_DEBUG_REQ && len == TORIRS_CONTROL_DEBUG_REQ_BYTES )
+    {
+        ToriRSServer_WorldInput(player, TORIRSSERVER_INPUT_DEBUG_REQ, payload, len);
+        return;
+    }
     fprintf(stderr, "torirsserver: <- control %s (%d) of %d bytes not understood; dropped\n",
             torirs_control_type_name(type), type, len);
 }
@@ -19513,6 +19584,11 @@ phase_clients_in(struct ToriRSServer* srv)
         player->input_queue = NULL;
         player->input_queue_len = 0;
         player->input_queue_capacity = 0;
+        /* Halted by the script debugger: what the client sent is dropped, not
+         * kept for later -- a click made while frozen is not a click the
+         * player would expect to land when the zone resumes. */
+        int const halted = TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level);
+
         while( at < len && player->active )
         {
             int name;
@@ -19524,7 +19600,13 @@ phase_clients_in(struct ToriRSServer* srv)
             at += WORLD_INPUT_HEADER;
             assert(body >= 0);
             assert(at + body <= len);
-            if( name == TORIRSSERVER_INPUT_SETTINGS_VAR )
+            /* An admin standing in the zone they stopped can still let it
+             * go: the debugger's own rows are read, the rest is dropped. */
+            if( name == TORIRSSERVER_INPUT_DEBUG_REQ )
+                ToriRSServer_DebugGameRequest(srv, player, records + at, body);
+            else if( halted )
+                ;
+            else if( name == TORIRSSERVER_INPUT_SETTINGS_VAR )
                 world_settings_var_in(srv, player, records + at, body);
             else
                 ToriRSServer_WorldHandle(player, name, body > 0 ? records + at : NULL, body);
@@ -19706,10 +19788,22 @@ npc_face_settle(struct ToriRSServer* srv)
 static void
 phase_npcs(struct ToriRSServer* srv)
 {
+    /* Hits that waited on a halted zone land as it resumes, before anyone
+     * there takes a turn. */
+    ToriRSServer_DebugDeliverHits(srv);
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         if( !srv->npcs[slot].active )
             continue;
+        /* Halted by the script debugger: no turn at all (advance_npcs skips it
+         * too). turn_began_tick is left stale on purpose; nothing reads it for
+         * an npc that took no turn. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, srv->npcs[slot].x, srv->npcs[slot].z,
+                                      srv->npcs[slot].level) )
+        {
+            ToriRSServer_DebugFreezeNpc(srv, &srv->npcs[slot]);
+            continue;
+        }
         /* Resume before anything else: a delayed npc is busy, and starting a
          * second script on it would interleave two sets of writes.
          *
@@ -20176,6 +20270,9 @@ phase_player(struct ToriRSServerPlayer* player)
      * (The modal half of canAccess is not ported here.)
      */
     delayed = player_delayed(srv, player);
+    /* A target inside a halted zone is waited for exactly like a delay. */
+    if( interaction_target_debug_hidden(srv) )
+        delayed = 1;
     interacted_pre_move = 0;
     if( player->interaction.kind != TORIRSSERVER_INTERACT_NONE )
     {
@@ -20186,10 +20283,6 @@ phase_player(struct ToriRSServerPlayer* player)
     }
     PP_MARK(bd_on, bd_t, PP_INTERACT_PRE);
 
-    /* Combat's every-tick pathToTarget — same pre-move slot as above, for the
-     * engaged fight that no longer holds a latched interaction. */
-    ToriRSServer_CombatPlayerApproach(srv);
-    PP_MARK(bd_on, bd_t, PP_APPROACH);
     /* advance_player fires an armed walktrigger immediately before each
      * concrete tile. That preserves the ordinary freeze/stun veto and also
      * gives controller-style content both tiles of a running tick. */
@@ -20310,6 +20403,14 @@ phase_players(struct ToriRSServer* srv)
     {
         if( player->login_scene_pending || player->rebuild_scene_pending )
             continue;
+        /* Halted by the script debugger: no queue, timer, interaction, move or
+         * swing. Its client is still sent every frame (phase_clients_out),
+         * which with nothing changing reads as standing idle. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level) )
+        {
+            ToriRSServer_DebugFreezePlayer(srv, player);
+            continue;
+        }
         phase_player(player);
     }
 }
@@ -20599,6 +20700,8 @@ phase_logouts(struct ToriRSServer* srv)
         for( int i = 0; i < TORIRSSERVER_ENGINE_QUEUE_MAX && discardable; i++ )
             if( player->engine_queue[i].active )
                 discardable = 0;
+        if( player->quest_pending_count > 0 )
+            discardable = 0;
         if( !discardable || !ToriRSServer_PlayerCanAccess(srv, player) )
             continue;
 
@@ -20925,6 +21028,11 @@ ToriRSServer_WorldLocReverts(struct ToriRSServer* srv)
 
         if( !entry->active )
             continue;
+        /* In a zone the script debugger halted the countdown waits with
+         * everything else there: a stump stays a stump, an arrow stays in
+         * the air. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, entry->x, entry->z, entry->level) )
+            continue;
         if( --entry->delay > 0 )
             continue;
         entry->active = 0;
@@ -21215,6 +21323,11 @@ ToriRSServer_WorldObjDelayed(struct ToriRSServer* srv)
         struct ToriRSServerObjDelayed* entry = &srv->obj_delayed[i];
 
         if( !entry->active )
+            continue;
+        /* In a zone the script debugger halted the countdown waits with
+         * everything else there: a stump stays a stump, an arrow stays in
+         * the air. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, entry->x, entry->z, entry->level) )
             continue;
         if( --entry->delay > 0 )
             continue;
@@ -23144,7 +23257,7 @@ static char const* const g_tick_bd_names[TICK_BD_PHASES] = {
 
 static char const* const g_pp_names[PP_COUNT] = {
     "scripts", "face", "locked",          "interact_pre",
-    "approach", "advance", "interact_post", "tail"
+    "advance", "interact_post", "tail"
 };
 
 static void

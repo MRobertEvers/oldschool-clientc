@@ -128,7 +128,9 @@ void ToriRSServer_VesselCapturePlayer(const struct ToriRSServerPlayer* player,
                                    struct ToriRSServerSailingSave* out);
 void ToriRSServer_VesselLogout(struct ToriRSServer* srv, struct ToriRSServerPlayer* player);
 void ToriRSServer_VesselLogin(struct ToriRSServer* srv, struct ToriRSServerPlayer* player);
-void ToriRSServer_VesselRestoreOwned(struct ToriRSServer* srv,
+/** Put a reconstructed owned hull back as its owner's save has it; 1 when the
+ *  save held it (content then redraws its facilities), 0 when not. */
+int ToriRSServer_VesselRestoreOwned(struct ToriRSServer* srv,
                                    struct ToriRSServerVessel* vessel);
 
 /** How far a gangplank looks for ground when putting a rider ashore. Wide

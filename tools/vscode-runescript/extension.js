@@ -662,7 +662,121 @@ function activate(context) {
     vscode.commands.registerCommand('runescript.showOutput', () => output.show()),
   );
 
+  registerDebugger(context);
   start(context);
+}
+
+// ---------------------------------------------------------------------------
+// Script debugger: the `torirs` debug type.
+//
+// The adapter is the server itself (torirsserver --debug-port N speaks the
+// Debug Adapter Protocol on loopback), so all VS Code needs is where to
+// connect. The ToriRS Debug commands send the server's custom requests
+// (docs/SCRIPT_DEBUGGER.md): pausing a zone, an instance or the world, and
+// running a trigger.
+// ---------------------------------------------------------------------------
+
+function torirsSession() {
+  const session = vscode.debug.activeDebugSession;
+  if (!session || session.type !== 'torirs') {
+    vscode.window.showWarningMessage('ToriRS Debug: attach to a server first.');
+    return null;
+  }
+  return session;
+}
+
+// "3222 3218 0", "3222,3218", or a player's name: the tile (or the player)
+// whose zone or instance is meant.
+async function askWhere(prompt) {
+  const text = await vscode.window.showInputBox({
+    prompt,
+    placeHolder: 'x z [level]   or   a player\'s name',
+  });
+  if (text === undefined || text.trim() === '') return null;
+  const parts = text.trim().split(/[\s,]+/);
+  if (parts.length >= 2 && parts.every((p) => /^-?\d+$/.test(p))) {
+    return { x: Number(parts[0]), z: Number(parts[1]), level: Number(parts[2] || 0) };
+  }
+  return { player: text.trim() };
+}
+
+async function torirsRequest(command, args) {
+  const session = torirsSession();
+  if (!session) return;
+  try {
+    return await session.customRequest(command, args || {});
+  } catch (err) {
+    vscode.window.showErrorMessage(`ToriRS Debug: ${err.message || err}`);
+    return undefined;
+  }
+}
+
+function registerDebugger(context) {
+  context.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory('torirs', {
+      createDebugAdapterDescriptor(session) {
+        const config = session.configuration;
+        return new vscode.DebugAdapterServer(Number(config.port || 43600), config.host || '127.0.0.1');
+      },
+    }),
+    vscode.debug.registerDebugConfigurationProvider('torirs', {
+      resolveDebugConfiguration(folder, config) {
+        // F5 with no launch.json: attach to the default port.
+        if (!config.type && !config.request && !config.name) {
+          config.type = 'torirs';
+          config.request = 'attach';
+          config.name = 'Attach to ToriRS server';
+        }
+        config.host = config.host || '127.0.0.1';
+        config.port = Number(config.port || 43600);
+        if (!config.localRoot && folder) config.localRoot = folder.uri.fsPath;
+        // A server started with --debug-token wants it in attach; the same
+        // environment variable the server reads is the default.
+        if (config.token === undefined && process.env.TORIRSSERVER_DEBUG_TOKEN)
+          config.token = process.env.TORIRSSERVER_DEBUG_TOKEN;
+        return config;
+      },
+    }),
+    vscode.commands.registerCommand('torirs.pauseZone', async () => {
+      const where = await askWhere('Pause the zone at this tile, or the one this player stands in');
+      if (where) await torirsRequest('torirs/pauseZone', where);
+    }),
+    vscode.commands.registerCommand('torirs.resumeZone', async () => {
+      const where = await askWhere('Resume the zone paused at this tile, or the one this player stands in');
+      if (where) await torirsRequest('torirs/resumeZone', where);
+    }),
+    vscode.commands.registerCommand('torirs.pauseInstance', async () => {
+      const where = await askWhere('Pause the map instance holding this tile, or this player');
+      if (where) await torirsRequest('torirs/pauseInstance', where);
+    }),
+    vscode.commands.registerCommand('torirs.pauseWorld', async () => {
+      await torirsRequest('torirs/pauseWorld', {});
+    }),
+    vscode.commands.registerCommand('torirs.runTrigger', async () => {
+      const script = await vscode.window.showInputBox({
+        prompt: 'Script to run',
+        placeHolder: '[proc,my_proc]  or  opnpc1,hans',
+      });
+      if (!script) return;
+      const player = await vscode.window.showInputBox({
+        prompt: 'As which player? (empty: none)',
+      });
+      if (player === undefined) return;
+      const npc = await vscode.window.showInputBox({
+        prompt: 'With which npc slot? (empty: none)',
+        validateInput: (v) => (v === '' || /^\d+$/.test(v) ? null : 'an npc slot number, or empty'),
+      });
+      if (npc === undefined) return;
+      const stop = await vscode.window.showQuickPick(['Stop on its first line', 'Run to a breakpoint'], {
+        placeHolder: 'How should it start?',
+      });
+      if (!stop) return;
+      const args = { script, stopOnEntry: stop.startsWith('Stop') };
+      if (player) args.player = player;
+      if (npc !== '') args.npc = Number(npc);
+      await torirsRequest('torirs/runTrigger', args);
+    }),
+  );
 }
 
 function deactivate() {

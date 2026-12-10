@@ -320,6 +320,14 @@ _Static_assert(
 
 #define RS_MINIMENU_ACTION_PLUGIN_WIDGET UITREE_MINIMENU_ACTION_OWNED_WIDGET
 
+/*
+ * A script debugger row (app/app_script_debug.h): "Debug-pause zone",
+ * "Debug-break Goblin". `action_index` is the TORIRS_CONTROL_DEBUG_* action
+ * the row sends; the pick is the row's subject, copied from the row it
+ * hangs off.
+ */
+#define RS_MINIMENU_ACTION_SCRIPT_DEBUG (UITREE_MINIMENU_ACTION_CLIENT_BASE + 9)
+
 /**
  * May this row be the LEFT-click default?
  *

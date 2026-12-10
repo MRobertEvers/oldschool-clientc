@@ -702,6 +702,52 @@ tob_harness_attacks_span(struct ToriRSServer* srv, int* out_period, int* out_fir
     } while( 0 )
 
 /*
+ * A hit on the active player the way content deals one: `~player_damage`
+ * (player/damage.rs2), which lands it with `damage` and then runs what it
+ * means -- the logout delay, the sound, and the death queue on the last of the
+ * health. `ToriRSServer_CombatHitPlayer` is only the engine's half (hitpoints,
+ * the splat, the `dying` gate); a stanza that needs the death to run deals the
+ * hit through here.
+ */
+static void
+selftest_content_damage(
+    struct ToriRSServer* srv,
+    int amount)
+{
+    int32_t const args[2] = { 0, amount };
+
+    SELFTEST_CHECK(ToriRSServer_ScriptsRunProc(srv, "[proc,player_damage]", args, 2) ==
+                       TORIRSSERVER_TRIGGER_RAN,
+                   "content's damage funnel [proc,player_damage] should run");
+}
+
+/*
+ * Open the bank the way a script does: the mount (`if_openmain_side`, whose
+ * engine half is `ToriRSServer_BankOpen`), then content's arming on the next
+ * line (`~if_opened(bankmain)`, interface_bank/scripts/bank.rs2 `~openbank`).
+ * The arming is what paints the worn view's bonus rows and the wearable mask.
+ */
+static void
+selftest_bank_open(struct ToriRSServer* srv)
+{
+    int32_t const bankmain = ToriRSServer_Ids()->iface_bankmain;
+
+    ToriRSServer_BankOpen(srv);
+    /* A stanza without a script pack has no content to arm with: only the
+     * engine half is under test there. */
+    if( srv->scripts_ok )
+    {
+        int const ran = ToriRSServer_ScriptsRunProc(srv, "[proc,if_opened]", &bankmain, 1);
+
+        SELFTEST_CHECK(ran == TORIRSSERVER_TRIGGER_RAN,
+                       "content's [proc,if_opened] should arm bankmain, got %d (player %s, "
+                       "modal %d)",
+                       ran, srv->active_player ? "bound" : "none",
+                       srv->active_player ? srv->active_player->mainmodal_group : -1);
+    }
+}
+
+/*
  * Read `count` bits, MSB-first, out of a captured packet body, advancing the
  * cursor. Returns -1 when the read would run off the end, which is a real
  * answer rather than a guard: PLAYER_INFO's bit section is variable-length by
@@ -4273,6 +4319,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 #include "test/chat_bound_selftest.u.h"
 #include "test/sailing_multiplayer_selftest.u.h"
 #include "test/npc_add_face_selftest.u.h"
+#include "test/debug_halt_selftest.u.h"
 /* Before the lifecycle header, which is its only caller: the stale-callback
  * fixture needs the reconstructed hull that roundtrip has just produced. */
 #include "test/sailing_stale_queues_selftest.u.h"
@@ -6604,6 +6651,14 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer npc add facing selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("npc_add_face");
+        return g_selftest_failures;
+    }
+    if( getenv("TORIRSSERVER_SELFTEST_DEBUG_HALT_ONLY") )
+    {
+        selftest_debug_halt(srv, player);
+        fprintf(stderr, "ToriRSServer debug halt selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("debug_halt");
         return g_selftest_failures;
     }
     if( getenv("TORIRSSERVER_SELFTEST_NPC_SEED_ONLY") )
@@ -19214,6 +19269,75 @@ ToriRSServer_WorldSelftest(void)
         }
     }
 
+    fprintf(stderr, "ToriRSServer selftest: a held clue takes over its npc's Talk-to\n");
+    {
+        /*
+         * A clue that says "Speak to Hans" is solved by Hans's own Talk-to. The
+         * engine used to ask that question itself -- a nested
+         * [proc,interact_npc_claim] run before the op, whose answer C read --
+         * and released any claim that parked, so a clue's dialogue never
+         * showed. Now [opnpc1,hans] opens with `~trail_npc_claim`, written into
+         * every target's handler by tools/trail_claim_gates.py, the way
+         * LostCity's content does it.
+         *
+         * Three halves, each able to go red alone: Hans's own body does not run
+         * (his greeting counter stays put), the clue's line parks as a
+         * conversation (the old seam threw that away), and clicking through it
+         * advances the trail (the clue leaves the backpack).
+         */
+        int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
+
+        if( !loaded )
+            loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src());
+
+        if( !loaded )
+        {
+            fprintf(stderr, "  SKIP  no compiled script pack\n");
+        }
+        else
+        {
+            static struct ToriRSServerItem saved_inv[TORIRSSERVER_INV_SLOTS];
+            uint8_t payload[2];
+            int hans = selftest_find_npc(srv, 3105);
+            int clue = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ,
+                                                  "trail_clue_easy_simple005");
+
+            SELFTEST_CHECK(hans >= 0, "the roster should include Hans");
+            SELFTEST_CHECK(clue >= 0, "the Hans clue (trail_clue_easy_simple005) resolves");
+            if( hans >= 0 && clue >= 0 )
+            {
+                int before;
+                int pages;
+
+                memcpy(saved_inv, player->inv, sizeof(saved_inv));
+                selftest_clear_inv(player);
+                selftest_give(player, clue, 1);
+
+                before = ToriRSServer_Varp(player, SELFTEST_VARP_GREETING_COUNT);
+                selftest_npc_payload(player, hans, payload);
+                selftest_handle(player, PKTOUT_NAME_OPNPC1, payload, 2);
+                SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the walk to Hans should complete");
+                SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_GREETING_COUNT) == before,
+                               "the clue claims the Talk-to before Hans's own body runs "
+                               "(greeting count %d -> %d)",
+                               before, ToriRSServer_Varp(player, SELFTEST_VARP_GREETING_COUNT));
+                SELFTEST_CHECK(player->active_script != NULL,
+                               "and the clue's own line parks as a conversation");
+
+                pages = selftest_click_through(srv, 8);
+                SELFTEST_CHECK(player->active_script == NULL,
+                               "the clue conversation ends after %d page(s)", pages);
+                SELFTEST_CHECK(selftest_count(player, clue) == 0,
+                               "and solving it takes the Hans clue out of the backpack");
+
+                memcpy(player->inv, saved_inv, sizeof(saved_inv));
+                player->inv_dirty = 0xfffffffu;
+            }
+
+            ToriRSServer_ScriptsFree(srv);
+        }
+    }
+
     fprintf(stderr, "ToriRSServer selftest: script suspension\n");
     {
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
@@ -20873,7 +20997,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(journal > 0, "the content pack should name questjournal");
                 SELFTEST_CHECK(cook_row >= 0, "the pack should name quest_cooksassistant");
 
-                /* Armed by [if_open,skill_guide_v2], so capture an open. */
+                /* Armed by ~if_opened_skill_guide_v2, so capture an open. */
                 {
                     int attack = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
                                                            "stats:attack");
@@ -21094,7 +21218,7 @@ ToriRSServer_WorldSelftest(void)
                 int to = -1;
 
                 ToriRSServer_CaptureBegin(srv, &arm);
-                ToriRSServer_ScriptsRunProc(srv, "[if_open,questlist]", NULL, 0);
+                ToriRSServer_ScriptsRunProc(srv, "[proc,if_opened_questlist]", NULL, 0);
                 ToriRSServer_CaptureEnd(srv);
 
                 for( int p = 0; p < arm.count; p++ )
@@ -21588,7 +21712,7 @@ ToriRSServer_WorldSelftest(void)
                 int run_at;
 
                 ToriRSServer_CaptureBegin(srv, &capture);
-                ToriRSServer_ScriptsRunProc(srv, "[if_open,account_summary_sidepanel]", NULL, 0);
+                ToriRSServer_ScriptsRunProc(srv, "[proc,if_opened_account_summary_sidepanel]", NULL, 0);
                 ToriRSServer_CaptureEnd(srv);
 
                 for( int p = 0; p < capture.count; p++ )
@@ -21766,7 +21890,7 @@ ToriRSServer_WorldSelftest(void)
              *
              * CS2 709 labels op1/op2 with no cc_setonop; without IF_SETEVENTS
              * the client strips those ops and left-click is Cancel-only. Arm
-             * on [if_open,area_task] (mask 6, slots 0..11), then op1 mounts
+             * on ~if_opened_area_task (mask 6, slots 0..11), then op1 mounts
              * journalscroll on mainmodal.
              */
             {
@@ -21785,7 +21909,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(journalscroll > 0, "journalscroll should resolve by name");
 
                 ToriRSServer_CaptureBegin(srv, &capture);
-                ToriRSServer_ScriptsRunProc(srv, "[if_open,area_task]", NULL, 0);
+                ToriRSServer_ScriptsRunProc(srv, "[proc,if_opened_area_task]", NULL, 0);
                 ToriRSServer_CaptureEnd(srv);
 
                 for( int p = 0; p < capture.count; p++ )
@@ -25593,7 +25717,7 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_NpcFacePlayer(npc, player->pid);
             ToriRSServer_PlayerSetFaceEntity(player);
 
-            ToriRSServer_CombatHitPlayer(srv, 0, player->hitpoints);
+            selftest_content_damage(srv, player->hitpoints);
             SELFTEST_CHECK(player->hitpoints == 0, "the killing blow empties the bar");
             SELFTEST_CHECK(player->dying, "and puts the player in the dying state");
             SELFTEST_CHECK(player->combat_target == -1, "which ends the fight");
@@ -28023,14 +28147,19 @@ ToriRSServer_WorldSelftest(void)
                 {
                     int open = 1;
 
+                    /* A wandering npc's own occupancy (COLL_FLAG_NPC_OCC alone)
+                     * is not an obstacle to a player's route -- the second
+                     * check below pins exactly that -- so it does not close
+                     * the strip. Counting it made the stanza depend on where
+                     * the courtyard's npcs had wandered by this tick. */
                     for( int ox = 0; ox <= 10 && open; ox++ )
                     {
                         for( int oz = -3; oz <= 3 && open; oz++ )
                         {
                             open = ToriRSServer_SceneContains(x + ox, z + oz) &&
-                                   collision_map_tile(cm, x + ox - ToriRSServer_SceneBaseX(),
-                                                      z + oz - ToriRSServer_SceneBaseZ()) ==
-                                       COLL_FLAG_OPEN;
+                                   (collision_map_tile(cm, x + ox - ToriRSServer_SceneBaseX(),
+                                                       z + oz - ToriRSServer_SceneBaseZ()) &
+                                    ~COLL_FLAG_NPC_OCC) == COLL_FLAG_OPEN;
                         }
                     }
                     if( open )
@@ -31835,7 +31964,7 @@ ToriRSServer_WorldSelftest(void)
                      * The two checks above call `ToriRSServer_WorldWalkToApproach`
                      * once and read the destination it picks, which is only the
                      * first half of the story: what the player actually does is
-                     * the per-tick repath in `ToriRSServer_CombatPlayerApproach`,
+                     * the per-tick repath of the Attack interaction (`interaction_path_to_pathing_target`),
                      * re-aiming every tick while the mover steps. A destination
                      * that is right once and re-picked wrongly every tick after
                      * looks exactly like the reported symptom — a long pause and
@@ -44192,7 +44321,7 @@ ToriRSServer_WorldSelftest(void)
                        "tab 2 starts where tab 1 ends (slot 2 holds %d)", bank->slots[2].obj_id);
 
         /* `::bank`'s open: this is the other write that zeroed every tab. */
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         SELFTEST_CHECK(ToriRSServer_VarbitGet(player, tab1) == 2 &&
                            ToriRSServer_VarbitGet(player, tab2) == 1,
                        "opening the bank must not rewrite the tab sizes (got %d, %d)",
@@ -44228,7 +44357,7 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(slot >= 0, "the starting kit should include coins");
         held = slot >= 0 ? player->inv[slot].count : 0;
 
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         SELFTEST_CHECK(bank->open, "bank must be open for the flush path");
         /* Open already transmitted; drain dirty so the deposit's flush is the
          * one under test. */
@@ -44312,7 +44441,7 @@ ToriRSServer_WorldSelftest(void)
 
         bank->slots[0].obj_id = 995;
         bank->slots[0].count = 500;
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         ToriRSServer_BankSetVarbit(srv, ids->varbit_bank_quantity_type, ids->bank_qty_1);
         ToriRSServer_BankSetVarbit(srv, ids->varbit_bank_requestedquantity, 0);
 
@@ -44433,7 +44562,7 @@ ToriRSServer_WorldSelftest(void)
         player->inv[sword_slot].count = 1;
         player->inv[5].obj_id = 995; /* coins */
         player->inv[5].count = 100;
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
 
         /*
          * The mask. Bit 2 set (the sword), bit 5 clear (coins) — and the whole
@@ -44448,7 +44577,7 @@ ToriRSServer_WorldSelftest(void)
 
         /* Wearing out of the side panel. Op 9 is the equip verb in the normal
          * view (`bankside_extraop`), which is the view a freshly opened bank is
-         * in — `[if_open,bankmain]` zeroes %bank_wornview. */
+         * in — `~if_opened_bankmain` zeroes %bank_wornview. */
         player->last_slot = sword_slot;
         SELFTEST_CHECK(
             ToriRSServer_ScriptsRunIfButton(srv, ids->com_bankside_items, 9) ==
@@ -44550,7 +44679,7 @@ ToriRSServer_WorldSelftest(void)
         }
         bank->slots[0].obj_id = 1277;
         bank->slots[0].count = 1;
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         ToriRSServer_BankSetVarbit(srv, ids->varbit_bank_quantity_type, ids->bank_qty_1);
 
         /* Off by default: the withdraw empties the slot outright. */
@@ -44709,7 +44838,7 @@ ToriRSServer_WorldSelftest(void)
                        bank->slots[1].obj_id, bank->slots[1].count);
         SELFTEST_CHECK(ToriRSServer_VarbitGet(player, tab1) == 3,
                        "with tab 1 still size 3, got %d", ToriRSServer_VarbitGet(player, tab1));
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         SELFTEST_CHECK(bank->slots[1].obj_id == placeholder && ToriRSServer_VarbitGet(player, tab1) == 3,
                        "opening the bank keeps it (got %d, tab 1 size %d)",
                        bank->slots[1].obj_id, ToriRSServer_VarbitGet(player, tab1));
@@ -44718,7 +44847,7 @@ ToriRSServer_WorldSelftest(void)
         /* What an older save left: the placeholder's slot empty inside tab 1. */
         bank->slots[1].obj_id = -1;
         bank->slots[1].count = 0;
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         SELFTEST_CHECK(ToriRSServer_VarbitGet(player, tab1) == 2,
                        "a hole inside tab 1 should shrink it to 2, got %d",
                        ToriRSServer_VarbitGet(player, tab1));
@@ -44897,7 +45026,7 @@ ToriRSServer_WorldSelftest(void)
 
         selftest_reset_world(srv, player, 402, 402);
         ToriRSServer_CaptureBegin(srv, &capture);
-        ToriRSServer_BankOpen(srv);
+        selftest_bank_open(srv);
         ToriRSServer_CaptureEnd(srv);
         SELFTEST_CHECK(ToriRSServer_CaptureHasSequenceNamed(&capture, k_open, 4),
                        "opening the bank should mount, unlock, then fill");
@@ -50689,7 +50818,7 @@ ToriRSServer_WorldSelftest(void)
 
             selftest_reset_world(srv, player, 402, 402);
             ToriRSServer_CaptureBegin(srv, &capture);
-            ToriRSServer_BankOpen(srv);
+            selftest_bank_open(srv);
             ToriRSServer_CaptureEnd(srv);
 
             SELFTEST_CHECK(player->mainmodal_group == ids->iface_bankmain,
@@ -51144,7 +51273,7 @@ ToriRSServer_WorldSelftest(void)
                                                      -1) == NULL,
                            "and a com uid should find nothing — that was the bug");
 
-            ToriRSServer_BankOpen(srv);
+            selftest_bank_open(srv);
             SELFTEST_CHECK(player->bank.open, "the bank should be open");
 
             ToriRSServer_CaptureBegin(srv, &capture);
@@ -53341,10 +53470,11 @@ ToriRSServer_WorldSelftest(void)
             }
             SELFTEST_CHECK(damage_slot >= 0, "the fixture should arm a delayed Zuk hit");
 
-            /* The real damage funnel fires [playerdeath,_]. A second copy is
-             * what combat_damage_player itself queues after the engine notices
-             * zero HP, so pin its removal too. */
-            ToriRSServer_CombatHitPlayer(srv, 0, player->hitpoints);
+            /* The lethal hit through content's funnel, which arms
+             * [queue,player_death]. A second copy is what
+             * combat_damage_player itself queues after it sees zero HP, so
+             * pin its removal too. */
+            selftest_content_damage(srv, player->hitpoints);
             SELFTEST_CHECK(player->dying, "the lethal hit should enter death state");
             SELFTEST_CHECK(ToriRSServer_ScriptsQueueNamed(srv, "[queue,player_death]", 2, 0),
                            "the duplicate player-death queue should arm");
@@ -62233,6 +62363,7 @@ ToriRSServer_WorldSelftest(void)
     }
 
     selftest_opplayeru(srv);
+    selftest_debug_halt(srv, player);
 
     /*
      * The make-menu — interface 270 `skillmulti`, driven end to end.
@@ -64990,7 +65121,7 @@ ToriRSServer_WorldSelftest(void)
                     reused = ToriRSServer_MapInstanceFind(player->x, player->z);
                     SELFTEST_CHECK(reused == handle,
                                    "the death fixture should reuse the same instance slot");
-                    ToriRSServer_CombatHitPlayer(srv, 0, player->hitpoints);
+                    selftest_content_damage(srv, player->hitpoints);
                     selftest_tick(srv);
                     SELFTEST_CHECK(player->dying &&
                                        ToriRSServer_MapInstanceLiveCount() == 1 &&
@@ -65873,6 +66004,22 @@ ToriRSServer_WorldSelftest(void)
     }
 
     /*
+     * The stanzas from here to `selftest_quest_imp` build their fixtures in
+     * pool slots 0 and 1 and npc slot 1 with memset, and pool slot 1 is the
+     * suite's own `player`. They are put back afterwards: left zeroed,
+     * `player->world` was NULL for every stanza after them, and the welcome
+     * screen's encoder read through it (segfault, 2026-12-10).
+     */
+    struct ToriRSServerPlayer* fixture_saved_players =
+        malloc(2 * sizeof(*fixture_saved_players));
+    struct ToriRSServerNpc* fixture_saved_npc = malloc(sizeof(*fixture_saved_npc));
+
+    assert(fixture_saved_players);
+    assert(fixture_saved_npc);
+    memcpy(fixture_saved_players, &srv->players[0], 2 * sizeof(*fixture_saved_players));
+    memcpy(fixture_saved_npc, &srv->npcs[1], sizeof(*fixture_saved_npc));
+
+    /*
      * The hitsplat promoter -- settings 5, 279 and 280.
      *
      * Driven directly rather than through a fight, because the branch that
@@ -66541,6 +66688,11 @@ ToriRSServer_WorldSelftest(void)
             memset(who, 0, sizeof(*who));
         }
     }
+
+    memcpy(&srv->players[0], fixture_saved_players, 2 * sizeof(*fixture_saved_players));
+    memcpy(&srv->npcs[1], fixture_saved_npc, sizeof(*fixture_saved_npc));
+    free(fixture_saved_players);
+    free(fixture_saved_npc);
 
     selftest_quest_imp(srv, player);
     selftest_reset_world(srv, player, 402, 402);

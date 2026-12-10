@@ -568,7 +568,8 @@ map_grow(struct Map* map)
 enum
 {
     STATE_MAGIC_0 = 0x54534353u, /* "SCST" */
-    STATE_FORMAT = 1,
+    /* 2: each script carries its local names (script.dbg). */
+    STATE_FORMAT = 2,
 };
 
 /** One recorded question and the digest of its answer. */
@@ -592,6 +593,10 @@ struct UnitScript
     uint32_t rev;
     uint32_t length;
     uint8_t* blob; /* NULL when the slot compiled to nothing */
+    /* Its locals' names as one script.dbg line's text (after the id), or
+     * NULL when it has no locals. */
+    uint32_t names_length;
+    char* names;
 };
 
 enum UnitStatus
@@ -870,7 +875,10 @@ unit_free(struct Unit* unit)
     ToriMem_Free(ToriMem_Compiler(), unit->ids);
     ToriMem_Free(ToriMem_Compiler(), unit->queries);
     for( int i = 0; i < unit->script_count; i++ )
+    {
         ToriMem_Free(ToriMem_Compiler(), unit->scripts[i].blob);
+        ToriMem_Free(ToriMem_Compiler(), unit->scripts[i].names);
+    }
     ToriMem_Free(ToriMem_Compiler(), unit->scripts);
     ToriMem_Free(ToriMem_Compiler(), unit->warnings.data);
     memset(unit, 0, sizeof(*unit));
@@ -885,7 +893,10 @@ unit_clear_output(struct Unit* unit)
     unit->query_count = 0;
     unit->query_capacity = 0;
     for( int i = 0; i < unit->script_count; i++ )
+    {
         ToriMem_Free(ToriMem_Compiler(), unit->scripts[i].blob);
+        ToriMem_Free(ToriMem_Compiler(), unit->scripts[i].names);
+    }
     ToriMem_Free(ToriMem_Compiler(), unit->scripts);
     unit->scripts = NULL;
     unit->script_count = 0;
@@ -1103,6 +1114,15 @@ state_read(struct State* state, const char* path, uint64_t config_key)
                 assert(script->blob);
                 memcpy(script->blob, p, script->length);
             }
+            script->names_length = rd_u32(&reader);
+            p = rd_take(&reader, script->names_length);
+            if( p && script->names_length )
+            {
+                script->names = (char*)ToriMem_Alloc(ToriMem_Compiler(), script->names_length + 1);
+                assert(script->names);
+                memcpy(script->names, p, script->names_length);
+                script->names[script->names_length] = '\0';
+            }
         }
         unit->ambiguous = (int)rd_u32(&reader);
         n = rd_u32(&reader);
@@ -1223,6 +1243,8 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
             buf_u32(&buf, script->rev);
             buf_u32(&buf, script->length);
             buf_put(&buf, script->blob, script->length);
+            buf_u32(&buf, script->names_length);
+            buf_put(&buf, script->names, script->names_length);
         }
         buf_u32(&buf, (uint32_t)unit->ambiguous);
         buf_u32(&buf, (uint32_t)unit->warnings.length);
@@ -1898,6 +1920,14 @@ compile_unit(struct Build* build, int u, struct SSC_Diag* diag)
                 return 0;
             }
             out->length = (uint32_t)needed;
+            needed = SSVM_ScriptLocalNamesFormat(script, NULL, 0);
+            if( needed )
+            {
+                out->names = (char*)ToriMem_Alloc(ToriMem_Compiler(), needed + 1);
+                assert(out->names);
+                SSVM_ScriptLocalNamesFormat(script, out->names, needed + 1);
+                out->names_length = (uint32_t)needed;
+            }
         }
         out->hash = ssc_hash_bytes(out->blob, out->length, SSC_HASH_SEED);
     }
@@ -2135,6 +2165,8 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         outputs_ok = outputs_ok && stat(path, &info) == 0 &&
                      (int64_t)info.st_size == build->previous.idx_size;
         snprintf(path, sizeof(path), "%s/pack.manifest", options->out);
+        outputs_ok = outputs_ok && stat(path, &info) == 0;
+        snprintf(path, sizeof(path), "%s/script.dbg", options->out);
         outputs_ok = outputs_ok && stat(path, &info) == 0;
         if( outputs_ok )
         {
@@ -2591,6 +2623,25 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             snprintf(path, sizeof(path), "%s/script.idx", options->out);
             if( !status && !write_file_atomic(path, idx.data, idx.length) )
                 status = 2;
+        }
+        /* The debugger's sidecar: every script's local names. Written every
+         * build -- it is small, and the server reads it only when present. */
+        {
+            struct Buf dbg;
+
+            memset(&dbg, 0, sizeof(dbg));
+            buf_printf(&dbg, "torirs-script-dbg 1\n");
+            for( int id = 0; id < build->id_count; id++ )
+            {
+                const struct UnitScript* script = by_id[id];
+
+                if( script && script->length && script->names_length )
+                    buf_printf(&dbg, "%d\t%s\n", id, script->names);
+            }
+            snprintf(path, sizeof(path), "%s/script.dbg", options->out);
+            if( !status && !write_file_atomic(path, dbg.data, dbg.length) )
+                status = 2;
+            ToriMem_Free(ToriMem_Compiler(), dbg.data);
         }
         snprintf(path, sizeof(path), "%s/pack.manifest", options->out);
         if( !status && !write_file_atomic(path, manifest.data, manifest.length) )

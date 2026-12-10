@@ -936,6 +936,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_audio.c \
 	app/app_boot.c \
 	app/app_device_lock.c \
+	app/app_script_debug.c \
 	app/app_scene_export.c \
 	app/app_camera.c \
 	app/app_canvas_layout.c \
@@ -1329,7 +1330,7 @@ endif
 # with "no such file or directory: build/ssvm.o" for things it never compiled.
 SS_SRCS = serverscript/ss_meta.c serverscript/ssvm_script.c \
 	serverscript/ssvm_provider.c serverscript/ssvm_strpool.c serverscript/ssvm.c \
-	$(RSPROT_BUF_SRC)
+	serverscript/ssvm_debug.c $(RSPROT_BUF_SRC)
 
 # The wire layer (torirsserver/wire/, see torirs_server_wire.h): the
 # revision-independent core every OSRS revision shares, then each revision's
@@ -1368,6 +1369,8 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_hpbar.c \
 	torirsserver/torirs_server_helper.c \
 	torirsserver/torirs_server_scripts.c torirsserver/torirs_server_ws.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
+	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -5392,7 +5395,7 @@ test-ss-roundtrip: $(OBJ_DIR) $(SS_SRCS) serverscript/test/ss_roundtrip_test.c
 # these cases cover the encoder and reader on the way past. No corpus needed.
 test-ss-vm: $(OBJ_DIR) $(SS_SRCS) serverscript/test/ss_vm_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_vm_test $(TORIMEM_SRCS) \
-		$(SS_SRCS) serverscript/test/ss_vm_test.c
+		$(SS_SRCS) serverscript/test/ss_vm_test.c -lm
 	./$(OBJ_DIR)/ss_vm_test
 
 # The trigger lookup order â exact type, then category, then the bare `_`, and
@@ -5459,7 +5462,7 @@ $(SSC_BIN): $(SSC_SRCS) $(SSC_MAIN_SRCS) $(wildcard serverscript/*.h) $(wildcard
 # back through the container and runs it on the VM. Bytecode that is structurally
 # valid but semantically wrong only shows up when it runs.
 test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c -lm
 	./$(OBJ_DIR)/ssc_test
 
 # 32-bit ids in the VM and compiler (docs/PACK_REVCONFIG.md): a var operand's
@@ -9305,6 +9308,28 @@ test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_MapInstanceTest
+
+# The script debugger's pure halves: the zone/instance/world halt registry and
+# the DAP JSON reader and writer (docs/SCRIPT_DEBUGGER.md). No world, no cache.
+.PHONY: test-torirsserver-debug
+test-torirsserver-debug: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/debug_test torirsserver/test/debug_test.c \
+		torirsserver/torirs_server_debug_halt.c torirsserver/torirs_server_debug_json.c \
+		torirsserver/torirs_server_zone_index.c
+	./$(OBJ_DIR)/debug_test
+
+# The script debugger end to end over its socket: a DAP client drives
+# ToriRSServer_DebugPump through breakpoints, two halted scripts stepped
+# independently, locals read and written, zone and world pauses. Links the
+# server's objects but its main; the scripts are a fixture compiled by
+# sscompile, so no cache or server pack is needed.
+.PHONY: test-torirsserver-dap
+test-torirsserver-dap: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
+		-I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/debug_dap_test torirsserver/test/debug_dap_test.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	./$(OBJ_DIR)/debug_dap_test ./$(SSC_BIN)
 
 # `split_init`: which markup a continuation row inherits. Links the splitter and
 # the string pool only -- the world and the VM are supplied as two stub seams in

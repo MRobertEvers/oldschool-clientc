@@ -45,6 +45,7 @@
 #include "ui/tree_refresh.h"
 #include "ui/target_select.h"
 #include "app/app_device_lock.h"
+#include "app/app_script_debug.h"
 #include "app/app_scene.h"
 #include "game/rs_ground_items_dirty.h"
 #include "engine/title_flames.h"
@@ -1088,6 +1089,9 @@ struct App
     /** Fixed mode at 765x503 for a device too slow for more, as the server
      *  decides it (app/app_device_lock.h). */
     struct AppDeviceLock device_lock;
+    /** What the server's script debugger says is halted around us, and so
+     *  whether the "Debug-" menu rows show (app/app_script_debug.h). */
+    struct AppScriptDebug script_debug;
     struct RS_CS1Host cs1_host;
     /** Runtime interface slots (tabs, modals, chat) — reference Client-TS
      *  mainModalId/sideOverlayId/sideTab fields — and the component the last

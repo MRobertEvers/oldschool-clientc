@@ -61,6 +61,7 @@
 
 #include "torirs_server.h"
 #include "torirs_server_container.h"
+#include "torirs_server_debug.h"
 
 #include "ss_meta.h"
 #include "ss_opcode.h"
@@ -440,6 +441,14 @@ ToriRSServer_OpsObj(
             return 1;
         if( !SSVM_PopInt(state, &coord) )
             return 1;
+        /* A pile in a zone the script debugger halted is not there to anything
+         * outside it. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, ToriRSServer_CoordX(coord), ToriRSServer_CoordZ(coord),
+                                      ToriRSServer_CoordLevel(coord)) )
+        {
+            SSVM_PushInt(state, 0);
+            return 1;
+        }
 
         {
             /* The script's own player, the dispatcher's way. */

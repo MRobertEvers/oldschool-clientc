@@ -781,10 +781,10 @@ case_v(struct CollisionMap* cm)
     TEST_ASSERT(g_res.act[0] == ACTION_PLAN_ATTACK, "v3: presses at k1");
     TEST_ASSERT(n1 >= 2 && g_res.path_x[0] == rx[1] && g_res.path_z[0] == rz[1], "v3: walks the route toward F1");
 
-    /* v4: UNDER WAY, ranged, in Chebyshev range of F1 without sight: combat
-     * approach clears the route -> I stand and do not swing. Every other
-     * tile is forbidden at k1, so ATTACK (no click) vs STAY (a click) is the
-     * choice and the attack's own outcome shows */
+    /* v4: UNDER WAY, ranged, in Chebyshev range of F1 without sight: the
+     * reach is content's p_aprange, which wants sight, so the attack keeps
+     * walking -- the engine has no ranged stop. Every other tile is
+     * forbidden at k1, so the attack's walk is refused and I stay */
     collision_map_reset(cm);
     for( z = 8; z <= 12; z++ )
         cm->flags[collision_map_index_at(cm, 12, z)] |= COLL_FLAG_LOC | COLL_FLAG_LOC_PROJ_BLOCKER;
@@ -797,8 +797,7 @@ case_v(struct CollisionMap* cm)
     add_hit(11, 10, 39, 10, NOW + 1, NOW + 1, 0, 0)->forbid = 1;
     run_case(cm, "v4 under way, ranged, in range without sight");
     TEST_ASSERT(g_res.risk == 0.0, "v4: no risk");
-    TEST_ASSERT(g_res.act[0] == ACTION_PLAN_ATTACK, "v4: keeps the attack (no click)");
-    TEST_ASSERT(g_res.path_x[0] == 10 && g_res.path_z[0] == 10 && !g_res.swing[0], "v4: stands, no swing");
+    TEST_ASSERT(g_res.act[0] != ACTION_PLAN_ATTACK, "v4: the attack walks off, so it is not kept");
 
     /* v5: path_alt -- the npc either stays (path) or steps a tile east
      * (alt); following the alt walks me onto (11,10), forbidden at k1: the

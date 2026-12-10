@@ -1768,12 +1768,13 @@ Two things had to move on the engine side, and only the first is a bug:
   because `[queue,playerhit_n_retaliate]` re-issued the op when the npc hit back,
   which is indistinguishable from working as long as the npc fights back.
 
-One divergence is stated rather than papered over: `~player_attackrange` adds two
-for Longrange (the reference does) and the engine's `player_weapon_attackrange`,
-which `ToriRSServer_CombatPlayerApproach` walks to, reads the bare param. Both cap
-at 10, so anything already at the cap agrees; a shortbow on Longrange shoots from
-9 and the approach still closes to 7. The fix is for the approach to stop reading
-the param at all, which is the `opnpc` row of PORTING_GUIDE §2.5.
+`~player_attackrange` (Longrange's two extra tiles included, as the reference
+has them) is the only reach there is. The engine had a second one --
+`player_weapon_attackrange`, read off the bare param by a C walker that stopped
+the player when it thought he was in range -- and a shortbow on Longrange closed
+to 7 before shooting from 9. The walker is gone (2026-12): the Attack
+interaction walks like any other op, and `[apnpc2,_]`'s `p_aprange` holds it
+until the reach content states.
 
 ### The projectile: a table keyed by ammo, and the bows that are their own
 

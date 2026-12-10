@@ -1,7 +1,7 @@
 {
   "name": "runescript",
   "displayName": "RuneScript",
-  "description": "Syntax highlighting and intellisense for RuneScript (.rs2, .cs2) and the content tree's declaration files",
+  "description": "Syntax highlighting, intellisense and a script debugger for RuneScript (.rs2, .cs2) and the content tree's declaration files",
   "version": "0.1.0",
   "publisher": "toridraw",
   "license": "MIT",
@@ -9,12 +9,20 @@
     "vscode": "^1.75.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Debuggers"
   ],
   "main": "./extension.js",
   "activationEvents": [
     "workspaceContains:**/*.rs2",
-    "workspaceContains:**/*.cs2"
+    "workspaceContains:**/*.cs2",
+    "onDebugResolve:torirs",
+    "onDebugDynamicConfigurations:torirs",
+    "onCommand:torirs.pauseZone",
+    "onCommand:torirs.pauseInstance",
+    "onCommand:torirs.pauseWorld",
+    "onCommand:torirs.resumeZone",
+    "onCommand:torirs.runTrigger"
   ],
   "contributes": {
     "languages": [
@@ -134,6 +142,36 @@
       {
         "command": "runescript.showOutput",
         "title": "RuneScript: Show Language Server Output"
+      },
+      {
+        "command": "torirs.pauseZone",
+        "title": "Pause Zone…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.resumeZone",
+        "title": "Resume Zone…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.pauseInstance",
+        "title": "Pause Instance…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.pauseWorld",
+        "title": "Pause World",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.runTrigger",
+        "title": "Run Trigger…",
+        "category": "ToriRS Debug",
+        "enablement": "debugType == torirs"
       }
     ],
     "semanticTokenScopes": [
@@ -153,6 +191,75 @@
             "support.function.runescript"
           ]
         }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "runescript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "torirs",
+        "label": "ToriRS server scripts",
+        "languages": [
+          "runescript"
+        ],
+        "configurationAttributes": {
+          "attach": {
+            "properties": {
+              "host": {
+                "type": "string",
+                "default": "127.0.0.1",
+                "description": "Host the server's debugger listens on. The server binds loopback only: use an SSH tunnel for a remote one."
+              },
+              "port": {
+                "type": "number",
+                "default": 43600,
+                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT)."
+              },
+              "localRoot": {
+                "type": "string",
+                "default": "${workspaceFolder}",
+                "description": "Where the content tree is on this machine."
+              },
+              "remoteRoot": {
+                "type": "string",
+                "default": "",
+                "description": "Where the scripts were when the server's pack was compiled (the prefix of their source paths). Empty: matched by the longest common path suffix."
+              },
+              "token": {
+                "type": "string",
+                "default": "${env:TORIRSSERVER_DEBUG_TOKEN}",
+                "description": "The server's --debug-token (or TORIRSSERVER_DEBUG_TOKEN), when it was started with one."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "torirs",
+            "request": "attach",
+            "name": "Attach to ToriRS server",
+            "host": "127.0.0.1",
+            "port": 43600,
+            "localRoot": "${workspaceFolder}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "ToriRS: attach to server",
+            "description": "Debug RuneScript in a running torirsserver",
+            "body": {
+              "type": "torirs",
+              "request": "attach",
+              "name": "Attach to ToriRS server",
+              "host": "127.0.0.1",
+              "port": 43600,
+              "localRoot": "^\"\\${workspaceFolder}\""
+            }
+          }
+        ]
       }
     ]
   }

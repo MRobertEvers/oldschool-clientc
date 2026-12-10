@@ -15,6 +15,7 @@
 #include "ssc_lane.h"
 #include "ssc_lex.h"
 #include "ssvm.h"
+#include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -2535,12 +2536,73 @@ test_lex_digit_led_component(void)
           "quest_rating:5 is one name (a component named by a number)");
 }
 
+/*
+ * Local names reach the debugger: the compiler names every slot, SSC_Write
+ * puts them in script.dbg beside the pack, and SSVM_ProviderLoadDir attaches
+ * them. A sidecar whose counts do not match a script is refused rather than
+ * putting the wrong name on a slot.
+ */
+static void
+test_local_names(void)
+{
+    struct Fixture fixture;
+    const struct SSVM_Script* script;
+    char text[128];
+    size_t length;
+
+    printf("local names\n");
+    if( !fixture_compile(&fixture,
+                         "[proc,named](int $count, string $who)(int)\n"
+                         "def_int $total = calc($count + 1);\n"
+                         "def_string $greeting = \"hi\";\n"
+                         "return($total);\n",
+                         "local names") )
+        return;
+    script = SSVM_ProviderGetByName(&fixture.provider, "[proc,named]");
+    CHECK(script != NULL, "the script loads");
+    if( script )
+    {
+        CHECK(script->local_names != NULL, "the pack's sidecar named its locals");
+        CHECK(SSVM_ScriptLocalName(script, 0, 0) && strcmp(SSVM_ScriptLocalName(script, 0, 0), "count") == 0,
+              "int argument 0 is $count");
+        CHECK(SSVM_ScriptLocalName(script, 0, 1) && strcmp(SSVM_ScriptLocalName(script, 0, 1), "total") == 0,
+              "int local 1 is $total");
+        CHECK(SSVM_ScriptLocalName(script, 1, 0) && strcmp(SSVM_ScriptLocalName(script, 1, 0), "who") == 0,
+              "string argument 0 is $who");
+        CHECK(SSVM_ScriptLocalName(script, 1, 1) &&
+                  strcmp(SSVM_ScriptLocalName(script, 1, 1), "greeting") == 0,
+              "string local 1 is $greeting");
+        CHECK(SSVM_ScriptLocalName(script, 0, 2) == NULL, "past the end is no name");
+
+        length = SSVM_ScriptLocalNamesFormat(script, text, sizeof(text));
+        CHECK(length == strlen("count,total\twho,greeting") &&
+                  strcmp(text, "count,total\twho,greeting") == 0,
+              "the sidecar text is ints, a tab, strings");
+        {
+            struct SSVM_Script copy = *script;
+
+            copy.local_names = NULL;
+            CHECK(SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, text, length),
+                  "the text parses back");
+            CHECK(copy.local_names && strcmp(copy.local_names[3], "greeting") == 0,
+                  "to the same names");
+            CHECK(!SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, "count\twho", 9),
+                  "a sidecar with too few names is refused");
+            CHECK(copy.local_names == NULL, "and leaves no names behind");
+            CHECK(!SSVM_ScriptLocalNamesParse(ToriMem_Compiler(), &copy, "a,b,c,d", 7),
+                  "a sidecar without the tab is refused");
+        }
+    }
+    fixture_close(&fixture);
+}
+
 int
 main(void)
 {
     test_lex_digit_led_component();
     test_recompile_transaction();
     test_minimal();
+    test_local_names();
     test_arguments_and_locals();
     test_calc_precedence();
     test_if_else();

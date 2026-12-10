@@ -194,6 +194,9 @@ App_NetSessionReset(struct App* app)
      * (ZBUF) end with the session. */
     App_InteractionModesReset(app);
     RenderMode_ForgetServerZbuf(&app->render_mode);
+    /* The script debugger's rows were the last server's offer; the next one
+     * (or the same one, reconnected) restates it with a DEBUG_STATE. */
+    App_ScriptDebugReset(app);
     /* MINIMAP_TOGGLE is the session's: both of the reference's session resets
      * (fresh login Statics.method9200, reconnect method2968) zero it
      * (class46.field335 = 0). Kept, a player who minimised the map, logged out

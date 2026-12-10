@@ -775,13 +775,9 @@ ap_attack(
         fired = 1;
     else
     {
-        /* combat_target is set once an Attack op has fired (p_opnpc(2)'s
-         * re-arm): ToriRSServer_CombatPlayerApproach then stops a weapon IN
-         * RANGE -- Chebyshev gap <= range, no sight test, 0 included -- and
-         * re-routes toward F1 otherwise */
-        int combat = !press;
-        int gap = ap_gap_rect(sx, sz, f1x, f1z, f1x + tg->size - 1, f1z + tg->size - 1);
-        if( !(combat && tg->range > 1 && gap <= tg->range) )
+        /* not in reach: walk. The engine has no ranged stop of its own --
+         * a ranged weapon's reach is content's [apnpc2,_] (p_aprange), the
+         * ap try above, so out of sight I keep walking toward F1 */
         {
             const struct ApRoute* r;
             int take = spec->run ? 2 : 1;

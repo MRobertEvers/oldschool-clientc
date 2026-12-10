@@ -22,6 +22,7 @@
  * bytes between the socket and the session. The world is touched only at the
  * tick boundary, by the work queue (host_drain_queue), as before.
  */
+#include "torirs_server_debug.h"
 #include "torirs_server_control.h"
 #include "torirs_server_host.h"
 #include "torirs_server_recording.h"
@@ -2024,7 +2025,12 @@ ToriRSServer_HostRun(
         wait_ms = host->next_tick - now_ms();
         if( wait_ms < 0 )
             wait_ms = 0;
+        /* A debugger's step is answered between ticks, not at the next one:
+         * with a client on the DAP port the loop comes round every 10 ms. */
+        if( ToriRSServer_DebugClientConnected(host->srv) && wait_ms > 10 )
+            wait_ms = 10;
         ToriRSServer_CoreStep(&host->core, wait_ms);
+        ToriRSServer_DebugPump(host->srv);
 
         if( now_ms() >= host->next_tick )
         {

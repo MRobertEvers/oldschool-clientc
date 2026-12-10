@@ -195,12 +195,13 @@ selftest_combat_reach_flag(
     }
 
     /*
-     * 1b. A bow's fight in range takes the flag down.
-     *
-     * Every swing re-arms through p_opnpc(2), which walks toward melee
-     * adjacency and sends SET_MAP_FLAG; CombatPlayerApproach then finds the
-     * target inside the bow's reach and drops the walk. Stand-in for the
-     * re-arm: the same WalkToApproach p_opnpc does.
+     * The Attack click walks toward melee adjacency and sends SET_MAP_FLAG for
+     * it, as every npc op's click does (and every swing's `p_opnpc(2)`
+     * re-arm). The player's turn then tries the interaction before stepping:
+     * content's `[apnpc2,_]` finds the goblin inside the bow's reach (its
+     * `~player_attackrange`, held by `p_aprange`), fires from where he
+     * stands, and the walk and its flag go (`interaction_try`). The engine
+     * holds no reach of its own; this is the whole of how a bow does not walk.
      */
     {
         int bow = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "shortbow");
@@ -214,30 +215,36 @@ selftest_combat_reach_flag(
         SELFTEST_CHECK(slot >= 0, "combat_reach_flag: a goblin spawns for the bow");
         if( bow >= 0 && slot >= 0 )
         {
-            struct CollisionApproach approach;
+            static struct ToriRSServerCapture bow_capture;
 
             player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id = bow;
             player->worn[TORIRSSERVER_WEAR_WEAPON].count = 1;
-            ToriRSServer_SceneNpcApproach(1, &approach);
-            ToriRSServer_WorldWalkToApproach(srv, 3227, 3218, &approach);
+            ToriRSServer_CombatEngage(srv, slot);
             SELFTEST_CHECK(player->waypoint_index >= 0 && player->dest_x >= 0,
-                           "combat_reach_flag: the re-arm's walk and flag are queued, "
+                           "combat_reach_flag: the click's walk and flag are queued, "
                            "dest %d,%d",
                            player->dest_x, player->dest_z);
-            player->combat_target = slot;
-            player->clear_map_flag = 0;
-            ToriRSServer_CombatPlayerApproach(srv);
+            ToriRSServer_CaptureBegin(srv, &bow_capture);
+            selftest_tick(srv);
+            ToriRSServer_CaptureEnd(srv);
+            SELFTEST_CHECK(ToriRSServer_CaptureFindNamed(&bow_capture, PKT_NAME_UNSET_MAP_FLAG,
+                                                         0) >= 0,
+                           "combat_reach_flag: the click's map flag is taken down on the "
+                           "tick the bow fires");
+            SELFTEST_CHECK(player->x == 3222 && player->z == 3218,
+                           "combat_reach_flag: in bow range the player fires from where he "
+                           "stands, at %d,%d",
+                           player->x, player->z);
             SELFTEST_CHECK(player->waypoint_index < 0,
                            "combat_reach_flag: in bow range the walk is dropped");
-            SELFTEST_CHECK(player->clear_map_flag == 1,
+            SELFTEST_CHECK(player->dest_x < 0 && player->dest_z < 0,
                            "combat_reach_flag: and the bow fight's map flag with it "
-                           "(clear_map_flag %d, dest %d,%d)",
-                           player->clear_map_flag, player->dest_x, player->dest_z);
+                           "(dest %d,%d)",
+                           player->dest_x, player->dest_z);
+            ToriRSServer_WorldInteractionClear(srv);
             player->combat_target = -1;
             player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id = saved_weapon;
             player->worn[TORIRSSERVER_WEAR_WEAPON].count = saved_count;
-            player->dest_x = -1;
-            player->dest_z = -1;
             selftest_tick(srv);
             ToriRSServer_WorldNpcFree(srv, slot);
         }

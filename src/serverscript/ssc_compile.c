@@ -3270,6 +3270,18 @@ parse_header(
     trigger = SSVM_TriggerFromName(trigger_name);
     if( trigger < 0 )
         return fail(compiler, "unknown trigger '%s'", trigger_name);
+    /* Two triggers this engine no longer fires. Each ran inside another
+     * script's command -- an IF_OPENSUB, a `damage` -- where the script
+     * debugger could not stop in it, and each is content's own call now. A
+     * script written against either would compile and never run. */
+    if( trigger == SS_TRIGGER_IF_OPEN )
+        return fail(compiler,
+                    "[if_open] is not fired: arm an interface in a proc and call it "
+                    "from [proc,if_opened] (player/if_opened.rs2), which its openers call");
+    if( trigger == SS_TRIGGER_PLAYERDEATH )
+        return fail(compiler,
+                    "[playerdeath] is not fired: a fatal hit queues [queue,player_death] "
+                    "(player/damage.rs2), whose head is the place for a death check");
 
     snprintf(out_name, name_capacity, "[%.32s,%.90s]", trigger_name, subject);
 
@@ -4014,6 +4026,12 @@ finish_script(struct SSC_Compiler* compiler)
      * falls off its end still hands its caller one int. Without them the
      * caller's POP/assignment underflowed — [proc,forcewalk] into every
      * ~forcewalk2 — or, worse, took a value the caller had pushed itself. */
+    /* The epilogue belongs to the last statement's line-table row. The lexer
+     * has already reached the NEXT script's header (or one past the end of
+     * the file) by now, and a row for that line put a breakpoint set on the
+     * blank line between two scripts -- or on the next one's header -- on
+     * this script's implicit return. */
+    build->last_line = compiler->lexer.current.line;
     for( i = 0; i < build->return_count; i++ )
     {
         switch( build->return_defaults[i] )
@@ -4098,6 +4116,28 @@ finish_script(struct SSC_Compiler* compiler)
         memcpy(script->line_pcs, build->line_pcs, (size_t)build->line_count * sizeof(int32_t));
         memcpy(script->line_numbers, build->line_numbers,
                (size_t)build->line_count * sizeof(int32_t));
+    }
+
+    /* The locals' names, for the debugger's Variables view (script.dbg). */
+    if( script->int_local_count + script->string_local_count > 0 )
+    {
+        int count = script->int_local_count + script->string_local_count;
+
+        script->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(script->local_names);
+        for( i = 0; i < build->local_count; i++ )
+        {
+            const struct SSC_Local* local = &build->locals[i];
+            int at = local->is_string ? script->int_local_count + local->slot : local->slot;
+            size_t n = strlen(local->name);
+
+            if( at < 0 || at >= count || script->local_names[at] )
+                continue;
+            script->local_names[at] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(script->local_names[at]);
+            memcpy(script->local_names[at], local->name, n + 1);
+        }
     }
 
     if( index >= compiler->script_count )
@@ -4202,6 +4242,27 @@ alias_script(struct SSC_Compiler* compiler, int src_index, const char* name, int
     {
         dst->line_pcs = NULL;
         dst->line_numbers = NULL;
+    }
+
+    dst->local_names = NULL;
+    if( src->local_names )
+    {
+        int count = src->int_local_count + src->string_local_count;
+
+        dst->local_names =
+            (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+        assert(dst->local_names);
+        for( i = 0; i < count; i++ )
+        {
+            size_t n;
+
+            if( !src->local_names[i] )
+                continue;
+            n = strlen(src->local_names[i]);
+            dst->local_names[i] = (char*)ToriMem_Alloc(ToriMem_Compiler(), n + 1);
+            assert(dst->local_names[i]);
+            memcpy(dst->local_names[i], src->local_names[i], n + 1);
+        }
     }
 
     if( index >= compiler->script_count )
@@ -4731,6 +4792,36 @@ SSC_Write(
     ToriMem_Free(ToriMem_Compiler(), buffer);
     fclose(dat);
     fclose(idx);
+
+    /* The debugger's sidecar: local names, which the LostCity format has no
+     * room for. */
+    snprintf(path, sizeof(path), "%s/script.dbg", dir);
+    dat = fopen(path, "wb");
+    if( !dat )
+    {
+        if( diag )
+            snprintf(diag->message, sizeof(diag->message), "cannot write %.242s", path);
+        return 0;
+    }
+    fputs("torirs-script-dbg 1\n", dat);
+    for( i = 0; i < compiler->script_count; i++ )
+    {
+        const struct SSVM_Script* script = &compiler->scripts[i];
+        size_t needed;
+        char* text;
+
+        if( !script->op_count || !script->local_names )
+            continue;
+        needed = SSVM_ScriptLocalNamesFormat(script, NULL, 0);
+        if( needed == 0 )
+            continue;
+        text = (char*)ToriMem_Alloc(ToriMem_Compiler(), needed + 1);
+        assert(text);
+        SSVM_ScriptLocalNamesFormat(script, text, needed + 1);
+        fprintf(dat, "%d\t%s\n", i, text);
+        ToriMem_Free(ToriMem_Compiler(), text);
+    }
+    fclose(dat);
     return 1;
 }
 

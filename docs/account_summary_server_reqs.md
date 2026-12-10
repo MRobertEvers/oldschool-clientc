@@ -44,7 +44,7 @@ hint was removed in `ssc_compile.c`.
 
 | counter | carriers / source | content |
 |---|---|---|
-| Combat Level | client `%varcint52` via CS2 3954 | `player/scripts/combat_level.rs2` (`~player_combat_level`); pushed from `[if_open]` and `[proc,combat_levelup_message]` |
+| Combat Level | client `%varcint52` via CS2 3954 | `player/scripts/combat_level.rs2` (`~player_combat_level`); pushed from `~if_opened_account_summary_sidepanel` and `[proc,combat_levelup_message]` |
 | Quest points / completed / total | varp `qp` (101), `qp_total` (904), `qp_total2` (2920) | `quests/scripts/questpoints.rs2` — denominators from dbtable `quest`; `~quest_complete` |
 | Combat Achievements | 21× `ca_task_completed_*` (`wholewrite=allow`), tier counts, `ca_points`, tier status | `interface_combat_achievements/` — `~ca_task_complete` / `::catask` |
 | Collection Log | container 620 `collection_transmit`; counts 2943/2944/4612 + subsection + ring | `interface_collection/` — `~collection_earn`, catalog max from enums 2102–2107; death-drop hook in `npc_default_death` |
@@ -59,7 +59,7 @@ truths stay 0 until that content exists.
 
 `torirs_server_world.c` "character summary":
 
-1. `[if_open,account_summary_sidepanel]` emits `IF_SETEVENTS` mask 30 for
+1. `~if_opened_account_summary_sidepanel` emits `IF_SETEVENTS` mask 30 for
    sub-ids 0..7, and `RUNCLIENTSCRIPT` 3954 with type string `iii` (combat
    level → `%varcint52`).
 2. `IF_BUTTON1..4` on `summary_click_layer` with the row's sub-id reach the
@@ -67,7 +67,7 @@ truths stay 0 until that content exists.
    interface (questlist / area_task / ca_* / collection*).
 3. Time Played pushes `RUNCLIENTSCRIPT` 3970 with type string `iii`.
 4. Cache enums `enum_4067` and `enum_3981` resolve from `configs/all.enum`.
-5. `[if_open,area_task]` emits `IF_SETEVENTS` mask 6 for `area_task:taskbox`
+5. `~if_opened_area_task` emits `IF_SETEVENTS` mask 6 for `area_task:taskbox`
    sub-ids 0..11; `IF_BUTTON1` sub=0 mounts `journalscroll` on `mainmodal`.
 
 ## 3.1 Headless client (2026-08-03)
@@ -96,7 +96,7 @@ right-click menu selection in the headless harness was not re-driven here.
 Before arming, a click on an `area_task` row (e.g. `(590,270)` after diaries
 mount) was Cancel-only: CS2 709 labels op1/op2 with no `cc_setonop`, and
 without `IF_SETEVENTS` the minimenu strips those ops — no `IF_BUTTON` leaves
-the client. After `[if_open,area_task]` arms `taskbox` 0..11 with mask 6:
+the client. After `~if_opened_area_task` arms `taskbox` 0..11 with mask 6:
 
 ```
 clickdbg: … 'Open … Journal' … events=0x6 net=1

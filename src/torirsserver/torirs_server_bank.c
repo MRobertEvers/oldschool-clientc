@@ -658,7 +658,7 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
         ToriRSServer_SendIfSettext(srv->active_player, ids->com_bankmain_capacity, capacity);
     }
 
-    /* Bonus rows: [if_open,bankmain] ~equipment_refresh (IF_OPENSUB fires it). */
+    /* Bonus rows: ~if_opened_bankmain's ~equipment_refresh (its opener calls it). */
 }
 
 void

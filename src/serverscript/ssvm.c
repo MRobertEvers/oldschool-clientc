@@ -1345,6 +1345,13 @@ SSVM_Execute(struct SSVM_State* state)
      * already finished. */
     if( state->execution == SSVM_FINISHED || state->execution == SSVM_ABORTED )
         return state->execution;
+    /* Held by the debugger on an error: resuming delivers that error. */
+    if( state->dbg.error_pending )
+    {
+        state->dbg.error_pending = 0;
+        state->execution = SSVM_ABORTED;
+        return state->execution;
+    }
 
     if( g_ssvm_op_timing < 0 )
     {
@@ -1371,6 +1378,16 @@ SSVM_Execute(struct SSVM_State* state)
          * script that suspends a thousand times still shares one budget, which
          * is what makes this an anti-runaway guarantee rather than a per-call
          * formality — and the intuitive implementation resets it. */
+        /* The debugger's stop comes before anything is charged for the
+         * instruction: a halted state resumes at the same pc with the same
+         * budget, as if it had never stopped. One pointer test when no
+         * debugger is attached. */
+        if( state->env->debug && SSVM_DebugCheck(state, state->pc + 1) )
+        {
+            state->execution = SSVM_DEBUG_HALTED;
+            break;
+        }
+
         if( state->opcount > SSVM_MAX_OPS )
         {
             SSVM_Abort(state, "exceeded %d instructions", SSVM_MAX_OPS);
@@ -1422,6 +1439,8 @@ SSVM_Execute(struct SSVM_State* state)
         }
     }
 
+    if( state->execution == SSVM_ABORTED && state->env->debug )
+        SSVM_DebugOnError(state);
     return state->execution;
 }
 
@@ -1511,6 +1530,12 @@ SSVM_StateRelease(struct SSVM_State* state)
         return;
 
     env = state->env;
+    if( env && env->debug )
+    {
+        SSVM_DebugForget(env->debug, state);
+        if( env->debug->host_released )
+            env->debug->host_released(state, env->debug->host_user);
+    }
     SSVM_StrPoolFree(&state->pool);
 
     if( env )

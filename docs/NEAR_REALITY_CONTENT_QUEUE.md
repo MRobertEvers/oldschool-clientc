@@ -497,6 +497,15 @@ with and without, and what was explicitly deferred with its reason.
   any of it. `tools/content_build_blame.sh` was written for the same reason:
   it answers "is this compile error mine" without parking anybody's file.
 
+- 2026-12 — **the A3b seam is gone.** The claim procs ran ahead of the
+  trigger from C, and a clue's `~chatnpc` parked, which the seam counted as
+  "not claimed" and threw away -- so a talk target never actually answered.
+  The check is now the first lines of each target's own Talk-to / Search
+  handler, written by `tools/trail_claim_gates.py` from the clue tables (re-run
+  it when they change); it gates the op whose verb is Talk-to / Search rather
+  than op1, which also reaches the targets searched or talked to with op2.
+  The entry below is history.
+
 - 2026-08-19 — **A3b done, and the engine seam §7.4 asked for is built.**
 
   `ToriRSServer_ScriptsRunClaim()` runs a named content proc before the ordinary
