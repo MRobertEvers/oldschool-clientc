@@ -520,7 +520,7 @@ main(
     {
         int candidate = 41000 + (int)((getpid() * 7 + attempt * 131) % 20000);
 
-        if( ToriRSServer_DebugOpen(&srv, candidate) )
+        if( ToriRSServer_DebugOpen(&srv, candidate, NULL) )
             port = candidate;
     }
     CHECK(port != 0, "the debugger listens");
@@ -970,6 +970,39 @@ main(
 
     close(g_fd);
     ToriRSServer_DebugClose(&srv);
+
+    printf("a server with a token\n");
+    {
+        int tport = 0;
+
+        for( int attempt = 0; attempt < 20 && !tport; attempt++ )
+        {
+            int candidate = 41000 + (int)((getpid() * 11 + attempt * 173 + 7) % 20000);
+
+            if( ToriRSServer_DebugOpen(&srv, candidate, "s3cret") )
+                tport = candidate;
+        }
+        CHECK(tport != 0, "listens");
+        g_fd = connect_to(tport);
+        g_in_len = 0;
+        backlog_clear();
+        CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "initialize needs no token");
+        CHECK(!call("threads", NULL), "nothing else is answered before attach");
+        CHECK(!call("attach", "{\"token\":\"guess\"}"), "a wrong token is refused");
+        for( int i = 0; i < 5; i++ )
+            pump_once();
+        CHECK(!ToriRSServer_DebugClientConnected(&srv), "and the link is dropped");
+        close(g_fd);
+
+        g_fd = connect_to(tport);
+        g_in_len = 0;
+        backlog_clear();
+        CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "initialize again");
+        CHECK(call("attach", "{\"token\":\"s3cret\"}"), "the right token attaches");
+        CHECK(call("threads", NULL), "and the session is open");
+        close(g_fd);
+        ToriRSServer_DebugClose(&srv);
+    }
     {
         char command[400];
 

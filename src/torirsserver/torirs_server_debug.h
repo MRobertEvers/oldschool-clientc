@@ -111,14 +111,17 @@ ToriRSServer_DebugGameRequest(
 
 /**
  * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.
- * The scripts must be loaded (srv->script_env). Returns 1 on success; 0
- * when the port cannot be bound (the server runs on, undebuggable, and says
- * why).
+ * The scripts must be loaded (srv->script_env). With a `token` (NULL or ""
+ * for none) a client must give it in `attach` before anything else is
+ * answered, and a wrong one is answered and disconnected. Returns 1 on
+ * success; 0 when the port cannot be bound (the server runs on,
+ * undebuggable, and says why).
  */
 int
 ToriRSServer_DebugOpen(
     struct ToriRSServer* srv,
-    int port);
+    int port,
+    const char* token);
 
 /** Releases every held thread (they run on), detaches from the VM and closes
  *  the sockets. NULL-debugger ok. */

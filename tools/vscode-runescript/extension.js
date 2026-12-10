@@ -730,6 +730,10 @@ function registerDebugger(context) {
         config.host = config.host || '127.0.0.1';
         config.port = Number(config.port || 43600);
         if (!config.localRoot && folder) config.localRoot = folder.uri.fsPath;
+        // A server started with --debug-token wants it in attach; the same
+        // environment variable the server reads is the default.
+        if (config.token === undefined && process.env.TORIRSSERVER_DEBUG_TOKEN)
+          config.token = process.env.TORIRSSERVER_DEBUG_TOKEN;
         return config;
       },
     }),
@@ -750,7 +754,7 @@ function registerDebugger(context) {
     }),
     vscode.commands.registerCommand('torirs.runTrigger', async () => {
       const script = await vscode.window.showInputBox({
-        prompt: 'Script to run, stopped on its first line',
+        prompt: 'Script to run',
         placeHolder: '[proc,my_proc]  or  opnpc1,hans',
       });
       if (!script) return;
@@ -763,7 +767,11 @@ function registerDebugger(context) {
         validateInput: (v) => (v === '' || /^\d+$/.test(v) ? null : 'an npc slot number, or empty'),
       });
       if (npc === undefined) return;
-      const args = { script };
+      const stop = await vscode.window.showQuickPick(['Stop on its first line', 'Run to a breakpoint'], {
+        placeHolder: 'How should it start?',
+      });
+      if (!stop) return;
+      const args = { script, stopOnEntry: stop.startsWith('Stop') };
       if (player) args.player = player;
       if (npc !== '') args.npc = Number(npc);
       await torirsRequest('torirs/runTrigger', args);

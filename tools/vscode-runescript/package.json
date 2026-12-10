@@ -227,6 +227,11 @@
                 "type": "string",
                 "default": "",
                 "description": "Where the scripts were when the server's pack was compiled (the prefix of their source paths). Empty: matched by the longest common path suffix."
+              },
+              "token": {
+                "type": "string",
+                "default": "${env:TORIRSSERVER_DEBUG_TOKEN}",
+                "description": "The server's --debug-token (or TORIRSSERVER_DEBUG_TOKEN), when it was started with one."
               }
             }
           }

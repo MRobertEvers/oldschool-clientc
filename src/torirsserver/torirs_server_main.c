@@ -955,16 +955,30 @@ main(
          * asked for. */
         char const* debug_env = getenv("TORIRSSERVER_DEBUG_PORT");
         int debug_port = debug_env && debug_env[0] ? atoi(debug_env) : 0;
+        /* `--debug-token T` or TORIRSSERVER_DEBUG_TOKEN: a client must name
+         * it in attach. Loopback keeps other machines out; this keeps out
+         * the other accounts on this one. */
+        char const* debug_token = getenv("TORIRSSERVER_DEBUG_TOKEN");
 
         for( int i = 1; i + 1 < argc; i++ )
+        {
             if( strcmp(argv[i], "--debug-port") == 0 )
                 debug_port = atoi(argv[i + 1]);
+            if( strcmp(argv[i], "--debug-token") == 0 )
+                debug_token = argv[i + 1];
+        }
+        if( debug_token && strlen(debug_token) >= 127 )
+        {
+            fprintf(stderr, "torirsserver: --debug-token: at most 126 characters\n");
+            debug_token = NULL;
+            debug_port = 0;
+        }
         if( debug_port > 0 && !selftest && !botrun && !scriptrun )
         {
             if( !srv.scripts_ok )
                 fprintf(stderr, "torirsserver: --debug-port: no scripts loaded, nothing to debug\n");
             else
-                ToriRSServer_DebugOpen(&srv, debug_port);
+                ToriRSServer_DebugOpen(&srv, debug_port, debug_token);
         }
     }
 

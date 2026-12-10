@@ -45,13 +45,76 @@
 #include <string.h>
 #include <strings.h>
 
-#if !defined(_WIN32)
+/* Sockets: Winsock on Windows (the host has called WSAStartup), POSIX
+ * elsewhere. The descriptors are kept as int on both, as the host's are. */
+#if defined(_WIN32)
+#include <winsock2.h>
+#include <ws2tcpip.h>
+typedef int dbg_ssize;
+static void
+sock_close(int fd)
+{
+    closesocket((SOCKET)fd);
+}
+static int
+sock_would_block(void)
+{
+    int e = WSAGetLastError();
+
+    return e == WSAEWOULDBLOCK || e == WSAEINTR;
+}
+static void
+set_nonblocking(int fd)
+{
+    u_long on = 1;
+
+    ioctlsocket((SOCKET)fd, FIONBIO, &on);
+}
+static const char*
+sock_error(void)
+{
+    static char text[32];
+
+    snprintf(text, sizeof(text), "winsock error %d", WSAGetLastError());
+    return text;
+}
+#define DBG_SEND_FLAGS 0
+#else
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
 #include <unistd.h>
+typedef ssize_t dbg_ssize;
+static void
+sock_close(int fd)
+{
+    close(fd);
+}
+static int
+sock_would_block(void)
+{
+    return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR;
+}
+static void
+set_nonblocking(int fd)
+{
+    int flags = fcntl(fd, F_GETFL, 0);
+
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+}
+static const char*
+sock_error(void)
+{
+    return strerror(errno);
+}
+/* A VS Code that went away mid-reply must not SIGPIPE the server. */
+#if defined(MSG_NOSIGNAL)
+#define DBG_SEND_FLAGS MSG_NOSIGNAL
+#else
+#define DBG_SEND_FLAGS 0
+#endif
 #endif
 
 enum
@@ -166,6 +229,11 @@ struct ToriRSServerDebug
     int listen_fd;
     int client_fd;
     int attached;
+    /* TORIRSSERVER_DEBUG_TOKEN / --debug-token: when set, a client must name
+     * it in `attach` before any other request is answered. */
+    char token[128];
+    int authorised;
+    int drop_after_send;
     int initialized;
 
     char* inbuf;
@@ -2410,6 +2478,28 @@ handle_attach(
 {
     char root[DBG_PATH_MAX];
 
+    if( dbg->token[0] )
+    {
+        char given[sizeof(dbg->token)] = "";
+        unsigned diff;
+        size_t n = strlen(dbg->token);
+
+        ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "token"), given, sizeof(given));
+        /* The whole length every time: how long the compare took says
+         * nothing about how much of a guess was right. */
+        diff = (unsigned)(strlen(given) ^ n);
+        for( size_t i = 0; i < n; i++ )
+            diff |= (unsigned)(given[i] ^ dbg->token[i]);
+        if( diff )
+        {
+            simple_response(dbg, seq, "attach", 0,
+                            "this server wants a token: set \"token\" in launch.json to its "
+                            "TORIRSSERVER_DEBUG_TOKEN");
+            dbg->drop_after_send = 1;
+            return;
+        }
+        dbg->authorised = 1;
+    }
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "localRoot"), root, sizeof(root)) )
         normalise_path(root, dbg->local_root, sizeof(dbg->local_root));
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "remoteRoot"), root, sizeof(root)) )
@@ -3137,6 +3227,13 @@ handle_message(
                                   sizeof(command)) )
         return;
 
+    if( dbg->token[0] && !dbg->authorised && strcmp(command, "initialize") != 0 &&
+        strcmp(command, "attach") != 0 && strcmp(command, "launch") != 0 &&
+        strcmp(command, "disconnect") != 0 )
+    {
+        simple_response(dbg, seq, command, 0, "attach with the server's token first");
+        return;
+    }
     if( strcmp(command, "initialize") == 0 )
         handle_initialize(dbg, seq);
     else if( strcmp(command, "attach") == 0 || strcmp(command, "launch") == 0 )
@@ -3189,6 +3286,28 @@ handle_message(
 /* Framing                                                             */
 /* ------------------------------------------------------------------ */
 
+/** The link is over: everything it held runs on, its breakpoints go. The
+ *  in-game breaks are the game's, and stay. */
+static void
+client_drop(
+    struct ToriRSServerDebug* dbg,
+    const char* why)
+{
+    fprintf(stderr, "torirsserver: %s; letting every held script go\n", why);
+    sock_close(dbg->client_fd);
+    dbg->client_fd = -1;
+    dbg->inlen = 0;
+    dbg->outlen = 0;
+    dbg->attached = 0;
+    dbg->authorised = 0;
+    continue_all(dbg);
+    SSVM_DebugClearBreakpoints(&dbg->vm);
+    dbg->source_count = 0;
+    dbg->function_bp_count = 0;
+    memset(dbg->line_extra, 0, sizeof(dbg->line_extra));
+    rearm(dbg);
+}
+
 /** Take every complete `Content-Length` message off the input buffer. */
 static void
 drain_input(struct ToriRSServerDebug* dbg)
@@ -3219,9 +3338,7 @@ drain_input(struct ToriRSServerDebug* dbg)
         if( body_len < 0 || body_len > DBG_INBUF_MAX )
         {
             console(dbg, "a message with no usable Content-Length; dropping the link");
-            close(dbg->client_fd);
-            dbg->client_fd = -1;
-            dbg->inlen = 0;
+            client_drop(dbg, "debug client sent a frame with no usable Content-Length");
             return;
         }
         if( dbg->inlen < header_len + (size_t)body_len )
@@ -3565,37 +3682,11 @@ game_pump(struct ToriRSServerDebug* dbg)
 /* Lifecycle                                                           */
 /* ------------------------------------------------------------------ */
 
-#if defined(_WIN32)
 int
 ToriRSServer_DebugOpen(
     struct ToriRSServer* srv,
-    int port)
-{
-    (void)srv;
-    (void)port;
-    fprintf(stderr, "torirsserver: --debug-port is not built on Windows yet\n");
-    return 0;
-}
-
-void
-ToriRSServer_DebugPump(struct ToriRSServer* srv)
-{
-    (void)srv;
-}
-#else
-
-static void
-set_nonblocking(int fd)
-{
-    int flags = fcntl(fd, F_GETFL, 0);
-
-    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-}
-
-int
-ToriRSServer_DebugOpen(
-    struct ToriRSServer* srv,
-    int port)
+    int port,
+    const char* token)
 {
     struct ToriRSServerDebug* dbg;
     struct sockaddr_in addr;
@@ -3622,8 +3713,8 @@ ToriRSServer_DebugOpen(
     addr.sin_port = htons((uint16_t)port);
     if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0 || listen(fd, 1) < 0 )
     {
-        fprintf(stderr, "torirsserver: debug listener on 127.0.0.1:%d: %s\n", port, strerror(errno));
-        close(fd);
+        fprintf(stderr, "torirsserver: debug listener on 127.0.0.1:%d: %s\n", port, sock_error());
+        sock_close(fd);
         return 0;
     }
     set_nonblocking(fd);
@@ -3633,6 +3724,11 @@ ToriRSServer_DebugOpen(
     dbg->srv = srv;
     dbg->listen_fd = fd;
     dbg->client_fd = -1;
+    if( token && token[0] )
+    {
+        assert(strlen(token) < sizeof(dbg->token));
+        snprintf(dbg->token, sizeof(dbg->token), "%s", token);
+    }
     dbg->next_script_id = DBG_FIRST_SCRIPT_ID;
     dbg->next_pause_id = 2;
     dbg->inbuf = (char*)malloc(DBG_INBUF_MAX + 4096);
@@ -3649,7 +3745,8 @@ ToriRSServer_DebugOpen(
     srv->debug_halt = &dbg->halt;
     ToriRSServer_DebugHaltSetActive(&dbg->halt);
     srv->script_env->debug = &dbg->vm;
-    fprintf(stderr, "torirsserver: script debugger (DAP) on 127.0.0.1:%d\n", port);
+    fprintf(stderr, "torirsserver: script debugger (DAP) on 127.0.0.1:%d%s\n", port,
+            dbg->token[0] ? ", token required" : "");
     return 1;
 }
 
@@ -3683,28 +3780,19 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
 
     for( ;; )
     {
-        ssize_t got;
+        dbg_ssize got;
 
         if( dbg->inlen >= DBG_INBUF_MAX + 4096 )
             break;
-        got = recv(dbg->client_fd, dbg->inbuf + dbg->inlen, DBG_INBUF_MAX + 4096 - dbg->inlen, 0);
+        got = recv(dbg->client_fd, dbg->inbuf + dbg->inlen, (int)(DBG_INBUF_MAX + 4096 - dbg->inlen), 0);
         if( got > 0 )
         {
             dbg->inlen += (size_t)got;
             continue;
         }
-        if( got == 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) )
+        if( got == 0 || !sock_would_block() )
         {
-            fprintf(stderr, "torirsserver: debug client gone; letting every held script go\n");
-            close(dbg->client_fd);
-            dbg->client_fd = -1;
-            dbg->attached = 0;
-            continue_all(dbg);
-            SSVM_DebugClearBreakpoints(&dbg->vm);
-            dbg->source_count = 0;
-            dbg->function_bp_count = 0;
-            memset(dbg->line_extra, 0, sizeof(dbg->line_extra));
-            rearm(dbg); /* the in-game breaks are the game's, and stay */
+            client_drop(dbg, "debug client gone");
             return;
         }
         break;
@@ -3748,15 +3836,20 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
 
     while( dbg->client_fd >= 0 && dbg->outlen > 0 )
     {
-        ssize_t sent = send(dbg->client_fd, dbg->outbuf, dbg->outlen, 0);
+        dbg_ssize sent = send(dbg->client_fd, dbg->outbuf, (int)dbg->outlen, DBG_SEND_FLAGS);
 
         if( sent <= 0 )
             break;
         memmove(dbg->outbuf, dbg->outbuf + sent, dbg->outlen - (size_t)sent);
         dbg->outlen -= (size_t)sent;
     }
+    /* A refused attach: its answer is out (or as out as it will get). */
+    if( dbg->drop_after_send && dbg->client_fd >= 0 )
+    {
+        dbg->drop_after_send = 0;
+        client_drop(dbg, "debug client gave the wrong token");
+    }
 }
-#endif
 
 int
 ToriRSServer_DebugClientConnected(const struct ToriRSServer* srv)
@@ -3779,9 +3872,9 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv)
     ToriRSServer_DebugHaltSetActive(NULL);
     srv->debug = NULL;
     if( dbg->client_fd >= 0 )
-        close(dbg->client_fd);
+        sock_close(dbg->client_fd);
     if( dbg->listen_fd >= 0 )
-        close(dbg->listen_fd);
+        sock_close(dbg->listen_fd);
     SSVM_DebugFree(&dbg->vm);
     ToriRSServer_DebugHaltFree(&dbg->halt);
     ToriRSServer_DJsonOutFree(&dbg->msg);
