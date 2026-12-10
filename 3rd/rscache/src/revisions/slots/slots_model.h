@@ -6,10 +6,8 @@
  * (src/forms/model/model_slots.h), one macro per revision table in
  * src/revisions/tables/. Each table names its macro for the `.model` member.
  *
- * OWNED BY THE MODEL AREA AGENT. Replace a `{ 0 }` with the forms that revision
- * calls, as designated initialisers, e.g.
- *     #define RSCACHE_MODEL_SLOTS_OSRS239 { .decode_x = x_v3_decode, ... }
- * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
+ * OWNED BY THE MODEL AREA AGENT. Data only: no `if`, `switch`, `for`, `while`
+ * or `?:` (make check-forms).
  *
  * Every revision names a model set (src/forms/model/model_sets.c says what
  * each holds and why): dat1 decodes every file as OB2 and authors OB2; RS2
