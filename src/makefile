@@ -1368,6 +1368,8 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_hpbar.c \
 	torirsserver/torirs_server_helper.c \
 	torirsserver/torirs_server_scripts.c torirsserver/torirs_server_ws.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
+	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -5459,7 +5461,7 @@ $(SSC_BIN): $(SSC_SRCS) $(SSC_MAIN_SRCS) $(wildcard serverscript/*.h) $(wildcard
 # back through the container and runs it on the VM. Bytecode that is structurally
 # valid but semantically wrong only shows up when it runs.
 test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c -lm
 	./$(OBJ_DIR)/ssc_test
 
 # CS1 VM core is engine-agnostic, so the suite links only the VM sources.
@@ -9304,6 +9306,19 @@ test-torirsserver-debug: $(OBJ_DIR)
 		torirsserver/torirs_server_debug_halt.c torirsserver/torirs_server_debug_json.c \
 		torirsserver/torirs_server_zone_index.c
 	./$(OBJ_DIR)/debug_test
+
+# The script debugger end to end over its socket: a DAP client drives
+# ToriRSServer_DebugPump through breakpoints, two halted scripts stepped
+# independently, locals read and written, zone and world pauses. Links the
+# server's objects but its main; the scripts are a fixture compiled by
+# sscompile, so no cache or server pack is needed.
+.PHONY: test-torirsserver-dap
+test-torirsserver-dap: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
+		-I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/debug_dap_test torirsserver/test/debug_dap_test.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	./$(OBJ_DIR)/debug_dap_test ./$(SSC_BIN)
 
 # `split_init`: which markup a continuation row inherits. Links the splitter and
 # the string pool only -- the world and the VM are supplied as two stub seams in

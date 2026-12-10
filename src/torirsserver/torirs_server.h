@@ -2111,6 +2111,8 @@ struct ToriRSServer;
 struct SSVM_Provider;
 struct SSVM_Env;
 struct SSVM_State;
+struct ToriRSServerDebug;
+struct ToriRSServerDebugHalt;
 
 /*
  * A boolean server flag that is ON unless the environment turns it off —
@@ -6240,6 +6242,11 @@ struct ToriRSServer
      * translation unit; owned by torirs_server_scripts.c. */
     struct SSVM_Provider* scripts;
     struct SSVM_Env* script_env;
+    /** The script debugger (torirs_server_debug.h), NULL unless `--debug-port`
+     *  opened one; `debug_halt` is its halt registry, read by the tick through
+     *  TORIRSSERVER_DEBUG_HALTED. */
+    struct ToriRSServerDebug* debug;
+    struct ToriRSServerDebugHalt* debug_halt;
     /** 0 when no script pack loaded. Every trigger site falls back to its
      *  hardcoded C behaviour, so the mock stays usable without content. */
     int scripts_ok;

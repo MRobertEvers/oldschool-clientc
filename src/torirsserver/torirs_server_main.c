@@ -56,6 +56,7 @@
  */
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "torirs_server_debug.h"
 #include "torirs_server.h"
 
 #include "accountserver/account_client.h"
@@ -948,6 +949,25 @@ main(
      */
     ToriRSServer_ScriptsLoad(&srv, config.script_dir);
 
+    {
+        /* `--debug-port N` or TORIRSSERVER_DEBUG_PORT: the script debugger's
+         * DAP listener, loopback only (docs/SCRIPT_DEBUGGER.md). Off unless
+         * asked for. */
+        char const* debug_env = getenv("TORIRSSERVER_DEBUG_PORT");
+        int debug_port = debug_env && debug_env[0] ? atoi(debug_env) : 0;
+
+        for( int i = 1; i + 1 < argc; i++ )
+            if( strcmp(argv[i], "--debug-port") == 0 )
+                debug_port = atoi(argv[i + 1]);
+        if( debug_port > 0 && !selftest && !botrun && !scriptrun )
+        {
+            if( !srv.scripts_ok )
+                fprintf(stderr, "torirsserver: --debug-port: no scripts loaded, nothing to debug\n");
+            else
+                ToriRSServer_DebugOpen(&srv, debug_port);
+        }
+    }
+
     if( botrun )
     {
         status = ToriRSServer_BotRun(&srv, &config, argc, argv);
@@ -986,6 +1006,8 @@ main(
             TORIRSSERVER_PLAYER_MAX);
 
     status = ToriRSServer_HostRun(&srv, &config, listener);
+    /* Before the scripts go: it lets every held script run on. */
+    ToriRSServer_DebugClose(&srv);
     /* After the host: its last logouts released their leases through it. */
     account_server_shutdown();
 

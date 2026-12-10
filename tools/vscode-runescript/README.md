@@ -79,6 +79,25 @@ were about to change. Find-all-references works across scripts and configs
 alike. Completion is sigil-aware; inside a config file it offers the keys that
 file type actually uses. Signature help quotes the callee's declared arguments.
 
+## Debugging server scripts
+
+The `torirs` debug type attaches VS Code to a running `torirsserver` started
+with `--debug-port 43600`. The server is the debug adapter, so there is
+nothing else to run. Press F5 in a `.rs2` file, or add a launch
+configuration:
+
+```jsonc
+{ "type": "torirs", "request": "attach", "name": "ToriRS server",
+  "host": "127.0.0.1", "port": 43600, "localRoot": "${workspaceFolder}" }
+```
+
+Each halted script is a thread: halt several, switch between them in Call
+Stack, and step each one alone. The zones of a halted script's players and
+npcs stop; the rest of the world runs on. The **ToriRS Debug** commands in the
+palette pause a zone, an instance or the world, and run a trigger stopped on
+its first line. The design and what is not built yet are in
+`docs/SCRIPT_DEBUGGER.md`.
+
 ---
 
 ## How it is put together

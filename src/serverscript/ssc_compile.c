@@ -4008,6 +4008,12 @@ finish_script(struct SSC_Compiler* compiler)
      * falls off its end still hands its caller one int. Without them the
      * caller's POP/assignment underflowed — [proc,forcewalk] into every
      * ~forcewalk2 — or, worse, took a value the caller had pushed itself. */
+    /* The epilogue belongs to the last statement's line-table row. The lexer
+     * has already reached the NEXT script's header (or one past the end of
+     * the file) by now, and a row for that line put a breakpoint set on the
+     * blank line between two scripts -- or on the next one's header -- on
+     * this script's implicit return. */
+    build->last_line = compiler->lexer.current.line;
     for( i = 0; i < build->return_count; i++ )
     {
         switch( build->return_defaults[i] )

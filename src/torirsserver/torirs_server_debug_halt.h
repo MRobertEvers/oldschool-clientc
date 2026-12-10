@@ -61,6 +61,12 @@ struct ToriRSServerDebugHalt
     /** Non-zero while anything at all is held: the fast path. */
     int32_t any;
 
+    /** Non-zero while the debugger itself is running a script (a step, a
+     *  forced trigger). That script is INSIDE the halted area, so it sees and
+     *  moves its neighbours; every script the tick runs is outside it, since
+     *  halted entities take no turns. */
+    int32_t driving;
+
     ToriRSServerDebugInstanceOf instance_of;
 };
 
@@ -121,6 +127,29 @@ ToriRSServer_DebugHaltIs(
     const struct ToriRSServerDebugHalt* halt,
     int x,
     int z,
+    int level);
+
+/**
+ * The process's attached registry, or NULL. For the few paths that hold no
+ * server pointer (an npc's step: the scene and collision they read are the
+ * process's too). One debugger per process: the standalone server's.
+ */
+struct ToriRSServerDebugHalt*
+ToriRSServer_DebugHaltActive(void);
+void
+ToriRSServer_DebugHaltSetActive(struct ToriRSServerDebugHalt* halt);
+
+/**
+ * 1 when an entity standing on (from_x, from_z) may not step onto (to_x,
+ * to_z): the destination is halted, the source is not, and the debugger is
+ * not the one moving it. A halted area is a wall to everything outside it.
+ */
+int
+ToriRSServer_DebugHaltRefusesStep(
+    int from_x,
+    int from_z,
+    int to_x,
+    int to_z,
     int level);
 
 #endif

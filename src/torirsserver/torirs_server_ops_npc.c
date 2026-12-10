@@ -81,6 +81,7 @@
 
 #include "torirs_server.h"
 #include "torirs_server_content.h"
+#include "torirs_server_debug.h"
 #include "torirs_server_scene.h"
 
 #include "ss_meta.h"
@@ -202,7 +203,8 @@ search_matches(
     int32_t checkvis)
 {
     if( !npc->active || !ToriRSServer_WorldNpcVisibleTo(srv, npc, player) ||
-        npc->level != ToriRSServer_CoordLevel(coord) )
+        npc->level != ToriRSServer_CoordLevel(coord) ||
+        TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
         return 0;
     if( coord_range(npc, coord) > distance )
         return 0;
@@ -454,7 +456,8 @@ ToriRSServer_OpsNpc(
 
             if( !npc->active ||
                 !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
-                npc->level != ToriRSServer_CoordLevel(coord) )
+                npc->level != ToriRSServer_CoordLevel(coord) ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;
             if( npc->x < zone_x || npc->x >= zone_x + 8 || npc->z < zone_z ||
                 npc->z >= zone_z + 8 )

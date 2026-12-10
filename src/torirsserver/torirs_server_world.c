@@ -19,6 +19,7 @@
 #include "mem/torirs_mem.h"
 #include "torirs_server.h"
 #include "torirs_server_recording.h"
+#include "torirs_server_debug.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"
 
@@ -3312,6 +3313,11 @@ player_take_step(struct ToriRSServerPlayer* player)
     prev_x = player->x;
     prev_z = player->z;
     dir = player_plan_step(player, &next_x, &next_z);
+    /* A zone the script debugger halted is a wall to everyone outside it: the
+     * player stops at its edge with the route kept, as at any blocked tile. */
+    if( dir >= 0 &&
+        ToriRSServer_DebugHaltRefusesStep(prev_x, prev_z, next_x, next_z, player->level) )
+        dir = -1;
     if( dir < 0 )
     {
         player->last_step_x = prev_x;
@@ -5391,6 +5397,16 @@ npc_take_step(struct ToriRSServerNpc* npc)
     }
     /* else stall — keep waypoint */
 
+    /* A zone the script debugger halted is a wall to everything outside it:
+     * the npc keeps its route and waits at the edge. */
+    if( (try_dx != 0 || try_dz != 0) &&
+        ToriRSServer_DebugHaltRefusesStep(npc->x, npc->z, npc->x + try_dx, npc->z + try_dz,
+                                          npc->level) )
+    {
+        try_dx = 0;
+        try_dz = 0;
+    }
+
     npc->last_step_x = prev_x;
     npc->last_step_z = prev_z;
 
@@ -5920,6 +5936,42 @@ npc_mode_target_valid(
  * Returns 1 when the mode took the npc's movement for this tick, so the roam
  * below leaves it alone.
  */
+/*
+ * 1 when the active player's latched interaction points into a zone the
+ * script debugger halted. The interaction is held, not cleared: the player
+ * stands, and the op fires once the zone resumes.
+ */
+static int
+interaction_target_debug_hidden(struct ToriRSServer* srv)
+{
+    const struct ToriRSServerPlayer* player = srv->active_player;
+    const struct ToriRSServerInteraction* interaction = &player->interaction;
+
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        return 0;
+    if( interaction->kind == TORIRSSERVER_INTERACT_NPC )
+    {
+        const struct ToriRSServerNpc* npc;
+
+        if( interaction->npc_slot < 0 || interaction->npc_slot >= TORIRSSERVER_NPC_MAX )
+            return 0;
+        npc = &srv->npcs[interaction->npc_slot];
+        return TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level);
+    }
+    if( interaction->kind == TORIRSSERVER_INTERACT_PLAYER )
+    {
+        const struct ToriRSServerPlayer* other;
+
+        if( interaction->npc_slot < 0 || interaction->npc_slot >= TORIRSSERVER_PLAYER_MAX )
+            return 0;
+        other = &srv->players[interaction->npc_slot];
+        return TORIRSSERVER_DEBUG_HIDDEN(srv, other->x, other->z, other->level);
+    }
+    if( interaction->kind == TORIRSSERVER_INTERACT_NONE )
+        return 0;
+    return TORIRSSERVER_DEBUG_HIDDEN(srv, interaction->x, interaction->z, interaction->level);
+}
+
 int
 npc_run_mode(
     struct ToriRSServer* srv,
@@ -5956,6 +6008,11 @@ npc_run_mode(
             ToriRSServer_NpcResetDefaults(npc);
             return 0;
         }
+        /* A target in a zone the script debugger halted is out of reach:
+         * the npc stands where it is and does not act, and keeps its mode so
+         * the fight carries on when the zone is resumed. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, player->x, player->z, player->level) )
+            return 1;
         range = npc_player_range(npc, player);
     }
 
@@ -6278,6 +6335,10 @@ advance_npcs(struct ToriRSServer* srv)
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
+
+        /* Halted by the script debugger: not even its despawn clock runs. */
+        if( npc->active && TORIRSSERVER_DEBUG_HALTED(srv, npc->x, npc->z, npc->level) )
+            continue;
 
         /*
          * An `npc_add` with a duration expires here, before anything else in
@@ -19123,9 +19184,14 @@ world_mapinstance_linger(struct ToriRSServer* srv)
 static void
 phase_world(struct ToriRSServer* srv)
 {
-    ToriRSServer_ScriptsResumeWorld(srv);
+    /* A world pause holds the world's own scripts too. */
+    if( !srv->debug_halt || srv->debug_halt->world_holds == 0 )
+        ToriRSServer_ScriptsResumeWorld(srv);
     ToriRSServer_CombatRespawnTick(srv);
-    world_mapinstance_linger(srv);
+    /* No instance is released while anything is halted: a held script or a
+     * paused zone may be inside it, and the linger only waits longer. */
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        world_mapinstance_linger(srv);
 }
 
 /*
@@ -19483,6 +19549,11 @@ phase_clients_in(struct ToriRSServer* srv)
         player->input_queue = NULL;
         player->input_queue_len = 0;
         player->input_queue_capacity = 0;
+        /* Halted by the script debugger: what the client sent is dropped, not
+         * kept for later -- a click made while frozen is not a click the
+         * player would expect to land when the zone resumes. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level) )
+            at = len;
         while( at < len && player->active )
         {
             int name;
@@ -19679,6 +19750,12 @@ phase_npcs(struct ToriRSServer* srv)
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         if( !srv->npcs[slot].active )
+            continue;
+        /* Halted by the script debugger: no turn at all (advance_npcs skips it
+         * too). turn_began_tick is left stale on purpose; nothing reads it for
+         * an npc that took no turn. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, srv->npcs[slot].x, srv->npcs[slot].z,
+                                      srv->npcs[slot].level) )
             continue;
         /* Resume before anything else: a delayed npc is busy, and starting a
          * second script on it would interleave two sets of writes.
@@ -20146,6 +20223,9 @@ phase_player(struct ToriRSServerPlayer* player)
      * (The modal half of canAccess is not ported here.)
      */
     delayed = player_delayed(srv, player);
+    /* A target inside a halted zone is waited for exactly like a delay. */
+    if( interaction_target_debug_hidden(srv) )
+        delayed = 1;
     interacted_pre_move = 0;
     if( player->interaction.kind != TORIRSSERVER_INTERACT_NONE )
     {
@@ -20279,6 +20359,11 @@ phase_players(struct ToriRSServer* srv)
     TORIRSSERVER_FOR_EACH_PLAYER(srv, player)
     {
         if( player->login_scene_pending || player->rebuild_scene_pending )
+            continue;
+        /* Halted by the script debugger: no queue, timer, interaction, move or
+         * swing. Its client is still sent every frame (phase_clients_out),
+         * which with nothing changing reads as standing idle. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, player->x, player->z, player->level) )
             continue;
         phase_player(player);
     }

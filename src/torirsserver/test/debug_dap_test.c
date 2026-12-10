@@ -1,0 +1,662 @@
+/*
+ * The script debugger end to end, over its real socket: a client speaks the
+ * Debug Adapter Protocol to ToriRSServer_DebugPump the way VS Code does, and
+ * the server runs real compiled RuneScript under it.
+ *
+ * No cache and no server pack: the world is a zeroed `struct ToriRSServer`
+ * with a script pack compiled from a two-proc fixture by the `sscompile`
+ * binary (argv[1]). The scripts are pure arithmetic, so no world op is ever
+ * reached; what is under test is the adapter -- breakpoints by file and line,
+ * two scripts halted at once and stepped independently, the stack, locals
+ * read and written, zone and world pauses -- and the VM hook beneath it.
+ *
+ *   make -C src test-torirsserver-dap
+ */
+#include "torirs_server.h"
+#include "torirs_server_debug.h"
+#include "torirs_server_debug_halt.h"
+#include "torirs_server_debug_json.h"
+
+#include <arpa/inet.h>
+#include <assert.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <time.h>
+#include <unistd.h>
+
+static int g_fail = 0;
+static int g_checks = 0;
+
+#define CHECK(cond, what)                                                                  \
+    do                                                                                     \
+    {                                                                                      \
+        g_checks++;                                                                        \
+        if( !(cond) )                                                                      \
+        {                                                                                  \
+            printf("  FAIL %s (%s:%d)\n", what, __FILE__, __LINE__);                       \
+            g_fail++;                                                                      \
+        }                                                                                  \
+    } while( 0 )
+
+/* The fixture. Line numbers below are this text's, one-based. */
+static const char k_source[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
+                               "def_int $b = calc($a * 2);\n"    /* 2 */
+                               "$b = calc($b + 1);\n"            /* 3 */
+                               "return($b);\n"                   /* 4 */
+                               "\n"                              /* 5 */
+                               "[proc,dbg_outer]()(int)\n"       /* 6 */
+                               "def_int $x = 20;\n"              /* 7 */
+                               "def_int $y = ~dbg_inner($x);\n"  /* 8 */
+                               "$x = calc($y + 1);\n"            /* 9 */
+                               "return($x);\n";                  /* 10 */
+
+static struct ToriRSServer srv;
+static int g_fd = -1;
+static int g_seq = 1;
+static char g_src_path[512];
+
+/* What has arrived and not yet been taken: whole framed messages. */
+static char g_in[1 << 20];
+static size_t g_in_len;
+static char g_msg[1 << 18];
+static struct ToriRSServerDJson g_doc;
+
+/* ------------------------------------------------------------------ */
+/* Wire                                                                */
+/* ------------------------------------------------------------------ */
+
+static void
+send_request(
+    const char* command,
+    const char* arguments_json)
+{
+    char body[4096];
+    char frame[4200];
+    int body_len;
+    int frame_len;
+
+    body_len = snprintf(body, sizeof(body), "{\"seq\":%d,\"type\":\"request\",\"command\":\"%s\"%s%s}",
+                        g_seq++, command, arguments_json ? ",\"arguments\":" : "",
+                        arguments_json ? arguments_json : "");
+    assert(body_len > 0 && body_len < (int)sizeof(body));
+    frame_len = snprintf(frame, sizeof(frame), "Content-Length: %d\r\n\r\n%s", body_len, body);
+    assert(frame_len > 0 && frame_len < (int)sizeof(frame));
+    for( int off = 0; off < frame_len; )
+    {
+        ssize_t n = write(g_fd, frame + off, (size_t)(frame_len - off));
+
+        assert(n > 0);
+        off += (int)n;
+    }
+}
+
+/* Take one whole message out of g_in into g_msg and parse it. */
+static int
+take_message(void)
+{
+    char* header_end = NULL;
+    int length;
+
+    for( size_t i = 0; i + 3 < g_in_len; i++ )
+        if( memcmp(g_in + i, "\r\n\r\n", 4) == 0 )
+        {
+            header_end = g_in + i + 4;
+            break;
+        }
+    if( !header_end )
+        return 0;
+    if( sscanf(g_in, "Content-Length: %d", &length) != 1 )
+    {
+        printf("  FAIL a frame without Content-Length\n");
+        g_fail++;
+        exit(1);
+    }
+    if( (size_t)(header_end - g_in) + (size_t)length > g_in_len )
+        return 0;
+    assert((size_t)length < sizeof(g_msg));
+    memcpy(g_msg, header_end, (size_t)length);
+    g_msg[length] = '\0';
+    {
+        size_t used = (size_t)(header_end - g_in) + (size_t)length;
+
+        memmove(g_in, g_in + used, g_in_len - used);
+        g_in_len -= used;
+    }
+    if( !ToriRSServer_DJsonParse(&g_doc, g_msg, (size_t)length) )
+    {
+        printf("  FAIL the server sent JSON it cannot parse back: %s\n", g_msg);
+        g_fail++;
+        exit(1);
+    }
+    return 1;
+}
+
+static void
+pump_once(void)
+{
+    char buf[65536];
+    ssize_t n;
+
+    ToriRSServer_DebugPump(&srv);
+    while( (n = read(g_fd, buf, sizeof(buf))) > 0 )
+    {
+        assert(g_in_len + (size_t)n < sizeof(g_in));
+        memcpy(g_in + g_in_len, buf, (size_t)n);
+        g_in_len += (size_t)n;
+    }
+}
+
+static int
+msg_is(
+    const char* type,
+    const char* name)
+{
+    char text[64];
+    const char* key = strcmp(type, "event") == 0 ? "event" : "command";
+
+    if( !ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "type"), text, sizeof(text)) ||
+        strcmp(text, type) != 0 )
+        return 0;
+    return ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, key), text, sizeof(text)) &&
+           strcmp(text, name) == 0;
+}
+
+/*
+ * Messages that arrived while waiting for something else, oldest first. A
+ * server may send an event before the response to the request that caused
+ * it (`initialized` before `initialize`'s answer, `stopped` before
+ * `runTrigger`'s), so nothing is dropped: each wait looks here first.
+ */
+enum
+{
+    BACKLOG_MAX = 64
+};
+static char* g_backlog[BACKLOG_MAX];
+static int g_backlog_count;
+
+static int
+parse_into_doc(const char* text)
+{
+    size_t len = strlen(text);
+
+    assert(len < sizeof(g_msg));
+    memcpy(g_msg, text, len + 1);
+    return ToriRSServer_DJsonParse(&g_doc, g_msg, len);
+}
+
+/*
+ * Pump until a message of `type` ("response"/"event") named `name` arrives;
+ * it is left parsed in g_doc. Others are kept in the backlog.
+ */
+static int
+await(
+    const char* type,
+    const char* name)
+{
+    for( int i = 0; i < g_backlog_count; i++ )
+    {
+        parse_into_doc(g_backlog[i]);
+        if( msg_is(type, name) )
+        {
+            free(g_backlog[i]);
+            memmove(&g_backlog[i], &g_backlog[i + 1],
+                    (size_t)(g_backlog_count - i - 1) * sizeof(g_backlog[0]));
+            g_backlog_count--;
+            return 1;
+        }
+    }
+    for( int spins = 0; spins < 4000; spins++ )
+    {
+        while( take_message() )
+        {
+            char* kept;
+
+            if( msg_is(type, name) )
+                return 1;
+            if( g_backlog_count == BACKLOG_MAX )
+            {
+                free(g_backlog[0]);
+                memmove(&g_backlog[0], &g_backlog[1], (BACKLOG_MAX - 1) * sizeof(g_backlog[0]));
+                g_backlog_count--;
+            }
+            kept = strdup(g_msg);
+            assert(kept);
+            g_backlog[g_backlog_count++] = kept;
+        }
+        pump_once();
+        if( spins > 50 )
+        {
+            struct timespec ts = { 0, 1000000 };
+
+            nanosleep(&ts, NULL);
+        }
+    }
+    printf("  FAIL timed out waiting for %s %s\n", type, name);
+    g_fail++;
+    return 0;
+}
+
+/* Forget everything not yet waited for (between independent steps). */
+static void
+backlog_clear(void)
+{
+    for( int i = 0; i < g_backlog_count; i++ )
+        free(g_backlog[i]);
+    g_backlog_count = 0;
+}
+
+/* Send `command` and wait for its response; 1 when it reports success. */
+static int
+call(
+    const char* command,
+    const char* arguments_json)
+{
+    send_request(command, arguments_json);
+    if( !await("response", command) )
+        return 0;
+    return ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 0);
+}
+
+static int64_t
+body_int(const char* path)
+{
+    char full[128];
+
+    snprintf(full, sizeof(full), "body.%s", path);
+    return ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, full), -9999);
+}
+
+static int
+body_str(
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char full[128];
+
+    snprintf(full, sizeof(full), "body.%s", path);
+    return ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, full), out, cap);
+}
+
+/* ------------------------------------------------------------------ */
+/* Helpers on the protocol                                             */
+/* ------------------------------------------------------------------ */
+
+/* The "stopped" event: its thread, and that its reason is `reason`. */
+static int
+await_stopped(const char* reason)
+{
+    char text[64] = "";
+
+    if( !await("event", "stopped") )
+        return -1;
+    body_str("reason", text, sizeof(text));
+    if( strcmp(text, reason) != 0 )
+    {
+        printf("  FAIL stopped for '%s', expected '%s'\n", text, reason);
+        g_fail++;
+    }
+    return (int)body_int("threadId");
+}
+
+/* Top frame of `thread`: its name, line and frame id; returns frame count. */
+static int
+top_frame(
+    int thread,
+    char* name,
+    size_t cap,
+    int* line,
+    int* frame_id)
+{
+    char args[64];
+    int frames;
+    int top;
+
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", thread);
+    if( !call("stackTrace", args) )
+        return 0;
+    frames = ToriRSServer_DJsonLength(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.stackFrames"));
+    if( frames <= 0 )
+        return 0;
+    top = ToriRSServer_DJsonAt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.stackFrames"), 0);
+    ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "name"), name, cap);
+    *line = (int)ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "line"), -1);
+    *frame_id = (int)ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "id"), -1);
+    return frames;
+}
+
+/* The Locals scope's reference for a frame. */
+static int
+locals_ref(int frame_id)
+{
+    char args[64];
+    int scopes;
+
+    snprintf(args, sizeof(args), "{\"frameId\":%d}", frame_id);
+    if( !call("scopes", args) )
+        return 0;
+    scopes = ToriRSServer_DJsonPath(&g_doc, 0, "body.scopes");
+    for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, scopes); i++ )
+    {
+        int s = ToriRSServer_DJsonAt(&g_doc, scopes, i);
+        char name[32];
+
+        if( ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, s, "name"), name, sizeof(name)) &&
+            strcmp(name, "Locals") == 0 )
+            return (int)ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, s, "variablesReference"), 0);
+    }
+    return 0;
+}
+
+/* The value shown for variable `name` under `ref`, as an int; -9999 if absent. */
+static int
+variable(
+    int ref,
+    const char* name)
+{
+    char args[64];
+    int vars;
+
+    snprintf(args, sizeof(args), "{\"variablesReference\":%d}", ref);
+    if( !call("variables", args) )
+        return -9999;
+    vars = ToriRSServer_DJsonPath(&g_doc, 0, "body.variables");
+    for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, vars); i++ )
+    {
+        int v = ToriRSServer_DJsonAt(&g_doc, vars, i);
+        char text[64];
+
+        if( ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, v, "name"), text, sizeof(text)) &&
+            strcmp(text, name) == 0 &&
+            ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, v, "value"), text, sizeof(text)) )
+            return atoi(text);
+    }
+    return -9999;
+}
+
+static int
+thread_listed(int id)
+{
+    int threads;
+
+    if( !call("threads", NULL) )
+        return 0;
+    threads = ToriRSServer_DJsonPath(&g_doc, 0, "body.threads");
+    for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, threads); i++ )
+        if( ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, ToriRSServer_DJsonAt(&g_doc, threads, i), "id"), -1) == id )
+            return 1;
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Setup                                                               */
+/* ------------------------------------------------------------------ */
+
+static void
+compile_fixture(
+    const char* sscompile,
+    char* out_dir,
+    size_t cap)
+{
+    char dir[256];
+    char command[1024];
+    FILE* f;
+
+    snprintf(dir, sizeof(dir), "/tmp/torirs_dap_test_%d", (int)getpid());
+    snprintf(out_dir, cap, "%s/out", dir);
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/src %s/out", dir, dir, dir);
+    if( system(command) != 0 )
+    {
+        printf("  FAIL cannot make %s\n", dir);
+        exit(1);
+    }
+    snprintf(g_src_path, sizeof(g_src_path), "%s/src/dbg.rs2", dir);
+    f = fopen(g_src_path, "wb");
+    assert(f);
+    fputs(k_source, f);
+    fclose(f);
+    snprintf(command, sizeof(command), "%s --src %s/src --out %s > %s/sscompile.log 2>&1",
+             sscompile, dir, out_dir, dir);
+    if( system(command) != 0 )
+    {
+        printf("  FAIL sscompile failed; see %s/sscompile.log\n", dir);
+        exit(1);
+    }
+}
+
+static int
+connect_to(int port)
+{
+    struct sockaddr_in addr;
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+
+    assert(fd >= 0);
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = htons((uint16_t)port);
+    if( connect(fd, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
+    {
+        printf("  FAIL connect to 127.0.0.1:%d: %s\n", port, strerror(errno));
+        exit(1);
+    }
+    fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+    return fd;
+}
+
+/* ------------------------------------------------------------------ */
+/* The session                                                         */
+/* ------------------------------------------------------------------ */
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    char out_dir[300];
+    char args[1024];
+    char name[128];
+    int port = 0;
+    int line;
+    int frame_id;
+    int frames;
+    int t1;
+    int t2;
+    int ref;
+
+    if( argc < 2 )
+    {
+        fprintf(stderr, "usage: %s <sscompile>\n", argv[0]);
+        return 2;
+    }
+    compile_fixture(argv[1], out_dir, sizeof(out_dir));
+    if( !ToriRSServer_ScriptsLoad(&srv, out_dir) )
+    {
+        printf("  FAIL the fixture pack does not load\n");
+        return 1;
+    }
+    for( int attempt = 0; attempt < 20 && !port; attempt++ )
+    {
+        int candidate = 41000 + (int)((getpid() * 7 + attempt * 131) % 20000);
+
+        if( ToriRSServer_DebugOpen(&srv, candidate) )
+            port = candidate;
+    }
+    CHECK(port != 0, "the debugger listens");
+    if( !port )
+        return 1;
+    g_fd = connect_to(port);
+
+    printf("handshake\n");
+    CHECK(call("initialize", "{\"adapterID\":\"torirs\",\"linesStartAt1\":true}"), "initialize");
+    CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.supportsSetVariable"), 0),
+          "the adapter says it can set variables");
+    /* `initialized` follows attach, not initialize: breakpoints are mapped
+     * through attach's localRoot/remoteRoot, so they must not come first. */
+    CHECK(call("attach", "{}"), "attach");
+    CHECK(await("event", "initialized"), "initialized event");
+
+    printf("breakpoints\n");
+    snprintf(args, sizeof(args),
+             "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3},{\"line\":5}]}", g_src_path);
+    CHECK(call("setBreakpoints", args), "setBreakpoints");
+    {
+        int bps = ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints");
+        int b0 = ToriRSServer_DJsonAt(&g_doc, bps, 0);
+        int b1 = ToriRSServer_DJsonAt(&g_doc, bps, 1);
+
+        CHECK(ToriRSServer_DJsonLength(&g_doc, bps) == 2, "one answer per breakpoint");
+        CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, b0, "verified"), 0),
+              "a breakpoint on a statement line is verified");
+        CHECK(ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, b0, "line"), 0) == 3,
+              "and stays on its line");
+        /* Line 5 is blank, between the procs: it moves to the next statement,
+         * which is in the next script down -- not to the header (6), and not
+         * onto the first script's implicit return. */
+        if( ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, b1, "line"), 0) != 7 )
+            printf("  (blank-line breakpoint answered: %s)\n", g_msg);
+        CHECK(ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, b1, "line"), 0) == 7,
+              "a breakpoint on a blank line moves to the next statement");
+    }
+    /* Keep only line 3 for the rest. */
+    snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3}]}",
+             g_src_path);
+    CHECK(call("setBreakpoints", args), "setBreakpoints again replaces the set");
+    CHECK(call("configurationDone", NULL), "configurationDone");
+
+    printf("a forced trigger stops on entry\n");
+    CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\"}"), "runTrigger");
+    t1 = await_stopped("entry");
+    CHECK(t1 > 1, "the script is a thread of its own");
+    CHECK(thread_listed(t1), "listed in threads");
+    CHECK(thread_listed(1), "beside the world thread");
+    frames = top_frame(t1, name, sizeof(name), &line, &frame_id);
+    CHECK(frames == 1, "one frame on entry");
+    CHECK(strcmp(name, "[proc,dbg_outer]") == 0, "the frame is the script started");
+    CHECK(line == 7, "stopped on its first statement");
+
+    printf("continue to a breakpoint in a callee\n");
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", t1);
+    CHECK(call("continue", args), "continue");
+    CHECK(await_stopped("breakpoint") == t1, "the same thread stops at the breakpoint");
+    frames = top_frame(t1, name, sizeof(name), &line, &frame_id);
+    CHECK(frames == 2, "caller and callee on the stack");
+    CHECK(strcmp(name, "[proc,dbg_inner]") == 0, "top frame is the callee");
+    CHECK(line == 3, "at the breakpoint's line");
+    ref = locals_ref(frame_id);
+    CHECK(ref != 0, "the frame has locals");
+    CHECK(variable(ref, "$i0 (arg)") == 20, "the argument reads back");
+    CHECK(variable(ref, "$i1") == 40, "a local reads back");
+
+    printf("set a local\n");
+    snprintf(args, sizeof(args), "{\"variablesReference\":%d,\"name\":\"$i1\",\"value\":\"100\"}", ref);
+    CHECK(call("setVariable", args), "setVariable");
+    CHECK(variable(ref, "$i1") == 100, "the new value reads back");
+
+    printf("a second script halts beside the first\n");
+    CHECK(call("torirs/runTrigger", "{\"script\":\"[proc,dbg_outer]\"}"), "runTrigger again");
+    t2 = await_stopped("entry");
+    CHECK(t2 > 1 && t2 != t1, "a second thread");
+    CHECK(thread_listed(t1) && thread_listed(t2), "both are listed");
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", t2);
+    CHECK(call("continue", args), "continue the second");
+    CHECK(await_stopped("breakpoint") == t2, "the second stops at the same breakpoint");
+    frames = top_frame(t1, name, sizeof(name), &line, &frame_id);
+    CHECK(frames == 2 && line == 3, "the first has not moved");
+
+    printf("step one thread while the other waits\n");
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", t1);
+    CHECK(call("next", args), "next");
+    CHECK(await_stopped("step") == t1, "the first steps");
+    frames = top_frame(t1, name, sizeof(name), &line, &frame_id);
+    CHECK(line == 4, "onto the next line");
+    ref = locals_ref(frame_id);
+    CHECK(variable(ref, "$i1") == 101, "the line ran on the value the debugger wrote");
+    frames = top_frame(t2, name, sizeof(name), &line, &frame_id);
+    CHECK(frames == 2 && line == 3, "the second is still at its breakpoint");
+
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", t2);
+    CHECK(call("stepOut", args), "stepOut");
+    CHECK(await_stopped("step") == t2, "the second steps out");
+    frames = top_frame(t2, name, sizeof(name), &line, &frame_id);
+    CHECK(frames == 1, "back to one frame");
+    CHECK(strcmp(name, "[proc,dbg_outer]") == 0, "in the caller");
+    CHECK(line == 9, "on the statement after the call");
+    ref = locals_ref(frame_id);
+    CHECK(variable(ref, "$i1") == 41, "the callee's answer was stored (20*2+1)");
+
+    printf("a thread that runs to the end exits\n");
+    snprintf(args, sizeof(args), "{\"threadId\":%d}", t1);
+    CHECK(call("continue", args), "continue the first to its end");
+    {
+        char reason[32] = "";
+        int exited = 0;
+
+        /* The backlog still holds both threads' "started" events. */
+        while( !exited && await("event", "thread") )
+        {
+            body_str("reason", reason, sizeof(reason));
+            exited = strcmp(reason, "exited") == 0;
+        }
+        CHECK(exited && body_int("threadId") == t1, "the first exited");
+    }
+    CHECK(!thread_listed(t1), "and is gone from threads");
+    CHECK(thread_listed(t2), "while the second is still held");
+
+    printf("zone and world pauses\n");
+    backlog_clear();
+    CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3203, 3205, 0), "nothing halted at first");
+    CHECK(call("torirs/pauseZone", "{\"x\":3203,\"z\":3205,\"level\":0}"), "pauseZone");
+    {
+        int zone_thread = (int)body_int("threadId");
+
+        CHECK(zone_thread > 1, "the zone is a thread");
+        CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3200, 3200, 0), "its whole zone is halted");
+        CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3207, 3207, 0), "to the far corner");
+        CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3208, 3200, 0), "but not the next zone");
+        CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3203, 3205, 1), "nor another level");
+        CHECK(ToriRSServer_DebugHaltRefusesStep(3208, 3203, 3207, 3203, 0),
+              "a walker outside cannot step in");
+        CHECK(!ToriRSServer_DebugHaltRefusesStep(3209, 3203, 3208, 3203, 0),
+              "a walker outside walks on elsewhere");
+        CHECK(call("torirs/resumeZone", "{\"x\":3201,\"z\":3201,\"level\":0}"), "resumeZone");
+        CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3203, 3205, 0), "the zone runs again");
+    }
+    backlog_clear(); /* the zone's own "stopped" */
+    CHECK(call("pause", "{\"threadId\":1}"), "pause (the world)");
+    CHECK(await_stopped("pause") == 1, "the world thread stops");
+    CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 1234, 2345, 2), "everywhere is halted");
+    CHECK(call("continue", "{\"threadId\":1}"), "continue the world");
+    CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 1234, 2345, 2), "the world runs again");
+    CHECK(thread_listed(t2), "a held script outlives a world resume");
+
+    printf("disconnect releases everything\n");
+    CHECK(call("disconnect", NULL), "disconnect");
+    for( int i = 0; i < 10; i++ )
+        pump_once();
+    {
+        int held = 0;
+
+        for( int i = 0; i < ToriRSServer_DebugHeldCount(&srv); i++ )
+            held += ToriRSServer_DebugHeldState(&srv, i) != NULL;
+        CHECK(held == 0, "no script is held after the client goes");
+    }
+    CHECK(!srv.debug_halt->any, "and nothing is halted");
+
+    close(g_fd);
+    ToriRSServer_DebugClose(&srv);
+    {
+        char command[400];
+
+        snprintf(command, sizeof(command), "rm -rf %.*s", (int)(strlen(out_dir) - 4), out_dir);
+        (void)!system(command);
+    }
+
+    printf("%d checks, %d failed\n", g_checks, g_fail);
+    return g_fail ? 1 : 0;
+}

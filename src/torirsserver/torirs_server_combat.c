@@ -33,6 +33,7 @@
 #include "torirs_server.h"
 
 #include "torirs_server_content.h"
+#include "torirs_server_debug.h"
 #include "torirs_server_mapinstance.h"
 #include "torirs_server_scene.h"
 
@@ -3167,6 +3168,9 @@ ToriRSServer_CombatPlayerApproach(struct ToriRSServer* srv)
     npc = &srv->npcs[player->combat_target];
     if( !npc->active || npc->death_tick >= 0 )
         return;
+    /* Target in a zone the script debugger halted: hold, keep the target. */
+    if( TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
+        return;
 
     if( in_player_attack_range(srv, player, npc) )
     {
@@ -3331,6 +3335,10 @@ ToriRSServer_CombatPlayerTick(struct ToriRSServer* srv)
         ToriRSServer_CombatStopPlayer(srv);
         return;
     }
+    /* The fight is suspended, not ended, while the target's zone is halted
+     * by the script debugger: no swing, and the target is kept. */
+    if( TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
+        return;
 
     /* Facing is ToriRSServer_PlayerSetFaceEntity in phase_player (before
      * approach / interaction), matching LostCity setFaceEntity.
@@ -3539,6 +3547,9 @@ nearest_victim(
         int distance;
 
         if( !ToriRSServer_PlayerIsValid(player) || player->dying || player->level != npc->level )
+            continue;
+        /* A player in a zone the script debugger halted cannot be hunted. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, player->x, player->z, player->level) )
             continue;
         {
             int px;
@@ -4459,6 +4470,11 @@ ToriRSServer_CombatNpcTick(
     if( srv->tick < npc->delayed_until || npc->active_script )
         return;
 
+    if( npc->combat_target_npc >= 0 &&
+        TORIRSSERVER_DEBUG_HIDDEN(srv, srv->npcs[npc->combat_target_npc].x,
+                                  srv->npcs[npc->combat_target_npc].z,
+                                  srv->npcs[npc->combat_target_npc].level) )
+        return;
     if( npc->combat_target_npc >= 0 && npc_vs_npc_tick(srv, slot) )
         return;
 
@@ -4476,6 +4492,8 @@ ToriRSServer_CombatNpcTick(
         ToriRSServer_CombatStopNpc(srv, slot);
         return;
     }
+    if( TORIRSSERVER_DEBUG_HIDDEN(srv, player->x, player->z, player->level) )
+        return;
     /* This npc's turn is the *target's* turn: everything below writes to the
      * player it is fighting, and phase 4 runs outside any per-player loop. */
     ToriRSServer_WorldSetActive(srv, player);
@@ -4675,6 +4693,10 @@ ToriRSServer_CombatRespawnTick(struct ToriRSServer* srv)
 
         if( npc->active || !npc->def || npc->respawn_tick < 0 ||
             srv->tick < npc->respawn_tick )
+            continue;
+        /* Nothing appears in a zone the script debugger halted: the respawn
+         * is due, and happens on the first tick after the zone resumes. */
+        if( TORIRSSERVER_DEBUG_HALTED(srv, npc->spawn_x, npc->spawn_z, npc->spawn_level) )
             continue;
 
         npc->generation = (uint16_t)(npc->generation + 1u);

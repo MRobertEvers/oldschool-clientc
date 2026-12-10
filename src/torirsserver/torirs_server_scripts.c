@@ -42,6 +42,7 @@
 #include "torirs_server_world_internal.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_control.h"
+#include "torirs_server_debug.h"
 
 #include "ss_meta.h"
 #include "ss_opcode.h"
@@ -648,6 +649,13 @@ provider_held(
     for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX; i++ )
         if( state_on_provider(srv->world_queue[i].state, provider) )
             return 1;
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
+    {
+        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
+
+        if( held && state_on_provider(held, provider) )
+            return 1;
+    }
     return 0;
 }
 
@@ -876,6 +884,8 @@ ToriRSServer_ScriptsReload(
     scripts_stamp_record(srv, dir);
     fprintf(stderr, "torirsserver: script reload: %d script(s) changed, %d loaded from %s\n",
             changed, shadow->loaded, dir);
+    /* Breakpoints are per script id and pc: the new bodies need them re-armed. */
+    ToriRSServer_DebugScriptsChanged(srv);
     /* The same reports a boot prints, about the table now running. */
     ToriRSServer_ScriptsReportGaps(srv);
     ToriRSServer_ScriptsReportScriptIdArgs(srv);
@@ -1819,11 +1829,22 @@ script_random_stream(
 static enum SSVM_Exec
 script_execute(
     struct ToriRSServer* srv,
-    struct SSVM_State* state)
+    struct SSVM_State* state,
+    int haltable)
 {
     struct ToriRSServerRandomStream* outer = srv->script_random_loaded;
     struct ToriRSServerRandomStream* stream;
     enum SSVM_Exec status;
+
+    /*
+     * Whether the script debugger may hold this run (docs/SCRIPT_DEBUGGER.md
+     * §2.1). Not when C reads the answer off the stack the moment this
+     * returns, and not when this is the inside of another script's command:
+     * the outer script would carry on as if this one had finished. Set per
+     * run, because a state parked by one kind of caller is resumed by
+     * another.
+     */
+    state->dbg.unhaltable = !haltable || srv->script_command_state != NULL;
 
     if( srv->script_random_pinned )
         return SSVM_Execute(state);
@@ -1889,7 +1910,7 @@ run_or_park(struct ToriRSServer* srv, struct SSVM_State* state)
      */
     struct ToriRSServerPlayer* active = srv->active_player;
     int was_parked = active && active->active_script == state;
-    enum SSVM_Exec status = script_execute(srv, state);
+    enum SSVM_Exec status = script_execute(srv, state, 1);
 
     /*
      * A parked script that finishes closes the chatbox behind it.
@@ -1927,6 +1948,19 @@ run_or_park(struct ToriRSServer* srv, struct SSVM_State* state)
         report_abort(state);
         release_parked(srv, state);
         return 0;
+
+    case SSVM_DEBUG_HALTED:
+        /*
+         * The script debugger stopped it before a statement. To every caller
+         * this is a suspend ("ran or parked"): the state stays wherever it
+         * was parked (or nowhere, a fresh trigger) and the debugger holds it
+         * as a thread. If it cannot (thread table full) it runs on, unheld.
+         */
+        if( ToriRSServer_DebugHold(srv, state) )
+            return 1;
+        state->dbg.unhaltable = 1;
+        SSVM_DebugResume(srv->script_env->debug, state);
+        return run_or_park(srv, state);
 
     case SSVM_SUSPENDED:
     case SSVM_PAUSEBUTTON:
@@ -2030,6 +2064,72 @@ run_or_park(struct ToriRSServer* srv, struct SSVM_State* state)
         SSVM_StateRelease(state);
         return 0;
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* The script debugger's two ways in (torirs_server_debug.h)           */
+/* ------------------------------------------------------------------ */
+
+static void rebind_active_npc(struct ToriRSServer* srv, struct SSVM_State* state);
+
+void
+ToriRSServer_ScriptsDebugRun(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state,
+    struct ToriRSServerPlayer* owner)
+{
+    struct ToriRSServerPlayer* saved = srv->active_player;
+
+    assert(state);
+    assert(state->execution == SSVM_DEBUG_HALTED);
+    /* What the tick's own resume binds (ToriRSServer_ScriptsResumePlayer /
+     * ResumeNpc): the player whose turn it was, and the npc by its slot, in
+     * case the pool moved under the parked pointer. */
+    ToriRSServer_WorldSetActive(srv, owner);
+    rebind_active_npc(srv, state);
+    run_or_park(srv, state);
+    ToriRSServer_WorldSetActive(srv, saved);
+}
+
+int
+ToriRSServer_ScriptsDebugStart(
+    struct ToriRSServer* srv,
+    const char* name,
+    struct ToriRSServerPlayer* player,
+    int npc_slot)
+{
+    const struct SSVM_Script* script;
+    struct SSVM_State* state;
+    struct ToriRSServerPlayer* saved = srv->active_player;
+
+    assert(name);
+    assert(srv->script_env->debug);
+    if( !srv->scripts_ok )
+        return 0;
+    script = SSVM_ProviderGetByName(srv->scripts, name);
+    if( !script )
+        return 0;
+    state = SSVM_StateAlloc(srv->script_env, script, NULL, 0, NULL, 0);
+    if( !state )
+        return 0;
+    ToriRSServer_WorldSetActive(srv, player);
+    if( player )
+    {
+        state->last_int = player->last_int;
+        SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_PRIMARY, player);
+        SSVM_PointerAdd(state, SSVM_PTR_PROTECTED_PLAYER);
+    }
+    if( npc_slot >= 0 )
+    {
+        assert(npc_slot < TORIRSSERVER_NPC_MAX);
+        assert(srv->npcs[npc_slot].active);
+        SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[npc_slot]);
+        state->host_tag = npc_slot + 1;
+    }
+    SSVM_DebugStep(srv->script_env->debug, state, SSVM_STEP_ENTRY);
+    run_or_park(srv, state);
+    ToriRSServer_WorldSetActive(srv, saved);
+    return 1;
 }
 
 /**
@@ -2153,6 +2253,10 @@ ToriRSServer_ScriptsResumeNpc(
         return;
     npc = &srv->npcs[slot];
     if( !npc->active_script || srv->tick < npc->delayed_until )
+        return;
+    /* Held by the script debugger: it runs when the debugger says, not when
+     * the npc's delay runs out. */
+    if( npc->active_script->execution == SSVM_DEBUG_HALTED )
         return;
 
     /* npc_delay can split [ai_queue3] before its obj_add. Kill attribution is
@@ -2623,7 +2727,7 @@ ToriRSServer_ScriptsRunHookIntSv(
     SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_PRIMARY, srv->active_player);
     SSVM_PointerAdd(state, SSVM_PTR_PROTECTED_PLAYER);
 
-    status = script_execute(srv, state);
+    status = script_execute(srv, state, 0);
     if( status == SSVM_ABORTED )
         fprintf(stderr, "torirsserver: %s", SSVM_Backtrace(state));
     if( status != SSVM_FINISHED || state->isp < 1 )
@@ -2735,7 +2839,7 @@ ToriRSServer_ScriptsRunClaim(
     if( loc_handle )
         SSVM_SetActive(state, SSVM_ENT_LOC, SSVM_PRIMARY, loc_handle);
 
-    status = script_execute(srv, state);
+    status = script_execute(srv, state, 0);
     if( status == SSVM_ABORTED )
         fprintf(stderr, "torirsserver: %s", SSVM_Backtrace(state));
     /*
@@ -8794,6 +8898,10 @@ script_command(
          * table's require bits.
          */
         found = player_by_uid(srv, uid);
+        /* A player in a zone the debugger halted is out of reach of the
+         * running world, the same answer as a player who left. */
+        if( found && TORIRSSERVER_DEBUG_HIDDEN(srv, found->x, found->z, found->level) )
+            found = NULL;
         if( !found )
         {
             SSVM_PushInt(state, 0);
@@ -8956,7 +9064,8 @@ script_command(
 
             if( !npc->active ||
                 !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
-                npc->level != coord_level(coord) )
+                npc->level != coord_level(coord) ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;
             if( opcode == SS_OP_NPC_FINDALL && npc->type != npc_type )
                 continue;
@@ -8993,7 +9102,9 @@ script_command(
              * and the body may have killed one of them. */
             if( !srv->npcs[slot].active ||
                 !ToriRSServer_WorldNpcVisibleTo(
-                    srv, &srv->npcs[slot], srv->active_player) )
+                    srv, &srv->npcs[slot], srv->active_player) ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, srv->npcs[slot].x, srv->npcs[slot].z,
+                                          srv->npcs[slot].level) )
                 continue;
             script_bind_found_npc(srv, state, slot);
             SSVM_PushInt(state, 1);
@@ -9106,7 +9217,8 @@ script_command(
 
             /* Zone.getAllPlayersSafe: a player logging out is not found. */
             if( i >= srv->player_count || !ToriRSServer_PlayerIsValid(other) ||
-                other->level != coord_level(coord) )
+                other->level != coord_level(coord) ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, other->x, other->z, other->level) )
                 continue;
             dx = other->x - coord_x(coord);
             dz = other->z - coord_z(coord);
@@ -9151,7 +9263,8 @@ script_command(
             int index = srv->iterator.slots[srv->iterator.cursor++];
             struct ToriRSServerPlayer* other = &srv->players[index];
 
-            if( index >= srv->player_count || !other->active )
+            if( index >= srv->player_count || !other->active ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, other->x, other->z, other->level) )
                 continue;
             if( dot )
             {
@@ -9213,7 +9326,8 @@ script_command(
             int range;
 
             if( !npc->active || npc->type != npc_type ||
-                !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) )
+                !ToriRSServer_WorldNpcVisibleTo(srv, npc, srv->active_player) ||
+                TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
                 continue;
             if( npc->level != coord_level(coord) )
                 continue;
@@ -9284,7 +9398,9 @@ script_command(
 
         if( slot < 0 || slot >= TORIRSSERVER_NPC_MAX || !srv->npcs[slot].active ||
             !ToriRSServer_WorldNpcVisibleTo(srv, &srv->npcs[slot], srv->active_player) ||
-            generation == 0 || srv->npcs[slot].generation != generation )
+            generation == 0 || srv->npcs[slot].generation != generation ||
+            TORIRSSERVER_DEBUG_HIDDEN(srv, srv->npcs[slot].x, srv->npcs[slot].z,
+                                      srv->npcs[slot].level) )
         {
             SSVM_PushInt(state, 0);
             return 1;
@@ -17951,7 +18067,7 @@ ToriRSServer_ScriptsRunProcIntOnNpc(
     }
     SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[npc_slot]);
     state->host_tag = npc_slot + 1;
-    status = script_execute(srv, state);
+    status = script_execute(srv, state, 0);
     if( status == SSVM_ABORTED )
         fprintf(stderr, "torirsserver: %s", SSVM_Backtrace(state));
     if( status != SSVM_FINISHED || state->isp < 1 )

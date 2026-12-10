@@ -299,3 +299,33 @@ ToriRSServer_DebugHaltIs(
     }
     return 0;
 }
+
+static struct ToriRSServerDebugHalt* g_active_halt;
+
+struct ToriRSServerDebugHalt*
+ToriRSServer_DebugHaltActive(void)
+{
+    return g_active_halt;
+}
+
+void
+ToriRSServer_DebugHaltSetActive(struct ToriRSServerDebugHalt* halt)
+{
+    g_active_halt = halt;
+}
+
+int
+ToriRSServer_DebugHaltRefusesStep(
+    int from_x,
+    int from_z,
+    int to_x,
+    int to_z,
+    int level)
+{
+    const struct ToriRSServerDebugHalt* halt = g_active_halt;
+
+    if( !halt || !halt->any || halt->driving )
+        return 0;
+    return ToriRSServer_DebugHaltIs(halt, to_x, to_z, level) &&
+           !ToriRSServer_DebugHaltIs(halt, from_x, from_z, level);
+}
