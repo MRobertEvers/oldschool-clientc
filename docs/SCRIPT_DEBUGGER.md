@@ -12,11 +12,12 @@ Status (2026-12-10):
 | VM breakpoints, step in/over/out, stop-on-entry, unhaltable runs (`ssvm_debug.c`) | done, `make -C src test-ss-vm` |
 | halt registry: zone / instance / global holders (`torirs_server_debug_halt.c`) | done, `make -C src test-torirsserver-debug` |
 | DAP wire: framing and JSON (`torirs_server_debug_json.c`) | done, same test |
-| DAP server in the game server, threads/stack/variables/setVariable | first slice, see §8 |
-| tick gates (npc phase, player phase, input, searches, pathing, combat) | first slice, see §8 |
-| VS Code: `torirs` debug type in `tools/vscode-runescript` | done (attach over TCP) |
-| client menu rows + control escape for admins | designed (§6), not built |
-| locals by name (compiler debug sidecar) | designed (§3.3), not built |
+| DAP server in the game server: threads, stack, variables, setVariable, scoped and conditional breakpoints, hit counts, logpoints, halt on error | done, `make -C src test-torirsserver-dap` |
+| tick gates (npc phase, player phase, input, searches, pathing, combat, hits, ground objs, loc reverts) and the clock freeze | done, same test and the world self-test's halt stanza (§8) |
+| VS Code: `torirs` debug type in `tools/vscode-runescript` | done (attach over TCP, optional token) |
+| the game's Debug- rows for admins (`TORIRS_CONTROL_DEBUG_STATE` / `_REQ`) | done (§6) |
+| locals by name (`script.dbg` sidecar) | done (§3.3), `make -C src test-ssc` |
+| listener on Windows | done (Winsock) |
 
 ---
 
@@ -94,25 +95,57 @@ in three steps:
 A line with no code moves to the next one that has some (`verified: true` with
 the real `line`). A line past the end is `verified: false`.
 
-The client can also set **scoped breakpoints** through `setFunctionBreakpoints`.
-The breakpoint `name` is a filter, `trigger:subject@scope`:
+**Scopes.** A breakpoint can be limited to the scripts that run for one
+entity or in one place. A scope is one or more clauses, joined by `&` or a
+space, each `kind:value`:
 
-| name | halts |
+| clause | the script's subject must be |
 |---|---|
-| `opnpc1:hans` | the first statement of `[opnpc1,hans]`, any zone |
-| `*@npc:412` | any script whose subject is npc slot 412, anywhere |
+| `npc:hans` or `npc:3105` | an npc of that type (by name or id), primary or secondary |
+| `npc:#12` | npc slot 12 |
+| `player:Zezima` | that player (display name, any case) |
+| `loc:bank_booth` or `loc:10583` | a loc of that type |
+| `loc:3222,3218[,0]` | the loc on that tile |
+| `zone:3222,3218[,0]` | any of its players, npcs or loc standing in that 8x8 zone |
+| `instance:3222,3218` | any of them in the map instance holding that tile |
+
+A **line breakpoint's condition** is a scope: right-click the dot, *Edit
+Condition*, `player:bob`. A condition that is not a scope shows the dot
+unverified with the reason, and never stops.
+
+**Function breakpoints** (Run and Debug, *Breakpoints*, +) name a script
+and, after `@`, a scope:
+
+| name | halts at the first statement of |
+|---|---|
+| `opnpc1:hans` | `[opnpc1,hans]`, anywhere |
+| `opnpc1,*@npc:hans` | any `[opnpc1]` for an npc of type `hans` |
+| `*@npc:#412` | any script whose subject is npc slot 412 |
 | `*@player:Zezima` | any script run for that player |
-| `ai_*@zone:3222,3218,0` | any `[ai_*]` script whose subject stands in that zone |
-| `*@instance:7` | any script in map instance 7 |
+| `ai_*@zone:3222,3218,0` | any `[ai_*]` whose subject stands in that zone |
+| `*@instance:3222,3218` | any script in that map instance |
 | `oploc*@loc:1530` | loc triggers on loc type 1530 |
 
-Function breakpoints become a host predicate (`SSVM_Debug.host_should_halt`)
-checked at statement starts. The predicate only runs while one is set, so it
-costs nothing otherwise.
+`[x,y]`, `x,y` and `x:y` are the same name. Function breakpoints are a host
+predicate (`SSVM_Debug.host_should_halt`) asked at a script's entry, and
+only while one is set.
 
-**Halt on error.** The `scriptErrors` exception filter makes an aborting
-script a stopped thread with `reason: "exception"`. You can read its stack and
-variables. `continue` releases it, exactly as the abort would have.
+**Hit counts.** *Edit Hit Count*: `3` stops on the third hit only, `>3`
+after the third, `%3` on every third. Counts start again when the
+breakpoints are set again.
+
+**Logpoints.** *Add Logpoint*: the message goes to the Debug Console and
+the script does not stop. `{$name}` (or `{$i0}`) is a local; `{last_int}`,
+`{script}`, `{player}`, `{npc}` and `{loc}` are what they say; anything
+else in braces is printed as written. A logpoint takes a condition and a
+hit count too.
+
+**Halt on error.** The *Script errors* exception filter (on by default)
+makes an aborting script a stopped thread with `reason: "exception"`. Its
+stack and variables can be read, `exceptionInfo` gives the message, and
+`continue` delivers the abort exactly as it would have happened. A script
+that cannot be held (§2.1) aborts as before, and the Debug Console counts
+it.
 
 ### 3.2 Stack trace
 
@@ -161,12 +194,13 @@ Each scope is listed with what it holds and whether you can set it.
   triggers, the held and parked threads.
 - Settable: expands only.
 
-**Local names.** The compiled script carries slot counts, not names. The
-compiler has the names (`SSC_Build.locals`, `ssc_compile.c:42`). The plan is
-for it to write a sidecar `script.dbg` beside `script.dat`: one line per
-script, `id<TAB>name<TAB>i:0:$count,i:1:$total,s:0:$label`. The server loads
-it when it is there. Until then locals show as `$i0`, `$s0`, which is honest
-and still editable.
+**Local names.** The compiled script carries slot counts, not names, so
+`sscompile` writes a sidecar, `script.dbg`, beside `script.dat`: a header
+line `torirs-script-dbg 1`, then one line per script,
+`<id><TAB><int names, comma-separated><TAB><string names>`. The server
+loads it when it is there, and a line whose counts do not match its script
+is ignored. Locals show as `$count`, `$who`; without the sidecar as `$i0`,
+`$s1`. Either spelling works in `setVariable` and `evaluate` (hover).
 
 ### 3.4 setVariable is a server write, not a memory poke
 
@@ -192,8 +226,8 @@ A zone is halted while **anything holds it**. There are four kinds of holder:
 
 | holder | made by | holds |
 |---|---|---|
-| thread | a script halting | the zones of the state's primary and secondary player and npc (a loc or obj subject holds nothing yet) |
-| pause | DAP `pause` on a zone, or the client's *Debug: pause zone* row | that zone |
+| thread | a script halting | the zones of the state's primary and secondary player and npc, and of the loc or ground obj it is working on |
+| pause | `torirs/pauseZone`, or the game's *Debug-pause* rows (§6) | that zone |
 | instance | *pause instance* | every zone of the instance's map squares (`ToriRSServer_MapInstanceFind`) |
 | world | *pause all* (DAP `pause` with no thread) | every zone |
 
@@ -211,12 +245,14 @@ neither side runs, so neither side can time out, walk off or lose its target.
 
 | tick phase | in a halted zone | from outside, toward a halted zone |
 |---|---|---|
-| `phase_clients_in` | the player's queued input is **dropped**, not deferred | — |
+| `phase_clients_in` | the player's queued input is **dropped**, not deferred, except the debugger's own rows (§6) | — |
 | `phase_npcs` / `advance_npcs` | no resume, timer, queue, combat, mode, wander or step | npc steps into a halted zone are refused (it waits at the edge) |
 | `phase_players` / `phase_player` | no resume, queue, timer, interaction, movement or combat | player steps into a halted zone are refused; an interaction whose target is halted is **held** (treated as a delay: no try, no give-up), so the op fires once the zone resumes |
 | aggression, hunting (`nearest_victim`) | — | halted players are not candidates |
 | fights (`npc_run_mode`, `CombatPlayerApproach`, `CombatPlayerTick`, `CombatNpcTick`, npc-vs-npc) | — | a fight whose target is halted is **suspended**: no approach and no swing, and the target is kept, so it carries on when the zone resumes |
-| script searches (`npc_huntall`, `npc_hunt`, `npc_findcat`, `npc_findallzone`, `npc_findall`, `npc_findnext`, `npc_find`, `npc_finduid`, `huntall`, `huntnext`, `p_finduid`) | — | halted entities are not found |
+| script searches (`npc_huntall`, `npc_hunt`, `npc_findcat`, `npc_findallzone`, `npc_findall`, `npc_findnext`, `npc_find`, `npc_finduid`, `huntall`, `huntnext`, `p_finduid`, `loc_find`, `loc_findallzone`, `obj_find`) | — | halted entities, locs and piles are not found |
+| hits (`ToriRSServer_CombatHitNpc`, `..HitPlayerFrom`: a swing in flight, poison, `npc_damage`, `damage`) | — | a hit aimed into a halted zone **waits**, and lands on the first tick its target resumes; one whose target died elsewhere or logged out is dropped |
+| ground objs, loc reverts, delayed objs | a pile neither turns public nor despawns; a stump stays a stump; an arrow stays in the air | — |
 | `phase_world` | respawns whose spawn tile is halted wait; under a **world** pause the world queue (`world_delay`) waits too; no map instance is released while anything at all is halted | — |
 | `phase_zones` | **still runs**, so a debugger teleport refiles correctly | — |
 | `phase_info`, `phase_clients_out` | **still run**: every client gets its PLAYER_INFO, NPC_INFO and zone updates, which hold no movement and so read as idle | — |
@@ -229,51 +265,78 @@ script being debugged finds the npcs standing next to it. Only the tick is
 kept out. Turn gates use `TORIRSSERVER_DEBUG_HALTED`, which ignores
 `driving`.
 
-**Tick clocks (not built yet).** Absolute-tick deadlines (`delayed_until`,
-attack clocks, timer clocks) fall due the moment a zone resumes, so a long
-halt ends with every timer in the zone firing on the first tick. The plan:
-when the last holder lets go, shift every entity's deadlines in the zone by
-the ticks it was halted (the registry already records `since_tick`).
-Per-tick countdowns (queue delays) need nothing, because they only count
-while their phase runs.
+**Tick clocks.** Most of the world's waits are absolute deadlines ("swing
+again at tick 1203"). A zone halted for 300 ticks would otherwise resume
+with every one of them overdue. So each tick a thing is held, every
+deadline still ahead of it moves one tick later
+(`ToriRSServer_DebugFreezeNpc` / `..Player` / `..Clock`): an npc's delay,
+despawn, attack, roam, poison and death deadlines and its respawn; a
+player's delay, run block, logout guard and timers (and with them what
+`gettimer` reads); a ground pile's public, despawn and respawn ticks. A
+deadline already behind is a sentinel or spent, and stays. Countdowns
+(queues, `frozen_ticks`, loc reverts) need nothing: the phase that counts
+them did not run. A value the debugger sets while the zone is held (a
+`p_delay` run by a step) is frozen from then on, as if no time passed for
+the entity, which is what it saw.
 
 ## 5. Transport and security
 
 - **The DAP listener is off unless asked for.** `--debug-port N` (or
-  `TORIRSSERVER_DEBUG_PORT`) opens it on **127.0.0.1**. On the deployed NUC,
-  reach it through an SSH tunnel; it is never bound publicly.
-- **One client at a time.** VS Code's debug session is the one client.
+  `TORIRSSERVER_DEBUG_PORT`) opens it on **127.0.0.1**, on Linux, macOS
+  and Windows. On the deployed NUC, reach it through an SSH tunnel; it is
+  never bound publicly.
+- **A token, optionally.** `--debug-token T` (or
+  `TORIRSSERVER_DEBUG_TOKEN`): a client must give `"token": "T"` in
+  `attach` before anything but `initialize` is answered, and a wrong one is
+  answered and disconnected. Loopback keeps other machines out; the token
+  keeps out the other accounts on the same one. The extension passes
+  `token` from `launch.json`, or from `TORIRSSERVER_DEBUG_TOKEN` in VS
+  Code's environment.
+- **One client at a time.** VS Code's debug session is the one client. A
+  dropped link (closed, or a frame that makes no sense) lets every held
+  script run on and clears the client's breakpoints.
 - **Pumping.** The socket is pumped from the host loop every iteration, not
   once per tick, so a step answers in milliseconds. Requests are handled
   between ticks, never inside one, so a step never runs in the middle of
   another script's command.
-- **Gate builds.** With `--gate` the first request must be `attach` carrying
-  a gate ticket of a staff login (`login_is_staff`), the same rule as the
-  control link's HELLO.
 
-## 6. Client menu rows (designed, not built)
+## 6. The game's Debug- rows
 
-Rows appear only when `staff_mod_level >= 2`, and only with *Debug rows*
-turned on in the plugin preferences. They live in the client action band
-(`UITREE_MINIMENU_ACTION_CLIENT_BASE + 8..`), so they are never a left-click
-default:
+A server with a debugger open tells every player who may use it
+(`ToriRSServer_PlayerMayCheat`: an admin account, staff level 2, or anyone
+on a server that checks no passwords) what is halted around them, with a
+control frame, `TORIRS_CONTROL_DEBUG_STATE` (`u32 flags, u32 n, n x u32
+zone`, a 13 x 13 zone view on all levels; sent on change). From the first
+one the client's **opened** menu carries these rows; the hover line and a
+left click's default never do, so a click cannot pause the world:
 
 | on | rows |
 |---|---|
-| npc | *Debug: break on this npc*, *Debug: pause npc's zone*, *Debug: inspect* |
-| player | *Debug: break on this player*, *Debug: pause zone* |
-| loc / obj | *Debug: break on this loc*, *Debug: pause zone* |
-| ground | *Debug: pause zone / instance / world*, *Debug: resume zone* |
+| npc | *Debug-break &lt;name&gt;*, and *Debug-pause &lt;name&gt;* (its zone) or *Debug-resume &lt;name&gt;* when it is halted |
+| player | the same, for the player |
+| loc | *Debug-break &lt;name&gt;* |
+| ground | *Debug-pause zone* and *Debug-pause instance*, or *Debug-resume here* when it is halted; *Debug-pause world* or *Debug-resume world* |
 
-A chosen row sends a new **control escape** type, `TORIRS_CONTROL_DEBUG_REQ`
-(client to server, at most 64 bytes):
-`u8 verb, u8 kind, u16 id/slot, u32 coord`.
+Rows are offered for the first three entities under the cursor. Each sends
+`TORIRS_CONTROL_DEBUG_REQ` (`u32 action, i32 a, b, c`; the actions are in
+`net/torirs_control.h`). The server reads it even from a player standing in
+a halted zone, checks the player may, applies it between ticks, and answers
+with a game message, which also goes to VS Code's Debug Console:
 
-- **The server checks `ToriRSServer_PlayerMayCheat` on that path.** Today the
-  escape has no staff check at all, so this is new.
-- **It never acts on its own.** It forwards the verb to the attached DAP
-  session as a function breakpoint or a pause. VS Code then shows the thread
-  or the zone.
+- **Debug-break** toggles an in-game break: the next script that runs for
+  that npc (by slot), player or loc (tile and type) stops at its entry, as
+  a function breakpoint would. These belong to the game, not to VS Code:
+  they survive VS Code detaching, and a script they stop with no VS Code
+  attached is let go with *Debug-resume*.
+- **Debug-pause** adds a zone, instance or world pause (a thread VS Code
+  shows).
+- **Debug-resume here** lets go of everything stopped on that tile: its
+  zone pause, the instance and world pauses over it, and every script held
+  there (each runs on; one that meets another breakpoint stops again).
+
+Client: `src/app/app_script_debug.c`; server:
+`ToriRSServer_DebugGameRequest` and the game half of
+`ToriRSServer_DebugPump`.
 
 ## 7. VS Code
 
@@ -288,7 +351,8 @@ A chosen row sends a new **control escape** type, `TORIRS_CONTROL_DEBUG_REQ`
   "host": "127.0.0.1",
   "port": 43600,
   "localRoot": "${workspaceFolder}/osrs239-content",
-  "remoteRoot": "/Users/<you>/…/OSRS-Content/osrs239-content"
+  "remoteRoot": "/Users/<you>/…/OSRS-Content/osrs239-content",
+  "token": "${env:TORIRSSERVER_DEBUG_TOKEN}"   // only for a server started with one
 }
 ```
 
@@ -319,7 +383,8 @@ To use it:
      [level]` or a player's name.
    - **Pause World** halts every zone. The pause toolbar button does the same.
    - **Run Trigger…** starts a script, optionally as a player and with an npc
-     slot, and stops it on its first line.
+     slot, stopped on its first line or run to a breakpoint
+     (`torirs/runTrigger` with `stopOnEntry`).
 
    A pause is a thread too. Its *Entities* scope lists the players and npcs
    inside, with each one's in-flight trigger.
@@ -327,49 +392,46 @@ To use it:
 Debugger-caused changes (a teleport, a varp) reach clients at the next tick's
 flush, which with the debugger attached is at most one tick later.
 
-## 8. What the first slice does and does not do yet
+## 8. What is built, and how it is tested
 
-The first slice does:
+Built:
 
-- the VM layer (`ssvm_debug.c`) and its tests (`make -C src test-ss-vm`);
-- the halt registry, its zone, instance and world holders, and the DAP JSON
-  reader and writer, with tests (`make -C src test-torirsserver-debug`);
-- the DAP server with `initialize`, `attach`, `setBreakpoints`,
-  `setFunctionBreakpoints` (`trigger:subject` globs), `threads`,
-  `stackTrace`, `scopes`, `variables` (Locals, Implied, Stack, Player, Npc,
-  World, and a pause's Entities with each one's in-flight trigger),
-  `setVariable` (locals, stack, `last_int`, varp, varn, vars, player coord,
-  npc coord), `continue`, `next`, `stepIn`, `stepOut`, `pause` (the whole
-  world), `disconnect` (releases everything), and the custom requests
-  `torirs/pauseZone`, `torirs/resumeZone`, `torirs/pauseInstance`
-  (each takes `x`/`z`/`level` or `player: "<name>"`), `torirs/pauseWorld` and
-  `torirs/runTrigger` (`script` as `[proc,x]` or `proc,x`, optional `player`
-  and `npc`; stops on entry);
-- the tick gates in §4.2, except the clock shift;
-- the VS Code `torirs` debug type and its *ToriRS Debug* commands (§7);
-- an end-to-end test over the real socket (`make -C src
-  test-torirsserver-dap`). It links the server, compiles a two-proc fixture
-  with `sscompile`, and drives the adapter as VS Code does: breakpoints by
-  file and line, two scripts halted at once and stepped independently, a
-  local written and the next line running on it, step-out, thread exit, zone
-  and world pauses, and release on disconnect. It needs no cache or server
-  pack.
+- the VM layer (`ssvm_debug.c`): line breakpoints, steps, halt on error,
+  and the host hooks for function breakpoints and conditions;
+- the halt registry, its zone, instance and world holders, and the DAP
+  JSON reader and writer;
+- the DAP server: `initialize`, `attach` (with the token, §5),
+  `setBreakpoints` (conditions, hit counts, logpoints),
+  `setFunctionBreakpoints` (scopes), `setExceptionBreakpoints`,
+  `exceptionInfo`, `threads`, `stackTrace`, `scopes`, `variables`,
+  `setVariable`, `evaluate`, `continue`, `next`, `stepIn`, `stepOut`,
+  `pause`, `disconnect`, and `torirs/pauseZone`, `torirs/resumeZone`,
+  `torirs/pauseInstance`, `torirs/pauseWorld`, `torirs/runTrigger`;
+- local names (`script.dbg`, §3.3);
+- every gate in §4.2, the clock freeze, and waiting hits;
+- the game's Debug- rows (§6);
+- the VS Code `torirs` debug type and its commands (§7);
+- the listener on Windows (Winsock) as well as POSIX.
 
-It also fixed the compiler's line table. A script's implicit return was
-tagged with the next script's header line, so a breakpoint between two
-scripts landed on the wrong one.
+Tests:
 
-Not yet:
+- `make -C src test-ss-vm`: the VM layer, halt on error included;
+- `make -C src test-ssc`: the compiler, `script.dbg` included;
+- `make -C src test-torirsserver-debug`: the registry and the JSON;
+- `make -C src test-torirsserver-dap`: the adapter over its real socket,
+  with a fixture compiled by `sscompile` and no cache: breakpoints by file
+  and line, two scripts halted and stepped independently, locals by name,
+  halt on error, conditions, hit counts, logpoints, scoped function
+  breakpoints, zone and world pauses, waiting hits, the game's Debug- rows,
+  the clock freeze, release on disconnect, and the token;
+- the world self-test's halt stanza (`TORIRSSERVER_SELFTEST_DEBUG_HALT_ONLY=1
+  torirsserver --selftest`, and in the full run): a real npc and player in
+  a held zone, with a cache and server pack.
 
-- a world self-test of the tick gates with real npcs and players. It needs a
-  cache and server pack, which the session that built this did not have;
-- client menu rows (§6);
-- the local-name sidecar (§3.3); locals show as `$i0`, `$s1`, ...;
-- `@npc:`, `@zone:` and `@instance:` scopes on function breakpoints;
-- the clock shift (§4.2);
-- `obj_find` / `loc_find*` filtering;
-- halt-on-error;
-- a queued hit from outside landing on an npc in a halted zone still lands;
-- the gate-ticket check on `attach`. **Until it lands, `--debug-port` must
-  stay on loopback.** It is: the listener binds 127.0.0.1 only;
-- Windows: `--debug-port` prints that it is not built there.
+Known limits:
+
+- a script run from inside another's command, or a value proc C waits on,
+  cannot be held (§2.1); a breakpoint there is counted in the Debug Console;
+- the Debug- rows are offered for the first three entities under the
+  cursor, and in-game breaks are at most 32;
+- a client's halted-zone view covers 13 x 13 zones around the player.
