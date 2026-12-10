@@ -63,6 +63,7 @@ enum
     /* Line breakpoints that carry a condition, a hit count or a log message;
      * a plain one needs no entry. */
     DBG_LINE_EXTRAS_MAX = 256,
+    DBG_DEFERRED_HITS_MAX = 256,
     DBG_LOG_MAX = 256,
     DBG_PATH_MAX = 512,
     DBG_INBUF_MAX = 1 << 20,
@@ -191,6 +192,22 @@ struct ToriRSServerDebug
 
     uint32_t reported_unhaltable;
     uint32_t reported_unhaltable_errors;
+
+    /* Hits aimed into a halted zone from outside it, landing when it
+     * resumes (ToriRSServer_DebugDeferHit*). */
+    struct DbgDeferredHit
+    {
+        int is_player;
+        int slot;           /* npc slot or player pid */
+        uint16_t generation; /* npc */
+        int64_t name37;      /* player */
+        int type;
+        int amount;
+        int dealer_pid;      /* the player behind it, or -1 */
+        int64_t dealer_name37;
+    } hits[DBG_DEFERRED_HITS_MAX];
+    int hit_count;
+    int hits_overflowed;
 };
 
 /* ------------------------------------------------------------------ */
@@ -521,6 +538,23 @@ script_thread_rehold(
             hold_tile(dbg, &fresh, p->x, p->z, p->level);
         if( n )
             hold_tile(dbg, &fresh, n->x, n->z, n->level);
+    }
+    /* A loc or a ground obj the script is working on: a script halted in
+     * [oploc1,bank_booth] stops the booth's zone as well as the player's. */
+    if( state->active[SSVM_ENT_LOC][SSVM_PRIMARY] )
+    {
+        const struct ToriRSServerSceneLoc* loc =
+            ToriRSServer_ScriptLocResolve(srv, state->active[SSVM_ENT_LOC][SSVM_PRIMARY]);
+
+        if( loc )
+            hold_tile(dbg, &fresh, loc->x, loc->z, loc->level);
+    }
+    if( state->active[SSVM_ENT_OBJ][SSVM_PRIMARY] )
+    {
+        int slot = ToriRSServer_WorldGroundSlot(srv, (intptr_t)state->active[SSVM_ENT_OBJ][SSVM_PRIMARY]);
+
+        if( slot >= 0 )
+            hold_tile(dbg, &fresh, srv->ground[slot].x, srv->ground[slot].z, srv->ground[slot].level);
     }
     for( int i = 0; i < t->zone_count; i++ )
         ToriRSServer_DebugHaltReleaseZone(&dbg->halt, t->zones[i]);
@@ -3443,4 +3477,141 @@ ToriRSServer_DebugFreezePlayer(
         if( timer->active && timer->clock + timer->interval >= srv->tick )
             timer->clock++;
     }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hits aimed into a halted zone                                       */
+/* ------------------------------------------------------------------ */
+
+static struct DbgDeferredHit*
+hit_slot(struct ToriRSServerDebug* dbg)
+{
+    if( dbg->hit_count >= DBG_DEFERRED_HITS_MAX )
+    {
+        /* Lands now instead: losing a hit silently is worse than landing it
+         * early, and 256 hits into one stopped zone is a loop, not a fight. */
+        if( !dbg->hits_overflowed++ )
+            console(dbg, "more than %d hits are waiting on halted zones; the rest land now",
+                    DBG_DEFERRED_HITS_MAX);
+        return NULL;
+    }
+    return &dbg->hits[dbg->hit_count++];
+}
+
+static void
+hit_dealer(
+    struct ToriRSServer* srv,
+    struct DbgDeferredHit* hit)
+{
+    hit->dealer_pid = srv->active_player ? srv->active_player->pid : -1;
+    hit->dealer_name37 = srv->active_player ? srv->active_player->name37 : 0;
+}
+
+int
+ToriRSServer_DebugDeferNpcHit(
+    struct ToriRSServer* srv,
+    int slot,
+    int type,
+    int amount)
+{
+    const struct ToriRSServerNpc* npc;
+    struct DbgDeferredHit* hit;
+
+    assert(srv);
+    assert(slot >= 0);
+    assert(slot < TORIRSSERVER_NPC_MAX);
+    npc = &srv->npcs[slot];
+    if( !srv->debug || !TORIRSSERVER_DEBUG_HIDDEN(srv, npc->x, npc->z, npc->level) )
+        return 0;
+    if( !(hit = hit_slot(srv->debug)) )
+        return 0;
+    memset(hit, 0, sizeof(*hit));
+    hit->slot = slot;
+    hit->generation = npc->generation;
+    hit->type = type;
+    hit->amount = amount;
+    hit_dealer(srv, hit);
+    return 1;
+}
+
+int
+ToriRSServer_DebugDeferPlayerHit(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerPlayer* victim,
+    int type,
+    int amount,
+    int dealer_slot)
+{
+    struct DbgDeferredHit* hit;
+
+    assert(srv);
+    assert(victim);
+    if( !srv->debug || !TORIRSSERVER_DEBUG_HIDDEN(srv, victim->x, victim->z, victim->level) )
+        return 0;
+    if( !(hit = hit_slot(srv->debug)) )
+        return 0;
+    memset(hit, 0, sizeof(*hit));
+    hit->is_player = 1;
+    hit->slot = victim->pid;
+    hit->name37 = victim->name37;
+    hit->type = type;
+    hit->amount = amount;
+    hit->dealer_pid = dealer_slot;
+    hit->dealer_name37 =
+        dealer_slot >= 0 && dealer_slot < TORIRSSERVER_PLAYER_MAX ? srv->players[dealer_slot].name37 : 0;
+    return 1;
+}
+
+void
+ToriRSServer_DebugDeliverHits(struct ToriRSServer* srv)
+{
+    struct ToriRSServerDebug* dbg;
+    struct ToriRSServerPlayer* saved;
+    int kept = 0;
+
+    assert(srv);
+    dbg = srv->debug;
+    if( !dbg || dbg->hit_count == 0 )
+        return;
+    saved = srv->active_player;
+    for( int i = 0; i < dbg->hit_count; i++ )
+    {
+        struct DbgDeferredHit hit = dbg->hits[i];
+        struct ToriRSServerPlayer* dealer = player_at(srv, hit.dealer_pid);
+
+        if( dealer && dealer->name37 != hit.dealer_name37 )
+            dealer = NULL; /* the slot is someone else now */
+        if( hit.is_player )
+        {
+            struct ToriRSServerPlayer* victim = player_at(srv, hit.slot);
+
+            if( !victim || victim->name37 != hit.name37 )
+                continue; /* logged out: the hit has no one to land on */
+            if( TORIRSSERVER_DEBUG_HALTED(srv, victim->x, victim->z, victim->level) )
+            {
+                dbg->hits[kept++] = hit;
+                continue;
+            }
+            ToriRSServer_WorldSetActive(srv, victim);
+            ToriRSServer_CombatHitPlayerFrom(srv, hit.type, hit.amount, dealer ? dealer->pid : -1);
+        }
+        else
+        {
+            struct ToriRSServerNpc* npc = npc_at(srv, hit.slot);
+
+            if( !npc || npc->generation != hit.generation )
+                continue; /* gone, or a new npc in the slot */
+            if( TORIRSSERVER_DEBUG_HALTED(srv, npc->x, npc->z, npc->level) )
+            {
+                dbg->hits[kept++] = hit;
+                continue;
+            }
+            ToriRSServer_WorldSetActive(srv, dealer);
+            ToriRSServer_CombatHitNpc(srv, hit.slot, hit.type, hit.amount);
+        }
+    }
+    dbg->hit_count = kept;
+    if( kept == 0 )
+        dbg->hits_overflowed = 0;
+    ToriRSServer_WorldSetActive(srv, saved);
 }

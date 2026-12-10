@@ -9131,6 +9131,9 @@ script_command(
         srv->iterator.count = 0;
         srv->iterator.cursor = 0;
         srv->iterator.kind = SSVM_ENT_LOC;
+        /* A halted zone lists nothing to a script outside it. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, coord_x(coord), coord_z(coord), coord_level(coord)) )
+            return 1;
         struct ToriRSServerSceneWindow* bound = ToriRSServer_SceneBoundWindow();
         struct ToriRSServerSceneWindow* window = ToriRSServer_SceneWindowFind(coord_x(coord),coord_z(coord));
         if( !window ) return 1;
@@ -10058,6 +10061,13 @@ script_command(
             return 1;
         if( !SSVM_PopInt(state, &coord) )
             return 1;
+        /* A loc in a zone the script debugger halted is not there to anything
+         * outside it. */
+        if( TORIRSSERVER_DEBUG_HIDDEN(srv, coord_x(coord), coord_z(coord), coord_level(coord)) )
+        {
+            SSVM_PushInt(state, 0);
+            return 1;
+        }
 
         struct ToriRSServerSceneWindow* bound = ToriRSServer_SceneBoundWindow();
         struct ToriRSServerSceneWindow* window = ToriRSServer_SceneWindowFind(coord_x(coord),coord_z(coord));

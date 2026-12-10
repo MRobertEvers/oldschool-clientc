@@ -68,6 +68,32 @@ ToriRSServer_DebugFreezePlayer(
     const struct ToriRSServer* srv,
     struct ToriRSServerPlayer* player);
 
+/*
+ * Hits aimed into a halted zone from outside it (a queued swing that was in
+ * flight when the zone stopped, a poison tick, a script's npc_damage on an
+ * npc it found earlier) wait, and land on the first tick the target is no
+ * longer halted. Each returns 1 when it kept the hit: the caller then does
+ * nothing more with it. A hit the debugger itself drives lands now.
+ */
+int
+ToriRSServer_DebugDeferNpcHit(
+    struct ToriRSServer* srv,
+    int slot,
+    int type,
+    int amount);
+/** `victim` is the player the hit is for (the combat code's active player),
+ *  `dealer_slot` as ToriRSServer_CombatHitPlayerFrom's. */
+int
+ToriRSServer_DebugDeferPlayerHit(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerPlayer* victim,
+    int type,
+    int amount,
+    int dealer_slot);
+/** Land the waiting hits whose targets have resumed. Once a tick. */
+void
+ToriRSServer_DebugDeliverHits(struct ToriRSServer* srv);
+
 /**
  * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.
  * The scripts must be loaded (srv->script_env). Returns 1 on success; 0

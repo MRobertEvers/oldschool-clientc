@@ -782,6 +782,41 @@ main(
               "a walker outside cannot step in");
         CHECK(!ToriRSServer_DebugHaltRefusesStep(3209, 3203, 3208, 3203, 0),
               "a walker outside walks on elsewhere");
+        {
+            struct ToriRSServerNpc* npc = &srv.npcs[5];
+            struct ToriRSServerPlayer* victim = &srv.players[3];
+            int hp_before;
+
+            memset(npc, 0, sizeof(*npc));
+            npc->active = 1;
+            npc->x = 3204;
+            npc->z = 3204;
+            npc->hitpoints = 10;
+            npc->death_tick = -1;
+            npc->generation = 7;
+            hp_before = npc->hitpoints;
+            ToriRSServer_CombatHitNpc(&srv, 5, 0, 3);
+            CHECK(npc->hitpoints == hp_before, "a hit on an npc in a halted zone does not land");
+            memset(victim, 0, sizeof(*victim));
+            victim->active = 1;
+            victim->pid = 3;
+            victim->name37 = 12345;
+            victim->x = 3202;
+            victim->z = 3203;
+            CHECK(ToriRSServer_DebugDeferPlayerHit(&srv, victim, 0, 4, -1), "nor one on a player there");
+            victim->x = 3300;
+            CHECK(!ToriRSServer_DebugDeferPlayerHit(&srv, victim, 0, 4, -1), "outside the zone a hit is not kept");
+            victim->x = 3202;
+            /* The npc dies elsewhere and the player logs out: both waiting hits
+             * are dropped rather than landing on whatever takes the slots. */
+            npc->active = 0;
+            victim->active = 0;
+            ToriRSServer_DebugDeliverHits(&srv);
+            ToriRSServer_DebugDeliverHits(&srv);
+            CHECK(npc->hitpoints == hp_before, "a hit whose npc went is dropped");
+            memset(npc, 0, sizeof(*npc));
+            memset(victim, 0, sizeof(*victim));
+        }
         CHECK(call("torirs/resumeZone", "{\"x\":3201,\"z\":3201,\"level\":0}"), "resumeZone");
         CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3203, 3205, 0), "the zone runs again");
     }

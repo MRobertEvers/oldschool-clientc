@@ -1930,6 +1930,9 @@ ToriRSServer_CombatHitNpc(
     npc = &srv->npcs[slot];
     if( !npc->active || npc->death_tick >= 0 )
         return;
+    /* Into a zone the script debugger halted: it waits for the zone. */
+    if( ToriRSServer_DebugDeferNpcHit(srv, slot, type, amount) )
+        return;
     /*
      * Already dead by content's hand, not yet by the engine's.
      *
@@ -2551,6 +2554,10 @@ ToriRSServer_CombatHitPlayerFrom(
      * caller dealt it, before `::god`, absorption and the hitpoints clamp
      * below rewrite `amount` into the splat. */
     int const requested = amount;
+
+    /* Into a zone the script debugger halted: it waits for the zone. */
+    if( ToriRSServer_DebugDeferPlayerHit(srv, player, type, amount, dealer_slot) )
+        return;
 
     /*
      * `::god` absorbs the hit here rather than at any call site, because this

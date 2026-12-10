@@ -19757,6 +19757,9 @@ npc_face_settle(struct ToriRSServer* srv)
 static void
 phase_npcs(struct ToriRSServer* srv)
 {
+    /* Hits that waited on a halted zone land as it resumes, before anyone
+     * there takes a turn. */
+    ToriRSServer_DebugDeliverHits(srv);
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         if( !srv->npcs[slot].active )
