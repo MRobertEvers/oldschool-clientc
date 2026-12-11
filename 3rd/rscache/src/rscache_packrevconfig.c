@@ -1,4 +1,5 @@
 #include "rscache_packrevconfig.h"
+#include "rscache_packline.h"
 #include "rscache_alloc.h"
 
 #include "archive.h"
@@ -625,6 +626,7 @@ pr_index_free(struct RSCache_PackRevIndex* index)
     {
         RSCACHE_FREE(index->groups[i].name);
         RSCACHE_FREE(index->groups[i].file);
+        RSCACHE_FREE(index->groups[i].hashname);
     }
     RSCACHE_FREE(index->groups);
     RSCACHE_FREE(index->by_name);
@@ -1066,6 +1068,13 @@ pr_revconfig_lines(
                 section = SECTION_PACK;
                 continue;
             }
+            /* Retired: a group's name hash is stated on its own line now. */
+            if( pr_key_is(line, line_length, "[name_hashes]") )
+                return pr_fail(ctx->err, path, line_no,
+                               "[name_hashes] is gone: a group's name hash is stated on its "
+                               "line in the index's .pack, `<id> = <name> hashname(\"...\")` "
+                               "or `<id> = <name> hashcode(N)` (regenerate with "
+                               "tools/pack_revconfig_init.py)");
             if( inner_length > 10 && memcmp(inner, "dat2_pack:", 10) == 0 )
             {
                 const char* name = inner + 10;
@@ -1396,7 +1405,8 @@ pr_pack_line(
     struct RSCache_PackRevConfig* config = ctx->config;
     struct RSCache_PackRevIndex* index = &config->indexes[index_slot];
     struct pr_map* groups = &ctx->group_maps[index_slot];
-    const char* at_sign = memchr(line, '@', line_length);
+    /* Outside quotes: a hashname("...") may hold an `@`. */
+    const char* at_sign = packline_find_unquoted(line, line_length, "@");
     size_t left_length = at_sign ? (size_t)(at_sign - line) : line_length;
     const char* key;
     const char* value;
@@ -1409,43 +1419,35 @@ pr_pack_line(
     struct RSCache_PackRevGroup* group;
     char* name_copy;
     char* file = NULL;
+    enum RSCache_PackLineHash hash = RSCACHE_PACKLINE_HASH_ABSENT;
+    char* hashname = NULL;
+    int32_t hashcode = 0;
     int slot;
 
     while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
         left_length--;
-    /* `file("<path>")`, last on a group line: where the group's files are under
-     * its kind's folder, when that is not its name. */
-    if( !at_sign && left_length > 2 && line[left_length - 1] == ')' &&
-        line[left_length - 2] == '"' )
+    /* The fields after the name, the grammar a tree's pack line has
+     * (rscache_packline.h): `hashname("...")` / `hashcode(N)`, then
+     * `file("<path>")` last. */
+    if( !at_sign )
     {
-        size_t open = left_length - 2;
-        size_t path_end = open;
+        struct RSCache_PackLineFields fields;
+        enum RSCache_PackLineError error = RSCache_PackLineParse(line, left_length, &fields);
 
-        while( open > 0 && line[open - 1] != '"' )
-            open--;
-        if( open >= 6 && memcmp(line + open - 6, "file(\"", 6) == 0 )
+        if( error != RSCACHE_PACKLINE_OK )
+            return pr_fail(ctx->err, pack, line_no, "%s: '%.*s'", RSCache_PackLineErrorText(error),
+                           (int)line_length, line);
+        if( fields.file )
+            file = pr_strndup(fields.file, fields.file_length);
+        hash = fields.hash;
+        hashcode = fields.hashcode;
+        if( fields.hash == RSCACHE_PACKLINE_HASH_NAME )
         {
-            size_t field = open - 6;
-            size_t path_length = path_end - open;
-            const char* path = line + open;
-
-            if( field == 0 || !isspace((unsigned char)line[field - 1]) || path_length == 0 ||
-                path[0] == '/' || memchr(path, '\\', path_length) )
-                return pr_fail(ctx->err, pack, line_no,
-                               "file(\"...\") wants a relative path after the name, got '%.*s'",
-                               (int)line_length, line);
-            for( size_t i = 0; i + 1 < path_length; i++ )
-            {
-                if( (i == 0 || path[i - 1] == '/') && path[i] == '.' && path[i + 1] == '.' &&
-                    (i + 2 == path_length || path[i + 2] == '/') )
-                    return pr_fail(ctx->err, pack, line_no, "file(\"%.*s\"): no `..` in a path",
-                                   (int)path_length, path);
-            }
-            file = pr_strndup(path, path_length);
-            left_length = field;
-            while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
-                left_length--;
+            hashname = RSCACHE_MALLOC(fields.hashname_length + 1);
+            assert(hashname);
+            RSCache_PackLineUnescape(fields.hashname, fields.hashname_length, hashname);
         }
+        left_length = fields.name_length;
     }
     name_length = left_length;
     if( pr_split(line, left_length, &key, &key_length, &value, &value_length) )
@@ -1453,6 +1455,7 @@ pr_pack_line(
         if( !pr_parse_u32(key, key_length, &id) )
         {
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return pr_fail(ctx->err, pack, line_no,
                            "want `<group> = <name>` or `<name>`, got '%.*s'", (int)line_length,
                            line);
@@ -1464,6 +1467,7 @@ pr_pack_line(
     if( !pr_name_ok(name, name_length) )
     {
         RSCACHE_FREE(file);
+        RSCACHE_FREE(hashname);
         return pr_fail(ctx->err, pack, line_no,
                        "'%.*s' is not a group name (no spaces, `=` or `@`)", (int)name_length,
                        name);
@@ -1484,10 +1488,25 @@ pr_pack_line(
                                  group->file ? group->file : "its name", group->pack,
                                  group->line);
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return failed;
         }
         RSCACHE_FREE(file);
         file = NULL;
+        if( !at_sign &&
+            (group->hash != hash ||
+             (hash == RSCACHE_PACKLINE_HASH_NAME && strcmp(group->hashname, hashname) != 0) ||
+             (hash == RSCACHE_PACKLINE_HASH_CODE && group->hashcode != hashcode)) )
+        {
+            int failed = pr_fail(ctx->err, pack, line_no,
+                                 "%s states another name hash here than in %s line %d (a "
+                                 "group's hashname/hashcode is one value)",
+                                 group->name, group->pack, group->line);
+            RSCACHE_FREE(hashname);
+            return failed;
+        }
+        RSCACHE_FREE(hashname);
+        hashname = NULL;
         if( (group->type != NULL) != (at_sign != NULL) )
             return pr_fail(ctx->err, pack, line_no, "%s has %s here but %s in %s line %d",
                            group->name, at_sign ? "tables" : "no tables",
@@ -1525,6 +1544,10 @@ pr_pack_line(
         group->name = name_copy;
         group->file = file;
         file = NULL;
+        group->hash = hash;
+        group->hashname = hashname;
+        group->hashcode = hashcode;
+        hashname = NULL;
         group->id = id;
         group->pinned = (uint8_t)pinned;
         group->id_class = -1;

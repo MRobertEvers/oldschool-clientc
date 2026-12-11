@@ -45,6 +45,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "rscache_packline.h"
 
 struct RSCache_Dat2Disk;
 
@@ -182,6 +183,15 @@ struct RSCache_PackRevGroup
     /** `file("<path>")` on its line: where its files are under its kind's
      *  folder, when that is not `name`. NULL: they are at `name`. Owned. */
     char* file;
+    /** `hashname("...")` / `hashcode(N)` on its line, the grammar of a
+     *  tree's pack line (rscache_packline.h): the name hash the reference
+     *  table holds for it, when its name is not the hashed text.
+     *  RSCACHE_PACKLINE_HASH_ABSENT: neither is stated. */
+    enum RSCache_PackLineHash hash;
+    /** HASH_NAME: the unescaped text. Owned. NULL otherwise. */
+    char* hashname;
+    /** HASH_CODE: the number. 0 otherwise. */
+    int32_t hashcode;
     uint32_t id;
     uint8_t pinned;
     /** As RSCache_PackRevRecord.id_class, over the index's classes. */
