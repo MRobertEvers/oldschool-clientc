@@ -113,11 +113,51 @@ output.
 ### Scripts
 
 sscompile writes each compiled script as a blob on disk, and the server's
-packer packs those blobs into the scripts index through the file adapter.
-The compiler and the packer stay separate programs, an incremental compile
-rewrites only the blobs that changed, and a blob can be inspected on its own.
+packer packs those blobs into the scripts index. The compiler and the packer
+stay separate programs, an incremental compile rewrites only the blobs that
+changed, and a blob can be inspected on its own.
+
+- **What sscompile writes**, beside `script.dat` and `script.idx`, which are
+  unchanged: `blobs/<id>` (a script's body bytes exactly as they sit in
+  `script.dat`), `scripts.pack` (`<id> = <name>` for every script, pinned:
+  the compiler owns script ids because bytecode refers to scripts by id) and
+  `scripts.info` (the script count and compiler version). A blob is
+  rewritten only when its bytes differ, and removed when its script is gone.
+- **Blobs are named by id, not by name.** Script names are written verbatim
+  in `scripts.pack` (`4 = [if_button,tanner:tanning_a_1]`), but 1,924 of
+  them hold a `:` and some differ only by case, which a file name cannot
+  carry everywhere. So the packer reads them through its own source, not
+  through rscache's file adapter.
+- **The scripts index** (33 on osrs243) is the index whose pack file is
+  sscompile's `scripts.pack`; `[sources] scripts` names the compiled-script
+  directory. One group per script, group id = script id, one file each. The
+  reference table gives every script its own CRC.
+- **A tree with no compiled scripts** gets no scripts index: compile, then
+  generate the pack revconfig.
+- **What the stamp covers.** The layout hash covers `scripts.pack`, so
+  adding, removing or renaming a script changes the stamp. Editing a
+  script's body does not: the stamp is about what the client and the server
+  must agree on, and a script body is neither's business but the server's.
+  The server cache's own master index covers every script's bytes.
+- **Size.** 56,000 groups each round up to a 520-byte sector, so the scripts
+  index is about 34 MB on disk against 28 MB for `script.dat`.
+
 The same adapter interface lets a compiler hand its output to the packer
 directly, with no files between, if that is ever wanted.
+
+### Map spawns (planned)
+
+Npc and obj spawns are text the server reads at boot today: 1,038 `.spawn`
+files (about 25,000 npc rows and 2,300 obj rows), most generated one per map
+square, plus hand-written ones and a lane's. Loc "spawns" are not spawns:
+they are the map squares of index 5, which the server reads from its cache.
+
+A `mapspawns` server-only index holds, per map square, the npc rows (32-bit
+npc id, position, event) and obj rows (32-bit obj id, count, position), with
+a lane's suppressions already applied, and one file of event names. The
+server's packer writes it, resolving names against the layout's tables, so
+a spawn that names an unknown npc fails the build instead of the boot. The
+`.spawn` grammar lives only in the server today and has to be shared.
 
 ## The pack revconfig
 
@@ -139,8 +179,10 @@ master_index = 255
 master_index = 255
 2  = 2_configs.server.pack     ; the same groups, plus the server's tables
 5  = 5_maps.pack               ; the server reads squares from its own cache
-23 = 23_mapspawns.pack         ; server only
-24 = 24_scripts.pack           ; server only: replaces script.dat / script.idx
+32 = 32_server.pack            ; server only: stamp, client ids, registers, name tables
+33 = ../../server/scripts/build/scripts.pack
+                               ; server only: replaces script.dat / script.idx
+34 = 34_mapspawns.pack         ; server only (planned)
 ```
 
 - A section is one output. `client` is the cache the client reads and JS5
@@ -149,7 +191,9 @@ master_index = 255
 - An index line names the pack file its groups come from, relative to the
   revconfig's directory.
 - Index numbers are the revision's own. Server-only indexes take numbers
-  the client section does not use.
+  the client section does not use: osrs243's client cache ends at 24
+  (gamevals), and rscache's dat2 reader holds indexes up to 36, so the
+  server-only ones start at 32.
 - Only dat2. The server does not run dat1 revisions; the client keeps its
   existing dat1 paths, which are outside this design.
 
@@ -313,8 +357,14 @@ server record is the client record followed by a server section:
 ```
 <client opcodes ...> 0            ; the record's client-format bytes
 <u32 opcode, payload ...> u32 0   ; server fields; every id in it is 32-bit
+<u32 client_length>               ; where the first section ends
 ```
 
+- **The length trailer** lets a reader split a record without the type's
+  client decoder: the client section is bytes `[0, L)`, the server section
+  is `[L, size - 4)`. A payload may hold a 0 byte, so the terminators alone
+  cannot say where the client section ends. `[default]` has it too, so the
+  smallest record is five bytes.
 - **The client section** is the record's client-format encoding byte for
   byte, its own terminating 0 included. A server-only enum or dbrow has one
   too: its values are a client-format body, it is just in no client cache.
@@ -345,6 +395,8 @@ The server-only data that is not a record lives in a server-only index
 |---|---|
 | `stamp` | the build's stamp |
 | `client_ids` | one file per config type: the ids of its records whose name a client pack lists. The client's array bounds come from this. It is a list, not a marker in the record, because a server-only record still has a client-format body |
+| `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
+| `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
 | `category`, `stat` | server-only name tables: one file per name, file id = its id |
 
 This removes the server pack's separate band archives and its special
@@ -352,15 +404,6 @@ groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
 tables). On the osrs243 tree the server cache is 4.1 MB against today's
 101 MB server pack, which spends a 520-byte sector on each of 122,000
 small archives.
-
-Still to settle before the server reads this format:
-
-- **Where the client section ends.** Its last byte is opcode 0, but a
-  payload may hold a 0 byte, so only the type's client decoder can find the
-  end. A length is needed for a record to be split without that decoder.
-- **The register is not in the cache.** The server section is read with
-  `fields/<type>.ini`, and the layout hash does not cover those files, so a
-  server with a different register would misread records.
 
 A client field cannot hold a server-only id. The encoder refuses a client
 record that references one; that reference belongs in the server section.
@@ -572,15 +615,17 @@ share under `src/`.
    asserts. Tested with synthetic server-range ids while the server still
    boots from today's pack.
 5. **The server cache.** The server's packer writes it through its adapter.
-   - *Records and the stamp: done.* `torirspack build` writes both caches
-     from one load and stamps both; `torirspack compare-server` is the
-     gate. Against today's server pack of the same tree: 207,655 records
-     over 20 config types, 0 differ; `[default]`, the client-id sets and
-     both name tables match; the client output is still identical to
-     today's bake.
-   - *Left:* the client-section length and the register in the cache
-     (above); the scripts index from the blobs sscompile writes; map
-     spawns; then the server boots from it and checks the stamp.
+   - *Records, the stamp and the scripts index: done.* `torirspack build`
+     writes both caches from one load and stamps both;
+     `torirspack compare-server` and `compare-scripts` are the gates.
+     On the osrs243 tree, against today's server pack and `script.dat` built
+     from the same content: 207,655 records over 20 config types, 0 differ;
+     56,223 scripts, 0 differ, same compiler version (128); the client
+     output is identical to today's bake (0 of 121,768 containers differ,
+     same master-index CRC). The server cache with scripts is 38 MB, against
+     today's 101 MB pack plus a 28 MB `script.dat`.
+   - *Left:* map spawns; then the server boots from it and checks the
+     stamp.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase

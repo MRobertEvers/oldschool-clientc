@@ -394,10 +394,19 @@ read_sources(
             if( !for_words(value->value, store_word, &words) )
                 ok = 0;
         }
+        else if( strcmp(value->key, "scripts") == 0 )
+        {
+            resolve(value, value->value, out->scripts, sizeof(out->scripts));
+            if( !is_dir(out->scripts) )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] scripts: %s is not a directory (compile "
+                                         "the scripts into it, or regenerate the layout)",
+                                         out->scripts);
+        }
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "lanes",
+                                     "lanes, scripts",
                                      value->key);
     }
     if( !configs )

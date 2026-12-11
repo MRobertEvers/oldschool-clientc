@@ -78,12 +78,15 @@ class Tree(unittest.TestCase):
         server = rc.split("[dat2_pack:server]")[1]
         self.assertEqual(body(server), ["master_index = 255", "2 = 2_configs.server.pack",
                                         "32 = 32_server.pack"])
-        # The server-only index: the packer's two groups, then every
+        # The server-only index: the packer's three groups, then every
         # `pack/<ns>.pack` that is not an index's pack file, as a name table.
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = category @ ../category.pack",
-            "3 = stat @ ../stat.pack"])
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = category @ ../category.pack",
+            "4 = stat @ ../stat.pack"])
         self.assertEqual(stats["name_tables"], 2)
+        # No compiled scripts: no scripts index, no `scripts` group or source.
+        self.assertNotIn("scripts =", rc)
+        self.assertIsNone(stats["scripts"])
 
         # Index 2: types name tables, a raw group names none.
         self.assertEqual(body(read(out, "2_configs.pack")), [
@@ -112,6 +115,31 @@ class Tree(unittest.TestCase):
         self.assertIn("1 = gameval_npc", gv)
         self.assertIn("12 = gameval_8_sprites", gv)
         self.assertIn("10 = gameval_10", gv)
+
+    def test_scripts(self):
+        # sscompile's output in the default place: a scripts index from its
+        # pack file, a `scripts` group, and the source line.
+        put(self.root, "server/scripts/build/scripts.pack",
+            "; Written by sscompile\n0 = [proc,a]\n4 = [if_button,tanner:tanning_a_1]\n")
+        path, stats = init.generate(self.root, "osrs243", None)
+        out = os.path.join(self.root, "pack/osrs243")
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertIn("scripts = ../../server/scripts/build\n", rc)
+        server = rc.split("[dat2_pack:server]")[1]
+        self.assertEqual(body(server), ["master_index = 255", "2 = 2_configs.server.pack",
+                                        "32 = 32_server.pack",
+                                        "33 = ../../server/scripts/build/scripts.pack"])
+        self.assertNotIn("33 =", rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0])
+        self.assertEqual(body(read(out, "32_server.pack")), [
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = scripts",
+            "4 = category @ ../category.pack", "5 = stat @ ../stat.pack"])
+        # Elsewhere, by --scripts.
+        other = os.path.join(self.root, "elsewhere")
+        put(self.root, "elsewhere/scripts.pack", "0 = [proc,a]\n")
+        path, stats = init.generate(self.root, "osrs243", None, force=True, scripts=other)
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertIn("scripts = ../../elsewhere\n", rc)
+        self.assertIn("33 = ../../elsewhere/scripts.pack", rc)
 
     def test_hash_matches_rscache(self):
         # hash_djb2 over signed chars (RSCache_ArchiveNameHashDat2).

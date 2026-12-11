@@ -12,6 +12,8 @@
 #include "rscache_register.h"
 #include "rscache_serverpack.h"
 
+#include "archive.h"
+
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -205,6 +207,7 @@ example(
  * 3 unreadable. `detail` says how. */
 static int
 record_compare(
+    const struct RSCache_Register* old_reg,
     const struct RSCache_Register* reg,
     const struct cmp_old* old,
     const uint8_t* data,
@@ -216,47 +219,61 @@ record_compare(
     struct RSCache_BandRecord was;
     struct RSCache_BandRecord now;
     uint32_t client;
+    uint32_t section;
     int verdict = 0;
 
     detail[0] = '\0';
+    /* Split by the trailer alone: no decoder. The gate checks the boundary it
+     * names against today's body length. */
+    if( !TorirsPack_RecordSplit(data, size, &client, &section) )
+    {
+        snprintf(detail, detail_size, "the %u-byte record does not split by its trailer", size);
+        return 3;
+    }
     if( old && old->has_body )
     {
-        if( size < old->body_size || memcmp(data, old->body, old->body_size) != 0 )
+        if( client != old->body_size )
+        {
+            snprintf(detail, detail_size, "the trailer says a %u-byte client section, today's "
+                                          "body is %u bytes",
+                     client, old->body_size);
+            return 1;
+        }
+        if( memcmp(data, old->body, old->body_size) != 0 )
         {
             snprintf(detail, detail_size, "client section is not today's %u-byte body",
                      old->body_size);
             return 1;
         }
-        client = old->body_size;
     }
     else
     {
-        if( size < 1 || data[0] != 0 )
+        if( client != 1 || data[0] != 0 )
         {
-            snprintf(detail, detail_size, "today has no client body; the new record does not "
-                                          "start with the empty section");
+            snprintf(detail, detail_size, "today has no client body; the new record's client "
+                                          "section is %u bytes, not the empty section",
+                     client);
             return 1;
         }
-        client = 1;
         (*empty_for_absent)++;
     }
 
     RSCache_BandRecordReset(&was);
     RSCache_BandRecordReset(&now);
     if( old && old->has_band &&
-        RSCache_BandDecode(reg, &was, old->band, (int)old->band_size) != (int)old->band_size )
+        RSCache_BandDecode(old_reg, &was, old->band, (int)old->band_size) != (int)old->band_size )
     {
         snprintf(detail, detail_size, "today's band does not decode with the register");
         verdict = 3;
     }
-    if( !verdict && size > client )
+    if( !verdict && section > 0 )
     {
-        int used = TorirsPack_SectionDecode(reg, &now, data + client, size - client);
+        int used = TorirsPack_SectionDecode(reg, &now, data + client, section);
 
-        if( used != (int)(size - client) )
+        if( used != (int)section )
         {
-            snprintf(detail, detail_size, "the server section (%u bytes) %s", size - client,
-                     used < 0 ? "does not decode" : "has bytes after its terminator");
+            snprintf(detail, detail_size, "the server section (%u bytes) %s", section,
+                     used < 0 ? "does not decode" : "ends before the trailer");
             verdict = 3;
         }
     }
@@ -303,6 +320,7 @@ static int
 default_compare(
     FILE* out,
     struct RSCache_ServerPack* pack,
+    const struct RSCache_Register* old_reg,
     const struct RSCache_Register* reg,
     const char* type,
     int kind,
@@ -336,7 +354,7 @@ default_compare(
     old.has_band = 1;
     old.band = (uint8_t*)(uintptr_t)payload;
     old.band_size = size;
-    verdict = record_compare(reg, &old, files->data[at], files->sizes[at], &unused, detail,
+    verdict = record_compare(old_reg, reg, &old, files->data[at], files->sizes[at], &unused, detail,
                              sizeof(detail));
     fprintf(out, "    [default]: %s%s%s (%u-byte band today, %u-byte record)\n",
             verdict ? "DIFFERS" : "same", verdict ? ": " : "", detail, size, files->sizes[at]);
@@ -525,7 +543,12 @@ TorirsPack_CompareServer(
     struct RSCache_Dat2Disk* disk;
     struct RSCache_ReferenceTable* table;
     struct RSCache_Register* reg = malloc(sizeof(*reg));
+    struct RSCache_Register* old_reg = malloc(sizeof(*old_reg));
     struct TorirsPack_GroupFiles client_ids;
+    struct TorirsPack_GroupFiles registers;
+    int registers_index = 0;
+    int registers_group = 0;
+    int have_registers;
     struct cmp_counts total;
     int client_ids_index = 0;
     int client_ids_group = 0;
@@ -539,10 +562,12 @@ TorirsPack_CompareServer(
     assert(content);
     assert(out);
     assert(reg);
+    assert(old_reg);
     if( !RSCache_ServerPackOpen(&pack, old_pack_dir) )
     {
         fprintf(stderr, "torirspack: %s is not a server pack\n", old_pack_dir);
         free(reg);
+        free(old_reg);
         return 0;
     }
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(new_cache_dir);
@@ -551,6 +576,7 @@ TorirsPack_CompareServer(
         fprintf(stderr, "torirspack: %s is not a dat2 cache\n", new_cache_dir);
         RSCache_ServerPackClose(&pack);
         free(reg);
+        free(old_reg);
         return 0;
     }
     table = RSCache_Dat2DiskReferenceTable(disk, 2);
@@ -559,9 +585,20 @@ TorirsPack_CompareServer(
                                                 &client_ids_index, &client_ids_group) &&
                       TorirsPack_GroupFilesLoad(disk, client_ids_index, client_ids_group,
                                                 &client_ids);
+    memset(&registers, 0, sizeof(registers));
+    have_registers = TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_FIELDS, &registers_index,
+                                               &registers_group) &&
+                     TorirsPack_GroupFilesLoad(disk, registers_index, registers_group,
+                                               &registers);
     memset(&total, 0, sizeof(total));
-    fprintf(out, "%s (today) against %s (new), registers from %s/fields\n", old_pack_dir,
-            new_cache_dir, content);
+    fprintf(out,
+            "%s (today, read with %s/fields) against %s (new, read with its own `%s` group)\n",
+            old_pack_dir, content, new_cache_dir, TORIRSPACK_GROUP_FIELDS);
+    if( !have_registers )
+    {
+        fprintf(out, "the new cache has no `%s` group\n", TORIRSPACK_GROUP_FIELDS);
+        ok = 0;
+    }
     if( !have_client_ids )
         fprintf(out, "the new cache has no `%s` group\n", TORIRSPACK_GROUP_CLIENT_IDS);
 
@@ -583,7 +620,25 @@ TorirsPack_CompareServer(
             continue;
         memset(&olds, 0, sizeof(olds));
         memset(&c, 0, sizeof(c));
-        RSCache_RegisterLoad(reg, content, type->name);
+        RSCache_RegisterLoad(old_reg, content, type->name);
+        {
+            /* The new side is read with the register the cache carries; a type
+             * with none there has an empty register. It must say what the
+             * tree's says, or the two sides are not read alike. */
+            int at = have_registers ? find_file(&registers, (uint32_t)kind) : -1;
+
+            if( at >= 0 )
+                RSCache_RegisterParse(reg, type->name, (const char*)registers.data[at],
+                                      registers.sizes[at]);
+            else
+                RSCache_RegisterParse(reg, type->name, "", 0);
+            if( !TorirsPack_RegisterSame(old_reg, reg) )
+            {
+                fprintf(out, "  %-11s the cache's register (%s) is not %s/fields/%s.ini's\n",
+                        type->name, at >= 0 ? "present" : "absent", content, type->name);
+                ok = 0;
+            }
+        }
         if( olds_load(&pack, kind, &olds) < 0 )
         {
             fprintf(out, "  %-11s today's pack does not read\n", type->name);
@@ -629,7 +684,7 @@ TorirsPack_CompareServer(
             else
             {
                 char detail[256];
-                int verdict = record_compare(reg, &olds.items[i], files.data[j], files.sizes[j],
+                int verdict = record_compare(old_reg, reg, &olds.items[i], files.data[j], files.sizes[j],
                                              &c.empty_for_absent, detail, sizeof(detail));
 
                 c.compared++;
@@ -656,7 +711,7 @@ TorirsPack_CompareServer(
                 c.client_differ, c.server_differ, c.unreadable, c.only_old, c.only_new,
                 c.empty_for_absent);
         type_ok = c.client_differ + c.server_differ + c.unreadable + c.only_old + c.only_new == 0;
-        if( !default_compare(out, &pack, reg, type->name, kind, have_files ? &files : NULL) )
+        if( !default_compare(out, &pack, old_reg, reg, type->name, kind, have_files ? &files : NULL) )
             type_ok = 0;
         if( !client_ids_compare(out, &pack, kind, have_client_ids ? &client_ids : NULL) )
             type_ok = 0;
@@ -687,8 +742,272 @@ TorirsPack_CompareServer(
             total.client_differ, total.server_differ, total.unreadable, total.only_old,
             total.only_new, total.empty_for_absent, ok ? "SAME" : "DIFFERENT");
     TorirsPack_GroupFilesFree(&client_ids);
+    TorirsPack_GroupFilesFree(&registers);
     RSCache_Dat2DiskFree(disk);
     RSCache_ServerPackClose(&pack);
     free(reg);
+    free(old_reg);
+    return ok;
+}
+
+/* ---- the scripts gate ------------------------------------------------------ */
+
+static uint32_t
+cmp_get32(const uint8_t* in)
+{
+    return ((uint32_t)in[0] << 24) | ((uint32_t)in[1] << 16) | ((uint32_t)in[2] << 8) | in[3];
+}
+
+/* `path` whole; NULL when it does not read. */
+static uint8_t*
+cmp_read_file(
+    const char* path,
+    uint32_t* out_size)
+{
+    FILE* file = fopen(path, "rb");
+    uint8_t* data;
+    long size;
+
+    *out_size = 0;
+    if( !file )
+        return NULL;
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        return NULL;
+    }
+    data = malloc((size_t)size + 1);
+    assert(data);
+    if( size > 0 && fread(data, 1, (size_t)size, file) != (size_t)size )
+    {
+        fclose(file);
+        free(data);
+        return NULL;
+    }
+    fclose(file);
+    *out_size = (uint32_t)size;
+    return data;
+}
+
+int
+TorirsPack_CompareScripts(
+    const char* script_dir,
+    const char* cache_dir,
+    FILE* out)
+{
+    char path[1200];
+    uint8_t* dat;
+    uint8_t* idx;
+    uint8_t* dbg;
+    uint32_t dat_size = 0;
+    uint32_t idx_size = 0;
+    uint32_t dbg_size = 0;
+    uint32_t* offsets = NULL;
+    int32_t count;
+    int32_t version;
+    uint64_t at;
+    struct RSCache_Dat2Disk* disk = NULL;
+    struct RSCache_ReferenceTable* table;
+    struct TorirsPack_GroupFiles info;
+    int info_index = 0;
+    int info_group = 0;
+    int new_count;
+    int new_version;
+    int scripts_index;
+    int compared = 0;
+    int differ = 0;
+    int bad_name = 0;
+    int only_old = 0;
+    int only_new = 0;
+    int scripts = 0;
+    int shown[4] = { 0, 0, 0, 0 };
+    int ok = 1;
+    int limit;
+
+    assert(script_dir);
+    assert(cache_dir);
+    assert(out);
+    memset(&info, 0, sizeof(info));
+    snprintf(path, sizeof(path), "%s/script.dat", script_dir);
+    dat = cmp_read_file(path, &dat_size);
+    snprintf(path, sizeof(path), "%s/script.idx", script_dir);
+    idx = cmp_read_file(path, &idx_size);
+    snprintf(path, sizeof(path), "%s/script.dbg", script_dir);
+    dbg = cmp_read_file(path, &dbg_size);
+    if( !dat || !idx || dat_size < 8 || idx_size < 4 )
+    {
+        fprintf(stderr, "torirspack: %s holds no script.dat and script.idx\n", script_dir);
+        free(dat);
+        free(idx);
+        free(dbg);
+        return 0;
+    }
+    count = (int32_t)cmp_get32(idx);
+    version = (int32_t)cmp_get32(dat + 4);
+    if( count < 0 || (int32_t)cmp_get32(dat) != count || idx_size != 4 + 4 * (uint32_t)count )
+    {
+        fprintf(stderr, "torirspack: %s: script.dat and script.idx disagree on the count\n",
+                script_dir);
+        free(dat);
+        free(idx);
+        free(dbg);
+        return 0;
+    }
+    offsets = malloc(((size_t)count + 1) * sizeof(*offsets));
+    assert(offsets);
+    at = 8;
+    for( int32_t i = 0; i < count; i++ )
+    {
+        offsets[i] = (uint32_t)at;
+        at += cmp_get32(idx + 4 + 4 * i);
+    }
+    offsets[count] = (uint32_t)at;
+    if( at != dat_size )
+    {
+        fprintf(stderr, "torirspack: %s: script.idx's sizes end at %llu, script.dat is %u bytes\n",
+                script_dir, (unsigned long long)at, dat_size);
+        ok = 0;
+        goto done;
+    }
+
+    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(cache_dir);
+    if( !disk || !TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_SCRIPTS, &info_index,
+                                            &info_group) ||
+        !TorirsPack_GroupFilesLoad(disk, info_index, info_group, &info) )
+    {
+        fprintf(stderr, "torirspack: %s has no `%s` group\n", cache_dir, TORIRSPACK_GROUP_SCRIPTS);
+        ok = 0;
+        goto done;
+    }
+    {
+        int i_info = -1;
+        int i_index = -1;
+        int i_dbg = -1;
+
+        for( int f = 0; f < info.count; f++ )
+        {
+            if( info.ids[f] == TORIRSPACK_SCRIPTS_FILE_INFO )
+                i_info = f;
+            else if( info.ids[f] == TORIRSPACK_SCRIPTS_FILE_INDEX )
+                i_index = f;
+            else if( info.ids[f] == TORIRSPACK_SCRIPTS_FILE_DBG )
+                i_dbg = f;
+        }
+        if( i_info < 0 || i_index < 0 || info.sizes[i_info] != TORIRSPACK_SCRIPTS_INFO_SIZE ||
+            info.sizes[i_index] != 4 )
+        {
+            fprintf(stderr, "torirspack: %s: the `%s` group lacks its count or its index\n",
+                    cache_dir, TORIRSPACK_GROUP_SCRIPTS);
+            ok = 0;
+            goto done;
+        }
+        new_count = (int32_t)cmp_get32(info.data[i_info]);
+        new_version = (int32_t)cmp_get32(info.data[i_info] + 4);
+        scripts_index = (int)cmp_get32(info.data[i_index]);
+        fprintf(out, "%s (sscompile) against %s (index %d, named by its `%s` group)\n",
+                script_dir, cache_dir, scripts_index, TORIRSPACK_GROUP_SCRIPTS);
+        fprintf(out, "  ids: %d in script.idx, %d in the cache%s\n", count, new_count,
+                count == new_count ? "" : "  DIFFER");
+        fprintf(out, "  compiler version: %d in script.dat, %d in the cache%s\n", version,
+                new_version, version == new_version ? "" : "  DIFFER");
+        if( count != new_count || version != new_version )
+            ok = 0;
+        if( (dbg != NULL) != (i_dbg >= 0) ||
+            (dbg && (info.sizes[i_dbg] != dbg_size || memcmp(info.data[i_dbg], dbg, dbg_size) != 0)) )
+        {
+            fprintf(out, "  script.dbg: DIFFERS (%s %u bytes, the cache %s)\n",
+                    dbg ? "on disk" : "none on disk", dbg_size, i_dbg >= 0 ? "has one" : "none");
+            ok = 0;
+        }
+        else
+            fprintf(out, "  script.dbg: %s\n", dbg ? "same" : "neither has one");
+    }
+
+    table = RSCache_Dat2DiskReferenceTable(disk, scripts_index);
+    if( !table )
+    {
+        fprintf(stderr, "torirspack: %s has no index %d\n", cache_dir, scripts_index);
+        ok = 0;
+        goto done;
+    }
+    limit = table->archive_count > count ? table->archive_count : count;
+    for( int id = 0; id < limit; id++ )
+    {
+        int has_old = id < count && offsets[id + 1] > offsets[id];
+        int has_new = id < table->archive_count && RSCache_ReferenceTableHasArchive(table, id);
+        struct TorirsPack_GroupFiles files;
+        const uint8_t* body;
+        uint32_t size;
+
+        if( has_old )
+            scripts++;
+        if( !has_old && !has_new )
+            continue;
+        if( has_old != has_new )
+        {
+            if( has_old )
+                only_old++;
+            else
+                only_new++;
+            if( !shown[has_old ? 0 : 1] )
+            {
+                shown[has_old ? 0 : 1] = 1;
+                fprintf(out, "    example: script %d is only %s\n", id,
+                        has_old ? "in script.dat" : "in the cache");
+            }
+            continue;
+        }
+        compared++;
+        body = dat + offsets[id];
+        size = offsets[id + 1] - offsets[id];
+        if( !TorirsPack_GroupFilesLoad(disk, scripts_index, id, &files) || files.count != 1 ||
+            files.ids[0] != 0 || files.sizes[0] != size || memcmp(files.data[0], body, size) != 0 )
+        {
+            differ++;
+            if( !shown[2] )
+            {
+                shown[2] = 1;
+                fprintf(out, "    example: script %d `%.80s`: the cache's group is not its %u-byte "
+                             "body\n",
+                        id, (const char*)body, size);
+            }
+        }
+        else
+        {
+            /* The group is stored under the hash of the name the body begins
+             * with: the pack file's spelling reached the cache intact. */
+            size_t name_length = strnlen((const char*)body, size);
+
+            if( name_length == size ||
+                RSCache_ReferenceTableIdentifier(table, id) !=
+                    (int32_t)RSCache_ArchiveNameHashDat2((char*)(uintptr_t)body) )
+            {
+                bad_name++;
+                if( !shown[3] )
+                {
+                    shown[3] = 1;
+                    fprintf(out, "    example: script %d `%.80s`: its group's name hash is not "
+                                 "its name's\n",
+                            id, (const char*)body);
+                }
+            }
+        }
+        TorirsPack_GroupFilesFree(&files);
+    }
+    fprintf(out,
+            "  scripts: %d in script.dat; %d compared, %d differ, %d with a name hash that is "
+            "not their name's, %d only in script.dat, %d only in the cache\n",
+            scripts, compared, differ, bad_name, only_old, only_new);
+    if( differ || bad_name || only_old || only_new )
+        ok = 0;
+    fprintf(out, "total: %s\n", ok ? "SAME" : "DIFFERENT");
+
+done:
+    TorirsPack_GroupFilesFree(&info);
+    RSCache_Dat2DiskFree(disk);
+    free(offsets);
+    free(dat);
+    free(idx);
+    free(dbg);
     return ok;
 }

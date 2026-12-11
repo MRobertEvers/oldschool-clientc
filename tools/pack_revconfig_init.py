@@ -2,7 +2,7 @@
 """Write a content tree's first pack revconfig, describing its files as they are.
 
     python3 tools/pack_revconfig_init.py --content <tree> [--base <cache dir>]
-        [--name osrs243] [--force]
+        [--name osrs243] [--scripts <dir>] [--force]
 
 Writes `<tree>/pack/<name>/pack_revconfig_<name>.ini` and the pack files and
 name tables it names (docs/PACK_REVCONFIG.md, phase 3). Nothing outside that
@@ -18,11 +18,22 @@ What it states, and where each fact comes from:
                       server-only ones included. Index SERVER_INDEX (32), the
                       server-only index `<n>_server.pack`: group `stamp` (the
                       build's stamp), group `client_ids` (per config type, the
-                      ids the client cache also holds) and one name-table
+                      ids the client cache also holds), group `fields` (per
+                      config type, the register its records were written
+                      with) and one name-table
                       group per server-only namespace, `<ns> @ ../<ns>.pack`
                       for every `pack/<ns>.pack` that is not an index's pack
                       file (stat, category: the names no config type
-                      carries). The scripts index and map spawns are later.
+                      carries).
+                      When the tree has compiled scripts (sscompile's
+                      `scripts.pack` in `--scripts`, default
+                      <tree>/server/scripts/build): group `scripts` (their
+                      count, compiler version and debug names) here, index
+                      SCRIPTS_INDEX (33) = that `scripts.pack` (one group per
+                      script, the compiler's ids), and `[sources] scripts`
+                      naming the directory. With none, all three are left out
+                      and the server cache has no scripts: compile, then run
+                      this again. Map spawns are later.
   name tables         `configs/all.<type>.compack` is listed unchanged
                       (pinned: the cache's ids). An `.alloc` ledger whose
                       names are all server-only is listed unchanged too. A
@@ -80,7 +91,13 @@ NAME_PACK = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\.pack$")
 SERVER_INDEX = 32
 # Its fixed groups; the server's packer (src/torirspack) supplies their bytes
 # and finds them by name (the index stores name hashes).
-SERVER_GROUPS = ["stamp", "client_ids"]
+SERVER_GROUPS = ["stamp", "client_ids", "fields"]
+# Added after them when the tree has compiled scripts.
+SCRIPTS_GROUP = "scripts"
+# The server cache's scripts index: the pack file sscompile writes beside its
+# blobs (src/serverscript/ssc_build.h). Server only, like SERVER_INDEX.
+SCRIPTS_INDEX = 33
+SCRIPTS_PACK = "scripts.pack"
 HASH_ATTR = re.compile(r'^(hashcode\((-?\d+)\)|hashname\("((?:[^"\\]|\\.)*)"\))(\s*//.*)?$')
 
 
@@ -165,7 +182,7 @@ def rel(path, start):
     return os.path.relpath(path, start).replace(os.sep, "/")
 
 
-def generate(content, out_name, base, force=False):
+def generate(content, out_name, base, force=False, scripts=None):
     content = os.path.abspath(content)
     pack_dir = os.path.join(content, "pack")
     out_dir = os.path.join(pack_dir, out_name)
@@ -196,7 +213,7 @@ def generate(content, out_name, base, force=False):
     server_packs = {}
     stats = {"groups": 0, "types": 0, "tables": 0, "split_ledgers": 0,
              "hashes": 0, "client_alloc": 0, "server_alloc": 0, "restated": 0,
-             "name_tables": 0}
+             "name_tables": 0, "scripts": None}
 
     # ---- every index the tree has a pack file for ----------------------
     index_packs = {}
@@ -280,10 +297,17 @@ def generate(content, out_name, base, force=False):
     if SERVER_INDEX in client_packs:
         raise Gap("pack/: the client already uses index %d, the server-only index"
                   % SERVER_INDEX)
-    server_lines = ["%d = %s" % (g, n) for g, n in enumerate(SERVER_GROUPS)]
+    if scripts is None:
+        scripts = os.path.join(content, "server", "scripts", "build")
+    scripts = os.path.abspath(scripts)
+    have_scripts = os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
+    if have_scripts and SCRIPTS_INDEX in client_packs:
+        raise Gap("pack/: the client already uses index %d, the scripts index" % SCRIPTS_INDEX)
+    fixed = SERVER_GROUPS + ([SCRIPTS_GROUP] if have_scripts else [])
+    server_lines = ["%d = %s" % (g, n) for g, n in enumerate(fixed)]
     names = sorted(m.group(1) for m in map(NAME_PACK.match, os.listdir(pack_dir)) if m)
     for ns in names:
-        if ns in SERVER_GROUPS:
+        if ns in fixed or ns == SCRIPTS_GROUP:
             raise Gap("pack/%s.pack: a name table named like a fixed server group" % ns)
         server_lines.append("%d = %s @ %s" % (len(server_lines), ns,
                                                rel(os.path.join(pack_dir, ns + ".pack"), out_dir)))
@@ -291,10 +315,14 @@ def generate(content, out_name, base, force=False):
     server_pack = "%d_server.pack" % SERVER_INDEX
     files[server_pack] = (
         "; Generated by tools/pack_revconfig_init.py: the server cache's server-only\n"
-        "; index. `stamp` and `client_ids` are written by the server's packer; each\n"
+        "; index. `stamp`, `client_ids`, `fields` (and `scripts`, when the tree has\n"
+        "; compiled scripts) are written by the server's packer; each\n"
         "; `<ns> @ ../<ns>.pack` is a server-only name table, one file per name.\n\n"
         + "\n".join(server_lines) + "\n")
     server_packs[SERVER_INDEX] = server_pack
+    if have_scripts:
+        server_packs[SCRIPTS_INDEX] = rel(os.path.join(scripts, SCRIPTS_PACK), out_dir)
+        stats["scripts"] = rel(scripts, out_dir)
 
     # ---- the revconfig ----------------------------------------------------
     roots = ["configs"] + ["ported/%s/configs" % l for l in included] + ["server/scripts"]
@@ -310,10 +338,12 @@ def generate(content, out_name, base, force=False):
                "; profile the cache is read and written under.\n"
                "content = %s\n%s%s"
                "configs = %s\n"
-               "lanes = %s\n"
+               "lanes = %s\n%s"
                % (rel(content, out_dir), ("base = %s\n" % base) if base else "",
                   ("rev = %s\n" % rev_name) if rev_name else "",
-                  " ".join(roots), " ".join(included)))
+                  " ".join(roots), " ".join(included),
+                  ("; sscompile's output: the scripts index's blobs and pack file.\n"
+                   "scripts = %s\n" % stats["scripts"]) if have_scripts else ""))
     if hashes:
         out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
                    "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
@@ -441,6 +471,9 @@ def main(argv):
     ap.add_argument("--base", help="the base cache directory (default: meta.ini "
                                    "[source] dir)")
     ap.add_argument("--force", action="store_true", help="rewrite an existing revconfig")
+    ap.add_argument("--scripts", help="sscompile's output directory (default: "
+                                      "<tree>/server/scripts/build); its scripts.pack, when "
+                                      "there is one, becomes the server's scripts index")
     args = ap.parse_args(argv)
     name = args.name
     if not name:
@@ -452,7 +485,7 @@ def main(argv):
                   file=sys.stderr)
             return 2
     try:
-        path, stats = generate(args.content, name, args.base, args.force)
+        path, stats = generate(args.content, name, args.base, args.force, args.scripts)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
@@ -461,6 +494,11 @@ def main(argv):
           "tables (%(split_ledgers)d ledgers split by side: %(client_alloc)d client lines, "
           "%(server_alloc)d server lines; %(restated)d restated ledger lines dropped), "
           "%(hashes)d name hashes, %(name_tables)d server-only name tables" % stats)
+    if stats["scripts"]:
+        print("  scripts: index %d from %s/%s" % (SCRIPTS_INDEX, stats["scripts"], SCRIPTS_PACK))
+    else:
+        print("  scripts: none compiled (no %s in the scripts directory): the server "
+              "output packs no scripts" % SCRIPTS_PACK)
     return 0
 
 

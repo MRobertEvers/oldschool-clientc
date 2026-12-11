@@ -5475,6 +5475,14 @@ test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c
 		serverscript/test/ss_wide_ids_test.c -lm
 	./$(OBJ_DIR)/ss_wide_ids_test $(OBJ_DIR)/ss_wide_ids_scratch
 
+# sscompile's scripts-as-blobs writer (ssc_build.h, SSC_BlobsWrite): what the
+# server's packer packs into the server cache's scripts index. Under $TMPDIR.
+.PHONY: test-ssc-blobs
+test-ssc-blobs: $(OBJ_DIR) $(SSC_SRCS) serverscript/ssc_build.c serverscript/test/ssc_blobs_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_blobs_test $(TORIMEM_SRCS) $(SSC_SRCS) \
+		serverscript/ssc_build.c serverscript/test/ssc_blobs_test.c -lm
+	./$(OBJ_DIR)/ssc_blobs_test
+
 # CS1 VM core is engine-agnostic, so the suite links only the VM sources.
 test-cs1vm: $(OBJ_DIR) cs1vm/cs1vm.c cs1vm/cs1vm_script.c cs1vm/test/cs1vm_test.c
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/cs1vm -o $(OBJ_DIR)/cs1vm_test \
@@ -10655,6 +10663,7 @@ test-sailing-server: torirsserver
 #   ./src/<objdir>/torirspack build <pack_revconfig> --client-out D1 --server-out D2
 #   ./src/<objdir>/torirspack stamp-check D1 D2
 #   ./src/<objdir>/torirspack compare-server <server pack> D2 --content <tree>
+#   ./src/<objdir>/torirspack compare-scripts <sscompile output> D2
 TORIRSPACK_TOOLS = $(abspath $(OBJ_DIR))/torirspack_tools
 TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src \
 	-I$(RSCACHE_DIR) -I$(RSCACHE_DIR)/tools/common -I$(RSCACHE_DIR)/tools/cachepack \

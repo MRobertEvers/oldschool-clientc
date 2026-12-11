@@ -584,6 +584,7 @@ cp_names_free(struct CP_Names* names)
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
     {
         lc_pack_free(&names->packs[i]);
+        lc_pack_free(&names->alloc[i]);
         lc_pack_free(&names->lane[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )

@@ -17,8 +17,9 @@
  *   torirspack server <pack_revconfig> --out DIR [--client DIR] [--rev NAME]
  *                     [--base DIR] [--state FILE]
  *       The server output (torirspack_server.h): config records in two
- *       sections, the client-id lists, the server-only name tables and the
- *       stamp, through RSCache_PackBuild. The stamp's master CRC is that of
+ *       sections, the client-id lists, the registers, the server-only name
+ *       tables, the scripts (when the layout's `[sources] scripts` names
+ *       sscompile's output) and the stamp, through RSCache_PackBuild. The stamp's master CRC is that of
  *       the client cache `--client` names; without one it is 0 and matches
  *       no client cache.
  *
@@ -38,6 +39,12 @@
  *       The phase 5 gate: every record, `[default]`, client-id set and name
  *       table of today's server pack (cachepack pack --server-only) against
  *       the server cache (torirspack_compare.c). Exit 0 when nothing differs.
+ *       The new side is read with the registers the cache carries (`fields`).
+ *
+ *   torirspack compare-scripts <sscompile output dir> <server cache dir>
+ *       The scripts gate: script.dat / script.idx / script.dbg against the
+ *       server cache's scripts index and `scripts` group. Exit 0 when nothing
+ *       differs.
  */
 #include "torirspack_compare.h"
 #include "torirspack_policy.h"
@@ -73,7 +80,8 @@ usage(void)
             "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
             "                         [--base DIR] [--rev NAME] [--state FILE]\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
-            "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n");
+            "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
+            "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n");
 }
 
 static void
@@ -283,7 +291,9 @@ write_server(
     if( !make_dir(out_dir) )
         return 0;
     server = TorirsPack_ServerNew(&s->config, output);
-    ok = TorirsPack_ServerCollect(server, ctx);
+    ok = !s->carried.sources.scripts[0] ||
+         TorirsPack_ServerScripts(server, s->carried.sources.scripts);
+    ok = ok && TorirsPack_ServerCollect(server, ctx);
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
     if( ok )
@@ -390,6 +400,15 @@ main(
             return 2;
         }
         return TorirsPack_CompareServer(argv[2], argv[3], argv[5], stdout) ? 0 : 1;
+    }
+    if( strcmp(command, "compare-scripts") == 0 )
+    {
+        if( argc != 4 )
+        {
+            usage();
+            return 2;
+        }
+        return TorirsPack_CompareScripts(argv[2], argv[3], stdout) ? 0 : 1;
     }
     for( int i = 3; i < argc; i++ )
     {

@@ -202,6 +202,21 @@ cp_rev_close(struct CP_Ctx* ctx)
     ctx->cache_open = false;
     cp_walk_free(&ctx->walk);
     cp_names_free(&ctx->names);
+    /* What the open loaded beside the names: the `^constants`, the param
+     * types, the entry kinds of the walk, and the registers read on first use. */
+    for( int i = 0; i < ctx->constants_count; i++ )
+        free(ctx->constants[i].name);
+    free(ctx->constants);
+    ctx->constants = NULL;
+    ctx->constants_count = 0;
+    ctx->constants_capacity = 0;
+    ctx->constants_loaded = 0;
+    free(ctx->param_types);
+    ctx->param_types = NULL;
+    ctx->param_types_count = 0;
+    RSCache_EntryKindsFree(ctx->entry_kinds);
+    ctx->entry_kinds = NULL;
+    cp_ctx_fields_free(ctx);
     g_rv.open = 0;
 }
 

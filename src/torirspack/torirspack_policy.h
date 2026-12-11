@@ -86,6 +86,11 @@ struct TorirsPack_Sources
     char roots[TORIRSPACK_ROOTS_MAX][512];
     int lane_count;
     char lanes[TORIRSPACK_LANES_MAX][128];
+    /** `scripts = <dir>`: sscompile's output directory, whose blobs
+     *  (`blobs/<id>`, `scripts.info`, `script.dbg`) the server output's scripts
+     *  index is packed from, and whose `scripts.pack` is that index's pack
+     *  file. Empty when the layout packs no scripts. */
+    char scripts[1024];
 };
 
 /* `[pack] renames = <file>`, else `<content>/port/renames.compack` when

@@ -30,10 +30,19 @@
  *                payload             by the field's register wire, below
  *       then:    u32 0
  *
- *   A record that states no server field ends after the client section's 0.
- *   Fields are written ascending by opcode, each at most once; only the fields
- *   the record states (rscache_band.h's presence rule: a field is stated or it
- *   is absent, never inferred from its value).
+ *   <trailer>          u32 client_length: the client section's size, its 0
+ *                      included (1 for the empty section).
+ *
+ * So a record splits with no decoder: client = [0, client_length), server
+ * section = [client_length, size - 4), absent when the two are equal. Every
+ * record file has the trailer, `[default]` included; the smallest record is
+ * five bytes (`0`, then `00 00 00 01`). The client section's last byte is
+ * always 0; a reader may check it, and nothing else in the client section is
+ * the server's to read.
+ *
+ * Fields are written ascending by opcode, each at most once; only the fields
+ * the record states (rscache_band.h's presence rule: a field is stated or it
+ * is absent, never inferred from its value).
  *
  * ## The server section's payloads
  *
@@ -50,16 +59,10 @@
  *                     in `type =` order: an element whose type is `string` is
  *                     bytes then a 0, every other element an s32.
  *
- * A reader finds a field by its opcode in the register it boots with and
- * reads the payload by that field's wire kind; an opcode the register does
- * not declare makes the record unreadable (its payload length is unknown).
- *
- * ## Where the client section ends
- *
- * The client section is self-terminating only to the type's client decoder:
- * its last byte is opcode 0, but a payload may hold a 0 byte, so the server
- * section starts where the client decoder stopped reading. A reader decodes
- * the client section with that decoder and must take its consumed length.
+ * A reader finds a field by its opcode in the register (the cache's own,
+ * group `fields` below) and reads the payload by that field's wire kind; an
+ * opcode the register does not declare makes the record unreadable (its
+ * payload length is unknown).
  *
  * ## The server-only index
  *
@@ -73,13 +76,43 @@
  *                table a client output lists (the records the client cache
  *                also holds: the bound of the client's arrays). Replaces
  *                today's group 193.
+ *   fields       one file per config type of index 2 that has a register,
+ *                file id = the type's group id: `fields/<type>.ini`'s bytes,
+ *                exactly the file the build read. RSCache_RegisterParse of
+ *                those bytes is the register every band of the type was made
+ *                with (the build checks each band against it), so a reader
+ *                needs nothing beside the cache to read a server section.
  *   <ns> @ ...   a server-only name table (stat, category): a type of names
  *                with no record body; one file per name, file id = its id,
  *                the name's bytes (no terminator). Replaces today's groups
  *                128 + n.
  *
+ *   scripts      when the layout packs scripts: file 0 is scripts.info's 8
+ *                bytes, script.dat's own header (`i32 entry_count`, the ids
+ *                the scripts index spans, empty slots of retired scripts
+ *                included; `i32 compiler_version`, SSVM_COMPILER_VERSION:
+ *                128, or 27 for a LostCity-era pack); file 1, present only
+ *                when the compile wrote one, is script.dbg's text (the
+ *                debugger's local names, `torirs-script-dbg 1`); file 2 is
+ *                `u32 index`, the scripts index's number (below), so a
+ *                reader needs no layout to find it.
+ *
  * The index stores name hashes (the reference table's identifiers), so a
- * reader finds `stamp`, `client_ids` and a table by name, not by number.
+ * reader finds `stamp`, `client_ids`, `fields`, `scripts` and a table by
+ * name, not by number.
+ *
+ * ## The scripts index
+ *
+ * The index whose pack file is `<[sources] scripts>/scripts.pack`, which
+ * sscompile writes (33 on osrs243; tools/pack_revconfig_init.py adds the line
+ * when the tree has compiled scripts): one group per script, group id = the
+ * script id the compiler gave it (bytecode calls scripts by id), group name =
+ * the script's name (`[opnpc1,hans]`; the index stores its hash), one file,
+ * id 0: the script's body exactly as it sits in script.dat
+ * (SSVM_ScriptEncode's bytes, which begin with the name). An id with no
+ * script (a retired one) has no group. Together with `scripts` file 0 this is
+ * everything script.dat and script.idx hold: script.idx's sizes are the
+ * groups' file sizes, and the absent ids are its zeros.
  */
 
 #include "torirspack_policy.h"
@@ -100,6 +133,19 @@ struct CP_Ctx;
 
 #define TORIRSPACK_GROUP_STAMP "stamp"
 #define TORIRSPACK_GROUP_CLIENT_IDS "client_ids"
+#define TORIRSPACK_GROUP_FIELDS "fields"
+#define TORIRSPACK_GROUP_SCRIPTS "scripts"
+
+/* sscompile's blobs (src/serverscript/ssc_build.h, SSC_BlobsWrite): the names
+ * are the same there. */
+#define TORIRSPACK_SCRIPTS_BLOBS "blobs"
+#define TORIRSPACK_SCRIPTS_PACK "scripts.pack"
+#define TORIRSPACK_SCRIPTS_INFO "scripts.info"
+#define TORIRSPACK_SCRIPTS_INFO_SIZE 8
+/** The `scripts` group's files. */
+#define TORIRSPACK_SCRIPTS_FILE_INFO 0u
+#define TORIRSPACK_SCRIPTS_FILE_DBG 1u
+#define TORIRSPACK_SCRIPTS_FILE_INDEX 2u
 /** Beside the client cache's files. */
 #define TORIRSPACK_STAMP_FILE "pack.stamp"
 
@@ -144,10 +190,14 @@ TorirsPack_BandRecordDiff(
     const struct RSCache_BandRecord* a,
     const struct RSCache_BandRecord* b);
 
+/** The bytes after a record's two sections: `u32 client_length`. */
+#define TORIRSPACK_RECORD_TRAILER 4u
+
 /**
- * One record file: `client` (NULL for the empty section) then `section`
- * (`section_size` 0 for none). A client section must end with its 0
- * (asserted). Returns an allocation of `*out_size` bytes.
+ * One record file: `client` (NULL for the empty section), then `section`
+ * (`section_size` 0 for none), then the trailer, `u32 client_length` (the
+ * client section's size, its 0 included). A client section must end with its
+ * 0 (asserted). Returns an allocation of `*out_size` bytes.
  */
 uint8_t*
 TorirsPack_RecordJoin(
@@ -156,6 +206,20 @@ TorirsPack_RecordJoin(
     const uint8_t* section,
     uint32_t section_size,
     uint32_t* out_size);
+
+/**
+ * Split a record file by its trailer, with no decoder: the client section is
+ * `[0, *out_client_size)`, the server section the `*out_section_size` bytes
+ * after it (0: none). 1, or 0 when the file is shorter than an empty record,
+ * or the trailer names a length past the sections or one whose last byte is
+ * not 0.
+ */
+int
+TorirsPack_RecordSplit(
+    const uint8_t* data,
+    uint32_t size,
+    uint32_t* out_client_size,
+    uint32_t* out_section_size);
 
 /* ---- id lists ------------------------------------------------------------ */
 
@@ -277,6 +341,36 @@ TorirsPack_ServerDeclare(
     struct TorirsPack_Server* server,
     const char* type);
 
+/** 1 when two registers say the same (where each was read from aside). */
+int
+TorirsPack_RegisterSame(
+    const struct RSCache_Register* a,
+    const struct RSCache_Register* b);
+
+/**
+ * `type`'s register, as text (`fields/<type>.ini`'s bytes): stored in the
+ * `fields` group, and every band AddBand is handed for the type must have been
+ * made with the register it parses to. At most once per type (asserted).
+ * TorirsPack_ServerCollect reads it from the tree. 1, or 0 when the text is not
+ * a usable register.
+ */
+int
+TorirsPack_ServerAddRegister(
+    struct TorirsPack_Server* server,
+    const char* type,
+    const char* text,
+    uint32_t size);
+
+/**
+ * Pack the scripts sscompile wrote into `dir` (`[sources] scripts`): reads
+ * scripts.info and script.dbg now; the blobs as the build writes them. 1, or 0
+ * with a message when scripts.info is missing or malformed. At most once.
+ */
+int
+TorirsPack_ServerScripts(
+    struct TorirsPack_Server* server,
+    const char* dir);
+
 /** A record's client-format body. 1, or 0 when it does not end with its 0. */
 int
 TorirsPack_ServerAddBody(
@@ -287,7 +381,8 @@ TorirsPack_ServerAddBody(
     const uint8_t* data,
     uint32_t size);
 
-/** A record's band (`id` >= 0) or the type's `[default]` (`id` -1). 1. */
+/** A record's band (`id` >= 0) or the type's `[default]` (`id` -1). 1, or 0
+ *  when `reg` is not the type's register (TorirsPack_ServerAddRegister). */
 int
 TorirsPack_ServerAddBand(
     struct TorirsPack_Server* server,
