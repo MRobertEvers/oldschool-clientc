@@ -82,3 +82,22 @@ RSCache_ProfileDat2Rs643(void)
 
     return cache;
 }
+
+/*
+ * `cache.void634` booted as revision 643 (manifests/manifest_rs634void.ini:
+ * game=rs2 epoch=dat2 revision=643 quirks=void_rs634_no_xteas). The 643
+ * revision with the Void repack's plaintext map locs: every slot is 643's (the
+ * quirk only says there are no map keys to want), so the table is rs643's with
+ * the quirk stated.
+ */
+struct RSCache
+RSCache_ProfileDat2Rs643Void(void)
+{
+    struct RSCache cache = RSCache_ProfileDat2Rs643();
+
+    cache.quirks |= RSCACHE_QUIRK_VOID_RS634_NO_XTEAS;
+
+    cache.rev = &RSCACHE_REV_RS643_VOID;
+
+    return cache;
+}

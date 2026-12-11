@@ -29,7 +29,9 @@
 #define RSCACHE_LOC_SLOTS_LC245_2 { .loc = &loc_jag_v1 }
 #define RSCACHE_LOC_SLOTS_LC254 { .loc = &loc_jag_v1 }
 #define RSCACHE_LOC_SLOTS_LC289 { .loc = &loc_jag_v1 }
+#define RSCACHE_LOC_SLOTS_RS377 { .loc = &loc_jag_v1 }
 #define RSCACHE_LOC_SLOTS_OSRS184_KRONOS { .loc = &loc_osrs_kronos_v1 }
+#define RSCACHE_LOC_SLOTS_OSRS184 { .loc = &loc_osrs_v1 }
 #define RSCACHE_LOC_SLOTS_OSRS230 { .loc = &loc_osrs_v2 }
 #define RSCACHE_LOC_SLOTS_OSRS231 { .loc = &loc_osrs_v2 }
 #define RSCACHE_LOC_SLOTS_OSRS232 { .loc = &loc_osrs_v2 }
@@ -48,6 +50,7 @@
 #define RSCACHE_LOC_SLOTS_RS634 { .loc = &loc_rs2_v2 }
 #define RSCACHE_LOC_SLOTS_RS634_VOID { .loc = &loc_rs2_v2 }
 #define RSCACHE_LOC_SLOTS_RS643 { .loc = &loc_rs2_v2 }
+#define RSCACHE_LOC_SLOTS_RS643_VOID { .loc = &loc_rs2_v2 }
 #define RSCACHE_LOC_SLOTS_RS727 { .loc = &loc_rs2_v3 }
 
 #endif

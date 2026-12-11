@@ -23,7 +23,9 @@
 #define RSCACHE_NPC_SLOTS_LC245_2 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
 #define RSCACHE_NPC_SLOTS_LC254 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
 #define RSCACHE_NPC_SLOTS_LC289 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_RS377 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
 #define RSCACHE_NPC_SLOTS_OSRS184_KRONOS { .npc = &npc_osrs_v1, .npc_jag = NULL }
+#define RSCACHE_NPC_SLOTS_OSRS184 { .npc = &npc_osrs_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS230 { .npc = &npc_osrs_v2, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS231 { .npc = &npc_osrs_v3, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS232 { .npc = &npc_osrs_v3, .npc_jag = NULL }
@@ -42,6 +44,7 @@
 #define RSCACHE_NPC_SLOTS_RS634 { .npc = &npc_rs2_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS634_VOID { .npc = &npc_rs2_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS643 { .npc = &npc_rs2_v1, .npc_jag = NULL }
+#define RSCACHE_NPC_SLOTS_RS643_VOID { .npc = &npc_rs2_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS727 { .npc = &npc_rs2_v2, .npc_jag = NULL }
 
 #endif

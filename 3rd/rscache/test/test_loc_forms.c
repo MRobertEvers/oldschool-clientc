@@ -1708,6 +1708,7 @@ test_slots(void)
         "osrs232", "osrs233", "osrs234", "osrs235", "osrs236", "osrs237", "osrs238", "osrs239",
         "osrs241", "osrs242", "osrs243", "530",     "rs530",   "558",     "rs558",   "634",
         "rs634",   "void634", "643",     "rs643",   "727",     "rs727",
+        "rs377",   "osrs184_kronos",     "rs643_void",
     };
     bool covered[64] = { false };
     assert(rscache_revs_count <= 64);

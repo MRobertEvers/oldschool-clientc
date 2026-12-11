@@ -94,6 +94,16 @@ const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_EXT_V2 = {
     .author = &RSCACHE_MODEL_FORM_EXT_V2,
 };
 
+/* rs377 (rs2 dat1, cache.rs377): what the pre-table derivation gave a 377
+ * profile -- sniff every stamp with the OB2 retry, author OB2. Not
+ * RSCACHE_MODEL_SET_DAT1: no census of cache.rs377 has shown that it carries
+ * no stamped file, so its decode keeps the sniff until one does. */
+const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT1_SNIFF = {
+    .name = "rs2_dat1_sniff",
+    MODEL_SET_SNIFF_ALL_STAMPS,
+    .author = &RSCACHE_MODEL_FORM_OB2_V1,
+};
+
 /* LEGACY BRIDGE -- see model_forms.h. Delete with the NULL-rev tolerance. */
 const struct RSCache_ModelSet RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL = {
     .name = "legacy_sniff_all",

@@ -2262,12 +2262,12 @@ test_slots(void)
         RSCACHE_CHECK(RSCache_MusicSlotsHasSamples(music));
     }
     printf("   %d dat1 revisions without music, %d dat2 revisions on the v1 forms\n", dat1, dat2);
-    RSCACHE_CHECK_EQ(dat1, 4);
-    RSCACHE_CHECK_EQ(dat2, rscache_revs_count - 4);
+    RSCACHE_CHECK_EQ(dat1, 5);
+    RSCACHE_CHECK_EQ(dat2, rscache_revs_count - 5);
 
-    /* The four dat1 tables by name, so a reordered registry cannot hide one. */
+    /* The five dat1 tables by name, so a reordered registry cannot hide one. */
     {
-        static const char* dat1_names[] = { "lc225", "lc245_2", "lc254", "lc289" };
+        static const char* dat1_names[] = { "lc225", "lc245_2", "lc254", "lc289", "rs377" };
         for( size_t i = 0; i < sizeof(dat1_names) / sizeof(dat1_names[0]); i++ )
         {
             const struct RSCache_Rev* rev = RSCache_RevByName(dat1_names[i]);

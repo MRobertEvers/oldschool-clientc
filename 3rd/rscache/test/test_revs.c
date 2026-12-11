@@ -21,6 +21,8 @@ static const struct table_case TABLES[] = {
     { "lc245_2", RSCache_ProfileDat1Lc245_2, &RSCACHE_REV_LC245_2 },
     { "lc254", RSCache_ProfileDat1Lc254, &RSCACHE_REV_LC254 },
     { "lc289", RSCache_ProfileDat1Lc289, &RSCACHE_REV_LC289 },
+    { "rs377", RSCache_ProfileDat1Rs377, &RSCACHE_REV_RS377 },
+    { "osrs184", RSCache_ProfileDat2Osrs184, &RSCACHE_REV_OSRS184 },
     { "osrs184_kronos", RSCache_ProfileDat2Osrs184Kronos, &RSCACHE_REV_OSRS184_KRONOS },
     { "osrs230", RSCache_ProfileDat2Osrs230, &RSCACHE_REV_OSRS230 },
     { "osrs231", RSCache_ProfileDat2Osrs231, &RSCACHE_REV_OSRS231 },
@@ -40,6 +42,7 @@ static const struct table_case TABLES[] = {
     { "rs634", RSCache_ProfileDat2Rs634, &RSCACHE_REV_RS634 },
     { "rs634_void", RSCache_ProfileDat2Void634, &RSCACHE_REV_RS634_VOID },
     { "rs643", RSCache_ProfileDat2Rs643, &RSCACHE_REV_RS643 },
+    { "rs643_void", RSCache_ProfileDat2Rs643Void, &RSCACHE_REV_RS643_VOID },
     { "rs727", RSCache_ProfileDat2Rs727, &RSCACHE_REV_RS727 },
 };
 
@@ -84,7 +87,7 @@ test_by_name(void)
         const struct RSCache_Rev* table;
     } aliases[] = {
         { "kronos", &RSCACHE_REV_OSRS184_KRONOS },
-        { "osrs184", &RSCACHE_REV_OSRS184_KRONOS },
+        { "osrs184", &RSCACHE_REV_OSRS184 },
         { "530", &RSCACHE_REV_RS530 },
         { "558", &RSCACHE_REV_RS558 },
         { "634", &RSCACHE_REV_RS634 },
@@ -97,10 +100,11 @@ test_by_name(void)
 
     /* Every name ProfileByName accepts has a table, and it is the profile's. */
     static const char* const profile_names[] = {
-        "lc225", "lc254", "lc245_2", "lc289", "osrs184", "kronos", "osrs230",
-        "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236", "osrs237",
-        "osrs238", "osrs239", "osrs241", "osrs242", "osrs243", "530", "rs530",
-        "558", "rs558", "634", "rs634", "void634", "643", "rs643", "727", "rs727",
+        "lc225", "lc254", "lc245_2", "lc289", "rs377", "osrs184", "osrs184_kronos",
+        "kronos", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235",
+        "osrs236", "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+        "530", "rs530", "558", "rs558", "634", "rs634", "void634", "643", "rs643",
+        "rs643_void", "727", "rs727",
     };
     for( size_t i = 0; i < sizeof(profile_names) / sizeof(profile_names[0]); i++ )
     {
@@ -130,7 +134,9 @@ test_by_identity(void)
 
     /* Quirk builds are not what a bare identity means. */
     RSCACHE_CHECK(
-        RSCache_RevFor(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184) == NULL);
+        RSCache_RevFor(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184) == &RSCACHE_REV_OSRS184);
+    RSCACHE_CHECK(
+        RSCache_RevFor(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643) == &RSCACHE_REV_RS643);
     RSCACHE_CHECK(
         RSCache_RevFor(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 634) == &RSCACHE_REV_RS634);
 
@@ -169,17 +175,123 @@ test_profiles_point_at_tables(void)
     struct RSCache zero = RSCache_ProfileZero();
     RSCACHE_CHECK(zero.rev == NULL);
 
-    /* Unlisted identities: NULL, not refused (yet). */
-    struct RSCache stock184 = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK(stock184.rev == NULL);
-    RSCACHE_CHECK_EQ(stock184.revision, 184);
+    /* Unlisted identities: NULL -- a profile that cannot decode. */
     struct RSCache unlisted = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 240, RSCACHE_QUIRK_NONE);
     RSCACHE_CHECK(unlisted.rev == NULL);
     struct RSCache unknown = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, RSCACHE_REVISION_UNKNOWN, RSCACHE_QUIRK_NONE);
     RSCACHE_CHECK(unknown.rev == NULL);
+}
+
+/*
+ * The tables added for identities that were in use without one (stock osrs184,
+ * rs377, rs643_void): every slot is what the pre-table derivation gave that
+ * identity. Pinned here by value; while the per-area bridges existed this also
+ * compared each against the bridge's answer for the same identity with `rev`
+ * cleared.
+ */
+struct new_table_pin
+{
+    const struct RSCache_Rev* table;
+    int game;
+    int epoch;
+    int revision;
+    uint32_t quirks;
+    const struct RSCache_OpForm* obj;
+    const struct RSCache_OpForm* obj_encode;
+    const struct RSCache_OpForm* obj_jag;
+    const struct RSCache_OpForm* npc;
+    const struct RSCache_OpForm* npc_jag;
+    const struct RSCache_OpForm* loc;
+    const struct RSCache_OpForm* seq;
+    const struct RSCache_OpForm* seq_jag;
+    const struct RSCache_OpForm* bas;
+    const struct RSCache_SynthForm* synth;
+    const struct RSCache_SynthPack* pack;
+    const struct RSCache_SynthMixer* mixer;
+    const struct RSCache_ModelSet* models;
+    bool music;
+};
+
+static void
+test_new_tables_pin_old_derivation(void)
+{
+    RSCACHE_TEST_GROUP("osrs184 / rs377 / rs643_void state the old derivation");
+
+    const struct new_table_pin pins[] = {
+        { &RSCACHE_REV_OSRS184, RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184,
+          RSCACHE_QUIRK_NONE, &obj_osrs_v1, &obj_osrs_v1, NULL, &npc_osrs_v1, NULL,
+          &loc_osrs_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true },
+        { &RSCACHE_REV_RS377, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 377, RSCACHE_QUIRK_NONE,
+          &obj_osrs_v1, &obj_osrs_v1, &obj_jag_v1, &npc_rs2_v1, &npc_jag_v1, &loc_jag_v1,
+          &seq_osrs_v3, &seq_jag_v1, &bas_rs2_v1, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_BANK_V1,
+          &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false },
+        { &RSCACHE_REV_RS643_VOID, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643,
+          RSCACHE_QUIRK_VOID_RS634_NO_XTEAS, &obj_rs2_v2, &obj_osrs_v1, NULL, &npc_rs2_v1,
+          NULL, &loc_rs2_v2, &seq_rs2_v2, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT2, true },
+    };
+
+    for( size_t i = 0; i < sizeof(pins) / sizeof(pins[0]); i++ )
+    {
+        const struct new_table_pin* p = &pins[i];
+        const struct RSCache_Rev* t = p->table;
+        printf("   %s\n", t->name);
+
+        RSCACHE_CHECK_EQ(t->game, p->game);
+        RSCACHE_CHECK_EQ(t->epoch, p->epoch);
+        RSCACHE_CHECK_EQ(t->revision, p->revision);
+        RSCACHE_CHECK_EQ(t->quirks, p->quirks);
+
+        RSCACHE_CHECK(t->obj.obj == p->obj);
+        RSCACHE_CHECK(t->obj.obj_encode == p->obj_encode);
+        RSCACHE_CHECK(t->obj.obj_jag == p->obj_jag);
+        RSCACHE_CHECK(t->npc.npc == p->npc);
+        RSCACHE_CHECK(t->npc.npc_jag == p->npc_jag);
+        RSCACHE_CHECK(t->loc.loc == p->loc);
+        RSCACHE_CHECK(t->seq.seq == p->seq);
+        RSCACHE_CHECK(t->seq.seq_jag == p->seq_jag);
+        RSCACHE_CHECK(t->seq.bas == p->bas);
+        RSCACHE_CHECK(t->sound.synth == p->synth);
+        RSCACHE_CHECK(t->sound.pack == p->pack);
+        RSCACHE_CHECK(t->sound.mixer == p->mixer);
+        RSCACHE_CHECK(t->model.models == p->models);
+        RSCACHE_CHECK((t->music.track.form != NULL) == p->music);
+        RSCACHE_CHECK((t->music.patch != NULL) == p->music);
+
+        /* The identity, stated in full, reaches the table. */
+        struct RSCache profile =
+            RSCache_ProfileForIdentity(p->game, p->epoch, p->revision, p->quirks);
+        RSCACHE_CHECK(profile.rev == t);
+        if( profile.rev != t )
+            continue;
+
+        /* BRIDGE-COMPARE: the same identity with no table. */
+        struct RSCache bare = profile;
+        bare.rev = NULL;
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&profile), RSCache_Dat2ConfigObjFlags(&bare));
+        RSCACHE_CHECK_EQ(
+            RSCache_Dat2ConfigObjCodecVersion(&profile), RSCache_Dat2ConfigObjCodecVersion(&bare));
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&profile), RSCache_Dat2ConfigNpcFlags(&bare));
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&profile), RSCache_Dat2ConfigLocFlags(&bare));
+        RSCACHE_CHECK_EQ(
+            RSCache_Dat2ConfigSequenceCodecVersion(&profile),
+            RSCache_Dat2ConfigSequenceCodecVersion(&bare));
+        RSCACHE_CHECK_EQ(
+            RSCache_Dat2ConfigBasCodecVersion(&profile), RSCache_Dat2ConfigBasCodecVersion(&bare));
+        const struct RSCache_SoundSlots* sound = RSCache_SoundSlotsFor(&bare);
+        RSCACHE_CHECK(sound->synth == t->sound.synth);
+        RSCACHE_CHECK(sound->pack == t->sound.pack);
+        RSCACHE_CHECK(sound->mixer == t->sound.mixer);
+        const struct RSCache_ModelSet* bridge_models = RSCache_ModelSetFor(&bare);
+        for( int stamp = 0; stamp < RSCACHE_MODEL_STAMP_COUNT; stamp++ )
+            RSCACHE_CHECK(bridge_models->by_stamp[stamp] == t->model.models->by_stamp[stamp]);
+        RSCACHE_CHECK(bridge_models->fallback == t->model.models->fallback);
+        RSCACHE_CHECK(RSCache_ModelAuthorForm(&bare) == t->model.models->author);
+        RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(&bare), RSCache_ModelCodecVersion(&profile));
+    }
 }
 
 int
@@ -190,5 +302,6 @@ main(void)
     test_by_name();
     test_by_identity();
     test_profiles_point_at_tables();
+    test_new_tables_pin_old_derivation();
     return rscache_test_report("revs");
 }

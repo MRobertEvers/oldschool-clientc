@@ -110,6 +110,7 @@ extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT2;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_OB2;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_EXT_V1;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_EXT_V2;
+extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT1_SNIFF;
 
 /*
  * LEGACY BRIDGE -- delete with the NULL-rev tolerance.
