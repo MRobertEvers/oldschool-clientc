@@ -407,12 +407,78 @@ To use it:
    - **Pause Zone…**, **Resume Zone…** and **Pause Instance…** take `x z
      [level]` or a player's name.
    - **Pause World** halts every zone. The pause toolbar button does the same.
-   - **Run Trigger…** starts a script, optionally as a player and with an npc
-     slot, stopped on its first line or run to a breakpoint
+   - **Run Trigger…** starts a script by name, optionally as a player and
+     with an npc slot, stopped on its first line or run to a breakpoint
      (`torirs/runTrigger` with `stopOnEntry`).
+   - **Debug This Script…** and **Run This Script…** do what the links in
+     §7.1 do, for the script the cursor is in.
 
    A pause is a thread too. Its *Entities* scope lists the players and npcs
    inside, with each one's in-flight trigger.
+5. Or click **Run** or **Debug** above a script's header (§7.1).
+
+### 7.1 Run | Debug above each script
+
+Every `[trigger,subject]` header in a `.rs2` file carries two links, the way
+a test runner puts them above a test:
+
+- **Run** starts the script with nothing able to stop it: breakpoints, steps
+  and halt on error all pass it by (`noStop`, `SSVM_DebugState.run_only`). An
+  error aborts it as it would in the world.
+- **Debug** starts it under the debugger, stopped on its first line
+  (`runescript.debug.stopOnEntry`; off, it runs to the first breakpoint).
+
+Either attaches first if no `torirs` session is open (the workspace's first
+`torirs` launch configuration, else 127.0.0.1:43600). It then asks for what
+the trigger needs, from pickers that `torirs/candidates` fills with what is
+in the world now, nearest first, already filtered by the header's subject:
+
+| trigger | asks for |
+| --- | --- |
+| `opnpcN`, `apnpcN`, `opnpct` | the player who clicks, then a matching npc |
+| `oplocN`, `aplocN` | the player, then a matching loc within 24 tiles |
+| `opobjN`, `apobjN` | the player, then a matching ground item |
+| `opplayerN`, `applayerN` | the player, then the other player |
+| `...u` (use-on) | the same, then the backpack item used (`last_useitem`) |
+| `opheldN`, `opheldu`, `inv_buttonN` | the player, then the backpack item |
+| `ai_opnpcN`, `ai_queueN`, `ai_spawn`, other `ai_` | a matching npc |
+| `ai_oplocN`, `ai_opobjN` | the npc, then a loc or ground item around it |
+| `ai_opplayerN` | the npc, then the player |
+| `proc`, `label`, `debugproc` | optional player and npc, then each argument |
+| `queue`, `timer`, `softtimer` | the player, then each argument |
+| anything else | the player |
+
+A picker with one row is not shown: one player logged in and one Hans in the
+world means Debug on `[opnpc1,hans]` is a single click. Each argument is an
+input box titled with its type and name. Its value is a number, `true` or
+`false`, a coord as `x z [level]` or `0_50_50_22_18`, or a config symbol for
+the typed kinds (`npc`, `obj`, `loc`, `seq`, `inv`, `stat`, `enum`, ...).
+The server parses it and refuses a bad one with the reason. The choices and
+values are remembered per script: the last pick sits on top of its picker,
+and the last values fill the boxes.
+
+A run as a player does what that player's click would. It closes their
+open dialogue first, which ends a script parked on its continue. If the
+player is in a `p_delay`, the server refuses with the ticks left, and the
+extension waits them out and tries again (a click is latched the same way).
+A player whose waiting script the debugger holds is refused. A script that
+suspends while another already waits on the same player or npc is reported
+as *dropped*, naming the other.
+
+The two requests behind it:
+
+- `torirs/candidates` takes `kind` (`player`, `npc`, `loc`, `obj`, `held`),
+  `subject` (`_` any, `_category`, or a type symbol), and `near` (a
+  player's name) or `x`/`z`/`level`, with `limit` and `radius`. It answers
+  `items[]`, each with a `label`, a `detail` (symbol, tile, distance) and
+  what to send back. That is `player`, `npc` (slot, plus `at` {x, z,
+  level}), `obj` (ground slot, with `count`), `held` (backpack slot) or
+  `loc` {x, z, level, id}.
+- `torirs/runTrigger` takes `script`, `player`, `player2`, `npc`, `loc`,
+  `obj`, `held` (last_slot/last_item), `useHeld`
+  (last_useslot/last_useitem), `args` [{type, value}], and `stopOnEntry`
+  or `noStop`. It answers `outcome`: `finished`, `waiting`, `held`,
+  `aborted` or `dropped` (with `why`).
 
 Debugger-caused changes (a teleport, a varp) reach clients at the next tick's
 flush, which with the debugger attached is at most one tick later.
@@ -431,11 +497,13 @@ Built:
   `exceptionInfo`, `threads`, `stackTrace`, `scopes`, `variables`,
   `setVariable`, `evaluate`, `continue`, `next`, `stepIn`, `stepOut`,
   `pause`, `disconnect`, and `torirs/pauseZone`, `torirs/resumeZone`,
-  `torirs/pauseInstance`, `torirs/pauseWorld`, `torirs/runTrigger`;
+  `torirs/pauseInstance`, `torirs/pauseWorld`, `torirs/runTrigger`,
+  `torirs/candidates`;
 - local names (`script.dbg`, §3.3);
 - every gate in §4.2, the clock freeze, and waiting hits;
 - the game's Debug- rows (§6);
-- the VS Code `torirs` debug type and its commands (§7);
+- the VS Code `torirs` debug type and its commands (§7), and the Run |
+  Debug links with their pickers (§7.1);
 - the listener on Windows (Winsock) as well as POSIX.
 
 Tests:
