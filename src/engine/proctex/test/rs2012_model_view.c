@@ -322,7 +322,7 @@ load_ob3(const char* path)
         return NULL;
     }
 
-    rs = RSCache_ModelNewDecode(bytes, (int)size);
+    rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL);
     free(bytes);
     if( !rs )
     {

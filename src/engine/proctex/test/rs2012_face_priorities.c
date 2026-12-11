@@ -1684,7 +1684,7 @@ stock_setup(
     {
         long size = 0;
         uint8_t* bytes = read_file(inputs[i].in_path, &size);
-        struct RSCache_Model* copy = bytes ? RSCache_ModelNewDecode(bytes, (int)size) : NULL;
+        struct RSCache_Model* copy = bytes ? RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL) : NULL;
         struct ToriRS_Model* mid = copy ? ToriRS_ModelFromRSCache(copy) : NULL;
 
         free(bytes);
@@ -2359,7 +2359,7 @@ main(int argc, char** argv)
             goto done;
         }
         inputs[i].model =
-            RSCache_ModelNewDecodeProvenance(bytes, (int)size, &inputs[i].provenance);
+            RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, &inputs[i].provenance);
         free(bytes);
         if( !inputs[i].model || !inputs[i].provenance )
         {
@@ -2416,7 +2416,7 @@ main(int argc, char** argv)
             {
                 struct RSCache_ModelProvenance* cp = NULL;
                 struct RSCache_Model* check =
-                    RSCache_ModelNewDecodeProvenance(encoded, (int)written, &cp);
+                    RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &cp);
                 bool ok = check && cp && check->face_count == m->face_count &&
                           check->face_priorities == NULL &&
                           check->model_priority == STRIP_PRIORITY;
@@ -2544,7 +2544,7 @@ main(int argc, char** argv)
             long size = 0;
             uint8_t* bytes = read_file(inputs[i].in_path, &size);
             struct RSCache_Model* copy =
-                bytes ? RSCache_ModelNewDecode(bytes, (int)size) : NULL;
+                bytes ? RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL) : NULL;
             struct ToriRS_Model* mid = copy ? ToriRS_ModelFromRSCache(copy) : NULL;
 
             free(bytes);
@@ -3707,7 +3707,7 @@ main(int argc, char** argv)
         {
             struct RSCache_ModelProvenance* cp = NULL;
             struct RSCache_Model* check =
-                RSCache_ModelNewDecodeProvenance(encoded, (int)written, &cp);
+                RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &cp);
             bool ok = check && cp && check->face_count == m->face_count &&
                       check->face_priorities &&
                       memcmp(check->face_priorities, m->face_priorities,

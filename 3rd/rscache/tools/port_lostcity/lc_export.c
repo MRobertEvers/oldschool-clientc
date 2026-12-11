@@ -498,7 +498,7 @@ lc_export_model(
      * Version-13+ models store vertices at 4x and owe the reference's
      * `scaleDown(2)`.
      *
-     * `RSCache_ModelNewDecode` deliberately does NOT apply it — the shift drops
+     * The model decoder deliberately does NOT apply it — the shift drops
      * two bits and rscache's validation bar is a byte-exact round-trip — so the
      * decoder records `format_version` and every consumer applies the shift
      * itself. The engine's own adaptor does exactly this

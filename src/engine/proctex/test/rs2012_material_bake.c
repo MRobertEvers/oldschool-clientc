@@ -684,8 +684,9 @@ load_model(
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(disk, table, source_id);
     if( !archive ) return NULL;
-    struct RSCache_Model* model = RSCache_ModelNewDecodeProvenance(
-        (uint8_t*)archive->data, archive->data_size, provenance);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfileProvenance(
+        RSCache_Dat2DiskProfile(disk), (const uint8_t*)archive->data, archive->data_size,
+        provenance);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -2509,8 +2510,8 @@ prepare_model_outputs(
             goto fail;
         }
         struct RSCache_ModelProvenance* check_provenance = NULL;
-        struct RSCache_Model* check = RSCache_ModelNewDecodeProvenance(
-            encoded, (int)written, &check_provenance);
+        struct RSCache_Model* check = RSCache_ModelSetDecode(
+            &RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &check_provenance);
         if( !check || !check_provenance || check->face_count != model->face_count ||
             check_provenance->format != RSCACHE_MODEL_FORMAT_OB3 ||
             (g_strip_priorities && (check->face_priorities || check->model_priority)) )

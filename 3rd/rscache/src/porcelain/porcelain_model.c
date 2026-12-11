@@ -3,6 +3,7 @@
 #include "../dat2disk.h"
 #include "../datatypes/model.h"
 
+#include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -20,14 +21,12 @@ RSCache_PorcelainModelNewFromCache(
         return NULL;
     }
 
-    /* The disk's profile picks the revision's model set. A disk never told
-     * its profile decodes through the legacy bridge (sniff every stamp). */
+    /* The disk's profile picks the revision's model set; a disk never told
+     * its identity cannot have resolved the models table above. */
     const struct RSCache* profile = RSCache_Dat2DiskProfile(cache);
-    if( profile )
-        model = RSCache_ModelNewDecodeProfile(
-            profile, (const uint8_t*)archive->data, archive->data_size);
-    else
-        model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    assert(profile);
+    model = RSCache_ModelNewDecodeProfile(
+        profile, (const uint8_t*)archive->data, archive->data_size);
 
     RSCache_Dat2DiskArchiveFree(archive);
 

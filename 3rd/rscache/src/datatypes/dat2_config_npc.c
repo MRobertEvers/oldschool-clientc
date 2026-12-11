@@ -106,107 +106,21 @@ npc_flags_for_form(const struct RSCache_OpForm* form)
     return 0u;
 }
 
-/**
- * The RS2 build at which npc model ids became varuint.
- *
- * From rsmv's `src/opcodes/npcs.jsonc`, which gates opcode 0x01 and 0x3C on
- * `buildnr >= 669`. Everything else that separates the two RS2 npc streams
- * moves at the same time, so one threshold selects the whole layout.
- */
-#define REV_NPC_RS2_VARUINT_MODELS 669
-
-/*
- * LEGACY-PROFILE BRIDGE -- delete when a NULL `cache->rev` is refused.
- *
- * A profile built by hand (RSCache_ProfileZero plus fields) has no revision
- * table, so its form is derived the way the pre-forms code derived its flags
- * word, verbatim: the codec (RS2 dat2 at build 669+, or a `cache.codec[]` pin
- * to RSCACHE_CODEC_NPC_RS2_BUILD669) picks the build-669 stream; anything not
- * OldSchool takes the RS2 opcode set (incl. dat1 and unset-game profiles: the
- * D16 trap is comparing an RS2 revision against OldSchool thresholds); an
- * OldSchool profile climbs the 210 .. 241 ladder, the head-icon gate
- * defaulting to the modern shape when nothing identifies the cache. A pin to
- * RSCACHE_CODEC_NPC_OSRS / _RS2 never changed anything (only the build-669 id
- * was ever tested), and still does not.
- */
-static unsigned
-npc_legacy_profile_flags(const struct RSCache* cache)
-{
-    assert(cache);
-
-    int codec = RSCACHE_CODEC_NPC_OSRS;
-    if( RSCache_IsRs2Dat2(cache) )
-    {
-        codec = RSCache_RevisionAtLeastRs2(
-                    cache,
-                    RSCACHE_TYPE_NPC,
-                    REV_NPC_RS2_VARUINT_MODELS,
-                    RSCACHE_GROUP_REVISION_UNKNOWN,
-                    false)
-                    ? RSCACHE_CODEC_NPC_RS2_BUILD669
-                    : RSCACHE_CODEC_NPC_RS2;
-    }
-    if( RSCache_CodecVersionOr(cache, RSCACHE_TYPE_NPC, codec) == RSCACHE_CODEC_NPC_RS2_BUILD669 )
-        return RSCACHE_CONFIG_NPC_DECODE_RS2_BUILD669;
-
-    if( !RSCache_IsOsrs(cache) )
-        return RSCACHE_CONFIG_NPC_DECODE_RS2;
-
-    unsigned flags = 0;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 210, RSCACHE_NPC_ARCHIVE_REV_210, true) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV210_HEAD_ICONS;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 231, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV231_FOOTPRINT;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 233, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV233_OP111;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 234, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV234_FLAGS;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 235, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV235_OVERLAP;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 236, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV236_FLAGS;
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-    {
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV237_INT_MODEL_IDS;
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS;
-    }
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_NPC, 241, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL;
-
-    return flags;
-}
-
-/* The form a profile's npc records are laid out in: its revision's slot, or
- * the legacy bridge when the profile has no revision. */
+/* The form a profile's npc records are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 npc_form_for_profile(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-    {
-        const struct RSCache_OpForm* form = cache->rev->npc.npc;
-        assert(form);
-        assert(form->record_size == sizeof(struct RSCache_Dat2ConfigNpc));
-        return form;
-    }
-    return k_npc_flag_forms[npc_flag_form_index(npc_legacy_profile_flags(cache))].form;
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->npc.npc;
+    assert(form);
+    assert(form->record_size == sizeof(struct RSCache_Dat2ConfigNpc));
+    return form;
 }
 
 int
 RSCache_Dat2ConfigNpcFlags(const struct RSCache* cache)
 {
     assert(cache);
-    if( cache->rev )
-        return (int)npc_flags_for_form(npc_form_for_profile(cache));
-    return (int)npc_legacy_profile_flags(cache);
+    return (int)npc_flags_for_form(npc_form_for_profile(cache));
 }
 
 uint32_t

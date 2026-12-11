@@ -104,9 +104,9 @@ const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT1_SNIFF = {
     .author = &RSCACHE_MODEL_FORM_OB2_V1,
 };
 
-/* LEGACY BRIDGE -- see model_forms.h. Delete with the NULL-rev tolerance. */
-const struct RSCache_ModelSet RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL = {
-    .name = "legacy_sniff_all",
+/* Bytes of unknown origin, by a caller that names this set (model_forms.h). */
+const struct RSCache_ModelSet RSCACHE_MODEL_SET_SNIFF = {
+    .name = "sniff",
     MODEL_SET_SNIFF_ALL_STAMPS,
     .author = NULL,
 };

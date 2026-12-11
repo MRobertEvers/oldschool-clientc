@@ -112,60 +112,23 @@ RSCache_ModelBonesNewDecode(
 const struct RSCache_ModelSet*
 RSCache_ModelSetFor(const struct RSCache* profile)
 {
-    assert(profile);
-    if( !profile->rev )
-        /* LEGACY BRIDGE: no revision table, so no set -- the pre-forms sniff. */
-        return &RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL;
-    assert(profile->rev->model.models);
-    return profile->rev->model.models;
-}
-
-/*
- * LEGACY BRIDGE -- the author for a profile with no revision table: the rule
- * RSCache_ModelCodecVersion applied before forms. Delete with the NULL-rev
- * tolerance; a table states its author.
- *
- * Only a default for *authoring*, and a weak one: the format is stamped on each
- * file, and real caches mix them. osrs184 and kronos are 98% OB2 with a handful
- * of OB3; osrs230 and osrs239 are 89% V2 and 11% V3. So the choice below is the
- * dominant format of the era, not a rule the cache obeys.
- */
-static const struct RSCache_ModelForm*
-model_legacy_author_form(const struct RSCache* cache)
-{
-    if( RSCache_IsDat1(cache) )
-        return RSCache_ModelFormForFormat(RSCACHE_MODEL_FORMAT_OB2);
-    if( RSCache_IsRs2Dat2(cache) )
-        return RSCache_ModelFormForFormat(RSCACHE_MODEL_FORMAT_OB3);
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_MODEL, 220, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        return RSCache_ModelFormForFormat(RSCACHE_MODEL_FORMAT_V2);
-    return RSCache_ModelFormForFormat(RSCACHE_MODEL_FORMAT_OB2);
+    const struct RSCache_ModelSet* set = RSCache_ProfileRev(profile)->model.models;
+    assert(set);
+    return set;
 }
 
 const struct RSCache_ModelForm*
 RSCache_ModelAuthorForm(const struct RSCache* profile)
 {
-    assert(profile);
-
-    /* Stored as format + 1 so that slot 0 keeps meaning RSCACHE_CODEC_AUTO. */
-    if( profile->codec[RSCACHE_TYPE_MODEL] != RSCACHE_CODEC_AUTO )
-        return RSCache_ModelFormForFormat(profile->codec[RSCACHE_TYPE_MODEL] - 1);
-
-    const struct RSCache_ModelSet* set = RSCache_ModelSetFor(profile);
-    if( set->author )
-        return set->author;
-    return model_legacy_author_form(profile);
+    const struct RSCache_ModelForm* author = RSCache_ModelSetFor(profile)->author;
+    /* Every revision's set states the layout it writes. */
+    assert(author);
+    return author;
 }
 
 int
 RSCache_ModelCodecVersion(const struct RSCache* cache)
 {
-    assert(cache);
-
-    /* A pin is answered as stored, even one naming no form. */
-    if( cache->codec[RSCACHE_TYPE_MODEL] != RSCACHE_CODEC_AUTO )
-        return cache->codec[RSCACHE_TYPE_MODEL] - 1;
     return RSCache_ModelAuthorForm(cache)->format;
 }
 
@@ -186,46 +149,6 @@ RSCache_ModelNewDecodeProfileProvenance(
     struct RSCache_ModelProvenance** out_provenance)
 {
     return RSCache_ModelSetDecode(RSCache_ModelSetFor(profile), data, data_size, out_provenance);
-}
-
-/* LEGACY BRIDGE: no profile -- sniff every stamp, retry as OB2. */
-struct RSCache_Model*
-RSCache_ModelNewDecode(
-    uint8_t* data,
-    int data_size)
-{
-    return RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL, data, data_size, NULL);
-}
-
-/* LEGACY BRIDGE: no profile -- sniff every stamp, retry as OB2. */
-struct RSCache_Model*
-RSCache_ModelNewDecodeProvenance(
-    uint8_t* data,
-    int data_size,
-    struct RSCache_ModelProvenance** out_provenance)
-{
-    return RSCache_ModelSetDecode(
-        &RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL, data, data_size, out_provenance);
-}
-
-/* LEGACY BRIDGE: an archive carries no profile. */
-struct RSCache_Model*
-RSCache_ModelNewFromArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id_nullable)
-{
-    (void)model_id_nullable;
-    return RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
-}
-
-/* LEGACY BRIDGE: an archive carries no profile. */
-struct RSCache_Model*
-RSCache_ModelNewFromDatArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id_nullable)
-{
-    (void)model_id_nullable;
-    return RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
 }
 
 void

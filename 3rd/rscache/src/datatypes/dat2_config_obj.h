@@ -256,9 +256,9 @@ struct RSCache_Dat2ConfigObj
 #define RSCACHE_CONFIG_OBJ_DECODE_RS2_634 64
 
 /*
- * Codec versions. A field that merely got wider is absorbed by
- * RSCache_Dat2ConfigObjFlags; a different stream shape gets a version here, and
- * a revision module pins it (see rev_dat2_rs727.c).
+ * Codec ids: names for the obj forms, answered by
+ * RSCache_Dat2ConfigObjCodecVersion from the profile's revision table
+ * (src/revisions/slots/slots_obj.h says which revision calls which form).
  */
 #define RSCACHE_CODEC_OBJ_DEFAULT 1
 /** RS2 build 670+: varuint model ids and the later opcode set. */

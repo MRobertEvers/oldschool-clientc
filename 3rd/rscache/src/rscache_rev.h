@@ -1,6 +1,7 @@
 #ifndef RSCACHE_REV_H
 #define RSCACHE_REV_H
 
+#include <assert.h>
 #include <stdint.h>
 
 #include "rscache_profile.h"
@@ -53,5 +54,29 @@ struct RSCache_Rev
     struct RSCache_LocSlots loc;
     struct RSCache_MiscSlots misc;
 };
+
+/**
+ * The revision table a profile decodes with -- the one way a public entry
+ * point reaches a slot.
+ *
+ * A profile without a table (RSCache_ProfileZero, an identity the registry
+ * does not list, a struct assembled field by field) cannot decode: there is
+ * no layout to guess, so it stops here. Nor can a profile whose identity was
+ * edited after construction (a quirk bit set by hand, a revision changed):
+ * the table it carries no longer describes it, so that stops here too. Make
+ * the profile for the identity you mean (RSCache_ProfileForIdentity,
+ * RSCache_ProfileByName, a revision profile function).
+ */
+static inline const struct RSCache_Rev*
+RSCache_ProfileRev(const struct RSCache* cache)
+{
+    assert(cache);
+    assert(cache->rev);
+    assert(cache->game == cache->rev->game);
+    assert(cache->epoch == cache->rev->epoch);
+    assert(cache->revision == cache->rev->revision);
+    assert(cache->quirks == cache->rev->quirks);
+    return cache->rev;
+}
 
 #endif

@@ -317,23 +317,15 @@ RSCache_ModelBonesNewDecode(
     const uint8_t* packed_bone_groups,
     int packed_bone_groups_count);
 
-struct RSCache_Dat2Disk;
-struct RSCache_Dat2DiskArchive;
-struct RSCache_Model*
-RSCache_ModelNewFromArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id);
-struct RSCache_Model*
-RSCache_ModelNewFromDatArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id);
 /**
  * Decode a model with the revision's model set: `profile->rev->model.models`
  * says which form each stamp decodes with (src/forms/model/model_sets.c).
  *
- * The primary entry point. A profile whose `rev` is NULL (built by hand, or an
- * identity no revision table lists) decodes through the legacy bridge, exactly
- * as RSCache_ModelNewDecode does. NULL for bytes that are not a model.
+ * The entry point for a model read from a cache: pass that cache's profile.
+ * A profile with no revision table is a contract violation (asserted). Bytes
+ * of unknown origin (a loose file, a plugin's model) are decoded by naming a
+ * set instead: RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, ...). NULL
+ * for bytes that are not a model.
  */
 struct RSCache_Model*
 RSCache_ModelNewDecodeProfile(
@@ -355,39 +347,13 @@ RSCache_ModelNewDecodeProfileProvenance(
     int data_size,
     struct RSCache_ModelProvenance** out_provenance);
 
-/**
- * The model set a profile decodes and authors with: its revision table's, or
- * for a NULL `rev` the legacy bridge (whose `author` is NULL -- see
- * RSCache_ModelAuthorForm).
- */
+/** The model set a profile decodes and authors with: its revision table's. */
 const struct RSCache_ModelSet*
 RSCache_ModelSetFor(const struct RSCache* profile);
 
-/** The form a profile writes a new model in: a `codec[RSCACHE_TYPE_MODEL]` pin
- *  if one is set, else its set's `author`, else (NULL rev) the legacy rule. */
+/** The form a profile writes a new model in: its set's `author`. */
 const struct RSCache_ModelForm*
 RSCache_ModelAuthorForm(const struct RSCache* profile);
-
-/*
- * LEGACY BRIDGE -- no profile. Decodes every file by sniffing its stamp,
- * whatever the revision, and retries as OB2 when the stamped form rejects it:
- * the pre-forms behaviour, byte for byte, through
- * RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL. For callers with no profile in reach.
- * To be deleted when a NULL `rev` is refused; a caller that has a profile
- * calls RSCache_ModelNewDecodeProfile instead.
- */
-struct RSCache_Model*
-RSCache_ModelNewDecode(
-    uint8_t* data,
-    int data_size);
-
-/** LEGACY BRIDGE: RSCache_ModelNewDecode with a provenance (see
- *  RSCache_ModelNewDecodeProfileProvenance for the contract). */
-struct RSCache_Model*
-RSCache_ModelNewDecodeProvenance(
-    uint8_t* data,
-    int data_size,
-    struct RSCache_ModelProvenance** out_provenance);
 
 void
 RSCache_ModelProvenanceFree(struct RSCache_ModelProvenance* provenance);
@@ -404,7 +370,8 @@ RSCache_ModelCodecVersion(const struct RSCache* cache);
 /**
  * Encode a model.
  *
- * With `provenance` from RSCache_ModelNewDecodeProvenance the output is
+ * With `provenance` from a decode (RSCache_ModelNewDecodeProfileProvenance,
+ * RSCache_ModelSetDecode) the output is
  * byte-identical to the source. Without it the output is a valid model of the
  * requested format that decodes back to an equal struct, but differs in the
  * three places listed on struct RSCache_ModelProvenance — chiefly that every

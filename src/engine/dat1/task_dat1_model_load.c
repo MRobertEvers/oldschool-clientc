@@ -35,7 +35,7 @@ Task_Dat1ModelLoad_Run(
     RSCache_IO_Dat1ModelLoad(io, 0, task->model_id);
     PT_YIELD(&task->pt);
 
-    rscache_model = RSCache_IO_Dat1ModelDecode(io, 0);
+    rscache_model = RSCache_IO_Dat1ModelDecode(io, 0, CacheProvider_Profile(&task->bc->base));
     if( !rscache_model )
     {
         TORIRS_ERR("Failed to decode dat1 model %d\n", task->model_id);

@@ -29,14 +29,6 @@
  * k_obj_forms[].
  */
 
-/**
- * The RS2 build at which obj model ids became varuint.
- *
- * From rsmv's `src/opcodes/typedef.jsonc`: `item_modelid` is
- * `{">=670":"varuint", ">=0":"ushort"}`. Read only by the legacy bridge.
- */
-#define REV_OBJ_RS2_VARUINT_MODELS 670
-
 #define OBJ_FLAGS_REV237                                                                           \
     (RSCACHE_CONFIG_OBJ_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS)
 #define OBJ_FLAGS_REV238 (OBJ_FLAGS_REV237 | RSCACHE_CONFIG_OBJ_DECODE_REV238_UNTRADEABLE)
@@ -100,86 +92,19 @@ obj_entry_for_slots(const struct RSCache_ObjSlots* slots)
     return 0;
 }
 
-/*
- * LEGACY-PROFILE BRIDGE -- delete when a NULL `cache->rev` is refused.
- *
- * A profile built by hand (RSCache_ProfileZero plus fields) has no revision
- * table, so its obj codec and flag word are derived the way the pre-forms code
- * derived them, verbatim: an RS2 dat2 cache at build 670+ is the varuint
- * codec, any `cache.codec[]` pin wins, a pinned RS2 codec is its own flag
- * word, and an OldSchool cache gains a bit per era from 237 to 241. Anything
- * else (dat1, unset game) is flags 0.
- */
-struct ObjLegacyProfile
-{
-    int codec;
-    int flags;
-};
-
-static struct ObjLegacyProfile
-obj_legacy_profile(const struct RSCache* cache)
-{
-    struct ObjLegacyProfile out;
-    int derived = RSCACHE_CODEC_OBJ_DEFAULT;
-
-    assert(cache);
-    if( RSCache_IsRs2Dat2(cache) &&
-        RSCache_RevisionAtLeastRs2(
-            cache,
-            RSCACHE_TYPE_OBJ,
-            REV_OBJ_RS2_VARUINT_MODELS,
-            RSCACHE_GROUP_REVISION_UNKNOWN,
-            false) )
-        derived = RSCACHE_CODEC_OBJ_RS2_BUILD670;
-    /* An explicit pin from the revision module wins. */
-    out.codec = RSCache_CodecVersionOr(cache, RSCACHE_TYPE_OBJ, derived);
-    out.flags = 0;
-
-    if( out.codec == RSCACHE_CODEC_OBJ_RS2_BUILD670 )
-        out.flags = RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670;
-    else if( out.codec == RSCACHE_CODEC_OBJ_RS2_634 )
-        out.flags = RSCACHE_CONFIG_OBJ_DECODE_RS2_634;
-    else if( out.codec == RSCACHE_CODEC_OBJ_RS2_530 )
-        out.flags = RSCACHE_CONFIG_OBJ_DECODE_RS2_530;
-    else if( RSCache_IsOsrs(cache) )
-    {
-        if( RSCache_RevisionAtLeastOsrs(
-                cache, RSCACHE_TYPE_OBJ, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        {
-            out.flags |= RSCACHE_CONFIG_OBJ_DECODE_REV237_ENTITY_OPS;
-            out.flags |= RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS;
-        }
-        if( RSCache_RevisionAtLeastOsrs(
-                cache, RSCACHE_TYPE_OBJ, 238, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-            out.flags |= RSCACHE_CONFIG_OBJ_DECODE_REV238_UNTRADEABLE;
-        if( RSCache_RevisionAtLeastOsrs(
-                cache, RSCACHE_TYPE_OBJ, 239, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-            out.flags |= RSCACHE_CONFIG_OBJ_DECODE_REV239_STACKABLE2;
-        if( RSCache_RevisionAtLeastOsrs(
-                cache, RSCACHE_TYPE_OBJ, 241, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-            out.flags |= RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251;
-    }
-    return out;
-}
-
 /* The k_obj_forms[] entry a profile reads and writes objs with: its
- * revision's slots, or the legacy bridge when the profile has no revision. */
+ * revision's slots. */
 static int
 obj_entry_for_profile(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-        return obj_entry_for_slots(&cache->rev->obj);
-    return obj_entry_for_flags(obj_legacy_profile(cache).flags);
+    return obj_entry_for_slots(&RSCache_ProfileRev(cache)->obj);
 }
 
 int
 RSCache_Dat2ConfigObjCodecVersion(const struct RSCache* cache)
 {
     assert(cache);
-    if( cache->rev )
-        return k_obj_forms[obj_entry_for_profile(cache)].codec;
-    return obj_legacy_profile(cache).codec;
+    return k_obj_forms[obj_entry_for_profile(cache)].codec;
 }
 
 int
