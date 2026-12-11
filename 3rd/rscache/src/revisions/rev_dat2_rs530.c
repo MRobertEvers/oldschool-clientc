@@ -8,8 +8,8 @@
  * 2009scape Summoning lane.
  *
  * The boundary declarations here are the important part.  Revision 530 is the
- * first FRAMEMAP_V3 build, but it is still a FRAME_V1 build (FRAME_V2 starts at
- * 610).  In particular, do not copy rs643's explicit FRAME_V2 pin: doing so
+ * first framemap_v3 build, but it is still a frame_v1 build (frame_v2 starts at
+ * 610).  In particular, do not give its table rs643's frame_v2 slot: doing so
  * consumes a byte which is not present and shifts every transform in the
  * archive.
  *
@@ -30,12 +30,10 @@ RSCache_ProfileDat2Rs530(void)
 
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_530;
 
     /* obj / npc / loc layouts are the revision table's slots (RSCACHE_REV_RS530),
      * not codec pins. */
-    /* FRAME is deliberately derived: rev 530 is FRAME_V1, below threshold 610. */
     cache.rev = &RSCACHE_REV_RS530;
 
     return cache;

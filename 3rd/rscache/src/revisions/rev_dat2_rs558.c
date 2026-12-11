@@ -12,11 +12,11 @@
  *
  *   530 <= 558 < 610
  *
- * so it is a FRAMEMAP_V3 build that is still a FRAME_V1 build. Do not copy
- * rs643's explicit FRAME_V2 pin. FRAME_V2 begins at 610; pinning it here would
+ * so it is a framemap_v3 build that is still a frame_v1 build. Do not copy
+ * rs643's frame_v2 slot. frame_v2 begins at 610; naming it here would
  * consume a leading byte which is not present and shift every transform in the
  * archive — the trap that burned the rev-530 recon (docs/SUMMONING_PORT.md).
- * FRAME is therefore left derived, as in rev_dat2_rs530.c.
+ * Its table (tables/rs558.c) names frame_v1, as rs530's does.
  *
  * Every pin below was measured against this cache rather than assumed, using
  * short decodes (a record whose decode stopped before its payload ended) as the
@@ -71,13 +71,11 @@ RSCache_ProfileDat2Rs558(void)
 
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     /* Not 530's: rev 558 sequences use the payload-free 15/16/18 flags. */
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
 
     /* obj / npc / loc layouts are the revision table's slots (RSCACHE_REV_RS558),
      * not codec pins. */
-    /* FRAME is deliberately derived: rev 558 is FRAME_V1, below threshold 610. */
     cache.rev = &RSCACHE_REV_RS558;
 
     return cache;

@@ -4,6 +4,7 @@
 #include "dat2_framemap.h"
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @brief A frame is a set of parameters for how to transform each bone in each skeleton.
@@ -57,35 +58,32 @@ struct RSCache_Dat2Frame
 };
 
 /*
- * Frame wire formats. Pin via cache->codec[RSCACHE_TYPE_FRAME], or leave AUTO and
- * let RSCache_Dat2FrameCodecVersion derive from the profile:
+ * Frame wire formats are canonical forms (src/forms/anim/anim_forms.h):
  *
- *   V1 — OSRS / RS2 pre-610: [framemap u16][count u8][flags…][smarts…]
- *   V2 — RS2 >= 610:         [unused u8][framemap u16][count u8]…, and after
- *                            reading each transform the client right-shifts
- *                            ORIGIN/TRANSLATE by 2 and ROTATE by 4 (higher
- *                            internal precision on the wire). See rs-map-viewer
- *                            Dat2SeqFrame.load.
+ *   frame_v1 — OldSchool / RS2 pre-610: [framemap u16][count u8][flags...][smarts...]
+ *   frame_v2 — RS2 >= 610:              [unused u8][framemap u16][count u8]..., and
+ *                                       ORIGIN/TRANSLATE components carry 2 more
+ *                                       bits of precision, ROTATE 4 (rs-map-viewer
+ *                                       Dat2SeqFrame.load).
+ *
+ * A cache's revision table names its form (`rev->anim.frame`); the *Profile entry
+ * points go through it. The *Form entry points name a form directly, for bytes
+ * whose layout the caller knows without a profile.
  */
-#define RSCACHE_CODEC_FRAME_V1 1
-#define RSCACHE_CODEC_FRAME_V2 2
 
 struct RSCache;
+struct RSCache_FrameForm;
 
-/** Which frame codec this cache needs. */
-int
-RSCache_Dat2FrameCodecVersion(const struct RSCache* cache);
-
-/** Decode with an explicit codec version (RSCACHE_CODEC_FRAME_V1 / V2). */
+/** Decode with a named form (&RSCACHE_FRAME_V1 / &RSCACHE_FRAME_V2). */
 struct RSCache_Dat2Frame*
-RSCache_Dat2FrameNewDecodeCodec(
+RSCache_Dat2FrameNewDecodeForm(
+    const struct RSCache_FrameForm* form,
     int frame_id,
     struct RSCache_Dat2Framemap* framemap,
     char* data,
-    int data_size,
-    int codec_version);
+    int data_size);
 
-/** Decode using the codec the profile selects. */
+/** Decode with the form the profile's revision table names. */
 struct RSCache_Dat2Frame*
 RSCache_Dat2FrameNewDecodeProfile(
     const struct RSCache* cache,
@@ -94,8 +92,8 @@ RSCache_Dat2FrameNewDecodeProfile(
     char* data,
     int data_size);
 
-/** Decode as V1. Prefer NewDecodeProfile / NewDecodeCodec at call sites that
- *  know the cache identity. */
+/** Decode as frame_v1. Prefer NewDecodeProfile at call sites that know the
+ *  cache identity. */
 struct RSCache_Dat2Frame*
 RSCache_Dat2FrameNewDecode2(
     int frame_id,
@@ -104,14 +102,14 @@ RSCache_Dat2FrameNewDecode2(
     int data_size);
 
 /**
- * Framemap id embedded in a frame file, for the given codec. V2 skips the
+ * Framemap id embedded in a frame file, for a named form. frame_v2 skips the
  * leading unused byte before the u16.
  */
 int
-RSCache_Dat2FrameFramemapIdFromFileCodec(
+RSCache_Dat2FrameFramemapIdFromFileForm(
+    const struct RSCache_FrameForm* form,
     char* data,
-    int data_size,
-    int codec_version);
+    int data_size);
 
 int
 RSCache_Dat2FrameFramemapIdFromFileProfile(
@@ -119,14 +117,14 @@ RSCache_Dat2FrameFramemapIdFromFileProfile(
     char* data,
     int data_size);
 
-/** As FramemapIdFromFileCodec with V1. Prefer the Profile / Codec variants. */
+/** As FramemapIdFromFileForm with frame_v1. Prefer the Profile variant. */
 int
 RSCache_Dat2FrameFramemapIdFromFile(
     char* data,
     int data_size);
 
 /**
- * Encode an animation frame for an explicit codec (RSCACHE_CODEC_FRAME_V1 / V2).
+ * Encode an animation frame in a named form.
  *
  * Exact, because the decode records what it would otherwise destroy — see the
  * provenance note on the struct. Specifically it replays the flag stream verbatim
@@ -138,10 +136,10 @@ RSCache_Dat2FrameFramemapIdFromFile(
  * apart from an authored value that happens to equal that default. Reproducing the
  * flag bytes sidesteps the question entirely.
  *
- * V2 stores transforms at higher wire precision (decode right-shifts ORIGIN/TRANSLATE
- * by 2 and ROTATE by 4). Encode must left-shift those back, which needs bone types
- * from `framemap_nullable`. When codec is V2 and framemap is NULL, returns 0.
- * V1 ignores framemap.
+ * frame_v2 stores transforms at higher wire precision (decode right-shifts
+ * ORIGIN/TRANSLATE by 2 and ROTATE by 4). Encode must left-shift those back, which
+ * needs bone types from `framemap_nullable`: frame_v2 without a framemap returns 0.
+ * frame_v1 ignores the framemap.
  *
  * Requires a frame produced by this library's decoder. A hand-built frame must set
  * `flag_count`, `bone_flags` and `synthesized` consistently with the entries; the
@@ -151,27 +149,42 @@ RSCache_Dat2FrameFramemapIdFromFile(
  * Returns bytes written, or 0 on failure.
  */
 uint32_t
-RSCache_Dat2FrameEncodeCodec(
+RSCache_Dat2FrameEncodeForm(
+    const struct RSCache_FrameForm* form,
     const struct RSCache_Dat2Frame* def,
-    int codec_version,
     const struct RSCache_Dat2Framemap* framemap_nullable,
     uint8_t* out,
     uint32_t out_capacity);
 
-/** Worst-case output size for RSCache_Dat2FrameEncodeCodec. */
+/** As EncodeForm, in the form the profile's revision table names. */
 uint32_t
-RSCache_Dat2FrameEncodeBoundCodec(
+RSCache_Dat2FrameEncodeProfile(
+    const struct RSCache* cache,
     const struct RSCache_Dat2Frame* def,
-    int codec_version);
+    const struct RSCache_Dat2Framemap* framemap_nullable,
+    uint8_t* out,
+    uint32_t out_capacity);
 
-/** Encode as V1. Wrapper over EncodeCodec(..., V1, NULL, ...). */
+/** Worst-case output size for RSCache_Dat2FrameEncodeForm. */
+uint32_t
+RSCache_Dat2FrameEncodeBoundForm(
+    const struct RSCache_FrameForm* form,
+    const struct RSCache_Dat2Frame* def);
+
+/** Worst-case output size for RSCache_Dat2FrameEncodeProfile. */
+uint32_t
+RSCache_Dat2FrameEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2Frame* def);
+
+/** Encode as frame_v1. Wrapper over EncodeForm(&RSCACHE_FRAME_V1, ..., NULL, ...). */
 uint32_t
 RSCache_Dat2FrameEncode(
     const struct RSCache_Dat2Frame* def,
     uint8_t* out,
     uint32_t out_capacity);
 
-/** Worst-case output size for RSCache_Dat2FrameEncode (V1). */
+/** Worst-case output size for RSCache_Dat2FrameEncode (frame_v1). */
 uint32_t
 RSCache_Dat2FrameEncodeBound(const struct RSCache_Dat2Frame* def);
 

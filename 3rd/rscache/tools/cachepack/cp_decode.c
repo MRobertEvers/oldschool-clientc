@@ -5674,8 +5674,8 @@ font_write(
      * falls through to the raw bytes rather than being half-described. */
     if( file_count > 1 || size != RSCACHE_DAT2_FONT_METRICS_V1_SIZE )
         return 0;
-    if( !RSCache_Dat2FontMetricsDecodeCodec(payload, size, RSCACHE_CODEC_FONT_METRICS_V1,
-                                            &metrics) )
+    if( !RSCache_Dat2FontMetricsDecodeForm(&RSCACHE_FONT_METRICS_V1, payload, size,
+                                           &metrics) )
         return 0;
 
     snprintf(path, sizeof(path), "%s.fm", path_stem);

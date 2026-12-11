@@ -30,6 +30,7 @@
 
 #include <assert.h>
 #include <stdbool.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -235,6 +236,963 @@ test_pins(void)
     }
 }
 
+/* ============================================================ helpers === */
+
+static uint32_t g_rng = 0x6f7a1c2bu;
+
+static uint32_t
+rng(void)
+{
+    uint32_t x = g_rng;
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    g_rng = x;
+    return x;
+}
+
+static int
+rng_range(int lo, int hi_inclusive)
+{
+    return lo + (int)(rng() % (uint32_t)(hi_inclusive - lo + 1));
+}
+
+/* The new code reads an exact-size allocation, so a sanitizer sees any read
+ * past it; the oracle's copy has slack, as nothing it does is under test. */
+#define ORACLE_SLACK 64
+
+struct bytes
+{
+    uint8_t* exact;
+    uint8_t* slack;
+    int size;
+};
+
+static struct bytes
+bytes_make(const uint8_t* src, int size)
+{
+    struct bytes b;
+    b.size = size;
+    b.exact = malloc((size_t)(size > 0 ? size : 1));
+    b.slack = calloc((size_t)size + ORACLE_SLACK, 1);
+    assert(b.exact);
+    assert(b.slack);
+    if( size > 0 )
+    {
+        memcpy(b.exact, src, (size_t)size);
+        memcpy(b.slack, src, (size_t)size);
+    }
+    return b;
+}
+
+static void
+bytes_free(struct bytes* b)
+{
+    free(b->exact);
+    free(b->slack);
+}
+
+static struct bytes
+bytes_random(int max)
+{
+    uint8_t buf[4096];
+    int n = rng_range(0, max);
+    for( int i = 0; i < n; i++ )
+        buf[i] = (uint8_t)rng();
+    return bytes_make(buf, n);
+}
+
+static void
+put1(uint8_t* buf, int* n, int cap, int v)
+{
+    if( *n < cap )
+        buf[*n] = (uint8_t)v;
+    (*n)++;
+}
+
+static void
+put2(uint8_t* buf, int* n, int cap, int v)
+{
+    put1(buf, n, cap, v >> 8);
+    put1(buf, n, cap, v);
+}
+
+/* Truncations, byte corruptions, and the bytes themselves, of one input. */
+typedef void (*bytes_check)(const struct bytes* b);
+
+static void
+check_variants(const uint8_t* buf, int n, bytes_check check, bool every_cut)
+{
+    struct bytes b = bytes_make(buf, n);
+    check(&b);
+    bytes_free(&b);
+
+    int step = every_cut ? 1 : (n / 6 + 1);
+    for( int cut = 0; cut < n; cut += step )
+    {
+        struct bytes t = bytes_make(buf, cut);
+        check(&t);
+        bytes_free(&t);
+    }
+    for( int c = 0; c < 3 && n > 0; c++ )
+    {
+        uint8_t* mutated = malloc((size_t)n);
+        assert(mutated);
+        memcpy(mutated, buf, (size_t)n);
+        int flips = rng_range(1, 4);
+        for( int f = 0; f < flips; f++ )
+            mutated[rng() % (uint32_t)n] = (uint8_t)rng();
+        struct bytes m = bytes_make(mutated, n);
+        check(&m);
+        bytes_free(&m);
+        free(mutated);
+    }
+}
+
+/* ============================================================ textures === */
+
+static bool
+texture_eq(const struct RSCache_Dat2Texture* a, const struct RSCache_Dat2Texture* b)
+{
+    if( !a || !b )
+        return a == b;
+    if( a->_id != b->_id || a->average_hsl != b->average_hsl || a->opaque != b->opaque )
+        return false;
+    if( a->sprite_ids_count != b->sprite_ids_count )
+        return false;
+    if( a->animation_direction != b->animation_direction ||
+        a->animation_speed != b->animation_speed )
+        return false;
+    int count = a->sprite_ids_count;
+    if( (a->sprite_types == NULL) != (b->sprite_types == NULL) )
+        return false;
+    if( (a->transforms == NULL) != (b->transforms == NULL) )
+        return false;
+    for( int i = 0; i < count; i++ )
+    {
+        if( a->sprite_ids[i] != b->sprite_ids[i] )
+            return false;
+        if( a->transforms && a->transforms[i] != b->transforms[i] )
+            return false;
+        if( a->sprite_types && i < count - 1 && a->sprite_types[i] != b->sprite_types[i] )
+            return false;
+    }
+    return true;
+}
+
+static struct RSCache g_tex_profiles[64];
+static int g_tex_profile_count = 0;
+
+static void
+texture_check(const struct bytes* b)
+{
+    uint8_t a[8192];
+    uint8_t c[8192];
+    for( int p = 0; p < g_tex_profile_count; p++ )
+    {
+        const struct RSCache* prof = &g_tex_profiles[p];
+        struct RSCache_Dat2Texture* o =
+            Old_Dat2TextureNewDecodeProfile(prof, (char*)b->slack, b->size);
+        struct RSCache_Dat2Texture* n =
+            RSCache_Dat2TextureNewDecodeProfile(prof, (char*)b->exact, b->size);
+        RSCACHE_CHECK(texture_eq(o, n));
+        if( n )
+        {
+            memset(a, 0xAA, sizeof(a));
+            memset(c, 0xAA, sizeof(c));
+            RSCACHE_CHECK_EQ(
+                Old_Dat2TextureEncodeProfile(prof, n, a, sizeof(a)),
+                RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c)));
+            RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+        }
+        Old_Dat2TextureFree(o);
+        RSCache_Dat2TextureFree(n);
+    }
+
+    struct RSCache_Dat2Texture ot;
+    struct RSCache_Dat2Texture nt;
+    memset(&ot, 0, sizeof(ot));
+    memset(&nt, 0, sizeof(nt));
+    ot._id = nt._id = 5;
+    RSCACHE_CHECK(Old_Dat2TextureDecodeInplace(&ot, (char*)b->slack, b->size) == &ot);
+    RSCACHE_CHECK(RSCache_Dat2TextureDecodeInplace(&nt, (char*)b->exact, b->size) == &nt);
+    RSCACHE_CHECK(texture_eq(&ot, &nt));
+    Old_Dat2TextureFreeInplace(&ot);
+    RSCache_Dat2TextureFreeInplace(&nt);
+}
+
+static int
+gen_texture(uint8_t* buf, int cap, int form)
+{
+    int n = 0;
+    if( form == 1 )
+    {
+        for( int i = 0; i < RSCACHE_TEXTURE_V2_LENGTH; i++ )
+            put1(buf, &n, cap, (int)rng());
+        return n;
+    }
+    int count = rng() % 8 == 0 ? (int)(rng() & 0xFF) : rng_range(0, 5);
+    put2(buf, &n, cap, (int)(rng() & 0xFFFF));
+    put1(buf, &n, cap, rng_range(0, 2));
+    put1(buf, &n, cap, count);
+    for( int i = 0; i < count; i++ )
+        put2(buf, &n, cap, (int)(rng() & 0xFFFF));
+    if( count > 1 )
+        for( int i = 0; i < 2 * (count - 1); i++ )
+            put1(buf, &n, cap, (int)rng());
+    for( int i = 0; i < count * 4; i++ )
+        put1(buf, &n, cap, (int)rng());
+    put1(buf, &n, cap, rng_range(0, 4));
+    put1(buf, &n, cap, (int)rng());
+    assert(n <= cap);
+    return n;
+}
+
+static void
+test_textures(void)
+{
+    RSCACHE_TEST_GROUP("(b) textures: every table, generated / truncated / corrupt / random");
+
+    g_tex_profile_count = 0;
+    for( int i = 0; i < rscache_revs_count; i++ )
+        g_tex_profiles[g_tex_profile_count++] = profile_for(rscache_revs[i]);
+
+    uint8_t buf[4096];
+    for( int round = 0; round < 300; round++ )
+    {
+        int n = gen_texture(buf, (int)sizeof(buf), round % 2);
+        check_variants(buf, n, texture_check, round < 10);
+    }
+    for( int round = 0; round < 200; round++ )
+    {
+        struct bytes b = bytes_random(64);
+        texture_check(&b);
+        bytes_free(&b);
+    }
+}
+
+/* ===================================================== proctex / materials === */
+
+static bool
+material_table_eq(const struct RSCache_Dat2MaterialTable* a, const struct RSCache_Dat2MaterialTable* b)
+{
+    if( !a || !b )
+        return a == b;
+    if( a->count != b->count || a->has_extended != b->has_extended ||
+        a->_consumed != b->_consumed )
+        return false;
+    for( int i = 0; i < a->count; i++ )
+        if( memcmp(&a->materials[i], &b->materials[i], sizeof(a->materials[i])) != 0 )
+            return false;
+    return true;
+}
+
+static bool
+proctex_op_eq(const struct RSCache_ProcTexOperation* a, const struct RSCache_ProcTexOperation* b)
+{
+    struct RSCache_ProcTexOperation ca = *a;
+    struct RSCache_ProcTexOperation cb = *b;
+    if( a->type == RSCACHE_PROCTEX_RASTERIZER )
+    {
+        if( a->u.rasterizer.shape_count != b->u.rasterizer.shape_count )
+            return false;
+        if( (a->u.rasterizer.shapes == NULL) != (b->u.rasterizer.shapes == NULL) )
+            return false;
+        if( a->u.rasterizer.shapes &&
+            memcmp(a->u.rasterizer.shapes, b->u.rasterizer.shapes,
+                   (size_t)a->u.rasterizer.shape_count * sizeof(*a->u.rasterizer.shapes)) != 0 )
+            return false;
+        ca.u.rasterizer.shapes = NULL;
+        cb.u.rasterizer.shapes = NULL;
+    }
+    return memcmp(&ca, &cb, sizeof(ca)) == 0;
+}
+
+static bool
+proctex_eq(const struct RSCache_Dat2ProcTexture* a, const struct RSCache_Dat2ProcTexture* b)
+{
+    if( !a || !b )
+        return a == b;
+    if( a->id != b->id || a->operation_count != b->operation_count ||
+        a->_alloc_count != b->_alloc_count )
+        return false;
+    if( a->colour_op != b->colour_op || a->alpha_op != b->alpha_op ||
+        a->monochrome_op != b->monochrome_op )
+        return false;
+    if( a->bool1 != b->bool1 || a->flip_v != b->flip_v || a->repeat_s != b->repeat_s ||
+        a->repeat_t != b->repeat_t || a->combine_mode != b->combine_mode ||
+        a->anim_u != b->anim_u || a->anim_v != b->anim_v )
+        return false;
+    if( a->trailing_flags != b->trailing_flags || a->trailing_count != b->trailing_count ||
+        a->trailing_bool != b->trailing_bool || a->has_trailing != b->has_trailing )
+        return false;
+    if( a->_consumed != b->_consumed )
+        return false;
+    if( a->sprite_dependency_count != b->sprite_dependency_count ||
+        a->texture_dependency_count != b->texture_dependency_count )
+        return false;
+    for( int i = 0; i < a->sprite_dependency_count; i++ )
+        if( a->sprite_dependencies[i] != b->sprite_dependencies[i] )
+            return false;
+    for( int i = 0; i < a->texture_dependency_count; i++ )
+        if( a->texture_dependencies[i] != b->texture_dependencies[i] )
+            return false;
+    for( int i = 0; i < a->operation_count; i++ )
+        if( !proctex_op_eq(&a->operations[i], &b->operations[i]) )
+            return false;
+    return true;
+}
+
+/* One profile per distinct (proctex flag word, slots) the tables give. */
+static struct RSCache g_pt_profiles[64];
+static int g_pt_profile_count = 0;
+static int g_proctex_decoded = 0;
+static int g_proctex_stopped = 0;
+static int g_material_ext = 0;
+
+static void
+proctex_check(const struct bytes* b)
+{
+    for( int p = 0; p < g_pt_profile_count; p++ )
+    {
+        const struct RSCache* prof = &g_pt_profiles[p];
+        uint32_t flags = Old_Dat2ProcTextureFlags(prof);
+        struct RSCache_Dat2ProcTexture* o =
+            Old_Dat2ProcTextureNewDecode((const char*)b->slack, b->size, 77, flags);
+        struct RSCache_Dat2ProcTexture* n =
+            RSCache_Dat2ProcTextureNewDecodeProfile(prof, (const char*)b->exact, b->size, 77);
+        RSCACHE_CHECK(proctex_eq(o, n));
+        if( n && n->_consumed == b->size )
+            g_proctex_decoded++;
+        else if( n )
+            g_proctex_stopped++;
+        Old_Dat2ProcTextureFree(o);
+        RSCache_Dat2ProcTextureFree(n);
+    }
+}
+
+static void
+material_check(const struct bytes* b)
+{
+    for( int p = 0; p < g_pt_profile_count; p++ )
+    {
+        const struct RSCache* prof = &g_pt_profiles[p];
+        uint32_t flags = Old_Dat2ProcTextureFlags(prof);
+        struct RSCache_Dat2MaterialTable* o =
+            Old_Dat2MaterialTableNewDecode((const char*)b->slack, b->size, flags);
+        struct RSCache_Dat2MaterialTable* n =
+            RSCache_Dat2MaterialTableNewDecodeProfile(prof, (const char*)b->exact, b->size);
+        RSCACHE_CHECK(material_table_eq(o, n));
+        if( n && n->has_extended )
+            g_material_ext++;
+        Old_Dat2MaterialTableFree(o);
+        RSCache_Dat2MaterialTableFree(n);
+    }
+}
+
+static int g_op_types[256];
+static int g_op_type_count = 0;
+
+static int
+gen_proctex(uint8_t* buf, int cap)
+{
+    int n = 0;
+    int ops = rng() % 16 == 0 ? (int)(rng() & 0xFF) : rng_range(1, 8);
+    put1(buf, &n, cap, ops);
+    for( int i = 0; i < ops && n < cap - 64; i++ )
+    {
+        put1(buf, &n, cap, i);
+        int type = rng() % 20 == 0 ? (int)(rng() & 0xFF)
+                                   : g_op_types[rng() % (uint32_t)g_op_type_count];
+        put1(buf, &n, cap, type);
+        put1(buf, &n, cap, rng() % 4 == 0 ? 0xFF : rng_range(0, 8));
+        int fields = rng_range(0, 3);
+        put1(buf, &n, cap, fields);
+        for( int f = 0; f < fields; f++ )
+        {
+            put1(buf, &n, cap, rng() % 8 == 0 ? (int)(rng() & 0xFF) : rng_range(0, 6));
+            int payload = rng_range(0, 6);
+            for( int k = 0; k < payload; k++ )
+                put1(buf, &n, cap, rng() % 3 == 0 ? rng_range(0, 3) : (int)rng());
+        }
+        int inputs = rng_range(0, 3);
+        for( int k = 0; k < inputs; k++ )
+            put1(buf, &n, cap, rng_range(0, ops));
+    }
+    int tail = rng_range(0, 13);
+    for( int i = 0; i < tail; i++ )
+        put1(buf, &n, cap, rng() % 2 ? rng_range(0, 3) : (int)rng());
+    return n < cap ? n : cap;
+}
+
+static int
+gen_materials(uint8_t* buf, int cap)
+{
+    int n = 0;
+    int count = rng() % 10 == 0 ? rng_range(0, 400) : rng_range(0, 30);
+    put2(buf, &n, cap, count);
+    int present = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        int e = rng() % 10 == 0 ? (int)(rng() & 0xFF) : rng_range(0, 1);
+        put1(buf, &n, cap, e);
+        present += e == 1;
+    }
+    /* 9 base column bytes, then maybe the extended block (14 more, or a
+     * fraction of it). */
+    int body = present * 9;
+    int r = (int)(rng() % 4);
+    if( r == 1 )
+        body += present * 14;
+    else if( r == 2 )
+        body += rng_range(0, present * 14 + 3);
+    else if( r == 3 )
+        body += present * 13;
+    for( int i = 0; i < body; i++ )
+        put1(buf, &n, cap, (int)rng());
+    return n < cap ? n : cap;
+}
+
+static void
+test_proctex(void)
+{
+    RSCACHE_TEST_GROUP("(c) proctex programs and material tables, every flag word");
+
+    g_pt_profile_count = 0;
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        struct RSCache p = profile_for(rscache_revs[i]);
+        bool seen = false;
+        for( int j = 0; j < g_pt_profile_count; j++ )
+            if( Old_Dat2ProcTextureFlags(&g_pt_profiles[j]) == Old_Dat2ProcTextureFlags(&p) &&
+                RSCache_ProfileRev(&g_pt_profiles[j])->gfx.proctex ==
+                    RSCache_ProfileRev(&p)->gfx.proctex &&
+                RSCache_ProfileRev(&g_pt_profiles[j])->gfx.materials ==
+                    RSCache_ProfileRev(&p)->gfx.materials )
+                seen = true;
+        if( !seen )
+            g_pt_profiles[g_pt_profile_count++] = p;
+    }
+    printf("  %d distinct proctex profiles\n", g_pt_profile_count);
+    RSCACHE_CHECK(g_pt_profile_count >= 3);
+
+    g_op_type_count = 0;
+    for( int t = 0; t < 256; t++ )
+    {
+        int oi = -1, ni = -1;
+        bool om = false, nm = false;
+        bool ok = Old_ProcTexOpSignature(t, &oi, &om);
+        RSCACHE_CHECK_EQ(ok, RSCache_ProcTexOpSignature(t, &ni, &nm));
+        if( ok )
+        {
+            RSCACHE_CHECK_EQ(oi, ni);
+            RSCACHE_CHECK_EQ(om, nm);
+            g_op_types[g_op_type_count++] = t;
+        }
+        const char* on = Old_ProcTexOpName(t);
+        const char* nn = RSCache_ProcTexOpName(t);
+        RSCACHE_CHECK((on == NULL && nn == NULL) || (on && nn && strcmp(on, nn) == 0));
+    }
+    RSCACHE_CHECK(g_op_type_count > 10);
+
+    uint8_t buf[4096];
+    for( int round = 0; round < 3000; round++ )
+    {
+        int n = gen_proctex(buf, (int)sizeof(buf));
+        check_variants(buf, n, proctex_check, round < 20);
+    }
+    for( int round = 0; round < 1000; round++ )
+    {
+        struct bytes b = bytes_random(200);
+        proctex_check(&b);
+        bytes_free(&b);
+    }
+    printf("  proctex: %d exact decodes, %d partial\n", g_proctex_decoded, g_proctex_stopped);
+    RSCACHE_CHECK(g_proctex_decoded > 100);
+
+    for( int round = 0; round < 1500; round++ )
+    {
+        int n = gen_materials(buf, (int)sizeof(buf));
+        check_variants(buf, n, material_check, round < 10);
+    }
+    for( int round = 0; round < 500; round++ )
+    {
+        struct bytes b = bytes_random(300);
+        material_check(&b);
+        bytes_free(&b);
+    }
+    printf("  materials: %d decodes with the extended block\n", g_material_ext);
+    RSCACHE_CHECK(g_material_ext > 100);
+}
+
+/* ============================================================== sprites === */
+
+static bool
+sprite_pack_eq(const struct RSCache_Dat2SpritePack* a, const struct RSCache_Dat2SpritePack* b)
+{
+    if( !a || !b )
+        return a == b;
+    if( a->count != b->count || a->palette_length != b->palette_length )
+        return false;
+    if( a->palette_length > 0 &&
+        memcmp(a->palette, b->palette, (size_t)a->palette_length * sizeof(int)) != 0 )
+        return false;
+    for( int i = 0; i < a->count; i++ )
+    {
+        const struct RSCache_Dat2Sprite* x = &a->sprites[i];
+        const struct RSCache_Dat2Sprite* y = &b->sprites[i];
+        if( x->id != y->id || x->file_id != y->file_id || x->frame != y->frame ||
+            x->width != y->width || x->height != y->height ||
+            x->crop_width != y->crop_width || x->crop_height != y->crop_height ||
+            x->offset_x != y->offset_x || x->offset_y != y->offset_y ||
+            x->trim_x != y->trim_x || x->trim_y != y->trim_y ||
+            x->trim_width != y->trim_width || x->trim_height != y->trim_height )
+            return false;
+        size_t dim = (size_t)x->crop_width * (size_t)x->crop_height;
+        if( dim > 0 && (memcmp(x->palette_pixels, y->palette_pixels, dim) != 0 ||
+                        memcmp(x->pixel_alphas, y->pixel_alphas, dim) != 0) )
+            return false;
+    }
+    return true;
+}
+
+/*
+ * What the pre-forms decoder would do that cannot be run: read the trailer the
+ * way both decoders do and say whether a sprite's crop area overflows an int
+ * (undefined in the old code, rejected by the new), whether decoding it
+ * would allocate absurdly (skipped, for the test's own memory), and whether a
+ * trailer offset lands within a reader's width before 0, where the old
+ * readers' bounds test wrapped and they read 4 GiB past the data.
+ */
+enum sprite_shape
+{
+    SPRITE_SHAPE_OK,
+    SPRITE_SHAPE_OVERFLOW,
+    SPRITE_SHAPE_HUGE,
+    SPRITE_SHAPE_WRAP,
+};
+
+static enum sprite_shape
+sprite_shape_of(const struct bytes* b, int64_t* normal_area)
+{
+    *normal_area = 0;
+    if( b->size < 7 )
+        return SPRITE_SHAPE_OK;
+    struct RSCache_Buffer buf;
+    RSCache_BufferInit(&buf, b->exact, (uint32_t)b->size);
+    buf.position = (uint32_t)b->size - 2;
+    int count = g2_12(&buf);
+    int64_t trailer = (int64_t)b->size - 7 - (int64_t)count * 8;
+    if( trailer >= -2 && trailer < 0 )
+        return SPRITE_SHAPE_WRAP;
+    buf.position = (uint32_t)trailer;
+    int w = g2_12(&buf);
+    int h = g2_12(&buf);
+    int pal = g1(&buf) + 1;
+    int64_t palette = trailer - (int64_t)(pal - 1) * 3;
+    if( pal > 1 && palette >= -3 && palette < 0 )
+        return SPRITE_SHAPE_WRAP;
+    int cw[65536 / 8 + 1];
+    int ch[65536 / 8 + 1];
+    if( count > (int)(sizeof(cw) / sizeof(cw[0])) )
+        return SPRITE_SHAPE_HUGE;
+    for( int i = 0; i < count; i++ )
+        (void)g2_12(&buf);
+    for( int i = 0; i < count; i++ )
+        (void)g2_12(&buf);
+    for( int i = 0; i < count; i++ )
+        cw[i] = g2_12(&buf);
+    for( int i = 0; i < count; i++ )
+        ch[i] = g2_12(&buf);
+    int64_t total = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        int64_t area = (int64_t)cw[i] * ch[i];
+        if( area > INT32_MAX )
+            return SPRITE_SHAPE_OVERFLOW;
+        total += area;
+    }
+    if( total > 4000000 )
+        return SPRITE_SHAPE_HUGE;
+    *normal_area = (int64_t)w * h * count;
+    return SPRITE_SHAPE_OK;
+}
+
+/* Would the old normalise step write outside the padded buffer? */
+static bool
+sprite_normalize_oob(const struct RSCache_Dat2SpritePack* pack)
+{
+    for( int i = 0; i < pack->count; i++ )
+    {
+        const struct RSCache_Dat2Sprite* s = &pack->sprites[i];
+        if( s->width == s->crop_width && s->height == s->crop_height )
+            continue;
+        int64_t dim = (int64_t)s->width * s->height;
+        if( dim > INT32_MAX )
+            return true;
+        if( s->crop_width <= 0 || s->crop_height <= 0 )
+            continue;
+        int64_t last = (int64_t)s->width * (s->offset_y + s->crop_height - 1) + s->offset_x +
+                       s->crop_width - 1;
+        if( last >= dim )
+            return true;
+    }
+    return false;
+}
+
+static int g_sprite_ok = 0;
+static int g_sprite_oob = 0;
+static int g_sprite_overflow = 0;
+static int g_sprite_alpha_differs = 0;
+static int g_sprite_wrap = 0;
+
+static void
+sprite_compare_encode(const struct RSCache_Dat2SpritePack* pack)
+{
+    uint32_t ob = Old_Dat2SpritePackEncodeBound(pack);
+    RSCACHE_CHECK_EQ(ob, RSCache_Dat2SpritePackEncodeBound(pack));
+    for( int form = 0; form < 2; form++ )
+    {
+        const struct RSCache_SpritePackForm* f =
+            form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1;
+        RSCACHE_CHECK_EQ(ob, f->encode_bound(pack));
+    }
+    if( ob > 1u << 22 )
+        return;
+    uint32_t caps[2] = { ob, ob > 0 ? ob - 1 : 0 };
+    for( int ci = 0; ci < 2; ci++ )
+    {
+        uint8_t* a = malloc((size_t)ob + 1);
+        uint8_t* c = malloc((size_t)ob + 1);
+        assert(a);
+        assert(c);
+        memset(a, 0xAA, (size_t)ob + 1);
+        memset(c, 0xAA, (size_t)ob + 1);
+        RSCACHE_CHECK_EQ(
+            Old_Dat2SpritePackEncode(pack, a, caps[ci]),
+            RSCache_Dat2SpritePackEncode(pack, c, caps[ci]));
+        RSCACHE_CHECK(memcmp(a, c, (size_t)ob + 1) == 0);
+        free(a);
+        free(c);
+    }
+    for( int i = 0; i < pack->count && i < 3; i++ )
+    {
+        struct RSCache_Dat2Sprite* s = &pack->sprites[i];
+        int* op = Old_Dat2SpriteGetPixels(s, pack->palette, 0);
+        int* np = RSCache_Dat2SpriteGetPixels(s, pack->palette, 0);
+        RSCACHE_CHECK((op == NULL) == (np == NULL));
+        if( op && np )
+            RSCACHE_CHECK(
+                memcmp(op, np, (size_t)s->crop_width * s->crop_height * sizeof(int)) == 0);
+        free(op);
+        free(np);
+    }
+}
+
+static struct RSCache g_sp_profiles[64];
+static int g_sp_profile_count = 0;
+
+static void
+sprite_check(const struct bytes* b)
+{
+    int64_t normal_area = 0;
+    enum sprite_shape shape = sprite_shape_of(b, &normal_area);
+    if( shape == SPRITE_SHAPE_HUGE )
+        return;
+    if( shape == SPRITE_SHAPE_WRAP )
+    {
+        /* The old code faults; the new one reads the trailer as short. Run
+         * the new one for the sanitizer's sake. */
+        for( int form = 0; form < 2; form++ )
+            RSCache_Dat2SpritePackFree(RSCache_Dat2SpritePackNewDecodeForm(
+                form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1, b->exact, b->size,
+                RSCACHE_SPRITELOAD_FLAG_NONE));
+        g_sprite_wrap++;
+        return;
+    }
+    if( shape == SPRITE_SHAPE_OVERFLOW )
+    {
+        /* Undefined in the old code; the new one rejects. */
+        for( int form = 0; form < 2; form++ )
+            RSCACHE_CHECK(
+                RSCache_Dat2SpritePackNewDecodeForm(
+                    form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1,
+                    b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE) == NULL);
+        g_sprite_overflow++;
+        return;
+    }
+
+    for( int form = 0; form < 2; form++ )
+    {
+        const struct RSCache_SpritePackForm* f =
+            form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1;
+        enum RSCache_SpriteLoadFlags opaque =
+            form ? (enum RSCache_SpriteLoadFlags)RSCACHE_SPRITELOAD_FLAG_OPAQUE_INDEX
+                 : RSCACHE_SPRITELOAD_FLAG_NONE;
+
+        struct RSCache_Dat2SpritePack* o = Old_Dat2SpritePackNewDecode(
+            b->slack, b->size, (enum RSCache_SpriteLoadFlags)(RSCACHE_SPRITELOAD_FLAG_NONE | opaque));
+        struct RSCache_Dat2SpritePack* n =
+            RSCache_Dat2SpritePackNewDecodeForm(f, b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
+        RSCACHE_CHECK(sprite_pack_eq(o, n));
+        if( n )
+            sprite_compare_encode(n);
+        if( form == 0 && !b->size )
+            RSCACHE_CHECK(o == NULL);
+
+        /* Normalised: the old step wrote past its buffer for some offsets;
+         * the new one rejects those packs. */
+        bool oob = n && sprite_normalize_oob(n);
+        bool big = n && normal_area > 4000000;
+        Old_Dat2SpritePackFree(o);
+        RSCache_Dat2SpritePackFree(n);
+        if( big )
+            continue;
+        n = RSCache_Dat2SpritePackNewDecodeForm(
+            f, b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+        if( oob )
+        {
+            RSCACHE_CHECK(n == NULL);
+            g_sprite_oob++;
+        }
+        else
+        {
+            o = Old_Dat2SpritePackNewDecode(
+                b->slack, b->size,
+                (enum RSCache_SpriteLoadFlags)(RSCACHE_SPRITELOAD_FLAG_NORMALIZE | opaque));
+            RSCACHE_CHECK(sprite_pack_eq(o, n));
+            if( n )
+            {
+                g_sprite_ok++;
+                sprite_compare_encode(n);
+            }
+            Old_Dat2SpritePackFree(o);
+        }
+        RSCache_Dat2SpritePackFree(n);
+    }
+
+    /* The form-less entry point is sprite_pack_v1. */
+    struct RSCache_Dat2SpritePack* o =
+        Old_Dat2SpritePackNewDecode(b->slack, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
+    struct RSCache_Dat2SpritePack* n =
+        RSCache_Dat2SpritePackNewDecode(b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
+    RSCACHE_CHECK(sprite_pack_eq(o, n));
+    Old_Dat2SpritePackFree(o);
+    RSCache_Dat2SpritePackFree(n);
+
+    /* And the profile one: the old caller or'd in RSCache_Dat2SpriteFlags. */
+    for( int p = 0; p < g_sp_profile_count; p++ )
+    {
+        o = Old_Dat2SpritePackNewDecode(
+            b->slack, b->size, Old_Dat2SpriteFlags(&g_sp_profiles[p]));
+        n = RSCache_Dat2SpritePackNewDecodeProfile(
+            &g_sp_profiles[p], b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
+        RSCACHE_CHECK(sprite_pack_eq(o, n));
+        Old_Dat2SpritePackFree(o);
+        RSCache_Dat2SpritePackFree(n);
+    }
+}
+
+static int
+gen_sprites(uint8_t* buf, int cap)
+{
+    int count = rng() % 10 == 0 ? 0 : rng_range(1, 4);
+    int w = rng_range(0, 24);
+    int h = rng_range(0, 24);
+    int pal = rng_range(1, 12);
+    int ox[8], oy[8], cw[8], chh[8];
+    int n = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        /* Mostly art that fits its offsets; sometimes not. */
+        cw[i] = rng_range(0, w > 0 ? w : 3);
+        chh[i] = rng_range(0, h > 0 ? h : 3);
+        ox[i] = rng() % 6 == 0 ? rng_range(0, 30) : (w - cw[i] > 0 ? rng_range(0, w - cw[i]) : 0);
+        oy[i] = rng() % 6 == 0 ? rng_range(0, 30) : (h - chh[i] > 0 ? rng_range(0, h - chh[i]) : 0);
+        if( rng() % 8 == 0 )
+        {
+            cw[i] = w;
+            chh[i] = h;
+            ox[i] = oy[i] = 0;
+        }
+        int flags = (int)(rng() % 4);
+        put1(buf, &n, cap, flags);
+        int dim = cw[i] * chh[i];
+        for( int j = 0; j < dim; j++ )
+            put1(buf, &n, cap, rng() % 3 == 0 ? 0 : rng_range(0, pal - 1));
+        if( flags & 2 )
+            for( int j = 0; j < dim; j++ )
+                put1(buf, &n, cap, rng() % 2 ? 0xFF : (int)rng());
+    }
+    for( int i = 1; i < pal; i++ )
+    {
+        int c = rng() % 6 == 0 ? 0 : (int)(rng() & 0xFFFFFF);
+        put1(buf, &n, cap, c >> 16);
+        put1(buf, &n, cap, c >> 8);
+        put1(buf, &n, cap, c);
+    }
+    put2(buf, &n, cap, w);
+    put2(buf, &n, cap, h);
+    put1(buf, &n, cap, pal - 1);
+    for( int i = 0; i < count; i++ )
+        put2(buf, &n, cap, ox[i]);
+    for( int i = 0; i < count; i++ )
+        put2(buf, &n, cap, oy[i]);
+    for( int i = 0; i < count; i++ )
+        put2(buf, &n, cap, cw[i]);
+    for( int i = 0; i < count; i++ )
+        put2(buf, &n, cap, chh[i]);
+    put2(buf, &n, cap, count);
+    assert(n <= cap);
+    return n;
+}
+
+static void
+test_sprites(void)
+{
+    RSCACHE_TEST_GROUP("(d) sprite packs: both forms, raw and normalised, encode");
+
+    g_sp_profile_count = 0;
+    for( int i = 0; i < rscache_revs_count; i++ )
+        g_sp_profiles[g_sp_profile_count++] = profile_for(rscache_revs[i]);
+
+    uint8_t buf[8192];
+    for( int round = 0; round < 1500; round++ )
+    {
+        int n = gen_sprites(buf, (int)sizeof(buf));
+        check_variants(buf, n, sprite_check, round < 10);
+    }
+    for( int round = 0; round < 1500; round++ )
+    {
+        struct bytes b = bytes_random(round % 2 ? 40 : 400);
+        sprite_check(&b);
+        bytes_free(&b);
+    }
+    /* A crop area past INT_MAX. */
+    {
+        int n = 0;
+        put1(buf, &n, (int)sizeof(buf), 0);
+        put2(buf, &n, (int)sizeof(buf), 10);
+        put2(buf, &n, (int)sizeof(buf), 10);
+        put1(buf, &n, (int)sizeof(buf), 0);
+        put2(buf, &n, (int)sizeof(buf), 0);
+        put2(buf, &n, (int)sizeof(buf), 0);
+        put2(buf, &n, (int)sizeof(buf), 0xFFFF);
+        put2(buf, &n, (int)sizeof(buf), 0xFFFF);
+        put2(buf, &n, (int)sizeof(buf), 1);
+        struct bytes b = bytes_make(buf, n);
+        sprite_check(&b);
+        bytes_free(&b);
+    }
+
+    /* Where the forms differ: a stored alpha plane under a non-zero index. */
+    for( int round = 0; round < 200; round++ )
+    {
+        int n = gen_sprites(buf, (int)sizeof(buf));
+        struct RSCache_Dat2SpritePack* a = RSCache_Dat2SpritePackNewDecodeForm(
+            &RSCACHE_SPRITE_PACK_V1, buf, n, RSCACHE_SPRITELOAD_FLAG_NONE);
+        struct RSCache_Dat2SpritePack* c = RSCache_Dat2SpritePackNewDecodeForm(
+            &RSCACHE_SPRITE_PACK_V2, buf, n, RSCACHE_SPRITELOAD_FLAG_NONE);
+        if( a && c && !sprite_pack_eq(a, c) )
+            g_sprite_alpha_differs++;
+        RSCache_Dat2SpritePackFree(a);
+        RSCache_Dat2SpritePackFree(c);
+    }
+
+    printf("  sprites: %d normalised packs compared, %d normalise OOB rejected, %d "
+           "overflow rejected, %d wrapped-trailer runs; v1 != v2 on %d of 200\n",
+           g_sprite_ok, g_sprite_oob, g_sprite_overflow, g_sprite_wrap, g_sprite_alpha_differs);
+    RSCACHE_CHECK(g_sprite_ok > 500);
+    RSCACHE_CHECK(g_sprite_oob > 50);
+    RSCACHE_CHECK(g_sprite_overflow > 0);
+    RSCACHE_CHECK(g_sprite_alpha_differs > 10);
+}
+
+/* ========================================================= font metrics === */
+
+static void
+test_font_metrics(void)
+{
+    RSCACHE_TEST_GROUP("(e) font metrics: both forms, every table, every size");
+
+    uint8_t buf[400];
+    for( int round = 0; round < 3000; round++ )
+    {
+        int sizes[] = { 0, 1, 255, 256, 257, 258, 262, 263, 264, 300 };
+        int n = round < 1000 ? sizes[round % 10] : rng_range(0, 400);
+        for( int i = 0; i < n; i++ )
+            buf[i] = (uint8_t)rng();
+        struct bytes b = bytes_make(buf, n);
+        for( int form = 0; form < 2; form++ )
+        {
+            struct RSCache_Dat2FontMetrics om;
+            struct RSCache_Dat2FontMetrics nm;
+            memset(&om, 0x5A, sizeof(om));
+            memset(&nm, 0x5A, sizeof(nm));
+            bool ok = Old_Dat2FontMetricsDecodeCodec(
+                b.slack, b.size, form ? RSCACHE_CODEC_FONT_METRICS_V2 : RSCACHE_CODEC_FONT_METRICS_V1,
+                &om);
+            bool nk = RSCache_Dat2FontMetricsDecodeForm(
+                form ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1, b.exact, b.size, &nm);
+            RSCACHE_CHECK_EQ(ok, nk);
+            RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
+        }
+        for( int i = 0; i < rscache_revs_count; i++ )
+        {
+            struct RSCache p = profile_for(rscache_revs[i]);
+            struct RSCache_Dat2FontMetrics om;
+            struct RSCache_Dat2FontMetrics nm;
+            memset(&om, 0x5A, sizeof(om));
+            memset(&nm, 0x5A, sizeof(nm));
+            RSCACHE_CHECK_EQ(
+                Old_Dat2FontMetricsDecodeProfile(&p, b.slack, b.size, &om),
+                RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm));
+            RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
+        }
+        bytes_free(&b);
+    }
+}
+
+/* ======================================================== (f) the slots === */
+
+static void
+test_slots(void)
+{
+    RSCACHE_TEST_GROUP("(f) every table's gfx slots are its pins");
+
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        const struct RSCache_Rev* t = rscache_revs[i];
+        const struct gfx_pin* pin = gfx_pin_for(t->name);
+        if( !pin )
+            continue;
+        RSCACHE_CHECK(t->gfx.texture == (pin->texture == 2 ? &RSCACHE_TEXTURE_V2 : &RSCACHE_TEXTURE_V1));
+        RSCACHE_CHECK(
+            t->gfx.proctex ==
+            ((pin->proctex & RSCACHE_PROCTEX_HAS_MOD_OP) ? &RSCACHE_PROCTEX_V2 : &RSCACHE_PROCTEX_V1));
+        /* The flag words the tables reach set COMBINE_MODE and ALPHA_BLENDING
+         * together, so one bit names the material form. */
+        RSCACHE_CHECK_EQ(
+            (pin->proctex & RSCACHE_PROCTEX_HAS_COMBINE_MODE) != 0,
+            (pin->proctex & RSCACHE_PROCTEX_HAS_ALPHA_BLENDING) != 0);
+        RSCACHE_CHECK(
+            t->gfx.materials == ((pin->proctex & RSCACHE_PROCTEX_HAS_ALPHA_BLENDING)
+                                     ? &RSCACHE_MATERIAL_V2
+                                     : &RSCACHE_MATERIAL_V1));
+        RSCACHE_CHECK_EQ(t->gfx.procedural, pin->procedural);
+        RSCACHE_CHECK(
+            t->gfx.sprites == (pin->opaque ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1));
+        RSCACHE_CHECK(
+            t->gfx.font_metrics ==
+            (pin->font == 2 ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1));
+
+        struct RSCache p = profile_for(t);
+        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(&p, true), RSCache_Dat2UsesProcTextures(&p, true));
+        RSCACHE_CHECK_EQ(
+            Old_Dat2UsesProcTextures(&p, false), RSCache_Dat2UsesProcTextures(&p, false));
+    }
+}
+
 int
 main(int argc, char** argv)
 {
@@ -242,5 +1200,10 @@ main(int argc, char** argv)
     (void)argv;
     printf("gfx forms differential test\n");
     test_pins();
+    test_slots();
+    test_textures();
+    test_proctex();
+    test_sprites();
+    test_font_metrics();
     return rscache_test_report("gfx-forms");
 }

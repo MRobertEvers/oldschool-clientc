@@ -121,8 +121,8 @@ main(int argc, char** argv)
             RSCache_Dat2AnimMayaFree(maya);
             continue;
         }
-        struct RSCache_Dat2Framemap* fm = RSCache_Dat2FramemapNewDecodeCodec(
-            maya->base_id, data, size, RSCACHE_CODEC_FRAMEMAP_V1);
+        struct RSCache_Dat2Framemap* fm = RSCache_Dat2FramemapNewDecode2(
+            maya->base_id, data, size);
         free(data);
         assert(fm);
         struct RSCache_Dat2SkeletalBase* base = RSCache_Dat2SkeletalBaseNewFromFramemap(fm);

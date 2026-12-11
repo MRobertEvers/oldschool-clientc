@@ -45,8 +45,8 @@
  *             `NPC_RS2_BUILD669` here would be the 727 reading and costs 27%.
  *   spotanim  Deliberately derived, likewise: 100% as it stands, 55.9% under
  *             727's pin.
- *   frame     `FRAME_V2`, as 643: the threshold is 610 and 634 is past it.
- *   framemap  `FRAMEMAP_V3`, as every RS2 profile from 530 up.
+ *   frame     frame_v2 (table slot), as 643: the threshold is 610 and 634 is past it.
+ *   framemap  framemap_v3 (table slot), as every RS2 profile from 530 up.
  *   flo       `FLO_RS2`, the RS2 lineage's overlay/underlay reading.
  *
  * ## Decode only
@@ -78,10 +78,6 @@ RSCache_ProfileDat2Rs634(void)
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool. */
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
-    /* Animation frames: leading unused byte + higher-precision transforms (610+). */
-    cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
-    /* Skeletons / SeqBase: transform_actor + masks (530+). */
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
 
     /* Not 643's: rev 634 sequences use the payload-free 15/16/18 flags. */
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;

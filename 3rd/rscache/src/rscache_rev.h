@@ -8,6 +8,8 @@
 
 // clang-format off
 #include "forms/sound/sound_slots.h"
+#include "forms/gfx/gfx_slots.h"
+#include "forms/anim/anim_slots.h"
 #include "forms/music/music_slots.h"
 #include "forms/model/model_slots.h"
 #include "forms/seq/seq_slots.h"
@@ -46,6 +48,8 @@ struct RSCache_Rev
     uint32_t quirks;
 
     struct RSCache_SoundSlots sound;
+    struct RSCache_GfxSlots gfx;
+    struct RSCache_AnimSlots anim;
     struct RSCache_MusicSlots music;
     struct RSCache_ModelSlots model;
     struct RSCache_SeqSlots seq;

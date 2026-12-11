@@ -70,10 +70,8 @@ test_named_profiles(void)
     RSCACHE_CHECK_EQ(cache.revision, 530);
     RSCACHE_CHECK_EQ(cache.quirks, 0u);
     RSCACHE_CHECK(RSCache_IsRs2Dat2(&cache));
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FrameCodecVersion(&cache), RSCACHE_CODEC_FRAME_V1);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FramemapCodecVersion(&cache), RSCACHE_CODEC_FRAMEMAP_V3);
+    RSCACHE_CHECK(RSCache_ProfileRev(&cache)->anim.frame == &RSCACHE_FRAME_V1);
+    RSCACHE_CHECK(RSCache_ProfileRev(&cache)->anim.framemap == &RSCACHE_FRAMEMAP_V3);
     RSCACHE_CHECK(RSCache_ProfileByName("530", &cache));
     RSCACHE_CHECK_EQ(cache.revision, 530);
 
@@ -128,9 +126,8 @@ test_profile_for_identity(void)
     /* The 530 row preserves its critical boundary: skeleton V3, frame V1. */
     cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 530, 0);
     RSCACHE_CHECK(cache.rev == &RSCACHE_REV_RS530);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAMEMAP], RSCACHE_CODEC_FRAMEMAP_V3);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_AUTO);
-    RSCACHE_CHECK_EQ(RSCache_Dat2FrameCodecVersion(&cache), RSCACHE_CODEC_FRAME_V1);
+    RSCACHE_CHECK(cache.rev->anim.framemap == &RSCACHE_FRAMEMAP_V3);
+    RSCACHE_CHECK(cache.rev->anim.frame == &RSCACHE_FRAME_V1);
 }
 
 static void
@@ -354,28 +351,28 @@ test_font_metrics_codec_version(void)
 
     struct RSCache rs643 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FontMetricsCodecVersion(&rs643), RSCACHE_CODEC_FONT_METRICS_V2);
+    RSCACHE_CHECK(
+        RSCache_ProfileRev(&rs643)->gfx.font_metrics == &RSCACHE_FONT_METRICS_V2);
 
     struct RSCache rs634 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 634, RSCACHE_QUIRK_VOID_RS634_NO_XTEAS);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FontMetricsCodecVersion(&rs634), RSCACHE_CODEC_FONT_METRICS_V2);
+    RSCACHE_CHECK(
+        RSCache_ProfileRev(&rs634)->gfx.font_metrics == &RSCACHE_FONT_METRICS_V2);
 
     struct RSCache osrs230 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 230, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FontMetricsCodecVersion(&osrs230), RSCACHE_CODEC_FONT_METRICS_V1);
+    RSCACHE_CHECK(
+        RSCache_ProfileRev(&osrs230)->gfx.font_metrics == &RSCACHE_FONT_METRICS_V1);
 
     struct RSCache osrs239 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 239, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FontMetricsCodecVersion(&osrs239), RSCACHE_CODEC_FONT_METRICS_V1);
+    RSCACHE_CHECK(
+        RSCache_ProfileRev(&osrs239)->gfx.font_metrics == &RSCACHE_FONT_METRICS_V1);
 
     struct RSCache kronos = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184, RSCACHE_QUIRK_KRONOS);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2FontMetricsCodecVersion(&kronos), RSCACHE_CODEC_FONT_METRICS_V1);
+    RSCACHE_CHECK(
+        RSCache_ProfileRev(&kronos)->gfx.font_metrics == &RSCACHE_FONT_METRICS_V1);
 }
 
 static void
