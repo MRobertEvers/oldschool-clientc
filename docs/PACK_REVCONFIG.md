@@ -967,15 +967,10 @@ wide forms cannot read the same word as a different set.
   do not yet.
 - **The agreement, one for a cache on disk and a cache JS5 filled.** A cache
   JS5 filled has no pack.stamp, so the boot check above can only hold it to
-  narrow. The login carries the rest: after the username, our client states
-  the revision it speaks and the pack revconfig its client revconfig names
-  (`login_osrs.c`; only a login whose subVersion says ToriRS), and the server
-  refuses a pair that is not its own -- its wire's name and its stamp's name
-  -- before anything is raised, answering 6 ("game updated") and logging one
-  sentence naming both (`login_build_refused`). A client that read a wide
-  cache as narrow speaks osrs243 to an osrs243_<set> world and is turned
-  away there; a world booted from a Jagex cache has no stamp and holds a
-  client to the revision only. pack.stamp is not served over JS5.
+  narrow. The login carries the rest (point 4 of "Agreement between client
+  and server", below). A client that read a wide cache as narrow speaks
+  osrs243 to an osrs243_<set> world and is turned away there. pack.stamp is
+  not served over JS5.
 
 Tests: `make -C 3rd/rscache BUILD=<dir> <dir>/test_wide_ids` (codecs and
 profile), `make -C src test-wide-ids-wire` (every osrs243 wire against the
@@ -1241,6 +1236,40 @@ gets it beside its files (`pack.stamp`).
    (`step_login_os1`, nine dat1 archive checksums in a 2013 block) are
    not checked; a server revconfig asking for the check on those wires
    refuses to boot.
+
+4. The client and the world agree on the revision and the pack, at every
+   login, whatever filled the client's cache. *Built.* The stamp names its
+   pack revconfig (`name`, the file's stem); the client refuses at boot a
+   `pack.stamp` whose name is not its `[pack] revconfig`'s, and a stamp with
+   no name is from an older torirspack and is refused with "rebuild". A
+   cache JS5 filled has no `pack.stamp` to check, so the login carries the
+   check instead of JS5 serving the stamp (which would put a server-side
+   file into the client's cache protocol):
+   - Only a login whose subVersion is ours (`TORIRS_CONTROL_LOGIN_SUBVERSION`
+     or `_FRESH`) carries it: right after the username, two `pjstr`, the
+     revision its client speaks (`osrs243`, or `osrs243_<set>` when it read
+     its cache wide) and the pack revconfig its cache was built from
+     (`login_osrs_block.h`, "THE TORIRS AGREEMENT").
+   - Both are always stated and always compared. A cache no pack built (a
+     Jagex cache, a stampless world) states the name `none`
+     (`OSRS_LOGIN_PACK_NONE`), compared like any other: there is no "empty
+     means don't check". Each name is under 64 bytes; the writer asserts
+     it, and a reader that finds a name empty, over-long or unterminated
+     refuses the login (socket bytes are a runtime state, not a contract).
+   - A login without our subVersion carries no names and is byte for byte
+     a stock client's (`make -C src test-login-osrs-golden` holds it to
+     cf1cb42b's block). A plain `osrs243` world judges it as before; a world
+     on a derived revision refuses it, since a stock client cannot read the
+     wide forms.
+   - A refusal is answered 6, the reply the CRC mismatch uses, so every
+     client already shows "game updated". The server logs one line naming
+     both sides (`client said osrs243_7/pack_a, stamp says
+     osrs243/pack_b`); our client logs `client said <rev>/<pack>` from what
+     it sent, which is what its revconfig says
+     (`ToriRSServer_LoginAgreementHolds`, `login_osrs.c`).
+   Tests: `make -C src test-torirsserver-revconfig` (the function on every
+   side, and an osrs243 world letting in a matching marked client and a
+   stock one while refusing either name mismatched).
 
 rscache owns the pack revconfig parser, the build state, the layout hash and
 the master-index function. The stamp's content beyond those two numbers (the

@@ -12,6 +12,7 @@
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
 #include "engine/proctex/proctex_generator.h"
+#include "net/login/login_osrs_block.h"
 #include "net/proto/proto_adapt.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
@@ -1700,21 +1701,22 @@ App_Init(
         assert(app->net);
         ToriRS_Network_Init(app->net, rev, rsa_e, rsa_n);
         /* The pack revconfig the login states with the revision's name: the
-         * stem of [pack] revconfig, which app_wide_ids_settle checked. */
+         * stem of [pack] revconfig, which app_wide_ids_settle checked, or the
+         * none name for a cache no pack built. Stated either way: the server
+         * compares it with its stamp's (login_osrs_block.h). */
+        if( app->revconfig_profile.pack_revconfig[0] )
         {
-            char pack_name[RSCACHE_PACKSTAMP_NAME_MAX] = "";
-            const char* named = app->revconfig_profile.pack_revconfig;
+            char pack_name[RSCACHE_PACKSTAMP_NAME_MAX];
+            int stem = RSCache_PackStampNameOf(
+                app->revconfig_profile.pack_revconfig, pack_name, sizeof(pack_name));
 
-            if( named[0] )
-            {
-                int stem = RSCache_PackStampNameOf(named, pack_name, sizeof(pack_name));
-
-                /* app_wide_ids_settle refused a name with no stem. */
-                assert(stem);
-                (void)stem;
-            }
+            /* app_wide_ids_settle refused a name with no stem. */
+            assert(stem);
+            (void)stem;
             ToriRS_Network_SetPackRevconfig(app->net, pack_name);
         }
+        else
+            ToriRS_Network_SetPackRevconfig(app->net, OSRS_LOGIN_PACK_NONE);
         ToriRS_Network_Enable(app->net);
 #if !defined(TORIRS_PLATFORM_WEB)
         /* A jag-era world's maps arrive on this connection (LostCity 225):

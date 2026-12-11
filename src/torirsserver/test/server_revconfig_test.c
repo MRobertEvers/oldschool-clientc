@@ -24,6 +24,7 @@
 #include "torirsserver/torirs_server_embed.h"
 #include "torirsserver/torirs_server_revconfig.h"
 #include "torirsserver/torirs_server_session.h"
+#include "torirsserver/torirs_server_wire.h"
 
 #include "cmd/cmdbus.h"
 #include "net/login/login_osrs_block.h"
@@ -261,10 +262,12 @@ seed_fn(
     seed[3] = (int32_t)0xf0f0f0f0;
 }
 
-/* The revision the next peer speaks and the pack revconfig it states;
- * osrs243 and none unless a test says otherwise. */
+/* The revision the next peer speaks and the pack revconfig it states:
+ * osrs243 and the world's own pack name unless a test says otherwise; and
+ * whether it logs in as a stock client (no ToriRS subVersion, no names). */
 static const char* g_peer_rev = "osrs243";
-static const char* g_peer_pack = "";
+static const char* g_peer_pack = NULL;
+static int g_peer_stock = 0;
 
 static void
 peer_login(
@@ -282,7 +285,10 @@ peer_login(
     ToriRS_Network_Init(&peer->net, rev, TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
     ToriRS_Network_SetSeedFn(&peer->net, seed_fn, NULL);
-    ToriRS_Network_SetPackRevconfig(&peer->net, g_peer_pack);
+    ToriRS_Network_SetPackRevconfig(&peer->net, g_peer_pack ? g_peer_pack
+                                                            : ToriRSServer_WorldPackName());
+    if( g_peer_stock )
+        ToriRS_Network_SetLoginStock(&peer->net);
     ToriRS_Network_SetArchiveCrcs(&peer->net, crc, crc_count);
     ToriRS_Network_ConnectLogin(&peer->net, "embedded:0", name, name);
     ToriRS_Network_HandleCmd(&peer->net, TORIRS_CMD_NET_STATUS, NULL, 0);
@@ -415,28 +421,111 @@ test_login(void)
     check(login(embed, &peer, "erin", NULL, 0), "no server revconfig: the old block logs in");
     logout(embed, &peer);
 
-    /* The ToriRS agreement: a client that speaks osrs243's derived revision
-     * (it read its cache as wide) is not this osrs243 world's, whatever its
-     * CRCs say. A JS5-filled cache has no pack.stamp; this is what holds it. */
+    /* The ToriRS agreement (login_osrs_block.h): a marked login states the
+     * revision its client speaks and the pack its cache came from, and both
+     * are compared with this world's, always. A JS5-filled cache has no
+     * pack.stamp; this is what holds it. */
+    check(login(embed, &peer, "frank", NULL, 0),
+          "a marked client stating this world's osrs243 and pack logs in");
+    logout(embed, &peer);
     g_peer_rev = "osrs243_7";
-    check(!login(embed, &peer, "frank", NULL, 0),
+    check(!login(embed, &peer, "gina", NULL, 0),
           "a client speaking osrs243_7 does not log in to an osrs243 world");
     check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
     check(!ToriRSServer_EmbedPlayer(embed, peer.client_id), "and no player was made for it");
     logout(embed, &peer);
     g_peer_rev = "osrs243";
-    g_peer_pack = "pack_revconfig_osrs243";
-    check(login(embed, &peer, "gina", NULL, 0),
-          "a world with no stamp holds no client to a pack revconfig");
+    g_peer_pack = strcmp(ToriRSServer_WorldPackName(), "pack_revconfig_other") == 0
+                      ? "pack_revconfig_osrs243"
+                      : "pack_revconfig_other";
+    check(!login(embed, &peer, "hal", NULL, 0),
+          "a client stating another pack revconfig does not log in, stamp or none");
+    check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
     logout(embed, &peer);
-    g_peer_pack = "";
+    g_peer_pack = NULL;
+    g_peer_stock = 1;
+    check(login(embed, &peer, "ivy", NULL, 0),
+          "a stock login (no subVersion of ours, no names) logs in to a plain osrs243 world");
+    logout(embed, &peer);
+    g_peer_stock = 0;
 
     ToriRSServer_EmbedStop(embed);
+}
+
+/* The agreement as a function: every side of it, without a second world. */
+static void
+test_agreement(void)
+{
+    const struct ToriRSServerWire* plain = ToriRSServer_WireByName("osrs243");
+    const struct ToriRSServerWire* derived = ToriRSServer_WireByName("osrs243_7");
+    uint8_t body[256];
+    char why[512];
+    int pos;
+    int len;
+
+    assert(plain);
+    assert(derived);
+#define BODY(text) (memcpy(body, text, sizeof(text) - 1), len = (int)sizeof(text) - 1, pos = 0)
+    BODY("osrs243\0pack_a\0");
+    check(ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why, sizeof(why)),
+          "agreement: the matching pair holds");
+    check(pos == len, "and the reader is past both names");
+    BODY("osrs243\0pack_b\0");
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: another pack does not hold");
+    check(strcmp(why, "client said osrs243/pack_b, stamp says osrs243/pack_a") == 0,
+          "and the sentence names both sides");
+    BODY("osrs243_7\0pack_a\0");
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: another revision does not hold");
+    check(strcmp(why, "client said osrs243_7/pack_a, stamp says osrs243/pack_a") == 0,
+          "and the sentence names both sides");
+    BODY("osrs243\0none\0");
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: a client of no pack does not hold on a packed world");
+    pos = 0;
+    check(ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
+                                           sizeof(why)),
+          "agreement: and holds on a world of no pack (none is a name, compared)");
+    BODY("osrs243\0pack_a");
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: an unterminated pack name is a refusal, not an abort");
+    BODY("\0pack_a\0");
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: an empty revision is a refusal");
+    memset(body, 'x', 100);
+    body[100] = 0;
+    len = 101;
+    pos = 0;
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: an over-long name is a refusal");
+    pos = 0;
+    check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, NULL, 0, &pos, why, sizeof(why)),
+          "agreement: a marked login with no body is a refusal");
+    pos = 0;
+    check(ToriRSServer_LoginAgreementHolds(plain, "pack_a", 0, NULL, 0, &pos, why, sizeof(why)),
+          "agreement: an unmarked login holds on plain osrs243");
+    check(!ToriRSServer_LoginAgreementHolds(derived, "pack_a", 0, NULL, 0, &pos, why,
+                                            sizeof(why)),
+          "agreement: an unmarked login does not hold on a derived revision");
+    check(strstr(why, "osrs243_7") != NULL, "and the sentence names the derived revision");
+    BODY("osrs243_7\0pack_a\0");
+    check(ToriRSServer_LoginAgreementHolds(derived, "pack_a", 1, body, len, &pos, why,
+                                           sizeof(why)),
+          "agreement: osrs243_7 with its pack holds on an osrs243_7 world");
+#undef BODY
 }
 
 int
 main(void)
 {
+    test_agreement();
     test_parser();
     test_boot();
     test_login();

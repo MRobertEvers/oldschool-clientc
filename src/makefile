@@ -5653,6 +5653,15 @@ test-torirsserver-interface-state: $(OBJ_DIR)
 		torirsserver/torirs_server_interface_state.c $(RSPROT_BUF_SRC)
 	./$(OBJ_DIR)/ToriRSServer_InterfaceStateTest
 
+# The OSRS login block of a stock client, byte for byte against cf1cb42b's
+# (net/test/login_osrs_golden.inc): the ToriRS agreement rides only in a
+# block whose subVersion is ours (net/login/login_osrs_block.h).
+.PHONY: test-login-osrs-golden
+test-login-osrs-golden: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_osrs_golden_test $(TORIMEM_SRCS) \
+		net/test/login_osrs_golden_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	./$(OBJ_DIR)/login_osrs_golden_test
+
 test-net-login: $(OBJ_DIR) $(NET_CORE_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_login_test $(TORIMEM_SRCS) \
 		net/test/net_login_test.c $(NET_CORE_OBJS) -lm

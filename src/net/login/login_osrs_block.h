@@ -46,6 +46,8 @@
  *        pjstr password (or token)
  *   --- XTEA body, key = seed[4], to the end of the payload --------------
  *        pjstr username
+ *        pjstr revision    } THE TORIRS AGREEMENT, only when subVersion is
+ *        pjstr pack        } ours (below); a stock block goes straight on
  *        p1   packedClientSettings   bit0 lowDetail, bit1 resizable
  *        p2   width
  *        p2   height
@@ -86,6 +88,18 @@
  * before the server read them. A server that must read a Jagex client's block
  * needs that revision's permutation here first.
  *
+ * THE TORIRS AGREEMENT is two names our client states after the username,
+ * and only in a block whose subVersion is TORIRS_CONTROL_LOGIN_SUBVERSION or
+ * _FRESH: the revision it speaks (`osrs243`, or `osrs243_<set>` when it read
+ * its cache with wide ids) and the pack revconfig its cache was built from
+ * (the stamp's name, or OSRS_LOGIN_PACK_NONE for a cache no pack built). Each
+ * is shorter than OSRS_LOGIN_AGREEMENT_NAME_MAX. A block without our
+ * subVersion carries neither and is byte for byte a stock client's. The server
+ * compares both names with its own wire and stamp, always, and answers a
+ * mismatch 6 ("game updated"); it refuses an unmarked block outright on a
+ * world whose wire is a derived (wide-id) revision, which no stock client can
+ * read (docs/PACK_REVCONFIG.md, "The agreement").
+ *
  * Getting the layout wrong does not fail a login on a server that does not
  * check (the server revconfig's [login] check_crcs, off by default); on one
  * that does, it refuses every login with "game updated".
@@ -100,6 +114,50 @@
 /** A slot that carries a literal 0, no index's CRC. */
 #define OSRS_LOGIN_CRC_NO_INDEX 0xFF
 #define OSRS_LOGIN_UUID_BYTES 24
+
+/** The bound on each agreement name, terminator included: the writer
+ *  asserts under it; a reader that finds no terminator inside it refuses. */
+#define OSRS_LOGIN_AGREEMENT_NAME_MAX 64
+/** The pack name a side states when its cache was not built by a pack
+ *  revconfig (a Jagex cache, a stampless world). It is compared like any
+ *  other name: it is not "anything goes". */
+#define OSRS_LOGIN_PACK_NONE "none"
+/** The subVersion of a block that is not ours: what ToriRS_Network writes when
+ *  told to log in as a stock client (ToriRS_Network_SetLoginStock). */
+#define OSRS_LOGIN_STOCK_SUBVERSION 1
+
+/**
+ * Read one agreement name at `*pos` of `body` (`len` bytes): a NUL-terminated
+ * string of 1 .. OSRS_LOGIN_AGREEMENT_NAME_MAX - 1 bytes. Socket bytes are a
+ * runtime state, so a name that is empty, over-long or runs off the end is a
+ * 0 (the caller refuses the login), never an abort. On 1, `out` holds the
+ * name and `*pos` is past its terminator.
+ */
+static inline int
+osrs_login_agreement_name_read(
+    const uint8_t* body,
+    int len,
+    int* pos,
+    char out[OSRS_LOGIN_AGREEMENT_NAME_MAX])
+{
+    int n = 0;
+
+    while( *pos + n < len && n < OSRS_LOGIN_AGREEMENT_NAME_MAX )
+    {
+        if( body[*pos + n] == 0 )
+        {
+            if( n == 0 )
+                return 0;
+            for( int i = 0; i < n; i++ )
+                out[i] = (char)body[*pos + i];
+            out[n] = '\0';
+            *pos += n + 1;
+            return 1;
+        }
+        n++;
+    }
+    return 0;
+}
 
 /** Byte orders used by the CRC block. Named for RSProt's accessors. */
 enum OsrsLoginCrcOrder

@@ -24,6 +24,7 @@
  * Not a suite test: it needs a recording.
  *   make -C src OPT=1 PLATFORM_OBJ_BASE=<objdir> replay-group-check RECORDINGS=<file.bin>
  */
+#include "net/login/login_osrs_block.h"
 #include "cmd/cmdbus.h"
 #include "mem/torirs_mem.h"
 #include "net/net.h"
@@ -284,6 +285,7 @@ main(
         memset(c, 0, sizeof(*c));
         c->rev = rev;
         ToriRS_Network_Init(&c->net, rev, CHECK_RSA_E, CHECK_RSA_N);
+        ToriRS_Network_SetPackRevconfig(&c->net, OSRS_LOGIN_PACK_NONE);
         CmdBus_Init(&c->bus);
         c->t = NetTransport_NewReplay(&rec, rev);
         NetTransport_ReplaySetSeekFast(c->t, 1);
