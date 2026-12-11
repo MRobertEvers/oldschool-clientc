@@ -1293,6 +1293,24 @@ seed_asset_hash_fields(struct CP_Ctx* ctx)
                 }
             }
 
+            {
+                /* A sprite named `<name>,<frame>`: the comma is not pack-safe and
+                 * reads back as `_` (sanitise_name). */
+                char comma[256];
+                char* last;
+                snprintf(comma, sizeof(comma), "%s", pack_name);
+                last = strrchr(comma, '_');
+                if( last )
+                {
+                    *last = ',';
+                    if( archive_name_hashes_to(comma, identifier) )
+                    {
+                        lc_pack_set_hashname(pack, id, comma);
+                        continue;
+                    }
+                }
+            }
+
             if( a == CP_ASSET_SCRIPT )
             {
                 char cand[300];
@@ -1680,6 +1698,7 @@ cp_asset_name_find(
 int
 cp_gameval_payload(
     const struct LC_Pack* pack,
+    const char* filler,
     uint8_t** out_payload,
     uint32_t* out_size,
     int** out_ids,
@@ -1693,6 +1712,7 @@ cp_gameval_payload(
     uint32_t written;
 
     assert(pack);
+    assert(filler);
     assert(out_payload);
     assert(out_size);
     assert(out_ids);
@@ -1716,13 +1736,32 @@ cp_gameval_payload(
 
     LC_PACK_FOR_EACH(pack, id)
     {
-        if( !lc_pack_name(pack, id) )
+        const char* name = lc_pack_name(pack, id);
+        const char* hashname;
+        char spelled[256];
+        char own_filler[64];
+
+        /* `<ns>_<id>` is the tree's filler for an id the cache does not name,
+         * and an unnamed id has no file here. */
+        snprintf(own_filler, sizeof(own_filler), "%s_%d", filler, id);
+        if( strcmp(name, own_filler) == 0 )
             continue;
+        /* The cache's own spelling, where the pack line keeps it and the name
+         * is that spelling made pack-safe: `hashname("2x_standard_spells_on,0")`
+         * on `2x_standard_spells_on_0`. */
+        hashname = lc_pack_hashname(pack, id);
+        if( hashname )
+        {
+            sanitise_name(hashname, (int)strlen(hashname), spelled, (int)sizeof(spelled));
+            if( strcmp(spelled, name) == 0 )
+                name = hashname;
+        }
         ids[count] = id;
         /* The name without its terminator: the archive stores the bytes, and the
-         * reader takes the length from the size table. */
-        list.files[count] = (char*)lc_pack_name(pack, id);
-        list.file_sizes[count] = (int)strlen(lc_pack_name(pack, id));
+         * reader takes the length from the size table. The cast drops const:
+         * the members are only read, and never freed here. */
+        list.files[count] = (char*)name;
+        list.file_sizes[count] = (int)strlen(name);
         count++;
     }
     list.file_count = count;
@@ -1763,6 +1802,7 @@ emit_gameval_archive(
     int table_id,
     int archive_id,
     const char* ns,
+    const char* filler,
     const struct LC_Pack* pack,
     int* out_dirty)
 {
@@ -1775,7 +1815,7 @@ emit_gameval_archive(
     uint32_t container_size;
     int rc;
 
-    if( !cp_gameval_payload(pack, &payload, &written, &ids, &count) )
+    if( !cp_gameval_payload(pack, filler, &payload, &written, &ids, &count) )
         return 0;
 
     bound = RSCache_ArchiveEncodeBound(written, RSCACHE_ARCHIVE_COMPRESSION_GZIP);
@@ -2038,7 +2078,7 @@ cp_names_emit_gamevals(
             continue;
         }
         archives += emit_gameval_archive(ctx, out_cache_dir, table_id, type->gameval_archive,
-                                         type->name, &ctx->names.packs[t], &dirty);
+                                         type->name, type->name, &ctx->names.packs[t], &dirty);
     }
     for( int a = 0; a < CP_ASSET_COUNT; a++ )
     {
@@ -2060,7 +2100,8 @@ cp_names_emit_gamevals(
             continue;
         }
         archives += emit_gameval_archive(ctx, out_cache_dir, table_id, asset->gameval_archive,
-                                         asset->pack, &ctx->names.asset_packs[a], &dirty);
+                                         asset->pack, asset->filler, &ctx->names.asset_packs[a],
+                                         &dirty);
     }
 
     /*

@@ -21,9 +21,11 @@
 #include "datatypes/dat2_component.h"
 #include "datatypes/dat2_sprites.h"
 #include "cp_sprite.h"
+#include "checksum.h"
 #include "datatypes/dat2_texture.h"
 
 #include <assert.h>
+#include <stdarg.h>
 #include <ctype.h>
 #include <errno.h>
 #include <sys/stat.h>
@@ -2290,9 +2292,10 @@ cs2_compile_from_tree(
     if( !file )
         return;
 
+    char stem[1600];
     char path[1700];
-    snprintf(path, sizeof(path), "%s/%s/%s.%s", state->ctx->srcdir, asset->dir, file,
-             asset->codec->ext);
+    cp_asset_path(state->ctx, asset, file, stem, sizeof(stem));
+    snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
     int source_size = 0;
     char* source = (char*)slurp(path, &source_size);
     if( !source )
@@ -2594,6 +2597,78 @@ cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
 }
 
 /*
+ * One long var by id, as RSCache_CS2_NamesSeedLongVars seeds it from a script
+ * that reads it: a varc's name moves from the int table to the long one, a
+ * varp's is copied into the long table.
+ */
+static void
+cs2_seed_long_var(
+    struct RSCache_CS2_Names* names,
+    int varc,
+    int id)
+{
+    if( varc )
+    {
+        if( RSCache_CS2_NamesLookup(names, RSCACHE_CS2_NAMES_VARCLONG, id) )
+            return;
+        const char* name = RSCache_CS2_NamesLookup(names, RSCACHE_CS2_NAMES_VARCINT, id);
+        if( !name )
+            return;
+        RSCache_CS2_IntMapRemove(&names->tables[RSCACHE_CS2_NAMES_VARCINT], id);
+        RSCache_CS2_NamesSet(names, RSCACHE_CS2_NAMES_VARCLONG, id, name);
+        return;
+    }
+    if( RSCache_CS2_NamesLookup(names, RSCACHE_CS2_NAMES_VARPLONG, id) )
+        return;
+    const char* name = RSCache_CS2_NamesLookup(names, RSCACHE_CS2_NAMES_VARP, id);
+    if( name )
+        RSCache_CS2_NamesSet(names, RSCACHE_CS2_NAMES_VARPLONG, id, name);
+}
+
+/*
+ * `pack/12_clientscripts.long.vars` (cp_state_path: a fact about one revision's
+ * scripts, so it sits beside its pack file): the varps and varcs the cache's own scripts read as long,
+ * written by unpack (cp_scripts_long_vars_export). A pack with no --base has no
+ * cache scripts to find them in, and without them `%ge_newoffer_price` compiles
+ * to the int varp opcodes.
+ */
+static void
+cs2_seed_long_vars_file(struct cp_cs2_state* state)
+{
+    char path[1300];
+    char line[256];
+    int lineno = 0;
+    FILE* in;
+
+    cp_state_path(state->ctx, "12_clientscripts.long.vars", path, sizeof(path));
+    in = fopen(path, "rb");
+    if( !in )
+        return;
+    while( fgets(line, sizeof(line), in) )
+    {
+        size_t n = strlen(line);
+        int id = -1;
+        char extra = 0;
+
+        lineno++;
+        while( n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r') )
+            line[--n] = '\0';
+        if( n == 0 || strncmp(line, "//", 2) == 0 )
+            continue;
+        if( sscanf(line, "varp=%d%c", &id, &extra) == 1 && id >= 0 )
+            cs2_seed_long_var(&state->names, 0, id);
+        else if( sscanf(line, "varc=%d%c", &id, &extra) == 1 && id >= 0 )
+            cs2_seed_long_var(&state->names, 1, id);
+        else
+        {
+            fprintf(stderr, "cachepack: %s:%d: expected varp=<id> or varc=<id>\n", path, lineno);
+            exit(1);
+        }
+    }
+    fclose(in);
+}
+
+/*
  * The long varcs and varps the cache's own scripts read (51/52, 64/65). Decoded
  * straight off the disk rather than through cs2_load_script: packing, that
  * compiles the tree's source first, and the tree's source is what needs these
@@ -2602,6 +2677,8 @@ cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
 static void
 cs2_seed_long_vars(struct cp_cs2_state* state)
 {
+    cs2_seed_long_vars_file(state);
+
     struct RSCache_ClientScript** decoded = calloc((size_t)state->capacity, sizeof(*decoded));
     const struct RSCache_CS2_Script** scripts = calloc((size_t)state->capacity, sizeof(*scripts));
     assert(decoded);
@@ -2694,9 +2771,10 @@ cs2_seed_script_names(struct cp_cs2_state* state)
         if( !file )
             continue;
 
+        char stem[1600];
         char path[1700];
-        snprintf(path, sizeof(path), "%s/%s/%s.%s", state->ctx->srcdir, asset->dir, file,
-                 asset->codec->ext);
+        cp_asset_path(state->ctx, asset, file, stem, sizeof(stem));
+        snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
         FILE* source = fopen(path, "rb");
         if( !source )
         {
@@ -2708,7 +2786,7 @@ cs2_seed_script_names(struct cp_cs2_state* state)
              * name: 73 of the 241 tree's sources failed on exactly that
              * (`no proc with the name 'bankmain_build_277'`, 2026-10-20). */
             char bytecode[1700];
-            snprintf(bytecode, sizeof(bytecode), "%s/%s/%s.cs2b", state->ctx->srcdir, asset->dir, file);
+            snprintf(bytecode, sizeof(bytecode), "%s.cs2b", stem);
             FILE* raw = fopen(bytecode, "rb");
             if( raw )
             {
@@ -3178,6 +3256,94 @@ cp_scripts_link_check(struct CP_Ctx* ctx)
  * back gives this compiler's bytes rather than Jagex's. See cp_assets.h. */
 const struct CP_AssetCodec cp_codec_script = { "cs2", NULL, script_write, script_read, 1 };
 
+int
+cp_scripts_long_vars_export(struct CP_Ctx* ctx)
+{
+    char path[1300];
+    int table;
+    struct RSCache_ReferenceTable* rt;
+    uint8_t* varc_long;
+    uint8_t* varp_long;
+    int varcs = 0, varps = 0;
+    FILE* out;
+
+    assert(ctx);
+    assert(ctx->cache_open);
+    table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+    if( table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+        return 1;
+    snprintf(path, sizeof(path), "%s/scripts", ctx->srcdir);
+    {
+        struct stat st;
+        if( stat(path, &st) != 0 || !S_ISDIR(st.st_mode) )
+            return 1; /* the scripts were not unpacked */
+    }
+    rt = ctx->cache.disk->tables[table];
+    varc_long = calloc(65536, 1);
+    varp_long = calloc(65536, 1);
+    assert(varc_long);
+    assert(varp_long);
+    for( int id = 0; rt && id < rt->archive_count; id++ )
+    {
+        struct RSCache_Dat2DiskArchive* archive =
+            RSCache_Dat2DiskArchiveNewLoad(ctx->cache.disk, table, id);
+        if( !archive )
+            continue;
+        struct RSCache_ClientScript* script = RSCache_ClientScriptNewFromDecodeForm(
+            id, (const uint8_t*)archive->data, archive->data_size,
+            RSCache_ClientScriptProfileForm(&ctx->profile), false);
+        RSCache_Dat2DiskArchiveFree(archive);
+        if( !script )
+            continue;
+        for( int pc = 0; pc < script->script.op_count; pc++ )
+        {
+            int opcode = script->script.opcodes[pc];
+            int operand = script->script.int_operands[pc];
+            if( operand < 0 || operand > 0xFFFF )
+                continue;
+            if( opcode == RSCACHE_CS2_OP_PUSH_VARC_LONG || opcode == RSCACHE_CS2_OP_POP_VARC_LONG )
+                varc_long[operand] = 1;
+            else if( opcode == RSCACHE_CS2_OP_PUSH_VAR_LONG || opcode == RSCACHE_CS2_OP_POP_VAR_LONG )
+                varp_long[operand] = 1;
+        }
+        RSCache_ClientScriptFree(script);
+    }
+
+    cp_state_path(ctx, "12_clientscripts.long.vars", path, sizeof(path));
+    out = fopen(path, "wb");
+    if( !out )
+    {
+        fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
+        free(varc_long);
+        free(varp_long);
+        return 0;
+    }
+    fprintf(out, "// The varps and varcs the cache's own scripts read and write as long\n"
+                 "// (push/pop_var_long, push/pop_varc_long), by id. Neither config says so;\n"
+                 "// the script compiler needs it to compile their names to the long opcodes.\n");
+    for( int id = 0; id < 65536; id++ )
+    {
+        if( varp_long[id] )
+        {
+            fprintf(out, "varp=%d\n", id);
+            varps++;
+        }
+    }
+    for( int id = 0; id < 65536; id++ )
+    {
+        if( varc_long[id] )
+        {
+            fprintf(out, "varc=%d\n", id);
+            varcs++;
+        }
+    }
+    fclose(out);
+    printf("  scripts       %d long varp(s), %d long varc(s) -> %s\n", varps, varcs, path);
+    free(varc_long);
+    free(varp_long);
+    return 1;
+}
+
 /* ---- sprites ------------------------------------------------------------- */
 
 /*
@@ -3206,67 +3372,6 @@ const struct CP_AssetCodec cp_codec_script = { "cs2", NULL, script_write, script
  * encode of a normalised pack is a valid pack of different sprites
  * (EXCEPTIONS.md B3b).
  */
-
-static int
-sprite_write(
-    struct CP_Ctx* ctx,
-    int record_id,
-    const uint8_t* payload,
-    int size,
-    const int* file_ids,
-    int file_count,
-    const char* path_stem)
-{
-    struct RSCache_Dat2SpritePack* pack = cp_sprite_pack_decode(&ctx->profile, payload, size);
-    if( !pack || pack->count <= 0 )
-    {
-        RSCache_Dat2SpritePackFree(pack);
-        return 0;
-    }
-
-    if( ensure_dir_path(path_stem) != 0 )
-    {
-        RSCache_Dat2SpritePackFree(pack);
-        return 0;
-    }
-
-    char path[1800];
-    snprintf(path, sizeof(path), "%s/pack.meta", path_stem);
-    FILE* meta = fopen(path, "wb");
-    if( !meta )
-    {
-        RSCache_Dat2SpritePackFree(pack);
-        return 0;
-    }
-    fprintf(meta, "// Sprite pack %d — %d sprites over a shared palette.\n", record_id,
-            pack->count);
-    fprintf(meta, "// The BMPs carry the pixels; these are what a bitmap cannot hold.\n");
-    fprintf(meta, "count=%d\n", pack->count);
-    fprintf(meta, "palette=%d\n", pack->palette_length);
-    for( int i = 0; i < pack->palette_length; i++ )
-        fprintf(meta, "p%d=0x%06X\n", i, pack->palette[i] & 0xFFFFFF);
-
-    int ok = 1;
-    for( int i = 0; i < pack->count && ok; i++ )
-    {
-        const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
-        fprintf(meta, "sprite%d=%d,%d,%d,%d,%d,%d\n", i, sprite->width, sprite->height,
-                sprite->crop_width, sprite->crop_height, sprite->offset_x, sprite->offset_y);
-
-        int pixels_count = sprite->crop_width * sprite->crop_height;
-        if( pixels_count <= 0 )
-            continue;
-        int* pixels = malloc((size_t)pixels_count * sizeof(int));
-        assert(pixels);
-        cp_sprite_bmp_pixels(pack, i, pixels);
-        snprintf(path, sizeof(path), "%s/%d.bmp", path_stem, i);
-        bmp_write_file(path, pixels, sprite->crop_width, sprite->crop_height);
-        free(pixels);
-    }
-    fclose(meta);
-    RSCache_Dat2SpritePackFree(pack);
-    return ok;
-}
 
 /** Read back what `bmp_write_file` wrote: 32-bit BGRA, bottom-up, 54-byte header. */
 static int*
@@ -3312,6 +3417,537 @@ bmp_read_file(
     return pixels;
 }
 
+/*
+ * How one revision's cache stored each sprite pack, beside that revision's
+ * pack file: `pack/8_sprites.encoding` (cp_state_path), one line per group.
+ *
+ * The image is the asset: pack.meta (count, palette, geometry) and the BMPs,
+ * shared by every revision that draws it. How a cache stored it is not: in
+ * cache.osrs1 and cache.osrs243, 421 sprite packs draw the same pixels, and 12
+ * of them are stored differently (243 adds an alpha plane to 880, 943 and 1027;
+ * 871's palette holds a39d8f at 1, 939086 at 243, both drawing the same image).
+ * So the palette's order and values, the entries stored as 0, each sprite's
+ * flags byte and the alpha plane a 232+ pack stores where the client draws
+ * another are stated per revision:
+ *
+ *   group=<id> pixels=<crc32> palette=<rgb,...> palette_zero=<none|i,...>
+ *       flags=<f,...> stored_alpha=<none|<sprite>:<rle>;...>
+ *
+ * pixels= is a CRC of the drawn image (each sprite's geometry and BMP pixels):
+ * the line is used only while the image is the one it was written for. An
+ * edited image has no line that matches; it is encoded from pack.meta alone,
+ * the encoder's own layout, and the pack says so. The run-length plane is
+ * `value` or `value*count`, comma-separated, row by row.
+ */
+
+#define SPRITE_ENCODING_FILE "8_sprites.encoding"
+
+static uint32_t
+sprite_image_crc(
+    uint32_t crc,
+    const int geometry[6],
+    const int* pixels,
+    int pixels_count)
+{
+    uint8_t bytes[24];
+
+    for( int f = 0; f < 6; f++ )
+    {
+        bytes[f * 4 + 0] = (uint8_t)geometry[f];
+        bytes[f * 4 + 1] = (uint8_t)(geometry[f] >> 8);
+        bytes[f * 4 + 2] = (uint8_t)(geometry[f] >> 16);
+        bytes[f * 4 + 3] = (uint8_t)(geometry[f] >> 24);
+    }
+    crc = RSCache_Crc32(crc, bytes, sizeof(bytes));
+    for( int p = 0; p < pixels_count; p++ )
+    {
+        uint8_t px[4] = { (uint8_t)pixels[p], (uint8_t)(pixels[p] >> 8),
+                          (uint8_t)(pixels[p] >> 16), (uint8_t)(pixels[p] >> 24) };
+        crc = RSCache_Crc32(crc, px, sizeof(px));
+    }
+    return crc;
+}
+
+/* The reader's table: the file loaded once per statement directory, and kept
+ * current by the writer, so a round trip in one process (verify) reads back the
+ * line it just wrote. */
+struct sprite_encoding_line
+{
+    int id;
+    char* text;
+};
+
+static struct
+{
+    char path[1200];
+    struct sprite_encoding_line* lines;
+    int count;
+    int capacity;
+    int sorted;
+} g_sprite_encoding;
+
+static void
+sprite_encoding_reset(const char* path)
+{
+    for( int i = 0; i < g_sprite_encoding.count; i++ )
+        free(g_sprite_encoding.lines[i].text);
+    free(g_sprite_encoding.lines);
+    memset(&g_sprite_encoding, 0, sizeof(g_sprite_encoding));
+    snprintf(g_sprite_encoding.path, sizeof(g_sprite_encoding.path), "%s", path);
+    g_sprite_encoding.sorted = 1;
+}
+
+/* Takes `text`. A line for the id just put replaces it. */
+static void
+sprite_encoding_put(
+    int id,
+    char* text)
+{
+    /* The writer goes in group order, so a repeat is the last line. */
+    if( g_sprite_encoding.count > 0 && g_sprite_encoding.lines[g_sprite_encoding.count - 1].id == id )
+    {
+        free(g_sprite_encoding.lines[g_sprite_encoding.count - 1].text);
+        g_sprite_encoding.lines[g_sprite_encoding.count - 1].text = text;
+        return;
+    }
+    if( g_sprite_encoding.count == g_sprite_encoding.capacity )
+    {
+        g_sprite_encoding.capacity = g_sprite_encoding.capacity ? g_sprite_encoding.capacity * 2 : 1024;
+        g_sprite_encoding.lines = realloc(g_sprite_encoding.lines,
+                                          (size_t)g_sprite_encoding.capacity *
+                                              sizeof(*g_sprite_encoding.lines));
+        assert(g_sprite_encoding.lines);
+    }
+    if( g_sprite_encoding.count > 0 && g_sprite_encoding.lines[g_sprite_encoding.count - 1].id >= id )
+        g_sprite_encoding.sorted = 0;
+    g_sprite_encoding.lines[g_sprite_encoding.count].id = id;
+    g_sprite_encoding.lines[g_sprite_encoding.count].text = text;
+    g_sprite_encoding.count++;
+}
+
+/* A growing line. */
+struct sprite_line
+{
+    char* text;
+    size_t length;
+    size_t capacity;
+};
+
+static void
+sprite_line_add(
+    struct sprite_line* line,
+    const char* format,
+    ...)
+{
+    va_list args;
+    char piece[64];
+    int n;
+
+    va_start(args, format);
+    n = vsnprintf(piece, sizeof(piece), format, args);
+    va_end(args);
+    assert(n >= 0);
+    assert((size_t)n < sizeof(piece));
+    if( line->length + (size_t)n + 1 > line->capacity )
+    {
+        line->capacity = (line->capacity + (size_t)n + 1) * 2;
+        line->text = realloc(line->text, line->capacity);
+        assert(line->text);
+    }
+    memcpy(line->text + line->length, piece, (size_t)n + 1);
+    line->length += (size_t)n;
+}
+
+/* The writer: one process unpacks one revision, in group order. The first
+ * line of a run truncates the file. */
+static char g_sprite_encoding_written[1200];
+
+static void
+sprite_encoding_append(
+    struct CP_Ctx* ctx,
+    int record_id,
+    const struct RSCache_Dat2SpritePack* pack,
+    uint32_t image_crc)
+{
+    char path[1200];
+    struct sprite_line line = { 0 };
+    FILE* out;
+
+    sprite_line_add(&line, "group=%d pixels=%08x palette=", record_id, image_crc);
+    for( int i = 0; i < pack->palette_length; i++ )
+        sprite_line_add(&line, "%s%06x", i ? "," : "", (unsigned)pack->palette[i] & 0xFFFFFFu);
+    if( pack->palette_length == 0 )
+        sprite_line_add(&line, "none");
+    sprite_line_add(&line, " palette_zero=");
+    {
+        int any = 0;
+        for( int i = 0; i < pack->palette_length; i++ )
+        {
+            if( pack->palette_stored_zero[i >> 3] & (1u << (i & 7)) )
+            {
+                sprite_line_add(&line, "%s%d", any ? "," : "", i);
+                any = 1;
+            }
+        }
+        if( !any )
+            sprite_line_add(&line, "none");
+    }
+    sprite_line_add(&line, " flags=");
+    for( int i = 0; i < pack->count; i++ )
+        sprite_line_add(&line, "%s%d", i ? "," : "", pack->sprites[i].source_flags & 0xFF);
+    sprite_line_add(&line, " stored_alpha=");
+    {
+        int any = 0;
+        for( int i = 0; i < pack->count; i++ )
+        {
+            const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
+            int n = sprite->crop_width * sprite->crop_height;
+
+            if( !sprite->source_alphas || n <= 0 )
+                continue;
+            sprite_line_add(&line, "%s%d:", any ? ";" : "", i);
+            any = 1;
+            for( int p = 0; p < n; )
+            {
+                int run = 1;
+                while( p + run < n && sprite->source_alphas[p + run] == sprite->source_alphas[p] )
+                    run++;
+                if( run > 1 )
+                    sprite_line_add(&line, "%s%d*%d", p ? "," : "", sprite->source_alphas[p], run);
+                else
+                    sprite_line_add(&line, "%s%d", p ? "," : "", sprite->source_alphas[p]);
+                p += run;
+            }
+        }
+        if( !any )
+            sprite_line_add(&line, "none");
+    }
+
+    cp_state_path(ctx, SPRITE_ENCODING_FILE, path, sizeof(path));
+    if( strcmp(path, g_sprite_encoding_written) != 0 )
+    {
+        char dir[1200];
+        snprintf(dir, sizeof(dir), "%s", path);
+        char* slash = strrchr(dir, '/');
+        assert(slash);
+        *slash = '\0';
+        ensure_dir_path(dir);
+        out = fopen(path, "wb");
+        if( out )
+        {
+            fprintf(out,
+                    "// How this revision's cache stored each sprite pack: what the image\n"
+                    "// (pack.meta and the BMPs, shared by every revision) does not say.\n"
+                    "// pixels= is a CRC of the drawn image; a line is used only while the\n"
+                    "// image is the one it was written for (cp_decode.c, sprites).\n\n");
+            snprintf(g_sprite_encoding_written, sizeof(g_sprite_encoding_written), "%s", path);
+            sprite_encoding_reset(path);
+        }
+    }
+    else
+        out = fopen(path, "ab");
+    if( !out )
+    {
+        fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
+        exit(1);
+    }
+    fprintf(out, "%s\n", line.text);
+    fclose(out);
+    if( strcmp(path, g_sprite_encoding.path) == 0 )
+        sprite_encoding_put(record_id, line.text);
+    else
+        free(line.text);
+}
+
+static int
+sprite_encoding_cmp(
+    const void* a,
+    const void* b)
+{
+    int x = ((const struct sprite_encoding_line*)a)->id;
+    int y = ((const struct sprite_encoding_line*)b)->id;
+    return x < y ? -1 : x > y;
+}
+
+static const char*
+sprite_encoding_find(
+    struct CP_Ctx* ctx,
+    int record_id)
+{
+    char path[1200];
+    struct sprite_encoding_line key;
+    const struct sprite_encoding_line* at;
+
+    cp_state_path(ctx, SPRITE_ENCODING_FILE, path, sizeof(path));
+    if( strcmp(path, g_sprite_encoding.path) != 0 )
+    {
+        sprite_encoding_reset(path);
+        int size = 0;
+        char* text = (char*)slurp(path, &size);
+        for( char* line = text; line && *line; )
+        {
+            char* end = strchr(line, '\n');
+            if( end )
+                *end = '\0';
+            if( strncmp(line, "group=", 6) == 0 )
+            {
+                char* copy = strdup(line);
+                assert(copy);
+                sprite_encoding_put(atoi(line + 6), copy);
+            }
+            else if( line[0] && strncmp(line, "//", 2) != 0 )
+            {
+                fprintf(stderr, "cachepack: %s: not a sprite encoding line: %.60s\n", path,
+                        line);
+                exit(1);
+            }
+            line = end ? end + 1 : line + strlen(line);
+        }
+        free(text);
+    }
+    if( !g_sprite_encoding.sorted )
+    {
+        qsort(g_sprite_encoding.lines, (size_t)g_sprite_encoding.count,
+              sizeof(*g_sprite_encoding.lines), sprite_encoding_cmp);
+        g_sprite_encoding.sorted = 1;
+    }
+    if( g_sprite_encoding.count == 0 )
+        return NULL;
+    key.id = record_id;
+    at = bsearch(&key, g_sprite_encoding.lines, (size_t)g_sprite_encoding.count,
+                 sizeof(key), sprite_encoding_cmp);
+    return at ? at->text : NULL;
+}
+
+/* "key=value" out of a line, up to the next space; NULL when absent. */
+static const char*
+sprite_encoding_field(
+    const char* line,
+    const char* key,
+    size_t* length)
+{
+    size_t key_length = strlen(key);
+
+    for( const char* at = line; at && *at; )
+    {
+        if( strncmp(at, key, key_length) == 0 && at[key_length] == '=' )
+        {
+            const char* value = at + key_length + 1;
+            const char* end = strchr(value, ' ');
+            *length = end ? (size_t)(end - value) : strlen(value);
+            return value;
+        }
+        at = strchr(at, ' ');
+        if( at )
+            at++;
+    }
+    return NULL;
+}
+
+/* A comma list of numbers in `base`; -1 when it does not parse. */
+static int
+sprite_encoding_numbers(
+    const char* value,
+    size_t length,
+    int base,
+    int* out,
+    int capacity)
+{
+    int count = 0;
+    const char* end = value + length;
+
+    if( length == 4 && strncmp(value, "none", 4) == 0 )
+        return 0;
+    while( value < end )
+    {
+        char* stop;
+        long number = strtol(value, &stop, base);
+        if( stop == value || count == capacity )
+            return -1;
+        out[count++] = (int)number;
+        value = stop;
+        if( value < end && *value != ',' )
+            return -1;
+        if( value < end )
+            value++;
+    }
+    return count;
+}
+
+/*
+ * Apply the revision's line to `pack` (whose sprites hold the geometry and
+ * BMP pixels): the palette, the entries stored as 0, the flags and the stored
+ * planes. 0 when the line does not parse, which is the unpack's bug.
+ */
+static int
+sprite_encoding_apply(
+    const char* path,
+    const char* line,
+    struct RSCache_Dat2SpritePack* pack,
+    struct CP_IntList* palette)
+{
+    size_t length = 0;
+    const char* value;
+    int numbers[256];
+    int n;
+
+    value = sprite_encoding_field(line, "palette", &length);
+    n = value ? sprite_encoding_numbers(value, length, 16, numbers, 256) : -1;
+    if( n < 0 )
+        return 0;
+    palette->count = 0;
+    for( int i = 0; i < n; i++ )
+        cp_intlist_set(palette, i, numbers[i]);
+    palette->count = n;
+    pack->palette = palette->items;
+    pack->palette_length = n;
+
+    value = sprite_encoding_field(line, "palette_zero", &length);
+    n = value ? sprite_encoding_numbers(value, length, 10, numbers, 256) : -1;
+    if( n < 0 )
+        return 0;
+    for( int i = 0; i < n; i++ )
+    {
+        if( numbers[i] <= 0 || numbers[i] >= 256 )
+            return 0;
+        pack->palette_stored_zero[numbers[i] >> 3] |= (uint8_t)(1u << (numbers[i] & 7));
+    }
+
+    value = sprite_encoding_field(line, "flags", &length);
+    {
+        int* flags = malloc((size_t)(pack->count + 1) * sizeof(int));
+        assert(flags);
+        n = value ? sprite_encoding_numbers(value, length, 10, flags, pack->count) : -1;
+        if( n != pack->count )
+        {
+            free(flags);
+            return 0;
+        }
+        for( int i = 0; i < n; i++ )
+            pack->sprites[i].source_flags = flags[i];
+        free(flags);
+    }
+
+    value = sprite_encoding_field(line, "stored_alpha", &length);
+    if( !value )
+        return 0;
+    if( !(length == 4 && strncmp(value, "none", 4) == 0) )
+    {
+        const char* end = value + length;
+        while( value < end )
+        {
+            char* stop;
+            long index = strtol(value, &stop, 10);
+            if( stop == value || *stop != ':' || index < 0 || index >= pack->count )
+                return 0;
+            struct RSCache_Dat2Sprite* sprite = &pack->sprites[index];
+            int pixels_count = sprite->crop_width * sprite->crop_height;
+            int p = 0;
+            if( pixels_count <= 0 || sprite->source_alphas )
+                return 0;
+            sprite->source_alphas = malloc((size_t)pixels_count);
+            assert(sprite->source_alphas);
+            value = stop + 1;
+            while( value < end && *value != ';' )
+            {
+                long alpha = strtol(value, &stop, 10);
+                long run = 1;
+                if( stop == value || alpha < 0 || alpha > 255 )
+                    return 0;
+                value = stop;
+                if( *value == '*' )
+                {
+                    run = strtol(value + 1, &stop, 10);
+                    if( stop == value + 1 || run < 1 )
+                        return 0;
+                    value = stop;
+                }
+                if( p + run > pixels_count )
+                    return 0;
+                memset(sprite->source_alphas + p, (int)alpha, (size_t)run);
+                p += (int)run;
+                if( value < end && *value == ',' )
+                    value++;
+            }
+            if( p != pixels_count )
+                return 0;
+            if( value < end )
+                value++; /* ';' */
+        }
+    }
+    (void)path;
+    return 1;
+}
+
+static int
+sprite_write(
+    struct CP_Ctx* ctx,
+    int record_id,
+    const uint8_t* payload,
+    int size,
+    const int* file_ids,
+    int file_count,
+    const char* path_stem)
+{
+    struct RSCache_Dat2SpritePack* pack = cp_sprite_pack_decode(&ctx->profile, payload, size);
+    if( !pack || pack->count <= 0 )
+    {
+        RSCache_Dat2SpritePackFree(pack);
+        return 0;
+    }
+
+    if( ensure_dir_path(path_stem) != 0 )
+    {
+        RSCache_Dat2SpritePackFree(pack);
+        return 0;
+    }
+
+    char path[1800];
+    snprintf(path, sizeof(path), "%s/pack.meta", path_stem);
+    FILE* meta = fopen(path, "wb");
+    if( !meta )
+    {
+        RSCache_Dat2SpritePackFree(pack);
+        return 0;
+    }
+    fprintf(meta, "// Sprite pack %d — %d sprites over a shared palette.\n", record_id,
+            pack->count);
+    fprintf(meta, "// The BMPs carry the pixels; these are what a bitmap cannot hold.\n");
+    fprintf(meta, "count=%d\n", pack->count);
+    fprintf(meta, "palette=%d\n", pack->palette_length);
+    for( int i = 0; i < pack->palette_length; i++ )
+        fprintf(meta, "p%d=0x%06X\n", i, pack->palette[i] & 0xFFFFFF);
+
+    int ok = 1;
+    uint32_t image_crc = 0;
+    for( int i = 0; i < pack->count && ok; i++ )
+    {
+        const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
+        int geometry[6] = { sprite->width,       sprite->height,   sprite->crop_width,
+                            sprite->crop_height, sprite->offset_x, sprite->offset_y };
+        fprintf(meta, "sprite%d=%d,%d,%d,%d,%d,%d\n", i, sprite->width, sprite->height,
+                sprite->crop_width, sprite->crop_height, sprite->offset_x, sprite->offset_y);
+
+        int pixels_count = sprite->crop_width * sprite->crop_height;
+        if( pixels_count <= 0 )
+        {
+            image_crc = sprite_image_crc(image_crc, geometry, NULL, 0);
+            continue;
+        }
+        int* pixels = malloc((size_t)pixels_count * sizeof(int));
+        assert(pixels);
+        cp_sprite_bmp_pixels(pack, i, pixels);
+        image_crc = sprite_image_crc(image_crc, geometry, pixels, pixels_count);
+        snprintf(path, sizeof(path), "%s/%d.bmp", path_stem, i);
+        bmp_write_file(path, pixels, sprite->crop_width, sprite->crop_height);
+        free(pixels);
+    }
+    fclose(meta);
+    sprite_encoding_append(ctx, record_id, pack, image_crc);
+    RSCache_Dat2SpritePackFree(pack);
+    return ok;
+}
+
 static uint8_t*
 sprite_read(
     struct CP_Ctx* ctx,
@@ -3329,11 +3965,7 @@ sprite_read(
     if( !text )
         return NULL;
     char* wrapped = malloc((size_t)meta_size + 16);
-    if( !wrapped )
-    {
-        free(text);
-        return NULL;
-    }
+    assert(wrapped);
     int prefix = snprintf(wrapped, 16, "[pack]\n");
     memcpy(wrapped + prefix, text, (size_t)meta_size);
     free(text);
@@ -3353,7 +3985,10 @@ sprite_read(
     struct CP_IntList geometry = { 0 };
     int declared_count = 0;
     int ok = 1;
+    int** images = NULL;
 
+    (void)out_file_ids;
+    (void)out_file_count;
     for( int i = 0; i < meta.configs[0].count && ok; i++ )
     {
         const char* key = meta.configs[0].lines[i].key;
@@ -3390,14 +4025,21 @@ sprite_read(
     cp_config_file_free(&meta);
 
     uint8_t* payload = NULL;
+    if( ok && declared_count > 0 && geometry.count < declared_count * 6 )
+        ok = 0;
     if( ok && declared_count > 0 )
     {
+        uint32_t image_crc = 0;
+
         pack.count = declared_count;
         pack.palette_length = palette.count;
         pack.palette = palette.items;
         pack.sprites = calloc((size_t)declared_count, sizeof(*pack.sprites));
-        ok = pack.sprites != NULL;
+        assert(pack.sprites);
+        images = calloc((size_t)declared_count, sizeof(*images));
+        assert(images);
 
+        /* The drawn image first: which revision line (if any) is for it. */
         for( int i = 0; i < declared_count && ok; i++ )
         {
             struct RSCache_Dat2Sprite* sprite = &pack.sprites[i];
@@ -3410,24 +4052,56 @@ sprite_read(
 
             int pixels_count = sprite->crop_width * sprite->crop_height;
             if( pixels_count <= 0 )
+            {
+                image_crc = sprite_image_crc(image_crc, &geometry.items[i * 6], NULL, 0);
                 continue;
+            }
             snprintf(path, sizeof(path), "%s/%d.bmp", path_stem, i);
             int bmp_width = 0, bmp_height = 0;
-            int* pixels = bmp_read_file(path, &bmp_width, &bmp_height);
-            if( !pixels || bmp_width != sprite->crop_width || bmp_height != sprite->crop_height )
+            images[i] = bmp_read_file(path, &bmp_width, &bmp_height);
+            if( !images[i] || bmp_width != sprite->crop_width ||
+                bmp_height != sprite->crop_height )
             {
-                free(pixels);
                 ok = 0;
                 break;
             }
+            image_crc =
+                sprite_image_crc(image_crc, &geometry.items[i * 6], images[i], pixels_count);
+        }
+
+        if( ok )
+        {
+            const char* line = sprite_encoding_find(ctx, record_id);
+            char want[32];
+
+            snprintf(want, sizeof(want), "pixels=%08x ", image_crc);
+            if( line && strstr(line, want) )
+            {
+                cp_state_path(ctx, SPRITE_ENCODING_FILE, path, sizeof(path));
+                if( !sprite_encoding_apply(path, line, &pack, &palette) )
+                {
+                    fprintf(stderr, "cachepack: %s: group=%d does not parse\n", path, record_id);
+                    ok = 0;
+                }
+            }
+            else if( line )
+                fprintf(stderr, "cachepack: sprite %d: the image is not the one the revision's "
+                                "sprite encoding states; encoded from pack.meta alone\n",
+                        record_id);
+        }
+
+        for( int i = 0; i < declared_count && ok; i++ )
+        {
+            struct RSCache_Dat2Sprite* sprite = &pack.sprites[i];
+            int pixels_count = sprite->crop_width * sprite->crop_height;
+            int* pixels = images[i];
+
+            if( pixels_count <= 0 )
+                continue;
             sprite->palette_pixels = malloc((size_t)pixels_count);
             sprite->pixel_alphas = malloc((size_t)pixels_count);
-            if( !sprite->palette_pixels || !sprite->pixel_alphas )
-            {
-                free(pixels);
-                ok = 0;
-                break;
-            }
+            assert(sprite->palette_pixels);
+            assert(sprite->pixel_alphas);
             for( int p = 0; p < pixels_count; p++ )
             {
                 int rgb = pixels[p] & 0xFFFFFF;
@@ -3457,15 +4131,14 @@ sprite_read(
                 sprite->palette_pixels[p] = (uint8_t)index;
                 sprite->pixel_alphas[p] = (uint8_t)alpha;
             }
-            free(pixels);
         }
 
         if( ok )
         {
             uint32_t bound = RSCache_Dat2SpritePackEncodeBound(&pack);
             payload = malloc(bound ? bound : 1);
-            uint32_t written =
-                payload ? RSCache_Dat2SpritePackEncode(&pack, payload, bound) : 0;
+            assert(payload);
+            uint32_t written = RSCache_Dat2SpritePackEncode(&pack, payload, bound);
             if( written == 0 )
             {
                 free(payload);
@@ -3484,9 +4157,13 @@ sprite_read(
         {
             free(pack.sprites[i].palette_pixels);
             free(pack.sprites[i].pixel_alphas);
+            free(pack.sprites[i].source_alphas);
+            if( images )
+                free(images[i]);
         }
         free(pack.sprites);
     }
+    free(images);
     cp_intlist_free(&palette);
     cp_intlist_free(&geometry);
     return payload;

@@ -286,6 +286,21 @@ cp_assets_import(
     const char* assets_csv,
     const char* archive_list_path);
 
+/**
+ * The file stem a pack line's name means: `<content>/<kind dir>/<name>`, or,
+ * for a name that starts with `/`, `<content><name>` -- a file anywhere under
+ * the content root (`/models/osrs1/model_10`), so a revision's pack can name
+ * an asset that another revision's unpack filed, wherever it sits. A pack
+ * line's name is a path, not an id.
+ */
+void
+cp_asset_path(
+    const struct CP_Ctx* ctx,
+    const struct CP_Asset* asset,
+    const char* name,
+    char* out,
+    size_t cap);
+
 /** What cp_asset_payload found for one archive. */
 enum CP_AssetPayloadResult
 {
@@ -367,5 +382,10 @@ cp_assets_name_worldmap(struct CP_Ctx* ctx);
  *  `cp_assets_name_worldmap`; used as the default member name on export. */
 const char*
 cp_assets_worldmap_member(int file_id);
+
+/** Unpack: write `pack/12_clientscripts.long.vars`, the vars the cache's scripts read as long
+ *  (see cs2_seed_long_vars_file). A no-op when the scripts were not unpacked. */
+int
+cp_scripts_long_vars_export(struct CP_Ctx* ctx);
 
 #endif

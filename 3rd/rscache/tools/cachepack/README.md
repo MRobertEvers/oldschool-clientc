@@ -442,9 +442,11 @@ worse trade than a line of output.
 ## Fidelity
 
 `cachepack verify` holds each table to a bar, and the bar differs by kind. Whole-cache
-byte-identity is **not** the bar and is not reachable: Jagex's packer does not write
-config opcodes in ascending order and the encoders do, so records come back at
-identical length with different bytes (`EXCEPTIONS.md` B3).
+byte-identity is not `verify`'s bar: it measures the codecs alone, and Jagex's packer
+does not write config opcodes in the encoders' order, so records come back at
+identical length with different bytes (`EXCEPTIONS.md` B3). The tree carries what
+the codecs drop, and `cachepack exact` (below) holds the whole cache to byte
+identity.
 
 | kind | bar |
 |---|---|
@@ -453,8 +455,63 @@ identical length with different bytes (`EXCEPTIONS.md` B3).
 | `script` | semantic only — its friendly form is decompiled source, and compiling it back gives this compiler's bytes rather than Jagex's. Measured by `test/test_cs2.c` |
 
 Sprites are the worked example of why the asset bar is length rather than bytes:
-100% same-length, 24–29% exact, because the decoder does not retain the per-sprite
-flags byte and always writes row-major. Nothing is lost.
+a pack.meta written before `flags<i>` existed repacks 100% same-length, 24–29%
+exact, because without that key the encoder writes row-major. Nothing is lost.
 
 `test/test_cachepack_fidelity.sh` runs this on every `make -C 3rd/rscache test`, and
 skips loudly when no cache is present — no cache is committed.
+
+### The exact bar: `cachepack exact`
+
+Beside the per-kind bars above there is one for the whole cache: a tree unpacked
+from a cache, packed again with **no** `--base`, gives back that cache. Every
+group's stored container is byte-identical (compression type, compressed bytes,
+the 2-byte version trailer) and so is every reference table, so the master index
+CRCs are the official ones. Sector order in `main_file_cache.dat2` is not part of it.
+
+    cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR] [--examples N]
+    cachepack exact --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]
+    make -C 3rd/rscache test-exact [EXACT_CACHE=... EXACT_REV=...]
+
+packs TREE (or one output of a pack revconfig, `client` by default, with
+`pack --revconfig ... --exact`) into `--tmp`/packed, then reports per index the
+groups identical, differing, missing and extra, compares every reference table
+and prints both master CRCs; it exits non-zero on any difference. cache.osrs1
+(39,783 groups, 16 tables) and cache.osrs243 (121,669 groups, 23 tables) pass
+from a fresh unpack, and cache.osrs1 passes through a pack revconfig written by
+`tools/pack_revconfig_init.py --assets`.
+
+What the cache held that no asset says is a fact about **one revision**, so it
+sits beside that revision's pack files, never beside a shared asset
+(docs/PACK_REVCONFIG.md, "One folder per kind of asset"). In an unpacked tree
+that is `pack/`; for a pack revconfig, the revconfig's own folder
+(`pack/<rev>/`). All written by `unpack`, every value stated:
+
+| file | carries |
+|---|---|
+| `<stem>.groups` | each reference table's protocol, version, flags and own compression; per group its compression, version, trailer and (named tables) name hash and file name hashes. `pack` (and `pack --revconfig --exact`) re-states every listed group and table from it at the end (cp_exact.c). |
+| `8_sprites.encoding` | per sprite pack: the palette as this revision stored it, the entries stored as 0, each sprite's flags byte (stored by column, alpha plane stored) and the alpha plane a 232+ pack stores where the client draws another (run-length). Keyed by a CRC of the drawn image: a line is used only while the BMPs are the image it was written for; an edited image is encoded from pack.meta alone, and pack says so. |
+| `5_maps.xteas.json` | the map keys: unpack decrypts each keyed loc file with them and pack encrypts it again. A zero key means stored plain. A pack revconfig may name the file instead (`[sources] keys`); a stated file that is missing is an error. Pack copies it beside the cache it wrote. |
+| `12_clientscripts.long.vars` | the varps and varcs the cache's scripts read as long, which the script compiler needs and neither config states. |
+| `configs/all.<type>.order` | (with the records, which are per revision already) for overlay, loc, npc, obj, seq, spotanim: the stored opcode order of each record whose cache bytes are not what pack writes from its text — Jagex's packer wrote each record in its own source order, some with a field stated twice or under an alias code. Grammar in cp_order.h. Pack keeps the order only while the result decodes to what the text says. |
+
+The sprite facts are per revision because they differ between revisions for the
+same image: of the 421 sprite packs cache.osrs1 and cache.osrs243 draw
+identically, 12 are stored differently (243 adds an alpha plane to 880, 943 and
+1027; 871's palette has another colour at an index its pixels use, same drawn
+image). `pack.meta` keeps a palette, the count and the geometry: the image.
+
+A pack line's name is a path. `npc/npc_232_head` is under the kind's folder
+(`models/`); a name that starts with `/` is under the content root
+(`/models/osrs1/model_10`, `/elsewhere/sp0`), so a revision can name an asset
+another revision's unpack filed (cp_asset_path).
+
+Compression is Jagex's, reproduced: gzip is zlib's deflate at level 6, memLevel 8,
+behind the fixed header `1f8b0800000000000000`; bzip2 is libbz2 at block size 1
+without its `BZh1` magic. miniz's deflate and the in-tree bzip2 encoder
+(EXCEPTIONS.md A1) give other bytes, so `src/container_exact.c` uses vendored
+zlib 1.3.1 (`3rd/zlib`, deflate only) and bzip2 1.0.8 (`3rd/bzip2`); only the
+tools link them. Which of the three a group was stored with is not predictable
+from its size (osrs1 indexes 6, 7, 11, 12 and 255 break "smallest wins"), so it
+is stated per group. `test/test_container_exact.c` pins both against bytes
+Python's zlib and bz2 made.

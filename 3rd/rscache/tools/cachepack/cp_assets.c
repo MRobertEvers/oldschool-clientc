@@ -20,6 +20,7 @@ extern const struct CP_AssetCodec cp_codec_defaults;
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
+#include "xtea_config.h"
 
 #include "datatypes/dat2_config_idk.h"
 #include "datatypes/dat2_config_loc.h"
@@ -1214,6 +1215,25 @@ report_orphans(
                orphans, first);
 }
 
+/*
+ * The XTEA key a map group is encrypted with, or NULL when it is stored plain.
+ *
+ * xteas.json lists every loc group of an encrypted cache, and gives the ones
+ * Jagex stored plain the key 0,0,0,0 (cache.osrs1: 145 of 926). A zero key is
+ * not "no encryption" to XTEA -- it is a key like any other -- so treating it
+ * as one encrypted every plain square on the way back in.
+ */
+static uint32_t*
+cp_asset_xtea_key(
+    int table_id,
+    int archive_id)
+{
+    int32_t* key = RSCache_XteaConfigFindKey(table_id, archive_id);
+    if( !key || (!key[0] && !key[1] && !key[2] && !key[3]) )
+        return NULL;
+    return (uint32_t*)key;
+}
+
 static int
 export_one(
     struct CP_Ctx* ctx,
@@ -1242,13 +1262,13 @@ export_one(
     for( int a = 0; a < rt->id_count; a++ )
     {
         int archive_id = rt->ids[a];
-        /* An encrypted group opens with its key (tool_dat2_open loads the
-         * cache's xteas.json); with no key it is read as stored, as before. */
+        /* An encrypted group opens with its key, from the cache's xteas.json
+         * (tool_dat2_open and cp_exact_keys_unpack load it); with no key, or
+         * an all-zero one, it is read as stored. Pack encrypts it again with
+         * the same key. */
         struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
             ctx->cache.disk, table_id, archive_id,
-            (asset->flags & CP_ASSET_ENCRYPTED)
-                ? RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id)
-                : NULL);
+            (asset->flags & CP_ASSET_ENCRYPTED) ? cp_asset_xtea_key(table_id, archive_id) : NULL);
         if( !archive )
         {
             /* Map archives before OldSchool 237 are XTEA encrypted, and a square
@@ -1621,6 +1641,24 @@ put_archive(
     return rc == 0;
 }
 
+void
+cp_asset_path(
+    const struct CP_Ctx* ctx,
+    const struct CP_Asset* asset,
+    const char* name,
+    char* out,
+    size_t cap)
+{
+    assert(ctx);
+    assert(asset);
+    assert(name);
+    assert(out);
+    if( name[0] == '/' )
+        snprintf(out, cap, "%s%s", ctx->srcdir, name);
+    else
+        snprintf(out, cap, "%s/%s/%s", ctx->srcdir, asset->dir, name);
+}
+
 /*
  * One archive's payload from the tree: the codec's form first, then a split
  * archive's members, then the raw file, then `<name>.memberpack`'s member ids
@@ -1648,7 +1686,7 @@ cp_asset_payload(
     assert(out_file_ids);
     assert(out_file_count);
     char base[1600];
-    snprintf(base, sizeof(base), "%s/%s/%s", ctx->srcdir, asset->dir, name);
+    cp_asset_path(ctx, asset, name, base, sizeof(base));
 
     uint8_t* payload = NULL;
     int payload_size = 0;
@@ -1709,7 +1747,7 @@ cp_asset_payload(
 
                     if( !listed )
                         continue;
-                    snprintf(member_path, sizeof(member_path), "%s/%s/%s", ctx->srcdir, asset->dir, listed);
+                    cp_asset_path(ctx, asset, listed, member_path, sizeof(member_path));
                     if( !read_file(member_path, &bytes, &bytes_size) )
                     {
                         missing++;
@@ -1954,7 +1992,7 @@ import_one(
 
         uint32_t* key = NULL;
         if( asset->flags & CP_ASSET_ENCRYPTED )
-            key = RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id);
+            key = cp_asset_xtea_key(table_id, archive_id);
 
         if( !out_cache_dir )
         {
@@ -2390,6 +2428,13 @@ cp_assets_verify(
     printf("  %-19s %8s %8s %8s %8s   %6s %6s %6s\n", "table", "records", "exact", "same-len",
            "differ", "codec", "declin", "unread");
 
+    /* A codec that states what the cache held beside the pack files (the
+     * sprite encodings) states it in the scratch, read back from there: the
+     * round trip must not write into the --src tree. */
+    char statedir[sizeof(ctx->statedir)];
+    memcpy(statedir, ctx->statedir, sizeof(statedir));
+    snprintf(ctx->statedir, sizeof(ctx->statedir), "%s/pack", tmpdir);
+
     int ok = 1;
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
     {
@@ -2398,6 +2443,7 @@ cp_assets_verify(
         if( !verify_one_asset(ctx, i, tmpdir) )
             ok = 0;
     }
+    memcpy(ctx->statedir, statedir, sizeof(statedir));
 
     printf("\n`differ` is the only column that fails a run: it means the payload came back a\n"
            "different length, i.e. a field did not survive. `same-len` is byte ordering —\n"
