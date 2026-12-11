@@ -2,6 +2,7 @@
  * `cachepack pack --revconfig`: see cp_revconfig.h for the contract.
  */
 #include "cp_revconfig.h"
+#include "cp_merge.h"
 #include "cp_exact.h"
 #include "cp_assets.h"
 #include "cp_incremental.h"
@@ -110,6 +111,43 @@ rv_words(
     return count;
 }
 
+/* `path` with its `.` and `dir/..` segments folded, lexically (no file
+ * system): two spellings of one walked file compare equal. */
+static void
+rv_normalize(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    char copy[1024];
+    const char* parts[128];
+    int count = 0;
+    int absolute = path[0] == '/';
+    size_t at = 0;
+
+    snprintf(copy, sizeof(copy), "%s", path);
+    for( char* p = copy; *p; p++ )
+        if( *p == '\\' )
+            *p = '/';
+    for( char* part = strtok(copy, "/"); part; part = strtok(NULL, "/") )
+    {
+        if( strcmp(part, ".") == 0 )
+            continue;
+        if( strcmp(part, "..") == 0 && count > 0 && strcmp(parts[count - 1], "..") != 0 )
+        {
+            count--;
+            continue;
+        }
+        assert(count < 128);
+        parts[count++] = part;
+    }
+    out[0] = '\0';
+    if( absolute )
+        at = (size_t)snprintf(out, out_size, "/");
+    for( int i = 0; i < count && at < out_size; i++ )
+        at += (size_t)snprintf(out + at, out_size - at, "%s%s", i ? "/" : "", parts[i]);
+}
+
 int
 cp_rev_open(
     struct CP_Ctx* ctx,
@@ -123,6 +161,8 @@ cp_rev_open(
     const struct RSCache_PackRevValue* rev = rv_value(config, "sources", "rev");
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
     const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
+    const struct RSCache_PackRevValue* client = rv_value(config, "sources", "client");
+    const struct RSCache_PackRevValue* edits = rv_value(config, "sources", "edits");
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
@@ -147,6 +187,15 @@ cp_rev_open(
     rev_name = rev_override ? rev_override : (rev ? rev->value : NULL);
     if( !rev_name || !rev_name[0] )
         return rv_fail(err, config->path, 0, "[sources] rev is not stated (or pass --rev)");
+
+    /* `client = pure`: the client output is the base revision's cache and
+     * nothing the tree authors (CP_Ctx.client_pure). `tree` (the default): the
+     * client records are the merged tree's, as a lane's are. */
+    if( client && strcmp(client->value, "pure") == 0 )
+        ctx->client_pure = 1;
+    else if( client && strcmp(client->value, "tree") != 0 )
+        return rv_fail(err, client->revconfig, client->line,
+                       "[sources] client = %s: `pure` or `tree`", client->value);
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
     /* This revision's statements (cp_exact.h, the sprite encodings, the long
@@ -226,6 +275,62 @@ cp_rev_open(
         ranks[r] = r == 0 ? 0 : 1;
     }
     cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, g_rv.root_count);
+
+    /* `edits = <file>...`: the tree's own values for the cache's records, each
+     * file named (tools/pack_pure_split.py writes configs/treeedits.<type>).
+     * Only a named file merges as one, and a walked one the layout does not
+     * name is refused rather than taken for an authored overlay. */
+    {
+        static char named[CP_MERGE_EDITS_MAX][1024];
+        const char* paths[CP_MERGE_EDITS_MAX];
+        int count = 0;
+
+        if( edits )
+        {
+            count = rv_words(edits->value, &named[0][0], sizeof(named[0]), CP_MERGE_EDITS_MAX);
+            if( count < 0 )
+                return rv_fail(err, edits->revconfig, edits->line,
+                               "[sources] edits: at most %d files", CP_MERGE_EDITS_MAX);
+        }
+        for( int i = 0; i < count; i++ )
+        {
+            char rel[1024];
+            int found = 0;
+
+            snprintf(rel, sizeof(rel), "%s", named[i]);
+            rv_path(edits, rel, named[i], sizeof(named[i]));
+            for( int w = 0; w < ctx->walk.count && !found; w++ )
+            {
+                char a[1024], b[1024];
+
+                rv_normalize(ctx->walk.files[w].path, a, sizeof(a));
+                rv_normalize(named[i], b, sizeof(b));
+                if( strcmp(a, b) == 0 )
+                {
+                    snprintf(named[i], sizeof(named[i]), "%s", ctx->walk.files[w].path);
+                    found = 1;
+                }
+            }
+            if( !found )
+                return rv_fail(err, edits->revconfig, edits->line,
+                               "[sources] edits: %s is not a config file under [sources] "
+                               "configs", rel);
+            paths[i] = named[i];
+        }
+        cp_merge_edits_set(paths, count);
+        for( int w = 0; w < ctx->walk.count; w++ )
+        {
+            const char* base = strrchr(ctx->walk.files[w].path, '/');
+
+            base = base ? base + 1 : ctx->walk.files[w].path;
+            if( strncmp(base, CP_MERGE_TREEEDITS_PREFIX, strlen(CP_MERGE_TREEEDITS_PREFIX)) == 0 &&
+                !cp_merge_edits_named(ctx->walk.files[w].path) )
+                return rv_fail(err, edits ? edits->revconfig : config->path,
+                               edits ? edits->line : 0,
+                               "%s is not named by [sources] edits: name it, or remove it",
+                               ctx->walk.files[w].path);
+        }
+    }
     cp_constants_load(ctx);
     printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
     return 1;
@@ -256,6 +361,7 @@ cp_rev_close(struct CP_Ctx* ctx)
     RSCache_EntryKindsFree(ctx->entry_kinds);
     ctx->entry_kinds = NULL;
     cp_ctx_fields_free(ctx);
+    cp_merge_edits_set(NULL, -1);
     g_rv.open = 0;
 }
 
@@ -735,9 +841,37 @@ rv_group_at(
     return group && (group->outputs & b->bit) ? group : NULL;
 }
 
+/* One group carried whole from the base cache: its stored bytes as they are. */
+static int
+rv_base_group(
+    struct rv_build* b,
+    const struct RSCache_PackRevGroup* group)
+{
+    struct rv_group* g = &b->groups[rv_slot(b, group)];
+    struct RSCache_Dat2DiskArchive* raw =
+        RSCache_Dat2DiskArchiveNewLoadRaw(b->ctx->cache.disk, b->table_id, (int)group->id);
+
+    if( !raw )
+        return rv_fail(&b->pending, group->pack, group->line,
+                       "%s: a pure client carries it from the base cache, which has no "
+                       "group %u in index %d", group->name, group->id, b->table_id);
+    g->whole = malloc((size_t)raw->data_size);
+    assert(g->whole);
+    memcpy(g->whole, raw->data, (size_t)raw->data_size);
+    g->whole_size = (uint32_t)raw->data_size;
+    RSCache_Dat2DiskArchiveFree(raw);
+    g->ready = 1;
+    b->groups_whole++;
+    return 1;
+}
+
 /*
  * The gameval index: flat archives from the names (types, then assets, in
  * cachepack's order), then the raw ones in id order — today's emit.
+ *
+ * A pure client (CP_Ctx.client_pure) carries every gameval group from the base
+ * cache instead: the names are the tree's (filler names for every id, our
+ * renames), and Jagex's table is the revision's.
  */
 static int
 rv_prepare_gamevals(struct rv_build* b)
@@ -745,6 +879,18 @@ rv_prepare_gamevals(struct rv_build* b)
     struct CP_Ctx* ctx = b->ctx;
     int dirty = 0;
     char name[160];
+
+    if( ctx->client_pure )
+    {
+        for( int i = 0; i < b->index->group_count; i++ )
+        {
+            const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+
+            if( (group->outputs & b->bit) && !rv_base_group(b, group) )
+                return 0;
+        }
+        return 1;
+    }
 
     for( int pass = 0; pass < 2; pass++ )
     {
