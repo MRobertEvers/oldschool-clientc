@@ -104,6 +104,17 @@ app_provider_set_cache_profile(
         RSCache_GameName(profile.game),
         profile.revision,
         quirks_buf);
+    /* Every decoder reads its layouts from the revision table; an identity the
+     * registry (3rd/rscache/include/rscache_revs.h) does not list cannot be
+     * decoded, so it stops here, naming itself, rather than at the first record. */
+    if( !profile.rev )
+        TORIRS_ERR(
+            "app: no rscache revision table for epoch=%s game=%s revision=%d quirks=%s\n",
+            RSCache_EpochName(profile.epoch),
+            RSCache_GameName(profile.game),
+            profile.revision,
+            quirks_buf);
+    assert(profile.rev);
     if( ToriTelemetry_DebugEnv("TORIRS_TRACE_NATIVE_UI") )
         TORIRS_REPORT(
             "NATIVE_REVISION epoch=%s game=%s revision=%d\n",

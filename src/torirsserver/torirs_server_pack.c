@@ -1278,12 +1278,9 @@ main(
     validate_requirements();
     validate_categories(content);
     {
-        struct RSCache profile = RSCache_ProfileZero();
+        struct RSCache profile = ToriRSServer_CacheProfile();
         struct RSCache_Dat2Disk* disk;
 
-        profile.game = RSCACHE_GAME_OLDSCHOOL;
-        profile.epoch = RSCACHE_EPOCH_DAT2;
-        profile.revision = TORIRSSERVER_CACHE_REVISION;
         disk = RSCache_Dat2DiskNewFromDirectory(cache);
         if( disk )
         {

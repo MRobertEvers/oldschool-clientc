@@ -183,7 +183,9 @@ check(char const* path)
         struct RSCache profile =
             RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, rec.revision, 0);
 
-        if( npc_cache && npc_cache[0] )
+        if( npc_cache && npc_cache[0] && !profile.rev )
+            printf("  npc types: no revision table for osrs %d\n", rec.revision);
+        else if( npc_cache && npc_cache[0] )
             types = ReplayNpcTypes_NewFromCacheDir(npc_cache, &profile);
         printf("  npc types: %s\n", types ? npc_cache : "none (a typed customisation stops its frame)");
     }

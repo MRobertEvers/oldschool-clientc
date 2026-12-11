@@ -262,34 +262,32 @@ test_dialect_for_cache(void)
 {
     printf("TEST: CS2_DialectForCache picks by game and revision\n");
 
-    struct RSCache rs2 = RSCache_ProfileZero();
-    rs2.game = RSCACHE_GAME_RS2;
-    rs2.epoch = RSCACHE_EPOCH_DAT2;
-    rs2.revision = 643;
+    /* Profiles as the registry makes them. 229 and an unknown revision have no
+     * revision table (rev NULL: they cannot decode a record), but the dialect
+     * reads only the identity. */
+    struct RSCache rs2 = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643, 0u);
     CHECK(CS2_DialectForCache(&rs2) == &CS2VM2_DIALECT_RS2_634, "rs2 dat2 -> RS2_634");
 
-    struct RSCache osrs = RSCache_ProfileZero();
-    osrs.game = RSCACHE_GAME_OLDSCHOOL;
-    osrs.epoch = RSCACHE_EPOCH_DAT2;
-    osrs.revision = 239;
+    struct RSCache osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 239, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs 239 -> OSRS");
 
-    osrs.revision = 230;
+    osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 230, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS_230, "osrs 230 -> OSRS_230");
-    osrs.revision = 231;
+    osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 231, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs 231 -> OSRS");
-    osrs.revision = 229;
+    osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 229, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS_229, "osrs 229 -> OSRS_229");
-    osrs.revision = 242;
+    osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 242, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs 242 -> OSRS");
-    osrs.revision = 243;
+    osrs = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 243, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS_243, "osrs 243 -> OSRS_243");
     /* 243's string keyboard takes a third int (script 1838). */
     CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS_243, 6522), CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V2,
              "osrs 243: 6522 is the three-argument keyboard");
     CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS, 6522), CS2_OP_MOBILE_KEYBOARDSHOWSTRING_V1,
              "osrs 231-242: 6522 is the two-argument keyboard");
-    osrs.revision = RSCACHE_REVISION_UNKNOWN;
+    osrs = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, RSCACHE_REVISION_UNKNOWN, 0u);
     CHECK(CS2_DialectForCache(&osrs) == &CS2VM2_DIALECT_OSRS, "osrs of unknown revision -> OSRS");
     CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_OSRS_229, 51), CS2_OP_PUSH_VARC_LONG, "osrs 229: 51");
     CHECK_EQ(CS2VM2_DialectTranslate(&CS2VM2_DIALECT_RS2_634, 51), CS2_OP_SWITCH, "rs2: 51 is SWITCH");

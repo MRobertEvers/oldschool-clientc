@@ -339,12 +339,9 @@ ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)
     ToriRSServer_NpcInfoFree();
 
     memset(&load, 0, sizeof(load));
-    load.profile = RSCache_ProfileZero();
-    load.profile.game = RSCACHE_GAME_OLDSCHOOL;
-    load.profile.epoch = RSCACHE_EPOCH_DAT2;
-    /* The declared revision decides every codec branch (rscache_profile.c), the
-     * one cachepack encoded these records under (`meta.ini`). */
-    load.profile.revision = TORIRSSERVER_CACHE_REVISION;
+    /* The declared revision's table decides every layout: the one cachepack
+     * encoded these records under (`meta.ini`). */
+    load.profile = ToriRSServer_CacheProfile();
 
     visited = ToriRSServer_ServPackEachRecord(pack, RSCACHE_DAT2_CONFIG_KIND_NPC, npc_load_record,
                                               &load);

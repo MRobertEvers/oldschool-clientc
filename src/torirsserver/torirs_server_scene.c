@@ -1137,14 +1137,12 @@ int
 ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
 {
     struct ToriRSServerKindRecords records;
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile;
 
     assert(pack);
     if( g_loc_configs )
         return g_loc_config_count;
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    profile = ToriRSServer_CacheProfile();
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, &records) )
         return -1;
 

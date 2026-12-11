@@ -69,16 +69,14 @@ static int32_t* g_seq_cycles;
 int
 ToriRSServer_SeqInfoLoad(struct RSCache_ServerPack* pack)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile;
     struct ToriRSServerKindRecords records;
     int loaded = 0;
 
     assert(pack);
     ToriRSServer_SeqInfoFree();
 
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    profile = ToriRSServer_CacheProfile();
 
     /* The server pack's client records: the merge of the tree, encoded by the
      * codec this decoder reads. */
