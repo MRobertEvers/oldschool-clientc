@@ -41,7 +41,16 @@ FILES = {
     "server/scripts/q/q.rs2": "[proc,q]\n%varp0_cookquest = 1;\nmes(\"%varp6400_bankpin set\");\n"
                               "%varbit_golem_x = 1;\n%varb1_varbit_1 = %varp2_qp;\n",
     "scripts/s.cs2": "[clientscript,s]\nif (%varc0_meslayermode = 1) {}\n",
+    # A revision's own folders (`.revision`): another cache's names, never
+    # read or rewritten as the tree's.
+    "configs/osrs1/.revision": "osrs1\n",
+    "configs/osrs1/all.varbit": "[varb5_gone]\nbasevar=varp0_cookquest\n",
+    "server/scripts/osrs1/.revision": "osrs1\n",
+    "server/scripts/osrs1/o.rs2": "[proc,o]\n%varp0_cookquest = 1;\n%newquest = 1;\n",
+    "server/scripts/osrs1/o.varp": "[varp6400_bankpin]\ntransmit=yes\n",
 }
+
+REVISION_DIRS = ("configs/osrs1", "server/scripts/osrs1")
 
 
 def build(root: Path) -> Path:
@@ -211,6 +220,20 @@ class Migrate(unittest.TestCase):
         before = self.snapshot()
         self.assertEqual(m.name_bare_vars(self.tree, True), (0, 0))
         self.assertEqual(before, self.snapshot())
+
+    def revision_files(self):
+        return {k: v for k, v in self.snapshot().items() if k.startswith(REVISION_DIRS)}
+
+    def test_revision_folders_untouched(self):
+        before = self.revision_files()
+        vm = m.VarMap(self.tree, Path("/nonexistent"))
+        self.assertEqual(vm.map["varb5_gone"], "varbit_gone",
+                         "a block in a revision's folder does not make a var ours")
+        m.step_vars(self.args(), [])
+        m.step_maps(self.args(), [])
+        m.step_tables(self.args(), [])
+        m.name_bare_vars(self.tree, True)
+        self.assertEqual(before, self.revision_files(), "nothing under a .revision folder is rewritten")
 
 
 if __name__ == "__main__":

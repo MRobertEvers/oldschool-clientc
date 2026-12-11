@@ -69,6 +69,7 @@ tables  Our name tables lose their ids (rule 3). Each `pack/<type>.alloc`
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import struct
@@ -245,7 +246,9 @@ def block_names(dirs: list[Path], kind: str) -> set[str]:
     for d in dirs:
         if not d.exists():
             continue
-        for root, _dirs, files in os.walk(d):
+        if under_revision(d):
+            continue
+        for root, _dirs, files in walk_tree(d):
             for f in files:
                 if f == f"all.{kind}" or f.endswith(f".{kind}"):
                     text = Path(root, f).read_text(encoding="utf-8", errors="replace")
@@ -284,7 +287,7 @@ class VarMap:
                 gameval[k] = {}
         authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / f"all.{k}.compack")
                         if "authored" in note} for k in OLD_PREFIX}
-        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
             if (tree / "ported").is_dir() else []
 
         for kind in OLD_PREFIX:
@@ -531,11 +534,42 @@ def restamp(text: str) -> str:
     return text[:j] + f"{fnv1a64(_bytes(text[:i])):016x}" + text[j + 16:]
 
 
+# A revision's own folder (`configs/osrs1`, `pack/osrs1`, `server/scripts/osrs1`,
+# ...) is marked by a `.revision` file: its names are that revision's cache's,
+# not the tree's, so this tool never reads or rewrites anything under one.
+REVISION_MARKER = ".revision"
+
+
+@functools.lru_cache(maxsize=None)
+def is_revision_dir(d: Path) -> bool:
+    return (d / REVISION_MARKER).is_file()
+
+
+def under_revision(path: Path) -> bool:
+    """`path` is in (or is) a folder a `.revision` file marks."""
+    d = path if path.is_dir() else path.parent
+    for p in (d, *d.parents):
+        if is_revision_dir(p):
+            return True
+    return False
+
+
+def walk_tree(top: Path):
+    """os.walk, never entering a revision's own folder."""
+    for root, dirs, files in os.walk(top):
+        if is_revision_dir(Path(root)):
+            dirs[:] = []
+            continue
+        dirs[:] = [d for d in dirs if not is_revision_dir(Path(root) / d)]
+        yield root, dirs, files
+
+
 def git_files(root: Path, sub: str = ".") -> list[Path]:
-    # Tracked and not-yet-added files alike (not ignored ones: build output).
+    # Tracked and not-yet-added files alike (not ignored ones: build output),
+    # outside every revision's own folder.
     out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "-co", "--exclude-standard", "--", sub],
                          capture_output=True, check=True).stdout.decode()
-    return [root / f for f in out.split("\0") if f]
+    return [root / f for f in out.split("\0") if f and not under_revision(root / f)]
 
 
 def text_of(path: Path) -> str | None:
@@ -634,7 +668,7 @@ def step_tables(args, report: list[str]) -> None:
     import name_ids  # noqa: E402
 
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
         if (tree / "ported").is_dir() else []
     roots = [("main", tree)] + [(lane.name, lane) for lane in lanes]
     kinds = sorted({p.name[:-6] for _n, r in roots for p in (r / "pack").glob("*.alloc")})
@@ -900,7 +934,7 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
 
 def step_maps(args, report: list[str]) -> None:
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
         if (tree / "ported").is_dir() else []
     roots = [(None, tree / "maps")] + [(lane, lane / "maps") for lane in lanes]
     files = lines = 0
@@ -1049,9 +1083,9 @@ def name_bare_vars(tree: Path, write: bool) -> tuple[int, int]:
     main = BareNames(tree)
     lanes = {}
     if (tree / "ported").is_dir():
-        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir()}
+        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir() and not is_revision_dir(p)}
     refs = files = 0
-    for root, dirs, names in os.walk(tree):
+    for root, dirs, names in walk_tree(tree):
         rel_root = Path(root).relative_to(tree)
         dirs[:] = sorted(d for d in dirs if not (rel_root == Path(".") and d in BARE_SKIP_DIRS)
                          and d != ".git")
