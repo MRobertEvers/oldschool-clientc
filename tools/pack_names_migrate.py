@@ -255,6 +255,16 @@ class VarMap:
                 self.kind[old] = kind
                 self.why[old] = "renames"
 
+        # The current name of every id, for an old spelling no table and no
+        # rename line holds any more (a varc's, which the rename table does
+        # not take): `varc181_x` is `varc_x` when varc 181 is called that now.
+        self.current: dict[tuple[str, int], set[str]] = {}
+        for kind in OLD_PREFIX:
+            for root in [tree] + lanes:
+                for path in (root / "configs" / f"all.{kind}.compack", root / "pack" / f"{kind}.alloc"):
+                    for ident, name in read_table(path):
+                        self.current.setdefault((kind, ident), set()).add(name)
+
         seen: dict[tuple[str, str], str] = {}
         for old, new in self.map.items():
             key = (self.kind[old], new)
@@ -281,6 +291,18 @@ class VarMap:
         self.kind[name] = kind
         self.why[name] = why
 
+    def by_id(self, tok: str) -> str | None:
+        m = OLD_VAR.match(tok)
+        if not m:
+            return None
+        kind, ident, base = OLD_KIND[m.group(1)], int(m.group(2)), m.group(3)
+        names = self.current.get((kind, ident), set())
+        for ours in (False, True):
+            new = new_var_name(kind, ident, base, ours)
+            if new in names:
+                return new
+        return None
+
     def rewrite(self, text: str) -> tuple[str, int, set[str]]:
         """`text` with every old spelling replaced. A line that says
         `pack-names: old spelling` quotes the old shape on purpose (a reader
@@ -304,7 +326,7 @@ class VarMap:
         def sub(m: re.Match) -> str:
             nonlocal count
             tok = m.group(0)
-            new = self.map.get(tok)
+            new = self.map.get(tok) or self.by_id(tok)
             if new is None:
                 # A longer token may be a var name glued to a suffix the
                 # writer meant as text (`varp101_qp` is the name; `varp101_qp_x`
@@ -319,6 +341,9 @@ class VarMap:
 # ---------------------------------------------------------------- renames
 
 RENAMES_REL = Path("port") / "renames.compack"
+# The kinds a save names, and so the server's rename table takes
+# (torirs_server_content.c pack_kind_for_type): a varc is never saved.
+RENAME_KINDS = ("varp", "varbit")
 RENAME_LINE = re.compile(r"^(\S+)\s+([^=\s]+)\s*=\s*(\S+)\s*$")
 
 
@@ -361,6 +386,7 @@ def merge_renames(tree: Path, pairs: list[tuple[str, str, str]]) -> tuple[str, s
             rows.append([m.group(1), m.group(2), m.group(3)])
         elif not rows:
             head.append(raw)
+    rows = [r for r in rows if not (OLD_VAR.match(r[1]) and r[0] not in RENAME_KINDS)]
     index = {(t, o): r for r in rows for t, o in [(r[0], r[1])]}
     for t, old, new in pairs:
         row = index.get((t, old))
@@ -567,7 +593,7 @@ def step_vars(args, report: list[str]) -> None:
 
     pairs = [(k, old, varmap.map[old]) for old, k in sorted(
         varmap.kind.items(), key=lambda kv: (kv[1], int(OLD_VAR.match(kv[0]).group(2)), kv[0]))
-        if varmap.why[old] != "renames"]
+        if varmap.why[old] != "renames" and k in RENAME_KINDS]
     before, after = merge_renames(tree, pairs)
     if before != after:
         report.append(f"vars: {RENAMES_REL}: {len(read_renames_text(after)) - len(read_renames_text(before))} line(s) added")

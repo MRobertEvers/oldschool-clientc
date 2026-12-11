@@ -103,8 +103,8 @@ class Migrate(unittest.TestCase):
         renames = read(self.tree, "port/renames.compack")
         self.assertIn("varp varp6400_bankpin=varp_torirs_bankpin\n", renames)
         self.assertIn("varbit varb0_golem=varbit_golem\n", renames)
-        self.assertEqual(sum(1 for l in renames.splitlines() if l and not l.startswith("//")), 11,
-                         "one line per var")
+        self.assertEqual(sum(1 for l in renames.splitlines() if l and not l.startswith("//")), 10,
+                         "one line per varp and varbit (a varc is never saved)")
         before = self.snapshot()
         m.step_vars(self.args(), [])
         self.assertEqual(before, self.snapshot(), "a second run changes nothing")
@@ -112,6 +112,11 @@ class Migrate(unittest.TestCase):
         (self.tree / "server/scripts/q/late.rs2").write_text("%varp6401_ge_offer = 2;\n")
         m.step_vars(self.args(), [])
         self.assertEqual(read(self.tree, "server/scripts/q/late.rs2"), "%varp_torirs_ge_offer = 2;\n")
+        self.assertNotIn("varc ", renames, "the server's rename table takes no varc")
+        # A varc has no rename line; its old spelling is found by its id.
+        (self.tree / "scripts/late.cs2").write_text("%varc0_meslayermode\n")
+        m.step_vars(self.args(), [])
+        self.assertEqual(read(self.tree, "scripts/late.cs2"), "%varc_meslayermode\n")
 
     def test_maps_step_and_idempotence(self):
         m.step_maps(self.args(), [])

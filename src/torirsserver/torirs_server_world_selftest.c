@@ -3227,19 +3227,21 @@ selftest_var_spelled_with_id(
     const char* name,
     const char** out_rest)
 {
-    const char* c;
+    /* A var's full name: its kind, and for ours `torirs_`, before the rest
+     * (`varp_torirs_bankpin_code` -> `bankpin_code`). */
+    static const char* const k_prefixes[] = { "varp_torirs_", "varbit_torirs_", "varp_", "varbit_" };
 
-    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
-        return 0;
-    c = name + 4;
-    if( !isdigit((unsigned char)*c) )
-        return 0;
-    while( isdigit((unsigned char)*c) )
-        c++;
-    if( *c != '_' || !c[1] )
-        return 0;
-    *out_rest = c + 1;
-    return 1;
+    for( size_t i = 0; i < sizeof(k_prefixes) / sizeof(k_prefixes[0]); i++ )
+    {
+        size_t length = strlen(k_prefixes[i]);
+
+        if( strncmp(name, k_prefixes[i], length) == 0 && name[length] )
+        {
+            *out_rest = name + length;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /*
@@ -3300,7 +3302,7 @@ selftest_save_var_spelling(
             snprintf(bare, sizeof(bare), "%s", rest);
         }
     }
-    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp<id>_<name> for the spelling fixture");
+    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp_<name> for the spelling fixture");
     if( varp < 0 )
         return;
     before = (int)ToriRSServer_Varp(player, varp);
