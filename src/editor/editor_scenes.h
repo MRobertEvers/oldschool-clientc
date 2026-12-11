@@ -138,7 +138,7 @@ struct Editor_SceneCamera
 
 struct Editor_ScenePreview
 {
-    /** "varp29", "varb1200_golem_a". */
+    /** "varp_cookquest", "varbit_golem_a", or a bare number ("29"). */
     char var[EDITOR_SCENE_VAR_MAX];
     int32_t value;
 };

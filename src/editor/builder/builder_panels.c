@@ -3463,6 +3463,18 @@ struct shell_panel
     int sel_slot;
     struct Builder_PreviewVar preview[BUILDER_PREVIEW_MAX];
     int preview_count;
+    /* The open record's var, resolved through the catalog OUTSIDE the fact
+     * drain (sp_var_resolve) and remembered, a miss as much as a hit: the
+     * catalog is a blocking call over the maped link, and sp_on_state runs
+     * while that link's facts are being drained, so asking it there reads
+     * another frame's answer and desyncs the link. `resolved_var` is the name
+     * the answer is for ("" none yet). */
+    char resolved_var[sizeof(((struct Builder_Shell*)0)->var)];
+    int resolved_found;
+    int resolved_kind;
+    int resolved_id;
+    /* A state fact arrived before the var was resolved: sp_tick applies it. */
+    int preview_sync_pending;
 
     int p_main;
     int p_slots;
@@ -3824,6 +3836,68 @@ sp_var_names(
     }
 }
 
+/** Resolve the open record's var once per name (hit or miss), through the
+ *  catalog. Never call this from a fact handler: see `resolved_var`. 1 when
+ *  the var is known, with its kind and id. */
+static int
+sp_var_resolve(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    int* kind,
+    int* id)
+{
+    if( !self->has_shell )
+        return 0;
+    if( strcmp(self->resolved_var, self->shell.var) != 0 )
+    {
+        struct Builder_VarNames names;
+
+        sp_var_names(ui, self, &names);
+        snprintf(self->resolved_var, sizeof(self->resolved_var), "%s", self->shell.var);
+        self->resolved_found = Builder_VarNameId(&names, self->shell.var, &self->resolved_kind,
+                                                 &self->resolved_id);
+        if( !self->resolved_found )
+            sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
+    }
+    *kind = self->resolved_kind;
+    *id = self->resolved_id;
+    return self->resolved_found;
+}
+
+/** The cache alone, for a fact handler: 1 when the open record's var is
+ *  resolved and known. */
+static int
+sp_var_cached(
+    const struct shell_panel* self,
+    int* kind,
+    int* id)
+{
+    if( !self->has_shell || strcmp(self->resolved_var, self->shell.var) != 0 ||
+        !self->resolved_found )
+        return 0;
+    *kind = self->resolved_kind;
+    *id = self->resolved_id;
+    return 1;
+}
+
+static void
+sp_preview_apply(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    int kind,
+    int id)
+{
+    for( int i = 0; i < self->preview_count; i++ )
+    {
+        if( self->preview[i].kind == kind && self->preview[i].id == id )
+        {
+            ToriRSChrome_SliderSet(ui->chrome, self->w_preview, self->preview[i].value);
+            self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
+            sp_preview_label(ui, self);
+        }
+    }
+}
+
 static void
 sp_publish_preview(
     struct EditorUi* ui,
@@ -3834,12 +3908,11 @@ sp_publish_preview(
     int32_t values[TORIRSMAPED_STATE_VALUES_MAX];
     int count;
 
-    struct Builder_VarNames names;
-
-    sp_var_names(ui, self, &names);
-    if( !self->has_shell || !Builder_VarNameId(&names, self->shell.var, &kind, &id) )
+    if( !sp_var_resolve(ui, self, &kind, &id) )
     {
-        sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
+        /* Remembered: the frame loop does not ask again until the knob or
+         * the var changes (the status line already says why). */
+        self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
         return;
     }
     if( (kind == BUILDER_PREVIEW_VARP) != (self->shell.var_kind == BUILDER_SHELL_VAR_VARP) )
@@ -4034,22 +4107,13 @@ sp_on_state(
         return;
     memcpy(self->preview, vars, sizeof(vars[0]) * (size_t)n);
     self->preview_count = n;
+    /* Inside the fact drain: the cache only, never the catalog. */
+    if( !sp_var_cached(self, &kind, &id) )
     {
-        struct Builder_VarNames names;
-
-        sp_var_names(ui, self, &names);
-        if( !self->has_shell || !Builder_VarNameId(&names, self->shell.var, &kind, &id) )
-            return;
+        self->preview_sync_pending = self->has_shell;
+        return;
     }
-    for( int i = 0; i < n; i++ )
-    {
-        if( vars[i].kind == kind && vars[i].id == id )
-        {
-            ToriRSChrome_SliderSet(ui->chrome, self->w_preview, vars[i].value);
-            self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
-            sp_preview_label(ui, self);
-        }
-    }
+    sp_preview_apply(ui, self, kind, id);
 }
 
 static void
@@ -4066,6 +4130,16 @@ sp_tick(
     if( self->shown && !ui->chrome->panels[self->p_main].visible )
         (void)sp_stop_preview(ui, self);
     self->shown = ui->chrome->panels[self->p_main].visible;
+    /* A state fact that came before the var was resolved (sp_on_state). */
+    if( self->preview_sync_pending )
+    {
+        int kind;
+        int id;
+
+        self->preview_sync_pending = 0;
+        if( sp_var_resolve(ui, self, &kind, &id) )
+            sp_preview_apply(ui, self, kind, id);
+    }
     /* Scrubbing: the knob's value while it is dragged (the slider itself
      * activates only on the release) is published as it changes, so every
      * view resolves the shell through each state the knob passes. */
@@ -4134,7 +4208,7 @@ Builder_ShellPanelRegister(
     self->w_copy = ToriRSChrome_Button(chrome, p, "Copy to new...");
     ToriRSChrome_SetTooltip(chrome, self->w_copy, "This record under New name, with a fresh id");
     self->w_var_kind = ToriRSChrome_Dropdown(chrome, p, "Var kind", k_var_options, 2, 0);
-    self->w_var = ToriRSChrome_TextInput(chrome, p, "Var (varb<id>_name / varp<id>_name)", "");
+    self->w_var = ToriRSChrome_TextInput(chrome, p, "Var (varp_name / varbit_name)", "");
     self->w_default_none = ToriRSChrome_Checkbox(chrome, p, "No default loc (multidefaultnone)", 0);
     self->w_summary = ToriRSChrome_Label(chrome, p, "");
     ToriRSChrome_Heading(chrome, p, "Selected slot");
