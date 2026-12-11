@@ -291,6 +291,15 @@ cp_ctx_fields(
     struct CP_Ctx* ctx,
     enum CP_TypeId type);
 
+/** `<statedir>/<file>`, or `<srcdir>/pack/<file>` when no statedir is set:
+ *  the path of one of this revision's statement files (CP_Ctx.statedir). */
+void
+cp_state_path(
+    const struct CP_Ctx* ctx,
+    const char* file,
+    char* out,
+    size_t cap);
+
 /** Release what cp_ctx_fields loaded. Accepts a context that loaded none. */
 void
 cp_ctx_fields_free(struct CP_Ctx* ctx);
@@ -558,12 +567,16 @@ cp_names_emit_gamevals(
 
 /**
  * The payload of one flat gameval archive: a FileList of `pack`'s names, one
- * file per named id, ascending. Returns 1 with `*out_payload` (malloc'd), its
- * size and the member ids (malloc'd); 0 when the pack names nothing.
+ * file per named id, ascending. An id whose name is the filler `<filler>_<id>`
+ * is unnamed and has no file; a name the pack line also keeps in the cache's
+ * own spelling (`hashname`, made pack-safe) is written in that spelling.
+ * Returns 1 with `*out_payload` (malloc'd), its size and the member ids
+ * (malloc'd); 0 when the pack names nothing.
  */
 int
 cp_gameval_payload(
     const struct LC_Pack* pack,
+    const char* filler,
     uint8_t** out_payload,
     uint32_t* out_size,
     int** out_ids,
@@ -755,6 +768,16 @@ struct CP_Ctx
      *  `srcdir`: a pack revconfig's `[sources] registers` (an asset tree
      *  unpacked from a cache holds no register of its own). Empty: `srcdir`. */
     char fields_root[1024];
+    /** Where this revision's statements live: what Jagex's cache said that no
+     *  shared asset file can (each table's `.groups`, the map keys, the long
+     *  script vars, the sprite encodings). They are facts about one revision,
+     *  so they sit beside that revision's pack files, never beside an asset.
+     *  Empty: `<srcdir>/pack` (an unpacked tree); a pack revconfig's own
+     *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
+    char statedir[1024];
+    /** The revision's map key file when it is stated somewhere else (a pack
+     *  revconfig's `[sources] keys`). Empty: `5_maps.xteas.json` in statedir. */
+    char keys_file[1024];
     /** The rank-0 export states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's

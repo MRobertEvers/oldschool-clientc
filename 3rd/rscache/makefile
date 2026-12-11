@@ -44,13 +44,32 @@ TEST_BINS := $(patsubst test/%.c,$(BUILD)/%,$(TEST_SRCS))
 # different set: make test CACHE_ROOT=/path/to/caches
 CACHE_ROOT ?= $(THIRD)/..
 
-.PHONY: all test clean tools check-forms
+.PHONY: all test clean tools check-forms test-exact
 .DEFAULT_GOAL := all
 
 all: $(UNITY_OBJ)
 
 tools: all
 	$(MAKE) -C tools
+
+# pack(unpack(cache)) gives the cache back byte for byte: every group's stored
+# container and every reference table, with no base cache (cachepack exact).
+# Not part of `test`: it unpacks a whole cache. Takes ~30 s on cache.osrs1;
+#   make -C 3rd/rscache test-exact EXACT_CACHE=../../cache.osrs243 EXACT_REV=osrs243
+# needs ~2 GB of scratch and minutes.
+EXACT_CACHE ?= $(CACHE_ROOT)/cache.osrs1
+EXACT_REV   ?= osrs1
+EXACT_TMP   ?= $(BUILD)/exact_$(EXACT_REV)
+CACHEPACK   := tools/cachepack/cachepack
+
+test-exact: tools
+	rm -rf $(EXACT_TMP)
+	mkdir -p $(EXACT_TMP)
+	$(CACHEPACK) unpack --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
+		--assets > $(EXACT_TMP)/unpack.log 2>&1 || (tail -20 $(EXACT_TMP)/unpack.log; exit 1)
+	$(CACHEPACK) exact --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
+		--tmp $(EXACT_TMP)/gate
+	rm -rf $(EXACT_TMP)
 
 # Forms take bytes, never a profile; revision tables and slot initialisers are
 # data. Must print `total 0` (src/forms/README.md).
@@ -75,6 +94,26 @@ $(BUILD)/miniz.o: $(THIRD)/miniz/miniz.c | $(BUILD)
 
 $(BUILD)/xteas.o: $(THIRD)/xteas/xteas.c | $(BUILD)
 	$(CC) $(DEP_CFLAGS) -c $< -o $@
+
+# The exact container writer (src/container_exact.c) and the vendored zlib and
+# bzip2 it compresses with. Not in the unity TU: only the tools link it.
+EXACT_DEFS := -DZ_PREFIX -DBZ_NO_STDIO
+ZLIB_SRCS  := adler32 crc32 deflate trees zutil
+BZIP2_SRCS := blocksort bzlib compress crctable decompress huffman randtable
+EXACT_OBJS := $(BUILD)/container_exact.o $(patsubst %,$(BUILD)/zlib_%.o,$(ZLIB_SRCS)) \
+	$(patsubst %,$(BUILD)/bzip2_%.o,$(BZIP2_SRCS))
+
+$(BUILD)/container_exact.o: src/container_exact.c | $(BUILD)
+	$(CC) $(CFLAGS) $(EXACT_DEFS) -I$(THIRD)/zlib -I$(THIRD)/bzip2 -c $< -o $@
+
+$(BUILD)/zlib_%.o: $(THIRD)/zlib/%.c | $(BUILD)
+	$(CC) -std=gnu11 -O3 -g -w $(EXACT_DEFS) -c $< -o $@
+
+$(BUILD)/bzip2_%.o: $(THIRD)/bzip2/%.c | $(BUILD)
+	$(CC) -std=gnu11 -O3 -g -w $(EXACT_DEFS) -c $< -o $@
+
+$(BUILD)/test_container_exact: test/test_container_exact.c $(LIB_OBJS) $(EXACT_OBJS) | $(BUILD)
+	$(CC) $(CFLAGS) -Itest -o $@ $< $(LIB_OBJS) $(EXACT_OBJS) $(LDLIBS)
 
 $(BUILD)/%: test/%.c $(LIB_OBJS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itest -Itools/common -o $@ $< $(LIB_OBJS) $(LDLIBS)

@@ -1,5 +1,7 @@
 #include <assert.h>
 #include "cachepack.h"
+#include "cp_order.h"
+#include "cp_text.h"
 #include "tool_posix_compat.h"
 
 #include <errno.h>
@@ -181,6 +183,48 @@ unpack_record(
     return 1;
 }
 
+/*
+ * What pack writes for record `id`: its text, as pack reads it, encoded.
+ * Returns the size, or 0.
+ */
+static uint32_t
+order_pack_text(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    const char* name,
+    const uint8_t* record,
+    int size,
+    uint8_t* out)
+{
+    const struct CP_Type* type = cp_type(type_id);
+    struct CP_Lines lines;
+    struct CP_ConfigFile file;
+    size_t text_size = 0;
+    uint32_t written = 0;
+    char* text;
+
+    cp_lines_init(&lines);
+    /* The record's text without the server keys, as `verify` packs it: pack
+     * hands the client encoder the client view, which has none. */
+    if( !type->unpack(ctx, id, record, size, &lines) )
+    {
+        cp_lines_free(&lines);
+        return 0;
+    }
+    text = cp_lines_to_string(&lines, name, &text_size);
+    assert(text);
+    cp_lines_free(&lines);
+    if( cp_config_file_load_memory(&file, text, text_size, type->name) )
+    {
+        if( file.count == 1 )
+            written = type->pack(ctx, id, &file.configs[0], out, 64 * 1024);
+        cp_config_file_free(&file);
+    }
+    free(text);
+    return written;
+}
+
 static void
 report_stale_names(
     struct CP_Ctx* ctx,
@@ -297,6 +341,28 @@ unpack_type(
     cp_lines_init(&lines);
     cp_lines_init(&compare_lines);
 
+    /* The order each record's opcodes were stored in, where it is not pack's. */
+    FILE* order_out = NULL;
+    struct CP_OrderStats order_stats;
+    uint8_t* order_buffer = NULL;
+    memset(&order_stats, 0, sizeof(order_stats));
+    if( cp_order_type_has(ctx, type_id) && !(type->flags & CP_TYPE_NO_ENCODER) )
+    {
+        snprintf(path, sizeof(path), "%s/configs/all.%s.order", ctx->srcdir, type->name);
+        order_out = fopen(path, "wb");
+        if( !order_out )
+        {
+            fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
+            exit(1);
+        }
+        fprintf(order_out,
+                "// The stored opcode order of each %s record whose cache bytes are not what\n"
+                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
+                type->name, type->name);
+        order_buffer = malloc(64 * 1024);
+        assert(order_buffer);
+    }
+
     int written = 0;
     int n_new = 0;
     int n_merge = 0;
@@ -316,6 +382,18 @@ unpack_type(
         const char* name = cp_name_ensure(ctx, type_id, id);
         cp_lines_write(&lines, name, out);
         written++;
+        if( order_out )
+        {
+            uint32_t packed = order_pack_text(ctx, type_id, id, name, record, size, order_buffer);
+            if( packed == 0 )
+            {
+                fprintf(stderr, "cachepack: %s %d: its text does not pack\n", type->name, id);
+                order_stats.failed++;
+            }
+            else
+                cp_order_unpack_record(ctx, type_id, id, record, size, order_buffer,
+                                       (int)packed, order_out, &order_stats);
+        }
 
         if( !have_compare )
             continue;
@@ -369,6 +447,22 @@ unpack_type(
     cp_lines_free(&lines);
     cp_lines_free(&compare_lines);
     fclose(out);
+    if( order_out )
+    {
+        fclose(order_out);
+        free(order_buffer);
+        printf("  %-11s %6d records in stored order -> configs/all.%s.order "
+               "(%d aliased opcodes; %d repeated statements in %d records; %d unordered)\n",
+               type->name, order_stats.records, type->name, order_stats.aliases,
+               order_stats.raw, order_stats.raw_records, order_stats.failed);
+        if( order_stats.failed )
+        {
+            cp_group_free(&group);
+            if( have_compare )
+                cp_group_free(&compare_group);
+            return 0;
+        }
+    }
     if( new_out )
         fclose(new_out);
     if( merge_out )

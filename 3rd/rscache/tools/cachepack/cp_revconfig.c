@@ -2,6 +2,7 @@
  * `cachepack pack --revconfig`: see cp_revconfig.h for the contract.
  */
 #include "cp_revconfig.h"
+#include "cp_exact.h"
 #include "cp_assets.h"
 #include "cp_incremental.h"
 #include "tool_profile.h"
@@ -125,6 +126,7 @@ cp_rev_open(
     const struct RSCache_PackRevValue* client = rv_value(config, "sources", "client");
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
+    const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
     int ranks[RV_MAX_ROOTS];
@@ -157,6 +159,21 @@ cp_rev_open(
                        "[sources] client = %s: `pure` or `tree`", client->value);
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
+    /* This revision's statements (cp_exact.h, the sprite encodings, the long
+     * script vars) sit beside its pack files: the revconfig's own folder. */
+    {
+        const char* slash = strrchr(config->path, '/');
+
+        if( slash )
+            snprintf(ctx->statedir, sizeof(ctx->statedir), "%.*s", (int)(slash - config->path),
+                     config->path);
+        else
+            snprintf(ctx->statedir, sizeof(ctx->statedir), ".");
+    }
+    /* `keys = <file>`: the revision's map keys, where it states them; else
+     * `5_maps.xteas.json` beside its pack files, when there is one. */
+    if( keys && keys->value[0] )
+        rv_path(keys, keys->value, ctx->keys_file, sizeof(ctx->keys_file));
     /* `registers = <dir>`: the tree whose fields/<type>.ini are the registers,
      * when `content` holds none (an asset tree unpacked from a cache).
      * `server_keys = optional`: that tree's records state no server key. */
@@ -207,6 +224,11 @@ cp_rev_open(
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;
     snprintf(ctx->cache_dir, sizeof(ctx->cache_dir), "%s", g_rv.base);
+    /* After the base opened (its own xteas.json loads with it): the keys the
+     * revision states are the ones its squares are packed under. */
+    if( !cp_exact_keys_pack(ctx) )
+        return rv_fail(err, keys ? keys->revconfig : config->path, keys ? keys->line : 0,
+                       "the map keys do not load");
 
     for( int r = 0; r < g_rv.root_count; r++ )
     {
@@ -782,6 +804,7 @@ rv_prepare_gamevals(struct rv_build* b)
         {
             int archive = pass == 0 ? cp_type(k)->gameval_archive : cp_asset(k)->gameval_archive;
             const char* ns = pass == 0 ? cp_type(k)->name : cp_asset(k)->pack;
+            const char* filler = pass == 0 ? cp_type(k)->name : cp_asset(k)->filler;
             const struct LC_Pack* pack =
                 pass == 0 ? &ctx->names.packs[k] : &ctx->names.asset_packs[k];
             const struct RSCache_PackRevGroup* group;
@@ -801,7 +824,7 @@ rv_prepare_gamevals(struct rv_build* b)
                 return rv_fail(&b->pending, group->pack, group->line,
                                "gameval group %d is %s here, but cachepack writes %s into it",
                                archive, group->name, name);
-            if( !cp_gameval_payload(pack, &payload, &payload_size, &ids, &id_count) )
+            if( !cp_gameval_payload(pack, filler, &payload, &payload_size, &ids, &id_count) )
                 return rv_fail(&b->pending, group->pack, group->line,
                                "%s: the %s pack names nothing", group->name, ns);
             ok = rv_payload_group(b, group, payload, payload_size, NULL, ids, id_count, &dirty);

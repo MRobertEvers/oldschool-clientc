@@ -1219,6 +1219,30 @@ re-reads the new directory.
    sprite's stored encoding carried by the unpack, XTEA squares packed
    with their keys, and `cachepack exact` as the gate. For `cache.osrs1`
    first, then `cache.osrs243`.
+     *Done for both caches.* `cachepack unpack --assets` then `cachepack
+     exact --cache DIR --rev NAME --src TREE`, with cachepack built from
+     the merge commit: `cache.osrs1` passes with 39,783 groups and 16 of
+     16 reference tables (master index CRC `60165520`); `cache.osrs243`
+     passes with 121,669 groups and 23 of 23 tables (`1926c88c`). A
+     separate group-by-group compare of both packed outputs against the
+     source caches agrees. What the unpack states beside a revision's
+     pack files: `<stem>.groups` (the reference table and each group's
+     container), `8_sprites.encoding`, `12_clientscripts.long.vars`,
+     `5_maps.xteas.json`, and `configs/all.<type>.order` for opcode order.
+     The container writer is `3rd/rscache/src/container_exact.c` on the
+     vendored zlib 1.3.1 and bzip2 1.0.8; it is tool code and is not in
+     the library's unity build.
+     The tree build changed in one place: the gameval groups (index 24
+     groups 3, 4, 9 and 12) no longer carry a placeholder name for an
+     entry the tree does not name, and group 12 keeps the separator in
+     its names. Every other group of the 243 pair is unchanged.
+     *Still open:* the revconfig path of `cachepack exact` opens
+     `[sources] base`; `torirspack build` does not run the exact finish
+     on a labelled client output; the sprite palette is read from
+     `pack.meta` (sprite 871 differs between revisions); a pack line
+     names a shared file as `/name` here and as `file("...")` in the OS1
+     layout, and one of the two has to go; the statement files are not
+     yet committed under `pack/<rev>/`.
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`

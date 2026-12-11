@@ -489,9 +489,12 @@ selftest_quest_haunted(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
         SELFTEST_CHECK(selftest_count(player, obj_gauge) == 0 && selftest_count(player, obj_oil) == 0 &&
                            selftest_count(player, obj_tube) == 0,
                        "hand-in should consume the three machine parts");
+        /* 500 since the 3 November 2026 update (with an Antique Lamp); RSProx
+         * index 4363, recorded before it, pays 300 (quest_haunted.rs2
+         * ~haunted_commit). */
         if( obj_coins > 0 )
-            SELFTEST_CHECK(selftest_count(player, obj_coins) == coins_before + 300,
-                           "hand-in should grant 300 coins, %d -> %d", coins_before,
+            SELFTEST_CHECK(selftest_count(player, obj_coins) == coins_before + 500,
+                           "hand-in should grant 500 coins, %d -> %d", coins_before,
                            selftest_count(player, obj_coins));
         if( qp_varp > 0 )
             SELFTEST_CHECK(ToriRSServer_Varp(player, qp_varp) == qp_before + 4,
@@ -500,7 +503,7 @@ selftest_quest_haunted(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
         if( ToriRSServer_Varp(player, varp) == 3 )
             fprintf(stderr,
                     "HAUNTED PASS: handin_complete trigger=opnpc1,professor_oddenstein "
-                    "observable=haunted=3 coins+300 qp+4\n");
+                    "observable=haunted=3 coins+500 qp+4\n");
     }
 
     if( chicken_slot >= 0 && npc_chicken > 0 )
