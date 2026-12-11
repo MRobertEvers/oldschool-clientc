@@ -2684,7 +2684,7 @@ loc_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&LOC_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -2695,7 +2695,7 @@ loc_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&LOC_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -2713,7 +2713,7 @@ loc_entity_ops_put(
     assert(LOCP_HAS(loc, SUB_OPS) == (loc->entity_ops.sub_ops_count > 0));
     assert(LOCP_HAS(loc, COND_OPS) == (loc->entity_ops.cond_ops_count > 0));
     assert(LOCP_HAS(loc, COND_SUB_OPS) == (loc->entity_ops.cond_sub_ops_count > 0));
-    RSCache_EntityOpsEncode(&loc->entity_ops, buffer, 30, 100, 101, 102);
+    RSCache_EntityOpsEncode(&loc->entity_ops, buffer, 30, 100, 101, 102, RSCACHE_VAR_ID_U16);
 }
 
 static bool

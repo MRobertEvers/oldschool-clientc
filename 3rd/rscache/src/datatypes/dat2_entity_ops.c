@@ -110,10 +110,33 @@ RSCache_EntityOpsDecodeSubOp(
     ops->sub_ops_count++;
 }
 
+/* A varp or varbit id at the form's width; the wide form's -1 is "none" as
+ * the narrow one's 65535 is, and is kept as read. */
+static int
+var_id_get(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
+{
+    return var_width == RSCACHE_VAR_ID_I32 ? (int)g4_1234(buffer) : g2_12(buffer);
+}
+
+static void
+var_id_put(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width,
+    int id)
+{
+    if( var_width == RSCACHE_VAR_ID_I32 )
+        p4_1234(buffer, id == 65535 ? -1 : id);
+    else
+        p2_12(buffer, id);
+}
+
 void
 RSCache_EntityOpsDecodeCondOp(
     struct RSCache_EntityOps* ops,
-    struct RSCache_Buffer* buffer)
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
 {
     struct RSCache_EntityCondOp* grown;
     int index;
@@ -126,8 +149,8 @@ RSCache_EntityOpsDecodeCondOp(
     assert(grown);
     ops->cond_ops = grown;
     ops->cond_ops[ops->cond_ops_count].index = index;
-    ops->cond_ops[ops->cond_ops_count].varp_id = g2_12(buffer);
-    ops->cond_ops[ops->cond_ops_count].varbit_id = g2_12(buffer);
+    ops->cond_ops[ops->cond_ops_count].varp_id = var_id_get(buffer, var_width);
+    ops->cond_ops[ops->cond_ops_count].varbit_id = var_id_get(buffer, var_width);
     ops->cond_ops[ops->cond_ops_count].min_value = g4_1234(buffer);
     ops->cond_ops[ops->cond_ops_count].max_value = g4_1234(buffer);
     ops->cond_ops[ops->cond_ops_count].text = gjstr(buffer);
@@ -137,7 +160,8 @@ RSCache_EntityOpsDecodeCondOp(
 void
 RSCache_EntityOpsDecodeCondSubOp(
     struct RSCache_EntityOps* ops,
-    struct RSCache_Buffer* buffer)
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
 {
     struct RSCache_EntityCondSubOp* grown;
     int index;
@@ -152,8 +176,8 @@ RSCache_EntityOpsDecodeCondSubOp(
     ops->cond_sub_ops = grown;
     ops->cond_sub_ops[ops->cond_sub_ops_count].index = index;
     ops->cond_sub_ops[ops->cond_sub_ops_count].sub_id = g2_12(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = g2_12(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = g2_12(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = var_id_get(buffer, var_width);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = var_id_get(buffer, var_width);
     ops->cond_sub_ops[ops->cond_sub_ops_count].min_value = g4_1234(buffer);
     ops->cond_sub_ops[ops->cond_sub_ops_count].max_value = g4_1234(buffer);
     ops->cond_sub_ops[ops->cond_sub_ops_count].text = gjstr(buffer);
@@ -167,7 +191,8 @@ RSCache_EntityOpsEncode(
     int op_base,
     int sub_op,
     int cond_op,
-    int cond_sub_op)
+    int cond_sub_op,
+    enum RSCache_VarIdWidth var_width)
 {
     int i;
 
@@ -196,8 +221,8 @@ RSCache_EntityOpsEncode(
     {
         p1(buffer, cond_op);
         p1(buffer, ops->cond_ops[i].index);
-        p2_12(buffer, ops->cond_ops[i].varp_id);
-        p2_12(buffer, ops->cond_ops[i].varbit_id);
+        var_id_put(buffer, var_width, ops->cond_ops[i].varp_id);
+        var_id_put(buffer, var_width, ops->cond_ops[i].varbit_id);
         p4_1234(buffer, ops->cond_ops[i].min_value);
         p4_1234(buffer, ops->cond_ops[i].max_value);
         pjstr(
@@ -210,8 +235,8 @@ RSCache_EntityOpsEncode(
         p1(buffer, cond_sub_op);
         p1(buffer, ops->cond_sub_ops[i].index);
         p2_12(buffer, ops->cond_sub_ops[i].sub_id);
-        p2_12(buffer, ops->cond_sub_ops[i].varp_id);
-        p2_12(buffer, ops->cond_sub_ops[i].varbit_id);
+        var_id_put(buffer, var_width, ops->cond_sub_ops[i].varp_id);
+        var_id_put(buffer, var_width, ops->cond_sub_ops[i].varbit_id);
         p4_1234(buffer, ops->cond_sub_ops[i].min_value);
         p4_1234(buffer, ops->cond_sub_ops[i].max_value);
         pjstr(
@@ -235,8 +260,12 @@ RSCache_EntityOpsHasAnyOp(const struct RSCache_EntityOps* ops)
 }
 
 uint32_t
-RSCache_EntityOpsBound(const struct RSCache_EntityOps* ops)
+RSCache_EntityOpsBound(
+    const struct RSCache_EntityOps* ops,
+    enum RSCache_VarIdWidth var_width)
 {
+    /* Each of a cond op's two var ids is var_width bytes, not 2. */
+    uint32_t const var_extra = 2u * ((uint32_t)var_width - 2u);
     /*
      * Derived from RSCache_EntityOpsEncode above, field for field, so the two
      * cannot drift: an opcode byte per record written, then that record's fixed
@@ -266,13 +295,13 @@ RSCache_EntityOpsBound(const struct RSCache_EntityOps* ops)
     {
         const char* text = ops->cond_ops[i].text;
 
-        need += 14u + (text ? (uint32_t)strlen(text) : 0u) + 1u;
+        need += 14u + var_extra + (text ? (uint32_t)strlen(text) : 0u) + 1u;
     }
     for( i = 0; i < ops->cond_sub_ops_count; i++ )
     {
         const char* text = ops->cond_sub_ops[i].text;
 
-        need += 16u + (text ? (uint32_t)strlen(text) : 0u) + 1u;
+        need += 16u + var_extra + (text ? (uint32_t)strlen(text) : 0u) + 1u;
     }
     return need;
 }

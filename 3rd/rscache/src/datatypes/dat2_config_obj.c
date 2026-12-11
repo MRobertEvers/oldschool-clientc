@@ -263,7 +263,7 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
     need += (uint32_t)object->retexture_count * 4u + 2u;
     /* Opcode 161's list: its code, a u16 count and u16 ids. The pre-fix bound
      * left it out, so a long list wrote past the bound. */
-    need += 3u + (uint32_t)(object->op161_count > 0 ? object->op161_count : 0) * 2u;
+    need += 3u + (uint32_t)(object->op161_count > 0 ? object->op161_count : 0) * 4u;
 
     if( object->name )
         need += (uint32_t)strlen(object->name) + 2u;
@@ -288,8 +288,8 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
         }
     }
 
-    need += RSCache_EntityOpsBound(&object->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U24);
+    need += RSCache_EntityOpsBound(&object->entity_ops, RSCACHE_VAR_ID_I32);
+    need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U32);
     /* The kept payloads: each a code byte and its bytes. */
     for( i = 0; i < object->raw_ops.count; i++ )
         need += 1u + (uint32_t)(object->raw_ops.ops[i].size > 0 ? object->raw_ops.ops[i].size : 0);

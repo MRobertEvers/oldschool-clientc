@@ -1648,7 +1648,7 @@ npc_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&NPCF_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -1659,7 +1659,7 @@ npc_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&NPCF_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -1677,7 +1677,7 @@ npc_entity_ops_put(
     (void)row;
     if( !NPCF_HAS(npc, SUB_OPS) && !NPCF_HAS(npc, COND_OPS) && !NPCF_HAS(npc, COND_SUB_OPS) )
         return;
-    RSCache_EntityOpsEncode(&npc->entity_ops, buffer, 30, 251, 252, 253);
+    RSCache_EntityOpsEncode(&npc->entity_ops, buffer, 30, 251, 252, 253, RSCACHE_VAR_ID_U16);
 }
 
 /* ---- opcodes kept as raw payload bytes ------------------------------------

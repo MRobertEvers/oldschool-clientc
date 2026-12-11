@@ -972,7 +972,7 @@ obj_entity_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&OBJ_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -983,7 +983,7 @@ obj_entity_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&OBJ_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -1000,7 +1000,7 @@ obj_entity_ops_put(
     (void)row;
     if( OBJ_HAS(object, ENTITY_SUB_OPS) || OBJ_HAS(object, ENTITY_COND_OPS) ||
         OBJ_HAS(object, ENTITY_COND_SUB_OPS) )
-        RSCache_EntityOpsEncode(&object->entity_ops, buffer, 30, 200, 201, 202);
+        RSCache_EntityOpsEncode(&object->entity_ops, buffer, 30, 200, 201, 202, RSCACHE_VAR_ID_U16);
 }
 
 /* ---- params, rev 241 op161 ---------------------------------------------- */

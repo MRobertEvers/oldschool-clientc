@@ -1497,8 +1497,15 @@ npc_encode_compare(
         same = same && old_len == slot_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0;
 
     /* EXEMPTION (N3): the bound grew by one byte for each count that is a short
-     * smart in build 669 (four), and by four for that layout's morph header. */
-    if( Old_Dat2ConfigNpcEncodeBound(r) + 8u != RSCache_Dat2ConfigNpcEncodeBound(r) )
+     * smart in build 669 (four), and by four for that layout's morph header.
+     * It is a bound for the widest layout too (docs/PACK_REVCONFIG.md, wide
+     * ids): four bytes per morph id and four more of header (varbit and varp
+     * at four bytes), two more per conditional op (its varp and varbit at four
+     * bytes each), and one more per param key (four bytes, not three). */
+    if( Old_Dat2ConfigNpcEncodeBound(r) + 8u + (uint32_t)r->configs_count * 2u + 4u +
+            4u * (uint32_t)(r->entity_ops.cond_ops_count + r->entity_ops.cond_sub_ops_count) +
+            (uint32_t)r->params.count !=
+        RSCache_Dat2ConfigNpcEncodeBound(r) )
         same = false;
     if( slot_len > RSCache_Dat2ConfigNpcEncodeBound(r) )
         g_npc_over_bound++;
