@@ -73,7 +73,7 @@ class Tree(unittest.TestCase):
         # lane_b is default=on, lane_a only says it in a comment.
         self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
         self.assertIn("lanes = lane_b", rc)
-        self.assertIn("12 = 12_clientscripts.hashes", rc)
+        self.assertNotIn("[name_hashes]", rc)
         self.assertIn("[dat2_pack:client]", rc)
         self.assertIn("24 = 24_gamevals.pack", rc)
         server = rc.split("[dat2_pack:server]")[1]
@@ -106,13 +106,12 @@ class Tree(unittest.TestCase):
         self.assertEqual(body(read(out, "tables/lane_a.npc.server.alloc")), ["20000=lane_npc"])
         self.assertEqual(stats["restated"], 1)
 
-        # Names keep their ids; name hashes leave the pack line.
+        # Names keep their ids, and a name hash stays on the line as the
+        # tree wrote it (the comment does not).
         self.assertEqual(body(read(out, "12_clientscripts.pack")),
-                         ["0 = tt_init", "1 = hex", "2 = plain", "3 = commented"])
-        self.assertEqual(body(read(out, "12_clientscripts.hashes")), [
-            "0 = 687955329", "1 = %d" % init.dat2_name_hash("[proc,hex]"),
-            "3 = %d" % init.dat2_name_hash("3338")])
-        self.assertFalse(os.path.exists(os.path.join(out, "7_models.hashes")))
+                         ["0 = tt_init hashcode(687955329)", '1 = hex hashname("[proc,hex]")',
+                          "2 = plain", '3 = commented hashname("3338")'])
+        self.assertEqual([f for f in os.listdir(out) if f.endswith(".hashes")], [])
         gv = body(read(out, "24_gamevals.pack"))
         self.assertIn("1 = gameval_npc", gv)
         self.assertIn("12 = gameval_8_sprites", gv)
@@ -355,9 +354,7 @@ class Tree(unittest.TestCase):
         out = os.path.join(self.root, "pack/osrs243")
         self.assertIn("assets = pure_assets.txt", read(out, "pack_revconfig_osrs243.ini"))
         self.assertEqual(body(read(out, "7_models.pack")),
-                         ["0 = osrs243/npc/goblin", "1 = npc/hans"])
-        self.assertEqual(body(read(out, "7_models.hashes")),
-                         ["0 = %d" % init.dat2_name_hash("npc/goblin")])
+                         ['0 = osrs243/npc/goblin hashname("npc/goblin")', "1 = npc/hans"])
         self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
 
     def test_edits_are_named(self):

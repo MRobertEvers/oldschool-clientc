@@ -1794,6 +1794,15 @@ test_shared_line(void)
     result = load("shared/pack_revconfig.ini", NULL, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     RSCache_PackRevFree(&config);
+
+    /* The retired section says where the hashes are stated now. */
+    put("shared/pack_revconfig.ini",
+        "[pack]\nrevision = 1\nepoch = dat2\n"
+        "[name_hashes]\n8 = 8_sprites.hashes\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "8 = 8_sprites.pack\n");
+    RSCACHE_CHECK(load_fails_at("shared/pack_revconfig.ini", "stated on its line",
+                                "/shared/pack_revconfig.ini", 4));
 }
 
 int

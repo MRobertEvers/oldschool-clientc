@@ -1063,6 +1063,13 @@ pr_revconfig_lines(
                 section = SECTION_PACK;
                 continue;
             }
+            /* Retired: a group's name hash is stated on its own line now. */
+            if( pr_key_is(line, line_length, "[name_hashes]") )
+                return pr_fail(ctx->err, path, line_no,
+                               "[name_hashes] is gone: a group's name hash is stated on its "
+                               "line in the index's .pack, `<id> = <name> hashname(\"...\")` "
+                               "or `<id> = <name> hashcode(N)` (regenerate with "
+                               "tools/pack_revconfig_init.py)");
             if( inner_length > 10 && memcmp(inner, "dat2_pack:", 10) == 0 )
             {
                 const char* name = inner + 10;

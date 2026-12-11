@@ -148,6 +148,66 @@ rv_normalize(
         at += (size_t)snprintf(out + at, out_size - at, "%s%s", i ? "/" : "", parts[i]);
 }
 
+/*
+ * The asset names are the revision's own: what its pack files state (the
+ * revconfig's indexes), never `<content>/pack/*.pack`. cp_names_load reads
+ * those for an unpacked tree; here they are replaced, so the scripts' names
+ * and a callee compiled from the tree (cs2_compile_from_tree) come from the
+ * same lines the build packs, file("...") and hashname/hashcode included.
+ * Nothing inherits: an
+ * index the revision lists no group of has no names.
+ */
+static void
+rv_asset_names(
+    struct CP_Ctx* ctx,
+    const struct RSCache_PackRevConfig* config)
+{
+    for( int i = 0; i < CP_ASSET_COUNT; i++ )
+    {
+        const struct CP_Asset* asset = cp_asset((enum CP_AssetId)i);
+        struct LC_Pack* pack = &ctx->names.asset_packs[i];
+        int table_id = RSCache_Dat2DiskTableId(ctx->cache.disk, asset->table);
+
+        lc_pack_free(pack);
+        memset(pack, 0, sizeof(*pack));
+        snprintf(pack->type, sizeof(pack->type), "%s", asset->filler);
+        if( table_id == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+            continue;
+        for( int x = 0; x < config->index_count; x++ )
+        {
+            const struct RSCache_PackRevIndex* index = &config->indexes[x];
+
+            if( (int)index->id != table_id )
+                continue;
+            for( int g = 0; g < index->group_count; g++ )
+            {
+                const struct RSCache_PackRevGroup* group = &index->groups[g];
+                int set = lc_pack_set(pack, (int)group->id, group->name);
+
+                assert(set);
+                if( group->file )
+                {
+                    set = lc_pack_set_file(pack, (int)group->id, group->file);
+                    assert(set);
+                }
+                /* The spelling a script's graphic reference uses when the
+                 * name hash is not the name's ("sworddecor,1"). */
+                if( group->hash == RSCACHE_PACKLINE_HASH_NAME )
+                {
+                    set = lc_pack_set_hashname(pack, (int)group->id, group->hashname);
+                    assert(set);
+                }
+                else if( group->hash == RSCACHE_PACKLINE_HASH_CODE )
+                {
+                    set = lc_pack_set_hashcode(pack, (int)group->id, (int)group->hashcode);
+                    assert(set);
+                }
+                (void)set;
+            }
+        }
+    }
+}
+
 int
 cp_rev_open(
     struct CP_Ctx* ctx,
@@ -278,6 +338,7 @@ cp_rev_open(
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;
     snprintf(ctx->cache_dir, sizeof(ctx->cache_dir), "%s", g_rv.base);
+    rv_asset_names(ctx, config);
     /* After the base opened (its own xteas.json loads with it): the keys the
      * revision states are the ones its squares are packed under. */
     if( !cp_exact_keys_pack(ctx) )
@@ -978,66 +1039,6 @@ rv_prepare_gamevals(struct rv_build* b)
     return 1;
 }
 
-/* `[name_hashes] <index> = <file>`: group id -> identifier, or none. */
-static int
-rv_name_hashes(
-    struct rv_build* b,
-    int32_t** out_hashes,
-    uint8_t** out_have,
-    uint32_t* out_count)
-{
-    char key[16];
-    const struct RSCache_PackRevValue* value;
-    char path[1600];
-    FILE* in;
-    char line[512];
-    int number = 0;
-    uint32_t capacity = 0;
-
-    *out_hashes = NULL;
-    *out_have = NULL;
-    *out_count = 0;
-    snprintf(key, sizeof(key), "%u", b->index->id);
-    value = rv_value(b->config, "name_hashes", key);
-    if( !value )
-        return 1;
-    rv_path(value, value->value, path, sizeof(path));
-    in = fopen(path, "rb");
-    if( !in )
-        return rv_fail(&b->pending, value->revconfig, value->line, "cannot read %s", path);
-    for( int i = 0; i < b->index->group_count; i++ )
-        if( b->index->groups[i].id + 1 > capacity )
-            capacity = b->index->groups[i].id + 1;
-    *out_hashes = calloc((size_t)capacity + 1, sizeof(**out_hashes));
-    *out_have = calloc((size_t)capacity + 1, 1);
-    assert(*out_hashes);
-    assert(*out_have);
-    *out_count = capacity;
-    while( fgets(line, sizeof(line), in) )
-    {
-        unsigned id;
-        long long hash;
-        char* p = line;
-
-        number++;
-        while( isspace((unsigned char)*p) )
-            p++;
-        if( !*p || *p == ';' || *p == '#' )
-            continue;
-        if( sscanf(p, "%u = %lld", &id, &hash) != 2 || id >= capacity ||
-            hash < INT32_MIN || hash > UINT32_MAX )
-        {
-            fclose(in);
-            return rv_fail(&b->pending, path, number, "not `<group id> = <hash>` for a group "
-                                                      "of index %u", b->index->id);
-        }
-        (*out_hashes)[id] = (int32_t)(uint32_t)hash;
-        (*out_have)[id] = 1;
-    }
-    fclose(in);
-    return 1;
-}
-
 /* An asset index: today's import of every pack line, in id order. */
 static int
 rv_prepare_assets(struct rv_build* b)
@@ -1046,9 +1047,6 @@ rv_prepare_assets(struct rv_build* b)
     const char* stem_at;
     int asset = -1;
     int dirty = 0;
-    int32_t* hashes = NULL;
-    uint8_t* have = NULL;
-    uint32_t hash_count = 0;
     int ok = 1;
 
     /* The asset whose table this index is; two on one table are told apart by
@@ -1068,9 +1066,6 @@ rv_prepare_assets(struct rv_build* b)
     if( asset < 0 )
         return rv_fail(&b->pending, b->config->path, 0,
                        "index %u is no asset kind cachepack imports", b->index->id);
-    if( !rv_name_hashes(b, &hashes, &have, &hash_count) )
-        return 0;
-
     for( int i = 0; ok && i < b->index->group_count; i++ )
     {
         const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
@@ -1112,13 +1107,15 @@ rv_prepare_assets(struct rv_build* b)
         free(ids);
         if( !ok )
             break;
-        identifier = group->id < hash_count && have[group->id]
-                         ? hashes[group->id]
-                         : RSCache_ArchiveNameHashDat2(group->name);
+        /* The name hash its line states (hashname/hashcode), else its name's. */
+        if( group->hash == RSCACHE_PACKLINE_HASH_CODE )
+            identifier = (int)group->hashcode;
+        else if( group->hash == RSCACHE_PACKLINE_HASH_NAME )
+            identifier = RSCache_ArchiveNameHashDat2(group->hashname);
+        else
+            identifier = RSCache_ArchiveNameHashDat2(group->name);
         cp_reference_set_identifier(ctx, b->table_id, (int)group->id, identifier, &dirty);
     }
-    free(hashes);
-    free(have);
     if( ok && dirty )
         b->passes++;
     printf("  %-19s %6d archives\n", cp_asset(asset)->dir, b->groups_whole);

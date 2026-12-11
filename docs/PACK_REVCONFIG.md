@@ -368,9 +368,6 @@ content = ../..
 rev     = osrs243
 configs = configs server/scripts
 client  = pure
-
-[name_hashes]
-8 = 8_sprites.hashes
 ```
 
 - `[sources]` is the packers' section, carried by rscache as written.
@@ -387,10 +384,12 @@ client  = pure
   index's table version, group versions and name flags continue from the
   base's. That is what makes the output identical to today's bake; a tree
   with no base writes only what it states.
-- `[name_hashes]` is interim. 19,025 groups of Jagex's (music, sprites,
-  binary, clientscripts) are stored under a name hash that is not the hash
-  of any name the tree holds, so a pack-file line cannot express it. Each
-  index's `<group id> = <hash>` file carries them until pack files can.
+- A group's name hash is on its own line. 19,025 groups of Jagex's
+  (music, sprites, binary, clientscripts) are stored under a name hash that
+  is not the hash of their name; their line says so as a tree's pack line
+  does, `<id> = <name> hashname("<text>")` or `<id> = <name> hashcode(N)`
+  (one grammar, `3rd/rscache/src/rscache_packline.h`). The `[name_hashes]`
+  section and its `.hashes` files are gone; the loader refuses the section.
 - `include` adds another pack revconfig's indexes, groups and tables to this
   one. It can only **add**: a second line for the same index or group
   appends its tables, and a duplicate name is still an error. A lane is a
@@ -1338,8 +1337,8 @@ re-reads the new directory.
      entry the tree does not name, and group 12 keeps the separator in
      its names. Every other group of the 243 pair is unchanged.
      *The statements live with the revision.* One place: `pack/<rev>/`,
-     beside `pack_revconfig_<rev>.ini`, the revision's `.pack` files and
-     its `.hashes`; an unpacked tree writes them there too (`<rev>` is
+     beside `pack_revconfig_<rev>.ini` and the revision's `.pack` files
+     (name hashes on their lines); an unpacked tree writes them there too (`<rev>` is
      meta.ini's `rev_name`), and the config record orders go to
      `configs/<rev>/all.<type>.order`. The sprite palette is one of those
      statements: `8_sprites.encoding` states it per revision (sprite 871

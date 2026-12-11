@@ -71,12 +71,12 @@ What it states, and where each fact comes from:
                       `configs/all.<type>.compack` adds the ids its base
                       index does not hold, pinned, as a client table
                       (`tables/<lane>.<type>.compack`).
-  [name_hashes]       A group whose pack line carries `hashname("...")` or
+  name hashes         A group whose pack line carries `hashname("...")` or
                       `hashcode(N)` has a reference-table name hash that is
-                      not the hash of its name. The pack-file grammar has no
-                      place for it (a name has no spaces), so it is written
-                      to `<pack>.hashes` (`<group id> = <hash>`) and named
-                      here, a carried section cachepack reads.
+                      not the hash of its name; the field goes on the group's
+                      line in the revision's .pack, the grammar a tree's pack
+                      line has (3rd/rscache/src/rscache_packline.h). There
+                      is no `[name_hashes]` section: the loader refuses it.
 
   pure client         For a revconfig named for a Jagex revision (`osrs243`;
                       `--pure` / `--tree-client` override), the client half is
@@ -418,7 +418,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     redirects = pure_assets(pure_assets_file) if pure else {}
     candidates = []     # lane_candidates.txt lines
     files = {}          # relative path under out_dir -> text
-    hashes = {}         # index -> pack basename of its .hashes
     client_packs = {}   # index -> pack basename
     server_packs = {}
     stats = {"groups": 0, "types": 0, "tables": 0, "split_ledgers": 0,
@@ -444,7 +443,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     for index, f in sorted(index_packs.items()):
         path = os.path.join(pack_dir, f)
         lines = []
-        hash_lines = []
         if index == 2:
             server_lines = []
             for gid, value, n in read_id_table(path, "pack"):
@@ -511,25 +509,18 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                                  name, f))
                 candidates.append("asset %d %d %s" % (index, gid, name))
                 if index in inventory.get("named", ()) and not attr:
-                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(name)))
+                    # The cache's group keeps the tree name's hash.
+                    attr = 'hashname("%s")' % name.replace("\\", "\\\\").replace('"', '\\"')
                 name = "%s/%s" % (out_name, name)
-            lines.append("%d = %s" % (gid, name))
             if attr:
-                m = HASH_ATTR.match(attr)
-                if m.group(2) is not None:
-                    hash_lines.append("%d = %s" % (gid, m.group(2)))
-                else:
-                    text = re.sub(r'\\(["\\])', r"\1", m.group(3))
-                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(text)))
+                # The tree line's field as written: one grammar for both.
+                attr = HASH_ATTR.match(attr).group(1)
+                stats["hashes"] += 1
+                lines.append("%d = %s %s" % (gid, name, attr))
+            else:
+                lines.append("%d = %s" % (gid, name))
         files[f] = header % f + "\n".join(lines) + "\n"
         client_packs[index] = f
-        if hash_lines:
-            hname = os.path.splitext(f)[0] + ".hashes"
-            files[hname] = ("; Reference-table name hashes that are not the hash of the "
-                            "group's name\n; (pack/%s's hashcode()/hashname()). "
-                            "`<group id> = <hash>`.\n\n" % f) + "\n".join(hash_lines) + "\n"
-            hashes[index] = hname
-            stats["hashes"] += len(hash_lines)
 
     # ---- index 24: the gamevals ------------------------------------------
     # A revision's unpack has a gameval index only if its cache had one.
@@ -672,9 +663,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                    "lane_candidates = lane_candidates.txt\n%s"
                    % ("assets = %s\n" % rel(os.path.abspath(pure_assets_file), out_dir)
                       if pure_assets_file else ""))
-    if hashes:
-        out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
-                   "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
