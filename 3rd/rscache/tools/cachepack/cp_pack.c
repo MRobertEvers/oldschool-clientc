@@ -2637,7 +2637,7 @@ server_client_ids_write(
  * of `routing`, so its counters are not counted twice).
  */
 static int
-pack_server_records(
+pack_server_records_in(
     struct CP_Ctx* ctx,
     enum CP_TypeId type_id,
     const struct CP_MergeSet* merged,
@@ -2812,6 +2812,41 @@ pack_server_records(
         ok = 0;
     }
     return ok && stats->failed == 0;
+}
+
+/*
+ * The server's own records are read and written in the server-body forms: the
+ * revision widened by `param` (osrs243_param, osrs243_loc_npc_obj_param), whose
+ * opcode-249 key is 4 bytes, so a server-only param in the band (0x01000000 +
+ * n) is a param like any other there. The client output stays in its own
+ * revision's forms, which refuse such a key; the routing keeps it out of them.
+ * The server decodes the server pack with the same widening
+ * (ToriRSServer_PackProfile).
+ */
+static int
+pack_server_records(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const struct CP_MergeSet* merged,
+    const char* server_dir,
+    struct CP_PackStats* stats,
+    struct CP_Routing* routing,
+    const int* client_ids,
+    int client_id_count)
+{
+    struct RSCache client_profile = ctx->profile;
+    struct RSCache server_profile = ctx->profile;
+    int ok;
+
+    /* A revision with no param forms (only osrs243 has them) keeps its own:
+     * a record of it that carries a band param fails to encode, by name. */
+    if( RSCache_ProfileWiden(&server_profile,
+                             RSCache_ProfileWide(&server_profile) | RSCACHE_WIDE_PARAM) )
+        ctx->profile = server_profile;
+    ok = pack_server_records_in(ctx, type_id, merged, server_dir, stats, routing, client_ids,
+                                client_id_count);
+    ctx->profile = client_profile;
+    return ok;
 }
 
 static int
