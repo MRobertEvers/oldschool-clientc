@@ -221,8 +221,8 @@ emit_entity_ops(
     for( int i = 0; OBJ_HAS(ENTITY_COND_OPS) && i < ops->cond_ops_count; i++ )
     {
         const struct RSCache_EntityCondOp* cond = &ops->cond_ops[i];
-        snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%s", cond->index, cond->varp_id,
-                 cond->varbit_id, cond->min_value, cond->max_value,
+        snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%s", cond->index,
+                 cp_cond_var_text(cond->varp_id), cp_cond_var_text(cond->varbit_id), cond->min_value, cond->max_value,
                  cond->text ? cond->text : "");
         cp_lines_add_str(out, "condop", buf);
     }
@@ -235,7 +235,7 @@ emit_entity_ops(
     {
         const struct RSCache_EntityCondSubOp* cond = &ops->cond_sub_ops[i];
         snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%d,%s", cond->index, cond->sub_id,
-                 cond->varp_id, cond->varbit_id, cond->min_value, cond->max_value,
+                 cp_cond_var_text(cond->varp_id), cp_cond_var_text(cond->varbit_id), cond->min_value, cond->max_value,
                  cond->text ? cond->text : "");
         cp_lines_add_str(out, "condsubop", buf);
     }

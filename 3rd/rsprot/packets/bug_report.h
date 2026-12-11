@@ -60,7 +60,7 @@ void packet_bug_report_v8_in(RsprotExec *x, MsgBugReport *m);
 #define packet_bug_report_osrs241_in packet_bug_report_v4_in
 #define packet_bug_report_osrs242_in packet_bug_report_v5_in
 #define packet_bug_report_osrs243_in packet_bug_report_v6_in
-#define packet_bug_report_osrs243_loc_npc_obj_seq_in packet_bug_report_v6_in
+#define packet_bug_report_osrs243_loc_npc_obj_seq_varp_varbit_in packet_bug_report_v6_in
 #define packet_bug_report_osrsm241_in packet_bug_report_v7_in
 #define packet_bug_report_osrsm242_in packet_bug_report_v8_in
 

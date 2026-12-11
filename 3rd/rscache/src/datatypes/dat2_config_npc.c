@@ -80,7 +80,7 @@ static const struct
           RSCACHE_CONFIG_NPC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL |
           RSCACHE_CONFIG_NPC_DECODE_WIDE_NPC_IDS,
-      &npc_osrs_wide_v2,
+      &npc_osrs_wide_v3,
       npc_footprint_default },
     { RSCACHE_CONFIG_NPC_DECODE_REV210_HEAD_ICONS | RSCACHE_CONFIG_NPC_DECODE_REV231_FOOTPRINT |
           RSCACHE_CONFIG_NPC_DECODE_REV233_OP111 | RSCACHE_CONFIG_NPC_DECODE_REV234_FLAGS |
@@ -96,7 +96,7 @@ static const struct
           RSCACHE_CONFIG_NPC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL |
           RSCACHE_CONFIG_NPC_DECODE_WIDE_NPC_IDS | RSCACHE_CONFIG_NPC_DECODE_WIDE_PARAM_KEYS,
-      &npc_osrs_wide_param_v2,
+      &npc_osrs_wide_param_v3,
       npc_footprint_default },
     { RSCACHE_CONFIG_NPC_DECODE_RS2, &npc_rs2_v1, NULL },
     { RSCACHE_CONFIG_NPC_DECODE_RS2_BUILD669, &npc_rs2_v2, NULL },
@@ -428,9 +428,10 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
     /* Head icons: a 4-byte archive and a 2-byte sprite per entry in the
      * widest shape. */
     need += (uint32_t)npc->head_icon_count * 6u + 2u;
-    /* The morph list: a u16 per entry, plus its header (build 669's is the
-     * widest: code, u32, u16, count, u32). */
-    need += (uint32_t)npc->configs_count * 2u + 12u;
+    /* The morph list: four bytes per entry at the widest (a wide set's npc
+     * ids), plus its header (code, varbit and varp at four bytes each in a
+     * wide set with varp/varbit, count, default). */
+    need += (uint32_t)npc->configs_count * 4u + 16u;
     /* Opcodes kept whole: code and payload. */
     for( i = 0; i < npc->raw_ops.count; i++ )
         need += 1u + (uint32_t)npc->raw_ops.ops[i].size;
@@ -447,7 +448,7 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
             need += (uint32_t)strlen(npc->hidden_actions[i]) + 2u;
     }
 
-    need += RSCache_EntityOpsBound(&npc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U24);
+    need += RSCache_EntityOpsBound(&npc->entity_ops, RSCACHE_VAR_ID_I32);
+    need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U32);
     return need;
 }

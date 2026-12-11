@@ -93,7 +93,7 @@ const RsprotVersionRange rsprot_bug_report_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_bug_report_v4_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_bug_report_v5_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_bug_report_v6_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_bug_report_v6_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_bug_report_v6_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_bug_report_v7_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_bug_report_v8_in },
 };

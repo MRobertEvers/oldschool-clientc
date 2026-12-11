@@ -117,6 +117,22 @@ ensure_untyped_var_capacity(
     if( variable < mgr->varp_count )
         return true;
 
+    /* An id the cache declares no varp for. Counted and named while the wide
+     * varp work decides whether such ids are declared or a protocol fault
+     * (docs/PACK_REVCONFIG.md, varp/varbit); the first few are logged. */
+    if( variable >= mgr->varp_type_count )
+    {
+        static int s_logged;
+
+        if( s_logged < 16 )
+        {
+            s_logged++;
+            TORIRS_ERR("varp: id %d is not declared by the cache (%d varps): growing the "
+                       "arrays for it\n",
+                       variable, mgr->varp_type_count);
+        }
+    }
+
     grown = mgr->varp_count == 0 ? 64 : mgr->varp_count;
     while( grown <= variable )
         grown *= 2;

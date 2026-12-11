@@ -44,7 +44,7 @@ void packet_hidenpcops_v2_out(RsprotExec *x, MsgHideNpcOps *m);
 #define packet_hidenpcops_osrs241_out packet_hidenpcops_v1_out
 #define packet_hidenpcops_osrs242_out packet_hidenpcops_v1_out
 #define packet_hidenpcops_osrs243_out packet_hidenpcops_v1_out
-#define packet_hidenpcops_osrs243_loc_npc_obj_seq_out packet_hidenpcops_v1_out
+#define packet_hidenpcops_osrs243_loc_npc_obj_seq_varp_varbit_out packet_hidenpcops_v1_out
 #define packet_hidenpcops_osrsm241_out packet_hidenpcops_v2_out
 #define packet_hidenpcops_osrsm242_out packet_hidenpcops_v2_out
 

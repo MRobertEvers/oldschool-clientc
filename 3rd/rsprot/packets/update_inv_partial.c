@@ -50,7 +50,7 @@ packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m)
     }
 }
 
-/* osrs243 with wide objs (osrs243_loc_npc_obj_seq; docs/PACK_REVCONFIG.md, "Wide ids
+/* osrs243 with wide objs (osrs243_loc_npc_obj_seq_varp_varbit; docs/PACK_REVCONFIG.md, "Wide ids
  * on the client"): v1 with the obj four bytes, id + 1 as there. */
 void
 packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m)
@@ -75,7 +75,7 @@ packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m)
 
 const RsprotVersionRange rsprot_update_inv_partial_out[] = {
     /* First: a derived revision's own layout before the range that holds its base. */
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15),
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63),
       (RsprotCodecFn)packet_update_inv_partial_v2_out },
     /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
     { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_update_inv_partial_v1_out },

@@ -1,16 +1,17 @@
 /*
- * loc_osrs_wide_v2: loc_osrs_v4 with WIDE loc ids (docs/PACK_REVCONFIG.md,
- * "Wide ids on the client"): the multiloc at 97 / 98 carries four-byte loc
- * ids (-1 none) instead of three-byte ones. Not a Jagex layout: a pack
- * revconfig with `[ids] wide = loc` (or `all`) selects it through the
- * osrs243 wide tables (src/revisions/tables/osrs243_wide.c). Every other
- * opcode is loc_osrs_v4's, byte for byte.
+ * loc_osrs_wide_v3: loc_osrs_v4 with WIDE ids (docs/PACK_REVCONFIG.md, "Wide
+ * ids on the client"): the multiloc at 97 / 98 carries four-byte varbit, varp
+ * and loc ids (-1 none) instead of two- and three-byte ones; the anims at 24
+ * and 106 are four bytes; the conditional ops at 101 / 102 carry four-byte
+ * varp and varbit ids. Not a Jagex layout: the osrs243 wide set's revision
+ * selects it (src/revisions/tables/osrs243_wide.c). Every other opcode is
+ * loc_osrs_v4's, byte for byte.
  */
 
 #include "loc_forms.h"
 
 // clang-format off
-#define LOC_OSRS_WIDE_V2_ROWS(F, ROW, PUT) \
+#define LOC_OSRS_WIDE_V3_ROWS(F, ROW, PUT) \
     ROW(F, 1,   RSCACHE_OP_NO_FIELD,                     loc_models_shaped_u16_get,  loc_models_int_put)       \
     ROW(F, 5,   RSCACHE_OP_NO_FIELD,                     loc_models_flat_u16_get,    NULL)                     \
     ROW(F, 6,   RSCACHE_OP_NO_FIELD,                     loc_models_shaped_int_get,  NULL)                     \
@@ -77,10 +78,10 @@
     ROW(F, 95,  RSCACHE_LOC_FIELD_SOUND_VISIBILITY,      loc_sound_visibility_get,   loc_sound_visibility_put) \
     ROW(F, 96,  RSCACHE_LOC_FIELD_RAISE,                 loc_raise_get,              loc_raise_put)            \
     ROW(F, 99,  RSCACHE_OP_NO_FIELD,                     loc_raw_u8_u16_get,         loc_raw_put)              \
-    PUT(F, 100, RSCACHE_OP_NO_FIELD,                     loc_entity_ops_put)                                   \
+    PUT(F, 100, RSCACHE_OP_NO_FIELD,                     loc_entity_ops_i32_put)                               \
     ROW(F, 100, RSCACHE_LOC_FIELD_SUB_OPS,               loc_sub_op_get,             NULL)                     \
-    ROW(F, 101, RSCACHE_LOC_FIELD_COND_OPS,              loc_cond_op_get,            NULL)                     \
-    ROW(F, 102, RSCACHE_LOC_FIELD_COND_SUB_OPS,          loc_cond_sub_op_get,        NULL)                     \
+    ROW(F, 101, RSCACHE_LOC_FIELD_COND_OPS,              loc_cond_op_i32_get,        NULL)                     \
+    ROW(F, 102, RSCACHE_LOC_FIELD_COND_SUB_OPS,          loc_cond_sub_op_i32_get,    NULL)                     \
     ROW(F, 103, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 104, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
     ROW(F, 105, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
@@ -108,23 +109,23 @@
     ROW(F, 249, RSCACHE_LOC_FIELD_PARAMS,                loc_params_get,             loc_params_put)
 // clang-format on
 
-RSCACHE_OP_FORM_TABLES(loc_osrs_wide_v2, LOC_OSRS_WIDE_V2_ROWS)
+RSCACHE_OP_FORM_TABLES(loc_osrs_wide_v3, LOC_OSRS_WIDE_V3_ROWS)
 
-extern const struct RSCache_OpForm loc_osrs_wide_v2;
+extern const struct RSCache_OpForm loc_osrs_wide_v3;
 
 static bool
-loc_osrs_wide_v2_check(const void* record)
+loc_osrs_wide_v3_check(const void* record)
 {
-    return loc_encode_check(&loc_osrs_wide_v2, record);
+    return loc_encode_check(&loc_osrs_wide_v3, record);
 }
 
-const struct RSCache_OpForm loc_osrs_wide_v2 = {
-    .name = "loc_osrs_wide_v2",
-    RSCACHE_OP_FORM_ROWS(loc_osrs_wide_v2),
+const struct RSCache_OpForm loc_osrs_wide_v3 = {
+    .name = "loc_osrs_wide_v3",
+    RSCACHE_OP_FORM_ROWS(loc_osrs_wide_v3),
     .record_size = sizeof(struct RSCache_Dat2ConfigLoc),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigLoc, present),
     .record_init = loc_init,
     .unknown = loc_unknown_stop_logged,
     .finish = loc_finish_derived,
-    .encode_check = loc_osrs_wide_v2_check,
+    .encode_check = loc_osrs_wide_v3_check,
 };

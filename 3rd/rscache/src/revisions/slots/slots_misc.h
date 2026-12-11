@@ -38,7 +38,8 @@
         .spotanim = NULL, \
         .spotanim_encode = NULL, \
         .struct_config = NULL, \
-        .inv = NULL \
+        .inv = NULL, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC245_2 \
     { \
@@ -56,7 +57,8 @@
         .spotanim = NULL, \
         .spotanim_encode = NULL, \
         .struct_config = NULL, \
-        .inv = NULL \
+        .inv = NULL, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC254 \
     { \
@@ -74,7 +76,8 @@
         .spotanim = NULL, \
         .spotanim_encode = NULL, \
         .struct_config = NULL, \
-        .inv = NULL \
+        .inv = NULL, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC289 \
     { \
@@ -92,7 +95,8 @@
         .spotanim = NULL, \
         .spotanim_encode = NULL, \
         .struct_config = NULL, \
-        .inv = NULL \
+        .inv = NULL, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS377 \
     { \
@@ -110,7 +114,8 @@
         .spotanim = NULL, \
         .spotanim_encode = NULL, \
         .struct_config = NULL, \
-        .inv = NULL \
+        .inv = NULL, \
+        .varbit = &varbit_osrs_v1 \
     }
 /* The launch build (OldSchool 1, February 2013): OSRS184's slots but for
  * its own IF3 record (component_osrs_launch_v1) and clientscript container
@@ -132,7 +137,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184_KRONOS \
     { \
@@ -150,7 +156,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184 \
     { \
@@ -168,7 +175,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS230 \
     { \
@@ -186,7 +194,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS231 \
     { \
@@ -204,7 +213,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS232 \
     { \
@@ -222,7 +232,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS233 \
     { \
@@ -240,7 +251,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS234 \
     { \
@@ -258,7 +270,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS235 \
     { \
@@ -276,7 +289,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS236 \
     { \
@@ -294,7 +308,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS237 \
     { \
@@ -312,7 +327,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS238 \
     { \
@@ -330,7 +346,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS239 \
     { \
@@ -348,7 +365,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS241 \
     { \
@@ -366,7 +384,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS242 \
     { \
@@ -384,7 +403,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS243 \
     { \
@@ -402,7 +422,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 /* With `param` in the wide set: 4-byte param keys in structs and invs
  * (src/revisions/tables/osrs243_wide.c). */
@@ -422,7 +443,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v2, \
         .struct_config = &struct_osrs_param_v1, \
-        .inv = &inv_osrs_param_v1 \
+        .inv = &inv_osrs_param_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 /* The client set (seq among its types): spotanims with a four-byte seq id. */
 #define RSCACHE_MISC_SLOTS_OSRS243_WIDE \
@@ -441,7 +463,8 @@
         .spotanim = &spotanim_osrs_wide_v1, \
         .spotanim_encode = &spotanim_osrs_wide_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_wide_v1 \
     }
 /* That, with 4-byte param keys: the server's bodies on a world of that set. */
 #define RSCACHE_MISC_SLOTS_OSRS243_WIDE_PARAM \
@@ -460,7 +483,8 @@
         .spotanim = &spotanim_osrs_wide_v1, \
         .spotanim_encode = &spotanim_osrs_wide_v1, \
         .struct_config = &struct_osrs_param_v1, \
-        .inv = &inv_osrs_param_v1 \
+        .inv = &inv_osrs_param_v1, \
+        .varbit = &varbit_osrs_wide_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS530 \
     { \
@@ -478,7 +502,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS558 \
     { \
@@ -496,7 +521,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634 \
     { \
@@ -514,7 +540,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634_VOID \
     { \
@@ -532,7 +559,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643 \
     { \
@@ -550,7 +578,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643_VOID \
     { \
@@ -568,7 +597,8 @@
         .spotanim = &spotanim_osrs_v1, \
         .spotanim_encode = &spotanim_osrs_v1, \
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS727 \
     { \
@@ -586,7 +616,8 @@
         .spotanim = &spotanim_rs2_v1, \
         .spotanim_encode = &spotanim_rs2_v1,\
         .struct_config = &struct_osrs_v1, \
-        .inv = &inv_osrs_v1 \
+        .inv = &inv_osrs_v1, \
+        .varbit = &varbit_osrs_v1 \
     }
 
 #endif

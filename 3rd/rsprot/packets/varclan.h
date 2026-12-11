@@ -44,7 +44,7 @@ void packet_varclan_v1_out(RsprotExec *x, MsgVarclan *m);
 #define packet_varclan_osrs241_out packet_varclan_v1_out
 #define packet_varclan_osrs242_out packet_varclan_v1_out
 #define packet_varclan_osrs243_out packet_varclan_v1_out
-#define packet_varclan_osrs243_loc_npc_obj_seq_out packet_varclan_v1_out
+#define packet_varclan_osrs243_loc_npc_obj_seq_varp_varbit_out packet_varclan_v1_out
 #define packet_varclan_osrsm241_out packet_varclan_v1_out
 #define packet_varclan_osrsm242_out packet_varclan_v1_out
 

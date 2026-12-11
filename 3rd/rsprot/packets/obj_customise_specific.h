@@ -48,7 +48,7 @@ void packet_obj_customise_specific_v10_out(RsprotExec *x, MsgObjCustomiseSpecifi
 void packet_obj_customise_specific_v11_out(RsprotExec *x, MsgObjCustomiseSpecific *m);
 /* v12 -- revs osrs243. */
 void packet_obj_customise_specific_v12_out(RsprotExec *x, MsgObjCustomiseSpecific *m);
-/* v13 -- revs osrs243_loc_npc_obj_seq. */
+/* v13 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void packet_obj_customise_specific_v13_out(RsprotExec *x, MsgObjCustomiseSpecific *m);
 /* v14 -- revs osrsm241. */
 void packet_obj_customise_specific_v14_out(RsprotExec *x, MsgObjCustomiseSpecific *m);
@@ -68,7 +68,7 @@ void packet_obj_customise_specific_v15_out(RsprotExec *x, MsgObjCustomiseSpecifi
 #define packet_obj_customise_specific_osrs241_out packet_obj_customise_specific_v10_out
 #define packet_obj_customise_specific_osrs242_out packet_obj_customise_specific_v11_out
 #define packet_obj_customise_specific_osrs243_out packet_obj_customise_specific_v12_out
-#define packet_obj_customise_specific_osrs243_loc_npc_obj_seq_out packet_obj_customise_specific_v13_out
+#define packet_obj_customise_specific_osrs243_loc_npc_obj_seq_varp_varbit_out packet_obj_customise_specific_v13_out
 #define packet_obj_customise_specific_osrsm241_out packet_obj_customise_specific_v14_out
 #define packet_obj_customise_specific_osrsm242_out packet_obj_customise_specific_v15_out
 

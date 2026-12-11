@@ -257,6 +257,48 @@ RSCache_Dat2ConfigVarclientEncode(
 uint32_t
 RSCache_Dat2ConfigVarclientEncodeBound(const struct RSCache_Dat2ConfigVarclient* entry);
 
+struct RSCache;
+
+/*
+ * The profile entry points: the varbit in the form the profile's revision
+ * names (`misc.varbit`, src/forms/misc/varbit_forms.h). The basevar is two
+ * bytes on every Jagex revision, four where the wide set has varbit
+ * (docs/PACK_REVCONFIG.md). The entry points without a profile above keep
+ * two bytes.
+ */
+
+/** Decode one record (`data_size` 0: the empty record). Stops on an unknown
+ *  opcode. `entry` is zeroed or freed in place before. */
+void
+RSCache_Dat2ConfigVarbitDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    const void* data,
+    int data_size);
+
+/** One opcode whose code byte is read, in the profile's form. */
+bool
+RSCache_Dat2ConfigVarbitDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer);
+
+/** Encode in the profile's form. Returns bytes written; 0 when the form
+ *  refuses the record (a basevar it cannot state). */
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/** An upper bound on RSCache_Dat2ConfigVarbitEncodeProfile's bytes. */
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry);
+
 void
 RSCache_Dat2ConfigVarbitFreeInplace(struct RSCache_Dat2ConfigVarbit* entry);
 

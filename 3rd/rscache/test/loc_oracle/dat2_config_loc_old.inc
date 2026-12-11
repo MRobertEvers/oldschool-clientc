@@ -761,7 +761,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
         assert(LOC_HAS(SUB_OPS) == (loc->entity_ops.sub_ops_count > 0));
         assert(LOC_HAS(COND_OPS) == (loc->entity_ops.cond_ops_count > 0));
         assert(LOC_HAS(COND_SUB_OPS) == (loc->entity_ops.cond_sub_ops_count > 0));
-        RSCache_EntityOpsEncode(&loc->entity_ops, &buffer, 30, 100, 101, 102);
+        RSCache_EntityOpsEncode(&loc->entity_ops, &buffer, 30, 100, 101, 102, RSCACHE_VAR_ID_U16);
     }
     else if( LOC_HAS(MAP_SCENE) && rs2 )
     {
@@ -1814,7 +1814,7 @@ RSCache_Dat2ConfigLocDecodeOp(
         case 101:
             if( flags & RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS )
             {
-                RSCache_EntityOpsDecodeCondOp(&loc->entity_ops, buffer);
+                RSCache_EntityOpsDecodeCondOp(&loc->entity_ops, buffer, RSCACHE_VAR_ID_U16);
                 LOC_STATE(COND_OPS);
             }
             else
@@ -1825,7 +1825,7 @@ RSCache_Dat2ConfigLocDecodeOp(
         case 102:
             if( flags & RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS )
             {
-                RSCache_EntityOpsDecodeCondSubOp(&loc->entity_ops, buffer);
+                RSCache_EntityOpsDecodeCondSubOp(&loc->entity_ops, buffer, RSCACHE_VAR_ID_U16);
                 LOC_STATE(COND_SUB_OPS);
             }
             else
@@ -2025,7 +2025,7 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
             need += 8u; /* "Hidden" */
     }
 
-    need += RSCache_EntityOpsBound(&loc->entity_ops);
+    need += RSCache_EntityOpsBound(&loc->entity_ops, RSCACHE_VAR_ID_U16);
     need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

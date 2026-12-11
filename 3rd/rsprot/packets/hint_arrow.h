@@ -56,7 +56,7 @@ void packet_hint_arrow_v2_out(RsprotExec *x, MsgHintArrow *m);
 #define packet_hint_arrow_osrs241_out packet_hint_arrow_v2_out
 #define packet_hint_arrow_osrs242_out packet_hint_arrow_v2_out
 #define packet_hint_arrow_osrs243_out packet_hint_arrow_v2_out
-#define packet_hint_arrow_osrs243_loc_npc_obj_seq_out packet_hint_arrow_v2_out
+#define packet_hint_arrow_osrs243_loc_npc_obj_seq_varp_varbit_out packet_hint_arrow_v2_out
 #define packet_hint_arrow_osrsm241_out packet_hint_arrow_v2_out
 #define packet_hint_arrow_osrsm242_out packet_hint_arrow_v2_out
 

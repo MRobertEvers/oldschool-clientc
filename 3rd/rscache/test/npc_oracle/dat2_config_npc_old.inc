@@ -485,7 +485,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( (flags & RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS) &&
         (NPC_HAS(SUB_OPS) || NPC_HAS(COND_OPS) || NPC_HAS(COND_SUB_OPS)) )
     {
-        RSCache_EntityOpsEncode(&npc->entity_ops, &buffer, 30, 251, 252, 253);
+        RSCache_EntityOpsEncode(&npc->entity_ops, &buffer, 30, 251, 252, 253, RSCACHE_VAR_ID_U16);
     }
     if( NPC_HAS(PARAMS) )
     {
@@ -1912,7 +1912,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         {
             if( !(flags & RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS) )
                 goto unknown_opcode;
-            RSCache_EntityOpsDecodeCondOp(&npc->entity_ops, buffer);
+            RSCache_EntityOpsDecodeCondOp(&npc->entity_ops, buffer, RSCACHE_VAR_ID_U16);
             NPC_SET(COND_OPS);
             break;
         }
@@ -1920,7 +1920,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         {
             if( !(flags & RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS) )
                 goto unknown_opcode;
-            RSCache_EntityOpsDecodeCondSubOp(&npc->entity_ops, buffer);
+            RSCache_EntityOpsDecodeCondSubOp(&npc->entity_ops, buffer, RSCACHE_VAR_ID_U16);
             NPC_SET(COND_SUB_OPS);
             break;
         }
@@ -2174,7 +2174,7 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
             need += (uint32_t)strlen(npc->hidden_actions[i]) + 2u;
     }
 
-    need += RSCache_EntityOpsBound(&npc->entity_ops);
+    need += RSCache_EntityOpsBound(&npc->entity_ops, RSCACHE_VAR_ID_U16);
     need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

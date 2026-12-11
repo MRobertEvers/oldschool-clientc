@@ -25,6 +25,7 @@
 #include "map_forms.h"
 #include "param_record_forms.h"
 #include "spotanim_forms.h"
+#include "varbit_forms.h"
 #include "worldmap_forms.h"
 
 struct RSCache_MiscSlots
@@ -78,6 +79,11 @@ struct RSCache_MiscSlots
      *  entry points RSCache_Dat2Config{Struct,Inv}{Decode,Encode}Profile use. */
     const struct RSCache_OpForm* struct_config;
     const struct RSCache_OpForm* inv;
+    /** Varbits (varbit_forms.h): varbit_osrs_v1 (two-byte basevar) on every
+     *  table -- dat1's varbit records are the same stream -- and
+     *  varbit_osrs_wide_v1 where the wide set has varbit. What
+     *  RSCache_Dat2ConfigVarbit{Decode,Encode}Profile use. */
+    const struct RSCache_OpForm* varbit;
 };
 
 #endif

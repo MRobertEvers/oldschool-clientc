@@ -171,7 +171,7 @@ OBJ_SCALAR(boughttemplate, bought_template_id, g2_12, p2_12)
 OBJ_SCALAR(placeholderlink, placeholder_id, g2_12, p2_12)
 OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2_12, p2_12)
 /* Wide obj ids (docs/PACK_REVCONFIG.md, "Wide ids on the client";
- * obj_osrs_wide_v2): the same links, four bytes. */
+ * obj_osrs_wide_v3): the same links, four bytes. */
 OBJ_SCALAR(certlink_wide, noted_id, g4_1234, p4_1234)
 OBJ_SCALAR(certtemplate_wide, noted_template, g4_1234, p4_1234)
 OBJ_SCALAR(boughtlink_wide, bought_id, g4_1234, p4_1234)
@@ -972,7 +972,7 @@ obj_entity_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&OBJ_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -983,7 +983,31 @@ obj_entity_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&OBJ_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
+    return true;
+}
+
+/* Wide varp and varbit ids (docs/PACK_REVCONFIG.md): 201 / 202 with four-byte
+ * var ids, -1 none. */
+static bool
+obj_entity_cond_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
+    return true;
+}
+
+static bool
+obj_entity_cond_sub_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondSubOp(&OBJ_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
     return true;
 }
 
@@ -991,16 +1015,34 @@ obj_entity_cond_sub_op_get(
  * the three are written together in list order when any is stated (one
  * encode-only row: the three decode rows have no put). */
 static void
+obj_entity_ops_write(
+    const struct RSCache_Dat2ConfigObj* object,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
+{
+    if( OBJ_HAS(object, ENTITY_SUB_OPS) || OBJ_HAS(object, ENTITY_COND_OPS) ||
+        OBJ_HAS(object, ENTITY_COND_SUB_OPS) )
+        RSCache_EntityOpsEncode(&object->entity_ops, buffer, 30, 200, 201, 202, var_width);
+}
+
+static void
 obj_entity_ops_put(
     const void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    const struct RSCache_Dat2ConfigObj* object = OBJ_CDEF(record);
     (void)row;
-    if( OBJ_HAS(object, ENTITY_SUB_OPS) || OBJ_HAS(object, ENTITY_COND_OPS) ||
-        OBJ_HAS(object, ENTITY_COND_SUB_OPS) )
-        RSCache_EntityOpsEncode(&object->entity_ops, buffer, 30, 200, 201, 202);
+    obj_entity_ops_write(OBJ_CDEF(record), buffer, RSCACHE_VAR_ID_U16);
+}
+
+static void
+obj_entity_ops_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    obj_entity_ops_write(OBJ_CDEF(record), buffer, RSCACHE_VAR_ID_I32);
 }
 
 /* ---- params, rev 241 op161 ---------------------------------------------- */
@@ -1059,7 +1101,7 @@ obj_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (obj_osrs_param_v1, obj_osrs_wide_param_v2). */
+ * (obj_osrs_param_v1, obj_osrs_wide_param_v3). */
 static bool
 obj_params_u32_get(
     void* record,
@@ -1359,6 +1401,18 @@ obj_params_keys_fit(
     return true;
 }
 
+/* The var-id width of the form's entity-ops put (its 200 PUT row). */
+static enum RSCache_VarIdWidth
+obj_form_var_width(const struct RSCache_OpForm* form)
+{
+    for( int i = 0; i < form->row_count; i++ )
+    {
+        if( form->rows[i].put == obj_entity_ops_i32_put )
+            return RSCACHE_VAR_ID_I32;
+    }
+    return RSCACHE_VAR_ID_U16;
+}
+
 static bool
 obj_layout_check(
     const struct ObjLayout* layout,
@@ -1366,6 +1420,11 @@ obj_layout_check(
 {
     if( RSCache_PresenceHas(&object->present, RSCACHE_OBJ_FIELD_PARAMS) &&
         !obj_params_keys_fit(layout->form, &object->params) )
+        return false;
+    /* The conditional ops' varp and varbit at the width the form's put writes. */
+    if( (RSCache_PresenceHas(&object->present, RSCACHE_OBJ_FIELD_ENTITY_COND_OPS) ||
+         RSCache_PresenceHas(&object->present, RSCACHE_OBJ_FIELD_ENTITY_COND_SUB_OPS)) &&
+        !RSCache_EntityOpsVarIdsFit(&object->entity_ops, obj_form_var_width(layout->form)) )
         return false;
     static const int k_model_fields[] = {
         RSCACHE_OBJ_FIELD_MODEL,     RSCACHE_OBJ_FIELD_MANWEAR,    RSCACHE_OBJ_FIELD_MANWEAR2,
@@ -1488,10 +1547,10 @@ OBJ_LAYOUT_CHECK(
 OBJ_LAYOUT_CHECK(
     obj_osrs_v5, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
-    obj_osrs_wide_v2, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+    obj_osrs_wide_v3, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
     obj_osrs_param_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
-OBJ_LAYOUT_CHECK(obj_osrs_wide_param_v2, .model = OBJ_MODEL_I32,
+OBJ_LAYOUT_CHECK(obj_osrs_wide_param_v3, .model = OBJ_MODEL_I32,
                  .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 /* RS2: no 13/14/27/42 in 530/634 (their wear positions are never written);
  * 96 signed in 530, unsigned in 634; 134 unsigned in 634, signed in 670. */

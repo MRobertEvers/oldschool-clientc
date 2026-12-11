@@ -51,7 +51,7 @@ void packet_logout_v3_out(RsprotExec *x, MsgLogout *m);
 #define packet_logout_osrs241_out packet_logout_v1_out
 #define packet_logout_osrs242_out packet_logout_v1_out
 #define packet_logout_osrs243_out packet_logout_v1_out
-#define packet_logout_osrs243_loc_npc_obj_seq_out packet_logout_v1_out
+#define packet_logout_osrs243_loc_npc_obj_seq_varp_varbit_out packet_logout_v1_out
 #define packet_logout_rs225_out packet_logout_v2_out
 #define packet_logout_rs245_2_out packet_logout_v2_out
 #define packet_logout_rs254_out packet_logout_v2_out

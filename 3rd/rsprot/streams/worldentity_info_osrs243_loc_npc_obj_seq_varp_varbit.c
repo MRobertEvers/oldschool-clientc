@@ -1,5 +1,5 @@
 /*
- * WORLDENTITY_INFO at revision osrs243_loc_npc_obj_seq: the constants of the version(s) it carries (v7),
+ * WORLDENTITY_INFO at revision osrs243_loc_npc_obj_seq_varp_varbit: the constants of the version(s) it carries (v7),
  * and their entry points. The flag bits, the dispatch's block order, each field's
  * byte transform and each record's field order are this revision's; the shapes
  * are rsprot_info_blocks.c and rsprot_info_worldentity.c.
@@ -11,7 +11,7 @@
 
 /* WORLDENTITY_INFO_V7. */
 static void
-worldentity_info_osrs243_loc_npc_obj_seq_v7_ext_payload(RsprotBuf *b, int32_t flags, RsprotInfoWeExt *e)
+worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_ext_payload(RsprotBuf *b, int32_t flags, RsprotInfoWeExt *e)
 {
     e->flags = flags;
     if (flags & 0x1) {
@@ -26,13 +26,13 @@ worldentity_info_osrs243_loc_npc_obj_seq_v7_ext_payload(RsprotBuf *b, int32_t fl
 }
 
 static void
-worldentity_info_osrs243_loc_npc_obj_seq_v7_ext(RsprotBuf *b, RsprotInfoWeExt *e)
+worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_ext(RsprotBuf *b, RsprotInfoWeExt *e)
 {
-    worldentity_info_osrs243_loc_npc_obj_seq_v7_ext_payload(b, rsprot_g1(b), e);
+    worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_ext_payload(b, rsprot_g1(b), e);
 }
 
 static void
-worldentity_info_osrs243_loc_npc_obj_seq_v7_spawn(RsprotBuf *b, RsprotInfoWeAdd *a)
+worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_spawn(RsprotBuf *b, RsprotInfoWeAdd *a)
 {
     int32_t ext_flags;
 
@@ -46,17 +46,17 @@ worldentity_info_osrs243_loc_npc_obj_seq_v7_spawn(RsprotBuf *b, RsprotInfoWeAdd 
         a->size_z = (packed & 0xf) * 8;
     }
     rsprot_info_we_fine(b, &a->x, &a->y, &a->z, &a->angle);
-    worldentity_info_osrs243_loc_npc_obj_seq_v7_ext_payload(b, ext_flags, &a->ext);
+    worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_ext_payload(b, ext_flags, &a->ext);
 }
 
-static const WorldEntityInfoV7 k_worldentity_info_osrs243_loc_npc_obj_seq_v7 = {
-    .spawn = worldentity_info_osrs243_loc_npc_obj_seq_v7_spawn,
-    .ext = worldentity_info_osrs243_loc_npc_obj_seq_v7_ext,
+static const WorldEntityInfoV7 k_worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7 = {
+    .spawn = worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_spawn,
+    .ext = worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7_ext,
 };
 
 int
-worldentity_info_v7_osrs243_loc_npc_obj_seq(
+worldentity_info_v7_osrs243_loc_npc_obj_seq_varp_varbit(
     const uint8_t *data, int32_t len, RsprotInfoList *out)
 {
-    return worldentity_info_v7(&k_worldentity_info_osrs243_loc_npc_obj_seq_v7, data, len, out);
+    return worldentity_info_v7(&k_worldentity_info_osrs243_loc_npc_obj_seq_varp_varbit_v7, data, len, out);
 }
