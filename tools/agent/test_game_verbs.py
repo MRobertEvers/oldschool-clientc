@@ -55,7 +55,7 @@ def free_port():
     return port
 
 
-def write_manifest(port):
+def write_manifest(port, cache=None, revconfig=None):
     """manifest_osrs243.ini on the shipped cache, dialling the test's server,
     beside the original so its relative paths hold (manifests/.*.ini is the
     gitignored spelling for a generated one)."""
@@ -66,7 +66,14 @@ def write_manifest(port):
     out = []
     for line in lines:
         if line.startswith("dir=../cache.osrs243"):
-            line = "dir=../cache.osrs243"
+            line = "dir=%s" % (os.path.relpath(cache, os.path.join(REPO, "manifests"))
+                               if cache else "../cache.osrs243")
+        elif revconfig and line.startswith("client_revconfig="):
+            line = "client_revconfig=%s" % os.path.relpath(revconfig,
+                                                           os.path.join(REPO, "manifests"))
+        elif revconfig and line.startswith("client_revconfig_ui="):
+            line = "client_revconfig_ui=%s" % os.path.relpath(
+                revconfig.replace(".ini", "_ui.ini"), os.path.join(REPO, "manifests"))
         elif line.startswith("transport="):
             line = "transport=tcp"
         elif line.startswith("host="):
@@ -85,6 +92,12 @@ def main():
     ap.add_argument("--keep", action="store_true", help="keep the scratch directory")
     ap.add_argument("--server", default=os.path.join(REPO, "src", "build_opt", "torirsserver"),
                     help="the world server (default src/build_opt/torirsserver)")
+    ap.add_argument("--pair", help="a torirspack pair (<dir>/client, <dir>/server): the "
+                                   "world boots from it, stamped, and the client is seeded "
+                                   "with its client cache, e.g. build/servcache/torirs")
+    ap.add_argument("--client-revconfig", help="the client revconfig the manifest names "
+                                               "(with --pair: the one whose [pack] is the "
+                                               "pair's layout, or the world refuses the login)")
     args = ap.parse_args()
 
     if not os.path.isfile(os.path.join(REPO, "cache.osrs243", "main_file_cache.dat2")):
@@ -94,7 +107,10 @@ def main():
         sys.exit("test_game_verbs: %s is not built: make -C src torirsserver" % args.server)
     scratch = tempfile.mkdtemp(prefix="test_game_verbs_")
     port = free_port()
-    manifest = write_manifest(port)
+    pair_client = os.path.join(os.path.abspath(args.pair), "client") if args.pair else None
+    manifest = write_manifest(port, pair_client,
+                              os.path.abspath(args.client_revconfig)
+                              if args.client_revconfig else None)
     os.environ.update({
         "SDL_VIDEODRIVER": os.environ.get("SDL_VIDEODRIVER", "dummy"),
         "SDL_AUDIODRIVER": os.environ.get("SDL_AUDIODRIVER", "dummy"),
@@ -111,11 +127,15 @@ def main():
     try:
         env = dict(os.environ)
         env.update({
-            "TORIRSSERVER_CACHE": os.path.join(REPO, "cache.osrs243"),
+            "TORIRSSERVER_CACHE": pair_client or os.path.join(REPO, "cache.osrs243"),
             "TORIRSSERVER_CONTENT": os.path.join(REPO, "OSRS-Content", "osrs-content"),
             "TORIRSSERVER_DEV": "1",
             "TORIRS_STDERR_UNBUFFERED": "1",
         })
+        if args.pair:
+            # The pair's server cache, held to its client by the stamp; a
+            # login naming another pack revconfig stem is refused (reply 6).
+            env["TORIRSSERVER_SERVER_CACHE"] = os.path.join(os.path.abspath(args.pair), "server")
         with open(server_log, "wb") as sink:
             server = subprocess.Popen([os.path.abspath(args.server), str(port), "--rev", "osrs243"],
                                       cwd=scratch, env=env, stdout=sink, stderr=subprocess.STDOUT)

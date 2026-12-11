@@ -9149,47 +9149,8 @@ torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolatio
 		grep -Rqs 'case 24 :' "$$tmp"; grep -Rqs 'varbit20411' "$$tmp"; \
 		echo "torirsserver-cache-summoning: verified 9 clientscript archives"
 
-# The torirslive lane: the cache the live world serves (torirs.mrobertevers.com).
-# tools/deploy/build_package.py --lane torirslive ships the result in
-# place of cache.$(OSRS_REV). Three passes over a copy of the base, each leaving
-# every record and group it does not name with the base's bytes:
-#
-#   1. configs/  the lane's config blocks (enum_3504: Limit Framerate with a
-#                5 fps row), packed with --base -- the pass that copies it;
-#   2. scripts/  the lane's CS2 (torirs_fps_cap_index/_set, the rows' rates),
-#                compiled against the whole tree's scripts and imported by
-#                archive list (tools/stage_torirslive_overlay.py stages both);
-#   3. cache/    assets only -- the ordinary login screen, from OpenRS2 cache
-#                2740 (ported/torirslive/PROVENANCE.md).
-#
-# Passes 2 and 3 are --asset-only IN PLACE: no --base, which would copy the
-# pristine cache over pass 1.
-TORIRSLIVE_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/torirslive
-TORIRSLIVE_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
-TORIRSLIVE_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).torirslive
-TORIRSLIVE_OVERLAY_DIR ?= $(REPO_ROOT)/build/torirslive-overlay
-
-.PHONY: torirsserver-cache-torirslive
-torirsserver-cache-torirslive:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@test -f "$(TORIRSLIVE_CACHE_BASE)/main_file_cache.dat2" || { \
-		echo "torirsserver-cache-torirslive: no base cache at $(TORIRSLIVE_CACHE_BASE)" >&2; exit 1; }
-	@test "$(abspath $(TORIRSLIVE_CACHE_DIR))" != "$(REPO_ROOT)" -a \
-		"$(abspath $(TORIRSLIVE_CACHE_DIR))" != "$(abspath $(TORIRSLIVE_CACHE_BASE))" -a \
-		"$(abspath $(TORIRSLIVE_CACHE_DIR))" != "/" || { \
-		echo "torirsserver-cache-torirslive: unsafe output $(TORIRSLIVE_CACHE_DIR)" >&2; exit 1; }
-	rm -rf "$(TORIRSLIVE_CACHE_DIR)"
-	@cd $(REPO_ROOT) && python3 tools/stage_torirslive_overlay.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --out $(TORIRSLIVE_OVERLAY_DIR)
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_OVERLAY_DIR) \
-		--base $(TORIRSLIVE_CACHE_BASE) --out $(TORIRSLIVE_CACHE_DIR) --rev $(OSRS_REV)
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_OVERLAY_DIR) \
-		--out $(TORIRSLIVE_CACHE_DIR) --rev $(OSRS_REV) --asset-only --assets=scripts \
-		--archive-list $(TORIRSLIVE_OVERLAY_DIR)/archives.txt
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --src $(TORIRSLIVE_LANE)/cache \
-		--out $(TORIRSLIVE_CACHE_DIR) \
-		--rev $(OSRS_REV) --asset-only --assets=binary,sprites,songs
-	rm -rf "$(TORIRSLIVE_OVERLAY_DIR)"
+# The live world's cache is the torirs pair's client (torirsserver-servcache-torirs,
+# pack/torirs): the torirslive lane and its three-pass bake are gone.
 
 # Both marked lanes in one cache, for manifests/manifest_osrs239_rs2012_summoning.ini.
 #
@@ -10068,6 +10029,7 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
+	cd $(REPO_ROOT) && python3 tools/check_client_revconfig_twins.py
 
 # Every game agent verb called with no arguments on a client in a world: an
 # absent optional argument is the verb's case to answer, never a NULL handed to
@@ -10918,9 +10880,11 @@ torirspack: torirspack-lib
 # only: on Windows torirspack refuses a target that already holds a cache.
 SERVCACHE_NAME ?= $(OSRS_REV)
 SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
-# The live world's layout (tree client), its pair, and the wire it serves.
-SERVCACHE_TREE_NAME ?= $(OSRS_REV)_tree
-SERVCACHE_TREE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_TREE_NAME)
+# The live world (docs/PACK_REVCONFIG.md, "The torirs world"): the 243 cache
+# with the world's own records (configs/torirs) and files (<kind>/torirs) over
+# it, on the 243 wire; its pair is what build_package.py ships.
+SERVCACHE_WORLD_NAME ?= torirs
+SERVCACHE_WORLD_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_WORLD_NAME)
 PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 	--content $(TORIRSSERVER_CONTENT_DIR)
 
@@ -10929,15 +10893,14 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 # regenerates a layout, `check-pack-revconfigs` fails when a committed one is
 # not what the generator writes.
 #
-#   torirsserver-servcache       pack/osrs243: the 243 cache and nothing else.
-#                                The tree's own records and assets are NOT on
-#                                its client (pack/osrs243/lane_candidates.txt).
-#   torirsserver-servcache-tree  pack/osrs243_tree: the merged tree on the
-#                                client, what build_package.py ships to the
-#                                live world, until a lane carries the tree's own.
-.PHONY: torirsserver-servcache torirsserver-servcache-tree
+#   torirsserver-servcache         pack/osrs243: the 243 cache and nothing else,
+#                                  byte for byte.
+#   torirsserver-servcache-torirs  pack/torirs: the live world, the 243 cache
+#                                  plus exactly configs/torirs and the files
+#                                  under <kind>/torirs its pack lines name.
+.PHONY: torirsserver-servcache torirsserver-servcache-torirs
 torirsserver-servcache:
-	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else -- the tree's own records and assets are not in it; for the live world's client use make torirsserver-servcache-tree"
+	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else; for the live world's client use make torirsserver-servcache-torirs"
 	@$(MAKE) --no-print-directory torirsserver-scripts
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(SERVCACHE_OUT)
@@ -10948,45 +10911,60 @@ torirsserver-servcache:
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
 
-torirsserver-servcache-tree:
-	@echo "torirsserver-servcache-tree: the TREE-CLIENT pair (pack/$(SERVCACHE_TREE_NAME), $(OSRS_REV) wire): its client carries the tree's own records and assets, as the live world's does; it is not cache.$(OSRS_REV) (for that, make torirsserver-servcache)"
+# The live world's scripts: pack/torirs/scripts.sources (the tree's
+# server/scripts/, then the world's own server/scripts/torirs/), compiled
+# against the tree's names and the world's (configs/torirs/*.names).
+.PHONY: torirsserver-scripts-torirs
+torirsserver-scripts-torirs: sscompile
+	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
+	$(abspath $(SSC_BIN)) \
+		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_WORLD_NAME)/scripts.sources \
+		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_WORLD_NAME) \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
+		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+
+torirsserver-servcache-torirs:
+	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire): cache.$(OSRS_REV) with the world's own records and files over it"
 	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
 	@$(MAKE) --no-print-directory torirspack
-	@mkdir -p $(SERVCACHE_TREE_OUT)
+	@mkdir -p $(SERVCACHE_WORLD_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_TREE_NAME)/pack_revconfig_$(SERVCACHE_TREE_NAME).ini \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_WORLD_NAME)/pack_revconfig_$(SERVCACHE_WORLD_NAME).ini \
 		--base $(TORIRSSERVER_CACHE_BASE) \
-		--client-out $(SERVCACHE_TREE_OUT)/client --server-out $(SERVCACHE_TREE_OUT)/server \
-		--state $(SERVCACHE_TREE_OUT)/pack.state
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_TREE_OUT)/client \
-		$(SERVCACHE_TREE_OUT)/server
+		--client-out $(SERVCACHE_WORLD_OUT)/client --server-out $(SERVCACHE_WORLD_OUT)/server \
+		--state $(SERVCACHE_WORLD_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_WORLD_OUT)/client \
+		$(SERVCACHE_WORLD_OUT)/server
 
 # The committed layouts, regenerated (then commit what changed). Each is the
 # generator with every argument that reproduces the committed files byte for
 # byte; the check runs the same with --check and writes nothing.
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--pure-assets $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pure_assets.txt \
 	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
-PACK_REVCONFIG_TREE_ARGS = --name $(SERVCACHE_TREE_NAME) --tree-client --wire $(OSRS_REV) \
-	--client-revconfig $(REPO_ROOT)/revconfig/$(OSRS_REV)/client_revconfig_$(OSRS_REV).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+PACK_REVCONFIG_TORIRS_ARGS = --name $(SERVCACHE_WORLD_NAME) --pure --wire $(OSRS_REV) \
+	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
+	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_WORLD_NAME)/client_revconfig_$(SERVCACHE_WORLD_NAME).ini \
+	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
 PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
-.PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) \
+.PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
 	pack-revconfig-osrs1 check-pack-revconfigs
-pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) pack-revconfig-osrs1
+pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) pack-revconfig-osrs1
 pack-revconfig-$(OSRS_REV):
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
-pack-revconfig-$(SERVCACHE_TREE_NAME):
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --force
+pack-revconfig-$(SERVCACHE_WORLD_NAME):
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --force
 pack-revconfig-osrs1:
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
-# The pure layout is held to the base cache, and the OS1 one is read from its
+# The pure layouts are held to the base cache, and the OS1 one is read from its
 # unpack: each is checked when its input is there and says so when it is not.
 check-pack-revconfigs:
 	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/$(OSRS_REV) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --check
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check && \
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --check; \
+	else echo "check-pack-revconfigs: pack/$(OSRS_REV) and pack/$(SERVCACHE_WORLD_NAME) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
 	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
 	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
@@ -11049,7 +11027,6 @@ torirsserver-servcache-world: $(SSC_BIN)
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
-	@cd $(REPO_ROOT) && python3 tools/test_pack_pure_split.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
