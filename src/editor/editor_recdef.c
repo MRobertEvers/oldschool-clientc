@@ -1070,8 +1070,11 @@ Editor_RecDefNpc(
     npc.retexture_to_replace = retex_d.items;
     npc.retexture_count = retex_s.count;
 
-    RSCache_Dat2ConfigNpcFinish(&npc, (unsigned)RSCache_Dat2ConfigNpcFlags(ctx->profile));
-    out = ToriRS_NpctypeFromRSCacheDat2(id, &npc);
+    /* A dat1 cache has no dat2 npc layout to take a fix-up from (its revision's
+     * npc slot is NULL), and the RS2 layout it used to name had none. */
+    if( ctx->profile->epoch == RSCACHE_EPOCH_DAT2 )
+        RSCache_Dat2ConfigNpcFinish(&npc, (unsigned)RSCache_Dat2ConfigNpcFlags(ctx->profile));
+    out =ToriRS_NpctypeFromRSCacheDat2(id, &npc);
     assert(out);
 
     npc.name = NULL;

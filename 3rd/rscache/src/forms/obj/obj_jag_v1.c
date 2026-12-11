@@ -5,22 +5,26 @@
  *
  *   1 model u16   2/3 name/desc (newline-terminated)   4-6 zoom/xan/yan u16
  *   7/8 xof/yof s16   9 flag   10 u16   11 stackable   12 cost i32   16 members
- *   23/25 worn model u16 + s8 offset   24/26 u16   30-34 ops ("hidden" -> NULL)
+ *   23/25 worn model u16 + s8 offset   24/26 u16
+ *   30-34 ops ("hidden" -> NULL, spelling kept in op_hidden[])
  *   35-39 inventory ops   40 recolours (u8 count, u16 pairs)   78/79 90-93 95
  *   97/98 u16   100-109 count obj/co u16 pairs   110-112 resize u16
  *   113 ambient s8   114 contrast s8 * 5
  *
  * The record has no presence bits and its ENCODE ORDER IS DATA: dat1 config
  * records are not sorted, so every get appends its code to `opcodes[]` (after
- * the payload, capped at 128, as the pre-forms DecodeOp did) and the encoder
- * replays that list. Table order cannot express a per-record order, so the
+ * the payload) and the encoder replays that list. A record with more than
+ * RSCACHE_DAT1_OBJ_OPCODES_MAX opcodes is rejected (the pre-forms DecodeOp
+ * silently stopped recording, so the re-encode lost the tail: bug O7). Table order cannot express a per-record order, so the
  * decode rows have no put and one encode-only row (PUT 1, first) writes the
  * whole record -- encode-order rule 4 (src/forms/parts/README.md) taken to the
  * whole stream. `encode_check` refuses a list naming a code this layout does
  * not have, where the old encoder returned 0 part-way through.
  *
- * An unknown code stops the entry silently; RSCache_Dat1ConfigObjDecodeOne
- * asserts on that and on running out of bytes, as it always did.
+ * An unknown code ends the stream (RSCACHE_OP_END_UNKNOWN);
+ * RSCache_Dat1ConfigObjDecodeOne turns that, running out of bytes and a
+ * rejected opcode into a NULL record. The pre-forms decoder asserted on
+ * malformed data instead.
  */
 
 #include "obj_forms.h"
@@ -88,6 +92,7 @@ obj_jag_set_defaults(struct RSCache_Dat1ConfigObj* obj)
     {
         obj->op[i] = NULL;
         obj->iop[i] = NULL;
+        obj->op_hidden[i] = NULL;
     }
 }
 
@@ -97,14 +102,20 @@ obj_jag_init(void* record)
     obj_jag_set_defaults(OBJ_JAG(record));
 }
 
-/* Recorded after the payload so a declined opcode never reaches the encoder. */
+/* Recorded after the payload so a declined opcode never reaches the encoder.
+ * Past RSCACHE_DAT1_OBJ_OPCODES_MAX the record is rejected: an order the
+ * encoder cannot replay whole is not kept in part (bug O7). */
 static bool
 obj_jag_noted(
     struct RSCache_Dat1ConfigObj* obj,
     const struct RSCache_OpState* state)
 {
-    if( obj->opcode_count < (int)(sizeof(obj->opcodes) / sizeof(obj->opcodes[0])) )
-        obj->opcodes[obj->opcode_count++] = state->code;
+    _Static_assert(
+        sizeof(obj->opcodes) / sizeof(obj->opcodes[0]) == RSCACHE_DAT1_OBJ_OPCODES_MAX,
+        "opcodes[] is RSCACHE_DAT1_OBJ_OPCODES_MAX long");
+    if( obj->opcode_count >= RSCACHE_DAT1_OBJ_OPCODES_MAX )
+        return false;
+    obj->opcodes[obj->opcode_count++] = state->code;
     return true;
 }
 
@@ -260,10 +271,11 @@ obj_jag_womanwear_get(
     return obj_jag_noted(obj, state);
 }
 
-/* 30-34. An op spelled "hidden" (any case, exactly six letters) reads NULL and
- * its spelling is NOT kept: the encoder writes it back as an empty op (the
- * lossy case behind test_dat1_encode's obj 3006). A NULL read leaves the slot
- * NULL without freeing what it held, as the decoder always did. */
+/* 30-34. An op spelled "hidden" (any case, exactly six letters) reads NULL, as
+ * ObjType.decode has it; its spelling goes to op_hidden[] so the encoder can
+ * write it back (bug O4: it wrote an empty op, test_dat1_encode's obj 3006).
+ * Whichever op the record states last wins; the slot's earlier string and
+ * spelling are freed (bug O6). */
 static bool
 obj_jag_op_get(
     void* record,
@@ -273,7 +285,9 @@ obj_jag_op_get(
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     int idx = state->code - 30;
     char* action = gstrnl(buffer);
-    if( action != NULL )
+    assert(action);
+    RSCACHE_FREE(obj->op_hidden[idx]);
+    obj->op_hidden[idx] = NULL;
     {
         const char* hidden_str = "hidden";
         int is_hidden = 1;
@@ -294,21 +308,16 @@ obj_jag_op_get(
             is_hidden = 0;
         }
 
+        RSCACHE_FREE(obj->op[idx]);
         if( is_hidden )
         {
-            RSCACHE_FREE(action);
-            RSCACHE_FREE(obj->op[idx]);
             obj->op[idx] = NULL;
+            obj->op_hidden[idx] = action;
         }
         else
         {
-            RSCACHE_FREE(obj->op[idx]);
             obj->op[idx] = action;
         }
-    }
-    else
-    {
-        obj->op[idx] = NULL;
     }
     return obj_jag_noted(obj, state);
 }
@@ -326,8 +335,8 @@ obj_jag_iop_get(
     return obj_jag_noted(obj, state);
 }
 
-/* 40. A repeated 40 replaces the arrays without freeing the earlier ones, as
- * the decoder always did (a leak on malformed input, reported). */
+/* 40. A repeated 40 replaces the arrays; the earlier ones are freed (bug O6:
+ * the pre-forms decoder leaked them). */
 static bool
 obj_jag_recol_get(
     void* record,
@@ -336,6 +345,8 @@ obj_jag_recol_get(
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     int count = g1(buffer);
+    RSCACHE_FREE(obj->recol_s);
+    RSCACHE_FREE(obj->recol_d);
     obj->recol_s = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(int));
     assert(obj->recol_s);
     obj->recol_d = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(int));
@@ -383,6 +394,8 @@ obj_jag_put_payload(
     if( opcode >= 30 && opcode < 35 )
     {
         const char* act = obj->op[opcode - 30];
+        if( !act )
+            act = obj->op_hidden[opcode - 30];
         pstrnl(buffer, act ? act : "");
         return;
     }
@@ -508,6 +521,46 @@ obj_jag_put_payload(
     }
 }
 
+static uint32_t
+obj_jag_payload_bound(const struct RSCache_Dat1ConfigObj* obj, int opcode)
+{
+    const char* str = NULL;
+
+    assert(obj);
+    if( opcode >= 30 && opcode < 35 )
+    {
+        str = obj->op[opcode - 30];
+        if( !str )
+            str = obj->op_hidden[opcode - 30];
+        return (str ? (uint32_t)strlen(str) : 0u) + 1u;
+    }
+    if( opcode >= 35 && opcode < 40 )
+    {
+        str = obj->iop[opcode - 35];
+        return (str ? (uint32_t)strlen(str) : 0u) + 1u;
+    }
+    if( opcode >= 100 && opcode < 110 )
+        return 4u;
+    if( opcode == 2 || opcode == 3 )
+    {
+        str = opcode == 2 ? obj->name : obj->desc;
+        return (str ? (uint32_t)strlen(str) : 0u) + 1u;
+    }
+    if( opcode == 40 )
+        return 1u + (uint32_t)(obj->recol_count > 0 ? obj->recol_count : 0) * 4u;
+    if( opcode == 23 || opcode == 25 )
+        return 3u;
+    if( opcode == 12 )
+        return 4u;
+    if( opcode == 9 || opcode == 11 || opcode == 16 )
+        return 0u; /* bare flags */
+    if( opcode == 113 || opcode == 114 )
+        return 1u;
+    /* Every other code this layout has is a u16 (a code it lacks is refused
+     * before anything is written). */
+    return 2u;
+}
+
 static void
 obj_jag_replay_put(
     const void* record,
@@ -534,8 +587,17 @@ obj_jag_encode_check(const void* record)
     const struct RSCache_Dat1ConfigObj* obj = OBJ_CJAG(record);
     for( int i = 0; i < obj->opcode_count; i++ )
     {
-        assert(obj->opcodes[i] < 256);
-        if( !obj_jag_encodable(obj->opcodes[i]) )
+        int code = obj->opcodes[i];
+        assert(code < 256);
+        if( !obj_jag_encodable(code) )
+            return false;
+        /* A value the code's payload cannot carry: 40's count is one byte,
+         * and 100-109 index arrays a hand-built record may not have. */
+        if( code == 40 && (obj->recol_count < 0 || obj->recol_count > 255) )
+            return false;
+        if( code == 40 && obj->recol_count > 0 && (!obj->recol_s || !obj->recol_d) )
+            return false;
+        if( code >= 100 && code < 110 && (!obj->countobj || !obj->countco) )
             return false;
     }
     return true;

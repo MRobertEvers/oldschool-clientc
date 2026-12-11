@@ -9,21 +9,24 @@
  * OWNED BY THE NPC AREA AGENT. Data only: no `if`, `switch`, `for`, `while`
  * or `?:` (make check-forms).
  *
- * Every `.npc` below is the form RSCache_Dat2ConfigNpcFlags (incl. the rs727
- * codec pin) selected for that revision's profile before the forms migration;
- * test_npc_forms checks each one against a verbatim copy of that derivation.
- * A dat1 profile is not OldSchool, so the dat2 npc entry points always decoded
- * it as RS2 (npc_rs2_v1): that is stated too rather than left NULL. `.npc_jag`
- * is the dat1 "npc.dat" layout, NULL on dat2 revisions.
+ * Every dat2 `.npc` below is the form RSCache_Dat2ConfigNpcFlags (incl. the
+ * rs727 codec pin) selected for that revision's profile before the forms
+ * migration; test_npc_forms checks each one against a verbatim copy of that
+ * derivation. A dat1 revision has no dat2 npc records -- its npcs are npc.dat
+ * entries, read through `.npc_jag`, and the codec registry routes a dat1
+ * profile's npcs there -- so its `.npc` is NULL (N8: it used to name
+ * npc_rs2_v1, a layout no dat1 cache holds, and the dat2 entry points answered
+ * a dat1 profile with it instead of refusing). `.npc_jag` is the dat1
+ * "npc.dat" layout, NULL on dat2 revisions.
  */
 
 #include "../../forms/npc/npc_slots.h"
 
-#define RSCACHE_NPC_SLOTS_LC225 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
-#define RSCACHE_NPC_SLOTS_LC245_2 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
-#define RSCACHE_NPC_SLOTS_LC254 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
-#define RSCACHE_NPC_SLOTS_LC289 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
-#define RSCACHE_NPC_SLOTS_RS377 { .npc = &npc_rs2_v1, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_LC225 { .npc = NULL, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_LC245_2 { .npc = NULL, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_LC254 { .npc = NULL, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_LC289 { .npc = NULL, .npc_jag = &npc_jag_v1 }
+#define RSCACHE_NPC_SLOTS_RS377 { .npc = NULL, .npc_jag = &npc_jag_v1 }
 #define RSCACHE_NPC_SLOTS_OSRS184_KRONOS { .npc = &npc_osrs_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS184 { .npc = &npc_osrs_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS230 { .npc = &npc_osrs_v2, .npc_jag = NULL }

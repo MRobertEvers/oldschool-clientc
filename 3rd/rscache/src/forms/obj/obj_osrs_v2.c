@@ -4,7 +4,8 @@
  * Over obj_osrs_v1: opcodes 44-54 carry the model ids as i32 (the encoder
  * writes every model that way: the u16 rows become decode-only) and 200/201/
  * 202 the ground EntityOps (written as one group, PUT 200, before the params).
- * 160 is still undecodable but written (PUT 160). Rows are in ENCODE order.
+ * 160 is still undecodable, so a stacking value of 2 is refused (bug O1: it
+ * was written). Rows are in ENCODE order.
  */
 
 #include "obj_forms.h"
@@ -20,7 +21,7 @@
     ROW(F, 6,   RSCACHE_OBJ_FIELD_YAN2D,               obj_yan2d_get,                obj_yan2d_put)                   \
     ROW(F, 7,   RSCACHE_OBJ_FIELD_XOF2D,               obj_xof2d_get,                obj_xof2d_put)                   \
     ROW(F, 8,   RSCACHE_OBJ_FIELD_YOF2D,               obj_yof2d_get,                obj_yof2d_put)                   \
-    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_skip_string_get,          NULL)                            \
+    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_raw_string_get,           obj_raw_put)                     \
     ROW(F, 11,  RSCACHE_OBJ_FIELD_STACKABLE,           obj_stackable_get,            obj_stackable_put)               \
     ROW(F, 12,  RSCACHE_OBJ_FIELD_COST,                obj_cost_get,                 obj_cost_put)                    \
     ROW(F, 13,  RSCACHE_OBJ_FIELD_WEARPOS,             obj_wearpos_get,              obj_wearpos_put)                 \
@@ -87,7 +88,6 @@
     ROW(F, 140, RSCACHE_OBJ_FIELD_BOUGHTTEMPLATE,      obj_boughttemplate_get,       obj_boughttemplate_put)          \
     ROW(F, 148, RSCACHE_OBJ_FIELD_PLACEHOLDERLINK,     obj_placeholderlink_get,      obj_placeholderlink_put)         \
     ROW(F, 149, RSCACHE_OBJ_FIELD_PLACEHOLDERTEMPLATE, obj_placeholdertemplate_get,  obj_placeholdertemplate_put)     \
-    PUT(F, 160, RSCACHE_OBJ_FIELD_STACKABLE,                                         obj_stackable2_put)              \
     ROW(F, 200, RSCACHE_OBJ_FIELD_ENTITY_SUB_OPS,      obj_entity_sub_op_get,        NULL)                            \
     ROW(F, 201, RSCACHE_OBJ_FIELD_ENTITY_COND_OPS,     obj_entity_cond_op_get,       NULL)                            \
     ROW(F, 202, RSCACHE_OBJ_FIELD_ENTITY_COND_SUB_OPS, obj_entity_cond_sub_op_get,   NULL)                            \
@@ -105,5 +105,5 @@ const struct RSCache_OpForm obj_osrs_v2 = {
     .record_init = obj_init,
     .unknown = NULL,
     .finish = obj_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = obj_osrs_v2_encode_check,
 };

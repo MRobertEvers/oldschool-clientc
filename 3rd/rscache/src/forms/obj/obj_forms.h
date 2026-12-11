@@ -12,14 +12,16 @@
  *   obj_osrs_v3  struct RSCache_Dat2ConfigObj    ... |REV238_UNTRADEABLE
  *   obj_osrs_v4  struct RSCache_Dat2ConfigObj    ... |REV239_STACKABLE2
  *   obj_osrs_v5  struct RSCache_Dat2ConfigObj    ... |REV241_OP251
- *   obj_rs2_v1   struct RSCache_Dat2ConfigObj    RS2_530 / RSCACHE_CODEC_OBJ_RS2_530      (decode-only)
- *   obj_rs2_v2   struct RSCache_Dat2ConfigObj    RS2_634 / RSCACHE_CODEC_OBJ_RS2_634      (decode-only)
- *   obj_rs2_v3   struct RSCache_Dat2ConfigObj    RS2_BUILD670 / RSCACHE_CODEC_OBJ_RS2_BUILD670 (decode-only)
+ *   obj_rs2_v1   struct RSCache_Dat2ConfigObj    RS2_530 / RSCACHE_CODEC_OBJ_RS2_530
+ *   obj_rs2_v2   struct RSCache_Dat2ConfigObj    RS2_634 / RSCACHE_CODEC_OBJ_RS2_634
+ *   obj_rs2_v3   struct RSCache_Dat2ConfigObj    RS2_BUILD670 / RSCACHE_CODEC_OBJ_RS2_BUILD670
  *
- * The RS2 forms have no puts: no RS2 obj encoder ever existed. What a profile
- * of those revisions WRITES is the OldSchool base layout, obj_osrs_v1 -- the
- * pre-forms encoder ignored the RS2 flag bits (EXCEPTIONS.md B23) -- and the
- * revision tables state that as a separate slot (obj_slots.h).
+ * Every form encodes the layout it decodes. The RS2 forms had no puts -- no
+ * RS2 obj encoder existed, and an RS2 profile wrote obj_osrs_v1 (EXCEPTIONS.md
+ * B23, bug O3); their puts are the RS2 encoders now, and what their decoders
+ * read without a typed field is kept in `raw_ops` and written back, so
+ * decode -> encode -> decode is lossless. No RS2 cache is available to check
+ * them byte for byte: test/test_obj_fixes.c proves the round trip only.
  *
  * OWNED BY THE OBJ AREA AGENT.
  */

@@ -6,10 +6,11 @@
  * fields (ops 30-34, interface ops 35-39, the stack variants 100-109) finds
  * its slot from `row->field`, not from the code.
  *
- * Every body here is lifted from the pre-forms decoder/encoder
- * (dat2_config_obj.c at 7e3e560b) unchanged in effect: byte-identical output,
- * identical records, including the quirks noted inline. test/test_obj_forms.c
- * holds them to that against a verbatim copy of the old code.
+ * The bodies were lifted from the pre-forms decoder/encoder (dat2_config_obj.c
+ * at 7e3e560b); test/test_obj_forms.c holds them to that against a verbatim
+ * copy of the old code, except where a fix changed them on purpose -- each
+ * names its bug id (O1, O2, O3, O6) and the test's exemption names it too.
+ * test/test_obj_fixes.c covers the fixes directly.
  */
 
 #include "obj_forms.h"
@@ -170,30 +171,19 @@ OBJ_SCALAR(boughttemplate, bought_template_id, g2_12, p2_12)
 OBJ_SCALAR(placeholderlink, placeholder_id, g2_12, p2_12)
 OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2_12, p2_12)
 
-#undef OBJ_SCALAR
-
-/* The RS2 readings that differ only in signedness (decode-only). */
-#define OBJ_SCALAR_GET(NAME, FIELD, GET)                                                           \
-    static bool obj_##NAME##_get(                                                                  \
-        void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
-    {                                                                                              \
-        (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = GET(buffer);                                                      \
-        return true;                                                                               \
-    }
-
-/* build 670: wear positions unsigned. */
-OBJ_SCALAR_GET(wearpos_u8, wearpos_1, g1)
-OBJ_SCALAR_GET(wearpos2_u8, wearpos_2, g1)
+/* The RS2 readings that differ only in signedness. Their puts are the RS2
+ * encoders (bug O3: there were none, and RS2 profiles wrote obj_osrs_v1). */
+OBJ_SCALAR(wearpos_u8, wearpos_1, g1, p1)
+OBJ_SCALAR(wearpos2_u8, wearpos_2, g1, p1)
 /* 634 opcode 134: pick-size shift, unsigned (670's 0x86 reads it signed). */
-OBJ_SCALAR_GET(shift_click_drop_u8, shift_click_drop_index, g1)
+OBJ_SCALAR(shift_click_drop_u8, shift_click_drop_index, g1, p1)
 /* 530 opcode 96: 2009scape reads a signed byte; the 634 client reads it unsigned. */
-OBJ_SCALAR_GET(item_type_s8, item_type, g1s)
-OBJ_SCALAR_GET(item_type_u8, item_type, g1)
-OBJ_SCALAR_GET(lend, lend_id, g2_12)
-OBJ_SCALAR_GET(lend_template, lend_template_id, g2_12)
+OBJ_SCALAR(item_type_s8, item_type, g1s, p1s)
+OBJ_SCALAR(item_type_u8, item_type, g1, p1)
+OBJ_SCALAR(lend, lend_id, g2_12, p2_12)
+OBJ_SCALAR(lend_template, lend_template_id, g2_12, p2_12)
 
-#undef OBJ_SCALAR_GET
+#undef OBJ_SCALAR
 
 /* The decoder multiplies the stored byte by 5, so the put divides going back. */
 static bool
@@ -282,8 +272,10 @@ obj_op251_get(
 
 /*
  * Stackable is one field with three opcodes: 11 says 1, 160 (rev 239+) says 2,
- * RS2 0xA5 says 0. The encoder writes 11 at its position and 160 at its own,
- * chosen by the value; a 0 has no OldSchool opcode and is not written.
+ * RS2 0xA5 says 0. The encoder writes 11 at its position and 160 / 0xA5 at
+ * theirs, chosen by the value; a value the layout has no opcode for is refused
+ * by the layout's encode_check (bug O1: 160 was written before rev 239, where
+ * the decoder stops on it).
  */
 static bool
 obj_stackable_get(
@@ -331,8 +323,6 @@ obj_stackable_put(
         p1(buffer, row->code);
 }
 
-/* Also listed by obj_osrs_v1..v3, which cannot DECODE 160: the pre-forms
- * encoder wrote it whatever the revision (reported, kept). */
 static void
 obj_stackable2_put(
     const void* record,
@@ -343,17 +333,28 @@ obj_stackable2_put(
         p1(buffer, row->code);
 }
 
+/* RS2 build 670's 0xA5. */
+static void
+obj_never_stackable_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    if( OBJ_CDEF(record)->stacking_behaviour == 0 )
+        p1(buffer, row->code);
+}
+
 /* ---- model ids ---------------------------------------------------------- */
 
 /*
  * A model id has three wire shapes: u16 (the OldSchool narrow opcodes and RS2
  * up to 643), i32 (the rev-237 int opcodes 44-54) and varuint (RS2 build 670).
  * The encoder writes the int opcode whenever the layout has one (rev 237+
- * packs every model that way), and before 237 the narrow opcode -- unless the
- * id does not fit a u16, when it writes the int opcode anyway, which those
- * layouts cannot decode (reported, kept): so a pre-237 form lists the int
- * opcode as an encode-only PUT row beside the narrow ROW, and each put tests
- * the value so exactly one of the two writes.
+ * packs every model that way), the narrow one before 237, and the varuint in
+ * build 670. An id the layout's shape cannot hold -- past a u16 before 237,
+ * negative in a varuint -- is refused by the layout's encode_check (bug O1:
+ * the pre-forms encoder wrote the int opcode, which those layouts cannot
+ * decode).
  */
 #define OBJ_MODEL_COMMON(NAME, FIELD)                                                              \
     static bool obj_##NAME##_u16_get(                                                              \
@@ -374,19 +375,15 @@ obj_stackable2_put(
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
     {                                                                                              \
         int value = OBJ_CDEF(record)->FIELD;                                                       \
-        if( value > 0xFFFF )                                                                       \
-            return;                                                                                \
+        assert(value <= 0xFFFF); /* encode_check refused it */                                     \
         p1(buffer, row->code);                                                                     \
-        p2_12(buffer, value);                                                                         \
+        p2_12(buffer, value);                                                                      \
     }                                                                                              \
-    static void obj_##NAME##_wide_big_put(                                                         \
+    static void obj_##NAME##_varuint_put(                                                          \
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
     {                                                                                              \
-        int value = OBJ_CDEF(record)->FIELD;                                                       \
-        if( value <= 0xFFFF )                                                                      \
-            return;                                                                                \
         p1(buffer, row->code);                                                                     \
-        p4_1234(buffer, value);                                                                         \
+        psmart2or4(buffer, OBJ_CDEF(record)->FIELD);                                               \
     }                                                                                              \
     static void obj_##NAME##_wide_put(                                                             \
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
@@ -408,9 +405,9 @@ obj_stackable2_put(
 /*
  * The two worn models with a trailing offset byte (23/45, 25/48). RS2 dropped
  * the byte (530 reads a bare u16, 670 a varuint): those use the plain gets.
- * The put writes the offset only when it is >= 0: a negative offset (never
- * decoded -- the byte is g1 -- but writable by hand) silently loses its byte
- * and desynchronises the stream (reported, kept).
+ * The put always writes the byte; an offset outside 0..255 is refused by the
+ * layout's encode_check (bug O2: a negative offset lost its byte and the rest
+ * of the stream was read one byte early).
  */
 #define OBJ_MODEL_OFFSET(NAME, FIELD, OFFSET)                                                      \
     OBJ_MODEL_COMMON(NAME, FIELD)                                                                  \
@@ -434,22 +431,13 @@ obj_stackable2_put(
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
     {                                                                                              \
         obj_##NAME##_narrow_put(record, buffer, row);                                              \
-        if( OBJ_CDEF(record)->FIELD <= 0xFFFF && OBJ_CDEF(record)->OFFSET >= 0 )                   \
-            p1(buffer, OBJ_CDEF(record)->OFFSET);                                                  \
-    }                                                                                              \
-    static void obj_##NAME##_wide_big_offset_put(                                                  \
-        const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
-    {                                                                                              \
-        obj_##NAME##_wide_big_put(record, buffer, row);                                            \
-        if( OBJ_CDEF(record)->FIELD > 0xFFFF && OBJ_CDEF(record)->OFFSET >= 0 )                    \
-            p1(buffer, OBJ_CDEF(record)->OFFSET);                                                  \
+        p1(buffer, OBJ_CDEF(record)->OFFSET);                                                      \
     }                                                                                              \
     static void obj_##NAME##_wide_offset_put(                                                      \
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
     {                                                                                              \
         obj_##NAME##_wide_put(record, buffer, row);                                                \
-        if( OBJ_CDEF(record)->OFFSET >= 0 )                                                        \
-            p1(buffer, OBJ_CDEF(record)->OFFSET);                                                  \
+        p1(buffer, OBJ_CDEF(record)->OFFSET);                                                      \
     }
 
 OBJ_MODEL(inv_model, inventory_model_id)
@@ -525,19 +513,6 @@ obj_desc_put(
     pjstr(buffer, OBJ_CDEF(record)->examine);
 }
 
-/* OldSchool 9 and RS2 0xA4 (combine shard name): a string read and dropped.
- * Opcode 9 therefore cannot be written back. */
-static bool
-obj_skip_string_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    RSCACHE_FREE(gjstr(buffer));
-    return true;
-}
 
 /* Ground ops 30-34, slot from the row's field (OP1..OP5). OldSchool: the
  * client hides an op spelled "hidden" (any case) -- it reads NULL -- and the
@@ -776,6 +751,46 @@ obj_retex_smart_get(
     return true;
 }
 
+/* RS2 build 670: the count is a short smart. */
+static void
+obj_pairs_smart_put(
+    struct RSCache_Buffer* buffer,
+    int code,
+    const int* from,
+    const int* to,
+    int count)
+{
+    p1(buffer, code);
+    psmart1or2(buffer, count);
+    for( int i = 0; i < count; i++ )
+    {
+        p2_12(buffer, from[i]);
+        p2_12(buffer, to[i]);
+    }
+}
+
+static void
+obj_recol_smart_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigObj* object = OBJ_CDEF(record);
+    obj_pairs_smart_put(
+        buffer, row->code, object->recolors_from, object->recolors_to, object->recolor_count);
+}
+
+static void
+obj_retex_smart_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigObj* object = OBJ_CDEF(record);
+    obj_pairs_smart_put(
+        buffer, row->code, object->retextures_from, object->retextures_to, object->retexture_count);
+}
+
 static void
 obj_recol_put(
     const void* record,
@@ -952,6 +967,24 @@ obj_entity_ops_put(
 
 /* ---- params, rev 241 op161 ---------------------------------------------- */
 
+/* Release a params map and leave it empty. */
+static void
+obj_params_release(struct RSCache_Params* params)
+{
+    for( int i = 0; i < params->count; i++ )
+        RSCACHE_FREE(params->values[i]);
+    RSCACHE_FREE(params->keys);
+    RSCACHE_FREE(params->values);
+    RSCACHE_FREE(params->kinds);
+    memset(params, 0, sizeof(*params));
+}
+
+/* A repeated 249 replaces the map; the earlier one is freed first (bug O6:
+ * gparams overwrites the arrays without freeing them). A 249 with no byte
+ * after it reads nothing and leaves the map as it was, as gparams does (the
+ * record then ends short of a terminator). A map that runs out part way is
+ * dropped by gparams without latching a short read, so its count says so: a
+ * truncated map rejects the record instead of reading as an empty one. */
 static bool
 obj_params_get(
     void* record,
@@ -959,8 +992,12 @@ obj_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
+    /* -1: no byte left; gparams only logs, and the record ends there. */
+    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
+    if( length >= 0 )
+        obj_params_release(&OBJ_DEF(record)->params);
     RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params);
-    return true;
+    return length < 0 || OBJ_DEF(record)->params.count == length;
 }
 
 static void
@@ -1005,163 +1042,344 @@ obj_op161_put(
         p2_12(buffer, object->op161[i]);
 }
 
-/* ---- RS2 opcodes consumed at the right width and dropped ---------------- */
+/* ---- opcodes kept as raw payload bytes ------------------------------------ */
 
-/* Nothing in the struct holds these; reading them at the right width is what
- * keeps the record aligned. Decode-only. */
+/*
+ * OldSchool 9 and the RS2 extras have no typed field. They used to be read at
+ * the right width and dropped, so a record carrying one could not be written
+ * back (bug O3). Each reader below still reads the payload at its width -- that
+ * is what keeps the record aligned -- and then keeps the bytes it read in
+ * `raw_ops` under the code; the put writes them back at the row's place. A
+ * code stated twice keeps the last payload (as every typed field does). A read
+ * that ran past the end of the bytes keeps nothing: the record is truncated.
+ */
 
-static bool
-obj_skip_none_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+static struct RSCache_Dat2ConfigObjRawOp*
+obj_raw_find(
+    const struct RSCache_Dat2ConfigObjRawOps* raw,
+    int code)
 {
-    (void)record;
-    (void)buffer;
-    (void)state;
-    return true;
+    for( int i = 0; i < raw->count; i++ )
+    {
+        if( raw->ops[i].code == code )
+            return &raw->ops[i];
+    }
+    return NULL;
 }
 
 static bool
-obj_skip_u8_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+obj_raw_keep(
+    struct RSCache_Dat2ConfigObj* object,
+    const struct RSCache_Buffer* buffer,
+    const struct RSCache_OpState* state,
+    uint32_t start)
 {
-    (void)record;
-    (void)state;
-    g1(buffer);
+    struct RSCache_Dat2ConfigObjRawOps* raw = &object->raw_ops;
+    if( RSCache_BufferShortRead(buffer) )
+        return true;
+    assert(buffer->position >= start);
+    int size = (int)(buffer->position - start);
+
+    struct RSCache_Dat2ConfigObjRawOp* op = obj_raw_find(raw, state->code);
+    if( !op )
+    {
+        struct RSCache_Dat2ConfigObjRawOp* grown =
+            RSCACHE_REALLOC(raw->ops, (size_t)(raw->count + 1) * sizeof(*grown));
+        assert(grown);
+        raw->ops = grown;
+        op = &raw->ops[raw->count++];
+        op->code = state->code;
+        op->size = 0;
+        op->bytes = NULL;
+    }
+    RSCACHE_FREE(op->bytes);
+    op->bytes = NULL;
+    op->size = size;
+    if( size > 0 )
+    {
+        op->bytes = RSCACHE_MALLOC((size_t)size);
+        assert(op->bytes);
+        memcpy(op->bytes, buffer->data + start, (size_t)size);
+    }
     return true;
 }
 
-static bool
-obj_skip_u16_get(
-    void* record,
+/* Every row whose get is one of the readers below: writes the kept payload, if
+ * the record has one for this code. Offered unconditionally (no field). */
+static void
+obj_raw_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigObjRawOp* op = obj_raw_find(&OBJ_CDEF(record)->raw_ops, row->code);
+    if( !op )
+        return;
+    p1(buffer, row->code);
+    if( op->size > 0 )
+        pdata(buffer, op->bytes, (uint32_t)op->size);
 }
 
-static bool
-obj_skip_i32_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g4_1234(buffer);
-    return true;
-}
+/* The readers. Each names what its payload is. */
+#define OBJ_RAW(NAME, READ)                                                                        \
+    static bool obj_raw_##NAME##_get(                                                              \
+        void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
+    {                                                                                              \
+        uint32_t start = buffer->position;                                                         \
+        READ;                                                                                      \
+        return obj_raw_keep(OBJ_DEF(record), buffer, state, start);                                \
+    }
 
-static bool
-obj_skip_2i32_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g4_1234(buffer);
-    g4_1234(buffer);
-    return true;
-}
-
+/* A bare flag. */
+OBJ_RAW(none, (void)0)
+OBJ_RAW(u8, g1(buffer))
+OBJ_RAW(u16, g2_12(buffer))
+OBJ_RAW(i32, g4_1234(buffer))
+OBJ_RAW(2i32, (g4_1234(buffer), g4_1234(buffer)))
 /* Wear translate (125/126): three bytes. */
-static bool
-obj_skip_3u8_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    g1(buffer);
-    g1(buffer);
-    return true;
-}
-
+OBJ_RAW(3u8, (g1(buffer), g1(buffer), g1(buffer)))
 /* 127-130: a byte and a u16. */
-static bool
-obj_skip_u8_u16_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    g2_12(buffer);
-    return true;
-}
-
+OBJ_RAW(u8_u16, (g1(buffer), g2_12(buffer)))
+/* OldSchool 9 and RS2 0xA4 (combine shard name): a string. */
+OBJ_RAW(string, RSCACHE_FREE(gjstr(buffer)))
 /* 530/634 opcode 42: a u8 count of bytes. */
-static bool
-obj_skip_u8_bytes_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
+OBJ_RAW(u8_bytes, {
     int count = g1(buffer);
     for( int i = 0; i < count; i++ )
         g1(buffer);
-    return true;
-}
-
+})
 /* 670 opcode 0x2A: recolour palette, a short-smart count of byte pairs. */
-static bool
-obj_skip_smart_byte_pairs_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
+OBJ_RAW(smart_byte_pairs, {
     int length = gsmart1or2(buffer);
     for( int i = 0; i < length; i++ )
     {
         g1(buffer);
         g1(buffer);
     }
-    return true;
-}
-
+})
 /* 634 opcode 132, quest ids: a u8 count of u16s. */
-static bool
-obj_skip_u8_u16s_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
+OBJ_RAW(u8_u16s, {
     int count = g1(buffer);
     for( int i = 0; i < count; i++ )
         g2_12(buffer);
-    return true;
-}
-
+})
 /* 670 opcode 0x84, quest ids: a short-smart count of u16s. */
-static bool
-obj_skip_smart_u16s_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
+OBJ_RAW(smart_u16s, {
     int length = gsmart1or2(buffer);
     for( int i = 0; i < length; i++ )
         g2_12(buffer);
+})
+
+#undef OBJ_RAW
+
+/* Release the kept payloads and leave the list empty. */
+static void
+obj_raw_release(struct RSCache_Dat2ConfigObjRawOps* raw)
+{
+    for( int i = 0; i < raw->count; i++ )
+        RSCACHE_FREE(raw->ops[i].bytes);
+    RSCACHE_FREE(raw->ops);
+    raw->ops = NULL;
+    raw->count = 0;
+}
+
+/* ---- encode checks: values a layout cannot carry ---------------------------- */
+
+/*
+ * What one layout can carry, for the values its puts write. A put writes a
+ * stated field whatever its value; where the value does not fit, the bytes
+ * would be misread by the layout's own decoder (or the buffer writer asserts),
+ * so the layout's encode_check refuses the record first and the encode
+ * returns 0. A field the layout has no opcode for at all is still left out, as
+ * it always was.
+ */
+enum ObjModelShape
+{
+    OBJ_MODEL_U16,
+    OBJ_MODEL_I32,
+    OBJ_MODEL_VARUINT,
+};
+
+struct ObjLayout
+{
+    const struct RSCache_OpForm* form;
+    enum ObjModelShape model;
+    /* 23/25 carry a trailing offset byte; without one the offset must be 0. */
+    bool worn_offset;
+    /* Bit v set: stacking value v has an opcode here. */
+    unsigned stack_values;
+    /* 40/41 count: a byte, or (build 670) a short smart. */
+    int pair_count_max;
+    /* Byte-wide fields: the range the put's writer takes. */
+    int wearpos_min, wearpos_max;
+    int shift_min, shift_max;
+    int item_type_min, item_type_max;
+};
+
+static bool
+obj_in(int value, int lo, int hi)
+{
+    return value >= lo && value <= hi;
+}
+
+/* Does the layout write this field at all? A row with a put for it. */
+static bool
+obj_form_writes(
+    const struct RSCache_OpForm* form,
+    int field)
+{
+    for( int i = 0; i < form->row_count; i++ )
+    {
+        if( form->rows[i].field == field && form->rows[i].put )
+            return true;
+    }
+    return false;
+}
+
+static bool
+obj_layout_check(
+    const struct ObjLayout* layout,
+    const struct RSCache_Dat2ConfigObj* object)
+{
+    static const int k_model_fields[] = {
+        RSCACHE_OBJ_FIELD_MODEL,     RSCACHE_OBJ_FIELD_MANWEAR,    RSCACHE_OBJ_FIELD_MANWEAR2,
+        RSCACHE_OBJ_FIELD_WOMANWEAR, RSCACHE_OBJ_FIELD_WOMANWEAR2, RSCACHE_OBJ_FIELD_MANWEAR3,
+        RSCACHE_OBJ_FIELD_WOMANWEAR3, RSCACHE_OBJ_FIELD_MANHEAD,   RSCACHE_OBJ_FIELD_WOMANHEAD,
+        RSCACHE_OBJ_FIELD_MANHEAD2,  RSCACHE_OBJ_FIELD_WOMANHEAD2,
+    };
+    const int model_values[] = {
+        object->inventory_model_id, object->male_model_0,      object->male_model_1,
+        object->female_model_0,     object->female_model_1,    object->male_model_2,
+        object->female_model_2,     object->male_head_model,   object->female_head_model,
+        object->male_head_model_2,  object->female_head_model_2,
+    };
+    const struct RSCache_Presence* present = &object->present;
+
+/* Stated, and written by this layout: only then does its value matter. */
+#define OBJ_WRITES(FIELD)                                                                          \
+    (RSCache_PresenceHas(present, RSCACHE_OBJ_FIELD_##FIELD) &&                                    \
+     obj_form_writes(layout->form, RSCACHE_OBJ_FIELD_##FIELD))
+
+    for( size_t i = 0; i < sizeof(k_model_fields) / sizeof(k_model_fields[0]); i++ )
+    {
+        if( !RSCache_PresenceHas(present, k_model_fields[i]) ||
+            !obj_form_writes(layout->form, k_model_fields[i]) )
+            continue;
+        /* O1: past a u16 the pre-237 layouts have no opcode to write it with. */
+        if( layout->model == OBJ_MODEL_U16 && model_values[i] > 0xFFFF )
+            return false;
+        if( layout->model == OBJ_MODEL_VARUINT && model_values[i] < 0 )
+            return false;
+    }
+
+    /* O2: the offset is one unsigned byte, or absent from the layout. */
+    if( OBJ_WRITES(MANWEAR) &&
+        !(layout->worn_offset ? obj_in(object->male_offset, 0, 255) : object->male_offset == 0) )
+        return false;
+    if( OBJ_WRITES(WOMANWEAR) &&
+        !(layout->worn_offset ? obj_in(object->female_offset, 0, 255) : object->female_offset == 0) )
+        return false;
+
+    /* O1: a stacking value the layout has no opcode for. */
+    if( OBJ_WRITES(STACKABLE) &&
+        !(obj_in(object->stacking_behaviour, 0, 2) &&
+          (layout->stack_values & (1u << object->stacking_behaviour))) )
+        return false;
+
+    if( OBJ_WRITES(RECOL) &&
+        (!obj_in(object->recolor_count, 0, layout->pair_count_max) ||
+         (object->recolor_count > 0 && (!object->recolors_from || !object->recolors_to))) )
+        return false;
+    if( OBJ_WRITES(RETEX) &&
+        (!obj_in(object->retexture_count, 0, layout->pair_count_max) ||
+         (object->retexture_count > 0 && (!object->retextures_from || !object->retextures_to))) )
+        return false;
+
+    if( OBJ_WRITES(WEARPOS) &&
+        !obj_in(object->wearpos_1, layout->wearpos_min, layout->wearpos_max) )
+        return false;
+    if( OBJ_WRITES(WEARPOS2) &&
+        !obj_in(object->wearpos_2, layout->wearpos_min, layout->wearpos_max) )
+        return false;
+    if( OBJ_WRITES(WEARPOS3) &&
+        !obj_in(object->wearpos_3, 0, 255) )
+        return false;
+    if( OBJ_WRITES(SHIFT_CLICK_DROP) &&
+        !obj_in(object->shift_click_drop_index, layout->shift_min, layout->shift_max) )
+        return false;
+    if( OBJ_WRITES(RS2_ITEM_TYPE) &&
+        !obj_in(object->item_type, layout->item_type_min, layout->item_type_max) )
+        return false;
+    if( OBJ_WRITES(TEAM) && !obj_in(object->team, 0, 255) )
+        return false;
+    if( OBJ_WRITES(AMBIENT) &&
+        !obj_in(object->ambient, -128, 127) )
+        return false;
+    if( OBJ_WRITES(CONTRAST) &&
+        !obj_in(object->contrast / 5, -128, 127) )
+        return false;
+
+    /* A kept payload is written only at a row that keeps payloads. */
+    for( int i = 0; i < object->raw_ops.count; i++ )
+    {
+        int code = object->raw_ops.ops[i].code;
+        if( code <= 0 || code > 255 )
+            return false;
+        const struct RSCache_OpRow* row = RSCache_OpFormRow(layout->form, code);
+        if( !row || row->put != obj_raw_put )
+            return false;
+        if( object->raw_ops.ops[i].size < 0 ||
+            (object->raw_ops.ops[i].size > 0 && !object->raw_ops.ops[i].bytes) )
+            return false;
+    }
+#undef OBJ_WRITES
     return true;
 }
+
+#define OBJ_STACK(v) (1u << (v))
+
+/* One check per layout: encode_check takes no form, so each names its own. */
+#define OBJ_LAYOUT_CHECK(FORM, ...)                                                                \
+    extern const struct RSCache_OpForm FORM;                                                       \
+    static bool FORM##_encode_check(const void* record)                                            \
+    {                                                                                              \
+        static const struct ObjLayout k_layout = { .form = &FORM, __VA_ARGS__ };                   \
+        return obj_layout_check(&k_layout, OBJ_CDEF(record));                                      \
+    }
+
+#define OBJ_OSRS_BYTES                                                                             \
+    .worn_offset = true, .pair_count_max = 255, .wearpos_min = -128, .wearpos_max = 127,           \
+    .shift_min = -128, .shift_max = 127, .item_type_min = 0, .item_type_max = -1
+
+/* Stacking value 0 is every layout's default: where no opcode states it, the
+ * absence of 11/160 does, so it is not a value the layout fails to carry. */
+#define OBJ_STACK_01 (OBJ_STACK(0) | OBJ_STACK(1))
+OBJ_LAYOUT_CHECK(obj_osrs_v1, .model = OBJ_MODEL_U16, .stack_values = OBJ_STACK_01, OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(obj_osrs_v2, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01, OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(obj_osrs_v3, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01, OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(
+    obj_osrs_v4, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(
+    obj_osrs_v5, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+/* RS2: no 13/14/27/42 in 530/634 (their wear positions are never written);
+ * 96 signed in 530, unsigned in 634; 134 unsigned in 634, signed in 670. */
+OBJ_LAYOUT_CHECK(obj_rs2_v1, .model = OBJ_MODEL_U16, .worn_offset = false,
+                 .stack_values = OBJ_STACK_01, .pair_count_max = 255, .wearpos_min = -128,
+                 .wearpos_max = 127, .shift_min = -128, .shift_max = 127, .item_type_min = -128,
+                 .item_type_max = 127)
+OBJ_LAYOUT_CHECK(obj_rs2_v2, .model = OBJ_MODEL_U16, .worn_offset = false,
+                 .stack_values = OBJ_STACK_01, .pair_count_max = 255, .wearpos_min = -128,
+                 .wearpos_max = 127, .shift_min = 0, .shift_max = 255, .item_type_min = 0,
+                 .item_type_max = 255)
+OBJ_LAYOUT_CHECK(obj_rs2_v3, .model = OBJ_MODEL_VARUINT, .worn_offset = false,
+                 .stack_values = OBJ_STACK_01, .pair_count_max = 32767,
+                 .wearpos_min = 0, .wearpos_max = 255, .shift_min = -128, .shift_max = 127,
+                 .item_type_min = 0, .item_type_max = -1)
+
+#undef OBJ_OSRS_BYTES
+#undef OBJ_LAYOUT_CHECK
+#undef OBJ_STACK_01
+#undef OBJ_STACK
 
 #undef OBJ_HAS
 #undef OBJ_CDEF
