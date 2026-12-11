@@ -22,7 +22,7 @@
 #define HISCORES_SCHEMA_VERSION 2
 /* configs/all.varp varp_qp, as a save's [varps] names it; as a save written
  * before var names lost their ids spelled it (port/renames.compack carries
- * `varp varp101_qp=varp_qp`, which the server follows and this reader does
+ * `varp varp101_qp=varp_qp` (pack-names: old spelling), which the server follows and this reader does
  * not load); and as a save from before names numbered it. */
 #define ACCOUNTS_VARP_QP_NAME "varp_qp"
 #define ACCOUNTS_VARP_QP_RENAMED "varp101_qp" /* pack-names: old spelling */
@@ -1009,7 +1009,7 @@ struct ImportFields
  * by its full spelling, exactly as configs/all.varp has it (`varp_qp`), and
  * a load matches only that (docs/PACK_REVCONFIG.md, "Names, not ids, on
  * disk"), or a spelling the rename table maps to it: the one rename that
- * reaches this varp is `varp101_qp`, the spelling before ids left var names,
+ * reaches this varp is `varp101_qp` (pack-names: old spelling), the spelling before ids left var names,
  * which a save not loaded since still holds. An older save wrote the bare
  * number. Any other spelling is a name the content does not have, which the
  * server keeps under [kept.varps]. */

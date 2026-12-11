@@ -464,8 +464,85 @@ def rewrite_files(files: list[Path], root: Path, varmap: VarMap, write: bool,
     return changed, refs, unknown
 
 
+SERVER_ONLY_BASE = 0x01000000
+
+
+def read_names_list(path: Path) -> list[str]:
+    """A membership list (`pack/<type>.client`): one name per line."""
+    out = []
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        s = raw.strip()
+        if not s or s.startswith(("//", "#", ";")):
+            continue
+        out.append(s.split()[0])
+    return out
+
+
 def step_tables(args, report: list[str]) -> None:
-    raise SystemExit("tables: not written yet")
+    """The plan for our name tables losing their ids, computed and checked;
+    never written (see the docstring at the top: the readers of `.alloc`,
+    `.client` and `.server` have not moved, so the tree would not build).
+
+    Per namespace: a name a `.client` list names is client-visible and keeps
+    its pinned id (a client cache holds it, and every file that cache was
+    built from: a lane's packed maps, its interfaces, its clientscripts). Every
+    other ledger name is server-only and unpinned; the server packer's policy
+    (docs/PACK_REVCONFIG.md "How unpinned names get ids") gives it
+    0x01000000 + n in table order (the main tree's, then each lane's in name
+    order) then line order. `--report-ids FILE` writes `ns old new name` per
+    record; the map must be a bijection and must leave every client-visible id
+    where it is."""
+    if args.write:
+        raise SystemExit("tables: refused: the readers of pack/<type>.alloc, .client and .server "
+                         "(cachepack, the server's text boot, sscompile, the editor, torirsmaped) "
+                         "do not read bare-name tables yet; run without --write for the plan")
+    tree = args.content
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+        if (tree / "ported").is_dir() else []
+    roots = [("main", tree)] + [(lane.name, lane) for lane in lanes]
+    kinds = sorted({p.name[:-6] for _n, r in roots for p in (r / "pack").glob("*.alloc")})
+    rows = []
+    for ns in kinds:
+        client = set()
+        for _n, root in roots:
+            client.update(read_names_list(root / "pack" / f"{ns}.client"))
+        n = 0
+        old_ids: dict[int, str] = {}
+        new_ids: set[int] = set()
+        kept = moved = 0
+        for label, root in roots:
+            for ident, name in read_table(root / "pack" / f"{ns}.alloc"):
+                if ident in old_ids and old_ids[ident] != name:
+                    raise SystemExit(f"tables: {ns} {ident} is {old_ids[ident]} and {name}")
+                if ident in old_ids:
+                    continue
+                old_ids[ident] = name
+                if name in client:
+                    new = ident
+                    kept += 1
+                else:
+                    new = SERVER_ONLY_BASE + n
+                    n += 1
+                    moved += 1
+                if new in new_ids:
+                    raise SystemExit(f"tables: {ns}: two records get id {new}")
+                new_ids.add(new)
+                rows.append((ns, ident, new, name, label))
+        report.append(f"tables: {ns:9} {kept:5} client-visible keep their id, "
+                      f"{moved:5} server-only become unpinned "
+                      f"({SERVER_ONLY_BASE:#x}..{SERVER_ONLY_BASE + max(moved - 1, 0):#x})")
+    olds = {(r[0], r[1]) for r in rows}
+    news = {(r[0], r[2]) for r in rows}
+    report.append(f"tables: {len(rows)} records; the old->new map is "
+                  + ("a bijection" if len(olds) == len(news) == len(rows) else "NOT a bijection")
+                  + "; client-visible ids unchanged: "
+                  + str(all(r[1] == r[2] for r in rows if r[2] < SERVER_ONLY_BASE)))
+    if args.report_ids:
+        with open(args.report_ids, "w") as f:
+            for row in rows:
+                f.write("\t".join(str(x) for x in row) + "\n")
 
 
 def step_vars(args, report: list[str]) -> None:
@@ -798,13 +875,16 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--report", type=Path)
     ap.add_argument("--report-vars", type=Path, help="write old<TAB>new per var here")
+    ap.add_argument("--report-ids", type=Path, help="tables: write ns<TAB>old<TAB>new<TAB>name here")
     args = ap.parse_args()
     args.content = args.content.resolve()
     if args.code:
         args.code = args.code.resolve()
 
     report: list[str] = []
-    steps = ["vars", "maps", "tables"] if args.step == "all" else [args.step]
+    # `all` is the migration that can be applied today; the tables step is a
+    # plan (--step tables).
+    steps = ["vars", "maps"] if args.step == "all" else [args.step]
     for step in steps:
         globals()[f"step_{step}"](args, report)
     if not args.write:
