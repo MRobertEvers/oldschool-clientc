@@ -1,6 +1,9 @@
 #include "asset_access.h"
 #include "tool_posix_compat.h" /* tool_mkdir, and the POSIX bits MinGW lacks */
 
+#include "datatypes/maps.h"
+#include "xtea_config.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,6 +83,17 @@ tool_dat2_open(
         return 0;
     }
     RSCache_Dat2DiskSetProfile(out->disk, &out->profile);
+    /* A revision whose map locs are XTEA-keyed (OldSchool before 237) cannot
+     * read or write them without the cache's keys, which ship beside it as
+     * xteas.json. Without the file those squares stay unreadable, as before. */
+    if( RSCache_MapLocsEncrypted(&out->profile) )
+    {
+        char keys[1100];
+
+        snprintf(keys, sizeof(keys), "%s/xteas.json", cache_dir);
+        if( RSCache_XteaConfigLoadKeys(keys) > 0 )
+            printf("Loaded the map keys in %s\n", keys);
+    }
     return 1;
 }
 

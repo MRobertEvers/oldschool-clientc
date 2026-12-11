@@ -179,6 +179,53 @@ def server_cache_dir() -> str:
     return f"cache.{WORLD}.server"
 
 
+def revision_world() -> bool:
+    """A revision's own world (docs/PACK_REVCONFIG.md, "A second revision:
+    OS1"): its cache unpacked into <content>/assets/<world> and its server
+    files in <content>/ported/<world>. Its pair is `make
+    torirsserver-servcache-world WORLD=<world>`'s, and the server reads the
+    unpack as its content root; nothing of the tree's own server content
+    ships with it."""
+    return (CONTENT / "assets" / WORLD).is_dir() and \
+        (CONTENT / "ported" / WORLD / "lane.ini").is_file()
+
+
+def world_servcache_out() -> Path:
+    return REPO / "build" / "servcache" / WORLD
+
+
+def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
+    """The revision world's pair, as the make target wrote it, into the stage."""
+    out = world_servcache_out()
+    client = stage / f"cache.{WORLD}"
+    server = stage / server_cache_dir()
+    for src in (out / "client", out / "server"):
+        if not src.is_dir():
+            die(f"--server-cache: {src} missing after make torirsserver-servcache-world")
+    total = copy_tree(out / "client", client) + copy_tree(out / "server", server)
+    check = subprocess.run([str(torirspack), "stamp-check", str(client), str(server)],
+                           cwd=REPO, capture_output=True, text=True)
+    if check.returncode != 0:
+        die(f"torirspack stamp-check refuses the staged pair:\n{check.stdout}{check.stderr}")
+    log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB")
+
+
+def stage_world_content(stage: Path) -> None:
+    """What the revision world's server opens and its server cache's input
+    manifest names, at the same paths under content/osrs-content: the unpack,
+    the world's files, its pack revconfig and the field registers. The
+    manifest spells the files outside the unpack through `..` (its `root`
+    line), so the staged copy is fresh wherever it is unpacked."""
+    out = stage / "content" / "osrs-content"
+    total = 0
+    for rel in (f"assets/{WORLD}", f"ported/{WORLD}", f"pack/{WORLD}", "fields"):
+        src = CONTENT / rel
+        if not src.is_dir():
+            die(f"content dir missing: {src}")
+        total += copy_tree(src, out / rel)
+    log(f"content ({WORLD} world): {total / 1e6:.0f} MB")
+
+
 def revconfig_path() -> Path:
     return CONTENT / "pack" / WORLD / f"pack_revconfig_{WORLD}.ini"
 
@@ -1068,7 +1115,7 @@ stop_timeout_ms = 90000
 [env]
 TORIRSSERVER_SAVES = saves
 TORIRSSERVER_CACHE = cache.{world}
-TORIRSSERVER_CONTENT = content/osrs-content
+TORIRSSERVER_CONTENT = {content_dir}
 {server_cache_env}TORIRSSERVER_BIND = 0.0.0.0
 TORIRS_ACCOUNT_SERVER = 127.0.0.1:8091
 TORIRS_HISCORES_SERVER = 127.0.0.1:8093
@@ -1138,8 +1185,11 @@ def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: st
     if deploy_cmd:
         # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
         gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
+    # A revision world's server reads its unpack as the content root.
+    content_dir = (f"content/osrs-content/assets/{WORLD}" if server_cache and revision_world()
+                   else "content/osrs-content")
     text = TORIRSD_INI.format(
-        world=WORLD, exe=EXE, game_port=game_port, web_port=web_port,
+        world=WORLD, exe=EXE, game_port=game_port, web_port=web_port, content_dir=content_dir,
         gate_env=gate_env, server_cache_env=server_cache_env,
         website_gate=f'--gate "{landing}" ' if gate_url else "",
         game_gate=" --gate" if gate_url else "")
@@ -1234,7 +1284,10 @@ def main() -> int:
                          "make torirsserver-scripts compiles and a pack revconfig generated "
                          "into <content>/pack/<world>/. The client cache replaces "
                          "cache.<world>; the server cache is staged beside it as "
-                         "cache.<world>.server")
+                         "cache.<world>.server. For a revision's own world (an unpack in "
+                         "<content>/assets/<world> and ported/<world>/lane.ini, e.g. "
+                         "--world osrs1) the pair is make torirsserver-servcache-world's "
+                         "and the content staged is that world's alone")
     args = ap.parse_args()
     global WORLD, PACKAGE_NAME, LANE
     WORLD = args.world
@@ -1263,7 +1316,14 @@ def main() -> int:
     log(f"repo {sha}, content {content_sha}")
 
     # ---- build
-    if not args.skip_scripts:
+    world = args.server_cache and revision_world()
+    if world:
+        # The revision world's pair: its unpack, its scripts, its revconfig,
+        # torirspack, the stamp check. None of the tree's own scripts or packs.
+        if not args.skip_scripts:
+            make(["OPT=1", f"WORLD={WORLD}", "torirsserver-servcache-world"], jobs=1)
+        revconfig = None
+    elif not args.skip_scripts:
         if scripts_stale():
             make(["torirsserver-scripts"], jobs=1)   # the bake is not -j safe
         else:
@@ -1277,7 +1337,7 @@ def main() -> int:
         # stamped with its tree's fingerprint and the server refuses a stale one,
         # so it is rebuilt (a no-op when fresh) before content/ is copied.
         make(["torirsserver-servpack"], jobs=1)
-    elif args.server_cache:
+    elif args.server_cache and not world:
         revconfig = generate_revconfig()
     if not args.skip_web:
         make(["web"], args.jobs)                     # also builds io_server
@@ -1330,7 +1390,9 @@ def main() -> int:
         f"{hiscores_bin.relative_to(REPO)}")
     stage_runtime_dlls(stage / "bin")
     stage_web(stage)
-    if args.server_cache:
+    if world:
+        stage_world_server_cache(stage, pack_bin)
+    elif args.server_cache:
         build_server_cache(stage, pack_bin, revconfig)
     elif LANE:
         # Rebaked every time: a copy of the base and a dozen archives, and a
@@ -1342,7 +1404,10 @@ def main() -> int:
     if not args.server_cache:
         cache_bytes = copy_tree(cache_src, stage / f"cache.{WORLD}")
         log(f"cache.{WORLD}: {cache_bytes / 1e6:.0f} MB from {cache_src.name}")
-    stage_content(stage)
+    if world:
+        stage_world_content(stage)
+    else:
+        stage_content(stage)
     stage_admin_art(stage, args.jobs)
     stage_site_art(stage)
     write_manifest(stage, args.game_port, args.ws_host, args.auth)

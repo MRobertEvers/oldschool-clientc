@@ -122,6 +122,8 @@ cp_rev_open(
     const struct RSCache_PackRevValue* rev = rv_value(config, "sources", "rev");
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
     const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
+    const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
+    const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
     int ranks[RV_MAX_ROOTS];
@@ -145,6 +147,20 @@ cp_rev_open(
         return rv_fail(err, config->path, 0, "[sources] rev is not stated (or pass --rev)");
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
+    /* `registers = <dir>`: the tree whose fields/<type>.ini are the registers,
+     * when `content` holds none (an asset tree unpacked from a cache).
+     * `server_keys = optional`: that tree's records state no server key. */
+    if( registers )
+        rv_path(registers, registers->value, ctx->fields_root, sizeof(ctx->fields_root));
+    if( server_keys )
+    {
+        if( strcmp(server_keys->value, "optional") != 0 &&
+            strcmp(server_keys->value, "stated") != 0 )
+            return rv_fail(err, server_keys->revconfig, server_keys->line,
+                           "[sources] server_keys: `stated` (every record states every server "
+                           "key, the default) or `optional`");
+        ctx->server_keys_optional = strcmp(server_keys->value, "optional") == 0;
+    }
     if( base_override )
         snprintf(g_rv.base, sizeof(g_rv.base), "%s", base_override);
     else
@@ -879,6 +895,11 @@ rv_prepare_assets(struct rv_build* b)
         }
         if( cp_asset(asset)->flags & CP_ASSET_ENCRYPTED )
             key = RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, b->table_id, (int)group->id);
+        /* An all-zero key is no key (archive.c's decode says so: the square is
+         * stored plain). Encrypting under it would write a square no client
+         * decrypts -- OS1 has 145 such squares in xteas.json. */
+        if( key && (key[0] | key[1] | key[2] | key[3]) == 0 )
+            key = NULL;
         ok = rv_payload_group(b, group, payload, (uint32_t)payload_size, key, ids, id_count,
                               &dirty);
         free(payload);

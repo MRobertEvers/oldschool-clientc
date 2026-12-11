@@ -737,8 +737,18 @@ struct CP_Ctx
     struct CP_Names names;
     char srcdir[1024];
     /** Each type's `fields/<type>.ini`, loaded on first use from `srcdir`
-     *  (cp_ctx_fields). A type with no register file loads as an empty table. */
+     *  (cp_ctx_fields), or from `fields_root` when it is set. A type with no
+     *  register file loads as an empty table. */
     struct RSCache_Register* register_fields[CP_TYPE_COUNT];
+    /** The tree whose `fields/<type>.ini` are the registers, when it is not
+     *  `srcdir`: a pack revconfig's `[sources] registers` (an asset tree
+     *  unpacked from a cache holds no register of its own). Empty: `srcdir`. */
+    char fields_root[1024];
+    /** The rank-0 export states no server key: it was unpacked with no
+     *  register (a pack revconfig's `[sources] server_keys = optional`). A
+     *  record's server fields are then what an overlay states, the register's
+     *  default otherwise, and a missing server key is not an error. */
+    int server_keys_optional;
 
     /**
      * Param id -> declared `type=` character, or 0. Built by
