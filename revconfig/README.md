@@ -1,32 +1,76 @@
 # revconfig
 
 Boot data, alongside [`manifests/`](../manifests) and [`profiles/`](../profiles):
-the INI pairs a manifest names in `[ui:boot]`.
+each revision's **client revconfig**, the client's third of the three revconfig
+files a revision has (docs/PACK_REVCONFIG.md, "The three revconfigs":
+`pack_revconfig_<rev>.ini` and `server_revconfig_<rev>.ini` live with the
+content, `client_revconfig_<rev>.ini` lives here).
+
+## File names
+
+One folder per revision, `revconfig/<rev>/`:
+
+| File | What it is | Named by |
+|---|---|---|
+| `client_revconfig_<rev>.ini` | **The entry.** The revision's bindings, `[features]`, `[camera]`, `[frame]`, `[memory]`, `[lowmem]`, and `[pack]`, the pack revconfig it expects | a manifest's `client_revconfig=`, once |
+| `client_revconfig_<rev>_ui.ini` | The layout half: panels, the title screen | a manifest's `client_revconfig_ui=`, when the world wants it (rs289lc boots rs245_2lc's) |
+| `client_revconfig_<rev>_roles.gen.ini` | Generated `[iface:]`/`[role:]` (tools/revconfig_roles_from_pack.py) | nobody: chained by name from the entry |
 
 ```ini
 [ui:boot]
 chrome=revconfig
-revconfig_ui=../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini
-revconfig_cache=../revconfig/rs289lc/rs289lc_dat1_cache.ini
+client_revconfig=../revconfig/rs289lc/client_revconfig_rs289lc.ini
+client_revconfig_ui=../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini
 ```
+
+Before phase 8 these were `<rev>_dat2_cache.ini` / `<rev>_dat1_cache.ini`
+(`osrs_kronos_ui_cache.ini`, `osrs217_cache.ini`), `<rev>_ui.ini` /
+`<rev>_dat1_ui.ini` and `<rev>_dat2_roles.gen.ini`, named by `revconfig_cache=`
+and `revconfig_ui=`. Those keys and names are refused, not aliased: the manifest
+fails to load, saying the new key and file (`bootmanifest.c`,
+`BootManifest_ClientRevconfigName`; `--revconfig` / `--revconfig-cache` are held
+to the same names). `make -C src check-client-revconfig` loads every manifest in
+`manifests/` and every profile in `profiles/` and fails on a revconfig file that
+does not resolve.
+
+## `[pack]`: the pack revconfig this client expects
+
+```ini
+[pack]
+revconfig = pack_revconfig_osrs243.ini
+```
+
+The file name of the pack revconfig whose client cache this profile was written
+for: a name, never a path, because a shipped client has no content tree. It is
+the name the server revconfig's `[server] pack_revconfig` names, so the three
+files of a revision refer to each other (server -> pack, client -> pack). Only
+the entry is read for it; `revconfig` is its only key, and anything else in the
+section aborts the boot. Stated by osrs243 and osrs1, the revisions with a pack
+revconfig; the others state none.
+
+What the client does with it today: says it once at boot
+(`revconfig: client revconfig <entry>, pack revconfig <name>`) and holds it in
+`RevConfigProfile.pack_revconfig` for the stamp agreement
+(docs/PACK_REVCONFIG.md, "Agreement between client and server"). Nothing
+compares it with anything yet.
 
 ## Two halves, and why they are separate files
 
 A revconfig is read as a pair, and the split is not arbitrary — it is the line
 between what a world **looks like** and what its **cache holds**.
 
-* **`*_ui.ini` — the layout.** Panels, components, fonts *by reference*, where
-  everything sits. It names things by section id (`font=b12`), never by cache
-  address.
-* **`*_cache.ini` — the bindings.** What each of those section ids actually is
-  in this cache: which jagfile archive a sprite comes out of, which file stem a
-  font is, which fixed scene slot it pins to.
+* **`client_revconfig_<rev>_ui.ini` — the layout.** Panels, components, fonts
+  *by reference*, where everything sits. It names things by section id
+  (`font=b12`), never by cache address.
+* **`client_revconfig_<rev>.ini` — the bindings** (and the entry). What each of
+  those section ids actually is in this cache: which jagfile archive a sprite
+  comes out of, which file stem a font is, which fixed scene slot it pins to.
 
-That is what lets one layout serve several caches. `rs289lc` ships a cache file
+That is what lets one layout serve several caches. `rs289lc` ships an entry
 and no UI file, because 289 did not move the gameframe — it renamed the four
 fonts underneath it (`p11` → `p11_full`, a different glyph layout as well as a
 different name; see the file's own header). The manifest takes its UI half from
-`rs245_2lc` and its cache half from `rs289lc`, and neither file has to know.
+`rs245_2lc` and its entry from `rs289lc`, and neither file has to know.
 
 A cache file also answers for the things the client draws on its OWN behalf and
 which therefore have no interface record to carry an id: the graphic-defaults
@@ -130,7 +174,7 @@ at its size and its kernels address 64 or 128 per texture.
 The one section the client does not read: the loader skips it whole
 (`revconfig_load.c`), and `torirsserver` reads it from the same cache INI at boot
 (`ToriRSServer_LogoutClocksLoad`: `TORIRSSERVER_REVCONFIG`, else
-`revconfig/<rev>/<rev>_dat2_cache.ini` from its working directory, the package
+`revconfig/<rev>/client_revconfig_<rev>.ini` from its working directory, the package
 root on the NUC).
 
 ```ini

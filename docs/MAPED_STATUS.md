@@ -1470,7 +1470,7 @@ repo root; headless at 1280x800 on soft3d):
       build_agent_perf_opt_prof/torirs
     python3 src/maped/test/live_e2e/mirror.py OSRS-Content/osrs-content <scratch>/content
     # manifest: manifests/manifest_osrs242_mapeditor.ini with absolute dir=,
-    # content_dir=<scratch>/content, repo_root=<scratch>/repo, revconfig_cache=,
+    # content_dir=<scratch>/content, repo_root=<scratch>/repo, client_revconfig=,
     # and `window=1280x800` under [ui:boot]
     TORIRS_HIDPI=0 TORIRS_PREFS="" TORIRS_EDITOR_LAYOUT="" TORIRS_PLUGINS=0 SDL_VIDEODRIVER=dummy \
     TORIRS_EDITOR_FRAME_STATS=1 TORIRS_MAX_FRAMES=600 [scenario envs] \

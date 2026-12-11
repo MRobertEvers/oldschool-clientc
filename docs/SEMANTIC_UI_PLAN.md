@@ -376,7 +376,7 @@ tree pays for.
 | plugin | [torirs_plugin_bridge.u.c](../src/plugin/torirs_plugin_bridge.u.c) | the four engine verbs + `app_plugin_click_node` |
 | plugin | [torirs_plugin_lua.c](../src/plugin/torirs_plugin_lua.c) | `api.role(name)` → a bound verb table |
 | diagnostics | [main.c](../src/main.c) | `TORIRS_DUMP_ROLES`, `TORIRS_DUMP_CLIENTCODES` |
-| profiles | [rs245_2lc_dat1_ui.ini](../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini), [osrs239_dat2_cache.ini](../revconfig/osrs239/osrs239_dat2_cache.ini) | the two roles, bound per lane |
+| profiles | [client_revconfig_rs245_2lc_ui.ini](../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini), [client_revconfig_osrs239.ini](../revconfig/osrs239/client_revconfig_osrs239.ini) | the two roles, bound per lane |
 | proof | [_roleprobe.lua](../script/plugins/_roleprobe.lua) | one id-free script, both lanes |
 
 Tests: `revconfig_test_roles.c` (grammar, nesting, loud rejection),
@@ -425,9 +425,9 @@ number.
 
 | profile | lanes | roles |
 |---|---|---|
-| `rs245_2lc_dat1_ui.ini` | rev 254 / 289 / 377 | 28 — 13 `tab_*` (baked `role=` on the sideicons), 13 `panel_*` via `slot(sidebar, N)`, `logout_screen`, `report_button` |
-| `osrs239_dat2_cache.ini` | the seven rev-239 manifests | 16 — 14 `panel_*` via `id(if(<iface>, 0))`, `report_button`, `logout_screen` |
-| `osrs_static_ui.ini`, `osrs_kronos_ui.ini` | (no manifest boots these) | 15 each — 14 `tab_*` + 14 `panel_*` + `logout_screen`; authored, not boot-verified |
+| `client_revconfig_rs245_2lc_ui.ini` | rev 254 / 289 / 377 | 28 — 13 `tab_*` (baked `role=` on the sideicons), 13 `panel_*` via `slot(sidebar, N)`, `logout_screen`, `report_button` |
+| `client_revconfig_osrs239.ini` | the seven rev-239 manifests | 16 — 14 `panel_*` via `id(if(<iface>, 0))`, `report_button`, `logout_screen` |
+| `client_revconfig_osrs_static_ui.ini`, `client_revconfig_osrs_kronos_ui.ini` | (no manifest boots these) | 15 each — 14 `tab_*` + 14 `panel_*` + `logout_screen`; authored, not boot-verified |
 
 `tab_<name>` is the stone you click, `panel_<name>` the interface behind it.
 The point of the split is that both are things a player calls "the inventory",
@@ -452,7 +452,7 @@ player tab n"* — the question the client's own chrome asks before it draws a
 tab icon, and the one a plugin gameframe that replaced that chrome inherits
 (`ToriRS_PluginApi::tab_enabled` → `RS_UISlots_TabGiven`).
 
-`osrs239_dat2_cache.ini` declares fourteen of them, each a three-rung chain —
+`client_revconfig_osrs239.ini` declares fourteen of them, each a three-rung chain —
 `iconN` on Classic (161), Fixed (548) and Modern (164), since `if_opentop`
 swaps the whole root and only the live one is in the tree. The ICON and not the
 `sideN` mount: `sideN` is `hidden=yes` in the cache and unhidden for the

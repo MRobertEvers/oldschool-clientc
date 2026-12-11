@@ -230,9 +230,9 @@ main(
     char** argv)
 {
     char const* cache_dir = argc > 1 ? argv[1] : "../cache254";
-    char const* ui_ini = argc > 2 ? argv[2] : "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini";
+    char const* ui_ini = argc > 2 ? argv[2] : "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini";
     char const* cache_ini =
-        argc > 3 ? argv[3] : "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini";
+        argc > 3 ? argv[3] : "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini";
 
     test_ring_order_and_second_read_empty();
     test_ring_wraparound_refuses_stale_cursor();

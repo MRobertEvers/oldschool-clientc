@@ -95,8 +95,8 @@ around (and under) those packs.
 | `*_ui.ini` | `[component:]`, `[layout:]`, `[inv:]` |
 | `*_cache.ini` | `[sprite:]`, `[font:]` archive bindings (dat2 `archive_id=`, or dat1 jagfile `filename=`/`format=`/`font_name=`) |
 
-Examples: `revconfig/osrs_static/osrs_static_ui.ini`,
-`osrs_static_ui_cache.ini`.
+Examples: `revconfig/osrs_static/client_revconfig_osrs_static_ui.ini`,
+`client_revconfig_osrs_static.ini`.
 
 Parser lives under `src/revconfig/`. The modern bake path is
 `src/engine/uitree_builder/`. (Legacy: `v0/osrs/revconfig/uitree_load.c` applied

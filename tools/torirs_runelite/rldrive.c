@@ -740,7 +740,7 @@ lua_session(lua_State* L)
 }
 
 /* tab_by_name(name): the revision's [tabs] map
- * (revconfig/<rev>/<rev>_dat2_cache.ini), as the C client reads it. */
+ * (revconfig/<rev>/client_revconfig_<rev>.ini), as the C client reads it. */
 static int
 lua_tab_by_name(lua_State* L)
 {
@@ -750,7 +750,7 @@ lua_tab_by_name(lua_State* L)
     int in_tabs = 0;
     FILE* f;
 
-    snprintf(path, sizeof(path), "%s/revconfig/%s/%s_dat2_cache.ini", g_root, g_rev, g_rev);
+    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", g_root, g_rev, g_rev);
     f = fopen(path, "r");
     if( f )
     {

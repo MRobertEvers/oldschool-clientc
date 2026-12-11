@@ -41,7 +41,7 @@ Each revision has three files. For osrs243:
 |---|---|---|
 | `pack_revconfig_osrs243.ini` | cachepack and sscompile (to build), the server and the client (to check) | what the client cache and the server cache contain, index by index, and which pack files each index is built from |
 | `server_revconfig_osrs243.ini` | the game server | which pack revconfig it serves; the outbound wire format; server rules that today sit in the client's revconfig (`[logout]` clocks) |
-| `client_revconfig_osrs243.ini` | the client | today's `revconfig/osrs243/osrs243_*.ini` (frame, camera, features, lowmem), renamed; names the pack revconfig whose client cache it expects |
+| `client_revconfig_osrs243.ini` | the client | the client's profile (frame, camera, features, memory, lowmem, the cache bindings), with its layout half `client_revconfig_osrs243_ui.ini` and generated `client_revconfig_osrs243_roles.gen.ini` beside it; `[pack] revconfig` names the pack revconfig whose client cache it expects |
 
 The pack revconfig and the server revconfig live with the content, in
 `<content>/pack/osrs243/`. The client revconfig stays in this repository's
@@ -1188,6 +1188,22 @@ re-reads the new directory.
    changes. `build_package.py --server-cache` stages it and points
    torirsd.ini at it. Tested by `make -C src test-torirsserver-revconfig`.
 8. **`client_revconfig` rename** and its pack revconfig reference.
+   *(done.)* `revconfig/<rev>/` holds `client_revconfig_<rev>.ini`, the
+   entry a manifest names once (`[ui:boot] client_revconfig=`; it was
+   `<rev>_dat2_cache.ini` / `_dat1_cache.ini`), `client_revconfig_<rev>_ui.ini`,
+   the layout half a world picks for itself (`client_revconfig_ui=`; rs289lc
+   boots rs245_2lc's), and `client_revconfig_<rev>_roles.gen.ini`, chained by
+   name from the entry. Renamed with `git mv`, content unchanged. The old keys
+   (`revconfig_cache=`, `revconfig_ui=`) and file names are refused, the
+   message naming the new ones (`BootManifest_ClientRevconfigName`; the
+   `--revconfig` flags too). The entry's `[pack] revconfig =
+   pack_revconfig_<rev>.ini` (osrs243, osrs1) is a file name, not a path; the
+   client states it at boot and holds it in `RevConfigProfile.pack_revconfig`
+   for the stamp agreement, and does nothing else with it yet. The server's
+   `[logout]` fallback, `pack_revconfig_init.py` and
+   `revconfig_roles_from_pack.py` read the new names. `make -C src
+   check-client-revconfig` loads every manifest and profile and fails on a
+   revconfig file that does not resolve.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.

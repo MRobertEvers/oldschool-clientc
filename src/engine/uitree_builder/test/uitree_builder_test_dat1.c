@@ -106,8 +106,8 @@ main(
     char** argv)
 {
     char const* cache_dir = argc > 1 ? argv[1] : "../cache254";
-    char const* ui_ini = "engine/uitree_builder/test/rs245_2lc_dat1_ui.ini";
-    char const* cache_ini = "engine/uitree_builder/test/rs245_2lc_dat1_cache.ini";
+    char const* ui_ini = "engine/uitree_builder/test/client_revconfig_rs245_2lc_ui.ini";
+    char const* cache_ini = "engine/uitree_builder/test/client_revconfig_rs245_2lc.ini";
 
     ToriDraw_Init();
 
@@ -169,7 +169,7 @@ main(
     /* The boot's preload first, as the client's boot runs it before it bakes
      * anything: the media jagfile and the decoded interfaces list are what
      * every ComponentPack load asserts resident. The two steps of the
-     * profile's [preload:] list (revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini)
+     * profile's [preload:] list (revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini)
      * that matter here, without the bar. */
     {
         struct RS_PreloadStep steps[2];

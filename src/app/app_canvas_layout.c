@@ -671,7 +671,7 @@ App_SyncNativeWindowMode(struct App* app)
      *
      * On a CS1 lane the native frame does not HAVE a resizable mode. Its
      * gameframe is a baked 765x503 layout wrapped in one `fixed_shell`
-     * rs_layer (revconfig `*_dat1_ui.ini`) that clips every surface under it,
+     * rs_layer (revconfig `client_revconfig_<rev>_ui.ini`) that clips every surface under it,
      * and there is no CS2 setwindowmode and no relayout hook on that lane to
      * make it anything else -- so a bigger canvas leaves the 2004 frame
      * anchored in the top-left corner and the rest of the window flat grey.

@@ -121,7 +121,7 @@ lootbeam-live      loot-beam           cs1live 'TORIRS_SIM_CLICK_AT=300,259,285;
 # were never written down, so the shot -- a two-dozen-line log and an ordinary
 # Varrock frame -- could not be told apart from a dead plugin.
 #
-# WALL 1, the governing one: revconfig/rs289lc/rs289lc_dat1_cache.ini declares
+# WALL 1, the governing one: revconfig/rs289lc/client_revconfig_rs289lc.ini declares
 # ZERO `[varbit:]` rows, `[varbit:bird_nest]` among them. `Porcelain_Require`
 # refuses, `NxtBirdNestState::available` is false, and nxt_bird_nest_spawn
 # returns at its FIRST gate for every obj -- not at the id test, which is what

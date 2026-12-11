@@ -16,7 +16,7 @@
 #   osrs_*     cache.osrs239 sprite table -- the OldSchool gameframe, both the
 #              fixed (548) chrome and the resizable (161/164) tab strips.
 #
-# The osrs ids are the ones revconfig/osrs_static/osrs_static_ui_cache.ini
+# The osrs ids are the ones revconfig/osrs_static/client_revconfig_osrs_static.ini
 # already names symbolically; they are repeated here rather than read from it
 # because that file addresses a cache at runtime and this one produces files.
 #

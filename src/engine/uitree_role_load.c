@@ -292,7 +292,7 @@ UITreeRoleLoad_LoadSources(
 
     /* Same order as RevConfigRefs_LoadSources: shared files first, the boot
      * manifest's own inline sections last. Each source is optional (the 243
-     * manifests name no revconfig_ui), so the test is here, as in
+     * manifests name no client_revconfig_ui), so the test is here, as in
      * RevConfigRefs_LoadSources; role_load_one asserts its path. */
     if( ui_ini )
         role_load_one(table, refs, ui_ini, NULL);
@@ -301,7 +301,7 @@ UITreeRoleLoad_LoadSources(
     /*
      * tools/revconfig_roles_from_pack.py's generated [role:]/[iface:]
      * companion, a SEPARATE file next to a dat2 lane's cache ini
-     * (osrs239_dat2_cache.ini -> osrs239_dat2_roles.gen.ini) so the
+     * (client_revconfig_osrs239.ini -> client_revconfig_osrs239_roles.gen.ini) so the
      * hand-edited ini is never rewritten. `refs` must already carry this same
      * file's [iface:] sections for its iface(...) rungs to resolve --
      * RevConfigRefs_LoadSources derives and loads the identical path. A lane
@@ -311,8 +311,8 @@ UITreeRoleLoad_LoadSources(
     if( cache_ini &&
         revconfig_derive_sibling_path(
             cache_ini,
-            "_dat2_cache.ini",
-            "_dat2_roles.gen.ini",
+            REVCONFIG_CLIENT_ENTRY_SUFFIX,
+            REVCONFIG_CLIENT_ROLES_SUFFIX,
             generated_roles,
             sizeof(generated_roles)) )
         role_load_one(table, refs, generated_roles, NULL);

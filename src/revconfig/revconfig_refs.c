@@ -364,7 +364,7 @@ RevConfigRefs_LoadSources(
      * The generated companion to a dat2 lane's cache ini -- tools/
      * revconfig_roles_from_pack.py's [iface:] output, chained here rather
      * than into the hand-edited file it sits beside (osrs239's
-     * osrs239_dat2_cache.ini -> osrs239_dat2_roles.gen.ini). Loaded right
+     * client_revconfig_osrs239.ini -> client_revconfig_osrs239_roles.gen.ini). Loaded right
      * after cache_ini so a role in either file can reference one of its
      * [iface:] sections through this same refs table.
      *
@@ -376,8 +376,8 @@ RevConfigRefs_LoadSources(
     if( cache_ini &&
         revconfig_derive_sibling_path(
             cache_ini,
-            "_dat2_cache.ini",
-            "_dat2_roles.gen.ini",
+            REVCONFIG_CLIENT_ENTRY_SUFFIX,
+            REVCONFIG_CLIENT_ROLES_SUFFIX,
             generated_roles,
             sizeof(generated_roles)) )
         refs_load_one(refs, generated_roles, NULL);
