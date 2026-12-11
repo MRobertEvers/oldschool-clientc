@@ -42,6 +42,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 /* The scene is the same 104x104 window the entity streams cover. */
 enum
@@ -1337,7 +1338,13 @@ ToriRSServer_SceneLocOp(
      */
     overlay = loc_op_overlay(loc_id);
     if( overlay && overlay->ops[op_num - 1] )
+    {
+        /* The overlay is the merged record, so a slot the cache spells
+         * `Hidden` arrives here in the cache's spelling: one spelling out. */
+        if( strcasecmp(overlay->ops[op_num - 1], "hidden") == 0 )
+            return "hidden";
         return overlay->ops[op_num - 1];
+    }
 
     config = loc_config(loc_id);
     if( !config )
