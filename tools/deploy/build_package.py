@@ -469,8 +469,13 @@ def stage_site_art(stage: Path) -> None:
     log(f"site-art: {total / 1e3:.0f} KB")
 
 
-def stage_content(stage: Path) -> None:
+def stage_content(stage: Path, layout_scripts: bool = False) -> None:
+    """`layout_scripts`: the package boots from the live layout's pair
+    (--server-cache), whose pack revconfig names that layout's own compiled
+    script pack (server/scripts/build_<layout>); the staged server loads the
+    pack revconfig and refuses to boot without it."""
     out = stage / "content" / "osrs-content"
+    layout_build = f"build_{layout_name()}" if layout_scripts and layout_name() != WORLD else ""
     total = 0
     for rel in CONTENT_DIRS:
         src = CONTENT / rel
@@ -485,12 +490,15 @@ def stage_content(stage: Path) -> None:
         if top == "selftest":
             return False
         if top.startswith("build") and top != "build":
-            return False
+            return top == layout_build
         return True
     total += copy_tree(CONTENT / "server" / "scripts", out / "server" / "scripts",
                        keep_scripts)
     if not (out / "server" / "scripts" / "build").is_dir():
         die("server/scripts/build (the compiled script pack) is missing")
+    if layout_build and not (out / "server" / "scripts" / layout_build / "scripts.pack").is_file():
+        die(f"server/scripts/{layout_build}/scripts.pack (the {layout_name()} layout's compiled "
+            f"script pack) is missing: the staged server could not load its pack revconfig")
 
     # maps: load_maps reads m<x>_<z>.jm2 and nothing else; multiway.csv beside.
     def keep_maps(rel: Path, is_dir: bool) -> bool:
@@ -1532,7 +1540,7 @@ def main() -> int:
     if world:
         stage_world_content(stage)
     else:
-        stage_content(stage)
+        stage_content(stage, layout_scripts=bool(args.server_cache))
     if args.server_cache and not (stage / server_revconfig_staged()).is_file():
         die(f"--server-cache: the stage has no {server_revconfig_staged()} "
             "(tools/pack_revconfig_init.py writes it beside the pack revconfig)")
