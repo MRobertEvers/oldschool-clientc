@@ -1,7 +1,6 @@
 #include "revisions.h"
 
 #include "../datatypes/dat2_config_obj.h"
-#include "../datatypes/dat2_config_sequence.h"
 
 /*
  * The 643 / RuneScape-2 branch (`cache.643`).
@@ -70,15 +69,13 @@ RSCache_ProfileDat2Rs643(void)
      *
      * seq: sequences carry the payload-free flags 15/16/18, which the derived
      * body rejects as unknown; every affected record bailed at its first opcode.
-     * Same pin, and for the same reason, as rev_dat2_rs558.c.
+     * Same form (seq_rs2_v2), and for the same reason, as rev_dat2_rs558.c.
      *
      * The same two read `cache.void634` to 100% as well — see
-     * rev_dat2_rs634.c, where this band is set out in full. The obj reading
-     * (and the loc one above) is the revision table's slot (RSCACHE_REV_RS643);
-     * seq is still pinned here.
+     * rev_dat2_rs634.c, where this band is set out in full. Both readings (and
+     * the loc one above) are the revision table's slots (RSCACHE_REV_RS643),
+     * not codec pins.
      */
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
-
     cache.rev = &RSCACHE_REV_RS643;
 
     return cache;

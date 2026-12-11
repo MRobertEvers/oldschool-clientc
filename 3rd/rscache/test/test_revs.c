@@ -187,10 +187,12 @@ test_profiles_point_at_tables(void)
 /*
  * The tables added for identities that were in use without one (stock osrs184,
  * rs377, rs643_void): every slot is what the pre-table derivation gave that
- * identity. Pinned here by value: before the obj/npc/loc/model bridges were
+ * identity. Pinned here by value: before the legacy-profile bridges were
  * removed this group also compared each slot's public answer (flags, codec
- * version, model set and author) with the bridge's for the same identity with
- * `rev` cleared, and they agreed.
+ * version, model set and author, sound forms) with the bridge's for the same
+ * identity with `rev` cleared, and they agreed. The seq / bas codec ids below
+ * are what the sequence and bas bridges answered (0: not asked, a dat1 profile
+ * has no dat2 sequence codec).
  */
 struct new_table_pin
 {
@@ -213,6 +215,8 @@ struct new_table_pin
     const struct RSCache_SynthMixer* mixer;
     const struct RSCache_ModelSet* models;
     bool music;
+    int seq_codec;
+    int bas_codec;
 };
 
 static void
@@ -224,15 +228,18 @@ test_new_tables_pin_old_derivation(void)
         { &RSCACHE_REV_OSRS184, RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184,
           RSCACHE_QUIRK_NONE, &obj_osrs_v1, &obj_osrs_v1, NULL, &npc_osrs_v1, NULL,
           &loc_osrs_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
-          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true },
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true,
+          RSCACHE_CODEC_SEQUENCE_V1, RSCACHE_CODEC_BAS_RS2_U16 },
         { &RSCACHE_REV_RS377, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 377, RSCACHE_QUIRK_NONE,
           &obj_osrs_v1, &obj_osrs_v1, &obj_jag_v1, &npc_rs2_v1, &npc_jag_v1, &loc_jag_v1,
           &seq_osrs_v3, &seq_jag_v1, &bas_rs2_v1, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_BANK_V1,
-          &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false },
+          &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false, 0,
+          RSCACHE_CODEC_BAS_RS2_U16 },
         { &RSCACHE_REV_RS643_VOID, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643,
           RSCACHE_QUIRK_VOID_RS634_NO_XTEAS, &obj_rs2_v2, &obj_osrs_v1, NULL, &npc_rs2_v1,
           NULL, &loc_rs2_v2, &seq_rs2_v2, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
-          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT2, true },
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT2, true,
+          RSCACHE_CODEC_SEQUENCE_RS2_727, RSCACHE_CODEC_BAS_RS2_U16 },
     };
 
     for( size_t i = 0; i < sizeof(pins) / sizeof(pins[0]); i++ )
@@ -269,24 +276,11 @@ test_new_tables_pin_old_derivation(void)
         if( profile.rev != t )
             continue;
 
-        /* The areas whose legacy-profile bridge still exists (sequence, bas,
-         * sound) are compared against it: the same identity with no table.
-         * The obj/npc/loc/model bridges were compared here until their
-         * removal; the pins above are what they answered. */
-        struct RSCache bare = profile;
-        bare.rev = NULL;
-        /* A dat1 profile has no dat2 sequence codec; asking is a contract
-         * violation since the seq fixes. */
+        /* The public answers through the table. */
         if( profile.epoch != RSCACHE_EPOCH_DAT1 )
-            RSCACHE_CHECK_EQ(
-                RSCache_Dat2ConfigSequenceCodecVersion(&profile),
-                RSCache_Dat2ConfigSequenceCodecVersion(&bare));
-        RSCACHE_CHECK_EQ(
-            RSCache_Dat2ConfigBasCodecVersion(&profile), RSCache_Dat2ConfigBasCodecVersion(&bare));
-        const struct RSCache_SoundSlots* sound = RSCache_SoundSlotsFor(&bare);
-        RSCACHE_CHECK(sound->synth == t->sound.synth);
-        RSCACHE_CHECK(sound->pack == t->sound.pack);
-        RSCACHE_CHECK(sound->mixer == t->sound.mixer);
+            RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&profile), p->seq_codec);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigBasCodecVersion(&profile), p->bas_codec);
+        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile) == &t->sound);
     }
 }
 

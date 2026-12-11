@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * OSRS revision 237 — the large format break.
  *
@@ -23,8 +21,6 @@ RSCache_ProfileDat2Osrs237(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 237;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V3;
 
     cache.rev = &RSCACHE_REV_OSRS237;
 

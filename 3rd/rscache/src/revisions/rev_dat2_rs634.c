@@ -36,8 +36,8 @@
  *             opcode 132 and stops there on 125 records; the 670 body reads
  *             model ids as varuint, which is not true until build 670, and
  *             misaligns 4,687. See obj_decode_op_rs2_634.
- *   seq       558's `RSCACHE_CODEC_SEQUENCE_RS2_727`, for the same reason it is
- *             pinned there: the payload-free opcodes 15/16/18 exist here and the
+ *   seq       558's form (seq_rs2_v2, now the table's slot), for the same reason
+ *             it is 558's: the payload-free opcodes 15/16/18 exist here and the
  *             530/643 body rejects them, stranding 4,516 records at their first
  *             opcode.
  *   npc       Deliberately derived. 634 is below build 669, so the base RS2 npc
@@ -82,9 +82,6 @@ RSCache_ProfileDat2Rs634(void)
     cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
     /* Skeletons / SeqBase: transform_actor + masks (530+). */
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
-
-    /* Not 643's: rev 634 sequences use the payload-free 15/16/18 flags. */
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
 
     /* SPOTANIM is deliberately derived; see the header comment. The loc, obj
      * (the 634 client's own item table) and npc layouts are the revision

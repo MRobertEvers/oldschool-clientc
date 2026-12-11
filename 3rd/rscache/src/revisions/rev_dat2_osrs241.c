@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * OSRS revision 241 (`cache.osrs241`, OpenRS2 #2746, 2026-10-20 — the
  * Guthixian Archive release). Fetched by tools/fetch_cache_osrs241.sh.
@@ -20,8 +18,6 @@ RSCache_ProfileDat2Osrs241(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 241;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V3;
 
     cache.rev = &RSCACHE_REV_OSRS241;
 

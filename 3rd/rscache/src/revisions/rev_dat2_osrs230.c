@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * OSRS revision 230 (`cache.osrs230`, manifests/manifest_osrs230.ini).
  *
@@ -26,13 +24,6 @@ RSCache_ProfileDat2Osrs230(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 230;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    /* Stated rather than derived: this is the binding the brief asks for — the
-     * revision names the codec it uses. The derivation in
-     * RSCache_Dat2ConfigSequenceCodecVersion would reach the same answer from
-     * revision 230, but pinning it here means a future change to that rule cannot
-     * silently re-point an already-verified revision. */
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V3;
 
     cache.rev = &RSCACHE_REV_OSRS230;
 

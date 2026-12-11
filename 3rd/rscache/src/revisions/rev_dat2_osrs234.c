@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * OSRS revision 234.
  *
@@ -21,8 +19,6 @@ RSCache_ProfileDat2Osrs234(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 234;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V3;
 
     cache.rev = &RSCACHE_REV_OSRS234;
 

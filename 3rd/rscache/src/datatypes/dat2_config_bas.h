@@ -10,6 +10,9 @@ struct RSCache;
 /** The 727 client reads BAS sequence references as BigSmart values. */
 #define RSCACHE_CODEC_BAS_RS2_727 2
 
+/** The codec id of the form the profile's revision names
+ *  (`cache->rev->seq.bas`). A profile without a revision table is a contract
+ *  violation (asserts in RSCache_ProfileRev). */
 int
 RSCache_Dat2ConfigBasCodecVersion(const struct RSCache* cache);
 

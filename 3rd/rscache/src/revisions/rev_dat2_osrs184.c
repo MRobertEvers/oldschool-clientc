@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * Stock OSRS revision 184: the identity (oldschool, dat2, 184, no quirks).
  *
@@ -29,8 +27,6 @@ RSCache_ProfileDat2Osrs184(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 184;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V1;
 
     cache.rev = &RSCACHE_REV_OSRS184;
 

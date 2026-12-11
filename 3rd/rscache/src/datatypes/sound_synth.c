@@ -42,66 +42,17 @@ RSCache_SoundIsSampleBlob(
 
 /* --- forms --------------------------------------------------------------- */
 
-/*
- * LEGACY-PROFILE BRIDGE — delete when a NULL `struct RSCache::rev` is refused.
- *
- * Many callers (src/torirsserver, the client's dat1 loaders, tests) build a
- * profile by hand, so `cache->rev` is NULL and no revision table says which
- * forms apply. Until those are refused, this reproduces the derivation the
- * removed RSCache_SoundFlags / RSCache_SoundCodecVersion made from the
- * profile, and is the ONLY place the sound area still reads one:
- *
- *   dat1, RS2 revision >= 377  synth_v2, synth_bank_v1, synth_mix_v2
- *   dat1, RS2 revision >= 289  synth_v2, synth_bank_v1, synth_mix_v1
- *   dat1, anything else        synth_v1, synth_bank_v1, synth_mix_v1
- *   not dat1                   synth_v2, synth_archive_v1, synth_mix_v2
- *
- * "Not dat1" includes an unset epoch: there is no archive-revision fallback
- * (the sound table carries no per-group revision this library records), so an
- * unidentified profile takes the modern layout, as it always did.
- */
-static const struct RSCache_SoundSlots SOUND_LEGACY_DAT1_V1 = {
-    .synth = &RSCACHE_SYNTH_V1,
-    .pack = &RSCACHE_SYNTH_BANK_V1,
-    .mixer = &RSCACHE_SYNTH_MIX_V1,
-};
-static const struct RSCache_SoundSlots SOUND_LEGACY_DAT1_FILTER = {
-    .synth = &RSCACHE_SYNTH_V2,
-    .pack = &RSCACHE_SYNTH_BANK_V1,
-    .mixer = &RSCACHE_SYNTH_MIX_V1,
-};
-static const struct RSCache_SoundSlots SOUND_LEGACY_DAT1_V2 = {
-    .synth = &RSCACHE_SYNTH_V2,
-    .pack = &RSCACHE_SYNTH_BANK_V1,
-    .mixer = &RSCACHE_SYNTH_MIX_V2,
-};
-static const struct RSCache_SoundSlots SOUND_LEGACY_DAT2 = {
-    .synth = &RSCACHE_SYNTH_V2,
-    .pack = &RSCACHE_SYNTH_ARCHIVE_V1,
-    .mixer = &RSCACHE_SYNTH_MIX_V2,
-};
-
-static const struct RSCache_SoundSlots*
-sound_slots_from_legacy_profile(const struct RSCache* cache)
-{
-    if( !RSCache_IsDat1(cache) )
-        return &SOUND_LEGACY_DAT2;
-    if( RSCache_RevisionAtLeastRs2(
-            cache, RSCACHE_TYPE_SOUND, 377, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        return &SOUND_LEGACY_DAT1_V2;
-    if( RSCache_RevisionAtLeastRs2(
-            cache, RSCACHE_TYPE_SOUND, 289, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        return &SOUND_LEGACY_DAT1_FILTER;
-    return &SOUND_LEGACY_DAT1_V1;
-}
-
+/* The forms a profile's sounds are read and written with: its revision
+ * table's `.sound` slots (src/revisions/slots/slots_sound.h). Every table
+ * states all three; a profile without a table stops at RSCache_ProfileRev. */
 const struct RSCache_SoundSlots*
 RSCache_SoundSlotsFor(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev && cache->rev->sound.synth )
-        return &cache->rev->sound;
-    return sound_slots_from_legacy_profile(cache);
+    const struct RSCache_SoundSlots* slots = &RSCache_ProfileRev(cache)->sound;
+    assert(slots->synth);
+    assert(slots->pack);
+    assert(slots->mixer);
+    return slots;
 }
 
 /* --- decode / encode ------------------------------------------------------ */

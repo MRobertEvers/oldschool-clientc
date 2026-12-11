@@ -39,9 +39,14 @@
  *      same bytes (entry by entry and as a whole table).
  *   5. Slots: every revision table's seq/bas slot is the form the old
  *      derivation (RSCache_Dat2ConfigSequenceCodecVersion /
- *      RSCache_Dat2ConfigBasCodecVersion, incl. profile pins) selects for that
- *      revision's profile; the new CodecVersion agrees with the old on those
- *      profiles and on hand-built (rev == NULL) ones.
+ *      RSCache_Dat2ConfigBasCodecVersion, incl. the codec pins the profile
+ *      functions used to set, test/oracle_pins.h) selects for that revision's
+ *      profile; the new CodecVersion agrees with the old on those profiles.
+ *
+ * The oracle is driven through a hand-built profile pinned to each codec (its
+ * own derivation reads the pin); the new public entry points through a
+ * revision profile whose slot is that form, where a revision has one
+ * (seq_osrs_v2 has none: it is compared through EncodeCodec and the form).
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -75,6 +80,7 @@
 #include "rsbuffer.h"
 #include "rscache.h"
 #include "rscache_alloc.h"
+#include "oracle_pins.h"
 #include "rscache_presence.h"
 #include "rscache_profile.h"
 #include "rscache_revs.h"
@@ -353,8 +359,8 @@ static const struct SeqForm k_seq_forms[] = {
 };
 #define SEQ_FORM_COUNT ((int)(sizeof(k_seq_forms) / sizeof(k_seq_forms[0])))
 
-/* A hand-built profile (rev == NULL) pinned to `codec`: drives the old decoder
- * and the new public entry point's legacy bridge to the same layout. */
+/* A hand-built profile (rev == NULL) pinned to `codec`: drives the oracle to
+ * that layout. The new public entry points refuse such a profile. */
 static struct RSCache
 pinned_profile(
     enum RSCache_Type type,
@@ -364,6 +370,27 @@ pinned_profile(
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.codec[type] = (int16_t)codec;
     return cache;
+}
+
+/* A revision profile whose `seq.seq` (`bas` false) or `seq.bas` (`bas` true)
+ * slot is `form`: the first dat2 table in the registry that names it. False
+ * when no revision reads that form. */
+static bool
+rev_profile_for_form(
+    const struct RSCache_OpForm* form,
+    bool bas,
+    struct RSCache* out)
+{
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        const struct RSCache_Rev* t = rscache_revs[i];
+        if( t->epoch != RSCACHE_EPOCH_DAT2 || (bas ? t->seq.bas : t->seq.seq) != form )
+            continue;
+        *out = RSCache_ProfileForIdentity(t->game, t->epoch, t->revision, t->quirks);
+        assert(out->rev == t);
+        return true;
+    }
+    return false;
 }
 
 static bool
@@ -546,10 +573,10 @@ static int g_seq_encode_mismatch = 0;
 static int g_seq_decode_mismatch = 0;
 
 /*
- * Decode `bytes` as form `j` four ways -- the oracle through a pinned profile,
- * the new public entry point through the same profile (legacy bridge), the
- * new public entry point through a revision profile whose slot is that form
- * (when one exists), and the driver directly -- and require identical records.
+ * Decode `bytes` as form `j` three ways -- the oracle through a pinned profile,
+ * the new public entry point through a revision profile whose slot is that
+ * form (when one exists), and the driver directly -- and require identical
+ * records.
  */
 static void
 seq_decode_compare(
@@ -559,6 +586,8 @@ seq_decode_compare(
     struct Capture* capture)
 {
     struct RSCache profile = pinned_profile(RSCACHE_TYPE_SEQUENCE, k_seq_forms[j].codec);
+    struct RSCache rev_profile;
+    bool has_rev = rev_profile_for_form(k_seq_forms[j].form, false, &rev_profile);
     struct RSCache_Dat2ConfigSequence old_rec;
     struct RSCache_Dat2ConfigSequence new_rec;
     struct RSCache_Dat2ConfigSequence direct_rec;
@@ -590,7 +619,15 @@ seq_decode_compare(
     capture_to(capture, 0);
     Old_Dat2ConfigSequenceDecodeProfile(&old_rec, &profile, (char*)bytes, old_size);
     capture_to(capture, 1);
-    RSCache_Dat2ConfigSequenceDecodeProfile(&new_rec, &profile, (char*)bytes, size);
+    /* Side 1 must log what side 0 does: with no revision for this form, the
+     * driver runs again in the public entry point's place. */
+    if( has_rev )
+        RSCache_Dat2ConfigSequenceDecodeProfile(&new_rec, &rev_profile, (char*)bytes, size);
+    else
+    {
+        RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+        RSCache_OpStreamDecode(k_seq_forms[j].form, &new_rec, &buffer);
+    }
     capture_restore(capture);
     g_seq_decodes++;
 
@@ -871,15 +908,21 @@ seq_one_record(
     int* out_size)
 {
     uint32_t bound = Old_Dat2ConfigSequenceEncodeBound(r);
-    struct RSCache profile = pinned_profile(RSCACHE_TYPE_SEQUENCE, k_seq_forms[i].codec);
+    struct RSCache rev_profile;
+    bool has_rev = rev_profile_for_form(k_seq_forms[i].form, false, &rev_profile);
 
     uint32_t n_old =
         Old_Dat2ConfigSequenceEncodeCodec(r, k_seq_forms[i].codec, g_old_bytes, SEQ_ENCODE_CAP);
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, g_new_bytes, SEQ_ENCODE_CAP);
     uint32_t n_new = RSCache_OpStreamEncode(k_seq_forms[i].form, r, &buffer);
-    uint32_t n_pub = RSCache_Dat2ConfigSequenceEncode(&profile, r, g_pub_bytes, SEQ_ENCODE_CAP);
-    bool pub_same = n_pub == n_old && memcmp(g_old_bytes, g_pub_bytes, n_old) == 0;
+    bool pub_same = true;
+    if( has_rev )
+    {
+        uint32_t n_pub =
+            RSCache_Dat2ConfigSequenceEncode(&rev_profile, r, g_pub_bytes, SEQ_ENCODE_CAP);
+        pub_same = n_pub == n_old && memcmp(g_old_bytes, g_pub_bytes, n_old) == 0;
+    }
     uint32_t n_codec =
         RSCache_Dat2ConfigSequenceEncodeCodec(r, k_seq_forms[i].codec, g_pub_bytes, SEQ_ENCODE_CAP);
     bool codec_same = n_codec == n_old && memcmp(g_old_bytes, g_pub_bytes, n_old) == 0;
@@ -1246,6 +1289,9 @@ bas_decode_compare(
     for( int j = 0; j < 2; j++ )
     {
         struct RSCache profile = pinned_profile(RSCACHE_TYPE_BAS, k_bas_forms[j].codec);
+        struct RSCache rev_profile;
+        bool has_rev = rev_profile_for_form(k_bas_forms[j].form, true, &rev_profile);
+        assert(has_rev);
         struct RSCache_Dat2ConfigBas direct;
         struct RSCache_Buffer buffer;
         memset(&direct, 0, sizeof(direct));
@@ -1255,7 +1301,7 @@ bas_decode_compare(
             Old_Dat2ConfigBasNewDecodeProfile(&profile, (char*)bytes, size);
         capture_to(capture, 1);
         struct RSCache_Dat2ConfigBas* new_rec =
-            RSCache_Dat2ConfigBasNewDecodeProfile(&profile, (char*)bytes, size);
+            RSCache_Dat2ConfigBasNewDecodeProfile(&rev_profile, (char*)bytes, size);
         capture_to(capture, 2);
         RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
         enum RSCache_OpEnd end = RSCache_OpStreamDecode(k_bas_forms[j].form, &direct, &buffer);
@@ -1549,8 +1595,11 @@ test_slots(void)
                 covered[i] = true;
         }
 
-        int old_seq = Old_Dat2ConfigSequenceCodecVersion(&profile);
-        int old_bas = Old_Dat2ConfigBasCodecVersion(&profile);
+        /* The oracle reads the seq / bas pins the profile function used to
+         * set. */
+        struct RSCache pinned = oracle_historical_pins(profile);
+        int old_seq = Old_Dat2ConfigSequenceCodecVersion(&pinned);
+        int old_bas = Old_Dat2ConfigBasCodecVersion(&pinned);
         const struct RSCache_OpForm* want_seq = seq_form_of_codec(old_seq);
         const struct RSCache_OpForm* want_bas = bas_form_of_codec(old_bas);
         bool dat1 = profile.epoch == RSCACHE_EPOCH_DAT1;
@@ -1569,17 +1618,12 @@ test_slots(void)
         RSCACHE_CHECK(profile.rev->seq.bas == want_bas);
         RSCACHE_CHECK(profile.rev->seq.seq_jag == (dat1 ? &seq_jag_v1 : NULL));
 
-        /* The public answer, through the slot and through the bridge.
+        /* The public answer, through the slot.
          * EXEMPTION (Fix 11): not for a dat1 profile, for which the dat2
          * sequence CodecVersion now asserts (the oracle answered V3). */
         if( !dat1 )
             RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&profile), old_seq);
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigBasCodecVersion(&profile), old_bas);
-        struct RSCache bare = profile;
-        bare.rev = NULL;
-        if( !dat1 )
-            RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&bare), old_seq);
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigBasCodecVersion(&bare), old_bas);
 
         /* ProfileForIdentity reaches the same table. */
         struct RSCache by_id = RSCache_ProfileForIdentity(
@@ -1592,40 +1636,6 @@ test_slots(void)
             printf("   revision table %s is reached by no profile name\n", rscache_revs[i]->name);
         RSCACHE_CHECK(covered[i]);
     }
-
-    /* Hand-built profiles (rev == NULL): the bridge agrees with the old
-     * derivation over games, revisions, archive revisions and pins. */
-    static const int games[] = { RSCACHE_GAME_UNSET, RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-    static const int revisions[] = { RSCACHE_REVISION_UNKNOWN, 1, 184, 219, 220, 225, 226,
-                                     239, 530, 643, 726, 727, 800 };
-    static const int32_t archive_revs[] = { RSCACHE_GROUP_REVISION_UNKNOWN, 0, 1141, 1142, 1268,
-                                            1269, 1700000000 };
-    int mismatches = 0;
-    int profiles = 0;
-    for( size_t g = 0; g < sizeof(games) / sizeof(games[0]); g++ )
-        for( size_t r = 0; r < sizeof(revisions) / sizeof(revisions[0]); r++ )
-            for( size_t a = 0; a < sizeof(archive_revs) / sizeof(archive_revs[0]); a++ )
-                for( int pin = -1; pin <= 5; pin++ )
-                {
-                    struct RSCache cache = RSCache_ProfileZero();
-                    cache.game = games[g];
-                    cache.epoch = RSCACHE_EPOCH_DAT2;
-                    cache.revision = revisions[r];
-                    RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_SEQUENCE, archive_revs[a]);
-                    RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_BAS, archive_revs[a]);
-                    if( pin > 0 )
-                        cache.codec[RSCACHE_TYPE_SEQUENCE] = (int16_t)pin;
-                    if( pin == 1 || pin == 2 )
-                        cache.codec[RSCACHE_TYPE_BAS] = (int16_t)pin;
-                    profiles++;
-                    if( RSCache_Dat2ConfigSequenceCodecVersion(&cache) !=
-                            Old_Dat2ConfigSequenceCodecVersion(&cache) ||
-                        RSCache_Dat2ConfigBasCodecVersion(&cache) !=
-                            Old_Dat2ConfigBasCodecVersion(&cache) )
-                        mismatches++;
-                }
-    printf("   %d hand-built profiles compared\n", profiles);
-    RSCACHE_CHECK_EQ(mismatches, 0);
 }
 
 int

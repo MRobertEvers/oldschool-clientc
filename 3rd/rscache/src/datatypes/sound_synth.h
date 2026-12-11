@@ -66,10 +66,10 @@ struct RSCache_SoundSlots;
 
 /**
  * The sound forms that apply to `cache` (src/forms/sound/sound_slots.h): its
- * revision table's `.sound` slots, or — for a profile built by hand, whose
- * `rev` is NULL — the same forms derived from its game/epoch/revision (the
- * legacy-profile bridge in sound_synth.c, to go when a NULL rev is refused).
- * Never NULL.
+ * revision table's `.sound` slots. A profile without a revision table (or
+ * whose identity no longer matches it) is a contract violation and asserts in
+ * RSCache_ProfileRev; build it with RSCache_ProfileForIdentity /
+ * RSCache_ProfileByName. Never NULL.
  */
 const struct RSCache_SoundSlots*
 RSCache_SoundSlotsFor(const struct RSCache* cache);

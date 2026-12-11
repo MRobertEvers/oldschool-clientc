@@ -164,9 +164,9 @@ struct RSCache_Dat2ConfigSequence
  *  v2  220..226 — id/loops/location split into separate fields.
  *  v3  226+     — adds a per-sound weight byte, plus opcode 16 vertical offset.
  *
- * The reference client (RuneLite's SequenceLoader.configureForRevision) gates
- * these on the sequence group's own JS5 archive revision, which is why the
- * thresholds below are archive revisions rather than game revisions.
+ * Which revision reads which is its revision table's `seq.seq` slot
+ * (src/revisions/slots/slots_seq.h); these ids name the forms for callers
+ * that reason in ids (RSCache_Dat2ConfigSequenceCodecVersion / EncodeCodec).
  */
 #define RSCACHE_CODEC_SEQUENCE_V1 1
 #define RSCACHE_CODEC_SEQUENCE_V2 2
@@ -178,21 +178,15 @@ struct RSCache_Dat2ConfigSequence
  * payload-free 15/16/18 flags plus opcodes 19/20 sound modifiers and params. */
 #define RSCACHE_CODEC_SEQUENCE_RS2_727 5
 
-/** Archive revision at which the frame-sound record split (game rev 220). */
-#define RSCACHE_SEQUENCE_ARCHIVE_REV_220 1141
-/** Archive revision at which the weight byte appeared (game rev 226). */
-#define RSCACHE_SEQUENCE_ARCHIVE_REV_226 1268
-
 /** RuneLite SequenceDefinition field defaults (applied before opcodes). */
 void
 RSCache_Dat2ConfigSequenceSetDefaults(struct RSCache_Dat2ConfigSequence* sequence);
 
 /**
  * Which sequence codec this cache needs: the codec id of the form its revision
- * names (`cache->rev->seq.seq`), or, for a profile with no revision, the
- * legacy derivation from game/archive revision and `cache.codec[]` pins.
- * A dat1 profile is a contract violation (asserts): dat1 sequences have one
- * layout and no codec id.
+ * names (`cache->rev->seq.seq`). A profile without a revision table, and a
+ * dat1 profile (dat1 sequences have one layout and no codec id), are contract
+ * violations (assert).
  *
  * Kept for callers that reason in codec ids (tools/cachepack, tests). The
  * library itself no longer branches on it: decode and encode run the form.

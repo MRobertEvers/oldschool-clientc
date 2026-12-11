@@ -30,8 +30,7 @@
 #define RSCACHE_TEST_REPO_ROOT "../.."
 #endif
 
-/* dat1 caches. No revision module names rs377, so its identity is stated here;
- * the sound codec only consults game/epoch/revision. */
+/* dat1 caches, by the RS2 dat1 revision whose table (lc254, rs377) reads them. */
 struct dat1_entry
 {
     const char* dir;
@@ -63,6 +62,16 @@ static const struct dat2_entry DAT2_CACHES[] = {
     { "cache.osrs239", "osrs239" },
     { "cache.rs643", "643" },
 };
+
+/* The revision profile for RS2 dat1 `revision`: its table states the forms. */
+static struct RSCache
+dat1_profile(int revision)
+{
+    struct RSCache profile =
+        RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, revision, RSCACHE_QUIRK_NONE);
+    RSCACHE_CHECK(profile.rev != NULL);
+    return profile;
+}
 
 static void
 cache_path(
@@ -107,7 +116,7 @@ static void
 test_dat1_cache(const struct dat1_entry* entry)
 {
     char path[512];
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile;
     struct RSCache_Dat1Disk* disk;
     struct RSCache_Dat1DiskArchive* archive;
     struct RSCache_FileListDat* jagfile;
@@ -119,9 +128,7 @@ test_dat1_cache(const struct dat1_entry* entry)
     uint8_t* buffer;
     uint32_t bound;
 
-    profile.game = RSCACHE_GAME_RS2;
-    profile.epoch = RSCACHE_EPOCH_DAT1;
-    profile.revision = entry->revision;
+    profile = dat1_profile(entry->revision);
 
     cache_path(path, sizeof(path), entry->dir);
     disk = RSCache_Dat1DiskNewFromDirectory(path);
@@ -369,7 +376,7 @@ static void
 test_render_dat1(void)
 {
     char path[512];
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile;
     struct RSCache_Dat1Disk* disk;
     struct RSCache_Dat1DiskArchive* archive;
     struct RSCache_FileListDat* jagfile;
@@ -379,9 +386,7 @@ test_render_dat1(void)
     int audible = 0;
     int longest = 0;
 
-    profile.game = RSCACHE_GAME_RS2;
-    profile.epoch = RSCACHE_EPOCH_DAT1;
-    profile.revision = 254;
+    profile = dat1_profile(254);
 
     cache_path(path, sizeof(path), "cache254.lostcity");
     disk = RSCache_Dat1DiskNewFromDirectory(path);
@@ -587,7 +592,7 @@ static void
 test_golden_dat1(const struct golden_dat1* golden)
 {
     char path[512];
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile;
     struct RSCache_Dat1Disk* disk;
     struct RSCache_Dat1DiskArchive* archive;
     struct RSCache_FileListDat* jagfile;
@@ -597,9 +602,7 @@ test_golden_dat1(const struct golden_dat1* golden)
     long samples = 0;
     int rendered = 0;
 
-    profile.game = RSCACHE_GAME_RS2;
-    profile.epoch = RSCACHE_EPOCH_DAT1;
-    profile.revision = golden->revision;
+    profile = dat1_profile(golden->revision);
 
     cache_path(path, sizeof(path), golden->dir);
     disk = RSCache_Dat1DiskNewFromDirectory(path);
@@ -746,9 +749,9 @@ test_wav_header(void)
 }
 
 /* The filter and the mixing generation are separate boundaries: 289 decodes
- * the filter but still mixes the Wave way. No cache needed; the gate is
- * profile-only. These profiles are built by hand (rev NULL), so this pins the
- * legacy-profile bridge; test_sound_forms pins every revision table against it. */
+ * the filter but still mixes the Wave way. No cache needed; the gate is the
+ * revision tables' (lc254, lc289, rs377); test_sound_forms pins every table
+ * against the old derivation. */
 static void
 test_filter_gate(void)
 {
@@ -764,10 +767,7 @@ test_filter_gate(void)
     };
     for( size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++ )
     {
-        struct RSCache profile = RSCache_ProfileZero();
-        profile.game = RSCACHE_GAME_RS2;
-        profile.epoch = RSCACHE_EPOCH_DAT1;
-        profile.revision = rows[i].revision;
+        struct RSCache profile = dat1_profile(rows[i].revision);
         RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->synth == rows[i].expect_synth);
         RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->pack == &RSCACHE_SYNTH_BANK_V1);
         RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->mixer == rows[i].expect_mixer);

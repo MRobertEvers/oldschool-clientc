@@ -29,8 +29,10 @@
  *   npc                   0                 0
  *   seq              *1389*                 0        <- 530 codec is wrong here
  *
- * SEQUENCE is the one pin that does NOT come from 530. Sequences carry the
- * payload-free opcodes 15/16/18, which the rev-530 codec rejects as unknown:
+ * SEQUENCE is the one reading that does NOT come from 530 (the table's `seq`
+ * slot is seq_rs2_v2, the form RSCACHE_CODEC_SEQUENCE_RS2_727 names).
+ * Sequences carry the payload-free opcodes 15/16/18, which the rev-530 codec
+ * rejects as unknown:
  * every affected record bailed at its first opcode ("consumed 1 of 101 bytes").
  * Those flags are what RSCACHE_CODEC_SEQUENCE_RS2_727 was written to accept, and
  * under it all 12593 sequences decode to completion — 0 short decodes. That is
@@ -72,11 +74,9 @@ RSCache_ProfileDat2Rs558(void)
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
-    /* Not 530's: rev 558 sequences use the payload-free 15/16/18 flags. */
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
 
-    /* obj / npc / loc layouts are the revision table's slots (RSCACHE_REV_RS558),
-     * not codec pins. */
+    /* obj / npc / loc / seq layouts are the revision table's slots
+     * (RSCACHE_REV_RS558), not codec pins. */
     /* FRAME is deliberately derived: rev 558 is FRAME_V1, below threshold 610. */
     cache.rev = &RSCACHE_REV_RS558;
 

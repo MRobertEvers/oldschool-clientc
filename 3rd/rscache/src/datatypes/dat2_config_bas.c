@@ -30,19 +30,6 @@ static const struct
 
 #define BAS_CODEC_FORM_COUNT ((int)(sizeof(k_bas_codec_forms) / sizeof(k_bas_codec_forms[0])))
 
-static const struct RSCache_OpForm*
-bas_form_for_codec(int codec_version)
-{
-    for( int i = 0; i < BAS_CODEC_FORM_COUNT; i++ )
-    {
-        if( k_bas_codec_forms[i].codec == codec_version )
-            return k_bas_codec_forms[i].form;
-    }
-    /* Not one of RSCACHE_CODEC_BAS_*. */
-    assert(!"unknown bas codec version");
-    return NULL;
-}
-
 static int
 bas_codec_for_form(const struct RSCache_OpForm* form)
 {
@@ -56,44 +43,20 @@ bas_codec_for_form(const struct RSCache_OpForm* form)
     return RSCACHE_CODEC_BAS_RS2_U16;
 }
 
-/*
- * LEGACY-PROFILE BRIDGE -- delete when a NULL `cache->rev` is refused.
- *
- * For a profile with no revision table: BigSmart from RS2 rev 727, u16
- * otherwise (no archive-revision fallback), then any `cache.codec[]` pin.
- */
-static int
-bas_legacy_profile_codec(const struct RSCache* cache)
-{
-    assert(cache);
-    int derived = RSCache_RevisionAtLeastRs2(
-                      cache, RSCACHE_TYPE_BAS, 727, RSCACHE_GROUP_REVISION_UNKNOWN, false)
-                      ? RSCACHE_CODEC_BAS_RS2_727
-                      : RSCACHE_CODEC_BAS_RS2_U16;
-    return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_BAS, derived);
-}
-
+/* The form a profile's bas records are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 bas_form_for_profile(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-    {
-        const struct RSCache_OpForm* form = cache->rev->seq.bas;
-        assert(form);
-        assert(form->record_size == sizeof(struct RSCache_Dat2ConfigBas));
-        return form;
-    }
-    return bas_form_for_codec(bas_legacy_profile_codec(cache));
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->seq.bas;
+    assert(form);
+    assert(form->record_size == sizeof(struct RSCache_Dat2ConfigBas));
+    return form;
 }
 
 int
 RSCache_Dat2ConfigBasCodecVersion(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-        return bas_codec_for_form(bas_form_for_profile(cache));
-    return bas_legacy_profile_codec(cache);
+    return bas_codec_for_form(bas_form_for_profile(cache));
 }
 
 static struct RSCache_Dat2ConfigBas*

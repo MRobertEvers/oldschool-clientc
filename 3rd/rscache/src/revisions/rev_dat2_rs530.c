@@ -1,7 +1,6 @@
 #include "revisions.h"
 
 #include "../datatypes/dat2_config_obj.h"
-#include "../datatypes/dat2_config_sequence.h"
 
 /*
  * RuneScape 2, rev 530 — the January 2009 source cache for the marked
@@ -31,10 +30,9 @@ RSCache_ProfileDat2Rs530(void)
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_530;
 
-    /* obj / npc / loc layouts are the revision table's slots (RSCACHE_REV_RS530),
-     * not codec pins. */
+    /* obj / npc / loc / seq layouts are the revision table's slots
+     * (RSCACHE_REV_RS530), not codec pins. */
     /* FRAME is deliberately derived: rev 530 is FRAME_V1, below threshold 610. */
     cache.rev = &RSCACHE_REV_RS530;
 

@@ -16,8 +16,8 @@
  * (src/revisions/slots/slots_seq.h), including for records it does not have
  * (a dat1 cache's dat2 sequence, OldSchool bas): those name the form the dat2
  * entry points always decoded such a profile with, so stating them changes no
- * call. A public entry point uses its legacy-profile bridge ONLY when
- * `cache->rev` is NULL.
+ * call. A public entry point reaches these through RSCache_ProfileRev: a
+ * profile without a table asserts there.
  */
 
 #include "seq_forms.h"

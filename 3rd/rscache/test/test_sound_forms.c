@@ -18,7 +18,7 @@
  * / `oracle_codec` instead, so the oracle can be put in every combination the
  * new slots can express (synth_v1 with synth_mix_v2 has no profile). The two
  * functions themselves are kept, renamed, and compared against every revision
- * table and the legacy-profile bridge.
+ * table.
  *
  * What is checked, with a fixed seed so a failure reproduces:
  *
@@ -37,11 +37,11 @@
  *             exact-size heap block so a sanitizer sees any over-read), random
  *             garbage and single-byte mutations: same success/failure, same
  *             fields when both succeed.
- *   slots     every revision table, and a sweep of hand-built profiles (rev
- *             NULL, the legacy-profile bridge), against the old Flags/Codec.
- *   cache     cache254.lostcity's real sounds.dat through the table path and
- *             the bridge: exact consumption, byte-identical re-encode, every
- *             effect's PCM identical to the oracle. Skipped when absent.
+ *   slots     every revision table, through its identity's profile, against
+ *             the old Flags/Codec for that identity.
+ *   cache     cache254.lostcity's real sounds.dat through the lc254 table:
+ *             exact consumption, byte-identical re-encode, every effect's PCM
+ *             identical to the oracle. Skipped when absent.
  *
  * Run it under -fsanitize=address,undefined too (see the commit message).
  */
@@ -2948,32 +2948,21 @@ t_check_slots_against_oracle(
 static void
 t_test_slots(void)
 {
-    static const int games[] = { RSCACHE_GAME_UNSET, RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-    static const int epochs[] = { RSCACHE_EPOCH_UNSET, RSCACHE_EPOCH_DAT1, RSCACHE_EPOCH_DAT2 };
-    static const int revisions[] = { RSCACHE_REVISION_UNKNOWN, 1, 225, 254, 288, 289, 290,
-                                     376, 377, 378, 530, 643, 727 };
-    int swept = 0;
-
     for( int i = 0; i < rscache_revs_count; i++ )
     {
         const struct RSCache_Rev* rev = rscache_revs[i];
-        struct RSCache profile = RSCache_ProfileZero();
+        struct RSCache profile =
+            RSCache_ProfileForIdentity(rev->game, rev->epoch, rev->revision, rev->quirks);
 
         RSCACHE_CHECK(rev->sound.synth != NULL);
         RSCACHE_CHECK(rev->sound.pack != NULL);
         RSCACHE_CHECK(rev->sound.mixer != NULL);
-        profile.game = rev->game;
-        profile.epoch = rev->epoch;
-        profile.revision = rev->revision;
-        profile.quirks = rev->quirks;
-        /* The table states exactly what the old derivation gave its profile. */
+        RSCACHE_CHECK(profile.rev == rev);
+        if( profile.rev != rev )
+            continue;
+        /* The table states exactly what the old derivation gave its identity. */
         t_check_slots_against_oracle(&profile, &rev->sound);
-        /* The bridge (rev NULL) gives the same forms as the table. */
-        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->synth == rev->sound.synth);
-        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->pack == rev->sound.pack);
-        RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile)->mixer == rev->sound.mixer);
-        /* With rev set, the table is what answers. */
-        profile.rev = rev;
+        /* The table is what answers. */
         RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile) == &rev->sound);
         printf(
             "   %-16s %s + %s + %s\n",
@@ -2982,25 +2971,6 @@ t_test_slots(void)
             rev->sound.pack->name,
             rev->sound.mixer->name);
     }
-
-    /* The bridge over hand-built profiles, incl. a group revision the old
-     * derivation would have consulted only with a known threshold (never). */
-    for( size_t g = 0; g < sizeof(games) / sizeof(games[0]); g++ )
-        for( size_t e = 0; e < sizeof(epochs) / sizeof(epochs[0]); e++ )
-            for( size_t r = 0; r < sizeof(revisions) / sizeof(revisions[0]); r++ )
-                for( int group = 0; group < 2; group++ )
-                {
-                    struct RSCache profile = RSCache_ProfileZero();
-                    profile.game = games[g];
-                    profile.epoch = epochs[e];
-                    profile.revision = revisions[r];
-                    if( group )
-                        RSCache_ProfileSetGroupRevision(&profile, RSCACHE_TYPE_SOUND, 400);
-                    t_check_slots_against_oracle(&profile, RSCache_SoundSlotsFor(&profile));
-                    swept++;
-                }
-    printf("   legacy-profile bridge: %d hand-built profiles agree with the old derivation\n",
-           swept);
 }
 
 /* --- the real cache ---------------------------------------------------------- */
@@ -3015,8 +2985,8 @@ t_test_cache254(void)
     int index;
     char* data;
     int size;
-    struct RSCache profiles[2];
-    const char* profile_names[2] = { "lc254 table", "hand-built 254 (bridge)" };
+    struct RSCache profiles[1];
+    const char* profile_names[1] = { "lc254 table" };
 
     snprintf(path, sizeof(path), "%s/%s", RSCACHE_TEST_REPO_ROOT, "cache254.lostcity");
     disk = RSCache_Dat1DiskNewFromDirectory(path);
@@ -3039,14 +3009,10 @@ t_test_cache254(void)
 
     profiles[0] = RSCache_ProfileDat1Lc254();
     RSCACHE_CHECK(profiles[0].rev == &RSCACHE_REV_LC254);
-    profiles[1] = RSCache_ProfileZero();
-    profiles[1].game = RSCACHE_GAME_RS2;
-    profiles[1].epoch = RSCACHE_EPOCH_DAT1;
-    profiles[1].revision = 254;
 
     oracle_flags = 0;
     oracle_codec = RSCACHE_CODEC_SOUND_WAVE;
-    for( int p = 0; p < 2; p++ )
+    for( int p = 0; p < (int)(sizeof(profiles) / sizeof(profiles[0])); p++ )
     {
         struct RSCache_SoundBank* old_bank = oracle_SoundBankNewDecode(NULL, data, size);
         struct RSCache_SoundBank* new_bank = RSCache_SoundBankNewDecode(&profiles[p], data, size);

@@ -146,8 +146,8 @@ loc_form_for_profile(const struct RSCache* cache)
   `RSCache_ProfileRev` asserts `cache->rev` (and that the profile's identity
   is the table's), and the area asserts its slot. Do not add a fallback that
   derives a layout from game / epoch / revision / pins for a NULL `rev` (the
-  "legacy-profile bridge" of the migration, now removed from obj, npc, loc and
-  model): an identity in use without a table gets a table instead.
+  "legacy-profile bridge" of the migration, now removed from every area): an
+  identity in use without a table gets a table instead.
 - Old codec ids (`RSCACHE_CODEC_...`) survive only where a caller outside the
   area uses them: a `k_<area>_codec_forms[]` table maps id <-> form, and
   `...CodecVersion(cache)` / `...EncodeCodec(def, codec, ...)` become thin

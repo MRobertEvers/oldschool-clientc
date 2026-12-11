@@ -239,13 +239,11 @@
  * opcode-stream driver (src/forms/parts/opstream.h). What stays here is the
  * public API, forwarding to the form the profile's revision names
  * (`cache->rev->seq.seq`), and the record's lifetime.
- *
- * The era thresholds live in the header as RSCACHE_SEQUENCE_ARCHIVE_REV_220 /
- * _226, beside the codec ids; only the legacy-profile bridge below reads them.
  */
 
-/* Codec id -> form. The codec ids are what profiles pin (`cache.codec[]`) and
- * what RSCache_Dat2ConfigSequenceCodecVersion still answers for its callers
+/* Codec id <-> form. The codec ids are what
+ * RSCache_Dat2ConfigSequenceCodecVersion still answers, and
+ * RSCache_Dat2ConfigSequenceEncodeCodec takes, for callers that reason in ids
  * (tools/cachepack, tests); nothing inside the library branches on them. */
 static const struct
 {
@@ -287,48 +285,14 @@ seq_codec_for_form(const struct RSCache_OpForm* form)
     return RSCACHE_CODEC_SEQUENCE_V3;
 }
 
-/*
- * LEGACY-PROFILE BRIDGE -- delete when a NULL `cache->rev` is refused.
- *
- * A profile built by hand (many callers do: RSCache_ProfileZero plus fields)
- * has no revision table, so its form is derived the way the pre-forms code
- * derived its codec: the OldSchool game revision (220, 226) or, failing that,
- * the sequence group's archive revision against RuneLite's
- * SequenceLoader.configureForRevision thresholds, then any `cache.codec[]` pin.
- * Newest layout when nothing identifies the cache: every dat2 cache the client
- * ships decodes as v3, and a modern archive revision (a unix timestamp) sits
- * far above both thresholds anyway.
- */
-static int
-seq_legacy_profile_codec(const struct RSCache* cache)
-{
-    assert(cache);
-    int derived = RSCACHE_CODEC_SEQUENCE_V3;
-
-    if( !RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_SEQUENCE, 220, RSCACHE_SEQUENCE_ARCHIVE_REV_220 + 1, true) )
-        derived = RSCACHE_CODEC_SEQUENCE_V1;
-    else if( !RSCache_RevisionAtLeastOsrs(
-                 cache, RSCACHE_TYPE_SEQUENCE, 226, RSCACHE_SEQUENCE_ARCHIVE_REV_226 + 1, true) )
-        derived = RSCACHE_CODEC_SEQUENCE_V2;
-
-    return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_SEQUENCE, derived);
-}
-
-/* The form a profile's sequences are laid out in: its revision's slot, or the
- * legacy bridge when the profile has no revision. */
+/* The form a profile's sequences are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 seq_form_for_profile(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-    {
-        const struct RSCache_OpForm* form = cache->rev->seq.seq;
-        assert(form);
-        assert(form->record_size == sizeof(struct RSCache_Dat2ConfigSequence));
-        return form;
-    }
-    return seq_form_for_codec(seq_legacy_profile_codec(cache));
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->seq.seq;
+    assert(form);
+    assert(form->record_size == sizeof(struct RSCache_Dat2ConfigSequence));
+    return form;
 }
 
 int
@@ -336,12 +300,9 @@ RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache)
 {
     assert(cache);
     /* dat1 has no dat2 sequence codec (its one layout, seq_jag_v1, has no id):
-     * the answer used to be V3, a layout a dat1 cache never contains. Every
-     * caller asks about a dat2 profile or a hand-built one (epoch unset). */
+     * the answer used to be V3, a layout a dat1 cache never contains. */
     assert(cache->epoch != RSCACHE_EPOCH_DAT1);
-    if( cache->rev )
-        return seq_codec_for_form(seq_form_for_profile(cache));
-    return seq_legacy_profile_codec(cache);
+    return seq_codec_for_form(seq_form_for_profile(cache));
 }
 
 uint32_t

@@ -1,7 +1,5 @@
 #include "revisions.h"
 
-#include "datatypes/dat2_config_sequence.h"
-
 /*
  * OSRS revision 184, Kronos client flavour (`cache.kronos`).
  *
@@ -28,8 +26,6 @@ RSCache_ProfileDat2Osrs184Kronos(void)
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.revision = 184;
     cache.quirks = RSCACHE_QUIRK_KRONOS;
-
-    cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_V1;
 
     cache.rev = &RSCACHE_REV_OSRS184_KRONOS;
 

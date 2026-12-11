@@ -1059,27 +1059,21 @@ test_codec_version_dat1(void)
     RSCACHE_CHECK(RSCache_ProfileByName("osrs239", &osrs239));
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&osrs239), RSCACHE_CODEC_SEQUENCE_V3);
 
-    for( int bare = 0; bare < 2; bare++ )
+    fflush(stdout);
+    pid_t pid = fork();
+    assert(pid >= 0);
+    if( pid == 0 )
     {
-        fflush(stdout);
-        pid_t pid = fork();
-        assert(pid >= 0);
-        if( pid == 0 )
-        {
-            /* The child must abort; its assertion message is expected. */
-            FILE* null = fopen("/dev/null", "w");
-            if( null )
-                dup2(fileno(null), 2);
-            struct RSCache profile = lc254;
-            if( bare )
-                profile.rev = NULL;
-            (void)RSCache_Dat2ConfigSequenceCodecVersion(&profile);
-            _exit(0);
-        }
-        int status = 0;
-        waitpid(pid, &status, 0);
-        RSCACHE_CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
+        /* The child must abort; its assertion message is expected. */
+        FILE* null = fopen("/dev/null", "w");
+        if( null )
+            dup2(fileno(null), 2);
+        (void)RSCache_Dat2ConfigSequenceCodecVersion(&lc254);
+        _exit(0);
     }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    RSCACHE_CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
 }
 
 int
