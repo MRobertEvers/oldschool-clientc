@@ -21158,6 +21158,8 @@ ToriRSServer_WorldSelftest(void)
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "quest_cooksassistant");
                 int latest =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_latest_quest_journal");
+                int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
+                int cook_before;
                 static struct ToriRSServerCapture arm;
                 static struct ToriRSServerCapture capture;
                 int mask = -1;
@@ -21228,6 +21230,12 @@ ToriRSServer_WorldSelftest(void)
 
                 if( latest > 0 )
                     ToriRSServer_VarpPut(player, latest, -1);
+                /* Started, so the trigger opens the journal itself: a quest
+                 * not started opens its overview instead (RSProx index 4375
+                 * [12]; quest_journal.rs2 ~quest_journal_open_by_id). */
+                cook_before = cookquest > 0 ? ToriRSServer_Varp(player, cookquest) : 0;
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, 1);
 
                 ToriRSServer_CaptureBegin(srv, &capture);
                 selftest_handle(player, PKTOUT_NAME_IF_BUTTON1, button, sizeof(button));
@@ -21264,10 +21272,12 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(group == journal,
                                    "View-journal should mount questjournal (%d), got %d",
                                    journal, group);
-                    SELFTEST_CHECK(type == 0,
-                                   "questjournal should mount as a modal (type 0), got %d",
+                    SELFTEST_CHECK(type == 1,
+                                   "questjournal should mount as an overlay (type 1), got %d",
                                    type);
                 }
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, cook_before);
             }
 
             ToriRSServer_ScriptsFree(srv);
@@ -21357,8 +21367,13 @@ ToriRSServer_WorldSelftest(void)
         {
             int list = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questlist:list");
             int journal = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "questjournal");
+            /* The journal is an overlay in the floater, not a main modal:
+             * every recorded mount (1,718, rev 231..243; RSProx index 4685
+             * [310]) is `floater (161:18) type=overlay`
+             * (interface_questjournal/scripts/quest_journal.rs2
+             * ~quest_journal_mount). */
             int slot = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
-                                              "toplevel_osrs_stretch:mainmodal");
+                                              "toplevel_osrs_stretch:floater");
             int qj1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:qj1");
             int title = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:title");
             int journal_switch =
@@ -21483,9 +21498,9 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(group == journal,
                                "should mount questjournal (%d), got %d", journal, group);
                 SELFTEST_CHECK(target == slot,
-                               "should mount into toplevel mainmodal (%d), got %d", slot, target);
-                SELFTEST_CHECK(type == 0, "questjournal should mount as a modal (type 0), got %d",
-                               type);
+                               "should mount into the toplevel floater (%d), got %d", slot, target);
+                SELFTEST_CHECK(type == 1,
+                               "questjournal should mount as an overlay (type 1), got %d", type);
             }
 
             if( run_at >= 0 )
@@ -21505,8 +21520,10 @@ ToriRSServer_WorldSelftest(void)
                 {
                     SELFTEST_CHECK(script_id == 2523,
                                    "layout clientscript should be 2523, got %d", script_id);
-                    SELFTEST_CHECK(argv[0] == 1,
-                                   "2523's first arg resets scroll (1), got %d", argv[0]);
+                    /* False in 577 of 578 recorded opens (quest_journal.rs2
+                     * ~quest_journal's mount note). */
+                    SELFTEST_CHECK(argv[0] == 0,
+                                   "2523's first arg is 0 as Jagex sends it, got %d", argv[0]);
                     if( qj_lines > 0 )
                     {
                         SELFTEST_CHECK(argv[1] == ToriRSServer_Varp(player, qj_lines),
