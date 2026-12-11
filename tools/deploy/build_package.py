@@ -228,33 +228,44 @@ def stage_world_content(stage: Path) -> None:
     log(f"content ({WORLD} world): {total / 1e6:.0f} MB")
 
 
+# The committed layout a world's pair is built from. osrs243 itself is the
+# pure revision (pack/osrs243: the 243 cache and nothing else); the live world's
+# clients see the records and assets only the tree has, so the package builds
+# the tree-client layout, pack/osrs243_tree (make torirsserver-servcache-tree),
+# until a lane carries them (docs/PACK_REVCONFIG.md, "The pure client").
+LIVE_LAYOUTS = {"osrs243": "osrs243_tree"}
+
+
+def layout_name() -> str:
+    return WORLD if revision_world() else LIVE_LAYOUTS.get(WORLD, WORLD)
+
+
 def revconfig_path() -> Path:
-    return CONTENT / "pack" / WORLD / f"pack_revconfig_{WORLD}.ini"
+    name = layout_name()
+    return CONTENT / "pack" / name / f"pack_revconfig_{name}.ini"
 
 
 def server_revconfig_staged() -> str:
-    """The server revconfig pack_revconfig_init.py writes beside the pack
-    revconfig, as the staged server opens it (relative to the package root,
-    inside the staged content): its pack_revconfig is relative to it, so it
-    names the staged pack revconfig."""
-    return f"content/osrs-content/pack/{WORLD}/server_revconfig_{WORLD}.ini"
+    """The server revconfig beside the committed pack revconfig, as the staged
+    server opens it (relative to the package root, inside the staged content):
+    its pack_revconfig is relative to it, so it names the staged pack
+    revconfig."""
+    name = layout_name()
+    return f"content/osrs-content/pack/{name}/server_revconfig_{name}.ini"
 
 
 def generate_revconfig() -> Path:
-    """tools/pack_revconfig_init.py for the package's composition: no --lane
-    (the default=on lanes, as sscompile's), the scripts the default pack
-    compiled, the world's cache as the base."""
+    """The committed pack revconfig the package builds (a build never writes
+    one: `make -C src pack-revconfig-<name>` does, and check-pack-revconfigs
+    says when the committed files are stale)."""
     scripts_pack = SCRIPT_PACK / "scripts.pack"
     if not scripts_pack.is_file():
         die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
             "(run without --skip-scripts)")
-    subprocess.run([sys.executable, str(REPO / "tools" / "pack_revconfig_init.py"),
-                    "--content", str(CONTENT), "--name", WORLD,
-                    "--base", str(REPO / f"cache.{WORLD}"),
-                    "--scripts", str(SCRIPT_PACK), "--force"], cwd=REPO, check=True)
     path = revconfig_path()
     if not path.is_file():
-        die(f"--server-cache: pack_revconfig_init wrote no {path}")
+        die(f"--server-cache: {path} is not in the content tree (make -C src "
+            f"pack-revconfig-{layout_name()}, then commit it)")
     return path
 
 
@@ -268,8 +279,9 @@ def build_server_cache(stage: Path, torirspack: Path, revconfig: Path) -> None:
     state_dir = REPO / "build" / "servcache"
     state_dir.mkdir(parents=True, exist_ok=True)
     log(f"torirspack build {revconfig.relative_to(CONTENT)} -> {client.name}, {server.name}")
-    subprocess.run([str(torirspack), "build", str(revconfig), "--client-out", str(client),
-                    "--server-out", str(server), "--state", str(state_dir / f"{WORLD}.state")],
+    subprocess.run([str(torirspack), "build", str(revconfig), "--base", str(REPO / f"cache.{WORLD}"),
+                    "--client-out", str(client), "--server-out", str(server),
+                    "--state", str(state_dir / f"{WORLD}.state")],
                    cwd=REPO, check=True)
     # The check the server makes at boot, here, so a pair it would refuse
     # fails the package and not the deployment's first start.
@@ -423,6 +435,19 @@ def stage_content(stage: Path) -> None:
             return False
         return rel.suffix == ".jm2" or rel.name == "multiway.csv"
     total += copy_tree(CONTENT / "maps", out / "maps", keep_maps)
+
+    # The tree's own two files at its root: meta.ini (the revision the server
+    # pack's client records were encoded under, ToriRSServer_PackProfile) and
+    # content.ini (the content register). The server reads both, and the
+    # pack's stamp lists them as inputs: without them the boot says
+    # "removed meta.ini / content.ini" and calls the pack stale.
+    for name in ("meta.ini", "content.ini"):
+        src = CONTENT / name
+        if not src.is_file():
+            die(f"content file missing: {src}")
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out / name)
+        total += src.stat().st_size
 
     # port/renames.compack: the names a cache upgrade changed, which a save's
     # load follows before it calls a name unknown (docs/PACK_REVCONFIG.md,

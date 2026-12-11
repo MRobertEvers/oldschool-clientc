@@ -332,11 +332,13 @@ Editor_SceneVarValid(const char* var)
     assert(var);
     if( !word_valid(var, EDITOR_SCENE_VAR_MAX) || strchr(var, '=') )
         return 0;
+    if( (strncmp(var, "varp_", 5) == 0 && var[5]) || (strncmp(var, "varbit_", 7) == 0 && var[7]) )
+        return 1;
     if( strncmp(var, "varp", 4) != 0 && strncmp(var, "varb", 4) != 0 )
         return 0;
     for( at = var + 4; *at >= '0' && *at <= '9'; at++ )
         digits++;
-    return digits > 0 && (*at == '\0' || *at == '_');
+    return digits > 0 && *at == '\0';
 }
 
 /** A lane: torirs_maped_lanes.h's names, or "main". */

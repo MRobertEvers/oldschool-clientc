@@ -2232,6 +2232,17 @@ cat_classify_configs(
     const char* dot;
     int kind;
     (void)rel_dir;
+    /* `configs/treeedits.<type>` (tools/pack_pure_split.py): the tree's own
+     * values for the cache's records, an overlay directly above the export. */
+    if( strncmp(name, "treeedits.", 10) == 0 )
+    {
+        kind = cat_config_kind(name + 10, strlen(name + 10));
+        if( kind < 0 || strchr(name + 10, '.') )
+            return 0;
+        *out_type = CAT_SRC_OVERLAY;
+        *out_kind = kind;
+        return 1;
+    }
     if( strncmp(name, "all.", 4) != 0 )
         return 0;
     dot = strchr(type, '.');
@@ -6311,11 +6322,13 @@ cat_merge_rank(const struct cat_source* src)
         return 0;
     case CAT_SRC_NPC_STATS:
     case CAT_SRC_NPC_COMBAT:
-        return 1;
+        return 2;
     case CAT_SRC_OVERLAY:
         base = strrchr(src->path, '/');
         base = base ? base + 1 : src->path;
-        return strstr(src->path, "ported/") || strstr(base, ".generated.") ? 1 : 2;
+        if( strncmp(base, "treeedits.", 10) == 0 )
+            return 1;
+        return strstr(src->path, "ported/") || strstr(base, ".generated.") ? 2 : 3;
     default:
         return -1;
     }
@@ -6401,10 +6414,11 @@ ToriRSMapEdCatalog_HandleRecord(
     rec = &catalog->records[record];
     /* The contributions in the pack's MERGE order, so the field a record
      * view shows is the one the server reads: cachepack's ranks
-     * (cp_merge.c cp_merge_rank_for) -- configs/all.<type> 0, a
-     * `.generated.` overlay 1, an authored overlay 2 -- then path order
-     * within a rank (the walk is sorted); later contributions win in
-     * cat_rec_put. Index files and stats sources come first (rank -1 / 1). */
+     * (cp_merge.c cp_merge_rank_for) -- configs/all.<type> 0,
+     * configs/treeedits.<type> 1, a `.generated.` overlay 2, an authored
+     * overlay 3 -- then path order within a rank (the walk is sorted); later
+     * contributions win in cat_rec_put. Index files and stats sources come
+     * first (rank -1 / 2). */
     {
         int32_t order[256];
         int order_count = 0;

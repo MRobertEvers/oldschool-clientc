@@ -238,7 +238,12 @@ find_or_add(struct CP_MergeSet* set, const char* debugname, int rank)
     rec = &set->records[set->count++];
     memset(rec, 0, sizeof(*rec));
     rec->debugname = strdup(debugname);
-    rec->origin_rank = rank;
+    /* Provenance, not precedence: what `configs/treeedits.<type>` states was
+     * the export's (configs/all.<type>) until tools/pack_pure_split.py moved
+     * it, so a block it declares is a rank-0 record to every reader of
+     * `origin_rank` and `overlaid`, as before the split; its lines still merge
+     * at CP_MERGE_RANK_TREEEDITS. */
+    rec->origin_rank = rank == CP_MERGE_RANK_TREEEDITS ? 0 : rank;
     /* After the append, so the stored index is the record's final position. */
     if( !merge_index_insert(set, hash, set->count - 1) )
         return NULL;
@@ -398,6 +403,33 @@ drop_lower_markers(
     return 1;
 }
 
+/** Remove `rank`'s own marker lines of `key`'s field; 1 if any went. */
+static int
+drop_same_rank_markers(
+    const struct CP_MergeSet* set,
+    struct CP_MergedRecord* rec,
+    const char* key,
+    int rank)
+{
+    int w = 0;
+    int dropped = 0;
+
+    for( int i = 0; i < rec->count; i++ )
+    {
+        if( rec->lines[i].rank == rank && same_field(set, rec->lines[i].key, key) &&
+            value_is_marker(rec->lines[i].value) )
+        {
+            free(rec->lines[i].key);
+            free(rec->lines[i].value);
+            dropped = 1;
+            continue;
+        }
+        rec->lines[w++] = rec->lines[i];
+    }
+    rec->count = w;
+    return dropped;
+}
+
 /*
  * A dbrow's `data=<column>,<value>...` lines are a map keyed by column, and a
  * column may hold several tuples (one line each). A higher layer stating a
@@ -441,6 +473,44 @@ drop_lower_column(
     rec->count = w;
 }
 
+/* The edits files a pack revconfig names (`[sources] edits`), or `set` 0 for
+ * a build with no layout. Compared as written by the walk. */
+static struct
+{
+    int set;
+    int count;
+    char paths[CP_MERGE_EDITS_MAX][1024];
+} g_edits;
+
+void
+cp_merge_edits_set(
+    const char* const* paths,
+    int count)
+{
+    assert(count <= CP_MERGE_EDITS_MAX);
+    memset(&g_edits, 0, sizeof(g_edits));
+    if( count < 0 )
+        return;
+    g_edits.set = 1;
+    for( int i = 0; i < count; i++ )
+    {
+        assert(strlen(paths[i]) < sizeof(g_edits.paths[0]));
+        snprintf(g_edits.paths[g_edits.count++], sizeof(g_edits.paths[0]), "%s", paths[i]);
+    }
+}
+
+int
+cp_merge_edits_named(const char* path)
+{
+    assert(path);
+    for( int i = 0; i < g_edits.count; i++ )
+    {
+        if( strcmp(g_edits.paths[i], path) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 int
 cp_merge_rank_for(int index, const char* path)
 {
@@ -451,11 +521,22 @@ cp_merge_rank_for(int index, const char* path)
     assert(path);
     base = strrchr(path, '/');
     base = base ? base + 1 : path;
+    /* `configs/treeedits.<type>`: what the tree states differently from the
+     * cache's export, moved out of `configs/all.<type>` (tools/pack_pure_split.py)
+     * so that file is the pure unpack. It merges directly above the export and
+     * below every other layer, where those lines were. Under a pack revconfig
+     * only a file its `[sources] edits` names is one (cp_rev_open refuses a
+     * walked one it does not name); a build with no layout (`pack --src`)
+     * knows it by its name. */
+    if( g_edits.set ? cp_merge_edits_named(path)
+                    : strncmp(base, CP_MERGE_TREEEDITS_PREFIX,
+                              strlen(CP_MERGE_TREEEDITS_PREFIX)) == 0 )
+        return CP_MERGE_RANK_TREEEDITS;
     /* A lane's own configs (`ported/<lane>/configs`, walked only for an included
      * lane) define its records, and the authored layer may still overlay them. */
     if( strstr(path, "/ported/") )
-        return 1;
-    return strstr(base, ".generated.") ? 1 : 2;
+        return 2;
+    return strstr(base, ".generated.") ? 2 : 3;
 }
 
 int
@@ -508,6 +589,13 @@ cp_merge_add(
 
             if( (listy || key_is_map(key) || indexed_family(set, key) || list) &&
                 drop_lower_markers(set, rec, key, value, rank) )
+                at = slot_for(rec, key, value);
+            /* The tree-edits layer replaces a list or map the cache states with
+             * its own by stating the marker, then the entries: the marker cleared
+             * the cache's lines, and the first entry takes the marker's place. */
+            if( rank == CP_MERGE_RANK_TREEEDITS && !value_is_marker(value) &&
+                (listy || key_is_map(key) || indexed_family(set, key) || list) &&
+                drop_same_rank_markers(set, rec, key, rank) )
                 at = slot_for(rec, key, value);
             if( key_is_tuple_map(key) && !value_is_marker(value) )
             {
@@ -637,7 +725,7 @@ cp_merge_add(
                 contributed = 1;
             }
         }
-        if( contributed && rank > 0 && !rec->overlaid )
+        if( contributed && rank > CP_MERGE_RANK_TREEEDITS && !rec->overlaid )
         {
             rec->overlaid = 1;
             set->overlaid_count++;

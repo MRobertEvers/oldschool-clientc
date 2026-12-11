@@ -262,7 +262,7 @@ op_add(
     }
 
     const char* held =
-        ((int)id < edit->pack.capacity) ? edit->pack.names[(int)id] : NULL;
+        lc_pack_name(&edit->pack, (int)id);
     if( held && strcmp(held, name) == 0 )
     {
         change(log, "  = %s %ld=%s (already listed)", edit->pack.type, id, name);
@@ -314,14 +314,14 @@ op_remove(
     long parsed = strtol(arg, &end, 10);
     int id = (end != arg && *end == '\0' && parsed >= 0) ? (int)parsed
                                                          : lc_pack_find(&edit->pack, arg);
-    if( id < 0 || id >= edit->pack.capacity || !edit->pack.names[id] )
+    if( !lc_pack_name(&edit->pack, id) )
     {
         change(log, "  ! %s '%s': not listed", edit->pack.type, arg);
         log->failures++;
         return;
     }
     char name[256];
-    snprintf(name, sizeof(name), "%s", edit->pack.names[id]);
+    snprintf(name, sizeof(name), "%s", lc_pack_name(&edit->pack, id));
     lc_pack_remove(&edit->pack, id);
     edit->dirty = 1;
     change(log, "  - %s %d=%s", edit->pack.type, id, name);
@@ -438,14 +438,14 @@ check_pack(
                 break;
             }
         }
-        if( (int)id < seen.capacity && seen.names[id] )
+        if( lc_pack_name(&seen, (int)id) )
         {
             printf(
                 "  %s:%d  id %ld listed twice ('%s' then '%s')\n",
                 type,
                 line_no,
                 id,
-                seen.names[id],
+                lc_pack_name(&seen, (int)id),
                 name);
             problems++;
         }
@@ -726,13 +726,11 @@ main(int argc, char** argv)
             return 1;
         const char* filter = positional_count > 3 ? positional[3] : NULL;
         int shown = 0;
-        for( int id = 0; id < edit.pack.capacity; id++ )
+        LC_PACK_FOR_EACH(&edit.pack, id)
         {
-            if( !edit.pack.names[id] )
+            if( filter && !strstr(lc_pack_name(&edit.pack, id), filter) )
                 continue;
-            if( filter && !strstr(edit.pack.names[id], filter) )
-                continue;
-            printf("%d=%s\n", id, edit.pack.names[id]);
+            printf("%d=%s\n", id, lc_pack_name(&edit.pack, id));
             shown++;
         }
         printf("\n%s: %d shown, max %d\n", edit.pack.type, shown, edit.pack.max);

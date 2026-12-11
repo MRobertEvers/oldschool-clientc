@@ -274,8 +274,7 @@ texture_write(
         const char* name = NULL;
         char fallback[32];
 
-        if( file_id >= 0 && file_id < members.capacity && members.names )
-            name = members.names[file_id];
+        name = lc_pack_name(&members, file_id);
         if( !name )
         {
             snprintf(fallback, sizeof(fallback), "mat_%d", file_id);
@@ -804,8 +803,7 @@ interface_write(
         const char* name = NULL;
         char fallback[256];
 
-        if( file_id >= 0 && file_id < members.capacity && members.names )
-            name = members.names[file_id];
+        name = lc_pack_name(&members, file_id);
         if( !name )
         {
             /*
@@ -1735,8 +1733,7 @@ map_write(
                 listed++;
                 continue;
             }
-            if( id >= 0 && id < extras.capacity && extras.names )
-                member = extras.names[id];
+            member = lc_pack_name(&extras, id);
             if( !member )
             {
                 snprintf(fallback, sizeof(fallback), "%s/%d.bin", stem_name, id);
@@ -2117,7 +2114,7 @@ map_read(
              */
             struct RSCache_FileList list;
             memset(&list, 0, sizeof(list));
-            int capacity = 2 + (extras.max > 0 ? extras.max : 0);
+            int capacity = 2 + extras.count;
             list.files = calloc((size_t)capacity, sizeof(char*));
             list.file_sizes = calloc((size_t)capacity, sizeof(int));
             int* ids = calloc((size_t)capacity, sizeof(int));
@@ -2131,9 +2128,9 @@ map_read(
                 ids[1] = CP_MAP_LOCS_FILE;
                 list.file_count = 2;
 
-                for( int extra = 0; extra < extras.max; extra++ )
+                LC_PACK_FOR_EACH(&extras, extra)
                 {
-                    const char* member = extras.names ? extras.names[extra] : NULL;
+                    const char* member = lc_pack_name(&extras, extra);
                     uint8_t* bytes = NULL;
                     int bytes_size = 0;
 
@@ -2288,7 +2285,7 @@ cs2_compile_from_tree(
     const struct CP_Asset* asset = cp_asset(CP_ASSET_SCRIPT);
     const struct LC_Pack* pack = &state->ctx->names.asset_packs[CP_ASSET_SCRIPT];
     const char* file =
-        script_id < pack->max && pack->names ? pack->names[script_id] : NULL;
+        lc_pack_name(pack, script_id);
 
     assert(asset);
     assert(asset->codec);
@@ -2384,7 +2381,7 @@ cs2_load_script_params(void* user, int script_id, enum RSCache_CS2_Type* out, in
         assert(params);
         params->count = -1;
         const struct LC_Pack* pack = &state->ctx->names.asset_packs[CP_ASSET_SCRIPT];
-        const char* file = script_id < pack->max && pack->names ? pack->names[script_id] : NULL;
+        const char* file = lc_pack_name(pack, script_id);
         if( file )
         {
             char path[1700];
@@ -2487,9 +2484,9 @@ cs2_seed_pack_names(
     enum RSCache_CS2_NameTable table,
     const struct LC_Pack* pack)
 {
-    for( int id = 0; id < pack->max; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        const char* name = pack->names ? pack->names[id] : NULL;
+        const char* name = lc_pack_name(pack, id);
         if( !name )
             continue;
         const char* hashname = lc_pack_hashname(pack, id);
@@ -2534,9 +2531,9 @@ cs2_seed_var_names(
     enum RSCache_CS2_NameTable table,
     const struct LC_Pack* pack)
 {
-    for( int id = 0; id < pack->max; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        const char* name = pack->names ? pack->names[id] : NULL;
+        const char* name = lc_pack_name(pack, id);
         if( name && cs2_is_identifier(name) && !cs2_is_var_filler(name) )
             RSCache_CS2_NamesSet(&state->names, table, id, name);
     }
@@ -2574,18 +2571,18 @@ cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
                                     strcmp(line, "type=long") == 0) )
             {
                 struct RSCache_CS2_IntMap* set = line[5] == 's' ? &strings : &longs;
-                for( int id = 0; id < pack->max; id++ )
+                LC_PACK_FOR_EACH(pack, id)
                 {
-                    if( pack->names && pack->names[id] && strcmp(pack->names[id], current) == 0 )
+                    if( lc_pack_name(pack, id) && strcmp(lc_pack_name(pack, id), current) == 0 )
                         RSCache_CS2_IntMapPut(set, id, (void*)1);
                 }
             }
         }
         fclose(file);
     }
-    for( int id = 0; id < pack->max; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        const char* name = pack->names ? pack->names[id] : NULL;
+        const char* name = lc_pack_name(pack, id);
         if( !name || !cs2_is_identifier(name) || cs2_is_var_filler(name) )
             continue;
         enum RSCache_CS2_NameTable table = RSCACHE_CS2_NAMES_VARCINT;
@@ -2768,9 +2765,9 @@ cs2_seed_script_names(struct cp_cs2_state* state)
     const struct LC_Pack* pack = &state->ctx->names.asset_packs[CP_ASSET_SCRIPT];
 
     assert(asset && asset->codec);
-    for( int id = 0; id < pack->max; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        const char* file = pack->names ? pack->names[id] : NULL;
+        const char* file = lc_pack_name(pack, id);
         if( !file )
             continue;
 
@@ -3181,7 +3178,7 @@ static int
 cs2_tree_has_bytecode(struct CP_Ctx* ctx, int script_id)
 {
     const struct LC_Pack* pack = &ctx->names.asset_packs[CP_ASSET_SCRIPT];
-    const char* file = script_id < pack->max && pack->names ? pack->names[script_id] : NULL;
+    const char* file = lc_pack_name(pack, script_id);
     if( !file )
         return 0;
     char path[1700];
@@ -4740,8 +4737,7 @@ worldmap_write(
         const char* name = NULL;
         char fallback[64];
 
-        if( file_id >= 0 && file_id < members.capacity && members.names )
-            name = members.names[file_id];
+        name = lc_pack_name(&members, file_id);
         if( !name )
         {
             /* The map's own name, which only the details archive states — so the
@@ -5668,14 +5664,16 @@ geo_read(
     cp_member_pack_load(&members, path_stem, "filepack", "worldmapgeo");
 
     memset(&list, 0, sizeof(list));
-    capacity = members.max > 0 ? members.max + 1 : 1;
+    capacity = members.count + 1;
     list.files = (char**)calloc((size_t)capacity, sizeof(char*));
     list.file_sizes = (int*)calloc((size_t)capacity, sizeof(int));
     ids = (int*)calloc((size_t)capacity, sizeof(int));
     if( !list.files || !list.file_sizes || !ids )
         goto done;
 
-    for( int id = 0; id < capacity; id++ )
+    /* Listed members in order; with no filepack, the one pass for the `.wmg`. */
+    for( int id = members.max > 0 ? lc_pack_next(&members, -1) : 0; id >= 0;
+         id = members.max > 0 ? lc_pack_next(&members, id) : -1 )
     {
         const char* member = NULL;
         char member_path[1900];
@@ -5688,9 +5686,9 @@ geo_read(
 
         if( members.max > 0 )
         {
-            if( id >= members.capacity || !members.names || !members.names[id] )
+            if( !lc_pack_name(&members, id) )
                 continue;
-            member = members.names[id];
+            member = lc_pack_name(&members, id);
         }
         else
         {
@@ -5754,8 +5752,8 @@ geo_read(
             struct LC_Pack single_member;
 
             cp_member_pack_load(&single_member, path_stem, "memberpack", "record");
-            for( int m = 0; m < single_member.max; m++ )
-                if( single_member.names && single_member.names[m] )
+            LC_PACK_FOR_EACH(&single_member, m)
+                if( lc_pack_name(&single_member, m) )
                 {
                     ids[0] = m;
                     break;
@@ -7013,7 +7011,7 @@ defaults_read(
     }
 
     memset(&list, 0, sizeof(list));
-    capacity = members.max + 1;
+    capacity = members.count + 1;
     list.files = (char**)calloc((size_t)capacity, sizeof(char*));
     list.file_sizes = (int*)calloc((size_t)capacity, sizeof(int));
     ids = (int*)calloc((size_t)capacity, sizeof(int));
@@ -7021,16 +7019,16 @@ defaults_read(
     assert(list.file_sizes);
     assert(ids);
 
-    for( int id = 0; id < capacity; id++ )
+    LC_PACK_FOR_EACH(&members, id)
     {
         char member_path[1900];
         struct RSCache_Dat2DefaultsColours col;
         uint8_t* bytes;
         uint32_t bound, written;
 
-        if( id >= members.capacity || !members.names || !members.names[id] )
+        if( !lc_pack_name(&members, id) )
             continue;
-        snprintf(member_path, sizeof(member_path), "%s/%s", root_dir, members.names[id]);
+        snprintf(member_path, sizeof(member_path), "%s/%s", root_dir, lc_pack_name(&members, id));
         if( !defaults_parse_colours(member_path, &col) )
             goto done;
 

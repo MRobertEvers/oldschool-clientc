@@ -40,6 +40,7 @@
 #include "builder_model.h"
 #include "editor/editor_cmd.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 /** The tree's longest table is 257 slots (an 8-bit varbit plus the default). */
@@ -167,13 +168,47 @@ struct Builder_PreviewVar
     int value;
 };
 
-/** The id a tree-spelled var name carries ("varbit_golem_a" -> 346,
- *  kind VARBIT), or 0 when the name is not prefixed. */
+/**
+ * Where a var's id comes from. A name carries no id (docs/PACK_REVCONFIG.md,
+ * "Names, not ids, on disk"), so the caller supplies its tables: `id` answers
+ * a full name (`varbit_golem_a`) with its id or -1, `name` writes an id's full
+ * name into `out` and returns 1, or 0 when it has none. In the editor both
+ * ask the catalog (Builder_EditorVarNames in builder_panels.h).
+ */
+struct Builder_VarNames
+{
+    int (*id)(void* user, int kind, const char* name);
+    int (*name)(void* user, int kind, int id, char* out, size_t out_size);
+    void* user;
+};
+
+/**
+ * A var's kind and id: kind from its spelling (`varp_...` VARP, `varbit_...`
+ * VARBIT), id from `names`. Also reads a bare `varp<digits>` / `varb<digits>`,
+ * the form a scene line written before names held, as that id. 0 when the
+ * name is neither, or `names` does not know it (Builder_VarNamesNone: no
+ * tables, so only the numeric form reads).
+ */
 int
 Builder_VarNameId(
+    const struct Builder_VarNames* names,
     const char* name,
     int* out_kind,
     int* out_id);
+
+/** Tables that know no var: the caller's statement that it has none. */
+void
+Builder_VarNamesNone(struct Builder_VarNames* out);
+
+/** How a scene line spells var (kind, id): its full name from `names`, or
+ *  `varp<id>` / `varb<id>` when nothing names it. 0 when it does not fit. */
+int
+Builder_VarIdName(
+    const struct Builder_VarNames* names,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size);
 
 /** Encode into STATE_VAR_PREVIEW values; returns the value count. */
 int

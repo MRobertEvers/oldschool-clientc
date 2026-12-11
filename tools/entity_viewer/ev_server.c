@@ -1094,9 +1094,9 @@ handle_seq_anim(int fd, int seq_id)
 static const char*
 pack_name(const struct LC_Pack* pack, int id)
 {
-    if( !g_have_names || id < 0 || id > pack->max || !pack->names )
+    if( !g_have_names )
         return NULL;
-    return pack->names[id];
+    return lc_pack_name(pack, id);
 }
 
 /** `?wear=22325,1163&gender=0` -> the built player model. */
@@ -1164,9 +1164,9 @@ content_model_path(int model_id, char* out, size_t cap)
     const char* rel;
     struct stat st;
 
-    if( !g_content_dir || model_id < 0 || model_id > g_model_paths.max || !g_model_paths.names )
+    if( !g_content_dir )
         return 0;
-    rel = g_model_paths.names[model_id];
+    rel = lc_pack_name(&g_model_paths, model_id);
     if( !rel )
         return 0;
     snprintf(out, cap, "%s/models/%s.model", g_content_dir, rel);
