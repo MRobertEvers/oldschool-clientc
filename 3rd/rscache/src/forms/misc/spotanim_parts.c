@@ -393,9 +393,8 @@ spotanim_colour_list_put(
     const int* from_slots,
     const int* to_slots)
 {
-    /* The lists hold `count` pairs; a count past 255 does not fit the u8
+    /* The lists hold `count` pairs; a count outside u8 does not fit the
      * prefix and the fits probe refuses the record (opstream.h, Encode). */
-    assert(count >= 0);
     if( count > 0 )
     {
         assert(from_slots);

@@ -28,6 +28,9 @@
  *   C4  component_rs2_v1 had no encoder (RSCache_Dat2ComponentEncodeIf3
  *       returned 0 for the RS2 layout): it now writes the RS2 IF3 shape back
  *       byte for byte, and refuses what that shape cannot carry.
+ *   D3  The idk and spotanim list puts asserted on a count outside u8
+ *       instead of letting the fits probe refuse the record: a hand-built
+ *       record with 300 pairs aborted the encoder; it is now refused (0).
  *   F1  overlay_rs2_v1 and underlay_rs2_v1 had no encoder, and their
  *       payload-free flags (overlay 8/10/12, underlay 4/5) were consumed and
  *       not stored: both now write every code back in the width it came in,
@@ -657,6 +660,52 @@ test_c4_component_rs2_encoder(void)
     }
 }
 
+static void
+test_d3_list_counts_refused(void)
+{
+    RSCACHE_TEST_GROUP("D3: an idk or spotanim list count past u8 is refused, not asserted on");
+    enum { N = 300 };
+    int* from = calloc(N, sizeof(int));
+    int* to = calloc(N, sizeof(int));
+    assert(from);
+    assert(to);
+    uint8_t* out = malloc(8192);
+    assert(out);
+
+    struct RSCache_Dat2ConfigIdk idk;
+    memset(&idk, 0, sizeof(idk));
+    idk.recolors_from = from;
+    idk.recolors_to = to;
+    idk.recolor_count = N;
+    RSCache_PresenceSet(&idk.present, RSCACHE_IDK_FIELD_RECOLOURS);
+    assert(RSCache_Dat2ConfigIdkEncodeBound(&idk) <= 8192);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigIdkEncode(&idk, out, 8192), 0u);
+    idk.recolor_count = 255; /* the most a u8 carries */
+    RSCACHE_CHECK(RSCache_Dat2ConfigIdkEncode(&idk, out, 8192) > 0);
+
+    memset(&idk, 0, sizeof(idk));
+    idk.model_ids = from;
+    idk.model_ids_count = N;
+    RSCache_PresenceSet(&idk.present, RSCACHE_IDK_FIELD_MODELS);
+    assert(RSCache_Dat2ConfigIdkEncodeBound(&idk) <= 8192);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigIdkEncode(&idk, out, 8192), 0u);
+
+    struct RSCache_Dat2ConfigSpotanim s;
+    RSCache_Dat2ConfigSpotanimInit(&s);
+    s.recol_s = from;
+    s.recol_d = to;
+    s.recol_count = N;
+    RSCache_PresenceSet(&s.present, RSCACHE_SPOTANIM_FIELD_RECOL);
+    assert(RSCache_Dat2ConfigSpotanimEncodeBound(&s) <= 8192);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSpotanimEncode(&s, out, 8192), 0u);
+    s.recol_count = -1;
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSpotanimEncode(&s, out, 8192), 0u);
+
+    free(out);
+    free(from);
+    free(to);
+}
+
 /* Decode `rec` with `p`'s overlay form and re-encode it: byte-identical. */
 static void
 overlay_rs2_identity(
@@ -890,6 +939,7 @@ main(void)
     test_s3_spotanim_long_lists();
     test_f1_flo_rs2_encoders();
     test_c4_component_rs2_encoder();
+    test_d3_list_counts_refused();
 
     if( rscache_test_failures )
     {
