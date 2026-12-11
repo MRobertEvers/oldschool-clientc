@@ -720,10 +720,10 @@ visit_clientscript(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_ClientScriptFlags(profile);
+    const struct RSCache_ClientScriptForm* form = RSCache_ClientScriptProfileForm(profile);
 
     struct RSCache_ClientScript* first =
-        RSCache_ClientScriptNewFromDecodeFlags(0, data, size, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, data, size, form, false);
     if( !first )
         return;
     tally->records++;
@@ -736,7 +736,7 @@ visit_clientscript(
         return;
     }
 
-    uint32_t written = RSCache_ClientScriptEncodeFlags(first, flags, encoded, capacity);
+    uint32_t written = RSCache_ClientScriptEncodeForm(first, form, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -747,7 +747,7 @@ visit_clientscript(
     note_bytes(tally, encoded, written, data, size);
 
     struct RSCache_ClientScript* second =
-        RSCache_ClientScriptNewFromDecodeFlags(0, encoded, (int)written, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, encoded, (int)written, form, false);
     if( second )
     {
         const struct RSCache_CS2_Script* want = &first->script;

@@ -16,6 +16,7 @@
  * for a member leaves it NULL (the `{ 0 }` initialiser does that).
  */
 
+#include "clientscript_forms.h"
 #include "component_forms.h"
 #include "component_jag_forms.h"
 #include "flo_forms.h"
@@ -57,6 +58,10 @@ struct RSCache_MiscSlots
     /** World map compositemap files (worldmap_icons_v1 with each record's
      *  group/file ids, worldmap_icons_v2 without: OldSchool 238 on). */
     const struct RSCache_WorldMapIconsForm* worldmap_icons;
+    /** Clientscript trailer (clientscript_v1, clientscript_v2 with the long
+     *  stack counts: OldSchool 237 on). What RSCache_ClientScriptEncode
+     *  writes and RSCache_ClientScriptProfileForm answers. */
+    const struct RSCache_ClientScriptForm* clientscript;
 };
 
 #endif

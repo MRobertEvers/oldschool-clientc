@@ -209,11 +209,11 @@ RSCache_IO_ClientScriptLoad(
 }
 
 /**
- * Trailer family. Legacy (14-byte footer) is tried first because every cache
- * here decodes that way, then modern (18 bytes, the long-locals/args fields) as
- * a fallback. Not the other way round, and not `RSCache_ClientScriptFlags`
- * alone: preferring modern on cache.osrs239 (revision >= 237, so the flag says
- * modern) made script 8489 decode into a different opcode stream that reached
+ * Trailer form. Legacy (clientscript_v1, 14-byte footer) is tried first because
+ * every cache here decodes that way, then modern (clientscript_v2, 18 bytes,
+ * the long-locals/args fields) as a fallback. Not the other way round, and not
+ * `RSCache_ClientScriptProfileForm` alone: preferring modern on cache.osrs239
+ * (revision >= 237, so the slot says modern) made script 8489 decode into a different opcode stream that reached
  * an opcode the VM has no signature for. The decode is a validating *try* —
  * op_count must match and the body must consume exactly up to the trailer — so
  * ordering only decides which family gets first refusal, never whether a
@@ -252,13 +252,9 @@ RSCache_IO_ClientScriptDecode(
      * refuses here and loads on the next line, so reporting it named scripts
      * that were about to decode fine. The fallback stays loud — if both refuse,
      * the script really is undecodable and that is worth a line. */
-    script = RSCache_ClientScriptNewFromArchive(
-        archive,
-        script_id,
-        RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+    script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v1, true);
     if( !script )
-        script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN);
+        script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v2, false);
     RSCache_Dat2DiskArchiveFree(archive);
     return script;
 }

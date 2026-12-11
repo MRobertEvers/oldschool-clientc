@@ -2326,9 +2326,9 @@ cs2_load_script(
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, script_id);
         if( archive )
         {
-            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&state->ctx->profile));
+                RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
         if( !state->scripts[script_id] )
@@ -2591,9 +2591,9 @@ cs2_seed_long_vars(struct cp_cs2_state* state)
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, id);
         if( !archive )
             continue;
-        decoded[id] = RSCache_ClientScriptNewFromDecodeFlags(
+        decoded[id] = RSCache_ClientScriptNewFromDecodeForm(
             id, (const uint8_t*)archive->data, archive->data_size,
-            RSCache_ClientScriptFlags(&state->ctx->profile));
+            RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
         RSCache_Dat2DiskArchiveFree(archive);
         if( decoded[id] )
             scripts[count++] = &decoded[id]->script;
@@ -3065,9 +3065,9 @@ cp_link_load(void* user, int script_id)
             RSCache_Dat2DiskArchiveNewLoad(loader->ctx->cache.disk, loader->table, script_id);
         if( archive )
         {
-            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&loader->ctx->profile));
+                RSCache_ClientScriptProfileForm(&loader->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
     }

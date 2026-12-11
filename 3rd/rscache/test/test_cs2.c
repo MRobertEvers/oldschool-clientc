@@ -156,11 +156,8 @@ cs2_load_script(void* user, int script_id)
     entry->bytes = cs2_read_file(path, &entry->byte_count);
     if( !entry->bytes )
         return NULL;
-    entry->script = RSCache_ClientScriptNewFromDecodeFlags(
-        script_id,
-        entry->bytes,
-        entry->byte_count,
-        RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY);
+    entry->script = RSCache_ClientScriptNewFromDecodeForm(
+        script_id, entry->bytes, entry->byte_count, &clientscript_v1, false);
     return entry->script ? &entry->script->script : NULL;
 }
 

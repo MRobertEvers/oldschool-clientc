@@ -26,7 +26,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v1, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC245_2 \
     { \
@@ -39,7 +40,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC254 \
     { \
@@ -52,7 +54,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC289 \
     { \
@@ -65,7 +68,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS377 \
     { \
@@ -78,7 +82,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184_KRONOS \
     { \
@@ -91,7 +96,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184 \
     { \
@@ -104,7 +110,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS230 \
     { \
@@ -117,7 +124,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS231 \
     { \
@@ -130,7 +138,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS232 \
     { \
@@ -143,7 +152,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS233 \
     { \
@@ -156,7 +166,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS234 \
     { \
@@ -169,7 +180,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS235 \
     { \
@@ -182,7 +194,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS236 \
     { \
@@ -195,7 +208,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS237 \
     { \
@@ -208,7 +222,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS238 \
     { \
@@ -221,7 +236,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v2 \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS239 \
     { \
@@ -234,7 +250,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v2 \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS241 \
     { \
@@ -247,7 +264,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v2 \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS242 \
     { \
@@ -260,7 +278,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v2 \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS243 \
     { \
@@ -273,7 +292,8 @@
         .overlay_encode = &overlay_osrs_v1, \
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v2 \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS530 \
     { \
@@ -286,7 +306,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS558 \
     { \
@@ -299,7 +320,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634 \
     { \
@@ -312,7 +334,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634_VOID \
     { \
@@ -325,7 +348,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643 \
     { \
@@ -338,7 +362,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643_VOID \
     { \
@@ -351,7 +376,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS727 \
     { \
@@ -364,7 +390,8 @@
         .overlay_encode = NULL, \
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
-        .worldmap_icons = &worldmap_icons_v1 \
+        .worldmap_icons = &worldmap_icons_v1, \
+        .clientscript = &clientscript_v1 \
     }
 
 #endif

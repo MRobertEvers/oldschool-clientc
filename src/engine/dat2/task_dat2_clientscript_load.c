@@ -113,13 +113,10 @@ Dat2_ClientScriptDecodeResident(
     }
     /* Legacy trailer first, quietly, then modern (RSCache_IO_ClientScriptDecode
      * says why that order). */
-    rscache_script = RSCache_ClientScriptNewFromArchive(
-        archive,
-        script_id,
-        RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+    rscache_script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v1, true);
     if( !rscache_script )
-        rscache_script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN);
+        rscache_script =
+            RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v2, false);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !rscache_script )
     {

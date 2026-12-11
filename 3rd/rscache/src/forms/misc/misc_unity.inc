@@ -32,4 +32,7 @@
 #include "worldmap_icons_parts.c"
 #include "worldmap_icons_v1.c"
 #include "worldmap_icons_v2.c"
+#include "clientscript_parts.c"
+#include "clientscript_v1.c"
+#include "clientscript_v2.c"
 // clang-format on
