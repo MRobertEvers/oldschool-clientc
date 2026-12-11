@@ -527,6 +527,7 @@ is not linked: cachepack (`3rd/rscache`, its own library) and
 | pack inputs, `walk_dir` | `src/torirsserver/torirs_pack_inputs.c:498` | yes, by design: it walks only the folders a revision's own `walk` line names |
 | cachepack record walk | `3rd/rscache/tools/cachepack/cp_walk.c:86` | no (own copy) |
 | cachepack orphan report, `report_orphans` | `3rd/rscache/tools/cachepack/cp_assets.c:1124` | yes; it only prints a report and loads nothing |
+| server-name allocator, `_files_by_extension` | `tools/ss_allocate.py` | yes, with no skip; retired: `claude/pack-names` deletes it (2ff423fc, "Rule 3: drop ss_allocate"). Until that lands it was harmless only by luck (server/scripts/osrs1 declares just `[varp_tutorial]`, already a 243 name); the first OS1-only server name would be given a 243 id |
 
 A new walker of the content tree asks `ContentRegister_IsRevisionDir`
 before it recurses. `test-ss-symbols` ("revision:") holds the compiler's
