@@ -10022,6 +10022,15 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
 
+# Every game agent verb called with no arguments on a client in a world: an
+# absent optional argument is the verb's case to answer, never a NULL handed to
+# a helper that asserts it (npcs once segfaulted the release client that way).
+# The client dials the tree's standalone server on a free port, private saves.
+.PHONY: test-agent-game-verbs
+test-agent-game-verbs: all torirsserver torirsserver-scripts torirsserver-servpack
+	cd $(REPO_ROOT) && python3 tools/agent/test_game_verbs.py --exe src/$(TARGET) \
+		--server src/$(OBJ_DIR)/torirsserver
+
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
 test-shared-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
