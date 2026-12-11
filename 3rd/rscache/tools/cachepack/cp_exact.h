@@ -1,0 +1,79 @@
+#ifndef CP_EXACT_H
+#define CP_EXACT_H
+
+/*
+ * pack(unpack(cache)) == cache.
+ *
+ * Everything a dat2 cache holds that is not a payload: each reference table
+ * (protocol, version, flags, and per group its version, name hash and file
+ * name hashes) and each group's container (its compression type). None of it
+ * can be derived from the tree's payloads -- Jagex's choice of compression is
+ * not "the smallest", and a version is a history -- so `unpack` states it, one
+ * file per cache index beside that index's pack file:
+ *
+ *     pack/<index>_<name>.groups
+ *
+ * and `pack` re-states every group of the cache it built from it, after every
+ * writer has run: each group's payload is compressed again the way Jagex
+ * compresses (src/container_exact.h) with the type, version and XTEA key the
+ * tree states, and each reference table is rebuilt from the file and the
+ * containers. What is derived is derived (CRC, sizes, whirlpool, the group and
+ * file id lists); what is stated is never guessed.
+ *
+ * A group the tree adds (a new model id) has no line: it keeps what its writer
+ * wrote and is counted. A stated group the packed cache lacks is an error.
+ *
+ * The map loc keys are the revision's too, `<statedir>/5_maps.xteas.json` (or a
+ * pack revconfig's `[sources] keys`): unpack decrypts with them, pack encrypts
+ * with them and writes the same file beside the cache it packed as
+ * `xteas.json`, which is where the server and client look for a lane's keys.
+ */
+
+#include "cachepack.h"
+
+/** unpack: write <statedir>/<stem>.groups for every table of the source cache. */
+int
+cp_exact_export(struct CP_Ctx* ctx);
+
+/** unpack: load `<cache>/xteas.json` (when the cache has one) so encrypted
+ *  map groups decode, and copy it to `<src>/pack/5_maps.xteas.json`. pack: load
+ *  the revision's key file. 1 on success (a cache with no key file included;
+ *  a key file a revconfig names and that is missing is a failure). */
+int
+cp_exact_keys_unpack(struct CP_Ctx* ctx);
+int
+cp_exact_keys_pack(struct CP_Ctx* ctx);
+
+/** Does the tree state its tables (any pack/<stem>.groups)? */
+int
+cp_exact_tree_states(const struct CP_Ctx* ctx);
+
+/**
+ * pack: re-state every group and reference table of `out_dir` from the tree's
+ * .groups files, rewriting the cache compactly (main_file_cache.* are replaced).
+ * Returns 0 on a stated group the cache does not hold or on an I/O failure.
+ */
+int
+cp_exact_finish(
+    struct CP_Ctx* ctx,
+    const char* out_dir);
+
+/**
+ * `cachepack exact`: compare two caches group by group and table by table.
+ * Prints per index identical/differing/missing/extra, every reference table,
+ * the master CRCs; returns the number of differences (0 = exact).
+ */
+long
+cp_exact_compare(
+    const char* expected_dir,
+    const char* actual_dir,
+    int examples);
+
+/** `cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR]`: pack TREE
+ *  with no base into DIR/packed and compare it with the cache. 0 = exact. */
+int
+cp_exact_command(
+    int argc,
+    char** argv);
+
+#endif
