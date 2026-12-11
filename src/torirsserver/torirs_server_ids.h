@@ -525,6 +525,11 @@ ToriRSServer_IdsResolve(void);
 const char*
 ToriRSServer_IdsFeature(const char* engine_name);
 
+/** Does the world state `feature` absent (`feature:<feature> = -`)? `core`
+ *  never is. */
+int
+ToriRSServer_IdsFeatureAbsent(const char* feature);
+
 /**
  * A feature's entry point asking for an id it cannot work without: returns
  * when `id` resolved; otherwise says which feature, which engine name and

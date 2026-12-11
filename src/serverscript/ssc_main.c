@@ -54,12 +54,12 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
-#include <string.h>
-#include <sys/stat.h>
 
 enum
 {
@@ -102,6 +102,9 @@ struct SymbolSources
     const char* content_root;
     const char* src;
     const struct SSC_LaneSet* lane_set;
+    /* `--sources`: the `.constant` files the list names (no constant walk). */
+    const char* const* constant_files;
+    int constant_file_count;
 };
 
 static int
@@ -186,12 +189,26 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
         if( loaded > 0 )
             dbcolumn_count += loaded;
     }
-    constant_count = SSC_SymbolsLoadConstantDir(symbols, sources->constants);
+    if( sources->constants )
     {
-        int loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->constants);
+        int loaded;
 
+        constant_count = SSC_SymbolsLoadConstantDir(symbols, sources->constants);
+        loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->constants);
         if( loaded > 0 )
             dbcolumn_count += loaded;
+    }
+    for( i = 0; i < sources->constant_file_count; i++ )
+    {
+        int loaded = SSC_SymbolsLoadConstants(symbols, sources->constant_files[i]);
+
+        if( loaded < 0 )
+        {
+            fprintf(stderr, "sscompile: --sources names %s, which does not load\n",
+                    sources->constant_files[i]);
+            return 0;
+        }
+        constant_count += loaded;
     }
     /*
      * Every lane's flag, both ways round.
@@ -230,7 +247,8 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
      */
     for( i = 0; i < sources->pack_count; i++ )
         SSC_SymbolsLoadVarbitBases(symbols, sources->packs[i]);
-    SSC_SymbolsLoadVarpDecls(symbols, sources->src);
+    if( sources->src )
+        SSC_SymbolsLoadVarpDecls(symbols, sources->src);
 
     /* The two exemptions are counted apart because they are not the same claim:
      * `wholewrite` licenses destroying a neighbour's variable, `wholeread` only
@@ -306,6 +324,8 @@ ssc_main_body(int argc, char** argv)
     const char* sources_list = NULL;
     char** source_files = NULL;
     int source_file_count = 0;
+    char** constant_files = NULL;
+    int constant_file_count = 0;
     struct SSC_Diag diag;
     int i;
     int j;
@@ -391,9 +411,17 @@ ssc_main_body(int argc, char** argv)
         }
     }
 
-    if( !src || (!out && !list_lanes) )
+    if( (!src && !sources_list) || (!out && !list_lanes) )
     {
         usage();
+        return 2;
+    }
+    /* `--sources` compiles exactly the listed set: no tree walk, no lanes, no
+     * seams (docs/PACK_REVCONFIG.md, "Nothing inherits"). It needs the content
+     * root the list is relative to. */
+    if( sources_list && (src || !content_root) )
+    {
+        fprintf(stderr, "sscompile: --sources takes --content-root and no --src\n");
         return 2;
     }
 
@@ -409,7 +437,9 @@ ssc_main_body(int argc, char** argv)
      * Lanes, before anything is loaded: they contribute packs, component roots,
      * constants and sources, and subtract sources.
      */
-    if( SSC_LanesDiscover(&lane_set, content_root) < 0 )
+    /* `--sources` discovers no lanes: the set stays empty. */
+    memset(&lane_set, 0, sizeof(lane_set));
+    if( !sources_list && SSC_LanesDiscover(&lane_set, content_root) < 0 )
         return 2;
     for( i = 0; i < lane_set.count; i++ )
         lane_set.lanes[i].enabled = lane_set.lanes[i].enabled_by_default;
@@ -536,6 +566,66 @@ ssc_main_body(int argc, char** argv)
     if( !constants )
         constants = src;
 
+    /* The list: `.rs2` lines are the scripts, `.constant` lines the constants
+     * they read. Any other line is the list being wrong. */
+    if( sources_list )
+    {
+        FILE* f = fopen(sources_list, "r");
+        char line[1024];
+
+        if( !f )
+        {
+            fprintf(stderr, "sscompile: --sources %s does not open\n", sources_list);
+            return 2;
+        }
+        while( fgets(line, sizeof(line), f) )
+        {
+            char* p = line;
+            size_t n;
+            char path[1200];
+
+            while( *p == ' ' || *p == '\t' )
+                p++;
+            n = strlen(p);
+            while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
+                p[--n] = '\0';
+            if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", content_root, p);
+            if( n > 4 && strcmp(p + n - 4, ".rs2") == 0 )
+            {
+                source_files = (char**)realloc(
+                    source_files, (size_t)(source_file_count + 1) * sizeof(*source_files));
+                assert(source_files);
+                source_files[source_file_count] = strdup(path);
+                assert(source_files[source_file_count]);
+                source_file_count++;
+            }
+            else if( n > 9 && strcmp(p + n - 9, ".constant") == 0 )
+            {
+                constant_files = (char**)realloc(
+                    constant_files, (size_t)(constant_file_count + 1) * sizeof(*constant_files));
+                assert(constant_files);
+                constant_files[constant_file_count] = strdup(path);
+                assert(constant_files[constant_file_count]);
+                constant_file_count++;
+            }
+            else
+            {
+                fprintf(stderr, "sscompile: --sources %s: '%s' is neither a .rs2 nor a .constant\n",
+                        sources_list, p);
+                fclose(f);
+                return 2;
+            }
+        }
+        fclose(f);
+        if( source_file_count == 0 )
+        {
+            fprintf(stderr, "sscompile: --sources %s lists no script\n", sources_list);
+            return 2;
+        }
+    }
+
     /*
      * `--src` last among the strong roots and the seams last of all, so the
      * declaration order is: the base tree, then the lanes it does have, then the
@@ -547,12 +637,15 @@ ssc_main_body(int argc, char** argv)
         fprintf(stderr, "sscompile: too many source roots\n");
         return 1;
     }
-    source_roots[source_root_count].dir = src;
-    source_roots[source_root_count].weak = 0;
-    source_root_count++;
+    if( src )
+    {
+        source_roots[source_root_count].dir = src;
+        source_roots[source_root_count].weak = 0;
+        source_root_count++;
+    }
     /* The convention, so a tree that has seams does not have to say so on every
      * command line and one that has none needs no flag at all. */
-    if( seam_count == 0 )
+    if( seam_count == 0 && src )
     {
         snprintf(seam_default, sizeof(seam_default), "%s/lane_seams", src);
         if( path_exists(seam_default) )
@@ -578,6 +671,8 @@ ssc_main_body(int argc, char** argv)
     sources.content_root = content_root;
     sources.src = src;
     sources.lane_set = &lane_set;
+    sources.constant_files = (const char* const*)constant_files;
+    sources.constant_file_count = constant_file_count;
 
     /* Named, not counted. "3 of 4 lanes" is exactly the report that lets a
      * session spend an hour on content that was never compiled. */
@@ -616,7 +711,8 @@ ssc_main_body(int argc, char** argv)
             key = ssc_hash_str(key, packs[i]);
         for( i = 0; i < component_root_count; i++ )
             key = ssc_hash_str(key, component_roots[i]);
-        key = ssc_hash_str(key, constants);
+        if( constants )
+            key = ssc_hash_str(key, constants);
         key = ssc_hash_str(key, content_root);
         for( i = 0; i < source_root_count; i++ )
             key = ssc_hash_u64(ssc_hash_str(key, source_roots[i].dir), (uint64_t)source_roots[i].weak);
@@ -631,44 +727,23 @@ ssc_main_body(int argc, char** argv)
             key = ssc_hash_str(key, lane->constant);
         }
 
-        if( sources_list )
+        /* The listed files by path, and each constant file by its stamp too:
+         * the build tracks the scripts' own stamps, not a constant file's. */
+        for( i = 0; i < source_file_count; i++ )
+            key = ssc_hash_str(key, source_files[i]);
+        for( i = 0; i < constant_file_count; i++ )
         {
-            FILE* f = fopen(sources_list, "r");
-            char line[1024];
+            struct stat info;
 
-            if( !f )
+            key = ssc_hash_str(key, constant_files[i]);
+            if( stat(constant_files[i], &info) != 0 )
             {
-                fprintf(stderr, "sscompile: --sources %s does not open\n", sources_list);
+                fprintf(stderr, "sscompile: --sources names %s, which is not a file\n",
+                        constant_files[i]);
                 return 2;
             }
-            while( fgets(line, sizeof(line), f) )
-            {
-                char* p = line;
-                size_t n;
-                char path[1200];
-
-                while( *p == ' ' || *p == '\t' )
-                    p++;
-                n = strlen(p);
-                while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
-                    p[--n] = '\0';
-                if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
-                    continue;
-                snprintf(path, sizeof(path), "%s/%s", content_root, p);
-                source_files = (char**)realloc(source_files,
-                                               (size_t)(source_file_count + 1) * sizeof(*source_files));
-                assert(source_files);
-                source_files[source_file_count] = strdup(path);
-                assert(source_files[source_file_count]);
-                key = ssc_hash_str(key, path);
-                source_file_count++;
-            }
-            fclose(f);
-            if( source_file_count == 0 )
-            {
-                fprintf(stderr, "sscompile: --sources %s lists no script\n", sources_list);
-                return 2;
-            }
+            key = ssc_hash_u64(key, (uint64_t)info.st_size);
+            key = ssc_hash_u64(key, (uint64_t)info.st_mtime);
         }
 
         memset(&options, 0, sizeof(options));

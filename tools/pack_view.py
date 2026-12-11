@@ -157,7 +157,9 @@ def main():
             for ns, path in ini.items("names"):
                 link(os.path.join(tree, path), os.path.join(out, "names", ns + ".pack"))
     for entry in sorted(os.listdir(tree)):
-        if entry in kinds or entry in ("pack", "configs", "meta.ini", "names"):
+        # The tree's lanes are 243's: a revision's world has none unless its
+        # pack names them ("Nothing inherits").
+        if entry in kinds or entry in ("pack", "configs", "meta.ini", "names", "ported", "port"):
             continue
         link(os.path.join(tree, entry), os.path.join(out, entry))
     print("pack_view: %s: %d group(s) over %d folder(s) in %s" % (args.rev, groups, len(kinds), out))

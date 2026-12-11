@@ -207,18 +207,25 @@ def cache_identifiers(cache):
     return tables
 
 
-def hash_field(name, where, identifier):
-    """What a pack line adds so the built table holds `identifier`: nothing
-    when the line's name already hashes to it, a name that does
-    (`hashname("scape main")`, the pool file the bytes are shared with), else
-    the number itself."""
+def hash_field(name, where, identifier, known=()):
+    """(what a pack line adds so the built table holds `identifier`, the
+    group's own name when that is one). Nothing when the line's name already
+    hashes to it; else a name that does -- the pool file the bytes are shared
+    with, or `known` (the tree's name for the same id): a plain identifier is
+    the group's name, Jagex's own (`q8_full`), and needs no field; any other
+    is `hashname("scape main")`. Else the number itself."""
     if identifier == 0 or djb2(name) == identifier:
-        return ""
+        return "", None
     stem = where.rsplit("/", 1)[-1]
-    for candidate in (name.replace("_", " "), stem, stem.replace("_", " ")):
-        if djb2(candidate) == identifier:
-            return ' hashname("%s")' % candidate
-    return " hashcode(%d)" % identifier
+    for candidate in (name.replace("_", " "), stem, stem.replace("_", " ")) + tuple(known):
+        if candidate and djb2(candidate) == identifier:
+            if OWN_NAME.match(candidate):
+                return "", candidate
+            return ' hashname("%s")' % candidate, None
+    return " hashcode(%d)" % identifier, None
+
+
+OWN_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 
 
 def plan(scratch, content, rev, identifiers):
@@ -227,6 +234,8 @@ def plan(scratch, content, rev, identifiers):
     out = {}
     report = []
     pool_index = {}
+    # Groups whose name the cache's own hash gives back: {unpack name: name}.
+    own = {}
     pack_dir = os.path.join(scratch, "pack")
     for pack_name in sorted(os.listdir(pack_dir)):
         m = PACK_FILE.match(pack_name)
@@ -242,6 +251,7 @@ def plan(scratch, content, rev, identifiers):
             out["configs/%s/groups.pack" % rev] = ("\n".join(lines) + "\n").encode()
             continue
         table = identifiers.get(int(m.group(1)), {})
+        tree_pack = read_ids(os.path.join(content, "pack", pack_name))
         kind = kind_of(scratch, names)
         if kind is None:
             die("%s: no unpack folder holds its groups" % pack_name)
@@ -284,7 +294,14 @@ def plan(scratch, content, rev, identifiers):
                     out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
                 written += 1
             if int(gid) in table and "hashname(" not in rest and "hashcode(" not in rest:
-                rest += hash_field(name, where, table[int(gid)])
+                known = [tree_pack[int(gid)]] if int(gid) in tree_pack else []
+                field, own_name = hash_field(name, where, table[int(gid)], known)
+                if own_name and own_name != name and own_name not in names:
+                    own[name] = own_name
+                    name = own_name
+                elif own_name and own_name != name:
+                    field = ' hashname("%s")' % own_name
+                rest += field
             new_lines.append("%s=%s%s file(\"%s\")" % (gid, name, rest, where))
         # The folder the `file("...")` paths are in, for tools/pack_view.py.
         new_lines.insert(0, "// files: %s/" % kind)
@@ -301,6 +318,10 @@ def plan(scratch, content, rev, identifiers):
     for top in sorted(set(rel.split("/")[0] for rel in out)):
         out["%s/%s/.revision" % (top, rev)] = ("%s\n" % rev).encode()
     rename = tree_names(scratch, content, rev, report)
+    if own:
+        report.append("  names: %d group(s) named by the cache's own name hash" % len(own))
+        for old, new in own.items():
+            rename.setdefault(old, new)
     for rel in sorted(out):
         src = out[rel]
         text_file = rel.startswith("configs/%s/" % rev) and not rel.endswith((".bin", ".memberpack"))
@@ -336,9 +357,14 @@ def plan(scratch, content, rev, identifiers):
 # from the tree reads like its source. "Plainly the same", per type:
 #
 #   npc, obj, loc  the same id and the same display name (`name=`), or a
-#                  display name exactly one record has on each side
+#                  display name exactly one record has on each side, or the
+#                  same display name and look (first model, recolours, size), the
+#                  tree's lowest id of those (the original its copies were
+#                  made from); an npc also by its look alone
 #   inv            the same id and the same size
-#   varp           the same id (the tree's names state it: `varp281_tutorial`)
+#   seq            the same id and the same frame delays (frame groups were
+#                  renumbered)
+#   varp           the same id (the tree's names state it: `varp_tutorial`)
 #   varbit         the same id, base var and bit range
 #   interface      the same id, and at least half of its components the same
 #                  type and size at the same index; each such component takes
@@ -376,6 +402,24 @@ def read_records(path):
     return out
 
 
+def seq_delays(path, records):
+    """Each seq record's frame delays, as `delays` (a seq states one `frame=`
+    line per frame, which read_records keeps only the first of)."""
+    if not os.path.isfile(path):
+        return
+    cur = None
+    delays = {}
+    with open(path, "r", encoding="latin-1") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if line.startswith("[") and line.endswith("]"):
+                cur = line[1:-1]
+            elif cur is not None and line.startswith("frame="):
+                delays.setdefault(cur, []).append(line.rpartition(",")[2])
+    for name, d in delays.items():
+        records.setdefault(name, {})["delays"] = ",".join(d)
+
+
 def read_ids(path):
     """{id: name} of an `id=name` file."""
     out = {}
@@ -397,6 +441,9 @@ def same_record(ty, a, b, a_ids_to_tree):
         return a.get("size") is not None and a.get("size") == b.get("size")
     if ty == "varp":
         return True
+    if ty == "seq":
+        # Frame groups were renumbered; the timing is the animation's own.
+        return a.get("delays") is not None and a.get("delays") == b.get("delays")
     if ty == "varbit":
         return (a.get("startbit"), a.get("endbit")) == (b.get("startbit"), b.get("endbit")) \
             and a_ids_to_tree.get(a.get("basevar")) == b.get("basevar")
@@ -417,14 +464,17 @@ def interface_blocks(if_path, compack_path):
 def tree_names(scratch, content, rev, report):
     """{old name: new name}, qualified component names included."""
     rename = {}
-    taken = set()
-    for ty in ("varp", "varbit", "inv", "npc", "obj", "loc"):
+    for ty in ("varp", "varbit", "inv", "seq", "npc", "obj", "loc"):
+        taken = set()
         mine_ids = read_ids(os.path.join(scratch, "configs", "all.%s.compack" % ty))
         tree_ids = read_ids(os.path.join(content, "configs", "all.%s.compack" % ty))
         if not mine_ids or not tree_ids:
             continue
         mine = read_records(os.path.join(scratch, "configs", "all.%s" % ty))
         tree = read_records(os.path.join(content, "configs", "all.%s" % ty))
+        if ty == "seq":
+            seq_delays(os.path.join(scratch, "configs", "all.seq"), mine)
+            seq_delays(os.path.join(content, "configs", "all.seq"), tree)
         count = 0
         for i, old in sorted(mine_ids.items()):
             new = tree_ids.get(i)
@@ -435,6 +485,7 @@ def tree_names(scratch, content, rev, report):
                 taken.add(new)
                 count += 1
         by_id = count
+        by_look = 0
         if ty in ("npc", "obj", "loc"):
             # Ids moved between revisions (OS1's npc 0 is Hans; 243's is not):
             # a display name that only one record has on each side is the
@@ -456,12 +507,62 @@ def tree_names(scratch, content, rev, report):
                 rename[old] = new
                 taken.add(new)
                 count += 1
+            by_name = count - by_id
+            # A record the tree has several copies of (Tutorial Island's
+            # guides, and the later tutorials' copies of them): the same
+            # display name and the same look, the tree's lowest id -- the
+            # original the copies were made from. For npcs, the look alone
+            # when the display name changed (RuneScape Guide is the tree's
+            # Gielinor Guide).
+            def first_by(records, ids, key):
+                out = {}
+                for i, nm in sorted(ids.items()):
+                    k = key(records.get(nm, {}))
+                    if k is not None:
+                        out.setdefault(k, []).append(nm)
+                return out
+
+            def look(r):
+                if ty == "npc":
+                    # The first model, the size and the recolours: Jagex
+                    # re-dressed npcs (the models after the first) without
+                    # making them someone else.
+                    if r.get("model1") in (None, "default"):
+                        return None
+                    return (r.get("model1"), r.get("size"),
+                            tuple(sorted((k, v) for k, v in r.items()
+                                         if k.startswith("recol") and k != "recolall")))
+                sig = tuple(sorted((k, v) for k, v in r.items()
+                                   if k.startswith(("model", "recol", "retex")) or k == "size"))
+                return sig if any(k.startswith("model") for k, _ in sig) else None
+
+            def named_look(r):
+                s = look(r)
+                dn = r.get("name")
+                return None if s is None or dn in (None, "", "null", "default") else (dn, s)
+
+            keys = [named_look] + ([look] if ty == "npc" else [])
+            for key in keys:
+                tree_k = first_by(tree, tree_ids, key)
+                mine_k = first_by(mine, mine_ids, key)
+                for k, olds in sorted(mine_k.items()):
+                    if len(olds) != 1 or olds[0] in rename or k not in tree_k:
+                        continue
+                    new = next((n for n in tree_k[k] if n not in taken
+                                and n not in mine_ids.values() and n not in RESERVED), None)
+                    if new is None:
+                        continue
+                    rename[olds[0]] = new
+                    taken.add(new)
+                    count += 1
+            by_look = count - by_id - by_name
         report.append("  names: %-9s %6d of %6d take the tree's name (%d by id, %d by a "
-                      "display name unique on both sides)"
-                      % (ty, count, len(mine_ids), by_id, count - by_id))
+                      "display name unique on both sides, %d by look)"
+                      % (ty, count, len(mine_ids), by_id, count - by_id - by_look, by_look))
     mine_ifs = read_ids(os.path.join(scratch, "pack", "3_interfaces.pack"))
     tree_ifs = read_ids(os.path.join(content, "pack", "3_interfaces.pack"))
     named = coms = 0
+    taken = set()
     for i, old in sorted(mine_ifs.items()):
         new = tree_ifs.get(i)
         if new is None or new in taken or new in RESERVED:
@@ -483,7 +584,58 @@ def tree_names(scratch, content, rev, report):
                 coms += 1
     report.append("  names: interface %6d of %6d take the tree's name (%d components)"
                   % (named, len(mine_ifs), coms))
+    stated = stated_names(content, rev, mine_ifs, rename)
+    if stated:
+        report.append("  names: %d stated in pack/%s/%s" % (stated, rev, NAMES_FILE))
     return rename
+
+
+# A revision's own statement of what one of its records is, where no rule above
+# can see it (OS1's game frame is the tree's `toplevel` in role, not in shape):
+# pack/<rev>/names.ini, hand-written.
+#
+#   [interface]
+#   interface_548 = toplevel
+#   [component]
+#   interface_548:com_92 = chatmodal
+NAMES_FILE = "names.ini"
+
+
+def stated_names(content, rev, mine_ifs, rename):
+    path = os.path.join(content, "pack", rev, NAMES_FILE)
+    if not os.path.isfile(path):
+        return 0
+    section = None
+    count = 0
+    known = set(mine_ifs.values())
+    for n, raw in enumerate(read_lines(path), 1):
+        line = raw.split(";", 1)[0].strip()
+        if not line:
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        old, eq, new = (x.strip() for x in line.partition("="))
+        if not eq or not old or not new:
+            die("%s:%d: want `<unpack name> = <name>`" % (path, n))
+        if section == "interface":
+            if old not in known:
+                die("%s:%d: %s is not one of this revision's interfaces" % (path, n, old))
+            other = [k for k, v in rename.items() if v == new and k != old and k in known]
+            if other or (new in known and new != old):
+                die("%s:%d: %s is already this revision's name for %s"
+                    % (path, n, new, (other or [new])[0]))
+            rename[old] = new
+        elif section == "component":
+            group, colon, com = old.partition(":")
+            if not colon or group not in known:
+                die("%s:%d: %s is not `<interface>:<component>`" % (path, n, old))
+            rename[old] = "%s:%s" % (rename.get(group, group), new)
+            rename[(group, com)] = new
+        else:
+            die("%s:%d: a line outside [interface] / [component]" % (path, n))
+        count += 1
+    return count
 
 
 def renamed_text(text, rename, interface=None):
@@ -491,6 +643,11 @@ def renamed_text(text, rename, interface=None):
     `interface`'s own files, its bare component names too."""
     def sub(m):
         tok = m.group(0)
+        # `interface_589:5`: a component by number is the clientscript codec's
+        # id form (it reads it lexically, in a hook's argument list too); a
+        # renamed group before it would no longer encode.
+        if text[m.end():m.end() + 1] == ":" and text[m.end() + 1:m.end() + 2].isdigit():
+            return tok
         if tok in rename:
             return rename[tok]
         group, colon, com = tok.partition(":")

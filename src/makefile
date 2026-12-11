@@ -10862,8 +10862,10 @@ torirsserver-servcache:
 # refused when edited), its pack revconfig regenerated in place, the build
 # layout cachepack reads (tools/pack_view.py: links, in WORLD_VIEW), the
 # scripts pack/$(WORLD)/scripts.sources lists compiled against the
-# revision's names, then `torirspack build` with the cache as the base and the
-# stamp check. Boot it with
+# revision's names, then `torirspack build` with the cache as the base, the
+# stamp check, and `torirsserver --check-world` (an engine name the world
+# neither has nor states absent fails the build, naming its feature). Boot it
+# with
 #   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_VIEW)
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
@@ -10896,6 +10898,11 @@ torirsserver-servcache-world: $(SSC_BIN)
 		--state $(WORLD_SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
+	@$(MAKE) --no-print-directory torirsserver
+	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_VIEW) \
+		TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
+		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
+		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
 
 # The pack revconfig generator and the script pack's staleness check, on small
 # trees they write (tools/test_pack_revconfig_init.py,

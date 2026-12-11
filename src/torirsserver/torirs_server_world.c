@@ -14676,6 +14676,35 @@ handle_close_modal(
     ToriRSServer_WorldCloseModal(srv);
 }
 
+/*
+ * IDK_SAVEDESIGN: the classic character design's Accept (OS1's interface
+ * 269), which designs the character in the client and sends the result.
+ * What a design is allowed to be and what accepting it does (close the panel,
+ * the tutorial's next step) is content's: `[proc,idk_savedesign]` gets the
+ * gender, the seven kits (255 none) and the five colours, and writes them with
+ * setgender / setidkit / setidkcolour.
+ */
+static void
+handle_idk_savedesign(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    int32_t args[13];
+
+    (void)name;
+    if( len != 13 )
+    {
+        fprintf(stderr, "torirsserver: IDK_SAVEDESIGN of %d bytes dropped (want 13)\n", len);
+        return;
+    }
+    assert(payload);
+    for( int i = 0; i < 13; i++ )
+        args[i] = payload[i];
+    ToriRSServer_ScriptsRunProc(srv, "[proc,idk_savedesign]", args, 13);
+}
+
 /* Framed and named so revision telemetry can distinguish a healthy idle
  * heartbeat from an unknown opcode; it intentionally mutates no world state. */
 static void
@@ -15955,6 +15984,7 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_RESUME_P_OBJDIALOG, handle_resume_objdialog },
     { PKTOUT_NAME_CLICK_WORLD_MAP, handle_click_world_map },
     { PKTOUT_NAME_CLOSE_MODAL, handle_close_modal },
+    { PKTOUT_NAME_IDK_SAVEDESIGN, handle_idk_savedesign },
     { PKTOUT_NAME_IDLE_TIMER, handle_idle_logout },
     { PKTOUT_NAME_NO_TIMEOUT, handle_idle_timer },
     { PKTOUT_NAME_EVENT_MOUSE_MOVE, handle_idle_timer },
@@ -18612,7 +18642,12 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      *    widget and discards all IF_SETEVENTS sent by the login procs.  Actual
      *    WINDOW_STATUS mode changes still use ~gameframe_set_mode and remount.
      *    Mode defaults to 1 in player init; the save overlays it. Do not reset
-     *    it here. */
+     *    it here.
+     *
+     *    A world that states `feature:gameframe = -` mounts its own frame from
+     *    its [login] script (OS1's one fixed frame and the tabs its tutorial
+     *    has given so far), so the engine opens nothing here. */
+    if( !ToriRSServer_IdsFeatureAbsent("gameframe") )
     {
         int mode = player->client_layout_mode;
         int iface = ids->iface_gameframe;

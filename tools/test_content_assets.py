@@ -115,10 +115,14 @@ class HashField(unittest.TestCase):
     def test_hash_field(self):
         sys.path.insert(0, os.path.dirname(TOOL))
         import content_assets as ca
-        self.assertEqual(ca.hash_field("m50_50", "osrs1/m50_50", ca.djb2("m50_50")), "")
+        self.assertEqual(ca.hash_field("m50_50", "osrs1/m50_50", ca.djb2("m50_50")), ("", None))
         self.assertEqual(ca.hash_field("song_0", "scape_main", ca.djb2("scape main")),
-                         ' hashname("scape main")')
-        self.assertEqual(ca.hash_field("sprite_7", "osrs1/sprite_7", 12345), " hashcode(12345)")
+                         (' hashname("scape main")', None))
+        self.assertEqual(ca.hash_field("sprite_7", "osrs1/sprite_7", 12345),
+                         (" hashcode(12345)", None))
+        # The tree's name for the same id gives the group its own name back.
+        self.assertEqual(ca.hash_field("font_495", "osrs1/font_495", ca.djb2("p12_full"),
+                                       ["p12_full"]), ("", "p12_full"))
         self.assertEqual(ca.djb2("a"), 97)
         self.assertEqual(ca.djb2("scape main"), (lambda h: h - (1 << 32) if h >= 1 << 31 else h)(
             sum(ord(c) * 31 ** i for i, c in enumerate(reversed("scape main"))) & 0xFFFFFFFF))

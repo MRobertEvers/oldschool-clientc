@@ -31,6 +31,7 @@
 #include "content/content_value.h"
 #include "torirs_server.h"
 #include "torirs_server_paramtable.h"
+#include "torirs_server_ids.h"
 #include "torirs_server_db.h"
 /* A `.loc` block's `opN=` is pushed straight to the scene as it is parsed —
  * see the note beside `struct ToriRSServerLocDef`. */
@@ -3759,6 +3760,11 @@ content_load_symbols(
             int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
                                                     &g_packs[kind]);
 
+            /* A world with no categories states so (`feature:categories = -`):
+             * a name table cannot be packed empty, so it has none to read. */
+            if( names < 0 && kind == TORIRSSERVER_PACK_CATEGORY &&
+                ToriRSServer_IdsFeatureAbsent("categories") )
+                names = 0;
             if( names < 0 )
                 CONTENT_ERROR("server cache %s: no `%s` name table\n", cache->dir, name);
             else

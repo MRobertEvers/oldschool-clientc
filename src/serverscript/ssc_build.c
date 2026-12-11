@@ -2305,8 +2305,12 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         walk_sources(build, options->roots[i].dir, kept, kept_count,
                      options->roots[i].weak ? &weak : &strong);
     }
-    qsort(strong.files, (size_t)strong.count, sizeof(struct WalkFile), walk_file_compare);
-    qsort(weak.files, (size_t)weak.count, sizeof(struct WalkFile), walk_file_compare);
+    /* An empty list has no array (`--sources` builds have no weak roots), and
+     * qsort's array may not be NULL even for a count of 0. */
+    if( strong.count > 0 )
+        qsort(strong.files, (size_t)strong.count, sizeof(struct WalkFile), walk_file_compare);
+    if( weak.count > 0 )
+        qsort(weak.files, (size_t)weak.count, sizeof(struct WalkFile), walk_file_compare);
 
     build->unit_capacity = strong.count + weak.count;
     build->units = (struct Unit*)ToriMem_Calloc(

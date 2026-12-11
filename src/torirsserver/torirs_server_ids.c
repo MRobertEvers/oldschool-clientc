@@ -330,6 +330,10 @@ static const struct
     { "^welcome_screen", "welcome_screen" },
     { "^toplevel_display", "welcome_screen" },
     { "^toplevel_osm", "mobile" },
+    /* The engine's own login mount of the game frame. A world that states it
+     * absent mounts its frame from its [login] script (if_opentop/if_opensub). */
+    { "^toplevel_osrs_stretch", "gameframe" },
+    { "^toplevel_pre_eoc", "gameframe" },
     { "^equipment", "equipment_stats" },
     { "^wornitems:equipment", "equipment_stats" },
     { "^worn_slots", "worn_slots" },
@@ -340,7 +344,9 @@ static const struct
     { "^skillmulti", "dialogues" },
     { "^objectbox", "dialogues" },
     { "^graphicbox", "dialogues" },
-    { "^chatbox:chatmodal", "dialogues" },
+    /* The slot if_openchat opens a dialogue in: a world whose dialogues are
+     * its own content still has one. */
+    { "^chatbox:chatmodal", "chat_modal" },
     { "chatmodal_unclamp", "dialogues" },
     { "^toplevel_osrs_stretch:mainmodal", "modals" },
     { "^toplevel_osrs_stretch:sidemodal", "modals" },
@@ -375,17 +381,23 @@ ToriRSServer_IdsFeature(const char* engine_name)
     return "core";
 }
 
-/* Does the world state this name's feature absent? */
-static int
-ids_feature_absent(const char* engine_name)
+int
+ToriRSServer_IdsFeatureAbsent(const char* feature)
 {
     char key[96];
-    const char* feature = ToriRSServer_IdsFeature(engine_name);
 
+    assert(feature);
     if( strcmp(feature, "core") == 0 )
         return 0;
     snprintf(key, sizeof(key), "feature:%s", feature);
     return ToriRSServer_ContentEngineAbsent(key);
+}
+
+/* Does the world state this name's feature absent? */
+static int
+ids_feature_absent(const char* engine_name)
+{
+    return ToriRSServer_IdsFeatureAbsent(ToriRSServer_IdsFeature(engine_name));
 }
 
 int
