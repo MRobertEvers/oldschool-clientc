@@ -1804,7 +1804,6 @@ visit_obj(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_Dat2ConfigObjFlags(profile);
     struct RSCache_Dat2ConfigObj* first =
         RSCache_Dat2ConfigObjNewDecodeProfile(profile, (char*)data, size);
     if( !first )
@@ -1819,7 +1818,7 @@ visit_obj(
         return;
     }
 
-    uint32_t written = RSCache_Dat2ConfigObjEncodeFlags(first, flags, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigObjEncodeProfile(profile, first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
