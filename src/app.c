@@ -517,9 +517,14 @@ App_Init(
     /* The pack revconfig the client revconfig names (`[pack] revconfig`,
      * docs/PACK_REVCONFIG.md phase 8): stated here, and held in
      * revconfig_profile.pack_revconfig for the stamp agreement. Nothing else
-     * reads it yet. */
+     * reads it yet.
+     *
+     * In EVERY build, once, at boot: it is how a person sees which pair a
+     * client is on, and the release client is the one that question is asked
+     * of. Not TORIRS_LOG (narration, compiled out under NDEBUG) and not
+     * TORIRS_REPORT (output someone switched on): a plain line, on purpose. */
     if( app->cfg.revconfig_cache_ini && app->cfg.revconfig_cache_ini[0] )
-        TORIRS_LOG(
+        fprintf(stderr,
             "revconfig: client revconfig %s, pack revconfig %s\n",
             app->cfg.revconfig_cache_ini,
             app->revconfig_profile.pack_revconfig[0] ? app->revconfig_profile.pack_revconfig
