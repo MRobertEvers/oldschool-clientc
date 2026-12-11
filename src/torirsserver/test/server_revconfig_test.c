@@ -518,7 +518,7 @@ test_agreement(void)
     check(ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
                                            sizeof(why)),
           "agreement: a client of a pack holds on a world of no pack (no stamp to compare)");
-    BODY("osrs243_7\0pack_a\0");
+    BODY("osrs243_loc_npc_obj\0pack_a\0");
     check(!ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
                                             sizeof(why)),
           "agreement: and another revision does not, on any world");
