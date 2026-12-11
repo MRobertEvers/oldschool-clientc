@@ -165,10 +165,10 @@ main(int argc, char** argv)
 
         snprintf(dir, sizeof(dir), "%s/newer", scratch);
         mkdir(dir, 0755);
-        RSCache_PackStampInit(&stamp, "pack_revconfig_test", 1, 2, "wide=loc seq", 12);
+        RSCache_PackStampInit(&stamp, "pack_revconfig_test", 1, 2, "wide=loc model", 14);
         TorirsPack_StampWriteClient(dir, &stamp);
         CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_BAD,
-              "a stamp naming seq (no wide form here) does not read");
+              "a stamp naming model (no wide form here) does not read");
         CHECK(!CacheWide_Agree(RSCACHE_WIDE_LOC, "pack_revconfig_test", dir, why, sizeof(why)), "and is refused");
     }
 
@@ -181,8 +181,10 @@ main(int argc, char** argv)
         wide.all = 1;
         CHECK(TorirsPack_ClientLimit(&wide, "obj") == TORIRSPACK_SERVER_BASE - 1,
               "wide = all lifts obj");
-        CHECK(TorirsPack_ClientLimit(&wide, "seq") == 0xFFFF,
-              "wide = all leaves seq (no wide form yet) at 16 bits");
+        CHECK(TorirsPack_ClientLimit(&wide, "seq") == TORIRSPACK_SERVER_BASE - 1,
+              "wide = all lifts seq");
+        CHECK(TorirsPack_ClientLimit(&wide, "spotanim") == 0xFFFF,
+              "wide = all leaves spotanim (no wide form yet) at 16 bits");
     }
 
     printf("wide_ids_stamp: %d checks, %d failed\n", g_checks, g_failures);

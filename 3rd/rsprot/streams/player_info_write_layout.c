@@ -136,7 +136,8 @@ write_extended(
             lay->move_speed.value(buf, ext->move_speed);
             break;
         case RSPROT_PLAYER_INFO_B_SEQUENCE:
-            lay->sequence.id(buf, ext->seq_id < 0 ? 65535 : ext->seq_id);
+            /* -1 none: a two-byte writer puts 0xFFFF, a four-byte one all ones. */
+            lay->sequence.id(buf, ext->seq_id < 0 ? -1 : ext->seq_id);
             lay->sequence.delay(buf, ext->seq_delay);
             break;
         case RSPROT_PLAYER_INFO_B_HITMARK:

@@ -424,6 +424,44 @@
         .struct_config = &struct_osrs_param_v1, \
         .inv = &inv_osrs_param_v1 \
     }
+/* The client set (seq among its types): spotanims with a four-byte seq id. */
+#define RSCACHE_MISC_SLOTS_OSRS243_WIDE \
+    { \
+        .map_terrain = &map_terrain_v2, \
+        .map_locs = &map_locs_plain_v1, \
+        .idk = &idk_osrs_v2, \
+        .hitsplat = &hitsplat_osrs_v1, \
+        .underlay = &underlay_osrs_v1, \
+        .overlay = &overlay_osrs_v1, \
+        .overlay_encode = &overlay_osrs_v1, \
+        .component = &component_osrs_v2, \
+        .component_jag = &component_jag_v2, \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_wide_v1, \
+        .spotanim_encode = &spotanim_osrs_wide_v1, \
+        .struct_config = &struct_osrs_v1, \
+        .inv = &inv_osrs_v1 \
+    }
+/* That, with 4-byte param keys: the server's bodies on a world of that set. */
+#define RSCACHE_MISC_SLOTS_OSRS243_WIDE_PARAM \
+    { \
+        .map_terrain = &map_terrain_v2, \
+        .map_locs = &map_locs_plain_v1, \
+        .idk = &idk_osrs_v2, \
+        .hitsplat = &hitsplat_osrs_v1, \
+        .underlay = &underlay_osrs_v1, \
+        .overlay = &overlay_osrs_v1, \
+        .overlay_encode = &overlay_osrs_v1, \
+        .component = &component_osrs_v2, \
+        .component_jag = &component_jag_v2, \
+        .worldmap_icons = &worldmap_icons_v2, \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_wide_v1, \
+        .spotanim_encode = &spotanim_osrs_wide_v1, \
+        .struct_config = &struct_osrs_param_v1, \
+        .inv = &inv_osrs_param_v1 \
+    }
 #define RSCACHE_MISC_SLOTS_RS530 \
     { \
         .map_terrain = &map_terrain_v1, \

@@ -193,8 +193,8 @@ if [ -n "$LIVE_HOST" ]; then
         LIVE_GATE=${TORIRS_GATE_BASE:-http://$LIVE_HOST:8088}
     fi
     LIVE_PROPS+=(-Dtorirs.ws="$LIVE_WS" -Dtorirs.gate.api="$LIVE_GATE" -Dtorirs.gate.page="$LIVE_PAGE")
-    # The world serves its lane's cache (torirslive: the pristine cache plus
-    # Jagex's login screen, a dozen groups). The client is seeded from the
+    # The world serves the torirs pair's client (pack/torirs: the pristine cache
+    # plus the world's own records and files). The client is seeded from the
     # pristine one and fetches the groups whose CRC the server's reference
     # tables disagree with -- into a directory of its own, so the local lane's
     # copy never holds the live world's groups.

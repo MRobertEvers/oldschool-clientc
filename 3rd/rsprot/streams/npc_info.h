@@ -160,10 +160,10 @@ int npc_info_small_v6_osrsm242(
 int npc_info_large_v6_osrsm242(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
-int npc_info_small_v6_osrs243_loc_npc_obj(
+int npc_info_small_v6_osrs243_loc_npc_obj_seq(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
-int npc_info_large_v6_osrs243_loc_npc_obj(
+int npc_info_large_v6_osrs243_loc_npc_obj_seq(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
 

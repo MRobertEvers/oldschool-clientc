@@ -556,7 +556,7 @@ test_player_npc(void)
     World_PlayerSetAnimation(world, pi, 66, WORLD_ANIMATION_TYPE_SECONDARY);
     TEST_ASSERT(player->animation.secondary.anim_id == 66, "secondary anim");
     World_PlayerSetAnimation(world, pi, -1, WORLD_ANIMATION_TYPE_SECONDARY);
-    TEST_ASSERT(player->animation.secondary.anim_id == (uint16_t)-1, "clear secondary");
+    TEST_ASSERT(player->animation.secondary.anim_id == (int32_t)-1, "clear secondary");
 
     World_PlayerPathPushStep(world, pi, WORLD_PATHSTEP_WALK, 4); /* east */
     TEST_ASSERT(player->pathing.route_length == 1 && player->pathing.route_x[0] == 21, "path step");
@@ -1658,7 +1658,7 @@ test_cycle_movers(void)
     for( int t = 0; t < 500 && player->pathing.route_length > 0; t++ )
     {
         World_TestCycle(world, 1);
-        if( player->animation.secondary.anim_id == (uint16_t)idle.runanim )
+        if( player->animation.secondary.anim_id == (int32_t)idle.runanim )
             saw_run_animation = 1;
     }
 
@@ -1732,7 +1732,7 @@ test_delaymove_gate(void)
     World_TestCycle(world, 1);
     TEST_ASSERT((int)player->draw_position.x == start_x, "held still on delaymove");
     TEST_ASSERT(player->animation.anim_delay_move == 1, "anim_delay_move incremented");
-    TEST_ASSERT(player->animation.secondary.anim_id == (uint16_t)idle.readyanim,
+    TEST_ASSERT(player->animation.secondary.anim_id == (int32_t)idle.readyanim,
                 "secondary stays ready while held");
 
     /* Clear the primary so the hold lifts; catch-up should force speed 8. */
@@ -2422,11 +2422,11 @@ test_cold_seq_is_parked_not_refused(void)
     World_NpcSetPrimaryAnimation(world, ni, 8111, 0);
     World_NpcSetPrimaryAnimation(world, ni, 8113, 0);
     World_NpcSetPrimaryAnimation(world, ni, -1, 0);
-    TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1 && !npc->animation.pending_set,
+    TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1 && !npc->animation.pending_set,
                 "npc_anim(null) cancels the parked seq too");
     World_TestSeqFillOne(world, &seq, 8113);
     World_Cycle(world, 1);
-    TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1,
+    TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1,
                 "and the cancelled seq does not come back when its record lands");
 
     World_Free(world);
@@ -2546,14 +2546,14 @@ test_action_anim_restarts_the_readyanim(void)
     struct WorldEntity_NPC* npc = World_EntityPoolGet(&world->entities.npc, ni);
 
     /* The ready loop, mid-cycle -- where free-running leaves it. */
-    npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
+    npc->animation.secondary.anim_id = (int32_t)idle.readyanim;
     npc->animation.secondary.frame = 39;
     npc->animation.secondary.cycle = 2;
     npc->animation.secondary.loop = 1;
 
     World_NpcSetPrimaryAnimation(world, ni, 8059, 0);
     TEST_ASSERT(npc->animation.primary.anim_id == 8059, "the action animation lands");
-    TEST_ASSERT(npc->animation.secondary.anim_id == (uint16_t)idle.readyanim,
+    TEST_ASSERT(npc->animation.secondary.anim_id == (int32_t)idle.readyanim,
                 "and does not disturb which sequence the ready track holds");
     TEST_ASSERT(npc->animation.secondary.frame == 0 && npc->animation.secondary.cycle == 0 &&
                     npc->animation.secondary.loop == 0,
@@ -2561,7 +2561,7 @@ test_action_anim_restarts_the_readyanim(void)
 
     /* A walk animation is drawn WITH the action (the walkmerge blend), so the
      * same call must leave it exactly where it was. */
-    npc->animation.secondary.anim_id = (uint16_t)idle.walkanim;
+    npc->animation.secondary.anim_id = (int32_t)idle.walkanim;
     npc->animation.secondary.frame = 7;
     npc->animation.secondary.cycle = 1;
     World_NpcSetPrimaryAnimation(world, ni, 8060, 0);
@@ -2570,7 +2570,7 @@ test_action_anim_restarts_the_readyanim(void)
 
     /* A DELAYED action leaves the readyanim on screen until the delay expires,
      * so resetting it now would be a visible jump rather than a hidden one. */
-    npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
+    npc->animation.secondary.anim_id = (int32_t)idle.readyanim;
     npc->animation.secondary.frame = 39;
     npc->animation.secondary.cycle = 2;
     World_NpcSetPrimaryAnimation(world, ni, 8061, 4);
@@ -2638,19 +2638,19 @@ test_action_anim_hands_back_to_the_readyanim_loop_point(void)
         World_TestSeqFill(world, &fns);
     }
 
-    npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
+    npc->animation.secondary.anim_id = (int32_t)idle.readyanim;
     World_NpcSetPrimaryAnimation(world, ni, 8059, 0);
     TEST_ASSERT(npc->animation.secondary.frame == 0,
                 "the entry half put the ready track on its loop point");
 
     /* Step until the action runs out. The ready track free-runs underneath it
      * the whole way -- that is what leaves it somewhere arbitrary. */
-    for( int i = 0; i < 8 && npc->animation.primary.anim_id != (uint16_t)-1; i++ )
+    for( int i = 0; i < 8 && npc->animation.primary.anim_id != (int32_t)-1; i++ )
         World_Cycle(world, 1);
 
-    TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1,
+    TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1,
                 "the action animation finished");
-    TEST_ASSERT(npc->animation.secondary.anim_id == (uint16_t)idle.readyanim,
+    TEST_ASSERT(npc->animation.secondary.anim_id == (int32_t)idle.readyanim,
                 "the ready track is still the one holding the readyanim");
     TEST_ASSERT(npc->animation.secondary.frame == 0 && npc->animation.secondary.cycle == 0 &&
                     npc->animation.secondary.loop == 0,
@@ -3326,7 +3326,7 @@ test_delayed_headbar_holds_the_shown_fill(void)
 static int
 test_secondary_seq(struct WorldEntityFacet_Animation const* animation)
 {
-    return animation->secondary.anim_id == (uint16_t)-1 ? -1 : (int)animation->secondary.anim_id;
+    return animation->secondary.anim_id == (int32_t)-1 ? -1 : (int)animation->secondary.anim_id;
 }
 
 /* class105.method3606 runs method6710 (facing) BEFORE method3520 (move), so the
@@ -3656,12 +3656,12 @@ test_rev239_step_arrival_rules(void)
         World_NpcPathJump(world, ni, true, 50, 50);
         World_PlayerSetPrimaryAnimation(world, pi, 901, 0);
         World_PlayerPathJumpCollisionAware(world, pi, NULL, false, 41, 40, WORLD_PATHSTEP_WALK);
-        TEST_ASSERT(player->animation.primary.anim_id == (uint16_t)-1,
+        TEST_ASSERT(player->animation.primary.anim_id == (int32_t)-1,
                     "player step aborts an ABORTANIM seq");
 
         World_NpcSetPrimaryAnimation(world, ni, 901, 0);
         World_NpcPathPushStep(world, ni, WORLD_PATHSTEP_WALK, 4);
-        TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1,
+        TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1,
                     "npc step aborts an ABORTANIM seq");
 
         World_NpcSetPrimaryAnimation(world, ni, 902, 0);

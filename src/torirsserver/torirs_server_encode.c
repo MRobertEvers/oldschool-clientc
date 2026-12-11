@@ -4990,6 +4990,23 @@ put_npc_u32(
     rsprot_p4_1234(buf, (uint32_t)npc);
 }
 
+/* An animation, -1 none: u16 (65535 none) or, in a set with seq, four bytes. */
+static void
+put_anim_u16(
+    struct RsprotBuf* buf,
+    int seq)
+{
+    rsprot_p2_12(buf, seq < 0 ? 65535 : seq);
+}
+
+static void
+put_anim_u32(
+    struct RsprotBuf* buf,
+    int seq)
+{
+    rsprot_p4_1234(buf, seq < 0 ? 0xFFFFFFFFu : (uint32_t)seq);
+}
+
 /*
  * The 239+ block's forms, one per encoding a wire names
  * (`ToriRSServerWire.appearance`): how each field that differs between them is
@@ -5001,17 +5018,22 @@ struct AppearanceForm
     void (*slot)(struct RsprotBuf* buf, enum AppearanceEncoding encoding, int packed);
     /* The transmog npc after APPEARANCE_WIRE_TRANSMOG. */
     void (*npc)(struct RsprotBuf* buf, int npc);
+    /* Each of the seven animations. */
+    void (*anim)(struct RsprotBuf* buf, int seq);
 };
 
-static const struct AppearanceForm k_appearance_tagged = { put_slot_tagged, put_npc_u16 };
-/* osrs243's derived revisions (wide ids, wire/osrs243/osrs243_loc_npc_obj_wire.c). */
-static const struct AppearanceForm k_appearance_wide_npc_obj = { put_slot_wide_obj, put_npc_u32 };
+static const struct AppearanceForm k_appearance_tagged = { put_slot_tagged, put_npc_u16,
+                                                           put_anim_u16 };
+/* osrs243's client set (wide ids, wire/osrs243/osrs243_loc_npc_obj_seq_wire.c):
+ * worn objs, the transmog npc and the animations four bytes. */
+static const struct AppearanceForm k_appearance_wide = { put_slot_wide_obj, put_npc_u32,
+                                                         put_anim_u32 };
 
 static const struct AppearanceForm*
 appearance_form(enum AppearanceEncoding encoding)
 {
-    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
-        return &k_appearance_wide_npc_obj;
+    if( encoding == APPEARANCE_ENC_V6_WIDE )
+        return &k_appearance_wide;
     return &k_appearance_tagged;
 }
 
@@ -5060,7 +5082,7 @@ put_appearance_v5(
     /* A 239+ block; a wire that leaves `appearance` unset would ask for the
      * classic tags here. */
     assert(encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
-           encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ);
+           encoding == APPEARANCE_ENC_V6_WIDE);
     appearance_slots(player, equipment);
     appearance_identkit_slots(player, identkit);
 
@@ -5104,7 +5126,7 @@ put_appearance_v5(
             player->runanim
         };
         for( int i = 0; i < 7; i++ )
-            rsprot_p2_12(buf, anims[i] < 0 ? 65535 : anims[i]);
+            appearance_form(encoding)->anim(buf, anims[i]);
     }
 
     rsprot_pjstr(buf, player->display_name);
@@ -8266,7 +8288,8 @@ put_npc_extended_layout(
         }
         case RSPROT_NPC_INFO_B_SEQUENCE:
             TORIRSSERVER_WIRE_CLIENT_ID(npc->anim_id);
-            lay->sequence.id(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
+            /* -1 none: a two-byte writer puts 0xFFFF, a four-byte one all ones. */
+            lay->sequence.id(buf, npc->anim_id < 0 ? -1 : npc->anim_id);
             lay->sequence.delay(buf, npc->anim_delay);
             break;
         case RSPROT_NPC_INFO_B_TRANSPARENCY:

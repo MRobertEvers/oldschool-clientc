@@ -65,7 +65,7 @@ void packet_obj_enabled_ops_v21_out(RsprotExec *x, MsgObjEnabledOps *m);
 void packet_obj_enabled_ops_v22_out(RsprotExec *x, MsgObjEnabledOps *m);
 /* v23 -- revs osrsm242. */
 void packet_obj_enabled_ops_v23_out(RsprotExec *x, MsgObjEnabledOps *m);
-/* v24 -- revs osrs243_loc_npc_obj. */
+/* v24 -- revs osrs243_loc_npc_obj_seq. */
 void packet_obj_enabled_ops_v24_out(RsprotExec *x, MsgObjEnabledOps *m);
 
 /* Per-revision entry points: what revision R calls is packet_obj_enabled_ops_<R>_out. */
@@ -90,7 +90,7 @@ void packet_obj_enabled_ops_v24_out(RsprotExec *x, MsgObjEnabledOps *m);
 #define packet_obj_enabled_ops_osrs241_out packet_obj_enabled_ops_v19_out
 #define packet_obj_enabled_ops_osrs242_out packet_obj_enabled_ops_v20_out
 #define packet_obj_enabled_ops_osrs243_out packet_obj_enabled_ops_v21_out
-#define packet_obj_enabled_ops_osrs243_loc_npc_obj_out packet_obj_enabled_ops_v24_out
+#define packet_obj_enabled_ops_osrs243_loc_npc_obj_seq_out packet_obj_enabled_ops_v24_out
 #define packet_obj_enabled_ops_osrsm241_out packet_obj_enabled_ops_v22_out
 #define packet_obj_enabled_ops_osrsm242_out packet_obj_enabled_ops_v23_out
 

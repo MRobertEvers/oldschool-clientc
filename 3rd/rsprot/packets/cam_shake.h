@@ -58,7 +58,7 @@ void packet_cam_shake_v4_out(RsprotExec *x, MsgCamShake *m);
 #define packet_cam_shake_osrs241_out packet_cam_shake_v2_out
 #define packet_cam_shake_osrs242_out packet_cam_shake_v2_out
 #define packet_cam_shake_osrs243_out packet_cam_shake_v2_out
-#define packet_cam_shake_osrs243_loc_npc_obj_out packet_cam_shake_v2_out
+#define packet_cam_shake_osrs243_loc_npc_obj_seq_out packet_cam_shake_v2_out
 #define packet_cam_shake_rs225_out packet_cam_shake_v3_out
 #define packet_cam_shake_rs245_2_out packet_cam_shake_v3_out
 #define packet_cam_shake_rs254_out packet_cam_shake_v3_out

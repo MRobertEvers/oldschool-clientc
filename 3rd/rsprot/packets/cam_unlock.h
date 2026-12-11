@@ -37,7 +37,7 @@ void packet_cam_unlock_v6_out(RsprotExec *x, MsgCamUnlock *m);
 #define packet_cam_unlock_osrs241_out packet_cam_unlock_v3_out
 #define packet_cam_unlock_osrs242_out packet_cam_unlock_v1_out
 #define packet_cam_unlock_osrs243_out packet_cam_unlock_v4_out
-#define packet_cam_unlock_osrs243_loc_npc_obj_out packet_cam_unlock_v4_out
+#define packet_cam_unlock_osrs243_loc_npc_obj_seq_out packet_cam_unlock_v4_out
 #define packet_cam_unlock_osrsm241_out packet_cam_unlock_v5_out
 #define packet_cam_unlock_osrsm242_out packet_cam_unlock_v6_out
 

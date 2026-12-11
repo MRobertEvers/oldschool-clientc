@@ -102,7 +102,7 @@ app_plugin_fill_actor(
     *out_orientation = orientation->yaw & 2047;
     /* The engine's own "is a primary playing" rule (app_world_apply.c): an
      * entity that never had one carries 0, a finished one (uint16_t)-1. */
-    *out_anim_id = (animation->primary.anim_id == (uint16_t)-1 || animation->primary.anim_id == 0)
+    *out_anim_id = (animation->primary.anim_id == (int32_t)-1 || animation->primary.anim_id == 0)
                        ? -1
                        : (int)animation->primary.anim_id;
     *out_interacting = facing->entity_id < 0 ? -1 : facing->entity_id;

@@ -348,13 +348,13 @@ app_actor_seq_vertical_offset(
     assert(animation);
     if( !app->scene )
         return 0;
-    if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.delay == 0 )
+    if( animation->primary.anim_id != (int32_t)-1 && animation->primary.delay == 0 )
     {
         anim = ToriDraw_SceneAnimationGet(app->scene, animation->primary.anim_id);
         if( anim && anim->frame_count > 0 )
             return anim->vertical_offset;
     }
-    if( animation->secondary.anim_id != (uint16_t)-1 )
+    if( animation->secondary.anim_id != (int32_t)-1 )
     {
         anim = ToriDraw_SceneAnimationGet(app->scene, animation->secondary.anim_id);
         if( anim && anim->frame_count > 0 )

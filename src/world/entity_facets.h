@@ -6,32 +6,32 @@
 
 struct WorldEntityFacet_IdleAnimations
 {
-    /* Seq ids (-1 none) in 16 bits: every revision's seq table is under
-     * 32,768 rows. */
-    int16_t readyanim;
-    int16_t walkanim;
+    /* Seq ids, -1 none: 32 bits, since a wide set with `seq` (docs/
+     * PACK_REVCONFIG.md, "Wide ids on the client") names seqs past 65,535. */
+    int32_t readyanim;
+    int32_t walkanim;
     /** Turn on the spot toward a LOWER yaw (rev-239 field1480, NpcType opcode
      *  15; a player's appearance turn seq). */
-    int16_t turnanim;
+    int32_t turnanim;
     /** Turn on the spot toward a HIGHER yaw (rev-239 field1481, NpcType opcode
      *  16). A player's is its turnanim: class60 copies field1480 into it. */
-    int16_t turnanim_r;
-    int16_t runanim;
-    int16_t walkanim_b;
-    int16_t walkanim_r;
-    int16_t walkanim_l;
+    int32_t turnanim_r;
+    int32_t runanim;
+    int32_t walkanim_b;
+    int32_t walkanim_r;
+    int32_t walkanim_l;
     /** The rest of the run set (NpcType opcode 115), and the crawl set
      *  (116/117). rev-239 class105.method3520 swaps a walk direction for its run
      *  twin at speed >= 8 and for its crawl twin at speed <= 2 -- speed 2 being
      *  the ordinary "still turning toward the step" walk. -1 = none; a player
      *  has none of these (its appearance block carries walk/run only). */
-    int16_t runanim_b;
-    int16_t runanim_r;
-    int16_t runanim_l;
-    int16_t crawlanim;
-    int16_t crawlanim_b;
-    int16_t crawlanim_r;
-    int16_t crawlanim_l;
+    int32_t runanim_b;
+    int32_t runanim_r;
+    int32_t runanim_l;
+    int32_t crawlanim;
+    int32_t crawlanim_b;
+    int32_t crawlanim_r;
+    int32_t crawlanim_l;
     /** NpcType opcode 130. See World_StepEntityAnimation: when the action track
      *  finishes, an entity carrying this restarts its idle from frame 0 rather
      *  than revealing it wherever it drifted to underneath. Players are always
@@ -41,7 +41,7 @@ struct WorldEntityFacet_IdleAnimations
 
 struct WorldEntityFacet_AnimationStep
 {
-    uint16_t anim_id; /* (uint16_t)-1 = none */
+    int32_t anim_id; /* -1 = none (a seq id: 32 bits, see the idle set) */
     uint16_t frame;   /* dat1 seqs run up to 512 frames */
     uint16_t cycle;   /* per-frame tick accumulator (durations exceed 255) */
     uint8_t delay;    /* primary start-delay countdown (reference primaryAnimDelay) */
@@ -76,7 +76,7 @@ struct WorldEntityFacet_Animation
      * the entity has one action track. */
     uint8_t pending_set;
     uint8_t pending_delay;
-    uint16_t pending_anim_id;
+    int32_t pending_anim_id;
     int pending_cycle; /* world cycle it arrived on */
 };
 

@@ -86,7 +86,7 @@ void packet_opplayer4_v21_in(RsprotExec *x, MsgOpPlayer4 *m);
 #define packet_opplayer4_osrs241_in packet_opplayer4_v16_in
 #define packet_opplayer4_osrs242_in packet_opplayer4_v17_in
 #define packet_opplayer4_osrs243_in packet_opplayer4_v1_in
-#define packet_opplayer4_osrs243_loc_npc_obj_in packet_opplayer4_v1_in
+#define packet_opplayer4_osrs243_loc_npc_obj_seq_in packet_opplayer4_v1_in
 #define packet_opplayer4_rs225_in packet_opplayer4_v18_in
 #define packet_opplayer4_rs245_2_in packet_opplayer4_v18_in
 #define packet_opplayer4_rs254_in packet_opplayer4_v18_in

@@ -1,5 +1,5 @@
 /*
- * PLAYER_INFO at revision osrs243_loc_npc_obj: the constants of the version(s) it carries (v6),
+ * PLAYER_INFO at revision osrs243_loc_npc_obj_seq: the constants of the version(s) it carries (v6),
  * and their entry points. The flag bits, the dispatch's block order, each field's
  * byte transform and each record's field order are this revision's; the shapes
  * are rsprot_info_blocks.c and rsprot_info_worldentity.c.
@@ -28,7 +28,7 @@
 #define BIT_SEQUENCE 0x20
 
 static int
-player_info_osrs243_loc_npc_obj_blocks(RsprotInfoBlocks *t, const PlayerInfoV6 *k)
+player_info_osrs243_loc_npc_obj_seq_blocks(RsprotInfoBlocks *t, const PlayerInfoV6 *k)
 {
     if ((t->flag & BIT_SPOTANIMS_LOOP) != 0 &&
         !rsprot_info_spotanim_loop(t, BIT_SPOTANIMS_LOOP, &k->spotanims_loop))
@@ -82,10 +82,10 @@ player_info_osrs243_loc_npc_obj_blocks(RsprotInfoBlocks *t, const PlayerInfoV6 *
 }
 
 /* clang-format off */
-static const PlayerInfoV6 k_player_info_osrs243_loc_npc_obj = {
+static const PlayerInfoV6 k_player_info_osrs243_loc_npc_obj_seq = {
     .ext = { 0x2, 0x400, 0x0 },
     .illegal = 0x4,
-    .blocks = player_info_osrs243_loc_npc_obj_blocks,
+    .blocks = player_info_osrs243_loc_npc_obj_seq_blocks,
     .move_speed = {
         .value = rsprot_g1s_sub128,
     },
@@ -145,7 +145,7 @@ static const PlayerInfoV6 k_player_info_osrs243_loc_npc_obj = {
         .weight = rsprot_g1,
     },
     .sequence = {
-        .id = rsprot_g2_12,
+        .id = rsprot_g4_1234,
         .delay = rsprot_g1_neg,
     },
     .exact_move = {
@@ -176,10 +176,10 @@ static const PlayerInfoV6 k_player_info_osrs243_loc_npc_obj = {
 /* clang-format on */
 
 int
-player_info_osrs243_loc_npc_obj(
+player_info_osrs243_loc_npc_obj_seq(
     RsprotPlayerInfo *pi, const uint8_t *data, int32_t len, RsprotInfoList *out)
 {
-    return player_info_v6(&k_player_info_osrs243_loc_npc_obj, pi, data, len, out);
+    return player_info_v6(&k_player_info_osrs243_loc_npc_obj_seq, pi, data, len, out);
 }
 
 #undef BIT_SPOTANIMS_LOOP

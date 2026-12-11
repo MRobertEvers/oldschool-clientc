@@ -29,6 +29,8 @@
 
 extern const struct RSCache_OpForm spotanim_osrs_v1;
 extern const struct RSCache_OpForm spotanim_osrs_v2;
+/* spotanim_osrs_v2 with a four-byte seq id (a wide set with `seq`). */
+extern const struct RSCache_OpForm spotanim_osrs_wide_v1;
 extern const struct RSCache_OpForm spotanim_rs2_v1;
 
 #endif
