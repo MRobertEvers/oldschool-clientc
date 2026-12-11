@@ -234,6 +234,7 @@ cp_rev_open(
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
+    const struct RSCache_PackRevValue* statements = rv_value(config, "sources", "statements");
     const struct RSCache_PackRevValue* names_at = rv_value(config, "sources", "names");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
@@ -267,11 +268,23 @@ cp_rev_open(
     /* `client = pure`: the client output is the base revision's cache and
      * nothing the tree authors (CP_Ctx.client_pure). `tree` (the default): the
      * client records are the merged tree's, as a lane's are. */
-    if( client && strcmp(client->value, "pure") == 0 )
+    char client_words[5][1024];
+    int client_word_count = 0;
+
+    if( client )
+    {
+        client_word_count = rv_words(client->value, &client_words[0][0],
+                                     sizeof(client_words[0]), 5);
+        if( client_word_count < 1 )
+            return rv_fail(err, client->revconfig, client->line,
+                           "[sources] client = %s: `pure` (and at most 4 roots) or `tree`",
+                           client->value);
+    }
+    if( client && strcmp(client_words[0], "pure") == 0 )
         ctx->client_pure = 1;
-    else if( client && strcmp(client->value, "tree") != 0 )
+    else if( client && (strcmp(client_words[0], "tree") != 0 || client_word_count > 1) )
         return rv_fail(err, client->revconfig, client->line,
-                       "[sources] client = %s: `pure` or `tree`", client->value);
+                       "[sources] client = %s: `pure [<root>...]` or `tree`", client->value);
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
     /* This revision's statements (cp_exact.h, the sprite encodings, the long
@@ -285,6 +298,11 @@ cp_rev_open(
         else
             snprintf(ctx->statedir, sizeof(ctx->statedir), ".");
     }
+    /* `statements = <dir>`: a world over a revision's cache reads that
+     * revision's statements (its sprite encodings, long script vars), not
+     * its own folder's: pack/torirs names ../osrs243. */
+    if( statements && statements->value[0] )
+        rv_path(statements, statements->value, ctx->statedir, sizeof(ctx->statedir));
     /* `keys = <file>`: the revision's map keys, where it states them; else
      * `5_maps.xteas.json` beside its pack files, when there is one. */
     if( keys && keys->value[0] )
@@ -387,6 +405,24 @@ cp_rev_open(
     {
         roots[r] = g_rv.roots[r];
         ranks[r] = r == 0 ? 0 : 1;
+    }
+    /* `client = pure <root>...`: the world's own client records. Each root is
+     * one of `configs`, after the first (the export): a root the walk does
+     * not read would be a client record nothing packs. */
+    ctx->client_root_count = 0;
+    for( int w = 1; w < client_word_count; w++ )
+    {
+        int named = 0;
+
+        for( int r = 1; r < g_rv.root_count && !named; r++ )
+            named = strcmp(g_rv.roots[r], client_words[w]) == 0;
+        if( !named )
+            return rv_fail(err, client->revconfig, client->line,
+                           "[sources] client: %s is not one of [sources] configs after the "
+                           "export",
+                           client_words[w]);
+        snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]),
+                 "%s/%s", ctx->srcdir, client_words[w]);
     }
     cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, g_rv.root_count);
 

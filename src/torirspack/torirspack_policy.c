@@ -427,15 +427,29 @@ read_sources(
         }
         else if( strcmp(value->key, "edits") == 0 )
             ; /* cachepack's (cp_rev_open): the tree's edits files, by name */
+        else if( strcmp(value->key, "statements") == 0 )
+        {
+            /* cachepack's (cp_rev_open): the revision folder whose statements
+             * a world over that revision's cache reads. */
+            char dir[1100];
+
+            resolve(value, value->value, dir, sizeof(dir));
+            if( !is_dir(dir) )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] statements: %s is not a directory", dir);
+        }
         else if( strcmp(value->key, "client") == 0 )
         {
-            if( strcmp(value->value, "pure") == 0 )
+            /* `pure [<root>...]`: the roots are a world's own client records
+             * over the pure client; cachepack checks them (cp_rev_open). */
+            if( strcmp(value->value, "pure") == 0 ||
+                (strncmp(value->value, "pure", 4) == 0 && isspace((unsigned char)value->value[4])) )
                 out->client_pure = 1;
             else if( strcmp(value->value, "tree") == 0 )
                 out->client_pure = 0;
             else
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] client = %s: `pure` or `tree`",
+                                         "[sources] client = %s: `pure [<root>...]` or `tree`",
                                          value->value);
         }
         else if( strcmp(value->key, "registers") == 0 )
@@ -496,7 +510,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "lanes, scripts, spawns, registers, server_keys, keys, ids, "
-                                     "names, client, edits",
+                                     "names, client, edits, statements",
                                      value->key);
     }
     if( !configs )

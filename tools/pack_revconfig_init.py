@@ -345,9 +345,33 @@ def server_revconfig_text(out_name, wire, client_revconfig):
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def world_records(content, roots):
+    """{type: set(record name)} of the `[name]` blocks a world's own client roots
+    state (`configs/torirs/<anything>.<type>`), read from the files as they are."""
+    out = {}
+    for root in roots:
+        top = os.path.join(content, root)
+        if not os.path.isdir(top):
+            raise Gap("--world-client %s: no such folder under the content tree" % root)
+        if not os.path.isfile(os.path.join(top, ".revision")):
+            raise Gap("--world-client %s: no .revision marker, so every other layout's walk "
+                      "reads it too" % root)
+        for dirpath, _, names in os.walk(top):
+            for f in sorted(names):
+                ty = os.path.splitext(f)[1][1:]
+                if not ty or f.startswith(".") or ty in ("compack", "md", "order"):
+                    continue
+                for raw in read_lines(os.path.join(dirpath, f)):
+                    m = re.match(r"^\[([^\]]+)\]\s*$", raw)
+                    if m:
+                        out.setdefault(ty, set()).add(m.group(1))
+    return out
+
+
 def generate(content, out_name, base, force=False, scripts=None, lanes_named=None,
              wire=None, client_revconfig=None, pure=False,
-             inventory=None, pure_assets_file=None, check=False):
+             inventory=None, pure_assets_file=None, check=False,
+             world_roots=None, world_assets_file=None, server_roots=None):
     """The tree's own revconfig, from the tree as it is. A revision filed into
     the shared folders (pack/<rev>/meta.ini) is generate_revision's.
 
@@ -393,6 +417,19 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
             raise Gap("--pure needs the base cache (--base, or meta.ini [source] dir)")
         inventory = base_inventory(base, content)
     redirects = pure_assets(pure_assets_file) if pure else {}
+    # A world over the pure client (`--world-client`): its own records on the
+    # client (`client = pure <root>`), and its own files for the groups its
+    # assets list names (`file("<world>/<name>")`, under the kind's folder).
+    world_roots = list(world_roots or [])
+    if world_roots and not pure:
+        raise Gap("--world-client: a world's own client records go over a pure client")
+    world = world_records(content, world_roots) if world_roots else {}
+    world_assets = pure_assets(world_assets_file) if world_assets_file else {}
+    world_found = {ty: set() for ty in world}
+    # The revision a world stands on: its cache's own statements (gamevals,
+    # redirected cache files) are filed under that revision's name, not the
+    # world's.
+    rev_dir = rev_name if world_roots and rev_name else out_name
     candidates = []     # lane_candidates.txt lines
     files = {}          # relative path under out_dir -> text
     client_packs = {}   # index -> pack basename
@@ -441,7 +478,8 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                 if pure:
                     client_tables, server_tables = pure_tables(
                         content, out_dir, name, client_tables, server_tables,
-                        inventory.get(2, {}).get(gid, set()), files, candidates)
+                        inventory.get(2, {}).get(gid, set()), files, candidates,
+                        world.get(name, set()), world_found.setdefault(name, set()))
                     if not client_tables:
                         # The base has no such group: the type is the server's.
                         server_lines.append("%d = %s @ %s" % (
@@ -485,7 +523,7 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                     # hash is kept so the pure pair's bytes do not move. A
                     # number, not hashname(): a hashname is also the spelling
                     # scripts use, and theirs is the tree's name.
-                    attr = "hashcode(%d)" % dat2_name_hash("%s/%s" % (out_name, name))
+                    attr = "hashcode(%d)" % dat2_name_hash("%s/%s" % (rev_dir, name))
             # The fields after the name, as a tree's pack line has them
             # (3rd/rscache/src/rscache_packline.h): the name hash the tree's
             # line states, then, for a redirect, where its files are. The
@@ -495,7 +533,22 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                 fields += " " + HASH_ATTR.match(attr).group(1)
                 stats["hashes"] += 1
             if (index, gid) in redirects:
+                fields += ' file("%s/%s")' % (rev_dir, name)
+            if (index, gid) in world_assets:
+                if world_assets[(index, gid)][0] != name:
+                    raise Gap("%s: %d/%d is %s there and %s in %s"
+                              % (world_assets_file, index, gid, world_assets[(index, gid)][0],
+                                 name, f))
+                if (index, gid) in redirects:
+                    raise Gap("%s: %d/%d is both the world's file and a pure redirect"
+                              % (world_assets_file, index, gid))
+                folder = os.path.join(content, world_assets[(index, gid)][1], out_name)
+                if not any(e == name or e.startswith(name + ".")
+                           for e in (os.listdir(folder) if os.path.isdir(folder) else [])):
+                    raise Gap("%s: %d/%d: nothing named %s in %s"
+                              % (world_assets_file, index, gid, name, rel(folder, content)))
                 fields += ' file("%s/%s")' % (out_name, name)
+                world_found.setdefault("asset", set()).add((index, gid))
             lines.append("%d = %s%s" % (gid, name, fields))
         files[f] = header % f + "\n".join(lines) + "\n"
         client_packs[index] = f
@@ -511,12 +564,12 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         # tools/pack_pure_split.py (gamevals/<rev>/<name>.bin): Jagex's names
         # are the cache's statement, not the tree's to derive.
         for g, n in gv:
-            if not os.path.isfile(os.path.join(content, "gamevals", out_name, n + ".bin")):
+            if not os.path.isfile(os.path.join(content, "gamevals", rev_dir, n + ".bin")):
                 raise Gap("gamevals/%s/%s.bin: a pure layout packs the cache's gameval "
                           "group %d from it; run tools/pack_pure_split.py --apply"
-                          % (out_name, n, g))
-        gameval_names_check(content, out_name, gv)
-        gv = [(g, "%s/%s" % (out_name, n)) for g, n in gv]
+                          % (rev_dir, n, g))
+        gameval_names_check(content, rev_dir, gv)
+        gv = [(g, "%s/%s" % (rev_dir, n)) for g, n in gv]
     if gv:
         files["24_gamevals.pack"] = (
             "; Generated by tools/pack_revconfig_init.py: the gameval index has no\n"
@@ -576,8 +629,27 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         server_packs[SPAWNS_INDEX] = spawns_pack
         stats["spawns"] = SPAWNS_DIR
 
+    for ty, names_ in sorted(world.items()):
+        missing = sorted(names_ - world_found.get(ty, set()))
+        if missing:
+            raise Gap("--world-client: %s record(s) no table of the layout holds: %s"
+                      % (ty, " ".join(missing[:8])))
+    missing = sorted(set(world_assets) - world_found.get("asset", set()))
+    if missing:
+        raise Gap("%s: group(s) no pack file of the tree names: %s"
+                  % (world_assets_file, " ".join("%d/%d" % k for k in missing)))
+
     # ---- the revconfig ----------------------------------------------------
-    roots = ["configs"] + ["ported/%s/configs" % l for l in included] + ["server/scripts"]
+    # `--server-configs`: a marked root (a world's own records) this layout's
+    # server reads too, named rather than walked: the shared server scripts
+    # use those records, so the server has them whole; a pure client does not.
+    server_roots = list(server_roots or [])
+    for root in server_roots:
+        if not os.path.isfile(os.path.join(content, root, ".revision")):
+            raise Gap("--server-configs %s: no .revision marker (an unmarked folder under "
+                      "configs/ is walked already)" % root)
+    roots = (["configs"] + ["ported/%s/configs" % l for l in included] + world_roots
+             + server_roots + ["server/scripts"])
     # The tree's own values for the cache's records (tools/pack_pure_split.py):
     # each file named, or cachepack refuses it.
     edits = sorted(f for f in os.listdir(os.path.join(content, "configs"))
@@ -599,12 +671,21 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                "%s%s%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
-                  " ".join(roots),
+                  " ".join(roots) + (
+                      "\n; A world over the %s cache: that revision's statements (its sprite\n"
+                      "; encodings, long script vars) are read from its own folder.\n"
+                      "statements = ../%s" % (rev_dir, rev_dir) if world_roots else ""),
                   ("; The tree's own values for the cache's records, directly above the\n"
                    "; export (tools/pack_pure_split.py).\n"
                    "edits = %s\n" % " ".join(rel(os.path.join(content, "configs", e), out_dir)
                                              for e in edits)) if edits else "",
                   ("lanes = %s\n" % " ".join(included)) if included else "",
+                  ("; The client half is the base revision's cache, and over it the\n"
+                   "; world's own records (%s): each replaces the export's record of its\n"
+                   "; name whole, or adds one. Its own asset files are the groups its\n"
+                   "; pack lines name with file(\"%s/...\").\n"
+                   "client = pure %s\n" % (" ".join(world_roots), out_name,
+                                           " ".join(world_roots))) if pure and world_roots else
                   ("; The client half is the base revision's cache and nothing else:\n"
                    "; client records from configs/all.<type> alone, gamevals from the\n"
                    "; cache's own groups stated in gamevals/<rev>/. What the tree adds is\n"
@@ -622,9 +703,11 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         out.append("[pure]\n"
                    "; Not read by any packer: what the pure layout was made from and\n"
                    "; what it leaves to a lane (tools/pack_revconfig_init.py --pure).\n"
-                   "lane_candidates = lane_candidates.txt\n%s"
+                   "lane_candidates = lane_candidates.txt\n%s%s"
                    % ("assets = %s\n" % rel(os.path.abspath(pure_assets_file), out_dir)
-                      if pure_assets_file else ""))
+                      if pure_assets_file else "",
+                      "world_assets = %s\n" % rel(os.path.abspath(world_assets_file), out_dir)
+                      if world_assets_file else ""))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -800,7 +883,8 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
     return client, server
 
 
-def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidates):
+def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidates,
+                world=frozenset(), world_found=None):
     """(client tables, server tables) of one type under the pure rule.
 
     The client keeps `configs/all.<ty>.compack`'s lines whose id the base cache
@@ -830,15 +914,40 @@ def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidate
                        "".join("%d=%s\n" % e for e in drop))
         moved.append(name)
         candidates += ["record %s %d %s" % (ty, i, nm) for i, nm in drop]
+    if world_found is None:
+        world_found = set()
+    world_found.update(nm for i, nm in keep if nm in world)
+    world_rows = []
     for table in client[1:]:
-        moved.append(table)
         path = os.path.normpath(os.path.join(out_dir, table))
         text = files.get(table)
         rows = read_id_table(path, "table") if text is None else [
             (int(k), v.strip(), n) for n, (k, _, v) in enumerate(
                 (l.partition("=") for l in text.split("\n")
                  if l.strip() and not l.lstrip().startswith(";")), 1)]
-        candidates += ["record %s %d %s" % (ty, i, nm) for i, nm, _ in rows]
+        mine = [(i, nm) for i, nm, _ in rows if nm in world]
+        rest = [(i, nm) for i, nm, _ in rows if nm not in world]
+        world_rows += mine
+        if mine:
+            # The world's lines go to its client table; the rest stay the server's.
+            if rest:
+                name = "tables/%s.rest.alloc" % os.path.basename(table).rsplit(".", 1)[0]
+                files[name] = ("; %s without the world's own records (its client table "
+                               "holds those).\n" % table +
+                               "".join("%d=%s\n" % e for e in rest))
+                moved.append(name)
+            if text is not None and table.startswith("tables/"):
+                files.pop(table, None)
+        else:
+            moved.append(table)
+        candidates += ["record %s %d %s" % (ty, i, nm) for i, nm in rest]
+    if world_rows:
+        world_found.update(nm for _, nm in world_rows)
+        name = "tables/%s.world.alloc" % ty
+        files[name] = ("; The world's own %s records (its client roots state them): on the "
+                       "client, pinned as\n; their ledgers pin them.\n" % ty +
+                       "".join("%d=%s\n" % e for e in sorted(world_rows)))
+        out_client.append(name)
     # The caller lists the server's as client + server, as the server pack always has.
     return out_client, moved + server
 
@@ -1159,6 +1268,16 @@ def main(argv):
     ap.add_argument("--client-revconfig", help="the client revconfig whose [logout] the "
                                                "server revconfig carries (default: "
                                                "revconfig/<name>/client_revconfig_<name>.ini)")
+    ap.add_argument("--world-client", action="append", default=[],
+                    help="with --pure: a root under the content tree (marked .revision) "
+                         "whose records are this world's own client records, over the "
+                         "base cache's (repeatable; configs/torirs)")
+    ap.add_argument("--server-configs", action="append", default=[],
+                    help="a marked root (a world's own records, configs/torirs) this "
+                         "layout's SERVER reads too; its client does not (repeatable)")
+    ap.add_argument("--world-assets", help="with --world-client: `<index> <group> <name> "
+                                           "<kind folder>` lines, the groups this world packs "
+                                           "from <kind folder>/<name>/<world>/ instead")
     ap.add_argument("--check", action="store_true",
                     help="write nothing: exit 1 naming every file of the folder that differs "
                          "from what this run would write (the committed layout is stale)")
@@ -1182,7 +1301,10 @@ def main(argv):
             path, stats = generate(args.content, name, args.base, args.force, args.scripts,
                                    args.lane, wire=args.wire, pure=pure,
                                    pure_assets_file=args.pure_assets,
-                                   client_revconfig=args.client_revconfig, check=args.check)
+                                   client_revconfig=args.client_revconfig, check=args.check,
+                                   world_roots=args.world_client,
+                                   world_assets_file=args.world_assets,
+                                   server_roots=args.server_configs)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1

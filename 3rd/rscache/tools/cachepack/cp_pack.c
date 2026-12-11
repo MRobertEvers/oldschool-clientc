@@ -205,6 +205,10 @@ struct CP_PackStats
     /** Client encodings written into the server pack (`pack_server_records`). */
     int server_client_records;
     int server_client_bytes;
+    /** `client = pure <root>...`: the world's records on the pure client, and
+     *  how many of the export's they replaced whole. */
+    int world_records;
+    int world_replaced;
 };
 
 /* ---- the server pack ----------------------------------------------------- */
@@ -2942,7 +2946,94 @@ pack_type(
             cp_merge_free(&merged);
             return 0;
         }
-        ok = cp_merge_add(&pure, &layer, 0, found[0]);
+        /* `client = pure <root>...`: the world's own client records. A record
+         * one of its roots states replaces the export's whole (enum_3504, the
+         * live world's fps rows); one only it states is added (its own npcs). */
+        {
+            struct CP_ConfigFile world[CP_PACK_MAX_SOURCES];
+            const char* world_path[CP_PACK_MAX_SOURCES];
+            int world_count = 0;
+
+            for( int i = 1; i < found_count && ok; i++ )
+            {
+                int under = 0;
+
+                for( int r = 0; r < ctx->client_root_count && !under; r++ )
+                {
+                    size_t n = strlen(ctx->client_roots[r]);
+
+                    under = strncmp(found[i], ctx->client_roots[r], n) == 0 &&
+                            found[i][n] == '/';
+                }
+                if( !under )
+                    continue;
+                if( !cp_config_file_load(&world[world_count], found[i]) )
+                {
+                    fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
+                            found[i]);
+                    ok = 0;
+                    break;
+                }
+                world_path[world_count++] = found[i];
+            }
+            for( int c = 0; ok && c < layer.count; )
+            {
+                int replaced = 0;
+
+                for( int w = 0; w < world_count && !replaced; w++ )
+                {
+                    for( int k = 0; k < world[w].count && !replaced; k++ )
+                        replaced = strcmp(world[w].configs[k].debugname,
+                                          layer.configs[c].debugname) == 0;
+                }
+                if( !replaced )
+                {
+                    c++;
+                    continue;
+                }
+                for( int j = 0; j < layer.configs[c].count; j++ )
+                {
+                    free(layer.configs[c].lines[j].key);
+                    free(layer.configs[c].lines[j].value);
+                }
+                free(layer.configs[c].lines);
+                free(layer.configs[c].debugname);
+                memmove(&layer.configs[c], &layer.configs[c + 1],
+                        (size_t)(layer.count - c - 1) * sizeof(layer.configs[0]));
+                layer.count--;
+                stats->world_replaced++;
+            }
+            if( ok )
+                ok = cp_merge_add(&pure, &layer, 0, found[0]);
+            for( int w = 0; w < world_count; w++ )
+            {
+                /* A world record is its client section; its server params (if
+                 * any) are in its server file. One that states no `param` line
+                 * has no client params: `param=default`, as the export writes. */
+                for( int k = 0; ok && k < world[w].count; k++ )
+                {
+                    struct CP_Config* c = &world[w].configs[k];
+
+                    if( cp_config_get(c, "param") )
+                        continue;
+                    c->lines = realloc(c->lines, (size_t)(c->count + 1) * sizeof(c->lines[0]));
+                    assert(c->lines);
+                    c->lines[c->count].key = strdup("param");
+                    c->lines[c->count].value = strdup("default");
+                    assert(c->lines[c->count].key);
+                    assert(c->lines[c->count].value);
+                    c->lines[c->count].line_no = 0;
+                    c->count++;
+                    c->capacity = c->count;
+                }
+                if( ok )
+                {
+                    ok = cp_merge_add(&pure, &world[w], 3, world_path[w]);
+                    stats->world_records += world[w].count;
+                }
+                cp_config_file_free(&world[w]);
+            }
+        }
         cp_config_file_free(&layer);
         if( !ok )
         {
@@ -3036,6 +3127,10 @@ pack_type(
     if( pure_skipped )
         printf("  %-11s   pure client: the export's [default] block left to the server\n",
                type->name);
+    if( stats->world_records )
+        printf("  %-11s   pure client: %d of the world's own record(s), %d replacing the "
+               "export's\n",
+               type->name, stats->world_records, stats->world_replaced);
     /* The server half of every record, now that the client set is known. */
     if( server_dir && !pack_server_records(ctx, type_id, &merged, server_dir, stats, &routing,
                                            client_ids, client_id_count) )

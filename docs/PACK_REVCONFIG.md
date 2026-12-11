@@ -564,6 +564,48 @@ What goes away when this lands: `configs/treeedits.<type>` and
 `[sources] client = pure|tree`, the `<kind>/osrs243/` copies of assets
 the tree had edited, `pure_assets.txt` and `lane_candidates.txt`.
 
+**As built (2026-12-11).** `pack/torirs/` is generated like osrs243's
+(`make -C src pack-revconfig-torirs`, checked by `check-pack-revconfigs`)
+and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
+--server-cache` ships it (`LIVE_LAYOUTS`), and the packaged manifest names
+`revconfig/torirs/client_revconfig_torirs.ini`.
+
+- `configs/torirs/` holds a `.revision` marker, so no layout's walk reads it
+  unless its revconfig names it. `pack/torirs` says
+  `configs = configs configs/torirs server/scripts` and
+  `client = pure configs/torirs`: the client is the cache's export, and a
+  record a world root states replaces the export's record of that name
+  whole (enum_3504) or is added (the 40 halloween and thistle records, on
+  `tables/<type>.world.alloc`, pinned as their ledgers pin them). A world
+  record with no `param` line has no client params; its server params are
+  in its server file. `pack/osrs243` names `configs/torirs` too
+  (`--server-configs`): the shared server scripts use those records, so the
+  osrs243 server has them whole; its client does not.
+- A record's client section is in `configs/torirs/`, its server section
+  where it was (`server/scripts/seasonal/configs/halloween2026_cast.npc`,
+  `server/scripts/edited/thistle_*/configs/`).
+- `pack/torirs/assets.txt` lists the groups the world packs from
+  `<kind>/torirs/<name>` (`file("torirs/<name>")`): the login screen
+  (binary 0/2/3, song 0, 8 sprites), scripts 907, 3645, 3646 and 6716.
+  `PROVENANCE.md` beside it says where the login screen came from.
+- `[sources] statements = ../osrs243`: a world over a revision's cache reads
+  that revision's statements (sprite encodings, long script vars).
+- A clientscript whose cache-made header is the unpack's `[proc,script<id>]`
+  (the name is in its bytes) is called by its pack line's name.
+- `revconfig/torirs/client_revconfig_torirs.ini` is osrs243's but for its
+  header and `[pack] revconfig = pack_revconfig_torirs.ini`;
+  `tools/check_client_revconfig_twins.py` (in `check-client-revconfig`)
+  fails when they differ anywhere else.
+
+Gates measured on that build: the torirs client against `cache.osrs243`
+differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
+3646, 6716 (the 2740 login screen equals 243's own); the osrs243 pure
+client is `cache.osrs243` byte for byte (3a72b58a); both servers against
+the previous server pack: 207,645 records, 2 differ (enum_3504, enum_5605),
+10 deleted; a real client logs in to the torirs pair
+(`tools/agent/test_game_verbs.py --pair --client-revconfig`), and with the
+osrs243 client revconfig the client refuses that cache before it dials.
+
 What the 209 "tree edit" records and 17 "edited" asset groups turned out
 to be (2026-12-11):
 
@@ -693,10 +735,10 @@ reads a committed pack revconfig and never writes one.
 | layout | built by | its client |
 | --- | --- | --- |
 | `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
-| `pack/osrs243_tree/` | `make -C src torirsserver-servcache-tree`, and what `build_package.py --server-cache` ships | the merged tree, as the live world's client needs, until a lane carries the tree's own |
+| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`pack/torirs/assets.txt`) |
 
 `make -C src pack-revconfig-osrs243` (`--pure --pure-assets
-pack/osrs243/pure_assets.txt`), `pack-revconfig-osrs243_tree` and
+pack/osrs243/pure_assets.txt`), `pack-revconfig-torirs` and
 `pack-revconfig-osrs1` regenerate them (then commit), and
 `check-pack-revconfigs`, part of `check-content-staleness`, fails when a
 committed one is not what the generator writes (`pack_revconfig_init.py
