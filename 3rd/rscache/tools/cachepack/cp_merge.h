@@ -167,6 +167,13 @@ cp_merge_rank_for(int index, const char* path);
  * and the `*.generated.*` tables; 3 what a person wrote.
  */
 
+/** 1 when `key` is one the client reads: the type's key table encodes it, or
+ *  a register field the client reads (`client = native`, `text = param`). */
+int
+cp_merge_client_key(
+    const struct CP_MergeSet* set,
+    const char* key);
+
 /**
  * Fold `file` into `set` at `rank`.
  *
