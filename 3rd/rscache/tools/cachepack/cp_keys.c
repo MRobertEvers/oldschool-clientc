@@ -539,7 +539,11 @@ cp_state_path(
     if( ctx->statedir[0] )
         snprintf(out, cap, "%s/%s", ctx->statedir, file);
     else
-        snprintf(out, cap, "%s/pack/%s", ctx->srcdir, file);
+    {
+        /* One place, both modes: beside pack_revconfig_<rev>.ini. */
+        assert(ctx->rev_name[0]);
+        snprintf(out, cap, "%s/pack/%s/%s", ctx->srcdir, ctx->rev_name, file);
+    }
 }
 
 void

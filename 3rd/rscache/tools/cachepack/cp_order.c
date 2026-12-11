@@ -547,7 +547,7 @@ order_load(
     FILE* in;
 
     file->loaded = 1;
-    snprintf(path, sizeof(path), "%s/configs/all.%s.order", ctx->srcdir, cp_type(type_id)->name);
+    cp_order_path(ctx, cp_type(type_id)->name, path, sizeof(path));
     in = fopen(path, "rb");
     if( !in )
         return; /* no record has an order of its own */
@@ -661,4 +661,19 @@ cp_order_release(void)
         free(g_order[t].lines);
         memset(&g_order[t], 0, sizeof(g_order[t]));
     }
+}
+
+void
+cp_order_path(
+    const struct CP_Ctx* ctx,
+    const char* type,
+    char* out,
+    size_t cap)
+{
+    assert(ctx);
+    assert(type);
+    assert(out);
+    /* The revision's records are its own: configs/<rev>/. */
+    assert(ctx->rev_name[0]);
+    snprintf(out, cap, "%s/configs/%s/all.%s.order", ctx->srcdir, ctx->rev_name, type);
 }

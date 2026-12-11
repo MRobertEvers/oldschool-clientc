@@ -287,19 +287,25 @@ cp_assets_import(
     const char* archive_list_path);
 
 /**
- * The file stem a pack line's name means: `<content>/<kind dir>/<name>`, or,
- * for a name that starts with `/`, `<content><name>` -- a file anywhere under
- * the content root (`/models/osrs1/model_10`), so a revision's pack can name
- * an asset that another revision's unpack filed, wherever it sits. A pack
- * line's name is a path, not an id.
+ * `<content>/<kind dir>/<file>`: the stem of a group's files, where `file` is
+ * its pack line's `file("...")` path, or its name when the line has none
+ * (cp_asset_file). The one way a pack line names where its bytes are.
  */
 void
 cp_asset_path(
     const struct CP_Ctx* ctx,
     const struct CP_Asset* asset,
-    const char* name,
+    const char* file,
     char* out,
     size_t cap);
+
+/** Archive `archive_id`'s `file("...")` path, or its name when its line has
+ *  none; NULL when the pack does not list it. */
+const char*
+cp_asset_file(
+    const struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id);
 
 /** What cp_asset_payload found for one archive. */
 enum CP_AssetPayloadResult

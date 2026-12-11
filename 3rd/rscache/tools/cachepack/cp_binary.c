@@ -301,7 +301,7 @@ container_split(
  * sizes present. Keeping the two identical is what makes a from-scratch cache
  * one cache rather than two halves written by different rules.
  */
-static struct RSCache_ReferenceTable*
+struct RSCache_ReferenceTable*
 cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
 {
     struct RSCache_ReferenceTable* rt;
@@ -318,8 +318,7 @@ cp_reference_ensure(struct CP_Ctx* ctx, int table_id)
     }
 
     rt = calloc(1, sizeof(*rt));
-    if( !rt )
-        return NULL;
+    assert(rt);
     rt->format = 7;
     rt->version = 1;
     rt->flags = RSCACHE_REFTABLE_FLAG_SIZES;
@@ -537,7 +536,10 @@ cp_reference_sync(
         }
 
         *out_dirty = 1;
-        cp_warn(ctx, &ctx->warn_reference_added,
+        /* Building on an empty stand-in (`pack --revconfig --exact`) every
+         * entry is new: that is the point, not news. */
+        if( !ctx->rev_empty_base[0] )
+            cp_warn(ctx, &ctx->warn_reference_added,
                 "idx%d archive %d added to the reference table", table_id, archive_id);
     }
 
