@@ -82,10 +82,10 @@ seq_jag_frames_get(
     for( int i = 0; i < seq->frame_count; i++ )
     {
         int iframe;
-        seq->frames[i] = g2(buffer);
-        iframe = g2(buffer);
+        seq->frames[i] = g2_12(buffer);
+        iframe = g2_12(buffer);
         seq->iframes[i] = iframe == 65535 ? -1 : iframe;
-        seq->delay[i] = g2(buffer);
+        seq->delay[i] = g2_12(buffer);
     }
     return true;
 }
@@ -106,9 +106,9 @@ seq_jag_frames_put(
     p1(buffer, seq->frame_count);
     for( int i = 0; i < seq->frame_count; i++ )
     {
-        p2(buffer, seq->frames[i]);
-        p2(buffer, seq->iframes[i] == -1 ? 65535 : seq->iframes[i]);
-        p2(buffer, seq->delay[i]);
+        p2_12(buffer, seq->frames[i]);
+        p2_12(buffer, seq->iframes[i] == -1 ? 65535 : seq->iframes[i]);
+        p2_12(buffer, seq->delay[i]);
     }
 }
 
@@ -119,7 +119,7 @@ seq_jag_loops_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_JAG(record)->loops = g2(buffer);
+    SEQ_JAG(record)->loops = g2_12(buffer);
     return true;
 }
 
@@ -133,7 +133,7 @@ seq_jag_loops_put(
     if( seq->loops == -1 )
         return;
     p1(buffer, row->code);
-    p2(buffer, seq->loops);
+    p2_12(buffer, seq->loops);
 }
 
 static bool
@@ -225,8 +225,8 @@ seq_jag_stretches_put(
     }
 
 SEQ_JAG_SCALAR(priority, priority, g1, p1, 5)
-SEQ_JAG_SCALAR(replaceheldleft, replaceheldleft, g2, p2, -1)
-SEQ_JAG_SCALAR(replaceheldright, replaceheldright, g2, p2, -1)
+SEQ_JAG_SCALAR(replaceheldleft, replaceheldleft, g2_12, p2_12, -1)
+SEQ_JAG_SCALAR(replaceheldright, replaceheldright, g2_12, p2_12, -1)
 SEQ_JAG_SCALAR(maxloops, maxloops, g1, p1, 99)
 SEQ_JAG_SCALAR(preanim_move, preanim_move, g1, p1, -1)
 SEQ_JAG_SCALAR(postanim_move, postanim_move, g1, p1, -1)

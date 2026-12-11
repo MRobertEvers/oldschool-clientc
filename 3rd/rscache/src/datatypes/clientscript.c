@@ -54,25 +54,25 @@ cs2_script_read_operand(
 {
     if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
     {
-        script->long_operands[op_index] = RSCache_BufferG8(body);
+        script->long_operands[op_index] = RSCache_BufferG8_12345678(body);
         script->int_operands[op_index] = 0;
         return true;
     }
 
     if( cs2_operand_uses_int8(opcode) )
     {
-        script->int_operands[op_index] = (int)RSCache_BufferG1b(body);
+        script->int_operands[op_index] = (int)RSCache_BufferG1s(body);
         return true;
     }
 
     switch( rscache_cs2_opcode_operand_kind(opcode) )
     {
     case RSCACHE_CS2_OPERAND_STRING:
-        script->string_operands[op_index] = RSCache_BufferReadStringNullTerminated(body);
+        script->string_operands[op_index] = RSCache_BufferGjstr(body);
         script->int_operands[op_index] = 0;
         break;
     case RSCACHE_CS2_OPERAND_INT8:
-        script->int_operands[op_index] = (int)RSCache_BufferG1b(body);
+        script->int_operands[op_index] = (int)RSCache_BufferG1s(body);
         break;
     case RSCACHE_CS2_OPERAND_NONE:
         script->int_operands[op_index] = 0;
@@ -80,7 +80,7 @@ cs2_script_read_operand(
     case RSCACHE_CS2_OPERAND_INT32:
     default:
         /* Long-stack ops 51/52/66-73 are INT32 in the operand-kind table. */
-        script->int_operands[op_index] = RSCache_BufferG4(body);
+        script->int_operands[op_index] = RSCache_BufferG4_1234(body);
         break;
     }
     return true;
@@ -96,12 +96,12 @@ cs2_script_parse_body(
 {
     struct RSCache_Buffer body;
     RSCache_BufferInit(&body, (uint8_t*)data, (uint32_t)data_size);
-    script->signature = RSCache_BufferReadStringNullTerminated(&body);
+    script->signature = RSCache_BufferGjstr(&body);
 
     int op = 0;
     while( body.position < (uint32_t)trailer_pos && op < op_count )
     {
-        int opcode = (int)RSCache_BufferG2(&body);
+        int opcode = (int)RSCache_BufferG2_12(&body);
         script->opcodes[op] = (uint16_t)opcode;
         if( !cs2_script_read_operand(&body, opcode, op, script) )
             return false;
@@ -127,9 +127,9 @@ cs2_script_try_decode_footer(
     struct RSCache_Buffer trailer;
     RSCache_BufferInit(&trailer, (uint8_t*)data + trailer_pos, (uint32_t)(data_size - trailer_pos));
 
-    int op_count = RSCache_BufferG4(&trailer);
-    int local_int_count = (int)RSCache_BufferG2(&trailer);
-    int local_string_count = (int)RSCache_BufferG2(&trailer);
+    int op_count = RSCache_BufferG4_1234(&trailer);
+    int local_int_count = (int)RSCache_BufferG2_12(&trailer);
+    int local_string_count = (int)RSCache_BufferG2_12(&trailer);
     int local_long_count = 0;
     int int_argument_count;
     int string_argument_count;
@@ -137,15 +137,15 @@ cs2_script_try_decode_footer(
 
     if( legacy )
     {
-        int_argument_count = (int)RSCache_BufferG2(&trailer);
-        string_argument_count = (int)RSCache_BufferG2(&trailer);
+        int_argument_count = (int)RSCache_BufferG2_12(&trailer);
+        string_argument_count = (int)RSCache_BufferG2_12(&trailer);
     }
     else
     {
-        local_long_count = (int)RSCache_BufferG2(&trailer);
-        int_argument_count = (int)RSCache_BufferG2(&trailer);
-        string_argument_count = (int)RSCache_BufferG2(&trailer);
-        long_argument_count = (int)RSCache_BufferG2(&trailer);
+        local_long_count = (int)RSCache_BufferG2_12(&trailer);
+        int_argument_count = (int)RSCache_BufferG2_12(&trailer);
+        string_argument_count = (int)RSCache_BufferG2_12(&trailer);
+        long_argument_count = (int)RSCache_BufferG2_12(&trailer);
     }
 
     int switch_table_count = (int)RSCache_BufferG1(&trailer);
@@ -177,7 +177,7 @@ cs2_script_try_decode_footer(
 
     for( int s = 0; s < switch_table_count; s++ )
     {
-        int case_count = (int)RSCache_BufferG2(&trailer);
+        int case_count = (int)RSCache_BufferG2_12(&trailer);
         /* Bounded by what is actually left in the trailer rather than by a
          * fixed ceiling: a case is 8 bytes, so a count that could not fit is
          * a corrupt header, and any count that fits is legitimate. Real
@@ -195,8 +195,8 @@ cs2_script_try_decode_footer(
         }
         for( int c = 0; c < case_count; c++ )
         {
-            script->switch_tables[s].cases[c].key = RSCache_BufferG4(&trailer);
-            script->switch_tables[s].cases[c].target_pc = RSCache_BufferG4(&trailer);
+            script->switch_tables[s].cases[c].key = RSCache_BufferG4_1234(&trailer);
+            script->switch_tables[s].cases[c].target_pc = RSCache_BufferG4_1234(&trailer);
         }
     }
 
@@ -241,12 +241,12 @@ cs2_script_write_operand(
     if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_LONG )
     {
         int64_t value = script->long_operands ? script->long_operands[op_index] : 0;
-        p8(body, value);
+        p8_12345678(body, value);
         return;
     }
     if( cs2_operand_uses_int8(opcode) )
     {
-        p1b(body, script->int_operands[op_index]);
+        p1s(body, script->int_operands[op_index]);
         return;
     }
     switch( rscache_cs2_opcode_operand_kind(opcode) )
@@ -254,17 +254,16 @@ cs2_script_write_operand(
     case RSCACHE_CS2_OPERAND_STRING:
         pjstr(
             body,
-            script->string_operands[op_index] ? script->string_operands[op_index] : "",
-            RSCACHE_JSTR_TERMINATOR_NULL);
+            script->string_operands[op_index] ? script->string_operands[op_index] : "");
         break;
     case RSCACHE_CS2_OPERAND_INT8:
-        p1b(body, script->int_operands[op_index]);
+        p1s(body, script->int_operands[op_index]);
         break;
     case RSCACHE_CS2_OPERAND_NONE:
         break;
     case RSCACHE_CS2_OPERAND_INT32:
     default:
-        p4(body, script->int_operands[op_index]);
+        p4_1234(body, script->int_operands[op_index]);
         break;
     }
 }
@@ -311,35 +310,35 @@ RSCache_ClientScriptEncodeFlags(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
 
-    pjstr(&buffer, cs2->signature ? cs2->signature : "", RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(&buffer, cs2->signature ? cs2->signature : "");
 
     for( int i = 0; i < cs2->op_count; i++ )
     {
         int opcode = (int)cs2->opcodes[i];
-        p2(&buffer, opcode);
+        p2_12(&buffer, opcode);
         cs2_script_write_operand(&buffer, opcode, i, cs2);
     }
 
     /* Fixed trailer fields. The long counts exist only in the modern layout. */
-    p4(&buffer, cs2->op_count);
-    p2(&buffer, cs2->local_int_count);
-    p2(&buffer, cs2->local_string_count);
+    p4_1234(&buffer, cs2->op_count);
+    p2_12(&buffer, cs2->local_int_count);
+    p2_12(&buffer, cs2->local_string_count);
     if( !legacy )
-        p2(&buffer, cs2->local_long_count);
-    p2(&buffer, cs2->int_argument_count);
-    p2(&buffer, cs2->string_argument_count);
+        p2_12(&buffer, cs2->local_long_count);
+    p2_12(&buffer, cs2->int_argument_count);
+    p2_12(&buffer, cs2->string_argument_count);
     if( !legacy )
-        p2(&buffer, cs2->long_argument_count);
+        p2_12(&buffer, cs2->long_argument_count);
     p1(&buffer, cs2->switch_table_count);
 
     for( int i = 0; i < cs2->switch_table_count; i++ )
     {
         const struct RSCache_CS2_ScriptSwitch* table = &cs2->switch_tables[i];
-        p2(&buffer, table->case_count);
+        p2_12(&buffer, table->case_count);
         for( int c = 0; c < table->case_count; c++ )
         {
-            p4(&buffer, table->cases[c].key);
-            p4(&buffer, table->cases[c].target_pc);
+            p4_1234(&buffer, table->cases[c].key);
+            p4_1234(&buffer, table->cases[c].target_pc);
         }
     }
 
@@ -351,7 +350,7 @@ RSCache_ClientScriptEncodeFlags(
      * S=0 -> 1, S=50 -> 51, S=92 -> 93, S=162 -> 163, S=192 -> 193, S=418 -> 419.
      * The +1 is the switch-count byte, which the footer size does not cover.
      */
-    p2(&buffer, cs2_switch_bytes(cs2) + 1);
+    p2_12(&buffer, cs2_switch_bytes(cs2) + 1);
 
     return buffer.position;
 }

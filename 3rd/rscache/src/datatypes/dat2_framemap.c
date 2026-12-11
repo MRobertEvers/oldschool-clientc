@@ -137,7 +137,7 @@ framemap_new_decode(
         def->has_masks = true;
         def->masks = RSCACHE_MALLOC((size_t)def->length * sizeof(uint16_t));
         for( int i = 0; i < def->length; i++ )
-            def->masks[i] = (uint16_t)g2(buffer);
+            def->masks[i] = (uint16_t)g2_12(buffer);
     }
 
     for( int i = 0; i < def->length; i++ )
@@ -255,7 +255,7 @@ RSCache_Dat2FramemapEncodeCodec(
     if( codec_version >= RSCACHE_CODEC_FRAMEMAP_V3 )
     {
         for( int i = 0; i < def->length; i++ )
-            p2(&buffer, def->masks[i]);
+            p2_12(&buffer, def->masks[i]);
     }
 
     for( int i = 0; i < def->length; i++ )

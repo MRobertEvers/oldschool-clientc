@@ -72,7 +72,7 @@ RSCache_Dat1PixFontNewDecode(
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
     // skip cropW and cropH
-    indexbuf.position = g2(&databuf) + 4;
+    indexbuf.position = g2_12(&databuf) + 4;
     int off = g1(&indexbuf);
     if( off > 0 )
         // skip palette
@@ -83,8 +83,8 @@ RSCache_Dat1PixFontNewDecode(
         pixfont->char_offset_x[i] = g1(&indexbuf);
         pixfont->char_offset_y[i] = g1(&indexbuf);
 
-        int w = g2(&indexbuf);
-        int h = g2(&indexbuf);
+        int w = g2_12(&indexbuf);
+        int h = g2_12(&indexbuf);
         pixfont->char_mask_width[i] = w;
         pixfont->char_mask_height[i] = h;
 
@@ -101,14 +101,14 @@ RSCache_Dat1PixFontNewDecode(
         if( type == 0 )
         {
             for( int j = 0; j < len; j++ )
-                pixfont->char_mask[i][j] = g1b(&databuf);
+                pixfont->char_mask[i][j] = g1s(&databuf);
         }
         else if( type == 1 )
         {
             for( int x = 0; x < w; x++ )
             {
                 for( int y = 0; y < h; y++ )
-                    pixfont->char_mask[i][x + y * w] = g1b(&databuf);
+                    pixfont->char_mask[i][x + y * w] = g1s(&databuf);
             }
         }
 
@@ -172,7 +172,7 @@ RSCache_Dat1PixFontFullNewDecode(
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
     // skip cropW and cropH
-    indexbuf.position = g2(&databuf) + 4;
+    indexbuf.position = g2_12(&databuf) + 4;
     int off = g1(&indexbuf);
     if( off > 0 )
         // skip palette
@@ -182,8 +182,8 @@ RSCache_Dat1PixFontFullNewDecode(
     {
         int offset_x = g1(&indexbuf);
         int offset_y = g1(&indexbuf);
-        int w = g2(&indexbuf);
-        int h = g2(&indexbuf);
+        int w = g2_12(&indexbuf);
+        int h = g2_12(&indexbuf);
         int type = g1(&indexbuf);
         int len = w * h;
 
@@ -200,14 +200,14 @@ RSCache_Dat1PixFontFullNewDecode(
         if( type == 0 )
         {
             for( int j = 0; j < len; j++ )
-                mask[j] = g1b(&databuf);
+                mask[j] = g1s(&databuf);
         }
         else if( type == 1 )
         {
             for( int x = 0; x < w; x++ )
             {
                 for( int y = 0; y < h; y++ )
-                    mask[x + y * w] = g1b(&databuf);
+                    mask[x + y * w] = g1s(&databuf);
             }
         }
 

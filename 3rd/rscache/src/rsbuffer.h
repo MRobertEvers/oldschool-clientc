@@ -61,7 +61,7 @@ struct RSCache_Buffer
  * A decoder ("form") may read a record straight through and test once at the
  * end, instead of checking the cursor before every field:
  *
- *     int a = g1(buf); int b = g2(buf); char* s = gcstring(buf); ...
+ *     int a = g1(buf); int b = g2_12(buf); char* s = gjstr(buf); ...
  *     if( RSCache_BufferShortRead(buf) ) { ...record was truncated... }
  *
  * When a read below needs more bytes than remain it returns 0 (a NUL-terminated
@@ -263,41 +263,41 @@ RSCache_BufferP1(
     int value);
 // signed
 int8_t
-RSCache_BufferG1b(struct RSCache_Buffer* buffer);
+RSCache_BufferG1s(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP1b(
+RSCache_BufferP1s(
     struct RSCache_Buffer* buffer,
     int value);
 int
-RSCache_BufferG2(struct RSCache_Buffer* buffer);
+RSCache_BufferG2_12(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP2(
+RSCache_BufferP2_12(
     struct RSCache_Buffer* buffer,
     int value);
 // signed
 int
-RSCache_BufferG2b(struct RSCache_Buffer* buffer);
+RSCache_BufferG2s_12(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP2b(
+RSCache_BufferP2s_12(
     struct RSCache_Buffer* buffer,
     int value);
 int
-RSCache_BufferG3(struct RSCache_Buffer* buffer);
+RSCache_BufferG3_123(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP3(
+RSCache_BufferP3_123(
     struct RSCache_Buffer* buffer,
     int value);
 int
-RSCache_BufferG4(struct RSCache_Buffer* buffer);
+RSCache_BufferG4_1234(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP4(
+RSCache_BufferP4_1234(
     struct RSCache_Buffer* buffer,
     int value);
 
 int64_t
-RSCache_BufferG8(struct RSCache_Buffer* buffer);
+RSCache_BufferG8_12345678(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferP8(
+RSCache_BufferP8_12345678(
     struct RSCache_Buffer* buffer,
     int64_t value);
 
@@ -306,17 +306,17 @@ RSCache_BufferP8(
  * Equivalent to Java's DataInputStream.readFloat / ByteBuffer.readFloat.
  */
 float
-RSCache_BufferReadFloat(struct RSCache_Buffer* buffer);
+RSCache_BufferG4f_1234(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferWriteFloat(
+RSCache_BufferP4f_1234(
     struct RSCache_Buffer* buffer,
     float value);
 
 int
-RSCache_BufferReadUsmart(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart2or4_assert(struct RSCache_Buffer* buffer);
 /** u16 when the value fits in 15 bits, else u32 with the top bit set. */
 void
-RSCache_BufferWriteUsmart(
+RSCache_BufferPsmart2or4(
     struct RSCache_Buffer* buffer,
     int value);
 
@@ -324,49 +324,49 @@ RSCache_BufferWriteUsmart(
  * RS2 build-669+ "varuint": a u16 when the top bit of the first byte is clear,
  * otherwise a u32 with that bit masked off.
  *
- * Distinct from RSCache_BufferReadBigSmart, which is the same width rule with a
+ * Distinct from RSCache_BufferGsmart2or4null, which is the same width rule with a
  * reserved 32767 meaning -1. Model ids in the 727-era npc/obj records use this
  * form, where 32767 is an ordinary id and must not become a sentinel.
  */
 int
-RSCache_BufferReadVarUInt(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart2or4(struct RSCache_Buffer* buffer);
 
 int
-RSCache_BufferReadBigSmart(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart2or4null(struct RSCache_Buffer* buffer);
 /** -1 encodes as the reserved 2-byte 32767. */
 void
-RSCache_BufferWriteBigSmart(
+RSCache_BufferPsmart2or4null(
     struct RSCache_Buffer* buffer,
     int value);
 
 char*
-RSCache_BufferReadStringNullTerminated(struct RSCache_Buffer* buffer);
+RSCache_BufferGjstr(struct RSCache_Buffer* buffer);
 char*
-RSCache_BufferReadStringNewlineTerminated(struct RSCache_Buffer* buffer);
+RSCache_BufferGstrnl(struct RSCache_Buffer* buffer);
 
 int
-RSCache_BufferReadUnsignedIntSmartShortCompat(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart1or2extended(struct RSCache_Buffer* buffer);
 /** Emits as many 32767 escapes as the magnitude needs, then the remainder.
  *  A value that is an exact multiple of 32767 still needs the trailing
  *  remainder byte(s) or the reader would keep consuming. */
 void
-RSCache_BufferWriteUnsignedIntSmartShortCompat(
+RSCache_BufferPsmart1or2extended(
     struct RSCache_Buffer* buffer,
     int value);
 
 int
-RSCache_BufferReadShortSmart(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart1or2s(struct RSCache_Buffer* buffer);
 /** 1 byte over [-64, 63], else 2 bytes over [-16384, 16383]. */
 void
-RSCache_BufferWriteShortSmart(
+RSCache_BufferPsmart1or2s(
     struct RSCache_Buffer* buffer,
     int value);
 
 int
-RSCache_BufferReadUnsignedShortSmart(struct RSCache_Buffer* buffer);
+RSCache_BufferGsmart1or2(struct RSCache_Buffer* buffer);
 /** 1 byte over [0, 127], else 2 bytes over [0, 32767]. */
 void
-RSCache_BufferWriteUnsignedShortSmart(
+RSCache_BufferPsmart1or2(
     struct RSCache_Buffer* buffer,
     int value);
 
@@ -374,18 +374,18 @@ RSCache_BufferWriteUnsignedShortSmart(
  * 7 data bits per byte, low byte first, high bit set means "more bytes follow".
  * Used by the DBTABLEINDEX (cache table 21) and DBROW tableId (config kind 38). */
 int
-RSCache_BufferReadVarInt2(struct RSCache_Buffer* buffer);
+RSCache_BufferGvarint2(struct RSCache_Buffer* buffer);
 void
-RSCache_BufferWriteVarInt2(
+RSCache_BufferPvarint2(
     struct RSCache_Buffer* buffer,
     int value);
 
 void
-RSCache_BufferReadParams(
+RSCache_BufferGparams(
     struct RSCache_Buffer* buffer,
     struct RSCache_Params* params);
 /**
- * Exactly the bytes `RSCache_BufferWriteParams` will write.
+ * Exactly the bytes `RSCache_BufferPparams` will write.
  *
  * Derived from the writer rather than guessed: the count byte, then per entry a
  * kind byte, a 3-byte key and a payload of 4 (int), 8 (long) or `strlen + 1`
@@ -396,31 +396,28 @@ RSCache_BufferReadParams(
 uint32_t
 RSCache_BufferParamsBound(const struct RSCache_Params* params);
 
-/** Inverse of RSCache_BufferReadParams. Param order is preserved, so a decode
+/** Inverse of RSCache_BufferGparams. Param order is preserved, so a decode
  *  followed by an encode reproduces the original bytes. */
 void
-RSCache_BufferWriteParams(
+RSCache_BufferPparams(
     struct RSCache_Buffer* buffer,
     const struct RSCache_Params* params);
 
 int
-RSCache_BufferReadto(
+RSCache_BufferGdata(
     struct RSCache_Buffer* buffer,
     char* out,
     int out_size,
     int len);
 
 /**
- * Older revs use newline terminated strings. Newer revs use null terminated strings.
- */
-#define RSCACHE_JSTR_TERMINATOR_NEWLINE 0x0A
-#define RSCACHE_JSTR_TERMINATOR_NULL 0x00
-/**
- * Write `str` followed by `terminator`.
+ * pjstr writes `str` then 0x00 (dat2 and later); pstrnl writes `str` then 0x0A
+ * (the older revs' newline-terminated string). A NULL `str` writes only the
+ * terminator.
  *
  * Byte-transparent: both this writer and the matching readers
- * (`RSCache_BufferReadStringNullTerminated` /
- * `RSCache_BufferReadStringNewlineTerminated`) treat cache strings as
+ * (`RSCache_BufferGjstr` /
+ * `RSCache_BufferGstrnl`) treat cache strings as
  * windows-1252 wire bytes and pass them through unchanged. Decode then encode
  * reproduces every byte in 0x01..0xFF. Unicode is a consumer concern — use
  * `RSCache_Cp1252ToUtf8` / `RSCache_Utf8ToCp1252` when a real Unicode string is
@@ -429,8 +426,11 @@ RSCache_BufferReadto(
 void
 RSCache_BufferPjstr(
     struct RSCache_Buffer* buffer,
-    const char* str,
-    int terminator);
+    const char* str);
+void
+RSCache_BufferPstrnl(
+    struct RSCache_Buffer* buffer,
+    const char* str);
 
 /**
  * Convert a NUL-terminated windows-1252 string to UTF-8.
@@ -461,48 +461,48 @@ RSCache_Utf8ToCp1252(
     int dst_size);
 
 void
-RSCache_BufferPwrite(
+RSCache_BufferPdata(
     struct RSCache_Buffer* buffer,
     const uint8_t* data,
     int data_size);
 
 /* Raw-pointer + offset readers (for multi-cursor decode, e.g. model format) */
 int
-RSCache_BufferG1At(
+RSCache_BufferG1_at(
     const uint8_t* data,
     int* offset);
 int
-RSCache_BufferG2At(
+RSCache_BufferG2_12_at(
     const uint8_t* data,
     int* offset);
 int
-RSCache_BufferG4At(
+RSCache_BufferG4_1234_at(
     const uint8_t* data,
     int* offset);
 int
-RSCache_BufferReadShortSmartAt(
+RSCache_BufferGsmart1or2s_at(
     const uint8_t* data,
     int* offset);
 
 /* Raw-pointer + offset writers. Mirror the "At" readers for multi-cursor
  * encode; the caller owns the bounds check. */
 void
-RSCache_BufferP1At(
+RSCache_BufferP1_at(
     uint8_t* data,
     int* offset,
     int value);
 void
-RSCache_BufferP2At(
+RSCache_BufferP2_12_at(
     uint8_t* data,
     int* offset,
     int value);
 void
-RSCache_BufferP4At(
+RSCache_BufferP4_1234_at(
     uint8_t* data,
     int* offset,
     int value);
 void
-RSCache_BufferWriteShortSmartAt(
+RSCache_BufferPsmart1or2s_at(
     uint8_t* data,
     int* offset,
     int value);
@@ -542,28 +542,28 @@ RSCache_BufferP1_sub128(struct RSCache_Buffer* b, int v)
 }
 
 static inline void
-RSCache_BufferP2Le(struct RSCache_Buffer* b, int v)
+RSCache_BufferP2_21(struct RSCache_Buffer* b, int v)
 {
     RSCache_BufferP1(b, v & 0xff);
     RSCache_BufferP1(b, (v >> 8) & 0xff);
 }
 
 static inline void
-RSCache_BufferP2Be_add128(struct RSCache_Buffer* b, int v)
+RSCache_BufferP2_12_add128(struct RSCache_Buffer* b, int v)
 {
     RSCache_BufferP1(b, (v >> 8) & 0xff);
     RSCache_BufferP1(b, (v + 128) & 0xff);
 }
 
 static inline void
-RSCache_BufferP2Le_add128(struct RSCache_Buffer* b, int v)
+RSCache_BufferP2_21_add128(struct RSCache_Buffer* b, int v)
 {
     RSCache_BufferP1(b, (v + 128) & 0xff);
     RSCache_BufferP1(b, (v >> 8) & 0xff);
 }
 
 static inline void
-RSCache_BufferP4Le(struct RSCache_Buffer* b, int v)
+RSCache_BufferP4_4321(struct RSCache_Buffer* b, int v)
 {
     RSCache_BufferP1(b, v & 0xff);
     RSCache_BufferP1(b, (v >> 8) & 0xff);
@@ -592,64 +592,62 @@ RSCache_BufferP4_2143(struct RSCache_Buffer* b, int v)
 #define p1_add128(buffer, value) RSCache_BufferP1_add128(buffer, value)
 #define p1_neg(buffer, value) RSCache_BufferP1_neg(buffer, value)
 #define p1_sub128(buffer, value) RSCache_BufferP1_sub128(buffer, value)
-#define p2_be(buffer, value) RSCache_BufferP2(buffer, value)
-#define p2_le(buffer, value) RSCache_BufferP2Le(buffer, value)
-#define p2_be_add128(buffer, value) RSCache_BufferP2Be_add128(buffer, value)
-#define p2_le_add128(buffer, value) RSCache_BufferP2Le_add128(buffer, value)
-#define p4_be(buffer, value) RSCache_BufferP4(buffer, value)
-#define p4_le(buffer, value) RSCache_BufferP4Le(buffer, value)
+#define p2_21(buffer, value) RSCache_BufferP2_21(buffer, value)
+#define p2_12_add128(buffer, value) RSCache_BufferP2_12_add128(buffer, value)
+#define p2_21_add128(buffer, value) RSCache_BufferP2_21_add128(buffer, value)
+#define p4_4321(buffer, value) RSCache_BufferP4_4321(buffer, value)
 #define p4_3412(buffer, value) RSCache_BufferP4_3412(buffer, value)
 #define p4_2143(buffer, value) RSCache_BufferP4_2143(buffer, value)
 
 #define g1(buffer) RSCache_BufferG1(buffer)
-#define g1b(buffer) RSCache_BufferG1b(buffer)
+#define g1s(buffer) RSCache_BufferG1s(buffer)
 #define p1(buffer, value) RSCache_BufferP1(buffer, value)
-#define p1b(buffer, value) RSCache_BufferP1b(buffer, value)
+#define p1s(buffer, value) RSCache_BufferP1s(buffer, value)
 
-#define g2(buffer) RSCache_BufferG2(buffer)
-#define g2b(buffer) RSCache_BufferG2b(buffer)
-#define p2(buffer, value) RSCache_BufferP2(buffer, value)
-#define p2b(buffer, value) RSCache_BufferP2b(buffer, value)
+#define g2_12(buffer) RSCache_BufferG2_12(buffer)
+#define g2s_12(buffer) RSCache_BufferG2s_12(buffer)
+#define p2_12(buffer, value) RSCache_BufferP2_12(buffer, value)
+#define p2s_12(buffer, value) RSCache_BufferP2s_12(buffer, value)
 
-#define g3(buffer) RSCache_BufferG3(buffer)
-#define p3(buffer, value) RSCache_BufferP3(buffer, value)
-#define g4(buffer) RSCache_BufferG4(buffer)
-#define p4(buffer, value) RSCache_BufferP4(buffer, value)
-#define g8(buffer) RSCache_BufferG8(buffer)
-#define p8(buffer, value) RSCache_BufferP8(buffer, value)
-#define gf(buffer) RSCache_BufferReadFloat(buffer)
-#define pf(buffer, value) RSCache_BufferWriteFloat(buffer, value)
-#define gusmart(buffer) RSCache_BufferReadUsmart(buffer)
-#define pusmart(buffer, value) RSCache_BufferWriteUsmart(buffer, value)
-#define gvaruint(buffer) RSCache_BufferReadVarUInt(buffer)
-#define gbigsmart(buffer) RSCache_BufferReadBigSmart(buffer)
-#define pbigsmart(buffer, value) RSCache_BufferWriteBigSmart(buffer, value)
-#define gushortsmart(buffer) RSCache_BufferReadUnsignedShortSmart(buffer)
-#define pushortsmart(buffer, value) RSCache_BufferWriteUnsignedShortSmart(buffer, value)
-#define gshortsmart(buffer) RSCache_BufferReadShortSmart(buffer)
-#define pshortsmart(buffer, value) RSCache_BufferWriteShortSmart(buffer, value)
-#define guintsmartshortcompat(buffer) RSCache_BufferReadUnsignedIntSmartShortCompat(buffer)
-#define puintsmartshortcompat(buffer, value)                                                       \
-    RSCache_BufferWriteUnsignedIntSmartShortCompat(buffer, value)
-#define gvarint2(buffer) RSCache_BufferReadVarInt2(buffer)
-#define pvarint2(buffer, value) RSCache_BufferWriteVarInt2(buffer, value)
+#define g3_123(buffer) RSCache_BufferG3_123(buffer)
+#define p3_123(buffer, value) RSCache_BufferP3_123(buffer, value)
+#define g4_1234(buffer) RSCache_BufferG4_1234(buffer)
+#define p4_1234(buffer, value) RSCache_BufferP4_1234(buffer, value)
+#define g8_12345678(buffer) RSCache_BufferG8_12345678(buffer)
+#define p8_12345678(buffer, value) RSCache_BufferP8_12345678(buffer, value)
+#define g4f_1234(buffer) RSCache_BufferG4f_1234(buffer)
+#define p4f_1234(buffer, value) RSCache_BufferP4f_1234(buffer, value)
+#define gsmart2or4_assert(buffer) RSCache_BufferGsmart2or4_assert(buffer)
+#define psmart2or4(buffer, value) RSCache_BufferPsmart2or4(buffer, value)
+#define gsmart2or4(buffer) RSCache_BufferGsmart2or4(buffer)
+#define gsmart2or4null(buffer) RSCache_BufferGsmart2or4null(buffer)
+#define psmart2or4null(buffer, value) RSCache_BufferPsmart2or4null(buffer, value)
+#define gsmart1or2(buffer) RSCache_BufferGsmart1or2(buffer)
+#define psmart1or2(buffer, value) RSCache_BufferPsmart1or2(buffer, value)
+#define gsmart1or2s(buffer) RSCache_BufferGsmart1or2s(buffer)
+#define psmart1or2s(buffer, value) RSCache_BufferPsmart1or2s(buffer, value)
+#define gsmart1or2extended(buffer) RSCache_BufferGsmart1or2extended(buffer)
+#define psmart1or2extended(buffer, value) RSCache_BufferPsmart1or2extended(buffer, value)
+#define gvarint2(buffer) RSCache_BufferGvarint2(buffer)
+#define pvarint2(buffer, value) RSCache_BufferPvarint2(buffer, value)
 
-#define gcstring(buffer) RSCache_BufferReadStringNullTerminated(buffer)
-#define gstringnewline(buffer) RSCache_BufferReadStringNewlineTerminated(buffer)
-#define pjstr(buffer, str, terminator) RSCache_BufferPjstr(buffer, str, terminator)
+#define gjstr(buffer) RSCache_BufferGjstr(buffer)
+#define gstrnl(buffer) RSCache_BufferGstrnl(buffer)
+#define pjstr(buffer, str) RSCache_BufferPjstr(buffer, str)
+#define pstrnl(buffer, str) RSCache_BufferPstrnl(buffer, str)
 
-#define gparams(buffer, params) RSCache_BufferReadParams(buffer, params)
-#define pparams(buffer, params) RSCache_BufferWriteParams(buffer, params)
-#define greadto(buffer, out, out_size, len) RSCache_BufferReadto(buffer, out, out_size, len)
-#define pbuf(buffer, data, data_size) RSCache_BufferPwrite(buffer, data, data_size)
+#define gparams(buffer, params) RSCache_BufferGparams(buffer, params)
+#define pparams(buffer, params) RSCache_BufferPparams(buffer, params)
+#define gdata(buffer, out, out_size, len) RSCache_BufferGdata(buffer, out, out_size, len)
+#define pdata(buffer, data, data_size) RSCache_BufferPdata(buffer, data, data_size)
 
-#define g1at(data, offset) RSCache_BufferG1At(data, offset)
-#define g2at(data, offset) RSCache_BufferG2At(data, offset)
-#define g4at(data, offset) RSCache_BufferG4At(data, offset)
-#define gshortsmartat(data, offset) RSCache_BufferReadShortSmartAt(data, offset)
-#define p1at(data, offset, value) RSCache_BufferP1At(data, offset, value)
-#define p2at(data, offset, value) RSCache_BufferP2At(data, offset, value)
-#define p4at(data, offset, value) RSCache_BufferP4At(data, offset, value)
-#define pshortsmartat(data, offset, value) RSCache_BufferWriteShortSmartAt(data, offset, value)
+#define g1_at(data, offset) RSCache_BufferG1_at(data, offset)
+#define g2_12_at(data, offset) RSCache_BufferG2_12_at(data, offset)
+#define g4_1234_at(data, offset) RSCache_BufferG4_1234_at(data, offset)
+#define gsmart1or2s_at(data, offset) RSCache_BufferGsmart1or2s_at(data, offset)
+#define p1_at(data, offset, value) RSCache_BufferP1_at(data, offset, value)
+#define p2_12_at(data, offset, value) RSCache_BufferP2_12_at(data, offset, value)
+#define p4_1234_at(data, offset, value) RSCache_BufferP4_1234_at(data, offset, value)
+#define psmart1or2s_at(data, offset, value) RSCache_BufferPsmart1or2s_at(data, offset, value)
 
 #endif

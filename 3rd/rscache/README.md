@@ -631,7 +631,7 @@ consumption over the corpus:
   param does not record whether the type arrived via opcode 1 or 8; mapelement
   keeps only the fields the MEC_* scripts read. All still round-trip
   *semantically*. Cache strings are windows-1252 wire bytes end-to-end
-  (`gcstring` / `pjstr` are byte-transparent); use `RSCache_Cp1252ToUtf8` when a
+  (`gjstr` / `pjstr` are byte-transparent); use `RSCache_Cp1252ToUtf8` when a
   Unicode form is needed.
 
 ### A worked example: how spotanim was wrong
@@ -786,7 +786,7 @@ Available primitives:
 | Need | Function |
 |---|---|
 | grow-on-write buffer | `RSCache_BufferInitAlloc` / `Detach` / `Release` |
-| every `p` writer | `p1 p1b p2 p2b p3 p4 p8 pf pusmart pbigsmart pshortsmart pushortsmart puintsmartshortcompat pvarint2 pparams pjstr pbuf` |
+| every `p` writer | `p1 p1s p2_12 p2s_12 p3_123 p4_1234 p8_12345678 p4f_1234 psmart2or4 psmart2or4null psmart1or2s psmart1or2 psmart1or2extended pvarint2 pparams pjstr pstrnl pdata` |
 | reflected CRC-32 | `RSCache_Crc32` — for reference tables |
 | bzip2 CRC-32 | `RSCache_Crc32Bzip2` — *different function*, internal to bzip2 |
 | whirlpool | `RSCache_Whirlpool` |

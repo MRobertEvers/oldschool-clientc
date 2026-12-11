@@ -149,7 +149,7 @@ struct RSCache_OpcodeCodec
      *         struct ServerNpc* npc = rec;
      *         if( client->decode_op(&npc->base, op, buf, flags) )
      *             return true;
-     *         switch( op ) { case 77: npc->hitpoints = g2(buf); return true; }
+     *         switch( op ) { case 77: npc->hitpoints = g2_12(buf); return true; }
      *         return false;
      *     }
      *

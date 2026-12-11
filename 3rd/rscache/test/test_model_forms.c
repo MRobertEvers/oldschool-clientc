@@ -97,7 +97,7 @@ oracle_g1(
         *offset += 1;
         return 0;
     }
-    return RSCache_BufferG1At(data, offset);
+    return RSCache_BufferG1_at(data, offset);
 }
 
 static int
@@ -110,7 +110,7 @@ oracle_g2(
         *offset += 2;
         return 0;
     }
-    return RSCache_BufferG2At(data, offset);
+    return RSCache_BufferG2_12_at(data, offset);
 }
 
 static int
@@ -123,7 +123,7 @@ oracle_g4(
         *offset += 4;
         return 0;
     }
-    return RSCache_BufferG4At(data, offset);
+    return RSCache_BufferG4_1234_at(data, offset);
 }
 
 static int
@@ -142,13 +142,13 @@ oracle_gsmart(
         *offset += 2;
         return 0;
     }
-    return RSCache_BufferReadShortSmartAt(data, offset);
+    return RSCache_BufferGsmart1or2s_at(data, offset);
 }
 
-#define RSCache_BufferG1At oracle_g1
-#define RSCache_BufferG2At oracle_g2
-#define RSCache_BufferG4At oracle_g4
-#define RSCache_BufferReadShortSmartAt oracle_gsmart
+#define RSCache_BufferG1_at oracle_g1
+#define RSCache_BufferG2_12_at oracle_g2
+#define RSCache_BufferG4_1234_at oracle_g4
+#define RSCache_BufferGsmart1or2s_at oracle_gsmart
 
 #define RSCache_ModelBonesNewDecode Oracle_ModelBonesNewDecode
 #define RSCache_ModelNewFromArchive Oracle_ModelNewFromArchive
@@ -198,10 +198,10 @@ void Oracle_ModelFree(struct RSCache_Model*);
 #include "test_model_forms_oracle.inc"
 #pragma GCC diagnostic pop
 
-#undef RSCache_BufferG1At
-#undef RSCache_BufferG2At
-#undef RSCache_BufferG4At
-#undef RSCache_BufferReadShortSmartAt
+#undef RSCache_BufferG1_at
+#undef RSCache_BufferG2_12_at
+#undef RSCache_BufferG4_1234_at
+#undef RSCache_BufferGsmart1or2s_at
 #undef RSCache_ModelBonesNewDecode
 #undef RSCache_ModelNewFromArchive
 #undef RSCache_ModelNewFromDatArchive

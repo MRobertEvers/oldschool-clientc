@@ -34,7 +34,7 @@ struct RSCache;
  *     ^   ^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^  ^
  *     |   marker+"%1"  sprite    duration  end
  *
- * `0x25 0x31` is ASCII `"%1"`. The old reading took `08` + `g2(00 25)`, then saw
+ * `0x25 0x31` is ASCII `"%1"`. The old reading took `08` + `g2_12(00 25)`, then saw
  * `0x31` = 49 and consumed the NUL as its operand — landing on **exactly the same
  * byte count**. That is why the old header could claim "verified at 243/243
  * records consuming exactly" and still have the format wrong: consuming the right

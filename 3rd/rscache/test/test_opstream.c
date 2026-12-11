@@ -80,7 +80,7 @@ toy_a_put(const void* r, struct RSCache_Buffer* b, const struct RSCache_OpRow* r
 static bool
 toy_b_get(void* r, struct RSCache_Buffer* b, struct RSCache_OpState* s)
 {
-    TOY(r)->b = g2(b);
+    TOY(r)->b = g2_12(b);
     TOY(r)->prev_seen_by_b = s->prev_code;
     return true;
 }
@@ -89,7 +89,7 @@ static void
 toy_b_put(const void* r, struct RSCache_Buffer* b, const struct RSCache_OpRow* row)
 {
     p1(b, row->code);
-    p2(b, CTOY(r)->b);
+    p2_12(b, CTOY(r)->b);
 }
 
 /* No presence field: the put decides from the value (dat1 style). */
@@ -138,7 +138,7 @@ toy_skip_get(void* r, struct RSCache_Buffer* b, struct RSCache_OpState* s)
 {
     (void)r;
     (void)s;
-    (void)g2(b);
+    (void)g2_12(b);
     return true;
 }
 
@@ -150,14 +150,14 @@ toy_b_wide_put(const void* r, struct RSCache_Buffer* b, const struct RSCache_OpR
     if( CTOY(r)->b <= 1000 )
         return;
     p1(b, row->code);
-    p2(b, CTOY(r)->b);
+    p2_12(b, CTOY(r)->b);
 }
 
 static bool
 toy_wide_get(void* r, struct RSCache_Buffer* b, struct RSCache_OpState* s)
 {
     (void)s;
-    TOY(r)->b = g2(b);
+    TOY(r)->b = g2_12(b);
     return true;
 }
 

@@ -130,9 +130,9 @@ encode_model_list(
     for( int i = 0; i < count; i++ )
     {
         if( use_int_ids )
-            p4(buffer, ids[i]);
+            p4_1234(buffer, ids[i]);
         else
-            p2(buffer, ids[i]);
+            p2_12(buffer, ids[i]);
     }
 }
 
@@ -147,10 +147,10 @@ encode_turn_anims(
     int right)
 {
     p1(buffer, opcode);
-    p2(buffer, forward);
-    p2(buffer, back);
-    p2(buffer, left);
-    p2(buffer, right);
+    p2_12(buffer, forward);
+    p2_12(buffer, back);
+    p2_12(buffer, left);
+    p2_12(buffer, right);
 }
 
 uint32_t
@@ -197,13 +197,13 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     {
         assert(npc->name);
         p1(&buffer, 2);
-        pjstr(&buffer, npc->name, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, npc->name);
     }
     if( NPC_HAS(DESC) )
     {
         assert(npc->desc);
         p1(&buffer, 3);
-        pjstr(&buffer, npc->desc, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, npc->desc);
     }
     if( NPC_HAS(SIZE) )
     {
@@ -213,7 +213,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(READY_ANIM) )
     {
         p1(&buffer, 13);
-        p2(&buffer, npc->standing_animation);
+        p2_12(&buffer, npc->standing_animation);
     }
 
     /* Opcode 17 carries the walk animation plus its three turn variants; opcode
@@ -226,23 +226,23 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     else if( NPC_HAS(WALK_ANIM) )
     {
         p1(&buffer, 14);
-        p2(&buffer, npc->walking_animation);
+        p2_12(&buffer, npc->walking_animation);
     }
 
     if( NPC_HAS(IDLE_LEFT_ANIM) )
     {
         p1(&buffer, 15);
-        p2(&buffer, npc->idle_rotate_left_animation);
+        p2_12(&buffer, npc->idle_rotate_left_animation);
     }
     if( NPC_HAS(IDLE_RIGHT_ANIM) )
     {
         p1(&buffer, 16);
-        p2(&buffer, npc->idle_rotate_right_animation);
+        p2_12(&buffer, npc->idle_rotate_right_animation);
     }
     if( NPC_HAS(CATEGORY) )
     {
         p1(&buffer, 18);
-        p2(&buffer, npc->category);
+        p2_12(&buffer, npc->category);
     }
 
     for( int i = 0; i < 5; i++ )
@@ -256,8 +256,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         pjstr(&buffer,
               npc->actions[i]          ? npc->actions[i]
               : npc->hidden_actions[i] ? npc->hidden_actions[i]
-                                       : "Hidden",
-              RSCACHE_JSTR_TERMINATOR_NULL);
+                                       : "Hidden");
     }
 
     if( NPC_HAS(RECOLOR) )
@@ -268,8 +267,8 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         p1(&buffer, npc->recolor_count);
         for( int i = 0; i < npc->recolor_count; i++ )
         {
-            p2(&buffer, npc->recolor_to_find[i]);
-            p2(&buffer, npc->recolor_to_replace[i]);
+            p2_12(&buffer, npc->recolor_to_find[i]);
+            p2_12(&buffer, npc->recolor_to_replace[i]);
         }
     }
     if( NPC_HAS(RETEXTURE) )
@@ -280,14 +279,14 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         p1(&buffer, npc->retexture_count);
         for( int i = 0; i < npc->retexture_count; i++ )
         {
-            p2(&buffer, npc->retexture_to_find[i]);
-            p2(&buffer, npc->retexture_to_replace[i]);
+            p2_12(&buffer, npc->retexture_to_find[i]);
+            p2_12(&buffer, npc->retexture_to_replace[i]);
         }
     }
     if( NPC_HAS(RECOLOR_ALL) && (flags & RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL) )
     {
         p1(&buffer, 42);
-        p2(&buffer, npc->recolor_all);
+        p2_12(&buffer, npc->recolor_all);
     }
 
     if( NPC_HAS(CHATHEADS) )
@@ -299,7 +298,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         if( !RSCache_PresenceHas(has, RSCACHE_NPC_FIELD_STAT1 + i) )
             continue;
         p1(&buffer, 74 + i);
-        p2(&buffer, npc->stats[i]);
+        p2_12(&buffer, npc->stats[i]);
     }
 
     if( NPC_HAS(MINIMAP_HIDDEN) )
@@ -307,31 +306,31 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(COMBAT_LEVEL) )
     {
         p1(&buffer, 95);
-        p2(&buffer, npc->combat_level);
+        p2_12(&buffer, npc->combat_level);
     }
     if( NPC_HAS(WIDTH_SCALE) )
     {
         p1(&buffer, 97);
-        p2(&buffer, npc->width_scale);
+        p2_12(&buffer, npc->width_scale);
     }
     if( NPC_HAS(HEIGHT_SCALE) )
     {
         p1(&buffer, 98);
-        p2(&buffer, npc->height_scale);
+        p2_12(&buffer, npc->height_scale);
     }
     if( NPC_HAS(RENDER_PRIORITY) )
         p1(&buffer, 99);
     if( NPC_HAS(AMBIENT) )
     {
         p1(&buffer, 100);
-        p1b(&buffer, npc->ambient);
+        p1s(&buffer, npc->ambient);
     }
     if( NPC_HAS(CONTRAST) )
     {
         p1(&buffer, 101);
         /* Stored pre-scaled by 5 (decode opcode 101); undo it for the wire.
          * Exact for every value the decoder can produce. */
-        p1b(&buffer, npc->contrast / 5);
+        p1s(&buffer, npc->contrast / 5);
     }
 
     /* Opcode 102's shape is era dependent — the whole reason this encoder takes a
@@ -346,7 +345,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         if( !rev210 )
         {
             p1(&buffer, 102);
-            p2(&buffer, npc->head_icon_count > 0 ? (int)(uint16_t)npc->head_icon_sprite_index[0]
+            p2_12(&buffer, npc->head_icon_count > 0 ? (int)(uint16_t)npc->head_icon_sprite_index[0]
                                                  : 0);
         }
         else
@@ -364,8 +363,8 @@ RSCache_Dat2ConfigNpcEncodeProfile(
             {
                 if( (bitfield & (1 << i)) == 0 )
                     continue;
-                pbigsmart(&buffer, npc->head_icon_archive_ids[i]);
-                pushortsmart(&buffer, (int)npc->head_icon_sprite_index[i] + 1);
+                psmart2or4null(&buffer, npc->head_icon_archive_ids[i]);
+                psmart1or2(&buffer, (int)npc->head_icon_sprite_index[i] + 1);
             }
         }
     }
@@ -373,7 +372,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(ROTATION_SPEED) )
     {
         p1(&buffer, 103);
-        p2(&buffer, npc->rotation_speed);
+        p2_12(&buffer, npc->rotation_speed);
     }
     if( NPC_HAS(NOT_INTERACTABLE) )
         p1(&buffer, 107);
@@ -396,7 +395,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     else if( oldschool_ops && NPC_HAS(RUN_ANIM) )
     {
         p1(&buffer, 114);
-        p2(&buffer, npc->run_animation);
+        p2_12(&buffer, npc->run_animation);
     }
 
     if( NPC_HAS(CRAWL_TURN_ANIMS) )
@@ -405,7 +404,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     else if( NPC_HAS(CRAWL_ANIM) )
     {
         p1(&buffer, 116);
-        p2(&buffer, npc->crawl_animation);
+        p2_12(&buffer, npc->crawl_animation);
     }
 
     /* Movement ambience is an index-4 sound dependency, not a sequence frame
@@ -414,10 +413,10 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(MOVEMENT_SOUNDS) )
     {
         p1(&buffer, 134);
-        p2(&buffer, npc->sound_idle < 0 ? 0xFFFF : npc->sound_idle);
-        p2(&buffer, npc->sound_crawl < 0 ? 0xFFFF : npc->sound_crawl);
-        p2(&buffer, npc->sound_walk < 0 ? 0xFFFF : npc->sound_walk);
-        p2(&buffer, npc->sound_run < 0 ? 0xFFFF : npc->sound_run);
+        p2_12(&buffer, npc->sound_idle < 0 ? 0xFFFF : npc->sound_idle);
+        p2_12(&buffer, npc->sound_crawl < 0 ? 0xFFFF : npc->sound_crawl);
+        p2_12(&buffer, npc->sound_walk < 0 ? 0xFFFF : npc->sound_walk);
+        p2_12(&buffer, npc->sound_run < 0 ? 0xFFFF : npc->sound_run);
         p1(&buffer, npc->sound_radius);
     }
     if( NPC_HAS(SOUND_VOLUME) )
@@ -439,13 +438,13 @@ RSCache_Dat2ConfigNpcEncodeProfile(
         int listed = npc->configs_count - 1; /* entries the loop wrote, i.e. length+1 */
 
         p1(&buffer, trailing == -1 ? 106 : 118);
-        p2(&buffer, npc->varbit_id == -1 ? 0xFFFF : npc->varbit_id);
-        p2(&buffer, npc->varp_index == -1 ? 0xFFFF : npc->varp_index);
+        p2_12(&buffer, npc->varbit_id == -1 ? 0xFFFF : npc->varbit_id);
+        p2_12(&buffer, npc->varp_index == -1 ? 0xFFFF : npc->varp_index);
         if( trailing != -1 )
-            p2(&buffer, trailing);
+            p2_12(&buffer, trailing);
         p1(&buffer, listed - 1); /* the wire length is one less than entries written */
         for( int i = 0; i < listed; i++ )
-            p2(&buffer, npc->configs[i] == -1 ? 0xFFFF : npc->configs[i]);
+            p2_12(&buffer, npc->configs[i] == -1 ? 0xFFFF : npc->configs[i]);
     }
 
     /* 122/123 are flags in OldSchool and u16 payloads in RS2. */
@@ -456,19 +455,19 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(HEIGHT) )
     {
         p1(&buffer, 124);
-        p2(&buffer, npc->height);
+        p2_12(&buffer, npc->height);
     }
     /* Absent, the decoder derives the footprint from `size` after the stream
      * ends; present, it is the stated value whatever that derivation says. */
     if( NPC_HAS(FOOTPRINT_SIZE) && (flags & RSCACHE_CONFIG_NPC_DECODE_REV231_FOOTPRINT) )
     {
         p1(&buffer, 126);
-        p2(&buffer, npc->footprint_size);
+        p2_12(&buffer, npc->footprint_size);
     }
     if( NPC_HAS(BAS_TYPE) )
     {
         p1(&buffer, 127);
-        p2(&buffer, npc->bas_type_id);
+        p2_12(&buffer, npc->bas_type_id);
     }
     if( NPC_HAS(UNKNOWN129) && (flags & RSCACHE_CONFIG_NPC_DECODE_REV234_FLAGS) )
         p1(&buffer, 129);
@@ -479,7 +478,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(OVERLAP_TINT) )
     {
         p1(&buffer, 146);
-        p2(&buffer, npc->overlap_tint_hsl);
+        p2_12(&buffer, npc->overlap_tint_hsl);
     }
     if( NPC_HAS(ZBUF_OFF) && (flags & RSCACHE_CONFIG_NPC_DECODE_REV236_FLAGS) )
         p1(&buffer, 147);
@@ -652,7 +651,7 @@ RSCache_Dat2ConfigNpcFree(struct RSCache_Dat2ConfigNpc* npc)
 static int
 g_count(struct RSCache_Buffer* buffer)
 {
-    return gushortsmart(buffer);
+    return gsmart1or2(buffer);
 }
 
 static void
@@ -671,7 +670,7 @@ npc_b669_read_model_list(
     {
         /* Read even when the allocation failed: the point of this loop is to
          * leave the cursor where the next opcode starts. */
-        int id = gvaruint(buffer);
+        int id = gsmart2or4(buffer);
         if( *out_ids )
             (*out_ids)[i] = id;
     }
@@ -694,8 +693,8 @@ npc_b669_read_pairs(
 
     for( int i = 0; i < length; i++ )
     {
-        int from = g2(buffer);
-        int to = g2(buffer);
+        int from = g2_12(buffer);
+        int to = g2_12(buffer);
         if( *out_count )
         {
             (*out_from)[i] = from;
@@ -728,7 +727,7 @@ npc_b669_read_string(
     struct RSCache_Buffer* buffer,
     char** slot)
 {
-    char* s = gcstring(buffer);
+    char* s = gjstr(buffer);
     /* null-sentinel: NULL slot: read the string and discard it */
     if( !slot )
     {
@@ -756,9 +755,9 @@ npc_b669_read_morphs(
     struct RSCache_Dat2ConfigNpc* npc,
     bool has_extra_short)
 {
-    g4(buffer);
+    g4_1234(buffer);
     if( has_extra_short )
-        g2(buffer);
+        g2_12(buffer);
 
     int length = g1(buffer);
     RSCACHE_FREE(npc->configs);
@@ -766,12 +765,12 @@ npc_b669_read_morphs(
     npc->configs_count = npc->configs ? length : 0;
     for( int i = 0; i < length; i++ )
     {
-        int id = g2(buffer);
+        int id = g2_12(buffer);
         if( npc->configs )
             npc->configs[i] = id == 0xFFFF ? -1 : id;
     }
 
-    g4(buffer);
+    g4_1234(buffer);
 }
 
 static bool
@@ -843,23 +842,23 @@ npc_decode_op_rs2_b669(
         NPC_SET(SIZE);
         return true;
     case 0x5F: /* combat level */
-        npc->combat_level = g2(buffer);
+        npc->combat_level = g2_12(buffer);
         NPC_SET(COMBAT_LEVEL);
         return true;
     case 0x61: /* scale XZ */
-        npc->width_scale = g2(buffer);
+        npc->width_scale = g2_12(buffer);
         NPC_SET(WIDTH_SCALE);
         return true;
     case 0x62: /* scale Y */
-        npc->height_scale = g2(buffer);
+        npc->height_scale = g2_12(buffer);
         NPC_SET(HEIGHT_SCALE);
         return true;
     case 0x64: /* ambience */
-        npc->ambient = g1b(buffer);
+        npc->ambient = g1s(buffer);
         NPC_SET(AMBIENT);
         return true;
     case 0x65: /* model contrast; stored pre-scaled as everywhere else here */
-        npc->contrast = g1b(buffer) * 5;
+        npc->contrast = g1s(buffer) * 5;
         NPC_SET(CONTRAST);
         return true;
     case 0x66: /* head icon — the pre-210 bare u16 shape */
@@ -872,26 +871,26 @@ npc_decode_op_rs2_b669(
         {
             npc->head_icon_count = 1;
             npc->head_icon_archive_ids[0] = -1;
-            npc->head_icon_sprite_index[0] = (short)g2(buffer);
+            npc->head_icon_sprite_index[0] = (short)g2_12(buffer);
         }
         else
         {
             npc->head_icon_count = 0;
-            g2(buffer);
+            g2_12(buffer);
         }
         NPC_SET(HEAD_ICONS);
         return true;
     }
     case 0x67: /* rotation speed */
-        npc->rotation_speed = g2(buffer);
+        npc->rotation_speed = g2_12(buffer);
         NPC_SET(ROTATION_SPEED);
         return true;
     case 0x7B: /* icon height */
-        npc->height = g2(buffer);
+        npc->height = g2_12(buffer);
         NPC_SET(HEIGHT);
         return true;
     case 0x7F: /* animation group == BasType */
-        npc->bas_type_id = g2(buffer);
+        npc->bas_type_id = g2_12(buffer);
         NPC_SET(BAS_TYPE);
         return true;
 
@@ -914,10 +913,10 @@ npc_decode_op_rs2_b669(
         return true;
 
     case 0x86: /* ambient sound: four effect ids and a radius */
-        npc->sound_idle = g2(buffer);
-        npc->sound_crawl = g2(buffer);
-        npc->sound_walk = g2(buffer);
-        npc->sound_run = g2(buffer);
+        npc->sound_idle = g2_12(buffer);
+        npc->sound_crawl = g2_12(buffer);
+        npc->sound_walk = g2_12(buffer);
+        npc->sound_run = g2_12(buffer);
         npc->sound_radius = g1(buffer);
         if( npc->sound_idle == 65535 )
             npc->sound_idle = -1;
@@ -988,7 +987,7 @@ npc_decode_op_rs2_b669(
     case 0xAD:
     case 0xAE:
     case 0xAF:
-        g2(buffer);
+        g2_12(buffer);
         return true;
 
     case 0x72: /* shadow alpha intensity */
@@ -1000,55 +999,55 @@ npc_decode_op_rs2_b669(
     case 0x87: /* cursor op + cursor */
     case 0x88:
         g1(buffer);
-        g2(buffer);
+        g2_12(buffer);
         return true;
 
     case 0x71: /* shadow src/dst colour */
     case 0xA4:
-        g2(buffer);
-        g2(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
         return true;
 
     case 0x9B: /* four signed bytes */
-        g1b(buffer);
-        g1b(buffer);
-        g1b(buffer);
-        g1b(buffer);
+        g1s(buffer);
+        g1s(buffer);
+        g1s(buffer);
+        g1s(buffer);
         return true;
 
     case 0x11: /* four shorts */
-        g2(buffer);
-        g2(buffer);
-        g2(buffer);
-        g2(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
         return true;
 
     case 0x78:
-        g2(buffer);
-        g2(buffer);
-        g2(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
+        g2_12(buffer);
         g1(buffer);
         return true;
 
     case 0xB5:
-        g2(buffer);
+        g2_12(buffer);
         g1(buffer);
         return true;
 
     case 0x8A: /* army icon: a varshort, so one byte or two */
-        gushortsmart(buffer);
+        gsmart1or2(buffer);
         return true;
 
     case 0xB3: /* six varshorts */
         for( int i = 0; i < 6; i++ )
-            gushortsmart(buffer);
+            gsmart1or2(buffer);
         return true;
 
     case 0x79: /* per-model translations, four bytes each */
     {
         int length = g_count(buffer);
         for( int i = 0; i < length; i++ )
-            g4(buffer);
+            g4_1234(buffer);
         return true;
     }
 
@@ -1056,7 +1055,7 @@ npc_decode_op_rs2_b669(
     {
         int length = g_count(buffer);
         for( int i = 0; i < length; i++ )
-            g2(buffer);
+            g2_12(buffer);
         return true;
     }
 
@@ -1150,7 +1149,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
                     npc->models_count = 0;
                     return false;
                 }
-                npc->models[idx] = g2(buffer);
+                npc->models[idx] = g2_12(buffer);
             }
             NPC_SET(MODELS);
             break;
@@ -1174,7 +1173,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
             npc->name = RSCACHE_MALLOC(str_len + 1);
             assert(npc->name);
             memset(npc->name, 0, str_len + 1);
-            greadto(buffer, npc->name, str_len + 1, str_len + 1);
+            gdata(buffer, npc->name, str_len + 1, str_len + 1);
             NPC_SET(NAME);
             break;
         }
@@ -1208,7 +1207,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
             npc->desc = RSCACHE_MALLOC(str_len + 1);
             assert(npc->desc);
             memset(npc->desc, 0, str_len + 1);
-            greadto(buffer, npc->desc, str_len + 1, str_len + 1);
+            gdata(buffer, npc->desc, str_len + 1, str_len + 1);
             NPC_SET(DESC);
             break;
         }
@@ -1220,41 +1219,41 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
         case 13:
         {
-            npc->standing_animation = g2(buffer);
+            npc->standing_animation = g2_12(buffer);
             NPC_SET(READY_ANIM);
             break;
         }
         case 14:
         {
-            npc->walking_animation = g2(buffer);
+            npc->walking_animation = g2_12(buffer);
             NPC_SET(WALK_ANIM);
             break;
         }
         case 15:
         {
-            npc->idle_rotate_left_animation = g2(buffer);
+            npc->idle_rotate_left_animation = g2_12(buffer);
             NPC_SET(IDLE_LEFT_ANIM);
             break;
         }
         case 16:
         {
-            npc->idle_rotate_right_animation = g2(buffer);
+            npc->idle_rotate_right_animation = g2_12(buffer);
             NPC_SET(IDLE_RIGHT_ANIM);
             break;
         }
         case 17:
         {
-            npc->walking_animation = g2(buffer);
-            npc->rotate180_animation = g2(buffer);
-            npc->rotate_left_animation = g2(buffer);
-            npc->rotate_right_animation = g2(buffer);
+            npc->walking_animation = g2_12(buffer);
+            npc->rotate180_animation = g2_12(buffer);
+            npc->rotate_left_animation = g2_12(buffer);
+            npc->rotate_right_animation = g2_12(buffer);
             NPC_SET(WALK_ANIM);
             NPC_SET(WALK_TURN_ANIMS);
             break;
         }
         case 18:
         {
-            npc->category = g2(buffer);
+            npc->category = g2_12(buffer);
             NPC_SET(CATEGORY);
             break;
         }
@@ -1280,7 +1279,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
             RSCACHE_FREE(npc->actions[idx]);
             npc->actions[idx] = RSCACHE_MALLOC(str_len + 1);
             assert(npc->actions[idx]);
-            greadto(buffer, npc->actions[idx], str_len + 1, str_len + 1);
+            gdata(buffer, npc->actions[idx], str_len + 1, str_len + 1);
 
             npc_hide_action(npc, idx);
             /* Stated even when it said "Hidden": the encoder writes a NULL slot
@@ -1297,8 +1296,8 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
             for( int idx = 0; idx < length; ++idx )
             {
-                npc->recolor_to_find[idx] = g2(buffer);
-                npc->recolor_to_replace[idx] = g2(buffer);
+                npc->recolor_to_find[idx] = g2_12(buffer);
+                npc->recolor_to_replace[idx] = g2_12(buffer);
             }
             NPC_SET(RECOLOR);
             break;
@@ -1312,8 +1311,8 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
             for( int idx = 0; idx < length; ++idx )
             {
-                npc->retexture_to_find[idx] = g2(buffer);
-                npc->retexture_to_replace[idx] = g2(buffer);
+                npc->retexture_to_find[idx] = g2_12(buffer);
+                npc->retexture_to_replace[idx] = g2_12(buffer);
             }
             NPC_SET(RETEXTURE);
             break;
@@ -1325,7 +1324,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
              * a decoder could know, so it stops here as any unknown one. */
             if( !(flags & RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL) )
                 goto unknown_opcode;
-            npc->recolor_all = g2(buffer);
+            npc->recolor_all = g2_12(buffer);
             NPC_SET(RECOLOR_ALL);
             break;
         }
@@ -1337,7 +1336,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
             for( int idx = 0; idx < length; ++idx )
             {
-                npc->chathead_models[idx] = g2(buffer);
+                npc->chathead_models[idx] = g2_12(buffer);
             }
             NPC_SET(CHATHEADS);
             break;
@@ -1354,7 +1353,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
                 assert(npc->models);
                 npc->models_count = length;
                 for( int idx = 0; idx < length; ++idx )
-                    npc->models[idx] = g4(buffer);
+                    npc->models[idx] = g4_1234(buffer);
             }
             NPC_SET(MODELS);
             break;
@@ -1370,44 +1369,44 @@ RSCache_Dat2ConfigNpcDecodeOp(
                 assert(npc->chathead_models);
                 npc->chathead_models_count = length;
                 for( int idx = 0; idx < length; ++idx )
-                    npc->chathead_models[idx] = g4(buffer);
+                    npc->chathead_models[idx] = g4_1234(buffer);
             }
             NPC_SET(CHATHEADS);
             break;
         }
         case 74:
         {
-            npc->stats[0] = g2(buffer);
+            npc->stats[0] = g2_12(buffer);
             NPC_SET(STAT1);
             break;
         }
         case 75:
         {
-            npc->stats[1] = g2(buffer);
+            npc->stats[1] = g2_12(buffer);
             NPC_SET(STAT2);
             break;
         }
         case 76:
         {
-            npc->stats[2] = g2(buffer);
+            npc->stats[2] = g2_12(buffer);
             NPC_SET(STAT3);
             break;
         }
         case 77:
         {
-            npc->stats[3] = g2(buffer);
+            npc->stats[3] = g2_12(buffer);
             NPC_SET(STAT4);
             break;
         }
         case 78:
         {
-            npc->stats[4] = g2(buffer);
+            npc->stats[4] = g2_12(buffer);
             NPC_SET(STAT5);
             break;
         }
         case 79:
         {
-            npc->stats[5] = g2(buffer);
+            npc->stats[5] = g2_12(buffer);
             NPC_SET(STAT6);
             break;
         }
@@ -1419,19 +1418,19 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
         case 95:
         {
-            npc->combat_level = g2(buffer);
+            npc->combat_level = g2_12(buffer);
             NPC_SET(COMBAT_LEVEL);
             break;
         }
         case 97:
         {
-            npc->width_scale = g2(buffer);
+            npc->width_scale = g2_12(buffer);
             NPC_SET(WIDTH_SCALE);
             break;
         }
         case 98:
         {
-            npc->height_scale = g2(buffer);
+            npc->height_scale = g2_12(buffer);
             NPC_SET(HEIGHT_SCALE);
             break;
         }
@@ -1448,15 +1447,15 @@ RSCache_Dat2ConfigNpcDecodeOp(
              * config/NpcType.ts) — a darkening ambient is a *negative* byte and
              * reading it unsigned turned -25 into 231, which saturates
              * calculateNormals' `ambient + 64` and renders the model white. */
-            npc->ambient = g1b(buffer);
+            npc->ambient = g1s(buffer);
             NPC_SET(AMBIENT);
             break;
         }
         case 101:
         {
             /* Signed, and pre-scaled by 5 the way the reference stores it
-             * (`g1b * 5`), matching obj opcode 114. loc opcode 39 uses 25. */
-            npc->contrast = g1b(buffer) * 5;
+             * (`g1s * 5`), matching obj opcode 114. loc opcode 39 uses 25. */
+            npc->contrast = g1s(buffer) * 5;
             NPC_SET(CONTRAST);
             break;
         }
@@ -1473,7 +1472,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
                 npc->head_icon_sprite_index = RSCACHE_MALLOC(sizeof(short));
                 npc->head_icon_count = 1;
                 npc->head_icon_archive_ids[0] = default_head_icon_archive;
-                npc->head_icon_sprite_index[0] = (short)(g2(buffer));
+                npc->head_icon_sprite_index[0] = (short)(g2_12(buffer));
             }
             else
             {
@@ -1497,8 +1496,8 @@ RSCache_Dat2ConfigNpcDecodeOp(
                     }
                     else
                     {
-                        npc->head_icon_archive_ids[i] = gbigsmart(buffer);
-                        npc->head_icon_sprite_index[i] = gushortsmart(buffer) - 1;
+                        npc->head_icon_archive_ids[i] = gsmart2or4null(buffer);
+                        npc->head_icon_sprite_index[i] = gsmart1or2(buffer) - 1;
                     }
                 }
             }
@@ -1507,19 +1506,19 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
         case 103:
         {
-            npc->rotation_speed = g2(buffer);
+            npc->rotation_speed = g2_12(buffer);
             NPC_SET(ROTATION_SPEED);
             break;
         }
         case 106:
         {
-            npc->varbit_id = g2(buffer);
+            npc->varbit_id = g2_12(buffer);
             if( npc->varbit_id == 0xFFFF )
             {
                 npc->varbit_id = -1;
             }
 
-            npc->varp_index = g2(buffer);
+            npc->varp_index = g2_12(buffer);
             if( npc->varp_index == 0xFFFF )
             {
                 npc->varp_index = -1;
@@ -1531,7 +1530,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
             for( int idx = 0; idx <= length; ++idx )
             {
-                npc->configs[idx] = g2(buffer);
+                npc->configs[idx] = g2_12(buffer);
                 if( npc->configs[idx] == 0xFFFF )
                 {
                     npc->configs[idx] = -1;
@@ -1582,7 +1581,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
             }
             else
             {
-                npc->run_animation = g2(buffer);
+                npc->run_animation = g2_12(buffer);
                 NPC_SET(RUN_ANIM);
             }
             break;
@@ -1598,10 +1597,10 @@ RSCache_Dat2ConfigNpcDecodeOp(
             }
             else
             {
-                npc->run_animation = g2(buffer);
-                npc->run_rotate180_animation = g2(buffer);
-                npc->run_rotate_left_animation = g2(buffer);
-                npc->run_rotate_right_animation = g2(buffer);
+                npc->run_animation = g2_12(buffer);
+                npc->run_rotate180_animation = g2_12(buffer);
+                npc->run_rotate_left_animation = g2_12(buffer);
+                npc->run_rotate_right_animation = g2_12(buffer);
                 NPC_SET(RUN_ANIM);
                 NPC_SET(RUN_TURN_ANIMS);
             }
@@ -1609,35 +1608,35 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
         case 116:
         {
-            npc->crawl_animation = g2(buffer);
+            npc->crawl_animation = g2_12(buffer);
             NPC_SET(CRAWL_ANIM);
             break;
         }
         case 117:
         {
-            npc->crawl_animation = g2(buffer);
-            npc->crawl_rotate180_animation = g2(buffer);
-            npc->crawl_rotate_left_animation = g2(buffer);
-            npc->crawl_rotate_right_animation = g2(buffer);
+            npc->crawl_animation = g2_12(buffer);
+            npc->crawl_rotate180_animation = g2_12(buffer);
+            npc->crawl_rotate_left_animation = g2_12(buffer);
+            npc->crawl_rotate_right_animation = g2_12(buffer);
             NPC_SET(CRAWL_ANIM);
             NPC_SET(CRAWL_TURN_ANIMS);
             break;
         }
         case 118:
         {
-            npc->varbit_id = g2(buffer);
+            npc->varbit_id = g2_12(buffer);
             if( npc->varbit_id == 0xFFFF )
             {
                 npc->varbit_id = -1;
             }
 
-            npc->varp_index = g2(buffer);
+            npc->varp_index = g2_12(buffer);
             if( npc->varp_index == 0xFFFF )
             {
                 npc->varp_index = -1;
             }
 
-            int var = g2(buffer);
+            int var = g2_12(buffer);
             if( var == 0xFFFF )
             {
                 var = -1;
@@ -1649,7 +1648,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
             for( int idx = 0; idx <= length; ++idx )
             {
-                npc->configs[idx] = g2(buffer);
+                npc->configs[idx] = g2_12(buffer);
                 if( npc->configs[idx] == 0xFFFF )
                 {
                     npc->configs[idx] = -1;
@@ -1664,7 +1663,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         {
             /* A flag in OldSchool, a hit-bar sprite id in RS2. */
             if( rs2 )
-                g2(buffer);
+                g2_12(buffer);
             else
             {
                 npc->is_pet = true;
@@ -1676,7 +1675,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         {
             /* A flag in OldSchool, an icon height in RS2. */
             if( rs2 )
-                g2(buffer);
+                g2_12(buffer);
             else
             {
                 npc->low_priority_follower_ops = true;
@@ -1686,7 +1685,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
         case 124:
         {
-            npc->height = g2(buffer);
+            npc->height = g2_12(buffer);
             NPC_SET(HEIGHT);
             break;
         }
@@ -1694,7 +1693,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         {
             if( !(flags & RSCACHE_CONFIG_NPC_DECODE_REV231_FOOTPRINT) )
                 goto unknown_opcode;
-            npc->footprint_size = g2(buffer);
+            npc->footprint_size = g2_12(buffer);
             NPC_SET(FOOTPRINT_SIZE);
             break;
         }
@@ -1731,7 +1730,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
          * BasType (config group 32) rather than opcodes 13/14. See dat2_config_bas.h.
          */
         case 127:
-            npc->bas_type_id = g2(buffer);
+            npc->bas_type_id = g2_12(buffer);
             NPC_SET(BAS_TYPE);
             break;
 
@@ -1749,26 +1748,26 @@ RSCache_Dat2ConfigNpcDecodeOp(
         case 173:
         case 174:
         case 175:
-            g2(buffer);
+            g2_12(buffer);
             if( opcode == 164 )
-                g2(buffer);
+                g2_12(buffer);
             break;
 
         case 146:
         {
             if( flags & RSCACHE_CONFIG_NPC_DECODE_REV235_OVERLAP )
             {
-                npc->overlap_tint_hsl = g2(buffer);
+                npc->overlap_tint_hsl = g2_12(buffer);
                 NPC_SET(OVERLAP_TINT);
             }
             else
-                g2(buffer);
+                g2_12(buffer);
             break;
         }
 
         case 113: /* two shadow colours */
-            g2(buffer);
-            g2(buffer);
+            g2_12(buffer);
+            g2_12(buffer);
             break;
 
         case 140:
@@ -1821,9 +1820,9 @@ RSCache_Dat2ConfigNpcDecodeOp(
             for( int idx = 0; idx < count; idx++ )
             {
                 g1(buffer);
-                g1b(buffer);
-                g1b(buffer);
-                g1b(buffer);
+                g1s(buffer);
+                g1s(buffer);
+                g1s(buffer);
             }
             break;
         }
@@ -1837,10 +1836,10 @@ RSCache_Dat2ConfigNpcDecodeOp(
              * uses (the walk/run animation opcodes are laid out the same way),
              * and 65535 is this format's "absent" for a u2 id.
              */
-            npc->sound_idle = g2(buffer);
-            npc->sound_crawl = g2(buffer);
-            npc->sound_walk = g2(buffer);
-            npc->sound_run = g2(buffer);
+            npc->sound_idle = g2_12(buffer);
+            npc->sound_crawl = g2_12(buffer);
+            npc->sound_walk = g2_12(buffer);
+            npc->sound_run = g2_12(buffer);
             npc->sound_radius = g1(buffer);
             if( npc->sound_idle == 65535 )
                 npc->sound_idle = -1;
@@ -1857,7 +1856,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
         case 135: /* cursor op + cursor */
         case 136:
             g1(buffer);
-            g2(buffer);
+            g2_12(buffer);
             break;
 
         case 150:
@@ -1882,17 +1881,17 @@ RSCache_Dat2ConfigNpcDecodeOp(
         }
 
         case 155: /* four signed bytes */
-            g1b(buffer);
-            g1b(buffer);
-            g1b(buffer);
-            g1b(buffer);
+            g1s(buffer);
+            g1s(buffer);
+            g1s(buffer);
+            g1s(buffer);
             break;
 
         case 160:
         {
             int count = g1(buffer);
             for( int idx = 0; idx < count; idx++ )
-                g2(buffer);
+                g2_12(buffer);
             break;
         }
 

@@ -31,38 +31,38 @@ rscache_worldmap_section_decode(
     case RSCACHE_WORLDMAP_SECTION_REGION_RANGE:
         out->min_plane = RSCache_BufferG1(buffer);
         out->planes = RSCache_BufferG1(buffer);
-        out->src_region_x = RSCache_BufferG2(buffer);
-        out->src_region_y = RSCache_BufferG2(buffer);
-        out->src_region_x_end = RSCache_BufferG2(buffer);
-        out->src_region_y_end = RSCache_BufferG2(buffer);
-        out->dst_region_x = RSCache_BufferG2(buffer);
-        out->dst_region_y = RSCache_BufferG2(buffer);
-        out->dst_region_x_end = RSCache_BufferG2(buffer);
-        out->dst_region_y_end = RSCache_BufferG2(buffer);
+        out->src_region_x = RSCache_BufferG2_12(buffer);
+        out->src_region_y = RSCache_BufferG2_12(buffer);
+        out->src_region_x_end = RSCache_BufferG2_12(buffer);
+        out->src_region_y_end = RSCache_BufferG2_12(buffer);
+        out->dst_region_x = RSCache_BufferG2_12(buffer);
+        out->dst_region_y = RSCache_BufferG2_12(buffer);
+        out->dst_region_x_end = RSCache_BufferG2_12(buffer);
+        out->dst_region_y_end = RSCache_BufferG2_12(buffer);
         return true;
 
     case RSCACHE_WORLDMAP_SECTION_REGION:
         out->min_plane = RSCache_BufferG1(buffer);
         out->planes = RSCache_BufferG1(buffer);
-        out->src_region_x = RSCache_BufferG2(buffer);
-        out->src_region_y = RSCache_BufferG2(buffer);
-        out->dst_region_x = RSCache_BufferG2(buffer);
-        out->dst_region_y = RSCache_BufferG2(buffer);
+        out->src_region_x = RSCache_BufferG2_12(buffer);
+        out->src_region_y = RSCache_BufferG2_12(buffer);
+        out->dst_region_x = RSCache_BufferG2_12(buffer);
+        out->dst_region_y = RSCache_BufferG2_12(buffer);
         return true;
 
     case RSCACHE_WORLDMAP_SECTION_CHUNK_RANGE:
         out->min_plane = RSCache_BufferG1(buffer);
         out->planes = RSCache_BufferG1(buffer);
-        out->src_region_x = RSCache_BufferG2(buffer);
+        out->src_region_x = RSCache_BufferG2_12(buffer);
         out->src_chunk_x_low = RSCache_BufferG1(buffer);
         out->src_chunk_x_high = RSCache_BufferG1(buffer);
-        out->src_region_y = RSCache_BufferG2(buffer);
+        out->src_region_y = RSCache_BufferG2_12(buffer);
         out->src_chunk_y_low = RSCache_BufferG1(buffer);
         out->src_chunk_y_high = RSCache_BufferG1(buffer);
-        out->dst_region_x = RSCache_BufferG2(buffer);
+        out->dst_region_x = RSCache_BufferG2_12(buffer);
         out->dst_chunk_x_low = RSCache_BufferG1(buffer);
         out->dst_chunk_x_high = RSCache_BufferG1(buffer);
-        out->dst_region_y = RSCache_BufferG2(buffer);
+        out->dst_region_y = RSCache_BufferG2_12(buffer);
         out->dst_chunk_y_low = RSCache_BufferG1(buffer);
         out->dst_chunk_y_high = RSCache_BufferG1(buffer);
         return true;
@@ -70,13 +70,13 @@ rscache_worldmap_section_decode(
     case RSCACHE_WORLDMAP_SECTION_CHUNK:
         out->min_plane = RSCache_BufferG1(buffer);
         out->planes = RSCache_BufferG1(buffer);
-        out->src_region_x = RSCache_BufferG2(buffer);
+        out->src_region_x = RSCache_BufferG2_12(buffer);
         out->src_chunk_x_low = RSCache_BufferG1(buffer);
-        out->src_region_y = RSCache_BufferG2(buffer);
+        out->src_region_y = RSCache_BufferG2_12(buffer);
         out->src_chunk_y_low = RSCache_BufferG1(buffer);
-        out->dst_region_x = RSCache_BufferG2(buffer);
+        out->dst_region_x = RSCache_BufferG2_12(buffer);
         out->dst_chunk_x_low = RSCache_BufferG1(buffer);
-        out->dst_region_y = RSCache_BufferG2(buffer);
+        out->dst_region_y = RSCache_BufferG2_12(buffer);
         out->dst_chunk_y_low = RSCache_BufferG1(buffer);
         return true;
 
@@ -108,11 +108,11 @@ RSCache_WorldMapAreaDecodeInplace(
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
 
     entry->id = area_id;
-    entry->internal_name = RSCache_BufferReadStringNullTerminated(&buffer);
-    entry->external_name = RSCache_BufferReadStringNullTerminated(&buffer);
-    entry->origin = RSCache_BufferG4(&buffer);
-    entry->unknown_int = RSCache_BufferG4(&buffer); /* unused by the client; kept to re-encode */
-    entry->background_colour = RSCache_BufferG4(&buffer);
+    entry->internal_name = RSCache_BufferGjstr(&buffer);
+    entry->external_name = RSCache_BufferGjstr(&buffer);
+    entry->origin = RSCache_BufferG4_1234(&buffer);
+    entry->unknown_int = RSCache_BufferG4_1234(&buffer); /* unused by the client; kept to re-encode */
+    entry->background_colour = RSCache_BufferG4_1234(&buffer);
     entry->unknown_byte = RSCache_BufferG1(&buffer);
     entry->is_main = RSCache_BufferG1(&buffer) == 1;
     entry->zoom = RSCache_BufferG1(&buffer);
@@ -151,12 +151,12 @@ rscache_worldmap_read_data0(
     out->kind = RSCache_BufferG1(buffer);
     out->min_plane = RSCache_BufferG1(buffer);
     out->planes = RSCache_BufferG1(buffer);
-    out->src_region_x = RSCache_BufferG2(buffer);
-    out->src_region_y = RSCache_BufferG2(buffer);
-    out->dst_region_x = RSCache_BufferG2(buffer);
-    out->dst_region_y = RSCache_BufferG2(buffer);
-    out->group_id = has_group_file_ids ? RSCache_BufferReadBigSmart(buffer) : -1;
-    out->file_id = has_group_file_ids ? RSCache_BufferReadBigSmart(buffer) : -1;
+    out->src_region_x = RSCache_BufferG2_12(buffer);
+    out->src_region_y = RSCache_BufferG2_12(buffer);
+    out->dst_region_x = RSCache_BufferG2_12(buffer);
+    out->dst_region_y = RSCache_BufferG2_12(buffer);
+    out->group_id = has_group_file_ids ? RSCache_BufferGsmart2or4null(buffer) : -1;
+    out->file_id = has_group_file_ids ? RSCache_BufferGsmart2or4null(buffer) : -1;
 }
 
 static void
@@ -169,16 +169,16 @@ rscache_worldmap_read_data1(
     out->kind = RSCache_BufferG1(buffer);
     out->min_plane = RSCache_BufferG1(buffer);
     out->planes = RSCache_BufferG1(buffer);
-    out->src_region_x = RSCache_BufferG2(buffer);
-    out->src_region_y = RSCache_BufferG2(buffer);
+    out->src_region_x = RSCache_BufferG2_12(buffer);
+    out->src_region_y = RSCache_BufferG2_12(buffer);
     out->src_chunk_x = RSCache_BufferG1(buffer);
     out->src_chunk_y = RSCache_BufferG1(buffer);
-    out->dst_region_x = RSCache_BufferG2(buffer);
-    out->dst_region_y = RSCache_BufferG2(buffer);
+    out->dst_region_x = RSCache_BufferG2_12(buffer);
+    out->dst_region_y = RSCache_BufferG2_12(buffer);
     out->dst_chunk_x = RSCache_BufferG1(buffer);
     out->dst_chunk_y = RSCache_BufferG1(buffer);
-    out->group_id = has_group_file_ids ? RSCache_BufferReadBigSmart(buffer) : -1;
-    out->file_id = has_group_file_ids ? RSCache_BufferReadBigSmart(buffer) : -1;
+    out->group_id = has_group_file_ids ? RSCache_BufferGsmart2or4null(buffer) : -1;
+    out->file_id = has_group_file_ids ? RSCache_BufferGsmart2or4null(buffer) : -1;
 }
 
 void
@@ -203,7 +203,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
 
-    data0_count = RSCache_BufferG2(&buffer);
+    data0_count = RSCache_BufferG2_12(&buffer);
     entry->regions = NULL;
     entry->region_count = 0;
 
@@ -221,7 +221,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
     }
     entry->data0_count = data0_count > 0 ? data0_count : 0;
 
-    data1_count = RSCache_BufferG2(&buffer);
+    data1_count = RSCache_BufferG2_12(&buffer);
     if( data1_count > 0 )
     {
         struct RSCache_WorldMapRegion* grown = (struct RSCache_WorldMapRegion*)RSCACHE_REALLOC(
@@ -234,7 +234,7 @@ RSCache_WorldMapAreaDecodeIconsInplace(
         entry->region_count = data0_count + data1_count;
     }
 
-    count = RSCache_BufferG2(&buffer);
+    count = RSCache_BufferG2_12(&buffer);
     if( count <= 0 )
         return;
 
@@ -243,8 +243,8 @@ RSCache_WorldMapAreaDecodeIconsInplace(
 
     for( int i = 0; i < count; i++ )
     {
-        entry->icons[i].element = RSCache_BufferReadBigSmart(&buffer);
-        entry->icons[i].coord = RSCache_BufferG4(&buffer);
+        entry->icons[i].element = RSCache_BufferGsmart2or4null(&buffer);
+        entry->icons[i].coord = RSCache_BufferG4_1234(&buffer);
         entry->icons[i].hidden = RSCache_BufferG1(&buffer) == 1;
     }
     entry->icon_count = count;
@@ -276,49 +276,49 @@ rscache_worldmap_section_encode(
     case RSCACHE_WORLDMAP_SECTION_REGION_RANGE:
         RSCache_BufferP1(buffer, section->min_plane);
         RSCache_BufferP1(buffer, section->planes);
-        RSCache_BufferP2(buffer, section->src_region_x);
-        RSCache_BufferP2(buffer, section->src_region_y);
-        RSCache_BufferP2(buffer, section->src_region_x_end);
-        RSCache_BufferP2(buffer, section->src_region_y_end);
-        RSCache_BufferP2(buffer, section->dst_region_x);
-        RSCache_BufferP2(buffer, section->dst_region_y);
-        RSCache_BufferP2(buffer, section->dst_region_x_end);
-        RSCache_BufferP2(buffer, section->dst_region_y_end);
+        RSCache_BufferP2_12(buffer, section->src_region_x);
+        RSCache_BufferP2_12(buffer, section->src_region_y);
+        RSCache_BufferP2_12(buffer, section->src_region_x_end);
+        RSCache_BufferP2_12(buffer, section->src_region_y_end);
+        RSCache_BufferP2_12(buffer, section->dst_region_x);
+        RSCache_BufferP2_12(buffer, section->dst_region_y);
+        RSCache_BufferP2_12(buffer, section->dst_region_x_end);
+        RSCache_BufferP2_12(buffer, section->dst_region_y_end);
         return true;
     case RSCACHE_WORLDMAP_SECTION_REGION:
         RSCache_BufferP1(buffer, section->min_plane);
         RSCache_BufferP1(buffer, section->planes);
-        RSCache_BufferP2(buffer, section->src_region_x);
-        RSCache_BufferP2(buffer, section->src_region_y);
-        RSCache_BufferP2(buffer, section->dst_region_x);
-        RSCache_BufferP2(buffer, section->dst_region_y);
+        RSCache_BufferP2_12(buffer, section->src_region_x);
+        RSCache_BufferP2_12(buffer, section->src_region_y);
+        RSCache_BufferP2_12(buffer, section->dst_region_x);
+        RSCache_BufferP2_12(buffer, section->dst_region_y);
         return true;
     case RSCACHE_WORLDMAP_SECTION_CHUNK_RANGE:
         RSCache_BufferP1(buffer, section->min_plane);
         RSCache_BufferP1(buffer, section->planes);
-        RSCache_BufferP2(buffer, section->src_region_x);
+        RSCache_BufferP2_12(buffer, section->src_region_x);
         RSCache_BufferP1(buffer, section->src_chunk_x_low);
         RSCache_BufferP1(buffer, section->src_chunk_x_high);
-        RSCache_BufferP2(buffer, section->src_region_y);
+        RSCache_BufferP2_12(buffer, section->src_region_y);
         RSCache_BufferP1(buffer, section->src_chunk_y_low);
         RSCache_BufferP1(buffer, section->src_chunk_y_high);
-        RSCache_BufferP2(buffer, section->dst_region_x);
+        RSCache_BufferP2_12(buffer, section->dst_region_x);
         RSCache_BufferP1(buffer, section->dst_chunk_x_low);
         RSCache_BufferP1(buffer, section->dst_chunk_x_high);
-        RSCache_BufferP2(buffer, section->dst_region_y);
+        RSCache_BufferP2_12(buffer, section->dst_region_y);
         RSCache_BufferP1(buffer, section->dst_chunk_y_low);
         RSCache_BufferP1(buffer, section->dst_chunk_y_high);
         return true;
     case RSCACHE_WORLDMAP_SECTION_CHUNK:
         RSCache_BufferP1(buffer, section->min_plane);
         RSCache_BufferP1(buffer, section->planes);
-        RSCache_BufferP2(buffer, section->src_region_x);
+        RSCache_BufferP2_12(buffer, section->src_region_x);
         RSCache_BufferP1(buffer, section->src_chunk_x_low);
-        RSCache_BufferP2(buffer, section->src_region_y);
+        RSCache_BufferP2_12(buffer, section->src_region_y);
         RSCache_BufferP1(buffer, section->src_chunk_y_low);
-        RSCache_BufferP2(buffer, section->dst_region_x);
+        RSCache_BufferP2_12(buffer, section->dst_region_x);
         RSCache_BufferP1(buffer, section->dst_chunk_x_low);
-        RSCache_BufferP2(buffer, section->dst_region_y);
+        RSCache_BufferP2_12(buffer, section->dst_region_y);
         RSCache_BufferP1(buffer, section->dst_chunk_y_low);
         return true;
     default:
@@ -352,12 +352,12 @@ RSCache_WorldMapAreaEncode(
     RSCache_BufferInit(&buffer, out, out_capacity);
 
     RSCache_BufferPjstr(
-        &buffer, entry->internal_name ? entry->internal_name : "", RSCACHE_JSTR_TERMINATOR_NULL);
+        &buffer, entry->internal_name ? entry->internal_name : "");
     RSCache_BufferPjstr(
-        &buffer, entry->external_name ? entry->external_name : "", RSCACHE_JSTR_TERMINATOR_NULL);
-    RSCache_BufferP4(&buffer, entry->origin);
-    RSCache_BufferP4(&buffer, entry->unknown_int);
-    RSCache_BufferP4(&buffer, entry->background_colour);
+        &buffer, entry->external_name ? entry->external_name : "");
+    RSCache_BufferP4_1234(&buffer, entry->origin);
+    RSCache_BufferP4_1234(&buffer, entry->unknown_int);
+    RSCache_BufferP4_1234(&buffer, entry->background_colour);
     RSCache_BufferP1(&buffer, entry->unknown_byte);
     RSCache_BufferP1(&buffer, entry->is_main ? 1 : 0);
     RSCache_BufferP1(&buffer, entry->zoom);
@@ -400,51 +400,51 @@ RSCache_WorldMapAreaEncodeIcons(
         data0_count = entry->region_count;
     int data1_count = entry->region_count - data0_count;
 
-    RSCache_BufferP2(&buffer, data0_count);
+    RSCache_BufferP2_12(&buffer, data0_count);
     for( int i = 0; i < data0_count; i++ )
     {
         const struct RSCache_WorldMapRegion* region = &entry->regions[i];
         RSCache_BufferP1(&buffer, region->kind);
         RSCache_BufferP1(&buffer, region->min_plane);
         RSCache_BufferP1(&buffer, region->planes);
-        RSCache_BufferP2(&buffer, region->src_region_x);
-        RSCache_BufferP2(&buffer, region->src_region_y);
-        RSCache_BufferP2(&buffer, region->dst_region_x);
-        RSCache_BufferP2(&buffer, region->dst_region_y);
+        RSCache_BufferP2_12(&buffer, region->src_region_x);
+        RSCache_BufferP2_12(&buffer, region->src_region_y);
+        RSCache_BufferP2_12(&buffer, region->dst_region_x);
+        RSCache_BufferP2_12(&buffer, region->dst_region_y);
         if( has_group_file_ids )
         {
-            RSCache_BufferWriteBigSmart(&buffer, region->group_id);
-            RSCache_BufferWriteBigSmart(&buffer, region->file_id);
+            RSCache_BufferPsmart2or4null(&buffer, region->group_id);
+            RSCache_BufferPsmart2or4null(&buffer, region->file_id);
         }
     }
 
-    RSCache_BufferP2(&buffer, data1_count);
+    RSCache_BufferP2_12(&buffer, data1_count);
     for( int i = 0; i < data1_count; i++ )
     {
         const struct RSCache_WorldMapRegion* region = &entry->regions[data0_count + i];
         RSCache_BufferP1(&buffer, region->kind);
         RSCache_BufferP1(&buffer, region->min_plane);
         RSCache_BufferP1(&buffer, region->planes);
-        RSCache_BufferP2(&buffer, region->src_region_x);
-        RSCache_BufferP2(&buffer, region->src_region_y);
+        RSCache_BufferP2_12(&buffer, region->src_region_x);
+        RSCache_BufferP2_12(&buffer, region->src_region_y);
         RSCache_BufferP1(&buffer, region->src_chunk_x);
         RSCache_BufferP1(&buffer, region->src_chunk_y);
-        RSCache_BufferP2(&buffer, region->dst_region_x);
-        RSCache_BufferP2(&buffer, region->dst_region_y);
+        RSCache_BufferP2_12(&buffer, region->dst_region_x);
+        RSCache_BufferP2_12(&buffer, region->dst_region_y);
         RSCache_BufferP1(&buffer, region->dst_chunk_x);
         RSCache_BufferP1(&buffer, region->dst_chunk_y);
         if( has_group_file_ids )
         {
-            RSCache_BufferWriteBigSmart(&buffer, region->group_id);
-            RSCache_BufferWriteBigSmart(&buffer, region->file_id);
+            RSCache_BufferPsmart2or4null(&buffer, region->group_id);
+            RSCache_BufferPsmart2or4null(&buffer, region->file_id);
         }
     }
 
-    RSCache_BufferP2(&buffer, entry->icon_count);
+    RSCache_BufferP2_12(&buffer, entry->icon_count);
     for( int i = 0; i < entry->icon_count; i++ )
     {
-        RSCache_BufferWriteBigSmart(&buffer, entry->icons[i].element);
-        RSCache_BufferP4(&buffer, entry->icons[i].coord);
+        RSCache_BufferPsmart2or4null(&buffer, entry->icons[i].element);
+        RSCache_BufferP4_1234(&buffer, entry->icons[i].coord);
         RSCache_BufferP1(&buffer, entry->icons[i].hidden ? 1 : 0);
     }
     return buffer.position;

@@ -330,11 +330,11 @@ model_enc_vertices(
 
         p1(&s->sec[MODEL_SEC_VERTEX_FLAGS], (dx ? 1 : 0) | (dy ? 2 : 0) | (dz ? 4 : 0));
         if( dx )
-            pshortsmart(&s->sec[MODEL_SEC_VERTEX_X], dx);
+            psmart1or2s(&s->sec[MODEL_SEC_VERTEX_X], dx);
         if( dy )
-            pshortsmart(&s->sec[MODEL_SEC_VERTEX_Y], dy);
+            psmart1or2s(&s->sec[MODEL_SEC_VERTEX_Y], dy);
         if( dz )
-            pshortsmart(&s->sec[MODEL_SEC_VERTEX_Z], dz);
+            psmart1or2s(&s->sec[MODEL_SEC_VERTEX_Z], dz);
 
         prev_x = model->vertices_x[i];
         prev_y = model->vertices_y[i];
@@ -394,9 +394,9 @@ model_enc_face_indices(
             int d3 = c - b;
             if( !model_enc_smart_fits(d1) || !model_enc_smart_fits(d2) || !model_enc_smart_fits(d3) )
                 return false;
-            pshortsmart(data_out, d1);
-            pshortsmart(data_out, d2);
-            pshortsmart(data_out, d3);
+            psmart1or2s(data_out, d1);
+            psmart1or2s(data_out, d2);
+            psmart1or2s(data_out, d3);
             prev1 = a;
             prev2 = b;
             prev3 = c;
@@ -408,7 +408,7 @@ model_enc_face_indices(
             int d = c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             prev2 = prev3;
             prev3 = c;
         }
@@ -419,7 +419,7 @@ model_enc_face_indices(
             int d = c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             prev1 = prev3;
             prev3 = c;
         }
@@ -430,7 +430,7 @@ model_enc_face_indices(
             int d = c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             int swapped = prev1;
             prev1 = prev2;
             prev2 = swapped;
@@ -544,7 +544,7 @@ model_enc_face_columns_packed(
                 return false;
             colour = (uint16_t)model->face_textures[i];
         }
-        p2(&s->sec[MODEL_SEC_FACE_COLORS], colour);
+        p2_12(&s->sec[MODEL_SEC_FACE_COLORS], colour);
     }
     return true;
 }
@@ -563,10 +563,10 @@ model_enc_face_columns_split(
         if( h->has_face_info == 1 )
             p1(&s->sec[MODEL_SEC_FACE_INFOS], model->face_infos[i]);
 
-        p2(&s->sec[MODEL_SEC_FACE_COLORS], model->face_colors[i]);
+        p2_12(&s->sec[MODEL_SEC_FACE_COLORS], model->face_colors[i]);
 
         if( h->has_face_textures == 1 )
-            p2(&s->sec[MODEL_SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
+            p2_12(&s->sec[MODEL_SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
 
         if( model->face_texture_coords && model->face_textures && model->face_textures[i] != -1 )
             p1(&s->sec[MODEL_SEC_TEXTURE_COORDS], (model->face_texture_coords[i] + 1) & 0xFF);
@@ -644,9 +644,9 @@ model_enc_texture_triangles_all(
 {
     for( int i = 0; i < h->textured_face_count; i++ )
     {
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
     }
     return true;
 }
@@ -663,9 +663,9 @@ model_enc_texture_triangles_simple(
     {
         if( model->texture_render_types[i] != 0 )
             continue;
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
-        p2(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
+        p2_12(&s->sec[MODEL_SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
     }
     return true;
 }
@@ -752,8 +752,8 @@ model_enc_trailer_counts(
     struct RSCache_Buffer* buffer,
     const struct model_header* h)
 {
-    p2(buffer, h->vertex_count);
-    p2(buffer, h->face_count);
+    p2_12(buffer, h->vertex_count);
+    p2_12(buffer, h->face_count);
     p1(buffer, h->textured_face_count);
 }
 
@@ -762,10 +762,10 @@ model_enc_trailer_byte_counts(
     struct RSCache_Buffer* buffer,
     struct model_sections* s)
 {
-    p2(buffer, (int)s->sec[MODEL_SEC_VERTEX_X].position);
-    p2(buffer, (int)s->sec[MODEL_SEC_VERTEX_Y].position);
-    p2(buffer, (int)s->sec[MODEL_SEC_VERTEX_Z].position);
-    p2(buffer, (int)s->sec[MODEL_SEC_FACE_INDEX_DATA].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_VERTEX_X].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_VERTEX_Y].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_VERTEX_Z].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_FACE_INDEX_DATA].position);
 }
 
 /** 18 bytes, no stamp: OB2. */
@@ -800,7 +800,7 @@ model_enc_trailer23_ob3_write(
     p1(buffer, h->has_face_textures);
     p1(buffer, h->has_vertex_labels);
     model_enc_trailer_byte_counts(buffer, s);
-    p2(buffer, (int)s->sec[MODEL_SEC_TEXTURE_COORDS].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_TEXTURE_COORDS].position);
     p1(buffer, 0xFF);
     p1(buffer, 0xFF);
 }
@@ -820,7 +820,7 @@ model_enc_trailer23_ext_write(
     p1(buffer, h->has_vertex_labels);
     p1(buffer, h->has_animaya);
     model_enc_trailer_byte_counts(buffer, s);
-    p2(buffer, (int)s->sec[MODEL_SEC_VERTEX_SKINS].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_VERTEX_SKINS].position);
     p1(buffer, 0xFF);
     p1(buffer, 0xFE);
 }
@@ -841,8 +841,8 @@ model_enc_trailer26_write(
     p1(buffer, h->has_vertex_labels);
     p1(buffer, h->has_animaya);
     model_enc_trailer_byte_counts(buffer, s);
-    p2(buffer, (int)s->sec[MODEL_SEC_TEXTURE_COORDS].position);
-    p2(buffer, (int)s->sec[MODEL_SEC_VERTEX_SKINS].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_TEXTURE_COORDS].position);
+    p2_12(buffer, (int)s->sec[MODEL_SEC_VERTEX_SKINS].position);
     p1(buffer, 0xFF);
     p1(buffer, 0xFD);
 }

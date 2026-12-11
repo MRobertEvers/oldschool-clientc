@@ -27,8 +27,8 @@ synth_envelope_stages_get(
     assert(envelope->levels);
     for( int i = 0; i < envelope->stage_count; i++ )
     {
-        envelope->times[i] = g2(buffer);
-        envelope->levels[i] = g2(buffer);
+        envelope->times[i] = g2_12(buffer);
+        envelope->levels[i] = g2_12(buffer);
     }
 }
 
@@ -39,8 +39,8 @@ synth_envelope_get(
 {
     memset(envelope, 0, sizeof(*envelope));
     envelope->form = g1(buffer);
-    envelope->start = g4(buffer);
-    envelope->end = g4(buffer);
+    envelope->start = g4_1234(buffer);
+    envelope->end = g4_1234(buffer);
     synth_envelope_stages_get(envelope, buffer);
 }
 
@@ -86,19 +86,19 @@ synth_tone_body_get(
     /* Breaks on a zero volume; a short read reads 0, so it breaks there too. */
     for( int harmonic = 0; harmonic < RSCACHE_SOUND_HARMONICS; harmonic++ )
     {
-        int volume = gushortsmart(buffer);
+        int volume = gsmart1or2(buffer);
         if( volume == 0 )
             break;
         tone->harmonic_volume[harmonic] = volume;
-        tone->harmonic_semitone[harmonic] = gshortsmart(buffer);
-        tone->harmonic_delay[harmonic] = gushortsmart(buffer);
+        tone->harmonic_semitone[harmonic] = gsmart1or2s(buffer);
+        tone->harmonic_delay[harmonic] = gsmart1or2(buffer);
         tone->harmonic_count = harmonic + 1;
     }
 
-    tone->reverb_delay = gushortsmart(buffer);
-    tone->reverb_volume = gushortsmart(buffer);
-    tone->length = g2(buffer);
-    tone->start = g2(buffer);
+    tone->reverb_delay = gsmart1or2(buffer);
+    tone->reverb_volume = gsmart1or2(buffer);
+    tone->length = g2_12(buffer);
+    tone->start = g2_12(buffer);
 }
 
 static void
@@ -122,8 +122,8 @@ synth_filter_get(
     if( packed == 0 )
         return;
 
-    filter->inverse_gain[0] = g2(buffer);
-    filter->inverse_gain[1] = g2(buffer);
+    filter->inverse_gain[0] = g2_12(buffer);
+    filter->inverse_gain[1] = g2_12(buffer);
     filter->migrated = g1(buffer);
 
     /* `declared` is a nibble: at most 15 pairs a direction are read; pairs
@@ -132,8 +132,8 @@ synth_filter_get(
     {
         for( int pair = 0; pair < declared[dir]; pair++ )
         {
-            int octave = g2(buffer);
-            int gain = g2(buffer);
+            int octave = g2_12(buffer);
+            int gain = g2_12(buffer);
             if( pair < RSCACHE_SOUND_FILTER_PAIRS )
             {
                 filter->octaves[dir][0][pair] = octave;
@@ -150,8 +150,8 @@ synth_filter_get(
             int gain;
             if( distinct )
             {
-                octave = g2(buffer);
-                gain = g2(buffer);
+                octave = g2_12(buffer);
+                gain = g2_12(buffer);
             }
             else if( pair < RSCACHE_SOUND_FILTER_PAIRS )
             {
@@ -210,8 +210,8 @@ synth_effect_get(
         if( !form->tone_get(effect->tones[slot], buffer) )
             return false;
     }
-    effect->loop_begin = g2(buffer);
-    effect->loop_end = g2(buffer);
+    effect->loop_begin = g2_12(buffer);
+    effect->loop_end = g2_12(buffer);
     return !RSCache_BufferShortRead(buffer);
 }
 
@@ -225,8 +225,8 @@ synth_envelope_stages_put(
     p1(buffer, envelope->stage_count);
     for( int i = 0; i < envelope->stage_count; i++ )
     {
-        p2(buffer, envelope->times[i]);
-        p2(buffer, envelope->levels[i]);
+        p2_12(buffer, envelope->times[i]);
+        p2_12(buffer, envelope->levels[i]);
     }
 }
 
@@ -236,8 +236,8 @@ synth_envelope_put(
     struct RSCache_Buffer* buffer)
 {
     p1(buffer, envelope->form);
-    p4(buffer, envelope->start);
-    p4(buffer, envelope->end);
+    p4_1234(buffer, envelope->start);
+    p4_1234(buffer, envelope->end);
     synth_envelope_stages_put(envelope, buffer);
 }
 
@@ -272,19 +272,19 @@ synth_tone_body_put(
 
     for( int harmonic = 0; harmonic < tone->harmonic_count; harmonic++ )
     {
-        pushortsmart(buffer, tone->harmonic_volume[harmonic]);
-        pshortsmart(buffer, tone->harmonic_semitone[harmonic]);
-        pushortsmart(buffer, tone->harmonic_delay[harmonic]);
+        psmart1or2(buffer, tone->harmonic_volume[harmonic]);
+        psmart1or2s(buffer, tone->harmonic_semitone[harmonic]);
+        psmart1or2(buffer, tone->harmonic_delay[harmonic]);
     }
     /* The reader's loop runs at most RSCACHE_SOUND_HARMONICS times, so a full
      * list needs no terminator — it stops on the count alone. */
     if( tone->harmonic_count < RSCACHE_SOUND_HARMONICS )
-        pushortsmart(buffer, 0);
+        psmart1or2(buffer, 0);
 
-    pushortsmart(buffer, tone->reverb_delay);
-    pushortsmart(buffer, tone->reverb_volume);
-    p2(buffer, tone->length);
-    p2(buffer, tone->start);
+    psmart1or2(buffer, tone->reverb_delay);
+    psmart1or2(buffer, tone->reverb_volume);
+    p2_12(buffer, tone->length);
+    p2_12(buffer, tone->start);
 }
 
 static void
@@ -296,21 +296,21 @@ synth_filter_put(
     p1(buffer, packed);
     if( packed == 0 )
         return;
-    p2(buffer, filter->inverse_gain[0]);
-    p2(buffer, filter->inverse_gain[1]);
+    p2_12(buffer, filter->inverse_gain[0]);
+    p2_12(buffer, filter->inverse_gain[1]);
     p1(buffer, filter->migrated);
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < filter->pairs[dir]; pair++ )
         {
-            p2(buffer, filter->octaves[dir][0][pair]);
-            p2(buffer, filter->gain[dir][0][pair]);
+            p2_12(buffer, filter->octaves[dir][0][pair]);
+            p2_12(buffer, filter->gain[dir][0][pair]);
         }
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < filter->pairs[dir]; pair++ )
             if( (filter->migrated & ((1 << (dir * 4)) << pair)) != 0 )
             {
-                p2(buffer, filter->octaves[dir][1][pair]);
-                p2(buffer, filter->gain[dir][1][pair]);
+                p2_12(buffer, filter->octaves[dir][1][pair]);
+                p2_12(buffer, filter->gain[dir][1][pair]);
             }
     if( filter->has_envelope )
         synth_envelope_stages_put(&filter->envelope, buffer);
@@ -331,8 +331,8 @@ synth_effect_put(
         }
         form->tone_put(effect->tones[slot], buffer);
     }
-    p2(buffer, effect->loop_begin);
-    p2(buffer, effect->loop_end);
+    p2_12(buffer, effect->loop_begin);
+    p2_12(buffer, effect->loop_end);
 }
 
 /* --- encode bounds -------------------------------------------------------- */

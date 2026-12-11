@@ -305,7 +305,7 @@ read_decode(
     bool u16)
 {
     if( u16 )
-        return g2(buffer);
+        return g2_12(buffer);
     else
         return g1(buffer);
 }
@@ -471,7 +471,7 @@ write_decode(
     bool u16)
 {
     if( u16 )
-        p2(buffer, value);
+        p2_12(buffer, value);
     else
         p1(buffer, value);
 }
@@ -572,7 +572,7 @@ RSCache_MapTerrainEncode(
     }
 
     if( map_terrain->trailing && map_terrain->trailing_size > 0 )
-        pbuf(&buffer, map_terrain->trailing, (uint32_t)map_terrain->trailing_size);
+        pdata(&buffer, map_terrain->trailing, (uint32_t)map_terrain->trailing_size);
 
     return buffer.position;
 }
@@ -616,13 +616,13 @@ RSCache_MapLocsNewDecode(
     struct RSCache_Buffer buffer = { .data = (uint8_t*)(data), .position = 0, .size = (uint32_t)(data_size) };
 
     while( pos < data_size &&
-           (id_offset = RSCache_BufferReadUnsignedIntSmartShortCompat(&buffer)) != 0 )
+           (id_offset = RSCache_BufferGsmart1or2extended(&buffer)) != 0 )
     {
         id += id_offset;
 
         int position = 0;
         int pos_offset;
-        while( (pos_offset = RSCache_BufferReadUnsignedShortSmart(&buffer)) != 0 )
+        while( (pos_offset = RSCache_BufferGsmart1or2(&buffer)) != 0 )
         {
             g1(&buffer);
             position += pos_offset - 1;
@@ -648,13 +648,13 @@ RSCache_MapLocsNewDecode(
     int loc_idx = 0;
 
     while( pos < data_size &&
-           (id_offset = RSCache_BufferReadUnsignedIntSmartShortCompat(&buffer)) != 0 )
+           (id_offset = RSCache_BufferGsmart1or2extended(&buffer)) != 0 )
     {
         id += id_offset;
 
         int position = 0;
         int pos_offset;
-        while( (pos_offset = RSCache_BufferReadUnsignedShortSmart(&buffer)) != 0 )
+        while( (pos_offset = RSCache_BufferGsmart1or2(&buffer)) != 0 )
         {
             position += pos_offset - 1;
 
@@ -770,7 +770,7 @@ RSCache_MapLocsEncode(
     while( index < count )
     {
         int loc_id = order[index].loc_id;
-        puintsmartshortcompat(&buffer, loc_id - previous_id);
+        psmart1or2extended(&buffer, loc_id - previous_id);
         previous_id = loc_id;
 
         int previous_position = 0;
@@ -780,7 +780,7 @@ RSCache_MapLocsEncode(
             /* The reader does `position += offset - 1`, so the offset carries the
              * delta plus one — which is also why a zero offset can terminate the
              * run without colliding with a repeated tile. */
-            pushortsmart(&buffer, order[index].position - previous_position + 1);
+            psmart1or2(&buffer, order[index].position - previous_position + 1);
             previous_position = order[index].position;
             p1(&buffer, (loc->shape_select << 2) | (loc->orientation & 0x3));
             index++;

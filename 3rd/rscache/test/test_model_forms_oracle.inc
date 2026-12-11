@@ -267,18 +267,18 @@ decode_ob2(
     bool has_textures = false;
     bool has_faceinfos = false;
     int offset = inputLength - 18;
-    int vertex_count = RSCache_BufferG2At(inputData, &offset);
-    int face_count = RSCache_BufferG2At(inputData, &offset);
-    int textured_face_count = RSCache_BufferG1At(inputData, &offset);
-    int has_face_info = RSCache_BufferG1At(inputData, &offset);
-    int model_priority = RSCache_BufferG1At(inputData, &offset);
-    int has_alpha = RSCache_BufferG1At(inputData, &offset);
-    int has_face_labels = RSCache_BufferG1At(inputData, &offset);
-    int has_vertex_labels = RSCache_BufferG1At(inputData, &offset);
-    int vertexXDataByteCount = RSCache_BufferG2At(inputData, &offset);
-    int vertexYDataByteCount = RSCache_BufferG2At(inputData, &offset);
-    int vertexZDataByteCount = RSCache_BufferG2At(inputData, &offset);
-    int faceIndexDataByteCount = RSCache_BufferG2At(inputData, &offset);
+    int vertex_count = RSCache_BufferG2_12_at(inputData, &offset);
+    int face_count = RSCache_BufferG2_12_at(inputData, &offset);
+    int textured_face_count = RSCache_BufferG1_at(inputData, &offset);
+    int has_face_info = RSCache_BufferG1_at(inputData, &offset);
+    int model_priority = RSCache_BufferG1_at(inputData, &offset);
+    int has_alpha = RSCache_BufferG1_at(inputData, &offset);
+    int has_face_labels = RSCache_BufferG1_at(inputData, &offset);
+    int has_vertex_labels = RSCache_BufferG1_at(inputData, &offset);
+    int vertexXDataByteCount = RSCache_BufferG2_12_at(inputData, &offset);
+    int vertexYDataByteCount = RSCache_BufferG2_12_at(inputData, &offset);
+    int vertexZDataByteCount = RSCache_BufferG2_12_at(inputData, &offset);
+    int faceIndexDataByteCount = RSCache_BufferG2_12_at(inputData, &offset);
 
     // Calculate offsets for different data sections
     int offsetOfVertexFlags = 0;
@@ -410,22 +410,22 @@ decode_ob2(
 
     for( int i = 0; i < vertex_count; i++ )
     {
-        int vertexFlags = RSCache_BufferG1At(inputData, &offset);
+        int vertexFlags = RSCache_BufferG1_at(inputData, &offset);
         int deltaX = 0;
         int deltaY = 0;
         int deltaZ = 0;
 
         if( vertexFlags & 1 )
         {
-            deltaX = RSCache_BufferReadShortSmartAt(inputData, &offsetOfVertexXData);
+            deltaX = RSCache_BufferGsmart1or2s_at(inputData, &offsetOfVertexXData);
         }
         if( vertexFlags & 2 )
         {
-            deltaY = RSCache_BufferReadShortSmartAt(inputData, &offsetOfVertexYData);
+            deltaY = RSCache_BufferGsmart1or2s_at(inputData, &offsetOfVertexYData);
         }
         if( vertexFlags & 4 )
         {
-            deltaZ = RSCache_BufferReadShortSmartAt(inputData, &offsetOfVertexZData);
+            deltaZ = RSCache_BufferGsmart1or2s_at(inputData, &offsetOfVertexZData);
         }
 
         model->vertices_x[i] = previousVertexX + deltaX;
@@ -437,7 +437,7 @@ decode_ob2(
 
         if( has_vertex_labels == 1 )
         {
-            uint8_t vertexLabel = RSCache_BufferG1At(inputData, &offsetOfPackedVertexGroups);
+            uint8_t vertexLabel = RSCache_BufferG1_at(inputData, &offsetOfPackedVertexGroups);
             model->vertex_bone_map[i] = vertexLabel;
         }
     }
@@ -451,12 +451,12 @@ decode_ob2(
 
     for( int i = 0; i < face_count; i++ )
     {
-        model->face_colors[i] = RSCache_BufferG2At(inputData, &offset);
+        model->face_colors[i] = RSCache_BufferG2_12_at(inputData, &offset);
 
         if( has_face_info == 1 )
         {
             has_faceinfos = true;
-            int faceTextureFlags = RSCache_BufferG1At(inputData, &textureFlagsOffset);
+            int faceTextureFlags = RSCache_BufferG1_at(inputData, &textureFlagsOffset);
             if( faceTextureFlags & 1 )
             {
                 // Flat shading
@@ -487,7 +487,7 @@ decode_ob2(
 
         if( model_priority == 255 )
         {
-            model->face_priorities[i] = RSCache_BufferG1At(inputData, &prioritiesOffset);
+            model->face_priorities[i] = RSCache_BufferG1_at(inputData, &prioritiesOffset);
         }
         else
         {
@@ -496,12 +496,12 @@ decode_ob2(
 
         if( has_alpha == 1 )
         {
-            model->face_alphas[i] = RSCache_BufferG1At(inputData, &transparenciesOffset);
+            model->face_alphas[i] = RSCache_BufferG1_at(inputData, &transparenciesOffset);
         }
 
         if( has_face_labels == 1 )
         {
-            uint8_t faceLabel = RSCache_BufferG1At(
+            uint8_t faceLabel = RSCache_BufferG1_at(
                 inputData,
                 &transparencyGroupsOffset); // Skip this data as it's not in our model struct
             model->face_bone_map[i] = faceLabel;
@@ -518,27 +518,27 @@ decode_ob2(
 
     for( int i = 0; i < face_count; i++ )
     {
-        int compressionType = RSCache_BufferG1At(inputData, &compressionTypesOffset);
+        int compressionType = RSCache_BufferG1_at(inputData, &compressionTypesOffset);
 
         if( compressionType == 1 )
         {
-            previousIndex1 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3;
-            previousIndex2 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex1;
-            previousIndex3 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex2;
+            previousIndex1 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3;
+            previousIndex2 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex1;
+            previousIndex3 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex2;
             previousIndex3Copy = previousIndex3; // Store copy for next iteration
         }
         else if( compressionType == 2 )
         {
             previousIndex2 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3; // Store copy for next iteration
         }
         else if( compressionType == 3 )
         {
             previousIndex1 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3; // Store copy for next iteration
         }
         else if( compressionType == 4 )
@@ -547,7 +547,7 @@ decode_ob2(
             previousIndex1 = previousIndex2;
             previousIndex2 = temp;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3; // Store copy for next iteration
         }
 
@@ -560,9 +560,9 @@ decode_ob2(
 
     for( int i = 0; i < textured_face_count; i++ )
     {
-        model->textured_p_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-        model->textured_m_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-        model->textured_n_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
+        model->textured_p_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+        model->textured_m_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+        model->textured_n_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
     }
 
     if( textured_face_count > 0 )
@@ -648,9 +648,9 @@ decode_ob3(
     int headerOffset = inputLength - 23;
     int offset = 0;
 
-    int vertex_count = RSCache_BufferG2At(inputData, &headerOffset);
-    int face_count = RSCache_BufferG2At(inputData, &headerOffset);
-    int textured_face_count = RSCache_BufferG1At(inputData, &headerOffset);
+    int vertex_count = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int face_count = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int textured_face_count = RSCache_BufferG1_at(inputData, &headerOffset);
     /*
      * A **bitmask**, not a boolean, and reading it as one is what broke every 643-era
      * model. Bit 0 is the face-render-types flag; the rest announce sections OSRS caches
@@ -664,7 +664,7 @@ decode_ob3(
      * Per rs-map-viewer's ModelData.decodeV1, which is the only reference here that
      * handles the 643 branch.
      */
-    int header_flags = RSCache_BufferG1At(inputData, &headerOffset);
+    int header_flags = RSCache_BufferG1_at(inputData, &headerOffset);
     int has_face_render_types = header_flags & 0x1;
 
     /* The version byte sits immediately *before* the 23-byte header when bit 3 is set.
@@ -676,16 +676,16 @@ decode_ob3(
      * reference shifts them down after decode — see the field's comment in model.h. */
     model->format_version = format_version;
 
-    int model_priority = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_face_transparencies = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_packed_transparency_vertex_groups = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_face_textures = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_packed_vertex_groups = RSCache_BufferG1At(inputData, &headerOffset);
-    int vertexXDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexYDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexZDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceIndexDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceColorDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
+    int model_priority = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_face_transparencies = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_packed_transparency_vertex_groups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_face_textures = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_packed_vertex_groups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int vertexXDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexYDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexZDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceIndexDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceColorDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
 
     int simpleTextureFaceCount = 0;
     int complexTextureFaceCount = 0;
@@ -704,7 +704,7 @@ decode_ob3(
 
         for( int i = 0; i < textured_face_count; ++i )
         {
-            unsigned char textureRenderType = RSCache_BufferG1At(inputData, &offset);
+            unsigned char textureRenderType = RSCache_BufferG1_at(inputData, &offset);
             if( model->texture_render_types )
                 model->texture_render_types[i] = textureRenderType;
             if( textureRenderType == 0 )
@@ -916,23 +916,23 @@ decode_ob3(
 
     for( int i = 0; i < vertex_count; ++i )
     {
-        int vertexFlags = RSCache_BufferG1At(inputData, &offset);
+        int vertexFlags = RSCache_BufferG1_at(inputData, &offset);
         int deltaX = 0;
         if( (vertexFlags & 1) != 0 )
         {
-            deltaX = RSCache_BufferReadShortSmartAt(inputData, &vertexXOffset);
+            deltaX = RSCache_BufferGsmart1or2s_at(inputData, &vertexXOffset);
         }
 
         int deltaY = 0;
         if( (vertexFlags & 2) != 0 )
         {
-            deltaY = RSCache_BufferReadShortSmartAt(inputData, &offsetOfVertexYData);
+            deltaY = RSCache_BufferGsmart1or2s_at(inputData, &offsetOfVertexYData);
         }
 
         int deltaZ = 0;
         if( (vertexFlags & 4) != 0 )
         {
-            deltaZ = RSCache_BufferReadShortSmartAt(inputData, &offsetOfVertexZData);
+            deltaZ = RSCache_BufferGsmart1or2s_at(inputData, &offsetOfVertexZData);
         }
 
         model->vertices_x[i] = previousVertexX + deltaX;
@@ -944,7 +944,7 @@ decode_ob3(
 
         if( has_packed_vertex_groups == 1 )
         {
-            model->vertex_bone_map[i] = RSCache_BufferG1At(inputData, &offsetOfPackedVertexGroups);
+            model->vertex_bone_map[i] = RSCache_BufferG1_at(inputData, &offsetOfPackedVertexGroups);
         }
     }
 
@@ -958,39 +958,39 @@ decode_ob3(
 
     for( int i = 0; i < face_count; ++i )
     {
-        model->face_colors[i] = RSCache_BufferG2At(inputData, &offset);
+        model->face_colors[i] = RSCache_BufferG2_12_at(inputData, &offset);
 
         if( has_face_render_types == 1 )
         {
-            model->face_infos[i] = RSCache_BufferG1At(inputData, &faceRenderTypesOffset);
+            model->face_infos[i] = RSCache_BufferG1_at(inputData, &faceRenderTypesOffset);
         }
 
         if( model_priority == 255 )
         {
-            model->face_priorities[i] = RSCache_BufferG1At(inputData, &faceRenderPrioritiesOffset);
+            model->face_priorities[i] = RSCache_BufferG1_at(inputData, &faceRenderPrioritiesOffset);
         }
 
         if( has_face_transparencies == 1 )
         {
-            model->face_alphas[i] = RSCache_BufferG1At(inputData, &faceTransparenciesOffset);
+            model->face_alphas[i] = RSCache_BufferG1_at(inputData, &faceTransparenciesOffset);
         }
 
         if( has_packed_transparency_vertex_groups == 1 )
         {
             model->face_bone_map[i] =
-                RSCache_BufferG1At(inputData, &packedTransparencyVertexGroupsOffset);
+                RSCache_BufferG1_at(inputData, &packedTransparencyVertexGroupsOffset);
         }
 
         if( has_face_textures == 1 )
         {
             model->face_textures[i] =
-                (int16_t)((int)RSCache_BufferG2At(inputData, &faceTexturesOffset) - 1);
+                (int16_t)((int)RSCache_BufferG2_12_at(inputData, &faceTexturesOffset) - 1);
         }
 
         if( model->face_texture_coords != NULL && model->face_textures[i] != -1 )
         {
             model->face_texture_coords[i] =
-                (int16_t)((int)RSCache_BufferG1At(inputData, &textureCoordsOffset) - 1);
+                (int16_t)((int)RSCache_BufferG1_at(inputData, &textureCoordsOffset) - 1);
         }
     }
 
@@ -1003,14 +1003,14 @@ decode_ob3(
 
     for( int i = 0; i < face_count; ++i )
     {
-        int compressionType = RSCache_BufferG1At(inputData, &compressionTypesOffset);
+        int compressionType = RSCache_BufferG1_at(inputData, &compressionTypesOffset);
 
         if( compressionType == 1 )
         {
             previousIndex1 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
-            previousIndex2 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex1;
-            previousIndex3 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex2;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
+            previousIndex2 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex1;
+            previousIndex3 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex2;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1021,7 +1021,7 @@ decode_ob3(
         {
             previousIndex2 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1032,7 +1032,7 @@ decode_ob3(
         {
             previousIndex1 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1045,7 +1045,7 @@ decode_ob3(
             previousIndex1 = previousIndex2;
             previousIndex2 = swappedIndex1;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = swappedIndex1;
@@ -1092,28 +1092,28 @@ decode_ob3(
             model->texture_render_types ? (model->texture_render_types[i] & 255) : 0;
         if( textureRenderType == 0 )
         {
-            model->textured_p_coordinate[i] = RSCache_BufferG2At(inputData, &cursorSimple);
-            model->textured_m_coordinate[i] = RSCache_BufferG2At(inputData, &cursorSimple);
-            model->textured_n_coordinate[i] = RSCache_BufferG2At(inputData, &cursorSimple);
+            model->textured_p_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorSimple);
+            model->textured_m_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorSimple);
+            model->textured_n_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorSimple);
         }
         else if( textureRenderType >= 1 && textureRenderType <= 3 )
         {
             /* Not vertex indices here — a raw axis triple. See model.h. */
-            model->textured_p_coordinate[i] = RSCache_BufferG2At(inputData, &cursorComplex);
-            model->textured_m_coordinate[i] = RSCache_BufferG2At(inputData, &cursorComplex);
-            model->textured_n_coordinate[i] = RSCache_BufferG2At(inputData, &cursorComplex);
+            model->textured_p_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorComplex);
+            model->textured_m_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorComplex);
+            model->textured_n_coordinate[i] = RSCache_BufferG2_12_at(inputData, &cursorComplex);
 
             if( model->texture_scale_x )
             {
                 if( format_version < 15 )
                 {
-                    model->texture_scale_x[i] = RSCache_BufferG2At(inputData, &cursorScale);
+                    model->texture_scale_x[i] = RSCache_BufferG2_12_at(inputData, &cursorScale);
                     /* Version 14 widened Y alone. The asymmetry is the format's. */
                     model->texture_scale_y[i] =
                         format_version >= 14
                             ? model_read_medium(inputData, &cursorScale)
-                            : RSCache_BufferG2At(inputData, &cursorScale);
-                    model->texture_scale_z[i] = RSCache_BufferG2At(inputData, &cursorScale);
+                            : RSCache_BufferG2_12_at(inputData, &cursorScale);
+                    model->texture_scale_z[i] = RSCache_BufferG2_12_at(inputData, &cursorScale);
                 }
                 else
                 {
@@ -1123,11 +1123,11 @@ decode_ob3(
                 }
 
                 model->texture_rotation[i] =
-                    (int8_t)RSCache_BufferG1At(inputData, &cursorRotation);
+                    (int8_t)RSCache_BufferG1_at(inputData, &cursorRotation);
                 model->texture_direction[i] =
-                    (int8_t)RSCache_BufferG1At(inputData, &cursorDirection);
+                    (int8_t)RSCache_BufferG1_at(inputData, &cursorDirection);
                 model->texture_speed[i] =
-                    (int8_t)RSCache_BufferG1At(inputData, &cursorTranslation);
+                    (int8_t)RSCache_BufferG1_at(inputData, &cursorTranslation);
 
                 /* Cube faces carry two more bytes, from the same translation
                  * cursor, so the section is complex*1 + cube*2 and interleaved
@@ -1135,9 +1135,9 @@ decode_ob3(
                 if( textureRenderType == 2 )
                 {
                     model->texture_trans_u[i] =
-                        (int8_t)RSCache_BufferG1At(inputData, &cursorTranslation);
+                        (int8_t)RSCache_BufferG1_at(inputData, &cursorTranslation);
                     model->texture_trans_v[i] =
-                        (int8_t)RSCache_BufferG1At(inputData, &cursorTranslation);
+                        (int8_t)RSCache_BufferG1_at(inputData, &cursorTranslation);
                 }
             }
         }
@@ -1155,13 +1155,13 @@ decode_ob3(
                                     cubeTextureFaceCount * 2);
 
     offset = dataOffset;
-    int trailingFlag = RSCache_BufferG1At(inputData, &offset);
+    int trailingFlag = RSCache_BufferG1_at(inputData, &offset);
     if( trailingFlag != 0 )
     {
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG4At(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG4_1234_at(inputData, &offset);
     }
 
     return model;
@@ -1184,20 +1184,20 @@ decode_version2__osrs_extended(
     int headerOffset = inputLength - 23;
     int offset = 0;
 
-    int vertex_count = RSCache_BufferG2At(inputData, &headerOffset);
-    int face_count = RSCache_BufferG2At(inputData, &headerOffset);
-    int textured_face_count = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_face_render_types = RSCache_BufferG1At(inputData, &headerOffset);
-    int model_priority = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_face_transparencies = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_packed_transparency_vertex_groups = RSCache_BufferG1At(inputData, &headerOffset);
-    int has_packed_vertex_groups = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasAnimayaGroups = RSCache_BufferG1At(inputData, &headerOffset);
-    int vertexXDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexYDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexZDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceIndexDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceColorDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
+    int vertex_count = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int face_count = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int textured_face_count = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_face_render_types = RSCache_BufferG1_at(inputData, &headerOffset);
+    int model_priority = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_face_transparencies = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_packed_transparency_vertex_groups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int has_packed_vertex_groups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasAnimayaGroups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int vertexXDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexYDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexZDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceIndexDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceColorDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
 
     int dataOffset = 0;
     int offsetOfVertexFlags = dataOffset;
@@ -1337,23 +1337,23 @@ decode_version2__osrs_extended(
 
     for( int i = 0; i < vertex_count; ++i )
     {
-        int vertexFlags = RSCache_BufferG1At(inputData, &offset);
+        int vertexFlags = RSCache_BufferG1_at(inputData, &offset);
         int deltaX = 0;
         if( (vertexFlags & 1) != 0 )
         {
-            deltaX = RSCache_BufferReadShortSmartAt(inputData, &vertexXOffset);
+            deltaX = RSCache_BufferGsmart1or2s_at(inputData, &vertexXOffset);
         }
 
         int deltaY = 0;
         if( (vertexFlags & 2) != 0 )
         {
-            deltaY = RSCache_BufferReadShortSmartAt(inputData, &vertexYOffset);
+            deltaY = RSCache_BufferGsmart1or2s_at(inputData, &vertexYOffset);
         }
 
         int deltaZ = 0;
         if( (vertexFlags & 4) != 0 )
         {
-            deltaZ = RSCache_BufferReadShortSmartAt(inputData, &vertexZOffset);
+            deltaZ = RSCache_BufferGsmart1or2s_at(inputData, &vertexZOffset);
         }
 
         model->vertices_x[i] = previousVertexX + deltaX;
@@ -1365,7 +1365,7 @@ decode_version2__osrs_extended(
 
         if( has_packed_vertex_groups == 1 )
         {
-            model->vertex_bone_map[i] = RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+            model->vertex_bone_map[i] = RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
         }
     }
 
@@ -1373,7 +1373,7 @@ decode_version2__osrs_extended(
     {
         for( int i = 0; i < vertex_count; ++i )
         {
-            int animayaGroupCount = RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+            int animayaGroupCount = RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
             if( model->animaya_group_counts )
                 model->animaya_group_counts[i] = (uint8_t)animayaGroupCount;
             if( animayaGroupCount > 0 && model->animaya_groups && model->animaya_scales )
@@ -1383,8 +1383,8 @@ decode_version2__osrs_extended(
             }
             for( int j = 0; j < animayaGroupCount; ++j )
             {
-                uint8_t grp = (uint8_t)RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
-                uint8_t scale = (uint8_t)RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+                uint8_t grp = (uint8_t)RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
+                uint8_t scale = (uint8_t)RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
                 if( model->animaya_groups && model->animaya_groups[i] )
                     model->animaya_groups[i][j] = grp;
                 if( model->animaya_scales && model->animaya_scales[i] )
@@ -1401,11 +1401,11 @@ decode_version2__osrs_extended(
 
     for( int i = 0; i < face_count; ++i )
     {
-        model->face_colors[i] = RSCache_BufferG2At(inputData, &offset);
+        model->face_colors[i] = RSCache_BufferG2_12_at(inputData, &offset);
 
         if( has_face_render_types == 1 )
         {
-            int faceTextureFlags = RSCache_BufferG1At(inputData, &faceRenderTypesOffset);
+            int faceTextureFlags = RSCache_BufferG1_at(inputData, &faceRenderTypesOffset);
             if( (faceTextureFlags & 1) == 1 )
             {
                 model->face_infos[i] = 1;
@@ -1435,18 +1435,18 @@ decode_version2__osrs_extended(
 
         if( model_priority == 255 )
         {
-            model->face_priorities[i] = RSCache_BufferG1At(inputData, &faceRenderPrioritiesOffset);
+            model->face_priorities[i] = RSCache_BufferG1_at(inputData, &faceRenderPrioritiesOffset);
         }
 
         if( has_face_transparencies == 1 )
         {
-            model->face_alphas[i] = RSCache_BufferG1At(inputData, &faceTransparenciesOffset);
+            model->face_alphas[i] = RSCache_BufferG1_at(inputData, &faceTransparenciesOffset);
         }
 
         if( has_packed_transparency_vertex_groups == 1 )
         {
             model->face_bone_map[i] =
-                RSCache_BufferG1At(inputData, &packedTransparencyVertexGroupsOffset);
+                RSCache_BufferG1_at(inputData, &packedTransparencyVertexGroupsOffset);
         }
     }
 
@@ -1459,13 +1459,13 @@ decode_version2__osrs_extended(
 
     for( int i = 0; i < face_count; ++i )
     {
-        int compressionType = RSCache_BufferG1At(inputData, &faceIndexTypesOffset);
+        int compressionType = RSCache_BufferG1_at(inputData, &faceIndexTypesOffset);
         if( compressionType == 1 )
         {
             previousIndex1 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
-            previousIndex2 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex1;
-            previousIndex3 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex2;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
+            previousIndex2 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex1;
+            previousIndex3 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex2;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1476,7 +1476,7 @@ decode_version2__osrs_extended(
         {
             previousIndex2 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1487,7 +1487,7 @@ decode_version2__osrs_extended(
         {
             previousIndex1 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1500,7 +1500,7 @@ decode_version2__osrs_extended(
             previousIndex1 = previousIndex2;
             previousIndex2 = swappedIndex1;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = swappedIndex1;
@@ -1512,22 +1512,22 @@ decode_version2__osrs_extended(
     for( int i = 0; i < textured_face_count; ++i )
     {
         model->texture_render_types[i] = 0;
-        model->textured_p_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-        model->textured_m_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-        model->textured_n_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
+        model->textured_p_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+        model->textured_m_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+        model->textured_n_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
     }
 
     /* OSRS 232+: faceZOffsets sits immediately after the vertex Z column. */
     offset = dataOffset + vertexZDataByteCount;
     if( offset < inputLength - 23 )
     {
-        int hasOffsets = RSCache_BufferG1At(inputData, &offset);
+        int hasOffsets = RSCache_BufferG1_at(inputData, &offset);
         if( hasOffsets == 1 )
         {
             model->face_z_offsets = (int8_t*)RSCACHE_MALLOC((size_t)face_count);
             for( int i = 0; i < face_count; ++i )
             {
-                int8_t b = (int8_t)RSCache_BufferG1At(inputData, &offset);
+                int8_t b = (int8_t)RSCache_BufferG1_at(inputData, &offset);
                 if( model->face_z_offsets )
                     model->face_z_offsets[i] = b;
             }
@@ -1592,22 +1592,22 @@ decode_version3__osrs_material(
     int headerOffset = inputLength - 26;
     int offset = 0;
 
-    int vertexCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int texTriangleCount = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasFaceInfos = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasFacePriorities = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasFaceAlphas = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasPackedTransparencyVertexGroups = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasFaceTextures = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasPackedVertexGroups = RSCache_BufferG1At(inputData, &headerOffset);
-    int hasAnimayaGroups = RSCache_BufferG1At(inputData, &headerOffset);
-    int vertexXDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexYDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int vertexZDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int faceIndexDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int textureCoordDataByteCount = RSCache_BufferG2At(inputData, &headerOffset);
-    int animayaSectionByteCount = RSCache_BufferG2At(inputData, &headerOffset);
+    int vertexCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int texTriangleCount = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasFaceInfos = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasFacePriorities = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasFaceAlphas = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasPackedTransparencyVertexGroups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasFaceTextures = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasPackedVertexGroups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int hasAnimayaGroups = RSCache_BufferG1_at(inputData, &headerOffset);
+    int vertexXDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexYDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int vertexZDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int faceIndexDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int textureCoordDataByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
+    int animayaSectionByteCount = RSCache_BufferG2_12_at(inputData, &headerOffset);
 
     int simpleTextureFaceCount = 0;
     int complexTextureFaceCount = 0;
@@ -1622,7 +1622,7 @@ decode_version3__osrs_material(
         for( int i = 0; i < texTriangleCount; ++i )
         {
             unsigned char textureRenderType = model->texture_render_types[i] =
-                RSCache_BufferG1At(inputData, &headerOffset);
+                RSCache_BufferG1_at(inputData, &headerOffset);
             if( textureRenderType == 0 )
             {
                 ++simpleTextureFaceCount;
@@ -1808,23 +1808,23 @@ decode_version3__osrs_material(
 
     for( int i = 0; i < vertexCount; ++i )
     {
-        int vertexFlags = RSCache_BufferG1At(inputData, &offset);
+        int vertexFlags = RSCache_BufferG1_at(inputData, &offset);
         int deltaX = 0;
         if( (vertexFlags & 1) != 0 )
         {
-            deltaX = RSCache_BufferReadShortSmartAt(inputData, &vertexXOffset);
+            deltaX = RSCache_BufferGsmart1or2s_at(inputData, &vertexXOffset);
         }
 
         int deltaY = 0;
         if( (vertexFlags & 2) != 0 )
         {
-            deltaY = RSCache_BufferReadShortSmartAt(inputData, &vertexYOffset);
+            deltaY = RSCache_BufferGsmart1or2s_at(inputData, &vertexYOffset);
         }
 
         int deltaZ = 0;
         if( (vertexFlags & 4) != 0 )
         {
-            deltaZ = RSCache_BufferReadShortSmartAt(inputData, &vertexZOffset);
+            deltaZ = RSCache_BufferGsmart1or2s_at(inputData, &vertexZOffset);
         }
 
         model->vertices_x[i] = previousVertexX + deltaX;
@@ -1836,7 +1836,7 @@ decode_version3__osrs_material(
 
         if( hasPackedVertexGroups == 1 )
         {
-            model->vertex_bone_map[i] = RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+            model->vertex_bone_map[i] = RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
         }
     }
 
@@ -1844,7 +1844,7 @@ decode_version3__osrs_material(
     {
         for( int i = 0; i < vertexCount; ++i )
         {
-            int animayaGroupCount = RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+            int animayaGroupCount = RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
             if( model->animaya_group_counts )
                 model->animaya_group_counts[i] = (uint8_t)animayaGroupCount;
             if( animayaGroupCount > 0 && model->animaya_groups && model->animaya_scales )
@@ -1854,8 +1854,8 @@ decode_version3__osrs_material(
             }
             for( int j = 0; j < animayaGroupCount; ++j )
             {
-                uint8_t grp = (uint8_t)RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
-                uint8_t scale = (uint8_t)RSCache_BufferG1At(inputData, &packedVertexGroupsOffset);
+                uint8_t grp = (uint8_t)RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
+                uint8_t scale = (uint8_t)RSCache_BufferG1_at(inputData, &packedVertexGroupsOffset);
                 if( model->animaya_groups && model->animaya_groups[i] )
                     model->animaya_groups[i][j] = grp;
                 if( model->animaya_scales && model->animaya_scales[i] )
@@ -1874,39 +1874,39 @@ decode_version3__osrs_material(
 
     for( int i = 0; i < faceCount; ++i )
     {
-        model->face_colors[i] = RSCache_BufferG2At(inputData, &offset);
+        model->face_colors[i] = RSCache_BufferG2_12_at(inputData, &offset);
 
         if( hasFaceInfos == 1 )
         {
-            model->face_infos[i] = RSCache_BufferG1At(inputData, &faceInfosOffset);
+            model->face_infos[i] = RSCache_BufferG1_at(inputData, &faceInfosOffset);
         }
 
         if( hasFacePriorities == 255 )
         {
-            model->face_priorities[i] = RSCache_BufferG1At(inputData, &faceRenderPrioritiesOffset);
+            model->face_priorities[i] = RSCache_BufferG1_at(inputData, &faceRenderPrioritiesOffset);
         }
 
         if( hasFaceAlphas == 1 )
         {
-            model->face_alphas[i] = RSCache_BufferG1At(inputData, &faceTransparenciesOffset);
+            model->face_alphas[i] = RSCache_BufferG1_at(inputData, &faceTransparenciesOffset);
         }
 
         if( hasPackedTransparencyVertexGroups == 1 )
         {
             model->face_bone_map[i] =
-                RSCache_BufferG1At(inputData, &packedTransparencyVertexGroupsOffset);
+                RSCache_BufferG1_at(inputData, &packedTransparencyVertexGroupsOffset);
         }
 
         if( hasFaceTextures == 1 )
         {
             model->face_textures[i] =
-                (int16_t)((int)RSCache_BufferG2At(inputData, &faceTexturesOffset) - 1);
+                (int16_t)((int)RSCache_BufferG2_12_at(inputData, &faceTexturesOffset) - 1);
         }
 
         if( model->face_texture_coords != NULL && model->face_textures[i] != -1 )
         {
             model->face_texture_coords[i] =
-                (int16_t)((int)RSCache_BufferG1At(inputData, &textureCoordsOffset) - 1);
+                (int16_t)((int)RSCache_BufferG1_at(inputData, &textureCoordsOffset) - 1);
         }
     }
 
@@ -1919,13 +1919,13 @@ decode_version3__osrs_material(
 
     for( int i = 0; i < faceCount; ++i )
     {
-        int compressionType = RSCache_BufferG1At(inputData, &faceIndexTypesOffset);
+        int compressionType = RSCache_BufferG1_at(inputData, &faceIndexTypesOffset);
         if( compressionType == 1 )
         {
             previousIndex1 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
-            previousIndex2 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex1;
-            previousIndex3 = RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex2;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
+            previousIndex2 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex1;
+            previousIndex3 = RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex2;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1936,7 +1936,7 @@ decode_version3__osrs_material(
         {
             previousIndex2 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1947,7 +1947,7 @@ decode_version3__osrs_material(
         {
             previousIndex1 = previousIndex3;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = previousIndex2;
@@ -1960,7 +1960,7 @@ decode_version3__osrs_material(
             previousIndex1 = previousIndex2;
             previousIndex2 = swappedIndex1;
             previousIndex3 =
-                RSCache_BufferReadShortSmartAt(inputData, &offset) + previousIndex3Copy;
+                RSCache_BufferGsmart1or2s_at(inputData, &offset) + previousIndex3Copy;
             previousIndex3Copy = previousIndex3;
             model->face_indices_a[i] = previousIndex1;
             model->face_indices_b[i] = swappedIndex1;
@@ -1975,32 +1975,32 @@ decode_version3__osrs_material(
         int textureRenderType = model->texture_render_types[i] & 255;
         if( textureRenderType == 0 )
         {
-            model->textured_p_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-            model->textured_m_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
-            model->textured_n_coordinate[i] = RSCache_BufferG2At(inputData, &offset);
+            model->textured_p_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+            model->textured_m_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
+            model->textured_n_coordinate[i] = RSCache_BufferG2_12_at(inputData, &offset);
         }
     }
 
     offset = dataOffset;
-    int trailingFlag = RSCache_BufferG1At(inputData, &offset);
+    int trailingFlag = RSCache_BufferG1_at(inputData, &offset);
     if( trailingFlag != 0 )
     {
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG2At(inputData, &offset);
-        RSCache_BufferG4At(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG2_12_at(inputData, &offset);
+        RSCache_BufferG4_1234_at(inputData, &offset);
     }
 
     /* OSRS 232+: faceZOffsets after the trailingFlag block. */
     if( offset < inputLength - 26 )
     {
-        int hasOffsets = RSCache_BufferG1At(inputData, &offset);
+        int hasOffsets = RSCache_BufferG1_at(inputData, &offset);
         if( hasOffsets == 1 )
         {
             model->face_z_offsets = (int8_t*)RSCACHE_MALLOC((size_t)faceCount);
             for( int i = 0; i < faceCount; ++i )
             {
-                int8_t b = (int8_t)RSCache_BufferG1At(inputData, &offset);
+                int8_t b = (int8_t)RSCache_BufferG1_at(inputData, &offset);
                 if( model->face_z_offsets )
                     model->face_z_offsets[i] = b;
             }
@@ -2507,9 +2507,9 @@ model_write_face_indices(
             int d3 = c - b;
             if( !model_smart_fits(d1) || !model_smart_fits(d2) || !model_smart_fits(d3) )
                 return false;
-            pshortsmart(data_out, d1);
-            pshortsmart(data_out, d2);
-            pshortsmart(data_out, d3);
+            psmart1or2s(data_out, d1);
+            psmart1or2s(data_out, d2);
+            psmart1or2s(data_out, d3);
             prev1 = a;
             prev2 = b;
             prev3 = c;
@@ -2524,7 +2524,7 @@ model_write_face_indices(
             int d = c - prev3_copy;
             if( !model_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             prev2 = prev3;
             prev3 = c;
             prev3_copy = c;
@@ -2538,7 +2538,7 @@ model_write_face_indices(
             int d = c - prev3_copy;
             if( !model_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             prev1 = prev3;
             prev3 = c;
             prev3_copy = c;
@@ -2552,7 +2552,7 @@ model_write_face_indices(
             int d = c - prev3_copy;
             if( !model_smart_fits(d) )
                 return false;
-            pshortsmart(data_out, d);
+            psmart1or2s(data_out, d);
             int swapped = prev1;
             prev1 = prev2;
             prev2 = swapped;
@@ -2597,11 +2597,11 @@ model_write_vertices(
         p1(flags_out, (dx ? 1 : 0) | (dy ? 2 : 0) | (dz ? 4 : 0));
 
         if( dx )
-            pshortsmart(x_out, dx);
+            psmart1or2s(x_out, dx);
         if( dy )
-            pshortsmart(y_out, dy);
+            psmart1or2s(y_out, dy);
         if( dz )
-            pshortsmart(z_out, dz);
+            psmart1or2s(z_out, dz);
 
         prev_x = model->vertices_x[i];
         prev_y = model->vertices_y[i];
@@ -2742,10 +2742,10 @@ RSCache_ModelEncodeFormat(
             if( header.has_face_info == 1 )
                 p1(&sec[SEC_FACE_INFOS], model->face_infos[i]);
 
-            p2(&sec[SEC_FACE_COLORS], model->face_colors[i]);
+            p2_12(&sec[SEC_FACE_COLORS], model->face_colors[i]);
 
             if( header.has_face_textures == 1 )
-                p2(&sec[SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
+                p2_12(&sec[SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
 
             /* Mirror the decoder's gate exactly: a coordinate byte exists only when
              * the array does *and* the face carries a texture. */
@@ -2773,7 +2773,7 @@ RSCache_ModelEncodeFormat(
                 ok = false;
                 break;
             }
-            p2(&sec[SEC_FACE_COLORS], colour);
+            p2_12(&sec[SEC_FACE_COLORS], colour);
         }
 
         if( header.model_priority == 255 )
@@ -2820,9 +2820,9 @@ RSCache_ModelEncodeFormat(
         {
             if( ob3_family && model->texture_render_types[i] != 0 )
                 continue;
-            p2(&sec[SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
-            p2(&sec[SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
-            p2(&sec[SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
+            p2_12(&sec[SEC_TEXTURE_MAPPING], model->textured_p_coordinate[i]);
+            p2_12(&sec[SEC_TEXTURE_MAPPING], model->textured_m_coordinate[i]);
+            p2_12(&sec[SEC_TEXTURE_MAPPING], model->textured_n_coordinate[i]);
         }
     }
 
@@ -2917,8 +2917,8 @@ RSCache_ModelEncodeFormat(
                     p1(&buffer, s->data[k]);
             }
 
-            p2(&buffer, header.vertex_count);
-            p2(&buffer, header.face_count);
+            p2_12(&buffer, header.vertex_count);
+            p2_12(&buffer, header.face_count);
             p1(&buffer, header.textured_face_count);
             p1(&buffer, header.face_info_flags);
             p1(&buffer, header.model_priority);
@@ -2930,18 +2930,18 @@ RSCache_ModelEncodeFormat(
             if( format == RSCACHE_MODEL_FORMAT_V2 || format == RSCACHE_MODEL_FORMAT_V3 )
                 p1(&buffer, header.has_animaya);
 
-            p2(&buffer, (int)sec[SEC_VERTEX_X].position);
-            p2(&buffer, (int)sec[SEC_VERTEX_Y].position);
-            p2(&buffer, (int)sec[SEC_VERTEX_Z].position);
-            p2(&buffer, (int)sec[SEC_FACE_INDEX_DATA].position);
+            p2_12(&buffer, (int)sec[SEC_VERTEX_X].position);
+            p2_12(&buffer, (int)sec[SEC_VERTEX_Y].position);
+            p2_12(&buffer, (int)sec[SEC_VERTEX_Z].position);
+            p2_12(&buffer, (int)sec[SEC_FACE_INDEX_DATA].position);
 
             /* The fifth byte count names a different section per format: the
              * texture coordinate block for OB3/V3, the skin block for V2. V3 has
              * both, coordinates first. */
             if( ob3_family )
-                p2(&buffer, (int)sec[SEC_TEXTURE_COORDS].position);
+                p2_12(&buffer, (int)sec[SEC_TEXTURE_COORDS].position);
             if( format == RSCACHE_MODEL_FORMAT_V2 || format == RSCACHE_MODEL_FORMAT_V3 )
-                p2(&buffer, (int)sec[SEC_VERTEX_SKINS].position);
+                p2_12(&buffer, (int)sec[SEC_VERTEX_SKINS].position);
 
             switch( format )
             {

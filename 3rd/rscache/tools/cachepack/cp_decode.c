@@ -3611,7 +3611,7 @@ worldmap_try_labels(
     if( size < 2 )
         return -1;
     RSCache_BufferInit(&buf, (uint8_t*)payload, (uint32_t)size);
-    int count = g2(&buf);
+    int count = g2_12(&buf);
     if( count < 0 || count > 100000 )
         return -1;
     if( count == 0 )
@@ -3645,8 +3645,8 @@ worldmap_try_labels(
             worldmap_labels_free(labels, i + 1);
             return -1;
         }
-        labels[i].x = g2(&buf);
-        labels[i].y = g2(&buf);
+        labels[i].x = g2_12(&buf);
+        labels[i].y = g2_12(&buf);
         labels[i].size = g1(&buf);
     }
     if( buf.position != (uint32_t)size )
@@ -4141,7 +4141,7 @@ worldmap_read(
             cp_config_file_free(&labels_file);
             return NULL;
         }
-        p2(&out, block->count);
+        p2_12(&out, block->count);
         int ok = 1;
         for( int i = 0; i < block->count && ok; i++ )
         {
@@ -4165,8 +4165,8 @@ worldmap_read(
             for( const char* c = fields[0]; *c; c++ )
                 p1(&out, (uint8_t)*c);
             p1(&out, 0);
-            p2(&out, x);
-            p2(&out, y);
+            p2_12(&out, x);
+            p2_12(&out, y);
             p1(&out, size);
         }
         cp_config_file_free(&labels_file);
@@ -5191,13 +5191,13 @@ dbindex_encode(
     struct RSCache_Buffer buf;
 
     RSCache_BufferInit(&buf, out, (uint32_t)capacity);
-    RSCache_BufferWriteVarInt2(&buf, file->tuple_size);
+    RSCache_BufferPvarint2(&buf, file->tuple_size);
     for( int tp = 0; tp < file->tuple_size; tp++ )
     {
         const struct RSCache_DbIndexTuple* tuple = &file->tuples[tp];
 
         RSCache_BufferP1(&buf, tuple->base_type);
-        RSCache_BufferWriteVarInt2(&buf, tuple->entry_count);
+        RSCache_BufferPvarint2(&buf, tuple->entry_count);
         for( int e = 0; e < tuple->entry_count; e++ )
         {
             const struct RSCache_DbIndexEntry* ent = &tuple->entries[e];
@@ -5210,15 +5210,15 @@ dbindex_encode(
                 RSCache_BufferP1(&buf, 0);
                 break;
             case RSCACHE_DB_BASE_LONG:
-                RSCache_BufferP8(&buf, ent->long_value);
+                RSCache_BufferP8_12345678(&buf, ent->long_value);
                 break;
             default:
-                RSCache_BufferP4(&buf, ent->int_value);
+                RSCache_BufferP4_1234(&buf, ent->int_value);
                 break;
             }
-            RSCache_BufferWriteVarInt2(&buf, ent->row_count);
+            RSCache_BufferPvarint2(&buf, ent->row_count);
             for( int r = 0; r < ent->row_count; r++ )
-                RSCache_BufferWriteVarInt2(&buf, ent->row_ids[r]);
+                RSCache_BufferPvarint2(&buf, ent->row_ids[r]);
         }
     }
     if( buf.position > (uint32_t)capacity )
