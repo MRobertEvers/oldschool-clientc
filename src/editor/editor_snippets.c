@@ -8,7 +8,7 @@
  *   {T}   the same with a capital, for a title        Fenwick crate
  *   {q}   the QUEST's name as a script names it       thistle
  *   {Q}   the quest's name with a capital             Thistle
- *   {v}   the quest's VARIABLE as a script names it   varp9517_thistle_quest
+ *   {v}   the quest's VARIABLE as a script names it   varp_torirs_thistle_quest
  *
  * The quest is the one the map maker is working on (the Triggers panel
  * remembers the quest whose file it last showed or made): a Talk-to written
@@ -17,10 +17,10 @@
  * did before there was one, and the set still agrees with itself.
  *
  * The variable's name is its own mark because it is not the quest's name
- * with a suffix once it has an id: a var carries its kind and id
- * (varp9517_thistle_quest; New quest writes it that way, and the first RUN
- * renames one declared without). The panel reads it off the quest's .varp
- * file. With none known it is <quest>_quest, what "New quest variable"
+ * with a suffix: a var of ours is spelled with its kind and `torirs_`
+ * (varp_torirs_thistle_quest, docs/PACK_REVCONFIG.md: names carry no id, and
+ * the build numbers ours). The panel reads it off the quest's .varp file.
+ * With none known it is varp_torirs_<quest>_quest, what "New quest variable"
  * declares.
  *
  * Every other byte is copied as written, so a template reads as the script
@@ -202,10 +202,10 @@ static const struct snippet k_any[] = {
         "// Goes in a .varp file in the quest's configs folder.\n"
         "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.varp\n"
         "// {Q}: 0 not started, 1 started, 2 complete.\n"
-        "// Write the block as [{q}_quest]. The first RUN gives it an id and renames it\n"
-        "// [varp<N>_{q}_quest], here and in every script that reads it. After that RUN,\n"
-        "// write the long name in a script: %varp<N>_{q}_quest.\n"
-        "[{q}_quest]\n"
+        "// A script reads and writes it as %{v}. Its name is its kind, `torirs_` and\n"
+        "// its name: no id is written anywhere, the build numbers it, and saves keep it\n"
+        "// by name.\n"
+        "[{v}]\n"
         "scope=perm\n"
         "clientcode=default\n"
         "transmit=no\n"
@@ -479,7 +479,7 @@ Editor_SnippetFileExtension(enum Editor_SnippetFile file)
 
 /** `text` with its marks filled for the record `subject`, the quest `quest`
  *  (NULL or "": the record's name stands in) and the quest's variable `var`
- *  (NULL or "": <quest>_quest), into `out`: asserted to fit, never cut.
+ *  (NULL or "": varp_torirs_<quest>_quest), into `out`: asserted to fit, never cut.
  *  Returns the length, the terminator excluded. */
 static size_t
 render(
@@ -507,18 +507,21 @@ render(
 
     for( const char* t = text; *t; )
     {
-        /* {v} the quest's variable: its own name, else <quest>_quest. */
+        /* {v} the quest's variable: its own name, else varp_torirs_<quest>_quest. */
         if( t[0] == '{' && t[1] == 'v' && t[2] == '}' )
         {
+            static const char k_prefix[] = "varp_torirs_";
             static const char k_suffix[] = "_quest";
-            size_t const length = var ? strlen(var) : strlen(quest) + sizeof(k_suffix) - 1;
+            size_t const length =
+                var ? strlen(var) : sizeof(k_prefix) - 1 + strlen(quest) + sizeof(k_suffix) - 1;
             assert(n + length < out_size);
             if( var )
                 memcpy(out + n, var, length);
             else
             {
-                memcpy(out + n, quest, strlen(quest));
-                memcpy(out + n + strlen(quest), k_suffix, sizeof(k_suffix) - 1);
+                memcpy(out + n, k_prefix, sizeof(k_prefix) - 1);
+                memcpy(out + n + sizeof(k_prefix) - 1, quest, strlen(quest));
+                memcpy(out + n + sizeof(k_prefix) - 1 + strlen(quest), k_suffix, sizeof(k_suffix) - 1);
             }
             n += length;
             t += 3;
@@ -571,8 +574,8 @@ Editor_SnippetRender(
  * variable, its stages, and a script that already builds -- three cheats that
  * set the stage, and a Talk-to by stage left as a comment because it needs an
  * npc's name. The variable is named as the panel allocated it
- * (varp<N>_<name>_quest: it compiles at once, and no RUN has to rename it), or
- * <name>_quest with no id when it could not; the stages are the snippets'
+ * (varp_torirs_<name>_quest, listed in the varp name table at once), or the
+ * same spelling when it could not; the stages are the snippets'
  * own (^<name>_started), so a snippet copied for the quest agrees with its
  * files.
  */
@@ -584,8 +587,8 @@ static const char k_quest_varp[] =
     "// write transmit=yes when a client script must see it.\n"
     "//\n"
     "// A script reads and writes it as %{v}\n"
-    "// A variable's name carries its kind and its id. One written with neither, [my_name],\n"
-    "// is given both by the first RUN, here and in every script of the lane that reads it.\n"
+    "// Its name is its kind, `torirs_` and its name: no id is written anywhere, the\n"
+    "// build numbers it, and saves keep it by name.\n"
     "[{v}]\n"
     "scope=perm\n"
     "clientcode=default\n"

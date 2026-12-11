@@ -697,6 +697,19 @@ sink_band(
     return TorirsPack_ServerAddBand(user, cp_type(type)->name, id, name, fields, record);
 }
 
+/* The index the packer's fixed groups (the stamp first) live in. */
+static int
+index_is_server_only(const struct RSCache_PackRevIndex* index)
+{
+    assert(index);
+    for( int g = 0; g < index->group_count; g++ )
+    {
+        if( strcmp(index->groups[g].name, TORIRSPACK_GROUP_STAMP) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 int
 TorirsPack_ServerCollect(
     struct TorirsPack_Server* server,
@@ -718,6 +731,11 @@ TorirsPack_ServerCollect(
 
         if( cp < 0 )
             continue; /* a name table */
+        /* The server-only index holds name tables, never records, and one
+         * may share a config type's name: a revision with no config group
+         * for it (OS1 has no hitmark configs) states its names there. */
+        if( index_is_server_only(type->index) )
+            continue;
         if( cp_type((enum CP_TypeId)cp)->config_kind != (int)type->group->id )
         {
             fprintf(stderr,

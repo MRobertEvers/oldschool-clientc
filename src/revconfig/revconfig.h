@@ -296,6 +296,7 @@ enum RevConfigFieldKind
     RCFIELD_FEATURES_CLIENTTYPE,
     RCFIELD_FEATURES_ON_MOBILE,
     RCFIELD_FEATURES_INV_COMPONENT_MIRROR,
+    RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES,
     RCFIELD_FEATURES_MOUSEOVER_TEXT,
     RCFIELD_FEATURES_WIDE_IDS,
     RCFIELD_CAMERA_REST,
@@ -1431,6 +1432,15 @@ struct RevConfigFeaturesItem
      * the inventory its own script names, and nothing is mirrored. -1 = not
      * stated. */
     int inv_component_mirror;
+
+    /* INI: rebuild_keys_skip_tutorial_squares= -- 0/1, REQUIRED in every client
+     * revconfig (RevConfigProfile_RequireFeatures). 1: a REBUILD_NORMAL's loc
+     * keys pair with the squares the 2013 launch client keeps in its key walk
+     * around Tutorial Island (Client.rebuildPacket: with the build centre in
+     * square 48|49,48 or 48,148 it leaves out z 49, 149, 147, x 50 and 49,47),
+     * not with every square of the scene (revision 1). 0: every square, in
+     * the deob's x-major order. -1 = not stated. */
+    int rebuild_keys_skip_tutorial_squares;
 
     /* INI: wide_ids= — the content types whose ids this client reads as 32
      * bits where the revision's own field is narrower: `loc npc obj`, `all`,
