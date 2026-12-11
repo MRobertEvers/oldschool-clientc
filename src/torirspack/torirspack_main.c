@@ -397,6 +397,9 @@ struct BuildRecord
     size_t manifest_size;
     char* scripts_manifest;
     size_t scripts_manifest_size;
+    /* inputs.stat, written beside the server output (not a group). */
+    char* stat_text;
+    size_t stat_size;
     uint32_t zero;
     char* engine_ids;
     uint32_t engine_ids_size;
@@ -413,6 +416,7 @@ build_record_free(struct BuildRecord* record)
     free(record->lanes);
     free(record->manifest);
     free(record->scripts_manifest);
+    free(record->stat_text);
     free(record->engine_ids);
     memset(record, 0, sizeof(*record));
 }
@@ -566,7 +570,11 @@ build_lanes(
 static char*
 build_inputs(
     const struct Session* s,
-    size_t* out_size)
+    size_t* out_size,
+    const char* script_manifest,
+    size_t script_size,
+    char** out_stat,
+    size_t* out_stat_size)
 {
     const struct TorirsPack_Sources* sources = &s->carried.sources;
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(sources->content);
@@ -650,10 +658,14 @@ build_inputs(
         TorirsPackInputs_AddFile(inputs, path); /* only when the compile wrote one */
     }
     text = TorirsPackInputs_Text(inputs, out_size);
+    *out_stat = text ? TorirsPackInputs_StatText(inputs, script_manifest, script_size, out_stat_size)
+                     : NULL;
     TorirsPackInputs_Free(inputs);
-    if( !ok )
+    if( !ok || !text )
     {
         free(text);
+        free(*out_stat);
+        *out_stat = NULL;
         return NULL;
     }
     printf("torirspack: inputs: %d file(s) from the walks, %d layout file(s); manifest %zu "
@@ -772,9 +784,30 @@ write_server_record(
     }
     if( !build_lanes(s, &lanes, &record->scripts_manifest, &record->scripts_manifest_size) )
         return 0;
-    record->manifest = build_inputs(s, &record->manifest_size);
+    record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
+                                    record->scripts_manifest ? record->scripts_manifest_size : 0,
+                                    &record->stat_text, &record->stat_size);
     if( !record->manifest )
         return 0;
+    /* The cache keeps what the boot check reads of sscompile's manifest and
+     * nothing that moves from build to build; the mtimes went to inputs.stat
+     * above (torirs_pack_inputs.h, TORIRS_SCRIPT_PACK_STORED_HEADER). */
+    if( record->scripts_manifest )
+    {
+        size_t stored_size = 0;
+        char* stored = TorirsPackInputs_ScriptManifestStored(
+            record->scripts_manifest, record->scripts_manifest_size, &stored_size);
+
+        if( !stored )
+        {
+            fprintf(stderr, "torirspack: %s/pack.manifest is not a script pack manifest\n",
+                    s->carried.sources.scripts);
+            return 0;
+        }
+        free(record->scripts_manifest);
+        record->scripts_manifest = stored;
+        record->scripts_manifest_size = stored_size;
+    }
     if( s->carried.sources.names_revision )
         snprintf(lanes.names_rev, sizeof(lanes.names_rev), "%s", s->carried.sources.rev);
     record->lanes = TorirsPack_LanesEncode(&lanes, &record->lanes_size);
@@ -879,6 +912,19 @@ write_server(
         if( ok )
             printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
                    out_dir, crc);
+        if( ok )
+        {
+            char path[1200];
+            FILE* out;
+
+            snprintf(path, sizeof(path), "%s/%s", out_dir, TORIRS_PACK_INPUTS_STAT_FILE);
+            out = fopen(path, "wb");
+            ok = out && fwrite(record.stat_text, 1, record.stat_size, out) == record.stat_size;
+            if( out && fclose(out) != 0 )
+                ok = 0;
+            if( !ok )
+                fprintf(stderr, "torirspack: %s did not write\n", path);
+        }
         else
             print_error(&err);
     }

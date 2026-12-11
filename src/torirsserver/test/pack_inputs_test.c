@@ -134,8 +134,10 @@ seen_has(
 }
 
 static char g_content[600];
+static char g_cache[600];
 static char* g_text;
 static size_t g_length;
+static struct TorirsPackInputsStat g_stat;
 
 /* Check the manifest against the tree; `*seen` gets every difference. */
 static int
@@ -145,7 +147,9 @@ check(struct Seen* seen)
     int result;
 
     memset(seen, 0, sizeof(*seen));
-    result = TorirsPackInputs_Check(g_text, g_length, g_content, seen_report, seen, why,
+    TorirsPackInputsStat_Free(&g_stat);
+    TorirsPackInputsStat_Load(&g_stat, g_cache);
+    result = TorirsPackInputs_Check(g_text, g_length, g_content, &g_stat, seen_report, seen, why,
                                     sizeof(why));
     for( int i = 0; i < seen->count && i < 64; i++ )
         printf("    %s\n", seen->lines[i]);
@@ -160,6 +164,9 @@ build(void)
     char path[1024];
 
     free(g_text);
+    /* The tree the content root sits in: the layout and the script outputs
+     * beside the tree are spelled through it (`../layout/...`). */
+    TorirsPackInputs_SetRoot(inputs, g_root);
     TorirsPackInputs_SetLanes(inputs, lanes, 1);
     TorirsPackInputs_SetSpawns(inputs, "server/scripts");
     snprintf(path, sizeof(path), "%s/out/scripts/blobs", g_root);
@@ -176,6 +183,21 @@ build(void)
     snprintf(path, sizeof(path), "%s/out/scripts/missing", g_root);
     CHECK(!TorirsPackInputs_AddFile(inputs, path), "a missing file is not listed");
     g_text = TorirsPackInputs_Text(inputs, &g_length);
+    CHECK(g_text != NULL, "the manifest is written");
+    {
+        size_t stat_length = 0;
+        char* stat_text = TorirsPackInputs_StatText(inputs, NULL, 0, &stat_length);
+        char path[700];
+        FILE* out;
+
+        snprintf(path, sizeof(path), "%s/%s", g_cache, TORIRS_PACK_INPUTS_STAT_FILE);
+        mkdirs(g_cache);
+        out = fopen(path, "wb");
+        assert(out);
+        fwrite(stat_text, 1, stat_length, out);
+        fclose(out);
+        free(stat_text);
+    }
     TorirsPackInputs_Free(inputs);
 }
 
@@ -189,6 +211,7 @@ main(void)
     snprintf(g_root, sizeof(g_root), "%s/pack_inputs_test.%d",
              getenv("TMPDIR") && getenv("TMPDIR")[0] ? getenv("TMPDIR") : "/tmp", (int)getpid());
     snprintf(g_content, sizeof(g_content), "%s/tree", g_root);
+    snprintf(g_cache, sizeof(g_cache), "%s/cache.server", g_root);
     put("tree/configs/all.npc.compack", "0=hans\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
     put("tree/fields/npc.ini", "[field]\n");
@@ -211,18 +234,31 @@ main(void)
 
     build();
     printf("manifest: %zu bytes\n%s", g_length, g_text);
-    CHECK(strncmp(g_text, "torirs-server-cache-inputs 1\nlanes lane_a\nspawns server/scripts\n", 64) == 0,
+    CHECK(strncmp(g_text, "torirs-server-cache-inputs 2\nlanes lane_a\nspawns server/scripts\n", 64) == 0,
           "the header, lanes and spawns lines");
+    {
+        /* `input <size> <hash> <path>`: no mtime, so the bytes are the
+         * content's and not the build's. */
+        const char* line = strstr(g_text, "\ninput ");
+        long long size = 0;
+        char hash[32] = "";
+        char path[256] = "";
+
+        CHECK(line && sscanf(line + 7, "%lld %31s %255s", &size, hash, path) == 3 &&
+                  strlen(hash) == 16 && path[0] != '/',
+              "an input line is <size> <16-hex hash> <relative path>");
+    }
+    CHECK(strstr(g_text, "\nroot ..\n") != NULL, "the root line");
     CHECK(strstr(g_text, " configs/npc/hans.npc\n") != NULL, "a record source, relative");
     CHECK(strstr(g_text, " server/scripts/area/m50_50.spawn\n") != NULL, "a .spawn file");
     CHECK(strstr(g_text, " ported/lane_a/configs/a.npc\n") != NULL, "the lane's records");
     CHECK(strstr(g_text, " ported/lane_b/pack/npc.alloc\n") != NULL, "every lane's ledger");
     CHECK(strstr(g_text, "ported/lane_b/configs") == NULL, "not another lane's records");
     CHECK(strstr(g_text, "hans.rs2") == NULL, "not a script source (sscompile's manifest)");
-    snprintf(expect, sizeof(expect), " %s/layout/pack_revconfig.ini\n", g_root);
-    CHECK(strstr(g_text, expect) != NULL, "the revconfig outside the tree, absolute");
-    snprintf(expect, sizeof(expect), " %s/out/scripts/blobs/1\n", g_root);
-    CHECK(strstr(g_text, expect) != NULL, "a blob");
+    CHECK(strstr(g_text, " ../layout/pack_revconfig.ini\n") != NULL,
+          "the revconfig outside the content root, through the root");
+    CHECK(strstr(g_text, " ../out/scripts/blobs/1\n") != NULL, "a blob");
+    CHECK(strstr(g_text, " /") == NULL, "no absolute path");
     CHECK(strstr(g_text, " pack/2_configs.pack\n") != NULL &&
               strstr(strstr(g_text, " pack/2_configs.pack\n") + 1, " pack/2_configs.pack\n") == NULL,
           "a file two ways reach is listed once");
@@ -231,6 +267,60 @@ main(void)
 
     printf("fresh:\n");
     CHECK(check(&seen) == 0, "a fresh tree has no differences");
+    CHECK(g_stat.present && g_stat.checked > 0 && g_stat.hashed == 0,
+          "inputs.stat vouches for every input: %d checked, %d hashed", g_stat.checked,
+          g_stat.hashed);
+
+    printf("no inputs.stat:\n");
+    {
+        char path[700];
+
+        snprintf(path, sizeof(path), "%s/%s", g_cache, TORIRS_PACK_INPUTS_STAT_FILE);
+        snprintf(expect, sizeof(expect), "%s.aside", path);
+        CHECK(rename(path, expect) == 0, "inputs.stat moved aside");
+        CHECK(check(&seen) == 0, "without it a fresh tree is still fresh");
+        CHECK(!g_stat.present && g_stat.why[0] && g_stat.hashed == g_stat.checked &&
+                  g_stat.hashed > 0,
+              "and every input was hashed (%d of %d): %s", g_stat.hashed, g_stat.checked,
+              g_stat.why);
+        CHECK(rename(expect, path) == 0, "inputs.stat back");
+    }
+
+    printf("a version 1 manifest (mtimes inline) still reads:\n");
+    {
+        /* v2 -> v1: `input <size> <mtime> <hash> <path>`, mtime 0 (no file's),
+         * so each is hashed and found unchanged. */
+        size_t cap = g_length * 2 + 64;
+        char* v1 = malloc(cap);
+        size_t at = 0;
+        char* copy = strdup(g_text);
+        char* saved = g_text;
+        size_t saved_length = g_length;
+
+        assert(v1);
+        assert(copy);
+        for( char* line = strtok(copy, "\n"); line; line = strtok(NULL, "\n") )
+        {
+            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) == 0 )
+                at += (size_t)snprintf(v1 + at, cap - at, "%s\n", TORIRS_PACK_INPUTS_HEADER_V1);
+            else if( strncmp(line, "input ", 6) == 0 )
+            {
+                char* space = strchr(line + 6, ' ');
+
+                *space = '\0';
+                at += (size_t)snprintf(v1 + at, cap - at, "input %s 0 %s\n", line + 6, space + 1);
+            }
+            else
+                at += (size_t)snprintf(v1 + at, cap - at, "%s\n", line);
+        }
+        g_text = v1;
+        g_length = at;
+        CHECK(check(&seen) == 0, "a v1 manifest of a fresh tree is fresh");
+        g_text = saved;
+        g_length = saved_length;
+        free(v1);
+        free(copy);
+    }
 
     printf("the server revconfig edited:\n");
     put("tree/pack/osrs243/server_revconfig_osrs243.ini", "[login]\ncheck_crcs = 1\n");
@@ -240,6 +330,9 @@ main(void)
     touch("tree/configs/npc/hans.npc");
     put("tree/ported/lane_b/configs/b2.npc", "[b2]\n");
     CHECK(check(&seen) == 0, "a touch and another lane's file are not differences");
+    CHECK(g_stat.present && g_stat.hashed == 1,
+          "the touched file is the one inputs.stat no longer vouches for: %d hashed",
+          g_stat.hashed);
 
     printf("one of each class edited:\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans the Elder\n");
@@ -253,10 +346,8 @@ main(void)
     CHECK(seen_has(&seen, "edited pack/npc.alloc"), "a name table");
     CHECK(seen_has(&seen, "edited server/scripts/area/m50_50.spawn"), "a .spawn file");
     CHECK(seen_has(&seen, "edited fields/npc.ini"), "a register");
-    snprintf(expect, sizeof(expect), "edited %s/out/scripts/blobs/0", g_root);
-    CHECK(seen_has(&seen, expect), "a script blob");
-    snprintf(expect, sizeof(expect), "edited %s/layout/pack_revconfig.ini", g_root);
-    CHECK(seen_has(&seen, expect), "the revconfig");
+    CHECK(seen_has(&seen, "edited ../out/scripts/blobs/0"), "a script blob");
+    CHECK(seen_has(&seen, "edited ../layout/pack_revconfig.ini"), "the revconfig");
 
     printf("rebuilt, then files added and removed:\n");
     build();
@@ -272,24 +363,77 @@ main(void)
     CHECK(seen_has(&seen, "new configs/npc/goblin.npc"), "a new record source");
     CHECK(seen_has(&seen, "new server/scripts/area2/m51_50.spawn"), "a new .spawn file");
     CHECK(seen_has(&seen, "new ported/lane_a/configs/a2.obj"), "a new file of a composed lane");
-    snprintf(expect, sizeof(expect), "new %s/out/scripts/blobs/2", g_root);
-    CHECK(seen_has(&seen, expect), "a new blob");
+    CHECK(seen_has(&seen, "new ../out/scripts/blobs/2"), "a new blob");
     CHECK(seen_has(&seen, "removed server/scripts/area/m50_50.spawn"), "a removed .spawn file");
     CHECK(seen_has(&seen, "removed configs/all.npc.compack"), "a removed name table");
-    snprintf(expect, sizeof(expect), "removed %s/out/scripts/scripts.info", g_root);
-    CHECK(seen_has(&seen, expect), "a removed scripts.info");
+    CHECK(seen_has(&seen, "removed ../out/scripts/scripts.info"), "a removed scripts.info");
+
+    printf("an input outside the tree, and no root:\n");
+    {
+        struct TorirsPackInputs* inputs = TorirsPackInputs_New(g_content);
+        size_t length = 0;
+        char path[1024];
+
+        snprintf(path, sizeof(path), "%s/layout/pack_revconfig.ini", g_root);
+        CHECK(TorirsPackInputs_AddFile(inputs, path), "it hashes");
+        CHECK(TorirsPackInputs_Text(inputs, &length) == NULL,
+              "the manifest is refused rather than name an absolute path");
+        TorirsPackInputs_Free(inputs);
+    }
+
+    printf("sscompile's manifest as the cache stores it:\n");
+    {
+        static const char manifest[] =
+            "torirs-script-pack 1\n"
+            "# Written by sscompile.\n"
+            "config 833ef39852a77d89\n"
+            "generation 9\n"
+            "lanes -\n"
+            "output script.dat 29012093 d525e84420913528\n"
+            "root strong server/scripts\n"
+            "exclude server/scripts/seasonal/x\n"
+            "script 0 795ea0b4d2f86bbd 3 0 [ai_queue1,al_kharid_warrior]\n"
+            "retired 7 [proc,gone]\n"
+            "input 426 1796993119444941665 f21f746028ee3d3d pack/stat.pack\n"
+            "unit 805 1796993119810621806 73ac065f3b4a0d25 4 server/scripts/a/b.rs2\n";
+        size_t length = 0;
+        char* stored = TorirsPackInputs_ScriptManifestStored(manifest, sizeof(manifest) - 1, &length);
+        struct TorirsPackInputs* inputs = TorirsPackInputs_New(g_content);
+        char* stat_text;
+
+        printf("%s", stored ? stored : "(null)\n");
+        CHECK(stored && strcmp(stored,
+                               TORIRS_SCRIPT_PACK_STORED_HEADER "\n"
+                               "lanes -\n"
+                               "output script.dat 29012093 d525e84420913528\n"
+                               "root strong server/scripts\n"
+                               "exclude server/scripts/seasonal/x\n"
+                               "input 426 f21f746028ee3d3d pack/stat.pack\n"
+                               "unit 805 73ac065f3b4a0d25 server/scripts/a/b.rs2\n") == 0,
+              "config, generation, mtimes, revisions, script and retired lines are gone");
+        CHECK(TorirsPackInputs_ScriptManifestStored("torirs-server-pack 1\n", 21, &length) == NULL,
+              "another manifest is refused");
+        stat_text = TorirsPackInputs_StatText(inputs, manifest, sizeof(manifest) - 1, &length);
+        CHECK(strstr(stat_text, "stat 805 1796993119810621806 server/scripts/a/b.rs2\n") &&
+                  strstr(stat_text, "stat 426 1796993119444941665 pack/stat.pack\n"),
+              "its mtimes are inputs.stat's");
+        free(stat_text);
+        free(stored);
+        TorirsPackInputs_Free(inputs);
+    }
 
     printf("not a manifest:\n");
     why[0] = '\0';
-    CHECK(TorirsPackInputs_Check("torirs-server-pack 3\n", 21, g_content, seen_report, &seen, why,
-                                 sizeof(why)) == -1 &&
+    CHECK(TorirsPackInputs_Check("torirs-server-pack 3\n", 21, g_content, &g_stat, seen_report, &seen,
+                                 why, sizeof(why)) == -1 &&
               why[0],
           "a foreign header is refused: %s", why);
-    CHECK(TorirsPackInputs_Check("torirs-server-cache-inputs 1\ninput x\n", 37, g_content,
+    CHECK(TorirsPackInputs_Check("torirs-server-cache-inputs 1\ninput x\n", 37, g_content, &g_stat,
                                  seen_report, &seen, why, sizeof(why)) == -1,
           "a broken input line is refused: %s", why);
 
     free(g_text);
+    TorirsPackInputsStat_Free(&g_stat);
     {
         char command[700];
 
