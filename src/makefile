@@ -8313,7 +8313,7 @@ check-content-audits: check-crystal-set-contract check-agility-xp check-winterto
 # checked-in enum or manifest is stale. These are the only checks
 # torirsserver-scripts (and so every launch) runs.
 .PHONY: check-content-staleness
-check-content-staleness: check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest check-settings-player-vars
+check-content-staleness: check-pack-revconfigs check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest check-settings-player-vars
 
 # The All Settings vars a player may write (ToriRSServer_SettingsVarWrite), and
 # their carrier varps saved and sent: in step with the cache's own rows and hubs.
@@ -10840,19 +10840,78 @@ torirspack: torirspack-lib
 # only: on Windows torirspack refuses a target that already holds a cache.
 SERVCACHE_NAME ?= $(OSRS_REV)
 SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
-.PHONY: torirsserver-servcache
+# The live world's layout (tree client), its pair, and the wire it serves.
+SERVCACHE_TREE_NAME ?= $(OSRS_REV)_tree
+SERVCACHE_TREE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_TREE_NAME)
+PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
+	--content $(TORIRSSERVER_CONTENT_DIR)
+
+# Both pairs are built from a COMMITTED pack revconfig and never write one
+# (docs/PACK_REVCONFIG.md, "The pure client"): `pack-revconfig-<name>`
+# regenerates a layout, `check-pack-revconfigs` fails when a committed one is
+# not what the generator writes.
+#
+#   torirsserver-servcache       pack/osrs243: the 243 cache and nothing else.
+#                                The tree's own records and assets are NOT on
+#                                its client (pack/osrs243/lane_candidates.txt).
+#   torirsserver-servcache-tree  pack/osrs243_tree: the merged tree on the
+#                                client, what build_package.py ships to the
+#                                live world, until a lane carries the tree's own.
+.PHONY: torirsserver-servcache torirsserver-servcache-tree
 torirsserver-servcache:
+	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME)): its client is cache.$(SERVCACHE_NAME) and nothing else -- the tree's own records and assets are not in it; for the live world's client use make torirsserver-servcache-tree"
 	@$(MAKE) --no-print-directory torirsserver-scripts
 	@$(MAKE) --no-print-directory torirspack
-	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
-		--name $(SERVCACHE_NAME) --base $(TORIRSSERVER_CACHE_BASE) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build --force
 	@mkdir -p $(SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
+		--base $(TORIRSSERVER_CACHE_BASE) \
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
+
+torirsserver-servcache-tree:
+	@echo "torirsserver-servcache-tree: the TREE-CLIENT pair (pack/$(SERVCACHE_TREE_NAME), $(OSRS_REV) wire): its client carries the tree's own records and assets, as the live world's does; it is not cache.$(OSRS_REV) (for that, make torirsserver-servcache)"
+	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirspack
+	@mkdir -p $(SERVCACHE_TREE_OUT)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_TREE_NAME)/pack_revconfig_$(SERVCACHE_TREE_NAME).ini \
+		--base $(TORIRSSERVER_CACHE_BASE) \
+		--client-out $(SERVCACHE_TREE_OUT)/client --server-out $(SERVCACHE_TREE_OUT)/server \
+		--state $(SERVCACHE_TREE_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_TREE_OUT)/client \
+		$(SERVCACHE_TREE_OUT)/server
+
+# The committed layouts, regenerated (then commit what changed). Each is the
+# generator with every argument that reproduces the committed files byte for
+# byte; the check runs the same with --check and writes nothing.
+PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
+	--pure-assets $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pure_assets.txt \
+	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+PACK_REVCONFIG_TREE_ARGS = --name $(SERVCACHE_TREE_NAME) --tree-client --wire $(OSRS_REV) \
+	--client-revconfig $(REPO_ROOT)/revconfig/$(OSRS_REV)/client_revconfig_$(OSRS_REV).ini \
+	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+PACK_REVCONFIG_OSRS1_ARGS = --name osrs1 --assets assets/osrs1 --world ported/osrs1
+.PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) \
+	pack-revconfig-osrs1 check-pack-revconfigs
+pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) pack-revconfig-osrs1
+pack-revconfig-$(OSRS_REV):
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
+pack-revconfig-$(SERVCACHE_TREE_NAME):
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --force
+pack-revconfig-osrs1:
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
+# The pure layout is held to the base cache, and the OS1 one is read from its
+# unpack: each is checked when its input is there and says so when it is not.
+check-pack-revconfigs:
+	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check; \
+	else echo "check-pack-revconfigs: pack/$(OSRS_REV) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --check
+	@if [ -d $(TORIRSSERVER_CONTENT_DIR)/assets/osrs1 ]; then \
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
+	else echo "check-pack-revconfigs: pack/osrs1 not checked: no assets/osrs1 (make torirsserver-servcache-world)"; fi
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
@@ -10860,8 +10919,8 @@ torirsserver-servcache:
 # unpack into <content>/assets/$(WORLD) (tools/content_assets.py: unchanged when
 # it is already there, refused when it was edited), the world's scripts compiled
 # against the unpack's names (<content>/ported/$(WORLD)/scripts ->
-# scripts/build), its committed pack revconfig regenerated in place (a file
-# whose bytes are already these is left alone), then `torirspack build` with
+# scripts/build), then `torirspack build` of its committed pack revconfig
+# (regenerated only by make pack-revconfig-$(WORLD)) with
 # the cache as the base, and the stamp check. Boot it with
 #   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content>/assets/$(WORLD)
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
@@ -10881,8 +10940,6 @@ torirsserver-servcache-world: $(SSC_BIN)
 	./$(SSC_BIN) --src $(WORLD_DIR)/scripts --out $(WORLD_DIR)/scripts/build \
 		--pack $(WORLD_ASSETS)/pack --pack $(WORLD_ASSETS)/configs --pack $(WORLD_DIR)/names \
 		--content-root $(WORLD_ASSETS) --component-root $(WORLD_ASSETS)
-	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
-		--name $(WORLD) --assets assets/$(WORLD) --world ported/$(WORLD) --force
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
@@ -10897,6 +10954,7 @@ torirsserver-servcache-world: $(SSC_BIN)
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
+	@cd $(REPO_ROOT) && python3 tools/test_pack_pure_split.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py

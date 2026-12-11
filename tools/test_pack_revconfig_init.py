@@ -68,7 +68,8 @@ class Tree(unittest.TestCase):
         self.assertIn("revision = 243", rc)
         self.assertIn("content = ../..", rc)
         self.assertIn("rev = osrs243", rc)
-        self.assertIn("base = /caches/cache.osrs243", rc)
+        self.assertNotIn("\nbase =", rc)  # the build's argument, not the file's
+        self.assertIn("client = tree", rc)
         # lane_b is default=on, lane_a only says it in a comment.
         self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
         self.assertIn("lanes = lane_b", rc)
@@ -305,6 +306,73 @@ class Tree(unittest.TestCase):
             init.generate(self.root, "osrs243", None)
 
 
+    def test_pure_client(self):
+        """--pure: the client half lists only what the base cache holds; the
+        rest stays the server's, pinned, and is a lane candidate."""
+        put(self.root, "configs/all.npc.compack", "0=hans\n1=man\n2=ours_in_all\n")
+        inventory = {
+            2: {9: {0, 1}, 16: {0}, 18: {0}},   # npc 2 is the tree's
+            7: {0: {0}},                        # model 1 is the tree's
+            12: {0: {0}, 1: {0}, 2: {0}, 3: {0}},
+            24: {0: set(), 1: set(), 3: set(), 4: set(), 10: set()},
+        }
+        _, stats = init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
+        out = os.path.join(self.root, "pack/osrs243")
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertIn("client = pure", rc)
+        self.assertEqual(body(read(out, "7_models.pack")), ["0 = npc/goblin"])
+        configs = body(read(out, "2_configs.pack"))
+        self.assertIn("9 = npc @ tables/npc.cache.compack", configs)
+        self.assertEqual(body(read(out, "tables/npc.cache.compack")), ["0=hans", "1=man"])
+        self.assertEqual(body(read(out, "tables/npc.tree.compack")), ["2=ours_in_all"])
+        server = body(read(out, "2_configs.server.pack"))
+        npc = [l for l in server if l.startswith("9 = npc @")][0].split("@")[1].split()
+        # Every name is still the server's, client table first.
+        self.assertEqual(npc[0], "tables/npc.cache.compack")
+        self.assertIn("tables/npc.tree.compack", npc)
+        self.assertIn("tables/npc.client.alloc", npc)
+        gv = body(read(out, "24_gamevals.pack"))
+        self.assertNotIn("14 = gameval_14", gv)
+        self.assertIn("10 = gameval_10", gv)
+        cands = body(read(out, "lane_candidates.txt"))
+        self.assertIn("record npc 2 ours_in_all", cands)
+        self.assertIn("record npc 27400 td_melee", cands)
+        self.assertIn("group 7 1 npc/hans", cands)
+        self.assertIn("group 24 14 gameval_14", cands)
+        self.assertNotIn("record npc 27401 td_server", cands)  # never the client's
+        self.assertEqual(stats["candidates"], len(cands))
+
+    def test_pure_asset_redirect(self):
+        """pack/<rev>_pure_assets.txt: the pure client packs the cache's copy
+        of a group the tree edited, from <dir>/<rev>/<name>; named indexes keep
+        the original name's hash."""
+        put(self.root, "pack/osrs243/pure_assets.txt",
+            "// generated\n7 0 npc/goblin models\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}, "named": {7}}
+        init.generate(self.root, "osrs243", None, pure=True, inventory=inventory,
+                      pure_assets_file=os.path.join(self.root, "pack/osrs243/pure_assets.txt"))
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertIn("assets = pure_assets.txt", read(out, "pack_revconfig_osrs243.ini"))
+        self.assertEqual(body(read(out, "7_models.pack")),
+                         ["0 = osrs243/npc/goblin", "1 = npc/hans"])
+        self.assertEqual(body(read(out, "7_models.hashes")),
+                         ["0 = %d" % init.dat2_name_hash("npc/goblin")])
+        self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
+
+    def test_edits_are_named(self):
+        """configs/treeedits.<type> (tools/pack_pure_split.py): each file named
+        by [sources] edits, in either mode."""
+        put(self.root, "configs/treeedits.npc", "[hans]\ndesc=Ours.\n")
+        init.generate(self.root, "osrs243", None)
+        rc = read(os.path.join(self.root, "pack/osrs243"), "pack_revconfig_osrs243.ini")
+        self.assertIn("edits = ../../configs/treeedits.npc", rc)
+
+    def test_pure_is_the_labelled_default(self):
+        self.assertTrue(init.is_labelled("osrs243"))
+        self.assertFalse(init.is_labelled("osrs243_summoning"))
+        with self.assertRaises(init.Gap):  # no base cache to hold the client to
+            init.generate(self.root, "osrs243", None, pure=True)
 
 class Revision(unittest.TestCase):
     """The revision mode (--assets/--world): a cache's unpack under the tree
@@ -361,7 +429,7 @@ class Revision(unittest.TestCase):
         # Records: the unpack's export, then the world's; no 243 lane, no
         # server/scripts of the tree.
         self.assertIn("\nconfigs = configs ../../ported/osrs1/configs\n", rc)
-        self.assertIn("\nlanes = \n", rc)
+        self.assertNotIn("\nlanes =", rc)  # none: no line
         self.assertEqual(stats["lanes"], [])
         self.assertIn("\nscripts = ../../ported/osrs1/scripts/build\n", rc)
         self.assertIn("\nspawns = ../../ported/osrs1/configs\n", rc)
