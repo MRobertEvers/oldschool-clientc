@@ -608,6 +608,17 @@
         }));
       },
 
+      /*
+       * The served master index (255/255) from the JS5 producer, asked once
+       * per session and never stored: what the login's CRC gather lists the
+       * tables by (platform_web_io.js archiveCrcsGather). Null on a lane
+       * with no JS5 producer.
+       */
+      async masterIndex() {
+        const producer = js5();
+        return producer ? await producer.masterIndex() : null;
+      },
+
       /* Archive 255 of a table is its reference table -- the same container
        * shape as any group, addressed the way the cache addresses it. dat2
        * only: dat1 has no reference tables, it has a versionlist. */

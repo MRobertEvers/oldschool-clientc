@@ -163,6 +163,23 @@ PlatformWeb_IO_Expedite(
 int
 PlatformWeb_IO_BudgetHeld(struct PlatformWeb_IO const* px);
 
+/**
+ * The CRC of each reference table this client holds, for the login block
+ * (the desktop's PlatformX_IO_ArchiveCrcs): `crc[i]` for disk index i, 0 for
+ * an index the served master index (255/255) does not list or this client
+ * holds no table for. Gathered by platform_web_io.js once the cache's
+ * identity is set (InitCacheId: the master from the JS5 producer, then each
+ * listed table's container as the executor reads it, from IndexedDB or the
+ * wire) and kept current across live reloads. Returns the entry count (at
+ * most `capacity`), or 0 with nothing written while the gather has not
+ * finished or on a lane with no JS5 master to list the tables.
+ */
+int
+PlatformWeb_IO_ArchiveCrcs(
+    struct PlatformWeb_IO* px,
+    uint32_t* crc,
+    int capacity);
+
 /** One field of struct PlatformIOBudgetStats, by its place in the
  *  struct (0 windows ... 11 held_now, 12 plain_items, 13 plain_us, 14 walk_us): the state is the JavaScript's. */
 double
