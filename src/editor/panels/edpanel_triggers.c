@@ -150,9 +150,9 @@ struct TriggersPanel
      *  file or folder File mode last showed. The snippets read ITS variable
      *  and stages, and Add trigger can write into its script. */
     char quest[EDITOR_QUEST_NAME_MAX];
-    /** That quest's variable as a script names it ("varp9517_thistle_quest"),
+    /** That quest's variable as a script names it ("varp_torirs_thistle_quest"),
      *  read off its .varp file; "" when the file has none (the snippets then
-     *  write <quest>_quest). */
+     *  write varp_torirs_<quest>_quest). */
     char quest_var[EDITOR_SNIPPET_SUBJECT_MAX];
     /** "Write to": where Add trigger appends -- the record's own script, or
      *  the quest's. The labels' storage, and what they were made for. */
@@ -1961,8 +1961,10 @@ Editor_Triggers_NewQuest(
     numbered = triggers_alloc_quest_var(ui, self, name, var, sizeof(var), ledger_key, sizeof(ledger_key), &sync_cmds,
         &sync_count, ledger_cmds, &ledger_count, why, sizeof(why));
     if( !numbered )
-        Editor_UiLog(ui, "editor: New quest: %s; the variable is written [%s_quest] and the first RUN numbers it", why,
-            name);
+        Editor_UiLog(ui,
+            "editor: New quest: %s; the variable is written [varp_torirs_%s_quest] but is not in "
+            "pack/varp.names yet, so a RUN cannot number it until it is listed there",
+            why, name);
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryBreak(&ui->editor->history, label);
