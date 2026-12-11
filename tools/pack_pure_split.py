@@ -310,11 +310,79 @@ def scratch_tree(content, work):
                          os.path.join(work, "configs", name))
 
 
-def pure_unpack(cachepack, cache, rev, content, work, types):
+def read_compack(path):
+    """{name: id} and {id: name} of an `id=name` member index."""
+    by_name, by_id = {}, {}
+    for raw in read_text(path).split("\n"):
+        line = raw.split("//", 1)[0].strip()
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if key.isdigit() and value:
+            by_name.setdefault(value, int(key))
+            by_id[int(key)] = value
+    return by_name, by_id
+
+
+
+def component_respeller(content, unpack):
+    """A function over one config line's value: each `<interface>:<child>` the
+    unpack spelled with the cache's own component name, respelled with the
+    tree's name for that child wherever the tree's encoder would otherwise read
+    it as another child (`interfaces/<name>.compack` renamed it, or the cache's
+    name is a number the encoder takes for a child index). None when the trees
+    agree everywhere."""
+    import re
+    ours = os.path.join(unpack, "interfaces")
+    theirs = os.path.join(content, "interfaces")
+    if not (os.path.isdir(ours) and os.path.isdir(theirs)):
+        return None
+    fixes = {}
+    for f in os.listdir(ours):
+        if not f.endswith(".compack"):
+            continue
+        tree_path = os.path.join(theirs, f)
+        if not os.path.isfile(tree_path):
+            continue
+        iface = f[:-len(".compack")]
+        cache_names, _ = read_compack(os.path.join(ours, f))
+        tree_names, tree_ids = read_compack(tree_path)
+        for name, child in cache_names.items():
+            reads = tree_names.get(name, int(name) if name.isdigit() else None)
+            if reads != child and child in tree_ids:
+                fixes["%s:%s" % (iface, name)] = "%s:%s" % (iface, tree_ids[child])
+    if not fixes:
+        return None
+    token = re.compile(r"[A-Za-z0-9_]+:[A-Za-z0-9_.+-]+")
+
+    def respell(value):
+        return token.sub(lambda m: fixes.get(m.group(0), m.group(0)), value)
+    respell.count = len(fixes)
+    return respell
+
+
+def respell_text(text, respell):
+    out = []
+    changed = 0
+    for line in text.split("\n"):
+        key, sep, value = line.partition("=")
+        if sep and ":" in value and not line.startswith("["):
+            new = respell(value)
+            if new != value:
+                changed += 1
+                line = key + "=" + new
+        out.append(line)
+    return "\n".join(out), changed
+
+
+def pure_unpack(cachepack, cache, rev, content, work, types, assets):
     scratch_tree(content, work)
     cmd = [cachepack, "unpack", "--cache", cache, "--rev", rev, "--src", work]
     if types:
         cmd += ["--types", ",".join(types)]
+    if assets:
+        cmd += ["--assets"]
     run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          universal_newlines=True)
     if run.returncode != 0:
@@ -329,6 +397,148 @@ def pure_unpack(cachepack, cache, rev, content, work, types):
                 os.path.join(work, "configs", name)):
             renamed.append(name)
     return renamed
+
+
+# ---- assets --------------------------------------------------------------------
+
+def index_packs(pack_dir):
+    """{index: [(group id, name)]} of the tree's `pack/<n>_<kind>.pack` files,
+    config groups (2) aside."""
+    out = {}
+    for f in sorted(os.listdir(pack_dir)):
+        head, _, tail = f.partition("_")
+        if not head.isdigit() or not f.endswith(".pack") or int(head) == 2:
+            continue
+        rows = []
+        for raw in read_text(os.path.join(pack_dir, f)).split("\n"):
+            line = raw.strip()
+            if not line or line.startswith("//") or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            if key.strip().isdigit() and value.split():
+                rows.append((int(key.strip()), value.split()[0]))
+        out[int(head)] = rows
+    return out
+
+
+def stems(root, dirs):
+    """{(top dir, name): {ext: path}} for every file under `root/<dir>`; a
+    name keeps its subfolders (`npc/goblin`)."""
+    out = {}
+    for d in dirs:
+        base = os.path.join(root, d)
+        for dirpath, _, names in os.walk(base):
+            for n in names:
+                rel = os.path.relpath(os.path.join(dirpath, n), base).replace(os.sep, "/")
+                stem, dot, ext = rel.rpartition(".")
+                if not dot:
+                    continue
+                out.setdefault((d, stem), {})[ext] = os.path.join(dirpath, n)
+    return out
+
+
+def same_files(a, b):
+    if set(a) != set(b):
+        return False
+    for ext in a:
+        with open(a[ext], "rb") as x, open(b[ext], "rb") as y:
+            if x.read() != y.read():
+                return False
+    return True
+
+
+def built_differs(built, cache):
+    """{index: set(group)} of the asset groups a built client cache holds
+    differently from the revision's (tools/pack_client_records_compare.py's
+    rule: decompressed bytes, a sprite by its pixels)."""
+    sys.path.insert(0, HERE)
+    import pack_client_records_compare as cmp
+    b, j = cmp.Cache(built), cmp.Cache(cache)
+    out = {}
+    for index in sorted(set(b.tables) & set(j.tables)):
+        if index in (2, 24):
+            continue
+        for g in sorted(set(b.tables[index]) & set(j.tables[index])):
+            if cmp.split(b.stored(index, g))[0] == cmp.split(j.stored(index, g))[0]:
+                continue
+            try:
+                bf, jf = b.files(index, g), j.files(index, g)
+            except Exception:
+                out.setdefault(index, set()).add(g)
+                continue
+            if set(bf) != set(jf) or any(not cmp.same_asset(index, bf[f], jf[f]) for f in bf):
+                out.setdefault(index, set()).add(g)
+    return out
+
+
+def split_assets(content, unpack, rev, apply, wrong=None):
+    """The asset groups whose tree files differ from the cache's unpack.
+
+    The tree's file stays (a tree-client build, the live world, reads it); the
+    cache's version is written beside it in the pool, `<kind>/<rev>/<name>`,
+    and `pack/<rev>_pure_assets.txt` says which group the pure client takes
+    from there (tools/pack_revconfig_init.py --pure). Returns [(index, group,
+    name, kind dir)]."""
+    packs = index_packs(os.path.join(content, "pack"))
+    # A group an earlier run redirected stays redirected while the tree's file
+    # still differs from the cache's: a client built from the pure layout packs
+    # it right, which is the redirect working, not the redirect being unneeded.
+    out_path = os.path.join(content, "pack", "%s_pure_assets.txt" % rev)
+    earlier = set()
+    if os.path.isfile(out_path):
+        for raw in read_text(out_path).split("\n"):
+            parts = raw.split()
+            if len(parts) == 4 and parts[0].isdigit() and parts[1].isdigit():
+                earlier.add((int(parts[0]), int(parts[1])))
+    tops = [d for d in sorted(os.listdir(unpack))
+            if os.path.isdir(os.path.join(unpack, d)) and d not in ("configs", "pack")]
+    cache_stems = stems(unpack, tops)
+    by_name = {}
+    for (d, stem) in cache_stems:
+        by_name.setdefault(stem, set()).add(d)
+    moved = []
+    tree_stems_cache = {}
+    for index, rows in sorted(packs.items()):
+        # The kind's folder: where the unpack put this index's names.
+        votes = {}
+        for _, name in rows[:50]:
+            for d in by_name.get(name, ()):
+                votes[d] = votes.get(d, 0) + 1
+        if not votes:
+            continue
+        d = max(votes, key=votes.get)
+        if d not in tree_stems_cache:
+            tree_stems_cache[d] = stems(content, [d])
+        tree = tree_stems_cache[d]
+        for gid, name in rows:
+            if wrong is not None and gid not in wrong.get(index, ()) and \
+                    (index, gid) not in earlier:
+                continue  # the client packs it as the cache has it already
+            ours = cache_stems.get((d, name))
+            if ours is None:
+                continue  # the cache has no such group: a lane candidate
+            theirs = tree.get((d, name), {})
+            # The pool copy of an earlier run is not the tree's own file.
+            if same_files(ours, theirs):
+                continue
+            moved.append((index, gid, name, d))
+            if apply:
+                for ext, path in ours.items():
+                    dst = os.path.join(content, d, rev, "%s.%s" % (name, ext))
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    shutil.copyfile(path, dst)
+    if apply:
+        out = out_path
+        if moved:
+            with open(out, "w", encoding="latin-1", newline="\n") as f:
+                f.write("// Generated by tools/pack_pure_split.py: asset groups whose tree file\n"
+                        "// differs from the %s cache's. The cache's version is <dir>/%s/<name>;\n"
+                        "// a pure client (pack_revconfig_init.py --pure) packs it, a tree\n"
+                        "// client the tree's. `<index> <group> <name> <dir>`.\n\n" % (rev, rev)
+                        + "".join("%d %d %s %s\n" % m for m in moved))
+        elif os.path.isfile(out):
+            os.remove(out)
+    return moved
 
 
 # ---- the server-half check -----------------------------------------------------
@@ -354,8 +564,8 @@ def server_groups(path):
     dat = Dat2(path)
     out = {}
     for index in dat.indexes():
-        for group in dat.entries(index):
-            out[(index, group)] = dat.read(index, group)
+        for group, entry in dat.entries(index).items():
+            out[(index, group)] = dat.read(index, group, entry)
     return out
 
 
@@ -380,6 +590,13 @@ def main():
     ap.add_argument("--no-verify", action="store_true",
                     help="with --apply: skip the server pack before/after comparison")
     ap.add_argument("--list", type=int, default=3, help="examples per type")
+    ap.add_argument("--no-assets", action="store_true",
+                    help="config records only: no asset unpack or comparison")
+    ap.add_argument("--built", help="a client cache built from the tree: only an asset "
+                                    "group it holds differently from --cache is taken from "
+                                    "the cache's unpack (a source file whose spelling differs "
+                                    "but packs the same, a decompiled clientscript, is left "
+                                    "alone). Without it the asset groups are only reported")
     args = ap.parse_args()
 
     content = os.path.abspath(args.content)
@@ -389,10 +606,15 @@ def main():
     types = args.types.split(",") if args.types else None
 
     renamed = pure_unpack(args.cachepack, os.path.abspath(args.cache), args.rev, content,
-                          unpack_dir, types)
+                          unpack_dir, types, not args.no_assets)
     if renamed:
         print("note: the unpack added names to %s (ids the tree's tables do not name); "
               "the tree's tables are kept" % ", ".join(renamed))
+
+    respell = component_respeller(content, unpack_dir)
+    if respell:
+        print("note: %d component name(s) of the cache are spelled the tree's way "
+              "(its interfaces/<name>.compack renames them)" % respell.count)
 
     plan = []
     total_moved = 0
@@ -407,6 +629,10 @@ def main():
         if not os.path.isfile(mine):
             continue
         pure_text = read_text(os.path.join(unpack_dir, "configs", name))
+        if respell:
+            pure_text, respelled = respell_text(pure_text, respell)
+            if respelled:
+                print("  %-11s %d line(s) name a component the tree renamed" % (ty, respelled))
         tree_text = read_text(mine)
         edits_path = os.path.join(configs, "%s.%s" % (EDITS, ty))
         old_edits = read_text(edits_path) if os.path.isfile(edits_path) else None
@@ -448,13 +674,32 @@ def main():
         if tree_text != pure_text:
             plan.append((ty, mine, new_all, edits_path, edits, tree_text, old_edits))
 
+    moved_assets = []
+    if not args.no_assets and not failed:
+        wrong = built_differs(os.path.abspath(args.built), os.path.abspath(args.cache)) \
+            if args.built else None
+        moved_assets = split_assets(content, unpack_dir, args.rev,
+                                    args.apply and wrong is not None, wrong)
+        if wrong is not None:
+            print("  assets      the built client differs from the cache in %d asset group(s)"
+                  % sum(len(v) for v in wrong.values()))
+        kinds = {}
+        for index, _, _, d in moved_assets:
+            kinds[(index, d)] = kinds.get((index, d), 0) + 1
+        for (index, d), n in sorted(kinds.items()):
+            print("  assets      index %d (%s/): %d group(s) differ from the cache; its "
+                  "version is %s/%s/<name>" % (index, d, n, d, args.rev))
+        for m in moved_assets[:args.list * 4]:
+            print("        %d/%d %s" % (m[0], m[1], m[2]))
+
     if failed:
         print("RESULT: refused (see above)")
         return 1
     if not args.apply:
-        print("RESULT: %s" % ("pure" if not plan else
-                              "%d record(s) of %d type(s) would move to configs/%s.<type>"
-                              % (total_moved, len(plan), EDITS)))
+        print("RESULT: %s" % ("pure" if not plan and not moved_assets else
+                              "%d record(s) of %d type(s) would move to configs/%s.<type>; "
+                              "%d asset group(s) differ"
+                              % (total_moved, len(plan), EDITS, len(moved_assets))))
         return 0 if not plan else 1
 
     before = os.path.join(work, "server_before")
@@ -501,8 +746,9 @@ def main():
         print("server pack: every group equal before and after (%d type(s))" % len(plan))
     if not args.work:
         shutil.rmtree(work, ignore_errors=True)
-    print("RESULT: %d record(s) of %d type(s) moved to configs/%s.<type>"
-          % (total_moved, len(plan), EDITS))
+    print("RESULT: %d record(s) of %d type(s) moved to configs/%s.<type>; %d asset "
+          "group(s) the pure client takes from <dir>/%s/" % (total_moved, len(plan), EDITS,
+                                                          len(moved_assets), args.rev))
     return 0
 
 

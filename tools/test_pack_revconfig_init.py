@@ -341,6 +341,22 @@ class Tree(unittest.TestCase):
         self.assertNotIn("record npc 27401 td_server", cands)  # never the client's
         self.assertEqual(stats["candidates"], len(cands))
 
+    def test_pure_asset_redirect(self):
+        """pack/<rev>_pure_assets.txt: the pure client packs the cache's copy
+        of a group the tree edited, from <dir>/<rev>/<name>; named indexes keep
+        the original name's hash."""
+        put(self.root, "pack/osrs243_pure_assets.txt",
+            "// generated\n7 0 npc/goblin models\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}, "named": {7}}
+        init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertEqual(body(read(out, "7_models.pack")),
+                         ["0 = osrs243/npc/goblin", "1 = npc/hans"])
+        self.assertEqual(body(read(out, "7_models.hashes")),
+                         ["0 = %d" % init.dat2_name_hash("npc/goblin")])
+        self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
+
     def test_pure_is_the_labelled_default(self):
         self.assertTrue(init.is_labelled("osrs243"))
         self.assertFalse(init.is_labelled("osrs243_summoning"))

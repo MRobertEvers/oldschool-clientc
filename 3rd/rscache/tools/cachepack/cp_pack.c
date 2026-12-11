@@ -2134,6 +2134,9 @@ states_param(
     return 0;
 }
 
+/* `project` 0 is the pure client's view (CP_Ctx.client_pure): the record is
+ * the cache's export, so its params pass as they are and no register field
+ * is projected into it. */
 static int
 client_view_build(
     struct CP_Ctx* ctx,
@@ -2163,6 +2166,17 @@ client_view_build(
          * find no declaration, and hand `cp_obj.c` a line whose middle column is a
          * stat name where a param kind belongs.
          */
+        /* A pure client's record is the cache's export (`project` off): every
+         * `param=` line in it is a param the cache's own record carries, so it
+         * stays, whatever the register says the tree's value of it is for
+         * (`[npc.attackrate] client = drop` is param 14, which Jagex's npcs
+         * state). */
+        if( !field && !project && strcmp(rec->lines[i].key, "param") == 0 )
+        {
+            if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
+                return 0;
+            continue;
+        }
         if( !field && strcmp(rec->lines[i].key, "param") == 0 )
         {
             char subkey[128];

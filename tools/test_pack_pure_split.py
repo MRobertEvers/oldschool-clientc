@@ -100,6 +100,26 @@ class Split(unittest.TestCase):
                                   [("hans", [("param", "param_5,1")])])
         self.assertEqual(out, [("hans", [("param", "default")])])
 
+    def test_component_respelling(self):
+        import tempfile, shutil
+        root = tempfile.mkdtemp(prefix="pure_split_test.")
+        try:
+            for side, text in (("unpack", "0=universe\n6=0\n7=0_back\n"),
+                               ("tree", "0=universe\n6=style_slot_0\n7=0_back\n")):
+                os.makedirs(os.path.join(root, side, "interfaces"))
+                with open(os.path.join(root, side, "interfaces", "combat.compack"), "w") as f:
+                    f.write(text)
+            respell = split.component_respeller(os.path.join(root, "tree"),
+                                                os.path.join(root, "unpack"))
+            self.assertEqual(respell.count, 1)  # `0` reads as child 0 in the tree
+            text, n = split.respell_text(
+                "[e]\nval=0,combat:0\nval=1,combat:0_back\nval=2,combat:universe\n", respell)
+            self.assertEqual(n, 1)
+            self.assertIn("val=0,combat:style_slot_0", text)
+            self.assertIn("val=1,combat:0_back", text)
+        finally:
+            shutil.rmtree(root)
+
     def test_write_parses_back(self):
         b = blocks(PURE)
         self.assertEqual(blocks(split.write_blocks(b)), b)

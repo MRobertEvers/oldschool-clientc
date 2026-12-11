@@ -541,11 +541,44 @@ Three pieces, each checkable on its own (2026-12-11):
   record only the tree has is not the client's any more). Re-run after other
   branches edit all.<type>: what they added is folded under the existing
   edits file, which keeps its precedence, so the server's view does not move.
+  A block `treeedits.` declares keeps the export's provenance (its
+  `origin_rank` is 0), so routing and the client-id lists read it as before.
+  A component reference the cache spells with a name the tree renamed
+  (`combat_interface:0`, child 6, which the tree calls `style_slot_0`) is
+  written the tree's way in the export, so the tree's encoder reads the
+  cache's child back. A pure client's record also keeps every `param=` line
+  of the export, whatever the register says the tree's value of that param is
+  for (`[npc.attackrate] client = drop` is the cache's param 14).
+- **Assets by the same rule.** With `--built <a client built from the tree>`,
+  an asset group that client holds differently from the cache, and whose tree
+  file differs from the cache's unpack, gets the cache's version beside the
+  tree's in the pool, `<kind>/<rev>/<name>`, listed in
+  `pack/<rev>_pure_assets.txt`; a pure layout names that copy, a tree-client
+  layout the tree's file, and the tree's edit is an `asset` lane candidate. A
+  source file that differs but packs the same (a decompiled clientscript) is
+  left alone. A redirect stays while the tree's file still differs.
 - **The gate**, `tools/pack_client_records_compare.py <built client> <jagex
   cache>`: presence of every index, group and file both ways, and every config
   record decoded by cachepack and compared by id (`unpack --compare`), so
   container compression, opcode order and sector placement are ignored;
-  `--assets` adds every other index on decompressed bytes.
+  `--assets` adds every other index on decompressed bytes, a sprite as the
+  pixels it draws (its encoding is the sprite codec's gate).
+
+Measured on the osrs243 tree (OSRS-Content 43446ccae, 2026-12-11):
+
+| | before (tree client) | after the split (pure client) |
+| --- | --- | --- |
+| config records differing from cache.osrs243 | 57,810 (loc 7,611, npc 16,446, obj 33,752, enum 1) | 0 of 206,278 |
+| groups / files the cache lacks | 99 sprite groups; 50 files in index 2, 6 in 4, 10,709 in 24 | 0 |
+| asset groups differing (decompressed; sprites by pixels) | 10 interfaces, 6 synths (6,217 sprite groups differ only in encoding) | 0 |
+| moved by `pack_pure_split.py` | | 209 records to `treeedits.<type>` (11 only the tree has, whole: 3 loc, 3 npc, 2 obj, 3 varbit; 197 varcs' `type`; 1 enum's components), 16 asset groups to `<kind>/osrs243/` |
+| `lane_candidates.txt` | | 73 records (42 npc, 8 varbit, 6 mapelement, 5 struct, 3 loc, 3 obj, 2 enum, 2 varc, 1 seq, 1 spotanim), 99 sprite groups, 16 assets |
+| compare-server against today's server pack | 207,655 records, 0 differ | 207,655, 0 differ; client ids differ by exactly 3 loc, 41 npc, 3 obj, 3 varbit |
+| compare-scripts, compare-spawns | 56,223 scripts; 25,142 npc, 2,286 obj rows; 0 | the same, 0 |
+
+The old-format server pack (`cachepack pack --server-only`) of the split tree
+equals the unsplit tree's in every group, and its tree-client build is the
+unsplit tree's client, record for record.
 
 ## A second revision: OS1
 

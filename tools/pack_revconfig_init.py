@@ -266,8 +266,30 @@ def base_inventory(base, content):
         stored = dat.read(255, index)
         if stored is None:
             continue
-        table = reference_table(split(stored)[0])[0]
+        table, (_, _, flags) = reference_table(split(stored)[0])
         out[index] = {g: set(children) for g, (_, children) in table.items()}
+        out.setdefault("named", set())
+        if flags & 1:
+            out["named"].add(index)
+    return out
+
+
+def pure_assets(content, out_name):
+    """{(index, group): (name, dir)} of `pack/<name>_pure_assets.txt`
+    (tools/pack_pure_split.py): asset groups whose tree file differs from the
+    cache's, whose cache version is `<dir>/<name>/<group name>`."""
+    path = os.path.join(content, "pack", "%s_pure_assets.txt" % out_name)
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    for n, raw in enumerate(read_lines(path), 1):
+        s = strip_comment(raw)
+        if not s:
+            continue
+        parts = s.split()
+        if len(parts) != 4 or not parts[0].isdigit() or not parts[1].isdigit():
+            raise Gap("%s:%d: not `<index> <group> <name> <dir>`: %r" % (path, n, s))
+        out[(int(parts[0]), int(parts[1]))] = (parts[2], parts[3])
     return out
 
 
@@ -383,6 +405,7 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         if base is None:
             raise Gap("--pure needs the base cache (--base, or meta.ini [source] dir)")
         inventory = base_inventory(base, content)
+    redirects = pure_assets(content, out_name) if pure else {}
     candidates = []     # lane_candidates.txt lines
     files = {}          # relative path under out_dir -> text
     hashes = {}         # index -> pack basename of its .hashes
@@ -469,6 +492,16 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                 candidates.append("group %d %d %s" % (index, gid, name))
                 continue
             stats["groups"] += 1
+            if (index, gid) in redirects:
+                # The tree's file is the tree's edit: the pure client packs the
+                # cache's version, which pack_pure_split.py put in the pool.
+                if redirects[(index, gid)][0] != name:
+                    raise Gap("pack/%s_pure_assets.txt: %d/%d is %s there and %s in %s"
+                              % (out_name, index, gid, redirects[(index, gid)][0], name, f))
+                candidates.append("asset %d %d %s" % (index, gid, name))
+                if index in inventory.get("named", ()) and not attr:
+                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(name)))
+                name = "%s/%s" % (out_name, name)
             lines.append("%d = %s" % (gid, name))
             if attr:
                 m = HASH_ATTR.match(attr)
@@ -619,9 +652,10 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
             "; must see. `record <type> <id> <name>`: a record the server's tables\n"
             "; hold (pinned) and no client table lists. `group <index> <id> <name>`: a\n"
             "; group a pack file of the tree names that the base cache has no group\n"
-            "; for. Asset groups the base does hold but the tree's files state\n"
-            "; differently are found by tools/pack_client_records_compare.py --assets.\n\n"
-            % out_name + "".join(l + "\n" for l in candidates))
+            "; for. `asset <index> <id> <name>`: a group whose tree file differs from\n"
+            "; the cache's (pack/%s_pure_assets.txt); the pure client packs the\n"
+            "; cache's version, <dir>/%s/<name>, and the tree's file is the lane's.\n\n"
+            % (out_name, out_name, out_name) + "".join(l + "\n" for l in candidates))
         stats["candidates"] = len(candidates)
     # Beside it, the server's rules for the revision (phase 7). Not reached
     # from the pack revconfig, so not in the layout hash.

@@ -238,7 +238,12 @@ find_or_add(struct CP_MergeSet* set, const char* debugname, int rank)
     rec = &set->records[set->count++];
     memset(rec, 0, sizeof(*rec));
     rec->debugname = strdup(debugname);
-    rec->origin_rank = rank;
+    /* Provenance, not precedence: what `configs/treeedits.<type>` states was
+     * the export's (configs/all.<type>) until tools/pack_pure_split.py moved
+     * it, so a block it declares is a rank-0 record to every reader of
+     * `origin_rank` and `overlaid`, as before the split; its lines still merge
+     * at CP_MERGE_RANK_TREEEDITS. */
+    rec->origin_rank = rank == CP_MERGE_RANK_TREEEDITS ? 0 : rank;
     /* After the append, so the stored index is the record's final position. */
     if( !merge_index_insert(set, hash, set->count - 1) )
         return NULL;
@@ -677,7 +682,7 @@ cp_merge_add(
                 contributed = 1;
             }
         }
-        if( contributed && rank > 0 && !rec->overlaid )
+        if( contributed && rank > CP_MERGE_RANK_TREEEDITS && !rec->overlaid )
         {
             rec->overlaid = 1;
             set->overlaid_count++;

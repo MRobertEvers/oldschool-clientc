@@ -22,10 +22,11 @@ fails on anything a client would read differently:
      A config group cachepack has no decoder for is compared byte for byte
      on the decompressed file, which is the only canonical form it has.
   3. With --assets, every file of every other index compared on its
-     decompressed bytes (compression ignored). Reported per index; it is
-     part of the exit status only with --assets. Sprites (index 8) are
-     re-encoded by the packer today, so they can differ here while holding
-     the same pixels; that is the sprite codec's gate, not this one.
+     decompressed bytes (compression ignored); a sprite (index 8) is compared
+     as what the client draws: each frame's offsets, size and RGBA pixels,
+     so its encoding (row/column order, palette order, a redundant alpha
+     plane) is the sprite codec's gate, not this one. Reported per index; it
+     is part of the exit status only with --assets.
 
 Exit 0 when 1 and 2 hold (and 3, with --assets); 1 otherwise; 2 on a usage or
 read error.
@@ -75,11 +76,85 @@ def split_files(data, file_ids):
     return {k: bytes(v) for k, v in out.items()}
 
 
+SPRITE_INDEX = 8
+
+
+def sprite_frames(data):
+    """A sprite group's file decoded to what a client draws: per frame its
+    offsets, size and RGBA pixels (RuneLite's SpriteLoader; a palette colour 0
+    reads as 1, as the client loads it). The encoding (row or column order,
+    palette order, an alpha plane of all 255) does not survive this."""
+    n = len(data)
+    count = int.from_bytes(data[n - 2:n], "big")
+    at = n - 7 - count * 8
+    width = int.from_bytes(data[at:at + 2], "big")
+    height = int.from_bytes(data[at + 2:at + 4], "big")
+    palette_len = data[at + 4] + 1
+    at += 5
+    cols = []
+    for _ in range(4):
+        cols.append([int.from_bytes(data[at + 2 * i:at + 2 * i + 2], "big")
+                     for i in range(count)])
+        at += 2 * count
+    ox, oy, ws, hs = cols
+    at = n - 7 - count * 8 - (palette_len - 1) * 3
+    palette = [0]
+    for i in range(1, palette_len):
+        c = int.from_bytes(data[at:at + 3], "big")
+        palette.append(c if c else 1)
+        at += 3
+    at = 0
+    frames = []
+    for f in range(count):
+        w, h = ws[f], hs[f]
+        dim = w * h
+        flags = data[at]
+        at += 1
+        idx = bytearray(dim)
+        if flags & 1:
+            for x in range(w):
+                for y in range(h):
+                    idx[w * y + x] = data[at]
+                    at += 1
+        else:
+            idx[:] = data[at:at + dim]
+            at += dim
+        if flags & 2:
+            alpha = bytearray(dim)
+            if flags & 1:
+                for x in range(w):
+                    for y in range(h):
+                        alpha[w * y + x] = data[at]
+                        at += 1
+            else:
+                alpha[:] = data[at:at + dim]
+                at += dim
+        else:
+            alpha = bytes(255 if i else 0 for i in idx)
+        pixels = tuple((palette[i] if a else 0, a) for i, a in zip(idx, alpha))
+        frames.append((ox[f], oy[f], w, h, pixels))
+    return (width, height, frames)
+
+
+def same_asset(index, a, b):
+    """Are two decompressed files the same asset? Bytes, except a sprite is
+    compared as decoded pixels (its encoding is the sprite codec's gate)."""
+    if a == b:
+        return True
+    if index == SPRITE_INDEX:
+        try:
+            return sprite_frames(a) == sprite_frames(b)
+        except (IndexError, ValueError):
+            return False
+    return False
+
+
 class Cache:
     def __init__(self, path):
         self.path = path
         self.dat = Dat2(path)
         self.tables = {}
+        self.entry_cache = {}
         for index in self.dat.indexes():
             if index == MASTER:
                 continue
@@ -89,9 +164,16 @@ class Cache:
             container, _ = split(stored)
             self.tables[index] = reference_table(container)[0]
 
+    def stored(self, index, group):
+        """The stored bytes of one group, or None (idx entries read once per index)."""
+        if index not in self.entry_cache:
+            self.entry_cache[index] = self.dat.entries(index)
+        entry = self.entry_cache[index].get(group)
+        return None if entry is None else self.dat.read(index, group, entry)
+
     def files(self, index, group):
         """{file id: decompressed bytes} of one group, or None when absent."""
-        stored = self.dat.read(index, group)
+        stored = self.stored(index, group)
         if stored is None:
             return None
         container, _ = split(stored)
@@ -293,16 +375,16 @@ def main():
             b, j = built.tables[index], jagex.tables[index]
             groups = []
             for g in sorted(set(b) & set(j)):
-                if split(built.dat.read(index, g))[0] == split(jagex.dat.read(index, g))[0]:
+                if split(built.stored(index, g))[0] == split(jagex.stored(index, g))[0]:
                     continue  # the same container holds the same files
                 try:
                     bf, jf = built.files(index, g), jagex.files(index, g)
                 except Exception:  # an encrypted group (map locs) does not decompress
-                    sb, sj = built.dat.read(index, g), jagex.dat.read(index, g)
+                    sb, sj = built.stored(index, g), jagex.stored(index, g)
                     if split(sb)[0] != split(sj)[0]:
                         groups.append(g)
                     continue
-                if any(bf[f] != jf[f] for f in set(bf) & set(jf)):
+                if any(not same_asset(index, bf[f], jf[f]) for f in set(bf) & set(jf)):
                     groups.append(g)
             report["assets"][index] = groups
             if groups:
