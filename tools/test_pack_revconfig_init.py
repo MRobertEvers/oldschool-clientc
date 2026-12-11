@@ -54,6 +54,8 @@ class Tree(unittest.TestCase):
         put(r, "ported/lane_a/pack/npc.alloc", "27401=td_server\n20000=lane_npc\n")
         put(r, "ported/lane_b/lane.ini", "default = on\n")
         put(r, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
+        put(r, "pack/stat.pack", "// skills\n0=attack\n1=defence\n")
+        put(r, "pack/category.pack", "5=cooked_meat\n")
 
     def tearDown(self):
         shutil.rmtree(self.root)
@@ -74,7 +76,14 @@ class Tree(unittest.TestCase):
         self.assertIn("[dat2_pack:client]", rc)
         self.assertIn("24 = 24_gamevals.pack", rc)
         server = rc.split("[dat2_pack:server]")[1]
-        self.assertEqual(body(server), ["master_index = 255", "2 = 2_configs.server.pack"])
+        self.assertEqual(body(server), ["master_index = 255", "2 = 2_configs.server.pack",
+                                        "32 = 32_server.pack"])
+        # The server-only index: the packer's two groups, then every
+        # `pack/<ns>.pack` that is not an index's pack file, as a name table.
+        self.assertEqual(body(read(out, "32_server.pack")), [
+            "0 = stamp", "1 = client_ids", "2 = category @ ../category.pack",
+            "3 = stat @ ../stat.pack"])
+        self.assertEqual(stats["name_tables"], 2)
 
         # Index 2: types name tables, a raw group names none.
         self.assertEqual(body(read(out, "2_configs.pack")), [

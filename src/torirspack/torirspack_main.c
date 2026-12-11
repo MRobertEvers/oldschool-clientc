@@ -12,11 +12,39 @@
  *       cachepack's source (cp_revconfig.c) through RSCache_PackBuild: one
  *       load, one policy and one build state for every output. `--state`
  *       reads the previous build state when the file exists and writes the
- *       new one after a build. (The server output is a later phase.)
+ *       new one after a build.
+ *
+ *   torirspack server <pack_revconfig> --out DIR [--client DIR] [--rev NAME]
+ *                     [--base DIR] [--state FILE]
+ *       The server output (torirspack_server.h): config records in two
+ *       sections, the client-id lists, the server-only name tables and the
+ *       stamp, through RSCache_PackBuild. The stamp's master CRC is that of
+ *       the client cache `--client` names; without one it is 0 and matches
+ *       no client cache.
+ *
+ *   torirspack build <pack_revconfig> --client-out DIR --server-out DIR
+ *                    [--base DIR] [--rev NAME] [--state FILE]
+ *       Both outputs from one load, one policy and one build state, stamped
+ *       alike: the layout hash, the client output's master-index CRC and the
+ *       wide set; the server cache holds it in its `stamp` group, the client
+ *       cache beside its files as pack.stamp.
+ *
+ *   torirspack stamp-check <client cache dir> <server cache dir>
+ *       Exit 0 when the two belong to one build: the stamps match and the
+ *       client cache's own master index is the one stamped. 1 otherwise.
+ *
+ *   torirspack compare-server <today's server pack dir> <server cache dir>
+ *                             --content DIR
+ *       The phase 5 gate: every record, `[default]`, client-id set and name
+ *       table of today's server pack (cachepack pack --server-only) against
+ *       the server cache (torirspack_compare.c). Exit 0 when nothing differs.
  */
+#include "torirspack_compare.h"
 #include "torirspack_policy.h"
+#include "torirspack_server.h"
 
 #include "cp_revconfig.h"
+#include "dat2disk.h"
 #include "rscache_packrevconfig.h"
 
 #include <assert.h>
@@ -39,7 +67,13 @@ usage(void)
     fprintf(stderr,
             "usage: torirspack check  <pack_revconfig> [--state FILE]\n"
             "       torirspack client <pack_revconfig> --out DIR [--base DIR] [--rev NAME]\n"
-            "                         [--state FILE]\n");
+            "                         [--state FILE]\n"
+            "       torirspack server <pack_revconfig> --out DIR [--client DIR] [--base DIR]\n"
+            "                         [--rev NAME] [--state FILE]\n"
+            "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
+            "                         [--base DIR] [--rev NAME] [--state FILE]\n"
+            "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n");
 }
 
 static void
@@ -203,6 +237,114 @@ write_state(
     return ok;
 }
 
+static int
+make_dir(const char* dir)
+{
+    if( torirspack_mkdir(dir) != 0 && errno != EEXIST )
+    {
+        fprintf(stderr, "torirspack: cannot create %s\n", dir);
+        return 0;
+    }
+    return 1;
+}
+
+/* The stamp of this build: the layout hash, `master_crc`, the wide set. */
+static void
+build_stamp(
+    const struct Session* s,
+    uint32_t master_crc,
+    struct RSCache_PackStamp* stamp)
+{
+    char tag[RSCACHE_PACKSTAMP_TAG_MAX + 1];
+    uint32_t length = TorirsPack_StampTag(&s->carried.wide, tag, sizeof(tag));
+
+    RSCache_PackStampInit(stamp, s->config.hash, master_crc, tag, length);
+}
+
+/* The server output of `s` into `out_dir`, stamped with `stamp`. */
+static int
+write_server(
+    struct Session* s,
+    struct CP_Ctx* ctx,
+    const struct RSCache_PackStamp* stamp,
+    const char* out_dir)
+{
+    int output = RSCache_PackRevOutputNamed(&s->config, "server");
+    struct TorirsPack_Server* server;
+    struct RSCache_PackRevError err;
+    uint32_t crc = 0;
+    int ok;
+
+    if( output < 0 )
+    {
+        fprintf(stderr, "torirspack: %s has no [dat2_pack:server]\n", s->config.path);
+        return 0;
+    }
+    if( !make_dir(out_dir) )
+        return 0;
+    server = TorirsPack_ServerNew(&s->config, output);
+    ok = TorirsPack_ServerCollect(server, ctx);
+    if( !ok )
+        fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
+    if( ok )
+    {
+        ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
+        if( ok )
+            printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
+                   out_dir, crc);
+        else
+            print_error(&err);
+    }
+    TorirsPack_ServerFree(server);
+    return ok;
+}
+
+static int
+stamp_check(
+    const char* client_dir,
+    const char* server_dir)
+{
+    struct RSCache_PackStamp client;
+    struct RSCache_PackStamp server;
+    uint32_t actual = 0;
+    int ok = 1;
+
+    if( !TorirsPack_StampReadClient(client_dir, &client, &actual) ||
+        !TorirsPack_StampReadServer(server_dir, &server) )
+        return 0;
+    if( actual != client.master_crc )
+    {
+        printf("torirspack: %s's master index is %08x, its pack.stamp says %08x: the cache was "
+               "changed after it was stamped\n",
+               client_dir, actual, client.master_crc);
+        ok = 0;
+    }
+    if( client.layout_hash != server.layout_hash )
+    {
+        printf("torirspack: layout hash: client %016llx, server %016llx\n",
+               (unsigned long long)client.layout_hash, (unsigned long long)server.layout_hash);
+        ok = 0;
+    }
+    if( client.master_crc != server.master_crc )
+    {
+        printf("torirspack: master index CRC: client %08x, server stamped %08x\n",
+               client.master_crc, server.master_crc);
+        ok = 0;
+    }
+    if( client.tag_length != server.tag_length ||
+        memcmp(client.tag, server.tag, client.tag_length) != 0 )
+    {
+        printf("torirspack: tag: client `%.*s`, server `%.*s`\n", (int)client.tag_length,
+               (const char*)client.tag, (int)server.tag_length, (const char*)server.tag);
+        ok = 0;
+    }
+    /* The library's own verdict on the same two stamps must agree. */
+    ok = ok && RSCache_PackStampMatch(&client, &server);
+    printf("torirspack: %s and %s %s\n", client_dir, server_dir,
+           ok ? "are one build" : "do not match");
+    return ok;
+}
+
 int
 main(
     int argc,
@@ -211,11 +353,17 @@ main(
     const char* command;
     const char* path;
     const char* out_dir = NULL;
+    const char* client_out = NULL;
+    const char* server_out = NULL;
+    const char* client_dir = NULL;
     const char* base = NULL;
     const char* rev = NULL;
     const char* state_path = NULL;
     struct Session session;
     int ok;
+    int is_client;
+    int is_server;
+    int is_build;
 
     setvbuf(stdout, NULL, _IOLBF, 0);
     if( argc < 3 )
@@ -225,10 +373,34 @@ main(
     }
     command = argv[1];
     path = argv[2];
+    if( strcmp(command, "stamp-check") == 0 )
+    {
+        if( argc != 4 )
+        {
+            usage();
+            return 2;
+        }
+        return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    if( strcmp(command, "compare-server") == 0 )
+    {
+        if( argc != 6 || strcmp(argv[4], "--content") != 0 )
+        {
+            usage();
+            return 2;
+        }
+        return TorirsPack_CompareServer(argv[2], argv[3], argv[5], stdout) ? 0 : 1;
+    }
     for( int i = 3; i < argc; i++ )
     {
         if( strcmp(argv[i], "--out") == 0 && i + 1 < argc )
             out_dir = argv[++i];
+        else if( strcmp(argv[i], "--client-out") == 0 && i + 1 < argc )
+            client_out = argv[++i];
+        else if( strcmp(argv[i], "--server-out") == 0 && i + 1 < argc )
+            server_out = argv[++i];
+        else if( strcmp(argv[i], "--client") == 0 && i + 1 < argc )
+            client_dir = argv[++i];
         else if( strcmp(argv[i], "--base") == 0 && i + 1 < argc )
             base = argv[++i];
         else if( strcmp(argv[i], "--rev") == 0 && i + 1 < argc )
@@ -241,12 +413,16 @@ main(
             return 2;
         }
     }
-    if( strcmp(command, "check") != 0 && strcmp(command, "client") != 0 )
+    is_client = strcmp(command, "client") == 0;
+    is_server = strcmp(command, "server") == 0;
+    is_build = strcmp(command, "build") == 0;
+    if( strcmp(command, "check") != 0 && !is_client && !is_server && !is_build )
     {
         usage();
         return 2;
     }
-    if( strcmp(command, "client") == 0 && !out_dir )
+    if( ((is_client || is_server) && !out_dir) || (is_build && (!client_out || !server_out)) ||
+        (client_dir && !is_server) )
     {
         usage();
         return 2;
@@ -262,27 +438,61 @@ main(
         return 1;
     }
 
-    if( strcmp(command, "client") == 0 )
+    if( is_client || is_server || is_build )
     {
         struct CP_Ctx ctx;
         struct RSCache_PackRevError err;
+        struct RSCache_PackStamp stamp;
         uint32_t master_crc = 0;
 
-        if( torirspack_mkdir(out_dir) != 0 && errno != EEXIST )
-        {
-            fprintf(stderr, "torirspack: cannot create %s\n", out_dir);
-            session_free(&session);
-            return 1;
-        }
         memset(&ctx, 0, sizeof(ctx));
         ctx.warn_limit = 20;
-        ok = cp_rev_open(&ctx, &session.config, base, rev, &err) &&
-             cp_rev_build(&ctx, &session.config, "client", out_dir, &master_crc, &err);
-        if( ok )
-            printf("torirspack: wrote the client output into %s: master index CRC %08x\n",
-                   out_dir, master_crc);
-        else
+        ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
+        if( !ok )
             print_error(&err);
+        if( ok && (is_client || is_build) )
+        {
+            const char* dir = is_build ? client_out : out_dir;
+
+            ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir, &master_crc,
+                                               &err);
+            if( ok )
+                printf("torirspack: wrote the client output into %s: master index CRC %08x\n",
+                       dir, master_crc);
+            else if( err.message[0] )
+                print_error(&err);
+            if( ok && is_build )
+            {
+                build_stamp(&session, master_crc, &stamp);
+                ok = TorirsPack_StampWriteClient(dir, &stamp);
+            }
+        }
+        if( ok && is_server )
+        {
+            if( client_dir )
+            {
+                /* The master CRC of the client cache named, from its own
+                 * reference tables (it need not carry a pack.stamp). */
+                struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(client_dir);
+                char why[512] = "";
+                uint8_t* master = NULL;
+                size_t size = 0;
+
+                if( disk )
+                    master = RSCache_MasterIndexBuild(disk, &size, &master_crc, why, sizeof(why));
+                ok = master != NULL;
+                RSCache_MasterIndexFree(master);
+                RSCache_Dat2DiskFree(disk);
+                if( !ok )
+                    fprintf(stderr, "torirspack: %s: no master index %s\n", client_dir, why);
+            }
+            else
+                printf("torirspack: no --client: the stamp's master CRC is 0, which matches no "
+                       "client cache\n");
+            build_stamp(&session, master_crc, &stamp);
+        }
+        if( ok && (is_server || is_build) )
+            ok = write_server(&session, &ctx, &stamp, is_build ? server_out : out_dir);
         cp_rev_close(&ctx);
         if( ok && state_path )
             ok = write_state(&session, state_path);

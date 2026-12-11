@@ -1704,6 +1704,21 @@ cp_defaults_verdict(struct CP_Ctx* ctx)
     return !ctx->defaults_error;
 }
 
+/* cp_server_sink_set (cp_incremental.h): while set, the server half is handed
+ * to it and nothing is written under the server directory. */
+static const struct CP_ServerSink* g_server_sink;
+
+void
+cp_server_sink_set(const struct CP_ServerSink* sink)
+{
+    if( sink )
+    {
+        assert(sink->body);
+        assert(sink->band);
+    }
+    g_server_sink = sink;
+}
+
 /** Write a type's `[default]` band at (RSCACHE_SERVERPACK_DEFAULTS_GROUP, kind). */
 static int
 server_defaults_write(
@@ -1784,7 +1799,7 @@ pack_server_type(
         return 0;
 
     memset(tally, 0, sizeof(tally));
-    if( ensure_dir_p(server_dir) != 0 )
+    if( !g_server_sink && ensure_dir_p(server_dir) != 0 )
     {
         fprintf(stderr, "cachepack: cannot create %s\n", server_dir);
         return 0;
@@ -1852,7 +1867,13 @@ pack_server_type(
         {
             /* `[default]` is not an entity, but the server needs it: it is what
              * every record of the type is before its own band applies. */
-            if( !server_defaults_write(type, server_dir, band, band_size) )
+            if( g_server_sink )
+            {
+                if( !g_server_sink->band(g_server_sink->user, type_id, -1, "default", &fields,
+                                         &record) )
+                    stats->failed++;
+            }
+            else if( !server_defaults_write(type, server_dir, band, band_size) )
                 stats->failed++;
             defaults_written = 1;
             continue;
@@ -1889,6 +1910,22 @@ pack_server_type(
             continue;
         }
 
+        if( g_server_sink )
+        {
+            if( !g_server_sink->band(g_server_sink->user, type_id, id, rec->debugname, &fields,
+                                     &record) )
+            {
+                fprintf(stderr, "cachepack: %s [%s]: the server sink refused its band\n",
+                        type->name, rec->debugname);
+                stats->failed++;
+                continue;
+            }
+            stats->server_records++;
+            stats->server_bytes += (int)band_size;
+            stats->server_fields += stated;
+            continue;
+        }
+
         payload = cp_server_archive_build(band, band_size, archive,
                                           band_capacity + CP_SERVER_PACK_HEADER);
         if( !payload )
@@ -1921,7 +1958,14 @@ pack_server_type(
     {
         static const uint8_t empty_band[1] = { 0 };
 
-        if( !server_defaults_write(type, server_dir, empty_band, 1) )
+        if( g_server_sink )
+        {
+            RSCache_BandRecordFree(&record);
+            if( !g_server_sink->band(g_server_sink->user, type_id, -1, "default", &fields,
+                                     &record) )
+                stats->failed++;
+        }
+        else if( !server_defaults_write(type, server_dir, empty_band, 1) )
             stats->failed++;
     }
     RSCache_BandRecordFree(&record);
@@ -2589,6 +2633,22 @@ pack_server_records(
             stats->failed++;
             continue;
         }
+        if( g_server_sink )
+        {
+            if( !g_server_sink->body(g_server_sink->user, type_id, id, rec->debugname, buffer,
+                                     size) )
+            {
+                fprintf(stderr, "cachepack: %s [%s]: the server sink refused its body\n",
+                        type->name, rec->debugname);
+                stats->failed++;
+            }
+            else
+            {
+                stats->server_client_records++;
+                stats->server_client_bytes += (int)size;
+            }
+            continue;
+        }
         bodies[count].id = id;
         bodies[count].bytes = malloc(size);
         assert(bodies[count].bytes);
@@ -2597,6 +2657,25 @@ pack_server_records(
         count++;
     }
     free(buffer);
+
+    if( g_server_sink )
+    {
+        /* Handed over record by record; the archives, their id check and the
+         * client-id set are the sink's to lay out. */
+        free(bodies);
+        printf("  %-11s server: %d client body(ies), %d bytes to the sink", type->name,
+               stats->server_client_records, stats->server_client_bytes);
+        if( lane_overlays )
+            printf(" (%d lane overlay(s) left to their lane)", lane_overlays);
+        printf("\n");
+        if( view_errors )
+        {
+            fprintf(stderr, "cachepack: %s: %d field(s) declared `client = error` were stated\n",
+                    type->name, view_errors);
+            return 0;
+        }
+        return stats->failed == 0;
+    }
 
     qsort(bodies, (size_t)count, sizeof(*bodies), server_record_body_order);
     for( int i = 1; i < count; i++ )

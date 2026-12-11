@@ -10652,6 +10652,9 @@ test-sailing-server: torirsserver
 #   make -C src PLATFORM_OBJ_BASE=<objdir> torirspack
 #   ./src/<objdir>/torirspack check <pack_revconfig>
 #   ./src/<objdir>/torirspack client <pack_revconfig> --out DIR
+#   ./src/<objdir>/torirspack build <pack_revconfig> --client-out D1 --server-out D2
+#   ./src/<objdir>/torirspack stamp-check D1 D2
+#   ./src/<objdir>/torirspack compare-server <server pack> D2 --content <tree>
 TORIRSPACK_TOOLS = $(abspath $(OBJ_DIR))/torirspack_tools
 TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src \
 	-I$(RSCACHE_DIR) -I$(RSCACHE_DIR)/tools/common -I$(RSCACHE_DIR)/tools/cachepack \
@@ -10666,6 +10669,7 @@ torirspack: torirspack-lib
 	@mkdir -p $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
 		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
+		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
 # The policy and the carried lines on small revconfigs it writes; no cache.
@@ -10675,3 +10679,13 @@ test-torirspack: torirspack-lib
 		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_policy_test
+
+# The server output's formats (two-section records, client_ids, name tables,
+# the stamp) on a small revconfig it writes; no cache, no content tree.
+.PHONY: test-torirspack-server
+test-torirspack-server: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test \
+		torirspack/test/torirspack_server_test.c torirspack/torirspack_server.c \
+		torirspack/torirspack_policy.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_server_test

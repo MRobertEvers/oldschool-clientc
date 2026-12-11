@@ -306,23 +306,61 @@ those indexes and replaces maps, npcs, locs and scripts. No code changes.
 
 ## Server records: one record, two sections
 
-The server cache's index 2 holds one file per record, the same as the
-client's. A server record is the client record followed by a server section:
+The server cache's index 2 holds one group per config type (the group id
+the client cache uses) and one file per record, file id = record id. A
+server record is the client record followed by a server section:
 
 ```
-<client opcodes ...> 0            ; exactly the client cache's bytes
+<client opcodes ...> 0            ; the record's client-format bytes
 <u32 opcode, payload ...> u32 0   ; server fields; every id in it is 32-bit
 ```
 
-A record with no server fields ends after the first terminator. A
-server-only record has an empty client section (a single 0). Server fields
-on a Jagex record are written as today, in a `[name]` block in a server
-file; the encoder already knows which fields are server-side, so they go
-to the server section with no routing list.
+- **The client section** is the record's client-format encoding byte for
+  byte, its own terminating 0 included. A server-only enum or dbrow has one
+  too: its values are a client-format body, it is just in no client cache.
+  A record with no client-format body (a type with no encoder, a server
+  band on a lane overlay, `[default]`) has the empty section, a single 0.
+- **The server section** is present only when the record states a server
+  field. Fields are written in ascending opcode order, each at most once;
+  the opcodes are the register's (`fields/<type>.ini`). All integers are
+  big-endian, and every integer field is 32 bits whatever the register's
+  width says:
+
+  | Register wire | Payload |
+  |---|---|
+  | u1, u2, u4 | s32 |
+  | string | the bytes, then 0 |
+  | list | u32 tuple count, then each element in `type =` order: a string is bytes then 0, anything else s32 |
+
+- **`[default]`** is file `0x00FFFFFF` of its type's group, for every type
+  with server fields.
+- Server fields on a Jagex record are written as today, in a `[name]` block
+  in a server file; the encoder already knows which fields are server-side,
+  so they go to the server section with no routing list.
+
+The server-only data that is not a record lives in a server-only index
+(32 on osrs243, `32_server.pack`), found by group name:
+
+| Group | Holds |
+|---|---|
+| `stamp` | the build's stamp |
+| `client_ids` | one file per config type: the ids of its records whose name a client pack lists. The client's array bounds come from this. It is a list, not a marker in the record, because a server-only record still has a client-format body |
+| `category`, `stat` | server-only name tables: one file per name, file id = its id |
 
 This removes the server pack's separate band archives and its special
-groups: `type + 64`, 192 (defaults) and 193 (client ids). A type's
-`[default]` record is file `0x00FFFFFF` of its group.
+groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
+tables). On the osrs243 tree the server cache is 4.1 MB against today's
+101 MB server pack, which spends a 520-byte sector on each of 122,000
+small archives.
+
+Still to settle before the server reads this format:
+
+- **Where the client section ends.** Its last byte is opcode 0, but a
+  payload may hold a 0 byte, so only the type's client decoder can find the
+  end. A length is needed for a record to be split without that decoder.
+- **The register is not in the cache.** The server section is read with
+  `fields/<type>.ini`, and the layout hash does not cover those files, so a
+  server with a different register would misread records.
 
 A client field cannot hold a server-only id. The encoder refuses a client
 record that references one; that reference belongs in the server section.
@@ -533,10 +571,16 @@ share under `src/`.
    handles, sparse varp storage, the packed-value audit and the wire
    asserts. Tested with synthetic server-range ids while the server still
    boots from today's pack.
-5. **The server cache.** The server's packer writes it through its adapter:
-   two-section records, map spawns, and the scripts index from the blobs
-   sscompile writes. Gate: every record decodes equal to today's
-   server pack. Then the server boots from it and checks the stamp.
+5. **The server cache.** The server's packer writes it through its adapter.
+   - *Records and the stamp: done.* `torirspack build` writes both caches
+     from one load and stamps both; `torirspack compare-server` is the
+     gate. Against today's server pack of the same tree: 207,655 records
+     over 20 config types, 0 differ; `[default]`, the client-id sets and
+     both name tables match; the client output is still identical to
+     today's bake.
+   - *Left:* the client-section length and the register in the cache
+     (above); the scripts index from the blobs sscompile writes; map
+     spawns; then the server boots from it and checks the stamp.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase
@@ -557,8 +601,9 @@ Each phase builds, passes its tests and can be deployed on its own. Phases
 - The `[default]` record's file id (`0x00FFFFFF`) only has to be outside
   both the client range and the server range.
 - One group per config type means changing one npc rewrites the whole npc
-  group. Whether that costs too much on an incremental build is measured in
-  phase 5; if it does, the server cache may split a type across groups
-  without changing anything above.
+  group. Measured: writing every group of the server cache takes 0.7 s,
+  against 23 s to collect the records from the tree, so there is nothing to
+  gain by splitting a type. The largest group is obj (855 KB stored, 8.6 MB
+  uncompressed).
 - Whether the client revconfig should move into the content tree with the
   other two.
