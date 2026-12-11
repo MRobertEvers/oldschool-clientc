@@ -52,6 +52,7 @@
 #include "ssvm_provider.h"
 
 #include <assert.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
 #ifdef _WIN32
@@ -76,6 +77,8 @@ usage(void)
             "usage: sscompile --src DIR --out DIR [--pack DIR]... "
             "[--component-root DIR]... [--constants DIR] [--content-root DIR] "
             "[--seams DIR]... [--lane NAME]... [--no-lane NAME]... [--list-lanes] [--serve DIR]\n"
+            "                 [--sources FILE]  (compile exactly the .rs2 files FILE lists, one per\n"
+            "                                    line, relative to the content root)\n"
             "                 [--full] [--renumber] [--verbose] [--dry-run] [--explain FILE]\n");
 }
 
@@ -298,6 +301,11 @@ ssc_main_body(int argc, char** argv)
     struct SSC_Symbols symbols;
     struct SSC_Compiler* compiler;
     const char* serve = NULL;
+    /* `--sources <file>`: the scripts to compile, one path per line relative
+     * to the content root; nothing else is compiled. */
+    const char* sources_list = NULL;
+    char** source_files = NULL;
+    int source_file_count = 0;
     struct SSC_Diag diag;
     int i;
     int j;
@@ -309,6 +317,8 @@ ssc_main_body(int argc, char** argv)
             serve = argv[++i];
         else if( strcmp(argv[i], "--src") == 0 && i + 1 < argc )
             src = argv[++i];
+        else if( strcmp(argv[i], "--sources") == 0 && i + 1 < argc )
+            sources_list = argv[++i];
         else if( strcmp(argv[i], "--out") == 0 && i + 1 < argc )
             out = argv[++i];
         else if( strcmp(argv[i], "--pack") == 0 && i + 1 < argc )
@@ -621,8 +631,50 @@ ssc_main_body(int argc, char** argv)
             key = ssc_hash_str(key, lane->constant);
         }
 
+        if( sources_list )
+        {
+            FILE* f = fopen(sources_list, "r");
+            char line[1024];
+
+            if( !f )
+            {
+                fprintf(stderr, "sscompile: --sources %s does not open\n", sources_list);
+                return 2;
+            }
+            while( fgets(line, sizeof(line), f) )
+            {
+                char* p = line;
+                size_t n;
+                char path[1200];
+
+                while( *p == ' ' || *p == '\t' )
+                    p++;
+                n = strlen(p);
+                while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
+                    p[--n] = '\0';
+                if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
+                    continue;
+                snprintf(path, sizeof(path), "%s/%s", content_root, p);
+                source_files = (char**)realloc(source_files,
+                                               (size_t)(source_file_count + 1) * sizeof(*source_files));
+                assert(source_files);
+                source_files[source_file_count] = strdup(path);
+                assert(source_files[source_file_count]);
+                key = ssc_hash_str(key, path);
+                source_file_count++;
+            }
+            fclose(f);
+            if( source_file_count == 0 )
+            {
+                fprintf(stderr, "sscompile: --sources %s lists no script\n", sources_list);
+                return 2;
+            }
+        }
+
         memset(&options, 0, sizeof(options));
         options.out = out;
+        options.source_files = (const char* const*)source_files;
+        options.source_file_count = source_file_count;
         options.content_root = content_root;
         options.roots = source_roots;
         options.root_count = source_root_count;

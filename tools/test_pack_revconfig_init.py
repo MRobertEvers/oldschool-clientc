@@ -279,8 +279,9 @@ class Tree(unittest.TestCase):
 
 
 class Revision(unittest.TestCase):
-    """The revision mode (--assets/--world): a cache's unpack under the tree
-    and that revision's own server files beside it, as OS1's."""
+    """The revision mode: a cache content_assets.py filed into the shared
+    folders (pack/osrs1/ holds its pack files and meta.ini, configs/osrs1/ its
+    records) and world.ini naming the server half."""
 
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="pack_revconfig_init_rev.")
@@ -294,33 +295,31 @@ class Revision(unittest.TestCase):
         put(r, "server/scripts/x/configs/m.spawn", "==== NPC ====\n")
         put(r, "ported/lane_b/lane.ini", "default=on\n")
         put(r, "fields/npc.ini", "")
-        # The unpack: 16 indexes in the real one, no gamevals, a config group
-        # the profile lists that the cache does not have (hitsplat), one the
-        # cache has raw, and the map keys.
-        a = "assets/osrs1/"
-        put(r, a + "meta.ini", "[cache]\nepoch = 2\nrevision = 1\nrev_name = osrs1\n"
+        p = "pack/osrs1/"
+        put(r, p + "meta.ini", "[cache]\nepoch = 2\nrevision = 1\nrev_name = osrs1\n"
                                "[source]\ndir = cache.osrs1\n")
-        put(r, a + "pack/2_configs.pack", "9=npc\n16=varp\n18=config_18\n32=hitsplat\n")
-        put(r, a + "pack/5_maps.pack", "0=m50_50\n1=l50_50\n")
-        put(r, a + "pack/15_musicpatches.pack", "0=patch_0\n")
-        put(r, a + "configs/all.npc.compack", "0=npc_0\n")
-        put(r, a + "configs/all.varp.compack", "0=varp_0\n")
-        put(r, a + "configs/config_18.bin", "")
-        put(r, a + "xteas.json", "[]\n")
-        # The world.
-        w = "ported/osrs1/"
-        put(r, w + "lane.ini", "[lane]\nname=osrs1\ndefault=off\n")
-        put(r, w + "names/stat.pack", "0=attack\n")
-        put(r, w + "engine_ids.ini", "inv = inv_93\n")
-        put(r, w + "configs/lumbridge.spawn", "==== NPC ====\nnpc_0 3221 3219 0\n")
-        put(r, w + "scripts/build/scripts.pack", "0 = [if_button,interface_182:com_6]\n")
+        put(r, p + "5_maps.pack", '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
+        put(r, p + "15_musicpatches.pack", '// files: patches/\n0=patch_0 file("p")\n')
+        put(r, p + "6_musictracks.pack", '// files: songs/\n0=song_0 hashname("scape main") '
+                                         'file("scape_main")\n1=song_1 hashcode(-7) file("osrs1/song_1")\n')
+        put(r, p + "xteas.json", "[]\n")
+        put(r, "configs/osrs1/groups.pack", "9=npc\n16=varp\n18=config_18\n32=hitsplat\n")
+        put(r, "configs/osrs1/all.npc.compack", "0=npc_0\n")
+        put(r, "configs/osrs1/all.varp.compack", "0=varp_0\n")
+        put(r, "configs/osrs1/config_18.bin", "")
+        put(r, p + "world.ini", "[sources]\nregisters = .\nids = engine_ids.ini\n"
+                                "scripts = server/scripts/osrs1/build\n"
+                                "[names]\nstat = server/scripts/osrs1/stat.pack\n"
+                                "[spawns]\nserver/scripts/osrs1/t/configs/t.spawn\n")
+        put(r, p + "engine_ids.ini", "inv = inv_93\n")
+        put(r, "server/scripts/osrs1/stat.pack", "0=attack\n")
+        put(r, "server/scripts/osrs1/build/scripts.pack", "0 = [login,_]\n")
 
     def tearDown(self):
         shutil.rmtree(self.root)
 
     def gen(self, **kw):
-        return init.generate(self.root, "osrs1", kw.pop("base", "/caches/cache.osrs1"),
-                             assets="assets/osrs1", world="ported/osrs1", **kw)
+        return init.generate_revision(self.root, "osrs1", **kw)
 
     def test_layout(self):
         path, stats = self.gen()
@@ -328,62 +327,52 @@ class Revision(unittest.TestCase):
         self.assertEqual(path, os.path.join(out, "pack_revconfig_osrs1.ini"))
         rc = read(out, "pack_revconfig_osrs1.ini")
         self.assertIn("revision = 1\n", rc)
-        self.assertIn("\ncontent = ../../assets/osrs1\n", rc)
+        self.assertIn("\ncontent = ../..\n", rc)
         self.assertIn("\nrev = osrs1\n", rc)
-        # Records: the unpack's export, then the world's; no 243 lane, no
-        # server/scripts of the tree.
-        self.assertIn("\nconfigs = configs ../../ported/osrs1/configs\n", rc)
+        self.assertIn("\nconfigs = configs/osrs1\n", rc)
         self.assertIn("\nlanes = \n", rc)
-        self.assertEqual(stats["lanes"], [])
-        self.assertIn("\nscripts = ../../ported/osrs1/scripts/build\n", rc)
-        self.assertIn("\nspawns = ../../ported/osrs1/configs\n", rc)
+        self.assertIn("\nscripts = ../../server/scripts/osrs1/build\n", rc)
+        self.assertIn("\nspawns = server/scripts/osrs1/t/configs/t.spawn\n", rc)
         self.assertIn("\nregisters = ../..\n", rc)
-        self.assertIn("\nserver_keys = optional\n", rc)
-        self.assertIn("\nkeys = ../../assets/osrs1/xteas.json\n", rc)
-        self.assertIn("\nids = ../../ported/osrs1/engine_ids.ini\n", rc)
+        self.assertIn("\nkeys = xteas.json\n", rc)
+        self.assertIn("\nids = engine_ids.ini\n", rc)
         client = rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0]
         self.assertEqual(body(client), ["master_index = 255", "2 = 2_configs.pack",
-                                        "5 = 5_maps.pack", "15 = 15_musicpatches.pack"])
-        self.assertNotIn("gamevals", rc)
-        self.assertFalse(os.path.exists(os.path.join(out, "24_gamevals.pack")))
+                                        "5 = 5_maps.pack", "6 = 6_musictracks.pack",
+                                        "15 = 15_musicpatches.pack"])
+        # The cache's name hashes travel in a .hashes file the revconfig names.
+        self.assertIn("[name_hashes]", rc)
+        self.assertIn("\n6 = 6_musictracks.hashes\n", rc)
+        self.assertEqual(body(read(out, "6_musictracks.hashes")),
+                         ["0 = %d" % init.dat2_name_hash("scape main"), "1 = -7"])
         server = rc.split("[dat2_pack:server]")[1]
         self.assertEqual(body(server), [
             "master_index = 255", "2 = 2_configs.server.pack", "32 = 32_server.pack",
-            "33 = ../../ported/osrs1/scripts/build/scripts.pack", "34 = 34_mapspawns.pack"])
-        # The unpack's member indexes; hitsplat is not in the cache and goes.
+            "33 = ../../server/scripts/osrs1/build/scripts.pack", "34 = 34_mapspawns.pack"])
         self.assertEqual(body(read(out, "2_configs.pack")), [
-            "9 = npc @ ../../assets/osrs1/configs/all.npc.compack",
-            "16 = varp @ ../../assets/osrs1/configs/all.varp.compack",
+            "9 = npc @ ../../configs/osrs1/all.npc.compack",
+            "16 = varp @ ../../configs/osrs1/all.varp.compack",
             "18 = config_18"])
         self.assertEqual(stats["absent"], ["hitsplat"])
-        # The world's name tables, not the tree's pack/stat.pack.
+        # The index pack files are content_assets.py's, left as they are.
+        self.assertEqual(read(out, "5_maps.pack"),
+                         '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         self.assertEqual(body(read(out, "32_server.pack")), [
             "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
-            "5 = scripts", "6 = engine_ids", "7 = stat @ ../../ported/osrs1/names/stat.pack"])
+            "5 = scripts", "6 = engine_ids", "7 = stat @ ../../server/scripts/osrs1/stat.pack"])
 
-    def test_without_world_files(self):
-        # No engine_ids.ini, no names, no spawns, no compiled scripts, no keys:
-        # none of their lines.
-        w = os.path.join(self.root, "ported/osrs1")
-        for rel_path in ("engine_ids.ini", "names/stat.pack", "configs/lumbridge.spawn",
-                         "scripts/build/scripts.pack"):
-            os.remove(os.path.join(w, rel_path))
-        os.remove(os.path.join(self.root, "assets/osrs1/xteas.json"))
+    def test_nothing_unnamed(self):
+        # Without world.ini the world packs no scripts, tables, spawns or ids,
+        # whatever the tree holds.
+        os.remove(os.path.join(self.root, "pack/osrs1/world.ini"))
         path, stats = self.gen()
         rc = read(os.path.dirname(path), "pack_revconfig_osrs1.ini")
-        for line in ("\nids =", "\nkeys =", "\nspawns =", "\nscripts =", "34 =", "33 ="):
+        for line in ("\nids =", "\nspawns =", "\nscripts =", "34 =", "33 =", "registers"):
             self.assertNotIn(line, rc)
         self.assertEqual(body(read(os.path.dirname(path), "32_server.pack")), [
             "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs"])
 
-    def test_assets_and_world_together(self):
-        with self.assertRaises(init.Gap):
-            init.generate(self.root, "osrs1", None, assets="assets/osrs1")
-        with self.assertRaises(init.Gap):
-            init.generate(self.root, "osrs1", None, assets="assets/nope", world="ported/osrs1")
-
-    def test_tree_output_unchanged_by_world(self):
-        # The tree's own revconfig does not see the revision's world.
+    def test_tree_output_unchanged_by_revision(self):
         path, stats = init.generate(self.root, "osrs243", "/caches/cache.osrs243")
         rc = read(os.path.dirname(path), "pack_revconfig_osrs243.ini")
         self.assertNotIn("osrs1", rc)

@@ -519,12 +519,18 @@ ToriRSServer_Ids(void);
 int
 ToriRSServer_IdsResolve(void);
 
+/** The engine feature an engine name belongs to (`bank`, `worldmap`,
+ *  `dialogues`, ...; `core` for the names every world must have). A world
+ *  states a feature absent with `feature:<name> = -` in its engine_ids. */
+const char*
+ToriRSServer_IdsFeature(const char* engine_name);
+
 /**
  * A feature's entry point asking for an id it cannot work without: returns
  * when `id` resolved; otherwise says which feature, which engine name and
- * whether the world stated it absent, and aborts. Where a world may lack a
- * feature (a revision's world states it in engine_ids), this is what keeps
- * content that asks for it anyway from becoming a silent no-op.
+ * whether the world stated the feature absent, and aborts. This is what keeps
+ * content that asks for a feature the world does not have from becoming a
+ * silent no-op.
  */
 void
 ToriRSServer_IdsRequire(

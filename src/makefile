@@ -10827,35 +10827,43 @@ torirsserver-servcache:
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
 # (docs/PACK_REVCONFIG.md, "A second revision: OS1"). In order: the cache's
-# unpack into <content>/assets/$(WORLD) (tools/content_assets.py: unchanged when
-# it is already there, refused when it was edited), the world's scripts compiled
-# against the unpack's names (<content>/ported/$(WORLD)/scripts ->
-# scripts/build), its committed pack revconfig regenerated in place (a file
-# whose bytes are already these is left alone), then `torirspack build` with
-# the cache as the base, and the stamp check. Boot it with
-#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content>/assets/$(WORLD)
+# unpack into the shared asset folders (tools/content_assets.py: a group whose
+# bytes are already in <content>/<kind>/ is named there, a new one is written
+# to <content>/<kind>/$(WORLD)/; the revision's pack files, records and keys go
+# to pack/$(WORLD)/ and configs/$(WORLD)/; unchanged when already there,
+# refused when edited), its pack revconfig regenerated in place, the build
+# layout cachepack reads (tools/pack_view.py: links, in WORLD_VIEW), the
+# scripts pack/$(WORLD)/scripts.sources lists compiled against the
+# revision's names, then `torirspack build` with the cache as the base and the
+# stamp check. Boot it with
+#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_VIEW)
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
 WORLD_CACHE ?= $(REPO_ROOT)/cache.$(WORLD)
-WORLD_ASSETS = $(TORIRSSERVER_CONTENT_DIR)/assets/$(WORLD)
-WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/ported/$(WORLD)
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
+WORLD_VIEW ?= $(WORLD_SERVCACHE_OUT)/view
+WORLD_SOURCES = $(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/scripts.sources
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@$(MAKE) --no-print-directory torirspack
 	cd $(REPO_ROOT) && python3 tools/content_assets.py --rev $(WORLD) --cache $(WORLD_CACHE) \
 		--content $(TORIRSSERVER_CONTENT_DIR) --cachepack $(CACHEPACK_BIN)
-	@mkdir -p $(WORLD_DIR)/scripts/build
-	./$(SSC_BIN) --src $(WORLD_DIR)/scripts --out $(WORLD_DIR)/scripts/build \
-		--pack $(WORLD_ASSETS)/pack --pack $(WORLD_ASSETS)/configs --pack $(WORLD_DIR)/names \
-		--content-root $(WORLD_ASSETS) --component-root $(WORLD_ASSETS)
 	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
-		--name $(WORLD) --assets assets/$(WORLD) --world ported/$(WORLD) --force
+		--name $(WORLD) --force
+	cd $(REPO_ROOT) && python3 tools/pack_view.py --content $(TORIRSSERVER_CONTENT_DIR) \
+		--rev $(WORLD) --out $(WORLD_VIEW)
+	@if [ -f $(WORLD_SOURCES) ]; then \
+		mkdir -p $(WORLD_VIEW)/scripts.build && \
+		./$(SSC_BIN) --sources $(WORLD_SOURCES) --out $(WORLD_VIEW)/scripts.build \
+			--pack $(WORLD_VIEW)/pack/$(WORLD) --pack $(WORLD_VIEW)/configs/$(WORLD) \
+			--pack $(WORLD_VIEW)/names --content-root $(WORLD_VIEW) \
+			--component-root $(WORLD_VIEW) || exit 1; \
+	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
+		$(WORLD_VIEW)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
 		--state $(WORLD_SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \

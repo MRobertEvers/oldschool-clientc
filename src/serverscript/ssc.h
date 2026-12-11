@@ -303,6 +303,12 @@ struct SSC_Symbols
     int read_exempt_capacity;
 };
 
+/** Does `path` (a directory) hold `.revision`? A revision's own folder
+ *  (`server/scripts/osrs1/`) is compiled only when its pack lists its files
+ *  (`--sources`); no walk of the tree around it enters it. */
+int
+ssc_revision_dir(const char* path);
+
 void
 SSC_SymbolsInit(struct SSC_Symbols* symbols);
 void

@@ -357,8 +357,17 @@ ToriRSSpawnText_Walk(
         if( names[i][0] != '.' )
         {
             snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
+            char marker[sizeof(path) + 16];
+            struct stat st;
+
+            /* A revision's own folder holds that revision's spawns, named by
+             * its pack; a walk of the tree does not enter it. */
+            snprintf(marker, sizeof(marker), "%s/.revision", path);
             if( path_is_dir(path) )
-                ToriRSSpawnText_Walk(path, file, user);
+            {
+                if( stat(marker, &st) != 0 )
+                    ToriRSSpawnText_Walk(path, file, user);
+            }
             else if( has_suffix(names[i], ".spawn") )
                 file(user, path);
         }

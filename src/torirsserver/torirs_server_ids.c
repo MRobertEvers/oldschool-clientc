@@ -14,6 +14,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static struct ToriRSServerIds g_ids;
 
@@ -300,6 +301,93 @@ ToriRSServer_IdsSymbols(int* out_count)
     return k_refs;
 }
 
+/*
+ * The engine feature an engine name belongs to. A world states a whole feature
+ * absent (`feature:<name> = -` in its engine_ids file) and every name of it
+ * then resolves to -1 with no error; a name of a feature the world does not
+ * state absent must resolve, or the boot reports it (and `torirsserver
+ * --check-world`, which the world's build runs, fails). `core` cannot be
+ * stated absent: the login burst, walking and the containers need it.
+ *
+ * First match wins; the needle is a prefix (`^...`) or a substring.
+ */
+static const struct
+{
+    const char* needle;
+    const char* feature;
+} k_features[] = {
+    { "^bank", "bank" },
+    { "_bank_", "bank" },
+    { "sailing", "sailing" },
+    { "hpbar_hud", "hpbar_hud" },
+    { "helper", "helpers" },
+    { "^varp394_slayer_count", "helpers" },
+    { "^worldmap", "worldmap" },
+    { "worldmap", "worldmap" },
+    { "^orbs", "worldmap" },
+    { "^toplevel_osrs_stretch:floater", "worldmap" },
+    { "^floater_blankmodal", "worldmap" },
+    { "^welcome_screen", "welcome_screen" },
+    { "^toplevel_display", "welcome_screen" },
+    { "^toplevel_osm", "mobile" },
+    { "^equipment", "equipment_stats" },
+    { "^wornitems:equipment", "equipment_stats" },
+    { "^worn_slots", "worn_slots" },
+    { "^chat_left", "dialogues" },
+    { "^chat_right", "dialogues" },
+    { "^chatmenu", "dialogues" },
+    { "^messagebox", "dialogues" },
+    { "^skillmulti", "dialogues" },
+    { "^objectbox", "dialogues" },
+    { "^graphicbox", "dialogues" },
+    { "^chatbox:chatmodal", "dialogues" },
+    { "chatmodal_unclamp", "dialogues" },
+    { "^toplevel_osrs_stretch:mainmodal", "modals" },
+    { "^toplevel_osrs_stretch:sidemodal", "modals" },
+    { "^healthbar_", "healthbars" },
+    { "ironman", "ironman" },
+    { "_iron_", "ironman" },
+    { "stamina", "stamina" },
+    { "^graceful", "graceful" },
+    { "ring_of_endurance", "ring_of_endurance" },
+    { "multiway_indicator", "multiway_indicator" },
+    { "hitsplat_threshold", "hitsplat_threshold" },
+    { "^collection_", "collection_log" },
+    { "^prayerbook", "prayer_book" },
+    { "^music:", "music_panel" },
+};
+
+const char*
+ToriRSServer_IdsFeature(const char* engine_name)
+{
+    const char* name;
+
+    assert(engine_name);
+    name = engine_name[0] == '^' ? engine_name + 1 : engine_name;
+    for( size_t i = 0; i < sizeof(k_features) / sizeof(k_features[0]); i++ )
+    {
+        const char* needle = k_features[i].needle;
+
+        if( needle[0] == '^' ? strncmp(name, needle + 1, strlen(needle + 1)) == 0
+                             : strstr(name, needle) != NULL )
+            return k_features[i].feature;
+    }
+    return "core";
+}
+
+/* Does the world state this name's feature absent? */
+static int
+ids_feature_absent(const char* engine_name)
+{
+    char key[96];
+    const char* feature = ToriRSServer_IdsFeature(engine_name);
+
+    if( strcmp(feature, "core") == 0 )
+        return 0;
+    snprintf(key, sizeof(key), "feature:%s", feature);
+    return ToriRSServer_ContentEngineAbsent(key);
+}
+
 int
 ToriRSServer_IdsResolve(void)
 {
@@ -314,22 +402,45 @@ ToriRSServer_IdsResolve(void)
         { "lootdrop_duration", &g_ids.lootdrop_duration },
         { "ring_of_endurance_passive_charges", &g_ids.ring_of_endurance_passive_charges },
     };
+    struct ToriRSServerSymbolRef present[sizeof(k_refs) / sizeof(k_refs[0])];
+    int present_count = 0;
     int failed;
     int absent = 0;
 
-    failed = ToriRSServer_ContentResolve("ids", k_refs, (int)(sizeof(k_refs) / sizeof(k_refs[0])));
-
+    /* A feature the world states absent: its names are -1, and not looked up. */
     for( size_t i = 0; i < sizeof(k_refs) / sizeof(k_refs[0]); i++ )
     {
-        if( ToriRSServer_ContentEngineAbsent(k_refs[i].name) )
+        if( ids_feature_absent(k_refs[i].name) )
+        {
+            *k_refs[i].out = -1;
             absent++;
+            continue;
+        }
+        present[present_count++] = k_refs[i];
+    }
+    failed = ToriRSServer_ContentResolve("ids", present, present_count);
+    for( int i = 0; failed && i < present_count; i++ )
+    {
+        if( *present[i].out < 0 )
+        {
+            const char* feature = ToriRSServer_IdsFeature(present[i].name);
+
+            fprintf(stderr,
+                    "torirsserver: engine name `%s` (feature `%s`) is not in this world%s%s%s\n",
+                    present[i].name, feature,
+                    strcmp(feature, "core") == 0 ? " -- a core name; alias it in engine_ids"
+                                                 : "; alias it in engine_ids, or state "
+                                                   "`feature:",
+                    strcmp(feature, "core") == 0 ? "" : feature,
+                    strcmp(feature, "core") == 0 ? "" : " = -` if the world has no such feature");
+        }
     }
     for( size_t i = 0; i < sizeof(k_constants) / sizeof(k_constants[0]); i++ )
     {
         char caret[128];
 
         snprintf(caret, sizeof(caret), "^%s", k_constants[i].name);
-        if( ToriRSServer_ContentEngineAbsent(caret) )
+        if( ids_feature_absent(caret) )
         {
             *k_constants[i].out = -1;
             absent++;
@@ -340,17 +451,23 @@ ToriRSServer_IdsResolve(void)
          * button lit. ToriRSServer_ContentConstantInt does the reporting. */
         *k_constants[i].out = ToriRSServer_ContentConstantInt(k_constants[i].name, -1);
         if( *k_constants[i].out < 0 )
+        {
+            fprintf(stderr, "torirsserver: engine constant `^%s` (feature `%s`) is not in this "
+                            "world\n",
+                    k_constants[i].name, ToriRSServer_IdsFeature(caret));
             failed++;
+        }
     }
 
     if( failed )
         fprintf(stderr,
-                "torirsserver: %d id(s) did not resolve — the content tree and the packs "
-                "disagree\n",
+                "torirsserver: %d engine name(s) did not resolve — the content tree and the "
+                "packs disagree\n",
                 failed);
     if( absent )
-        printf("torirsserver: %d engine id(s) this world states it does not have (its "
-               "engine_ids `<name> = -` lines); a feature that needs one refuses when used\n",
+        printf("torirsserver: %d engine name(s) belong to features this world states it does "
+               "not have (its engine_ids `feature:<name> = -` lines); a feature that needs one "
+               "refuses when used\n",
                absent);
     return failed;
 }
@@ -371,8 +488,8 @@ ToriRSServer_IdsRequire(
             "torirsserver: %s needs `%s`, and this world has %s -- content asked for a "
             "feature the world does not have\n",
             feature, engine_name,
-            ToriRSServer_ContentEngineAbsent(engine_name) ? "none (its engine_ids states it "
-                                                            "absent)"
-                                                          : "no such record");
+            ids_feature_absent(engine_name) ? "none (its engine_ids states the feature "
+                                              "absent)"
+                                            : "no such record");
     abort();
 }

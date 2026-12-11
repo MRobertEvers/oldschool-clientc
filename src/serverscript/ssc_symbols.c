@@ -1129,7 +1129,7 @@ SSC_SymbolsLoadConstantDir(
 
         if( is_dir )
         {
-            int count = SSC_SymbolsLoadConstantDir(symbols, path);
+            int count = ssc_revision_dir(path) ? 0 : SSC_SymbolsLoadConstantDir(symbols, path);
 
             if( count > 0 )
                 loaded += count;

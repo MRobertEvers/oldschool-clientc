@@ -181,13 +181,12 @@ def server_cache_dir() -> str:
 
 def revision_world() -> bool:
     """A revision's own world (docs/PACK_REVCONFIG.md, "A second revision:
-    OS1"): its cache unpacked into <content>/assets/<world> and its server
-    files in <content>/ported/<world>. Its pair is `make
-    torirsserver-servcache-world WORLD=<world>`'s, and the server reads the
-    unpack as its content root; nothing of the tree's own server content
-    ships with it."""
-    return (CONTENT / "assets" / WORLD).is_dir() and \
-        (CONTENT / "ported" / WORLD / "lane.ini").is_file()
+    OS1"): its cache unpacked into the shared asset folders, its own files in
+    <content>/pack/<world>/ with a hand-written world.ini. Its pair is `make
+    torirsserver-servcache-world WORLD=<world>`'s, and the server reads that
+    target's build layout (build/servcache/<world>/view) as its content root;
+    nothing of the tree's own server content ships with it."""
+    return (CONTENT / "pack" / WORLD / "world.ini").is_file()
 
 
 def world_servcache_out() -> Path:
@@ -210,19 +209,34 @@ def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
     log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB")
 
 
+# What a revision world's server opens from its build layout. The asset
+# folders are not among them: their bytes are in the client cache.
+WORLD_VIEW_PARTS = ("meta.ini", "pack", "configs", "names", "fields", "scripts.build")
+
+
 def stage_world_content(stage: Path) -> None:
-    """What the revision world's server opens and its server cache's input
-    manifest names, at the same paths under content/osrs-content: the unpack,
-    the world's files, its pack revconfig and the field registers. The
-    manifest spells the files outside the unpack through `..` (its `root`
-    line), so the staged copy is fresh wherever it is unpacked."""
-    out = stage / "content" / "osrs-content"
+    """The make target's build layout (links into the tree), resolved, as
+    content/<world>: the files the world's pack names and its server opens."""
+    view = world_servcache_out() / "view"
+    out = stage / "content" / WORLD
     total = 0
-    for rel in (f"assets/{WORLD}", f"ported/{WORLD}", f"pack/{WORLD}", "fields"):
-        src = CONTENT / rel
+    for part in WORLD_VIEW_PARTS:
+        src = view / part
+        if src.is_file():
+            out.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, out / part)
+            total += (out / part).stat().st_size
+            continue
         if not src.is_dir():
-            die(f"content dir missing: {src}")
-        total += copy_tree(src, out / rel)
+            continue
+        for root, dirs, files in os.walk(src, followlinks=True):
+            for f in files:
+                rel = Path(root).relative_to(view) / f
+                (out / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(Path(root) / f, out / rel)
+                total += (out / rel).stat().st_size
+    if total == 0:
+        die(f"--server-cache: {view} is empty; run make torirsserver-servcache-world")
     log(f"content ({WORLD} world): {total / 1e6:.0f} MB")
 
 
@@ -1185,8 +1199,8 @@ def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: st
     if deploy_cmd:
         # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
         gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
-    # A revision world's server reads its unpack as the content root.
-    content_dir = (f"content/osrs-content/assets/{WORLD}" if server_cache and revision_world()
+    # A revision world's server reads its build layout, staged as content/<world>.
+    content_dir = (f"content/{WORLD}" if server_cache and revision_world()
                    else "content/osrs-content")
     text = TORIRSD_INI.format(
         world=WORLD, exe=EXE, game_port=game_port, web_port=web_port, content_dir=content_dir,
