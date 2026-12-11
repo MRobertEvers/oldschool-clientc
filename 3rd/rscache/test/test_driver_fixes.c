@@ -473,6 +473,7 @@ test_d3_writer_ranges(void)
             if( RSCache_BufferUnfit(&probe) == fits )
                 printf("   %s(%lld): unfit %d\n", writers[i].name, v, RSCache_BufferUnfit(&probe));
             RSCACHE_CHECK(RSCache_BufferUnfit(&probe) != fits);
+            RSCache_BufferRelease(&probe);
         }
     }
 }

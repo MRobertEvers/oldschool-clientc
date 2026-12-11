@@ -67,7 +67,9 @@ texture_v2_encode(
     struct RSCache_Buffer buffer;
     RSCache_BufferInitProbe(&buffer);
     texture_v2_put(&buffer, texture);
-    if( RSCache_BufferUnfit(&buffer) )
+    bool unfit = RSCache_BufferUnfit(&buffer);
+    RSCache_BufferRelease(&buffer);
+    if( unfit )
         return 0;
 
     RSCache_BufferInit(&buffer, out, out_capacity);

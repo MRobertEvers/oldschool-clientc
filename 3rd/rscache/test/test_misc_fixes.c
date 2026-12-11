@@ -255,11 +255,13 @@ test_c1_if1_grid(void)
         RSCACHE_CHECK_EQ(c->baseHeight, 24);
         RSCACHE_CHECK(c->objTypes != NULL);
         RSCache_Dat2ComponentFree(c);
+        RSCACHE_FREE(c);
     }
     n = if1_inventory(rec, sizeof(rec), 256, 256); /* 65536: the cap */
     c = RSCache_Dat2ComponentNewDecode(rec, n, 0x10000, rev);
     RSCACHE_CHECK(c != NULL);
     RSCache_Dat2ComponentFree(c);
+    RSCACHE_FREE(c);
     n = if1_inventory(rec, sizeof(rec), 257, 256);
     RSCACHE_CHECK(RSCache_Dat2ComponentNewDecode(rec, n, 0x10000, rev) == NULL);
     n = if1_inventory(rec, sizeof(rec), 65535, 65535);

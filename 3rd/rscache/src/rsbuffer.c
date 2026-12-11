@@ -34,16 +34,7 @@ RSCache_BufferInitAlloc(
         initial_capacity = RSCACHE_BUFFER_DEFAULT_CAPACITY;
 
     buffer->data = RSCACHE_MALLOC(initial_capacity);
-    if( !buffer->data )
-    {
-        buffer->size = 0;
-        buffer->position = 0;
-        buffer->owns_data = false;
-        buffer->short_read = false;
-        buffer->probe = false;
-        buffer->unfit = false;
-        return false;
-    }
+    assert(buffer->data);
 
     buffer->size = initial_capacity;
     buffer->position = 0;
@@ -130,8 +121,7 @@ RSCache_BufferEnsure(
     }
 
     uint8_t* data = RSCACHE_REALLOC(buffer->data, capacity);
-    if( !data )
-        return false;
+    assert(data);
 
     buffer->data = data;
     buffer->size = capacity;

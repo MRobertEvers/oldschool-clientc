@@ -450,10 +450,8 @@ map_terrain_fits(const struct RSCache_MapTerrain* map_terrain)
             return false;
         if( tile->settings > 32 )
             return false;
-        if( map_terrain->trailing_size < 0 )
-            return false;
     }
-    return true;
+    return map_terrain->trailing_size >= 0;
 }
 
 uint32_t
@@ -475,7 +473,9 @@ RSCache_MapTerrainEncode(
      * underlay past the layout's largest code) refuses the square. */
     RSCache_BufferInitProbe(&buffer);
     map_terrain_form_for_flags(flags)->encode(map_terrain, &buffer);
-    if( RSCache_BufferUnfit(&buffer) )
+    bool unfit = RSCache_BufferUnfit(&buffer);
+    RSCache_BufferRelease(&buffer);
+    if( unfit )
         return 0;
 
     RSCache_BufferInit(&buffer, out, out_capacity);
