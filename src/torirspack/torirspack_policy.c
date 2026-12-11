@@ -415,6 +415,8 @@ read_sources(
             else
                 snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
         }
+        else if( strcmp(value->key, "edits") == 0 )
+            ; /* cachepack's (cp_rev_open): the tree's edits files, by name */
         else if( strcmp(value->key, "client") == 0 )
         {
             if( strcmp(value->value, "pure") == 0 )
@@ -473,7 +475,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "lanes, scripts, spawns, registers, server_keys, keys, ids, "
-                                     "client",
+                                     "client, edits",
                                      value->key);
     }
     if( !configs )

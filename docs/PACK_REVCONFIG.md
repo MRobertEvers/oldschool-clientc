@@ -543,6 +543,16 @@ Three pieces, each checkable on its own (2026-12-11):
   edits file, which keeps its precedence, so the server's view does not move.
   A block `treeedits.` declares keeps the export's provenance (its
   `origin_rank` is 0), so routing and the client-id lists read it as before.
+  **`[sources] edits` names each such file: the tree's own values for the
+  cache's records, merged directly above the export.** Under a pack revconfig
+  only a named file merges that way, and a walked `treeedits.` file the layout
+  does not name is refused; a build with no layout (`cachepack pack --src`,
+  today's server pack) knows them by name. They cannot be an ordinary
+  overlay: a record only the tree has is a whole export-shaped block (every
+  key, `hitpoints=default` included), which collides at equal rank with the
+  `*.generated.*` overlays that state its server fields, and merging the
+  overlays in rank order instead of walk order changes 16 npc record groups
+  of today's server pack (measured).
   A component reference the cache spells with a name the tree renamed
   (`combat_interface:0`, child 6, which the tree calls `style_slot_0`) is
   written the tree's way in the export, so the tree's encoder reads the
@@ -553,10 +563,13 @@ Three pieces, each checkable on its own (2026-12-11):
   an asset group that client holds differently from the cache, and whose tree
   file differs from the cache's unpack, gets the cache's version beside the
   tree's in the pool, `<kind>/<rev>/<name>`, listed in
-  `pack/<rev>_pure_assets.txt`; a pure layout names that copy, a tree-client
-  layout the tree's file, and the tree's edit is an `asset` lane candidate. A
-  source file that differs but packs the same (a decompiled clientscript) is
-  left alone. A redirect stays while the tree's file still differs.
+  `pack/<rev>/pure_assets.txt`; `pack_revconfig_init.py --pure-assets <that
+  file>` (read only when named) makes the pure layout's pack files name the
+  copy, a tree-client layout names the tree's file, and the tree's edit is an
+  `asset` lane candidate. A source file that differs but packs the same (a
+  decompiled clientscript) is left alone. A redirect stays while the tree's
+  file still differs. The pure revconfig's `[pure]` section names both
+  `pure_assets.txt` and `lane_candidates.txt`; no packer reads either.
 - **The gate**, `tools/pack_client_records_compare.py <built client> <jagex
   cache>`: presence of every index, group and file both ways, and every config
   record decoded by cachepack and compared by id (`unpack --compare`), so
@@ -564,7 +577,9 @@ Three pieces, each checkable on its own (2026-12-11):
   `--assets` adds every other index on decompressed bytes, a sprite as the
   pixels it draws (its encoding is the sprite codec's gate).
 
-Measured on the osrs243 tree (OSRS-Content 43446ccae, 2026-12-11):
+Measured on the osrs243 tree (OSRS-Content 43446ccae, 2026-12-11; the same
+on 84c06c28a, after the var rename, with clientscript 6716 a 17th asset
+group):
 
 | | before (tree client) | after the split (pure client) |
 | --- | --- | --- |

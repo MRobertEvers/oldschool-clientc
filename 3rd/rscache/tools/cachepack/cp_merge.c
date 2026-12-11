@@ -473,6 +473,44 @@ drop_lower_column(
     rec->count = w;
 }
 
+/* The edits files a pack revconfig names (`[sources] edits`), or `set` 0 for
+ * a build with no layout. Compared as written by the walk. */
+static struct
+{
+    int set;
+    int count;
+    char paths[CP_MERGE_EDITS_MAX][1024];
+} g_edits;
+
+void
+cp_merge_edits_set(
+    const char* const* paths,
+    int count)
+{
+    assert(count <= CP_MERGE_EDITS_MAX);
+    memset(&g_edits, 0, sizeof(g_edits));
+    if( count < 0 )
+        return;
+    g_edits.set = 1;
+    for( int i = 0; i < count; i++ )
+    {
+        assert(strlen(paths[i]) < sizeof(g_edits.paths[0]));
+        snprintf(g_edits.paths[g_edits.count++], sizeof(g_edits.paths[0]), "%s", paths[i]);
+    }
+}
+
+int
+cp_merge_edits_named(const char* path)
+{
+    assert(path);
+    for( int i = 0; i < g_edits.count; i++ )
+    {
+        if( strcmp(g_edits.paths[i], path) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 int
 cp_merge_rank_for(int index, const char* path)
 {
@@ -486,8 +524,13 @@ cp_merge_rank_for(int index, const char* path)
     /* `configs/treeedits.<type>`: what the tree states differently from the
      * cache's export, moved out of `configs/all.<type>` (tools/pack_pure_split.py)
      * so that file is the pure unpack. It merges directly above the export and
-     * below every other layer, where those lines were. */
-    if( strncmp(base, CP_MERGE_TREEEDITS_PREFIX, strlen(CP_MERGE_TREEEDITS_PREFIX)) == 0 )
+     * below every other layer, where those lines were. Under a pack revconfig
+     * only a file its `[sources] edits` names is one (cp_rev_open refuses a
+     * walked one it does not name); a build with no layout (`pack --src`)
+     * knows it by its name. */
+    if( g_edits.set ? cp_merge_edits_named(path)
+                    : strncmp(base, CP_MERGE_TREEEDITS_PREFIX,
+                              strlen(CP_MERGE_TREEEDITS_PREFIX)) == 0 )
         return CP_MERGE_RANK_TREEEDITS;
     /* A lane's own configs (`ported/<lane>/configs`, walked only for an included
      * lane) define its records, and the authored layer may still overlay them. */

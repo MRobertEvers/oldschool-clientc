@@ -171,6 +171,18 @@ cp_merge_rank_for(int index, const char* path);
  * and the `*.generated.*` tables; 3 what a person wrote.
  */
 #define CP_MERGE_TREEEDITS_PREFIX "treeedits."
+#define CP_MERGE_EDITS_MAX 64
+
+/** The edits files of a pack revconfig's `[sources] edits`, as the walk spells
+ *  their paths; `count` -1 forgets them (a build with no layout). */
+void
+cp_merge_edits_set(
+    const char* const* paths,
+    int count);
+
+/** 1 when `path` is one of them. */
+int
+cp_merge_edits_named(const char* path);
 enum
 {
     CP_MERGE_RANK_TREEEDITS = 1,
