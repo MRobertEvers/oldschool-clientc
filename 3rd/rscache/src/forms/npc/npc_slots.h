@@ -13,10 +13,10 @@
  *
  * A member is typed by the RECORD its form decodes, so a public entry point
  * can never hand a form the wrong struct. Every revision states every member
- * (src/revisions/slots/slots_npc.h), including for records it does not have:
- * a dat1 profile handed to the dat2 npc entry points always decoded the RS2
- * layout (npc_rs2_v1), so that is stated rather than left NULL. A profile without a revision
- * table is refused (RSCache_ProfileRev asserts).
+ * (src/revisions/slots/slots_npc.h); a member is NULL for a record the
+ * revision does not have, and the entry points assert on it (a dat1 revision
+ * has no dat2 npc records: N8). A profile without a revision table is refused
+ * (RSCache_ProfileRev asserts).
  */
 
 #include "npc_forms.h"
@@ -24,7 +24,7 @@
 struct RSCache_NpcSlots
 {
     /** dat2 npc records: `struct RSCache_Dat2ConfigNpc`
-     *  (npc_osrs_v1..v9, npc_rs2_v1..v2). */
+     *  (npc_osrs_v1..v9, npc_rs2_v1..v2). NULL on dat1 revisions. */
     const struct RSCache_OpForm* npc;
     /** Entries of a dat1 "npc.dat": `struct RSCache_Dat1ConfigNpc`
      *  (npc_jag_v1). NULL on dat2 revisions: no dat2 entry point reads it, and

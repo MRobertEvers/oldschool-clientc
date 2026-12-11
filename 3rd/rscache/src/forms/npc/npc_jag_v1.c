@@ -14,9 +14,11 @@
  *
  * The record has no presence bits: every row is NO_FIELD and each `put`
  * writes its opcode when the value differs from the type's default, which is
- * what the encoder always did (so an op slot that read "hidden", stored as
- * NULL, is not written back). An unknown code stops the entry silently; the
- * public decoder asserts on it (dat1_config_npc.c).
+ * what the encoder always did. An op slot that read "hidden" is NULL in `op`
+ * with its spelling in `op_hidden`, and written back from there (it used to
+ * be lost, so such a record re-encoded short). An unknown code stops the
+ * entry; the public decoder returns NULL for it (dat1_config_npc.c; N6: it
+ * asserted). The encode_check refuses a value the layout has no bytes for.
  */
 
 #include "npc_forms.h"
@@ -77,8 +79,8 @@ npc_jag_alloc_ints(int count)
     return values;
 }
 
-/* A u8-counted u16 list into a fresh array (1 models, 60 heads). Neither ever
- * freed a list an earlier opcode allocated (a repeat leaks, as before). */
+/* A u8-counted u16 list into a fresh array (1 models, 60 heads), replacing a
+ * list an earlier opcode allocated (N4: a repeat leaked). */
 static void
 npc_jag_read_ids(
     struct RSCache_Buffer* buffer,
@@ -86,6 +88,7 @@ npc_jag_read_ids(
     int* count)
 {
     int n = g1(buffer);
+    RSCACHE_FREE(*ids);
     *ids = npc_jag_alloc_ints(n);
     *count = n;
     for( int i = 0; i < n; i++ )
@@ -384,8 +387,10 @@ npc_jag_walk_turns_put(
     p2_12(buffer, npc->walkanim_l);
 }
 
-/* Opcodes 30..39: a newline-terminated op. 35..39 are read and dropped; an op
- * spelled "hidden" (any case, exactly six letters) clears its slot. */
+/* Opcodes 30..39: a newline-terminated op. 35..39 are read and dropped (the
+ * reference's op array has five slots, so no real entry carries them); an op
+ * spelled "hidden" (any case, exactly six letters) clears its slot and keeps
+ * the spelling in `op_hidden`. */
 static bool
 npc_jag_op_get(
     void* record,
@@ -421,22 +426,21 @@ npc_jag_op_get(
             is_hidden = 0;
         }
 
+        RSCACHE_FREE(npc->op[op_idx]);
+        RSCACHE_FREE(npc->op_hidden[op_idx]);
+        npc->op[op_idx] = NULL;
+        npc->op_hidden[op_idx] = NULL;
         if( is_hidden )
-        {
-            RSCACHE_FREE(action);
-            RSCACHE_FREE(npc->op[op_idx]);
-            npc->op[op_idx] = NULL;
-        }
+            npc->op_hidden[op_idx] = action;
         else
-        {
-            RSCACHE_FREE(npc->op[op_idx]);
             npc->op[op_idx] = action;
-        }
     }
     else
     {
         RSCACHE_FREE(npc->op[op_idx]);
+        RSCACHE_FREE(npc->op_hidden[op_idx]);
         npc->op[op_idx] = NULL;
+        npc->op_hidden[op_idx] = NULL;
     }
     return true;
 }
@@ -450,13 +454,14 @@ npc_jag_op_put(
     int i = row->code - 30;
     assert(i >= 0);
     assert(i < 5);
-    if( !NPCJ_C(record)->op[i] )
+    const char* text = NPCJ_C(record)->op[i] ? NPCJ_C(record)->op[i] : NPCJ_C(record)->op_hidden[i];
+    if( !text )
         return;
     p1(buffer, row->code);
-    pstrnl(buffer, NPCJ_C(record)->op[i]);
+    pstrnl(buffer, text);
 }
 
-/* Opcode 40: recolour pairs (never freed a previous list). */
+/* Opcode 40: recolour pairs, replacing a previous list (N4: it leaked). */
 static bool
 npc_jag_recol_get(
     void* record,
@@ -466,6 +471,8 @@ npc_jag_recol_get(
     struct RSCache_Dat1ConfigNpc* npc = NPCJ(record);
     (void)state;
     int count = g1(buffer);
+    RSCACHE_FREE(npc->recol_s);
+    RSCACHE_FREE(npc->recol_d);
     npc->recol_s = npc_jag_alloc_ints(count);
     npc->recol_d = npc_jag_alloc_ints(count);
     npc->recol_count = count;
@@ -495,6 +502,52 @@ npc_jag_recol_put(
         p2_12(buffer, npc->recol_s[i]);
         p2_12(buffer, npc->recol_d[i]);
     }
+}
+
+static bool
+npc_jag_in(
+    int value,
+    int lo,
+    int hi)
+{
+    return value >= lo && value <= hi;
+}
+
+static bool
+npc_jag_u16s_fit(
+    const int* ids,
+    int count)
+{
+    if( count <= 0 )
+        return true;
+    if( count > 255 || !ids )
+        return false;
+    for( int i = 0; i < count; i++ )
+    {
+        if( !npc_jag_in(ids[i], 0, 0xFFFF) )
+            return false;
+    }
+    return true;
+}
+
+/* What the layout cannot carry: a count past a byte, an id outside a u16, a
+ * signed byte out of range. The writers would assert or truncate. */
+static bool
+npc_jag_encode_check(const void* record)
+{
+    const struct RSCache_Dat1ConfigNpc* npc = NPCJ_C(record);
+    if( !npc_jag_u16s_fit(npc->models, npc->models_count) )
+        return false;
+    if( !npc_jag_u16s_fit(npc->heads, npc->heads_count) )
+        return false;
+    if( npc->recol_count > 0 &&
+        (!npc_jag_u16s_fit(npc->recol_s, npc->recol_count) ||
+         !npc_jag_u16s_fit(npc->recol_d, npc->recol_count)) )
+        return false;
+    if( !npc_jag_in(npc->size, -128, 127) || !npc_jag_in(npc->ambient, -128, 127) ||
+        !npc_jag_in(npc->contrast / 5, -128, 127) )
+        return false;
+    return true;
 }
 
 // clang-format off
@@ -543,5 +596,5 @@ const struct RSCache_OpForm npc_jag_v1 = {
     .record_init = npc_jag_init,
     .unknown = NULL,
     .finish = NULL,
-    .encode_check = NULL,
+    .encode_check = npc_jag_encode_check,
 };

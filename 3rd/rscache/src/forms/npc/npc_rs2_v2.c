@@ -12,18 +12,18 @@
  *
  * Model ids (0x01, 0x3C) are varuints with a ushortsmart count; 0x6A / 0x76
  * are `[u32, u8-counted u16 list, u32]` and `[u32, u16, u8-counted u16 list,
- * u32]`, structurally unlike the 643 opcodes 106/118 that share their numbers.
- * Only the fields the record models are stored; the rest are consumed at the
- * right width and dropped. Decode rows are spelled in hex, as rsmv numbers them.
+ * u32]`, structurally unlike the 643 opcodes 106/118 that share their numbers:
+ * the list lands in `configs`, the words around it in `morph_b669_*`. Opcodes
+ * the record has no member for are kept whole in `raw_ops`. Rows are spelled in
+ * hex, as rsmv numbers them, and listed in opcode order, which is the encode
+ * order.
  *
- * ENCODE: the old encoder had no build-669 shape. Handed this profile it wrote
- * the OldSchool-before-210 stream (its flags word carried no other bit): u16
- * model lists as opcode 1 / 60, the 643 opcodes 106/118, OldSchool 114/115/
- * 122/123, height as 124, and so on -- bytes this layout does not read back
- * (0x7B, the old 123 "low priority ops" flag, is this layout's height). That is
- * reproduced exactly by the PUT rows below, which are npc_osrs_v1's put list,
- * and reported rather than fixed: a build-669 encoder is new work, not a
- * migration. Every decode row is decode-only.
+ * ENCODE: this layout's own stream, so decode -> encode -> decode gives back
+ * every value decode produced (test/test_npc_fixes.c; no build-669 cache is in
+ * this tree, so that round trip is the only proof). The old encoder had no
+ * build-669 shape: handed this profile it wrote the OldSchool-before-210
+ * stream -- u16 model lists, the 643 opcodes 106/118, height as 124 -- bytes
+ * this layout does not read back (N3).
  */
 
 #include "npc_forms.h"
@@ -168,20 +168,6 @@ npc_b669_op_get(
     return true;
 }
 
-/* 0x96..0x9A: members-only ops; the reference reads and discards them. */
-static bool
-npc_b669_members_op_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    char* discarded = gjstr(buffer);
-    RSCACHE_FREE(discarded);
-    return true;
-}
-
 static bool
 npc_b669_recolor_get(
     void* record,
@@ -204,21 +190,6 @@ npc_b669_retexture_get(
     (void)state;
     npc_b669_read_pairs(
         buffer, &npc->retexture_to_find, &npc->retexture_to_replace, &npc->retexture_count);
-    return true;
-}
-
-/* 0x2A: recolour palette, a counted byte list; consumed. */
-static bool
-npc_b669_palette_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    int length = npc_b669_count(buffer);
-    for( int i = 0; i < length; i++ )
-        g1(buffer);
     return true;
 }
 
@@ -245,10 +216,10 @@ npc_b669_head_icon_get(
 }
 
 /*
- * The morph blocks. The id list lands in `configs`; the surrounding words are
- * consumed. They are not varbit/varp ids in this shape, and parking them in
- * `varbit_id` / `varp_index` would be inventing a mapping this decoder cannot
- * support.
+ * The morph blocks. The id list lands in `configs`; the surrounding words in
+ * `morph_b669_*`. They are not varbit/varp ids in this shape, and parking them
+ * in `varbit_id` / `varp_index` would be inventing a mapping this decoder
+ * cannot support. (They used to be read and dropped: N3.)
  */
 static void
 npc_b669_read_morphs(
@@ -256,9 +227,9 @@ npc_b669_read_morphs(
     struct RSCache_Dat2ConfigNpc* npc,
     bool has_extra_short)
 {
-    g4_1234(buffer);
-    if( has_extra_short )
-        g2_12(buffer);
+    npc->morph_b669_lead = g4_1234(buffer);
+    npc->morph_b669_has_extra = has_extra_short;
+    npc->morph_b669_extra = has_extra_short ? g2_12(buffer) : 0;
 
     int length = g1(buffer);
     RSCACHE_FREE(npc->configs);
@@ -275,7 +246,7 @@ npc_b669_read_morphs(
         npc->configs[i] = id == 0xFFFF ? -1 : id;
     }
 
-    g4_1234(buffer);
+    npc->morph_b669_trail = g4_1234(buffer);
 }
 
 static bool
@@ -300,109 +271,112 @@ npc_b669_morphs_long_get(
     return true;
 }
 
-/* ---- consumed at the right width, nothing in the record to hold them ------ */
+/* ---- puts ----------------------------------------------------------------- */
 
-/* 0x11: four shorts. */
-static bool
-npc_b669_consume_4g2_get(
-    void* record,
+static void
+npc_b669_ids_put(
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    int code,
+    const int* ids,
+    int count)
 {
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    g2_12(buffer);
-    g2_12(buffer);
-    g2_12(buffer);
-    return true;
+    assert(count == 0 || ids);
+    p1(buffer, code);
+    psmart1or2(buffer, count);
+    for( int i = 0; i < count; i++ )
+        psmart2or4(buffer, ids[i]);
 }
 
-/* 0x78 */
-static bool
-npc_b669_consume_3g2_g1_get(
-    void* record,
+static void
+npc_b669_models_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    g2_12(buffer);
-    g2_12(buffer);
-    g1(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, MODELS) )
+        return;
+    npc_b669_ids_put(buffer, row->code, npc->models, npc->models_count);
 }
 
-/* 0xB5 */
-static bool
-npc_b669_consume_g2_g1_get(
-    void* record,
+static void
+npc_b669_chatheads_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    g1(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, CHATHEADS) )
+        return;
+    npc_b669_ids_put(buffer, row->code, npc->chathead_models, npc->chathead_models_count);
 }
 
-/* 0x8A: army icon, a varshort (one byte or two). */
-static bool
-npc_b669_consume_varshort_get(
-    void* record,
+static void
+npc_b669_pairs_put(
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    int code,
+    const int* from,
+    const int* to,
+    int count)
 {
-    (void)record;
-    (void)state;
-    gsmart1or2(buffer);
-    return true;
+    assert(count == 0 || from);
+    assert(count == 0 || to);
+    p1(buffer, code);
+    psmart1or2(buffer, count);
+    for( int i = 0; i < count; i++ )
+    {
+        p2_12(buffer, from[i]);
+        p2_12(buffer, to[i]);
+    }
 }
 
-/* 0xB3: six varshorts. */
-static bool
-npc_b669_consume_6varshort_get(
-    void* record,
+static void
+npc_b669_recolor_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    for( int i = 0; i < 6; i++ )
-        gsmart1or2(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, RECOLOR) )
+        return;
+    npc_b669_pairs_put(
+        buffer, row->code, npc->recolor_to_find, npc->recolor_to_replace, npc->recolor_count);
 }
 
-/* 0x79: per-model translations, four bytes each. */
-static bool
-npc_b669_consume_g4_list_get(
-    void* record,
+static void
+npc_b669_retexture_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    int length = npc_b669_count(buffer);
-    for( int i = 0; i < length; i++ )
-        g4_1234(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, RETEXTURE) )
+        return;
+    npc_b669_pairs_put(
+        buffer, row->code, npc->retexture_to_find, npc->retexture_to_replace, npc->retexture_count);
 }
 
-/* 0xA0: quest ids. */
-static bool
-npc_b669_consume_g2_list_get(
-    void* record,
+/* Both 0x6A and 0x76 state MULTI; this put, on the 0x6A row, writes whichever
+ * the record holds (0x76 when it carries the extra u16). */
+static void
+npc_b669_morphs_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
-    int length = npc_b669_count(buffer);
-    for( int i = 0; i < length; i++ )
-        g2_12(buffer);
-    return true;
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    (void)row;
+    if( !NPCF_HAS(npc, MULTI) )
+        return;
+    assert(npc->configs_count == 0 || npc->configs);
+    p1(buffer, npc->morph_b669_has_extra ? 0x76 : 0x6A);
+    p4_1234(buffer, npc->morph_b669_lead);
+    if( npc->morph_b669_has_extra )
+        p2_12(buffer, npc->morph_b669_extra);
+    p1(buffer, npc->configs_count);
+    for( int i = 0; i < npc->configs_count; i++ )
+        p2_12(buffer, npc->configs[i] == -1 ? 0xFFFF : npc->configs[i]);
+    p4_1234(buffer, npc->morph_b669_trail);
 }
 
 /* Stop rather than misalign: an unknown opcode has an unknown payload length. */
@@ -424,144 +398,92 @@ npc_b669_unknown_stop_debug(
 
 // clang-format off
 #define NPC_RS2_V2_ROWS(F, ROW, PUT) \
-    PUT(F, 1   , RSCACHE_NPC_FIELD_MODELS,                                                   npc_models_narrow_put) \
-    PUT(F, 61  , RSCACHE_NPC_FIELD_MODELS,                                                   npc_models_wide_put) \
-    PUT(F, 2   , RSCACHE_NPC_FIELD_NAME,                                                     npc_name_nul_put) \
-    PUT(F, 3   , RSCACHE_NPC_FIELD_DESC,                                                     npc_desc_nul_put) \
-    PUT(F, 12  , RSCACHE_NPC_FIELD_SIZE,                                                     npc_size_put) \
-    PUT(F, 13  , RSCACHE_NPC_FIELD_READY_ANIM,                                               npc_ready_anim_put) \
-    PUT(F, 17  , RSCACHE_NPC_FIELD_WALK_TURN_ANIMS,                                          npc_walk_turns_put) \
-    PUT(F, 14  , RSCACHE_NPC_FIELD_WALK_ANIM,                                                npc_walk_put) \
-    PUT(F, 15  , RSCACHE_NPC_FIELD_IDLE_LEFT_ANIM,                                           npc_idle_left_anim_put) \
-    PUT(F, 16  , RSCACHE_NPC_FIELD_IDLE_RIGHT_ANIM,                                          npc_idle_right_anim_put) \
-    PUT(F, 18  , RSCACHE_NPC_FIELD_CATEGORY,                                                 npc_category_put) \
-    PUT(F, 30  , RSCACHE_NPC_FIELD_OP1,                                                      npc_op_nul_put) \
-    PUT(F, 31  , RSCACHE_NPC_FIELD_OP2,                                                      npc_op_nul_put) \
-    PUT(F, 32  , RSCACHE_NPC_FIELD_OP3,                                                      npc_op_nul_put) \
-    PUT(F, 33  , RSCACHE_NPC_FIELD_OP4,                                                      npc_op_nul_put) \
-    PUT(F, 34  , RSCACHE_NPC_FIELD_OP5,                                                      npc_op_nul_put) \
-    PUT(F, 40  , RSCACHE_NPC_FIELD_RECOLOR,                                                  npc_recolor_put) \
-    PUT(F, 41  , RSCACHE_NPC_FIELD_RETEXTURE,                                                npc_retexture_put) \
-    PUT(F, 60  , RSCACHE_NPC_FIELD_CHATHEADS,                                                npc_chatheads_narrow_put) \
-    PUT(F, 62  , RSCACHE_NPC_FIELD_CHATHEADS,                                                npc_chatheads_wide_put) \
-    PUT(F, 74  , RSCACHE_NPC_FIELD_STAT1,                                                    npc_stat_put) \
-    PUT(F, 75  , RSCACHE_NPC_FIELD_STAT2,                                                    npc_stat_put) \
-    PUT(F, 76  , RSCACHE_NPC_FIELD_STAT3,                                                    npc_stat_put) \
-    PUT(F, 77  , RSCACHE_NPC_FIELD_STAT4,                                                    npc_stat_put) \
-    PUT(F, 78  , RSCACHE_NPC_FIELD_STAT5,                                                    npc_stat_put) \
-    PUT(F, 79  , RSCACHE_NPC_FIELD_STAT6,                                                    npc_stat_put) \
-    PUT(F, 93  , RSCACHE_NPC_FIELD_MINIMAP_HIDDEN,                                           npc_minimap_hidden_put) \
-    PUT(F, 95  , RSCACHE_NPC_FIELD_COMBAT_LEVEL,                                             npc_combat_level_put) \
-    PUT(F, 97  , RSCACHE_NPC_FIELD_WIDTH_SCALE,                                              npc_width_scale_put) \
-    PUT(F, 98  , RSCACHE_NPC_FIELD_HEIGHT_SCALE,                                             npc_height_scale_put) \
-    PUT(F, 99  , RSCACHE_NPC_FIELD_RENDER_PRIORITY,                                          npc_render_priority_put) \
-    PUT(F, 100 , RSCACHE_NPC_FIELD_AMBIENT,                                                  npc_ambient_put) \
-    PUT(F, 101 , RSCACHE_NPC_FIELD_CONTRAST,                                                 npc_contrast_put) \
-    PUT(F, 102 , RSCACHE_NPC_FIELD_HEAD_ICONS,                                               npc_head_icon_simple_put) \
-    PUT(F, 103 , RSCACHE_NPC_FIELD_ROTATION_SPEED,                                           npc_rotation_speed_put) \
-    PUT(F, 107 , RSCACHE_NPC_FIELD_NOT_INTERACTABLE,                                         npc_not_interactable_put) \
-    PUT(F, 109 , RSCACHE_NPC_FIELD_NO_ROTATION_FLAG,                                         npc_no_rotation_put) \
-    PUT(F, 111 , RSCACHE_NPC_FIELD_FOLLOWER,                                                 npc_follower_put) \
-    PUT(F, 115 , RSCACHE_NPC_FIELD_RUN_TURN_ANIMS,                                           npc_run_turns_put) \
-    PUT(F, 114 , RSCACHE_NPC_FIELD_RUN_ANIM,                                                 npc_run_put) \
-    PUT(F, 117 , RSCACHE_NPC_FIELD_CRAWL_TURN_ANIMS,                                         npc_crawl_turns_put) \
-    PUT(F, 116 , RSCACHE_NPC_FIELD_CRAWL_ANIM,                                               npc_crawl_put) \
-    PUT(F, 134 , RSCACHE_NPC_FIELD_MOVEMENT_SOUNDS,                                          npc_movement_sounds_put) \
-    PUT(F, 140 , RSCACHE_NPC_FIELD_SOUND_VOLUME,                                             npc_sound_volume_put) \
-    PUT(F, 106 , RSCACHE_NPC_FIELD_MULTI,                                                    npc_multi_put) \
-    PUT(F, 123 , RSCACHE_NPC_FIELD_LOW_PRIORITY_OPS,                                         npc_low_priority_ops_put) \
-    PUT(F, 122 , RSCACHE_NPC_FIELD_PET,                                                      npc_pet_put) \
-    PUT(F, 124 , RSCACHE_NPC_FIELD_HEIGHT,                                                   npc_height_put) \
-    PUT(F, 127 , RSCACHE_NPC_FIELD_BAS_TYPE,                                                 npc_bas_type_put) \
-    PUT(F, 145 , RSCACHE_NPC_FIELD_HIDE_FOR_OVERLAP,                                         npc_hide_for_overlap_put) \
-    PUT(F, 146 , RSCACHE_NPC_FIELD_OVERLAP_TINT,                                             npc_overlap_tint_put) \
-    PUT(F, 249 , RSCACHE_NPC_FIELD_PARAMS,                                                   npc_params_put) \
-    ROW(F, 0x01, RSCACHE_NPC_FIELD_MODELS,                npc_b669_models_get,               NULL) \
-    ROW(F, 0x3C, RSCACHE_NPC_FIELD_CHATHEADS,             npc_b669_chatheads_get,            NULL) \
-    ROW(F, 0x02, RSCACHE_NPC_FIELD_NAME,                  npc_b669_name_get,                 NULL) \
-    ROW(F, 0x03, RSCACHE_NPC_FIELD_DESC,                  npc_b669_desc_get,                 NULL) \
-    ROW(F, 0x1E, RSCACHE_NPC_FIELD_OP1,                   npc_b669_op_get,                   NULL) \
-    ROW(F, 0x1F, RSCACHE_NPC_FIELD_OP2,                   npc_b669_op_get,                   NULL) \
-    ROW(F, 0x20, RSCACHE_NPC_FIELD_OP3,                   npc_b669_op_get,                   NULL) \
-    ROW(F, 0x21, RSCACHE_NPC_FIELD_OP4,                   npc_b669_op_get,                   NULL) \
-    ROW(F, 0x22, RSCACHE_NPC_FIELD_OP5,                   npc_b669_op_get,                   NULL) \
-    ROW(F, 0x96, RSCACHE_OP_NO_FIELD,                     npc_b669_members_op_get,           NULL) \
-    ROW(F, 0x97, RSCACHE_OP_NO_FIELD,                     npc_b669_members_op_get,           NULL) \
-    ROW(F, 0x98, RSCACHE_OP_NO_FIELD,                     npc_b669_members_op_get,           NULL) \
-    ROW(F, 0x99, RSCACHE_OP_NO_FIELD,                     npc_b669_members_op_get,           NULL) \
-    ROW(F, 0x9A, RSCACHE_OP_NO_FIELD,                     npc_b669_members_op_get,           NULL) \
-    ROW(F, 0x28, RSCACHE_NPC_FIELD_RECOLOR,               npc_b669_recolor_get,              NULL) \
-    ROW(F, 0x29, RSCACHE_NPC_FIELD_RETEXTURE,             npc_b669_retexture_get,            NULL) \
-    ROW(F, 0x2A, RSCACHE_OP_NO_FIELD,                     npc_b669_palette_get,              NULL) \
-    ROW(F, 0x0C, RSCACHE_NPC_FIELD_SIZE,                  npc_size_get,                      NULL) \
-    ROW(F, 0x5F, RSCACHE_NPC_FIELD_COMBAT_LEVEL,          npc_combat_level_get,              NULL) \
-    ROW(F, 0x61, RSCACHE_NPC_FIELD_WIDTH_SCALE,           npc_width_scale_get,               NULL) \
-    ROW(F, 0x62, RSCACHE_NPC_FIELD_HEIGHT_SCALE,          npc_height_scale_get,              NULL) \
-    ROW(F, 0x64, RSCACHE_NPC_FIELD_AMBIENT,               npc_ambient_get,                   NULL) \
-    ROW(F, 0x65, RSCACHE_NPC_FIELD_CONTRAST,              npc_contrast_get,                  NULL) \
-    ROW(F, 0x66, RSCACHE_NPC_FIELD_HEAD_ICONS,            npc_b669_head_icon_get,            NULL) \
-    ROW(F, 0x67, RSCACHE_NPC_FIELD_ROTATION_SPEED,        npc_rotation_speed_get,            NULL) \
-    ROW(F, 0x7B, RSCACHE_NPC_FIELD_HEIGHT,                npc_height_get,                    NULL) \
-    ROW(F, 0x7F, RSCACHE_NPC_FIELD_BAS_TYPE,              npc_bas_type_get,                  NULL) \
-    ROW(F, 0x5D, RSCACHE_NPC_FIELD_MINIMAP_HIDDEN,        npc_minimap_hidden_get,            NULL) \
-    ROW(F, 0x63, RSCACHE_NPC_FIELD_RENDER_PRIORITY,       npc_render_priority_get,           NULL) \
-    ROW(F, 0x6B, RSCACHE_NPC_FIELD_NOT_INTERACTABLE,      npc_not_interactable_get,          NULL) \
-    ROW(F, 0x6D, RSCACHE_NPC_FIELD_NO_ROTATION_FLAG,      npc_no_rotation_get,               NULL) \
-    ROW(F, 0x86, RSCACHE_NPC_FIELD_MOVEMENT_SOUNDS,       npc_movement_sounds_get,           NULL) \
-    ROW(F, 0x6A, RSCACHE_NPC_FIELD_MULTI,                 npc_b669_morphs_short_get,         NULL) \
-    ROW(F, 0x76, RSCACHE_NPC_FIELD_MULTI,                 npc_b669_morphs_long_get,          NULL) \
-    ROW(F, 0xF9, RSCACHE_NPC_FIELD_PARAMS,                npc_params_get,                    NULL) \
-    ROW(F, 0x6F, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0x8D, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0x8F, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0x9E, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0x9F, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0xA2, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0xA9, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0xB2, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0xB6, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0xB9, RSCACHE_OP_NO_FIELD,                     npc_consume_none_get,              NULL) \
-    ROW(F, 0x08, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x0B, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x77, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x7D, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x80, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x8C, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xA3, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xA5, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xA8, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xB4, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xB7, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xB8, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xDB, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0xFD, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_get,                NULL) \
-    ROW(F, 0x0D, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x0E, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x2C, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x2D, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x7A, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x89, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x8E, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAA, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAB, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAC, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAD, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAE, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0xAF, RSCACHE_OP_NO_FIELD,                     npc_consume_g2_get,                NULL) \
-    ROW(F, 0x72, RSCACHE_OP_NO_FIELD,                     npc_consume_2g1_get,               NULL) \
-    ROW(F, 0x73, RSCACHE_OP_NO_FIELD,                     npc_consume_2g1_get,               NULL) \
-    ROW(F, 0x87, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_g2_get,             NULL) \
-    ROW(F, 0x88, RSCACHE_OP_NO_FIELD,                     npc_consume_g1_g2_get,             NULL) \
-    ROW(F, 0x71, RSCACHE_OP_NO_FIELD,                     npc_consume_2g2_get,               NULL) \
-    ROW(F, 0xA4, RSCACHE_OP_NO_FIELD,                     npc_consume_2g2_get,               NULL) \
-    ROW(F, 0x9B, RSCACHE_OP_NO_FIELD,                     npc_consume_4g1b_get,              NULL) \
-    ROW(F, 0x11, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_4g2_get,          NULL) \
-    ROW(F, 0x78, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_3g2_g1_get,       NULL) \
-    ROW(F, 0xB5, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_g2_g1_get,        NULL) \
-    ROW(F, 0x8A, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_varshort_get,     NULL) \
-    ROW(F, 0xB3, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_6varshort_get,    NULL) \
-    ROW(F, 0x79, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_g4_list_get,      NULL) \
-    ROW(F, 0xA0, RSCACHE_OP_NO_FIELD,                     npc_b669_consume_g2_list_get,      NULL)
+    ROW(F, 0x01, RSCACHE_NPC_FIELD_MODELS,             npc_b669_models_get,               npc_b669_models_put) \
+    ROW(F, 0x02, RSCACHE_NPC_FIELD_NAME,               npc_b669_name_get,                 npc_name_nul_put) \
+    ROW(F, 0x03, RSCACHE_NPC_FIELD_DESC,               npc_b669_desc_get,                 npc_desc_nul_put) \
+    ROW(F, 0x08, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x0B, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x0C, RSCACHE_NPC_FIELD_SIZE,               npc_size_get,                      npc_size_put) \
+    ROW(F, 0x0D, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x0E, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x11, RSCACHE_OP_NO_FIELD,                  npc_raw_4u16_get,                  npc_raw_put) \
+    ROW(F, 0x1E, RSCACHE_NPC_FIELD_OP1,                npc_b669_op_get,                   npc_op_nul_put) \
+    ROW(F, 0x1F, RSCACHE_NPC_FIELD_OP2,                npc_b669_op_get,                   npc_op_nul_put) \
+    ROW(F, 0x20, RSCACHE_NPC_FIELD_OP3,                npc_b669_op_get,                   npc_op_nul_put) \
+    ROW(F, 0x21, RSCACHE_NPC_FIELD_OP4,                npc_b669_op_get,                   npc_op_nul_put) \
+    ROW(F, 0x22, RSCACHE_NPC_FIELD_OP5,                npc_b669_op_get,                   npc_op_nul_put) \
+    ROW(F, 0x28, RSCACHE_NPC_FIELD_RECOLOR,            npc_b669_recolor_get,              npc_b669_recolor_put) \
+    ROW(F, 0x29, RSCACHE_NPC_FIELD_RETEXTURE,          npc_b669_retexture_get,            npc_b669_retexture_put) \
+    ROW(F, 0x2A, RSCACHE_OP_NO_FIELD,                  npc_raw_smart_u8s_get,             npc_raw_put) \
+    ROW(F, 0x2C, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x2D, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x3C, RSCACHE_NPC_FIELD_CHATHEADS,          npc_b669_chatheads_get,            npc_b669_chatheads_put) \
+    ROW(F, 0x5D, RSCACHE_NPC_FIELD_MINIMAP_HIDDEN,     npc_minimap_hidden_get,            npc_minimap_hidden_put) \
+    ROW(F, 0x5F, RSCACHE_NPC_FIELD_COMBAT_LEVEL,       npc_combat_level_get,              npc_combat_level_put) \
+    ROW(F, 0x61, RSCACHE_NPC_FIELD_WIDTH_SCALE,        npc_width_scale_get,               npc_width_scale_put) \
+    ROW(F, 0x62, RSCACHE_NPC_FIELD_HEIGHT_SCALE,       npc_height_scale_get,              npc_height_scale_put) \
+    ROW(F, 0x63, RSCACHE_NPC_FIELD_RENDER_PRIORITY,    npc_render_priority_get,           npc_render_priority_put) \
+    ROW(F, 0x64, RSCACHE_NPC_FIELD_AMBIENT,            npc_ambient_get,                   npc_ambient_put) \
+    ROW(F, 0x65, RSCACHE_NPC_FIELD_CONTRAST,           npc_contrast_get,                  npc_contrast_put) \
+    ROW(F, 0x66, RSCACHE_NPC_FIELD_HEAD_ICONS,         npc_b669_head_icon_get,            npc_head_icon_simple_put) \
+    ROW(F, 0x67, RSCACHE_NPC_FIELD_ROTATION_SPEED,     npc_rotation_speed_get,            npc_rotation_speed_put) \
+    ROW(F, 0x6A, RSCACHE_NPC_FIELD_MULTI,              npc_b669_morphs_short_get,         npc_b669_morphs_put) \
+    ROW(F, 0x6B, RSCACHE_NPC_FIELD_NOT_INTERACTABLE,   npc_not_interactable_get,          npc_not_interactable_put) \
+    ROW(F, 0x6D, RSCACHE_NPC_FIELD_NO_ROTATION_FLAG,   npc_no_rotation_get,               npc_no_rotation_put) \
+    ROW(F, 0x6F, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0x71, RSCACHE_OP_NO_FIELD,                  npc_raw_2u16_get,                  npc_raw_put) \
+    ROW(F, 0x72, RSCACHE_OP_NO_FIELD,                  npc_raw_2u8_get,                   npc_raw_put) \
+    ROW(F, 0x73, RSCACHE_OP_NO_FIELD,                  npc_raw_2u8_get,                   npc_raw_put) \
+    ROW(F, 0x76, RSCACHE_NPC_FIELD_MULTI,              npc_b669_morphs_long_get,          NULL) \
+    ROW(F, 0x77, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x78, RSCACHE_OP_NO_FIELD,                  npc_raw_3u16_u8_get,               npc_raw_put) \
+    ROW(F, 0x79, RSCACHE_OP_NO_FIELD,                  npc_raw_smart_u32s_get,            npc_raw_put) \
+    ROW(F, 0x7A, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x7B, RSCACHE_NPC_FIELD_HEIGHT,             npc_height_get,                    npc_height_put) \
+    ROW(F, 0x7D, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x7F, RSCACHE_NPC_FIELD_BAS_TYPE,           npc_bas_type_get,                  npc_bas_type_put) \
+    ROW(F, 0x80, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x86, RSCACHE_NPC_FIELD_MOVEMENT_SOUNDS,    npc_movement_sounds_get,           npc_movement_sounds_put) \
+    ROW(F, 0x87, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_u16_get,                npc_raw_put) \
+    ROW(F, 0x88, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_u16_get,                npc_raw_put) \
+    ROW(F, 0x89, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x8A, RSCACHE_OP_NO_FIELD,                  npc_raw_smart_get,                 npc_raw_put) \
+    ROW(F, 0x8C, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0x8D, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0x8E, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0x8F, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0x96, RSCACHE_OP_NO_FIELD,                  npc_raw_string_get,                npc_raw_put) \
+    ROW(F, 0x97, RSCACHE_OP_NO_FIELD,                  npc_raw_string_get,                npc_raw_put) \
+    ROW(F, 0x98, RSCACHE_OP_NO_FIELD,                  npc_raw_string_get,                npc_raw_put) \
+    ROW(F, 0x99, RSCACHE_OP_NO_FIELD,                  npc_raw_string_get,                npc_raw_put) \
+    ROW(F, 0x9A, RSCACHE_OP_NO_FIELD,                  npc_raw_string_get,                npc_raw_put) \
+    ROW(F, 0x9B, RSCACHE_OP_NO_FIELD,                  npc_raw_4u8_get,                   npc_raw_put) \
+    ROW(F, 0x9E, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0x9F, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xA0, RSCACHE_OP_NO_FIELD,                  npc_raw_smart_u16s_get,            npc_raw_put) \
+    ROW(F, 0xA2, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xA3, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xA4, RSCACHE_OP_NO_FIELD,                  npc_raw_2u16_get,                  npc_raw_put) \
+    ROW(F, 0xA5, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xA8, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xA9, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xAA, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xAB, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xAC, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xAD, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xAE, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xAF, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_get,                   npc_raw_put) \
+    ROW(F, 0xB2, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xB3, RSCACHE_OP_NO_FIELD,                  npc_raw_6smart_get,                npc_raw_put) \
+    ROW(F, 0xB4, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xB5, RSCACHE_OP_NO_FIELD,                  npc_raw_u16_u8_get,                npc_raw_put) \
+    ROW(F, 0xB6, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xB7, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xB8, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xB9, RSCACHE_OP_NO_FIELD,                  npc_raw_none_get,                  npc_raw_put) \
+    ROW(F, 0xDB, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put) \
+    ROW(F, 0xF9, RSCACHE_NPC_FIELD_PARAMS,             npc_params_get,                    npc_params_put) \
+    ROW(F, 0xFD, RSCACHE_OP_NO_FIELD,                  npc_raw_u8_get,                    npc_raw_put)
 // clang-format on
 
 RSCACHE_OP_FORM_TABLES(npc_rs2_v2, NPC_RS2_V2_ROWS)
@@ -574,5 +496,5 @@ const struct RSCache_OpForm npc_rs2_v2 = {
     .record_init = npc_dat2_init,
     .unknown = npc_b669_unknown_stop_debug,
     .finish = npc_finish_consumed,
-    .encode_check = npc_encode_check_ranges,
+    .encode_check = npc_rs2_v2_encode_check,
 };

@@ -21,8 +21,9 @@
  * sounds and radius). Opcode 17 states two: the walk animation it shares with
  * 14, and its three turns (likewise 115 with 114, 117 with 116).
  *
- * Opcodes the decoder consumes without storing (shadow colours, cursors, the
- * members-only ops, ...) have no field: the type stays lossy for them.
+ * Opcodes the record has no typed member for (shadow colours, cursors, the
+ * members-only ops, ...) have no field either: they are kept whole in
+ * `RSCache_Dat2ConfigNpc.raw_ops`, so a record re-encodes them.
  */
 enum RSCache_Dat2ConfigNpcField
 {
@@ -86,6 +87,22 @@ enum RSCache_Dat2ConfigNpcField
     RSCACHE_NPC_FIELD_COND_SUB_OPS,        /* 253 (rev237) */
     RSCACHE_NPC_FIELD_RECOLOR_ALL,         /* 42 (rev241) */
     RSCACHE_NPC_FIELD_COUNT
+};
+
+/** One opcode kept as its payload bytes (see `RSCache_Dat2ConfigNpc.raw_ops`). */
+struct RSCache_Dat2ConfigNpcRawOp
+{
+    int code;
+    /** Payload bytes after the code; `bytes` is NULL when `size` is 0. */
+    int size;
+    uint8_t* bytes;
+};
+
+/** The opcodes of one record that are kept whole, one entry per code. */
+struct RSCache_Dat2ConfigNpcRawOps
+{
+    struct RSCache_Dat2ConfigNpcRawOp* ops;
+    int count;
 };
 
 /**
@@ -227,6 +244,26 @@ struct RSCache_Dat2ConfigNpc
      *  wrong shape almost never lands exactly on the terminator. Zero means the
      *  decode bailed before the terminator. */
     int _consumed;
+
+    /**
+     * Build 669+ (npc_rs2_v2) morph blocks 0x6A / 0x76: the words around the
+     * id list in `configs`, which are not this struct's varbit / varp. 0x76
+     * carries `morph_b669_extra` (a u16) and 0x6A does not. Meaningful only
+     * when MULTI was stated by that layout.
+     */
+    int morph_b669_lead;  /* u32 before the list */
+    int morph_b669_extra; /* 0x76: u16 after the lead */
+    bool morph_b669_has_extra;
+    int morph_b669_trail; /* u32 after the list */
+
+    /**
+     * Opcodes the layout reads but this struct has no member for, kept as
+     * their payload bytes (in first-seen order, a repeated code keeping its
+     * last payload) and written back at the code's place in the encode order.
+     * Encoding a record whose `raw_ops` names a code the target layout does
+     * not keep this way is refused. Owned by the record.
+     */
+    struct RSCache_Dat2ConfigNpcRawOps raw_ops;
 };
 
 /**
@@ -401,22 +438,39 @@ RSCache_Dat2ConfigNpcNewDecodeProfile(
  * clear-flag opcodes 93, 107 and 109 and the walk/run/crawl pairs (14 or 17,
  * 114 or 115, 116 or 117) are reproduced the same way, from their own fields.
  *
- * What it cannot reproduce, and so where a re-encode still differs in length:
+ * What it cannot reproduce, and so where a re-encode still differs in bytes
+ * (never in the decoded values):
  *
- *  - opcodes the decoder consumes without storing (shadow colours, cursors, the
- *    members-only ops 150..154, ...);
  *  - a field stated twice in one record (only the last value is kept);
  *  - 14 stated alongside 17 (114 with 115, 116 with 117): both state the one
  *    walk value, and the record is written with 17 alone;
  *  - opcode 118 whose trailing value is 0xFFFF, which reads back exactly like
- *    106 and is written as 106.
+ *    106 and is written as 106;
+ *  - opcode order: the layout's fixed order, with the kept opcodes
+ *    (`raw_ops`) at their own rows.
  *
- * Every other difference is opcode order, at the same length.
+ * ## What it refuses
  *
- * Era gating stays: 61/62 are used when the profile has rev-237 int model ids
- * (or an id does not fit a u16), 102 takes its era's shape, and the OldSchool
- * meanings of 111/114/115/122/123 are written only where the profile reads
- * them so. `npc` and `out` must be non-NULL.
+ * Returns 0, having written nothing, when the record holds a value the
+ * profile's layout has no bytes for, rather than writing a record its own
+ * decoder would misread:
+ *
+ *  - a model or chathead id past a u16 (or negative) in a layout without the
+ *    rev-237 int ids (before rev 237, every RS2 layout before build 669);
+ *  - head icons the layout's 102 cannot carry: more than 8 or out-of-range
+ *    ids in the bitfield shape; anything but one sprite and no archive in
+ *    the single-u16 shape;
+ *  - can-hide-for-overlap / overlap tint stated for a layout before rev 235,
+ *    which reads 145/146 but discards them;
+ *  - a count, byte-wide value or movement sound out of its wire range;
+ *  - a kept opcode (`raw_ops`) that is not one the layout keeps.
+ *
+ * A field the layout has no opcode for at all (recolour-all before rev 241,
+ * the entity ops before rev 237, ...) is left out, as it always was.
+ * Era gating stays: 102 takes its era's shape, and the OldSchool meanings of
+ * 111/114/115/122/123 are written only where the profile reads them so; the
+ * build-669 layout (npc_rs2_v2) writes its own stream. `npc` and `out` must be
+ * non-NULL.
  */
 uint32_t
 RSCache_Dat2ConfigNpcEncodeProfile(
@@ -425,7 +479,8 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** An upper bound on what `RSCache_Dat2ConfigNpcEncodeProfile` will write. */
+/** An upper bound on what `RSCache_Dat2ConfigNpcEncodeProfile` will write,
+ *  under any profile. */
 uint32_t
 RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc);
 

@@ -17,8 +17,8 @@
  * The decoders and the encoder are canonical forms now: src/forms/obj/
  * (obj_osrs_v1..v5, obj_rs2_v1..v3 over the parts in obj_parts.c), run by the
  * opcode-stream driver (src/forms/parts/opstream.h). What stays here is the
- * public API, forwarding to the forms the profile's revision names
- * (`cache->rev->obj.obj` to decode, `.obj_encode` to encode), and the record's
+ * public API, forwarding to the form the profile's revision names
+ * (`cache->rev->obj.obj`, which decodes and encodes), and the record's
  * lifetime.
  *
  * The flag words (RSCACHE_CONFIG_OBJ_DECODE_*) and codec ids
@@ -37,28 +37,24 @@
 
 /*
  * Every flag word RSCache_Dat2ConfigObjFlags can answer, with the codec id it
- * answers beside it, the form a record is decoded with and the form one is
- * encoded with. The RS2 words encode the OldSchool base layout: the pre-forms
- * encoder tested only the four OldSchool bits (EXCEPTIONS.md B23).
+ * answers beside it and the form a record is decoded and encoded with. The RS2
+ * words used to encode the OldSchool base layout (no RS2 obj encoder existed:
+ * EXCEPTIONS.md B23, bug O3); each RS2 form now writes its own layout.
  */
 static const struct
 {
     int flags;
     int codec;
-    const struct RSCache_OpForm* decode;
-    const struct RSCache_OpForm* encode;
+    const struct RSCache_OpForm* form;
 } k_obj_forms[] = {
-    { 0, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v1, &obj_osrs_v1 },
-    { OBJ_FLAGS_REV237, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v2, &obj_osrs_v2 },
-    { OBJ_FLAGS_REV238, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v3, &obj_osrs_v3 },
-    { OBJ_FLAGS_REV239, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v4, &obj_osrs_v4 },
-    { OBJ_FLAGS_REV241, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v5, &obj_osrs_v5 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, RSCACHE_CODEC_OBJ_RS2_530, &obj_rs2_v1, &obj_osrs_v1 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, RSCACHE_CODEC_OBJ_RS2_634, &obj_rs2_v2, &obj_osrs_v1 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670,
-      RSCACHE_CODEC_OBJ_RS2_BUILD670,
-      &obj_rs2_v3,
-      &obj_osrs_v1 },
+    { 0, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v1 },
+    { OBJ_FLAGS_REV237, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v2 },
+    { OBJ_FLAGS_REV238, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v3 },
+    { OBJ_FLAGS_REV239, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v4 },
+    { OBJ_FLAGS_REV241, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v5 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, RSCACHE_CODEC_OBJ_RS2_530, &obj_rs2_v1 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, RSCACHE_CODEC_OBJ_RS2_634, &obj_rs2_v2 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670, RSCACHE_CODEC_OBJ_RS2_BUILD670, &obj_rs2_v3 },
 };
 
 #define OBJ_FORM_COUNT ((int)(sizeof(k_obj_forms) / sizeof(k_obj_forms[0])))
@@ -77,18 +73,17 @@ obj_entry_for_flags(int flags)
     return 0;
 }
 
-/* A revision's two slots -> their entry. */
+/* A revision's slot -> its entry. */
 static int
 obj_entry_for_slots(const struct RSCache_ObjSlots* slots)
 {
     assert(slots->obj);
-    assert(slots->obj_encode);
     for( int i = 0; i < OBJ_FORM_COUNT; i++ )
     {
-        if( k_obj_forms[i].decode == slots->obj && k_obj_forms[i].encode == slots->obj_encode )
+        if( k_obj_forms[i].form == slots->obj )
             return i;
     }
-    assert(!"obj slots name a decode/encode pair with no flag word");
+    assert(!"obj slot names a form with no flag word");
     return 0;
 }
 
@@ -147,7 +142,7 @@ RSCache_Dat2ConfigObjEncodeProfile(
 {
     assert(cache);
     return obj_encode_with(
-        k_obj_forms[obj_entry_for_profile(cache)].encode, object, out, out_capacity);
+        k_obj_forms[obj_entry_for_profile(cache)].form, object, out, out_capacity);
 }
 
 void
@@ -198,7 +193,7 @@ RSCache_Dat2ConfigObjNewDecodeProfile(
     assert(object);
     /* The decode inits (see RSCache_Dat2ConfigObjNewDecode). */
     obj_decode_with(
-        k_obj_forms[obj_entry_for_profile(cache)].decode, object, buffer, buffer_size);
+        k_obj_forms[obj_entry_for_profile(cache)].form, object, buffer, buffer_size);
     return object;
 }
 
@@ -218,7 +213,7 @@ RSCache_Dat2ConfigObjDecodeOp(
     struct RSCache_Buffer* buffer,
     unsigned flags)
 {
-    const struct RSCache_OpForm* form = k_obj_forms[obj_entry_for_flags((int)flags)].decode;
+    const struct RSCache_OpForm* form = k_obj_forms[obj_entry_for_flags((int)flags)].form;
     struct RSCache_OpState state;
 
     assert(object);
@@ -255,11 +250,8 @@ RSCache_Dat2ConfigObjFreeInplace(struct RSCache_Dat2ConfigObj* object)
         }
     }
     RSCache_EntityOpsFreeInplace(&object->entity_ops);
-    for( i = 0; i < object->params.count; i++ )
-        RSCACHE_FREE(object->params.values[i]);
-    RSCACHE_FREE(object->params.keys);
-    RSCACHE_FREE(object->params.values);
-    RSCACHE_FREE(object->params.kinds);
+    obj_params_release(&object->params);
+    obj_raw_release(&object->raw_ops);
 }
 
 void
@@ -286,6 +278,9 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
 
     need += (uint32_t)object->recolor_count * 4u + 2u;
     need += (uint32_t)object->retexture_count * 4u + 2u;
+    /* Opcode 161's list: its code, a u16 count and u16 ids. The pre-fix bound
+     * left it out, so a long list wrote past the bound. */
+    need += 3u + (uint32_t)(object->op161_count > 0 ? object->op161_count : 0) * 2u;
 
     if( object->name )
         need += (uint32_t)strlen(object->name) + 2u;
@@ -312,5 +307,8 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
 
     need += RSCache_EntityOpsBound(&object->entity_ops);
     need += 1u + RSCache_BufferParamsBound(&object->params);
+    /* The kept payloads: each a code byte and its bytes. */
+    for( i = 0; i < object->raw_ops.count; i++ )
+        need += 1u + (uint32_t)(object->raw_ops.ops[i].size > 0 ? object->raw_ops.ops[i].size : 0);
     return need;
 }

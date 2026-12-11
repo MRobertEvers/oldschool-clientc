@@ -106,12 +106,14 @@ npc_flags_for_form(const struct RSCache_OpForm* form)
     return 0u;
 }
 
-/* The form a profile's npc records are laid out in: its revision's slot. */
+/* The form a profile's npc records are laid out in: its revision's slot. A dat1
+ * revision has none (N8): its npcs are npc.dat entries (RSCache_Dat1ConfigNpc),
+ * and asking the dat2 entry points about one is the caller's bug. */
 static const struct RSCache_OpForm*
 npc_form_for_profile(const struct RSCache* cache)
 {
     const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->npc.npc;
-    assert(form);
+    assert(form && "dat2 npc entry point asked under a profile with no dat2 npc layout");
     assert(form->record_size == sizeof(struct RSCache_Dat2ConfigNpc));
     return form;
 }
@@ -136,8 +138,8 @@ RSCache_Dat2ConfigNpcEncodeProfile(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
-    /* The form's encode_check refuses out-of-range movement sounds / volume
-     * (returns 0 having written nothing), as the encoder always did. */
+    /* The form's encode_check refuses what its layout cannot carry (returns 0
+     * having written nothing): see the header. */
     return RSCache_OpStreamEncode(npc_form_for_profile(cache), npc, &buffer);
 }
 
@@ -229,11 +231,8 @@ RSCache_Dat2ConfigNpcFreeInplace(struct RSCache_Dat2ConfigNpc* npc)
         RSCACHE_FREE(npc->hidden_actions[i]);
     RSCACHE_FREE(npc->configs);
     RSCache_EntityOpsFreeInplace(&npc->entity_ops);
-    for( int i = 0; i < npc->params.count; i++ )
-        RSCACHE_FREE(npc->params.values[i]);
-    RSCACHE_FREE(npc->params.keys);
-    RSCACHE_FREE(npc->params.values);
-    RSCACHE_FREE(npc->params.kinds);
+    npc_params_release(&npc->params);
+    npc_raw_release(&npc->raw_ops);
 }
 
 void
@@ -405,16 +404,22 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
 
     assert(npc);
 
-    /* Model id arrays: worst case g4 per entry, plus a count byte and opcode. */
-    need += (uint32_t)npc->models_count * 4u + 2u;
-    need += (uint32_t)npc->chathead_models_count * 4u + 2u;
+    /* Model id arrays: worst case 4 bytes per entry, plus the opcode and a
+     * count of up to two bytes (build 669's short smart). */
+    need += (uint32_t)npc->models_count * 4u + 3u;
+    need += (uint32_t)npc->chathead_models_count * 4u + 3u;
     /* Recolour and retexture pairs: two u16 each. */
-    need += (uint32_t)npc->recolor_count * 4u + 2u;
-    need += (uint32_t)npc->retexture_count * 4u + 2u;
-    /* Head icons: a u16 pair per entry in the widest shape. */
+    need += (uint32_t)npc->recolor_count * 4u + 3u;
+    need += (uint32_t)npc->retexture_count * 4u + 3u;
+    /* Head icons: a 4-byte archive and a 2-byte sprite per entry in the
+     * widest shape. */
     need += (uint32_t)npc->head_icon_count * 6u + 2u;
-    /* The varp/varbit config list: a u16 per entry, plus its header. */
-    need += (uint32_t)npc->configs_count * 2u + 8u;
+    /* The morph list: a u16 per entry, plus its header (build 669's is the
+     * widest: code, u32, u16, count, u32). */
+    need += (uint32_t)npc->configs_count * 2u + 12u;
+    /* Opcodes kept whole: code and payload. */
+    for( i = 0; i < npc->raw_ops.count; i++ )
+        need += 1u + (uint32_t)npc->raw_ops.ops[i].size;
 
     if( npc->name )
         need += (uint32_t)strlen(npc->name) + 2u;
