@@ -312,9 +312,9 @@ main(
      * not ids, on disk"): the host turns the name into the id the build gives
      * it (RSCache_NameIdsLoad: a pin, else the server-only id its place in
      * the tables gives it) on load and back into the name on save; Jagex's
-     * locs stay numbers. A lane square reads its lane's table too. Here: the
-     * mark is 65000, so the root's bare `root_bare` is 65001 and the lane's
-     * bare `lane_wall` 65002. */
+     * locs stay numbers. A lane square reads its lane's table too. Every loc
+     * a map places is client-visible, so pinned: a bare (server-only) name
+     * would be in the band, which no client map can hold. */
     {
         char path[1300];
         FILE* f;
@@ -326,13 +326,13 @@ main(
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/pack/loc.names", argv[1]);
         f = fopen(path, "wb");
-        fputs("// ours\n65000=test_crate\nroot_bare\n", f);
+        fputs("// ours\n65000=test_crate\n65001=root_bare\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/ported/lane1/pack", argv[1]);
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/ported/lane1/pack/loc.names", argv[1]);
         f = fopen(path, "wb");
-        fputs("lane_wall\n", f);
+        fputs("65002=lane_wall\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/ported/lane1/maps", argv[1]);
         mkdir_p(path);

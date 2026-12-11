@@ -15,9 +15,9 @@ then line order; a repeat of an earlier line is that record.
 import os
 import re
 
-# rscache_nameids.h's RSCACHE_SERVER_ONLY_BAND: 0 means one past the pinned
-# high-water mark (until cachepack's name tables are sparse), else the band.
-SERVER_ONLY_BAND = 0
+# rscache_nameids.h's RSCACHE_SERVER_ONLY_BAND: where server-only ids start
+# (0 would mean one past the pinned high-water mark).
+SERVER_ONLY_BAND = 0x01000000
 
 _PINNED = re.compile(r"^(\d+)=(\S+)$")
 

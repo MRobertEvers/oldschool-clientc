@@ -342,6 +342,7 @@ test_rules(const char* scratch_dir)
     char root[4096];
     char name[EDITOR_CMD_NAME_MAX];
     int64_t id;
+    int64_t sb;
 
     /* The mark: the root's and the lanes' compacks and every pin. First
      * appearance: the root's table, then each lane's in name order. */
@@ -354,30 +355,32 @@ test_rules(const char* scratch_dir)
     write_text(root, "ported/a_lane/configs/all.enum.compack", "150=lane_cache\n");
     check(Editor_AllocNsLoad(&state, root, "enum"), "rules: the fixture loads");
     check(state.high_water == 150, "rules: the mark is the highest of the compacks and the pins");
-    check(state.server_base == 151, "rules: server-only ids start past it");
+    check(state.server_base == (int64_t)RSCache_ServerOnlyIdBase(state.high_water),
+        "rules: server-only ids start where the loader's rule says");
+    sb = state.server_base;
     check(agree(&state, root, "enum", "rules") == 7, "rules: the loader agrees, line for line");
-    check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == 151, "rules: the root's first bare name");
-    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == 153,
+    check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == sb, "rules: the root's first bare name");
+    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == sb + 2,
         "rules: a lane's names follow the root's, lanes in name order");
-    check(Editor_AllocNsLookup(&state, "lane_b", &id, NULL, 0) && id == 154, "rules: then the next lane's");
+    check(Editor_AllocNsLookup(&state, "lane_b", &id, NULL, 0) && id == sb + 3, "rules: then the next lane's");
     check(Editor_AllocNsLookup(&state, "b", &id, name, sizeof(name)) && id == 7 && strcmp(name, "b") == 0,
         "rules: a compack name is bound, a trailing // note not part of it");
     check(!Editor_AllocNsLookup(&state, "enum_900", &id, NULL, 0), "rules: a numeric block is no name");
-    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == 153,
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == sb + 2,
         "rules: a bare name appended to the root's table takes the next root place");
     check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == 151, "rules: a pinned one takes mark + 1");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "fresh", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
-              && id == 153 && strcmp(name, "fresh") == 0,
+              && id == sb + 2 && strcmp(name, "fresh") == 0,
         "rules: a fresh server-only name");
-    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == 154,
+    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == sb + 3,
         "rules: and the lanes' server-only names move up one");
     check(state.table_length[0] > 6 && memcmp(state.table_text[0] + state.table_length[0] - 6, "fresh\n", 6) == 0,
         "rules: the root's table ends with the bare line, no id");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "pinned", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == 151,
         "rules: a fresh client name is pinned at mark + 1");
-    check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == 154,
-        "rules: and every server-only id moves up one");
+    check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == sb + 2,
+        "rules: and no server-only id moves (they start at the band, not past the pins)");
     write_text(root, "pack/enum.names", state.table_text[0]);
     check(agree(&state, root, "enum", "rules after two coins") == 9, "rules: the loader agrees after both");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "a", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
@@ -399,8 +402,9 @@ test_rules(const char* scratch_dir)
     write_text(root, "ported/q/pack/obj.names", "40=shared\n");
     check(Editor_AllocNsLoad(&state, root, "obj"), "rules: a lane's pin loads");
     check(Editor_AllocNsLookup(&state, "shared", &id, NULL, 0) && id == 40, "rules: the lane's pin holds everywhere");
-    check(Editor_AllocNsLookup(&state, "alone", &id, NULL, 0) && id == 41, "rules: and takes no server-only place");
-    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == 42, "rules: the next is after `alone`");
+    sb = state.server_base;
+    check(Editor_AllocNsLookup(&state, "alone", &id, NULL, 0) && id == sb, "rules: and takes no server-only place");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == sb + 1, "rules: the next is after `alone`");
     check(agree(&state, root, "obj", "rules (lane pin)") == 3, "rules: the loader agrees");
     Editor_AllocNsFree(&state);
 
@@ -426,8 +430,8 @@ test_rules(const char* scratch_dir)
     write_text(root, "configs/all.seq.compack", "9=walk\n");
     check(Editor_AllocNsLoad(&state, root, "seq") && state.table_length[0] == 0, "rules: no table is an empty one");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "dance", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
-              && id == 10,
-        "rules: the first server-only name is mark + 1");
+              && id == state.server_base,
+        "rules: the first server-only name is the first server-only id");
     check(strncmp(state.table_text[0], "// Our seq names", 16) == 0
               && memcmp(state.table_text[0] + state.table_length[0] - 6, "dance\n", 6) == 0,
         "rules: a new table starts with its header");
@@ -443,19 +447,19 @@ test_rules(const char* scratch_dir)
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
               && strcmp(name, "varp_troll_varbit") == 0,
         "rules: a bare var name is known by its full spelling");
-    check(Editor_AllocNsLookup(&state, "mine", &id, name, sizeof(name)) && id == 319
+    check(Editor_AllocNsLookup(&state, "mine", &id, name, sizeof(name)) && id == state.server_base
               && strcmp(name, "varp_torirs_mine") == 0,
         "rules: and ours by its full spelling, torirs and all");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "counter", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
-              && id == 320 && strcmp(name, "varp_torirs_counter") == 0,
+              && id == state.server_base + 1 && strcmp(name, "varp_torirs_counter") == 0,
         "rules: a new var is coined varp_torirs_<name>");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "varp_torirs_kept", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK
-              && id == 321 && strcmp(name, "varp_torirs_kept") == 0,
+              && id == state.server_base + 2 && strcmp(name, "varp_torirs_kept") == 0,
         "rules: a full name is kept as written");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "varp_torirs_mine", &id, name, sizeof(name))
                   == EDITOR_ALLOC_EXISTS
-              && id == 319,
+              && id == state.server_base,
         "rules: a full name already listed exists");
     Editor_AllocNsFree(&state);
 
@@ -467,13 +471,17 @@ test_rules(const char* scratch_dir)
         snprintf(last, sizeof(last), "%d=varp_last\n", TORIRSSERVER_VARP_COUNT - 2);
         write_text(root, "configs/all.varp.compack", last);
         check(Editor_AllocNsLoad(&state, root, "varp"), "rules: a nearly full varp space loads");
-        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "one_more", &id, name, sizeof(name))
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "one_more", &id, name, sizeof(name))
                       == EDITOR_ALLOC_OK
                   && id == TORIRSSERVER_VARP_COUNT - 1,
-            "rules: the last varp the server holds is handed out");
-        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "too_many", &id, name, sizeof(name))
+            "rules: the last client-range varp the server holds is handed out");
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "too_many", &id, name, sizeof(name))
                   == EDITOR_ALLOC_FULL,
-            "rules: no varp at or past the server's varp array");
+            "rules: no client varp at or past the server's varp array");
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "server_side", &id, name, sizeof(name))
+                      == EDITOR_ALLOC_OK
+                  && id == state.server_base,
+            "rules: a server-only varp still has its own slots");
         Editor_AllocNsFree(&state);
     }
 
@@ -519,13 +527,13 @@ test_plan(const char* scratch_dir)
     request.target = EDITOR_ALLOC_SERVER_ONLY;
     request.add_record = 1;
     next = Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY);
-    check(next == 6400, "plan: the first server-only varp is past the cache's");
+    check(next == (int64_t)RSCACHE_SERVER_ONLY_BAND, "plan: the first server-only varp is the band's first");
     check(Editor_AllocPlan(&state, &request, commands, 1, &result) == EDITOR_ALLOC_NO_ROOM,
         "plan: too few command slots is NO_ROOM");
     check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == next, "plan: and the state did not move");
 
     check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK, "plan: the plan is made");
-    check(result.id == 6400 && strcmp(result.name, "varp_torirs_flag") == 0, "plan: the coined var");
+    check(result.id == (int64_t)RSCACHE_SERVER_ONLY_BAND && strcmp(result.name, "varp_torirs_flag") == 0, "plan: the coined var");
     check(result.command_count == 2, "plan: the table line and the record");
     check(commands[0].doc_kind == EDITOR_DOC_TEXT && strcmp(commands[0].doc_key, "pack:varp.names") == 0,
         "plan: the line goes to pack:varp.names");
@@ -547,7 +555,7 @@ test_plan(const char* scratch_dir)
     check(strncmp(table->text, "// Our varp names", 17) == 0, "plan: an empty table gets the header");
     check(table->length > 18 && strcmp(table->text + table->length - 18, "\nvarp_torirs_flag\n") == 0,
         "plan: then the bare name, no id");
-    check(!strstr(table->text, "6400"), "plan: no id is written for a server-only name");
+    check(!strstr(table->text, "16777216"), "plan: no id is written for a server-only name");
     check(state.table_length[0] == table->length && memcmp(state.table_text[0], table->text, table->length) == 0,
         "plan: the state holds the text the commands made");
     check(strcmp(record.text->text, "[varp_torirs_flag]\n") == 0, "plan: the record's header");
@@ -557,7 +565,7 @@ test_plan(const char* scratch_dir)
     request.add_record = 0;
     request.names_file.text = table->text;
     request.names_file.length = table->length;
-    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK && result.id == 6401
+    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK && result.id == (int64_t)RSCACHE_SERVER_ONLY_BAND + 1
               && result.command_count == 1,
         "plan: a second name lands after the first");
     request.name = "pinned";
@@ -574,8 +582,8 @@ test_plan(const char* scratch_dir)
                          == 0,
             "plan: a client name is the pinned `id=name` line at mark + 1");
     }
-    check(Editor_AllocNsLookup(&state, "varp_torirs_flag", &next, NULL, 0) && next == 6401,
-        "plan: and the server-only names it passes move up one");
+    check(Editor_AllocNsLookup(&state, "varp_torirs_flag", &next, NULL, 0) && next == (int64_t)RSCACHE_SERVER_ONLY_BAND,
+        "plan: and no server-only name moves");
     Editor_AllocNsFree(&state);
 
     check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == 2, "plan: one undo takes the first plan back");

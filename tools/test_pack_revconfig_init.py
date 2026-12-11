@@ -96,16 +96,16 @@ class Tree(unittest.TestCase):
             "16 = varp @ ../../configs/all.varp.compack",
             "18 = config_18"])
         # The server output lists the server-only names too, with the ids the
-        # build gives them: past each type's pinned high-water mark (npc
-        # 27400, varp 0), the lane's without the line the root already states.
+        # build gives them: the band, 0x01000000 + n per namespace, the
+        # lane's without the line the root already states.
         self.assertEqual(body(read(out, "2_configs.server.pack")), [
             "9 = npc @ ../../configs/all.npc.compack tables/npc.client.names "
             "tables/npc.server.names tables/lane_a.npc.server.names",
             "16 = varp @ ../../configs/all.varp.compack tables/varp.server.names"])
         self.assertEqual(body(read(out, "tables/npc.client.names")), ["27400=td_melee"])
-        self.assertEqual(body(read(out, "tables/npc.server.names")), ["27401=td_server"])
-        self.assertEqual(body(read(out, "tables/lane_a.npc.server.names")), ["27402=lane_npc"])
-        self.assertEqual(body(read(out, "tables/varp.server.names")), ["1=bankpin"])
+        self.assertEqual(body(read(out, "tables/npc.server.names")), ["16777216=td_server"])
+        self.assertEqual(body(read(out, "tables/lane_a.npc.server.names")), ["16777217=lane_npc"])
+        self.assertEqual(body(read(out, "tables/varp.server.names")), ["16777216=bankpin"])
         self.assertEqual(stats["restated"], 1)
 
         # Names keep their ids; name hashes leave the pack line.

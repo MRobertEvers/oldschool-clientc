@@ -189,9 +189,9 @@ class Migrate(unittest.TestCase):
             self.assertFalse((self.tree / gone).exists(), gone)
         import name_ids
         ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp")}
-        # varps 0..2 are pinned in the cache's member index: ours start at 3.
-        self.assertEqual((ids["varp6400_bankpin"], ids["varp6401_ge_offer"]), (3, 4),
-                         "server-only names take the ids past the pinned high-water mark")
+        # Server-only names take the band, in table then line order.
+        self.assertEqual((ids["varp6400_bankpin"], ids["varp6401_ge_offer"]), (0x01000000, 0x01000001),
+                         "server-only names take the band")
         before = self.snapshot()
         m.step_tables(self.args(), [])
         self.assertEqual(before, self.snapshot(), "a second run changes nothing")

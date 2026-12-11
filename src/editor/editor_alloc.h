@@ -85,7 +85,9 @@ struct Editor_AllocNames
 struct Editor_AllocNs
 {
     char ns[48];
-    /** First id that may not be handed out; 0 = no ceiling. */
+    /** First client-range id that may not be handed out (0 = no ceiling);
+     *  server-only ids (from server_base) are bounded by the server's
+     *  server-only slots instead (varps: TORIRSSERVER_VARP_SERVER_ONLY_MAX). */
     int64_t ceiling;
     /** Composed ids (component): no table numbers one. */
     int not_allocatable;

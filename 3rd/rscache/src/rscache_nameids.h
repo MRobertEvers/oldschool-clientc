@@ -38,14 +38,13 @@
  * Where server-only ids start: RSCACHE_SERVER_ONLY_BAND when it is not 0,
  * else one past the namespace's pinned high-water mark.
  *
- * The design's band is 0x01000000, the first id no 24-bit client field can
- * hold. It is 0 until cachepack's name tables (port_lostcity's LC_Pack) store
- * a namespace by population: today they are dense by id, so one id at
- * 0x01000000 costs about 800 MB per table, and the server pack build was
- * measured to run out of memory on a 15 GB machine. Moving the server-only
- * range into the band is this constant, nothing else.
+ * The band is 0x01000000, the first id no 24-bit client field can hold:
+ * adding a client-visible record never moves a server-only id, and "can a
+ * client see this id" is one comparison. (It was 0 while cachepack's name
+ * tables were dense by id, when one id here cost ~800 MB per table; they
+ * store a namespace by population now.)
  */
-#define RSCACHE_SERVER_ONLY_BAND 0u
+#define RSCACHE_SERVER_ONLY_BAND 0x01000000u
 
 /** The first server-only id of a namespace whose highest pinned id is
  *  `high_water` (-1: none). */

@@ -849,7 +849,13 @@ choose(
         return EDITOR_ALLOC_EXISTS;
     *out_id = Editor_AllocNsNextId(state, target);
     if( state->ceiling > 0 && *out_id >= state->ceiling )
-        return EDITOR_ALLOC_FULL;
+    {
+        /* Two ranges: a client-range varp below the server's varp array, a
+         * server-only one (from server_base) within its server-only slots. */
+        if( *out_id < state->server_base
+            || *out_id - state->server_base >= (int64_t)TORIRSSERVER_VARP_SERVER_ONLY_MAX )
+            return EDITOR_ALLOC_FULL;
+    }
     if( rest || !state->prefix[0] )
         written = snprintf(out_name, name_size, "%s", name);
     else
