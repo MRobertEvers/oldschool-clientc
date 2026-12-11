@@ -4,6 +4,7 @@
 #include "torirs_pack_inputs.h"
 
 #include "../serverscript/ssc_hash.h"
+#include "torirs_server_revconfig.h"
 #include "torirs_spawn_text.h"
 
 #include "rscache_alloc.h"
@@ -457,6 +458,21 @@ walk_blobs(
     closedir(handle);
 }
 
+int
+TorirsPackInputs_IsCacheInput(const char* path)
+{
+    const char* name;
+    size_t prefix = strlen(TORIRSSERVER_REVCONFIG_FILE_PREFIX);
+    size_t length;
+
+    assert(path);
+    name = strrchr(path, '/');
+    name = name ? name + 1 : path;
+    length = strlen(name);
+    return !(length > prefix + 4 && strncmp(name, TORIRSSERVER_REVCONFIG_FILE_PREFIX, prefix) == 0 &&
+             strcmp(name + length - 4, ".ini") == 0);
+}
+
 /* The walks both ends make: `file` gets a path it can open. */
 static void
 walk_all(
@@ -477,7 +493,8 @@ walk_all(
     for( int i = 0; i < listed_count; i++ )
     {
         snprintf(path, sizeof(path), "%s/%s", content_dir, listed[i]);
-        file(user, path);
+        if( TorirsPackInputs_IsCacheInput(listed[i]) )
+            file(user, path);
         RSCACHE_FREE(listed[i]); /* RSCache_ServerPackInputs' */
     }
     RSCACHE_FREE(listed);

@@ -518,19 +518,6 @@ RSCache_EntryKindsIsDir(
     return kind;
 }
 
-/* A game server's rules for a revision (`server_revconfig_<rev>.ini`,
- * src/torirsserver/torirs_server_revconfig.h), which sits beside the pack
- * revconfig in pack/<rev>/ but is read by the server, not by any pack: no
- * cache is built from it, so changing it must not make one stale. */
-static int
-fingerprint_not_an_input(const char* name)
-{
-    size_t length = strlen(name);
-
-    return strncmp(name, "server_revconfig_", 17) == 0 && length > 4 &&
-           strcmp(name + length - 4, ".ini") == 0;
-}
-
 /* Every file under `dir` (relative path `rel`), or only config files. */
 static void
 fingerprint_walk(
@@ -579,8 +566,6 @@ fingerprint_walk(
             continue;
         }
         if( configs_only && !fingerprint_config_file(entry->d_name) )
-            continue;
-        if( fingerprint_not_an_input(entry->d_name) )
             continue;
         if( only_extension )
         {
