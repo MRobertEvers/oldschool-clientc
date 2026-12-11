@@ -424,7 +424,8 @@ def restamp(text: str) -> str:
 
 
 def git_files(root: Path, sub: str = ".") -> list[Path]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", sub],
+    # Tracked and not-yet-added files alike (not ignored ones: build output).
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "-co", "--exclude-standard", "--", sub],
                          capture_output=True, check=True).stdout.decode()
     return [root / f for f in out.split("\0") if f]
 
@@ -571,6 +572,7 @@ def step_vars(args, report: list[str]) -> None:
     if before != after:
         report.append(f"vars: {RENAMES_REL}: {len(read_renames_text(after)) - len(read_renames_text(before))} line(s) added")
         if args.write:
+            (tree / RENAMES_REL).parent.mkdir(parents=True, exist_ok=True)
             (tree / RENAMES_REL).write_text(after, encoding="utf-8")
     else:
         report.append(f"vars: {RENAMES_REL}: unchanged")
