@@ -6247,6 +6247,8 @@ test-web-derived:
 test-web-cache-invalidate:
 	node web/test/web_io_invalidate_test.js
 	node web/test/js5_invalidate_test.js
+	node web/test/web_io_login_crcs_test.js
+	node web/test/js5_returning_browser_test.js
 
 test-debug-overlay-visual: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o

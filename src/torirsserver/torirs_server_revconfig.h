@@ -45,6 +45,11 @@
 #include <stdint.h>
 
 #define TORIRSSERVER_REVCONFIG_ENV "TORIRSSERVER_SERVER_REVCONFIG"
+/** The file's name is this prefix, the revision, and `.ini`. It sits in
+ *  `<content>/pack/<rev>/` beside the pack revconfig, but no cache is built
+ *  from it: the server cache's inputs leave it out (torirs_pack_inputs.c,
+ *  TorirsPackInputs_IsCacheInput), so a change of rules is not a stale cache. */
+#define TORIRSSERVER_REVCONFIG_FILE_PREFIX "server_revconfig_"
 
 struct ToriRSServerRevconfig
 {
