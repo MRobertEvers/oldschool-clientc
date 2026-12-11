@@ -39,7 +39,7 @@ void packet_opobj4_v2_v7_in(RsprotExec *x, MsgOpObj4V2 *m);
 void packet_opobj4_v2_v8_in(RsprotExec *x, MsgOpObj4V2 *m);
 /* v9 -- revs osrsm242. */
 void packet_opobj4_v2_v9_in(RsprotExec *x, MsgOpObj4V2 *m);
-/* v10 -- revs osrs243.4-243.7. */
+/* v10 -- revs osrs243_loc_npc_obj. */
 void packet_opobj4_v2_v10_in(RsprotExec *x, MsgOpObj4V2 *m);
 
 /* Per-revision entry points: what revision R calls is packet_opobj4_v2_<R>_in. */
@@ -50,13 +50,7 @@ void packet_opobj4_v2_v10_in(RsprotExec *x, MsgOpObj4V2 *m);
 #define packet_opobj4_v2_osrs241_in packet_opobj4_v2_v5_in
 #define packet_opobj4_v2_osrs242_in packet_opobj4_v2_v6_in
 #define packet_opobj4_v2_osrs243_in packet_opobj4_v2_v7_in
-#define packet_opobj4_v2_osrs243_1_in packet_opobj4_v2_v7_in
-#define packet_opobj4_v2_osrs243_2_in packet_opobj4_v2_v7_in
-#define packet_opobj4_v2_osrs243_3_in packet_opobj4_v2_v7_in
-#define packet_opobj4_v2_osrs243_4_in packet_opobj4_v2_v10_in
-#define packet_opobj4_v2_osrs243_5_in packet_opobj4_v2_v10_in
-#define packet_opobj4_v2_osrs243_6_in packet_opobj4_v2_v10_in
-#define packet_opobj4_v2_osrs243_7_in packet_opobj4_v2_v10_in
+#define packet_opobj4_v2_osrs243_loc_npc_obj_in packet_opobj4_v2_v10_in
 #define packet_opobj4_v2_osrsm241_in packet_opobj4_v2_v8_in
 #define packet_opobj4_v2_osrsm242_in packet_opobj4_v2_v9_in
 

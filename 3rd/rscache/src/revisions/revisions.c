@@ -84,19 +84,11 @@ RSCache_ProfileByName(
         }
     }
     /* osrs243's derived revisions (osrs243_<set>): by name, as the registry's. */
-    for( int m = 1; m < 8; m++ )
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
     {
-        if( strcmp(RSCACHE_REV_OSRS243_WIDE[m].name, name) == 0 )
+        if( strcmp(RSCACHE_REV_OSRS243_DERIVED[i].name, name) == 0 )
         {
-            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_WIDE[m]);
-            return true;
-        }
-    }
-    for( int i = 0; i < 2; i++ )
-    {
-        if( strcmp(RSCACHE_REV_OSRS243_PARAM[i].name, name) == 0 )
-        {
-            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_PARAM[i]);
+            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_DERIVED[i]);
             return true;
         }
     }
@@ -143,15 +135,13 @@ static const struct
 static int
 wide_table_mask(const struct RSCache_Rev* rev)
 {
-    for( int m = 0; m < 8; m++ )
+    if( rev == &RSCACHE_REV_OSRS243 )
+        return 0;
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
     {
-        if( rev == &RSCACHE_REV_OSRS243_WIDE[m] )
-            return m;
+        if( rev == &RSCACHE_REV_OSRS243_DERIVED[i] )
+            return (int)RSCACHE_REV_OSRS243_DERIVED_MASK[i];
     }
-    if( rev == &RSCACHE_REV_OSRS243_PARAM[0] )
-        return (int)RSCACHE_WIDE_PARAM;
-    if( rev == &RSCACHE_REV_OSRS243_PARAM[1] )
-        return (int)(RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
     return -1;
 }
 
@@ -200,7 +190,10 @@ RSCache_WideParse(
             bit = RSCACHE_WIDE_ALL;
         else
             bit = RSCache_WideTypeBit(text, length);
-        if( !bit )
+        /* One spelling per set: types in bit order, none twice (`all` only
+         * where nothing it covers came before). A type whose bit is below one
+         * already read is out of order; the word is the bad one. */
+        if( !bit || (mask & bit) || bit < mask )
         {
             size_t n = length < bad_size - 1 ? length : bad_size - 1;
             memcpy(bad, text, n);
@@ -255,13 +248,29 @@ RSCache_RevDerived(
     /* Only the latest revision has wide forms: ours sit beside its layout. */
     if( rev != &RSCACHE_REV_OSRS243 )
         return NULL;
-    if( !(mask & RSCACHE_WIDE_PARAM) )
-        return &RSCACHE_REV_OSRS243_WIDE[mask];
-    /* With param: only the sets a client can take have a table. */
-    if( mask == RSCACHE_WIDE_PARAM )
-        return &RSCACHE_REV_OSRS243_PARAM[0];
-    if( mask == (RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM) )
-        return &RSCACHE_REV_OSRS243_PARAM[1];
+    /* Only the sets listed have a revision (osrs243_wide.c). */
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
+    {
+        if( RSCACHE_REV_OSRS243_DERIVED_MASK[i] == mask )
+            return &RSCACHE_REV_OSRS243_DERIVED[i];
+    }
+    return NULL;
+}
+
+const struct RSCache_Rev*
+RSCache_RevDerivedClient(
+    const struct RSCache_Rev* rev,
+    uint32_t mask)
+{
+    const struct RSCache_Rev* derived = RSCache_RevDerived(rev, mask);
+
+    if( !derived || mask == 0 )
+        return derived;
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
+    {
+        if( derived == &RSCACHE_REV_OSRS243_DERIVED[i] )
+            return RSCACHE_REV_OSRS243_DERIVED_CLIENT[i] ? derived : NULL;
+    }
     return NULL;
 }
 

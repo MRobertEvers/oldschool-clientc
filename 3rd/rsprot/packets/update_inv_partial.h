@@ -58,7 +58,7 @@ typedef struct MsgUpdateInvPartial
 
 /* v1 -- revs 221-242 (RSProx's decoder is the same at every revision 227-241). */
 void packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m);
-/* v2 -- osrs243.4-243.7: v1 with wide objs. */
+/* v2 -- osrs243_loc_npc_obj: v1 with wide objs. */
 void packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m);
 
 #define packet_update_inv_partial_osrs1_out packet_update_inv_partial_v1_out
@@ -85,13 +85,7 @@ void packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m);
 #define packet_update_inv_partial_osrs241_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrs242_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrs243_out packet_update_inv_partial_v1_out
-#define packet_update_inv_partial_osrs243_1_out packet_update_inv_partial_v1_out
-#define packet_update_inv_partial_osrs243_2_out packet_update_inv_partial_v1_out
-#define packet_update_inv_partial_osrs243_3_out packet_update_inv_partial_v1_out
-#define packet_update_inv_partial_osrs243_4_out packet_update_inv_partial_v2_out
-#define packet_update_inv_partial_osrs243_5_out packet_update_inv_partial_v2_out
-#define packet_update_inv_partial_osrs243_6_out packet_update_inv_partial_v2_out
-#define packet_update_inv_partial_osrs243_7_out packet_update_inv_partial_v2_out
+#define packet_update_inv_partial_osrs243_loc_npc_obj_out packet_update_inv_partial_v2_out
 #define packet_update_inv_partial_osrsm241_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrsm242_out packet_update_inv_partial_v1_out
 

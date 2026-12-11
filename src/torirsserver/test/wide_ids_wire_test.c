@@ -2,20 +2,21 @@
  * Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
  * each osrs243 wire against the client's codec for the same revision.
  *
- * A wide set is a revision of its own: osrs243.<mask> (RSProt's derived
- * revision, 3rd/rsprot/spec/tables/osrs243_<mask>.ini; loc = 1, npc = 2,
- * obj = 4). The server reaches it as the wire "osrs243_<mask>"
- * (ToriRSServer_WireByName, the vtable the running server calls); the client
- * as the generated codec packet_<x>_osrs243_<mask>_{out,in}, which is what its
- * src/net/rev/osrs243_<mask> executor runs. Nothing here sets a flag: the
- * revision is the only switch. Per widened packet and per revision:
+ * A wide set is a revision of its own: osrs243_<set> (RSProt's derived
+ * revision, 3rd/rsprot/spec/tables/osrs243_<set>.ini, the set's types joined
+ * with '_' in bit order: osrs243_loc_npc_obj). The server reaches it as that
+ * wire (ToriRSServer_WireByName, the vtable the running server calls); the
+ * client as the generated codec packet_<x>_osrs243_<set>_{out,in}, which is
+ * what its src/net/rev/osrs243_<set> executor runs. Nothing here sets a flag:
+ * the revision is the only switch. Per widened packet and per set a table file
+ * names (k_sets):
  *
- *   - every revision carries an id up to 65,535 both ways;
- *   - a revision whose set names the packet's type carries 70,001 and
- *     0x00FFFFFE, and the packet is two bytes longer per id field;
- *   - a revision whose set does not name it writes the bytes osrs243 writes
- *     (narrow unchanged, and the wide set's other types do not leak in).
- *
+ *   - osrs243 and every set carry an id up to 65,535 both ways;
+ *   - a set naming the packet's type carries 70,001 and 0x00FFFFFE, and the
+ *     packet is two bytes longer per id field;
+ *   - a set not naming it writes the bytes osrs243 writes;
+ *   - no other set has a wire.
+
  * Outbound packets are written by the server's wire and read by the client's
  * codec. Inbound packets are written by the client's codec and translated by
  * the server's wire into the canonical body the world handlers read
@@ -27,6 +28,8 @@
  *   make -C src test-wide-ids-wire
  */
 #include "rsprot_buf.h"
+#include "rscache_profile.h"
+#include "rscache_revs.h"
 
 #include "../torirs_server_wire.h"
 #include "../torirs_server_zone.h"
@@ -65,6 +68,10 @@
 #define WIDE_NPC 2
 #define WIDE_OBJ 4
 #define MASKS 8
+/* The wide sets a table file names (3rd/rsprot/spec/tables/osrs243_<set>.ini):
+ * each has a wire and a client codec; no other set has either. */
+static const int k_sets[] = { WIDE_LOC | WIDE_NPC | WIDE_OBJ };
+#define SET_COUNT ((int)(sizeof(k_sets) / sizeof(k_sets[0])))
 
 static int g_checks;
 static int g_failures;
@@ -91,21 +98,17 @@ struct Bytes
 /* The client's codec for one prot, indexed by the wide mask (0 = osrs243). */
 #define BY_MASK(P, DIR)                                                                            \
     {                                                                                              \
-        P##_osrs243_##DIR, P##_osrs243_1_##DIR, P##_osrs243_2_##DIR, P##_osrs243_3_##DIR,          \
-            P##_osrs243_4_##DIR, P##_osrs243_5_##DIR, P##_osrs243_6_##DIR, P##_osrs243_7_##DIR     \
+        [0] = P##_osrs243_##DIR, [7] = P##_osrs243_loc_npc_obj_##DIR                               \
     }
 
 static const struct ToriRSServerWire*
 wire_for(int mask)
 {
-    char name[16];
     const struct ToriRSServerWire* wire;
 
-    if( mask == 0 )
-        snprintf(name, sizeof(name), "osrs243");
-    else
-        snprintf(name, sizeof(name), "osrs243_%d", mask);
-    wire = ToriRSServer_WireByName(name);
+    /* By the set's name: osrs243_<types in bit order>. */
+    assert(mask == 0 || mask == (WIDE_LOC | WIDE_NPC | WIDE_OBJ));
+    wire = ToriRSServer_WireByName(mask == 0 ? "osrs243" : "osrs243_loc_npc_obj");
     assert(wire);
     assert(wire->payload);
     assert(wire->translate_in);
@@ -699,38 +702,40 @@ main(void)
         check(!write_aborts(&k_cases[i], 0, 65534), what);
     }
 
-    for( int mask = 1; mask < MASKS; mask++ )
+    for( int set = 0; set < SET_COUNT; set++ )
     {
+        int const mask = k_sets[set];
+
         for( int i = 0; i < CASE_COUNT; i++ )
         {
             const struct Case* c = &k_cases[i];
             struct Bytes b;
             int got = -2;
 
-            snprintf(what, sizeof(what), "osrs243.%d: %s carries 15056", mask, c->name);
+            snprintf(what, sizeof(what), "osrs243_%d: %s carries 15056", mask, c->name);
             check(c->write(mask, 15056, &b) && c->read(mask, &b, &got) && got == 15056, what);
             if( (mask & c->bit) == 0 )
             {
-                snprintf(what, sizeof(what), "osrs243.%d: %s is osrs243's, byte for byte", mask,
+                snprintf(what, sizeof(what), "osrs243_%d: %s is osrs243's, byte for byte", mask,
                          c->name);
                 check(b.size == base[i].size &&
                           memcmp(b.data, base[i].data, (size_t)b.size) == 0,
                       what);
                 if( c->refuses )
                 {
-                    snprintf(what, sizeof(what), "osrs243.%d: %s refuses id 70001 (aborts)",
+                    snprintf(what, sizeof(what), "osrs243_%d: %s refuses id 70001 (aborts)",
                              mask, c->name);
                     check(write_aborts(c, mask, 70001), what);
                 }
                 continue;
             }
-            snprintf(what, sizeof(what), "osrs243.%d: %s is %d byte(s) longer", mask, c->name,
+            snprintf(what, sizeof(what), "osrs243_%d: %s is %d byte(s) longer", mask, c->name,
                      2 * c->id_fields);
             check(b.size == base[i].size + 2 * c->id_fields, what);
-            snprintf(what, sizeof(what), "osrs243.%d: %s carries 70001", mask, c->name);
+            snprintf(what, sizeof(what), "osrs243_%d: %s carries 70001", mask, c->name);
             got = -2;
             check(c->write(mask, 70001, &b) && c->read(mask, &b, &got) && got == 70001, what);
-            snprintf(what, sizeof(what), "osrs243.%d: %s carries 0x00FFFFFE", mask, c->name);
+            snprintf(what, sizeof(what), "osrs243_%d: %s carries 0x00FFFFFE", mask, c->name);
             got = -2;
             check(c->write(mask, 0x00FFFFFE, &b) && c->read(mask, &b, &got) && got == 0x00FFFFFE,
                   what);
@@ -740,8 +745,9 @@ main(void)
     /* "No item" is -1 in the canonical body at every revision, whatever
      * sentinel the revision's own layout carries; and a wide revision's obj
      * 65535 is an obj, not "no item". */
-    for( int mask = 0; mask < MASKS; mask++ )
+    for( int set = -1; set < SET_COUNT; set++ )
     {
+        int const mask = set < 0 ? 0 : k_sets[set];
         struct Bytes b;
         int got = 0;
 
@@ -754,11 +760,55 @@ main(void)
         check(w_if_buttond(mask, -1, &b) && r_if_buttond(mask, &b, &got) && got == -1, what);
         if( mask & WIDE_OBJ )
         {
-            snprintf(what, sizeof(what), "osrs243.%d: obj 65535 is an obj, not no item", mask);
+            snprintf(what, sizeof(what), "osrs243_%d: obj 65535 is an obj, not no item", mask);
             got = 0;
             check(w_if_buttonx(mask, 65535, &b) && r_if_buttonx(mask, &b, &got) && got == 65535,
                   what);
         }
+    }
+
+    /* Only the sets a table file names have a wire: the partial ones are gone,
+     * and the old numeric spelling names nothing. */
+    for( int mask = 1; mask < MASKS; mask++ )
+    {
+        int named = 0;
+
+        for( int set = 0; set < SET_COUNT; set++ )
+            named |= k_sets[set] == mask;
+        snprintf(what, sizeof(what), "set %d: %s", mask, named ? "has a wire" : "has no wire");
+        check((ToriRSServer_WireForWideIds(ToriRSServer_WireByName("osrs243"), (uint32_t)mask) !=
+               NULL) == named,
+              what);
+    }
+    check(ToriRSServer_WireByName("osrs243_7") == NULL, "osrs243_7 names no wire");
+
+    /* rscache's derived tables a client can take are exactly the derived
+     * wires, by name: one list of sets, wherever it is kept. */
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
+    {
+        const struct RSCache_Rev* rev = &RSCACHE_REV_OSRS243_DERIVED[i];
+        const struct ToriRSServerWire* wire = ToriRSServer_WireByName(rev->name);
+
+        snprintf(what, sizeof(what), "%s: %s", rev->name,
+                 RSCACHE_REV_OSRS243_DERIVED_CLIENT[i] ? "a client set has a wire of its name"
+                                                       : "a server-only set has no wire");
+        check((wire != NULL) == (RSCACHE_REV_OSRS243_DERIVED_CLIENT[i] != 0), what);
+        if( wire )
+        {
+            snprintf(what, sizeof(what), "%s: the wire's set is the table's", rev->name);
+            check(wire->wide_ids == RSCACHE_REV_OSRS243_DERIVED_MASK[i], what);
+        }
+    }
+    for( int i = 0; i < ToriRSServer_WireCount(); i++ )
+    {
+        const struct ToriRSServerWire* wire = ToriRSServer_WireAt(i);
+
+        if( !wire->wide_ids )
+            continue;
+        snprintf(what, sizeof(what), "wire %s: a client revision of its set in rscache", wire->name);
+        check(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, wire->wide_ids) ==
+                  RSCache_RevByName(wire->name),
+              what);
     }
 
     printf("wide_ids_wire: %d checks, %d failed\n", g_checks, g_failures);

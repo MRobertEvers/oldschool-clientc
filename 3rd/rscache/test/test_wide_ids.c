@@ -51,6 +51,13 @@ test_profile(void)
     RSCACHE_CHECK(!RSCache_WideParse("loc seq", &mask, bad, sizeof(bad)));
     RSCACHE_CHECK_STR_EQ(bad, "seq");
     RSCACHE_CHECK_EQ(mask, 5);
+    RSCACHE_CHECK(!RSCache_WideParse("npc loc", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_STR_EQ(bad, "loc");
+    RSCACHE_CHECK(!RSCache_WideParse("loc loc", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_STR_EQ(bad, "loc");
+    RSCACHE_CHECK(!RSCache_WideParse("all obj", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK(RSCache_WideParse("all param", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
     RSCache_WideName(RSCACHE_WIDE_OBJ | RSCACHE_WIDE_LOC, name, sizeof(name));
     RSCACHE_CHECK_STR_EQ(name, "loc obj");
     RSCache_WideName(0, name, sizeof(name));
@@ -63,10 +70,15 @@ test_profile(void)
     RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
     RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_v4);
 
-    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_LOC | RSCACHE_WIDE_OBJ));
-    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_LOC | RSCACHE_WIDE_OBJ);
+    /* A set with no derived revision is refused: only the sets a table names
+     * exist (loc npc obj; param for the server's bodies). */
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&p, RSCACHE_WIDE_LOC | RSCACHE_WIDE_OBJ));
+    RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&p, RSCACHE_WIDE_NPC));
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_ALL));
+    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_ALL);
     RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v1);
-    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_v9);
+    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v1);
     RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v1);
     /* Identity unchanged: RSCache_ProfileRev accepts it. */
     RSCACHE_CHECK(RSCache_ProfileRev(&p) == p.rev);
@@ -75,22 +87,21 @@ test_profile(void)
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&p) & RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS,
                      RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS);
     /* Re-widening starts from the plain table. */
-    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_NPC));
-    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_NPC);
-    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_v4);
-    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v1);
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_PARAM));
+    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_PARAM);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_param_v1);
     RSCACHE_CHECK(RSCache_ProfileWiden(&p, 0));
     RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
 
     /* Only osrs243 has wide forms; Jagex tables are never widened. */
     struct RSCache old;
     RSCACHE_CHECK(RSCache_ProfileByName("osrs242", &old));
-    RSCACHE_CHECK(!RSCache_ProfileWiden(&old, RSCACHE_WIDE_LOC));
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&old, RSCACHE_WIDE_ALL));
     RSCACHE_CHECK(old.rev == &RSCACHE_REV_OSRS242);
     RSCACHE_CHECK(RSCache_ProfileWiden(&old, 0));
     RSCACHE_CHECK(!RSCache_ProfileWiden(&p, 0x80));
-    for( int m = 0; m < 8; m++ )
-        RSCACHE_CHECK(RSCache_OpFormVerify(RSCACHE_REV_OSRS243_WIDE[m].loc.loc));
+    for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
+        RSCACHE_CHECK(RSCache_OpFormVerify(RSCACHE_REV_OSRS243_DERIVED[i].loc.loc));
 }
 
 /* Big-endian helpers for hand-made records. */
@@ -116,7 +127,7 @@ static void
 test_loc(void)
 {
     RSCACHE_TEST_GROUP("loc");
-    struct RSCache wide = wide243(RSCACHE_WIDE_LOC);
+    struct RSCache wide = wide243(RSCACHE_WIDE_ALL);
     struct RSCache narrow = plain243();
     uint8_t in[64];
     uint8_t out[256];
@@ -177,7 +188,7 @@ static void
 test_npc(void)
 {
     RSCACHE_TEST_GROUP("npc");
-    struct RSCache wide = wide243(RSCACHE_WIDE_NPC);
+    struct RSCache wide = wide243(RSCACHE_WIDE_ALL);
     struct RSCache narrow = plain243();
     uint8_t in[64];
     uint8_t out[512];
@@ -227,7 +238,7 @@ static void
 test_obj(void)
 {
     RSCACHE_TEST_GROUP("obj");
-    struct RSCache wide = wide243(RSCACHE_WIDE_OBJ);
+    struct RSCache wide = wide243(RSCACHE_WIDE_ALL);
     struct RSCache narrow = plain243();
     uint8_t in[64];
     uint8_t out[512];
@@ -286,17 +297,24 @@ test_obj(void)
 static void
 test_derived_revisions(void)
 {
+    static const struct
+    {
+        const char* name;
+        uint32_t mask;
+    } k_sets[] = {
+        { "osrs243_loc_npc_obj", RSCACHE_WIDE_ALL },
+        { "osrs243_param", RSCACHE_WIDE_PARAM },
+        { "osrs243_loc_npc_obj_param", RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM },
+    };
     struct RSCache p;
-    char name[32];
 
     printf("-- derived revisions\n");
-    for( uint32_t m = 1; m < 8; m++ )
+    for( size_t i = 0; i < sizeof(k_sets) / sizeof(k_sets[0]); i++ )
     {
-        snprintf(name, sizeof(name), "osrs243_%u", (unsigned)m);
-        RSCACHE_CHECK(RSCache_ProfileByName(name, &p));
-        RSCACHE_CHECK(RSCache_ProfileWide(&p) == m);
-        RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == p.rev);
-        RSCACHE_CHECK(strcmp(p.rev->name, name) == 0);
+        RSCACHE_CHECK(RSCache_ProfileByName(k_sets[i].name, &p));
+        RSCACHE_CHECK(RSCache_ProfileWide(&p) == k_sets[i].mask);
+        RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, k_sets[i].mask) == p.rev);
+        RSCACHE_CHECK(strcmp(p.rev->name, k_sets[i].name) == 0);
         /* The identity stays osrs243's: an identity finds the base. */
         RSCACHE_CHECK(p.revision == 243);
         RSCACHE_CHECK(RSCache_RevForIdentity(p.game, p.epoch, p.revision, p.quirks) ==
@@ -305,8 +323,17 @@ test_derived_revisions(void)
         RSCACHE_CHECK(RSCache_RevDerived(p.rev, 0) == &RSCACHE_REV_OSRS243);
     }
     RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
-    RSCACHE_CHECK(RSCache_RevDerived(RSCache_RevByName("osrs239"), RSCACHE_WIDE_LOC) == NULL);
-    RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_8", &p));
+    RSCACHE_CHECK(RSCache_RevDerived(RSCache_RevByName("osrs239"), RSCACHE_WIDE_ALL) == NULL);
+    /* The partial sets and the old numeric spelling are gone. */
+    for( uint32_t m = 1; m < 7; m++ )
+        RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == NULL);
+    RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_ALL) ==
+                  RSCache_RevByName("osrs243_loc_npc_obj"));
+    RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_PARAM) == NULL);
+    RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_LOC) == NULL);
+    RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_7", &p));
+    RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_1", &p));
 }
 
 /* One 249 entry: an int param `key` = `value`, then the terminator. `key_bytes`
@@ -368,9 +395,9 @@ test_param(void)
     RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_LOC | RSCACHE_WIDE_PARAM) ==
                   NULL);
     RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_PARAM) ==
-                  &RSCACHE_REV_OSRS243_PARAM[0]);
+                  &RSCACHE_REV_OSRS243_DERIVED[1]);
     RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM) ==
-                  &RSCACHE_REV_OSRS243_PARAM[1]);
+                  &RSCACHE_REV_OSRS243_DERIVED[2]);
 
     n = params_record(in, 4, 0x01000001, 77);
     small_n = params_record(small, 3, 5, 77);

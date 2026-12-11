@@ -54,19 +54,7 @@ GameProtoRev_OSRS242(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRS243(void);
 struct GameProtoRevTable const*
-GameProtoRev_OSRS243_1(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_2(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_3(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_4(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_5(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_6(void);
-struct GameProtoRevTable const*
-GameProtoRev_OSRS243_7(void);
+GameProtoRev_OSRS243_LOC_NPC_OBJ(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRSM241(void);
 struct GameProtoRevTable const*
@@ -105,13 +93,7 @@ GameProtoRev_RS289(void);
     X(OSRS241, 241) \
     X(OSRS242, 242) \
     X(OSRS243, 243) \
-    X(OSRS243_1, 243) \
-    X(OSRS243_2, 243) \
-    X(OSRS243_3, 243) \
-    X(OSRS243_4, 243) \
-    X(OSRS243_5, 243) \
-    X(OSRS243_6, 243) \
-    X(OSRS243_7, 243) \
+    X(OSRS243_LOC_NPC_OBJ, 243) \
     X(OSRSM241, 241) \
     X(OSRSM242, 242) \
     X(RS225, 225) \

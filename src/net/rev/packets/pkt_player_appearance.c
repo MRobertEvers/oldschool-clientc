@@ -567,8 +567,6 @@ slot_wide_obj(
 static const struct V5Form k_form_v5 = { 0, npc_u16, slot_tagged };
 static const struct V5Form k_form_v6 = { 1, npc_u16, slot_tagged };
 /* osrs243's derived revisions (wide ids, src/net/rev/revisions.ini). */
-static const struct V5Form k_form_v6_wide_obj = { 1, npc_u16, slot_wide_obj };
-static const struct V5Form k_form_v6_wide_npc = { 1, npc_u32, slot_tagged };
 static const struct V5Form k_form_v6_wide_npc_obj = { 1, npc_u32, slot_wide_obj };
 
 /* The form of a 239+ encoding; NULL for the classic and osrs1 blocks. */
@@ -580,10 +578,6 @@ v5_form(enum AppearanceEncoding encoding)
         return &k_form_v5;
     if( encoding == APPEARANCE_ENC_V6 )
         return &k_form_v6;
-    if( encoding == APPEARANCE_ENC_V6_WIDE_OBJ )
-        return &k_form_v6_wide_obj;
-    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC )
-        return &k_form_v6_wide_npc;
     if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
         return &k_form_v6_wide_npc_obj;
     return NULL;

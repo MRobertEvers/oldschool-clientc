@@ -190,7 +190,9 @@ RSCache_WideTypeBit(
 
 /**
  * Parse a whitespace-separated wide set (`loc npc`, `all`, or empty for
- * none) into `*out_mask`. Returns true, or false with the first unknown word
+ * none) into `*out_mask`. One spelling per set: the types in RSCACHE_WIDE_*
+ * bit order, none twice (`npc loc` and `loc loc` are refused, the out-of-order
+ * or repeated word in `bad`). Returns true, or false with the first unknown word
  * in `bad` (NUL-terminated, at most `bad_size` bytes) and *out_mask
  * untouched.
  */
@@ -219,6 +221,17 @@ struct RSCache_Rev;
  */
 const struct RSCache_Rev*
 RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask);
+
+/**
+ * RSCache_RevDerived for a set a CLIENT can take: one RSProt has a table for
+ * (3rd/rsprot/spec/tables/osrs243_<set>.ini), so a client codec and a server
+ * wire exist. NULL for a set only the server's bodies use (`param`) or no
+ * table names. What a pack revconfig's `[ids] wide` is held to.
+ */
+const struct RSCache_Rev*
+RSCache_RevDerivedClient(
     const struct RSCache_Rev* rev,
     uint32_t mask);
 

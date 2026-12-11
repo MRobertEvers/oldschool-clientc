@@ -73,6 +73,10 @@ struct TorirsPack_Wide
     char types[TORIRSPACK_WIDE_MAX][64];
 };
 
+/** The set as RSCACHE_WIDE_* bits. */
+uint32_t
+TorirsPack_WideMask(const struct TorirsPack_Wide* wide);
+
 /* `[sources]`, paths resolved against the revconfig that stated them. */
 #define TORIRSPACK_ROOTS_MAX 16
 #define TORIRSPACK_LANES_MAX 8

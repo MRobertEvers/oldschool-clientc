@@ -1,5 +1,5 @@
 /*
- * NPC_INFO at revision osrs243.7: the constants of the version(s) it carries (v6),
+ * NPC_INFO at revision osrs243_loc_npc_obj: the constants of the version(s) it carries (v6),
  * and their entry points. The flag bits, the dispatch's block order, each field's
  * byte transform and each record's field order are this revision's; the shapes
  * are rsprot_info_blocks.c and rsprot_info_worldentity.c.
@@ -33,7 +33,7 @@
 
 /* clang-format off */
 static void
-npc_info_osrs243_7_v6_record(RsprotBuf *b, int delta_bits, RsprotNpcRecord *r)
+npc_info_osrs243_loc_npc_obj_v6_record(RsprotBuf *b, int delta_bits, RsprotNpcRecord *r)
 {
     static const int k_spawn_bits[4] = { 18, 19, 20, 32 };
     static const int k_type_bits[4] = { 12, 14, 17, 24 };
@@ -51,7 +51,7 @@ npc_info_osrs243_7_v6_record(RsprotBuf *b, int delta_bits, RsprotNpcRecord *r)
 
 /* clang-format on */
 static int
-npc_info_osrs243_7_v6_blocks(RsprotInfoBlocks *t, const NpcInfoV6 *k)
+npc_info_osrs243_loc_npc_obj_v6_blocks(RsprotInfoBlocks *t, const NpcInfoV6 *k)
 {
     if ((t->flag & BIT_HEAD_CUSTOMISATION_V2) != 0 &&
         !rsprot_info_head_custom_typed(t, BIT_HEAD_CUSTOMISATION_V2, &k->head_customisation_v2))
@@ -117,11 +117,11 @@ npc_info_osrs243_7_v6_blocks(RsprotInfoBlocks *t, const NpcInfoV6 *k)
 }
 
 /* clang-format off */
-static const NpcInfoV6 k_npc_info_osrs243_7_v6 = {
+static const NpcInfoV6 k_npc_info_osrs243_loc_npc_obj_v6 = {
     .ext = { 0x4, 0x2000, 0x200000 },
     .illegal = 0x440040,
-    .record = npc_info_osrs243_7_v6_record,
-    .blocks = npc_info_osrs243_7_v6_blocks,
+    .record = npc_info_osrs243_loc_npc_obj_v6_record,
+    .blocks = npc_info_osrs243_loc_npc_obj_v6_blocks,
     .spotanim_loop = {
         .count = rsprot_g1_neg,
         .slot = rsprot_g1_neg,
@@ -267,21 +267,21 @@ static const NpcInfoV6 k_npc_info_osrs243_7_v6 = {
 /* clang-format on */
 
 int
-npc_info_small_v6_osrs243_7(
+npc_info_small_v6_osrs243_loc_npc_obj(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out)
 {
     return npc_info_small_v6(
-        &k_npc_info_osrs243_7_v6, data, len, lengths, ctx, out);
+        &k_npc_info_osrs243_loc_npc_obj_v6, data, len, lengths, ctx, out);
 }
 
 int
-npc_info_large_v6_osrs243_7(
+npc_info_large_v6_osrs243_loc_npc_obj(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out)
 {
     return npc_info_large_v6(
-        &k_npc_info_osrs243_7_v6, data, len, lengths, ctx, out);
+        &k_npc_info_osrs243_loc_npc_obj_v6, data, len, lengths, ctx, out);
 }
 
 #undef BIT_HEAD_CUSTOMISATION_V2
