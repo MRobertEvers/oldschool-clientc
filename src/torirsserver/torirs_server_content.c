@@ -3977,7 +3977,33 @@ ToriRSServer_ContentLoad(
     {
         int unmapped = -1;
         int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, -1, NULL, NULL);
+        int64_t server_need = ToriRSServer_VarpSlots()->server_count;
 
+        /*
+         * A server-only varp the tables declare but the pack has no record of
+         * -- a lane's own (`ported/<lane>/pack/varp.names`) in a build that
+         * composes no lane -- still has its id: the numbering is the whole
+         * tree's (rscache_nameids.h). The mapping takes it as long as the
+         * server-only slots hold it; only past them is it an error.
+         */
+        for( int i = 0; i < count; i++ )
+        {
+            int id = -1;
+
+            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, NULL);
+            if( TORIRSSERVER_ID_IS_SERVER_ONLY(id)
+                && (int64_t)id - TORIRSSERVER_ID_SERVER_BASE + 1 > server_need )
+                server_need = (int64_t)id - TORIRSSERVER_ID_SERVER_BASE + 1;
+        }
+        if( server_need > ToriRSServer_VarpSlots()->server_count
+            && ToriRSServer_VarpSlots()->client_top + server_need
+                   <= ToriRSServer_VarpSlots()->capacity )
+        {
+            struct ToriRSServerIdSlots grown = *ToriRSServer_VarpSlots();
+
+            grown.server_count = (int32_t)server_need;
+            ToriRSServer_VarpSlotsSet(&grown);
+        }
         for( int i = 0; i < count; i++ )
         {
             int id = -1;

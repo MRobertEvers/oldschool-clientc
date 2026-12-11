@@ -1471,8 +1471,8 @@ selftest_park_player(
     for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
     {
         srv->npcs[i].combat_target = -1;
-        srv->npcs[i].script_vars[ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN,
-                                                            "npc_lastcombat")] = 0;
+        srv->npcs[i].script_vars[ToriRSServer_VarnSlot(
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN, "npc_lastcombat"))] = 0;
     }
     /* A section that repositions the player is starting over, so anything the
      * last one left pending goes with it. Leaving it is how one section's
@@ -25190,8 +25190,8 @@ ToriRSServer_WorldSelftest(void)
             /* Both halves: the player's hit stamps the goblin
              * (`[proc,npc_retaliate]`), or it would stay available to everybody
              * else for the whole fight. */
-            SELFTEST_CHECK(a->script_vars[ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN,
-                                                                     "npc_lastcombat")] > 0,
+            SELFTEST_CHECK(a->script_vars[ToriRSServer_VarnSlot(ToriRSServer_ContentSymbol(
+                               TORIRSSERVER_PACK_VARN, "npc_lastcombat"))] > 0,
                            "and the player's hit should stamp the goblin's %%npc_lastcombat");
 
             /* The second click. It walks — a refused Attack is still a click —
