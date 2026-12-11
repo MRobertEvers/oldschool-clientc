@@ -467,6 +467,11 @@ pack_load(
     return loaded;
 }
 
+/* Per namespace, the first server-only id (0: not loaded), and how many
+ * server-only ids the encoder has been handed (ToriRSServer_WireClientId). */
+static int64_t g_server_only_base[TORIRSSERVER_PACK_COUNT];
+static int g_wire_leaks;
+
 /**
  * Our names of kind `name` that one table holds: the content root's
  * (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
@@ -506,8 +511,65 @@ pack_load_names(
         pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
         loaded++;
     }
+    /* The whole tree's numbering, whichever table asked: every id at or past
+     * it is server-only (ToriRSServer_WireClientId). */
+    g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
     RSCache_NameIdsFree(&ids);
     return loaded;
+}
+
+/*
+ * The wire's guard (docs/PACK_REVCONFIG.md, "The wire"). A server-only record
+ * has no client counterpart, so its id written into a client-bound packet field
+ * names nothing on the client, or a different record. Where server-only ids
+ * start is the name tables' rule (RSCache_ServerOnlyIdBase, one function, one
+ * constant), recorded per namespace as the tables load; a namespace whose
+ * tables were not loaded falls back to the band, TORIRSSERVER_ID_SERVER_BASE.
+ */
+void
+ToriRSServer_WireClientId(
+    enum ToriRSServerPackKind kind,
+    int64_t id)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    if( id < 0 || id < ToriRSServer_ContentServerOnlyBase(kind) )
+        return;
+    g_wire_leaks++;
+    if( g_wire_leaks <= 16 )
+        fprintf(stderr,
+                "torirsserver: server-only %s id %lld (%s) written to a client-bound packet "
+                "field\n",
+                ToriRSServer_ContentPackName(kind), (long long)id,
+                ToriRSServer_ContentSymbolName(kind, (int)id)
+                    ? ToriRSServer_ContentSymbolName(kind, (int)id)
+                    : "?");
+    assert(!"a server-only id reached a client-bound packet field");
+}
+
+int64_t
+ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    return g_server_only_base[kind] > 0 ? g_server_only_base[kind]
+                                        : (int64_t)TORIRSSERVER_ID_SERVER_BASE;
+}
+
+void
+ToriRSServer_ContentSetServerOnlyBase(
+    enum ToriRSServerPackKind kind,
+    int64_t base)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    g_server_only_base[kind] = base;
+}
+
+int
+ToriRSServer_WireLeakCount(void)
+{
+    return g_wire_leaks;
 }
 
 /**

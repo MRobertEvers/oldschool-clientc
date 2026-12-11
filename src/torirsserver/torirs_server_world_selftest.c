@@ -67060,6 +67060,14 @@ ToriRSServer_WorldSelftest(void)
                    "%d npc(s) were shown their death animation by a script and left "
                    "alive a tick later — see the CONTENT CONTRACT line(s) above",
                    srv->scripted_death_violations);
+    /* The wire's guard (ToriRSServer_WireClientId): no server-only id -- one
+     * past its namespace's pinned high-water mark, no client cache holds it --
+     * was written into a client-bound packet field anywhere in the suite. */
+    SELFTEST_CHECK(ToriRSServer_WireLeakCount() == 0,
+                   "%d server-only id(s) were written to client-bound packet fields -- "
+                   "see the \"server-only ... written to a client-bound packet field\" "
+                   "line(s) above",
+                   ToriRSServer_WireLeakCount());
 
     if( g_selftest_failures )
         fprintf(stderr, "ToriRSServer selftest: %d failure(s)\n", g_selftest_failures);

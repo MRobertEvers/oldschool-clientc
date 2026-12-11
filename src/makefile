@@ -10843,6 +10843,15 @@ torirsserver-servcache:
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
+	cd $(REPO_ROOT) && python3 tools/check_client_ids.py --content $(TORIRSSERVER_CONTENT_DIR) \
+		--cache $(SERVCACHE_OUT)/client
+
+# No server-only id in a client cache: tools/check_client_ids.py on fixtures
+# (the real cache is checked at the end of torirsserver-servcache). The wire's
+# half is the world selftest's leak check and test-torirsserver-wide-ids.
+.PHONY: test-client-ids
+test-client-ids:
+	cd $(REPO_ROOT) && python3 tools/test_check_client_ids.py
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1

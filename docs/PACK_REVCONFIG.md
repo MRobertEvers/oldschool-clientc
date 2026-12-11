@@ -327,7 +327,7 @@ Ids are 32-bit everywhere on the server. For the records of a config type:
 |---|---|
 | pinned | as written |
 | unpinned, in a table the client pack lists | the next ids after the highest pinned id, in table order then line order |
-| unpinned, server-only | `0x01000000 + n`, in table order then line order |
+| unpinned, server-only | `0x01000000 + n`, in table order then line order (for now one past the pinned high-water mark + n: see [32-bit ids on the server](#32-bit-ids-on-the-server)) |
 
 - The server-only range starts at 16,777,216: the first id no 24-bit client
   field can hold. Adding a client-visible record never moves a server-only
@@ -689,6 +689,14 @@ record that references one; that reference belongs in the server section.
 
 ## 32-bit ids on the server
 
+Until cachepack's name tables (port_lostcity's `LC_Pack`) store a namespace
+by population rather than densely by id, a server-only id sits just past its
+namespace's pinned high-water mark, not at `0x01000000`: that is
+`RSCACHE_SERVER_ONLY_BAND` in `rscache_nameids.h` (and `SERVER_ONLY_BAND` in
+`tools/name_ids.py`), 0 today, and moving the range into the band is that one
+constant. A dense table with one id at `0x01000000` costs about 800 MB, and
+the server pack build was measured to run out of memory on a 15 GB machine.
+
 The server treats every content id as 32 bits:
 
 - **Script operands.** A variable operand was a 16-bit id with the
@@ -715,7 +723,12 @@ The server treats every content id as 32 bits:
   - A server-only id costs its offset past `0x01000000`, not one slot, so
     the packer issues them densely from the base.
 - **A server-only varp cannot be transmitted.** One declared with `transmit`
-  is refused at boot.
+  is refused at boot once server-only ids are in the band. Below it (today)
+  such a varp sits past the client's varp array and the encoder drops every
+  send of it: 49 varps of ours declare `transmit=yes` and have never reached
+  a client (no client cache pins them). The band refuses them at boot, so
+  each needs a decision before the band moves: pin it (a client record), or
+  drop `transmit`.
 - **Packed values.**
   - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
     form, and the server has always read 16 bits of table from it. A
@@ -728,8 +741,15 @@ The server treats every content id as 32 bits:
     `(interface << 16) | child` component ids are client formats and stay.
 - **The wire.** A server-only id is never sent. Every packet encoder that
   writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
-  asserts it. Asset ids (models, sounds, interfaces, clientscripts) are not
-  config records and are not checked.
+  passes it to `ToriRSServer_WireClientId`, which asks that namespace where
+  its server-only ids start (what the name tables' loader numbered from), so
+  the check holds below the band too; a server-only id there is counted,
+  logged and asserted. A varp past the client's varp array is dropped before
+  it (every server-only varp is past it). The world selftest fails if the
+  count is not 0, `test-torirsserver-wide-ids` covers both rules, and
+  `tools/check_client_ids.py` (run by `torirsserver-servcache`) fails on a
+  server-only id in a built client cache. Asset ids (models, sounds,
+  interfaces, clientscripts) are not config records and are not checked.
 
 Limits that follow from the above:
 
