@@ -312,7 +312,8 @@ ToriRSServer_WorldPackName(void);
  * the wire is a derived (wide-id) revision. A marked one holds when the two
  * names at `*pos` of `body` (the XTEA body, `body_len` bytes) are exactly the
  * wire's name and `world_pack`; a name that is empty, over-long or runs off
- * the body does not hold. On 0, `why` is one sentence naming both sides
+ * the body does not hold. A world whose `world_pack` is OSRS_LOGIN_PACK_NONE
+ * (no server cache, so no stamp) compares the revision only. On 0, `why` is one sentence naming both sides
  * ("client said X/Y, stamp says X'/Y'").
  */
 int

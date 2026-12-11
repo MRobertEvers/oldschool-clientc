@@ -699,8 +699,9 @@ ToriRSServer_WorldPackName(void)
 {
     const struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
 
-    /* A world booted from a cache no pack built (a Jagex cache) states the
-     * none name; it is compared like any other. */
+    /* A world booted from no server cache (the server pack beside a Jagex
+     * cache) has no stamp, and states the none name: it holds a login to its
+     * revision only (ToriRSServer_LoginAgreementHolds). */
     return running ? running->stamp.name : OSRS_LOGIN_PACK_NONE;
 }
 
@@ -754,7 +755,13 @@ ToriRSServer_LoginAgreementHolds(
                  revision, OSRS_LOGIN_AGREEMENT_NAME_MAX - 1, wire->name, world_pack);
         return 0;
     }
-    if( strcmp(revision, wire->name) == 0 && strcmp(pack, world_pack) == 0 )
+    /* A world of no pack has no stamp to hold the client's pack to: it was
+     * booted from the server pack, which no pack revconfig built, while the
+     * client states what its revconfig names. Refusing there refused every
+     * client of the live world (2026-12-11). The revision is compared on
+     * every world: it is what the wire's ids are read by. */
+    if( strcmp(revision, wire->name) == 0 &&
+        (strcmp(world_pack, OSRS_LOGIN_PACK_NONE) == 0 || strcmp(pack, world_pack) == 0) )
         return 1;
     snprintf(why, why_size, "client said %s/%s, stamp says %s/%s", revision, pack, wire->name,
              world_pack);
