@@ -25,6 +25,9 @@
  *   S3  dat2 spotanim recolour / retexture lists past 16 pairs lost every pair
  *       after the 16th (fixed arrays): the lists are allocated to the count
  *       read, and every pair re-encodes.
+ *   C4  component_rs2_v1 had no encoder (RSCache_Dat2ComponentEncodeIf3
+ *       returned 0 for the RS2 layout): it now writes the RS2 IF3 shape back
+ *       byte for byte, and refuses what that shape cannot carry.
  *   F1  overlay_rs2_v1 and underlay_rs2_v1 had no encoder, and their
  *       payload-free flags (overlay 8/10/12, underlay 4/5) were consumed and
  *       not stored: both now write every code back in the width it came in,
@@ -43,10 +46,12 @@
 #include "datatypes/dat2_config_spotanim.h"
 #include "datatypes/maps.h"
 #include "forms/misc/clientscript_forms.h"
+#include "forms/misc/component_forms.h"
 #include "forms/misc/component_jag_forms.h"
 #include "forms/misc/flo_forms.h"
 #include "forms/misc/spotanim_forms.h"
 #include "rscache.h"
+#include "rsbuffer.h"
 #include "rscache_alloc.h"
 #include "rscache_presence.h"
 #include "rscache_profile.h"
@@ -449,6 +454,209 @@ test_underlay_truncated(void)
     }
 }
 
+/* An RS2 IF3 type-6 component of interface `iface` (> 1144: BigSmart ids)
+ * stating every RS2-only part: the trailing string, both viewport flag bits,
+ * key bindings in slots 0, 4 and 9 (one with modifier -1), three ops and two
+ * cursor overrides, an option base, the target triplet, a string and an int
+ * hook argument, the varc / varcstr hooks and triggers. */
+static int
+rs2_component_record(
+    uint8_t* out,
+    uint32_t cap,
+    int iface,
+    int version)
+{
+    struct RSCache_Buffer b;
+    RSCache_BufferInit(&b, out, cap);
+    bool wide = iface > 1144;
+    p1(&b, version);
+    p1(&b, 6 | 0x80);
+    pjstr(&b, "pause");
+    p2_12(&b, 1337);      /* clientCode */
+    p2s_12(&b, -20);      /* x */
+    p2s_12(&b, 30);       /* y */
+    p2_12(&b, 100);       /* w */
+    p2_12(&b, 200);       /* h */
+    p1(&b, 1);            /* widthMode */
+    p1(&b, 2);            /* heightMode */
+    p1(&b, 0);
+    p1(&b, 0);
+    p2_12(&b, 7);         /* layer */
+    p1(&b, 1);            /* hidden */
+    if( wide )
+        psmart2or4null(&b, 70127);
+    else
+        p2_12(&b, 4000);
+    p1(&b, 0x3 | 0x4 | 0x8); /* both viewport bits: the first block wins */
+    p2s_12(&b, -5);
+    p2s_12(&b, 6);
+    p2_12(&b, 100);
+    p2_12(&b, 200);
+    p2_12(&b, 300);
+    p2_12(&b, 900);
+    if( wide )
+        psmart2or4null(&b, -1);
+    else
+        p2_12(&b, 65535);
+    p2_12(&b, 11);        /* anInt5957: widthMode != 0 */
+    p2_12(&b, 22);        /* anInt5920: heightMode != 0 */
+    p3_123(&b, 0x7F << 11 | 0x3); /* click mask with the target bits */
+    static const int k_slots[] = { 0, 4, 9 };
+    static const int k_mods[] = { 0x123, 4095, 0 };
+    for( int i = 0; i < 3; i++ )
+    {
+        p1(&b, ((k_slots[i] + 1) << 4) | (k_mods[i] >> 8));
+        p1(&b, k_mods[i] & 0xFF);
+        p1(&b, 0x80 + i);
+        p1(&b, 0x10 + i);
+    }
+    p1(&b, 0);
+    pjstr(&b, "name");
+    p1(&b, 3 | (2 << 4));
+    pjstr(&b, "Use");
+    pjstr(&b, "");
+    pjstr(&b, "Drop");
+    p1(&b, 5);
+    p2_12(&b, 600);
+    p1(&b, 2);
+    p2_12(&b, 601);
+    pjstr(&b, "Base");
+    p1(&b, 4);
+    p1(&b, 5);
+    p1(&b, 1);
+    pjstr(&b, "Cast");
+    p2_12(&b, 65535);     /* target mask none */
+    p2_12(&b, 12);
+    p2_12(&b, 13);
+    for( int h = 0; h < 20; h++ )
+    {
+        if( h == 0 || h == 18 || h == 19 )
+        {
+            p1(&b, 2);
+            p1(&b, 0);
+            p4_1234(&b, 0x01020304 + h);
+            p1(&b, 1);
+            pjstr(&b, "arg");
+        }
+        else
+            p1(&b, 0);
+    }
+    for( int t = 0; t < 5; t++ )
+    {
+        p1(&b, t >= 3 ? 1 : 0);
+        if( t >= 3 )
+            p4_1234(&b, 40 + t);
+    }
+    return (int)b.position;
+}
+
+static void
+test_c4_component_rs2_encoder(void)
+{
+    RSCACHE_TEST_GROUP("C4: an RS2 component re-encodes byte for byte; what it cannot carry is refused");
+    struct RSCache_Dat2ComponentDecodeRev rev = RSCache_Dat2ComponentDecodeRev643();
+    RSCACHE_CHECK(rev.form == &component_rs2_v1);
+    uint8_t rec[512];
+    uint8_t out[2048];
+    for( int w = 0; w < 2; w++ )
+    {
+        int iface = w ? 1285 : 548;
+        int packed = (iface << 16) | 3;
+        int n = rs2_component_record(rec, sizeof(rec), iface, 255);
+        struct RSCache_Dat2Component* c = RSCache_Dat2ComponentNewDecode(rec, n, packed, rev);
+        RSCACHE_CHECK(c != NULL);
+        if( !c )
+            continue;
+        RSCACHE_CHECK_EQ(c->modelId, w ? 70127 : 4000);
+        RSCACHE_CHECK_EQ(c->if3KeySlotMask, (1 << 0) | (1 << 4) | (1 << 9));
+        RSCACHE_CHECK_EQ(c->if3SlotCursorOrKey[4], -1);
+        RSCACHE_CHECK_EQ(c->rs2ModelViewport, 3);
+        RSCACHE_CHECK_EQ(c->opCursorsLen, 6);
+        RSCACHE_CHECK_EQ(c->onVarcstrTransmitLen, 2);
+        RSCACHE_CHECK_EQ(c->varcstrTriggersLen, 1);
+        uint32_t bound = RSCache_Dat2ComponentEncodeIf3Bound(c);
+        RSCACHE_CHECK(bound <= sizeof(out));
+        uint32_t written = RSCache_Dat2ComponentEncodeIf3(c, rev, out, sizeof(out));
+        RSCACHE_CHECK_EQ(written, (uint32_t)n);
+        RSCACHE_CHECK(written == (uint32_t)n && memcmp(out, rec, (size_t)n) == 0);
+
+        /* Refusals: each on a copy of the decoded record. */
+        struct RSCache_Dat2Component t = *c;
+        char* sixteen[16];
+        for( int i = 0; i < 16; i++ )
+            sixteen[i] = "op";
+        t.ops = sixteen;
+        t.opsLen = 16; /* the op count is a nibble */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        t = *c;
+        int32_t three[6] = { 1, -1, 2, -1, -1, 3 }; /* three overrides */
+        t.opCursors = three;
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        int32_t no_last[6] = { 1, -1, -1, -1, -1, -1 }; /* the first is the last slot */
+        t.opCursors = no_last;
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        t = *c;
+        t.if3SlotCursorOrKey[0] = 4095; /* 4095 spells -1 */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        t = *c;
+        t.type = 0x86; /* bit 7 is the trailing-string flag */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        t = *c;
+        t.anInt5930 = 65535; /* reads back as -1 */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        t = *c;
+        t.baseWidth = 70000; /* past u16: the fits probe */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        if( !w )
+        {
+            t = *c;
+            t.modelId = 65535; /* u16 below interface 1145 */
+            RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&t, rev, out, sizeof(out)), 0u);
+        }
+
+        /* Every cut short of the end is refused whole. */
+        for( int len = 1; len < n; len++ )
+        {
+            struct RSCache_Dat2Component* cut = RSCache_Dat2ComponentNewDecode(rec, len, packed, rev);
+            RSCACHE_CHECK(cut == NULL);
+            if( cut )
+            {
+                RSCache_Dat2ComponentFree(cut);
+                RSCACHE_FREE(cut);
+            }
+        }
+        RSCache_Dat2ComponentFree(c);
+        RSCACHE_FREE(c);
+    }
+
+    /* A versioned record (leading byte >= 0, reachable only through
+     * DecodeIf3) lost its side tables in the decoder: refused. */
+    int n = rs2_component_record(rec, sizeof(rec), 548, 0);
+    struct RSCache_Dat2Component v;
+    RSCache_Dat2ComponentInit(&v);
+    v.id = (548 << 16) | 3;
+    struct RSCache_Buffer b;
+    RSCache_BufferInit(&b, rec, (uint32_t)n);
+    RSCache_Dat2ComponentDecodeIf3(&v, &b, rev);
+    RSCACHE_CHECK(v.rs2VersionedIf3);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ComponentEncodeIf3(&v, rev, out, sizeof(out)), 0u);
+    RSCache_Dat2ComponentFree(&v);
+
+    /* IF1 under the RS2 form: the OldSchool u16 body. */
+    uint8_t if1[256];
+    int m = if1_inventory(if1, 54, 3, 4); /* the whole record: no ops, no slots */
+    struct RSCache_Dat2Component* c1 = RSCache_Dat2ComponentNewDecode(if1, m, 0x10000, rev);
+    RSCACHE_CHECK(c1 != NULL);
+    if( c1 )
+    {
+        uint32_t written = RSCache_Dat2ComponentEncodeIf3(c1, rev, out, sizeof(out));
+        RSCACHE_CHECK_EQ(written, (uint32_t)m);
+        RSCACHE_CHECK(written == (uint32_t)m && memcmp(out, if1, (size_t)m) == 0);
+        RSCache_Dat2ComponentFree(c1);
+        RSCACHE_FREE(c1);
+    }
+}
+
 /* Decode `rec` with `p`'s overlay form and re-encode it: byte-identical. */
 static void
 overlay_rs2_identity(
@@ -681,6 +889,7 @@ main(void)
     test_underlay_truncated();
     test_s3_spotanim_long_lists();
     test_f1_flo_rs2_encoders();
+    test_c4_component_rs2_encoder();
 
     if( rscache_test_failures )
     {

@@ -17,7 +17,9 @@
  *      type, size modes) chosen and the rest random, truncations and
  *      corrupted copies: old decode == new decode, field by field and every
  *      owned array; OldSchool re-encodes byte-identical (at the bound and one
- *      short of it); re-encoded files decode identically again.
+ *      short of it); re-encoded files decode identically again. RS2 has an
+ *      encoder now and the old code none (EXEMPTION C4): every RS2 record the
+ *      new decoder makes re-encodes, and the bytes decode back to it.
  *
  *   3. dat1 components (src/datatypes/dat1_config_component.c before the
  *      migration, test/misc_oracle/dat1_config_component_old.inc): every
@@ -216,6 +218,23 @@ vars_same(
     X(activeText)                                                                                  \
     X(targetText)
 
+/*
+ * EXEMPTION (C4): the RS2 decoder now records what its encoder needs
+ * (if3KeySlotMask, rs2ModelViewport, rs2VersionedIf3); the old decoder
+ * consumed the same bytes and kept none of it. Cleared from both sides of
+ * the old == new compare; compared strictly in the new-only round trip.
+ */
+static int g_c4_exempt;
+
+static bool
+component_rs2_provenance_same(
+    const struct RSCache_Dat2Component* a,
+    const struct RSCache_Dat2Component* b)
+{
+    return a->if3KeySlotMask == b->if3KeySlotMask && a->rs2ModelViewport == b->rs2ModelViewport &&
+           a->rs2VersionedIf3 == b->rs2VersionedIf3;
+}
+
 /* Every scalar by memcmp of copies with the pointers cleared (both records
  * come from calloc, so padding agrees), then every owned array. */
 static bool
@@ -243,6 +262,11 @@ component_same(
     CLEAR(ops)
     CLEAR(opCursors)
 #undef CLEAR
+    if( !component_rs2_provenance_same(&sa, &sb) )
+        g_c4_exempt++;
+    sa.if3KeySlotMask = sb.if3KeySlotMask = 0;
+    sa.rs2ModelViewport = sb.rs2ModelViewport = 0;
+    sa.rs2VersionedIf3 = sb.rs2VersionedIf3 = false;
     if( memcmp(&sa, &sb, sizeof(sa)) != 0 )
         return false;
 
@@ -431,12 +455,61 @@ static void decode_both(
     int packed_id,
     bool reencode);
 
+static int g_rs2_roundtrips;
+static int g_rs2_mismatch;
+
+/*
+ * EXEMPTION (C4): the old code had no RS2 encoder (it returned 0). A record
+ * the new decoder made re-encodes, and the bytes decode back to the same
+ * record, provenance included. (A record only the old decoder made -- the D1
+ * path -- lacks that provenance and is not re-encoded.)
+ */
+static void
+encode_rs2(
+    const struct Layout* layout,
+    const struct RSCache_Dat2Component* c,
+    int packed_id)
+{
+    uint32_t bound = RSCache_Dat2ComponentEncodeIf3Bound(c);
+    /* The bound grows by the RS2-only fields' bytes; the old one never saw them. */
+    RSCACHE_CHECK(bound >= Old_Dat2ComponentEncodeIf3Bound(c));
+    uint8_t* b = malloc(bound);
+    assert(b);
+    uint32_t nb = RSCache_Dat2ComponentEncodeIf3(c, layout->new_rev, b, bound);
+    g_rs2_roundtrips++;
+    struct RSCache_Dat2Component* back =
+        nb > 0 ? RSCache_Dat2ComponentNewDecode(b, (int)nb, packed_id, layout->new_rev) : NULL;
+    if( !back || !component_same(c, back) || !component_rs2_provenance_same(c, back) )
+        g_rs2_mismatch++;
+    if( back )
+    {
+        /* Encode is idempotent on its own output. */
+        uint8_t* again = malloc(bound);
+        assert(again);
+        uint32_t n2 = RSCache_Dat2ComponentEncodeIf3(back, layout->new_rev, again, bound);
+        if( n2 != nb || memcmp(again, b, nb) != 0 )
+            g_rs2_mismatch++;
+        free(again);
+        RSCache_Dat2ComponentFree(back);
+        free(back);
+        /* And the old decoder reads what the new encoder wrote as the new one does. */
+        decode_both(layout, b, (int)nb, packed_id, false);
+    }
+    RSCACHE_CHECK(nb == 0 || RSCache_Dat2ComponentEncodeIf3(c, layout->new_rev, b, bound - 1) == 0);
+    free(b);
+}
+
 static void
 encode_both(
     const struct Layout* layout,
     const struct RSCache_Dat2Component* c,
     int packed_id)
 {
+    if( layout->new_rev.form == &component_rs2_v1 )
+    {
+        encode_rs2(layout, c, packed_id);
+        return;
+    }
     uint32_t bound = RSCache_Dat2ComponentEncodeIf3Bound(c);
     RSCACHE_CHECK_EQ(bound, Old_Dat2ComponentEncodeIf3Bound(c));
     uint8_t* a = malloc(bound);
@@ -494,6 +567,9 @@ decode_both(
         struct RSCache_Dat2Component* oc = calloc(1, sizeof(*oc));
         assert(oc);
         Old_Dat2ComponentInit(oc);
+        /* The id steers RS2's u16 / BigSmart widths (interface > 1144), as in
+         * NewDecode. */
+        oc->id = packed_id;
         if( data[0] == 255 )
             Old_Dat2ComponentDecodeIf3(oc, &ob, layout->old_rev);
         else
@@ -505,7 +581,7 @@ decode_both(
             g_d1_truncated++;
             /* The record the old decoder made is still a record: compare the
              * encoders on it (and the decoders on what they write). */
-            if( reencode )
+            if( reencode && layout->new_rev.form != &component_rs2_v1 )
                 encode_both(layout, o, packed_id);
             component_free(o);
             return;
@@ -600,6 +676,235 @@ random_file(
     return size;
 }
 
+/* A short random lower-case string, NUL-terminated (empty one time in 4). */
+static void
+rnd_jstr(struct RSCache_Buffer* b)
+{
+    char s[8];
+    int n = (rnd() % 4) == 0 ? 0 : rnd_range(1, 6);
+    for( int i = 0; i < n; i++ )
+        s[i] = (char)('a' + rnd() % 26);
+    s[n] = '\0';
+    pjstr(b, s);
+}
+
+/* A u16 that is 65535 (the "none" spelling) one time in 4. */
+static int
+rnd_u16_or_none(void)
+{
+    return (rnd() % 4) == 0 ? 65535 : rnd_range(0, 65534);
+}
+
+/*
+ * A whole RS2 IF3 component file in canonical form, built field by field
+ * from the decoder's description (component_if3_rs2_get), not by the encoder
+ * under test: version 255, every block its type selects, ascending key slots,
+ * at most two cursor overrides with the second below the first, bool bytes
+ * 0/1, string hook arguments typed 1. The new decoder must read it whole and
+ * the RS2 encoder must give the same bytes back.
+ */
+static int
+rs2_if3_record(
+    uint8_t* out,
+    uint32_t cap,
+    int iface)
+{
+    static const int k_types[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+    struct RSCache_Buffer b;
+    RSCache_BufferInit(&b, out, cap);
+    bool wide = iface > 1144;
+    int type = k_types[rnd() % 10];
+    bool pause = (rnd() % 4) == 0;
+    p1(&b, 255);
+    p1(&b, type | (pause ? 0x80 : 0));
+    if( pause )
+        rnd_jstr(&b);
+    p2_12(&b, rnd_range(0, 65535));
+    p2s_12(&b, rnd_range(-32768, 32767));
+    p2s_12(&b, rnd_range(-32768, 32767));
+    p2_12(&b, rnd_range(0, 65535));
+    p2_12(&b, rnd_range(0, 65535));
+    int modes[4];
+    for( int i = 0; i < 4; i++ )
+    {
+        modes[i] = (rnd() % 2) ? rnd_range(1, 4) : 0;
+        p1(&b, modes[i]);
+    }
+    p2_12(&b, rnd_u16_or_none());
+    p1(&b, rnd() & 1);
+    if( type == 0 )
+    {
+        p2_12(&b, rnd_range(0, 65535));
+        p2_12(&b, rnd_range(0, 65535));
+        p1(&b, rnd() & 1);
+    }
+    if( type == 5 )
+    {
+        p4_1234(&b, (int32_t)rnd());
+        p2_12(&b, rnd_range(0, 65535));
+        p1(&b, rnd_range(0, 3));
+        p1(&b, rnd_range(0, 255));
+        p1(&b, rnd_range(0, 255));
+        p4_1234(&b, (int32_t)rnd());
+        p1(&b, rnd() & 1);
+        p1(&b, rnd() & 1);
+        p4_1234(&b, (int32_t)rnd());
+    }
+    if( type == 6 )
+    {
+        if( wide )
+            psmart2or4null(&b, (rnd() % 4) == 0 ? -1 : (int32_t)(rnd() & 0x7FFFF));
+        else
+            p2_12(&b, rnd_u16_or_none());
+        int flags = rnd_range(0, 15);
+        p1(&b, flags);
+        if( flags & 0x1 )
+        {
+            p2s_12(&b, rnd_range(-32768, 32767));
+            p2s_12(&b, rnd_range(-32768, 32767));
+            for( int i = 0; i < 4; i++ )
+                p2_12(&b, rnd_range(0, 65535));
+        }
+        else if( flags & 0x2 )
+        {
+            for( int i = 0; i < 3; i++ )
+                p2s_12(&b, rnd_range(-32768, 32767));
+            for( int i = 0; i < 3; i++ )
+                p2_12(&b, rnd_range(0, 65535));
+            p2s_12(&b, rnd_range(-32768, 32767));
+        }
+        if( wide )
+            psmart2or4null(&b, (rnd() % 4) == 0 ? -1 : (int32_t)(rnd() & 0x7FFFF));
+        else
+            p2_12(&b, rnd_u16_or_none());
+        if( modes[0] != 0 )
+            p2_12(&b, rnd_range(0, 65535));
+        if( modes[1] != 0 )
+            p2_12(&b, rnd_range(0, 65535));
+    }
+    if( type == 4 )
+    {
+        if( wide )
+            psmart2or4null(&b, (rnd() % 4) == 0 ? -1 : (int32_t)(rnd() & 0x7FFFF));
+        else
+            p2_12(&b, rnd_u16_or_none());
+        rnd_jstr(&b);
+        for( int i = 0; i < 3; i++ )
+            p1(&b, rnd_range(0, 255));
+        p1(&b, rnd() & 1);
+        p4_1234(&b, (int32_t)rnd());
+        p1(&b, rnd_range(0, 255));
+    }
+    if( type == 3 )
+    {
+        p4_1234(&b, (int32_t)rnd());
+        p1(&b, rnd() & 1);
+        p1(&b, rnd_range(0, 255));
+    }
+    if( type == 9 )
+    {
+        p1(&b, rnd_range(0, 255));
+        p4_1234(&b, (int32_t)rnd());
+        p1(&b, rnd() & 1);
+    }
+    int click = (int)(rnd() & 0xFFFFFF);
+    if( rnd() & 1 )
+        click &= ~(0x7F << 11);
+    p3_123(&b, click);
+    for( int slot = 0; slot < 10; slot++ )
+    {
+        if( (rnd() % 4) != 0 )
+            continue;
+        int m = rnd_range(0, 4095);
+        p1(&b, ((slot + 1) << 4) | (m >> 8));
+        p1(&b, m & 0xFF);
+        p1(&b, rnd_range(0, 255));
+        p1(&b, rnd_range(0, 255));
+    }
+    p1(&b, 0);
+    rnd_jstr(&b);
+    int ops = (rnd() % 3) == 0 ? 0 : rnd_range(1, 15);
+    int first = rnd_range(0, 12);
+    int cursors = rnd_range(0, first > 0 ? 2 : 1);
+    p1(&b, ops | (cursors << 4));
+    for( int i = 0; i < ops; i++ )
+        rnd_jstr(&b);
+    if( cursors > 0 )
+    {
+        p1(&b, first);
+        p2_12(&b, rnd_range(0, 65535));
+    }
+    if( cursors > 1 )
+    {
+        p1(&b, rnd_range(0, first - 1));
+        p2_12(&b, rnd_range(0, 65535));
+    }
+    rnd_jstr(&b);
+    p1(&b, rnd_range(0, 255));
+    p1(&b, rnd_range(0, 255));
+    p1(&b, rnd() & 1);
+    rnd_jstr(&b);
+    if( (click >> 11) & 0x7F )
+        for( int i = 0; i < 3; i++ )
+            p2_12(&b, rnd_u16_or_none());
+    for( int h = 0; h < 20; h++ )
+    {
+        int n = (rnd() % 3) == 0 ? rnd_range(1, 3) : 0;
+        p1(&b, n);
+        for( int i = 0; i < n; i++ )
+        {
+            if( rnd() & 1 )
+            {
+                p1(&b, 0);
+                p4_1234(&b, (int32_t)rnd());
+            }
+            else
+            {
+                p1(&b, 1);
+                rnd_jstr(&b);
+            }
+        }
+    }
+    for( int t = 0; t < 5; t++ )
+    {
+        int n = (rnd() % 3) == 0 ? rnd_range(1, 3) : 0;
+        p1(&b, n);
+        for( int i = 0; i < n; i++ )
+            p4_1234(&b, (int32_t)rnd());
+    }
+    return (int)b.position;
+}
+
+static int g_rs2_whole;
+static int g_rs2_identical;
+
+/* A canonical RS2 record decodes whole and re-encodes to the same bytes; then
+ * it goes through the old == new comparison, truncations and corruptions. */
+static void
+rs2_whole_record(
+    const struct Layout* layout,
+    int iface,
+    int packed_id)
+{
+    uint8_t file[2048];
+    int size = rs2_if3_record(file, sizeof(file), iface);
+    struct RSCache_Dat2Component* c = RSCache_Dat2ComponentNewDecode(file, size, packed_id, layout->new_rev);
+    RSCACHE_CHECK(c != NULL);
+    if( c )
+    {
+        g_rs2_whole++;
+        uint32_t bound = RSCache_Dat2ComponentEncodeIf3Bound(c);
+        uint8_t* out = malloc(bound);
+        assert(out);
+        uint32_t n = RSCache_Dat2ComponentEncodeIf3(c, layout->new_rev, out, bound);
+        if( n == (uint32_t)size && memcmp(out, file, (size_t)size) == 0 )
+            g_rs2_identical++;
+        free(out);
+        component_free(c);
+    }
+    decode_variants(layout, file, size, packed_id);
+}
+
 static void
 test_components(void)
 {
@@ -625,6 +930,7 @@ test_components(void)
         snprintf(group, sizeof(group), "components, %s: decode / encode, old == new", g_layouts[l].what);
         RSCACHE_TEST_GROUP(group);
         g_decodes = g_mismatch = g_encodes = g_encode_mismatch = g_skipped = g_d1_truncated = 0;
+        g_rs2_roundtrips = g_rs2_mismatch = g_c4_exempt = g_rs2_whole = g_rs2_identical = 0;
         for( int round = 0; round < 1500; round++ )
         {
             int kind = (int)(rnd() % 2) + 1; /* 1 = IF1, 2 = IF3 */
@@ -632,6 +938,8 @@ test_components(void)
             /* Interfaces past 1144 widen RS2 type-6/4 ids (a data branch). */
             int iface = (rnd() & 1) ? rnd_range(0, 1144) : rnd_range(1145, 2000);
             decode_variants(&g_layouts[l], file, size, (iface << 16) | rnd_range(0, 200));
+            if( l == 2 )
+                rs2_whole_record(&g_layouts[l], iface, (iface << 16) | rnd_range(0, 200));
         }
         printf(
             "   %d decodes, %d encodes compared (%d oversized IF1 grids rejected: C1; %d "
@@ -643,6 +951,21 @@ test_components(void)
         RSCACHE_CHECK(g_decodes > 0);
         RSCACHE_CHECK_EQ(g_mismatch, 0);
         RSCACHE_CHECK_EQ(g_encode_mismatch, 0);
+        if( l == 2 )
+        {
+            printf(
+                "   rs2: %d canonical records whole, %d re-encoded byte-identical; %d round trips "
+                "through the new encoder (C4; %d records with new provenance)\n",
+                g_rs2_whole,
+                g_rs2_identical,
+                g_rs2_roundtrips,
+                g_c4_exempt);
+            RSCACHE_CHECK(g_rs2_whole > 0);
+            RSCACHE_CHECK_EQ(g_rs2_identical, g_rs2_whole);
+            RSCACHE_CHECK(g_rs2_roundtrips > 0);
+            RSCACHE_CHECK(g_c4_exempt > 0);
+            RSCACHE_CHECK_EQ(g_rs2_mismatch, 0);
+        }
     }
 }
 

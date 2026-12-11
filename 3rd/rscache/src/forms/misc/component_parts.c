@@ -493,6 +493,7 @@ component_if3_rs2_get(
     int32_t version = g1(buf);
     if( version == 255 )
         version = -1;
+    self->rs2VersionedIf3 = version >= 0;
 
     self->type = g1(buf);
     if( (self->type & 0x80) != 0 )
@@ -573,6 +574,7 @@ component_if3_rs2_get(
         int32_t model_flags = g1(buf);
         bool has_viewport = (model_flags & 0x1) != 0;
         bool has_centred_viewport = (model_flags & 0x2) != 0;
+        self->rs2ModelViewport = (uint8_t)(model_flags & 0x3);
         self->aBoolean411 = (model_flags & 0x4) != 0; /* animated */
         self->modelOrthographic = (model_flags & 0x8) != 0; /* ignores the z-buffer */
 
@@ -666,6 +668,7 @@ component_if3_rs2_get(
                     self->if3SlotCursorOrKey[slot] = modifier;
                     self->if3SlotPackedA[slot] = repeat;
                     self->if3SlotPackedB[slot] = code;
+                    self->if3KeySlotMask |= (uint16_t)(1u << slot);
                 }
             }
         }
@@ -1222,6 +1225,276 @@ component_arguments_bound(
     return bound;
 }
 
+/* A u16 id whose -1 is spelled 65535 (65535 itself would read back as -1:
+ * component_rs2_can_carry refuses it). */
+static void
+component_u16_or_none_put(
+    struct RSCache_Buffer* b,
+    int32_t id)
+{
+    p2_12(b, id == -1 ? 65535 : id);
+}
+
+/* RS2 type 6 / 4 ids: BigSmart past interface 1144, else u16 (the decoder's
+ * `ihash >> 16 > 1144`, data in the component's own id). */
+static void
+component_rs2_ref_put(
+    const struct RSCache_Dat2Component* self,
+    struct RSCache_Buffer* b,
+    int32_t id)
+{
+    if( (self->id >> 16) > 1144 )
+        psmart2or4null(b, id);
+    else
+        component_u16_or_none_put(b, id);
+}
+
+static bool
+component_rs2_u16_ok(int32_t id)
+{
+    return id != 65535;
+}
+
+/* The second cursor override the RS2 wire can state: the one slot below the
+ * last that is not -1. Returns its index, -1 for none, or -2 when there are
+ * two or more (the wire carries at most two overrides). */
+static int32_t
+component_rs2_second_cursor(const struct RSCache_Dat2Component* self)
+{
+    int32_t found = -1;
+    for( int32_t i = 0; i + 1 < self->opCursorsLen; i++ )
+    {
+        if( self->opCursors[i] == -1 )
+            continue;
+        if( found >= 0 )
+            return -2;
+        found = i;
+    }
+    return found;
+}
+
+/*
+ * What the RS2 IF3 shape cannot carry and the fits probe cannot see (the
+ * writers' widths catch the rest). A record the decoder accepted whole passes
+ * unless it was versioned.
+ */
+static bool
+component_rs2_can_carry(const struct RSCache_Dat2Component* self)
+{
+    if( !self->if3 )
+        return true; /* IF1: the OldSchool u16 body, every field width-checked */
+    if( self->rs2VersionedIf3 )
+        return false;
+    if( self->type < 0 || self->type > 0x7F )
+        return false; /* bit 7 is the trailing-string flag */
+    if( self->ops && self->opsLen > 15 )
+        return false; /* a nibble */
+    if( self->rs2ModelViewport > 0x3 )
+        return false;
+    bool narrow = (self->id >> 16) <= 1144;
+    if( self->type == 6 && narrow &&
+        (!component_rs2_u16_ok(self->modelId) || !component_rs2_u16_ok(self->modelSeqId)) )
+        return false;
+    if( self->type == 4 && narrow && !component_rs2_u16_ok(self->textFont) )
+        return false;
+    if( ((self->clickMask >> 11) & 0x7F) != 0 &&
+        (!component_rs2_u16_ok(self->serverActiveProperties.targetMask) ||
+         !component_rs2_u16_ok(self->anInt5930) || !component_rs2_u16_ok(self->anInt5890)) )
+        return false;
+    for( int slot = 0; slot < 10; slot++ )
+    {
+        int32_t m = self->if3SlotCursorOrKey[slot];
+        if( (self->if3KeySlotMask & (1u << slot)) && (m < -1 || m > 4094) )
+            return false; /* 12 bits, 4095 spells -1 */
+    }
+    if( self->if3KeySlotMask >> 10 )
+        return false;
+    if( self->opCursors && self->opCursorsLen > 0 )
+    {
+        if( self->opCursors[self->opCursorsLen - 1] == -1 )
+            return false; /* the first override is the last slot */
+        if( component_rs2_second_cursor(self) == -2 )
+            return false;
+    }
+    return true;
+}
+
+/* The RS2 (634/643) IF3 layout: the inverse of component_if3_rs2_get for an
+ * unversioned record (version byte 255). */
+static void
+component_if3_rs2_write(
+    const struct RSCache_Dat2Component* self,
+    struct RSCache_Buffer* b)
+{
+    p1(b, 255); /* version -1 */
+    p1(b, self->type | (self->pauseText ? 0x80 : 0));
+    if( self->pauseText )
+        component_write_jstring(b, self->pauseText);
+
+    p2_12(b, self->clientCode);
+    p2s_12(b, self->baseX);
+    p2s_12(b, self->baseY);
+    p2_12(b, self->baseWidth);
+    p2_12(b, self->baseHeight);
+    p1s(b, self->widthMode);
+    p1s(b, self->heightMode);
+    p1s(b, self->xMode);
+    p1s(b, self->yMode);
+
+    if( self->layer == -1 )
+        p2_12(b, 65535);
+    else
+        p2_12(b, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
+    p1(b, self->hidden ? 1 : 0);
+
+    if( self->type == 0 )
+    {
+        p2_12(b, self->scrollWidth);
+        p2_12(b, self->scrollHeight);
+        p1(b, self->noClickThrough ? 1 : 0);
+    }
+    if( self->type == 5 )
+    {
+        p4_1234(b, self->graphic);
+        p2_12(b, self->angle);
+        p1(b, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
+        p1(b, self->transparency);
+        p1(b, self->outline);
+        p4_1234(b, self->graphicShadow);
+        p1(b, self->verticalFlip ? 1 : 0);
+        p1(b, self->horizontalFlip ? 1 : 0);
+        p4_1234(b, self->color);
+    }
+    if( self->type == 6 )
+    {
+        component_rs2_ref_put(self, b, self->modelId);
+        p1(b, self->rs2ModelViewport | (self->aBoolean411 ? 0x4 : 0) |
+                  (self->modelOrthographic ? 0x8 : 0));
+        if( self->rs2ModelViewport & 0x1 )
+        {
+            p2s_12(b, self->modelXOffset);
+            p2s_12(b, self->modelYOffset);
+            p2_12(b, self->modelXAngle);
+            p2_12(b, self->modelZAngle);
+            p2_12(b, self->modelYAngle);
+            p2_12(b, self->modelZoom);
+        }
+        else if( self->rs2ModelViewport & 0x2 )
+        {
+            p2s_12(b, self->modelXOffset);
+            p2s_12(b, self->modelYOffset);
+            p2s_12(b, self->anInt5907);
+            p2_12(b, self->modelXAngle);
+            p2_12(b, self->modelZAngle);
+            p2_12(b, self->modelYAngle);
+            p2s_12(b, self->modelZoom);
+        }
+        component_rs2_ref_put(self, b, self->modelSeqId);
+        if( self->widthMode != 0 )
+            p2_12(b, self->anInt5957);
+        if( self->heightMode != 0 )
+            p2_12(b, self->anInt5920);
+    }
+    if( self->type == 4 )
+    {
+        component_rs2_ref_put(self, b, self->textFont);
+        component_write_jstring(b, self->text);
+        p1(b, self->textLineHeight);
+        p1(b, self->textHorizontalAlignment);
+        p1(b, self->textVerticalAlignment);
+        p1(b, self->textShadow ? 1 : 0);
+        p4_1234(b, self->color);
+        p1(b, self->transparency);
+    }
+    if( self->type == 3 )
+    {
+        p4_1234(b, self->color);
+        p1(b, self->fill ? 1 : 0);
+        p1(b, self->transparency);
+    }
+    if( self->type == 9 )
+    {
+        p1(b, self->lineWidth);
+        p4_1234(b, self->color);
+        p1(b, self->lineDirection ? 1 : 0);
+    }
+
+    p3_123(b, self->clickMask);
+
+    /* Key bindings, ascending slot: the lead byte is (slot + 1) in the high
+     * nibble and the modifier's top four bits in the low; a zero lead ends. */
+    for( int slot = 0; slot < 10; slot++ )
+    {
+        if( !(self->if3KeySlotMask & (1u << slot)) )
+            continue;
+        int32_t m = self->if3SlotCursorOrKey[slot] == -1 ? 4095 : self->if3SlotCursorOrKey[slot];
+        p1(b, ((slot + 1) << 4) | ((m >> 8) & 0xF));
+        p1(b, m & 0xFF);
+        p1s(b, self->if3SlotPackedA[slot]);
+        p1s(b, self->if3SlotPackedB[slot]);
+    }
+    p1(b, 0);
+
+    component_write_jstring(b, self->name);
+
+    int32_t op_count = self->ops ? self->opsLen : 0;
+    bool has_cursor = self->opCursors && self->opCursorsLen > 0;
+    int32_t second = has_cursor ? component_rs2_second_cursor(self) : -1;
+    int32_t cursor_count = has_cursor ? (second >= 0 ? 2 : 1) : 0;
+    p1(b, op_count | (cursor_count << 4));
+    for( int32_t i = 0; i < op_count; i++ )
+        component_write_jstring(b, self->ops[i]);
+    if( cursor_count > 0 )
+    {
+        p1(b, self->opCursorsLen - 1);
+        p2_12(b, self->opCursors[self->opCursorsLen - 1]);
+    }
+    if( cursor_count > 1 )
+    {
+        p1(b, second);
+        p2_12(b, self->opCursors[second]);
+    }
+
+    component_write_jstring(b, self->opBase);
+    p1(b, self->dragDeadZone);
+    p1(b, self->dragDeadTime);
+    p1(b, self->dragRender ? 1 : 0);
+    component_write_jstring(b, self->targetVerb);
+    if( ((self->clickMask >> 11) & 0x7F) != 0 )
+    {
+        component_u16_or_none_put(b, self->serverActiveProperties.targetMask);
+        component_u16_or_none_put(b, self->anInt5930);
+        component_u16_or_none_put(b, self->anInt5890);
+    }
+
+    component_write_arguments(b, self->onLoad, self->onLoadLen);
+    component_write_arguments(b, self->onMouseOver, self->onMouseOverLen);
+    component_write_arguments(b, self->onMouseLeave, self->onMouseLeaveLen);
+    component_write_arguments(b, self->onTargetLeave, self->onTargetLeaveLen);
+    component_write_arguments(b, self->onTargetEnter, self->onTargetEnterLen);
+    component_write_arguments(b, self->onVarpTransmit, self->onVarpTransmitLen);
+    component_write_arguments(b, self->onInvTransmit, self->onInvTransmitLen);
+    component_write_arguments(b, self->onStatTransmit, self->onStatTransmitLen);
+    component_write_arguments(b, self->onTimer, self->onTimerLen);
+    component_write_arguments(b, self->onOp, self->onOpLen);
+    component_write_arguments(b, self->onMouseRepeat, self->onMouseRepeatLen);
+    component_write_arguments(b, self->onClick, self->onClickLen);
+    component_write_arguments(b, self->onClickRepeat, self->onClickRepeatLen);
+    component_write_arguments(b, self->onRelease, self->onReleaseLen);
+    component_write_arguments(b, self->onHold, self->onHoldLen);
+    component_write_arguments(b, self->onDrag, self->onDragLen);
+    component_write_arguments(b, self->onDragComplete, self->onDragCompleteLen);
+    component_write_arguments(b, self->onScrollWheel, self->onScrollWheelLen);
+    component_write_arguments(b, self->onVarcTransmit, self->onVarcTransmitLen);
+    component_write_arguments(b, self->onVarcstrTransmit, self->onVarcstrTransmitLen);
+
+    component_write_triggers(b, self->varpTriggers, self->varpTriggersLen);
+    component_write_triggers(b, self->inventoryTriggers, self->inventoryTriggersLen);
+    component_write_triggers(b, self->statTriggers, self->statTriggersLen);
+    component_write_triggers(b, self->varcTriggers, self->varcTriggersLen);
+    component_write_triggers(b, self->varcstrTriggers, self->varcstrTriggersLen);
+}
+
 /* The OldSchool IF3 layout. */
 static void
 component_if3_write(
@@ -1406,3 +1679,37 @@ component_osrs_put(
     return buf.position;
 }
 
+static void
+component_rs2_write(
+    const struct RSCache_Dat2Component* self,
+    struct RSCache_Buffer* b)
+{
+    if( self->if3 )
+        component_if3_rs2_write(self, b);
+    else
+        component_if1_write(self, component_model_u16_put, b);
+}
+
+/* RS2 encode: what component_rs2_can_carry refuses, then the fits probe
+ * (D3), as component_osrs_put. */
+static uint32_t
+component_rs2_put(
+    const struct RSCache_Dat2Component* self,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    if( !component_rs2_can_carry(self) )
+        return 0;
+    struct RSCache_Buffer probe;
+    RSCache_BufferInitProbe(&probe);
+    component_rs2_write(self, &probe);
+    bool unfit = RSCache_BufferUnfit(&probe);
+    RSCache_BufferRelease(&probe);
+    if( unfit )
+        return 0;
+
+    struct RSCache_Buffer buf;
+    RSCache_BufferInit(&buf, out, out_capacity);
+    component_rs2_write(self, &buf);
+    return buf.position;
+}
