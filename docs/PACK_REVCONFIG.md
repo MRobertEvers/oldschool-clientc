@@ -665,6 +665,35 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
 --server-cache` ships it (`LIVE_LAYOUTS`), and the packaged manifest names
 `revconfig/torirs/client_revconfig_torirs.ini`.
 
+**The live build command** is now `python3 tools/deploy/build_package.py
+--server-cache` (`make -C src deploy DEPLOY_ARGS=--server-cache`). It
+compiles `server/scripts/build` and then `build_torirs`
+(`make torirsserver-scripts-torirs`), builds pack/torirs with `torirspack
+build --exact` into the stage as `cache.osrs243/` and
+`cache.osrs243.server/`, checks the stamp, and points `torirsd.ini` at the
+server cache. `--lane torirslive` dies naming that command.
+
+Both layouts build with **no base cache** (`--exact`): every group is
+restated from `pack/osrs243/*.groups`, and pack/torirs reads them through
+`statements = ../osrs243`. So a group the world does not change is
+`cache.osrs243`'s own bytes. Measured 2026-12-11, against `cache.osrs243`
+the torirs client (4a25f026) differs in 10 groups: npc, loc, obj and enum
+(index 2), clientscripts 907, 3645, 3646 and 6716, and the two reference
+tables. A `--base` build of the same layout (1bb708fe) decodes to the same
+records, but re-compresses every one of the 121,653 groups it copies, so
+it is not offered. A client holding today's live cache (`cache.osrs243`
+plus the old torirslive bake, rebuilt from 085e7ce0^ and content
+aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
+
+| index | groups | bytes | why |
+| --- | --- | --- | --- |
+| 2 configs | 4 | 1,958,010 | npc, loc, obj (the thistle and halloween records, new to live) and enum |
+| 6 songs | 1 | 11,181 | scape_main: 2740's container there, 243's here (decoded equal) |
+| 8 sprites | 8 | 25,649 | the login screen: likewise |
+| 10 binary | 3 | 473,346 | likewise |
+| 12 clientscripts | 4 | 5,086 | 907, 3645, 3646, and 6716 (new to live) |
+| 255 | 5 | 208,190 | the reference tables of those indexes |
+
 - **The client is what the group lines name.** There is no `[sources]
   client` key (cachepack and torirspack refuse it). A type's client records
   are exactly the names its line's client tables hold, each one's body in
@@ -702,10 +731,67 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
 - **Deleted:** `[sources] client`, `[sources] edits`, the treeedits merge
   rank, `[pure]`, `lane_candidates.txt`, `pure_assets.txt`,
   `tools/pack_pure_split.py`, `pack/osrs243_tree`, the torirslive lane.
-- **Interim, until the explicit script lists land:** pack/osrs243 still
-  names `configs/torirs` as a server root (`--server-configs`), because the
-  shared server scripts use those records; its server line excepts the
-  names the world replaces, so the cache's table keeps them.
+- **The world's server folder.** `server/scripts/torirs/` (marked
+  `.revision`) holds what only the torirs world's server reads: `thistle/`
+  (the thistle records' server sections, their scripts, the quest, two npc
+  spawn rows) and `halloween2026/` (the trick-or-treaters' server
+  sections). pack/torirs names it as a configs root and a spawns directory
+  (`[sources] spawns` takes several directories); pack/osrs243 names
+  neither it nor `configs/torirs`, so osrs243 packs and compiles none of
+  the world's content and answers `::thistlewick` as an unknown command.
+- **Script lists.** `pack/<world>/scripts.sources` lists what a world
+  compiles (`sscompile --sources`). A line ending in `/` names every script
+  under that folder as `--src` walks it; the first such line IS the `--src`
+  root, with its lanes, seams and constants, so osrs243's list is
+  `server/scripts/` and compiles exactly what `--src server/scripts` does.
+  A later one (`server/scripts/torirs/`) is one more root, entered although
+  marked because the list names it, and its `.constant` files are read; a
+  directory line never enters a `.revision` folder below it that it does
+  not name. torirs's list is osrs243's plus `server/scripts/torirs/`
+  (`make -C src torirsserver-scripts-torirs`, into
+  `server/scripts/build_torirs`). Compiled, every script the two worlds
+  share is byte-identical; torirs has the 27 thistle scripts more.
+- **A shared script calling into one world's content** does it through a
+  lane seam: `cooking.rs2` and biohazard's `chemist.rs2` call
+  `~hw26_sugar_on_range`, `~hw26_sugar_on_fire` and `~hw26_chemist`, which
+  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs when the
+  halloween2026 lane is off (osrs243, and torirs, which runs no lane today)
+  and the lane defines when it is on.
+- **Client keys in server sections: one list, only shrinking.** A server
+  section states server keys only. Where it still states a key the client
+  reads for a record the cache holds, the (type, record, key) must be in
+  `pack/osrs243/server_client_keys.txt` (`[sources] client_keys`, read by
+  osrs243 and torirs; OS1 has none and stays strict). The build refuses an
+  unlisted one, an entry no server section states any more, and one whose
+  value is now the cache's, so the list cannot grow or go stale. A record
+  only the tree has, or one a world's own client folder states, never needs
+  listing. A `param` line is listed as `param:<name>`, and only where the
+  cache's copy of the record states that param with another value. Measured
+  2026-12-11 against `configs/all.*`, per type:
+
+  | type | (i) param not Jagex's | (ii) Jagex param the cache copy lacks | (iii) Jagex param, other value | equal to the cache |
+  | --- | --- | --- | --- | --- |
+  | npc | 182,688 | 24,745 | 73 | 5,677 |
+  | obj | 680,196 | 0 | 0 | 0 |
+  | loc | 372,780 | 0 | 0 | 0 |
+  | struct | 0 | 0 | 0 | 0 |
+
+  (i) and (ii) never reach the client (it is the cache's record), so they
+  are not listed. (ii) is the combat block `gen_npc_stats.py` writes
+  (attackrate 14,114, rangedefence 1,547, ...). The equal lines are that
+  same generated block restating the cache, and are left alone. The 73 in
+  (iii) are listed (attackrate, the defences, strengthbonus and the rest),
+  most from `combat_stats.generated.npc`, a few hand-set in quest npc files.
+
+  The list was written once on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`),
+  after deleting the 446 lines that only repeated the cache's value (the
+  server pack is unchanged by that). 11,578 entries, three open decisions:
+
+  | group | entries | the decision |
+  | --- | --- | --- |
+  | values no player sees | loc category 4,524; loc desc 3,475; npc desc 3,107; varc type 197; obj category 88; param autodisable 14 | whether the server's become a server-only key of their own name |
+  | npc params the cache states otherwise | 73 `npc <record> param:<name>` | the cache's value, or the server's kept as a server-only param |
+| fields a player sees | loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
@@ -746,12 +832,37 @@ the list of moved files, group by group; every group a non-`torirs/`
 line packs equals the cache's group (checked on the packed bytes, when
 the cache is present).
 
-**Server values a player sees.** 93 Jagex records (100 fields) have a
-server section value that differs from what the client's copy shows: a
-name, an op, a model. `docs/osrs243_client_drift.tsv` lists them. They
-stay server-only until each group is decided: the server takes the
-cache's value, or the record becomes a `torirs` record the client gets
-too.
+**The server agrees with the cache (the owner's ruling, 2026-12-11).** A
+server section never states a different value from the cache's for a key
+the client reads, and never invents what a player would see. Three rules
+follow, and the list above exists only until the content meets them:
+
+- **Category must agree.** Where the cache's record states a category, the
+  server's is that category; a server file that states another one is
+  wrong and the content is fixed (the trigger is bound to the cache's
+  category too, or to the record). Measured: 567 locs and 1 obj today
+  (`lunar_pirate_cooking_range`: cache 529, server `cooking_oven` 687).
+- **The server may add a category where the cache states none**, and that
+  value stays in the server half: it is never written to the client cache.
+  This is stated in the field register (`fields/<type>.ini`), as a class of
+  key a server section may state only for a record whose cache copy has
+  none; cachepack refuses any other use. Measured: 3,852 locs and 32 objs
+  (`cooksquestrange` has no category in the cache; the server gives it
+  `cooking_oven`). The pure client's byte-for-byte equality with the cache
+  is the proof that none of them reaches a client.
+- **No fabricated options, names, icons, sizes or animations.** Every one
+  of the fields a player sees (`docs/osrs243_client_drift.tsv`) takes the
+  cache's value: the server's line is deleted, and content that relied on
+  an option the cache does not have is rewritten to use what the cache
+  does have (the Fountain of Rune has no "Recharge-jewellery" option; the
+  jewellery is used on it). None becomes a `torirs` record. The same holds
+  for the 73 npc params the cache states otherwise.
+
+`torirs` holds the custom settings script, halloween 2026 and thistlewick,
+and what the old live lane carried, which the owner confirmed stays: the
+login-screen picture, sprites and song, the fps-cap scripts and enum_3504.
+When the list is empty the file is deleted and the refusal is absolute, as
+it already is for OS1.
 
 ### The pure client: how the tree says it (interim)
 
@@ -845,7 +956,7 @@ reads a committed pack revconfig and never writes one.
 | layout | built by | its client |
 | --- | --- | --- |
 | `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
-| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`pack/torirs/assets.txt`) |
+| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`<kind>/torirs`, by pack line); built `--exact`, so every other group is cache.osrs243's bytes |
 
 `make -C src pack-revconfig-osrs243` (`--pure --pure-assets
 pack/osrs243/pure_assets.txt`), `pack-revconfig-torirs` and
@@ -991,7 +1102,54 @@ flow, ported from the tree's current scripts to OS1's interfaces, records
 and names: the frame and its side panels from `[login,_]`, the design
 panel (OS1's IDK_SAVEDESIGN reaches `[proc,idk_savedesign]`), dialogues on
 OS1's chatbox interfaces (241-244, 64-67, 210-214, 228-234, 519), and the
-island from the RuneScape Guide to the Survival Expert's axe.
+whole island, from the RuneScape Guide to the Magic Instructor's
+teleport to Lumbridge (3222,3218; `varp_tutorial` 1000), under
+`server/scripts/osrs1/tutorial/`, listed in `pack/osrs1/scripts.sources`.
+A new account of either body type goes through it in the real OS1 client,
+and a logout at the mine brings the account back to the same step,
+inventory and tile (the save holds all three by name).
+
+**What the 243 tutorial uses that OS1 does not have** (each is handled
+as written, not left as a gap):
+
+- No poll booth in the bank: the bank step goes straight to the door.
+- No Account Guide: OS1 has the Financial Advisor (npc 947) in that room,
+  and his talk is the step.
+- No Ironman tutor and no Home Teleport: the Magic Instructor asks
+  "Do you want to go to the mainland?" and teleports the player himself.
+- No run orb: Toggle Run is the settings panel's IF1 button
+  (`[if_button,settings_side:com_0]`).
+- No flashing side stones: a stone is mounted when its step comes.
+- No experience screen, and no smithing menu: the bar on the anvil makes
+  the dagger straight away.
+- No wearpos on objs and no equipment-stat params: the scripts state each
+  tutorial item's slot (`gameframe.constant`) and write the equipment
+  screen's (465) bonus lines from a table in `tut_combat.rs2`.
+- No npc anim or attack-rate params on the server side: the rat and
+  chicken scripts play the attack, block and death anims themselves, and
+  the rat fight is paced with `p_delay` and `p_opnpc`.
+- No hitsplat configs: the lane's `hitsplat.pack` supplies them.
+- The engine's bank is 243's (`feature:bank = -` in `engine_ids.ini`).
+  The OS1 bank is content: interfaces 12 and 15, inv 95, and
+  `[inv_button1,...]` for deposit and withdraw.
+- The engine frame is not mounted (`feature:gameframe = -`). The OS1
+  frame's modal slots are aliased to the engine's
+  (`toplevel_osrs_stretch:mainmodal = toplevel:mainmodal`), so the
+  engine's CLOSE_MODAL closes the bank and the equipment screen.
+- No quest-icon objbox on the minimap, and an objbox with two objs shows
+  one.
+- Game messages ("Welcome to Old School RuneScape.", "I can't reach
+  that!") are shown in a click-to-continue box over the instruction box.
+  This is what the 2013 client does.
+- The friends and ignore panels stay on "Connecting to friendserver" and
+  "Loading ignore list". The osrs1 wire sends FRIENDLIST_LOADED (empty;
+  the client reads it as status 1, "connecting"). It has no
+  UPDATE_FRIENDLIST and no UPDATE_IGNORELIST row: RSProt has no osrs1
+  codec for them (`wire/osrs1/osrs1_prots.h`), so the server drops them
+  ("osrs1 has no UPDATE_FRIENDLIST"). Status 2, "loaded", never arrives.
+- Ranging the rat: the timber wall (loc 1602) south of the pen blocks the
+  line of sight, as it does in 243. The shot is taken from the pen's east
+  side by the gate.
 
 Where OS1 lacks what the tree's implementation uses, the port does what
 2013 did or the nearest thing OS1's client can show, and says so in the
@@ -1186,6 +1344,13 @@ record that references one; that reference belongs in the server section.
 
 ## 32-bit ids on the server
 
+Server-only ids are in the band, `0x01000000 + n` (`RSCACHE_SERVER_ONLY_BAND`
+in `rscache_nameids.h`, `SERVER_ONLY_BAND` in `tools/name_ids.py`). Until
+cachepack's name tables stored a namespace by population they sat just past
+each namespace's pinned high-water mark instead: a dense table with one id at
+`0x01000000` cost about 800 MB, and the server pack build ran out of memory on
+a 15 GB machine.
+
 The server treats every content id as 32 bits:
 
 - **Script operands.** A variable operand was a 16-bit id with the
@@ -1212,7 +1377,42 @@ The server treats every content id as 32 bits:
   - A server-only id costs its offset past `0x01000000`, not one slot, so
     the packer issues them densely from the base.
 - **A server-only varp cannot be transmitted.** One declared with `transmit`
-  is refused at boot.
+  is refused at boot. 49 varps of ours said `transmit=yes` and had never
+  reached a client: no client cache pins them, so they sat past the client's
+  varp array and the encoder dropped every send. The migration's `tables`
+  step sets `transmit=no` on each (a record states every key), which changes
+  nothing a player sees. Any that was meant to reach
+  a client needs a client record at a pinned id, which is new work:
+  `varp_torirs_cox_mutta_style`, `varp_torirs_cox_mutta_style_lock`,
+  `varp_torirs_desertrescue_map_mechanisms`,
+  `varp_torirs_dttd_tear_count`, `varp_torirs_dwarfrock_puzzle_dx1`,
+  `varp_torirs_dwarfrock_puzzle_dx2`, `varp_torirs_dwarfrock_puzzle_dx3`,
+  `varp_torirs_dwarfrock_puzzle_dy1`, `varp_torirs_dwarfrock_puzzle_dy2`,
+  `varp_torirs_dwarfrock_puzzle_dy3`,
+  `varp_torirs_dwarfrock_puzzle_hidden1`,
+  `varp_torirs_dwarfrock_puzzle_hidden2`,
+  `varp_torirs_dwarfrock_puzzle_hidden3`,
+  `varp_torirs_dwarfrock_puzzle_rot1`,
+  `varp_torirs_dwarfrock_puzzle_rot2`,
+  `varp_torirs_dwarfrock_puzzle_rot3`,
+  `varp_torirs_dwarfrock_puzzle_select`, `varp_torirs_eadgar_bits`,
+  `varp_torirs_eadgar_chickens`, `varp_torirs_eadgar_grain`,
+  `varp_torirs_fightcave_wave`, `varp_torirs_legends_bits`,
+  `varp_torirs_mm2_primary`, `varp_torirs_prayer_curses_0`,
+  `varp_torirs_prayer_curses_1`, `varp_torirs_rag_submit`,
+  `varp_torirs_ramble_trips_done`, `varp_torirs_rfd_amikvarze`,
+  `varp_torirs_rfd_dwarf`, `varp_torirs_rfd_evildave`,
+  `varp_torirs_rfd_finale`, `varp_torirs_rfd_lumbridgeguide`,
+  `varp_torirs_rfd_monkey`, `varp_torirs_rfd_ogre`,
+  `varp_torirs_rfd_pirate`, `varp_torirs_rovingelves_quest`,
+  `varp_torirs_slice_ham_archer_dead`, `varp_torirs_slice_ham_mage_dead`,
+  `varp_torirs_slice_sigmund_defeated`,
+  `varp_torirs_summoning_familiar_active`,
+  `varp_torirs_summoning_familiar_special`,
+  `varp_torirs_templetrek_trips_done`, `varp_torirs_twocats`,
+  `varp_torirs_twocats_lamp_kind`, `varp_torirs_twocats_lamp_pick`,
+  `varp_torirs_twocats_locator_found`, `varp_torirs_venom`,
+  `varp_torirs_zq_map_mechanisms`, `varp_torirs_zulrah_kills`.
 - **Packed values.**
   - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
     form, and the server has always read 16 bits of table from it. A
@@ -1225,15 +1425,30 @@ The server treats every content id as 32 bits:
     `(interface << 16) | child` component ids are client formats and stay.
 - **The wire.** A server-only id is never sent. Every packet encoder that
   writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
-  asserts it. Asset ids (models, sounds, interfaces, clientscripts) are not
-  config records and are not checked.
+  passes it to `ToriRSServer_WireClientId`, which asks that namespace where
+  its server-only ids start (what the name tables' loader numbered from; a
+  server booted from a server cache takes the cache's client-id bound); a
+  server-only id there is counted, logged and asserted. A varp past the
+  client's varp array is dropped before it (every server-only varp is past
+  it). The world selftest fails if the count is not 0, and
+  `test-torirsserver-wide-ids` covers it.
+- **The client cache.** No client record is at a server-only id, and no
+  client body carries a server-only param: cachepack leaves the param lines
+  of our unpinned params out of every client record (the server's copy
+  keeps them: server bodies are read and written in the forms of the
+  revision widened by `param`, whose 249 key is 4 bytes,
+  `RSCACHE_PARAM_KEY_U32`; nothing in the data says which). `torirspack client-ids <client cache> <content>`
+  (run by `torirsserver-servcache`) decodes every client obj, npc, loc,
+  struct and inv body and fails on a server-only record id or param key.
+  Asset ids (models, sounds, interfaces, clientscripts) are not config
+  records and are not checked.
 
 Limits that follow from the above:
 
 | What | Limit | Why |
 |---|---|---|
 | variable id in a script operand | 2^30 - 1 | the flag is at bit 30 |
-| server-only varps | 1,024 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX`; raise it when needed |
+| server-only varps | 4,096 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX` (the tree has 1,950); raise it when needed |
 | varn, vars | the npc's and the world's slot counts | checked at boot |
 | varbits with quest progress | 65,536 slots | the quest-progress table |
 | client-visible dbtables, on the server | 65,536 | the server reads 16 bits of table |
@@ -1973,9 +2188,8 @@ re-reads the new directory.
      are unchanged alone, so a revconfig left in the tree changes neither
      the next compile nor the next build (before, a revconfig in `pack/`
      changed 26 compiled scripts: `inv` resolved to `2_configs.server.pack`'s
-     5). `--server-cache --lane <lane>` is refused: a cache lane
-     (torirslive) is baked over the cache by three cachepack passes no pack
-     revconfig states. `make -C src torirsserver-servcache-tree` is the same
+     5). `--server-cache --lane <lane>` is refused: a cache lane is baked
+     over the cache by cachepack passes no pack revconfig states. `make -C src torirsserver-servcache-tree` is the same
      pair for a developer (the package builds the committed
      `pack/osrs243_tree/`; `torirsserver-servcache` is the pure osrs243
      pair, see "The pure client"). On the osrs243 tree (no lane `default=on`, so
@@ -1990,7 +2204,8 @@ re-reads the new directory.
      115,427 of 121,768 groups decode the same but nearly every container
      is re-encoded, 6,242 groups differ decoded (8 config archives, 10
      interfaces, 6,217 sprites, 7 gameval groups) and 99 sprites are new.
-     Not yet the default: the live deploy ships `--lane torirslive`.
+     The live deploy's command since 2026-12-11 (`--lane torirslive` is
+     gone; see "The live build command").
      Windows cannot replace a cache under a running server (see
      "Replacing a cache").
    **5a. Exact packing.** `pack(unpack(cache)) == cache` with no base

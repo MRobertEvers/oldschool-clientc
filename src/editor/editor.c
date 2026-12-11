@@ -371,8 +371,8 @@ Editor_CopyRecord(
         Editor_HistoryBreak(&editor->history, label);
     }
     status = Editor_HostMapEdSaveAs(&editor->host, EDITOR_DOC_CFG, key, new_key, out_id);
-    /* The copy's FACT_CMDs went out before the ack: the ledger and
-     * membership documents this mirror holds take them now; the new record
+    /* The copy's FACT_CMDs went out before the ack: the name table this
+     * mirror holds takes them now; the new record
      * this mirror does not hold yet arrives whole when it opens. */
     Editor_PumpFacts(editor);
     editor->history_intent--;

@@ -90,6 +90,8 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
      * [revconfig:features] where it has none (RevConfigProfile_RequireFeatures). */
     if( profile.features.inv_component_mirror < 0 )
         fail(label, "[features] inv_component_mirror= is not stated for", manifest);
+    if( profile.features.rebuild_keys_skip_tutorial_squares < 0 )
+        fail(label, "[features] rebuild_keys_skip_tutorial_squares= is not stated for", manifest);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

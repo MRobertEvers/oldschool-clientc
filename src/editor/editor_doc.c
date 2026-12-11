@@ -222,11 +222,11 @@ config_type_valid(
     return 1;
 }
 
-/** "<ns>.alloc", "<ns>.client", "<ns>.server" or "<ns>.pack". */
+/** "<ns>.names" (a name table) or "<ns>.pack". */
 static int
 pack_file_valid(const char* file)
 {
-    static const char* const suffixes[] = { ".alloc", ".client", ".server", ".pack" };
+    static const char* const suffixes[] = { ".names", ".pack" };
     size_t length = strlen(file);
 
     for( size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++ )
@@ -319,8 +319,8 @@ Editor_DocKeyValid(
             return relative_path_valid(key + 4);
         if( strncmp(key, "cs2:", 4) == 0 )
             return name_valid(key + 4);
-        /* The id ledgers and membership lists an allocation appends to
-         * (editor_alloc.h): pack/<ns>.{alloc,client,server,pack}. */
+        /* The name tables a new record appends to (editor_alloc.h) and the
+         * non-config member indexes: pack/<ns>.{names,pack}. */
         if( strncmp(key, "pack:", 5) == 0 )
             return pack_file_valid(key + 5);
         /* A config type's member index, configs/all.<type>.compack. */

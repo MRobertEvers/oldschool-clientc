@@ -114,10 +114,10 @@ def main() -> int:
                        f"feature cache does not contain inv {BOB_ID}")
                 expect(records.get(cache_name) == {"size": BOB_SIZE},
                        f"feature cache has wrong BoB record: {records.get(cache_name)!r}")
-                # pack/<ns>.alloc deliberately remains server authority and must
-                # not leak into the client game's gameval table just to name one
-                # private container.  Runtime resolves `summoning_bob` from the
-                # root allocation ledger while the cache addresses it by id.
+                # Our name tables (pack/<ns>.names) are the server's naming and
+                # must not leak into the client game's gameval table just to
+                # name one private container.  Runtime resolves `summoning_bob`
+                # from the name tables while the cache addresses it by id.
                 expect("summoning_bob" not in records,
                        "server-owned BoB symbol leaked into cache gamevals")
 

@@ -80,7 +80,7 @@ cp_unpack_inv(
 {
     struct RSCache_Dat2ConfigInv entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigInvDecodeInplace(&entry, record, record_size);
+    RSCache_Dat2ConfigInvDecodeProfile(&ctx->profile, &entry, record, record_size);
     if( entry._consumed != record_size )
         cp_warn(ctx, &ctx->warn_short_decode, "inv %d: consumed %d of %d bytes", id,
                 entry._consumed, record_size);
@@ -106,7 +106,7 @@ cp_pack_inv(
     struct RSCache_Dat2ConfigInv entry;
     memset(&entry, 0, sizeof(entry));
     /* The empty-record decode: client defaults, nothing stated. */
-    RSCache_Dat2ConfigInvDecodeInplace(&entry, cp_empty_record, (int)sizeof(cp_empty_record));
+    RSCache_Dat2ConfigInvDecodeProfile(&ctx->profile, &entry, cp_empty_record, (int)sizeof(cp_empty_record));
     entry.id = id;
 
     uint32_t written = 0;
@@ -137,7 +137,7 @@ cp_pack_inv(
             goto done;
         }
     }
-    written = RSCache_Dat2ConfigInvEncode(&entry, out, out_capacity);
+    written = RSCache_Dat2ConfigInvEncodeProfile(&ctx->profile, &entry, out, out_capacity);
 done:
     RSCache_Dat2ConfigInvFreeInplace(&entry);
     return written;
@@ -454,7 +454,7 @@ cp_unpack_struct(
 {
     struct RSCache_Dat2ConfigStruct entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigStructDecodeInplace(&entry, record, record_size);
+    RSCache_Dat2ConfigStructDecodeProfile(&ctx->profile, &entry, record, record_size);
     small_emit_param_map(ctx, out,
                          RSCache_PresenceHas(&entry.present, RSCACHE_STRUCT_FIELD_PARAMS),
                          &entry.params);
@@ -473,7 +473,7 @@ cp_pack_struct(
     struct RSCache_Dat2ConfigStruct entry;
     memset(&entry, 0, sizeof(entry));
     /* The empty-record decode: nothing stated. */
-    RSCache_Dat2ConfigStructDecodeInplace(&entry, cp_empty_record, (int)sizeof(cp_empty_record));
+    RSCache_Dat2ConfigStructDecodeProfile(&ctx->profile, &entry, cp_empty_record, (int)sizeof(cp_empty_record));
     entry.id = id;
 
     uint32_t written = 0;
@@ -499,7 +499,7 @@ cp_pack_struct(
                     config->debugname, key);
         }
     }
-    written = RSCache_Dat2ConfigStructEncode(&entry, out, out_capacity);
+    written = RSCache_Dat2ConfigStructEncodeProfile(&ctx->profile, &entry, out, out_capacity);
 done:
     RSCache_Dat2ConfigStructFreeInplace(&entry);
     return written;

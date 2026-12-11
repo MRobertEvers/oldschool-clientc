@@ -5,11 +5,11 @@
                    [--lane-out DIR --lanes "a b"] [--servpack-out DIR]
                    [--full] [--verbose] [--explain FILE]
 
-1. tools/ss_allocate.py: new `[name]` blocks get their ids (skipped in 0.05 s
-   when nothing it reads has moved).
-2. In parallel: the base script pack, the lane script pack and the server pack.
-   Each is incremental (docs/serverpack.md), so a build with nothing to do costs
-   a fraction of a second and there is no separate freshness check to run first.
+In parallel: the base script pack, the lane script pack and the server pack.
+There is no id-allocation step: our names' ids are computed from
+`pack/<ns>.names` by every reader (rscache_nameids.h). Each pack is
+incremental (docs/serverpack.md), so a build with nothing to do costs a
+fraction of a second and there is no separate freshness check to run first.
 
 Every tool's output is printed in full, in order, under a header naming the
 pack: nothing is cut to a last line. Each tool prints one line per unit it
@@ -82,17 +82,6 @@ def main():
 
     started = time.monotonic()
     timings = []
-    print("== allocate ids", flush=True)
-    allocate_started = time.monotonic()
-    code = subprocess.call([sys.executable,
-                            os.path.join(os.path.dirname(os.path.abspath(__file__)), "ss_allocate.py"),
-                            "--tree", args.content,
-                            "--stamp", os.path.join(scripts, "build", ".ss_allocate.stamp")])
-    timings.append(("allocate", time.monotonic() - allocate_started))
-    if code != 0:
-        print("== packs: FAILED at the id allocation (exit %d)" % code, flush=True)
-        return 1
-
     extra = (["--full"] if args.full else []) + (["--verbose"] if args.verbose else [])
     jobs = []
     for name, out, pack_lanes in script_packs:

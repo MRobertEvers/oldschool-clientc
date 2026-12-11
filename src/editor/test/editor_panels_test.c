@@ -11,6 +11,7 @@
  */
 
 #include "editor/editor.h"
+#include "rscache_nameids.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_cmd.h"
@@ -1110,7 +1111,7 @@ write_catalog_fixture(const char* root)
     write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
     write_text(root, "configs/all.obj", "[test_knife]\nname=Knife\n");
     write_text(root, "configs/all.obj.compack", "0=test_knife\n");
-    write_text(root, "pack/loc.client", "// loc client half\n");
+    write_text(root, "pack/loc.names", "// our loc names\n");
 
     /* test_guard's server half: a generated layer and an authored overlay
      * over it (the merge order the Record panel resolves). */
@@ -1424,20 +1425,20 @@ test_catalog_panel(void)
     CHECK(g_cat_ui.tools.pick_id == 0 && cat_console_has("must be [a-z0-9_]"), "catalog: a bad new name is refused here");
     ToriRSChrome_SetText(&g_cat_chrome, new_name, "test_crate_copy");
     cat_activate(copy);
-    /* 64000: the register's loc floor, under the 16 bits a loc op carries
-     * (content_register.c). It was 70000, and a copy there never answered. */
-    CHECK(g_cat_ui.tools.pick_kind == 0 && g_cat_ui.tools.pick_id == 64000
-              && strcmp(g_cat_ui.tools.pick_name, "test_crate_copy (64000)") == 0,
-        "catalog: Copy to new makes the copy the pick, id 64000 (%d)", g_cat_ui.tools.pick_id);
+    /* 2: the next pinned id past the loc compack's highest (1): a copy is a
+     * client record, pinned in pack/loc.names (rscache_nameids.h). */
+    CHECK(g_cat_ui.tools.pick_kind == 0 && g_cat_ui.tools.pick_id == 2
+              && strcmp(g_cat_ui.tools.pick_name, "test_crate_copy (2)") == 0,
+        "catalog: Copy to new makes the copy the pick, id 2 (%d)", g_cat_ui.tools.pick_id);
     CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "loc:test_crate_copy", &handle) && handle.text
               && handle.text->length == strlen("[test_crate_copy]\nname=Crate\nmodels=15402\nop1=Search\n")
               && memcmp(handle.text->text, "[test_crate_copy]\nname=Crate\nmodels=15402\nop1=Search\n",
                      handle.text->length)
                      == 0,
         "catalog: the copy is open in the mirror with every field of the source");
-    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "pack:loc.client", &handle) == 0
-              || (handle.text && strstr(handle.text->text, "test_crate_copy\n")),
-        "catalog: a mirror holding the membership file follows it");
+    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "pack:loc.names", &handle) == 0
+              || (handle.text && strstr(handle.text->text, "\n2=test_crate_copy\n")),
+        "catalog: a mirror holding the name table follows it");
     ToriRSChrome_VListSetSelected(&g_cat_chrome, list, 0);
     cat_frame();
     queries = model->queries;
@@ -8822,6 +8823,26 @@ test_column_split(void)
  * the last two picks as the strip's ends, the hover readout, a swatch
  * press, Every id and the sorts, the colour picker's matches by hex and by
  * slider, and the Terrain panel's Mix slider for Paint underlay. */
+/** The content root the test runs on (main's argv[1]). */
+static const char* g_test_root;
+
+/** The file id (config id + 1) a new client record of floor type `type`
+ *  gets: one past the namespace's mark, as RSCache_NameIdsLoad numbers the
+ *  tree. -1 when the tables do not load. */
+static int
+palette_next_file_id(const char* type)
+{
+    struct RSCache_NameIds ids;
+    char err[256];
+    int id;
+
+    if( !RSCache_NameIdsLoad(g_test_root, type, &ids, err, (int)sizeof(err)) )
+        return -1;
+    id = (int)(ids.high_water + 1) + 1;
+    RSCache_NameIdsFree(&ids);
+    return id;
+}
+
 static void
 test_palette_colour(void)
 {
@@ -9229,6 +9250,10 @@ test_palette_colour(void)
         int const w_recolour = find_widget(palette, TORIRS_CHROME_W_BUTTON, "Recolour the picked underlay");
         int made = 0;
         int made_over = 0;
+        /* A floor record is a client record, pinned at the next id past the
+         * namespace's mark (rscache_nameids.h); a map states it as id + 1. */
+        int const new_under = palette_next_file_id("underlay");
+        int const new_over = palette_next_file_id("overlay");
 
         CHECK(w_name >= 0 && w_new_under >= 0 && w_new_over >= 0 && w_recolour >= 0,
             "palette: a name, New underlay, New overlay and Recolour");
@@ -9251,25 +9276,28 @@ test_palette_colour(void)
         ToriRSChrome_SetText(&g_chrome, w_name, "test_purple");
         activate(w_new_under);
         made = g_ui.tools.underlay_id;
-        /* The cache's underlays are 1..256 in a map; the tree's own start at
-         * the register's floor, 400, which a map states as 401. */
-        CHECK(made == 401 && g_ui.tools.tool == EDITOR_TOOL_PAINT_UNDERLAY
-                  && strstr(Editor_UiStatusText(&g_ui), "New underlay 401 test_purple #7a3fb0"),
-            "palette: New underlay makes underlay 401, picks it and arms Paint underlay (%d: %s)", made,
-            Editor_UiStatusText(&g_ui));
-        CHECK(g_floor_defined.calls >= 1 && !g_floor_defined.is_overlay && g_floor_defined.id == 401
+        {
+            char said[96];
+
+            snprintf(said, sizeof(said), "New underlay %d test_purple #7a3fb0", new_under);
+            CHECK(new_under > 1 && made == new_under && g_ui.tools.tool == EDITOR_TOOL_PAINT_UNDERLAY
+                      && strstr(Editor_UiStatusText(&g_ui), said),
+                "palette: New underlay makes underlay %d, picks it and arms Paint underlay (%d: %s)", new_under, made,
+                Editor_UiStatusText(&g_ui));
+        }
+        CHECK(g_floor_defined.calls >= 1 && !g_floor_defined.is_overlay && g_floor_defined.id == new_under
                   && g_floor_defined.rgb == 0x7a3fb0u && !g_floor_defined.rebake,
             "palette: the window is told the record's colour (%d calls, id %d #%06x)", g_floor_defined.calls,
             g_floor_defined.id, (unsigned)g_floor_defined.rgb);
         frame();
-        CHECK(Editor_Palette_SwatchAt(&g_ui, 0, 401, &x, &y), "palette: the new underlay is in the well, used by no square");
+        CHECK(Editor_Palette_SwatchAt(&g_ui, 0, new_under, &x, &y), "palette: the new underlay is in the well, used by no square");
         CHECK(strcmp(ToriRSChrome_Text(&g_chrome, w_name), "") == 0, "palette: the name box is cleared for the next one");
 
         /* The same name again is that record. */
         g_ui.tools.underlay_id = 12;
         ToriRSChrome_SetText(&g_chrome, w_name, "test_purple");
         activate(w_new_under);
-        CHECK(g_ui.tools.underlay_id == 401 && strstr(Editor_UiStatusText(&g_ui), "already"),
+        CHECK(g_ui.tools.underlay_id == new_under && strstr(Editor_UiStatusText(&g_ui), "already"),
             "palette: a name the tree made is picked, not made twice (%s)", Editor_UiStatusText(&g_ui));
 
         /* Recolour: the tree's own record takes the picker's colour; the
@@ -9277,7 +9305,7 @@ test_palette_colour(void)
         ToriRSChrome_SetText(&g_chrome, w_hex, "#208a80");
         activate(w_hex);
         activate(w_recolour);
-        CHECK(g_floor_defined.id == 401 && g_floor_defined.rgb == 0x208a80u
+        CHECK(g_floor_defined.id == new_under && g_floor_defined.rgb == 0x208a80u
                   && strstr(Editor_UiStatusText(&g_ui), "is #208a80 now"),
             "palette: Recolour sets the picked record's colour (#%06x: %s)", (unsigned)g_floor_defined.rgb,
             Editor_UiStatusText(&g_ui));
@@ -9292,11 +9320,11 @@ test_palette_colour(void)
         ToriRSChrome_SetText(&g_chrome, w_name, "");
         activate(w_new_over);
         made_over = g_ui.tools.overlay_id;
-        CHECK(made_over == 801 && !g_ui.tools.overlay_none && g_ui.tools.tool == EDITOR_TOOL_PAINT_OVERLAY
+        CHECK(new_over > 1 && made_over == new_over && !g_ui.tools.overlay_none && g_ui.tools.tool == EDITOR_TOOL_PAINT_OVERLAY
                   && strstr(Editor_UiStatusText(&g_ui), "ed_overlay_c8a020"),
-            "palette: New overlay makes overlay 801 named by its colour and arms Paint overlay (%d: %s)", made_over,
+            "palette: New overlay makes overlay %d named by its colour and arms Paint overlay (%d: %s)", new_over, made_over,
             Editor_UiStatusText(&g_ui));
-        CHECK(g_floor_defined.is_overlay && g_floor_defined.id == 801 && g_floor_defined.rgb == 0xc8a020u
+        CHECK(g_floor_defined.is_overlay && g_floor_defined.id == new_over && g_floor_defined.rgb == 0xc8a020u
                   && g_floor_defined.texture == -1,
             "palette: the window is told the overlay, a colour with no texture (id %d #%06x texture %d)",
             g_floor_defined.id, (unsigned)g_floor_defined.rgb, g_floor_defined.texture);
@@ -9306,13 +9334,13 @@ test_palette_colour(void)
          * reach (the blend strip's other end), record or no record. */
         g_ui.tools.overlay_none = 1;
         frame();
-        CHECK(Editor_Palette_SwatchAt(&g_ui, 1, 801, &x, &y), "palette: the new overlay is in its well with nothing picked");
+        CHECK(Editor_Palette_SwatchAt(&g_ui, 1, new_over, &x, &y), "palette: the new overlay is in its well with nothing picked");
         for( int i = 0; i < 6 && Editor_Undo(&g_editor) > 0; i++ )
             ;
         g_ui.tools.underlay_id = 12;
         for( int i = 0; i < 40; i++ )
             frame();
-        CHECK(!Editor_Palette_SwatchAt(&g_ui, 1, 801, &x, &y), "palette: undone, the record leaves the well");
+        CHECK(!Editor_Palette_SwatchAt(&g_ui, 1, new_over, &x, &y), "palette: undone, the record leaves the well");
         g_ui.hooks.floor_define = NULL;
     }
     Editor_UiFree(&g_ui);
@@ -10044,6 +10072,7 @@ main(
         return 2;
     }
     root = argv[1];
+    g_test_root = root;
     /* A crash must not eat the FAIL lines before it. */
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();

@@ -10,8 +10,9 @@
  *   pack/<table>.pack                    id=name tables (models, sprites, synths,
  *                                  songs, jingles, interfaces, clientscripts,
  *                                  maps, categories, stats, ...)
- *   pack/<ns>.alloc                ids this tree allocated, by namespace
- *   pack/<ns>.client|.server       membership: which entities have each half
+ *   pack/<ns>.names                our names, by namespace: `id=name` pinned (a
+ *                                  client holds it), `name` server-only; ids
+ *                                  as RSCache_NameIdsLoad numbers them
  *   configs/all.<type>.compack     the cache member index: id=name
  *   configs/all.<type>             the cache `[name]` blocks
  *   server/scripts/.../configs/<file>.<type>   server overlay `[name]` blocks
@@ -340,13 +341,13 @@ enum ToriRSMapEdCatalogProvenance
     TORIRSMAPED_PROV_COMPACK = 2,
     /** A server overlay block under server/scripts/.../configs/. */
     TORIRSMAPED_PROV_OVERLAY = 4,
-    /** pack/<ns>.alloc. */
-    TORIRSMAPED_PROV_ALLOC = 8,
+    /** A line of pack/<ns>.names. */
+    TORIRSMAPED_PROV_NAMES = 8,
     /** A pack/<table>.pack row. */
     TORIRSMAPED_PROV_PACK = 16,
-    /** Named in pack/<ns>.client. */
+    /** Pinned (`id=name`) in pack/<ns>.names: a client cache holds it. */
     TORIRSMAPED_PROV_CLIENT = 32,
-    /** Named in pack/<ns>.server. */
+    /** Listed bare in pack/<ns>.names: server-only. */
     TORIRSMAPED_PROV_SERVER = 64,
     /** npc_stats/ or npc_combat/. */
     TORIRSMAPED_PROV_STATS = 128,
@@ -547,7 +548,7 @@ ToriRSMapEdCatalog_RefreshPaths(
  * PendingAdd notes that record `name` of `kind` was given `id` (SAVE_AS calls
  * it). PendingSync, before a catalog request is answered, makes the index
  * agree with the authority's CFG document "<type>:<name>" for every noted
- * record: listed (its id as pack/<type>.alloc will bind it, its block as
+ * record: listed (its id as pack/<type>.names will pin it, its block as
  * configs/all.<type> will hold it, parsed from the document's text) while the
  * document is unsaved; parsed again when its text moved; taken out when the
  * block is gone (the copy was undone -- a redo lists it again) and for good

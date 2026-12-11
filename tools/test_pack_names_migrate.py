@@ -41,7 +41,16 @@ FILES = {
     "server/scripts/q/q.rs2": "[proc,q]\n%varp0_cookquest = 1;\nmes(\"%varp6400_bankpin set\");\n"
                               "%varbit_golem_x = 1;\n%varb1_varbit_1 = %varp2_qp;\n",
     "scripts/s.cs2": "[clientscript,s]\nif (%varc0_meslayermode = 1) {}\n",
+    # A revision's own folders (`.revision`): another cache's names, never
+    # read or rewritten as the tree's.
+    "configs/osrs1/.revision": "osrs1\n",
+    "configs/osrs1/all.varbit": "[varb5_gone]\nbasevar=varp0_cookquest\n",
+    "server/scripts/osrs1/.revision": "osrs1\n",
+    "server/scripts/osrs1/o.rs2": "[proc,o]\n%varp0_cookquest = 1;\n%newquest = 1;\n",
+    "server/scripts/osrs1/o.varp": "[varp6400_bankpin]\ntransmit=yes\n",
 }
+
+REVISION_DIRS = ("configs/osrs1", "server/scripts/osrs1")
 
 
 def build(root: Path) -> Path:
@@ -128,13 +137,73 @@ class Migrate(unittest.TestCase):
         m.step_maps(self.args(), [])
         self.assertEqual(before, self.snapshot())
 
-    def test_tables_plan(self):
-        (self.tree / "pack/varp.client").write_text("// none\n")
+    def test_gameval_name_wins(self):
+        """A Jagex id whose gameval gives a name must carry it: an error with
+        both spellings, and nothing written; the cache's own name passes."""
+        saved = m.cache_group_files
+        gameval = {4: {0: b"golem\0", 1: b"settings_toggle\0"}}  # varbit gameval group
+        m.cache_group_files = lambda cache, index, group: gameval.get(group, {}) \
+            if index == m.GAMEVAL_INDEX else saved(cache, index, group)
+        try:
+            before = self.snapshot()
+            report = []
+            args = self.args()
+            m.step_vars(args, report)
+            self.assertEqual(args.errors, 1, report)
+            self.assertTrue(any("varbit 1: the tree spells `varb1_varbit_1`, gameval says "
+                                "`varbit_settings_toggle`" in line for line in report), report)
+            self.assertEqual(before, self.snapshot(), "an error writes nothing")
+            (self.tree / "configs/all.varbit.compack").write_text(
+                "0=varb0_golem\n1=varb1_settings_toggle\n5=varb5_gone\n7=varb7_menagerie\n")
+            args = self.args()
+            m.step_vars(args, [])
+            self.assertFalse(getattr(args, "errors", 0), "the cache's name passes")
+        finally:
+            m.cache_group_files = saved
+
+    def test_tables_step(self):
+        (self.tree / "pack/loc.client").write_text("// ours a client sees\nthistle_door\n")
+        (self.tree / "pack/loc.server").write_text("some_jagex_loc\n")
+        (self.tree / "ported/lane1/pack/loc.client").write_text("lane_wall\n")
+        (self.tree / "content.ini").write_text(
+            "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\nbase = 6400\n\n"
+            "[namespace:loc]\nbase=64000\nnames = cache\n")
+        (self.tree / "server/scripts/q/q.varp").write_text(
+            "[varp6400_bankpin]\nscope=perm\ntransmit=yes // a client never got it\n\n"
+            "[varp0_cookquest]\ntransmit=yes\n")
+        os.system(f"git -C {self.tree.parent} add -A")
         report = []
-        m.step_tables(self.args(write=False), report)
-        self.assertTrue(any("a bijection" in line for line in report))
-        with self.assertRaises(SystemExit):
-            m.step_tables(self.args(write=True), [])
+        m.step_tables(self.args(), report)
+        self.assertEqual(read(self.tree, "server/scripts/q/q.varp"),
+                         "[varp6400_bankpin]\nscope=perm\ntransmit=no // a client never got it\n\n"
+                         "[varp0_cookquest]\ntransmit=yes\n",
+                         "a server-only varp loses transmit=yes; a Jagex varp keeps it")
+        self.assertTrue(any("1 server-only varp(s) go from transmit=yes to transmit=no: varp6400_bankpin" in line
+                            for line in report), report)
+        self.assertEqual(read(self.tree, "content.ini"),
+                         "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\n\n"
+                         "[namespace:loc]\nnames = cache\n",
+                         "the namespace floors go, nothing else does")
+        self.assertTrue(any("is a bijection" in line for line in report), report)
+        self.assertTrue(any("pinned ids moved: 0" in line for line in report), report)
+        names = read(self.tree, "pack/varp.names")
+        self.assertIn("\nvarp6400_bankpin\n", names, "a server-only name loses its id")
+        self.assertNotIn("6400=", names)
+        self.assertIn("65000=thistle_door\n", read(self.tree, "pack/loc.names"),
+                      "a name a client cache holds keeps its id")
+        self.assertIn("64400=lane_wall\n", read(self.tree, "ported/lane1/pack/loc.names"),
+                      "a lane's too")
+        for gone in ("pack/varp.alloc", "pack/loc.alloc", "pack/loc.client", "pack/loc.server",
+                     "ported/lane1/pack/loc.alloc"):
+            self.assertFalse((self.tree / gone).exists(), gone)
+        import name_ids
+        ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp")}
+        # Server-only names take the band, in table then line order.
+        self.assertEqual((ids["varp6400_bankpin"], ids["varp6401_ge_offer"]), (0x01000000, 0x01000001),
+                         "server-only names take the band")
+        before = self.snapshot()
+        m.step_tables(self.args(), [])
+        self.assertEqual(before, self.snapshot(), "a second run changes nothing")
 
     def test_bare_names(self):
         m.step_vars(self.args(), [])
@@ -151,6 +220,20 @@ class Migrate(unittest.TestCase):
         before = self.snapshot()
         self.assertEqual(m.name_bare_vars(self.tree, True), (0, 0))
         self.assertEqual(before, self.snapshot())
+
+    def revision_files(self):
+        return {k: v for k, v in self.snapshot().items() if k.startswith(REVISION_DIRS)}
+
+    def test_revision_folders_untouched(self):
+        before = self.revision_files()
+        vm = m.VarMap(self.tree, Path("/nonexistent"))
+        self.assertEqual(vm.map["varb5_gone"], "varbit_gone",
+                         "a block in a revision's folder does not make a var ours")
+        m.step_vars(self.args(), [])
+        m.step_maps(self.args(), [])
+        m.step_tables(self.args(), [])
+        m.name_bare_vars(self.tree, True)
+        self.assertEqual(before, self.revision_files(), "nothing under a .revision folder is rewritten")
 
 
 if __name__ == "__main__":

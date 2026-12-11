@@ -74,7 +74,7 @@ RS_OriginName(enum RS_Origin origin)
     case RS_ORIGIN_RECORD:
         return "record";
     case RS_ORIGIN_ALLOC:
-        return "allocation";
+        return "name table";
     case RS_ORIGIN_NAMEINDEX:
         return "name index";
     case RS_ORIGIN_MEMBERSHIP:
@@ -853,7 +853,37 @@ scan_config_file(
             continue;
         }
 
-        /* `id=name` (an allocation or a name index) or `key=value` (a field). */
+        /* A bare `name` in our name table (`pack/<ns>.names`): a server-only
+         * record, whose id the build gives it (rscache_nameids.h), so none
+         * here. */
+        if( strcmp(extension, "names") == 0 && is_name_char(*p) )
+        {
+            const char* name_end = p;
+            char* name;
+            struct RS_Symbol* symbol;
+
+            while( name_end < end && is_name_char(*name_end) )
+                name_end++;
+            if( name_end == end || *name_end == ' ' || *name_end == '\t' || *name_end == '\r' )
+            {
+                name = Str_DupN(p, (size_t)(name_end - p));
+                symbol = symbol_add(index, name, record_kind);
+                free(name);
+                if( symbol )
+                {
+                    symbol->origin = RS_ORIGIN_ALLOC;
+                    symbol->file = Str_Dup(path);
+                    symbol->line = line;
+                    symbol->character = (uint32_t)(p - start);
+                    symbol->end_line = line;
+                    symbol->end_character = (uint32_t)(name_end - start);
+                    symbol->id = -1;
+                }
+                continue;
+            }
+        }
+
+        /* `id=name` (a pinned name or a name index) or `key=value` (a field). */
         {
             const char* left_end = p;
             int all_digits = 1;
@@ -884,7 +914,7 @@ scan_config_file(
                 free(name);
                 if( symbol )
                 {
-                    symbol->origin = strcmp(extension, "alloc") == 0 ? RS_ORIGIN_ALLOC
+                    symbol->origin = strcmp(extension, "names") == 0 ? RS_ORIGIN_ALLOC
                                                                     : RS_ORIGIN_NAMEINDEX;
                     symbol->file = Str_Dup(path);
                     symbol->line = line;
@@ -1253,10 +1283,10 @@ should_skip_directory(const char* name)
 static const char* const k_config_extensions[] = {
     "npc",      "obj",     "loc",       "inv",     "enum",      "struct",
     "param",    "seq",     "spotanim",  "varp",    "varc",      "varbit",
-    "dbtable",  "dbrow",   "if",        "constant", "alloc",    "pack",
+    "dbtable",  "dbrow",   "if",        "constant", "names",    "pack",
     "compack",  "spawn",   "dbi",       "mesanim", "idk",       "flo",
     "flu",      "hitsplat", "healthbar", "mapelement", "overlay", "underlay",
-    "client",   "server",  NULL
+    NULL
 };
 
 int
@@ -1298,11 +1328,10 @@ index_file(struct RS_Index* index, const char* path)
 
     kind = RS_KindForExtension(extension);
 
-    /* `pack/varp.alloc`, `configs/all.npc.compack`, `pack/varp.server`: the
-     * namespace is in the name, not the extension. */
-    if( strcmp(extension, "alloc") == 0 || strcmp(extension, "pack") == 0 ||
-        strcmp(extension, "compack") == 0 || strcmp(extension, "client") == 0 ||
-        strcmp(extension, "server") == 0 )
+    /* `pack/varp.names`, `configs/all.npc.compack`: the namespace is in the
+     * name, not the extension. */
+    if( strcmp(extension, "names") == 0 || strcmp(extension, "pack") == 0 ||
+        strcmp(extension, "compack") == 0 )
         kind = kind_for_pack_stem(basename);
 
     if( strcmp(extension, "constant") == 0 )

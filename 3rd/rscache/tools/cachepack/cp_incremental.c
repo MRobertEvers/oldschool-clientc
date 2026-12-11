@@ -1140,7 +1140,7 @@ collect_input_list(
 
 /* What no encoder's lookups can be traced through: the registers, the meta,
  * the asset/stat/category indexes and the interface members. The name tables
- * (the all.<type>.compack and <type>.alloc files) and the constants are not
+ * (the all.<type>.compack and <type>.names files) and the constants are not
  * here — their lookups are recorded per type instead. */
 static int
 is_global_input(const char* rel)
@@ -1177,9 +1177,8 @@ type_files_key(
         assert(r);
         key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, r));
     }
-    snprintf(rel, sizeof(rel), "pack/%s.client", cp_type(type)->name);
-    key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, rel));
-    snprintf(rel, sizeof(rel), "pack/%s.server", cp_type(type)->name);
+    /* Our names: their ids and which are the client's (rscache_nameids.h). */
+    snprintf(rel, sizeof(rel), "pack/%s.names", cp_type(type)->name);
     key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, rel));
     if( type == CP_TYPE_DBROW )
     {
@@ -1521,6 +1520,12 @@ cp_pack_server_incremental(
     global = hash_u64(global, hash_bytes(ctx->param_types,
                                          (size_t)ctx->param_types_count * sizeof(*ctx->param_types),
                                          0x9e3779b97f4a7c15ull));
+    /* Field by field: the struct has padding. */
+    for( int w = 0; w < ctx->param_types_wide_count; w++ )
+    {
+        global = hash_u64(global, (uint64_t)(uint32_t)ctx->param_types_wide[w].id);
+        global = hash_u64(global, (uint64_t)(unsigned char)ctx->param_types_wide[w].code);
+    }
     for( int i = 0; i < rel_count; i++ )
     {
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,
@@ -2140,6 +2145,12 @@ cp_pack_client_incremental(
     global = hash_u64(global, hash_bytes(ctx->param_types,
                                          (size_t)ctx->param_types_count * sizeof(*ctx->param_types),
                                          0x9e3779b97f4a7c15ull));
+    /* Field by field: the struct has padding. */
+    for( int w = 0; w < ctx->param_types_wide_count; w++ )
+    {
+        global = hash_u64(global, (uint64_t)(uint32_t)ctx->param_types_wide[w].id);
+        global = hash_u64(global, (uint64_t)(unsigned char)ctx->param_types_wide[w].code);
+    }
     for( int i = 0; i < rel_count; i++ )
     {
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,

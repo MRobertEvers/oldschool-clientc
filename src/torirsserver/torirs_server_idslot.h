@@ -158,9 +158,11 @@ ToriRSServer_IdSlotsFit(
  * client. A server-only record has no client counterpart -- the client cache
  * holds nothing at that id and no client field is wide enough for it -- so
  * writing one is the caller's bug, and it stops here (docs/PACK_REVCONFIG.md,
- * "The wire"). -1 and other negatives (the protocol's "none") pass.
+ * "The wire"). -1 and other negatives (the protocol's "none") pass. Where
+ * server-only ids start is per namespace (ToriRSServer_ContentServerOnlyBase),
+ * so the field's namespace comes with it.
  */
-#define TORIRSSERVER_WIRE_CLIENT_ID(id) assert(!TORIRSSERVER_ID_IS_SERVER_ONLY(id))
+#define TORIRSSERVER_WIRE_CLIENT_ID(kind, id) ToriRSServer_WireClientId((kind), (id))
 
 /**
  * The mapping for a table with no ceiling of its own, sized to exactly the

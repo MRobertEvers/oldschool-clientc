@@ -35,7 +35,7 @@ class Stale(unittest.TestCase):
         self.tree = os.path.join(self.root, "tree")
         self.out = os.path.join(self.tree, "server/scripts/build")
         put(self.tree, "server/scripts/a.rs2", "[proc,a]\n", 1000)
-        put(self.tree, "pack/obj.alloc", "60000=x\n", 1000)
+        put(self.tree, "pack/obj.names", "60000=x\n", 1000)
         put(self.tree, "configs/all.obj.compack", "0=y\n", 1000)
         put(self.out, "script.dat", "", 2000)
         put(self.out, "script.idx", "", 2000)
@@ -52,15 +52,15 @@ class Stale(unittest.TestCase):
 
     def test_revconfig_dir_is_not_an_input(self):
         put(self.tree, "pack/osrs243/pack_revconfig_osrs243.ini", "[pack]\n", 3000)
-        put(self.tree, "pack/osrs243/tables/obj.client.alloc", "60000=x\n", 3000)
+        put(self.tree, "pack/osrs243/tables/obj.client.names", "60000=x\n", 3000)
         self.assertEqual(self.run_tool(), FRESH)
 
     def test_other_pack_subdir_still_is(self):
-        put(self.tree, "pack/extra/npc.alloc", "62000=z\n", 3000)
+        put(self.tree, "pack/extra/npc.names", "z\n", 3000)
         self.assertEqual(self.run_tool(), STALE)
 
     def test_pack_file_still_is(self):
-        put(self.tree, "pack/obj.alloc", "60000=x\n60001=w\n", 3000)
+        put(self.tree, "pack/obj.names", "60000=x\nw\n", 3000)
         self.assertEqual(self.run_tool(), STALE)
 
 

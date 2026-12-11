@@ -1196,7 +1196,7 @@ main(
         char said[EDITOR_LIVE_OUTCOME_MAX];
         copy = a.model;
         snprintf(copy.restart[0], sizeof(copy.restart[0]), "%s",
-            "config varp records: read at boot with the content symbols (varp.client)");
+            "config varp records: read at boot with the content symbols (varp.names)");
         copy.launched = 1;
         check(Editor_LiveRunOutcomeLine(&copy, 12, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_RESTART
                   && strstr(said, "must restart for: config varp records. Press Restart lane") != NULL,

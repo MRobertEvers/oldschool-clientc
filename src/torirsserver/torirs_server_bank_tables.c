@@ -68,12 +68,15 @@ load_inv_sizes(const struct ToriRSServerKindRecords* records)
         ToriMem_ServerContent(), (size_t)(g_inv_count > 0 ? g_inv_count : 1), sizeof(*g_inv_sizes));
     assert(g_inv_sizes);
 
+    /* Server bodies: 32-bit param keys where the revision has the forms. */
+    struct RSCache profile = ToriRSServer_PackProfile();
+
     for( int i = 0; i < records->count; i++ )
     {
         struct RSCache_Dat2ConfigInv inv;
 
         memset(&inv, 0, sizeof(inv));
-        RSCache_Dat2ConfigInvDecodeInplace(&inv, records->files[i], (int)records->sizes[i]);
+        RSCache_Dat2ConfigInvDecodeProfile(&profile, &inv, records->files[i], (int)records->sizes[i]);
         g_inv_sizes[ToriRSServer_IdSlot(&g_inv_slots, records->ids[i])] = inv.size;
         RSCache_Dat2ConfigInvFreeInplace(&inv);
     }

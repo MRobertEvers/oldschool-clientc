@@ -47,20 +47,17 @@ What it states, and where each fact comes from:
                       those files and the included lanes' `configs`), and
                       `[sources] spawns` naming the directory.
   name tables         `configs/all.<type>.compack` is listed unchanged
-                      (pinned: the cache's ids). An `.alloc` ledger whose
-                      names are all server-only is listed unchanged too. A
-                      ledger that mixes the two sides cannot be: side comes
-                      from the pack that lists a table, so its client lines
-                      and its server lines are written to two tables here
-                      (`tables/<type>.client.alloc`, `tables/...server.alloc`),
-                      every line still pinned at the ledger's id.
-  routing             Today's rule (cachepack's routing_client_member): a
-                      record is the client's when it is in the cache's member
-                      index or `pack/<type>.client` names it; an `.alloc`
-                      record `pack/<type>.client` does not name is the
-                      server's. `pack/<type>.server` decides nothing about
-                      which cache holds a record (it says which records have
-                      a server half), so it is not read.
+                      (pinned: the cache's ids). Our names
+                      (`pack/<type>.names`, the root's and each lane's) are
+                      read through tools/name_ids.py, with the ids the build
+                      gives them (rscache_nameids.h), and written to two
+                      tables per type: `tables/<type>.client.names` (a name
+                      the root's table pins: a client cache holds it) and
+                      `tables/<tag><type>.server.names` (every other), each
+                      line `id=name`.
+  routing             A record is the client's when the cache's member index
+                      holds it or a table of ours pins it; every other name
+                      of ours is server-only (0x01000000 + n).
   [sources]           The content root, the base cache, its profile name
                       (meta.ini rev_name), the record-block
                       directories in rank order and the lanes a bake
@@ -281,8 +278,14 @@ def base_inventory(base, content):
 
 
 def name_tables(content, roots):
-    """{type: [(path, set(names))]} of the `<type>.names` tables in each root:
-    a world's own name tables, beside the files that state its records."""
+    """{type: [(path, rows)]} of the `<type>.names` tables in each root: a
+    world's own name tables, beside the files that state its records. `rows`
+    is [(id, name, pinned)], read with the tree's tables by the one reader
+    (tools/name_ids.py, rscache_nameids.h's RSCache_NameIdsLoadWorld): a pin
+    is a record the world's client ships; an unpinned name is the world's own
+    server-only record, its id from the band after every tree name."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     out = {}
     for root in roots:
         top = os.path.join(content, root)
@@ -291,18 +294,27 @@ def name_tables(content, roots):
                 continue
             ty = f[:-len(".names")]
             path = os.path.join(top, f)
-            names = set()
-            for n, raw in enumerate(read_lines(path), 1):
-                line = strip_comment(raw)
-                if not line:
-                    continue
-                name = line.partition("=")[2].strip() if "=" in line else line
+            try:
+                rows = [(i, nm, pinned) for nm, i, pinned, lane
+                        in name_ids.name_ids(content, ty, repeats=True, world=path)
+                        if lane == name_ids.WORLD]
+            except ValueError as e:
+                raise Gap(str(e))
+            for _i, name, _p in rows:
                 if not name_ok(name):
-                    raise Gap("%s:%d: %r is not a name" % (path, n, name))
-                names.add(name)
-            out.setdefault(ty, []).append((path, names))
+                    raise Gap("%s: %r is not a name" % (path, name))
+            out.setdefault(ty, []).append((path, rows))
     return out
 
+
+def table_names(rows, pinned=None):
+    """The names of a name_tables() entry's rows: all, or only the pinned
+    (`pinned` True) or only the server-only (`pinned` False)."""
+    return {nm for _i, nm, p in rows if pinned is None or p == pinned}
+
+
+# The revision's list of client keys its server sections still state.
+CLIENT_KEYS = "server_client_keys.txt"
 
 # The kind folder each asset index's files sit in, under the content root.
 WORLD_KIND_DIRS = {3: "interfaces", 6: "songs", 8: "sprites", 10: "binary", 12: "scripts"}
@@ -458,10 +470,15 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     world_tables = name_tables(content, world_roots)
     server_world_tables = name_tables(content, server_roots)
     for ty, blocks in sorted(world.items()):
-        named = set().union(*[n for _, n in world_tables.get(ty, [])]) if ty in world_tables else set()
-        if blocks - named:
+        # The world's client records: its pins. A server-only name of the
+        # world's may be stated under its server folder instead.
+        named = set().union(*[table_names(r, True) for _, r in world_tables.get(ty, [])]) \
+            if ty in world_tables else set()
+        listed = set().union(*[table_names(r) for _, r in world_tables.get(ty, [])]) \
+            if ty in world_tables else set()
+        if blocks - listed:
             raise Gap("--world-client: %s record(s) no %s.names of the world names: %s"
-                      % (ty, ty, " ".join(sorted(blocks - named)[:8])))
+                      % (ty, ty, " ".join(sorted(blocks - listed)[:8])))
         if named - blocks:
             raise Gap("--world-client: %s.names names record(s) no file of the world states: %s"
                       % (ty, " ".join(sorted(named - blocks)[:8])))
@@ -519,6 +536,9 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                     client_tables, server_tables = pure_tables(
                         content, out_dir, name, client_tables, server_tables,
                         inventory.get(2, {}).get(gid, set()), files, candidates)
+                if name in world_tables and not client_tables:
+                    raise Gap("%s: the world names %s records, and the revision has no %s "
+                              "group to place them in" % (world_tables[name][0][0], name, name))
                 if name in world_tables and client_tables:
                     # The world's own tables follow the revision's, and the
                     # revision's line gives up (except) each record the world
@@ -532,13 +552,36 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                              if l.strip() and not l.lstrip().startswith(";")), 1)]
                     base_names = {nm.split("//")[0].strip() for _, nm, _ in rows}
                     mine = set()
-                    for path, names_ in world_tables[name]:
-                        mine |= names_
+                    world_client = []
+                    for path, rows_ in world_tables[name]:
+                        mine |= table_names(rows_, True)
+                        if not table_names(rows_, False):
+                            # Pins only: the world's table is the client's table.
+                            world_client.append(rel(path, out_dir))
+                            continue
+                        # A table with the world's server-only names: its pins
+                        # and its server-only names, each stated with its id
+                        # (the band's, after every tree name).
+                        tag = os.path.basename(os.path.dirname(path))
+                        pins = [(i, nm) for i, nm, p in rows_ if p]
+                        theirs = [(i, nm) for i, nm, p in rows_ if not p]
+                        if pins:
+                            t = "tables/%s.%s.client.names" % (tag, name)
+                            files[t] = ("; The pins of %s: the world's client records.\n"
+                                        % rel(path, content)
+                                        + "".join("%d=%s\n" % (i, nm) for i, nm in pins))
+                            world_client.append(t)
+                        t = "tables/%s.%s.server.names" % (tag, name)
+                        files[t] = ("; The world's own server-only names in %s, with the ids "
+                                    "the build gives them (tools/name_ids.py).\n"
+                                    % rel(path, content)
+                                    + "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
+                        server_tables = server_tables + [t]
                     client_tables = ([first + "".join(' except("%s")' % n
                                                       for n in sorted(mine & base_names))]
-                                     + client_tables[1:]
-                                     + [rel(p, out_dir) for p, _ in world_tables[name]])
-                for path, names_ in server_world_tables.get(name, []):
+                                     + client_tables[1:] + world_client)
+                for path, rows_ in server_world_tables.get(name, []):
+                    names_ = table_names(rows_)
                     # The revision keeps its own record of a name the world
                     # replaces: the world's table gives it up here.
                     first = (client_tables or server_tables)[0].split()[0]
@@ -718,7 +761,7 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                "; half is what the group lines' tables name, nothing else.\n"
                "content = %s\n%s"
                "configs = %s\n%s"
-               "%s%s%s"
+               "%s%s%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
@@ -726,6 +769,11 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                    "; encodings, long script vars) are read from its own folder.\n"
                    "statements = ../%s\n" % (rev_dir, rev_dir)) if world_roots else "",
                   ("lanes = %s\n" % " ".join(included)) if included else "",
+                  ("; The client keys server sections still state, the owner's open\n"
+                   "; decision: the build refuses any other and any entry that is stale\n"
+                   "; (docs/PACK_REVCONFIG.md, \"Server records: one record, two sections\").\n"
+                   "client_keys = ../%s/%s\n" % (rev_dir, CLIENT_KEYS))
+                  if pure and os.path.isfile(os.path.join(pack_dir, rev_dir, CLIENT_KEYS)) else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
                   ("; The .spawn files under the content root the map spawns index is built\n"
@@ -791,63 +839,58 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
     pack_dir = os.path.join(content, "pack")
     base_compack = os.path.join(content, "configs", "all.%s.compack" % ty)
     client = [rel(base_compack, out_dir)]
-    client_names = read_names(os.path.join(pack_dir, "%s.client" % ty))
-    ledgers = []
-    root = os.path.join(pack_dir, "%s.alloc" % ty)
-    if os.path.isfile(root):
-        ledgers.append(("", root))
+    # Our names (`pack/<ty>.names`, the root's and each lane's): ids from the
+    # one rule every reader uses (tools/name_ids.py, rscache_nameids.h), so
+    # the tables below state them pinned and the server's packer gives them
+    # nothing of its own. A name the root's table pins is the client's (a
+    # client cache holds it); every other one is server-only.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    try:
+        rows = name_ids.name_ids(content, ty, repeats=True)
+    except ValueError as e:
+        raise Gap(str(e))
+    client_names = {nm for nm, _i, pinned, lane in rows if pinned and lane is None}
+    ledgers = [("", os.path.join(pack_dir, "%s.names" % ty))] if any(r[3] is None for r in rows) else []
     for lane in lanes:
-        p = os.path.join(content, "ported", lane, "pack", "%s.alloc" % ty)
-        if os.path.isfile(p):
-            ledgers.append((lane, p))
+        if any(r[3] == lane for r in rows):
+            ledgers.append((lane, os.path.join(content, "ported", lane, "pack", "%s.names" % ty)))
     client_lines = []
     server = []
     seen = {}
     for lane, path in ledgers:
         entries = []
         restated = 0
-        for i, name, n in read_id_table(path, "ledger"):
-            if not name_ok(name):
-                raise Gap("%s:%d: %r is not a pack revconfig name" % (path, n, name))
-            if name in seen:
-                # A lane ledger restating the root's line: cachepack merges the
-                # two; a pack revconfig names a record once, so the copy goes.
-                if seen[name][0] != i:
-                    raise Gap("%s:%d: %s is %d here and %d in %s" % (
-                        path, n, name, i, seen[name][0], seen[name][1]))
+        for nm, i, _pinned, row_lane in rows:
+            if (row_lane or "") != lane:
+                continue
+            if not name_ok(nm):
+                raise Gap("%s: %r is not a pack revconfig name" % (path, nm))
+            if nm in seen:
                 restated += 1
                 continue
-            seen[name] = (i, path)
-            entries.append((i, name, n))
+            seen[nm] = (i, path)
+            entries.append((i, nm))
         stats["restated"] = stats.get("restated", 0) + restated
-        mine = [(i, nm) for i, nm, _ in entries if nm in client_names]
-        theirs = [(i, nm) for i, nm, _ in entries if nm not in client_names]
+        mine = [(i, nm) for i, nm in entries if nm in client_names]
+        theirs = [(i, nm) for i, nm in entries if nm not in client_names]
         stats["client_alloc"] += len(mine)
         stats["server_alloc"] += len(theirs)
         tag = ("%s." % lane) if lane else ""
-        if not mine and not restated:
-            server.append(rel(path, out_dir))
-            continue
-        if not mine:
-            name = "tables/%s%s.server.alloc" % (tag, ty)
-            files[name] = ("; %s without the %d line(s) an earlier ledger already states."
-                           "\n" % (rel(path, content), restated) +
-                           "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
-            server.append(name)
-            continue
-        stats["split_ledgers"] += 1
-        client_lines.append("; from %s\n" % rel(path, content) +
-                            "".join("%d=%s\n" % (i, nm) for i, nm in mine))
         if theirs:
-            name = "tables/%s%s.server.alloc" % (tag, ty)
-            files[name] = ("; The server-only lines of %s (pack/%s.client does not name "
-                           "them).\n" % (rel(path, content), ty) +
+            name = "tables/%s%s.server.names" % (tag, ty)
+            files[name] = ("; The server-only names of %s, with the ids the build gives them "
+                           "(tools/name_ids.py).\n" % rel(path, content) +
                            "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
             server.append(name)
+        if mine:
+            stats["split_ledgers"] += 1
+            client_lines.append("; from %s\n" % rel(path, content) +
+                                "".join("%d=%s\n" % (i, nm) for i, nm in mine))
     if client_lines:
-        name = "tables/%s.client.alloc" % ty
-        files[name] = ("; The lines of the %s ledgers pack/%s.client names: ours, on the "
-                       "client.\n" % (ty, ty) + "".join(client_lines))
+        name = "tables/%s.client.names" % ty
+        files[name] = ("; The lines of %s's tables of ours the root pins: ours, on the "
+                       "client.\n" % ty + "".join(client_lines))
         client.append(name)
     # An included lane's own member index (ported/<lane>/configs/all.<ty>.compack):
     # a snapshot of the base's names plus the records the lane adds at fixed

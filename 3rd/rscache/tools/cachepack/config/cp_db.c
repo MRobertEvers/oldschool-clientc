@@ -648,22 +648,75 @@ db_parse_tuple(
  * one (`pack`), else from the open cache (`verify`, which packs the text it just
  * unpacked and must read it against the same tables).
  */
+/* Ids below this are a dense array; a server-only table in the band
+ * (0x01000000 + n) goes to the sorted `wide` list instead. */
+#define DB_SCHEMAS_DENSE 0x10000
+
 static struct
 {
     const struct CP_Ctx* ctx;
     int built;
     struct DbSchema* tables;
     int count;
+    struct DbSchemaWide
+    {
+        int id;
+        struct DbSchema schema;
+    } * wide;
+    int wide_count;
 } g_schemas;
+
+/* The wide list's slot for `id`: its index, or where it would go (*found 0). */
+static int
+db_schemas_wide_at(
+    int id,
+    int* found)
+{
+    int low = 0;
+    int high = g_schemas.wide_count;
+
+    while( low < high )
+    {
+        int mid = low + (high - low) / 2;
+
+        if( g_schemas.wide[mid].id < id )
+            low = mid + 1;
+        else
+            high = mid;
+    }
+    *found = low < g_schemas.wide_count && g_schemas.wide[low].id == id;
+    return low;
+}
 
 static void
 db_schemas_put(
     int id,
     struct DbSchema* schema)
 {
-    if( id < 0 || id > 0xFFFFFF )
+    if( id < 0 )
     {
         db_schema_free(schema);
+        return;
+    }
+    if( id >= DB_SCHEMAS_DENSE )
+    {
+        int found;
+        int at = db_schemas_wide_at(id, &found);
+
+        if( found )
+        {
+            db_schema_free(&g_schemas.wide[at].schema);
+            g_schemas.wide[at].schema = *schema;
+            return;
+        }
+        g_schemas.wide = realloc(g_schemas.wide,
+                                 (size_t)(g_schemas.wide_count + 1) * sizeof(*g_schemas.wide));
+        assert(g_schemas.wide);
+        memmove(&g_schemas.wide[at + 1], &g_schemas.wide[at],
+                (size_t)(g_schemas.wide_count - at) * sizeof(*g_schemas.wide));
+        g_schemas.wide[at].id = id;
+        g_schemas.wide[at].schema = *schema;
+        g_schemas.wide_count++;
         return;
     }
     if( id >= g_schemas.count )
@@ -688,6 +741,9 @@ db_schemas_build(struct CP_Ctx* ctx)
     for( int i = 0; i < g_schemas.count; i++ )
         db_schema_free(&g_schemas.tables[i]);
     free(g_schemas.tables);
+    for( int i = 0; i < g_schemas.wide_count; i++ )
+        db_schema_free(&g_schemas.wide[i].schema);
+    free(g_schemas.wide);
     memset(&g_schemas, 0, sizeof(g_schemas));
     g_schemas.ctx = ctx;
     g_schemas.built = 1;
@@ -774,6 +830,13 @@ db_schema(
 {
     if( g_schemas.ctx != ctx || !g_schemas.built )
         db_schemas_build(ctx);
+    if( table_id >= DB_SCHEMAS_DENSE )
+    {
+        int found;
+        int at = db_schemas_wide_at(table_id, &found);
+
+        return found && g_schemas.wide[at].schema.valid ? &g_schemas.wide[at].schema : NULL;
+    }
     if( table_id < 0 || table_id >= g_schemas.count || !g_schemas.tables[table_id].valid )
         return NULL;
     return &g_schemas.tables[table_id];

@@ -605,34 +605,20 @@ def write_ledger(path, gameval, display, npc_id, where, decision, layer, votes,
         f.write("\n".join(lines) + "\n")
 
 
-def claim_server_membership(content_dir, names):
-    """Name every configured npc in `pack/npc.server`, merging in sorted place.
+def name_npcs(content_dir, names):
+    """Make every configured npc one the build can number, and return how many
+    names were new.
 
-    `cachepack pack` routes on that file: a record gets a server band only if it
-    is named there, and stating a server field without being named is a hard
-    error. The file is `membership = authored`, so this merges and never removes
-    a name or rewrites the header.
+    There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
+    `cachepack pack` writes a server half for any record that states a server
+    field. What a record still needs is a name the build numbers -- a cache
+    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    bare (server-only) line (tools/name_ids.py, ensure_named).
     """
-    path = os.path.join(content_dir, "pack", "npc.server")
-    with open(path, encoding="latin-1") as f:
-        lines = f.read().splitlines()
-    listed = {l.strip() for l in lines
-              if l.strip() and not l.strip().startswith("//")}
-    new = sorted(set(names) - listed)
-    if not new:
-        return 0
-    out = []
-    pending = list(new)
-    for line in lines:
-        stripped = line.strip()
-        if stripped and not stripped.startswith("//"):
-            while pending and pending[0] < stripped:
-                out.append(pending.pop(0))
-        out.append(line)
-    out.extend(pending)
-    with open(path, "w", encoding="latin-1") as f:
-        f.write("\n".join(out) + "\n")
-    return len(new)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    return len(name_ids.ensure_named(content_dir, "npc", sorted(set(names))))
 
 
 # ------------------------------------------------------------------- main
@@ -927,8 +913,8 @@ def main():
           % (out_path, len(set(decided) | set(restricted)), len(decided),
              len(restricted)))
 
-    added = claim_server_membership(content, set(decided) | set(restricted))
-    print("pack/npc.server: %d name(s) added" % added)
+    added = name_npcs(content, set(decided) | set(restricted))
+    print("pack/npc.names: %d name(s) added" % added)
     return 0
 
 

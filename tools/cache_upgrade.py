@@ -20,12 +20,13 @@ protects, measured on 239 -> 241 (2026-10-20):
                    children 565.. shifted one slot), 0 conflicts. Without it
                    every dialogue opened into `chatbox:567`, which 241 calls
                    `chatoverlay`.
- 3. allocations    tools/alloc_rebase.py: server-allocated varps/params/enums
-                   that the new cache's ids reach are moved above it, varp
-                   names renamed with them, in the tree and in the repo's own
-                   code (old->new: port/alloc_rebase_<rev>.map).
- 4. lane ids       ported lanes' minted locs and underlays the new cache reaches
-                   are re-minted above it, inside what the wire and map format
+ 3. (no step)     server-only names (`name` alone in `pack/<ns>.names`)
+                   store no id: the build numbers them past the highest
+                   pinned id, the new cache's included (rscache_nameids.h),
+                   so a newer cache never reaches one and nothing is moved.
+ 4. lane ids       ported lanes' pinned locs and underlays (`id=name` in
+                   `ported/<lane>/pack/<ns>.names`) the new cache reaches are
+                   re-minted above it, inside what the wire and map format
                    allow (port/lane_id_rebase_<rev>.map).
  5. unpack         cachepack unpack --cache <new> onto the work copy.
  6. CS2            the tree's scripts compile to the cache's exact bytecode
@@ -48,8 +49,9 @@ protects, measured on 239 -> 241 (2026-10-20):
                    carried when the new cache left the record alone; otherwise
                    logged as conflicts.
 10. references     filler names the new cache named are followed in authored
-                   files; membership lists gain the new records; authored full
-                   records gain the new revision's keys.
+                   files; authored full records gain the new revision's keys.
+                   (The new cache's records are in its `configs/all.<ns>.compack`;
+                   there is no membership list to extend.)
 10b. renames       port/renames.compack gains `<type> <old>=<new>` for every
                    record whose name step 2 changed on the same id, so a player
                    save that names the old one still finds it
@@ -408,10 +410,13 @@ def step_lane_ids(x: Path, raw_new: Path, floors: dict[str, int], rev: str, log:
         nxt = floors[ns]
         assert nxt > cache_max, f"{ns}: lane floor {nxt} is not above the cache's {cache_max}"
         for lane in sorted((x / "ported").iterdir()):
-            alloc = lane / "pack" / f"{ns}.alloc"
-            if not alloc.exists():
+            # Only pinned lines carry an id; a bare (server-only) name is
+            # numbered by the build above every pinned id, so it never needs
+            # moving.
+            table = lane / "pack" / f"{ns}.names"
+            if not table.exists():
                 continue
-            text = alloc.read_text(encoding="utf-8")
+            text = table.read_text(encoding="utf-8")
             ids = sorted(int(m.group(1)) for m in re.finditer(r"^(\d+)=", text, re.M))
             if not ids or min(ids) > cache_max:
                 continue
@@ -420,7 +425,7 @@ def step_lane_ids(x: Path, raw_new: Path, floors: dict[str, int], rev: str, log:
             assert max(ids) + delta <= spec["cap"], f"{lane.name}: {ns} ids would pass {spec['cap']}"
             mapping = {i: i + delta for i in ids}
             nxt = max(ids) + delta + 1
-            alloc.write_text(re.sub(r"^(\d+)=", lambda m: f"{mapping[int(m.group(1))]}=", text, flags=re.M),
+            table.write_text(re.sub(r"^(\d+)=", lambda m: f"{mapping[int(m.group(1))]}=", text, flags=re.M),
                              encoding="utf-8")
             off = spec["map_offset"]
             maps = (lane / "maps").glob(spec["map_glob"]) if (lane / "maps").is_dir() else []
@@ -479,42 +484,6 @@ def step_removed_records(x: Path, raw_old: Path, raw_new: Path, rev: str, log: L
         log(f"{gen.name}: {len(moved)} blocks for deleted records moved to {out.name}")
 
 
-def step_membership(x: Path, raw_old: Path, raw_new: Path, rev: str, log: Log) -> None:
-    """Keep `pack/<ns>.server` membership whole across the upgrade.
-
-    In the old tree `loc.server`, `npc.server` and `varp.server` name every cache
-    record of their type (62194/62194, 16292/16292, 5705/5705 at 239), so a
-    record the new cache adds gets its line too -- cachepack refuses a record
-    that states a server field its side does not receive (241: the new
-    `mad_angel` npcs and their attackrate). A name the name merge changed
-    (port/cache_upgrade_names_<rev>.tsv) is renamed on its line."""
-    renames: dict[str, dict[str, str]] = {}
-    log_file = x / "port" / f"cache_upgrade_names_{rev}.tsv"
-    if log_file.exists():
-        for ln in log_file.read_text(encoding="utf-8").splitlines()[2:]:
-            f, _, old, new, _ = ln.split("\t")
-            m = re.match(r"configs/all\.(\w+)\.compack$", f)
-            if m:
-                renames.setdefault(m.group(1), {})[old] = new
-    for ns in ("loc", "npc", "varp"):
-        member = x / "pack" / f"{ns}.server"
-        if not member.exists():
-            continue
-        old_ids = read_pack(raw_old / "configs" / f"all.{ns}.compack")
-        new_ids = read_pack(raw_new / "configs" / f"all.{ns}.compack")
-        names = read_pack(x / "configs" / f"all.{ns}.compack")
-        lines = member.read_text(encoding="utf-8").splitlines(keepends=True)
-        ren = renames.get(ns, {})
-        lines = [ren[l.strip()] + "\n" if l.strip() in ren else l for l in lines]
-        listed = {l.strip() for l in lines}
-        added = [names[i] for i in sorted(new_ids) if i not in old_ids and i in names and names[i] not in listed]
-        if added:
-            lines.append(f"\n// Records cache {rev} added (tools/cache_upgrade.py).\n")
-            lines += [n + "\n" for n in added]
-        member.write_text("".join(lines), encoding="utf-8")
-        log(f"pack/{ns}.server: {len(added)} new records, {sum(1 for o in ren)} renamed")
-
-
 FILLER = re.compile(r"^(?:(?:varb|varp|varc)\d+_)?[a-z0-9]+_\d+$")
 
 
@@ -548,30 +517,6 @@ def step_removed_scripts(x: Path, raw_old: Path, raw_new: Path, rev: str, log: L
         f"// Clientscripts cache {rev} deleted, moved out of pack/12_clientscripts.pack.\n" + "".join(moved),
         encoding="utf-8")
     log(f"clientscripts the new cache deleted: {len(moved)} moved to port/removed_cs2_{rev}/")
-
-
-def step_register_floors(x: Path, shifts: list[str], rev: str, log: Log) -> None:
-    """The moved allocations' floors go into the tree's content.ini, so the
-    next server-allocated id starts above the new cache too (ss_allocate.py
-    reads `base =` from here before the C defaults)."""
-    path = x / "content.ini"
-    text = path.read_text(encoding="utf-8")
-    for spec in shifts:
-        ns, floor = spec.split("=", 1)
-        head = f"[namespace:{ns}]\n"
-        i = text.find(head)
-        if i < 0:
-            text += f"\n{head}base       = {floor}\n"
-            continue
-        j = text.find("\n[", i + len(head))
-        block = text[i:j if j >= 0 else len(text)]
-        if re.search(r"(?m)^base\s*=", block):
-            new_block = re.sub(r"(?m)^base\s*=.*$", f"base       = {floor}", block)
-        else:
-            new_block = block.rstrip("\n") + f"\nbase       = {floor}\n"
-        text = text[:i] + new_block + text[i + len(block):]
-    path.write_text(text, encoding="utf-8")
-    log(f"content.ini floors: {', '.join(shifts)}")
 
 
 def step_rename_refs(x: Path, rev: str, log: Log) -> None:
@@ -779,8 +724,6 @@ def main() -> int:
     ap.add_argument("--old-label", help="names the old cache's scratch unpack (default: --old-rev)")
     ap.add_argument("--scratch", required=True, type=Path)
     ap.add_argument("--cachepack", required=True, type=Path)
-    ap.add_argument("--shift", action="append", default=["varp=6400", "param=3000", "enum=7000"])
-    ap.add_argument("--lane-floor", action="append", default=["varp=9000", "param=3500", "enum=7500"])
     ap.add_argument("--lane-loc-floor", type=int, default=64400)
     ap.add_argument("--lane-underlay-floor", type=int, default=1100)
     args = ap.parse_args()
@@ -826,33 +769,6 @@ def main() -> int:
         if f.startswith("interfaces/"):
             renamed_ifaces.add(Path(f).stem)
 
-    shift = []
-    for s in args.shift:
-        shift += ["--shift", s]
-    for s in args.lane_floor:
-        shift += ["--lane-floor", s]
-    # The new cache's reach per server namespace. A varp's includes the varps
-    # its varbits are packed into, which the varp group need not state.
-    varp_ids = read_pack(raw_new / "configs" / "all.varp.compack")
-    by_name = {v: k for k, v in varp_ids.items()}
-    varp_max = max(varp_ids)
-    for m in re.finditer(r"^basevar=(\S+)", (raw_new / "configs" / "all.varbit").read_text(
-            encoding="utf-8", errors="replace"), re.M):
-        name = m.group(1)
-        filler = re.fullmatch(r"varp_(\d+)", name)
-        ident = by_name.get(name, int(filler.group(1)) if filler else -1)
-        varp_max = max(varp_max, ident)
-    log(f"new cache reaches varp {varp_max}")
-    shift += ["--cache-max", f"varp={varp_max}",
-              "--cache-max", f"param={max(read_pack(raw_new / 'configs' / 'all.param.compack'))}",
-              "--cache-max", f"enum={max(read_pack(raw_new / 'configs' / 'all.enum.compack'))}"]
-    roots = []
-    for r in [tmp] + [REPO / d for d in ("src", "script", "tools", "test")]:
-        roots += ["--rename-root", r]
-    run([sys.executable, REPO / "tools" / "alloc_rebase.py", "--tree", tmp, *shift, *roots,
-         "--map", tmp / "port" / f"alloc_rebase_{rev}.map", "--write"], log)
-
-    step_register_floors(tmp, args.shift, rev, log)
     step_lane_ids(tmp, raw_new, {"loc": args.lane_loc_floor, "underlay": args.lane_underlay_floor}, rev, log)
 
     run([cp, "unpack", "--cache", args.new_cache.resolve(), "--rev", args.new_rev, "--src", tmp, "--assets"],
@@ -883,7 +799,6 @@ def main() -> int:
     log(f"conflicts: {len(conflicts)}")
 
     step_rename_refs(tmp, rev, log)
-    step_membership(tmp, raw_old, raw_new, rev, log)
     step_authored_new_keys(tmp, raw_old, raw_new, log)
     step_renames(tmp, rev, log)
 

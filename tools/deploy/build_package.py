@@ -304,11 +304,19 @@ def server_revconfig_staged() -> str:
     return f"content/osrs-content/pack/{name}/server_revconfig_{name}.ini"
 
 
+def layout_script_pack() -> Path:
+    """The compiled scripts the layout's pack revconfig names: the tree's own
+    (server/scripts/build) for a revision, server/scripts/build_<layout> for a
+    world with its own scripts (make torirsserver-scripts-<layout>)."""
+    name = layout_name()
+    return SCRIPT_PACK if name == WORLD else SCRIPT_PACK.parent / f"build_{name}"
+
+
 def generate_revconfig() -> Path:
     """The committed pack revconfig the package builds (a build never writes
     one: `make -C src pack-revconfig-<name>` does, and check-pack-revconfigs
     says when the committed files are stale)."""
-    scripts_pack = SCRIPT_PACK / "scripts.pack"
+    scripts_pack = layout_script_pack() / "scripts.pack"
     if not scripts_pack.is_file():
         die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
             "(run without --skip-scripts)")
@@ -329,7 +337,12 @@ def build_server_cache(stage: Path, torirspack: Path, revconfig: Path) -> None:
     state_dir = REPO / "build" / "servcache"
     state_dir.mkdir(parents=True, exist_ok=True)
     log(f"torirspack build {revconfig.relative_to(CONTENT)} -> {client.name}, {server.name}")
-    subprocess.run([str(torirspack), "build", str(revconfig), "--base", str(REPO / f"cache.{WORLD}"),
+    # --exact, never --base: every group is restated from the revision's
+    # statements (pack/<rev>/*.groups), so a group the layout does not change
+    # is the revision cache's own bytes and a player holding that cache
+    # downloads only what the layout changes. A --base build decodes the same
+    # but re-compresses every group (121,653 for torirs on 2026-12-11).
+    subprocess.run([str(torirspack), "build", str(revconfig), "--exact",
                     "--client-out", str(client), "--server-out", str(server),
                     "--state", str(state_dir / f"{WORLD}.state")],
                    cwd=REPO, check=True)
@@ -456,8 +469,13 @@ def stage_site_art(stage: Path) -> None:
     log(f"site-art: {total / 1e3:.0f} KB")
 
 
-def stage_content(stage: Path) -> None:
+def stage_content(stage: Path, layout_scripts: bool = False) -> None:
+    """`layout_scripts`: the package boots from the live layout's pair
+    (--server-cache), whose pack revconfig names that layout's own compiled
+    script pack (server/scripts/build_<layout>); the staged server loads the
+    pack revconfig and refuses to boot without it."""
     out = stage / "content" / "osrs-content"
+    layout_build = f"build_{layout_name()}" if layout_scripts and layout_name() != WORLD else ""
     total = 0
     for rel in CONTENT_DIRS:
         src = CONTENT / rel
@@ -472,12 +490,15 @@ def stage_content(stage: Path) -> None:
         if top == "selftest":
             return False
         if top.startswith("build") and top != "build":
-            return False
+            return top == layout_build
         return True
     total += copy_tree(CONTENT / "server" / "scripts", out / "server" / "scripts",
                        keep_scripts)
     if not (out / "server" / "scripts" / "build").is_dir():
         die("server/scripts/build (the compiled script pack) is missing")
+    if layout_build and not (out / "server" / "scripts" / layout_build / "scripts.pack").is_file():
+        die(f"server/scripts/{layout_build}/scripts.pack (the {layout_name()} layout's compiled "
+            f"script pack) is missing: the staged server could not load its pack revconfig")
 
     # maps: load_maps reads m<x>_<z>.jm2 and nothing else; multiway.csv beside.
     def keep_maps(rel: Path, is_dir: bool) -> bool:
@@ -1404,6 +1425,9 @@ def main() -> int:
             die(f"--world {WORLD}: {need} does not exist")
     if args.skip_build:
         args.skip_servers = args.skip_scripts = args.skip_web = True
+    if LANE == "torirslive":
+        die("--lane torirslive is gone: the live world's own content is pack/torirs, "
+            "which --server-cache builds (build_package.py --server-cache)")
     if args.server_cache and LANE:
         # A cache lane is baked over cache.<world> after the fact (three
         # cachepack passes: configs, CS2, assets), which no pack revconfig
@@ -1433,6 +1457,10 @@ def main() -> int:
             make(["torirsserver-scripts"], jobs=1)   # the bake is not -j safe
         else:
             log("script pack is current")
+        if args.server_cache and layout_name() != WORLD:
+            # The live layout's scripts are the tree's plus its own folder
+            # (pack/<layout>/scripts.sources), compiled into their own pack.
+            make([f"torirsserver-scripts-{layout_name()}"], jobs=1)
         if args.server_cache:
             # Before the server pack: the revconfig's files are under pack/,
             # which both packs' input walks read, so each then lists them and
@@ -1512,7 +1540,7 @@ def main() -> int:
     if world:
         stage_world_content(stage)
     else:
-        stage_content(stage)
+        stage_content(stage, layout_scripts=bool(args.server_cache))
     if args.server_cache and not (stage / server_revconfig_staged()).is_file():
         die(f"--server-cache: the stage has no {server_revconfig_staged()} "
             "(tools/pack_revconfig_init.py writes it beside the pack revconfig)")

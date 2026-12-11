@@ -58,7 +58,7 @@ done
 [ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
 
 before_map=$(cksum < "$content_src/maps/m50_50.jm2")
-before_alloc=$(cat "$content_src"/pack/*.alloc | cksum)
+before_names=$(cat "$content_src"/pack/*.names | cksum)
 
 rm -rf "$dir"
 mkdir -p "$dir/lane"
@@ -178,8 +178,8 @@ check "js5_server stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) ""
 
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
-check "OSRS-Content pack/*.alloc untouched" \
-    $([ "$(cat "$content_src"/pack/*.alloc | cksum)" = "$before_alloc" ] && echo 1 || echo 0) ""
+check "OSRS-Content pack/*.names untouched" \
+    $([ "$(cat "$content_src"/pack/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 
 kill $maped_pid 2>/dev/null
 wait $maped_pid 2>/dev/null

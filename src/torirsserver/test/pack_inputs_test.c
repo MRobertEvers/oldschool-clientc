@@ -193,14 +193,14 @@ main(void)
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
     put("tree/fields/npc.ini", "[field]\n");
     put("tree/pack/2_configs.pack", "9=npc\n");
-    put("tree/pack/npc.alloc", "27400=td\n");
+    put("tree/pack/npc.names", "27400=td\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3218 0\n");
     put("tree/server/scripts/area/hans.rs2", "[opnpc1,hans]\n");
     put("tree/server/scripts/area/hans.constant", "^x = 1\n");
     put("tree/ported/lane_a/configs/a.npc", "[a]\n");
     put("tree/ported/lane_a/configs/a.spawn", "==== NPC ====\na 3222 3219 0\n");
     put("tree/ported/lane_b/configs/b.npc", "[b]\n");
-    put("tree/ported/lane_b/pack/npc.alloc", "27500=b\n");
+    put("tree/ported/lane_b/pack/npc.names", "27500=b\n");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 243\n");
     /* A game server's rules beside a pack revconfig in pack/<rev>/: read by
      * the server, built into no cache. */
@@ -216,7 +216,7 @@ main(void)
     CHECK(strstr(g_text, " configs/npc/hans.npc\n") != NULL, "a record source, relative");
     CHECK(strstr(g_text, " server/scripts/area/m50_50.spawn\n") != NULL, "a .spawn file");
     CHECK(strstr(g_text, " ported/lane_a/configs/a.npc\n") != NULL, "the lane's records");
-    CHECK(strstr(g_text, " ported/lane_b/pack/npc.alloc\n") != NULL, "every lane's ledger");
+    CHECK(strstr(g_text, " ported/lane_b/pack/npc.names\n") != NULL, "every lane's ledger");
     CHECK(strstr(g_text, "ported/lane_b/configs") == NULL, "not another lane's records");
     CHECK(strstr(g_text, "hans.rs2") == NULL, "not a script source (sscompile's manifest)");
     snprintf(expect, sizeof(expect), " %s/layout/pack_revconfig.ini\n", g_root);
@@ -243,14 +243,14 @@ main(void)
 
     printf("one of each class edited:\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans the Elder\n");
-    put("tree/pack/npc.alloc", "27400=td\n27401=td2\n");
+    put("tree/pack/npc.names", "27400=td\n27401=td2\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3217 0\n");
     put("out/scripts/blobs/0", "body0'");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 244\n");
     put("tree/fields/npc.ini", "[field]\nname=x\n");
     CHECK(check(&seen) == 6, "six edits, %d seen", seen.count);
     CHECK(seen_has(&seen, "edited configs/npc/hans.npc"), "a record source");
-    CHECK(seen_has(&seen, "edited pack/npc.alloc"), "a name table");
+    CHECK(seen_has(&seen, "edited pack/npc.names"), "a name table");
     CHECK(seen_has(&seen, "edited server/scripts/area/m50_50.spawn"), "a .spawn file");
     CHECK(seen_has(&seen, "edited fields/npc.ini"), "a register");
     snprintf(expect, sizeof(expect), "edited %s/out/scripts/blobs/0", g_root);

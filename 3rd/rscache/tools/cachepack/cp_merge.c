@@ -471,6 +471,19 @@ cp_merge_rank_for(int index, const char* path)
 static int
 revision_client_key(
     const struct CP_MergeSet* set,
+    const char* key);
+
+int
+cp_merge_client_key(
+    const struct CP_MergeSet* set,
+    const char* key)
+{
+    return revision_client_key(set, key);
+}
+
+static int
+revision_client_key(
+    const struct CP_MergeSet* set,
     const char* key)
 {
     const struct RSCache_RegisterField* field =

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import config_text
+import name_ids
 
 
 REPO =Path(__file__).resolve().parents[1]
@@ -91,16 +92,14 @@ def main() -> int:
             expect(f"data=icon,{PREFIX}{name}\n" in row,
                    f"skill-guide row {row_name} is not bound to {PREFIX}{name}")
 
-        obj_alloc = number_pack(lane / "pack/obj.alloc")
-        allocated = {key: value for key, value in obj_alloc.items() if value in expected_names}
+        # Client-visible: pinned (`id=name`) in the lane's pack/obj.names.
+        obj_pinned = {ident: name for ident, name in name_ids.read_table(str(lane / "pack/obj.names"))
+                      if ident is not None}
+        allocated = {key: value for key, value in obj_pinned.items() if value in expected_names}
         expect(set(allocated) == set(range(47468, 47501)),
-               "pet guide objects do not occupy their reserved allocation range")
-        client_names = {
-            line.strip()
-            for line in (lane / "pack/obj.client").read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.lstrip().startswith("//")
-        }
-        expect(expected_names <= client_names, "one or more pet objects are absent from obj.client")
+               "pet guide objects are not pinned at their reserved id range")
+        expect(expected_names <= set(obj_pinned.values()),
+               "one or more pet objects are not pinned in the lane's obj.names")
 
         model_pack = number_pack(lane / "pack/7_models.pack")
         model_ids = {

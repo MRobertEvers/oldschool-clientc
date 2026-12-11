@@ -324,6 +324,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_FEATURES_MOUSEOVER_TEXT;
         else if( strcmp(key, "inv_component_mirror") == 0 )
             kind = RCFIELD_FEATURES_INV_COMPONENT_MIRROR;
+        else if( strcmp(key, "rebuild_keys_skip_tutorial_squares") == 0 )
+            kind = RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES;
         else if( strcmp(key, "wide_ids") == 0 )
             kind = RCFIELD_FEATURES_WIDE_IDS;
         else

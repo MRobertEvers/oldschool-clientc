@@ -102,7 +102,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 CONFIGS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "configs")
-PACK_ALLOC_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "pack")
+CONTENT_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.dirname(HERE))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 PACK_NPC = "npc"
 PACK_OBJ = "obj"
@@ -279,25 +281,12 @@ def load_compack(name):
     return symbols
 
 
-def load_alloc(name):
-    """The symbol set of OSRS-Content/osrs-content/pack/<name>.alloc --
-    the ids this server allocated ABOVE the cache's own (`7166=
-    twocats_locator_found`), `id=symbol` lines under `//` comments. A var
-    content allocates there is as real as a compack one, so the symbol
-    check must not call it a typo."""
-    path = os.path.join(PACK_ALLOC_DIR, "%s.alloc" % name)
-    symbols = set()
-    if not os.path.isfile(path):
-        return symbols
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
-        for line in handle:
-            line = line.strip()
-            if not line or line.startswith("//"):
-                continue
-            _, _, symbol = line.partition("=")
-            if symbol:
-                symbols.add(symbol.strip())
-    return symbols
+def load_ours(name):
+    """The symbol set of our `<name>` names (`pack/<name>.names`, the root's
+    and every lane's: tools/name_ids.py) -- records this world adds, pinned
+    or server-only. A var content declares there is as real as a compack
+    one, so the symbol check must not call it a typo."""
+    return set(name_ids.id_map(CONTENT_DIR, name))
 
 
 def load_packs():
@@ -305,7 +294,7 @@ def load_packs():
         PACK_NPC: load_compack("npc"),
         PACK_OBJ: load_compack("obj"),
         PACK_LOC: load_compack("loc"),
-        PACK_VARP: load_compack("varp") | load_compack("varbit") | load_alloc("varp"),
+        PACK_VARP: load_compack("varp") | load_compack("varbit") | load_ours("varp"),
         PACK_VAR_BARE: load_var_names(),
     }
 
@@ -331,38 +320,47 @@ VAR_NAME_SOURCES = (
     (CONFIGS_DIR, "all.varp.compack", "p"),
     (CONFIGS_DIR, "all.varbit.compack", "b"),
     (CONFIGS_DIR, "all.varc.compack", "c"),
-    (PACK_ALLOC_DIR, "varp.alloc", "p"),
 )
+# Our varps (`pack/varp.names`): their ids come from tools/name_ids.py.
+VAR_NAME_OURS = (("varp", "p"),)
 VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 
 
 def load_var_names():
     """{bare name: prefixed name} for every var the content declares, read
-    from the compacks and the varp allocation (`29=varp_cookquest` ->
+    from the compacks and our varp names (`29=varp_cookquest` ->
     `cookquest: varp_cookquest`). Asserts each line's prefix carries its own
     kind and id -- a table that disagrees with itself is not one to lint
     against -- and that no bare name maps to two vars (measured 2026-10-01:
     27,704 bare names, none shared)."""
     table = {}
-    for directory, filename, letter in VAR_NAME_SOURCES:
-        path = os.path.join(directory, filename)
-        if not os.path.isfile(path):
-            continue
-        with open(path, "r", encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                line = line.strip()
-                if not line or line.startswith("//"):
-                    continue
-                var_id, _, symbol = line.partition("=")
-                symbol = symbol.split("//")[0].strip()
-                match = VAR_PREFIX_RE.match(symbol)
-                assert match, "%s: %r does not carry var<kind><id>_" % (filename, line)
-                assert match.group(1) == letter, "%s: %r has the wrong kind" % (filename, line)
-                assert match.group(2) == var_id.strip(), "%s: %r has the wrong id" % (filename, line)
-                bare = match.group(3)
-                assert table.get(bare, symbol) == symbol, \
-                    "bare var name %r is both %s and %s" % (bare, table[bare], symbol)
-                table[bare] = symbol
+
+    def lines():
+        for directory, filename, letter in VAR_NAME_SOURCES:
+            path = os.path.join(directory, filename)
+            if not os.path.isfile(path):
+                continue
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if not line or line.startswith("//"):
+                        continue
+                    var_id, _, symbol = line.partition("=")
+                    yield filename, letter, line, var_id, symbol
+        for ns, letter in VAR_NAME_OURS:
+            for symbol, var_id in name_ids.id_map(CONTENT_DIR, ns).items():
+                yield "pack/%s.names" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
+
+    for filename, letter, line, var_id, symbol in lines():
+        symbol = symbol.split("//")[0].strip()
+        match = VAR_PREFIX_RE.match(symbol)
+        assert match, "%s: %r does not carry var<kind><id>_" % (filename, line)
+        assert match.group(1) == letter, "%s: %r has the wrong kind" % (filename, line)
+        assert match.group(2) == var_id.strip(), "%s: %r has the wrong id" % (filename, line)
+        bare = match.group(3)
+        assert table.get(bare, symbol) == symbol, \
+            "bare var name %r is both %s and %s" % (bare, table[bare], symbol)
+        table[bare] = symbol
     return table
 
 

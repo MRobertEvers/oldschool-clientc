@@ -14,6 +14,7 @@
 #include "editor_open_cmd.h"
 #include "editor_spawn.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -475,8 +476,10 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's ledger and, for a square under
- * `ported/<lane>/`, that lane's (tools/pack_names_migrate.py our_loc_ids).
+ * The tables: the main tree's `pack/loc.names` and, for a square under
+ * `ported/<lane>/`, that lane's, with the ids the build gives their names
+ * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
+ * numbers it).
  */
 
 struct jl2_names
@@ -498,84 +501,64 @@ jl2_names_free(struct jl2_names* names)
 }
 
 static void
-jl2_names_add_file(
+jl2_names_add(
     struct jl2_names* names,
-    const char* path)
+    const char* name,
+    int id)
 {
-    struct EditorHost_Blob blob = { NULL, 0 };
-    size_t at = 0;
-
-    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
-        return;
-    while( at < blob.size )
+    if( names->count == names->capacity )
     {
-        size_t end = at;
-        size_t digits = 0;
-        int id = 0;
-
-        while( end < blob.size && blob.data[end] != '\n' )
-            end++;
-        while( at + digits < end && blob.data[at + digits] >= '0' && blob.data[at + digits] <= '9' )
-        {
-            id = id * 10 + (blob.data[at + digits] - '0');
-            digits++;
-        }
-        if( digits > 0 && at + digits < end && blob.data[at + digits] == '=' )
-        {
-            size_t start = at + digits + 1;
-            size_t stop = start;
-            char* name;
-
-            while( stop < end && blob.data[stop] != ' ' && blob.data[stop] != '\t' && blob.data[stop] != '\r' )
-                stop++;
-            if( stop > start )
-            {
-                if( names->count == names->capacity )
-                {
-                    names->capacity = names->capacity ? names->capacity * 2 : 256;
-                    names->ids = ToriMem_Realloc(ToriMem_Editor(), names->ids, sizeof(*names->ids) * (size_t)names->capacity);
-                    assert(names->ids);
-                    names->names = ToriMem_Realloc(
-                        ToriMem_Editor(), names->names, sizeof(*names->names) * (size_t)names->capacity);
-                    assert(names->names);
-                }
-                name = ToriMem_Alloc(ToriMem_Editor(), stop - start + 1);
-                assert(name);
-                memcpy(name, blob.data + start, stop - start);
-                name[stop - start] = '\0';
-                names->ids[names->count] = id;
-                names->names[names->count] = name;
-                names->count++;
-            }
-        }
-        at = end + 1;
+        names->capacity = names->capacity ? names->capacity * 2 : 256;
+        names->ids = ToriMem_Realloc(ToriMem_Editor(), names->ids, sizeof(*names->ids) * (size_t)names->capacity);
+        assert(names->ids);
+        names->names =
+            ToriMem_Realloc(ToriMem_Editor(), names->names, sizeof(*names->names) * (size_t)names->capacity);
+        assert(names->names);
     }
-    Editor_HostBlobFree(&blob);
+    names->names[names->count] = ToriMem_Strdup(ToriMem_Editor(), name);
+    assert(names->names[names->count]);
+    names->ids[names->count] = id;
+    names->count++;
 }
 
-/** The loc tables a square at `relative` (content-relative) reads. */
+/** The loc tables a square at `relative` (content-relative) reads, with the
+ *  ids RSCache_NameIdsLoad gives them. */
 static void
 jl2_names_load(
     const struct local_host* host,
     const char* relative,
     struct jl2_names* out)
 {
-    char path[2200];
+    struct RSCache_NameIds ids;
+    char err[512];
+    int lane = -2;
 
     memset(out, 0, sizeof(*out));
-    snprintf(path, sizeof(path), "%s/pack/loc.alloc", host->content_dir);
-    jl2_names_add_file(out, path);
+    err[0] = '\0';
+    if( !RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err)) )
+    {
+        /* No names: a square naming one of ours fails its load at the line
+         * that names it. */
+        TORIRS_LOG("editor: the loc name tables do not load: %s\n", err);
+        return;
+    }
     if( strncmp(relative, "ported/", 7) == 0 )
     {
         const char* slash = strchr(relative + 7, '/');
 
-        if( slash )
-        {
-            snprintf(path, sizeof(path), "%s/%.*s/pack/loc.alloc", host->content_dir,
-                (int)(slash - relative), relative);
-            jl2_names_add_file(out, path);
-        }
+        for( int l = 0; slash && l < ids.lane_count; l++ )
+            if( strlen(ids.lanes[l]) == (size_t)(slash - (relative + 7))
+                && memcmp(ids.lanes[l], relative + 7, (size_t)(slash - (relative + 7))) == 0 )
+                lane = l;
     }
+    for( int i = 0; i < ids.count; i++ )
+    {
+        const struct RSCache_NameId* row = &ids.rows[i];
+
+        if( row->lane == -1 || row->lane == lane )
+            jl2_names_add(out, row->name, (int)row->id);
+    }
+    RSCache_NameIdsFree(&ids);
 }
 
 static int

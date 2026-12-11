@@ -227,6 +227,167 @@ dir_real(
     return realpath(dir, out) != NULL;
 }
 
+static int
+ck_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+static void
+ck_push(
+    char*** list,
+    int* count,
+    const char* entry)
+{
+    *list = realloc(*list, (size_t)(*count + 1) * sizeof(**list));
+    assert(*list);
+    (*list)[*count] = strdup(entry);
+    assert((*list)[*count]);
+    (*count)++;
+}
+
+/*
+ * A server section states server keys only (docs/PACK_REVCONFIG.md, "Server
+ * records: one record, two sections"): a key the client reads in a later
+ * root is refused unless `[sources] client_keys` lists it as debt the owner
+ * has not ruled on, and a listed one whose value is now the cache's is
+ * refused too (the line and the entry go). A `param` line is keyed
+ * `param:<name>` and checked only where the cache's copy of the record states
+ * that param with another value: a param the cache copy lacks (the server's
+ * own, or a Jagex param the server adds) never reaches the client, and an
+ * equal one changes nothing. A world's own client folder states client
+ * sections and is not checked.
+ */
+static int
+client_keys_check(
+    struct CP_Ctx* ctx,
+    const char* type,
+    const struct CP_MergeSet* merged,
+    const struct CP_ConfigFile* layer,
+    const char* path)
+{
+    char dir[PATH_MAX];
+    int ok = 1;
+
+    if( !ctx->client_keys_on && !ctx->client_keys_write[0] )
+        return 1;
+    if( dir_real(path, dir) )
+    {
+        for( int r = 0; r < ctx->client_root_count; r++ )
+        {
+            char root[PATH_MAX];
+
+            char marker[PATH_MAX + 16];
+            struct stat st;
+
+            if( realpath(ctx->client_roots[r], root) && strcmp(root, dir) == 0 &&
+                (snprintf(marker, sizeof(marker), "%s/.revision", root), stat(marker, &st) == 0) )
+                return 1;
+        }
+    }
+    for( int b = 0; b < layer->count; b++ )
+    {
+        const struct CP_Config* block = &layer->configs[b];
+        const struct CP_MergedRecord* rec = cp_merge_find(merged, block->debugname);
+
+        /* Only a record the cache holds has a client half to disagree with: a
+         * record only the tree has is the server's whole (a server-only
+         * dbrow, enum or param) and states what it likes. */
+        if( !rec || rec->origin_rank != 0 )
+            continue;
+        for( int l = 0; l < block->count; l++ )
+        {
+            const char* key = block->lines[l].key;
+            const char* value = block->lines[l].value;
+            const char* cache = NULL;
+            char entry[512];
+            char* const* found;
+
+            if( strcmp(key, "param") == 0 )
+            {
+                /* A param is keyed by its name, not by `param`. Only a VALUE the
+                 * cache's own copy states differently is a client disagreement:
+                 * a param the cache copy lacks (a server param, or a Jagex param
+                 * the server adds) never reaches the client, and a restated
+                 * equal value (a generated combat block) changes nothing. */
+                const char* comma = strchr(value, ',');
+                size_t name_len = comma ? (size_t)(comma - value) : strlen(value);
+
+                for( int k = 0; k < rec->count; k++ )
+                {
+                    const char* cv = rec->lines[k].value;
+
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, "param") == 0 &&
+                        strncmp(cv, value, name_len) == 0 && cv[name_len] == ',' )
+                    {
+                        cache = cv;
+                        break;
+                    }
+                }
+                if( !cache || strcmp(cache, value) == 0 )
+                    continue;
+                snprintf(entry, sizeof(entry), "%s %s param:%.*s", type, block->debugname,
+                         (int)name_len, value);
+            }
+            else
+            {
+                if( !cp_merge_client_key(merged, key) )
+                    continue;
+                for( int k = 0; k < rec->count; k++ )
+                {
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, key) == 0 )
+                    {
+                        cache = rec->lines[k].value;
+                        break;
+                    }
+                }
+                snprintf(entry, sizeof(entry), "%s %s %s", type, block->debugname, key);
+            }
+            if( ctx->client_keys_write[0] )
+            {
+                if( cache && strcmp(cache, value) == 0 )
+                {
+                    char line[1600];
+
+                    snprintf(line, sizeof(line), "%s\t%s", entry, path);
+                    ck_push(&ctx->ck_equal, &ctx->ck_equal_count, line);
+                }
+                else
+                    ck_push(&ctx->ck_found, &ctx->ck_found_count, entry);
+                continue;
+            }
+            {
+                const char* want = entry;
+
+                found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
+                                sizeof(*ctx->client_keys), ck_compare);
+            }
+            if( !found )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: `%s` is a key the client reads, stated in a "
+                        "server section; state it in the record's client section, or "
+                        "delete it (%s does not list it, and only shrinks)\n",
+                        path, block->debugname, key, ctx->client_keys_path);
+                ok = 0;
+                continue;
+            }
+            ctx->client_key_hits[found - ctx->client_keys] = 1;
+            if( cache && strcmp(cache, value) == 0 )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: `%s=%s` is the cache's own value: delete the "
+                        "line and its entry `%s` in %s\n",
+                        path, block->debugname, key, value, entry, ctx->client_keys_path);
+                ok = 0;
+            }
+        }
+    }
+    return ok;
+}
+
 /* ---- the server pack ----------------------------------------------------- */
 
 /*
@@ -1157,10 +1318,13 @@ routing_load(
     char path[1200];
 
     memset(routing, 0, sizeof(*routing));
-    tree_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_CLIENT);
-    cp_membership_load(&routing->client, path, type->name, CP_MEMBERSHIP_CLIENT, 1);
-    tree_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_SERVER);
-    cp_membership_load(&routing->server, path, type->name, CP_MEMBERSHIP_SERVER, 1);
+    /* No membership files (docs/PACK_REVCONFIG.md, phase 6): a record of ours
+     * a client cache holds is pinned in pack/<ns>.names (`client_ours`), and
+     * a band is written for a record that states a server field. The two
+     * sets stay empty, `present` 0. */
+    cp_membership_init(&routing->client, type->name, CP_MEMBERSHIP_CLIENT);
+    cp_membership_init(&routing->server, type->name, CP_MEMBERSHIP_SERVER);
+    (void)path;
 
     /*
      * The substrate clause needs the cache's own id set, so it is read from the
@@ -1293,7 +1457,7 @@ routing_client_member(
             routing->rank0_not_in_cache++;
     }
 
-    if( cp_membership_has(&routing->client, rec->debugname) )
+    if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
     {
         routing->client_by_name++;
         return 1;
@@ -1467,7 +1631,7 @@ routing_report_server(
         printf("  %-11s   server: %d by pack/%s.server, %d by the field gate (no file)\n",
                type->name, routing->server_by_name, type->name, routing->server_by_default);
     if( routing->band_by_alloc )
-        printf("  %-11s   server: %d band(s) claimed by pack/%s.alloc\n",
+        printf("  %-11s   server: %d band(s) of names in pack/%s.names\n",
                type->name, routing->band_by_alloc, type->name);
 }
 
@@ -1478,7 +1642,7 @@ routing_report(
     const struct CP_Routing* routing)
 {
     if( routing->client_by_name || routing->client_by_substrate || routing->client_by_rank0 )
-        printf("  %-11s   client: %d by pack/%s.client, %d because the base cache holds "
+        printf("  %-11s   client: %d pinned in pack/%s.names, %d because the base cache holds "
                "them, %d because rank 0 states them\n",
                type->name, routing->client_by_name, type->name, routing->client_by_substrate,
                routing->client_by_rank0);
@@ -1488,7 +1652,7 @@ routing_report(
                "declared for the client (plan §2 cell (b), counted)\n",
                type->name, routing->server_only, routing->cell_b);
     if( routing->server_by_alloc )
-        printf("  %-11s   %d of those are claimed by pack/%s.alloc — the allocation is "
+        printf("  %-11s   %d of those are named by pack/%s.names — the name table is "
                "the membership\n",
                type->name, routing->server_by_alloc, type->name);
     if( routing->client_by_default )
@@ -2171,9 +2335,33 @@ states_param(
     return 0;
 }
 
-/* `project` 0 is the pure client's view (CP_Ctx.client_pure): the record is
- * the cache's export, so its params pass as they are and no register field
- * is projected into it. */
+/*
+ * Is `name` a server-only param: one of ours (a `pack/param.names` row) that no
+ * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "The
+ * wire"): no client cache holds the param, its id is ours to renumber, and in
+ * the band (0x01000000 + n) opcode 249's 24-bit key cannot even hold it. A
+ * Jagex param, and a pinned one of ours, is client-visible.
+ */
+static int
+param_is_server_only(
+    const struct CP_Ctx* ctx,
+    const char* name)
+{
+    return lc_pack_find(&ctx->names.alloc[CP_TYPE_PARAM], name) >= 0 &&
+           lc_pack_find(&ctx->names.client_ours[CP_TYPE_PARAM], name) < 0;
+}
+
+/*
+ * The record as an encoder is handed it. `for_client` 1: a client body, so a
+ * server-only param's line is left out (the server's own copy of the record,
+ * built with 0, keeps every param, encoded in the server-body forms whose
+ * 249 key is 4 bytes, RSCACHE_PARAM_KEY_U32). `out_withheld` counts the lines
+ * left out.
+ *
+ * `project` 0 is the pure client's view (CP_Ctx.client_pure): the record is
+ * the cache's export, so its params pass as they are (the cache holds none of
+ * ours) and no register field is projected into it.
+ */
 static int
 client_view_build(
     struct CP_Ctx* ctx,
@@ -2182,7 +2370,9 @@ client_view_build(
     int project,
     struct CP_ClientView* view,
     int* out_projected,
-    int* out_errors)
+    int* out_errors,
+    int for_client,
+    int* out_withheld)
 {
     memset(view, 0, sizeof(*view));
     view->config.debugname = rec->debugname;
@@ -2219,6 +2409,11 @@ client_view_build(
             char subkey[128];
 
             map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+            if( for_client && param_is_server_only(ctx, subkey) )
+            {
+                (*out_withheld)++;
+                continue;
+            }
             field = cp_register_find(fields, subkey);
             /* Only a field SPELLED as a param owns `param=<name>,...` lines; one
              * spelled as a key that happens to share a real param's name (obj's
@@ -2270,6 +2465,17 @@ client_view_build(
 
         if( field->client != RSCACHE_REGISTER_CLIENT_PARAM || !field->param_name[0] )
             continue;
+        if( for_client && param_is_server_only(ctx, field->param_name) )
+        {
+            /* The register says the field reaches the client as this param,
+             * and the tables say no client holds the param: they disagree. */
+            fprintf(stderr,
+                    "cachepack: %s [%s]: `client = param:%s` projects onto a server-only param "
+                    "-- pin it in pack/param.names, or route the field to the server\n",
+                    fields->type, rec->debugname, field->param_name);
+            (*out_errors)++;
+            continue;
+        }
         text = merged_value(rec, field, scratch, sizeof(scratch));
         if( !text || states_param(rec, field->param_name) )
             continue;
@@ -2632,7 +2838,7 @@ server_client_ids_write(
  * of `routing`, so its counters are not counted twice).
  */
 static int
-pack_server_records(
+pack_server_records_in(
     struct CP_Ctx* ctx,
     enum CP_TypeId type_id,
     const struct CP_MergeSet* merged,
@@ -2650,6 +2856,7 @@ pack_server_records(
     int lane_overlays = 0;
     int projected = 0;
     int view_errors = 0;
+    int withheld = 0;
     int ok = 1;
 
     assert(type->pack);
@@ -2676,7 +2883,8 @@ pack_server_records(
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, fields, rec, 1, &view, &projected, &view_errors) )
+        if( !client_view_build(ctx, fields, rec, 1, &view, &projected, &view_errors, 0,
+                               &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -2807,6 +3015,41 @@ pack_server_records(
     return ok && stats->failed == 0;
 }
 
+/*
+ * The server's own records are read and written in the server-body forms: the
+ * revision widened by `param` (osrs243_param, osrs243_loc_npc_obj_param), whose
+ * opcode-249 key is 4 bytes, so a server-only param in the band (0x01000000 +
+ * n) is a param like any other there. The client output stays in its own
+ * revision's forms, which refuse such a key; the routing keeps it out of them.
+ * The server decodes the server pack with the same widening
+ * (ToriRSServer_PackProfile).
+ */
+static int
+pack_server_records(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    const struct CP_MergeSet* merged,
+    const char* server_dir,
+    struct CP_PackStats* stats,
+    struct CP_Routing* routing,
+    const int* client_ids,
+    int client_id_count)
+{
+    struct RSCache client_profile = ctx->profile;
+    struct RSCache server_profile = ctx->profile;
+    int ok;
+
+    /* A revision with no param forms (only osrs243 has them) keeps its own:
+     * a record of it that carries a band param fails to encode, by name. */
+    if( RSCache_ProfileWiden(&server_profile,
+                             RSCache_ProfileWide(&server_profile) | RSCACHE_WIDE_PARAM) )
+        ctx->profile = server_profile;
+    ok = pack_server_records_in(ctx, type_id, merged, server_dir, stats, routing, client_ids,
+                                client_id_count);
+    ctx->profile = client_profile;
+    return ok;
+}
+
 static int
 pack_type(
     struct CP_Ctx* ctx,
@@ -2845,6 +3088,7 @@ pack_type(
     struct CP_Routing routing;
     int projected = 0;
     int view_errors = 0;
+    int withheld = 0;
     int ok = 1;
 
     if( found_count <= 0 )
@@ -2898,6 +3142,8 @@ pack_type(
                     ok = 0;
             }
         }
+        if( ok && i > 0 && !cp_tree_names_rev() )
+            ok = client_keys_check(ctx, type->name, &merged, &layer, found[i]);
         if( ok )
             ok = cp_merge_add(&merged, &layer, cp_merge_rank_for(i, found[i]), found[i]);
         cp_config_file_free(&layer);
@@ -3105,7 +3351,7 @@ pack_type(
             continue;
         }
         if( !client_view_build(ctx, &fields, rec, !ctx->client_pure, &view, &projected,
-                               &view_errors) )
+                               &view_errors, 1, &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -3171,6 +3417,10 @@ pack_type(
     if( projected )
         printf("  %-11s   %d param(s) projected from the field register\n", type->name,
                projected);
+    if( withheld )
+        printf("  %-11s   %d server-only param line(s) kept out of client bodies (the server "
+               "pack has them)\n",
+               type->name, withheld);
     routing_report(type, &fields, &routing);
     routing_free(&routing);
     if( view_errors )
@@ -4500,7 +4750,7 @@ cp_membership_check(
                 }
             }
             if( alloc_claimed )
-                printf("  %-11s no membership pair; %d record(s) claimed by pack/%s.alloc\n",
+                printf("  %-11s no membership pair; %d record(s) named by pack/%s.names\n",
                        type->name, alloc_claimed, type->name);
             if( invented )
             {
@@ -4566,7 +4816,7 @@ cp_membership_check(
                        type->name, v.client_cache_record, type->name);
             if( v.server_by_alloc )
                 printf("  %-11s   %d record(s) named by neither file and claimed by "
-                       "pack/%s.alloc\n",
+                       "pack/%s.names\n",
                        type->name, v.server_by_alloc, type->name);
             if( v.unclaimed_overlay )
             {

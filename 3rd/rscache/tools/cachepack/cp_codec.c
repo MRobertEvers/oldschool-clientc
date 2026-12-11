@@ -105,8 +105,8 @@ codec_inv(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, uint3
 {
     struct RSCache_Dat2ConfigInv entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigInvDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigInvEncode(&entry, out, cap);
+    RSCache_Dat2ConfigInvDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigInvEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigInvFreeInplace(&entry);
     return written;
 }
@@ -241,8 +241,8 @@ codec_struct(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, ui
 {
     struct RSCache_Dat2ConfigStruct entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigStructDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigStructEncode(&entry, out, cap);
+    RSCache_Dat2ConfigStructDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigStructEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigStructFreeInplace(&entry);
     return written;
 }
