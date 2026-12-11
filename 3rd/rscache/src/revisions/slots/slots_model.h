@@ -12,7 +12,7 @@
  * Every revision names a model set (src/forms/model/model_sets.c says what
  * each holds and why): dat1 decodes every file as OB2 and authors OB2; RS2
  * dat2 sniffs the stamp and authors OB3; OSRS sniffs the stamp and authors
- * OB2 before 220 (kronos 184), ext_v1 for 220..231, ext_v2 from 232.
+ * OB2 before 220 (kronos 184), ext_v2 from 230 (model_sets.c, M7).
  */
 
 #include "../../forms/model/model_slots.h"
@@ -24,8 +24,8 @@
 #define RSCACHE_MODEL_SLOTS_RS377 { .models = &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF }
 #define RSCACHE_MODEL_SLOTS_OSRS184_KRONOS { .models = &RSCACHE_MODEL_SET_OSRS_OB2 }
 #define RSCACHE_MODEL_SLOTS_OSRS184 { .models = &RSCACHE_MODEL_SET_OSRS_OB2 }
-#define RSCACHE_MODEL_SLOTS_OSRS230 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V1 }
-#define RSCACHE_MODEL_SLOTS_OSRS231 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V1 }
+#define RSCACHE_MODEL_SLOTS_OSRS230 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V2 }
+#define RSCACHE_MODEL_SLOTS_OSRS231 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V2 }
 #define RSCACHE_MODEL_SLOTS_OSRS232 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V2 }
 #define RSCACHE_MODEL_SLOTS_OSRS233 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V2 }
 #define RSCACHE_MODEL_SLOTS_OSRS234 { .models = &RSCACHE_MODEL_SET_OSRS_EXT_V2 }

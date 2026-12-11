@@ -1,16 +1,22 @@
 /*
- * model_mat_v2 -- mat_v1 plus the faceZOffsets section (OSRS 232+), which in
- * this layout follows the trailing-flag block: a gate byte, read only when a
- * byte remains in front of the trailer, and when it is 1 a signed byte per
- * face. Byte for byte the pre-forms "V3" decoder
- * (decode_version3__osrs_material), which did read the section.
+ * model_mat_v2 -- stamp FF FD, a 26-byte trailer, section order B plus
+ * animaya skins; after the texture mapping columns and the trailing-flag
+ * block, the faceZOffsets section: a gate byte, read only when a byte
+ * remains in front of the trailer, and when it is 1 a signed byte per face.
+ * The pre-forms "V3" decoder (decode_version3__osrs_material) less what it
+ * got wrong:
  *
- * The provenance tail is captured from the end of the simple p/m/n to the
- * trailer, so it holds the section too; the pre-forms decoder then shortened
- * `tail_size` by the section's length, which is right only when nothing
- * follows the section: bytes after it would be cut from the tail's end and the
- * section's own bytes written twice. Kept as it was (no file measured has
- * such bytes); the encoder writes the shortened tail, then the section.
+ *  - its provenance tail ran from the simple p/m/n to the trailer and was
+ *    then shortened by the faceZOffsets section's length, from the END: bytes
+ *    after the section were cut and the section's own bytes kept. The tail is
+ *    now captured by position -- the trailing-flag block, then whatever
+ *    follows the section -- and the mapping columns ride in
+ *    provenance->mapping (M4);
+ *  - a gate other than 0/1, or no gate, now round-trips (M2);
+ *  - sections that run into the trailer reject the file.
+ *
+ * The one FF FD layout: there was a "mat_v1" without the section, for OSRS
+ * 230/231, which no cache needs (model_sets.c, M7).
  *
  * OWNED BY THE MODEL AREA AGENT. Body in model_mat_parts.c.
  */
@@ -30,11 +36,10 @@ model_mat_v2_decode(
 
     int offset = d.after_trailing_flag;
     int gate = model_part_face_z_offsets_read(&d.b, d.model, &offset, size - 26);
-    if( gate >= 0 && prov && prov->tail_size > 0 )
+    if( prov )
     {
-        int face_z_bytes = (gate == 1) ? (1 + d.model->face_count) : 1;
-        if( prov->tail_size >= face_z_bytes )
-            prov->tail_size -= face_z_bytes;
+        prov->face_z_gate = gate;
+        model_prov_tail2(&d.b, prov, d.mapping_end, d.after_trailing_flag, offset, size - 26);
     }
     return model_mat_decode_finish(&d);
 }
@@ -59,15 +64,18 @@ model_mat_v2_encode(
     model_enc_sections_init(&s);
 
     uint32_t written = 0;
-    if( model_mat_encode_body(&s, &h, model, prov) )
-    {
-        model_mat_encode_tail(&s, prov);
-        model_enc_tail_face_z_offsets(&s, model);
+    if( model_mat_encode_body(&s, &h, model, prov) && model_mat_encode_tail(&s, &h, model, prov) )
         written = model_mat_encode_finish(&s, &h, out, out_capacity);
-    }
 
     model_enc_sections_release(&s);
+    model_enc_verify(&RSCACHE_MODEL_FORM_MAT_V2, out, written);
     return written;
+}
+
+static uint32_t
+model_mat_v2_cut(struct RSCache_Model* model)
+{
+    return model_enc_cut(&model_mat_caps, model);
 }
 
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_MAT_V2 = {
@@ -76,4 +84,5 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_MAT_V2 = {
     .stamp = RSCACHE_MODEL_STAMP_FFFD,
     .new_decode = model_mat_v2_decode,
     .encode = model_mat_v2_encode,
+    .cut = model_mat_v2_cut,
 };

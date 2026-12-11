@@ -133,6 +133,8 @@ model_ob2_v1_decode(
         has_vertex_labels == 1 ? vertex_count : 0, has_alpha == 1, t.counts[3], t.counts[0],
         t.counts[1], t.counts[2]);
 
+    model_part_body_fits(&b, L.end, size - 18);
+
     model_prov_header(prov, &RSCACHE_MODEL_FORM_OB2_V1, &t, 5);
     if( prov )
     {
@@ -210,7 +212,43 @@ model_ob2_v1_decode(
     return model_part_finish(&b, model);
 }
 
+/**
+ * Does the OB2 layout account for every byte in front of the trailer? True
+ * for every OB2 file measured (3,780 of 3,780 in cache254.lostcity: none has
+ * a tail). The sets use it to accept a stamped file as OB2
+ * (model_sets.c): a stamp-shaped ending is an OB2 file's face-index byte
+ * count, and only a real OB2 file's sections add up to exactly its length.
+ */
+static bool
+model_ob2_v1_exact(
+    const uint8_t* data,
+    int size)
+{
+    assert(data);
+    if( size < 18 )
+        return false;
+
+    struct model_bytes b = model_bytes_init(data, size);
+    struct model_trailer t;
+    model_part_trailer18_read(&b, &t);
+    struct model_layout L;
+    model_part_layout_order_a(
+        &L, &t, t.flags[1] == 255, t.flags[3] == 1, t.flags[0] == 1,
+        t.flags[4] == 1 ? t.vertex_count : 0, t.flags[2] == 1, t.counts[3], t.counts[0],
+        t.counts[1], t.counts[2]);
+    return !b.short_read && L.end == size - 18;
+}
+
 /* ------------------------------------------------------------------ encode */
+
+/** What OB2 carries: no faceZOffsets, no animaya (no header flag for it),
+ *  simple texture triangles only, shading bit only. */
+static const struct model_enc_caps model_ob2_v1_caps = {
+    .order_b = false,
+    .complex_mapping = false,
+    .face_z = false,
+    .format_version = false,
+};
 
 static uint32_t
 model_ob2_v1_encode(
@@ -221,7 +259,7 @@ model_ob2_v1_encode(
 {
     assert(model);
     assert(out);
-    if( !model_enc_model_complete(model) )
+    if( !model_enc_model_complete(model) || !model_enc_carries(&model_ob2_v1_caps, model) )
         return 0;
 
     const struct RSCache_ModelProvenance* prov =
@@ -236,8 +274,11 @@ model_ob2_v1_encode(
     {
         model_enc_header_derive(&h, model);
         h.model_priority = model_enc_priority_ob2(model);
+        h.has_face_info = model_enc_info_flag_order_a(model);
+        h.face_info_flags = h.has_face_info;
     }
-    if( !model_enc_header_satisfied(&h, model) )
+    if( !model_enc_header_satisfied(&h, model) || !model_enc_header_keeps(&h, model) ||
+        !model_enc_header_keeps_order_a(&h, model) )
         return 0;
 
     struct model_sections s;
@@ -261,7 +302,14 @@ model_ob2_v1_encode(
     }
 
     model_enc_sections_release(&s);
+    model_enc_verify(&RSCACHE_MODEL_FORM_OB2_V1, out, written);
     return written;
+}
+
+static uint32_t
+model_ob2_v1_cut(struct RSCache_Model* model)
+{
+    return model_enc_cut(&model_ob2_v1_caps, model);
 }
 
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB2_V1 = {
@@ -270,4 +318,6 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB2_V1 = {
     .stamp = RSCACHE_MODEL_STAMP_NONE,
     .new_decode = model_ob2_v1_decode,
     .encode = model_ob2_v1_encode,
+    .cut = model_ob2_v1_cut,
+    .exact = model_ob2_v1_exact,
 };

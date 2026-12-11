@@ -12,10 +12,8 @@
 #include "model_ob2_v1.c"
 #include "model_ob3_v1.c"
 #include "model_ext_parts.c"
-#include "model_ext_v1.c"
 #include "model_ext_v2.c"
 #include "model_mat_parts.c"
-#include "model_mat_v1.c"
 #include "model_mat_v2.c"
 #include "model_sets.c"
 // clang-format on

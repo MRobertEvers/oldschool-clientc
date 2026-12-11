@@ -1,7 +1,8 @@
 /*
- * The body mat_v1 and mat_v2 share: stamp FF FD, a 26-byte trailer, section
- * order B plus animaya skins. The two forms differ only in what follows the
- * trailing-flag block (mat_v2: the faceZOffsets section), which is theirs.
+ * The body of model_mat_v2: stamp FF FD, a 26-byte trailer, section order B
+ * plus animaya skins, up to the end of the trailing-flag block. (Kept apart
+ * from the form's own file, which reads the faceZOffsets section and the
+ * tail.)
  *
  * OWNED BY THE MODEL AREA AGENT. Moved from decode_version3__osrs_material in
  * the pre-forms src/datatypes/model.c, reads bounded.
@@ -9,24 +10,40 @@
 
 #include "model_parts.h"
 
+/** Bytes the FF FD layout reserves for the complex/cube texture mapping. */
+static int
+model_mat_mapping_size(
+    int complex,
+    int cube)
+{
+    return complex * (6 + 6 + 2 + 1 + 2) + cube * 2;
+}
+
 struct model_mat_decode
 {
     struct model_bytes b;
     struct model_trailer t;
     struct model_layout L;
     struct RSCache_Model* model;
+    /** Where the texture mapping columns end and the trailing-flag block
+     *  starts. */
+    int mapping_end;
     /** Where the trailing-flag block ends. */
     int after_trailing_flag;
 };
 
 /**
  * Everything up to and including the trailing-flag block: trailer, render
- * types, provenance header and tail, arrays, vertices, skins, face columns,
- * indices, simple texture triangles.
+ * types, provenance header and mapping columns, arrays, vertices, skins, face
+ * columns, indices, simple texture triangles.
  *
- * The provenance tail is the bytes after the simple p/m/n: the complex and
- * cube mapping blocks (which this layout does not decode -- unlike OB3's) and
- * everything after them up to the trailer.
+ * The complex/cube mapping columns after the simple p/m/n are carried
+ * verbatim in provenance->mapping and not decoded (M3): the reference that
+ * defines FF FD (the OSRS client's decodeType3, deob class136.method4578,
+ * RuneLite ModelLoader.decodeType3) sizes them -- 6, 6, 2, 1 and 2 bytes per
+ * complex triangle, 2 more per cube triangle -- and never reads them; their
+ * widths are not OB3's (6, 6/7/9, 1, 1, 1), so OB3's field assignment cannot
+ * be transplanted. No source in this tree says which column holds what.
  */
 static void
 model_mat_decode_body(
@@ -69,18 +86,22 @@ model_mat_decode_body(
         has_alpha == 1, t->counts[3], has_face_textures == 1, t->counts[4], t->counts[0],
         t->counts[1], t->counts[2]);
 
+    model_part_body_fits(&d->b, d->L.end, size - 26);
+
     /* After the simple p/m/n the complex (render type 1..3) triangles carry
      * five columns -- 6, 6, 2, 1 and 2 bytes each -- plus 2 bytes per cube
      * triangle (deob class136.method4578; RuneLite ModelLoader.decodeType3). */
     int simple_offset = d->L.end;
-    int mapping_end = simple_offset + simple * 6 + complex * 6 + complex * 6 + complex * 2 +
-                      complex + complex * 2 + cube * 2;
+    int mapping_from = simple_offset + simple * 6;
+    d->mapping_end = mapping_from + model_mat_mapping_size(complex, cube);
 
     model_prov_header(prov, form, t, 7);
     if( prov )
     {
         model_prov_bytes(&d->b, &prov->face_index_types, d->L.face_index_types, face_count);
-        model_prov_tail(&d->b, prov, simple_offset + simple * 6, size - 26);
+        model_prov_bytes(&d->b, &prov->mapping, mapping_from, d->mapping_end - mapping_from);
+        if( prov->mapping )
+            prov->mapping_size = d->mapping_end - mapping_from;
     }
 
     model->vertices_x = (int*)model_alloc((size_t)vertex_count * sizeof(int));
@@ -141,7 +162,7 @@ model_mat_decode_body(
     if( textured_face_count > 0 )
         model_part_simple_texture_triangles_read(&d->b, model, simple_offset);
 
-    d->after_trailing_flag = model_part_trailing_flag_skip(&d->b, mapping_end);
+    d->after_trailing_flag = model_part_trailing_flag_skip(&d->b, d->mapping_end, size - 26);
 }
 
 static struct RSCache_Model*
@@ -152,7 +173,17 @@ model_mat_decode_finish(struct model_mat_decode* d)
     return model_part_finish(&d->b, d->model);
 }
 
-/** Everything a mat encode writes before its tail. */
+/** What the mat layout carries: complex triangles, but not their mapping
+ *  parameters (the columns are carried verbatim, not decoded). */
+static const struct model_enc_caps model_mat_caps = {
+    .order_b = true,
+    .complex_mapping = false,
+    .face_z = true,
+    .format_version = false,
+    .animaya = true,
+};
+
+/** Everything a mat encode writes in front of the mapping columns. */
 static bool
 model_mat_encode_body(
     struct model_sections* s,
@@ -160,6 +191,8 @@ model_mat_encode_body(
     const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* prov)
 {
+    if( !model_enc_carries(&model_mat_caps, model) )
+        return false;
     if( prov )
     {
         model_enc_header_from_flags_mat(h, prov);
@@ -170,7 +203,8 @@ model_mat_encode_body(
         h->has_face_textures = model->face_textures != NULL;
         h->has_animaya = model->animaya_group_counts != NULL;
     }
-    if( !model_enc_header_satisfied(h, model) || !model_enc_header_satisfied_order_b(h, model) )
+    if( !model_enc_header_satisfied(h, model) || !model_enc_header_satisfied_order_b(h, model) ||
+        !model_enc_header_keeps(h, model) )
         return false;
 
     bool ok = model_enc_vertices(s, model);
@@ -184,17 +218,65 @@ model_mat_encode_body(
     return ok;
 }
 
-/** The carried tail, or without a provenance the one byte the decoder reads
- *  unconditionally: a zero trailing flag. */
-static void
+/**
+ * The mapping columns, the trailing-flag block, faceZOffsets and what
+ * follows it.
+ *
+ * Mapping: the provenance's columns when their length is what the model's
+ * render types reserve; zeros when there are none (the model holds nothing
+ * for them: mat_v2 decodes no complex parameter, and model_enc_carries
+ * refused any); a provenance whose columns no longer fit the render types is
+ * refused. Trailing block: the provenance tail's first one or eleven bytes
+ * (its first byte says which), else a zero flag. Then the gate and the rest
+ * of the tail (M4: by position).
+ */
+static bool
 model_mat_encode_tail(
     struct model_sections* s,
+    const struct model_header* h,
+    const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* prov)
 {
-    if( prov )
-        model_enc_tail_provenance(s, prov);
+    int complex = 0;
+    int cube = 0;
+    for( int k = 0; k < h->textured_face_count; k++ )
+    {
+        int type = model->texture_render_types[k];
+        complex += model_enc_is_complex(type);
+        cube += type == 2;
+    }
+    int mapping = model_mat_mapping_size(complex, cube);
+
+    if( prov && prov->mapping_size > 0 )
+    {
+        if( prov->mapping_size != mapping )
+            return false;
+        model_enc_bytes(s, MODEL_SEC_COMPLEX_PMN, prov->mapping, prov->mapping_size);
+    }
     else
+    {
+        for( int i = 0; i < mapping; i++ )
+            p1(&s->sec[MODEL_SEC_COMPLEX_PMN], 0);
+    }
+
+    const uint8_t* post = NULL;
+    int post_size = 0;
+    if( prov && prov->tail_size > 0 )
+    {
+        int block = prov->tail[0] != 0 ? 11 : 1;
+        if( block > prov->tail_size )
+            return false;
+        model_enc_bytes(s, MODEL_SEC_TAIL, prov->tail, block);
+        post = prov->tail + block;
+        post_size = prov->tail_size - block;
+    }
+    else
+    {
         model_enc_tail_zeros(s, 1);
+    }
+
+    int gate = model_enc_face_z(s, model, prov);
+    return gate >= 0 && model_enc_tail_post(s, post, post_size, gate == 1);
 }
 
 static uint32_t

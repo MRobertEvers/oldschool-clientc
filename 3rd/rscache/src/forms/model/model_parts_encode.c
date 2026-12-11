@@ -28,7 +28,8 @@ static const int MODEL_ORDER_A[] = {
     MODEL_SEC_FACE_SKINS,   MODEL_SEC_FACE_INFOS,       MODEL_SEC_VERTEX_SKINS,
     MODEL_SEC_FACE_ALPHAS,  MODEL_SEC_FACE_INDEX_DATA,  MODEL_SEC_FACE_COLORS,
     MODEL_SEC_TEXTURE_MAPPING, MODEL_SEC_VERTEX_X,      MODEL_SEC_VERTEX_Y,
-    MODEL_SEC_VERTEX_Z,     MODEL_SEC_TAIL,             -1
+    MODEL_SEC_VERTEX_Z,     MODEL_SEC_TAIL,             MODEL_SEC_FACE_Z,
+    MODEL_SEC_TAIL_POST,    -1
 };
 
 /** Section order B (OB3, mat). */
@@ -38,7 +39,10 @@ static const int MODEL_ORDER_B[] = {
     MODEL_SEC_VERTEX_SKINS,   MODEL_SEC_FACE_ALPHAS,     MODEL_SEC_FACE_INDEX_DATA,
     MODEL_SEC_FACE_TEXTURES,  MODEL_SEC_TEXTURE_COORDS,  MODEL_SEC_FACE_COLORS,
     MODEL_SEC_VERTEX_X,       MODEL_SEC_VERTEX_Y,        MODEL_SEC_VERTEX_Z,
-    MODEL_SEC_TEXTURE_MAPPING, MODEL_SEC_TAIL,           -1
+    MODEL_SEC_TEXTURE_MAPPING, MODEL_SEC_COMPLEX_PMN,    MODEL_SEC_COMPLEX_SCALE,
+    MODEL_SEC_COMPLEX_ROTATION, MODEL_SEC_COMPLEX_DIRECTION, MODEL_SEC_COMPLEX_TRANSLATION,
+    MODEL_SEC_TAIL,           MODEL_SEC_FACE_Z,          MODEL_SEC_TAIL_POST,
+    -1
 };
 
 /* ------------------------------------------------------------- the model --- */
@@ -60,6 +64,283 @@ model_enc_model_complete(const struct RSCache_Model* model)
     return true;
 }
 
+/* -------------------------------------------------- what a layout carries --- */
+/*
+ * A model holding something its target layout cannot write is refused, not
+ * cut down (M1). "Cannot write" means the decode of the output would give a
+ * different value for a field a consumer reads; a value the layout reads back
+ * as an equal one is not a refusal (model_forms.h lists both).
+ */
+
+struct model_enc_caps
+{
+    /** Order B: raw face-info bytes, a face-texture column, render types. */
+    bool order_b;
+    /** OB3: complex triangles' p/m/n and mapping parameters. */
+    bool complex_mapping;
+    /** ext/mat: faceZOffsets. */
+    bool face_z;
+    /** OB3: the version byte. */
+    bool format_version;
+    /** ext/mat: the animaya skins (a header flag says whether they are there). */
+    bool animaya;
+};
+
+static int
+model_enc_render_type(
+    const struct RSCache_Model* model,
+    int k)
+{
+    return model->texture_render_types ? model->texture_render_types[k] : 0;
+}
+
+static bool
+model_enc_is_complex(int render_type)
+{
+    return render_type >= 1 && render_type <= 3;
+}
+
+/** A face that carries a texture: what every decoder means by it. */
+static bool
+model_enc_textured(
+    const struct RSCache_Model* model,
+    int face)
+{
+    return model->face_textures && model->face_textures[face] != -1;
+}
+
+static bool
+model_enc_any_textured(const struct RSCache_Model* model)
+{
+    for( int i = 0; i < model->face_count; i++ )
+        if( model_enc_textured(model, i) )
+            return true;
+    return false;
+}
+
+/** Any non-zero entry; an absent array has none. */
+static bool
+model_enc_u8_any(
+    const uint8_t* values,
+    int count)
+{
+    for( int i = 0; values && i < count; i++ )
+        if( values[i] != 0 )
+            return true;
+    return false;
+}
+
+static bool
+model_enc_i8_any(
+    const int8_t* values,
+    int count)
+{
+    for( int i = 0; values && i < count; i++ )
+        if( values[i] != 0 )
+            return true;
+    return false;
+}
+
+/** Triangle `k`'s complex-mapping parameters are all zero (an absent array
+ *  reads as zero, which is what every decoder leaves there). */
+static bool
+model_enc_complex_params_zero(
+    const struct RSCache_Model* model,
+    int k)
+{
+    return (!model->texture_scale_x || model->texture_scale_x[k] == 0) &&
+           (!model->texture_scale_y || model->texture_scale_y[k] == 0) &&
+           (!model->texture_scale_z || model->texture_scale_z[k] == 0) &&
+           (!model->texture_rotation || model->texture_rotation[k] == 0) &&
+           (!model->texture_direction || model->texture_direction[k] == 0) &&
+           (!model->texture_speed || model->texture_speed[k] == 0) &&
+           (!model->texture_trans_u || model->texture_trans_u[k] == 0) &&
+           (!model->texture_trans_v || model->texture_trans_v[k] == 0);
+}
+
+static bool
+model_enc_pmn_zero(
+    const struct RSCache_Model* model,
+    int k)
+{
+    return (!model->textured_p_coordinate || model->textured_p_coordinate[k] == 0) &&
+           (!model->textured_m_coordinate || model->textured_m_coordinate[k] == 0) &&
+           (!model->textured_n_coordinate || model->textured_n_coordinate[k] == 0);
+}
+
+/**
+ * Everything in `model` that is not a header flag's business fits the
+ * layout `caps` describes. (A section behind a header flag is checked by
+ * model_enc_header_keeps.)
+ */
+static bool
+model_enc_carries(
+    const struct model_enc_caps* caps,
+    const struct RSCache_Model* model)
+{
+    /* The decoders reject a model breaking it (M6); so does the encoder. */
+    if( !model_part_texture_invariant_holds(model) )
+        return false;
+    if( !caps->face_z && model_enc_i8_any(model->face_z_offsets, model->face_count) )
+        return false;
+    /* The version byte is a byte; outside OB3 there is none, and the version
+     * says what unit the vertices are in (model.h), so it is not dropped. */
+    if( model->format_version < 0 || model->format_version > 255 )
+        return false;
+    if( !caps->format_version && model->format_version > 1 )
+        return false;
+    /* Order A keeps bit 0 of the face info; order B's 2 and 3 (hidden faces)
+     * have nowhere to go. */
+    if( !caps->order_b && model->face_infos )
+    {
+        for( int i = 0; i < model->face_count; i++ )
+            if( model->face_infos[i] > 1 )
+                return false;
+    }
+
+    for( int k = 0; k < model->textured_face_count; k++ )
+    {
+        int type = model_enc_render_type(model, k);
+        if( !caps->order_b && type != 0 )
+            return false;
+        if( model_enc_is_complex(type) && caps->complex_mapping )
+        {
+            /* The cube translation is read for type 2 only. */
+            if( type != 2 && ((model->texture_trans_u && model->texture_trans_u[k] != 0) ||
+                              (model->texture_trans_v && model->texture_trans_v[k] != 0)) )
+                return false;
+            continue;
+        }
+        /* Nothing writes these parameters for this triangle, and only a
+         * simple triangle's p/m/n are written. */
+        if( !model_enc_complex_params_zero(model, k) )
+            return false;
+        if( type != 0 && !model_enc_pmn_zero(model, k) )
+            return false;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------- converting --- */
+
+static void
+model_enc_free_array(void* pointer_to_array)
+{
+    void** array = pointer_to_array;
+    if( *array )
+        RSCACHE_FREE(*array);
+    *array = NULL;
+}
+
+/**
+ * RSCache_ModelCutForForm for the layout `caps` describes: drop, in place,
+ * exactly what model_enc_carries refuses for want of a section, so that the
+ * result is what that layout can write. Returns RSCACHE_MODEL_CUT_* bits.
+ */
+static uint32_t
+model_enc_cut(
+    const struct model_enc_caps* caps,
+    struct RSCache_Model* model)
+{
+    assert(caps);
+    assert(model);
+    uint32_t cut = 0;
+
+    if( !caps->face_z && model->face_z_offsets )
+    {
+        if( model_enc_i8_any(model->face_z_offsets, model->face_count) )
+            cut |= RSCACHE_MODEL_CUT_FACE_Z;
+        model_enc_free_array(&model->face_z_offsets);
+    }
+
+    if( !caps->animaya && model->animaya_group_counts )
+    {
+        if( model_enc_u8_any(model->animaya_group_counts, model->animaya_vertex_count) )
+            cut |= RSCACHE_MODEL_CUT_ANIMAYA;
+        for( int i = 0; i < model->animaya_vertex_count; i++ )
+        {
+            if( model->animaya_groups )
+                RSCACHE_FREE(model->animaya_groups[i]);
+            if( model->animaya_scales )
+                RSCACHE_FREE(model->animaya_scales[i]);
+        }
+        model_enc_free_array(&model->animaya_groups);
+        model_enc_free_array(&model->animaya_scales);
+        model_enc_free_array(&model->animaya_group_counts);
+        model->animaya_vertex_count = 0;
+    }
+
+    /* The version says what unit the vertices are in (model.h): a layout
+     * without the byte reads version 1, so version-13+ vertices are brought
+     * down to version-1 units, which is what the reference decode does. */
+    if( !caps->format_version && model->format_version > 1 )
+    {
+        if( model->format_version >= 13 )
+        {
+            for( int i = 0; i < model->vertex_count; i++ )
+            {
+                model->vertices_x[i] >>= 2;
+                model->vertices_y[i] >>= 2;
+                model->vertices_z[i] >>= 2;
+            }
+        }
+        model->format_version = 1;
+        cut |= RSCACHE_MODEL_CUT_VERSION;
+    }
+
+    if( !caps->order_b && model->face_infos )
+    {
+        for( int i = 0; i < model->face_count; i++ )
+        {
+            if( model->face_infos[i] > 1 )
+            {
+                model->face_infos[i] &= 1;
+                cut |= RSCACHE_MODEL_CUT_FACE_INFO;
+            }
+        }
+    }
+
+    for( int k = 0; k < model->textured_face_count; k++ )
+    {
+        int type = model_enc_render_type(model, k);
+        bool keep_params = model_enc_is_complex(type) && caps->complex_mapping;
+        if( !keep_params && !model_enc_complex_params_zero(model, k) )
+            cut |= RSCACHE_MODEL_CUT_MAPPING;
+        if( !keep_params )
+        {
+            int8_t* params[] = { model->texture_rotation, model->texture_direction,
+                                 model->texture_speed, model->texture_trans_u,
+                                 model->texture_trans_v };
+            for( size_t j = 0; j < sizeof(params) / sizeof(params[0]); j++ )
+                if( params[j] )
+                    params[j][k] = 0;
+            int32_t* scales[] = { model->texture_scale_x, model->texture_scale_y,
+                              model->texture_scale_z };
+            for( size_t j = 0; j < sizeof(scales) / sizeof(scales[0]); j++ )
+                if( scales[j] )
+                    scales[j][k] = 0;
+        }
+        if( !caps->order_b && type != 0 )
+        {
+            /* Order A has triangle mapping only: the triangle keeps its p/m/n
+             * (the reference's own corner vertices for a complex triangle). */
+            model->texture_render_types[k] = 0;
+            cut |= RSCACHE_MODEL_CUT_MAPPING;
+        }
+        else if( type != 0 && !caps->complex_mapping && !model_enc_pmn_zero(model, k) )
+        {
+            /* mat carries the triangle's type, not its p/m/n. */
+            uint16_t* corners[] = { model->textured_p_coordinate, model->textured_m_coordinate,
+                                    model->textured_n_coordinate };
+            for( size_t j = 0; j < sizeof(corners) / sizeof(corners[0]); j++ )
+                if( corners[j] )
+                    corners[j][k] = 0;
+            cut |= RSCACHE_MODEL_CUT_MAPPING;
+        }
+    }
+    return cut;
+}
+
 /**
  * The provenance, if it describes this model in this form; otherwise NULL, and
  * the header is derived -- which costs byte-exactness but cannot read past an
@@ -67,8 +348,7 @@ model_enc_model_complete(const struct RSCache_Model* model)
  *
  * "Describes" is: the three counts match, the format and the number of header
  * flags are this form's, and the provenance was made by this form (or by hand,
- * `form == NULL`). ext_v1 and ext_v2 share a format but not a tail, so the
- * form is what tells their provenances apart.
+ * `form == NULL`).
  */
 static const struct RSCache_ModelProvenance*
 model_enc_provenance_for(
@@ -224,6 +504,14 @@ model_enc_header_derive(
         h->has_alpha = 0;
 }
 
+/** Order A's info flag: the byte carries the shading bit AND the textures,
+ *  so a model with textures but no face_infos still needs it. */
+static int
+model_enc_info_flag_order_a(const struct RSCache_Model* model)
+{
+    return (model->face_infos != NULL || model_enc_any_textured(model)) ? 1 : 0;
+}
+
 /**
  * OB2's priority flag. The OB2 decoder always allocates per-face priorities,
  * filling them from the whole-model priority when the header named one, so
@@ -263,6 +551,57 @@ model_enc_header_satisfied(
     return true;
 }
 
+/**
+ * Nothing the header leaves out holds data: a section the header does not
+ * announce is not written, and the decoder would read it back as absent or
+ * as the whole-model value. (With a derived header this only fails for a
+ * model that contradicts itself; with a provenance's, for a model edited
+ * past what the recorded header can say.)
+ */
+static bool
+model_enc_header_keeps(
+    const struct model_header* h,
+    const struct RSCache_Model* model)
+{
+    int fc = model->face_count;
+    int vc = model->vertex_count;
+
+    if( h->model_priority != 255 )
+    {
+        /* Every face reads back the header's priority. */
+        if( model->model_priority != h->model_priority )
+            return false;
+        for( int i = 0; model->face_priorities && i < fc; i++ )
+            if( model->face_priorities[i] != h->model_priority )
+                return false;
+    }
+    if( h->has_alpha != 1 && model_enc_u8_any(model->face_alphas, fc) )
+        return false;
+    if( h->has_face_labels != 1 && model_enc_u8_any(model->face_bone_map, fc) )
+        return false;
+    if( h->has_vertex_labels != 1 && model_enc_u8_any(model->vertex_bone_map, vc) )
+        return false;
+    if( h->has_animaya != 1 &&
+        model_enc_u8_any(model->animaya_group_counts, model->animaya_vertex_count) )
+        return false;
+    /* The decoder reads a skin entry for every vertex. */
+    if( h->has_animaya == 1 && model->animaya_vertex_count != vc )
+        return false;
+    return true;
+}
+
+/** Order A: shading and textures both live in the info byte. */
+static bool
+model_enc_header_keeps_order_a(
+    const struct model_header* h,
+    const struct RSCache_Model* model)
+{
+    if( h->has_face_info != 1 &&
+        (model_enc_u8_any(model->face_infos, model->face_count) || model_enc_any_textured(model)) )
+        return false;
+    return true;
+}
+
 /** Order B's extra columns: raw face infos, face textures, and the render
  *  types the mapping section is laid out by. */
 static bool
@@ -275,6 +614,10 @@ model_enc_header_satisfied_order_b(
     if( h->has_face_textures == 1 && model->face_count > 0 && !model->face_textures )
         return false;
     if( h->textured_face_count > 0 && !model->texture_render_types )
+        return false;
+    if( h->has_face_info != 1 && model_enc_u8_any(model->face_infos, model->face_count) )
+        return false;
+    if( h->has_face_textures != 1 && model_enc_any_textured(model) )
         return false;
     return true;
 }
@@ -300,9 +643,10 @@ model_enc_sections_release(struct model_sections* s)
         RSCache_BufferRelease(&s->sec[i]);
 }
 
-/** Can `value` be written as a shortsmart at all? */
+/** Can `value` be written as a shortsmart at all? Taken as a long long: a
+ *  delta between two arbitrary ints does not fit an int. */
 static bool
-model_enc_smart_fits(int value)
+model_enc_smart_fits(long long value)
 {
     return value >= -16384 && value <= 16383;
 }
@@ -321,12 +665,15 @@ model_enc_vertices(
 
     for( int i = 0; i < model->vertex_count; i++ )
     {
-        int dx = model->vertices_x[i] - prev_x;
-        int dy = model->vertices_y[i] - prev_y;
-        int dz = model->vertices_z[i] - prev_z;
+        long long ldx = (long long)model->vertices_x[i] - prev_x;
+        long long ldy = (long long)model->vertices_y[i] - prev_y;
+        long long ldz = (long long)model->vertices_z[i] - prev_z;
 
-        if( !model_enc_smart_fits(dx) || !model_enc_smart_fits(dy) || !model_enc_smart_fits(dz) )
+        if( !model_enc_smart_fits(ldx) || !model_enc_smart_fits(ldy) || !model_enc_smart_fits(ldz) )
             return false;
+        int dx = (int)ldx;
+        int dy = (int)ldy;
+        int dz = (int)ldz;
 
         p1(&s->sec[MODEL_SEC_VERTEX_FLAGS], (dx ? 1 : 0) | (dy ? 2 : 0) | (dz ? 4 : 0));
         if( dx )
@@ -389,14 +736,14 @@ model_enc_face_indices(
         }
         else if( type == 1 )
         {
-            int d1 = a - prev3;
-            int d2 = b - a;
-            int d3 = c - b;
+            long long d1 = (long long)a - prev3;
+            long long d2 = (long long)b - a;
+            long long d3 = (long long)c - b;
             if( !model_enc_smart_fits(d1) || !model_enc_smart_fits(d2) || !model_enc_smart_fits(d3) )
                 return false;
-            psmart1or2s(data_out, d1);
-            psmart1or2s(data_out, d2);
-            psmart1or2s(data_out, d3);
+            psmart1or2s(data_out, (int)d1);
+            psmart1or2s(data_out, (int)d2);
+            psmart1or2s(data_out, (int)d3);
             prev1 = a;
             prev2 = b;
             prev3 = c;
@@ -405,10 +752,10 @@ model_enc_face_indices(
         {
             if( a != prev1 || b != prev3 )
                 return false;
-            int d = c - prev3;
+            long long d = (long long)c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            psmart1or2s(data_out, d);
+            psmart1or2s(data_out, (int)d);
             prev2 = prev3;
             prev3 = c;
         }
@@ -416,10 +763,10 @@ model_enc_face_indices(
         {
             if( a != prev3 || b != prev2 )
                 return false;
-            int d = c - prev3;
+            long long d = (long long)c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            psmart1or2s(data_out, d);
+            psmart1or2s(data_out, (int)d);
             prev1 = prev3;
             prev3 = c;
         }
@@ -427,10 +774,10 @@ model_enc_face_indices(
         {
             if( a != prev2 || b != prev1 )
                 return false;
-            int d = c - prev3;
+            long long d = (long long)c - prev3;
             if( !model_enc_smart_fits(d) )
                 return false;
-            psmart1or2s(data_out, d);
+            psmart1or2s(data_out, (int)d);
             int swapped = prev1;
             prev1 = prev2;
             prev2 = swapped;
@@ -456,6 +803,49 @@ model_enc_render_types(
     return true;
 }
 
+/** Do face `face`'s vertices equal texture triangle `k`'s p/m/n? Then the
+ *  order-A decoders erase its coordinate index to -1. */
+static bool
+model_enc_face_is_triangle(
+    const struct RSCache_Model* model,
+    int face,
+    int k)
+{
+    return model->face_indices_a[face] == (model->textured_p_coordinate[k] & 0xFFFF) &&
+           model->face_indices_b[face] == (model->textured_m_coordinate[k] & 0xFFFF) &&
+           model->face_indices_c[face] == (model->textured_n_coordinate[k] & 0xFFFF);
+}
+
+/**
+ * Would an order-A decoder make of `info` exactly what the model holds for
+ * `face`? The shading bit must match; a textured byte must name a triangle
+ * (index below the count) that is the face's coordinate -- or, for a model
+ * coordinate of -1, the triangle whose p/m/n are the face's own vertices,
+ * which the decoder erases to -1; an untextured byte needs an untextured
+ * face. The colour slot then carries face_textures (or -1), so the texture
+ * reads back equal either way.
+ */
+static bool
+model_enc_info_byte_agrees(
+    const struct RSCache_Model* model,
+    int face,
+    int info)
+{
+    int shade = model->face_infos ? model->face_infos[face] : 0;
+    if( (info & 1) != shade )
+        return false;
+    if( (info & 2) == 0 )
+        return !model_enc_textured(model, face);
+
+    int index = info >> 2;
+    if( index >= model->textured_face_count )
+        return false;
+    int coord = model->face_texture_coords ? model->face_texture_coords[face] : -1;
+    if( coord == -1 )
+        return model_enc_face_is_triangle(model, face, index);
+    return coord == index;
+}
+
 /**
  * The texture coordinate index for a face whose stored index the order-A
  * decoders erased (they rewrite it to -1 when the face's own vertices equal
@@ -468,20 +858,19 @@ model_enc_recover_texture_coord(
     int face)
 {
     for( int k = 0; k < model->textured_face_count; k++ )
-    {
-        if( model->face_indices_a[face] == (model->textured_p_coordinate[k] & 0xFFFF) &&
-            model->face_indices_b[face] == (model->textured_m_coordinate[k] & 0xFFFF) &&
-            model->face_indices_c[face] == (model->textured_n_coordinate[k] & 0xFFFF) )
+        if( model_enc_face_is_triangle(model, face, k) )
             return k;
-    }
     return -1;
 }
 
 /**
  * The order-A per-face info byte: shading in bit 0, "textured" in bit 1, the
  * texture coordinate index in the top six. The recorded byte when there is
- * one; otherwise rebuilt, which is exact as long as every textured face's
- * coordinate index can be established.
+ * one and it still says what the model holds (model_enc_info_byte_agrees),
+ * which keeps the bits the model cannot (an untextured face's top six);
+ * otherwise rebuilt. False for a textured face whose coordinate cannot be
+ * written: no triangle to name, an index of 64 or more (six bits), or one at
+ * or past the triangle count, which every order-A decoder rejects (M6).
  */
 static bool
 model_enc_face_info_byte(
@@ -490,21 +879,22 @@ model_enc_face_info_byte(
     int face,
     uint8_t* out)
 {
-    if( prov && prov->face_info_bytes && prov->face_count == model->face_count )
+    if( prov && prov->face_info_bytes && prov->face_count == model->face_count &&
+        model_enc_info_byte_agrees(model, face, prov->face_info_bytes[face]) )
     {
         *out = prov->face_info_bytes[face];
         return true;
     }
 
     int byte = model->face_infos ? (model->face_infos[face] & 1) : 0;
-    bool textured = model->face_textures && model->face_textures[face] != -1;
-
-    if( textured )
+    if( model_enc_textured(model, face) )
     {
         int coord = model->face_texture_coords ? model->face_texture_coords[face] : -1;
-        if( coord < 0 )
+        if( coord < -1 )
+            return false;
+        if( coord == -1 )
             coord = model_enc_recover_texture_coord(model, face);
-        if( coord < 0 || coord > 63 )
+        if( coord < 0 || coord > 63 || coord >= model->textured_face_count )
             return false;
         byte |= 2 | (coord << 2);
     }
@@ -516,7 +906,9 @@ model_enc_face_info_byte(
 /**
  * Order A: the packed info byte (when the header has infos) and the colour as
  * it appeared in the stream -- a textured face's colour is its texture id,
- * which the decoder moved into face_textures and left 127 behind.
+ * which the decoder moved into face_textures and left 127 behind. A textured
+ * byte over a model without face_textures carries id -1 (0xFFFF), which is
+ * what the ext decoder made of such a face.
  */
 static bool
 model_enc_face_columns_packed(
@@ -539,25 +931,33 @@ model_enc_face_columns_packed(
 
         uint16_t colour = model->face_colors[i];
         if( textured )
-        {
-            if( !model->face_textures )
-                return false;
-            colour = (uint16_t)model->face_textures[i];
-        }
+            colour = model->face_textures ? (uint16_t)model->face_textures[i] : 0xFFFF;
         p2_12(&s->sec[MODEL_SEC_FACE_COLORS], colour);
     }
     return true;
 }
 
-/** Order B: raw face infos, colours, face textures (+ 1), and a coordinate
- *  byte (+ 1) exactly where the decoder reads one -- the array exists and the
- *  face carries a texture. */
+/**
+ * Order B: raw face infos, colours, face textures (+ 1), and a coordinate
+ * byte (+ 1) exactly where the decoder reads one: the header has face
+ * textures and triangles, and the face carries a texture. A model without a
+ * coordinate array writes -1 there (the face's own vertices).
+ *
+ * The decoder allocates the coordinate array for every face (an untextured
+ * face reads 0) and the face-texture array whenever the flag is set, and
+ * rejects either when no entry is other than -1 (M6): such a model is
+ * refused here rather than written.
+ */
 static bool
 model_enc_face_columns_split(
     struct model_sections* s,
     const struct model_header* h,
     const struct RSCache_Model* model)
 {
+    bool coords_read = h->has_face_textures == 1 && h->textured_face_count > 0;
+    bool any_texture = false;
+    bool any_coord = false;
+
     for( int i = 0; i < model->face_count; i++ )
     {
         if( h->has_face_info == 1 )
@@ -565,12 +965,29 @@ model_enc_face_columns_split(
 
         p2_12(&s->sec[MODEL_SEC_FACE_COLORS], model->face_colors[i]);
 
-        if( h->has_face_textures == 1 )
-            p2_12(&s->sec[MODEL_SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
-
-        if( model->face_texture_coords && model->face_textures && model->face_textures[i] != -1 )
-            p1(&s->sec[MODEL_SEC_TEXTURE_COORDS], (model->face_texture_coords[i] + 1) & 0xFF);
+        if( h->has_face_textures != 1 )
+            continue;
+        p2_12(&s->sec[MODEL_SEC_FACE_TEXTURES], (model->face_textures[i] + 1) & 0xFFFF);
+        if( model->face_textures[i] == -1 )
+        {
+            any_coord = true;
+            continue;
+        }
+        any_texture = true;
+        if( !coords_read )
+            continue;
+        int coord = model->face_texture_coords ? model->face_texture_coords[i] : -1;
+        if( coord < -1 || coord > 254 )
+            return false;
+        p1(&s->sec[MODEL_SEC_TEXTURE_COORDS], coord + 1);
+        if( coord != -1 )
+            any_coord = true;
     }
+
+    if( h->has_face_textures == 1 && !any_texture )
+        return false;
+    if( coords_read && !any_coord )
+        return false;
     return true;
 }
 
@@ -651,8 +1068,8 @@ model_enc_texture_triangles_all(
     return true;
 }
 
-/** Order B: a p/m/n triple for the simple (render type 0) triangles only; the
- *  complex and cube payloads travel in the tail. */
+/** Order B: a p/m/n triple for the simple (render type 0) triangles only;
+ *  the complex columns are the form's. */
 static bool
 model_enc_texture_triangles_simple(
     struct model_sections* s,
@@ -672,6 +1089,18 @@ model_enc_texture_triangles_simple(
 
 /* ------------------------------------------------------------------ tails --- */
 
+/** `size` bytes, verbatim, into section `sec`. */
+static void
+model_enc_bytes(
+    struct model_sections* s,
+    int sec,
+    const uint8_t* data,
+    int size)
+{
+    for( int i = 0; data && i < size; i++ )
+        p1(&s->sec[sec], data[i]);
+}
+
 /** The provenance's opaque tail, verbatim. Nothing without one. */
 static void
 model_enc_tail_provenance(
@@ -681,10 +1110,7 @@ model_enc_tail_provenance(
     /* null-sentinel: NULL is "no provenance": nothing was carried */
     if( !prov )
         return;
-    if( !prov->tail || prov->tail_size <= 0 )
-        return;
-    for( int i = 0; i < prov->tail_size; i++ )
-        p1(&s->sec[MODEL_SEC_TAIL], prov->tail[i]);
+    model_enc_bytes(s, MODEL_SEC_TAIL, prov->tail, prov->tail_size);
 }
 
 /** `count` zero bytes: the minimal instance of a trailing structure a decoder
@@ -698,25 +1124,82 @@ model_enc_tail_zeros(
         p1(&s->sec[MODEL_SEC_TAIL], 0);
 }
 
-/** faceZOffsets: gate 1 and a byte per face, or gate 0. */
-static void
-model_enc_tail_face_z_offsets(
+/**
+ * faceZOffsets (ext/mat): gate 1 and a byte per face when the model has
+ * offsets; otherwise the gate the provenance recorded -- 0 without one, any
+ * value other than 1 verbatim (the reference reads it as "no offsets"), 0 for
+ * a recorded 1 whose offsets have since been dropped -- or nothing when the
+ * provenance recorded the section absent (-1). Returns 1 when a gate was
+ * written, 0 when none was, -1 for a recorded gate that is not a byte.
+ */
+static int
+model_enc_face_z(
     struct model_sections* s,
-    const struct RSCache_Model* model)
+    const struct RSCache_Model* model,
+    const struct RSCache_ModelProvenance* prov)
 {
+    struct RSCache_Buffer* out = &s->sec[MODEL_SEC_FACE_Z];
     if( model->face_z_offsets )
     {
-        p1(&s->sec[MODEL_SEC_TAIL], 1);
+        p1(out, 1);
         for( int i = 0; i < model->face_count; i++ )
-            p1(&s->sec[MODEL_SEC_TAIL], (uint8_t)model->face_z_offsets[i]);
+            p1(out, (uint8_t)model->face_z_offsets[i]);
+        return 1;
     }
-    else
-    {
-        p1(&s->sec[MODEL_SEC_TAIL], 0);
-    }
+
+    int gate = prov ? prov->face_z_gate : 0;
+    if( gate == -1 )
+        return 0;
+    if( gate < 0 || gate > 255 )
+        return -1;
+    p1(out, gate == 1 ? 0 : gate);
+    return 1;
+}
+
+/**
+ * What follows faceZOffsets, verbatim. The decoder reads a gate wherever a
+ * byte is left after the section's place, so bytes there need a gate in
+ * front of them: false when none was written (`gate_written`).
+ */
+static bool
+model_enc_tail_post(
+    struct model_sections* s,
+    const uint8_t* data,
+    int size,
+    bool gate_written)
+{
+    if( size > 0 && !gate_written )
+        return false;
+    model_enc_bytes(s, MODEL_SEC_TAIL_POST, data, size);
+    return true;
 }
 
 /* --------------------------------------------------------------- assembly --- */
+
+/**
+ * What a form's encode wrote, the same form's decode reads (M1). Every
+ * refusal is made before the bytes are assembled, so a rejection here is an
+ * encoder bug, not a property of the model: it aborts.
+ */
+static void
+model_enc_verify(
+    const struct RSCache_ModelForm* form,
+    const uint8_t* out,
+    uint32_t size)
+{
+#ifndef NDEBUG
+    if( size == 0 )
+        return;
+    struct RSCache_Model* back = form->new_decode(out, (int)size, NULL);
+    /* The form's own decode rejected what its encode wrote. */
+    assert(back);
+    RSCache_ModelFree(back);
+#else
+    (void)form;
+    (void)out;
+    (void)size;
+#endif
+}
 
 /**
  * Concatenate the sections in `order` into `out`, leaving `buffer` after the
