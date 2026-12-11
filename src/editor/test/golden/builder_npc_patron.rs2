@@ -23,9 +23,9 @@ if ($choice_ask = 1) {
     ~objbox(beer, "The patron hands you a beer.");
     @ed_port_roberts_bar_patron_thanks;
 } else if ($choice_ask = 2) {
-    if (%varp_mock_quest_progress < 2) {
+    if (%varp_torirs_mock_quest_progress < 2) {
         ~chatnpc_anim(^chat_neutral, "Clean the tables and I'll see you right.");
-        %varp_mock_quest_progress = 2;
+        %varp_torirs_mock_quest_progress = 2;
         @ed_port_roberts_bar_patron_thanks;
     } else {
         ~chatnpc_anim(^chat_sad, "Not today. Anything else?");

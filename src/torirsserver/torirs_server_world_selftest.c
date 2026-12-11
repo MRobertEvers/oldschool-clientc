@@ -15773,18 +15773,18 @@ ToriRSServer_WorldSelftest(void)
                            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_dropcannon") == 2 &&
                            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_rockthrower") == 3,
                        "varps 1-3 should answer to the cache's names again");
-        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mock_greeting_count") ==
+        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_greeting_count") ==
                                SELFTEST_VARP_GREETING_COUNT &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mock_quest_progress") ==
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_quest_progress") ==
                                SELFTEST_VARP_QUEST_PROGRESS &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_lumbridge_visited") ==
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_lumbridge_visited") ==
                                SELFTEST_VARP_LUMBRIDGE_VISITED,
                        "this server's scratch varps should be %d/%d/%d, got %d/%d/%d",
                        SELFTEST_VARP_GREETING_COUNT, SELFTEST_VARP_QUEST_PROGRESS,
                        SELFTEST_VARP_LUMBRIDGE_VISITED,
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mock_greeting_count"),
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mock_quest_progress"),
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_lumbridge_visited"));
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_greeting_count"),
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_quest_progress"),
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_lumbridge_visited"));
 
         /* iface_gameframe is the pack-resolved *login default*
          * (toplevel_osrs_stretch). Session remounts to toplevel /

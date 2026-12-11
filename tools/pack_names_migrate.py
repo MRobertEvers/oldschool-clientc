@@ -156,8 +156,32 @@ def cache_file_ids(cache: Path, index: int) -> dict[int, list[int]]:
     return out
 
 
+def cache_group_files(cache: Path, index: int, group: int) -> dict[int, bytes]:
+    """file id -> bytes of one group (a multi-file archive split)."""
+    fids = cache_file_ids(cache, index)[group]
+    data = _unpack(_read_group(cache, index, group))
+    if len(fids) == 1:
+        return {fids[0]: data}
+    chunks = data[-1]
+    n = len(fids)
+    p = len(data) - 1 - chunks * n * 4
+    out = [bytearray() for _ in range(n)]
+    q, off = p, 0
+    for _ in range(chunks):
+        acc = 0
+        for i in range(n):
+            acc += struct.unpack(">i", data[q:q + 4])[0]
+            q += 4
+            out[i] += data[off:off + acc]
+            off += acc
+    return {f: bytes(o) for f, o in zip(fids, out)}
+
+
 # Index 2 groups of the dat2 OldSchool revisions.
 CONFIG_GROUP = {"varbit": 14, "varp": 16, "varc": 19}
+# The gameval archives (index 24) that name them.
+GAMEVAL_GROUP = {"varp": 3, "varbit": 4, "varc": 15}
+GAMEVAL_INDEX = 24
 
 # ---------------------------------------------------------------- names
 
@@ -181,6 +205,19 @@ def new_var_name(kind: str, ident: int, base: str, ours: bool) -> str:
             return f"{kind}_{base}"
         return f"{kind}_{TORIRS}_{base}"
     return f"{kind}_{base}"
+
+
+def read_table_notes(path: Path) -> list[tuple[int, str, str]]:
+    """(id, name, trailing note) per `id=name  // note` line."""
+    out = []
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = LINE.match(raw)
+        if m:
+            note = m.group(3).split("//", 1)[1].strip() if "//" in m.group(3) else ""
+            out.append((int(m.group(1)), m.group(2), note))
+    return out
 
 
 def read_table(path: Path) -> list[tuple[int, str]]:
@@ -214,13 +251,28 @@ class VarMap:
     plus every rename line already in `port/renames.compack` (so a second
     run, or an old spelling committed after the first, still resolves)."""
 
-    def __init__(self, tree: Path, cache: Path) -> None:
+    def __init__(self, tree: Path, cache: Path, ours_list: set[str] | None = None) -> None:
         self.tree = tree
         self.map: dict[str, str] = {}
         self.kind: dict[str, str] = {}
         self.why: dict[str, str] = {}
+        # Names at an id the cache holds that the cache's own gameval does
+        # not give: an older revision's Jagex name the upgrade kept, or one
+        # this tree authored on a Jagex id. Nothing in the tree says which;
+        # a `// authored` note on the line, or `--ours`, says ours.
+        self.review: list[tuple[str, int, str, str | None]] = []
+        ours_list = ours_list or set()
         files = cache_file_ids(cache, 2)
         in_cache = {k: set(files.get(g, [])) for k, g in CONFIG_GROUP.items()}
+        gameval: dict[str, dict[int, str]] = {}
+        for k, g in GAMEVAL_GROUP.items():
+            try:
+                gameval[k] = {i: b.split(b"\0")[0].decode("latin-1")
+                              for i, b in cache_group_files(cache, GAMEVAL_INDEX, g).items()}
+            except (KeyError, OSError, SystemExit):
+                gameval[k] = {}
+        authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / f"all.{k}.compack")
+                        if "authored" in note} for k in OLD_PREFIX}
         lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
             if (tree / "ported").is_dir() else []
 
@@ -228,9 +280,14 @@ class VarMap:
             main_blocks = block_names([tree / "configs", tree / "server"], kind)
             base = dict(read_table(tree / "configs" / f"all.{kind}.compack"))
             for ident, name in base.items():
-                self._add(kind, ident, name, ours=(ident not in in_cache[kind]
-                                                   and name in main_blocks),
-                          why="table")
+                m = OLD_VAR.match(name)
+                rest = m.group(3) if m else None
+                ours = (ident not in in_cache[kind] and name in main_blocks) \
+                    or ident in authored[kind] or name in ours_list or (rest in ours_list)
+                if m and ident in in_cache[kind] and rest != f"{kind}_{ident}" \
+                        and gameval[kind] and gameval[kind].get(ident) != rest:
+                    self.review.append((kind, ident, name, gameval[kind].get(ident)))
+                self._add(kind, ident, name, ours=ours, why="table")
             for ident, name in read_table(tree / "pack" / f"{kind}.alloc"):
                 self._add(kind, ident, name, ours=True, why="alloc")
             # A lane's line is ours when any tree declares its record: two
@@ -574,7 +631,11 @@ def step_tables(args, report: list[str]) -> None:
 
 def step_vars(args, report: list[str]) -> None:
     tree = args.content
-    varmap = VarMap(tree, args.cache)
+    ours_list = set()
+    if getattr(args, "ours", None):
+        if args.ours.exists():
+            ours_list = {l.split("//")[0].strip() for l in args.ours.read_text().splitlines()} - {""}
+    varmap = VarMap(tree, args.cache, ours_list)
     repo = Path(subprocess.run(["git", "-C", str(tree), "rev-parse", "--show-toplevel"],
                                capture_output=True, text=True, check=True).stdout.strip())
     files = git_files(repo)
@@ -624,6 +685,12 @@ def step_vars(args, report: list[str]) -> None:
         if old_tool.exists():
             old_tool.unlink()
 
+    if varmap.review:
+        report.append(f"vars: {len(varmap.review)} name(s) at an id the cache holds that its gameval "
+                      "does not give (an older revision's Jagex name, or ours on a Jagex id; "
+                      "list ours with --ours FILE, or mark the line `// authored`):")
+        for kind, ident, name, gv in varmap.review:
+            report.append(f"  {kind} {ident} {name} -> {varmap.map.get(name, name)} (gameval: {gv or 'none'})")
     unk = sorted({t for s in unknown.values() for t in s})
     if unk:
         report.append(f"vars: {len(unk)} id-carrying token(s) no table names, left as spelled "
@@ -904,6 +971,9 @@ def main() -> int:
     ap.add_argument("--report", type=Path)
     ap.add_argument("--report-vars", type=Path, help="write old<TAB>new per var here")
     ap.add_argument("--report-ids", type=Path, help="tables: write ns<TAB>old<TAB>new<TAB>name here")
+    ap.add_argument("--ours", type=Path, default=HERE / "pack_names_ours.txt",
+                    help="vars: a file of var names (old spelling or the name after it) that are ours "
+                         "although the cache holds their id")
     args = ap.parse_args()
     args.content = args.content.resolve()
     if args.code:

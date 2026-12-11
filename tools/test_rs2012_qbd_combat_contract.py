@@ -363,7 +363,7 @@ def check(root: Path) -> list[str]:
             "if (~rs2012_qbd_is_add_type = false)",
             "if (npc_type = rs2012_qbd_giant_worm) $rolled_damage = 65;",
             "$prepared, $xp_damage = ~player_hit_npc_prepare($rolled_damage, true);",
-            "%varp_mock_quest_progress = add(multiply($prepared, 1000), $xp_damage);",
+            "%varp_torirs_mock_quest_progress = add(multiply($prepared, 1000), $xp_damage);",
             "npc_queue(2, $prepared, 0);",
         ):
             require(fragment in body, f"{QBD_SELFTEST}: incomplete live add probe: {fragment!r}")
