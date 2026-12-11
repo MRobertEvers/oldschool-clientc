@@ -64,6 +64,9 @@ struct LC_PackEntry
     char* hashname;
     int hashcode;
     enum LC_PackHashKind hash_kind;
+    /** `file("<path>")`: where the id's files are under its kind's folder,
+     *  when not at its name. NULL: at the name. */
+    char* file;
 };
 
 struct LC_PackPage
@@ -152,6 +155,7 @@ entry_clear(struct LC_PackEntry* entry)
     free(entry->trailing);
     free(entry->preceding);
     free(entry->hashname);
+    free(entry->file);
     memset(entry, 0, sizeof(*entry));
 }
 
@@ -552,6 +556,55 @@ append_quoted_hashname(
 }
 
 /**
+ * Peel a trailing `file("<path>")` off `name`: where the group's files are,
+ * under its kind's folder, when that is not `<name>` itself. It is the last
+ * field on a line, after any hash field. The path is relative and plain: no
+ * quote, backslash, leading `/` or `..` component.
+ *
+ * Returns 0 when the field is malformed; *out_file is NULL when there is none.
+ */
+static int
+peel_file_field(
+    char* name,
+    char** out_file)
+{
+    *out_file = NULL;
+    char* tok = find_unquoted(name, "file(\"");
+    if( !tok )
+        return 1;
+    if( tok == name || (tok[-1] != ' ' && tok[-1] != '\t') )
+        return 0;
+    char* path = tok + 6;
+    char* end_quote = strchr(path, '"');
+    if( !end_quote || end_quote[1] != ')' || end_quote == path )
+        return 0;
+    char* rest = end_quote + 2;
+    while( *rest == ' ' || *rest == '\t' )
+        rest++;
+    if( *rest )
+        return 0;
+    for( char* p = path; p < end_quote; p++ )
+    {
+        if( *p == '\\' )
+            return 0;
+        if( (p == path || p[-1] == '/') && p[0] == '.' && p[1] == '.' &&
+            (p + 2 == end_quote || p[2] == '/') )
+            return 0;
+    }
+    if( path[0] == '/' )
+        return 0;
+    *out_file = malloc((size_t)(end_quote - path) + 1);
+    assert(*out_file);
+    memcpy(*out_file, path, (size_t)(end_quote - path));
+    (*out_file)[end_quote - path] = '\0';
+    char* cut = tok;
+    while( cut > name && (cut[-1] == ' ' || cut[-1] == '\t') )
+        cut--;
+    *cut = '\0';
+    return 1;
+}
+
+/**
  * Peel a trailing `hashname("…")` or `hashcode(N)` off `name`.
  *
  * Returns 0 when the trailing field is malformed (both forms, leftover tokens,
@@ -770,10 +823,13 @@ lc_pack_load(
         }
 
         char* hashname = NULL;
+        char* file = NULL;
         int hashcode = 0;
         enum LC_PackHashKind hash_kind = LC_PACK_HASH_ABSENT;
-        if( !peel_hash_field(name, &hashname, &hashcode, &hash_kind) )
+        if( !peel_file_field(name, &file) ||
+            !peel_hash_field(name, &hashname, &hashcode, &hash_kind) )
         {
+            free(file);
             free(hashname);
             free(raw_note);
             pack->malformed++;
@@ -782,6 +838,7 @@ lc_pack_load(
         n = strlen(name);
         if( n == 0 )
         {
+            free(file);
             free(hashname);
             free(raw_note);
             pack->malformed++;
@@ -790,6 +847,7 @@ lc_pack_load(
 
         if( !lc_pack_set(pack, (int)id, name) )
         {
+            free(file);
             free(hashname);
             free(raw_note);
             ok = 0;
@@ -817,6 +875,8 @@ lc_pack_load(
         }
         free(hashname);
         struct LC_PackEntry* entry = entry_get(pack, (int)id);
+        free(entry->file);
+        entry->file = file;
         free(entry->trailing);
         entry->trailing = raw_note;
 
@@ -907,6 +967,30 @@ hash_clear_entry(struct LC_PackEntry* entry)
     entry->hashname = NULL;
     entry->hashcode = 0;
     entry->hash_kind = LC_PACK_HASH_ABSENT;
+}
+
+const char*
+lc_pack_file(
+    const struct LC_Pack* pack,
+    int id)
+{
+    assert(pack);
+    const struct LC_PackEntry* entry = entry_get(pack, id);
+    return entry ? entry->file : NULL;
+}
+
+int
+lc_pack_set_file(
+    struct LC_Pack* pack,
+    int id,
+    const char* path)
+{
+    assert(pack);
+    assert(id >= 0);
+    struct LC_PackEntry* entry = entry_get(pack, id);
+    assert(entry);
+    assert(entry->name);
+    return sset(&entry->file, path);
 }
 
 const char*
@@ -1085,6 +1169,9 @@ pack_render(
             if( !text_str(out, code) )
                 return 0;
         }
+        if( entry->file && (!text_str(out, " file(\"") || !text_str(out, entry->file) ||
+                            !text_str(out, "\")")) )
+            return 0;
         if( entry->trailing && !text_str(out, entry->trailing) )
             return 0;
         if( !text_str(out, "\n") )
@@ -1138,6 +1225,8 @@ pack_merged_snapshot(
         if( from->trailing && !sset(&to->trailing, from->trailing) )
             return 0;
         if( from->preceding && !sset(&to->preceding, from->preceding) )
+            return 0;
+        if( from->file && !sset(&to->file, from->file) )
             return 0;
         if( from->hash_kind != LC_PACK_HASH_ABSENT )
         {

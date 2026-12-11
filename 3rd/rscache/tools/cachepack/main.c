@@ -35,10 +35,13 @@ usage(void)
         "  cachepack pack   --src DIR --server-only [--lane NAME]... [--no-lane NAME]...\n"
         "                   [--server-out DIR] [--force]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR [--base DIR] [--rev NAME]\n"
-        "                   [--exact]  (re-state every group and table from the revision's\n"
-        "                   statements beside the revconfig: its own cache, byte for byte)\n"
+        "  cachepack pack   --revconfig FILE --output NAME --out DIR --exact [--rev NAME]\n"
+        "                   (no base is read: every group and table is stated from the\n"
+        "                   revision's statements beside the revconfig, its own cache\n"
+        "                   byte for byte)\n"
         "                   (one output of a pack revconfig, through RSCache_PackBuild;\n"
-        "                   [sources] in the revconfig names the content tree and base)\n"
+        "                   [sources] in the revconfig names the content tree; the base\n"
+        "                   cache is --base, never a revconfig key)\n"
         "  cachepack pack   --src DIR --out DIR --incremental [--base DIR] [--rev NAME] [--types a,b]\n"
         "                   [--assets=<kinds> --archive-list FILE]\n"
         "  (either pack)    [--defaults=warn|error] [--defaults-report FILE]\n"
@@ -217,6 +220,30 @@ parse_types(
         save = comma ? comma + 1 : NULL;
     }
     return sel->mask != 0;
+}
+
+/** `rev_name = <name>` from meta.ini, into `out` (left empty when absent). */
+static void
+load_meta_rev_name(
+    const char* srcdir,
+    char* out,
+    size_t out_size)
+{
+    char path[1200];
+    char line[256];
+    char name[128];
+    FILE* in;
+
+    snprintf(path, sizeof(path), "%s/meta.ini", srcdir);
+    in = fopen(path, "rb");
+    if( !in )
+        return;
+    while( fgets(line, sizeof(line), in) )
+    {
+        if( sscanf(line, "rev_name = %127s", name) == 1 )
+            snprintf(out, out_size, "%s", name);
+    }
+    fclose(in);
 }
 
 /** Read the identity `unpack` recorded, so `pack` does not have to be told again. */
@@ -469,6 +496,25 @@ lanes_with_defaults(
 #define cp_mkdir(p) mkdir(p, 0755)
 #endif
 
+/* The stand-in `pack --revconfig --exact` builds on: the dat2, its
+ * indexes, and the directory. A previous run's must go first, because
+ * tool_dat2_create leaves an existing cache alone. */
+static void
+rev_empty_remove(const char* dir)
+{
+    char path[1300];
+
+    assert(dir);
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
+    remove(path);
+    for( int i = 0; i <= 255; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, i);
+        remove(path);
+    }
+    remove(dir);
+}
+
 static int
 pack_revconfig(
     int argc,
@@ -534,6 +580,21 @@ pack_revconfig(
 
     memset(&ctx, 0, sizeof(ctx));
     ctx.warn_limit = 20;
+    /* `--exact` opens no base cache: --base is refused (and a revconfig never
+     * names one).
+     * An empty cache beside the output stands in for it, so the build starts
+     * from nothing and cp_exact_finish states every group and table. */
+    if( exact )
+    {
+        if( base )
+        {
+            fprintf(stderr, "cachepack: pack --revconfig --exact reads no base; drop --base\n");
+            RSCache_PackRevFree(&config);
+            return 1;
+        }
+        snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s.exact-empty", out_dir);
+        rev_empty_remove(ctx.rev_empty_base);
+    }
     ok = cp_rev_open(&ctx, &config, base, rev, &err) &&
          cp_rev_build(&ctx, &config, output, out_dir, &master_crc, &err);
     if( ok )
@@ -556,6 +617,8 @@ pack_revconfig(
             ok = cp_exact_finish(&ctx, out_dir);
     }
     cp_rev_close(&ctx);
+    if( ctx.rev_empty_base[0] )
+        rev_empty_remove(ctx.rev_empty_base);
     RSCache_PackRevFree(&config);
     return ok ? 0 : 1;
 }
@@ -846,6 +909,15 @@ main(int argc, char** argv)
               strcmp(command, "missing") == 0) &&
              load_meta(src_dir, &ctx.profile) )
     {
+        /* The revision's statements are filed under its name (pack/<rev>/). */
+        load_meta_rev_name(src_dir, ctx.rev_name, sizeof(ctx.rev_name));
+        if( !ctx.rev_name[0] )
+        {
+            fprintf(stderr, "cachepack: %s/meta.ini states no rev_name; pass --rev (the "
+                            "revision's statements are filed under its name)\n",
+                    src_dir);
+            return 1;
+        }
         printf("Using the identity meta.ini recorded (game %d, revision %d)\n", ctx.profile.game,
                ctx.profile.revision);
     }

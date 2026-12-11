@@ -1590,6 +1590,55 @@ find_cache(
     return NULL;
 }
 
+static void
+test_file_field(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevIndex* index;
+    const struct RSCache_PackRevGroup* group;
+
+    RSCACHE_TEST_GROUP("file(\"...\"): a group's files, when not at its name");
+    mkdirs("files");
+    put("files/pack_revconfig.ini",
+        "[pack]\nrevision = 1\nepoch = dat2\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "7 = 7_models.pack\n"
+        "[dat2_pack:server]\nmaster_index = 255\n"
+        "7 = 7_models.pack\n");
+    put("files/7_models.pack",
+        "0 = npc_232_head file(\"osrs1/npc/npc_232_head\")\n"
+        "1 = npc_206_head\n"
+        "2 = body file(\"a b/c\")   // spaces in a path\n");
+    result = load("files/pack_revconfig.ini", NULL, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result != RSCACHE_PACKREV_OK )
+    {
+        printf("    %s\n", err.message);
+        RSCache_PackRevFree(&config);
+        return;
+    }
+    index = RSCache_PackRevIndexFind(&config, 7);
+    group = index ? RSCache_PackRevGroupNamed(index, "npc_232_head") : NULL;
+    RSCACHE_CHECK(group && group->id == 0 && group->file &&
+                  strcmp(group->file, "osrs1/npc/npc_232_head") == 0);
+    group = index ? RSCache_PackRevGroupNamed(index, "npc_206_head") : NULL;
+    RSCACHE_CHECK(group && group->id == 1 && group->file == NULL);
+    group = index ? RSCache_PackRevGroupNamed(index, "body") : NULL;
+    RSCACHE_CHECK(group && group->file && strcmp(group->file, "a b/c") == 0);
+    RSCache_PackRevFree(&config);
+
+    put("files/7_models.pack", "0 = x file(\"/abs\")\n");
+    RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "relative path",
+                                "/files/7_models.pack", 1));
+    put("files/7_models.pack", "0 = x file(\"a/../b\")\n");
+    RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "no `..`", "/files/7_models.pack", 1));
+    put("files/7_models.pack", "0 = xfile(\"a\")\n");
+    RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "relative path",
+                                "/files/7_models.pack", 1));
+}
+
 int
 main(
     int argc,
@@ -1605,6 +1654,7 @@ main(
     test_layout();
     test_outputs();
     test_trailing_comments();
+    test_file_field();
     test_namespace_errors();
     test_revconfig_errors();
     test_includes();

@@ -76,7 +76,17 @@ separate fields (`CP_Asset.pack` and `CP_Asset.filler`).
 pack/3_interfaces.pack     12=bankmain
 pack/9_textures.pack       0=texture_0
 pack/7_models.pack         0=npc/royal_dwarf_citizen1_head
+pack/7_models.pack         232=npc_232_head file("osrs1/npc/npc_232_head")
 ```
+
+The name is the group's name. Its files are under the kind's folder at the
+name, unless the line ends in `file("<path>")`: then they are at that path
+under the kind's folder (`models/osrs1/npc/npc_232_head.model`). The path is
+relative, uses `/`, and has no `..`; one place per id, and a line without the
+field keeps the name as the place. Unpack writes the field back where a line
+already carries it, and its files to that path (`lc_pack_file`,
+`cp_asset_file`). A pack revconfig's group lines take the same field
+(rscache_packrevconfig.h).
 
 **2. A member index — the files inside one archive.** A multi-file archive needs
 something to say which member is which, and it sits *beside the archive* in the
@@ -478,33 +488,40 @@ packs TREE (or one output of a pack revconfig, `client` by default, with
 groups identical, differing, missing and extra, compares every reference table
 and prints both master CRCs; it exits non-zero on any difference. cache.osrs1
 (39,783 groups, 16 tables) and cache.osrs243 (121,669 groups, 23 tables) pass
-from a fresh unpack, and cache.osrs1 passes through a pack revconfig written by
-`tools/pack_revconfig_init.py --assets`.
+from a fresh unpack, and both pass through a pack revconfig written by
+`tools/pack_revconfig_init.py --assets` with no base cache present.
 
 What the cache held that no asset says is a fact about **one revision**, so it
 sits beside that revision's pack files, never beside a shared asset
 (docs/PACK_REVCONFIG.md, "One folder per kind of asset"). In an unpacked tree
-that is `pack/`; for a pack revconfig, the revconfig's own folder
-(`pack/<rev>/`). All written by `unpack`, every value stated:
+that is `pack/<rev>/`, `<rev>` being meta.ini's `rev_name`; for a pack
+revconfig, the revconfig's own folder, which in a content tree is the same
+`pack/<rev>/` (beside `pack_revconfig_<rev>.ini`, the revision's `.pack`
+files and its `.hashes`). Config record orders are per revision too, at
+`configs/<rev>/all.<type>.order`. All written by `unpack`, every value stated:
 
 | file | carries |
 |---|---|
 | `<stem>.groups` | each reference table's protocol, version, flags and own compression; per group its compression, version, trailer and (named tables) name hash and file name hashes. `pack` (and `pack --revconfig --exact`) re-states every listed group and table from it at the end (cp_exact.c). |
-| `8_sprites.encoding` | per sprite pack: the palette as this revision stored it, the entries stored as 0, each sprite's flags byte (stored by column, alpha plane stored) and the alpha plane a 232+ pack stores where the client draws another (run-length). Keyed by a CRC of the drawn image: a line is used only while the BMPs are the image it was written for; an edited image is encoded from pack.meta alone, and pack says so. |
+| `8_sprites.encoding` | per sprite pack: the palette as this revision stored it, the entries stored as 0, each sprite's flags byte (stored by column, alpha plane stored) and the alpha plane a 232+ pack stores where the client draws another (run-length). Keyed by a CRC of the drawn image: a line is used only while the BMPs are the image it was written for; an edited image is encoded from its own colours (index 0 transparent, then each colour as it first appears), and pack says so. The palette lives only here: `pack.meta` does not carry one, and is not read for one while the revision states any sprite (a tree unpacked before the palette moved keeps its `p<i>=` lines). |
 | `5_maps.xteas.json` | the map keys: unpack decrypts each keyed loc file with them and pack encrypts it again. A zero key means stored plain. A pack revconfig may name the file instead (`[sources] keys`); a stated file that is missing is an error. Pack copies it beside the cache it wrote. |
 | `12_clientscripts.long.vars` | the varps and varcs the cache's scripts read as long, which the script compiler needs and neither config states. |
-| `configs/all.<type>.order` | (with the records, which are per revision already) for overlay, loc, npc, obj, seq, spotanim: the stored opcode order of each record whose cache bytes are not what pack writes from its text — Jagex's packer wrote each record in its own source order, some with a field stated twice or under an alias code. Grammar in cp_order.h. Pack keeps the order only while the result decodes to what the text says. |
+| `configs/<rev>/all.<type>.order` | for overlay, loc, npc, obj, seq, spotanim: the stored opcode order of each record whose cache bytes are not what pack writes from its text — Jagex's packer wrote each record in its own source order, some with a field stated twice or under an alias code. Grammar in cp_order.h. Pack keeps the order only while the result decodes to what the text says. |
 
 The sprite facts are per revision because they differ between revisions for the
 same image: of the 421 sprite packs cache.osrs1 and cache.osrs243 draw
 identically, 12 are stored differently (243 adds an alpha plane to 880, 943 and
 1027; 871's palette has another colour at an index its pixels use, same drawn
-image). `pack.meta` keeps a palette, the count and the geometry: the image.
+image; sprite 871 is one of them). `pack.meta` keeps the count and the
+geometry: the image.
 
-A pack line's name is a path. `npc/npc_232_head` is under the kind's folder
-(`models/`); a name that starts with `/` is under the content root
-(`/models/osrs1/model_10`, `/elsewhere/sp0`), so a revision can name an asset
-another revision's unpack filed (cp_asset_path).
+`pack --revconfig --exact` (and `exact --revconfig`) read no base cache:
+`[sources] base` may be absent and `--base` is refused. The build starts from an
+empty cache made beside `--out` (removed after), and every group and table is
+stated from the statements above. The config records are written into that
+stand-in as index 2 is built, so the scripts compile against the param types
+and dbtable columns a base would have held. Both caches pass with the base path pointing
+at a directory that does not exist.
 
 Compression is Jagex's, reproduced: gzip is zlib's deflate at level 6, memLevel 8,
 behind the fixed header `1f8b0800000000000000`; bzip2 is libbz2 at block size 1
