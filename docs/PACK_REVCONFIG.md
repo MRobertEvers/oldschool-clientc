@@ -557,20 +557,27 @@ Nothing on disk may hold an id the build assigned.
 
 | Where | Today | After |
 |---|---|---|
-| save `[varps]` | `6402 = 1` | `varp_bankpin_code = 1` |
+| save `[varps]` | `6402 = 1` | `varp_torirs_bankpin_code = 1` |
 | save inventories | `<slot> = <obj_id> <count>` | `<slot> = <obj_name> <count>` |
 | save item vars | `<slot> <key_obj_id> = <value>` | `<slot> <key_obj_name> = <value>` |
 | save `[poh_rooms]`, `[poh_decorations]` | dbrow ids | dbrow names |
 | lane map text (`.jl2`) | `0 2 12: 64459 4 3` | `0 2 12: qbd_cave_wall 4 3` |
 | other content files that place or reference our records | ids | names (found by audit) |
 
-- **A name keeps its kind.** A varp this tree adds is `varp_<name>` and a
-  varbit is `varbit_<name>`: the kind, no id. Jagex's keep the spelling
-  their names have today, kind and id (`varp1672_<name>`,
-  `varb20415_<name>`). So a name says what it is and whose it is, and ours
-  hold no number that an upgrade could make wrong.
+- **A var's name is its kind and its name, with no id.** Every varp is
+  `varp_<name>` and every varbit is `varbit_<name>`: today's
+  `varp1672_<name>` and `varb20415_<name>` lose the number. A var that is
+  not Jagex's has `torirs` after the kind: `varp_torirs_<name>`,
+  `varbit_torirs_<name>`. So a name says what it is and whose it is, and
+  holds no number that an upgrade could make wrong.
+  - On the osrs243 tree dropping the id collides nowhere: the 6,273 Jagex
+    varp names and 19,933 varbit names stay distinct, and none of our
+    1,950 varps shares a spelling with one once it has `torirs`.
+  - A var Jagex has not named keeps its placeholder, which holds the id as
+    its name: `varp6271_varp_6271` becomes `varp_varp_6271` (2,990 varps
+    and 5,989 varbits).
 - **A save always writes the full spelling**, the name exactly as its name
-  table has it (`varp_bankpin_code`, never `bankpin_code`), and a load
+  table has it (`varp_torirs_bankpin_code`, never `bankpin_code`), and a load
   matches only that. A name spelled any other way is a name the content
   does not have: it is looked up in the rename table and otherwise kept, as
   below. There is no matching "with or without the prefix".
@@ -644,8 +651,8 @@ share under `src/`.
 
 - `pack/<type>.alloc`, `pack/<type>.client`, `pack/<type>.server`
 - `tools/ss_allocate.py`, the `content.ini` floors, `tools/alloc_rebase.py`'s
-  id step, and the id in the var names this tree added (`varp6402_x`
-  becomes `varp_x`, `varb20415_x` becomes `varbit_x`)
+  id step, and the id in every var name (`varp1672_x` becomes `varp_x`,
+  `varb20415_x` becomes `varbit_x`, ours `varp_torirs_x`)
 - the server pack's groups 64+, 192 and 193, and its band archives
 - `rscache_serverpack.{h,c}`: the server's layout leaves the library
 - `script.dat` / `script.idx` as the server's format (the LostCity reader
@@ -717,9 +724,13 @@ share under `src/`.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase
-   step are deleted; the var names this tree added lose their id and keep
-   their kind (`varp6402_bankpin_code` becomes `varp_bankpin_code`, a
-   varbit `varbit_<name>`), and the migration writes a rename line for each
+   step are deleted. Every varp and varbit name loses its id: Jagex's
+   become `varp_<name>` and `varbit_<name>`, ours `varp_torirs_<name>`
+   (`varp6402_bankpin_code` becomes `varp_torirs_bankpin_code`). The
+   rename reaches every script and config that spells one, the code that
+   reads an id out of a name (the editor's var parser, sscompile's
+   allocator, the hiscores quest-point name), and the cache-upgrade tool
+   that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
 7. **`server_revconfig`.** The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
