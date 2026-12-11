@@ -260,11 +260,35 @@ TorirsPack_MapSpawnsCollect(
         return TorirsPack_ErrorAdd(errors, config->path, 0, "more than %d lanes",
                                    TORIRS_MAPSPAWNS_LANES_MAX);
 
-    /* The base tree, then each lane: ToriRSServer_ContentLoadSpawnsWithLanes. */
-    snprintf(dir, sizeof(dir), "%s/%s", content, spawns_dir);
+    /* The base tree (and a world's own spawn folder after it: `spawns` may
+     * name several directories), then each lane:
+     * ToriRSServer_ContentLoadSpawnsWithLanes. */
     c.origin = TORIRS_MAPSPAWNS_ORIGIN_SPAWNS;
-    c.strip = dir;
-    ToriRSSpawnText_Walk(dir, on_file, &c);
+    {
+        const char* word = spawns_dir;
+        char dirs[4][1600];
+        int d = 0;
+
+        while( *word )
+        {
+            size_t length = strcspn(word, " ");
+
+            if( length > 0 )
+            {
+                if( d == 4 )
+                    return TorirsPack_ErrorAdd(errors, config->path, 0,
+                                               "[sources] spawns: at most 4 directories");
+                snprintf(dirs[d], sizeof(dirs[d]), "%s/%.*s", content, (int)length, word);
+                c.strip = dirs[d];
+                ToriRSSpawnText_Walk(dirs[d], on_file, &c);
+                d++;
+            }
+            word += length;
+            while( *word == ' ' )
+                word++;
+        }
+        snprintf(dir, sizeof(dir), "%s", d ? dirs[0] : content);
+    }
     c.origin = TORIRS_MAPSPAWNS_ORIGIN_LANE;
     c.strip = content;
     for( int l = 0; l < lane_count; l++ )

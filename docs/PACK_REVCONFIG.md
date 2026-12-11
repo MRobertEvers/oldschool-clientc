@@ -659,6 +659,63 @@ What goes away when this lands: `configs/treeedits.<type>` and
 `[sources] client = pure|tree`, the `<kind>/osrs243/` copies of assets
 the tree had edited, `pure_assets.txt` and `lane_candidates.txt`.
 
+**As built (2026-12-11).** `pack/torirs/` is generated like osrs243's
+(`make -C src pack-revconfig-torirs`, checked by `check-pack-revconfigs`)
+and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
+--server-cache` ships it (`LIVE_LAYOUTS`), and the packaged manifest names
+`revconfig/torirs/client_revconfig_torirs.ini`.
+
+- **The client is what the group lines name.** There is no `[sources]
+  client` key (cachepack and torirspack refuse it). A type's client records
+  are exactly the names its line's client tables hold, each one's body in
+  the config file beside its table: `configs/all.<type>.compack` names the
+  export's records (`configs/all.<type>`), `configs/torirs/<type>.names` the
+  world's (`configs/torirs/*.<type>`). pack/torirs's lines are
+  `9 = npc @ ../../configs/all.npc.compack ../../configs/torirs/npc.names` and
+  `8 = enum @ ../../configs/all.enum.compack except("enum_3504")
+  ../../configs/torirs/enum.names`; pack/osrs243's client lines name Jagex
+  tables only. A name in two tables of a line without except() is a build
+  error naming both files.
+- **The world's tables** are `.names` in rule 3's format (pinned
+  `id=name`), beside the files that state the records; the tree's ledgers
+  no longer hold those names. `configs/torirs/` carries a `.revision`
+  marker, so no walk reads it unless a revconfig names it as a root.
+- A record's client section is in `configs/torirs/`, its server section
+  where it was (`server/scripts/seasonal/configs/halloween2026_cast.npc`,
+  `server/scripts/edited/thistle_*/configs/`), stating server keys only. A
+  world record with no `param` line has no client params.
+- **Assets are the pack lines.** A line of pack/torirs is pack/osrs243's,
+  or carries `file("torirs/<name>")` because `<kind>/torirs/<name>` exists
+  (the login screen, scripts 907, 3645, 3646, 6716). The generator writes
+  the lines from the world folders and refuses a world file no group is
+  named for; `PROVENANCE.md` says where the login screen came from.
+- `[sources] statements = ../osrs243`: a world over a revision's cache
+  reads that revision's statements (sprite encodings, long script vars);
+  `tools/pack_revision_statements.py` writes them and the gameval groups.
+- A clientscript whose cache-made header is the unpack's
+  `[proc,script<id>]` (the name is in its bytes) is called by its pack
+  line's name.
+- `revconfig/torirs/client_revconfig_torirs.ini` is osrs243's but for its
+  header and `[pack] revconfig = pack_revconfig_torirs.ini`;
+  `tools/check_client_revconfig_twins.py` (in `check-client-revconfig`)
+  fails when they differ anywhere else.
+- **Deleted:** `[sources] client`, `[sources] edits`, the treeedits merge
+  rank, `[pure]`, `lane_candidates.txt`, `pure_assets.txt`,
+  `tools/pack_pure_split.py`, `pack/osrs243_tree`, the torirslive lane.
+- **Interim, until the explicit script lists land:** pack/osrs243 still
+  names `configs/torirs` as a server root (`--server-configs`), because the
+  shared server scripts use those records; its server line excepts the
+  names the world replaces, so the cache's table keeps them.
+
+Gates measured on that build: the torirs client against `cache.osrs243`
+differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
+3646, 6716 (the 2740 login screen equals 243's own); the osrs243 pure
+client is `cache.osrs243` byte for byte (3a72b58a); both servers against
+the previous server pack: 207,645 records, 2 differ (enum_3504, enum_5605),
+10 deleted; a real client logs in to the torirs pair
+(`tools/agent/test_game_verbs.py --pair --client-revconfig`), and with the
+osrs243 client revconfig the client refuses that cache before it dials.
+
 What the 209 "tree edit" records and 17 "edited" asset groups turned out
 to be (2026-12-11):
 
@@ -788,10 +845,10 @@ reads a committed pack revconfig and never writes one.
 | layout | built by | its client |
 | --- | --- | --- |
 | `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
-| `pack/osrs243_tree/` | `make -C src torirsserver-servcache-tree`, and what `build_package.py --server-cache` ships | the merged tree, as the live world's client needs, until a lane carries the tree's own |
+| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`pack/torirs/assets.txt`) |
 
 `make -C src pack-revconfig-osrs243` (`--pure --pure-assets
-pack/osrs243/pure_assets.txt`), `pack-revconfig-osrs243_tree` and
+pack/osrs243/pure_assets.txt`), `pack-revconfig-torirs` and
 `pack-revconfig-osrs1` regenerate them (then commit), and
 `check-pack-revconfigs`, part of `check-content-staleness`, fails when a
 committed one is not what the generator writes (`pack_revconfig_init.py

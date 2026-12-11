@@ -277,11 +277,13 @@ def stage_world_content(stage: Path) -> None:
 
 
 # The committed layout a world's pair is built from. osrs243 itself is the
-# pure revision (pack/osrs243: the 243 cache and nothing else); the live world's
-# clients see the records and assets only the tree has, so the package builds
-# the tree-client layout, pack/osrs243_tree (make torirsserver-servcache-tree),
-# until a lane carries them (docs/PACK_REVCONFIG.md, "The pure client").
-LIVE_LAYOUTS = {"osrs243": "osrs243_tree"}
+# pure revision (pack/osrs243: the 243 cache and nothing else); the live world
+# is pack/torirs, that cache with the world's own records (configs/torirs) and
+# files (<kind>/torirs) over it (make torirsserver-servcache-torirs,
+# docs/PACK_REVCONFIG.md "The torirs world"). Its client revconfig is
+# revconfig/torirs's, which names that layout: a stamped world refuses a login
+# naming any other.
+LIVE_LAYOUTS = {"osrs243": "torirs"}
 
 
 def layout_name() -> str:
@@ -572,6 +574,13 @@ def stage_web(stage: Path) -> None:
 PACKAGE_DROPPED_SECTIONS = frozenset({"debug:hotkeys"})
 
 
+def live_revconfig_line(key: str) -> str:
+    """`client_revconfig[_ui]=` for the live layout (revconfig/<layout>/):
+    its [pack] names the layout the package's pair is built from."""
+    suffix = "_ui" if key.endswith("_ui") else ""
+    return f"{key}=../revconfig/{layout_name()}/client_revconfig_{layout_name()}{suffix}.ini\n"
+
+
 def write_manifest(stage: Path, game_port: int, ws_host: str, auth: str) -> None:
     """manifests/manifest_<world>.ini, rewritten for the package's layout:
     the cache beside it, a WebSocket transport on the game port, and the
@@ -612,6 +621,10 @@ def write_manifest(stage: Path, game_port: int, ws_host: str, auth: str) -> None
         key = stripped.split("=", 1)[0].strip() if "=" in stripped else ""
         if section == "cache:boot" and key == "dir":
             line = f"dir=../cache.{WORLD}\n"
+        elif section == "ui:boot" and key in ("client_revconfig", "client_revconfig_ui") \
+                and layout_name() != WORLD:
+            # The live layout's client revconfig: the cache is that layout's.
+            line = live_revconfig_line(key)
         elif section == "net:boot" and key == "transport":
             line = "transport=ws\n"
         elif section == "net:boot" and key == "port":
@@ -664,6 +677,10 @@ def write_replay_manifest(stage: Path) -> None:
         key = stripped.split("=", 1)[0].strip() if "=" in stripped else ""
         if section == "cache:boot" and key == "dir":
             line = f"dir=../cache.{WORLD}\n"
+        elif section == "ui:boot" and key in ("client_revconfig", "client_revconfig_ui") \
+                and layout_name() != WORLD:
+            # The live layout's client revconfig: the cache is that layout's.
+            line = live_revconfig_line(key)
         out_lines.append(line)
     dst = stage / "manifests" / "manifest_replay.ini"
     dst.write_text(f"; manifest_replay.ini = manifest_{WORLD}_replay.ini (session recordings)\n"
@@ -1139,9 +1156,10 @@ def stage_android(stage: Path, jobs: int, sha: str, content_sha: str, date: str,
     # files make the same zip and the phone fetches it only when they change.
     data_files = [(stage / "manifests" / "manifest_latest.ini", "manifests/manifest_latest.ini"),
                   (REPO / "plugin_prefs.mobile.ini", "plugin_prefs.mobile.ini")]
-    for f in sorted((stage / "revconfig" / WORLD).rglob("*")):
-        if f.is_file():
-            data_files.append((f, f.relative_to(stage).as_posix()))
+    for world in sorted({WORLD, layout_name()}):
+        for f in sorted((stage / "revconfig" / world).rglob("*")):
+            if f.is_file():
+                data_files.append((f, f.relative_to(stage).as_posix()))
     tmp = out / "data.zip.part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src, arc in data_files:
@@ -1362,8 +1380,8 @@ def main() -> int:
                          "revconfig/<world> (default osrs243, the current revision)")
     ap.add_argument("--lane", default="",
                     help="ship cache.<world>.<lane> (make torirsserver-cache-<lane>, baked "
-                         "from ported/<lane>/cache) as cache.<world>; torirslive is the "
-                         "live world's")
+                         "from ported/<lane>/cache) as cache.<world>. The live world's "
+                         "own content is not a lane: --server-cache builds pack/torirs")
     ap.add_argument("--server-cache", action="store_true",
                     help="boot the world from a client cache and server cache built as one "
                          "stamped pair by `torirspack build` (TORIRSSERVER_SERVER_CACHE; "
@@ -1503,6 +1521,8 @@ def main() -> int:
     write_manifest(stage, args.game_port, args.ws_host, args.auth)
     write_replay_manifest(stage)
     copy_tree(REPO / "revconfig" / WORLD, stage / "revconfig" / WORLD)
+    if layout_name() != WORLD:
+        copy_tree(REPO / "revconfig" / layout_name(), stage / "revconfig" / layout_name())
     copy_tree(REPO / "script", stage / "script")
     stage_quest_tests(stage)
     stage_scripts(stage, args.game_port, args.web_port, args.ws_host, sha, content_sha, date,
