@@ -1520,6 +1520,12 @@ cp_pack_server_incremental(
     global = hash_u64(global, hash_bytes(ctx->param_types,
                                          (size_t)ctx->param_types_count * sizeof(*ctx->param_types),
                                          0x9e3779b97f4a7c15ull));
+    /* Field by field: the struct has padding. */
+    for( int w = 0; w < ctx->param_types_wide_count; w++ )
+    {
+        global = hash_u64(global, (uint64_t)(uint32_t)ctx->param_types_wide[w].id);
+        global = hash_u64(global, (uint64_t)(unsigned char)ctx->param_types_wide[w].code);
+    }
     for( int i = 0; i < rel_count; i++ )
     {
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,
@@ -2139,6 +2145,12 @@ cp_pack_client_incremental(
     global = hash_u64(global, hash_bytes(ctx->param_types,
                                          (size_t)ctx->param_types_count * sizeof(*ctx->param_types),
                                          0x9e3779b97f4a7c15ull));
+    /* Field by field: the struct has padding. */
+    for( int w = 0; w < ctx->param_types_wide_count; w++ )
+    {
+        global = hash_u64(global, (uint64_t)(uint32_t)ctx->param_types_wide[w].id);
+        global = hash_u64(global, (uint64_t)(unsigned char)ctx->param_types_wide[w].code);
+    }
     for( int i = 0; i < rel_count; i++ )
     {
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,

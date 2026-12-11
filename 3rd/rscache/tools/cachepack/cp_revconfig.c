@@ -253,6 +253,9 @@ cp_rev_close(struct CP_Ctx* ctx)
     free(ctx->param_types);
     ctx->param_types = NULL;
     ctx->param_types_count = 0;
+    free(ctx->param_types_wide);
+    ctx->param_types_wide = NULL;
+    ctx->param_types_wide_count = 0;
     RSCache_EntryKindsFree(ctx->entry_kinds);
     ctx->entry_kinds = NULL;
     cp_ctx_fields_free(ctx);

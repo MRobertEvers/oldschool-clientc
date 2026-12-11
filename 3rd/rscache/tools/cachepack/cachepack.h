@@ -789,6 +789,17 @@ struct CP_Ctx
         char code;
     } *param_types;
     int param_types_count;
+    /**
+     * The same for a param id past the dense table: a server-only param in
+     * the band (0x01000000 + n), which a dense table would have to reach.
+     * Sorted by id; cp_param_type_of searches it.
+     */
+    struct CP_ParamTypeWide
+    {
+        int id;
+        char code;
+    } *param_types_wide;
+    int param_types_wide_count;
 
     /**
      * The tree's `^constants`, as a param value can name one.
