@@ -106,6 +106,7 @@ merge_ported_alloc(
 static int
 merge_lane_compack(
     struct LC_Pack* target,
+    struct LC_Pack* added,
     const struct LC_Pack* allocated,
     const char* path,
     const char* type)
@@ -140,7 +141,16 @@ merge_lane_compack(
             ok = 0;
             continue;
         }
-        lc_pack_set(target, id, name);
+        {
+            /* lc_pack_set fails only on an allocation (id is >= 0 here). */
+            int set_target = lc_pack_set(target, id, name);
+            int set_added = lc_pack_set(added, id, name);
+
+            assert(set_target);
+            assert(set_added);
+            (void)set_target;
+            (void)set_added;
+        }
     }
     lc_pack_free(&layer);
     return ok;
@@ -165,7 +175,8 @@ lane_compack_layer(
     if( !included )
         return 1;
     snprintf(compack, sizeof(compack), "%s/%s/configs/all.%s.compack", root, lane, type);
-    return merge_lane_compack(&names->packs[type_id], &names->alloc[type_id], compack, type);
+    return merge_lane_compack(&names->packs[type_id], &names->lane_client[type_id],
+                              &names->alloc[type_id], compack, type);
 }
 
 int
@@ -586,6 +597,7 @@ cp_names_free(struct CP_Names* names)
         lc_pack_free(&names->packs[i]);
         lc_pack_free(&names->alloc[i]);
         lc_pack_free(&names->lane[i]);
+        lc_pack_free(&names->lane_client[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
         lc_pack_free(&names->asset_packs[i]);

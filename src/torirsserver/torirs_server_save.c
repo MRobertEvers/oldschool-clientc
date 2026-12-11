@@ -73,6 +73,22 @@ save_assert_fits(
     assert(prefix + strlen(name) < bound);
 }
 
+/* What the loads since the last ToriRSServer_SaveLoadStatsReset met that a
+ * loaded player does not show (torirs_server_save.h). */
+static struct ToriRSServerSaveLoadStats g_load_stats;
+
+void
+ToriRSServer_SaveLoadStatsReset(void)
+{
+    memset(&g_load_stats, 0, sizeof(g_load_stats));
+}
+
+struct ToriRSServerSaveLoadStats
+ToriRSServer_SaveLoadStatsGet(void)
+{
+    return g_load_stats;
+}
+
 /* A token that is all digits: a save written before names. */
 static int
 save_token_is_number(const char* token)
@@ -103,7 +119,19 @@ save_id_direct(
     if( strcmp(token, "null") == 0 )
         return TORIRSSERVER_SAVE_ID_NULL;
     if( save_token_is_number(token) )
-        return atoi(token);
+    {
+        /* An id the tables this server booted with do not have is a record
+         * the content lacks, the same as a name it lacks: held, not loaded
+         * as an item or a room nothing can describe. */
+        const char* name;
+
+        id = atoi(token);
+        name = ToriRSServer_ContentSymbolName(kind, id);
+        if( !name || !name[0] )
+            return TORIRSSERVER_SAVE_ID_UNKNOWN;
+        g_load_stats.numeric++;
+        return id;
+    }
     id = ToriRSServer_ContentSymbol(kind, token);
     if( id >= 0 )
         return id;
@@ -133,6 +161,8 @@ ToriRSServer_SaveId(
             break;
         token = renamed;
         id = save_id_direct(kind, token);
+        if( id != TORIRSSERVER_SAVE_ID_UNKNOWN )
+            g_load_stats.renames++;
     }
     return id;
 }
@@ -749,22 +779,40 @@ write_poh(
  * The lines the load could not place, each under `[kept.<section>]`
  * (torirs_server_save_kept.h). Written after every regular section, so the
  * load that reads them back already holds what those sections placed.
+ *
+ * The sections go out in the order of their names, not the order the load
+ * held them in: a load re-holds its held items before its held vars
+ * (save_load_held), so first-held order would move `[kept.inv_var]` behind
+ * `[kept.bank]` on the next write, and a save nobody changed would change.
  */
 static void
 write_kept(
     struct SaveText* file,
     const struct ToriRSServerSaveKept* kept)
 {
-    for( int i = 0; i < kept->count; i++ )
-    {
-        const char* section = kept->lines[i].section;
-        int first = 1;
+    const char* last = NULL;
 
-        /* One header per section, at its first line. */
-        for( int j = 0; j < i && first; j++ )
-            first = strcmp(kept->lines[j].section, section) != 0;
-        if( !first )
-            continue;
+    for( ;; )
+    {
+        const char* section = NULL;
+        int i = 0;
+
+        /* The least section name after the last one written. */
+        for( int j = 0; j < kept->count; j++ )
+        {
+            const char* name = kept->lines[j].section;
+
+            if( last && strcmp(name, last) <= 0 )
+                continue;
+            if( !section || strcmp(name, section) < 0 )
+            {
+                section = name;
+                i = j;
+            }
+        }
+        if( !section )
+            break;
+        last = section;
         save_assert_fits(section, sizeof("kept.") - 1, SAVE_SECTION_MAX);
         save_printf(file,
                     "\n[kept.%s]\n; held: this content could not place these lines. Loaded "
@@ -1315,7 +1363,10 @@ load_item(
     char obj[128];
 
     if( sscanf(value, "%127s %d", obj, &count) != 2 )
+    {
+        g_load_stats.dropped++;
         return;
+    }
     obj_id = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
     if( obj_id == TORIRSSERVER_SAVE_ID_UNKNOWN )
     {
@@ -1396,7 +1447,10 @@ load_item_var(
     int has_owner;
 
     if( sscanf(key, "%d %127s", &slot, obj) != 2 )
+    {
+        g_load_stats.dropped++;
         return;
+    }
     if( !save_item_section(load->section, item_section, sizeof(item_section)) )
         return;
     key_obj = ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, obj);
@@ -2289,7 +2343,10 @@ ToriRSServer_LoadPlayerFrom(
             int n;
 
             if( stat < 0 || stat >= TORIRSSERVER_STAT_COUNT )
+            {
+                g_load_stats.dropped++;
                 break;
+            }
             n = sscanf(value, "%d %d %d", &a, &b, &c);
             if( n == 3 )
             {
@@ -2304,7 +2361,10 @@ ToriRSServer_LoadPlayerFrom(
                 xp = b;
             }
             else
+            {
+                g_load_stats.dropped++;
                 break;
+            }
             /* Clamped on the way in as well as at every grant: the file is
              * hand-editable text, and a total outside the range would put the
              * player somewhere `ToriRSServer_CombatAddXp` can never take them. */
@@ -2373,6 +2433,8 @@ ToriRSServer_LoadPlayerFrom(
 
             if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
                 save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "varp", key);
+            else if( varp >= 0 && ToriRSServer_VarpSlot(varp) < 0 )
+                g_load_stats.dropped++;
             if( ToriRSServer_VarpSlot(varp) >= 0 )
             {
                 int const slot = ToriRSServer_VarpSlot(varp);
@@ -2485,6 +2547,11 @@ ToriRSServer_LoadPlayerFrom(
      * 3rd/ini's bound) and everything after it is lost to this load. The
      * writer asserts every name fits (save_assert_key), so this is a save
      * edited by hand or written by another tool -- said, not passed over. */
+    if( read != TORI_INI_ERR_NONE && g_load_stats.read_error == 0 )
+    {
+        g_load_stats.read_error = read;
+        g_load_stats.read_offset = (unsigned)reader.offset;
+    }
     if( read != TORI_INI_ERR_NONE )
         fprintf(stderr,
                 "torirsserver: %s stopped reading at byte %u (ini error %d): every line "
@@ -2508,6 +2575,8 @@ ToriRSServer_LoadPlayerFrom(
     {
         fprintf(stderr, "torirsserver: %s contains an invalid POH record; using an empty house\n",
                 path);
+        /* The whole [poh], settings and all: a loss the player does not see. */
+        g_load_stats.dropped++;
         ToriRSServer_PohInit(&player->poh);
     }
     /* Only a checkpoint carries [clock] (a logout save never does). */

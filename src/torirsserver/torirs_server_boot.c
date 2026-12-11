@@ -216,14 +216,25 @@ boot_load_pack(
 
 /*
  * TORIRSSERVER_SERVER_CACHE: the same loaders over the server cache
- * (torirs_server_servcache.h), after the stamp check, with the spawns from its
- * mapspawns index (ToriRSServer_ContentLoad). What today's pack path offers
- * and this one cannot yet is said here, once, at boot.
+ * (torirs_server_servcache.h), after the stamp check, the lane check and the
+ * freshness check, with the spawns from its mapspawns index
+ * (ToriRSServer_ContentLoad), merged from the lanes the cache records.
  *
- * The whole read holds `<server cache>/.pack.lock` shared, as today's pack
- * path holds its pack's: `torirspack build` holds it exclusive while it writes
- * the directory, so a boot that meets a build says so and waits for it, and
- * never reads half a cache.
+ * Freshness is today's rule for a pack with a manifest: every input that
+ * changed since the build is named, and the cache runs as built unless
+ * TORIRSSERVER_STALE=refuse. A cache whose manifest does not read is refused:
+ * there is no whole-tree fingerprint to fall back on.
+ *
+ * The whole read holds `<server cache>/.pack.lock` shared and then the client
+ * cache's (torirs_pack_lock.h, the lock order): `torirspack build` swaps a
+ * rebuilt pair into place holding both exclusive, so the boot reads one
+ * build's pair, never a server cache from one build checked against the
+ * client cache of the next. While both are held it also opens the client
+ * cache for the world (ToriRSServer_CacheOpen takes that handle) and lets the
+ * host open what it serves from it (the JS5 store,
+ * ToriRSServer_ServCacheSetClientOpener). The cache it booted from stays
+ * open as the running cache (ToriRSServer_ServCacheSetRunning): the scripts
+ * are read from it and a live reload diffs a rebuilt pair against it.
  */
 static int
 boot_load_server_cache(
@@ -234,7 +245,9 @@ boot_load_server_cache(
     struct ToriRSServerCache* cache;
     struct RSCache_ServerPack pack;
     const char* pack_env = getenv("TORIRSSERVER_PACK_DIR");
+    char client_dir[1100];
     long lock;
+    long client_lock;
     int failed;
 
     fprintf(stderr, "torirsserver: booting from the server cache %s (%s)\n", server_cache_dir,
@@ -244,16 +257,6 @@ boot_load_server_cache(
                 "torirsserver: TORIRSSERVER_PACK_DIR=%s is NOT read: with %s every config "
                 "record comes from the server cache, never from a server pack\n",
                 pack_env, TORIRSSERVER_SERVCACHE_ENV);
-    fprintf(stderr,
-            "torirsserver: not supported yet with %s (each refuses or is skipped, never "
-            "falls back to the server pack or script.dat):\n"
-            "torirsserver:   - freshness against the content tree: the server cache carries no "
-            "input manifest or fingerprint, so a stale cache is NOT detected\n"
-            "torirsserver:   - lanes: this boot loads none; a mapspawns index built with any "
-            "lane is refused, and a `<cache>.serverpack` lane pack is not read\n"
-            "torirsserver:   - live reload of config records, of scripts and of spawns: refused "
-            "(rebuild the cache and restart)\n",
-            TORIRSSERVER_SERVCACHE_ENV);
     if( !cache_dir || !cache_dir[0] )
     {
         fprintf(stderr,
@@ -272,32 +275,53 @@ boot_load_server_cache(
                 "unlocked (a cache written before `torirspack build` took one, or a "
                 "read-only copy)\n",
                 server_cache_dir);
-    if( !ToriRSServer_ServCacheOpen(cache, server_cache_dir) )
+    ToriRSServer_ServCacheResolveClientDir(cache_dir, client_dir, sizeof(client_dir));
+    client_lock = ToriRSServer_PackLockShared(client_dir);
+    failed = !ToriRSServer_ServCacheOpen(cache, server_cache_dir);
+    failed = failed || !ToriRSServer_ServCacheStampCheck(cache, cache_dir, "REFUSING TO BOOT") ||
+             !ToriRSServer_ServCacheLanesCheck(cache, "REFUSING TO BOOT");
+    if( !failed )
     {
-        ToriRSServer_PackUnlock(lock);
-        free(cache);
-        return TORIRSSERVER_BOOT_NO_PACK;
+        int stale = ToriRSServer_ServCacheInputsCheck(cache, content_dir);
+
+        if( stale < 0 || (stale > 0 && ToriRSServer_PackStaleRefuses()) )
+        {
+            if( stale > 0 )
+                fprintf(stderr,
+                        "torirsserver: REFUSING TO BOOT: the server cache at %s is STALE -- %d "
+                        "input(s) changed since it was built (TORIRSSERVER_STALE=refuse)\n",
+                        server_cache_dir, stale);
+            else
+                fprintf(stderr,
+                        "torirsserver: REFUSING TO BOOT: the server cache at %s carries no "
+                        "input manifest this server can read; rebuild it with `torirspack "
+                        "build`\n",
+                        server_cache_dir);
+            failed = 1;
+        }
     }
-    if( !ToriRSServer_ServCacheStampCheck(cache, cache_dir) )
+    failed = failed || !ToriRSServer_ServCacheOpenClient(cache);
+    if( !failed )
     {
-        ToriRSServer_ServCacheClose(cache);
-        ToriRSServer_PackUnlock(lock);
-        free(cache);
-        return TORIRSSERVER_BOOT_NO_PACK;
+        ToriRSServer_ServPackOpenCache(&pack, cache);
+        failed = boot_load_pack(content_dir, &pack);
+        ToriRSServer_ServPackCloseCache(&pack);
     }
-    ToriRSServer_ServPackOpenCache(&pack, cache);
-    failed = boot_load_pack(content_dir, &pack);
-    ToriRSServer_ServPackCloseCache(&pack);
-    ToriRSServer_ServCacheClose(cache);
+    if( !failed && ToriRSServer_ServCacheClientOpener() )
+        ToriRSServer_ServCacheClientOpener()(cache->client_dir);
+    ToriRSServer_PackUnlock(client_lock);
     ToriRSServer_PackUnlock(lock);
-    free(cache);
     if( failed )
     {
-        fprintf(stderr, "torirsserver: the server cache at %s was refused -- rebuild it with "
-                        "`torirspack build`\n",
-                server_cache_dir);
+        if( cache->disk )
+            fprintf(stderr, "torirsserver: the server cache at %s was refused -- rebuild it with "
+                            "`torirspack build`\n",
+                    server_cache_dir);
+        ToriRSServer_ServCacheClose(cache);
+        free(cache);
         return TORIRSSERVER_BOOT_NO_PACK;
     }
+    ToriRSServer_ServCacheSetRunning(cache);
     return 0;
 }
 
@@ -518,6 +542,9 @@ ToriRSServer_BootFree(void)
      * the previous one, so a process that boots once kept them to exit. */
     ToriRSServer_HealthbarInfoFree();
     ToriRSServer_BankFree();
+    /* The cache this process booted from, when it did (its client disk was
+     * handed to the world's cache, which ToriRSServer_CacheClose frees). */
+    ToriRSServer_ServCacheRunningFree();
     ToriRSServer_ShopReset();
     /* The vessel configs are the cache's, freed with it
      * (ToriRSServer_CacheClose). */

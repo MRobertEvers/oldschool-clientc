@@ -605,7 +605,7 @@ ToriRSServer_ScriptsStampText(
         if( !srv->scripts_ok )
             snprintf(out, cap, "%s", "");
         else
-            ToriRSServer_ServCacheStampText(ToriRSServer_ServCacheEnv(), out, cap);
+            ToriRSServer_ServCacheRunningStampText(out, cap);
         return;
     }
     stamp = scripts_stamp_slot(srv, 0);
@@ -648,16 +648,19 @@ provider_held(
     const struct ToriRSServer* srv,
     const struct SSVM_Provider* provider)
 {
-    if( state_on_provider(srv->script_command_state, provider) )
+    /* An empty slot (no command running, nobody parked, a free queue entry)
+     * holds nothing: tested here, where that is known, never passed on. */
+    if( srv->script_command_state && state_on_provider(srv->script_command_state, provider) )
         return 1;
     for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
-        if( state_on_provider(srv->players[i].active_script, provider) )
+        if( srv->players[i].active_script &&
+            state_on_provider(srv->players[i].active_script, provider) )
             return 1;
     for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
-        if( state_on_provider(srv->npcs[i].active_script, provider) )
+        if( srv->npcs[i].active_script && state_on_provider(srv->npcs[i].active_script, provider) )
             return 1;
     for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX; i++ )
-        if( state_on_provider(srv->world_queue[i].state, provider) )
+        if( srv->world_queue[i].state && state_on_provider(srv->world_queue[i].state, provider) )
             return 1;
     for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
     {
@@ -777,6 +780,110 @@ script_same(
     return 1;
 }
 
+/* A free retired slot for the running table, after sweeping what is free
+ * already (so a run of reloads with nobody parked does not walk into the
+ * cap); -1 with `why` when every slot still has parked instances. */
+static int
+scripts_retired_slot(
+    struct ToriRSServer* srv,
+    char* why,
+    size_t why_cap)
+{
+    ToriRSServer_ScriptsRetireSweep(srv);
+    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+        if( !g_scripts_retired[i].provider )
+            return i;
+    if( why )
+        snprintf(why, why_cap,
+                 "%d earlier script tables still have parked instances on them; "
+                 "not loading another",
+                 (int)SCRIPTS_RETIRED_MAX);
+    return -1;
+}
+
+/* A loaded shadow table against the running one: 1 with `*out_changed` when
+ * it may be swapped in, 0 with `why` (the shadow is the caller's either way). */
+static int
+scripts_shadow_check(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    const char* from,
+    int* out_changed,
+    char* why,
+    size_t why_cap)
+{
+    struct SSVM_Provider* old = srv->scripts;
+    int changed = 0;
+
+    *out_changed = 0;
+    if( scripts_pack_newer_than_server(shadow) > 0 )
+    {
+        if( why )
+            snprintf(why, why_cap, "the script pack at %s uses opcodes this server binary lacks; "
+                                   "rebuild the server and restart it", from);
+        return 0;
+    }
+    if( scripts_reserved_queue_violations(shadow) > 0 )
+    {
+        if( why )
+            snprintf(why, why_cap, "the script pack at %s binds npc_del to the retaliation queue "
+                                   "(see the lines above); not swapped in", from);
+        return 0;
+    }
+
+    /* Contract point 2, checked rather than trusted: an id both tables hold
+     * names the same script, or a parked instance's gosub would land in some
+     * other script's body. */
+    for( int id = 0; id < old->count || id < shadow->count; id++ )
+    {
+        const struct SSVM_Script* before = id < old->count ? &old->scripts[id] : NULL;
+        const struct SSVM_Script* after = id < shadow->count ? &shadow->scripts[id] : NULL;
+        int had = before && before->op_count > 0;
+        int has = after && after->op_count > 0;
+
+        if( had && has && !script_strings_same(before->name, after->name) )
+        {
+            if( why )
+                snprintf(why, why_cap,
+                         "script id %d is %s in the running table and %s in %s: the pack was "
+                         "renumbered, which only a restart can take",
+                         id, before->name ? before->name : "?", after->name ? after->name : "?",
+                         from);
+            return 0;
+        }
+        if( had != has || (had && !script_same(before, after)) )
+            changed++;
+    }
+    *out_changed = changed;
+    return 1;
+}
+
+/* `shadow` becomes the running table; the old one is retired into `slot`. */
+static void
+scripts_swap(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int slot,
+    int changed,
+    const char* from)
+{
+    struct SSVM_Provider* old = srv->scripts;
+
+    srv->scripts = shadow;
+    srv->script_env->provider = shadow;
+    g_scripts_retired[slot].srv = srv;
+    g_scripts_retired[slot].provider = old;
+    fprintf(stderr, "torirsserver: script reload: %d script(s) changed, %d loaded from %s\n",
+            changed, shadow->loaded, from);
+    /* Breakpoints are per script id and pc: the new bodies need them re-armed. */
+    ToriRSServer_DebugScriptsChanged(srv);
+    /* The same reports a boot prints, about the table now running. */
+    ToriRSServer_ScriptsReportGaps(srv);
+    ToriRSServer_ScriptsReportScriptIdArgs(srv);
+    /* Free it at once when nothing is parked on it. */
+    ToriRSServer_ScriptsRetireSweep(srv);
+}
+
 int
 ToriRSServer_ScriptsReload(
     struct ToriRSServer* srv,
@@ -786,11 +893,10 @@ ToriRSServer_ScriptsReload(
     size_t why_cap)
 {
     struct SSVM_Provider* shadow;
-    struct SSVM_Provider* old;
     struct SSVM_Error err;
     int loaded;
     int changed = 0;
-    int retired_slot = -1;
+    int retired_slot;
 
     assert(srv);
     assert(dir);
@@ -799,20 +905,21 @@ ToriRSServer_ScriptsReload(
     if( why && why_cap )
         why[0] = '\0';
 
-    /* Booted from the server cache: its scripts are one build's, and nothing
-     * rebuilds part of one. Refused, never read from `dir`'s script.dat. */
+    /* Booted from the server cache: its scripts are one build's, and they are
+     * reloaded with the rest of the rebuilt cache (ToriRSServer_Reload, the
+     * server-cache reload), never from `dir`'s script.dat. */
     if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
     {
         fprintf(stderr,
                 "torirsserver: script reload REFUSED: the scripts came from the server cache %s "
-                "(%s); hot reload of them is not supported yet. Rebuild it with `torirspack "
-                "build` and restart (%s was not read)\n",
+                "(%s); they are reloaded with the whole rebuilt cache by RELOAD, not from a "
+                "script pack (%s was not read)\n",
                 ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
         if( why )
             snprintf(why, why_cap,
-                     "script hot reload is not supported when the server boots from the server "
-                     "cache %s; rebuild it and restart",
-                     ToriRSServer_ServCacheEnv());
+                     "the server booted from the server cache %s: its scripts reload with the "
+                     "rebuilt cache, not from %s",
+                     ToriRSServer_ServCacheEnv(), dir);
         return 0;
     }
 
@@ -828,21 +935,9 @@ ToriRSServer_ScriptsReload(
         return first > 0;
     }
 
-    /* Retire what is free already, so a run of reloads with nobody parked does
-     * not walk into the cap below. */
-    ToriRSServer_ScriptsRetireSweep(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX && retired_slot < 0; i++ )
-        if( !g_scripts_retired[i].provider )
-            retired_slot = i;
+    retired_slot = scripts_retired_slot(srv, why, why_cap);
     if( retired_slot < 0 )
-    {
-        if( why )
-            snprintf(why, why_cap,
-                     "%d earlier script tables still have parked instances on them; "
-                     "not loading another",
-                     (int)SCRIPTS_RETIRED_MAX);
         return 0;
-    }
 
     shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
                                                    sizeof(struct SSVM_Provider));
@@ -861,66 +956,98 @@ ToriRSServer_ScriptsReload(
         scripts_provider_destroy(shadow);
         return 0;
     }
-    if( scripts_pack_newer_than_server(shadow) > 0 )
+    if( !scripts_shadow_check(srv, shadow, dir, &changed, why, why_cap) )
     {
-        if( why )
-            snprintf(why, why_cap, "the script pack at %s uses opcodes this server binary lacks; "
-                                   "rebuild the server and restart it", dir);
         scripts_provider_destroy(shadow);
         return 0;
     }
-    if( scripts_reserved_queue_violations(shadow) > 0 )
-    {
-        if( why )
-            snprintf(why, why_cap, "the script pack at %s binds npc_del to the retaliation queue "
-                                   "(see the lines above); not swapped in", dir);
-        scripts_provider_destroy(shadow);
-        return 0;
-    }
-
-    /* Contract point 2, checked rather than trusted: an id both tables hold
-     * names the same script, or a parked instance's gosub would land in some
-     * other script's body. */
-    old = srv->scripts;
-    for( int id = 0; id < old->count || id < shadow->count; id++ )
-    {
-        const struct SSVM_Script* before = id < old->count ? &old->scripts[id] : NULL;
-        const struct SSVM_Script* after = id < shadow->count ? &shadow->scripts[id] : NULL;
-        int had = before && before->op_count > 0;
-        int has = after && after->op_count > 0;
-
-        if( had && has && !script_strings_same(before->name, after->name) )
-        {
-            if( why )
-                snprintf(why, why_cap,
-                         "script id %d is %s in the running table and %s in %s: the pack was "
-                         "renumbered, which only a restart can take",
-                         id, before->name ? before->name : "?", after->name ? after->name : "?",
-                         dir);
-            scripts_provider_destroy(shadow);
-            return 0;
-        }
-        if( had != has || (had && !script_same(before, after)) )
-            changed++;
-    }
-
-    srv->scripts = shadow;
-    srv->script_env->provider = shadow;
-    g_scripts_retired[retired_slot].srv = srv;
-    g_scripts_retired[retired_slot].provider = old;
+    scripts_swap(srv, shadow, retired_slot, changed, dir);
     scripts_stamp_record(srv, dir);
-    fprintf(stderr, "torirsserver: script reload: %d script(s) changed, %d loaded from %s\n",
-            changed, shadow->loaded, dir);
-    /* Breakpoints are per script id and pc: the new bodies need them re-armed. */
-    ToriRSServer_DebugScriptsChanged(srv);
-    /* The same reports a boot prints, about the table now running. */
-    ToriRSServer_ScriptsReportGaps(srv);
-    ToriRSServer_ScriptsReportScriptIdArgs(srv);
-    /* Free it at once when nothing is parked on it. */
-    ToriRSServer_ScriptsRetireSweep(srv);
     if( out_changed )
         *out_changed = changed;
     return 1;
+}
+
+int
+ToriRSServer_ScriptsReloadPrepare(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap)
+{
+    struct SSVM_Provider* shadow;
+    struct SSVM_Error err;
+    int changed = 0;
+
+    assert(srv);
+    assert(cache);
+    assert(out_shadow);
+    assert(out_changed);
+    assert(why);
+    *out_shadow = NULL;
+    *out_changed = 0;
+    why[0] = '\0';
+    /* No table runs yet: the first ToriRSServer_ScriptsLoad reads the running
+     * cache, which the reload is about to make this one. */
+    if( !srv->scripts_ok )
+        return 1;
+    if( scripts_retired_slot(srv, why, why_cap) < 0 )
+        return 0;
+    shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
+                                                   sizeof(struct SSVM_Provider));
+    assert(shadow);
+    SSVM_ErrorClear(&err);
+    if( !ToriRSServer_ServCacheScriptsLoadFrom(cache, shadow, &err) )
+    {
+        snprintf(why, why_cap, "the scripts of the server cache %s do not load: %s", cache->dir,
+                 err.message);
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    if( !scripts_shadow_check(srv, shadow, cache->dir, &changed, why, why_cap) )
+    {
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    if( changed == 0 )
+    {
+        /* The same scripts: the running table stays, nothing is swapped. */
+        scripts_provider_destroy(shadow);
+        return 1;
+    }
+    *out_shadow = shadow;
+    *out_changed = changed;
+    return 1;
+}
+
+void
+ToriRSServer_ScriptsReloadCommit(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int changed,
+    const char* from)
+{
+    int slot;
+
+    assert(srv);
+    assert(shadow);
+    assert(from);
+    assert(srv->scripts_ok);
+    slot = scripts_retired_slot(srv, NULL, 0);
+    /* Prepare found one free in this tick, and nothing retires a table
+     * between the two. */
+    assert(slot >= 0);
+    scripts_swap(srv, shadow, slot, changed, from);
+}
+
+void
+ToriRSServer_ScriptsReloadDiscard(struct SSVM_Provider* shadow)
+{
+    if( !shadow )
+        return;
+    scripts_provider_destroy(shadow);
 }
 
 /*
@@ -1019,8 +1146,8 @@ ToriRSServer_ScriptsLoad(
      */
     if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
     {
-        /* One table per boot from the server cache (ToriRSServer_ScriptsReload
-         * refuses to swap one in); `dir` is not read. */
+        /* One table, swapped only by the server-cache reload
+         * (ToriRSServer_ScriptsReloadPrepare/Commit); `dir` is not read. */
         return srv->scripts->loaded > 0 ? srv->scripts->loaded : 1;
     }
     if( srv->scripts_ok )
@@ -1050,15 +1177,14 @@ ToriRSServer_ScriptsLoad(
                 "torirsserver: scripts from the server cache %s (%s); the script pack at %s is "
                 "not read\n",
                 ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
-        dir = ToriRSServer_ServCacheEnv();
-        {
-            /* Shared, as the boot holds it over the records: `torirspack
-             * build` holds it exclusive while it writes the directory. */
-            long lock = ToriRSServer_PackLockShared(dir);
-
-            loaded = ToriRSServer_ServCacheScriptsLoad(dir, srv->scripts, &err);
-            ToriRSServer_PackUnlock(lock);
-        }
+        /* From the cache the world booted from (or last reloaded), through
+         * the files it holds open: never the directory again, which a build
+         * may have replaced since, so the scripts are always the records'
+         * build. */
+        assert(ToriRSServer_ServCacheRunning());
+        dir = ToriRSServer_ServCacheRunning()->dir;
+        loaded = ToriRSServer_ServCacheScriptsLoadFrom(ToriRSServer_ServCacheRunning(),
+                                                       srv->scripts, &err);
     }
     else
     {
@@ -1161,13 +1287,9 @@ ToriRSServer_ScriptsLoad(
      */
     if( ToriRSServer_ServCacheEnv() )
     {
-        /* The cache carries no per-unit manifest and no script.dat mtime to
-         * hold the tree to: staleness against the content tree is NOT checked
-         * in this mode (not supported yet). */
-        fprintf(stderr,
-                "torirsserver: script staleness against the content tree is not checked: the "
-                "server cache records no build manifest (not supported yet with %s)\n",
-                TORIRSSERVER_SERVCACHE_ENV);
+        /* The cache carries sscompile's manifest of these scripts' sources
+         * (its `inputs` group), and the boot has already checked it against
+         * the content tree, under the same rule (ToriRSServer_ServCacheInputsCheck). */
         goto checked;
     }
     {

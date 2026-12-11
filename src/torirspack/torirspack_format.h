@@ -42,6 +42,17 @@
 /** Beside the client cache's files. */
 #define TORIRSPACK_STAMP_FILE "pack.stamp"
 
+/** The server-only index's `lanes` group: one file, TorirsPack_LanesEncode's. */
+#define TORIRSPACK_GROUP_LANES "lanes"
+/** The `inputs` group: file 0 is the build's input manifest
+ *  (torirsserver/torirs_pack_inputs.h); file 1, present when the cache packs
+ *  scripts, is sscompile's `pack.manifest` exactly as the build read it. */
+#define TORIRSPACK_GROUP_INPUTS "inputs"
+#define TORIRSPACK_INPUTS_FILE_MANIFEST 0u
+#define TORIRSPACK_INPUTS_FILE_SCRIPTS 1u
+/** sscompile's manifest, beside its blobs (src/serverscript/ssc_build.h). */
+#define TORIRSPACK_SCRIPTS_MANIFEST "pack.manifest"
+
 /* ---- the server section -------------------------------------------------- */
 
 /** An upper bound on TorirsPack_SectionEncode's output for `record`. */
@@ -143,6 +154,85 @@ TorirsPack_IdsDecode(
     uint32_t size,
     uint32_t* out,
     int max);
+
+/* ---- lanes ----------------------------------------------------------------- */
+
+/*
+ * Which lanes a server cache was composed with: the `lanes` group's one file,
+ * text, each line ending `\n`:
+ *
+ *   torirs-server-cache-lanes 1
+ *   records <lane>... | -     [sources] lanes, in its order: the lanes whose
+ *                             `ported/<lane>/configs` the records were
+ *                             gathered from and whose member indexes and
+ *                             ledgers name them
+ *   scripts <lane>... | -     present exactly when the cache packs scripts:
+ *                             the lanes sscompile compiled them with (its
+ *                             pack.manifest's `lanes` line, in its order)
+ *
+ * The spawns' lanes are the mapspawns index's own (torirs_mapspawns.h), so
+ * they are not repeated here. A boot requires the three to agree: the scripts'
+ * as a set (sscompile lists them in its own order), the spawns' in order (it
+ * is the merge order).
+ */
+#define TORIRSPACK_LANES_HEADER "torirs-server-cache-lanes 1"
+#define TORIRSPACK_LANE_LIST_MAX 8
+#define TORIRSPACK_LANE_NAME_MAX 128
+
+struct TorirsPack_LaneList
+{
+    int count;
+    char names[TORIRSPACK_LANE_LIST_MAX][TORIRSPACK_LANE_NAME_MAX];
+};
+
+struct TorirsPack_Lanes
+{
+    struct TorirsPack_LaneList records;
+    /** 1 when the `scripts` line is there (the cache packs scripts). */
+    int has_scripts;
+    struct TorirsPack_LaneList scripts;
+};
+
+/** Whitespace-separated lane names (`-` alone, or nothing, for none) into
+ *  `*out`. 1, or 0 when there are too many or one is too long. */
+int
+TorirsPack_LaneListParse(
+    const char* words,
+    struct TorirsPack_LaneList* out);
+
+/** 1 when `a` and `b` name the same lanes, in any order. */
+int
+TorirsPack_LaneListSameSet(
+    const struct TorirsPack_LaneList* a,
+    const struct TorirsPack_LaneList* b);
+
+/** 1 when `a` and `b` name the same lanes in the same order. */
+int
+TorirsPack_LaneListSame(
+    const struct TorirsPack_LaneList* a,
+    const struct TorirsPack_LaneList* b);
+
+/** "`a`, `b`", or "none": for a message naming a list. */
+void
+TorirsPack_LaneListText(
+    const struct TorirsPack_LaneList* list,
+    char* out,
+    size_t out_size);
+
+/** The `lanes` file for `lanes`. Returns a malloc'd text of `*out_size` bytes. */
+uint8_t*
+TorirsPack_LanesEncode(
+    const struct TorirsPack_Lanes* lanes,
+    uint32_t* out_size);
+
+/** Read a `lanes` file. 1, or 0 with why in `why`. */
+int
+TorirsPack_LanesDecode(
+    const uint8_t* data,
+    uint32_t size,
+    struct TorirsPack_Lanes* out,
+    char* why,
+    size_t why_size);
 
 /* ---- reading a dat2 cache ------------------------------------------------ */
 

@@ -1,0 +1,713 @@
+/*
+ * The server cache's input manifest: see torirs_pack_inputs.h.
+ */
+#include "torirs_pack_inputs.h"
+
+#include "../serverscript/ssc_hash.h"
+#include "torirs_spawn_text.h"
+
+#include "rscache_alloc.h"
+#include "rscache_serverpack.h"
+
+#include <assert.h>
+#include <dirent.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#if defined(_WIN32)
+#include <direct.h>
+#define pack_inputs_getcwd _getcwd
+#else
+#include <unistd.h>
+#define pack_inputs_getcwd getcwd
+#endif
+
+enum
+{
+    PATH_CAP = 2048,
+};
+
+struct Entry
+{
+    char* path;
+    long long size;
+    long long mtime;
+    uint64_t hash;
+};
+
+struct TorirsPackInputs
+{
+    /* As given (for reading) and canonical (for spelling paths against). */
+    char content[PATH_CAP];
+    char content_canon[PATH_CAP];
+    int lane_count;
+    char lanes[TORIRS_PACK_INPUTS_LANES_MAX][128];
+    char spawns[PATH_CAP];
+    char blobs[PATH_CAP];
+    struct Entry* entries;
+    int count;
+    int capacity;
+};
+
+/* ---- paths ------------------------------------------------------------------ */
+
+static int
+path_is_absolute(const char* path)
+{
+    return path[0] == '/' || path[0] == '\\' ||
+           (path[0] && path[1] == ':' && (path[2] == '/' || path[2] == '\\'));
+}
+
+/* `path` made absolute (against the working directory) and lexically
+ * normalised: `/` separators, no `.`, no `..`, no doubled or trailing `/`.
+ * Links are not followed: a lane mirror of symlinks keeps its own paths. */
+static void
+path_canon(
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char joined[PATH_CAP * 2];
+    char* segments[512];
+    int count = 0;
+    size_t at = 0;
+    char* cursor;
+    int drive = 0;
+
+    assert(path);
+    assert(out);
+    if( path_is_absolute(path) )
+        snprintf(joined, sizeof(joined), "%s", path);
+    else
+    {
+        char cwd[PATH_CAP];
+
+        if( !pack_inputs_getcwd(cwd, sizeof(cwd)) )
+            snprintf(cwd, sizeof(cwd), "%s", ".");
+        snprintf(joined, sizeof(joined), "%s/%s", cwd, path);
+    }
+    for( char* c = joined; *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+    cursor = joined;
+    if( cursor[0] && cursor[1] == ':' )
+    {
+        drive = 1;
+        cursor += 2;
+    }
+    /* Split in place on `/` (no strtok: the check calls this from inside a
+     * walk, and its caller's parse must not be disturbed). */
+    while( *cursor )
+    {
+        char* token;
+
+        while( *cursor == '/' )
+            cursor++;
+        if( !*cursor )
+            break;
+        token = cursor;
+        while( *cursor && *cursor != '/' )
+            cursor++;
+        if( *cursor )
+            *cursor++ = '\0';
+        if( strcmp(token, ".") == 0 )
+            continue;
+        if( strcmp(token, "..") == 0 )
+        {
+            if( count > 0 )
+                count--;
+            continue;
+        }
+        assert(count < (int)(sizeof(segments) / sizeof(segments[0])));
+        segments[count++] = token;
+    }
+    out[0] = '\0';
+    if( drive )
+        at += (size_t)snprintf(out, cap, "%c:", joined[0]);
+    if( count == 0 )
+        snprintf(out + at, cap - at, "%s", "/");
+    for( int s = 0; s < count && at < cap; s++ )
+        at += (size_t)snprintf(out + at, cap - at, "/%s", segments[s]);
+}
+
+/* How the manifest spells `path`: relative to the content root when it is
+ * under it, else canonical and absolute. */
+static void
+path_spell(
+    const struct TorirsPackInputs* inputs,
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char canon[PATH_CAP];
+    size_t length = strlen(inputs->content_canon);
+
+    path_canon(path, canon, sizeof(canon));
+    if( strncmp(canon, inputs->content_canon, length) == 0 && canon[length] == '/' )
+        snprintf(out, cap, "%s", canon + length + 1);
+    else
+        snprintf(out, cap, "%s", canon);
+}
+
+/* A manifest path back to one this process can open. */
+static void
+path_open(
+    const char* content_dir,
+    const char* spelled,
+    char* out,
+    size_t cap)
+{
+    if( path_is_absolute(spelled) )
+        snprintf(out, cap, "%s", spelled);
+    else
+        snprintf(out, cap, "%s/%s", content_dir, spelled);
+}
+
+/* ---- one file ------------------------------------------------------------- */
+
+static long long
+mtime_ns(const struct stat* info)
+{
+#if defined(__APPLE__)
+    return (long long)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
+#elif defined(_WIN32)
+    return (long long)info->st_mtime * 1000000000;
+#else
+    return (long long)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
+#endif
+}
+
+/* The hash of the file's bytes. 1, or 0 when it does not read. */
+static int
+file_hash(
+    const char* path,
+    uint64_t* out_hash,
+    long long* out_size)
+{
+    FILE* file = fopen(path, "rb");
+    unsigned char* data;
+    long size;
+
+    if( !file )
+        return 0;
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        return 0;
+    }
+    data = malloc(size > 0 ? (size_t)size : 1);
+    assert(data);
+    if( size > 0 && fread(data, 1, (size_t)size, file) != (size_t)size )
+    {
+        free(data);
+        fclose(file);
+        return 0;
+    }
+    fclose(file);
+    *out_hash = ssc_hash_bytes(data, (size_t)size, SSC_HASH_SEED);
+    *out_size = size;
+    free(data);
+    return 1;
+}
+
+static void
+entry_push(
+    struct TorirsPackInputs* inputs,
+    const char* spelled,
+    long long size,
+    long long mtime,
+    uint64_t hash)
+{
+    struct Entry* entry;
+
+    if( inputs->count == inputs->capacity )
+    {
+        inputs->capacity = inputs->capacity ? inputs->capacity * 2 : 1024;
+        inputs->entries = realloc(inputs->entries, (size_t)inputs->capacity * sizeof(*entry));
+        assert(inputs->entries);
+    }
+    entry = &inputs->entries[inputs->count++];
+    entry->path = strdup(spelled);
+    assert(entry->path);
+    entry->size = size;
+    entry->mtime = mtime;
+    entry->hash = hash;
+}
+
+/* ---- writing ---------------------------------------------------------------- */
+
+struct TorirsPackInputs*
+TorirsPackInputs_New(const char* content_dir)
+{
+    struct TorirsPackInputs* inputs = calloc(1, sizeof(*inputs));
+
+    assert(content_dir);
+    assert(inputs);
+    snprintf(inputs->content, sizeof(inputs->content), "%s", content_dir);
+    path_canon(content_dir, inputs->content_canon, sizeof(inputs->content_canon));
+    return inputs;
+}
+
+void
+TorirsPackInputs_Free(struct TorirsPackInputs* inputs)
+{
+    if( !inputs )
+        return;
+    for( int i = 0; i < inputs->count; i++ )
+        free(inputs->entries[i].path);
+    free(inputs->entries);
+    free(inputs);
+}
+
+void
+TorirsPackInputs_SetLanes(
+    struct TorirsPackInputs* inputs,
+    const char* const* lanes,
+    int lane_count)
+{
+    assert(inputs);
+    assert(lane_count >= 0);
+    assert(lane_count <= TORIRS_PACK_INPUTS_LANES_MAX);
+    if( lane_count > 0 )
+        assert(lanes);
+    inputs->lane_count = lane_count;
+    for( int l = 0; l < lane_count; l++ )
+    {
+        assert(lanes[l]);
+        assert(lanes[l][0]);
+        assert(strlen(lanes[l]) < sizeof(inputs->lanes[l]));
+        snprintf(inputs->lanes[l], sizeof(inputs->lanes[l]), "%s", lanes[l]);
+    }
+}
+
+void
+TorirsPackInputs_SetSpawns(
+    struct TorirsPackInputs* inputs,
+    const char* spawns_dir)
+{
+    assert(inputs);
+    assert(spawns_dir);
+    assert(!path_is_absolute(spawns_dir));
+    snprintf(inputs->spawns, sizeof(inputs->spawns), "%s", spawns_dir);
+}
+
+void
+TorirsPackInputs_SetBlobs(
+    struct TorirsPackInputs* inputs,
+    const char* blobs_dir)
+{
+    assert(inputs);
+    assert(blobs_dir);
+    path_spell(inputs, blobs_dir, inputs->blobs, sizeof(inputs->blobs));
+}
+
+int
+TorirsPackInputs_AddFile(
+    struct TorirsPackInputs* inputs,
+    const char* path)
+{
+    char spelled[PATH_CAP];
+    struct stat info;
+    uint64_t hash = 0;
+    long long size = 0;
+
+    assert(inputs);
+    assert(path);
+    if( stat(path, &info) != 0 || !file_hash(path, &hash, &size) )
+        return 0;
+    path_spell(inputs, path, spelled, sizeof(spelled));
+    entry_push(inputs, spelled, size, mtime_ns(&info), hash);
+    return 1;
+}
+
+/* A path under the content root (`<content>/<rel>`) as the walk named it. */
+struct WalkAdd
+{
+    struct TorirsPackInputs* inputs;
+    int added;
+};
+
+static void
+walk_add_file(
+    void* user,
+    const char* path)
+{
+    struct WalkAdd* walk = user;
+
+    walk->added += TorirsPackInputs_AddFile(walk->inputs, path);
+}
+
+/* The blob directory's files, sorted, each as `<dir>/<name>`. */
+static void
+walk_blobs(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+    char path[PATH_CAP * 2 + 260];
+
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        struct stat info;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( stat(path, &info) != 0 || (info.st_mode & S_IFDIR) )
+            continue;
+        file(user, path);
+    }
+    closedir(handle);
+}
+
+/* The walks both ends make: `file` gets a path it can open. */
+static void
+walk_all(
+    const char* content_dir,
+    const char* const* lanes,
+    int lane_count,
+    const char* spawns,
+    const char* blobs,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    char path[PATH_CAP * 2];
+    char** listed = NULL;
+    int listed_count = RSCache_ServerPackInputs(content_dir, lanes, lane_count, &listed);
+
+    for( int i = 0; i < listed_count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/%s", content_dir, listed[i]);
+        file(user, path);
+        RSCACHE_FREE(listed[i]); /* RSCache_ServerPackInputs' */
+    }
+    RSCACHE_FREE(listed);
+    if( spawns && spawns[0] )
+    {
+        snprintf(path, sizeof(path), "%s/%s", content_dir, spawns);
+        ToriRSSpawnText_Walk(path, file, user);
+    }
+    if( blobs && blobs[0] )
+    {
+        path_open(content_dir, blobs, path, sizeof(path));
+        walk_blobs(path, file, user);
+    }
+}
+
+int
+TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs)
+{
+    const char* lanes[TORIRS_PACK_INPUTS_LANES_MAX];
+    struct WalkAdd walk;
+
+    assert(inputs);
+    for( int l = 0; l < inputs->lane_count; l++ )
+        lanes[l] = inputs->lanes[l];
+    walk.inputs = inputs;
+    walk.added = 0;
+    walk_all(inputs->content, lanes, inputs->lane_count, inputs->spawns, inputs->blobs,
+             walk_add_file, &walk);
+    return walk.added;
+}
+
+static int
+entry_order(
+    const void* a,
+    const void* b)
+{
+    return strcmp(((const struct Entry*)a)->path, ((const struct Entry*)b)->path);
+}
+
+char*
+TorirsPackInputs_Text(
+    struct TorirsPackInputs* inputs,
+    size_t* out_length)
+{
+    size_t capacity = 256 + sizeof(inputs->lanes) + sizeof(inputs->spawns) + sizeof(inputs->blobs);
+    size_t at = 0;
+    char* text;
+    int kept = 0;
+
+    assert(inputs);
+    assert(out_length);
+    if( inputs->count > 1 )
+        qsort(inputs->entries, (size_t)inputs->count, sizeof(*inputs->entries), entry_order);
+    /* One line per path: a file two walks reach (a name table under pack/ that
+     * the layout also lists) was read once. */
+    for( int i = 0; i < inputs->count; i++ )
+    {
+        if( kept > 0 && strcmp(inputs->entries[kept - 1].path, inputs->entries[i].path) == 0 )
+        {
+            free(inputs->entries[i].path);
+            continue;
+        }
+        inputs->entries[kept++] = inputs->entries[i];
+    }
+    inputs->count = kept;
+    for( int i = 0; i < inputs->count; i++ )
+        capacity += strlen(inputs->entries[i].path) + 80;
+    text = malloc(capacity);
+    assert(text);
+    at += (size_t)snprintf(text + at, capacity - at, "%s\nlanes", TORIRS_PACK_INPUTS_HEADER);
+    for( int l = 0; l < inputs->lane_count; l++ )
+        at += (size_t)snprintf(text + at, capacity - at, " %s", inputs->lanes[l]);
+    at += (size_t)snprintf(text + at, capacity - at, "%s\nspawns %s\nblobs %s\n",
+                           inputs->lane_count ? "" : " -",
+                           inputs->spawns[0] ? inputs->spawns : "-",
+                           inputs->blobs[0] ? inputs->blobs : "-");
+    for( int i = 0; i < inputs->count; i++ )
+    {
+        const struct Entry* entry = &inputs->entries[i];
+
+        at += (size_t)snprintf(text + at, capacity - at, "input %lld %lld %016" PRIx64 " %s\n",
+                               entry->size, entry->mtime, entry->hash, entry->path);
+    }
+    assert(at < capacity);
+    *out_length = at;
+    return text;
+}
+
+/* ---- checking ----------------------------------------------------------------- */
+
+struct Check
+{
+    const char* content_dir;
+    char content_canon[PATH_CAP];
+    struct Entry* entries;
+    int count;
+    int32_t* slots;
+    uint32_t slot_mask;
+    TorirsPackInputsReport report;
+    void* user;
+    int differences;
+};
+
+static uint32_t
+path_hash(const char* path)
+{
+    uint32_t h = 2166136261u;
+
+    for( ; *path; path++ )
+        h = (h ^ (uint8_t)*path) * 16777619u;
+    return h;
+}
+
+static int
+check_known(
+    const struct Check* check,
+    const char* spelled)
+{
+    uint32_t slot = path_hash(spelled) & check->slot_mask;
+
+    while( check->slots[slot] >= 0 )
+    {
+        if( strcmp(check->entries[check->slots[slot]].path, spelled) == 0 )
+            return 1;
+        slot = (slot + 1) & check->slot_mask;
+    }
+    return 0;
+}
+
+static void
+check_new(
+    void* user,
+    const char* path)
+{
+    struct Check* check = user;
+    char canon[PATH_CAP];
+    char spelled[PATH_CAP];
+    size_t length = strlen(check->content_canon);
+
+    path_canon(path, canon, sizeof(canon));
+    if( strncmp(canon, check->content_canon, length) == 0 && canon[length] == '/' )
+        snprintf(spelled, sizeof(spelled), "%s", canon + length + 1);
+    else
+        snprintf(spelled, sizeof(spelled), "%s", canon);
+    if( check_known(check, spelled) )
+        return;
+    check->differences++;
+    check->report(check->user, "new", spelled);
+}
+
+static int
+check_fail(
+    char* why,
+    size_t why_size,
+    const char* message,
+    int line)
+{
+    if( why && why_size )
+        snprintf(why, why_size, "line %d: %s", line, message);
+    return -1;
+}
+
+int
+TorirsPackInputs_Check(
+    const char* text,
+    size_t length,
+    const char* content_dir,
+    TorirsPackInputsReport report,
+    void* user,
+    char* why,
+    size_t why_size)
+{
+    struct Check check;
+    char* copy;
+    char* line;
+    char* next;
+    const char* lanes[TORIRS_PACK_INPUTS_LANES_MAX];
+    int lane_count = 0;
+    const char* spawns = NULL;
+    const char* blobs = NULL;
+    int capacity = 0;
+    int line_number = 0;
+    int result = 0;
+    uint32_t slot_count = 1024;
+
+    assert(text);
+    assert(content_dir);
+    assert(report);
+    memset(&check, 0, sizeof(check));
+    check.content_dir = content_dir;
+    check.report = report;
+    check.user = user;
+    path_canon(content_dir, check.content_canon, sizeof(check.content_canon));
+    copy = malloc(length + 1);
+    assert(copy);
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+
+    for( line = copy; line && *line && result == 0; line = next )
+    {
+        next = strchr(line, '\n');
+        if( next )
+            *next++ = '\0';
+        line_number++;
+        if( line_number == 1 )
+        {
+            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) != 0 )
+                result = check_fail(why, why_size, "not `" TORIRS_PACK_INPUTS_HEADER "`",
+                                    line_number);
+            continue;
+        }
+        if( strncmp(line, "lanes ", 6) == 0 )
+        {
+            for( char* word = strtok(line + 6, " "); word; word = strtok(NULL, " ") )
+            {
+                if( strcmp(word, "-") == 0 )
+                    continue;
+                if( lane_count == TORIRS_PACK_INPUTS_LANES_MAX )
+                {
+                    result = check_fail(why, why_size, "too many lanes", line_number);
+                    break;
+                }
+                lanes[lane_count++] = word;
+            }
+            continue;
+        }
+        if( strncmp(line, "spawns ", 7) == 0 )
+        {
+            spawns = strcmp(line + 7, "-") == 0 ? NULL : line + 7;
+            continue;
+        }
+        if( strncmp(line, "blobs ", 6) == 0 )
+        {
+            blobs = strcmp(line + 6, "-") == 0 ? NULL : line + 6;
+            continue;
+        }
+        if( strncmp(line, "input ", 6) == 0 )
+        {
+            struct Entry entry;
+            int at = 0;
+
+            memset(&entry, 0, sizeof(entry));
+            if( sscanf(line + 6, "%lld %lld %" SCNx64 " %n", &entry.size, &entry.mtime,
+                       &entry.hash, &at) != 3 ||
+                at <= 0 || !line[6 + at] )
+            {
+                result = check_fail(why, why_size, "an `input` line that does not read",
+                                    line_number);
+                continue;
+            }
+            entry.path = line + 6 + at;
+            if( check.count == capacity )
+            {
+                capacity = capacity ? capacity * 2 : 4096;
+                check.entries = realloc(check.entries, (size_t)capacity * sizeof(entry));
+                assert(check.entries);
+            }
+            check.entries[check.count++] = entry;
+            continue;
+        }
+        if( line[0] )
+            result = check_fail(why, why_size, "a line that is not lanes, spawns, blobs or input",
+                                line_number);
+    }
+    if( result == 0 && line_number == 0 )
+        result = check_fail(why, why_size, "empty", 1);
+    if( result != 0 )
+    {
+        free(check.entries);
+        free(copy);
+        return result;
+    }
+
+    while( slot_count < (uint32_t)check.count * 2 + 16 )
+        slot_count *= 2;
+    check.slot_mask = slot_count - 1;
+    check.slots = malloc(slot_count * sizeof(*check.slots));
+    assert(check.slots);
+    memset(check.slots, -1, slot_count * sizeof(*check.slots));
+    for( int i = 0; i < check.count; i++ )
+    {
+        uint32_t slot = path_hash(check.entries[i].path) & check.slot_mask;
+
+        while( check.slots[slot] >= 0 )
+            slot = (slot + 1) & check.slot_mask;
+        check.slots[slot] = i;
+    }
+
+    for( int i = 0; i < check.count; i++ )
+    {
+        const struct Entry* entry = &check.entries[i];
+        char path[PATH_CAP * 2];
+        struct stat info;
+        uint64_t hash = 0;
+        long long size = 0;
+
+        path_open(content_dir, entry->path, path, sizeof(path));
+        if( stat(path, &info) != 0 || (info.st_mode & S_IFDIR) )
+        {
+            check.differences++;
+            report(user, "removed", entry->path);
+            continue;
+        }
+        if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
+            continue;
+        /* Touched, not changed: the same bytes the build read. */
+        if( (long long)info.st_size == entry->size && file_hash(path, &hash, &size) &&
+            hash == entry->hash && size == entry->size )
+            continue;
+        check.differences++;
+        report(user, "edited", entry->path);
+    }
+    walk_all(content_dir, lanes, lane_count, spawns, blobs, check_new, &check);
+
+    free(check.slots);
+    free(check.entries);
+    free(copy);
+    return check.differences;
+}

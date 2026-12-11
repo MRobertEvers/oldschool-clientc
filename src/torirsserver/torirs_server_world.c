@@ -37,6 +37,7 @@
 #include "torirs_server_auth.h"
 #include "torirs_server_session.h"
 #include "torirs_server_scene.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_control.h"
 #include "torirs_server_world_internal.h"
 #include "3rd/ini/ini.h"
@@ -139,20 +140,55 @@ ToriRSServer_WorldCacheDir(void)
     return g_cache_dir;
 }
 
+/* Everything the world derives from its client cache handle, once it holds
+ * one: the profile, the map keys beside it, the vessel configs. */
+static void
+cache_attach(
+    struct ToriRSServer* srv,
+    const char* resolved)
+{
+    struct RSCache profile = ToriRSServer_CacheProfile();
+    char keys[1100];
+    int key_count;
+
+    RSCache_Dat2DiskSetProfile(srv->cache, &profile);
+
+    /* The map archives are encrypted at some revisions; the keys sit beside
+     * the cache, in the file the client reads. rscache keeps them globally.
+     * They were reloaded on every square the scene built. */
+    snprintf(keys, sizeof(keys), "%s/xteas.json", resolved);
+    key_count = RSCache_XteaConfigLoadKeys(keys);
+    if( key_count < 0 && getenv("TORIRSSERVER_VERBOSE") )
+        fprintf(stderr, "torirsserver: no %s — an encrypted map square will not decode\n",
+                keys);
+
+    ToriRSServer_VesselConfigsLoad(srv->cache);
+}
+
 int
 ToriRSServer_CacheOpen(
     struct ToriRSServer* srv,
     const char* cache_dir)
 {
-    struct RSCache profile = ToriRSServer_CacheProfile();
+    struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
     char resolved[1024];
-    char keys[1100];
-    int key_count;
 
     assert(srv);
     assert(cache_dir);
     /* One handle per server: a second open would leak the first. */
     assert(!srv->cache);
+
+    /* Booted from a server cache: the client cache the boot checked its stamp
+     * against, opened while it held both locks, is the world's. Opening the
+     * directory again could read the next build's (torirs_server_servcache.h,
+     * "The running cache"). */
+    if( running && running->client_disk )
+    {
+        snprintf(resolved, sizeof(resolved), "%s", running->client_dir);
+        srv->cache = ToriRSServer_ServCacheTakeClient(running);
+        cache_attach(srv, resolved);
+        return 1;
+    }
 
     snprintf(resolved, sizeof(resolved), "%s", cache_dir);
     srv->cache = RSCache_Dat2DiskNewReadOnlyFromDirectory(resolved);
@@ -171,20 +207,22 @@ ToriRSServer_CacheOpen(
                 cache_dir);
         return 0;
     }
-
-    RSCache_Dat2DiskSetProfile(srv->cache, &profile);
-
-    /* The map archives are encrypted at some revisions; the keys sit beside
-     * the cache, in the file the client reads. rscache keeps them globally.
-     * They were reloaded on every square the scene built. */
-    snprintf(keys, sizeof(keys), "%s/xteas.json", resolved);
-    key_count = RSCache_XteaConfigLoadKeys(keys);
-    if( key_count < 0 && getenv("TORIRSSERVER_VERBOSE") )
-        fprintf(stderr, "torirsserver: no %s — an encrypted map square will not decode\n",
-                keys);
-
-    ToriRSServer_VesselConfigsLoad(srv->cache);
+    cache_attach(srv, resolved);
     return 1;
+}
+
+void
+ToriRSServer_CacheAdopt(
+    struct ToriRSServer* srv,
+    struct RSCache_Dat2Disk* disk,
+    const char* resolved)
+{
+    assert(srv);
+    assert(disk);
+    assert(resolved);
+    ToriRSServer_CacheClose(srv);
+    srv->cache = disk;
+    cache_attach(srv, resolved);
 }
 
 void
@@ -23616,10 +23654,6 @@ ToriRSServer_WorldReloadSquares(
     const int* map_z,
     int count)
 {
-    int reloaded;
-    int resident = 0;
-    int owed = 0;
-
     assert(srv);
     if( count <= 0 )
         return 0;
@@ -23629,6 +23663,25 @@ ToriRSServer_WorldReloadSquares(
      * just rewritten it, and the handle opened at boot holds the reference
      * tables (and, for a replaced file, the inode) from before. */
     ToriRSServer_CacheReopen(srv);
+    return ToriRSServer_WorldReloadSquaresHeld(srv, map_x, map_z, count);
+}
+
+int
+ToriRSServer_WorldReloadSquaresHeld(
+    struct ToriRSServer* srv,
+    const int* map_x,
+    const int* map_z,
+    int count)
+{
+    int reloaded;
+    int resident = 0;
+    int owed = 0;
+
+    assert(srv);
+    if( count <= 0 )
+        return 0;
+    assert(map_x);
+    assert(map_z);
     if( !srv->cache )
         return 0;
     reloaded = ToriRSServer_SceneReloadSquares(srv->cache, map_x, map_z, count, &resident);
@@ -23790,6 +23843,58 @@ ground_spawn_remove(
  * and a spawn that is new stands up through world_static_npcs_sync like any
  * other roster entry a window reaches. Ground spawns are cleared or added.
  */
+/* The spawn tables before a reload rebuilds them in place: the npc keys and
+ * a copy of the ground rows. */
+struct SpawnReloadOld
+{
+    struct SpawnKey* keys;
+    int npc_count;
+    struct ToriRSServerMapObjSpawn* objs;
+    int obj_count;
+};
+
+static void
+spawn_reload_capture(struct SpawnReloadOld* old)
+{
+    const struct ToriRSServerMapNpcSpawn* npcs;
+    const struct ToriRSServerMapObjSpawn* objs;
+
+    memset(old, 0, sizeof(*old));
+    npcs = ToriRSServer_ContentNpcSpawns(&old->npc_count);
+    objs = ToriRSServer_ContentObjSpawns(&old->obj_count);
+    if( old->npc_count > 0 )
+    {
+        old->keys =
+            ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)old->npc_count * sizeof(*old->keys));
+        assert(old->keys);
+        for( int i = 0; i < old->npc_count; i++ )
+        {
+            old->keys[i].id = npcs[i].npc_id;
+            old->keys[i].x = npcs[i].x;
+            old->keys[i].z = npcs[i].z;
+            old->keys[i].level = npcs[i].level;
+            old->keys[i].index = i;
+        }
+    }
+    if( old->obj_count > 0 )
+    {
+        old->objs =
+            ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)old->obj_count * sizeof(*old->objs));
+        assert(old->objs);
+        memcpy(old->objs, objs, (size_t)old->obj_count * sizeof(*old->objs));
+    }
+}
+
+static void
+spawn_reload_old_free(struct SpawnReloadOld* old)
+{
+    ToriMem_Free(ToriMem_ServerWorld(), old->keys);
+    ToriMem_Free(ToriMem_ServerWorld(), old->objs);
+    memset(old, 0, sizeof(*old));
+}
+
+static int spawn_reload_apply(struct ToriRSServer* srv, struct SpawnReloadOld* old);
+
 int
 ToriRSServer_WorldReloadSpawns(
     struct ToriRSServer* srv,
@@ -23798,12 +23903,46 @@ ToriRSServer_WorldReloadSpawns(
     int file_count,
     struct ToriRSServerReloadResult* result)
 {
-    int old_npc_count = 0;
-    int old_obj_count = 0;
-    const struct ToriRSServerMapNpcSpawn* old_npcs = ToriRSServer_ContentNpcSpawns(&old_npc_count);
-    const struct ToriRSServerMapObjSpawn* old_objs_live = ToriRSServer_ContentObjSpawns(&old_obj_count);
-    struct ToriRSServerMapObjSpawn* old_objs = NULL;
-    struct SpawnKey* old_keys = NULL;
+    struct SpawnReloadOld old;
+
+    assert(srv);
+    if( file_count <= 0 )
+        return 0;
+    /* The old tables, copied: the reload rebuilds the arrays in place. */
+    spawn_reload_capture(&old);
+    if( !ToriRSServer_ContentReloadSpawnFiles(scripts_dir, files, file_count, result) )
+    {
+        spawn_reload_old_free(&old);
+        return 0;
+    }
+    return spawn_reload_apply(srv, &old);
+}
+
+int
+ToriRSServer_WorldReloadSpawnsStaged(
+    struct ToriRSServer* srv,
+    struct ToriRSServerSpawnsStaged* staged)
+{
+    struct SpawnReloadOld old;
+
+    assert(srv);
+    assert(staged);
+    spawn_reload_capture(&old);
+    ToriRSServer_ContentSpawnsInstall(staged);
+    return spawn_reload_apply(srv, &old);
+}
+
+/* The new tables against `old` (freed here): npcs paired, retired, stood up;
+ * ground objs cleared or added. The count of rows that went or came. */
+static int
+spawn_reload_apply(
+    struct ToriRSServer* srv,
+    struct SpawnReloadOld* old)
+{
+    int old_npc_count = old->npc_count;
+    int old_obj_count = old->obj_count;
+    struct ToriRSServerMapObjSpawn* old_objs = old->objs;
+    struct SpawnKey* old_keys = old->keys;
     struct SpawnKey* new_keys = NULL;
     int* old_to_new = NULL;
     uint8_t* new_matched = NULL;
@@ -23816,37 +23955,6 @@ ToriRSServer_WorldReloadSpawns(
     int removed_npcs = 0;
     int added_npcs = 0;
 
-    assert(srv);
-    if( file_count <= 0 )
-        return 0;
-
-    /* The old tables, copied: the reload rebuilds the arrays in place. */
-    if( old_npc_count > 0 )
-    {
-        old_keys = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)old_npc_count * sizeof(*old_keys));
-        assert(old_keys);
-        for( int i = 0; i < old_npc_count; i++ )
-        {
-            old_keys[i].id = old_npcs[i].npc_id;
-            old_keys[i].x = old_npcs[i].x;
-            old_keys[i].z = old_npcs[i].z;
-            old_keys[i].level = old_npcs[i].level;
-            old_keys[i].index = i;
-        }
-    }
-    if( old_obj_count > 0 )
-    {
-        old_objs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)old_obj_count * sizeof(*old_objs));
-        assert(old_objs);
-        memcpy(old_objs, old_objs_live, (size_t)old_obj_count * sizeof(*old_objs));
-    }
-
-    if( !ToriRSServer_ContentReloadSpawnFiles(scripts_dir, files, file_count, result) )
-    {
-        ToriMem_Free(ToriMem_ServerWorld(), old_keys);
-        ToriMem_Free(ToriMem_ServerWorld(), old_objs);
-        return 0;
-    }
     new_npcs = ToriRSServer_ContentNpcSpawns(&new_npc_count);
     new_objs = ToriRSServer_ContentObjSpawns(&new_obj_count);
 

@@ -22,8 +22,20 @@
  *     header and script.dbg);
  *   - every npc and obj spawn (the `mapspawns` index, its groups `spawns` and
  *     `spawn_squares`, torirs_mapspawns.h; ToriRSServer_ContentLoadSpawnsFromCache).
- *     A cache with no such index, one that does not decode, or one built with
- *     lanes is a refusal to boot.
+ *     A cache with no such index, or one that does not decode, is a refusal
+ *     to boot.
+ *
+ * Lanes: the `lanes` group says which lanes the records were composed with
+ * (`[sources] lanes`) and which the scripts were compiled with; the mapspawns
+ * index says which its rows were merged from. The boot loads exactly those
+ * lanes and refuses a cache whose three lists disagree
+ * (ToriRSServer_ServCacheLanesCheck, ToriRSServer_ContentLoadSpawnsFromCache).
+ *
+ * Freshness: the `inputs` group lists every file the build read, with its
+ * size and hash, and sscompile's manifest of the script sources. The boot
+ * checks both against the content tree and names what changed, as today's
+ * pack path does (ToriRSServer_ServCacheInputsCheck): a warning, a refusal
+ * under TORIRSSERVER_STALE=refuse.
  *
  * In that mode the server reads neither the server pack, nor script.dat /
  * script.idx, nor any `.spawn` file, and it refuses to boot unless the client
@@ -31,10 +43,20 @@
  * wrote: its pack.stamp must say this cache's stamp, and its reference tables
  * must really make that master index (ToriRSServer_ServCacheStampCheck).
  *
- * The server holds `<dir>/.pack.lock` shared (torirs_pack_lock.h) while it
- * reads the cache at boot and while it loads the scripts; `torirspack build`
- * holds it exclusive while it writes the directory, so each waits for the
- * other (and says so). The functions below take no lock themselves.
+ * Locks (torirs_pack_lock.h): the boot holds `<dir>/.pack.lock` shared and
+ * then the client cache's shared while it reads the pair; `torirspack build`
+ * builds into staging directories and holds both targets' locks exclusive
+ * (in the same order) only while it swaps them into place. So a boot or a
+ * reload reads either the whole old pair or the whole new one. The functions
+ * below take no lock themselves.
+ *
+ * The running cache: the boot keeps the handle it booted from
+ * (ToriRSServer_ServCacheSetRunning) with its reference tables and open
+ * files, and the client cache disk it checked the stamp against. The scripts
+ * are read from that handle (never from the directory again, which a build
+ * may have replaced since), the world's client cache handle is that disk
+ * (ToriRSServer_CacheOpen), and a live reload diffs the rebuilt pair against
+ * them (ToriRSServer_ServCacheReload, torirs_server_servcache_reload.c).
  *
  * The content tree is still read for what the cache does not hold: the
  * symbol tables other than `category` and `stat`, constants, multiway areas.
@@ -72,16 +94,31 @@ struct ToriRSServerCache
     struct TorirsPack_GroupFiles fields;
     /** `client_ids`: file id = config kind, a TorirsPack_IdsEncode list. */
     struct TorirsPack_GroupFiles client_ids;
+    /** `lanes`: what the records (and the scripts) were composed with. */
+    struct TorirsPack_Lanes lanes;
+    /** 1 when the cache packs scripts (it has a `scripts` group). */
+    int has_scripts;
+    /** `inputs`: file 0 the build's input manifest (torirs_pack_inputs.h),
+     *  file 1 sscompile's pack.manifest when the cache packs scripts. Read by
+     *  ToriRSServer_ServCacheInputsCheck (torirs_server_packcheck.h). */
+    struct TorirsPack_GroupFiles inputs;
     /** Index 2's groups, read on first use and kept until close: the loaders
      *  ask for some kinds more than once in one boot. */
     struct TorirsPack_GroupFiles kinds[TORIRSSERVER_SERVCACHE_KINDS];
     /** 0 not read yet, 1 read, 2 the cache has no group for the kind. */
     uint8_t kind_state[TORIRSSERVER_SERVCACHE_KINDS];
+    /** The client cache directory the stamp check resolved (the `../`
+     *  fallback applied); "" before ToriRSServer_ServCacheStampCheck. */
+    char client_dir[1100];
+    /** The client cache, opened while both locks were held, when the boot or
+     *  a reload asked for it (ToriRSServer_ServCacheOpenClient); owned until
+     *  taken (ToriRSServer_ServCacheTakeClient), closed with the cache. */
+    struct RSCache_Dat2Disk* client_disk;
 };
 
 /**
- * Open the server cache at `dir`: its `stamp`, `fields` and `client_ids`
- * groups must read. 1, or 0 after saying which part is missing.
+ * Open the server cache at `dir`: its `stamp`, `fields`, `client_ids`, `lanes`
+ * and `inputs` groups must read. 1, or 0 after saying which part is missing.
  */
 int
 ToriRSServer_ServCacheOpen(
@@ -91,6 +128,62 @@ ToriRSServer_ServCacheOpen(
 /** Accepts a cache that never opened. */
 void
 ToriRSServer_ServCacheClose(struct ToriRSServerCache* cache);
+
+/** Free the record groups ToriRSServer_ServCacheKind read (they are read
+ *  again on the next ask): the running cache keeps its disk, not its bytes. */
+void
+ToriRSServer_ServCacheDropRecords(struct ToriRSServerCache* cache);
+
+/**
+ * The cache this process booted from (or last reloaded), NULL before a boot
+ * from a server cache. It owns its disk (open files: a build that replaces
+ * the directory does not change what it reads) and its stamp.
+ */
+struct ToriRSServerCache*
+ToriRSServer_ServCacheRunning(void);
+
+/** Make `cache` (heap, ToriRSServer_ServCacheOpen'd) the running cache; the
+ *  previous one is closed and freed. Its records are dropped. */
+void
+ToriRSServer_ServCacheSetRunning(struct ToriRSServerCache* cache);
+
+/** Close and free the running cache (process teardown). */
+void
+ToriRSServer_ServCacheRunningFree(void);
+
+/**
+ * The client cache directory as the world opens it: `dir`, or `../<dir>` when
+ * only that holds a dat2 cache (a server run from src/). Into `out`.
+ */
+void
+ToriRSServer_ServCacheResolveClientDir(
+    const char* dir,
+    char* out,
+    size_t cap);
+
+/** Open `cache->client_dir` (set by ToriRSServer_ServCacheStampCheck) into
+ *  `cache->client_disk`. Call with the client cache's lock held, after the
+ *  stamp check passed. 1, or 0 after a report. */
+int
+ToriRSServer_ServCacheOpenClient(struct ToriRSServerCache* cache);
+
+/** The client disk, now the caller's (NULL when none was opened or it was
+ *  taken already). */
+struct RSCache_Dat2Disk*
+ToriRSServer_ServCacheTakeClient(struct ToriRSServerCache* cache);
+
+/**
+ * Called by the boot while it holds both caches' locks, after the stamp check
+ * passed: whatever the host serves from the client cache (the JS5 store) is
+ * opened here, so it is the pair's. NULL (the default) opens nothing.
+ */
+typedef void (*ToriRSServerServCacheClientFn)(const char* client_dir);
+
+void
+ToriRSServer_ServCacheSetClientOpener(ToriRSServerServCacheClientFn opener);
+
+ToriRSServerServCacheClientFn
+ToriRSServer_ServCacheClientOpener(void);
 
 /**
  * The records of config kind `kind`: index 2's group `kind`, every file,
@@ -141,23 +234,38 @@ ToriRSServer_ServCacheNames(
     void* context);
 
 /**
- * The boot's agreement check: the client cache at `client_dir` (the one the
- * server serves over JS5; `../<client_dir>` when that is where it is, as the
- * world opens it) must (a) hold a pack.stamp whose layout hash, master-index
- * CRC and tag are this cache's, and (b) really have that master index: the
- * CRC RSCache_MasterIndexBuild makes from its reference tables. 1, or 0 after
- * a refusal naming both values. There is no switch that skips it.
+ * The agreement check: the client cache at `client_dir` (the one the server
+ * serves over JS5; `../<client_dir>` when that is where it is, as the world
+ * opens it) must (a) hold a pack.stamp whose layout hash, master-index CRC
+ * and tag are this cache's, and (b) really have that master index: the CRC
+ * RSCache_MasterIndexBuild makes from its reference tables. 1, or 0 after a
+ * refusal naming both values, led by `refusal` ("REFUSING TO BOOT", "RELOAD
+ * REFUSED"). Records the resolved directory in `cache->client_dir`. There is
+ * no switch that skips it.
  */
 int
 ToriRSServer_ServCacheStampCheck(
-    const struct ToriRSServerCache* cache,
-    const char* client_dir);
+    struct ToriRSServerCache* cache,
+    const char* client_dir,
+    const char* refusal);
 
-/** The stamp as one line, `<layout hash>:<master crc>`; "" when the cache at
- *  `dir` has none. For the control channel's status. */
+/**
+ * The boot's lane check: the lanes the scripts were compiled with (when the
+ * cache packs scripts) must be the records' lanes, as a set, and a cache that
+ * packs scripts must say which. 1, or 0 after a refusal naming both lists.
+ * The spawns' lanes are held to the records' by
+ * ToriRSServer_ContentLoadSpawnsFromCache, in order.
+ */
+int
+ToriRSServer_ServCacheLanesCheck(
+    const struct ToriRSServerCache* cache,
+    const char* refusal);
+
+/** The running cache's stamp as one line, `<layout hash>:<master crc>`; ""
+ *  before a boot from a server cache. For the control channel's status: what
+ *  the world holds, not what the directory holds now. */
 void
-ToriRSServer_ServCacheStampText(
-    const char* dir,
+ToriRSServer_ServCacheRunningStampText(
     char* out,
     size_t cap);
 
@@ -172,6 +280,15 @@ ToriRSServer_ServCacheStampText(
 int
 ToriRSServer_ServCacheScriptsLoad(
     const char* dir,
+    struct SSVM_Provider* provider,
+    struct SSVM_Error* err);
+
+/** The same, from an open cache's disk (the running cache, or a rebuilt one a
+ *  reload is checking): the files it holds open, whatever the directory holds
+ *  now. */
+int
+ToriRSServer_ServCacheScriptsLoadFrom(
+    const struct ToriRSServerCache* cache,
     struct SSVM_Provider* provider,
     struct SSVM_Error* err);
 

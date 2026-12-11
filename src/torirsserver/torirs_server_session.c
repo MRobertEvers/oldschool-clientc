@@ -355,6 +355,34 @@ ToriRSServer_SessionJs5Release(void)
     g_js5_tried = 0;
 }
 
+void
+ToriRSServer_SessionJs5OpenPinned(const char* client_dir)
+{
+    char const* dir = getenv("TORIRSSERVER_JS5_CACHE");
+
+    assert(client_dir);
+    if( !dir || !dir[0] )
+        dir = client_dir;
+    else
+        fprintf(stderr,
+                "torirsserver: JS5 serves TORIRSSERVER_JS5_CACHE=%s, not the client cache %s "
+                "the server cache was checked against\n",
+                dir, client_dir);
+    Js5ServerCacheFree(g_js5);
+    g_js5 = Js5ServerCacheOpen(dir);
+    g_js5_tried = 1;
+    if( g_js5 )
+        Js5ServerCacheSetPinned(g_js5, true);
+}
+
+int
+ToriRSServer_SessionJs5Reload(void)
+{
+    if( !g_js5 )
+        return 1;
+    return Js5ServerCacheReload(g_js5) > 0;
+}
+
 /**
  * The JS5 handshake: p1 15, p4 revision, p4 seed x4 -> p1 status (no seeds
  * at revision 1).

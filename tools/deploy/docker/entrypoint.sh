@@ -58,6 +58,19 @@ cd "$ROOT" || die "cannot enter $ROOT"
 say "root=$ROOT bin=$BIN uid=$(id -u) game=$GAME_PORT web=$WEB_PORT rev=$REV"
 say "saves=$TORIRSSERVER_SAVES ($(ls -1 "$TORIRSSERVER_SAVES" | wc -l) file(s))"
 
+# ---------------------------------------------------------------- saves
+#
+# The one-shot rewrite of id-form saves by name (torirsd.ini's
+# [before.migrate_saves] in the package; README "Saves from before names"):
+# before either server, so nothing reads or writes a save while it runs. Once
+# $TORIRSSERVER_SAVES/save-format.txt says it is done it stops at once. A save
+# it cannot rewrite is left as it was, which the server still reads; its
+# failure is said here and the world starts all the same.
+if ! "$BIN/torirsserver" --migrate-saves "$TORIRSSERVER_SAVES" --rev "$REV" \
+        > >(tee -a "$LOGS/migrate_saves.log") 2>&1; then
+    say "SAVE MIGRATION FAILED for some saves (left as they were); see $LOGS/migrate_saves.log"
+fi
+
 # ---------------------------------------------------------------- processes
 #
 # Each server's output goes to BOTH its log file under the bind-mounted logs/

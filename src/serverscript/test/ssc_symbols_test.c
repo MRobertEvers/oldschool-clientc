@@ -182,6 +182,128 @@ test_fixture(const char* build_dir)
 }
 
 /* ------------------------------------------------------------------ */
+/* 1a. a pack revconfig's directory is not a symbol source             */
+/* ------------------------------------------------------------------ */
+
+/* What the walk reported to the incremental build: every file, and every
+ * directory, by path. */
+struct Observed
+{
+    char paths[16][640];
+    int is_dir[16];
+    int count;
+};
+
+static void
+observe(void* context, const char* path, int is_dir)
+{
+    struct Observed* observed = (struct Observed*)context;
+
+    if( observed->count < 16 )
+    {
+        snprintf(observed->paths[observed->count], sizeof(observed->paths[0]), "%s", path);
+        observed->is_dir[observed->count] = is_dir;
+        observed->count++;
+    }
+}
+
+/** -1 when `path` was not reported, else whether it was as a directory. */
+static int
+reported(const struct Observed* observed, const char* path)
+{
+    for( int i = 0; i < observed->count; i++ )
+    {
+        if( strcmp(observed->paths[i], path) == 0 )
+            return observed->is_dir[i];
+    }
+    return -1;
+}
+
+/*
+ * tools/pack_revconfig_init.py writes `pack/<name>/` into the tree it
+ * describes: the revconfig, restated `.alloc` ledgers and, for every lane the
+ * revconfig includes, that lane's member-index additions
+ * (`tables/<lane>.<type>.compack`). sscompile's walk of `pack/` recursed into
+ * it, so a compile with no `--lane` resolved a lane's records once any
+ * revconfig naming that lane had been generated, and the same compile gave
+ * different scripts before and after a generation. The walk skips such a
+ * directory (it holds a `pack_revconfig_*.ini`) and still reads any other.
+ */
+static void
+test_revconfig_dir(const char* build_dir)
+{
+    struct SSC_Symbols symbols;
+    struct Observed observed;
+    char root[512], pack[512], revconfig_dir[600], tables[640], plain[600], path[700];
+
+    snprintf(root, sizeof(root), "%s/ssc_symbols_revconfig", build_dir);
+    snprintf(pack, sizeof(pack), "%s/pack", root);
+    snprintf(revconfig_dir, sizeof(revconfig_dir), "%s/osrs243lane", pack);
+    snprintf(tables, sizeof(tables), "%s/tables", revconfig_dir);
+    snprintf(plain, sizeof(plain), "%s/extra", pack);
+    mkdir(root, 0755);
+    mkdir(pack, 0755);
+    mkdir(revconfig_dir, 0755);
+    mkdir(tables, 0755);
+    mkdir(plain, 0755);
+
+    snprintf(path, sizeof(path), "%s/obj.alloc", pack);
+    write_file(path, "60000=tree_obj\n");
+    /* The generator's files: the revconfig, a restated ledger and a lane's
+     * member-index additions, which the tree's own walk must not see. */
+    snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
+    write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n");
+    snprintf(path, sizeof(path), "%s/obj.client.alloc", tables);
+    write_file(path, "60000=tree_obj\n");
+    snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
+    write_file(path, "61000=lane_only_obj\n");
+    snprintf(path, sizeof(path), "%s/npc.alloc", revconfig_dir);
+    write_file(path, "62000=revconfig_npc\n");
+    /* The case that miscompiled: the server's index-2 pack file names config
+     * groups, and its suffix kept it from being taken for an archive-level
+     * index, so `inv` resolved to group 5 in 26 scripts. */
+    snprintf(path, sizeof(path), "%s/2_configs.server.pack", revconfig_dir);
+    write_file(path, "5=revconfig_group\n");
+    /* A subdirectory with no revconfig is the tree's own: still read. */
+    snprintf(path, sizeof(path), "%s/npc.alloc", plain);
+    write_file(path, "63000=nested_npc\n");
+
+    memset(&observed, 0, sizeof(observed));
+    SSC_SymbolsInit(&symbols);
+    symbols.observe_input = observe;
+    symbols.observe_context = &observed;
+    SSC_SymbolsLoadPackDir(&symbols, pack);
+
+    check(SSC_IsPackRevConfigDir(revconfig_dir) == 1, "a dir with pack_revconfig_*.ini is one");
+    check(SSC_IsPackRevConfigDir(plain) == 0, "a dir without one is not");
+    check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "the tree's ledger resolves");
+    check(SSC_SymbolsFind(&symbols, "lane_only_obj", SSC_SYM_UNKNOWN) == NULL,
+          "a revconfig's lane table does not reach the compile");
+    check(SSC_SymbolsFind(&symbols, "revconfig_group", SSC_SYM_UNKNOWN) == NULL,
+          "nor its 2_configs.server.pack");
+    check(SSC_SymbolsFind(&symbols, "revconfig_npc", SSC_SYM_UNKNOWN) == NULL,
+          "nor does any other file of the revconfig's directory");
+    check(resolved(&symbols, "nested_npc", SSC_SYM_NPC) == 63000,
+          "a plain subdirectory of pack/ is still read");
+    check(reported(&observed, revconfig_dir) == 1,
+          "the skipped directory is reported as a directory input");
+    snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
+    check(reported(&observed, path) == -1, "and none of its files is");
+    snprintf(path, sizeof(path), "%s/npc.alloc", plain);
+    check(reported(&observed, path) == 0, "a plain subdirectory's file is a file input");
+    SSC_SymbolsFree(&symbols);
+
+    /* The ini gone, the directory is the tree's again. */
+    snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
+    remove(path);
+    SSC_SymbolsInit(&symbols);
+    SSC_SymbolsLoadPackDir(&symbols, pack);
+    check(resolved(&symbols, "revconfig_npc", SSC_SYM_NPC) == 62000,
+          "without its ini the directory is read like any other");
+    SSC_SymbolsFree(&symbols);
+}
+
+/* ------------------------------------------------------------------ */
 /* 1b. the full-key markers                                            */
 /* ------------------------------------------------------------------ */
 
@@ -417,6 +539,7 @@ main(int argc, char** argv)
         argc > 2 ? argv[2] : "../OSRS-Content/osrs-content";
 
     test_fixture(build_dir);
+    test_revconfig_dir(build_dir);
     test_markers(build_dir);
     test_completeness();
     test_live_tree(content_dir);

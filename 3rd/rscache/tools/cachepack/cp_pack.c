@@ -1261,6 +1261,14 @@ routing_client_member(
         routing->client_by_name++;
         return 1;
     }
+    /* An included lane's member index added it (`CP_Names.lane_client`): the
+     * lane's cache holds it, as the base cache holds the records below. Only
+     * a run that includes a lane has any. */
+    if( lc_pack_find(&ctx->names.lane_client[type_id], rec->debugname) >= 0 )
+    {
+        routing->client_by_name++;
+        return 1;
+    }
     if( in_cache == 1 )
     {
         routing->client_by_substrate++;

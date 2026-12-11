@@ -51,8 +51,10 @@ scripts_blob(
     return 1;
 }
 
-int
-ToriRSServer_ServCacheScriptsLoad(
+/* Every script of the cache on `disk` (named `dir` in reports). */
+static int
+scripts_load(
+    struct RSCache_Dat2Disk* disk,
     const char* dir,
     struct SSVM_Provider* provider,
     struct SSVM_Error* err)
@@ -66,22 +68,15 @@ ToriRSServer_ServCacheScriptsLoad(
     int at_dbg;
     int ok;
 
-    assert(dir);
-    assert(provider);
     memset(provider, 0, sizeof(*provider));
     memset(&blobs, 0, sizeof(blobs));
-    blobs.disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
-    if( !blobs.disk )
-        return SSVM_ErrorSet(err, -1, -1, "the server cache %s is not a dat2 cache", dir);
+    blobs.disk = disk;
     if( !TorirsPack_FindNamedGroup(blobs.disk, TORIRSPACK_GROUP_SCRIPTS, &index, &group) ||
         !TorirsPack_GroupFilesLoad(blobs.disk, index, group, &info) )
-    {
-        RSCache_Dat2DiskFree(blobs.disk);
         return SSVM_ErrorSet(err, -1, -1,
                              "the server cache %s has no `%s` group: it was built from a tree "
                              "with no compiled scripts",
                              dir, TORIRSPACK_GROUP_SCRIPTS);
-    }
     at_info = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_INFO);
     at_index = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_INDEX);
     at_dbg = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_DBG);
@@ -89,7 +84,6 @@ ToriRSServer_ServCacheScriptsLoad(
         info.sizes[at_index] != 4 )
     {
         TorirsPack_GroupFilesFree(&info);
-        RSCache_Dat2DiskFree(blobs.disk);
         return SSVM_ErrorSet(err, -1, -1,
                              "the server cache %s: the `%s` group lacks its header or its index",
                              dir, TORIRSPACK_GROUP_SCRIPTS);
@@ -99,7 +93,6 @@ ToriRSServer_ServCacheScriptsLoad(
     if( !blobs.table )
     {
         TorirsPack_GroupFilesFree(&info);
-        RSCache_Dat2DiskFree(blobs.disk);
         return SSVM_ErrorSet(err, -1, -1, "the server cache %s has no scripts index %d", dir,
                              blobs.index);
     }
@@ -112,6 +105,37 @@ ToriRSServer_ServCacheScriptsLoad(
     if( ok && at_dbg >= 0 )
         SSVM_ProviderLoadLocalNames(provider, (const char*)info.data[at_dbg], info.sizes[at_dbg]);
     TorirsPack_GroupFilesFree(&info);
-    RSCache_Dat2DiskFree(blobs.disk);
     return ok;
+}
+
+int
+ToriRSServer_ServCacheScriptsLoad(
+    const char* dir,
+    struct SSVM_Provider* provider,
+    struct SSVM_Error* err)
+{
+    struct RSCache_Dat2Disk* disk;
+    int ok;
+
+    assert(dir);
+    assert(provider);
+    memset(provider, 0, sizeof(*provider));
+    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    if( !disk )
+        return SSVM_ErrorSet(err, -1, -1, "the server cache %s is not a dat2 cache", dir);
+    ok = scripts_load(disk, dir, provider, err);
+    RSCache_Dat2DiskFree(disk);
+    return ok;
+}
+
+int
+ToriRSServer_ServCacheScriptsLoadFrom(
+    const struct ToriRSServerCache* cache,
+    struct SSVM_Provider* provider,
+    struct SSVM_Error* err)
+{
+    assert(cache);
+    assert(cache->disk);
+    assert(provider);
+    return scripts_load(cache->disk, cache->dir, provider, err);
 }

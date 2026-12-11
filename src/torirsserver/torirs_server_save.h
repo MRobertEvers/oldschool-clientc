@@ -135,6 +135,38 @@ ToriRSServer_SaveName(
     char* buf,
     size_t buf_size);
 
+/**
+ * What the loads since the last reset met that the loaded player cannot show:
+ * a save whose reader stopped early, or a line it dropped, loads
+ * as a whole-looking player without those lines -- and a writer run over that
+ * player would put the loss on disk. The save migration
+ * (torirs_server_savemigrate.h) resets before each file and refuses to
+ * rewrite one with either.
+ */
+struct ToriRSServerSaveLoadStats
+{
+    /** The TORI_INI_ERR_* the reader stopped on (every line after it was
+     *  ignored); 0 when it read the whole file. */
+    int read_error;
+    /** Where it stopped, in bytes. */
+    unsigned read_offset;
+    /** Lines the load neither placed nor held: a key or value it could not
+     *  read (an item line with no count, a stat line with one number), a
+     *  varp this content has no slot for, or a [poh] that does not validate
+     *  (the load gives the player an empty house). */
+    int dropped;
+    /** Tokens a rename table line resolved (ToriRSServer_SaveId). */
+    int renames;
+    /** Tokens written as a number: a save from before names. */
+    int numeric;
+};
+
+void
+ToriRSServer_SaveLoadStatsReset(void);
+
+struct ToriRSServerSaveLoadStats
+ToriRSServer_SaveLoadStatsGet(void);
+
 /** What ToriRSServer_SaveId answers besides an id. */
 enum
 {

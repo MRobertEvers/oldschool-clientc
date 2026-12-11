@@ -212,6 +212,15 @@ ToriRSServer_FriendchatDisable(struct ToriRSServerPlayer* owner);
 /* Save                                                                */
 /* ------------------------------------------------------------------ */
 
+/** The save migration's stand-in for the rejoin a login's content does
+ *  (`~friendchat_login`, which reads ToriRSServer_FriendchatRejoinName): the
+ *  player reads as in the channel its save names, so a rewrite of the save
+ *  writes that channel back. No member list is touched and nothing is sent;
+ *  only for a process with no world running (torirs_server_savemigrate.c),
+ *  which clears it with ToriRSServer_FriendchatReset. */
+void
+ToriRSServer_FriendchatSavedChannelHold(struct ToriRSServerPlayer* player);
+
 /** What `[friendchat]` holds for this player: their channel's settings and
  *  the channel they are in (its owner's display name, "" for none). 0 when
  *  there is nothing to write -- no settings and no channel. */

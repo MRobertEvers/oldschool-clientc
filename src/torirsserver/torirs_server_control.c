@@ -381,6 +381,25 @@ ToriRSServer_ReloadConfigKind(
         fprintf(stderr, "torirsserver: reload: %d npc(s) re-pointed at the new defs\n", repointed);
         return 1;
     }
+    ToriRSServer_ReloadConfigKindLive(config_kind, why, why_size);
+    return 0;
+}
+
+int
+ToriRSServer_ReloadConfigKindLive(
+    int config_kind,
+    char* why,
+    size_t why_size)
+{
+    assert(why);
+    why[0] = '\0';
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_SEQUENCE ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_STRUCT ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_LOCS ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
+        return 1;
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARBIT )
         snprintf(why, why_size, "the bank's ranges and the varp layout are derived from it at boot");
     else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS ||
@@ -435,6 +454,15 @@ ToriRSServer_Reload(
     assert(result);
     memset(result, 0, sizeof(*result));
 
+    /* Booted from a server cache: the whole rebuilt pair is the unit of a
+     * reload (torirs_server_servcache_reload.c); nothing below, which reads
+     * today's server pack, script packs and `.spawn` text, runs. */
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        ToriRSServer_ServCacheReload(srv, request, result);
+        return;
+    }
+
     /* 1. Scripts: shadow, check, swap; the old table lives while anything is
      *    parked on it. */
     if( request->script_dir[0] )
@@ -481,19 +509,7 @@ ToriRSServer_Reload(
             groups[2 * group_count + 1] = 0;
             group_count++;
         }
-        if( group_count > 0 && ToriRSServer_ServCacheEnv() )
-        {
-            /* The records came from the server cache, and nothing rebuilds
-             * one group of it: refused, never read from today's pack. */
-            failed = 1;
-            ToriRSServer_ReloadLine(
-                result,
-                "config: 0 of %d server-pack group(s) replaced: the server booted from the "
-                "server cache %s (%s), and live reload of its records is not supported yet; "
-                "rebuild it with `torirspack build` and restart",
-                group_count, ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV);
-        }
-        else if( group_count > 0 )
+        if( group_count > 0 )
         {
             char pack_dir[1024];
             int replaced;
@@ -540,20 +556,7 @@ ToriRSServer_Reload(
     }
 
     /* 4. The edited lane's spawns. */
-    if( request->spawn_count > 0 && ToriRSServer_ServCacheEnv() )
-    {
-        /* The spawns came from the server cache's mapspawns index, and no
-         * `.spawn` text is merged into it: refused, never read from the tree
-         * (ToriRSServer_ContentReloadSpawnFiles refuses too). */
-        failed = 1;
-        ToriRSServer_ReloadLine(
-            result,
-            "spawns: 0 of %d file(s) re-read: the server booted from the server cache %s (%s), "
-            "whose spawns are its mapspawns index, and live reload of spawns is not supported "
-            "yet; rebuild it with `torirspack build` and restart",
-            request->spawn_count, ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV);
-    }
-    else if( request->spawn_count > 0 )
+    if( request->spawn_count > 0 )
     {
         const char* files[TORIRSSERVER_RELOAD_SPAWNS_MAX];
         char scripts_dir[1100];
@@ -960,7 +963,7 @@ ctl_send_status(
     if( ToriRSServer_ServCacheEnv() )
     {
         /* The server cache's stamp, `<layout hash>:<master crc>`. */
-        ToriRSServer_ServCacheStampText(ToriRSServer_ServCacheEnv(), servpack, sizeof(servpack));
+        ToriRSServer_ServCacheRunningStampText(servpack, sizeof(servpack));
     }
     else
     {

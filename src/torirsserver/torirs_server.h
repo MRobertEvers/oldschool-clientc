@@ -6577,11 +6577,28 @@ ToriRSServer_WorldCacheDir(void);
  * Returns 1 with `srv->cache` set, or 0 when there is no cache there; the
  * server then runs without collision or map instances, and this says so once.
  * Opening twice is a bug (asserted): one handle per server.
+ *
+ * Booted from a server cache (TORIRSSERVER_SERVER_CACHE), the handle is the
+ * client cache the boot opened while it held the pair's locks
+ * (torirs_server_servcache.h, "The running cache"), not a new open of
+ * `cache_dir`, which a build may have replaced since.
  */
 int
 ToriRSServer_CacheOpen(
     struct ToriRSServer* srv,
     const char* cache_dir);
+
+/**
+ * Replace the world's cache handle with `disk` (the caller's, now the
+ * world's), read from `resolved`: what ToriRSServer_CacheOpen derives from the
+ * cache (map keys, vessel configs) is derived again. For the server-cache
+ * reload, which opened the rebuilt client cache under its lock.
+ */
+void
+ToriRSServer_CacheAdopt(
+    struct ToriRSServer* srv,
+    struct RSCache_Dat2Disk* disk,
+    const char* resolved);
 
 /** Close what ToriRSServer_CacheOpen opened. A server with no cache is fine. */
 void

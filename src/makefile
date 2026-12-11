@@ -1356,6 +1356,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_world_selftest.c \
 	torirsserver/torirs_server_cox_sim.c \
 	torirsserver/torirs_server_botrun.c \
+	torirsserver/torirs_server_savemigrate.c \
 	torirsserver/torirs_server_encode.c torirsserver/torirs_server_mapkeys.c js5/server/js5_server_cache.c \
 	torirsserver/torirs_server_interface_state.c \
 	torirsserver/torirs_server_poh.c \
@@ -1374,8 +1375,8 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
 	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
-	torirsserver/torirs_pack_lock.c \
-	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c \
+	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
+	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -9273,7 +9274,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_dbinfo.c torirsserver/torirs_server_healthbarinfo.c \
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
-	torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirspack/torirspack_format.c \
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
@@ -9526,10 +9527,37 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
 		$(RSPROT_INCLUDES) -o $(OBJ_DIR)/servcache_equal_test torirsserver/test/servcache_equal_test.c \
+		torirsserver/test/servcache_dump.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
 	@test -n "$(SERVCACHE_ARGS)" || { echo "test-torirsserver-servcache: set SERVCACHE_ARGS" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
+
+# A live reload in the server-cache mode leaves the world holding what today's
+# reload does, edit by edit (an npc's server field, a script body, a `.spawn`
+# row added and removed, a suppression row, nothing at all), and the reload's
+# refusals (another composition, a stamp that no longer matches, a build
+# holding the lock). The driver copies the content tree, rebuilds each mode's
+# inputs the way a developer would (cachepack + sscompile + the text for
+# today's mode; sscompile + `torirspack build` into the existing directories
+# for the server cache) and compares the two worlds' dumps.
+# SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
+# revconfig> <scratch dir> [<a revconfig of other lanes, for the lanes refusal>]; LANES= the
+# revconfig's lanes.
+.PHONY: test-torirsserver-servcache-reload
+test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
+		$(RSPROT_INCLUDES) -o $(OBJ_DIR)/servcache_reload_test torirsserver/test/servcache_reload_test.c \
+		torirsserver/test/servcache_dump.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	$(MAKE) torirspack
+	$(MAKE) -C $(RSCACHE_DIR)/tools cachepack
+	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set SERVCACHE_RELOAD_ARGS" >&2; exit 2; }
+	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
+		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
+		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
+		$(SERVCACHE_RELOAD_ARGS)
 
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every
@@ -10768,7 +10796,42 @@ torirspack: torirspack-lib
 		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
 		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+
+# The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
+# in one command: the default composition (no lane: the scripts
+# torirsserver-scripts compiles, and a pack revconfig generated with no --lane,
+# which takes the same `default=on` lanes), written into
+# <content>/pack/$(SERVCACHE_NAME)/, then `torirspack build` of both caches into
+# SERVCACHE_OUT and the stamp check the server makes. A world boots from them with
+#   TORIRSSERVER_CACHE=$(SERVCACHE_OUT)/client TORIRSSERVER_SERVER_CACHE=$(SERVCACHE_OUT)/server
+# A rebuild replaces both in place under their locks (docs/PACK_REVCONFIG.md,
+# "Replacing a cache"), so a world running from them takes it on RELOAD. POSIX
+# only: on Windows torirspack refuses a target that already holds a cache.
+SERVCACHE_NAME ?= $(OSRS_REV)
+SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
+.PHONY: torirsserver-servcache
+torirsserver-servcache:
+	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirspack
+	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
+		--name $(SERVCACHE_NAME) --base $(TORIRSSERVER_CACHE_BASE) \
+		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build --force
+	@mkdir -p $(SERVCACHE_OUT)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
+		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
+		--state $(SERVCACHE_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
+
+# The pack revconfig generator and the script pack's staleness check, on small
+# trees they write (tools/test_pack_revconfig_init.py,
+# tools/test_server_scripts_stale.py). Hermetic and sub-second.
+.PHONY: test-pack-revconfig-init test-server-scripts-stale
+test-pack-revconfig-init:
+	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
+test-server-scripts-stale:
+	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
 
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between
@@ -10778,6 +10841,17 @@ test-pack-lock: | $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) -I$(SRC_DIR) -o $(OBJ_DIR)/pack_lock_test \
 		torirsserver/test/pack_lock_test.c torirsserver/torirs_pack_lock.c
 	./$(OBJ_DIR)/pack_lock_test
+
+# The server cache's input manifest (torirsserver/torirs_pack_inputs.h): written,
+# read back and checked against a small tree the test writes, each class of
+# input edited, removed and added in turn. No cache, no content tree.
+.PHONY: test-pack-inputs
+test-pack-inputs: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test \
+		torirsserver/test/pack_inputs_test.c torirsserver/torirs_pack_inputs.c \
+		torirsserver/torirs_spawn_text.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/pack_inputs_test
 
 # The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
 # parser and the index's byte format, both under torirsserver/ and linked

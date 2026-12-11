@@ -463,6 +463,214 @@ TorirsPack_RegisterSame(
     return same;
 }
 
+/* ---- lanes ------------------------------------------------------------------- */
+
+int
+TorirsPack_LaneListParse(
+    const char* words,
+    struct TorirsPack_LaneList* out)
+{
+    assert(words);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    while( *words )
+    {
+        size_t length = 0;
+
+        while( *words == ' ' || *words == '\t' )
+            words++;
+        if( !*words )
+            break;
+        while( words[length] && words[length] != ' ' && words[length] != '\t' )
+            length++;
+        if( !(length == 1 && words[0] == '-') )
+        {
+            if( out->count == TORIRSPACK_LANE_LIST_MAX || length >= TORIRSPACK_LANE_NAME_MAX )
+                return 0;
+            memcpy(out->names[out->count], words, length);
+            out->names[out->count][length] = '\0';
+            out->count++;
+        }
+        words += length;
+    }
+    return 1;
+}
+
+static int
+lane_listed(
+    const struct TorirsPack_LaneList* list,
+    const char* name)
+{
+    for( int l = 0; l < list->count; l++ )
+    {
+        if( strcmp(list->names[l], name) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
+int
+TorirsPack_LaneListSameSet(
+    const struct TorirsPack_LaneList* a,
+    const struct TorirsPack_LaneList* b)
+{
+    assert(a);
+    assert(b);
+    for( int l = 0; l < a->count; l++ )
+    {
+        if( !lane_listed(b, a->names[l]) )
+            return 0;
+    }
+    for( int l = 0; l < b->count; l++ )
+    {
+        if( !lane_listed(a, b->names[l]) )
+            return 0;
+    }
+    return 1;
+}
+
+int
+TorirsPack_LaneListSame(
+    const struct TorirsPack_LaneList* a,
+    const struct TorirsPack_LaneList* b)
+{
+    assert(a);
+    assert(b);
+    if( a->count != b->count )
+        return 0;
+    for( int l = 0; l < a->count; l++ )
+    {
+        if( strcmp(a->names[l], b->names[l]) != 0 )
+            return 0;
+    }
+    return 1;
+}
+
+void
+TorirsPack_LaneListText(
+    const struct TorirsPack_LaneList* list,
+    char* out,
+    size_t out_size)
+{
+    size_t at = 0;
+
+    assert(list);
+    assert(out);
+    assert(out_size > 0);
+    snprintf(out, out_size, "%s", "none");
+    for( int l = 0; l < list->count && at + 4 < out_size; l++ )
+        at += (size_t)snprintf(out + at, out_size - at, "%s`%s`", l ? ", " : "", list->names[l]);
+}
+
+static size_t
+lane_line(
+    char* out,
+    size_t cap,
+    const char* key,
+    const struct TorirsPack_LaneList* list)
+{
+    size_t at = (size_t)snprintf(out, cap, "%s", key);
+
+    for( int l = 0; l < list->count; l++ )
+        at += (size_t)snprintf(out + at, cap - at, " %s", list->names[l]);
+    at += (size_t)snprintf(out + at, cap - at, "%s\n", list->count ? "" : " -");
+    return at;
+}
+
+uint8_t*
+TorirsPack_LanesEncode(
+    const struct TorirsPack_Lanes* lanes,
+    uint32_t* out_size)
+{
+    size_t cap = 64 + 2 * TORIRSPACK_LANE_LIST_MAX * (TORIRSPACK_LANE_NAME_MAX + 1) + 32;
+    char* text = malloc(cap);
+    size_t at;
+
+    assert(lanes);
+    assert(out_size);
+    assert(text);
+    at = (size_t)snprintf(text, cap, "%s\n", TORIRSPACK_LANES_HEADER);
+    at += lane_line(text + at, cap - at, "records", &lanes->records);
+    if( lanes->has_scripts )
+        at += lane_line(text + at, cap - at, "scripts", &lanes->scripts);
+    assert(at < cap);
+    *out_size = (uint32_t)at;
+    return (uint8_t*)text;
+}
+
+int
+TorirsPack_LanesDecode(
+    const uint8_t* data,
+    uint32_t size,
+    struct TorirsPack_Lanes* out,
+    char* why,
+    size_t why_size)
+{
+    char* text;
+    char* line;
+    char* next;
+    int line_number = 0;
+    int have_records = 0;
+    int ok = 1;
+
+    assert(data);
+    assert(out);
+    assert(why);
+    memset(out, 0, sizeof(*out));
+    why[0] = '\0';
+    text = malloc((size_t)size + 1);
+    assert(text);
+    memcpy(text, data, size);
+    text[size] = '\0';
+    for( line = text; ok && line && *line; line = next )
+    {
+        next = strchr(line, '\n');
+        if( next )
+            *next++ = '\0';
+        line_number++;
+        if( line_number == 1 )
+        {
+            if( strcmp(line, TORIRSPACK_LANES_HEADER) != 0 )
+            {
+                snprintf(why, why_size, "the first line is not `%s`", TORIRSPACK_LANES_HEADER);
+                ok = 0;
+            }
+            continue;
+        }
+        if( strncmp(line, "records ", 8) == 0 && !have_records )
+        {
+            have_records = 1;
+            if( !TorirsPack_LaneListParse(line + 8, &out->records) )
+            {
+                snprintf(why, why_size, "line %d: more than %d lanes, or a name too long",
+                         line_number, TORIRSPACK_LANE_LIST_MAX);
+                ok = 0;
+            }
+            continue;
+        }
+        if( strncmp(line, "scripts ", 8) == 0 && !out->has_scripts )
+        {
+            out->has_scripts = 1;
+            if( !TorirsPack_LaneListParse(line + 8, &out->scripts) )
+            {
+                snprintf(why, why_size, "line %d: more than %d lanes, or a name too long",
+                         line_number, TORIRSPACK_LANE_LIST_MAX);
+                ok = 0;
+            }
+            continue;
+        }
+        snprintf(why, why_size, "line %d is not one `records` or `scripts` line", line_number);
+        ok = 0;
+    }
+    if( ok && !have_records )
+    {
+        snprintf(why, why_size, "%s", line_number ? "no `records` line" : "empty");
+        ok = 0;
+    }
+    free(text);
+    return ok;
+}
+
 /* ---- reading a dat2 cache --------------------------------------------------- */
 
 int

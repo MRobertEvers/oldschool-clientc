@@ -263,6 +263,25 @@ void
 ToriRSServer_SessionJs5Release(void);
 
 /**
+ * The server-cache boot's client opener (ToriRSServer_ServCacheSetClientOpener):
+ * open the JS5 store now, while the boot holds the cache pair's locks, from
+ * `client_dir` (or TORIRSSERVER_JS5_CACHE when set), and pin it
+ * (Js5ServerCacheSetPinned): what it serves changes only when a reload
+ * swaps the rebuilt pair in (ToriRSServer_SessionJs5Reload).
+ */
+void
+ToriRSServer_SessionJs5OpenPinned(const char* client_dir);
+
+/**
+ * Re-read the pinned JS5 store from its directory (the reload holds the
+ * client cache's lock). 1 when it now serves what the directory holds (or
+ * there is no store open: the first handshake opens it), 0 when the
+ * directory does not validate and the old contents are still served.
+ */
+int
+ToriRSServer_SessionJs5Reload(void);
+
+/**
  * Move whatever the transport has into the session and advance as far as the
  * bytes allow: complete the handshake, then decode and dispatch whole packets.
  *

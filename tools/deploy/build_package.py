@@ -20,6 +20,11 @@ servers (docs/WEB_SERVERS.md) with nothing else installed:
     bin/io_server[.exe]         the page, POST /io cache reads, GET /boot/, JS5
     build-web/                  the emscripten client and its host page
     cache.<world>/              the world's pristine cache both servers read
+    cache.<world>.server/       with --server-cache: the server cache the
+                                game world boots from, and cache.<world> is
+                                then the client cache `torirspack build` wrote
+                                with it, one stamped pair (server_cache_dir()
+                                and docs/PACK_REVCONFIG.md)
     content/osrs-content/    the slice of the content tree the server opens
     manifests/                  the boot manifest, rewritten for this layout
     revconfig/, script/         what the page fetches through /boot/
@@ -148,6 +153,76 @@ def scripts_stale() -> bool:
         [sys.executable, str(REPO / "tools" / "server_scripts_stale.py"),
          "--out", str(SCRIPT_PACK)], cwd=REPO).returncode
     return rc != 1
+
+
+# ------------------------------------------------------------------ server cache
+# --server-cache: the world boots from the client cache and server cache one
+# `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "The
+# server cache"; TORIRSSERVER_SERVER_CACHE), not from server/pack and
+# script.dat. The composition is the default package's: the scripts
+# `make torirsserver-scripts` compiles (no --lane: the base tree and every
+# `default=on` lane) and a pack revconfig generated with no --lane (the same
+# lanes, by the same rule), which torirspack refuses to pair if they differ.
+#
+# The revconfig is generated where the design keeps it, `<content>/pack/
+# <world>/`, and the scripts are the default pack's, `server/scripts/build`:
+# both inside the content root, so the server cache's input manifest names them
+# by paths relative to it, and the staged content (which carries pack/ and
+# server/scripts/build already) holds every input under the same relative path
+# with the same bytes. That is how a freshly staged package boots "fresh", the
+# way today's server pack does (its pack.manifest is relative too). sscompile's
+# symbol walk does not read a pack revconfig's directory
+# (SSC_IsPackRevConfigDir), so the revconfig left in the tree by one build does
+# not change what the next compile produces.
+def server_cache_dir() -> str:
+    """The server cache's directory in the stage, beside cache.<world>."""
+    return f"cache.{WORLD}.server"
+
+
+def revconfig_path() -> Path:
+    return CONTENT / "pack" / WORLD / f"pack_revconfig_{WORLD}.ini"
+
+
+def generate_revconfig() -> Path:
+    """tools/pack_revconfig_init.py for the package's composition: no --lane
+    (the default=on lanes, as sscompile's), the scripts the default pack
+    compiled, the world's cache as the base."""
+    scripts_pack = SCRIPT_PACK / "scripts.pack"
+    if not scripts_pack.is_file():
+        die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
+            "(run without --skip-scripts)")
+    subprocess.run([sys.executable, str(REPO / "tools" / "pack_revconfig_init.py"),
+                    "--content", str(CONTENT), "--name", WORLD,
+                    "--base", str(REPO / f"cache.{WORLD}"),
+                    "--scripts", str(SCRIPT_PACK), "--force"], cwd=REPO, check=True)
+    path = revconfig_path()
+    if not path.is_file():
+        die(f"--server-cache: pack_revconfig_init wrote no {path}")
+    return path
+
+
+def build_server_cache(stage: Path, torirspack: Path, revconfig: Path) -> None:
+    """The pair, written by one `torirspack build` straight into the stage:
+    cache.<world> (what the world's JS5 and io_server serve) and its server
+    cache beside it. The build state is kept outside the stage, per world, so
+    an unpinned name keeps its id from one package to the next."""
+    client = stage / f"cache.{WORLD}"
+    server = stage / server_cache_dir()
+    state_dir = REPO / "build" / "servcache"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    log(f"torirspack build {revconfig.relative_to(CONTENT)} -> {client.name}, {server.name}")
+    subprocess.run([str(torirspack), "build", str(revconfig), "--client-out", str(client),
+                    "--server-out", str(server), "--state", str(state_dir / f"{WORLD}.state")],
+                   cwd=REPO, check=True)
+    # The check the server makes at boot, here, so a pair it would refuse
+    # fails the package and not the deployment's first start.
+    check = subprocess.run([str(torirspack), "stamp-check", str(client), str(server)],
+                           cwd=REPO, capture_output=True, text=True)
+    if check.returncode != 0:
+        die(f"torirspack stamp-check refuses the staged pair:\n{check.stdout}{check.stderr}")
+    total = sum(f.stat().st_size for d in (client, server) for f in d.iterdir() if f.is_file())
+    log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB, "
+        f"{(check.stdout.strip().splitlines() or ['stamp-check ok'])[-1]}")
 
 
 def built_server(name: str, variables: list[str]) -> Path:
@@ -291,6 +366,15 @@ def stage_content(stage: Path) -> None:
             return False
         return rel.suffix == ".jm2" or rel.name == "multiway.csv"
     total += copy_tree(CONTENT / "maps", out / "maps", keep_maps)
+
+    # port/renames.compack: the names a cache upgrade changed, which a save's
+    # load follows before it calls a name unknown (docs/PACK_REVCONFIG.md,
+    # "Names, not ids, on disk"). Only that file of port/; none yet is no renames.
+    renames = CONTENT / "port" / "renames.compack"
+    if renames.is_file():
+        (out / "port").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(renames, out / "port" / renames.name)
+        total += renames.stat().st_size
     log(f"content: {total / 1e6:.0f} MB")
 
 
@@ -664,6 +748,30 @@ command line):
     ./torirsctl invite [name]           one-time link to make a web login
     ./torirsctl list                    every account
 
+### Saves from before names
+
+Saves used to name items, varps, inventories and house rooms by number; they
+name them now (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). Every start
+runs `bin/torirsserver --migrate-saves saves` before any server (torirsd.ini
+`[before.migrate_saves]`; its output is logs/migrate_saves.log). The first
+start after the upgrade rewrites every save in saves/ and saves/worlds/<world>/
+through the game's own loader and writer, each only once its rewrite loads back
+as the same player; the original of each rewritten save is kept, byte for byte,
+in saves/pre-names-migration/. A save it cannot rewrite exactly is left as it
+was -- the game still reads the old form -- and is named in the log and in
+saves/save-format.txt, which marks the directory done: every later start sees
+it and stops at once. A name the content lacks is kept under [kept.<section>]
+in the save, never dropped. A failure never keeps the world down.
+
+By hand, with the servers stopped (--dry-run reads only, and may run beside
+them; --force runs again past saves/save-format.txt):
+
+    ./torirsctl migrate-saves --dry-run
+    ./torirsctl migrate-saves
+
+On Windows: `bin\torirsserver.exe --migrate-saves saves --dry-run` with the
+[env] of torirsd.ini set (TORIRSSERVER_CONTENT, TORIRSSERVER_CACHE).
+
 Starting it over SSH on Windows: a process started from an OpenSSH session
 dies with the session. Either register the startup task (above) or create
 the supervisor outside the session:
@@ -702,6 +810,13 @@ TORIRSCTL = r"""#!/usr/bin/env bash
 #   ./torirsctl revoke-login <name>     delete a web login: it cannot sign in
 #   ./torirsctl invite [name]           one-time link to make a web login
 #   ./torirsctl list                    every account
+#   ./torirsctl migrate-saves [--dry-run] [--force]
+#                                       rewrite saves/ from ids to names, as
+#                                       every start does before the servers
+#                                       (README.md "Saves and accounts");
+#                                       --dry-run writes nothing in saves/.
+#                                       Not while the servers run, unless
+#                                       --dry-run.
 #
 # Piped stdin (not a terminal) is read as the password, once, for scripts.
 set -euo pipefail
@@ -750,9 +865,55 @@ with_password() {
     PW=
 }
 
+# The world's own environment, from torirsd.ini's [env] -- what its servers
+# and its [before.*] steps start with -- for the commands that load content.
+world_env() {
+    local line key value section=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        case "$line" in
+            '['*']') section="${line#[}"; section="${section%]}"; continue ;;
+            ''|';'*|'#'*) continue ;;
+        esac
+        [ "$section" = env ] || continue
+        case "$line" in *=*) ;; *) continue ;; esac
+        key="${line%%=*}"; value="${line#*=}"
+        key="${key//[[:space:]]/}"
+        value="${value#"${value%%[![:space:]]*}"}"; value="${value%"${value##*[![:space:]]}"}"
+        export "$key=$value"
+    done < torirsd.ini
+}
+
+# 0 when a server of torirsd.ini answers on its `ready` port.
+servers_answer() {
+    local port
+    for port in $(sed -n 's/^[[:space:]]*ready[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' torirsd.ini); do
+        if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 [ $# -ge 1 ] || usage
 command="$1"; shift
 case "$command" in
+    migrate-saves)
+        dry=0
+        for a in "$@"; do
+            case "$a" in
+                --dry-run) dry=1 ;;
+                --force) ;;
+                *) usage ;;
+            esac
+        done
+        world_env
+        if [ "$dry" = 0 ] && servers_answer; then
+            echo "torirsctl: the servers are running (a port answers); stop them first," >&2
+            echo "           or use --dry-run, which writes nothing in saves/" >&2
+            exit 1
+        fi
+        "$BIN" --migrate-saves "$TORIRSSERVER_SAVES" --rev @WORLD@ "$@" ;;
     create-admin)
         [ $# -eq 1 ] || usage
         with_password "$1" create "$1" admin ;;
@@ -908,12 +1069,23 @@ stop_timeout_ms = 90000
 TORIRSSERVER_SAVES = saves
 TORIRSSERVER_CACHE = cache.{world}
 TORIRSSERVER_CONTENT = content/osrs-content
-TORIRSSERVER_BIND = 0.0.0.0
+{server_cache_env}TORIRSSERVER_BIND = 0.0.0.0
 TORIRS_ACCOUNT_SERVER = 127.0.0.1:8091
 TORIRS_HISCORES_SERVER = 127.0.0.1:8093
 TORIRS_IO_SERVER = 127.0.0.1:8089
 TORIRS_WEBSITE_SERVER = 127.0.0.1:{web_port}
 {gate_env}
+; Before any server, at every start: the one-shot rewrite of the saves from
+; ids to names (torirsserver --migrate-saves; README.md "Saves and accounts").
+; Once saves/save-format.txt says it is done, it stops before loading
+; anything. A save it cannot rewrite exactly is left as it was, which the game
+; still reads; a failure is said in logs/torirsd.log and logs/migrate_saves.log
+; and the servers start all the same.
+[before.migrate_saves]
+run = bin/torirsserver{exe}
+args = --migrate-saves saves --rev {world}
+timeout_ms = 1800000
+
 ; The login server: player accounts, their saves, the lock on each character.
 [server.account]
 run = bin/account_server{exe}
@@ -950,23 +1122,32 @@ ready = {web_port}
 
 
 def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: str,
-                        deploy_cmd: str = "") -> None:
+                        deploy_cmd: str = "", server_cache: bool = False) -> None:
     """torirsd.ini: the five servers, their order and their environment."""
     landing = "/?args=--manifest,manifests/manifest_latest.ini&ws=ws"
     gate_env = f"TORIRSSERVER_GATE_URL = {gate_url}\n" if gate_url else ""
+    server_cache_env = ""
+    if server_cache:
+        # --server-cache: records, scripts and spawns from the server cache;
+        # TORIRSSERVER_CACHE above is the client cache stamped with it, which
+        # the server checks before it reads anything (docs/PACK_REVCONFIG.md).
+        server_cache_env = ("; The world boots from the pair one `torirspack build` wrote "
+                            "(--server-cache): this\n"
+                            "; server cache and the client cache above, stamped together.\n"
+                            f"TORIRSSERVER_SERVER_CACHE = {server_cache_dir()}\n")
     if deploy_cmd:
         # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
         gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
     text = TORIRSD_INI.format(
         world=WORLD, exe=EXE, game_port=game_port, web_port=web_port,
-        gate_env=gate_env,
+        gate_env=gate_env, server_cache_env=server_cache_env,
         website_gate=f'--gate "{landing}" ' if gate_url else "",
         game_gate=" --gate" if gate_url else "")
     (stage / "torirsd.ini").write_text(text, encoding="utf-8")
 
 
 def stage_scripts(stage: Path, game_port: int, web_port: int, ws_host: str,
-                  sha: str, content_sha: str, date: str) -> None:
+                  sha: str, content_sha: str, date: str, server_cache: bool = False) -> None:
     fmt = dict(game_port=game_port, web_port=web_port, ws_host=ws_host,
                sha=sha, content_sha=content_sha, date=date,
                world=WORLD, World=WORLD.capitalize())
@@ -975,14 +1156,16 @@ def stage_scripts(stage: Path, game_port: int, web_port: int, ws_host: str,
     # Not .format: the shell's own braces would all need doubling. One
     # placeholder, the public host its invite links name.
     (stage / "torirsctl").write_text(
-        TORIRSCTL.replace("@WS_HOST@", ws_host).replace("@WEB_PORT@", str(web_port)),
+        TORIRSCTL.replace("@WS_HOST@", ws_host).replace("@WEB_PORT@", str(web_port))
+        .replace("@WORLD@", WORLD),
         encoding="utf-8", newline="\n")
     (stage / "supervise.ps1").write_text(SUPERVISE_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
     (stage / "install-windows-task.ps1").write_text(INSTALL_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
     (stage / "README.md").write_text(README.format(**fmt), encoding="utf-8")
     (stage / "VERSION.txt").write_text(
         f"{PACKAGE_NAME}\ncommit={sha}\ncontent={content_sha}\nlane={LANE or '-'}\n"
-        f"built={date}\nhost={platform.platform()}\n", encoding="utf-8")
+        + (f"server_cache={server_cache_dir()}\n" if server_cache else "")
+        + f"built={date}\nhost={platform.platform()}\n", encoding="utf-8")
     if not IS_WINDOWS:
         os.chmod(stage / "run.sh", 0o755)
         os.chmod(stage / "torirsctl", 0o755)
@@ -1044,6 +1227,14 @@ def main() -> int:
                     help="ship cache.<world>.<lane> (make torirsserver-cache-<lane>, baked "
                          "from ported/<lane>/cache) as cache.<world>; torirslive is the "
                          "live world's")
+    ap.add_argument("--server-cache", action="store_true",
+                    help="boot the world from a client cache and server cache built as one "
+                         "stamped pair by `torirspack build` (TORIRSSERVER_SERVER_CACHE; "
+                         "docs/PACK_REVCONFIG.md), of the default composition: the scripts "
+                         "make torirsserver-scripts compiles and a pack revconfig generated "
+                         "into <content>/pack/<world>/. The client cache replaces "
+                         "cache.<world>; the server cache is staged beside it as "
+                         "cache.<world>.server")
     args = ap.parse_args()
     global WORLD, PACKAGE_NAME, LANE
     WORLD = args.world
@@ -1055,6 +1246,15 @@ def main() -> int:
             die(f"--world {WORLD}: {need} does not exist")
     if args.skip_build:
         args.skip_servers = args.skip_scripts = args.skip_web = True
+    if args.server_cache and LANE:
+        # A cache lane is baked over cache.<world> after the fact (three
+        # cachepack passes: configs, CS2, assets), which no pack revconfig
+        # states; baked over the pair's client cache it would no longer match
+        # the server cache's stamp, and the server refuses that pair.
+        die(f"--server-cache cannot ship --lane {LANE}: the lane's cache is baked over "
+            f"cache.{WORLD} by `make torirsserver-cache-{LANE}`, outside the pack revconfig, "
+            f"so its client cache would not be the one the server cache is stamped with. "
+            f"Build without --server-cache for this lane")
 
     started = time.time()
     sha = git("rev-parse", "--short=10", "HEAD")
@@ -1068,10 +1268,17 @@ def main() -> int:
             make(["torirsserver-scripts"], jobs=1)   # the bake is not -j safe
         else:
             log("script pack is current")
+        if args.server_cache:
+            # Before the server pack: the revconfig's files are under pack/,
+            # which both packs' input walks read, so each then lists them and
+            # neither finds them new in the staged content.
+            revconfig = generate_revconfig()
         # The server pack the world boots from (it reads no config text). It is
         # stamped with its tree's fingerprint and the server refuses a stale one,
         # so it is rebuilt (a no-op when fresh) before content/ is copied.
         make(["torirsserver-servpack"], jobs=1)
+    elif args.server_cache:
+        revconfig = generate_revconfig()
     if not args.skip_web:
         make(["web"], args.jobs)                     # also builds io_server
         make(WEB_JS_MAKE, args.jobs)                 # build/webjs/torirs.js
@@ -1082,16 +1289,22 @@ def main() -> int:
         make(["OPT=1", "account-server"], args.jobs)
         make(["OPT=1", "hiscores-server"], args.jobs)
         make(["OPT=1", "torirsd"], args.jobs)
+        if args.server_cache:
+            # The packer that writes the pair, from the commit of the server
+            # that reads it.
+            make(["OPT=1", "torirspack"], args.jobs)
     if args.skip_servers:
         game_bin = server_binary("torirsserver")
         accounts_bin = server_binary("account_server")
         hiscores_bin = server_binary("hiscores_server")
         daemon_bin = server_binary("torirsd")
+        pack_bin = server_binary("torirspack") if args.server_cache else None
     else:
         game_bin = built_server("torirsserver", ["OPT=1"])
         accounts_bin = built_server("account_server", ["OPT=1"])
         hiscores_bin = built_server("hiscores_server", ["OPT=1"])
         daemon_bin = built_server("torirsd", ["OPT=1"])
+        pack_bin = built_server("torirspack", ["OPT=1"]) if args.server_cache else None
     # io-server and website-server always build into src/build
     # (IO_SERVER_OBJ_DIR), whatever the variables; their make targets above
     # said whether they are current.
@@ -1117,15 +1330,18 @@ def main() -> int:
         f"{hiscores_bin.relative_to(REPO)}")
     stage_runtime_dlls(stage / "bin")
     stage_web(stage)
-    if LANE:
+    if args.server_cache:
+        build_server_cache(stage, pack_bin, revconfig)
+    elif LANE:
         # Rebaked every time: a copy of the base and a dozen archives, and a
         # stale lane cache would ship last week's base under this week's name.
         make([f"torirsserver-cache-{LANE}"], jobs=1)
         cache_src = REPO / f"cache.{WORLD}.{LANE}"
     else:
         cache_src = REPO / f"cache.{WORLD}"
-    cache_bytes = copy_tree(cache_src, stage / f"cache.{WORLD}")
-    log(f"cache.{WORLD}: {cache_bytes / 1e6:.0f} MB from {cache_src.name}")
+    if not args.server_cache:
+        cache_bytes = copy_tree(cache_src, stage / f"cache.{WORLD}")
+        log(f"cache.{WORLD}: {cache_bytes / 1e6:.0f} MB from {cache_src.name}")
     stage_content(stage)
     stage_admin_art(stage, args.jobs)
     stage_site_art(stage)
@@ -1134,8 +1350,10 @@ def main() -> int:
     copy_tree(REPO / "revconfig" / WORLD, stage / "revconfig" / WORLD)
     copy_tree(REPO / "script", stage / "script")
     stage_quest_tests(stage)
-    stage_scripts(stage, args.game_port, args.web_port, args.ws_host, sha, content_sha, date)
-    write_daemon_config(stage, args.game_port, args.web_port, args.gate, args.deploy_cmd)
+    stage_scripts(stage, args.game_port, args.web_port, args.ws_host, sha, content_sha, date,
+                  args.server_cache)
+    write_daemon_config(stage, args.game_port, args.web_port, args.gate, args.deploy_cmd,
+                        args.server_cache)
     # The staged torirsd reads the staged file: a config it refuses fails the
     # package here, not the deployment's first start.
     check = subprocess.run([str(stage / "bin" / f"torirsd{EXE}"), "--check", "torirsd.ini"],

@@ -82,6 +82,24 @@ unit, `torirs-autodeploy`, so the restart cannot kill it. The steps:
 
 The status says `done`, `failed` or `refused`, and gives the reason.
 
+**The saves at the first start after the names change.** Saves used to hold
+numeric ids; the server now writes names. Every start of the world runs
+`bin/torirsserver --migrate-saves saves` before any server (the package's
+torirsd.ini `[before.migrate_saves]`), so nothing can log in or write a save
+while it runs. The first start rewrites every save in `live/saves/` and
+`live/saves/worlds/<world>/` through the real loader and writer, each only
+after its rewrite loads back as the same player; each original is kept byte
+for byte in `live/saves/pre-names-migration/` (and the whole directory is in
+the deploy's `saves.bak-*`). A save it cannot rewrite exactly is left as it
+was (the server still reads ids), and a name the content lacks is held under
+`[kept.<section>]`, never dropped. It then writes `live/saves/save-format.txt`,
+and every later start stops at that in a fraction of a second. Its report is
+`live/logs/migrate_saves.log` (one `migrate-saves: N saves: ...` summary
+line); a failure is a `STEP FAILED` line in `live/logs/torirsd.log` and never
+keeps the world down. By hand on the NUC, from `~/torirs/live`:
+`./torirsctl migrate-saves --dry-run` (reads only; fine while the world runs)
+or, with the world stopped, `./torirsctl migrate-saves [--force]`.
+
 ## Reading what is live
 
 - Staff in a browser: every `/admin/*` page shows `Live: commit … · content …

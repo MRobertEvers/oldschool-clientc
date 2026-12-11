@@ -1235,6 +1235,26 @@ ToriRSServer_FriendchatSaveFields(
 }
 
 void
+ToriRSServer_FriendchatSavedChannelHold(struct ToriRSServerPlayer* player)
+{
+    struct FcOwner* owner;
+    int64_t owner37;
+
+    assert(player);
+    if( !player->friendchat_saved_channel[0] )
+        return;
+    owner37 = (int64_t)strtobase37(player->friendchat_saved_channel);
+    if( owner37 == 0 )
+        return;
+    owner = owner_get(owner37);
+    assert(owner);
+    /* The spelling the save wrote is the owner's display name as it was. */
+    snprintf(owner->owner_display, sizeof(owner->owner_display), "%s",
+             player->friendchat_saved_channel);
+    player->friendchat_owner37 = owner37;
+}
+
+void
 ToriRSServer_FriendchatReset(void)
 {
     for( int i = 0; i < g_owner_count; i++ )

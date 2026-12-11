@@ -1,0 +1,209 @@
+#!/bin/bash
+# The server-cache reload against today's reload, edit by edit, and its
+# refusals. Run by `make -C src test-torirsserver-servcache-reload`.
+#
+# usage: servcache_reload_test.sh <servcache_reload_test> <sscompile> <torirspack> <cachepack>
+#            <tree> <pack revconfig> <scratch> [<revconfig of other lanes>]
+#   <tree>      a content tree of YOUR OWN (a scratch copy): the test edits
+#               files in it and puts them back on exit
+#   <pack revconfig>  the tree's revconfig, already built once is not needed:
+#               the test builds it; its [sources] scripts directory is where
+#               sscompile writes, for both worlds
+#   LANES="a b" the revconfig's lanes (sscompile and cachepack get them too)
+#
+# Two worlds run side by side from the same tree: one on today's server pack +
+# script pack + `.spawn` text, one on the server cache. Each step edits the
+# tree, rebuilds each world's inputs the way a developer would (today's:
+# cachepack's server pack, sscompile, nothing for spawn text; the server
+# cache: sscompile, then `torirspack build` into the directories the world
+# runs from), sends both a RELOAD, and compares the two worlds' dumps.
+set -u
+BIN=$1 SSC=$2 TP=$3 CP=$4 TREE=$5 RC=$6 SCR=$7 OTHER_RC=${8:-}
+LANES=${LANES:-}
+mkdir -p "$SCR"
+SCR=$(cd "$SCR" && pwd)
+TREE=$(cd "$TREE" && pwd)
+RCDIR=$(cd "$(dirname "$RC")" && pwd)
+SCRIPTS=$(sed -n 's/^scripts *= *//p' "$RC" | head -1)
+case $SCRIPTS in /*) ;; *) SCRIPTS=$RCDIR/$SCRIPTS ;; esac
+mkdir -p "$SCRIPTS"; SCRIPTS=$(cd "$SCRIPTS" && pwd)
+CLI=$SCR/cli SRV=$SCR/srv OLDPACK=$SCR/oldpack
+LARGS=""; for l in $LANES; do LARGS="$LARGS --lane $l"; done
+CHECKS=0 FAILS=0
+check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
+
+# The tree's files the steps edit, put back however the test ends.
+NPC=server/scripts/areas/lumbridge/configs/lumbridge.npc
+SPAWN=server/scripts/areas/lumbridge/configs/lumbridge.spawn
+SCRIPT=server/scripts/areas/lumbridge/scripts/bob.rs2
+ALLNPC=configs/all.npc
+mkdir -p "$SCR/orig"
+for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
+restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
+# ... and the scripts directory compiled from the restored tree again, since
+# the steps compiled edited sources into it.
+cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]} 2>/dev/null; done
+  [ -n "${COMPILED:-}" ] && compile; }
+trap cleanup EXIT
+
+t0=$(date +%s)
+compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" $LARGS > "$SCR/ssc.log" 2>&1; }
+oldpack(){ "$CP" pack --src "$TREE" --server-only $LARGS --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
+build(){ "$TP" build "${1:-$RC}" --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
+
+compile; check $? "sscompile"
+oldpack; check $? "today's server pack"
+build; check $? "torirspack build"
+echo "servcache-reload: inputs built in $(( $(date +%s) - t0 )) s"
+
+declare -A PID FD
+start(){ # mode
+  local m=$1
+  # The reload finds the content tree as the server does (TORIRSSERVER_CONTENT),
+  # not from the boot's argument.
+  export TORIRSSERVER_CONTENT="$TREE"
+  rm -f "$SCR/$m.in" "$SCR/$m.out"; mkfifo "$SCR/$m.in"; : > "$SCR/$m.out"
+  if [ $m = new ]; then
+    env TORIRSSERVER_SERVER_CACHE="$SRV" TORIRSSERVER_CACHE="$CLI" TORIRSSERVER_RELOAD_LOCK_WAIT_MS=3000 \
+      "$BIN" "$TREE" "$CLI" "$SCRIPTS" < "$SCR/$m.in" > "$SCR/$m.out" 2> "$SCR/$m.log" &
+  else
+    # Today's world serves the same build's client cache, as the selftest's
+    # old mode does: the two worlds differ only in where the server half
+    # comes from.
+    env -u TORIRSSERVER_SERVER_CACHE TORIRSSERVER_PACK_DIR="$OLDPACK" TORIRSSERVER_CACHE="$CLI" \
+      "$BIN" "$TREE" "$CLI" "$SCRIPTS" < "$SCR/$m.in" > "$SCR/$m.out" 2> "$SCR/$m.log" &
+  fi
+  PID[$m]=$!
+  if [ $m = new ]; then exec 4> "$SCR/$m.in"; FD[$m]=4; else exec 3> "$SCR/$m.in"; FD[$m]=3; fi
+}
+oks(){ grep -c '^ok$' "$SCR/$1.out"; }
+await(){ # mode count
+  while [ "$(oks $1)" -lt "$2" ]; do
+    if ! kill -0 ${PID[$1]} 2>/dev/null; then echo "servcache-reload: the $1 world died (see $SCR/$1.log)"; exit 1; fi
+    sleep 0.2
+  done
+}
+send(){ # mode command...
+  local m=$1; shift; local n; n=$(oks $m)
+  echo "$*" >&${FD[$m]}
+  await $m $((n+1))
+}
+# The last reload's answer of a world.
+answer(){ awk '/^status /{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' "$SCR/$1.out" | sed '/^ok$/d'; }
+status(){ answer $1 | sed -n 's/^status //p' | tail -1; }
+
+start old; start new
+await old 1; await new 1
+check 0 "both worlds booted ($(head -1 $SCR/old.out), $(head -1 $SCR/new.out))"
+
+dumps(){ # step
+  send old dump "$SCR/$1.old.dump"; send new dump "$SCR/$1.new.dump"
+  cmp -s "$SCR/$1.old.dump" "$SCR/$1.new.dump"
+  check $? "$1: the two worlds hold the same ($(wc -l < $SCR/$1.old.dump) dump lines)"
+  if ! cmp -s "$SCR/$1.old.dump" "$SCR/$1.new.dump"; then diff "$SCR/$1.old.dump" "$SCR/$1.new.dump" | head -10; fi
+}
+reload_both(){ # step, old reload args
+  local step=$1; shift
+  send old reload "$@"; answer old > "$SCR/$step.old.answer"
+  send new reload; answer new > "$SCR/$step.new.answer"
+  [ "$(status old)" = 0 ]; check $? "$step: today's reload OK ($(grep '^counts' $SCR/$step.old.answer))"
+  [ "$(status new)" = 0 ]; check $? "$step: the server-cache reload OK ($(grep '^counts' $SCR/$step.new.answer))"
+}
+SPAWNREL=areas/lumbridge/configs/lumbridge.spawn
+
+dumps boot
+
+# 0. Nothing changed: each world's inputs rebuilt as they are, RELOADed with
+#    every row today's editor would send; both worlds hold what they held.
+compile; oldpack; build; check $? "no-op: rebuilt"
+reload_both noop script "$SCRIPTS" group 255 9 spawn $SPAWNREL
+dumps noop
+cmp -s "$SCR/boot.old.dump" "$SCR/noop.old.dump"; check $? "no-op: today's world unchanged"
+cmp -s "$SCR/boot.new.dump" "$SCR/noop.new.dump"; check $? "no-op: the server-cache world unchanged"
+grep -q "config: no record changed" "$SCR/noop.new.answer" && grep -q "scripts: none changed" "$SCR/noop.new.answer" &&
+  grep -q "spawns: the mapspawns index is unchanged" "$SCR/noop.new.answer"
+check $? "no-op: the server-cache reload says nothing changed"
+
+# 1. A server field of an npc: [man] hitpoints 7 -> 9.
+sed -i '/^\[man\]$/,/^hitpoints=/ s/^hitpoints=7$/hitpoints=9/' "$TREE/$NPC"
+oldpack; build; check $? "npc field: rebuilt"
+reload_both npcfield group 255 9
+dumps npcfield
+grep -q " man hp 9 " "$SCR/npcfield.new.dump"; check $? "npc field: man has 9 hitpoints"
+
+# 2. A script body.
+sed -i 's/Bob turns your axe over in his hands and gives it back\./Bob turns your axe over in his hands and gives it back, reloaded./' "$TREE/$SCRIPT"
+compile; check $? "script: compiled"; build; check $? "script: rebuilt"
+reload_both script script "$SCRIPTS"
+dumps script
+[ "$(diff "$SCR/npcfield.new.dump" "$SCR/script.new.dump" | grep -c '^> script ')" -ge 1 ]; check $? "script: a script's code changed in the dump"
+
+# 3. A `.spawn` row added.
+sed -i '0,/^==== NPC ====$/ s/^==== NPC ====$/==== NPC ====\nman                                           3222  3220 0/' "$TREE/$SPAWN"
+build; check $? "spawn add: rebuilt"
+reload_both spawnadd spawn $SPAWNREL
+dumps spawnadd
+grep -q "^spawn npc [0-9]* [0-9]* 3222 3220 0 " "$SCR/spawnadd.new.dump"; check $? "spawn add: the row is in the roster"
+
+# 4. A `.spawn` row removed (one that was there at boot).
+sed -i '/^wilfred  *3228  *3245 0$/d' "$TREE/$SPAWN"
+build; check $? "spawn remove: rebuilt"
+reload_both spawnremove spawn $SPAWNREL
+dumps spawnremove
+! grep -q " 3228 3245 0 " "$SCR/spawnremove.new.dump"; check $? "spawn remove: wilfred's row is gone"
+
+# 5. A suppression row (of a generated-lane row).
+sed -i '0,/^==== NPC ====$/ s/^==== NPC ====$/==== NPC ====\n-giantspider1                                 3200  3238 0/' "$TREE/$SPAWN"
+build; check $? "suppression: rebuilt"
+reload_both suppress spawn $SPAWNREL
+dumps suppress
+! grep -q "^spawn npc [0-9]* [0-9]* 3200 3238 0 " "$SCR/suppress.new.dump"; check $? "suppression: the generated row is gone"
+
+# ---- the server-cache reload's refusals and waits (that world only) ----
+before=$SCR/suppress.new.dump
+same_world(){ send new dump "$SCR/$1.new.dump"; cmp -s "$before" "$SCR/$1.new.dump"; check $? "$1: the world is as it was"; }
+
+# A build holding the lock past the reload's wait: a clean refusal.
+flock -x "$SRV/.pack.lock" sleep 6 & HOLD=$!; sleep 0.5
+send new reload; answer new > "$SCR/locktimeout.answer"
+[ "$(status new)" = 2 ] && grep -q "for more than 3000 ms" "$SCR/locktimeout.answer"; check $? "lock held 6 s: refused after 3000 ms"
+wait $HOLD
+same_world locktimeout
+# A build holding it briefly: the reload waits, then reads the finished cache.
+flock -x "$SRV/.pack.lock" sleep 1.5 & HOLD=$!; sleep 0.3
+send new reload; answer new > "$SCR/lockwait.answer"; wait $HOLD
+[ "$(status new)" = 0 ]; check $? "lock held 1.5 s: the reload waited and read the cache"
+grep -q "waits\|waiting\|wait" "$SCR/new.log"; check $? "lock held 1.5 s: the wait was said"
+
+# A client-visible edit: the npc's name.
+sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of Lumbridge/' "$TREE/$ALLNPC"
+grep -q "^name=Man of Lumbridge$" "$TREE/$ALLNPC"; check $? "client edit: [man] renamed in configs/all.npc"
+# ... built into another client directory: the server cache's stamp no longer
+#     names the client cache the world serves.
+rm -rf "$SCR/cli_other"
+build "$RC" "$SCR/cli_other" "$SRV"; check $? "stamp: built against another client cache"
+send new reload; answer new > "$SCR/stamp.answer"
+[ "$(status new)" = 2 ] && grep -q "pair (stamp" "$SCR/stamp.answer"; check $? "stamp: refused"
+same_world stamp
+# ... built as a pair: a changed client master index, taken live as today's
+#     reload takes a client edit: the changed archives invalidated.
+build; check $? "client master: rebuilt as a pair"
+send new reload; answer new > "$SCR/client.answer"
+[ "$(status new)" = 0 ] && grep -q "client cache: master index" "$SCR/client.answer"; check $? "client master: reloaded, archives invalidated ($(grep 'client cache' $SCR/client.answer))"
+cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"; build; send new reload; answer new > "$SCR/client_back.answer"
+[ "$(status new)" = 0 ]; check $? "client master: the edit undone and reloaded"
+
+# Another composition: refused, a restart.
+if [ -n "$OTHER_RC" ]; then
+  send new dump "$SCR/lanes_before.new.dump"; before=$SCR/lanes_before.new.dump
+  build "$OTHER_RC"; check $? "lanes: the other composition built into the same directories"
+  send new reload; answer new > "$SCR/lanes.answer"
+  [ "$(status new)" = 2 ] && grep -q "lane(s)" "$SCR/lanes.answer"; check $? "lanes: refused"
+  same_world lanes
+  build; send new reload; answer new > "$SCR/lanes_back.answer"
+  [ "$(status new)" = 0 ]; check $? "lanes: this composition rebuilt and reloaded"
+fi
+
+send old quit; send new quit
+echo "servcache-reload: $CHECKS checks, $FAILS failed ($(( $(date +%s) - t0 )) s)"
+[ $FAILS = 0 ]

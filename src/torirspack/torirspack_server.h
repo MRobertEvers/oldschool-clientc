@@ -87,6 +87,18 @@
  *                those bytes is the register every band of the type was made
  *                with (the build checks each band against it), so a reader
  *                needs nothing beside the cache to read a server section.
+ *   lanes        one file: which lanes the records were composed with
+ *                (`[sources] lanes`) and, when the cache packs scripts, which
+ *                lanes sscompile compiled them with (TorirsPack_LanesEncode,
+ *                torirspack_format.h). The build refuses a layout whose
+ *                `ported/<lane>/configs` roots, `[sources] lanes` and scripts
+ *                disagree; the server refuses such a cache again at boot,
+ *                and holds the mapspawns index's own lane list to it.
+ *   inputs       file 0: every file the build read, with its size, mtime and
+ *                hash (torirsserver/torirs_pack_inputs.h); file 1, when the
+ *                cache packs scripts: sscompile's `pack.manifest`, byte for
+ *                byte. The server checks both against the content tree at
+ *                boot (ToriRSServer_ServCacheInputsCheck).
  *   <ns> @ ...   a server-only name table (stat, category): a type of names
  *                with no record body; one file per name, file id = its id,
  *                the name's bytes (no terminator). Replaces today's groups

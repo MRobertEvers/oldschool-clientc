@@ -233,6 +233,11 @@ listed took the reload live (no relog -- the same (slot, generation)); one that
 is gone is started again. A lane that is not up when RUN reaches the reload is
 launched on the packs the RUN just built instead, so nothing is owed a reload.
 
+A server booted from a server cache (`TORIRSSERVER_SERVER_CACHE`) keeps the
+same guarantees by another route: a RELOAD re-reads the rebuilt cache pair
+whole, under its locks, and applies what changed all or nothing
+(docs/PACK_REVCONFIG.md, "Live reload from the server cache").
+
 1. **Diff, don't reload.** Read the new manifest; a script whose `script` line's
    hash differs from the loaded one changed; a missing line is a retired id; a new
    id is a new script. For the server pack, an `archive` line whose hash differs is
