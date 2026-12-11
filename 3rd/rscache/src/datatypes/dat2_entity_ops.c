@@ -18,7 +18,8 @@ RSCache_EntityOpsFreeInplace(struct RSCache_EntityOps* ops)
 {
     int i;
 
-    assert(ops);
+    if( !ops )
+        return;
     for( i = 0; i < RSCACHE_ENTITY_OPS_SLOTS; i++ )
     {
         RSCACHE_FREE(ops->ops[i]);
