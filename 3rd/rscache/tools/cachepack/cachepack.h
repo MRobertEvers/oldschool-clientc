@@ -291,7 +291,14 @@ cp_ctx_fields(
     struct CP_Ctx* ctx,
     enum CP_TypeId type);
 
-/** `<statedir>/<file>`, or `<srcdir>/pack/<file>` when no statedir is set:
+/** The reference table `table_id` of the open cache, made (format 7, sizes)
+ *  when it has none. */
+struct RSCache_ReferenceTable*
+cp_reference_ensure(
+    struct CP_Ctx* ctx,
+    int table_id);
+
+/** `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>` when no statedir is set:
  *  the path of one of this revision's statement files (CP_Ctx.statedir). */
 void
 cp_state_path(
@@ -779,12 +786,17 @@ struct CP_Ctx
      *  shared asset file can (each table's `.groups`, the map keys, the long
      *  script vars, the sprite encodings). They are facts about one revision,
      *  so they sit beside that revision's pack files, never beside an asset.
-     *  Empty: `<srcdir>/pack` (an unpacked tree); a pack revconfig's own
+     *  Empty: `<srcdir>/pack/<rev_name>` (an unpacked tree), which is where
+     *  that revision's pack_revconfig_<rev>.ini goes; a pack revconfig's own
      *  directory otherwise (cp_rev_open). Read it through cp_state_path. */
     char statedir[1024];
     /** The revision's map key file when it is stated somewhere else (a pack
      *  revconfig's `[sources] keys`). Empty: `5_maps.xteas.json` in statedir. */
     char keys_file[1024];
+    /** `pack --revconfig --exact`: no base cache is opened; an empty cache
+     *  created at this path stands in for it (its tables start empty and the
+     *  revision's statements restate every one). Empty: the base is read. */
+    char rev_empty_base[1024];
     /** The rank-0 export states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's

@@ -26,6 +26,29 @@ def read(root, rel):
         return f.read()
 
 
+def stated_gameval(root, rev, name, names):
+    """gamevals/<rev>/<name>.bin + .memberpack as tools/pack_pure_split.py
+    writes them: a stored group (an uncompressed container of one file per id,
+    each the bare name) and its file ids."""
+    import struct
+    ids = sorted(names)
+    files = [names[i].encode() for i in ids]
+    if len(files) == 1:
+        payload = files[0]
+    else:
+        payload = b"".join(files)
+        sizes = b"".join(struct.pack(">i", len(f) if k == 0 else len(f) - len(files[k - 1]))
+                         for k, f in enumerate(files))
+        payload += sizes + b"\x01"
+    stored = b"\x00" + struct.pack(">I", len(payload)) + payload + b"\x00\x01"
+    path = os.path.join(root, "gamevals", rev, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".bin", "wb") as f:
+        f.write(stored)
+    put(root, "gamevals/%s/%s.memberpack" % (rev, name),
+        "".join("%d=record_%d\n" % (i, i) for i in ids))
+
+
 def body(text):
     """The lines that are not comments or blank."""
     return [l for l in text.split("\n") if l.strip() and not l.lstrip().startswith(";")]
@@ -322,6 +345,11 @@ class Tree(unittest.TestCase):
             12: {0: {0}, 1: {0}, 2: {0}, 3: {0}},
             24: {0: set(), 1: set(), 3: set(), 4: set(), 10: set()},
         }
+        put(self.root, "configs/all.varbit.compack", "0=varbit_x\n")
+        for g, n in ((0, "gameval_obj"), (1, "gameval_npc"), (4, "gameval_varbit"),
+                     (10, "gameval_10")):
+            stated_gameval(self.root, "osrs243", n, {0: "x"})
+        stated_gameval(self.root, "osrs243", "gameval_varp", {0: "mcannon"})
         _, stats = init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
         out = os.path.join(self.root, "pack/osrs243")
         rc = read(out, "pack_revconfig_osrs243.ini")
@@ -339,7 +367,8 @@ class Tree(unittest.TestCase):
         self.assertIn("tables/npc.client.names", npc)
         gv = body(read(out, "24_gamevals.pack"))
         self.assertNotIn("14 = gameval_14", gv)
-        self.assertIn("10 = gameval_10", gv)
+        self.assertIn("10 = osrs243/gameval_10", gv)  # the cache's, stated
+        self.assertIn("3 = osrs243/gameval_varp", gv)
         cands = body(read(out, "lane_candidates.txt"))
         self.assertIn("record npc 2 ours_in_all", cands)
         self.assertIn("record npc 27400 td_melee", cands)
@@ -347,6 +376,19 @@ class Tree(unittest.TestCase):
         self.assertIn("group 24 14 gameval_14", cands)
         self.assertNotIn("record npc 16777216 td_server", cands)  # never the client's
         self.assertEqual(stats["candidates"], len(cands))
+
+    def test_pure_gamevals_must_match_the_tree(self):
+        """A stated gameval name the tree spells otherwise (its kind stripped)
+        refuses the layout, naming both spellings."""
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {3: {0}}}
+        stated_gameval(self.root, "osrs243", "gameval_varp", {0: "mcannon_cache"})
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "osrs243", None, pure=True, inventory=inventory)
+        self.assertIn("`mcannon_cache`, the tree `mcannon`", str(e.exception))
+        put(self.root, "configs/all.varp.compack", "0=varp_mcannon_cache\n")
+        init.generate(self.root, "osrs243", None, pure=True, inventory=inventory,
+                      force=True)  # the tree's kind-carrying name, stripped, agrees
 
     def test_pure_asset_redirect(self):
         """pack/<rev>_pure_assets.txt: the pure client packs the cache's copy

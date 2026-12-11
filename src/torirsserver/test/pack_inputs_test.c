@@ -202,6 +202,9 @@ main(void)
     put("tree/ported/lane_b/configs/b.npc", "[b]\n");
     put("tree/ported/lane_b/pack/npc.names", "27500=b\n");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 243\n");
+    /* A game server's rules beside a pack revconfig in pack/<rev>/: read by
+     * the server, built into no cache. */
+    put("tree/pack/osrs243/server_revconfig_osrs243.ini", "[login]\ncheck_crcs = 0\n");
     put("out/scripts/scripts.info", "8 bytes!");
     put("out/scripts/blobs/0", "body0");
     put("out/scripts/blobs/1", "body1");
@@ -224,8 +227,14 @@ main(void)
               strstr(strstr(g_text, " pack/2_configs.pack\n") + 1, " pack/2_configs.pack\n") == NULL,
           "a file two ways reach is listed once");
 
+    CHECK(strstr(g_text, "server_revconfig") == NULL, "not a server revconfig (no cache is built from it)");
+
     printf("fresh:\n");
     CHECK(check(&seen) == 0, "a fresh tree has no differences");
+
+    printf("the server revconfig edited:\n");
+    put("tree/pack/osrs243/server_revconfig_osrs243.ini", "[login]\ncheck_crcs = 1\n");
+    CHECK(check(&seen) == 0, "turning the login check on does not make the cache stale");
 
     printf("touched (same bytes), and a lane the build did not compose grows:\n");
     touch("tree/configs/npc/hans.npc");

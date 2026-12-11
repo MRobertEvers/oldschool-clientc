@@ -97,8 +97,10 @@ struct LC_Pack
      * `lc_pack_trailing` the raw bytes); the whole-line comments and blank lines
      * immediately before the id, anchored to *the id that follows* so a file
      * sorted on write keeps a justification beside what it justifies
-     * (`lc_pack_preceding`); and an optional archive identifier for when the pack
-     * name is not what the client hashes (`enum LC_PackHashKind`).
+     * (`lc_pack_preceding`); an optional archive identifier for when the pack
+     * name is not what the client hashes (`enum LC_PackHashKind`); and the
+     * `file("<path>")` saying where the id's files are under its kind's folder
+     * when not at its name (`lc_pack_file`; NULL: at the name).
      */
     struct LC_PackPage** pages;
     int page_count;
@@ -358,6 +360,19 @@ lc_pack_set_note(
     const char* text);
 
 /** `hashname("…")` text, or NULL. */
+/** `id`'s `file("...")` path, or NULL when its files are at its name. */
+const char*
+lc_pack_file(
+    const struct LC_Pack* pack,
+    int id);
+
+/** Set (or, with NULL, clear) `id`'s `file("...")`. The id must be listed. */
+int
+lc_pack_set_file(
+    struct LC_Pack* pack,
+    int id,
+    const char* path);
+
 const char*
 lc_pack_hashname(
     const struct LC_Pack* pack,

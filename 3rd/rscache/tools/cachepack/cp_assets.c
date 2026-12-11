@@ -1286,13 +1286,16 @@ export_one(
         }
 
         const char* name = cp_asset_name_ensure(ctx, id, archive_id);
+        /* Where its files go: the pack line's file("...") when it has one
+         * (a re-unpack into a tree that filed it elsewhere), else its name. */
+        const char* file = cp_asset_file(ctx, id, archive_id);
         char path[1500];
 
         const struct CP_AssetCodec* codec = asset_codec(asset);
 
         if( codec && codec->write )
         {
-            snprintf(path, sizeof(path), "%s/%s", root, name);
+            snprintf(path, sizeof(path), "%s/%s", root, file);
             char* slash = strrchr(path, '/');
             if( slash )
             {
@@ -1342,7 +1345,7 @@ export_one(
             {
                 struct LC_Pack members;
                 char stem[1600];
-                snprintf(stem, sizeof(stem), "%s/%s", root, name);
+                snprintf(stem, sizeof(stem), "%s/%s", root, file);
                 cp_member_pack_load(&members, stem, "filepack", asset->pack);
                 if( ensure_dir_recursive(stem) == 0 )
                 {
@@ -1371,7 +1374,7 @@ export_one(
                                 snprintf(stem_buf, sizeof(stem_buf), "%d", file_id);
                                 member_name = stem_buf;
                             }
-                            snprintf(fallback, sizeof(fallback), "%s/%s.%s", name, member_name,
+                            snprintf(fallback, sizeof(fallback), "%s/%s.%s", file, member_name,
                                      cp_asset_extension(id, member, member_size));
                             listed = fallback;
                             lc_pack_set(&members, file_id, listed);
@@ -1407,7 +1410,7 @@ export_one(
              * would name the archive after one of the files inside it. */
             const char* ext = cp_asset_extension(
                 id, payload, archive->file_count > 1 ? CP_ASSET_SIZE_ARCHIVE : payload_size);
-            snprintf(path, sizeof(path), "%s/%s.%s", root, name, ext);
+            snprintf(path, sizeof(path), "%s/%s.%s", root, file, ext);
             /* A renamed model carries its subdirectory in the name. */
             char* slash = strrchr(path, '/');
             if( slash )
@@ -1440,7 +1443,7 @@ export_one(
                 struct LC_Pack members;
                 char stem[1600];
 
-                snprintf(stem, sizeof(stem), "%s/%s", root, name);
+                snprintf(stem, sizeof(stem), "%s/%s", root, file);
                 memset(&members, 0, sizeof(members));
                 snprintf(members.type, sizeof(members.type), "record");
                 int member_ok = 1;
@@ -1645,18 +1648,30 @@ void
 cp_asset_path(
     const struct CP_Ctx* ctx,
     const struct CP_Asset* asset,
-    const char* name,
+    const char* file,
     char* out,
     size_t cap)
 {
     assert(ctx);
     assert(asset);
-    assert(name);
+    assert(file);
     assert(out);
-    if( name[0] == '/' )
-        snprintf(out, cap, "%s%s", ctx->srcdir, name);
-    else
-        snprintf(out, cap, "%s/%s/%s", ctx->srcdir, asset->dir, name);
+    snprintf(out, cap, "%s/%s/%s", ctx->srcdir, asset->dir, file);
+}
+
+const char*
+cp_asset_file(
+    const struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id)
+{
+    const struct LC_Pack* pack;
+    const char* file;
+
+    assert(ctx);
+    pack = &ctx->names.asset_packs[id];
+    file = lc_pack_file(pack, archive_id);
+    return file ? file : cp_asset_name_get((struct CP_Ctx*)ctx, id, archive_id);
 }
 
 /*
@@ -1671,7 +1686,7 @@ cp_asset_payload(
     struct CP_Ctx* ctx,
     enum CP_AssetId id,
     int archive_id,
-    const char* name,
+    const char* file,
     uint8_t** out_payload,
     int* out_payload_size,
     int** out_file_ids,
@@ -1680,13 +1695,14 @@ cp_asset_payload(
     const struct CP_Asset* asset = cp_asset(id);
 
     assert(ctx);
-    assert(name);
+    assert(file);
     assert(out_payload);
     assert(out_payload_size);
     assert(out_file_ids);
     assert(out_file_count);
+    const char* name = file; /* for the messages: the path is what was looked for */
     char base[1600];
-    cp_asset_path(ctx, asset, name, base, sizeof(base));
+    cp_asset_path(ctx, asset, file, base, sizeof(base));
 
     uint8_t* payload = NULL;
     int payload_size = 0;
@@ -1913,15 +1929,17 @@ import_one(
         const char* name = lc_pack_name(pack, archive_id);
         if( !name )
             continue;
+        /* The bytes are at the line's file("...") path, or at its name. */
+        const char* file = cp_asset_file(ctx, id, archive_id);
 
         char base[1600];
-        snprintf(base, sizeof(base), "%s/%s", root, name);
+        snprintf(base, sizeof(base), "%s/%s", root, file);
 
         uint8_t* payload = NULL;
         int payload_size = 0;
         int* file_ids = NULL;
         int file_count = 0;
-        int got = cp_asset_payload(ctx, id, archive_id, name, &payload, &payload_size, &file_ids,
+        int got = cp_asset_payload(ctx, id, archive_id, file, &payload, &payload_size, &file_ids,
                                    &file_count);
 
         if( got == CP_ASSET_PAYLOAD_DECLINED )
@@ -1975,7 +1993,7 @@ import_one(
                 if( missing <= 5 )
                     fprintf(stderr, "cachepack: %s/%s is indexed and in the cache, "
                                     "but no file is on disk\n",
-                            asset->dir, name);
+                            asset->dir, file);
             }
             else
             {
