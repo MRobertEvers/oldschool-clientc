@@ -37,6 +37,7 @@
 #include "torirs_server_control.h"
 #include "torirs_server_packcheck.h"
 #include "torirs_server_servcache.h"
+#include "torirs_server_revconfig.h"
 #include "torirs_server_servpack.h"
 #include "torirs_server_session.h"
 #include "torirs_mapspawns.h"
@@ -466,6 +467,14 @@ reload_prepare(
                    dir);
             return 0;
         }
+    }
+    if( !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
+    {
+        refuse(result,
+               "the rebuilt server cache %s was not built from the pack revconfig the server "
+               "revconfig names (see the server log)",
+               dir);
+        return 0;
     }
     if( !ToriRSServer_ServCacheLanesCheck(cache, "RELOAD REFUSED") )
     {

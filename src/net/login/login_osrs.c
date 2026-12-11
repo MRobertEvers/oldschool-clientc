@@ -124,30 +124,6 @@ seed_isaac(struct LoginOsrs* h)
     isaac_seed(h->net->random_in, (int*)sin, 4);
 }
 
-/* --- the four CRC byte orders from loginblock.h ------------------------- */
-
-static void
-p4_order(struct RSCache_Buffer* b, int32_t v, int order)
-{
-    uint8_t const b3 = (uint8_t)(v >> 24), b2 = (uint8_t)(v >> 16);
-    uint8_t const b1 = (uint8_t)(v >> 8), b0 = (uint8_t)v;
-    switch( order )
-    {
-    case OSRS_LOGIN_CRC_BE:
-        p1(b, b3); p1(b, b2); p1(b, b1); p1(b, b0);
-        break;
-    case OSRS_LOGIN_CRC_LE:
-        p1(b, b0); p1(b, b1); p1(b, b2); p1(b, b3);
-        break;
-    case OSRS_LOGIN_CRC_ALT2:
-        p1(b, b1); p1(b, b0); p1(b, b3); p1(b, b2);
-        break;
-    default: /* OSRS_LOGIN_CRC_ALT3 */
-        p1(b, b2); p1(b, b3); p1(b, b0); p1(b, b1);
-        break;
-    }
-}
-
 /*
  * Host platform stats.
  *
@@ -263,11 +239,32 @@ build_login_block(struct LoginOsrs* h)
     write_host_platform_stats(&bbuf);
     p1(&bbuf, 0); /* secondClientType */
     p4_1234(&bbuf, 0); /* reflectionCheckerConst */
-    for( int i = 0; i < OSRS_LOGIN_CRC_COUNT; i++ )
     {
-        struct OsrsLoginCrcSlot slot = g_osrs_login_crc_order[i];
-        int32_t v = slot.index < 9 ? h->net->rev->jag_checksum[slot.index] : 0;
-        p4_order(&bbuf, v, slot.order);
+        /* The CRC of each reference table of the cache this client runs from,
+         * in the block's slots (login_osrs_block.h). A client whose app
+         * stated none (ToriRS_Network_SetArchiveCrcs: no dat2 cache on this
+         * side, the browser build, or a test) sends the bytes it always sent:
+         * the jag checksums the revision table carries for indexes 0-8, zeros
+         * for the rest -- which a server with the check off does not read,
+         * and one with it on answers "game updated". */
+        int const revision = h->net->rev->number ? h->net->rev->number
+                                                 : h->net->rev->client_version;
+        struct OsrsLoginCrcLayout const layout = osrs_login_crc_layout(revision);
+        uint32_t crc[TORIRS_NET_ARCHIVE_CRC_MAX];
+        uint8_t block[4 * OSRS_LOGIN_CRC_MAX];
+        int crc_count = h->net->archive_crc_count;
+
+        memset(crc, 0, sizeof(crc));
+        if( crc_count > 0 )
+            memcpy(crc, h->net->archive_crc, sizeof(crc[0]) * (size_t)crc_count);
+        else
+        {
+            for( int i = 0; i < 9; i++ )
+                crc[i] = (uint32_t)h->net->rev->jag_checksum[i];
+            crc_count = 9;
+        }
+        osrs_login_crc_encode(layout, crc, crc_count, block);
+        pdata(&bbuf, block, 4 * layout.count);
     }
 
     /* XTEA leaves any tail shorter than 8 bytes in the clear, and so does the
