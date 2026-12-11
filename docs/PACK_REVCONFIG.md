@@ -705,7 +705,7 @@ shared folders, and it names everything it packs.
     scripts.sources                   every script source the OS1 world compiles
     meta.ini                          the cache's unpack header
     5_maps.xteas.json                 the map keys
-    <n>_<x>.groups .hashes            the cache's group lists and name hashes (the unpack)
+    <n>_<x>.groups                    the cache's group lists (the unpack)
     8_sprites.encoding                how each sprite was stored
     12_clientscripts.long.vars        the clientscripts' long variables
     assets.manifest                   what the unpack wrote, for its edit check
@@ -723,8 +723,10 @@ builds the OS1 pair with no unpack step.
 the symbol scripts use, and the file under the pack's kind folder (named
 on the file's first line, `// files: interfaces/`). Where the unpack has
 no name for a group of a named index (OS1's sprites, songs, scripts), the
-reference table's name hash is in the pack's `.hashes` file, so the
-reference table keeps Jagex's name hashes.
+line also carries the cache's own name hash before `file()`:
+`hashname("scape main")` when the text that hashes to it is known, else
+`hashcode(N)` (`3rd/rscache/src/rscache_packline.h`), so the reference
+table keeps Jagex's name hashes.
 
 **The revision's names are in its own folders.** The revconfig states
 `[sources] names = revision`: every reader (cachepack, torirspack,
@@ -833,8 +835,9 @@ python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <conte
 # did; make -C src check-pack-revconfigs fails when the committed pack/osrs1
 # is not what the generator writes)
 make -C src pack-revconfig-osrs1
-# the listed scripts compiled from the tree, the pair built and
-# stamp-checked, then torirsserver --check-world (no unpack step):
+# the listed scripts compiled from the tree, the pair built (torirspack
+# build --exact: no base cache) and stamp-checked, then torirsserver
+# --check-world (no unpack step):
 make -C src torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<content>
 #   -> build/servcache/osrs1/{client,server}
 # the client output against cache.osrs1, byte for byte (needs the compiled
@@ -847,15 +850,18 @@ TORIRSSERVER_SERVER_CACHE=build/servcache/osrs1/server TORIRSSERVER_CONTENT=<con
     src/<objdir>/torirsserver --rev osrs1
 ```
 
-`torirspack build` still takes `--base cache.osrs1`: the cache is the
-base its client output is finished against. `cachepack exact` is the
-check that the tree alone packs back to it.
+Nothing in the world build reads cache.osrs1: `torirspack build --exact`
+packs the client from the tree alone, and it equals cache.osrs1 group for
+group, reference tables included. The cache is read by the unpack (to
+regenerate) and by `cachepack exact` (to check).
 
 ### Gates
 
 - **The client output is cache.osrs1, exactly.** `cachepack exact --cache
   cache.osrs1 --revconfig <content>/pack/osrs1/pack_revconfig_osrs1.ini`:
   every group and reference table byte for byte, and the master index.
+  The world target's own client (`torirspack build --exact`) is held to
+  the same: every group of every index, 255 included, is cache.osrs1's.
 - **Unpacking OS1 changes nothing 243 reads.** The osrs243 pair is byte
   for byte the same with OS1 in the pool or not.
 - **The world boots clean and plays.** No unresolved engine id, a new

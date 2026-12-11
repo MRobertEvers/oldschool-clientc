@@ -11009,16 +11009,15 @@ check-pack-revconfigs:
 # pack/$(WORLD)/scripts.sources lists, compiled against the revision's names
 # into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
 # pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
-# check-pack-revconfigs holds it to the generator) on the revision's cache as
-# its base (torirspack has no base-less build; `cachepack exact --revconfig`
-# is the one that needs none); the stamp check; and `torirsserver
+# check-pack-revconfigs holds it to the generator) with --exact: no base
+# cache, the client packed from the tree alone and equal to cache.$(WORLD)
+# byte for byte; the stamp check; and `torirsserver
 # --check-world` (an engine name the world neither has nor states absent
 # fails the build, naming its feature). Boot it with
 #   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content tree>
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
-WORLD_CACHE ?= $(REPO_ROOT)/cache.$(WORLD)
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
@@ -11039,7 +11038,7 @@ torirsserver-servcache-world: $(SSC_BIN)
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
+		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --exact \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
 		--state $(WORLD_SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
