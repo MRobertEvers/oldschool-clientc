@@ -1,23 +1,26 @@
 /**
- * Id allocation (editor_alloc.h) against tools/ss_allocate.py.
+ * New names (editor_alloc.h) against the tree's one id rule
+ * (rscache_nameids.h).
  *
- *   editor_alloc_test <content-dir> <oracle-output> <oracle-dir>
+ *   editor_alloc_test <content-dir> <scratch-dir> <namespace>...
  *
- * The oracle (editor_alloc_oracle.py) ran ss_allocate.py's own functions over
- * the same tree and wrote, per namespace, the floor, the base, the id and
- * spelling one fresh name gets, the authority and the layer sizes, plus the
- * ledger bytes write_pack would leave. This loads each namespace from the
- * tree, must reach every one of those numbers, and must produce the same
- * ledger bytes by APPLYING its commands to the ledger's text — the allocator
- * never writes a file.
+ * The agreement: for every namespace given, every name of every table of the
+ * real tree has, in the editor's state, the id RSCache_NameIdsLoad gives it,
+ * and the mark and the server-only base agree. Then a server-only name and a
+ * client name are coined, one after the other; after each the root's table
+ * with the new line in it is written to a scratch tree (beside links to the
+ * real tree's configs/ and ported/) and loaded again by RSCache_NameIdsLoad:
+ * the coined name must have the id the editor handed out, and every other
+ * name the id the editor now gives it.
  *
- * Then the rules on small layers: held ids are skipped, a bare var name its
- * full spelling binds is known, a new var is `<kind>_torirs_<name>` and a full
- * name is taken as written (a name holds no id), the varp ceiling holds, cache-owned ids
- * never go into the ledger, membership lines are not doubled, an append
- * larger than one splice is split, and the whole plan undoes as one stroke.
+ * Then the rules on fixture trees written under the scratch directory (the
+ * mark from the root's and the lanes' compacks and every pin, first
+ * appearance across the root and the lanes, a lane pinning a root name, a
+ * malformed table, two pins of one name, a var's spelling, the varp
+ * ceiling, a composed namespace), the plan and its undo, copies of real
+ * records, and the server half of a copy.
  *
- * Read-only over the content tree.
+ * Read-only over the content tree; every write is under <scratch-dir>.
  */
 
 #include "editor/test/editor_test_text.h"
@@ -26,16 +29,15 @@
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 #include "torirsserver/torirs_server.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-_Static_assert(
-    EDITOR_ALLOC_VARP_CEILING
-        == TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
-    "the editor's varp ceiling is the server's varp array");
+#include <sys/stat.h>
+#include <unistd.h>
 
 static int g_checks;
 static int g_failures;
@@ -87,6 +89,58 @@ slurp(
     return data;
 }
 
+/** mkdir -p of every directory above `path` (and `path` itself when it ends
+ *  in '/'). */
+static void
+make_dirs(const char* path)
+{
+    char buf[4096];
+
+    snprintf(buf, sizeof(buf), "%s", path);
+    for( char* at = buf + 1; *at; at++ )
+    {
+        if( *at != '/' )
+            continue;
+        *at = '\0';
+        if( mkdir(buf, 0755) != 0 && errno != EEXIST )
+        {
+            fprintf(stderr, "mkdir %s: %s\n", buf, strerror(errno));
+            exit(2);
+        }
+        *at = '/';
+    }
+}
+
+static void
+write_bytes(
+    const char* path,
+    const char* text,
+    size_t length)
+{
+    FILE* f;
+
+    make_dirs(path);
+    f = fopen(path, "wb");
+    if( !f || (length > 0 && fwrite(text, 1, length, f) != length) )
+    {
+        fprintf(stderr, "cannot write %s\n", path);
+        exit(2);
+    }
+    fclose(f);
+}
+
+static void
+write_text(
+    const char* root,
+    const char* relative,
+    const char* text)
+{
+    char path[4096];
+
+    snprintf(path, sizeof(path), "%s/%s", root, relative);
+    write_bytes(path, text, strlen(text));
+}
+
 static struct Editor_Doc g_doc;
 
 /** Open TEXT document `key` holding `text` (NULL = absent, empty). */
@@ -125,422 +179,428 @@ apply_all(
     return applied;
 }
 
-/* ---- against the script --------------------------------------------------- */
+/* ---- against the loader ------------------------------------------------------ */
+
+/**
+ * The editor's state of `ns` and RSCache_NameIdsLoad over `tree` agree: the
+ * mark, the base, and every row's id. `what` prefixes the failures. Returns
+ * the rows compared (-1 when the loader refused the tree).
+ */
+static int
+agree(
+    const struct Editor_AllocNs* state,
+    const char* tree,
+    const char* ns,
+    const char* what)
+{
+    struct RSCache_NameIds ids;
+    char err[512];
+    char line[1024];
+    int mismatches = 0;
+
+    err[0] = '\0';
+    if( !RSCache_NameIdsLoad(tree, ns, &ids, err, (int)sizeof(err)) )
+    {
+        snprintf(line, sizeof(line), "%s: the loader refuses %s's tables: %s", what, ns, err);
+        check(!state->valid, line);
+        return -1;
+    }
+    snprintf(line, sizeof(line), "%s: %s loads in the editor too (%s)", what, ns, state->error);
+    check(state->valid, line);
+    snprintf(line, sizeof(line), "%s: %s's mark is the loader's (%lld, loader %lld)", what, ns,
+        (long long)state->high_water, (long long)ids.high_water);
+    check(state->high_water == ids.high_water, line);
+    snprintf(line, sizeof(line), "%s: %s's server-only base is the loader's (%lld, loader %u)", what, ns,
+        (long long)state->server_base, ids.server_base);
+    check(state->server_base == (int64_t)ids.server_base, line);
+    for( int i = 0; i < ids.count; i++ )
+    {
+        int64_t id = -1;
+
+        if( Editor_AllocNsLookup(state, ids.rows[i].name, &id, NULL, 0) && id == (int64_t)ids.rows[i].id )
+            continue;
+        if( mismatches++ < 5 )
+        {
+            snprintf(line, sizeof(line), "%s: %s `%s` is %lld in the editor, %u by the loader", what, ns,
+                ids.rows[i].name, (long long)id, ids.rows[i].id);
+            check(0, line);
+        }
+    }
+    snprintf(line, sizeof(line), "%s: every %s name has the loader's id (%d rows, %d differ)", what, ns, ids.count,
+        mismatches);
+    check(mismatches == 0, line);
+    {
+        int const count = ids.count;
+
+        RSCache_NameIdsFree(&ids);
+        return count;
+    }
+}
+
+/** A scratch tree whose configs/ and ported/ are the real tree's (links) and
+ *  whose pack/<ns>.names is `text`. */
+static void
+scratch_tree(
+    const char* scratch,
+    const char* content_dir,
+    const char* ns,
+    const char* text,
+    size_t length)
+{
+    char path[4096];
+    char target[4096];
+    struct stat st;
+
+    snprintf(path, sizeof(path), "%s/pack/%s.names", scratch, ns);
+    write_bytes(path, text, length);
+    for( int i = 0; i < 2; i++ )
+    {
+        const char* sub = i == 0 ? "configs" : "ported";
+
+        snprintf(path, sizeof(path), "%s/%s", scratch, sub);
+        snprintf(target, sizeof(target), "%s/%s", content_dir, sub);
+        if( lstat(path, &st) == 0 || stat(target, &st) != 0 )
+            continue;
+        if( symlink(target, path) != 0 )
+        {
+            fprintf(stderr, "symlink %s: %s\n", path, strerror(errno));
+            exit(2);
+        }
+    }
+}
 
 static void
-test_against_oracle(
+test_against_loader(
     const char* content_dir,
-    const char* oracle_path,
-    const char* oracle_dir)
+    const char* scratch_dir,
+    char** namespaces,
+    int count)
 {
-    FILE* oracle = fopen(oracle_path, "r");
-    char line[1024];
-    int namespaces = 0;
-    int ledgers = 0;
+    int rows = 0;
+    int coined = 0;
 
-    check(oracle != NULL, "the oracle's output is readable");
-    if( !oracle )
-        return;
-
-    while( fgets(line, sizeof(line), oracle) )
+    for( int n = 0; n < count; n++ )
     {
-        char ns[48];
-        char name[128];
-        char authority[32];
-        int floor;
-        int base;
-        int next;
-        int ledger_names;
-        int other_names;
-        int highest_other;
+        const char* ns = namespaces[n];
         struct Editor_AllocNs state;
-        char what[256];
+        char scratch[4096];
+        char what[512];
+        int64_t ids[2];
+        char names[2][EDITOR_CMD_NAME_MAX];
+        int got;
 
-        if( sscanf(line,
-                "%47s %d %d %d %127s %31s %d %d %d",
-                ns,
-                &floor,
-                &base,
-                &next,
-                name,
-                authority,
-                &ledger_names,
-                &other_names,
-                &highest_other)
-            != 9 )
+        check(Editor_AllocNsLoad(&state, content_dir, ns) == state.valid, "the load says what it found");
+        got = agree(&state, content_dir, ns, "the tree");
+        if( got < 0 )
+        {
+            Editor_AllocNsFree(&state);
             continue;
-        namespaces++;
-
-        check(Editor_AllocNsLoad(&state, content_dir, ns), "the namespace loads");
-#define SAME(cond, label)                                                                          \
-    snprintf(what, sizeof(what), "%s: %s", ns, label);                                             \
-    check(cond, what)
-        SAME(state.floor == floor, "floor matches ss_allocate.py's declared_base");
-        SAME(state.ids_server == (strcmp(authority, "server") == 0), "ids authority matches");
-        SAME(state.ledger.count == ledger_names, "ledger bindings match read_pack");
-        SAME(state.other.count == other_names, "other-layer bindings match other_layers");
-        SAME(state.highest_other == highest_other, "other layers' highest id matches");
-        SAME(Editor_AllocNsBase(&state) == base, "base = max(mark, floor) matches");
-        SAME(Editor_AllocNsNextId(&state) == next, "the next free id matches");
-        if( state.floor != floor || Editor_AllocNsBase(&state) != base )
-            fprintf(stderr, "  %s: C floor %d base %d next %d, script floor %d base %d next %d\n",
-                ns, state.floor, Editor_AllocNsBase(&state), Editor_AllocNsNextId(&state), floor,
-                base, next);
-
-        if( state.ids_server && !state.not_allocatable )
-        {
-            /* The ledger path end to end: plan, apply to the ledger's text,
-             * compare with write_pack's bytes. */
-            char ledger_path[4096];
-            char expect_path[4096];
-            char key[EDITOR_DOC_KEY_MAX];
-            size_t ledger_length;
-            size_t expect_length;
-            char* ledger;
-            char* expect;
-            struct Editor_AllocRequest request;
-            struct Editor_AllocResult result;
-            struct Editor_Cmd commands[8];
-            struct Editor_UndoStack undo;
-            struct Editor_TextDoc* text;
-
-            snprintf(ledger_path, sizeof(ledger_path), "%s/pack/%s.alloc", content_dir, ns);
-            snprintf(expect_path, sizeof(expect_path), "%s/%s.alloc", oracle_dir, ns);
-            ledger = slurp(ledger_path, &ledger_length);
-            expect = slurp(expect_path, &expect_length);
-
-            memset(&request, 0, sizeof(request));
-            request.ns = ns;
-            request.name = "editor_alloc_probe";
-            request.target = EDITOR_ALLOC_LEDGER;
-            request.id_file.text = ledger;
-            request.id_file.length = ledger_length;
-            Editor_AllocPlan(&state, &request, commands, 8, &result);
-            SAME(result.status == EDITOR_ALLOC_OK, "a fresh name is allocated");
-            SAME(result.id == next && strcmp(result.name, name) == 0,
-                "the id and spelling match the script's");
-
-            memset(&g_doc, 0, sizeof(g_doc));
-            Editor_DocInit(&g_doc, NULL);
-            Editor_UndoInit(&undo);
-            Editor_AllocDocKey(ns, "alloc", key, sizeof(key));
-            text = open_text(key, ledger, ledger_length);
-            SAME(text != NULL, "the ledger opens as a TEXT document");
-            if( text )
-            {
-                SAME(apply_all(&undo, commands, result.command_count) == result.command_count,
-                    "every command applies");
-                SAME(expect && text->length == expect_length
-                         && memcmp(text->text, expect, expect_length) == 0,
-                    "the ledger after the commands is write_pack's, byte for byte");
-                Editor_UndoUndo(&undo, &g_doc, NULL, NULL);
-                SAME(text->length == ledger_length
-                         && (ledger_length == 0 || memcmp(text->text, ledger, ledger_length) == 0),
-                    "one undo takes the allocation back");
-            }
-            Editor_UndoFree(&undo);
-            Editor_DocFree(&g_doc);
-            free(ledger);
-            free(expect);
-
-            /* An empty ledger: header, marker, line. */
-            snprintf(expect_path, sizeof(expect_path), "%s/%s.empty.alloc", oracle_dir, ns);
-            expect = slurp(expect_path, &expect_length);
-            {
-                struct Editor_AllocText empty = { NULL, 0 };
-                char bytes[4096];
-                size_t length = Editor_AllocLedgerAppend(ns, &empty, next, name, bytes, sizeof(bytes));
-
-                SAME(expect && length == expect_length && memcmp(bytes, expect, length) == 0,
-                    "an empty ledger gets write_pack's header and marker");
-            }
-            free(expect);
-            ledgers++;
-
-            /* After one allocation the next name goes past it -- or, where
-             * the first took the last id under the namespace's ceiling, is
-             * refused FULL. (The varp ledger reached that in content: ids
-             * go past the highest bound, and varp9853/9854 are bound, so
-             * 9855 is the last one the server headroom gives.) */
-            {
-                int id;
-                char coined[EDITOR_CMD_NAME_MAX];
-                int const room = state.ceiling <= 0 || next + 1 < state.ceiling;
-                int const coin = Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe2", &id,
-                    coined, sizeof(coined));
-
-                if( !room )
-                    printf("  %s: the probe took %d, the last id under the ceiling %d\n", ns, next, state.ceiling);
-                SAME(coin == (room ? EDITOR_ALLOC_OK : EDITOR_ALLOC_FULL),
-                    room ? "a second name allocates" : "a second name past the ceiling is refused FULL");
-                if( room )
-                {
-                    SAME(id > next, "the second id is past the first");
-                }
-                SAME(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe", &id,
-                         coined, sizeof(coined))
-                         == EDITOR_ALLOC_EXISTS
-                         && id == next,
-                    "the first name is now known");
-            }
         }
-        else
-        {
-            int id;
-            char coined[EDITOR_CMD_NAME_MAX];
+        rows += got;
 
-            SAME(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "editor_alloc_probe", &id, coined,
-                     sizeof(coined))
-                     == EDITOR_ALLOC_REFUSED,
-                "a cache-owned namespace is never allocated into the ledger");
-            SAME(Editor_AllocNsCoin(&state, EDITOR_ALLOC_MEMBER_INDEX, "editor_alloc_probe", &id,
-                     coined, sizeof(coined))
-                     == EDITOR_ALLOC_OK
-                     && id == next && strcmp(coined, name) == 0,
-                "a new cache record takes the script's id in the member index");
+        /* A server-only name, then a client one: each, once in the table,
+         * has the id it was handed, and every other name the id the editor
+         * now gives it (the pinned line moves the server-only ids up). */
+        snprintf(scratch, sizeof(scratch), "%s/agree_%s", scratch_dir, ns);
+        for( int i = 0; i < 2; i++ )
+        {
+            enum Editor_AllocTarget target = i == 0 ? EDITOR_ALLOC_SERVER_ONLY : EDITOR_ALLOC_CLIENT;
+            struct RSCache_NameIds ids_after;
+            char err[512];
+            const struct RSCache_NameId* row;
+
+            snprintf(what, sizeof(what), "%s: a %s name is coined", ns, i == 0 ? "server-only" : "client");
+            check(Editor_AllocNsCoin(&state, target, i == 0 ? "editor_alloc_probe_server" : "editor_alloc_probe_client",
+                      &ids[i], names[i], sizeof(names[i]))
+                      == EDITOR_ALLOC_OK,
+                what);
+            scratch_tree(scratch, content_dir, ns, state.table_text[0], state.table_length[0]);
+            snprintf(what, sizeof(what), "%s after the %s name", ns, i == 0 ? "server-only" : "client");
+            agree(&state, scratch, ns, what);
+            err[0] = '\0';
+            if( RSCache_NameIdsLoad(scratch, ns, &ids_after, err, (int)sizeof(err)) )
+            {
+                row = RSCache_NameIdsFind(&ids_after, names[i]);
+                snprintf(what, sizeof(what), "%s: the loader gives `%s` the id the editor handed out (%lld, %lld)", ns,
+                    names[i], (long long)ids[i], row ? (long long)row->id : -1LL);
+                check(row && (int64_t)row->id == ids[i] && row->pinned == (i == 1) && row->lane == -1, what);
+                RSCache_NameIdsFree(&ids_after);
+            }
+            coined++;
         }
-#undef SAME
         Editor_AllocNsFree(&state);
     }
-    fclose(oracle);
-    printf("  against ss_allocate.py: %d namespaces, %d ledgers appended\n", namespaces, ledgers);
-    check(namespaces >= 15, "the oracle covered the namespaces");
+    printf("  against RSCache_NameIdsLoad: %d namespaces, %d rows, %d names coined\n", count, rows, coined);
 }
 
-/* ---- the rules on small layers -------------------------------------------- */
+/* ---- the rules on fixture trees -------------------------------------------- */
 
 static void
-add(
-    void (*feed)(struct Editor_AllocNs*, const char*, size_t),
-    struct Editor_AllocNs* state,
-    const char* text)
-{
-    feed(state, text, strlen(text));
-}
-
-static void
-test_rules(void)
+test_rules(const char* scratch_dir)
 {
     struct Editor_AllocNs state;
+    char root[4096];
     char name[EDITOR_CMD_NAME_MAX];
-    int id;
+    int64_t id;
 
-    /* Base and held ids. */
-    Editor_AllocNsInit(&state, "enum", 100, 1);
-    add(Editor_AllocNsAddMembers, &state, "// cache\n5=a\n7=b  // cache: b\n\n");
-    add(Editor_AllocNsAddLedger, &state, "// header\n" EDITOR_ALLOC_MARKER "\n100=mine\n");
-    add(Editor_AllocNsAddConfig, &state, "[enum_50]\nx=1\n [enum_60] \n[enum_x]\n");
-    check(state.highest_other == 60, "numeric blocks raise the mark");
-    check(Editor_AllocNsBase(&state) == 101, "base is past the ledger's highest");
-    check(Editor_AllocNsLookup(&state, "b", &id, name, sizeof(name)) && id == 7,
-        "a trailing // note is not part of the name");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "fresh", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_OK
-              && id == 101 && strcmp(name, "fresh") == 0,
-        "a fresh name gets the base");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "a", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_EXISTS
+    /* The mark: the root's and the lanes' compacks and every pin. First
+     * appearance: the root's table, then each lane's in name order. */
+    snprintf(root, sizeof(root), "%s/rules_enum", scratch_dir);
+    write_text(root, "configs/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
+    write_text(root, "configs/all.enum", "[enum_900]\nx=1\n");
+    write_text(root, "pack/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
+    write_text(root, "ported/b_lane/pack/enum.names", "lane_b\nours_one\n");
+    write_text(root, "ported/a_lane/pack/enum.names", "ours_two\nlane_a\n");
+    write_text(root, "ported/a_lane/configs/all.enum.compack", "150=lane_cache\n");
+    check(Editor_AllocNsLoad(&state, root, "enum"), "rules: the fixture loads");
+    check(state.high_water == 150, "rules: the mark is the highest of the compacks and the pins");
+    check(state.server_base == 151, "rules: server-only ids start past it");
+    check(agree(&state, root, "enum", "rules") == 7, "rules: the loader agrees, line for line");
+    check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == 151, "rules: the root's first bare name");
+    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == 153,
+        "rules: a lane's names follow the root's, lanes in name order");
+    check(Editor_AllocNsLookup(&state, "lane_b", &id, NULL, 0) && id == 154, "rules: then the next lane's");
+    check(Editor_AllocNsLookup(&state, "b", &id, name, sizeof(name)) && id == 7 && strcmp(name, "b") == 0,
+        "rules: a compack name is bound, a trailing // note not part of it");
+    check(!Editor_AllocNsLookup(&state, "enum_900", &id, NULL, 0), "rules: a numeric block is no name");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == 153,
+        "rules: a bare name appended to the root's table takes the next root place");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == 151, "rules: a pinned one takes mark + 1");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "fresh", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
+              && id == 153 && strcmp(name, "fresh") == 0,
+        "rules: a fresh server-only name");
+    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == 154,
+        "rules: and the lanes' server-only names move up one");
+    check(state.table_length[0] > 6 && memcmp(state.table_text[0] + state.table_length[0] - 6, "fresh\n", 6) == 0,
+        "rules: the root's table ends with the bare line, no id");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "pinned", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
+              && id == 151,
+        "rules: a fresh client name is pinned at mark + 1");
+    check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == 154,
+        "rules: and every server-only id moves up one");
+    write_text(root, "pack/enum.names", state.table_text[0]);
+    check(agree(&state, root, "enum", "rules after two coins") == 9, "rules: the loader agrees after both");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "a", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 5,
-        "a name another layer binds exists");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "bad name", &id, name, sizeof(name))
+        "rules: a name a compack binds exists");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "lane_b", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS,
+        "rules: a name a lane's table lists exists");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "bad name", &id, name, sizeof(name))
               == EDITOR_ALLOC_BAD_NAME,
-        "a name a header cannot carry is refused");
+        "rules: a name a header cannot carry is refused");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "x=1", &id, name, sizeof(name)) == EDITOR_ALLOC_BAD_NAME,
+        "rules: so is one a table would read as a pin");
     Editor_AllocNsFree(&state);
 
-    /* Below the floor, the floor wins; held ids above the mark are skipped. */
-    Editor_AllocNsInit(&state, "struct", 10, 1);
-    add(Editor_AllocNsAddMembers, &state, "1=x\n");
-    check(Editor_AllocNsBase(&state) == 10, "the floor beats a low mark");
+    /* A lane pins a name the root lists bare: that id everywhere, and the
+     * name takes no server-only place. */
+    snprintf(root, sizeof(root), "%s/rules_pinned", scratch_dir);
+    write_text(root, "pack/obj.names", "shared\nalone\n");
+    write_text(root, "ported/q/pack/obj.names", "40=shared\n");
+    check(Editor_AllocNsLoad(&state, root, "obj"), "rules: a lane's pin loads");
+    check(Editor_AllocNsLookup(&state, "shared", &id, NULL, 0) && id == 40, "rules: the lane's pin holds everywhere");
+    check(Editor_AllocNsLookup(&state, "alone", &id, NULL, 0) && id == 41, "rules: and takes no server-only place");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == 42, "rules: the next is after `alone`");
+    check(agree(&state, root, "obj", "rules (lane pin)") == 3, "rules: the loader agrees");
     Editor_AllocNsFree(&state);
 
-    /* Vars: the kind and `torirs`, no id in a name, the ceiling. */
-    Editor_AllocNsInit(&state, "varp", 6400, 1);
-    add(Editor_AllocNsAddMembers, &state, "318=varp_troll_varbit\n");
-    add(Editor_AllocNsAddLedger, &state, "6400=varp_torirs_mine\n6405=varp_torirs_held\n");
+    /* A malformed table and two pins of one name: nothing is coined. */
+    snprintf(root, sizeof(root), "%s/rules_bad", scratch_dir);
+    write_text(root, "pack/npc.names", "ok\nx1=bad\n");
+    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "pack/npc.names:2") != NULL,
+        "rules: a malformed table says where");
+    check(agree(&state, root, "npc", "rules (malformed)") == -1, "rules: and the loader refuses it too");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
+        "rules: nothing is coined from it");
+    Editor_AllocNsFree(&state);
+    write_text(root, "pack/loc.names", "1=dup\n");
+    write_text(root, "ported/l/pack/loc.names", "2=dup\n");
+    check(!Editor_AllocNsLoad(&state, root, "loc") && strstr(state.error, "dup") != NULL,
+        "rules: two pins of one name say which");
+    check(agree(&state, root, "loc", "rules (two pins)") == -1, "rules: the loader refuses them too");
+    Editor_AllocNsFree(&state);
+
+    /* No table at all: an empty namespace, and the first line brings the
+     * table's header. */
+    snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
+    write_text(root, "configs/all.seq.compack", "9=walk\n");
+    check(Editor_AllocNsLoad(&state, root, "seq") && state.table_length[0] == 0, "rules: no table is an empty one");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "dance", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
+              && id == 10,
+        "rules: the first server-only name is mark + 1");
+    check(strncmp(state.table_text[0], "// Our seq names", 16) == 0
+              && memcmp(state.table_text[0] + state.table_length[0] - 6, "dance\n", 6) == 0,
+        "rules: a new table starts with its header");
+    write_text(root, "pack/seq.names", state.table_text[0]);
+    check(agree(&state, root, "seq", "rules (new table)") == 1, "rules: the loader reads the new table");
+    Editor_AllocNsFree(&state);
+
+    /* Vars: the kind and `torirs`, a bare name known by its spelling. */
+    snprintf(root, sizeof(root), "%s/rules_varp", scratch_dir);
+    write_text(root, "configs/all.varp.compack", "318=varp_troll_varbit\n");
+    write_text(root, "pack/varp.names", "varp_torirs_mine\n");
+    check(Editor_AllocNsLoad(&state, root, "varp"), "rules: varps load");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
               && strcmp(name, "varp_troll_varbit") == 0,
-        "a bare var name is known by its full spelling");
-    check(Editor_AllocNsLookup(&state, "mine", &id, name, sizeof(name)) && id == 6400
+        "rules: a bare var name is known by its full spelling");
+    check(Editor_AllocNsLookup(&state, "mine", &id, name, sizeof(name)) && id == 319
               && strcmp(name, "varp_torirs_mine") == 0,
-        "and ours by its full spelling, torirs and all");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "counter", &id, name, sizeof(name))
+        "rules: and ours by its full spelling, torirs and all");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "counter", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
+              && id == 320 && strcmp(name, "varp_torirs_counter") == 0,
+        "rules: a new var is coined varp_torirs_<name>");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "varp_torirs_kept", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK
-              && id == 6406 && strcmp(name, "varp_torirs_counter") == 0,
-        "a new var is coined varp_torirs_<name>");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_kept", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_OK
-              && id == 6407 && strcmp(name, "varp_torirs_kept") == 0,
-        "a full name is kept as written and given the next id");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_mine", &id, name, sizeof(name))
+              && id == 321 && strcmp(name, "varp_torirs_kept") == 0,
+        "rules: a full name is kept as written");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "varp_torirs_mine", &id, name, sizeof(name))
                   == EDITOR_ALLOC_EXISTS
-              && id == 6400,
-        "a full name already bound exists");
-    {
-        char over[64];
-        Editor_AllocNsFree(&state);
-        Editor_AllocNsInit(&state, "varp", 6400, 1);
-        snprintf(over, sizeof(over), "%d=varp_torirs_last\n", EDITOR_ALLOC_VARP_CEILING - 1);
-        add(Editor_AllocNsAddLedger, &state, over);
-        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_over", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_FULL,
-            "no varp at or past the server headroom");
-    }
+              && id == 319,
+        "rules: a full name already listed exists");
     Editor_AllocNsFree(&state);
 
-    Editor_AllocNsInit(&state, "varp", 6400, 1);
+    /* The varp ceiling is the server's varp array. */
     {
         char last[64];
-        snprintf(last, sizeof(last), "%d=varp_torirs_last\n", EDITOR_ALLOC_VARP_CEILING - 1);
-        add(Editor_AllocNsAddLedger, &state, last);
+
+        snprintf(root, sizeof(root), "%s/rules_full", scratch_dir);
+        snprintf(last, sizeof(last), "%d=varp_last\n", TORIRSSERVER_VARP_COUNT - 2);
+        write_text(root, "configs/all.varp.compack", last);
+        check(Editor_AllocNsLoad(&state, root, "varp"), "rules: a nearly full varp space loads");
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "one_more", &id, name, sizeof(name))
+                      == EDITOR_ALLOC_OK
+                  && id == TORIRSSERVER_VARP_COUNT - 1,
+            "rules: the last varp the server holds is handed out");
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "too_many", &id, name, sizeof(name))
+                  == EDITOR_ALLOC_FULL,
+            "rules: no varp at or past the server's varp array");
+        Editor_AllocNsFree(&state);
     }
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "one_more", &id, name, sizeof(name))
-              == EDITOR_ALLOC_FULL,
-        "a full headroom refuses the next varp");
-    Editor_AllocNsFree(&state);
 
-    /* Cache-owned ids. */
-    Editor_AllocNsInit(&state, "varbit", 25000, 0);
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "x", &id, name, sizeof(name))
-              == EDITOR_ALLOC_REFUSED,
-        "ids = cache never goes into the ledger");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_MEMBER_INDEX, "x", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_OK
-              && id == 25000 && strcmp(name, "varbit_torirs_x") == 0,
-        "a new varbit goes into the member index, its kind and torirs in its name");
-    Editor_AllocNsFree(&state);
-
-    Editor_AllocNsInit(&state, "component", 0, 0);
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_MEMBER_INDEX, "x", &id, name, sizeof(name))
-              == EDITOR_ALLOC_REFUSED,
-        "a composed id is never counted out");
+    snprintf(root, sizeof(root), "%s/rules_component", scratch_dir);
+    write_text(root, "pack/component.pack", "1=x\n");
+    Editor_AllocNsLoad(&state, root, "component");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
+        "rules: a composed id is never counted out");
     Editor_AllocNsFree(&state);
 }
 
 static void
-test_plan(void)
+test_plan(const char* scratch_dir)
 {
     struct Editor_AllocNs state;
     struct Editor_AllocRequest request;
     struct Editor_AllocResult result;
     struct Editor_Cmd commands[8];
     struct Editor_UndoStack undo;
-    struct Editor_TextDoc* ledger;
-    struct Editor_TextDoc* client;
-    struct Editor_TextDoc* server;
+    struct Editor_TextDoc* table;
     struct Editor_DocHandle record;
-    const char* server_text = "// names\nvarp_torirs_mine\n";
+    struct Editor_AllocText empty = { NULL, 0 };
+    char root[4096];
+    int64_t next;
 
     memset(&g_doc, 0, sizeof(g_doc));
     Editor_DocInit(&g_doc, NULL);
     Editor_UndoInit(&undo);
 
-    Editor_AllocNsInit(&state, "varp", 6400, 1);
-    add(Editor_AllocNsAddLedger, &state, "6400=varp_torirs_mine\n");
+    snprintf(root, sizeof(root), "%s/plan", scratch_dir);
+    write_text(root, "configs/all.varp.compack", "6399=varp_jagex_last\n");
+    /* The table on disk says one thing; the open document (empty) is what
+     * the state numbers. */
+    write_text(root, "pack/varp.names", "varp_torirs_on_disk\n");
+    check(Editor_AllocNsLoadWith(&state, root, "varp", NULL, &empty), "plan: the state loads from the open text");
+    check(!Editor_AllocNsLookup(&state, "varp_torirs_on_disk", NULL, NULL, 0),
+        "plan: the open document stands for the file");
 
-    /* Into an empty ledger: header + marker + line. */
+    /* Into an empty table: header + line. */
     memset(&request, 0, sizeof(request));
     request.ns = "varp";
     request.name = "flag";
-    request.target = EDITOR_ALLOC_LEDGER;
-    request.member_client = 1;
-    request.member_server = 1;
+    request.target = EDITOR_ALLOC_SERVER_ONLY;
     request.add_record = 1;
-    request.server_file.text = server_text;
-    request.server_file.length = strlen(server_text);
-
+    next = Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY);
+    check(next == 6400, "plan: the first server-only varp is past the cache's");
     check(Editor_AllocPlan(&state, &request, commands, 1, &result) == EDITOR_ALLOC_NO_ROOM,
-        "too few command slots is NO_ROOM");
-    check(Editor_AllocNsNextId(&state) == 6401, "and the state did not move");
+        "plan: too few command slots is NO_ROOM");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == next, "plan: and the state did not move");
 
-    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK,
-        "the plan is made");
-    check(result.id == 6401 && strcmp(result.name, "varp_torirs_flag") == 0, "the coined var");
-    check(result.command_count == 4, "the ledger, two membership lines, the record");
-    check(commands[3].doc_kind == EDITOR_DOC_CFG && commands[3].kind == EDITOR_CMD_CFG_BLOCK
-              && strcmp(commands[3].doc_key, "varp:varp_torirs_flag") == 0
-              && commands[3].has_after && !commands[3].has_before,
-        "the record is a CFG_BLOCK add for <ns>:<name>");
+    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK, "plan: the plan is made");
+    check(result.id == 6400 && strcmp(result.name, "varp_torirs_flag") == 0, "plan: the coined var");
+    check(result.command_count == 2, "plan: the table line and the record");
+    check(commands[0].doc_kind == EDITOR_DOC_TEXT && strcmp(commands[0].doc_key, "pack:varp.names") == 0,
+        "plan: the line goes to pack:varp.names");
+    check(commands[1].doc_kind == EDITOR_DOC_CFG && commands[1].kind == EDITOR_CMD_CFG_BLOCK
+              && strcmp(commands[1].doc_key, "varp:varp_torirs_flag") == 0 && commands[1].has_after
+              && !commands[1].has_before,
+        "plan: the record is a CFG_BLOCK add for <ns>:<name>");
 
-    ledger = open_text("pack:varp.alloc", NULL, 0);
-    client = open_text("pack:varp.client", NULL, 0);
-    server = open_text("pack:varp.server", server_text, strlen(server_text));
-    check(ledger && client && server, "the ledger and membership files open as TEXT documents");
+    table = open_text("pack:varp.names", NULL, 0);
+    check(table != NULL, "plan: the name table opens as a TEXT document");
     check(Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, "varp:varp_torirs_flag", &record) && record.text,
-        "the new record opens empty");
+        "plan: the new record opens empty");
     if( record.text )
         Editor_TextDocSet(record.text, "", 0);
-    if( !ledger || !client || !server || !record.text )
+    if( !table || !record.text )
         return;
 
-    check(apply_all(&undo, commands, result.command_count) == 4, "the plan applies as one stroke");
-    check(strstr(ledger->text, EDITOR_ALLOC_MARKER "\n6401=varp_torirs_flag\n") != NULL,
-        "the ledger has the marker and the line");
-    check(strcmp(client->text, "varp_torirs_flag\n") == 0, "the client membership line");
-    check(strcmp(server->text, "// names\nvarp_torirs_mine\nvarp_torirs_flag\n") == 0,
-        "the server membership line is appended");
-    check(strcmp(record.text->text, "[varp_torirs_flag]\n") == 0, "the record's header");
+    check(apply_all(&undo, commands, result.command_count) == 2, "plan: the plan applies as one stroke");
+    check(strncmp(table->text, "// Our varp names", 17) == 0, "plan: an empty table gets the header");
+    check(table->length > 18 && strcmp(table->text + table->length - 18, "\nvarp_torirs_flag\n") == 0,
+        "plan: then the bare name, no id");
+    check(!strstr(table->text, "6400"), "plan: no id is written for a server-only name");
+    check(state.table_length[0] == table->length && memcmp(state.table_text[0], table->text, table->length) == 0,
+        "plan: the state holds the text the commands made");
+    check(strcmp(record.text->text, "[varp_torirs_flag]\n") == 0, "plan: the record's header");
 
-    check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == 4, "one undo takes the allocation back");
-    check(ledger->length == 0 && client->length == 0 && record.text->length == 0
-              && strcmp(server->text, server_text) == 0,
-        "every file is as it was");
+    /* A second plan on the applied text: past the first. */
+    request.name = "second";
+    request.add_record = 0;
+    request.names_file.text = table->text;
+    request.names_file.length = table->length;
+    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK && result.id == 6401
+              && result.command_count == 1,
+        "plan: a second name lands after the first");
+    request.name = "pinned";
+    request.target = EDITOR_ALLOC_CLIENT;
+    {
+        char text[4096];
+
+        snprintf(text, sizeof(text), "%s%s", table->text, "varp_torirs_second\n");
+        request.names_file.text = text;
+        request.names_file.length = strlen(text);
+        check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK && result.id == 6400
+                  && commands[0].u.text_splice.after_len == strlen("6400=varp_torirs_pinned\n")
+                  && memcmp(commands[0].u.text_splice.text, "6400=varp_torirs_pinned\n", commands[0].u.text_splice.after_len)
+                         == 0,
+            "plan: a client name is the pinned `id=name` line at mark + 1");
+    }
+    check(Editor_AllocNsLookup(&state, "varp_torirs_flag", &next, NULL, 0) && next == 6401,
+        "plan: and the server-only names it passes move up one");
+    Editor_AllocNsFree(&state);
+
+    check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == 2, "plan: one undo takes the first plan back");
+    check(table->length == 0 && record.text->length == 0, "plan: every document is as it was");
 
     /* An append past one splice is split at the bound and lands whole. */
     {
         char big[2500];
-        struct Editor_AllocText current = { ledger->text, ledger->length };
+        struct Editor_AllocText current = { table->text, table->length };
         struct Editor_Cmd split[4];
         int count;
 
         for( size_t i = 0; i < sizeof(big); i++ )
             big[i] = (char)('a' + (int)(i % 26));
-        count = Editor_AllocEmitAppend("pack:varp.alloc", &current, big, sizeof(big), split, 4);
+        count = Editor_AllocEmitAppend("pack:varp.names", &current, big, sizeof(big), split, 4);
         check(count == 3 && split[0].u.text_splice.after_len == EDITOR_CMD_SPLICE_MAX
                   && split[2].u.text_splice.after_len == sizeof(big) - 2 * EDITOR_CMD_SPLICE_MAX,
-            "2500 bytes are three splices at the bound");
-        check(Editor_AllocEmitAppend("pack:varp.alloc", &current, big, sizeof(big), split, 2) == -1,
-            "too few slots for the split is -1");
-        check(apply_all(&undo, split, count) == 3 && ledger->length == sizeof(big)
-                  && memcmp(ledger->text, big, sizeof(big)) == 0,
-            "the split append lands whole and in order");
+            "plan: 2500 bytes are three splices at the bound");
+        check(Editor_AllocEmitAppend("pack:varp.names", &current, big, sizeof(big), split, 2) == -1,
+            "plan: too few slots for the split is -1");
+        check(apply_all(&undo, split, count) == 3 && table->length == sizeof(big)
+                  && memcmp(table->text, big, sizeof(big)) == 0,
+            "plan: the split append lands whole and in order");
         Editor_UndoUndo(&undo, &g_doc, NULL, NULL);
-        check(ledger->length == 0, "and undoes as one stroke");
-    }
-
-    /* A name already in a membership file gets no second line. */
-    request.name = "again";
-    request.add_record = 0;
-    request.member_client = 0;
-    request.server_file.text = "varp_torirs_again\n";
-    request.server_file.length = strlen(request.server_file.text);
-    request.id_file.text = "x\n";
-    request.id_file.length = 2;
-    check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK
-              && result.id == 6402,
-        "a second plan");
-    check(result.command_count == 1 && strcmp(commands[0].doc_key, "pack:varp.alloc") == 0,
-        "only the ledger line: the membership line already exists");
-
-    /* The member index for a cache record. */
-    {
-        struct Editor_AllocNs varbits;
-
-        Editor_AllocNsInit(&varbits, "varbit", 25000, 0);
-        memset(&request, 0, sizeof(request));
-        request.ns = "varbit";
-        request.name = "new_bit";
-        request.target = EDITOR_ALLOC_MEMBER_INDEX;
-        request.id_file.text = "24999=varbit_x";
-        request.id_file.length = strlen(request.id_file.text);
-        check(Editor_AllocPlan(&varbits, &request, commands, 8, &result) == EDITOR_ALLOC_OK,
-            "a varbit plan");
-        check(result.command_count == 1 && strcmp(commands[0].doc_key, "compack:varbit") == 0
-                  && commands[0].u.text_splice.after_len == strlen("\n25000=varbit_torirs_new_bit\n")
-                  && memcmp(commands[0].u.text_splice.text, "\n25000=varbit_torirs_new_bit\n",
-                         commands[0].u.text_splice.after_len)
-                         == 0,
-            "the member index gets the line, after the missing final newline");
-        Editor_AllocNsFree(&varbits);
+        check(table->length == 0, "plan: and undoes as one stroke");
     }
 
     {
@@ -548,13 +608,17 @@ test_plan(void)
 
         check(Editor_AllocDocKey("3_interfaces", "index", key, sizeof(key))
                   && strcmp(key, "pack:3_interfaces.pack") == 0,
-            "a non-config namespace's member index is its pack");
-        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "compack:loc"), "compack:<type> is a TEXT key");
-        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:../x.alloc"), "a path in pack: is refused");
-        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:varp.txt"), "an unknown pack file is refused");
+            "plan: a non-config namespace's member index is its pack");
+        check(Editor_AllocDocKey("loc", "names", key, sizeof(key)) && strcmp(key, "pack:loc.names") == 0,
+            "plan: the name table's key");
+        check(!Editor_AllocDocKey("loc", "alloc", key, sizeof(key)), "plan: there is no ledger key");
+        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.names"), "plan: pack:<ns>.names is a TEXT key");
+        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "compack:loc"), "plan: compack:<type> is a TEXT key");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.alloc"), "plan: the old ledger key is refused");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.client"), "plan: so is the old membership key");
+        check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:../x.names"), "plan: a path in pack: is refused");
     }
 
-    Editor_AllocNsFree(&state);
     Editor_UndoFree(&undo);
     Editor_DocFree(&g_doc);
 }
@@ -606,18 +670,15 @@ test_copy_one(
     char path[4096];
     char name[EDITOR_CMD_NAME_MAX];
     char what[512];
-    char ledger_key[EDITOR_DOC_KEY_MAX];
-    char client_key[EDITOR_DOC_KEY_MAX];
+    char table_key[EDITOR_DOC_KEY_MAX];
     char record_key[EDITOR_DOC_KEY_MAX];
     const char* new_name = "editor_alloc_copy_probe";
     size_t config_length;
-    size_t ledger_length;
-    size_t client_length;
+    size_t table_length;
     size_t start;
     size_t end;
     char* config;
-    char* ledger_file;
-    char* client_file;
+    char* table_file;
     char* expected;
     size_t expected_length;
     struct Editor_AllocNs state;
@@ -626,11 +687,10 @@ test_copy_one(
     struct Editor_CfgBlock source;
     struct Editor_Cmd* commands;
     struct Editor_UndoStack undo;
-    struct Editor_TextDoc* ledger;
-    struct Editor_TextDoc* client;
+    struct Editor_TextDoc* table;
     struct Editor_DocHandle record;
     int capacity;
-    int next_id;
+    int64_t next_id;
     int splices = 0;
     int fields = 0;
 
@@ -643,16 +703,19 @@ test_copy_one(
     snprintf(what, sizeof(what), "copy: all.%s has a block with a %d-byte line", ns, (int)min_line);
     check(find_block(config, config_length, min_line, name, sizeof(name)), what);
     check(Editor_CfgBlockExtent(config, config_length, name, &start, &end), "copy: the block's extent");
-    snprintf(path, sizeof(path), "%s/pack/%s.alloc", content_dir, ns);
-    ledger_file = slurp(path, &ledger_length);
-    snprintf(path, sizeof(path), "%s/pack/%s.client", content_dir, ns);
-    client_file = slurp(path, &client_length);
+    snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
+    table_file = slurp(path, &table_length);
 
     memset(&g_doc, 0, sizeof(g_doc));
     Editor_DocInit(&g_doc, NULL);
     Editor_UndoInit(&undo);
-    check(Editor_AllocNsLoad(&state, content_dir, ns), "copy: the namespace loads");
-    next_id = Editor_AllocNsNextId(&state);
+    {
+        struct Editor_AllocText current = { table_file, table_length };
+
+        /* As SAVE_AS loads it: the table's text as the host read it. */
+        check(Editor_AllocNsLoadWith(&state, content_dir, ns, NULL, &current), "copy: the namespace loads");
+    }
+    next_id = state.valid ? Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) : -1;
 
     memset(&request, 0, sizeof(request));
     request.ns = ns;
@@ -660,19 +723,16 @@ test_copy_one(
     request.source_text = config + start;
     request.source_length = end - start;
     request.new_name = new_name;
-    request.target = EDITOR_ALLOC_LEDGER;
-    request.member_client = 1;
-    request.id_file.text = ledger_file;
-    request.id_file.length = ledger_length;
-    request.client_file.text = client_file;
-    request.client_file.length = client_length;
+    request.target = EDITOR_ALLOC_CLIENT;
+    request.names_file.text = table_file;
+    request.names_file.length = table_length;
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = calloc((size_t)capacity, sizeof(*commands));
     if( !commands )
         exit(2);
 
     check(Editor_AllocCopyPlan(&state, &request, commands, 1, &result) == EDITOR_ALLOC_NO_ROOM
-              && Editor_AllocNsNextId(&state) == next_id,
+              && Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == next_id,
         "copy: too few slots is NO_ROOM, and nothing was coined");
     {
         struct Editor_AllocCopyRequest missing = request;
@@ -688,8 +748,8 @@ test_copy_one(
     }
     snprintf(what, sizeof(what), "copy: %s:%s plans", ns, name);
     check(Editor_AllocCopyPlan(&state, &request, commands, capacity, &result) == EDITOR_ALLOC_OK, what);
-    snprintf(what, sizeof(what), "copy: the copy gets the id a fresh name gets (%d, wanted %d)", result.id,
-        next_id);
+    snprintf(what, sizeof(what), "copy: the copy gets the next pinned id (%lld, wanted %lld)",
+        (long long)result.id, (long long)next_id);
     check(result.id == next_id && strcmp(result.name, new_name) == 0, what);
     for( int i = 0; i < result.command_count; i++ )
     {
@@ -699,14 +759,12 @@ test_copy_one(
         fields += commands[i].kind == EDITOR_CMD_CFG_FIELD;
     }
 
-    Editor_AllocDocKey(ns, "alloc", ledger_key, sizeof(ledger_key));
-    Editor_AllocDocKey(ns, "client", client_key, sizeof(client_key));
+    Editor_AllocDocKey(ns, "names", table_key, sizeof(table_key));
     snprintf(record_key, sizeof(record_key), "%s:%s", ns, new_name);
-    ledger = open_text(ledger_key, ledger_file, ledger_length);
-    client = open_text(client_key, client_file, client_length);
-    check(ledger && client && Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, record_key, &record) && record.text,
-        "copy: the ledger, the membership file and the new record open");
-    if( !ledger || !client || !record.text )
+    table = open_text(table_key, table_file, table_length);
+    check(table && Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, record_key, &record) && record.text,
+        "copy: the name table and the new record open");
+    if( !table || !record.text )
         goto done;
     Editor_TextDocSet(record.text, "", 0);
 
@@ -736,37 +794,32 @@ test_copy_one(
     if( min_line >= EDITOR_CMD_VALUE_MAX )
         check(splices > 0, "copy: a value past one CFG_FIELD went across as a splice");
 
-    /* The ledger and the membership file: appended, nothing else touched. */
+    /* The table: appended a pinned line, nothing else touched. */
     {
         char bytes[4096];
-        struct Editor_AllocText current = { ledger_file, ledger_length };
-        size_t added = Editor_AllocLedgerAppend(ns, &current, result.id, new_name, bytes, sizeof(bytes));
+        char line[256];
+        struct Editor_AllocText current = { table_file, table_length };
+        size_t added = Editor_AllocNamesAppend(ns, &current, result.id, new_name, bytes, sizeof(bytes));
 
-        check(ledger->length == ledger_length + added
-                  && (ledger_length == 0 || memcmp(ledger->text, ledger_file, ledger_length) == 0)
-                  && memcmp(ledger->text + ledger_length, bytes, added) == 0,
-            "copy: the ledger is its old bytes plus write_pack's append");
-    }
-    {
-        int newline = client_length > 0 && client_file[client_length - 1] != '\n';
-        size_t name_length = strlen(new_name);
-        check(client->length == client_length + newline + name_length + 1
-                  && memcmp(client->text, client_file, client_length) == 0
-                  && memcmp(client->text + client->length - name_length - 1, new_name, name_length) == 0,
-            "copy: the client membership file gains exactly the name's line");
+        snprintf(line, sizeof(line), "%lld=%s\n", (long long)result.id, new_name);
+        check(table->length == table_length + added
+                  && (table_length == 0 || memcmp(table->text, table_file, table_length) == 0)
+                  && memcmp(table->text + table_length, bytes, added) == 0
+                  && added >= strlen(line) && memcmp(bytes + added - strlen(line), line, strlen(line)) == 0,
+            "copy: the table is its old bytes plus the copy's pinned `id=name` line");
     }
 
-    /* Round trips through the codecs: the ledger reads back the id; the
+    /* Round trips through the codecs: the table reads back the id; the
      * record saved into all.<type> indexes, and the file around it is
      * untouched and re-emits byte for byte. */
     {
         struct Editor_AllocNs reread;
-        int id = -1;
+        struct Editor_AllocText current = { table->text, table->length };
+        int64_t id = -1;
 
-        Editor_AllocNsInit(&reread, ns, 0, 1);
-        Editor_AllocNsAddLedger(&reread, ledger->text, ledger->length);
-        check(Editor_AllocNsLookup(&reread, new_name, &id, NULL, 0) && id == result.id,
-            "copy: the saved ledger binds the copy to its id");
+        check(Editor_AllocNsLoadWith(&reread, content_dir, ns, NULL, &current)
+                  && Editor_AllocNsLookup(&reread, new_name, &id, NULL, 0) && id == result.id,
+            "copy: the saved table binds the copy to its id");
         Editor_AllocNsFree(&reread);
     }
     {
@@ -811,9 +864,8 @@ test_copy_one(
 
     check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == result.command_count,
         "copy: one undo takes the whole copy back");
-    check(ledger->length == ledger_length && client->length == client_length && record.text->length == 0
-              && (ledger_length == 0 || memcmp(ledger->text, ledger_file, ledger_length) == 0)
-              && memcmp(client->text, client_file, client_length) == 0,
+    check(table->length == table_length && record.text->length == 0
+              && (table_length == 0 || memcmp(table->text, table_file, table_length) == 0),
         "copy: after the undo every document is its old bytes");
 
     free(expected);
@@ -824,8 +876,7 @@ done:
     Editor_UndoFree(&undo);
     Editor_DocFree(&g_doc);
     free(config);
-    free(ledger_file);
-    free(client_file);
+    free(table_file);
 }
 
 static void
@@ -836,6 +887,7 @@ test_copy(const char* content_dir)
     /* An obj with a param past EDITOR_CMD_VALUE_MAX: the splice path. */
     test_copy_one(content_dir, "obj", EDITOR_CMD_VALUE_MAX + 8);
 }
+
 
 /* ---- the server half of a copy (SAVE_AS's overlay plan) ------------------------- */
 
@@ -942,15 +994,16 @@ main(
     int argc,
     char** argv)
 {
-    test_rules();
-    test_plan();
+    if( argc < 3 )
+    {
+        fprintf(stderr, "usage: editor_alloc_test <content-dir> <scratch-dir> <namespace>...\n");
+        return 2;
+    }
+    test_rules(argv[2]);
+    test_plan(argv[2]);
     test_copy_overlay();
-    if( argc > 1 )
-        test_copy(argv[1]);
-    if( argc > 3 )
-        test_against_oracle(argv[1], argv[2], argv[3]);
-    else
-        check(0, "usage: editor_alloc_test <content-dir> <oracle-output> <oracle-dir>");
+    test_copy(argv[1]);
+    test_against_loader(argv[1], argv[2], argv + 3, argc - 3);
     printf("editor_alloc_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

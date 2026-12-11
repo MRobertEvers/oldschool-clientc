@@ -439,7 +439,7 @@ static int
 staged_extension(const char* name)
 {
     static const char* const k_extensions[] = { ".rs2",    ".constant", ".dbtable", ".varp",
-                                                ".varbit", ".pack",     ".compack", ".alloc" };
+                                                ".varbit", ".pack",     ".compack", ".names" };
     size_t length = strlen(name);
 
     for( size_t i = 0; i < sizeof(k_extensions) / sizeof(k_extensions[0]); i++ )

@@ -37,7 +37,8 @@ test-editor: test-lanes
 # (-DNDEBUG), where a missed guard must still be refused, not abort.
 LANES_HOST_TEST_SRCS = $(TORIMEM_SRCS) torirsmaped/torirs_maped_lanes.c \
 	editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c torirsmaped/test/lanes_host_test.c
+	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+	torirsmaped/test/lanes_host_test.c
 
 .PHONY: test-lanes-host
 test-lanes-host:

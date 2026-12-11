@@ -2993,7 +2993,7 @@ handle_run(
     /* A lane's mirror is a snapshot whose links follow the base and whose
      * pack/ copies do not: one commit to the base and the build sees half of
      * it (a script calling a proc in a file the mirror never had, a server
-     * field on an npc its stale pack/npc.server does not name). */
+     * field on an npc its stale pack/npc.names does not list). */
     {
         struct ToriRSMapEdLaneCounts counts;
         char why[1024];

@@ -6,7 +6,7 @@
 # Everything is written under src/<obj>/tmp/live/; OSRS-Content is only read.
 #
 #   content/  a writable mirror of OSRS-Content/osrs-content (mirror.py): the
-#             editor server saves into it and the pack build allocates in it
+#             editor server saves into it and the pack build reads it
 #   lane/     the live dir: scripts/, scripts_lanes/, servpack/ (copies of the
 #             tree's three packs), cache/ (a copy of cache.osrs242), the
 #             scriptrun's logs
@@ -64,7 +64,7 @@ done
 
 before_hans=$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")
 before_map=$(cksum < "$content_src/maps/m50_50.jm2")
-before_alloc=$(cat "$content_src"/pack/*.alloc | cksum)
+before_names=$(cat "$content_src"/pack/*.names | cksum)
 before_loc=$(cksum < "$content_src/configs/all.loc")
 before_npc=$(cksum < "$content_src/configs/all.npc")
 
@@ -197,8 +197,8 @@ check "OSRS-Content hans.rs2 untouched" \
     $([ "$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")" = "$before_hans" ] && echo 1 || echo 0) ""
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
-check "OSRS-Content pack/*.alloc untouched" \
-    $([ "$(cat "$content_src"/pack/*.alloc | cksum)" = "$before_alloc" ] && echo 1 || echo 0) ""
+check "OSRS-Content pack/*.names untouched" \
+    $([ "$(cat "$content_src"/pack/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 check "OSRS-Content configs/all.loc untouched" \
     $([ "$(cksum < "$content_src/configs/all.loc")" = "$before_loc" ] && echo 1 || echo 0) ""
 check "OSRS-Content configs/all.npc untouched" \
