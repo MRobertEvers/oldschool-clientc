@@ -43,6 +43,10 @@ struct TorirsPackInputs
     /* As given (for reading) and canonical (for spelling paths against). */
     char content[PATH_CAP];
     char content_canon[PATH_CAP];
+    /* TorirsPackInputs_SetRoot: the tree the content root sits in, and the
+     * way up to it from the content root (`../..`). Empty: none. */
+    char root_canon[PATH_CAP];
+    char root_up[PATH_CAP];
     int lane_count;
     char lanes[TORIRS_PACK_INPUTS_LANES_MAX][128];
     char spawns[PATH_CAP];
@@ -135,8 +139,32 @@ path_canon(
         at += (size_t)snprintf(out + at, cap - at, "/%s", segments[s]);
 }
 
-/* How the manifest spells `path`: relative to the content root when it is
- * under it, else canonical and absolute. */
+/* A canonical path as the manifest spells it: relative to the content root
+ * when it is under it; else, with a root (`root_canon`, `root_up` the way up
+ * to it), relative to the content root through `root_up` when it is under the
+ * root; else canonical and absolute. Both ends spell with this. */
+static void
+spell_canon(
+    const char* content_canon,
+    const char* root_canon,
+    const char* root_up,
+    const char* canon,
+    char* out,
+    size_t cap)
+{
+    size_t length = strlen(content_canon);
+    size_t root_length = strlen(root_canon);
+
+    if( strncmp(canon, content_canon, length) == 0 && canon[length] == '/' )
+        snprintf(out, cap, "%s", canon + length + 1);
+    else if( root_length && strncmp(canon, root_canon, root_length) == 0 &&
+             canon[root_length] == '/' )
+        snprintf(out, cap, "%s/%s", root_up, canon + root_length + 1);
+    else
+        snprintf(out, cap, "%s", canon);
+}
+
+/* How the manifest spells `path` (spell_canon). */
 static void
 path_spell(
     const struct TorirsPackInputs* inputs,
@@ -145,13 +173,25 @@ path_spell(
     size_t cap)
 {
     char canon[PATH_CAP];
-    size_t length = strlen(inputs->content_canon);
 
     path_canon(path, canon, sizeof(canon));
-    if( strncmp(canon, inputs->content_canon, length) == 0 && canon[length] == '/' )
-        snprintf(out, cap, "%s", canon + length + 1);
-    else
-        snprintf(out, cap, "%s", canon);
+    spell_canon(inputs->content_canon, inputs->root_canon, inputs->root_up, canon, out, cap);
+}
+
+/* `up` is `..` segments only (`..`, `../..`): the root line's grammar. */
+static int
+up_ok(const char* up)
+{
+    int segments = 0;
+
+    while( *up )
+    {
+        if( strncmp(up, "..", 2) != 0 || (up[2] != '/' && up[2] != '\0') )
+            return 0;
+        segments++;
+        up += up[2] ? 3 : 2;
+    }
+    return segments > 0;
 }
 
 /* A manifest path back to one this process can open. */
@@ -251,6 +291,52 @@ TorirsPackInputs_New(const char* content_dir)
     snprintf(inputs->content, sizeof(inputs->content), "%s", content_dir);
     path_canon(content_dir, inputs->content_canon, sizeof(inputs->content_canon));
     return inputs;
+}
+
+int
+TorirsPackInputs_IsAncestor(
+    const char* dir,
+    const char* path)
+{
+    char a[PATH_CAP];
+    char b[PATH_CAP];
+    size_t length;
+
+    assert(dir);
+    assert(path);
+    path_canon(dir, a, sizeof(a));
+    path_canon(path, b, sizeof(b));
+    length = strlen(a);
+    return strncmp(b, a, length) == 0 && b[length] == '/';
+}
+
+void
+TorirsPackInputs_SetRoot(
+    struct TorirsPackInputs* inputs,
+    const char* root_dir)
+{
+    char canon[PATH_CAP];
+    size_t length;
+    int depth = 0;
+    size_t at = 0;
+
+    assert(inputs);
+    assert(root_dir);
+    path_canon(root_dir, canon, sizeof(canon));
+    length = strlen(canon);
+    /* An ancestor of the content root, strictly. */
+    assert(strncmp(inputs->content_canon, canon, length) == 0);
+    assert(inputs->content_canon[length] == '/');
+    for( const char* c = inputs->content_canon + length; *c; c++ )
+    {
+        if( *c == '/' )
+            depth++;
+    }
+    snprintf(inputs->root_canon, sizeof(inputs->root_canon), "%s", canon);
+    inputs->root_up[0] = '\0';
+    for( int d = 0; d < depth; d++ )
+        at += (size_t)snprintf(inputs->root_up + at, sizeof(inputs->root_up) - at, "%s..",
+                               d ? "/" : "");
 }
 
 void
@@ -468,6 +554,8 @@ TorirsPackInputs_Text(
                            inputs->lane_count ? "" : " -",
                            inputs->spawns[0] ? inputs->spawns : "-",
                            inputs->blobs[0] ? inputs->blobs : "-");
+    if( inputs->root_up[0] )
+        at += (size_t)snprintf(text + at, capacity - at, "root %s\n", inputs->root_up);
     for( int i = 0; i < inputs->count; i++ )
     {
         const struct Entry* entry = &inputs->entries[i];
@@ -486,6 +574,8 @@ struct Check
 {
     const char* content_dir;
     char content_canon[PATH_CAP];
+    char root_canon[PATH_CAP];
+    char root_up[PATH_CAP];
     struct Entry* entries;
     int count;
     int32_t* slots;
@@ -529,13 +619,10 @@ check_new(
     struct Check* check = user;
     char canon[PATH_CAP];
     char spelled[PATH_CAP];
-    size_t length = strlen(check->content_canon);
 
     path_canon(path, canon, sizeof(canon));
-    if( strncmp(canon, check->content_canon, length) == 0 && canon[length] == '/' )
-        snprintf(spelled, sizeof(spelled), "%s", canon + length + 1);
-    else
-        snprintf(spelled, sizeof(spelled), "%s", canon);
+    spell_canon(check->content_canon, check->root_canon, check->root_up, canon, spelled,
+                sizeof(spelled));
     if( check_known(check, spelled) )
         return;
     check->differences++;
@@ -628,6 +715,21 @@ TorirsPackInputs_Check(
             blobs = strcmp(line + 6, "-") == 0 ? NULL : line + 6;
             continue;
         }
+        if( strncmp(line, "root ", 5) == 0 )
+        {
+            char joined[PATH_CAP * 2];
+
+            if( !up_ok(line + 5) )
+            {
+                result = check_fail(why, why_size, "a `root` line that is not `..` segments",
+                                    line_number);
+                continue;
+            }
+            snprintf(check.root_up, sizeof(check.root_up), "%s", line + 5);
+            snprintf(joined, sizeof(joined), "%s/%s", content_dir, line + 5);
+            path_canon(joined, check.root_canon, sizeof(check.root_canon));
+            continue;
+        }
         if( strncmp(line, "input ", 6) == 0 )
         {
             struct Entry entry;
@@ -653,7 +755,7 @@ TorirsPackInputs_Check(
             continue;
         }
         if( line[0] )
-            result = check_fail(why, why_size, "a line that is not lanes, spawns, blobs or input",
+            result = check_fail(why, why_size, "a line that is not lanes, spawns, blobs, root or input",
                                 line_number);
     }
     if( result == 0 && line_number == 0 )

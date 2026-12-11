@@ -233,6 +233,25 @@ ToriRSServer_ServCacheNames(
     ToriRSServerServCacheNameFn visit,
     void* context);
 
+/** Called once per line of the `engine_ids` group, in file order. */
+typedef void (*ToriRSServerServCacheAliasFn)(
+    void* context,
+    const char* engine_name,
+    const char* world_name);
+
+/**
+ * The world's answers to the engine's built-in id register: the `engine_ids`
+ * group (torirspack_format.h), one `<engine name> = <world name>` per line.
+ * Returns the count; 0 when the cache has no such group (a world that names
+ * its records the way the engine does, the 243 tree), or -1 after a report
+ * when the group does not load or a line does not parse.
+ */
+int
+ToriRSServer_ServCacheEngineIds(
+    struct ToriRSServerCache* cache,
+    ToriRSServerServCacheAliasFn visit,
+    void* context);
+
 /**
  * The agreement check: the client cache at `client_dir` (the one the server
  * serves over JS5; `../<client_dir>` when that is where it is, as the world

@@ -77,6 +77,7 @@
 #include "cp_revconfig.h"
 #include "dat2disk.h"
 #include "rscache_packrevconfig.h"
+#include "xtea_config.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -281,6 +282,35 @@ make_dir(const char* dir)
     return 1;
 }
 
+/* `[sources] keys` into the client output as xteas.json, where the server's
+ * REBUILD keys (torirs_server_mapkeys.c) and the client's map reads look. */
+static int
+copy_keys(
+    const char* keys,
+    const char* dir)
+{
+    char path[1200];
+    size_t length = 0;
+    char* text = read_all(keys, &length);
+    FILE* out;
+    int ok;
+
+    if( !text )
+    {
+        fprintf(stderr, "torirspack: %s does not read\n", keys);
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/xteas.json", dir);
+    out = fopen(path, "wb");
+    ok = out && fwrite(text, 1, length, out) == length;
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    free(text);
+    if( !ok )
+        fprintf(stderr, "torirspack: cannot write %s\n", path);
+    return ok;
+}
+
 /* The stamp of this build: the layout hash, `master_crc`, the wide set. */
 static void
 build_stamp(
@@ -317,6 +347,9 @@ struct BuildRecord
     char* scripts_manifest;
     size_t scripts_manifest_size;
     uint32_t zero;
+    char* engine_ids;
+    uint32_t engine_ids_size;
+    uint32_t engine_ids_file;
     uint32_t input_ids[2];
     const uint8_t* input_data[2];
     uint32_t input_sizes[2];
@@ -329,6 +362,7 @@ build_record_free(struct BuildRecord* record)
     free(record->lanes);
     free(record->manifest);
     free(record->scripts_manifest);
+    free(record->engine_ids);
     memset(record, 0, sizeof(*record));
 }
 
@@ -491,6 +525,12 @@ build_inputs(
     int ok = 1;
     char* text;
 
+    /* A content root inside the tree that holds the registers (a revision's
+     * unpack, assets/<rev>): the tree's files are spelled through it, so the
+     * server cache stays fresh wherever the tree is unpacked. */
+    if( sources->registers[0] && TorirsPackInputs_IsAncestor(sources->registers, sources->content) )
+        TorirsPackInputs_SetRoot(inputs, sources->registers);
+
     for( int l = 0; l < sources->lane_count; l++ )
         lanes[l] = sources->lanes[l];
     TorirsPackInputs_SetLanes(inputs, lanes, sources->lane_count);
@@ -511,6 +551,29 @@ build_inputs(
             fprintf(stderr, "torirspack: %s does not read\n", s->config.files[f]);
             ok = 0;
         }
+    }
+    /* The registers and the keys, when the layout names them outside the
+     * content tree's own (an asset tree unpacked from a cache). */
+    if( sources->registers[0] )
+    {
+        static const char* const types[] = { "npc", "loc", "obj", "varp", "inv", "enum",
+                                             "param", "dbrow", "dbtable", NULL };
+
+        for( int t = 0; types[t]; t++ )
+        {
+            snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->registers, types[t]);
+            TorirsPackInputs_AddFile(inputs, path); /* only those the tree has */
+        }
+    }
+    if( sources->keys[0] && !TorirsPackInputs_AddFile(inputs, sources->keys) )
+    {
+        fprintf(stderr, "torirspack: %s does not read\n", sources->keys);
+        ok = 0;
+    }
+    if( sources->ids[0] && !TorirsPackInputs_AddFile(inputs, sources->ids) )
+    {
+        fprintf(stderr, "torirspack: %s does not read\n", sources->ids);
+        ok = 0;
     }
     if( sources->scripts[0] )
     {
@@ -533,6 +596,91 @@ build_inputs(
     printf("torirspack: inputs: %d file(s) from the walks, %d layout file(s); manifest %zu "
            "bytes\n",
            walked, s->config.file_count, *out_size);
+    return text;
+}
+
+/*
+ * `[sources] ids` read and checked: every line blank, a `;` comment, or
+ * `<engine name> = <world name>` with two non-empty names and no engine name
+ * stated twice. The server parses the same text (torirs_server_servcache.c
+ * ToriRSServer_ServCacheEngineIds); refusing a bad line here keeps a typo
+ * from reaching a boot. Returns the text (the caller frees it), or NULL
+ * having said why.
+ */
+static char*
+read_engine_ids(
+    const char* path,
+    uint32_t* out_size)
+{
+    size_t length = 0;
+    char* text = read_all(path, &length);
+    int line = 0;
+    int ok = 1;
+    size_t at = 0;
+    char seen[256][128];
+    int seen_count = 0;
+
+    if( !text )
+    {
+        fprintf(stderr, "torirspack: [sources] ids: %s does not read\n", path);
+        return NULL;
+    }
+    while( at < length )
+    {
+        size_t end = at;
+        char buf[512];
+        char* eq;
+        char* left;
+        char* right;
+        char* p;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        line++;
+        snprintf(buf, sizeof(buf), "%.*s", (int)(end - at), text + at);
+        at = end + 1;
+        for( p = buf; *p == ' ' || *p == '\t'; p++ )
+            ;
+        if( *p == '\0' || *p == '\r' || *p == ';' || *p == '#' )
+            continue;
+        eq = strchr(p, '=');
+        left = p;
+        right = eq ? eq + 1 : NULL;
+        if( eq )
+        {
+            *eq = '\0';
+            for( char* q = eq - 1; q >= left && (*q == ' ' || *q == '\t'); q-- )
+                *q = '\0';
+            while( *right == ' ' || *right == '\t' )
+                right++;
+            for( char* q = right + strlen(right) - 1;
+                 q >= right && (*q == ' ' || *q == '\t' || *q == '\r'); q-- )
+                *q = '\0';
+        }
+        if( !eq || !left[0] || !right[0] || strpbrk(left, " \t") || strpbrk(right, " \t") )
+        {
+            fprintf(stderr, "torirspack: %s:%d: not `<engine name> = <world name>`\n", path,
+                    line);
+            ok = 0;
+            continue;
+        }
+        for( int i = 0; i < seen_count; i++ )
+        {
+            if( strcmp(seen[i], left) == 0 )
+            {
+                fprintf(stderr, "torirspack: %s:%d: `%s` is stated twice\n", path, line, left);
+                ok = 0;
+            }
+        }
+        if( seen_count < (int)(sizeof(seen) / sizeof(seen[0])) )
+            snprintf(seen[seen_count++], sizeof(seen[0]), "%.127s", left);
+    }
+    if( !ok )
+    {
+        free(text);
+        return NULL;
+    }
+    *out_size = (uint32_t)length;
     return text;
 }
 
@@ -585,6 +733,32 @@ write_server_record(
         record->input_data[1] = (const uint8_t*)record->scripts_manifest;
         record->input_sizes[1] = (uint32_t)record->scripts_manifest_size;
         record->input_count = 2;
+    }
+    /* `engine_ids`: stated by `[sources] ids`, and listed by the layout, or
+     * neither. */
+    if( s->carried.sources.ids[0] != 0 ||
+        layout_lists_group(&s->config, output, TORIRSPACK_GROUP_ENGINE_IDS) )
+    {
+        if( !s->carried.sources.ids[0] ||
+            !layout_lists_group(&s->config, output, TORIRSPACK_GROUP_ENGINE_IDS) )
+        {
+            fprintf(stderr,
+                    "torirspack: [sources] ids and the server output's `%s` group come "
+                    "together: %s\n",
+                    TORIRSPACK_GROUP_ENGINE_IDS,
+                    s->carried.sources.ids[0] ? "the layout lists no such group"
+                                              : "the layout names no [sources] ids file");
+            return 0;
+        }
+        record->engine_ids = read_engine_ids(s->carried.sources.ids, &record->engine_ids_size);
+        if( !record->engine_ids )
+            return 0;
+        record->engine_ids_file = TORIRSPACK_ENGINE_IDS_FILE;
+        if( !TorirsPack_ServerGroup(server, TORIRSPACK_GROUP_ENGINE_IDS, 1,
+                                    &record->engine_ids_file,
+                                    (const uint8_t* const*)&record->engine_ids,
+                                    &record->engine_ids_size) )
+            return 0;
     }
     /* TorirsPack_ServerGroup borrows the arrays: they live in `record`. */
     return TorirsPack_ServerGroup(server, TORIRSPACK_GROUP_LANES, 1, &record->zero,
@@ -926,12 +1100,27 @@ main(
         ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
         if( !ok )
             print_error(&err);
+        /* The layout's own keys win over any beside the base cache: they are
+         * the ones the client output carries. */
+        if( ok && session.carried.sources.keys[0] )
+        {
+            int count = RSCache_XteaConfigLoadKeys(session.carried.sources.keys);
+
+            ok = count > 0;
+            if( ok )
+                printf("torirspack: %d map key(s) from %s\n", count,
+                       session.carried.sources.keys);
+            else
+                fprintf(stderr, "torirspack: %s holds no keys\n", session.carried.sources.keys);
+        }
         if( ok && (is_client || is_build) )
         {
             const char* dir = stages[client_stage].staged;
 
             ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir, &master_crc,
                                                &err);
+            if( ok && session.carried.sources.keys[0] )
+                ok = copy_keys(session.carried.sources.keys, dir);
             if( ok )
                 printf("torirspack: wrote the client output for %s: master index CRC %08x\n",
                        stages[client_stage].target, master_crc);

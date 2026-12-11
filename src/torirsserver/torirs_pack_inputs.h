@@ -15,12 +15,17 @@
  *   lanes <lane>... | -         the lanes the build composed ([sources] lanes)
  *   spawns <dir> | -            [sources] spawns, relative to the content root
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
+ *   root <..[/..]>              optional (TorirsPackInputs_SetRoot): the tree the
+ *                               content root sits in, as the way up to it
  *   input <size> <mtime_ns> <hash> <path>
  *
  * `input` lines are sorted by path, each path once. <path> is relative to the
  * content root the build read, or absolute (it starts with `/`, or a drive
  * letter and `:`) when the file was outside it: sscompile's output usually
- * is. <hash> is 16 hex digits of ssc_hash_bytes over the file's bytes
+ * is. With a `root` line, a file outside the content root but under the root
+ * is spelled through it (`../../ported/osrs1/configs/x.spawn` for a content
+ * root of `assets/osrs1`), so a package that stages the tree as it is boots
+ * fresh wherever it is unpacked. <hash> is 16 hex digits of ssc_hash_bytes over the file's bytes
  * (SSC_HASH_SEED), the hash sscompile's and cachepack's own manifests use.
  * <mtime_ns> only lets a check skip reading a file whose size and mtime are
  * both unchanged; a file whose mtime moved is hashed, and only its bytes say
@@ -80,6 +85,21 @@ void
 TorirsPackInputs_SetSpawns(
     struct TorirsPackInputs* inputs,
     const char* spawns_dir);
+
+/** Is `dir` a strict ancestor of `path` (both made canonical, links not
+ *  followed)? */
+int
+TorirsPackInputs_IsAncestor(
+    const char* dir,
+    const char* path);
+
+/** The tree the content root sits in (an ancestor of it, strictly): a file
+ *  under it but not under the content root is spelled relative, through
+ *  `..` (the `root` line). Before any file is added. */
+void
+TorirsPackInputs_SetRoot(
+    struct TorirsPackInputs* inputs,
+    const char* root_dir);
 
 /** The scripts' blob directory (`<[sources] scripts>/blobs`), as a path. */
 void

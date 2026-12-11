@@ -191,6 +191,11 @@ struct TorirsPack_Server
     uint32_t stamp_size;
     int client_id_group_count;
     uint32_t* client_id_groups;
+    /* The records state no server key of their own (cachepack's
+     * CP_Ctx.server_keys_optional): a type with a register and no `[default]`
+     * block gets the register's defaults as its `[default]`, a record with
+     * no section. */
+    int default_when_unstated;
     /* the `fields` group: the group ids of the types with a register */
     int register_group_count;
     uint32_t* register_groups;
@@ -210,7 +215,8 @@ struct TorirsPack_Server
     uint8_t* blob;
     int scripts_written;
     /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
-     * the mapspawns index's. Borrowed. */
+     * `lanes`, `inputs`, `engine_ids` and the mapspawns index's two.
+     * Borrowed. */
     int extra_count;
     struct ts_extra
     {
@@ -219,7 +225,7 @@ struct TorirsPack_Server
         const uint32_t* ids;
         const uint8_t* const* data;
         const uint32_t* sizes;
-    } extras[4];
+    } extras[8];
 };
 
 int
@@ -702,6 +708,7 @@ TorirsPack_ServerCollect(
 
     assert(server);
     assert(ctx);
+    server->default_when_unstated = ctx->server_keys_optional;
     for( int t = 0; t < server->type_count; t++ )
     {
         struct ts_type* type = &server->types[t];
@@ -733,7 +740,9 @@ TorirsPack_ServerCollect(
 
         if( !type->records )
             continue;
-        r = read_register_file(ctx->srcdir, type->layout->name, &text, &size);
+        /* `[sources] registers`, when the content holds none of its own. */
+        r = read_register_file(ctx->fields_root[0] ? ctx->fields_root : ctx->srcdir,
+                               type->layout->name, &text, &size);
         if( r < 0 )
             ok = 0;
         else if( r > 0 )
@@ -905,6 +914,14 @@ ts_type_build(
         t->file_count++;
         if( record && (record->outputs & server->client_bits) )
             client[client_count++] = id;
+    }
+    if( !t->has_default && t->reg && server->default_when_unstated )
+    {
+        /* Nothing states the type's `[default]`: the register's defaults,
+         * which is the section that states no field. */
+        t->has_default = 1;
+        t->default_section = NULL;
+        t->default_size = 0;
     }
     if( t->has_default )
     {
