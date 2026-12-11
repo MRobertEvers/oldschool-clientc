@@ -559,63 +559,58 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
     pack_dir = os.path.join(content, "pack")
     base_compack = os.path.join(content, "configs", "all.%s.compack" % ty)
     client = [rel(base_compack, out_dir)]
-    client_names = read_names(os.path.join(pack_dir, "%s.client" % ty))
-    ledgers = []
-    root = os.path.join(pack_dir, "%s.alloc" % ty)
-    if os.path.isfile(root):
-        ledgers.append(("", root))
+    # Our names (`pack/<ty>.names`, the root's and each lane's): ids from the
+    # one rule every reader uses (tools/name_ids.py, rscache_nameids.h), so
+    # the tables below state them pinned and the server's packer gives them
+    # nothing of its own. A name the root's table pins is the client's (a
+    # client cache holds it); every other one is server-only.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    try:
+        rows = name_ids.name_ids(content, ty, repeats=True)
+    except ValueError as e:
+        raise Gap(str(e))
+    client_names = {nm for nm, _i, pinned, lane in rows if pinned and lane is None}
+    ledgers = [("", os.path.join(pack_dir, "%s.names" % ty))] if any(r[3] is None for r in rows) else []
     for lane in lanes:
-        p = os.path.join(content, "ported", lane, "pack", "%s.alloc" % ty)
-        if os.path.isfile(p):
-            ledgers.append((lane, p))
+        if any(r[3] == lane for r in rows):
+            ledgers.append((lane, os.path.join(content, "ported", lane, "pack", "%s.names" % ty)))
     client_lines = []
     server = []
     seen = {}
     for lane, path in ledgers:
         entries = []
         restated = 0
-        for i, name, n in read_id_table(path, "ledger"):
-            if not name_ok(name):
-                raise Gap("%s:%d: %r is not a pack revconfig name" % (path, n, name))
-            if name in seen:
-                # A lane ledger restating the root's line: cachepack merges the
-                # two; a pack revconfig names a record once, so the copy goes.
-                if seen[name][0] != i:
-                    raise Gap("%s:%d: %s is %d here and %d in %s" % (
-                        path, n, name, i, seen[name][0], seen[name][1]))
+        for nm, i, _pinned, row_lane in rows:
+            if (row_lane or "") != lane:
+                continue
+            if not name_ok(nm):
+                raise Gap("%s: %r is not a pack revconfig name" % (path, nm))
+            if nm in seen:
                 restated += 1
                 continue
-            seen[name] = (i, path)
-            entries.append((i, name, n))
+            seen[nm] = (i, path)
+            entries.append((i, nm))
         stats["restated"] = stats.get("restated", 0) + restated
-        mine = [(i, nm) for i, nm, _ in entries if nm in client_names]
-        theirs = [(i, nm) for i, nm, _ in entries if nm not in client_names]
+        mine = [(i, nm) for i, nm in entries if nm in client_names]
+        theirs = [(i, nm) for i, nm in entries if nm not in client_names]
         stats["client_alloc"] += len(mine)
         stats["server_alloc"] += len(theirs)
         tag = ("%s." % lane) if lane else ""
-        if not mine and not restated:
-            server.append(rel(path, out_dir))
-            continue
-        if not mine:
-            name = "tables/%s%s.server.alloc" % (tag, ty)
-            files[name] = ("; %s without the %d line(s) an earlier ledger already states."
-                           "\n" % (rel(path, content), restated) +
-                           "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
-            server.append(name)
-            continue
-        stats["split_ledgers"] += 1
-        client_lines.append("; from %s\n" % rel(path, content) +
-                            "".join("%d=%s\n" % (i, nm) for i, nm in mine))
         if theirs:
-            name = "tables/%s%s.server.alloc" % (tag, ty)
-            files[name] = ("; The server-only lines of %s (pack/%s.client does not name "
-                           "them).\n" % (rel(path, content), ty) +
+            name = "tables/%s%s.server.names" % (tag, ty)
+            files[name] = ("; The server-only names of %s, with the ids the build gives them "
+                           "(tools/name_ids.py).\n" % rel(path, content) +
                            "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
             server.append(name)
+        if mine:
+            stats["split_ledgers"] += 1
+            client_lines.append("; from %s\n" % rel(path, content) +
+                                "".join("%d=%s\n" % (i, nm) for i, nm in mine))
     if client_lines:
-        name = "tables/%s.client.alloc" % ty
-        files[name] = ("; The lines of the %s ledgers pack/%s.client names: ours, on the "
-                       "client.\n" % (ty, ty) + "".join(client_lines))
+        name = "tables/%s.client.names" % ty
+        files[name] = ("; The lines of %s's tables of ours the root pins: ours, on the "
+                       "client.\n" % ty + "".join(client_lines))
         client.append(name)
     # An included lane's own member index (ported/<lane>/configs/all.<ty>.compack):
     # a snapshot of the base's names plus the records the lane adds at fixed
