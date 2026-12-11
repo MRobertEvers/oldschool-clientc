@@ -175,7 +175,7 @@ packet_if_script_trigger_v15_in(RsprotExec *x, MsgIfScriptTrigger *m)
     RSPROT_REST(x, m->copy, m->copy_length);
 }
 
-/* v16 -- revs osrs243.4-243.7. */
+/* v16 -- revs osrs243_loc_npc_obj. */
 void
 packet_if_script_trigger_v16_in(RsprotExec *x, MsgIfScriptTrigger *m)
 {
@@ -187,7 +187,7 @@ packet_if_script_trigger_v16_in(RsprotExec *x, MsgIfScriptTrigger *m)
 }
 
 /*
- * 19 row(s) for 16 layout(s). A revision not listed has no IF_SCRIPT_TRIGGER and
+ * 16 row(s) for 16 layout(s). A revision not listed has no IF_SCRIPT_TRIGGER and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_script_trigger_in[] = {
@@ -204,10 +204,7 @@ const RsprotVersionRange rsprot_if_script_trigger_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_script_trigger_v11_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_script_trigger_v12_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_script_trigger_v13_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_if_script_trigger_v13_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_if_script_trigger_v13_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_if_script_trigger_v13_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_script_trigger_v16_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_script_trigger_v16_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_script_trigger_v14_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_script_trigger_v15_in },
 };

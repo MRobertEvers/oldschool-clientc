@@ -7,6 +7,7 @@
 #include "torirspack_policy.h"
 
 #include "rscache_packrevconfig.h"
+#include "rscache_profile.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -139,7 +140,7 @@ write_world(void)
     put("world/content/port/renames.compack", "npc old_guard=guard\n");
     put("world/pack/w/pack_revconfig_w.ini",
         "[pack]\nrevision = 243\nepoch = dat2\n"
-        "[ids]\nwide = loc\n"
+        "[ids]\nwide = all\n"
         "[sources]\ncontent = ../../content\nbase = /nowhere/cache\nrev = osrs243\n"
         "configs = configs server/scripts\nlanes = \n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
@@ -202,8 +203,8 @@ test_policy(void)
     for( int e = 0; e < errors.count; e++ )
         fprintf(stderr, "unexpected: %s:%d: %s\n", errors.list[e].file, errors.list[e].line,
                 errors.list[e].message);
-    CHECK(carried.wide.count == 1 && strcmp(carried.wide.types[0], "loc") == 0);
-    CHECK(!carried.wide.all);
+    CHECK(carried.wide.all);
+    CHECK(TorirsPack_WideMask(&carried.wide) == RSCACHE_WIDE_ALL);
     CHECK(ends_with(carried.sources.content, "/pack/w/../../content"));
     CHECK(strcmp(carried.sources.base, "/nowhere/cache") == 0);
     CHECK(strcmp(carried.sources.rev, "osrs243") == 0);
@@ -215,7 +216,8 @@ test_policy(void)
           strcmp(carried.renames.list[0].old_name, "old_guard") == 0 &&
           strcmp(carried.renames.list[0].new_name, "guard") == 0);
     CHECK(TorirsPack_CheckPinned(&l.config, &carried.wide, &errors));
-    CHECK(TorirsPack_ClientLimit(&carried.wide, "npc") == 0xFFFF);
+    CHECK(TorirsPack_ClientLimit(&carried.wide, "npc") == TORIRSPACK_SERVER_BASE - 1);
+    CHECK(TorirsPack_ClientLimit(&carried.wide, "seq") == 0xFFFF);
     CHECK(TorirsPack_ClientLimit(&carried.wide, "loc") == TORIRSPACK_SERVER_BASE - 1);
     CHECK(TorirsPack_ClientLimit(&carried.wide, "enum") == TORIRSPACK_SERVER_BASE - 1);
 
@@ -235,6 +237,63 @@ test_policy(void)
     TorirsPack_CarriedFree(&carried);
     TorirsPack_ErrorsFree(&errors);
     unload(&l);
+}
+
+/* A wide set is a revision: one no table file names, or spelled another way,
+ * is refused at build, with a sentence naming the file it would need. */
+static void
+test_wide_sets(void)
+{
+    static const struct
+    {
+        const char* wide;
+        const char* error; /* NULL: accepted */
+    } k_cases[] = {
+        { "loc npc obj", NULL },
+        { "all", NULL },
+        { "", NULL },
+        { "loc", "3rd/rsprot/spec/tables/osrs243_loc.ini" },
+        { "npc obj", "3rd/rsprot/spec/tables/osrs243_npc_obj.ini" },
+        /* No client set has param (a layout without params refuses it earlier). */
+        { "param", "param" },
+        { "obj npc loc", "out of order or named twice" },
+        { "loc loc npc obj", "out of order or named twice" },
+    };
+
+    put("sets/content/configs/all.npc", "");
+    put("sets/c.pack", "9 = npc @ npc.compack\n6 = loc @ loc.compack\n10 = obj @ obj.compack\n");
+    put("sets/npc.compack", "0=hans\n");
+    put("sets/loc.compack", "0=tree\n");
+    put("sets/obj.compack", "0=coins\n");
+    for( size_t i = 0; i < sizeof(k_cases) / sizeof(k_cases[0]); i++ )
+    {
+        struct Loaded l;
+        char text[512];
+
+        snprintf(text, sizeof(text),
+                 "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = %s\n"
+                 "[sources]\ncontent = content\nconfigs = configs\n"
+                 "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n",
+                 k_cases[i].wide);
+        put("sets/r.ini", text);
+        load(&l, "sets/r.ini");
+        CHECK(l.result == RSCACHE_PACKREV_OK);
+        if( k_cases[i].error )
+        {
+            if( !has_error(&l.policy.wide_errors, "r.ini", 5, k_cases[i].error) )
+                fprintf(stderr, "wide = %s: want an error naming %s\n", k_cases[i].wide,
+                        k_cases[i].error);
+            CHECK(has_error(&l.policy.wide_errors, "r.ini", 5, k_cases[i].error));
+        }
+        else
+        {
+            for( int e = 0; e < l.policy.wide_errors.count; e++ )
+                fprintf(stderr, "wide = %s: unexpected %s\n", k_cases[i].wide,
+                        l.policy.wide_errors.list[e].message);
+            CHECK(l.policy.wide_errors.count == 0);
+        }
+        unload(&l);
+    }
 }
 
 /* A narrow type's pin past its field, bad carried lines: every one reported
@@ -329,6 +388,7 @@ main(void)
              (int)getpid());
     mkdir(g_dir, 0755);
     test_policy();
+    test_wide_sets();
     test_errors();
     test_full();
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);

@@ -21,7 +21,7 @@ typedef struct MsgResumePObjDialog {
 void packet_resume_p_objdialog_v1_in(RsprotExec *x, MsgResumePObjDialog *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_resume_p_objdialog_v2_in(RsprotExec *x, MsgResumePObjDialog *m);
-/* v3 -- revs osrs243.4-243.7. */
+/* v3 -- revs osrs243_loc_npc_obj. */
 void packet_resume_p_objdialog_v3_in(RsprotExec *x, MsgResumePObjDialog *m);
 
 /* Per-revision entry points: what revision R calls is packet_resume_p_objdialog_<R>_in. */
@@ -48,13 +48,7 @@ void packet_resume_p_objdialog_v3_in(RsprotExec *x, MsgResumePObjDialog *m);
 #define packet_resume_p_objdialog_osrs241_in packet_resume_p_objdialog_v1_in
 #define packet_resume_p_objdialog_osrs242_in packet_resume_p_objdialog_v1_in
 #define packet_resume_p_objdialog_osrs243_in packet_resume_p_objdialog_v1_in
-#define packet_resume_p_objdialog_osrs243_1_in packet_resume_p_objdialog_v1_in
-#define packet_resume_p_objdialog_osrs243_2_in packet_resume_p_objdialog_v1_in
-#define packet_resume_p_objdialog_osrs243_3_in packet_resume_p_objdialog_v1_in
-#define packet_resume_p_objdialog_osrs243_4_in packet_resume_p_objdialog_v3_in
-#define packet_resume_p_objdialog_osrs243_5_in packet_resume_p_objdialog_v3_in
-#define packet_resume_p_objdialog_osrs243_6_in packet_resume_p_objdialog_v3_in
-#define packet_resume_p_objdialog_osrs243_7_in packet_resume_p_objdialog_v3_in
+#define packet_resume_p_objdialog_osrs243_loc_npc_obj_in packet_resume_p_objdialog_v3_in
 #define packet_resume_p_objdialog_osrsm241_in packet_resume_p_objdialog_v2_in
 #define packet_resume_p_objdialog_osrsm242_in packet_resume_p_objdialog_v2_in
 

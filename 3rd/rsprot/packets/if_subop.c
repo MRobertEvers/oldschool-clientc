@@ -32,7 +32,7 @@ packet_if_subop_v2_in(RsprotExec *x, MsgIfSubOp *m)
     RSPROT_U1(x, m->subop);
 }
 
-/* v3 -- revs osrs243.4-243.7. */
+/* v3 -- revs osrs243_loc_npc_obj. */
 void
 packet_if_subop_v3_in(RsprotExec *x, MsgIfSubOp *m)
 {
@@ -44,17 +44,14 @@ packet_if_subop_v3_in(RsprotExec *x, MsgIfSubOp *m)
 }
 
 /*
- * 9 row(s) for 3 layout(s). A revision not listed has no IF_SUBOP and
+ * 6 row(s) for 3 layout(s). A revision not listed has no IF_SUBOP and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_subop_in[] = {
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_subop_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_subop_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_subop_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_if_subop_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_if_subop_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_if_subop_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_subop_v3_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_subop_v3_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_subop_v2_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_subop_v2_in },
 };

@@ -59,7 +59,7 @@ packet_opnpc6_v7_in(RsprotExec *x, MsgOpNpc6 *m)
     RSPROT_U2_12(x, m->id);
 }
 
-/* v8 -- revs osrs243.2-243.3, osrs243.6-243.7. */
+/* v8 -- revs osrs243_loc_npc_obj. */
 void
 packet_opnpc6_v8_in(RsprotExec *x, MsgOpNpc6 *m)
 {
@@ -67,7 +67,7 @@ packet_opnpc6_v8_in(RsprotExec *x, MsgOpNpc6 *m)
 }
 
 /*
- * 24 row(s) for 8 layout(s). A revision not listed has no OPNPC6 and
+ * 20 row(s) for 8 layout(s). A revision not listed has no OPNPC6 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opnpc6_in[] = {
@@ -88,11 +88,7 @@ const RsprotVersionRange rsprot_opnpc6_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opnpc6_v4_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opnpc6_v4_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opnpc6_v2_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_opnpc6_v2_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_opnpc6_v8_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_opnpc6_v2_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_opnpc6_v2_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_opnpc6_v8_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_opnpc6_v8_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_opnpc6_v5_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_opnpc6_v6_in },
 };

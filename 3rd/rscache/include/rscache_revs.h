@@ -40,9 +40,15 @@ extern const struct RSCache_Rev RSCACHE_REV_OSRS242;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS243;
 /** osrs243 with wide ids, by RSCACHE_WIDE_* mask (not in rscache_revs[]:
  *  RSCache_ProfileWiden hands them out). */
-extern const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8];
-/** osrs243 and osrs243_loc_npc_obj with 4-byte param keys (masks 8, 15). */
-extern const struct RSCache_Rev RSCACHE_REV_OSRS243_PARAM[2];
+/** osrs243's derived revisions (src/revisions/tables/osrs243_wide.c):
+ *  osrs243_loc_npc_obj, osrs243_param, osrs243_loc_npc_obj_param; and each
+ *  one's wide set (RSCACHE_WIDE_*). */
+#define RSCACHE_REV_OSRS243_DERIVED_COUNT 3
+extern const struct RSCache_Rev RSCACHE_REV_OSRS243_DERIVED[RSCACHE_REV_OSRS243_DERIVED_COUNT];
+extern const uint32_t RSCACHE_REV_OSRS243_DERIVED_MASK[RSCACHE_REV_OSRS243_DERIVED_COUNT];
+/** 1 where a client can take the set (RSProt has its table, the server a
+ *  wire); 0 for the server's bodies only. */
+extern const uint8_t RSCACHE_REV_OSRS243_DERIVED_CLIENT[RSCACHE_REV_OSRS243_DERIVED_COUNT];
 extern const struct RSCache_Rev RSCACHE_REV_RS530;
 extern const struct RSCache_Rev RSCACHE_REV_RS558;
 extern const struct RSCache_Rev RSCACHE_REV_RS634;

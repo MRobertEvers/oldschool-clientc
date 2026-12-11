@@ -5004,18 +5004,12 @@ struct AppearanceForm
 };
 
 static const struct AppearanceForm k_appearance_tagged = { put_slot_tagged, put_npc_u16 };
-/* osrs243's derived revisions (wide ids, wire/osrs243/osrs243_<set>_wire.c). */
-static const struct AppearanceForm k_appearance_wide_obj = { put_slot_wide_obj, put_npc_u16 };
-static const struct AppearanceForm k_appearance_wide_npc = { put_slot_tagged, put_npc_u32 };
+/* osrs243's derived revisions (wide ids, wire/osrs243/osrs243_loc_npc_obj_wire.c). */
 static const struct AppearanceForm k_appearance_wide_npc_obj = { put_slot_wide_obj, put_npc_u32 };
 
 static const struct AppearanceForm*
 appearance_form(enum AppearanceEncoding encoding)
 {
-    if( encoding == APPEARANCE_ENC_V6_WIDE_OBJ )
-        return &k_appearance_wide_obj;
-    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC )
-        return &k_appearance_wide_npc;
     if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
         return &k_appearance_wide_npc_obj;
     return &k_appearance_tagged;
@@ -5066,7 +5060,6 @@ put_appearance_v5(
     /* A 239+ block; a wire that leaves `appearance` unset would ask for the
      * classic tags here. */
     assert(encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
-           encoding == APPEARANCE_ENC_V6_WIDE_OBJ || encoding == APPEARANCE_ENC_V6_WIDE_NPC ||
            encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ);
     appearance_slots(player, equipment);
     appearance_identkit_slots(player, identkit);

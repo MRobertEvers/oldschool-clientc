@@ -495,9 +495,7 @@ ToriRSServer_WireMessageFriendchannelOsrs(struct RsprotBuf* buf, const char* sen
 /* Every wire this server can speak, in the order `--rev` documents them. */
 static const struct ToriRSServerWire* (*const k_wires[])(void) = {
     ToriRSServer_Wire1,     ToriRSServer_Wire230,   ToriRSServer_Wire239,   ToriRSServer_Wire241,
-    ToriRSServer_Wire242,   ToriRSServer_Wire243,   ToriRSServer_Wire243_1, ToriRSServer_Wire243_2,
-    ToriRSServer_Wire243_3, ToriRSServer_Wire243_4, ToriRSServer_Wire243_5, ToriRSServer_Wire243_6,
-    ToriRSServer_Wire243_7,
+    ToriRSServer_Wire242,   ToriRSServer_Wire243,   ToriRSServer_Wire243LocNpcObj,
 };
 
 int
@@ -550,19 +548,21 @@ ToriRSServer_WireForWideIds(
     const struct ToriRSServerWire* wire,
     uint32_t wide)
 {
-    static const struct ToriRSServerWire* (*const k_osrs243[8])(void) = {
-        ToriRSServer_Wire243,   ToriRSServer_Wire243_1, ToriRSServer_Wire243_2, ToriRSServer_Wire243_3,
-        ToriRSServer_Wire243_4, ToriRSServer_Wire243_5, ToriRSServer_Wire243_6, ToriRSServer_Wire243_7,
-    };
-
     assert(wire);
-    assert(wide < 8);
     if( wide == 0 )
         return wire;
-    /* Only osrs243 has derived revisions with wide layouts. */
+    /* Only osrs243 has derived revisions, and only for the sets a table file
+     * names: the registry's wire for that set, or NULL. */
     if( wire->rsprot_rev != RSPROT_OSRS_ID(243) )
         return NULL;
-    return k_osrs243[wide]();
+    for( int i = 0; i < ToriRSServer_WireCount(); i++ )
+    {
+        const struct ToriRSServerWire* derived = ToriRSServer_WireAt(i);
+
+        if( derived->revision == 243 && derived->wide_ids == wide )
+            return derived;
+    }
+    return NULL;
 }
 
 const struct ToriRSServerWire*
