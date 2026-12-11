@@ -1454,7 +1454,7 @@ routing_report(
                "declared for the client (plan §2 cell (b), counted)\n",
                type->name, routing->server_only, routing->cell_b);
     if( routing->server_by_alloc )
-        printf("  %-11s   %d of those are claimed by pack/%s.alloc — the allocation is "
+        printf("  %-11s   %d of those are named by pack/%s.names — the name table is "
                "the membership\n",
                type->name, routing->server_by_alloc, type->name);
     if( routing->client_by_default )
@@ -4297,7 +4297,7 @@ cp_membership_check(
                 }
             }
             if( alloc_claimed )
-                printf("  %-11s no membership pair; %d record(s) claimed by pack/%s.alloc\n",
+                printf("  %-11s no membership pair; %d record(s) named by pack/%s.names\n",
                        type->name, alloc_claimed, type->name);
             if( invented )
             {
@@ -4363,7 +4363,7 @@ cp_membership_check(
                        type->name, v.client_cache_record, type->name);
             if( v.server_by_alloc )
                 printf("  %-11s   %d record(s) named by neither file and claimed by "
-                       "pack/%s.alloc\n",
+                       "pack/%s.names\n",
                        type->name, v.server_by_alloc, type->name);
             if( v.unclaimed_overlay )
             {

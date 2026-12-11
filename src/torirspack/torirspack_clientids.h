@@ -1,0 +1,48 @@
+#ifndef SRC_TORIRSPACK_TORIRSPACK_CLIENTIDS_H
+#define SRC_TORIRSPACK_TORIRSPACK_CLIENTIDS_H
+
+/*
+ * No server-only id in a client cache (docs/PACK_REVCONFIG.md, "The wire").
+ *
+ * A name of ours that no table pins is server-only: the build numbers it from
+ * its namespace's first server-only id (RSCache_NameIdsLoad's server_base),
+ * and no client cache may mention it. Two places a client cache could:
+ *
+ *   - a config record AT that id (index 2, the namespace's group);
+ *   - an id INSIDE a client record body that names a record of a namespace
+ *     with server-only names. Today that is the param map (opcode 249: a
+ *     param key) of obj, npc, loc, struct and inv records. Its key is 24 bits,
+ *     so a param in the band could not even be written there.
+ *
+ * `torirspack client-ids <client cache dir> <content root> [revision]` runs
+ * it; torirsserver-servcache runs it on the cache it builds.
+ */
+
+#include <stdint.h>
+#include <stdio.h>
+
+struct RSCache;
+
+/** The param keys of one client config record of `config_kind` (obj, npc,
+ *  loc, struct, inv): up to `capacity` written to `keys`; the count, or -1
+ *  when the record does not decode or the kind carries no params. */
+int
+TorirsPack_BodyParamKeys(
+    const struct RSCache* profile,
+    int config_kind,
+    const uint8_t* data,
+    int size,
+    int32_t* keys,
+    int capacity);
+
+/** Check client cache `client_dir` against `content_root`'s name tables.
+ *  Every leak is printed to `out`; the number of leaks is returned (0:
+ *  clean), -1 when the cache or a table cannot be read. */
+int
+TorirsPack_ClientIdsCheck(
+    const char* client_dir,
+    const char* content_root,
+    int revision,
+    FILE* out);
+
+#endif

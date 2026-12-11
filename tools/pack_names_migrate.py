@@ -598,8 +598,8 @@ NAMES_HEADER = (
 
 
 def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
-    """Remove `transmit=yes` from the `.varp` blocks of `names`, in the root
-    and every lane. The names whose line went (or would go), sorted."""
+    """`transmit=yes` -> `transmit=no` in the `.varp` blocks of `names`, in
+    the root and every lane. The names whose line changed (or would), sorted."""
     hit = set()
     for path in [p for p in git_files(tree) if p.suffix == ".varp"]:
         text = path.read_text(encoding="utf-8", errors="surrogateescape")
@@ -609,9 +609,10 @@ def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
             if m:
                 block = m.group(1)
             elif block in names and re.match(r"transmit\s*=\s*yes\b", line.strip()):
+                # `no`, not deleted: a record states every key (fields/varp.ini).
                 hit.add(block)
                 changed = True
-                continue
+                line = re.sub(r"transmit(\s*)=(\s*)yes\b", r"transmit\1=\2no", line, count=1)
             out.append(line)
         if changed and write:
             path.write_text("".join(out), encoding="utf-8", errors="surrogateescape")
@@ -708,14 +709,14 @@ def step_tables(args, report: list[str]) -> None:
     # A varp of ours no table pins is server-only: no client cache holds it,
     # the encoder has dropped every send of it (it is past the client's varp
     # array), and at the band the server refuses it at boot. So `transmit=yes`
-    # goes (the default is no): the statement of what has always happened.
+    # becomes `transmit=no`: the statement of what has always happened.
     if planned and not args.write:
         server_varps = {n for n, pinned in planned.get("varp", {}).items() if not pinned}
     else:
         rows = name_ids.name_ids(str(tree), "varp", repeats=True)
         server_varps = {r[0] for r in rows} - {r[0] for r in rows if r[2]}
     untransmitted = strip_transmit(tree, server_varps, args.write)
-    report.append(f"tables: {len(untransmitted)} server-only varp(s) lose transmit=yes"
+    report.append(f"tables: {len(untransmitted)} server-only varp(s) go from transmit=yes to transmit=no"
                   + (": " + ", ".join(untransmitted) if untransmitted else ""))
     if not args.write or not old:
         return

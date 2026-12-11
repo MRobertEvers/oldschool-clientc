@@ -10817,6 +10817,7 @@ torirspack: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
 		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
+		torirspack/torirspack_clientids.c \
 		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
@@ -10845,8 +10846,8 @@ torirsserver-servcache:
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
-	cd $(REPO_ROOT) && python3 tools/check_client_ids.py --content $(TORIRSSERVER_CONTENT_DIR) \
-		--cache $(SERVCACHE_OUT)/client
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) client-ids $(SERVCACHE_OUT)/client \
+		$(TORIRSSERVER_CONTENT_DIR)
 
 # No server-only id in a client cache: tools/check_client_ids.py on fixtures
 # (the real cache is checked at the end of torirsserver-servcache). The wire's

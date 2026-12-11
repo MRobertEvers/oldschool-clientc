@@ -166,9 +166,10 @@ class Migrate(unittest.TestCase):
         report = []
         m.step_tables(self.args(), report)
         self.assertEqual(read(self.tree, "server/scripts/q/q.varp"),
-                         "[varp6400_bankpin]\nscope=perm\n\n[varp0_cookquest]\ntransmit=yes\n",
+                         "[varp6400_bankpin]\nscope=perm\ntransmit=no // a client never got it\n\n"
+                         "[varp0_cookquest]\ntransmit=yes\n",
                          "a server-only varp loses transmit=yes; a Jagex varp keeps it")
-        self.assertTrue(any("1 server-only varp(s) lose transmit=yes: varp6400_bankpin" in line
+        self.assertTrue(any("1 server-only varp(s) go from transmit=yes to transmit=no: varp6400_bankpin" in line
                             for line in report), report)
         self.assertEqual(read(self.tree, "content.ini"),
                          "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\n\n"
