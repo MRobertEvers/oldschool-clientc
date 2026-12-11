@@ -143,6 +143,7 @@ struct RSCache_Dat1ConfigNpcList
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmisleading-indentation"
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "npc_oracle/dat2_config_npc_old.inc"
 #include "npc_oracle/dat1_config_npc_old.inc"
 // clang-format on
@@ -1121,6 +1122,7 @@ npc_random_record(
 
 static int g_npc_decodes = 0;
 static int g_npc_params_truncated = 0;
+static int g_npc_d1 = 0; /* EXEMPTION (D1) */
 static int g_npc_decode_mismatch = 0;
 static int g_npc_log_mismatch = 0;
 static long g_npc_log_bytes = 0;
@@ -1261,10 +1263,31 @@ npc_decode_compare(
      * record (the old decoders read on as if the map were empty); for such a
      * stream only the rejection is checked. */
     bool params_truncated = npc_params_truncated(&g_hand[j], data, size);
+    /* EXEMPTION (D1): a truncated record (a read ran out, or the bytes end
+     * before the 0) -- the old decoders read on through zeros or re-read the
+     * next bytes as opcodes and accepted it; the driver ends it SHORT_READ /
+     * EXHAUSTED and the record consumes nothing. Only that is checked (the
+     * driver's verdict is tested on its own in test_driver_fixes.c). */
+    bool d1 = size > 0 && (direct_end == RSCACHE_OP_END_SHORT_READ ||
+                           direct_end == RSCACHE_OP_END_EXHAUSTED);
+    if( d1 && !params_truncated )
+    {
+        g_npc_d1++;
+        if( slot_rec && slot_rec->_consumed != 0 && g_npc_decode_mismatch++ < 10 )
+            printf("   %s: a truncated record was consumed\n", k_npc_forms[j].name);
+        Old_Dat2ConfigNpcFree(old_rec);
+        RSCache_Dat2ConfigNpcFree(slot_rec);
+        RSCache_Dat2ConfigNpcFree(direct_rec);
+        Old_Dat2ConfigNpcFreeInplace(&per_op_old);
+        RSCache_Dat2ConfigNpcFreeInplace(&per_op_new);
+        free(data);
+        return;
+    }
     if( params_truncated )
     {
         g_npc_params_truncated++;
-        if( direct_end != RSCACHE_OP_END_REJECTED && g_npc_decode_mismatch++ < 10 )
+        if( direct_end != RSCACHE_OP_END_REJECTED && direct_end != RSCACHE_OP_END_SHORT_READ &&
+            g_npc_decode_mismatch++ < 10 )
             printf("   %s: a truncated params map did not reject the record\n", k_npc_forms[j].name);
         Old_Dat2ConfigNpcFree(old_rec);
         RSCache_Dat2ConfigNpcFree(slot_rec);
@@ -1645,8 +1668,9 @@ test_npc_dat2_noise(void)
         npc_decode_every_form(buf, size);
     }
     unsetenv("RSCACHE_NPC_DEBUG");
-    printf("   %d decodes, %d with a truncated params map (rejected; see the exemption)\n",
-           g_npc_decodes - before, g_npc_params_truncated - truncated_before);
+    printf("   %d decodes, %d with a truncated params map (rejected; see the exemption), "
+           "%d truncated records in all (D1, exempt)\n",
+           g_npc_decodes - before, g_npc_params_truncated - truncated_before, g_npc_d1);
     RSCACHE_CHECK(g_npc_params_truncated > truncated_before);
     RSCACHE_CHECK_EQ(g_npc_decode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_npc_log_mismatch, 0);
@@ -1814,6 +1838,8 @@ static int g_jag_mismatch = 0;
 static int g_jag_forked = 0;
 static int g_jag_n6 = 0;
 static int g_jag_short = 0;
+static int g_jag_d3 = 0; /* EXEMPTION (D3) */
+static int g_jag_d1 = 0; /* EXEMPTION (D1) */
 
 /* The per-opcode protocol, in-process: neither side asserts on any input. */
 static void
@@ -1843,6 +1869,16 @@ jag_per_op_compare(
         more_b = op != 0 && RSCache_Dat1ConfigNpcDecodeOp(&b, op, &bb, 0);
     }
     g_jag_decodes++;
+    /* EXEMPTION (D1): the new DecodeOp refuses the opcode whose read ran out
+     * (the old one returned true and the loop read on); not compared. */
+    if( !more_b && RSCache_BufferShortRead(&bb) )
+    {
+        g_jag_d1++;
+        Old_Dat1ConfigNpcFreeInplace(&a);
+        RSCache_Dat1ConfigNpcFreeInplace(&b);
+        free(data);
+        return;
+    }
     const char* diff = jag_diff(&a, &b);
     if( diff || ba.position != bb.position || more_a != more_b )
     {
@@ -2047,6 +2083,18 @@ test_npc_dat1(void)
         uint32_t cap = n % 17 == 0 && bound > 0 ? bound - 1 : (uint32_t)sizeof(ea);
         uint32_t na = Old_Dat1ConfigNpcEncode(&r, ea, cap);
         uint32_t nb = RSCache_Dat1ConfigNpcEncode(&r, eb, cap);
+        /* EXEMPTION (D3): opcode 17 writes all four walk anims; one left at
+         * -1 was written as 65535, which reads back as 65535. The new encoder
+         * refuses the record. */
+        bool turns = r.walkanim_b != -1 || r.walkanim_r != -1 || r.walkanim_l != -1;
+        if( turns && (r.walkanim < 0 || r.walkanim_b < 0 || r.walkanim_r < 0 || r.walkanim_l < 0) )
+        {
+            g_jag_d3++;
+            if( nb != 0 )
+                encode_mismatch++;
+            Old_Dat1ConfigNpcFreeInplace(&r);
+            continue;
+        }
         if( na != nb || memcmp(ea, eb, na) != 0 )
         {
             if( encode_mismatch++ < 10 )
@@ -2095,6 +2143,8 @@ test_npc_dat1(void)
         g_jag_forked,
         g_jag_n6,
         g_jag_short);
+    printf("   exempt: %d per-op decodes stopped at a short read (D1), %d encodes refused (D3)\n",
+           g_jag_d1, g_jag_d3);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
     RSCACHE_CHECK(g_jag_n6 > 0);

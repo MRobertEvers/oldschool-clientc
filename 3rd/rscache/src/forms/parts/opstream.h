@@ -45,7 +45,8 @@ enum RSCache_OpEnd
 {
     /** Read the zero code. */
     RSCACHE_OP_END_TERMINATOR = 0,
-    /** Ran out of bytes before a zero code. */
+    /** Ran out of bytes before a zero code: the record is truncated (every
+     *  record ends in one). The cursor is back where the record began. */
     RSCACHE_OP_END_EXHAUSTED,
     /** Read a code the form does not list, and its `unknown` hook (if any)
      *  declined to skip it. The cursor is just past that code byte. */
@@ -53,6 +54,12 @@ enum RSCache_OpEnd
     /** A row's `get` returned false (malformed payload). The cursor is wherever
      *  that handler left it. */
     RSCACHE_OP_END_REJECTED,
+    /** A payload read ran past the end of the buffer (it latched `short_read`,
+     *  rsbuffer.h "Short reads"): the record is truncated. The cursor is back
+     *  where the record began. (D1: the loop used to carry on reading from the
+     *  unmoved cursor, so a truncated record could reach a 0 and end as
+     *  TERMINATOR with misread values.) */
+    RSCACHE_OP_END_SHORT_READ,
 };
 
 struct RSCache_OpForm;
@@ -90,7 +97,8 @@ struct RSCache_OpState
  * `get`: read the payload (the code byte is already consumed) into `record`.
  * Return true when handled; false rejects the record (RSCACHE_OP_END_REJECTED).
  * A short read is not a rejection: the buffer latches it (rsbuffer.h, "Short
- * reads") and the stream then ends on its own.
+ * reads") and the driver, which checks the latch after every row, ends the
+ * record RSCACHE_OP_END_SHORT_READ.
  *
  * `put`: write this row's opcode(s) and payload for `record`, or nothing. It
  * normally writes `row->code` once; it may write it several times (a list the
@@ -150,8 +158,18 @@ struct RSCache_OpForm
 /**
  * Decode one record from `buffer`'s position: `record_init`, then
  * `<code> <payload>` until a zero code, the end of the buffer, an unknown code
- * the form will not skip, or a rejecting `get`; then `finish`. Returns why it
- * stopped; bytes consumed are `buffer->position`'s advance.
+ * the form will not skip, a rejecting `get`, or a read that runs past the end;
+ * then `finish`. Returns why it stopped; bytes consumed are `buffer->position`'s
+ * advance.
+ *
+ * A TRUNCATED record (EXHAUSTED: no zero code before the end; SHORT_READ: a
+ * payload ran past the end) consumes nothing: the cursor goes back to where
+ * the record began before `finish` runs, so a `_consumed` the finish takes
+ * from it is short of any non-empty input, and a public decode that returns a
+ * record or NULL returns NULL for anything but TERMINATOR. (An empty input
+ * cannot be told from an empty record by `_consumed`: 0 of 0.) The short-read
+ * latch is judged per record -- it is cleared for the decode and restored,
+ * ORed with this record's, after -- and stays set when this record ran short.
  */
 enum RSCache_OpEnd
 RSCache_OpStreamDecode(
@@ -170,7 +188,8 @@ RSCache_OpStateInit(
  * entry point (`struct RSCache_OpcodeCodec::decode_op`, a server record that
  * delegates its client band). Sets the presence bit on success. Returns false
  * for a code the form does not list (the `unknown` hook is NOT consulted: the
- * caller owns the loop) or a rejecting `get`. No `record_init`, no `finish`.
+ * caller owns the loop), a rejecting `get`, or a payload that ran past the end
+ * of the buffer (the latch stays set). No `record_init`, no `finish`.
  */
 bool
 RSCache_OpStreamDecodeOp(
@@ -183,7 +202,10 @@ RSCache_OpStreamDecodeOp(
 /**
  * Encode `record` at `buffer`'s position: `encode_check`, every row's `put` in
  * table order (gated on its presence bit when it has a field), then the zero
- * code. Returns bytes written; 0 when `encode_check` refused.
+ * code. Returns bytes written; 0 when `encode_check` refused, or when a value
+ * a put would write does not fit its writer (D3: the record is first written
+ * into a fits probe, rsbuffer.h "Writers", so the writers' range asserts
+ * never fire for a record Encode accepts).
  *
  * Capacity is the buffer's: a borrowed buffer asserts on overflow (rsbuffer.h),
  * so a caller that promises "0 when it does not fit" checks its bound first.

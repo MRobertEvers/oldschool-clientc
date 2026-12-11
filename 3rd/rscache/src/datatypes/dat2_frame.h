@@ -103,7 +103,7 @@ RSCache_Dat2FrameNewDecode2(
 
 /**
  * Framemap id embedded in a frame file, for a named form. frame_v2 skips the
- * leading unused byte before the u16.
+ * leading unused byte before the u16. -1 for a file too short to hold it.
  */
 int
 RSCache_Dat2FrameFramemapIdFromFileForm(

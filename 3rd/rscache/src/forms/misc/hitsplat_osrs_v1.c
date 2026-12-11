@@ -42,5 +42,5 @@ const struct RSCache_OpForm hitsplat_osrs_v1 = {
     .record_init = hitsplat_osrs_init,
     .unknown = NULL,
     .finish = NULL,
-    .encode_check = NULL,
+    .encode_check = hitsplat_encode_check,
 };

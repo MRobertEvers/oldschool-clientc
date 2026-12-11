@@ -136,6 +136,7 @@ uint32_t Old_Dat1ConfigObjEncodeBound(const struct RSCache_Dat1ConfigObj*);
 uint32_t Old_Dat1ConfigObjEncode(const struct RSCache_Dat1ConfigObj*, uint8_t*, uint32_t);
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "obj_oracle/dat2_config_obj_old.inc"
 #include "obj_oracle/dat1_config_obj_old.inc"
 // clang-format on
@@ -668,8 +669,45 @@ params_truncated(
         if( !Old_Dat2ConfigObjDecodeOp(&r, opcode, &buffer, (unsigned)flags) )
             break;
     }
+    /* EXEMPTION (D1): a stream the old walk ran out of -- a read latched short
+     * (and the old decoder read on through zeros), or the bytes ended before
+     * the 0 terminator. Both are a truncated record, which the new decoder
+     * rejects (consuming nothing) where the old one accepted it. */
+    if( RSCache_BufferShortRead(&buffer) )
+        truncated = true;
     Old_Dat2ConfigObjFreeInplace(&r);
     return truncated;
+}
+
+/* EXEMPTION (D1): the old walk reached the end of the bytes before a 0
+ * opcode. */
+static bool
+stream_unterminated(
+    int flags,
+    const uint8_t* bytes,
+    int size)
+{
+    struct RSCache_Dat2ConfigObj r;
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+    Old_Dat2ConfigObjInit(&r);
+    bool terminated = false;
+    while( buffer.position < buffer.size && !RSCache_BufferShortRead(&buffer) )
+    {
+        int opcode = g1(&buffer);
+        if( opcode == 0 )
+        {
+            terminated = true;
+            break;
+        }
+        if( !Old_Dat2ConfigObjDecodeOp(&r, opcode, &buffer, (unsigned)flags) )
+        {
+            terminated = true; /* rejected, not run out */
+            break;
+        }
+    }
+    Old_Dat2ConfigObjFreeInplace(&r);
+    return !terminated;
 }
 
 /*
@@ -696,7 +734,8 @@ decode_compare(
      * what they then met); for such a stream only the rejection is checked,
      * and its logs go to the uncompared side. */
     capture_to(capture, 3);
-    bool truncated = params_truncated(k_forms[j].flags, bytes, size);
+    bool truncated = params_truncated(k_forms[j].flags, bytes, size) ||
+                     stream_unterminated(k_forms[j].flags, bytes, size);
     g_params_truncated += truncated;
     capture_to(capture, truncated ? 3 : 0);
     struct RSCache_Dat2ConfigObj* old_rec =
@@ -717,8 +756,11 @@ decode_compare(
     const char* diff;
     if( truncated )
     {
-        if( direct_end != RSCACHE_OP_END_REJECTED )
-            decode_mismatch(k_forms[j].name, "driver", "truncated params not rejected", bytes, size);
+        if( direct_end != RSCACHE_OP_END_REJECTED && direct_end != RSCACHE_OP_END_SHORT_READ &&
+            direct_end != RSCACHE_OP_END_EXHAUSTED )
+            decode_mismatch(k_forms[j].name, "driver", "truncated record not rejected", bytes, size);
+        else if( size > 0 && rev_rec && rev_rec->_consumed == size )
+            decode_mismatch(k_forms[j].name, "slots", "truncated record consumed", bytes, size);
     }
     else if( (diff = obj_diff(old_rec, &direct)) )
         decode_mismatch(k_forms[j].name, "driver", diff, bytes, size);
@@ -1148,6 +1190,10 @@ fix_refuses(
     {
         if( RSCache_PresenceHas(p, models[m].field) && models[m].value > 0xFFFF )
             return true; /* O1 */
+        /* EXEMPTION (D3): a u16 model id below 0 (the old encoder wrote -1 as
+         * 65535, which reads back as 65535) */
+        if( RSCache_PresenceHas(p, models[m].field) && models[m].value < 0 )
+            return true;
     }
     if( no160 && RSCache_PresenceHas(p, RSCACHE_OBJ_FIELD_STACKABLE) &&
         r->stacking_behaviour == 2 )
@@ -1465,6 +1511,11 @@ static int g_jag_decodes = 0;
 static int g_jag_short = 0;
 static int g_jag_mismatch = 0;
 
+/* EXEMPTION (D1): set when the old side's walk ran out of bytes (a read
+ * latched short, or no terminator before the end). */
+static bool g_jag_ran_out = false;
+static int g_jag_d1 = 0;
+
 /* The old DecodeOne loop without its asserts, so truncated and unknown input
  * can be compared: returns 0 terminator, 1 exhausted, 2 refused. */
 static int
@@ -1504,6 +1555,8 @@ jag_old_loop(
         }
     }
     *at = (int)buffer.position;
+    if( why == 1 || RSCache_BufferShortRead(&buffer) )
+        g_jag_ran_out = true;
     return why;
 }
 
@@ -1521,7 +1574,9 @@ jag_decode_compare(
     int at_b = 0;
 
     capture_to(capture, 0);
+    g_jag_ran_out = false;
     int why_a = jag_old_loop(&a, bytes, size, true, &at_a);
+    bool ran_out = g_jag_ran_out;
     capture_to(capture, 1);
     int why_b = jag_old_loop(&b, bytes, size, false, &at_b);
     capture_to(capture, 2);
@@ -1533,10 +1588,22 @@ jag_decode_compare(
     static const enum RSCache_OpEnd k_end_of[] = { RSCACHE_OP_END_TERMINATOR,
                                                    RSCACHE_OP_END_EXHAUSTED,
                                                    RSCACHE_OP_END_UNKNOWN };
-    const char* diff = jag_diff(&a, &b);
-    if( !diff )
-        diff = jag_diff(&a, &c);
-    if( !diff && (why_a != why_b || at_a != at_b || k_end_of[why_a] != end ||
+    const char* diff = NULL;
+    if( ran_out )
+    {
+        /* EXEMPTION (D1): a record the old walk ran out of is truncated; the
+         * new driver ends it short (consuming nothing) and its DecodeOp
+         * stops at the read that ran out. Only that is checked. */
+        g_jag_d1++;
+        if( (end != RSCACHE_OP_END_SHORT_READ && end != RSCACHE_OP_END_EXHAUSTED) ||
+            buffer.position != 0 )
+            diff = "truncated record not rejected (D1)";
+    }
+    else if( (diff = jag_diff(&a, &b)) )
+        ;
+    else if( (diff = jag_diff(&a, &c)) )
+        ;
+    else if( (why_a != why_b || at_a != at_b || k_end_of[why_a] != end ||
                   (int)buffer.position != at_a) )
         diff = "end/cursor";
     if( diff && g_jag_mismatch++ < 10 )
@@ -1546,7 +1613,7 @@ jag_decode_compare(
     }
 
     /* The whole-entry entry point, on input it does not assert on. */
-    if( why_a == 0 )
+    if( why_a == 0 && !ran_out )
     {
         struct RSCache_Dat1ConfigObj* x = Old_Dat1ConfigObjDecodeOne((void*)bytes, size);
         struct RSCache_Dat1ConfigObj* y = RSCache_Dat1ConfigObjDecodeOne((void*)bytes, size);
@@ -1731,13 +1798,15 @@ test_dat1(void)
     bool same_logs = capture_close_same(&capture, 3, &log_bytes);
     printf(
         "   %d records (%d refused by both encoders; %d written past their own EncodeBound), "
-        "%d decodes compared, %ld bytes of log; %d short reads DecodeOne now refuses (exempt)\n",
+        "%d decodes compared, %ld bytes of log; %d short reads DecodeOne now refuses (exempt), "
+        "%d truncated records the driver now rejects (D1, exempt)\n",
         records,
         refused,
         over_bound,
         g_jag_decodes,
         log_bytes,
-        g_jag_short);
+        g_jag_short,
+        g_jag_d1);
     RSCACHE_CHECK(refused > 0);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(new_over_bound, 0);

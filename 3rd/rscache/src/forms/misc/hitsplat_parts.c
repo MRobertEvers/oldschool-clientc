@@ -14,14 +14,21 @@
 
 #include <assert.h>
 #include <stddef.h>
+#include <string.h>
 
 static void
 hitsplat_set_defaults(struct RSCache_Dat2ConfigHitsplat* entry)
 {
     assert(entry);
-    /* Nothing stated until an opcode says so. The reference constructor's
-     * pre-loop values (`class420(class617)`); -1 sprites because sprite 0
-     * exists. Not a memset: only these fields are reset. */
+    /* H1: every field, so a reused record keeps nothing of the last one -- the
+     * recorded opcode order (which the encoder replays), the text, the
+     * variants. The record owns no memory; only `id`, which the caller
+     * assigns, survives. Then nothing stated until an opcode says so, and the
+     * reference constructor's pre-loop values (`class420(class617)`); -1
+     * sprites because sprite 0 exists. */
+    int const id = entry->id;
+    memset(entry, 0, sizeof(*entry));
+    entry->id = id;
     RSCache_PresenceReset(&entry->present);
     entry->sprite_id = -1;
     entry->font_id = -1;
@@ -240,7 +247,8 @@ hitsplat_write_field(
     case RSCACHE_HITSPLAT_FIELD_TEXT:
         p1(buffer, 8);
         p1(buffer, entry->text_marker);
-        for( int i = 0; i < RSCACHE_HITSPLAT_MAX_TEXT && entry->text[i] != '\0'; i++ )
+        /* hitsplat_encode_check refused a text with no NUL in the array (H2). */
+        for( int i = 0; entry->text[i] != '\0'; i++ )
             p1(buffer, (uint8_t)entry->text[i]);
         p1(buffer, 0);
         break;
@@ -271,10 +279,7 @@ hitsplat_write_field(
     {
         bool const has_fallback =
             RSCache_PresenceHas(&entry->present, RSCACHE_HITSPLAT_FIELD_VARIANT_FALLBACK);
-        /* The wire count is one less than the ids it is followed by, so a
-         * selector always carries at least one. */
-        assert(entry->variant_count >= 1);
-        assert(entry->variant_count <= RSCACHE_HITSPLAT_MAX_VARIANTS);
+        /* hitsplat_encode_check refused a count outside 1..MAX. */
         p1(buffer, has_fallback ? 18 : 17);
         p2_12(buffer, entry->variant_varbit < 0 ? 65535 : entry->variant_varbit);
         p2_12(buffer, entry->variant_varp < 0 ? 65535 : entry->variant_varp);
@@ -325,4 +330,28 @@ hitsplat_record_put(
         hitsplat_write_field(buffer, entry, field);
         RSCache_PresenceSet(&written, field);
     }
+}
+
+/*
+ * What the layout cannot carry, refused before anything is written (the
+ * driver's encode_check):
+ *   - H2: a text with no NUL in `text` -- the writer would run off the array.
+ *     A NUL anywhere in it leaves at most RSCACHE_HITSPLAT_MAX_TEXT - 1
+ *     characters, the most the decoder takes back;
+ *   - a stated selector whose count is outside 1..RSCACHE_HITSPLAT_MAX_VARIANTS
+ *     (the wire count is one less than the ids that follow, so there is always
+ *     at least one; the decoder refuses more than the array holds).
+ * A field outside its wire width is refused by the driver's fits probe (D3).
+ */
+static bool
+hitsplat_encode_check(const void* record)
+{
+    const struct RSCache_Dat2ConfigHitsplat* entry = record;
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_HITSPLAT_FIELD_TEXT) &&
+        memchr(entry->text, '\0', RSCACHE_HITSPLAT_MAX_TEXT) == NULL )
+        return false;
+    if( RSCache_PresenceHas(&entry->present, RSCACHE_HITSPLAT_FIELD_VARIANTS) &&
+        (entry->variant_count < 1 || entry->variant_count > RSCACHE_HITSPLAT_MAX_VARIANTS) )
+        return false;
+    return true;
 }

@@ -87,12 +87,18 @@ RSCache_OpStreamDecode(
     struct RSCache_OpState state;
     RSCache_OpStateInit(&state, form);
 
+    /* The latch is judged for this record alone (an earlier record's short
+     * read must not condemn this one), and restored after (it is sticky). */
+    bool was_short = RSCache_BufferShortRead(buffer);
+    RSCache_BufferClearShortRead(buffer);
+    uint32_t record_start = buffer->position;
+
     if( form->record_init )
         form->record_init(record);
 
-    /* Exhausting the buffer ends the record exactly as a zero code would have:
-     * every decoder this replaces either tested the cursor before the code or
-     * read the code with g1, which yields 0 at the end. */
+    /* Every record ends in a zero code; running out of bytes before one is a
+     * truncation (EXHAUSTED). The decoders this replaced ended there as if on
+     * the zero code, because g1 yields 0 at the end. */
     while( RSCache_BufferRemaining(buffer) > 0 )
     {
         state.code_offset = buffer->position;
@@ -111,6 +117,11 @@ RSCache_OpStreamDecode(
              * form's explicit choice (its type always did), never the driver's. */
             if( form->unknown && form->unknown(record, buffer, &state) )
             {
+                if( RSCache_BufferShortRead(buffer) )
+                {
+                    state.end = RSCACHE_OP_END_SHORT_READ;
+                    break;
+                }
                 state.prev_code = code;
                 continue;
             }
@@ -118,13 +129,29 @@ RSCache_OpStreamDecode(
             break;
         }
 
-        if( !opstream_decode_listed(form, row, record, buffer, &state) )
+        bool handled = opstream_decode_listed(form, row, record, buffer, &state);
+        /* D1: a payload that ran short latched without advancing; reading on
+         * from the unmoved cursor could reach a 0 and "complete" the record
+         * from misread bytes. What the row read stays as read (and stated),
+         * so a failed record still re-encodes to itself. */
+        if( RSCache_BufferShortRead(buffer) )
+        {
+            state.end = RSCACHE_OP_END_SHORT_READ;
+            break;
+        }
+        if( !handled )
         {
             state.end = RSCACHE_OP_END_REJECTED;
             break;
         }
         state.prev_code = code;
     }
+
+    /* A truncated record consumes nothing (opstream.h). */
+    if( state.end == RSCACHE_OP_END_EXHAUSTED || state.end == RSCACHE_OP_END_SHORT_READ )
+        buffer->position = record_start;
+    if( state.end == RSCACHE_OP_END_SHORT_READ || was_short )
+        buffer->short_read = true;
 
     if( form->finish )
         form->finish(record, buffer, &state);
@@ -151,10 +178,49 @@ RSCache_OpStreamDecodeOp(
 
     state->code = code;
     state->code_offset = buffer->position ? buffer->position - 1 : 0;
+    bool was_short = RSCache_BufferShortRead(buffer);
     if( !opstream_decode_listed(form, row, record, buffer, state) )
+        return false;
+    /* D1: a payload that ran past the end is not decoded (the latch stays). */
+    if( !was_short && RSCache_BufferShortRead(buffer) )
         return false;
     state->prev_code = code;
     return true;
+}
+
+/* Every row's put in table order, then the zero code. */
+static void
+opstream_put_rows(
+    const struct RSCache_OpForm* form,
+    const void* record,
+    struct RSCache_Buffer* buffer)
+{
+    for( int i = 0; i < form->row_count; i++ )
+    {
+        const struct RSCache_OpRow* row = &form->rows[i];
+        if( !row->put )
+            continue;
+        if( row->field != RSCACHE_OP_NO_FIELD &&
+            !RSCache_PresenceHas(opstream_presence_const(form, record), row->field) )
+            continue;
+        row->put(record, buffer, row);
+    }
+    p1(buffer, 0);
+}
+
+/* Write the record into a fits probe (rsbuffer.h "Writers"): true when every
+ * value a put writes fits its writer. */
+static bool
+opstream_fits(
+    const struct RSCache_OpForm* form,
+    const void* record)
+{
+    struct RSCache_Buffer probe;
+    RSCache_BufferInitProbe(&probe);
+    opstream_put_rows(form, record, &probe);
+    bool fits = !RSCache_BufferUnfit(&probe);
+    RSCache_BufferRelease(&probe);
+    return fits;
 }
 
 uint32_t
@@ -169,19 +235,13 @@ RSCache_OpStreamEncode(
 
     if( form->encode_check && !form->encode_check(record) )
         return 0;
+    /* D3: a value a put would cut to its width is a record this layout cannot
+     * carry; refuse it before writing anything (the writers assert). */
+    if( !opstream_fits(form, record) )
+        return 0;
 
     uint32_t start = buffer->position;
-    for( int i = 0; i < form->row_count; i++ )
-    {
-        const struct RSCache_OpRow* row = &form->rows[i];
-        if( !row->put )
-            continue;
-        if( row->field != RSCACHE_OP_NO_FIELD &&
-            !RSCache_PresenceHas(opstream_presence_const(form, record), row->field) )
-            continue;
-        row->put(record, buffer, row);
-    }
-    p1(buffer, 0);
+    opstream_put_rows(form, record, buffer);
     return buffer->position - start;
 }
 

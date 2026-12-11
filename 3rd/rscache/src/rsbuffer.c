@@ -21,6 +21,8 @@ RSCache_BufferInit(
     buffer->position = 0;
     buffer->owns_data = false;
     buffer->short_read = false;
+    buffer->probe = false;
+    buffer->unfit = false;
 }
 
 bool
@@ -38,6 +40,8 @@ RSCache_BufferInitAlloc(
         buffer->position = 0;
         buffer->owns_data = false;
         buffer->short_read = false;
+        buffer->probe = false;
+        buffer->unfit = false;
         return false;
     }
 
@@ -45,7 +49,19 @@ RSCache_BufferInitAlloc(
     buffer->position = 0;
     buffer->owns_data = true;
     buffer->short_read = false;
+    buffer->probe = false;
+    buffer->unfit = false;
     return true;
+}
+
+bool
+RSCache_BufferInitProbe(struct RSCache_Buffer* buffer)
+{
+    assert(buffer);
+    bool ok = RSCache_BufferInitAlloc(buffer, 0);
+    assert(ok);
+    buffer->probe = true;
+    return ok;
 }
 
 void
@@ -60,6 +76,8 @@ RSCache_BufferRelease(struct RSCache_Buffer* buffer)
     buffer->position = 0;
     buffer->owns_data = false;
     buffer->short_read = false;
+    buffer->probe = false;
+    buffer->unfit = false;
 }
 
 uint8_t*
@@ -84,6 +102,8 @@ RSCache_BufferDetach(
     buffer->position = 0;
     buffer->owns_data = false;
     buffer->short_read = false;
+    buffer->probe = false;
+    buffer->unfit = false;
     return data;
 }
 
@@ -118,6 +138,26 @@ RSCache_BufferEnsure(
     return true;
 }
 
+/*
+ * A writer's range check (D3, rsbuffer.h "Writers"): a contract violation that
+ * asserts -- except in a fits probe (RSCache_BufferInitProbe), which notes it
+ * in `unfit` so an encoder can refuse the record before writing it for real.
+ * One condition per use, so the assertion names the bound that failed.
+ */
+#define buffer_fits(buffer, cond)                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        if( (buffer)->probe )                                                                      \
+        {                                                                                          \
+            if( !(cond) )                                                                          \
+                (buffer)->unfit = true;                                                            \
+        }                                                                                          \
+        else                                                                                       \
+        {                                                                                          \
+            assert(cond);                                                                          \
+        }                                                                                          \
+    } while( 0 )
+
 /* Every "p" routes through this: grow when owned, assert when borrowed and out
  * of room. Borrowed overflow already asserted before owned mode existed, so the
  * net stack's behaviour is unchanged. */
@@ -140,10 +180,22 @@ buffer_short(struct RSCache_Buffer* buffer)
     return 0;
 }
 
+/* True when `n` more bytes can be read at the cursor. Never `position + n`:
+ * that sum wraps for a cursor near UINT32_MAX (a negative offset stored in
+ * the u32, or a position just below 0 / INT_MAX handed in by a caller), and a
+ * wrapped test lets the reader index 4 GiB past `data` (D2). */
+static inline bool
+buffer_has(
+    const struct RSCache_Buffer* buffer,
+    uint32_t n)
+{
+    return buffer->position <= buffer->size && buffer->size - buffer->position >= n;
+}
+
 int
 RSCache_BufferG1(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return buffer_short(buffer);
     return buffer->data[buffer->position++] & 0xff;
 }
@@ -153,7 +205,11 @@ RSCache_BufferP1(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value < 256);
+    /* Unsigned byte: a value outside [0, 255] would be cut to its low 8 bits
+     * (D3). A signed byte is p1s; a wire transform (+128, negate) masks itself
+     * (p1_add128 ...). */
+    buffer_fits(buffer, value >= 0);
+    buffer_fits(buffer, value <= 0xff);
     buffer_reserve(buffer, 1);
     buffer->data[buffer->position++] = value & 0xff;
 }
@@ -162,7 +218,7 @@ RSCache_BufferP1(
 int8_t
 RSCache_BufferG1s(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return (int8_t)buffer_short(buffer);
     return buffer->data[buffer->position++];
 }
@@ -172,7 +228,8 @@ RSCache_BufferP1s(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value >= -128 && value <= 127);
+    buffer_fits(buffer, value >= -128);
+    buffer_fits(buffer, value <= 127);
     buffer_reserve(buffer, 1);
     buffer->data[buffer->position++] = (uint8_t)(value & 0xff);
 }
@@ -180,7 +237,7 @@ RSCache_BufferP1s(
 int
 RSCache_BufferG2_12(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position + 2u > buffer->size )
+    if( !buffer_has(buffer, 2) )
         return buffer_short(buffer);
     int value =
         (buffer->data[buffer->position] & 0xff) << 8 | (buffer->data[buffer->position + 1] & 0xff);
@@ -193,6 +250,9 @@ RSCache_BufferP2_12(
     struct RSCache_Buffer* buffer,
     int value)
 {
+    /* Unsigned 16 bits (D3); a signed value is p2s_12. */
+    buffer_fits(buffer, value >= 0);
+    buffer_fits(buffer, value <= 0xffff);
     buffer_reserve(buffer, 2);
     buffer->data[buffer->position++] = value >> 8 & 0xff;
     buffer->data[buffer->position++] = value & 0xff;
@@ -202,7 +262,7 @@ RSCache_BufferP2_12(
 int
 RSCache_BufferG2s_12(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position + 2u > buffer->size )
+    if( !buffer_has(buffer, 2) )
         return buffer_short(buffer);
     int value =
         (buffer->data[buffer->position] & 0xff) << 8 | (buffer->data[buffer->position + 1] & 0xff);
@@ -218,14 +278,15 @@ RSCache_BufferP2s_12(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value >= -32768 && value <= 32767);
+    buffer_fits(buffer, value >= -32768);
+    buffer_fits(buffer, value <= 32767);
     RSCache_BufferP2_12(buffer, value & 0xffff);
 }
 
 int
 RSCache_BufferG3_123(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position + 3u > buffer->size )
+    if( !buffer_has(buffer, 3) )
         return buffer_short(buffer);
     int value = (buffer->data[buffer->position] & 0xff) << 16 |
                 (buffer->data[buffer->position + 1] & 0xff) << 8 |
@@ -239,6 +300,9 @@ RSCache_BufferP3_123(
     struct RSCache_Buffer* buffer,
     int value)
 {
+    /* Unsigned 24 bits (D3). */
+    buffer_fits(buffer, value >= 0);
+    buffer_fits(buffer, value <= 0xffffff);
     buffer_reserve(buffer, 3);
     buffer->data[buffer->position++] = value >> 16 & 0xff;
     buffer->data[buffer->position++] = value >> 8 & 0xff;
@@ -248,7 +312,7 @@ RSCache_BufferP3_123(
 int
 RSCache_BufferG4_1234(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position + 4u > buffer->size )
+    if( !buffer_has(buffer, 4) )
         return buffer_short(buffer);
     /* Assembled in uint32_t: a first byte >= 0x80 shifted into bit 31 of an
      * int is undefined; the cast back is the two's-complement value. */
@@ -275,6 +339,10 @@ RSCache_BufferP4_1234(
 int64_t
 RSCache_BufferG8_12345678(struct RSCache_Buffer* buffer)
 {
+    /* All eight or nothing: two G4s would advance past the first half and
+     * then latch on the second. */
+    if( !buffer_has(buffer, 8) )
+        return buffer_short(buffer);
     int64_t high = (int64_t)RSCache_BufferG4_1234(buffer) & 0xffffffffLL;
     int64_t low = (int64_t)RSCache_BufferG4_1234(buffer) & 0xffffffffLL;
     return (int64_t)((uint64_t)high << 32 | (uint64_t)low);
@@ -292,21 +360,26 @@ RSCache_BufferP8_12345678(
 int
 RSCache_BufferGvarint2(struct RSCache_Buffer* buffer)
 {
-    int value = 0;
+    /* Groups past the 32nd bit are read and dropped (the shift used to run off
+     * the end of an int: undefined). Running out before the final group
+     * latches, and leaves the cursor where it was, like every latching read. */
+    uint32_t start = buffer->position;
+    uint32_t value = 0;
     int bits = 0;
     int byte;
     do
     {
-        if( buffer->position >= buffer->size )
+        if( !buffer_has(buffer, 1) )
         {
-            buffer_short(buffer);
-            break;
+            buffer->position = start;
+            return buffer_short(buffer);
         }
         byte = RSCache_BufferG1(buffer);
-        value |= (byte & 0x7f) << bits;
+        if( bits < 32 )
+            value |= (uint32_t)(byte & 0x7f) << bits;
         bits += 7;
     } while( byte > 127 );
-    return value;
+    return (int)value;
 }
 
 void
@@ -390,6 +463,8 @@ RSCache_BufferP1_at(
     int* offset,
     int value)
 {
+    assert(value >= 0);
+    assert(value <= 0xff);
     data[(*offset)++] = (uint8_t)(value & 0xff);
 }
 
@@ -399,6 +474,8 @@ RSCache_BufferP2_12_at(
     int* offset,
     int value)
 {
+    assert(value >= 0);
+    assert(value <= 0xffff);
     data[(*offset)++] = (uint8_t)(value >> 8 & 0xff);
     data[(*offset)++] = (uint8_t)(value & 0xff);
 }
@@ -421,6 +498,8 @@ RSCache_BufferPsmart1or2s_at(
     int* offset,
     int value)
 {
+    assert(value >= -16384);
+    assert(value <= 16383);
     if( value >= -64 && value <= 63 )
         RSCache_BufferP1_at(data, offset, value + 64);
     else
@@ -444,7 +523,7 @@ RSCache_BufferPsmart2or4(
 {
     /* The reader picks the width off the top bit of the first byte, so the
      * 2-byte form is only reachable while the value fits in 15 bits. */
-    assert(value >= 0);
+    buffer_fits(buffer, value >= 0);
     if( value < 0x8000 )
         RSCache_BufferP2_12(buffer, value);
     else
@@ -454,7 +533,7 @@ RSCache_BufferPsmart2or4(
 int
 RSCache_BufferGsmart2or4(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
@@ -465,7 +544,7 @@ RSCache_BufferGsmart2or4(struct RSCache_Buffer* buffer)
 int
 RSCache_BufferGsmart2or4null(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
@@ -488,7 +567,7 @@ RSCache_BufferPsmart2or4null(
         RSCache_BufferP2_12(buffer, 32767);
         return;
     }
-    assert(value >= 0);
+    buffer_fits(buffer, value >= 0);
     /* 32767 is spoken for by -1, so the 2-byte form stops one short of it. */
     if( value < 32767 )
         RSCache_BufferP2_12(buffer, value);
@@ -508,7 +587,7 @@ read_string(
     // Count string length first. Stop at end-of-buffer too: G1 past the end
     // returns 0 without advancing, which would otherwise spin forever when
     // the terminator is missing (e.g. a truncated network packet).
-    int pos = buffer->position;
+    uint32_t pos = buffer->position;
     int length = 0;
     bool terminated = false;
     while( buffer->position < buffer->size )
@@ -714,15 +793,18 @@ RSCache_BufferGstrnl(struct RSCache_Buffer* buffer)
 int
 RSCache_BufferGsmart1or2extended(struct RSCache_Buffer* buffer)
 {
-    int var1 = 0;
+    /* Summed in unsigned arithmetic: a run of escapes long enough to pass
+     * INT_MAX wraps as the reference client's int does, instead of being
+     * undefined. */
+    uint32_t var1 = 0;
     int var2 = RSCache_BufferGsmart1or2(buffer);
     while( var2 == 32767 )
     {
-        var1 += 32767;
+        var1 += 32767u;
         var2 = RSCache_BufferGsmart1or2(buffer);
     }
-    var1 += var2;
-    return var1;
+    var1 += (uint32_t)var2;
+    return (int)var1;
 }
 
 void
@@ -730,7 +812,7 @@ RSCache_BufferPsmart1or2extended(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value >= 0);
+    buffer_fits(buffer, value >= 0);
     /* 32767 is the "keep going" escape, so a value that is an exact multiple of
      * it still needs a trailing remainder or the reader eats what follows. */
     while( value >= 32767 )
@@ -744,11 +826,11 @@ RSCache_BufferPsmart1or2extended(
 int
 RSCache_BufferGsmart1or2s(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     /* Short in the two-byte form: 0, not the bias (-0xC000) applied to G2's 0. */
-    if( peek >= 128 && buffer->position + 2u > buffer->size )
+    if( peek >= 128 && !buffer_has(buffer, 2) )
         return buffer_short(buffer);
     return peek < 128 ? (RSCache_BufferG1(buffer) - 64) : (RSCache_BufferG2_12(buffer) - 0xC000);
 }
@@ -758,7 +840,8 @@ RSCache_BufferPsmart1or2s(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value >= -16384 && value <= 16383);
+    buffer_fits(buffer, value >= -16384);
+    buffer_fits(buffer, value <= 16383);
     if( value >= -64 && value <= 63 )
         RSCache_BufferP1(buffer, value + 64);
     else
@@ -768,11 +851,11 @@ RSCache_BufferPsmart1or2s(
 int
 RSCache_BufferGsmart1or2(struct RSCache_Buffer* buffer)
 {
-    if( buffer->position >= buffer->size )
+    if( !buffer_has(buffer, 1) )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     /* Short in the two-byte form: 0, not the bias (-0x8000) applied to G2's 0. */
-    if( peek >= 128 && buffer->position + 2u > buffer->size )
+    if( peek >= 128 && !buffer_has(buffer, 2) )
         return buffer_short(buffer);
     return peek < 128 ? RSCache_BufferG1(buffer) : (RSCache_BufferG2_12(buffer) - 0x8000);
 }
@@ -782,7 +865,8 @@ RSCache_BufferPsmart1or2(
     struct RSCache_Buffer* buffer,
     int value)
 {
-    assert(value >= 0 && value <= 32767);
+    buffer_fits(buffer, value >= 0);
+    buffer_fits(buffer, value <= 32767);
     if( value < 128 )
         RSCache_BufferP1(buffer, value);
     else
@@ -796,8 +880,14 @@ RSCache_BufferGdata(
     int out_size,
     int len)
 {
-    (void)out_size;
-    assert(buffer->position + (uint32_t)len <= buffer->size);
+    assert(out);
+    /* A negative length (from malformed counts) reads nothing, as it always
+     * did. Otherwise the span must fit `out` and be present in full: callers
+     * check first (see "Short reads"). The bound test cannot wrap (D2). */
+    if( len <= 0 )
+        return 0;
+    assert(len <= out_size);
+    assert(buffer_has(buffer, (uint32_t)len));
     int bytes_read = 0;
     while( len > 0 && buffer->position < buffer->size )
     {
@@ -835,9 +925,19 @@ RSCache_BufferGparams(
     struct RSCache_Buffer* buffer,
     struct RSCache_Params* params)
 {
-    if( buffer->position >= buffer->size )
+    assert(buffer);
+    assert(params);
+
+    /*
+     * A map that runs out part way is a short read like any other (D2): it
+     * latches, and the partial map is freed (count 0, arrays NULL). It used to
+     * return with the latch clear, so a caller could not tell a truncated 249
+     * from a complete one without comparing counts.
+     */
+    if( !buffer_has(buffer, 1) )
     {
         RSCACHE_LOG("RSCache_BufferGparams: Buffer overflow\n");
+        buffer_short(buffer);
         return;
     }
     int length = RSCache_BufferG1(buffer) & 0xFF;
@@ -849,31 +949,22 @@ RSCache_BufferGparams(
     params->keys = RSCACHE_MALLOC(capacity * sizeof(int));
     params->values = RSCACHE_MALLOC(capacity * sizeof(void*));
     params->kinds = RSCACHE_MALLOC(capacity * sizeof(uint8_t));
-
-    if( !params->keys || !params->values || !params->kinds )
-    {
-        RSCACHE_LOG(
-            "RSCache_BufferGparams: Failed to allocate params arrays of capacity %d\n",
-            capacity);
-        RSCACHE_FREE(params->keys);
-        RSCACHE_FREE(params->values);
-        RSCACHE_FREE(params->kinds);
-        params->keys = NULL;
-        params->values = NULL;
-        params->kinds = NULL;
-        return;
-    }
+    assert(params->keys);
+    assert(params->values);
+    assert(params->kinds);
 
     params->count = 0;
     params->capacity = capacity;
 
     for( int i = 0; i < length; i++ )
     {
-        if( buffer->position >= buffer->size )
+        /* kind byte + 3-byte key */
+        if( !buffer_has(buffer, 4) )
         {
             RSCACHE_LOG(
                 "RSCache_BufferGparams: Buffer overflow while reading params at index %d\n", i);
             params_cleanup_partial(params);
+            buffer_short(buffer);
             return;
         }
 
@@ -885,76 +976,56 @@ RSCache_BufferGparams(
         if( type_byte == RSCACHE_PARAM_STRING )
         {
             kind = RSCACHE_PARAM_STRING;
-            int str_len = 0;
-            while( buffer->position + str_len < buffer->size &&
-                   buffer->data[buffer->position + str_len] != '\0' )
-            {
+            uint32_t remaining = RSCache_BufferRemaining(buffer);
+            uint32_t str_len = 0;
+            while( str_len < remaining && buffer->data[buffer->position + str_len] != '\0' )
                 str_len++;
-            }
-            if( buffer->position + str_len >= buffer->size )
+            if( str_len >= remaining )
             {
                 RSCACHE_LOG(
                     "RSCache_BufferGparams: Buffer overflow while reading param string at "
                     "index %d\n",
                     i);
                 params_cleanup_partial(params);
+                buffer_short(buffer);
                 return;
             }
             value = RSCACHE_MALLOC((size_t)str_len + 1);
-            if( !value )
-            {
-                RSCACHE_LOG(
-                    "RSCache_BufferGparams: Failed to allocate param string of length %d at "
-                    "index %d\n",
-                    str_len,
-                    i);
-                params_cleanup_partial(params);
-                return;
-            }
-            RSCache_BufferGdata(buffer, value, str_len + 1, str_len + 1);
+            assert(value);
+            RSCache_BufferGdata(buffer, value, (int)str_len + 1, (int)str_len + 1);
         }
         else if( type_byte == RSCACHE_PARAM_LONG )
         {
             kind = RSCACHE_PARAM_LONG;
-            if( buffer->position + 7 >= buffer->size )
+            if( !buffer_has(buffer, 8) )
             {
                 RSCACHE_LOG(
                     "RSCache_BufferGparams: Buffer overflow while reading param long at index "
                     "%d\n",
                     i);
                 params_cleanup_partial(params);
+                buffer_short(buffer);
                 return;
             }
             value = RSCACHE_MALLOC(sizeof(int64_t));
-            if( !value )
-            {
-                RSCACHE_LOG(
-                    "RSCache_BufferGparams: Failed to allocate param long at index %d\n", i);
-                params_cleanup_partial(params);
-                return;
-            }
+            assert(value);
             *(int64_t*)value = RSCache_BufferG8_12345678(buffer);
         }
         else
         {
             kind = RSCACHE_PARAM_INT;
-            if( buffer->position + 3 >= buffer->size )
+            if( !buffer_has(buffer, 4) )
             {
                 RSCACHE_LOG(
                     "RSCache_BufferGparams: Buffer overflow while reading param int at index "
                     "%d\n",
                     i);
                 params_cleanup_partial(params);
+                buffer_short(buffer);
                 return;
             }
             value = RSCACHE_MALLOC(sizeof(int));
-            if( !value )
-            {
-                RSCACHE_LOG(
-                    "RSCache_BufferGparams: Failed to allocate param int at index %d\n", i);
-                params_cleanup_partial(params);
-                return;
-            }
+            assert(value);
             *(int*)value = RSCache_BufferG4_1234(buffer);
         }
 
@@ -1005,7 +1076,8 @@ RSCache_BufferPparams(
 {
     int count = params ? params->count : 0;
     /* The count is a single byte on the wire. */
-    assert(count >= 0 && count <= 255);
+    buffer_fits(buffer, count >= 0);
+    buffer_fits(buffer, count <= 255);
 
     RSCache_BufferP1(buffer, count);
     for( int i = 0; i < count; i++ )

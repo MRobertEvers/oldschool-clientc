@@ -74,8 +74,11 @@ bas_new_decode(
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(form, bas, &buffer);
     /* An unknown code (already logged by the form) means the bytes are not a
      * record of this layout: what was read before it is not to be trusted
-     * either, so the record is refused (Fix 9). */
-    if( end == RSCACHE_OP_END_UNKNOWN || end == RSCACHE_OP_END_REJECTED )
+     * either, so the record is refused (Fix 9). So is a truncated one, cut
+     * between opcodes or inside a payload (D1) -- but no bytes at all is the
+     * empty record, the defaults, as for every config type. */
+    bool empty = data_size == 0 && end == RSCACHE_OP_END_EXHAUSTED;
+    if( end != RSCACHE_OP_END_TERMINATOR && !empty )
     {
         RSCACHE_FREE(bas);
         return NULL;

@@ -54,6 +54,7 @@
 #define RSCACHE_CLIENTSCRIPT_DECODE_QUIET 2
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "misc_oracle/clientscript_old_names.h"
 #include "misc_oracle/clientscript_old.inc"
 #include "misc_oracle/clientscript_old_unnames.h"

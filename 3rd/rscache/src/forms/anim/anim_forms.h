@@ -38,10 +38,10 @@ struct RSCache_FrameForm
 {
     const char* name;
     /**
-     * Decode one frame against its framemap. NULL when the transform stream is
-     * not exactly the file's remaining bytes. Asserts (as the pre-forms codec
-     * did) when the file names another framemap or carries more flag bytes
-     * than the framemap has transforms.
+     * Decode one frame against its framemap. NULL when the file names another
+     * framemap, carries more flag bytes than the framemap has transforms, runs
+     * short, or its transform stream is not exactly the file's remaining bytes
+     * (F1: the first two asserted).
      */
     struct RSCache_Dat2Frame* (*new_decode)(
         int frame_id,
@@ -49,7 +49,8 @@ struct RSCache_FrameForm
         const uint8_t* data,
         int data_size);
     /** Encode. `framemap_nullable` is read only by a form that needs bone
-     *  types (frame_v2: 0 without one). Bytes written, 0 on failure. */
+     *  types (frame_v2: 0 without one). Bytes written, 0 on failure, including
+     *  a value the layout cannot carry (F2). */
     uint32_t (*encode)(
         const struct RSCache_Dat2Frame* def,
         const struct RSCache_Dat2Framemap* framemap_nullable,
@@ -57,7 +58,8 @@ struct RSCache_FrameForm
         uint32_t out_capacity);
     /** Worst-case output size for `encode`. */
     uint32_t (*encode_bound)(const struct RSCache_Dat2Frame* def);
-    /** The framemap id a frame file names. */
+    /** The framemap id a frame file names; -1 for a file too short to name
+     *  one. */
     int (*framemap_id)(
         const uint8_t* data,
         int data_size);
@@ -67,14 +69,13 @@ struct RSCache_FrameForm
 struct RSCache_FramemapForm
 {
     const char* name;
-    /** Decode. Never NULL: a short file reads as zeros (the pre-forms codec's
-     *  behaviour, kept). */
+    /** Decode. NULL for a file cut short (F4: it read as zeros). */
     struct RSCache_Dat2Framemap* (*new_decode)(
         int id,
         const uint8_t* data,
         int data_size);
     /** Encode; the arrays this layout carries must be present. Bytes written,
-     *  0 on failure. */
+     *  0 on failure, including a value a column cannot carry. */
     uint32_t (*encode)(
         const struct RSCache_Dat2Framemap* def,
         uint8_t* out,

@@ -120,6 +120,7 @@ bool Old_Dat2FontMetricsDecodeProfile(
 /* Static helpers in the oracle whose names the library's own forms reuse are
  * file-local here, so they cannot collide: this TU links the library object,
  * not its source. */
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "gfx_oracle/dat2_proctexture_old.inc"
 #include "gfx_oracle/dat2_texture_old.inc"
 #include "gfx_oracle/dat2_sprites_old.inc"

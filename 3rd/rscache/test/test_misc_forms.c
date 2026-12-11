@@ -77,6 +77,7 @@
 #define RSCACHE_CODEC_SPOTANIM_RS2_727 2
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "misc_oracle/dat2_config_idk_old_names.h"
 #include "misc_oracle/dat2_config_idk_old.inc"
 #include "misc_oracle/dat2_config_idk_old_unnames.h"
@@ -114,6 +115,95 @@ rnd_range(
     int hi)
 {
     return lo + (int)(rnd() % (uint32_t)(hi - lo + 1));
+}
+
+/*
+ * EXEMPTION (D1): a truncated record -- one whose last read ran out of bytes,
+ * or whose bytes end before the 0 terminator -- was accepted by the old
+ * decoders: a short read latched without advancing, so they read on through
+ * zeros or re-read the bytes after it as opcodes, met a 0 and called the
+ * record complete (`_consumed` wherever that happened). The new driver ends
+ * such a record SHORT_READ / EXHAUSTED and reports it consumed nothing.
+ *
+ * d1_truncated asks the form's driver whether `data` is such a record (the
+ * driver's verdict is tested on its own in test_driver_fixes.c: every proper
+ * prefix of a valid record, and no complete one). For those -- and only
+ * those -- the old outcome is not compared: the new entry point must report
+ * `_consumed` (or the returned length) 0, and that is all.
+ */
+static int g_d1_exempt;
+
+static bool
+d1_truncated(
+    const struct RSCache_OpForm* form,
+    void (*free_inplace)(void*),
+    const uint8_t* data,
+    int size)
+{
+    if( size <= 0 )
+        return false;
+    void* record = calloc(1, form->record_size);
+    assert(record);
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(form, record, &buffer);
+    free_inplace(record);
+    free(record);
+    return end == RSCACHE_OP_END_SHORT_READ || end == RSCACHE_OP_END_EXHAUSTED;
+}
+
+/* `same` unless the record is truncated; then only "the new side consumed
+ * nothing". */
+static bool
+d1_same(
+    bool truncated,
+    int new_consumed,
+    bool same)
+{
+    if( !truncated )
+        return same;
+    g_d1_exempt++;
+    return new_consumed == 0;
+}
+
+static void
+idk_free_inplace(void* record)
+{
+    RSCache_Dat2ConfigIdkFreeInplace(record);
+}
+
+static void
+no_free_inplace(void* record)
+{
+    (void)record;
+}
+
+static void
+overlay_free_inplace(void* record)
+{
+    RSCache_Dat2ConfigOverlayFreeInplace(record);
+}
+
+static void
+spotanim_free_inplace(void* record)
+{
+    RSCache_Dat2ConfigSpotanimFreeInplace(record);
+}
+
+/* EXEMPTION (D1), the per-opcode protocol: the new DecodeOp refuses the
+ * opcode whose read ran out (the old one returned true with zeros read). */
+static bool
+d1_op_refused(
+    bool old_ok,
+    bool new_ok,
+    const struct RSCache_Buffer* new_buffer)
+{
+    if( old_ok && !new_ok && RSCache_BufferShortRead(new_buffer) )
+    {
+        g_d1_exempt++;
+        return true;
+    }
+    return false;
 }
 
 /* Operand shapes, enough to write a plausible payload for every code the
@@ -510,8 +600,9 @@ idk_input(
     memset(&n, 0, sizeof(n));
     Old_Dat2ConfigIdkDecodeInplace(&o, (char*)data, size);
     RSCache_Dat2ConfigIdkDecodeInplace(&n, (char*)data, size);
+    bool d1 = d1_truncated(&idk_osrs_v1, idk_free_inplace, data, size);
     g_idk_decodes++;
-    if( !idk_same(&o, &n) )
+    if( !d1_same(d1, n._consumed, idk_same(&o, &n)) )
         g_idk_mismatch++;
     else
         idk_encode_compare(&n);
@@ -535,6 +626,8 @@ idk_input(
             break;
         bool ko = Old_Dat2ConfigIdkDecodeOp(&o, code, &bo, rnd() & 1);
         bool kn = RSCache_Dat2ConfigIdkDecodeOp(&n, code, &bn, rnd() & 1);
+        if( d1_op_refused(ko, kn, &bn) )
+            break;
         if( ko != kn || bo.position != bn.position )
         {
             g_idk_mismatch++;
@@ -582,9 +675,76 @@ static int g_hit_mismatch;
 static int g_hit_encodes;
 static int g_hit_encode_mismatch;
 
+/*
+ * EXEMPTION (D3): does every stated field fit its wire width? The old encoder
+ * wrote a value that did not (a -1 font, a 70000 duration) as its low bits,
+ * which read back as another value; the new one refuses the record. Records
+ * that do not fit are only checked for the refusal.
+ */
+static int g_d3_refused;
+
+static bool
+u16_or_none(int v)
+{
+    return v <= 0xFFFF; /* negative is written as 65535, "none" */
+}
+
+static bool
+hitsplat_fits(const struct RSCache_Dat2ConfigHitsplat* e)
+{
+    const struct RSCache_Presence* p = &e->present;
+    const struct
+    {
+        int field;
+        int value;
+    } u16s[] = {
+        { RSCACHE_HITSPLAT_FIELD_FONT, e->font_id },
+        { RSCACHE_HITSPLAT_FIELD_ICON_SPRITE, e->icon_sprite_id },
+        { RSCACHE_HITSPLAT_FIELD_LEFT_SPRITE, e->left_sprite_id },
+        { RSCACHE_HITSPLAT_FIELD_SPRITE, e->sprite_id },
+        { RSCACHE_HITSPLAT_FIELD_RIGHT_SPRITE, e->right_sprite_id },
+        { RSCACHE_HITSPLAT_FIELD_DRIFT_X, e->drift_x },
+        { RSCACHE_HITSPLAT_FIELD_DURATION, e->duration },
+        { RSCACHE_HITSPLAT_FIELD_DRIFT_UP, e->drift_up },
+        { RSCACHE_HITSPLAT_FIELD_TEXT_OFFSET_Y, e->text_offset_y },
+        { RSCACHE_HITSPLAT_FIELD_FADE_AFTER, e->fade_after },
+    };
+    for( size_t i = 0; i < sizeof(u16s) / sizeof(u16s[0]); i++ )
+    {
+        if( RSCache_PresenceHas(p, u16s[i].field) && (u16s[i].value < 0 || u16s[i].value > 0xFFFF) )
+            return false;
+    }
+    if( RSCache_PresenceHas(p, RSCACHE_HITSPLAT_FIELD_TEXT_COLOUR) &&
+        (e->text_colour < 0 || e->text_colour > 0xFFFFFF) )
+        return false;
+    if( RSCache_PresenceHas(p, RSCACHE_HITSPLAT_FIELD_SLOT_POLICY) &&
+        (e->slot_policy < 0 || e->slot_policy > 0xFF) )
+        return false;
+    if( RSCache_PresenceHas(p, RSCACHE_HITSPLAT_FIELD_VARIANTS) )
+    {
+        if( !u16_or_none(e->variant_varbit) || !u16_or_none(e->variant_varp) ||
+            !u16_or_none(e->variant_fallback) )
+            return false;
+        for( int i = 0; i < e->variant_count && i < RSCACHE_HITSPLAT_MAX_VARIANTS; i++ )
+            if( !u16_or_none(e->variants[i]) )
+                return false;
+    }
+    return true;
+}
+
 static void
 hitsplat_encode_compare(const struct RSCache_Dat2ConfigHitsplat* e)
 {
+    if( !hitsplat_fits(e) )
+    {
+        uint8_t out[1024];
+        uint32_t bound = RSCache_Dat2ConfigHitsplatEncodeBound(e);
+        assert(bound <= sizeof(out));
+        g_d3_refused++;
+        if( RSCache_Dat2ConfigHitsplatEncode(e, out, bound) != 0 )
+            g_hit_encode_mismatch++;
+        return;
+    }
     uint32_t bound = RSCache_Dat2ConfigHitsplatEncodeBound(e);
     RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigHitsplatEncodeBound(e));
     uint8_t a[1024];
@@ -622,21 +782,27 @@ hitsplat_input(
         Old_Dat2ConfigHitsplatDecodeInplace(
             &o, data, size, (unsigned)Old_Dat2ConfigHitsplatFlags(&old_profile));
         RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(&old_profile, &n, data, size);
+        bool d1 = d1_truncated(old_profile.rev->misc.hitsplat, no_free_inplace, data, size);
         g_hit_decodes++;
-        if( memcmp(&o, &n, sizeof(o)) != 0 )
+        if( !d1_same(d1, n._consumed, memcmp(&o, &n, sizeof(o)) == 0) )
             g_hit_mismatch++;
     }
 
     /* The plain entry point (OldSchool), twice into the same record: the
-     * second decode starts from the first's leftovers. */
+     * second decode starts from the first's leftovers.
+     * EXEMPTION (H1): Init now resets every field, so the new decode into a
+     * used record equals the old decode into a zeroed one (the old kept the
+     * last record's opcode order, text and variants). */
     memset(&o, 0, sizeof(o));
     memset(&n, 0, sizeof(n));
     for( int twice = 0; twice < 2; twice++ )
     {
+        memset(&o, 0, sizeof(o));
         Old_Dat2ConfigHitsplatDecodeInplace(&o, data, size, RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS);
         RSCache_Dat2ConfigHitsplatDecodeInplace(&n, data, size);
+        bool d1 = d1_truncated(&hitsplat_osrs_v1, no_free_inplace, data, size);
         g_hit_decodes++;
-        if( memcmp(&o, &n, sizeof(o)) != 0 )
+        if( !d1_same(d1, n._consumed, memcmp(&o, &n, sizeof(o)) == 0) )
             g_hit_mismatch++;
     }
     /* Only a record whose text is terminated can be handed to the old
@@ -682,6 +848,8 @@ hitsplat_input(
                 break;
             bool ko = Old_Dat2ConfigHitsplatDecodeOp(&o, code, &bo, flags);
             bool kn = RSCache_Dat2ConfigHitsplatDecodeOp(&n, code, &bn, flags);
+            if( d1_op_refused(ko, kn, &bn) )
+                break;
             if( ko != kn || bo.position != bn.position )
             {
                 g_hit_mismatch++;
@@ -706,7 +874,10 @@ hitsplat_input(
         Old_Dat2ConfigHitsplatDecode(&o, &bo, RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS);
         RSCache_Dat2ConfigHitsplatDecode(&n, &bn);
         g_hit_decodes++;
-        if( memcmp(&o, &n, sizeof(o)) != 0 || bo.position != bn.position )
+        /* EXEMPTION (D1): a truncated record leaves the cursor at its start. */
+        bool d1 = d1_truncated(&hitsplat_osrs_v1, no_free_inplace, data, size);
+        if( !d1_same(d1, (int)bn.position,
+                     memcmp(&o, &n, sizeof(o)) == 0 && bo.position == bn.position) )
             g_hit_mismatch++;
     }
 }
@@ -819,8 +990,9 @@ flo_input(
         memset(&n, 0, sizeof(n));
         int co = Old_Dat2ConfigOverlayDecodeInplace(&o, (char*)data, size);
         int cn = RSCache_Dat2ConfigOverlayDecodeInplace(&n, (char*)data, size);
+        bool d1 = d1_truncated(&overlay_osrs_v1, overlay_free_inplace, data, size);
         g_flo_decodes++;
-        if( co != cn || !overlay_same(&o, &n) )
+        if( !d1_same(d1, cn, co == cn && overlay_same(&o, &n)) )
             g_flo_mismatch++;
         else
             overlay_encode_compare(&n);
@@ -832,7 +1004,9 @@ flo_input(
         Old_Dat2ConfigUnderlayDecodeInplace(&uo, (char*)data, size);
         RSCache_Dat2ConfigUnderlayDecodeInplace(&un, (char*)data, size);
         g_flo_decodes++;
-        if( memcmp(&uo, &un, sizeof(uo)) != 0 )
+        /* An underlay reports no length: a truncated one is not compared. */
+        bool ud1 = d1_truncated(&underlay_osrs_v1, no_free_inplace, data, size);
+        if( !d1_same(ud1, 0, memcmp(&uo, &un, sizeof(uo)) == 0) )
             g_flo_mismatch++;
         else
             underlay_encode_compare(&un);
@@ -852,8 +1026,9 @@ flo_input(
         memset(&n, 0, sizeof(n));
         int co = Old_Dat2ConfigOverlayDecodeInplaceFlags(&o, (char*)data, size, flags);
         int cn = RSCache_Dat2ConfigOverlayDecodeInplaceProfile(&profile, &n, (char*)data, size);
+        bool d1 = d1_truncated(profile.rev->misc.overlay, overlay_free_inplace, data, size);
         g_flo_decodes++;
-        if( co != cn || !overlay_same(&o, &n) )
+        if( !d1_same(d1, cn, co == cn && overlay_same(&o, &n)) )
             g_flo_mismatch++;
         Old_Dat2ConfigOverlayFreeInplace(&o);
         RSCache_Dat2ConfigOverlayFreeInplace(&n);
@@ -865,7 +1040,8 @@ flo_input(
         Old_Dat2ConfigUnderlayDecodeInplaceFlags(&uo, (char*)data, size, flags);
         RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&profile, &un, (char*)data, size);
         g_flo_decodes++;
-        if( memcmp(&uo, &un, sizeof(uo)) != 0 )
+        bool ud1 = d1_truncated(profile.rev->misc.underlay, no_free_inplace, data, size);
+        if( !d1_same(ud1, 0, memcmp(&uo, &un, sizeof(uo)) == 0) )
             g_flo_mismatch++;
     }
 }
@@ -970,9 +1146,56 @@ spotanim_same(
     return memcmp(&x, &y, sizeof(x)) == 0;
 }
 
+/* EXEMPTION (D3), as hitsplat_fits. A model is written with opcode 3 (an
+ * int) unless the record came in with opcode 1 (a u16). */
+static bool
+spotanim_fits(const struct RSCache_Dat2ConfigSpotanim* e)
+{
+    const struct RSCache_Presence* p = &e->present;
+    const struct
+    {
+        int field;
+        int value;
+        int max;
+    } scalars[] = {
+        { RSCACHE_SPOTANIM_FIELD_ANIM, e->anim, 0xFFFF },
+        { RSCACHE_SPOTANIM_FIELD_RESIZEH, e->resizeh, 0xFFFF },
+        { RSCACHE_SPOTANIM_FIELD_RESIZEV, e->resizev, 0xFFFF },
+        { RSCACHE_SPOTANIM_FIELD_ANGLE, e->angle, 0xFFFF },
+        { RSCACHE_SPOTANIM_FIELD_AMBIENT, e->ambient, 0xFF },
+        { RSCACHE_SPOTANIM_FIELD_CONTRAST, e->contrast, 0xFF },
+    };
+    for( size_t i = 0; i < sizeof(scalars) / sizeof(scalars[0]); i++ )
+    {
+        if( RSCache_PresenceHas(p, scalars[i].field) &&
+            (scalars[i].value < 0 || scalars[i].value > scalars[i].max) )
+            return false;
+    }
+    if( RSCache_PresenceHas(p, RSCACHE_SPOTANIM_FIELD_MODEL) && e->model_opcode == 1 &&
+        (e->model < 0 || e->model > 0xFFFF) )
+        return false;
+    for( int i = 0; RSCache_PresenceHas(p, RSCACHE_SPOTANIM_FIELD_RECOL) && i < e->recol_count; i++ )
+        if( e->recol_s[i] < 0 || e->recol_s[i] > 0xFFFF || e->recol_d[i] < 0 || e->recol_d[i] > 0xFFFF )
+            return false;
+    for( int i = 0; RSCache_PresenceHas(p, RSCACHE_SPOTANIM_FIELD_RETEX) && i < e->retex_count; i++ )
+        if( e->retex_s[i] < 0 || e->retex_s[i] > 0xFFFF || e->retex_d[i] < 0 || e->retex_d[i] > 0xFFFF )
+            return false;
+    return true;
+}
+
 static void
 spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
 {
+    if( !spotanim_fits(e) )
+    {
+        uint8_t out[1024];
+        uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
+        assert(bound <= sizeof(out));
+        g_d3_refused++;
+        if( RSCache_Dat2ConfigSpotanimEncode(e, out, bound) != 0 )
+            g_spot_encode_mismatch++;
+        return;
+    }
     uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
     RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigSpotanimEncodeBound(e));
     uint8_t a[1024];
@@ -1025,10 +1248,11 @@ spotanim_input(
         stdout_capture_begin();
         RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(&n, &profile, data, size);
         stdout_capture_end(log_n, sizeof(log_n));
+        bool d1 = d1_truncated(profile.rev->misc.spotanim, spotanim_free_inplace, data, size);
         g_spot_decodes++;
-        if( !spotanim_same(&o, &n) )
+        if( !d1_same(d1, n._consumed, spotanim_same(&o, &n)) )
             g_spot_mismatch++;
-        if( strcmp(log_o, log_n) != 0 )
+        if( !d1 && strcmp(log_o, log_n) != 0 )
             g_spot_log_mismatch++;
         RSCache_Dat2ConfigSpotanimFreeInplace(&o);
         RSCache_Dat2ConfigSpotanimFreeInplace(&n);
@@ -1042,7 +1266,7 @@ spotanim_input(
                 RSCache_Dat2ConfigSpotanimNewDecodeProfile(&profile, (char*)data, size);
             stdout_capture_end(log_o, sizeof(log_o));
             g_spot_decodes++;
-            if( !spotanim_same(ho, hn) )
+            if( !d1_same(d1, hn->_consumed, spotanim_same(ho, hn)) )
                 g_spot_mismatch++;
             RSCache_Dat2ConfigSpotanimFree(ho);
             RSCache_Dat2ConfigSpotanimFree(hn);
@@ -1058,10 +1282,11 @@ spotanim_input(
     stdout_capture_begin();
     RSCache_Dat2ConfigSpotanimDecodeInplace(&n, data, size);
     stdout_capture_end(log_n, sizeof(log_n));
+    bool d1 = d1_truncated(&spotanim_osrs_v1, spotanim_free_inplace, data, size);
     g_spot_decodes++;
-    if( !spotanim_same(&o, &n) )
+    if( !d1_same(d1, n._consumed, spotanim_same(&o, &n)) )
         g_spot_mismatch++;
-    if( strcmp(log_o, log_n) != 0 )
+    if( !d1 && strcmp(log_o, log_n) != 0 )
         g_spot_log_mismatch++;
     if( size > 0 )
     {
@@ -1071,7 +1296,7 @@ spotanim_input(
             RSCache_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
         stdout_capture_end(log_o, sizeof(log_o));
         g_spot_decodes++;
-        if( !spotanim_same(ho, hn) )
+        if( !d1_same(d1, hn->_consumed, spotanim_same(ho, hn)) )
             g_spot_mismatch++;
         RSCache_Dat2ConfigSpotanimFree(ho);
         RSCache_Dat2ConfigSpotanimFree(hn);
@@ -1221,6 +1446,8 @@ main(int argc, char** argv)
     test_flo();
     test_spotanim();
     test_cache254(cache254);
+    printf("   exempt: %d truncated decodes (D1), %d encodes refused for a field past its width (D3)\n",
+           g_d1_exempt, g_d3_refused);
 
     if( rscache_test_failures )
     {

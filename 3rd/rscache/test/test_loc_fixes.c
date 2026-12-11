@@ -950,7 +950,9 @@ test_l3_no_leak(void)
         quiet(true);
         enum RSCache_OpEnd end = decode(k_forms[u].form, &loc, cut, (int)sizeof(cut));
         quiet(false);
-        RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_REJECTED);
+        /* D2/D1: the map running out now latches a short read, which the
+         * driver reports as the truncation it is (it was REJECTED). */
+        RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_SHORT_READ);
         RSCACHE_CHECK(!RSCache_PresenceHas(&loc.present, RSCACHE_LOC_FIELD_PARAMS));
         RSCACHE_CHECK(loc.params.keys == NULL);
         RSCache_Dat2ConfigLocFreeInplace(&loc);

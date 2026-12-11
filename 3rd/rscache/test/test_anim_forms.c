@@ -124,6 +124,7 @@ uint32_t Old_Dat2FramemapEncode(const struct RSCache_Dat2Framemap*, uint8_t*, ui
 uint32_t Old_Dat2FramemapEncodeCodec(const struct RSCache_Dat2Framemap*, int, uint8_t*, uint32_t);
 void Old_Dat2FramemapFree(struct RSCache_Dat2Framemap*);
 
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "anim_oracle/dat2_frame_old.inc"
 #include "anim_oracle/dat2_framemap_old.inc"
 
@@ -542,25 +543,79 @@ framemap_compare_encodes(const struct RSCache_Dat2Framemap* def)
     }
 }
 
+/*
+ * EXEMPTION (F4): a framemap that runs short -- a count, a group or a bone
+ * past the end of the file -- was returned by the old decoder, its missing
+ * bytes read as zeros (or, after a short u16, as the byte the u16 could not
+ * take); the new decoder refuses it (NULL). Only that direction, only for
+ * input that is not a whole record of this form, and only when the file
+ * really is short: decoded with zeros appended, the layout's own fields
+ * (count, types, actors, masks, group lengths, bones) need more bytes than
+ * there are.
+ */
+static int g_f4_refused = 0;
+
+static bool
+framemap_f4(
+    const struct RSCache_FramemapForm* form,
+    const struct bytes* b,
+    int id,
+    bool complete,
+    const struct RSCache_Dat2Framemap* o,
+    const struct RSCache_Dat2Framemap* n)
+{
+    if( complete || !o || n )
+        return false;
+    /* Room for the largest framemap there is: 255 transforms of 255 bones,
+     * an actor byte and a mask each. */
+    int pad = 1 + 255 * 4 + 255 * 255;
+    uint8_t* padded = calloc((size_t)(b->size + pad), 1);
+    assert(padded);
+    if( b->size > 0 )
+        memcpy(padded, b->exact, (size_t)b->size);
+    struct RSCache_Dat2Framemap* z =
+        RSCache_Dat2FramemapNewDecodeForm(form, id, (char*)padded, b->size + pad);
+    free(padded);
+    long need = -1;
+    if( z )
+    {
+        need = 1 + 2L * z->length;
+        if( z->has_transform_actor )
+            need += z->length;
+        if( z->has_masks )
+            need += 2L * z->length;
+        for( int i = 0; i < z->length; i++ )
+            need += z->bone_groups_lengths[i];
+    }
+    RSCache_Dat2FramemapFree(z);
+    bool is_short = need > b->size;
+    if( is_short )
+        g_f4_refused++;
+    return is_short;
+}
+
 /* Decode `b` as every framemap form, old and new; compare; compare encodes. */
 static void
-framemap_compare_bytes(const struct bytes* b, int id)
+framemap_compare_bytes(const struct bytes* b, int id, int complete_form)
 {
+    bool complete = false;
     for( int k = 0; k < FRAMEMAP_FORM_COUNT; k++ )
     {
+        complete = k == complete_form;
         struct RSCache_Dat2Framemap* o =
             Old_Dat2FramemapNewDecodeCodec(id, (char*)b->slack, b->size, FRAMEMAP_CODECS[k]);
         struct RSCache_Dat2Framemap* n =
             RSCache_Dat2FramemapNewDecodeForm(FRAMEMAP_FORMS[k], id, (char*)b->exact, b->size);
-        RSCACHE_CHECK(framemap_eq(o, n));
+        RSCACHE_CHECK(framemap_eq(o, n) || framemap_f4(FRAMEMAP_FORMS[k], b, id, complete, o, n));
         if( o && n )
             framemap_compare_encodes(n);
         Old_Dat2FramemapFree(o);
         RSCache_Dat2FramemapFree(n);
     }
+    complete = complete_form == 0; /* the archive entry points read framemap_v1 */
     struct RSCache_Dat2Framemap* o = Old_Dat2FramemapNewDecode2(id, (char*)b->slack, b->size);
     struct RSCache_Dat2Framemap* n = RSCache_Dat2FramemapNewDecode2(id, (char*)b->exact, b->size);
-    RSCACHE_CHECK(framemap_eq(o, n));
+    RSCACHE_CHECK(framemap_eq(o, n) || framemap_f4(&RSCACHE_FRAMEMAP_V1, b, id, complete, o, n));
     Old_Dat2FramemapFree(o);
     RSCache_Dat2FramemapFree(n);
 
@@ -574,7 +629,7 @@ framemap_compare_bytes(const struct bytes* b, int id)
     an.data_size = b->size;
     o = Old_Dat2FramemapNewFromArchive(&ao, id);
     n = RSCache_Dat2FramemapNewFromArchive(&an, id);
-    RSCACHE_CHECK(framemap_eq(o, n));
+    RSCACHE_CHECK(framemap_eq(o, n) || framemap_f4(&RSCACHE_FRAMEMAP_V1, b, id, complete, o, n));
     Old_Dat2FramemapFree(o);
     RSCache_Dat2FramemapFree(n);
 
@@ -595,7 +650,7 @@ test_framemaps(void)
         int k = round % FRAMEMAP_FORM_COUNT;
         int n = gen_framemap(buf, (int)sizeof(buf), k);
         struct bytes b = bytes_make(buf, n);
-        framemap_compare_bytes(&b, round);
+        framemap_compare_bytes(&b, round, k);
         bytes_free(&b);
 
         /* Truncations: every length for a few, a sample for the rest. */
@@ -603,7 +658,7 @@ test_framemaps(void)
         for( int cut = 0; cut < n; cut += step )
         {
             struct bytes t = bytes_make(buf, cut);
-            framemap_compare_bytes(&t, round);
+            framemap_compare_bytes(&t, round, -1);
             bytes_free(&t);
         }
 
@@ -616,7 +671,7 @@ test_framemaps(void)
             for( int f = 0; f < flips; f++ )
                 mutated[rng() % (uint32_t)n] = (uint8_t)rng();
             struct bytes m = bytes_make(mutated, n);
-            framemap_compare_bytes(&m, round);
+            framemap_compare_bytes(&m, round, -1);
             bytes_free(&m);
         }
     }
@@ -626,9 +681,11 @@ test_framemaps(void)
         for( int i = 0; i < n; i++ )
             buf[i] = (uint8_t)rng();
         struct bytes b = bytes_make(buf, n);
-        framemap_compare_bytes(&b, round);
+        framemap_compare_bytes(&b, round, -1);
         bytes_free(&b);
     }
+    printf("  framemaps: %d short inputs the old decoded as zeros, now refused (F4, exempt)\n",
+           g_f4_refused);
 }
 
 /* ========================================================== (c) frames === */
@@ -703,6 +760,44 @@ frame_encode_status(
     return WEXITSTATUS(status);
 }
 
+/*
+ * EXEMPTION (D3): the new encoder refused (0) a frame the old one wrote, and
+ * what the old one wrote does not read back as that frame -- a framemap id or
+ * flag count past its byte width, cut to its low bits. Those are the misfits
+ * the writers now refuse. (A frame whose old bytes do read back is not
+ * exempt: refusing it would be a bug.)
+ */
+static int g_d3_refused = 0;
+
+static bool
+frame_d3_refused(
+    const struct RSCache_Dat2Frame* def,
+    int fi,
+    const struct RSCache_Dat2Framemap* fm,
+    uint32_t on,
+    uint32_t nn,
+    const uint8_t* old_bytes)
+{
+    if( nn != 0 || on == 0 )
+        return false;
+    if( !fm )
+        return false;
+    struct RSCache_Dat2Frame* back = RSCache_Dat2FrameNewDecodeForm(
+        FRAME_FORMS[fi], def->_id, (struct RSCache_Dat2Framemap*)fm, (char*)old_bytes, (int)on);
+    bool lossy = !back || back->framemap_id != def->framemap_id ||
+                 back->flag_count != def->flag_count ||
+                 back->translator_count != def->translator_count;
+    for( int i = 0; !lossy && i < def->translator_count; i++ )
+        lossy = back->index_frame_ids[i] != def->index_frame_ids[i] ||
+                back->translator_arg_x[i] != def->translator_arg_x[i] ||
+                back->translator_arg_y[i] != def->translator_arg_y[i] ||
+                back->translator_arg_z[i] != def->translator_arg_z[i];
+    RSCache_Dat2FrameFree(back);
+    if( lossy )
+        g_d3_refused++;
+    return lossy;
+}
+
 static void
 frame_compare_encodes(const struct RSCache_Dat2Frame* def, const struct RSCache_Dat2Framemap* fm)
 {
@@ -722,13 +817,17 @@ frame_compare_encodes(const struct RSCache_Dat2Frame* def, const struct RSCache_
                     continue;
                 if( with_fm && frame_encode_aborts(def, fi, fm) )
                 {
+                    /* EXEMPTION (F2): the old encoder asserted in the writer;
+                     * the new one refuses the frame (0), writing nothing. */
                     if( g_encode_aborts < 300 )
                     {
+                        /* (or refused, one byte short of its bound) */
                         int os = frame_encode_status(0, def, fi, fm, caps[ci]);
-                        int ns = frame_encode_status(1, def, fi, fm, caps[ci]);
-                        RSCACHE_CHECK_EQ(os, ns);
+                        RSCACHE_CHECK(os == 1000 + SIGABRT || os == 1);
                         g_encode_aborts++;
                     }
+                    memset(c, 0xAA, sizeof(c));
+                    RSCACHE_CHECK_EQ(RSCache_Dat2FrameEncodeForm(FRAME_FORMS[fi], def, fm, c, caps[ci]), 0u);
                     continue;
                 }
                 memset(a, 0xAA, sizeof(a));
@@ -737,8 +836,13 @@ frame_compare_encodes(const struct RSCache_Dat2Frame* def, const struct RSCache_
                     def, FRAME_CODECS[fi], with_fm ? fm : NULL, a, caps[ci]);
                 uint32_t nn = RSCache_Dat2FrameEncodeForm(
                     FRAME_FORMS[fi], def, with_fm ? fm : NULL, c, caps[ci]);
+                if( frame_d3_refused(def, fi, fm, on, nn, a) )
+                    continue;
                 RSCACHE_CHECK_EQ(on, nn);
-                RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+                /* EXEMPTION (F2): a refused frame is refused before anything
+                 * is written; the old encoder could stop part way. */
+                if( on > 0 )
+                    RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
             }
         }
     }
@@ -748,8 +852,14 @@ frame_compare_encodes(const struct RSCache_Dat2Frame* def, const struct RSCache_
     {
         memset(a, 0xAA, sizeof(a));
         memset(c, 0xAA, sizeof(c));
-        RSCACHE_CHECK_EQ(Old_Dat2FrameEncode(def, a, cap), RSCache_Dat2FrameEncode(def, c, cap));
-        RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+        uint32_t on = Old_Dat2FrameEncode(def, a, cap);
+        uint32_t nn = RSCache_Dat2FrameEncode(def, c, cap);
+        if( !frame_d3_refused(def, 0, fm, on, nn, a) )
+        {
+            RSCACHE_CHECK_EQ(on, nn);
+            if( on > 0 ) /* EXEMPTION (F2), as above */
+                RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+        }
     }
 }
 
@@ -758,8 +868,16 @@ static int g_frame_rejects = 0;
 static int g_frame_decodes = 0;
 
 /* Decode `b` as frame form `fi` old and new against `fm`; compare. */
+static int g_frame_f1 = 0;
+static int g_frame_f4 = 0;
+
 static void
-frame_compare_bytes(const struct bytes* b, int fi, struct RSCache_Dat2Framemap* fm, bool fork_ok)
+frame_compare_bytes(
+    const struct bytes* b,
+    int fi,
+    struct RSCache_Dat2Framemap* fm,
+    bool fork_ok,
+    bool complete)
 {
     if( b->size >= 2 + fi )
         RSCACHE_CHECK_EQ(
@@ -768,12 +886,18 @@ frame_compare_bytes(const struct bytes* b, int fi, struct RSCache_Dat2Framemap* 
 
     if( frame_header_aborts(b, fi, fm) )
     {
+        /* EXEMPTION (F1): the old decoder asserted on a header naming another
+         * framemap or more flag bytes than the framemap has; the new one
+         * refuses the file (NULL). */
+        struct RSCache_Dat2Frame* refused =
+            RSCache_Dat2FrameNewDecodeForm(FRAME_FORMS[fi], 7, fm, (char*)b->exact, b->size);
+        RSCACHE_CHECK(refused == NULL);
+        RSCache_Dat2FrameFree(refused);
+        g_frame_f1++;
         if( !fork_ok )
             return;
         int os = frame_decode_status(0, b, fi, fm);
-        int ns = frame_decode_status(1, b, fi, fm);
-        RSCACHE_CHECK_EQ(os, ns);
-        RSCACHE_CHECK_EQ(ns, 1000 + SIGABRT);
+        RSCACHE_CHECK_EQ(os, 1000 + SIGABRT);
         g_frame_aborts++;
         return;
     }
@@ -782,6 +906,16 @@ frame_compare_bytes(const struct bytes* b, int fi, struct RSCache_Dat2Framemap* 
         Old_Dat2FrameNewDecodeCodec(7, fm, (char*)b->slack, b->size, FRAME_CODECS[fi]);
     struct RSCache_Dat2Frame* n =
         RSCache_Dat2FrameNewDecodeForm(FRAME_FORMS[fi], 7, fm, (char*)b->exact, b->size);
+    /* EXEMPTION (F4): a file whose value stream runs short -- a read latched
+     * past the end while the cursor still came to rest on it -- was a frame
+     * of zeros to the old decoder; the new one refuses it. Never a whole
+     * generated frame (`complete`), and only old-accepted / new-refused. */
+    if( !complete && o && !n )
+    {
+        g_frame_f4++;
+        Old_Dat2FrameFree(o);
+        o = NULL;
+    }
     RSCACHE_CHECK(frame_eq(o, n));
     if( n )
     {
@@ -797,6 +931,11 @@ frame_compare_bytes(const struct bytes* b, int fi, struct RSCache_Dat2Framemap* 
     {
         o = Old_Dat2FrameNewDecode2(7, fm, (char*)b->slack, b->size);
         n = RSCache_Dat2FrameNewDecode2(7, fm, (char*)b->exact, b->size);
+        if( !complete && o && !n ) /* EXEMPTION (F4), as above */
+        {
+            Old_Dat2FrameFree(o);
+            o = NULL;
+        }
         RSCACHE_CHECK(frame_eq(o, n));
         Old_Dat2FrameFree(o);
         RSCache_Dat2FrameFree(n);
@@ -830,16 +969,16 @@ test_frames(void)
         struct RSCache_Dat2Framemap* fm = random_framemap(rng_range(0, 0xFFFF));
         int n = gen_frame(buf, (int)sizeof(buf), fi, fm);
         struct bytes b = bytes_make(buf, n);
-        frame_compare_bytes(&b, fi, fm, true);
+        frame_compare_bytes(&b, fi, fm, true, true);
         /* The same bytes read as the other form. */
-        frame_compare_bytes(&b, 1 - fi, fm, round % 8 == 0);
+        frame_compare_bytes(&b, 1 - fi, fm, round % 8 == 0, false);
         bytes_free(&b);
 
         int step = round < 20 ? 1 : (n / 5 + 1);
         for( int cut = 0; cut < n; cut += step )
         {
             struct bytes t = bytes_make(buf, cut);
-            frame_compare_bytes(&t, fi, fm, round % 16 == 0);
+            frame_compare_bytes(&t, fi, fm, round % 16 == 0, false);
             bytes_free(&t);
         }
 
@@ -856,7 +995,7 @@ test_frames(void)
             for( int f = 0; f < flips; f++ )
                 mutated[lo + (int)(rng() % (uint32_t)(n - lo))] = (uint8_t)rng();
             struct bytes m = bytes_make(mutated, n);
-            frame_compare_bytes(&m, fi, fm, round % 4 == 0);
+            frame_compare_bytes(&m, fi, fm, round % 4 == 0, false);
             bytes_free(&m);
         }
         RSCache_Dat2FramemapFree(fm);
@@ -877,7 +1016,7 @@ test_frames(void)
             buf[fi + 2] = (uint8_t)(fm->length > 0 ? rng() % (uint32_t)(fm->length + 1) : 0);
         }
         struct bytes b = bytes_make(buf, n);
-        frame_compare_bytes(&b, fi, fm, round % 10 == 0);
+        frame_compare_bytes(&b, fi, fm, round % 10 == 0, false);
         bytes_free(&b);
         RSCache_Dat2FramemapFree(fm);
     }
@@ -909,9 +1048,11 @@ test_frames(void)
         RSCache_Dat2FramemapFree(fm);
     }
 
-    printf("  frames: %d decoded, %d rejected, %d aborted (both); %d encodes aborted "
-           "(both); %d forks\n",
-           g_frame_decodes, g_frame_rejects, g_frame_aborts, g_encode_aborts, g_forks);
+    printf("  frames: %d decoded, %d rejected, %d aborted (old; refused by the new: F1, %d "
+           "in all); %d encodes aborted (old; refused by the new: F2); %d short files the old "
+           "read as zeros (F4), %d encodes refused where the old bytes were lossy (D3); %d forks\n",
+           g_frame_decodes, g_frame_rejects, g_frame_aborts, g_frame_f1, g_encode_aborts,
+           g_frame_f4, g_d3_refused, g_forks);
     RSCACHE_CHECK(g_frame_decodes > 1000);
     RSCACHE_CHECK(g_frame_rejects > 100);
     RSCACHE_CHECK(g_frame_aborts > 50);

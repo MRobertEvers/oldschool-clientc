@@ -635,7 +635,11 @@ random_record(
         }
         RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_RS2_727_PARAMS);
     }
-    /* Make every list's presence bit agree with it, and state the rest. */
+    /* Make every list's presence bit agree with it, and state the rest. A
+     * stated frame step is a u16 on the wire: the -1 default is not one, and
+     * a record stating it is now refused (D3: p2_12 asserts its range, so
+     * the driver's fits probe refuses), where it was written as 65535. */
+    def->frame_step = rnd_range(0, 0xFFFF);
     RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP);
     RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_ID);
     RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_RANGE);

@@ -838,10 +838,13 @@ test_short_read(void)
         short_buffer(&buf, backing, sizeof(backing), wide, sizeof(wide));
         RSCACHE_CHECK_EQ(gsmart1or2(&buf), 0);
         RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
-        /* A varint2 whose continuation bit runs off the end. */
+        /* A varint2 whose continuation bit runs off the end: 0, the cursor
+         * unmoved, like every latching read (it returned the partial 1 and
+         * left the cursor past the first group). */
         static const uint8_t cont[] = { 0x81 };
         short_buffer(&buf, backing, sizeof(backing), cont, sizeof(cont));
-        RSCACHE_CHECK_EQ(gvarint2(&buf), 1);
+        RSCACHE_CHECK_EQ(gvarint2(&buf), 0);
+        RSCACHE_CHECK_EQ(buf.position, 0);
         RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
     }
 

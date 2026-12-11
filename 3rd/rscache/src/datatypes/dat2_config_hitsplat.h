@@ -306,7 +306,9 @@ RSCache_Dat2ConfigHitsplatDecode(
     struct RSCache_Buffer* buffer);
 
 /**
- * Set the type's non-zero defaults on an already-zeroed record.
+ * Reset every field but `id` (H1: the recorded opcode order, the text and the
+ * variants included, so a reused record carries nothing over) and set the
+ * type's non-zero defaults. The record need not be zeroed first.
  *
  * Must run before any `DecodeOp` call. `sprite_id` defaults to -1 because sprite
  * 0 is a real sprite and cannot double as "absent"; a record decoded without this

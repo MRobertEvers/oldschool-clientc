@@ -34,7 +34,7 @@ component_model_u16_put(
     struct RSCache_Buffer* buf,
     int32_t id)
 {
-    p2_12(buf, id == -1 ? 65535 : (id & 0xFFFF));
+    p2_12(buf, id == -1 ? 65535 : id);
 }
 
 static int32_t
@@ -966,154 +966,150 @@ component_write_jstring(
  *     equals the default its button type would have produced, because that is
  *     what the caches actually contain — measured, not assumed.
  */
-static uint32_t
-component_if1_put(
+static void
+component_if1_write(
     const struct RSCache_Dat2Component* self,
     void (*model_put)(struct RSCache_Buffer*, int32_t),
-    uint8_t* out,
-    uint32_t out_capacity)
+    struct RSCache_Buffer* b)
 {
-    struct RSCache_Buffer buf;
-    RSCache_BufferInit(&buf, out, out_capacity);
 
-    p1(&buf, self->type);
-    p1(&buf, self->buttonType);
-    p2_12(&buf, self->clientCode);
-    p2_12(&buf, self->baseX);
-    p2_12(&buf, self->baseY);
-    p2_12(&buf, self->baseWidth);
-    p2_12(&buf, self->baseHeight);
-    p1(&buf, self->transparency);
+    p1(b, self->type);
+    p1(b, self->buttonType);
+    p2_12(b, self->clientCode);
+    p2s_12(b, self->baseX);
+    p2s_12(b, self->baseY);
+    p2_12(b, self->baseWidth);
+    p2_12(b, self->baseHeight);
+    p1(b, self->transparency);
 
     if( self->layer == -1 )
-        p2_12(&buf, 65535);
+        p2_12(b, 65535);
     else
-        p2_12(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
-    p2_12(&buf, self->linkedComponentId == -1 ? 65535 : (self->linkedComponentId & 0xFFFF));
+        p2_12(b, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
+    p2_12(b, self->linkedComponentId == -1 ? 65535 : self->linkedComponentId);
 
-    p1(&buf, self->cs1ComparisonLen);
+    p1(b, self->cs1ComparisonLen);
     for( int32_t i = 0; i < self->cs1ComparisonLen; i++ )
     {
-        p1(&buf, self->cs1ComparisonOpcodes[i]);
-        p2_12(&buf, self->cs1ComparisonOperands[i]);
+        p1(b, self->cs1ComparisonOpcodes[i]);
+        p2_12(b, self->cs1ComparisonOperands[i]);
     }
 
-    p1(&buf, self->cs1ScriptsLen);
+    p1(b, self->cs1ScriptsLen);
     for( int32_t i = 0; i < self->cs1ScriptsLen; i++ )
     {
         int32_t op_count = self->cs1ScriptsLengths[i];
-        p2_12(&buf, op_count);
+        p2_12(b, op_count);
         for( int32_t j = 0; j < op_count; j++ )
         {
             int32_t value = self->cs1Scripts[i][j];
-            p2_12(&buf, value == -1 ? 65535 : (value & 0xFFFF));
+            p2_12(b, value == -1 ? 65535 : value);
         }
     }
 
     if( self->type == 0 )
     {
-        p2_12(&buf, self->scrollHeight);
-        p1(&buf, self->hidden ? 1 : 0);
+        p2_12(b, self->scrollHeight);
+        p1(b, self->hidden ? 1 : 0);
     }
     if( self->type == 1 )
     {
         /* Read and discarded on the way in — see the note above. */
-        p2_12(&buf, 0);
-        p1(&buf, 0);
+        p2_12(b, 0);
+        p1(b, 0);
     }
     if( self->type == 2 )
     {
-        p1(&buf, (self->clickMask & 0x10000000) ? 1 : 0);
-        p1(&buf, (self->clickMask & 0x40000000) ? 1 : 0);
-        p1(&buf, (self->clickMask & INT32_MIN) ? 1 : 0);
-        p1(&buf, (self->clickMask & 0x20000000) ? 1 : 0);
-        p1(&buf, self->marginX);
-        p1(&buf, self->marginY);
+        p1(b, (self->clickMask & 0x10000000) ? 1 : 0);
+        p1(b, (self->clickMask & 0x40000000) ? 1 : 0);
+        p1(b, (self->clickMask & INT32_MIN) ? 1 : 0);
+        p1(b, (self->clickMask & 0x20000000) ? 1 : 0);
+        p1(b, self->marginX);
+        p1(b, self->marginY);
         for( int i = 0; i < 20; i++ )
         {
             /* The flag says "this slot has an offset block"; the decoder marks an
              * absent one by leaving the graphic id at -1. */
             bool present = self->invSlotPresent[i] != 0;
-            p1(&buf, present ? 1 : 0);
+            p1(b, present ? 1 : 0);
             if( present )
             {
-                p2_12(&buf, self->invSlotOffsetX[i]);
-                p2_12(&buf, self->invSlotOffsetY[i]);
-                p4_1234(&buf, self->invSlotGraphicId[i]);
+                p2s_12(b, self->invSlotOffsetX[i]);
+                p2s_12(b, self->invSlotOffsetY[i]);
+                p4_1234(b, self->invSlotGraphicId[i]);
             }
         }
         for( int i = 0; i < 5; i++ )
-            component_write_jstring(&buf, self->objOps ? self->objOps[i] : NULL);
+            component_write_jstring(b, self->objOps ? self->objOps[i] : NULL);
     }
     if( self->type == 3 )
-        p1(&buf, self->fill ? 1 : 0);
+        p1(b, self->fill ? 1 : 0);
 
     if( self->type == 4 || self->type == 1 )
     {
-        p1(&buf, self->textHorizontalAlignment);
-        p1(&buf, self->textVerticalAlignment);
-        p1(&buf, self->textLineHeight);
-        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
-        p1(&buf, self->textShadow ? 1 : 0);
+        p1(b, self->textHorizontalAlignment);
+        p1(b, self->textVerticalAlignment);
+        p1(b, self->textLineHeight);
+        p2_12(b, self->textFont == -1 ? 65535 : self->textFont);
+        p1(b, self->textShadow ? 1 : 0);
     }
     if( self->type == 4 )
     {
-        component_write_jstring(&buf, self->text);
-        component_write_jstring(&buf, self->activeText);
+        component_write_jstring(b, self->text);
+        component_write_jstring(b, self->activeText);
     }
     if( self->type == 1 || self->type == 3 || self->type == 4 )
-        p4_1234(&buf, self->color);
+        p4_1234(b, self->color);
     if( self->type == 3 || self->type == 4 )
     {
-        p4_1234(&buf, self->activeColour);
-        p4_1234(&buf, self->overColour);
-        p4_1234(&buf, self->activeOverColour);
+        p4_1234(b, self->activeColour);
+        p4_1234(b, self->overColour);
+        p4_1234(b, self->activeOverColour);
     }
     if( self->type == 5 )
     {
-        p4_1234(&buf, self->graphic);
-        p4_1234(&buf, self->activeGraphic);
+        p4_1234(b, self->graphic);
+        p4_1234(b, self->activeGraphic);
     }
     if( self->type == 6 )
     {
-        model_put(&buf, self->modelId);
-        model_put(&buf, self->activeModelId);
-        p2_12(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
-        p2_12(&buf, self->activeAnimId == -1 ? 65535 : (self->activeAnimId & 0xFFFF));
-        p2_12(&buf, self->modelZoom);
-        p2_12(&buf, self->modelXAngle);
-        p2_12(&buf, self->modelYAngle);
+        model_put(b, self->modelId);
+        model_put(b, self->activeModelId);
+        p2_12(b, self->modelSeqId == -1 ? 65535 : self->modelSeqId);
+        p2_12(b, self->activeAnimId == -1 ? 65535 : self->activeAnimId);
+        p2_12(b, self->modelZoom);
+        p2_12(b, self->modelXAngle);
+        p2_12(b, self->modelYAngle);
     }
     if( self->type == 7 )
     {
-        p1(&buf, self->textHorizontalAlignment);
-        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
-        p1(&buf, self->textShadow ? 1 : 0);
-        p4_1234(&buf, self->color);
-        p2_12(&buf, self->marginX);
-        p2_12(&buf, self->marginY);
-        p1(&buf, (self->clickMask & 0x40000000) ? 1 : 0);
+        p1(b, self->textHorizontalAlignment);
+        p2_12(b, self->textFont == -1 ? 65535 : self->textFont);
+        p1(b, self->textShadow ? 1 : 0);
+        p4_1234(b, self->color);
+        p2s_12(b, self->marginX);
+        p2s_12(b, self->marginY);
+        p1(b, (self->clickMask & 0x40000000) ? 1 : 0);
         for( int i = 0; i < 5; i++ )
-            component_write_jstring(&buf, self->objOps ? self->objOps[i] : NULL);
+            component_write_jstring(b, self->objOps ? self->objOps[i] : NULL);
     }
     if( self->type == 8 )
-        component_write_jstring(&buf, self->text);
+        component_write_jstring(b, self->text);
 
     if( self->buttonType == 2 || self->type == 2 )
     {
-        component_write_jstring(&buf, self->targetVerb);
-        component_write_jstring(&buf, self->targetText);
-        p2_12(&buf, (self->clickMask >> 11) & 0x3F);
+        component_write_jstring(b, self->targetVerb);
+        component_write_jstring(b, self->targetText);
+        p2_12(b, (self->clickMask >> 11) & 0x3F);
     }
     if( self->buttonType == 1 || self->buttonType == 4 || self->buttonType == 5 ||
         self->buttonType == 6 )
     {
         /* The wire said what it said: `optionFromDefault` is the only thing that
          * can tell an empty option from one spelling out its own default. */
-        component_write_jstring(&buf, self->optionFromDefault ? "" : self->option);
+        component_write_jstring(b, self->optionFromDefault ? "" : self->option);
     }
 
-    return buf.position;
 }
 
 /* ---- IF3 encode --------------------------------------------------------- */
@@ -1182,9 +1178,169 @@ component_arguments_bound(
     return bound;
 }
 
+/* The OldSchool IF3 layout. */
+static void
+component_if3_write(
+    const struct RSCache_Dat2Component* self,
+    void (*model_put)(struct RSCache_Buffer*, int32_t),
+    struct RSCache_Buffer* b)
+{
+
+    p1(b, 255); /* the IF3 marker the decoder skips */
+    p1(b, self->type);
+    p2_12(b, self->clientCode);
+    p2s_12(b, self->baseX);
+    p2s_12(b, self->baseY);
+    /* A line (type 9) reads its extent signed. */
+    if( self->type == 9 )
+    {
+        p2s_12(b, self->baseWidth);
+        p2s_12(b, self->baseHeight);
+    }
+    else
+    {
+        p2_12(b, self->baseWidth);
+        p2_12(b, self->baseHeight);
+    }
+
+    p1(b, (uint8_t)self->widthMode);
+    p1(b, (uint8_t)self->heightMode);
+    p1(b, (uint8_t)self->xMode);
+    p1(b, (uint8_t)self->yMode);
+
+    /* Stored relative to the owning interface; the decoder adds it back. */
+    if( self->layer == -1 )
+        p2_12(b, 65535);
+    else
+        p2_12(b, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
+
+    p1(b, self->hidden ? 1 : 0);
+
+    if( self->type == 0 )
+    {
+        p2_12(b, self->scrollWidth);
+        p2_12(b, self->scrollHeight);
+        p1(b, self->noClickThrough ? 1 : 0);
+    }
+    if( self->type == 5 )
+    {
+        p4_1234(b, self->graphic);
+        p2_12(b, self->angle);
+        p1(b, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
+        p1(b, self->transparency);
+        p1(b, self->outline);
+        p4_1234(b, self->graphicShadow);
+        p1(b, self->verticalFlip ? 1 : 0);
+        p1(b, self->horizontalFlip ? 1 : 0);
+    }
+    if( self->type == 6 )
+    {
+        model_put(b, self->modelId);
+        p2s_12(b, self->modelXOffset);
+        p2s_12(b, self->modelYOffset);
+        p2_12(b, self->modelXAngle);
+        p2_12(b, self->modelYAngle);
+        p2_12(b, self->modelZAngle);
+        p2_12(b, self->modelZoom);
+        p2_12(b, self->modelSeqId == -1 ? 65535 : self->modelSeqId);
+        p1(b, self->modelOrthographic ? 1 : 0);
+        p2_12(b, (uint16_t)self->aShort50);
+        /* Both override shorts travel together whenever either size mode is
+         * dynamic — see the decoder's note; gating them separately misaligns
+         * everything after. */
+        if( self->widthMode != 0 || self->heightMode != 0 )
+        {
+            p2_12(b, self->anInt5957);
+            p2_12(b, self->anInt5920);
+        }
+    }
+    if( self->type == 4 )
+    {
+        p2_12(b, self->textFont == -1 ? 65535 : self->textFont);
+        component_write_jstring(b, self->text);
+        p1(b, self->textLineHeight);
+        p1(b, self->textHorizontalAlignment);
+        p1(b, self->textVerticalAlignment);
+        p1(b, self->textShadow ? 1 : 0);
+        p4_1234(b, self->color);
+    }
+    if( self->type == 3 )
+    {
+        p4_1234(b, self->color);
+        p1(b, self->fill ? 1 : 0);
+        p1(b, self->transparency);
+    }
+    if( self->type == 9 )
+    {
+        p1(b, self->lineWidth);
+        p4_1234(b, self->color);
+        p1(b, self->lineDirection ? 1 : 0);
+    }
+
+    p3_123(b, self->clickMask);
+    component_write_jstring(b, self->name);
+
+    /* The decoder only allocates when the count is positive, so an all-NULL ops
+     * array and an absent one are the same state and both write 0. */
+    int32_t action_count = self->ops ? self->opsLen : 0;
+    p1(b, action_count);
+    for( int32_t i = 0; i < action_count; i++ )
+        component_write_jstring(b, self->ops[i]);
+
+    p1(b, self->dragDeadZone);
+    p1(b, self->dragDeadTime);
+    p1(b, self->dragRender ? 1 : 0);
+
+    component_write_jstring(b, self->targetVerb);
+
+    component_write_arguments(b, self->onLoad, self->onLoadLen);
+    component_write_arguments(b, self->onMouseOver, self->onMouseOverLen);
+    component_write_arguments(b, self->onMouseLeave, self->onMouseLeaveLen);
+    component_write_arguments(b, self->onTargetLeave, self->onTargetLeaveLen);
+    component_write_arguments(b, self->onTargetEnter, self->onTargetEnterLen);
+    component_write_arguments(b, self->onVarpTransmit, self->onVarpTransmitLen);
+    component_write_arguments(b, self->onInvTransmit, self->onInvTransmitLen);
+    component_write_arguments(b, self->onStatTransmit, self->onStatTransmitLen);
+    component_write_arguments(b, self->onTimer, self->onTimerLen);
+    component_write_arguments(b, self->onOp, self->onOpLen);
+    component_write_arguments(b, self->onMouseRepeat, self->onMouseRepeatLen);
+    component_write_arguments(b, self->onClick, self->onClickLen);
+    component_write_arguments(b, self->onClickRepeat, self->onClickRepeatLen);
+    component_write_arguments(b, self->onRelease, self->onReleaseLen);
+    component_write_arguments(b, self->onHold, self->onHoldLen);
+    component_write_arguments(b, self->onDrag, self->onDragLen);
+    component_write_arguments(b, self->onDragComplete, self->onDragCompleteLen);
+    component_write_arguments(b, self->onScrollWheel, self->onScrollWheelLen);
+
+    component_write_triggers(b, self->varpTriggers, self->varpTriggersLen);
+    component_write_triggers(b, self->inventoryTriggers, self->inventoryTriggersLen);
+    component_write_triggers(b, self->statTriggers, self->statTriggersLen);
+
+}
+
+static void
+component_osrs_write(
+    const struct RSCache_Dat2Component* self,
+    void (*model_put)(struct RSCache_Buffer*, int32_t),
+    struct RSCache_Buffer* b)
+{
+    /* IF1 and IF3 are one dispatch on the way in and one on the way out; the
+     * caller should not have to know which era a component came from. */
+    if( self->if3 )
+        component_if3_write(self, model_put, b);
+    else
+        component_if1_write(self, model_put, b);
+}
+
 /* OldSchool encode, IF1 or IF3 by the component's own flag; `model_put`
  * writes type 6's model ids. The caller has checked the capacity
- * (RSCache_Dat2ComponentEncodeIf3Bound). */
+ * (RSCache_Dat2ComponentEncodeIf3Bound).
+ *
+ * D3: a field that does not fit its wire width (a baseWidth of 70000, a
+ * modelXOffset of -40000) refuses the record -- returns 0 -- instead of
+ * writing its low bits. The record is written once into a probe buffer
+ * (src/rsbuffer.h, "Writers"), which records the misfit instead of asserting,
+ * and only then into `out`. */
 static uint32_t
 component_osrs_put(
     const struct RSCache_Dat2Component* self,
@@ -1192,135 +1348,17 @@ component_osrs_put(
     uint8_t* out,
     uint32_t out_capacity)
 {
-    /* IF1 and IF3 are one dispatch on the way in and one on the way out; the
-     * caller should not have to know which era a component came from. */
-    if( !self->if3 )
-        return component_if1_put(self, model_put, out, out_capacity);
+    struct RSCache_Buffer probe;
+    RSCache_BufferInitProbe(&probe);
+    component_osrs_write(self, model_put, &probe);
+    bool unfit = RSCache_BufferUnfit(&probe);
+    RSCache_BufferRelease(&probe);
+    if( unfit )
+        return 0;
 
     struct RSCache_Buffer buf;
     RSCache_BufferInit(&buf, out, out_capacity);
-
-    p1(&buf, 255); /* the IF3 marker the decoder skips */
-    p1(&buf, self->type);
-    p2_12(&buf, self->clientCode);
-    p2_12(&buf, self->baseX);
-    p2_12(&buf, self->baseY);
-    p2_12(&buf, self->baseWidth);
-    p2_12(&buf, self->baseHeight);
-
-    p1(&buf, (uint8_t)self->widthMode);
-    p1(&buf, (uint8_t)self->heightMode);
-    p1(&buf, (uint8_t)self->xMode);
-    p1(&buf, (uint8_t)self->yMode);
-
-    /* Stored relative to the owning interface; the decoder adds it back. */
-    if( self->layer == -1 )
-        p2_12(&buf, 65535);
-    else
-        p2_12(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
-
-    p1(&buf, self->hidden ? 1 : 0);
-
-    if( self->type == 0 )
-    {
-        p2_12(&buf, self->scrollWidth);
-        p2_12(&buf, self->scrollHeight);
-        p1(&buf, self->noClickThrough ? 1 : 0);
-    }
-    if( self->type == 5 )
-    {
-        p4_1234(&buf, self->graphic);
-        p2_12(&buf, self->angle);
-        p1(&buf, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
-        p1(&buf, self->transparency);
-        p1(&buf, self->outline);
-        p4_1234(&buf, self->graphicShadow);
-        p1(&buf, self->verticalFlip ? 1 : 0);
-        p1(&buf, self->horizontalFlip ? 1 : 0);
-    }
-    if( self->type == 6 )
-    {
-        model_put(&buf, self->modelId);
-        p2_12(&buf, self->modelXOffset);
-        p2_12(&buf, self->modelYOffset);
-        p2_12(&buf, self->modelXAngle);
-        p2_12(&buf, self->modelYAngle);
-        p2_12(&buf, self->modelZAngle);
-        p2_12(&buf, self->modelZoom);
-        p2_12(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
-        p1(&buf, self->modelOrthographic ? 1 : 0);
-        p2_12(&buf, (uint16_t)self->aShort50);
-        /* Both override shorts travel together whenever either size mode is
-         * dynamic — see the decoder's note; gating them separately misaligns
-         * everything after. */
-        if( self->widthMode != 0 || self->heightMode != 0 )
-        {
-            p2_12(&buf, self->anInt5957);
-            p2_12(&buf, self->anInt5920);
-        }
-    }
-    if( self->type == 4 )
-    {
-        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
-        component_write_jstring(&buf, self->text);
-        p1(&buf, self->textLineHeight);
-        p1(&buf, self->textHorizontalAlignment);
-        p1(&buf, self->textVerticalAlignment);
-        p1(&buf, self->textShadow ? 1 : 0);
-        p4_1234(&buf, self->color);
-    }
-    if( self->type == 3 )
-    {
-        p4_1234(&buf, self->color);
-        p1(&buf, self->fill ? 1 : 0);
-        p1(&buf, self->transparency);
-    }
-    if( self->type == 9 )
-    {
-        p1(&buf, self->lineWidth);
-        p4_1234(&buf, self->color);
-        p1(&buf, self->lineDirection ? 1 : 0);
-    }
-
-    p3_123(&buf, self->clickMask);
-    component_write_jstring(&buf, self->name);
-
-    /* The decoder only allocates when the count is positive, so an all-NULL ops
-     * array and an absent one are the same state and both write 0. */
-    int32_t action_count = self->ops ? self->opsLen : 0;
-    p1(&buf, action_count);
-    for( int32_t i = 0; i < action_count; i++ )
-        component_write_jstring(&buf, self->ops[i]);
-
-    p1(&buf, self->dragDeadZone);
-    p1(&buf, self->dragDeadTime);
-    p1(&buf, self->dragRender ? 1 : 0);
-
-    component_write_jstring(&buf, self->targetVerb);
-
-    component_write_arguments(&buf, self->onLoad, self->onLoadLen);
-    component_write_arguments(&buf, self->onMouseOver, self->onMouseOverLen);
-    component_write_arguments(&buf, self->onMouseLeave, self->onMouseLeaveLen);
-    component_write_arguments(&buf, self->onTargetLeave, self->onTargetLeaveLen);
-    component_write_arguments(&buf, self->onTargetEnter, self->onTargetEnterLen);
-    component_write_arguments(&buf, self->onVarpTransmit, self->onVarpTransmitLen);
-    component_write_arguments(&buf, self->onInvTransmit, self->onInvTransmitLen);
-    component_write_arguments(&buf, self->onStatTransmit, self->onStatTransmitLen);
-    component_write_arguments(&buf, self->onTimer, self->onTimerLen);
-    component_write_arguments(&buf, self->onOp, self->onOpLen);
-    component_write_arguments(&buf, self->onMouseRepeat, self->onMouseRepeatLen);
-    component_write_arguments(&buf, self->onClick, self->onClickLen);
-    component_write_arguments(&buf, self->onClickRepeat, self->onClickRepeatLen);
-    component_write_arguments(&buf, self->onRelease, self->onReleaseLen);
-    component_write_arguments(&buf, self->onHold, self->onHoldLen);
-    component_write_arguments(&buf, self->onDrag, self->onDragLen);
-    component_write_arguments(&buf, self->onDragComplete, self->onDragCompleteLen);
-    component_write_arguments(&buf, self->onScrollWheel, self->onScrollWheelLen);
-
-    component_write_triggers(&buf, self->varpTriggers, self->varpTriggersLen);
-    component_write_triggers(&buf, self->inventoryTriggers, self->inventoryTriggersLen);
-    component_write_triggers(&buf, self->statTriggers, self->statTriggersLen);
-
+    component_osrs_write(self, model_put, &buf);
     return buf.position;
 }
 

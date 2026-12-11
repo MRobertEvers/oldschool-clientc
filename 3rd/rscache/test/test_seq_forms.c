@@ -178,6 +178,7 @@ uint32_t Old_Dat2ConfigBasEncode(const struct RSCache_Dat2ConfigBas*, uint8_t*, 
 void Old_Dat2ConfigBasFree(struct RSCache_Dat2ConfigBas*);
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "seq_oracle/dat2_config_sequence_old.inc"
 #include "seq_oracle/dat1_config_seq_old.inc"
 #include "seq_oracle/dat2_config_bas_old.inc"
@@ -260,7 +261,7 @@ rnd_edge(int lo, int hi)
  * file and compare the transcripts at the end of each phase. */
 struct Capture
 {
-    FILE* file[3];
+    FILE* file[4]; /* [3]: never compared (EXEMPTION (D1)) */
     int saved_stdout;
 };
 
@@ -270,7 +271,7 @@ capture_open(struct Capture* c)
     fflush(stdout);
     c->saved_stdout = dup(1);
     assert(c->saved_stdout >= 0);
-    for( int i = 0; i < 3; i++ )
+    for( int i = 0; i < 4; i++ )
     {
         c->file[i] = tmpfile();
         assert(c->file[i]);
@@ -301,9 +302,9 @@ capture_close_same(
     capture_restore(c);
     close(c->saved_stdout);
     bool same = true;
-    long sizes[3] = { 0 };
-    char* text[3] = { 0 };
-    for( int i = 0; i < 3; i++ )
+    long sizes[4] = { 0 };
+    char* text[4] = { 0 };
+    for( int i = 0; i < 4; i++ )
     {
         fseek(c->file[i], 0, SEEK_END);
         sizes[i] = ftell(c->file[i]);
@@ -320,7 +321,7 @@ capture_close_same(
             same = false;
     }
     *out_bytes = sizes[0];
-    for( int i = 0; i < 3; i++ )
+    for( int i = 0; i < 4; i++ )
         free(text[i]);
     return same;
 }
@@ -571,6 +572,7 @@ static int g_seq_records = 0;
 static int g_seq_decodes = 0;
 static int g_seq_encode_mismatch = 0;
 static int g_seq_decode_mismatch = 0;
+static int g_seq_d1 = 0; /* EXEMPTION (D1) */
 
 /*
  * Decode `bytes` as form `j` three ways -- the oracle through a pinned profile,
@@ -600,9 +602,39 @@ seq_decode_compare(
     /* The direct decode runs first (into side 2) so its end reason can steer
      * the oracle's input below; sides are compared per transcript, not by
      * order between them. */
-    capture_to(capture, 2);
+    capture_to(capture, 3);
     RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(k_seq_forms[j].form, &direct_rec, &buffer);
+
+    /*
+     * EXEMPTION (D1): a truncated record (a read ran out, or the bytes end
+     * before the 0). The oracle accepted it -- a latched short read did not
+     * advance, so it read on through zeros or re-read the next bytes as
+     * opcodes -- and the driver now ends it SHORT_READ / EXHAUSTED, the
+     * record consuming nothing. For such input only that is checked, and no
+     * side's log is compared (the driver's verdict is tested on its own in
+     * test_driver_fixes.c).
+     */
+    if( size > 0 && (end == RSCACHE_OP_END_SHORT_READ || end == RSCACHE_OP_END_EXHAUSTED) )
+    {
+        g_seq_d1++;
+        if( has_rev )
+        {
+            RSCache_Dat2ConfigSequenceDecodeProfile(&new_rec, &rev_profile, (char*)bytes, size);
+            if( new_rec._consumed != 0 && g_seq_decode_mismatch++ < 10 )
+                printf("   %s: a truncated record was consumed\n", k_seq_forms[j].name);
+            RSCache_Dat2ConfigSequenceFreeInplace(&new_rec);
+        }
+        capture_restore(capture);
+        RSCache_Dat2ConfigSequenceFreeInplace(&direct_rec);
+        return;
+    }
+    /* Again, into the compared side. */
+    RSCache_Dat2ConfigSequenceFreeInplace(&direct_rec);
+    memset(&direct_rec, 0, sizeof(direct_rec));
+    capture_to(capture, 2);
+    RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+    end = RSCache_OpStreamDecode(k_seq_forms[j].form, &direct_rec, &buffer);
 
     /*
      * EXEMPTION (Fix 6): an unknown code now stops an OldSchool record (the
@@ -1048,6 +1080,7 @@ test_seq_dat2(void)
         log_bytes,
         g_seq_over_bound,
         g_seq_new_over_bound);
+    printf("   %d truncated records only checked for rejection (D1, exempt)\n", g_seq_d1);
     RSCACHE_CHECK_EQ(g_seq_new_over_bound, 0);
     RSCACHE_CHECK_EQ(g_seq_encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_seq_decode_mismatch, 0);
@@ -1090,6 +1123,7 @@ jag_diff(
 
 static int g_jag_decodes = 0;
 static int g_jag_mismatch = 0;
+static int g_jag_d1 = 0; /* EXEMPTION (D1) */
 
 static void
 jag_decode_compare(
@@ -1101,6 +1135,30 @@ jag_decode_compare(
     struct RSCache_Dat1ConfigSeq new_rec;
     memset(&old_rec, 0, sizeof(old_rec));
     memset(&new_rec, 0, sizeof(new_rec));
+
+    /* EXEMPTION (D1): a truncated record (the driver ends it SHORT_READ /
+     * EXHAUSTED) consumes nothing now; the oracle read on through zeros. Only
+     * that is checked, and no log compared. */
+    {
+        struct RSCache_Dat1ConfigSeq probe;
+        struct RSCache_Buffer buffer;
+        memset(&probe, 0, sizeof(probe));
+        RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+        capture_to(capture, 3);
+        enum RSCache_OpEnd end = RSCache_OpStreamDecode(&seq_jag_v1, &probe, &buffer);
+        RSCache_Dat1ConfigSeqFreeInplace(&probe);
+        if( size > 0 && (end == RSCACHE_OP_END_SHORT_READ || end == RSCACHE_OP_END_EXHAUSTED) )
+        {
+            int used = RSCache_Dat1ConfigSeqDecodeInplace(&new_rec, (char*)bytes, size);
+            capture_restore(capture);
+            g_jag_d1++;
+            if( used != 0 && g_jag_mismatch++ < 10 )
+                printf("   dat1: a truncated record was consumed\n");
+            RSCache_Dat1ConfigSeqFreeInplace(&new_rec);
+            return;
+        }
+        capture_restore(capture);
+    }
 
     capture_to(capture, 0);
     int old_used = Old_Dat1ConfigSeqDecodeInplace(&old_rec, (char*)bytes, size);
@@ -1136,6 +1194,13 @@ jag_decode_op_compare(
     RSCache_BufferInit(&new_buf, (uint8_t*)payload, (uint32_t)size);
     bool old_ok = Old_Dat1ConfigSeqDecodeOp(&old_rec, code, &old_buf, 0);
     bool new_ok = RSCache_Dat1ConfigSeqDecodeOp(&new_rec, code, &new_buf, 0);
+    /* EXEMPTION (D1): the new DecodeOp refuses a payload that ran out (the
+     * old one returned true with zeros read). Records still compared. */
+    if( old_ok && !new_ok && RSCache_BufferShortRead(&new_buf) )
+    {
+        g_jag_d1++;
+        new_ok = true;
+    }
     if( (old_ok != new_ok || old_buf.position != new_buf.position ||
          jag_diff(&old_rec, &new_rec) != NULL) &&
         g_jag_mismatch++ < 10 )
@@ -1246,7 +1311,8 @@ test_seq_dat1(void)
             jag_decode_op_compare(bytes[0], bytes + 1, size - 1);
     }
     bool same_logs = capture_close_same(&capture, 2, &log_bytes);
-    printf("   %d records, %d decodes compared, %ld bytes of log\n", records, g_jag_decodes, log_bytes);
+    printf("   %d records, %d decodes compared, %ld bytes of log; %d truncated records only "
+           "checked for rejection (D1)\n", records, g_jag_decodes, log_bytes, g_jag_d1);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
     RSCACHE_CHECK(same_logs);
@@ -1279,6 +1345,27 @@ bas_same(
 
 static int g_bas_decodes = 0;
 static int g_bas_mismatch = 0;
+static int g_bas_d1 = 0; /* EXEMPTION (D1) */
+
+/* EXEMPTION (D1): does the driver end `bytes` as a truncated record? */
+static bool
+bas_truncated(
+    const struct RSCache_OpForm* form,
+    const uint8_t* bytes,
+    int size,
+    struct Capture* capture)
+{
+    if( size <= 0 )
+        return false;
+    struct RSCache_Dat2ConfigBas rec;
+    struct RSCache_Buffer buffer;
+    memset(&rec, 0, sizeof(rec));
+    RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+    capture_to(capture, 3);
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(form, &rec, &buffer);
+    capture_restore(capture);
+    return end == RSCACHE_OP_END_SHORT_READ || end == RSCACHE_OP_END_EXHAUSTED;
+}
 
 static void
 bas_decode_compare(
@@ -1295,6 +1382,22 @@ bas_decode_compare(
         struct RSCache_Dat2ConfigBas direct;
         struct RSCache_Buffer buffer;
         memset(&direct, 0, sizeof(direct));
+
+        /* EXEMPTION (D1): a truncated record (the driver ends it SHORT_READ /
+         * EXHAUSTED) is refused now -- the oracle read on and returned it.
+         * Only the refusal is checked, and no log compared. */
+        if( bas_truncated(k_bas_forms[j].form, bytes, size, capture) )
+        {
+            capture_to(capture, 3);
+            struct RSCache_Dat2ConfigBas* refused =
+                RSCache_Dat2ConfigBasNewDecodeProfile(&rev_profile, (char*)bytes, size);
+            capture_restore(capture);
+            g_bas_d1++;
+            if( refused && g_bas_mismatch++ < 10 )
+                printf("   bas: a truncated record was not refused as %s\n", k_bas_forms[j].name);
+            RSCache_Dat2ConfigBasFree(refused);
+            continue;
+        }
 
         capture_to(capture, 0);
         struct RSCache_Dat2ConfigBas* old_rec =
@@ -1331,6 +1434,18 @@ bas_decode_compare(
     }
 
     /* No profile: always the u16 layout. Silenced into side 0/1 as well. */
+    if( bas_truncated(&bas_rs2_v1, bytes, size, capture) )
+    {
+        /* EXEMPTION (D1), as above. */
+        capture_to(capture, 3);
+        struct RSCache_Dat2ConfigBas* refused = RSCache_Dat2ConfigBasNewDecode((char*)bytes, size);
+        capture_restore(capture);
+        g_bas_d1++;
+        if( refused && g_bas_mismatch++ < 10 )
+            printf("   bas: a truncated record was not refused (no profile)\n");
+        RSCache_Dat2ConfigBasFree(refused);
+        return;
+    }
     capture_to(capture, 0);
     struct RSCache_Dat2ConfigBas* old_plain = Old_Dat2ConfigBasNewDecode((char*)bytes, size);
     capture_to(capture, 1);
@@ -1401,7 +1516,8 @@ test_bas(void)
         bas_decode_compare(bytes, size, &capture);
     }
     bool same_logs = capture_close_same(&capture, 3, &log_bytes);
-    printf("   %d decodes compared, %ld bytes of log\n", g_bas_decodes, log_bytes);
+    printf("   %d decodes compared, %ld bytes of log; %d truncated records only checked for "
+           "rejection (D1)\n", g_bas_decodes, log_bytes, g_bas_d1);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_bas_mismatch, 0);
     RSCACHE_CHECK(same_logs);

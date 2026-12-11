@@ -63,7 +63,11 @@ RSCache_Dat2FramemapIdFromFrameArchive(
     char* data,
     int data_size)
 {
-    (void)data_size;
+    /* F3: the size is the file's, which is data: one too short to hold the
+     * id names no framemap (it read two bytes past it). */
+    if( data_size < 2 )
+        return -1;
+    assert(data);
     int framemap_id = (data[0] & 0xFF) << 8 | (data[1] & 0xFF);
     return framemap_id;
 }

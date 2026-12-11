@@ -8,10 +8,14 @@
  *     shift[type], encode shifts it back left (frame_v2: ORIGIN 2, TRANSLATE 2,
  *     ROTATE 4). A layout with a shift table needs the framemap to encode.
  *
- * The body is the pre-forms decoder (src/datatypes/dat2_frame.c at 290fbfdb),
- * behaviour for behaviour, including its asserts on data; the one change is
- * that the flag-stream copy is bounded by the file (the old memcpy read past a
- * file whose flag count ran over its end, before rejecting it anyway).
+ * The body is the pre-forms decoder (src/datatypes/dat2_frame.c at 290fbfdb)
+ * with these changes: the flag-stream copy is bounded by the file (the old
+ * memcpy read past a file whose flag count ran over its end, before rejecting
+ * it anyway); a file that names another framemap, carries more flag bytes
+ * than the framemap has transforms, or runs short anywhere is a decode
+ * failure (NULL), not an assert or a record of zeros (F1, F4); and encode
+ * refuses (0) a value its layout cannot carry instead of asserting in the
+ * writer (F2).
  */
 
 #include "anim_forms.h"
@@ -61,6 +65,23 @@ frame_decode(
     };
     struct RSCache_Buffer* buffer = &buffer_storage;
 
+    int header_size = 3;
+    for( int i = 0; i < layout->lead_bytes; i++ )
+    {
+        (void)g1(buffer);
+        header_size++;
+    }
+
+    /* F1: the file is data. A frame of another framemap, or one with more
+     * flag bytes than this framemap has transforms (each flag byte indexes
+     * `types`), is not a frame of this framemap: a decode failure, which the
+     * pre-forms codec asserted on. A header cut short reads as neither. */
+    int framemap_archive_index = g2_12(buffer);
+    int length = g1(buffer);
+    if( RSCache_BufferShortRead(buffer) || framemap_archive_index != framemap->id ||
+        length > framemap->length )
+        return NULL;
+
     struct RSCache_Dat2Frame* def = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2Frame));
     assert(def);
     memset(def, 0, sizeof(struct RSCache_Dat2Frame));
@@ -69,18 +90,6 @@ frame_decode(
     def->framemap_id = framemap->id;
     def->_framemap = framemap;
     def->showing = false;
-
-    int header_size = 3;
-    for( int i = 0; i < layout->lead_bytes; i++ )
-    {
-        (void)g1(buffer);
-        header_size++;
-    }
-
-    int framemap_archive_index = g2_12(buffer);
-    assert(framemap_archive_index == framemap->id);
-    int length = g1(buffer);
-    assert(length <= framemap->length && "frame flag count exceeds framemap length");
 
     /* The transform values follow the header and the flag stream. */
     struct RSCache_Buffer data = *buffer;
@@ -179,7 +188,11 @@ frame_decode(
             def->showing = true;
     }
 
-    if( data.position != data.size )
+    /* The value stream must be read whole and end exactly at the file's end:
+     * a read that ran short (it latches without advancing, so later reads
+     * could still land on the end) or a flag stream cut short is a failure. */
+    if( RSCache_BufferShortRead(buffer) || RSCache_BufferShortRead(&data) ||
+        data.position != data.size )
     {
         RSCACHE_FREE(index_frame_ids);
         RSCACHE_FREE(scratch_translator_x);
@@ -192,11 +205,19 @@ frame_decode(
     }
 
     def->translator_count = index;
-    def->index_frame_ids = RSCACHE_MALLOC(index * sizeof(int));
-    def->translator_arg_x = RSCACHE_MALLOC(index * sizeof(int));
-    def->translator_arg_y = RSCACHE_MALLOC(index * sizeof(int));
-    def->translator_arg_z = RSCACHE_MALLOC(index * sizeof(int));
+    if( index > 0 )
+    {
+        def->index_frame_ids = RSCACHE_MALLOC((size_t)index * sizeof(int));
+        def->translator_arg_x = RSCACHE_MALLOC((size_t)index * sizeof(int));
+        def->translator_arg_y = RSCACHE_MALLOC((size_t)index * sizeof(int));
+        def->translator_arg_z = RSCACHE_MALLOC((size_t)index * sizeof(int));
+        assert(def->index_frame_ids);
+        assert(def->translator_arg_x);
+        assert(def->translator_arg_y);
+        assert(def->translator_arg_z);
+    }
     def->synthesized = RSCACHE_CALLOC((size_t)(index > 0 ? index : 1), sizeof(bool));
+    assert(def->synthesized);
 
     for( int i = 0; i < index; ++i )
     {
@@ -230,6 +251,57 @@ frame_encode_bound(
     return header + (uint32_t)def->flag_count + (uint32_t)def->translator_count * 6u + 16u;
 }
 
+/* A component as the wire carries it: a signed 1-or-2-byte smart. */
+static bool
+frame_value_fits(
+    int value,
+    int shift)
+{
+    int64_t wire = (int64_t)value * (1 << shift);
+    return wire >= -16384 && wire <= 16383;
+}
+
+/*
+ * F2: every value frame_encode writes fits its writer -- the framemap id a
+ * u16, the flag count a u8, each stated component (after frame_v2's shift
+ * back up) a signed smart. A frame_v2 component that decoded from the edge of
+ * the smart range and was edited, or any hand-built value, can leave it.
+ */
+static bool
+frame_encode_fits(
+    const struct RSCache_Dat2Frame* def,
+    const struct frame_layout* layout,
+    const struct RSCache_Dat2Framemap* framemap_nullable)
+{
+    if( def->framemap_id < 0 || def->framemap_id > 0xffff )
+        return false;
+    if( def->flag_count < 0 || def->flag_count > 0xff )
+        return false;
+    for( int i = 0; i < def->translator_count; i++ )
+    {
+        if( def->synthesized[i] )
+            continue;
+        int bone = def->index_frame_ids[i];
+        if( bone < 0 || bone >= def->flag_count )
+            return false;
+        int shift = 0;
+        if( layout->shift )
+        {
+            if( bone >= framemap_nullable->length )
+                return false;
+            shift = frame_layout_shift(layout, framemap_nullable->types[bone]);
+        }
+        int flags = def->bone_flags[bone];
+        if( (flags & 1) && !frame_value_fits(def->translator_arg_x[i], shift) )
+            return false;
+        if( (flags & 2) && !frame_value_fits(def->translator_arg_y[i], shift) )
+            return false;
+        if( (flags & 4) && !frame_value_fits(def->translator_arg_z[i], shift) )
+            return false;
+    }
+    return true;
+}
+
 static uint32_t
 frame_encode(
     const struct RSCache_Dat2Frame* def,
@@ -249,6 +321,10 @@ frame_encode(
     if( layout->shift && !framemap_nullable )
         return 0;
     if( out_capacity < frame_encode_bound(def, layout) )
+        return 0;
+    /* F2: refuse what the wire cannot carry, before writing anything (the
+     * writers assert, rsbuffer.h "Writers"). */
+    if( !frame_encode_fits(def, layout, framemap_nullable) )
         return 0;
 
     struct RSCache_Buffer buffer;
@@ -289,11 +365,11 @@ frame_encode(
 
         int flags = def->bone_flags[bone];
         if( flags & 1 )
-            psmart1or2s(&buffer, def->translator_arg_x[i] * (1 << shift));
+            psmart1or2s(&buffer, (int)((int64_t)def->translator_arg_x[i] * (1 << shift)));
         if( flags & 2 )
-            psmart1or2s(&buffer, def->translator_arg_y[i] * (1 << shift));
+            psmart1or2s(&buffer, (int)((int64_t)def->translator_arg_y[i] * (1 << shift)));
         if( flags & 4 )
-            psmart1or2s(&buffer, def->translator_arg_z[i] * (1 << shift));
+            psmart1or2s(&buffer, (int)((int64_t)def->translator_arg_z[i] * (1 << shift)));
     }
 
     return buffer.position;
@@ -312,5 +388,7 @@ frame_framemap_id(
     };
     for( int i = 0; i < layout->lead_bytes; i++ )
         (void)g1(&buffer);
-    return g2_12(&buffer);
+    int framemap_id = g2_12(&buffer);
+    /* A file too short to name one names none (it read as framemap 0). */
+    return RSCache_BufferShortRead(&buffer) ? -1 : framemap_id;
 }

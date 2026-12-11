@@ -323,20 +323,24 @@ test_short_read(void)
     struct ToyRecord t = { 0 };
     struct RSCache_Buffer buffer;
     enum RSCache_OpEnd end = decode(&toy_stop, &t, bytes, (int)sizeof(bytes), &buffer);
-    /* 9's g2 is short: returns 0 without advancing; the lone byte then reads as
-     * code 1, which the form does not list. */
+    /* 9's g2 is short: it returns 0 without advancing and latches, and the
+     * driver ends the record there (D1) instead of reading the lone byte as
+     * the next code. A truncated record consumes nothing. */
     RSCACHE_CHECK(RSCache_BufferShortRead(&buffer));
-    RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_UNKNOWN);
+    RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_SHORT_READ);
     RSCACHE_CHECK_EQ(t.a, 4);
     RSCACHE_CHECK_EQ(t.b, 0);
     RSCACHE_CHECK_EQ(t.finish_calls, 1);
+    RSCACHE_CHECK_EQ(t.finish_end, RSCACHE_OP_END_SHORT_READ);
+    RSCACHE_CHECK_EQ(t.finish_position, 0);
 
+    /* No zero code before the end: truncated too (every record ends in one). */
     const uint8_t none[] = { 2, 4 };
     struct ToyRecord u = { 0 };
     end = decode(&toy_stop, &u, none, (int)sizeof(none), &buffer);
     RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_EXHAUSTED);
     RSCACHE_CHECK_EQ(u.finish_end, RSCACHE_OP_END_EXHAUSTED);
-    RSCACHE_CHECK_EQ(u.finish_position, 2);
+    RSCACHE_CHECK_EQ(u.finish_position, 0);
     RSCACHE_CHECK(!RSCache_BufferShortRead(&buffer));
 
     struct ToyRecord v = { 0 };

@@ -83,6 +83,7 @@ struct Old_Dat2ComponentDecodeRev
 
 // clang-format off
 #define RSCache_Dat2ComponentDecodeRev Old_Dat2ComponentDecodeRev
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "misc_oracle/dat2_component_old_names.h"
 #include "misc_oracle/dat2_component_old.inc"
 #include "misc_oracle/dat2_component_old_unnames.h"
@@ -647,7 +648,10 @@ str_digest(
         h = fnv(h, s->p, (size_t)s->len);
     else
         h = fnv(h, "-", 1);
-    s->p = NULL;
+    /* The whole struct, padding too: a Str is returned by value, so its
+     * padding is whatever the callee's stack held, and the view digest below
+     * hashes the view's bytes. */
+    memset(s, 0, sizeof(*s));
     return h;
 }
 

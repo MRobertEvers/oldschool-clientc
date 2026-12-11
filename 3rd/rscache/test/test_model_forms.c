@@ -195,6 +195,7 @@ void Oracle_ModelFree(struct RSCache_Model*);
  * misleading indentation the library has since fixed. */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmisleading-indentation"
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "test_model_forms_oracle.inc"
 #pragma GCC diagnostic pop
 

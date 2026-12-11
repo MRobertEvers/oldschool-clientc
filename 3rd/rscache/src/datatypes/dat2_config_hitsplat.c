@@ -98,7 +98,7 @@ hitsplat_decode_with(
     /* No bytes is the empty record: the defaults, nothing stated. */
     if( data_size <= 0 )
     {
-        hitsplat_set_defaults(entry);
+        hitsplat_set_defaults(entry); /* `_consumed` 0 with the rest (H1) */
         return;
     }
     assert(data);

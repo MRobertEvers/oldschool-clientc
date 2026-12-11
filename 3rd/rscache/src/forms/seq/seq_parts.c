@@ -962,7 +962,10 @@ seq_sounds_framed_v3_put(
         const struct RSCache_Dat2ConfigFrameSound* sound = &def->frame_sounds.sounds[i];
         p2_12(buffer, def->frame_sounds.frames[i]);
         p2_12(buffer, sound->id);
-        p1(buffer, sound->weight);
+        /* A sound decoded from a layout without the byte has weight -1, which
+         * this layout always wrote as 0xFF; now said, not truncated (D3: p1
+         * asserts its range). Anything else past a byte is refused. */
+        p1(buffer, sound->weight == -1 ? 0xFF : sound->weight);
         p1(buffer, sound->loops);
         p1(buffer, sound->location);
         p1(buffer, sound->retain);

@@ -102,11 +102,8 @@ RSCache_Dat2FramemapNewFromArchiveProfile(
     int framemap_id);
 
 /**
- * Frame archives store the framemap id in the first 2 bytes.
- *
- * @param data
- * @param data_size
- * @return int
+ * Frame archives store the framemap id in the first 2 bytes (the frame_v1
+ * layout). -1 for a file shorter than that.
  */
 int
 RSCache_Dat2FramemapIdFromFrameArchive(

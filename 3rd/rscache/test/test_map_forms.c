@@ -59,6 +59,7 @@
 #include <string.h>
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "misc_oracle/maps_old_names.h"
 #include "misc_oracle/maps_old.inc"
 #include "misc_oracle/maps_old_unnames.h"

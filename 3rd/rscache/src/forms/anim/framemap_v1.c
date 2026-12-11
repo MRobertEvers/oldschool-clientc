@@ -18,13 +18,23 @@ framemap_v1_new_decode(
     struct RSCache_Dat2Framemap* def = framemap_head_get(id, &buffer);
     framemap_groups_get(def, &buffer);
     framemap_tail_get(def, &buffer);
-    return def;
+    return framemap_decode_end(def, &buffer);
 }
 
 static uint32_t
 framemap_v1_encode_bound(const struct RSCache_Dat2Framemap* def)
 {
     return framemap_bound_common(def);
+}
+
+static void
+framemap_v1_put(
+    const struct RSCache_Dat2Framemap* def,
+    struct RSCache_Buffer* buffer)
+{
+    framemap_head_put(def, buffer);
+    framemap_groups_put(def, buffer);
+    framemap_tail_put(def, buffer);
 }
 
 static uint32_t
@@ -38,12 +48,7 @@ framemap_v1_encode(
     if( !framemap_encode_ok(def, out, out_capacity, framemap_v1_encode_bound(def)) )
         return 0;
 
-    struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
-    framemap_head_put(def, &buffer);
-    framemap_groups_put(def, &buffer);
-    framemap_tail_put(def, &buffer);
-    return buffer.position;
+    return framemap_put_checked(def, out, out_capacity, framemap_v1_put);
 }
 
 const struct RSCache_FramemapForm RSCACHE_FRAMEMAP_V1 = {

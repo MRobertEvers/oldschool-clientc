@@ -202,12 +202,12 @@ RSCache_Dat2ConfigEnumEncode(
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_INPUT_TYPE) )
     {
         p1(&buf, 1);
-        p1(&buf, (int)entry->input_type);
+        p1(&buf, (uint8_t)entry->input_type); /* a wire byte held in a (signed) char */
     }
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_OUTPUT_TYPE) )
     {
         p1(&buf, 2);
-        p1(&buf, (int)entry->output_type);
+        p1(&buf, (uint8_t)entry->output_type); /* a wire byte held in a (signed) char */
     }
 
     if( strings || ints || longs )

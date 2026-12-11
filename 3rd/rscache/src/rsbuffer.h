@@ -53,6 +53,10 @@ struct RSCache_Buffer
     /** Sticky short-read latch — see "Short reads" below. Trailing for the
      *  same reason as owns_data: every existing initialiser zeroes it. */
     bool short_read;
+    /** Fits probe (RSCache_BufferInitProbe): writers note a value that does
+     *  not fit in `unfit` instead of asserting. See "Writers" below. */
+    bool probe;
+    bool unfit;
 };
 
 /*
@@ -82,7 +86,12 @@ struct RSCache_Buffer
  *   gsmart1or2extended (via gsmart1or2),
  *   gjstr / gstrnl (end reached with no terminator; the bytes found are still
  *   returned, allocated),
+ *   gparams (the map runs out part way: the partial map is freed, count 0),
  *   and the RSCache_Buffer* functions behind those macros.
+ *
+ * Every bound test is `size - position >= n` behind `position <= size`, never
+ * `position + n <= size`: the sum wraps for a cursor near UINT32_MAX, which is
+ * where a negative offset stored in the u32 lands.
  *
  * Before the latch existed every read in that list already returned 0 without
  * advancing at the end, except the four smart readers (gsmart2or4,
@@ -96,9 +105,8 @@ struct RSCache_Buffer
  * These do NOT latch (unchanged behaviour):
  *   gsmart2or4_assert -- asserts `position < size` (then latches like
  *                        gsmart2or4 if the 2 or 4 bytes run out);
- *   gdata             -- asserts the whole span is present;
- *   gparams           -- has its own per-field checks, logs and returns a
- *                        partial (freed) map;
+ *   gdata             -- asserts the whole span is present and fits `out`
+ *                        (a negative length reads nothing);
  *   the `*_at(data, offset)` raw-pointer readers -- no buffer, no bounds.
  * A form that must read straight through checks RSCache_BufferRemaining before
  * those, or uses a latching read.
@@ -157,6 +165,45 @@ static inline uint32_t
 RSCache_BufferLength(const struct RSCache_Buffer* buffer)
 {
     return buffer->position;
+}
+
+/*
+ * ## Writers
+ *
+ * Every fixed-width writer asserts that the value fits its width and
+ * signedness; a value that does not would be cut to its low bits, silently
+ * writing another number. Writing one is a caller bug: an encoder refuses a
+ * record it cannot carry (its fits / encode_check) before it writes anything.
+ *
+ *   p1 [0, 255]            p1s [-128, 127]
+ *   p2_12 [0, 65535]       p2s_12 [-32768, 32767]
+ *   p3_123 [0, 0xFFFFFF]   p4 / p8 / pvarint2: any value (all bits are kept)
+ *   psmart1or2 [0, 32767]  psmart1or2s [-16384, 16383]
+ *   psmart2or4 [0, INT_MAX]  psmart2or4null -1 or [0, INT_MAX]
+ *   psmart1or2extended [0, INT_MAX]
+ *   p1_at / p2_12_at / psmart1or2s_at: as their buffer twins.
+ *
+ * The protocol transforms (p1_add128, p1_neg, p1_sub128, p2_21, p2_12_add128,
+ * p2_21_add128, p4_4321 ...) keep Java's writeByte semantics: they mask, by
+ * definition of the transform.
+ *
+ * An encoder learns whether a record fits by writing it once into a fits
+ * probe: an owned, growing buffer whose writers record a value that does not
+ * fit (RSCache_BufferUnfit) instead of asserting. RSCache_OpStreamEncode does
+ * this for every opcode-stream form, so no value a form's put writes can
+ * assert for a record its encode accepts.
+ */
+
+/** Owned mode (as RSCache_BufferInitAlloc) with the fits probe on. Release
+ *  with RSCache_BufferRelease. */
+bool
+RSCache_BufferInitProbe(struct RSCache_Buffer* buffer);
+
+/** True once a writer was handed a value its width cannot carry, in a probe. */
+static inline bool
+RSCache_BufferUnfit(const struct RSCache_Buffer* buffer)
+{
+    return buffer->unfit;
 }
 
 /** Bytes left to read before `size`. */

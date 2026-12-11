@@ -22,13 +22,25 @@ framemap_v3_new_decode(
     framemap_masks_get(def, &buffer);
     framemap_groups_get(def, &buffer);
     framemap_tail_get(def, &buffer);
-    return def;
+    return framemap_decode_end(def, &buffer);
 }
 
 static uint32_t
 framemap_v3_encode_bound(const struct RSCache_Dat2Framemap* def)
 {
     return framemap_bound_common(def) + (uint32_t)def->length + (uint32_t)def->length * 2u;
+}
+
+static void
+framemap_v3_put(
+    const struct RSCache_Dat2Framemap* def,
+    struct RSCache_Buffer* buffer)
+{
+    framemap_head_put(def, buffer);
+    framemap_actor_put(def, buffer);
+    framemap_masks_put(def, buffer);
+    framemap_groups_put(def, buffer);
+    framemap_tail_put(def, buffer);
 }
 
 static uint32_t
@@ -46,14 +58,7 @@ framemap_v3_encode(
     if( !framemap_encode_ok(def, out, out_capacity, framemap_v3_encode_bound(def)) )
         return 0;
 
-    struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
-    framemap_head_put(def, &buffer);
-    framemap_actor_put(def, &buffer);
-    framemap_masks_put(def, &buffer);
-    framemap_groups_put(def, &buffer);
-    framemap_tail_put(def, &buffer);
-    return buffer.position;
+    return framemap_put_checked(def, out, out_capacity, framemap_v3_put);
 }
 
 const struct RSCache_FramemapForm RSCACHE_FRAMEMAP_V3 = {

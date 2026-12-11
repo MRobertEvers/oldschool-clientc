@@ -4,9 +4,10 @@
  * A framemap is a fixed sequence of column blocks; the forms differ only in
  * which optional blocks sit between the type list and the group lengths. Each
  * block is a part here, and each form lists its blocks in order. The bodies are
- * the pre-forms codec (src/datatypes/dat2_framemap.c at 290fbfdb), behaviour for
- * behaviour: reads go through the buffer's short-read latch, so a short file
- * decodes as zeros rather than being rejected.
+ * the pre-forms codec (src/datatypes/dat2_framemap.c at 290fbfdb), except that
+ * a file cut short is a decode failure (NULL; F4: it decoded as zeros), and
+ * encode refuses (0) a value a column cannot carry instead of asserting in the
+ * writer (D3).
  */
 
 #include "anim_forms.h"
@@ -121,6 +122,20 @@ framemap_tail_get(
     }
 }
 
+/** NULL, and the record freed, when any read above ran short (F4). */
+static struct RSCache_Dat2Framemap*
+framemap_decode_end(
+    struct RSCache_Dat2Framemap* def,
+    struct RSCache_Buffer* buffer)
+{
+    if( RSCache_BufferShortRead(buffer) )
+    {
+        RSCache_Dat2FramemapFree(def);
+        return NULL;
+    }
+    return def;
+}
+
 /* --- encode -------------------------------------------------------------- */
 
 /** Bytes every layout writes: count, types, group lengths, groups, tail. */
@@ -200,8 +215,32 @@ framemap_tail_put(
     struct RSCache_Buffer* buffer)
 {
     if( def->tail_size > 0 )
-    {
-        memcpy(buffer->data + buffer->position, def->tail, (size_t)def->tail_size);
-        buffer->position += (uint32_t)def->tail_size;
-    }
+        pdata(buffer, def->tail, def->tail_size);
+}
+
+typedef void (*framemap_put_fn)(
+    const struct RSCache_Dat2Framemap* def,
+    struct RSCache_Buffer* buffer);
+
+/** Write with `put` once into a fits probe (rsbuffer.h "Writers"), and for real
+ *  only when every column value fits: 0 otherwise (D3). */
+static uint32_t
+framemap_put_checked(
+    const struct RSCache_Dat2Framemap* def,
+    uint8_t* out,
+    uint32_t out_capacity,
+    framemap_put_fn put)
+{
+    struct RSCache_Buffer probe;
+    RSCache_BufferInitProbe(&probe);
+    put(def, &probe);
+    bool fits = !RSCache_BufferUnfit(&probe);
+    RSCache_BufferRelease(&probe);
+    if( !fits )
+        return 0;
+
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    put(def, &buffer);
+    return buffer.position;
 }

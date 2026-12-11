@@ -148,6 +148,7 @@ void Old_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc*, unsigned);
 uint32_t Old_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc*);
 
 // clang-format off
+#include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "loc_oracle/dat2_config_loc_old.inc"
 // clang-format on
 
@@ -880,6 +881,7 @@ enum
     EX_L7,
     EX_L3,
     EX_L8,
+    EX_D1,
     EX_ENCODE_REFUSED,
     EX_ENCODE_FIXED,
     EX_ENCODE_SPELLING,
@@ -894,6 +896,7 @@ static const char* const k_exempt_names[EX_COUNT] = {
     "L7 contour fields set together",
     "L3 truncated params reject",
     "L8 nested table cut short keeps entries",
+    "D1 truncated record rejected (old read on through zeros)",
     "encode refused where the old bytes were lossy",
     "encode differs where only the new bytes are lossless",
     "encode keeps the stated table opcode (both lossless)",
@@ -954,6 +957,30 @@ contour_normalize(
  * bytes: EX_SAME, an exemption, or EX_REAL_DIFF. `*rewind` is set where the
  * two decodes took different paths (their log lines are not comparable).
  */
+/*
+ * EXEMPTION (D1): is `data` a truncated record for `form` -- one whose last
+ * read ran out, or that ends before its 0 terminator? The old decoders
+ * accepted it (a latched short read did not advance, so they read on through
+ * zeros or re-read the next bytes as opcodes); the driver now ends it
+ * SHORT_READ / EXHAUSTED and the record consumes nothing. Asked of the driver,
+ * whose verdict test_driver_fixes.c checks on every prefix of valid records.
+ */
+static bool
+loc_truncated(
+    const struct RSCache_OpForm* form,
+    const uint8_t* data,
+    int size)
+{
+    if( size <= 0 )
+        return false;
+    struct RSCache_Dat2ConfigLoc rec;
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(form, &rec, &buffer);
+    RSCache_Dat2ConfigLocFreeInplace(&rec);
+    return end == RSCACHE_OP_END_SHORT_READ || end == RSCACHE_OP_END_EXHAUSTED;
+}
+
 static int
 decode_judge(
     int u,
@@ -961,6 +988,7 @@ decode_judge(
     const struct Outcome* ob,
     const struct RSCache_Dat2ConfigLoc* a,
     const struct RSCache_Dat2ConfigLoc* b,
+    const uint8_t* data,
     int size,
     bool* rewind,
     const char** out_diff)
@@ -1000,6 +1028,7 @@ decode_judge(
         return ex;
     *out_diff = diff;
 
+
     /* A 249 cut short: the old record states params anyway (none, or an
      * earlier 249's when not even the count fits) and reads on; the new one
      * is rejected there, holding none. */
@@ -1032,6 +1061,13 @@ decode_judge(
             return EX_L8;
         }
 
+    }
+    /* EXEMPTION (D1): a truncated record. The new side stops where the read
+     * ran out (a whole-record decode consumes nothing); the old read on. */
+    if( b->_consumed <= a->_consumed && loc_truncated(f->form, data, size) )
+    {
+        *rewind = true;
+        return EX_D1;
     }
     return EX_REAL_DIFF;
 }
@@ -1792,7 +1828,7 @@ decode_both(
     }
     bool rewind = false;
     const char* diff = NULL;
-    int ex = decode_judge(u, &oa, &ob, &a, &b, size, &rewind, &diff);
+    int ex = decode_judge(u, &oa, &ob, &a, &b, data, size, &rewind, &diff);
     if( ex == EX_REAL_DIFF )
     {
         if( oa.aborted || ob.aborted )
@@ -2204,7 +2240,7 @@ test_decode_op(int per_form)
                 runs++;
                 bool rewind = false;
                 const char* diff = NULL;
-                int ex = decode_judge(u, &oa, &ob, &a, &b, s->size, &rewind, &diff);
+                int ex = decode_judge(u, &oa, &ob, &a, &b, s->data, s->size, &rewind, &diff);
                 if( ex == EX_REAL_DIFF )
                 {
                     diffs++;
@@ -2224,6 +2260,10 @@ test_decode_op(int per_form)
                 capture_to(&cap, 2);
                 struct Outcome ow = decode_side(1, &w, s->data, s->size, k_forms[u].flags);
                 capture_restore(&cap);
+                /* EXEMPTION (D1): a truncated record consumes nothing whole;
+                 * the per-opcode loop stops at the read that ran out. */
+                if( !ow.aborted && w._consumed == 0 && loc_truncated(k_forms[u].form, s->data, s->size) )
+                    w._consumed = b._consumed;
                 if( ow.aborted != ob.aborted || (!ow.aborted && loc_diff(&w, &b)) )
                     whole_diffs++;
                 Old_Dat2ConfigLocFreeInplace(&a);
@@ -2312,7 +2352,7 @@ test_slots(void)
                 bool rewind = false;
                 const char* diff = NULL;
                 RSCACHE_CHECK(
-                    decode_judge(idx, &ok, &ok, oa, ob, s->size, &rewind, &diff) != EX_REAL_DIFF);
+                    decode_judge(idx, &ok, &ok, oa, ob, s->data, s->size, &rewind, &diff) != EX_REAL_DIFF);
 
                 /* The profile's encode is the form's: what the old one wrote,
                  * or (exempt) lossless where the old was not. */
@@ -2443,7 +2483,7 @@ test_cache254(const char* dir)
             struct Outcome ok = { false, NULL };
             bool rewind = false;
             const char* diff = NULL;
-            int ex = decode_judge(0, &ok, &ok, a, b, size - offset, &rewind, &diff);
+            int ex = decode_judge(0, &ok, &ok, a, b, data + offset, size - offset, &rewind, &diff);
             if( ex == EX_REAL_DIFF )
             {
                 decode_diff++;
