@@ -167,8 +167,10 @@ check_snippet(
     /* A script snippet declares a trigger, a proc or a cheat for the record;
      * a varp block and a constant are named for it too. */
     {
-        char header[EDITOR_SNIPPET_SUBJECT_MAX + 8];
-        if( file == EDITOR_SNIPPET_FILE_VARP || file == EDITOR_SNIPPET_FILE_NPC )
+        char header[EDITOR_SNIPPET_SUBJECT_MAX + 24];
+        if( file == EDITOR_SNIPPET_FILE_VARP )
+            snprintf(header, sizeof(header), "\n[varp_torirs_%s", subject); /* ours: kind, torirs_, name */
+        else if( file == EDITOR_SNIPPET_FILE_NPC )
             snprintf(header, sizeof(header), "\n[%s", subject);
         else if( file == EDITOR_SNIPPET_FILE_CONSTANT )
             snprintf(header, sizeof(header), "\n^%s", subject);
@@ -259,22 +261,22 @@ test_quest_names(void)
 
     CHECK(render_titled(EDITOR_SNIPPET_NPC, "Talk-to: offer a quest", "fenwick", "thistle", text),
         "quest: the npc's quest offer is in the catalogue");
-    CHECK(strstr(text, "[opnpc1,fenwick]\n") && strstr(text, "if (%thistle_quest ! ^thistle_not_started) {\n")
-              && strstr(text, "    %thistle_quest = ^thistle_started;\n")
+    CHECK(strstr(text, "[opnpc1,fenwick]\n") && strstr(text, "if (%varp_torirs_thistle_quest ! ^thistle_not_started) {\n")
+              && strstr(text, "    %varp_torirs_thistle_quest = ^thistle_started;\n")
               && strstr(text, "\"Start the Thistle quest?\"") && strstr(text, "@q_mes@Thistle</col>"),
         "quest: the offer is the npc's trigger and the quest's variable, stages and title");
-    CHECK(!strstr(text, "fenwick_quest") && !strstr(text, "^fenwick_"), "quest: nothing of the quest is named for the npc");
+    CHECK(!strstr(text, "varp_torirs_fenwick_quest") && !strstr(text, "^fenwick_"), "quest: nothing of the quest is named for the npc");
     CHECK(!strstr(text, "{q}") && !strstr(text, "{Q}"), "quest: no quest mark is left in the text");
     (void)render_titled(EDITOR_SNIPPET_NPC, "Talk-to: offer a quest", "fenwick", NULL, plain);
     (void)render_titled(EDITOR_SNIPPET_NPC, "Talk-to: offer a quest", "fenwick", "", text);
-    CHECK(strcmp(text, plain) == 0 && strstr(plain, "%fenwick_quest = ^fenwick_started;"),
+    CHECK(strcmp(text, plain) == 0 && strstr(plain, "%varp_torirs_fenwick_quest = ^fenwick_started;"),
         "quest: with none named (NULL or \"\") the record's name stands in");
     CHECK(render_titled(EDITOR_SNIPPET_LOC, "Op: by quest stage, then move on", "fenwick_crate", "thistle", text)
-              && strstr(text, "[oploc1,fenwick_crate]\nif (%thistle_quest ! ^thistle_started) {\n")
-              && strstr(text, "%thistle_quest = ^thistle_complete;\n"),
+              && strstr(text, "[oploc1,fenwick_crate]\nif (%varp_torirs_thistle_quest ! ^thistle_started) {\n")
+              && strstr(text, "%varp_torirs_thistle_quest = ^thistle_complete;\n"),
         "quest: a loc's op moves the quest on, not a variable named for the loc");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "New quest variable (.varp)", "fenwick", "thistle", text)
-              && strstr(text, "\n[thistle_quest]\nscope=perm\n")
+              && strstr(text, "\n[varp_torirs_thistle_quest]\nscope=perm\n")
               && strstr(text, "quests/quest_thistle/configs/quest_thistle.varp"),
         "quest: the variable snippet declares the quest's variable, in the quest's folder");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Quest stage list (.constant)", "fenwick", "thistle", text)
@@ -282,7 +284,7 @@ test_quest_names(void)
         "quest: the stage list is the quest's");
 }
 
-/** The quest's variable has a name of its own once it has an id: the
+/** The quest's variable has a name of its own (varp_torirs_<name>): the
  *  snippets and a new quest's files write that name, and it is read off the
  *  quest's .varp file. */
 static void
@@ -292,30 +294,30 @@ test_quest_variable(void)
     char name[64];
     char small[8];
 
-    (void)Editor_SnippetRender(EDITOR_SNIPPET_NPC, 3, "fenwick", "thistle", "varp9517_thistle_quest", text, sizeof(text));
-    CHECK(strstr(text, "[opnpc1,fenwick]\nif (%varp9517_thistle_quest = ^thistle_not_started) {\n")
-              && strstr(text, "} else if (%varp9517_thistle_quest = ^thistle_started) {\n")
-              && !strstr(text, "%thistle_quest") && !strstr(text, "{v}"),
+    (void)Editor_SnippetRender(EDITOR_SNIPPET_NPC, 3, "fenwick", "thistle", "varp_torirs_thistle_main", text, sizeof(text));
+    CHECK(strstr(text, "[opnpc1,fenwick]\nif (%varp_torirs_thistle_main = ^thistle_not_started) {\n")
+              && strstr(text, "} else if (%varp_torirs_thistle_main = ^thistle_started) {\n")
+              && !strstr(text, "%varp_torirs_thistle_quest") && !strstr(text, "{v}"),
         "variable: a Talk-to by stage reads the variable under its own name, the stages under the quest's");
     (void)Editor_SnippetRender(EDITOR_SNIPPET_NPC, 3, "fenwick", "thistle", "", text, sizeof(text));
-    CHECK(strstr(text, "if (%thistle_quest = ^thistle_not_started) {\n") != NULL,
-        "variable: with none known it is <quest>_quest");
+    CHECK(strstr(text, "if (%varp_torirs_thistle_quest = ^thistle_not_started) {\n") != NULL,
+        "variable: with none known it is varp_torirs_<quest>_quest");
     (void)Editor_SnippetRender(EDITOR_SNIPPET_NPC, 3, "fenwick", NULL, NULL, text, sizeof(text));
-    CHECK(strstr(text, "if (%fenwick_quest = ^fenwick_not_started) {\n") != NULL,
-        "variable: with no quest either it is <record>_quest, as before");
+    CHECK(strstr(text, "if (%varp_torirs_fenwick_quest = ^fenwick_not_started) {\n") != NULL,
+        "variable: with no quest either it is varp_torirs_<record>_quest");
 
-    (void)Editor_QuestFileText("thistle", "varp9517_thistle_quest", EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
-    CHECK(strstr(text, "\n[varp9517_thistle_quest]\nscope=perm\n") && !strstr(text, "\n[thistle_quest]"),
+    (void)Editor_QuestFileText("thistle", "varp_torirs_thistle_main", EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
+    CHECK(strstr(text, "\n[varp_torirs_thistle_main]\nscope=perm\n") && !strstr(text, "\n[varp_torirs_thistle_quest]"),
         "variable: a new quest's variable is declared under the name it was allocated");
-    CHECK(Editor_QuestVarName(text, strlen(text), name, sizeof(name)) && strcmp(name, "varp9517_thistle_quest") == 0,
+    CHECK(Editor_QuestVarName(text, strlen(text), name, sizeof(name)) && strcmp(name, "varp_torirs_thistle_main") == 0,
         "variable: ...and read back off that file, past its comment lines (%s)", name);
-    (void)Editor_QuestFileText("thistle", "varp9517_thistle_quest", EDITOR_SNIPPET_FILE_SCRIPT, text, sizeof(text));
-    CHECK(strstr(text, "\n[debugproc,thistle]\n%varp9517_thistle_quest = ^thistle_not_started;\n")
-              && strstr(text, "\n//if (%varp9517_thistle_quest = ^thistle_not_started) {\n") && !strstr(text, "%thistle_quest"),
+    (void)Editor_QuestFileText("thistle", "varp_torirs_thistle_main", EDITOR_SNIPPET_FILE_SCRIPT, text, sizeof(text));
+    CHECK(strstr(text, "\n[debugproc,thistle]\n%varp_torirs_thistle_main = ^thistle_not_started;\n")
+              && strstr(text, "\n//if (%varp_torirs_thistle_main = ^thistle_not_started) {\n") && !strstr(text, "%varp_torirs_thistle_quest"),
         "variable: the new quest's script reads it under that name, the cheats keep the quest's");
     (void)Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
-    CHECK(Editor_QuestVarName(text, strlen(text), name, sizeof(name)) && strcmp(name, "thistle_quest") == 0,
-        "variable: an unnumbered one is read back too");
+    CHECK(Editor_QuestVarName(text, strlen(text), name, sizeof(name)) && strcmp(name, "varp_torirs_thistle_quest") == 0,
+        "variable: the default spelling is read back too");
 
     CHECK(Editor_QuestVarName("[a]\r\ntype=int\r\n", 15, name, sizeof(name)) && strcmp(name, "a") == 0,
         "variable: CRLF text");
@@ -345,7 +347,7 @@ test_quest_kit(void)
               && strstr(text, "damage(uid, hitsplat_damage, ~random_range(8, 14));\n"),
         "kit: the special is bound, marked, queued, and lands on whoever still stands there");
     CHECK(strstr(text, "\n[ai_queue3,thorn_beast]\nif (npc_findhero = true) {\n")
-              && strstr(text, "%thistle_quest = ^thistle_complete;\n") && strstr(text, "~npc_default_death;\n"),
+              && strstr(text, "%varp_torirs_thistle_quest = ^thistle_complete;\n") && strstr(text, "~npc_default_death;\n"),
         "kit: the death moves the quest on for the hero, then the default death");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Instance: enter a private copy, leave", "thistle", "thistle", text)
               && strstr(text, "~map_instance_from_square_block(0_50_50_0_0, 1, 1);\n")
@@ -364,7 +366,7 @@ test_quest_kit(void)
               && strstr(text, "quests/quest_thistle/configs/quest_thistle.npc"),
         "kit: the patrol route is an .npc overlay for the npc, in the quest's folder");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Quest journal proc", "thistle", "thistle", text)
-              && strstr(text, "\n[proc,thistle_journal]\n") && strstr(text, "if (%thistle_quest = ^thistle_not_started) {\n")
+              && strstr(text, "\n[proc,thistle_journal]\n") && strstr(text, "if (%varp_torirs_thistle_quest = ^thistle_not_started) {\n")
               && strstr(text, "~quest_journal(\"Thistle\", $text);\n") && strstr(text, "^journal_todo"),
         "kit: the journal page has a paragraph a stage and is shown by ~quest_journal");
 }
@@ -409,20 +411,20 @@ test_new_quest(void)
     CHECK(strlen(path) + 4 < 128, "new quest: the longest path is a document key (%u bytes)", (unsigned)strlen(path));
 
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
-    CHECK(length == strlen(text) && strstr(text, "\n[thistle_quest]\nscope=perm\nclientcode=default\ntransmit=no\nprotect=no\n"
+    CHECK(length == strlen(text) && strstr(text, "\n[varp_torirs_thistle_quest]\nscope=perm\nclientcode=default\ntransmit=no\nprotect=no\n"
                                                  "wholewrite=deny\nwholeread=deny\n"),
         "new quest: the variable is the block the lane's build takes, with no id");
     (void)render_titled(EDITOR_SNIPPET_ANY, "New quest variable (.varp)", "thistle", "thistle", snippet);
-    CHECK(strstr(snippet, strstr(text, "\n[thistle_quest]\n")) != NULL, "new quest: ...the very block the variable snippet writes");
+    CHECK(strstr(snippet, strstr(text, "\n[varp_torirs_thistle_quest]\n")) != NULL, "new quest: ...the very block the variable snippet writes");
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_CONSTANT, text, sizeof(text));
     CHECK(length == strlen(text) && strstr(text, "\n^thistle_not_started = 0\n^thistle_started = 1\n^thistle_complete = 2\n"),
         "new quest: the three stages, named as the snippets name them");
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_SCRIPT, text, sizeof(text));
-    CHECK(length == strlen(text) && strstr(text, "\n[debugproc,thistle]\n%thistle_quest = ^thistle_not_started;\n")
-              && strstr(text, "\n[debugproc,thistle_start]\n%thistle_quest = ^thistle_started;\n")
-              && strstr(text, "\n[debugproc,thistle_done]\n%thistle_quest = ^thistle_complete;\n"),
+    CHECK(length == strlen(text) && strstr(text, "\n[debugproc,thistle]\n%varp_torirs_thistle_quest = ^thistle_not_started;\n")
+              && strstr(text, "\n[debugproc,thistle_start]\n%varp_torirs_thistle_quest = ^thistle_started;\n")
+              && strstr(text, "\n[debugproc,thistle_done]\n%varp_torirs_thistle_quest = ^thistle_complete;\n"),
         "new quest: the script sets each stage with a cheat");
-    CHECK(strstr(text, "\n//[opnpc1,your_npc]\n//if (%thistle_quest = ^thistle_not_started) {\n")
+    CHECK(strstr(text, "\n//[opnpc1,your_npc]\n//if (%varp_torirs_thistle_quest = ^thistle_not_started) {\n")
               && !strstr(text, "\n[opnpc1,"),
         "new quest: the Talk-to by stage is there as a comment (it needs an npc's name to build)");
     for( const char* p = text; p < strstr(text, "\n[debugproc,thistle]\n") + 1; p++ )
@@ -471,8 +473,8 @@ test_words(void)
             found_space |= strstr(text, "if (inv_freespace(inv) < 1) {\n") && strstr(text, "inv_add(inv, ");
             found_loc_change |= k == EDITOR_SNIPPET_LOC && strstr(text, "[oploc1,fenwick_crate]\nloc_change(") != NULL;
             found_held |= k == EDITOR_SNIPPET_OBJ && strstr(text, "[opheld1,fenwick_crate]\nmes(\"") != NULL;
-            found_varp |= k == EDITOR_SNIPPET_ANY && strstr(text, "\n[fenwick_crate_quest]\nscope=perm\n")
-                          && strstr(text, "first RUN") && strstr(text, "[varp<N>_fenwick_crate_quest]");
+            found_varp |= k == EDITOR_SNIPPET_ANY && strstr(text, "\n[varp_torirs_fenwick_crate_quest]\nscope=perm\n")
+                          && strstr(text, "no id is written anywhere") && !strstr(text, "varp<N>");
             found_constant |= k == EDITOR_SNIPPET_ANY && strstr(text, "\n^fenwick_crate_not_started = 0\n") != NULL;
             found_proc |= k == EDITOR_SNIPPET_ANY && strstr(text, "\n[proc,fenwick_crate_ready]()(boolean)\n")
                           && strstr(text, "return(true);\n");

@@ -750,13 +750,18 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   not name. torirs's list is osrs243's plus `server/scripts/torirs/`
   (`make -C src torirsserver-scripts-torirs`, into
   `server/scripts/build_torirs`). Compiled, every script the two worlds
-  share is byte-identical; torirs has the 27 thistle scripts more.
+  share is byte-identical; torirs has the thistle and Halloween 2026
+  scripts more.
+- **Halloween 2026 is the torirs world's** (no lane since 2026-12-11):
+  its scripts, constants, varp sections, cast and spawn rows are in
+  `server/scripts/torirs/halloween2026/`. Its spawn rows sit under
+  `==== NPC event=halloween2026 ====` and stand only while the world event
+  is on (`TORIRSSERVER_EVENTS=halloween2026`, `::event`).
 - **A shared script calling into one world's content** does it through a
-  lane seam: `cooking.rs2` and biohazard's `chemist.rs2` call
+  seam: `cooking.rs2` and biohazard's `chemist.rs2` call
   `~hw26_sugar_on_range`, `~hw26_sugar_on_fire` and `~hw26_chemist`, which
-  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs when the
-  halloween2026 lane is off (osrs243, and torirs, which runs no lane today)
-  and the lane defines when it is on.
+  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs (osrs243). A
+  seam is weak, so torirs's own procs replace the stubs.
 - **Client keys in server sections: one list, only shrinking.** A server
   section states server keys only. Where it still states a key the client
   reads for a record the cache holds, the (type, key, record) must be in
@@ -893,7 +898,10 @@ follow, and the list above exists only until the content meets them:
 
 `torirs` holds the custom settings script, halloween 2026 and thistlewick,
 and what the old live lane carried, which the owner confirmed stays: the
-login-screen picture, sprites and song, the fps-cap scripts and enum_3504.
+fps-cap scripts and enum_3504. The login-screen picture, sprites and song
+stay on screen, but torirs no longer carries copies of them: its twelve
+files were byte-identical to cache.osrs243's own groups, so it names the
+shared files (pack/torirs/PROVENANCE.md).
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
 
@@ -2338,7 +2346,7 @@ re-reads the new directory.
    allocator, the hiscores quest-point name), and the cache-upgrade tool
    that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
-   *(Var names and lane maps: done. Name tables: not yet.)*
+   *(done.)*
    `tools/pack_names_migrate.py --content <tree> --cache <cache> --step all
    --write` is the migration, idempotent, so it is re-run over content added
    later; `tools/pack_names_compare_scripts.py` is its scripts gate. On the
@@ -2352,8 +2360,11 @@ re-reads the new directory.
    var names and nowhere else. 22 names sit on an id the cache holds whose
    gameval does not give that name (older revisions' names, three of them
    on ids Jagex has since renamed); they are classed as Jagex's unless
-   listed in `tools/pack_names_ours.txt`. Still to do: the name tables keep
-   their ids (`.alloc`, `.client`, `.server` and the allocator remain).
+   listed in `tools/pack_names_ours.txt`.
+   The name tables followed: `.alloc`, `.client`, `.server`,
+   `tools/ss_allocate.py` and `tools/alloc_rebase.py` are deleted, a
+   namespace's tables are `pack/<ns>.names` ("Name tables: one format, one id
+   rule"), and server-only ids are in the band from `0x01000000`.
    The packer's name tables now cost memory by count, not by highest id:
    `struct LC_Pack` keeps its names in 64-id pages behind a sorted
    directory and is reached only through accessors (`lc_pack_name`,
@@ -2406,6 +2417,20 @@ re-reads the new directory.
    ("Wide ids on the client", "What is built"). The audit's "not yet" rows
    remain, first the obj ids in the appearance block and the fixed-size and
    inbound packets.
+
+10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
+    packs back to `cache.osrs243` byte for byte (client master index
+    `3a72b58a`), with no base cache.
+11. **The live world is `torirs`.** *(done; two items open.)* Its own
+    trio, built from nothing (`4a25f026`). Open: the Halloween 2026 spawns
+    are still in a lane the pair does not compose, and some of its assets
+    are byte-identical to the cache's.
+12. **A second revision: OS1.** *(done.)* `pack/osrs1` packs back to
+    `cache.osrs1` (`ca24afcf`); a new account walks Tutorial Island to
+    Lumbridge in the real OS1 client. Open: the friends and ignore panels.
+13. **The server agrees with the cache.** *Started.* The rule and its
+    check are in; 755 lines of content still disagree
+    (`pack/osrs243/server_client_keys.txt`) and are being fixed.
 
 Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.
