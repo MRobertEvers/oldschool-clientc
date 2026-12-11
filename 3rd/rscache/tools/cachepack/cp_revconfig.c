@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #define RV_MAX_ROOTS 16
 
@@ -230,10 +231,10 @@ cp_rev_open(
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
     const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
     const struct RSCache_PackRevValue* client = rv_value(config, "sources", "client");
-    const struct RSCache_PackRevValue* edits = rv_value(config, "sources", "edits");
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
+    const struct RSCache_PackRevValue* statements = rv_value(config, "sources", "statements");
     const struct RSCache_PackRevValue* names_at = rv_value(config, "sources", "names");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
@@ -264,14 +265,14 @@ cp_rev_open(
     if( !rev_name || !rev_name[0] )
         return rv_fail(err, config->path, 0, "[sources] rev is not stated (or pass --rev)");
 
-    /* `client = pure`: the client output is the base revision's cache and
-     * nothing the tree authors (CP_Ctx.client_pure). `tree` (the default): the
-     * client records are the merged tree's, as a lane's are. */
-    if( client && strcmp(client->value, "pure") == 0 )
-        ctx->client_pure = 1;
-    else if( client && strcmp(client->value, "tree") != 0 )
+    /* The client half is what the group lines name, and nothing else: a
+     * type's client records are the records its client tables hold, each the
+     * body beside its table (cp_pack.c). There is no switch for it. */
+    if( client )
         return rv_fail(err, client->revconfig, client->line,
-                       "[sources] client = %s: `pure` or `tree`", client->value);
+                       "[sources] client: no such key (the client is what the group lines' "
+                       "tables name)");
+    ctx->client_pure = 1;
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
     /* This revision's statements (cp_exact.h, the sprite encodings, the long
@@ -285,6 +286,11 @@ cp_rev_open(
         else
             snprintf(ctx->statedir, sizeof(ctx->statedir), ".");
     }
+    /* `statements = <dir>`: a world over a revision's cache reads that
+     * revision's statements (its sprite encodings, long script vars), not
+     * its own folder's: pack/torirs names ../osrs243. */
+    if( statements && statements->value[0] )
+        rv_path(statements, statements->value, ctx->statedir, sizeof(ctx->statedir));
     /* `keys = <file>`: the revision's map keys, where it states them; else
      * `5_maps.xteas.json` beside its pack files, when there is one. */
     if( keys && keys->value[0] )
@@ -352,6 +358,31 @@ cp_rev_open(
     if( !(names_at && strcmp(names_at->value, "revision") == 0) &&
         !cp_names_load_ported_allocs(&ctx->names, ctx->srcdir, ctx->lanes, ctx->lane_count) )
         return rv_fail(err, ctx->srcdir, 0, "the lane ledgers did not load (see above)");
+    /* A world's own name tables (a `.names` table in a folder marked
+     * `.revision`, configs/torirs/): their pinned ids, for the records the
+     * world's own files state. */
+    for( int t = 0; t < config->type_count; t++ )
+    {
+        const struct RSCache_PackRevType* type = config->types[t];
+
+        for( int i = 0; i < type->table_count; i++ )
+        {
+            const char* path = type->tables[i].path;
+            const char* slash = strrchr(path, '/');
+            size_t length = strlen(path);
+            char marker[1100];
+            struct stat st;
+
+            if( !slash || length < 6 || strcmp(path + length - 6, ".names") != 0 )
+                continue;
+            snprintf(marker, sizeof(marker), "%.*s/.revision", (int)(slash - path), path);
+            if( stat(marker, &st) != 0 )
+                continue;
+            if( !cp_names_load_world_table(&ctx->names, type->name, path) )
+                return rv_fail(err, type->tables[i].pack, type->tables[i].pack_line,
+                               "%s: the world's name table does not load (see above)", path);
+        }
+    }
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;
@@ -390,61 +421,6 @@ cp_rev_open(
     }
     cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, g_rv.root_count);
 
-    /* `edits = <file>...`: the tree's own values for the cache's records, each
-     * file named (tools/pack_pure_split.py writes configs/treeedits.<type>).
-     * Only a named file merges as one, and a walked one the layout does not
-     * name is refused rather than taken for an authored overlay. */
-    {
-        static char named[CP_MERGE_EDITS_MAX][1024];
-        const char* paths[CP_MERGE_EDITS_MAX];
-        int count = 0;
-
-        if( edits )
-        {
-            count = rv_words(edits->value, &named[0][0], sizeof(named[0]), CP_MERGE_EDITS_MAX);
-            if( count < 0 )
-                return rv_fail(err, edits->revconfig, edits->line,
-                               "[sources] edits: at most %d files", CP_MERGE_EDITS_MAX);
-        }
-        for( int i = 0; i < count; i++ )
-        {
-            char rel[1024];
-            int found = 0;
-
-            snprintf(rel, sizeof(rel), "%s", named[i]);
-            rv_path(edits, rel, named[i], sizeof(named[i]));
-            for( int w = 0; w < ctx->walk.count && !found; w++ )
-            {
-                char a[1024], b[1024];
-
-                rv_normalize(ctx->walk.files[w].path, a, sizeof(a));
-                rv_normalize(named[i], b, sizeof(b));
-                if( strcmp(a, b) == 0 )
-                {
-                    snprintf(named[i], sizeof(named[i]), "%s", ctx->walk.files[w].path);
-                    found = 1;
-                }
-            }
-            if( !found )
-                return rv_fail(err, edits->revconfig, edits->line,
-                               "[sources] edits: %s is not a config file under [sources] "
-                               "configs", rel);
-            paths[i] = named[i];
-        }
-        cp_merge_edits_set(paths, count);
-        for( int w = 0; w < ctx->walk.count; w++ )
-        {
-            const char* base = strrchr(ctx->walk.files[w].path, '/');
-
-            base = base ? base + 1 : ctx->walk.files[w].path;
-            if( strncmp(base, CP_MERGE_TREEEDITS_PREFIX, strlen(CP_MERGE_TREEEDITS_PREFIX)) == 0 &&
-                !cp_merge_edits_named(ctx->walk.files[w].path) )
-                return rv_fail(err, edits ? edits->revconfig : config->path,
-                               edits ? edits->line : 0,
-                               "%s is not named by [sources] edits: name it, or remove it",
-                               ctx->walk.files[w].path);
-        }
-    }
     cp_constants_load(ctx);
     printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
     return 1;
@@ -478,7 +454,6 @@ cp_rev_close(struct CP_Ctx* ctx)
     RSCache_EntryKindsFree(ctx->entry_kinds);
     ctx->entry_kinds = NULL;
     cp_ctx_fields_free(ctx);
-    cp_merge_edits_set(NULL, -1);
     g_rv.open = 0;
 }
 
@@ -839,6 +814,31 @@ rv_config_type(
                        "%s is config group %d in this cachepack, not %u", type->name,
                        cp_type(t)->config_kind, group->id);
 
+    /* The type's client tables beyond the export's: each one's folder holds
+     * the bodies of the records it names (configs/torirs/<type>.names beside
+     * configs/torirs/*.<type>). */
+    ctx->client_root_count = 0;
+    for( int i = 0; i < type->table_count; i++ )
+    {
+        const struct RSCache_PackRevTable* table = &type->tables[i];
+        const char* slash = strrchr(table->path, '/');
+        char dir[1024];
+        int dup = 0;
+
+        if( !(table->outputs & (1u << b->output)) || !slash )
+            continue;
+        snprintf(dir, sizeof(dir), "%.*s", (int)(slash - table->path), table->path);
+        for( int r = 0; r < ctx->client_root_count && !dup; r++ )
+            dup = strcmp(ctx->client_roots[r], dir) == 0;
+        if( dup )
+            continue;
+        if( ctx->client_root_count >= (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
+            return rv_fail(&b->pending, group->pack, group->line,
+                           "%s: more than %d folders of client tables", type->name,
+                           (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
+        snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]), "%s",
+                 dir);
+    }
     cp_client_capture_begin();
     ok = cp_client_pack_type(ctx, (enum CP_TypeId)t, edit, b->table_id, &records, &failed);
     puts = cp_client_capture_end();
@@ -1100,7 +1100,7 @@ rv_group_at(
  *
  * A pure client (CP_Ctx.client_pure) packs every gameval group from the raw
  * group the tree states for it instead (`gamevals/<rev>/<name>.bin`, written by
- * tools/pack_pure_split.py from the revision's cache and named by the pure
+ * tools/pack_revision_statements.py from the revision's cache and named by the pure
  * layout's 24_gamevals.pack): which ids Jagex names, and how, is the cache's
  * statement, not something the tree's names can derive. No base is read.
  */

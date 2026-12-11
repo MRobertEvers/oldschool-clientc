@@ -374,7 +374,8 @@ ContentRegister_ForPackFile(
             return NULL;
     }
     /* `dbrow.names` -> `dbrow`: our names in that namespace (rscache_nameids.h),
-     * layered beside the member index. */
+     * layered beside the member index: the tree's pack/<ns>.names, or a
+     * world's own configs/<world>/<ns>.names. */
     else if( strcmp(dot, ".pack") != 0 && strcmp(dot, ".names") != 0 )
         return NULL;
     length = (size_t)(dot - filename);

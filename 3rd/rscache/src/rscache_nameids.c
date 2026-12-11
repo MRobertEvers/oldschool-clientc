@@ -374,6 +374,92 @@ RSCache_NameIdsLoad(
     return ok;
 }
 
+int
+RSCache_NameTableLoad(
+    const char* path,
+    const char* ns,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size)
+{
+    struct nameids_line* lines = NULL;
+    int line_count = 0;
+    int line_capacity = 0;
+    int ok = 1;
+    FILE* probe;
+
+    assert(path);
+    assert(ns);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    snprintf(out->ns, sizeof(out->ns), "%s", ns);
+    out->high_water = -1;
+
+    /* A world names its tables (a revconfig's group lines): a missing one is
+     * a broken layout, not an empty namespace. */
+    probe = fopen(path, "rb");
+    if( !probe )
+    {
+        if( err )
+            snprintf(err, (size_t)err_size, "%s: the name table does not exist", path);
+        return 0;
+    }
+    fclose(probe);
+
+    if( !nameids_read_table(path, -1, &lines, &line_count, &line_capacity, err, err_size) )
+        ok = 0;
+    for( int i = 0; ok && i < line_count; i++ )
+    {
+        if( lines[i].id < 0 )
+        {
+            if( err )
+                snprintf(err, (size_t)err_size,
+                         "%s:%d: `%s` is not pinned: a world's own table states the ids its "
+                         "client holds (`id=name`), and a server-only name of ours is the "
+                         "tree's (pack/%s.names)",
+                         path, lines[i].line, lines[i].name, ns);
+            ok = 0;
+            break;
+        }
+        for( int j = 0; j < i; j++ )
+        {
+            if( strcmp(lines[j].name, lines[i].name) == 0 || lines[j].id == lines[i].id )
+            {
+                if( err )
+                    snprintf(err, (size_t)err_size,
+                             "%s:%d: `%lld=%s` binds a name or id line %d already bound", path,
+                             lines[i].line, (long long)lines[i].id, lines[i].name, lines[j].line);
+                ok = 0;
+                break;
+            }
+        }
+    }
+    if( ok && line_count > 0 )
+    {
+        out->rows = calloc((size_t)line_count, sizeof(*out->rows));
+        assert(out->rows);
+        for( int i = 0; i < line_count; i++ )
+        {
+            out->rows[i].name = lines[i].name;
+            lines[i].name = NULL;
+            out->rows[i].id = (uint32_t)lines[i].id;
+            out->rows[i].pinned = 1;
+            out->rows[i].lane = -1;
+            out->rows[i].line = lines[i].line;
+            if( lines[i].id > out->high_water )
+                out->high_water = lines[i].id;
+        }
+        out->count = line_count;
+    }
+    out->server_base = RSCache_ServerOnlyIdBase(out->high_water);
+    for( int i = 0; i < line_count; i++ )
+        free(lines[i].name);
+    free(lines);
+    if( !ok )
+        RSCache_NameIdsFree(out);
+    return ok;
+}
+
 void
 RSCache_NameIdsFree(struct RSCache_NameIds* ids)
 {

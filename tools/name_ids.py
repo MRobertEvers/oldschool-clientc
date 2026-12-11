@@ -44,6 +44,27 @@ def _lines(path):
                 yield None, s, number
 
 
+def name_table(path):
+    """[(id, name, line)] of one world's own table (a `.names` in a folder a
+    `.revision` file marks, configs/torirs/<ns>.names), read by the same line
+    rule: pins only, each name and id once (rscache_nameids.h's
+    RSCache_NameTableLoad). Raises ValueError naming the file and line on a
+    missing table, a malformed or unpinned line, or a repeat."""
+    if not os.path.isfile(path):
+        raise ValueError(f"{path}: the name table does not exist")
+    rows, names, ids = [], {}, {}
+    for ident, name, number in _lines(path):
+        if ident is None:
+            raise ValueError(f"{path}:{number}: `{name}` is not pinned: a world's own table states "
+                             f"the ids its client holds (`id=name`)")
+        if name in names or ident in ids:
+            raise ValueError(f"{path}:{number}: `{ident}={name}` binds a name or id line "
+                             f"{names.get(name, ids.get(ident))} already bound")
+        names[name] = ids[ident] = number
+        rows.append((ident, name, number))
+    return rows
+
+
 def lanes(content):
     ported = os.path.join(content, "ported")
     if not os.path.isdir(ported):

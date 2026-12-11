@@ -60,8 +60,18 @@ merge_name_rows(
     struct LC_Pack* client,
     const struct RSCache_NameIds* ids,
     int lane,
-    const char* type)
+    const char* type,
+    const char* source)
 {
+    char where[1200];
+
+    /* Where the rows come from, for the messages: a world's own table, or the
+     * root's or a lane's pack/<type>.names. */
+    if( source )
+        snprintf(where, sizeof(where), "%s", source);
+    else
+        snprintf(where, sizeof(where), "%s's pack/%s.names", lane < 0 ? "the root" : ids->lanes[lane],
+                 type);
     for( int r = 0; r < ids->count; r++ )
     {
         const struct RSCache_NameId* row = &ids->rows[r];
@@ -75,17 +85,17 @@ merge_name_rows(
         if( at_id && strcmp(at_id, row->name) != 0 )
         {
             fprintf(stderr,
-                    "cachepack: %s %u is `%s` in an earlier name table and `%s` in %s's "
-                    "pack/%s.names -- ids must be disjoint\n",
-                    type, row->id, at_id, row->name, lane < 0 ? "the root" : ids->lanes[lane], type);
+                    "cachepack: %s %u is `%s` in an earlier name table and `%s` in %s "
+                    "-- ids must be disjoint\n",
+                    type, row->id, at_id, row->name, where);
             return 0;
         }
         if( at_name >= 0 && at_name != (int)row->id )
         {
             fprintf(stderr,
-                    "cachepack: `%s` is %s %d in an earlier name table and %s %u in %s's "
-                    "pack/%s.names -- one name cannot mean two ids\n",
-                    row->name, type, at_name, type, row->id, lane < 0 ? "the root" : ids->lanes[lane], type);
+                    "cachepack: `%s` is %s %d in an earlier name table and %s %u in %s "
+                    "-- one name cannot mean two ids\n",
+                    row->name, type, at_name, type, row->id, where);
             return 0;
         }
         if( !at_id && !lc_pack_set(target, (int)row->id, row->name) )
@@ -180,6 +190,43 @@ lane_compack_layer(
                               &names->alloc[type_id], compack, type);
 }
 
+/* A world's own name table (`configs/torirs/<type>.names`, pinned `id=name`
+ * lines): its records' ids, layered over the tree's like a lane's ledger. */
+int
+cp_names_load_world_table(
+    struct CP_Names* names,
+    const char* type,
+    const char* path)
+{
+    int type_id = cp_type_by_name(type);
+
+    assert(names);
+    assert(path);
+    if( type_id < 0 )
+    {
+        fprintf(stderr, "cachepack: %s: %s is not a config type cachepack encodes\n", path,
+                type);
+        return 0;
+    }
+    {
+        struct RSCache_NameIds ids;
+        char err[1600];
+        int ok;
+
+        /* The one table reader (rscache_nameids.h): a world's table states
+         * pins only, and they route to its client like the root's pins. */
+        if( !RSCache_NameTableLoad(path, type, &ids, err, (int)sizeof(err)) )
+        {
+            fprintf(stderr, "cachepack: %s\n", err);
+            return 0;
+        }
+        ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids, -1, type,
+                             path);
+        RSCache_NameIdsFree(&ids);
+        return ok;
+    }
+}
+
 int
 cp_names_load_ported_allocs(
     struct CP_Names* names,
@@ -262,8 +309,8 @@ cp_names_load_ported_allocs(
              * run, so they are ordinary names here, not overlays of another's. */
             for( int l = 0; l < included_lane_count; l++ )
                 included |= strcmp(included_lanes[l], lanes[lane]) == 0;
-            ok = merge_name_rows(&names->alloc[type_id], NULL, &ids, row_lane, type) &&
-                 (included || merge_name_rows(&names->lane[type_id], NULL, &ids, row_lane, type)) &&
+            ok = merge_name_rows(&names->alloc[type_id], NULL, &ids, row_lane, type, NULL) &&
+                 (included || merge_name_rows(&names->lane[type_id], NULL, &ids, row_lane, type, NULL)) &&
                  lane_compack_layer(names, root, lanes[lane], type_id, type, included_lanes,
                                     included_lane_count);
         }
@@ -458,7 +505,7 @@ cp_names_load(
                     fprintf(stderr, "cachepack: %s\n", err);
                     return 0;
                 }
-                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name) )
+                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name, NULL) )
                 {
                     RSCache_NameIdsFree(&ids);
                     return 0;

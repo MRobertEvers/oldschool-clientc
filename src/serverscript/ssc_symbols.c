@@ -1003,9 +1003,38 @@ load_names_table(
 
     snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".names")), file);
     lane[0] = '\0';
-    /* `<root>/pack` -> root; `<root>/ported/<lane>/pack` -> root and lane. */
+    /* A world's own table (configs/torirs/<ns>.names, in a folder `.revision`
+     * marks): pins only, read by the same line rule. */
+    if( ssc_revision_dir(dir) )
+    {
+        char path[1600];
+
+        snprintf(path, sizeof(path), "%s/%s", dir, file);
+        if( !RSCache_NameTableLoad(path, ns, &ids, err, (int)sizeof(err)) )
+        {
+            fprintf(stderr, "sscompile: %s\n", err);
+            return -1;
+        }
+        if( symbols->observe_input )
+            symbols->observe_input(symbols->observe_context, path, 0);
+        for( int r = 0; r < ids.count; r++ )
+        {
+            if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
+                loaded++;
+        }
+        RSCache_NameIdsFree(&ids);
+        return loaded;
+    }
+    /* `<root>/pack` -> root; `<root>/ported/<lane>/pack` -> root and lane.
+     * A table anywhere else is in no place a reader numbers it. */
     if( length < 5 || strcmp(dir + length - 5, "/pack") != 0 )
-        return 0;
+    {
+        fprintf(stderr,
+                "sscompile: %s/%s: a name table is the tree's pack/<ns>.names, a lane's, or a "
+                "world's own (in a .revision folder)\n",
+                dir, file);
+        return -1;
+    }
     snprintf(root, sizeof(root), "%.*s", (int)(length - 5), dir);
     ported = strstr(root, "/ported/");
     if( ported && !strchr(ported + 8, '/') )

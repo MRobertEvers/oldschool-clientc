@@ -94,6 +94,19 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size);
 
+/** One table at `path`, read by the same line rule: a world's own table (a
+ *  `.names` in a folder a `.revision` file marks, configs/torirs/<ns>.names),
+ *  which states only pinned lines, each name and id once. 0 on a missing
+ *  table, a malformed or unpinned line, or a repeat, with `err` naming the
+ *  file and line; 1 otherwise. Rows are `pinned`, `lane` -1. */
+int
+RSCache_NameTableLoad(
+    const char* path,
+    const char* ns,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size);
+
 /** NULL-tolerant. */
 void
 RSCache_NameIdsFree(struct RSCache_NameIds* ids);
