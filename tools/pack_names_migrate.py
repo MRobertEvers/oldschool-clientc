@@ -845,6 +845,8 @@ CODE_KEEPS_OLD = (
     "src/editor/editor_vars.c",
     "src/editor/editor_vars.h",
     "src/editor/test/editor_vars_test.c",
+    # Proves an id-carrying name (`varb346_golem_a`) is NOT read by the editor.
+    "src/editor/test/builder_test.c",
     "3rd/rscache/src/cs2/",
     "src/torirsserver/torirs_server_save.c",
     "src/torirsserver/torirs_server_save.h",
