@@ -972,6 +972,113 @@ overlay_same(
            memcmp(&a->present, &b->present, sizeof(a->present)) == 0;
 }
 
+/*
+ * EXEMPTION (F1): RS2's payload-free flags (overlay 8/10/12, underlay 4/5)
+ * and the width an RS2 overlay texture came in are now presence bits, so the
+ * RS2 encoder can write them back; the pre-change decoder consumed them and
+ * stored nothing. Those bits are cleared from the new record before it is
+ * compared; every other byte must still agree.
+ */
+static int g_flo_f1_exempt;
+
+static const struct RSCache_Dat2ConfigOverlay*
+overlay_without_f1(
+    const struct RSCache_Dat2ConfigOverlay* n,
+    struct RSCache_Dat2ConfigOverlay* scratch)
+{
+    static const int k_f1[] = {
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_8,
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_10,
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_12,
+        RSCACHE_OVERLAY_FIELD_RS2_TEXTURE_U16,
+    };
+    *scratch = *n;
+    for( size_t i = 0; i < sizeof(k_f1) / sizeof(k_f1[0]); i++ )
+    {
+        if( RSCache_PresenceHas(&scratch->present, k_f1[i]) )
+            g_flo_f1_exempt++;
+        RSCache_PresenceClear(&scratch->present, k_f1[i]);
+    }
+    return scratch;
+}
+
+static const struct RSCache_Dat2ConfigUnderlay*
+underlay_without_f1(
+    const struct RSCache_Dat2ConfigUnderlay* n,
+    struct RSCache_Dat2ConfigUnderlay* scratch)
+{
+    static const int k_f1[] = {
+        RSCACHE_UNDERLAY_FIELD_RS2_FLAG_4,
+        RSCACHE_UNDERLAY_FIELD_RS2_FLAG_5,
+    };
+    memcpy(scratch, n, sizeof(*scratch));
+    for( size_t i = 0; i < sizeof(k_f1) / sizeof(k_f1[0]); i++ )
+    {
+        if( RSCache_PresenceHas(&scratch->present, k_f1[i]) )
+            g_flo_f1_exempt++;
+        RSCache_PresenceClear(&scratch->present, k_f1[i]);
+    }
+    return scratch;
+}
+
+/*
+ * The RS2 encoders (new, no pre-change counterpart): a record decoded whole
+ * re-encodes to bytes that decode back to the same record, consuming them
+ * whole. (Byte identity with the input is checked on canonical records in
+ * test_misc_fixes.c; a random stream repeats and reorders opcodes.)
+ */
+static int g_flo_rs2_roundtrips;
+static int g_flo_rs2_mismatch;
+
+static void
+overlay_rs2_roundtrip(
+    const struct RSCache* profile,
+    const struct RSCache_Dat2ConfigOverlay* n)
+{
+    uint32_t bound = RSCache_Dat2ConfigOverlayEncodeBound(n);
+    uint8_t* out = malloc(bound);
+    assert(out);
+    uint32_t written = RSCache_Dat2ConfigOverlayEncodeProfile(profile, n, out, bound);
+    if( written > 0 )
+    {
+        struct RSCache_Dat2ConfigOverlay back;
+        memset(&back, 0, sizeof(back));
+        int consumed = RSCache_Dat2ConfigOverlayDecodeInplaceProfile(profile, &back, (char*)out, (int)written);
+        g_flo_rs2_roundtrips++;
+        if( consumed != (int)written || !overlay_same(n, &back) )
+            g_flo_rs2_mismatch++;
+        RSCache_Dat2ConfigOverlayFreeInplace(&back);
+    }
+    else if( !RSCache_PresenceHas(&n->present, RSCACHE_OVERLAY_FIELD_TEXTURE) || n->texture != 65535 )
+    {
+        /* Only a texture of 65535 (which reads back as none) is refused: a
+         * decoded scale is a multiple of 4 and every value fits its width. */
+        g_flo_rs2_mismatch++;
+    }
+    free(out);
+}
+
+static void
+underlay_rs2_roundtrip(
+    const struct RSCache* profile,
+    const struct RSCache_Dat2ConfigUnderlay* n)
+{
+    uint8_t out[64];
+    assert(RSCache_Dat2ConfigUnderlayEncodeBound(n) <= sizeof(out));
+    uint32_t written = RSCache_Dat2ConfigUnderlayEncodeProfile(profile, n, out, sizeof(out));
+    g_flo_rs2_roundtrips++;
+    if( written == 0 )
+    {
+        g_flo_rs2_mismatch++;
+        return;
+    }
+    struct RSCache_Dat2ConfigUnderlay back;
+    memset(&back, 0x5A, sizeof(back));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(profile, &back, (char*)out, (int)written);
+    if( memcmp(&back, n, sizeof(back)) != 0 )
+        g_flo_rs2_mismatch++;
+}
+
 static int g_flo_decodes;
 static int g_flo_mismatch;
 static int g_flo_encodes;
@@ -982,7 +1089,16 @@ overlay_encode_compare(const struct RSCache_Dat2ConfigOverlay* ov)
 {
     if( RSCache_PresenceHas(&ov->present, RSCACHE_OVERLAY_FIELD_TEXTURE) &&
         (ov->texture < 0 || ov->texture > 255) )
-        return; /* both encoders assert on it */
+    {
+        /* EXEMPTION (D3): the pre-change encoder asserts on a texture past u8;
+         * the new one refuses the record. */
+        uint8_t out[256];
+        assert(RSCache_Dat2ConfigOverlayEncodeBound(ov) <= sizeof(out));
+        g_flo_encodes++;
+        if( RSCache_Dat2ConfigOverlayEncode(ov, out, sizeof(out)) != 0 )
+            g_flo_encode_mismatch++;
+        return;
+    }
     uint32_t bound = RSCache_Dat2ConfigOverlayEncodeBound(ov);
     RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigOverlayEncodeBound(ov));
     uint8_t* a = malloc(bound);
@@ -1067,9 +1183,13 @@ flo_input(
         int co = Old_Dat2ConfigOverlayDecodeInplaceFlags(&o, (char*)data, size, flags);
         int cn = RSCache_Dat2ConfigOverlayDecodeInplaceProfile(&profile, &n, (char*)data, size);
         bool d1 = d1_truncated(profile.rev->misc.overlay, overlay_free_inplace, data, size);
+        bool rs2 = profile.rev->misc.overlay == &overlay_rs2_v1;
+        struct RSCache_Dat2ConfigOverlay n_f1;
         g_flo_decodes++;
-        if( !d1_same(d1, cn, co == cn && overlay_same(&o, &n)) )
+        if( !d1_same(d1, cn, co == cn && overlay_same(&o, overlay_without_f1(&n, &n_f1))) )
             g_flo_mismatch++;
+        else if( rs2 && cn > 0 && !d1 )
+            overlay_rs2_roundtrip(&profile, &n);
         Old_Dat2ConfigOverlayFreeInplace(&o);
         RSCache_Dat2ConfigOverlayFreeInplace(&n);
 
@@ -1081,8 +1201,11 @@ flo_input(
         RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&profile, &un, (char*)data, size);
         g_flo_decodes++;
         bool ud1 = d1_truncated(profile.rev->misc.underlay, no_free_inplace, data, size);
-        if( !d1_same(ud1, 0, memcmp(&uo, &un, sizeof(uo)) == 0) )
+        struct RSCache_Dat2ConfigUnderlay un_f1;
+        if( !d1_same(ud1, 0, memcmp(&uo, underlay_without_f1(&un, &un_f1), sizeof(uo)) == 0) )
             g_flo_mismatch++;
+        else if( profile.rev->misc.underlay == &underlay_rs2_v1 && !ud1 )
+            underlay_rs2_roundtrip(&profile, &un);
     }
 }
 
@@ -1092,6 +1215,7 @@ test_flo(void)
     RSCACHE_TEST_GROUP("flo: underlay / overlay decode / encode, old == new");
     struct Bytes b = { 0 };
     g_flo_decodes = g_flo_mismatch = g_flo_encodes = g_flo_encode_mismatch = 0;
+    g_flo_f1_exempt = g_flo_rs2_roundtrips = g_flo_rs2_mismatch = 0;
     for( int round = 0; round < 1500; round++ )
     {
         random_stream(&b, k_flo_ops, (int)(sizeof(k_flo_ops) / sizeof(k_flo_ops[0])), 8);
@@ -1101,8 +1225,15 @@ test_flo(void)
     flo_input((const uint8_t*)"", 0);
     free(b.data);
     printf("   %d decodes, %d encodes compared\n", g_flo_decodes, g_flo_encodes);
+    printf(
+        "   rs2: %d round trips (%d new RS2 flag / texture-width bits exempt: F1)\n",
+        g_flo_rs2_roundtrips,
+        g_flo_f1_exempt);
     RSCACHE_CHECK_EQ(g_flo_mismatch, 0);
     RSCACHE_CHECK_EQ(g_flo_encode_mismatch, 0);
+    RSCACHE_CHECK_EQ(g_flo_rs2_mismatch, 0);
+    RSCACHE_CHECK(g_flo_rs2_roundtrips > 0);
+    RSCACHE_CHECK(g_flo_f1_exempt > 0);
 }
 
 /* ---- 2d. spotanim -------------------------------------------------------------------- */

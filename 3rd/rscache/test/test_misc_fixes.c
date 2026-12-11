@@ -25,6 +25,11 @@
  *   S3  dat2 spotanim recolour / retexture lists past 16 pairs lost every pair
  *       after the 16th (fixed arrays): the lists are allocated to the count
  *       read, and every pair re-encodes.
+ *   F1  overlay_rs2_v1 and underlay_rs2_v1 had no encoder, and their
+ *       payload-free flags (overlay 8/10/12, underlay 4/5) were consumed and
+ *       not stored: both now write every code back in the width it came in,
+ *       through the ...EncodeProfile entry points. The OldSchool overlay
+ *       encoder asserted on a texture past u8 instead of refusing it.
  */
 #include "rscache_test.h"
 
@@ -39,6 +44,7 @@
 #include "datatypes/maps.h"
 #include "forms/misc/clientscript_forms.h"
 #include "forms/misc/component_jag_forms.h"
+#include "forms/misc/flo_forms.h"
 #include "forms/misc/spotanim_forms.h"
 #include "rscache.h"
 #include "rscache_alloc.h"
@@ -443,6 +449,125 @@ test_underlay_truncated(void)
     }
 }
 
+/* Decode `rec` with `p`'s overlay form and re-encode it: byte-identical. */
+static void
+overlay_rs2_identity(
+    const struct RSCache* p,
+    const uint8_t* rec,
+    int size)
+{
+    struct RSCache_Dat2ConfigOverlay o;
+    memset(&o, 0, sizeof(o));
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayDecodeInplaceProfile(p, &o, (char*)rec, size), size);
+    uint8_t out[256];
+    assert(RSCache_Dat2ConfigOverlayEncodeBound(&o) <= sizeof(out));
+    uint32_t written = RSCache_Dat2ConfigOverlayEncodeProfile(p, &o, out, sizeof(out));
+    RSCACHE_CHECK_EQ(written, (uint32_t)size);
+    RSCACHE_CHECK(written == (uint32_t)size && memcmp(out, rec, (size_t)size) == 0);
+    /* Every cut short of the terminator is refused whole. */
+    for( int len = 1; len < size; len++ )
+    {
+        struct RSCache_Dat2ConfigOverlay t;
+        memset(&t, 0, sizeof(t));
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayDecodeInplaceProfile(p, &t, (char*)rec, len), 0);
+        RSCache_Dat2ConfigOverlayFreeInplace(&t);
+    }
+    RSCache_Dat2ConfigOverlayFreeInplace(&o);
+}
+
+static void
+test_f1_flo_rs2_encoders(void)
+{
+    RSCACHE_TEST_GROUP("F1: RS2 overlays and underlays re-encode byte for byte");
+    struct RSCache rs643 = profile("rs643");
+    struct RSCache osrs = profile("osrs239");
+    RSCACHE_CHECK(rs643.rev->misc.overlay == &overlay_rs2_v1);
+    RSCACHE_CHECK(rs643.rev->misc.underlay == &underlay_rs2_v1);
+
+    /* Every RS2 overlay code, in the encoder's order; the texture under 3. */
+    static const uint8_t k_every[] = {
+        1,  0x11, 0x22, 0x33, /* colour */
+        3,  0x01, 0x23,       /* u16 texture */
+        5,                    /* show underlay */
+        7,  0x44, 0x55, 0x66, /* blend colour */
+        8,                    /* flag */
+        9,  0x02, 0x00,       /* scale 512 << 2 */
+        10,                   /* flag */
+        11, 0x7B,             /* opcode 11 */
+        12,                   /* flag */
+        13, 0x77, 0x88, 0x99, /* water colour */
+        14, 0x05,             /* water scale 5 << 2 */
+        15, 0x03, 0x21,       /* secondary texture */
+        16, 0x40,             /* water intensity */
+        0,
+    };
+    overlay_rs2_identity(&rs643, k_every, (int)sizeof(k_every));
+    /* The texture under 2 (u8) stays u8; under 3 a u8-sized value and none
+     * (65535) stay u16. */
+    static const uint8_t k_u8[] = { 2, 0x2A, 0 };
+    static const uint8_t k_u16_small[] = { 3, 0x00, 0x2A, 0 };
+    static const uint8_t k_u16_none[] = { 3, 0xFF, 0xFF, 15, 0xFF, 0xFF, 0 };
+    static const uint8_t k_flags[] = { 8, 10, 12, 0 };
+    overlay_rs2_identity(&rs643, k_u8, (int)sizeof(k_u8));
+    overlay_rs2_identity(&rs643, k_u16_small, (int)sizeof(k_u16_small));
+    overlay_rs2_identity(&rs643, k_u16_none, (int)sizeof(k_u16_none));
+    overlay_rs2_identity(&rs643, k_flags, (int)sizeof(k_flags));
+
+    /* What the RS2 layout cannot carry is refused, not written wrong. */
+    uint8_t out[256];
+    struct RSCache_Dat2ConfigOverlay o;
+    memset(&o, 0, sizeof(o));
+    o.texture = 65535; /* would read back as none */
+    RSCache_PresenceSet(&o.present, RSCACHE_OVERLAY_FIELD_TEXTURE);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncodeProfile(&rs643, &o, out, sizeof(out)), 0u);
+    o.texture = 300; /* past u8: written under 3 */
+    uint32_t n = RSCache_Dat2ConfigOverlayEncodeProfile(&rs643, &o, out, sizeof(out));
+    RSCACHE_CHECK_EQ(n, 4u);
+    RSCACHE_CHECK_EQ(out[0], 3);
+    memset(&o, 0, sizeof(o));
+    o.rs2_scale = 6; /* not a multiple of 4 */
+    RSCache_PresenceSet(&o.present, RSCACHE_OVERLAY_FIELD_RS2_SCALE);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncodeProfile(&rs643, &o, out, sizeof(out)), 0u);
+    memset(&o, 0, sizeof(o));
+    RSCache_PresenceSet(&o.present, RSCACHE_OVERLAY_FIELD_FLOTYPE); /* OldSchool-only */
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncodeProfile(&rs643, &o, out, sizeof(out)), 0u);
+
+    /* The OldSchool encoder: an RS2 flag is refused; a texture past u8 is
+     * refused rather than asserted on. */
+    memset(&o, 0, sizeof(o));
+    RSCache_PresenceSet(&o.present, RSCACHE_OVERLAY_FIELD_RS2_FLAG_10);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncode(&o, out, sizeof(out)), 0u);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncodeProfile(&osrs, &o, out, sizeof(out)), 0u);
+    memset(&o, 0, sizeof(o));
+    o.texture = 300;
+    RSCache_PresenceSet(&o.present, RSCACHE_OVERLAY_FIELD_TEXTURE);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayEncode(&o, out, sizeof(out)), 0u);
+
+    /* Underlay: every RS2 code, in order. */
+    static const uint8_t k_under[] = { 1, 0x11, 0x22, 0x33, 2, 0x01, 0x02, 3, 0x00, 0x80, 4, 5, 0 };
+    struct RSCache_Dat2ConfigUnderlay u;
+    memset(&u, 0, sizeof(u));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&rs643, &u, (char*)k_under, (int)sizeof(k_under));
+    RSCACHE_CHECK(RSCache_PresenceHas(&u.present, RSCACHE_UNDERLAY_FIELD_RS2_FLAG_4));
+    RSCACHE_CHECK(RSCache_PresenceHas(&u.present, RSCACHE_UNDERLAY_FIELD_RS2_FLAG_5));
+    n = RSCache_Dat2ConfigUnderlayEncodeProfile(&rs643, &u, out, sizeof(out));
+    RSCACHE_CHECK_EQ(n, (uint32_t)sizeof(k_under));
+    RSCACHE_CHECK(n == sizeof(k_under) && memcmp(out, k_under, sizeof(k_under)) == 0);
+    static const uint8_t k_under_none[] = { 2, 0xFF, 0xFF, 0 };
+    memset(&u, 0, sizeof(u));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&rs643, &u, (char*)k_under_none, (int)sizeof(k_under_none));
+    RSCACHE_CHECK_EQ(u.rs2_texture, -1);
+    n = RSCache_Dat2ConfigUnderlayEncodeProfile(&rs643, &u, out, sizeof(out));
+    RSCACHE_CHECK(n == sizeof(k_under_none) && memcmp(out, k_under_none, sizeof(k_under_none)) == 0);
+    u.rs2_scale = 10;
+    RSCache_PresenceSet(&u.present, RSCACHE_UNDERLAY_FIELD_RS2_SCALE);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigUnderlayEncodeProfile(&rs643, &u, out, sizeof(out)), 0u);
+    memset(&u, 0, sizeof(u));
+    u.rs2_texture = 65535;
+    RSCache_PresenceSet(&u.present, RSCACHE_UNDERLAY_FIELD_RS2_TEXTURE);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigUnderlayEncodeProfile(&rs643, &u, out, sizeof(out)), 0u);
+}
+
 /* A spotanim stating `recol` recolour and `retex` retexture pairs, the pair
  * values distinct per position. */
 static int
@@ -555,6 +680,7 @@ main(void)
     test_short_map_streams();
     test_underlay_truncated();
     test_s3_spotanim_long_lists();
+    test_f1_flo_rs2_encoders();
 
     if( rscache_test_failures )
     {
