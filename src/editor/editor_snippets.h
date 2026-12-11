@@ -162,18 +162,23 @@ Editor_QuestNameFrom(
     char* out,
     size_t out_size);
 
-/** "quests/quest_<name>": the quest's folder under server/scripts. */
+/** "quests/quest_<name>": the quest's folder under server/scripts; in the
+ *  world `world` (non-NULL, Editor_AllocWorld: "torirs") the world's own
+ *  server folder, "<world>/quests/quest_<name>". */
 void
 Editor_QuestFolder(
     const char* name,
+    const char* world,
     char* out,
     size_t out_size);
 
 /** The quest's file of kind `file` (script, varp, constant), under
- *  server/scripts. Asserted to fit. */
+ *  server/scripts, in the world `world` as Editor_QuestFolder. Asserted to
+ *  fit. */
 void
 Editor_QuestFilePath(
     const char* name,
+    const char* world,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size);

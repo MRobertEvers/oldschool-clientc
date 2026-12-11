@@ -1145,11 +1145,18 @@ Editor_AllocPlan(
     if( result->status != EDITOR_ALLOC_OK )
         return result->status;
 
-    /* The table line. */
-    Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
-    length = coined_line(state, &request->names_file, request->target, result->id, result->name, bytes, sizeof(bytes));
-    assert(length > 0);
-    written = Editor_AllocEmitAppend(key, &request->names_file, bytes, length, out + count, max - count);
+    /* The table line: the tree's own table, or the active world's. */
+    {
+        const struct Editor_AllocText* table = request->world ? &request->world_names_file : &request->names_file;
+
+        if( request->world )
+            snprintf(key, sizeof(key), "configs:%s/%s.names", request->world, state->ns);
+        else
+            Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
+        length = coined_line(state, table, request->target, result->id, result->name, bytes, sizeof(bytes));
+        assert(length > 0);
+        written = Editor_AllocEmitAppend(key, table, bytes, length, out + count, max - count);
+    }
     if( written < 0 )
         goto no_room;
     count += written;
@@ -1159,7 +1166,7 @@ Editor_AllocPlan(
     {
         if( count == max )
             goto no_room;
-        snprintf(key, sizeof(key), "%s:%s", state->ns, result->name);
+        Editor_AllocRecordKey(state->ns, result->name, request->world, key, sizeof(key));
         Editor_CmdInit(&out[count], EDITOR_DOC_CFG, key, EDITOR_CMD_CFG_BLOCK);
         out[count].has_after = 1;
         snprintf(out[count].u.cfg_block.name, sizeof(out[count].u.cfg_block.name), "%s", result->name);
@@ -1169,6 +1176,18 @@ Editor_AllocPlan(
     {
         int64_t check = -1;
 
+        if( request->world )
+        {
+            /* The state numbers the tree's tables: it learns the world's pin
+             * as a line of its own copy, so a second coin in this state
+             * neither reuses the id nor the name. */
+            struct Editor_AllocText current;
+
+            current.text = state->table_text[0];
+            current.length = state->table_length[0];
+            length = coined_line(state, &current, request->target, result->id, result->name, bytes, sizeof(bytes));
+            assert(length > 0);
+        }
         record(state, bytes, length);
         assert(Editor_AllocNsLookup(state, result->name, &check, NULL, 0));
         assert(check == result->id);
@@ -1351,6 +1370,8 @@ Editor_AllocCopyPlan(
     alloc.target = request->target;
     alloc.add_record = 1;
     alloc.names_file = request->names_file;
+    alloc.world = request->world;
+    alloc.world_names_file = request->world_names_file;
     status = Editor_AllocPlan(state, &alloc, out, max, result);
     if( status != EDITOR_ALLOC_OK )
     {
@@ -1358,7 +1379,7 @@ Editor_AllocCopyPlan(
         return status;
     }
     count = result->command_count;
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", request->ns, result->name);
+    Editor_AllocRecordKey(request->ns, result->name, request->world, doc_key, sizeof(doc_key));
     count += copy_block_lines(&source, header, doc_key, result->name, out + count, max - count);
     Editor_CfgBlockFree(&source);
     result->command_count = count;
@@ -1371,6 +1392,7 @@ int
 Editor_AllocCopyOverlayPath(
     const char* ns,
     const char* new_name,
+    const char* world,
     char* out,
     size_t out_size)
 {
@@ -1379,7 +1401,12 @@ Editor_AllocCopyOverlayPath(
     assert(ns);
     assert(new_name);
     assert(out);
-    written = snprintf(out, out_size, "edited/%s/configs/%s.%s", new_name, new_name, ns);
+    /* A world's own record keeps its server half in the world's server
+     * folder, server/scripts/<world>/ (as configs/torirs/thistle.npc's do). */
+    if( world )
+        written = snprintf(out, out_size, "%s/edited/%s/configs/%s.%s", world, new_name, new_name, ns);
+    else
+        written = snprintf(out, out_size, "edited/%s/configs/%s.%s", new_name, new_name, ns);
     return written > 0 && (size_t)written < out_size;
 }
 
@@ -1407,6 +1434,7 @@ Editor_AllocCopyOverlayPlan(
     const char* ns,
     const char* source_name,
     const char* new_name,
+    const char* world,
     const struct Editor_AllocOverlayLayer* layers,
     int count,
     struct Editor_Cmd* out,
@@ -1430,7 +1458,7 @@ Editor_AllocCopyOverlayPlan(
 
     if( count == 0 )
         return 0;
-    if( !Editor_AllocCopyOverlayPath(ns, new_name, overlay, sizeof(overlay))
+    if( !Editor_AllocCopyOverlayPath(ns, new_name, world, overlay, sizeof(overlay))
         || !Editor_CfgOverlayKey(doc_key, ns, new_name, overlay) )
         return -1;
     if( max < Editor_AllocCopyOverlayBound(layers, count) )
@@ -1498,4 +1526,154 @@ Editor_AllocCopyOverlayPlan(
     emitted += copy_block_lines(&merged, Editor_CfgBlockHeader(&merged), doc_key, new_name, out + emitted, max - emitted);
     Editor_CfgBlockFree(&merged);
     return emitted;
+}
+
+/* ---- the active world ---------------------------------------------------------- */
+
+static char g_pack_revconfig[256];
+
+void
+Editor_AllocSetPackRevconfig(const char* pack_revconfig)
+{
+    snprintf(g_pack_revconfig, sizeof(g_pack_revconfig), "%s", pack_revconfig ? pack_revconfig : "");
+}
+
+const char*
+Editor_AllocPackRevconfig(void)
+{
+    return g_pack_revconfig;
+}
+
+const char*
+Editor_AllocPackRevconfigLabel(void)
+{
+    static char label[128];
+    const char* base = strrchr(g_pack_revconfig, '/');
+    const char* end;
+
+    base = base ? base + 1 : g_pack_revconfig;
+    if( strncmp(base, "pack_revconfig_", 15) == 0 )
+        base += 15;
+    end = strstr(base, ".ini");
+    snprintf(label, sizeof(label), "%.*s", (int)(end ? (size_t)(end - base) : strlen(base)), base);
+    return label[0] ? label : "this revision";
+}
+
+static char g_active_world[64];
+
+void
+Editor_AllocSetActiveWorld(const char* content_dir)
+{
+    char label[64];
+
+    g_active_world[0] = '\0';
+    /* null-sentinel: no content tree (a TCP editor server's own) has no world here */
+    if( !content_dir || !content_dir[0] )
+        return;
+    if( Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label))
+        != EDITOR_ALLOC_WORLD_OWN )
+        g_active_world[0] = '\0';
+}
+
+const char*
+Editor_AllocActiveWorld(void)
+{
+    return g_active_world[0] ? g_active_world : NULL;
+}
+
+void
+Editor_AllocRecordKey(
+    const char* ns,
+    const char* name,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(ns);
+    assert(name);
+    assert(out);
+    if( world )
+        written = snprintf(out, out_size, "%s:%s@world:%s/%s.%s", ns, name, world, name, ns);
+    else
+        written = snprintf(out, out_size, "%s:%s", ns, name);
+    assert(written > 0 && (size_t)written < out_size);
+    (void)written;
+}
+
+enum Editor_AllocWorldKind
+Editor_AllocWorld(
+    const char* content_dir,
+    char* world,
+    size_t world_size,
+    char* label,
+    size_t label_size)
+{
+    char name[128];
+    char path[4400];
+    const char* base;
+    const char* end;
+    FILE* f;
+    char line[2048];
+    int in_sources = 0;
+    enum Editor_AllocWorldKind kind = EDITOR_ALLOC_WORLD_FROZEN;
+
+    assert(content_dir);
+    assert(world);
+    assert(label);
+    world[0] = '\0';
+    label[0] = '\0';
+    if( !g_pack_revconfig[0] )
+        return EDITOR_ALLOC_WORLD_TREE;
+    /* ".../pack_revconfig_<name>.ini" -> <name> */
+    base = strrchr(g_pack_revconfig, '/');
+    base = base ? base + 1 : g_pack_revconfig;
+    if( strncmp(base, "pack_revconfig_", 15) == 0 )
+        base += 15;
+    end = strstr(base, ".ini");
+    snprintf(name, sizeof(name), "%.*s", (int)(end ? (size_t)(end - base) : strlen(base)), base);
+    snprintf(label, label_size, "%s", name);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
+    f = fopen(path, "rb");
+    if( !f )
+        return EDITOR_ALLOC_WORLD_FROZEN; /* a pack revconfig the tree lacks makes nothing */
+    while( fgets(line, sizeof(line), f) )
+    {
+        char* s = line;
+        char* tok;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s == '[' )
+        {
+            in_sources = strncmp(s, "[sources]", 9) == 0;
+            continue;
+        }
+        if( !in_sources || strncmp(s, "configs", 7) != 0 )
+            continue;
+        s += 7;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s != '=' )
+            continue;
+        s++;
+        for( tok = strtok(s, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n") )
+        {
+            struct stat st;
+            char marker[4800];
+
+            if( strncmp(tok, "configs/", 8) != 0 || strchr(tok + 8, '/') )
+                continue;
+            snprintf(marker, sizeof(marker), "%s/%s/.revision", content_dir, tok);
+            if( stat(marker, &st) != 0 )
+                continue;
+            snprintf(world, world_size, "%s", tok + 8);
+            kind = EDITOR_ALLOC_WORLD_OWN;
+            break;
+        }
+        break;
+    }
+    fclose(f);
+    return kind;
 }

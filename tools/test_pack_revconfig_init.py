@@ -420,6 +420,21 @@ class Tree(unittest.TestCase):
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
 
+    def test_world_maps(self):
+        """A world's own copy of a map square (maps/torirs/m50_50.*, what the
+        editor saves on a world) is the cache group's file("torirs/m50_50")."""
+        put(self.root, "configs/torirs/.revision", "torirs\n")
+        put(self.root, "pack/5_maps.pack", "12850=m50_50\n12851=m50_51\n")
+        put(self.root, "maps/torirs/m50_50.jm2", "==== MAP ====\n")
+        put(self.root, "maps/torirs/m50_50.filepack", "0=m50_50.jm2\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 5: {12850: {0}, 12851: {0}}, 7: {0: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                      world_roots=["configs/torirs"])
+        maps = body(read(os.path.join(self.root, "pack/torirs"), "5_maps.pack"))
+        self.assertIn('12850 = m50_50 file("torirs/m50_50")', maps)
+        self.assertIn("12851 = m50_51", maps)
+
     def test_world_server_names(self):
         """A world's own server-only name (an unpinned line of its table) is
         the server's alone: a generated server table states it with the

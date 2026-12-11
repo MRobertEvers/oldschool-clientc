@@ -195,6 +195,7 @@ Editor_DocKeyValid(
     const char* key);
 
 /** 1 for a square storage: "" or "maps" (the content tree's maps/),
+ *  "maps/<world>" (a world's own squares, maps/torirs),
  *  "ported/<lane>/maps", or EDITOR_DOC_SCRATCH_STORAGE. */
 int
 Editor_DocStorageValid(const char* storage);
@@ -337,6 +338,20 @@ Editor_DocSquareSetStorage(
     struct Editor_Doc* doc,
     const struct Editor_Square* square,
     const char* storage);
+
+/**
+ * The key of the open CFG document that holds record `type`:`name`'s own
+ * block: "<type>:<name>" (configs/all.<type>) when that document is open and
+ * not empty, else an open "<type>:<name>@world:<world>/<file>" (a world's
+ * own record, editor_alloc.h). 0 when neither is open.
+ */
+int
+Editor_DocRecordKey(
+    const struct Editor_Doc* doc,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size);
 
 /**
  * The open document (kind, key). Returns 1 and fills `out`, or 0 when it is

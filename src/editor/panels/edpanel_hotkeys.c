@@ -98,6 +98,7 @@ hk_run_file(
         else
         {
             Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
+            edp_note_frozen_unsaved(ui);
             /* A scratch square is not saved but placed: the Square map asks
              * where (docs/MAPED_STATUS.md "Scratch squares"). */
             if( Editor_NewSquare_UnplacedScratch(ui, key) )

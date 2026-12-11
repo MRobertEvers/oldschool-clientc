@@ -905,6 +905,24 @@ shared files (pack/torirs/PROVENANCE.md).
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
 
+#### What the map editor makes, per manifest
+
+The editor makes content for the pack revconfig its client revconfig's
+`[pack] revconfig` names (`Editor_AllocWorld`). Two manifests:
+
+| | `manifests/manifest_torirs_mapeditor.ini` (world `torirs`) | `manifests/manifest_osrs243_mapeditor.ini` (labelled revision) |
+|---|---|---|
+| Copy to new (loc, npc, obj) | `configs/torirs/<name>.<type>`, pinned in `configs/torirs/<type>.names`; server fields in `server/scripts/torirs/edited/<name>/` | refused: "osrs243 matches its cache and takes no new records; make it in the torirs world" |
+| New quest | `server/scripts/torirs/quests/quest_<name>/`; its varp an unpinned line of `configs/torirs/varp.names` | `server/scripts/quests/quest_<name>/`; an unpinned line of `pack/varp.names` |
+| Edit a map square | the first save moves it: `maps/torirs/m<x>_<z>.{jm2,jl2,filepack}` and its member files, the `.jl2` naming the world's locs; the group's line in `pack/torirs/5_maps.pack` gains `file("torirs/m<x>_<z>")` (as the generator writes it, `WORLD_KIND_DIRS`). The tree's `maps/` is never written | refused at save (the Console says so); the file is untouched |
+| Edit a record's client section (`configs/all.<type>`), an interface | written to the tree's file, as before (open: a world should state its own copy, `except()`ed from the revision's line) | refused at save |
+| Place a spawn | `server/scripts/torirs/areas/edited/configs/m<x>_<z>.spawn` | `server/scripts/areas/edited/configs/` |
+
+Server-only content is never refused on a labelled revision. On a world, a
+tree square already edited in the shared `server/scripts/areas/edited/`
+keeps that file: the server reads it and the world's own, and the editor
+shows only the world's.
+
 ### The pure client: how the tree says it (interim)
 
 *This is the first form of the split and it is an overlay: it is being

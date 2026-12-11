@@ -37,6 +37,7 @@
 #define _GNU_SOURCE
 #endif
 
+#include "editor/editor_alloc.h"
 #include "torirs_maped.h"
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
@@ -247,6 +248,10 @@ main(
             view_manifest = argv[++i];
         else if( strcmp(argv[i], "--live-dir") == 0 && i + 1 < argc )
             live_dir = argv[++i];
+        else if( strcmp(argv[i], "--pack-revconfig") == 0 && i + 1 < argc )
+            /* The world new records are made in (editor_alloc.h): a labelled
+             * revision's (pack_revconfig_osrs243.ini) client takes none. */
+            Editor_AllocSetPackRevconfig(argv[++i]);
         else if( strcmp(argv[i], "--lane") == 0 && i + 1 < argc )
             lane_name = argv[++i];
         else if( argv[i][0] >= '0' && argv[i][0] <= '9' )
@@ -256,12 +261,15 @@ main(
             fprintf(
                 stderr,
                 "usage: torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>] "
-                "[--view-binary <torirs> --view-manifest <editor.ini>] [--live-dir <dir>]\n");
+                "[--view-binary <torirs> --view-manifest <editor.ini>] [--live-dir <dir>] "
+                "[--lane <name>] [--pack-revconfig <pack_revconfig_<world>.ini>]\n");
             return 1;
         }
     }
     if( repo_root[0] == '\0' )
         repo_root = NULL;
+    /* The world --pack-revconfig names, read from the tree (a lane mirrors it). */
+    Editor_AllocSetActiveWorld(content_dir);
 
 #ifdef SIGPIPE
     signal(SIGPIPE, SIG_IGN); /* Windows has no SIGPIPE: a send to a gone peer fails */

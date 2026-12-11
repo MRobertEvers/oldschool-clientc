@@ -87,6 +87,12 @@ edp_apply(
     int count,
     const char* what);
 
+/** After a Save all: on a labelled revision (Editor_AllocWorld FROZEN), say
+ *  in the Console how many client documents (squares, interfaces, records'
+ *  client sections) the server refused, and where such content is made. */
+void
+edp_note_frozen_unsaved(struct EditorUi* ui);
+
 /** Open document (kind, key) in the mirror unless it already is. 0 when the
  *  session cannot (no editor, or the authority refused). */
 int
