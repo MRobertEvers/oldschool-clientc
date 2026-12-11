@@ -34,6 +34,8 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <string.h>
 
@@ -174,6 +176,58 @@ drain(
         mirror, mirror_on_cmd, mirror_on_saved, mirror_on_state, NULL
     };
     return Editor_HostMapEdDrainFacts(host, &sink);
+}
+
+/* A state handler that asks the catalog: what 121a0ac0's Shell editor did. */
+static void
+asking_on_state(
+    void* user_data,
+    uint32_t key,
+    const int32_t* values,
+    int count)
+{
+    struct EditorHost* host = user_data;
+    struct EditorHost_CatalogRecord record;
+
+    (void)key;
+    (void)values;
+    (void)count;
+    memset(&record, 0, sizeof(record));
+    (void)Editor_HostMapEdCatalogRecord(host, TORIRSMAPED_CATALOG_VARP, 29, "", &record);
+    Editor_HostCatalogRecordFree(&record);
+}
+
+/* 1 when, in a child, a catalog request from inside `viewer`'s drain of a
+ * state fact `controller` published aborts (SIGABRT). */
+static int
+aborts_asking_in_drain(
+    struct EditorHost* viewer,
+    struct EditorHost* controller)
+{
+    pid_t pid;
+    int status = 0;
+
+    fflush(stdout);
+    fflush(stderr);
+    pid = fork();
+    assert(pid >= 0);
+    if( pid == 0 )
+    {
+        struct EditorHostMapEdFacts sink = { viewer, NULL, NULL, asking_on_state, NULL };
+        int32_t values[1] = { 0 };
+
+        if( !freopen("/dev/null", "w", stderr) )
+            _exit(3);
+        (void)Editor_HostMapEdStateSet(controller, TORIRSMAPED_STATE_VAR_PREVIEW, values, 1);
+        for( int i = 0; i < 200; i++ )
+        {
+            (void)Editor_HostMapEdDrainFacts(viewer, &sink);
+            usleep(5000);
+        }
+        _exit(0);
+    }
+    waitpid(pid, &status, 0);
+    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
 }
 
 static int
@@ -1799,6 +1853,81 @@ main(
             "a second server starts (read-only is a state, not a failure)");
         check(!Editor_HostMapEdWritable(&d), "it found the tree locked");
         Editor_HostClose(&d);
+    }
+
+    /* ---- var names through the catalog, and the drain's contract ---------- */
+
+    /*
+     * The Scenes panel and the Shell editor name their vars through these
+     * exact queries: by name (-1, "varp_cookquest") and by id (29, ""), for
+     * varps and varbits. A reply out of step with its request (2026-12-11:
+     * "maped answered frame 23 where 162 was expected") came from asking one
+     * from INSIDE the fact drain, which reads the reply off the buffer the
+     * drain is walking; that is a contract violation and aborts.
+     */
+    {
+        struct EditorHost_CatalogRecord record;
+        struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
+        FILE* f;
+
+        snprintf(path, sizeof(path), "%s/configs/all.varp.compack", scratch);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("29=varp_cookquest\n", f);
+        fclose(f);
+        snprintf(path, sizeof(path), "%s/configs/all.varbit.compack", scratch);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("1200=varbit_golem_a\n", f);
+        fclose(f);
+        assert(server);
+        assert(server->catalog);
+        (void)ToriRSMapEdCatalog_Refresh(server->catalog, 1, NULL);
+
+        memset(&record, 0, sizeof(record));
+        check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARP, -1, "varp_cookquest",
+                  &record) == EDITOR_HOST_OK
+                  && record.id == 29 && record.name && strcmp(record.name, "varp_cookquest") == 0,
+            "a varp by name: its id");
+        Editor_HostCatalogRecordFree(&record);
+        memset(&record, 0, sizeof(record));
+        check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARP, 29, "", &record)
+                      == EDITOR_HOST_OK
+                  && record.name && strcmp(record.name, "varp_cookquest") == 0,
+            "a varp by id, name \"\": its name");
+        Editor_HostCatalogRecordFree(&record);
+        memset(&record, 0, sizeof(record));
+        check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARBIT, 1200, "", &record)
+                      == EDITOR_HOST_OK
+                  && record.name && strcmp(record.name, "varbit_golem_a") == 0,
+            "a varbit by id: its name");
+        Editor_HostCatalogRecordFree(&record);
+        memset(&record, 0, sizeof(record));
+        {
+            enum EditorHost_Status st = Editor_HostMapEdCatalogRecord(
+                &a, TORIRSMAPED_CATALOG_VARP, -1, "varp_no_such", &record);
+            /* What var_catalog_id reads: a record of that name WITH an id. */
+            check(!(st == EDITOR_HOST_OK && record.name && strcmp(record.name, "varp_no_such") == 0
+                    && record.id >= 0),
+                "an unknown varp has no id");
+        }
+        Editor_HostCatalogRecordFree(&record);
+        /* Still in step: the next request gets its own answer. */
+        memset(&record, 0, sizeof(record));
+        check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARBIT, -1, "varbit_golem_a",
+                  &record) == EDITOR_HOST_OK
+                  && record.id == 1200,
+            "and the link stays in step after a miss");
+        Editor_HostCatalogRecordFree(&record);
+
+        /* A state fact published by the controller reaches the viewer's
+         * drain; a handler that asks the catalog there aborts. */
+        check(aborts_asking_in_drain(&a, &a2), "a request from inside the fact drain aborts");
+        drain(&a, &ma);
+        check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARP, 29, "", &record)
+                  == EDITOR_HOST_OK,
+            "the parent's link is untouched by the child's abort");
+        Editor_HostCatalogRecordFree(&record);
     }
 
     /* ---- teardown ----------------------------------------------------------- */

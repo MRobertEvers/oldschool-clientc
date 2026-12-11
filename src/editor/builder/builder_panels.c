@@ -3761,34 +3761,6 @@ var_catalog_name(
     return found;
 }
 
-static int
-var_none_id(
-    void* user,
-    int kind,
-    const char* name)
-{
-    (void)user;
-    (void)kind;
-    (void)name;
-    return -1;
-}
-
-static int
-var_none_name(
-    void* user,
-    int kind,
-    int id,
-    char* out,
-    size_t out_size)
-{
-    (void)user;
-    (void)kind;
-    (void)id;
-    (void)out;
-    (void)out_size;
-    return 0;
-}
-
 void
 Builder_EditorVarNames(
     struct EditorUi* ui,
@@ -3803,10 +3775,7 @@ Builder_EditorVarNames(
         out->name = var_catalog_name;
     }
     else
-    {
-        out->id = var_none_id;
-        out->name = var_none_name;
-    }
+        Builder_VarNamesNone(out);
 }
 
 static int
