@@ -12,7 +12,7 @@ packet_message_private_echo_v1_out(RsprotExec *x, MsgMessagePrivateEcho *m)
 const RsprotVersionRange rsprot_message_private_echo_out[] = {
     /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
     { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_message_private_echo_v1_out },
-    { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_private_echo_v1_out },
+    { RSPROT_OSRS_ID(223), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_message_private_echo_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_message_private_echo_v1_out },
 };
 

@@ -16,7 +16,7 @@ packet_opplayert_v1_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_COM_1234(x, m->combined_id);
     RSPROT_U1(x, m->control_key);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_U2_21(x, m->index);
 }
@@ -29,14 +29,14 @@ packet_opplayert_v2_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12(x, m->index);
     RSPROT_COM_2143(x, m->combined_id);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
 }
 
 /* v3 -- revs osrs223. */
 void
 packet_opplayert_v3_in(RsprotExec *x, MsgOpPlayerT *m)
 {
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
     RSPROT_U2_12(x, m->index);
     RSPROT_COM_2143(x, m->combined_id);
@@ -49,7 +49,7 @@ packet_opplayert_v4_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_U2_12(x, m->selected_sub);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_COM_1234(x, m->combined_id);
     RSPROT_U1(x, m->control_key);
 }
@@ -61,7 +61,7 @@ packet_opplayert_v5_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_COM_4321(x, m->combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U2_12_ADD128(x, m->index);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1_ADD128(x, m->control_key);
 }
 
@@ -72,7 +72,7 @@ packet_opplayert_v6_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_COM_4321(x, m->combined_id);
     RSPROT_U2_12_ADD128(x, m->index);
     RSPROT_U2_12(x, m->selected_sub);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U1(x, m->control_key);
 }
 
@@ -82,7 +82,7 @@ packet_opplayert_v7_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1(x, m->control_key);
     RSPROT_U2_12(x, m->index);
 }
@@ -95,7 +95,7 @@ packet_opplayert_v8_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_12(x, m->index);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
 }
 
 /* v9 -- revs osrs229. */
@@ -104,7 +104,7 @@ packet_opplayert_v9_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_U1(x, m->control_key);
 }
@@ -115,7 +115,7 @@ packet_opplayert_v10_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->index);
     RSPROT_U1_NEG(x, m->control_key);
 }
@@ -127,7 +127,7 @@ packet_opplayert_v11_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U2_21_ADD128(x, m->index);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U1_ADD128(x, m->control_key);
 }
 
@@ -139,7 +139,7 @@ packet_opplayert_v12_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U1_SUB128(x, m->control_key);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
 }
 
 /* v13 -- revs osrs233. */
@@ -148,7 +148,7 @@ packet_opplayert_v13_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U1_SUB128(x, m->control_key);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_COM_4321(x, m->selected_combined_id);
 }
@@ -158,7 +158,7 @@ void
 packet_opplayert_v14_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U1_SUB128(x, m->control_key);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_12(x, m->selected_sub);
@@ -171,7 +171,7 @@ packet_opplayert_v15_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U2_12(x, m->index);
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1(x, m->control_key);
 }
 
@@ -181,7 +181,7 @@ packet_opplayert_v16_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U1(x, m->control_key);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_12(x, m->index);
 }
@@ -190,7 +190,7 @@ packet_opplayert_v16_in(RsprotExec *x, MsgOpPlayerT *m)
 void
 packet_opplayert_v17_in(RsprotExec *x, MsgOpPlayerT *m)
 {
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_COM_3412(x, m->selected_combined_id);
@@ -205,7 +205,7 @@ packet_opplayert_v18_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U1_SUB128(x, m->control_key);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
 }
 
 /* v19 -- revs osrs239. */
@@ -214,7 +214,7 @@ packet_opplayert_v19_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U1_ADD128(x, m->control_key);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_12(x, m->index);
 }
@@ -226,7 +226,7 @@ packet_opplayert_v20_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->index);
 }
 
@@ -237,7 +237,7 @@ packet_opplayert_v21_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U1_ADD128(x, m->control_key);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->index);
 }
 
@@ -247,7 +247,7 @@ packet_opplayert_v22_in(RsprotExec *x, MsgOpPlayerT *m)
 {
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_COM_2143(x, m->selected_combined_id);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_U2_12_ADD128(x, m->index);
 }
@@ -267,7 +267,7 @@ packet_opplayert_v24_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->index);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1_SUB128(x, m->control_key);
 }
 
@@ -275,7 +275,7 @@ packet_opplayert_v24_in(RsprotExec *x, MsgOpPlayerT *m)
 void
 packet_opplayert_v25_in(RsprotExec *x, MsgOpPlayerT *m)
 {
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->index);
     RSPROT_U1_SUB128(x, m->control_key);
@@ -290,7 +290,7 @@ packet_opplayert_v26_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12(x, m->index);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
 }
 
 /* v27 -- revs osrs1. */
@@ -302,8 +302,19 @@ packet_opplayert_v27_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_21(x, m->index);
 }
 
+/* v28 -- revs osrs243.4-243.7. */
+void
+packet_opplayert_v28_in(RsprotExec *x, MsgOpPlayerT *m)
+{
+    RSPROT_U2_12(x, m->selected_sub);
+    RSPROT_COM_1234(x, m->selected_combined_id);
+    RSPROT_U2_21(x, m->index);
+    RSPROT_U4_1234(x, m->selected_obj);
+    RSPROT_U1_SUB128(x, m->control_key);
+}
+
 /*
- * 30 row(s) for 27 layout(s). A revision not listed has no OPPLAYERT and
+ * 34 row(s) for 28 layout(s). A revision not listed has no OPPLAYERT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opplayert_in[] = {
@@ -331,6 +342,10 @@ const RsprotVersionRange rsprot_opplayert_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opplayert_v21_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opplayert_v22_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opplayert_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_opplayert_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_opplayert_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_opplayert_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_opplayert_v28_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opplayert_v23_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opplayert_v23_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opplayert_v23_in },

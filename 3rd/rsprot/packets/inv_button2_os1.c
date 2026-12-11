@@ -14,7 +14,7 @@
 void
 packet_inv_button2_os1_v1_in(RsprotExec *x, MsgInvButton *m)
 {
-    RSPROT_U2_21(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->obj);
     RSPROT_COM_3412(x, m->combined_id);
     RSPROT_U2_21(x, m->sub);
 }

@@ -43,6 +43,9 @@
 #define RSCACHE_NPC_SLOTS_OSRS241 { .npc = &npc_osrs_v9, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS242 { .npc = &npc_osrs_v9, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS243 { .npc = &npc_osrs_v9, .npc_jag = NULL }
+/* `[ids] wide` names this type (docs/PACK_REVCONFIG.md, "Wide ids on the
+ * client"); src/revisions/tables/osrs243_wide.c. */
+#define RSCACHE_NPC_SLOTS_OSRS243_WIDE { .npc = &npc_osrs_wide_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS530 { .npc = &npc_rs2_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS558 { .npc = &npc_rs2_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_RS634 { .npc = &npc_rs2_v1, .npc_jag = NULL }

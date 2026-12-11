@@ -608,10 +608,21 @@
         }));
       },
 
+      /*
+       * The served master index (255/255) from the JS5 producer, asked once
+       * per session and never stored: what the login's CRC gather lists the
+       * tables by (platform_web_io.js archiveCrcsGather). Null on a lane
+       * with no JS5 producer.
+       */
+      async masterIndex() {
+        const producer = js5();
+        return producer ? await producer.masterIndex() : null;
+      },
+
       /* Archive 255 of a table is its reference table -- the same container
        * shape as any group, addressed the way the cache addresses it. dat2
        * only: dat1 has no reference tables, it has a versionlist. */
-      async readReferenceTable(table) {
+      async readReferenceTable(table, opts) {
         /* Opening a table's index is the moment to learn which of its
          * groups are stored: it happens before any fill writes, so the scan
          * never queues behind a commit, and every later read of the table
@@ -629,11 +640,39 @@
         const t0 = performance.now();
         await awaitReprime(255, table, CACHE_DAT2);
         const key = cacheKey();
-        const held = await idb.groupGet(key, 255, table, CACHE_DAT2);
+        let held = await idb.groupGet(key, 255, table, CACHE_DAT2);
         const t1 = performance.now();
         let bytes = held;
         let tNet = t1;
-        if (!held) {
+        let from = held ? 'idb' : null;
+        /*
+         * A stored table is held to the served master before it is used. The
+         * store is keyed by the manifest's cache `dir`, which a deploy does
+         * not change, so a returning browser can hold the table of a cache
+         * the server no longer serves; read as it stands it would describe
+         * groups that are not there (and the login's CRC would not be the
+         * served one: "game updated"). A table that is not the served one
+         * re-primes its index exactly as a live reload does
+         * (invalidateArchive): the served table is fetched and stored, every
+         * stored group of the index is held to it by CRC and the ones that
+         * moved are fetched again, the rest kept. Reads of the index wait
+         * for that (awaitReprime). `opts.decodeReference` is the executor's
+         * rscache decode of a table, which that group check needs.
+         */
+        const producer = held ? js5() : null;
+        if (producer && typeof producer.referenceServed === 'function' &&
+            !(await producer.referenceServed(table, held))) {
+          const run = this.invalidateArchive(table, -1, {
+            decodeReference: opts && opts.decodeReference ? opts.decodeReference : null,
+            log: opts && opts.log ? opts.log : null,
+          });
+          const done = run ? await run : null;
+          held = null;
+          bytes = done ? done.reference : null;
+          from = 'reprimed';
+          tNet = performance.now();
+        }
+        if (!held && from !== 'reprimed') {
           const producer = js5();
           bytes = producer ? await producer.group(255, table) : null;
           tNet = performance.now();
@@ -645,7 +684,7 @@
         const t2 = performance.now();
         if (typeof globalThis.__torirs_tel === 'function') {
           globalThis.__torirs_tel('ref_table_read', JSON.stringify({
-            table, from: held ? 'idb' : (bytes ? 'net' : 'none'), bytes: bytes ? bytes.length : 0,
+            table, from: from || (bytes ? 'net' : 'none'), bytes: bytes ? bytes.length : 0,
             idb_get_ms: Math.round(t1 - t0), net_ms: Math.round(tNet - t1),
             idb_put_ms: Math.round(t2 - tNet), ms: Math.round(t2 - t0),
           }));

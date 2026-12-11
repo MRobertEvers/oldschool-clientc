@@ -78,6 +78,7 @@ peer_begin(
     peer->local_index = -1;
     ToriRS_Network_Init(&peer->net, GameProtoRev_OSRS239(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
+    ToriRS_Network_SetPackRevconfig(&peer->net, ToriRSServer_WorldPackName());
     g_seed_next[0] = first_word;
     g_seed_next[1] = first_word ^ 0x5a5a5a5a;
     g_seed_next[2] = first_word + 0x01010101;

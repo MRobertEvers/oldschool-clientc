@@ -45,12 +45,15 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "rscache_packline.h"
 
 struct RSCache_Dat2Disk;
 
 #define RSCACHE_PACKREV_MAX_OUTPUTS 32
 #define RSCACHE_PACKREV_MAX_CLASSES 16
 #define RSCACHE_PACKSTAMP_TAG_MAX 256
+/** The pack revconfig's name in a stamp, NUL included. */
+#define RSCACHE_PACKSTAMP_NAME_MAX 64
 
 enum RSCache_PackRevResult
 {
@@ -118,6 +121,11 @@ struct RSCache_PackRevTable
     /** The first pack file line that listed it (a borrowed pack path). */
     const char* pack;
     int pack_line;
+    /** The names its pack line takes out of it with `except("<name>")`, so
+     * a later table of the type can state that record instead. Every listing
+     * of the table names the same set, and each must be a name it holds. */
+    int except_count;
+    char** excepts;
 };
 
 /** One record of a type. */
@@ -175,6 +183,15 @@ struct RSCache_PackRevGroup
     /** `file("<path>")` on its line: where its files are under its kind's
      *  folder, when that is not `name`. NULL: they are at `name`. Owned. */
     char* file;
+    /** `hashname("...")` / `hashcode(N)` on its line, the grammar of a
+     *  tree's pack line (rscache_packline.h): the name hash the reference
+     *  table holds for it, when its name is not the hashed text.
+     *  RSCACHE_PACKLINE_HASH_ABSENT: neither is stated. */
+    enum RSCache_PackLineHash hash;
+    /** HASH_NAME: the unescaped text. Owned. NULL otherwise. */
+    char* hashname;
+    /** HASH_CODE: the number. 0 otherwise. */
+    int32_t hashcode;
     uint32_t id;
     uint8_t pinned;
     /** As RSCache_PackRevRecord.id_class, over the index's classes. */
@@ -376,6 +393,12 @@ RSCache_PackRevStateFree(char* state);
  *  together. */
 struct RSCache_PackStamp
 {
+    /** The pack revconfig the build was made from: its file's stem
+     *  (`pack_revconfig_osrs243`). What a client revconfig's `[pack]
+     *  revconfig` names and the server prints at boot. Required: a stamp
+     *  written before it was is an older build's, refused with a sentence
+     *  that says rebuild (RSCache_PackStampParse). */
+    char name[RSCACHE_PACKSTAMP_NAME_MAX];
     /** RSCache_PackRevConfig.hash. */
     uint64_t layout_hash;
     /** The CRC-32 of a cache's 255/255 (RSCache_MasterIndexBuild). */
@@ -385,10 +408,13 @@ struct RSCache_PackStamp
     uint8_t tag[RSCACHE_PACKSTAMP_TAG_MAX];
 };
 
-/** Fill `stamp`. `tag_length` is at most RSCACHE_PACKSTAMP_TAG_MAX. */
+/** Fill `stamp`. `name` is the pack revconfig's stem (1 to
+ *  RSCACHE_PACKSTAMP_NAME_MAX - 1 bytes of letters, digits, `_`, `-`, `.`);
+ *  `tag_length` is at most RSCACHE_PACKSTAMP_TAG_MAX. */
 void
 RSCache_PackStampInit(
     struct RSCache_PackStamp* stamp,
+    const char* name,
     uint64_t layout_hash,
     uint32_t master_crc,
     const void* tag,
@@ -402,13 +428,26 @@ RSCache_PackStampWrite(
     char* out,
     size_t out_size);
 
-/** Parse a stamp's text. 1, or 0 when a field is missing, repeated or
- *  malformed. */
+/** Parse a stamp's text. RSCACHE_PACKSTAMP_OK; RSCACHE_PACKSTAMP_OLD for a
+ *  stamp with no `name` (written before it was: rebuild); else
+ *  RSCACHE_PACKSTAMP_BAD (a field missing, repeated or malformed). */
+#define RSCACHE_PACKSTAMP_OK 1
+#define RSCACHE_PACKSTAMP_BAD 0
+#define RSCACHE_PACKSTAMP_OLD (-1)
 int
 RSCache_PackStampParse(
     const char* text,
     size_t length,
     struct RSCache_PackStamp* out);
+
+/** The stem of a pack revconfig's path or file name, into `out`
+ *  (`pack/osrs243/pack_revconfig_osrs243.ini` -> `pack_revconfig_osrs243`).
+ *  0 when it does not fit or is empty. */
+int
+RSCache_PackStampNameOf(
+    const char* path,
+    char* out,
+    size_t out_size);
 
 /** 1 when the two stamps say the same build. */
 int

@@ -32,6 +32,7 @@
 #include "torirs_server_world_internal.h"
 #include "streams/face_write.h"
 #include "torirsserver/wire/core/wire_if_inbound.h"
+#include "torirsserver/wire/core/wire_in.h"
 #include "world/map/collision_map.h"
 /* `torirs_server_scene.h` only forward-declares `struct ToriRS_FeatureTable`, so
  * reading a field off `ToriRSServer_SceneFeatures()` needs the definition. */
@@ -2866,21 +2867,16 @@ selftest_opheld_queue(
     struct ToriRSServerPlayer* player = srv->active_player;
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
     int obj_id;
-    uint8_t payload[8];
+    uint8_t payload[10];
+    struct RsprotBuf w;
 
     assert(player);
     assert(slot >= 0);
     assert(slot < TORIRSSERVER_INV_SLOTS);
     obj_id = player->inv[slot].obj_id;
-    payload[0] = (uint8_t)(obj_id >> 8);
-    payload[1] = (uint8_t)(obj_id & 0xff);
-    payload[2] = (uint8_t)(slot >> 8);
-    payload[3] = (uint8_t)(slot & 0xff);
-    payload[4] = (uint8_t)(ids->com_inventory_items >> 24);
-    payload[5] = (uint8_t)(ids->com_inventory_items >> 16);
-    payload[6] = (uint8_t)(ids->com_inventory_items >> 8);
-    payload[7] = (uint8_t)ids->com_inventory_items;
-    selftest_queue(player, PKTOUT_NAME_OPHELD1 + (op_num - 1), payload, 8);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_held(&w, obj_id, slot, ids->com_inventory_items);
+    selftest_queue(player, PKTOUT_NAME_OPHELD1 + (op_num - 1), payload, (int)w.wpos);
 }
 
 /* The click and the tick that handles it, as `selftest_handle`. */
@@ -2907,17 +2903,12 @@ selftest_opheld_raw(
     int slot,
     int component)
 {
-    uint8_t payload[8];
+    uint8_t payload[10];
+    struct RsprotBuf w;
 
-    payload[0] = (uint8_t)(obj_id >> 8);
-    payload[1] = (uint8_t)(obj_id & 0xff);
-    payload[2] = (uint8_t)(slot >> 8);
-    payload[3] = (uint8_t)(slot & 0xff);
-    payload[4] = (uint8_t)(component >> 24);
-    payload[5] = (uint8_t)(component >> 16);
-    payload[6] = (uint8_t)(component >> 8);
-    payload[7] = (uint8_t)component;
-    selftest_handle(srv->active_player, PKTOUT_NAME_OPHELD1 + (op_num - 1), payload, 8);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_held(&w, obj_id, slot, component);
+    selftest_handle(srv->active_player, PKTOUT_NAME_OPHELD1 + (op_num - 1), payload, (int)w.wpos);
 }
 
 /*
@@ -3685,7 +3676,7 @@ selftest_useon(
         SLOT_A = 24,
         SLOT_B = 25
     };
-    uint8_t payload[16];
+    uint8_t payload[20];
     struct RsprotBuf out;
 
     /*
@@ -3714,12 +3705,7 @@ selftest_useon(
     inv_set(player, SLOT_B, b, b_count);
 
     rsprot_buf_wrap(&out, payload, sizeof(payload));
-    rsprot_p2_12(&out, b);
-    rsprot_p2_12(&out, SLOT_B);
-    rsprot_p4_1234(&out, 0);
-    rsprot_p2_12(&out, a);
-    rsprot_p2_12(&out, SLOT_A);
-    rsprot_p4_1234(&out, 0);
+    wire_in_held_on_held(&out, b, SLOT_B, 0, a, SLOT_A, 0);
     selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
 
     /*
@@ -4300,9 +4286,10 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
             if( station_loc >= 0 && state_bit >= 0 && type_bit >= 0 && from_bit >= 0 &&
                 log_cell >= 0 && dest_guild >= 0 && dest_edge >= 0 && axe >= 0 && woodcutting >= 0 )
             {
-                uint8_t oploc[6] = { (uint8_t)(station_x >> 8), (uint8_t)station_x,
-                                     (uint8_t)(station_z >> 8), (uint8_t)station_z,
-                                     (uint8_t)(station_loc >> 8), (uint8_t)station_loc };
+                uint8_t oploc[8];
+                struct RsprotBuf oploc_w;
+                rsprot_buf_wrap(&oploc_w, oploc, sizeof(oploc));
+                wire_in_tile(&oploc_w, station_x, station_z, station_loc);
                 struct ToriRSServerItem saved_inv[TORIRSSERVER_INV_SLOTS];
                 int saved_level;
                 int saved_xp;
@@ -4327,7 +4314,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                 srv->world_random.engine = 0xca20e001u;
 
                 /* ---- Chop-down. State 0 -> 10, through the falling state. */
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, 6);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, (int)oploc_w.wpos);
                 for( int tick = 0; tick < 40; tick++ )
                 {
                     selftest_tick(srv);
@@ -4366,7 +4353,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                 /* ---- Float. State 1 -> 5 (the launch splash) -> 11. */
                 if( state == 1 )
                 {
-                    selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, 6);
+                    selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, (int)oploc_w.wpos);
                     for( int tick = 0; tick < 12; tick++ )
                     {
                         selftest_tick(srv);
@@ -4389,7 +4376,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                                               (uint8_t)(dest_edge >> 8),  (uint8_t)dest_edge,
                                               0xff,                       0xff };
 
-                    selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, 6);
+                    selftest_handle(player, PKTOUT_NAME_OPLOC1, oploc, (int)oploc_w.wpos);
                     for( int tick = 0; tick < 6; tick++ )
                         selftest_tick(srv);
 
@@ -4946,18 +4933,17 @@ selftest_run_energy_worn(struct ToriRSServer* srv)
             /* Take the gloves off through the worn tab: the pack gets the
              * CARRIED obj back, and the set bonus goes. */
             {
-                uint8_t button[9];
+                uint8_t button[11];
+                struct WireIfButton b = { 0 };
+                struct RsprotBuf w;
 
-                button[0] = (uint8_t)(gloves_com >> 24);
-                button[1] = (uint8_t)(gloves_com >> 16);
-                button[2] = (uint8_t)(gloves_com >> 8);
-                button[3] = (uint8_t)gloves_com;
-                button[4] = 0xff;
-                button[5] = 0xff;
-                button[6] = 0xff;
-                button[7] = 0xff;
-                button[8] = 1; /* Remove */
-                selftest_handle(p, PKTOUT_NAME_IF_BUTTONX, button, sizeof(button));
+                b.component_id = gloves_com;
+                b.sub = -1;
+                b.object_id = WIRE_IF_OBJ_NONE;
+                b.op = 1; /* Remove */
+                rsprot_buf_wrap(&w, button, sizeof(button));
+                wire_in_if_button(&w, &b, 0);
+                selftest_handle(p, PKTOUT_NAME_IF_BUTTONX, button, (int)w.wpos);
             }
             selftest_tick(srv);
             SELFTEST_CHECK(p->worn[TORIRSSERVER_WEAR_HANDS].obj_id == -1 &&
@@ -6648,10 +6634,8 @@ selftest_opplayeru(struct ToriRSServer* srv)
                 snprintf(partner->display_name, sizeof(partner->display_name), "Partner");
 
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, (uint16_t)ToriRSServer_WirePlayerIndex(partner->pid));
-                rsprot_p2_12(&out, (uint16_t)misc_key);
-                rsprot_p2_12(&out, 0);
-                rsprot_p2_12(&out, 0);
+                wire_in_index(&out, ToriRSServer_WirePlayerIndex(partner->pid));
+                wire_in_useon(&out, misc_key, 0, 0);
                 selftest_handle(giver, PKTOUT_NAME_OPPLAYERU, payload, (int)out.wpos);
                 for( int i = 0; i < 20 && !asked; i++ )
                 {
@@ -7300,7 +7284,8 @@ ToriRSServer_WorldSelftest(void)
                 int obj = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, td_ground[i].obj);
                 int varp = td_ground[i].varp ? ToriRSServer_WorldVarp(td_ground[i].varp) : -1;
                 int count = strcmp(td_ground[i].obj, "smouldering_pile_of_flesh") == 0 ? 4 : 1;
-                uint8_t payload[6];
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
                 int in_backpack = 0;
                 int on_floor = 0;
 
@@ -7320,13 +7305,9 @@ ToriRSServer_WorldSelftest(void)
                 selftest_park_player(srv, td_x, td_z);
                 ToriRSServer_WorldObjAdd(srv, obj, count, td_x, td_z, player->level, 1000);
 
-                payload[0] = (uint8_t)(td_x >> 8);
-                payload[1] = (uint8_t)td_x;
-                payload[2] = (uint8_t)(td_z >> 8);
-                payload[3] = (uint8_t)td_z;
-                payload[4] = (uint8_t)(obj >> 8);
-                payload[5] = (uint8_t)obj;
-                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, td_x, td_z, obj);
+                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
                 for( int t = 0; t < 4 && player->active_script; t++ )
                     selftest_tick(srv);
                 selftest_tick(srv);
@@ -23416,7 +23397,8 @@ ToriRSServer_WorldSelftest(void)
         else
         {
             const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-            uint8_t held[8];
+            uint8_t held[10];
+            struct RsprotBuf held_w;
             int bones = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bones");
             int meat = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "cooked_meat");
             int prayer_xp;
@@ -23552,15 +23534,9 @@ ToriRSServer_WorldSelftest(void)
             player->stat_xp_tenths[TORIRSSERVER_STAT_PRAYER] = 0;
             prayer_xp = player->stat_xp_tenths[TORIRSSERVER_STAT_PRAYER];
 
-            held[0] = (uint8_t)(bones >> 8);
-            held[1] = (uint8_t)(bones & 0xff);
-            held[2] = 0;
-            held[3] = 0; /* slot 0 */
-            held[4] = (uint8_t)(ids->com_inventory_items >> 24);
-            held[5] = (uint8_t)(ids->com_inventory_items >> 16);
-            held[6] = (uint8_t)(ids->com_inventory_items >> 8);
-            held[7] = (uint8_t)ids->com_inventory_items;
-            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, 8);
+            rsprot_buf_wrap(&held_w, held, sizeof(held));
+            wire_in_held(&held_w, bones, 0, ids->com_inventory_items);
+            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, (int)held_w.wpos);
 
             /* The delete and the experience land on the click's own tick
              * (RSProx 3443, 32/32); p_delay(0) then parks the script for the
@@ -23591,9 +23567,9 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_CombatStatMark(player, TORIRSSERVER_STAT_HITPOINTS);
             player->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 4;
             inv_set(player, 0, meat, 1);
-            held[0] = (uint8_t)(meat >> 8);
-            held[1] = (uint8_t)(meat & 0xff);
-            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, 8);
+            rsprot_buf_wrap(&held_w, held, sizeof(held));
+            wire_in_held(&held_w, meat, 0, ids->com_inventory_items);
+            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, (int)held_w.wpos);
             SELFTEST_CHECK(player->hitpoints == 7,
                            "cooked meat should heal 3, got %d", player->hitpoints);
             SELFTEST_CHECK(player->inv[0].obj_id == -1, "and be eaten");
@@ -23618,7 +23594,7 @@ ToriRSServer_WorldSelftest(void)
             inv_set(player, 0, meat, 1);
             player->hitpoints = 10;
             player->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 10;
-            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, 8);
+            selftest_handle(player, PKTOUT_NAME_OPHELD1, held, (int)held_w.wpos);
             SELFTEST_CHECK(player->inv[0].obj_id == -1,
                            "eating at full health should still cost the food");
             SELFTEST_CHECK(player->hitpoints == 10,
@@ -23647,10 +23623,9 @@ ToriRSServer_WorldSelftest(void)
                 for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                     inv_set(player, i, -1, 0);
                 inv_set(player, 3, sword, 1);
-                held[0] = (uint8_t)(sword >> 8);
-                held[1] = (uint8_t)(sword & 0xff);
-                held[3] = 3;
-                selftest_handle(player, PKTOUT_NAME_OPHELD2, held, 8);
+                rsprot_buf_wrap(&held_w, held, sizeof(held));
+                wire_in_held(&held_w, sword, 3, ids->com_inventory_items);
+                selftest_handle(player, PKTOUT_NAME_OPHELD2, held, (int)held_w.wpos);
                 SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id == sword,
                                "an unbound opheld should still fall through to Wield");
             }
@@ -23865,7 +23840,9 @@ ToriRSServer_WorldSelftest(void)
             int32_t goblin_uid =
                 (int32_t)(((uint32_t)srv->npcs[goblin].generation << 16) |
                           (uint32_t)(goblin & 0xffff));
-            uint8_t button[9];
+            uint8_t button[11];
+            struct WireIfButton button_b = { 0 };
+            struct RsprotBuf button_w;
 
             SELFTEST_CHECK(option_nodef == 172,
                            "option_nodef must remain CS2 varp 172, got %d",
@@ -23895,15 +23872,12 @@ ToriRSServer_WorldSelftest(void)
                 armed,
                 "combat_tab_login must arm auto-retaliate op 1 over sub 0 exactly");
 
-            button[0] = (uint8_t)(retaliate >> 24);
-            button[1] = (uint8_t)(retaliate >> 16);
-            button[2] = (uint8_t)(retaliate >> 8);
-            button[3] = (uint8_t)retaliate;
-            button[4] = 0xff;
-            button[5] = 0xff;
-            button[6] = 0xff; /* no inventory object */
-            button[7] = 0xff;
-            button[8] = 1;    /* component op 1 */
+            button_b.component_id = retaliate;
+            button_b.sub = -1;
+            button_b.object_id = WIRE_IF_OBJ_NONE; /* no inventory object */
+            button_b.op = 1; /* component op 1 */
+            rsprot_buf_wrap(&button_w, button, sizeof(button));
+            wire_in_if_button(&button_w, &button_b, 0);
 
             /* This section follows UI fixtures which may leave a modal or a
              * p_delay behind.  A normal player queue deliberately waits for
@@ -23915,7 +23889,7 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_VarpPut(player, option_nodef, 0); /* CS2: Auto Retaliate (On). */
             ToriRSServer_CaptureBegin(srv, &capture);
             selftest_handle(
-                player, PKTOUT_NAME_IF_BUTTONX, button, sizeof(button));
+                player, PKTOUT_NAME_IF_BUTTONX, button, (int)button_w.wpos);
             ToriRSServer_CaptureEnd(srv);
             SELFTEST_CHECK(ToriRSServer_Varp(player, option_nodef) == 1,
                            "the combat-tab click should turn auto-retaliate off");
@@ -23946,7 +23920,7 @@ ToriRSServer_WorldSelftest(void)
 
             ToriRSServer_CaptureBegin(srv, &capture);
             selftest_handle(
-                player, PKTOUT_NAME_IF_BUTTONX, button, sizeof(button));
+                player, PKTOUT_NAME_IF_BUTTONX, button, (int)button_w.wpos);
             ToriRSServer_CaptureEnd(srv);
             SELFTEST_CHECK(ToriRSServer_Varp(player, option_nodef) == 0,
                            "a second combat-tab click should turn auto-retaliate on");
@@ -28847,12 +28821,13 @@ ToriRSServer_WorldSelftest(void)
         selftest_park_player(srv, 3222, 3218);
         free_before = inv_first_free(player);
         {
-            uint8_t payload[6] = { (uint8_t)(3222 >> 8), (uint8_t)3222,
-                                   (uint8_t)(3218 >> 8), (uint8_t)3218,
-                                   (uint8_t)(526 >> 8),  (uint8_t)526 };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, 3222, 3218, 526);
 
             ToriRSServer_CaptureBegin(srv, &capture);
-            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
             /* The take happens on the packet; the OBJ_DEL is a zone event and
              * goes out with the tick's flush. */
             selftest_tick(srv);
@@ -28875,16 +28850,14 @@ ToriRSServer_WorldSelftest(void)
              * has to recognise the *index*, not a verb it will never see.
              */
             int on_floor = 0;
-            uint8_t payload[8];
+            uint8_t payload[10];
             struct RsprotBuf drop;
 
             SELFTEST_CHECK(ToriRSServer_ObjInfo(526)->if_ops[4] == NULL,
                            "the cache should NOT name a Drop op — the client adds it");
 
             rsprot_buf_wrap(&drop, payload, sizeof(payload));
-            rsprot_p2_12(&drop, 526);
-            rsprot_p2_12(&drop, free_before);
-            rsprot_p4_1234(&drop, ToriRSServer_Ids()->com_inventory_items);
+            wire_in_held(&drop, 526, free_before, ToriRSServer_Ids()->com_inventory_items);
             selftest_handle(player, PKTOUT_NAME_OPHELD5, payload, (int)drop.wpos);
             for( int i = 0; i < TORIRSSERVER_GROUND_MAX; i++ )
             {
@@ -28994,12 +28967,13 @@ ToriRSServer_WorldSelftest(void)
 
         free_slot = inv_first_free(player);
         {
-            uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                   (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                   (uint8_t)(526 >> 8),   (uint8_t)526 };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, obj_x, obj_z, 526);
 
             ToriRSServer_CaptureBegin(srv, &capture);
-            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
             selftest_tick(srv);
             ToriRSServer_CaptureEnd(srv);
         }
@@ -29063,14 +29037,15 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(coins_slot >= 0, "the starting kit should include coins");
             if( coins_slot >= 0 )
             {
-                uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                       (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                       (uint8_t)(995 >> 8),   (uint8_t)995 };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, obj_x, obj_z, 995);
 
                 coins_before = player->inv[coins_slot].count;
                 ToriRSServer_WorldObjAdd(srv, 995, 7, obj_x, obj_z, 0,
                                       ToriRSServer_Ids()->lootdrop_duration);
-                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
                 selftest_tick(srv);
                 for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                     if( player->inv[i].obj_id == 995 )
@@ -29129,11 +29104,12 @@ ToriRSServer_WorldSelftest(void)
                                                  ToriRSServer_Ids()->lootdrop_duration);
             if( refused_slot >= 0 )
             {
-                uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                       (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                       (uint8_t)(1511 >> 8),  (uint8_t)1511 };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, obj_x, obj_z, 1511);
 
-                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(srv->ground[refused_slot].active,
                                "three unstackables over two free slots is refused — which "
                                "the engine fallback would have taken");
@@ -29176,16 +29152,17 @@ ToriRSServer_WorldSelftest(void)
 
             if( stray >= 0 )
             {
-                uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                       (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                       (uint8_t)(526 >> 8),   (uint8_t)526 };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, obj_x, obj_z, 526);
                 int said_nothing_interesting = 0;
 
                 selftest_park_player(srv, obj_x, obj_z);
                 ToriRSServer_CaptureBegin(srv, &unbound_capture);
                 /* OPOBJ1: no `[opobj1,*]` anywhere in the tree, and `_` does
                  * not cross op numbers. */
-                selftest_handle(player, PKTOUT_NAME_OPOBJ1, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPOBJ1, payload, (int)tile_w.wpos);
                 selftest_tick(srv);
                 ToriRSServer_CaptureEnd(srv);
 
@@ -29487,13 +29464,14 @@ ToriRSServer_WorldSelftest(void)
         ToriRSServer_WorldObjAdd(srv, 526 /* bones */, 1, obj_x, obj_z, 0, ToriRSServer_Ids()->lootdrop_duration);
 
         {
-            uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                   (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                   (uint8_t)(526 >> 8),   (uint8_t)526 };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, obj_x, obj_z, 526);
 
             /* OPOBJ3, because "and the obj is taken on arrival" below is a
              * claim about the take, and the take is `[opobj3,_]` now. */
-            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
         }
 
         SELFTEST_CHECK(player->interaction.kind == TORIRSSERVER_INTERACT_OBJ,
@@ -29559,10 +29537,11 @@ ToriRSServer_WorldSelftest(void)
             player->face_target_x = -1;
             player->face_target_z = -1;
             {
-                uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                       (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                       (uint8_t)(526 >> 8),   (uint8_t)526 };
-                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, 6);
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, obj_x, obj_z, 526);
+                selftest_handle(player, PKTOUT_NAME_OPOBJ3, payload, (int)tile_w.wpos);
             }
             SELFTEST_CHECK(player->face_x == want_x && player->face_z == want_z,
                            "still-tick reorient faces the obj, got %d,%d", player->face_x,
@@ -29589,13 +29568,14 @@ ToriRSServer_WorldSelftest(void)
         selftest_park_player(srv, 3222, 3218);
         ToriRSServer_WorldObjAdd(srv, 526, 1, obj_x, obj_z, 0, ToriRSServer_Ids()->lootdrop_duration);
         {
-            uint8_t payload[6] = { (uint8_t)(obj_x >> 8), (uint8_t)obj_x,
-                                   (uint8_t)(obj_z >> 8), (uint8_t)obj_z,
-                                   (uint8_t)(526 >> 8),   (uint8_t)526 };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, obj_x, obj_z, 526);
             uint8_t move[5];
             struct RsprotBuf walk;
 
-            selftest_handle(player, PKTOUT_NAME_OPOBJ1, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPOBJ1, payload, (int)tile_w.wpos);
             SELFTEST_CHECK(player->interaction.kind == TORIRSSERVER_INTERACT_OBJ,
                            "the interaction is armed");
 
@@ -29650,9 +29630,10 @@ ToriRSServer_WorldSelftest(void)
         {
             struct ToriRSServerSceneLoc* loc = ToriRSServer_SceneLoc(slot);
             const struct ToriRSServerLocDef* def = ToriRSServer_ContentLoc(shut);
-            uint8_t payload[6] = { (uint8_t)(3226 >> 8), (uint8_t)3226,
-                                   (uint8_t)(3223 >> 8), (uint8_t)3223,
-                                   (uint8_t)(shut >> 8), (uint8_t)shut };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, 3226, 3223, shut);
             int shape = loc->shape;
             int angle = loc->angle;
 
@@ -29692,7 +29673,7 @@ ToriRSServer_WorldSelftest(void)
 
             player->level = 0;
             ToriRSServer_CaptureBegin(srv, &capture);
-            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
             /* The door is across the courtyard: the click routes there and the
              * swap happens on arrival. That the walk is now part of opening a
              * door is the interaction model working. */
@@ -29768,11 +29749,9 @@ ToriRSServer_WorldSelftest(void)
              * be clicked where the door now *is*. `~door_close(^loc_south,
              * wall_straight)` is (-1, 0) with the angle turning to (3 + 3) % 4 =
              * 2, i.e. exactly back onto the map square's own placement. */
-            payload[0] = (uint8_t)(3227 >> 8);
-            payload[1] = (uint8_t)3227;
-            payload[4] = (uint8_t)(open >> 8);
-            payload[5] = (uint8_t)open;
-            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, 3227, 3223, open);
+            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
             /* Standing beside it now, so this one resolves on the click. */
             SELFTEST_CHECK(selftest_settle(srv, 10) >= 0,
                            "closing the door should complete");
@@ -29859,15 +29838,16 @@ ToriRSServer_WorldSelftest(void)
                 struct ToriRSServerSceneLoc* leaf_l = ToriRSServer_SceneLoc(slot_l);
                 int shape = leaf_l->shape;
                 int angle = leaf_l->angle;
-                uint8_t payload[6] = { (uint8_t)(3244 >> 8), (uint8_t)3244,
-                                       (uint8_t)(3216 >> 8), (uint8_t)3216,
-                                       (uint8_t)(shut_l >> 8), (uint8_t)shut_l };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, 3244, 3216, shut_l);
 
                 SELFTEST_CHECK(shape == 0 && angle == 3,
                                "placed as a wall_straight facing south, got shape %d angle %d",
                                shape, angle);
 
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 40) >= 0,
                                "the click on the left leaf should settle");
                 {
@@ -29903,13 +29883,9 @@ ToriRSServer_WorldSelftest(void)
                 /* Closing from the leaf that was NOT clicked, which is the
                  * mirror-image path through `doubledoors.rs2` and the one a
                  * player takes as often as not. */
-                payload[0] = (uint8_t)(3243 >> 8);
-                payload[1] = (uint8_t)3243;
-                payload[2] = (uint8_t)(3215 >> 8);
-                payload[3] = (uint8_t)3215;
-                payload[4] = (uint8_t)(open_r >> 8);
-                payload[5] = (uint8_t)open_r;
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, 3243, 3215, open_r);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 40) >= 0,
                                "the click on the open right leaf should settle");
                 {
@@ -29984,7 +29960,8 @@ ToriRSServer_WorldSelftest(void)
         selftest_park_player(srv, shut_x, shut_z - 1);
         if( hut_door > 0 )
         {
-            uint8_t payload[6];
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
             int slot = ToriRSServer_SceneFindLocExact(shut_x, shut_z, 0, shape);
             struct ToriRSServerSceneLoc* shut = ToriRSServer_SceneLoc(slot);
 
@@ -29999,13 +29976,9 @@ ToriRSServer_WorldSelftest(void)
                                ToriRSServer_SceneLocPlacementOp(slot, hut_door, 2) == NULL,
                            "and offers nothing on op2");
 
-            payload[0] = (uint8_t)(shut_x >> 8);
-            payload[1] = (uint8_t)shut_x;
-            payload[2] = (uint8_t)(shut_z >> 8);
-            payload[3] = (uint8_t)shut_z;
-            payload[4] = (uint8_t)(hut_door >> 8);
-            payload[5] = (uint8_t)hut_door;
-            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, shut_x, shut_z, hut_door);
+            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
             SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the Open click should settle");
             {
                 struct ToriRSServerSceneLoc* was =
@@ -30031,11 +30004,9 @@ ToriRSServer_WorldSelftest(void)
                 /* Close it from the swung tile, on op2 — the op the placement
                  * invented. A validator that read the loctype would have
                  * dropped this packet before any script saw it. */
-                payload[0] = (uint8_t)(open_x >> 8);
-                payload[1] = (uint8_t)open_x;
-                payload[2] = (uint8_t)(open_z >> 8);
-                payload[3] = (uint8_t)open_z;
-                selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, 6);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, open_x, open_z, hut_door);
+                selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the Close click should settle");
             }
             {
@@ -30086,9 +30057,10 @@ ToriRSServer_WorldSelftest(void)
         int shape = -1;
         int open_x = -1;
         int open_z = -1;
-        uint8_t payload[6] = { (uint8_t)(door_x >> 8), (uint8_t)door_x,
-                               (uint8_t)(door_z >> 8), (uint8_t)door_z,
-                               (uint8_t)(shut_id >> 8), (uint8_t)shut_id };
+        uint8_t payload[8];
+        struct RsprotBuf tile_w;
+        rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+        wire_in_tile(&tile_w, door_x, door_z, shut_id);
 
         SELFTEST_CHECK(shut_id > 0 && open_id > 0,
                        "revert: the pack names both halves of the tower door: %d/%d", shut_id,
@@ -30103,7 +30075,7 @@ ToriRSServer_WorldSelftest(void)
             if( door )
                 shape = door->shape;
         }
-        selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+        selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
         SELFTEST_CHECK(selftest_settle(srv, 20) >= 0, "revert: the Open click settles");
         for( int dx = -1; dx <= 1 && open_x < 0; dx++ )
             for( int dz = -1; dz <= 1 && open_x < 0; dz++ )
@@ -30145,7 +30117,7 @@ ToriRSServer_WorldSelftest(void)
                                ToriRSServer_SceneFindLocId(open_x, open_z, 0, open_id) < 0,
                            "revert: and the open leaf is gone from %d,%d", open_x, open_z);
         }
-        selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+        selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
         SELFTEST_CHECK(selftest_settle(srv, 20) >= 0, "revert: the second Open click settles");
         {
             struct ToriRSServerSceneLoc* was = ToriRSServer_SceneLoc(
@@ -30158,13 +30130,9 @@ ToriRSServer_WorldSelftest(void)
         }
         if( open_x >= 0 )
         {
-            payload[0] = (uint8_t)(open_x >> 8);
-            payload[1] = (uint8_t)open_x;
-            payload[2] = (uint8_t)(open_z >> 8);
-            payload[3] = (uint8_t)open_z;
-            payload[4] = (uint8_t)(open_id >> 8);
-            payload[5] = (uint8_t)open_id;
-            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, open_x, open_z, open_id);
+            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
             SELFTEST_CHECK(selftest_settle(srv, 20) >= 0, "revert: the Close click settles");
         }
         {
@@ -30225,15 +30193,16 @@ ToriRSServer_WorldSelftest(void)
                 struct ToriRSServerSceneLoc* leaf = ToriRSServer_SceneLoc(slot_main);
                 int shape = leaf->shape;
                 int angle = leaf->angle;
-                uint8_t payload[6] = { (uint8_t)(2824 >> 8), (uint8_t)2824,
-                                       (uint8_t)(3555 >> 8), (uint8_t)3555,
-                                       (uint8_t)(shut_main >> 8), (uint8_t)shut_main };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, 2824, 3555, shut_main);
 
                 SELFTEST_CHECK(shape == 0 && angle == 2,
                                "placed as a wall_straight facing east, got shape %d angle %d",
                                shape, angle);
 
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 40) >= 0,
                                "the click on the gate should settle");
                 {
@@ -30337,9 +30306,10 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(slot >= 0, "the castle ladder at 3229,3224 should be in the scene");
         if( slot >= 0 )
         {
-            uint8_t payload[6] = { (uint8_t)(3229 >> 8), (uint8_t)3229,
-                                   (uint8_t)(3224 >> 8), (uint8_t)3224,
-                                   (uint8_t)(ladder >> 8), (uint8_t)ladder };
+            uint8_t payload[8];
+            struct RsprotBuf tile_w;
+            rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+            wire_in_tile(&tile_w, 3229, 3224, ladder);
 
             /* Put the player beside it rather than routing across the castle:
              * the section before this one leaves them on whichever side of a
@@ -30357,7 +30327,7 @@ ToriRSServer_WorldSelftest(void)
             if( !ladder_log_was_on )
                 ToriRSServer_TicklogEnable(srv, NULL);
             ladder_log_from = ToriRSServer_TicklogMark("ladder up");
-            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+            selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
             /* Ticked by hand rather than through `selftest_settle`, because the
              * move is read per tick. The animation is read off the tick log:
              * `anim_id` is a per-tick mask, set by `~climb_ladder` inside the
@@ -30467,12 +30437,12 @@ ToriRSServer_WorldSelftest(void)
                                top > 0 ? ToriRSServer_LocCategory(top) : -1);
                 if( top > 0 && ToriRSServer_SceneFindLoc(3229, 3224, 1, top) >= 0 )
                 {
-                    payload[4] = (uint8_t)(top >> 8);
-                    payload[5] = (uint8_t)top;
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, 3229, 3224, top);
                     int down_tick = -1;
 
                     ladder_log_from = ToriRSServer_TicklogMark("ladder down");
-                    selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+                    selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                     for( int tick = 0; tick < 20; tick++ )
                     {
                         if( player->interaction.kind == TORIRSSERVER_INTERACT_NONE &&
@@ -30732,11 +30702,12 @@ ToriRSServer_WorldSelftest(void)
             selftest_park_player(srv, 3222, 3218);
             {
                 int bx = player->x + 1;
-                uint8_t payload[6] = { (uint8_t)(bx >> 8),    (uint8_t)bx,
-                                       (uint8_t)(player->z >> 8), (uint8_t)player->z,
-                                       (uint8_t)(booth >> 8), (uint8_t)booth };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, bx, player->z, booth);
 
-                selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, (int)tile_w.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 10) >= 0,
                                "the click on the booth should settle");
                 SELFTEST_CHECK(player->bank.open,
@@ -30991,9 +30962,10 @@ ToriRSServer_WorldSelftest(void)
 
             if( willow >= 0 && axe >= 0 && woodcutting >= 0 )
             {
-                uint8_t payload[6] = { (uint8_t)(tree_x >> 8), (uint8_t)tree_x,
-                                       (uint8_t)(tree_z >> 8), (uint8_t)tree_z,
-                                       (uint8_t)(willow >> 8), (uint8_t)willow };
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, tree_x, tree_z, willow);
                 int placed;
 
                 selftest_park_player(srv, tree_x - 1, tree_z);
@@ -31028,7 +31000,7 @@ ToriRSServer_WorldSelftest(void)
                                placed);
 
                 ToriRSServer_CaptureBegin(srv, &chop_capture);
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, 6);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                 /* Six ticks: the click arms at 0, the roll lands at 3, and the
                  * re-arm — the tick that used to reprint — is at 4. */
                 for( int tick = 0; tick < 6; tick++ )
@@ -35517,7 +35489,8 @@ ToriRSServer_WorldSelftest(void)
             {
                 static struct ToriRSServerCapture walk_capture;
                 char command[32];
-                uint8_t payload[6];
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
                 int tile_x = -1;
                 int tile_z = -1;
                 int landed = 0;
@@ -35567,14 +35540,10 @@ ToriRSServer_WorldSelftest(void)
                 if( tile_x < 0 || tile_z < 0 )
                     continue;
 
-                payload[0] = (uint8_t)(tile_x >> 8);
-                payload[1] = (uint8_t)(tile_x & 0xff);
-                payload[2] = (uint8_t)(tile_z >> 8);
-                payload[3] = (uint8_t)(tile_z & 0xff);
-                payload[4] = (uint8_t)(loc_id >> 8);
-                payload[5] = (uint8_t)(loc_id & 0xff);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, tile_x, tile_z, loc_id);
                 ToriRSServer_CaptureBegin(srv, &walk_capture);
-                selftest_handle(srv->active_player, PKTOUT_NAME_OPLOC1, payload, 6);
+                selftest_handle(srv->active_player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
                 int settled = selftest_settle(srv, 120);
                 ToriRSServer_CaptureEnd(srv);
                 /* The walk itself, and what the game said about it: "I can't
@@ -41146,7 +41115,9 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(helm_slot >= 0, "bronze full helm is in the starting kit");
         if( helm_slot >= 0 )
         {
-            uint8_t button[9];
+            uint8_t button[11];
+            struct WireIfButton button_b = { 0 };
+            struct RsprotBuf button_w;
             int worn_head_com = ToriRSServer_EquipmentWornComponent(TORIRSSERVER_WEAR_HEAD);
 
             /*
@@ -41183,17 +41154,14 @@ ToriRSServer_WorldSelftest(void)
                            "content should expose a worn component for the head slot");
             if( worn_head_com >= 0 )
             {
-                button[0] = (uint8_t)(worn_head_com >> 24);
-                button[1] = (uint8_t)(worn_head_com >> 16);
-                button[2] = (uint8_t)(worn_head_com >> 8);
-                button[3] = (uint8_t)worn_head_com;
-                button[4] = 0xff; /* no dynamic sub */
-                button[5] = 0xff;
-                button[6] = 0xff; /* RuneLite's no-item sentinel */
-                button[7] = 0xff;
-                button[8] = 1;    /* Remove */
+                button_b.component_id = worn_head_com;
+                button_b.sub = -1; /* no dynamic sub */
+                button_b.object_id = WIRE_IF_OBJ_NONE; /* RuneLite's no-item sentinel */
+                button_b.op = 1; /* Remove */
+                rsprot_buf_wrap(&button_w, button, sizeof(button));
+                wire_in_if_button(&button_w, &button_b, 0);
                 selftest_handle(player, PKTOUT_NAME_IF_BUTTONX, button,
-                                     sizeof(button));
+                                     (int)button_w.wpos);
             }
             SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_HEAD].obj_id == -1 &&
                                selftest_find(player, helm) >= 0,
@@ -41211,17 +41179,14 @@ ToriRSServer_WorldSelftest(void)
                 selftest_opheld(srv, 2, helm_slot);
                 if( worn_head_com >= 0 )
                 {
-                    button[0] = (uint8_t)(worn_head_com >> 24);
-                    button[1] = (uint8_t)(worn_head_com >> 16);
-                    button[2] = (uint8_t)(worn_head_com >> 8);
-                    button[3] = (uint8_t)worn_head_com;
-                    button[4] = 0xff;
-                    button[5] = 0xff;
-                    button[6] = (uint8_t)(helm >> 8);
-                    button[7] = (uint8_t)helm;
-                    button[8] = 1;
+                    button_b.component_id = worn_head_com;
+                    button_b.sub = -1;
+                    button_b.object_id = helm;
+                    button_b.op = 1;
+                    rsprot_buf_wrap(&button_w, button, sizeof(button));
+                    wire_in_if_button(&button_w, &button_b, 0);
                     selftest_handle(player, PKTOUT_NAME_IF_BUTTONX, button,
-                                         sizeof(button));
+                                         (int)button_w.wpos);
                 }
             }
             SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_HEAD].obj_id == -1 &&
@@ -41692,7 +41657,7 @@ ToriRSServer_WorldSelftest(void)
 
     fprintf(stderr, "ToriRSServer selftest: inventory drag\n");
     {
-        uint8_t payload[16];
+        uint8_t payload[20];
         struct RsprotBuf buf;
         int from_obj;
         int to_obj;
@@ -41716,12 +41681,7 @@ ToriRSServer_WorldSelftest(void)
 
         /* Rev-230 IfButtonD dual-endpoint frame. */
         rsprot_buf_wrap(&buf, payload, sizeof(payload));
-        rsprot_p4_4321(&buf, com);
-        rsprot_p2_21(&buf, from_obj);
-        rsprot_p2_21_add128(&buf, from_slot);
-        rsprot_p4_1234(&buf, com);
-        rsprot_p2_12_add128(&buf, to_obj);
-        rsprot_p2_12_add128(&buf, to_slot);
+        wire_in_inv_buttond(&buf, com, from_obj, from_slot, com, to_obj, to_slot);
         selftest_handle(player, PKTOUT_NAME_INV_BUTTOND, payload, (int)buf.wpos);
 
         SELFTEST_CHECK(player->inv[from_slot].obj_id == to_obj, "slots swapped (from)");
@@ -41740,12 +41700,7 @@ ToriRSServer_WorldSelftest(void)
             int painted_dst = player->inv[from_slot].obj_id;
 
             rsprot_buf_wrap(&buf, payload, sizeof(payload));
-            rsprot_p4_4321(&buf, com);
-            rsprot_p2_21(&buf, painted_src);
-            rsprot_p2_21_add128(&buf, from_slot);
-            rsprot_p4_1234(&buf, com);
-            rsprot_p2_12_add128(&buf, painted_dst);
-            rsprot_p2_12_add128(&buf, to_slot);
+            wire_in_inv_buttond(&buf, com, painted_src, from_slot, com, painted_dst, to_slot);
             selftest_handle(player, PKTOUT_NAME_INV_BUTTOND, payload, (int)buf.wpos);
 
             SELFTEST_CHECK(player->inv[from_slot].obj_id == from_obj,
@@ -41766,12 +41721,7 @@ ToriRSServer_WorldSelftest(void)
             {
                 from_obj = player->inv[from_slot].obj_id;
                 rsprot_buf_wrap(&buf, payload, sizeof(payload));
-                rsprot_p4_4321(&buf, com);
-                rsprot_p2_21(&buf, from_obj);
-                rsprot_p2_21_add128(&buf, from_slot);
-                rsprot_p4_1234(&buf, com);
-                rsprot_p2_12_add128(&buf, to_obj);
-                rsprot_p2_12_add128(&buf, empty_slot);
+                wire_in_inv_buttond(&buf, com, from_obj, from_slot, com, to_obj, empty_slot);
                 selftest_handle(
                     player, PKTOUT_NAME_INV_BUTTOND, payload, (int)buf.wpos);
 
@@ -41806,12 +41756,8 @@ ToriRSServer_WorldSelftest(void)
                 int bank_com = ToriRSServer_Ids()->com_bankside_items;
 
                 rsprot_buf_wrap(&buf, payload, sizeof(payload));
-                rsprot_p4_4321(&buf, bank_com);
-                rsprot_p2_21(&buf, bank_from_obj);
-                rsprot_p2_21_add128(&buf, bank_from_slot);
-                rsprot_p4_1234(&buf, bank_com);
-                rsprot_p2_12_add128(&buf, cosmetic_obj);
-                rsprot_p2_12_add128(&buf, empty_slot);
+                wire_in_inv_buttond(&buf, bank_com, bank_from_obj, bank_from_slot, bank_com,
+                                    cosmetic_obj, empty_slot);
                 selftest_handle(
                     player, PKTOUT_NAME_INV_BUTTOND, payload, (int)buf.wpos);
 
@@ -44693,7 +44639,9 @@ ToriRSServer_WorldSelftest(void)
             int item_slot = -1;
             int bank_slot = -1;
             int inv_before;
-            uint8_t button[9];
+            uint8_t button[11];
+            struct WireIfButton button_b = { 0 };
+            struct RsprotBuf button_w;
 
             for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                 if( player->inv[i].obj_id >= 0 )
@@ -44706,17 +44654,14 @@ ToriRSServer_WorldSelftest(void)
             if( item_slot >= 0 )
             {
                 inv_before = player->inv[item_slot].count;
-                button[0] = (uint8_t)(ids->com_bankside_items >> 24);
-                button[1] = (uint8_t)(ids->com_bankside_items >> 16);
-                button[2] = (uint8_t)(ids->com_bankside_items >> 8);
-                button[3] = (uint8_t)ids->com_bankside_items;
-                button[4] = (uint8_t)(item_slot >> 8);
-                button[5] = (uint8_t)item_slot;
-                button[6] = (uint8_t)(item >> 8);
-                button[7] = (uint8_t)item;
-                button[8] = 3;
+                button_b.component_id = ids->com_bankside_items;
+                button_b.sub = item_slot;
+                button_b.object_id = item;
+                button_b.op = 3;
+                rsprot_buf_wrap(&button_w, button, sizeof(button));
+                wire_in_if_button(&button_w, &button_b, 0);
                 selftest_handle(player, PKTOUT_NAME_IF_BUTTONX, button,
-                                     sizeof(button));
+                                     (int)button_w.wpos);
                 for( int i = 0; i < bank->size; i++ )
                     if( bank->slots[i].obj_id == item )
                     {
@@ -48164,7 +48109,7 @@ ToriRSServer_WorldSelftest(void)
                 SLOT_BONES = 2,
                 SLOT_SPARE = 3
             };
-            uint8_t payload[16];
+            uint8_t payload[20];
             struct RsprotBuf out;
 
             SELFTEST_CHECK(knife > 0 && bones > 0 && bucket > 0,
@@ -48201,12 +48146,7 @@ ToriRSServer_WorldSelftest(void)
              */
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, knife);
-            rsprot_p2_12(&out, SLOT_KNIFE);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, knife, SLOT_KNIFE, 0, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 1,
                            "bucket on knife runs [opheldu,knife] with both halves in place, got %d",
@@ -48220,12 +48160,7 @@ ToriRSServer_WorldSelftest(void)
 
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, knife);
-            rsprot_p2_12(&out, SLOT_KNIFE);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, bucket, SLOT_BUCKET, 0, knife, SLOT_KNIFE, 0);
             selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 1,
                            "knife on bucket runs the same script, the other way round, got %d",
@@ -48254,12 +48189,7 @@ ToriRSServer_WorldSelftest(void)
              */
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, bones);
-            rsprot_p2_12(&out, SLOT_BONES);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, bones, SLOT_BONES, 0, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 2,
                            "bucket on bones reaches [opheldu,_bones] by rung 3, got %d",
@@ -48274,12 +48204,7 @@ ToriRSServer_WorldSelftest(void)
 
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, bones);
-            rsprot_p2_12(&out, SLOT_BONES);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, bucket, SLOT_BUCKET, 0, bones, SLOT_BONES, 0);
             selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 2,
                            "bones on bucket reaches it by rung 4 instead, got %d",
@@ -48297,12 +48222,7 @@ ToriRSServer_WorldSelftest(void)
              */
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 77);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_SPARE);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, bucket, SLOT_SPARE, 0, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 77,
                            "a use-on nothing binds runs no script at all, got %d",
@@ -48321,12 +48241,8 @@ ToriRSServer_WorldSelftest(void)
             selftest_park_player(srv, 3222, 3218);
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, 3212);
-            rsprot_p2_12(&out, 3215);
-            rsprot_p2_12(&out, range);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p2_12(&out, 0);
+            wire_in_tile(&out, 3212, 3215, range);
+            wire_in_useon(&out, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPLOCU, payload, (int)out.wpos);
             SELFTEST_CHECK(selftest_settle(srv, 40) > 0,
                            "a use-on out of reach walks first, like every other interaction");
@@ -48353,12 +48269,8 @@ ToriRSServer_WorldSelftest(void)
             selftest_park_player(srv, 3222, 3218);
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, 3212);
-            rsprot_p2_12(&out, 3215);
-            rsprot_p2_12(&out, range);
-            rsprot_p2_12(&out, knife);
-            rsprot_p2_12(&out, SLOT_KNIFE);
-            rsprot_p2_12(&out, 0);
+            wire_in_tile(&out, 3212, 3215, range);
+            wire_in_useon(&out, knife, SLOT_KNIFE, 0);
             selftest_handle(player, PKTOUT_NAME_OPLOCU, payload, (int)out.wpos);
             SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the walk should complete");
             SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 0,
@@ -48393,12 +48305,8 @@ ToriRSServer_WorldSelftest(void)
                 door_slot = ToriRSServer_SceneFindLoc(3226, 3223, 0, door);
                 ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 78);
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, 3226);
-                rsprot_p2_12(&out, 3223);
-                rsprot_p2_12(&out, door);
-                rsprot_p2_12(&out, bucket);
-                rsprot_p2_12(&out, SLOT_BUCKET);
-                rsprot_p2_12(&out, 0);
+                wire_in_tile(&out, 3226, 3223, door);
+                wire_in_useon(&out, bucket, SLOT_BUCKET, 0);
                 selftest_handle(player, PKTOUT_NAME_OPLOCU, payload, (int)out.wpos);
                 SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the walk to the door completes");
                 SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 78,
@@ -48426,12 +48334,8 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_useon_addloc]", NULL, 0);
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, 3220);
-            rsprot_p2_12(&out, 3224);
-            rsprot_p2_12(&out, remains);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p2_12(&out, 0);
+            wire_in_tile(&out, 3220, 3224, remains);
+            wire_in_useon(&out, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPLOCU, payload, (int)out.wpos);
             /* The click latches; the next tick's phase_player tries it before
              * the first step (handle_opnpc). */
@@ -48470,10 +48374,8 @@ ToriRSServer_WorldSelftest(void)
                     rsprot_buf_wrap(&out, payload, sizeof(payload));
                     /* The client's name for him, same as every other packet
                      * that points at an npc. */
-                    rsprot_p2_12(&out, ToriRSServer_SlotMapAcquire(player, hans));
-                    rsprot_p2_12(&out, bucket);
-                    rsprot_p2_12(&out, SLOT_BUCKET);
-                    rsprot_p2_12(&out, 0);
+                    wire_in_index(&out, ToriRSServer_SlotMapAcquire(player, hans));
+                    wire_in_useon(&out, bucket, SLOT_BUCKET, 0);
                     selftest_handle(player, PKTOUT_NAME_OPNPCU, payload, (int)out.wpos);
                     SELFTEST_CHECK(selftest_settle(srv, 80) >= 0,
                                    "the walk to the npc should complete");
@@ -48496,12 +48398,8 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_useon_addobj]", NULL, 0);
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             rsprot_buf_wrap(&out, payload, sizeof(payload));
-            rsprot_p2_12(&out, 3224);
-            rsprot_p2_12(&out, 3218);
-            rsprot_p2_12(&out, bones);
-            rsprot_p2_12(&out, bucket);
-            rsprot_p2_12(&out, SLOT_BUCKET);
-            rsprot_p2_12(&out, 0);
+            wire_in_tile(&out, 3224, 3218, bones);
+            wire_in_useon(&out, bucket, SLOT_BUCKET, 0);
             selftest_handle(player, PKTOUT_NAME_OPOBJU, payload, (int)out.wpos);
             SELFTEST_CHECK(selftest_settle(srv, 20) >= 0, "the walk onto the pile completes");
             SELFTEST_CHECK(player->x == 3224 && player->z == 3218,
@@ -48547,9 +48445,7 @@ ToriRSServer_WorldSelftest(void)
                     selftest_park_player(srv, 3222, 3218);
                     ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
                     rsprot_buf_wrap(&out, payload, sizeof(payload));
-                    rsprot_p2_12(&out, bucket);
-                    rsprot_p2_12(&out, SLOT_BUCKET);
-                    rsprot_p4_1234(&out, 0);
+                    wire_in_held(&out, bucket, SLOT_BUCKET, 0);
                     rsprot_p4_1234(&out, spell);
                     selftest_handle(player, PKTOUT_NAME_OPHELDT, payload,
                                          (int)out.wpos);
@@ -48566,9 +48462,7 @@ ToriRSServer_WorldSelftest(void)
                     ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_useon_addloc]", NULL, 0);
                     ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
                     rsprot_buf_wrap(&out, payload, sizeof(payload));
-                    rsprot_p2_12(&out, 3220);
-                    rsprot_p2_12(&out, 3224);
-                    rsprot_p2_12(&out, remains);
+                    wire_in_tile(&out, 3220, 3224, remains);
                     rsprot_p4_1234(&out, spell);
                     selftest_handle(player, PKTOUT_NAME_OPLOCT, payload, (int)out.wpos);
                     selftest_tick(srv);
@@ -48617,9 +48511,7 @@ ToriRSServer_WorldSelftest(void)
                             ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_useon_addloc]", NULL, 0);
                             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
                             rsprot_buf_wrap(&out, payload, sizeof(payload));
-                            rsprot_p2_12(&out, 3220);
-                            rsprot_p2_12(&out, 3224);
-                            rsprot_p2_12(&out, remains);
+                            wire_in_tile(&out, 3220, 3224, remains);
                             rsprot_p4_1234(&out, op_spell);
                             selftest_handle(player, PKTOUT_NAME_OPLOCT, payload,
                                                  (int)out.wpos);
@@ -48638,9 +48530,7 @@ ToriRSServer_WorldSelftest(void)
                     ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_useon_addobj]", NULL, 0);
                     ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
                     rsprot_buf_wrap(&out, payload, sizeof(payload));
-                    rsprot_p2_12(&out, 3224);
-                    rsprot_p2_12(&out, 3218);
-                    rsprot_p2_12(&out, bones);
+                    wire_in_tile(&out, 3224, 3218, bones);
                     rsprot_p4_1234(&out, spell);
                     selftest_handle(player, PKTOUT_NAME_OPOBJT, payload, (int)out.wpos);
                     SELFTEST_CHECK(selftest_settle(srv, 20) >= 0,
@@ -48711,9 +48601,7 @@ ToriRSServer_WorldSelftest(void)
                         selftest_park_player(srv, 3222, 3218);
                         ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 78);
                         rsprot_buf_wrap(&out, payload, sizeof(payload));
-                        rsprot_p2_12(&out, bucket);
-                        rsprot_p2_12(&out, SLOT_BUCKET);
-                        rsprot_p4_1234(&out, 0);
+                        wire_in_held(&out, bucket, SLOT_BUCKET, 0);
                         rsprot_p4_1234(&out, unbound);
                         selftest_handle(player, PKTOUT_NAME_OPHELDT, payload,
                                              (int)out.wpos);
@@ -48812,7 +48700,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(bat > 0, "bat_bones should resolve by name, got %d", bat);
                 if( bat > 0 )
                 {
-                    uint8_t held[8];
+                    uint8_t held[10];
                     struct RsprotBuf out;
 
                     player->active_script = NULL;
@@ -48820,9 +48708,7 @@ ToriRSServer_WorldSelftest(void)
                     ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
                     inv_set(player, SLOT_BAT, bat, 1);
                     rsprot_buf_wrap(&out, held, sizeof(held));
-                    rsprot_p2_12(&out, bat);
-                    rsprot_p2_12(&out, SLOT_BAT);
-                    rsprot_p4_1234(&out, 0);
+                    wire_in_held(&out, bat, SLOT_BAT, 0);
                     selftest_handle(player, PKTOUT_NAME_OPHELD1, held, (int)out.wpos);
                     SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 3,
                                    "the declining [opheld1,bat_bones] should run, got %d",
@@ -51195,7 +51081,8 @@ ToriRSServer_WorldSelftest(void)
         {
             const struct ToriRSServerIds* ids = ToriRSServer_Ids();
             int sword = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_sword");
-            uint8_t held[8];
+            uint8_t held[10];
+            struct RsprotBuf held_w;
             static struct ToriRSServerItem saved_inv[TORIRSSERVER_INV_SLOTS];
             static struct ToriRSServerItem saved_worn[TORIRSSERVER_WORN_SLOTS];
 
@@ -51391,15 +51278,9 @@ ToriRSServer_WorldSelftest(void)
             for( int i = 0; i < TORIRSSERVER_WORN_SLOTS; i++ )
                 player->worn[i].obj_id = -1;
             inv_set(player, 3, sword, 1);
-            held[0] = (uint8_t)(sword >> 8);
-            held[1] = (uint8_t)(sword & 0xff);
-            held[2] = 0;
-            held[3] = 3;
-            held[4] = (uint8_t)(ids->com_inventory_items >> 24);
-            held[5] = (uint8_t)(ids->com_inventory_items >> 16);
-            held[6] = (uint8_t)(ids->com_inventory_items >> 8);
-            held[7] = (uint8_t)ids->com_inventory_items;
-            selftest_handle(player, PKTOUT_NAME_OPHELD2, held, 8);
+            rsprot_buf_wrap(&held_w, held, sizeof(held));
+            wire_in_held(&held_w, sword, 3, ids->com_inventory_items);
+            selftest_handle(player, PKTOUT_NAME_OPHELD2, held, (int)held_w.wpos);
             SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id == sword,
                            "with a pack loaded, an OPHELD2 wields — through [opheld2,_] in "
                            "player/scripts/equip.rs2, which is the only thing that answers "
@@ -51415,7 +51296,7 @@ ToriRSServer_WorldSelftest(void)
             for( int i = 0; i < TORIRSSERVER_WORN_SLOTS; i++ )
                 player->worn[i].obj_id = -1;
             inv_set(player, 3, sword, 1);
-            selftest_handle(player, PKTOUT_NAME_OPHELD2, held, 8);
+            selftest_handle(player, PKTOUT_NAME_OPHELD2, held, (int)held_w.wpos);
             SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id == -1,
                            "with no pack, the same click should do nothing at all, got %d",
                            player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id);
@@ -59644,18 +59525,13 @@ ToriRSServer_WorldSelftest(void)
             /* ---- craft the bone beads (shared uncut_gem.rs2 switch, LostCity
              * [opheldu,zqbevsword] / [opheldu,zqbonebeads]) ---- */
             {
-                uint8_t payload[16];
+                uint8_t payload[20];
                 struct RsprotBuf out;
 
                 inv_set(player, 0, obj_chisel, 1);
                 inv_set(player, 1, obj_pommel, 1);
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, obj_chisel);
-                rsprot_p2_12(&out, 0);
-                rsprot_p4_1234(&out, 0);
-                rsprot_p2_12(&out, obj_pommel);
-                rsprot_p2_12(&out, 1);
-                rsprot_p4_1234(&out, 0);
+                wire_in_held_on_held(&out, obj_chisel, 0, 0, obj_pommel, 1, 0);
                 selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
                 selftest_run_out(srv, 60);
                 ToriRSServer_WorldCloseModal(srv);
@@ -59665,12 +59541,7 @@ ToriRSServer_WorldSelftest(void)
                 inv_set(player, 0, obj_wire, 1);
                 inv_set(player, 1, obj_bonebeads, 1);
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, obj_bonebeads);
-                rsprot_p2_12(&out, 1);
-                rsprot_p4_1234(&out, 0);
-                rsprot_p2_12(&out, obj_wire);
-                rsprot_p2_12(&out, 0);
-                rsprot_p4_1234(&out, 0);
+                wire_in_held_on_held(&out, obj_bonebeads, 1, 0, obj_wire, 0, 0);
                 selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
                 selftest_run_out(srv, 60);
                 ToriRSServer_WorldCloseModal(srv);
@@ -59687,12 +59558,7 @@ ToriRSServer_WorldSelftest(void)
                 inv_set(player, 0, obj_chisel, 1);
                 inv_set(player, 1, obj_shard, 1);
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, obj_chisel);
-                rsprot_p2_12(&out, 0);
-                rsprot_p4_1234(&out, 0);
-                rsprot_p2_12(&out, obj_shard);
-                rsprot_p2_12(&out, 1);
-                rsprot_p4_1234(&out, 0);
+                wire_in_held_on_held(&out, obj_chisel, 0, 0, obj_shard, 1, 0);
                 selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
                 selftest_run_out(srv, 60);
                 ToriRSServer_WorldCloseModal(srv);
@@ -59709,7 +59575,7 @@ ToriRSServer_WorldSelftest(void)
             if( loc_slot >= 0 )
             {
                 int px, pz;
-                uint8_t payload[16];
+                uint8_t payload[20];
                 struct RsprotBuf out;
 
                 /* LostCity zq_tombdoor_outer_op2: searching the door at
@@ -59726,12 +59592,7 @@ ToriRSServer_WorldSelftest(void)
                 inv_set(player, 0, obj_chisel, 1);
                 inv_set(player, 1, obj_shard, 1);
                 rsprot_buf_wrap(&out, payload, sizeof(payload));
-                rsprot_p2_12(&out, obj_chisel);
-                rsprot_p2_12(&out, 0);
-                rsprot_p4_1234(&out, 0);
-                rsprot_p2_12(&out, obj_shard);
-                rsprot_p2_12(&out, 1);
-                rsprot_p4_1234(&out, 0);
+                wire_in_held_on_held(&out, obj_chisel, 0, 0, obj_shard, 1, 0);
                 ToriRSServer_CombatSetLevel(player, stat_crafting, 5);
                 selftest_handle(player, PKTOUT_NAME_OPHELDU, payload, (int)out.wpos);
                 selftest_run_out(srv, 60);
@@ -62820,12 +62681,8 @@ ToriRSServer_WorldSelftest(void)
 
                 /* ---- compost the raked patch ----------------------------- */
                 rsprot_buf_wrap(&out, pay, sizeof(pay));
-                rsprot_p2_12(&out, px);
-                rsprot_p2_12(&out, pz);
-                rsprot_p2_12(&out, patch_loc);
-                rsprot_p2_12(&out, compost);
-                rsprot_p2_12(&out, 4);
-                rsprot_p2_12(&out, 0);
+                wire_in_tile(&out, px, pz, patch_loc);
+                wire_in_useon(&out, compost, 4, 0);
                 selftest_handle(player, PKTOUT_NAME_OPLOCU, pay, (int)out.wpos);
                 /* A use-on the player is already standing beside resolves inside the
                  * packet handler and then `p_delay`s, so there is no interaction left
@@ -62839,12 +62696,8 @@ ToriRSServer_WorldSelftest(void)
 
                 /* ---- plant ----------------------------------------------- */
                 rsprot_buf_wrap(&out, pay, sizeof(pay));
-                rsprot_p2_12(&out, px);
-                rsprot_p2_12(&out, pz);
-                rsprot_p2_12(&out, patch_loc);
-                rsprot_p2_12(&out, seed);
-                rsprot_p2_12(&out, 2);
-                rsprot_p2_12(&out, 0);
+                wire_in_tile(&out, px, pz, patch_loc);
+                wire_in_useon(&out, seed, 2, 0);
                 selftest_handle(player, PKTOUT_NAME_OPLOCU, pay, (int)out.wpos);
                 /* A use-on the player is already standing beside resolves inside the
                  * packet handler and then `p_delay`s, so there is no interaction left
@@ -62864,12 +62717,8 @@ ToriRSServer_WorldSelftest(void)
 
                 /* ---- water ----------------------------------------------- */
                 rsprot_buf_wrap(&out, pay, sizeof(pay));
-                rsprot_p2_12(&out, px);
-                rsprot_p2_12(&out, pz);
-                rsprot_p2_12(&out, patch_loc);
-                rsprot_p2_12(&out, can8);
-                rsprot_p2_12(&out, 3);
-                rsprot_p2_12(&out, 0);
+                wire_in_tile(&out, px, pz, patch_loc);
+                wire_in_useon(&out, can8, 3, 0);
                 selftest_handle(player, PKTOUT_NAME_OPLOCU, pay, (int)out.wpos);
                 /* A use-on the player is already standing beside resolves inside the
                  * packet handler and then `p_delay`s, so there is no interaction left
@@ -63373,13 +63222,12 @@ ToriRSServer_WorldSelftest(void)
                 ToriRSServer_WorldSetActive(srv, p);
 
                 {
-                    uint8_t payload[6] = {
-                        (uint8_t)(fire_x[round] >> 8), (uint8_t)fire_x[round],
-                        (uint8_t)(fire_z[round] >> 8), (uint8_t)fire_z[round],
-                        (uint8_t)(logs >> 8),          (uint8_t)logs
-                    };
+                    uint8_t payload[8];
+                    struct RsprotBuf tile_w;
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, fire_x[round], fire_z[round], logs);
 
-                    selftest_handle(p, PKTOUT_NAME_OPOBJ4, payload, 6);
+                    selftest_handle(p, PKTOUT_NAME_OPOBJ4, payload, (int)tile_w.wpos);
                 }
                 /* The roll is `stat_random(firemaking, 64, 512)` and a miss
                  * re-issues through `p_opobj(4)`, so leave room for several
@@ -63671,13 +63519,11 @@ ToriRSServer_WorldSelftest(void)
             {
                 struct ToriRSServerSceneLoc* l = ToriRSServer_SceneLoc(slot);
                 static struct ToriRSServerCapture cook_menu_capture;
-                uint8_t click[6];
+                uint8_t click[8];
                 struct RsprotBuf out;
 
                 rsprot_buf_wrap(&out, click, sizeof(click));
-                rsprot_p2_12(&out, l->x);
-                rsprot_p2_12(&out, l->z);
-                rsprot_p2_12(&out, range_loc);
+                wire_in_tile(&out, l->x, l->z, range_loc);
 
                 selftest_clear_inv(player);
                 /* Five separate slots, because raw shrimp does not stack — and
@@ -63694,7 +63540,7 @@ ToriRSServer_WorldSelftest(void)
                  * declare, and "does this range declare Cook at index 0" is
                  * half of what this section is claiming. */
                 ToriRSServer_CaptureBegin(srv, &cook_menu_capture);
-                selftest_handle(player, PKTOUT_NAME_OPLOC1, click, sizeof(click));
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, click, (int)out.wpos);
                 selftest_settle(srv, 30);
                 ToriRSServer_CaptureEnd(srv);
 
@@ -64987,12 +64833,13 @@ ToriRSServer_WorldSelftest(void)
                                k_picks[i].what, placed);
 
                 {
-                    uint8_t payload[6] = { (uint8_t)(crop_x >> 8), (uint8_t)crop_x,
-                                           (uint8_t)(crop_z >> 8), (uint8_t)crop_z,
-                                           (uint8_t)(loc >> 8),    (uint8_t)loc };
+                    uint8_t payload[8];
+                    struct RsprotBuf tile_w;
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, crop_x, crop_z, loc);
 
                     selftest_handle(player, PKTOUT_NAME_OPLOC1 + (k_picks[i].op - 1),
-                                         payload, 6);
+                                         payload, (int)tile_w.wpos);
                     /* Four: the click arms, the walk is already satisfied, the
                      * script's own `p_delay(0)` costs one, and one spare. */
                     for( int tick = 0; tick < 4; tick++ )
@@ -65058,9 +64905,10 @@ ToriRSServer_WorldSelftest(void)
                                flax_obj);
                 if( flax_loc > 0 && flax_obj > 0 )
                 {
-                    uint8_t payload[6] = { (uint8_t)(crop_x >> 8),   (uint8_t)crop_x,
-                                           (uint8_t)(crop_z >> 8),   (uint8_t)crop_z,
-                                           (uint8_t)(flax_loc >> 8), (uint8_t)flax_loc };
+                    uint8_t payload[8];
+                    struct RsprotBuf tile_w;
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, crop_x, crop_z, flax_loc);
 
                     selftest_park_player(srv, crop_x - 1, crop_z);
                     selftest_clear_inv(player);
@@ -65074,7 +64922,7 @@ ToriRSServer_WorldSelftest(void)
 
                     for( int pick = 1; pick <= 5; pick++ )
                     {
-                        selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, 6);
+                        selftest_handle(player, PKTOUT_NAME_OPLOC2, payload, (int)tile_w.wpos);
                         for( int tick = 0; tick < 4; tick++ )
                             selftest_tick(srv);
                         SELFTEST_CHECK(selftest_count(player, flax_obj) == pick,

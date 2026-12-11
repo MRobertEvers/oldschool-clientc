@@ -75,6 +75,8 @@ void packet_opnpct_v25_in(RsprotExec *x, MsgOpNpcT *m);
 void packet_opnpct_v26_in(RsprotExec *x, MsgOpNpcT *m);
 /* v27 -- revs osrs1. */
 void packet_opnpct_v27_in(RsprotExec *x, MsgOpNpcT *m);
+/* v28 -- revs osrs243.4-243.7. */
+void packet_opnpct_v28_in(RsprotExec *x, MsgOpNpcT *m);
 
 /* Per-revision entry points: what revision R calls is packet_opnpct_<R>_in. */
 #define packet_opnpct_osrs1_in packet_opnpct_v27_in
@@ -101,6 +103,13 @@ void packet_opnpct_v27_in(RsprotExec *x, MsgOpNpcT *m);
 #define packet_opnpct_osrs241_in packet_opnpct_v21_in
 #define packet_opnpct_osrs242_in packet_opnpct_v22_in
 #define packet_opnpct_osrs243_in packet_opnpct_v24_in
+#define packet_opnpct_osrs243_1_in packet_opnpct_v24_in
+#define packet_opnpct_osrs243_2_in packet_opnpct_v24_in
+#define packet_opnpct_osrs243_3_in packet_opnpct_v24_in
+#define packet_opnpct_osrs243_4_in packet_opnpct_v28_in
+#define packet_opnpct_osrs243_5_in packet_opnpct_v28_in
+#define packet_opnpct_osrs243_6_in packet_opnpct_v28_in
+#define packet_opnpct_osrs243_7_in packet_opnpct_v28_in
 #define packet_opnpct_rs225_in packet_opnpct_v23_in
 #define packet_opnpct_rs245_2_in packet_opnpct_v23_in
 #define packet_opnpct_rs254_in packet_opnpct_v23_in

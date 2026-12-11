@@ -170,6 +170,14 @@ OBJ_SCALAR(boughtlink, bought_id, g2_12, p2_12)
 OBJ_SCALAR(boughttemplate, bought_template_id, g2_12, p2_12)
 OBJ_SCALAR(placeholderlink, placeholder_id, g2_12, p2_12)
 OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2_12, p2_12)
+/* Wide obj ids (docs/PACK_REVCONFIG.md, "Wide ids on the client";
+ * obj_osrs_wide_v1): the same links, four bytes. */
+OBJ_SCALAR(certlink_wide, noted_id, g4_1234, p4_1234)
+OBJ_SCALAR(certtemplate_wide, noted_template, g4_1234, p4_1234)
+OBJ_SCALAR(boughtlink_wide, bought_id, g4_1234, p4_1234)
+OBJ_SCALAR(boughttemplate_wide, bought_template_id, g4_1234, p4_1234)
+OBJ_SCALAR(placeholderlink_wide, placeholder_id, g4_1234, p4_1234)
+OBJ_SCALAR(placeholdertemplate_wide, placeholder_template_id, g4_1234, p4_1234)
 
 /* The RS2 readings that differ only in signedness. Their puts are the RS2
  * encoders (bug O3: there were none, and RS2 profiles wrote obj_osrs_v1). */
@@ -914,6 +922,36 @@ obj_countobj_put(
     p2_12(buffer, OBJ_CDEF(record)->count_co[idx]);
 }
 
+/* Wide obj ids: the variant's obj id four bytes, its count still u16. */
+static bool
+obj_countobj_wide_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigObj* object = OBJ_DEF(record);
+    int idx = state->row->field - RSCACHE_OBJ_FIELD_COUNTOBJ1;
+    assert(idx >= 0);
+    assert(idx < 10);
+    object->count_obj[idx] = (int)g4_1234(buffer);
+    object->count_co[idx] = g2_12(buffer);
+    return true;
+}
+
+static void
+obj_countobj_wide_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    int idx = row->field - RSCACHE_OBJ_FIELD_COUNTOBJ1;
+    assert(idx >= 0);
+    assert(idx < 10);
+    p1(buffer, row->code);
+    p4_1234(buffer, OBJ_CDEF(record)->count_obj[idx]);
+    p2_12(buffer, OBJ_CDEF(record)->count_co[idx]);
+}
+
 /* ---- rev 237+ entity ops (200-202) -------------------------------------- */
 
 static bool
@@ -996,7 +1034,7 @@ obj_params_get(
     int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
     if( length >= 0 )
         obj_params_release(&OBJ_DEF(record)->params);
-    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params);
+    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params, RSCACHE_PARAM_KEY_U24);
     return length < 0 || OBJ_DEF(record)->params.count == length;
 }
 
@@ -1007,7 +1045,7 @@ obj_params_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    pparams(buffer, &OBJ_CDEF(record)->params);
+    pparams(buffer, &OBJ_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
 }
 
 /* Rev 241+: a u16 count of u16 seq ids (meaning not yet known). */
@@ -1361,6 +1399,8 @@ OBJ_LAYOUT_CHECK(
     obj_osrs_v4, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
     obj_osrs_v5, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(
+    obj_osrs_wide_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 /* RS2: no 13/14/27/42 in 530/634 (their wear positions are never written);
  * 96 signed in 530, unsigned in 634; 134 unsigned in 634, signed in 670. */
 OBJ_LAYOUT_CHECK(obj_rs2_v1, .model = OBJ_MODEL_U16, .worn_offset = false,

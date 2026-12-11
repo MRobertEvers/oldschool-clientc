@@ -45,6 +45,10 @@ static const struct
     { RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24,
       &loc_osrs_v4 },
+    { RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
+          RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 |
+          RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS,
+      &loc_osrs_wide_v1 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_530, &loc_rs2_v1 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS, &loc_rs2_v2 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS |
@@ -289,6 +293,6 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
         need += 1u + (uint32_t)loc->raw_ops[i].size;
 
     need += RSCache_EntityOpsBound(&loc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&loc->params);
+    need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

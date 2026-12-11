@@ -16,7 +16,10 @@
 
 #include <rscache.h>
 
+#include <signal.h>
 #include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 static void
 rewind_for_read(struct RSCache_Buffer* buffer)
@@ -545,11 +548,11 @@ test_params(void)
 
     struct RSCache_Buffer buf;
     RSCache_BufferInitAlloc(&buf, 0);
-    pparams(&buf, &src);
+    pparams(&buf, &src, RSCACHE_PARAM_KEY_U24);
     rewind_for_read(&buf);
 
     struct RSCache_Params got = { 0 };
-    gparams(&buf, &got);
+    gparams(&buf, &got, RSCACHE_PARAM_KEY_U24);
 
     RSCACHE_CHECK_EQ(got.count, src.count);
     if( got.count == src.count )
@@ -579,10 +582,74 @@ test_params(void)
         struct RSCache_Buffer empty;
         RSCache_BufferInitAlloc(&empty, 0);
         struct RSCache_Params none = { 0 };
-        pparams(&empty, &none);
+        pparams(&empty, &none, RSCACHE_PARAM_KEY_U24);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&empty), 1);
         RSCACHE_CHECK_EQ(empty.data[0], 0);
         RSCache_BufferRelease(&empty);
+    }
+
+    /* The key width is the form's: a 4-byte key round-trips through a U32
+     * form, one byte more per entry than the U24 bytes, and the kind byte is
+     * the same. */
+    {
+        int wide_keys[] = { 0x01000001, 7 };
+        int wide_ints[] = { 42, -3 };
+        void* wide_values[] = { &wide_ints[0], &wide_ints[1] };
+        uint8_t wide_kinds[] = { RSCACHE_PARAM_INT, RSCACHE_PARAM_INT };
+        struct RSCache_Params wide = { 0 };
+        struct RSCache_Params back = { 0 };
+        struct RSCache_Buffer wb;
+
+        wide.keys = wide_keys;
+        wide.values = wide_values;
+        wide.kinds = wide_kinds;
+        wide.count = 2;
+        wide.capacity = 2;
+        RSCache_BufferInitAlloc(&wb, 0);
+        pparams(&wb, &wide, RSCACHE_PARAM_KEY_U32);
+        RSCACHE_CHECK_EQ(RSCache_BufferLength(&wb), 1 + 2 * (1 + 4 + 4));
+        RSCACHE_CHECK_EQ(RSCache_BufferParamsBound(&wide, RSCACHE_PARAM_KEY_U32),
+                         RSCache_BufferLength(&wb));
+        RSCACHE_CHECK_EQ(wb.data[1], RSCACHE_PARAM_INT);
+        RSCACHE_CHECK_EQ(wb.data[2], 0x01);
+        rewind_for_read(&wb);
+        gparams(&wb, &back, RSCACHE_PARAM_KEY_U32);
+        RSCACHE_CHECK_EQ(back.count, 2);
+        if( back.count == 2 )
+        {
+            RSCACHE_CHECK_EQ(back.keys[0], 0x01000001);
+            RSCACHE_CHECK_EQ(back.keys[1], 7);
+            RSCACHE_CHECK_EQ(*(int*)back.values[0], 42);
+            RSCACHE_CHECK_EQ(*(int*)back.values[1], -3);
+        }
+        for( int i = 0; i < back.count; i++ )
+            free(back.values[i]);
+        free(back.keys);
+        free(back.values);
+        free(back.kinds);
+        RSCache_BufferRelease(&wb);
+
+        /* A 3-byte form refuses a key it cannot state, in every build. */
+        {
+            pid_t pid = fork();
+
+            if( pid == 0 )
+            {
+                struct RSCache_Buffer nb;
+
+                freopen("/dev/null", "w", stderr);
+                RSCache_BufferInitAlloc(&nb, 0);
+                pparams(&nb, &wide, RSCACHE_PARAM_KEY_U24);
+                _exit(0);
+            }
+            else
+            {
+                int status = 0;
+
+                waitpid(pid, &status, 0);
+                RSCACHE_CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
+            }
+        }
     }
 }
 

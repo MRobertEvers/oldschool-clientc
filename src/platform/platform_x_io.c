@@ -488,6 +488,24 @@ PlatformX_IO_InitScriptPath(
  * map locs are encrypted the key store is made here, with the LOADED keys of
  * `<dir>/xteas.json` when the lane ships one (platform/platform_map_keys.h).
  */
+/*
+ * The cache revision the client picked (app_wide_ids_settle): the decode
+ * workers decode with the same tables as the game thread. After InitCacheId.
+ */
+void
+PlatformX_IO_InitCacheRevision(
+    struct PlatformX_IO* px,
+    const struct RSCache_Rev* rev)
+{
+    assert(px);
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    if( rev )
+        px->cache_profile = RSCache_ProfileFromRev(rev);
+#else
+    (void)rev;
+#endif
+}
+
 void
 PlatformX_IO_InitCacheId(
     struct PlatformX_IO* px,

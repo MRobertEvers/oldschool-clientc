@@ -34,8 +34,8 @@
  *   configs = <walk roots under content; the first is rank 0>
  *   lanes   = <lanes whose allocs are loaded as names>
  *
- *   [name_hashes]
- *   <index> = <file of `<group id> = <hash>` lines>
+ * A group's reference-table name hash is its line's hashname("...") /
+ * hashcode(N) (RSCache_PackRevGroup.hash), else its name's.
  *
  * The id policy is the caller's: a revconfig is loaded before cp_rev_open.
  */

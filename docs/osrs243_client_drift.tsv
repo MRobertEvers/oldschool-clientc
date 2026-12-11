@@ -1,0 +1,107 @@
+# osrs243: fields a player sees that the server's record states differently
+# from the cache's (client) record. Coordinator decision 2 (ii): each is either
+# a torirs record replaced whole (configs/torirs + except()) or drift to delete;
+# the owner decides per group. Not moved. Measured: the full-tree client
+# (pack/osrs243_tree, content 5cb769de3) decoded by cachepack unpack --compare
+# against cache.osrs243; desc, category and params (decision 2 (i)) left out.
+# type	record	field	cache value	tree value	file:line that states it
+loc	dwarf_gold_depleted	op3	default	hidden	server/scripts/skill_mining/configs/rocks.loc:462
+loc	dwarf_gold_mine	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:447
+loc	dwarf_gold_mine_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:452
+loc	dwarf_gold_mine_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:457
+loc	fountain_of_rune_obelisk_desktop	op1	default	Recharge-jewellery	server/scripts/minigames/minigame_fountain_of_rune/configs/fountain_of_rune.loc:3
+loc	godwars_icecave_bridge01	op1	default	Cross	server/scripts/areas/area_godwars/configs/godwars.loc:3
+loc	godwars_icecave_bridge01_mirror	op1	default	Cross	server/scripts/areas/area_godwars/configs/godwars.loc:6
+loc	godwars_icecave_bridge_middle01	op1	default	Cross	server/scripts/areas/area_godwars/configs/godwars.loc:9
+loc	limestone_rock_noore	op3	default	hidden	server/scripts/skill_mining/configs/rocks.loc:160
+loc	lotr_mine_wall_adamant_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:372
+loc	lotr_mine_wall_adamant_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:377
+loc	lotr_mine_wall_adamant_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:382
+loc	lotr_mine_wall_adamant_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:387
+loc	lotr_mine_wall_clay_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:252
+loc	lotr_mine_wall_clay_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:257
+loc	lotr_mine_wall_clay_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:262
+loc	lotr_mine_wall_clay_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:267
+loc	lotr_mine_wall_coal_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:332
+loc	lotr_mine_wall_coal_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:337
+loc	lotr_mine_wall_coal_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:342
+loc	lotr_mine_wall_coal_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:347
+loc	lotr_mine_wall_copper_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:272
+loc	lotr_mine_wall_copper_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:277
+loc	lotr_mine_wall_copper_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:282
+loc	lotr_mine_wall_copper_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:287
+loc	lotr_mine_wall_depleted_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:392
+loc	lotr_mine_wall_depleted_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:397
+loc	lotr_mine_wall_depleted_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:402
+loc	lotr_mine_wall_depleted_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:407
+loc	lotr_mine_wall_iron_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:312
+loc	lotr_mine_wall_iron_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:317
+loc	lotr_mine_wall_iron_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:322
+loc	lotr_mine_wall_iron_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:327
+loc	lotr_mine_wall_mithril_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:352
+loc	lotr_mine_wall_mithril_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:357
+loc	lotr_mine_wall_mithril_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:362
+loc	lotr_mine_wall_mithril_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:367
+loc	lotr_mine_wall_tin_l	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:292
+loc	lotr_mine_wall_tin_mid	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:297
+loc	lotr_mine_wall_tin_r	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:302
+loc	lotr_mine_wall_tin_single	op3	Hidden	hidden	server/scripts/skill_mining/configs/rocks.loc:307
+loc	max_evergreen	op3	default	hidden	server/scripts/skill_woodcutting/configs/trees.loc:291
+loc	misc_dummy_teaktree	op3	default	hidden	server/scripts/skill_woodcutting/configs/trees.loc:567
+loc	nex_icicle_1	op1	default	Attack	server/scripts/areas/area_godwars/configs/godwars.loc:15
+loc	pmoon_trap_activated	op1	default	Check	server/scripts/skill_hunter/configs/moss_lizard.loc:4
+loc	pvpa_access_gate_l_open	op1	default	Close	server/scripts/doors/configs/doors.loc:1879
+loc	pvpa_access_gate_r_open	op1	default	Close	server/scripts/doors/configs/doors.loc:1888
+loc	raids_icedemon_brazier_unlit	op3	default	hidden	server/scripts/minigames/minigame_cox/configs/cox.loc:58
+loc	raids_olmic_head	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:45
+loc	raids_olmic_head2	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:48
+loc	raids_wall_top_corner_inner	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:24
+loc	raids_wall_top_corner_inner	blockwalk	1	0	server/scripts/minigames/minigame_cox/configs/cox.loc:23
+loc	raids_wall_top_corner_outer	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:28
+loc	raids_wall_top_corner_outer	blockwalk	1	0	server/scripts/minigames/minigame_cox/configs/cox.loc:27
+loc	raids_wall_top_edge	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:20
+loc	raids_wall_top_edge	blockwalk	1	0	server/scripts/minigames/minigame_cox/configs/cox.loc:19
+loc	raids_wall_top_filled	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:32
+loc	raids_wall_top_filled	blockwalk	1	0	server/scripts/minigames/minigame_cox/configs/cox.loc:31
+loc	raids_wall_top_plane	blockrange	default	0	server/scripts/minigames/minigame_cox/configs/cox.loc:16
+loc	raids_wall_top_plane	blockwalk	1	0	server/scripts/minigames/minigame_cox/configs/cox.loc:15
+loc	shade_lair_temple_altar	op1	default	Pray-at	server/scripts/minigames/game_mortton/configs/mortton.loc:376
+loc	slug2_hidden_entrance	op1	default	Push	server/scripts/quests/quest_theslugmenace/configs/theslugmenace.loc:11
+loc	temple_pyre_bones_logs	name	Basic Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:273
+loc	temple_pyre_bones_magic	name	Magic Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:313
+loc	temple_pyre_bones_maple	name	Maple Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:297
+loc	temple_pyre_bones_oak	name	Oak Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:281
+loc	temple_pyre_bones_willow	name	Willow Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:289
+loc	temple_pyre_bones_yew	name	Yew Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:305
+loc	temple_pyre_logs	name	Basic Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:237
+loc	temple_pyre_magic	name	Magic Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:267
+loc	temple_pyre_maple	name	Maple Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:255
+loc	temple_pyre_oak	name	Oak Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:243
+loc	temple_pyre_willow	name	Willow Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:249
+loc	temple_pyre_yew	name	Yew Pyre	Funeral Pyre	server/scripts/minigames/game_mortton/configs/mortton.loc:261
+loc	templefire_altar_nofire_broken	name	Broken Fire altar	Broken fire altar	server/scripts/minigames/game_mortton/configs/mortton.loc:228
+loc	wild_cave_exit_mid	op1	default	Exit	server/scripts/minigames/minigame_revcaves/configs/revcaves.loc:4
+loc	wint_herb_roots	op3	default	hidden	server/scripts/minigames/minigame_wintertodt/configs/wintertodt.loc:10
+npc	crystal_hunllef_magic	headicon/headicon1	headicon=default	headicon1=440,2	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:799
+npc	crystal_hunllef_magic_hm	headicon/headicon1	headicon=default	headicon1=440,2	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:965
+npc	crystal_hunllef_melee	headicon/headicon1	headicon=default	headicon1=440,0	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:705
+npc	crystal_hunllef_melee_hm	headicon/headicon1	headicon=default	headicon1=440,0	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:871
+npc	crystal_hunllef_ranged	headicon/headicon1	headicon=default	headicon1=440,1	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:752
+npc	crystal_hunllef_ranged_hm	headicon/headicon1	headicon=default	headicon1=440,1	server/scripts/minigames/minigame_gauntlet/configs/gauntlet_monsters.npc:918
+npc	elvarg_alive	readyanim	default	dragon_ready	server/scripts/quests/quest_dragon/configs/quest_dragon.npc:179
+npc	elvarg_alive	size	default	4	server/scripts/quests/quest_dragon/configs/quest_dragon.npc:178
+npc	elvarg_alive	walkanim	default	dragon_walk	server/scripts/quests/quest_dragon/configs/quest_dragon.npc:180
+npc	enakh_lazim_altar_multinpc	op1	default	Talk-to	server/scripts/quests/quest_enakhraslament/configs/enakhraslament.npc:21
+npc	enakh_lazim_fallen_statue_east_multinpc	op1	default	Talk-to	server/scripts/quests/quest_enakhraslament/configs/enakhraslament.npc:15
+npc	enakh_lazim_pedestal_multinpc	op1	default	Talk-to	server/scripts/quests/quest_enakhraslament/configs/enakhraslament.npc:18
+npc	enakh_lazim_statue_east_multinpc	op1	default	Talk-to	server/scripts/quests/quest_enakhraslament/configs/enakhraslament.npc:12
+npc	fever_port_ship_teach	op1	default	Talk-to	server/scripts/quests/quest_cabinfever/configs/cabinfever.npc:11
+npc	inferno_tzkalzuk_placeholder	turnspeed	default	0	server/scripts/minigames/minigame_inferno/configs/inferno.npc:86
+npc	royal_cutscene_prince_brand	op1	default	Talk-to	server/scripts/quests/quest_royaltrouble/configs/royaltrouble.npc:7
+npc	royal_cutscene_princess_astrid	op1	default	Talk-to	server/scripts/quests/quest_royaltrouble/configs/royaltrouble.npc:10
+npc	slug2_holgart_jeb	op1	default	Talk-to	server/scripts/quests/quest_theslugmenace/configs/theslugmenace.npc:14
+npc	slug2_jeb	op1	default	Talk-to	server/scripts/quests/quest_theslugmenace/configs/theslugmenace.npc:11
+npc	slug2_oniall	op1	default	Talk-to	server/scripts/quests/quest_theslugmenace/configs/theslugmenace.npc:8
+npc	tbwt_tamayu_multinpc_house	multinpc7	tbwt_tamayu	tbwt_tamayu_final	server/scripts/quests/quest_tbwt/configs/tbwt_npcs.npc:4
+npc	verzik_initial	op1	default	Talk-to	server/scripts/minigames/minigame_tob/configs/tob.npc:1302
+npc	verzik_initial_hard	op1	default	Talk-to	server/scripts/minigames/minigame_tob/configs/tob_verzik.npc:306

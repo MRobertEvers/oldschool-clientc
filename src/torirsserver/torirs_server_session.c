@@ -7,6 +7,7 @@
  */
 
 #include "torirs_server_session.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_recording.h"
 #include "mem/torirs_mem.h"
 
@@ -693,6 +694,117 @@ login_refused(
  * made; the log names every index that differs. 1 after such a refusal, 0
  * when the login goes on (also with the check off).
  */
+const char*
+ToriRSServer_WorldPackName(void)
+{
+    const struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
+
+    /* A world booted from no server cache (the server pack beside a Jagex
+     * cache) has no stamp, and states the none name: it holds a login to its
+     * revision only (ToriRSServer_LoginAgreementHolds). */
+    return running ? running->stamp.name : OSRS_LOGIN_PACK_NONE;
+}
+
+int
+ToriRSServer_LoginAgreementHolds(
+    const struct ToriRSServerWire* wire,
+    const char* world_pack,
+    int marked,
+    const uint8_t* body,
+    int body_len,
+    int* pos,
+    char* why,
+    size_t why_size)
+{
+    char revision[OSRS_LOGIN_AGREEMENT_NAME_MAX];
+    char pack[OSRS_LOGIN_AGREEMENT_NAME_MAX];
+
+    assert(wire);
+    assert(world_pack);
+    assert(world_pack[0]);
+    assert(pos);
+    assert(why);
+    assert(why_size > 0);
+    if( !marked )
+    {
+        /* A stock client states no names and is judged as it always was --
+         * except by a world on a derived revision, whose wide forms it
+         * cannot read. */
+        if( !wire->wide_ids )
+            return 1;
+        snprintf(why, why_size,
+                 "client said nothing (a stock login), stamp says %s/%s: a stock client cannot "
+                 "read %s's wide ids",
+                 wire->name, world_pack, wire->name);
+        return 0;
+    }
+    assert(body || body_len == 0);
+    if( !osrs_login_agreement_name_read(body, body_len, pos, revision) )
+    {
+        snprintf(why, why_size,
+                 "client said no readable revision (empty, over %d bytes or unterminated), "
+                 "stamp says %s/%s",
+                 OSRS_LOGIN_AGREEMENT_NAME_MAX - 1, wire->name, world_pack);
+        return 0;
+    }
+    if( !osrs_login_agreement_name_read(body, body_len, pos, pack) )
+    {
+        snprintf(why, why_size,
+                 "client said %s and no readable pack revconfig (empty, over %d bytes or "
+                 "unterminated), stamp says %s/%s",
+                 revision, OSRS_LOGIN_AGREEMENT_NAME_MAX - 1, wire->name, world_pack);
+        return 0;
+    }
+    /* A world of no pack has no stamp to hold the client's pack to: it was
+     * booted from the server pack, which no pack revconfig built, while the
+     * client states what its revconfig names. Refusing there refused every
+     * client of the live world (2026-12-11). The revision is compared on
+     * every world: it is what the wire's ids are read by. */
+    if( strcmp(revision, wire->name) == 0 &&
+        (strcmp(world_pack, OSRS_LOGIN_PACK_NONE) == 0 || strcmp(pack, world_pack) == 0) )
+        return 1;
+    snprintf(why, why_size, "client said %s/%s, stamp says %s/%s", revision, pack, wire->name,
+             world_pack);
+    return 0;
+}
+
+/*
+ * The ToriRS agreement (login_osrs_block.h): after the username, a marked
+ * login states the revision its client speaks and the pack revconfig its
+ * cache was built from. Both are compared with this world's wire and stamp,
+ * always -- the one check that holds for a cache JS5 filled, which carries
+ * no pack.stamp to refuse it at the client's boot: such a client reads its
+ * cache narrow, and a world that serves osrs243_<set> would otherwise hand it
+ * ids it decodes as others. An unmarked (stock) login is refused only by a
+ * derived-revision world. 1 after a refusal, answered 6 like a CRC mismatch.
+ */
+static int
+login_build_refused(
+    struct ToriRSServerSession* session,
+    struct ToriRSServer* srv,
+    const uint8_t* body,
+    int body_len,
+    int pos,
+    const char* user)
+{
+    const struct ToriRSServerWire* wire;
+    char why[512];
+    uint8_t refused = OSRS_LOGINRES_CLIENT_OUT_OF_DATE;
+
+    assert(session);
+    assert(user);
+    wire = (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
+    if( ToriRSServer_LoginAgreementHolds(wire, ToriRSServer_WorldPackName(),
+                                         session->torirs_control, body, body_len, &pos, why,
+                                         sizeof(why)) )
+        return 0;
+    fprintf(stderr, "torirsserver: login refused for '%s': %s; answered %d (game updated)\n",
+            user, why, refused);
+    ToriRSServer_SessionSend(session, &refused, 1);
+    session->state = TORIRSSERVER_SESSION_DEAD;
+    return 1;
+}
+
 static int
 login_crcs_refused(
     struct ToriRSServerSession* session,
@@ -1243,11 +1355,19 @@ step_login(
             rsprot_gjstr_copy(&body, user, sizeof(user));
             if( !rsprot_buf_ok(&body) || !user[0] )
                 snprintf(user, sizeof(user), "%s", "Player");
+            if( login_build_refused(session, srv, session->in + body_off, body_len,
+                                    (int)body.rpos, user) )
+                return 1;
             if( login_crcs_refused(session, srv, session->in + body_off, body_len, user) )
                 return 1;
         }
-        else if( login_crcs_refused(session, srv, session->in, 0, user) )
-            return 1;
+        else
+        {
+            if( login_build_refused(session, srv, NULL, 0, 0, user) )
+                return 1;
+            if( login_crcs_refused(session, srv, session->in, 0, user) )
+                return 1;
+        }
     }
     else if( session->reconnect )
     {
@@ -1595,7 +1715,6 @@ step_online(
                                                session->pending_opcode, session->in + len_bytes,
                                                payload_len, len_bytes);
 
-        if( wire->translate_in )
         {
             uint8_t xlat[TORIRSSERVER_SESSION_IN_MAX];
             int xlat_len = 0;
@@ -1603,6 +1722,9 @@ step_online(
                                                 session->in + len_bytes, payload_len, xlat,
                                                 (int)sizeof(xlat), &xlat_len);
 
+            /* A socket's bytes: a body its revision's layout does not read is
+             * dropped here, the one place a wrong body is not a contract
+             * violation. What the handlers get is a canonical body. */
             if( translated == PKTOUT_NAME_NONE )
             {
                 if( session->verbose )
@@ -1611,23 +1733,12 @@ step_online(
             }
             else
             {
+                /* Addressed to whoever this connection is, not to "the world's
+                 * player": with two sessions the second one's clicks used to
+                 * move the first one's character. */
                 (void)srv;
                 ToriRSServer_WorldInput(session->player, translated, xlat, xlat_len);
             }
-        }
-        else if( name == PKTOUT_NAME_NONE )
-        {
-            if( session->verbose )
-                fprintf(stderr, "torirsserver: <- unknown op %d (%d bytes)\n",
-                        session->pending_opcode, payload_len);
-        }
-        else
-        {
-            /* Addressed to whoever this connection is, not to "the world's
-             * player": with two sessions the second one's clicks used to move
-             * the first one's character. */
-            (void)srv;
-            ToriRSServer_WorldInput(session->player, name, session->in + len_bytes, payload_len);
         }
 
         /* No answer leaves from here: the packet is handled inside the next

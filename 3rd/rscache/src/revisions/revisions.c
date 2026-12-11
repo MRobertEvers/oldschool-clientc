@@ -1,6 +1,7 @@
 #include "revisions.h"
 #include <assert.h>
 
+#include <stdio.h>
 #include <string.h>
 
 /*
@@ -82,6 +83,15 @@ RSCache_ProfileByName(
             return true;
         }
     }
+    /* osrs243's derived revisions (osrs243_<set>): by name, as the registry's. */
+    for( int m = 1; m < 8; m++ )
+    {
+        if( strcmp(RSCACHE_REV_OSRS243_WIDE[m].name, name) == 0 )
+        {
+            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_WIDE[m]);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -103,4 +113,159 @@ RSCache_ProfileForIdentity(
     profile.rev = RSCache_RevForIdentity(game, epoch, revision, quirks);
 
     return profile;
+}
+
+/* ---- wide ids ------------------------------------------------------------ */
+
+static const struct
+{
+    const char* name;
+    uint32_t bit;
+} k_wide_types[] = {
+    { "loc", RSCACHE_WIDE_LOC },
+    { "npc", RSCACHE_WIDE_NPC },
+    { "obj", RSCACHE_WIDE_OBJ },
+};
+
+#define WIDE_TYPE_COUNT ((int)(sizeof(k_wide_types) / sizeof(k_wide_types[0])))
+
+/* The mask of a wide table, or -1 for any other table (compared entry by
+ * entry: ordering pointers into different objects is undefined). */
+static int
+wide_table_mask(const struct RSCache_Rev* rev)
+{
+    for( int m = 0; m < 8; m++ )
+    {
+        if( rev == &RSCACHE_REV_OSRS243_WIDE[m] )
+            return m;
+    }
+    return -1;
+}
+
+uint32_t
+RSCache_WideTypeBit(
+    const char* name,
+    size_t length)
+{
+    assert(name);
+    for( int i = 0; i < WIDE_TYPE_COUNT; i++ )
+    {
+        if( strlen(k_wide_types[i].name) == length &&
+            memcmp(k_wide_types[i].name, name, length) == 0 )
+            return k_wide_types[i].bit;
+    }
+    return 0;
+}
+
+bool
+RSCache_WideParse(
+    const char* text,
+    uint32_t* out_mask,
+    char* bad,
+    size_t bad_size)
+{
+    uint32_t mask = 0;
+
+    assert(text);
+    assert(out_mask);
+    assert(bad);
+    assert(bad_size > 0);
+    bad[0] = '\0';
+    while( *text )
+    {
+        size_t length = 0;
+        uint32_t bit;
+
+        while( *text == ' ' || *text == '\t' || *text == ',' || *text == '\r' || *text == '\n' )
+            text++;
+        if( !*text )
+            break;
+        while( text[length] && text[length] != ' ' && text[length] != '\t' &&
+               text[length] != ',' && text[length] != '\r' && text[length] != '\n' )
+            length++;
+        if( length == 3 && memcmp(text, "all", 3) == 0 )
+            bit = RSCACHE_WIDE_ALL;
+        else
+            bit = RSCache_WideTypeBit(text, length);
+        if( !bit )
+        {
+            size_t n = length < bad_size - 1 ? length : bad_size - 1;
+            memcpy(bad, text, n);
+            bad[n] = '\0';
+            return false;
+        }
+        mask |= bit;
+        text += length;
+    }
+    *out_mask = mask;
+    return true;
+}
+
+int
+RSCache_WideName(
+    uint32_t mask,
+    char* out,
+    size_t out_size)
+{
+    int at = 0;
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    for( int i = 0; i < WIDE_TYPE_COUNT; i++ )
+    {
+        if( !(mask & k_wide_types[i].bit) )
+            continue;
+        at += snprintf(
+            out + (at < (int)out_size ? at : (int)out_size - 1),
+            at < (int)out_size ? out_size - (size_t)at : 1,
+            "%s%s",
+            at ? " " : "",
+            k_wide_types[i].name);
+    }
+    return at;
+}
+
+const struct RSCache_Rev*
+RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask)
+{
+    assert(rev);
+    if( mask & ~RSCACHE_WIDE_ALL )
+        return NULL;
+    /* A derived revision derives from its base. */
+    if( wide_table_mask(rev) >= 0 )
+        rev = &RSCACHE_REV_OSRS243;
+    if( mask == 0 )
+        return rev;
+    /* Only the latest revision has wide forms: ours sit beside its layout. */
+    if( rev != &RSCACHE_REV_OSRS243 )
+        return NULL;
+    return &RSCACHE_REV_OSRS243_WIDE[mask];
+}
+
+bool
+RSCache_ProfileWiden(
+    struct RSCache* cache,
+    uint32_t mask)
+{
+    const struct RSCache_Rev* derived;
+
+    assert(cache);
+    derived = RSCache_RevDerived(RSCache_ProfileRev(cache), mask);
+    if( !derived )
+        return false;
+    cache->rev = derived;
+    return true;
+}
+
+uint32_t
+RSCache_ProfileWide(const struct RSCache* cache)
+{
+    int mask;
+
+    assert(cache);
+    mask = wide_table_mask(cache->rev);
+    return mask > 0 ? (uint32_t)mask : 0;
 }

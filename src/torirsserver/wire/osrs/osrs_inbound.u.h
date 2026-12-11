@@ -2,6 +2,10 @@
 #include "torirsserver/wire/core/wire_in.h"
 
 #include "packets/friendchat_setrank.h"
+#include "packets/if_buttonx.h"
+#include "packets/if_subop.h"
+#include "packets/resume_p_objdialog.h"
+#include "torirsserver/wire/core/wire_if_inbound.h"
 #include "packets/client_cheat.h"
 #include "packets/opnpc6.h"
 #include "packets/opworldentity1.h"
@@ -74,7 +78,7 @@
     do                                                                                \
     {                                                                                 \
         RsprotCodecFn decode_fn_ =                                                    \
-            rsprot_version_pick(TABLE, TABLE##_count, rsprot_osrs(WIRE_REV));        \
+            rsprot_version_pick(TABLE, TABLE##_count, ((RsprotRev){ WIRE_RSPROT_REV }));        \
         if( !decode_fn_ )                                                             \
             return PKTOUT_NAME_NONE;                                                  \
         decode_fn_(wire_in_reader(&r, in, in_len), &(M));                             \
@@ -87,7 +91,7 @@
 static int
 wosrs_client_prot_is(int wire_opcode, char const* prot)
 {
-    RsprotRevTable const* table = rsprot_rev_table(rsprot_osrs(WIRE_REV));
+    RsprotRevTable const* table = rsprot_rev_table(((RsprotRev){ WIRE_RSPROT_REV }));
 
     assert(table);
     for( int i = 0; i < table->client_count; i++ )
@@ -530,7 +534,7 @@ wosrs_inbound_translate(
 
         RsprotCodecFn fn = rsprot_version_pick(rsprot_if_script_trigger_in,
                                                rsprot_if_script_trigger_in_count,
-                                               rsprot_osrs(WIRE_REV));
+                                               ((RsprotRev){ WIRE_RSPROT_REV }));
 
         if( !fn )
             return PKTOUT_NAME_NONE;
@@ -546,6 +550,50 @@ wosrs_inbound_translate(
      * 239 and every revision since, or is dropped: passing an untranslated body to a handler is
      * the failure this file exists to remove -- it frames, it validates, and
      * it acts on numbers that came out of the wrong bytes. */
+    /* IF_BUTTONX / IF_SUBOP / RESUME_P_OBJDIALOG through the revision's codec,
+     * into the canonical bodies: a derived revision (osrs243_<set>) has its
+     * obj four bytes on the wire, and the classic layout wire_in_body reads
+     * would not frame it. */
+    case PKTOUT_NAME_IF_BUTTONX:
+    {
+        MsgIfButtonX m = {0};
+        struct WireIfButton button;
+
+        DECODE(rsprot_if_buttonx_in, m);
+        button.component_id = m.combined_id;
+        button.sub = m.sub;
+        button.object_id = m.obj;
+        button.op = m.op;
+        button.subop = -1;
+        if( button.op < 1 || button.op > 10 )
+            return PKTOUT_NAME_NONE;
+        wire_in_if_button(&w, &button, 0);
+        break;
+    }
+    case PKTOUT_NAME_IF_SUBOP:
+    {
+        MsgIfSubOp m = {0};
+        struct WireIfButton button;
+
+        DECODE(rsprot_if_subop_in, m);
+        button.component_id = m.combined_id;
+        button.sub = m.sub;
+        button.object_id = m.obj;
+        button.op = m.op;
+        button.subop = m.subop;
+        if( button.op < 1 || button.op > 10 )
+            return PKTOUT_NAME_NONE;
+        wire_in_if_button(&w, &button, 1);
+        break;
+    }
+    case PKTOUT_NAME_RESUME_P_OBJDIALOG:
+    {
+        MsgResumePObjDialog m = {0};
+
+        DECODE(rsprot_resume_p_objdialog_in, m);
+        wire_in_resume_object(&w, m.obj);
+        break;
+    }
     default:
         return wire_in_body(name, in, in_len, out, out_cap, out_len);
     }

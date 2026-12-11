@@ -412,6 +412,6 @@ RSCache_Dat2ConfigSequenceEncodeBound(const struct RSCache_Dat2ConfigSequence* d
     need += (uint32_t)def->rs2_727_sound_volume_count * 3u;
     need += (uint32_t)def->rs2_727_sound_rate_count * 6u;
     /* RS2-727 249: the shared params bound, plus the code. */
-    need += 1u + RSCache_BufferParamsBound(&def->rs2_727_params);
+    need += 1u + RSCache_BufferParamsBound(&def->rs2_727_params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

@@ -869,6 +869,7 @@ peer_login(
 
     ToriRS_Network_Init(&peer->net, GameProtoRev_OSRS239(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
+    ToriRS_Network_SetPackRevconfig(&peer->net, ToriRSServer_WorldPackName());
     peer->player_table = calloc(1, peer->net.rev->player_info_state_size());
     assert(peer->player_table);
     ToriRS_Network_SetSeedFn(&peer->net, seed_fn, NULL);

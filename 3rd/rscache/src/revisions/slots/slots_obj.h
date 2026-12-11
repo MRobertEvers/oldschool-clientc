@@ -49,6 +49,9 @@
 #define RSCACHE_OBJ_SLOTS_OSRS241 { .obj = &obj_osrs_v5, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS242 { .obj = &obj_osrs_v5, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS243 { .obj = &obj_osrs_v5, .obj_jag = NULL }
+/* `[ids] wide` names this type (docs/PACK_REVCONFIG.md, "Wide ids on the
+ * client"); src/revisions/tables/osrs243_wide.c. */
+#define RSCACHE_OBJ_SLOTS_OSRS243_WIDE { .obj = &obj_osrs_wide_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_RS530 { .obj = &obj_rs2_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_RS558 { .obj = &obj_rs2_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_RS634 { .obj = &obj_rs2_v2, .obj_jag = NULL }

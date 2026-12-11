@@ -635,7 +635,7 @@ rnd_params(struct RSCache_Params* params)
     p1(&w, 0); /* slack: the long reader wants a byte past its payload */
     struct RSCache_Buffer rd;
     RSCache_BufferInit(&rd, bytes, w.position);
-    RSCache_BufferGparams(&rd, params);
+    RSCache_BufferGparams(&rd, params, RSCACHE_PARAM_KEY_U24);
 }
 
 static void

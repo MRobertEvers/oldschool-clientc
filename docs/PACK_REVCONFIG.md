@@ -368,9 +368,6 @@ content = ../..
 rev     = osrs243
 configs = configs server/scripts
 client  = pure
-
-[name_hashes]
-8 = 8_sprites.hashes
 ```
 
 - `[sources]` is the packers' section, carried by rscache as written.
@@ -387,10 +384,12 @@ client  = pure
   index's table version, group versions and name flags continue from the
   base's. That is what makes the output identical to today's bake; a tree
   with no base writes only what it states.
-- `[name_hashes]` is interim. 19,025 groups of Jagex's (music, sprites,
-  binary, clientscripts) are stored under a name hash that is not the hash
-  of any name the tree holds, so a pack-file line cannot express it. Each
-  index's `<group id> = <hash>` file carries them until pack files can.
+- A group's name hash is on its own line. 19,025 groups of Jagex's
+  (music, sprites, binary, clientscripts) are stored under a name hash that
+  is not the hash of their name; their line says so as a tree's pack line
+  does, `<id> = <name> hashname("<text>")` or `<id> = <name> hashcode(N)`
+  (one grammar, `3rd/rscache/src/rscache_packline.h`). The `[name_hashes]`
+  section and its `.hashes` files are gone; the loader refuses the section.
 - `include` adds another pack revconfig's indexes, groups and tables to this
   one. It can only **add**: a second line for the same index or group
   appends its tables, and a duplicate name is still an error. A lane is a
@@ -538,9 +537,11 @@ holds is what its pack files name.
   varbits, ported npcs, 99 sprite groups) are authored files that only
   `pack/torirs` names.
 - **A Jagex record a world replaces** is left out of the Jagex file's
-  line in that world's pack file and stated whole in the world's own
-  file. Every record a pack packs comes from exactly one named file; the
-  same record in two named files is a build error naming both.
+  line in that world's pack file with `except("<name>")` after the table
+  it comes from, and stated whole in the world's own file. Every record a
+  pack packs comes from exactly one named file; the same record in two
+  named files is a build error naming both, and an `except` naming a
+  record the table does not hold is one too.
 - **What the compiler needs and no client reads** (a varc's `type`) is
   the record's server section, stated once for every world.
 - **The cache lane** `torirslive`, which today is baked over the cache by
@@ -564,9 +565,30 @@ to be (2026-12-11):
 | `gauntlet_recipes`, `gauntlet_overlay` (ops, click masks, names), clientscript 6716 `torirs_settings_get` | 3 | `<kind>/torirs/`, named by `pack/torirs` |
 | Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the pool file packs as the cache |
 
-Still to measure: how many authored blocks change a value the client
-reads on a Jagex record (a name, an op, a model). Those are the torirs
-world's changes too, and are counted by field before they are moved.
+Resolved since: `enum_5605` was drift and is the cache's record again;
+the eight interfaces and six synths pack as the cache (the synths packed
+from stale `.memberpack` files beside the sources), so `pure_assets.txt`
+went from 23 groups to 9.
+
+**What is live today.** The client the live world serves is the pristine
+`cache.osrs243` plus the `torirslive` lane and nothing else: `enum_3504`,
+two fps clientscripts, and the login screen's binary, sprites and song
+from OpenRS2 2740. None of the tree's own client records or assets has
+ever reached a live client. So the `torirs` client is a visible change
+when it ships: it adds 50 records, 99 sprite groups, 2 interfaces and 1
+clientscript of ours to the lane's content.
+
+**Gate for the `torirs` client.** It equals the live client plus exactly
+the list of moved files, group by group; every group a non-`torirs/`
+line packs equals the cache's group (checked on the packed bytes, when
+the cache is present).
+
+**Server values a player sees.** 93 Jagex records (100 fields) have a
+server section value that differs from what the client's copy shows: a
+name, an op, a model. `docs/osrs243_client_drift.tsv` lists them. They
+stay server-only until each group is decided: the server takes the
+cache's value, or the record becomes a `torirs` record the client gets
+too.
 
 ### The pure client: how the tree says it (interim)
 
@@ -580,8 +602,19 @@ Three pieces, each checkable on its own (2026-12-11):
   for a name like `osrs243`; `--tree-client` turns it off, `--pure` turns it
   on for any name). cachepack then encodes a client record from
   `configs/all.<type>` alone (rank 0, merged on its own), only for an id the
-  base cache holds, with no field-register projection, and carries every
-  gameval group from the base. The server half is built from the full merge
+  base cache holds, with no field-register projection, and packs index 24
+  from the cache's own gameval groups the tree states:
+  `pack_pure_split.py` writes each as the unpack writes a raw one
+  (`gamevals/<rev>/<name>.bin`, the stored group, and `<name>.memberpack`),
+  the pure layout's `24_gamevals.pack` names them, and no base is read for
+  them. Which ids Jagex names, and how (`icon_sailing_docks_18x18,60`), is
+  the cache's statement, which the tree's names cannot derive. The generator
+  refuses a pure layout, and `check-pack-revconfigs` fails, when a stated
+  varp, varbit, varc, seq, spotanim or dbrow name is not the tree's name for
+  that id with its kind stripped, naming both spellings (sprites and the
+  nested dbtable and interface groups are a spelling or a structure the tree
+  does not keep, so they are not compared). A tree-client layout still
+  writes its gamevals from the tree's names. The server half is built from the full merge
   exactly as before: its record's client section still carries the tree's
   values (a loc's category, an npc's desc), which is how the server keeps
   seeing them. The generator holds every client table and pack file to the
@@ -948,6 +981,239 @@ wide = loc npc                           wide_ids = loc npc
   and Jagex uses a few hundred.
 - Until a type is wide, the build's "type is full" error is the guard.
 
+### What is built (phase 9)
+
+Wide forms exist for **loc, npc and obj**, on osrs243 (the latest revision;
+ours sit beside its layout). `[ids] wide` naming any other type is refused by
+the packer (`seq has no wide form yet`), and `all` means exactly the types
+that have one: the packer lifts only their client limit, and the stamp
+records `all` as that list (`wide=loc npc obj`), so a client built with more
+wide forms cannot read the same word as a different set.
+
+- **The codecs.** A wide form is a separate form (rscache's rule: forms never
+  see a flag): `loc_osrs_wide_v1`, `npc_osrs_wide_v1`, `obj_osrs_wide_v1`,
+  each its osrs243 form with the type's own id fields four bytes. Their flag
+  words are `RSCACHE_CONFIG_{LOC,NPC,OBJ}_DECODE_WIDE_*_IDS`, beside
+  `REV237_INT_MODEL_IDS`. A profile takes a set with
+  `RSCache_ProfileWiden(&profile, RSCACHE_WIDE_*)`, which points it at one of
+  eight static tables (`src/revisions/tables/osrs243_wide.c`), osrs243 with
+  those slots swapped; the identity is unchanged, nothing is allocated, and
+  every caller that decodes through the profile follows.
+- **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
+  `[ids] wide` and encodes the client output with the widened profile; the
+  base cache stays read in its own layout. A base record that survives into a
+  wide type's group and holds a widened field (a multiloc, a multinpc, an obj
+  link or count variant) is decoded narrow and written again wide; every other
+  record keeps its bytes. `torirspack build` therefore writes both caches wide.
+- **The stamp.** It names the pack revconfig the build came from (`name =
+  pack_revconfig_osrs243`, the file's stem; required: a stamp without it is an
+  older build's, refused with a sentence that says rebuild), and its tag is
+  `wide=<types>` (RSCACHE_WIDE order), in the server cache's `stamp` group and
+  the client cache's `pack.stamp`. The server prints the name at boot.
+- **A wide set is a revision.** As in rscache, where a byte layout is a form
+  and a revision table names the forms, the wire's wide layouts are a
+  revision of their own and no codec reads a flag. RSProt has a derived
+  revision `osrs243.<mask>` per set (loc = 1, npc = 2, obj = 4; ident and
+  files `osrs243_<mask>`): `spec/tables/osrs243_<mask>.ini` says
+  `[table] base = osrs243`, so it inherits every prot, with a fixed size
+  recomputed from the layout it gets; a packet spec gives the derived
+  revisions their own `[layout]` only where an id field widens to `U4_1234`
+  (rows `revs = osrs243.4-243.7` and the like), and every other packet
+  keeps osrs243's layout; a stream (`spec/streams/npc_info.ini`) inherits
+  osrs243's sections and overrides one constant
+  (`[osrs243.{2,3,6,7}:v6:constants] transformation.value`). A hand-written
+  packet's range ends at `RSPROT_OSRS_DERIVED_ID(243)`, so it covers them.
+  Off is osrs243 itself: no osrs243 byte changed.
+- **The server** takes the set from its server cache's stamp at boot
+  (`ToriRSServer_ServCacheWide`, `ToriRSServer_SetWideIds`), widens
+  `ToriRSServer_CacheProfile` / `PackProfile`, and serves the derived wire
+  `osrs243_<mask>` in place of osrs243 (`ToriRSServer_BootWire`,
+  `ToriRSServer_WireForWideIds`; `wire/osrs243/osrs243_<mask>_wire.c` are the
+  osrs243 shim over the derived prot table and rsprot revision, plus the
+  appearance encoding). It logs `wide ids: loc npc obj` and refuses a stamp it
+  cannot read and a wire with no derived revision (anything but osrs243). A
+  reload whose rebuilt cache has another set is refused: restart.
+- **Canonical inbound bodies.** The world handlers read one canonical body per
+  packet (`wire/core/wire_in.h`, one writer each); its content ids (loc, npc,
+  obj) are four bytes at every revision. Each revision's translate writes the
+  id it decoded, so a wide revision needs no body of its own, and the bots,
+  scripted runs and selftests build their bodies with the same writers.
+- **PLAYER_INFO appearance** is a hand-written block: its encoding is a
+  property of the wire (`ToriRSServerWire.appearance`, the client's
+  `appearance=` in `src/net/rev/revisions.ini`). `v6_wide_obj`,
+  `v6_wide_npc` and `v6_wide_npc_obj` are v5 with a worn obj written as the
+  marker `0xFFFE` then `p4 obj`, and a transmog npc as `p4`.
+- **The client** reads `[features] wide_ids` from its client revconfig
+  (`loc npc obj`, `all`, `none`; unstated is none) and, before any profile is
+  built, checks it against the cache (`app_wide_ids_settle`,
+  `src/cache/cache_wide_ids.h`). **How the client learns the stamp:** it reads
+  `pack.stamp` from the directory of the cache it opens (the manifest's
+  `cache_dir`) -- the file torirspack writes and the server checks the client
+  cache by. No file is a narrow cache (Jagex's, or one JS5 filled: JS5 does not
+  serve pack.stamp). A flag that disagrees with the stamp, a wide flag on a
+  cache with no pack.stamp or no directory, a stamp it cannot read, and a
+  revision with no wide forms each refuse the boot with one sentence naming
+  both sets; so does a stamp whose name is not the stem of the client
+  revconfig's `[pack] revconfig`. Then the set picks the revisions: the
+  cache revision `osrs243_<set>` (rscache's derived table, by name) and the
+  protocol revision of the same name (`GameProtoRev_ByName`; its executor
+  `src/net/rev/osrs243_<set>/` is generated like osrs243's, from the derived
+  codecs). The game thread's profile and the decode workers' are made from
+  that table (`app_provider_set_cache_profile`,
+  `Platform_IO_InitCacheRevision`). The web io_server and the browser build
+  do not yet.
+- **The agreement, one for a cache on disk and a cache JS5 filled.** A cache
+  JS5 filled has no pack.stamp, so the boot check above can only hold it to
+  narrow. The login carries the rest (point 4 of "Agreement between client
+  and server", below). A client that read a wide cache as narrow speaks
+  osrs243 to an osrs243_<set> world and is turned away there. pack.stamp is
+  not served over JS5.
+
+Tests: `make -C 3rd/rscache BUILD=<dir> <dir>/test_wide_ids` (codecs and
+profile), `make -C src test-wide-ids-wire` (every osrs243 wire against the
+client's codec for the same revision, outbound and inbound: narrow rows byte
+for byte osrs243's, wide rows two bytes longer per id and carrying 70,001 and
+0x00FFFFFE), `make -C src test-torirsserver-wide-ids` (the appearance block
+in each encoding), `make -C src test-wide-ids-stamp` (the stamp
+torirspack writes against the client's check), and
+`make -C src cache-wide-compare NARROW=<dir> WIDE=<dir> IDS="70000 70001"`,
+which compares a narrow and a wide `torirspack` build of one tree.
+
+On the osrs243 tree (osrs-content b73ffb883c) with `wide = loc npc obj` and
+two records of each type pinned at 70000 and 70001, each naming the other in a
+widened field: the narrow revconfig refuses the pins; the wide one builds
+(2 min 15 s); against the narrow build of the tree without them, 121,762
+groups are identical and only the loc, npc and obj config groups and three
+gameval name groups changed; 4,884 loc, 2,622 npc and 25,746 obj base records
+were written again wide and every record decodes to the same record; loc
+70000 reads `multiloc 70001`, npc 70000 `multinpc 70001`, obj 70000
+`certlink 70001 countobj1 70001`. A server booted from the pair loads every
+record and serves the osrs243 wire. With the flag off the client cache is
+byte for byte the base commit's (25 files).
+
+**The client against the test world** (osrs-content 84c06c28, the same pins
+at 70000/70001, `wide = loc npc obj`): the standalone server serves
+`osrs243_7` from the wide pair (`TORIRSSERVER_REV=osrs243`,
+`TORIRSSERVER_SERVER_CACHE`), and the real client (`src/torirs`, SDL dummy
+video, driven through the agent API) boots on the wide client cache with
+`wide_ids=loc npc obj` in its client revconfig. Written without spaces: the
+revconfig reader takes the key as it stands, so `wide_ids = ...` is not the
+key and the client refuses the wide cache as a narrow one, which is the stamp
+check doing its job. Logged in:
+`::spawn wide_test_npc` puts npc 70000 in the world, and the client lists it
+as type 70001, "Tool Leprechaun" -- its own record 70000 decoded wide, its
+multinpc resolved to 70001, that record's name; `::give wide_test_obj` puts
+obj 70000 in the backpack, which the client draws and right-clicks as
+"Cannon base" with that record's ops; Drop sends it back as a four-byte
+IF_BUTTONX obj, the server matches it against the slot, and the OBJ_ADD it
+answers is drawn under the player. Two server limits came out of it: an npc
+type above 65,534 was refused by `npc_spawn` (TRANSFORMATION's two-byte
+"none"), now the wire's `npc_type_max`, four bytes' worth on the derived npc
+revisions.
+
+### The audit: ids narrower than 32 bits
+
+Every place a client-visible id is held in fewer than 32 bits, on osrs243.
+**done**: wide when the type is; **not narrow**: already 32 bits (or
+unbounded); **not yet**: still the revision's width. In the cache a narrow
+field that a wide id would overflow is refused: the record does not encode and
+the build fails, naming it. **On the wire**, a narrow layout's content id
+is stated `ID_<prim> = field` (`RSPROT_ID`, or `RSPROT_XFORM_ID` for an
+`id + 1` field): the same bytes, and on encode an id the primitive cannot hold
+aborts, in every build, naming the field (`rsprot_xid`); -1, the "none"
+sentinel, fits. That covers every packet in the "done" wire rows below, at
+osrs243's own layouts, and the client no longer masks an obj to 16 bits before
+the codec (`out_obj`, src/net/net_out.c). A "not yet" row still keeps the low
+bytes (rsprot's plain writers), and so do two narrow writers that are not
+packet layouts: NPC_INFO TRANSFORMATION's stream constant, and the
+appearance block's tagged slot word, which draws an obj it cannot tag as an
+empty slot (`Appearance_WirePack`).
+
+**"None" is -1 in a canonical body.** A narrow layout's "no item" is its
+field's all-ones (0xffff in two bytes); an inbound obj field is stated
+`IDN_<prim>` (`RSPROT_ID_OR_NONE`), which writes -1 as all-ones and reads
+all-ones as -1, so every revision's "no item" arrives as the one -1 and a wide
+revision's obj 65535 is an obj. The hand-written forms (osrs1, osrs230, the
+classic 239 decoders) map their own 0xffff the same way, and NPC_INFO's
+TRANSFORMATION reads "none" as all-ones at the width the revision's constant
+read (`id_or_none_width`).
+
+Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
+
+| Record | Field | References | Width | Status |
+|---|---|---|---|---|
+| map `l` files | placement id (delta) | loc | extended smart | not narrow |
+| loc 97/98 (77/92 decode) | multiloc ids, default | loc | u24 (u16) | **done** |
+| loc 77/92/97/98 | multiloc varbit, varp | varbit, varp | u16 | not yet |
+| loc 24, 106 | anim, random anims | seq | u16 | not yet |
+| loc 60/82/107 | map function | mapelement | u16 | not yet |
+| loc 61 | category | category | u16 | not yet |
+| loc 68 | map scene | sprite index | u16 | not yet |
+| loc 78, 79 | sounds | synth | u16 | not yet |
+| loc 41 | retexture | texture | u16 | not yet |
+| loc 160 | campaigns | campaign | u16 | not yet |
+| loc 101/102 (npc 251-253, obj 201/202) | conditional ops | varp, varbit | u16 | not yet |
+| loc/npc/obj/inv/struct 249 | param keys | param | u24 | not yet |
+| npc 106/118 | multinpc ids, default | npc | u16 | **done** |
+| npc 106/118 | multinpc varbit, varp | varbit, varp | u16 | not yet |
+| npc 13-17, 114-117 | stand, walk, turn, run, crawl | seq | u16 | not yet |
+| npc 18, 127 | category, bas | category, bas | u16 | not yet |
+| npc 134 | movement sounds | synth | u16 | not yet |
+| npc 41, 102 | retexture; head icons | texture; sprite | u16; smart | not yet |
+| obj 97/98, 139/140, 148/149 | cert, bought, placeholder links and templates | obj | u16 | **done** |
+| obj 100-109 | count variants | obj | u16 | **done** |
+| obj 94, 161, 41 | category; seq list; retexture | category, seq, texture | u16 | not yet |
+| seq 6/7 | left, right hand | obj | u16 | not yet |
+| seq 14 | frame sounds | synth | u16 | not yet |
+| spotanim 2 | anim | seq | u16 | not yet |
+| varbit 1 | base varp | varp | u16 | not yet |
+| hitsplat 1, 3-6, 17/18 | sprites, font; varbit, varp, variants | sprite, varbit, varp, hitsplat | u16 | not yet |
+| healthbar 7/8 | sprites | sprite | u16 | not yet |
+| mapelement 9/19/20 | varbit, category, varp | varbit, category, varp | u16 | not yet |
+| idk 41, texture, frame | retexture; sprite; framemap | texture, sprite, framemap | u16 | not yet |
+| component (IF3) | layer; model seq; font | component, seq, font | u16 | not yet |
+| component (IF1) | layer, link; cs1 operands; seqs; font | component; varp, obj, inv; seq; font | u16 | not yet |
+| models (loc, npc, obj, idk, spotanim, component) | model ids | model | i32 since 237 | not narrow |
+| enum, struct, param, dbrow values | typed values | any | i32 | not narrow |
+| clientscript | operands, switch keys | any | i32 | not narrow |
+
+The wire (osrs243; server writer, then client reader, as the shared rsprot
+codec unless named):
+
+| Packet | Field | Type | Width | Status |
+|---|---|---|---|---|
+| LOC_ADD_CHANGE_V2 | id | loc | u16 | **done** |
+| OBJ_ADD, OBJ_DEL, OBJ_COUNT, OBJ_ENABLED_OPS | id | obj | u16 | **done** |
+| UPDATE_INV_FULL, UPDATE_INV_PARTIAL | slot obj (id + 1) | obj | u16 | **done** |
+| NPC_INFO add record | type | npc | 12/14/17/24 bits | not narrow (holds every client id below 0x01000000) |
+| NPC_INFO TRANSFORMATION | type | npc | u16 | **done** |
+| LOC_ADD_CHANGE_V3, OBJ_CUSTOMISE/UNCUSTOMISE, *_SPECIFIC | id | loc, obj, model | u16/u24 | not yet (not sent) |
+| IF_SETOBJECT | obj | obj | u16, fixed size | **done** |
+| IF_SETNPCHEAD | npc | npc | u16, fixed size | **done** |
+| PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | **done** |
+| PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | not yet |
+| LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | not yet |
+| MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
+| UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16 | not yet |
+| VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | not yet |
+| IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
+| SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
+| IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
+| IF_SCRIPT_TRIGGER | obj | obj | u16 | **done** (the canonical body p4) |
+| UPDATE_STOCKMARKET_SLOT_V2 | obj | obj | u16 in a fixed 34-byte frame | not yet: an obj past 65,535 aborts (RSPROT_ID) |
+| OPLOC1..5_V3, OPLOC6, OPLOCT, OPLOCT_V2 | loc | loc | u24 (V3); u16 | **done** (V3 already u24; the canonical body p4) |
+| OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, OPPLAYERT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | **done** |
+| OPNPC6 | npc type | npc | u16, fixed size | **done** |
+
+Totals, by table row: **done 15** (cache 4: loc multiloc, npc multinpc, obj
+links, obj count variants;
+wire 11 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
+OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL, NPC_INFO
+TRANSFORMATION, IF_SETOBJECT, IF_SETNPCHEAD, the appearance's worn objs and
+transmog, the client's loc, obj and npc ops, IF_SCRIPT_TRIGGER); **not
+narrow 6** (cache 4, wire 2); **not yet 35** (cache 26, wire 9, among them
+UPDATE_STOCKMARKET_SLOT_V2).
+
 ## Names, not ids, on disk
 
 Nothing on disk may hold an id the build assigned.
@@ -1056,10 +1322,27 @@ gets it beside its files (`pack.stamp`).
    the server revconfig's `[login] check_crcs = 1`.* The native client reads
    the CRCs at every login from the master index rscache builds over its
    dat2 cache's reference tables (`PlatformX_IO_ArchiveCrcs`), so a JS5
-   client states what it has synced by then. The block keeps 239's slot
+   client states what it has synced by then. The browser's IO executor
+   gathers them when the cache is named (`PlatformWeb_IO_ArchiveCrcs`): the
+   served 255/255 lists the tables, and each states the CRC of the
+   reference-table container the executor reads for it, from IndexedDB or
+   the wire; a live reload re-reads its table. The block keeps 239's slot
    order at every revision (`login_osrs_block.h`): a client that states no
-   CRCs (a dat1 cache, the browser build, the tests) writes exactly the
-   bytes it wrote before, and a check-on server answers it "game updated".
+   CRCs (a dat1 cache, a browser whose gather has not finished, the tests)
+   writes exactly the bytes it wrote before, and a check-on server answers
+   it "game updated".
+   The browser keeps the reference tables it stored under the manifest's
+   cache `dir`, which a deploy does not change, and nothing compares a
+   stored table with the served master outside a live reload. So after a
+   deploy that changes the client cache, a browser that played before
+   holds old tables: with the check on it is told "game updated", and a
+   reload does not cure it (`?cache_reset=1` does). Without the check it
+   runs on the old tables, as it did before the check existed.
+   The server revconfig sits in `pack/<rev>/` but is no input of any
+   cache: torirspack's input manifest and the server's freshness check
+   leave `server_revconfig_*.ini` out (`TorirsPackInputs_IsCacheInput`,
+   `src/torirsserver/torirs_pack_inputs.c`; rscache's walk knows no server
+   file), so editing its rules does not make the server cache stale.
    The server holds the block to the master index its JS5 store serves,
    which the boot has already held to the server cache's stamp (point 1).
    The check needs a wire whose block carries the CRCs in the decrypted
@@ -1067,6 +1350,46 @@ gets it beside its files (`pack.stamp`).
    (`step_login_os1`, nine dat1 archive checksums in a 2013 block) are
    not checked; a server revconfig asking for the check on those wires
    refuses to boot.
+
+4. The client and the world agree on the revision and the pack, at every
+   login, whatever filled the client's cache. *Built.* The stamp names its
+   pack revconfig (`name`, the file's stem); the client refuses at boot a
+   `pack.stamp` whose name is not its `[pack] revconfig`'s, and a stamp with
+   no name is from an older torirspack and is refused with "rebuild". A
+   cache JS5 filled has no `pack.stamp` to check, so the login carries the
+   check instead of JS5 serving the stamp (which would put a server-side
+   file into the client's cache protocol):
+   - Only a login whose subVersion is ours (`TORIRS_CONTROL_LOGIN_SUBVERSION`
+     or `_FRESH`) carries it: right after the username, two `pjstr`, the
+     revision its client speaks (`osrs243`, or `osrs243_<set>` when it read
+     its cache wide) and the pack revconfig its cache was built from
+     (`login_osrs_block.h`, "THE TORIRS AGREEMENT").
+   - Both are always stated. The revision is always compared. The pack is
+     compared by every world that has a stamp. A world booted from no
+     server cache (the server pack beside a Jagex cache, which is how the
+     live world still boots) has no stamp, states the name `none`
+     (`OSRS_LOGIN_PACK_NONE`) and compares the revision alone: the client
+     states what its revconfig names, and comparing that with `none`
+     refused every client of such a world (found by
+     `test-agent-game-verbs`, 2026-12-11). That case ends when the server
+     pack does. A client whose own cache came from no pack states `none`
+     and is refused by a stamped world. Each name is under 64 bytes; the writer asserts
+     it, and a reader that finds a name empty, over-long or unterminated
+     refuses the login (socket bytes are a runtime state, not a contract).
+   - A login without our subVersion carries no names and is byte for byte
+     a stock client's (`make -C src test-login-osrs-golden` holds it to
+     cf1cb42b's block). A plain `osrs243` world judges it as before; a world
+     on a derived revision refuses it, since a stock client cannot read the
+     wide forms.
+   - A refusal is answered 6, the reply the CRC mismatch uses, so every
+     client already shows "game updated". The server logs one line naming
+     both sides (`client said osrs243_7/pack_a, stamp says
+     osrs243/pack_b`); our client logs `client said <rev>/<pack>` from what
+     it sent, which is what its revconfig says
+     (`ToriRSServer_LoginAgreementHolds`, `login_osrs.c`).
+   Tests: `make -C src test-torirsserver-revconfig` (the function on every
+   side, and an osrs243 world letting in a matching marked client and a
+   stock one while refusing either name mismatched).
 
 rscache owns the pack revconfig parser, the build state, the layout hash and
 the master-index function. The stamp's content beyond those two numbers (the
@@ -1338,8 +1661,8 @@ re-reads the new directory.
      entry the tree does not name, and group 12 keeps the separator in
      its names. Every other group of the 243 pair is unchanged.
      *The statements live with the revision.* One place: `pack/<rev>/`,
-     beside `pack_revconfig_<rev>.ini`, the revision's `.pack` files and
-     its `.hashes`; an unpacked tree writes them there too (`<rev>` is
+     beside `pack_revconfig_<rev>.ini` and the revision's `.pack` files
+     (name hashes on their lines); an unpacked tree writes them there too (`<rev>` is
      meta.ini's `rev_name`), and the config record orders go to
      `configs/<rev>/all.<type>.order`. The sprite palette is one of those
      statements: `8_sprites.encoding` states it per revision (sprite 871
@@ -1356,8 +1679,16 @@ re-reads the new directory.
      folder (`232=npc_232_head file("osrs1/npc/npc_232_head")`); a line
      without it keeps the name as the place. cachepack and the revconfig
      loader both read it, and unpack keeps it; the `/name` form is gone.
-     *Still open:* `torirspack build` does not run the exact finish on a
-     labelled client output.
+     *torirspack too.* `torirspack build --exact` (and `client --exact`)
+     refuses `--base`, builds the client from an empty stand-in, runs the
+     exact finish over it and reads the stamp's master crc back from the
+     finished cache; `make torirsserver-servcache` builds that way, and its
+     client is `cache.osrs243` byte for byte (master `3a72b58a`).
+     *One grammar for the fields after a name.* `hashname("<text>")` or
+     `hashcode(N)`, then `file("<path>")` last, read by one parser
+     (`3rd/rscache/src/rscache_packline.h`) for a tree's pack line and a
+     revconfig group line alike; a group declared in two outputs states
+     one name hash.
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`
@@ -1374,8 +1705,19 @@ re-reads the new directory.
    ours explicitly, takes over the `torirslive` cache lane, and is what
    the package builds. `treeedits`, `[sources] edits`, `client =
    pure|tree` and `pack/osrs243_tree` are deleted. Gates: `pack/osrs243`'s
-   client is `cache.osrs243`; `pack/torirs`'s client equals today's live
-   package group for group; server records, scripts and spawns 0 differ.
+   client is `cache.osrs243`; `pack/torirs`'s client is today's live
+   client (`cache.osrs243` plus the `torirslive` lane) plus exactly the
+   custom content moved under `torirs/` folders, and the report names
+   every group it adds or changes; server records, scripts and spawns 0
+   differ.
+   *Replacing a Jagex record:* a world that states its own version of a
+   record its revision's table holds puts `except("<name>")` after that
+   table on the group line, and states the record in a later table:
+   `9 = npc @ ../osrs243/tables/npc.names except("goblin") torirs/npc.names`.
+   Several names are several `except()` fields; a name the table does not
+   hold is an error; every listing of one table (client and server) names
+   the same set; and a name in two of a type's tables without it is an
+   error naming both files and the line to put the `except()` on.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the
@@ -1463,6 +1805,12 @@ re-reads the new directory.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.
+   *Started:* loc, npc and obj (the multiloc, multinpc and obj link fields;
+   LOC_ADD_CHANGE, the obj zone packets, the inventories, the npc
+   transformation), the stamp both ways, the server's and client's checks
+   ("Wide ids on the client", "What is built"). The audit's "not yet" rows
+   remain, first the obj ids in the appearance block and the fixed-size and
+   inbound packets.
 
 Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.

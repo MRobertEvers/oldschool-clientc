@@ -257,6 +257,8 @@
       /* The master index, parsed into "which tables exist" — see
        * #tablesPresent. One request per session. */
       this.tablesPromise = null;
+      /* The master itself, kept with it (masterIndex). */
+      this.masterPromise = null;
       this.bytesReceived = 0;
       this.groupsReceived = 0;
       /* The wire, measured: how long each group took from request to last
@@ -553,9 +555,31 @@
       return await promise;
     }
 
-    /** The master index: the (CRC, version) of every reference table. */
-    async masterIndex() {
-      return await this.group(MASTER_ARCHIVE, MASTER_ARCHIVE);
+    /** The master index: the (CRC, version) of every reference table.
+     *  Asked once per session and kept; a live reload's re-prime replaces it
+     *  with the master it asked (#reprime). */
+    masterIndex() {
+      if (!this.masterPromise) {
+        this.masterPromise = this.group(MASTER_ARCHIVE, MASTER_ARCHIVE).catch(err => {
+          this.masterPromise = null;
+          throw err;
+        });
+      }
+      return this.masterPromise;
+    }
+
+    /**
+     * Is `bytes`, a stored 255/<table>, the reference table the server
+     * serves? Its container's CRC against the served master's entry, the
+     * test #reprime makes of a stored table. False also when the master no
+     * longer lists the table; true when the master does not read as one
+     * (nothing to hold it to).
+     */
+    async referenceServed(table, bytes) {
+      const master = await this.masterIndex();
+      if (!master || master[0] !== COMPRESSION_NONE || master.length < 5) { return true; }
+      const entry = masterEntry(master, table);
+      return !!entry && containerCrc(bytes) === entry.crc;
     }
 
     /**
@@ -668,6 +692,7 @@
         master = await this.#request(MASTER_ARCHIVE, MASTER_ARCHIVE);
         if (log) { log(`cache invalidate: js5 fetched 255/255 (${master ? master.length : 0} bytes)`); }
         this.tablesPromise = Promise.resolve(parseTablesPresent(master));
+        this.masterPromise = Promise.resolve(master);
 
         /* 3. The reference table, when the stored one is not the master's. */
         const entry = masterEntry(master, index);

@@ -14,10 +14,10 @@
 void
 packet_opheldu_v1_in(RsprotExec *x, MsgOpheldu *m)
 {
-    RSPROT_U2_12(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
     RSPROT_U2_12(x, m->sub);
     RSPROT_U2_12(x, m->combined_id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_U2_12(x, m->selected_combined_id);
 }
@@ -26,8 +26,8 @@ packet_opheldu_v1_in(RsprotExec *x, MsgOpheldu *m)
 void
 packet_opheldu_v2_in(RsprotExec *x, MsgOpheldu *m)
 {
-    RSPROT_U2_21(x, m->obj);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_1234(x, m->combined_id);
     RSPROT_U2_21(x, m->sub);

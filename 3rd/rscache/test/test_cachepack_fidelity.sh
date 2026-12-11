@@ -144,11 +144,12 @@ rm -f "$TMP.import.log"
 # first asset archive and no bar noticed. Scoped to one config type and the
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
+# --server-out: a pack also writes the server pack, by default into the tree it
+# read (<src>/server/pack). This bar reads the REAL content tree, so without it
+# every `make test` replaced that tree's server pack with this run's stub, and a
+# server test running beside it booted on a pack with no npc or loc records.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
 rm -rf "$TMP.grow" "$TMP.grow.server"
-# --server-out: without it a pack of a tree with server records writes them
-# into <tree>/server/pack -- the real tree's server pack, which a partial
-# (`--types hitsplat`) pack truncates, and every server boot then refuses.
 if tools/cachepack/cachepack pack \
         --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then

@@ -36,8 +36,9 @@ packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m)
         MsgUpdateInvPartialSlot *slot = &m->slots[i];
 
         RSPROT_SMART(x, slot->slot);
-        /* id + 1, so 0 is "this slot is now empty". */
-        RSPROT_XFORM(x, U2_12, slot->id, 1);
+        /* id + 1, so 0 is "this slot is now empty"; an obj id that does not
+         * fit aborts (a wide obj is osrs243.<set>'s, v2 below). */
+        RSPROT_XFORM_ID(x, U2_12, slot->id, 1);
         /* Legal: `id` was transferred on the line above. An empty slot really
          * is shorter here -- no count follows -- so unlike UPDATE_INV_FULL this
          * branch is a layout and not a redundancy. */
@@ -49,12 +50,38 @@ packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m)
     }
 }
 
+/* osrs243 with wide objs (osrs243.4 to .7; docs/PACK_REVCONFIG.md, "Wide ids
+ * on the client"): v1 with the obj four bytes, id + 1 as there. */
+void
+packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+    RSPROT_U2_12(x, m->inventory_id);
+
+    for (int32_t i = 0;
+         RSPROT_MORE(x, m->count, i, MSG_UPDATE_INV_PARTIAL_MAX_SLOTS);
+         i++) {
+        MsgUpdateInvPartialSlot *slot = &m->slots[i];
+
+        RSPROT_SMART(x, slot->slot);
+        RSPROT_XFORM(x, U4_1234, slot->id, 1);
+        if (RSPROT_BRANCH(x, slot->id) != -1) {
+            RSPROT_CLAMP(x, U1, slot->count_lo, slot->count, 255);
+            if (RSPROT_BRANCH(x, slot->count_lo) == 255)
+                RSPROT_U4_1234(x, slot->count);
+        }
+    }
+}
+
 const RsprotVersionRange rsprot_update_inv_partial_out[] = {
+    /* First: a derived revision's own layout before the range that holds its base. */
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7),
+      (RsprotCodecFn)packet_update_inv_partial_v2_out },
     /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
     { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_update_inv_partial_v1_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_update_inv_partial_v1_out },
     /* 240-241 (RSProx osrs-240 and osrs-241, UpdateInvPartialDecoder): decode body unchanged from 239. */
-    { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_update_inv_partial_v1_out },
+    { RSPROT_OSRS_ID(240), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_update_inv_partial_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_update_inv_partial_v1_out },
 };
 

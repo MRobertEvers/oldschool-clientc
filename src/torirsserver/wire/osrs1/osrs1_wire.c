@@ -21,8 +21,11 @@
  * (ToriRSServer_WireCountDrop). Nothing is written in another revision's
  * layout.
  */
+#include "net/rev/packets/pkt_player_appearance.h"
+#include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
 #include "torirsserver/torirs_server_zone.h"
+#include "torirsserver/wire/core/wire_if_inbound.h"
 #include "torirsserver/wire/core/wire_in.h"
 #include "torirsserver/wire/osrs1/osrs1_prots.h"
 
@@ -1205,7 +1208,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     switch( name )
     {
     /* The IF1 inventory family: the obj, its slot, the component. Both land
-     * on handle_opheld's `g2 obj, g2 slot, g4 com`. */
+     * on handle_opheld's canonical `obj, slot, com` (wire_in_held). */
     case PKTOUT_NAME_OPHELD1:
     case PKTOUT_NAME_OPHELD2:
     case PKTOUT_NAME_OPHELD3:
@@ -1223,9 +1226,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
             DECODE1(opheld4_os1, m);
         else
             DECODE1(opheld5_os1, m);
-        rsprot_p2_12(&w, m.obj);
-        rsprot_p2_12(&w, m.sub);
-        rsprot_p4_1234(&w, m.combined_id);
+        wire_in_held(&w, m.obj, m.sub, m.combined_id);
         break;
     }
     case PKTOUT_NAME_INV_BUTTON1:
@@ -1245,9 +1246,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
             DECODE1(inv_button4_os1, m);
         else
             DECODE1(inv_button5_os1, m);
-        rsprot_p2_12(&w, m.obj);
-        rsprot_p2_12(&w, m.sub);
-        rsprot_p4_1234(&w, m.combined_id);
+        wire_in_held(&w, m.obj, m.sub, m.combined_id);
         break;
     }
     /* An inventory drag inside one component: slots only, as
@@ -1256,7 +1255,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     {
         MsgIfButtondRs m = { 0 };
         DECODE1(if_buttond_rs, m);
-        wire_in_inv_buttond(&w, m.combined_id, 0xffff, m.selected_sub, m.combined_id, 0xffff,
+        wire_in_inv_buttond(&w, m.combined_id, WIRE_IF_OBJ_NONE, m.selected_sub, m.combined_id, WIRE_IF_OBJ_NONE,
                             m.target_sub);
         break;
     }
@@ -1797,6 +1796,9 @@ static const struct ToriRSServerWire k_w1_wire = {
     .packetout_prot_name = w1_out_prot_name,
     .translate_in = w1_inbound_translate,
     .opcode_smart2 = 0, /* one opcode byte in both directions */
+    .appearance = APPEARANCE_ENC_OS1,
+    .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
+    .local_pid = WIRE_PID_LOGIN_REPLY,
     .payload = &k_w1_payload,
     .transcribed = k_w1_transcribed,
     .transcribed_count = (int)(sizeof(k_w1_transcribed) / sizeof(k_w1_transcribed[0])),

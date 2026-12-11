@@ -797,7 +797,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(PARAMS) )
     {
         p1(&buffer, 249);
-        pparams(&buffer, &loc->params);
+        pparams(&buffer, &loc->params, RSCACHE_PARAM_KEY_U24);
     }
 
 #undef LOC_HAS
@@ -1887,7 +1887,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             break;
         }
         case 249:
-            RSCache_BufferGparams(buffer, &loc->params);
+            RSCache_BufferGparams(buffer, &loc->params, RSCACHE_PARAM_KEY_U24);
             LOC_STATE(PARAMS);
             break;
         default:
@@ -2026,6 +2026,6 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
     }
 
     need += RSCache_EntityOpsBound(&loc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&loc->params);
+    need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }
