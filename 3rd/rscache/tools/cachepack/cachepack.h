@@ -393,6 +393,13 @@ struct CP_Names
      * (`routing_client_member`). Empty unless a lane is included.
      */
     struct LC_Pack lane_client[CP_TYPE_COUNT];
+    /**
+     * Our names a client cache holds: the pinned lines (`id=name`) of the
+     * content root's `pack/<ns>.names` (rscache_nameids.h). Also in `alloc`.
+     * A routing statement, the client half `<ns>.client` used to make: the
+     * packer routes them to the client (`routing_client_member`).
+     */
+    struct LC_Pack client_ours[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
      *  so the report can distinguish real content names from `<type>_<id>`. */
     bool from_gameval[CP_TYPE_COUNT];

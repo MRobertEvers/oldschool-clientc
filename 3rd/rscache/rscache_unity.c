@@ -102,6 +102,7 @@
 #include "src/rscache_valuetype.c"
 #include "src/rscache_packrevconfig.c"
 #include "src/rscache_packbuild.c"
+#include "src/rscache_nameids.c"
 /* Revision tables last: they name the forms above, so they must see every
  * form header. Then their registry, and the profiles built from them. */
 #include "src/revisions/tables/lc225.c"

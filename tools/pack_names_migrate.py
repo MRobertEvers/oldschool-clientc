@@ -564,65 +564,92 @@ def read_names_list(path: Path) -> list[str]:
     return out
 
 
-def step_tables(args, report: list[str]) -> None:
-    """The plan for our name tables losing their ids, computed and checked;
-    never written (see the docstring at the top: the readers of `.alloc`,
-    `.client` and `.server` have not moved, so the tree would not build).
+NAMES_HEADER = (
+    "// Our {ns} names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").\n"
+    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.\n"
+    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a\n"
+    "// new one at the end and never write an id for it.\n"
+)
 
-    Per namespace: a name a `.client` list names is client-visible and keeps
-    its pinned id (a client cache holds it, and every file that cache was
-    built from: a lane's packed maps, its interfaces, its clientscripts). Every
-    other ledger name is server-only and unpinned; the server packer's policy
-    (docs/PACK_REVCONFIG.md "How unpinned names get ids") gives it
-    0x01000000 + n in table order (the main tree's, then each lane's in name
-    order) then line order. `--report-ids FILE` writes `ns old new name` per
-    record; the map must be a bijection and must leave every client-visible id
-    where it is."""
-    if args.write:
-        raise SystemExit("tables: refused: the readers of pack/<type>.alloc, .client and .server "
-                         "(cachepack, the server's text boot, sscompile, the editor, torirsmaped) "
-                         "do not read bare-name tables yet; run without --write for the plan")
+
+def step_tables(args, report: list[str]) -> None:
+    """Our name tables lose their ids (rule 3 of phase 6).
+
+    Each `pack/<type>.alloc` (the root's, each lane's) becomes
+    `pack/<type>.names` in the same line order: a name some `.client` list
+    names stays pinned (`id=name`: a client cache holds it), every other one
+    is a bare name the build numbers (rscache_nameids.h). `.alloc`, `.client`
+    and `.server` are deleted. With `--report-ids FILE`, `ns old new name
+    lane` per record: the old ids against the build's (tools/name_ids.py),
+    which must be a bijection leaving every pinned id where it is.
+    Idempotent: a tree with no `.alloc` has nothing to convert."""
+    sys.path.insert(0, str(HERE))
+    import name_ids  # noqa: E402
+
     tree = args.content
     lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
         if (tree / "ported").is_dir() else []
     roots = [("main", tree)] + [(lane.name, lane) for lane in lanes]
     kinds = sorted({p.name[:-6] for _n, r in roots for p in (r / "pack").glob("*.alloc")})
-    rows = []
-    for ns in kinds:
-        client = set()
-        for _n, root in roots:
-            client.update(read_names_list(root / "pack" / f"{ns}.client"))
-        n = 0
-        old_ids: dict[int, str] = {}
-        new_ids: set[int] = set()
-        kept = moved = 0
-        for label, root in roots:
+    # A table pins exactly the names its own tree's `.client` listed: that
+    # tree's client cache holds them. A tree's `.client` may list a name only
+    # another tree's ledger holds (the summoning lane's 209 guide dbrows are in
+    # the root's dbrow.alloc): its table gains the pinned line (a repeat of the
+    # root's), so the id is fixed and the record routes to that tree's client
+    # only (rscache_nameids.h: a pin anywhere fixes the id everywhere).
+    allocs: dict[str, dict[str, int]] = {}
+    for _label, root in roots:
+        for ns in kinds:
             for ident, name in read_table(root / "pack" / f"{ns}.alloc"):
-                if ident in old_ids and old_ids[ident] != name:
-                    raise SystemExit(f"tables: {ns} {ident} is {old_ids[ident]} and {name}")
-                if ident in old_ids:
-                    continue
-                old_ids[ident] = name
-                if name in client:
-                    new = ident
-                    kept += 1
-                else:
-                    new = SERVER_ONLY_BASE + n
-                    n += 1
-                    moved += 1
-                if new in new_ids:
-                    raise SystemExit(f"tables: {ns}: two records get id {new}")
-                new_ids.add(new)
-                rows.append((ns, ident, new, name, label))
-        report.append(f"tables: {ns:9} {kept:5} client-visible keep their id, "
-                      f"{moved:5} server-only become unpinned "
-                      f"({SERVER_ONLY_BASE:#x}..{SERVER_ONLY_BASE + max(moved - 1, 0):#x})")
-    olds = {(r[0], r[1]) for r in rows}
-    news = {(r[0], r[2]) for r in rows}
-    report.append(f"tables: {len(rows)} records; the old->new map is "
-                  + ("a bijection" if len(olds) == len(news) == len(rows) else "NOT a bijection")
-                  + "; client-visible ids unchanged: "
-                  + str(all(r[1] == r[2] for r in rows if r[2] < SERVER_ONLY_BASE)))
+                allocs.setdefault(ns, {}).setdefault(name, ident)
+    old: dict[tuple[str, str], int] = {}
+    written = removed = 0
+    for label, root in roots:
+        for ns in kinds:
+            alloc = root / "pack" / f"{ns}.alloc"
+            client = set(read_names_list(root / "pack" / f"{ns}.client"))
+            lines = [NAMES_HEADER.format(ns=ns)]
+            have = set()
+            for ident, name in read_table(alloc):
+                old.setdefault((ns, name), ident)
+                have.add(name)
+                lines.append(f"{ident}={name}\n" if name in client else f"{name}\n")
+            extra = [n for n in read_names_list(root / "pack" / f"{ns}.client")
+                     if n not in have and n in allocs.get(ns, {})]
+            for name in extra:
+                lines.append(f"{allocs[ns][name]}={name}\n")
+            if not alloc.exists() and not extra:
+                continue
+            out = root / "pack" / f"{ns}.names"
+            if args.write:
+                out.write_text("".join(lines), encoding="utf-8")
+            written += 1
+    gone = []
+    for _label, root in roots:
+        pack = root / "pack"
+        if pack.is_dir():
+            gone += sorted(p for p in pack.iterdir() if p.suffix in (".alloc", ".client", ".server"))
+    for path in gone:
+        if args.write:
+            path.unlink()
+        removed += 1
+    report.append(f"tables: {written} .names table(s) written, {removed} .alloc/.client/.server file(s) removed")
+    if not args.write or not old:
+        return
+    rows = []
+    pinned_moved = 0
+    news: set[tuple[str, int]] = set()
+    for ns in name_ids.namespaces(str(tree)):
+        for name, ident, pinned, lane in name_ids.name_ids(str(tree), ns):
+            before = old.get((ns, name))
+            if pinned and before is not None and before != ident:
+                pinned_moved += 1
+            news.add((ns, ident))
+            rows.append((ns, before, ident, name, lane or "main"))
+    report.append(f"tables: {len(rows)} names; old->new "
+                  + ("is a bijection" if len(news) == len(rows) == len({(r[0], r[1]) for r in rows}) else
+                     "is NOT a bijection")
+                  + f"; pinned ids moved: {pinned_moved}")
     if args.report_ids:
         with open(args.report_ids, "w") as f:
             for row in rows:
@@ -760,9 +787,11 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
     """id -> name of every loc the tree allocated that a square of `lane`
     (or of the main tree, `None`) can place: the main ledger and the lane's."""
     out: dict[int, str] = {}
-    sources = [tree / "pack" / "loc.alloc"]
+    # A loc a client cache holds is pinned in our table (`pack/loc.names`;
+    # before rule 3, `pack/loc.alloc`).
+    sources = [tree / "pack" / "loc.alloc", tree / "pack" / "loc.names"]
     if lane is not None:
-        sources.append(lane / "pack" / "loc.alloc")
+        sources += [lane / "pack" / "loc.alloc", lane / "pack" / "loc.names"]
     for path in sources:
         for ident, name in read_table(path):
             if ident in out and out[ident] != name:
@@ -980,9 +1009,7 @@ def main() -> int:
         args.code = args.code.resolve()
 
     report: list[str] = []
-    # `all` is the migration that can be applied today; the tables step is a
-    # plan (--step tables).
-    steps = ["vars", "maps"] if args.step == "all" else [args.step]
+    steps = ["vars", "maps", "tables"] if args.step == "all" else [args.step]
     for step in steps:
         globals()[f"step_{step}"](args, report)
     if not args.write:

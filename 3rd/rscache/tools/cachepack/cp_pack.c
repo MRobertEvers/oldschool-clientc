@@ -1120,10 +1120,13 @@ routing_load(
     char path[1200];
 
     memset(routing, 0, sizeof(*routing));
-    cp_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_CLIENT);
-    cp_membership_load(&routing->client, path, type->name, CP_MEMBERSHIP_CLIENT, 1);
-    cp_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_SERVER);
-    cp_membership_load(&routing->server, path, type->name, CP_MEMBERSHIP_SERVER, 1);
+    /* No membership files (docs/PACK_REVCONFIG.md, phase 6): a record of ours
+     * a client cache holds is pinned in pack/<ns>.names (`client_ours`), and
+     * a band is written for a record that states a server field. The two
+     * sets stay empty, `present` 0. */
+    cp_membership_init(&routing->client, type->name, CP_MEMBERSHIP_CLIENT);
+    cp_membership_init(&routing->server, type->name, CP_MEMBERSHIP_SERVER);
+    (void)path;
 
     /*
      * The substrate clause needs the cache's own id set, so it is read from the
@@ -1256,7 +1259,7 @@ routing_client_member(
             routing->rank0_not_in_cache++;
     }
 
-    if( cp_membership_has(&routing->client, rec->debugname) )
+    if( lc_pack_find(&ctx->names.client_ours[type_id], rec->debugname) >= 0 )
     {
         routing->client_by_name++;
         return 1;
@@ -1430,7 +1433,7 @@ routing_report_server(
         printf("  %-11s   server: %d by pack/%s.server, %d by the field gate (no file)\n",
                type->name, routing->server_by_name, type->name, routing->server_by_default);
     if( routing->band_by_alloc )
-        printf("  %-11s   server: %d band(s) claimed by pack/%s.alloc\n",
+        printf("  %-11s   server: %d band(s) of names in pack/%s.names\n",
                type->name, routing->band_by_alloc, type->name);
 }
 
@@ -1441,7 +1444,7 @@ routing_report(
     const struct CP_Routing* routing)
 {
     if( routing->client_by_name || routing->client_by_substrate || routing->client_by_rank0 )
-        printf("  %-11s   client: %d by pack/%s.client, %d because the base cache holds "
+        printf("  %-11s   client: %d pinned in pack/%s.names, %d because the base cache holds "
                "them, %d because rank 0 states them\n",
                type->name, routing->client_by_name, type->name, routing->client_by_substrate,
                routing->client_by_rank0);

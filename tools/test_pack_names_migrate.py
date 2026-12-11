@@ -128,13 +128,32 @@ class Migrate(unittest.TestCase):
         m.step_maps(self.args(), [])
         self.assertEqual(before, self.snapshot())
 
-    def test_tables_plan(self):
-        (self.tree / "pack/varp.client").write_text("// none\n")
+    def test_tables_step(self):
+        (self.tree / "pack/loc.client").write_text("// ours a client sees\nthistle_door\n")
+        (self.tree / "pack/loc.server").write_text("some_jagex_loc\n")
+        (self.tree / "ported/lane1/pack/loc.client").write_text("lane_wall\n")
         report = []
-        m.step_tables(self.args(write=False), report)
-        self.assertTrue(any("a bijection" in line for line in report))
-        with self.assertRaises(SystemExit):
-            m.step_tables(self.args(write=True), [])
+        m.step_tables(self.args(), report)
+        self.assertTrue(any("is a bijection" in line for line in report), report)
+        self.assertTrue(any("pinned ids moved: 0" in line for line in report), report)
+        names = read(self.tree, "pack/varp.names")
+        self.assertIn("\nvarp6400_bankpin\n", names, "a server-only name loses its id")
+        self.assertNotIn("6400=", names)
+        self.assertIn("65000=thistle_door\n", read(self.tree, "pack/loc.names"),
+                      "a name a client cache holds keeps its id")
+        self.assertIn("64400=lane_wall\n", read(self.tree, "ported/lane1/pack/loc.names"),
+                      "a lane's too")
+        for gone in ("pack/varp.alloc", "pack/loc.alloc", "pack/loc.client", "pack/loc.server",
+                     "ported/lane1/pack/loc.alloc"):
+            self.assertFalse((self.tree / gone).exists(), gone)
+        import name_ids
+        ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp")}
+        # varps 0..2 are pinned in the cache's member index: ours start at 3.
+        self.assertEqual((ids["varp6400_bankpin"], ids["varp6401_ge_offer"]), (3, 4),
+                         "server-only names take the ids past the pinned high-water mark")
+        before = self.snapshot()
+        m.step_tables(self.args(), [])
+        self.assertEqual(before, self.snapshot(), "a second run changes nothing")
 
     def test_bare_names(self):
         m.step_vars(self.args(), [])
