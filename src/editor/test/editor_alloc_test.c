@@ -12,8 +12,8 @@
  * never writes a file.
  *
  * Then the rules on small layers: held ids are skipped, a bare var name its
- * prefixed spelling binds is known, a prefixed name keeps a free id and is
- * refused a held or sub-floor one, the varp ceiling holds, cache-owned ids
+ * full spelling binds is known, a new var is `<kind>_torirs_<name>` and a full
+ * name is taken as written (a name holds no id), the varp ceiling holds, cache-owned ids
  * never go into the ledger, membership lines are not doubled, an append
  * larger than one splice is split, and the whole plan undoes as one stroke.
  *
@@ -353,41 +353,36 @@ test_rules(void)
     check(Editor_AllocNsBase(&state) == 10, "the floor beats a low mark");
     Editor_AllocNsFree(&state);
 
-    /* Vars: prefixes, adoption, the ceiling. */
+    /* Vars: the kind and `torirs`, no id in a name, the ceiling. */
     Editor_AllocNsInit(&state, "varp", 6400, 1);
     add(Editor_AllocNsAddMembers, &state, "318=varp_troll_varbit\n");
-    add(Editor_AllocNsAddLedger, &state, "6400=varp6400_mine\n6405=varp6405_held\n");
+    add(Editor_AllocNsAddLedger, &state, "6400=varp_torirs_mine\n6405=varp_torirs_held\n");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
               && strcmp(name, "varp_troll_varbit") == 0,
-        "a bare var name is known by its prefixed spelling");
+        "a bare var name is known by its full spelling");
+    check(Editor_AllocNsLookup(&state, "mine", &id, name, sizeof(name)) && id == 6400
+              && strcmp(name, "varp_torirs_mine") == 0,
+        "and ours by its full spelling, torirs and all");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "counter", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK
-              && id == 6406 && strcmp(name, "varp6406_counter") == 0,
-        "a new var is coined varp<id>_<name>");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp6402_kept", &id, name, sizeof(name))
+              && id == 6406 && strcmp(name, "varp_torirs_counter") == 0,
+        "a new var is coined varp_torirs_<name>");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_kept", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK
-              && id == 6402 && strcmp(name, "varp6402_kept") == 0,
-        "a prefixed name keeps a free id");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp6405_other", &id, name, sizeof(name))
-              == EDITOR_ALLOC_ID_TAKEN,
-        "a prefixed name is refused a held id");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp100_low", &id, name, sizeof(name))
-              == EDITOR_ALLOC_ID_TAKEN,
-        "a prefixed name is refused an id below the floor");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp7000_mine", &id, name, sizeof(name))
+              && id == 6407 && strcmp(name, "varp_torirs_kept") == 0,
+        "a full name is kept as written and given the next id");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_mine", &id, name, sizeof(name))
                   == EDITOR_ALLOC_EXISTS
               && id == 6400,
-        "a prefixed name whose bare name is bound exists");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "next", &id, name, sizeof(name))
-                  == EDITOR_ALLOC_OK
-              && id == 6407,
-        "an adopted id does not move the counter");
-    /* The ceiling is TORIRSSERVER_VARP_CACHE_MAX + the server headroom
-     * (11f66cd29 raised the headroom to 3456: 9600 is in it now). */
+        "a full name already bound exists");
     {
         char over[64];
-        snprintf(over, sizeof(over), "varp%d_over", EDITOR_ALLOC_VARP_CEILING);
-        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, over, &id, name, sizeof(name)) == EDITOR_ALLOC_FULL,
+        Editor_AllocNsFree(&state);
+        Editor_AllocNsInit(&state, "varp", 6400, 1);
+        snprintf(over, sizeof(over), "%d=varp_torirs_last\n", EDITOR_ALLOC_VARP_CEILING - 1);
+        add(Editor_AllocNsAddLedger, &state, over);
+        check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "varp_torirs_over", &id, name, sizeof(name))
+                  == EDITOR_ALLOC_FULL,
             "no varp at or past the server headroom");
     }
     Editor_AllocNsFree(&state);
@@ -395,7 +390,7 @@ test_rules(void)
     Editor_AllocNsInit(&state, "varp", 6400, 1);
     {
         char last[64];
-        snprintf(last, sizeof(last), "%d=varp%d_last\n", EDITOR_ALLOC_VARP_CEILING - 1, EDITOR_ALLOC_VARP_CEILING - 1);
+        snprintf(last, sizeof(last), "%d=varp_torirs_last\n", EDITOR_ALLOC_VARP_CEILING - 1);
         add(Editor_AllocNsAddLedger, &state, last);
     }
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "one_more", &id, name, sizeof(name))
@@ -410,8 +405,8 @@ test_rules(void)
         "ids = cache never goes into the ledger");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_MEMBER_INDEX, "x", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK
-              && id == 25000 && strcmp(name, "varb25000_x") == 0,
-        "a new varbit goes into the member index, prefixed");
+              && id == 25000 && strcmp(name, "varbit_torirs_x") == 0,
+        "a new varbit goes into the member index, its kind and torirs in its name");
     Editor_AllocNsFree(&state);
 
     Editor_AllocNsInit(&state, "component", 0, 0);
@@ -433,14 +428,14 @@ test_plan(void)
     struct Editor_TextDoc* client;
     struct Editor_TextDoc* server;
     struct Editor_DocHandle record;
-    const char* server_text = "// names\nvarp6400_mine\n";
+    const char* server_text = "// names\nvarp_torirs_mine\n";
 
     memset(&g_doc, 0, sizeof(g_doc));
     Editor_DocInit(&g_doc, NULL);
     Editor_UndoInit(&undo);
 
     Editor_AllocNsInit(&state, "varp", 6400, 1);
-    add(Editor_AllocNsAddLedger, &state, "6400=varp6400_mine\n");
+    add(Editor_AllocNsAddLedger, &state, "6400=varp_torirs_mine\n");
 
     /* Into an empty ledger: header + marker + line. */
     memset(&request, 0, sizeof(request));
@@ -459,10 +454,10 @@ test_plan(void)
 
     check(Editor_AllocPlan(&state, &request, commands, 8, &result) == EDITOR_ALLOC_OK,
         "the plan is made");
-    check(result.id == 6401 && strcmp(result.name, "varp6401_flag") == 0, "the coined var");
+    check(result.id == 6401 && strcmp(result.name, "varp_torirs_flag") == 0, "the coined var");
     check(result.command_count == 4, "the ledger, two membership lines, the record");
     check(commands[3].doc_kind == EDITOR_DOC_CFG && commands[3].kind == EDITOR_CMD_CFG_BLOCK
-              && strcmp(commands[3].doc_key, "varp:varp6401_flag") == 0
+              && strcmp(commands[3].doc_key, "varp:varp_torirs_flag") == 0
               && commands[3].has_after && !commands[3].has_before,
         "the record is a CFG_BLOCK add for <ns>:<name>");
 
@@ -470,7 +465,7 @@ test_plan(void)
     client = open_text("pack:varp.client", NULL, 0);
     server = open_text("pack:varp.server", server_text, strlen(server_text));
     check(ledger && client && server, "the ledger and membership files open as TEXT documents");
-    check(Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, "varp:varp6401_flag", &record) && record.text,
+    check(Editor_DocOpen(&g_doc, EDITOR_DOC_CFG, "varp:varp_torirs_flag", &record) && record.text,
         "the new record opens empty");
     if( record.text )
         Editor_TextDocSet(record.text, "", 0);
@@ -478,12 +473,12 @@ test_plan(void)
         return;
 
     check(apply_all(&undo, commands, result.command_count) == 4, "the plan applies as one stroke");
-    check(strstr(ledger->text, EDITOR_ALLOC_MARKER "\n6401=varp6401_flag\n") != NULL,
+    check(strstr(ledger->text, EDITOR_ALLOC_MARKER "\n6401=varp_torirs_flag\n") != NULL,
         "the ledger has the marker and the line");
-    check(strcmp(client->text, "varp6401_flag\n") == 0, "the client membership line");
-    check(strcmp(server->text, "// names\nvarp6400_mine\nvarp6401_flag\n") == 0,
+    check(strcmp(client->text, "varp_torirs_flag\n") == 0, "the client membership line");
+    check(strcmp(server->text, "// names\nvarp_torirs_mine\nvarp_torirs_flag\n") == 0,
         "the server membership line is appended");
-    check(strcmp(record.text->text, "[varp6401_flag]\n") == 0, "the record's header");
+    check(strcmp(record.text->text, "[varp_torirs_flag]\n") == 0, "the record's header");
 
     check(Editor_UndoUndo(&undo, &g_doc, NULL, NULL) == 4, "one undo takes the allocation back");
     check(ledger->length == 0 && client->length == 0 && record.text->length == 0
@@ -516,7 +511,7 @@ test_plan(void)
     request.name = "again";
     request.add_record = 0;
     request.member_client = 0;
-    request.server_file.text = "varp6402_again\n";
+    request.server_file.text = "varp_torirs_again\n";
     request.server_file.length = strlen(request.server_file.text);
     request.id_file.text = "x\n";
     request.id_file.length = 2;
@@ -535,13 +530,13 @@ test_plan(void)
         request.ns = "varbit";
         request.name = "new_bit";
         request.target = EDITOR_ALLOC_MEMBER_INDEX;
-        request.id_file.text = "24999=varb24999_x";
+        request.id_file.text = "24999=varbit_x";
         request.id_file.length = strlen(request.id_file.text);
         check(Editor_AllocPlan(&varbits, &request, commands, 8, &result) == EDITOR_ALLOC_OK,
             "a varbit plan");
         check(result.command_count == 1 && strcmp(commands[0].doc_key, "compack:varbit") == 0
-                  && commands[0].u.text_splice.after_len == strlen("\n25000=varb25000_new_bit\n")
-                  && memcmp(commands[0].u.text_splice.text, "\n25000=varb25000_new_bit\n",
+                  && commands[0].u.text_splice.after_len == strlen("\n25000=varbit_torirs_new_bit\n")
+                  && memcmp(commands[0].u.text_splice.text, "\n25000=varbit_torirs_new_bit\n",
                          commands[0].u.text_splice.after_len)
                          == 0,
             "the member index gets the line, after the missing final newline");
