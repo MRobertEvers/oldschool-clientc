@@ -843,12 +843,37 @@ the list of moved files, group by group; every group a non-`torirs/`
 line packs equals the cache's group (checked on the packed bytes, when
 the cache is present).
 
-**Server values a player sees.** 93 Jagex records (100 fields) have a
-server section value that differs from what the client's copy shows: a
-name, an op, a model. `docs/osrs243_client_drift.tsv` lists them. They
-stay server-only until each group is decided: the server takes the
-cache's value, or the record becomes a `torirs` record the client gets
-too.
+**The server agrees with the cache (the owner's ruling, 2026-12-11).** A
+server section never states a different value from the cache's for a key
+the client reads, and never invents what a player would see. Three rules
+follow, and the list above exists only until the content meets them:
+
+- **Category must agree.** Where the cache's record states a category, the
+  server's is that category; a server file that states another one is
+  wrong and the content is fixed (the trigger is bound to the cache's
+  category too, or to the record). Measured: 567 locs and 1 obj today
+  (`lunar_pirate_cooking_range`: cache 529, server `cooking_oven` 687).
+- **The server may add a category where the cache states none**, and that
+  value stays in the server half: it is never written to the client cache.
+  This is stated in the field register (`fields/<type>.ini`), as a class of
+  key a server section may state only for a record whose cache copy has
+  none; cachepack refuses any other use. Measured: 3,852 locs and 32 objs
+  (`cooksquestrange` has no category in the cache; the server gives it
+  `cooking_oven`). The pure client's byte-for-byte equality with the cache
+  is the proof that none of them reaches a client.
+- **No fabricated options, names, icons, sizes or animations.** Every one
+  of the fields a player sees (`docs/osrs243_client_drift.tsv`) takes the
+  cache's value: the server's line is deleted, and content that relied on
+  an option the cache does not have is rewritten to use what the cache
+  does have (the Fountain of Rune has no "Recharge-jewellery" option; the
+  jewellery is used on it). None becomes a `torirs` record. The same holds
+  for the 73 npc params the cache states otherwise.
+
+`torirs` holds the custom settings script, halloween 2026 and thistlewick,
+and what the old live lane carried, which the owner confirmed stays: the
+login-screen picture, sprites and song, the fps-cap scripts and enum_3504.
+When the list is empty the file is deleted and the refusal is absolute, as
+it already is for OS1.
 
 ### The pure client: how the tree says it (interim)
 
@@ -1382,8 +1407,12 @@ different set.
 
 **The sets.** A set is a revision, and it has one name, the same everywhere:
 `osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc 1,
-npc 2, obj 4, seq 8; 16/32/64 kept for model, varp, varbit; param 128, last,
-so a server-only set reads as the client set plus `_param`). That string is the RSProt table file
+npc 2, obj 4, seq 8; 16/32 kept for varp, varbit; param 128, last, so a
+server-only set reads as the client set plus `_param`). **Model has no bit:**
+every osrs243 model field is already 32 bits (the cache forms since 237,
+IF_SETMODEL_V2, NPC_INFO's customisation), so a model bit would change no byte.
+The one narrow model field is OBJ_CUSTOMISE's (and OBJ_CUSTOMISE_SPECIFIC's),
+refused past 65,535 (`ID_`); it is not sent by this server. That string is the RSProt table file
 (`3rd/rsprot/spec/tables/osrs243_<set>.ini`), the cache revision
 (`RSCache_ProfileByName`), the client's protocol revision
 (`GameProtoRev_ByName`, `src/net/rev/osrs243_<set>/`), the server's wire
@@ -1625,7 +1654,9 @@ codec unless named):
 | UPDATE_INV_FULL, UPDATE_INV_PARTIAL | slot obj (id + 1) | obj | u16 | **done** |
 | NPC_INFO add record | type | npc | 12/14/17/24 bits | not narrow (holds every client id below 0x01000000) |
 | NPC_INFO TRANSFORMATION | type | npc | u16 | **done** |
-| LOC_ADD_CHANGE_V3, OBJ_CUSTOMISE/UNCUSTOMISE, *_SPECIFIC | id | loc, obj, model | u16/u24 | not yet (not sent) |
+| OBJ_CUSTOMISE, OBJ_CUSTOMISE_SPECIFIC | obj id | obj | u16 | **done** (U4 in the set; ID_ at osrs243; not sent by this server; test-wide-ids-wire) |
+| OBJ_CUSTOMISE, OBJ_CUSTOMISE_SPECIFIC | model | model | u16 | narrow, refused (ID_): every other model field is 32 bits, so `model` has no set bit; these two packets are not sent |
+| LOC_ADD_CHANGE_V3, OBJ_UNCUSTOMISE, other *_SPECIFIC | id | loc, obj | u16/u24 | not yet (not sent) |
 | IF_SETOBJECT | obj | obj | u16, fixed size | **done** |
 | IF_SETNPCHEAD | npc | npc | u16, fixed size | **done** |
 | PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | **done** |

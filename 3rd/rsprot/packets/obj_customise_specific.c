@@ -170,17 +170,31 @@ packet_obj_customise_specific_v12_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
 {
     RSPROT_U4_3412(x, m->quantity);
     RSPROT_U2_12_ADD128(x, m->recol_index);
-    RSPROT_U2_12(x, m->id);
-    RSPROT_U2_12(x, m->model);
+    RSPROT_ID(x, U2_12, m->id);
+    RSPROT_ID(x, U2_12, m->model);
     RSPROT_U4_2143(x, m->coord_grid_packed);
     RSPROT_U2_21(x, m->retex);
     RSPROT_U2_12(x, m->retex_index);
     RSPROT_U2_21_ADD128(x, m->recol);
 }
 
-/* v13 -- revs osrsm241. */
+/* v13 -- revs osrs243_loc_npc_obj_seq. */
 void
 packet_obj_customise_specific_v13_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
+{
+    RSPROT_U4_3412(x, m->quantity);
+    RSPROT_U2_12_ADD128(x, m->recol_index);
+    RSPROT_U4_1234(x, m->id);
+    RSPROT_ID(x, U2_12, m->model);
+    RSPROT_U4_2143(x, m->coord_grid_packed);
+    RSPROT_U2_21(x, m->retex);
+    RSPROT_U2_12(x, m->retex_index);
+    RSPROT_U2_21_ADD128(x, m->recol);
+}
+
+/* v14 -- revs osrsm241. */
+void
+packet_obj_customise_specific_v14_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
 {
     RSPROT_U2_12(x, m->retex);
     RSPROT_U2_12(x, m->retex_index);
@@ -192,9 +206,9 @@ packet_obj_customise_specific_v13_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
     RSPROT_U4_1234(x, m->quantity);
 }
 
-/* v14 -- revs osrsm242. */
+/* v15 -- revs osrsm242. */
 void
-packet_obj_customise_specific_v14_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
+packet_obj_customise_specific_v15_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
 {
     RSPROT_U2_12_ADD128(x, m->recol);
     RSPROT_U2_21(x, m->retex_index);
@@ -207,7 +221,7 @@ packet_obj_customise_specific_v14_out(RsprotExec *x, MsgObjCustomiseSpecific *m)
 }
 
 /*
- * 15 row(s) for 14 layout(s). A revision not listed has no OBJ_CUSTOMISE_SPECIFIC and
+ * 15 row(s) for 15 layout(s). A revision not listed has no OBJ_CUSTOMISE_SPECIFIC and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_customise_specific_out[] = {
@@ -223,9 +237,9 @@ const RsprotVersionRange rsprot_obj_customise_specific_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_customise_specific_v10_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_customise_specific_v11_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_customise_specific_v12_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_obj_customise_specific_v12_out },
-    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_customise_specific_v13_out },
-    { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_customise_specific_v14_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_obj_customise_specific_v13_out },
+    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_customise_specific_v14_out },
+    { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_customise_specific_v15_out },
 };
 
 const int rsprot_obj_customise_specific_out_count =
