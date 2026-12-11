@@ -50,7 +50,7 @@
  * `ContentRegister_Validate` is what stops them.
  */
 static const struct ContentNamespace k_defaults[] = {
-    /* name                    names                     shared  gameval    base   idx */
+    /* name                    names                     shared  gameval  idx */
     /* ---- the archive index of every cache table ----------------------- */
     /*
      * One row per cache index, naming its archives. `2_configs` is the config
@@ -59,21 +59,21 @@ static const struct ContentNamespace k_defaults[] = {
      * which made the config groups the only archives in the cache that nothing
      * named.
      */
-    { "2_configs",             CONTENT_NAMES_AUTHORED, 0,  -1,      0,   2 },
+    { "2_configs",             CONTENT_NAMES_AUTHORED, 0,  -1,   2 },
 
     /* ---- config types the cache names -------------------------------- */
-    { "npc",                   CONTENT_NAMES_CACHE,    0,   1,  20000,  -1 },
-    { "obj",                   CONTENT_NAMES_CACHE,    0,   0,  40000,  -1 },
+    { "npc",                   CONTENT_NAMES_CACHE,    0,   1,  -1 },
+    { "obj",                   CONTENT_NAMES_CACHE,    0,   0,  -1 },
     /* loc: 64000, not 70000. Every wire that names a loc carries 16 bits
      * (OPLOC's id is g2, LOC_ADD_CHANGE_V2's p2Alt3), so a loc made with the
      * editor's "Copy to new" at 70000 could be placed and drawn but never
      * clicked: the server read the op as a different id and answered "Nothing
      * interesting happens." osrs242's highest loc is 63333; validate_id_bases
      * warns the day a cache reaches the floor. */
-    { "loc",                   CONTENT_NAMES_CACHE,    0,   6,  64000,  -1 },
-    { "seq",                   CONTENT_NAMES_CACHE,    0,   7,  20000,  -1 },
-    { "spotanim",              CONTENT_NAMES_CACHE,    0,   8,   6000,  -1 },
-    { "inv",                   CONTENT_NAMES_CACHE,    0,   2,   2000,  -1 },
+    { "loc",                   CONTENT_NAMES_CACHE,    0,   6,  -1 },
+    { "seq",                   CONTENT_NAMES_CACHE,    0,   7,  -1 },
+    { "spotanim",              CONTENT_NAMES_CACHE,    0,   8,  -1 },
+    { "inv",                   CONTENT_NAMES_CACHE,    0,   2,  -1 },
     /*
      * Both from archive 14, which carries an interface and its children in one
      * record. `component` ids are `(interface << 16) | child`, and that is how they
@@ -82,8 +82,8 @@ static const struct ContentNamespace k_defaults[] = {
      * those children, and the id composes from the interface's id and the child's.
      * A file keyed on the composed id was a second index over the same members.
      */
-    { "3_interfaces",          CONTENT_NAMES_CACHE,    0,  14,   2000,   3 },
-    { "component",             CONTENT_NAMES_CACHE,    0,  14,      0,  -1 },
+    { "3_interfaces",          CONTENT_NAMES_CACHE,    0,  14,   3 },
+    { "component",             CONTENT_NAMES_CACHE,    0,  14,  -1 },
     /*
      * The client database, and the one place a namespace is `ids = server` while
      * still being `names = cache`: archives 9 and 10 name the cache's own 16,711
@@ -113,18 +113,18 @@ static const struct ContentNamespace k_defaults[] = {
      * 20 bits; the compiler packs `(table << 12) | (column << 4)` into int32 —
      * 2048 is far inside every one. A dbrow id is only ever a plain int value.
      */
-    { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  65536,  -1 },
-    { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,   2048,  -1 },
+    { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  -1 },
+    { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,  -1 },
     /* ---- config types the cache does not name ------------------------ */
     /* Every name here is filler or authored. Declaring any of them `cache` is
      * what licensed cachepack to rewrite the file and drop its comments. */
-    { "param",                 CONTENT_NAMES_AUTHORED, 0,  -1,   2634,  -1 },
-    { "hitsplat",              CONTENT_NAMES_AUTHORED, 0,  -1,    200,  -1 },
-    { "healthbar",             CONTENT_NAMES_AUTHORED, 0,  -1,    200,  -1 },
-    { "mapelement",            CONTENT_NAMES_AUTHORED, 0,  -1,   2000,  -1 },
-    { "underlay",              CONTENT_NAMES_AUTHORED, 0,  -1,    400,  -1 },
-    { "overlay",               CONTENT_NAMES_AUTHORED, 0,  -1,    800,  -1 },
-    { "idk",                   CONTENT_NAMES_AUTHORED, 0,  -1,    400,  -1 },
+    { "param",                 CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "hitsplat",              CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "healthbar",             CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "mapelement",            CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "underlay",              CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "overlay",               CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "idk",                   CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /*
      * Three record types state a category and nothing names them: obj at config
      * opcode 94, npc at 18, loc at 61.
@@ -140,16 +140,16 @@ static const struct ContentNamespace k_defaults[] = {
      * obj 2506, loc 2474, measured. `content.ini`'s own block carries the
      * argument; this is the number, in the same table as every other base.
      */
-    { "category",              CONTENT_NAMES_AUTHORED, 0,  -1,   8192,  -1 },
+    { "category",              CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* ---- ours to number --------------------------------------------- */
-    { "enum",                  CONTENT_NAMES_AUTHORED, 0,  -1,   5995,  -1 },
-    { "struct",                CONTENT_NAMES_AUTHORED, 0,  -1,   8000,  -1 },
+    { "enum",                  CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
+    { "struct",                CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* One namespace, two destinations: server RS2 compiles to the engine's own
      * bytecode pack and never enters the cache; client CS2 goes into the script
      * asset table and does. See docs/CONTENT_PACK_PLAN.md §6.2. */
-    { "12_clientscripts",      CONTENT_NAMES_AUTHORED, 0,  -1,  12000,  12 },
+    { "12_clientscripts",      CONTENT_NAMES_AUTHORED, 0,  -1,  12 },
     /* The wire fixes this one — UPDATE_STAT carries the index. */
-    { "stat",                  CONTENT_NAMES_AUTHORED, 0,  -1,      0,  -1 },
+    { "stat",                  CONTENT_NAMES_AUTHORED, 0,  -1,  -1 },
     /* ---- the four that answer to `%name` ---------------------------- */
     /*
      * 5705, and this read 8000 — the third of the "already allocated" exceptions
@@ -190,16 +190,16 @@ static const struct ContentNamespace k_defaults[] = {
      * The twenty moved to 6280..6299; `validate_id_bases` now takes the varbit
      * basevars into account so a cache that reaches further says so at boot.
      */
-    { "varp",                  CONTENT_NAMES_CACHE,    1,   3,   5725,  -1 },
-    { "varbit",                CONTENT_NAMES_CACHE,    1,   4,  25000,  -1 },
-    { "varc",                  CONTENT_NAMES_CACHE,    0,  15,   2000,  -1 },
+    { "varp",                  CONTENT_NAMES_CACHE,    1,   3,  -1 },
+    { "varbit",                CONTENT_NAMES_CACHE,    1,   4,  -1 },
+    { "varc",                  CONTENT_NAMES_CACHE,    0,  15,  -1 },
     /*
      * Per-NPC variables. Like vars below, this is a wholly authored namespace:
      * the cache has no config group or gameval archive for it. The id is an
      * index into ToriRSServerNpc.script_vars, and pack/varn.alloc is its complete
      * name table.
      */
-    { "varn",                  CONTENT_NAMES_AUTHORED, 1,  -1,      0,  -1 },
+    { "varn",                  CONTENT_NAMES_AUTHORED, 1,  -1,  -1 },
     /*
      * World-shared variables. The one namespace in the `%name` domain the cache
      * names nothing in: there is no `vars` config group and no gameval archive,
@@ -213,7 +213,7 @@ static const struct ContentNamespace k_defaults[] = {
      * Base 0 because nothing else claims the space; `ss_allocate.py` still takes
      * `max(floor, high-water + 1)`, so the floor being the bottom costs nothing.
      */
-    { "vars",                  CONTENT_NAMES_AUTHORED, 1,  -1,      0,  -1 },
+    { "vars",                  CONTENT_NAMES_AUTHORED, 1,  -1,  -1 },
     /* ---- asset tables ------------------------------------------------ */
     /*
      * Idx-addressed rather than config records, but the same three axes apply:
@@ -224,26 +224,26 @@ static const struct ContentNamespace k_defaults[] = {
      * authored side is not optional, and why lines in `pack/model.pack` versus
      * models in the cache is a literal "how much of this have I named" metric.
      */
-    { "8_sprites",             CONTENT_NAMES_CACHE,    0,  12,  20000,   8 },
-    { "7_models",              CONTENT_NAMES_AUTHORED, 0,  -1, 100000,   7 },
-    { "4_soundeffects",        CONTENT_NAMES_AUTHORED, 0,  -1,  20000,   4 },
+    { "8_sprites",             CONTENT_NAMES_CACHE,    0,  12,   8 },
+    { "7_models",              CONTENT_NAMES_AUTHORED, 0,  -1,   7 },
+    { "4_soundeffects",        CONTENT_NAMES_AUTHORED, 0,  -1,   4 },
     /* Archive 11 names songs and jingles together, so neither table can verify
      * it alone; unclaimed rather than half-trusted. */
-    { "6_musictracks",         CONTENT_NAMES_AUTHORED, 0,  -1,   2000,   6 },
-    { "11_musicjingles",       CONTENT_NAMES_AUTHORED, 0,  -1,   1000,  11 },
-    { "14_musicsamples",       CONTENT_NAMES_AUTHORED, 0,  -1,   2000,  14 },
-    { "15_musicpatches",       CONTENT_NAMES_AUTHORED, 0,  -1,   1000,  15 },
-    { "9_textures",            CONTENT_NAMES_AUTHORED, 0,  -1,   1000,   9 },
-    { "0_animations",          CONTENT_NAMES_AUTHORED, 0,  -1,  20000,   0 },
-    { "1_skeletons",           CONTENT_NAMES_AUTHORED, 0,  -1,   8000,   1 },
-    { "22_animayas",           CONTENT_NAMES_AUTHORED, 0,  -1,   2000,  22 },
-    { "5_maps",                CONTENT_NAMES_AUTHORED, 0,  -1,      0,   5 },
-    { "13_fonts",              CONTENT_NAMES_AUTHORED, 0,  -1,    100,  13 },
-    { "10_binary",             CONTENT_NAMES_AUTHORED, 0,  -1,    100,  10 },
-    { "21_dbtableindex",       CONTENT_NAMES_AUTHORED, 0,  -1,    400,  21 },
-    { "18_worldmapgeography",  CONTENT_NAMES_AUTHORED, 0,  -1,      0,  18 },
-    { "19_worldmap",           CONTENT_NAMES_AUTHORED, 0,  -1,      0,  19 },
-    { "20_worldmapground",     CONTENT_NAMES_AUTHORED, 0,  -1,      0,  20 },
+    { "6_musictracks",         CONTENT_NAMES_AUTHORED, 0,  -1,   6 },
+    { "11_musicjingles",       CONTENT_NAMES_AUTHORED, 0,  -1,  11 },
+    { "14_musicsamples",       CONTENT_NAMES_AUTHORED, 0,  -1,  14 },
+    { "15_musicpatches",       CONTENT_NAMES_AUTHORED, 0,  -1,  15 },
+    { "9_textures",            CONTENT_NAMES_AUTHORED, 0,  -1,   9 },
+    { "0_animations",          CONTENT_NAMES_AUTHORED, 0,  -1,   0 },
+    { "1_skeletons",           CONTENT_NAMES_AUTHORED, 0,  -1,   1 },
+    { "22_animayas",           CONTENT_NAMES_AUTHORED, 0,  -1,  22 },
+    { "5_maps",                CONTENT_NAMES_AUTHORED, 0,  -1,   5 },
+    { "13_fonts",              CONTENT_NAMES_AUTHORED, 0,  -1,  13 },
+    { "10_binary",             CONTENT_NAMES_AUTHORED, 0,  -1,  10 },
+    { "21_dbtableindex",       CONTENT_NAMES_AUTHORED, 0,  -1,  21 },
+    { "18_worldmapgeography",  CONTENT_NAMES_AUTHORED, 0,  -1,  18 },
+    { "19_worldmap",           CONTENT_NAMES_AUTHORED, 0,  -1,  19 },
+    { "20_worldmapground",     CONTENT_NAMES_AUTHORED, 0,  -1,  20 },
 };
 
 /* Silently truncating the defaults would drop namespaces off the end of the
@@ -552,11 +552,19 @@ ContentRegister_Load(
         else if( strcmp(element._keyval.name, "gameval") == 0 )
             current->gameval_archive =
                 strcmp(element._keyval.value, "none") == 0 ? -1 : atoi(element._keyval.value);
-        /* `base = none` is the same as 0 and reads better where the point is that
-         * the namespace cannot be allocated into. */
+        /* `base` was the floor tools/ss_allocate.py numbered a namespace from.
+         * Ids of ours come from the name tables now (pack/<ns>.names, numbered
+         * by rscache_nameids.c past the namespace's pinned high-water mark), so
+         * a tree that still states one has not been migrated
+         * (tools/pack_names_migrate.py, step `tables`). */
         else if( strcmp(element._keyval.name, "base") == 0 )
-            current->server_base =
-                strcmp(element._keyval.value, "none") == 0 ? 0 : atoi(element._keyval.value);
+        {
+            fprintf(stderr,
+                    "content.ini: [namespace:%s] base = %s: floors are gone, ids of ours come "
+                    "from pack/<ns>.names (run tools/pack_names_migrate.py --steps tables)\n",
+                    current->name, element._keyval.value);
+            abort();
+        }
         /* `index = none` for a member-level pack, which is the default. */
         else if( strcmp(element._keyval.name, "index") == 0 )
             current->cache_index =

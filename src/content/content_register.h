@@ -39,11 +39,10 @@
  * stores and validates the key there — so a typo is caught, by the only tool with
  * a reason to care.
  *
- * `ToriRSServer_Pack` is the one thing on this side that reads a membership *file*,
- * and it reads it to check it: `server_base` lives in this register and cachepack
- * links nothing from `src/`, so the id half of the plan's §3.3 has to run here.
- * It uses cachepack's own parser rather than a second one (`cp_membership.c`
- * compiles into it) and it consults no key of this register but `server_base`.
+ * The membership files themselves are gone: whether a record of ours has a
+ * client half is whether its name table pins it (`pack/<ns>.names`,
+ * rscache_nameids.h), and the register states no id floor either -- ids of ours
+ * are numbered from the tables.
  *
  * Carrying an unread copy here would be the `ids` mistake again: a fact stated
  * in two places, acted on in one. The field lands in `struct ContentNamespace`
@@ -102,33 +101,6 @@ struct ContentNamespace
      * only if `gameval_archive >= 0`. `ContentRegister_Validate` is that check.
      */
     int gameval_archive;
-    /**
-     * The first id this tree may allocate in the namespace, or 0 for one where
-     * allocating is meaningless.
-     *
-     * Adding an npc or a model means picking a number the client's cache does not
-     * use. With the cache pinned to one revision (docs/CONTENT_PACK_PLAN.md §0,
-     * decision 1) the largest id it states is a *constant*, so this needs no
-     * headroom gate — only somewhere to start, written down where both the
-     * allocator and the boot check can see it.
-     *
-     * A round number above the cache's maximum rather than `max + 1`, so an id in
-     * a log reads as ours at a glance. `param` is the exception at 2634, which is
-     * exactly `max + 1`: those ids are already allocated and referenced by
-     * content, and renumbering them again would be a second migration for no gain.
-     *
-     * **Zero means do not allocate**, and three kinds of namespace mean it:
-     *
-     *   - the id is composed from something else, so a counter cannot produce a
-     *     valid one — `map` is `(x << 8) | z`, `component` is
-     *     `(interface << 16) | child`, a `dbrow` is addressed through its table;
-     *   - the wire fixes it (`stat`);
-     *   - nobody has stated a base yet, which is the safe default. Refusing to
-     *     allocate is recoverable; allocating on top of a real record is the
-     *     failure `configs/all.param.compack` shipped for a while, when nine server params
-     *     sat on ids the cache already defined.
-     */
-    int server_base;
     /**
      * The cache index whose *archives* this namespace's pack file lists, or -1.
      *

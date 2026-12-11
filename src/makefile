@@ -9257,13 +9257,8 @@ test-summoning-phase4f: torirsserver-cache-summoning torirsserver-scripts-summon
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# `cp_membership.c` comes in from cachepack rather than being re-implemented.
-# `pack/<ns>.client` / `.server` have one parser, and the two tools that read them
-# â cachepack's provenance check and this validator's id check â are two callers
-# of it. A second reader is how the two halves of one check end up disagreeing
-# about which lines a file holds. It depends on nothing but stdio, which is why
-# this direction of borrowing is the safe one: cachepack still links nothing from
-# src/ (see cp_register.h).
+# The name tables (pack/<ns>.names) come in through rscache_unity.o's
+# rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_boot.c torirsserver/torirs_server_structinfo.c \
@@ -9280,7 +9275,6 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
 	world/map/collision_map.c features/features.c \
 	torirsserver/torirs_server_pack_stubs.c \
-	$(RSCACHE_DIR)/tools/cachepack/cp_membership.c \
 	content/content_register.c content/content_fields.c $(INI_SRC)
 torirsserver-pack: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o

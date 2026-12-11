@@ -132,8 +132,15 @@ class Migrate(unittest.TestCase):
         (self.tree / "pack/loc.client").write_text("// ours a client sees\nthistle_door\n")
         (self.tree / "pack/loc.server").write_text("some_jagex_loc\n")
         (self.tree / "ported/lane1/pack/loc.client").write_text("lane_wall\n")
+        (self.tree / "content.ini").write_text(
+            "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\nbase = 6400\n\n"
+            "[namespace:loc]\nbase=64000\nnames = cache\n")
         report = []
         m.step_tables(self.args(), report)
+        self.assertEqual(read(self.tree, "content.ini"),
+                         "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\n\n"
+                         "[namespace:loc]\nnames = cache\n",
+                         "the namespace floors go, nothing else does")
         self.assertTrue(any("is a bijection" in line for line in report), report)
         self.assertTrue(any("pinned ids moved: 0" in line for line in report), report)
         names = read(self.tree, "pack/varp.names")

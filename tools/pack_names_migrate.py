@@ -633,7 +633,27 @@ def step_tables(args, report: list[str]) -> None:
         if args.write:
             path.unlink()
         removed += 1
-    report.append(f"tables: {written} .names table(s) written, {removed} .alloc/.client/.server file(s) removed")
+    # content.ini's `[namespace:*] base = N` floors were ss_allocate.py's; the
+    # register now refuses them (content_register.c), so they go too.
+    floors = 0
+    for _label, root in roots:
+        ini = root / "content.ini"
+        if not ini.is_file():
+            continue
+        text = ini.read_text(encoding="utf-8", errors="surrogateescape")
+        out_lines, section = [], ""
+        for line in text.splitlines(keepends=True):
+            s = line.strip()
+            if s.startswith("["):
+                section = s
+            if section.startswith("[namespace:") and re.match(r"base\s*=", s):
+                floors += 1
+                continue
+            out_lines.append(line)
+        if args.write and len(out_lines) != len(text.splitlines(keepends=True)):
+            ini.write_text("".join(out_lines), encoding="utf-8", errors="surrogateescape")
+    report.append(f"tables: {written} .names table(s) written, {removed} .alloc/.client/.server file(s) removed, "
+                  f"{floors} content.ini floor(s) removed")
     if not args.write or not old:
         return
     rows = []
