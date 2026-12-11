@@ -5,7 +5,7 @@
 # WHY THE LAYOUT ON THE DEVICE MIRRORS THE REPO
 #
 # A boot manifest states its cache and its RevConfig as paths RELATIVE TO
-# ITSELF -- `dir=../cache.osrs239.sparse`, `revconfig_ui=../revconfig/...` (see
+# ITSELF -- `dir=../cache.osrs239.sparse`, `client_revconfig_ui=../revconfig/...` (see
 # src/bootmanifest/bootmanifest.h). So if the device reproduces the repo's
 # shape, every manifest resolves on the phone exactly as it does on the desktop,
 # unedited. The alternative -- rewriting paths during the push -- would mean the
@@ -16,7 +16,7 @@
 #
 #     /sdcard/Android/data/com.torirs.client/files/
 #       manifests/         the boot menu lists these
-#       revconfig/         what the manifests' revconfig_ui= point at
+#       revconfig/         what the manifests' client_revconfig_ui= point at
 #       script/plugins/    the plugins and the art they draw from
 #       plugin_prefs.ini   which of them are on -- from plugin_prefs.mobile.ini
 #       cache.<name>/      what their dir= points at

@@ -28,8 +28,8 @@ static int g_checks;
         }                                                                                          \
     } while( 0 )
 
-static char const* const k_dat1_ini = "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini";
-static char const* const k_dat2_ini = "../revconfig/osrs239/osrs239_ui.ini";
+static char const* const k_dat1_ini = "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini";
+static char const* const k_dat2_ini = "../revconfig/osrs239/client_revconfig_osrs239_ui.ini";
 
 /* Both shipped lists, checked for the properties that make a loading screen
  * read correctly rather than for their exact contents -- the contents are the

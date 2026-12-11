@@ -9981,6 +9981,23 @@ test-bootmanifest: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	./$(OBJ_DIR)/bootmanifest_test
 
+# Every boot manifest in manifests/ and every launcher profile in profiles/
+# resolves its client revconfig (docs/PACK_REVCONFIG.md, phase 8): loaded with
+# the real manifest loader (which refuses the pre-phase-8 keys and names), each
+# named client_revconfig*.ini opened and read as the client reads it.
+.PHONY: check-client-revconfig
+check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/bootmanifest -I$(SRC_DIR)/revconfig -o $(OBJ_DIR)/client_revconfig_check \
+		$(TORIMEM_SRCS) bootmanifest/bootmanifest.c executor_config.c features/features.c \
+		ui/torirs_chrome_exec_kind.c input/torirs_keymap.c $(INI_SRC) \
+		revconfig/revconfig.c revconfig/revconfig_load.c revconfig/revconfig_refs.c \
+		revconfig/revconfig_profile.c ui/torirs_chrome_inkwell.c \
+		bootmanifest/test/client_revconfig_check.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
+
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
 test-shared-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)

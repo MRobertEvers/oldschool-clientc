@@ -20588,7 +20588,7 @@ ToriRSServer_LogoutClocksLoad(struct ToriRSServer* srv)
         return;
     if( !path || !path[0] )
     {
-        snprintf(fallback_path, sizeof(fallback_path), "revconfig/%s/%s_dat2_cache.ini",
+        snprintf(fallback_path, sizeof(fallback_path), "revconfig/%s/client_revconfig_%s.ini",
                  srv->wire->name, srv->wire->name);
         path = fallback_path;
     }

@@ -130,7 +130,7 @@ Nothing in the cache calls 7226: a pile changing is something only the client
 knows. So the client fires it, exactly as it fires the three tile-highlight
 refreshers beside it:
 
-- `revconfig/osrs239/osrs239_dat2_cache.ini` names the script
+- `revconfig/osrs239/client_revconfig_osrs239.ini` names the script
   (`[script:ground_items_overlay]`) and the two settings carriers.
 - Every obj-stack mutation in `app.c` (`App_WorldObjStackAdd`, `…Del`,
   `…SetCount`, `…ClearTile`) queues its tile.

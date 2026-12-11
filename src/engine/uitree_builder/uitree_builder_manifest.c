@@ -160,7 +160,7 @@ find_component(
      * earlier one.
      *
      * That is what makes layering work at all, and the load order is built
-     * around it -- `revconfig_ui=`, then `revconfig_cache=`, then the
+     * around it -- `client_revconfig_ui=`, then `client_revconfig=`, then the
      * manifest's own inline `[revconfig:...]` sections, each able to restate
      * what came before. It is also what makes a platform-suffixed section an
      * override rather than a second component with a decorated name: the

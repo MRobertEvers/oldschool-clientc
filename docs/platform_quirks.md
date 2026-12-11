@@ -1662,7 +1662,7 @@ that layout. A lane on another format refuses the flag at parse time.
      `[role:plugin_nav_column]` (interface 728 child 6) **on screen**. The
      mobile toplevel mounts 728 hidden, and a hidden column hands its
      destinations back to the rail by design
-     (`revconfig/osrs239/osrs239_dat2_cache.ini`,
+     (`revconfig/osrs239/client_revconfig_osrs239.ini`,
      `src/plugin/torirs_plugin_popout_nav.u.c`). That is why Linux -- BUFFER
      chrome too -- is fine and the phone is not: on desktop the column is
      visible and does the job.

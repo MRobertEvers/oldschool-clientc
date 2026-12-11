@@ -110,8 +110,8 @@ test_load_fields(void)
     CHECK(bm.ui_logic == APP_UI_LOGIC_CS2);
     CHECK(bm.chrome == 2 /* cache */);
     /* Absolute path passes through; relative joins against the manifest dir. */
-    CHECK(strcmp(bm.revconfig_ui, "/abs/ui.ini") == 0);
-    CHECK(strcmp(bm.revconfig_cache, "bootmanifest/test/rel/cache.ini") == 0);
+    CHECK(strcmp(bm.revconfig_ui, "/abs/client_revconfig_x_ui.ini") == 0);
+    CHECK(strcmp(bm.revconfig_cache, "bootmanifest/test/rel/client_revconfig_x.ini") == 0);
     CHECK(bm.interface_id == 161);
 
     CHECK(bm.debug_action_count == 8);
@@ -446,6 +446,48 @@ test_required_identity_keys(void)
     CHECK(BootManifest_LoadFile(&bm, "bootmanifest/test/fixture_missing_epoch.ini") != 0);
 }
 
+/*
+ * Phase 8 renamed the client profiles (revconfig/<rev>/client_revconfig_<rev>.ini
+ * and _ui.ini). The old keys and the old file names are refused, not aliased,
+ * and the refusal names the new spelling.
+ */
+static void
+test_client_revconfig_names(void)
+{
+    struct BootManifest bm;
+    char suggest[512];
+
+    CHECK(BootManifest_LoadFile(&bm, "bootmanifest/test/fixture_old_revconfig_key.ini") != 0);
+    CHECK(BootManifest_LoadFile(&bm, "bootmanifest/test/fixture_old_revconfig_name.ini") != 0);
+
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/client_revconfig_osrs243.ini", 0, suggest, sizeof(suggest)) == 1);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/client_revconfig_osrs243_ui.ini", 1, suggest, sizeof(suggest)) == 1);
+    /* Each half in the other's key is refused. */
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/client_revconfig_osrs243_ui.ini", 0, suggest, sizeof(suggest)) == 0);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/client_revconfig_osrs243.ini", 1, suggest, sizeof(suggest)) == 0);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/client_revconfig_osrs243_roles.gen.ini", 0, suggest, sizeof(suggest)) == 0);
+
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/osrs243_dat2_cache.ini", 0, suggest, sizeof(suggest)) == 0);
+    CHECK(strcmp(suggest, "../revconfig/osrs243/client_revconfig_osrs243.ini") == 0);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs243/osrs243_ui.ini", 1, suggest, sizeof(suggest)) == 0);
+    CHECK(strcmp(suggest, "../revconfig/osrs243/client_revconfig_osrs243_ui.ini") == 0);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini", 1, suggest, sizeof(suggest)) == 0);
+    CHECK(strcmp(suggest, "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini") == 0);
+    CHECK(BootManifest_ClientRevconfigName(
+              "../revconfig/osrs_kronos/osrs_kronos_ui_cache.ini", 0, suggest, sizeof(suggest)) == 0);
+    CHECK(strcmp(suggest, "../revconfig/osrs_kronos/client_revconfig_osrs_kronos.ini") == 0);
+    CHECK(BootManifest_ClientRevconfigName("x/whatever.ini", 0, suggest, sizeof(suggest)) == 0);
+    CHECK(strcmp(suggest, "x/client_revconfig_<rev>.ini") == 0);
+}
+
 static void
 test_exact_manifest_tokens_preserved(void)
 {
@@ -592,7 +634,7 @@ paths_equal(char const* a, char const* b)
  * directory. Every relative value then resolved against the process's working
  * directory instead of the manifest's.
  *
- * That is not a cosmetic difference. `revconfig_ui` is stated relative to the
+ * That is not a cosmetic difference. `client_revconfig_ui` is stated relative to the
  * manifest, so it landed outside the repository and the client booted with no
  * gameframe layout at all -- a window with nothing in it but the fill colour,
  * and no error, because a manifest naming a file that is not there is simply a
@@ -627,7 +669,7 @@ test_backslash_manifest_path(void)
 
     /* And specifically: joined onto the manifest's directory, not left as the
      * bare relative value the manifest states -- which is what happened, and
-     * what put revconfig_ui outside the repository. */
+     * what put client_revconfig_ui outside the repository. */
     CHECK(paths_equal(back.cache_dir, "bootmanifest/test/some/cache"));
 #endif
 }
@@ -715,6 +757,7 @@ main(void)
     test_executor_js5_resolution();
     test_web_endpoint();
     test_required_identity_keys();
+    test_client_revconfig_names();
     test_exact_manifest_tokens_preserved();
     test_migrated_spawn_actions();
     test_cache_dir_default();

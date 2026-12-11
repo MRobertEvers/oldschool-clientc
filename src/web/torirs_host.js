@@ -611,7 +611,7 @@
       return null;
     },
 
-    // `revconfig_ui` / `revconfig_cache` out of an INI, comments stripped.
+    // `client_revconfig_ui` / `client_revconfig` out of an INI, comments stripped.
     revconfigPaths(bytes) {
       const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
       const out = [];
@@ -620,14 +620,14 @@
         const eq = line.indexOf('=');
         if (eq < 0) { return; }
         const key = line.substring(0, eq).trim();
-        if (key === 'revconfig_ui' || key === 'revconfig_cache') {
+        if (key === 'client_revconfig_ui' || key === 'client_revconfig') {
           out.push(line.substring(eq + 1).trim());
         }
       });
       return out;
     },
 
-    // One top-level key's value (`revconfig_ui`, `revconfig_cache`), comments
+    // One top-level key's value (`client_revconfig_ui`, `client_revconfig`), comments
     // stripped as revconfigPaths does. Null when the INI does not say.
     iniValue(bytes, wanted) {
       const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
@@ -786,21 +786,21 @@
             readBootIdentity(bytes);
             const dir = value.includes('/') ? value.replace(/\/[^/]*$/, '/') : '';
             manifestDir = dir;
-            const ui = this.iniValue(bytes, 'revconfig_ui');
-            const cache = this.iniValue(bytes, 'revconfig_cache');
+            const ui = this.iniValue(bytes, 'client_revconfig_ui');
+            const cache = this.iniValue(bytes, 'client_revconfig');
             if (ui) { self.sourceUi = dir + ui; }
             if (cache) { self.sourceCache = dir + cache; }
             for (const rel of this.revconfigPaths(bytes)) {
               await take(dir + rel);
               /* A dat2 lane's cache INI chains its generated sibling, the
-               * [iface:] and [role:] sections of <lane>_dat2_roles.gen.ini
+               * [iface:] and [role:] sections of client_revconfig_<rev>_roles.gen.ini
                * (revconfig/revconfig_refs.c, engine/uitree_role_load.c), which
                * main() opens by the derived name. Not fetched, the page booted
                * without the 81 roles it names (chat_modal_host, the dialog
                * rows) that the plugin drive and dialog_continue read. A lane
                * with none 404s here and boots as before. */
-              if (/_dat2_cache\.ini$/.test(rel)) {
-                await take(dir + rel.replace(/_dat2_cache\.ini$/, '_dat2_roles.gen.ini'));
+              if (/(^|\/)client_revconfig_[^/]*\.ini$/.test(rel) && !/_ui\.ini$/.test(rel)) {
+                await take(dir + rel.replace(/\.ini$/, '_roles.gen.ini'));
               }
             }
             // Additional CLI paths keep CLI/CWD semantics; unlike typed

@@ -13,7 +13,7 @@
 --                              tick; the section at the end of this file
 --
 -- THE PRESS IS THE PLAYER'S.  `set` opens the prayer side tab through the
--- lane's own tab map (`prayer=5`, revconfig/osrs239/osrs239_dat2_cache.ini
+-- lane's own tab map (`prayer=5`, revconfig/osrs239/client_revconfig_osrs239.ini
 -- [tabs]), waits for the button to be DISPLAYED (a press on a node that has
 -- not painted yet is dropped with no packet while if_click still answers ok:
 -- session.lua's logout banner measured exactly that), and presses

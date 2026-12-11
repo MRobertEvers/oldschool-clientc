@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate osrs_static_ui.ini and osrs_static_ui_cache.ini from cache interface dumps."""
+"""Generate client_revconfig_osrs_static_ui.ini and client_revconfig_osrs_static.ini from cache interface dumps."""
 
 from __future__ import annotations
 
