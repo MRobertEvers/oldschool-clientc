@@ -1141,7 +1141,8 @@ static void
 npc_multi_read(
     struct RSCache_Dat2ConfigNpc* npc,
     struct RSCache_Buffer* buffer,
-    bool trailing)
+    bool trailing,
+    bool wide /* npc ids i32, -1 none (npc_osrs_wide_v1) */)
 {
     npc->varbit_id = g2_12(buffer);
     if( npc->varbit_id == 0xFFFF )
@@ -1152,7 +1153,9 @@ npc_multi_read(
         npc->varp_index = -1;
 
     int var = -1;
-    if( trailing )
+    if( trailing && wide )
+        var = (int)g4_1234(buffer);
+    else if( trailing )
     {
         var = g2_12(buffer);
         if( var == 0xFFFF )
@@ -1166,6 +1169,11 @@ npc_multi_read(
 
     for( int idx = 0; idx <= length; ++idx )
     {
+        if( wide )
+        {
+            npc->configs[idx] = (int)g4_1234(buffer);
+            continue;
+        }
         npc->configs[idx] = g2_12(buffer);
         if( npc->configs[idx] == 0xFFFF )
             npc->configs[idx] = -1;
@@ -1181,7 +1189,7 @@ npc_multi106_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    npc_multi_read(NPCF_DEF(record), buffer, false);
+    npc_multi_read(NPCF_DEF(record), buffer, false, false);
     return true;
 }
 
@@ -1192,7 +1200,31 @@ npc_multi118_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    npc_multi_read(NPCF_DEF(record), buffer, true);
+    npc_multi_read(NPCF_DEF(record), buffer, true, false);
+    return true;
+}
+
+/* Wide npc ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 106 / 118
+ * with four-byte npc ids, -1 none; the varbit and varp stay u16. */
+static bool
+npc_multi106_wide_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    npc_multi_read(NPCF_DEF(record), buffer, false, true);
+    return true;
+}
+
+static bool
+npc_multi118_wide_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    npc_multi_read(NPCF_DEF(record), buffer, true, true);
     return true;
 }
 
@@ -1203,13 +1235,11 @@ npc_multi118_get(
  * sits on the 106 row and writes 118 by number; the 118 row is decode-only.
  */
 static void
-npc_multi_put(
-    const void* record,
+npc_multi_write(
+    const struct RSCache_Dat2ConfigNpc* npc,
     struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
+    bool wide)
 {
-    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    (void)row;
     if( !NPCF_HAS(npc, MULTI) )
         return;
     assert(npc->configs);
@@ -1220,11 +1250,38 @@ npc_multi_put(
     p1(buffer, trailing == -1 ? 106 : 118);
     p2_12(buffer, npc->varbit_id == -1 ? 0xFFFF : npc->varbit_id);
     p2_12(buffer, npc->varp_index == -1 ? 0xFFFF : npc->varp_index);
-    if( trailing != -1 )
+    if( trailing != -1 && wide )
+        p4_1234(buffer, trailing);
+    else if( trailing != -1 )
         p2_12(buffer, trailing);
     p1(buffer, listed - 1); /* the wire length is one less than entries written */
     for( int i = 0; i < listed; i++ )
-        p2_12(buffer, npc->configs[i] == -1 ? 0xFFFF : npc->configs[i]);
+    {
+        if( wide )
+            p4_1234(buffer, npc->configs[i]);
+        else
+            p2_12(buffer, npc->configs[i] == -1 ? 0xFFFF : npc->configs[i]);
+    }
+}
+
+static void
+npc_multi_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    npc_multi_write(NPCF_CDEF(record), buffer, false);
+}
+
+static void
+npc_multi_wide_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    npc_multi_write(NPCF_CDEF(record), buffer, true);
 }
 
 /* ---- movement sounds (134) ------------------------------------------------- */
@@ -1588,6 +1645,7 @@ enum NpcMultiShape
 {
     NPC_MULTI_643,  /* 106 / 118: varbit, varp, [trailing], u8 length, length+1 ids */
     NPC_MULTI_B669, /* 0x6A / 0x76: u32, [u16], u8 count, ids, u32 */
+    NPC_MULTI_WIDE, /* 106 / 118 with i32 npc ids (npc_osrs_wide_v1) */
 };
 
 struct NpcLayout
@@ -1708,7 +1766,7 @@ npc_multi_check(
         return false;
     for( int i = 0; i < npc->configs_count; i++ )
     {
-        if( !npc_in(npc->configs[i], -1, 0xFFFE) )
+        if( shape == NPC_MULTI_WIDE ? npc->configs[i] < -1 : !npc_in(npc->configs[i], -1, 0xFFFE) )
             return false;
     }
     return true;
@@ -1806,6 +1864,8 @@ NPC_LAYOUT_CHECK(npc_osrs_v8, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BIT
                  NPC_643_SHAPES)
 NPC_LAYOUT_CHECK(npc_osrs_v9, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_wide_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_rs2_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
                  .overlap_dropped = true, NPC_643_SHAPES)
 NPC_LAYOUT_CHECK(npc_rs2_v2, .ids = NPC_IDS_VARUINT, .head_icon = NPC_HEAD_ICON_SIMPLE,

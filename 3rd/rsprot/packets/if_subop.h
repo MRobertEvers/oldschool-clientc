@@ -25,6 +25,8 @@ typedef struct MsgIfSubOp {
 void packet_if_subop_v1_in(RsprotExec *x, MsgIfSubOp *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_if_subop_v2_in(RsprotExec *x, MsgIfSubOp *m);
+/* v3 -- revs osrs243.4-243.7. */
+void packet_if_subop_v3_in(RsprotExec *x, MsgIfSubOp *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_subop_<R>_in. */
 #define packet_if_subop_osrs224_in packet_if_subop_v1_in
@@ -47,6 +49,13 @@ void packet_if_subop_v2_in(RsprotExec *x, MsgIfSubOp *m);
 #define packet_if_subop_osrs241_in packet_if_subop_v1_in
 #define packet_if_subop_osrs242_in packet_if_subop_v1_in
 #define packet_if_subop_osrs243_in packet_if_subop_v1_in
+#define packet_if_subop_osrs243_1_in packet_if_subop_v1_in
+#define packet_if_subop_osrs243_2_in packet_if_subop_v1_in
+#define packet_if_subop_osrs243_3_in packet_if_subop_v1_in
+#define packet_if_subop_osrs243_4_in packet_if_subop_v3_in
+#define packet_if_subop_osrs243_5_in packet_if_subop_v3_in
+#define packet_if_subop_osrs243_6_in packet_if_subop_v3_in
+#define packet_if_subop_osrs243_7_in packet_if_subop_v3_in
 #define packet_if_subop_osrsm241_in packet_if_subop_v2_in
 #define packet_if_subop_osrsm242_in packet_if_subop_v2_in
 

@@ -66,12 +66,15 @@ wire_in_done(struct RsprotBuf const* w, int name, int* out_len)
  * form cost every spell its trigger, silently, because `useon_tail` then
  * rejects the packet for naming an empty inventory slot.
  */
-#define WIRE_IN_SELECTED_NONE 0xffff
+/* The sub (slot) field's sentinel, 0xffff at every revision. The obj is "no
+ * item" in the canonical sense, WIRE_IF_OBJ_NONE (-1): each revision's form
+ * reads its own wire sentinel as that. */
+#define WIRE_IN_SELECTED_SUB_NONE 0xffff
 
 static int
 selected_is_spell(int selected_obj, int selected_sub)
 {
-    return selected_obj == WIRE_IN_SELECTED_NONE && selected_sub == WIRE_IN_SELECTED_NONE;
+    return selected_obj == WIRE_IF_OBJ_NONE && selected_sub == WIRE_IN_SELECTED_SUB_NONE;
 }
 
 /*
@@ -85,10 +88,10 @@ selected_is_spell(int selected_obj, int selected_sub)
  * `player->inv[use_slot].obj_id == use_obj` -- so the low half is passed
  * through to keep the byte count right rather than because anything reads it.
  */
-static void
-put_useon_tail(struct RsprotBuf* w, int use_obj, int use_slot, int use_com)
+void
+wire_in_useon(struct RsprotBuf* w, int use_obj, int use_slot, int use_com)
 {
-    rsprot_p2_12(w, (uint16_t)use_obj);
+    rsprot_p4_1234(w, (uint32_t)use_obj);
     rsprot_p2_12(w, (uint16_t)use_slot);
     rsprot_p2_12(w, (uint16_t)(use_com & 0xffff));
 }
@@ -116,7 +119,49 @@ wire_in_tile(struct RsprotBuf* w, int x, int z, int id)
 {
     rsprot_p2_12(w, (uint16_t)x);
     rsprot_p2_12(w, (uint16_t)z);
-    rsprot_p2_12(w, (uint16_t)id);
+    rsprot_p4_1234(w, (uint32_t)id);
+}
+
+void
+wire_in_held(struct RsprotBuf* w, int obj, int slot, int com)
+{
+    rsprot_p4_1234(w, (uint32_t)obj);
+    rsprot_p2_12(w, (uint16_t)slot);
+    rsprot_p4_1234(w, (uint32_t)com);
+}
+
+void
+wire_in_held_on_held(
+    struct RsprotBuf* w,
+    int obj,
+    int slot,
+    int com,
+    int use_obj,
+    int use_slot,
+    int use_com)
+{
+    wire_in_held(w, obj, slot, com);
+    wire_in_held(w, use_obj, use_slot, use_com);
+}
+
+void
+wire_in_if_button(struct RsprotBuf* w, const struct WireIfButton* button, int has_subop)
+{
+    assert(w);
+    assert(button);
+    rsprot_p4_1234(w, (uint32_t)button->component_id);
+    rsprot_p2_12(w, (uint16_t)button->sub);
+    rsprot_p4_1234(w, (uint32_t)button->object_id);
+    rsprot_p1(w, (uint8_t)button->op);
+    if( has_subop )
+        rsprot_p1(w, (uint8_t)button->subop);
+}
+
+void
+wire_in_resume_object(struct RsprotBuf* w, int obj)
+{
+    assert(w);
+    rsprot_p4_1234(w, (uint32_t)obj);
 }
 
 /*
@@ -142,7 +187,7 @@ wire_in_index_target(
         put_spell_tail(w, selected_com);
         return name_t;
     }
-    put_useon_tail(w, selected_obj, selected_sub, selected_com);
+    wire_in_useon(w, selected_obj, selected_sub, selected_com);
     return name_u;
 }
 
@@ -164,7 +209,7 @@ wire_in_tile_target(
         put_spell_tail(w, selected_com);
         return name_t;
     }
-    put_useon_tail(w, selected_obj, selected_sub, selected_com);
+    wire_in_useon(w, selected_obj, selected_sub, selected_com);
     return name_u;
 }
 
@@ -193,25 +238,20 @@ wire_in_if_buttont(
 {
     if( selected_is_spell(target_obj, target_sub) )
     {
-        rsprot_p2_12(w, (uint16_t)selected_obj);
-        rsprot_p2_12(w, (uint16_t)selected_sub);
-        rsprot_p4_1234(w, (uint32_t)selected_com);
+        wire_in_held(w, selected_obj, selected_sub, selected_com);
         put_spell_tail(w, target_com);
         return PKTOUT_NAME_OPHELDT;
     }
-    rsprot_p2_12(w, (uint16_t)target_obj);
-    rsprot_p2_12(w, (uint16_t)target_sub);
-    rsprot_p4_1234(w, (uint32_t)target_com);
-    rsprot_p2_12(w, (uint16_t)selected_obj);
-    rsprot_p2_12(w, (uint16_t)selected_sub);
-    rsprot_p4_1234(w, (uint32_t)selected_com);
+    wire_in_held_on_held(w, target_obj, target_sub, target_com, selected_obj, selected_sub,
+                         selected_com);
     return PKTOUT_NAME_OPHELDU;
 }
 
 /*
- * p4_le src com, p2_le src obj, p2_le+128 src sub, p4 dst com, p2_be+128 dst
- * obj, p2_be+128 dst sub: revision 239's own IF_BUTTOND, which is what
- * handle_inv_buttond was written against.
+ * p4_le src com, p4 src obj, p2_le+128 src sub, p4 dst com, p4 dst obj,
+ * p2_be+128 dst sub: revision 239's own IF_BUTTOND, which is what
+ * handle_inv_buttond was written against, with its objs four bytes (the
+ * canonical bodies' ids are).
  */
 void
 wire_in_inv_buttond(
@@ -224,10 +264,10 @@ wire_in_inv_buttond(
     int target_sub)
 {
     rsprot_p4_4321(w, selected_com);
-    rsprot_p2_21(w, selected_obj);
+    rsprot_p4_1234(w, (uint32_t)selected_obj);
     rsprot_p2_21_add128(w, selected_sub);
     rsprot_p4_1234(w, (uint32_t)target_com);
-    rsprot_p2_12_add128(w, target_obj);
+    rsprot_p4_1234(w, (uint32_t)target_obj);
     rsprot_p2_12_add128(w, target_sub);
 }
 
@@ -294,7 +334,7 @@ wire_in_if_script_trigger(
 
     assert(args || args_len == 0);
     rsprot_p2_21_add128(w, sub);
-    rsprot_p2_12(w, obj);
+    rsprot_p4_1234(w, (uint32_t)obj);
     rsprot_p4_4321(w, combined_id);
     rsprot_p4_4321(w, crc);
     if( args_len > 0 )
@@ -380,10 +420,11 @@ wire_in_body(
     {
         struct WireIfButton button;
 
-        if( !wire_if_button_decode(in, in_len, name == PKTOUT_NAME_IF_SUBOP, &button) ||
-            !passthrough(in, in_len, out, out_cap, out_len) )
+        /* The classic 239 layout in, the canonical body out. */
+        if( !wire_if_button_decode(in, in_len, name == PKTOUT_NAME_IF_SUBOP, &button) )
             return PKTOUT_NAME_NONE;
-        return name;
+        wire_in_if_button(&w, &button, name == PKTOUT_NAME_IF_SUBOP);
+        return wire_in_done(&w, name, out_len);
     }
 
     /* The two text dialogs are byte-identical gjstr bodies. Validate the
@@ -414,10 +455,10 @@ wire_in_body(
     {
         int32_t object_id;
 
-        if( !wire_resume_object_decode(in, in_len, &object_id) ||
-            !passthrough(in, in_len, out, out_cap, out_len) )
+        if( !wire_resume_object_decode(in, in_len, &object_id) )
             return PKTOUT_NAME_NONE;
-        return name;
+        wire_in_resume_object(&w, object_id);
+        return wire_in_done(&w, name, out_len);
     }
 
     /* Modern social mutations carry a NUL-terminated display name; the

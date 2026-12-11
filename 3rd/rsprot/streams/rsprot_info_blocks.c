@@ -251,6 +251,17 @@ id_or_none(int32_t v)
     return v == 65535 ? -1 : v;
 }
 
+/* An id read in `width` bytes whose all-ones value is "none": 0xffff in two
+ * bytes, -1 in four. Each revision's form says the width; a wide form's 65535
+ * is an id like any other (osrs243.<set>, docs/PACK_REVCONFIG.md). */
+static int32_t
+id_or_none_width(int32_t v, int width)
+{
+    if (width >= 4)
+        return v;
+    return v == (int32_t)((1u << (8 * width)) - 1) ? -1 : v;
+}
+
 /* A headbar: 0x7FFF removes it; an end time of 0 has no end fill (it is the
  * start fill). */
 static void
@@ -416,12 +427,14 @@ int
 rsprot_info_transformation(RsprotInfoBlocks *t, uint32_t bit, const RsprotInfoValueEnc *e)
 {
     int before = begin(t, RSPROT_IK_TRANSFORMATION, bit);
+    int32_t at = t->b->rpos;
     int32_t type = RD(value);
+    int32_t npc_type = id_or_none_width(type, t->b->rpos - at);
 
-    rsprot_info_emit(t->out, RSPROT_OP_CHANGE_TYPE)->change_type.npc_type = id_or_none(type);
+    rsprot_info_emit(t->out, RSPROT_OP_CHANGE_TYPE)->change_type.npc_type = npc_type;
     if (!t->b->err) {
         t->retyped = 1;
-        t->retyped_type = id_or_none(type);
+        t->retyped_type = npc_type;
     }
     return block_end(t, before, RSPROT_IK_TRANSFORMATION, bit);
 }

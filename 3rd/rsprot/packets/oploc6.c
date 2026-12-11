@@ -42,7 +42,7 @@ packet_oploc6_v4_in(RsprotExec *x, MsgOpLoc6 *m)
 void
 packet_oploc6_v5_in(RsprotExec *x, MsgOpLoc6 *m)
 {
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, U2_21, m->id);
 }
 
 /* v6 -- revs osrsm241. */
@@ -66,8 +66,15 @@ packet_oploc6_v8_in(RsprotExec *x, MsgOpLoc6 *m)
     RSPROT_U2_12_ADD128(x, m->id);
 }
 
+/* v9 -- revs osrs243.1, osrs243.3, osrs243.5, osrs243.7. */
+void
+packet_oploc6_v9_in(RsprotExec *x, MsgOpLoc6 *m)
+{
+    RSPROT_U4_1234(x, m->id);
+}
+
 /*
- * 22 row(s) for 8 layout(s). A revision not listed has no OPLOC6 and
+ * 29 row(s) for 9 layout(s). A revision not listed has no OPLOC6 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oploc6_in[] = {
@@ -91,6 +98,13 @@ const RsprotVersionRange rsprot_oploc6_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_oploc6_v3_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_oploc6_v5_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_oploc6_v5_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_oploc6_v9_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_oploc6_v5_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_oploc6_v9_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_oploc6_v5_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_oploc6_v9_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_oploc6_v5_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_oploc6_v9_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_oploc6_v6_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_oploc6_v7_in },
 };

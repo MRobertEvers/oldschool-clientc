@@ -55,13 +55,20 @@ packet_if_resync_v2_v2_out(RsprotExec *x, MsgIfResyncV2 *m)
 }
 
 /*
- * 5 row(s) for 2 layout(s). A revision not listed has no IF_RESYNC_V2 and
+ * 12 row(s) for 2 layout(s). A revision not listed has no IF_RESYNC_V2 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_resync_v2_out[] = {
     { RSPROT_OSRS_ID(231), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_resync_v2_v1_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_resync_v2_v1_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_if_resync_v2_v1_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_resync_v2_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_resync_v2_v2_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_resync_v2_v2_out },
 };

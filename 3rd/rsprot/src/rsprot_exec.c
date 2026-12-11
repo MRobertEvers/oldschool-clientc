@@ -14,7 +14,9 @@
 #include "../include/rsprot_exec.h"
 #include "../include/rsprot_trace.h"
 
+#include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* ------------------------------------------------------------------ */
@@ -481,6 +483,42 @@ rsprot_xform_add(
             *value -= delta;
         break;
     }
+}
+
+void
+rsprot_xid(
+    RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t delta, const char *name)
+{
+    assert(prim >= 0);
+    assert(prim < RSPROT_PRIM_COUNT);
+    if (x->dir == RSPROT_ENCODE && k_prim[prim].width > 0 && k_prim[prim].width < 4) {
+        int64_t wire = (int64_t)*value + delta;
+        int64_t lo = k_prim[prim].is_signed ? -((int64_t)1 << (8 * k_prim[prim].width - 1)) : 0;
+        int64_t hi = k_prim[prim].is_signed ? ((int64_t)1 << (8 * k_prim[prim].width - 1)) - 1
+                                            : ((int64_t)1 << (8 * k_prim[prim].width)) - 1;
+        int none = delta == 0 && *value == -1;
+
+        /* Refused in every build, NDEBUG too: the bytes would name another
+         * id, which no reader can tell from the right one. */
+        if (!none && (wire < lo || wire > hi)) {
+            fprintf(stderr, "rsprot: id %s = %d does not fit %s (wire %lld, %lld..%lld): "
+                    "this revision's layout is narrow\n",
+                    name, (int)*value, k_prim[prim].name, (long long)wire, (long long)lo,
+                    (long long)hi);
+            abort();
+        }
+    }
+    rsprot_xform_add(x, prim, value, delta, name);
+}
+
+void
+rsprot_xid_none(RsprotExec *x, RsprotPrim prim, int32_t *value, const char *name)
+{
+    rsprot_xid(x, prim, value, 0, name);
+    if (x->dir == RSPROT_DECODE && k_prim[prim].width > 0 && k_prim[prim].width < 4 &&
+        !k_prim[prim].is_signed &&
+        (int64_t)*value == ((int64_t)1 << (8 * k_prim[prim].width)) - 1)
+        *value = -1;
 }
 
 void

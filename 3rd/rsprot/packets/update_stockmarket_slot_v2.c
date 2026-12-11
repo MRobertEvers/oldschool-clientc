@@ -24,7 +24,10 @@ packet_update_stockmarket_slot_v2_v1_out(RsprotExec *x, MsgUpdateStockmarketSlot
         RSPROT_U1(x, m->status);
         version = RSPROT_BRANCH(x, m->version);
     }
-    RSPROT_U2_12(x, m->obj);
+    /* Two bytes at every revision, osrs243's derived ones too: an obj past
+     * 65,535 aborts rather than naming another (the audit's "not yet" row,
+     * docs/PACK_REVCONFIG.md). */
+    RSPROT_ID(x, U2_12, m->obj);
     if (version >= 2)
         RSPROT_U8_12345678(x, m->price);
     else
@@ -45,7 +48,7 @@ packet_update_stockmarket_slot_v2_v1_out(RsprotExec *x, MsgUpdateStockmarketSlot
 }
 
 const RsprotVersionRange rsprot_update_stockmarket_slot_v2_out[] = {
-    { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_update_stockmarket_slot_v2_v1_out },
+    { RSPROT_OSRS_ID(241), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_update_stockmarket_slot_v2_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_update_stockmarket_slot_v2_v1_out },
 };
 

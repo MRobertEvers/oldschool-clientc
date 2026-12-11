@@ -63,6 +63,8 @@ void packet_loc_add_change_v2_v16_out(RsprotExec *x, MsgLocAddChangeV2 *m);
 void packet_loc_add_change_v2_v17_out(RsprotExec *x, MsgLocAddChangeV2 *m);
 /* v18 -- revs osrsm242. */
 void packet_loc_add_change_v2_v18_out(RsprotExec *x, MsgLocAddChangeV2 *m);
+/* v19 -- revs osrs243.1, osrs243.3, osrs243.5, osrs243.7. */
+void packet_loc_add_change_v2_v19_out(RsprotExec *x, MsgLocAddChangeV2 *m);
 
 /* Per-revision entry points: what revision R calls is packet_loc_add_change_v2_<R>_out. */
 #define packet_loc_add_change_v2_osrs228_out packet_loc_add_change_v2_v1_out
@@ -81,6 +83,13 @@ void packet_loc_add_change_v2_v18_out(RsprotExec *x, MsgLocAddChangeV2 *m);
 #define packet_loc_add_change_v2_osrs241_out packet_loc_add_change_v2_v14_out
 #define packet_loc_add_change_v2_osrs242_out packet_loc_add_change_v2_v15_out
 #define packet_loc_add_change_v2_osrs243_out packet_loc_add_change_v2_v16_out
+#define packet_loc_add_change_v2_osrs243_1_out packet_loc_add_change_v2_v19_out
+#define packet_loc_add_change_v2_osrs243_2_out packet_loc_add_change_v2_v16_out
+#define packet_loc_add_change_v2_osrs243_3_out packet_loc_add_change_v2_v19_out
+#define packet_loc_add_change_v2_osrs243_4_out packet_loc_add_change_v2_v16_out
+#define packet_loc_add_change_v2_osrs243_5_out packet_loc_add_change_v2_v19_out
+#define packet_loc_add_change_v2_osrs243_6_out packet_loc_add_change_v2_v16_out
+#define packet_loc_add_change_v2_osrs243_7_out packet_loc_add_change_v2_v19_out
 #define packet_loc_add_change_v2_osrsm241_out packet_loc_add_change_v2_v17_out
 #define packet_loc_add_change_v2_osrsm242_out packet_loc_add_change_v2_v18_out
 

@@ -30,7 +30,7 @@ const RsprotVersionRange rsprot_client_cheat_in[] = {
     /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
     { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_client_cheat_v1_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_client_cheat_v1_in },
-    { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_client_cheat_v2_in },
+    { RSPROT_OSRS_ID(240), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_client_cheat_v2_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_client_cheat_osrsm241_in },
 };
 

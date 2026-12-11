@@ -33,6 +33,11 @@ static struct
     int root_count;
     char base[1024];
     int open;
+    /* `[ids] wide` (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
+     * set ctx->profile encodes with, and the plain profile the base cache's
+     * records are laid out in. */
+    uint32_t wide;
+    struct RSCache plain;
 } g_rv;
 
 static int
@@ -277,6 +282,26 @@ cp_rev_open(
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
     ctx->cache_open = true;
+
+    /* `[ids] wide`: every line counts. The base cache stays read in its own
+     * (Jagex) layout; what this output writes uses the wide forms. */
+    g_rv.plain = ctx->profile;
+    g_rv.wide = 0;
+    for( int at = RSCache_PackRevValueNext(config, "ids", "wide", -1); at >= 0;
+         at = RSCache_PackRevValueNext(config, "ids", "wide", at) )
+    {
+        const struct RSCache_PackRevValue* line = &config->values[at];
+        uint32_t mask = 0;
+        char bad[64];
+
+        if( !RSCache_WideParse(line->value, &mask, bad, sizeof(bad)) )
+            return rv_fail(err, line->revconfig, line->line,
+                           "[ids] wide: %s has no wide form (wide types: loc npc obj, or all)", bad);
+        g_rv.wide |= mask;
+        if( !RSCache_ProfileWiden(&ctx->profile, g_rv.wide) )
+            return rv_fail(err, line->revconfig, line->line,
+                           "[ids] wide: %s has no wide forms (only osrs243 does)", rev_name);
+    }
     snprintf(ctx->cache_dir, sizeof(ctx->cache_dir), "%s", g_rv.base);
     /* After the base opened (its own xteas.json loads with it): the keys the
      * revision states are the ones its squares are packed under. */
@@ -603,6 +628,99 @@ rv_candidate_cmp(
 }
 
 /*
+ * A base-cache record that survives into a WIDE type's group is in the base's
+ * (Jagex) layout: decode it with the plain profile and, when it holds a field
+ * the wide form widens, write it again with the wide one (docs/
+ * PACK_REVCONFIG.md, "Wide ids on the client"). Every other record's bytes
+ * are the same in both layouts and are kept. New bytes are `*owned`, for the
+ * caller to free once copied.
+ */
+static int
+rv_widen_base(
+    struct rv_build* b,
+    const struct RSCache_PackRevGroup* group,
+    enum CP_TypeId type,
+    struct rv_candidate* record,
+    uint8_t** owned)
+{
+    struct CP_Ctx* ctx = b->ctx;
+    uint8_t* out = NULL;
+    uint32_t written = 0;
+    int widen = 0;
+
+    if( type == CP_TYPE_LOC && (g_rv.wide & RSCACHE_WIDE_LOC) )
+    {
+        struct RSCache_Dat2ConfigLoc* loc =
+            RSCache_Dat2ConfigLocNewDecodeProfile(&g_rv.plain, (char*)record->data, (int)record->size);
+        assert(loc);
+        widen = RSCache_PresenceHas(&loc->present, RSCACHE_LOC_FIELD_MULTI) ||
+                RSCache_PresenceHas(&loc->present, RSCACHE_LOC_FIELD_MULTI_DEFAULT);
+        if( widen )
+        {
+            uint32_t cap = RSCache_Dat2ConfigLocEncodeBound(loc);
+            out = malloc(cap);
+            assert(out);
+            written = RSCache_Dat2ConfigLocEncode(&ctx->profile, loc, out, cap);
+        }
+        RSCache_Dat2ConfigLocFree(loc);
+    }
+    else if( type == CP_TYPE_NPC && (g_rv.wide & RSCACHE_WIDE_NPC) )
+    {
+        struct RSCache_Dat2ConfigNpc* npc =
+            RSCache_Dat2ConfigNpcNewDecodeProfile(&g_rv.plain, (char*)record->data, (int)record->size);
+        assert(npc);
+        widen = RSCache_PresenceHas(&npc->present, RSCACHE_NPC_FIELD_MULTI);
+        if( widen )
+        {
+            uint32_t cap = RSCache_Dat2ConfigNpcEncodeBound(npc);
+            out = malloc(cap);
+            assert(out);
+            written = RSCache_Dat2ConfigNpcEncodeProfile(&ctx->profile, npc, out, cap);
+        }
+        RSCache_Dat2ConfigNpcFree(npc);
+    }
+    else if( type == CP_TYPE_OBJ && (g_rv.wide & RSCACHE_WIDE_OBJ) )
+    {
+        static const int k_fields[] = {
+            RSCACHE_OBJ_FIELD_CERTLINK,        RSCACHE_OBJ_FIELD_CERTTEMPLATE,
+            RSCACHE_OBJ_FIELD_BOUGHTLINK,      RSCACHE_OBJ_FIELD_BOUGHTTEMPLATE,
+            RSCACHE_OBJ_FIELD_PLACEHOLDERLINK, RSCACHE_OBJ_FIELD_PLACEHOLDERTEMPLATE,
+            RSCACHE_OBJ_FIELD_COUNTOBJ1,       RSCACHE_OBJ_FIELD_COUNTOBJ2,
+            RSCACHE_OBJ_FIELD_COUNTOBJ3,       RSCACHE_OBJ_FIELD_COUNTOBJ4,
+            RSCACHE_OBJ_FIELD_COUNTOBJ5,       RSCACHE_OBJ_FIELD_COUNTOBJ6,
+            RSCACHE_OBJ_FIELD_COUNTOBJ7,       RSCACHE_OBJ_FIELD_COUNTOBJ8,
+            RSCACHE_OBJ_FIELD_COUNTOBJ9,       RSCACHE_OBJ_FIELD_COUNTOBJ10,
+        };
+        struct RSCache_Dat2ConfigObj* obj =
+            RSCache_Dat2ConfigObjNewDecodeProfile(&g_rv.plain, (char*)record->data, (int)record->size);
+        assert(obj);
+        for( size_t f = 0; f < sizeof(k_fields) / sizeof(k_fields[0]); f++ )
+            widen |= RSCache_PresenceHas(&obj->present, k_fields[f]);
+        if( widen )
+        {
+            uint32_t cap = RSCache_Dat2ConfigObjEncodeBound(obj);
+            out = malloc(cap);
+            assert(out);
+            written = RSCache_Dat2ConfigObjEncodeProfile(&ctx->profile, obj, out, cap);
+        }
+        RSCache_Dat2ConfigObjFree(obj);
+    }
+    if( !widen )
+        return 1;
+    if( written == 0 )
+    {
+        free(out);
+        return rv_fail(&b->pending, group->pack, group->line,
+                       "%s %u: the base cache's record does not re-encode wide",
+                       group->type->name, record->id);
+    }
+    *owned = out;
+    record->data = out;
+    record->size = written;
+    return 1;
+}
+
+/*
  * One config type: what RSCache_Dat2EditCommit writes for it in today's pack.
  * The records `cp_client_pack_type` stages, over the base group's records;
  * untouched when it stages none. The layout's record set for this output is
@@ -642,7 +760,11 @@ rv_config_type(
         return rv_fail(&b->pending, group->pack, group->line,
                        "%s: %d record(s) failed to encode (see above)", type->name, failed);
 
-    if( puts == 0 )
+    /* A wide type's group is rewritten file by file even with nothing put:
+     * its base records may need the wide layout (rv_widen_base). */
+    if( puts == 0 && !((t == CP_TYPE_LOC && (g_rv.wide & RSCACHE_WIDE_LOC)) ||
+                       (t == CP_TYPE_NPC && (g_rv.wide & RSCACHE_WIDE_NPC)) ||
+                       (t == CP_TYPE_OBJ && (g_rv.wide & RSCACHE_WIDE_OBJ))) )
     {
         /* Dat2Edit leaves a group nothing was put into alone: the base bytes. */
         struct RSCache_Dat2DiskArchive* raw =
@@ -718,11 +840,22 @@ rv_config_type(
         {
             if( i + 1 < n && all[i + 1].id == all[i].id )
                 continue;
+            uint8_t* widened = NULL;
+
+            if( all[i].rank == 0 && g_rv.wide &&
+                !rv_widen_base(b, group, (enum CP_TypeId)t, &all[i], &widened) )
+            {
+                free(all);
+                if( have_base )
+                    cp_group_free(&base);
+                return 0;
+            }
             g->file_ids[g->file_count] = all[i].id;
             g->file_data[g->file_count] = malloc(all[i].size ? all[i].size : 1);
             assert(g->file_data[g->file_count]);
             if( all[i].size )
                 memcpy(g->file_data[g->file_count], all[i].data, all[i].size);
+            free(widened);
             g->file_sizes[g->file_count] = all[i].size;
             g->file_count++;
         }

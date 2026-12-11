@@ -20,6 +20,9 @@
  *   make -C src test-torirsserver-wide-ids
  */
 #include "torirs_server.h"
+#include "torirs_server_wire.h"
+#include "net/rev/packets/pkt_player_appearance.h"
+#include "rsprot_buf.h"
 #include "torirs_server_content.h"
 #include "torirs_server_db.h"
 #include "torirs_server_idslot.h"
@@ -762,6 +765,129 @@ test_wire(struct ToriRSServerPlayer* player)
     CHECK(!aborts(send_client_varp, player), "a client varp passes the same check");
 }
 
+/*
+ * The appearance block per encoding (docs/PACK_REVCONFIG.md, "Wide ids on the
+ * client"): the server's writer against the client's reader. v5 is osrs243's;
+ * the v6_wide_* encodings are its derived revisions', where a worn obj or a
+ * transmog npc above 65,535 is four bytes.
+ */
+/* A player wearing `weapon` (-1: nothing), drawn as `transmog` (-1: none),
+ * with one body kit past 255 -- the kit the classic tags cannot carry. */
+static struct ToriRSServerPlayer*
+appearance_fixture(
+    int weapon,
+    int transmog)
+{
+    struct ToriRSServerPlayer* player = (struct ToriRSServerPlayer*)calloc(1, sizeof(*player));
+
+    assert(player);
+    for( int i = 0; i < TORIRSSERVER_WORN_SLOTS; i++ )
+        player->worn[i].obj_id = -1;
+    for( int i = 0; i < TORIRSSERVER_APPEARANCE_SLOTS; i++ )
+        player->appearance_kit[i] = -1;
+    player->appearance_kit[4] = 300;
+    player->worn[3].obj_id = weapon;
+    player->transmog_npc = transmog;
+    snprintf(player->display_name, sizeof(player->display_name), "Wide");
+    return player;
+}
+
+static int
+appearance_round_trip(
+    const char* wire_name,
+    int weapon,
+    int transmog,
+    struct PktPlayerAppearance* out)
+{
+    const struct ToriRSServerWire* wire = ToriRSServer_WireByName(wire_name);
+    struct ToriRSServerPlayer* player = appearance_fixture(weapon, transmog);
+    uint8_t bytes[512];
+    struct RsprotBuf buf;
+    int ok;
+
+    assert(wire);
+    rsprot_buf_wrap(&buf, bytes, sizeof(bytes));
+    ToriRSServer_AppearanceWrite(&buf, player, wire);
+    ok = !buf.err &&
+         PktPlayerAppearance_DecodeAs(out, (enum AppearanceEncoding)wire->appearance, bytes,
+                                      (int)buf.wpos);
+    free(player);
+    return ok;
+}
+
+/*
+ * The block each narrow 239+ wire wrote before the wide-id branch
+ * (claude/sleepy-einstein-illrjo at cf1cb42b, put_appearance_v5 over this
+ * fixture with weapon 4151, no transmog): every one of them wrote v5. A wire
+ * whose encoding is left unstated, or stated wrong, changes these bytes.
+ */
+static const char k_appearance_golden_v5[] =
+    "00ffff0000001837022c0000000000000000000000022c000000000000000000"
+    "0000000000000000000000000000000000576964650000000000000000000000";
+
+static void
+test_appearance_per_wire(void)
+{
+    printf("every narrow 239+ wire writes the appearance block it wrote before\n");
+    for( int i = 0; i < ToriRSServer_WireCount(); i++ )
+    {
+        const struct ToriRSServerWire* wire = ToriRSServer_WireAt(i);
+        struct ToriRSServerPlayer* player;
+        uint8_t bytes[512];
+        char hex[1100];
+        char what[160];
+        struct RsprotBuf buf;
+
+        /* The 239+ block (wire_is_v5); a derived revision's wide encodings are
+         * the round trips' business. */
+        if( wire->revision < 239 || strchr(wire->name, '_') )
+            continue;
+        player = appearance_fixture(4151, -1);
+        rsprot_buf_wrap(&buf, bytes, sizeof(bytes));
+        ToriRSServer_AppearanceWrite(&buf, player, wire);
+        free(player);
+        for( int b = 0; b < (int)buf.wpos; b++ )
+            snprintf(hex + 2 * b, 3, "%02x", bytes[b]);
+        hex[2 * buf.wpos] = '\0';
+        snprintf(what, sizeof(what), "%s: the appearance block is the pre-branch v5 bytes",
+                 wire->name);
+        CHECK(!buf.err && strcmp(hex, k_appearance_golden_v5) == 0, what);
+        if( strcmp(hex, k_appearance_golden_v5) != 0 )
+            printf("       got %s\n", hex);
+    }
+}
+
+static void
+test_appearance(void)
+{
+    struct PktPlayerAppearance a;
+
+    printf("the appearance block carries wide ids in the wide encodings\n");
+
+    CHECK(appearance_round_trip("osrs243", 4151, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(4151) && a.npc_id == -1,
+          "v5: a worn obj round-trips");
+    CHECK(appearance_round_trip("osrs243", -1, 3080, &a) && a.npc_id == 3080,
+          "v5: a transmog npc round-trips");
+    CHECK(appearance_round_trip("osrs243_4", 70001, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(70001),
+          "v6_wide_obj: worn obj 70001 round-trips");
+    /* A transmog ends the equipment array: the npc is all that is drawn. */
+    CHECK(appearance_round_trip("osrs243_4", 4151, 3080, &a) && a.npc_id == 3080,
+          "v6_wide_obj: a narrow transmog npc round-trips");
+    CHECK(appearance_round_trip("osrs243_2", 4151, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(4151) && a.npc_id == -1,
+          "v6_wide_npc: a narrow worn obj round-trips");
+    CHECK(appearance_round_trip("osrs243_2", 4151, 70001, &a) && a.npc_id == 70001,
+          "v6_wide_npc: transmog npc 70001 round-trips");
+    CHECK(appearance_round_trip("osrs243_6", 70001, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(70001),
+          "v6_wide_npc_obj: worn obj 70001 round-trips");
+    CHECK(appearance_round_trip("osrs243_6", 70001, 70002, &a) &&
+              a.npc_id == 70002,
+          "v6_wide_npc_obj: transmog npc 70002 round-trips");
+}
+
 int
 main(
     int argc,
@@ -795,6 +921,8 @@ main(
     test_scripts(srv, primary, secondary, scratch);
     test_config_tables();
     test_wire(primary);
+    test_appearance();
+    test_appearance_per_wire();
 
     ToriRSServer_VarpsFree(&primary->varps);
     ToriRSServer_VarpsFree(&secondary->varps);

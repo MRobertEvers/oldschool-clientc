@@ -1,4 +1,6 @@
+#include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
+#include "net/rev/packets/pkt_player_appearance.h"
 #include "streams/player_info_write.h"
 #include "streams/player_info_layout.h"
 
@@ -111,6 +113,24 @@
 #ifndef WIRE_REV
 #error "include this from wire/osrs<N>/osrs<N>_wire.c, which defines WIRE_REV"
 #endif
+/* RSProt's revision: the base revision's own unless the shim names a derived
+ * one (osrs243_<n>_wire.c: osrs243 with wide ids). */
+#ifndef WIRE_RSPROT_REV
+#define WIRE_RSPROT_REV RSPROT_OSRS_ID(WIRE_REV)
+#endif
+/* The appearance block's shape: v5, unless a derived shim names its wide one. */
+#ifndef WIRE_APPEARANCE
+#define WIRE_APPEARANCE APPEARANCE_ENC_V5
+#endif
+/* The highest npc type: TRANSFORMATION's two bytes, unless a derived shim's
+ * are four. */
+/* The wide set: 0 unless a derived shim names its own. */
+#ifndef WIRE_WIDE_IDS
+#define WIRE_WIDE_IDS 0u
+#endif
+#ifndef WIRE_NPC_TYPE_MAX
+#define WIRE_NPC_TYPE_MAX TORIRSSERVER_NPC_CONFIG_MAX
+#endif
 
 /* Client -> server: the same revision's inbound decoder. */
 #include "torirsserver/wire/osrs/osrs_inbound.u.h"
@@ -132,7 +152,7 @@ wosrs_run(struct RsprotBuf* buf, RsprotVersionRange const* ranges, int count, vo
     uint8_t tmp[WOSRS_PACKET_MAX];
     RsprotBuf b;
     RsprotExec x;
-    RsprotCodecFn fn = rsprot_version_pick(ranges, count, rsprot_osrs(WIRE_REV));
+    RsprotCodecFn fn = rsprot_version_pick(ranges, count, ((RsprotRev){ WIRE_RSPROT_REV }));
 
     /* Every table this file names has a row at every revision that includes
      * it (the overlay's report lists them); a NULL here is a generator
@@ -156,7 +176,7 @@ wosrs_run(struct RsprotBuf* buf, RsprotVersionRange const* ranges, int count, vo
 static int
 wosrs_has_codec(RsprotVersionRange const* ranges, int count)
 {
-    return rsprot_version_pick(ranges, count, rsprot_osrs(WIRE_REV)) != NULL;
+    return rsprot_version_pick(ranges, count, ((RsprotRev){ WIRE_RSPROT_REV })) != NULL;
 }
 
 /* ------------------------------------------------------------------ */
@@ -227,7 +247,7 @@ wosrs_zone_sub(int pkt_name)
         { PKT_NAME_SCRIPTEDPROJ_ADD, "SCRIPTEDPROJ_ADD" },
         { PKT_NAME_LOC_MERGE, "LOC_MERGE" },
     };
-    RsprotRevTable const* table = rsprot_rev_table(rsprot_osrs(WIRE_REV));
+    RsprotRevTable const* table = rsprot_rev_table(((RsprotRev){ WIRE_RSPROT_REV }));
 
     assert(table);
     for( size_t i = 0; i < sizeof(k_zone_prots) / sizeof(k_zone_prots[0]); i++ )
@@ -1240,7 +1260,7 @@ wosrs_player_info(
     const struct RsprotPlayerUpdate* updates,
     int count)
 {
-    PlayerInfoV6Write const* layout = player_info_v6_write(rsprot_osrs(WIRE_REV));
+    PlayerInfoV6Write const* layout = player_info_v6_write(((RsprotRev){ WIRE_RSPROT_REV }));
 
     assert(layout);
     player_info_layout_write(buf, state, updates, count, layout);
@@ -1395,6 +1415,10 @@ static int k_wosrs_transcribed_all[sizeof(k_wosrs_transcribed) / sizeof(k_wosrs_
 static struct ToriRSServerWire k_wosrs_wire = {
     .name = WIRE_NAME,
     .revision = WIRE_REV,
+    .rsprot_rev = WIRE_RSPROT_REV,
+    .appearance = WIRE_APPEARANCE,
+    .wide_ids = WIRE_WIDE_IDS,
+    .npc_type_max = WIRE_NPC_TYPE_MAX,
     .opcode = wosrs_opcode,
     .payload_size = wosrs_size,
     .prot_name = wosrs_prot_name,

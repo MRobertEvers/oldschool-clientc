@@ -13,6 +13,7 @@
 #include "obj_osrs_v3.c"
 #include "obj_osrs_v4.c"
 #include "obj_osrs_v5.c"
+#include "obj_osrs_wide_v1.c"
 #include "obj_rs2_v1.c"
 #include "obj_rs2_v2.c"
 #include "obj_rs2_v3.c"

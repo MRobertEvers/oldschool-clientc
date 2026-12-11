@@ -1,3 +1,5 @@
+#include "torirsserver/torirs_server.h"
+#include "net/rev/packets/pkt_player_appearance.h"
 #include "torirsserver/torirs_server_wire.h"
 
 #include "net/rev/pktnames.h"
@@ -1307,6 +1309,8 @@ static const struct ToriRSServerWire k_wire_osrs239 = {
     .packetout_name = osrs239_out_name,
     .packetout_prot_name = osrs239_out_prot_name,
     .translate_in = osrs239_inbound_translate,
+    .appearance = APPEARANCE_ENC_V5,
+    .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
     .opcode_smart2 = 1,
     .payload = &k_payload_osrs239,
     .transcribed = k_transcribed_osrs239,

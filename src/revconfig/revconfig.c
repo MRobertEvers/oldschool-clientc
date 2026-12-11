@@ -980,6 +980,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FEATURES_ON_MOBILE";
     case RCFIELD_FEATURES_MOUSEOVER_TEXT:
         return "RCFIELD_FEATURES_MOUSEOVER_TEXT";
+    case RCFIELD_FEATURES_WIDE_IDS:
+        return "RCFIELD_FEATURES_WIDE_IDS";
     case RCFIELD_CAMERA_REST:
         return "RCFIELD_CAMERA_REST";
     case RCFIELD_CAMERA_CONTROLS:
@@ -2086,6 +2088,10 @@ revconfig_item_apply_features_field(
     case RCFIELD_FEATURES_MOUSEOVER_TEXT:
         strncpy(features->mouseover_text, value, sizeof(features->mouseover_text) - 1);
         features->mouseover_text[sizeof(features->mouseover_text) - 1] = '\0';
+        break;
+    case RCFIELD_FEATURES_WIDE_IDS:
+        strncpy(features->wide_ids, value, sizeof(features->wide_ids) - 1);
+        features->wide_ids[sizeof(features->wide_ids) - 1] = '\0';
         break;
     default:
         break;

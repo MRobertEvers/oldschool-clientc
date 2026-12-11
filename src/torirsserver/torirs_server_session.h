@@ -25,6 +25,7 @@
 
 #include "torirs_server_transport.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 struct Isaac;
@@ -292,6 +293,38 @@ int
 ToriRSServer_SessionJs5ReferenceCrcs(
     uint32_t* crc,
     int capacity);
+
+struct ToriRSServerWire;
+
+/**
+ * The pack revconfig this world states to a login's agreement: the running
+ * server cache's stamp name, or OSRS_LOGIN_PACK_NONE when it was booted from
+ * a cache no pack built (login_osrs_block.h).
+ */
+const char*
+ToriRSServer_WorldPackName(void);
+
+/**
+ * Whether a login may play on a world whose wire is `wire` and whose stated
+ * pack is `world_pack` (login_osrs_block.h, "THE TORIRS AGREEMENT").
+ *
+ * `marked` is whether its subVersion was ours. An unmarked login holds unless
+ * the wire is a derived (wide-id) revision. A marked one holds when the two
+ * names at `*pos` of `body` (the XTEA body, `body_len` bytes) are exactly the
+ * wire's name and `world_pack`; a name that is empty, over-long or runs off
+ * the body does not hold. On 0, `why` is one sentence naming both sides
+ * ("client said X/Y, stamp says X'/Y'").
+ */
+int
+ToriRSServer_LoginAgreementHolds(
+    const struct ToriRSServerWire* wire,
+    const char* world_pack,
+    int marked,
+    const uint8_t* body,
+    int body_len,
+    int* pos,
+    char* why,
+    size_t why_size);
 
 /**
  * Move whatever the transport has into the session and advance as far as the

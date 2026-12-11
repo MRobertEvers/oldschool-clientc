@@ -3,6 +3,7 @@
 
 #include <asyncio.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <rscache.h>
 
 #include "platform_io_budget.h"
@@ -84,6 +85,17 @@ PlatformX_IO_InitIoServer(
  * dir>/`. An empty `dir`, ".", or ".." stores no derived records at all:
  * reads answer absent and writes fail. Call it again to move the location.
  */
+struct RSCache_Rev;
+
+/** The cache revision the client picked (app_wide_ids_settle: the identity's
+ *  table, or osrs243_<set> for a wide-id cache; docs/PACK_REVCONFIG.md, "Wide
+ *  ids on the client"), for the decode workers' profile; NULL keeps the
+ *  identity's. After InitCacheId. */
+void
+PlatformX_IO_InitCacheRevision(
+    struct PlatformX_IO* px,
+    const struct RSCache_Rev* rev);
+
 void
 PlatformX_IO_InitCacheId(
     struct PlatformX_IO* px,

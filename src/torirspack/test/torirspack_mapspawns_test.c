@@ -433,7 +433,7 @@ test_collect_and_build(void)
     mkdir(out_dir, 0755);
     server = TorirsPack_ServerNew(&l.config, output);
     CHECK(TorirsPack_MapSpawnsAdd(server, &l.config, output, &sources, &encoded));
-    RSCache_PackStampInit(&stamp, l.config.hash, 0, "wide=", 5);
+    RSCache_PackStampInit(&stamp, "pack_revconfig_test", l.config.hash, 0, "wide=", 5);
     CHECK(TorirsPack_ServerBuild(server, &stamp, out_dir, &crc, &err));
     if( err.message[0] )
         fprintf(stderr, "build: %s\n", err.message);

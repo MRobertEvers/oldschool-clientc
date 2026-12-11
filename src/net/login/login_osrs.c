@@ -172,6 +172,28 @@ write_host_platform_stats(struct RSCache_Buffer* b)
     p1(b, 0); p1(b, 0);           /* deviceName */
 }
 
+/*
+ * The ToriRS agreement (login_osrs_block.h), after the username of a block
+ * whose subVersion is ours: the revision this client speaks (osrs243_<set>
+ * when it read its cache with wide ids) and the pack revconfig its cache was
+ * built from. Both are always stated -- the app says which pack, or
+ * OSRS_LOGIN_PACK_NONE -- and the server compares both, which is the check a
+ * cache JS5 filled, with no pack.stamp to read at boot, still meets.
+ */
+static void
+write_agreement(
+    struct RSCache_Buffer* b,
+    struct ToriRS_Network const* net)
+{
+    assert(net->rev->name);
+    assert(net->rev->name[0]);
+    assert(strlen(net->rev->name) < OSRS_LOGIN_AGREEMENT_NAME_MAX);
+    /* ToriRS_Network_SetPackRevconfig bounds it; empty is "never stated". */
+    assert(net->pack_revconfig[0]);
+    pjstr(b, net->rev->name);
+    pjstr(b, net->pack_revconfig);
+}
+
 static int
 build_login_block(struct LoginOsrs* h)
 {
@@ -226,6 +248,8 @@ build_login_block(struct LoginOsrs* h)
     /* --- XTEA body ----------------------------------------------------- */
     RSCache_BufferInit(&bbuf, body, sizeof(body));
     pjstr(&bbuf, h->username);
+    if( !h->net->login_stock )
+        write_agreement(&bbuf, h->net);
     /* packedClientSettings (deob client.java 1349): resizable << 1 | low
      * detail -- resizable, and the low-memory mode as the app set it. */
     p1(&bbuf, 0x2 | (h->net->lowmem ? 0x1 : 0));
@@ -281,8 +305,9 @@ build_login_block(struct LoginOsrs* h)
      * control frames only to a session whose login carried it. A reloaded
      * page presenting its resume token says it holds no game state, so the
      * server answers with a login burst rather than a resync. */
-    p4_1234(&obuf, h->reconnect && h->net->resume_in_flight ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
-                                                       : TORIRS_CONTROL_LOGIN_SUBVERSION);
+    p4_1234(&obuf, h->net->login_stock ? OSRS_LOGIN_STOCK_SUBVERSION
+                   : h->reconnect && h->net->resume_in_flight ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
+                                                              : TORIRS_CONTROL_LOGIN_SUBVERSION);
     p4_1234(&obuf, 0); /* serverVersion */
     p1(&obuf, h->net->client_type);   /* clientType (LoginClientType) */
     p1(&obuf, h->net->platform_type); /* platformType (LoginPlatformType) */
@@ -553,6 +578,11 @@ login_osrs_recv(void* handle, uint8_t const* data, int size)
                 }
             }
             TORIRS_ERR("osrs login: rejected reply=%d\n", reply);
+            if( reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE && !h->net->login_stock )
+                TORIRS_ERR("osrs login: refused, game updated: client said %s/%s, as its "
+                           "revconfig says; the world's log line says what its stamp says "
+                           "(or which CRCs differ)\n",
+                           h->net->rev->name, h->net->pack_revconfig);
             h->reply_code = reply;
             h->state = LOGIN_OSRS_ERR;
             break;

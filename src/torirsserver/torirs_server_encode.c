@@ -972,14 +972,18 @@ ToriRSServer_SlotMapReleaseWhy(
     map->client_of[world_slot] = -1;
 }
 
-/** The revision number this player's world speaks (230, 239, 241). */
-static int
-srv_wire_revision(struct ToriRSServerPlayer const* player)
+/** RSProt's revision for this player's world: the wire's own, a derived one
+ *  included (osrs243 with wide ids); the base revision's for a hand-written
+ *  wire. */
+static RsprotRev
+srv_wire_rsprot(struct ToriRSServerPlayer const* player)
 {
     struct ToriRSServer* srv = player ? player->world : NULL;
     const struct ToriRSServerWire* wire =
         (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
-    return wire->revision;
+    RsprotRev rev = { wire->rsprot_rev ? wire->rsprot_rev : RSPROT_OSRS_ID(wire->revision) };
+
+    return rev;
 }
 
 /** RSProt's PLAYER_INFO layout for this viewer's revision, NULL where the
@@ -987,7 +991,7 @@ srv_wire_revision(struct ToriRSServerPlayer const* player)
 static PlayerInfoV6Write const*
 player_layout_for(struct ToriRSServerPlayer const* viewer)
 {
-    return player_info_v6_write(rsprot_osrs(srv_wire_revision(viewer)));
+    return player_info_v6_write(srv_wire_rsprot(viewer));
 }
 
 /** Can this viewer's PLAYER_INFO carry `block` (RSPROT_PLAYER_INFO_B_*)? */
@@ -1731,7 +1735,7 @@ wev_put_spawn_fine(
 static WorldEntityInfoV7Write const*
 we_layout_for(struct ToriRSServerPlayer const* player)
 {
-    return worldentity_info_v7_write(rsprot_osrs(srv_wire_revision(player)));
+    return worldentity_info_v7_write(srv_wire_rsprot(player));
 }
 
 static uint32_t
@@ -4930,19 +4934,93 @@ appearance_identkit_slots(
 /** One slot entry: an empty slot is a single zero byte, anything else is the
  *  encoding's tagged word in two. */
 static void
+put_slot_tagged(
+    struct RsprotBuf* buf,
+    enum AppearanceEncoding encoding,
+    int packed)
+{
+    int wire = Appearance_WirePack(encoding, packed);
+
+    if( wire == 0 )
+        rsprot_p1(buf, 0);
+    else
+        rsprot_p2_12(buf, wire);
+}
+
+/** A worn obj as APPEARANCE_WIRE_OBJ_WIDE then `p4 obj`; anything else as
+ *  tagged. */
+static void
+put_slot_wide_obj(
+    struct RsprotBuf* buf,
+    enum AppearanceEncoding encoding,
+    int packed)
+{
+    if( Appearance_SlotKind(packed) != APPEARANCE_SLOT_OBJ )
+    {
+        put_slot_tagged(buf, encoding, packed);
+        return;
+    }
+    rsprot_p2_12(buf, APPEARANCE_WIRE_OBJ_WIDE);
+    rsprot_p4_1234(buf, (uint32_t)Appearance_SlotObj(packed));
+}
+
+static void
+put_npc_u16(
+    struct RsprotBuf* buf,
+    int npc)
+{
+    rsprot_p2_12(buf, (uint16_t)npc);
+}
+
+static void
+put_npc_u32(
+    struct RsprotBuf* buf,
+    int npc)
+{
+    rsprot_p4_1234(buf, (uint32_t)npc);
+}
+
+/*
+ * The 239+ block's forms, one per encoding a wire names
+ * (`ToriRSServerWire.appearance`): how each field that differs between them is
+ * written, as RSProt's stream constants do for a revision. The client reads
+ * with the same forms (pkt_player_appearance.c, `v5_form`).
+ */
+struct AppearanceForm
+{
+    void (*slot)(struct RsprotBuf* buf, enum AppearanceEncoding encoding, int packed);
+    /* The transmog npc after APPEARANCE_WIRE_TRANSMOG. */
+    void (*npc)(struct RsprotBuf* buf, int npc);
+};
+
+static const struct AppearanceForm k_appearance_tagged = { put_slot_tagged, put_npc_u16 };
+/* osrs243's derived revisions (wide ids, wire/osrs243/osrs243_<set>_wire.c). */
+static const struct AppearanceForm k_appearance_wide_obj = { put_slot_wide_obj, put_npc_u16 };
+static const struct AppearanceForm k_appearance_wide_npc = { put_slot_tagged, put_npc_u32 };
+static const struct AppearanceForm k_appearance_wide_npc_obj = { put_slot_wide_obj, put_npc_u32 };
+
+static const struct AppearanceForm*
+appearance_form(enum AppearanceEncoding encoding)
+{
+    if( encoding == APPEARANCE_ENC_V6_WIDE_OBJ )
+        return &k_appearance_wide_obj;
+    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC )
+        return &k_appearance_wide_npc;
+    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
+        return &k_appearance_wide_npc_obj;
+    return &k_appearance_tagged;
+}
+
+static void
 put_appearance_slots(
     struct RsprotBuf* buf,
     enum AppearanceEncoding encoding,
     const int slots[APPEARANCE_SLOT_COUNT])
 {
+    const struct AppearanceForm* form = appearance_form(encoding);
+
     for( int i = 0; i < APPEARANCE_SLOT_COUNT; i++ )
-    {
-        int wire = Appearance_WirePack(encoding, slots[i]);
-        if( wire == 0 )
-            rsprot_p1(buf, 0);
-        else
-            rsprot_p2_12(buf, wire);
-    }
+        form->slot(buf, encoding, slots[i]);
 }
 
 /*
@@ -4968,12 +5046,18 @@ put_appearance_slots(
 static void
 put_appearance_v5(
     struct RsprotBuf* buf,
-    const struct ToriRSServerPlayer* player)
+    const struct ToriRSServerPlayer* player,
+    enum AppearanceEncoding encoding)
 {
     int equipment[APPEARANCE_SLOT_COUNT];
     int identkit[APPEARANCE_SLOT_COUNT];
     int headicon;
 
+    /* A 239+ block; a wire that leaves `appearance` unset would ask for the
+     * classic tags here. */
+    assert(encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
+           encoding == APPEARANCE_ENC_V6_WIDE_OBJ || encoding == APPEARANCE_ENC_V6_WIDE_NPC ||
+           encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ);
     appearance_slots(player, equipment);
     appearance_identkit_slots(player, identkit);
 
@@ -4990,13 +5074,13 @@ put_appearance_v5(
     if( player->transmog_npc >= 0 )
     {
         rsprot_p2_12(buf, APPEARANCE_WIRE_TRANSMOG);
-        rsprot_p2_12(buf, player->transmog_npc);
+        appearance_form(encoding)->npc(buf, player->transmog_npc);
     }
     else
     {
-        put_appearance_slots(buf, APPEARANCE_ENC_V5, equipment);
+        put_appearance_slots(buf, encoding, equipment);
     }
-    put_appearance_slots(buf, APPEARANCE_ENC_V5, identkit);
+    put_appearance_slots(buf, encoding, identkit);
 
     /*
      * The five design recolours — hair, torso, legs, feet, skin.
@@ -5059,6 +5143,20 @@ put_appearance_v5(
      * client rejects the packet.
      */
     rsprot_p1(buf, 0);
+}
+
+void
+ToriRSServer_AppearanceWrite(
+    struct RsprotBuf* buf,
+    const struct ToriRSServerPlayer* player,
+    const struct ToriRSServerWire* wire)
+{
+    assert(buf);
+    assert(player);
+    assert(wire);
+    /* The encoder's own test for this block (wire_is_v5). */
+    assert(wire->revision >= 239);
+    put_appearance_v5(buf, player, (enum AppearanceEncoding)wire->appearance);
 }
 
 /*
@@ -6666,7 +6764,7 @@ player_world_v5(struct ToriRSServer* srv, struct ToriRSServerPlayer* viewer,
             struct RsprotBuf ap;
             rsprot_buf_wrap(&ap, appearances[count], sizeof(appearances[count]));
             if( entering || (subject->masks & TORIRSSERVER_PMASK_APPEARANCE) )
-                put_appearance_v5(&ap, subject);
+                put_appearance_v5(&ap, subject, (enum AppearanceEncoding)wire_for(viewer)->appearance);
             update->appearance = appearances[count];
             update->appearance_len = (int)ap.wpos;
             uint32_t old = (uint32_t)viewer->v5_gpi.coord[index];
@@ -6773,7 +6871,7 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
          */
         rsprot_buf_wrap(&ap, appearance, sizeof(appearance));
         if( !player->v5_playerinfo_sent || (player->masks & TORIRSSERVER_PMASK_APPEARANCE) )
-            put_appearance_v5(&ap, player);
+            put_appearance_v5(&ap, player, (enum AppearanceEncoding)wire_for(player)->appearance);
 
         /*
          * A DELTA against what this client was last told, which the init block
@@ -8388,7 +8486,7 @@ npc_put_add_record_layout(
 static NpcInfoV6Write const*
 npc_layout_for(struct ToriRSServerPlayer const* recipient)
 {
-    return npc_info_v6_write(rsprot_osrs(srv_wire_revision(recipient)));
+    return npc_info_v6_write(srv_wire_rsprot(recipient));
 }
 
 /** The npc extended block for this recipient: RSProt's layout for its

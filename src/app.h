@@ -482,9 +482,19 @@ struct AppRebuildWindow
     struct AppRebuildWindowLocAnim loc_anims[APP_REBUILD_WINDOW_LOC_ANIMS_MAX];
 };
 
+struct RSCache_Rev;
+
 struct App
 {
     struct AppConfig cfg;
+    /* The revisions this client speaks, picked at boot by app_wide_ids_settle:
+     * the cache revision's table (the manifest identity's, or the revision
+     * derived from it for the wide ids the cache's pack.stamp records,
+     * osrs243_<set>; NULL when the identity has no table) and the protocol
+     * revision's name (the manifest's rev_name, or the derived one of the same
+     * name; NULL for a manifest with no server). */
+    const struct RSCache_Rev* cache_rev;
+    const char* net_rev_name;
     /* cfg.game_clock: the host owns it. The app reads it, and writes only the
      * cycles its frames ran (GameClock_NoteCyclesRun) and a party host's lock
      * (App_FrameLockEngage). */

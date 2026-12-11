@@ -84,6 +84,13 @@ void packet_event_keyboard_osrsm241_in(RsprotExec *x, MsgEventKeyboard *m);
 #define packet_event_keyboard_osrs241_in packet_event_keyboard_v16_in
 #define packet_event_keyboard_osrs242_in packet_event_keyboard_v17_in
 #define packet_event_keyboard_osrs243_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_1_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_2_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_3_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_4_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_5_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_6_in packet_event_keyboard_v18_in
+#define packet_event_keyboard_osrs243_7_in packet_event_keyboard_v18_in
 /* osrsm242 -- the Android 242.3 client. */
 void packet_event_keyboard_osrsm242_in(RsprotExec *x, MsgEventKeyboard *m);
 #define packet_event_keyboard_osrsm241_in packet_event_keyboard_osrsm241_in
