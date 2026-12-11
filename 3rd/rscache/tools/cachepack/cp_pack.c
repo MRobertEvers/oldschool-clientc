@@ -227,6 +227,167 @@ dir_real(
     return realpath(dir, out) != NULL;
 }
 
+static int
+ck_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+static void
+ck_push(
+    char*** list,
+    int* count,
+    const char* entry)
+{
+    *list = realloc(*list, (size_t)(*count + 1) * sizeof(**list));
+    assert(*list);
+    (*list)[*count] = strdup(entry);
+    assert((*list)[*count]);
+    (*count)++;
+}
+
+/*
+ * A server section states server keys only (docs/PACK_REVCONFIG.md, "Server
+ * records: one record, two sections"): a key the client reads in a later
+ * root is refused unless `[sources] client_keys` lists it as debt the owner
+ * has not ruled on, and a listed one whose value is now the cache's is
+ * refused too (the line and the entry go). A `param` line is keyed
+ * `param:<name>` and checked only where the cache's copy of the record states
+ * that param with another value: a param the cache copy lacks (the server's
+ * own, or a Jagex param the server adds) never reaches the client, and an
+ * equal one changes nothing. A world's own client folder states client
+ * sections and is not checked.
+ */
+static int
+client_keys_check(
+    struct CP_Ctx* ctx,
+    const char* type,
+    const struct CP_MergeSet* merged,
+    const struct CP_ConfigFile* layer,
+    const char* path)
+{
+    char dir[PATH_MAX];
+    int ok = 1;
+
+    if( !ctx->client_keys_on && !ctx->client_keys_write[0] )
+        return 1;
+    if( dir_real(path, dir) )
+    {
+        for( int r = 0; r < ctx->client_root_count; r++ )
+        {
+            char root[PATH_MAX];
+
+            char marker[PATH_MAX + 16];
+            struct stat st;
+
+            if( realpath(ctx->client_roots[r], root) && strcmp(root, dir) == 0 &&
+                (snprintf(marker, sizeof(marker), "%s/.revision", root), stat(marker, &st) == 0) )
+                return 1;
+        }
+    }
+    for( int b = 0; b < layer->count; b++ )
+    {
+        const struct CP_Config* block = &layer->configs[b];
+        const struct CP_MergedRecord* rec = cp_merge_find(merged, block->debugname);
+
+        /* Only a record the cache holds has a client half to disagree with: a
+         * record only the tree has is the server's whole (a server-only
+         * dbrow, enum or param) and states what it likes. */
+        if( !rec || rec->origin_rank != 0 )
+            continue;
+        for( int l = 0; l < block->count; l++ )
+        {
+            const char* key = block->lines[l].key;
+            const char* value = block->lines[l].value;
+            const char* cache = NULL;
+            char entry[512];
+            char* const* found;
+
+            if( strcmp(key, "param") == 0 )
+            {
+                /* A param is keyed by its name, not by `param`. Only a VALUE the
+                 * cache's own copy states differently is a client disagreement:
+                 * a param the cache copy lacks (a server param, or a Jagex param
+                 * the server adds) never reaches the client, and a restated
+                 * equal value (a generated combat block) changes nothing. */
+                const char* comma = strchr(value, ',');
+                size_t name_len = comma ? (size_t)(comma - value) : strlen(value);
+
+                for( int k = 0; k < rec->count; k++ )
+                {
+                    const char* cv = rec->lines[k].value;
+
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, "param") == 0 &&
+                        strncmp(cv, value, name_len) == 0 && cv[name_len] == ',' )
+                    {
+                        cache = cv;
+                        break;
+                    }
+                }
+                if( !cache || strcmp(cache, value) == 0 )
+                    continue;
+                snprintf(entry, sizeof(entry), "%s %s param:%.*s", type, block->debugname,
+                         (int)name_len, value);
+            }
+            else
+            {
+                if( !cp_merge_client_key(merged, key) )
+                    continue;
+                for( int k = 0; k < rec->count; k++ )
+                {
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, key) == 0 )
+                    {
+                        cache = rec->lines[k].value;
+                        break;
+                    }
+                }
+                snprintf(entry, sizeof(entry), "%s %s %s", type, block->debugname, key);
+            }
+            if( ctx->client_keys_write[0] )
+            {
+                if( cache && strcmp(cache, value) == 0 )
+                {
+                    char line[1600];
+
+                    snprintf(line, sizeof(line), "%s\t%s", entry, path);
+                    ck_push(&ctx->ck_equal, &ctx->ck_equal_count, line);
+                }
+                else
+                    ck_push(&ctx->ck_found, &ctx->ck_found_count, entry);
+                continue;
+            }
+            {
+                const char* want = entry;
+
+                found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
+                                sizeof(*ctx->client_keys), ck_compare);
+            }
+            if( !found )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: `%s` is a key the client reads, stated in a "
+                        "server section; state it in the record's client section, or "
+                        "delete it (%s does not list it, and only shrinks)\n",
+                        path, block->debugname, key, ctx->client_keys_path);
+                ok = 0;
+                continue;
+            }
+            ctx->client_key_hits[found - ctx->client_keys] = 1;
+            if( cache && strcmp(cache, value) == 0 )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: `%s=%s` is the cache's own value: delete the "
+                        "line and its entry `%s` in %s\n",
+                        path, block->debugname, key, value, entry, ctx->client_keys_path);
+                ok = 0;
+            }
+        }
+    }
+    return ok;
+}
+
 /* ---- the server pack ----------------------------------------------------- */
 
 /*
@@ -2898,6 +3059,8 @@ pack_type(
                     ok = 0;
             }
         }
+        if( ok && i > 0 && !cp_tree_names_rev() )
+            ok = client_keys_check(ctx, type->name, &merged, &layer, found[i]);
         if( ok )
             ok = cp_merge_add(&merged, &layer, cp_merge_rank_for(i, found[i]), found[i]);
         cp_config_file_free(&layer);

@@ -702,10 +702,67 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
 - **Deleted:** `[sources] client`, `[sources] edits`, the treeedits merge
   rank, `[pure]`, `lane_candidates.txt`, `pure_assets.txt`,
   `tools/pack_pure_split.py`, `pack/osrs243_tree`, the torirslive lane.
-- **Interim, until the explicit script lists land:** pack/osrs243 still
-  names `configs/torirs` as a server root (`--server-configs`), because the
-  shared server scripts use those records; its server line excepts the
-  names the world replaces, so the cache's table keeps them.
+- **The world's server folder.** `server/scripts/torirs/` (marked
+  `.revision`) holds what only the torirs world's server reads: `thistle/`
+  (the thistle records' server sections, their scripts, the quest, two npc
+  spawn rows) and `halloween2026/` (the trick-or-treaters' server
+  sections). pack/torirs names it as a configs root and a spawns directory
+  (`[sources] spawns` takes several directories); pack/osrs243 names
+  neither it nor `configs/torirs`, so osrs243 packs and compiles none of
+  the world's content and answers `::thistlewick` as an unknown command.
+- **Script lists.** `pack/<world>/scripts.sources` lists what a world
+  compiles (`sscompile --sources`). A line ending in `/` names every script
+  under that folder as `--src` walks it; the first such line IS the `--src`
+  root, with its lanes, seams and constants, so osrs243's list is
+  `server/scripts/` and compiles exactly what `--src server/scripts` does.
+  A later one (`server/scripts/torirs/`) is one more root, entered although
+  marked because the list names it, and its `.constant` files are read; a
+  directory line never enters a `.revision` folder below it that it does
+  not name. torirs's list is osrs243's plus `server/scripts/torirs/`
+  (`make -C src torirsserver-scripts-torirs`, into
+  `server/scripts/build_torirs`). Compiled, every script the two worlds
+  share is byte-identical; torirs has the 27 thistle scripts more.
+- **A shared script calling into one world's content** does it through a
+  lane seam: `cooking.rs2` and biohazard's `chemist.rs2` call
+  `~hw26_sugar_on_range`, `~hw26_sugar_on_fire` and `~hw26_chemist`, which
+  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs when the
+  halloween2026 lane is off (osrs243, and torirs, which runs no lane today)
+  and the lane defines when it is on.
+- **Client keys in server sections: one list, only shrinking.** A server
+  section states server keys only. Where it still states a key the client
+  reads for a record the cache holds, the (type, record, key) must be in
+  `pack/osrs243/server_client_keys.txt` (`[sources] client_keys`, read by
+  osrs243 and torirs; OS1 has none and stays strict). The build refuses an
+  unlisted one, an entry no server section states any more, and one whose
+  value is now the cache's, so the list cannot grow or go stale. A record
+  only the tree has, or one a world's own client folder states, never needs
+  listing. A `param` line is listed as `param:<name>`, and only where the
+  cache's copy of the record states that param with another value. Measured
+  2026-12-11 against `configs/all.*`, per type:
+
+  | type | (i) param not Jagex's | (ii) Jagex param the cache copy lacks | (iii) Jagex param, other value | equal to the cache |
+  | --- | --- | --- | --- | --- |
+  | npc | 182,688 | 24,745 | 73 | 5,677 |
+  | obj | 680,196 | 0 | 0 | 0 |
+  | loc | 372,780 | 0 | 0 | 0 |
+  | struct | 0 | 0 | 0 | 0 |
+
+  (i) and (ii) never reach the client (it is the cache's record), so they
+  are not listed. (ii) is the combat block `gen_npc_stats.py` writes
+  (attackrate 14,114, rangedefence 1,547, ...). The equal lines are that
+  same generated block restating the cache, and are left alone. The 73 in
+  (iii) are listed (attackrate, the defences, strengthbonus and the rest),
+  most from `combat_stats.generated.npc`, a few hand-set in quest npc files.
+
+  The list was written once on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`),
+  after deleting the 446 lines that only repeated the cache's value (the
+  server pack is unchanged by that). 11,578 entries, three open decisions:
+
+  | group | entries | the decision |
+  | --- | --- | --- |
+  | values no player sees | loc category 4,524; loc desc 3,475; npc desc 3,107; varc type 197; obj category 88; param autodisable 14 | whether the server's become a server-only key of their own name |
+  | npc params the cache states otherwise | 73 `npc <record> param:<name>` | the cache's value, or the server's kept as a server-only param |
+| fields a player sees | loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
