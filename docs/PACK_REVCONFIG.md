@@ -202,6 +202,11 @@ row, fails the build with its file and line instead of the boot.
   let the reader rebuild the per-file record the reload diff uses.
 - **Suppressed rows are not in the index.** A live reload that deletes a
   `-name` row therefore cannot bring back what the build removed.
+- **At boot the index is the only source.** A server booted from the server
+  cache reads its spawns from the index and opens no `.spawn` file. A cache
+  with no `mapspawns` index refuses to boot; it never falls back to the
+  text. The boot also refuses an index whose lane list is not the lanes it
+  loads, because a lane's rows name that lane's records.
 - **The build is stricter than the text loader** in two places: `#<id>` must
   be a record the output lists (the server accepts any id), and a tile off
   the map is an error.
@@ -715,12 +720,21 @@ share under `src/`.
      comparison of what the server holds after loading through each path
      finds no difference (385,702 checks: every record, default, bound,
      name and script, and two whole boots).
+   - *Spawns at boot and the build lock: done.* In the new mode the
+     spawns come from the `mapspawns` index and no `.spawn` file is opened;
+     a cache with no index, or one built with a lane, refuses to boot.
+     `torirspack client`, `server` and `build` hold `<dir>/.pack.lock`
+     exclusive on every directory they write, and the server holds the
+     server cache's shared for the whole read, so a boot that meets a build
+     says so and waits. The lock is one module (`torirs_pack_lock`) that
+     the server and the packer both link.
    - *Not in the new mode yet; each refuses or says so, none falls back to
-     today's pack:* spawns still load from `.spawn` text (the index's
-     reader is built and compared, not yet called at boot); live reload of
-     records and of scripts; lanes; and any check that the cache is fresh
-     against the content tree. `torirspack build` takes no lock against a
-     server reading the directory.
+     today's pack:* live reload of records, of scripts and of spawns;
+     lanes; and any check that the cache is fresh against the content
+     tree. A build still refuses a directory that already holds a cache, so
+     the lock covers a fresh directory being written; replacing a cache
+     under a running server needs build-to-temporary-then-rename, which
+     comes with live reload.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase

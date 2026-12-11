@@ -2105,6 +2105,13 @@ static struct SpawnFileRows* g_spawn_files;
 static int g_spawn_file_count;
 static int g_spawn_file_capacity;
 static char g_spawn_scripts_dir[1024];
+/* Where the tables above came from: 1 when the server cache's mapspawns index
+ * (ToriRSServer_ContentLoadSpawnsFromCache), whose rows are the build's and
+ * hold no suppression rows, so no `.spawn` text may be merged into them. */
+static int g_spawns_from_cache;
+/* The last ToriRSServer_ContentLoad was over a server cache whose mapspawns
+ * index it refused (ToriRSServer_ContentSpawnsRefused). */
+static int g_spawns_refused;
 
 static void
 spawn_file_rows_clear(struct SpawnFileRows* rows)
@@ -2211,6 +2218,7 @@ ToriRSServer_ContentLoadSpawnsWithLanes(
     assert(scripts_dir);
     assert(lane_count >= 0);
 
+    g_spawns_from_cache = 0;
     snprintf(g_spawn_scripts_dir, sizeof(g_spawn_scripts_dir), "%s", scripts_dir);
     ToriRSSpawnText_Walk(scripts_dir, load_spawn_config_tracked, NULL);
     for( int l = 0; l < lane_count; l++ )
@@ -2266,10 +2274,33 @@ spawn_tables_free(void)
     g_spawn_file_capacity = 0;
 }
 
+/* "`a`, `b`" or "none", for a refusal naming two lane lists. */
+static void
+spawn_lanes_text(
+    const char* const* lanes,
+    int lane_count,
+    char* out,
+    size_t cap)
+{
+    size_t at = 0;
+
+    snprintf(out, cap, "%s", "none");
+    for( int l = 0; l < lane_count && at + 4 < cap; l++ )
+        at += (size_t)snprintf(out + at, cap - at, "%s`%s`", l ? ", " : "", lanes[l]);
+}
+
+int
+ToriRSServer_ContentSpawnsRefused(void)
+{
+    return g_spawns_refused;
+}
+
 int
 ToriRSServer_ContentLoadSpawnsFromCache(
     struct ToriRSServerCache* cache,
-    const char* content_dir)
+    const char* content_dir,
+    const char* const* lanes,
+    int lane_count)
 {
     struct TorirsPack_GroupFiles info;
     struct TorirsPack_GroupFiles squares;
@@ -2282,7 +2313,11 @@ ToriRSServer_ContentLoadSpawnsFromCache(
 
     assert(cache);
     assert(cache->disk);
+    assert(lane_count >= 0);
+    if( lane_count > 0 )
+        assert(lanes);
     spawn_tables_free();
+    g_spawns_from_cache = 0;
 
     found_info = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP, &info);
     found_squares = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP_SQUARES, &squares);
@@ -2301,8 +2336,39 @@ ToriRSServer_ContentLoadSpawnsFromCache(
     TorirsPack_GroupFilesFree(&squares);
     if( !ok )
     {
-        CONTENT_ERROR("the server cache's mapspawns index: %s\n", why);
+        CONTENT_ERROR("the server cache %s's mapspawns index: %s\n", cache->dir, why);
         return -1;
+    }
+
+    /* The lanes the index merged must be the lanes this world loads, in the
+     * same order: a lane's rows name the lane's records and stand only in a
+     * world built with it. */
+    {
+        const char* index_lanes[TORIRS_MAPSPAWNS_LANES_MAX];
+        int same = spawns.lane_count == lane_count;
+
+        for( int l = 0; l < spawns.lane_count; l++ )
+            index_lanes[l] = spawns.lanes[l];
+        for( int l = 0; same && l < lane_count; l++ )
+        {
+            assert(lanes[l]);
+            same = strcmp(spawns.lanes[l], lanes[l]) == 0;
+        }
+        if( !same )
+        {
+            char built[600];
+            char loaded[600];
+
+            spawn_lanes_text(index_lanes, spawns.lane_count, built, sizeof(built));
+            spawn_lanes_text(lanes, lane_count, loaded, sizeof(loaded));
+            CONTENT_ERROR("the server cache %s's mapspawns index was built with lane(s) %s; this "
+                          "world loads lane(s) %s. Its rows are refused rather than stood up "
+                          "beside records and scripts from another composition: build the "
+                          "cache from a pack revconfig whose [sources] lanes matches\n",
+                          cache->dir, built, loaded);
+            ToriRSMapSpawns_Free(&spawns);
+            return -1;
+        }
     }
 
     /* The build's event index -> this process's: interned in the build's
@@ -2362,11 +2428,13 @@ ToriRSServer_ContentLoadSpawnsFromCache(
                                          : NULL;
     }
     ok = (int)spawns.suppressed;
+    g_spawns_from_cache = 1;
     fprintf(stderr,
-            "torirsserver: spawns from the server cache: %d npc, %d obj in %d file(s), %d "
-            "event(s), %u suppressed at build\n",
-            g_npc_spawn_count, g_obj_spawn_count, spawns.file_count, spawns.events.count,
-            spawns.suppressed);
+            "torirsserver: spawns from the server cache %s's mapspawns index: %d npc, %d obj in "
+            "%d file(s), %d event(s), %d lane(s), %u suppressed at build; no .spawn text is "
+            "read\n",
+            cache->dir, g_npc_spawn_count, g_obj_spawn_count, spawns.file_count,
+            spawns.events.count, spawns.lane_count, spawns.suppressed);
     ToriRSMapSpawns_Free(&spawns);
     return ok;
 }
@@ -2476,6 +2544,18 @@ ToriRSServer_ContentReloadSpawnFiles(
     if( file_count <= 0 )
         return 0;
     assert(files);
+    if( g_spawns_from_cache )
+    {
+        /* The tables are the server cache's index: the build's rows after its
+         * suppressions, with no `-name` rows to re-apply. Merging one file's
+         * text into them would stand up a world no build describes. */
+        fprintf(stderr,
+                "torirsserver: reload: spawns REFUSED: they came from the server cache's "
+                "mapspawns index, and live reload of spawns is not supported in that mode; "
+                "%d file(s) not read (rebuild the cache with `torirspack build` and restart)\n",
+                file_count);
+        return 0;
+    }
     for( int i = 0; i < file_count; i++ )
     {
         char rel[512];
@@ -3697,23 +3777,37 @@ ToriRSServer_ContentLoad(
     /* After the configs: a spawn names an npc or an obj, and the name has to
      * resolve against the packs the loader has already read. The lanes are the
      * server pack's own (its stamp): a lane's rows stand in a world whose pack
-     * holds that lane's records, and in no other. */
+     * holds that lane's records, and in no other.
+     *
+     * Over a server cache the spawns are its mapspawns index, names resolved
+     * and suppressions applied by the build, and no `.spawn` text is read. The
+     * cache records no lanes yet, so this world loads none, and an index built
+     * with any is refused, as is a cache with no index: the boot stops
+     * (ToriRSServer_ContentSpawnsRefused), it never falls back to the text. */
+    if( ToriRSServer_ServPackCache(pack) )
+    {
+        fprintf(stderr, "torirsserver: the server cache %s records no lanes (not supported "
+                        "yet): this world loads none\n",
+                pack->dir);
+        if( ToriRSServer_ContentLoadSpawnsFromCache(ToriRSServer_ServPackCache(pack), dir, NULL,
+                                                    0) < 0 )
+        {
+            fprintf(stderr,
+                    "torirsserver: REFUSING TO BOOT: the server cache %s gives no spawns this "
+                    "world can load (see the line above); `.spawn` text is not read in its "
+                    "place. Rebuild it with `torirspack build` from a pack revconfig whose "
+                    "server output lists the mapspawns index and names [sources] spawns\n",
+                    pack->dir);
+            g_spawns_refused = 1;
+        }
+    }
+    else
     {
         struct RSCache_ServerPackStamp stamp;
         const char* lanes[RSCACHE_SERVERPACK_STAMP_LANES] = { 0 };
 
         memset(&stamp, 0, sizeof(stamp));
-        if( ToriRSServer_ServPackCache(pack) )
-        {
-            /* The server cache records no lanes (not supported yet): a lane's
-             * `.spawn` rows stand in no world booted from one. */
-            fprintf(stderr,
-                    "torirsserver: the server cache %s records no lanes (not supported yet): "
-                    "spawns load with no lane's rows\n",
-                    pack->dir);
-            stamp.lane_count = 0;
-        }
-        else if( !RSCache_ServerPackStampRead(pack->dir, &stamp) )
+        if( !RSCache_ServerPackStampRead(pack->dir, &stamp) )
             stamp.lane_count = 0; /* The boot check has already said so (ToriRSServer_ServPackFresh). */
         assert(stamp.lane_count >= 0);
         assert(stamp.lane_count <= RSCACHE_SERVERPACK_STAMP_LANES);
@@ -4598,5 +4692,7 @@ ToriRSServer_ContentFree(void)
     g_spawn_file_count = 0;
     g_spawn_file_capacity = 0;
     g_obj_spawn_count = g_obj_spawn_capacity = 0;
+    g_spawns_from_cache = 0;
+    g_spawns_refused = 0;
     g_errors = 0;
 }

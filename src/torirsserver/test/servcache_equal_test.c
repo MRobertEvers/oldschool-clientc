@@ -24,7 +24,12 @@
  *      TORIRSSERVER_SERVER_CACHE set. Each dumps what the server ends up
  *      holding (every symbol table, every npc def's numbers, every varp def,
  *      every loc def, the info tables' counts, the varp mapping, the content
- *      error count); the two dumps must be identical.
+ *      error count, and the spawn tables: every npc row with its event NAME
+ *      and every obj row, in roster and list order); the two dumps must be
+ *      identical. The old boot reads the `.spawn` text, the new one the
+ *      cache's mapspawns index. After its dump the new-mode child checks that
+ *      a spawn reload (the content half, and a control-link RELOAD) is
+ *      refused and leaves the tables alone.
  *
  * Usage: servcache_equal_test <content> <server pack> <server cache>
  *                             <script pack dir> <client cache> <scratch dir>
@@ -34,6 +39,7 @@
 #include "torirs_server.h"
 #include "torirs_server_boot.h"
 #include "torirs_server_content.h"
+#include "torirs_server_control.h"
 #include "torirs_server_servcache.h"
 #include "torirs_server_servpack.h"
 
@@ -739,14 +745,107 @@ dump_state(FILE* out)
         fprintf(out, "loc %d %s %d %d\n", l->loc_id, l->symbol ? l->symbol : "-", l->category,
                 l->next_loc_stage);
     }
+    /* The spawn tables, every row in order: an npc's roster position is its
+     * static-spawn number and decides its slot, and ground objs stack in list
+     * order. An npc row's event by NAME: its index is only a position in this
+     * process's event table. */
     {
         int count = 0;
+        const struct ToriRSServerMapNpcSpawn* npcs = ToriRSServer_ContentNpcSpawns(&count);
 
-        ToriRSServer_ContentNpcSpawns(&count);
         fprintf(out, "npc spawns %d\n", count);
-        ToriRSServer_ContentObjSpawns(&count);
-        fprintf(out, "obj spawns %d\n", count);
+        for( int i = 0; i < count; i++ )
+        {
+            const char* event = npcs[i].event >= 0 ? ToriRSServer_ContentEventName(npcs[i].event)
+                                                   : "-";
+
+            fprintf(out, "spawn npc %d %d %d %d %d %s\n", i, npcs[i].npc_id, npcs[i].x,
+                    npcs[i].z, npcs[i].level, event ? event : "(event without a name)");
+        }
     }
+    {
+        int count = 0;
+        const struct ToriRSServerMapObjSpawn* objs = ToriRSServer_ContentObjSpawns(&count);
+
+        fprintf(out, "obj spawns %d\n", count);
+        for( int i = 0; i < count; i++ )
+            fprintf(out, "spawn obj %d %d %d %d %d %d\n", i, objs[i].obj_id, objs[i].count,
+                    objs[i].x, objs[i].z, objs[i].level);
+    }
+}
+
+/*
+ * In the new mode, after the dump: every way back to the `.spawn` text after
+ * boot refuses and leaves the tables as the cache gave them. 1 when it does;
+ * 0 after saying what did not refuse (on stderr: the child's log).
+ */
+static int
+spawn_reload_refused(const char* content)
+{
+    struct ToriRSServerReloadRequest* request;
+    struct ToriRSServerReloadResult* result;
+    struct ToriRSServer* srv;
+    const struct ToriRSServerMapNpcSpawn* npcs;
+    struct ToriRSServerMapNpcSpawn* before;
+    char scripts_dir[1100];
+    const char* file = "areas/lumbridge/configs/lumbridge.spawn";
+    int count_before = 0;
+    int count_after = 0;
+    int ok = 1;
+    int refused_line = 0;
+
+    snprintf(scripts_dir, sizeof(scripts_dir), "%s/server/scripts", content);
+    npcs = ToriRSServer_ContentNpcSpawns(&count_before);
+    before = malloc(((size_t)count_before + 1) * sizeof(*before));
+    assert(before);
+    if( count_before )
+        memcpy(before, npcs, (size_t)count_before * sizeof(*before));
+
+    /* The content half, as ToriRSServer_WorldReloadSpawns calls it. */
+    result = calloc(1, sizeof(*result));
+    assert(result);
+    if( ToriRSServer_ContentReloadSpawnFiles(scripts_dir, &file, 1, result) != 0 )
+    {
+        fprintf(stderr, "servcache-equal: ToriRSServer_ContentReloadSpawnFiles re-read %s over "
+                        "the server cache's spawns\n",
+                file);
+        ok = 0;
+    }
+
+    /* The control link's RELOAD, as the map editor sends it after a spawn
+     * save. */
+    request = calloc(1, sizeof(*request));
+    srv = calloc(1, sizeof(*srv));
+    assert(request);
+    assert(srv);
+    request->spawn_count = 1;
+    snprintf(request->spawn_files[0], sizeof(request->spawn_files[0]), "%s", file);
+    ToriRSServer_Reload(srv, request, result);
+    for( int i = 0; i < result->line_count; i++ )
+        refused_line |= strstr(result->lines[i], "spawns: 0 of 1 file(s) re-read") != NULL;
+    if( result->status != TORIRSSERVER_RELOAD_FAILED || result->spawns_changed != 0 ||
+        !refused_line )
+    {
+        fprintf(stderr, "servcache-equal: a RELOAD naming a spawn file was not refused (status "
+                        "%d, %d changed, refusal line %s)\n",
+                (int)result->status, result->spawns_changed, refused_line ? "present" : "absent");
+        ok = 0;
+    }
+
+    npcs = ToriRSServer_ContentNpcSpawns(&count_after);
+    if( count_after != count_before ||
+        (count_before && memcmp(before, npcs, (size_t)count_before * sizeof(*before)) != 0) )
+    {
+        fprintf(stderr, "servcache-equal: the spawn tables changed under a refused reload "
+                        "(%d rows before, %d after)\n",
+                count_before, count_after);
+        ok = 0;
+    }
+    free(before);
+    free(request);
+    free(result);
+    free(srv);
+    return ok;
 }
 
 /* Boot in a child (with or without the server cache) and dump into `path`.
@@ -785,6 +884,12 @@ boot_dump(
         assert(out);
         dump_state(out);
         fclose(out);
+        if( server_cache && !spawn_reload_refused(content) )
+        {
+            fflush(stderr);
+            _exit(4);
+        }
+        fflush(stderr);
         _exit(0);
     }
     waitpid(pid, &status, 0);
@@ -815,7 +920,9 @@ boots_compare(
     g_checks += 3;
     if( old_rc != 0 )
         fail("the boot on today's pack failed (%d; %s)", old_rc, old_log);
-    if( new_rc != 0 )
+    if( new_rc == 4 )
+        fail("on the server cache, a spawn reload was not refused (%s)", new_log);
+    else if( new_rc != 0 )
         fail("the boot on the server cache failed (%d; %s)", new_rc, new_log);
     if( old_rc || new_rc )
         return;

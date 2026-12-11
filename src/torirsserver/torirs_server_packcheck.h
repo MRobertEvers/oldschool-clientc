@@ -17,6 +17,10 @@
  * old way by the caller.
  */
 
+/* The build lock (`<pack_dir>/.pack.lock`, ToriRSServer_PackLockShared) is
+ * torirs_pack_lock.h's. */
+#include "torirs_pack_lock.h"
+
 #include <stddef.h>
 
 enum
@@ -41,17 +45,5 @@ ToriRSServer_PackCheck(
 /** TORIRSSERVER_STALE=refuse: a stale unit stops the boot. */
 int
 ToriRSServer_PackStaleRefuses(void);
-
-/**
- * Hold `<pack_dir>/.pack.lock` shared while a pack is read, so a build (which
- * holds it exclusive while it swaps files in) is never seen half-done. Returns a
- * handle for ToriRSServer_PackUnlock; a pack directory with no lock file (an old
- * pack, a read-only copy) is read unlocked.
- */
-long
-ToriRSServer_PackLockShared(const char* pack_dir);
-
-void
-ToriRSServer_PackUnlock(long handle);
 
 #endif

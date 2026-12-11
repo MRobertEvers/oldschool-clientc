@@ -1051,7 +1051,14 @@ ToriRSServer_ScriptsLoad(
                 "not read\n",
                 ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
         dir = ToriRSServer_ServCacheEnv();
-        loaded = ToriRSServer_ServCacheScriptsLoad(dir, srv->scripts, &err);
+        {
+            /* Shared, as the boot holds it over the records: `torirspack
+             * build` holds it exclusive while it writes the directory. */
+            long lock = ToriRSServer_PackLockShared(dir);
+
+            loaded = ToriRSServer_ServCacheScriptsLoad(dir, srv->scripts, &err);
+            ToriRSServer_PackUnlock(lock);
+        }
     }
     else
     {

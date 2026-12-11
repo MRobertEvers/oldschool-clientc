@@ -19,6 +19,9 @@
 #include "torirsserver/torirs_server_content.h"
 
 #include "torirsserver/torirs_server_servcache.h"
+#include "torirsserver/torirs_server_servpack.h"
+
+#include "rscache_serverpack.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -122,7 +125,22 @@ main(
         fprintf(stderr, "FAIL: %s does not open as a server cache\n", argv[1]);
         return 1;
     }
-    index_removed = ToriRSServer_ContentLoadSpawnsFromCache(&cache, config.content_dir);
+    /* The text side merged the server pack's lanes (its stamp): the index must
+     * have been built with the same ones. */
+    {
+        char pack_dir[1024];
+        struct RSCache_ServerPackStamp stamp;
+        const char* lanes[RSCACHE_SERVERPACK_STAMP_LANES] = { 0 };
+
+        memset(&stamp, 0, sizeof(stamp));
+        ToriRSServer_ServPackDir(config.content_dir, config.cache_dir, pack_dir, sizeof(pack_dir));
+        if( !RSCache_ServerPackStampRead(pack_dir, &stamp) )
+            stamp.lane_count = 0;
+        for( int l = 0; l < stamp.lane_count; l++ )
+            lanes[l] = stamp.lanes[l];
+        index_removed = ToriRSServer_ContentLoadSpawnsFromCache(&cache, config.content_dir, lanes,
+                                                                stamp.lane_count);
+    }
     ToriRSServer_ServCacheClose(&cache);
     if( index_removed < 0 )
     {

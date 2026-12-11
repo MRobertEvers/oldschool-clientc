@@ -30,6 +30,12 @@
  *       wide set; the server cache holds it in its `stamp` group, the client
  *       cache beside its files as pack.stamp.
  *
+ *   `client`, `server` and `build` hold each output directory's build lock,
+ *   `<dir>/.pack.lock` (torirs_pack_lock.h), exclusive while they write it:
+ *   a server reading the directory (TORIRSSERVER_SERVER_CACHE) holds it
+ *   shared, and each waits for the other, saying so. A directory that already
+ *   holds a cache is still refused: every build writes a fresh one.
+ *
  *   torirspack stamp-check <client cache dir> <server cache dir>
  *       Exit 0 when the two belong to one build: the stamps match and the
  *       client cache's own master index is the one stamped. 1 otherwise.
@@ -57,6 +63,8 @@
 #include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
+
+#include "../torirsserver/torirs_pack_lock.h"
 
 #include "cp_revconfig.h"
 #include "dat2disk.h"
@@ -575,6 +583,37 @@ main(
         struct RSCache_PackRevError err;
         struct RSCache_PackStamp stamp;
         uint32_t master_crc = 0;
+        /* Each output directory's build lock (torirs_pack_lock.h), exclusive
+         * from before the first byte is written until the last: a server
+         * reading the directory holds it shared, so it never sees half a
+         * cache, and a build never writes under a server that is reading. In
+         * order client then server, the same order every build takes them. */
+        const char* lock_dirs[2] = { is_build ? client_out : (is_client ? out_dir : NULL),
+                                     is_build ? server_out : (is_server ? out_dir : NULL) };
+        long locks[2] = { -1, -1 };
+
+        for( int l = 0; l < 2; l++ )
+        {
+            if( !lock_dirs[l] )
+                continue;
+            if( !make_dir(lock_dirs[l]) )
+            {
+                for( int k = 0; k < l; k++ )
+                    ToriRSServer_PackUnlock(locks[k]);
+                session_free(&session);
+                return 1;
+            }
+            locks[l] = ToriRSServer_PackLockExclusive(lock_dirs[l], "torirspack");
+            if( locks[l] < 0 )
+            {
+                fprintf(stderr, "torirspack: cannot lock %s/.pack.lock; nothing written\n",
+                        lock_dirs[l]);
+                for( int k = 0; k < l; k++ )
+                    ToriRSServer_PackUnlock(locks[k]);
+                session_free(&session);
+                return 1;
+            }
+        }
 
         memset(&ctx, 0, sizeof(ctx));
         ctx.warn_limit = 20;
@@ -625,6 +664,8 @@ main(
         if( ok && (is_server || is_build) )
             ok = write_server(&session, &ctx, &stamp, is_build ? server_out : out_dir);
         cp_rev_close(&ctx);
+        for( int l = 1; l >= 0; l-- )
+            ToriRSServer_PackUnlock(locks[l]);
         if( ok && state_path )
             ok = write_state(&session, state_path);
     }

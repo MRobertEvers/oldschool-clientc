@@ -19,17 +19,26 @@
  *   - the client-id sets (`client_ids`) and the server-only name tables
  *     (`category`, `stat`);
  *   - every script (the scripts index, named by the `scripts` group, with its
- *     header and script.dbg).
+ *     header and script.dbg);
+ *   - every npc and obj spawn (the `mapspawns` index, its groups `spawns` and
+ *     `spawn_squares`, torirs_mapspawns.h; ToriRSServer_ContentLoadSpawnsFromCache).
+ *     A cache with no such index, one that does not decode, or one built with
+ *     lanes is a refusal to boot.
  *
- * In that mode the server reads neither the server pack nor script.dat /
- * script.idx, and it refuses to boot unless the client cache it serves over
- * JS5 (TORIRSSERVER_CACHE) is the one the same build wrote: its pack.stamp
- * must say this cache's stamp, and its reference tables must really make that
- * master index (ToriRSServer_ServCacheStampCheck).
+ * In that mode the server reads neither the server pack, nor script.dat /
+ * script.idx, nor any `.spawn` file, and it refuses to boot unless the client
+ * cache it serves over JS5 (TORIRSSERVER_CACHE) is the one the same build
+ * wrote: its pack.stamp must say this cache's stamp, and its reference tables
+ * must really make that master index (ToriRSServer_ServCacheStampCheck).
+ *
+ * The server holds `<dir>/.pack.lock` shared (torirs_pack_lock.h) while it
+ * reads the cache at boot and while it loads the scripts; `torirspack build`
+ * holds it exclusive while it writes the directory, so each waits for the
+ * other (and says so). The functions below take no lock themselves.
  *
  * The content tree is still read for what the cache does not hold: the
- * symbol tables other than `category` and `stat`, constants, `.spawn` text,
- * multiway areas. Map squares and models still come from TORIRSSERVER_CACHE.
+ * symbol tables other than `category` and `stat`, constants, multiway areas.
+ * Map squares and models still come from TORIRSSERVER_CACHE.
  */
 
 #include "torirspack/torirspack_format.h"

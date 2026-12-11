@@ -540,7 +540,20 @@ ToriRSServer_Reload(
     }
 
     /* 4. The edited lane's spawns. */
-    if( request->spawn_count > 0 )
+    if( request->spawn_count > 0 && ToriRSServer_ServCacheEnv() )
+    {
+        /* The spawns came from the server cache's mapspawns index, and no
+         * `.spawn` text is merged into it: refused, never read from the tree
+         * (ToriRSServer_ContentReloadSpawnFiles refuses too). */
+        failed = 1;
+        ToriRSServer_ReloadLine(
+            result,
+            "spawns: 0 of %d file(s) re-read: the server booted from the server cache %s (%s), "
+            "whose spawns are its mapspawns index, and live reload of spawns is not supported "
+            "yet; rebuild it with `torirspack build` and restart",
+            request->spawn_count, ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV);
+    }
+    else if( request->spawn_count > 0 )
     {
         const char* files[TORIRSSERVER_RELOAD_SPAWNS_MAX];
         char scripts_dir[1100];
