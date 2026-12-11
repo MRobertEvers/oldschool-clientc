@@ -704,8 +704,12 @@ enum
 {
     LOC_CONFIG_CACHE_CAP = 1024,
 };
+/* Every table below is indexed by loc SLOT (torirs_server_idslot.h): a
+ * client-range loc is its own slot, a server-only one folds on past the
+ * highest client-range record. `g_loc_config_count` is the slots in use. */
 static struct RSCache_Dat2ConfigLoc** g_loc_configs;
 static int g_loc_config_count;
+static struct ToriRSServerIdSlots g_loc_config_slots;
 static unsigned char* g_loc_raw;
 static uint32_t* g_loc_raw_offset;
 static int32_t* g_loc_raw_size; /* 0 = the cache has no file for this id */
@@ -940,12 +944,27 @@ loc_config_cache_admit(int loc_id)
     }
 }
 
+/* The slot `loc_id`'s config occupies, or -1. */
+static int
+loc_config_slot(int loc_id)
+{
+    int slot;
+
+    if( !g_loc_configs )
+        return -1;
+    slot = ToriRSServer_IdSlot(&g_loc_config_slots, loc_id);
+    return slot < g_loc_config_count ? slot : -1;
+}
+
 static const struct RSCache_Dat2ConfigLoc*
-loc_config(int loc_id)
+loc_config(int id)
 {
     struct RSCache_Dat2ConfigLoc* config;
+    /* From here `loc_id` is the SLOT: every table it indexes is by slot, and
+     * the CLOCK ring holds slots. */
+    int const loc_id = loc_config_slot(id);
 
-    if( !g_loc_configs || loc_id < 0 || loc_id >= g_loc_config_count )
+    if( loc_id < 0 )
         return NULL;
     config = g_loc_configs[loc_id];
     if( !config )
@@ -975,10 +994,12 @@ loc_config(int loc_id)
 struct RSCache_Dat2ConfigLoc*
 ToriRSServer_SceneLocConfigDecode(int loc_id)
 {
-    if( !g_loc_raw || loc_id < 0 || loc_id >= g_loc_config_count || g_loc_raw_size[loc_id] <= 0 )
+    int slot = loc_config_slot(loc_id);
+
+    if( !g_loc_raw || slot < 0 || g_loc_raw_size[slot] <= 0 )
         return NULL;
     return RSCache_Dat2ConfigLocNewDecodeProfile(
-        &g_loc_profile, (char*)(g_loc_raw + g_loc_raw_offset[loc_id]), g_loc_raw_size[loc_id]);
+        &g_loc_profile, (char*)(g_loc_raw + g_loc_raw_offset[slot]), g_loc_raw_size[slot]);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1108,6 +1129,7 @@ free_loc_configs(void)
     ToriMem_Free(ToriMem_ServerContent(), g_loc_configs);
     g_loc_configs = NULL;
     g_loc_config_count = 0;
+    memset(&g_loc_config_slots, 0, sizeof(g_loc_config_slots));
     ToriMem_Free(ToriMem_ServerContent(), g_loc_raw);
     g_loc_raw = NULL;
     ToriMem_Free(ToriMem_ServerContent(), g_loc_raw_offset);
@@ -1137,18 +1159,40 @@ int
 ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
 {
     struct ToriRSServerKindRecords records;
-    struct RSCache profile = RSCache_ProfileZero();
+    int count;
 
     assert(pack);
+    if( g_loc_configs )
+        return g_loc_config_count;
+    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, &records) )
+        return -1;
+    count = ToriRSServer_SceneLocConfigsLoadRecords(&records);
+    ToriRSServer_ServPackKindFree(&records);
+    return count;
+}
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_SceneLocConfigSlots(void)
+{
+    return &g_loc_config_slots;
+}
+
+int
+ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* records_in)
+{
+    struct ToriRSServerKindRecords records;
+    struct RSCache profile = RSCache_ProfileZero();
+
+    assert(records_in);
+    records = *records_in;
     if( g_loc_configs )
         return g_loc_config_count;
     profile.game = RSCACHE_GAME_OLDSCHOOL;
     profile.epoch = RSCACHE_EPOCH_DAT2;
     profile.revision = TORIRSSERVER_CACHE_REVISION;
-    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, &records) )
-        return -1;
 
-    g_loc_config_count = ToriRSServer_ServPackKindIdBound(&records);
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_loc_config_slots);
+    g_loc_config_count = ToriRSServer_IdSlotsUsed(&g_loc_config_slots);
     g_loc_configs = ToriMem_Calloc(
         ToriMem_ServerContent(),
         (size_t)(g_loc_config_count > 0 ? g_loc_config_count : 1),
@@ -1183,8 +1227,8 @@ ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
             if( records.sizes[i] == 0 )
                 continue;
             memcpy(g_loc_raw + cursor, records.files[i], (size_t)records.sizes[i]);
-            g_loc_raw_offset[id] = (uint32_t)cursor;
-            g_loc_raw_size[id] = (int)records.sizes[i];
+            g_loc_raw_offset[ToriRSServer_IdSlot(&g_loc_config_slots, id)] = (uint32_t)cursor;
+            g_loc_raw_size[ToriRSServer_IdSlot(&g_loc_config_slots, id)] = (int)records.sizes[i];
             cursor += (size_t)records.sizes[i];
         }
     }
@@ -1193,8 +1237,6 @@ ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
     for( int i = 0; i < LOC_CONFIG_CACHE_CAP; i++ )
         g_loc_clock_slots[i] = -1;
     g_loc_clock_cursor = 0;
-
-    ToriRSServer_ServPackKindFree(&records);
     return g_loc_config_count;
 }
 

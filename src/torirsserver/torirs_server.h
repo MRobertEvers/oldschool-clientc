@@ -1580,6 +1580,18 @@ struct ToriRSServerObjInfo
 int
 ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_ObjInfoLoad, from records already read
+ *  (ids ascending). Returns the records decoded. */
+int
+ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The obj table's id-to-slot mapping: its rows are
+ *  ToriRSServer_IdSlotsUsed() of it, one per record up to the highest
+ *  client-range id plus one per server-only id. */
+const struct ToriRSServerIdSlots*
+ToriRSServer_ObjInfoSlots(void);
+
 void
 ToriRSServer_ObjInfoFree(void);
 
@@ -1638,8 +1650,10 @@ ToriRSServer_ObjInfoCategoryOverlay(int obj_id, int category);
 const struct ToriRSServerObjInfo*
 ToriRSServer_ObjInfo(int obj_id);
 
-/** How many obj records the cache decoded — the exclusive upper bound on a
- *  scan of the table. 0 before `ToriRSServer_ObjInfoLoad`, and 0 without a cache. */
+/** One past the highest client-range obj id decoded — the exclusive upper
+ *  bound on a scan of the client range. Server-only objs (0x01000000 + n) are
+ *  past it and reached by id. 0 before `ToriRSServer_ObjInfoLoad`, and 0
+ *  without a cache. */
 int
 ToriRSServer_ObjInfoCount(void);
 
@@ -1897,6 +1911,20 @@ ToriRSServer_NpcParam(int npc_id, int param_id);
 int
 ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_NpcInfoLoad, from records already read
+ *  (ids ascending). Frees the table first. Returns the records decoded, or -1
+ *  when one does not decode. */
+int
+ToriRSServer_NpcInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The npc table's id-to-slot mapping, and the rows it holds: one per id up
+ *  to the highest client-range record, plus one per server-only id. */
+const struct ToriRSServerIdSlots*
+ToriRSServer_NpcInfoSlots(void);
+int
+ToriRSServer_NpcInfoRows(void);
+
 void
 ToriRSServer_NpcInfoFree(void);
 
@@ -2107,6 +2135,21 @@ ToriRSServer_StructInfoFree(void);
 /** Records decoded and rows retained, for the tests and the boot line. */
 int
 ToriRSServer_LocInfoCount(void);
+
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_LocInfoLoad, from records already read
+ *  (ids ascending). Frees the tables first. Returns the records decoded, or
+ *  -1 when one does not decode. */
+int
+ToriRSServer_LocInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The loc id-to-slot mapping the known/defer bitmaps are indexed by, and the
+ *  bits they hold (grown in doubling steps to the highest SLOT, not id). */
+const struct ToriRSServerIdSlots*
+ToriRSServer_LocInfoSlots(void);
+int
+ToriRSServer_LocInfoKnownBits(void);
+
 int
 ToriRSServer_LocInfoParamCount(void);
 /** How many of those rows the band's server-only params added. */
@@ -5577,6 +5620,13 @@ ToriRSServer_VarnSlot(int varn);
 int
 ToriRSServer_VarsSlot(int vars);
 
+/** The varn / vars id stored at a slot, or -1 for a slot no id maps to
+ *  (the inverse of ToriRSServer_VarnSlot / ToriRSServer_VarsSlot). */
+int
+ToriRSServer_VarnAtSlot(int slot);
+int
+ToriRSServer_VarsAtSlot(int slot);
+
 /** Replace a mapping: the content load's, and a test's. Assert it fits. */
 void
 ToriRSServer_VarnSlotsSet(const struct ToriRSServerIdSlots* slots);
@@ -7952,6 +8002,13 @@ ToriRSServer_HealthbarInfoFree(void);
 int
 ToriRSServer_HealthbarInfoCount(void);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_HealthbarInfoLoad, from records already
+ *  read; replaces the table. Its length (ToriRSServer_HealthbarInfoCount) is
+ *  in slots: a server-only healthbar is one more entry. */
+int
+ToriRSServer_HealthbarInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
 /** Opcode 14 for a healthbar id, or the client constructor's default. Never 0,
  *  so it is always safe to divide by. */
 int
@@ -7976,6 +8033,16 @@ ToriRSServer_NpcHeadbarFill(const struct ToriRSServerNpc* npc, int* width_out);
 /** Index every sequence's debug name. Returns the count, 0 when absent. */
 int
 ToriRSServer_SeqInfoLoad(struct RSCache_ServerPack* pack);
+
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_SeqInfoLoad, from records already read;
+ *  replaces the tables. They are by seq slot (ToriRSServer_SeqInfoSlots), so
+ *  a server-only seq is one more entry. Returns the named records. */
+int
+ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_SeqInfoSlots(void);
 
 void
 ToriRSServer_SeqInfoFree(void);

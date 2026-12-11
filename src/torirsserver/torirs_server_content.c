@@ -1773,8 +1773,11 @@ ToriRSServer_ContentRenamed(
  * `^constants`, and a record this does not understand is skipped rather than
  * refused.
  */
+/* By idk SLOT (torirs_server_idslot.h): a server-only kit folds on past the
+ * highest client-range one. `g_idk_count` is the slots in use. */
 static int8_t* g_idk_bodypart;
 static int g_idk_count;
+static struct ToriRSServerIdSlots g_idk_slots;
 
 /*
  * bodypart -> wear position, for both bodies.
@@ -1798,9 +1801,11 @@ static const int k_idk_bodypart_wearpos[7] = {
 int
 ToriRSServer_ContentIdkBodypart(int idk_id)
 {
-    if( !g_idk_bodypart || idk_id < 0 || idk_id >= g_idk_count )
+    int slot = ToriRSServer_IdSlot(&g_idk_slots, idk_id);
+
+    if( !g_idk_bodypart || slot < 0 || slot >= g_idk_count )
         return -1;
-    return g_idk_bodypart[idk_id];
+    return g_idk_bodypart[slot];
 }
 
 int
@@ -1860,21 +1865,22 @@ ToriRSServer_ContentIdkForGender(int idk_id, int gender)
     if( want_part == part )
         return idk_id;
 
-    for( int id = 0; id < g_idk_count; id++ )
+    /* Over slots, which run in id order; the answer is an id again. */
+    for( int slot = 0; slot < g_idk_count; slot++ )
     {
-        if( g_idk_bodypart[id] != (int8_t)part )
+        if( g_idk_bodypart[slot] != (int8_t)part )
             continue;
-        if( id == idk_id )
+        if( slot == ToriRSServer_IdSlot(&g_idk_slots, idk_id) )
             break;
         offset++;
     }
-    for( int id = 0; id < g_idk_count; id++ )
+    for( int slot = 0; slot < g_idk_count; slot++ )
     {
-        if( g_idk_bodypart[id] != (int8_t)want_part )
+        if( g_idk_bodypart[slot] != (int8_t)want_part )
             continue;
-        last = id;
+        last = ToriRSServer_IdAtSlot(&g_idk_slots, slot);
         if( seen++ == offset )
-            return id;
+            return last;
     }
     /* The other body is short of this part: its last kit, or -1 if it has none
      * at all (which sends the encoder back to the content default). */
@@ -3157,20 +3163,20 @@ load_enums_pack(struct RSCache_ServerPack* pack)
     return loaded;
 }
 
-static int
-load_idk_pack(struct RSCache_ServerPack* pack)
+int
+ToriRSServer_ContentIdkLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
     struct ToriRSServerKindRecords records;
     int loaded = 0;
 
-    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, &records) )
-        return -1;
-    g_idk_count = ToriRSServer_ServPackKindIdBound(&records);
+    assert(records_in);
+    records = *records_in;
+    ToriMem_Free(ToriMem_ServerContent(), g_idk_bodypart);
+    g_idk_bodypart = NULL;
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_idk_slots);
+    g_idk_count = ToriRSServer_IdSlotsUsed(&g_idk_slots);
     if( g_idk_count <= 0 )
-    {
-        ToriRSServer_ServPackKindFree(&records);
         return 0;
-    }
     g_idk_bodypart = (int8_t*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)g_idk_count);
     assert(g_idk_bodypart);
     memset(g_idk_bodypart, -1, (size_t)g_idk_count);
@@ -3182,11 +3188,30 @@ load_idk_pack(struct RSCache_ServerPack* pack)
         RSCache_Dat2ConfigIdkDecodeInplace(&idk, (char*)records.files[i], (int)records.sizes[i]);
         if( RSCache_PresenceHas(&idk.present, RSCACHE_IDK_FIELD_BODY_PART) )
         {
-            g_idk_bodypart[records.ids[i]] = (int8_t)idk.body_part_id;
+            g_idk_bodypart[ToriRSServer_IdSlot(&g_idk_slots, records.ids[i])] =
+                (int8_t)idk.body_part_id;
             loaded++;
         }
         RSCache_Dat2ConfigIdkFreeInplace(&idk);
     }
+    return loaded;
+}
+
+int
+ToriRSServer_ContentIdkSlotsUsed(void)
+{
+    return g_idk_count;
+}
+
+static int
+load_idk_pack(struct RSCache_ServerPack* pack)
+{
+    struct ToriRSServerKindRecords records;
+    int loaded;
+
+    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, &records) )
+        return -1;
+    loaded = ToriRSServer_ContentIdkLoadRecords(&records);
     ToriRSServer_ServPackKindFree(&records);
     return loaded;
 }
@@ -3330,6 +3355,18 @@ int
 ToriRSServer_VarsSlot(int vars)
 {
     return ToriRSServer_IdSlot(&g_vars_slots, vars);
+}
+
+int
+ToriRSServer_VarnAtSlot(int slot)
+{
+    return ToriRSServer_IdAtSlot(&g_varn_slots, slot);
+}
+
+int
+ToriRSServer_VarsAtSlot(int slot)
+{
+    return ToriRSServer_IdAtSlot(&g_vars_slots, slot);
 }
 
 void
@@ -4501,6 +4538,7 @@ ToriRSServer_ContentFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_idk_bodypart);
     g_idk_bodypart = NULL;
     g_idk_count = 0;
+    memset(&g_idk_slots, 0, sizeof(g_idk_slots));
 
     ToriMem_Free(ToriMem_ServerContent(), g_npc_spawns);
     g_npc_spawns = NULL;

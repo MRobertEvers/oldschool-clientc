@@ -8,7 +8,9 @@
  *   - the compiler emitting a server-only varp (0x01000000 + n) whole, with
  *     `.%` setting bit 30, and refusing an id the operand cannot hold;
  *   - `table:column` on a server-only dbtable compiling to a server column
- *     handle, and on a client-range one to Jagex's packing, unchanged.
+ *     handle, and on a client-range one to Jagex's packing, unchanged;
+ *   - the compiler's varbit-width table holding a server-only varbit in its
+ *     second range, at its offset past the base.
  *
  * Synthetic packs and symbols; no corpus, no cache.
  *
@@ -367,6 +369,53 @@ test_columns(const char* scratch)
     SSC_SymbolsFree(&symbols);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* The compiler's varbit widths                                        */
+/* ------------------------------------------------------------------ */
+
+static void
+test_varbit_widths(const char* scratch)
+{
+    struct SSC_Symbols symbols;
+    char dir[512];
+    char path[600];
+    char command[1200];
+
+    printf("the compiler's varbit-width table on a server-only varbit\n");
+
+    snprintf(dir, sizeof(dir), "%s/varbits", scratch);
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
+    CHECK(system(command) == 0, "scratch varbit directory made");
+    snprintf(path, sizeof(path), "%s/all.varbit", dir);
+    CHECK(write_text(path,
+                     "[low_bits]\nstartbit=3\nendbit=7\n\n"
+                     "[wide_bits]\nstartbit=0\nendbit=2\n\n"
+                     "[wide_word]\nstartbit=0\nendbit=31\n"),
+          "a varbit record file with a client-range and two server-only varbits");
+
+    SSC_SymbolsInit(&symbols);
+    SSC_SymbolsAdd(&symbols, "low_bits", 70, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "wide_bits", SSC_ID_SERVER_BASE + 4, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsAdd(&symbols, "wide_word", SSC_ID_SERVER_BASE + 9, SSC_SYM_VARBIT, NULL);
+    SSC_SymbolsLoadVarbitBases(&symbols, dir);
+
+    CHECK(SSC_SymbolsVarbitWidth(&symbols, 70) == 5, "the client varbit is 5 bits, as before");
+    CHECK(SSC_SymbolsVarbitWidth(&symbols, SSC_ID_SERVER_BASE + 4) == 3,
+          "the server-only varbit 0x01000004 is 3 bits");
+    CHECK(SSC_SymbolsVarbitWidth(&symbols, SSC_ID_SERVER_BASE + 9) == 32,
+          "and 0x01000009 is 32");
+    CHECK(SSC_SymbolsVarbitWidth(&symbols, SSC_ID_SERVER_BASE + 5) == 0,
+          "an unrecorded server-only varbit has no width");
+    CHECK(SSC_SymbolsVarbitWidth(&symbols, 4) == 0,
+          "and its low bits name nothing in the client range");
+    CHECK(symbols.varbit_width_capacity < SSC_ID_SERVER_BASE,
+          "the client-range table did not grow to the server-only id");
+    CHECK(symbols.varbit_width_server_capacity <= 64,
+          "the server-only table holds its offsets past the base, not the base");
+    SSC_SymbolsFree(&symbols);
+}
+
 int
 main(
     int argc,
@@ -385,6 +434,7 @@ main(
     test_operand_layouts();
     test_compiler(scratch);
     test_columns(scratch);
+    test_varbit_widths(scratch);
 
     snprintf(command, sizeof(command), "rm -rf %s", scratch);
     if( system(command) != 0 )

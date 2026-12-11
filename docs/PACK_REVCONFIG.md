@@ -341,12 +341,19 @@ The server treats every content id as 32 bits:
   namespace (`torirs_server_idslot.h`),
   `slot = id < 0x01000000 ? id : client_top + (id - 0x01000000)`.
   `client_top` is one past the namespace's highest client-range id; for
-  varps it is never below the client's own varp count. Mapped so far: varp
-  (and everything keyed by a varp), varbit, varn, vars, param. Per-player
-  varp storage is sparse and holds the full 32-bit id.
-  **Not mapped yet:** the obj, npc, loc and healthbar tables and the
-  compiler's varbit-width table are still sized by the highest id. They must
-  be mapped before a server-only record of one of those types exists.
+  varps it is never below the client's own varp count. Per-player varp
+  storage is sparse and holds the full 32-bit id.
+  - Every table the server loads from its pack by id is on it: varp (and
+    everything keyed by a varp), varbit, varn, vars, param, obj, npc, loc
+    (the info bitmaps and the scene's config table), healthbar, seq, idk.
+  - The shop index and the compiler's varbit-width table keep two ranges
+    (client ids by id, server-only ids by offset), because their ids do not
+    arrive in order, or no server header may be included.
+  - enum, struct, dbrow, dbtable and the per-record params are sparse or
+    searched and needed nothing. spotanim, hitsplat, varc, overlay,
+    underlay and mapelement are not loaded by the server at all.
+  - A server-only id costs its offset past `0x01000000`, not one slot, so
+    the packer issues them densely from the base.
 - **A server-only varp cannot be transmitted.** One declared with `transmit`
   is refused at boot.
 - **Packed values.**
@@ -457,8 +464,8 @@ Nothing on disk may hold an id the build assigned.
 
 ## Agreement between client and server
 
-Both caches are written by one cachepack run from one pack revconfig. The
-run stamps both with:
+Both caches are written by one run of the server's packer (`torirspack`)
+from one pack revconfig. The run stamps both with:
 
 - the hash of the pack revconfig and of every pack file and name table it
   reaches,
@@ -521,11 +528,11 @@ share under `src/`.
    (519 MB); the new build writes each group once (265 MB).
    The pack revconfig is generated, not yet committed to the content tree,
    and today's `cachepack pack` stays the path every live build uses.
-4. **32-bit ids on the server.** *(done for variables, params, dbtable
-   columns, script operands and the wire.)* Tested with synthetic
-   server-range ids while the server still boots from today's pack.
-   **Left:** the obj, npc, loc and healthbar tables and the compiler's
-   varbit-width table go onto the id-to-slot mapping.
+4. **32-bit ids on the server.** *(done.)* Script operands, the
+   id-to-slot mapping on every table the server loads by id, column
+   handles, sparse varp storage, the packed-value audit and the wire
+   asserts. Tested with synthetic server-range ids while the server still
+   boots from today's pack.
 5. **The server cache.** The server's packer writes it through its adapter:
    two-section records, map spawns, and the scripts index from the blobs
    sscompile writes. Gate: every record decodes equal to today's

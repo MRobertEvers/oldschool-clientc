@@ -1022,6 +1022,17 @@ ToriRSServer_ContentLoad(
  * that needs no server pack: a save resolving its varps by name. Returns the
  * number of symbols read.
  */
+struct ToriRSServerKindRecords;
+/** The identity kits' body parts from records already read (ids ascending),
+ *  by idk slot (torirs_server_idslot.h); replaces the table. Returns the kits
+ *  that state a body part. ToriRSServer_ContentIdkSlotsUsed is the table's
+ *  length: one per id up to the highest client-range kit, one per server-only
+ *  kit. */
+int
+ToriRSServer_ContentIdkLoadRecords(const struct ToriRSServerKindRecords* records);
+int
+ToriRSServer_ContentIdkSlotsUsed(void);
+
 int
 ToriRSServer_ContentLoadSymbols(const char* dir);
 

@@ -9,6 +9,8 @@
  *   - `%varp` / `.%varp` on a server-only varp, compiled and run through the
  *     real script host, the operand's secondary flag at bit 30;
  *   - `db_getfield` through a server column handle on a server-only dbtable;
+ *   - obj, npc, loc, healthbar, idk and seq tables and the shop index holding a
+ *     server-only record in one row, found by id;
  *   - the wire: a server-only id handed to a packet encoder aborts.
  *
  * No cache and no content tree: the symbols come from a scratch tree this
@@ -22,6 +24,12 @@
 #include "torirs_server_db.h"
 #include "torirs_server_idslot.h"
 #include "torirs_server_save.h"
+#include "torirs_server_scene.h"
+#include "torirs_server_servpack.h"
+#include "torirs_server_shop.h"
+
+#include <rscache.h>
+#include <datatypes/dat2_config_loc.h>
 
 #include "ss_dbcolumn.h"
 #include "ssc.h"
@@ -502,6 +510,172 @@ test_scripts(
     ToriRSServer_DbFree();
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Config tables: a server-only record costs one row                   */
+/* ------------------------------------------------------------------ */
+
+#define WIDE_RECORD (TORIRSSERVER_ID_SERVER_BASE + 2)
+
+/* Three records -- ids 0, 3 and 0x01000002 -- of one config kind, each body
+ * `opcode, payload..., 0`. Ids ascending, as the server pack hands them. */
+struct Fixture3
+{
+    int ids[3];
+    uint8_t* files[3];
+    uint32_t sizes[3];
+    uint8_t bodies[3][32];
+    struct ToriRSServerKindRecords records;
+};
+
+static void
+fixture3(
+    struct Fixture3* f,
+    const uint8_t* body_low,
+    uint32_t low_size,
+    const uint8_t* body_wide,
+    uint32_t wide_size)
+{
+    assert(low_size <= sizeof(f->bodies[0]));
+    assert(wide_size <= sizeof(f->bodies[0]));
+    memset(f, 0, sizeof(*f));
+    f->ids[0] = 0;
+    f->ids[1] = 3;
+    f->ids[2] = WIDE_RECORD;
+    memcpy(f->bodies[0], body_low, low_size);
+    memcpy(f->bodies[1], body_low, low_size);
+    memcpy(f->bodies[2], body_wide, wide_size);
+    for( int i = 0; i < 3; i++ )
+    {
+        f->files[i] = f->bodies[i];
+        f->sizes[i] = i == 2 ? wide_size : low_size;
+    }
+    f->records.count = 3;
+    f->records.capacity = 3;
+    f->records.ids = f->ids;
+    f->records.files = f->files;
+    f->records.sizes = f->sizes;
+}
+
+/* Rows a table needs for ids {0, 3, 0x01000002}: 0..3 for the client range,
+ * then 0x01000000..0x01000002 -- the mapping is per offset past the base. */
+#define FIXTURE3_ROWS 7
+
+static void
+test_config_tables(void)
+{
+    /* opcode 2 = name, as a NUL-terminated string, then the 0 terminator. */
+    static const uint8_t named_low[] = { 2, 'L', 'o', 'w', 0, 0 };
+    static const uint8_t named_wide[] = { 2, 'W', 'i', 'd', 'e', 0, 0 };
+    struct Fixture3 f;
+
+    printf("config tables: a server-only record is one row, not 16M\n");
+
+    /* obj */
+    fixture3(&f, named_low, sizeof(named_low), named_wide, sizeof(named_wide));
+    CHECK(ToriRSServer_ObjInfoLoadRecords(&f.records) == 3, "obj: three records decode");
+    CHECK(strcmp(ToriRSServer_ObjInfo(WIDE_RECORD)->name, "Wide") == 0,
+          "obj: 0x01000002 is found by id");
+    CHECK(strcmp(ToriRSServer_ObjInfo(3)->name, "Low") == 0, "obj: and 3 as before");
+    CHECK(ToriRSServer_IdSlotsUsed(ToriRSServer_ObjInfoSlots()) == FIXTURE3_ROWS,
+          "obj: the table is 7 rows, not 0x01000003");
+    CHECK(ToriRSServer_ObjInfoCount() == 4, "obj: ObjInfoCount bounds the client range (4)");
+    CHECK(strcmp(ToriRSServer_ObjInfo(WIDE_RECORD + 1)->name, "Low") != 0 &&
+              strcmp(ToriRSServer_ObjInfo(WIDE_RECORD + 1)->name, "Wide") != 0,
+          "obj: the next server-only id is unknown");
+    ToriRSServer_ObjInfoFree();
+
+    /* npc */
+    fixture3(&f, named_low, sizeof(named_low), named_wide, sizeof(named_wide));
+    CHECK(ToriRSServer_NpcInfoLoadRecords(&f.records) == 3, "npc: three records decode");
+    CHECK(ToriRSServer_NpcInfoKnown(WIDE_RECORD) &&
+              strcmp(ToriRSServer_NpcInfo(WIDE_RECORD)->name, "Wide") == 0,
+          "npc: 0x01000002 is found by id");
+    CHECK(ToriRSServer_NpcInfoRows() == FIXTURE3_ROWS, "npc: 7 rows hold it");
+    CHECK(ToriRSServer_NpcInfoCount() == 4, "npc: NpcInfoCount bounds the client range (4)");
+    CHECK(!ToriRSServer_NpcInfoKnown(WIDE_RECORD & 0xFFFF), "npc: its low bits name nothing");
+    ToriRSServer_NpcInfoFree();
+
+    /* loc: the info tables and the scene's raw config store */
+    fixture3(&f, named_low, sizeof(named_low), named_wide, sizeof(named_wide));
+    CHECK(ToriRSServer_LocInfoLoadRecords(&f.records) == 3, "loc: three records decode");
+    CHECK(ToriRSServer_LocKnown(WIDE_RECORD), "loc: 0x01000002 is known");
+    CHECK(!ToriRSServer_LocKnown(WIDE_RECORD + 1), "loc: 0x01000003 is not");
+    CHECK(ToriRSServer_LocName(WIDE_RECORD) &&
+              strcmp(ToriRSServer_LocName(WIDE_RECORD), "Wide") == 0,
+          "loc: and named");
+    CHECK(ToriRSServer_IdSlotsUsed(ToriRSServer_LocInfoSlots()) == FIXTURE3_ROWS,
+          "loc: its known bit is slot 6");
+    CHECK(ToriRSServer_LocInfoKnownBits() < TORIRSSERVER_ID_SERVER_BASE,
+          "loc: the bitmap is sized by slot, not by id");
+    ToriRSServer_LocInfoFree();
+    CHECK(ToriRSServer_SceneLocConfigsLoadRecords(&f.records) == FIXTURE3_ROWS,
+          "loc: the scene's config store is 7 entries");
+    {
+        struct RSCache_Dat2ConfigLoc* loc = ToriRSServer_SceneLocConfigDecode(WIDE_RECORD);
+
+        CHECK(loc && loc->name && strcmp(loc->name, "Wide") == 0,
+              "loc: the scene decodes 0x01000002's record by id");
+        if( loc )
+            RSCache_Dat2ConfigLocFree(loc);
+        CHECK(ToriRSServer_SceneLocConfigDecode(1) == NULL, "loc: and nothing at 1");
+    }
+    ToriRSServer_SceneLocConfigsFree();
+
+    /* healthbar: opcode 14 = width (u8) */
+    {
+        static const uint8_t bar_low[] = { 14, 30, 0 };
+        static const uint8_t bar_wide[] = { 14, 40, 0 };
+
+        fixture3(&f, bar_low, sizeof(bar_low), bar_wide, sizeof(bar_wide));
+        CHECK(ToriRSServer_HealthbarInfoLoadRecords(&f.records) == FIXTURE3_ROWS,
+              "healthbar: the table is 7 entries");
+        CHECK(ToriRSServer_HealthbarWidth(WIDE_RECORD) == 40, "healthbar: 0x01000002 is 40 wide");
+        CHECK(ToriRSServer_HealthbarWidth(3) == 30, "healthbar: 3 is 30");
+        ToriRSServer_HealthbarInfoFree();
+    }
+
+    /* idk: opcode 1 = body part (u8) */
+    {
+        static const uint8_t kit_low[] = { 1, 2, 0 };
+        static const uint8_t kit_wide[] = { 1, 4, 0 };
+
+        fixture3(&f, kit_low, sizeof(kit_low), kit_wide, sizeof(kit_wide));
+        CHECK(ToriRSServer_ContentIdkLoadRecords(&f.records) == 3, "idk: three kits state a part");
+        CHECK(ToriRSServer_ContentIdkBodypart(WIDE_RECORD) == 4, "idk: 0x01000002 is part 4");
+        CHECK(ToriRSServer_ContentIdkBodypart(3) == 2, "idk: 3 is part 2");
+        CHECK(ToriRSServer_ContentIdkSlotsUsed() == FIXTURE3_ROWS, "idk: the table is 7 entries");
+    }
+
+    /* seq: opcode 5 = forced priority (u8) */
+    {
+        static const uint8_t seq_low[] = { 5, 3, 0 };
+        static const uint8_t seq_wide[] = { 5, 9, 0 };
+
+        fixture3(&f, seq_low, sizeof(seq_low), seq_wide, sizeof(seq_wide));
+        ToriRSServer_SeqInfoLoadRecords(&f.records);
+        CHECK(ToriRSServer_SeqPriority(WIDE_RECORD) == 9, "seq: 0x01000002 has priority 9");
+        CHECK(ToriRSServer_SeqPriority(3) == 3, "seq: 3 has priority 3");
+        CHECK(ToriRSServer_IdSlotsUsed(ToriRSServer_SeqInfoSlots()) == FIXTURE3_ROWS,
+              "seq: the tables are 7 entries");
+        ToriRSServer_SeqInfoFree();
+    }
+
+    /* shop: an inv's row, found by id through the two-range index */
+    {
+        struct ToriRSServerShopDef* def;
+
+        ToriRSServer_ShopReset();
+        def = ToriRSServer_ShopDefBegin(WIDE_RECORD);
+        CHECK(def && ToriRSServer_ShopDef(WIDE_RECORD) == def,
+              "shop: a server-only inv's row is found by id");
+        CHECK(ToriRSServer_ShopDef(2) == NULL, "shop: its low bits name no row");
+        CHECK(ToriRSServer_ShopIndexCells() <= 1024,
+              "shop: the index holds the offset past the base, not the base");
+        ToriRSServer_ShopReset();
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* The wire                                                            */
 /* ------------------------------------------------------------------ */
@@ -619,6 +793,7 @@ main(
     test_player_varps(primary);
     test_save_by_name(primary, scratch);
     test_scripts(srv, primary, secondary, scratch);
+    test_config_tables();
     test_wire(primary);
 
     ToriRSServer_VarpsFree(&primary->varps);

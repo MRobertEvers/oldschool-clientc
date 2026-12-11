@@ -47,6 +47,12 @@ struct ToriRSServerShopDef
 void
 ToriRSServer_ShopReset(void);
 
+/** Cells the inv-id index holds across its two ranges (client-range ids by id,
+ *  server-only ones by their offset past 0x01000000): what a shop on a
+ *  server-only inv costs. */
+int
+ToriRSServer_ShopIndexCells(void);
+
 /** Begin (or resume, `[section]` reopened) authoring `inv_id`'s definition.
  *  Returns the row to write into, creating it if this is the first mention. */
 struct ToriRSServerShopDef*

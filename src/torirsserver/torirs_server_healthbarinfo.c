@@ -36,8 +36,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* By healthbar SLOT (torirs_server_idslot.h): a server-only healthbar folds
+ * on past the highest client-range one. `g_healthbar_count` is the slots. */
 static int* g_healthbar_widths;
 static int g_healthbar_count;
+static struct ToriRSServerIdSlots g_healthbar_slots;
 
 void
 ToriRSServer_HealthbarInfoFree(void)
@@ -45,6 +48,7 @@ ToriRSServer_HealthbarInfoFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_healthbar_widths);
     g_healthbar_widths = NULL;
     g_healthbar_count = 0;
+    memset(&g_healthbar_slots, 0, sizeof(g_healthbar_slots));
 }
 
 int
@@ -53,9 +57,11 @@ ToriRSServer_HealthbarWidth(int id)
     /* class381's constructor default. A cache with no group 33, an id no record
      * covers, or a record with no opcode 14 all mean the same thing to the
      * client, so they mean the same thing here. */
-    if( !g_healthbar_widths || id < 0 || id >= g_healthbar_count )
+    int slot = ToriRSServer_IdSlot(&g_healthbar_slots, id);
+
+    if( !g_healthbar_widths || slot < 0 || slot >= g_healthbar_count )
         return TORIRSSERVER_HEALTHBAR_DEFAULT_WIDTH;
-    return g_healthbar_widths[id];
+    return g_healthbar_widths[slot];
 }
 
 int
@@ -68,29 +74,37 @@ int
 ToriRSServer_HealthbarInfoLoad(struct RSCache_ServerPack* pack)
 {
     struct ToriRSServerKindRecords records;
-    int highest = -1;
-
-    ToriRSServer_HealthbarInfoFree();
+    int count;
 
     /* The server pack's client records: the merge of the tree, encoded by the
      * codec this decoder reads. */
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR, &records) )
+    {
+        ToriRSServer_HealthbarInfoFree();
         return -1;
+    }
+    count = ToriRSServer_HealthbarInfoLoadRecords(&records);
+    ToriRSServer_ServPackKindFree(&records);
+    return count;
+}
+
+int
+ToriRSServer_HealthbarInfoLoadRecords(const struct ToriRSServerKindRecords* records_in)
+{
+    struct ToriRSServerKindRecords records;
+
+    assert(records_in);
+    records = *records_in;
+    ToriRSServer_HealthbarInfoFree();
 
     /* File ids are sparse, so the table is sized from the largest id rather
-     * than from the file count. */
-    for( int i = 0; i < records.count; i++ )
-    {
-        if( records.ids[i] > highest )
-            highest = records.ids[i];
-    }
-    if( highest < 0 )
-    {
-        ToriRSServer_ServPackKindFree(&records);
+     * than from the file count -- through the id-to-slot mapping, so a
+     * server-only healthbar is one more entry. */
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_healthbar_slots);
+    if( ToriRSServer_IdSlotsUsed(&g_healthbar_slots) <= 0 )
         return 0;
-    }
 
-    g_healthbar_count = highest + 1;
+    g_healthbar_count = ToriRSServer_IdSlotsUsed(&g_healthbar_slots);
     g_healthbar_widths = (int*)ToriMem_Alloc(
         ToriMem_ServerContent(), (size_t)g_healthbar_count * sizeof(*g_healthbar_widths));
     assert(g_healthbar_widths);
@@ -99,7 +113,7 @@ ToriRSServer_HealthbarInfoLoad(struct RSCache_ServerPack* pack)
 
     for( int i = 0; i < records.count; i++ )
     {
-        int id = records.ids[i];
+        int id = ToriRSServer_IdSlot(&g_healthbar_slots, records.ids[i]);
         struct RSCache_Dat2ConfigHealthbar entry;
 
         if( id < 0 || id >= g_healthbar_count || (int)records.sizes[i] <= 0 )
@@ -112,6 +126,5 @@ ToriRSServer_HealthbarInfoLoad(struct RSCache_ServerPack* pack)
             g_healthbar_widths[id] = entry.width;
     }
 
-    ToriRSServer_ServPackKindFree(&records);
     return g_healthbar_count;
 }

@@ -192,4 +192,33 @@ ToriRSServer_IdSlotsDense(
     out->client_top = highest_client + 1;
 }
 
+/**
+ * The same mapping, built one id at a time, for a loader whose records arrive
+ * in ascending id order (ToriRSServer_ServPackEachRecord): every client-range
+ * id comes before every server-only one, so `client_top` is final by the time
+ * the first server-only id arrives. Start from a zeroed struct. Returns the
+ * slot `id` occupies; the table behind the mapping must then hold
+ * ToriRSServer_IdSlotsUsed(slots) entries. `capacity` is not used here.
+ */
+static inline int32_t
+ToriRSServer_IdSlotsAppend(
+    struct ToriRSServerIdSlots* slots,
+    int32_t id)
+{
+    assert(slots);
+    assert(id >= 0);
+    if( id < TORIRSSERVER_ID_SERVER_BASE )
+    {
+        /* Ascending: a client-range id after a server-only one would move
+         * every server-only slot already handed out. */
+        assert(slots->server_count == 0);
+        if( id >= slots->client_top )
+            slots->client_top = id + 1;
+        return id;
+    }
+    if( id - TORIRSSERVER_ID_SERVER_BASE >= slots->server_count )
+        slots->server_count = id - TORIRSSERVER_ID_SERVER_BASE + 1;
+    return slots->client_top + (id - TORIRSSERVER_ID_SERVER_BASE);
+}
+
 #endif
