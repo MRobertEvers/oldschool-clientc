@@ -2107,3 +2107,14 @@ Each phase builds, passes its tests and can be deployed on its own. Phases
   uncompressed).
 - Whether the client revconfig should move into the content tree with the
   other two.
+- The server cache's master index CRC is not a property of the sources. Its
+  `inputs` group holds each input file's modification time, and sscompile's
+  `pack.manifest` (stored byte for byte) holds a generation counter that goes
+  up on every full compile. So two builds of one commit have different server
+  CRCs: seen on 2026-12-11, when a rebuilt compiler moved the osrs243 server
+  CRC while `script.dat`, `script.idx` and every blob stayed byte-identical.
+  Nothing reads that CRC to agree on anything (login compares the pack
+  revconfig's name and the client CRCs), and a server cache is compared with
+  `torirspack compare-server`, `compare-scripts` and `compare-spawns`, never by
+  its CRC. To make it reproducible the times and the counter would move to a
+  file beside the cache, outside the indexed groups.
