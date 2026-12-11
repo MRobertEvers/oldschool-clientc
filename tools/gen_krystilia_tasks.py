@@ -27,8 +27,11 @@ import re
 import sys
 
 SRC = "docs/skills/slayer/sources/Krystilia.wiki"
-DEST = ("OSRS-Content/osrs-content/server/scripts/skill_slayer/configs/"
-        "krystilia_tasks.enum")
+DEFAULT_CONTENT = "OSRS-Content/osrs-content"
+DEST_REL = ("server/scripts/skill_slayer/configs/"
+            "krystilia_tasks.enum")
+# Replaced by main() from --content; the default spells the same path as before.
+DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)
 
 HEADER = """// Krystilia's Wilderness Slayer tasks -- GENERATED, do not hand-edit.
 //
@@ -123,10 +126,21 @@ def render(rows):
     return "\n".join(out)
 
 
+
+def from_cwd(path):
+    """`path` relative to the working directory when it is under it, so a
+    --content naming the default tree absolutely prints what it always did."""
+    rel = os.path.relpath(path)
+    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--content", default=DEFAULT_CONTENT,
+                    help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
+    global DEST
+    DEST = from_cwd(os.path.join(args.content, DEST_REL))
 
     rows = parse(SRC)
     total_weight = sum(r["weight"] for r in rows)

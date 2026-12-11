@@ -5035,7 +5035,7 @@ ToriRSServer_WorldNpcFree(
     /* A `death_script` npc plays no engine death: its exit is its script's
      * (General Khazard's teleport, RSProx 4396 [471]..[476]). */
     if( npc->hitpoints == 0 && npc->death_seq >= 0 && !npc->death_seq_sent &&
-        !ToriRSServer_CombatNpcDeathScripted(npc) )
+        !npc->retired_out_of_view && !ToriRSServer_CombatNpcDeathScripted(npc) )
     {
         srv->silent_death_removals++;
         fprintf(stderr,
@@ -16075,8 +16075,20 @@ ToriRSServer_WorldHandle(
     srv = player->world;
     ToriRSServer_WorldSetActive(srv, player);
     /* The reference's `lastResponse` (NetworkPlayer.decodeIn): any packet,
-     * keepalives included, says the client is there. */
-    player->last_response_tick = (int32_t)srv->tick;
+     * keepalives included, says the client is there.
+     *
+     * Only for a player with a client. A slot with no session (the in-process
+     * fixture player the selftest stands up) logs in with this clock at
+     * TORIRSSERVER_INPUT_TICK_NEVER -- "no client to time out" -- and a packet
+     * handed straight to the world must not arm it: the fixture sends input
+     * when its test clicks and nothing in between, so its first click started
+     * phase_logouts' 100-tick no-response clock and every stanza longer than
+     * that found its player logging out. `ToriRSServer_PlayerIsValid` then
+     * answered false, and npcs dropped the player as a target (the cow, the
+     * goblin, ToA and ToB bosses never swung), hunts skipped them, and their
+     * interactions ended. */
+    if( player->session )
+        player->last_response_tick = (int32_t)srv->tick;
 
     /* A loading rev-239 WorldView is not a playable client. It may report its
      * canvas and liveness, but clicks/resumes/movement must not start scripts
@@ -18081,17 +18093,27 @@ world_static_npcs_sync(struct ToriRSServer* srv)
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         int index = npc->static_spawn;
+        int out_of_view;
 
         if( !npc->active || index < 0 || index >= count )
             continue;
-        if( !static_spawn_event_off(srv, &spawns[index]) &&
-            static_spawn_nearest_dist(centre_x, centre_z, centre_count, spawns[index].x,
-                                      spawns[index].z) <= TORIRSSERVER_STATIC_SPAWN_OUT )
+        out_of_view = static_spawn_nearest_dist(centre_x, centre_z, centre_count,
+                                                spawns[index].x, spawns[index].z) >
+                      TORIRSSERVER_STATIC_SPAWN_OUT;
+        if( !static_spawn_event_off(srv, &spawns[index]) && !out_of_view )
             continue;
         /* The ordinary NPC_INFO remove path, the same one a despawn uses: the
          * client is told the way it is told about everything else. Nothing here
          * is a death, so no drop is rolled and no `[ai_death]` runs — this npc
-         * is not dying, the world is looking away from it. */
+         * is not dying, the world is looking away from it.
+         *
+         * Or it was dying, and nobody is near enough to have watched: a
+         * battlefield_gnomeknight killed by a khazard trooper (npc against
+         * npc, Tree Gnome Village's battlefield) when the only player
+         * teleported away mid-animation. That is no vanishing anyone saw, so
+         * the SILENT DEATH meter is told so. Not for an event's spawn retired
+         * where a player stands: that one can be in view. */
+        npc->retired_out_of_view = out_of_view;
         npc_set_occupancy(npc, 0);
         ToriRSServer_WorldNpcFree(srv, slot);
         /*
