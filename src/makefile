@@ -10928,12 +10928,10 @@ torirsserver-servcache-torirs:
 # generator with every argument that reproduces the committed files byte for
 # byte; the check runs the same with --check and writes nothing.
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--pure-assets $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pure_assets.txt \
 	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
 	--server-configs configs/torirs
 PACK_REVCONFIG_TORIRS_ARGS = --name $(SERVCACHE_WORLD_NAME) --pure --wire $(OSRS_REV) \
 	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
-	--world-assets $(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_WORLD_NAME)/assets.txt \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_WORLD_NAME)/client_revconfig_$(SERVCACHE_WORLD_NAME).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
@@ -11015,7 +11013,6 @@ torirsserver-servcache-world: $(SSC_BIN)
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
-	@cd $(REPO_ROOT) && python3 tools/test_pack_pure_split.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py

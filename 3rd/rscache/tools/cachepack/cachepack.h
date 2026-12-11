@@ -512,6 +512,14 @@ cp_names_load(
  * Conflicting ids or names are fatal; an identical repeated binding is merely
  * redundant, matching the runtime symbol loader.
  */
+/** A world's own `<type>.names` table: its pinned ids, layered like a lane's
+ *  ledger (conflicts are fatal). */
+int
+cp_names_load_world_table(
+    struct CP_Names* names,
+    const char* type,
+    const char* path);
+
 int
 cp_names_load_ported_allocs(
     struct CP_Names* names,
@@ -717,11 +725,11 @@ struct CP_Ctx
      * server's half and never the client's. The server half is unchanged.
      */
     int client_pure;
-    /** `[sources] client = pure <root>...`: a world's own client records, on
-     *  the pure client. Each is a `[sources] configs` root (as
-     *  `<srcdir>/<root>`); a record one of them states replaces the export's
-     *  record of that name whole, and a record only it states is added. */
-    char client_roots[4][1024];
+    /** The folders of the current type's client tables (cp_revconfig.c, per
+     *  type): the body of a record a table there names is that folder's
+     *  `*.<type>` file. The export's own folder is one of them and is skipped
+     *  as a source of world records (its body is found[0]). */
+    char client_roots[16][1024];
     int client_root_count;
     struct RSCache profile;
     struct Tool_Dat2Cache cache; /* open only for unpack/verify */

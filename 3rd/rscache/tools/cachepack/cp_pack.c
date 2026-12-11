@@ -16,6 +16,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -210,6 +211,21 @@ struct CP_PackStats
     int world_records;
     int world_replaced;
 };
+
+/* The real path of the folder holding `path`. */
+static int
+dir_real(
+    const char* path,
+    char* out)
+{
+    char dir[PATH_MAX];
+    const char* slash = strrchr(path, '/');
+
+    if( !slash )
+        return 0;
+    snprintf(dir, sizeof(dir), "%.*s", (int)(slash - path), path);
+    return realpath(dir, out) != NULL;
+}
 
 /* ---- the server pack ----------------------------------------------------- */
 
@@ -2946,9 +2962,12 @@ pack_type(
             cp_merge_free(&merged);
             return 0;
         }
-        /* `client = pure <root>...`: the world's own client records. A record
-         * one of its roots states replaces the export's whole (enum_3504, the
-         * live world's fps rows); one only it states is added (its own npcs). */
+        /* The type's other client tables (cp_revconfig.c sets their folders):
+         * a record such a table names has its body in a `*.<type>` file of the
+         * same folder. One the export also states is the world's replacement
+         * (the export's table excepts it, or the layout does not load); one
+         * only the world states is added. Only files directly in a table's
+         * folder count, and never the export's own folder. */
         {
             struct CP_ConfigFile world[CP_PACK_MAX_SOURCES];
             const char* world_path[CP_PACK_MAX_SOURCES];
@@ -2957,13 +2976,17 @@ pack_type(
             for( int i = 1; i < found_count && ok; i++ )
             {
                 int under = 0;
+                char dir[PATH_MAX];
+                char export_dir[PATH_MAX];
 
+                if( !dir_real(found[i], dir) || !dir_real(found[0], export_dir) ||
+                    strcmp(dir, export_dir) == 0 )
+                    continue;
                 for( int r = 0; r < ctx->client_root_count && !under; r++ )
                 {
-                    size_t n = strlen(ctx->client_roots[r]);
+                    char root[PATH_MAX];
 
-                    under = strncmp(found[i], ctx->client_roots[r], n) == 0 &&
-                            found[i][n] == '/';
+                    under = realpath(ctx->client_roots[r], root) && strcmp(root, dir) == 0;
                 }
                 if( !under )
                     continue;

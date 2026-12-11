@@ -570,32 +570,47 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
 --server-cache` ships it (`LIVE_LAYOUTS`), and the packaged manifest names
 `revconfig/torirs/client_revconfig_torirs.ini`.
 
-- `configs/torirs/` holds a `.revision` marker, so no layout's walk reads it
-  unless its revconfig names it. `pack/torirs` says
-  `configs = configs configs/torirs server/scripts` and
-  `client = pure configs/torirs`: the client is the cache's export, and a
-  record a world root states replaces the export's record of that name
-  whole (enum_3504) or is added (the 40 halloween and thistle records, on
-  `tables/<type>.world.alloc`, pinned as their ledgers pin them). A world
-  record with no `param` line has no client params; its server params are
-  in its server file. `pack/osrs243` names `configs/torirs` too
-  (`--server-configs`): the shared server scripts use those records, so the
-  osrs243 server has them whole; its client does not.
+- **The client is what the group lines name.** There is no `[sources]
+  client` key (cachepack and torirspack refuse it). A type's client records
+  are exactly the names its line's client tables hold, each one's body in
+  the config file beside its table: `configs/all.<type>.compack` names the
+  export's records (`configs/all.<type>`), `configs/torirs/<type>.names` the
+  world's (`configs/torirs/*.<type>`). pack/torirs's lines are
+  `9 = npc @ ../../configs/all.npc.compack ../../configs/torirs/npc.names` and
+  `8 = enum @ ../../configs/all.enum.compack except("enum_3504")
+  ../../configs/torirs/enum.names`; pack/osrs243's client lines name Jagex
+  tables only. A name in two tables of a line without except() is a build
+  error naming both files.
+- **The world's tables** are `.names` in rule 3's format (pinned
+  `id=name`), beside the files that state the records; the tree's ledgers
+  no longer hold those names. `configs/torirs/` carries a `.revision`
+  marker, so no walk reads it unless a revconfig names it as a root.
 - A record's client section is in `configs/torirs/`, its server section
   where it was (`server/scripts/seasonal/configs/halloween2026_cast.npc`,
-  `server/scripts/edited/thistle_*/configs/`).
-- `pack/torirs/assets.txt` lists the groups the world packs from
-  `<kind>/torirs/<name>` (`file("torirs/<name>")`): the login screen
-  (binary 0/2/3, song 0, 8 sprites), scripts 907, 3645, 3646 and 6716.
-  `PROVENANCE.md` beside it says where the login screen came from.
-- `[sources] statements = ../osrs243`: a world over a revision's cache reads
-  that revision's statements (sprite encodings, long script vars).
-- A clientscript whose cache-made header is the unpack's `[proc,script<id>]`
-  (the name is in its bytes) is called by its pack line's name.
+  `server/scripts/edited/thistle_*/configs/`), stating server keys only. A
+  world record with no `param` line has no client params.
+- **Assets are the pack lines.** A line of pack/torirs is pack/osrs243's,
+  or carries `file("torirs/<name>")` because `<kind>/torirs/<name>` exists
+  (the login screen, scripts 907, 3645, 3646, 6716). The generator writes
+  the lines from the world folders and refuses a world file no group is
+  named for; `PROVENANCE.md` says where the login screen came from.
+- `[sources] statements = ../osrs243`: a world over a revision's cache
+  reads that revision's statements (sprite encodings, long script vars);
+  `tools/pack_revision_statements.py` writes them and the gameval groups.
+- A clientscript whose cache-made header is the unpack's
+  `[proc,script<id>]` (the name is in its bytes) is called by its pack
+  line's name.
 - `revconfig/torirs/client_revconfig_torirs.ini` is osrs243's but for its
   header and `[pack] revconfig = pack_revconfig_torirs.ini`;
   `tools/check_client_revconfig_twins.py` (in `check-client-revconfig`)
   fails when they differ anywhere else.
+- **Deleted:** `[sources] client`, `[sources] edits`, the treeedits merge
+  rank, `[pure]`, `lane_candidates.txt`, `pure_assets.txt`,
+  `tools/pack_pure_split.py`, `pack/osrs243_tree`, the torirslive lane.
+- **Interim, until the explicit script lists land:** pack/osrs243 still
+  names `configs/torirs` as a server root (`--server-configs`), because the
+  shared server scripts use those records; its server line excepts the
+  names the world replaces, so the cache's table keeps them.
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,

@@ -1025,8 +1025,10 @@ SSC_SymbolsLoadPackDir(
          * silently dropped every config type; dropping `.alloc` would load a
          * server dbtable's columns typed and lose the table's own name.
          */
+        /* `.names`: the one name-table format (`configs/torirs/npc.names`, a
+         * world's own records: pinned `id=name`), read like a ledger. */
         if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") &&
-            !has_suffix(entry->d_name, ".alloc") )
+            !has_suffix(entry->d_name, ".alloc") && !has_suffix(entry->d_name, ".names") )
             continue;
         kind = kind_for_pack(entry->d_name);
         /*
