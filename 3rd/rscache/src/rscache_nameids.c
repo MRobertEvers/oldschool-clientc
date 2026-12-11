@@ -222,10 +222,58 @@ nameids_hash(const char* s)
     return h;
 }
 
-int
-RSCache_NameIdsLoad(
+/* A type whose every record ships in the client that packs it: a world
+ * must state the id it ships (`id=name`), never leave it to the band. */
+static int
+nameids_client_type(const char* ns)
+{
+    return strcmp(ns, "loc") == 0 || strcmp(ns, "npc") == 0 || strcmp(ns, "obj") == 0;
+}
+
+/* A world table's own rules, on its lines `[from, to)`: each name and id
+ * once, and no unpinned line of a client type. */
+static int
+nameids_check_world(
+    const char* path,
+    const char* ns,
+    const struct nameids_line* lines,
+    int from,
+    int to,
+    char* err,
+    int err_size)
+{
+    for( int i = from; i < to; i++ )
+    {
+        if( lines[i].id < 0 && nameids_client_type(ns) )
+        {
+            if( err )
+                snprintf(err, (size_t)err_size,
+                         "%s:%d: `%s` is not pinned: every %s record ships in the world's "
+                         "client, so its table states the id (`id=name`)",
+                         path, lines[i].line, lines[i].name, ns);
+            return 0;
+        }
+        for( int j = from; j < i; j++ )
+        {
+            if( strcmp(lines[j].name, lines[i].name) == 0 ||
+                (lines[i].id >= 0 && lines[j].id == lines[i].id) )
+            {
+                if( err )
+                    snprintf(err, (size_t)err_size,
+                             "%s:%d: `%s` binds a name or id line %d already bound", path,
+                             lines[i].line, lines[i].name, lines[j].line);
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static int
+nameids_load(
     const char* content_root,
     const char* ns,
+    const char* world_table,
     struct RSCache_NameIds* out,
     char* err,
     int err_size)
@@ -266,6 +314,28 @@ RSCache_NameIdsLoad(
     {
         snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_root, out->lanes[l], ns);
         ok = nameids_read_table(path, l, &lines, &line_count, &line_capacity, err, err_size);
+    }
+    /* A world's own table last: its unpinned names number after the tree's,
+     * so the tree's ids are the same with or without it. A world names its
+     * tables, so a missing one is a broken layout. */
+    if( ok && world_table )
+    {
+        FILE* probe = fopen(world_table, "rb");
+        int from = line_count;
+
+        if( !probe )
+        {
+            if( err )
+                snprintf(err, (size_t)err_size, "%s: the name table does not exist", world_table);
+            ok = 0;
+        }
+        else
+        {
+            fclose(probe);
+            ok = nameids_read_table(world_table, RSCACHE_NAMEIDS_WORLD, &lines, &line_count,
+                                    &line_capacity, err, err_size) &&
+                 nameids_check_world(world_table, ns, lines, from, line_count, err, err_size);
+        }
     }
     for( int i = 0; ok && i < line_count; i++ )
     {
@@ -375,89 +445,27 @@ RSCache_NameIdsLoad(
 }
 
 int
-RSCache_NameTableLoad(
-    const char* path,
+RSCache_NameIdsLoad(
+    const char* content_root,
     const char* ns,
     struct RSCache_NameIds* out,
     char* err,
     int err_size)
 {
-    struct nameids_line* lines = NULL;
-    int line_count = 0;
-    int line_capacity = 0;
-    int ok = 1;
-    FILE* probe;
+    return nameids_load(content_root, ns, NULL, out, err, err_size);
+}
 
-    assert(path);
-    assert(ns);
-    assert(out);
-    memset(out, 0, sizeof(*out));
-    snprintf(out->ns, sizeof(out->ns), "%s", ns);
-    out->high_water = -1;
-
-    /* A world names its tables (a revconfig's group lines): a missing one is
-     * a broken layout, not an empty namespace. */
-    probe = fopen(path, "rb");
-    if( !probe )
-    {
-        if( err )
-            snprintf(err, (size_t)err_size, "%s: the name table does not exist", path);
-        return 0;
-    }
-    fclose(probe);
-
-    if( !nameids_read_table(path, -1, &lines, &line_count, &line_capacity, err, err_size) )
-        ok = 0;
-    for( int i = 0; ok && i < line_count; i++ )
-    {
-        if( lines[i].id < 0 )
-        {
-            if( err )
-                snprintf(err, (size_t)err_size,
-                         "%s:%d: `%s` is not pinned: a world's own table states the ids its "
-                         "client holds (`id=name`), and a server-only name of ours is the "
-                         "tree's (pack/%s.names)",
-                         path, lines[i].line, lines[i].name, ns);
-            ok = 0;
-            break;
-        }
-        for( int j = 0; j < i; j++ )
-        {
-            if( strcmp(lines[j].name, lines[i].name) == 0 || lines[j].id == lines[i].id )
-            {
-                if( err )
-                    snprintf(err, (size_t)err_size,
-                             "%s:%d: `%lld=%s` binds a name or id line %d already bound", path,
-                             lines[i].line, (long long)lines[i].id, lines[i].name, lines[j].line);
-                ok = 0;
-                break;
-            }
-        }
-    }
-    if( ok && line_count > 0 )
-    {
-        out->rows = calloc((size_t)line_count, sizeof(*out->rows));
-        assert(out->rows);
-        for( int i = 0; i < line_count; i++ )
-        {
-            out->rows[i].name = lines[i].name;
-            lines[i].name = NULL;
-            out->rows[i].id = (uint32_t)lines[i].id;
-            out->rows[i].pinned = 1;
-            out->rows[i].lane = -1;
-            out->rows[i].line = lines[i].line;
-            if( lines[i].id > out->high_water )
-                out->high_water = lines[i].id;
-        }
-        out->count = line_count;
-    }
-    out->server_base = RSCache_ServerOnlyIdBase(out->high_water);
-    for( int i = 0; i < line_count; i++ )
-        free(lines[i].name);
-    free(lines);
-    if( !ok )
-        RSCache_NameIdsFree(out);
-    return ok;
+int
+RSCache_NameIdsLoadWorld(
+    const char* content_root,
+    const char* ns,
+    const char* world_table,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size)
+{
+    assert(world_table);
+    return nameids_load(content_root, ns, world_table, out, err, err_size);
 }
 
 void

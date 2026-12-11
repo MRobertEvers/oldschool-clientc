@@ -420,6 +420,39 @@ class Tree(unittest.TestCase):
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
 
+    def test_world_server_names(self):
+        """A world's own server-only name (an unpinned line of its table) is
+        the server's alone: a generated server table states it with the
+        band's next id after every tree name, and the client line does not
+        list it. A client type's table must pin every line."""
+        put(self.root, "configs/torirs/.revision", "torirs\n")
+        put(self.root, "configs/torirs/npc.names", "5=ours\n")
+        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
+        put(self.root, "configs/torirs/varp.names", "// the world's varps\nvarp_torirs_quest\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                      world_roots=["configs/torirs"])
+        out = os.path.join(self.root, "pack/torirs")
+        client = [l for l in body(read(out, "2_configs.pack")) if l.startswith("16 = varp")]
+        self.assertEqual(len(client), 1)
+        self.assertNotIn("torirs", client[0])
+        server = [l for l in body(read(out, "2_configs.server.pack")) if l.startswith("16 = varp")]
+        self.assertIn("tables/torirs.varp.server.names", server[0])
+        self.assertNotIn("configs/torirs/varp.names", server[0])
+        # bankpin is the tree's first server-only varp; the world's comes after.
+        self.assertEqual(body(read(out, "tables/torirs.varp.server.names")),
+                         ["%d=varp_torirs_quest" % (0x01000000 + 1)])
+        self.assertEqual(body(read(out, "tables/varp.server.names")), ["%d=bankpin" % 0x01000000])
+        # The world's pins-only npc table is still the client's table as it is.
+        self.assertIn("../../configs/torirs/npc.names", [l for l in body(read(out, "2_configs.pack"))
+                                                         if l.startswith("9 = npc")][0])
+        put(self.root, "configs/torirs/npc.names", "5=ours\nserver_npc\n")
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                          world_roots=["configs/torirs"], force=True)
+        self.assertIn("npc record ships", str(e.exception))
+
     def test_pure_is_the_labelled_default(self):
         self.assertTrue(init.is_labelled("osrs243"))
         self.assertFalse(init.is_labelled("osrs243_summoning"))

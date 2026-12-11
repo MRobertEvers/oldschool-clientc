@@ -278,8 +278,14 @@ def base_inventory(base, content):
 
 
 def name_tables(content, roots):
-    """{type: [(path, set(names))]} of the `<type>.names` tables in each root:
-    a world's own name tables, beside the files that state its records."""
+    """{type: [(path, rows)]} of the `<type>.names` tables in each root: a
+    world's own name tables, beside the files that state its records. `rows`
+    is [(id, name, pinned)], read with the tree's tables by the one reader
+    (tools/name_ids.py, rscache_nameids.h's RSCache_NameIdsLoadWorld): a pin
+    is a record the world's client ships; an unpinned name is the world's own
+    server-only record, its id from the band after every tree name."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     out = {}
     for root in roots:
         top = os.path.join(content, root)
@@ -288,21 +294,23 @@ def name_tables(content, roots):
                 continue
             ty = f[:-len(".names")]
             path = os.path.join(top, f)
-            # The one table reader (tools/name_ids.py, rscache_nameids.h's
-            # RSCache_NameTableLoad): a world's table states pins only.
-            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            import name_ids  # noqa: E402
             try:
-                rows = name_ids.name_table(path)
+                rows = [(i, nm, pinned) for nm, i, pinned, lane
+                        in name_ids.name_ids(content, ty, repeats=True, world=path)
+                        if lane == name_ids.WORLD]
             except ValueError as e:
                 raise Gap(str(e))
-            names = set()
-            for _ident, name, n in rows:
+            for _i, name, _p in rows:
                 if not name_ok(name):
-                    raise Gap("%s:%d: %r is not a name" % (path, n, name))
-                names.add(name)
-            out.setdefault(ty, []).append((path, names))
+                    raise Gap("%s: %r is not a name" % (path, name))
+            out.setdefault(ty, []).append((path, rows))
     return out
+
+
+def table_names(rows, pinned=None):
+    """The names of a name_tables() entry's rows: all, or only the pinned
+    (`pinned` True) or only the server-only (`pinned` False)."""
+    return {nm for _i, nm, p in rows if pinned is None or p == pinned}
 
 
 # The revision's list of client keys its server sections still state.
@@ -462,10 +470,15 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     world_tables = name_tables(content, world_roots)
     server_world_tables = name_tables(content, server_roots)
     for ty, blocks in sorted(world.items()):
-        named = set().union(*[n for _, n in world_tables.get(ty, [])]) if ty in world_tables else set()
-        if blocks - named:
+        # The world's client records: its pins. A server-only name of the
+        # world's may be stated under its server folder instead.
+        named = set().union(*[table_names(r, True) for _, r in world_tables.get(ty, [])]) \
+            if ty in world_tables else set()
+        listed = set().union(*[table_names(r) for _, r in world_tables.get(ty, [])]) \
+            if ty in world_tables else set()
+        if blocks - listed:
             raise Gap("--world-client: %s record(s) no %s.names of the world names: %s"
-                      % (ty, ty, " ".join(sorted(blocks - named)[:8])))
+                      % (ty, ty, " ".join(sorted(blocks - listed)[:8])))
         if named - blocks:
             raise Gap("--world-client: %s.names names record(s) no file of the world states: %s"
                       % (ty, " ".join(sorted(named - blocks)[:8])))
@@ -523,6 +536,9 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                     client_tables, server_tables = pure_tables(
                         content, out_dir, name, client_tables, server_tables,
                         inventory.get(2, {}).get(gid, set()), files, candidates)
+                if name in world_tables and not client_tables:
+                    raise Gap("%s: the world names %s records, and the revision has no %s "
+                              "group to place them in" % (world_tables[name][0][0], name, name))
                 if name in world_tables and client_tables:
                     # The world's own tables follow the revision's, and the
                     # revision's line gives up (except) each record the world
@@ -536,13 +552,36 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                              if l.strip() and not l.lstrip().startswith(";")), 1)]
                     base_names = {nm.split("//")[0].strip() for _, nm, _ in rows}
                     mine = set()
-                    for path, names_ in world_tables[name]:
-                        mine |= names_
+                    world_client = []
+                    for path, rows_ in world_tables[name]:
+                        mine |= table_names(rows_, True)
+                        if not table_names(rows_, False):
+                            # Pins only: the world's table is the client's table.
+                            world_client.append(rel(path, out_dir))
+                            continue
+                        # A table with the world's server-only names: its pins
+                        # and its server-only names, each stated with its id
+                        # (the band's, after every tree name).
+                        tag = os.path.basename(os.path.dirname(path))
+                        pins = [(i, nm) for i, nm, p in rows_ if p]
+                        theirs = [(i, nm) for i, nm, p in rows_ if not p]
+                        if pins:
+                            t = "tables/%s.%s.client.names" % (tag, name)
+                            files[t] = ("; The pins of %s: the world's client records.\n"
+                                        % rel(path, content)
+                                        + "".join("%d=%s\n" % (i, nm) for i, nm in pins))
+                            world_client.append(t)
+                        t = "tables/%s.%s.server.names" % (tag, name)
+                        files[t] = ("; The world's own server-only names in %s, with the ids "
+                                    "the build gives them (tools/name_ids.py).\n"
+                                    % rel(path, content)
+                                    + "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
+                        server_tables = server_tables + [t]
                     client_tables = ([first + "".join(' except("%s")' % n
                                                       for n in sorted(mine & base_names))]
-                                     + client_tables[1:]
-                                     + [rel(p, out_dir) for p, _ in world_tables[name]])
-                for path, names_ in server_world_tables.get(name, []):
+                                     + client_tables[1:] + world_client)
+                for path, rows_ in server_world_tables.get(name, []):
+                    names_ = table_names(rows_)
                     # The revision keeps its own record of a name the world
                     # replaces: the world's table gives it up here.
                     first = (client_tables or server_tables)[0].split()[0]

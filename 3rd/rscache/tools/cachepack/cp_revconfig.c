@@ -17,6 +17,7 @@
 #include "rscache_serverpack.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,6 +41,14 @@ static struct
     uint32_t wide;
     struct RSCache plain;
 } g_rv;
+
+static int
+rv_cmp_str(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(char* const*)a, *(char* const*)b);
+}
 
 static int
 rv_fail(
@@ -406,29 +415,65 @@ cp_rev_open(
     if( !(names_at && strcmp(names_at->value, "revision") == 0) &&
         !cp_names_load_ported_allocs(&ctx->names, ctx->srcdir, ctx->lanes, ctx->lane_count) )
         return rv_fail(err, ctx->srcdir, 0, "the lane ledgers did not load (see above)");
-    /* A world's own name tables (a `.names` table in a folder marked
-     * `.revision`, configs/torirs/): their pinned ids, for the records the
-     * world's own files state. */
-    for( int t = 0; t < config->type_count; t++ )
+    /* A world's own name tables: the `<type>.names` in a configs root marked
+     * `.revision` (configs/torirs/), beside the records the world states.
+     * Its pins are the records its client ships; its unpinned names are its
+     * own server-only records, numbered after the tree's. Read from the
+     * root, not from a group line: a server-only name reaches the layout
+     * only as a generated table that states its id. */
+    for( int r = 0; r < g_rv.root_count; r++ )
     {
-        const struct RSCache_PackRevType* type = config->types[t];
+        char dir[1100];
+        char marker[1200];
+        struct stat st;
+        DIR* handle;
+        struct dirent* entry;
+        char* tables[CP_TYPE_COUNT];
+        int table_count = 0;
 
-        for( int i = 0; i < type->table_count; i++ )
+        snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
+        snprintf(marker, sizeof(marker), "%s/.revision", dir);
+        if( stat(marker, &st) != 0 )
+            continue;
+        handle = opendir(dir);
+        if( !handle )
+            return rv_fail(err, configs->revconfig, configs->line, "%s: the world's folder does not open",
+                           dir);
+        while( (entry = readdir(handle)) != NULL )
         {
-            const char* path = type->tables[i].path;
-            const char* slash = strrchr(path, '/');
-            size_t length = strlen(path);
-            char marker[1100];
-            struct stat st;
+            size_t length = strlen(entry->d_name);
 
-            if( !slash || length < 6 || strcmp(path + length - 6, ".names") != 0 )
+            if( length < 7 || strcmp(entry->d_name + length - 6, ".names") != 0 )
                 continue;
-            snprintf(marker, sizeof(marker), "%.*s/.revision", (int)(slash - path), path);
-            if( stat(marker, &st) != 0 )
-                continue;
-            if( !cp_names_load_world_table(&ctx->names, type->name, path) )
-                return rv_fail(err, type->tables[i].pack, type->tables[i].pack_line,
+            if( table_count == CP_TYPE_COUNT )
+            {
+                closedir(handle);
+                return rv_fail(err, configs->revconfig, configs->line,
+                               "%s: more name tables than config types", dir);
+            }
+            tables[table_count] = strdup(entry->d_name);
+            assert(tables[table_count]);
+            table_count++;
+        }
+        closedir(handle);
+        qsort(tables, (size_t)table_count, sizeof(tables[0]), rv_cmp_str);
+        for( int t = 0; t < table_count; t++ )
+        {
+            char path[1400];
+            char type[64];
+            int ok;
+
+            snprintf(path, sizeof(path), "%s/%s", dir, tables[t]);
+            snprintf(type, sizeof(type), "%.*s", (int)(strlen(tables[t]) - 6), tables[t]);
+            ok = cp_names_load_world_table(&ctx->names, ctx->srcdir, type, path);
+            free(tables[t]);
+            if( !ok )
+            {
+                for( int k = t + 1; k < table_count; k++ )
+                    free(tables[k]);
+                return rv_fail(err, configs->revconfig, configs->line,
                                "%s: the world's name table does not load (see above)", path);
+            }
         }
     }
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )

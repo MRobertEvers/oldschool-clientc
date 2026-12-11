@@ -195,6 +195,7 @@ lane_compack_layer(
 int
 cp_names_load_world_table(
     struct CP_Names* names,
+    const char* srcdir,
     const char* type,
     const char* path)
 {
@@ -213,15 +214,18 @@ cp_names_load_world_table(
         char err[1600];
         int ok;
 
-        /* The one table reader (rscache_nameids.h): a world's table states
-         * pins only, and they route to its client like the root's pins. */
-        if( !RSCache_NameTableLoad(path, type, &ids, err, (int)sizeof(err)) )
+        /* The one reader (rscache_nameids.h), the tree's tables first so the
+         * world's server-only names number after them: a pin routes to the
+         * world's client like the root's pins, an unpinned name is the
+         * world's own server-only record. */
+        assert(srcdir);
+        if( !RSCache_NameIdsLoadWorld(srcdir, type, path, &ids, err, (int)sizeof(err)) )
         {
             fprintf(stderr, "cachepack: %s\n", err);
             return 0;
         }
-        ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids, -1, type,
-                             path);
+        ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids,
+                             RSCACHE_NAMEIDS_WORLD, type, path);
         RSCache_NameIdsFree(&ids);
         return ok;
     }

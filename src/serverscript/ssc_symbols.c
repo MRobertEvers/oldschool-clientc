@@ -1008,9 +1008,19 @@ load_names_table(
     if( ssc_revision_dir(dir) )
     {
         char path[1600];
+        const char* configs = strstr(dir, "/configs/");
 
+        /* `<root>/configs/<world>`: read after the tree's tables, so the
+         * world's own server-only names number after the tree's. */
         snprintf(path, sizeof(path), "%s/%s", dir, file);
-        if( !RSCache_NameTableLoad(path, ns, &ids, err, (int)sizeof(err)) )
+        if( !configs || strchr(configs + strlen("/configs/"), '/') )
+        {
+            fprintf(stderr, "sscompile: %s: a world's name table is configs/<world>/<ns>.names\n",
+                    path);
+            return -1;
+        }
+        snprintf(root, sizeof(root), "%.*s", (int)(configs - dir), dir);
+        if( !RSCache_NameIdsLoadWorld(root, ns, path, &ids, err, (int)sizeof(err)) )
         {
             fprintf(stderr, "sscompile: %s\n", err);
             return -1;
@@ -1019,6 +1029,8 @@ load_names_table(
             symbols->observe_input(symbols->observe_context, path, 0);
         for( int r = 0; r < ids.count; r++ )
         {
+            if( ids.rows[r].lane != RSCACHE_NAMEIDS_WORLD )
+                continue;
             if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
                 loaded++;
         }

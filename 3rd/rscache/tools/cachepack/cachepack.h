@@ -520,12 +520,15 @@ cp_names_load(
  * redundant, matching the runtime symbol loader.
  */
 /** A world's own `<type>.names` table (a `.names` in a `.revision` folder,
- *  configs/torirs/): read by RSCache_NameTableLoad, the one table reader. Its
- *  pins, which only it may state, layer into `alloc` and route to the
- *  world's client (`client_ours`); a conflict with an earlier table is fatal. */
+ *  configs/torirs/), read with the tree's (RSCache_NameIdsLoadWorld, the one
+ *  reader under `srcdir`). Its pins layer into `alloc` and route to the
+ *  world's client (`client_ours`); its unpinned names are the world's own
+ *  server-only records, in `alloc` alone. A conflict with an earlier table is
+ *  fatal. */
 int
 cp_names_load_world_table(
     struct CP_Names* names,
+    const char* srcdir,
     const char* type,
     const char* path);
 

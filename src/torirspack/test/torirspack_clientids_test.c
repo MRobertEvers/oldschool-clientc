@@ -31,14 +31,14 @@ static int g_failed;
     } while( 0 )
 
 static const char*
-write_table(
-    const char* file,
+write_file(
+    const char* rel,
     const char* text)
 {
     static char path[512];
     FILE* f;
 
-    snprintf(path, sizeof(path), "%s/%s", g_dir, file);
+    snprintf(path, sizeof(path), "%s/%s", g_dir, rel);
     f = fopen(path, "wb");
     if( !f )
         return path;
@@ -47,48 +47,77 @@ write_table(
     return path;
 }
 
-/* A world's own table (configs/torirs/<ns>.names): pinned lines only, each
- * name and id once, read by the one line rule (RSCache_NameTableLoad). */
+/* A world's own table (configs/torirs/<ns>.names), read last with the
+ * tree's by the one reader (RSCache_NameIdsLoadWorld): its pins are the
+ * records its client ships, its unpinned names its own server-only records,
+ * numbered after the tree's so the tree's ids never depend on it. */
 static void
 test_world_table(void)
 {
+    struct RSCache_NameIds tree;
     struct RSCache_NameIds ids;
+    char path[512];
     char err[1024];
+    const struct RSCache_NameId* row;
 
     snprintf(g_dir, sizeof(g_dir), "/tmp/torirspack_nametable_%d", (int)getpid());
     mkdir(g_dir, 0755);
+    snprintf(path, sizeof(path), "%s/pack", g_dir);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs", g_dir);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs/torirs", g_dir);
+    mkdir(path, 0755);
+    write_file("configs/torirs/.revision", "torirs\n");
+    write_file("pack/varp.names", "varp_torirs_a\nvarp_torirs_b\n");
+    write_file("pack/npc.names", "server_npc\n");
 
-    CHECK(RSCache_NameTableLoad(write_table("npc.names",
-                                            "// the world's npcs\n27407=thistle_greyfang\n"
-                                            "27408=thistle_shepherd // a note\n\n"),
-                                "npc", &ids, err, (int)sizeof(err)));
-    CHECK(ids.count == 2);
-    CHECK(ids.count == 2 && ids.rows[0].id == 27407 && strcmp(ids.rows[0].name, "thistle_greyfang") == 0);
-    CHECK(ids.count == 2 && ids.rows[1].pinned && ids.rows[1].lane == -1 && ids.rows[1].line == 3);
-    CHECK(ids.high_water == 27408);
-    CHECK(RSCache_NameIdsFind(&ids, "thistle_shepherd") != NULL);
+    CHECK(RSCache_NameIdsLoad(g_dir, "varp", &tree, err, (int)sizeof(err)));
+    CHECK(tree.count == 2 && tree.rows[1].id == RSCACHE_SERVER_ONLY_BAND + 1);
+
+    CHECK(RSCache_NameIdsLoadWorld(g_dir, "varp",
+                                   write_file("configs/torirs/varp.names",
+                                              "// the world's varps\n4000=varp_world_client\n"
+                                              "varp_torirs_world_quest // server-only\n"),
+                                   &ids, err, (int)sizeof(err)));
+    CHECK(ids.count == 4);
+    row = RSCache_NameIdsFind(&ids, "varp_torirs_world_quest");
+    CHECK(row && row->lane == RSCACHE_NAMEIDS_WORLD && !row->pinned &&
+          row->id == RSCACHE_SERVER_ONLY_BAND + 2);
+    row = RSCache_NameIdsFind(&ids, "varp_world_client");
+    CHECK(row && row->lane == RSCACHE_NAMEIDS_WORLD && row->pinned && row->id == 4000 && row->line == 2);
+    row = RSCache_NameIdsFind(&ids, "varp_torirs_b");
+    CHECK(row && row->lane == -1 && row->id == tree.rows[1].id);
+    RSCache_NameIdsFree(&ids);
+    RSCache_NameIdsFree(&tree);
+
+    CHECK(RSCache_NameIdsLoadWorld(g_dir, "npc",
+                                   write_file("configs/torirs/npc.names",
+                                              "27407=thistle_greyfang\n27408=thistle_shepherd\n"),
+                                   &ids, err, (int)sizeof(err)));
+    row = RSCache_NameIdsFind(&ids, "thistle_shepherd");
+    CHECK(row && row->pinned && row->id == 27408);
     RSCache_NameIdsFree(&ids);
 
     err[0] = '\0';
-    CHECK(!RSCache_NameTableLoad(write_table("loc.names", "100=a\nb\n"), "loc", &ids, err,
-                                 (int)sizeof(err)));
-    CHECK(strstr(err, "loc.names:2") && strstr(err, "not pinned"));
+    CHECK(!RSCache_NameIdsLoadWorld(g_dir, "loc", write_file("configs/torirs/loc.names", "100=a\nb\n"),
+                                    &ids, err, (int)sizeof(err)));
+    CHECK(strstr(err, "loc.names:2") && strstr(err, "loc record ships"));
     CHECK(ids.count == 0 && ids.rows == NULL);
 
     err[0] = '\0';
-    CHECK(!RSCache_NameTableLoad(write_table("obj.names", "100=a\n100=b\n"), "obj", &ids, err,
-                                 (int)sizeof(err)));
+    CHECK(!RSCache_NameIdsLoadWorld(g_dir, "obj", write_file("configs/torirs/obj.names", "100=a\n100=b\n"),
+                                    &ids, err, (int)sizeof(err)));
     CHECK(strstr(err, "obj.names:2") != NULL);
 
     err[0] = '\0';
-    CHECK(!RSCache_NameTableLoad(write_table("enum.names", "x=y\n"), "enum", &ids, err,
-                                 (int)sizeof(err)));
+    CHECK(!RSCache_NameIdsLoadWorld(g_dir, "enum", write_file("configs/torirs/enum.names", "x=y\n"),
+                                    &ids, err, (int)sizeof(err)));
     CHECK(strstr(err, "enum.names:1") != NULL);
 
     err[0] = '\0';
-    snprintf(g_dir, sizeof(g_dir), "/nonexistent_dir_for_test");
-    CHECK(!RSCache_NameTableLoad("/nonexistent_dir_for_test/npc.names", "npc", &ids, err,
-                                 (int)sizeof(err)));
+    CHECK(!RSCache_NameIdsLoadWorld(g_dir, "inv", "/nonexistent_dir_for_test/inv.names", &ids, err,
+                                    (int)sizeof(err)));
     CHECK(strstr(err, "does not exist") != NULL);
 }
 

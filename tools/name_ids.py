@@ -44,25 +44,32 @@ def _lines(path):
                 yield None, s, number
 
 
-def name_table(path):
-    """[(id, name, line)] of one world's own table (a `.names` in a folder a
-    `.revision` file marks, configs/torirs/<ns>.names), read by the same line
-    rule: pins only, each name and id once (rscache_nameids.h's
-    RSCache_NameTableLoad). Raises ValueError naming the file and line on a
-    missing table, a malformed or unpinned line, or a repeat."""
+# rscache_nameids.h's RSCACHE_NAMEIDS_WORLD: the `lane` of a world table's rows.
+WORLD = "<world>"
+
+# Types every record of which ships in the client that packs it: a world
+# states their ids (rscache_nameids.c, nameids_client_type).
+CLIENT_TYPES = ("loc", "npc", "obj")
+
+
+def _world_lines(path, ns):
+    """A world table's lines, by its own rules: it exists, each name and id
+    once, and no unpinned line of a client type."""
     if not os.path.isfile(path):
         raise ValueError(f"{path}: the name table does not exist")
-    rows, names, ids = [], {}, {}
+    names, ids, out = {}, {}, []
     for ident, name, number in _lines(path):
-        if ident is None:
-            raise ValueError(f"{path}:{number}: `{name}` is not pinned: a world's own table states "
-                             f"the ids its client holds (`id=name`)")
-        if name in names or ident in ids:
-            raise ValueError(f"{path}:{number}: `{ident}={name}` binds a name or id line "
+        if ident is None and ns in CLIENT_TYPES:
+            raise ValueError(f"{path}:{number}: `{name}` is not pinned: every {ns} record ships "
+                             f"in the world's client, so its table states the id (`id=name`)")
+        if name in names or (ident is not None and ident in ids):
+            raise ValueError(f"{path}:{number}: `{name}` binds a name or id line "
                              f"{names.get(name, ids.get(ident))} already bound")
-        names[name] = ids[ident] = number
-        rows.append((ident, name, number))
-    return rows
+        names[name] = number
+        if ident is not None:
+            ids[ident] = number
+        out.append((ident, name, number))
+    return out
 
 
 def lanes(content):
@@ -86,17 +93,26 @@ def high_water(content, ns):
     return high
 
 
-def name_ids(content, ns, repeats=False):
+def name_ids(content, ns, repeats=False, world=None):
     """[(name, id, pinned, lane)] for namespace `ns`, lane None for the root:
     one row per name, its first table's lane and pinned-ness (rscache_nameids.c
     lists every line; with `repeats` so does this, each line's own pinned-ness).
     A name pinned in any table has that id everywhere; other names take
-    server_only_base(high water) + n in order of first appearance."""
+    server_only_base(high water) + n in order of first appearance. `world`, a
+    world's own table (configs/<world>/<ns>.names), is read last, its rows'
+    lane WORLD (RSCache_NameIdsLoadWorld): its server-only names number after
+    every tree name."""
     base = server_only_base(high_water(content, ns))
     tables = [(None, os.path.join(content, "pack", f"{ns}.names"))]
     tables += [(l, os.path.join(content, "ported", l, "pack", f"{ns}.names")) for l in lanes(content)]
     lines = [(lane, ident, name, number, path) for lane, path in tables
              for ident, name, number in _lines(path)]
+    if world is not None:
+        lines += [(WORLD, ident, name, number, world) for ident, name, number in _world_lines(world, ns)]
+        # A world's pins count toward the high-water mark too (rscache_nameids.c).
+        pins = [ident for lane, ident, _n, _l, _p in lines if lane == WORLD and ident is not None]
+        if pins:
+            base = server_only_base(max(high_water(content, ns), max(pins)))
     pins, order = {}, []
     for lane, ident, name, number, path in lines:
         if name not in pins:

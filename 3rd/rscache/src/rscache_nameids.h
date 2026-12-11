@@ -27,6 +27,8 @@
  *   - every other name takes RSCache_ServerOnlyIdBase(high-water) + n, n
  *     counting such names in order of first appearance: table order (the
  *     root's table, then each lane's in name order), then line order;
+ *   - a world's own table (RSCache_NameIdsLoadWorld) is read last, so its
+ *     unpinned names number after every name of the tree's;
  *   - every line is a row, with its own table's pinned-ness (which is what
  *     routes a record to that table's client) and its name's id; a name's
  *     later lines are `repeat`s.
@@ -59,7 +61,8 @@ struct RSCache_NameId
      *  tree packs holds the record. 0: `name` alone (the id may still be a
      *  pin from another table). */
     uint8_t pinned;
-    /** -1: the content root's table; else an index into `lanes`. */
+    /** -1: the content root's table; RSCACHE_NAMEIDS_WORLD: a world's own
+     *  table (RSCache_NameIdsLoadWorld); else an index into `lanes`. */
     int lane;
     /** 1-based line in its table, for diagnostics. */
     int line;
@@ -94,15 +97,22 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size);
 
-/** One table at `path`, read by the same line rule: a world's own table (a
- *  `.names` in a folder a `.revision` file marks, configs/torirs/<ns>.names),
- *  which states only pinned lines, each name and id once. 0 on a missing
- *  table, a malformed or unpinned line, or a repeat, with `err` naming the
- *  file and line; 1 otherwise. Rows are `pinned`, `lane` -1. */
+/** `lane` of a world table's rows (RSCache_NameIdsLoadWorld). */
+#define RSCACHE_NAMEIDS_WORLD (-3)
+
+/** RSCache_NameIdsLoad, then one world's own table (`world_table`, a
+ *  `.names` in a folder a `.revision` file marks: configs/torirs/<ns>.names)
+ *  read last by the same line rule, its rows' `lane` RSCACHE_NAMEIDS_WORLD.
+ *  A pinned line is a record the world's client ships; an unpinned one is the
+ *  world's own server-only name, numbered after every tree name so the
+ *  tree's ids do not depend on the world. Refused (0, `err` naming the file
+ *  and line): a missing table, a name or id bound twice in it, and an
+ *  unpinned loc, npc or obj (every such record ships in the client). */
 int
-RSCache_NameTableLoad(
-    const char* path,
+RSCache_NameIdsLoadWorld(
+    const char* content_root,
     const char* ns,
+    const char* world_table,
     struct RSCache_NameIds* out,
     char* err,
     int err_size);
