@@ -243,6 +243,23 @@ RSCache_Dat2ComponentEncodeIf3Bound(const struct RSCache_Dat2Component* self)
                         self->statTriggersLen) *
                  4u +
              3u;
+
+    /* --- RS2-only fields (component_rs2_v1); zero for any other record. The
+     * fixed bytes RS2 adds (two hook and two trigger counts, the target
+     * triplet, the nibble pair) sit inside the 256 above. --- */
+    if( self->pauseText )
+        bound += (uint32_t)strlen(self->pauseText) + 1;
+    if( self->opBase )
+        bound += (uint32_t)strlen(self->opBase) + 1;
+    if( self->onVarcTransmitLen > 0 )
+        bound += component_arguments_bound(self->onVarcTransmit, self->onVarcTransmitLen);
+    if( self->onVarcstrTransmitLen > 0 )
+        bound += component_arguments_bound(self->onVarcstrTransmit, self->onVarcstrTransmitLen);
+    bound += (uint32_t)(self->varcTriggersLen + self->varcstrTriggersLen) * 4u;
+    if( self->if3KeySlotMask )
+        bound += 10u * 4u + 1u;
+    if( self->opCursors && self->opCursorsLen > 0 )
+        bound += 6u;
     return bound;
 }
 
@@ -256,8 +273,7 @@ RSCache_Dat2ComponentEncodeIf3(
     assert(self);
     assert(out);
     assert(rev.form);
-    if( !rev.form->encode )
-        return 0; /* the RS2 layout is decoded (component_rs2_v1) and not inverted */
+    assert(rev.form->encode);
     if( out_capacity < RSCache_Dat2ComponentEncodeIf3Bound(self) )
         return 0;
     return rev.form->encode(self, out, out_capacity);

@@ -838,8 +838,6 @@ ToriRS_NpctypeEntityFacts(
     struct ToriRS_Npctype const* shell,
     struct ToriRS_NpcEntityFacts* out);
 
-#define TORIRS_SPOTANIM_COLOUR_SLOTS 16
-
 /* Spotanim (graphical effect) config — reference SpotType (config/SpotType.ts).
  * A single model animated by a seq, with recolour/retexture, resize and a
  * 90-degree angle, lit with custom ambient/contrast. Fed to the world as both
@@ -855,13 +853,16 @@ struct ToriRS_Spotanimtype
     int ambient;
     int contrast;
     /* Pairs [0, recol_count) / [0, retex_count) apply, in order. osrs239
-     * records carry up to 9 recolour pairs; the source colour may be 0. */
+     * records carry up to 9 recolour pairs and the format up to 255; the
+     * source colour may be 0. Each list is allocated to its count from
+     * ToriMem_Assets() (NULL when 0) and owned by the type
+     * (ToriRS_SpotanimtypeFree releases it). */
     int recol_count;
     int retex_count; /* dat2 only; dat1 leaves 0 */
-    int recol_s[TORIRS_SPOTANIM_COLOUR_SLOTS];
-    int recol_d[TORIRS_SPOTANIM_COLOUR_SLOTS];
-    int retex_s[TORIRS_SPOTANIM_COLOUR_SLOTS];
-    int retex_d[TORIRS_SPOTANIM_COLOUR_SLOTS];
+    int* recol_s;
+    int* recol_d;
+    int* retex_s;
+    int* retex_d;
 };
 
 struct ToriRS_Idk

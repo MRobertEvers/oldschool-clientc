@@ -45,8 +45,10 @@ struct RSCache_MiscSlots
      *  overlay_osrs_v1; underlay_rs2_v1 / overlay_rs2_v1 on RS2 dat2). */
     const struct RSCache_OpForm* underlay;
     const struct RSCache_OpForm* overlay;
-    /** The form overlays are written with (overlay_osrs_v1), or NULL where
-     *  no encoder exists for the revision's overlays (RS2). */
+    /** The form RSCache_Dat2ConfigOverlayEncode's OldSchool shape is for
+     *  (overlay_osrs_v1), or NULL where it cannot write the revision's
+     *  overlays (RS2, whose own form overlay_rs2_v1 encodes them through
+     *  RSCache_Dat2ConfigOverlayEncodeProfile). */
     const struct RSCache_OpForm* overlay_encode;
     /** Interface components (component_osrs_v1 u16 model ids, component_osrs_v2
      *  i32, component_rs2_v1): what RSCache_Dat2ComponentDecodeRevFromProfile

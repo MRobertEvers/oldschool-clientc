@@ -258,6 +258,19 @@ struct RSCache_Dat2Component
     int32_t opsLen;
     int32_t* opCursors;
     int32_t opCursorsLen;
+
+    /*
+     * RS2 (component_rs2_v1) IF3 provenance, so the RS2 encoder can write the
+     * record back. Zero in a record any other layout decoded.
+     */
+    /** Bit n: key-binding slot n (if3Slot*[n]) was stated on the wire. */
+    uint16_t if3KeySlotMask;
+    /** Type 6's viewport bits (flag byte & 0x3): 0x1 the viewport block, 0x2
+     *  the centred one (read only when 0x1 is clear). */
+    uint8_t rs2ModelViewport;
+    /** The leading byte was a version (>= 0), not 255: the decoder discarded
+     *  that version's side tables and extra hook, so the encoder refuses it. */
+    bool rs2VersionedIf3;
 };
 
 /**
@@ -366,10 +379,22 @@ RSCache_Dat2ComponentSetOp(
  * reads three bytes the decoder discards, so those re-encode as zeros. See the
  * note on `component_encode_if1`.
  *
- * The RS2 (643) layout (component_rs2_v1) is decoded and **not** inverted here;
- * that rev is refused.
+ * The RS2 (643) layout (component_rs2_v1) is written in its own shape: the IF1
+ * path as OldSchool u16, and IF3 with the 255 version byte, the trailing-string
+ * type bit when `pauseText` is set, the RS2 type blocks, key bindings (the
+ * slots `if3KeySlotMask` names, ascending), the op / cursor nibble pair, 20
+ * hooks and 5 trigger tables. It refuses (returns 0) what that shape cannot
+ * carry: a versioned record (`rs2VersionedIf3`), a type past 127, more than 15
+ * ops, cursor overrides other than one at the last slot plus at most one below
+ * it, a key modifier past 4094, a u16 id of 65535 (it reads back as -1). The
+ * re-encode is byte-identical for every RS2 record the decoder accepts whole
+ * except where the wire carries what the decoder drops: flag bits it ignores,
+ * bool bytes other than 0/1, a string hook argument typed other than 1, key
+ * bindings out of order, repeated or outside slots 0..9, a cursor count past 2
+ * or a second cursor the decoder discarded, and IF1 type 1's three bytes.
  *
- * Returns bytes written, or 0 on failure (RS2 rev, or `out` too small).
+ * Returns bytes written, or 0 on failure (a field past its wire width, a
+ * record the layout cannot carry, or `out` too small).
  */
 uint32_t
 RSCache_Dat2ComponentEncodeIf3(

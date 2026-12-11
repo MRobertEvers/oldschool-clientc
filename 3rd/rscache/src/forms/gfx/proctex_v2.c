@@ -17,13 +17,13 @@ proctex_v2_new_decode(
     struct RSCache_Dat2ProcTexture* texture =
         proctex_graph_get(data, data_size, texture_id, &buffer, &stopped);
     if( !texture || stopped )
-        return texture;
+        return proctex_refuse_short(texture, &buffer);
 
     proctex_selector_get(&texture->colour_op, &buffer);
     proctex_selector_get(&texture->alpha_op, &buffer);
     proctex_selector_get(&texture->monochrome_op, &buffer);
     proctex_finish(texture, &buffer);
-    return texture;
+    return proctex_refuse_short(texture, &buffer);
 }
 
 const struct RSCache_ProcTexForm RSCACHE_PROCTEX_V2 = {

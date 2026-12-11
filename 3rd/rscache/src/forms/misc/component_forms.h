@@ -9,7 +9,7 @@
  *   form                IF1 / IF3 type-6 model ids   IF3 body          encode
  *   component_osrs_v1   u16, 65535 = -1              OldSchool         yes
  *   component_osrs_v2   i32                          OldSchool         yes
- *   component_rs2_v1    u16, 65535 = -1 (IF1)        RS2 (634/643):    no
+ *   component_rs2_v1    u16, 65535 = -1 (IF1)        RS2 (634/643):    yes
  *                                                    versioned header,
  *                                                    key bindings, 20
  *                                                    hooks, 5 triggers
@@ -39,8 +39,8 @@ struct RSCache_ComponentForm
         struct RSCache_Dat2Component* self,
         struct RSCache_Buffer* buf);
     /** Writes IF1 or IF3 by `self->if3`; `out_capacity` is at least
-     *  RSCache_Dat2ComponentEncodeIf3Bound. NULL where this library has no
-     *  encoder for the layout (RS2). */
+     *  RSCache_Dat2ComponentEncodeIf3Bound. Returns 0 for a record the
+     *  layout cannot carry. */
     uint32_t (*encode)(
         const struct RSCache_Dat2Component* self,
         uint8_t* out,

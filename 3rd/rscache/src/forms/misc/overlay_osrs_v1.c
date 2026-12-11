@@ -12,8 +12,8 @@
 #define OVERLAY_OSRS_V1_ROWS(F, ROW, PUT) \
     ROW(F, 1, RSCACHE_OVERLAY_FIELD_COLOUR,        overlay_colour_get,          overlay_colour_put)          \
     ROW(F, 2, RSCACHE_OVERLAY_FIELD_TEXTURE,       overlay_texture_u8_get,      overlay_texture_u8_put)      \
-    ROW(F, 3, RSCACHE_OVERLAY_FIELD_FLOTYPE,       overlay_flotype_get,         overlay_flag_put)            \
-    ROW(F, 5, RSCACHE_OVERLAY_FIELD_SHOW_UNDERLAY, overlay_show_underlay_get,   overlay_flag_put)            \
+    ROW(F, 3, RSCACHE_OVERLAY_FIELD_FLOTYPE,       overlay_flotype_get,         flo_flag_put)                \
+    ROW(F, 5, RSCACHE_OVERLAY_FIELD_SHOW_UNDERLAY, overlay_show_underlay_get,   flo_flag_put)                \
     ROW(F, 6, RSCACHE_OVERLAY_FIELD_FLOTYPE_NAME,  overlay_flotype_name_nl_get, overlay_flotype_name_nl_put) \
     ROW(F, 7, RSCACHE_OVERLAY_FIELD_BLEND_COLOUR,  overlay_blend_colour_get,    overlay_blend_colour_put)
 // clang-format on

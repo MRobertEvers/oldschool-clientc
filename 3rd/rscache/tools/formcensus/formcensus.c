@@ -56,6 +56,11 @@
 #define CENSUS_NEW 0
 #endif
 
+/* RS2 BAS records (config group 32) have no RSCache_Type of their own since
+ * the revision ladder went (d8e76d44f); walk_config addresses them itself, so
+ * the census names them with a private value no RSCache_Type takes. */
+#define CENSUS_TYPE_BAS ((enum RSCache_Type)-2)
+
 #include <assert.h>
 #include <setjmp.h>
 #include <signal.h>
@@ -326,7 +331,7 @@ walk_config(
     record_fn fn,
     void* ctx)
 {
-    if( t == RSCACHE_TYPE_BAS )
+    if( t == CENSUS_TYPE_BAS )
     {
         /* RS2 config group 32 (OldSchool's hitsplat group). */
         walk_table(type, RSCACHE_DAT2_TABLE_CONFIGS, 32, 0, false, fn, ctx);
@@ -1128,7 +1133,7 @@ census_forms(bool (*want)(const char*))
         { "npc", RSCACHE_TYPE_NPC, rev->npc.npc },
         { "loc", RSCACHE_TYPE_LOC, rev->loc.loc },
         { "seq", RSCACHE_TYPE_SEQUENCE, rev->seq.seq },
-        { "bas", RSCACHE_TYPE_BAS, rev->seq.bas },
+        { "bas", CENSUS_TYPE_BAS, rev->seq.bas },
         { "idk", RSCACHE_TYPE_IDK, rev->misc.idk },
         { "hitsplat", RSCACHE_TYPE_HITSPLAT, rev->misc.hitsplat },
         { "underlay", RSCACHE_TYPE_UNDERLAY, rev->misc.underlay },
@@ -1144,7 +1149,7 @@ census_forms(bool (*want)(const char*))
             printf("form %s none\n", slots[i].name);
             continue;
         }
-        if( slots[i].type == RSCACHE_TYPE_BAS && !RSCache_IsRs2Dat2(&g_profile) )
+        if( slots[i].type == CENSUS_TYPE_BAS && !RSCache_IsRs2Dat2(&g_profile) )
             continue;
         if( slots[i].type == RSCACHE_TYPE_HITSPLAT && RSCache_IsRs2Dat2(&g_profile) )
         {
@@ -1191,7 +1196,7 @@ census_allforms(bool (*want)(const char*))
     } k_slots[] = {
         { "obj", RSCACHE_TYPE_OBJ },          { "npc", RSCACHE_TYPE_NPC },
         { "loc", RSCACHE_TYPE_LOC },          { "seq", RSCACHE_TYPE_SEQUENCE },
-        { "bas", RSCACHE_TYPE_BAS },          { "idk", RSCACHE_TYPE_IDK },
+        { "bas", CENSUS_TYPE_BAS },          { "idk", RSCACHE_TYPE_IDK },
         { "hitsplat", RSCACHE_TYPE_HITSPLAT }, { "underlay", RSCACHE_TYPE_UNDERLAY },
         { "overlay", RSCACHE_TYPE_OVERLAY },  { "spotanim", RSCACHE_TYPE_SPOTANIM },
     };
@@ -1200,7 +1205,7 @@ census_allforms(bool (*want)(const char*))
     {
         if( !want(k_slots[slot].name) )
             continue;
-        if( k_slots[slot].type == RSCACHE_TYPE_BAS && !RSCache_IsRs2Dat2(&g_profile) )
+        if( k_slots[slot].type == CENSUS_TYPE_BAS && !RSCache_IsRs2Dat2(&g_profile) )
             continue;
         if( k_slots[slot].type == RSCACHE_TYPE_HITSPLAT && RSCache_IsRs2Dat2(&g_profile) )
             continue;
@@ -1343,7 +1348,7 @@ main(
 #endif
     census_configs(want);
     if( want("bas") && RSCache_IsRs2Dat2(&g_profile) )
-        walk_config("bas", RSCACHE_TYPE_BAS, rec_bas, NULL);
+        walk_config("bas", CENSUS_TYPE_BAS, rec_bas, NULL);
 #if CENSUS_NEW
     if( g_forms )
         census_forms(want);
