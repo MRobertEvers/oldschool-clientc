@@ -21,7 +21,7 @@ RSCache_Dat2ConfigHealthbarDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigHealthbarDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigHealthbarDecodeOp(entry, opcode, buffer) )
             return;
     }
 }
@@ -47,10 +47,8 @@ bool
 RSCache_Dat2ConfigHealthbarDecodeOp(
     struct RSCache_Dat2ConfigHealthbar* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     switch( opcode )
     {
     case 2:
@@ -64,20 +62,20 @@ RSCache_Dat2ConfigHealthbarDecodeOp(
         RSCache_PresenceSet(&entry->present, RSCACHE_HEALTHBAR_FIELD_EVICT_PRIORITY);
         return true;
     case 5:
-        entry->persist_cycles = g2(buffer);
+        entry->persist_cycles = g2_12(buffer);
         entry->has_persist_cycles = true;
         RSCache_PresenceSet(&entry->present, RSCACHE_HEALTHBAR_FIELD_PERSIST_CYCLES);
         return true;
     case 7:
-        entry->front_sprite_id = g2(buffer);
+        entry->front_sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HEALTHBAR_FIELD_FRONT_SPRITE);
         return true;
     case 8:
-        entry->back_sprite_id = g2(buffer);
+        entry->back_sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HEALTHBAR_FIELD_BACK_SPRITE);
         return true;
     case 11:
-        entry->fade_threshold = g2(buffer);
+        entry->fade_threshold = g2_12(buffer);
         entry->has_fade_threshold = true;
         RSCache_PresenceSet(&entry->present, RSCACHE_HEALTHBAR_FIELD_FADE_THRESHOLD);
         return true;
@@ -148,12 +146,12 @@ RSCache_Dat2ConfigHealthbarEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_FRONT_SPRITE) )
     {
         p1(&buffer, 7);
-        p2(&buffer, entry->front_sprite_id);
+        p2_12(&buffer, entry->front_sprite_id);
     }
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_BACK_SPRITE) )
     {
         p1(&buffer, 8);
-        p2(&buffer, entry->back_sprite_id);
+        p2_12(&buffer, entry->back_sprite_id);
     }
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_DRAW_ORDER) )
     {
@@ -168,12 +166,12 @@ RSCache_Dat2ConfigHealthbarEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_PERSIST_CYCLES) )
     {
         p1(&buffer, 5);
-        p2(&buffer, entry->persist_cycles);
+        p2_12(&buffer, entry->persist_cycles);
     }
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_FADE_THRESHOLD) )
     {
         p1(&buffer, 11);
-        p2(&buffer, entry->fade_threshold);
+        p2_12(&buffer, entry->fade_threshold);
     }
     if( RSCache_PresenceHas(&entry->present, RSCACHE_HEALTHBAR_FIELD_WIDTH) )
     {

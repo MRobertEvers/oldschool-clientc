@@ -19,7 +19,8 @@
  *
  * ## The whole of it
  *
- *     struct RSCache_Model* raw = RSCache_ModelNewDecode(blob, blob_size);
+ *     struct RSCache_Model* raw =
+ *         RSCache_ModelNewDecodeProfile(&profile, blob, blob_size);
  *     struct ToriDraw_Model* model = ToriDraw_RSCacheModelSteal(raw);
  *     RSCache_ModelFree(raw);
  *
@@ -87,6 +88,12 @@ ToriDraw_RSCacheModelSteal(struct RSCache_Model* src);
  * The common case, and the one a small client should reach for: it never holds
  * both representations, because the intermediate is freed before this returns.
  * `data` is not retained. Returns NULL when the blob does not decode.
+ *
+ * For a blob of unknown origin (a loose model file): it decodes with
+ * RSCACHE_MODEL_SET_SNIFF, which reads the format off the blob's own trailer
+ * stamp. A blob read from a cache decodes with that cache's profile instead
+ * (RSCache_ModelNewDecodeProfile, then ToriDraw_RSCacheModelSteal): a dat1
+ * revision reads every file as OB2.
  *
  * Does not light the model -- see ToriDraw_RSCacheModelLight.
  */

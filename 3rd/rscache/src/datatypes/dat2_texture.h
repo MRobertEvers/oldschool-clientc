@@ -30,6 +30,11 @@ struct RSCache_Dat2Texture
 
     int* sprite_types;
     int* transforms;
+    /** texture_v1: the `count - 1` bytes after the sprite types that the
+     *  client reads and ignores, kept so the record writes back byte for
+     *  byte. NULL for count <= 1, from texture_v2, or in a hand-built record
+     *  (written as zeros). */
+    int* sprite_unread;
 
     // See direction above.
     int animation_direction;
@@ -39,33 +44,27 @@ struct RSCache_Dat2Texture
 };
 
 /*
- * Codec versions.
+ * Record layouts are canonical forms (src/forms/gfx/gfx_forms.h):
  *
- *  v1  the multi-sprite definition: sprite ids, types and transforms.
- *  v2  modern OSRS (rev >= 233) simplified single-sprite record — spriteId u16,
- *      averageHsl u16, opaque u8, animationDirection u8, animationSpeed u8
- *      (xrsps SpriteTextureLoader.decodeSimplified). Seven bytes, fixed.
+ *  texture_v1  the multi-sprite definition: sprite ids, types and transforms.
+ *  texture_v2  modern OSRS (rev >= 233) simplified single-sprite record — spriteId u16,
+ *              averageHsl u16, opaque u8, animationDirection u8, animationSpeed u8
+ *              (xrsps SpriteTextureLoader.decodeSimplified). Seven bytes, fixed.
+ *
+ * A cache's revision table names its form (`rev->gfx.texture`).
  */
-#define RSCACHE_CODEC_TEXTURE_V1 1
-#define RSCACHE_CODEC_TEXTURE_V2 2
 
 #define RSCACHE_TEXTURE_V2_LENGTH 7
 
-/** Archive revision above which the textures group uses the simplified record.
- *  Modern archive revisions are unix timestamps, far past any classic value, so
- *  this only has to separate "timestamp" from "small integer". */
-#define RSCACHE_TEXTURE_ARCHIVE_REV_SIMPLIFIED 2000
-
-/** Which texture codec this cache needs. */
-int
-RSCache_Dat2TextureCodecVersion(const struct RSCache* cache);
-
 /**
- * Encode a texture record using the codec the profile selects.
+ * Encode a texture record in the form the profile's revision table names.
  *
- * A multi-sprite v1 record is never byte-exact: the decoder reads and discards a
- * run of `count - 1` bytes after the sprite types, so their values are already
- * lost and re-encode as zero. Single-sprite records and all v2 records are exact.
+ * Every decoded record re-encodes byte for byte: texture_v1 keeps the run of
+ * `count - 1` bytes after the sprite types that the client ignores
+ * (`sprite_unread`; a hand-built record without it writes zeros there).
+ *
+ * Returns 0 for a texture the layout cannot hold: a field past its byte width,
+ * a negative sprite count, or (texture_v2) a sprite count other than 1.
  */
 uint32_t
 RSCache_Dat2TextureEncodeProfile(
@@ -74,6 +73,7 @@ RSCache_Dat2TextureEncodeProfile(
     uint8_t* out,
     uint32_t out_capacity);
 
+/** NULL for a record shorter than its layout. */
 struct RSCache_Dat2Texture*
 RSCache_Dat2TextureNewDecodeProfile(
     const struct RSCache* cache,
@@ -84,6 +84,8 @@ void
 RSCache_Dat2TextureFree(struct RSCache_Dat2Texture* texture);
 void
 RSCache_Dat2TextureFreeInplace(struct RSCache_Dat2Texture* texture);
+/** Decode a texture_v1 record into a zeroed `texture`. NULL for a record
+ *  shorter than its layout, with nothing left allocated in `texture`. */
 struct RSCache_Dat2Texture*
 RSCache_Dat2TextureDecodeInplace(
     struct RSCache_Dat2Texture* texture,

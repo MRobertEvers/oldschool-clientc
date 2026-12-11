@@ -144,7 +144,7 @@ ToriRSServer_CacheOpen(
     struct ToriRSServer* srv,
     const char* cache_dir)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_CacheProfile();
     char resolved[1024];
     char keys[1100];
     int key_count;
@@ -172,7 +172,6 @@ ToriRSServer_CacheOpen(
         return 0;
     }
 
-    profile = ToriRSServer_CacheProfile();
     RSCache_Dat2DiskSetProfile(srv->cache, &profile);
 
     /* The map archives are encrypted at some revisions; the keys sit beside

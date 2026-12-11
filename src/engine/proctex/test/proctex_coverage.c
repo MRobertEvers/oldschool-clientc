@@ -224,8 +224,11 @@ bake_resolve_sprite(
         return false;
     /* NORMALIZE, matching the client's texture task: the generator samples a full-size
      * sprite, so a cropped one with offsets would sample the wrong pixels. */
-    pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        RSCache_Dat2DiskProfile(ctx->disk),
+        (const unsigned char*)archive->data,
+        archive->data_size,
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )
     {
@@ -440,6 +443,12 @@ main(int argc, char** argv)
             return 1;
         }
         profile = RSCache_ProfileForIdentity(game, epoch, atoi(revision_text), quirks);
+        if( !profile.rev )
+        {
+            fprintf(stderr, "proctex_coverage: no revision table for that identity\n");
+            RSCache_Dat2DiskFree(disk);
+            return 1;
+        }
     }
     else if( !RSCache_ProfileByName("643", &profile) )
     {
@@ -473,8 +482,6 @@ main(int argc, char** argv)
         RSCache_Dat2DiskFree(disk);
         return 0;
     }
-
-    uint32_t flags = RSCache_Dat2ProcTextureFlags(&profile);
 
     int total = 0;
     int decoded = 0;
@@ -511,7 +518,8 @@ main(int argc, char** argv)
             }
         }
 
-        program = RSCache_Dat2ProcTextureNewDecode(archive->data, archive->data_size, id, flags);
+        program = RSCache_Dat2ProcTextureNewDecodeProfile(
+            &profile, archive->data, archive->data_size, id);
         if( program )
         {
             g_entries[id].program = program;

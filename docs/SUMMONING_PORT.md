@@ -146,7 +146,8 @@ Five confirmed pre-existing bugs sit in the path:
 2. **The sequence codec is wrong for the entire RS2 branch.** `dat2_config_sequence.c:1139-1155`
    calls `RSCache_RevisionAtLeastOsrs(..., default_when_unknown=true)`; an rs2 profile can never
    satisfy an OSRS threshold, so every RS2 cache falls through to V3 — 649 bad seqs at 530, 2,977
-   at `void634`, 3,139 at `rs727_preeoc`, 0 at osrs239.
+   at `void634`, 3,139 at `rs727_preeoc`, 0 at osrs239. (Fixed; the ladder is since deleted:
+   the sequence layout is the `seq.seq` slot of each revision table, `3rd/rscache/src/revisions/tables/`.)
 3. **`cachepack` cannot read RS2 sharded config layouts** (`cp_common.c:58` refuses outright).
 4. **No `rs530` profile exists.**
 5. **Material flattening must preserve OB3 render types.** OB2/V2 use the face-info texture bit,

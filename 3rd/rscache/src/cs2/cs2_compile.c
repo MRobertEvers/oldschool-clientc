@@ -1784,8 +1784,8 @@ cs2_cc_command_arguments(
  * A pre-237 cache does write the type letter, and there is none in this tree to
  * measure against, so no revision threshold is invented here — the same
  * position B6 takes on the trailer width. If one is added,
- * `RSCache_ClientScriptFlags`'s `RSCache_RevisionAtLeastOsrs(…, 237, …)` gate is
- * where the era switch belongs, and it should be verified against that cache's
+ * the revision tables' `misc.clientscript` slot (clientscript_v2 from
+ * OldSchool 237) is where the era switch belongs, and it should be verified against that cache's
  * bytes before it is believed.
  */
 static char

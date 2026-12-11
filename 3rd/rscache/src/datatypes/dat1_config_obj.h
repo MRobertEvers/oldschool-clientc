@@ -56,7 +56,20 @@ struct RSCache_Dat1ConfigObj
      */
     int opcodes[128];
     int opcode_count;
+    /**
+     * The exact spelling of an op (30-34) that read as "hidden".
+     *
+     * ObjType.decode turns any case of "hidden" into a null op, which is what
+     * callers see in `op[i]` (NULL). The spelling is kept here only so the
+     * encoder can write the record back byte-exactly; NULL when the op was not
+     * hidden. Owned by the record.
+     */
+    char* op_hidden[5];
 };
+
+/** The most opcodes one dat1 obj record may carry: `opcodes[]`'s length. A
+ * record past it fails to decode rather than losing the rest of its order. */
+#define RSCACHE_DAT1_OBJ_OPCODES_MAX 128
 
 struct RSCache_Dat1ConfigObjList
 {
@@ -64,6 +77,7 @@ struct RSCache_Dat1ConfigObjList
     int objs_count;
 };
 
+/** NULL when any entry fails to decode (RSCache_Dat1ConfigObjDecodeOne). */
 struct RSCache_Dat1ConfigObjList*
 RSCache_Dat1ConfigObjListNewDecode(
     char* index_data,
@@ -71,7 +85,15 @@ RSCache_Dat1ConfigObjListNewDecode(
     char* data,
     int data_size);
 
-/** Decode a single obj from a raw data buffer. Ownership is transferred to the caller. */
+/**
+ * Decode a single obj from a raw data buffer. Ownership is transferred to the
+ * caller.
+ *
+ * NULL when the bytes are not a whole record: they run out (mid-payload, or before the
+ * terminator), they name an opcode this layout does not have, or they carry
+ * more than RSCACHE_DAT1_OBJ_OPCODES_MAX opcodes. Malformed data is not a
+ * contract violation, so none of these asserts.
+ */
 struct RSCache_Dat1ConfigObj*
 RSCache_Dat1ConfigObjDecodeOne(void* data, int size);
 
@@ -96,8 +118,7 @@ bool
 RSCache_Dat1ConfigObjDecodeOp(
     struct RSCache_Dat1ConfigObj* obj,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Release what the record owns, leaving the struct itself to the caller. */
 void

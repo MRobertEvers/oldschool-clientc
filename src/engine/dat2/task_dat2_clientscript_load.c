@@ -111,20 +111,15 @@ Dat2_ClientScriptDecodeResident(
         TORIRS_ERR("Failed to decompress resident clientscript %d\n", script_id);
         return NULL;
     }
-    /* Legacy trailer first, quietly, then modern, quietly, then the launch
+    /* clientscript_v1 first, quietly, then v2, quietly, then the launch
      * container (RSCache_IO_ClientScriptDecode says why that order). */
-    rscache_script = RSCache_ClientScriptNewFromArchive(
-        archive,
-        script_id,
-        RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+    rscache_script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v1, true);
+    if( !rscache_script )
+        rscache_script =
+            RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v2, true);
     if( !rscache_script )
         rscache_script = RSCache_ClientScriptNewFromArchive(
-            archive,
-            script_id,
-            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
-    if( !rscache_script )
-        rscache_script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH);
+            archive, script_id, &clientscript_launch_v1, false);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !rscache_script )
     {

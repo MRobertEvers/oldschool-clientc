@@ -119,12 +119,6 @@ struct RSCache_Dat2Disk;
 struct RSCache_Dat2DiskArchive;
 struct RSCache_ReferenceTable;
 
-/** Load and decode one idx22 archive, returning NULL on failure. */
-struct RSCache_Dat2AnimMaya*
-RSCache_Dat2AnimMayaNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int anim_maya_id);
-
 struct RSCache_Dat2AnimMaya*
 RSCache_Dat2AnimMayaNewFromArchive(
     struct RSCache_ReferenceTable* table,

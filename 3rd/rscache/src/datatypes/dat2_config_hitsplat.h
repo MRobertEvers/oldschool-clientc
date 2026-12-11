@@ -34,7 +34,7 @@ struct RSCache;
  *     ^   ^^^^^^^^^^^  ^^^^^^^^  ^^^^^^^^  ^
  *     |   marker+"%1"  sprite    duration  end
  *
- * `0x25 0x31` is ASCII `"%1"`. The old reading took `08` + `g2(00 25)`, then saw
+ * `0x25 0x31` is ASCII `"%1"`. The old reading took `08` + `g2_12(00 25)`, then saw
  * `0x31` = 49 and consumed the NUL as its operand — landing on **exactly the same
  * byte count**. That is why the old header could claim "verified at 243/243
  * records consuming exactly" and still have the format wrong: consuming the right
@@ -162,9 +162,9 @@ struct RSCache;
  * Group 32 is a hitsplat config **only in the OldSchool lineage**. Decoding it out
  * of a pre-EoC RS2 cache is meaningless — `cache.rs643` yields 2008 "records" and
  * `cache.rs727_preeoc` 2574, none of which parse under either reader. So the
- * opcode set is gated behind `RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS`; with no flags
- * every opcode comes back unclaimed and `_consumed` stays short, which is the
- * loud failure every caller already checks for.
+ * RS2 and dat1 revision tables name hitsplat_absent_v1: every opcode comes back
+ * unclaimed and `_consumed` stays short, which is the loud failure every
+ * caller already checks for.
  */
 /**
  * The fields a hitsplat stream can state, for `RSCache_Dat2ConfigHitsplat.present`.
@@ -285,31 +285,17 @@ struct RSCache_Dat2ConfigHitsplat
     int _consumed;
 };
 
-/** The OldSchool opcode set. Without it every opcode comes back unclaimed. */
-#define RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS 1
-
-/**
- * Era payload flags for this cache — the `flags_for` hook of `opcode_codec.h`.
- *
- * Group 32 carries hitsplat records only in the OldSchool lineage, so this is a
- * lineage test rather than a revision comparison: asking whether an RS2 archive
- * revision is "at least" some OSRS number is the D16 trap `dat2_config_npc.c`
- * documents. No intra-OSRS variation has been observed — 184, 230 and 239 all
- * carry the same opcode set — so there is deliberately no revision threshold
- * here yet; add one the same way npc does if a cache ever disagrees.
- */
-int
-RSCache_Dat2ConfigHitsplatFlags(const struct RSCache* cache);
-
-/** Decode from a cursor, so back-to-back records in one buffer can be walked. */
+/** Decode an OldSchool record (hitsplat_osrs_v1) from a cursor, so back-to-back
+ *  records in one buffer can be walked. */
 void
 RSCache_Dat2ConfigHitsplatDecode(
     struct RSCache_Dat2ConfigHitsplat* entry,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /**
- * Set the type's non-zero defaults on an already-zeroed record.
+ * Reset every field but `id` (H1: the recorded opcode order, the text and the
+ * variants included, so a reused record carries nothing over) and set the
+ * type's non-zero defaults. The record need not be zeroed first.
  *
  * Must run before any `DecodeOp` call. `sprite_id` defaults to -1 because sprite
  * 0 is a real sprite and cannot double as "absent"; a record decoded without this
@@ -324,23 +310,37 @@ RSCache_Dat2ConfigHitsplatInit(struct RSCache_Dat2ConfigHitsplat* entry);
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
  *
  * The extension point: a server-side record that embeds this one calls this first
- * and handles only what comes back false. See `opcode_codec.h`.
+ * and handles only what comes back false. See `opcode_codec.h`. The layout is
+ * the form `cache`'s revision table names: hitsplat_osrs_v1 on every OldSchool
+ * table, hitsplat_absent_v1 (claims nothing) on RS2, whose group 32 is BAS,
+ * and dat1. A profile with no revision table asserts.
  */
 bool
 RSCache_Dat2ConfigHitsplatDecodeOp(
     struct RSCache_Dat2ConfigHitsplat* entry,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
-/** Decode one dat2 record and record `_consumed`. Stops on an unknown opcode rather
- *  than guessing its width, leaving `_consumed` short — the harness asserts on that. */
+/** Decode one OldSchool record (hitsplat_osrs_v1) and record `_consumed`. Stops
+ *  on an unknown opcode rather than guessing its width, leaving `_consumed`
+ *  short — the harness asserts on that. No bytes: the defaults, `_consumed`
+ *  untouched. */
 void
 RSCache_Dat2ConfigHitsplatDecodeInplace(
     struct RSCache_Dat2ConfigHitsplat* entry,
     const void* data,
-    int data_size,
-    unsigned flags);
+    int data_size);
+
+/** As DecodeInplace, with the form the profile's revision table names
+ *  (misc.hitsplat): hitsplat_absent_v1 off the OldSchool lineage, where group
+ *  32 is not a hitsplat stream and the first code ends the record. */
+void
+RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigHitsplat* entry,
+    const void* data,
+    int data_size);
 
 /** Writes exactly the fields `present` names. Byte-exact when `opcodes` holds the
  *  source order. Returns bytes written, or 0 when `out_capacity` is below the

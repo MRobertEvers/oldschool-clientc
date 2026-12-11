@@ -60,8 +60,7 @@ bool
 RSCache_Dat2ConfigInvDecodeOp(
     struct RSCache_Dat2ConfigInv* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Decode one dat2 record and record `_consumed`. Stops on an unknown opcode rather
  *  than guessing its width, which leaves `_consumed` short — the signal the

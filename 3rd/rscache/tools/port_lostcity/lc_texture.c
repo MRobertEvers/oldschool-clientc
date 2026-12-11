@@ -70,10 +70,7 @@ lc_textures_load(struct LC_Ctx* ctx)
         return;
     }
 
-    /* The texture group's own revision selects the record codec — the modern
-     * single-sprite layout against the older multi-sprite one. */
     struct RSCache local = ctx->src->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_TEXTURE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -322,8 +319,8 @@ lc_texture_sprite(
         return NULL;
     /* Normalised: the pixel buffer comes back as the full canvas with index 0
      * in the border, which is the layout a rev-254 texture wants anyway. */
-    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecode(
-        bytes.data, bytes.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &ctx->src->profile, bytes.data, bytes.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     tool_bytes_free(&bytes);
     return pack;
 }

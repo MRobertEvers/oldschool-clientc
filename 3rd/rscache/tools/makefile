@@ -54,6 +54,12 @@ DEP_CFLAGS += -D_GNU_SOURCE
 endif
 endif
 
+# A call with no declaration in scope is an error, not a warning. gcc guesses
+# `int f()` and carries on: a pointer result is truncated, and a changed
+# signature is never checked (cp_revconfig.c called RSCache_EntryKindsFree
+# that way). Appended for the same reason as -D_GNU_SOURCE.
+CFLAGS += -Werror=implicit-function-declaration
+
 # The linker writes cachepack.exe on Windows. A rule named for `cachepack`
 # finds no such file, relinks on every make, and under the editor's RUN
 # (src/maped/live-editor.mk, -j2) relinks while the other branch runs it,
@@ -151,6 +157,7 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_walk.c \
 	$(TOOLS)/cachepack/cp_merge.c \
 	$(TOOLS)/cachepack/cp_decode.c \
+	$(TOOLS)/cachepack/cp_sprite.c \
 	$(TOOLS)/cachepack/cp_incremental.c \
 	$(TOOLS)/cachepack/cp_revconfig.c \
 	$(TOOLS)/cachepack/config/cp_flo.c \

@@ -74,8 +74,7 @@ export_underlay(
             RSCACHE_TYPE_UNDERLAY,
             RSCACHE_DAT2_CONFIG_KIND_UNDERLAY,
             src_id,
-            &bytes,
-            NULL) )
+            &bytes) )
     {
         lc_out_warn(ctx->out, "underlay %d: not in source cache", src_id);
         return -1;
@@ -83,11 +82,11 @@ export_underlay(
 
     struct RSCache_Dat2ConfigUnderlay under;
     memset(&under, 0, sizeof(under));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->src->profile,
         &under,
         (char*)bytes.data,
-        bytes.size,
-        RSCache_Dat2ConfigFloFlags(&ctx->src->profile));
+        bytes.size);
     tool_bytes_free(&bytes);
 
     char name[96];
@@ -125,8 +124,7 @@ export_overlay(
             RSCACHE_TYPE_OVERLAY,
             RSCACHE_DAT2_CONFIG_KIND_OVERLAY,
             src_id,
-            &bytes,
-            NULL) )
+            &bytes) )
     {
         lc_out_warn(ctx->out, "overlay %d: not in source cache", src_id);
         return -1;
@@ -135,11 +133,11 @@ export_overlay(
     struct RSCache_Dat2ConfigOverlay over;
     memset(&over, 0, sizeof(over));
     over.hide_underlay = true;
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->src->profile,
         &over,
         (char*)bytes.data,
-        bytes.size,
-        RSCache_Dat2ConfigFloFlags(&ctx->src->profile));
+        bytes.size);
     tool_bytes_free(&bytes);
 
     char name[96];
@@ -225,21 +223,18 @@ lc_export_loc(
         return existing;
 
     struct Tool_Bytes bytes;
-    int revision = 0;
     if( !lc_config_record(
             ctx,
             RSCACHE_TYPE_LOC,
             RSCACHE_DAT2_CONFIG_KIND_LOCS,
             src_loc_id,
-            &bytes,
-            &revision) )
+            &bytes) )
     {
         lc_out_warn(ctx->out, "loc %d: not in source cache", src_loc_id);
         return -1;
     }
 
     struct RSCache local = ctx->src->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_LOC, revision);
     struct RSCache_Dat2ConfigLoc* loc =
         RSCache_Dat2ConfigLocNewDecodeProfile(&local, (char*)bytes.data, bytes.size);
     int consumed_ok = loc && loc->_consumed == bytes.size;
@@ -426,14 +421,15 @@ lc_export_map(
     assert(ctx);
 
     struct RSCache_MapTerrain* terrain =
-        RSCache_MapTerrainNewFromCache(ctx->src->disk, map_x, map_z);
+        RSCache_PorcelainMapTerrainNewFromCache(ctx->src->disk, map_x, map_z);
     if( !terrain )
     {
         lc_out_warn(ctx->out, "map %d_%d: terrain not in source cache", map_x, map_z);
         return 0;
     }
 
-    struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(ctx->src->disk, map_x, map_z);
+    struct RSCache_MapLocs* locs =
+        RSCache_PorcelainMapLocsNewFromCache(ctx->src->disk, map_x, map_z);
     if( !locs )
         lc_out_warn(
             ctx->out,

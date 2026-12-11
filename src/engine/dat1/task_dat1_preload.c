@@ -105,11 +105,11 @@ interfaces_store_keep(
         return;
     }
     /* In the record variant this cache carries (225's differs from 245.2's;
-     * rev_dat1_lc225.c). */
+     * the `misc.component_jag` slot of 3rd/rscache/src/revisions/tables/lc225.c). */
     store = IfStore_NewDat1(
         (const uint8_t*)jagfile->files[data_file_idx],
         (size_t)jagfile->file_sizes[data_file_idx],
-        RSCache_Dat1ConfigComponentCodecVersion(CacheProvider_Profile(&bc->base)));
+        RSCache_Dat1ConfigComponentForm(CacheProvider_Profile(&bc->base)));
     RSCache_FileListDatFree(jagfile);
     dat1_buildcache_set_interfaces_store(bc, store);
 

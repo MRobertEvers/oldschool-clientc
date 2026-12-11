@@ -50,10 +50,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p1b(&buf, s8_cases[i]);
+        p1s(&buf, s8_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 1);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g1b(&buf), s8_cases[i]);
+        RSCACHE_CHECK_EQ(g1s(&buf), s8_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -62,10 +62,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p2(&buf, u16_cases[i]);
+        p2_12(&buf, u16_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 2);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g2(&buf), u16_cases[i]);
+        RSCACHE_CHECK_EQ(g2_12(&buf), u16_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -74,10 +74,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p2b(&buf, s16_cases[i]);
+        p2s_12(&buf, s16_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 2);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g2b(&buf), s16_cases[i]);
+        RSCACHE_CHECK_EQ(g2s_12(&buf), s16_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -86,10 +86,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p3(&buf, u24_cases[i]);
+        p3_123(&buf, u24_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 3);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g3(&buf), u24_cases[i]);
+        RSCACHE_CHECK_EQ(g3_123(&buf), u24_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -98,10 +98,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p4(&buf, s32_cases[i]);
+        p4_1234(&buf, s32_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 4);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g4(&buf), s32_cases[i]);
+        RSCACHE_CHECK_EQ(g4_1234(&buf), s32_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -110,10 +110,10 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p8(&buf, s64_cases[i]);
+        p8_12345678(&buf, s64_cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 8);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(g8(&buf), s64_cases[i]);
+        RSCACHE_CHECK_EQ(g8_12345678(&buf), s64_cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -121,7 +121,7 @@ test_fixed_width(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        p4(&buf, 0x01020304);
+        p4_1234(&buf, 0x01020304);
         static const unsigned char want[] = { 0x01, 0x02, 0x03, 0x04 };
         RSCACHE_CHECK_BYTES_EQ(buf.data, want, 4);
         RSCache_BufferRelease(&buf);
@@ -138,10 +138,10 @@ test_float(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pf(&buf, cases[i]);
+        p4f_1234(&buf, cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 4);
         rewind_for_read(&buf);
-        float got = gf(&buf);
+        float got = g4f_1234(&buf);
         /* Bit-exact: the codec is a memcpy of the IEEE-754 pattern, so any
          * difference at all is a byte-order or width bug, not rounding. */
         RSCACHE_CHECK(memcmp(&got, &cases[i], sizeof(float)) == 0);
@@ -152,7 +152,7 @@ test_float(void)
 static void
 test_usmart(void)
 {
-    RSCACHE_TEST_GROUP("usmart (u16 / u31)");
+    RSCACHE_TEST_GROUP("smart2or4 (u16 / u31)");
 
     struct
     {
@@ -171,10 +171,10 @@ test_usmart(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pusmart(&buf, cases[i].value);
+        psmart2or4(&buf, cases[i].value);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), cases[i].width);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(gusmart(&buf), cases[i].value);
+        RSCACHE_CHECK_EQ(gsmart2or4_assert(&buf), cases[i].value);
         RSCache_BufferRelease(&buf);
     }
 }
@@ -182,7 +182,7 @@ test_usmart(void)
 static void
 test_bigsmart(void)
 {
-    RSCACHE_TEST_GROUP("bigsmart (u16 with -1 escape / u31)");
+    RSCACHE_TEST_GROUP("smart2or4null (u16 with -1 escape / u31)");
 
     struct
     {
@@ -200,10 +200,10 @@ test_bigsmart(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pbigsmart(&buf, cases[i].value);
+        psmart2or4null(&buf, cases[i].value);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), cases[i].width);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(gbigsmart(&buf), cases[i].value);
+        RSCACHE_CHECK_EQ(gsmart2or4null(&buf), cases[i].value);
         RSCache_BufferRelease(&buf);
     }
 
@@ -211,7 +211,7 @@ test_bigsmart(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pbigsmart(&buf, -1);
+        psmart2or4null(&buf, -1);
         static const unsigned char want[] = { 0x7F, 0xFF };
         RSCACHE_CHECK_BYTES_EQ(buf.data, want, 2);
         RSCache_BufferRelease(&buf);
@@ -221,7 +221,7 @@ test_bigsmart(void)
 static void
 test_shortsmart(void)
 {
-    RSCACHE_TEST_GROUP("shortsmart (signed) / ushortsmart");
+    RSCACHE_TEST_GROUP("smart1or2s / smart1or2");
 
     struct
     {
@@ -235,10 +235,10 @@ test_shortsmart(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pshortsmart(&buf, signed_cases[i].value);
+        psmart1or2s(&buf, signed_cases[i].value);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), signed_cases[i].width);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(gshortsmart(&buf), signed_cases[i].value);
+        RSCACHE_CHECK_EQ(gsmart1or2s(&buf), signed_cases[i].value);
         RSCache_BufferRelease(&buf);
     }
 
@@ -253,10 +253,10 @@ test_shortsmart(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pushortsmart(&buf, unsigned_cases[i].value);
+        psmart1or2(&buf, unsigned_cases[i].value);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), unsigned_cases[i].width);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(gushortsmart(&buf), unsigned_cases[i].value);
+        RSCACHE_CHECK_EQ(gsmart1or2(&buf), unsigned_cases[i].value);
         RSCache_BufferRelease(&buf);
     }
 
@@ -265,11 +265,11 @@ test_shortsmart(void)
     {
         uint8_t raw[4] = { 0 };
         int write_off = 0;
-        pshortsmartat(raw, &write_off, signed_cases[i].value);
+        psmart1or2s_at(raw, &write_off, signed_cases[i].value);
         RSCACHE_CHECK_EQ(write_off, (int)signed_cases[i].width);
 
         int read_off = 0;
-        RSCACHE_CHECK_EQ(gshortsmartat(raw, &read_off), signed_cases[i].value);
+        RSCACHE_CHECK_EQ(gsmart1or2s_at(raw, &read_off), signed_cases[i].value);
         RSCACHE_CHECK_EQ(read_off, write_off);
     }
 }
@@ -277,16 +277,16 @@ test_shortsmart(void)
 static void
 test_uintsmartshortcompat(void)
 {
-    RSCACHE_TEST_GROUP("uintsmartshortcompat (32767-escape runs)");
+    RSCACHE_TEST_GROUP("smart1or2extended (32767-escape runs)");
 
     static const int cases[] = { 0, 1, 127, 128, 32766, 32767, 32768, 65533, 65534, 100000 };
     for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        puintsmartshortcompat(&buf, cases[i]);
+        psmart1or2extended(&buf, cases[i]);
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(guintsmartshortcompat(&buf), cases[i]);
+        RSCACHE_CHECK_EQ(gsmart1or2extended(&buf), cases[i]);
         RSCache_BufferRelease(&buf);
     }
 
@@ -295,11 +295,11 @@ test_uintsmartshortcompat(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        puintsmartshortcompat(&buf, 32767);
-        p2(&buf, 0x1234); /* a following field the reader must not eat */
+        psmart1or2extended(&buf, 32767);
+        p2_12(&buf, 0x1234); /* a following field the reader must not eat */
         rewind_for_read(&buf);
-        RSCACHE_CHECK_EQ(guintsmartshortcompat(&buf), 32767);
-        RSCACHE_CHECK_EQ(g2(&buf), 0x1234);
+        RSCACHE_CHECK_EQ(gsmart1or2extended(&buf), 32767);
+        RSCACHE_CHECK_EQ(g2_12(&buf), 0x1234);
         RSCache_BufferRelease(&buf);
     }
 }
@@ -345,7 +345,7 @@ test_varint2(void)
 static void
 test_strings(void)
 {
-    RSCACHE_TEST_GROUP("pjstr / gcstring / gstringnewline");
+    RSCACHE_TEST_GROUP("pjstr / pstrnl / gjstr / gstrnl");
 
     static const char* cases[] = {
         "", "a", "Resign", "Offer draw", "A longer string with spaces and 0123456789",
@@ -356,10 +356,10 @@ test_strings(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pjstr(&buf, cases[i], RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, cases[i]);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), strlen(cases[i]) + 1);
         rewind_for_read(&buf);
-        char* got = gcstring(&buf);
+        char* got = gjstr(&buf);
         RSCACHE_CHECK_STR_EQ(got, cases[i]);
         free(got);
         RSCache_BufferRelease(&buf);
@@ -369,26 +369,26 @@ test_strings(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pjstr(&buf, "old era", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(&buf, "old era");
         RSCACHE_CHECK_EQ(buf.data[buf.position - 1], 0x0A);
         rewind_for_read(&buf);
-        char* got = gstringnewline(&buf);
+        char* got = gstrnl(&buf);
         RSCACHE_CHECK_STR_EQ(got, "old era");
         free(got);
         RSCache_BufferRelease(&buf);
     }
 
     /* Byte transparency both ways: pjstr writes the bytes unchanged, and
-     * gcstring reads them back unchanged — including the 0x80..0x9F range. */
+     * gjstr reads them back unchanged — including the 0x80..0x9F range. */
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
         static const char high[] = { (char)0x80, (char)0x95, (char)0x99, 'a', ' ', 0 };
-        pjstr(&buf, high, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, high);
         static const unsigned char want[] = { 0x80, 0x95, 0x99, 'a', ' ', 0x00 };
         RSCACHE_CHECK_BYTES_EQ(buf.data, want, 6);
         rewind_for_read(&buf);
-        char* got = gcstring(&buf);
+        char* got = gjstr(&buf);
         RSCACHE_CHECK(got != NULL);
         RSCACHE_CHECK_EQ(strlen(got), 5);
         RSCACHE_CHECK_BYTES_EQ((const unsigned char*)got, want, 5);
@@ -402,9 +402,9 @@ test_strings(void)
         char one[2] = { (char)b, 0 };
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pjstr(&buf, one, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, one);
         rewind_for_read(&buf);
-        char* got = gcstring(&buf);
+        char* got = gjstr(&buf);
         RSCACHE_CHECK(got != NULL);
         RSCACHE_CHECK_EQ((unsigned char)got[0], b);
         RSCACHE_CHECK_EQ(got[1], 0);
@@ -420,9 +420,9 @@ test_strings(void)
         char one[2] = { (char)b, 0 };
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pjstr(&buf, one, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(&buf, one);
         rewind_for_read(&buf);
-        char* got = gstringnewline(&buf);
+        char* got = gstrnl(&buf);
         RSCACHE_CHECK(got != NULL);
         RSCACHE_CHECK_EQ((unsigned char)got[0], b);
         RSCACHE_CHECK_EQ(got[1], 0);
@@ -434,11 +434,11 @@ test_strings(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 0);
-        pjstr(&buf, "first", RSCACHE_JSTR_TERMINATOR_NULL);
-        pjstr(&buf, "second", RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, "first");
+        pjstr(&buf, "second");
         rewind_for_read(&buf);
-        char* first = gcstring(&buf);
-        char* second = gcstring(&buf);
+        char* first = gjstr(&buf);
+        char* second = gjstr(&buf);
         RSCACHE_CHECK_STR_EQ(first, "first");
         RSCACHE_CHECK_STR_EQ(second, "second");
         free(first);
@@ -618,7 +618,7 @@ test_ownership(void)
     {
         struct RSCache_Buffer buf;
         RSCache_BufferInitAlloc(&buf, 1024);
-        p4(&buf, 0xDEADBEEF);
+        p4_1234(&buf, 0xDEADBEEF);
         uint32_t size = 0;
         uint8_t* data = RSCache_BufferDetach(&buf, &size);
         RSCACHE_CHECK(data != NULL);
@@ -657,7 +657,7 @@ test_ownership(void)
         uint8_t storage[4] = { 0xAA, 0xBB, 0xCC, 0xDD };
         struct RSCache_Buffer buf = { .data = storage, .size = 4, .position = 0 };
         RSCACHE_CHECK_EQ(buf.owns_data, false);
-        RSCACHE_CHECK_EQ(g2(&buf), 0xAABB);
+        RSCACHE_CHECK_EQ(g2_12(&buf), 0xAABB);
         RSCACHE_CHECK(!RSCache_BufferEnsure(&buf, 3));
     }
 
@@ -667,20 +667,20 @@ test_ownership(void)
         struct RSCache_Buffer buf;
         RSCache_BufferInit(&buf, storage, sizeof(storage));
         RSCACHE_CHECK_EQ(RSCache_BufferRemaining(&buf), 8);
-        g4(&buf);
+        g4_1234(&buf);
         RSCACHE_CHECK_EQ(RSCache_BufferRemaining(&buf), 4);
         RSCACHE_CHECK_EQ(RSCache_BufferLength(&buf), 4);
-        g4(&buf);
+        g4_1234(&buf);
         RSCACHE_CHECK_EQ(RSCache_BufferRemaining(&buf), 0);
         /* Reading past the end yields 0 without moving the cursor. */
-        RSCACHE_CHECK_EQ(g4(&buf), 0);
+        RSCACHE_CHECK_EQ(g4_1234(&buf), 0);
         RSCACHE_CHECK_EQ(buf.position, 8);
     }
 
     /* pwrite of nothing is a no-op, including on a zero-capacity buffer. */
     {
         struct RSCache_Buffer buf = { 0 };
-        pbuf(&buf, NULL, 0);
+        pdata(&buf, NULL, 0);
         RSCACHE_CHECK_EQ(buf.position, 0);
     }
 }
@@ -697,36 +697,211 @@ test_mixed_record(void)
     RSCache_BufferInitAlloc(&buf, 0);
 
     p1(&buf, 1);
-    pbigsmart(&buf, 40000);
+    psmart2or4null(&buf, 40000);
     p1(&buf, 2);
-    pjstr(&buf, "Ring of stone", RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(&buf, "Ring of stone");
     p1(&buf, 3);
-    pshortsmart(&buf, -300);
+    psmart1or2s(&buf, -300);
     p1(&buf, 4);
-    p2(&buf, 65535);
+    p2_12(&buf, 65535);
     p1(&buf, 5);
-    pushortsmart(&buf, 12);
+    psmart1or2(&buf, 12);
     p1(&buf, 0);
 
     rewind_for_read(&buf);
 
     RSCACHE_CHECK_EQ(g1(&buf), 1);
-    RSCACHE_CHECK_EQ(gbigsmart(&buf), 40000);
+    RSCACHE_CHECK_EQ(gsmart2or4null(&buf), 40000);
     RSCACHE_CHECK_EQ(g1(&buf), 2);
-    char* name = gcstring(&buf);
+    char* name = gjstr(&buf);
     RSCACHE_CHECK_STR_EQ(name, "Ring of stone");
     free(name);
     RSCACHE_CHECK_EQ(g1(&buf), 3);
-    RSCACHE_CHECK_EQ(gshortsmart(&buf), -300);
+    RSCACHE_CHECK_EQ(gsmart1or2s(&buf), -300);
     RSCACHE_CHECK_EQ(g1(&buf), 4);
-    RSCACHE_CHECK_EQ(g2(&buf), 65535);
+    RSCACHE_CHECK_EQ(g2_12(&buf), 65535);
     RSCACHE_CHECK_EQ(g1(&buf), 5);
-    RSCACHE_CHECK_EQ(gushortsmart(&buf), 12);
+    RSCACHE_CHECK_EQ(gsmart1or2(&buf), 12);
     RSCACHE_CHECK_EQ(g1(&buf), 0);
     /* Exact consumption: the encoder wrote precisely what the decoder read. */
     RSCACHE_CHECK_EQ(buf.position, buf.size);
 
     RSCache_BufferRelease(&buf);
+}
+
+/* A borrowed buffer of `size` bytes over `backing`, whose bytes past `size` are
+ * a poison value: a reader that looks past the end sees non-zero data, so a
+ * zero result proves it stopped at `size` rather than read the poison. */
+static void
+short_buffer(
+    struct RSCache_Buffer* buf,
+    uint8_t* backing,
+    uint32_t backing_size,
+    const uint8_t* bytes,
+    uint32_t size)
+{
+    memset(backing, 0xff, backing_size);
+    if( size > 0 )
+        memcpy(backing, bytes, size);
+    RSCache_BufferInit(buf, backing, size);
+}
+
+static void
+test_short_read(void)
+{
+    RSCACHE_TEST_GROUP("short read latch");
+
+    uint8_t backing[16];
+    struct RSCache_Buffer buf;
+
+    /* Fresh buffers start unlatched, both modes. */
+    short_buffer(&buf, backing, sizeof(backing), NULL, 0);
+    RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    {
+        struct RSCache_Buffer owned;
+        RSCache_BufferInitAlloc(&owned, 0);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&owned));
+        RSCache_BufferRelease(&owned);
+    }
+    {
+        struct RSCache_Buffer designated = { .data = backing, .size = 0, .position = 0 };
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&designated));
+    }
+
+    /* An exact read-through does not latch. */
+    {
+        static const uint8_t bytes[] = { 1, 0, 2, 0, 0, 3, 0, 0, 0, 4 };
+        short_buffer(&buf, backing, sizeof(backing), bytes, sizeof(bytes));
+        RSCACHE_CHECK_EQ(g1(&buf), 1);
+        RSCACHE_CHECK_EQ(g2_12(&buf), 2);
+        RSCACHE_CHECK_EQ(g3_123(&buf), 3);
+        RSCACHE_CHECK_EQ(g4_1234(&buf), 4);
+        RSCACHE_CHECK_EQ(buf.position, buf.size);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    }
+
+    /* Each fixed-width read: returns 0, does not advance, latches. One byte
+     * short of each width so the poison would be read by an unguarded reader. */
+    {
+        static const uint8_t bytes[] = { 0x7f, 0x7f, 0x7f };
+        struct
+        {
+            const char* name;
+            uint32_t size;
+            int which;
+        } cases[] = {
+            { "g1", 0, 1 },      { "g1s", 0, 2 },         { "g2_12", 1, 3 },
+            { "g2s_12", 1, 4 },  { "g3_123", 2, 5 },      { "g4_1234", 3, 6 },
+            { "g8_12345678", 3, 7 }, { "g4f_1234", 3, 8 },
+        };
+        for( size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++ )
+        {
+            short_buffer(&buf, backing, sizeof(backing), bytes, cases[i].size);
+            long long got = -1;
+            switch( cases[i].which )
+            {
+            case 1: got = g1(&buf); break;
+            case 2: got = g1s(&buf); break;
+            case 3: got = g2_12(&buf); break;
+            case 4: got = g2s_12(&buf); break;
+            case 5: got = g3_123(&buf); break;
+            case 6: got = g4_1234(&buf); break;
+            case 7: got = g8_12345678(&buf); break;
+            case 8: got = (long long)g4f_1234(&buf); break;
+            }
+            RSCACHE_CHECK_EQ(got, 0);
+            RSCACHE_CHECK_EQ(buf.position, 0);
+            RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        }
+    }
+
+    /* The smart readers stop at the end instead of peeking the poison byte. */
+    {
+        int (*readers[])(struct RSCache_Buffer*) = {
+            RSCache_BufferGsmart2or4,
+            RSCache_BufferGsmart2or4null,
+            RSCache_BufferGsmart1or2s,
+            RSCache_BufferGsmart1or2,
+            RSCache_BufferGsmart1or2extended,
+            RSCache_BufferGvarint2,
+        };
+        for( size_t i = 0; i < sizeof(readers) / sizeof(readers[0]); i++ )
+        {
+            short_buffer(&buf, backing, sizeof(backing), NULL, 0);
+            RSCACHE_CHECK_EQ(readers[i](&buf), 0);
+            RSCACHE_CHECK_EQ(buf.position, 0);
+            RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        }
+        /* Peek byte present but its second byte is not: the two-byte form
+         * fails through G2 and still latches. */
+        static const uint8_t wide[] = { 0x80 };
+        short_buffer(&buf, backing, sizeof(backing), wide, sizeof(wide));
+        RSCACHE_CHECK_EQ(gsmart1or2(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        /* A varint2 whose continuation bit runs off the end: 0, the cursor
+         * unmoved, like every latching read (it returned the partial 1 and
+         * left the cursor past the first group). */
+        static const uint8_t cont[] = { 0x81 };
+        short_buffer(&buf, backing, sizeof(backing), cont, sizeof(cont));
+        RSCACHE_CHECK_EQ(gvarint2(&buf), 0);
+        RSCACHE_CHECK_EQ(buf.position, 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+    }
+
+    /* Strings: a terminator in range does not latch; a missing one does, and
+     * the bytes found are still returned. */
+    {
+        static const uint8_t ok[] = { 'a', 'b', 0 };
+        short_buffer(&buf, backing, sizeof(backing), ok, sizeof(ok));
+        char* s = gjstr(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+
+        static const uint8_t cut[] = { 'a', 'b' };
+        short_buffer(&buf, backing, sizeof(backing), cut, sizeof(cut));
+        s = gjstr(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+
+        short_buffer(&buf, backing, sizeof(backing), cut, sizeof(cut));
+        s = gstrnl(&buf);
+        RSCACHE_CHECK_STR_EQ(s, "ab");
+        free(s);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+    }
+
+    /* Sticky: later in-range reads and a manual rewind leave it set; only the
+     * explicit clear (or a re-init) resets it. */
+    {
+        static const uint8_t bytes[] = { 9, 8 };
+        short_buffer(&buf, backing, sizeof(backing), bytes, sizeof(bytes));
+        RSCACHE_CHECK_EQ(g4_1234(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g1(&buf), 9);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        buf.position = 0;
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCache_BufferClearShortRead(&buf);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g2_12(&buf), 0x0908);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+        RSCACHE_CHECK_EQ(g1(&buf), 0);
+        RSCACHE_CHECK(RSCache_BufferShortRead(&buf));
+        RSCache_BufferInit(&buf, backing, sizeof(bytes));
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&buf));
+    }
+
+    /* Writes never latch, including into an owned buffer that grows. */
+    {
+        struct RSCache_Buffer owned;
+        RSCache_BufferInitAlloc(&owned, 1);
+        p4_1234(&owned, 0x01020304);
+        p8_12345678(&owned, 5);
+        RSCACHE_CHECK(!RSCache_BufferShortRead(&owned));
+        RSCache_BufferRelease(&owned);
+    }
 }
 
 int
@@ -745,5 +920,6 @@ main(void)
     test_params();
     test_ownership();
     test_mixed_record();
+    test_short_read();
     return rscache_test_report("rsbuffer");
 }

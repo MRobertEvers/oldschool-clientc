@@ -576,8 +576,12 @@ ToriRSServer_CacheRevision(void)
 struct RSCache
 ToriRSServer_CacheProfile(void)
 {
-    return RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
-                                      g_cache_revision, 0);
+    struct RSCache profile = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, g_cache_revision, RSCACHE_QUIRK_NONE);
+
+    /* The cache revision names a revision 3rd/rscache has no table for. */
+    assert(profile.rev);
+    return profile;
 }
 
 static int g_pack_revision;
@@ -592,8 +596,13 @@ ToriRSServer_SetPackRevision(int revision)
 struct RSCache
 ToriRSServer_PackProfile(void)
 {
-    return RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
-                                      g_pack_revision > 0 ? g_pack_revision : g_cache_revision, 0);
+    struct RSCache profile = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
+        g_pack_revision > 0 ? g_pack_revision : g_cache_revision, RSCACHE_QUIRK_NONE);
+
+    /* The content tree's meta.ini names a revision 3rd/rscache has no table for. */
+    assert(profile.rev);
+    return profile;
 }
 
 struct ToriRSServerSceneWindow*
@@ -1220,13 +1229,12 @@ int
 ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
     struct ToriRSServerKindRecords records;
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_PackProfile();
 
     assert(records_in);
     records = *records_in;
     if( g_loc_configs )
         return g_loc_config_count;
-    profile = ToriRSServer_PackProfile();
 
     ToriRSServer_IdSlotsDense(records.ids, records.count, &g_loc_config_slots);
     g_loc_config_count = ToriRSServer_IdSlotsUsed(&g_loc_config_slots);
@@ -1924,7 +1932,7 @@ area_build_cache(
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
             struct RSCache_MapTerrain* terrain =
-                RSCache_MapTerrainNewFromCache(disk, map_x, map_z);
+                RSCache_PorcelainMapTerrainNewFromCache(disk, map_x, map_z);
 
             if( !terrain )
                 continue;
@@ -1940,7 +1948,7 @@ area_build_cache(
     {
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
-            struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(disk, map_x, map_z);
+            struct RSCache_MapLocs* locs = RSCache_PorcelainMapLocsNewFromCache(disk, map_x, map_z);
 
             if( !locs )
                 continue;
@@ -2079,7 +2087,7 @@ record_locs_zone(
  *
  * Both instanced passes are grouped by source square rather than by destination
  * zone: a house is dozens of destination zones pointing at a handful of source
- * squares — often one — and each `RSCache_MapTerrainNewFromCache` decrypts and
+ * squares — often one — and each `RSCache_PorcelainMapTerrainNewFromCache` decrypts and
  * decodes a whole 64x64x4 square. Walking destinations in the obvious order
  * would decode the same square up to 676 times.
  *
@@ -2164,7 +2172,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapTerrain* terrain =
-            RSCache_MapTerrainNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_PorcelainMapTerrainNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !terrain )
             continue;
@@ -2189,7 +2197,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapLocs* locs =
-            RSCache_MapLocsNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_PorcelainMapLocsNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !locs )
             continue;

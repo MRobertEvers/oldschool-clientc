@@ -718,8 +718,8 @@ check_terrain_roundtrip(
                     /* Overlay: opcode 2..49 then the overlay id. */
                     if( u16 )
                     {
-                        p2(&writer, 6);
-                        p2(&writer, 300);
+                        p2_12(&writer, 6);
+                        p2_12(&writer, 300);
                     }
                     else
                     {
@@ -730,21 +730,21 @@ check_terrain_roundtrip(
                 case 2:
                     /* Settings: opcode 50..81. */
                     if( u16 )
-                        p2(&writer, 49 + 5);
+                        p2_12(&writer, 49 + 5);
                     else
                         p1(&writer, 49 + 5);
                     break;
                 case 3:
                     /* Underlay: opcode 82+. */
                     if( u16 )
-                        p2(&writer, 81 + 7);
+                        p2_12(&writer, 81 + 7);
                     else
                         p1(&writer, 81 + 7);
                     break;
                 case 4:
                     /* Authored height, non-zero. */
                     if( u16 )
-                        p2(&writer, 1);
+                        p2_12(&writer, 1);
                     else
                         p1(&writer, 1);
                     p1(&writer, 42);
@@ -754,7 +754,7 @@ check_terrain_roundtrip(
                      * only `height` is consulted, because the fixup overwrites a
                      * zero height. This is the case that requires provenance. */
                     if( u16 )
-                        p2(&writer, 1);
+                        p2_12(&writer, 1);
                     else
                         p1(&writer, 1);
                     p1(&writer, 0);
@@ -762,7 +762,7 @@ check_terrain_roundtrip(
                 }
 
                 if( u16 )
-                    p2(&writer, 0);
+                    p2_12(&writer, 0);
                 else
                     p1(&writer, 0);
             }

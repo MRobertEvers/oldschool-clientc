@@ -54,24 +54,24 @@ RSCache_Dat2ConfigEnumDecodeInplace(
             break;
         case 3:
         {
-            char* s = gcstring(&buf);
+            char* s = gjstr(&buf);
             RSCACHE_FREE(entry->default_string);
             entry->default_string = s;
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_STRING);
             break;
         }
         case 4:
-            entry->default_int = g4(&buf);
+            entry->default_int = g4_1234(&buf);
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_INT);
             break;
         case 5:
         {
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_STRING_VALUES);
-            int size = g2(&buf);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                char* value = gcstring(&buf);
+                int key = g4_1234(&buf);
+                char* value = gjstr(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
@@ -93,11 +93,11 @@ RSCache_Dat2ConfigEnumDecodeInplace(
         case 6:
         {
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_INT_VALUES);
-            int size = g2(&buf);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                int value = g4(&buf);
+                int key = g4_1234(&buf);
+                int value = g4_1234(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
@@ -118,11 +118,11 @@ RSCache_Dat2ConfigEnumDecodeInplace(
         case 7:
         {
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_LONG_VALUES);
-            int size = g2(&buf);
+            int size = g2_12(&buf);
             for( int i = 0; i < size; i++ )
             {
-                int key = g4(&buf);
-                int64_t value = g8(&buf);
+                int key = g4_1234(&buf);
+                int64_t value = g8_12345678(&buf);
                 if( count >= key_cap )
                 {
                     int new_cap = key_cap < 8 ? 8 : key_cap * 2;
@@ -142,7 +142,7 @@ RSCache_Dat2ConfigEnumDecodeInplace(
             break;
         }
         case 8:
-            entry->default_long = g8(&buf);
+            entry->default_long = g8_12345678(&buf);
             RSCache_PresenceSet(&entry->present, RSCACHE_ENUM_FIELD_DEFAULT_LONG);
             break;
         default:
@@ -202,12 +202,12 @@ RSCache_Dat2ConfigEnumEncode(
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_INPUT_TYPE) )
     {
         p1(&buf, 1);
-        p1(&buf, (int)entry->input_type);
+        p1(&buf, (uint8_t)entry->input_type); /* a wire byte held in a (signed) char */
     }
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_OUTPUT_TYPE) )
     {
         p1(&buf, 2);
-        p1(&buf, (int)entry->output_type);
+        p1(&buf, (uint8_t)entry->output_type); /* a wire byte held in a (signed) char */
     }
 
     if( strings || ints || longs )
@@ -216,25 +216,25 @@ RSCache_Dat2ConfigEnumEncode(
         assert(entry->count <= 0xFFFF);
         assert(entry->count == 0 || entry->keys);
         p1(&buf, strings ? 5 : longs ? 7 : 6);
-        p2(&buf, entry->count);
+        p2_12(&buf, entry->count);
         for( int i = 0; i < entry->count; i++ )
         {
-            p4(&buf, entry->keys[i]);
+            p4_1234(&buf, entry->keys[i]);
             if( strings )
             {
                 assert(entry->string_values);
                 assert(entry->string_values[i]);
-                pjstr(&buf, entry->string_values[i], RSCACHE_JSTR_TERMINATOR_NULL);
+                pjstr(&buf, entry->string_values[i]);
             }
             else if( longs )
             {
                 assert(entry->long_values);
-                p8(&buf, entry->long_values[i]);
+                p8_12345678(&buf, entry->long_values[i]);
             }
             else
             {
                 assert(entry->int_values);
-                p4(&buf, entry->int_values[i]);
+                p4_1234(&buf, entry->int_values[i]);
             }
         }
     }
@@ -243,17 +243,17 @@ RSCache_Dat2ConfigEnumEncode(
     {
         assert(entry->default_string);
         p1(&buf, 3);
-        pjstr(&buf, entry->default_string, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, entry->default_string);
     }
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_DEFAULT_INT) )
     {
         p1(&buf, 4);
-        p4(&buf, entry->default_int);
+        p4_1234(&buf, entry->default_int);
     }
     if( RSCache_PresenceHas(has, RSCACHE_ENUM_FIELD_DEFAULT_LONG) )
     {
         p1(&buf, 8);
-        p8(&buf, entry->default_long);
+        p8_12345678(&buf, entry->default_long);
     }
 
     p1(&buf, 0);

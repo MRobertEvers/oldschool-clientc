@@ -62,11 +62,10 @@ enum
 static struct RSCache
 profile(void)
 {
-    struct RSCache p = RSCache_ProfileZero();
+    struct RSCache p = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 241, RSCACHE_QUIRK_NONE);
 
-    p.game = RSCACHE_GAME_OLDSCHOOL;
-    p.epoch = RSCACHE_EPOCH_DAT2;
-    p.revision = 241;
+    assert(p.rev);
     return p;
 }
 

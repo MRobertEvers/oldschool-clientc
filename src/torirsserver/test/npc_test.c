@@ -132,10 +132,7 @@ npc_group_open(
     int table;
 
     memset(group, 0, sizeof(*group));
-    group->profile = RSCache_ProfileZero();
-    group->profile.game = RSCACHE_GAME_OLDSCHOOL;
-    group->profile.epoch = RSCACHE_EPOCH_DAT2;
-    group->profile.revision = TORIRSSERVER_CACHE_REVISION;
+    group->profile = ToriRSServer_CacheProfile();
 
     group->disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( !group->disk )

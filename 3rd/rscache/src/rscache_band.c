@@ -264,7 +264,7 @@ RSCache_BandEncode(
             assert(list->count == 0 || list->arity == field->type_count);
             assert(list->count <= 0xFFFF);
             RSCache_BufferP1(&buffer, field->opcode);
-            RSCache_BufferP2(&buffer, list->count);
+            RSCache_BufferP2_12(&buffer, list->count);
             for( int t = 0; t < list->count; t++ )
             {
                 for( int e = 0; e < field->type_count; e++ )
@@ -277,7 +277,7 @@ RSCache_BandEncode(
                         put_string(&buffer, v->s);
                     }
                     else
-                        RSCache_BufferP4(&buffer, v->i);
+                        RSCache_BufferP4_1234(&buffer, v->i);
                 }
             }
             continue;
@@ -287,9 +287,9 @@ RSCache_BandEncode(
         if( field->wire == RSCACHE_REGISTER_WIRE_U1 )
             RSCache_BufferP1(&buffer, value);
         else if( field->wire == RSCACHE_REGISTER_WIRE_U2 )
-            RSCache_BufferP2(&buffer, value);
+            RSCache_BufferP2_12(&buffer, value);
         else
-            RSCache_BufferP4(&buffer, value);
+            RSCache_BufferP4_1234(&buffer, value);
     }
     RSCache_BufferP1(&buffer, 0);
     return RSCache_BufferLength(&buffer);
@@ -357,7 +357,7 @@ RSCache_BandDecode(
 
             if( RSCache_BufferRemaining(&buffer) < 2 )
                 return -1;
-            count = RSCache_BufferG2(&buffer);
+            count = RSCache_BufferG2_12(&buffer);
             RSCache_BandRecordAppendTuple(record, index, NULL, 0);
             for( int t = 0; t < count; t++ )
             {
@@ -384,7 +384,7 @@ RSCache_BandDecode(
                                 RSCACHE_FREE(tuple[k].s);
                             return -1;
                         }
-                        tuple[e].i = (int32_t)RSCache_BufferG4(&buffer);
+                        tuple[e].i = (int32_t)RSCache_BufferG4_1234(&buffer);
                     }
                 }
                 RSCache_BandRecordAppendTuple(record, index, tuple, field->type_count);
@@ -399,9 +399,9 @@ RSCache_BandDecode(
         if( reg->entries[index].wire == RSCACHE_REGISTER_WIRE_U1 )
             RSCache_BandRecordSet(record, index, RSCache_BufferG1(&buffer));
         else if( reg->entries[index].wire == RSCACHE_REGISTER_WIRE_U2 )
-            RSCache_BandRecordSet(record, index, RSCache_BufferG2(&buffer));
+            RSCache_BandRecordSet(record, index, RSCache_BufferG2_12(&buffer));
         else
-            RSCache_BandRecordSet(record, index, (int32_t)RSCache_BufferG4(&buffer));
+            RSCache_BandRecordSet(record, index, (int32_t)RSCache_BufferG4_1234(&buffer));
     }
     return (int)buffer.position;
 }

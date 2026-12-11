@@ -44,13 +44,18 @@ TEST_BINS := $(patsubst test/%.c,$(BUILD)/%,$(TEST_SRCS))
 # different set: make test CACHE_ROOT=/path/to/caches
 CACHE_ROOT ?= $(THIRD)/..
 
-.PHONY: all test clean tools
+.PHONY: all test clean tools check-forms
 .DEFAULT_GOAL := all
 
 all: $(UNITY_OBJ)
 
 tools: all
 	$(MAKE) -C tools
+
+# Forms take bytes, never a profile; revision tables and slot initialisers are
+# data. Must print `total 0` (src/forms/README.md).
+check-forms:
+	python3 tools/check_forms.py
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -92,6 +97,15 @@ $(BUILD)/test_pack_ident: test/test_pack_ident.c $(BUILD)/lc_pack.o $(BUILD)/cp_
 	$(CC) $(CFLAGS) -Itest -Itools/common -Itools/port_lostcity -Itools/cachepack -o $@ $< \
 		$(BUILD)/lc_pack.o $(BUILD)/cp_pack_ident.o $(LIB_OBJS) $(LDLIBS)
 
+# The contract suite tests cachepack's sprite decode (tools/cachepack/cp_sprite.c)
+# beside the library's: the two must read a pack the same way, and the file is
+# small enough to link without the rest of cachepack.
+$(BUILD)/cp_sprite.o: tools/cachepack/cp_sprite.c | $(BUILD)
+	$(CC) $(CFLAGS) -Itools/cachepack -c $< -o $@
+
+$(BUILD)/test_contract_fixes: test/test_contract_fixes.c $(BUILD)/cp_sprite.o $(LIB_OBJS) | $(BUILD)
+	$(CC) $(CFLAGS) -Itest -Itools/common -Itools/cachepack -o $@ $< $(BUILD)/cp_sprite.o $(LIB_OBJS) $(LDLIBS)
+
 # The field-register suite, for the same reason as the pack suite above:
 # `fields/<type>.ini` is the contract between the packer that writes a server band
 # and `src/torirsserver/torirs_server_servercodec.c` that reads it, and the two disagreeing
@@ -118,8 +132,10 @@ $(BUILD)/test_membership: test/test_membership.c $(BUILD)/cp_membership.o | $(BU
 
 # The bzip2 encoder is ours, so it is also checked against the reference bzip2
 # binary — our own decoder agreeing with our own encoder is not proof.
-$(BUILD)/bzip_interop_helper: test/bzip_interop_helper.c $(BUILD)/bzip_encode.o | $(BUILD)
-	$(CC) $(CFLAGS) -o $@ $< $(BUILD)/bzip_encode.o
+# bzip.o too: the encoder allocates through g_bzip_allocator, which bzip.c
+# defines. Linking the encoder alone was undefined on GNU ld.
+$(BUILD)/bzip_interop_helper: test/bzip_interop_helper.c $(BUILD)/bzip_encode.o $(BUILD)/bzip.o | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $< $(BUILD)/bzip_encode.o $(BUILD)/bzip.o
 
 # Run every test binary; fail the target if any one of them fails, but run them
 # all first so a single invocation reports every broken codec.
@@ -147,6 +163,8 @@ test: $(TEST_BINS) $(BUILD)/bzip_interop_helper
 	sh test/test_cachepack_value_text.sh $(CACHE_ROOT) || status=1; \
 	echo "==> cachepack npc recolall"; \
 	sh test/test_cachepack_npc_recolall.sh || status=1; \
+	echo "==> dump_stats"; \
+	sh test/test_dump_stats.sh $(CACHE_ROOT) $(BUILD) || status=1; \
 	exit $$status
 
 clean:

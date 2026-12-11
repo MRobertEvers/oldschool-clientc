@@ -215,12 +215,43 @@ RSCache_MapProceduralHeight(
 
 struct RSCache_Dat2Disk;
 struct RSCache_Dat2DiskArchive;
+struct RSCache_FileList;
 
-struct RSCache_MapTerrain*
-RSCache_MapTerrainNewFromCache(
+/**
+ * The maps-table archive id holding a square's terrain (`want_locs` false) or
+ * locs (true), or -1 when the cache has neither layout for it.
+ *
+ * Classic (named) layout: separate `mX_Z` / `lX_Z` archives looked up by name
+ * hash. Modern OldSchool caches (seen at revision 239) drop archive identifiers
+ * and store one multi-file archive per region id (`(x<<8)|z`), with terrain in
+ * file 0 and locs in file 1. The named form wins when both are present.
+ *
+ * `*out_file_index` is -1 for "whole archive payload", or the child file index
+ * inside a region group.
+ */
+int
+RSCache_MapDat2ArchiveId(
     struct RSCache_Dat2Disk* cache,
     int map_x,
-    int map_z);
+    int map_z,
+    bool want_locs,
+    int* out_file_index);
+
+/**
+ * Borrow the terrain or locs bytes from a loaded maps archive (named or
+ * region-grouped). On a region group the bytes live in `*out_files`, which the
+ * caller frees with RSCache_FileListFree after decoding (NULL otherwise).
+ * `cache` may be NULL when the archive's metadata is already initialised.
+ * False when a region group does not hold both files.
+ */
+bool
+RSCache_MapDat2Payload(
+    struct RSCache_Dat2Disk* cache,
+    struct RSCache_Dat2DiskArchive* archive,
+    bool want_locs,
+    char** out_data,
+    int* out_size,
+    struct RSCache_FileList** out_files);
 
 /**
  * Does this cache ship the map square at (map_x, map_z)?
@@ -255,8 +286,8 @@ RSCache_MapTerrainNewFromArchive(
 
 /** As above, but takes the tile widths from the cache profile instead of assuming
  *  the modern OSRS ones. Prefer this: a pre-209 dat2 square decodes as void under
- *  the wide layout (see RSCache_MapTerrainFlags). `cache` may be NULL, which keeps
- *  the legacy assumption. */
+ *  the wide layout (see RSCache_MapTerrainFlags). `cache` is required; the
+ *  profile-less RSCache_MapTerrainNewFromArchive is the legacy assumption. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromArchiveProfile(
     struct RSCache_Dat2DiskArchive* archive,
@@ -281,6 +312,7 @@ RSCache_MapTerrainNewFromArchiveProfileFlags(
     const struct RSCache* cache,
     int extra_flags);
 
+/** NULL for a stream that runs out before its last tile. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromDecodeFlags(
     char* data,
@@ -309,7 +341,9 @@ RSCache_MapTerrainNewFromDecodeFlags(
  * this writes overlay, settings, underlay, then the terminator, and the decoder
  * accepts them in any order.
  *
- * Returns bytes written, or 0 on failure.
+ * Returns bytes written, or 0 when `out_capacity` is below the bound or a tile
+ * holds a value the layout cannot carry (an overlay code outside 2..49,
+ * settings outside 0..32, an id past the tile-code width).
  */
 uint32_t
 RSCache_MapTerrainEncode(
@@ -356,12 +390,8 @@ RSCache_MapTerrainFree(struct RSCache_MapTerrain* map_terrain);
 bool
 RSCache_MapLocsEncrypted(const struct RSCache* cache);
 
-struct RSCache_MapLocs*
-RSCache_MapLocsNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z);
-
+/** NULL for a stream that runs out before its terminators. Empty input is a
+ *  square with no locs. */
 struct RSCache_MapLocs*
 RSCache_MapLocsNewDecode(
     char* data,

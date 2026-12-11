@@ -155,7 +155,7 @@ Legend: **COPY** = raw bytes move, **TRANSCODE** = decode → neutral struct →
 |---|---|---|
 | Formats present | 39,694 OB3 (`FF FF`) + 5,778 OB2 (no magic) | 34,625 V3 (`FF FD`) + 26,990 V2 (`FF FE`) |
 
-Path: `RSCache_ModelNewDecodeProvenance(bytes, size, &prov)` (trailer-sniffed, `model.c:1976-2003`) → `struct RSCache_Model` + `struct RSCache_ModelProvenance` → `RSCache_ModelEncodeFormat(model, prov, target, out, cap)` (`model.h:350`).
+Path: `RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, size, &prov)` (trailer-sniffed; with the cache's profile, `RSCache_ModelNewDecodeProfileProvenance`) → `struct RSCache_Model` + `struct RSCache_ModelProvenance` → `RSCache_ModelEncodeFormat(model, prov, target, out, cap)` (`model.h:350`).
 
 Target mapping, chosen so the section order never changes:
 
@@ -164,7 +164,7 @@ Target mapping, chosen so the section order never changes:
 
 Gotcha: `RSCache_ModelEncode` (no `Format`) **prefers `provenance->format`** (`model.c:2891-2896`), i.e. it would faithfully re-emit OB3 bytes. Import must call `RSCache_ModelEncodeFormat` with an explicit target.
 
-**UNVERIFIED and worth measuring before committing to normalisation:** whether the rev-239 OSRS/RuneLite client's `ModelData` decoder still accepts OB3 (`FF FF`). 3draster's own client certainly does — it goes through the same trailer-sniffing `RSCache_ModelNewDecodeProvenance` (`src/engine/torirs_model_from_rscache.c:397`). If RuneLite 239 also accepts it, OB3 becomes a **byte COPY** and the model risk collapses. The check is a 20-minute experiment: put one OB3 model at a free id in `cache.osrs239.baked`, point a loc at it, boot `./run-osrs239.sh`. **Do this in Phase 0.**
+**UNVERIFIED and worth measuring before committing to normalisation:** whether the rev-239 OSRS/RuneLite client's `ModelData` decoder still accepts OB3 (`FF FF`). 3draster's own client certainly does — it decodes through the revision's model set, which sniffs the same trailer stamps (`RSCache_ModelNewDecodeProfile`, `src/cache/rscache_io.h`). If RuneLite 239 also accepts it, OB3 becomes a **byte COPY** and the model risk collapses. The check is a 20-minute experiment: put one OB3 model at a free id in `cache.osrs239.baked`, point a loc at it, boot `./run-osrs239.sh`. **Do this in Phase 0.**
 
 **Texture ids inside faces are the real problem, not the container.** See §8.
 
@@ -247,7 +247,7 @@ Decode with the 530 profile, emit with `cp_unpack_{obj,npc,loc}` into rank-1 `.o
 
 ### 3.8 Sounds (idx4) — **COPY**, and this is the good news
 
-`RSCache_SoundCodecVersion` (`sound_synth.c:11-24`) returns `RSCACHE_CODEC_SOUND_SYNTH` for **every dat2 cache**, both 530 and osrs239. Format-identical → raw archive copy. Recon's `audioprobe --sweep` on 530 returned 0 failures across 485 samples / 668 tracks / 390 jingles / 148 patches.
+The revision tables' sound slots (`3rd/rscache/src/revisions/slots/slots_sound.h`, read through `RSCache_SoundSlotsFor`) name the same synth form, `RSCACHE_SYNTH_V2` (`RSCACHE_SOUND_SLOTS_DAT2`), for **every dat2 cache**, both 530 and osrs239. Format-identical → raw archive copy. Recon's `audioprobe --sweep` on 530 returned 0 failures across 485 samples / 668 tracks / 390 jingles / 148 patches.
 
 This is why sound is Phase 1 alongside sprites: it is the cheapest kind that still exercises the entire alloc → pack → membership → bake → JS5 loop.
 

@@ -159,20 +159,20 @@ login_os1_build(struct LoginOs1* h)
     RSCache_BufferInit(&rbuf, rsabuf, sizeof(rsabuf));
     p1(&rbuf, LOGIN_OS1_RSA_MAGIC);
     for( int i = 0; i < 4; i++ )
-        p4(&rbuf, h->seed[i]);
-    p8(&rbuf, (int64_t)0);
-    pjstr(&rbuf, h->password, 0);
+        p4_1234(&rbuf, h->seed[i]);
+    p8_12345678(&rbuf, (int64_t)0);
+    pjstr(&rbuf, h->password);
     rsalen = login_os1_rsaenc(h, rsabuf, (int)rbuf.position, rsaout, (int)sizeof(rsaout));
     if( rsalen <= 0 )
         return 0;
 
     RSCache_BufferInit(&bbuf, body, sizeof(body));
-    pjstr(&bbuf, h->username, 0);
+    pjstr(&bbuf, h->username);
     p1(&bbuf, h->net->lowmem ? 1 : 0);
     for( int i = 0; i < LOGIN_OS1_UID_BYTES; i++ )
         p1(&bbuf, 0);
     for( int i = 0; i < LOGIN_OS1_ARCHIVE_COUNT; i++ )
-        p4(&bbuf, g_login_os1_crc[i]);
+        p4_1234(&bbuf, g_login_os1_crc[i]);
     /* tinyenc: whole 8-byte blocks, any tail left in the clear. */
     xteas_encrypt((char*)body, (int)bbuf.position, h->seed);
 
@@ -180,10 +180,10 @@ login_os1_build(struct LoginOs1* h)
     p1(&obuf, h->net->reconnect && h->net->rev->reconnect_kind == NET_RECONNECT_CREDS
                   ? LOGIN_OS1_OP_GAMERECONNECT
                   : LOGIN_OS1_OP_GAMELOGIN);
-    p2(&obuf, 4 + rsalen + (int)bbuf.position);
-    p4(&obuf, h->net->rev->client_version);
-    pbuf(&obuf, rsaout, rsalen);
-    pbuf(&obuf, body, bbuf.position);
+    p2_12(&obuf, 4 + rsalen + (int)bbuf.position);
+    p4_1234(&obuf, h->net->rev->client_version);
+    pdata(&obuf, rsaout, rsalen);
+    pdata(&obuf, body, bbuf.position);
     h->out_len = (int)obuf.position;
     h->out_off = 0;
 

@@ -41,14 +41,14 @@ Verified against the reference binary rather than only against our own decoder:
 CRCs) and `bzip2 -dc` over 9 inputs including 64 KB of urandom and real cache
 bytes.
 
-### A2. `pjstr` / `gcstring` are byte-transparent over windows-1252 *(Resolved)*
+### A2. `pjstr` / `gjstr` are byte-transparent over windows-1252 *(Resolved)*
 
 Earlier reasoning treated this as unfixable: the decoder mapped bytes 128–159
 through a Unicode table then truncated with `(char)`, which is not injective
 (bytes 149 and 153 both land on `0x22`, and the truncated results collide with
 ordinary ASCII). That argued correctly against inventing a *reverse* map on the
 encoder — but the defect was the map on the *decoder*. Two other read paths in
-the same library (`RSCache_BufferReadParams`, npc opcodes 2 / 30–34) already
+the same library (`RSCache_BufferGparams`, npc opcodes 2 / 30–34) already
 returned raw wire bytes.
 
 Both directions are now byte-transparent: decoded strings are windows-1252 wire
@@ -276,11 +276,12 @@ prototyping in Python before writing the C.)
 
 ### B6. `clientscript` trailer flag is unconditional *(Gap)*
 
-`RSCache_ClientScriptFlags` returns `LEGACY` for every profile, which is what the
-client already hardcoded at its single call site. **No revision threshold for the
-trailer width has been verified against a cache**, and guessing one would silently
-break script decode on whichever side of the guess is wrong. The function exists to
-give the decision one home, not to change it.
+The revision tables name the trailer form in `misc.clientscript`:
+`clientscript_v2` (long-stack counts) for OldSchool 237 on, `clientscript_v1`
+everywhere else (`RSCache_ClientScriptProfileForm`). **That threshold has not been
+verified against a cache's bytes**: the client does not trust it and tries
+`clientscript_v1` quietly, then `clientscript_v2`, so a wrong guess is refused by the
+footer check rather than misread.
 
 ### B7. `LARGE_MODEL_IDS` is defined but never set *(Gap)*
 
@@ -422,35 +423,48 @@ recording a width bit per delta; not worth it for a canonically-shorter encoding
 *`cache.643`, 85.9% byte-exact.* This one is a **decoder** gap, not an encoder one —
 see B12.
 
-### B11. The model trailing region is carried, not understood *(Gap)*
+### B11. The model trailing region is carried, not understood *(Gap, narrowed)*
 
-Bytes between the last section this library decodes and the trailer are preserved
-verbatim in `RSCache_ModelProvenance.tail`. Two distinct things live there:
+Bytes no section of a model form decodes are preserved verbatim in the
+provenance (`struct RSCache_ModelProvenance`, `src/datatypes/model.h`) and
+written back where they were read. What lives there, as the code stands:
 
-- **ob3/v3 only:** the complex and cube texture mapping blocks. The decoder reads the
-  *simple* (render type 0) p/m/n triples and skips the rest, sizing them as parallel
-  column blocks of 19 bytes per complex triangle plus 2 per cube triangle. Since they
-  are never decoded they cannot be re-derived, only copied.
-- **v2/ob3/v3:** a gate byte whose non-zero value introduces one further per-face
-  block, then a flag byte whose non-zero value introduces 10 more bytes. This shape
-  was established by measurement — reading the region that way accounts for the file
-  length **exactly** on all 2676 v2 models in four caches, where ignoring it left every
-  one of them short by `face_count + 1`. The per-face block holds small values (0-3, in
-  runs) and is set on roughly a fifth of v2 models. What it *means* is not established,
-  so it is carried rather than interpreted.
+- **OB3 complex/cube texture mapping — now decoded.** The first cut read only the
+  *simple* (render type 0) p/m/n triples and carried the complex and cube blocks
+  in the tail. `model_ob3_v1` now reads all six column sections (simple p/m/n,
+  complex p/m/n, scale -- 6, 7 or 9 bytes by the in-file version -- rotation,
+  direction, speed and cube translation) into the model's `texture_scale_*` /
+  `texture_rotation` / ... arrays and re-encodes them from the model, so complex
+  triangles can be edited. OB3's tail starts after the mapping: the
+  trailing-flag block, the particle/billboard payloads, the version byte.
+- **mat (FF FD) mapping columns — carried byte for byte, not decoded.** 17 bytes per
+  render-type 1..3 triangle plus 2 per cube triangle, in five columns, kept in
+  `prov->mapping`. The layout reserves them but the reference client never reads
+  them, so what each column means is not established (OB3's columns have other
+  widths; its field assignment does not transfer). The encoder writes them back
+  when their length still matches the model's render types, zeros when there are
+  none, and refuses a mismatch. `test_model_fixes` pins the length
+  (`complex * 17 + cube * 2`) and the round trip.
+- **The faceZOffsets gate (ext FF FE / mat FF FD).** What the first cut measured as
+  "a gate byte whose non-zero value introduces one further per-face block" is the
+  faceZOffsets section: gate 1 and a byte per face, decoded into `face_z_offsets`.
+  Any other gate value reads as "no offsets" (the reference does the same) and is
+  kept in `prov->face_z_gate` -- or -1 when no byte was left for it -- so a
+  re-encode writes the same byte. `test_model_fixes` round-trips random gates.
+- **The trailing-flag block** -- a flag byte whose non-zero value introduces 10 more
+  bytes -- is carried in `prov->tail`: in mat in front of the faceZOffsets section, in
+  OB3 after the mapping; in ext whatever follows the faceZOffsets section is carried
+  whole. Reading the region as gate + offsets + flag block accounts for the file
+  length **exactly** on all 2676 v2 models in four caches (measured by the first cut,
+  where ignoring it left every one short by `face_count + 1`). What the block *means*
+  is not established.
 
 Consequences, both bounded and deliberate:
 
 - A model authored from scratch (no provenance) gets the minimal instance of the
-  trailing structure — two zero bytes — rather than nothing. Not cosmetic: `decode_ob3`
-  and `decode_version3` read a byte there without checking they are still inside the
-  file, so a body ending at the trailer had them read the vertex count as a flag and,
-  if it were non-zero, ten bytes from past the end.
-- Editing a model's *complex* texture triangles is not supported. Simple triangles are
-  re-encoded from the struct and can be edited freely.
-
-The fix is to decode the region properly, which is a decoder change and out of scope
-here. Until then the encoder is faithful without being complete.
+  trailing structure — two zero bytes for OB3, a zero flag and a zero gate for mat, a
+  zero gate for ext — rather than nothing. Not cosmetic: the decoders read a byte there unconditionally.
+- Editing mat's complex/cube mapping is not supported: it is carried, not modelled.
 
 ### B12. `cache.643` models — fixed; the rest of 643 followed *(Resolved)*
 
@@ -1110,16 +1124,20 @@ Two smaller points from the same work:
 - The npc `_consumed` field was only assigned on the opcode-0 path, so every other exit left it
   at zero — indistinguishable from "read nothing". A partial decode has to report how far it
   got or the diagnostic is worthless.
-- The thirty added opcodes are consumed but **not stored**. Inventing struct members for
-  fields nothing reads would make the encoder lossy, which the round-trip suite would then have
-  to be taught to ignore. The one worth promoting later is **127, `basTypeId`** — it redirects
-  an npc's idle and walk sequences through a separate type, so a 643 npc animates from it
-  rather than from opcodes 13/14.
+- The thirty added opcodes were first consumed but **not stored**. *Since:* the RS2 forms
+  keep every opcode they read -- in a typed field, or as its payload bytes in `raw_ops` --
+  and write it back (B23), and **127, `basTypeId`** is promoted to `bas_type_id`: it
+  redirects an npc's idle and walk sequences through a separate type, so a 643 npc animates
+  from it rather than from opcodes 13/14.
 
-All gates are conditional on flags only the 643 profile sets, so OldSchool and dat1 decode
-byte-for-byte as before; the full round-trip suite is green across all six OSRS caches.
+The gates were first conditional on flags only the 643 profile set. *Since:* the RS2
+layouts are forms of their own (`loc_rs2_v1`, `npc_rs2_v1`, ...), named only by the RS2
+revision tables, so OldSchool and dat1 decode byte-for-byte as before; the full round-trip
+suite is green across all six OSRS caches.
 
-**Still open: `obj` cannot be measured.** `RSCache_Dat2ConfigObj` has no `_consumed` field, so
+**Was open, since closed: `obj` could not be measured.** `RSCache_Dat2ConfigObj` now has
+`_consumed`, and `test_rs2_sweep` reports **20,711 / 20,711** 643 obj records exact. As first
+found: `RSCache_Dat2ConfigObj` had no `_consumed` field, so
 the sweep can only report that the decoder returned non-NULL — which it does for all 20,711
 643 records while still logging ~150 buffer overruns per cache. The sweep prints that column
 under "returned" rather than "exact" so the number is not mistaken for consumption, but the
@@ -1293,7 +1311,9 @@ a trailing `SynthFilter` + envelope when the engine was rewritten. The two flavo
 indistinguishable byte-for-byte at record level — the only signal is that a whole container
 stops consuming exactly, which is a property of the *file*, not the record. Parse 254 with
 filters and it desyncs on the second record; parse 377 without and it desyncs immediately.
-So `RSCache_SoundCodecVersion` states the boundary from the profile, at RS2 revision 377.
+So the revision table states the boundary: each revision's sound slots
+(`src/revisions/slots/slots_sound.h`, read through `RSCache_SoundSlotsFor`) name the synth
+form, and the filtered `RSCACHE_SYNTH_V2` starts at the rs377 table.
 
 *Gap:* no cache in the corpus sits between 255 and 376, so the exact revision that
 introduced the filter is unmeasured. 377 is the earliest cache that has it and 254 the
@@ -1432,17 +1452,31 @@ task keeps an owned byte copy and cursor per `(group, file)` so sibling
 records advance one stream. Exact leftover-byte check under
 `TORIRS_WORLDMAP_DEBUG`.
 
-### B23. Rev 727 is decode-only, and 29 npc records stay short *(Gap)*
+### B23. Rev 727's encoders are proven by round trip only, and 29 npc records stay short *(Gap)*
 
-`cache.rs727_preeoc` decodes through a new profile (`rev_dat2_rs727.c`) that pins its
-own npc and obj codecs — `RSCACHE_CODEC_NPC_RS2_BUILD669` and
-`RSCACHE_CODEC_OBJ_RS2_BUILD670`. Two shortfalls, both deliberate.
+`cache.rs727_preeoc` decodes through its own revision table
+(`src/revisions/tables/rs727.c`), whose npc and obj slots name forms of their own —
+`npc_rs2_v2` (build 669) and `obj_rs2_v3` (build 670). (They were first codec pins,
+`RSCACHE_CODEC_NPC_RS2_BUILD669` / `RSCACHE_CODEC_OBJ_RS2_BUILD670`, set by a
+`rev_dat2_rs727.c` constructor; both are deleted.) Two shortfalls, both deliberate.
 
-**No encoder.** Only the decode side exists, so this profile must not be used to write
-a cache. The usual validation here is a byte-exact round trip (B2, B3); the check used
-instead is exact consumption, which is what a decode-only path can be held to: a config
-record ends with opcode 0 at exactly its file length, so a wrong payload width anywhere
-makes a record miss its terminator.
+**Encoders without a cache to prove them on.** This revision, and 530 and 634,
+used to be decode-only: their revisions' encode slot named the OldSchool layout
+(`obj_osrs_v1`; npc wrote the pre-210 OldSchool stream for build 669), so an RS2 record
+written back came out in a layout its own decoder misreads. Each RS2 form now has its
+own puts (`obj_rs2_v1`..`v3`, `npc_rs2_v1`, `npc_rs2_v2`): every opcode decode reads is
+kept -- in a typed field, or, where the struct has none, as its payload bytes
+(`raw_ops`; build 669's morph words in `morph_b669_*`) -- and written back, and a value
+the layout cannot carry makes the encode return 0. The obj revisions' separate
+`obj_encode` slot is gone: a revision encodes with the form it decodes with.
+
+No RS2 cache is available here, so these encoders are proven only by round trip:
+`test_obj_fixes` and `test_npc_fixes` hold decode -> encode -> decode lossless for every
+form over fixed-seed records that use every opcode, and the rs727 profile re-encodes a
+hand-built build-669 record byte for byte. The real-cache check is still exact
+consumption, below: a config record ends with opcode 0 at exactly its file length, so
+a wrong payload width anywhere makes a record miss its terminator. Until an RS2 cache
+has been round-tripped, treat writing one with these profiles as unverified.
 
 | Type | Records | Consume exactly |
 |---|---|---|
@@ -1466,34 +1500,35 @@ and had silently corrupted every record past it: npc opcodes 0x01/0x3C and every
 model field hold **varuint** ids from build 669/670, not u16 — two bytes when the top
 bit of the first is clear, four when it is set.
 
-### B24. OldSchool revision 1 — the launch cache, four codecs of its own *(Resolved, measured)*
+### B24. OldSchool revision 1 — the launch cache, forms of its own *(Resolved, measured)*
 
 `cache.osrs1` is the 16 February 2013 launch build (OpenRS2 cache 241), a 2007-era
-engine on JS5. Profile `osrs1` (`rev_dat2_osrs1.c`; `[cache:boot] epoch=dat2
-game=oldschool revision=1`). Each type was compared opcode by opcode with the launch
-client's own decoder (Lost City's refactor of it) and then measured over every record
-by `test_osrs1`.
+engine on JS5. Revision table `osrs1` (`src/revisions/tables/osrs1.c`; `[cache:boot]
+epoch=dat2 game=oldschool revision=1`). Each type was compared opcode by opcode with
+the launch client's own decoder (Lost City's refactor of it) and then measured over
+every record by `test_osrs1`.
 
-Revision 1 is below every OldSchool gate, and for most types that is the whole story:
-npc, obj, spotanim, idk, flo/flu, inv, enum, varbit, varp, frame, framemap, model,
-sprite, texture (V1), font metrics (V1, 257 bytes), map terrain (u8) and map locs
-(XTEA) all consume every record exactly with no pin. Four streams match no existing
-codec and are pinned:
+Revision 1 predates every OldSchool layout change, and for most types osrs184's form
+is the whole story: npc, obj, spotanim, idk, flo/flu, inv, enum, varbit, varp, frame,
+framemap, model, sprite, texture (v1), font metrics (v1, 257 bytes), map terrain (u8)
+and map locs (XTEA) all consume every record exactly. The slots that differ:
 
-| Type | Codec | What differs |
+| Type | Form | What differs |
 |---|---|---|
-| loc | `RSCACHE_CODEC_LOC_OSRS1` | 78/79 carry no retain byte. Without it 149 of 26,210 records missed their terminator. |
-| component | `RSCACHE_CODEC_DAT2_COMPONENT_OSRS1` | IF3 has no mode bytes, no type-0 no-click-through byte, a type-5 tiling byte instead of alpha + tiling, no type-6 trailing short, no type-9 line direction. 3,123 IF3 + 21,769 IF1 components, all byte-exact. |
-| clientscript | `RSCACHE_CODEC_CLIENTSCRIPT_OSRS1` | the launch container (README, CS2). 209/209 byte-exact. |
-| sequence | `RSCACHE_CODEC_SEQUENCE_V1` | what the 220 gate already picks; stated so no later gate moves it. |
+| loc | `loc_osrs_kronos_v1` (existing) | 78/79 carry no retain byte — the stock-184 shape. Under `loc_osrs_v1` 149 of 26,210 records missed their terminator. |
+| component | `component_osrs_launch_v1` (new) | IF3 has no mode bytes, no type-0 no-click-through byte, a type-5 tiling byte instead of alpha + tiling, no type-6 trailing short, no type-9 line direction. 3,123 IF3 + 21,769 IF1 components, all byte-exact. |
+| clientscript | `clientscript_launch_v1` (new) | the launch container (README, CS2). 209/209 byte-exact. |
+| cs2 commands | `cs2_commands_launch_v1` (new) | the launch ScriptRunner's shapes for 1000/1001/2000/2001/3201/3601/3622/5003/5004/5008/5010/5011/5017 (the cs2vm2 `OSRS_1` dialect's `_V1` and `OSRS1_` rows). |
+| sequence | `seq_osrs_v1` (existing) | what every pre-220 table names. |
 
 **What is not byte-exact, and why.** obj (25%), npc (1%), loc (5%), sequence (44%),
 spotanim (96%) and overlay (80%) re-encode in our opcode order (B3). The same-length
 shortfall — 143 obj, 215 npc, 2 sequence records — is **duplicate opcodes** in Jagex's
 records (npc 6 carries op 31 "Attack" twice, obj 369 opcode 1 twice, sequence 1771
 opcode 7 twice): the later one wins in the client and in our decode, so one copy is
-not written back. Nothing is lost that the client reads. 671 of 1,041 sprite packs are
-stored column-major and re-encode row-major (B3b); every pack is the same length.
+not written back. Nothing is lost that the client reads. Sprite packs, 671 of them
+stored column-major, re-encode byte-exactly since the sprite forms keep the pixel order
+(all 1,041; before them 370, B3b).
 
 **Config groups the client never reads.** Groups 2, 11 (params: 290 records, all
 empty), 15, 18, 19 and 20-25 exist and hold only one-byte empty records; struct, area,
@@ -1512,29 +1547,32 @@ have unbalanced note on/off pairs in the source data (test_music reports, and pa
 
 ## C. Open — real defects deliberately not fixed
 
-### C1. dat2 npc has no reference defaults, and it reaches rendering *(Open)*
+### C1. dat2 npc had no reference defaults, and it reached rendering *(Resolved)*
 
-The dat2 npc decoder `calloc`s, so every unset field reads **0**. The reference —
-and *this library's own dat1 npc decoder*, which does `npc->readyanim = -1` —
-defaults the animation, scale and level fields to **-1**.
+As found: the dat2 npc decoder `calloc`'d, so every unset field read **0**. The
+reference — and *this library's own dat1 npc decoder*, which does
+`npc->readyanim = -1` — defaults the animation, scale and level fields to **-1**.
+Two consequences followed:
 
-Two consequences:
+1. For encoding, "absent" and "present with value 0" were the same state, so
+   explicitly-zero fields got omitted. Semantic round-trip was 100%; the bytes were
+   just shorter, which capped npc at ~0% exact / 33% same-length.
+2. **Independently of encoding:** a dat2 npc with no opcode 13 got
+   `standing_animation = 0` rather than -1, and that value reached the world as a
+   sequence id. Asking for sequence 0 is not the same as asking for no animation.
 
-1. For encoding, "absent" and "present with value 0" are the same state, so
-   explicitly-zero fields get omitted. Harmless: semantic round-trip is 100%; the
-   bytes are just shorter. This is what caps npc at ~0% exact / 33% same-length.
-2. **Independently of encoding:** a dat2 npc with no opcode 13 gets
-   `standing_animation = 0` rather than -1, and that value reaches the world as a
-   sequence id (`info->idle->readyanim`, `src/world/world_cycle.c:32`). Asking for
-   sequence 0 is not the same as asking for no animation — and dat1 and dat2
-   disagree about the same logical field.
+It was held open because it changed what the client renders and the two halves
+belonged together. Both are now done:
 
-**Not fixed because** it changes what the client renders, it is pre-existing, and
-validating it needs an actual NPC render rather than an offline boot. Closing it
-would also let the encoder distinguish absent from zero and raise byte-exactness
-substantially, so the two changes belong together.
-
-Documented in `dat2_config_npc.h` with the same reasoning.
+- Every decode starts from `RSCache_Dat2ConfigNpcInit` (the defaults live in
+  `src/forms/npc/npc_parts.c`): every animation -1, `size` 1, the scales 128,
+  `rotation_speed` 32, `combat_level` / `varbit_id` / `varp_index` -1,
+  `overlap_tint_hsl` 39188, every stat 1, the movement sounds -1.
+- The record carries `present`, one bit per field the stream stated, and the encoder
+  writes exactly those fields, so a stated 0 and an absent field are distinct and a
+  field stated at its default is written back (`dat2_config_npc.h`, "What it
+  writes"). `test_npc_fixes` and `test_npc_forms` decode, re-encode and compare
+  against these defaults.
 
 ---
 
@@ -1558,7 +1596,7 @@ exception to "only add the write half".
 | D13 | **`decode_ob3` re-read the texture render type from the mapping section** instead of the array it had already read from the head of the file, consuming 7 bytes per simple triangle where its *own* offset arithmetic 20 lines earlier allots `simpleTextureFaceCount * 6`. Every texture triangle after the first therefore took its p/m/n from one byte too far along. Self-inconsistent within one function, and again `version3` reads the stored array. | Three models in `cache.osrs184` failed the round trip with `textured_p_coordinate` diverging and the output one byte short. Both went to zero with the fix, and the ob3 byte-exact rate went to 100%. |
 | D14 | **`decode_ob3` discarded the texture render types entirely** — read into a local, never stored — even though `struct RSCache_Model` has the field and `version3` fills it. Without it there is no way to tell a simple texture triangle from a complex one after the fact, and the two are sized differently, so the mapping section could not be laid out at all. | Found writing the encoder: the section length was unknowable from the struct. |
 | D15 | **Four arrays were `malloc`'d but only partially written**, leaving uninitialised heap where the reference implementation reads a zeroed array: `face_indices_a/b/c` (a face with index type 0 assigns none of them) in ob3/v2/v3, and `face_texture_coords` plus `textured_p/m/n_coordinate` (written only for textured faces / render-type-0 triangles) in ob3 and v3. Switched to `calloc`, which is also what Java's zero-initialised arrays give the reference. | Found by the round-trip comparison, which was nondeterministic until the reads were defined. Index type 0 occurs in no OSRS cache, but it does occur 355 times in `cache.643`. |
-| D16 | **`RSCache_RevisionAtLeast` compared revisions across lineages.** dat1 revisions run to 254 in a 2004-era sequence; OldSchool restarted from 1 and is now in the 230s. With no lineage guard, a dat1 rev-254 profile satisfied **every** threshold in the library — 210, 220, 226, 237 — each one switching a decoder to a field layout that postdates the cache by nearly twenty years. Renamed to `RSCache_RevisionAtLeastOsrs` so the lineage is unmissable at the call site; step 1 now requires `game == OLDSCHOOL` (originally an OSRS *epoch* value that had been overloaded to carry lineage). | Latent until Phase 7: nothing passed a real profile to a `Flags` function, so the comparison never ran on a dat1 cache. Found by hand-evaluating `RSCache_Dat2ConfigLocFlags` for the rev-254 profile *before* wiring it up — it would have added `OSRS_220` to every dat1 loc decode. Now pinned by a test that asserts a dat1 profile clears all four thresholds and that its loc flags are exactly `RSCACHE_CONFIG_LOC_DECODE_DAT`. |
+| D16 | **`RSCache_RevisionAtLeast` compared revisions across lineages.** dat1 revisions run to 254 in a 2004-era sequence; OldSchool restarted from 1 and is now in the 230s. With no lineage guard, a dat1 rev-254 profile satisfied **every** threshold in the library — 210, 220, 226, 237 — each one switching a decoder to a field layout that postdates the cache by nearly twenty years. Renamed to `RSCache_RevisionAtLeastOsrs` so the lineage is unmissable at the call site; step 1 now requires `game == OLDSCHOOL` (originally an OSRS *epoch* value that had been overloaded to carry lineage). | Latent until Phase 7: nothing passed a real profile to a `Flags` function, so the comparison never ran on a dat1 cache. Found by hand-evaluating `RSCache_Dat2ConfigLocFlags` for the rev-254 profile *before* wiring it up — it would have added `OSRS_220` to every dat1 loc decode. Was pinned by a test that a dat1 profile clears all four thresholds and that its loc flags are exactly `RSCACHE_CONFIG_LOC_DECODE_DAT`. **Since removed with the predicate:** `RSCache_RevisionAtLeastOsrs/Rs2` are deleted -- every layout is the form a revision table names, so no code compares revision numbers to pick one (`make check-forms` keeps the names out of `src/`). The lc254 table names the dat1 loc form, and the loc tests pin every table's slot against the old derivation. |
 | D17 | **`VarPManager_GetVarbit` and `SetVarbitOptimistic` masked one bit too narrow.** `endbit` is inclusive, so the width is `endbit - startbit + 1`; both functions used the difference alone. Every varbit read one bit short, and a **single-bit** varbit — `startbit == endbit`, the commonest shape — hit the `bit_count <= 0` guard and returned 0 for every possible varp value. The reference masks with `(1 << (msb - lsb + 1)) - 1`. | The cache settles the inclusive question: varbits 0..4 of `cache.osrs230` are `start=end=0,1,2,3,4` — five consecutive one-bit flags in varp 318, which would all be zero-width under an exclusive reading. Invisible because `varbit_count` was always 0, and because **the existing test could not discriminate**: it read `var[0] = 0x0E` and expected 7, which holds at both 3 and 4 bits wide since bit 4 is clear. Rewritten to use `0x1E`, where the two readings differ (15 vs 7), plus a single-bit case and a write-then-read check. |
 | D19 | **The loc group memo tested the group-local id, not the global one.** `dat2_buildcache_locs_init_from_archive_based` skipped a record when `dat2_buildcache_loc_get(id)` already had it — but `id` is the *file* id, which a sharded RS2 group numbers `0..255` locally. Once group 0 was resident, every file of every later group looked "already loaded" and was skipped wholesale, so only 4 of 100 loc definitions ever reached the provider. | Group 0 was the **only** group that worked, because there `base_id + id == id` and the bug is invisible — a textbook case of the identity case hiding an off-by-base. Found by printing the group, base and post-init lookup together: `loc 3825 -> table 16 group 14 base 3584 files 256 file_ids=yes -> get=MISS` proved the archive and addressing were all correct and the *add* was not. Fixing it took the 643 world from 6 models to **72** — exactly the count an independent cache-side probe predicted. |
 | D18 | **Two independent allow-lists silently made whole cache tables unreachable.** `RSCache_Dat2DiskIsValidTableId` (reference tables) and `dat2_cache_table_supported` in `src/platform/platform_x_io.c` (archive reads) each enumerated only the *named* OSRS tables. An id absent from the list was skipped **before** any read, so it presented as "decode failed" or an empty result rather than "this table is not allowed" — nothing logged the rejection. Both had to be widened before the RS2 branch (tables 16-22) could be read at all. | The first surfaced as `tables[16] = NULL` while `255/16` loaded fine by hand and decoded to 224 dense groups. The second surfaced *after* that fix as `Failed to decode dat2 loc group for loc N` for every id, with the group demonstrably present. **The lesson is the pattern, not either instance:** an allow-list keyed on names conflates "unknown to us" with "not present", and the second copy cost an extra debugging cycle because the first fix did not prompt a search for siblings. |
@@ -1567,11 +1605,11 @@ exception to "only add the write half".
 | D22 | **A protothread read a worklist id into a local, then used it after the await.** The procedural-texture dependency walk in `task_dat2_texture_load.c` set `dep_id` before `PT_YIELD` and used it after, but a protothread resumes at the yield with the frame's locals gone — so the decoded program was stored under whatever garbage the slot held. Every later `texture_source`/`sprite_source` lookup missed. Both worklists now keep the in-flight id on the task struct, and the program is re-read through the cache after the await rather than carried across it. | **The value was a cache key, not an index, which is why it was silent.** A corrupted index would have tripped a bounds check; a corrupted key just files the program somewhere nothing looks, and the symptom appears much later as a missing dependency. It was separable from a coverage gap only because the failure reported `unsupported=0` — no unported operation had run — and because an independent probe confirmed all 12 textures' closures were fully supported. 12 refusals became 1, the remainder being a known decode gap. |
 | D23 | **The client's default spawn square is not universally loadable, and failed as "no scenery" rather than "no keys".** `app_world_load_begin` hardcoded 50,50 with only `TORIRS_WORLD_MAP` able to override it. `cache.643` ships XTEA keys for 1,591 loc squares and 50,50 is not one of them — nor 49,49 / 50,49 / 51,49 / 51,50, a hole directly over Lumbridge. Added a `[cache:boot] spawn=<x>,<z>` manifest key (env still wins, a server REBUILD_NORMAL wins over both) and set the 643 manifest to a keyed square. | **Terrain archives are not encrypted; only `l*` loc archives are.** So an unkeyed square renders ground perfectly and then zero locs — which reads as a renderer or loc-decode fault, not as missing keys, and is indistinguishable from one without checking `world_load`'s loc count. It also hid behind every measurement taken with an explicit `TORIRS_WORLD_MAP=40,55`: the square that was verified working was never the square the client actually booted. Worth generalising — when a default is only valid for some inputs, an override existing is not the same as the default being right. |
 | D24 | **Removing the table allow-lists left a bare range walk, which probed tables the cache never had.** `init_reference_tables` iterated 0..TABLE_COUNT and printed `Failed to load referencetable N` for each absent one, so every OldSchool boot emitted ~14 spurious failures for RS2's tables 23..34. Now gated on `dat2disk_table_present` — a table exists iff its `.idxN` file does. Absence is silent; a table whose index exists but whose reference table will not load is still reported. | **The fix for D18/D21 was right but incomplete: the question was never "which ids do we know", it is "which does this cache have".** Both a name allow-list and a range walk answer it from the library's side and are wrong in opposite directions — one hides real tables, the other invents missing ones. The cache itself is authoritative and free to ask. Also a reminder that log noise is a defect: 14 lines of routine "failure" per boot is exactly what trains someone to stop reading the log that would have shown D23. |
-| D25 | **Identity fields were declared by every revision module and read by almost none.** `game` was written and never consulted; lineage was smuggled via a third `epoch` value (`EPOCH_643`) while 643 suppressed `revision` to `UNKNOWN` so it could never match a threshold — which made manifests unable to select it except by the `0 == UNKNOWN` coincidence on unset `client_version`. Collapsed to four load-bearing fields (`game`/`epoch`/`revision`/`quirks`), with `epoch` = dat1\|dat2 only, predicates `IsOsrs`/`IsRs2Dat2`/`RevisionAtLeastOsrs`/`RevisionAtLeastRs2`, and boot through required `[cache:boot]` keys → `RSCache_ProfileForIdentity`. Map XTEA is the same class of bug: presence of a key file is not the gate; OldSchool ≥ 237 stores locs plain and RS2 dat2 encrypts from 414 (`RSCache_MapLocsEncrypted`). | Latent for every multi-era boot. Symptoms looked like missing tables, blank scenery, or "works only when client_version is unset". Fixed end-to-end: manifests state identity; `manifests/manifest_osrs239.ini` is the unencrypted regression vehicle. |
-| D26 | **npc opcodes 100/101 read ambient and contrast as *unsigned* bytes, and did not pre-scale contrast.** The reference is `ambient = g1b()` and `contrast = g1b() * 5` (Client-TS `config/NpcType.ts`, matching obj opcode 114). `g1` turned every darkening npc into a brightening one — `cache.osrs230` decoded 113 records at `ambient=231` and 24 at `246`, which are `-25` and `-10`. `calculateNormals` then lit them at `64 + 231`, saturating every face to white. The encoder now writes `p1b` and `contrast / 5`, which is byte-identical to what it wrote before, so no round-trip number moves. | The value distribution *is* the proof: a signed field misread as unsigned has a hole in the middle and a cluster at the top, and npc ambient had exactly one — nothing between 100 and 231, then 231/241/246. obj and loc, which already used `g1b`, showed the negatives directly. Semantic round-trip stays 100% on all six caches. |
+| D25 | **Identity fields were declared by every revision module and read by almost none.** `game` was written and never consulted; lineage was smuggled via a third `epoch` value (`EPOCH_643`) while 643 suppressed `revision` to `UNKNOWN` so it could never match a threshold — which made manifests unable to select it except by the `0 == UNKNOWN` coincidence on unset `client_version`. Collapsed to four load-bearing fields (`game`/`epoch`/`revision`/`quirks`), with `epoch` = dat1\|dat2 only, predicates `IsOsrs`/`IsRs2Dat2`/`RevisionAtLeastOsrs`/`RevisionAtLeastRs2` (the two `RevisionAtLeast` ladders since deleted: the identity now selects a revision table, which names each layout), and boot through required `[cache:boot]` keys → `RSCache_ProfileForIdentity`. Map XTEA is the same class of bug: presence of a key file is not the gate; OldSchool ≥ 237 stores locs plain and RS2 dat2 encrypts from 414 (`RSCache_MapLocsEncrypted`). | Latent for every multi-era boot. Symptoms looked like missing tables, blank scenery, or "works only when client_version is unset". Fixed end-to-end: manifests state identity; `manifests/manifest_osrs239.ini` is the unencrypted regression vehicle. |
+| D26 | **npc opcodes 100/101 read ambient and contrast as *unsigned* bytes, and did not pre-scale contrast.** The reference is `ambient = g1b()` and `contrast = g1b() * 5` (Client-TS `config/NpcType.ts`, matching obj opcode 114). `g1` turned every darkening npc into a brightening one — `cache.osrs230` decoded 113 records at `ambient=231` and 24 at `246`, which are `-25` and `-10`. `calculateNormals` then lit them at `64 + 231`, saturating every face to white. The encoder now writes `p1s` and `contrast / 5`, which is byte-identical to what it wrote before, so no round-trip number moves. | The value distribution *is* the proof: a signed field misread as unsigned has a hole in the middle and a cluster at the top, and npc ambient had exactly one — nothing between 100 and 231, then 231/241/246. obj and loc, which already used `g1s`, showed the negatives directly. Semantic round-trip stays 100% on all six caches. |
 | D27 | **npc recolour/retexture pairs were stored in `short`.** Both are unsigned 16-bit — an HSL word or a texture id — so everything from `0x8000` up came back negative, and the only reason nothing broke was that the encoder and the client-side adaptor each happened to cast back through `uint16_t`. Widened to `int`, which is what every other config struct in the library already uses for the same data, and the two compensating casts are gone. | Found by auditing the library for colour data in signed types after D26. Latent rather than live — but it is a trap that only holds while every consumer remembers to undo it, and `find_named` already printed the negatives. |
 | D28 | **loc opcode 39 pre-scaled contrast by 25 for every era, including dat1.** dat2/OldSchool is `readByte() * 25`; dat1 is `g1b() * 5` (Client-TS `config/LocType.ts`). A dat1 loc therefore came out five times as attenuated as the reference. Now gated on `RSCACHE_CONFIG_LOC_DECODE_DAT`, with the encoder dividing by the same era-dependent multiplier. | Surfaced while fixing the client's lighting, which had a compensating `* 5` on the *consumer* side (`ToriDraw_LightModelDefault`) — correct for dat1's raw byte, wrong for anything the library had already scaled. With the consumer's multiplier removed, the era gate is what keeps dat1 right. |
-| D29 | **The region-grouped map fallback took one square's file for another's.** `dat2_map_resolve` (and the client's own copy in `task_dat2_map_load.c`) looked a square up by name, and on a miss used the archive at the numeric region id `(x<<8)|z` if the maps table listed one — meant for modern caches that store terrain and locs as files 0 and 1 of one region group. A named cache whose archive ids run densely from 0 lists an archive at every small region id: `cache.osrs1` numbers its 1,852 m/l archives 0..1851, so every square with x < 8 (absent by name) resolved to some other square's one-file archive, decoded as terrain or (with no key) failed. Now a region-id archive must hold at least two files. | `test_osrs1` swept 256×256 squares through `RSCache_MapSquareExists` and found 2,778 "squares" in a cache of 926; 781 terrain decodes and 926 loc loads failed. After the fix: 926 squares, all byte-exact. |
+| D29 | **The region-grouped map fallback took one square's file for another's.** `dat2_map_resolve` (now `RSCache_MapDat2ArchiveId`; and the client's own copy in `task_dat2_map_load.c`) looked a square up by name, and on a miss used the archive at the numeric region id `(x<<8)|z` if the maps table listed one — meant for modern caches that store terrain and locs as files 0 and 1 of one region group. A named cache whose archive ids run densely from 0 lists an archive at every small region id: `cache.osrs1` numbers its 1,852 m/l archives 0..1851, so every square with x < 8 (absent by name) resolved to some other square's one-file archive, decoded as terrain or (with no key) failed. Now a region-id archive must hold at least two files. | `test_osrs1` swept 256×256 squares through `RSCache_MapSquareExists` and found 2,778 "squares" in a cache of 926; 781 terrain decodes and 926 loc loads failed. After the fix: 926 squares, all byte-exact. |
 | D9 | **The round-trip harness was under-specifying the profile.** It built a profile from the group's archive revision alone, so `cache.kronos` was scanned *without* `RSCACHE_QUIRK_KRONOS` — which no revision number can imply. That left 228 loc records misaligned on the ambient-sound retain byte. Fixed by resolving the cache directory name to a declared profile. | Consumption failures on kronos and osrs184 only, both dropping to zero once the quirk was applied. Incidentally the best end-to-end validation that the quirk mechanism works. |
 
 ### D7. A regression I introduced and caught
@@ -2781,5 +2819,6 @@ Remaining, both additive and neither blocking:
   deliberately rather than overlooked.
 
 Two model-specific gaps are recorded above and are decoder work, not encoder work:
-the trailing region is carried without being understood (B11), and `cache.643`'s ob3
+the trailing region is carried without being understood (B11; since narrowed to
+the trailing-flag block and mat's mapping columns), and `cache.643`'s ob3
 models do not decode (B12).

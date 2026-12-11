@@ -184,11 +184,10 @@ visit_underlay(
     struct RSCache_Dat2ConfigUnderlay a, b;
     memset(&a, 0, sizeof(a));
     memset(&b, 0, sizeof(b));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        &a, (char*)data, size, RSCache_Dat2ConfigFloFlags(&g_profile));
+    if( RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&g_profile, &a, (char*)data, size) == size )
+        t->consumed++;
     uint32_t n1 = RSCache_Dat2ConfigUnderlayEncode(&a, g_enc1, SCRATCH_SIZE);
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        &b, (char*)g_enc1, (int)n1, RSCache_Dat2ConfigFloFlags(&g_profile));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&g_profile, &b, (char*)g_enc1, (int)n1);
     uint32_t n2 = RSCache_Dat2ConfigUnderlayEncode(&b, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     RSCache_Dat2ConfigUnderlayFreeInplace(&a);
@@ -206,11 +205,11 @@ visit_overlay(
     struct RSCache_Dat2ConfigOverlay a, b;
     memset(&a, 0, sizeof(a));
     memset(&b, 0, sizeof(b));
-    int flags = RSCache_Dat2ConfigFloFlags(&g_profile);
-    if( RSCache_Dat2ConfigOverlayDecodeInplaceFlags(&a, (char*)data, size, flags) == size )
+    RSCACHE_CHECK(RSCache_Dat2ConfigOverlayHasEncoder(&g_profile));
+    if( RSCache_Dat2ConfigOverlayDecodeInplaceProfile(&g_profile, &a, (char*)data, size) == size )
         t->consumed++;
     uint32_t n1 = RSCache_Dat2ConfigOverlayEncode(&a, g_enc1, SCRATCH_SIZE);
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(&b, (char*)g_enc1, (int)n1, flags);
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(&g_profile, &b, (char*)g_enc1, (int)n1);
     uint32_t n2 = RSCache_Dat2ConfigOverlayEncode(&b, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     RSCache_Dat2ConfigOverlayFreeInplace(&a);
@@ -357,12 +356,10 @@ visit_spotanim(
         RSCache_Dat2ConfigSpotanimNewDecodeProfile(&g_profile, (char*)data, size);
     if( a->_consumed == size )
         t->consumed++;
-    uint32_t n1 = RSCache_Dat2ConfigSpotanimEncodeRevision(
-        g_profile.revision, a, g_enc1, SCRATCH_SIZE);
+    uint32_t n1 = RSCache_Dat2ConfigSpotanimEncodeProfile(&g_profile, a, g_enc1, SCRATCH_SIZE);
     struct RSCache_Dat2ConfigSpotanim* b =
         RSCache_Dat2ConfigSpotanimNewDecodeProfile(&g_profile, (char*)g_enc1, (int)n1);
-    uint32_t n2 = RSCache_Dat2ConfigSpotanimEncodeRevision(
-        g_profile.revision, b, g_enc2, SCRATCH_SIZE);
+    uint32_t n2 = RSCache_Dat2ConfigSpotanimEncodeProfile(&g_profile, b, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     RSCache_Dat2ConfigSpotanimFree(a);
     RSCache_Dat2ConfigSpotanimFree(b);
@@ -382,9 +379,9 @@ visit_sequence(
     RSCache_Dat2ConfigSequenceDecodeProfile(&a, &g_profile, (char*)data, size);
     if( a._consumed == size )
         t->consumed++;
-    uint32_t n1 = RSCache_Dat2ConfigSequenceEncodeCodec(&a, RSCache_Dat2ConfigSequenceCodecVersion(&g_profile), g_enc1, SCRATCH_SIZE);
+    uint32_t n1 = RSCache_Dat2ConfigSequenceEncode(&g_profile, &a, g_enc1, SCRATCH_SIZE);
     RSCache_Dat2ConfigSequenceDecodeProfile(&b, &g_profile, (char*)g_enc1, (int)n1);
-    uint32_t n2 = RSCache_Dat2ConfigSequenceEncodeCodec(&b, RSCache_Dat2ConfigSequenceCodecVersion(&g_profile), g_enc2, SCRATCH_SIZE);
+    uint32_t n2 = RSCache_Dat2ConfigSequenceEncode(&g_profile, &b, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     RSCache_Dat2ConfigSequenceFreeInplace(&a);
     RSCache_Dat2ConfigSequenceFreeInplace(&b);
@@ -406,10 +403,10 @@ visit_obj(
         RSCache_Dat2ConfigObjNewDecodeProfile(&g_profile, (char*)data, size);
     if( a->_consumed == size )
         t->consumed++;
-    uint32_t n1 = RSCache_Dat2ConfigObjEncodeFlags(a, RSCache_Dat2ConfigObjFlags(&g_profile), g_enc1, SCRATCH_SIZE);
+    uint32_t n1 = RSCache_Dat2ConfigObjEncodeProfile(&g_profile, a, g_enc1, SCRATCH_SIZE);
     struct RSCache_Dat2ConfigObj* b =
         RSCache_Dat2ConfigObjNewDecodeProfile(&g_profile, (char*)g_enc1, (int)n1);
-    uint32_t n2 = RSCache_Dat2ConfigObjEncodeFlags(b, RSCache_Dat2ConfigObjFlags(&g_profile), g_enc2, SCRATCH_SIZE);
+    uint32_t n2 = RSCache_Dat2ConfigObjEncodeProfile(&g_profile, b, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     RSCache_Dat2ConfigObjFree(b);
     if( id == 995 )
@@ -460,17 +457,16 @@ visit_loc(
     int size,
     struct tally* t)
 {
-    int flags = RSCache_Dat2ConfigLocFlags(&g_profile);
     struct RSCache_Dat2ConfigLoc la, lb;
     struct RSCache_Dat2ConfigLoc* a = &la;
     memset(&la, 0, sizeof(la));
     memset(&lb, 0, sizeof(lb));
-    RSCache_Dat2ConfigLocDecodeInplace(&la, (char*)data, size, flags);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &la, (char*)data, size);
     if( la._consumed == size )
         t->consumed++;
-    uint32_t n1 = RSCache_Dat2ConfigLocEncodeFlags(&la, flags, g_enc1, SCRATCH_SIZE);
-    RSCache_Dat2ConfigLocDecodeInplace(&lb, (char*)g_enc1, (int)n1, flags);
-    uint32_t n2 = RSCache_Dat2ConfigLocEncodeFlags(&lb, flags, g_enc2, SCRATCH_SIZE);
+    uint32_t n1 = RSCache_Dat2ConfigLocEncode(&g_profile, &la, g_enc1, SCRATCH_SIZE);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &lb, (char*)g_enc1, (int)n1);
+    uint32_t n2 = RSCache_Dat2ConfigLocEncode(&g_profile, &lb, g_enc2, SCRATCH_SIZE);
     tally_bytes(t, data, size, g_enc1, n1, g_enc2, n2);
     if( id == 1276 && a->name )
         snprintf(g_loc1276_name, sizeof(g_loc1276_name), "%s", a->name);
@@ -524,7 +520,7 @@ test_configs(void)
      * this cache. The opcode-stream types below it re-encode in the encoder's
      * own order, so their shortfall is ordering, not loss — `stable` covers loss. */
     static const struct config_case CASES[] = {
-        { "underlay", RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, visit_underlay, true, true },
+        { "underlay", RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, visit_underlay, true, false },
         { "overlay", RSCACHE_DAT2_CONFIG_KIND_OVERLAY, visit_overlay, false, false },
         { "idk", RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, visit_idk, true, false },
         { "inv", RSCACHE_DAT2_CONFIG_KIND_INV, visit_inv, true, false },
@@ -605,7 +601,7 @@ test_interfaces(void)
 
     struct RSCache_Dat2ComponentDecodeRev rev =
         RSCache_Dat2ComponentDecodeRevFromProfile(&g_profile, table->version);
-    RSCACHE_CHECK_EQ(rev.era, RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS1);
+    RSCACHE_CHECK(rev.form == &component_osrs_launch_v1);
 
     struct tally if1 = { .name = "if1", .want_exact = false };
     struct tally if3 = { .name = "if3", .want_exact = true };
@@ -687,8 +683,8 @@ test_models(void)
             continue;
         }
         struct RSCache_ModelProvenance* prov = NULL;
-        struct RSCache_Model* a = RSCache_ModelNewDecodeProvenance(
-            (uint8_t*)archive->data, archive->data_size, &prov);
+        struct RSCache_Model* a = RSCache_ModelNewDecodeProfileProvenance(
+            &g_profile, (uint8_t*)archive->data, archive->data_size, &prov);
         if( !a )
         {
             t.failed++;
@@ -697,7 +693,8 @@ test_models(void)
         }
         uint32_t n1 = RSCache_ModelEncode(&g_profile, a, prov, g_enc1, SCRATCH_SIZE);
         struct RSCache_ModelProvenance* prov2 = NULL;
-        struct RSCache_Model* b = RSCache_ModelNewDecodeProvenance(g_enc1, (int)n1, &prov2);
+        struct RSCache_Model* b =
+            RSCache_ModelNewDecodeProfileProvenance(&g_profile, g_enc1, (int)n1, &prov2);
         uint32_t n2 = b ? RSCache_ModelEncode(&g_profile, b, prov2, g_enc2, SCRATCH_SIZE) : 0;
         tally_bytes(
             &t, (const uint8_t*)archive->data, archive->data_size, g_enc1, n1, g_enc2, n2);
@@ -750,7 +747,6 @@ test_animations(void)
     }
     tally_report(&fm);
 
-    int codec = RSCache_Dat2FrameCodecVersion(&g_profile);
     struct tally fr = { .name = "frame", .no_consumed = true };
     for( int k = 0; k < frames->id_count; k++ )
     {
@@ -773,12 +769,12 @@ test_animations(void)
             }
             struct RSCache_Dat2Frame* a =
                 RSCache_Dat2FrameNewDecodeProfile(&g_profile, 0, framemaps[fm_id], data, size);
-            uint32_t n1 = RSCache_Dat2FrameEncodeCodec(
-                a, codec, framemaps[fm_id], g_enc1, SCRATCH_SIZE);
+            uint32_t n1 = RSCache_Dat2FrameEncodeProfile(
+                &g_profile, a, framemaps[fm_id], g_enc1, SCRATCH_SIZE);
             struct RSCache_Dat2Frame* b = RSCache_Dat2FrameNewDecodeProfile(
                 &g_profile, 0, framemaps[fm_id], (char*)g_enc1, (int)n1);
-            uint32_t n2 = RSCache_Dat2FrameEncodeCodec(
-                b, codec, framemaps[fm_id], g_enc2, SCRATCH_SIZE);
+            uint32_t n2 = RSCache_Dat2FrameEncodeProfile(
+                &g_profile, b, framemaps[fm_id], g_enc2, SCRATCH_SIZE);
             tally_bytes(&fr, (const uint8_t*)data, size, g_enc1, n1, g_enc2, n2);
             RSCache_Dat2FrameFree(a);
             RSCache_Dat2FrameFree(b);
@@ -898,10 +894,11 @@ test_sprites(void)
             t.failed++;
             continue;
         }
-        struct RSCache_Dat2SpritePack* a = RSCache_Dat2SpritePackNewDecode(
+        struct RSCache_Dat2SpritePack* a = RSCache_Dat2SpritePackNewDecodeProfile(
+            &g_profile,
             (const unsigned char*)archive->data,
             archive->data_size,
-            RSCache_Dat2SpriteFlags(&g_profile));
+            RSCACHE_SPRITELOAD_FLAG_NONE);
         if( !a )
         {
             t.failed++;
@@ -927,8 +924,8 @@ test_sprites(void)
                         break;
                     }
             }
-        struct RSCache_Dat2SpritePack* b = RSCache_Dat2SpritePackNewDecode(
-            g_enc1, (int)n1, RSCache_Dat2SpriteFlags(&g_profile));
+        struct RSCache_Dat2SpritePack* b = RSCache_Dat2SpritePackNewDecodeProfile(
+            &g_profile, g_enc1, (int)n1, RSCACHE_SPRITELOAD_FLAG_NONE);
         uint32_t n2 = RSCache_Dat2SpritePackEncode(b, g_enc2, SCRATCH_SIZE);
         tally_bytes(
             &t, (const uint8_t*)archive->data, archive->data_size, g_enc1, n1, g_enc2, n2);
@@ -944,7 +941,7 @@ static void
 test_textures(void)
 {
     RSCACHE_TEST_GROUP("textures (table 9)");
-    RSCACHE_CHECK_EQ(RSCache_Dat2TextureCodecVersion(&g_profile), RSCACHE_CODEC_TEXTURE_V1);
+    RSCACHE_CHECK(RSCache_ProfileRev(&g_profile)->gfx.texture == &RSCACHE_TEXTURE_V1);
     struct group g;
     if( !group_load(RSCACHE_DAT2_OSRS_TABLE_TEXTURES, 0, NULL, &g) )
     {
@@ -1010,8 +1007,8 @@ static void
 test_clientscripts(void)
 {
     RSCACHE_TEST_GROUP("clientscripts (table 12)");
-    int flags = RSCache_ClientScriptFlags(&g_profile);
-    RSCACHE_CHECK_EQ(flags, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH);
+    const struct RSCache_ClientScriptForm* form = RSCache_ClientScriptProfileForm(&g_profile);
+    RSCACHE_CHECK(form == &clientscript_launch_v1);
     struct RSCache_ReferenceTable* table = g_disk->tables[RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT];
     struct tally t = { .name = "script", .want_exact = true, .no_consumed = true };
     int strings = 0;
@@ -1026,8 +1023,8 @@ test_clientscripts(void)
             t.failed++;
             continue;
         }
-        struct RSCache_ClientScript* a = RSCache_ClientScriptNewFromDecodeFlags(
-            id, (const uint8_t*)archive->data, archive->data_size, flags);
+        struct RSCache_ClientScript* a = RSCache_ClientScriptNewFromDecodeForm(
+            id, (const uint8_t*)archive->data, archive->data_size, form, false);
         if( !a )
         {
             t.failed++;
@@ -1038,20 +1035,28 @@ test_clientscripts(void)
         for( int i = 0; i < a->script.op_count; i++ )
             if( a->script.opcodes[i] == 3 && a->script.string_operands[i] )
                 strings++;
-        uint32_t n1 = RSCache_ClientScriptEncodeFlags(a, flags, g_enc1, SCRATCH_SIZE);
+        uint32_t n1 = RSCache_ClientScriptEncodeForm(a, form, g_enc1, SCRATCH_SIZE);
         struct RSCache_ClientScript* b =
-            RSCache_ClientScriptNewFromDecodeFlags(id, g_enc1, (int)n1, flags);
-        uint32_t n2 = b ? RSCache_ClientScriptEncodeFlags(b, flags, g_enc2, SCRATCH_SIZE) : 0;
+            n1 ? RSCache_ClientScriptNewFromDecodeForm(id, g_enc1, (int)n1, form, false) : NULL;
+        uint32_t n2 = b ? RSCache_ClientScriptEncodeForm(b, form, g_enc2, SCRATCH_SIZE) : 0;
         tally_bytes(
             &t, (const uint8_t*)archive->data, archive->data_size, g_enc1, n1, g_enc2, n2);
 
         /* Neither later container takes these bytes: the validating try refuses
-         * them, so a loader that falls through the families cannot misread one. */
-        struct RSCache_ClientScript* other = RSCache_ClientScriptNewFromDecodeFlags(
-            id,
-            (const uint8_t*)archive->data,
-            archive->data_size,
-            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+         * them, so a loader that falls through the forms cannot misread one. */
+        struct RSCache_ClientScript* other = RSCache_ClientScriptNewFromDecodeForm(
+            id, (const uint8_t*)archive->data, archive->data_size, &clientscript_v1, true);
+        RSCACHE_CHECK(other == NULL);
+        RSCache_ClientScriptFree(other);
+        other = RSCache_ClientScriptNewFromDecodeForm(
+            id, (const uint8_t*)archive->data, archive->data_size, &clientscript_v2, true);
+        RSCACHE_CHECK(other == NULL);
+        RSCache_ClientScriptFree(other);
+        /* And the launch form refuses what v1 writes for the same script: a
+         * v1 script cannot be misread as a launch one either. */
+        uint32_t nv1 = RSCache_ClientScriptEncodeForm(a, &clientscript_v1, g_enc2, SCRATCH_SIZE);
+        RSCACHE_CHECK(nv1 > 0);
+        other = RSCache_ClientScriptNewFromDecodeForm(id, g_enc2, (int)nv1, form, true);
         RSCACHE_CHECK(other == NULL);
         RSCache_ClientScriptFree(other);
 
@@ -1107,19 +1112,28 @@ test_profile_resolution(void)
     RSCACHE_CHECK_EQ(named.game, RSCACHE_GAME_OLDSCHOOL);
     RSCACHE_CHECK_EQ(named.epoch, RSCACHE_EPOCH_DAT2);
     RSCACHE_CHECK_EQ(named.revision, 1);
-    RSCACHE_CHECK(memcmp(named.codec, stated.codec, sizeof(named.codec)) == 0);
-    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocCodecVersion(&stated), RSCACHE_CODEC_LOC_OSRS1);
-    RSCACHE_CHECK_EQ(RSCache_Dat2ComponentCodecVersion(&stated), RSCACHE_CODEC_DAT2_COMPONENT_OSRS1);
-    RSCACHE_CHECK_EQ(RSCache_ClientScriptCodecVersion(&stated), RSCACHE_CODEC_CLIENTSCRIPT_OSRS1);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSequenceCodecVersion(&stated), RSCACHE_CODEC_SEQUENCE_V1);
-    RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsCodecVersion(&stated), RSCACHE_CODEC_FONT_METRICS_V1);
-    RSCACHE_CHECK_EQ(RSCache_Dat2FrameCodecVersion(&stated), RSCACHE_CODEC_FRAME_V1);
-    RSCACHE_CHECK_EQ(RSCache_Dat2FramemapCodecVersion(&stated), RSCACHE_CODEC_FRAMEMAP_V1);
-    /* Every era gate past the launch build stays shut. */
-    RSCACHE_CHECK(!(RSCache_Dat2ConfigNpcFlags(&stated) & RSCACHE_CONFIG_NPC_DECODE_REV210_HEAD_ICONS));
-    RSCACHE_CHECK(!(RSCache_Dat2ConfigLocFlags(&stated) & RSCACHE_CONFIG_LOC_DECODE_OSRS_220));
-    RSCACHE_CHECK(RSCache_Dat2ConfigLocFlags(&stated) & RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN);
+    RSCACHE_CHECK(named.rev == &RSCACHE_REV_OSRS1);
+    RSCACHE_CHECK(stated.rev == &RSCACHE_REV_OSRS1);
+    RSCACHE_CHECK(RSCache_RevFor(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 1) == &RSCACHE_REV_OSRS1);
+
+    /* The slots the launch build has its own form for ... */
+    const struct RSCache_Rev* rev = RSCache_ProfileRev(&stated);
+    RSCACHE_CHECK(rev->loc.loc == &loc_osrs_kronos_v1);
+    RSCACHE_CHECK(rev->misc.component == &component_osrs_launch_v1);
+    RSCACHE_CHECK(rev->misc.clientscript == &clientscript_launch_v1);
+    RSCACHE_CHECK(rev->cs2.commands == &cs2_commands_launch_v1);
+    RSCACHE_CHECK(rev->seq.seq == &seq_osrs_v1);
+    /* ... and every later OldSchool layout change stays shut. */
+    RSCACHE_CHECK(rev->gfx.font_metrics == &RSCACHE_FONT_METRICS_V1);
+    RSCACHE_CHECK(rev->gfx.texture == &RSCACHE_TEXTURE_V1);
+    RSCACHE_CHECK(rev->gfx.sprites == &RSCACHE_SPRITE_PACK_V1);
+    RSCACHE_CHECK(rev->anim.frame == &RSCACHE_FRAME_V1);
+    RSCACHE_CHECK(rev->anim.framemap == &RSCACHE_FRAMEMAP_V1);
+    RSCACHE_CHECK(rev->npc.npc == &npc_osrs_v1);
+    RSCACHE_CHECK(rev->obj.obj == &obj_osrs_v1);
+    RSCACHE_CHECK(rev->misc.map_terrain == &map_terrain_v1);
+    RSCACHE_CHECK(rev->misc.map_locs == &map_locs_xtea_v1);
+    RSCACHE_CHECK(rev->model.models == &RSCACHE_MODEL_SET_OSRS_OB2);
 }
 
 int

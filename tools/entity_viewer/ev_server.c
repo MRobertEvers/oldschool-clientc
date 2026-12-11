@@ -1816,7 +1816,7 @@ handle_model_file(int fd, const uint8_t* body, size_t body_len)
 
     const char* format = model_format_name(body, body_len);
 
-    struct RSCache_Model* rs = RSCache_ModelNewDecode((uint8_t*)body, (int)body_len);
+    struct RSCache_Model* rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)body, (int)body_len, NULL);
     if( !rs )
     {
         send_404(fd);
@@ -1982,7 +1982,7 @@ handle_widget_model_file(int fd, const uint8_t* body, size_t body_len)
     }
 
     const char* format = model_format_name(body, body_len);
-    struct RSCache_Model* rs = RSCache_ModelNewDecode((uint8_t*)body, (int)body_len);
+    struct RSCache_Model* rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)body, (int)body_len, NULL);
     if( !rs )
     {
         send_404(fd);

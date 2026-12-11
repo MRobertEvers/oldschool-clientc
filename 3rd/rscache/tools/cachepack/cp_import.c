@@ -1471,7 +1471,8 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
         return 0;
     }
     struct RSCache_ModelProvenance* prov = NULL;
-    struct RSCache_Model* model = RSCache_ModelNewDecodeProvenance(raw.data, raw.size, &prov);
+    struct RSCache_Model* model =
+        RSCache_ModelNewDecodeProfileProvenance(&src->profile, raw.data, raw.size, &prov);
     if( !model || !prov )
     {
         fprintf(stderr, "cachepack import: model %d cannot be decoded with provenance\n", source_id);
@@ -1542,6 +1543,17 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
                     source_id, simplified, frames_dropped);
     }
 
+    /* The encoder refuses what the target layout has no section for (a
+     * version-13+ OB3 model's vertex units, animaya in OB2, ...) instead of
+     * dropping it silently; dropping it is this import's decision, so it is
+     * made here and said. A model already in `format` loses nothing. */
+    uint32_t cut = RSCache_ModelCutForForm(RSCache_ModelFormForFormat(format), model);
+    if( cut )
+        fprintf(stderr,
+                "cachepack import: model %d converted to format %d, dropping what it cannot "
+                "carry (RSCACHE_MODEL_CUT_* 0x%x)\n",
+                source_id, format, (unsigned)cut);
+
     uint32_t bound = RSCache_ModelEncodeBound(model, prov);
     uint8_t* out = malloc(bound);
     uint32_t n = out ? RSCache_ModelEncodeFormat(model, prov, format, out, bound) : 0;
@@ -1571,10 +1583,9 @@ static int write_framemap_asset(const struct Import_Manifest* m, struct Tool_Dat
         fprintf(stderr, "cachepack import: framemap %d is absent\n", source_id);
         return 0;
     }
-    int codec = RSCache_Dat2FramemapCodecVersion(to);
-    uint32_t bound = RSCache_Dat2FramemapEncodeBoundCodec(fm, codec);
+    uint32_t bound = RSCache_Dat2FramemapEncodeBoundProfile(to, fm);
     uint8_t* out = malloc(bound);
-    uint32_t n = out ? RSCache_Dat2FramemapEncodeCodec(fm, codec, out, bound) : 0;
+    uint32_t n = out ? RSCache_Dat2FramemapEncodeProfile(to, fm, out, bound) : 0;
     char path[1500];
     snprintf(path, sizeof(path), "%s/framemaps/%s/%s_framemap_%d.base", m->to_tree,
              m->lane, m->prefix, source_id);
@@ -1602,7 +1613,7 @@ static int write_frame_archive(const struct Import_Manifest* m, struct Tool_Dat2
     if( !files ) { RSCache_Dat2DiskArchiveFree(ar); return 0; }
 
     int ok = 1;
-    int dst_codec = RSCache_Dat2FrameCodecVersion(to);
+    const struct RSCache_FrameForm* dst_form = RSCache_ProfileRev(to)->anim.frame;
     for( int f = 0; ok && f < files->file_count; f++ )
     {
         int file_id = ar->file_ids ? ar->file_ids[f] : f;
@@ -1620,10 +1631,10 @@ static int write_frame_archive(const struct Import_Manifest* m, struct Tool_Dat2
         }
         frame->framemap_id = new_fm;
         fm->id = new_fm;
-        uint32_t bound = RSCache_Dat2FrameEncodeBoundCodec(frame, dst_codec);
+        uint32_t bound = RSCache_Dat2FrameEncodeBoundForm(dst_form, frame);
         char* encoded = malloc(bound);
-        uint32_t n = encoded ? RSCache_Dat2FrameEncodeCodec(
-            frame, dst_codec, fm, (uint8_t*)encoded, bound) : 0;
+        uint32_t n = encoded ? RSCache_Dat2FrameEncodeForm(
+            dst_form, frame, fm, (uint8_t*)encoded, bound) : 0;
         RSCache_Dat2FrameFree(frame); RSCache_Dat2FramemapFree(fm);
         if( !n )
         {
@@ -1855,8 +1866,8 @@ static int import_run(struct Import_Manifest* m, int apply)
             RSCache_Dat2DiskArchiveNewLoad(src.disk, table_id, 0);
         if( archive )
         {
-            materials = RSCache_Dat2MaterialTableNewDecode(
-                archive->data, archive->data_size, RSCache_Dat2ProcTextureFlags(&from));
+            materials = RSCache_Dat2MaterialTableNewDecodeProfile(
+                &from, archive->data, archive->data_size);
             RSCache_Dat2DiskArchiveFree(archive);
         }
         if( !materials )
@@ -2422,8 +2433,8 @@ static int import_run(struct Import_Manifest* m, int apply)
                         m->spotanims.v[i].source_id);
             uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(spots[i]);
             uint8_t* bytes = malloc(bound);
-            uint32_t n = bytes ? RSCache_Dat2ConfigSpotanimEncodeRevision(
-                to.revision, spots[i], bytes, bound) : 0;
+            uint32_t n = bytes ? RSCache_Dat2ConfigSpotanimEncodeProfile(
+                &to, spots[i], bytes, bound) : 0;
             char name[128]; canonical_name(m, name, sizeof(name), m->spotanims.v[i].name);
             ok = n && emit_config(&emit, CP_TYPE_SPOTANIM, dest_id,
                                   name, bytes, (int)n, spotout);

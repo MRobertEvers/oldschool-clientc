@@ -23,8 +23,7 @@ RSCache_CS2_ScriptAllocSwitches(struct RSCache_CS2_Script* script, int count)
     }
     script->switch_tables =
         (struct RSCache_CS2_ScriptSwitch*)RSCACHE_CALLOC((size_t)count, sizeof(*script->switch_tables));
-    if( !script->switch_tables )
-        return 0;
+    assert(script->switch_tables);
     script->switch_table_count = count;
     return 1;
 }
@@ -36,8 +35,8 @@ RSCache_CS2_ScriptAllocSwitchCases(
     int case_count)
 {
     assert(script);
-    if( table_index < 0 || table_index >= script->switch_table_count )
-        return 0;
+    assert(table_index >= 0);
+    assert(table_index < script->switch_table_count);
     struct RSCache_CS2_ScriptSwitch* table = &script->switch_tables[table_index];
     if( case_count <= 0 )
     {
@@ -46,8 +45,7 @@ RSCache_CS2_ScriptAllocSwitchCases(
     }
     table->cases =
         (struct RSCache_CS2_ScriptSwitchCase*)RSCACHE_CALLOC((size_t)case_count, sizeof(*table->cases));
-    if( !table->cases )
-        return 0;
+    assert(table->cases);
     table->case_count = case_count;
     return 1;
 }

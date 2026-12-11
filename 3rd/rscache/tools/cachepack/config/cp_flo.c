@@ -42,8 +42,11 @@ cp_unpack_underlay(
 {
     struct RSCache_Dat2ConfigUnderlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        &entry, (char*)record, record_size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)record,
+        record_size);
 
     if( RSCache_PresenceHas(&entry.present, RSCACHE_UNDERLAY_FIELD_COLOUR) )
         cp_lines_addf(out, "colour=0x%06X", entry.rgb_color & 0xFFFFFF);
@@ -63,11 +66,11 @@ cp_pack_underlay(
     struct RSCache_Dat2ConfigUnderlay entry;
     memset(&entry, 0, sizeof(entry));
     /* The empty-record decode gives the client defaults and no presence. */
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->profile,
         &entry,
         (char*)cp_empty_record,
-        (int)sizeof(cp_empty_record),
-        RSCache_Dat2ConfigFloFlags(&ctx->profile));
+        (int)sizeof(cp_empty_record));
     entry._id = id;
 
     for( int i = 0; i < config->count; i++ )
@@ -120,8 +123,11 @@ cp_unpack_overlay(
     const struct RSCache_Presence* has;
     struct RSCache_Dat2ConfigOverlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        &entry, (char*)record, record_size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)record,
+        record_size);
     has = &entry.present;
 
     if( RSCache_PresenceHas(has, RSCACHE_OVERLAY_FIELD_COLOUR) )
@@ -171,7 +177,7 @@ cp_pack_overlay(
 
     /* The encoder writes the OldSchool shape only: an RS2 texture is a u16 under
      * opcode 3, which opcode 2's u8 cannot carry. Refuse rather than truncate. */
-    if( RSCache_Dat2ConfigFloFlags(&ctx->profile) & RSCACHE_CONFIG_FLO_DECODE_RS2 )
+    if( !RSCache_Dat2ConfigOverlayHasEncoder(&ctx->profile) )
     {
         fprintf(stderr, "cachepack: overlay [%s]: rscache has no RS2 overlay encoder\n",
                 config->debugname);
@@ -181,11 +187,11 @@ cp_pack_overlay(
     memset(&entry, 0, sizeof(entry));
     /* The empty-record decode gives the client defaults and no presence: a field
      * is written only if a line below states it. */
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->profile,
         &entry,
         (char*)cp_empty_record,
-        (int)sizeof(cp_empty_record),
-        RSCache_Dat2ConfigFloFlags(&ctx->profile));
+        (int)sizeof(cp_empty_record));
     entry._id = id;
 
 #define OVERLAY_SET(field) RSCache_PresenceSet(&entry.present, RSCACHE_OVERLAY_FIELD_##field)

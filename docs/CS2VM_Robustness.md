@@ -445,8 +445,8 @@ or `s`.
 A pre-237 cache does write the type letter, and there is none in this tree to
 measure against, so no revision threshold is invented — the position B6 takes on
 the trailer width, for the same reason. If one is added,
-`RSCache_ClientScriptFlags`'s `RevisionAtLeastOsrs(…, 237, …)` gate is where the
-era switch belongs.
+the revision tables' `misc.clientscript` slot (`clientscript_v2` from OldSchool
+237) is where the era switch belongs.
 
 ### D5. The epilogue's default is `-1`, not `0` — +33
 

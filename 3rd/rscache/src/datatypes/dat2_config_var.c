@@ -26,7 +26,7 @@ RSCache_Dat2ConfigVarbitDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -48,13 +48,11 @@ bool
 RSCache_Dat2ConfigVarbitDecodeOp(
     struct RSCache_Dat2ConfigVarbit* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 1 )
     {
-        entry->basevar = g2(buffer);
+        entry->basevar = g2_12(buffer);
         entry->startbit = g1(buffer);
         entry->endbit = g1(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_VARBIT_FIELD_BITS);
@@ -62,7 +60,7 @@ RSCache_Dat2ConfigVarbitDecodeOp(
     }
     if( opcode == 10 )
     {
-        char* name = gcstring(buffer);
+        char* name = gjstr(buffer);
         RSCACHE_FREE(entry->debugname);
         entry->debugname = name;
         RSCache_PresenceSet(&entry->present, RSCACHE_VARBIT_FIELD_DEBUGNAME);
@@ -129,7 +127,7 @@ RSCache_Dat2ConfigVarbitEncode(
         assert(entry->endbit >= 0);
         assert(entry->endbit <= 255);
         p1(&buffer, 1);
-        p2(&buffer, entry->basevar);
+        p2_12(&buffer, entry->basevar);
         p1(&buffer, entry->startbit);
         p1(&buffer, entry->endbit);
     }
@@ -138,7 +136,7 @@ RSCache_Dat2ConfigVarbitEncode(
     {
         assert(entry->debugname);
         p1(&buffer, 10);
-        pjstr(&buffer, entry->debugname, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, entry->debugname);
     }
 
     p1(&buffer, 0);
@@ -184,7 +182,7 @@ RSCache_Dat2ConfigVarplayerDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -193,13 +191,11 @@ bool
 RSCache_Dat2ConfigVarplayerDecodeOp(
     struct RSCache_Dat2ConfigVarplayer* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 5 )
     {
-        entry->clientcode = g2(buffer);
+        entry->clientcode = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_VARP_FIELD_CLIENTCODE);
         return true;
     }
@@ -247,7 +243,7 @@ RSCache_Dat2ConfigVarplayerEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_VARP_FIELD_CLIENTCODE) )
     {
         p1(&buffer, 5);
-        p2(&buffer, entry->clientcode);
+        p2_12(&buffer, entry->clientcode);
     }
 
     p1(&buffer, 0);
@@ -275,7 +271,7 @@ RSCache_Dat2ConfigVarclientDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -284,10 +280,8 @@ bool
 RSCache_Dat2ConfigVarclientDecodeOp(
     struct RSCache_Dat2ConfigVarclient* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 2 )
     {
         entry->persist = 1;
@@ -296,7 +290,7 @@ RSCache_Dat2ConfigVarclientDecodeOp(
     }
     if( opcode == 3 )
     {
-        entry->opcode_3 = g2(buffer);
+        entry->opcode_3 = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_VARC_FIELD_OPCODE_3);
         return true;
     }
@@ -347,7 +341,7 @@ RSCache_Dat2ConfigVarclientEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_VARC_FIELD_OPCODE_3) )
     {
         p1(&buffer, 3);
-        p2(&buffer, entry->opcode_3);
+        p2_12(&buffer, entry->opcode_3);
     }
 
     p1(&buffer, 0);

@@ -5,7 +5,9 @@
 #include "../dat2disk.h"
 #include "../filelist.h"
 #include "../reference_table.h"
+#include "../forms/misc/map_forms.h"
 #include "../rsbuffer.h"
+#include "../rscache_rev.h"
 #include "noise.h"
 #include "mapsquares.h"
 
@@ -146,21 +148,9 @@ dat2_maps_has_archive(
     return RSCache_ReferenceTableChildCount(table, archive_id) >= 2;
 }
 
-/**
- * Resolve the maps-table archive for a square.
- *
- * Classic (named) layout: separate `mX_Z` / `lX_Z` archives looked up by name
- * hash. Modern OldSchool caches (seen at revision 239) drop archive identifiers
- * and store one multi-file archive per region id (`(x<<8)|z`), with terrain in
- * file 0 and locs in file 1. Prefer the named form when present so a cache that
- * still has names — and may also list the numeric region id as a stub — keeps
- * working.
- *
- * `*out_file_index` is -1 for "whole archive payload", or the child file index
- * inside a region group.
- */
-static int
-dat2_map_resolve(
+/* Declared in maps.h, where its contract is documented. */
+int
+RSCache_MapDat2ArchiveId(
     struct RSCache_Dat2Disk* cache,
     int map_x,
     int map_z,
@@ -194,13 +184,12 @@ RSCache_MapSquareExists(
     assert(cache);
     if( map_x < 0 || map_z < 0 || map_x > 0xff || map_z > 0xff )
         return false;
-    return dat2_map_resolve(cache, map_x, map_z, false, &file_index) >= 0 ||
-           dat2_map_resolve(cache, map_x, map_z, true, &file_index) >= 0;
+    return RSCache_MapDat2ArchiveId(cache, map_x, map_z, false, &file_index) >= 0 ||
+           RSCache_MapDat2ArchiveId(cache, map_x, map_z, true, &file_index) >= 0;
 }
 
-/** Borrow terrain/locs bytes from a loaded maps archive (named or region-grouped). */
-static bool
-dat2_map_payload(
+bool
+RSCache_MapDat2Payload(
     struct RSCache_Dat2Disk* cache,
     struct RSCache_Dat2DiskArchive* archive,
     bool want_locs,
@@ -208,7 +197,10 @@ dat2_map_payload(
     int* out_size,
     struct RSCache_FileList** out_files)
 {
-    assert(archive && out_data && out_size && out_files);
+    assert(archive);
+    assert(out_data);
+    assert(out_size);
+    assert(out_files);
     *out_files = NULL;
     *out_data = archive->data;
     *out_size = archive->data_size;
@@ -233,61 +225,6 @@ dat2_map_payload(
     return true;
 }
 
-struct RSCache_MapTerrain*
-RSCache_MapTerrainNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z)
-{
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct RSCache_MapTerrain* map_terrain = NULL;
-    struct RSCache_FileList* files = NULL;
-    char* data;
-    int size;
-    int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, false, &file_index);
-
-    if( archive_id == -1 )
-    {
-        printf("Failed to load map terrain %d, %d (archive_id: %d)\n", map_x, map_z, archive_id);
-        return NULL;
-    }
-
-    archive = RSCache_Dat2DiskArchiveNewLoad(
-        cache, RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS), archive_id);
-    if( !archive )
-    {
-        printf("Failed to load map terrain %d, %d cache_load\n", map_x, map_z);
-        return NULL;
-    }
-    RSCache_Dat2DiskArchiveInitMetadata(cache, archive);
-
-    if( !dat2_map_payload(cache, archive, false, &data, &size, &files) )
-    {
-        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
-        RSCache_Dat2DiskArchiveFree(archive);
-        return NULL;
-    }
-
-    map_terrain = RSCache_MapTerrainNewFromDecodeFlags(
-        data,
-        size,
-        map_x,
-        map_z,
-        RSCache_MapTerrainFlags(RSCache_Dat2DiskProfile(cache)));
-    RSCache_FileListFree(files);
-    if( !map_terrain )
-    {
-        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
-        RSCache_Dat2DiskArchiveFree(archive);
-        return NULL;
-    }
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return map_terrain;
-}
-
 struct RSCache_Dat2DiskArchive*
 RSCache_MapTerrainArchiveNewLoad(
     struct RSCache_Dat2Disk* cache,
@@ -296,7 +233,7 @@ RSCache_MapTerrainArchiveNewLoad(
 {
     struct RSCache_Dat2DiskArchive* archive = NULL;
     int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, false, &file_index);
+    int archive_id = RSCache_MapDat2ArchiveId(cache, map_x, map_z, false, &file_index);
 
     if( archive_id == -1 )
     {
@@ -316,6 +253,36 @@ RSCache_MapTerrainArchiveNewLoad(
     return archive;
 }
 
+/* The archive's terrain payload, decoded with `flags`. */
+static struct RSCache_MapTerrain*
+map_terrain_from_archive(
+    struct RSCache_Dat2DiskArchive* archive,
+    int map_x,
+    int map_z,
+    int flags)
+{
+    char* data;
+    int size;
+    struct RSCache_FileList* files = NULL;
+    assert(archive);
+    if( !RSCache_MapDat2Payload(NULL, archive, false, &data, &size, &files) )
+    {
+        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
+        return NULL;
+    }
+
+    struct RSCache_MapTerrain* map_terrain =
+        RSCache_MapTerrainNewFromDecodeFlags(data, size, map_x, map_z, flags);
+    RSCache_FileListFree(files);
+    if( !map_terrain )
+    {
+        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
+        return NULL;
+    }
+
+    return map_terrain;
+}
+
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
@@ -324,8 +291,9 @@ RSCache_MapTerrainNewFromArchive(
 {
     /* Legacy entry point: assumes the modern OSRS width. Callers that know their
      * cache should use the Profile variant — a pre-209 square decodes as void
-     * here. See RSCache_MapTerrainFlags. */
-    return RSCache_MapTerrainNewFromArchiveProfile(archive, map_x, map_z, NULL);
+     * here. M1: this used to hand a NULL profile to RSCache_MapTerrainFlags,
+     * which asserts; the width is now named directly. */
+    return map_terrain_from_archive(archive, map_x, map_z, RSCACHE_MAP_TERRAIN_DECODE_U16);
 }
 
 struct RSCache_MapTerrain*
@@ -346,106 +314,67 @@ RSCache_MapTerrainNewFromArchiveProfileFlags(
     const struct RSCache* cache,
     int extra_flags)
 {
-    char* data;
-    int size;
-    struct RSCache_FileList* files = NULL;
-    if( !dat2_map_payload(NULL, archive, false, &data, &size, &files) )
-    {
-        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
-        return NULL;
-    }
-
-    struct RSCache_MapTerrain* map_terrain = RSCache_MapTerrainNewFromDecodeFlags(
-        data,
-        size,
-        map_x,
-        map_z,
-        RSCache_MapTerrainFlags(cache) | extra_flags);
-    RSCache_FileListFree(files);
-    if( !map_terrain )
-    {
-        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
-        return NULL;
-    }
-
-    return map_terrain;
+    assert(cache);
+    return map_terrain_from_archive(
+        archive, map_x, map_z, RSCache_MapTerrainFlags(cache) | extra_flags);
 }
 
-static int
-read_decode(
-    struct RSCache_Buffer* buffer,
-    bool u16)
+/*
+ * The terrain layouts by the width bit of a decode flag word. Every caller's
+ * word names one: a revision's own (RSCache_MapTerrainFlags), or a dat1
+ * reader's explicit u8. The revision tables state the form
+ * (src/forms/misc/map_forms.h); this maps the two names onto each other.
+ */
+static const struct
 {
-    if( u16 )
-        return g2(buffer);
-    else
-        return g1(buffer);
+    int width_flag;
+    const struct RSCache_MapTerrainForm* form;
+} k_map_terrain_forms[] = {
+    { RSCACHE_MAP_TERRAIN_DECODE_U16, &map_terrain_v2 },
+    { RSCACHE_MAP_TERRAIN_DECODE_U8, &map_terrain_v1 },
+};
+
+static const struct RSCache_MapTerrainForm*
+map_terrain_form_for_flags(int flags)
+{
+    int width_flag = flags & RSCACHE_MAP_TERRAIN_DECODE_U8;
+    for( size_t i = 0; i < sizeof(k_map_terrain_forms) / sizeof(k_map_terrain_forms[0]); i++ )
+    {
+        if( k_map_terrain_forms[i].width_flag == width_flag )
+            return k_map_terrain_forms[i].form;
+    }
+    assert(!"no terrain form for this width flag");
+    return NULL;
 }
 
 int
 RSCache_MapTerrainFlags(const struct RSCache* cache)
 {
-    assert(cache);
     /*
-     * The tile attribute opcode and the overlay id widened from u8 to u16 at
-     * **OldSchool revision 209** — rs-map-viewer's SceneBuilder gates on exactly
-     * `game === "oldschool" && revision >= 209`.
-     *
-     * It is a lineage difference, not a container one. This used to read
-     * `IsDat1 ? U8 : U16`, which handed the wide layout to *every* dat2 cache. A
-     * pre-209 dat2 square then desyncs on its very first tile — the u16 attribute
-     * read swallows the following tile's opcode — and because the loop only ever
-     * breaks on 0 or 1 it resynchronises into garbage rather than failing. The
-     * square decodes as almost entirely void: 120 of 15,376 tiles carried an
-     * underlay or overlay for 643, against 4,481 for a working OSRS square, so
-     * both the 3D scene and the terrain-baked minimap came out blank.
-     *
-     * Non-OSRS (dat1 classic and RS2 dat2) must take the narrow branch even when
-     * their revision number clears 209: they are not on the OldSchool line.
-     * That is the D16/D20 trap; RevisionAtLeastOsrs is only reached for OSRS.
+     * The revision table's terrain form: u16 tile codes from OldSchool 209
+     * (map_terrain_v2), u8 everywhere else (map_terrain_v1) -- RS2 dat2 and
+     * dat1 included, whose revision numbers clear 209 on another lineage.
      */
-    if( !RSCache_IsOsrs(cache) )
-        return RSCACHE_MAP_TERRAIN_DECODE_U8;
-
-    /* Default true for an unidentified OSRS cache: that preserves the previous
-     * behaviour for the OSRS corpus, all of which is well past 209. */
-    return RSCache_RevisionAtLeastOsrs(
-               cache, RSCACHE_TYPE_MAP_TERRAIN, 209, RSCACHE_GROUP_REVISION_UNKNOWN, true)
-               ? RSCACHE_MAP_TERRAIN_DECODE_U16
-               : RSCACHE_MAP_TERRAIN_DECODE_U8;
+    const struct RSCache_MapTerrainForm* form = RSCache_ProfileRev(cache)->misc.map_terrain;
+    assert(form);
+    for( size_t i = 0; i < sizeof(k_map_terrain_forms) / sizeof(k_map_terrain_forms[0]); i++ )
+    {
+        if( k_map_terrain_forms[i].form == form )
+            return k_map_terrain_forms[i].width_flag;
+    }
+    assert(!"terrain slot names a form with no width flag");
+    return RSCACHE_MAP_TERRAIN_DECODE_U16;
 }
 
 bool
 RSCache_MapLocsEncrypted(const struct RSCache* cache)
 {
-    assert(cache);
-    /* Void 634: map locs rewritten plain at cache-build time; no keys. */
-    if( RSCache_HasQuirk(cache, RSCACHE_QUIRK_VOID_RS634_NO_XTEAS) )
-        return false;
-    /*
-     * Two independent lineage gates — do not share one constant with the
-     * component model-id widen at OldSchool 237.
-     *
-     * OldSchool: encrypted only below 237. default_when_unknown=false keeps an
-     * unidentified OSRS cache on the keyed path (every pre-237 corpus cache).
-     *
-     * RS2: encrypted from 414, which is also around when that lineage's dat2
-     * maps started using XTEA (dat2 itself lands post-~377). default true for
-     * unknown RS2 revision keeps 643-era unidentified profiles keyed.
-     *
-     * Dat1 / unset: no dat2 map table — not encrypted.
-     */
-    if( RSCache_IsOsrs(cache) )
-    {
-        return !RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_MAP_LOCS, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false);
-    }
-    if( RSCache_IsRs2Dat2(cache) )
-    {
-        return RSCache_RevisionAtLeastRs2(
-            cache, RSCACHE_TYPE_MAP_LOCS, 414, RSCACHE_GROUP_REVISION_UNKNOWN, true);
-    }
-    return false;
+    /* The revision table's loc storage (src/forms/misc/map_locs_forms.c):
+     * OldSchool below 237 and RS2 dat2 from 414 are keyed; the Void builds
+     * are tables of their own whose locs were stored plain. */
+    const struct RSCache_MapLocsForm* form = RSCache_ProfileRev(cache)->misc.map_locs;
+    assert(form);
+    return form->xtea;
 }
 
 struct RSCache_MapTerrain*
@@ -457,8 +386,7 @@ RSCache_MapTerrainNewFromDecodeFlags(
     int flags)
 {
     struct RSCache_MapTerrain* map_terrain = RSCACHE_MALLOC(sizeof(struct RSCache_MapTerrain));
-    if( !map_terrain )
-        return NULL;
+    assert(map_terrain);
     memset(map_terrain, 0, sizeof(struct RSCache_MapTerrain));
 
     map_terrain->map_x = map_x;
@@ -466,51 +394,16 @@ RSCache_MapTerrainNewFromDecodeFlags(
 
     struct RSCache_Buffer buffer = { .data = (uint8_t*)(data), .position = 0, .size = (uint32_t)(data_size) };
 
-    for( int level = 0; level < RSCACHE_MAP_TERRAIN_LEVELS; level++ )
-    {
-        for( int x = 0; x < RSCACHE_MAP_TERRAIN_X; x++ )
-        {
-            for( int z = 0; z < RSCACHE_MAP_TERRAIN_Z; z++ )
-            {
-                struct RSCache_MapFloor* tile =
-                    &map_terrain->tiles_xyz[RSCACHE_MAP_TILE_COORD(x, z, level)];
+    map_terrain_form_for_flags(flags)->decode(map_terrain, &buffer);
 
-                while( true )
-                {
-                    int attribute = read_decode(&buffer, !(flags & RSCACHE_MAP_TERRAIN_DECODE_U8));
-                    if( attribute == 0 )
-                    {
-                        break;
-                    }
-                    else if( attribute == 1 )
-                    {
-                        int height = g1(&buffer);
-                        assert(tile->height == 0);
-                        tile->height = height;
-                        /* Provenance for the encoder: the fixup below will
-                         * overwrite `height` if it is 0, so keep the raw byte. */
-                        tile->height_authored = 1;
-                        tile->authored_height = (uint8_t)height;
-                        break;
-                    }
-                    else if( attribute <= 49 )
-                    {
-                        tile->overlay_id = read_decode(&buffer, !(flags & RSCACHE_MAP_TERRAIN_DECODE_U8));
-                        tile->attr_opcode = attribute;
-                        tile->shape = (attribute - 2) / 4;
-                        tile->rotation = (attribute - 2) & 3;
-                    }
-                    else if( attribute <= 81 )
-                    {
-                        tile->settings = attribute - 49;
-                    }
-                    else
-                    {
-                        tile->underlay_id = attribute - 81;
-                    }
-                }
-            }
-        }
+    /* A stream that runs out before its last tile is truncated: the reads past
+     * the end came back as the zeros that end each tile, so every later tile
+     * would read as empty. (The 3-byte square m98_199 of OldSchool 233+ is the
+     * one such file in the real caches.) */
+    if( buffer.short_read )
+    {
+        RSCACHE_FREE(map_terrain);
+        return NULL;
     }
 
     /*
@@ -522,11 +415,9 @@ RSCache_MapTerrainNewFromDecodeFlags(
     {
         map_terrain->trailing_size = (int)(buffer.size - buffer.position);
         map_terrain->trailing = RSCACHE_MALLOC((size_t)map_terrain->trailing_size);
-        if( map_terrain->trailing )
-            memcpy(map_terrain->trailing, buffer.data + buffer.position,
-                   (size_t)map_terrain->trailing_size);
-        else
-            map_terrain->trailing_size = 0;
+        assert(map_terrain->trailing);
+        memcpy(map_terrain->trailing, buffer.data + buffer.position,
+               (size_t)map_terrain->trailing_size);
     }
 
     /* RSCache_MapTerrainFixup sets is_fixedup itself. */
@@ -536,26 +427,10 @@ RSCache_MapTerrainNewFromDecodeFlags(
     return map_terrain;
 }
 
-static void
-write_decode(
-    struct RSCache_Buffer* buffer,
-    int value,
-    bool u16)
-{
-    if( u16 )
-        p2(buffer, value);
-    else
-        p1(buffer, value);
-}
-
 uint32_t
 RSCache_MapTerrainEncodeBound(int flags)
 {
-    /* Worst case per tile: an overlay opcode and its id, a settings opcode, an
-     * underlay opcode, then the height opcode and its byte. */
-    uint32_t width = (flags & RSCACHE_MAP_TERRAIN_DECODE_U8) ? 1u : 2u;
-    uint32_t per_tile = width * 5u + 1u;
-    return per_tile * (uint32_t)RSCACHE_CHUNK_TILE_COUNT + 64u;
+    return map_terrain_form_for_flags(flags)->encode_bound;
 }
 
 uint32_t
@@ -569,6 +444,23 @@ RSCache_MapTerrainEncodeBoundFor(
     return bound;
 }
 
+/* Codes that would decode as another kind of code: an overlay code outside
+ * 2..49, settings past 32 (code 50..81). Ids too wide for their writer are
+ * the fits probe's to refuse. */
+static bool
+map_terrain_fits(const struct RSCache_MapTerrain* map_terrain)
+{
+    for( int i = 0; i < RSCACHE_CHUNK_TILE_COUNT; i++ )
+    {
+        const struct RSCache_MapFloor* tile = &map_terrain->tiles_xyz[i];
+        if( tile->attr_opcode != 0 && (tile->attr_opcode < 2 || tile->attr_opcode > 49) )
+            return false;
+        if( tile->settings > 32 )
+            return false;
+    }
+    return map_terrain->trailing_size >= 0;
+}
+
 uint32_t
 RSCache_MapTerrainEncode(
     const struct RSCache_MapTerrain* map_terrain,
@@ -580,71 +472,25 @@ RSCache_MapTerrainEncode(
     assert(out);
     if( out_capacity < RSCache_MapTerrainEncodeBoundFor(map_terrain, flags) )
         return 0;
-
-    bool u16 = !(flags & RSCACHE_MAP_TERRAIN_DECODE_U8);
+    if( !map_terrain_fits(map_terrain) )
+        return 0;
 
     struct RSCache_Buffer buffer;
+    /* D3: a value its tile-code width cannot carry (an overlay id, an
+     * underlay past the layout's largest code) refuses the square. */
+    RSCache_BufferInitProbe(&buffer);
+    map_terrain_form_for_flags(flags)->encode(map_terrain, &buffer);
+    bool unfit = RSCache_BufferUnfit(&buffer);
+    RSCache_BufferRelease(&buffer);
+    if( unfit )
+        return 0;
+
     RSCache_BufferInit(&buffer, out, out_capacity);
 
-    /* Same traversal order as the decode: level, then x, then z. */
-    for( int level = 0; level < RSCACHE_MAP_TERRAIN_LEVELS; level++ )
-    {
-        for( int x = 0; x < RSCACHE_MAP_TERRAIN_X; x++ )
-        {
-            for( int z = 0; z < RSCACHE_MAP_TERRAIN_Z; z++ )
-            {
-                const struct RSCache_MapFloor* tile =
-                    &map_terrain->tiles_xyz[RSCACHE_MAP_TILE_COORD(x, z, level)];
-
-                /*
-                 * The decoder accepts these in any order and stops at opcode 0 or 1,
-                 * so height is necessarily last. Everything else is emitted in
-                 * ascending opcode order.
-                 *
-                 * shape and rotation are not written: both are derived from
-                 * attr_opcode, which is stored verbatim, so writing the opcode
-                 * reproduces them.
-                 */
-                if( tile->attr_opcode != 0 )
-                {
-                    write_decode(&buffer, tile->attr_opcode, u16);
-                    write_decode(&buffer, tile->overlay_id, u16);
-                }
-                if( tile->settings != 0 )
-                    write_decode(&buffer, tile->settings + 49, u16);
-                if( tile->underlay_id != 0 )
-                {
-                    /* A u8 opcode holds 82..255: past that the byte wraps
-                     * onto a settings or overlay opcode. The caller checks
-                     * what it was given (cachepack's jm2 reader does). */
-                    assert(u16 || tile->underlay_id <= RSCACHE_MAP_UNDERLAY_MAX_U8);
-                    assert(tile->underlay_id <= RSCACHE_MAP_UNDERLAY_MAX_U16);
-                    write_decode(&buffer, tile->underlay_id + 81, u16);
-                }
-
-                /*
-                 * Height comes from `authored_height`, never from `height`: the
-                 * fixup rewrites `height` for every tile — procedurally where none
-                 * was given, and scaled by the tile-height basis where one was — so
-                 * it no longer holds anything writable. `height_authored` is what
-                 * distinguishes "the file said nothing" from "the file said this",
-                 * and it is recorded whether or not the fixup ran.
-                 */
-                if( tile->height_authored )
-                {
-                    write_decode(&buffer, 1, u16);
-                    p1(&buffer, tile->authored_height);
-                }
-                else
-                {
-                    write_decode(&buffer, 0, u16);
-                }
-            }
-        }
-    }
+    map_terrain_form_for_flags(flags)->encode(map_terrain, &buffer);
 
     if( map_terrain->trailing && map_terrain->trailing_size > 0 )
-        pbuf(&buffer, map_terrain->trailing, (uint32_t)map_terrain->trailing_size);
+        pdata(&buffer, map_terrain->trailing, (uint32_t)map_terrain->trailing_size);
 
     return buffer.position;
 }
@@ -671,84 +517,12 @@ RSCache_MapTerrainFree(struct RSCache_MapTerrain* map_terrain)
 }
 
 struct RSCache_MapLocs*
-RSCache_MapLocsNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int map_x,
-    int map_z)
-{
-    assert(cache);
-    const struct RSCache* profile = RSCache_Dat2DiskProfile(cache);
-    assert(profile && "Dat2DiskSetProfile required before map loc load");
-
-    int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, true, &file_index);
-    struct RSCache_MapLocs* map_locs = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-    struct RSCache_FileList* files = NULL;
-    int maps_table = RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS);
-    uint32_t* xtea_key = NULL;
-    char* data;
-    int size;
-
-    if( archive_id < 0 )
-    {
-        printf("Failed to load map %d, %d (archive_id)\n", map_x, map_z);
-        goto error;
-    }
-
-    if( RSCache_MapLocsEncrypted(profile) )
-    {
-        xtea_key = RSCache_Dat2DiskArchiveXteaKey(cache, maps_table, archive_id);
-        if( !xtea_key )
-        {
-            printf("Failed to load xtea key for map %d, %d\n", map_x, map_z);
-            goto error;
-        }
-    }
-
-    archive =
-        RSCache_Dat2DiskArchiveNewLoadDecrypted(cache, maps_table, archive_id, xtea_key);
-    if( !archive )
-    {
-        printf("Failed to load map %d, %d\n", map_x, map_z);
-        goto error;
-    }
-    RSCache_Dat2DiskArchiveInitMetadata(cache, archive);
-
-    if( !dat2_map_payload(cache, archive, true, &data, &size, &files) )
-    {
-        printf("Failed to load map %d, %d (grouped payload)\n", map_x, map_z);
-        goto error;
-    }
-
-    map_locs = RSCache_MapLocsNewDecode(data, size);
-    RSCache_FileListFree(files);
-    files = NULL;
-    if( !map_locs )
-    {
-        printf("Failed to load map %d, %d\n", map_x, map_z);
-        goto error;
-    }
-
-    RSCache_Dat2DiskArchiveFree(archive);
-
-    return map_locs;
-
-error:
-    RSCache_FileListFree(files);
-    RSCache_MapLocsFree(map_locs);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return NULL;
-}
-
-struct RSCache_MapLocs*
 RSCache_MapLocsNewDecode(
     char* data,
     int data_size)
 {
     struct RSCache_MapLocs* map_locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLocs));
-    if( !map_locs )
-        return NULL;
+    assert(map_locs);
     memset(map_locs, 0, sizeof(struct RSCache_MapLocs));
 
     int count = 0;
@@ -759,13 +533,13 @@ RSCache_MapLocsNewDecode(
     struct RSCache_Buffer buffer = { .data = (uint8_t*)(data), .position = 0, .size = (uint32_t)(data_size) };
 
     while( pos < data_size &&
-           (id_offset = RSCache_BufferReadUnsignedIntSmartShortCompat(&buffer)) != 0 )
+           (id_offset = RSCache_BufferGsmart1or2extended(&buffer)) != 0 )
     {
         id += id_offset;
 
         int position = 0;
         int pos_offset;
-        while( (pos_offset = RSCache_BufferReadUnsignedShortSmart(&buffer)) != 0 )
+        while( (pos_offset = RSCache_BufferGsmart1or2(&buffer)) != 0 )
         {
             g1(&buffer);
             position += pos_offset - 1;
@@ -776,11 +550,20 @@ RSCache_MapLocsNewDecode(
         (void)id;
     }
 
-    map_locs->locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLoc) * count);
-    if( !map_locs->locs )
+    /* A stream that runs out before its terminators is truncated, not a
+     * square with fewer locs: the reads past the end came back as the zeros
+     * that end the loops. */
+    if( buffer.short_read )
     {
         RSCACHE_FREE(map_locs);
         return NULL;
+    }
+
+    map_locs->locs = NULL;
+    if( count > 0 )
+    {
+        map_locs->locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLoc) * (size_t)count);
+        assert(map_locs->locs);
     }
     map_locs->locs_count = count;
 
@@ -791,13 +574,13 @@ RSCache_MapLocsNewDecode(
     int loc_idx = 0;
 
     while( pos < data_size &&
-           (id_offset = RSCache_BufferReadUnsignedIntSmartShortCompat(&buffer)) != 0 )
+           (id_offset = RSCache_BufferGsmart1or2extended(&buffer)) != 0 )
     {
         id += id_offset;
 
         int position = 0;
         int pos_offset;
-        while( (pos_offset = RSCache_BufferReadUnsignedShortSmart(&buffer)) != 0 )
+        while( (pos_offset = RSCache_BufferGsmart1or2(&buffer)) != 0 )
         {
             position += pos_offset - 1;
 
@@ -858,9 +641,20 @@ uint32_t
 RSCache_MapLocsEncodeBound(const struct RSCache_MapLocs* map_locs)
 {
     assert(map_locs);
-    /* Worst case per loc: a fresh id run (5 bytes of smart id delta plus the
-     * run's terminator), a 2-byte position smart and the attribute byte. */
-    return ((uint32_t)map_locs->locs_count * 9u) + 8u;
+    /* Worst case per loc: a fresh id run (its id delta, at most loc_id + 1, as
+     * an extended smart: two bytes per 32767 escape plus a two-byte rest; and
+     * the run's terminator), a 2-byte position smart and the attribute byte.
+     * The old fixed 9 bytes a loc undercounted ids past 98301. Saturates at
+     * UINT32_MAX; a negative id (which the encoder refuses) counts as 0. */
+    uint64_t bound = 8u;
+    for( int i = 0; i < map_locs->locs_count; i++ )
+    {
+        int64_t delta = (int64_t)map_locs->locs[i].loc_id + 1;
+        if( delta < 0 )
+            delta = 0;
+        bound += 2u * (uint64_t)(delta / 32767) + 2u + 1u + 2u + 1u;
+    }
+    return bound > UINT32_MAX ? UINT32_MAX : (uint32_t)bound;
 }
 
 uint32_t
@@ -887,8 +681,7 @@ RSCache_MapLocsEncode(
     }
 
     struct map_loc_order* order = RSCACHE_MALLOC((size_t)count * sizeof(*order));
-    if( !order )
-        return 0;
+    assert(order);
     for( int i = 0; i < count; i++ )
     {
         const struct RSCache_MapLoc* loc = &map_locs->locs[i];
@@ -913,7 +706,7 @@ RSCache_MapLocsEncode(
     while( index < count )
     {
         int loc_id = order[index].loc_id;
-        puintsmartshortcompat(&buffer, loc_id - previous_id);
+        psmart1or2extended(&buffer, loc_id - previous_id);
         previous_id = loc_id;
 
         int previous_position = 0;
@@ -923,7 +716,7 @@ RSCache_MapLocsEncode(
             /* The reader does `position += offset - 1`, so the offset carries the
              * delta plus one — which is also why a zero offset can terminate the
              * run without colliding with a repeated tile. */
-            pushortsmart(&buffer, order[index].position - previous_position + 1);
+            psmart1or2(&buffer, order[index].position - previous_position + 1);
             previous_position = order[index].position;
             p1(&buffer, (loc->shape_select << 2) | (loc->orientation & 0x3));
             index++;
@@ -960,7 +753,7 @@ RSCache_MapLocsArchiveNewLoad(
     struct RSCache_Dat2DiskArchive* archive = NULL;
 
     int file_index;
-    int archive_id = dat2_map_resolve(cache, map_x, map_z, true, &file_index);
+    int archive_id = RSCache_MapDat2ArchiveId(cache, map_x, map_z, true, &file_index);
     int maps_table = RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_MAPS);
     if( archive_id < 0 )
     {

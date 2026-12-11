@@ -848,7 +848,7 @@ curve_decode(
         return NULL;
     c->id = curve_id;
 
-    int count = g2(buf);
+    int count = g2_12(buf);
     c->type = g1(buf);
     c->start_interp = g1(buf);
     c->end_interp = g1(buf);
@@ -866,12 +866,12 @@ curve_decode(
         for( int i = 0; i < count; i++ )
         {
             struct RSCache_Dat2CurvePoint* p = &c->points[i];
-            p->x = (int16_t)g2b(buf); /* readShort */
-            p->y = gf(buf);           /* readFloat */
-            p->field2 = gf(buf);
-            p->field3 = gf(buf);
-            p->field4 = gf(buf);
-            p->field5 = gf(buf);
+            p->x = (int16_t)g2s_12(buf); /* readShort */
+            p->y = g4f_1234(buf);           /* readFloat */
+            p->field2 = g4f_1234(buf);
+            p->field3 = g4f_1234(buf);
+            p->field4 = g4f_1234(buf);
+            p->field5 = g4f_1234(buf);
         }
         /* The range the point search and the before/after tests read; a curve
          * that keeps its raw points (RSCache_Dat2GroupCurves) is evaluated
@@ -900,11 +900,11 @@ animaya_decode(
     };
 
     int version = g1(&buf);
-    int base_id = g2(&buf);     /* u16 baseId */
-    g2(&buf);                   /* skip u16 */
-    g2(&buf);                   /* skip u16 */
+    int base_id = g2_12(&buf);     /* u16 baseId */
+    g2_12(&buf);                   /* skip u16 */
+    g2_12(&buf);                   /* skip u16 */
     int pose_id = g1(&buf);     /* u8 poseId */
-    int curve_count = g2(&buf); /* u16 curveCount */
+    int curve_count = g2_12(&buf); /* u16 curveCount */
 
     struct RSCache_Dat2AnimMaya* maya = RSCACHE_CALLOC(1, sizeof(struct RSCache_Dat2AnimMaya));
     if( !maya )
@@ -935,7 +935,7 @@ animaya_decode(
         /* u8 transformType */
         int transform_type = g1(&buf);
         /* smart2 boneIndex (SkeletalSeq.ts readSmart2) */
-        int bone_index = RSCache_BufferReadShortSmart(&buf);
+        int bone_index = RSCache_BufferGsmart1or2s(&buf);
         /* u8 curveType */
         int curve_type = g1(&buf);
 
@@ -1099,31 +1099,3 @@ RSCache_Dat2AnimMayaNewFromArchive(
     return maya;
 }
 
-struct RSCache_Dat2AnimMaya*
-RSCache_Dat2AnimMayaNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int anim_maya_id)
-{
-    struct RSCache_Dat2AnimMaya* maya = NULL;
-    struct RSCache_Dat2DiskArchive* archive = NULL;
-
-    assert(cache);
-
-    int archive_id = anim_maya_id >> 16;
-
-    /* Maya skeletal animation is an OldSchool table. A 643 cache puts varbits at that
-     * id, so there is nothing here to read rather than something that fails to decode. */
-    int animayas_table = RSCache_Dat2DiskTableId(cache, RSCACHE_DAT2_TABLE_ANIMAYAS);
-    if( animayas_table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
-        return NULL;
-
-    archive = RSCache_Dat2DiskArchiveNewLoad(cache, animayas_table, archive_id);
-    if( !archive )
-        return NULL;
-
-    struct RSCache_ReferenceTable* table =
-        RSCache_Dat2DiskReferenceTable(cache, animayas_table);
-    maya = RSCache_Dat2AnimMayaNewFromArchive(table, archive, anim_maya_id);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return maya;
-}

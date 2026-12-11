@@ -82,8 +82,14 @@
 #include "datatypes/dat2_font_metrics.h"
 #include "datatypes/dat1_config_component.h"
 #include "datatypes/dat1_version_list.h"
+/* Porcelain: load-and-decode conveniences over the datatypes (optional). */
+#include "porcelain/porcelain_model.h"
+#include "porcelain/porcelain_anim.h"
+#include "porcelain/porcelain_map.h"
 /* Above the datatypes: a revision module names the codecs it binds. */
 #include "revisions/revisions.h"
+/* Revision tables (struct RSCache_Rev) and their registry. */
+#include "rscache_revs.h"
 // clang-format on
 
 #endif

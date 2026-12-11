@@ -359,8 +359,8 @@ ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)
     ToriRSServer_NpcInfoFree();
 
     memset(&load, 0, sizeof(load));
-    /* The declared revision decides every codec branch (rscache_profile.c), the
-     * one cachepack encoded these records under (`meta.ini`). */
+    /* The declared revision's table decides every layout: the one cachepack
+     * encoded these records under (`meta.ini`, ToriRSServer_PackProfile). */
     load.profile = ToriRSServer_PackProfile();
 
     visited = ToriRSServer_ServPackEachRecord(pack, RSCACHE_DAT2_CONFIG_KIND_NPC, npc_load_record,

@@ -34,8 +34,7 @@ bool
 RSCache_Dat2ConfigStructDecodeOp(
     struct RSCache_Dat2ConfigStruct* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 void
 RSCache_Dat2ConfigStructDecodeInplace(

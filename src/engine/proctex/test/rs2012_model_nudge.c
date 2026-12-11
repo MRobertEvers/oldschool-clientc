@@ -298,7 +298,7 @@ main(int argc, char** argv)
             fprintf(stderr, "rs2012_model_nudge: cannot read %s\n", in_paths[i]);
             goto done;
         }
-        models[i] = RSCache_ModelNewDecodeProvenance(file_bytes[i], (int)size, &provs[i]);
+        models[i] = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, file_bytes[i], (int)size, &provs[i]);
         if( !models[i] || !provs[i] )
         {
             fprintf(stderr, "rs2012_model_nudge: cannot decode %s\n", in_paths[i]);
@@ -613,7 +613,7 @@ main(int argc, char** argv)
         {
             struct RSCache_ModelProvenance* cp = NULL;
             struct RSCache_Model* check =
-                RSCache_ModelNewDecodeProvenance(encoded, (int)written, &cp);
+                RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &cp);
             bool ok = check && cp && check->vertex_count == m->vertex_count &&
                       check->face_count == m->face_count &&
                       memcmp(check->vertices_x, m->vertices_x,

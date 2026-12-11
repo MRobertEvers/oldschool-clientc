@@ -1195,7 +1195,10 @@ dat2_buildcache_bas_init_from_archive(
         if( dat2_buildcache_bas_get(dat2_buildcache, id) )
             continue;
 
-        bas = RSCache_Dat2ConfigBasNewDecode(filelist->files[i], filelist->file_sizes[i]);
+        bas = RSCache_Dat2ConfigBasNewDecodeProfile(
+            CacheProvider_Profile(&dat2_buildcache->base),
+            filelist->files[i],
+            filelist->file_sizes[i]);
         if( !bas )
             continue;
 
@@ -1434,35 +1437,40 @@ dat2_buildcache_locs_init_from_archive_based(
         return;
 
     /* TORIRS_LOC_SCAN=1: exact-consumption scan — decode every file under
-     * each era-flag combination and report how many consume the file exactly.
-     * Pins the correct payload flags for this cache empirically (misaligned
-     * decodes stop early or overrun). */
+     * each OldSchool loc layout and report how many consume the file exactly.
+     * Pins the correct layout for this cache empirically (misaligned decodes
+     * stop early or overrun). Each layout is reached through a profile of the
+     * revision that has it (its `loc.loc` form, 3rd/rscache/src/forms/loc/):
+     * a hand-built RSCACHE_CONFIG_LOC_DECODE_* word could name no layout. */
     if( getenv("TORIRS_LOC_SCAN") )
     {
         static const struct
         {
             char const* name;
-            int flags;
+            char const* profile;
         } combos[] = {
-            { "plain", RSCACHE_CONFIG_LOC_DECODE_DAT2 },
-            { "large_ids", RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS },
-            { "osrs220", RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
-            { "large_ids+osrs220",
-              RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS | RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
+            { "plain", "osrs184" },
+            { "osrs220", "osrs230" },
+            { "osrs237", "osrs237" },
+            { "osrs242", "osrs242" },
         };
-        TORIRS_LOG("loc_scan: archive revision=%d files=%d (flags for revision: 0x%x)\n",
+        TORIRS_LOG("loc_scan: archive revision=%d files=%d (loc form for revision: %s)\n",
             archive->revision,
             filelist->file_count,
-            RSCache_Dat2ConfigLocFlags(CacheProvider_Profile(&dat2_buildcache->base)));
+            RSCache_ProfileRev(CacheProvider_Profile(&dat2_buildcache->base))->loc.loc->name);
         for( size_t c = 0; c < sizeof(combos) / sizeof(combos[0]); c++ )
         {
             int exact = 0;
             int first_bad = -1;
+            struct RSCache scan_profile;
+            bool named = RSCache_ProfileByName(combos[c].profile, &scan_profile);
+            assert(named);
+            (void)named;
             for( int i = 0; i < filelist->file_count; i++ )
             {
                 struct RSCache_Dat2ConfigLoc scan_loc;
                 RSCache_Dat2ConfigLocDecodeInplace(
-                    &scan_loc, filelist->files[i], filelist->file_sizes[i], combos[c].flags);
+                    &scan_profile, &scan_loc, filelist->files[i], filelist->file_sizes[i]);
                 if( scan_loc._consumed == filelist->file_sizes[i] )
                     exact++;
                 else if( first_bad < 0 )
@@ -1593,8 +1601,7 @@ dat2_buildcache_underlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1618,10 +1625,14 @@ dat2_buildcache_underlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigUnderlayFree releases it. */
         underlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigUnderlay));
-        RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-            underlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
-        if( !underlay )
+        assert(underlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+                profile, underlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigUnderlayFree(underlay);
             continue;
+        }
 
         underlay->_id = id;
         dat2_buildcache_underlay_add(dat2_buildcache, id, underlay);
@@ -1709,8 +1720,7 @@ dat2_buildcache_overlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1734,10 +1744,14 @@ dat2_buildcache_overlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigOverlayFree releases it. */
         overlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigOverlay));
-        RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-            overlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
-        if( !overlay )
+        assert(overlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+                profile, overlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigOverlayFree(overlay);
             continue;
+        }
 
         overlay->_id = id;
         dat2_buildcache_overlay_add(dat2_buildcache, id, overlay);

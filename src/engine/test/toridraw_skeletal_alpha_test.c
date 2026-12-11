@@ -110,7 +110,7 @@ main(int argc, char** argv)
     struct RSCache_Dat2AnimMaya* maya =
         RSCache_Dat2AnimMayaNewDecode(262 << 16, maya_data, maya_size);
     struct RSCache_Dat2Framemap* fm =
-        RSCache_Dat2FramemapNewDecodeCodec(2065, fm_data, fm_size, RSCACHE_CODEC_FRAMEMAP_V1);
+        RSCache_Dat2FramemapNewDecode2(2065, fm_data, fm_size);
     assert(maya);
     assert(fm);
     struct RSCache_Dat2SkeletalBase* base = RSCache_Dat2SkeletalBaseNewFromFramemap(fm);

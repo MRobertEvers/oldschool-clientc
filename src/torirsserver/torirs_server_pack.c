@@ -1078,7 +1078,6 @@ validate_doors(
         report_error("no loc config archive in the cache");
         return;
     }
-    RSCache_ProfileSetGroupRevision(profile, RSCACHE_TYPE_LOC, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size,
                                           archive->file_count);
     if( !files )
@@ -1286,10 +1285,9 @@ main(
     validate_requirements();
     validate_categories(content);
     {
-        struct RSCache profile = RSCache_ProfileZero();
+        struct RSCache profile = ToriRSServer_CacheProfile();
         struct RSCache_Dat2Disk* disk;
 
-        profile = ToriRSServer_CacheProfile();
         disk = RSCache_Dat2DiskNewFromDirectory(cache);
         if( disk )
         {

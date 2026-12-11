@@ -188,7 +188,6 @@ tool_dat2_npc_load_checked(
     }
 
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -230,7 +229,6 @@ walk_npc_group(
     void* user)
 {
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -379,7 +377,6 @@ tool_dat2_seq_load(
     }
 
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_SEQUENCE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -421,7 +418,6 @@ load_seq_group(
     int* capacity)
 {
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_SEQUENCE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -692,7 +688,7 @@ tool_dat2_framemap_load(
     int framemap_id)
 {
     assert(c);
-    return RSCache_Dat2FramemapNewFromCache(c->disk, framemap_id);
+    return RSCache_PorcelainDat2FramemapNewFromCache(c->disk, framemap_id);
 }
 
 struct RSCache_Dat2AnimMaya*
@@ -840,8 +836,8 @@ tool_dat2_model_load(
         RSCache_Dat2DiskArchiveNewLoad(c->disk, table, model_id);
     if( !archive )
         return NULL;
-    struct RSCache_Model* model =
-        RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfile(
+        &c->profile, (const uint8_t*)archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -856,8 +852,8 @@ tool_dat1_model_load(
         c->disk, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id);
     if( !archive )
         return NULL;
-    struct RSCache_Model* model =
-        RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfile(
+        &c->profile, (const uint8_t*)archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return model;
 }

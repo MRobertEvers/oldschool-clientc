@@ -125,8 +125,8 @@ TaskWorker_WorldMapDecode_Composite(
     assert(e->composite < files->file_count[0]);
     memset(out, 0, sizeof(*out));
     out->id = e->id;
-    RSCache_WorldMapAreaDecodeIconsInplace(out, files->files[0]->files[e->composite],
-        files->files[0]->file_sizes[e->composite], RSCache_WorldMapFlags(profile));
+    RSCache_WorldMapAreaDecodeIconsInplaceProfile(profile, out,
+        files->files[0]->files[e->composite], files->files[0]->file_sizes[e->composite]);
 }
 
 int

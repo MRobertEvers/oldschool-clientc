@@ -25,7 +25,7 @@ sprite_frame_from_dat2_sprite(
     assert(frame_index >= 0 && frame_index < pack->count);
 
     def = &pack->sprites[frame_index];
-    px = RSCache_Dat2SpriteGetPixels(def, pack->palette, 0);
+    px = RSCache_Dat2SpriteGetPixels(def, pack->palette, pack->palette_length, 0);
     if( !px )
         return frame;
 
@@ -446,10 +446,11 @@ ToriRS_SpriteFromDat2Archive(
     }
     assert(archive);
 
-    pack = RSCache_Dat2SpritePackNewDecode(
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        profile,
         (const unsigned char*)archive->data,
         archive->data_size,
-        RSCACHE_SPRITELOAD_FLAG_NORMALIZE | RSCache_Dat2SpriteFlags(profile));
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )
     {

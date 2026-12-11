@@ -161,11 +161,7 @@ pg_walk_config(
             continue;
         }
 
-        /* The archive carries its own group revision, and several config decoders
-         * branch on it. Taking the profile's instead misreads records in a cache
-         * whose groups were built at different times. */
         local = c->profile;
-        RSCache_ProfileSetGroupRevision(&local, type, archive->revision);
 
         files = RSCache_FileListNewFromDecode(
             archive->data, archive->data_size, archive->file_count);
@@ -980,7 +976,7 @@ pg_cache_pack_animation(
     int seq_archive;
     int seq_file;
     int archive_id;
-    int frame_codec;
+    const struct RSCache_FrameForm* frame_form;
     int rc = 0;
     uint8_t* buffer = NULL;
 
@@ -1005,7 +1001,7 @@ pg_cache_pack_animation(
         return 1;
 
     anim_table = RSCache_Dat2DiskTableId(c->dat2.disk, RSCACHE_DAT2_TABLE_ANIMATIONS);
-    frame_codec = RSCache_Dat2FrameCodecVersion(&c->profile);
+    frame_form = RSCache_ProfileRev(&c->profile)->anim.frame;
 
     /* The encoder needs the framemap only to un-shift V2 transforms, but it needs
      * the real bone types to do it, so hand it the same map the frames were
@@ -1054,7 +1050,7 @@ pg_cache_pack_animation(
         wire.bone_flags = flags;
         wire.synthesized = synth;
 
-        bound = RSCache_Dat2FrameEncodeBoundCodec(&wire, frame_codec);
+        bound = RSCache_Dat2FrameEncodeBoundForm(frame_form, &wire);
         buffer = malloc(bound ? bound : 1);
         if( !buffer )
         {
@@ -1063,7 +1059,7 @@ pg_cache_pack_animation(
             rc = 1;
             break;
         }
-        written = RSCache_Dat2FrameEncodeCodec(&wire, frame_codec, &wire_fm, buffer, bound);
+        written = RSCache_Dat2FrameEncodeForm(frame_form, &wire, &wire_fm, buffer, bound);
         if( written == 0 )
         {
             fprintf(stderr, "poser-gl: frame %d failed to encode\n", f);

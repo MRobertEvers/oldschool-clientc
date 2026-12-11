@@ -22,7 +22,6 @@ static _Thread_local struct
     struct Tool_Dat2Cache* cache;
     int table;
     int archive_id;
-    int revision;
     int file_count;
     int* file_ids;
     struct RSCache_FileList* files;
@@ -90,7 +89,6 @@ ev_config_record(
         if( out_profile )
         {
             *out_profile = c->profile;
-            RSCache_ProfileSetGroupRevision(out_profile, type, g_memo.revision);
         }
     }
     else
@@ -107,7 +105,6 @@ ev_config_record(
         if( out_profile )
         {
             *out_profile = c->profile;
-            RSCache_ProfileSetGroupRevision(out_profile, type, archive->revision);
         }
 
         files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -122,7 +119,6 @@ ev_config_record(
             g_memo.cache = c;
             g_memo.table = table;
             g_memo.archive_id = archive_id;
-            g_memo.revision = archive->revision;
             g_memo.file_count = archive->file_count;
             if( archive->file_ids )
             {

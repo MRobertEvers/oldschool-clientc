@@ -244,7 +244,7 @@ sailing_decode_moving_npc(struct ToriRSServer* srv, struct ToriRSServerPlayer* v
 static int
 sailing_crew_shell_transforms(int npc_id, int* out, int cap, int* out_varbit)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_CacheProfile();
     struct RSCache_Dat2Disk* disk;
     struct RSCache_Dat2DiskArchive* archive;
     struct RSCache_FileList* files;
@@ -258,10 +258,6 @@ sailing_crew_shell_transforms(int npc_id, int* out, int cap, int* out_varbit)
     assert(cap > 0);
     if( npc_id < 0 )
         return 0;
-
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
 
     *out_varbit = -1;
     disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
@@ -283,7 +279,6 @@ sailing_crew_shell_transforms(int npc_id, int* out, int cap, int* out_varbit)
         return 0;
     }
     RSCache_Dat2DiskArchiveInitMetadata(disk, archive);
-    RSCache_ProfileSetGroupRevision(&profile, RSCACHE_TYPE_NPC, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( files )
     {

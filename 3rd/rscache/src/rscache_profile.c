@@ -18,96 +18,9 @@ RSCache_ProfileZero(void)
     cache.epoch = RSCACHE_EPOCH_UNSET;
     cache.revision = RSCACHE_REVISION_UNKNOWN;
     cache.quirks = RSCACHE_QUIRK_NONE;
-
-    for( int i = 0; i < RSCACHE_TYPE_COUNT; i++ )
-    {
-        cache.group_revision[i] = RSCACHE_GROUP_REVISION_UNKNOWN;
-        cache.codec[i] = RSCACHE_CODEC_AUTO;
-    }
+    cache.rev = NULL;
 
     return cache;
-}
-
-void
-RSCache_ProfileSetGroupRevision(
-    struct RSCache* cache,
-    enum RSCache_Type type,
-    int32_t archive_revision)
-{
-    assert(cache);
-    assert(type >= 0 && type < RSCACHE_TYPE_COUNT);
-    cache->group_revision[type] = archive_revision;
-}
-
-int32_t
-RSCache_GroupRevision(
-    const struct RSCache* cache,
-    enum RSCache_Type type)
-{
-    assert(cache);
-    assert(type >= 0 && type < RSCACHE_TYPE_COUNT);
-    return cache->group_revision[type];
-}
-
-static bool
-revision_at_least_in_game(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int required_game,
-    int game_rev,
-    int32_t archive_rev_threshold,
-    bool default_when_unknown)
-{
-    assert(cache);
-
-    /*
-     * A declared game revision is the authoritative answer — it came from the
-     * manifest rather than from interpreting a counter — but only for a cache
-     * in the lineage `game_rev` is numbered in.
-     *
-     * The game test is load-bearing, not defensive. dat1 revisions run to 254
-     * in a 2004-era sequence; OldSchool restarted from 1 and is now in the
-     * 230s; RS2 is continuous past 643. Without the guard a dat1 rev-254
-     * profile satisfies *every* OldSchool threshold in this library — 210,
-     * 220, 226, 237 — and each one silently switches a decoder to a field
-     * layout that postdates it by nearly twenty years (D16).
-     */
-    if( cache->game == required_game && cache->revision != RSCACHE_REVISION_UNKNOWN )
-        return cache->revision >= game_rev;
-
-    /* Otherwise fall back to the reference client's own gate for this group. */
-    int32_t group_revision = RSCache_GroupRevision(cache, type);
-    if( group_revision != RSCACHE_GROUP_REVISION_UNKNOWN &&
-        archive_rev_threshold != RSCACHE_GROUP_REVISION_UNKNOWN )
-        return group_revision >= archive_rev_threshold;
-
-    return default_when_unknown;
-}
-
-bool
-RSCache_RevisionAtLeastOsrs(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int game_rev,
-    int32_t archive_rev_threshold,
-    bool default_when_unknown)
-{
-    assert(cache);
-    return revision_at_least_in_game(
-        cache, type, RSCACHE_GAME_OLDSCHOOL, game_rev, archive_rev_threshold, default_when_unknown);
-}
-
-bool
-RSCache_RevisionAtLeastRs2(
-    const struct RSCache* cache,
-    enum RSCache_Type type,
-    int game_rev,
-    int32_t archive_rev_threshold,
-    bool default_when_unknown)
-{
-    assert(cache);
-    return revision_at_least_in_game(
-        cache, type, RSCACHE_GAME_RS2, game_rev, archive_rev_threshold, default_when_unknown);
 }
 
 struct RSCache_RecordAddress

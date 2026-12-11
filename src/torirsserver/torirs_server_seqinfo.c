@@ -112,7 +112,7 @@ ToriRSServer_SeqInfoSlots(void)
 int
 ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_PackProfile();
     struct ToriRSServerKindRecords records;
     int loaded = 0;
 
@@ -120,7 +120,6 @@ ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records_in
     records = *records_in;
     ToriRSServer_SeqInfoFree();
 
-    profile = ToriRSServer_PackProfile();
 
     /* Sized by the highest id present, not by the file count: the table is
      * indexed by sequence id and the ids are sparse. */

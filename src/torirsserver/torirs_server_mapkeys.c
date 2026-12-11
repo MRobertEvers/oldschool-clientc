@@ -45,11 +45,13 @@ ToriRSServer_MapKeysServedRevision(const struct ToriRSServerWire* wire)
 static int
 served_revision_encrypts(const struct ToriRSServerWire* wire)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    /* Any served revision, listed or not: the map-key question reads the
+     * identity, never a revision table. */
+    struct RSCache profile = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL,
+                                                        RSCACHE_EPOCH_DAT2,
+                                                        ToriRSServer_MapKeysServedRevision(wire),
+                                                        RSCACHE_QUIRK_NONE);
 
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = ToriRSServer_MapKeysServedRevision(wire);
     return RSCache_MapLocsEncrypted(&profile);
 }
 

@@ -17,8 +17,9 @@
  * does for every component at boot -- instead of keeping all ~12,000 decoded
  * for the session (2.95 MB as RSCache_Dat1ConfigComponentList).
  *
- * The store reads both record variants (RSCache_Dat1ConfigComponentCodecVersion:
- * 1 for rev 225, 2 for 245.2 / 254 / 289); it is told which at creation.
+ * The store reads both record variants (RSCache_Dat1ConfigComponentForm:
+ * component_jag_v1 for rev 225, component_jag_v2 for 245.2 / 254 / 289); it
+ * is told which at creation.
  */
 
 typedef struct IfStore IfStore;
@@ -29,12 +30,12 @@ typedef struct IfStore IfStore;
 typedef struct RSCache_Dat1ComponentView IfDef;
 
 /** Index `len` bytes of an interfaces "data" file in record variant
- *  `codec_version`, keeping a copy of the bytes. */
+ *  `form`, keeping a copy of the bytes. */
 IfStore*
 IfStore_NewDat1(
     const uint8_t* data,
     size_t len,
-    int codec_version);
+    const struct RSCache_Dat1ComponentForm* form);
 
 void
 IfStore_Free(IfStore* store);

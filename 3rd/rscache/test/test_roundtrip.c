@@ -21,6 +21,7 @@
 #include "rscache_test.h"
 
 #include <rscache.h>
+#include <assert.h>
 
 #include <stdlib.h>
 
@@ -33,9 +34,24 @@ static const char* CACHE_DIRS[] = {
     "cache.kronos",
     "cache.osrs184",
     "cache.osrs230",
+    "cache.osrs231",
+    "cache.osrs232",
+    "cache.osrs233",
+    "cache.osrs234",
+    "cache.osrs235",
+    "cache.osrs236",
+    "cache.osrs237",
+    "cache.osrs238",
     "cache.osrs239",
+    "cache.osrs241",
+    "cache.osrs242",
+    "cache.osrs243",
+    "cache.rs530",
+    "cache.rs558",
+    "cache.rs634",
     "cache.643",
     "cache.rs643",
+    "cache.rs727",
 };
 
 struct cache_profile_entry
@@ -47,11 +63,29 @@ struct cache_profile_entry
 static const struct cache_profile_entry CACHE_PROFILES[] = {
     { "cache.osrs1", "osrs1" },
     { "cache.kronos", "kronos" },
+    /* The real Jagex 184 dump (OpenRS2 #109). Its locs have no retain byte
+     * after 78/79 (EXCEPTIONS.md D9 found that on this shape first), which
+     * the stock osrs184 table now names. */
     { "cache.osrs184", "osrs184" },
     { "cache.osrs230", "osrs230" },
     { "cache.osrs239", "osrs239" },
+    { "cache.osrs231", "osrs231" },
+    { "cache.osrs232", "osrs232" },
+    { "cache.osrs233", "osrs233" },
+    { "cache.osrs234", "osrs234" },
+    { "cache.osrs235", "osrs235" },
+    { "cache.osrs236", "osrs236" },
+    { "cache.osrs237", "osrs237" },
+    { "cache.osrs238", "osrs238" },
+    { "cache.osrs241", "osrs241" },
+    { "cache.osrs242", "osrs242" },
+    { "cache.osrs243", "osrs243" },
+    { "cache.rs530", "rs530" },
+    { "cache.rs558", "rs558" },
+    { "cache.rs634", "rs634" },
     { "cache.643", "643" },
     { "cache.rs643", "643" },
+    { "cache.rs727", "rs727" },
 };
 
 /** Revision name for a labelled cache directory, or NULL when unmapped. */
@@ -171,10 +205,11 @@ struct consumption_allowance
 
 static const struct consumption_allowance CONSUMPTION_ALLOWANCES[] = {
     /* Sequence 8127 carries a 291-frame opcode-1 block and then an opcode the v1
-     * codec does not know, so the decode stops at 1863 of 2631 bytes. Kronos is a
-     * custom client build, so a record with a newer field than its archive revision
-     * implies is plausible; the specific opcode has not been identified and is not
-     * guessed at. One record in 8526. */
+     * codec does not know, so the decode stops at 1863 of 2631 bytes. Not a Kronos
+     * oddity: the real Jagex 184 dump (OpenRS2 #109, cache.osrs184) carries the same
+     * record, and seq_osrs_v1 leaves 768 of its bytes unread there too
+     * (tools/formcensus). The opcode has not been identified and is not guessed at.
+     * One record in 8523. */
     { "sequence", "cache.kronos", 1, "seq 8127: unknown opcode after a 291-frame block" },
     { "sequence", "cache.osrs184", 1, "seq 8127: unknown opcode after a 291-frame block" },
 };
@@ -319,7 +354,6 @@ scan_config_group(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -351,7 +385,6 @@ scan_table_archives(
     const char* root,
     const char* cache_dir,
     int table_id,
-    enum RSCache_Type type,
     record_visitor visit,
     struct tally* tally)
 {
@@ -375,7 +408,6 @@ scan_table_archives(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, table->version);
 
     /* Cap the sweep: some of these tables hold tens of thousands of archives and
      * every one is a separate sector-chain read. A few thousand is ample to catch a
@@ -591,7 +623,8 @@ visit_model(
     struct tally* tally)
 {
     struct RSCache_ModelProvenance* prov = NULL;
-    struct RSCache_Model* first = RSCache_ModelNewDecodeProvenance((uint8_t*)data, size, &prov);
+    struct RSCache_Model* first =
+        RSCache_ModelNewDecodeProfileProvenance(profile, data, size, &prov);
     if( !first )
         return;
     tally->records++;
@@ -616,7 +649,7 @@ visit_model(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    struct RSCache_Model* second = RSCache_ModelNewDecode(encoded, (int)written);
+    struct RSCache_Model* second = RSCache_ModelNewDecodeProfile(profile, encoded, (int)written);
     if( second )
     {
         if( model_difference(first, second) == NULL )
@@ -719,10 +752,10 @@ visit_clientscript(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_ClientScriptFlags(profile);
+    const struct RSCache_ClientScriptForm* form = RSCache_ClientScriptProfileForm(profile);
 
     struct RSCache_ClientScript* first =
-        RSCache_ClientScriptNewFromDecodeFlags(0, data, size, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, data, size, form, false);
     if( !first )
         return;
     tally->records++;
@@ -735,7 +768,7 @@ visit_clientscript(
         return;
     }
 
-    uint32_t written = RSCache_ClientScriptEncodeFlags(first, flags, encoded, capacity);
+    uint32_t written = RSCache_ClientScriptEncodeForm(first, form, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -746,7 +779,7 @@ visit_clientscript(
     note_bytes(tally, encoded, written, data, size);
 
     struct RSCache_ClientScript* second =
-        RSCache_ClientScriptNewFromDecodeFlags(0, encoded, (int)written, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, encoded, (int)written, form, false);
     if( second )
     {
         const struct RSCache_CS2_Script* want = &first->script;
@@ -951,6 +984,16 @@ scan_frames(
 
 /* ------------------------------------------------------------- spotanim --- */
 
+/* The colour lists are allocated to their count (NULL for 0). */
+static bool
+spotanim_list_equal(
+    const int* a,
+    const int* b,
+    int count)
+{
+    return count <= 0 || memcmp(a, b, sizeof(int) * (size_t)count) == 0;
+}
+
 static void
 visit_spotanim(
     const struct RSCache* profile,
@@ -966,9 +1009,9 @@ visit_spotanim(
     tally->tracks_consumed = true;
 
     uint8_t encoded[4096];
-    int rev = profile ? profile->revision : 0;
     uint32_t written =
-        RSCache_Dat2ConfigSpotanimEncodeRevision(rev, first, encoded, sizeof(encoded));
+        profile ? RSCache_Dat2ConfigSpotanimEncodeProfile(profile, first, encoded, sizeof(encoded))
+                : RSCache_Dat2ConfigSpotanimEncode(first, encoded, sizeof(encoded));
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -996,10 +1039,10 @@ visit_spotanim(
                      first->retex_count == second->retex_count &&
                      !!first->name == !!second->name &&
                      (!first->name || strcmp(first->name, second->name) == 0) &&
-                     memcmp(first->recol_s, second->recol_s, sizeof(first->recol_s)) == 0 &&
-                     memcmp(first->recol_d, second->recol_d, sizeof(first->recol_d)) == 0 &&
-                     memcmp(first->retex_s, second->retex_s, sizeof(first->retex_s)) == 0 &&
-                     memcmp(first->retex_d, second->retex_d, sizeof(first->retex_d)) == 0;
+                     spotanim_list_equal(first->recol_s, second->recol_s, first->recol_count) &&
+                     spotanim_list_equal(first->recol_d, second->recol_d, first->recol_count) &&
+                     spotanim_list_equal(first->retex_s, second->retex_s, first->retex_count) &&
+                     spotanim_list_equal(first->retex_d, second->retex_d, first->retex_count);
         if( equal )
             tally->semantic_ok++;
         RSCache_Dat2ConfigSpotanimFree(second);
@@ -1458,8 +1501,7 @@ visit_hitsplat(
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
 
-    unsigned hs_flags = (unsigned)RSCache_Dat2ConfigHitsplatFlags(profile);
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&first, data, size, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &first, data, size);
     tally->records++;
     tally->tracks_consumed = true;
     if( first._consumed == size )
@@ -1474,7 +1516,7 @@ visit_hitsplat(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&second, encoded, (int)written, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &second, encoded, (int)written);
     /* Every stated field states again, 17 vs 18 included (VARIANT_FALLBACK). */
     if( memcmp(&first.present, &second.present, sizeof(first.present)) == 0 &&
         first.sprite_id == second.sprite_id && strcmp(first.text, second.text) == 0 &&
@@ -1806,7 +1848,6 @@ visit_obj(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_Dat2ConfigObjFlags(profile);
     struct RSCache_Dat2ConfigObj* first =
         RSCache_Dat2ConfigObjNewDecodeProfile(profile, (char*)data, size);
     if( !first )
@@ -1821,7 +1862,7 @@ visit_obj(
         return;
     }
 
-    uint32_t written = RSCache_Dat2ConfigObjEncodeFlags(first, flags, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigObjEncodeProfile(profile, first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2185,14 +2226,12 @@ visit_loc(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_Dat2ConfigLocFlags(profile);
-
     struct RSCache_Dat2ConfigLoc first;
     struct RSCache_Dat2ConfigLoc second;
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
 
-    RSCache_Dat2ConfigLocDecodeInplace(&first, (char*)data, size, flags);
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &first, (char*)data, size);
     tally->records++;
     tally->tracks_consumed = true;
     if( first._consumed == size )
@@ -2200,13 +2239,9 @@ visit_loc(
 
     uint32_t capacity = (uint32_t)size * 3u + 8192u;
     uint8_t* encoded = malloc(capacity);
-    if( !encoded )
-    {
-        RSCache_Dat2ConfigLocFreeInplace(&first);
-        return;
-    }
+    assert(encoded);
 
-    uint32_t written = RSCache_Dat2ConfigLocEncodeFlags(&first, flags, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigLocEncode(profile, &first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2216,7 +2251,7 @@ visit_loc(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    RSCache_Dat2ConfigLocDecodeInplace(&second, (char*)encoded, (int)written, flags);
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &second, (char*)encoded, (int)written);
     if( loc_equal(&first, &second) )
         tally->semantic_ok++;
 
@@ -2231,7 +2266,7 @@ static bool
 sequence_equal(
     const struct RSCache_Dat2ConfigSequence* lhs,
     const struct RSCache_Dat2ConfigSequence* rhs,
-    int codec_version)
+    const struct RSCache_OpForm* form)
 {
     if( lhs->frame_count != rhs->frame_count || lhs->frame_step != rhs->frame_step ||
         lhs->stretches != rhs->stretches || lhs->forced_priority != rhs->forced_priority ||
@@ -2292,12 +2327,12 @@ sequence_equal(
             return false;
         /* v1 packs three fields into 24 bits, so retain and weight have nowhere to
          * live and are not expected to survive. */
-        if( codec_version != RSCACHE_CODEC_SEQUENCE_V1 )
+        if( form != &seq_osrs_v1 )
         {
             if( want->retain != got->retain )
                 return false;
         }
-        if( codec_version == RSCACHE_CODEC_SEQUENCE_V3 && want->weight != got->weight )
+        if( form == &seq_osrs_v3 && want->weight != got->weight )
             return false;
     }
 
@@ -2311,7 +2346,7 @@ visit_sequence(
     int size,
     struct tally* tally)
 {
-    int codec = RSCache_Dat2ConfigSequenceCodecVersion(profile);
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(profile)->seq.seq;
 
     struct RSCache_Dat2ConfigSequence first;
     struct RSCache_Dat2ConfigSequence second;
@@ -2332,7 +2367,7 @@ visit_sequence(
         return;
     }
 
-    uint32_t written = RSCache_Dat2ConfigSequenceEncodeCodec(&first, codec, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigSequenceEncode(profile, &first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2343,7 +2378,7 @@ visit_sequence(
     note_bytes(tally, encoded, written, data, size);
 
     RSCache_Dat2ConfigSequenceDecodeProfile(&second, profile, (char*)encoded, (int)written);
-    if( sequence_equal(&first, &second, codec) )
+    if( sequence_equal(&first, &second, form) )
         tally->semantic_ok++;
 
     RSCache_Dat2ConfigSequenceFreeInplace(&first);
@@ -2399,15 +2434,13 @@ main(int argc, char** argv)
     {
         const char* name;
         int table_id;
-        enum RSCache_Type type;
         record_visitor visit;
     };
     static const struct table_case TABLE_CASES[] = {
-        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, RSCACHE_TYPE_FRAMEMAP, visit_framemap },
-        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, RSCACHE_TYPE_SPRITE, visit_sprites },
-        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, RSCACHE_TYPE_CLIENTSCRIPT,
-          visit_clientscript },
-        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, RSCACHE_TYPE_MODEL, visit_model },
+        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, visit_framemap },
+        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, visit_sprites },
+        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, visit_clientscript },
+        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, visit_model },
     };
 
     int scanned_any = 0;
@@ -2433,7 +2466,6 @@ main(int argc, char** argv)
                 root,
                 CACHE_DIRS[d],
                 TABLE_CASES[c].table_id,
-                TABLE_CASES[c].type,
                 TABLE_CASES[c].visit,
                 &tally);
             if( tally.records > 0 )

@@ -87,8 +87,10 @@
 #include "datatypes/dat2_frame.h"
 #include <assert.h>
 #include "datatypes/dat2_framemap.h"
+#include "forms/anim/anim_forms.h"
 #include "datatypes/model.h"
 #include "filelist.h"
+#include "porcelain/porcelain_anim.h"
 
 #include "engine/toridraw_animation_from_rscache.h"
 #include "engine/toridraw_model_from_torirs.h"
@@ -426,10 +428,10 @@ load_animation_from_cache(
                 int const id = RSCache_Dat2FramemapIdFromFrameArchive(
                     files->files[pos], files->file_sizes[pos]);
                 if( id >= 0 )
-                    framemap = RSCache_Dat2FramemapNewFromCache(disk, id);
+                    framemap = RSCache_PorcelainDat2FramemapNewFromCache(disk, id);
             }
             /* Decoded from the archive MEMBER, not via
-             * RSCache_Dat2FrameNewFromCache: that helper treats the packed id
+             * RSCache_PorcelainDat2FrameNewFromCache: that helper treats the packed id
              * as a group of its own, which is the OSRS layout. This lane packs
              * a sequence's frames as members of one group, so the member is
              * what has to be handed to the decoder. task_dat2_sequence_load
@@ -507,8 +509,8 @@ load_animation(
     const char* framemap_path,
     const int* frame_indices,
     int frame_count,
-    int frame_codec,
-    int framemap_codec)
+    const struct RSCache_FrameForm* frame_form,
+    const struct RSCache_FramemapForm* framemap_form)
 {
     long anim_size = 0, map_size = 0;
     uint8_t* anim_bytes = read_file(anim_path, &anim_size);
@@ -553,10 +555,10 @@ load_animation(
     }
     {
         int const first = frame_indices[0];
-        int const framemap_id = RSCache_Dat2FrameFramemapIdFromFileCodec(
-            files->files[first], files->file_sizes[first], frame_codec);
-        framemap = RSCache_Dat2FramemapNewDecodeCodec(
-            framemap_id, (char*)map_bytes, (int)map_size, framemap_codec);
+        int const framemap_id = RSCache_Dat2FrameFramemapIdFromFileForm(
+            frame_form, files->files[first], files->file_sizes[first]);
+        framemap = RSCache_Dat2FramemapNewDecodeForm(
+            framemap_form, framemap_id, (char*)map_bytes, (int)map_size);
     }
     if( !framemap )
     {
@@ -581,8 +583,8 @@ load_animation(
                 files->file_count);
             goto done;
         }
-        frames[i] = RSCache_Dat2FrameNewDecodeCodec(
-            idx, framemap, files->files[idx], files->file_sizes[idx], frame_codec);
+        frames[i] = RSCache_Dat2FrameNewDecodeForm(
+            frame_form, idx, framemap, files->files[idx], files->file_sizes[idx]);
         if( !frames[i] )
         {
             fprintf(stderr, "rs2012_face_priorities: cannot decode frame %d\n", idx);
@@ -1683,7 +1685,7 @@ stock_setup(
     {
         long size = 0;
         uint8_t* bytes = read_file(inputs[i].in_path, &size);
-        struct RSCache_Model* copy = bytes ? RSCache_ModelNewDecode(bytes, (int)size) : NULL;
+        struct RSCache_Model* copy = bytes ? RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL) : NULL;
         struct ToriRS_Model* mid = copy ? ToriRS_ModelFromRSCache(copy) : NULL;
 
         free(bytes);
@@ -2204,9 +2206,16 @@ main(int argc, char** argv)
      * bytes rather than re-encoding them, so the codec on disk is the SOURCE
      * revision's, not the destination's. Defaults are what the RS727 source
      * used; the client's own osrs239 default (frame V1) is reachable with
-     * --frame-codec 1 for comparison. */
-    int frame_codec = RSCACHE_CODEC_FRAME_V2;
-    int framemap_codec = RSCACHE_CODEC_FRAMEMAP_V3;
+     * --frame-codec 1 for comparison. The numbers name the forms: frame_v<N>,
+     * framemap_v<N>. */
+    static const struct RSCache_FrameForm* const k_frame_forms[] = {
+        NULL, &RSCACHE_FRAME_V1, &RSCACHE_FRAME_V2
+    };
+    static const struct RSCache_FramemapForm* const k_framemap_forms[] = {
+        NULL, &RSCACHE_FRAMEMAP_V1, &RSCACHE_FRAMEMAP_V2, &RSCACHE_FRAMEMAP_V3
+    };
+    int frame_codec = 2;
+    int framemap_codec = 3;
     struct poses poses = { NULL, NULL, NULL, 0, 0, 0 };
     int pose_count = 1;
 
@@ -2329,7 +2338,8 @@ main(int argc, char** argv)
     }
 
     if( input_count == 0 || (out_count && out_count != input_count) || yaw_steps < 1 ||
-        pitch_steps < 1 || res < 32 || res > 1024 )
+        pitch_steps < 1 || res < 32 || res > 1024 || frame_codec < 1 || frame_codec > 2 ||
+        framemap_codec < 1 || framemap_codec > 3 )
     {
         usage(argv[0]);
         return 2;
@@ -2358,7 +2368,7 @@ main(int argc, char** argv)
             goto done;
         }
         inputs[i].model =
-            RSCache_ModelNewDecodeProvenance(bytes, (int)size, &inputs[i].provenance);
+            RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, &inputs[i].provenance);
         free(bytes);
         if( !inputs[i].model || !inputs[i].provenance )
         {
@@ -2415,7 +2425,7 @@ main(int argc, char** argv)
             {
                 struct RSCache_ModelProvenance* cp = NULL;
                 struct RSCache_Model* check =
-                    RSCache_ModelNewDecodeProvenance(encoded, (int)written, &cp);
+                    RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &cp);
                 bool ok = check && cp && check->face_count == m->face_count &&
                           check->face_priorities == NULL &&
                           check->model_priority == STRIP_PRIORITY;
@@ -2543,7 +2553,7 @@ main(int argc, char** argv)
             long size = 0;
             uint8_t* bytes = read_file(inputs[i].in_path, &size);
             struct RSCache_Model* copy =
-                bytes ? RSCache_ModelNewDecode(bytes, (int)size) : NULL;
+                bytes ? RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, NULL) : NULL;
             struct ToriRS_Model* mid = copy ? ToriRS_ModelFromRSCache(copy) : NULL;
 
             free(bytes);
@@ -2576,7 +2586,7 @@ main(int argc, char** argv)
                          ? load_animation_from_cache(cache_dir, poses.frames, poses.frame_count)
                          : load_animation(
                                anim_path, framemap_path, poses.frames, poses.frame_count,
-                               frame_codec, framemap_codec);
+                               k_frame_forms[frame_codec], k_framemap_forms[framemap_codec]);
         if( !poses.anim )
             goto done;
         pose_count = 1 + poses.anim->frame_count;
@@ -3706,7 +3716,7 @@ main(int argc, char** argv)
         {
             struct RSCache_ModelProvenance* cp = NULL;
             struct RSCache_Model* check =
-                RSCache_ModelNewDecodeProvenance(encoded, (int)written, &cp);
+                RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &cp);
             bool ok = check && cp && check->face_count == m->face_count &&
                       check->face_priorities &&
                       memcmp(check->face_priorities, m->face_priorities,

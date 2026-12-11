@@ -456,9 +456,9 @@ ToriDraw_RSCacheModelFromBlob(
     assert(data);
     assert(data_size > 0);
 
-    /* RSCache_ModelNewDecode takes a non-const pointer but does not retain it;
-     * the cast is to that signature, not a licence to write. */
-    raw = RSCache_ModelNewDecode((uint8_t*)data, data_size);
+    /* A blob with no cache behind it: the sniffing set reads the format off
+     * the blob's own trailer stamp. */
+    raw = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, data, data_size, NULL);
     /* A blob that does not decode is ordinary: a cache group can hold a record
      * this revision's codec does not understand. */
     if( !raw )

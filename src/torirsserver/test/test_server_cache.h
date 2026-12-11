@@ -19,7 +19,7 @@
 static inline struct RSCache_Dat2Disk*
 TestServerCache_Open(const char* cache_dir)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_CacheProfile();
     struct RSCache_Dat2Disk* disk;
     char resolved[1024];
     char keys[1100];
@@ -33,9 +33,6 @@ TestServerCache_Open(const char* cache_dir)
     }
     if( !disk )
         return NULL;
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
     RSCache_Dat2DiskSetProfile(disk, &profile);
     snprintf(keys, sizeof(keys), "%s/xteas.json", resolved);
     RSCache_XteaConfigLoadKeys(keys);

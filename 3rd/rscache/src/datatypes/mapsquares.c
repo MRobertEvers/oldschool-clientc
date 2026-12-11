@@ -3,6 +3,7 @@
 
 #include "../rsbuffer.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,25 +13,23 @@ RSCache_MapSquaresNewDecode(
     int data_size)
 {
     struct RSCache_MapSquares* map_squares = RSCACHE_MALLOC(sizeof(struct RSCache_MapSquares));
-    if( !map_squares )
-        return NULL;
+    assert(map_squares);
     memset(map_squares, 0, sizeof(struct RSCache_MapSquares));
 
-    int count = data_size / 7;
-    map_squares->squares = RSCACHE_MALLOC(count * sizeof(struct RSCache_MapSquare));
-    if( !map_squares->squares )
+    int count = data_size > 0 ? data_size / 7 : 0;
+    map_squares->squares = NULL;
+    if( count > 0 )
     {
-        RSCACHE_FREE(map_squares);
-        return NULL;
+        map_squares->squares = RSCACHE_CALLOC((size_t)count, sizeof(struct RSCache_MapSquare));
+        assert(map_squares->squares);
     }
-    memset(map_squares->squares, 0, count * sizeof(struct RSCache_MapSquare));
 
     struct RSCache_Buffer buffer = { .data = (uint8_t*)data, .size = (uint32_t)data_size, .position = 0 };
     for( int i = 0; i < count; i++ )
     {
-        map_squares->squares[i].map_id = g2(&buffer);
-        map_squares->squares[i].terrain_archive_id = g2(&buffer);
-        map_squares->squares[i].loc_archive_id = g2(&buffer);
+        map_squares->squares[i].map_id = g2_12(&buffer);
+        map_squares->squares[i].terrain_archive_id = g2_12(&buffer);
+        map_squares->squares[i].loc_archive_id = g2_12(&buffer);
         map_squares->squares[i].members = g1(&buffer) == 1;
     }
 

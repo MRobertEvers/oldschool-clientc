@@ -64,7 +64,7 @@ ToriMem_TakeFromRSCacheAt(
 #define ToriMem_TakeFromRSCache(to, ptr, size)                                                     \
     ToriMem_TakeFromRSCacheAt((to), (ptr), (size), TORIMEM_SITE)
 /** A NUL-terminated string RSCache allocated. A function, not a macro over
- *  `strlen(str)`: `str` is often the read itself (gstringnewline(&buffer)),
+ *  `strlen(str)`: `str` is often the read itself (gstrnl(&buffer)),
  *  and a second evaluation reads a second string. */
 static inline char*
 ToriMem_TakeStrFromRSCacheAt(

@@ -237,7 +237,7 @@ net_out_if_script_trigger(struct GameProtoRevTable const* rev,
                 ToriMem_Free(ToriMem_Net(), tail);
                 return -1;
             }
-            pjstr(&t, strings[i], RSCACHE_JSTR_TERMINATOR_NULL);
+            pjstr(&t, strings[i]);
         }
     }
     a.crc = crc;

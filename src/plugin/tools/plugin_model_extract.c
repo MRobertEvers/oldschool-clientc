@@ -10,8 +10,9 @@
  *
  * The bytes written are the archive payload EXACTLY as the cache holds it --
  * no transcode, no re-encode. That is what makes the shipped file portable:
- * RSCache_ModelNewDecode sniffs the format off the file's own trailer magic
- * (OB2 / OB3 / V2 / V3) and never consults a revision profile, so a model
+ * the client decodes a plugin's model with RSCACHE_MODEL_SET_SNIFF, which reads
+ * the format off the file's own trailer magic (OB2 / OB3 / V2 / V3) and never
+ * consults a revision profile, so a model
  * lifted from one cache decodes the same way under a client booted on any
  * other. The file's format is a property of the file, which is the whole
  * reason this is a copy and not a conversion.
@@ -261,7 +262,7 @@ pose_apply(
     int data_size,
     struct ToriDraw_Animation const* anim)
 {
-    struct RSCache_Model* scratch_rs = RSCache_ModelNewDecode(data, data_size);
+    struct RSCache_Model* scratch_rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, data, data_size, NULL);
     struct ToriRS_Model* scratch = scratch_rs ? ToriRS_ModelFromRSCache(scratch_rs) : NULL;
     struct ToriDraw_Model* posed = scratch ? ToriDraw_ModelFromToriRS(scratch) : NULL;
     int ok = 0;
@@ -432,8 +433,11 @@ main(int argc, char** argv)
     }
 
     /* Decoded only to be checked and described. The bytes that get written are
-     * the archive's, untouched. */
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+     * the archive's, untouched -- so it is decoded as the client will decode
+     * the shipped file: with the sniffing set, not this cache's profile
+     * (src/app/app_plugin_object.c). */
+    model = RSCache_ModelSetDecode(
+        &RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)archive->data, archive->data_size, NULL);
     if( !model )
     {
         fprintf(
@@ -470,6 +474,18 @@ main(int argc, char** argv)
             goto done;
         if( !pose_apply(model, (uint8_t*)archive->data, archive->data_size, pose) )
             goto done;
+
+        /* OB2 has no section for faceZOffsets, animaya skins, complex
+         * mapping or a version byte: the encoder refuses a model holding
+         * them, so dropping them is done -- and said -- here. */
+        uint32_t cut = RSCache_ModelCutForForm(&RSCACHE_MODEL_FORM_OB2_V1, model);
+        if( cut )
+            fprintf(
+                stderr,
+                "plugin_model_extract: the posed model %d loses what OB2 cannot carry "
+                "(RSCACHE_MODEL_CUT_* 0x%x)\n",
+                model_id,
+                (unsigned)cut);
 
         out_size = RSCache_ModelEncodeBound(model, NULL);
         out_bytes = malloc(out_size);

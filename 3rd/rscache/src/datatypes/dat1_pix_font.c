@@ -72,7 +72,7 @@ RSCache_Dat1PixFontNewDecode(
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
     // skip cropW and cropH
-    indexbuf.position = g2(&databuf) + 4;
+    indexbuf.position = g2_12(&databuf) + 4;
     int off = g1(&indexbuf);
     if( off > 0 )
         // skip palette
@@ -83,40 +83,44 @@ RSCache_Dat1PixFontNewDecode(
         pixfont->char_offset_x[i] = g1(&indexbuf);
         pixfont->char_offset_y[i] = g1(&indexbuf);
 
-        int w = g2(&indexbuf);
-        int h = g2(&indexbuf);
+        int w = g2_12(&indexbuf);
+        int h = g2_12(&indexbuf);
         pixfont->char_mask_width[i] = w;
         pixfont->char_mask_height[i] = h;
 
         int type = g1(&indexbuf);
         int len = w * h;
 
-        pixfont->char_mask[i] = RSCACHE_MALLOC(len * sizeof(int));
+        // At least one cell: a zero-width glyph still owns a (blank) mask.
+        pixfont->char_mask[i] = RSCACHE_MALLOC((len > 0 ? len : 1) * sizeof(int));
         if( !pixfont->char_mask[i] )
         {
             RSCache_Dat1PixFontFree(pixfont);
             return NULL;
         }
-        memset(pixfont->char_mask[i], 0, len * sizeof(int));
+        memset(pixfont->char_mask[i], 0, (len > 0 ? len : 1) * sizeof(int));
         if( type == 0 )
         {
             for( int j = 0; j < len; j++ )
-                pixfont->char_mask[i][j] = g1b(&databuf);
+                pixfont->char_mask[i][j] = g1s(&databuf);
         }
         else if( type == 1 )
         {
             for( int x = 0; x < w; x++ )
             {
                 for( int y = 0; y < h; y++ )
-                    pixfont->char_mask[i][x + y * w] = g1b(&databuf);
+                    pixfont->char_mask[i][x + y * w] = g1s(&databuf);
             }
         }
 
         pixfont->char_offset_x[i] = 1;
         pixfont->char_advance[i] = w + 2;
 
+        // A zero-width glyph has no first or last column to sum: both count as
+        // blank (so both trims fire), and nothing outside the mask is read --
+        // `w + y * w - 1` is -1 at y = 0 when w is 0.
         int space = 0;
-        for( int y = h / 7; y < h; y++ )
+        for( int y = h / 7; w > 0 && y < h; y++ )
         {
             space += pixfont->char_mask[i][y * w];
         }
@@ -128,7 +132,7 @@ RSCache_Dat1PixFontNewDecode(
         }
 
         space = 0;
-        for( int y = h / 7; y < h; y++ )
+        for( int y = h / 7; w > 0 && y < h; y++ )
         {
             space += pixfont->char_mask[i][w + y * w - 1];
         }
@@ -172,7 +176,7 @@ RSCache_Dat1PixFontFullNewDecode(
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
     // skip cropW and cropH
-    indexbuf.position = g2(&databuf) + 4;
+    indexbuf.position = g2_12(&databuf) + 4;
     int off = g1(&indexbuf);
     if( off > 0 )
         // skip palette
@@ -182,8 +186,8 @@ RSCache_Dat1PixFontFullNewDecode(
     {
         int offset_x = g1(&indexbuf);
         int offset_y = g1(&indexbuf);
-        int w = g2(&indexbuf);
-        int h = g2(&indexbuf);
+        int w = g2_12(&indexbuf);
+        int h = g2_12(&indexbuf);
         int type = g1(&indexbuf);
         int len = w * h;
 
@@ -200,14 +204,14 @@ RSCache_Dat1PixFontFullNewDecode(
         if( type == 0 )
         {
             for( int j = 0; j < len; j++ )
-                mask[j] = g1b(&databuf);
+                mask[j] = g1s(&databuf);
         }
         else if( type == 1 )
         {
             for( int x = 0; x < w; x++ )
             {
                 for( int y = 0; y < h; y++ )
-                    mask[x + y * w] = g1b(&databuf);
+                    mask[x + y * w] = g1s(&databuf);
             }
         }
 
@@ -235,8 +239,10 @@ RSCache_Dat1PixFontFullNewDecode(
         pixfont->char_offset_x[slot] = 1;
         pixfont->char_advance[slot] = w + 2;
 
+        // Zero width: both columns count as blank and nothing is read (see the
+        // 94-record decoder above).
         int space = 0;
-        for( int y = h / 7; y < h; y++ )
+        for( int y = h / 7; w > 0 && y < h; y++ )
             space += pixfont->char_mask[slot][y * w];
         if( space <= h / 7 )
         {
@@ -245,7 +251,7 @@ RSCache_Dat1PixFontFullNewDecode(
         }
 
         space = 0;
-        for( int y = h / 7; y < h; y++ )
+        for( int y = h / 7; w > 0 && y < h; y++ )
             space += pixfont->char_mask[slot][w + y * w - 1];
         if( space <= h / 7 )
             pixfont->char_advance[slot]--;

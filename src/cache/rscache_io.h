@@ -53,12 +53,16 @@ RSCache_IO_Dat2ModelLoad(
         io, slot_id, 0, RSCACHE_DAT2_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT2);
 }
 
+/* Decoded with the profile's revision table (its model set): the profile of
+ * the cache the model was read from. */
 static inline struct RSCache_Model*
 RSCache_IO_Dat2ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
     assert(io);
+    assert(profile);
     struct RSCache_Model* model = NULL;
     struct RSCache_Dat2DiskArchive* archive = NULL;
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
@@ -78,7 +82,7 @@ RSCache_IO_Dat2ModelDecode(
     if( archive == NULL )
         return NULL;
 
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -95,12 +99,15 @@ RSCache_IO_Dat1ModelLoad(
         io, slot_id, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT1);
 }
 
+/* As RSCache_IO_Dat2ModelDecode, for a dat1 cache's profile. */
 static inline struct RSCache_Model*
 RSCache_IO_Dat1ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
     assert(io);
+    assert(profile);
     struct RSCache_Model* model = NULL;
     struct RSCache_Dat1DiskArchive* archive = NULL;
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
@@ -120,7 +127,7 @@ RSCache_IO_Dat1ModelDecode(
     if( archive == NULL )
         return NULL;
 
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return model;
 }
@@ -137,9 +144,10 @@ RSCache_IO_ModelLoad(
 static inline struct RSCache_Model*
 RSCache_IO_ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
-    return RSCache_IO_Dat2ModelDecode(io, slot_id);
+    return RSCache_IO_Dat2ModelDecode(io, slot_id, profile);
 }
 
 static inline void
@@ -212,11 +220,11 @@ RSCache_IO_ClientScriptLoad(
 }
 
 /**
- * Trailer family. Legacy (14-byte footer) is tried first because every cache
- * here decodes that way, then modern (18 bytes, the long-locals/args fields) as
- * a fallback. Not the other way round, and not `RSCache_ClientScriptFlags`
- * alone: preferring modern on cache.osrs239 (revision >= 237, so the flag says
- * modern) made script 8489 decode into a different opcode stream that reached
+ * Trailer form. Legacy (clientscript_v1, 14-byte footer) is tried first because
+ * every cache here decodes that way, then modern (clientscript_v2, 18 bytes,
+ * the long-locals/args fields) as a fallback. Not the other way round, and not
+ * `RSCache_ClientScriptProfileForm` alone: preferring modern on cache.osrs239
+ * (revision >= 237, so the slot says modern) made script 8489 decode into a different opcode stream that reached
  * an opcode the VM has no signature for. The decode is a validating *try* —
  * op_count must match and the body must consume exactly up to the trailer — so
  * ordering only decides which family gets first refusal, never whether a
@@ -225,6 +233,9 @@ RSCache_IO_ClientScriptLoad(
  * The fallback is what matters: on cache.osrs239 scripts 392, 714 and 1707 (the
  * world map onload and its helpers) only decode as modern. Without it they load
  * as nothing and their panels render as empty widgets, with no error near them.
+ *
+ * Third and last, the launch container (clientscript_launch_v1): every script
+ * of cache.osrs1 is refused by both of the above and taken by it.
  */
 static inline struct RSCache_ClientScript*
 RSCache_IO_ClientScriptDecode(
@@ -252,24 +263,19 @@ RSCache_IO_ClientScriptDecode(
     ToriRS_IO_ClearItem(item);
 
     /* Every attempt but the last is quiet: on a modern cache every
-     * modern-trailer script refuses the legacy try and loads on the next, so
-     * reporting it named scripts that were about to decode fine. The launch
-     * container (OldSchool revision 1: a 12-byte trailer, no switch tables) is
-     * tried last; legacy and modern both refuse all of its scripts, and its own
-     * try validates the whole body, so it cannot take a later script. The last
-     * try stays loud — if all three refuse, the script really is undecodable. */
-    script = RSCache_ClientScriptNewFromArchive(
-        archive,
-        script_id,
-        RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+     * modern-trailer script refuses the clientscript_v1 try and loads on the
+     * next, so reporting it named scripts that were about to decode fine. The
+     * launch container (clientscript_launch_v1, OldSchool revision 1: a 12-byte
+     * trailer, no switch tables) is tried last; v1 and v2 both refuse all of its
+     * scripts, and its own try validates the whole body, so it cannot take a
+     * later script. The last try stays loud -- if all three refuse, the script
+     * really is undecodable and that is worth a line. */
+    script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v1, true);
+    if( !script )
+        script = RSCache_ClientScriptNewFromArchive(archive, script_id, &clientscript_v2, true);
     if( !script )
         script = RSCache_ClientScriptNewFromArchive(
-            archive,
-            script_id,
-            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
-    if( !script )
-        script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH);
+            archive, script_id, &clientscript_launch_v1, false);
     RSCache_Dat2DiskArchiveFree(archive);
     return script;
 }

@@ -1,5 +1,5 @@
 #include "cs2_command.h"
-#include "../rscache_profile.h"
+#include "../rscache_rev.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -317,48 +317,23 @@ RSCache_CS2_CommandPrecedence(int opcode)
 }
 
 void
+RSCache_CS2_CommandApplyForm(const struct RSCache_CS2CommandsForm* form)
+{
+    assert(form);
+    for( int i = 0; i < form->sig_count; i++ )
+    {
+        const struct RSCache_CS2CommandSig* sig = &form->sigs[i];
+        bool ok = RSCache_CS2_CommandOverride(
+            sig->opcode, NULL, sig->args, sig->arg_count, sig->defs, sig->def_count, sig->dot_capable);
+        assert(ok);
+    }
+}
+
+void
 RSCache_CS2_CommandApplyProfile(const struct RSCache* cache)
 {
     assert(cache);
-    static const enum RSCache_CS2_ProtoId one_int[] = { RSCACHE_CS2_PROTO_INT };
-    static const enum RSCache_CS2_ProtoId two_ints[] = { RSCACHE_CS2_PROTO_INT,
-                                                         RSCACHE_CS2_PROTO_INT };
-    static const struct
-    {
-        int opcode;
-        const enum RSCache_CS2_ProtoId* defs;
-        int def_count;
-    } pre241[] = {
-        { 3905, one_int, 1 }, /* stockmarket_getofferprice */
-        { 3908, one_int, 1 }, /* stockmarket_getoffercompletedgold */
-        { 3925, one_int, 1 }, /* tradingpost_getofferprice */
-        { 3932, two_ints, 2 }, /* stockmarket_value */
-    };
-    bool longs = RSCache_RevisionAtLeastOsrs(
-        cache, RSCACHE_TYPE_CLIENTSCRIPT, 241, RSCACHE_GROUP_REVISION_UNKNOWN, true);
-    for( size_t i = 0; i < sizeof(pre241) / sizeof(pre241[0]); i++ )
-    {
-        bool ok = longs ? RSCache_CS2_CommandOverride(
-                              pre241[i].opcode, NULL, NULL, -1, NULL, 0, false)
-                        : RSCache_CS2_CommandOverride(
-                              pre241[i].opcode, NULL, one_int, 1, pre241[i].defs,
-                              pre241[i].def_count, false);
-        assert(ok);
-    }
-
-    /* mobile_keyboardshowstring (6522) takes a third int from 243 (script 1838
-     * pushes it). Both shapes are set here rather than one left to the
-     * generated table, which still has 242's. An unknown revision is the
-     * tree's, 243. */
-    static const enum RSCache_CS2_ProtoId keyboard242[] = { RSCACHE_CS2_PROTO_STRING,
-                                                            RSCACHE_CS2_PROTO_INT };
-    static const enum RSCache_CS2_ProtoId keyboard243[] = {
-        RSCACHE_CS2_PROTO_STRING, RSCACHE_CS2_PROTO_INT, RSCACHE_CS2_PROTO_INT
-    };
-    bool keyboard_243 = RSCache_RevisionAtLeastOsrs(
-        cache, RSCACHE_TYPE_CLIENTSCRIPT, 243, RSCACHE_GROUP_REVISION_UNKNOWN, true);
-    bool ok = keyboard_243
-                  ? RSCache_CS2_CommandOverride(6522, NULL, keyboard243, 3, NULL, 0, false)
-                  : RSCache_CS2_CommandOverride(6522, NULL, keyboard242, 2, NULL, 0, false);
-    assert(ok);
+    const struct RSCache_CS2CommandsForm* form = RSCache_ProfileRev(cache)->cs2.commands;
+    assert(form);
+    RSCache_CS2_CommandApplyForm(form);
 }

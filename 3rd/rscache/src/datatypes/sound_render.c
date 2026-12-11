@@ -1,4 +1,5 @@
 #include "sound_render.h"
+#include "../forms/sound/sound_slots.h"
 #include "../rscache_alloc.h"
 
 #include <assert.h>
@@ -595,10 +596,12 @@ tone_filter(
                 int const index = r->cursor;
                 int32_t accumulator = mul16(samples[index + r->forward], ctx->inverse_a0);
                 for( int tap = 0; tap < r->forward; tap++ )
-                    accumulator +=
-                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                    accumulator = wrap_add(
+                        accumulator,
+                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
                 for( int tap = 0; tap < index; tap++ )
-                    accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                    accumulator = wrap_sub(
+                        accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
                 samples[index] = accumulator;
                 r->level = env_eval(&filter->envelope, &r->filter_state, count + 1);
                 r->cursor++;
@@ -626,10 +629,12 @@ tone_filter(
                 int const index = r->cursor;
                 int32_t accumulator = mul16(samples[index + r->forward], ctx->inverse_a0);
                 for( int tap = 0; tap < r->forward; tap++ )
-                    accumulator +=
-                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                    accumulator = wrap_add(
+                        accumulator,
+                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
                 for( int tap = 0; tap < r->feedback; tap++ )
-                    accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                    accumulator = wrap_sub(
+                        accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
                 samples[index] = accumulator;
                 r->level = env_eval(&filter->envelope, &r->filter_state, count + 1);
                 r->cursor++;
@@ -655,10 +660,12 @@ tone_filter(
             int const index = r->cursor;
             int32_t accumulator = 0;
             for( int tap = index + r->forward - count; tap < r->forward; tap++ )
-                accumulator +=
-                    mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                accumulator = wrap_add(
+                    accumulator,
+                    mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
             for( int tap = 0; tap < r->feedback; tap++ )
-                accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                accumulator = wrap_sub(
+                    accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
             samples[index] = accumulator;
             env_eval(&filter->envelope, &r->filter_state, count + 1);
             r->cursor++;
@@ -704,9 +711,14 @@ tone_run_step(
             tone_gate(r, end);
         else if( r->pass == TONE_REVERB )
         {
+            /* Java's `samples[i] += samples[i - delay] * volume / 100`: the
+             * product and the sum wrap, so both are done through the wrap
+             * helpers; the division truncates the wrapped product, as Java's
+             * does. */
             for( int sample = r->cursor; sample < end; sample++ )
-                r->samples[sample] +=
-                    r->samples[sample - r->reverb_delay] * r->tone->reverb_volume / 100;
+                r->samples[sample] = wrap_add(
+                    r->samples[sample],
+                    wrap_mul(r->samples[sample - r->reverb_delay], r->tone->reverb_volume) / 100);
             r->cursor = end;
         }
         else
@@ -742,7 +754,7 @@ ms_to_samples(int milliseconds)
 struct RSCache_SoundRender
 {
     const struct RSCache_SoundEffect* effect; /* borrowed */
-    int codec;
+    const struct RSCache_SynthMixer* mixer;
     int sample_count;
     int reported_count;
     int allocated_count;
@@ -761,7 +773,7 @@ struct RSCache_SoundRender
     int tone_start;
     int tone_sample_count;
     int mix_cursor;
-    /* Every tone is in: the bias pass (SYNTH only) up to here. */
+    /* Every tone is in: the mixer's finishing pass (if it has one) up to here. */
     bool tones_done;
     int bias_cursor;
     bool finished;
@@ -788,10 +800,9 @@ RSCache_SoundRenderNew(
 
     assert(effect);
     render = RSCACHE_CALLOC(1, sizeof(*render));
-    if( !render )
-        return NULL;
+    assert(render);
     render->effect = effect;
-    render->codec = RSCache_SoundCodecVersion(cache);
+    render->mixer = RSCache_SoundSlotsFor(cache)->mixer;
 
     duration = RSCache_SoundEffectDurationMs(effect);
     render->sample_count = ms_to_samples(duration);
@@ -807,24 +818,10 @@ RSCache_SoundRenderNew(
                          render->loop_end <= render->sample_count &&
                          render->loop_start < render->loop_end;
 
-    /*
-     * The WAVE generation's output is not always the natural length.
-     *
-     * Its length is `sampleCount + span * (loopCount - 1)`, and an unusable loop
-     * range forces loopCount to 0 — which leaves `sampleCount - span`. So an
-     * effect whose loop end runs past its own duration comes out *shorter* than
-     * its tones (id 221 in cache254.lostcity loses 200ms of tail), and one whose
-     * loop bounds are reversed comes out *longer*, padded with silence (id 383
-     * gains 1.2s). Both are what the client plays, so both are reproduced: nine
-     * of the 696 effects in that cache depend on it, and skipping it means every
-     * one of the nine is a different length from the reference.
-     *
-     * The modern generation has no equivalent — it hands its loop points to the
-     * mixer and always returns the natural length.
-     */
-    render->reported_count = render->sample_count;
-    if( render->codec == RSCACHE_CODEC_SOUND_WAVE && !render->loop_valid )
-        render->reported_count = render->sample_count - (render->loop_end - render->loop_start);
+    /* The mixer says how long the clip it produces is (synth_mix_v1 can come
+     * out shorter or longer than the tones when the loop span is unusable). */
+    render->reported_count = render->mixer->reported_count(
+        render->sample_count, render->loop_start, render->loop_end, render->loop_valid);
     if( render->reported_count <= 0 )
     {
         RSCache_SoundRenderFree(render);
@@ -847,20 +844,16 @@ RSCache_SoundRenderNew(
     }
 
     render->pcm = RSCACHE_MALLOC((size_t)render->allocated_count);
-    render->tone_samples =
-        max_tone_samples > 0 ? RSCACHE_MALLOC((size_t)max_tone_samples * sizeof(int32_t)) : NULL;
-    if( !render->pcm || (max_tone_samples > 0 && !render->tone_samples) )
+    assert(render->pcm);
+    if( max_tone_samples > 0 )
     {
-        RSCache_SoundRenderFree(render);
-        return NULL;
+        render->tone_samples = RSCACHE_MALLOC((size_t)max_tone_samples * sizeof(int32_t));
+        assert(render->tone_samples);
     }
 
-    /* Silence differs between the generations: WAVE mixes in a u8 buffer biased
-     * by 128, SYNTH in a signed one. Both are normalised to u8 on the way out. */
-    memset(
-        render->pcm,
-        render->codec == RSCACHE_CODEC_SOUND_WAVE ? 0x80 : 0x00,
-        (size_t)render->allocated_count);
+    /* Silence is the mixer's: synth_mix_v1 mixes in a u8 buffer biased by 128,
+     * synth_mix_v2 in a signed one. Both are u8 on the way out. */
+    memset(render->pcm, render->mixer->silence, (size_t)render->allocated_count);
     memset(&render->filter_scratch, 0, sizeof(render->filter_scratch));
     return render;
 }
@@ -871,30 +864,8 @@ render_mix(
     struct RSCache_SoundRender* render,
     int end)
 {
-    uint8_t* pcm = render->pcm;
-    int32_t const* tone_samples = render->tone_samples;
-    int const start = render->tone_start;
-
-    if( render->codec == RSCACHE_CODEC_SOUND_WAVE )
-    {
-        /* Wrapping 8-bit add, as Client-TS's Uint8Array += does. */
-        for( int sample = render->mix_cursor; sample < end; sample++ )
-            pcm[sample + start] = (uint8_t)(pcm[sample + start] + (uint8_t)(tone_samples[sample] >> 8));
-    }
-    else
-    {
-        /* Clamping signed add (rt4). The buffer holds signed values until
-         * the bias is applied at the end. */
-        for( int sample = render->mix_cursor; sample < end; sample++ )
-        {
-            int mixed = (int8_t)pcm[sample + start] + (tone_samples[sample] >> 8);
-            if( mixed < -128 )
-                mixed = -128;
-            else if( mixed > 127 )
-                mixed = 127;
-            pcm[sample + start] = (uint8_t)(int8_t)mixed;
-        }
-    }
+    render->mixer->add(
+        render->pcm + render->tone_start, render->tone_samples, render->mix_cursor, end);
     render->mix_cursor = end;
 }
 
@@ -960,20 +931,19 @@ RSCache_SoundRenderStep(
                 render->tone_active = false;
             continue;
         }
-        if( render->codec == RSCACHE_CODEC_SOUND_WAVE )
+        if( !render->mixer->finish )
         {
             render->finished = true;
             break;
         }
         {
-            /* signed -> unsigned bias */
+            /* The mixer's finishing pass (synth_mix_v2: the signed -> u8 bias). */
             int n = render->allocated_count - render->bias_cursor;
 
             if( n > budget )
                 n = budget;
             budget -= n;
-            for( int sample = render->bias_cursor; sample < render->bias_cursor + n; sample++ )
-                render->pcm[sample] = (uint8_t)(render->pcm[sample] ^ 0x80);
+            render->mixer->finish(render->pcm, render->bias_cursor, render->bias_cursor + n);
             render->bias_cursor += n;
             if( render->bias_cursor >= render->allocated_count )
                 render->finished = true;

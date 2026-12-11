@@ -863,8 +863,8 @@ ToriRSServer_LocInfoLoad(struct RSCache_ServerPack* pack)
     ToriRSServer_LocInfoFree();
 
     memset(&load, 0, sizeof(load));
-    /* The declared revision decides every codec branch, the group revision
-     * included (rscache_profile.c): the one cachepack encoded these under. */
+    /* The declared revision's table decides every layout: the one cachepack
+     * encoded these under (ToriRSServer_PackProfile). */
     load.profile = ToriRSServer_PackProfile();
 
     visited = ToriRSServer_ServPackEachRecord(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, loc_load_record,

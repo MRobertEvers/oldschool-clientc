@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_MODEL_H
 
 #include "../rscache_profile.h"
+#include "../forms/model/model_forms.h"
 
 #include <stdint.h>
 
@@ -185,7 +186,7 @@ struct RSCache_Model
     uint8_t** animaya_scales;
 
     /**
-     * OSRS 232+ face Z offsets (V2/V3 only). Length is face_count when present;
+     * Face Z offsets (ext/mat: FF FE / FF FD). Length is face_count when present;
      * NULL when the stream's hasOffsets gate was zero or the format lacks the
      * section (OB2/OB3).
      */
@@ -193,12 +194,16 @@ struct RSCache_Model
 };
 
 /**
- * Which of the four stream layouts a model uses.
+ * Which stamp family a model's layout belongs to.
  *
- * The format is *not* a revision property — it is stamped on the file itself, in
+ * The layout is *not* a revision property — it is stamped on the file itself, in
  * the last two bytes, and a single cache holds a mix (osrs230 is ~89% V2 and ~11%
- * V3). So the decoder sniffs rather than consulting the profile, and
- * RSCache_ModelCodecVersion exists only to answer "what would this cache write?".
+ * V3). The layouts themselves are canonical forms (src/forms/model/model_forms.h);
+ * this enum survives for `RSCache_ModelProvenance::format`, for
+ * RSCache_ModelEncodeFormat and for `RSCache_ModelForm::format` (what
+ * RSCache_ModelAuthorForm(profile)->format would write), all of which callers
+ * outside the library read. RSCache_ModelFormForFormat maps an id to its
+ * form (V2 -> model_ext_v2, V3 -> model_mat_v2).
  */
 enum RSCache_ModelFormat
 {
@@ -234,9 +239,10 @@ enum RSCache_ModelFormat
  *     coordinates match its texture triangle's p/m/n the decoder rewrites the
  *     index to -1, and if no face survives that it frees the array outright.
  *     Either way the original index is gone.
- *  3. **The trailing bytes.** Every format except OB2 ends with sections this
- *     library does not interpret: a gated per-face block, and OB3/V3's
- *     complex/cube texture mapping payloads. See the note on `tail`.
+ *  3. **The bytes nothing decodes.** The trailing-flag block, OB3's particle
+ *     and billboard payloads and version byte, mat's texture mapping columns,
+ *     and the faceZOffsets gate's exact value. See `tail`, `mapping` and
+ *     `face_z_gate`.
  *
  * Everything else the encoder recomputes, which measurement showed is safe:
  * across ~11,000 models in six caches the per-vertex flag bits are exactly
@@ -272,26 +278,51 @@ struct RSCache_ModelProvenance
     uint8_t* face_info_bytes;
 
     /**
-     * Bytes between the last section this library decodes and the trailer,
-     * preserved verbatim.
+     * Bytes no section of the form decodes, by position, preserved verbatim
+     * and written back where they were read:
      *
-     * Two distinct things live here and neither is decoded today:
+     *  - OB2: whatever follows the Z column (empty on every model measured).
+     *  - OB3: everything after the texture mapping blocks: the trailing-flag
+     *    block, the particle/billboard payloads, the version byte.
+     *  - ext (FF FE): everything after the faceZOffsets section.
+     *  - mat (FF FD): the trailing-flag block (a byte, and when it is
+     *    non-zero ten more), then everything after the faceZOffsets section.
+     *    The encoder finds the split from the block's own first byte.
      *
-     *  - OB3/V3 only: the complex and cube texture mapping blocks. The decoder
-     *    reads the *simple* (render type 0) p/m/n triples and skips the rest,
-     *    sizing them as parallel column blocks of 19 bytes per complex triangle
-     *    plus 2 per cube triangle.
-     *  - V2/OB3/V3: a gate byte whose non-zero value introduces one further
-     *    per-face block, then a second flag byte whose non-zero value introduces
-     *    10 more bytes. The per-face block holds small values (0-3, in runs)
-     *    and is set on roughly a fifth of V2 models; what it means is not
-     *    established, so it is carried rather than interpreted.
-     *
-     * Empty for OB2, whose body ends exactly at its trailer on every model
-     * measured.
+     * The faceZOffsets section itself is never in the tail (see
+     * `face_z_gate`), nor are mat's texture mapping columns (`mapping`).
      */
     uint8_t* tail;
     int tail_size;
+
+    /**
+     * ext/mat: the faceZOffsets gate byte exactly as read -- 1 (offsets
+     * follow), 0, or any other value, which the reference also reads as "no
+     * offsets" -- or -1 when no byte was left in front of the trailer for it
+     * (the section is absent). The encoder writes the gate back: 1 when the
+     * model has offsets, otherwise this byte, or nothing for -1. A provenance
+     * built by hand has 0: gate 0, the same as no provenance.
+     */
+    int face_z_gate;
+
+    /**
+     * mat only: the complex/cube texture-mapping columns -- 17 bytes per
+     * render-type 1..3 triangle and 2 more per type-2 triangle, in five
+     * columns of 6, 6, 2, 1 and 2(+2) bytes -- verbatim. The FF FD layout
+     * reserves them but the reference client never reads them, so what each
+     * column means is not established and nothing is decoded (OB3's columns
+     * have other widths; its field assignment does not transfer). The encoder
+     * writes them back when their length still matches the model's render
+     * types, zeros when there are none, and refuses a mismatch.
+     */
+    uint8_t* mapping;
+    int mapping_size;
+
+    /** The form (src/forms/model/model_forms.h) that made this provenance. A
+     *  form trusts a provenance only from itself: another layout's tail and
+     *  flags mean other things. NULL in one built by hand, which is then
+     *  matched on `format` alone. */
+    const struct RSCache_ModelForm* form;
 };
 
 struct RSCache_ModelBones
@@ -307,55 +338,52 @@ RSCache_ModelBonesNewDecode(
     const uint8_t* packed_bone_groups,
     int packed_bone_groups_count);
 
-struct RSCache_Dat2Disk;
-struct RSCache_Dat2DiskArchive;
+/**
+ * Decode a model with the revision's model set: `profile->rev->model.models`
+ * says which form each stamp decodes with (src/forms/model/model_sets.c).
+ *
+ * The entry point for a model read from a cache: pass that cache's profile.
+ * A profile with no revision table is a contract violation (asserted). Bytes
+ * of unknown origin (a loose file, a plugin's model) are decoded by naming a
+ * set instead: RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, ...). NULL
+ * for bytes that are not a model.
+ */
 struct RSCache_Model*
-RSCache_ModelNewFromCache(
-    struct RSCache_Dat2Disk* cache,
-    int model_id);
-
-struct RSCache_Model*
-RSCache_ModelNewFromArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id);
-struct RSCache_Model*
-RSCache_ModelNewFromDatArchive(
-    struct RSCache_Dat2DiskArchive* archive,
-    int model_id);
-struct RSCache_Model*
-RSCache_ModelNewDecode(
-    uint8_t* data,
+RSCache_ModelNewDecodeProfile(
+    const struct RSCache* profile,
+    const uint8_t* data,
     int data_size);
 
 /**
- * As RSCache_ModelNewDecode, but also records what the decode discards.
+ * As RSCache_ModelNewDecodeProfile, but also records what the decode discards.
  *
  * `*out_provenance` receives a fresh provenance (free it with
  * RSCache_ModelProvenanceFree) on success. Pass NULL for `out_provenance` to get
  * the plain decode. On failure both the model and the provenance are NULL.
  */
 struct RSCache_Model*
-RSCache_ModelNewDecodeProvenance(
-    uint8_t* data,
+RSCache_ModelNewDecodeProfileProvenance(
+    const struct RSCache* profile,
+    const uint8_t* data,
     int data_size,
     struct RSCache_ModelProvenance** out_provenance);
+
+/** The model set a profile decodes and authors with: its revision table's. */
+const struct RSCache_ModelSet*
+RSCache_ModelSetFor(const struct RSCache* profile);
+
+/** The form a profile writes a new model in: its set's `author`. */
+const struct RSCache_ModelForm*
+RSCache_ModelAuthorForm(const struct RSCache* profile);
 
 void
 RSCache_ModelProvenanceFree(struct RSCache_ModelProvenance* provenance);
 
 /**
- * Which format this cache would write.
- *
- * Only meaningful for authoring a new model — a *decode* must sniff the magic,
- * because the format travels with the file and a single cache mixes them.
- */
-int
-RSCache_ModelCodecVersion(const struct RSCache* cache);
-
-/**
  * Encode a model.
  *
- * With `provenance` from RSCache_ModelNewDecodeProvenance the output is
+ * With `provenance` from a decode (RSCache_ModelNewDecodeProfileProvenance,
+ * RSCache_ModelSetDecode) the output is
  * byte-identical to the source. Without it the output is a valid model of the
  * requested format that decodes back to an equal struct, but differs in the
  * three places listed on struct RSCache_ModelProvenance — chiefly that every
@@ -366,12 +394,19 @@ RSCache_ModelCodecVersion(const struct RSCache* cache);
  * recomputed from the sections actually written, so a caller may modify vertex
  * positions, colours, alphas, priorities or bone maps and re-encode. Changing the
  * *counts* (vertex_count, face_count, textured_face_count) invalidates a
- * provenance and is rejected.
+ * provenance, which is then ignored (the header is derived from the model).
  *
  * Returns bytes written, or 0 on failure. Failure is reported rather than
- * approximated: a mismatched provenance, a missing array the header flags say is
- * present, a vertex delta outside shortsmart range, or an index type whose
- * reuse pattern the model's indices do not actually satisfy.
+ * approximated: a missing array the header flags say is present, data the
+ * layout cannot carry (model_forms.h lists what), a vertex delta outside
+ * shortsmart range, an index type whose reuse pattern the model's indices do
+ * not satisfy, or a too-small `out`. Whatever is written, the layout's own
+ * decode reads back (asserted in debug builds).
+ *
+ * RSCache_ModelEncode re-encodes IN PLACE: with a provenance from a decode,
+ * the form that made it (the file's own layout, whatever the profile); without
+ * one, the profile's author form. To convert to another layout, name it:
+ * RSCache_ModelEncodeForm.
  */
 uint32_t
 RSCache_ModelEncode(
@@ -381,7 +416,54 @@ RSCache_ModelEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_ModelEncode, for a caller naming the format directly. */
+/**
+ * Encode in `form` -- e.g. RSCache_ModelAuthorForm(target_profile) to convert
+ * a model into the layout a cache writes. `provenance` is used only if `form`
+ * made it (or it was built by hand for `form`'s format); a provenance of any
+ * other layout is ignored and the header derived, so a conversion never
+ * carries one layout's tail into another. 0 when `form` cannot carry the
+ * model (see RSCache_ModelEncode).
+ */
+uint32_t
+RSCache_ModelEncodeForm(
+    const struct RSCache_ModelForm* form,
+    const struct RSCache_Model* model,
+    const struct RSCache_ModelProvenance* provenance,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/** What RSCache_ModelCutForForm dropped. */
+enum RSCache_ModelCut
+{
+    /** Non-zero faceZOffsets (only ext/mat have the section). */
+    RSCACHE_MODEL_CUT_FACE_Z = 1u << 0,
+    /** Animaya skins (only ext/mat have the section). */
+    RSCACHE_MODEL_CUT_ANIMAYA = 1u << 1,
+    /** A version above 1 (only OB3 has the byte); version-13+ vertices were
+     *  shifted down to version-1 units, as the reference decode does. */
+    RSCACHE_MODEL_CUT_VERSION = 1u << 2,
+    /** Face-info bits above bit 0 (hidden faces; order-A layouts keep bit 0). */
+    RSCACHE_MODEL_CUT_FACE_INFO = 1u << 3,
+    /** Complex/cube texture mapping: its parameters (all but OB3), or the
+     *  render type itself (order-A layouts, which have triangle mapping only:
+     *  the triangle keeps its p/m/n), or a complex triangle's p/m/n (mat). */
+    RSCACHE_MODEL_CUT_MAPPING = 1u << 4,
+};
+
+/**
+ * Drop from `model`, in place, what `form` has no section for -- the cut-down
+ * half of converting a model to another layout, which RSCache_ModelEncodeForm
+ * refuses to do silently. Returns RSCACHE_MODEL_CUT_* bits, 0 when nothing was
+ * lost. A model that is invalid in itself (texture coordinates past its
+ * triangles, ...) is left as it is; encode still refuses it.
+ */
+uint32_t
+RSCache_ModelCutForForm(
+    const struct RSCache_ModelForm* form,
+    struct RSCache_Model* model);
+
+/** As RSCache_ModelEncodeForm, for a caller naming the format directly: the
+ *  form RSCache_ModelFormForFormat(format) encodes. 0 for an unknown format. */
 uint32_t
 RSCache_ModelEncodeFormat(
     const struct RSCache_Model* model,
@@ -396,7 +478,7 @@ RSCache_ModelEncodeBound(
     const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* provenance);
 struct RSCache_Model*
-RSCache_ModelNewCopy(struct RSCache_Model* model);
+RSCache_ModelNewCopy(const struct RSCache_Model* model);
 struct RSCache_Model*
 RSCache_ModelNewMerge(
     struct RSCache_Model** models,

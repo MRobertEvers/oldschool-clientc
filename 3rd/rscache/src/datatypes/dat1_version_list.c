@@ -63,7 +63,7 @@ decode_u16_array(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
     for( int i = 0; i < count; i++ )
-        out[i] = (uint16_t)g2(&buffer);
+        out[i] = (uint16_t)g2_12(&buffer);
     *out_count = count;
     return out;
 }
@@ -88,7 +88,7 @@ decode_i32_array(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
     for( int i = 0; i < count; i++ )
-        out[i] = (int32_t)g4(&buffer);
+        out[i] = (int32_t)g4_1234(&buffer);
     *out_count = count;
     return out;
 }
@@ -128,7 +128,7 @@ encode_u16_array(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, (uint32_t)count * 2u);
     for( int i = 0; i < count; i++ )
-        p2(&buffer, values[i]);
+        p2_12(&buffer, values[i]);
     *out_size = (int)buffer.position;
     return out;
 }
@@ -150,7 +150,7 @@ encode_i32_array(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, (uint32_t)count * 4u);
     for( int i = 0; i < count; i++ )
-        p4(&buffer, values[i]);
+        p4_1234(&buffer, values[i]);
     *out_size = (int)buffer.position;
     return out;
 }
@@ -174,9 +174,9 @@ encode_map_index(
     RSCache_BufferInit(&buffer, out, (uint32_t)size);
     for( int i = 0; i < squares->squares_count; i++ )
     {
-        p2(&buffer, squares->squares[i].map_id);
-        p2(&buffer, squares->squares[i].terrain_archive_id);
-        p2(&buffer, squares->squares[i].loc_archive_id);
+        p2_12(&buffer, squares->squares[i].map_id);
+        p2_12(&buffer, squares->squares[i].terrain_archive_id);
+        p2_12(&buffer, squares->squares[i].loc_archive_id);
         p1(&buffer, squares->squares[i].members ? 1 : 0);
     }
     *out_size = (int)buffer.position;

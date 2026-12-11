@@ -44,11 +44,14 @@
  * `super.decode()` fallthrough that per-opcode virtualisation exists to enable
  * buys nothing.
  *
- * That is why `decode` here is whole-record rather than per-opcode. The
- * alternative would have required splitting 26 `while(1)` loops that carry
- * cross-opcode state — `dat2_config_npc.c` sets `prev_opcode` at :535 and reads
- * it at :1258 — on decoders every one of which is held to byte-exact round-trip.
- * The seam is worth having; that price was not.
+ * That is why `decode` here is whole-record rather than per-opcode: a type
+ * whose loop carries state from one opcode to the next (enum's accumulated
+ * keys and values; a canonical form's `struct RSCache_OpState`, whose
+ * `prev_code` and `scratch` are that state, src/forms/parts/opstream.h) can
+ * keep it in the one loop that owns the record. The per-opcode `decode_op`
+ * below exists beside it for the types that have none. (This once cited npc's
+ * `prev_opcode`; npc's loop has since been split into `decode_op`, and the
+ * only reader of that variable, a debug line, went with it.)
  *
  * ## The asymmetry is real
  *
@@ -120,21 +123,14 @@ struct RSCache_OpcodeCodec
      * differs from one decoded by the type's own entry point, and the difference
      * shows up only as a re-encode that no longer matches — npc dropped from 99
      * byte-exact records to 0 when this hook was missing.
+     *
+     * `cache` is the profile the record was decoded under; the fix-ups are
+     * the form's (its revision table's slot), so they follow it.
      */
-    void (*record_finish)(void* record, unsigned flags);
+    void (*record_finish)(void* record, const struct RSCache* cache);
 
     /** Release anything the record owns. The record itself is the caller's. */
     void (*record_free)(void* record);
-
-    /**
-     * Era payload flags for this type in this cache, or NULL when it has none.
-     *
-     * Computed once per record by the driver and handed to every `decode_op`.
-     * Not optional for the types that have it: npc opcode 102 *changes shape* at
-     * rev 210, so an op handler that never sees the flags decodes a modern cache
-     * wrongly and silently (`dat2_config_npc.h`).
-     */
-    unsigned (*flags_for)(const struct RSCache* cache);
 
     /**
      * Handle one opcode, advancing `buffer` past its payload.
@@ -144,12 +140,12 @@ struct RSCache_OpcodeCodec
      * that wraps another delegates to it first and handles only what comes back
      * unclaimed:
      *
-     *     bool server_npc_decode_op(void* rec, int op, buf, flags)
+     *     bool server_npc_decode_op(void* rec, int op, buf, cache)
      *     {
      *         struct ServerNpc* npc = rec;
-     *         if( client->decode_op(&npc->base, op, buf, flags) )
+     *         if( client->decode_op(&npc->base, op, buf, cache) )
      *             return true;
-     *         switch( op ) { case 77: npc->hitpoints = g2(buf); return true; }
+     *         switch( op ) { case 77: npc->hitpoints = g2_12(buf); return true; }
      *         return false;
      *     }
      *
@@ -162,12 +158,16 @@ struct RSCache_OpcodeCodec
      * The width of an unknown opcode is unknowable, so returning false must stop
      * the stream rather than skip. The driver does that, and the short
      * `_consumed` it leaves is the signal every caller here already checks.
+     *
+     * `cache` is the profile being decoded: a type whose layout is a
+     * revision-table slot (loc, npc, obj, hitsplat) runs the form it names --
+     * npc opcode 102 *changes shape* at rev 210 -- and the rest ignore it.
      */
     bool (*decode_op)(
         void* record,
         int opcode,
         struct RSCache_Buffer* buffer,
-        unsigned flags);
+        const struct RSCache* cache);
 
     /**
      * Decode `size` bytes into `record`, which `record_init` has already seen.
@@ -241,8 +241,7 @@ RSCache_OpcodeStreamDecode(
  * separation `tools/cachepack/cp_register.h:6-10` exists to keep.
  *
  * NULL means "not an opcode stream in this epoch", which is a normal answer:
- * `RSCACHE_TYPE_MODEL` has no row in either family, and `RSCACHE_TYPE_HITSPLAT`
- * has one only in dat2.
+ * `RSCACHE_TYPE_HITSPLAT` has a row only in dat2.
  */
 const struct RSCache_OpcodeCodec*
 RSCache_OpcodeCodecFor(

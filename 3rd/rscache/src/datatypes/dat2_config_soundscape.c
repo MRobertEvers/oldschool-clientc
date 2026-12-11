@@ -75,7 +75,7 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
             }
             for( int i = 0; i < count; i++ )
             {
-                int id = g2(&buf);
+                int id = g2_12(&buf);
                 if( entry->loop_ids )
                     entry->loop_ids[i] = id;
             }
@@ -84,8 +84,8 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
 
         case 2:
         {
-            int min_ms = g2(&buf) * 20;
-            int max_ms = g2(&buf) * 20;
+            int min_ms = g2_12(&buf) * 20;
+            int max_ms = g2_12(&buf) * 20;
             int count = g1(&buf);
             int* ids = NULL;
 
@@ -97,7 +97,7 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
             }
             for( int i = 0; i < count; i++ )
             {
-                int id = g2(&buf);
+                int id = g2_12(&buf);
                 if( ids )
                     ids[i] = id;
             }
@@ -122,12 +122,12 @@ RSCache_Dat2ConfigSoundscapeDecodeInplace(
 
         case 3:
             entry->fade_in_curve = g1(&buf);
-            entry->fade_in_ms = g2(&buf) * 20;
+            entry->fade_in_ms = g2_12(&buf) * 20;
             break;
 
         case 4:
             entry->fade_out_curve = g1(&buf);
-            entry->fade_out_ms = g2(&buf) * 20;
+            entry->fade_out_ms = g2_12(&buf) * 20;
             break;
 
         default:
@@ -218,7 +218,7 @@ soundscape_emit(
         p1(buf, 1);
         p1(buf, entry->loop_count);
         for( int i = 0; i < entry->loop_count; i++ )
-            p2(buf, entry->loop_ids[i]);
+            p2_12(buf, entry->loop_ids[i]);
         return 1;
 
     case 2:
@@ -234,24 +234,24 @@ soundscape_emit(
          * multiple of 20 cannot have come off the wire and would not round
          * trip; nothing in this tree produces one.
          */
-        p2(buf, set->min_ms / 20);
-        p2(buf, set->max_ms / 20);
+        p2_12(buf, set->min_ms / 20);
+        p2_12(buf, set->max_ms / 20);
         p1(buf, set->id_count);
         for( int j = 0; j < set->id_count; j++ )
-            p2(buf, set->ids[j]);
+            p2_12(buf, set->ids[j]);
         return 1;
     }
 
     case 3:
         p1(buf, 3);
         p1(buf, entry->fade_in_curve);
-        p2(buf, entry->fade_in_ms / 20);
+        p2_12(buf, entry->fade_in_ms / 20);
         return 1;
 
     case 4:
         p1(buf, 4);
         p1(buf, entry->fade_out_curve);
-        p2(buf, entry->fade_out_ms / 20);
+        p2_12(buf, entry->fade_out_ms / 20);
         return 1;
 
     default:

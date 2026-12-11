@@ -1796,7 +1796,12 @@ WEB_WORKER_STAMP := $(shell cat $(sort $(wildcard $(SRC_DIR)/taskworker/*.c $(SR
 	$(SRC_DIR)/mem/torirs_mem.c $(SRC_DIR)/mem/torirs_mem.h $(SRC_DIR)/task_trigger.c \
 	$(SRC_DIR)/engine/png_decode.c $(SRC_DIR)/engine/png_decode.h \
 	$(SRC_DIR)/asyncio.h $(SRC_DIR)/web/torirs_worker.js $(RSCACHE_DIR)/src/*.c $(RSCACHE_DIR)/src/*.h \
-	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h)) | cksum | cut -d' ' -f1)
+	$(RSCACHE_DIR)/src/datatypes/*.c $(RSCACHE_DIR)/src/datatypes/*.h \
+	$(RSCACHE_DIR)/rscache_unity.c $(RSCACHE_DIR)/include/*.h \
+	$(RSCACHE_DIR)/src/forms/*/*.c $(RSCACHE_DIR)/src/forms/*/*.h $(RSCACHE_DIR)/src/forms/*/*.inc \
+	$(RSCACHE_DIR)/src/porcelain/*.c $(RSCACHE_DIR)/src/porcelain/*.h \
+	$(RSCACHE_DIR)/src/revisions/*.c $(RSCACHE_DIR)/src/revisions/*.h \
+	$(RSCACHE_DIR)/src/revisions/tables/*.c $(RSCACHE_DIR)/src/revisions/slots/*.h)) | cksum | cut -d' ' -f1)
 WEB_WORKER_STAMP_JS = $(OBJ_DIR)/taskworker_stamp_$(WEB_WORKER_STAMP).js
 $(WEB_WORKER_STAMP_JS): | $(OBJ_DIR)
 	@echo "Module['torirsWorkerStamp'] = '$(WEB_WORKER_STAMP)';" > $@

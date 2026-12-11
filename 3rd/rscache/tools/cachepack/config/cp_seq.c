@@ -26,17 +26,20 @@
 
 #define SEQ_HELD_OBJ_BASE 512
 
-static int
-seq_codec(const struct CP_Ctx* ctx)
+/* The dat2 sequence form the profile's revision names. A dat1 profile has no
+ * dat2 sequence layout to write keys for: a contract violation. */
+static const struct RSCache_OpForm*
+seq_form(const struct CP_Ctx* ctx)
 {
-    return RSCache_Dat2ConfigSequenceCodecVersion(&ctx->profile);
+    assert(ctx->profile.epoch != RSCACHE_EPOCH_DAT1);
+    return RSCache_ProfileRev(&ctx->profile)->seq.seq;
 }
 
 static int
 seq_is_rs2(const struct CP_Ctx* ctx)
 {
-    int codec = seq_codec(ctx);
-    return codec == RSCACHE_CODEC_SEQUENCE_RS2_530 || codec == RSCACHE_CODEC_SEQUENCE_RS2_727;
+    const struct RSCache_OpForm* form = seq_form(ctx);
+    return form == &seq_rs2_v1 || form == &seq_rs2_v2;
 }
 
 static int
@@ -48,7 +51,7 @@ seq_applies_oldschool(const struct CP_Ctx* ctx)
 static int
 seq_applies_v3(const struct CP_Ctx* ctx)
 {
-    return seq_codec(ctx) == RSCACHE_CODEC_SEQUENCE_V3;
+    return seq_form(ctx) == &seq_osrs_v3;
 }
 
 static int
@@ -60,7 +63,7 @@ seq_applies_rs2(const struct CP_Ctx* ctx)
 static int
 seq_applies_rs2_727(const struct CP_Ctx* ctx)
 {
-    return seq_codec(ctx) == RSCACHE_CODEC_SEQUENCE_RS2_727;
+    return seq_form(ctx) == &seq_rs2_v2;
 }
 
 /* In the order they are written. One key per RSCACHE_SEQ_FIELD_*. */
@@ -855,8 +858,7 @@ cp_pack_spotanim(
 
 #undef SPOTANIM_SET
 
-    written = RSCache_Dat2ConfigSpotanimEncodeRevision(
-        ctx->profile.revision, entry, out, out_capacity);
+    written = RSCache_Dat2ConfigSpotanimEncodeProfile(&ctx->profile, entry, out, out_capacity);
 
 done:
     RSCache_Dat2ConfigSpotanimFree(entry);

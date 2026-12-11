@@ -24,9 +24,9 @@ RSCache_Dat1Pix32New(
     RSCache_BufferInit(&databuf, (uint8_t*)data, (uint32_t)data_size);
     RSCache_BufferInit(&indexbuf, (uint8_t*)index_data, (uint32_t)index_data_size);
 
-    indexbuf.position = g2(&databuf);
-    int draw_width = g2(&indexbuf);
-    int draw_height = g2(&indexbuf);
+    indexbuf.position = g2_12(&databuf);
+    int draw_width = g2_12(&indexbuf);
+    int draw_height = g2_12(&indexbuf);
 
     int palette_count = g1(&indexbuf);
     int* palette = RSCACHE_MALLOC(palette_count * sizeof(int));
@@ -39,7 +39,7 @@ RSCache_Dat1Pix32New(
     // The first color (0) is reserved for transparency
     for( int i = 0; i < palette_count - 1; i++ )
     {
-        int color = g3(&indexbuf);
+        int color = g3_123(&indexbuf);
         // black (0) would become transparent, make it black (1) so it's visible
         if( color == 0 )
             color = 1;
@@ -50,7 +50,7 @@ RSCache_Dat1Pix32New(
     for( int i = 0; i < sprite_idx; i++ )
     {
         indexbuf.position += 2;
-        databuf.position += g2(&indexbuf) * g2(&indexbuf);
+        databuf.position += g2_12(&indexbuf) * g2_12(&indexbuf);
         indexbuf.position++;
     }
 
@@ -63,8 +63,8 @@ RSCache_Dat1Pix32New(
 
     int crop_x = g1(&indexbuf);
     int crop_y = g1(&indexbuf);
-    int width = g2(&indexbuf);
-    int height = g2(&indexbuf);
+    int width = g2_12(&indexbuf);
+    int height = g2_12(&indexbuf);
     int pixel_order = g1(&indexbuf);
     int pixel_count = width * height;
 

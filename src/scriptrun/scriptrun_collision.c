@@ -275,7 +275,8 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core)
     {
         for( int mz = base_z >> 6; mz <= (base_z + SCRIPTRUN_SCENE_SIZE - 1) >> 6; mz++ )
         {
-            struct RSCache_MapTerrain* raw = RSCache_MapTerrainNewFromCache(core->cache_disk, mx, mz);
+            struct RSCache_MapTerrain* raw =
+                RSCache_PorcelainMapTerrainNewFromCache(core->cache_disk, mx, mz);
             struct ToriRS_MapTerrain* terrain;
             if( !raw )
                 continue;
@@ -308,7 +309,8 @@ ScriptrunCore_BuildCollision(struct ScriptrunCore* core)
     {
         for( int mz = base_z >> 6; mz <= (base_z + SCRIPTRUN_SCENE_SIZE - 1) >> 6; mz++ )
         {
-            struct RSCache_MapLocs* raw = RSCache_MapLocsNewFromCache(core->cache_disk, mx, mz);
+            struct RSCache_MapLocs* raw =
+                RSCache_PorcelainMapLocsNewFromCache(core->cache_disk, mx, mz);
             struct ToriRS_MapLocs* locs;
             if( !raw )
                 continue;
@@ -379,13 +381,13 @@ instance_square(
     sq->map_z = map_z;
     sq->terrain = NULL;
     sq->locs = NULL;
-    raw_terrain = RSCache_MapTerrainNewFromCache(core->cache_disk, map_x, map_z);
+    raw_terrain = RSCache_PorcelainMapTerrainNewFromCache(core->cache_disk, map_x, map_z);
     if( raw_terrain )
     {
         sq->terrain = ToriRS_MapTerrainFromRSCache(map_x, map_z, raw_terrain);
         RSCache_MapTerrainFree(raw_terrain);
     }
-    raw_locs = RSCache_MapLocsNewFromCache(core->cache_disk, map_x, map_z);
+    raw_locs = RSCache_PorcelainMapLocsNewFromCache(core->cache_disk, map_x, map_z);
     if( raw_locs )
     {
         sq->locs = ToriRS_MapLocsFromRSCache(raw_locs);

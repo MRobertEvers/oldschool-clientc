@@ -78,14 +78,13 @@ loc_applies_pre220(const struct CP_Ctx* ctx)
     return !loc_applies_220(ctx);
 }
 
-/* The ambient-sound retain byte: not in RS2, not in the Kronos build, not in
- * the OldSchool launch stream. */
+/* The ambient-sound retain byte: not in RS2, not in the Kronos build (whose
+ * flag the stock-184 and OldSchool launch layout, loc_osrs_kronos_v1, report). */
 static int
 loc_applies_retain(const struct CP_Ctx* ctx)
 {
     return !(loc_flags(ctx) &
-             (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2 |
-              RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN));
+             (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2));
 }
 
 static int

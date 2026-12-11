@@ -10,7 +10,8 @@
  *
  * **Models are raw archive bytes** (`.ob3` and friends), exactly as the cache
  * holds them. That is the point: the viewer's upload path runs them through the
- * real `RSCache_ModelNewDecode`, so the exported file exercises format
+ * real decoder (`RSCache_ModelSetDecode` with the sniffing set: the server does
+ * not know which cache an upload came from), so the exported file exercises format
  * detection and the complex-texture decode rather than a pre-digested form. An
  * OB3 model is the only kind that carries the cylinder/cube/sphere mappings the
  * HD kernels need.
@@ -142,7 +143,8 @@ export_model(
         g_models_written++;
 
     struct RSCache_Model* m =
-        RSCache_ModelNewDecode((uint8_t*)a->data, a->data_size);
+        RSCache_ModelNewDecodeProfile(
+            RSCache_Dat2DiskProfile(disk), (const uint8_t*)a->data, a->data_size);
     if( m )
     {
         int rt[4] = { 0, 0, 0, 0 };

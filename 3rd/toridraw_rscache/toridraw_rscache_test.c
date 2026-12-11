@@ -9,6 +9,7 @@
  */
 #include "toridraw_rscache.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -202,7 +203,6 @@ static void
 test_blob_round_trip_and_lighting(void)
 {
     struct RSCache_Model src;
-    struct RSCache cache;
     struct ToriDraw_Model* model;
     uint8_t* blob;
     uint32_t cap;
@@ -212,10 +212,10 @@ test_blob_round_trip_and_lighting(void)
 
     fixture_init(&src, 1);
 
-    memset(&cache, 0, sizeof(cache));
     cap = RSCache_ModelEncodeBound(&src, NULL);
     blob = malloc(cap);
-    n = RSCache_ModelEncode(&cache, &src, NULL, blob, cap);
+    assert(blob);
+    n = (int)RSCache_ModelEncodeFormat(&src, NULL, RSCACHE_MODEL_FORMAT_OB2, blob, cap);
     CHECK(n > 0);
     fixture_cleanup(&src);
 

@@ -221,7 +221,10 @@ load_meta(
     FILE* in = fopen(path, "rb");
     if( !in )
         return 0;
-    struct RSCache profile = RSCache_ProfileZero();
+    int game = RSCACHE_GAME_UNSET;
+    int epoch = RSCACHE_EPOCH_UNSET;
+    int revision = RSCACHE_REVISION_UNKNOWN;
+    uint32_t quirks = RSCACHE_QUIRK_NONE;
     char line[256];
     int seen = 0;
     while( fgets(line, sizeof(line), in) )
@@ -230,22 +233,36 @@ load_meta(
         unsigned uvalue = 0;
         if( sscanf(line, "game = %d", &value) == 1 )
         {
-            profile.game = value;
+            game = value;
             seen++;
         }
         else if( sscanf(line, "epoch = %d", &value) == 1 )
         {
-            profile.epoch = value;
+            epoch = value;
             seen++;
         }
         else if( sscanf(line, "revision = %d", &value) == 1 )
-            profile.revision = value;
+            revision = value;
         else if( sscanf(line, "quirks = %u", &uvalue) == 1 )
-            profile.quirks = uvalue;
+            quirks = uvalue;
     }
     fclose(in);
     if( seen < 2 )
         return 0;
+    /* The identity through the registry, so the profile carries its revision
+     * table: a profile assembled field by field has none and cannot decode. */
+    struct RSCache profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+    if( !profile.rev )
+    {
+        fprintf(stderr,
+                "%s: no revision table for game=%d epoch=%d revision=%d quirks=%u\n",
+                path,
+                game,
+                epoch,
+                revision,
+                (unsigned)quirks);
+        return 0;
+    }
     *out = profile;
     return 1;
 }

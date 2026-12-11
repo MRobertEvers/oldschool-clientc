@@ -1332,11 +1332,12 @@ load_scripts(
             continue;
         }
         /* The cache library's launch container (what the engine's loader
-         * runs, RSCACHE_CODEC_CLIENTSCRIPT_OSRS1) must read the same script. */
+         * runs: the osrs1 table's clientscript_launch_v1) must read the same
+         * script. */
         {
-            struct RSCache_ClientScript* lib = RSCache_ClientScriptNewFromDecodeFlags(
+            struct RSCache_ClientScript* lib = RSCache_ClientScriptNewFromDecodeForm(
                 id, (uint8_t const*)archive->data, archive->data_size,
-                RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+                &clientscript_launch_v1, true);
             if( !lib || !same_decoded(&lib->script, &src) )
             {
                 printf("       script %d: the cache library's launch decode disagrees\n", id);

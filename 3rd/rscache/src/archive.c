@@ -110,9 +110,9 @@ archive_read_container_revision(
 {
     uint32_t remaining = RSCache_BufferRemaining(buffer);
     if( remaining >= 4u )
-        archive->revision = RSCache_BufferG4(buffer);
+        archive->revision = RSCache_BufferG4_1234(buffer);
     else if( remaining >= 2u )
-        archive->revision = (int)RSCache_BufferG2(buffer);
+        archive->revision = (int)RSCache_BufferG2_12(buffer);
 }
 
 /* Java int arithmetic: the hash wraps. Done in uint32_t, where wrapping is
@@ -167,7 +167,7 @@ RSCache_ArchiveDecryptDecompress(
     };
 
     int compression = g1(&buffer);
-    int size = g4(&buffer);
+    int size = g4_1234(&buffer);
     /* An all-zero key is no key: a server sends one for a square whose locs
      * are not encrypted, and the client decrypts only behind a key with a
      * non-zero word (rev-239 deob class532). */
@@ -187,7 +187,7 @@ RSCache_ArchiveDecryptDecompress(
         if( !data )
             return false;
 
-        bytes_read = greadto(&buffer, data, size, size);
+        bytes_read = gdata(&buffer, data, size, size);
         if( bytes_read < size )
         {
             RSCACHE_FREE(data);
@@ -202,7 +202,7 @@ RSCache_ArchiveDecryptDecompress(
     }
     case 1:
     {
-        int uncompressed_length = g4(&buffer);
+        int uncompressed_length = g4_1234(&buffer);
         /* Bytes, not a contract: a wrong key decrypts the length to noise. */
         if( uncompressed_length < 0 )
             return false;
@@ -211,7 +211,7 @@ RSCache_ArchiveDecryptDecompress(
         if( !compressed_data )
             return false;
 
-        bytes_read = greadto(&buffer, compressed_data, size, size);
+        bytes_read = gdata(&buffer, compressed_data, size, size);
         if( bytes_read < size )
         {
             RSCACHE_FREE(compressed_data);
@@ -251,13 +251,13 @@ RSCache_ArchiveDecryptDecompress(
     }
     case 2:
     {
-        int uncompressed_length = g4(&buffer) & 0xFFFFFFFF;
+        int uncompressed_length = g4_1234(&buffer) & 0xFFFFFFFF;
         if( uncompressed_length < 0 )
             return false;
         uint8_t* compressed_data = RSCACHE_MALLOC((size_t)size);
         assert(compressed_data);
 
-        bytes_read = greadto(&buffer, (char*)compressed_data, size, size);
+        bytes_read = gdata(&buffer, (char*)compressed_data, size, size);
         if( bytes_read < size )
         {
             RSCACHE_FREE(compressed_data);
@@ -388,15 +388,15 @@ RSCache_ArchiveEncode(
     /* The stored length counts the payload only, not the uncompressed-length
      * field that precedes it — the decoder reads that field separately and then
      * consumes `size` payload bytes. */
-    p4(&buffer, (int)payload_size);
+    p4_1234(&buffer, (int)payload_size);
 
     /* Everything from here is what XTEA covers. */
     uint32_t encrypted_start = buffer.position;
 
     if( uncompressed_field )
-        p4(&buffer, (int)data_size);
+        p4_1234(&buffer, (int)data_size);
 
-    pbuf(&buffer, payload ? payload : data, (int)payload_size);
+    pdata(&buffer, payload ? payload : data, (int)payload_size);
     RSCACHE_FREE(payload);
 
     if( xtea_key_nullable )

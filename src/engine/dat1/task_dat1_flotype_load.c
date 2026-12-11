@@ -55,7 +55,7 @@ task_dat1_flotype_decode_all(struct Task_Dat1FlotypeLoad* task)
         (uint8_t*)config_jagfile->files[data_file_idx],
         (uint32_t)config_jagfile->file_sizes[data_file_idx]);
 
-    count = RSCache_BufferG2(&buffer);
+    count = RSCache_BufferG2_12(&buffer);
     for( int flo_id = 0; flo_id < count; flo_id++ )
     {
         struct RSCache_Dat2ConfigOverlay decoded;
@@ -68,6 +68,13 @@ task_dat1_flotype_decode_all(struct Task_Dat1FlotypeLoad* task)
             &decoded,
             (char*)buffer.data + buffer.position,
             (int)(buffer.size - buffer.position));
+        if( consumed <= 0 )
+        {
+            /* The entry runs out before its terminator: flo.dat ends here. */
+            RSCache_Dat2ConfigOverlayFreeInplace(&decoded);
+            TORIRS_ERR("dat1 flo: flo.dat truncated at entry %d of %d\n", flo_id, count);
+            break;
+        }
         buffer.position += (uint32_t)consumed;
         decoded._id = flo_id;
 

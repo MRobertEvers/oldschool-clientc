@@ -1,0 +1,6 @@
+# LeakSanitizer suppressions for test/test_seq_forms.c: the ORACLE (the
+# pre-forms seq/bas code, renamed Old_*) leaks on a repeated allocating opcode
+# by design -- it is the reference the new code is compared against. Every one
+# of its leaks has an Old_* frame on its allocation stack. Nothing else is
+# suppressed: a leak in the new code still fails the run.
+leak:Old_

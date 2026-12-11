@@ -27,17 +27,17 @@ need(
 /*
  * A signed byte field: 255 means -1 (no icon / no pronoun).
  *
- * That is `g1b` — rsbuffer.h's own shorthand for RSCache_BufferG1b, which
- * returns int8_t. This file used to sign-extend g1() by hand, which is the
- * same bytes and a second place for it to be written.
+ * Read with rsbuffer.h's own `g1s` (RSCache_BufferG1s, int8_t). This file used
+ * to sign-extend g1() by hand, then carried a local `g1s` over rsbuffer's
+ * signed-byte reader under its old name; both were the same bytes and a second
+ * place for them to be written.
  */
-#define g1s(rsbuf) ((int)g1b(rsbuf))
 
 /** An animation id; the wire's "none" is 65535. */
 static int
 anim_g2(struct RSCache_Buffer* rsbuf)
 {
-    int value = g2(rsbuf);
+    int value = g2_12(rsbuf);
     return value == 65535 ? -1 : value;
 }
 
@@ -242,7 +242,7 @@ read_classic(
         {
             if( !need(rsbuf, 2) )
                 return 0;
-            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2(rsbuf));
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2_12(rsbuf));
             break;
         }
         op_slot(w, APPEARANCE_ENC_CLASSIC, APPEARANCE_LAYER_VISIBLE, i, wire);
@@ -254,7 +254,7 @@ read_classic(
 
     {
         char name[APPEARANCE_TEXT_MAX];
-        base37tostr((uint64_t)g8(rsbuf), name, (int)sizeof(name));
+        base37tostr((uint64_t)g8_12345678(rsbuf), name, (int)sizeof(name));
         op_text(w, PKT_APPEARANCE_OP_NAME, 0, name);
     }
     op_value(w, PKT_APPEARANCE_OP_COMBAT_LEVEL, g1(rsbuf));
@@ -289,7 +289,7 @@ read_classic_lc289(
         {
             if( !need(rsbuf, 2) )
                 return 0;
-            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2(rsbuf));
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2_12(rsbuf));
             break;
         }
         op_slot(w, APPEARANCE_ENC_CLASSIC, APPEARANCE_LAYER_VISIBLE, i, wire);
@@ -302,11 +302,11 @@ read_classic_lc289(
 
     {
         char name[APPEARANCE_TEXT_MAX];
-        base37tostr((uint64_t)g8(rsbuf), name, (int)sizeof(name));
+        base37tostr((uint64_t)g8_12345678(rsbuf), name, (int)sizeof(name));
         op_text(w, PKT_APPEARANCE_OP_NAME, 0, name);
     }
     op_value(w, PKT_APPEARANCE_OP_COMBAT_LEVEL, g1(rsbuf));
-    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2(rsbuf));
+    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2_12(rsbuf));
     return 1;
 }
 
@@ -339,7 +339,7 @@ read_os1(
         {
             if( !need(rsbuf, 2) )
                 return 0;
-            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2(rsbuf));
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2_12(rsbuf));
             break;
         }
         op_slot(w, APPEARANCE_ENC_OS1, APPEARANCE_LAYER_VISIBLE, i, wire);
@@ -357,7 +357,7 @@ read_os1(
     if( !need(rsbuf, 1 + 2) )
         return 0;
     op_value(w, PKT_APPEARANCE_OP_COMBAT_LEVEL, g1(rsbuf));
-    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2(rsbuf));
+    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2_12(rsbuf));
     return 1;
 }
 
@@ -523,7 +523,7 @@ read_v5(
         {
             if( !need(rsbuf, 2) )
                 return 0;
-            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2(rsbuf));
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2_12(rsbuf));
             break;
         }
         op_slot(w, encoding, APPEARANCE_LAYER_VISIBLE, i, wire);
@@ -552,7 +552,7 @@ read_v5(
     if( !need(rsbuf, 1 + 2 + 1 + 2) )
         return 0;
     op_value(w, PKT_APPEARANCE_OP_COMBAT_LEVEL, g1(rsbuf));
-    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2(rsbuf));
+    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2_12(rsbuf));
     op_value(w, PKT_APPEARANCE_OP_HIDDEN, g1(rsbuf) == 1);
 
     /*
@@ -567,7 +567,7 @@ read_v5(
      * guessing. The server writes 0 here until they are implemented.
      */
     {
-        int flag = g2(rsbuf);
+        int flag = g2_12(rsbuf);
         if( flag & 0x1ffe )
         {
             /* `customisationFlag shr (12 - i) and 1` per wear position i, and

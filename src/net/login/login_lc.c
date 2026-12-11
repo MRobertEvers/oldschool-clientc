@@ -247,7 +247,7 @@ loginproto_poll(struct LoginProto* loginproto)
         ringbuf_read(loginproto->in, loginproto->tempin, 9 + 8);
 
         in.position = 9;
-        uint64_t server_seed = g8(&in);
+        uint64_t server_seed = g8_12345678(&in);
 
         loginproto->seed_fn(loginproto->seed_user, loginproto->seed);
         loginproto->seed[2] = (int32_t)(server_seed >> 32);
@@ -256,13 +256,13 @@ loginproto_poll(struct LoginProto* loginproto)
         RSCache_BufferInit(
             &out_encrypted, loginproto->tempencrypt, sizeof(loginproto->tempencrypt));
         p1(&out_encrypted, 10);
-        p4(&out_encrypted, loginproto->seed[0]);
-        p4(&out_encrypted, loginproto->seed[1]);
-        p4(&out_encrypted, loginproto->seed[2]);
-        p4(&out_encrypted, loginproto->seed[3]);
-        p4(&out_encrypted, 1337); /* uid */
-        pjstr(&out_encrypted, loginproto->username, '\n');
-        pjstr(&out_encrypted, loginproto->password, '\n');
+        p4_1234(&out_encrypted, loginproto->seed[0]);
+        p4_1234(&out_encrypted, loginproto->seed[1]);
+        p4_1234(&out_encrypted, loginproto->seed[2]);
+        p4_1234(&out_encrypted, loginproto->seed[3]);
+        p4_1234(&out_encrypted, 1337); /* uid */
+        pstrnl(&out_encrypted, loginproto->username);
+        pstrnl(&out_encrypted, loginproto->password);
 
         if( rsbuf_rsaenc(&out_encrypted, &loginproto->rsa) < 0 )
         {
@@ -289,7 +289,7 @@ loginproto_poll(struct LoginProto* loginproto)
             if( rev_bytes == 3 )
             {
                 p1(&out, 255);
-                p2(&out, loginproto->rev->client_version);
+                p2_12(&out, loginproto->rev->client_version);
             }
             else
             {
@@ -298,9 +298,9 @@ loginproto_poll(struct LoginProto* loginproto)
             p1(&out, low_memory ? 1 : 0);
 
             for( int i = 0; i < 9; i++ )
-                p4(&out, loginproto->rev->jag_checksum[i]);
+                p4_1234(&out, loginproto->rev->jag_checksum[i]);
 
-            pbuf(&out, out_encrypted.data, encrypted_len);
+            pdata(&out, out_encrypted.data, encrypted_len);
 
             ringbuf_write(loginproto->out, loginproto->tempout, out.position);
         }
@@ -512,17 +512,17 @@ login_lc225_build(struct LoginLc225* h)
     int32_t seed_in[4];
 
     RSCache_BufferInit(&in, h->in, sizeof(h->in));
-    server_seed = g8(&in);
+    server_seed = g8_12345678(&in);
     h->seed[2] = (int32_t)(server_seed >> 32);
     h->seed[3] = (int32_t)(server_seed & 0xFFFFFFFF);
 
     RSCache_BufferInit(&enc, encbuf, sizeof(encbuf));
     p1(&enc, 10);
     for( int i = 0; i < 4; i++ )
-        p4(&enc, h->seed[i]);
-    p4(&enc, 1337); /* uid */
-    pjstr(&enc, h->username, '\n');
-    pjstr(&enc, h->password, '\n');
+        p4_1234(&enc, h->seed[i]);
+    p4_1234(&enc, 1337); /* uid */
+    pstrnl(&enc, h->username);
+    pstrnl(&enc, h->password);
     if( rsbuf_rsaenc(&enc, &h->net->rsa) < 0 )
         return 0;
 
@@ -537,8 +537,8 @@ login_lc225_build(struct LoginLc225* h)
     p1(&out, rev->client_version);
     p1(&out, h->net->lowmem ? 1 : 0); /* client.login: p1(lowMemory ? 1 : 0) */
     for( int i = 0; i < 9; i++ )
-        p4(&out, rev->jag_checksum[i]);
-    pbuf(&out, enc.data, enc.position);
+        p4_1234(&out, rev->jag_checksum[i]);
+    pdata(&out, enc.data, enc.position);
     h->out_len = out.position;
     h->out_off = 0;
 

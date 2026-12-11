@@ -184,22 +184,19 @@ bool
 RSCache_Dat2ConfigVarbitDecodeOp(
     struct RSCache_Dat2ConfigVarbit* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 bool
 RSCache_Dat2ConfigVarplayerDecodeOp(
     struct RSCache_Dat2ConfigVarplayer* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 bool
 RSCache_Dat2ConfigVarclientDecodeOp(
     struct RSCache_Dat2ConfigVarclient* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 void
 RSCache_Dat2ConfigVarplayerDecode(

@@ -18,7 +18,8 @@ RSCache_EntityOpsFreeInplace(struct RSCache_EntityOps* ops)
 {
     int i;
 
-    assert(ops);
+    if( !ops )
+        return;
     for( i = 0; i < RSCACHE_ENTITY_OPS_SLOTS; i++ )
     {
         RSCACHE_FREE(ops->ops[i]);
@@ -72,7 +73,7 @@ RSCache_EntityOpsDecodeOp(
     assert(buffer);
     assert(index >= 0 && index < RSCACHE_ENTITY_OPS_SLOTS);
 
-    text = gcstring(buffer);
+    text = gjstr(buffer);
     RSCACHE_FREE(ops->ops[index]);
     if( text && entity_ops_is_hidden(text) )
     {
@@ -105,7 +106,7 @@ RSCache_EntityOpsDecodeSubOp(
     ops->sub_ops = grown;
     ops->sub_ops[ops->sub_ops_count].index = index;
     ops->sub_ops[ops->sub_ops_count].sub_id = sub_id;
-    ops->sub_ops[ops->sub_ops_count].text = gcstring(buffer);
+    ops->sub_ops[ops->sub_ops_count].text = gjstr(buffer);
     ops->sub_ops_count++;
 }
 
@@ -125,11 +126,11 @@ RSCache_EntityOpsDecodeCondOp(
     assert(grown);
     ops->cond_ops = grown;
     ops->cond_ops[ops->cond_ops_count].index = index;
-    ops->cond_ops[ops->cond_ops_count].varp_id = g2(buffer);
-    ops->cond_ops[ops->cond_ops_count].varbit_id = g2(buffer);
-    ops->cond_ops[ops->cond_ops_count].min_value = g4(buffer);
-    ops->cond_ops[ops->cond_ops_count].max_value = g4(buffer);
-    ops->cond_ops[ops->cond_ops_count].text = gcstring(buffer);
+    ops->cond_ops[ops->cond_ops_count].varp_id = g2_12(buffer);
+    ops->cond_ops[ops->cond_ops_count].varbit_id = g2_12(buffer);
+    ops->cond_ops[ops->cond_ops_count].min_value = g4_1234(buffer);
+    ops->cond_ops[ops->cond_ops_count].max_value = g4_1234(buffer);
+    ops->cond_ops[ops->cond_ops_count].text = gjstr(buffer);
     ops->cond_ops_count++;
 }
 
@@ -150,12 +151,12 @@ RSCache_EntityOpsDecodeCondSubOp(
     assert(grown);
     ops->cond_sub_ops = grown;
     ops->cond_sub_ops[ops->cond_sub_ops_count].index = index;
-    ops->cond_sub_ops[ops->cond_sub_ops_count].sub_id = g2(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = g2(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = g2(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].min_value = g4(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].max_value = g4(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].text = gcstring(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].sub_id = g2_12(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = g2_12(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = g2_12(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].min_value = g4_1234(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].max_value = g4_1234(buffer);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].text = gjstr(buffer);
     ops->cond_sub_ops_count++;
 }
 
@@ -178,7 +179,7 @@ RSCache_EntityOpsEncode(
         if( !ops->ops[i] )
             continue;
         p1(buffer, op_base + i);
-        pjstr(buffer, ops->ops[i], RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(buffer, ops->ops[i]);
     }
 
     for( i = 0; i < ops->sub_ops_count; i++ )
@@ -188,37 +189,34 @@ RSCache_EntityOpsEncode(
         p1(buffer, ops->sub_ops[i].sub_id);
         pjstr(
             buffer,
-            ops->sub_ops[i].text ? ops->sub_ops[i].text : "",
-            RSCACHE_JSTR_TERMINATOR_NULL);
+            ops->sub_ops[i].text ? ops->sub_ops[i].text : "");
     }
 
     for( i = 0; i < ops->cond_ops_count; i++ )
     {
         p1(buffer, cond_op);
         p1(buffer, ops->cond_ops[i].index);
-        p2(buffer, ops->cond_ops[i].varp_id);
-        p2(buffer, ops->cond_ops[i].varbit_id);
-        p4(buffer, ops->cond_ops[i].min_value);
-        p4(buffer, ops->cond_ops[i].max_value);
+        p2_12(buffer, ops->cond_ops[i].varp_id);
+        p2_12(buffer, ops->cond_ops[i].varbit_id);
+        p4_1234(buffer, ops->cond_ops[i].min_value);
+        p4_1234(buffer, ops->cond_ops[i].max_value);
         pjstr(
             buffer,
-            ops->cond_ops[i].text ? ops->cond_ops[i].text : "",
-            RSCACHE_JSTR_TERMINATOR_NULL);
+            ops->cond_ops[i].text ? ops->cond_ops[i].text : "");
     }
 
     for( i = 0; i < ops->cond_sub_ops_count; i++ )
     {
         p1(buffer, cond_sub_op);
         p1(buffer, ops->cond_sub_ops[i].index);
-        p2(buffer, ops->cond_sub_ops[i].sub_id);
-        p2(buffer, ops->cond_sub_ops[i].varp_id);
-        p2(buffer, ops->cond_sub_ops[i].varbit_id);
-        p4(buffer, ops->cond_sub_ops[i].min_value);
-        p4(buffer, ops->cond_sub_ops[i].max_value);
+        p2_12(buffer, ops->cond_sub_ops[i].sub_id);
+        p2_12(buffer, ops->cond_sub_ops[i].varp_id);
+        p2_12(buffer, ops->cond_sub_ops[i].varbit_id);
+        p4_1234(buffer, ops->cond_sub_ops[i].min_value);
+        p4_1234(buffer, ops->cond_sub_ops[i].max_value);
         pjstr(
             buffer,
-            ops->cond_sub_ops[i].text ? ops->cond_sub_ops[i].text : "",
-            RSCACHE_JSTR_TERMINATOR_NULL);
+            ops->cond_sub_ops[i].text ? ops->cond_sub_ops[i].text : "");
     }
 }
 

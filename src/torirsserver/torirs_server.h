@@ -101,10 +101,12 @@ struct RSCache;
  * the boot config says otherwise (`TORIRSSERVER_CACHE_REVISION=1` beside
  * `TORIRSSERVER_CACHE=cache.osrs1`). Every decoder opens the cache with
  * ToriRSServer_CacheProfile -- the identity (oldschool, dat2, revision)
- * resolved by rscache's registry, codec pins included -- because a profile
- * that states only the revision number decodes a revision-1 loc or component
- * with the modern codec. Defined in torirs_server_scene.c, the one file every
- * binary that decodes the cache links.
+ * resolved by rscache's revision registry, so it carries its revision table
+ * (`rev`) and every layout that table names. Asserts that the registry lists
+ * the revision: a server pinned to a revision with no table cannot decode.
+ * Defined in torirs_server_scene.c, which every binary that decodes the cache
+ * links (the pack tools included; torirs_server_content.c is not linked by
+ * the scene-only collision tests).
  */
 void
 ToriRSServer_SetCacheRevision(int revision);

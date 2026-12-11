@@ -67,7 +67,7 @@ RSCache_Dat2ConfigParamDecodeInplace(
         int opcode = g1(&buf);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigParamDecodeOp(entry, opcode, &buf, 0) )
+        if( !RSCache_Dat2ConfigParamDecodeOp(entry, opcode, &buf) )
             break;
     }
     entry->_consumed = (int)buf.position;
@@ -88,10 +88,8 @@ bool
 RSCache_Dat2ConfigParamDecodeOp(
     struct RSCache_Dat2ConfigParam* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     switch( opcode )
     {
     case 1:
@@ -100,7 +98,7 @@ RSCache_Dat2ConfigParamDecodeOp(
         RSCache_PresenceSet(&entry->present, RSCACHE_PARAM_FIELD_TYPE);
         return true;
     case 2:
-        entry->default_int = g4(buffer);
+        entry->default_int = g4_1234(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_INT);
         return true;
     case 4:
@@ -109,14 +107,14 @@ RSCache_Dat2ConfigParamDecodeOp(
         return true;
     case 5:
     {
-        char* str = gcstring(buffer);
+        char* str = gjstr(buffer);
         RSCACHE_FREE(entry->default_string);
         entry->default_string = str;
         RSCache_PresenceSet(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_STRING);
         return true;
     }
     case 7:
-        entry->default_long = (long long)g8(buffer);
+        entry->default_long = (long long)g8_12345678(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_LONG);
         return true;
     case 8:
@@ -181,20 +179,20 @@ RSCache_Dat2ConfigParamEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_INT) )
     {
         p1(&buf, 2);
-        p4(&buf, entry->default_int);
+        p4_1234(&buf, entry->default_int);
     }
 
     if( RSCache_PresenceHas(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_STRING) )
     {
         assert(entry->default_string);
         p1(&buf, 5);
-        pjstr(&buf, entry->default_string, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buf, entry->default_string);
     }
 
     if( RSCache_PresenceHas(&entry->present, RSCACHE_PARAM_FIELD_DEFAULT_LONG) )
     {
         p1(&buf, 7);
-        p8(&buf, (int64_t)entry->default_long);
+        p8_12345678(&buf, (int64_t)entry->default_long);
     }
 
     /* auto_disable defaults to 1; opcode 4 is a flag that clears it. */
@@ -208,7 +206,8 @@ RSCache_Dat2ConfigParamEncode(
 void
 RSCache_Dat2ConfigParamFreeInplace(struct RSCache_Dat2ConfigParam* entry)
 {
-    assert(entry != NULL);
+    if( !entry )
+        return;
     RSCACHE_FREE(entry->default_string);
     entry->default_string = NULL;
 }
@@ -216,7 +215,8 @@ RSCache_Dat2ConfigParamFreeInplace(struct RSCache_Dat2ConfigParam* entry)
 void
 RSCache_Dat2ConfigParamFree(struct RSCache_Dat2ConfigParam* entry)
 {
-    assert(entry != NULL);
+    if( !entry )
+        return;
     RSCache_Dat2ConfigParamFreeInplace(entry);
     RSCACHE_FREE(entry);
 }

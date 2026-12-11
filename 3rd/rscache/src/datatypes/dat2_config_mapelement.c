@@ -29,7 +29,7 @@ RSCache_MapElementInit(struct RSCache_MapElement* entry)
 static int
 read_var_id(struct RSCache_Buffer* buffer)
 {
-    int id = RSCache_BufferG2(buffer);
+    int id = RSCache_BufferG2_12(buffer);
     return id == 65535 ? -1 : id;
 }
 
@@ -40,8 +40,8 @@ read_visibility(
 {
     visibility->varbit = read_var_id(buffer);
     visibility->varp = read_var_id(buffer);
-    visibility->min = RSCache_BufferG4(buffer);
-    visibility->max = RSCache_BufferG4(buffer);
+    visibility->min = RSCache_BufferG4_1234(buffer);
+    visibility->max = RSCache_BufferG4_1234(buffer);
 }
 
 static void
@@ -67,8 +67,8 @@ read_polygon(
         assert(entry->polygon_point_flags);
     }
     for( int i = 0; i < count * 2; i++ )
-        entry->polygon_points[i] = RSCache_BufferG2b(buffer);
-    entry->polygon_fill = RSCache_BufferG4(buffer);
+        entry->polygon_points[i] = RSCache_BufferG2s_12(buffer);
+    entry->polygon_fill = RSCache_BufferG4_1234(buffer);
     entry->polygon_extra_count = RSCache_BufferG1(buffer);
     if( entry->polygon_extra_count > 0 )
     {
@@ -76,9 +76,9 @@ read_polygon(
         assert(entry->polygon_extra);
     }
     for( int i = 0; i < entry->polygon_extra_count; i++ )
-        entry->polygon_extra[i] = RSCache_BufferG4(buffer);
+        entry->polygon_extra[i] = RSCache_BufferG4_1234(buffer);
     for( int i = 0; i < count; i++ )
-        entry->polygon_point_flags[i] = RSCache_BufferG1b(buffer);
+        entry->polygon_point_flags[i] = RSCache_BufferG1s(buffer);
 }
 
 static void
@@ -87,7 +87,7 @@ replace_string(
     struct RSCache_Buffer* buffer)
 {
     RSCACHE_FREE(*slot);
-    *slot = RSCache_BufferReadStringNullTerminated(buffer);
+    *slot = RSCache_BufferGjstr(buffer);
 }
 
 void
@@ -119,11 +119,11 @@ RSCache_MapElementDecodeInplace(
         switch( opcode )
         {
         case 1:
-            entry->sprite_id = RSCache_BufferReadBigSmart(&buffer);
+            entry->sprite_id = RSCache_BufferGsmart2or4null(&buffer);
             MAPELEMENT_SET(entry, SPRITE);
             break;
         case 2:
-            entry->hover_sprite_id = RSCache_BufferReadBigSmart(&buffer);
+            entry->hover_sprite_id = RSCache_BufferGsmart2or4null(&buffer);
             MAPELEMENT_SET(entry, HOVER_SPRITE);
             break;
         case 3:
@@ -131,11 +131,11 @@ RSCache_MapElementDecodeInplace(
             MAPELEMENT_SET(entry, NAME);
             break;
         case 4:
-            entry->text_colour = RSCache_BufferG3(&buffer);
+            entry->text_colour = RSCache_BufferG3_123(&buffer);
             MAPELEMENT_SET(entry, TEXT_COLOUR);
             break;
         case 5:
-            entry->hover_text_colour = RSCache_BufferG3(&buffer);
+            entry->hover_text_colour = RSCache_BufferG3_123(&buffer);
             MAPELEMENT_SET(entry, HOVER_TEXT_COLOUR);
             break;
         case 6:
@@ -174,11 +174,11 @@ RSCache_MapElementDecodeInplace(
             MAPELEMENT_SET(entry, TARGET_NAME);
             break;
         case 18:
-            entry->unknown18 = RSCache_BufferReadBigSmart(&buffer);
+            entry->unknown18 = RSCache_BufferGsmart2or4null(&buffer);
             MAPELEMENT_SET(entry, UNKNOWN18);
             break;
         case 19:
-            entry->category = RSCache_BufferG2(&buffer);
+            entry->category = RSCache_BufferG2_12(&buffer);
             MAPELEMENT_SET(entry, CATEGORY);
             break;
         case 20:
@@ -186,11 +186,11 @@ RSCache_MapElementDecodeInplace(
             MAPELEMENT_SET(entry, VISIBILITY2);
             break;
         case 21:
-            entry->unknown21 = RSCache_BufferG4(&buffer);
+            entry->unknown21 = RSCache_BufferG4_1234(&buffer);
             MAPELEMENT_SET(entry, UNKNOWN21);
             break;
         case 22:
-            entry->unknown22 = RSCache_BufferG4(&buffer);
+            entry->unknown22 = RSCache_BufferG4_1234(&buffer);
             MAPELEMENT_SET(entry, UNKNOWN22);
             break;
         case 23:
@@ -200,11 +200,11 @@ RSCache_MapElementDecodeInplace(
             break;
         case 24:
             for( int i = 0; i < 2; i++ )
-                entry->unknown24[i] = RSCache_BufferG2b(&buffer);
+                entry->unknown24[i] = RSCache_BufferG2s_12(&buffer);
             MAPELEMENT_SET(entry, UNKNOWN24);
             break;
         case 25:
-            entry->unknown25 = RSCache_BufferReadBigSmart(&buffer);
+            entry->unknown25 = RSCache_BufferGsmart2or4null(&buffer);
             MAPELEMENT_SET(entry, UNKNOWN25);
             break;
         case 28:
@@ -220,7 +220,7 @@ RSCache_MapElementDecodeInplace(
             MAPELEMENT_SET(entry, VERTICAL_ALIGN);
             break;
         case 249:
-            RSCache_BufferReadParams(&buffer, &entry->params);
+            RSCache_BufferGparams(&buffer, &entry->params);
             MAPELEMENT_SET(entry, PARAMS);
             break;
         default:
@@ -243,10 +243,10 @@ write_visibility(
     struct RSCache_Buffer* buffer,
     const struct RSCache_MapElementVisibility* visibility)
 {
-    p2(buffer, visibility->varbit < 0 ? 65535 : visibility->varbit);
-    p2(buffer, visibility->varp < 0 ? 65535 : visibility->varp);
-    p4(buffer, visibility->min);
-    p4(buffer, visibility->max);
+    p2_12(buffer, visibility->varbit < 0 ? 65535 : visibility->varbit);
+    p2_12(buffer, visibility->varp < 0 ? 65535 : visibility->varp);
+    p4_1234(buffer, visibility->min);
+    p4_1234(buffer, visibility->max);
 }
 
 static void
@@ -257,7 +257,7 @@ write_string(
 {
     assert(value);
     p1(buffer, opcode);
-    pjstr(buffer, value, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, value);
 }
 
 uint32_t
@@ -285,17 +285,17 @@ RSCache_MapElementEncode(
     if( MAPELEMENT_HAS(entry, TEXT_COLOUR) )
     {
         p1(&buffer, 4);
-        p3(&buffer, entry->text_colour);
+        p3_123(&buffer, entry->text_colour);
     }
     if( MAPELEMENT_HAS(entry, CATEGORY) )
     {
         p1(&buffer, 19);
-        p2(&buffer, entry->category);
+        p2_12(&buffer, entry->category);
     }
     if( MAPELEMENT_HAS(entry, SPRITE) )
     {
         p1(&buffer, 1);
-        pbigsmart(&buffer, entry->sprite_id);
+        psmart2or4null(&buffer, entry->sprite_id);
     }
     for( int i = 0; i < RSCACHE_MAPELEMENT_OPS; i++ )
     {
@@ -319,12 +319,12 @@ RSCache_MapElementEncode(
     if( MAPELEMENT_HAS(entry, HOVER_SPRITE) )
     {
         p1(&buffer, 2);
-        pbigsmart(&buffer, entry->hover_sprite_id);
+        psmart2or4null(&buffer, entry->hover_sprite_id);
     }
     if( MAPELEMENT_HAS(entry, HOVER_TEXT_COLOUR) )
     {
         p1(&buffer, 5);
-        p3(&buffer, entry->hover_text_colour);
+        p3_123(&buffer, entry->hover_text_colour);
     }
     if( MAPELEMENT_HAS(entry, VISIBILITY) )
     {
@@ -344,11 +344,11 @@ RSCache_MapElementEncode(
         p1(&buffer, 15);
         p1(&buffer, count);
         for( int i = 0; i < count * 2; i++ )
-            p2(&buffer, entry->polygon_points[i]);
-        p4(&buffer, entry->polygon_fill);
+            p2_12(&buffer, entry->polygon_points[i]);
+        p4_1234(&buffer, entry->polygon_fill);
         p1(&buffer, entry->polygon_extra_count);
         for( int i = 0; i < entry->polygon_extra_count; i++ )
-            p4(&buffer, entry->polygon_extra[i]);
+            p4_1234(&buffer, entry->polygon_extra[i]);
         for( int i = 0; i < count; i++ )
             p1(&buffer, entry->polygon_point_flags[i]);
     }
@@ -357,7 +357,7 @@ RSCache_MapElementEncode(
     if( MAPELEMENT_HAS(entry, UNKNOWN18) )
     {
         p1(&buffer, 18);
-        pbigsmart(&buffer, entry->unknown18);
+        psmart2or4null(&buffer, entry->unknown18);
     }
     if( MAPELEMENT_HAS(entry, VISIBILITY2) )
     {
@@ -367,12 +367,12 @@ RSCache_MapElementEncode(
     if( MAPELEMENT_HAS(entry, UNKNOWN21) )
     {
         p1(&buffer, 21);
-        p4(&buffer, entry->unknown21);
+        p4_1234(&buffer, entry->unknown21);
     }
     if( MAPELEMENT_HAS(entry, UNKNOWN22) )
     {
         p1(&buffer, 22);
-        p4(&buffer, entry->unknown22);
+        p4_1234(&buffer, entry->unknown22);
     }
     if( MAPELEMENT_HAS(entry, UNKNOWN23) )
     {
@@ -384,12 +384,12 @@ RSCache_MapElementEncode(
     {
         p1(&buffer, 24);
         for( int i = 0; i < 2; i++ )
-            p2(&buffer, entry->unknown24[i]);
+            p2_12(&buffer, entry->unknown24[i]);
     }
     if( MAPELEMENT_HAS(entry, UNKNOWN25) )
     {
         p1(&buffer, 25);
-        pbigsmart(&buffer, entry->unknown25);
+        psmart2or4null(&buffer, entry->unknown25);
     }
     if( MAPELEMENT_HAS(entry, UNKNOWN28) )
     {

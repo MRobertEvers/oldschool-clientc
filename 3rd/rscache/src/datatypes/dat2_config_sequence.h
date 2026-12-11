@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_DAT2_CONFIG_SEQUENCE_H
 
 #include "../filelist.h"
+#include "../rsbuffer.h"
 #include "../rscache_presence.h"
 #include "../rscache_profile.h"
 
@@ -14,6 +15,22 @@ struct RSCache_Dat2ConfigFrameSound
     int location;
     int retain;
     int weight; // Only used in rev226+
+};
+
+/** One RS2 rev-727 opcode 19: a volume override for the sound at `index`. */
+struct RSCache_Dat2ConfigSeqSoundVolume
+{
+    int index;  /* u8 */
+    int volume; /* u8 */
+};
+
+/** One RS2 rev-727 opcode 20: random playback-rate bounds for the sound at
+ *  `index`, in wire order (lower bound first). */
+struct RSCache_Dat2ConfigSeqSoundRate
+{
+    int index;    /* u8 */
+    int rate_min; /* u16 */
+    int rate_max; /* u16 */
 };
 
 struct RSCache_Dat2ConfigFrameSoundMap
@@ -56,6 +73,10 @@ enum RSCache_Dat2ConfigSequenceField
     RSCACHE_SEQ_FIELD_RS2_727_TWEENED,       /* rs2-727 15 */
     RSCACHE_SEQ_FIELD_RS2_727_UNKNOWN16,     /* rs2-727 16 */
     RSCACHE_SEQ_FIELD_RS2_727_VORBIS_SOUNDS, /* rs2-727 18 */
+    RSCACHE_SEQ_FIELD_BLEND_TABLE,           /* v3 100 */
+    RSCACHE_SEQ_FIELD_RS2_727_SOUND_VOLUMES, /* rs2-727 19, one entry per opcode */
+    RSCACHE_SEQ_FIELD_RS2_727_SOUND_RATES,   /* rs2-727 20, one entry per opcode */
+    RSCACHE_SEQ_FIELD_RS2_727_PARAMS,        /* rs2-727 249 */
     RSCACHE_SEQ_FIELD_COUNT
 };
 
@@ -105,54 +126,59 @@ struct RSCache_Dat2ConfigSequence
     bool rs2_727_vorbis_sounds;
     struct RSCache_Dat2ConfigFrameSoundMap frame_sounds; // Map of frame index to sound data
 
-    /** Bytes consumed by the last decode, set on reaching the terminating opcode 0.
-     *  Zero if the decode bailed early. Same diagnostic loc, npc and spotanim
-     *  carry. */
+    /** OldSchool rev-226+ opcode 100: a per-frame blend table, `blend_count`
+     *  (frame u16, interval u16) pairs in wire order. A repeated opcode 100
+     *  replaces the table. */
+    int* blend_frames;
+    int* blend_intervals;
+    int blend_count;
+
+    /** RS2 rev-727 opcodes 19 and 20. The stream states one entry per opcode;
+     *  these keep every entry in wire order (a repeated index is kept too: the
+     *  reference client lets the later one win when it fills its arrays). */
+    struct RSCache_Dat2ConfigSeqSoundVolume* rs2_727_sound_volumes;
+    int rs2_727_sound_volume_count;
+    struct RSCache_Dat2ConfigSeqSoundRate* rs2_727_sound_rates;
+    int rs2_727_sound_rate_count;
+    /** RS2 rev-727 opcode 249. Its kind byte is "1 = string, anything else =
+     *  int" (no long kind in this era), so every entry is RSCACHE_PARAM_STRING
+     *  or RSCACHE_PARAM_INT. A repeated opcode 249 replaces the map. */
+    struct RSCache_Params rs2_727_params;
+
+    /** Where the last decode stopped: just past the terminating opcode 0, at
+     *  the end of the bytes, or just past a code the form does not know (the
+     *  decode then stops there: the payload width of an unknown code cannot be
+     *  known). A value short of the input size is the failure signal; same
+     *  diagnostic loc, npc and spotanim carry. */
     int _consumed;
 };
 
 /*
- * Codec versions.
+ * Layouts.
  *
  * Sequences are the clearest case of a difference too large for a flag: the
- * frame-sound record changes shape outright between eras, so each gets its own
- * codec rather than a branch inside one.
+ * frame-sound record changes shape outright between eras, so each era is its
+ * own canonical form (src/forms/seq/seq_forms.h) rather than a branch inside
+ * one:
  *
- *  v1  pre-220  — frame sound is a single g3 packing id/loops/location.
- *  v2  220..226 — id/loops/location split into separate fields.
- *  v3  226+     — adds a per-sound weight byte, plus opcode 16 vertical offset.
+ *  seq_osrs_v1  pre-220  -- frame sound is a single g3 packing id/loops/location.
+ *  seq_osrs_v2  220..226 -- id/loops/location split into separate fields.
+ *  seq_osrs_v3  226+     -- adds a per-sound weight byte, plus opcode 16 vertical offset.
+ *  seq_rs2_v1   RS2 530  -- opcode 13 a u16-count nested sound table, 14 a flag.
+ *  seq_rs2_v2   late pre-EoC RS2 -- 530's table plus flags 15/16/18, opcodes 19/20.
  *
- * The reference client (RuneLite's SequenceLoader.configureForRevision) gates
- * these on the sequence group's own JS5 archive revision, which is why the
- * thresholds below are archive revisions rather than game revisions.
+ * Which revision reads which is its revision table's `seq.seq` slot
+ * (src/revisions/slots/slots_seq.h).
  */
-#define RSCACHE_CODEC_SEQUENCE_V1 1
-#define RSCACHE_CODEC_SEQUENCE_V2 2
-#define RSCACHE_CODEC_SEQUENCE_V3 3
-/** RS2 rev 530: opcode 13 is a u16-count nested sound table and opcode 14 is
- *  a payload-free flag. This predates, but is not wire-compatible with, V1. */
-#define RSCACHE_CODEC_SEQUENCE_RS2_530 4
-/** Late pre-EoC RS2 retains 530's nested opcode-13 sound table and adds the
- * payload-free 15/16/18 flags plus opcodes 19/20 sound modifiers and params. */
-#define RSCACHE_CODEC_SEQUENCE_RS2_727 5
-
-/** Archive revision at which the frame-sound record split (game rev 220). */
-#define RSCACHE_SEQUENCE_ARCHIVE_REV_220 1141
-/** Archive revision at which the weight byte appeared (game rev 226). */
-#define RSCACHE_SEQUENCE_ARCHIVE_REV_226 1268
 
 /** RuneLite SequenceDefinition field defaults (applied before opcodes). */
 void
 RSCache_Dat2ConfigSequenceSetDefaults(struct RSCache_Dat2ConfigSequence* sequence);
 
-/** Which sequence codec this cache needs. */
-int
-RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache);
-
 /**
- * Encode a sequence record with the codec the profile selects.
+ * Encode a sequence record with the form the profile's revision names.
  *
- * The codec version is not optional here: the opcode *numbers* move between eras,
+ * The form is not optional here: the opcode *numbers* move between eras,
  * not just the record shapes. Per RuneLite's SequenceLoader, which this mirrors:
  *
  *   opcode   v1 / v2                   v3 (rev226+)
@@ -165,12 +191,18 @@ RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache);
  * Encoding with the wrong version therefore produces a record whose fields land in
  * entirely different slots, not merely a mis-sized one.
  *
- * Fields that cannot be reproduced:
- *   - v1 frame sounds pack id/loops/location into 24 bits, leaving no room for
- *     `retain` or `weight`;
- *   - v1 and v2 index frame sounds by *position*, so the list is written dense with
- *     zero-filled holes, which the decoder's own `id >= 1` filter drops again;
- *   - opcode 100's blend table, which the decoder consumes without storing.
+ * Every record a decode produces re-encodes losslessly with the form that
+ * decoded it. A record a layout cannot carry is refused (returns 0, writes
+ * nothing) rather than written with fields silently dropped:
+ *   - v1 frame sounds pack id/loops/location into 24 bits, so a sound with a
+ *     `retain` other than 0 or a `weight` other than -1 is refused;
+ *   - v2 frame sounds have no weight: a `weight` other than -1 is refused;
+ *   - RS2 frame sounds keep one packed record per frame and bare ids for the
+ *     frame's alternatives, so alternatives must share the first entry's
+ *     loops/location, and retain/weight must be 0/-1.
+ * v1 and v2 write the positional list (13) when it reproduces the map -- one
+ * sound per frame, frames ascending and below 255 -- and the framed list (15)
+ * otherwise.
  */
 uint32_t
 RSCache_Dat2ConfigSequenceEncode(
@@ -179,20 +211,15 @@ RSCache_Dat2ConfigSequenceEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_Dat2ConfigSequenceEncode, for callers that already know the codec
- *  version (RSCACHE_CODEC_SEQUENCE_V1..V3 or RS2_530). */
-uint32_t
-RSCache_Dat2ConfigSequenceEncodeCodec(
-    const struct RSCache_Dat2ConfigSequence* def,
-    int codec_version,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-/** An upper bound on what `RSCache_Dat2ConfigSequenceEncode` will write. */
+/** An upper bound on what `RSCache_Dat2ConfigSequenceEncode` will write, with
+ *  any of the dat2 sequence forms. */
 uint32_t
 RSCache_Dat2ConfigSequenceEncodeBound(const struct RSCache_Dat2ConfigSequence* def);
 
-/** Decode using the codec version the profile selects. */
+/** Decode with the form the profile's revision names. `sequence` must be
+ *  zeroed (a decode replaces, and frees, only what its own opcodes restate).
+ *  A record the form cannot read through -- an unknown code, on every dat2
+ *  form -- ends with `_consumed` short of `buffer_size`. */
 void
 RSCache_Dat2ConfigSequenceDecodeProfile(
     struct RSCache_Dat2ConfigSequence* sequence,
@@ -205,53 +232,6 @@ RSCache_Dat2ConfigSequenceNewDecodeProfile(
     const struct RSCache* cache,
     char* data,
     int data_size);
-
-struct RSCache_Dat1ConfigSequence
-{
-    // frameCount: number = 0;
-    // frames: Int16Array | null = null;
-    // iframes: Int16Array | null = null;
-    // delay: Int16Array | null = null;
-    // loops: number = -1;
-    // walkmerge: Int32Array | null = null;
-    // stretches: boolean = false;
-    // priority: number = 5;
-    // replaceheldleft: number = -1;
-    // replaceheldright: number = -1;
-    // maxloops: number = 99;
-    // preanim_move: number = -1;
-    // postanim_move: number = -1;
-    // duplicatebehavior: number = -1;
-
-    int frame_count;
-    int* frames;
-    int* iframes;
-    int* delay;
-    int loops;
-    int* walkmerge;
-    bool stretches;
-    int priority;
-    int replaceheldleft;
-    int replaceheldright;
-    int maxloops;
-    int preanim_move;
-    int postanim_move;
-    int duplicate_behavior;
-};
-
-struct RSCache_Dat1ConfigSequence*
-RSCache_Dat1ConfigSequenceNewDecode(
-    char* buffer,
-    int buffer_size);
-
-int
-RSCache_Dat1ConfigSequenceDecodeInplace(
-    struct RSCache_Dat1ConfigSequence* sequence,
-    char* buffer,
-    int buffer_size);
-
-void
-RSCache_Dat1ConfigSequenceFree(struct RSCache_Dat1ConfigSequence* seq);
 
 void
 RSCache_Dat2ConfigSequenceFree(struct RSCache_Dat2ConfigSequence* sequence);

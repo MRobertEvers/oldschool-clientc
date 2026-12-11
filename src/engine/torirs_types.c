@@ -285,7 +285,14 @@ ToriRS_ObjtypeSizeOf(const struct ToriRS_Objtype* objtype)
 void
 ToriRS_SpotanimtypeFree(struct ToriRS_Spotanimtype* spotanimtype)
 {
-    /* No owned arrays — all fields are fixed-size. */
+    /* The colour lists, allocated to their counts. */
+    if( spotanimtype )
+    {
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->recol_s);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->recol_d);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->retex_s);
+        ToriMem_Free(ToriMem_Assets(), spotanimtype->retex_d);
+    }
     ToriMem_Free(ToriMem_Assets(), spotanimtype);
 }
 
@@ -293,7 +300,12 @@ size_t
 ToriRS_SpotanimtypeSizeOf(const struct ToriRS_Spotanimtype* spotanimtype)
 {
     assert(spotanimtype);
-    return sizeof(*spotanimtype);
+    size_t bytes = sizeof(*spotanimtype);
+    if( spotanimtype->recol_count > 0 )
+        bytes += 2u * (size_t)spotanimtype->recol_count * sizeof(int);
+    if( spotanimtype->retex_count > 0 )
+        bytes += 2u * (size_t)spotanimtype->retex_count * sizeof(int);
+    return bytes;
 }
 
 static void

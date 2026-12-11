@@ -1270,7 +1270,8 @@ main(int argc, char** argv)
             char* buf = malloc(4 << 20);
             size_t got = fread(buf, 1, 4 << 20, fh);
             fclose(fh);
-            struct RSCache_Model* model = RSCache_ModelNewDecode(buf, (int)got);
+            struct RSCache_Model* model = RSCache_ModelSetDecode(
+                &RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)buf, (int)got, NULL);
             dump_model_stats(dump_ob2_path, model);
             if( model )
                 RSCache_ModelFree(model);

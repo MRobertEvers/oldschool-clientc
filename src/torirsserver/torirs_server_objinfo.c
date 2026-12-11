@@ -569,13 +569,12 @@ record(
 int
 ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_PackProfile();
     struct ToriRSServerKindRecords records;
     int loaded = 0;
 
     assert(records_in);
     records = *records_in;
-    profile = ToriRSServer_PackProfile();
 
     /* file_ids are sparse, so size the table from the largest one rather than
      * from the file count -- through the id-to-slot mapping, so a server-only

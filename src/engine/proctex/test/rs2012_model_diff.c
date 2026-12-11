@@ -83,8 +83,8 @@ main(int argc, char** argv)
     bb = read_file(argv[2], &sb);
     if( !ba || !bb )
         return 1;
-    a = RSCache_ModelNewDecodeProvenance(ba, (int)sa, &pa);
-    b = RSCache_ModelNewDecodeProvenance(bb, (int)sb, &pb);
+    a = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, ba, (int)sa, &pa);
+    b = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bb, (int)sb, &pb);
     if( !a || !b )
     {
         fprintf(stderr, "decode failed: %p %p\n", (void*)a, (void*)b);

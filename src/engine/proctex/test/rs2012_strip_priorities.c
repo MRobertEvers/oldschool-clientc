@@ -119,7 +119,7 @@ strip_one(const char* path, bool apply, struct stats* st)
         return false;
     }
 
-    model = RSCache_ModelNewDecodeProvenance(bytes, (int)size, &provenance);
+    model = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)size, &provenance);
     if( !model || !provenance )
     {
         fprintf(stderr, "rs2012_strip_priorities: cannot decode %s\n", path);
@@ -166,7 +166,7 @@ strip_one(const char* path, bool apply, struct stats* st)
         goto done;
     }
 
-    check = RSCache_ModelNewDecodeProvenance(encoded, (int)written, &check_provenance);
+    check = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, encoded, (int)written, &check_provenance);
     if( !check || !check_provenance || check->face_count != model->face_count ||
         check_provenance->format != provenance->format || check->face_priorities ||
         check->model_priority )

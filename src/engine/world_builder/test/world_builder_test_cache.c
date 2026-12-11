@@ -57,8 +57,10 @@ profile_name_for_cache_dir(const char* cache_dir)
 
     if( strcmp(base, "cache.kronos") == 0 )
         return "kronos";
+    /* Kronos-shaped locs (3rd/rscache/EXCEPTIONS.md D9); "osrs184" names the
+     * stock build. */
     if( strcmp(base, "cache.osrs184") == 0 )
-        return "osrs184";
+        return "kronos";
     if( strcmp(base, "cache.osrs230") == 0 )
         return "osrs230";
     if( strcmp(base, "cache.osrs239") == 0 )

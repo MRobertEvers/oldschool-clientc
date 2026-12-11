@@ -56,7 +56,7 @@ main(int argc, char** argv)
     }
     int size = 0;
     uint8_t* bytes = read_file(argv[1], &size);
-    struct RSCache_Model* m = RSCache_ModelNewDecode(bytes, size);
+    struct RSCache_Model* m = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, size, NULL);
     if (!m)
     {
         fprintf(stderr, "%s does not decode as a model\n", argv[1]);

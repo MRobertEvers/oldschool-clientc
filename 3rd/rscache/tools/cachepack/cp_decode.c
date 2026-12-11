@@ -20,6 +20,7 @@
 #include "reference_table.h"
 #include "datatypes/dat2_component.h"
 #include "datatypes/dat2_sprites.h"
+#include "cp_sprite.h"
 #include "datatypes/dat2_texture.h"
 
 #include <assert.h>
@@ -2326,9 +2327,9 @@ cs2_load_script(
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, script_id);
         if( archive )
         {
-            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&state->ctx->profile));
+                RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
         if( !state->scripts[script_id] )
@@ -2591,9 +2592,9 @@ cs2_seed_long_vars(struct cp_cs2_state* state)
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, id);
         if( !archive )
             continue;
-        decoded[id] = RSCache_ClientScriptNewFromDecodeFlags(
+        decoded[id] = RSCache_ClientScriptNewFromDecodeForm(
             id, (const uint8_t*)archive->data, archive->data_size,
-            RSCache_ClientScriptFlags(&state->ctx->profile));
+            RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
         RSCache_Dat2DiskArchiveFree(archive);
         if( decoded[id] )
             scripts[count++] = &decoded[id]->script;
@@ -3065,9 +3066,9 @@ cp_link_load(void* user, int script_id)
             RSCache_Dat2DiskArchiveNewLoad(loader->ctx->cache.disk, loader->table, script_id);
         if( archive )
         {
-            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&loader->ctx->profile));
+                RSCache_ClientScriptProfileForm(&loader->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
     }
@@ -3172,8 +3173,12 @@ const struct CP_AssetCodec cp_codec_script = { "cs2", NULL, script_write, script
  * palette does not contain (someone edited the BMP) takes the nearest entry, and
  * says so.
  *
- * Alpha rides in the BMP: `bmp_write_file` writes 32-bit BGRA, so the sprite's
- * own alpha plane survives without a second sidecar.
+ * Alpha rides in the BMP: `bmp_write_file` writes 32-bit BGRA. It is the alpha
+ * the client draws, read the way the cache's revision table says
+ * (cp_sprite.h): a 232+ OldSchool pack shows every non-zero index opaque
+ * whatever its stored plane says, as the client does. Such a plane is then not
+ * carried back -- the read-back writes the alphas the BMP shows -- which is
+ * why this codec is on the semantic bar.
  *
  * Decode with RSCACHE_SPRITELOAD_FLAG_NONE — normalising rewrites the pack in
  * place, turning crop sizes into memory sizes and zeroing the offsets, so an
@@ -3191,8 +3196,7 @@ sprite_write(
     int file_count,
     const char* path_stem)
 {
-    struct RSCache_Dat2SpritePack* pack =
-        RSCache_Dat2SpritePackNewDecode(payload, size, RSCACHE_SPRITELOAD_FLAG_NONE);
+    struct RSCache_Dat2SpritePack* pack = cp_sprite_pack_decode(&ctx->profile, payload, size);
     if( !pack || pack->count <= 0 )
     {
         RSCache_Dat2SpritePackFree(pack);
@@ -3232,18 +3236,8 @@ sprite_write(
         if( pixels_count <= 0 )
             continue;
         int* pixels = malloc((size_t)pixels_count * sizeof(int));
-        if( !pixels )
-        {
-            ok = 0;
-            break;
-        }
-        for( int p = 0; p < pixels_count; p++ )
-        {
-            int index = sprite->palette_pixels[p];
-            int rgb = (index >= 0 && index < pack->palette_length) ? pack->palette[index] : 0;
-            int alpha = sprite->pixel_alphas ? sprite->pixel_alphas[p] : (index != 0 ? 255 : 0);
-            pixels[p] = (alpha << 24) | (rgb & 0xFFFFFF);
-        }
+        assert(pixels);
+        cp_sprite_bmp_pixels(pack, i, pixels);
         snprintf(path, sizeof(path), "%s/%d.bmp", path_stem, i);
         bmp_write_file(path, pixels, sprite->crop_width, sprite->crop_height);
         free(pixels);
@@ -3545,8 +3539,7 @@ worldmap_try_composite(
     struct RSCache_WorldMapArea* out)
 {
     memset(out, 0, sizeof(*out));
-    int flags = RSCache_WorldMapFlags(&ctx->profile);
-    RSCache_WorldMapAreaDecodeIconsInplace(out, payload, size, flags);
+    RSCache_WorldMapAreaDecodeIconsInplaceProfile(&ctx->profile, out, payload, size);
     if( out->region_count == 0 && out->icon_count == 0 )
     {
         RSCache_WorldMapAreaFreeInplace(out);
@@ -3554,7 +3547,8 @@ worldmap_try_composite(
     }
     uint32_t bound = RSCache_WorldMapAreaEncodeIconsBound(out);
     uint8_t* check = malloc(bound ? bound : 1);
-    uint32_t written = check ? RSCache_WorldMapAreaEncodeIcons(out, flags, check, bound) : 0;
+    uint32_t written =
+        check ? RSCache_WorldMapAreaEncodeIconsProfile(&ctx->profile, out, check, bound) : 0;
     int exact = written == (uint32_t)size && memcmp(check, payload, (size_t)size) == 0;
     free(check);
     if( !exact )
@@ -3611,7 +3605,7 @@ worldmap_try_labels(
     if( size < 2 )
         return -1;
     RSCache_BufferInit(&buf, (uint8_t*)payload, (uint32_t)size);
-    int count = g2(&buf);
+    int count = g2_12(&buf);
     if( count < 0 || count > 100000 )
         return -1;
     if( count == 0 )
@@ -3645,8 +3639,8 @@ worldmap_try_labels(
             worldmap_labels_free(labels, i + 1);
             return -1;
         }
-        labels[i].x = g2(&buf);
-        labels[i].y = g2(&buf);
+        labels[i].x = g2_12(&buf);
+        labels[i].y = g2_12(&buf);
         labels[i].size = g1(&buf);
     }
     if( buf.position != (uint32_t)size )
@@ -4141,7 +4135,7 @@ worldmap_read(
             cp_config_file_free(&labels_file);
             return NULL;
         }
-        p2(&out, block->count);
+        p2_12(&out, block->count);
         int ok = 1;
         for( int i = 0; i < block->count && ok; i++ )
         {
@@ -4165,8 +4159,8 @@ worldmap_read(
             for( const char* c = fields[0]; *c; c++ )
                 p1(&out, (uint8_t)*c);
             p1(&out, 0);
-            p2(&out, x);
-            p2(&out, y);
+            p2_12(&out, x);
+            p2_12(&out, y);
             p1(&out, size);
         }
         cp_config_file_free(&labels_file);
@@ -4210,7 +4204,6 @@ worldmap_read(
     int* ids = calloc((size_t)file.count, sizeof(int));
     uint8_t* payload = NULL;
     int ok = list.files && list.file_sizes && ids;
-    int flags = RSCache_WorldMapFlags(&ctx->profile);
 
     for( int i = 0; i < file.count && ok; i++ )
     {
@@ -4242,8 +4235,9 @@ worldmap_read(
         uint8_t* bytes = malloc(bound ? bound : 1);
         uint32_t written = 0;
         if( bytes )
-            written = composite ? RSCache_WorldMapAreaEncodeIcons(&area, flags, bytes, bound)
-                                : RSCache_WorldMapAreaEncode(&area, bytes, bound);
+            written = composite
+                          ? RSCache_WorldMapAreaEncodeIconsProfile(&ctx->profile, &area, bytes, bound)
+                          : RSCache_WorldMapAreaEncode(&area, bytes, bound);
         RSCache_WorldMapAreaFreeInplace(&area);
         if( written == 0 )
         {
@@ -5191,13 +5185,13 @@ dbindex_encode(
     struct RSCache_Buffer buf;
 
     RSCache_BufferInit(&buf, out, (uint32_t)capacity);
-    RSCache_BufferWriteVarInt2(&buf, file->tuple_size);
+    RSCache_BufferPvarint2(&buf, file->tuple_size);
     for( int tp = 0; tp < file->tuple_size; tp++ )
     {
         const struct RSCache_DbIndexTuple* tuple = &file->tuples[tp];
 
         RSCache_BufferP1(&buf, tuple->base_type);
-        RSCache_BufferWriteVarInt2(&buf, tuple->entry_count);
+        RSCache_BufferPvarint2(&buf, tuple->entry_count);
         for( int e = 0; e < tuple->entry_count; e++ )
         {
             const struct RSCache_DbIndexEntry* ent = &tuple->entries[e];
@@ -5210,15 +5204,15 @@ dbindex_encode(
                 RSCache_BufferP1(&buf, 0);
                 break;
             case RSCACHE_DB_BASE_LONG:
-                RSCache_BufferP8(&buf, ent->long_value);
+                RSCache_BufferP8_12345678(&buf, ent->long_value);
                 break;
             default:
-                RSCache_BufferP4(&buf, ent->int_value);
+                RSCache_BufferP4_1234(&buf, ent->int_value);
                 break;
             }
-            RSCache_BufferWriteVarInt2(&buf, ent->row_count);
+            RSCache_BufferPvarint2(&buf, ent->row_count);
             for( int r = 0; r < ent->row_count; r++ )
-                RSCache_BufferWriteVarInt2(&buf, ent->row_ids[r]);
+                RSCache_BufferPvarint2(&buf, ent->row_ids[r]);
         }
     }
     if( buf.position > (uint32_t)capacity )
@@ -5674,8 +5668,8 @@ font_write(
      * falls through to the raw bytes rather than being half-described. */
     if( file_count > 1 || size != RSCACHE_DAT2_FONT_METRICS_V1_SIZE )
         return 0;
-    if( !RSCache_Dat2FontMetricsDecodeCodec(payload, size, RSCACHE_CODEC_FONT_METRICS_V1,
-                                            &metrics) )
+    if( !RSCache_Dat2FontMetricsDecodeForm(&RSCACHE_FONT_METRICS_V1, payload, size,
+                                           &metrics) )
         return 0;
 
     snprintf(path, sizeof(path), "%s.fm", path_stem);

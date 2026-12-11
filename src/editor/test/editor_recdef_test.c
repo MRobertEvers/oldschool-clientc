@@ -42,11 +42,10 @@ static int g_failures;
 static struct RSCache
 profile(void)
 {
-    struct RSCache p = RSCache_ProfileZero();
+    struct RSCache p = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 230, RSCACHE_QUIRK_NONE);
 
-    p.game = RSCACHE_GAME_OLDSCHOOL;
-    p.epoch = RSCACHE_EPOCH_DAT2;
-    p.revision = 230;
+    assert(p.rev);
     return p;
 }
 

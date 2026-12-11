@@ -1,4 +1,5 @@
 #include "sound_vorbis.h"
+#include "../forms/sound/sound_slots.h"
 #include "../rscache_alloc.h"
 
 #include <assert.h>
@@ -1950,28 +1951,13 @@ RSCache_VorbisSampleNewDecode(
     return sample;
 }
 
+/* The packaging is a form: src/forms/sound/vorbis_embedded_v1.c. */
 struct RSCache_AudioSample*
 RSCache_VorbisEffectSampleNewDecode(
     const char* data,
     int data_size)
 {
-    struct RSCache_VorbisSetup* setup;
-    struct RSCache_AudioSample* sample;
-    int setup_size;
-
-    if( data_size < 8 )
-        return NULL;
-    assert(data);
-    setup_size = read_be32((const uint8_t*)data, 0);
-    if( setup_size <= 0 || setup_size > data_size - 4 )
-        return NULL;
-    setup = RSCache_VorbisSetupNewDecode(data + 4, setup_size);
-    if( !setup )
-        return NULL;
-    sample =
-        RSCache_VorbisSampleNewDecode(setup, data + 4 + setup_size, data_size - 4 - setup_size);
-    RSCache_VorbisSetupFree(setup);
-    return sample;
+    return vorbis_embedded_v1_decode(data, data_size);
 }
 
 #include "../rscache_fp_exact_end.h"

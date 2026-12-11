@@ -11,18 +11,19 @@
  * Spotanim (graphical effect) config from the dat2 config group (kind 13).
  * Mirrors Runelite's SpotAnimLoader / the OSRS SpotAnimType format, whose
  * core opcodes match the dat1 SpotType.decode:
- *   1: model g2        2: animation/seq g2   3: model g4 (rev237+)
+ *   1: model g2        2: animation/seq g2   3: model g4_1234 (rev237+)
  *   4: resizeh g2      5: resizev g2      6: rotation g2
  *   7: ambient g1      8: contrast g1
  *   40..49: recolor_to_find[code-40] g2   50..59: recolor_to_replace[code-50] g2
  *   60..69: retexture_to_find[code-60] g2 70..79: retexture_to_replace[code-70] g2
  *   0: terminator
  */
-/** Recolour / retexture slots the struct carries. The lists are count-prefixed
- *  (a u8), and osrs230/osrs239 carry up to 9 pairs (11 records past 6 in each) —
- *  this used to be 6, which silently dropped the rest of those 11 records' lists.
- *  Pairs past this are still consumed and dropped rather than written past the
- *  end of the array. */
+/** The dat1 spotanim's recolour slots (dat1_config_spotanim.h: opcodes 40..49
+ *  and 50..59 index ten slots), and the capacity a decoded dat2 record's
+ *  colour lists never fall below. NOT a bound on the dat2 lists: those are
+ *  count-prefixed (a u8, so up to 255 pairs) and `RSCache_Dat2ConfigSpotanim`
+ *  carries every pair the stream states. (The dat2 lists used to be arrays of
+ *  this size and dropped every pair past it.) */
 #define RSCACHE_SPOTANIM_COLOUR_SLOTS 16
 
 /** The fields a spotanim stream can state, for `RSCache_Dat2ConfigSpotanim.present`. */
@@ -37,7 +38,7 @@ enum RSCache_Dat2ConfigSpotanimField
     RSCACHE_SPOTANIM_FIELD_CONTRAST,  /* 8 */
     RSCACHE_SPOTANIM_FIELD_NAME,      /* OldSchool 9 */
     RSCACHE_SPOTANIM_FIELD_UNKNOWN10, /* 10 */
-    RSCACHE_SPOTANIM_FIELD_TERRAIN,   /* RS2-727 9, 11..16: consumed, never encoded */
+    RSCACHE_SPOTANIM_FIELD_TERRAIN,   /* RS2-727 9, 11..16 (spotanim_rs2_v1 only) */
     RSCACHE_SPOTANIM_FIELD_RECOL,     /* 40 */
     RSCACHE_SPOTANIM_FIELD_RETEX,     /* 41 */
     RSCACHE_SPOTANIM_FIELD_COUNT
@@ -65,10 +66,23 @@ struct RSCache_Dat2ConfigSpotanim
      *  and reports these but deliberately does not encode them into OSRS. */
     int terrain_mode;
     int terrain_height;
-    int recol_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int recol_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int retex_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int retex_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    /** The terrain opcode the record came in (9, 11..16; the last one when
+     *  several), so spotanim_rs2_v1 re-encodes it; 0 for a record built by
+     *  hand, which takes the shortest opcode that states mode and height. */
+    int terrain_opcode;
+    /** The recolour / retexture pairs, `recol_count` / `retex_count` of each:
+     *  every pair the stream stated (a u8 count, so up to 255). A decoded
+     *  record owns them (FreeInplace releases them), allocated for the count
+     *  and never fewer than RSCACHE_SPOTANIM_COLOUR_SLOTS, so slots 0..15 of a
+     *  decoded record are writable whatever its count; the count says which
+     *  are the record's. NULL in a record that was only Init'ed. A record
+     *  built by hand that states RECOL / RETEX with a positive count points
+     *  these at that many ints, allocated with RSCACHE_MALLOC if FreeInplace
+     *  is to release them; the encoder asserts they are there. */
+    int* recol_s;
+    int* recol_d;
+    int* retex_s;
+    int* retex_d;
 
     /** How many recolour / retexture pairs the record actually carried. The
      *  lists are count-prefixed on the wire, so the count is data, not derived. */
@@ -83,15 +97,10 @@ struct RSCache_Dat2ConfigSpotanim
     int _consumed;
 };
 
-/** OldSchool's u16/u32 model-id stream. */
-#define RSCACHE_CODEC_SPOTANIM_OSRS 1
-/** Late pre-EoC RS2: opcodes 1/2 are BigSmart and 9/11..16 describe terrain
- * conformance. Verified against rev 727 SpotAnimDefinitions.method11227. */
-#define RSCACHE_CODEC_SPOTANIM_RS2_727 2
-
-/** Which spotanim opcode family this cache needs. */
-int
-RSCache_Dat2ConfigSpotanimCodecVersion(const struct RSCache* cache);
+/* The layouts are forms (src/forms/misc/spotanim_forms.h): OldSchool
+ * (spotanim_osrs_v1/v2) and RS2 727 (spotanim_rs2_v1: BigSmart opcodes 1/2,
+ * terrain conformance 9/11..16). A revision table names its decoder in
+ * `misc.spotanim` and its encoder in `misc.spotanim_encode`. */
 
 struct RSCache_Dat2ConfigSpotanim*
 RSCache_Dat2ConfigSpotanimNewDecode(int revision, char* data, int data_size);
@@ -105,10 +114,8 @@ RSCache_Dat2ConfigSpotanimNewDecodeProfile(
     int data_size);
 
 /**
- * Encode a spotanim record.
- *
- * `revision` selects whether model ids prefer the int opcode 3 (OSRS >= 237)
- * or the u16 opcode 1. Pass the game revision, or 0 to pick by value width.
+ * Encode a spotanim record (spotanim_osrs_v1: a record built by hand, with
+ * model_opcode 0, writes its model with opcode 1 when the id fits a u16).
  *
  * Emits opcodes in ascending order, exactly the fields `present` names.
  *
@@ -120,10 +127,12 @@ RSCache_Dat2ConfigSpotanimEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** Like Encode, but prefer opcode 3 for models when `revision >= 237`. */
+/** Like Encode, with the encoder `cache`'s revision table names
+ *  (`misc.spotanim_encode`; spotanim_osrs_v2 writes a hand-built model id
+ *  with opcode 3). */
 uint32_t
-RSCache_Dat2ConfigSpotanimEncodeRevision(
-    int revision,
+RSCache_Dat2ConfigSpotanimEncodeProfile(
+    const struct RSCache* cache,
     const struct RSCache_Dat2ConfigSpotanim* spotanim,
     uint8_t* out,
     uint32_t out_capacity);
@@ -132,7 +141,11 @@ RSCache_Dat2ConfigSpotanimEncodeRevision(
 void
 RSCache_Dat2ConfigSpotanimInit(struct RSCache_Dat2ConfigSpotanim* spotanim);
 
-/** Decode into a caller-owned record. `NewDecode` is this plus an allocation. */
+/** Decode into a caller-owned record. `NewDecode` is this plus an allocation. *
+ *  S1: the record may be uninitialised memory, so whatever it held is
+ *  overwritten, not freed: FreeInplace a record before decoding into it
+ *  again. Every pointer in it afterwards (name) is the decoder's,
+ *  released by FreeInplace. */
 void
 RSCache_Dat2ConfigSpotanimDecodeInplace(
     struct RSCache_Dat2ConfigSpotanim* spotanim,
@@ -150,7 +163,8 @@ RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(
 uint32_t
 RSCache_Dat2ConfigSpotanimEncodeBound(const struct RSCache_Dat2ConfigSpotanim* spotanim);
 
-/** Release what the record owns, leaving the struct to the caller. */
+/** Release what the record owns (name, the colour lists), leaving the struct
+ *  to the caller. */
 void
 RSCache_Dat2ConfigSpotanimFreeInplace(struct RSCache_Dat2ConfigSpotanim* spotanim);
 
