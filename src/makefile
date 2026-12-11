@@ -5309,7 +5309,7 @@ test-polygon-fill: $(OBJ_DIR) render/torirs_polygon.c render/test/torirs_polygon
 # and swapping the option list out from under an open one.
 test-editor-dropdown: $(OBJ_DIR) ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/uitree_test_dropdown \
-		ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c $(TORIMEM_SRCS)
+		ui/uitree_debug_overlay.c ui/test/uitree_test_dropdown.c $(TORIMEM_SRCS) -lm
 	./$(OBJ_DIR)/uitree_test_dropdown
 
 # Compound windows (a frame with a window attached under it: the map editor's
