@@ -169,6 +169,21 @@ ToriRSServer_SaveId(
                 g_load_stats.old_ids++;
             }
         }
+        else if( !ToriRSServer_ContentSaveOldIdsPath()[0] )
+        {
+            /* Absent, not empty: say why such a number stays unnamed, once
+             * per boot (a save of ours holds many). */
+            static int s_said;
+
+            if( !s_said )
+            {
+                s_said = 1;
+                fprintf(stderr,
+                    "torirsserver: a save holds %s, a number that names nothing, and port/save_old_ids.compack "
+                    "is absent: numeric keys of ours cannot be named\n",
+                    token);
+            }
+        }
     }
     /* A name the content no longer has may be one it renamed
      * (port/renames.compack, written by the cache upgrade). */

@@ -3262,6 +3262,8 @@ selftest_save_old_ids(
 
     SELFTEST_CHECK(ToriRSServer_ContentSaveOldIdName(TORIRSSERVER_PACK_VARP, 7501) != NULL,
                    "the old-id record is loaded (port/save_old_ids.compack)");
+    SELFTEST_CHECK(strstr(ToriRSServer_ContentSaveOldIdsPath(), "port/save_old_ids.compack") != NULL,
+                   "and the server knows the file it read (an absent one is said, once, at the first number)");
     SELFTEST_CHECK(tob >= 0 && design >= 0, "the content has the tob and design varps");
     if( tob < 0 || design < 0 )
         return;
