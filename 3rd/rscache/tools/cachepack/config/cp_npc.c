@@ -313,7 +313,8 @@ emit_entity_op_lists(
         for( int i = 0; i < ops->cond_ops_count; i++ )
         {
             const struct RSCache_EntityCondOp* c = &ops->cond_ops[i];
-            snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%s", c->index, c->varp_id, c->varbit_id,
+            snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%s", c->index, cp_cond_var_text(c->varp_id),
+                     cp_cond_var_text(c->varbit_id),
                      c->min_value, c->max_value, c->text ? c->text : "");
             cp_lines_add_str(out, "condop", buf);
         }
@@ -328,8 +329,8 @@ emit_entity_op_lists(
         for( int i = 0; i < ops->cond_sub_ops_count; i++ )
         {
             const struct RSCache_EntityCondSubOp* c = &ops->cond_sub_ops[i];
-            snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%d,%s", c->index, c->sub_id, c->varp_id,
-                     c->varbit_id, c->min_value, c->max_value, c->text ? c->text : "");
+            snprintf(buf, sizeof(buf), "%d,%d,%d,%d,%d,%d,%s", c->index, c->sub_id,
+                     cp_cond_var_text(c->varp_id), cp_cond_var_text(c->varbit_id), c->min_value, c->max_value, c->text ? c->text : "");
             cp_lines_add_str(out, "condsubop", buf);
         }
     }

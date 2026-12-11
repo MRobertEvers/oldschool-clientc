@@ -48,7 +48,7 @@ static const struct
     { RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 |
           RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS,
-      &loc_osrs_wide_v2 },
+      &loc_osrs_wide_v3 },
     { RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 |
           RSCACHE_CONFIG_LOC_DECODE_WIDE_PARAM_KEYS,
@@ -56,7 +56,7 @@ static const struct
     { RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
           RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 |
           RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS | RSCACHE_CONFIG_LOC_DECODE_WIDE_PARAM_KEYS,
-      &loc_osrs_wide_param_v2 },
+      &loc_osrs_wide_param_v3 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_530, &loc_rs2_v1 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS, &loc_rs2_v2 },
     { RSCACHE_CONFIG_LOC_DECODE_RS2 | RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS |
@@ -300,7 +300,7 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
     for( int i = 0; i < loc->raw_op_count; i++ )
         need += 1u + (uint32_t)loc->raw_ops[i].size;
 
-    need += RSCache_EntityOpsBound(&loc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U24);
+    need += RSCache_EntityOpsBound(&loc->entity_ops, RSCACHE_VAR_ID_I32);
+    need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U32);
     return need;
 }

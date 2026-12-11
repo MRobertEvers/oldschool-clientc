@@ -1,16 +1,16 @@
 /*
- * npc_osrs_wide_v2: npc_osrs_v9 with WIDE npc ids (docs/PACK_REVCONFIG.md,
- * "Wide ids on the client"): the multinpc at 106 / 118 carries four-byte npc
- * ids (-1 none); its varbit and varp stay u16. Not a Jagex layout: a pack
- * revconfig with `[ids] wide = npc` (or `all`) selects it through the osrs243
- * wide tables (src/revisions/tables/osrs243_wide.c). Every other opcode is
+ * npc_osrs_wide_v3: npc_osrs_v9 with WIDE ids (docs/PACK_REVCONFIG.md, "Wide
+ * ids on the client"): the multinpc at 106 / 118 carries four-byte varbit,
+ * varp and npc ids (-1 none); the conditional ops at 252 / 253 four-byte varp
+ * and varbit ids; the anims four-byte seq ids. Not a Jagex layout: the
+ * osrs243 wide set's revision selects it (src/revisions/tables/osrs243_wide.c). Every other opcode is
  * npc_osrs_v9's, byte for byte.
  */
 
 #include "npc_forms.h"
 
 // clang-format off
-#define NPC_OSRS_WIDE_V2_ROWS(F, ROW, PUT) \
+#define NPC_OSRS_WIDE_V3_ROWS(F, ROW, PUT) \
     ROW(F, 1  , RSCACHE_NPC_FIELD_MODELS,                npc_models_u16_get,              NULL) \
     ROW(F, 61 , RSCACHE_NPC_FIELD_MODELS,                npc_models_i32_get,              npc_models_i32_put) \
     ROW(F, 2  , RSCACHE_NPC_FIELD_NAME,                  npc_name_nul_get,                npc_name_nul_put) \
@@ -68,10 +68,10 @@
     ROW(F, 145, RSCACHE_NPC_FIELD_HIDE_FOR_OVERLAP,      npc_hide_for_overlap_get,        npc_hide_for_overlap_put) \
     ROW(F, 146, RSCACHE_NPC_FIELD_OVERLAP_TINT,          npc_overlap_tint_get,            npc_overlap_tint_put) \
     ROW(F, 147, RSCACHE_NPC_FIELD_ZBUF_OFF,              npc_zbuf_off_get,                npc_zbuf_off_put) \
-    PUT(F, 251, RSCACHE_OP_NO_FIELD,                                                      npc_entity_ops_put) \
+    PUT(F, 251, RSCACHE_OP_NO_FIELD,                                                      npc_entity_ops_i32_put) \
     ROW(F, 251, RSCACHE_NPC_FIELD_SUB_OPS,               npc_sub_op_get,                  NULL) \
-    ROW(F, 252, RSCACHE_NPC_FIELD_COND_OPS,              npc_cond_op_get,                 NULL) \
-    ROW(F, 253, RSCACHE_NPC_FIELD_COND_SUB_OPS,          npc_cond_sub_op_get,             NULL) \
+    ROW(F, 252, RSCACHE_NPC_FIELD_COND_OPS,              npc_cond_op_i32_get,             NULL) \
+    ROW(F, 253, RSCACHE_NPC_FIELD_COND_SUB_OPS,          npc_cond_sub_op_i32_get,         NULL) \
     ROW(F, 249, RSCACHE_NPC_FIELD_PARAMS,                npc_params_get,                  npc_params_put) \
     ROW(F, 44 , RSCACHE_OP_NO_FIELD,                     npc_raw_u16_get,                 npc_raw_put) \
     ROW(F, 45 , RSCACHE_OP_NO_FIELD,                     npc_raw_u16_get,                 npc_raw_put) \
@@ -113,15 +113,15 @@
     ROW(F, 160, RSCACHE_OP_NO_FIELD,                     npc_raw_u8_u16s_get,             npc_raw_put)
 // clang-format on
 
-RSCACHE_OP_FORM_TABLES(npc_osrs_wide_v2, NPC_OSRS_WIDE_V2_ROWS)
+RSCACHE_OP_FORM_TABLES(npc_osrs_wide_v3, NPC_OSRS_WIDE_V3_ROWS)
 
-const struct RSCache_OpForm npc_osrs_wide_v2 = {
-    .name = "npc_osrs_wide_v2",
-    RSCACHE_OP_FORM_ROWS(npc_osrs_wide_v2),
+const struct RSCache_OpForm npc_osrs_wide_v3 = {
+    .name = "npc_osrs_wide_v3",
+    RSCACHE_OP_FORM_ROWS(npc_osrs_wide_v3),
     .record_size = sizeof(struct RSCache_Dat2ConfigNpc),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigNpc, present),
     .record_init = npc_dat2_init,
     .unknown = npc_unknown_stop_debug,
     .finish = npc_finish_consumed_footprint,
-    .encode_check = npc_osrs_wide_v2_encode_check,
+    .encode_check = npc_osrs_wide_v3_encode_check,
 };

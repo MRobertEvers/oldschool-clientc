@@ -190,8 +190,8 @@ codec_varbit(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, ui
 {
     struct RSCache_Dat2ConfigVarbit entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigVarbitDecodeInplace(&entry, data, size);
-    uint32_t written = RSCache_Dat2ConfigVarbitEncode(&entry, out, cap);
+    RSCache_Dat2ConfigVarbitDecodeProfile(&ctx->profile, &entry, data, size);
+    uint32_t written = RSCache_Dat2ConfigVarbitEncodeProfile(&ctx->profile, &entry, out, cap);
     RSCache_Dat2ConfigVarbitFreeInplace(&entry);
     return written;
 }

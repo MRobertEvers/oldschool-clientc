@@ -65,7 +65,7 @@ void packet_loc_anim_v21_out(RsprotExec *x, MsgLocAnim *m);
 void packet_loc_anim_v22_out(RsprotExec *x, MsgLocAnim *m);
 /* v23 -- revs osrs243. */
 void packet_loc_anim_v23_out(RsprotExec *x, MsgLocAnim *m);
-/* v24 -- revs osrs243_loc_npc_obj_seq. */
+/* v24 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void packet_loc_anim_v24_out(RsprotExec *x, MsgLocAnim *m);
 /* v25 -- revs osrsm241. */
 void packet_loc_anim_v25_out(RsprotExec *x, MsgLocAnim *m);
@@ -99,7 +99,7 @@ void packet_loc_anim_v27_out(RsprotExec *x, MsgLocAnim *m);
 #define packet_loc_anim_osrs241_out packet_loc_anim_v20_out
 #define packet_loc_anim_osrs242_out packet_loc_anim_v21_out
 #define packet_loc_anim_osrs243_out packet_loc_anim_v23_out
-#define packet_loc_anim_osrs243_loc_npc_obj_seq_out packet_loc_anim_v24_out
+#define packet_loc_anim_osrs243_loc_npc_obj_seq_varp_varbit_out packet_loc_anim_v24_out
 #define packet_loc_anim_rs225_out packet_loc_anim_v22_out
 #define packet_loc_anim_rs245_2_out packet_loc_anim_v22_out
 #define packet_loc_anim_rs254_out packet_loc_anim_v22_out

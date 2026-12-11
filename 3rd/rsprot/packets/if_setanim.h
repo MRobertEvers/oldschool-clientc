@@ -54,7 +54,7 @@ void packet_if_setanim_v16_out(RsprotExec *x, MsgIfSetAnim *m);
 void packet_if_setanim_v17_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v18 -- revs osrs243. */
 void packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m);
-/* v19 -- revs osrs243_loc_npc_obj_seq. */
+/* v19 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void packet_if_setanim_v19_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v20 -- revs osrsm241. */
 void packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m);
@@ -88,7 +88,7 @@ void packet_if_setanim_v22_out(RsprotExec *x, MsgIfSetAnim *m);
 #define packet_if_setanim_osrs241_out packet_if_setanim_v15_out
 #define packet_if_setanim_osrs242_out packet_if_setanim_v16_out
 #define packet_if_setanim_osrs243_out packet_if_setanim_v18_out
-#define packet_if_setanim_osrs243_loc_npc_obj_seq_out packet_if_setanim_v19_out
+#define packet_if_setanim_osrs243_loc_npc_obj_seq_varp_varbit_out packet_if_setanim_v19_out
 #define packet_if_setanim_rs225_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs245_2_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs254_out packet_if_setanim_v17_out

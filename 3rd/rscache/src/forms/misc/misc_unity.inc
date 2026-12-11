@@ -43,4 +43,5 @@
 #include "spotanim_osrs_wide_v1.c"
 #include "spotanim_rs2_v1.c"
 #include "param_record_forms.c"
+#include "varbit_forms.c"
 // clang-format on

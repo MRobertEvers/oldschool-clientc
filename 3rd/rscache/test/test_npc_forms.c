@@ -716,6 +716,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     if( rnd_range(0, 5) == 0 )
         ops->ops[rnd_range(0, 4)] = rnd_string(false);
     ops->sub_ops_count = rnd_range(0, 3);
+    /* A var id is -1 (none; the narrow layouts spell it 65535) or one a
+     * narrow layout can state. */
     ops->cond_ops_count = rnd_range(0, 3);
     ops->cond_sub_ops_count = rnd_range(0, 3);
     if( ops->sub_ops_count )
@@ -743,8 +745,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     for( int i = 0; i < ops->cond_ops_count; i++ )
     {
         ops->cond_ops[i].index = rnd_edge(0, 255);
-        ops->cond_ops[i].varp_id = rnd_edge(0, 0xFFFF);
-        ops->cond_ops[i].varbit_id = rnd_edge(0, 0xFFFF);
+        ops->cond_ops[i].varp_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
+        ops->cond_ops[i].varbit_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
         ops->cond_ops[i].min_value = (int)rnd();
         ops->cond_ops[i].max_value = (int)rnd();
         ops->cond_ops[i].text = rnd_string(false);
@@ -753,8 +755,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     {
         ops->cond_sub_ops[i].index = rnd_edge(0, 255);
         ops->cond_sub_ops[i].sub_id = rnd_edge(0, 0xFFFF);
-        ops->cond_sub_ops[i].varp_id = rnd_edge(0, 0xFFFF);
-        ops->cond_sub_ops[i].varbit_id = rnd_edge(0, 0xFFFF);
+        ops->cond_sub_ops[i].varp_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
+        ops->cond_sub_ops[i].varbit_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
         ops->cond_sub_ops[i].min_value = (int)rnd();
         ops->cond_sub_ops[i].max_value = (int)rnd();
         ops->cond_sub_ops[i].text = rnd_string(false);
@@ -1497,8 +1499,15 @@ npc_encode_compare(
         same = same && old_len == slot_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0;
 
     /* EXEMPTION (N3): the bound grew by one byte for each count that is a short
-     * smart in build 669 (four), and by four for that layout's morph header. */
-    if( Old_Dat2ConfigNpcEncodeBound(r) + 8u != RSCache_Dat2ConfigNpcEncodeBound(r) )
+     * smart in build 669 (four), and by four for that layout's morph header.
+     * It is a bound for the widest layout too (docs/PACK_REVCONFIG.md, wide
+     * ids): four bytes per morph id and four more of header (varbit and varp
+     * at four bytes), two more per conditional op (its varp and varbit at four
+     * bytes each), and one more per param key (four bytes, not three). */
+    if( Old_Dat2ConfigNpcEncodeBound(r) + 8u + (uint32_t)r->configs_count * 2u + 4u +
+            4u * (uint32_t)(r->entity_ops.cond_ops_count + r->entity_ops.cond_sub_ops_count) +
+            (uint32_t)r->params.count !=
+        RSCache_Dat2ConfigNpcEncodeBound(r) )
         same = false;
     if( slot_len > RSCache_Dat2ConfigNpcEncodeBound(r) )
         g_npc_over_bound++;

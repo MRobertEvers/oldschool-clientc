@@ -47,7 +47,7 @@ void packet_send_ping_v2_out(RsprotExec *x, MsgSendPing *m);
 #define packet_send_ping_osrs241_out packet_send_ping_v1_out
 #define packet_send_ping_osrs242_out packet_send_ping_v1_out
 #define packet_send_ping_osrs243_out packet_send_ping_v1_out
-#define packet_send_ping_osrs243_loc_npc_obj_seq_out packet_send_ping_v1_out
+#define packet_send_ping_osrs243_loc_npc_obj_seq_varp_varbit_out packet_send_ping_v1_out
 #define packet_send_ping_osrsm241_out packet_send_ping_v2_out
 #define packet_send_ping_osrsm242_out packet_send_ping_v2_out
 

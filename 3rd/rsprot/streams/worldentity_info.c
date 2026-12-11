@@ -66,7 +66,7 @@ worldentity_info_v7_osrs(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return worldentity_info_v7_osrs241;
     case RSPROT_OSRS_ID(242): return worldentity_info_v7_osrs242;
     case RSPROT_OSRS_ID(243): return worldentity_info_v7_osrs243;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return worldentity_info_v7_osrs243_loc_npc_obj_seq;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63): return worldentity_info_v7_osrs243_loc_npc_obj_seq_varp_varbit;
     default: return NULL;
     }
 }

@@ -175,7 +175,7 @@ packet_if_script_trigger_v15_in(RsprotExec *x, MsgIfScriptTrigger *m)
     RSPROT_REST(x, m->copy, m->copy_length);
 }
 
-/* v16 -- revs osrs243_loc_npc_obj_seq. */
+/* v16 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void
 packet_if_script_trigger_v16_in(RsprotExec *x, MsgIfScriptTrigger *m)
 {
@@ -204,7 +204,7 @@ const RsprotVersionRange rsprot_if_script_trigger_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_script_trigger_v11_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_script_trigger_v12_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_script_trigger_v13_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_if_script_trigger_v16_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_if_script_trigger_v16_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_script_trigger_v14_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_script_trigger_v15_in },
 };

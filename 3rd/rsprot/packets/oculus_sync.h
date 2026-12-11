@@ -46,7 +46,7 @@ void packet_oculus_sync_v2_out(RsprotExec *x, MsgOculusSync *m);
 #define packet_oculus_sync_osrs241_out packet_oculus_sync_v1_out
 #define packet_oculus_sync_osrs242_out packet_oculus_sync_v1_out
 #define packet_oculus_sync_osrs243_out packet_oculus_sync_v1_out
-#define packet_oculus_sync_osrs243_loc_npc_obj_seq_out packet_oculus_sync_v1_out
+#define packet_oculus_sync_osrs243_loc_npc_obj_seq_varp_varbit_out packet_oculus_sync_v1_out
 #define packet_oculus_sync_osrsm241_out packet_oculus_sync_v2_out
 #define packet_oculus_sync_osrsm242_out packet_oculus_sync_v2_out
 

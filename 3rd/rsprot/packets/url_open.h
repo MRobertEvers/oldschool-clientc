@@ -45,7 +45,7 @@ void packet_url_open_v2_out(RsprotExec *x, MsgUrlOpen *m);
 #define packet_url_open_osrs241_out packet_url_open_v1_out
 #define packet_url_open_osrs242_out packet_url_open_v1_out
 #define packet_url_open_osrs243_out packet_url_open_v1_out
-#define packet_url_open_osrs243_loc_npc_obj_seq_out packet_url_open_v1_out
+#define packet_url_open_osrs243_loc_npc_obj_seq_varp_varbit_out packet_url_open_v1_out
 #define packet_url_open_osrsm241_out packet_url_open_v2_out
 #define packet_url_open_osrsm242_out packet_url_open_v2_out
 

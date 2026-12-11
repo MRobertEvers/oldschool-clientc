@@ -309,7 +309,7 @@ RSCache_Dat2ConfigObjEncodeFlags(
     if( (flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_ENTITY_OPS) &&
         (OBJ_HAS(ENTITY_SUB_OPS) || OBJ_HAS(ENTITY_COND_OPS) || OBJ_HAS(ENTITY_COND_SUB_OPS)) )
     {
-        RSCache_EntityOpsEncode(&object->entity_ops, &buffer, 30, 200, 201, 202);
+        RSCache_EntityOpsEncode(&object->entity_ops, &buffer, 30, 200, 201, 202, RSCACHE_VAR_ID_U16);
     }
 
     if( OBJ_HAS(PARAMS) )
@@ -1457,13 +1457,13 @@ RSCache_Dat2ConfigObjDecodeOp(
         case 201:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_ENTITY_OPS) )
                 return false;
-            RSCache_EntityOpsDecodeCondOp(&object->entity_ops, buffer);
+            RSCache_EntityOpsDecodeCondOp(&object->entity_ops, buffer, RSCACHE_VAR_ID_U16);
             OBJ_SET(ENTITY_COND_OPS);
             break;
         case 202:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_ENTITY_OPS) )
                 return false;
-            RSCache_EntityOpsDecodeCondSubOp(&object->entity_ops, buffer);
+            RSCache_EntityOpsDecodeCondSubOp(&object->entity_ops, buffer, RSCACHE_VAR_ID_U16);
             OBJ_SET(ENTITY_COND_SUB_OPS);
             break;
         case 249:
@@ -1573,7 +1573,7 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
         }
     }
 
-    need += RSCache_EntityOpsBound(&object->entity_ops);
+    need += RSCache_EntityOpsBound(&object->entity_ops, RSCACHE_VAR_ID_U16);
     need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

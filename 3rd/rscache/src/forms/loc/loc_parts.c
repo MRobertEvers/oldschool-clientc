@@ -2131,17 +2131,13 @@ loc_read_multi(
     struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
     bool with_default,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 (wide) */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 (wide) */,
+    enum RSCache_VarIdWidth var_width)
 {
     int none = id_kind == 3 ? -1 : id_kind == 2 ? 0xffffff : 65535;
 
-    loc->transform_varbit = g2_12(buffer);
-    if( loc->transform_varbit == 65535 )
-        loc->transform_varbit = -1;
-
-    loc->transform_varp = g2_12(buffer);
-    if( loc->transform_varp == 65535 )
-        loc->transform_varp = -1;
+    loc->transform_varbit = RSCache_VarIdGet(buffer, var_width);
+    loc->transform_varp = RSCache_VarIdGet(buffer, var_width);
 
     int var3 = -1;
     if( with_default )
@@ -2191,7 +2187,7 @@ loc_multi_u16_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_read_multi(LOC_DEF(record), buffer, state->code == 92, 0);
+    loc_read_multi(LOC_DEF(record), buffer, state->code == 92, 0, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -2202,19 +2198,19 @@ loc_multi_big_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_read_multi(LOC_DEF(record), buffer, state->code == 92, 1);
+    loc_read_multi(LOC_DEF(record), buffer, state->code == 92, 1, RSCACHE_VAR_ID_U16);
     return true;
 }
 
-/* Wide loc ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 97 / 98
- * with four-byte loc ids, -1 none. */
+/* Wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 97 / 98 with
+ * four-byte varbit, varp and loc ids, -1 none. */
 static bool
 loc_multi32_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_read_multi(LOC_DEF(record), buffer, state->code == 98, 3);
+    loc_read_multi(LOC_DEF(record), buffer, state->code == 98, 3, RSCACHE_VAR_ID_I32);
     return true;
 }
 
@@ -2225,7 +2221,7 @@ loc_multi24_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_read_multi(LOC_DEF(record), buffer, state->code == 98, 2);
+    loc_read_multi(LOC_DEF(record), buffer, state->code == 98, 2, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -2233,7 +2229,8 @@ static void
 loc_write_multi(
     const struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */,
+    enum RSCache_VarIdWidth var_width)
 {
     bool multi_default = LOCP_HAS(loc, MULTI_DEFAULT);
     if( !LOCP_HAS(loc, MULTI) && !multi_default )
@@ -2250,8 +2247,8 @@ loc_write_multi(
         p1(buffer, multi_default ? 98 : 97);
     else
         p1(buffer, multi_default ? 92 : 77);
-    p2_12(buffer, loc->transform_varbit == -1 ? 65535 : loc->transform_varbit);
-    p2_12(buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
+    RSCache_VarIdPut(buffer, var_width, loc->transform_varbit);
+    RSCache_VarIdPut(buffer, var_width, loc->transform_varp);
     if( multi_default )
     {
         if( multi32 )
@@ -2276,7 +2273,8 @@ loc_write_multi(
 
 /*
  * What loc_write_multi can write so that it decodes back (L4): one of the two
- * statements; the varbit and varp each u16 with 65535 meaning none; the list
+ * statements; the varbit and varp at the layout's var width (narrow: u16, 65535
+ * none); the list
  * count a byte; the ids as the layout spells them (`none` is what decodes to
  * -1, so it is not a value an id may hold); and without a default, the
  * trailing slot -1, where the decoder parks "no default".
@@ -2284,7 +2282,8 @@ loc_write_multi(
 static bool
 loc_multi_fits(
     const struct RSCache_Dat2ConfigLoc* loc,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */,
+    enum RSCache_VarIdWidth var_width)
 {
     bool multi = LOCP_HAS(loc, MULTI);
     bool multi_default = LOCP_HAS(loc, MULTI_DEFAULT);
@@ -2297,9 +2296,9 @@ loc_multi_fits(
     assert(loc->transform_count >= 2);
     if( loc->transform_count - 2 > 0xFF )
         return false;
-    if( loc->transform_varbit < -1 || loc->transform_varbit > 65534 )
+    if( !RSCache_VarIdFits(var_width, loc->transform_varbit) )
         return false;
-    if( loc->transform_varp < -1 || loc->transform_varp > 65534 )
+    if( !RSCache_VarIdFits(var_width, loc->transform_varp) )
         return false;
     if( !multi_default && loc->transforms[loc->transform_count - 1] != -1 )
         return false;
@@ -2324,7 +2323,7 @@ loc_multi_u16_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_multi_fits(loc, 0);
+    return loc_multi_fits(loc, 0, RSCACHE_VAR_ID_U16);
 }
 
 static bool
@@ -2333,7 +2332,7 @@ loc_multi_big_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_multi_fits(loc, 1);
+    return loc_multi_fits(loc, 1, RSCACHE_VAR_ID_U16);
 }
 
 static bool
@@ -2342,7 +2341,7 @@ loc_multi24_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_multi_fits(loc, 2);
+    return loc_multi_fits(loc, 2, RSCACHE_VAR_ID_U16);
 }
 
 static bool
@@ -2351,7 +2350,7 @@ loc_multi32_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_multi_fits(loc, 3);
+    return loc_multi_fits(loc, 3, RSCACHE_VAR_ID_I32);
 }
 
 static void
@@ -2361,7 +2360,7 @@ loc_multi_u16_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_write_multi(LOC_CDEF(record), buffer, 0);
+    loc_write_multi(LOC_CDEF(record), buffer, 0, RSCACHE_VAR_ID_U16);
 }
 
 static void
@@ -2371,7 +2370,7 @@ loc_multi_big_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_write_multi(LOC_CDEF(record), buffer, 1);
+    loc_write_multi(LOC_CDEF(record), buffer, 1, RSCACHE_VAR_ID_U16);
 }
 
 static void
@@ -2381,7 +2380,7 @@ loc_multi24_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_write_multi(LOC_CDEF(record), buffer, 2);
+    loc_write_multi(LOC_CDEF(record), buffer, 2, RSCACHE_VAR_ID_U16);
 }
 
 static void
@@ -2391,7 +2390,7 @@ loc_multi32_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_write_multi(LOC_CDEF(record), buffer, 3);
+    loc_write_multi(LOC_CDEF(record), buffer, 3, RSCACHE_VAR_ID_I32);
 }
 
 /* ---- ambient sound ------------------------------------------------------- */
@@ -2684,7 +2683,7 @@ loc_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&LOC_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -2695,7 +2694,31 @@ loc_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&LOC_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
+    return true;
+}
+
+/* Wide varp and varbit ids (docs/PACK_REVCONFIG.md): 101 / 102 with four-byte
+ * var ids, -1 none. */
+static bool
+loc_cond_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
+    return true;
+}
+
+static bool
+loc_cond_sub_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondSubOp(&LOC_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
     return true;
 }
 
@@ -2703,17 +2726,35 @@ loc_cond_sub_op_get(
  * is stated exactly when it has entries, so writing the lists is writing their
  * presence. */
 static void
+loc_entity_ops_write(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
+{
+    assert(LOCP_HAS(loc, SUB_OPS) == (loc->entity_ops.sub_ops_count > 0));
+    assert(LOCP_HAS(loc, COND_OPS) == (loc->entity_ops.cond_ops_count > 0));
+    assert(LOCP_HAS(loc, COND_SUB_OPS) == (loc->entity_ops.cond_sub_ops_count > 0));
+    RSCache_EntityOpsEncode(&loc->entity_ops, buffer, 30, 100, 101, 102, var_width);
+}
+
+static void
 loc_entity_ops_put(
     const void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
-    assert(LOCP_HAS(loc, SUB_OPS) == (loc->entity_ops.sub_ops_count > 0));
-    assert(LOCP_HAS(loc, COND_OPS) == (loc->entity_ops.cond_ops_count > 0));
-    assert(LOCP_HAS(loc, COND_SUB_OPS) == (loc->entity_ops.cond_sub_ops_count > 0));
-    RSCache_EntityOpsEncode(&loc->entity_ops, buffer, 30, 100, 101, 102);
+    loc_entity_ops_write(LOC_CDEF(record), buffer, RSCACHE_VAR_ID_U16);
+}
+
+static void
+loc_entity_ops_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    loc_entity_ops_write(LOC_CDEF(record), buffer, RSCACHE_VAR_ID_I32);
 }
 
 static bool
@@ -2732,11 +2773,10 @@ loc_u16(int v)
  * entity ops' in a loc (they are `actions`), and a decode never puts one
  * there: one would be written at 30 + i and come back as an action. */
 static bool
-loc_entity_ops_fits(
+loc_entity_ops_fit(
     const struct RSCache_Dat2ConfigLoc* loc,
-    const struct RSCache_OpRow* row)
+    enum RSCache_VarIdWidth var_width)
 {
-    (void)row;
     const struct RSCache_EntityOps* ops = &loc->entity_ops;
     for( int i = 0; i < RSCACHE_ENTITY_OPS_SLOTS; i++ )
     {
@@ -2751,17 +2791,37 @@ loc_entity_ops_fits(
     for( int i = 0; i < ops->cond_ops_count; i++ )
     {
         const struct RSCache_EntityCondOp* op = &ops->cond_ops[i];
-        if( !loc_byte(op->index) || !loc_u16(op->varp_id) || !loc_u16(op->varbit_id) )
+        if( !loc_byte(op->index) || !RSCache_VarIdFits(var_width, op->varp_id) ||
+            !RSCache_VarIdFits(var_width, op->varbit_id) )
             return false;
     }
     for( int i = 0; i < ops->cond_sub_ops_count; i++ )
     {
         const struct RSCache_EntityCondSubOp* op = &ops->cond_sub_ops[i];
-        if( !loc_byte(op->index) || !loc_u16(op->sub_id) || !loc_u16(op->varp_id) ||
-            !loc_u16(op->varbit_id) )
+        if( !loc_byte(op->index) || !loc_u16(op->sub_id) ||
+            !RSCache_VarIdFits(var_width, op->varp_id) ||
+            !RSCache_VarIdFits(var_width, op->varbit_id) )
             return false;
     }
     return true;
+}
+
+static bool
+loc_entity_ops_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_entity_ops_fit(loc, RSCACHE_VAR_ID_U16);
+}
+
+static bool
+loc_entity_ops_i32_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_entity_ops_fit(loc, RSCACHE_VAR_ID_I32);
 }
 
 /* ---- lists --------------------------------------------------------------- */
@@ -3045,7 +3105,7 @@ loc_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (loc_osrs_param_v1, loc_osrs_wide_param_v2). */
+ * (loc_osrs_param_v1, loc_osrs_wide_param_v3). */
 static bool
 loc_params_u32_get(
     void* record,
@@ -3182,6 +3242,8 @@ static const struct
     { loc_multi32_put, loc_multi32_fits,
       { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
     { loc_entity_ops_put, loc_entity_ops_fits,
+      { RSCACHE_LOC_FIELD_SUB_OPS, RSCACHE_LOC_FIELD_COND_OPS, RSCACHE_LOC_FIELD_COND_SUB_OPS } },
+    { loc_entity_ops_i32_put, loc_entity_ops_i32_fits,
       { RSCACHE_LOC_FIELD_SUB_OPS, RSCACHE_LOC_FIELD_COND_OPS, RSCACHE_LOC_FIELD_COND_SUB_OPS } },
     { loc_raw_put, loc_always_fits, { -1, -1, -1 } },
     { loc_flag_put, loc_always_fits, { -1, -1, -1 } },

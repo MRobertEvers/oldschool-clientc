@@ -24,7 +24,7 @@ typedef struct MsgIfButtonX {
 void packet_if_buttonx_v1_in(RsprotExec *x, MsgIfButtonX *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_if_buttonx_v2_in(RsprotExec *x, MsgIfButtonX *m);
-/* v3 -- revs osrs243_loc_npc_obj_seq. */
+/* v3 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void packet_if_buttonx_v3_in(RsprotExec *x, MsgIfButtonX *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_buttonx_<R>_in. */
@@ -41,7 +41,7 @@ void packet_if_buttonx_v3_in(RsprotExec *x, MsgIfButtonX *m);
 #define packet_if_buttonx_osrs241_in packet_if_buttonx_v1_in
 #define packet_if_buttonx_osrs242_in packet_if_buttonx_v1_in
 #define packet_if_buttonx_osrs243_in packet_if_buttonx_v1_in
-#define packet_if_buttonx_osrs243_loc_npc_obj_seq_in packet_if_buttonx_v3_in
+#define packet_if_buttonx_osrs243_loc_npc_obj_seq_varp_varbit_in packet_if_buttonx_v3_in
 #define packet_if_buttonx_osrsm241_in packet_if_buttonx_v2_in
 #define packet_if_buttonx_osrsm242_in packet_if_buttonx_v2_in
 

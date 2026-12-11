@@ -156,14 +156,17 @@ RSCache_ProfileZero(void);
  * the default on every Jagex revision -- a revision's formats are Jagex's
  * byte for byte. The set is a pack revconfig's `[ids] wide`, recorded in the
  * caches' stamp. A set is a revision: osrs243's derived revision
- * osrs243_<set> (loc 1, npc 2, obj 4), a table naming the wide forms
+ * osrs243_<set> (loc 1, npc 2, obj 4, seq 8, varp 16, varbit 32), a table naming the wide forms
  * (src/revisions/tables/osrs243_wide.c), picked by name like any other
  * (RSCache_ProfileByName) or from its base (RSCache_RevDerived). The forms
  * themselves never see the set.
  *
- *   loc  loc_osrs_wide_v2: the multiloc's loc ids (97/98)
- *   npc  npc_osrs_wide_v2: the multinpc's npc ids (106/118)
- *   obj  obj_osrs_wide_v2: cert, bought and placeholder links, count variants
+ *   loc  loc_osrs_wide_v3: the multiloc's loc ids (97/98)
+ *   npc  npc_osrs_wide_v3: the multinpc's npc ids (106/118)
+ *   varp, varbit  *_osrs_wide_v3: the multiloc's and multinpc's varp and
+ *          varbit, the conditional ops' (loc 101/102, npc 252/253, obj
+ *          201/202); varbit_osrs_wide_v1: a varbit's basevar
+ *   obj  obj_osrs_wide_v3: cert, bought and placeholder links, count variants
  *   param  *_osrs_param_v1 / *_osrs_wide_param_v1: opcode 249's key, 4 bytes
  *          (rsbuffer.h, enum RSCache_ParamKey); the width is the form's
  *
@@ -174,16 +177,24 @@ RSCache_ProfileZero(void);
 #define RSCACHE_WIDE_NPC 2u
 #define RSCACHE_WIDE_OBJ 4u
 /** Seq (animation) ids: loc 24/106, npc 13-17/114-117, obj 161, spotanim 2
- *  (*_osrs_wide_v2, spotanim_osrs_wide_v1); on the wire LOC_ANIM, IF_SETANIM,
+ *  (*_osrs_wide_v3, spotanim_osrs_wide_v1); on the wire LOC_ANIM, IF_SETANIM,
  *  the info streams' sequence blocks and the appearance block's anims. */
 #define RSCACHE_WIDE_SEQ 8u
+/** Varp and varbit ids, each its own type: in the records above (the
+ *  multiloc and multinpc, the conditional ops, a varbit's basevar) and on
+ *  the wire VARP_SMALL, VARP_LARGE and VARP_LONG. They join together: the
+ *  record fields that carry one carry the other beside it. */
+#define RSCACHE_WIDE_VARP 16u
+#define RSCACHE_WIDE_VARBIT 32u
 /** 4-byte param keys (opcode 249) in every type that carries params
  *  (obj/npc/loc_osrs_param_v1, *_wide_param_v1). Not in `all`: what the
  *  server's bodies take for every record, and a client only by naming it.
  *  Tables exist for `param` and `loc npc obj param` (RSCache_RevDerived). */
 #define RSCACHE_WIDE_PARAM 128u
 /** Every id type with a wide form; what `all` means. */
-#define RSCACHE_WIDE_ALL (RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ | RSCACHE_WIDE_SEQ)
+#define RSCACHE_WIDE_ALL                                                                           \
+    (RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ | RSCACHE_WIDE_SEQ | RSCACHE_WIDE_VARP | \
+     RSCACHE_WIDE_VARBIT)
 
 /** The bit of a type name ("loc", "npc", "obj"), or 0 for a type with no
  *  wide form (yet). `length` bytes of `name`. */

@@ -1,4 +1,8 @@
 #include "dat2_config_var.h"
+#include "../forms/misc/varbit_forms.h"
+#include "../forms/parts/opstream.h"
+#include "../rscache_profile.h"
+#include "../rscache_rev.h"
 #include "../rscache_alloc.h"
 
 #include <assert.h>
@@ -346,4 +350,85 @@ RSCache_Dat2ConfigVarclientEncode(
 
     p1(&buffer, 0);
     return buffer.position;
+}
+
+/* ------------------------------------------------------ varbit profile --- */
+
+static const struct RSCache_OpForm*
+varbit_profile_form(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.varbit;
+
+    /* Every table states one (src/revisions/slots/slots_misc.h). */
+    assert(form);
+    return form;
+}
+
+void
+RSCache_Dat2ConfigVarbitDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    const void* data,
+    int data_size)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    if( data_size <= 0 )
+    {
+        form->record_init(entry);
+        entry->_consumed = 0;
+        return;
+    }
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_OpStreamDecode(form, entry, &buffer);
+}
+
+bool
+RSCache_Dat2ConfigVarbitDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigVarbit* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_OpState state;
+
+    assert(entry);
+    assert(buffer);
+    RSCache_OpStateInit(&state, form);
+    return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
+}
+
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    const struct RSCache_OpForm* form = varbit_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    assert(out);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, entry, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigVarbitEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigVarbit* entry)
+{
+    assert(entry);
+    /* opcode 1 + basevar at the form's width + two bytes, then opcode 10 +
+     * string, then the terminator. */
+    uint32_t bound =
+        1u + (uint32_t)RSCache_VarbitFormVarWidth(varbit_profile_form(cache)) + 2u + 1u;
+    if( entry->debugname )
+        bound += 1u + (uint32_t)strlen(entry->debugname) + 1u;
+    return bound;
 }
