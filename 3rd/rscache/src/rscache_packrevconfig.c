@@ -1,4 +1,5 @@
 #include "rscache_packrevconfig.h"
+#include "rscache_packline.h"
 #include "rscache_alloc.h"
 
 #include "archive.h"
@@ -595,7 +596,12 @@ pr_type_free(struct RSCache_PackRevType* type)
         return;
     RSCACHE_FREE(type->name);
     for( int i = 0; i < type->table_count; i++ )
+    {
         RSCACHE_FREE(type->tables[i].path);
+        for( int e = 0; e < type->tables[i].except_count; e++ )
+            RSCACHE_FREE(type->tables[i].excepts[e]);
+        RSCACHE_FREE(type->tables[i].excepts);
+    }
     RSCACHE_FREE(type->tables);
     for( int i = 0; i < type->record_count; i++ )
         RSCACHE_FREE(type->records[i].name);
@@ -620,6 +626,7 @@ pr_index_free(struct RSCache_PackRevIndex* index)
     {
         RSCACHE_FREE(index->groups[i].name);
         RSCACHE_FREE(index->groups[i].file);
+        RSCACHE_FREE(index->groups[i].hashname);
     }
     RSCACHE_FREE(index->groups);
     RSCACHE_FREE(index->by_name);
@@ -1061,6 +1068,13 @@ pr_revconfig_lines(
                 section = SECTION_PACK;
                 continue;
             }
+            /* Retired: a group's name hash is stated on its own line now. */
+            if( pr_key_is(line, line_length, "[name_hashes]") )
+                return pr_fail(ctx->err, path, line_no,
+                               "[name_hashes] is gone: a group's name hash is stated on its "
+                               "line in the index's .pack, `<id> = <name> hashname(\"...\")` "
+                               "or `<id> = <name> hashcode(N)` (regenerate with "
+                               "tools/pack_revconfig_init.py)");
             if( inner_length > 10 && memcmp(inner, "dat2_pack:", 10) == 0 )
             {
                 const char* name = inner + 10;
@@ -1272,11 +1286,46 @@ pr_load_revconfig(
 
 /* ---- pack files --------------------------------------------------------- */
 
+static void
+pr_excepts_free(
+    char** excepts,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+        RSCACHE_FREE(excepts[i]);
+    RSCACHE_FREE(excepts);
+}
+
+/* Two listings of one table name the same except() set, in any order. */
+static int
+pr_excepts_same(
+    char* const* a,
+    int a_count,
+    char* const* b,
+    int b_count)
+{
+    if( a_count != b_count )
+        return 0;
+    for( int i = 0; i < a_count; i++ )
+    {
+        int found = 0;
+
+        for( int j = 0; j < b_count && !found; j++ )
+            found = strcmp(a[i], b[j]) == 0;
+        if( !found )
+            return 0;
+    }
+    return 1;
+}
+
+/* Takes `path` and `excepts` (`except_count` names) whatever it returns. */
 static int
 pr_table_add(
     struct pr_ctx* ctx,
     struct RSCache_PackRevType* type,
     char* path,
+    char** excepts,
+    int except_count,
     int output,
     const char* pack,
     int line)
@@ -1302,6 +1351,17 @@ pr_table_add(
                              "to one type",
                              path, other->name, table->pack, table->pack_line);
                 RSCACHE_FREE(path);
+                pr_excepts_free(excepts, except_count);
+                return ok;
+            }
+            if( !pr_excepts_same(table->excepts, table->except_count, excepts, except_count) )
+            {
+                ok = pr_fail(ctx->err, pack, line,
+                             "%s takes different except() names here than in %s line %d: "
+                             "every listing of a table names the same ones",
+                             path, table->pack, table->pack_line);
+                RSCACHE_FREE(path);
+                pr_excepts_free(excepts, except_count);
                 return ok;
             }
             if( table->outputs & (1u << output) )
@@ -1311,10 +1371,12 @@ pr_table_add(
                              type->name, config->outputs[output].name, table->pack,
                              table->pack_line);
                 RSCACHE_FREE(path);
+                pr_excepts_free(excepts, except_count);
                 return ok;
             }
             table->outputs |= 1u << output;
             RSCACHE_FREE(path);
+            pr_excepts_free(excepts, except_count);
             return 1;
         }
     }
@@ -1323,6 +1385,8 @@ pr_table_add(
     type->tables[type->table_count].outputs = 1u << output;
     type->tables[type->table_count].pack = pack;
     type->tables[type->table_count].pack_line = line;
+    type->tables[type->table_count].excepts = excepts;
+    type->tables[type->table_count].except_count = except_count;
     type->table_count++;
     return 1;
 }
@@ -1341,7 +1405,8 @@ pr_pack_line(
     struct RSCache_PackRevConfig* config = ctx->config;
     struct RSCache_PackRevIndex* index = &config->indexes[index_slot];
     struct pr_map* groups = &ctx->group_maps[index_slot];
-    const char* at_sign = memchr(line, '@', line_length);
+    /* Outside quotes: a hashname("...") may hold an `@`. */
+    const char* at_sign = packline_find_unquoted(line, line_length, "@");
     size_t left_length = at_sign ? (size_t)(at_sign - line) : line_length;
     const char* key;
     const char* value;
@@ -1354,43 +1419,35 @@ pr_pack_line(
     struct RSCache_PackRevGroup* group;
     char* name_copy;
     char* file = NULL;
+    enum RSCache_PackLineHash hash = RSCACHE_PACKLINE_HASH_ABSENT;
+    char* hashname = NULL;
+    int32_t hashcode = 0;
     int slot;
 
     while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
         left_length--;
-    /* `file("<path>")`, last on a group line: where the group's files are under
-     * its kind's folder, when that is not its name. */
-    if( !at_sign && left_length > 2 && line[left_length - 1] == ')' &&
-        line[left_length - 2] == '"' )
+    /* The fields after the name, the grammar a tree's pack line has
+     * (rscache_packline.h): `hashname("...")` / `hashcode(N)`, then
+     * `file("<path>")` last. */
+    if( !at_sign )
     {
-        size_t open = left_length - 2;
-        size_t path_end = open;
+        struct RSCache_PackLineFields fields;
+        enum RSCache_PackLineError error = RSCache_PackLineParse(line, left_length, &fields);
 
-        while( open > 0 && line[open - 1] != '"' )
-            open--;
-        if( open >= 6 && memcmp(line + open - 6, "file(\"", 6) == 0 )
+        if( error != RSCACHE_PACKLINE_OK )
+            return pr_fail(ctx->err, pack, line_no, "%s: '%.*s'", RSCache_PackLineErrorText(error),
+                           (int)line_length, line);
+        if( fields.file )
+            file = pr_strndup(fields.file, fields.file_length);
+        hash = fields.hash;
+        hashcode = fields.hashcode;
+        if( fields.hash == RSCACHE_PACKLINE_HASH_NAME )
         {
-            size_t field = open - 6;
-            size_t path_length = path_end - open;
-            const char* path = line + open;
-
-            if( field == 0 || !isspace((unsigned char)line[field - 1]) || path_length == 0 ||
-                path[0] == '/' || memchr(path, '\\', path_length) )
-                return pr_fail(ctx->err, pack, line_no,
-                               "file(\"...\") wants a relative path after the name, got '%.*s'",
-                               (int)line_length, line);
-            for( size_t i = 0; i + 1 < path_length; i++ )
-            {
-                if( (i == 0 || path[i - 1] == '/') && path[i] == '.' && path[i + 1] == '.' &&
-                    (i + 2 == path_length || path[i + 2] == '/') )
-                    return pr_fail(ctx->err, pack, line_no, "file(\"%.*s\"): no `..` in a path",
-                                   (int)path_length, path);
-            }
-            file = pr_strndup(path, path_length);
-            left_length = field;
-            while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
-                left_length--;
+            hashname = RSCACHE_MALLOC(fields.hashname_length + 1);
+            assert(hashname);
+            RSCache_PackLineUnescape(fields.hashname, fields.hashname_length, hashname);
         }
+        left_length = fields.name_length;
     }
     name_length = left_length;
     if( pr_split(line, left_length, &key, &key_length, &value, &value_length) )
@@ -1398,6 +1455,7 @@ pr_pack_line(
         if( !pr_parse_u32(key, key_length, &id) )
         {
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return pr_fail(ctx->err, pack, line_no,
                            "want `<group> = <name>` or `<name>`, got '%.*s'", (int)line_length,
                            line);
@@ -1409,6 +1467,7 @@ pr_pack_line(
     if( !pr_name_ok(name, name_length) )
     {
         RSCACHE_FREE(file);
+        RSCACHE_FREE(hashname);
         return pr_fail(ctx->err, pack, line_no,
                        "'%.*s' is not a group name (no spaces, `=` or `@`)", (int)name_length,
                        name);
@@ -1429,10 +1488,25 @@ pr_pack_line(
                                  group->file ? group->file : "its name", group->pack,
                                  group->line);
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return failed;
         }
         RSCACHE_FREE(file);
         file = NULL;
+        if( !at_sign &&
+            (group->hash != hash ||
+             (hash == RSCACHE_PACKLINE_HASH_NAME && strcmp(group->hashname, hashname) != 0) ||
+             (hash == RSCACHE_PACKLINE_HASH_CODE && group->hashcode != hashcode)) )
+        {
+            int failed = pr_fail(ctx->err, pack, line_no,
+                                 "%s states another name hash here than in %s line %d (a "
+                                 "group's hashname/hashcode is one value)",
+                                 group->name, group->pack, group->line);
+            RSCACHE_FREE(hashname);
+            return failed;
+        }
+        RSCACHE_FREE(hashname);
+        hashname = NULL;
         if( (group->type != NULL) != (at_sign != NULL) )
             return pr_fail(ctx->err, pack, line_no, "%s has %s here but %s in %s line %d",
                            group->name, at_sign ? "tables" : "no tables",
@@ -1470,6 +1544,10 @@ pr_pack_line(
         group->name = name_copy;
         group->file = file;
         file = NULL;
+        group->hash = hash;
+        group->hashname = hashname;
+        group->hashcode = hashcode;
+        hashname = NULL;
         group->id = id;
         group->pinned = (uint8_t)pinned;
         group->id_class = -1;
@@ -1516,16 +1594,68 @@ pr_pack_line(
         size_t word_length;
         int tables = 0;
 
+        char* table = NULL;
+        char** excepts = NULL;
+        int except_count = 0;
+        int except_capacity = 0;
+
+        /* `<table> except("<name>")...`: the except() fields after a table
+         * take those names out of it, for a later table to state. */
         while( pr_next_word(&cursor, end, &word, &word_length) )
         {
-            char* rel = pr_strndup(word, word_length);
-            char* resolved = pr_resolve(pack_dir, rel);
+            if( word_length >= 8 && memcmp(word, "except(", 7) == 0 )
+            {
+                const char* name = word + 8;
+                size_t name_length = word_length - 10;
 
-            RSCACHE_FREE(rel);
-            if( !pr_table_add(ctx, group->type, resolved, output, pack, line_no) )
+                if( word_length < 11 || word[7] != '"' || word[word_length - 2] != '"' ||
+                    word[word_length - 1] != ')' || !pr_name_ok(name, name_length) ||
+                    memchr(name, '"', name_length) )
+                {
+                    pr_excepts_free(excepts, except_count);
+                    RSCACHE_FREE(table);
+                    return pr_fail(ctx->err, pack, line_no,
+                                   "want except(\"<name>\") after a table, got '%.*s'",
+                                   (int)word_length, word);
+                }
+                if( !table )
+                    return pr_fail(ctx->err, pack, line_no,
+                                   "except(\"%.*s\") follows no table: it goes after the "
+                                   "table it takes the name out of",
+                                   (int)name_length, name);
+                for( int e = 0; e < except_count; e++ )
+                {
+                    if( strlen(excepts[e]) == name_length &&
+                        memcmp(excepts[e], name, name_length) == 0 )
+                    {
+                        pr_excepts_free(excepts, except_count);
+                        RSCACHE_FREE(table);
+                        return pr_fail(ctx->err, pack, line_no,
+                                       "except(\"%.*s\") is named twice for one table",
+                                       (int)name_length, name);
+                    }
+                }
+                excepts = pr_grow(excepts, except_count, &except_capacity, sizeof(*excepts));
+                excepts[except_count++] = pr_strndup(name, name_length);
+                continue;
+            }
+            if( table && !pr_table_add(ctx, group->type, table, excepts, except_count, output,
+                                       pack, line_no) )
                 return 0;
+            excepts = NULL;
+            except_count = 0;
+            except_capacity = 0;
+            {
+                char* rel = pr_strndup(word, word_length);
+
+                table = pr_resolve(pack_dir, rel);
+                RSCACHE_FREE(rel);
+            }
             tables++;
         }
+        if( table && !pr_table_add(ctx, group->type, table, excepts, except_count, output, pack,
+                                   line_no) )
+            return 0;
         if( tables == 0 )
             return pr_fail(ctx->err, pack, line_no, "`@` names no table");
     }
@@ -1580,6 +1710,38 @@ pr_read_packs(struct pr_ctx* ctx)
 
 /* ---- name tables -------------------------------------------------------- */
 
+/* Whether a table's text has a line `<name>` or `<id>=<name>`. */
+static int
+pr_table_holds(
+    const struct pr_text* text,
+    const char* want)
+{
+    size_t at = 0;
+    int line_no = 0;
+    const char* line;
+    size_t line_length;
+    size_t want_length = strlen(want);
+
+    while( pr_next_line(text->text, text->length, &at, &line, &line_length, &line_no) )
+    {
+        const char* key;
+        const char* value;
+        size_t key_length;
+        size_t value_length;
+        const char* name = line;
+        size_t name_length = line_length;
+
+        if( pr_split(line, line_length, &key, &key_length, &value, &value_length) )
+        {
+            name = value;
+            name_length = value_length;
+        }
+        if( name_length == want_length && memcmp(name, want, want_length) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 static int
 pr_read_tables(
     struct pr_ctx* ctx,
@@ -1631,6 +1793,18 @@ pr_read_tables(
                 return pr_fail(ctx->err, table->path, line_no,
                                "'%.*s' is not a name (no spaces, `=` or `@`)", (int)name_length,
                                name);
+            {
+                int excepted = -1;
+
+                for( int e = 0; e < table->except_count && excepted < 0; e++ )
+                {
+                    if( strlen(table->excepts[e]) == name_length &&
+                        memcmp(table->excepts[e], name, name_length) == 0 )
+                        excepted = e;
+                }
+                if( excepted >= 0 )
+                    continue;
+            }
             name_copy = pr_strndup(name, name_length);
             other = pr_map_get(names, name_copy);
             if( other >= 0 )
@@ -1638,8 +1812,12 @@ pr_read_tables(
                 const struct RSCache_PackRevRecord* first = &type->records[other];
                 int ok = pr_fail(ctx->err, table->path, line_no,
                                  "'%s' is already in %s line %d: a type's tables are one "
-                                 "namespace",
-                                 name_copy, type->tables[first->table].path, first->line);
+                                 "namespace (to state it here instead, put except(\"%s\") "
+                                 "after %s on %s line %d)",
+                                 name_copy, type->tables[first->table].path, first->line,
+                                 name_copy, type->tables[first->table].path,
+                                 type->tables[first->table].pack,
+                                 type->tables[first->table].pack_line);
 
                 RSCACHE_FREE(name_copy);
                 return ok;
@@ -1656,6 +1834,13 @@ pr_read_tables(
             record->line = line_no;
             pr_map_put(names, record->name, type->record_count);
             type->record_count++;
+        }
+        for( int e = 0; e < table->except_count; e++ )
+        {
+            if( !pr_table_holds(text, table->excepts[e]) )
+                return pr_fail(ctx->err, table->pack, table->pack_line,
+                               "except(\"%s\"): %s holds no record of that name",
+                               table->excepts[e], table->path);
         }
     }
     return 1;

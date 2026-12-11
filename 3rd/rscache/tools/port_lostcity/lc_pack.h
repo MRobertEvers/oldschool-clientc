@@ -359,7 +359,6 @@ lc_pack_set_note(
     int id,
     const char* text);
 
-/** `hashname("…")` text, or NULL. */
 /** `id`'s `file("...")` path, or NULL when its files are at its name. */
 const char*
 lc_pack_file(
@@ -373,6 +372,7 @@ lc_pack_set_file(
     int id,
     const char* path);
 
+/** `hashname("…")` text, or NULL. */
 const char*
 lc_pack_hashname(
     const struct LC_Pack* pack,

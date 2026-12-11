@@ -95,8 +95,9 @@
  * (the stamp's name, or OSRS_LOGIN_PACK_NONE for a cache no pack built). Each
  * is shorter than OSRS_LOGIN_AGREEMENT_NAME_MAX. A block without our
  * subVersion carries neither and is byte for byte a stock client's. The server
- * compares both names with its own wire and stamp, always, and answers a
- * mismatch 6 ("game updated"); it refuses an unmarked block outright on a
+ * compares both names with its own wire and stamp, always (a world booted
+ * from no server cache has no stamp, and compares the revision alone), and
+ * answers a mismatch 6 ("game updated"); it refuses an unmarked block outright on a
  * world whose wire is a derived (wide-id) revision, which no stock client can
  * read (docs/PACK_REVCONFIG.md, "The agreement").
  *

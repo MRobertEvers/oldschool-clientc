@@ -440,9 +440,20 @@ test_login(void)
     g_peer_pack = strcmp(ToriRSServer_WorldPackName(), "pack_revconfig_other") == 0
                       ? "pack_revconfig_osrs243"
                       : "pack_revconfig_other";
-    check(!login(embed, &peer, "hal", NULL, 0),
-          "a client stating another pack revconfig does not log in, stamp or none");
-    check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
+    if( strcmp(ToriRSServer_WorldPackName(), OSRS_LOGIN_PACK_NONE) == 0 )
+    {
+        /* The live world's case until it boots from a server cache: the
+         * client states its revconfig's pack, the world has no stamp. */
+        check(login(embed, &peer, "hal", NULL, 0),
+              "a world booted from no server cache has no pack to compare: a client stating "
+              "one logs in");
+    }
+    else
+    {
+        check(!login(embed, &peer, "hal", NULL, 0),
+              "a client stating another pack revconfig does not log in to a stamped world");
+        check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
+    }
     logout(embed, &peer);
     g_peer_pack = NULL;
     g_peer_stock = 1;
@@ -502,7 +513,15 @@ test_agreement(void)
     pos = 0;
     check(ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
                                            sizeof(why)),
-          "agreement: and holds on a world of no pack (none is a name, compared)");
+          "agreement: and holds on a world of no pack");
+    BODY("osrs243\0pack_a\0");
+    check(ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
+                                           sizeof(why)),
+          "agreement: a client of a pack holds on a world of no pack (no stamp to compare)");
+    BODY("osrs243_7\0pack_a\0");
+    check(!ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
+                                            sizeof(why)),
+          "agreement: and another revision does not, on any world");
     BODY("osrs243\0pack_a");
     check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
                                             sizeof(why)),
