@@ -41,9 +41,8 @@
  *       absent), plus byte-exact re-encode with provenance;
  *   (b) pseudo-random models (fixed seed) encoded by the OLD encoder in all four
  *       formats, including OB3/V3 complex texture triangles with synthetic
- *       mapping tails and OB3 version bytes 1, 12, 13, 14, 15 and 16; and the
- *       ext_v1 / mat_v1 forms, which no pre-forms codec matches, checked for
- *       byte-exact round trip against their v2 siblings;
+ *       mapping tails and OB3 version bytes 1, 12, 13, 14, 15 and 16; and
+ *       osrs230's no-provenance encode checked to be ext_v2's (M7);
  *   (c) corruption: byte flips, truncations and stamp forgeries of a sample of
  *       (a) and (b).
  */
@@ -449,9 +448,11 @@ rec_prov(
         joined = malloc((size_t)(p->mapping_size + pre + zlen + post) + 1);
         assert(joined);
         int at = 0;
-        memcpy(joined + at, p->mapping, (size_t)p->mapping_size);
+        if( p->mapping_size > 0 )
+            memcpy(joined + at, p->mapping, (size_t)p->mapping_size);
         at += p->mapping_size;
-        memcpy(joined + at, p->tail, (size_t)pre);
+        if( pre > 0 )
+            memcpy(joined + at, p->tail, (size_t)pre);
         at += pre;
         if( zlen > 0 )
         {
@@ -459,7 +460,8 @@ rec_prov(
             for( int i = 1; i < zlen; i++ )
                 joined[at++] = (uint8_t)m->face_z_offsets[i - 1];
         }
-        memcpy(joined + at, p->tail + pre, (size_t)post);
+        if( post > 0 )
+            memcpy(joined + at, p->tail + pre, (size_t)post);
         at += post;
         tail = joined;
         tail_size = at - zlen;

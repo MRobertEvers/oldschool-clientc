@@ -1543,6 +1543,17 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
                     source_id, simplified, frames_dropped);
     }
 
+    /* The encoder refuses what the target layout has no section for (a
+     * version-13+ OB3 model's vertex units, animaya in OB2, ...) instead of
+     * dropping it silently; dropping it is this import's decision, so it is
+     * made here and said. A model already in `format` loses nothing. */
+    uint32_t cut = RSCache_ModelCutForForm(RSCache_ModelFormForFormat(format), model);
+    if( cut )
+        fprintf(stderr,
+                "cachepack import: model %d converted to format %d, dropping what it cannot "
+                "carry (RSCACHE_MODEL_CUT_* 0x%x)\n",
+                source_id, format, (unsigned)cut);
+
     uint32_t bound = RSCache_ModelEncodeBound(model, prov);
     uint8_t* out = malloc(bound);
     uint32_t n = out ? RSCache_ModelEncodeFormat(model, prov, format, out, bound) : 0;
