@@ -24,8 +24,7 @@ worldmap_decor_add(
         int capacity = list->capacity ? list->capacity * 2 : 2;
         struct RSCache_WorldMapDecor* grown =
             (struct RSCache_WorldMapDecor*)RSCACHE_REALLOC(list->items, (size_t)capacity * sizeof(*grown));
-        if( !grown )
-            return false;
+        assert(grown);
         list->items = grown;
         list->capacity = capacity;
     }

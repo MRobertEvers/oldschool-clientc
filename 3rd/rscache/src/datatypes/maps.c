@@ -246,6 +246,36 @@ RSCache_MapTerrainArchiveNewLoad(
     return archive;
 }
 
+/* The archive's terrain payload, decoded with `flags`. */
+static struct RSCache_MapTerrain*
+map_terrain_from_archive(
+    struct RSCache_Dat2DiskArchive* archive,
+    int map_x,
+    int map_z,
+    int flags)
+{
+    char* data;
+    int size;
+    struct RSCache_FileList* files = NULL;
+    assert(archive);
+    if( !RSCache_MapDat2Payload(NULL, archive, false, &data, &size, &files) )
+    {
+        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
+        return NULL;
+    }
+
+    struct RSCache_MapTerrain* map_terrain =
+        RSCache_MapTerrainNewFromDecodeFlags(data, size, map_x, map_z, flags);
+    RSCache_FileListFree(files);
+    if( !map_terrain )
+    {
+        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
+        return NULL;
+    }
+
+    return map_terrain;
+}
+
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
@@ -254,8 +284,9 @@ RSCache_MapTerrainNewFromArchive(
 {
     /* Legacy entry point: assumes the modern OSRS width. Callers that know their
      * cache should use the Profile variant — a pre-209 square decodes as void
-     * here. See RSCache_MapTerrainFlags. */
-    return RSCache_MapTerrainNewFromArchiveProfile(archive, map_x, map_z, NULL);
+     * here. M1: this used to hand a NULL profile to RSCache_MapTerrainFlags,
+     * which asserts; the width is now named directly. */
+    return map_terrain_from_archive(archive, map_x, map_z, RSCACHE_MAP_TERRAIN_DECODE_U16);
 }
 
 struct RSCache_MapTerrain*
@@ -276,29 +307,9 @@ RSCache_MapTerrainNewFromArchiveProfileFlags(
     const struct RSCache* cache,
     int extra_flags)
 {
-    char* data;
-    int size;
-    struct RSCache_FileList* files = NULL;
-    if( !RSCache_MapDat2Payload(NULL, archive, false, &data, &size, &files) )
-    {
-        printf("Failed to load map terrain %d, %d (grouped payload)\n", map_x, map_z);
-        return NULL;
-    }
-
-    struct RSCache_MapTerrain* map_terrain = RSCache_MapTerrainNewFromDecodeFlags(
-        data,
-        size,
-        map_x,
-        map_z,
-        RSCache_MapTerrainFlags(cache) | extra_flags);
-    RSCache_FileListFree(files);
-    if( !map_terrain )
-    {
-        printf("Failed to load map terrain %d, %d terrain_new_from_decode\n", map_x, map_z);
-        return NULL;
-    }
-
-    return map_terrain;
+    assert(cache);
+    return map_terrain_from_archive(
+        archive, map_x, map_z, RSCache_MapTerrainFlags(cache) | extra_flags);
 }
 
 /*
@@ -368,8 +379,7 @@ RSCache_MapTerrainNewFromDecodeFlags(
     int flags)
 {
     struct RSCache_MapTerrain* map_terrain = RSCACHE_MALLOC(sizeof(struct RSCache_MapTerrain));
-    if( !map_terrain )
-        return NULL;
+    assert(map_terrain);
     memset(map_terrain, 0, sizeof(struct RSCache_MapTerrain));
 
     map_terrain->map_x = map_x;
@@ -378,6 +388,16 @@ RSCache_MapTerrainNewFromDecodeFlags(
     struct RSCache_Buffer buffer = { .data = (uint8_t*)(data), .position = 0, .size = (uint32_t)(data_size) };
 
     map_terrain_form_for_flags(flags)->decode(map_terrain, &buffer);
+
+    /* A stream that runs out before its last tile is truncated: the reads past
+     * the end came back as the zeros that end each tile, so every later tile
+     * would read as empty. (The 3-byte square m98_199 of OldSchool 233+ is the
+     * one such file in the real caches.) */
+    if( buffer.short_read )
+    {
+        RSCACHE_FREE(map_terrain);
+        return NULL;
+    }
 
     /*
      * Whatever the tile loop did not reach. The client stops here too, so this is
@@ -388,11 +408,9 @@ RSCache_MapTerrainNewFromDecodeFlags(
     {
         map_terrain->trailing_size = (int)(buffer.size - buffer.position);
         map_terrain->trailing = RSCACHE_MALLOC((size_t)map_terrain->trailing_size);
-        if( map_terrain->trailing )
-            memcpy(map_terrain->trailing, buffer.data + buffer.position,
-                   (size_t)map_terrain->trailing_size);
-        else
-            map_terrain->trailing_size = 0;
+        assert(map_terrain->trailing);
+        memcpy(map_terrain->trailing, buffer.data + buffer.position,
+               (size_t)map_terrain->trailing_size);
     }
 
     /* RSCache_MapTerrainFixup sets is_fixedup itself. */
@@ -419,6 +437,26 @@ RSCache_MapTerrainEncodeBoundFor(
     return bound;
 }
 
+/* Codes that would decode as another kind of code: an overlay code outside
+ * 2..49, settings outside 1..32 (code 50..81), a negative underlay. */
+static bool
+map_terrain_fits(const struct RSCache_MapTerrain* map_terrain)
+{
+    for( int i = 0; i < RSCACHE_CHUNK_TILE_COUNT; i++ )
+    {
+        const struct RSCache_MapFloor* tile = &map_terrain->tiles_xyz[i];
+        if( tile->attr_opcode != 0 && (tile->attr_opcode < 2 || tile->attr_opcode > 49) )
+            return false;
+        if( tile->settings < 0 || tile->settings > 32 )
+            return false;
+        if( tile->underlay_id < 0 || tile->overlay_id < 0 )
+            return false;
+        if( map_terrain->trailing_size < 0 )
+            return false;
+    }
+    return true;
+}
+
 uint32_t
 RSCache_MapTerrainEncode(
     const struct RSCache_MapTerrain* map_terrain,
@@ -430,8 +468,17 @@ RSCache_MapTerrainEncode(
     assert(out);
     if( out_capacity < RSCache_MapTerrainEncodeBoundFor(map_terrain, flags) )
         return 0;
+    if( !map_terrain_fits(map_terrain) )
+        return 0;
 
     struct RSCache_Buffer buffer;
+    /* D3: a value its tile-code width cannot carry (an overlay id, an
+     * underlay past the layout's largest code) refuses the square. */
+    RSCache_BufferInitProbe(&buffer);
+    map_terrain_form_for_flags(flags)->encode(map_terrain, &buffer);
+    if( RSCache_BufferUnfit(&buffer) )
+        return 0;
+
     RSCache_BufferInit(&buffer, out, out_capacity);
 
     map_terrain_form_for_flags(flags)->encode(map_terrain, &buffer);
@@ -469,8 +516,7 @@ RSCache_MapLocsNewDecode(
     int data_size)
 {
     struct RSCache_MapLocs* map_locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLocs));
-    if( !map_locs )
-        return NULL;
+    assert(map_locs);
     memset(map_locs, 0, sizeof(struct RSCache_MapLocs));
 
     int count = 0;
@@ -498,11 +544,20 @@ RSCache_MapLocsNewDecode(
         (void)id;
     }
 
-    map_locs->locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLoc) * count);
-    if( !map_locs->locs )
+    /* A stream that runs out before its terminators is truncated, not a
+     * square with fewer locs: the reads past the end came back as the zeros
+     * that end the loops. */
+    if( buffer.short_read )
     {
         RSCACHE_FREE(map_locs);
         return NULL;
+    }
+
+    map_locs->locs = NULL;
+    if( count > 0 )
+    {
+        map_locs->locs = RSCACHE_MALLOC(sizeof(struct RSCache_MapLoc) * (size_t)count);
+        assert(map_locs->locs);
     }
     map_locs->locs_count = count;
 
@@ -580,9 +635,20 @@ uint32_t
 RSCache_MapLocsEncodeBound(const struct RSCache_MapLocs* map_locs)
 {
     assert(map_locs);
-    /* Worst case per loc: a fresh id run (5 bytes of smart id delta plus the
-     * run's terminator), a 2-byte position smart and the attribute byte. */
-    return ((uint32_t)map_locs->locs_count * 9u) + 8u;
+    /* Worst case per loc: a fresh id run (its id delta, at most loc_id + 1, as
+     * an extended smart: two bytes per 32767 escape plus a two-byte rest; and
+     * the run's terminator), a 2-byte position smart and the attribute byte.
+     * The old fixed 9 bytes a loc undercounted ids past 98301. Saturates at
+     * UINT32_MAX; a negative id (which the encoder refuses) counts as 0. */
+    uint64_t bound = 8u;
+    for( int i = 0; i < map_locs->locs_count; i++ )
+    {
+        int64_t delta = (int64_t)map_locs->locs[i].loc_id + 1;
+        if( delta < 0 )
+            delta = 0;
+        bound += 2u * (uint64_t)(delta / 32767) + 2u + 1u + 2u + 1u;
+    }
+    return bound > UINT32_MAX ? UINT32_MAX : (uint32_t)bound;
 }
 
 uint32_t
@@ -609,8 +675,7 @@ RSCache_MapLocsEncode(
     }
 
     struct map_loc_order* order = RSCACHE_MALLOC((size_t)count * sizeof(*order));
-    if( !order )
-        return 0;
+    assert(order);
     for( int i = 0; i < count; i++ )
     {
         const struct RSCache_MapLoc* loc = &map_locs->locs[i];

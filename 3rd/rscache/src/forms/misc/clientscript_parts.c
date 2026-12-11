@@ -142,8 +142,7 @@ clientscript_get(
         return NULL;
 
     struct RSCache_ClientScript* out = RSCACHE_CALLOC(1, sizeof(*out));
-    if( !out )
-        return NULL;
+    assert(out);
 
     struct RSCache_CS2_Script* script = &out->script;
     RSCache_CS2_ScriptInit(script);
@@ -191,12 +190,10 @@ clientscript_get(
     script->int_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(int));
     script->long_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(int64_t));
     script->string_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(char*));
-    if( !script->opcodes || !script->int_operands || !script->long_operands ||
-        !script->string_operands )
-    {
-        RSCache_ClientScriptFree(out);
-        return NULL;
-    }
+    assert(script->opcodes);
+    assert(script->int_operands);
+    assert(script->long_operands);
+    assert(script->string_operands);
 
     if( !clientscript_body_get(data, data_size, trailer_pos, op_count, script) )
     {

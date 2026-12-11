@@ -136,11 +136,10 @@ map_terrain_tiles_put(
                     code_put(buffer, tile->settings + 49);
                 if( tile->underlay_id != 0 )
                 {
-                    /* Past the layout's largest code the value wraps onto a
-                     * settings or overlay code. The caller checks what it was
-                     * given (cachepack's jm2 reader does). */
-                    assert(tile->underlay_id <= underlay_max);
-                    assert(tile->underlay_id <= RSCACHE_MAP_UNDERLAY_MAX_U16);
+                    /* Past the layout's largest code the code does not fit
+                     * its width: the writer marks the probe RSCache_MapTerrainEncode
+                     * runs first unfit, and the square is refused (D3). */
+                    (void)underlay_max;
                     code_put(buffer, tile->underlay_id + 81);
                 }
 

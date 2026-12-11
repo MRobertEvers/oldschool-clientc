@@ -273,8 +273,7 @@ RSCache_Dat2ComponentSetOp(
     if( !self->ops || need > self->opsLen )
     {
         char** nops = RSCACHE_CALLOC((size_t)need, sizeof(char*));
-        if( !nops )
-            return;
+        assert(nops);
         if( self->ops )
         {
             for( int32_t j = 0; j < self->opsLen; j++ )

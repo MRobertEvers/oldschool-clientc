@@ -286,8 +286,8 @@ RSCache_MapTerrainNewFromArchive(
 
 /** As above, but takes the tile widths from the cache profile instead of assuming
  *  the modern OSRS ones. Prefer this: a pre-209 dat2 square decodes as void under
- *  the wide layout (see RSCache_MapTerrainFlags). `cache` may be NULL, which keeps
- *  the legacy assumption. */
+ *  the wide layout (see RSCache_MapTerrainFlags). `cache` is required; the
+ *  profile-less RSCache_MapTerrainNewFromArchive is the legacy assumption. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromArchiveProfile(
     struct RSCache_Dat2DiskArchive* archive,
@@ -312,6 +312,7 @@ RSCache_MapTerrainNewFromArchiveProfileFlags(
     const struct RSCache* cache,
     int extra_flags);
 
+/** NULL for a stream that runs out before its last tile. */
 struct RSCache_MapTerrain*
 RSCache_MapTerrainNewFromDecodeFlags(
     char* data,
@@ -340,7 +341,9 @@ RSCache_MapTerrainNewFromDecodeFlags(
  * this writes overlay, settings, underlay, then the terminator, and the decoder
  * accepts them in any order.
  *
- * Returns bytes written, or 0 on failure.
+ * Returns bytes written, or 0 when `out_capacity` is below the bound or a tile
+ * holds a value the layout cannot carry (an overlay code outside 2..49,
+ * settings outside 0..32, an id past the tile-code width).
  */
 uint32_t
 RSCache_MapTerrainEncode(
@@ -387,6 +390,8 @@ RSCache_MapTerrainFree(struct RSCache_MapTerrain* map_terrain);
 bool
 RSCache_MapLocsEncrypted(const struct RSCache* cache);
 
+/** NULL for a stream that runs out before its terminators. Empty input is a
+ *  square with no locs. */
 struct RSCache_MapLocs*
 RSCache_MapLocsNewDecode(
     char* data,

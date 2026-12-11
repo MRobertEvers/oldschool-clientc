@@ -120,6 +120,36 @@ static const int k_flag_words[] = {
 #define FLAG_WORDS ((int)(sizeof(k_flag_words) / sizeof(k_flag_words[0])))
 
 static int g_decode_mismatch;
+static int g_terrain_short;
+
+/* Does the tile stream run out before its last tile under `flags`? */
+static bool
+terrain_runs_out(
+    const uint8_t* data,
+    int size,
+    int flags)
+{
+    struct RSCache_Buffer b;
+    RSCache_BufferInit(&b, (uint8_t*)data, (uint32_t)size);
+    bool u8 = (flags & RSCACHE_MAP_TERRAIN_DECODE_U8) != 0;
+    for( int t = 0; t < RSCACHE_CHUNK_TILE_COUNT && !b.short_read; t++ )
+    {
+        while( !b.short_read )
+        {
+            int code = u8 ? g1(&b) : g2_12(&b);
+            if( code == 0 )
+                break;
+            if( code == 1 )
+            {
+                (void)g1(&b);
+                break;
+            }
+            if( code <= 49 )
+                (void)(u8 ? g1(&b) : g2_12(&b));
+        }
+    }
+    return b.short_read;
+}
 
 /* Decode `data` under every flag word, old and new; count disagreements. */
 static void
@@ -134,7 +164,15 @@ decode_both_all(
             Old_MapTerrainNewFromDecodeFlags((char*)data, size, 50, 50, k_flag_words[f]);
         struct RSCache_MapTerrain* n =
             RSCache_MapTerrainNewFromDecodeFlags((char*)data, size, 50, 50, k_flag_words[f]);
-        if( !terrain_same(o, n) )
+        /* EXEMPTION (D1, maps): the old decoder read a stream that runs out
+         * as zeros, i.e. empty tiles; the new one rejects it. */
+        if( terrain_runs_out(data, size, k_flag_words[f]) )
+        {
+            if( n )
+                g_decode_mismatch++;
+            g_terrain_short++;
+        }
+        else if( !terrain_same(o, n) )
             g_decode_mismatch++;
         Old_MapTerrainFree(o);
         RSCache_MapTerrainFree(n);
@@ -297,7 +335,7 @@ test_terrain(void)
         free(bytes);
     }
     free(t);
-    printf("   %d encodes compared\n", encodes);
+    printf("   %d encodes compared, %d short streams rejected\n", encodes, g_terrain_short);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_decode_mismatch, 0);
 }
@@ -328,6 +366,12 @@ test_cache254(const char* dir)
         int flags = RSCACHE_MAP_TERRAIN_DECODE_U8 | RSCACHE_MAP_TERRAIN_DECODE_NO_FIXUP;
         struct RSCache_MapTerrain* t = RSCache_MapTerrainNewFromDecodeFlags(
             archive->data, archive->data_size, 50, 50, flags);
+        if( !t )
+        {
+            /* A loc file, read as terrain, runs out (D1 above). */
+            RSCache_Dat1DiskArchiveFree(archive);
+            continue;
+        }
         uint32_t bound = RSCache_MapTerrainEncodeBoundFor(t, flags);
         uint8_t* a = malloc(bound);
         uint8_t* b = malloc(bound);

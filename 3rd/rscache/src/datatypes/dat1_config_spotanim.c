@@ -121,8 +121,7 @@ RSCache_Dat1ConfigSpotanimListNewDecode(
     assert(data);
 
     list = RSCACHE_MALLOC(sizeof(*list));
-    if( !list )
-        return NULL;
+    assert(list);
     memset(list, 0, sizeof(*list));
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
@@ -131,11 +130,7 @@ RSCache_Dat1ConfigSpotanimListNewDecode(
         return list;
 
     list->spotanims = RSCACHE_CALLOC((size_t)count, sizeof(*list->spotanims));
-    if( !list->spotanims )
-    {
-        RSCACHE_FREE(list);
-        return NULL;
-    }
+    assert(list->spotanims);
     list->spotanims_count = count;
 
     for( int i = 0; i < count; i++ )

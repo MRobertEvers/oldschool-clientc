@@ -87,11 +87,7 @@ component_read_arguments(
     }
     struct RSCache_Dat2ComponentScriptVar* args =
         RSCACHE_CALLOC((size_t)len, sizeof(struct RSCache_Dat2ComponentScriptVar));
-    if( !args )
-    {
-        *outLen = 0;
-        return NULL;
-    }
+    assert(args);
     for( int32_t i = 0; i < len; i++ )
     {
         int t = g1(buf);
@@ -124,11 +120,7 @@ component_read_triggers(
         return NULL;
     }
     int32_t* t = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)len);
-    if( !t )
-    {
-        *outLen = 0;
-        return NULL;
-    }
+    assert(t);
     for( int32_t i = 0; i < len; i++ )
         t[i] = (int32_t)g4_1234(buf);
     *outLen = len;
