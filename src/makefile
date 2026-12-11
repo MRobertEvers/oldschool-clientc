@@ -9290,7 +9290,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
 	world/map/collision_map.c features/features.c \
-	torirsserver/torirs_server_pack_stubs.c \
+	torirsserver/torirs_server_pack_stubs.c torirsserver/torirs_server_revconfig.c \
 	content/content_register.c content/content_fields.c $(INI_SRC)
 torirsserver-pack: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
