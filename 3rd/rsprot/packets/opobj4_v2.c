@@ -83,7 +83,7 @@ packet_opobj4_v2_v7_in(RsprotExec *x, MsgOpObj4V2 *m)
     RSPROT_U1_ADD128(x, m->control_key);
     RSPROT_U2_21_ADD128(x, m->x);
     RSPROT_U1_ADD128(x, m->subop);
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, U2_21, m->id);
     RSPROT_U2_12_ADD128(x, m->z);
 }
 

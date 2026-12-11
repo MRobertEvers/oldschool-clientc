@@ -268,7 +268,7 @@ packet_opnpct_v24_in(RsprotExec *x, MsgOpNpcT *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U1_SUB128(x, m->control_key);
     RSPROT_COM_1234(x, m->selected_combined_id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID(x, U2_12, m->selected_obj);
 }
 
 /* v25 -- revs osrsm241. */

@@ -21,7 +21,7 @@ packet_opnpc6_v1_in(RsprotExec *x, MsgOpNpc6 *m)
 void
 packet_opnpc6_v2_in(RsprotExec *x, MsgOpNpc6 *m)
 {
-    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_ID(x, U2_21_ADD128, m->id);
 }
 
 /* v3 -- revs osrs225, osrs228, osrs236-237. */

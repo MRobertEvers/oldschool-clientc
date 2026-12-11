@@ -42,7 +42,7 @@ packet_oploc6_v4_in(RsprotExec *x, MsgOpLoc6 *m)
 void
 packet_oploc6_v5_in(RsprotExec *x, MsgOpLoc6 *m)
 {
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, U2_21, m->id);
 }
 
 /* v6 -- revs osrsm241. */

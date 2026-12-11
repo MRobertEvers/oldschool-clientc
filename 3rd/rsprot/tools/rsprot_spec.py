@@ -319,15 +319,21 @@ def layout_for(p, rev):
     return None
 
 
+def prim_of(enc):
+    """A layout item's primitive: `ID_U2_12` (a content id, RSPROT_ID) is U2_12."""
+    return enc[3:] if enc.startswith("ID_") else enc
+
+
 def layout_width(p, i, where):
     """A straight-line layout's byte count; a layout with code or a variable
     field has none, and a derived size cannot be worked out from it."""
     total = 0
     for item in p["layouts"][i]["body"]:
-        if isinstance(item, str) or item[0].split("_")[0] not in PRIM_BYTES:
+        prim = None if isinstance(item, str) else prim_of(item[0])
+        if prim is None or prim.split("_")[0] not in PRIM_BYTES:
             raise ValueError("%s: %s's layout v%d is not straight-line; its derived size needs "
                              "stating" % (where, p["file"], i + 1))
-        total += PRIM_BYTES[item[0].split("_")[0]]
+        total += PRIM_BYTES[prim.split("_")[0]]
     return total
 
 

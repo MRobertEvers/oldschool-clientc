@@ -36,8 +36,9 @@ packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m)
         MsgUpdateInvPartialSlot *slot = &m->slots[i];
 
         RSPROT_SMART(x, slot->slot);
-        /* id + 1, so 0 is "this slot is now empty". */
-        RSPROT_XFORM(x, U2_12, slot->id, 1);
+        /* id + 1, so 0 is "this slot is now empty"; an obj id that does not
+         * fit aborts (a wide obj is osrs243.<set>'s, v2 below). */
+        RSPROT_XFORM_ID(x, U2_12, slot->id, 1);
         /* Legal: `id` was transferred on the line above. An empty slot really
          * is shorter here -- no count follows -- so unlike UPDATE_INV_FULL this
          * branch is a layout and not a redundancy. */

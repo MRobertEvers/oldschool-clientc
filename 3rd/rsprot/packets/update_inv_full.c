@@ -420,7 +420,7 @@ packet_update_inv_full_v23_out(RsprotExec *x, MsgUpdateInvFull *m)
         if (RSPROT_BRANCH(x, slot->count_lo) == 255)
             RSPROT_U4_1234(x, slot->count);
         /* The wire carries id + 1: 0 is an empty slot, id -1 here. */
-        RSPROT_XFORM(x, U2_21_ADD128, slot->id, 1);
+        RSPROT_XFORM_ID(x, U2_21_ADD128, slot->id, 1);
     }
 }
 

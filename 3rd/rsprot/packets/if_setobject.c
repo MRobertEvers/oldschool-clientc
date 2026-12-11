@@ -223,7 +223,7 @@ packet_if_setobject_v24_out(RsprotExec *x, MsgIfSetObject *m)
 {
     RSPROT_U4_2143(x, m->count);
     RSPROT_COM_4321(x, m->combined_id);
-    RSPROT_U2_12_ADD128(x, m->obj);
+    RSPROT_ID(x, U2_12_ADD128, m->obj);
 }
 
 /* v25 -- revs osrsm241. */

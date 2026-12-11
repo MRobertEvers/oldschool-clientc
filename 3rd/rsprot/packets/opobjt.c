@@ -311,12 +311,12 @@ void
 packet_opobjt_v24_in(RsprotExec *x, MsgOpObjT *m)
 {
     RSPROT_U2_12_ADD128(x, m->z);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->x);
     RSPROT_U1_SUB128(x, m->control_key);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_ID(x, U2_21_ADD128, m->id);
 }
 
 /* v25 -- revs osrsm241. */

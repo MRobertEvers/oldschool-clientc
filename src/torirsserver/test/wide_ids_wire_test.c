@@ -56,6 +56,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #define WIDE_LOC 1
 #define WIDE_NPC 2
@@ -571,28 +574,56 @@ struct Case
     int (*read)(int mask, const struct Bytes* in, int* id);
     /* Id fields the packet carries: what wide adds, two bytes each. */
     int id_fields;
+    /* A narrow layout aborts on an id that does not fit (RSPROT_ID). 0 for the
+     * one stream constant, whose narrow writer is a bare primitive. */
+    int refuses;
 };
 
 static const struct Case k_cases[] = {
-    { "LOC_ADD_CHANGE", WIDE_LOC, w_loc_add, r_loc_add, 1 },
-    { "OBJ_ADD", WIDE_OBJ, w_obj_add, r_obj_add, 1 },
-    { "OBJ_DEL", WIDE_OBJ, w_obj_del, r_obj_del, 1 },
-    { "OBJ_COUNT", WIDE_OBJ, w_obj_count, r_obj_count, 1 },
-    { "OBJ_ENABLED_OPS", WIDE_OBJ, w_obj_reveal, r_obj_enabled_ops, 1 },
+    { "LOC_ADD_CHANGE", WIDE_LOC, w_loc_add, r_loc_add, 1, 1 },
+    { "OBJ_ADD", WIDE_OBJ, w_obj_add, r_obj_add, 1, 1 },
+    { "OBJ_DEL", WIDE_OBJ, w_obj_del, r_obj_del, 1, 1 },
+    { "OBJ_COUNT", WIDE_OBJ, w_obj_count, r_obj_count, 1, 1 },
+    { "OBJ_ENABLED_OPS", WIDE_OBJ, w_obj_reveal, r_obj_enabled_ops, 1, 1 },
     /* Three slots, each an id field (the empty one too: id + 1 = 0). */
-    { "UPDATE_INV_FULL", WIDE_OBJ, w_inv_full, r_inv_full, 3 },
-    { "UPDATE_INV_PARTIAL", WIDE_OBJ, w_inv_partial, r_inv_partial, 2 },
-    { "IF_SETOBJECT", WIDE_OBJ, w_if_setobject, r_if_setobject, 1 },
-    { "IF_SETNPCHEAD", WIDE_NPC, w_if_setnpchead, r_if_setnpchead, 1 },
-    { "NPC_INFO TRANSFORMATION", WIDE_NPC, w_transformation, r_transformation, 1 },
-    { "OPOBJ1 (in)", WIDE_OBJ, w_opobj1, r_opobj1, 1 },
-    { "OPLOC6 (in)", WIDE_LOC, w_oploc6, r_oploc6, 1 },
-    { "OPNPC6 (in)", WIDE_NPC, w_opnpc6, r_opnpc6, 1 },
-    { "IF_BUTTONX (in)", WIDE_OBJ, w_if_buttonx, r_if_buttonx, 1 },
-    { "RESUME_P_OBJDIALOG (in)", WIDE_OBJ, w_resume_objdialog, r_resume_objdialog, 1 },
+    { "UPDATE_INV_FULL", WIDE_OBJ, w_inv_full, r_inv_full, 3, 1 },
+    { "UPDATE_INV_PARTIAL", WIDE_OBJ, w_inv_partial, r_inv_partial, 2, 1 },
+    { "IF_SETOBJECT", WIDE_OBJ, w_if_setobject, r_if_setobject, 1, 1 },
+    { "IF_SETNPCHEAD", WIDE_NPC, w_if_setnpchead, r_if_setnpchead, 1, 1 },
+    { "NPC_INFO TRANSFORMATION", WIDE_NPC, w_transformation, r_transformation, 1, 0 },
+    { "OPOBJ1 (in)", WIDE_OBJ, w_opobj1, r_opobj1, 1, 1 },
+    { "OPLOC6 (in)", WIDE_LOC, w_oploc6, r_oploc6, 1, 1 },
+    { "OPNPC6 (in)", WIDE_NPC, w_opnpc6, r_opnpc6, 1, 1 },
+    { "IF_BUTTONX (in)", WIDE_OBJ, w_if_buttonx, r_if_buttonx, 1, 1 },
+    { "RESUME_P_OBJDIALOG (in)", WIDE_OBJ, w_resume_objdialog, r_resume_objdialog, 1, 1 },
 };
 
 #define CASE_COUNT ((int)(sizeof(k_cases) / sizeof(k_cases[0])))
+
+/* 1 when writing `id` with case `c` at `mask` aborts (the refusal of a narrow
+ * layout), in a child so the test goes on. */
+static int
+write_aborts(const struct Case* c, int mask, int id)
+{
+    pid_t pid;
+    int status = 0;
+
+    fflush(stdout);
+    pid = fork();
+    assert(pid >= 0);
+    if( pid == 0 )
+    {
+        struct Bytes b;
+
+        /* The refusal's message is the expected outcome, not noise. */
+        if( !freopen("/dev/null", "w", stderr) )
+            _exit(3);
+        c->write(mask, id, &b);
+        _exit(0);
+    }
+    waitpid(pid, &status, 0);
+    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
+}
 
 int
 main(void)
@@ -612,6 +643,18 @@ main(void)
               what);
     }
 
+    /* osrs243 refuses an id its layout cannot hold, and keeps 65535 and the
+     * -1 "none". */
+    for( int i = 0; i < CASE_COUNT; i++ )
+    {
+        if( !k_cases[i].refuses )
+            continue;
+        snprintf(what, sizeof(what), "osrs243: %s refuses id 70001 (aborts)", k_cases[i].name);
+        check(write_aborts(&k_cases[i], 0, 70001), what);
+        snprintf(what, sizeof(what), "osrs243: %s writes id 65534", k_cases[i].name);
+        check(!write_aborts(&k_cases[i], 0, 65534), what);
+    }
+
     for( int mask = 1; mask < MASKS; mask++ )
     {
         for( int i = 0; i < CASE_COUNT; i++ )
@@ -629,6 +672,12 @@ main(void)
                 check(b.size == base[i].size &&
                           memcmp(b.data, base[i].data, (size_t)b.size) == 0,
                       what);
+                if( c->refuses )
+                {
+                    snprintf(what, sizeof(what), "osrs243.%d: %s refuses id 70001 (aborts)",
+                             mask, c->name);
+                    check(write_aborts(c, mask, 70001), what);
+                }
                 continue;
             }
             snprintf(what, sizeof(what), "osrs243.%d: %s is %d byte(s) longer", mask, c->name,

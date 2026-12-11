@@ -167,7 +167,7 @@ void
 packet_if_setnpchead_v20_out(RsprotExec *x, MsgIfSetNpcHead *m)
 {
     RSPROT_COM_1234(x, m->combined_id);
-    RSPROT_U2_12(x, m->npc);
+    RSPROT_ID(x, U2_12, m->npc);
 }
 
 /* v21 -- revs osrsm241. */

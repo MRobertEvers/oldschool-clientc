@@ -37,6 +37,18 @@ net_out_opcode(
  */
 
 /*
+ * An obj field of a client op: the id whole, or 0xffff ("not an item") for a
+ * negative one. Not masked to 16 bits: a revision whose layout carries the
+ * field in two bytes aborts unless the id fits (RSPROT_ID), and one with wide obj
+ * ids (osrs243.<set>, docs/PACK_REVCONFIG.md) carries it in four.
+ */
+static int
+out_obj(int obj_id)
+{
+    return obj_id < 0 ? 0xffff : obj_id;
+}
+
+/*
  * IF_BUTTONX — the packet twenty-two canonical names collapse into.
  *
  * From revision ~237 OldSchool stopped giving each verb its own opcode:
@@ -66,7 +78,7 @@ out_if_buttonx(
         return -1;
     a.combined_id = component_id;
     a.sub = sub & 0xffff;
-    a.obj = obj_id & 0xffff;
+    a.obj = out_obj(obj_id);
     a.op = op_num & 0xff;
     return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONX, &a);
 }
@@ -835,7 +847,7 @@ net_out_opheld_subop(
 
         a.combined_id = component_id;
         a.sub = slot & 0xffff;
-        a.obj = obj_id & 0xffff;
+        a.obj = out_obj(obj_id);
         a.op = OPHELD_IF_BUTTONX_OP[op_num - 1] & 0xff;
         a.subop = subop;
         return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SUBOP, &a);
@@ -971,10 +983,10 @@ out_if_buttont(
         return -1;
     a.target_combined_id = target_com;
     a.target_sub = target_sub & 0xffff;
-    a.target_obj = target_obj & 0xffff;
+    a.target_obj = out_obj(target_obj);
     a.selected_combined_id = selected_com;
     a.selected_sub = selected_sub & 0xffff;
-    a.selected_obj = selected_obj & 0xffff;
+    a.selected_obj = out_obj(selected_obj);
     return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONT, &a);
 }
 
@@ -998,10 +1010,10 @@ net_out_inv_buttond(
     struct ProtoOutArgs a = { 0 };
 
     a.selected_combined_id = src_com;
-    a.selected_obj = src_obj & 0xffff;
+    a.selected_obj = out_obj(src_obj);
     a.selected_sub = src_slot & 0xffff;
     a.target_combined_id = dst_com;
-    a.target_obj = dst_obj & 0xffff;
+    a.target_obj = out_obj(dst_obj);
     a.target_sub = dst_slot & 0xffff;
     a.combined_id = src_com;
     a.mode = mode;
@@ -1049,7 +1061,7 @@ out_proto_t(
 {
     a->selected_combined_id = selected_com;
     a->selected_sub = selected_sub & 0xffff;
-    a->selected_obj = selected_obj & 0xffff;
+    a->selected_obj = out_obj(selected_obj);
     return proto_encode(rev, random_out, buf, cap, out_name, a);
 }
 

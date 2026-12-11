@@ -205,7 +205,7 @@ packet_opobj6_v22_in(RsprotExec *x, MsgOpObj6 *m)
 {
     RSPROT_U2_21_ADD128(x, m->x);
     RSPROT_U2_21_ADD128(x, m->z);
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, U2_21, m->id);
 }
 
 /* v23 -- revs osrsm241. */

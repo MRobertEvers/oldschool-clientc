@@ -267,7 +267,7 @@ packet_opplayert_v24_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->index);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1_SUB128(x, m->control_key);
 }
 

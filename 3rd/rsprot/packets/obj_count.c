@@ -245,7 +245,7 @@ void
 packet_obj_count_v24_out(RsprotExec *x, MsgObjCount *m)
 {
     RSPROT_U4_3412(x, m->new_quantity);
-    RSPROT_U2_12_ADD128(x, m->id);
+    RSPROT_ID(x, U2_12_ADD128, m->id);
     RSPROT_U1_ADD128(x, m->coord_in_zone_packed);
     RSPROT_U4_4321(x, m->old_quantity);
 }

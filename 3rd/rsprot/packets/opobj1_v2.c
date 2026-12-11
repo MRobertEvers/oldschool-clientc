@@ -84,7 +84,7 @@ packet_opobj1_v2_v7_in(RsprotExec *x, MsgOpObj1V2 *m)
     RSPROT_U1_ADD128(x, m->subop);
     RSPROT_U2_12(x, m->z);
     RSPROT_U1_SUB128(x, m->control_key);
-    RSPROT_U2_12(x, m->id);
+    RSPROT_ID(x, U2_12, m->id);
 }
 
 /* v8 -- revs osrsm241. */

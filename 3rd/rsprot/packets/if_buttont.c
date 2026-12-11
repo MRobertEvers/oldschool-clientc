@@ -282,8 +282,8 @@ packet_if_buttont_v23_in(RsprotExec *x, MsgIfButtonT *m)
     RSPROT_COM_4321(x, m->target_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
-    RSPROT_U2_12(x, m->target_obj);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID(x, U2_12, m->target_obj);
+    RSPROT_ID(x, U2_12, m->selected_obj);
 }
 
 /* v24 -- revs osrsm241. */

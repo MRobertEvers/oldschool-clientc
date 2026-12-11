@@ -310,10 +310,10 @@ packet_oploct_v23_in(RsprotExec *x, MsgOpLocT *m)
 void
 packet_oploct_v24_in(RsprotExec *x, MsgOpLocT *m)
 {
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID(x, U2_21, m->selected_obj);
     RSPROT_U2_21(x, m->x);
     RSPROT_U2_12_ADD128(x, m->z);
-    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_ID(x, U2_21_ADD128, m->id);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U1_ADD128(x, m->control_key);

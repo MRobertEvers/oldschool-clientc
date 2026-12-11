@@ -880,10 +880,17 @@ Every place a client-visible id is held in fewer than 32 bits, on osrs243.
 **done**: wide when the type is; **not narrow**: already 32 bits (or
 unbounded); **not yet**: still the revision's width. In the cache a narrow
 field that a wide id would overflow is refused: the record does not encode and
-the build fails, naming it. **On the wire it is not yet**: rsprot's
-fixed-width writers keep the low bytes, and the server's
-`TORIRSSERVER_WIRE_CLIENT_ID` checks only the server range. So a "not yet"
-wire row is wrong for an id its width cannot hold.
+the build fails, naming it. **On the wire**, a narrow layout's content id
+is stated `ID_<prim> = field` (`RSPROT_ID`, or `RSPROT_XFORM_ID` for an
+`id + 1` field): the same bytes, and on encode an id the primitive cannot hold
+aborts, in every build, naming the field (`rsprot_xid`); -1, the "none"
+sentinel, fits. That covers every packet in the "done" wire rows below, at
+osrs243's own layouts, and the client no longer masks an obj to 16 bits before
+the codec (`out_obj`, src/net/net_out.c). A "not yet" row still keeps the low
+bytes (rsprot's plain writers), and so do two narrow writers that are not
+packet layouts: NPC_INFO TRANSFORMATION's stream constant, and the
+appearance block's tagged slot word, which draws an obj it cannot tag as an
+empty slot (`Appearance_WirePack`).
 
 Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 
@@ -946,6 +953,7 @@ codec unless named):
 | IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
 | SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
 | IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
+| IF_SCRIPT_TRIGGER | obj | obj | u16 | not yet (the client masks it) |
 | OPLOC1..5_V3, OPLOC6, OPLOCT, OPLOCT_V2 | loc | loc | u24 (V3); u16 | **done** (V3 already u24; the canonical body p4) |
 | OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, OPPLAYERT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | **done** |
 | OPNPC6 | npc type | npc | u16, fixed size | **done** |
@@ -955,7 +963,7 @@ links, obj count variants; wire 10 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
 OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL, NPC_INFO
 TRANSFORMATION, IF_SETOBJECT, IF_SETNPCHEAD, the appearance's worn objs and
 transmog, the client's loc, obj and npc ops); **not narrow 6** (cache 4,
-wire 2); **not yet 34** (cache 26, wire 8).
+wire 2); **not yet 35** (cache 26, wire 9).
 
 ## Names, not ids, on disk
 
