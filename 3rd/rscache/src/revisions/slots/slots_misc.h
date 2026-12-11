@@ -27,7 +27,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v1, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_LC245_2 \
     { \
@@ -41,7 +43,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_LC254 \
     { \
@@ -55,7 +59,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_LC289 \
     { \
@@ -69,7 +75,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS377 \
     { \
@@ -83,7 +91,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184_KRONOS \
     { \
@@ -97,7 +107,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184 \
     { \
@@ -111,7 +123,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS230 \
     { \
@@ -125,7 +139,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS231 \
     { \
@@ -139,7 +155,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS232 \
     { \
@@ -153,7 +171,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS233 \
     { \
@@ -167,7 +187,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS234 \
     { \
@@ -181,7 +203,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS235 \
     { \
@@ -195,7 +219,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS236 \
     { \
@@ -209,7 +235,9 @@
         .component = &component_osrs_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS237 \
     { \
@@ -223,7 +251,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS238 \
     { \
@@ -237,7 +267,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v2, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS239 \
     { \
@@ -251,7 +283,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v2, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS241 \
     { \
@@ -265,7 +299,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v2, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS242 \
     { \
@@ -279,7 +315,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v2, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_OSRS243 \
     { \
@@ -293,7 +331,9 @@
         .component = &component_osrs_v2, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v2, \
-        .clientscript = &clientscript_v2 \
+        .clientscript = &clientscript_v2, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS530 \
     { \
@@ -307,7 +347,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS558 \
     { \
@@ -321,7 +363,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS634 \
     { \
@@ -335,7 +379,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS634_VOID \
     { \
@@ -349,7 +395,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS643 \
     { \
@@ -363,7 +411,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS643_VOID \
     { \
@@ -377,7 +427,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_osrs_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 #define RSCACHE_MISC_SLOTS_RS727 \
     { \
@@ -391,7 +443,9 @@
         .component = &component_rs2_v1, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
-        .clientscript = &clientscript_v1 \
+        .clientscript = &clientscript_v1, \
+        .spotanim = &spotanim_rs2_v1, \
+        .spotanim_encode = &spotanim_osrs_v2 \
     }
 
 #endif

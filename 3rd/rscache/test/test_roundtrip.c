@@ -967,9 +967,9 @@ visit_spotanim(
     tally->tracks_consumed = true;
 
     uint8_t encoded[4096];
-    int rev = profile ? profile->revision : 0;
     uint32_t written =
-        RSCache_Dat2ConfigSpotanimEncodeRevision(rev, first, encoded, sizeof(encoded));
+        profile ? RSCache_Dat2ConfigSpotanimEncodeProfile(profile, first, encoded, sizeof(encoded))
+                : RSCache_Dat2ConfigSpotanimEncode(first, encoded, sizeof(encoded));
     if( written == 0 )
     {
         tally->encode_failed++;

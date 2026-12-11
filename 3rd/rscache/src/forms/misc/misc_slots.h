@@ -23,6 +23,7 @@
 #include "hitsplat_forms.h"
 #include "idk_forms.h"
 #include "map_forms.h"
+#include "spotanim_forms.h"
 #include "worldmap_forms.h"
 
 struct RSCache_MiscSlots
@@ -62,6 +63,12 @@ struct RSCache_MiscSlots
      *  stack counts: OldSchool 237 on). What RSCache_ClientScriptEncode
      *  writes and RSCache_ClientScriptProfileForm answers. */
     const struct RSCache_ClientScriptForm* clientscript;
+    /** dat2 spotanims (spotanim_osrs_v1, spotanim_rs2_v1: RS2 727). */
+    const struct RSCache_OpForm* spotanim;
+    /** What RSCache_Dat2ConfigSpotanimEncodeProfile writes with:
+     *  spotanim_osrs_v2 (a hand-built model id as opcode 3) wherever the old
+     *  `revision >= 237` held -- in every lineage -- else spotanim_osrs_v1. */
+    const struct RSCache_OpForm* spotanim_encode;
 };
 
 #endif

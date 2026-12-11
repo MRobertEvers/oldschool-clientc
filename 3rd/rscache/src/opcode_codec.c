@@ -626,9 +626,9 @@ cpc_overlay_decode(const struct RSCache* cache, void* record, const uint8_t* src
     return size;
 }
 
-/* spotanim's encoder is revision-gated (opcode 3 replaces 1 for models from rev
- * 237), so its wrapper derives the revision from the profile rather than taking
- * the revision-less entry point. */
+/* spotanim's encoder is per revision (misc.spotanim_encode: opcode 3 replaces 1
+ * for hand-built models from rev 237), so its wrapper asks the profile; with no
+ * profile it writes as the revision-less entry point always did. */
 WRAP_INIT(
     spotanim,
     struct RSCache_Dat2ConfigSpotanim,
@@ -658,9 +658,11 @@ static uint32_t
 cpc_spotanim_encode(
     const struct RSCache* cache, const void* record, uint8_t* out, uint32_t cap)
 {
-    return RSCache_Dat2ConfigSpotanimEncodeRevision(
-        cache ? cache->revision : 0, (const struct RSCache_Dat2ConfigSpotanim*)record, out,
-        cap);
+    const struct RSCache_Dat2ConfigSpotanim* rec =
+        (const struct RSCache_Dat2ConfigSpotanim*)record;
+    if( !cache )
+        return RSCache_Dat2ConfigSpotanimEncode(rec, out, cap);
+    return RSCache_Dat2ConfigSpotanimEncodeProfile(cache, rec, out, cap);
 }
 
 /* ---- dat1 ---------------------------------------------------------------- */

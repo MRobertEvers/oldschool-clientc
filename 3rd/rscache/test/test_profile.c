@@ -413,8 +413,8 @@ test_rs2_config_codec_boundaries(void)
         !(RSCache_Dat2ConfigObjFlags(&rs634) & RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670));
     RSCACHE_CHECK_EQ(
         RSCache_Dat2ConfigSequenceCodecVersion(&rs727), RSCACHE_CODEC_SEQUENCE_RS2_727);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSpotanimCodecVersion(&rs727), RSCACHE_CODEC_SPOTANIM_RS2_727);
+    /* rs727's spotanim layout is its revision table's misc.spotanim slot
+     * (spotanim_rs2_v1), pinned in test/test_spotanim_forms.c. */
     RSCACHE_CHECK_EQ(
         RSCache_Dat2ConfigBasCodecVersion(&rs727), RSCACHE_CODEC_BAS_RS2_727);
     RSCACHE_CHECK_EQ(

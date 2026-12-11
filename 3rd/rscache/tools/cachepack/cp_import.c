@@ -2423,8 +2423,8 @@ static int import_run(struct Import_Manifest* m, int apply)
                         m->spotanims.v[i].source_id);
             uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(spots[i]);
             uint8_t* bytes = malloc(bound);
-            uint32_t n = bytes ? RSCache_Dat2ConfigSpotanimEncodeRevision(
-                to.revision, spots[i], bytes, bound) : 0;
+            uint32_t n = bytes ? RSCache_Dat2ConfigSpotanimEncodeProfile(
+                &to, spots[i], bytes, bound) : 0;
             char name[128]; canonical_name(m, name, sizeof(name), m->spotanims.v[i].name);
             ok = n && emit_config(&emit, CP_TYPE_SPOTANIM, dest_id,
                                   name, bytes, (int)n, spotout);

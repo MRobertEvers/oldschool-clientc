@@ -21,6 +21,11 @@
  *      old decode == new decode under every layout (whole records, the
  *      DecodeOp loop, bytes consumed), and the records re-encode to identical
  *      bytes under every encoder layout.
+ *   2d. spotanim: slots (the old CodecVersion, with rs727's deleted codec pin
+ *      restated, and the old encoders' `revision >= 237` per profile), then
+ *      random streams decoded old == new under five profiles and the plain
+ *      entry points (records, the "Unrecognized" stdout line), and decoded
+ *      and hand-built records encoded identically under every profile.
  *   3. cache254.lostcity (argv[1]): every flo.dat record (the dat1 floor table,
  *      which the client decodes with the dat2 overlay decoder) decoded old and
  *      new, consumed lengths equal, and re-encoded identically.
@@ -33,16 +38,20 @@
  *             -Wno-unused-parameter -Wno-pointer-sign" build_mi_asan/test_misc_forms
  *   ./build_mi_asan/test_misc_forms ../../cache254.lostcity
  */
+#define _POSIX_C_SOURCE 200809L
+
 #include "rscache_test.h"
 
 #include "dat1disk.h"
 #include "datatypes/dat2_config_flo.h"
 #include "datatypes/dat2_config_hitsplat.h"
 #include "datatypes/dat2_config_idk.h"
+#include "datatypes/dat2_config_spotanim.h"
 #include "filelist.h"
 #include "forms/misc/flo_forms.h"
 #include "forms/misc/hitsplat_forms.h"
 #include "forms/misc/idk_forms.h"
+#include "forms/misc/spotanim_forms.h"
 #include "forms/parts/opstream.h"
 #include "rsbuffer.h"
 #include "rscache.h"
@@ -57,12 +66,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /* Deleted from the headers by the migration; the oracles still spell them. */
 #define RSCACHE_CONFIG_IDK_ENCODE_INT_MODEL_IDS 1
 #define RSCACHE_CONFIG_FLO_DECODE_RS2 1
 #define RSCACHE_CODEC_FLO_OSRS 1
 #define RSCACHE_CODEC_FLO_RS2 2
+#define RSCACHE_CODEC_SPOTANIM_OSRS 1
+#define RSCACHE_CODEC_SPOTANIM_RS2_727 2
 
 // clang-format off
 #include "misc_oracle/dat2_config_idk_old_names.h"
@@ -74,6 +86,9 @@
 #include "misc_oracle/dat2_config_flo_old_names.h"
 #include "misc_oracle/dat2_config_flo_old.inc"
 #include "misc_oracle/dat2_config_flo_old_unnames.h"
+#include "misc_oracle/dat2_config_spotanim_old_names.h"
+#include "misc_oracle/dat2_config_spotanim_old.inc"
+#include "misc_oracle/dat2_config_spotanim_old_unnames.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -117,6 +132,8 @@ enum Shape
     SH_STRNL,      /* newline-terminated string */
     SH_VARIANTS2,  /* u16 u16 u8 count, count+1 u16 */
     SH_VARIANTS3,  /* u16 u16 u16 u8 count, count+1 u16 */
+    SH_PAIRS_WIDE, /* u8 count (past 16 now and then), count (u16, u16) */
+    SH_STR0,       /* NUL-terminated string */
 };
 
 struct OpShape
@@ -224,6 +241,17 @@ put_operand(
         bytes_put_n(b, 1);
         /* Up to past the 63-byte limit hitsplat refuses. */
         n = (rnd() % 8) == 0 ? rnd_range(60, 70) : rnd_range(0, 6);
+        for( int i = 0; i < n; i++ )
+            bytes_put(b, rnd_range(1, 255));
+        bytes_put(b, 0);
+        break;
+    case SH_PAIRS_WIDE:
+        n = (rnd() % 6) == 0 ? rnd_range(14, 24) : rnd_range(0, 6);
+        bytes_put(b, n);
+        bytes_put_n(b, n * 4);
+        break;
+    case SH_STR0:
+        n = rnd_range(0, 10);
         for( int i = 0; i < n; i++ )
             bytes_put(b, rnd_range(1, 255));
         bytes_put(b, 0);
@@ -861,6 +889,258 @@ test_flo(void)
     RSCACHE_CHECK_EQ(g_flo_encode_mismatch, 0);
 }
 
+/* ---- 2d. spotanim -------------------------------------------------------------------- */
+
+/*
+ * The old decoder's layout came from RSCache_CodecVersionOr: the rs727
+ * profile's `codec[RSCACHE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727`
+ * pin, deleted by the migration. The oracle gets a profile with the pin
+ * restated.
+ */
+static struct RSCache
+spotanim_old_profile(const struct RSCache* profile)
+{
+    struct RSCache old = *profile;
+    if( profile->game == RSCACHE_GAME_RS2 && profile->revision == 727 )
+        old.codec[RSCACHE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727;
+    return old;
+}
+
+static const struct OpShape k_spotanim_ops[] = {
+    { 1, SH_U16 },  { 2, SH_U16 },  { 3, SH_U32 },  { 4, SH_U16 },  { 5, SH_U16 },
+    { 6, SH_U16 },  { 7, SH_U8 },   { 8, SH_U8 },   { 9, SH_STR0 }, { 9, SH_NONE },
+    { 10, SH_NONE }, { 11, SH_NONE }, { 12, SH_NONE }, { 13, SH_NONE }, { 14, SH_U8 },
+    { 15, SH_U16 }, { 16, SH_U32 }, { 40, SH_PAIRS_WIDE }, { 41, SH_PAIRS_WIDE },
+};
+
+static int g_spot_decodes;
+static int g_spot_mismatch;
+static int g_spot_encodes;
+static int g_spot_encode_mismatch;
+static int g_spot_log_mismatch;
+
+/* stdout capture: the decoder reports an unknown code there. */
+static FILE* g_stdout_capture;
+static int g_saved_stdout = -1;
+
+static void
+stdout_capture_begin(void)
+{
+    fflush(stdout);
+    if( !g_stdout_capture )
+    {
+        g_stdout_capture = tmpfile();
+        assert(g_stdout_capture);
+    }
+    rewind(g_stdout_capture);
+    int rc = ftruncate(fileno(g_stdout_capture), 0);
+    assert(rc == 0);
+    g_saved_stdout = dup(1);
+    assert(g_saved_stdout >= 0);
+    dup2(fileno(g_stdout_capture), 1);
+}
+
+static void
+stdout_capture_end(
+    char* out,
+    size_t cap)
+{
+    fflush(stdout);
+    dup2(g_saved_stdout, 1);
+    close(g_saved_stdout);
+    g_saved_stdout = -1;
+    rewind(g_stdout_capture);
+    size_t n = fread(out, 1, cap - 1, g_stdout_capture);
+    out[n] = '\0';
+}
+
+static bool
+spotanim_same(
+    const struct RSCache_Dat2ConfigSpotanim* a,
+    const struct RSCache_Dat2ConfigSpotanim* b)
+{
+    if( (a->name == NULL) != (b->name == NULL) )
+        return false;
+    if( a->name && strcmp(a->name, b->name) != 0 )
+        return false;
+    struct RSCache_Dat2ConfigSpotanim x = *a;
+    struct RSCache_Dat2ConfigSpotanim y = *b;
+    x.name = NULL;
+    y.name = NULL;
+    return memcmp(&x, &y, sizeof(x)) == 0;
+}
+
+static void
+spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
+{
+    uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
+    RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigSpotanimEncodeBound(e));
+    uint8_t a[1024];
+    uint8_t b[1024];
+    assert(bound <= sizeof(a));
+
+    uint32_t na = Old_Dat2ConfigSpotanimEncode(e, a, bound);
+    uint32_t nb = RSCache_Dat2ConfigSpotanimEncode(e, b, bound);
+    g_spot_encodes++;
+    if( na != nb || memcmp(a, b, na) != 0 )
+        g_spot_encode_mismatch++;
+
+    /* Every revision table, against the old encoder given that profile's
+     * revision (what every caller passed). */
+    for( int p = 0; p < PROFILE_COUNT; p++ )
+    {
+        struct RSCache profile;
+        if( !profile_named(k_profile_names[p], &profile) )
+            continue;
+        na = Old_Dat2ConfigSpotanimEncodeRevision(profile.revision, e, a, bound);
+        nb = RSCache_Dat2ConfigSpotanimEncodeProfile(&profile, e, b, bound);
+        g_spot_encodes++;
+        if( na != nb || memcmp(a, b, na) != 0 )
+            g_spot_encode_mismatch++;
+    }
+}
+
+static void
+spotanim_input(
+    const uint8_t* data,
+    int size)
+{
+    static const char* const k_profiles[] = { "osrs239", "osrs184", "rs727", "rs643", "lc254" };
+    struct RSCache_Dat2ConfigSpotanim o;
+    struct RSCache_Dat2ConfigSpotanim n;
+    char log_o[512];
+    char log_n[512];
+
+    for( size_t p = 0; p < sizeof(k_profiles) / sizeof(k_profiles[0]); p++ )
+    {
+        struct RSCache profile;
+        if( !profile_named(k_profiles[p], &profile) )
+            continue;
+        struct RSCache old_profile = spotanim_old_profile(&profile);
+        memset(&o, 0, sizeof(o));
+        memset(&n, 0, sizeof(n));
+        stdout_capture_begin();
+        Old_Dat2ConfigSpotanimDecodeInplaceProfile(&o, &old_profile, data, size);
+        stdout_capture_end(log_o, sizeof(log_o));
+        stdout_capture_begin();
+        RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(&n, &profile, data, size);
+        stdout_capture_end(log_n, sizeof(log_n));
+        g_spot_decodes++;
+        if( !spotanim_same(&o, &n) )
+            g_spot_mismatch++;
+        if( strcmp(log_o, log_n) != 0 )
+            g_spot_log_mismatch++;
+        RSCache_Dat2ConfigSpotanimFreeInplace(&o);
+        RSCache_Dat2ConfigSpotanimFreeInplace(&n);
+
+        if( size > 0 )
+        {
+            stdout_capture_begin();
+            struct RSCache_Dat2ConfigSpotanim* ho =
+                Old_Dat2ConfigSpotanimNewDecodeProfile(&old_profile, (char*)data, size);
+            struct RSCache_Dat2ConfigSpotanim* hn =
+                RSCache_Dat2ConfigSpotanimNewDecodeProfile(&profile, (char*)data, size);
+            stdout_capture_end(log_o, sizeof(log_o));
+            g_spot_decodes++;
+            if( !spotanim_same(ho, hn) )
+                g_spot_mismatch++;
+            RSCache_Dat2ConfigSpotanimFree(ho);
+            RSCache_Dat2ConfigSpotanimFree(hn);
+        }
+    }
+
+    /* The plain entry points (OldSchool). */
+    memset(&o, 0, sizeof(o));
+    memset(&n, 0, sizeof(n));
+    stdout_capture_begin();
+    Old_Dat2ConfigSpotanimDecodeInplace(&o, data, size);
+    stdout_capture_end(log_o, sizeof(log_o));
+    stdout_capture_begin();
+    RSCache_Dat2ConfigSpotanimDecodeInplace(&n, data, size);
+    stdout_capture_end(log_n, sizeof(log_n));
+    g_spot_decodes++;
+    if( !spotanim_same(&o, &n) )
+        g_spot_mismatch++;
+    if( strcmp(log_o, log_n) != 0 )
+        g_spot_log_mismatch++;
+    if( size > 0 )
+    {
+        stdout_capture_begin();
+        struct RSCache_Dat2ConfigSpotanim* ho = Old_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
+        struct RSCache_Dat2ConfigSpotanim* hn =
+            RSCache_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
+        stdout_capture_end(log_o, sizeof(log_o));
+        g_spot_decodes++;
+        if( !spotanim_same(ho, hn) )
+            g_spot_mismatch++;
+        RSCache_Dat2ConfigSpotanimFree(ho);
+        RSCache_Dat2ConfigSpotanimFree(hn);
+    }
+
+    spotanim_encode_compare(&n);
+
+    /* Hand-built: no model opcode, a model id that does or does not fit a
+     * u16, every field stated at random. */
+    struct RSCache_Dat2ConfigSpotanim h = n;
+    h.model_opcode = 0;
+    h.model = (rnd() % 3) == 0 ? (int)rnd() : (rnd() % 3) == 0 ? -1 : (int)(rnd() & 0xFFFF);
+    for( int f = 0; f < RSCACHE_SPOTANIM_FIELD_COUNT; f++ )
+        if( rnd() & 1 )
+            RSCache_PresenceSet(&h.present, f);
+    if( !h.name )
+        RSCache_PresenceClear(&h.present, RSCACHE_SPOTANIM_FIELD_NAME);
+    spotanim_encode_compare(&h);
+    RSCache_Dat2ConfigSpotanimFreeInplace(&o);
+    RSCache_Dat2ConfigSpotanimFreeInplace(&n);
+}
+
+static void
+test_spotanim(void)
+{
+    RSCACHE_TEST_GROUP("spotanim: slots, decode / encode, old == new");
+
+    /* Slots: the decoder each profile's old CodecVersion named, and the
+     * encoder the old `revision >= 237` picked. */
+    for( int p = 0; p < PROFILE_COUNT; p++ )
+    {
+        struct RSCache profile;
+        if( !profile_named(k_profile_names[p], &profile) )
+            continue;
+        struct RSCache old_profile = spotanim_old_profile(&profile);
+        int old_codec = Old_Dat2ConfigSpotanimCodecVersion(&old_profile);
+        const struct RSCache_OpForm* want =
+            old_codec == RSCACHE_CODEC_SPOTANIM_RS2_727 ? &spotanim_rs2_v1 : &spotanim_osrs_v1;
+        RSCACHE_CHECK(old_codec == RSCACHE_CODEC_SPOTANIM_RS2_727 ||
+                      old_codec == RSCACHE_CODEC_SPOTANIM_OSRS);
+        RSCACHE_CHECK(profile.rev->misc.spotanim == want);
+        const struct RSCache_OpForm* want_encode =
+            profile.revision >= 237 ? &spotanim_osrs_v2 : &spotanim_osrs_v1;
+        RSCACHE_CHECK(profile.rev->misc.spotanim_encode == want_encode);
+    }
+    RSCACHE_CHECK(RSCache_OpFormVerify(&spotanim_osrs_v1));
+    RSCACHE_CHECK(RSCache_OpFormVerify(&spotanim_osrs_v2));
+    RSCACHE_CHECK(RSCache_OpFormVerify(&spotanim_rs2_v1));
+
+    struct Bytes b = { 0 };
+    g_spot_decodes = g_spot_mismatch = g_spot_encodes = g_spot_encode_mismatch = 0;
+    g_spot_log_mismatch = 0;
+    for( int round = 0; round < 1500; round++ )
+    {
+        random_stream(
+            &b, k_spotanim_ops, (int)(sizeof(k_spotanim_ops) / sizeof(k_spotanim_ops[0])), 12);
+        variants_of(b.data, b.size, spotanim_input);
+        random_bytes(spotanim_input);
+    }
+    spotanim_input((const uint8_t*)"", 0);
+    free(b.data);
+    if( g_stdout_capture )
+        fclose(g_stdout_capture);
+    printf("   %d decodes, %d encodes compared\n", g_spot_decodes, g_spot_encodes);
+    RSCACHE_CHECK_EQ(g_spot_mismatch, 0);
+    RSCACHE_CHECK_EQ(g_spot_encode_mismatch, 0);
+    RSCACHE_CHECK_EQ(g_spot_log_mismatch, 0);
+}
+
 /* ---- 3. cache254 -------------------------------------------------------------------- */
 
 static void
@@ -939,6 +1219,7 @@ main(int argc, char** argv)
     test_idk();
     test_hitsplat();
     test_flo();
+    test_spotanim();
     test_cache254(cache254);
 
     if( rscache_test_failures )

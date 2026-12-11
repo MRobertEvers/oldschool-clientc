@@ -35,4 +35,8 @@
 #include "clientscript_parts.c"
 #include "clientscript_v1.c"
 #include "clientscript_v2.c"
+#include "spotanim_parts.c"
+#include "spotanim_osrs_v1.c"
+#include "spotanim_osrs_v2.c"
+#include "spotanim_rs2_v1.c"
 // clang-format on

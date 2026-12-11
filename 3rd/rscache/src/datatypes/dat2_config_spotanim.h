@@ -83,15 +83,10 @@ struct RSCache_Dat2ConfigSpotanim
     int _consumed;
 };
 
-/** OldSchool's u16/u32 model-id stream. */
-#define RSCACHE_CODEC_SPOTANIM_OSRS 1
-/** Late pre-EoC RS2: opcodes 1/2 are BigSmart and 9/11..16 describe terrain
- * conformance. Verified against rev 727 SpotAnimDefinitions.method11227. */
-#define RSCACHE_CODEC_SPOTANIM_RS2_727 2
-
-/** Which spotanim opcode family this cache needs. */
-int
-RSCache_Dat2ConfigSpotanimCodecVersion(const struct RSCache* cache);
+/* The layouts are forms (src/forms/misc/spotanim_forms.h): OldSchool
+ * (spotanim_osrs_v1/v2) and RS2 727 (spotanim_rs2_v1: BigSmart opcodes 1/2,
+ * terrain conformance 9/11..16). A revision table names its decoder in
+ * `misc.spotanim` and its encoder in `misc.spotanim_encode`. */
 
 struct RSCache_Dat2ConfigSpotanim*
 RSCache_Dat2ConfigSpotanimNewDecode(int revision, char* data, int data_size);
@@ -105,10 +100,8 @@ RSCache_Dat2ConfigSpotanimNewDecodeProfile(
     int data_size);
 
 /**
- * Encode a spotanim record.
- *
- * `revision` selects whether model ids prefer the int opcode 3 (OSRS >= 237)
- * or the u16 opcode 1. Pass the game revision, or 0 to pick by value width.
+ * Encode a spotanim record (spotanim_osrs_v1: a record built by hand, with
+ * model_opcode 0, writes its model with opcode 1 when the id fits a u16).
  *
  * Emits opcodes in ascending order, exactly the fields `present` names.
  *
@@ -120,10 +113,12 @@ RSCache_Dat2ConfigSpotanimEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** Like Encode, but prefer opcode 3 for models when `revision >= 237`. */
+/** Like Encode, with the encoder `cache`'s revision table names
+ *  (`misc.spotanim_encode`; spotanim_osrs_v2 writes a hand-built model id
+ *  with opcode 3). */
 uint32_t
-RSCache_Dat2ConfigSpotanimEncodeRevision(
-    int revision,
+RSCache_Dat2ConfigSpotanimEncodeProfile(
+    const struct RSCache* cache,
     const struct RSCache_Dat2ConfigSpotanim* spotanim,
     uint8_t* out,
     uint32_t out_capacity);

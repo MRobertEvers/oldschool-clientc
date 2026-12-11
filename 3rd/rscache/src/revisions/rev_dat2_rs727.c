@@ -62,7 +62,6 @@ RSCache_ProfileDat2Rs727(void)
     cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
-    cache.codec[RSCACHE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727;
     cache.codec[RSCACHE_TYPE_BAS] = RSCACHE_CODEC_BAS_RS2_727;
 
     /* The npc (build 669) and obj (build 670) streams new at this branch, and
