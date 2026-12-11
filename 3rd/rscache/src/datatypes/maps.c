@@ -136,7 +136,14 @@ dat2_maps_has_archive(
         RSCache_Dat2DiskReferenceTable(cache, maps_table);
     if( !table || archive_id < 0 || archive_id >= table->archive_count )
         return false;
-    return RSCache_ReferenceTableHasArchive(table, archive_id);
+    if( !RSCache_ReferenceTableHasArchive(table, archive_id) )
+        return false;
+    /* A region group carries terrain and locs as files 0 and 1. A one-file
+     * archive at that id is some named square's m/l file, not a group: in a
+     * named cache whose archive ids run densely from 0 (the launch cache's
+     * 0..1851), the numeric region id of every square with x < 8 lands on one,
+     * and reading it as a group handed back another square's bytes. */
+    return RSCache_ReferenceTableChildCount(table, archive_id) >= 2;
 }
 
 /**

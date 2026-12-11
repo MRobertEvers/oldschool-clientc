@@ -22,9 +22,35 @@
 #define RSCACHE_CLIENTSCRIPT_DECODE_QUIET 2
 
 /**
+ * The OldSchool launch build's container (rev 1, `ClientScript.get`): no switch
+ * tables and no trailing length — the last **12** bytes are always
+ * `u32 op_count, u16 local_int, u16 local_string, u16 int_arg, u16 string_arg`.
+ * Operand widths are the launch client's fixed rule: opcode 3 a string; opcodes
+ * >= 100 and 21/38/39 an unsigned byte; every other opcode a u32. There is no
+ * long operand (61/62/63 are plain u32 opcodes in this rule).
+ *
+ * Takes precedence over the LEGACY bit when both are set.
+ */
+#define RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH 4
+
+/* --- codec versions --------------------------------------------------------
+ * RSCache_ClientScriptCodecVersion names the container; RSCache_ClientScriptFlags
+ * turns it into the trailer flag above. A revision module pins the slot only
+ * where the derivation (the OSRS 237 gate) would be wrong. */
+#define RSCACHE_CODEC_CLIENTSCRIPT_LEGACY 1
+#define RSCACHE_CODEC_CLIENTSCRIPT_MODERN 2
+/** OldSchool launch build: RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH. */
+#define RSCACHE_CODEC_CLIENTSCRIPT_OSRS1 3
+
+/** Which clientscript container this cache uses. */
+int
+RSCache_ClientScriptCodecVersion(const struct RSCache* cache);
+
+/**
  * Trailer flag for this cache.
  *
- * OSRS >= 237 uses the modern 16-byte trailer (long locals/args). Everything
+ * OSRS >= 237 uses the modern 16-byte trailer (long locals/args). A profile that
+ * pins RSCACHE_CODEC_CLIENTSCRIPT_OSRS1 gets the launch container. Everything
  * else — including unidentified profiles — stays on the legacy 12-byte trailer.
  * The decoder is a *try* that validates the footer, so a wrong guess still fails
  * cleanly rather than silently misparsing the body.

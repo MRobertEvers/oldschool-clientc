@@ -240,17 +240,25 @@ RSCache_IO_ClientScriptDecode(
     }
     ToriRS_IO_ClearItem(item);
 
-    /* The first attempt is quiet: on a modern cache every modern-trailer script
-     * refuses here and loads on the next line, so reporting it named scripts
-     * that were about to decode fine. The fallback stays loud — if both refuse,
-     * the script really is undecodable and that is worth a line. */
+    /* Every attempt but the last is quiet: on a modern cache every
+     * modern-trailer script refuses the legacy try and loads on the next, so
+     * reporting it named scripts that were about to decode fine. The launch
+     * container (OldSchool revision 1: a 12-byte trailer, no switch tables) is
+     * tried last; legacy and modern both refuse all of its scripts, and its own
+     * try validates the whole body, so it cannot take a later script. The last
+     * try stays loud — if all three refuse, the script really is undecodable. */
     script = RSCache_ClientScriptNewFromArchive(
         archive,
         script_id,
         RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
     if( !script )
         script = RSCache_ClientScriptNewFromArchive(
-            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN);
+            archive,
+            script_id,
+            RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN | RSCACHE_CLIENTSCRIPT_DECODE_QUIET);
+    if( !script )
+        script = RSCache_ClientScriptNewFromArchive(
+            archive, script_id, RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH);
     RSCache_Dat2DiskArchiveFree(archive);
     return script;
 }

@@ -1466,6 +1466,50 @@ and had silently corrupted every record past it: npc opcodes 0x01/0x3C and every
 model field hold **varuint** ids from build 669/670, not u16 — two bytes when the top
 bit of the first is clear, four when it is set.
 
+### B24. OldSchool revision 1 — the launch cache, four codecs of its own *(Resolved, measured)*
+
+`cache.osrs1` is the 16 February 2013 launch build (OpenRS2 cache 241), a 2007-era
+engine on JS5. Profile `osrs1` (`rev_dat2_osrs1.c`; `[cache:boot] epoch=dat2
+game=oldschool revision=1`). Each type was compared opcode by opcode with the launch
+client's own decoder (Lost City's refactor of it) and then measured over every record
+by `test_osrs1`.
+
+Revision 1 is below every OldSchool gate, and for most types that is the whole story:
+npc, obj, spotanim, idk, flo/flu, inv, enum, varbit, varp, frame, framemap, model,
+sprite, texture (V1), font metrics (V1, 257 bytes), map terrain (u8) and map locs
+(XTEA) all consume every record exactly with no pin. Four streams match no existing
+codec and are pinned:
+
+| Type | Codec | What differs |
+|---|---|---|
+| loc | `RSCACHE_CODEC_LOC_OSRS1` | 78/79 carry no retain byte. Without it 149 of 26,210 records missed their terminator. |
+| component | `RSCACHE_CODEC_DAT2_COMPONENT_OSRS1` | IF3 has no mode bytes, no type-0 no-click-through byte, a type-5 tiling byte instead of alpha + tiling, no type-6 trailing short, no type-9 line direction. 3,123 IF3 + 21,769 IF1 components, all byte-exact. |
+| clientscript | `RSCACHE_CODEC_CLIENTSCRIPT_OSRS1` | the launch container (README, CS2). 209/209 byte-exact. |
+| sequence | `RSCACHE_CODEC_SEQUENCE_V1` | what the 220 gate already picks; stated so no later gate moves it. |
+
+**What is not byte-exact, and why.** obj (25%), npc (1%), loc (5%), sequence (44%),
+spotanim (96%) and overlay (80%) re-encode in our opcode order (B3). The same-length
+shortfall — 143 obj, 215 npc, 2 sequence records — is **duplicate opcodes** in Jagex's
+records (npc 6 carries op 31 "Attack" twice, obj 369 opcode 1 twice, sequence 1771
+opcode 7 twice): the later one wins in the client and in our decode, so one copy is
+not written back. Nothing is lost that the client reads. 671 of 1,041 sprite packs are
+stored column-major and re-encode row-major (B3b); every pack is the same length.
+
+**Config groups the client never reads.** Groups 2, 11 (params: 290 records, all
+empty), 15, 18, 19 and 20-25 exist and hold only one-byte empty records; struct, area,
+dbrow, dbtable, hitsplat and healthbar groups (32-39) do not exist. Tables 16+ do not
+exist (no world map, db index, gamevals or defaults).
+
+**Keys.** OpenRS2 ships 781 keys for the 926 loc archives; the other 145 are stored
+plain (88 of them hold 165,335 locs). `tools/xteas_from_openrs2.py` validates every
+key against the cache and writes `xteas.json` with an all-zero key for each plain
+square.
+
+**Unconfirmed.** IF1 type 1's three bytes, which the launch client reads and drops
+as well, are zero in every record here (the encoder writes zeros and all 21,769 IF1
+components are byte-exact); what they once meant is not established. Music jingles 111, 202 and 252
+have unbalanced note on/off pairs in the source data (test_music reports, and passes).
+
 ## C. Open — real defects deliberately not fixed
 
 ### C1. dat2 npc has no reference defaults, and it reaches rendering *(Open)*
@@ -1527,6 +1571,7 @@ exception to "only add the write half".
 | D26 | **npc opcodes 100/101 read ambient and contrast as *unsigned* bytes, and did not pre-scale contrast.** The reference is `ambient = g1b()` and `contrast = g1b() * 5` (Client-TS `config/NpcType.ts`, matching obj opcode 114). `g1` turned every darkening npc into a brightening one — `cache.osrs230` decoded 113 records at `ambient=231` and 24 at `246`, which are `-25` and `-10`. `calculateNormals` then lit them at `64 + 231`, saturating every face to white. The encoder now writes `p1b` and `contrast / 5`, which is byte-identical to what it wrote before, so no round-trip number moves. | The value distribution *is* the proof: a signed field misread as unsigned has a hole in the middle and a cluster at the top, and npc ambient had exactly one — nothing between 100 and 231, then 231/241/246. obj and loc, which already used `g1b`, showed the negatives directly. Semantic round-trip stays 100% on all six caches. |
 | D27 | **npc recolour/retexture pairs were stored in `short`.** Both are unsigned 16-bit — an HSL word or a texture id — so everything from `0x8000` up came back negative, and the only reason nothing broke was that the encoder and the client-side adaptor each happened to cast back through `uint16_t`. Widened to `int`, which is what every other config struct in the library already uses for the same data, and the two compensating casts are gone. | Found by auditing the library for colour data in signed types after D26. Latent rather than live — but it is a trap that only holds while every consumer remembers to undo it, and `find_named` already printed the negatives. |
 | D28 | **loc opcode 39 pre-scaled contrast by 25 for every era, including dat1.** dat2/OldSchool is `readByte() * 25`; dat1 is `g1b() * 5` (Client-TS `config/LocType.ts`). A dat1 loc therefore came out five times as attenuated as the reference. Now gated on `RSCACHE_CONFIG_LOC_DECODE_DAT`, with the encoder dividing by the same era-dependent multiplier. | Surfaced while fixing the client's lighting, which had a compensating `* 5` on the *consumer* side (`ToriDraw_LightModelDefault`) — correct for dat1's raw byte, wrong for anything the library had already scaled. With the consumer's multiplier removed, the era gate is what keeps dat1 right. |
+| D29 | **The region-grouped map fallback took one square's file for another's.** `dat2_map_resolve` (and the client's own copy in `task_dat2_map_load.c`) looked a square up by name, and on a miss used the archive at the numeric region id `(x<<8)|z` if the maps table listed one — meant for modern caches that store terrain and locs as files 0 and 1 of one region group. A named cache whose archive ids run densely from 0 lists an archive at every small region id: `cache.osrs1` numbers its 1,852 m/l archives 0..1851, so every square with x < 8 (absent by name) resolved to some other square's one-file archive, decoded as terrain or (with no key) failed. Now a region-id archive must hold at least two files. | `test_osrs1` swept 256×256 squares through `RSCache_MapSquareExists` and found 2,778 "squares" in a cache of 926; 781 terrain decodes and 926 loc loads failed. After the fix: 926 squares, all byte-exact. |
 | D9 | **The round-trip harness was under-specifying the profile.** It built a profile from the group's archive revision alone, so `cache.kronos` was scanned *without* `RSCACHE_QUIRK_KRONOS` — which no revision number can imply. That left 228 loc records misaligned on the ambient-sound retain byte. Fixed by resolving the cache directory name to a declared profile. | Consumption failures on kronos and osrs184 only, both dropping to zero once the quirk was applied. Incidentally the best end-to-end validation that the quirk mechanism works. |
 
 ### D7. A regression I introduced and caught

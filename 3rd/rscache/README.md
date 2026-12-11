@@ -10,8 +10,8 @@ generations and a range of game revisions.
 
 Every byte layout below was verified against the caches in this repo — `cache`,
 `cache.643`, `cache.jan2026`, `cache.kronos`, `cache.osrs184`, `cache.osrs230`,
-`cache.osrs239`, `cache254` and `cache254.lostcity` — by decoding, re-encoding and
-comparing. Where a field's meaning is inferred rather than confirmed, it says so.
+`cache.osrs239`, `cache254`, `cache254.lostcity` and `cache.osrs1` — by decoding,
+re-encoding and comparing. Where a field's meaning is inferred rather than confirmed, it says so.
 
 > **[EXCEPTIONS.md](EXCEPTIONS.md)** is the companion to this file: every place the
 > implementation departed from its plan, stopped short of complete, or accepted a
@@ -354,6 +354,7 @@ Measured across the caches here:
 | `cache`, `cache.jan2026`, `cache.osrs230`, `cache.osrs239` | 7 | 4, 5 |
 | `cache.643` | 6 | 0, 1 |
 | `cache.kronos`, `cache.osrs184` | 5 and 6 mixed | 0, 1 |
+| `cache.osrs1` | 5 (tables 0, 1, 9, 10, 11, 15) and 6 | 0, 1 |
 
 **No cache in this repo sets the whirlpool flag.** The digest is implemented
 (`RSCache_Whirlpool`) so a cache that does set it round-trips, but nothing here
@@ -562,6 +563,7 @@ Derived helpers: `RSCache_IsDat1`, `RSCache_IsOsrs`, `RSCache_IsRs2Dat2`.
 | Name | game | epoch | revision |
 |---|---|---|---|
 | `lc254`, `lc245_2` | rs2 | dat1 | 254 / 245 |
+| `osrs1` | oldschool | dat2 | 1 (the February 2013 launch build) |
 | `osrs184`, `kronos` | oldschool | dat2 | 184 (+ Kronos quirk) |
 | `osrs230`, `osrs233`, `osrs239` | oldschool | dat2 | 230 / 233 / 239 |
 | `643`, `rs643` | rs2 | dat2 | 643 |
@@ -590,11 +592,17 @@ same four flags (`--game/--epoch/--revision/--quirks`) or `--rev <name>`.
 | map locs | OldSchool game ≥ 237 | archives stored plain; no keys shipped or applied |
 | map locs | RS2 dat2 game ≥ 414 | archives XTEA-encrypted (dat2 itself from ~377; XTEA from 414) |
 | map locs | quirk VOID_RS634_NO_XTEAS | Void 634 pre-stripped keys; treat locs as plain |
-| map tables | OldSchool caches without archive identifiers | one multi-file archive per region id (`(x<<8)|z`); file 0 = terrain, file 1 = locs (named `mX_Z`/`lX_Z` lookup is preferred when identifiers exist) |
+| map tables | OldSchool caches without archive identifiers | one multi-file archive per region id (`(x<<8)|z`); file 0 = terrain, file 1 = locs (named `mX_Z`/`lX_Z` lookup is preferred when identifiers exist; a region-id archive with fewer than two files is some named square's file, not a group — `cache.osrs1` numbers its 1,852 named archives densely from 0, so every square with x < 8 used to resolve to another square's bytes) |
 | loc | quirk KRONOS | opcodes 78/79 omit a byte |
+| loc | codec LOC_OSRS1 (profile `osrs1`) | opcodes 78/79 omit the retain byte; no 61/82/92/249 in the stream |
+| component | codec DAT2_COMPONENT_OSRS1 (profile `osrs1`) | IF3 without the four size/position mode bytes, the type-0 no-click-through byte, the type-6 trailing short and the type-9 line direction; type 5 reads one tiling byte and no alpha |
+| clientscript | codec CLIENTSCRIPT_OSRS1 (profile `osrs1`) | the launch container: 12-byte trailer, no switch tables, unsigned byte operands for opcodes >= 100 and 21/38/39 |
 | sound | RS2 dat1 game 377 | tone records gain a trailing filter + its envelope; the mixer clamps instead of wrapping |
 
-Map XTEA cannot be answered from the key file. Pre-237 OldSchool caches ship keys;
+Map XTEA cannot be answered from the key file. Pre-237 OldSchool caches ship keys —
+though not for every square: 145 of `cache.osrs1`'s 926 loc archives are stored plain
+(88 of them hold locs), and `tools/xteas_from_openrs2.py` writes an all-zero key for
+each, which every reader takes as "no key";
 `cache.osrs239` ships none because the archives are plain. RS2 dat2 caches from 414
 (including 643) ship keys; Void's modified 634 cache does not (`void_rs634_no_xteas`).
 Sniffing "is there a key for this square?" fails both
@@ -756,6 +764,23 @@ is the one place the library treats cache strings as text rather than as bytes
 (A2), because a `.cs2` file is text: a `0xA0` in a message is a non-breaking
 space, and emitting it raw makes the listing invalid UTF-8.
 
+**Three containers.** `RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_*` names them, and
+`RSCache_ClientScriptFlags` picks one from the profile:
+
+| Container | Profiles | Trailer | Operands |
+|---|---|---|---|
+| LAUNCH | `osrs1` | last 12 bytes: u32 op count, u16 int/string locals, u16 int/string arguments; no switch tables | string for opcode 3; an unsigned byte for opcodes >= 100 and 21, 38, 39; else an int |
+| LEGACY | OldSchool before 237 | the switch-table block and its u16 length | as later |
+| MODERN | OldSchool 237 on | adds long locals/arguments | as later |
+
+The launch container's script name is the same leading string; none of
+`cache.osrs1`'s 209 scripts carry one. Its try validates the whole body (the op
+count fits, every operand lands, the last op ends on the trailer), and LEGACY and
+MODERN both refuse all 209 scripts, which is why a loader that does not know the
+profile can try the three in order (src/cache/rscache_io.h). Opcode numbering is a
+separate question — the decoded form is the same `RSCache_CS2_Script` whatever
+the dialect.
+
 ## Writing a cache
 
 The write path mirrors the read path stage for stage.
@@ -850,6 +875,7 @@ Tests:
 | `test_container` | archive, group, jagfile, `.idx`, reference table round trips; and a synthetic cache written to disk and reopened |
 | `test_roundtrip` | per-datatype encode/decode over every cache in the corpus |
 | `test_cs2` | the CS2 decompiler against RuneStar/cs2's own output, script by script |
+| `test_osrs1` | the `osrs1` profile over every record of `cache.osrs1`: all 16 reference tables byte-exact; every config group (exact consumption, stable re-encode, byte-exact where the packer's order is ours); all 24,892 components, 27,612 models, 1,563 framemaps, 89,866 frames, 926 map squares (locs through `xteas.json`), 1,041 sprite packs, 55 textures, 10 font metrics, 209 scripts; spot checks by value (obj 995/4151/1351, npc 0 "Hans", locs 1276/1530, the welcome screen's text). Prints SKIPPED without the cache |
 | `test_bzip_interop.sh` | our bzip2 streams verified by the reference `bzip2 -t` and `-dc` |
 
 `test_roundtrip` takes the corpus location as its argument; `make test` passes the

@@ -30,6 +30,9 @@ struct Task_Dat2MapLoad
     /* The scenery load of a cache whose map locs are encrypted: the square's
      * loc key, as the platform's key store answered it (TORIRS_IOK_MAP_KEY). */
     int keyed;
+    /* No key for a square of an encrypted cache: read plain instead, and if
+     * that fails too say the key is what is missing. */
+    int keyless;
     int32_t key[4];
     /* The scenery archive, kept across the key read's yield (a protothread's
      * locals do not survive one). */
@@ -72,9 +75,14 @@ task_dat2_map_resolve(
     if( named >= 0 )
         return named;
 
+    /* A region group holds terrain and locs as files 0 and 1; a one-file
+     * archive at the region id is another square's named m/l file. The launch
+     * cache numbers its named archives 0..1851, so without this every square
+     * with x < 8 would resolve to some other square's bytes. */
     int region_id = RSCache_MapSquareId(map_x, map_z);
     if( region_id >= 0 && region_id < table->archive_count &&
-        RSCache_ReferenceTableHasArchive(table, region_id) )
+        RSCache_ReferenceTableHasArchive(table, region_id) &&
+        RSCache_ReferenceTableChildCount(table, region_id) >= 2 )
         return region_id;
     return -1;
 }
@@ -191,8 +199,14 @@ Task_Dat2MapTerrainLoad_Run(
 }
 
 /* The answer to the scenery load's TORIRS_IOK_MAP_KEY read, taken into the
- * task: 1 with the key; 0 when there is none (said, unless the store is a
- * worker's that has not been given it: NOT_RESIDENT, counted on the item). */
+ * task: 1 with the key; 0 when the store has none; -1 when the store is a
+ * worker's that has not been given it (NOT_RESIDENT, counted on the item).
+ *
+ * "None" is not yet an error. A cache of the encrypted era still ships some
+ * squares plain: the launch cache (OldSchool 1) has 145 of its 926 loc
+ * archives unencrypted, 88 of them holding locs (165,335 in all), and a key
+ * file says so with an all-zero key -- which the key store drops on Put. The
+ * caller reads such a square plain and reports only if that fails too. */
 static int
 map_key_take(
     struct ToriRS_IOBatch* io,
@@ -206,10 +220,8 @@ map_key_take(
     ToriRS_IO_ClearItem(item);
     if( error == 0 )
         return 1;
-    if( error != TORIRS_IO_ERR_NOT_RESIDENT )
-        TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
-                   "server sent one)\n",
-                   task->map_x, task->map_z);
+    if( error == TORIRS_IO_ERR_NOT_RESIDENT )
+        return -1;
     return 0;
 }
 
@@ -228,6 +240,7 @@ Task_Dat2MapSceneryLoad_Run(
     int size;
     int map_id = CacheProvider_MapId(task->map_x, task->map_z);
     int archive_id = -1;
+    int key_answer;
 
     PT_BEGIN(&task->pt);
 
@@ -279,15 +292,26 @@ Task_Dat2MapSceneryLoad_Run(
      * then the archive read decrypted with it. A worker's store that has not
      * been given the key yet answers NOT_RESIDENT, and so does this load. */
     task->keyed = RSCache_MapLocsEncrypted(CacheProvider_Profile(&task->bc->base));
+    task->keyless = 0;
     task->locs_archive = archive_id;
     if( task->keyed )
     {
         ToriRS_IO_QueueMapKey(io, 0, task->map_x, task->map_z);
         PT_YIELD(&task->pt);
-        if( !map_key_take(io, task) )
+        key_answer = map_key_take(io, task);
+        if( key_answer < 0 )
             PT_EXIT(&task->pt);
-        ToriRS_IO_QueueCacheKeyed(io, 0, 0, RSCACHE_DAT2_TABLE_MAPS, task->locs_archive,
-                                  TORIRS_IO_CACHE_DAT2, task->key);
+        if( key_answer > 0 )
+            ToriRS_IO_QueueCacheKeyed(io, 0, 0, RSCACHE_DAT2_TABLE_MAPS, task->locs_archive,
+                                      TORIRS_IO_CACHE_DAT2, task->key);
+        else
+        {
+            /* A plain square of an encrypted-era cache (map_key_take says
+             * why). An encrypted archive read without its key fails to
+             * inflate, so this cannot hand back garbage as locs. */
+            task->keyless = 1;
+            RSCache_IO_Dat2MapArchiveLoad(io, 0, task->locs_archive);
+        }
     }
     else
         RSCache_IO_Dat2MapArchiveLoad(io, 0, archive_id);
@@ -299,6 +323,13 @@ Task_Dat2MapSceneryLoad_Run(
                    "square's other key, or the next one a server sends, is used)\n",
                    task->map_x, task->map_z);
     archive = RSCache_IO_Dat2MapArchiveDecode(io, 0);
+    if( !archive && task->keyless )
+    {
+        TORIRS_ERR("map (%d,%d): no loc key for its encrypted scenery (no key file has one and no "
+                   "server sent one, and it does not read plain)\n",
+                   task->map_x, task->map_z);
+        PT_EXIT(&task->pt);
+    }
     if( !archive )
     {
         TORIRS_ERR("Failed to load scenery archive for map (%d,%d)\n", task->map_x, task->map_z);

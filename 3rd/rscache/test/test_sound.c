@@ -55,6 +55,7 @@ struct dat2_entry
 };
 
 static const struct dat2_entry DAT2_CACHES[] = {
+    { "cache.osrs1", "osrs1" },
     { "cache.osrs184", "osrs184" },
     { "cache.kronos", "kronos" },
     { "cache.osrs230", "osrs230" },

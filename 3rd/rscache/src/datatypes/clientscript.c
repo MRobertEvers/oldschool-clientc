@@ -45,6 +45,36 @@ cs2_operand_uses_int8(int opcode)
            opcode == RSCACHE_CS2_OP_POP_LONG_DISCARD || opcode == RSCACHE_CS2_OP_PUSH_NULL;
 }
 
+/* The launch client's whole operand rule (ClientScript.get): 3 is a string,
+ * >= 100 and 21/38/39 a byte, anything else a u32. */
+#define RSCACHE_CS2_OP_PUSH_CONSTANT_STRING 3
+
+static bool
+cs2_launch_operand_is_byte(int opcode)
+{
+    return opcode >= 100 || opcode == RSCACHE_CS2_OP_RETURN ||
+           opcode == RSCACHE_CS2_OP_POP_INT_DISCARD ||
+           opcode == RSCACHE_CS2_OP_POP_STRING_DISCARD;
+}
+
+static void
+cs2_launch_read_operand(
+    struct RSCache_Buffer* body,
+    int opcode,
+    int op_index,
+    struct RSCache_CS2_Script* script)
+{
+    if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
+    {
+        script->string_operands[op_index] = RSCache_BufferReadStringNullTerminated(body);
+        script->int_operands[op_index] = 0;
+    }
+    else if( cs2_launch_operand_is_byte(opcode) )
+        script->int_operands[op_index] = (int)RSCache_BufferG1(body);
+    else
+        script->int_operands[op_index] = RSCache_BufferG4(body);
+}
+
 static bool
 cs2_script_read_operand(
     struct RSCache_Buffer* body,
@@ -92,6 +122,7 @@ cs2_script_parse_body(
     int data_size,
     int trailer_pos,
     int op_count,
+    bool launch,
     struct RSCache_CS2_Script* script)
 {
     struct RSCache_Buffer body;
@@ -103,7 +134,9 @@ cs2_script_parse_body(
     {
         int opcode = (int)RSCache_BufferG2(&body);
         script->opcodes[op] = (uint16_t)opcode;
-        if( !cs2_script_read_operand(&body, opcode, op, script) )
+        if( launch )
+            cs2_launch_read_operand(&body, opcode, op, script);
+        else if( !cs2_script_read_operand(&body, opcode, op, script) )
             return false;
         op++;
     }
@@ -211,13 +244,70 @@ cs2_script_try_decode_footer(
         return NULL;
     }
 
-    if( !cs2_script_parse_body(data, data_size, trailer_pos, op_count, script) )
+    if( !cs2_script_parse_body(data, data_size, trailer_pos, op_count, false, script) )
     {
         RSCache_ClientScriptFree(out);
         return NULL;
     }
 
     script->op_count = op_count;
+    return out;
+}
+
+/* Bytes in the launch build's fixed trailer. */
+#define CS2_SCRIPT_TRAILER_LAUNCH 12
+
+/* The launch container: a fixed 12-byte trailer at the very end, no switch
+ * tables, no length field. Still a validating try, like the others: the body
+ * must hold exactly `op_count` ops and end where the trailer begins. */
+static struct RSCache_ClientScript*
+cs2_script_try_decode_launch(
+    int script_id,
+    const uint8_t* data,
+    int data_size)
+{
+    int trailer_pos = data_size - CS2_SCRIPT_TRAILER_LAUNCH;
+    if( trailer_pos < 1 )
+        return NULL;
+
+    struct RSCache_Buffer trailer;
+    RSCache_BufferInit(&trailer, (uint8_t*)data + trailer_pos, CS2_SCRIPT_TRAILER_LAUNCH);
+
+    int op_count = RSCache_BufferG4(&trailer);
+    int local_int_count = (int)RSCache_BufferG2(&trailer);
+    int local_string_count = (int)RSCache_BufferG2(&trailer);
+    int int_argument_count = (int)RSCache_BufferG2(&trailer);
+    int string_argument_count = (int)RSCache_BufferG2(&trailer);
+    /* Every op is at least its two opcode bytes. */
+    if( op_count <= 0 || op_count > trailer_pos / 2 )
+        return NULL;
+
+    struct RSCache_ClientScript* out = RSCACHE_CALLOC(1, sizeof(*out));
+    assert(out);
+
+    struct RSCache_CS2_Script* script = &out->script;
+    RSCache_CS2_ScriptInit(script);
+    script->script_id = script_id;
+    script->local_int_count = local_int_count;
+    script->local_string_count = local_string_count;
+    script->int_argument_count = int_argument_count;
+    script->string_argument_count = string_argument_count;
+    script->op_count = op_count;
+
+    script->opcodes = RSCACHE_CALLOC((size_t)op_count, sizeof(uint16_t));
+    script->int_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(int));
+    script->long_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(int64_t));
+    script->string_operands = RSCACHE_CALLOC((size_t)op_count, sizeof(char*));
+    assert(script->opcodes);
+    assert(script->int_operands);
+    assert(script->long_operands);
+    assert(script->string_operands);
+
+    if( !cs2_script_parse_body(data, data_size, trailer_pos, op_count, true, script) )
+    {
+        RSCache_ClientScriptFree(out);
+        return NULL;
+    }
     return out;
 }
 
@@ -306,10 +396,42 @@ RSCache_ClientScriptEncodeFlags(
     if( out_capacity < RSCache_ClientScriptEncodeBound(script) )
         return 0;
 
+    bool launch = (flags & RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH) != 0;
     bool legacy = flags == RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY;
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
+
+    if( launch )
+    {
+        /* No switch tables and no long operand exist in the launch container:
+         * a script carrying either cannot be written in it. */
+        if( cs2->switch_table_count != 0 || cs2->local_long_count != 0 ||
+            cs2->long_argument_count != 0 )
+            return 0;
+        pjstr(&buffer, cs2->signature ? cs2->signature : "", RSCACHE_JSTR_TERMINATOR_NULL);
+        for( int i = 0; i < cs2->op_count; i++ )
+        {
+            int opcode = (int)cs2->opcodes[i];
+            p2(&buffer, opcode);
+            if( opcode == RSCACHE_CS2_OP_PUSH_CONSTANT_STRING )
+                pjstr(
+                    &buffer,
+                    cs2->string_operands && cs2->string_operands[i] ? cs2->string_operands[i]
+                                                                    : "",
+                    RSCACHE_JSTR_TERMINATOR_NULL);
+            else if( cs2_launch_operand_is_byte(opcode) )
+                p1(&buffer, cs2->int_operands[i]);
+            else
+                p4(&buffer, cs2->int_operands[i]);
+        }
+        p4(&buffer, cs2->op_count);
+        p2(&buffer, cs2->local_int_count);
+        p2(&buffer, cs2->local_string_count);
+        p2(&buffer, cs2->int_argument_count);
+        p2(&buffer, cs2->string_argument_count);
+        return buffer.position;
+    }
 
     pjstr(&buffer, cs2->signature ? cs2->signature : "", RSCACHE_JSTR_TERMINATOR_NULL);
 
@@ -368,10 +490,23 @@ RSCache_ClientScriptEncode(
 }
 
 int
+RSCache_ClientScriptCodecVersion(const struct RSCache* cache)
+{
+    assert(cache);
+    int derived = RSCache_RevisionAtLeastOsrs(
+                      cache, RSCACHE_TYPE_CLIENTSCRIPT, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false)
+                      ? RSCACHE_CODEC_CLIENTSCRIPT_MODERN
+                      : RSCACHE_CODEC_CLIENTSCRIPT_LEGACY;
+    return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_CLIENTSCRIPT, derived);
+}
+
+int
 RSCache_ClientScriptFlags(const struct RSCache* cache)
 {
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_CLIENTSCRIPT, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
+    int codec = RSCache_ClientScriptCodecVersion(cache);
+    if( codec == RSCACHE_CODEC_CLIENTSCRIPT_OSRS1 )
+        return RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH;
+    if( codec == RSCACHE_CODEC_CLIENTSCRIPT_MODERN )
         return RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN;
     return RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY;
 }
@@ -386,11 +521,13 @@ RSCache_ClientScriptNewFromDecodeFlags(
     assert(data);
     assert(data_size > 0);
 
+    bool launch = (flags & RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LAUNCH) != 0;
     bool legacy = (flags & RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY) != 0;
     int footer_size = legacy ? CS2_SCRIPT_TRAILER_FOOTER_LEGACY : CS2_SCRIPT_TRAILER_FOOTER_MODERN;
 
     struct RSCache_ClientScript* decoded =
-        cs2_script_try_decode_footer(script_id, data, data_size, footer_size, legacy);
+        launch ? cs2_script_try_decode_launch(script_id, data, data_size)
+               : cs2_script_try_decode_footer(script_id, data, data_size, footer_size, legacy);
     if( decoded )
         return decoded;
 
@@ -401,7 +538,7 @@ RSCache_ClientScriptNewFromDecodeFlags(
         stderr,
         "RSCache_ClientScriptNewFromDecodeFlags: script %d decode failed (trailer=%s)\n",
         script_id,
-        legacy ? "legacy" : "modern");
+        launch ? "launch" : legacy ? "legacy" : "modern");
     return NULL;
 }
 

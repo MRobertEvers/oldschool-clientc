@@ -36,12 +36,14 @@
 /* Only caches with a music-samples table are worth opening; the RS2-era dat2
  * caches in the corpus predate the Vorbis soundbank. */
 static const char* MUSIC_CACHES[] = {
+    "cache.osrs1",
     "cache.osrs184",
     "cache.osrs230",
     "cache.osrs239",
 };
 
 static const char* MUSIC_PROFILES[] = {
+    "osrs1",
     "osrs184",
     "osrs230",
     "osrs239",
