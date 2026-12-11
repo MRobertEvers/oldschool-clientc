@@ -694,6 +694,16 @@ census_maps(
         by_name[a].archive_id = rt->ids[a];
     }
     qsort(by_name, (size_t)rt->id_count, sizeof(*by_name), name_entry_cmp);
+    bool named_squares = false;
+    for( int x = 0; x < 256 && !named_squares; x++ )
+    {
+        for( int z = 0; z < 256 && !named_squares; z++ )
+        {
+            char name[32];
+            snprintf(name, sizeof(name), "m%d_%d", x, z);
+            named_squares = by_name_find(by_name, rt->id_count, name_hash(name)) >= 0;
+        }
+    }
     for( int x = 0; x < 256; x++ )
     {
         for( int z = 0; z < 256; z++ )
@@ -706,10 +716,12 @@ census_maps(
                 snprintf(name, sizeof(name), "%c%d_%d", half ? 'l' : 'm', x, z);
                 int archive_id = by_name_find(by_name, rt->id_count, name_hash(name));
                 bool grouped = false;
-                if( archive_id < 0 )
+                if( archive_id < 0 && !named_squares )
                 {
                     /* OldSchool 237 on: one archive per square, id (x << 8) | z,
-                     * terrain file 0 and locs file 1, stored plain. */
+                     * terrain file 0 and locs file 1, stored plain. Only where
+                     * the table names no square at all: in a named table that id
+                     * is some other square's archive. */
                     int region = (x << 8) | z;
                     if( RSCache_ReferenceTableHasArchive(rt, region) )
                     {
