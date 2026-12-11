@@ -18,10 +18,10 @@
 #
 # What it does NOT do
 # -------------------
-# It does not revert `pack/*.alloc`. Those are shared id ledgers: reverting them
-# to HEAD desynchronises them from scripts that were already committed against
-# newer ids, which breaks unrelated content (agilityarena, tbwt). The copy keeps
-# the working-tree allocs, so a residual error in someone else's *committed*
+# It does not revert `pack/*.names`. Those are shared name tables: reverting them
+# to HEAD drops names that scripts already committed against them use, which
+# breaks unrelated content (agilityarena, tbwt). The copy keeps the
+# working-tree tables, so a residual error in someone else's *committed*
 # script is expected and is not yours.
 #
 # How to read the result

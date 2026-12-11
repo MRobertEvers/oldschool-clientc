@@ -539,7 +539,7 @@ selftest_quest_animalmagnetism(struct ToriRSServer* srv, struct ToriRSServerPlay
     anma_pass("give_twigs", "OPNPC1", "anma_main=200");
 
     /* Solve: all-on then toggle 0,2,3,5,6,7. Drive one toggle from near-solved. */
-    if( varp_notes >= 0 && varp_notes < TORIRSSERVER_VARP_COUNT )
+    if( varp_notes >= 0 && ToriRSServer_VarpSlot(varp_notes) >= 0 )
         ToriRSServer_VarpPut(player, varp_notes, 275);
     if( btn1 > 0 )
     {
@@ -582,7 +582,7 @@ selftest_quest_animalmagnetism(struct ToriRSServer* srv, struct ToriRSServerPlay
     SELFTEST_CHECK(selftest_count_obj(player, obj_container) == 1, "should hold container");
     anma_pass("make_container", "OPHELDU", "anma_main=230");
 
-    qp_before = (varp_qp >= 0 && varp_qp < TORIRSSERVER_VARP_COUNT) ? ToriRSServer_Varp(player, varp_qp) : 0;
+    qp_before = (varp_qp >= 0 && ToriRSServer_VarpSlot(varp_qp) >= 0) ? ToriRSServer_Varp(player, varp_qp) : 0;
     xp_before = (stat_craft >= 0 && stat_craft < TORIRSSERVER_STAT_COUNT)
                     ? player->stat_xp_tenths[stat_craft]
                     : 0;
@@ -593,7 +593,7 @@ selftest_quest_animalmagnetism(struct ToriRSServer* srv, struct ToriRSServerPlay
     SELFTEST_CHECK(anma_state(player, varbit_anma) == 240, "completion should write 240, got %d",
                    anma_state(player, varbit_anma));
     SELFTEST_CHECK(selftest_count_obj(player, obj_attractor) == 1, "should grant attractor below 50 ranged");
-    if( varp_qp >= 0 && varp_qp < TORIRSSERVER_VARP_COUNT )
+    if( varp_qp >= 0 && ToriRSServer_VarpSlot(varp_qp) >= 0 )
         SELFTEST_CHECK(ToriRSServer_Varp(player, varp_qp) == qp_before + 1, "completion should award +1 QP");
     if( stat_craft >= 0 && stat_craft < TORIRSSERVER_STAT_COUNT )
         SELFTEST_CHECK(player->stat_xp_tenths[stat_craft] == xp_before + 10000,

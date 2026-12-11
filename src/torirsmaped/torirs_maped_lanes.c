@@ -900,10 +900,8 @@ ToriRSMapEdLanes_LinkDirectory(
  *  and explode on a write like every other. */
 static const char* const k_linked[] = { "animayas", "animsets", "binary", "fonts", "framemaps", "jingles",
     "models", "samples", "songs", "sprites", "synth", "textures", "wiki", "npc_combat", NULL };
-/** Copied, not linked. Not because a ledger is rewritten in place:
- *  tools/ss_allocate.py has written by a temporary and os.replace since
- *  2026-11-07, which a link would survive. pack/ stays a copy because a
- *  lane and its base both append ids to the same ledgers, and Follow's
+/** Copied, not linked. pack/ stays a copy because a lane and its base both
+ *  append names to the same tables (pack/<ns>.names), and Follow's
  *  three-way check (follow_copied) needs the lane's own copy and the
  *  ancestor it was taken from (<lane>/ancestor/pack) to tell the lane's
  *  appends from the base's. */

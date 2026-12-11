@@ -39,6 +39,12 @@ vars    Every varp, varbit and varc name loses its id
         so an old spelling committed after the first run is still rewritten.
         varn and vars names carry no id and no Jagex name can share them;
         they are left as spelled.
+        A Jagex id whose gameval (index 24) gives a name must carry that
+        name: any other spelling is an ERROR naming both, and the step
+        writes nothing until the tree says the cache's name. An id whose
+        gameval gives none is listed for review (an older revision's name,
+        or ours on a Jagex id: say so with `--ours` or `// authored`). On a
+        revision whose gameval labels every var, that list is empty.
 
 maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
         instead of by id: `0 2 12: 64459 4 3` -> `0 2 12: qbd_cave_wall 4 3`.
@@ -46,12 +52,13 @@ maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
         the tree's (a name is used only where the lane's tables bind it
         exactly once).
 
-tables  Our name tables lose their ids. Each `pack/<type>.alloc` (and a
-        lane's) becomes a bare-name table, split by side: names
-        `<type>.client` lists go to `pack/names/<type>.client.names`, the rest
-        to `pack/names/<type>.server.names`; `.client`, `.server` and
-        `.alloc` are deleted. A table the client cache reads keeps its ids
-        (see `CLIENT_PINNED`).
+tables  Our name tables lose their ids (rule 3). Each `pack/<type>.alloc`
+        (the root's and each lane's) becomes `pack/<type>.names` in the same
+        line order: a name that tree's `<type>.client` listed stays pinned
+        (`id=name`, a client cache holds it), every other one is a bare name
+        the build numbers (rscache_nameids.h); `.alloc`, `.client`,
+        `.server` and content.ini's `[namespace:*] base =` floors go.
+        `--report-ids FILE` writes `ns old new name lane` per record.
 
 `--code <repo>` applies the vars rename to that checkout's text sources too
 (C, headers, Python, makefiles, docs), the same whole-token rule.
@@ -62,6 +69,7 @@ tables  Our name tables lose their ids. Each `pack/<type>.alloc` (and a
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import re
 import struct
@@ -238,7 +246,9 @@ def block_names(dirs: list[Path], kind: str) -> set[str]:
     for d in dirs:
         if not d.exists():
             continue
-        for root, _dirs, files in os.walk(d):
+        if under_revision(d):
+            continue
+        for root, _dirs, files in walk_tree(d):
             for f in files:
                 if f == f"all.{kind}" or f.endswith(f".{kind}"):
                     text = Path(root, f).read_text(encoding="utf-8", errors="replace")
@@ -261,6 +271,10 @@ class VarMap:
         # this tree authored on a Jagex id. Nothing in the tree says which;
         # a `// authored` note on the line, or `--ours`, says ours.
         self.review: list[tuple[str, int, str, str | None]] = []
+        # Names at an id the cache holds whose gameval DOES give a name, and
+        # a different one: an error, with both spellings (the cache's name
+        # wins; nothing is renamed by this tool on its own say-so).
+        self.mismatch: list[tuple[str, int, str, str]] = []
         ours_list = ours_list or set()
         files = cache_file_ids(cache, 2)
         in_cache = {k: set(files.get(g, [])) for k, g in CONFIG_GROUP.items()}
@@ -273,7 +287,7 @@ class VarMap:
                 gameval[k] = {}
         authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / f"all.{k}.compack")
                         if "authored" in note} for k in OLD_PREFIX}
-        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
             if (tree / "ported").is_dir() else []
 
         for kind in OLD_PREFIX:
@@ -284,9 +298,23 @@ class VarMap:
                 rest = m.group(3) if m else None
                 ours = (ident not in in_cache[kind] and name in main_blocks) \
                     or ident in authored[kind] or name in ours_list or (rest in ours_list)
-                if m and ident in in_cache[kind] and rest != f"{kind}_{ident}" \
-                        and gameval[kind] and gameval[kind].get(ident) != rest:
-                    self.review.append((kind, ident, name, gameval[kind].get(ident)))
+                # The name as the cache would say it: the old spelling's tail,
+                # or a migrated Jagex spelling's (`varbit_<base>`).
+                if m:
+                    cur = rest
+                elif name == f"{kind}_{ident}":
+                    cur = name  # the placeholder, as the old spelling's tail was
+                elif name.startswith(f"{kind}_") and not name.startswith(f"{kind}_{TORIRS}_"):
+                    cur = name[len(kind) + 1:]
+                else:
+                    cur = None
+                given = gameval[kind].get(ident) if gameval[kind] else None
+                if cur is not None and ident in in_cache[kind] and not ours and given \
+                        and given != cur:
+                    self.mismatch.append((kind, ident, name, new_var_name(kind, ident, given, False)))
+                elif cur is not None and ident in in_cache[kind] and cur != f"{kind}_{ident}" \
+                        and gameval[kind] and given is None:
+                    self.review.append((kind, ident, name, None))
                 self._add(kind, ident, name, ours=ours, why="table")
             for ident, name in read_table(tree / "pack" / f"{kind}.alloc"):
                 self._add(kind, ident, name, ours=True, why="alloc")
@@ -506,11 +534,42 @@ def restamp(text: str) -> str:
     return text[:j] + f"{fnv1a64(_bytes(text[:i])):016x}" + text[j + 16:]
 
 
+# A revision's own folder (`configs/osrs1`, `pack/osrs1`, `server/scripts/osrs1`,
+# ...) is marked by a `.revision` file: its names are that revision's cache's,
+# not the tree's, so this tool never reads or rewrites anything under one.
+REVISION_MARKER = ".revision"
+
+
+@functools.lru_cache(maxsize=None)
+def is_revision_dir(d: Path) -> bool:
+    return (d / REVISION_MARKER).is_file()
+
+
+def under_revision(path: Path) -> bool:
+    """`path` is in (or is) a folder a `.revision` file marks."""
+    d = path if path.is_dir() else path.parent
+    for p in (d, *d.parents):
+        if is_revision_dir(p):
+            return True
+    return False
+
+
+def walk_tree(top: Path):
+    """os.walk, never entering a revision's own folder."""
+    for root, dirs, files in os.walk(top):
+        if is_revision_dir(Path(root)):
+            dirs[:] = []
+            continue
+        dirs[:] = [d for d in dirs if not is_revision_dir(Path(root) / d)]
+        yield root, dirs, files
+
+
 def git_files(root: Path, sub: str = ".") -> list[Path]:
-    # Tracked and not-yet-added files alike (not ignored ones: build output).
+    # Tracked and not-yet-added files alike (not ignored ones: build output),
+    # outside every revision's own folder.
     out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "-co", "--exclude-standard", "--", sub],
                          capture_output=True, check=True).stdout.decode()
-    return [root / f for f in out.split("\0") if f]
+    return [root / f for f in out.split("\0") if f and not under_revision(root / f)]
 
 
 def text_of(path: Path) -> str | None:
@@ -564,65 +623,151 @@ def read_names_list(path: Path) -> list[str]:
     return out
 
 
-def step_tables(args, report: list[str]) -> None:
-    """The plan for our name tables losing their ids, computed and checked;
-    never written (see the docstring at the top: the readers of `.alloc`,
-    `.client` and `.server` have not moved, so the tree would not build).
+NAMES_HEADER = (
+    "// Our {ns} names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").\n"
+    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.\n"
+    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a\n"
+    "// new one at the end and never write an id for it.\n"
+)
 
-    Per namespace: a name a `.client` list names is client-visible and keeps
-    its pinned id (a client cache holds it, and every file that cache was
-    built from: a lane's packed maps, its interfaces, its clientscripts). Every
-    other ledger name is server-only and unpinned; the server packer's policy
-    (docs/PACK_REVCONFIG.md "How unpinned names get ids") gives it
-    0x01000000 + n in table order (the main tree's, then each lane's in name
-    order) then line order. `--report-ids FILE` writes `ns old new name` per
-    record; the map must be a bijection and must leave every client-visible id
-    where it is."""
-    if args.write:
-        raise SystemExit("tables: refused: the readers of pack/<type>.alloc, .client and .server "
-                         "(cachepack, the server's text boot, sscompile, the editor, torirsmaped) "
-                         "do not read bare-name tables yet; run without --write for the plan")
+
+def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
+    """`transmit=yes` -> `transmit=no` in the `.varp` blocks of `names`, in
+    the root and every lane. The names whose line changed (or would), sorted."""
+    hit = set()
+    for path in [p for p in git_files(tree) if p.suffix == ".varp"]:
+        text = path.read_text(encoding="utf-8", errors="surrogateescape")
+        out, block, changed = [], None, False
+        for line in text.splitlines(keepends=True):
+            m = re.match(r"\[([^\]]+)\]", line.strip())
+            if m:
+                block = m.group(1)
+            elif block in names and re.match(r"transmit\s*=\s*yes\b", line.strip()):
+                # `no`, not deleted: a record states every key (fields/varp.ini).
+                hit.add(block)
+                changed = True
+                line = re.sub(r"transmit(\s*)=(\s*)yes\b", r"transmit\1=\2no", line, count=1)
+            out.append(line)
+        if changed and write:
+            path.write_text("".join(out), encoding="utf-8", errors="surrogateescape")
+    return sorted(hit)
+
+
+def step_tables(args, report: list[str]) -> None:
+    """Our name tables lose their ids (rule 3 of phase 6).
+
+    Each `pack/<type>.alloc` (the root's, each lane's) becomes
+    `pack/<type>.names` in the same line order: a name some `.client` list
+    names stays pinned (`id=name`: a client cache holds it), every other one
+    is a bare name the build numbers (rscache_nameids.h). `.alloc`, `.client`
+    and `.server` are deleted. With `--report-ids FILE`, `ns old new name
+    lane` per record: the old ids against the build's (tools/name_ids.py),
+    which must be a bijection leaving every pinned id where it is.
+    Idempotent: a tree with no `.alloc` has nothing to convert."""
+    sys.path.insert(0, str(HERE))
+    import name_ids  # noqa: E402
+
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
         if (tree / "ported").is_dir() else []
     roots = [("main", tree)] + [(lane.name, lane) for lane in lanes]
     kinds = sorted({p.name[:-6] for _n, r in roots for p in (r / "pack").glob("*.alloc")})
-    rows = []
-    for ns in kinds:
-        client = set()
-        for _n, root in roots:
-            client.update(read_names_list(root / "pack" / f"{ns}.client"))
-        n = 0
-        old_ids: dict[int, str] = {}
-        new_ids: set[int] = set()
-        kept = moved = 0
-        for label, root in roots:
+    # A table pins exactly the names its own tree's `.client` listed: that
+    # tree's client cache holds them. A tree's `.client` may list a name only
+    # another tree's ledger holds (the summoning lane's 209 guide dbrows are in
+    # the root's dbrow.alloc): its table gains the pinned line (a repeat of the
+    # root's), so the id is fixed and the record routes to that tree's client
+    # only (rscache_nameids.h: a pin anywhere fixes the id everywhere).
+    allocs: dict[str, dict[str, int]] = {}
+    for _label, root in roots:
+        for ns in kinds:
             for ident, name in read_table(root / "pack" / f"{ns}.alloc"):
-                if ident in old_ids and old_ids[ident] != name:
-                    raise SystemExit(f"tables: {ns} {ident} is {old_ids[ident]} and {name}")
-                if ident in old_ids:
-                    continue
-                old_ids[ident] = name
+                allocs.setdefault(ns, {}).setdefault(name, ident)
+    old: dict[tuple[str, str], int] = {}
+    planned: dict[str, dict[str, bool]] = {}   # ns -> name -> pinned in some table
+    written = removed = 0
+    for label, root in roots:
+        for ns in kinds:
+            alloc = root / "pack" / f"{ns}.alloc"
+            client = set(read_names_list(root / "pack" / f"{ns}.client"))
+            lines = [NAMES_HEADER.format(ns=ns)]
+            have = set()
+            for ident, name in read_table(alloc):
+                old.setdefault((ns, name), ident)
+                have.add(name)
+                lines.append(f"{ident}={name}\n" if name in client else f"{name}\n")
+                planned.setdefault(ns, {}).setdefault(name, False)
                 if name in client:
-                    new = ident
-                    kept += 1
-                else:
-                    new = SERVER_ONLY_BASE + n
-                    n += 1
-                    moved += 1
-                if new in new_ids:
-                    raise SystemExit(f"tables: {ns}: two records get id {new}")
-                new_ids.add(new)
-                rows.append((ns, ident, new, name, label))
-        report.append(f"tables: {ns:9} {kept:5} client-visible keep their id, "
-                      f"{moved:5} server-only become unpinned "
-                      f"({SERVER_ONLY_BASE:#x}..{SERVER_ONLY_BASE + max(moved - 1, 0):#x})")
-    olds = {(r[0], r[1]) for r in rows}
-    news = {(r[0], r[2]) for r in rows}
-    report.append(f"tables: {len(rows)} records; the old->new map is "
-                  + ("a bijection" if len(olds) == len(news) == len(rows) else "NOT a bijection")
-                  + "; client-visible ids unchanged: "
-                  + str(all(r[1] == r[2] for r in rows if r[2] < SERVER_ONLY_BASE)))
+                    planned[ns][name] = True
+            extra = [n for n in read_names_list(root / "pack" / f"{ns}.client")
+                     if n not in have and n in allocs.get(ns, {})]
+            for name in extra:
+                lines.append(f"{allocs[ns][name]}={name}\n")
+                planned.setdefault(ns, {})[name] = True
+            if not alloc.exists() and not extra:
+                continue
+            out = root / "pack" / f"{ns}.names"
+            if args.write:
+                out.write_text("".join(lines), encoding="utf-8")
+            written += 1
+    gone = []
+    for _label, root in roots:
+        pack = root / "pack"
+        if pack.is_dir():
+            gone += sorted(p for p in pack.iterdir() if p.suffix in (".alloc", ".client", ".server"))
+    for path in gone:
+        if args.write:
+            path.unlink()
+        removed += 1
+    # content.ini's `[namespace:*] base = N` floors were ss_allocate.py's; the
+    # register now refuses them (content_register.c), so they go too.
+    floors = 0
+    for _label, root in roots:
+        ini = root / "content.ini"
+        if not ini.is_file():
+            continue
+        text = ini.read_text(encoding="utf-8", errors="surrogateescape")
+        out_lines, section = [], ""
+        for line in text.splitlines(keepends=True):
+            s = line.strip()
+            if s.startswith("["):
+                section = s
+            if section.startswith("[namespace:") and re.match(r"base\s*=", s):
+                floors += 1
+                continue
+            out_lines.append(line)
+        if args.write and len(out_lines) != len(text.splitlines(keepends=True)):
+            ini.write_text("".join(out_lines), encoding="utf-8", errors="surrogateescape")
+    report.append(f"tables: {written} .names table(s) written, {removed} .alloc/.client/.server file(s) removed, "
+                  f"{floors} content.ini floor(s) removed")
+    # A varp of ours no table pins is server-only: no client cache holds it,
+    # the encoder has dropped every send of it (it is past the client's varp
+    # array), and at the band the server refuses it at boot. So `transmit=yes`
+    # becomes `transmit=no`: the statement of what has always happened.
+    if planned and not args.write:
+        server_varps = {n for n, pinned in planned.get("varp", {}).items() if not pinned}
+    else:
+        rows = name_ids.name_ids(str(tree), "varp", repeats=True)
+        server_varps = {r[0] for r in rows} - {r[0] for r in rows if r[2]}
+    untransmitted = strip_transmit(tree, server_varps, args.write)
+    report.append(f"tables: {len(untransmitted)} server-only varp(s) go from transmit=yes to transmit=no"
+                  + (": " + ", ".join(untransmitted) if untransmitted else ""))
+    if not args.write or not old:
+        return
+    rows = []
+    pinned_moved = 0
+    news: set[tuple[str, int]] = set()
+    for ns in name_ids.namespaces(str(tree)):
+        for name, ident, pinned, lane in name_ids.name_ids(str(tree), ns):
+            before = old.get((ns, name))
+            if pinned and before is not None and before != ident:
+                pinned_moved += 1
+            news.add((ns, ident))
+            rows.append((ns, before, ident, name, lane or "main"))
+    report.append(f"tables: {len(rows)} names; old->new "
+                  + ("is a bijection" if len(news) == len(rows) == len({(r[0], r[1]) for r in rows}) else
+                     "is NOT a bijection")
+                  + f"; pinned ids moved: {pinned_moved}")
     if args.report_ids:
         with open(args.report_ids, "w") as f:
             for row in rows:
@@ -636,6 +781,13 @@ def step_vars(args, report: list[str]) -> None:
         if args.ours.exists():
             ours_list = {l.split("//")[0].strip() for l in args.ours.read_text().splitlines()} - {""}
     varmap = VarMap(tree, args.cache, ours_list)
+    if varmap.mismatch:
+        report.append(f"vars: ERROR: {len(varmap.mismatch)} Jagex id(s) whose gameval gives a name "
+                      "carry another; the cache's name is the name (nothing written):")
+        for kind, ident, name, want in varmap.mismatch:
+            report.append(f"  {kind} {ident}: the tree spells `{name}`, gameval says `{want}`")
+        args.errors = getattr(args, "errors", 0) + len(varmap.mismatch)
+        return
     repo = Path(subprocess.run(["git", "-C", str(tree), "rev-parse", "--show-toplevel"],
                                capture_output=True, text=True, check=True).stdout.strip())
     files = git_files(repo)
@@ -727,6 +879,8 @@ CODE_KEEPS_OLD = (
     "src/editor/editor_vars.c",
     "src/editor/editor_vars.h",
     "src/editor/test/editor_vars_test.c",
+    # Proves an id-carrying name (`varb346_golem_a`) is NOT read by the editor.
+    "src/editor/test/builder_test.c",
     "3rd/rscache/src/cs2/",
     "src/torirsserver/torirs_server_save.c",
     "src/torirsserver/torirs_server_save.h",
@@ -760,9 +914,11 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
     """id -> name of every loc the tree allocated that a square of `lane`
     (or of the main tree, `None`) can place: the main ledger and the lane's."""
     out: dict[int, str] = {}
-    sources = [tree / "pack" / "loc.alloc"]
+    # A loc a client cache holds is pinned in our table (`pack/loc.names`;
+    # before rule 3, `pack/loc.alloc`).
+    sources = [tree / "pack" / "loc.alloc", tree / "pack" / "loc.names"]
     if lane is not None:
-        sources.append(lane / "pack" / "loc.alloc")
+        sources += [lane / "pack" / "loc.alloc", lane / "pack" / "loc.names"]
     for path in sources:
         for ident, name in read_table(path):
             if ident in out and out[ident] != name:
@@ -778,7 +934,7 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
 
 def step_maps(args, report: list[str]) -> None:
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
         if (tree / "ported").is_dir() else []
     roots = [(None, tree / "maps")] + [(lane, lane / "maps") for lane in lanes]
     files = lines = 0
@@ -927,9 +1083,9 @@ def name_bare_vars(tree: Path, write: bool) -> tuple[int, int]:
     main = BareNames(tree)
     lanes = {}
     if (tree / "ported").is_dir():
-        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir()}
+        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir() and not is_revision_dir(p)}
     refs = files = 0
-    for root, dirs, names in os.walk(tree):
+    for root, dirs, names in walk_tree(tree):
         rel_root = Path(root).relative_to(tree)
         dirs[:] = sorted(d for d in dirs if not (rel_root == Path(".") and d in BARE_SKIP_DIRS)
                          and d != ".git")
@@ -980,9 +1136,7 @@ def main() -> int:
         args.code = args.code.resolve()
 
     report: list[str] = []
-    # `all` is the migration that can be applied today; the tables step is a
-    # plan (--step tables).
-    steps = ["vars", "maps"] if args.step == "all" else [args.step]
+    steps = ["vars", "maps", "tables"] if args.step == "all" else [args.step]
     for step in steps:
         globals()[f"step_{step}"](args, report)
     if not args.write:
@@ -990,7 +1144,7 @@ def main() -> int:
     print("\n".join(report))
     if args.report:
         args.report.write_text("\n".join(report) + "\n")
-    return 0
+    return 1 if getattr(args, "errors", 0) else 0
 
 
 if __name__ == "__main__":

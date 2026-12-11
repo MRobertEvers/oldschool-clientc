@@ -18,7 +18,7 @@
 #   5. The authoritative document answers a square open to a client that
 #      holds no document of its own.
 #   7. cfg-copy (SAVE_AS on a config record) through the daemon: the copy's
-#      block, its ledger id and its client membership line land byte-exact
+#      block and its pinned name table line land byte-exact
 #      on save; a second copy takes the next id; undo takes the whole copy
 #      back as one step; a taken name, a missing source and a non-config
 #      type are refused.
@@ -152,7 +152,7 @@ cp "$SCRATCH/server/scripts/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.
 printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/all.npc"
 printf '0=guard\n' > "$SCRATCH/configs/all.npc.compack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
-printf '// Which loc entities have a client half.\n' > "$SCRATCH/pack/loc.client"
+printf '// Our loc names.\n' > "$SCRATCH/pack/loc.names"
 
 # --repo-root '' disables baking: a test must never shell out to a cache build.
 "$DAEMON" "$PORT" --content-dir "$SCRATCH" --repo-root '' > "$SCRATCH/daemon.log" 2>&1 &
@@ -205,14 +205,13 @@ contains "$SCRATCH/open.log" "dirty map=0 loc=0" "a freshly opened square is cle
 
 # 7. cfg-copy through the daemon.
 cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.before"
-cp "$SCRATCH/pack/loc.client" "$SCRATCH/loc.client.before"
+cp "$SCRATCH/pack/loc.names" "$SCRATCH/loc.names.before"
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_loc > "$SCRATCH/copy.log" 2>&1 || true
-contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 64000" \
-    "cfg-copy coins the namespace's floor id (64000, the register's loc base)"
+contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
+    "cfg-copy pins the next id past the compack's highest (2)"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save.log" 2>&1 || true
 contains "$SCRATCH/copy_save.log" "loc:copy_loc" "save writes the copied record"
-contains "$SCRATCH/copy_save.log" "pack:loc.alloc" "and the ledger"
-contains "$SCRATCH/copy_save.log" "pack:loc.client" "and the client membership"
+contains "$SCRATCH/copy_save.log" "pack:loc.names" "and the name table"
 {
     cat "$SCRATCH/all.loc.before"
     printf '\n[copy_loc]\nname=Crate\nmodels=15402\nparam=a,1\ndesc=\nparam=b,2\nop1=Search\n'
@@ -224,28 +223,23 @@ else
     check 0 "configs/all.loc gains exactly [copy_loc] with every field, after a separator"
     diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/all.loc" | head -20
 fi
-{ cat "$SCRATCH/loc.client.before"; printf 'copy_loc\n'; } > "$SCRATCH/loc.client.expected"
-if cmp -s "$SCRATCH/loc.client.expected" "$SCRATCH/pack/loc.client"; then
-    check 1 "pack/loc.client gains exactly one copy_loc line"
+{ cat "$SCRATCH/loc.names.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.names.expected"
+if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/loc.names"; then
+    check 1 "pack/loc.names gains exactly one pinned 2=copy_loc line"
 else
-    check 0 "pack/loc.client gains exactly one copy_loc line"
+    check 0 "pack/loc.names gains exactly one pinned 2=copy_loc line"
 fi
-check "$( [ "$(tail -n 1 "$SCRATCH/pack/loc.alloc")" = "64000=copy_loc" ] && echo 1 )" \
-    "pack/loc.alloc ends with 64000=copy_loc"
-check "$( [ "$(grep -c 'allocated below this line by tools/ss_allocate.py' "$SCRATCH/pack/loc.alloc")" = 1 ] && echo 1 )" \
-    "the new ledger carries ss_allocate.py's marker once"
 cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.saved"
-cp "$SCRATCH/pack/loc.alloc" "$SCRATCH/loc.alloc.saved"
-cp "$SCRATCH/pack/loc.client" "$SCRATCH/loc.client.saved"
+cp "$SCRATCH/pack/loc.names" "$SCRATCH/loc.names.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
-contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 64001" \
+contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
     "a second copy takes the next id"
 "$CTL" --port "$PORT" undo > "$SCRATCH/copy_undo.log" 2>&1 || true
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
 lacks "$SCRATCH/copy_undo.log" "undo 0 command(s)" "and takes the copy back"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save2.log" 2>&1 || true
-for f in configs/all.loc pack/loc.alloc pack/loc.client; do
+for f in configs/all.loc pack/loc.names; do
     b=$(basename "$f")
     if cmp -s "$SCRATCH/$f" "$SCRATCH/$b.saved"; then
         check 1 "after undo + save, $f is byte-identical to before the second copy"

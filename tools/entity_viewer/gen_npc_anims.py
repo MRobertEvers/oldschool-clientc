@@ -203,53 +203,20 @@ def load_attackable(content_dir):
     return attackable, display
 
 
-def claim_server_membership(content_dir, names):
-    """Name every configured npc in `pack/npc.server`, and return how many were
-    new.
+def name_npcs(content_dir, names):
+    """Make every configured npc one the build can number, and return how many
+    names were new.
 
-    That file is the tree's statement of which npcs have a *server half*, and
-    `cachepack pack` routes on it: a record gets a server band only if this file
-    names it, and stating a server field without being named is a hard error —
-    "an entity cannot carry a field its own side does not receive". So giving an
-    npc `attack_anim` and leaving this file alone does not half-work, it fails
-    the pack.
-
-    `content.ini` declares this namespace `membership = authored`, meaning a
-    person decides and nothing regenerates the file. This does not regenerate it:
-    it merges, never removing a name and never rewriting the header, so what a
-    person put there stays. Adding a name is the true statement that an npc the
-    tree now configures has a server half.
+    There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
+    `cachepack pack` writes a server half for any record that states a server
+    field. What a record still needs is a name the build numbers -- a cache
+    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    bare (server-only) line (tools/name_ids.py, ensure_named).
     """
-    path = os.path.join(content_dir, "pack", "npc.server")
-    with open(path, encoding="utf-8") as f:
-        lines = f.read().splitlines()
-
-    listed = {l.strip() for l in lines
-              if l.strip() and not l.strip().startswith("//")}
-    new = sorted(set(names) - listed)
-    if not new:
-        return 0
-
-    # Insert in sorted position rather than rebuilding the file.
-    #
-    # Rebuilding looked simpler and was wrong: the roster carries an eight-line
-    # comment block *mid-file*, at the point where a `default` entry used to sit,
-    # explaining why it was removed. Splitting on "comments first, names after"
-    # swept those lines into the sorted body and scattered them. Walking the
-    # original lines leaves every comment exactly where its author put it.
-    out = []
-    pending = list(new)
-    for line in lines:
-        stripped = line.strip()
-        if stripped and not stripped.startswith("//"):
-            while pending and pending[0] < stripped:
-                out.append(pending.pop(0))
-        out.append(line)
-    out.extend(pending)
-
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
-    return len(new)
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import name_ids  # noqa: E402
+    return len(name_ids.ensure_named(content_dir, "npc", sorted(set(names))))
 
 
 # ---- the pick ---------------------------------------------------------------
@@ -433,8 +400,8 @@ def main():
         print("\n(dry run — pass --write to author the config)")
         return 0
 
-    added = claim_server_membership(args.content, [gv for gv, _ in picked.values()])
-    print(f"  pack/npc.server: {added} name(s) added")
+    added = name_npcs(args.content, [gv for gv, _ in picked.values()])
+    print(f"  pack/npc.names: {added} name(s) added")
 
     lines = [
         "// Per-npc attack / defend / death animations, generated.",

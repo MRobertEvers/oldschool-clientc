@@ -13,8 +13,8 @@
  *   CFG     one config record ("loc:newbie_door1"): the `[name]` block's text.
  *   IFACE   one interface ("if:bank"): the `.if` file's text.
  *   TEXT    a script (`rs2:<path under server/scripts>`, `cs2:<name>`), or a
- *           ledger / membership / member-index file an id allocation appends
- *           to (`pack:<ns>.alloc|client|server|pack`, `compack:<type>`).
+ *           name table / member-index file a new record appends to
+ *           (`pack:<ns>.names|pack`, `compack:<type>`).
  *   AREAS   the named areas and square collections ("areas",
  *           `editor/areas.txt`), held as text; AREA_* / COLLECTION_*
  *           commands go through the codec in editor_areas.h.

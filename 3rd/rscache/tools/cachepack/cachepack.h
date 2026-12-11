@@ -413,6 +413,13 @@ struct CP_Names
      * (`routing_client_member`). Empty unless a lane is included.
      */
     struct LC_Pack lane_client[CP_TYPE_COUNT];
+    /**
+     * Our names a client cache holds: the pinned lines (`id=name`) of the
+     * content root's `pack/<ns>.names` (rscache_nameids.h). Also in `alloc`.
+     * A routing statement, the client half `<ns>.client` used to make: the
+     * packer routes them to the client (`routing_client_member`).
+     */
+    struct LC_Pack client_ours[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
      *  so the report can distinguish real content names from `<type>_<id>`. */
     bool from_gameval[CP_TYPE_COUNT];
@@ -516,11 +523,16 @@ cp_names_load(
  * Conflicting ids or names are fatal; an identical repeated binding is merely
  * redundant, matching the runtime symbol loader.
  */
-/** A world's own `<type>.names` table: its pinned ids, layered like a lane's
- *  ledger (conflicts are fatal). */
+/** A world's own `<type>.names` table (a `.names` in a `.revision` folder,
+ *  configs/torirs/), read with the tree's (RSCache_NameIdsLoadWorld, the one
+ *  reader under `srcdir`). Its pins layer into `alloc` and route to the
+ *  world's client (`client_ours`); its unpinned names are the world's own
+ *  server-only records, in `alloc` alone. A conflict with an earlier table is
+ *  fatal. */
 int
 cp_names_load_world_table(
     struct CP_Names* names,
+    const char* srcdir,
     const char* type,
     const char* path);
 
@@ -839,6 +851,17 @@ struct CP_Ctx
         char code;
     } *param_types;
     int param_types_count;
+    /**
+     * The same for a param id past the dense table: a server-only param in
+     * the band (0x01000000 + n), which a dense table would have to reach.
+     * Sorted by id; cp_param_type_of searches it.
+     */
+    struct CP_ParamTypeWide
+    {
+        int id;
+        char code;
+    } *param_types_wide;
+    int param_types_wide_count;
 
     /**
      * The tree's `^constants`, as a param value can name one.

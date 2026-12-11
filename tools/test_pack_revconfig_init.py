@@ -69,12 +69,13 @@ class Tree(unittest.TestCase):
             '3=commented hashname("3338")  // objectId pack\n')
         put(r, "configs/all.npc.compack", "0=hans\n1=man  // cache: npc_1\n")
         put(r, "configs/all.varp.compack", "0=mcannon\n")
-        put(r, "pack/npc.alloc", "// ledger\n27400=td_melee\n27401=td_server\n")
-        put(r, "pack/npc.client", "td_melee\nhans\n")
-        put(r, "pack/varp.alloc", "6400=bankpin\n")
+        # Our names (rscache_nameids.h): td_melee a client cache holds, the
+        # rest numbered by the build past the pinned high-water mark.
+        put(r, "pack/npc.names", "// ours\n27400=td_melee\ntd_server\n")
+        put(r, "pack/varp.names", "bankpin\n")
         put(r, "ported/lane_a/lane.ini", "; default=on in a comment is not the key\n"
                                          "default=off\n")
-        put(r, "ported/lane_a/pack/npc.alloc", "27401=td_server\n20000=lane_npc\n")
+        put(r, "ported/lane_a/pack/npc.names", "td_server\nlane_npc\n")
         put(r, "ported/lane_b/lane.ini", "default = on\n")
         put(r, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
         put(r, "pack/stat.pack", "// skills\n0=attack\n1=defence\n")
@@ -115,18 +116,20 @@ class Tree(unittest.TestCase):
 
         # Index 2: types name tables, a raw group names none.
         self.assertEqual(body(read(out, "2_configs.pack")), [
-            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.alloc",
+            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.names",
             "16 = varp @ ../../configs/all.varp.compack",
             "18 = config_18"])
-        # The server output lists the server-only ledgers too: varp's whole,
-        # unchanged; the lane's without the line pack/npc.alloc already states.
+        # The server output lists the server-only names too, with the ids the
+        # build gives them: the band, 0x01000000 + n per namespace, the
+        # lane's without the line the root already states.
         self.assertEqual(body(read(out, "2_configs.server.pack")), [
-            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.alloc "
-            "tables/npc.server.alloc tables/lane_a.npc.server.alloc",
-            "16 = varp @ ../../configs/all.varp.compack ../varp.alloc"])
-        self.assertEqual(body(read(out, "tables/npc.client.alloc")), ["27400=td_melee"])
-        self.assertEqual(body(read(out, "tables/npc.server.alloc")), ["27401=td_server"])
-        self.assertEqual(body(read(out, "tables/lane_a.npc.server.alloc")), ["20000=lane_npc"])
+            "9 = npc @ ../../configs/all.npc.compack tables/npc.client.names "
+            "tables/npc.server.names tables/lane_a.npc.server.names",
+            "16 = varp @ ../../configs/all.varp.compack tables/varp.server.names"])
+        self.assertEqual(body(read(out, "tables/npc.client.names")), ["27400=td_melee"])
+        self.assertEqual(body(read(out, "tables/npc.server.names")), ["16777216=td_server"])
+        self.assertEqual(body(read(out, "tables/lane_a.npc.server.names")), ["16777217=lane_npc"])
+        self.assertEqual(body(read(out, "tables/varp.server.names")), ["16777216=bankpin"])
         self.assertEqual(stats["restated"], 1)
 
         # Names keep their ids, and a name hash stays on the line as the
@@ -215,7 +218,7 @@ class Tree(unittest.TestCase):
         # table. A name its ledger allocates stays the ledger's.
         put(self.root, "ported/lane_a/configs/all.varp.compack",
             "0=old_name_of_mcannon\n5=curses_varp\n6=lane_npc\n")
-        put(self.root, "ported/lane_a/pack/varp.alloc", "6=lane_npc\n")
+        put(self.root, "ported/lane_a/pack/varp.names", "6=lane_npc\n")
         path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_a"])
         out = os.path.join(self.root, "pack/osrs243")
         self.assertEqual(body(read(out, "tables/lane_a.varp.compack")), ["5=curses_varp"])
@@ -311,10 +314,13 @@ class Tree(unittest.TestCase):
         init.generate(self.root, "osrs243", None, force=True)
 
     def test_gap_conflicting_ledgers(self):
-        put(self.root, "ported/lane_a/pack/npc.alloc", "27999=td_server\n")
+        # Two pins of one name must agree (a lane may pin a name the root
+        # numbers, never re-pin one the root pins).
+        put(self.root, "pack/npc.names", "27400=td_melee\n27401=td_server\n")
+        put(self.root, "ported/lane_a/pack/npc.names", "27999=td_server\n")
         with self.assertRaises(init.Gap) as cm:
             init.generate(self.root, "osrs243", None)
-        self.assertIn("td_server is 27999 here and 27401", str(cm.exception))
+        self.assertIn("`td_server` is pinned at 27401 and at 27999", str(cm.exception))
 
     def test_gap_name_with_space(self):
         put(self.root, "pack/7_models.pack", "0=npc/goblin extra(1)\n")
@@ -358,7 +364,7 @@ class Tree(unittest.TestCase):
         # Every name is still the server's, client table first.
         self.assertEqual(npc[0], "tables/npc.cache.compack")
         self.assertIn("tables/npc.tree.compack", npc)
-        self.assertIn("tables/npc.client.alloc", npc)
+        self.assertIn("tables/npc.client.names", npc)
         gv = body(read(out, "24_gamevals.pack"))
         self.assertNotIn("14 = gameval_14", gv)
         self.assertIn("10 = osrs243/gameval_10", gv)  # the cache's, stated
@@ -413,6 +419,39 @@ class Tree(unittest.TestCase):
             init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
+
+    def test_world_server_names(self):
+        """A world's own server-only name (an unpinned line of its table) is
+        the server's alone: a generated server table states it with the
+        band's next id after every tree name, and the client line does not
+        list it. A client type's table must pin every line."""
+        put(self.root, "configs/torirs/.revision", "torirs\n")
+        put(self.root, "configs/torirs/npc.names", "5=ours\n")
+        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
+        put(self.root, "configs/torirs/varp.names", "// the world's varps\nvarp_torirs_quest\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                      world_roots=["configs/torirs"])
+        out = os.path.join(self.root, "pack/torirs")
+        client = [l for l in body(read(out, "2_configs.pack")) if l.startswith("16 = varp")]
+        self.assertEqual(len(client), 1)
+        self.assertNotIn("torirs", client[0])
+        server = [l for l in body(read(out, "2_configs.server.pack")) if l.startswith("16 = varp")]
+        self.assertIn("tables/torirs.varp.server.names", server[0])
+        self.assertNotIn("configs/torirs/varp.names", server[0])
+        # bankpin is the tree's first server-only varp; the world's comes after.
+        self.assertEqual(body(read(out, "tables/torirs.varp.server.names")),
+                         ["%d=varp_torirs_quest" % (0x01000000 + 1)])
+        self.assertEqual(body(read(out, "tables/varp.server.names")), ["%d=bankpin" % 0x01000000])
+        # The world's pins-only npc table is still the client's table as it is.
+        self.assertIn("../../configs/torirs/npc.names", [l for l in body(read(out, "2_configs.pack"))
+                                                         if l.startswith("9 = npc")][0])
+        put(self.root, "configs/torirs/npc.names", "5=ours\nserver_npc\n")
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                          world_roots=["configs/torirs"], force=True)
+        self.assertIn("npc record ships", str(e.exception))
 
     def test_pure_is_the_labelled_default(self):
         self.assertTrue(init.is_labelled("osrs243"))

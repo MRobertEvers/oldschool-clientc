@@ -10,6 +10,7 @@
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -37,61 +38,71 @@ compare_string_ptrs(
     return strcmp(*left, *right);
 }
 
-/** Merge one imported allocation file without giving either collision a winner. */
-static int
-merge_ported_alloc(
-    struct LC_Pack* target,
-    const char* path,
-    const char* type)
+/* The name a pack binds to `id`, or NULL. The one direct read of an
+ * LC_Pack's storage here, so a sparse LC_Pack changes this line only. */
+static const char*
+pack_name_at(
+    const struct LC_Pack* pack,
+    int id)
 {
-    struct LC_Pack layer;
+    return id >= 0 ? lc_pack_name(pack, id) : NULL;
+}
 
-    if( !lc_pack_load(&layer, path, type, 0) )
-        return 0;
-    if( layer.malformed )
-    {
-        fprintf(stderr, "cachepack: %s has %d malformed allocation line(s)\n", path,
-                layer.malformed);
-        lc_pack_free(&layer);
-        return 0;
-    }
+/**
+ * Merge the rows of our name tables (rscache_nameids.h) that `lane` holds
+ * (-1: the content root's) into `target`, without giving either collision a
+ * winner. Pinned rows also go to `client` when it is not NULL: a client cache
+ * holds them, so they route to the client (`routing_client_member`).
+ */
+static int
+merge_name_rows(
+    struct LC_Pack* target,
+    struct LC_Pack* client,
+    const struct RSCache_NameIds* ids,
+    int lane,
+    const char* type,
+    const char* source)
+{
+    char where[1200];
 
-    LC_PACK_FOR_EACH(&layer, id)
+    /* Where the rows come from, for the messages: a world's own table, or the
+     * root's or a lane's pack/<type>.names. */
+    if( source )
+        snprintf(where, sizeof(where), "%s", source);
+    else
+        snprintf(where, sizeof(where), "%s's pack/%s.names", lane < 0 ? "the root" : ids->lanes[lane],
+                 type);
+    for( int r = 0; r < ids->count; r++ )
     {
-        const char* name = lc_pack_name(&layer, id);
-        const char* at_id =
-            lc_pack_name(target, id);
+        const struct RSCache_NameId* row = &ids->rows[r];
+        const char* at_id;
         int at_name;
 
-        if( !name )
+        if( row->lane != lane )
             continue;
-        at_name = lc_pack_find(target, name);
-        if( at_id && strcmp(at_id, name) != 0 )
+        at_id = pack_name_at(target, (int)row->id);
+        at_name = lc_pack_find(target, row->name);
+        if( at_id && strcmp(at_id, row->name) != 0 )
         {
             fprintf(stderr,
-                    "cachepack: %s %d is `%s` in an earlier allocation layer and `%s` "
-                    "in %s — imported allocation ids must be disjoint\n",
-                    type, id, at_id, name, path);
-            lc_pack_free(&layer);
+                    "cachepack: %s %u is `%s` in an earlier name table and `%s` in %s "
+                    "-- ids must be disjoint\n",
+                    type, row->id, at_id, row->name, where);
             return 0;
         }
-        if( at_name >= 0 && at_name != id )
+        if( at_name >= 0 && at_name != (int)row->id )
         {
             fprintf(stderr,
-                    "cachepack: `%s` is %s %d in an earlier allocation layer and %s %d "
-                    "in %s — one imported name cannot mean two ids\n",
-                    name, type, at_name, type, id, path);
-            lc_pack_free(&layer);
+                    "cachepack: `%s` is %s %d in an earlier name table and %s %u in %s "
+                    "-- one name cannot mean two ids\n",
+                    row->name, type, at_name, type, row->id, where);
             return 0;
         }
-        if( !at_id && !lc_pack_set(target, id, name) )
-        {
-            lc_pack_free(&layer);
+        if( !at_id && !lc_pack_set(target, (int)row->id, row->name) )
             return 0;
-        }
+        if( client && row->pinned && lc_pack_find(client, row->name) < 0 && !lc_pack_set(client, (int)row->id, row->name) )
+            return 0;
     }
-
-    lc_pack_free(&layer);
     return 1;
 }
 
@@ -184,6 +195,7 @@ lane_compack_layer(
 int
 cp_names_load_world_table(
     struct CP_Names* names,
+    const char* srcdir,
     const char* type,
     const char* path)
 {
@@ -197,7 +209,26 @@ cp_names_load_world_table(
                 type);
         return 0;
     }
-    return merge_ported_alloc(&names->alloc[type_id], path, type);
+    {
+        struct RSCache_NameIds ids;
+        char err[1600];
+        int ok;
+
+        /* The one reader (rscache_nameids.h), the tree's tables first so the
+         * world's server-only names number after them: a pin routes to the
+         * world's client like the root's pins, an unpinned name is the
+         * world's own server-only record. */
+        assert(srcdir);
+        if( !RSCache_NameIdsLoadWorld(srcdir, type, path, &ids, err, (int)sizeof(err)) )
+        {
+            fprintf(stderr, "cachepack: %s\n", err);
+            return 0;
+        }
+        ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids,
+                             RSCACHE_NAMEIDS_WORLD, type, path);
+        RSCache_NameIdsFree(&ids);
+        return ok;
+    }
 }
 
 int
@@ -256,41 +287,38 @@ cp_names_load_ported_allocs(
 
     /* Never let readdir order decide which path a collision diagnostic names. */
     qsort(lanes, (size_t)lane_count, sizeof(*lanes), compare_string_ptrs);
-    for( int lane = 0; ok && lane < lane_count; lane++ )
+    for( int type_id = 0; ok && type_id < CP_TYPE_COUNT; type_id++ )
     {
-        for( int type_id = 0; ok && type_id < CP_TYPE_COUNT; type_id++ )
-        {
-            const char* type = cp_type(type_id)->name;
-            char path[1600];
-            struct stat info;
+        const char* type = cp_type(type_id)->name;
+        struct RSCache_NameIds ids;
+        char err[1600];
 
-            snprintf(path, sizeof(path), "%s/%s/pack/%s.alloc", root, lanes[lane], type);
-            if( stat(path, &info) != 0 )
+        if( !RSCache_NameIdsLoad(srcdir, type, &ids, err, (int)sizeof(err)) )
+        {
+            fprintf(stderr, "cachepack: %s\n", err);
+            ok = 0;
+            break;
+        }
+        for( int lane = 0; ok && lane < lane_count; lane++ )
+        {
+            int row_lane = -1;
+            int included = 0;
+
+            for( int l = 0; l < ids.lane_count; l++ )
             {
-                ok = lane_compack_layer(names, root, lanes[lane], type_id, type, included_lanes,
-                                        included_lane_count);
-                continue;
-            }
-            if( !S_ISREG(info.st_mode) )
-            {
-                fprintf(stderr, "cachepack: imported allocation is not a regular file: %s\n",
-                        path);
-                ok = 0;
-                break;
+                if( strcmp(ids.lanes[l], lanes[lane]) == 0 )
+                    row_lane = l;
             }
             /* An included lane's records are defined by its own configs in this
              * run, so they are ordinary names here, not overlays of another's. */
-            {
-                int included = 0;
-
-                for( int l = 0; l < included_lane_count; l++ )
-                    included |= strcmp(included_lanes[l], lanes[lane]) == 0;
-                ok = merge_ported_alloc(&names->alloc[type_id], path, type) &&
-                     (included || merge_ported_alloc(&names->lane[type_id], path, type)) &&
-                     lane_compack_layer(names, root, lanes[lane], type_id, type, included_lanes,
-                                        included_lane_count);
-            }
+            for( int l = 0; l < included_lane_count; l++ )
+                included |= strcmp(included_lanes[l], lanes[lane]) == 0;
+            ok = merge_name_rows(&names->alloc[type_id], NULL, &ids, row_lane, type, NULL) &&
+                 (included || merge_name_rows(&names->lane[type_id], NULL, &ids, row_lane, type, NULL)) &&
+                 lane_compack_layer(names, root, lanes[lane], type_id, type, included_lanes,
+                                    included_lane_count);
         }
+        RSCache_NameIdsFree(&ids);
     }
 
     for( int i = 0; i < lane_count; i++ )
@@ -319,7 +347,7 @@ cp_names_load_ported_allocs(
             {
                 fprintf(stderr,
                         "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
-                        "and an imported pack/%s.alloc (`%s`) — the layers must be disjoint\n",
+                        "and a lane's pack/%s.names (`%s`) — the layers must be disjoint\n",
                         type->name, id, type->name, lc_pack_name(pack, id), type->name, name);
                 return 0;
             }
@@ -327,7 +355,7 @@ cp_names_load_ported_allocs(
             {
                 fprintf(stderr,
                         "cachepack: `%s` is named by both configs/all.%s.compack (%s %d) "
-                        "and an imported pack/%s.alloc (%s %d) — the layers must be disjoint\n",
+                        "and a lane's pack/%s.names (%s %d) — the layers must be disjoint\n",
                         name, type->name, type->name, lc_pack_find(pack, name), type->name,
                         type->name, id);
                 return 0;
@@ -447,12 +475,48 @@ cp_names_load(
          * paths walk `packs` alone, which is what keeps a server name out of
          * the machine-owned files by construction. */
         {
-            char dir[1100];
+            /* Our names (`pack/<type>.names`, rscache_nameids.h): the ids the
+             * build gives them. Pinned ones are records a client cache holds,
+             * and route there (`client_ours`). A revision on its own names
+             * (cp_tree_names_revision) holds the cache's names only: the
+             * tree's tables are not its, and one of its own is not read, so
+             * it is refused rather than ignored. */
+            if( cp_tree_names_rev() )
+            {
+                char dir[1100];
+                FILE* table;
 
-            cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
-            snprintf(path, sizeof(path), "%s/%s.alloc", dir, t->name);
+                cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+                snprintf(path, sizeof(path), "%s/%s.names", dir, t->name);
+                table = fopen(path, "rb");
+                if( table )
+                {
+                    fclose(table);
+                    fprintf(stderr,
+                            "cachepack: %s: a revision's own table of our names is not read "
+                            "(names = revision holds the cache's names only)\n",
+                            path);
+                    return 0;
+                }
+            }
+            else
+            {
+                struct RSCache_NameIds ids;
+                char err[1600];
+
+                if( !RSCache_NameIdsLoad(srcdir, t->name, &ids, err, (int)sizeof(err)) )
+                {
+                    fprintf(stderr, "cachepack: %s\n", err);
+                    return 0;
+                }
+                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name, NULL) )
+                {
+                    RSCache_NameIdsFree(&ids);
+                    return 0;
+                }
+                RSCache_NameIdsFree(&ids);
+            }
         }
-        lc_pack_load(&names->alloc[i], path, t->name, 1);
 
         /* The two layers must be disjoint — in ids and in names. A line bound
          * in both is how a server name creeps back into the machine-owned file
@@ -467,7 +531,7 @@ cp_names_load(
             {
                 fprintf(stderr,
                         "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
-                        "and pack/%s.alloc (`%s`) — the layers must be disjoint\n",
+                        "and pack/%s.names (`%s`) — the layers must be disjoint\n",
                         t->name, id, t->name, lc_pack_name(&names->packs[i], id), t->name, aname);
                 return 0;
             }
@@ -475,7 +539,7 @@ cp_names_load(
             {
                 fprintf(stderr,
                         "cachepack: `%s` is named by both configs/all.%s.compack (%s %d) "
-                        "and pack/%s.alloc (%s %d) — the layers must be disjoint\n",
+                        "and pack/%s.names (%s %d) — the layers must be disjoint\n",
                         aname, t->name, t->name, lc_pack_find(&names->packs[i], aname),
                         t->name, t->name, id);
                 return 0;
@@ -675,6 +739,7 @@ cp_names_free(struct CP_Names* names)
         lc_pack_free(&names->alloc[i]);
         lc_pack_free(&names->lane[i]);
         lc_pack_free(&names->lane_client[i]);
+        lc_pack_free(&names->client_ours[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
         lc_pack_free(&names->asset_packs[i]);

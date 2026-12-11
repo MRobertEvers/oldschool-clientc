@@ -126,16 +126,13 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/all.<ns>.compack) and the server's allocation ledger
-    (pack/<ns>.alloc)."""
+    (configs/all.<ns>.compack) and our name tables (pack/<ns>.names, the
+    root's and every lane's, with the build's ids: tools/name_ids.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     out = {}
-    layers = (
-        os.path.join(TREE, "configs", "all.%s.compack" % namespace),
-        os.path.join(TREE, "pack", "%s.alloc" % namespace),
-    )
-    for path in layers:
-        if not os.path.exists(path):
-            continue
+    path = os.path.join(TREE, "configs", "all.%s.compack" % namespace)
+    if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//")[0].strip()
@@ -146,6 +143,7 @@ def pack_ids(namespace):
                     out[name.strip()] = int(number.strip())
                 except ValueError:
                     pass
+    out.update(name_ids.id_map(TREE, namespace))
     return out
 
 

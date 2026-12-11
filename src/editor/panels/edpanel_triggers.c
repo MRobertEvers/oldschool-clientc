@@ -1716,23 +1716,23 @@ static const enum Editor_SnippetFile k_quest_files[] = {
     EDITOR_SNIPPET_FILE_SCRIPT,
 };
 #define QUEST_FILE_COUNT ((int)(sizeof(k_quest_files) / sizeof(k_quest_files[0])))
-/** The ledger line of a new quest's variable, as TEXT_SPLICEs: one, or two
- *  when the line is the ledger's first (its header goes with it). */
+/** The name table line of a new quest's variable, as TEXT_SPLICEs: one, or
+ *  two when the line is the table's first (its header goes with it). */
 #define QUEST_LEDGER_CMDS_MAX 4
 
 /**
- * A new quest's variable given its id now, the way the build's allocator
- * would (editor_alloc.h): `<name>_quest` coined varp<N>_<name>_quest against
- * the tree's layers and the lane's ledger, and the ledger's line as commands
- * for the caller's stroke. So the quest's script names a variable that
- * exists: Check passes before the first RUN, and no RUN has to rename it in
- * files the user already has open.
+ * A new quest's variable listed now (editor_alloc.h): `<name>_quest` coined
+ * varp_torirs_<name>_quest against the tree's name tables, and its line in
+ * pack/varp.names -- a bare name: a server-only var, numbered by the build,
+ * no id written -- as commands for the caller's stroke. So the quest's
+ * script names a variable the server lists: Check passes before the first
+ * RUN.
  *
- * The ledger is the document "pack:varp.alloc", opened here. A RUN appends
- * to that file behind the document (a var declared with no id), so a clean
+ * The table is the document "pack:varp.names", opened here. Anything may
+ * write that file behind the document (the owner's text editor), so a clean
  * document that differs from the disk is brought up to it first, in the same
- * stroke: allocating against a stale copy would hand out an id the file has
- * given away, and saving it would drop the file's lines.
+ * stroke: appending to a stale copy and saving it would drop the file's
+ * lines.
  *
  * 1 with `out_var` and `*out_count` commands in `out` (`*out_sync`: the
  * splices that bring the document up to the disk, owned by the caller, to
@@ -1760,7 +1760,7 @@ triggers_alloc_quest_var(
     struct Editor_AllocNs* state;
     struct Editor_AllocRequest request;
     struct Editor_AllocResult result;
-    struct Editor_AllocText ledger;
+    struct Editor_AllocText table;
     char base_name[EDITOR_QUEST_NAME_MAX + 8];
     char path[TRIGGERS_PATH_MAX + 64];
     char* disk = NULL;
@@ -1773,23 +1773,23 @@ triggers_alloc_quest_var(
     *out_sync_count = 0;
     *out_count = 0;
     why[0] = '\0';
-    if( !self->content_root[0] || !Editor_AllocDocKey("varp", "alloc", out_key, key_size) )
+    if( !self->content_root[0] || !Editor_AllocDocKey("varp", "names", out_key, key_size) )
     {
-        snprintf(why, why_size, "this window has no content folder to read the id ledger from");
+        snprintf(why, why_size, "this window has no content folder to read the varp names from");
         return 0;
     }
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, out_key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, out_key, &handle) || !handle.text
         || !handle.text->loaded )
     {
-        snprintf(why, why_size, "the editor server did not open pack/varp.alloc");
+        snprintf(why, why_size, "the editor server did not open pack/varp.names");
         return 0;
     }
     doc = handle.text;
-    ledger.text = doc->text ? doc->text : "";
-    ledger.length = doc->length;
+    table.text = doc->text ? doc->text : "";
+    table.length = doc->length;
 
-    snprintf(path, sizeof(path), "%s/pack/varp.alloc", self->content_root);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
     file = fopen(path, "rb");
     if( file )
     {
@@ -1806,20 +1806,20 @@ triggers_alloc_quest_var(
         }
         fclose(file);
     }
-    if( disk && !doc->dirty && (disk_length != doc->length || memcmp(disk, ledger.text, disk_length) != 0) )
+    if( disk && !doc->dirty && (disk_length != doc->length || memcmp(disk, table.text, disk_length) != 0) )
     {
         int const n =
-            Builder_TextSplices(EDITOR_DOC_TEXT, out_key, ledger.text, ledger.length, disk, disk_length, NULL, 0);
+            Builder_TextSplices(EDITOR_DOC_TEXT, out_key, table.text, table.length, disk, disk_length, NULL, 0);
         if( n > 0 )
         {
             *out_sync = ToriMem_Calloc(ToriMem_Editor(), (size_t)n, sizeof(**out_sync));
             assert(*out_sync);
-            (void)Builder_TextSplices(EDITOR_DOC_TEXT, out_key, ledger.text, ledger.length, disk, disk_length,
+            (void)Builder_TextSplices(EDITOR_DOC_TEXT, out_key, table.text, table.length, disk, disk_length,
                 *out_sync, n);
             *out_sync_count = n;
         }
-        ledger.text = disk;
-        ledger.length = disk_length;
+        table.text = disk;
+        table.length = disk_length;
     }
 
     state = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*state));
@@ -1829,11 +1829,11 @@ triggers_alloc_quest_var(
     memset(&result, 0, sizeof(result));
     request.ns = "varp";
     request.name = base_name;
-    request.target = EDITOR_ALLOC_LEDGER;
-    request.id_file = ledger;
-    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &ledger) )
+    request.target = EDITOR_ALLOC_SERVER_ONLY;
+    request.names_file = table;
+    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &table) )
     {
-        snprintf(why, why_size, "the content tree's id layers cannot be read");
+        snprintf(why, why_size, "the varp name tables do not load: %s", state->error);
         status = EDITOR_ALLOC_REFUSED;
     }
     else
@@ -1845,12 +1845,12 @@ triggers_alloc_quest_var(
             snprintf(why, why_size, "%s",
                 status == EDITOR_ALLOC_FULL      ? "the server has no free varp id left"
                 : status == EDITOR_ALLOC_REFUSED ? "this tree does not let the server number varps"
-                                                 : "the id ledger did not take the name");
+                                                 : "the varp name table did not take the name");
     }
     Editor_AllocNsFree(state);
     ToriMem_Free(ToriMem_Editor(), state);
     ToriMem_Free(ToriMem_Editor(), disk);
-    /* A name the ledger holds already (a quest made and deleted before) keeps
+    /* A name a table holds already (a quest made and deleted before) keeps
      * the id it has: nothing to append. */
     if( (status == EDITOR_ALLOC_OK || status == EDITOR_ALLOC_EXISTS) && result.name[0]
         && strlen(result.name) < var_size )
@@ -1863,7 +1863,7 @@ triggers_alloc_quest_var(
     *out_sync_count = 0;
     *out_count = 0;
     if( !why[0] )
-        snprintf(why, why_size, "the id ledger did not take the name");
+        snprintf(why, why_size, "the varp name table did not take the name");
     return 0;
 }
 
@@ -2003,9 +2003,9 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, text);
         return 0;
     }
-    /* The ledger first: the files name an id only it gives. */
+    /* The table first: the files name a var only it lists. */
     if( numbered && ledger_count > 0 && Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, ledger_key) <= 0 )
-        Editor_UiLog(ui, "editor: New quest: pack/varp.alloc did not save (Save all writes it)");
+        Editor_UiLog(ui, "editor: New quest: pack/varp.names did not save (Save all writes it)");
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
         saved += Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, keys[i]) > 0;
     Editor_UiLog(ui, "editor: %s: %s (%d of %d files saved)%s%s", label, folder, saved, QUEST_FILE_COUNT,

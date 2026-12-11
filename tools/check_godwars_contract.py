@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -83,13 +84,19 @@ def _load_var_names() -> dict[str, str]:
     (`ca_tier_status_hard` is `varb<id>_ca_tier_status_hard`), so a needle
     built from a base name goes through this."""
     tree = ROOT / "OSRS-Content/osrs-content"
-    names = {}
+    sys.path.insert(0, str(ROOT / "tools"))
+    import name_ids  # noqa: E402
+    spelled = []
     for path in (tree / "configs/all.varbit.compack", tree / "configs/all.varp.compack",
-                 tree / "configs/all.varc.compack", tree / "pack/varp.alloc"):
-        for name in re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M):
-            m = re.match(r"^var[bpc]\d+_(.+)$", name)
-            if m:
-                names[m.group(1)] = name
+                 tree / "configs/all.varc.compack"):
+        spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
+    # Our varps (pack/varp.names, every lane's): tools/name_ids.py.
+    spelled += list(name_ids.id_map(str(tree), "varp"))
+    names = {}
+    for name in spelled:
+        m = re.match(r"^var[bpc]\d+_(.+)$", name)
+        if m:
+            names[m.group(1)] = name
     return names
 
 

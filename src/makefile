@@ -5386,7 +5386,8 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 # script and immediately run it.
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
-	serverscript/ssc_compile.c serverscript/ssc_lane.c
+	serverscript/ssc_compile.c serverscript/ssc_lane.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger
 # relation, and the 64-bit lookup key that a rev-230 component uid overflows.
@@ -8582,18 +8583,15 @@ test-poh-servants:
 TORIRSSERVER_SCRIPT_LANES ?=
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
-# Allocate first, then compile: a `.enum` or `.dbtable` block declares a record
-# by name and the compiler needs a number, so tools/ss_allocate.py has to have
-# run before sscompile sees the tree. It only ever appends below its marker, so
-# running it on every build is idempotent.
+# No allocation step: a `.enum` or `.dbtable` block declares a record by name,
+# and its id is the name table's (pack/<ns>.names, numbered by
+# 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 # The staleness checks hang off torirsserver-scripts, the contracts off
 # check-content-contracts and the settled audits off check-content-audits
 # (see above); none is repeated here. A lane build
 # compiles the same tree the default pack already gated.
 torirsserver-scripts-lanes: sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
-	@python3 $(REPO_ROOT)/tools/ss_allocate.py --tree $(TORIRSSERVER_CONTENT_DIR) \
-		--stamp $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/.ss_allocate.stamp
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
@@ -9251,13 +9249,8 @@ test-summoning-phase4f: torirsserver-cache-summoning torirsserver-scripts-summon
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# `cp_membership.c` comes in from cachepack rather than being re-implemented.
-# `pack/<ns>.client` / `.server` have one parser, and the two tools that read them
-# â cachepack's provenance check and this validator's id check â are two callers
-# of it. A second reader is how the two halves of one check end up disagreeing
-# about which lines a file holds. It depends on nothing but stdio, which is why
-# this direction of borrowing is the safe one: cachepack still links nothing from
-# src/ (see cp_register.h).
+# The name tables (pack/<ns>.names) come in through rscache_unity.o's
+# rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_boot.c torirsserver/torirs_server_structinfo.c \
@@ -9273,8 +9266,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
 	world/map/collision_map.c features/features.c \
-	torirsserver/torirs_server_pack_stubs.c \
-	$(RSCACHE_DIR)/tools/cachepack/cp_membership.c \
+	torirsserver/torirs_server_pack_stubs.c torirsserver/torirs_server_revconfig.c \
 	content/content_register.c content/content_fields.c $(INI_SRC)
 torirsserver-pack: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
@@ -10865,6 +10857,7 @@ torirspack: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
 		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
+		torirspack/torirspack_clientids.c \
 		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
@@ -10919,6 +10912,20 @@ torirsserver-servcache:
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) client-ids $(SERVCACHE_OUT)/client \
+		$(TORIRSSERVER_CONTENT_DIR)
+
+# No server-only id in a client cache: the body decoding `torirspack
+# client-ids` judges client records by (the real cache is checked at the end
+# of torirsserver-servcache). The wire's half is the world selftest's leak
+# check and test-torirsserver-wide-ids.
+.PHONY: test-client-ids
+test-client-ids: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_clientids_test \
+		torirspack/test/torirspack_clientids_test.c torirspack/torirspack_clientids.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_clientids_test
 
 # The client-keys list (pack/osrs243/server_client_keys.txt), rewritten from
 # what the tree states today and only ever shorter: the pure pair is built

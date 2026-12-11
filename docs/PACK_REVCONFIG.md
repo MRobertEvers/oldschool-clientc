@@ -1330,6 +1330,13 @@ record that references one; that reference belongs in the server section.
 
 ## 32-bit ids on the server
 
+Server-only ids are in the band, `0x01000000 + n` (`RSCACHE_SERVER_ONLY_BAND`
+in `rscache_nameids.h`, `SERVER_ONLY_BAND` in `tools/name_ids.py`). Until
+cachepack's name tables stored a namespace by population they sat just past
+each namespace's pinned high-water mark instead: a dense table with one id at
+`0x01000000` cost about 800 MB, and the server pack build ran out of memory on
+a 15 GB machine.
+
 The server treats every content id as 32 bits:
 
 - **Script operands.** A variable operand was a 16-bit id with the
@@ -1356,7 +1363,42 @@ The server treats every content id as 32 bits:
   - A server-only id costs its offset past `0x01000000`, not one slot, so
     the packer issues them densely from the base.
 - **A server-only varp cannot be transmitted.** One declared with `transmit`
-  is refused at boot.
+  is refused at boot. 49 varps of ours said `transmit=yes` and had never
+  reached a client: no client cache pins them, so they sat past the client's
+  varp array and the encoder dropped every send. The migration's `tables`
+  step sets `transmit=no` on each (a record states every key), which changes
+  nothing a player sees. Any that was meant to reach
+  a client needs a client record at a pinned id, which is new work:
+  `varp_torirs_cox_mutta_style`, `varp_torirs_cox_mutta_style_lock`,
+  `varp_torirs_desertrescue_map_mechanisms`,
+  `varp_torirs_dttd_tear_count`, `varp_torirs_dwarfrock_puzzle_dx1`,
+  `varp_torirs_dwarfrock_puzzle_dx2`, `varp_torirs_dwarfrock_puzzle_dx3`,
+  `varp_torirs_dwarfrock_puzzle_dy1`, `varp_torirs_dwarfrock_puzzle_dy2`,
+  `varp_torirs_dwarfrock_puzzle_dy3`,
+  `varp_torirs_dwarfrock_puzzle_hidden1`,
+  `varp_torirs_dwarfrock_puzzle_hidden2`,
+  `varp_torirs_dwarfrock_puzzle_hidden3`,
+  `varp_torirs_dwarfrock_puzzle_rot1`,
+  `varp_torirs_dwarfrock_puzzle_rot2`,
+  `varp_torirs_dwarfrock_puzzle_rot3`,
+  `varp_torirs_dwarfrock_puzzle_select`, `varp_torirs_eadgar_bits`,
+  `varp_torirs_eadgar_chickens`, `varp_torirs_eadgar_grain`,
+  `varp_torirs_fightcave_wave`, `varp_torirs_legends_bits`,
+  `varp_torirs_mm2_primary`, `varp_torirs_prayer_curses_0`,
+  `varp_torirs_prayer_curses_1`, `varp_torirs_rag_submit`,
+  `varp_torirs_ramble_trips_done`, `varp_torirs_rfd_amikvarze`,
+  `varp_torirs_rfd_dwarf`, `varp_torirs_rfd_evildave`,
+  `varp_torirs_rfd_finale`, `varp_torirs_rfd_lumbridgeguide`,
+  `varp_torirs_rfd_monkey`, `varp_torirs_rfd_ogre`,
+  `varp_torirs_rfd_pirate`, `varp_torirs_rovingelves_quest`,
+  `varp_torirs_slice_ham_archer_dead`, `varp_torirs_slice_ham_mage_dead`,
+  `varp_torirs_slice_sigmund_defeated`,
+  `varp_torirs_summoning_familiar_active`,
+  `varp_torirs_summoning_familiar_special`,
+  `varp_torirs_templetrek_trips_done`, `varp_torirs_twocats`,
+  `varp_torirs_twocats_lamp_kind`, `varp_torirs_twocats_lamp_pick`,
+  `varp_torirs_twocats_locator_found`, `varp_torirs_venom`,
+  `varp_torirs_zq_map_mechanisms`, `varp_torirs_zulrah_kills`.
 - **Packed values.**
   - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
     form, and the server has always read 16 bits of table from it. A
@@ -1369,15 +1411,30 @@ The server treats every content id as 32 bits:
     `(interface << 16) | child` component ids are client formats and stay.
 - **The wire.** A server-only id is never sent. Every packet encoder that
   writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
-  asserts it. Asset ids (models, sounds, interfaces, clientscripts) are not
-  config records and are not checked.
+  passes it to `ToriRSServer_WireClientId`, which asks that namespace where
+  its server-only ids start (what the name tables' loader numbered from; a
+  server booted from a server cache takes the cache's client-id bound); a
+  server-only id there is counted, logged and asserted. A varp past the
+  client's varp array is dropped before it (every server-only varp is past
+  it). The world selftest fails if the count is not 0, and
+  `test-torirsserver-wide-ids` covers it.
+- **The client cache.** No client record is at a server-only id, and no
+  client body carries a server-only param: cachepack leaves the param lines
+  of our unpinned params out of every client record (the server's copy
+  keeps them: server bodies are read and written in the forms of the
+  revision widened by `param`, whose 249 key is 4 bytes,
+  `RSCACHE_PARAM_KEY_U32`; nothing in the data says which). `torirspack client-ids <client cache> <content>`
+  (run by `torirsserver-servcache`) decodes every client obj, npc, loc,
+  struct and inv body and fails on a server-only record id or param key.
+  Asset ids (models, sounds, interfaces, clientscripts) are not config
+  records and are not checked.
 
 Limits that follow from the above:
 
 | What | Limit | Why |
 |---|---|---|
 | variable id in a script operand | 2^30 - 1 | the flag is at bit 30 |
-| server-only varps | 1,024 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX`; raise it when needed |
+| server-only varps | 4,096 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX` (the tree has 1,950); raise it when needed |
 | varn, vars | the npc's and the world's slot counts | checked at boot |
 | varbits with quest progress | 65,536 slots | the quest-progress table |
 | client-visible dbtables, on the server | 65,536 | the server reads 16 bits of table |

@@ -1472,8 +1472,8 @@ selftest_park_player(
     for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
     {
         srv->npcs[i].combat_target = -1;
-        srv->npcs[i].script_vars[ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN,
-                                                            "npc_lastcombat")] = 0;
+        srv->npcs[i].script_vars[ToriRSServer_VarnSlot(
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN, "npc_lastcombat"))] = 0;
     }
     /* A section that repositions the player is starting over, so anything the
      * last one left pending goes with it. Leaving it is how one section's
@@ -25164,8 +25164,8 @@ ToriRSServer_WorldSelftest(void)
             /* Both halves: the player's hit stamps the goblin
              * (`[proc,npc_retaliate]`), or it would stay available to everybody
              * else for the whole fight. */
-            SELFTEST_CHECK(a->script_vars[ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN,
-                                                                     "npc_lastcombat")] > 0,
+            SELFTEST_CHECK(a->script_vars[ToriRSServer_VarnSlot(ToriRSServer_ContentSymbol(
+                               TORIRSSERVER_PACK_VARN, "npc_lastcombat"))] > 0,
                            "and the player's hit should stamp the goblin's %%npc_lastcombat");
 
             /* The second click. It walks — a refused Attack is still a click —
@@ -67022,6 +67022,14 @@ ToriRSServer_WorldSelftest(void)
                    "%d npc(s) were shown their death animation by a script and left "
                    "alive a tick later — see the CONTENT CONTRACT line(s) above",
                    srv->scripted_death_violations);
+    /* The wire's guard (ToriRSServer_WireClientId): no server-only id -- one
+     * past its namespace's pinned high-water mark, no client cache holds it --
+     * was written into a client-bound packet field anywhere in the suite. */
+    SELFTEST_CHECK(ToriRSServer_WireLeakCount() == 0,
+                   "%d server-only id(s) were written to client-bound packet fields -- "
+                   "see the \"server-only ... written to a client-bound packet field\" "
+                   "line(s) above",
+                   ToriRSServer_WireLeakCount());
 
     if( g_selftest_failures )
         fprintf(stderr, "ToriRSServer selftest: %d failure(s)\n", g_selftest_failures);
