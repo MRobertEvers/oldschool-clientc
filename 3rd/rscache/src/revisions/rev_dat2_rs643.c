@@ -48,8 +48,6 @@ RSCache_ProfileDat2Rs643(void)
  *           the type list and the bone-group lengths. Without this pin every
  *           bone group is read as empty and animation moves nothing.
  */
-    cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     /* Animation frames: leading unused byte + higher-precision transforms (rev 610+). */
     cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
     /* Skeletons / SeqBase: transform_actor + masks (rev 530+). */

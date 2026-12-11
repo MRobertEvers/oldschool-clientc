@@ -1459,8 +1459,7 @@ visit_hitsplat(
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
 
-    unsigned hs_flags = (unsigned)RSCache_Dat2ConfigHitsplatFlags(profile);
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&first, data, size, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &first, data, size);
     tally->records++;
     tally->tracks_consumed = true;
     if( first._consumed == size )
@@ -1475,7 +1474,7 @@ visit_hitsplat(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&second, encoded, (int)written, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &second, encoded, (int)written);
     /* Every stated field states again, 17 vs 18 included (VARIANT_FALLBACK). */
     if( memcmp(&first.present, &second.present, sizeof(first.present)) == 0 &&
         first.sprite_id == second.sprite_id && strcmp(first.text, second.text) == 0 &&

@@ -8,8 +8,8 @@
  * 245.2 profile decodes; one record is not: the interface component
  * (LostCity_JavaClient branch 225, Component.unpack) has no alpha byte, a
  * one-byte child count, no `swappable` inventory flag and two colours after a
- * rect's or text's colour where 245.2 has three. That is the component codec's
- * version 1 (dat1_config_component.c).
+ * rect's or text's colour where 245.2 has three. That is the form
+ * component_jag_v1, which the lc225 revision table names (misc.component_jag).
  *
  * The models and animations of this era are not idx1 / idx2 files at all but
  * streams in the `models` jag archive; the client's cache source answers them
@@ -26,7 +26,6 @@ RSCache_ProfileDat1Lc225(void)
     cache.epoch = RSCACHE_EPOCH_DAT1;
     cache.revision = 225;
     cache.quirks = RSCACHE_QUIRK_NONE;
-    cache.codec[RSCACHE_TYPE_COMPONENT] = 1;
 
     cache.rev = &RSCACHE_REV_LC225;
 

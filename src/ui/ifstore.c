@@ -32,7 +32,7 @@ struct IfStore
 {
     uint8_t* data;
     uint32_t size;
-    int codec_version;
+    const struct RSCache_Dat1ComponentForm* form;
     int count;
     uint32_t* rec;
     struct IfStoreGroup* groups;
@@ -66,7 +66,7 @@ IfStore*
 IfStore_NewDat1(
     const uint8_t* data,
     size_t len,
-    int codec_version)
+    const struct RSCache_Dat1ComponentForm* form)
 {
     IfStore* store;
     int pos;
@@ -80,6 +80,7 @@ IfStore_NewDat1(
     assert(data);
     assert(len >= RSCACHE_DAT1_COMPONENT_FIRST_RECORD);
     assert(len < IFSTORE_MAX_BYTES);
+    assert(form);
 
     store = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*store));
     assert(store);
@@ -87,7 +88,7 @@ IfStore_NewDat1(
     assert(store->data);
     memcpy(store->data, data, len);
     store->size = (uint32_t)len;
-    store->codec_version = codec_version;
+    store->form = form;
     store->count = RSCache_Dat1ConfigComponentListPeekCount(store->data, (int)len);
     assert(store->count <= 0xFFFF);
     store->rec = ToriMem_Calloc(ToriMem_Assets(), (size_t)(store->count > 0 ? store->count : 1), sizeof(uint32_t));
@@ -99,7 +100,7 @@ IfStore_NewDat1(
     layer = -1;
     prev_layer = -2;
     distinct = 0;
-    while( RSCache_Dat1ComponentNext(store->data, (int)len, codec_version, &pos, &layer, &id, &body) )
+    while( RSCache_Dat1ComponentNext(store->data, (int)len, form, &pos, &layer, &id, &body) )
     {
         if( id < 0 || id >= store->count )
             continue;
@@ -115,7 +116,7 @@ IfStore_NewDat1(
     assert(store->groups);
     pos = RSCACHE_DAT1_COMPONENT_FIRST_RECORD;
     layer = -1;
-    while( RSCache_Dat1ComponentNext(store->data, (int)len, codec_version, &pos, &layer, &id, &body) )
+    while( RSCache_Dat1ComponentNext(store->data, (int)len, form, &pos, &layer, &id, &body) )
     {
         int g;
         if( id < 0 || id >= store->count )
@@ -158,7 +159,7 @@ IfStore_NewDat1(
     assert(fill);
     pos = RSCACHE_DAT1_COMPONENT_FIRST_RECORD;
     layer = -1;
-    while( RSCache_Dat1ComponentNext(store->data, (int)len, codec_version, &pos, &layer, &id, &body) )
+    while( RSCache_Dat1ComponentNext(store->data, (int)len, form, &pos, &layer, &id, &body) )
     {
         int g;
         if( id < 0 || id >= store->count )
@@ -256,7 +257,7 @@ IfStore_Decode(
         (int)(rec >> IFSTORE_GROUP_BITS),
         id,
         store->groups[(rec & IFSTORE_GROUP_MASK) - 1].layer,
-        store->codec_version);
+        store->form);
 }
 
 char*

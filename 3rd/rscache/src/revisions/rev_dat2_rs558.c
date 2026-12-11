@@ -69,8 +69,6 @@ RSCache_ProfileDat2Rs558(void)
     cache.revision = 558;
     cache.quirks = RSCACHE_QUIRK_NONE;
 
-    cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     /* Not 530's: rev 558 sequences use the payload-free 15/16/18 flags. */
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;

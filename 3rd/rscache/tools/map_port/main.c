@@ -598,8 +598,11 @@ write_inventory(
             return 0;
         }
         struct RSCache_Dat2ConfigUnderlay floor;
-        RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-            &floor, (char*)data, size, RSCache_Dat2ConfigFloFlags(&cache->profile));
+        RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+            &cache->profile,
+            &floor,
+            (char*)data,
+            size);
         fprintf(out,
                 "underlay\t%d\t%d\twire-id=%d;colour=0x%06X;rs2-texture=%d;rs2-scale=%d\n",
                 underlays->v[i].id, underlays->v[i].count, underlays->v[i].id + 1,
@@ -616,8 +619,11 @@ write_inventory(
             return 0;
         }
         struct RSCache_Dat2ConfigOverlay floor;
-        RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-            &floor, (char*)data, size, RSCache_Dat2ConfigFloFlags(&cache->profile));
+        RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+            &cache->profile,
+            &floor,
+            (char*)data,
+            size);
         fprintf(out,
                 "overlay\t%d\t%d\twire-id=%d;colour=0x%06X;texture=%d;blend=0x%06X;"
                 "hide=%d;rs2-scale=%d;water=0x%06X;water-scale=%d;water-intensity=%d;"
@@ -766,8 +772,11 @@ write_floor_configs(
             return 0;
         }
         struct RSCache_Dat2ConfigUnderlay floor;
-        RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-            &floor, (char*)data, size, RSCache_Dat2ConfigFloFlags(&cache->profile));
+        RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+            &cache->profile,
+            &floor,
+            (char*)data,
+            size);
         fprintf(underlay_out, "[rs2012_underlay_%d]\n", underlays->v[i].id);
         if( floor.rgb_color )
             fprintf(underlay_out, "colour=0x%06X\n", floor.rgb_color & 0xFFFFFF);
@@ -791,8 +800,11 @@ write_floor_configs(
             return 0;
         }
         struct RSCache_Dat2ConfigOverlay floor;
-        RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-            &floor, (char*)data, size, RSCache_Dat2ConfigFloFlags(&cache->profile));
+        RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+            &cache->profile,
+            &floor,
+            (char*)data,
+            size);
         fprintf(overlay_out, "[rs2012_overlay_%d]\n", overlays->v[i].id);
         if( floor.rgb_color )
             fprintf(overlay_out, "colour=0x%06X\n", floor.rgb_color & 0xFFFFFF);

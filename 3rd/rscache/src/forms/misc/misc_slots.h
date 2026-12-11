@@ -16,7 +16,13 @@
  * for a member leaves it NULL (the `{ 0 }` initialiser does that).
  */
 
+#include "component_forms.h"
+#include "component_jag_forms.h"
+#include "flo_forms.h"
+#include "hitsplat_forms.h"
+#include "idk_forms.h"
 #include "map_forms.h"
+#include "worldmap_forms.h"
 
 struct RSCache_MiscSlots
 {
@@ -27,6 +33,30 @@ struct RSCache_MiscSlots
     /** How a square's loc archive is stored (map_locs_plain_v1,
      *  map_locs_xtea_v1): the answer RSCache_MapLocsEncrypted gives. */
     const struct RSCache_MapLocsForm* map_locs;
+    /** What RSCache_Dat2ConfigIdkEncodeProfile writes identkits with
+     *  (idk_osrs_v1, idk_osrs_v2). Every idk form decodes alike. */
+    const struct RSCache_OpForm* idk;
+    /** Config group 32 as hitsplats (hitsplat_osrs_v1), or not a hitsplat
+     *  stream at all (hitsplat_absent_v1: RS2, dat1). */
+    const struct RSCache_OpForm* hitsplat;
+    /** Floor types: the underlay and overlay forms (underlay_osrs_v1 /
+     *  overlay_osrs_v1; underlay_rs2_v1 / overlay_rs2_v1 on RS2 dat2). */
+    const struct RSCache_OpForm* underlay;
+    const struct RSCache_OpForm* overlay;
+    /** The form overlays are written with (overlay_osrs_v1), or NULL where
+     *  no encoder exists for the revision's overlays (RS2). */
+    const struct RSCache_OpForm* overlay_encode;
+    /** Interface components (component_osrs_v1 u16 model ids, component_osrs_v2
+     *  i32, component_rs2_v1): what RSCache_Dat2ComponentDecodeRevFromProfile
+     *  answers. */
+    const struct RSCache_ComponentForm* component;
+    /** dat1 interface component records (component_jag_v1 for 225,
+     *  component_jag_v2): what RSCache_Dat1ConfigComponentForm answers.
+     *  Stated for every table, as the old default (2) applied to all. */
+    const struct RSCache_Dat1ComponentForm* component_jag;
+    /** World map compositemap files (worldmap_icons_v1 with each record's
+     *  group/file ids, worldmap_icons_v2 without: OldSchool 238 on). */
+    const struct RSCache_WorldMapIconsForm* worldmap_icons;
 };
 
 #endif

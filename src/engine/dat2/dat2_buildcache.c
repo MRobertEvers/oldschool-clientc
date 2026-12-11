@@ -1600,8 +1600,7 @@ dat2_buildcache_underlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1625,8 +1624,11 @@ dat2_buildcache_underlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigUnderlayFree releases it. */
         underlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigUnderlay));
-        RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-            underlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
+        RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+            profile,
+            underlay,
+            filelist->files[i],
+            filelist->file_sizes[i]);
         if( !underlay )
             continue;
 
@@ -1716,8 +1718,7 @@ dat2_buildcache_overlays_init_from_archive(
     const int* wanted_ids,
     int wanted_count)
 {
-    int flo_flags =
-        RSCache_Dat2ConfigFloFlags(CacheProvider_Profile(&dat2_buildcache->base));
+    const struct RSCache* profile = CacheProvider_Profile(&dat2_buildcache->base);
     struct RSCache_FileList* filelist;
 
     assert(dat2_buildcache);
@@ -1741,8 +1742,11 @@ dat2_buildcache_overlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigOverlayFree releases it. */
         overlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigOverlay));
-        RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-            overlay, filelist->files[i], filelist->file_sizes[i], flo_flags);
+        RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+            profile,
+            overlay,
+            filelist->files[i],
+            filelist->file_sizes[i]);
         if( !overlay )
             continue;
 

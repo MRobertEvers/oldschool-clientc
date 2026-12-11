@@ -600,8 +600,8 @@ WRAP_FREE(
     struct RSCache_MapElement,
     RSCache_MapElementFreeInplace)
 
-/* The flo decoders take era flags, so their whole-record wrappers derive them
- * from the profile the same way `flags_for` would. */
+/* The flo decoders read the profile's forms, so their whole-record wrappers
+ * take the profile entry points. */
 static int
 cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* src, int size)
 {
@@ -609,9 +609,8 @@ cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* sr
         return -1;
     assert(record);
     assert(src);
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        (struct RSCache_Dat2ConfigUnderlay*)record, (char*)src, size,
-        RSCache_Dat2ConfigFloFlags(cache));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        cache, (struct RSCache_Dat2ConfigUnderlay*)record, (char*)src, size);
     return size;
 }
 
@@ -622,9 +621,8 @@ cpc_overlay_decode(const struct RSCache* cache, void* record, const uint8_t* src
         return -1;
     assert(record);
     assert(src);
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        (struct RSCache_Dat2ConfigOverlay*)record, (char*)src, size,
-        RSCache_Dat2ConfigFloFlags(cache));
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        cache, (struct RSCache_Dat2ConfigOverlay*)record, (char*)src, size);
     return size;
 }
 

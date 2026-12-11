@@ -83,11 +83,11 @@ export_underlay(
 
     struct RSCache_Dat2ConfigUnderlay under;
     memset(&under, 0, sizeof(under));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->src->profile,
         &under,
         (char*)bytes.data,
-        bytes.size,
-        RSCache_Dat2ConfigFloFlags(&ctx->src->profile));
+        bytes.size);
     tool_bytes_free(&bytes);
 
     char name[96];
@@ -135,11 +135,11 @@ export_overlay(
     struct RSCache_Dat2ConfigOverlay over;
     memset(&over, 0, sizeof(over));
     over.hide_underlay = true;
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->src->profile,
         &over,
         (char*)bytes.data,
-        bytes.size,
-        RSCache_Dat2ConfigFloFlags(&ctx->src->profile));
+        bytes.size);
     tool_bytes_free(&bytes);
 
     char name[96];

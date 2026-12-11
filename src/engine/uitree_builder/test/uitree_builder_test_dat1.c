@@ -137,7 +137,7 @@ main(
     struct CacheProvider* provider = dat1_buildcache_as_provider(bc);
     {
         /* The preload decodes the interfaces in the record variant the
-         * profile names (RSCache_Dat1ConfigComponentCodecVersion). */
+         * profile names (RSCache_Dat1ConfigComponentForm). */
         struct RSCache profile;
         bool const found = RSCache_ProfileByName("lc254", &profile);
         assert(found);

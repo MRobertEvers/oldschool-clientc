@@ -6,28 +6,16 @@
 
 #include <stdbool.h>
 
-/**
- * RS2 (643) flo decode.
- *
- * Needed because opcode 3 *conflicts* between the eras: the dat1/OSRS reading treats it as
- * a bare flag on an overlay, while RS2 makes it a u16 texture with 65535 meaning none. Extra
- * cases alone cannot express that, hence a flag.
- *
- * Opcode tables per void's OverlayDecoder.kt / UnderlayDecoder.kt.
+struct RSCache;
+
+/*
+ * Floor types. Two layouts (src/forms/misc/flo_forms.h): OldSchool/dat1
+ * (underlay_osrs_v1, overlay_osrs_v1) and RS2 dat2 (underlay_rs2_v1,
+ * overlay_rs2_v1), where overlay opcode 3 is a u16 texture rather than a bare
+ * flag -- a conflict extra cases cannot express. The `...Profile` entry points
+ * decode with the forms the profile's revision table names; the others decode
+ * the OldSchool shape. Every encoder writes the OldSchool shape.
  */
-#define RSCACHE_CONFIG_FLO_DECODE_RS2 1
-
-/* Structural codecs, as for loc: opcode 3's *meaning* differs, not its width. */
-#define RSCACHE_CODEC_FLO_OSRS 1
-#define RSCACHE_CODEC_FLO_RS2 2
-
-/** Which flo codec this cache uses (shared by underlay and overlay). */
-int
-RSCache_Dat2ConfigFloCodecVersion(const struct RSCache* cache);
-
-/** Decode flags for this cache, derived from the codec version. */
-int
-RSCache_Dat2ConfigFloFlags(const struct RSCache* cache);
 
 /**
  * The fields an underlay stream can state, for `RSCache_Dat2ConfigUnderlay.present`.
@@ -121,19 +109,27 @@ struct RSCache_Dat2ConfigOverlay*
 RSCache_Dat2ConfigOverlayNewDecode(
     char* buffer,
     int buffer_size);
+/** Decode with the revision table's overlay form; returns bytes consumed. */
 int
-RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
+RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+    const struct RSCache* cache,
     struct RSCache_Dat2ConfigOverlay* overlay,
     char* data,
-    int data_size,
-    int flags);
+    int data_size);
 
+/** Decode with the revision table's underlay form. */
 void
-RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
+RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+    const struct RSCache* cache,
     struct RSCache_Dat2ConfigUnderlay* underlay,
     char* data,
-    int data_size,
-    int flags);
+    int data_size);
+
+/** Whether this profile's overlays can be written: false on RS2, whose
+ *  texture is a u16 under opcode 3 that the OldSchool encoder's u8 opcode 2
+ *  cannot carry (the revision table states no overlay encoder). */
+bool
+RSCache_Dat2ConfigOverlayHasEncoder(const struct RSCache* cache);
 
 int
 RSCache_Dat2ConfigOverlayDecodeInplace(

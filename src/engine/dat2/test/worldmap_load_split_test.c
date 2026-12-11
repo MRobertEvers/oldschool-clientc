@@ -321,8 +321,8 @@ reference_hash(
         for( int c = 0; c < ccount; c++ )
             if( cids[c] == id )
             {
-                RSCache_WorldMapAreaDecodeIconsInplace(
-                    &entry, cfiles->files[c], cfiles->file_sizes[c], RSCache_WorldMapFlags(profile));
+                RSCache_WorldMapAreaDecodeIconsInplaceProfile(
+                    profile, &entry, cfiles->files[c], cfiles->file_sizes[c]);
                 break;
             }
         for( int t = 0; t < tcount; t++ )

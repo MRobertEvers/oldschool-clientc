@@ -27,19 +27,6 @@ enum RSCache_Dat2ConfigIdkField
     RSCACHE_IDK_FIELD_COUNT = RSCACHE_IDK_FIELD_IF_MODEL_FIRST + 10,
 };
 
-/**
- * Encode flag: write the model list and the if-models in their u32 forms
- * (opcodes 5 and 70+i) always, as the cache does from OldSchool rev 237 -- every
- * one of cache.osrs239's 307 identkits uses them for ids that fit a u16, where
- * cache.osrs230 uses 2 and 60+i. Without it the narrow form is written whenever
- * the id fits, which is the older caches' shape.
- */
-#define RSCACHE_CONFIG_IDK_ENCODE_INT_MODEL_IDS 1
-
-/** Encode flags for this cache. */
-unsigned
-RSCache_Dat2ConfigIdkFlags(const struct RSCache* cache);
-
 struct RSCache_Dat2ConfigIdk
 {
     int _id;
@@ -106,19 +93,13 @@ RSCache_Dat2ConfigIdkDecodeInplace(
 /**
  * Encode an identkit record: exactly the fields `present` states, in the cache's
  * own order (3, 1, 40, 41, the if-models, then the model list). Returns bytes
- * written. `Encode` uses the narrow forms where an id fits (flags 0); `EncodeFlags`
- * and `EncodeProfile` take the era's.
+ * written. `Encode` uses the narrow forms where an id fits (idk_osrs_v1);
+ * `EncodeProfile` the revision table's form (misc.idk: idk_osrs_v2, always
+ * wide, from OldSchool 237).
  */
 uint32_t
 RSCache_Dat2ConfigIdkEncode(
     const struct RSCache_Dat2ConfigIdk* idk,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-uint32_t
-RSCache_Dat2ConfigIdkEncodeFlags(
-    const struct RSCache_Dat2ConfigIdk* idk,
-    unsigned flags,
     uint8_t* out,
     uint32_t out_capacity);
 

@@ -246,7 +246,7 @@ RSCache_WorldMapGeographyDecodeInplace(
     {
         /* OSRS >= 238: no marker, no region/chunk coords in the file — table 18
          * is addressed by (dst_region_x << 8) | dst_region_y instead (see
-         * RSCache_WorldMapFlags), so the compositemap record's own kind and
+         * worldmap_icons_v2), so the compositemap record's own kind and
          * destination coords are what place these tiles. Prefer the Reader API
          * when several kind-1 records share one file; this path covers a single
          * record consuming the whole payload (or the first zone of it). */

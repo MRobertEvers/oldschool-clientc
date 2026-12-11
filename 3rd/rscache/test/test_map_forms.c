@@ -16,6 +16,13 @@
  *      bytes and fixup state.
  *   3. cache254.lostcity (argv[1]): every dat1 map archive decoded old and new
  *      as terrain (u8, raw and fixed up), re-encoded identically.
+ *   4. World map compositemap files (src/datatypes/dat2_worldmap.c before the
+ *      migration, misc_oracle/dat2_worldmap_old.inc): every profile's old
+ *      RSCache_WorldMapFlags is the form misc.worldmap_icons names; seeded
+ *      random files per form (region and chunk blocks, icons), truncations,
+ *      corrupted copies and random bytes decoded old (flag word) and new
+ *      (profile), identical regions / icons / counts, re-encoded to
+ *      identical bytes.
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -30,11 +37,13 @@
 #include "archive.h"
 #include "dat1disk.h"
 #include "dat2disk.h"
+#include "datatypes/dat2_worldmap.h"
 #include "datatypes/maps.h"
 #include "datatypes/mapsquares.h"
 #include "datatypes/noise.h"
 #include "filelist.h"
 #include "forms/misc/map_forms.h"
+#include "forms/misc/worldmap_forms.h"
 #include "reference_table.h"
 #include "rsbuffer.h"
 #include "rscache.h"
@@ -53,6 +62,11 @@
 #include "misc_oracle/maps_old_names.h"
 #include "misc_oracle/maps_old.inc"
 #include "misc_oracle/maps_old_unnames.h"
+/* Deleted from the header by the migration; the oracle still spells it. */
+#define RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE 1
+#include "misc_oracle/dat2_worldmap_old_names.h"
+#include "misc_oracle/dat2_worldmap_old.inc"
+#include "misc_oracle/dat2_worldmap_old_unnames.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -334,6 +348,185 @@ test_cache254(const char* dir)
     RSCACHE_CHECK_EQ(g_decode_mismatch, 0);
 }
 
+/* ---- 4. worldmap compositemap -------------------------------------------------- */
+
+static bool
+worldmap_same(
+    const struct RSCache_WorldMapArea* a,
+    const struct RSCache_WorldMapArea* b)
+{
+    if( a->region_count != b->region_count || a->icon_count != b->icon_count ||
+        a->data0_count != b->data0_count )
+        return false;
+    if( (a->regions == NULL) != (b->regions == NULL) || (a->icons == NULL) != (b->icons == NULL) )
+        return false;
+    if( a->region_count > 0 &&
+        memcmp(a->regions, b->regions, (size_t)a->region_count * sizeof(*a->regions)) != 0 )
+        return false;
+    for( int i = 0; i < a->icon_count; i++ )
+        if( a->icons[i].element != b->icons[i].element || a->icons[i].coord != b->icons[i].coord ||
+            a->icons[i].hidden != b->icons[i].hidden )
+            return false;
+    return true;
+}
+
+static void
+put_smart(
+    uint8_t* buf,
+    int* n,
+    int cap,
+    int value)
+{
+    /* BigSmart: u16 below 32768 (65535 = -1), else u32 with the top bit. */
+    if( value == -1 )
+        value = 32767;
+    if( value < 32768 )
+    {
+        if( *n + 2 <= cap )
+            buf[(*n)++] = (uint8_t)(value >> 8), buf[(*n)++] = (uint8_t)value;
+        return;
+    }
+    if( *n + 4 <= cap )
+    {
+        buf[(*n)++] = (uint8_t)(((uint32_t)value >> 24) | 0x80);
+        buf[(*n)++] = (uint8_t)(value >> 16);
+        buf[(*n)++] = (uint8_t)(value >> 8);
+        buf[(*n)++] = (uint8_t)value;
+    }
+}
+
+static int
+random_compositemap(
+    uint8_t* buf,
+    int cap,
+    bool ids)
+{
+    int n = 0;
+    for( int block = 0; block < 2; block++ )
+    {
+        int count = rnd_range(0, 6);
+        buf[n++] = 0;
+        buf[n++] = (uint8_t)count;
+        int fixed = block == 0 ? 11 : 15;
+        for( int i = 0; i < count && n + fixed + 8 < cap; i++ )
+        {
+            buf[n++] = (uint8_t)block;
+            for( int k = 1; k < fixed; k++ )
+                buf[n++] = (uint8_t)rnd();
+            if( ids )
+            {
+                put_smart(buf, &n, cap, (rnd() & 1) ? rnd_range(-1, 32767) : rnd_range(32768, 1 << 24));
+                put_smart(buf, &n, cap, rnd_range(0, 40000));
+            }
+        }
+    }
+    int icons = rnd_range(0, 6);
+    buf[n++] = 0;
+    buf[n++] = (uint8_t)icons;
+    for( int i = 0; i < icons && n + 9 < cap; i++ )
+    {
+        put_smart(buf, &n, cap, rnd_range(-1, 70000));
+        for( int k = 0; k < 4; k++ )
+            buf[n++] = (uint8_t)rnd();
+        buf[n++] = (uint8_t)rnd_range(0, 2);
+    }
+    return n;
+}
+
+static int g_wm_decodes;
+static int g_wm_mismatch;
+static int g_wm_encodes;
+static int g_wm_encode_mismatch;
+
+static void
+worldmap_both(
+    const struct RSCache* profile,
+    int old_flags,
+    const uint8_t* data,
+    int size)
+{
+    struct RSCache_WorldMapArea o;
+    struct RSCache_WorldMapArea n;
+    memset(&o, 0, sizeof(o));
+    memset(&n, 0, sizeof(n));
+    Old_WorldMapAreaDecodeIconsInplace(&o, data, size, old_flags);
+    RSCache_WorldMapAreaDecodeIconsInplaceProfile(profile, &n, data, size);
+    g_wm_decodes++;
+    if( !worldmap_same(&o, &n) )
+        g_wm_mismatch++;
+    else
+    {
+        uint32_t bound = RSCache_WorldMapAreaEncodeIconsBound(&n);
+        RSCACHE_CHECK_EQ(bound, Old_WorldMapAreaEncodeIconsBound(&n));
+        uint8_t* a = malloc(bound);
+        uint8_t* b = malloc(bound);
+        assert(a);
+        assert(b);
+        uint32_t na = Old_WorldMapAreaEncodeIcons(&n, old_flags, a, bound);
+        uint32_t nb = RSCache_WorldMapAreaEncodeIconsProfile(profile, &n, b, bound);
+        g_wm_encodes++;
+        if( na != nb || memcmp(a, b, na) != 0 )
+            g_wm_encode_mismatch++;
+        free(a);
+        free(b);
+    }
+    Old_WorldMapAreaFreeInplace(&o);
+    RSCache_WorldMapAreaFreeInplace(&n);
+}
+
+static void
+test_worldmap(void)
+{
+    RSCACHE_TEST_GROUP("slots: worldmap compositemap form per revision");
+    for( size_t i = 0; i < sizeof(k_profile_names) / sizeof(k_profile_names[0]); i++ )
+    {
+        struct RSCache profile;
+        RSCACHE_CHECK(RSCache_ProfileByName(k_profile_names[i], &profile));
+        if( !profile.rev )
+            continue;
+        int old_flags = Old_WorldMapFlags(&profile);
+        const struct RSCache_WorldMapIconsForm* want =
+            (old_flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) ? &worldmap_icons_v2
+                                                                       : &worldmap_icons_v1;
+        if( profile.rev->misc.worldmap_icons != want )
+            printf("   %s: slot %s, old flags %d\n", k_profile_names[i],
+                   profile.rev->misc.worldmap_icons ? profile.rev->misc.worldmap_icons->name : "NULL",
+                   old_flags);
+        RSCACHE_CHECK(profile.rev->misc.worldmap_icons == want);
+    }
+
+    RSCACHE_TEST_GROUP("worldmap compositemap: decode / encode, old == new");
+    static const char* const k_profiles[] = { "osrs237", "osrs239", "rs643", "lc254" };
+    g_wm_decodes = g_wm_mismatch = g_wm_encodes = g_wm_encode_mismatch = 0;
+    uint8_t file[512];
+    uint8_t copy[512];
+    for( int round = 0; round < 1200; round++ )
+    {
+        struct RSCache profile;
+        RSCACHE_CHECK(RSCache_ProfileByName(k_profiles[round % 4], &profile));
+        int old_flags = Old_WorldMapFlags(&profile);
+        int size = random_compositemap(
+            file, (int)sizeof(file), (old_flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) == 0);
+        worldmap_both(&profile, old_flags, file, size);
+        for( int t = 0; t < 3 && size > 1; t++ )
+            worldmap_both(&profile, old_flags, file, rnd_range(1, size - 1));
+        for( int c = 0; c < 3; c++ )
+        {
+            memcpy(copy, file, (size_t)size);
+            for( int f = rnd_range(1, 3); f > 0; f-- )
+                copy[rnd() % (uint32_t)size] = (uint8_t)rnd();
+            worldmap_both(&profile, old_flags, copy, size);
+        }
+        int rsize = rnd_range(0, 64);
+        for( int k = 0; k < rsize; k++ )
+            copy[k] = (uint8_t)rnd();
+        worldmap_both(&profile, old_flags, copy, rsize);
+    }
+    printf("   %d decodes, %d encodes compared\n", g_wm_decodes, g_wm_encodes);
+    RSCACHE_CHECK_EQ(g_wm_mismatch, 0);
+    RSCACHE_CHECK_EQ(g_wm_encode_mismatch, 0);
+}
+
 int
 main(int argc, char** argv)
 {
@@ -342,6 +535,7 @@ main(int argc, char** argv)
     test_slots();
     test_terrain();
     test_cache254(cache254);
+    test_worldmap();
 
     if( rscache_test_failures )
     {

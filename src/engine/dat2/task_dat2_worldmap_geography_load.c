@@ -33,7 +33,7 @@
  * Where a record's tiles live.
  *
  * Up to OSRS 237 the compositemap record names its geography group and file
- * outright. From 238 the pair is gone (RSCache_WorldMapFlags), and the group is
+ * outright. From 238 the pair is gone (worldmap_icons_v2), and the group is
  * addressed by the destination region: table 18 is a sparse array indexed by
  * (dst_region_x << 8) | dst_region_y, one file per group. Verified against
  * cache.osrs239 / compositemap.wmc: every kind=1 group's file holds exactly
