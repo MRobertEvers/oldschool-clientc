@@ -9825,14 +9825,16 @@ test-servercodec: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tomm
 # which reads as a door that cannot be clicked. Only a round trip catches it.
 .PHONY: test-loc-ops-wire
 test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
-		$(OBJ_DIR)/jbase37.o
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/loc_ops_wire_test $(TORIMEM_SRCS) \
 		torirsserver/test/loc_ops_wire_test.c \
 		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_interface_state.c \
-		net/wordpack.c $(RSCACHE_DIR)/src/rsbuffer.c $(RSCACHE_DIR)/src/rscache_alloc.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
 		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
-		$(OBJ_DIR)/jbase37.o -lm
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/loc_ops_wire_test
 
 test-content-register: $(OBJ_DIR)
