@@ -396,9 +396,12 @@ class Revision(unittest.TestCase):
                                "[source]\ndir = cache.osrs1\n")
         put(r, p + "5_maps.pack", '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         put(r, p + "15_musicpatches.pack", '// files: patches/\n0=patch_0 file("p")\n')
-        put(r, p + "6_musictracks.pack", '// files: songs/\n0=song_0 hashname("scape main") '
-                                         'file("scape_main")\n1=song_1 hashcode(-7) file("osrs1/song_1")\n')
-        put(r, p + "xteas.json", "[]\n")
+        put(r, p + "6_musictracks.pack", '// files: songs/\n0=song_0 file("scape_main")\n'
+                                         '1=song_1 file("osrs1/song_1")\n')
+        # The cache's own name hashes, as content_assets.py writes them.
+        put(r, p + "6_musictracks.hashes", "; hashes\n\n0 = %d\n1 = -7\n"
+            % init.dat2_name_hash("scape main"))
+        put(r, p + "5_maps.xteas.json", "[]\n")
         put(r, "configs/osrs1/groups.pack", "9=npc\n16=varp\n18=config_18\n32=hitsplat\n")
         put(r, "configs/osrs1/all.npc.compack", "0=npc_0\n")
         put(r, "configs/osrs1/all.varp.compack", "0=varp_0\n")
@@ -429,10 +432,12 @@ class Revision(unittest.TestCase):
         self.assertNotIn("\nlanes =", rc)  # none: no line
         self.assertNotIn("\nbase =", rc)  # torirspack build --base
         self.assertIn("\nclient = tree\n", rc)
+        # Its names are pack/osrs1/ and configs/osrs1/, not the tree's.
+        self.assertIn("\nnames = revision\n", rc)
         self.assertIn("\nscripts = ../../server/scripts/osrs1/build\n", rc)
         self.assertIn("\nspawns = server/scripts/osrs1/t/configs/t.spawn\n", rc)
         self.assertIn("\nregisters = ../..\n", rc)
-        self.assertIn("\nkeys = xteas.json\n", rc)
+        self.assertIn("\nkeys = 5_maps.xteas.json\n", rc)
         self.assertIn("\nids = engine_ids.ini\n", rc)
         client = rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0]
         self.assertEqual(body(client), ["master_index = 255", "2 = 2_configs.pack",

@@ -459,6 +459,17 @@ read_sources(
             else
                 fclose(probe);
         }
+        else if( strcmp(value->key, "names") == 0 )
+        {
+            if( strcmp(value->value, "revision") == 0 )
+                out->names_revision = 1;
+            else if( strcmp(value->value, "tree") == 0 )
+                out->names_revision = 0;
+            else
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] names = %s: `tree` or `revision`",
+                                         value->value);
+        }
         else if( strcmp(value->key, "ids") == 0 )
         {
             FILE* probe;
@@ -475,7 +486,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "lanes, scripts, spawns, registers, server_keys, keys, ids, "
-                                     "client, edits",
+                                     "names, client, edits",
                                      value->key);
     }
     if( !configs )
@@ -556,7 +567,9 @@ read_renames(
     }
     if( named )
         resolve(named, named->value, out->path, sizeof(out->path));
-    else if( sources->content[0] )
+    else if( sources->content[0] && !sources->names_revision )
+        /* Not for a revision that keeps its own names: the tree's renames are
+         * the tree's (`names = revision`). */
         snprintf(out->path, sizeof(out->path), "%s/port/renames.compack", sources->content);
     else
         return ok;

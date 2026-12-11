@@ -76,6 +76,9 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
         return;
     RevConfigProfile_Init(&profile);
     RevConfigProfile_LoadSources(&profile, ui[0] ? ui : NULL, entry[0] ? entry : NULL, NULL);
+    /* Required of every client revconfig (RevConfigProfile_RequireFeatures). */
+    if( entry[0] && profile.features.inv_component_mirror < 0 )
+        fail(label, "[features] inv_component_mirror= is not stated by", entry);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

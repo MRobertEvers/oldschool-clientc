@@ -20,7 +20,7 @@ while [ $# -gt 0 ]; do
   case "$1" in --src) shift; SRC="$1";; esac
   shift
 done
-mkdir -p "$SRC/configs" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1" "$SRC/pack"
+mkdir -p "$SRC/configs/osrs1" "$SRC/pack/osrs1" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1" "$SRC/pack"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
 printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
 printf '9=npc\\n' > "$SRC/pack/2_configs.pack"
@@ -28,6 +28,9 @@ printf 'm' > "$SRC/maps/m50_50.map"
 printf 'old' > "$SRC/sprites/sprite_0/0.bmp"
 printf 'new' > "$SRC/sprites/sprite_1/0.bmp"
 printf '0=m50_50\\n' > "$SRC/pack/5_maps.pack"
+printf '[]\\n' > "$SRC/pack/osrs1/5_maps.xteas.json"
+printf 'protocol=6\\n' > "$SRC/pack/osrs1/8_sprites.groups"
+printf '0=1 2\\n' > "$SRC/configs/osrs1/all.npc.order"
 printf '0=sprite_0\\n1=sprite_1\\n' > "$SRC/pack/8_sprites.pack"
 """
 
@@ -39,8 +42,6 @@ class ContentAssets(unittest.TestCase):
         os.makedirs(self.cache)
         with open(os.path.join(self.cache, "main_file_cache.dat2"), "wb") as f:
             f.write(b"\0" * 520)
-        with open(os.path.join(self.cache, "xteas.json"), "w") as f:
-            f.write("[]\n")
         # No reference tables: no index is named.
         open(os.path.join(self.cache, "main_file_cache.idx255"), "wb").close()
         self.content = os.path.join(self.root, "content")
@@ -79,7 +80,8 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         for rel in ("configs/osrs1/all.npc.compack", "configs/osrs1/groups.pack",
-                    "maps/osrs1/m50_50.map", "pack/osrs1/xteas.json", "pack/osrs1/meta.ini",
+                    "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
+                    "pack/osrs1/8_sprites.groups", "configs/osrs1/all.npc.order",
                     "pack/osrs1/assets.manifest"):
             self.assertTrue(os.path.isfile(os.path.join(self.content, rel)), rel)
         self.assertFalse(os.path.exists(os.path.join(self.content, "pack/osrs1/2_configs.pack")))

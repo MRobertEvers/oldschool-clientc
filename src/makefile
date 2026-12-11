@@ -10911,55 +10911,57 @@ check-pack-revconfigs:
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --check
 	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: make torirsserver-servcache-world)"; fi
+	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
-# (docs/PACK_REVCONFIG.md, "A second revision: OS1"). In order: the cache's
-# unpack into the shared asset folders (tools/content_assets.py: a group whose
-# bytes are already in <content>/<kind>/ is named there, a new one is written
-# to <content>/<kind>/$(WORLD)/; the revision's pack files, records and keys go
-# to pack/$(WORLD)/ and configs/$(WORLD)/; unchanged when already there,
-# refused when edited), the build layout cachepack reads (tools/pack_view.py:
-# links, in WORLD_VIEW), the scripts pack/$(WORLD)/scripts.sources lists
-# compiled against the revision's names, then `torirspack build` of the
-# COMMITTED pack/$(WORLD) revconfig (regenerated only by make
-# pack-revconfig-$(WORLD); check-pack-revconfigs holds it to the generator)
-# with the cache as the base, the stamp check, and `torirsserver
+# (docs/PACK_REVCONFIG.md, "A second revision: OS1"). Everything it reads is
+# committed in the content tree: the revision's pack files, records and
+# statements (pack/$(WORLD)/, configs/$(WORLD)/), the asset files they name
+# (`file("...")` under <kind>/), and the world's own server files
+# (pack/$(WORLD)/world.ini names them). No unpack runs: tools/content_assets.py
+# is how those files are regenerated from the cache, and says "unchanged" on a
+# tree that is at the committed state. In order: the scripts
+# pack/$(WORLD)/scripts.sources lists, compiled against the revision's names
+# into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
+# pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
+# check-pack-revconfigs holds it to the generator) on the revision's cache as
+# its base (torirspack has no base-less build; `cachepack exact --revconfig`
+# is the one that needs none); the stamp check; and `torirsserver
 # --check-world` (an engine name the world neither has nor states absent
 # fails the build, naming its feature). Boot it with
-#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_VIEW)
+#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content tree>
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
 WORLD_CACHE ?= $(REPO_ROOT)/cache.$(WORLD)
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
-WORLD_VIEW ?= $(WORLD_SERVCACHE_OUT)/view
-WORLD_SOURCES = $(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/scripts.sources
+WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
+WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
+WORLD_SOURCES = $(WORLD_PACK)/scripts.sources
+# world.ini's `[sources] scripts` (sscompile's output) and the directories of
+# its `[names]` tables, read when the recipe runs.
+WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@$(MAKE) --no-print-directory torirspack
-	cd $(REPO_ROOT) && python3 tools/content_assets.py --rev $(WORLD) --cache $(WORLD_CACHE) \
-		--content $(TORIRSSERVER_CONTENT_DIR) --cachepack $(CACHEPACK_BIN)
-	cd $(REPO_ROOT) && python3 tools/pack_view.py --content $(TORIRSSERVER_CONTENT_DIR) \
-		--rev $(WORLD) --out $(WORLD_VIEW)
 	@if [ -f $(WORLD_SOURCES) ]; then \
-		mkdir -p $(WORLD_VIEW)/scripts.build && \
-		./$(SSC_BIN) --sources $(WORLD_SOURCES) --out $(WORLD_VIEW)/scripts.build \
-			--pack $(WORLD_VIEW)/pack/$(WORLD) --pack $(WORLD_VIEW)/configs/$(WORLD) \
-			--pack $(WORLD_VIEW)/names --content-root $(WORLD_VIEW) \
-			--component-root $(WORLD_VIEW) || exit 1; \
+		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
+		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
+		mkdir -p $$scripts && cd $(WORLD_TREE) && \
+		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
+			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
+			--content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(WORLD_VIEW)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
+		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
 		--state $(WORLD_SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
 	@$(MAKE) --no-print-directory torirsserver
-	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_VIEW) \
+	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_TREE) \
 		TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
 		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
 		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world

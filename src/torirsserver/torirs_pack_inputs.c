@@ -51,6 +51,9 @@ struct TorirsPackInputs
     char lanes[TORIRS_PACK_INPUTS_LANES_MAX][128];
     char spawns[PATH_CAP];
     char blobs[PATH_CAP];
+    /* TorirsPackInputs_SetWalk: the directories walked in place of the
+     * tree's server-pack inputs, space-separated. Empty: the tree's. */
+    char walk[PATH_CAP];
     struct Entry* entries;
     int count;
     int capacity;
@@ -383,6 +386,23 @@ TorirsPackInputs_SetSpawns(
 }
 
 void
+TorirsPackInputs_SetWalk(
+    struct TorirsPackInputs* inputs,
+    const char* dir)
+{
+    size_t at;
+
+    assert(inputs);
+    assert(dir);
+    assert(dir[0]);
+    assert(!path_is_absolute(dir));
+    assert(!strchr(dir, ' '));
+    at = strlen(inputs->walk);
+    assert(at + 1 + strlen(dir) < sizeof(inputs->walk));
+    snprintf(inputs->walk + at, sizeof(inputs->walk) - at, "%s%s", at ? " " : "", dir);
+}
+
+void
 TorirsPackInputs_SetBlobs(
     struct TorirsPackInputs* inputs,
     const char* blobs_dir)
@@ -457,7 +477,40 @@ walk_blobs(
     closedir(handle);
 }
 
-/* The walks both ends make: `file` gets a path it can open. */
+/* Every regular file under `dir`, recursively (a `walk` directory). */
+static void
+walk_dir(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+
+    while( handle && (entry = readdir(handle)) != NULL )
+    {
+        char path[PATH_CAP * 2];
+        struct stat info;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( stat(path, &info) != 0 )
+            continue;
+        if( S_ISDIR(info.st_mode) )
+            walk_dir(path, file, user);
+        else if( S_ISREG(info.st_mode) )
+            file(user, path);
+    }
+    if( handle )
+        closedir(handle);
+}
+
+/* The walks both ends make: `file` gets a path it can open. `walk`, when not
+ * empty, names the directories walked in place of the tree's server-pack
+ * inputs (a revision that keeps its own names: TorirsPackInputs_SetWalk). */
 static void
 walk_all(
     const char* content_dir,
@@ -465,22 +518,47 @@ walk_all(
     int lane_count,
     const char* spawns,
     const char* blobs,
+    const char* walk,
     void (*file)(
         void* user,
         const char* path),
     void* user)
 {
     char path[PATH_CAP * 2];
-    char** listed = NULL;
-    int listed_count = RSCache_ServerPackInputs(content_dir, lanes, lane_count, &listed);
 
-    for( int i = 0; i < listed_count; i++ )
+    if( walk && walk[0] )
     {
-        snprintf(path, sizeof(path), "%s/%s", content_dir, listed[i]);
-        file(user, path);
-        RSCACHE_FREE(listed[i]); /* RSCache_ServerPackInputs' */
+        const char* word = walk;
+
+        /* Split by hand (no strtok: the check calls this from inside its own
+         * line parse). */
+        while( *word )
+        {
+            size_t length = strcspn(word, " ");
+
+            if( length > 0 )
+            {
+                snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, word);
+                walk_dir(path, file, user);
+            }
+            word += length;
+            while( *word == ' ' )
+                word++;
+        }
     }
-    RSCACHE_FREE(listed);
+    else
+    {
+        char** listed = NULL;
+        int listed_count = RSCache_ServerPackInputs(content_dir, lanes, lane_count, &listed);
+
+        for( int i = 0; i < listed_count; i++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", content_dir, listed[i]);
+            file(user, path);
+            RSCACHE_FREE(listed[i]); /* RSCache_ServerPackInputs' */
+        }
+        RSCACHE_FREE(listed);
+    }
     if( spawns && spawns[0] )
     {
         snprintf(path, sizeof(path), "%s/%s", content_dir, spawns);
@@ -505,7 +583,7 @@ TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs)
     walk.inputs = inputs;
     walk.added = 0;
     walk_all(inputs->content, lanes, inputs->lane_count, inputs->spawns, inputs->blobs,
-             walk_add_file, &walk);
+             inputs->walk, walk_add_file, &walk);
     return walk.added;
 }
 
@@ -522,7 +600,8 @@ TorirsPackInputs_Text(
     struct TorirsPackInputs* inputs,
     size_t* out_length)
 {
-    size_t capacity = 256 + sizeof(inputs->lanes) + sizeof(inputs->spawns) + sizeof(inputs->blobs);
+    size_t capacity = 256 + sizeof(inputs->lanes) + sizeof(inputs->spawns) + sizeof(inputs->blobs) +
+                      sizeof(inputs->walk);
     size_t at = 0;
     char* text;
     int kept = 0;
@@ -556,6 +635,8 @@ TorirsPackInputs_Text(
                            inputs->blobs[0] ? inputs->blobs : "-");
     if( inputs->root_up[0] )
         at += (size_t)snprintf(text + at, capacity - at, "root %s\n", inputs->root_up);
+    if( inputs->walk[0] )
+        at += (size_t)snprintf(text + at, capacity - at, "walk %s\n", inputs->walk);
     for( int i = 0; i < inputs->count; i++ )
     {
         const struct Entry* entry = &inputs->entries[i];
@@ -659,6 +740,7 @@ TorirsPackInputs_Check(
     int lane_count = 0;
     const char* spawns = NULL;
     const char* blobs = NULL;
+    const char* walk = NULL;
     int capacity = 0;
     int line_number = 0;
     int result = 0;
@@ -713,6 +795,11 @@ TorirsPackInputs_Check(
         if( strncmp(line, "blobs ", 6) == 0 )
         {
             blobs = strcmp(line + 6, "-") == 0 ? NULL : line + 6;
+            continue;
+        }
+        if( strncmp(line, "walk ", 5) == 0 )
+        {
+            walk = line + 5;
             continue;
         }
         if( strncmp(line, "root ", 5) == 0 )
@@ -806,7 +893,7 @@ TorirsPackInputs_Check(
         check.differences++;
         report(user, "edited", entry->path);
     }
-    walk_all(content_dir, lanes, lane_count, spawns, blobs, check_new, &check);
+    walk_all(content_dir, lanes, lane_count, spawns, blobs, walk, check_new, &check);
 
     free(check.slots);
     free(check.entries);

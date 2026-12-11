@@ -177,6 +177,12 @@ struct SSC_Symbol
      *  author wrote rather than a generated index, so it is the one worth
      *  carrying provenance for. */
     char* origin;
+    /** Pack entries only: the `file("<path>")` a revision's pack line ends in,
+     *  where the group's files are under its kind's folder when that is not
+     *  its name (`8=ahoy_islandmap file("osrs1/interface_8")`). An interface's
+     *  member index is read from `interfaces/<file>.compack`. NULL when the
+     *  line names its files by the symbol. */
+    char* file;
 };
 
 /**

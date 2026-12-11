@@ -185,9 +185,9 @@ def revision_world() -> bool:
     """A revision's own world (docs/PACK_REVCONFIG.md, "A second revision:
     OS1"): its cache unpacked into the shared asset folders, its own files in
     <content>/pack/<world>/ with a hand-written world.ini. Its pair is `make
-    torirsserver-servcache-world WORLD=<world>`'s, and the server reads that
-    target's build layout (build/servcache/<world>/view) as its content root;
-    nothing of the tree's own server content ships with it."""
+    torirsserver-servcache-world WORLD=<world>`'s, and the server reads the
+    world's own files from the tree (world_content_files); nothing of the
+    tree's own server content ships with it."""
     return (CONTENT / "pack" / WORLD / "world.ini").is_file()
 
 
@@ -211,34 +211,68 @@ def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
     log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB")
 
 
-# What a revision world's server opens from its build layout. The asset
-# folders are not among them: their bytes are in the client cache.
-WORLD_VIEW_PARTS = ("meta.ini", "pack", "configs", "names", "fields", "scripts.build")
+# What a revision world's server opens from the tree, besides its pair: the
+# revision's names and records (pack/<world>/, configs/<world>/), the files its
+# world.ini names (the registers' fields/, the server sections of its records,
+# the compiled scripts, the spawns, the name tables), the scripts.sources list
+# and every file on it, the member indexes of its interfaces (the
+# `file("...")` its 3_interfaces.pack lines name), and content.ini. The asset
+# folders are not among them: their bytes are in the client cache. Staged as
+# content/osrs-content, under the same relative paths, so the server cache's
+# input manifest finds every input it lists with the bytes it was built from.
+def world_content_files() -> list[Path]:
+    import configparser
+
+    pack = CONTENT / "pack" / WORLD
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), allow_no_value=True,
+                                    delimiters=("=",))
+    ini.optionxform = str
+    ini.read(pack / "world.ini")
+    roots = [pack, CONTENT / "configs" / WORLD]
+    files: list[Path] = [CONTENT / "content.ini"]
+    src = ini["sources"] if ini.has_section("sources") else {}
+    if src.get("registers"):
+        roots.append(CONTENT / src["registers"] / "fields")
+    for key in ("configs", "scripts"):
+        for word in (src.get(key) or "").split():
+            roots.append(CONTENT / word)
+    if ini.has_section("spawns"):
+        roots.extend(CONTENT / d for d in ini["spawns"])
+    if ini.has_section("names"):
+        files.extend(CONTENT / v for v in ini["names"].values())
+    sources = pack / "scripts.sources"
+    if sources.is_file():
+        for line in sources.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith(";"):
+                files.append(CONTENT / line)
+    interfaces = pack / "3_interfaces.pack"
+    if interfaces.is_file():
+        for line in interfaces.read_text(encoding="utf-8").splitlines():
+            m = re.search(r'file\("([^"]*)"\)', line)
+            if m:
+                files.append(CONTENT / "interfaces" / (m.group(1) + ".compack"))
+    for root in roots:
+        if root.is_file():
+            files.append(root)
+            continue
+        for dirpath, _, names in os.walk(root):
+            files.extend(Path(dirpath) / f for f in names)
+    return sorted(set(f for f in files if f.is_file()))
 
 
 def stage_world_content(stage: Path) -> None:
-    """The make target's build layout (links into the tree), resolved, as
-    content/<world>: the files the world's pack names and its server opens."""
-    view = world_servcache_out() / "view"
-    out = stage / "content" / WORLD
+    """The revision world's files in the tree (world_content_files), as
+    content/osrs-content."""
+    out = stage / "content" / "osrs-content"
     total = 0
-    for part in WORLD_VIEW_PARTS:
-        src = view / part
-        if src.is_file():
-            out.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, out / part)
-            total += (out / part).stat().st_size
-            continue
-        if not src.is_dir():
-            continue
-        for root, dirs, files in os.walk(src, followlinks=True):
-            for f in files:
-                rel = Path(root).relative_to(view) / f
-                (out / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(Path(root) / f, out / rel)
-                total += (out / rel).stat().st_size
+    for src in world_content_files():
+        rel = src.relative_to(CONTENT)
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out / rel)
+        total += (out / rel).stat().st_size
     if total == 0:
-        die(f"--server-cache: {view} is empty; run make torirsserver-servcache-world")
+        die(f"--server-cache: nothing of the {WORLD} world in {CONTENT}")
     log(f"content ({WORLD} world): {total / 1e6:.0f} MB")
 
 
@@ -1239,9 +1273,8 @@ def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: st
     if deploy_cmd:
         # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
         gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
-    # A revision world's server reads its build layout, staged as content/<world>.
-    content_dir = (f"content/{WORLD}" if server_cache and revision_world()
-                   else "content/osrs-content")
+    # A revision world's files are staged under the same name (stage_world_content).
+    content_dir = "content/osrs-content"
     text = TORIRSD_INI.format(
         world=WORLD, exe=EXE, game_port=game_port, web_port=web_port, content_dir=content_dir,
         gate_env=gate_env, server_cache_env=server_cache_env,

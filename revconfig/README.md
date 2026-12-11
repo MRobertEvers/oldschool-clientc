@@ -33,6 +33,16 @@ to the same names). `make -C src check-client-revconfig` loads every manifest in
 `manifests/` and every profile in `profiles/` and fails on a revconfig file that
 does not resolve.
 
+## `[features] inv_component_mirror`: required, 0 or 1
+
+Every client revconfig states it (a manifest with no client revconfig states it
+in `[revconfig:features]`); the client refuses to boot without it
+(`RevConfigProfile_RequireFeatures`). `1` keeps an inventory packet's slots
+under its component's uid as well as its inv: the launch build's IF1 backpack
+grid draws from the component (osrs1). `0` everywhere else. It is a fact about
+the revision's interfaces, stated where the revision is, never a revision-number
+test in the client (`src/game/rs_server_state.c`).
+
 ## `[pack]`: the pack revconfig this client expects
 
 ```ini

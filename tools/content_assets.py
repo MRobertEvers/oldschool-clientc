@@ -25,8 +25,10 @@ what it wrote into the tree:
     `configs/<rev>/`, whole, with its config group list as
     `configs/<rev>/groups.pack` (the generator writes `pack/<rev>/2_configs.pack`).
   - The pack files go to `pack/<rev>/<n>_<index>.pack`, the unpack's
-    `meta.ini` to `pack/<rev>/meta.ini`, the cache's map keys (when it has
-    `xteas.json`) to `pack/<rev>/xteas.json`.
+    `meta.ini` to `pack/<rev>/meta.ini`, and the unpack's statements (each
+    index's `<stem>.groups`, `8_sprites.encoding`, `12_clientscripts.long.vars`,
+    the map keys `5_maps.xteas.json`; the opcode orders
+    `configs/<rev>/all.<type>.order`) beside them, as the unpack wrote them.
 
 Every folder it writes (`<kind>/<rev>/`, `configs/<rev>/`, `pack/<rev>/`)
 holds `.revision`: no walk of the tree enters a folder that has one, so the
@@ -56,7 +58,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DEFAULT_CACHEPACK = os.path.join(ROOT, "3rd", "rscache", "tools", "cachepack", "cachepack")
 MANIFEST = "assets.manifest"
-KEYS = "xteas.json"
 PACK_FILE = re.compile(r"^(\d+)_([a-z0-9_]+)\.pack$")
 LINE = re.compile(r"^(\d+)=(\S+)(.*)$")
 
@@ -275,6 +276,10 @@ def plan(scratch, content, rev, identifiers):
         index = pool_index[kind]
         reused = written = 0
         new_lines = []
+        # The cache's name hash of each group whose line's name does not hash
+        # to it: `<stem>.hashes` beside the pack file (`<group> = <hash>`),
+        # which the pack revconfig names ([name_hashes]).
+        hashes = []
         for i, e in entries:
             if not e:
                 new_lines.append(lines[i])
@@ -301,15 +306,29 @@ def plan(scratch, content, rev, identifiers):
                     name = own_name
                 elif own_name and own_name != name:
                     field = ' hashname("%s")' % own_name
-                rest += field
+                if field:
+                    hashes.append("%s = %d" % (gid, table[int(gid)]))
             new_lines.append("%s=%s%s file(\"%s\")" % (gid, name, rest, where))
         # The folder the `file("...")` paths are in, for tools/pack_view.py.
         new_lines.insert(0, "// files: %s/" % kind)
         out["pack/%s/%s" % (rev, pack_name)] = ("\n".join(new_lines) + "\n").encode()
+        if hashes:
+            out["pack/%s/%s.hashes" % (rev, pack_name[:-len(".pack")])] = (
+                "; Reference-table name hashes that are not the hash of the group's name\n"
+                "; (the cache's own; pack/%s/%s). `<group id> = <hash>`.\n\n" % (rev, pack_name)
+                + "\n".join(hashes) + "\n").encode()
         report.append("  %-22s %-11s %6d group(s): %6d already in %s/, %6d new in %s/%s/"
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev))
+    # The unpack's records, and its statements about them (configs/<rev>/
+    # all.<type>.order: the stored opcode order), into one folder.
     for rel in rel_files(os.path.join(scratch, "configs")):
-        out["configs/%s/%s" % (rev, rel)] = os.path.join(scratch, "configs", rel)
+        dst = rel[len(rev) + 1:] if rel.startswith(rev + "/") else rel
+        out["configs/%s/%s" % (rev, dst)] = os.path.join(scratch, "configs", rel)
+    # The unpack's statements beside its pack files (pack/<rev>/: each index's
+    # <stem>.groups, 8_sprites.encoding, 12_clientscripts.long.vars,
+    # 5_maps.xteas.json, the map keys), keyed by group id: copied as they are.
+    for rel in rel_files(os.path.join(pack_dir, rev)):
+        out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rev, rel)
     out["pack/%s/meta.ini" % rev] = os.path.join(scratch, "meta.ini")
     # Each folder this revision writes is marked as the revision's own: no
     # walk of the tree (cachepack's record roots, sscompile, the server
@@ -753,9 +772,6 @@ def main():
             sys.stdout.write(run.stdout[-4000:])
             die("cachepack unpack failed (exit %d)" % run.returncode)
         out, report = plan(scratch, content, args.rev, cache_identifiers(cache))
-        keys = os.path.join(args.cache, KEYS)
-        if os.path.isfile(keys):
-            out["pack/%s/%s" % (args.rev, KEYS)] = keys
         entries = {rel: content_hash(src) for rel, src in out.items()}
         wrote = 0
         for rel, src in sorted(out.items()):

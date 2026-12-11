@@ -295,6 +295,7 @@ enum RevConfigFieldKind
     RCFIELD_FEATURES_IDLE_LOGOUT_CYCLES,
     RCFIELD_FEATURES_CLIENTTYPE,
     RCFIELD_FEATURES_ON_MOBILE,
+    RCFIELD_FEATURES_INV_COMPONENT_MIRROR,
     RCFIELD_FEATURES_MOUSEOVER_TEXT,
     RCFIELD_CAMERA_REST,
     RCFIELD_CAMERA_ZOOM_CLOSEST,
@@ -1420,6 +1421,15 @@ struct RevConfigFeaturesItem
      * then draws nothing, or the two lines land on top of each other. "" = not
      * stated, i.e. client. */
     char mouseover_text[16];
+
+    /* INI: inv_component_mirror= -- 0/1, REQUIRED in every client revconfig
+     * (RevConfigProfile_RequireFeatures). 1: the revision's interfaces draw
+     * an inventory from the container keyed by the COMPONENT's uid, so an
+     * UPDATE_INV_FULL/PARTIAL for inv N, component C also fills container C
+     * (the launch build's IF1 backpack grid, revision 1). 0: a component reads
+     * the inventory its own script names, and nothing is mirrored. -1 = not
+     * stated. */
+    int inv_component_mirror;
 };
 
 /*

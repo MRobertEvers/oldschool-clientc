@@ -528,6 +528,10 @@ App_Init(
      * below are sized from it. */
     RevConfigProfile_RequireMemory(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
+    /* [features] inv_component_mirror is required too (no default: it is a
+     * fact about the revision's interfaces). */
+    RevConfigProfile_RequireFeatures(
+        &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);
     /* ...and with lowmem=1, every rule of its [lowmem] row. */
     RevConfigProfile_RequireLowmem(
         &app->revconfig_profile, app->cfg.revconfig_ui_ini, app->cfg.revconfig_cache_ini);

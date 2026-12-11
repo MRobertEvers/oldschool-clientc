@@ -460,11 +460,34 @@ pack_load(
         name = ToriRSServer_ContentSplitKeyValue(line);
         if( !name || !*name )
             continue;
+        /* A symbol never contains whitespace: what follows the name on a
+         * revision's pack line (`file("...")`) is where its files are. */
+        name[strcspn(name, " \t")] = '\0';
         pack_add(pack, name, atoi(line), minted);
         loaded++;
     }
     fclose(file);
     return loaded;
+}
+
+/* The server cache's `names <rev>` (TorirsPack_Lanes.names_rev): the world's
+ * names are the tree's pack/<rev>/ and configs/<rev>/, and the tree's lanes,
+ * renames and constants are not the world's. Empty: the tree's own. */
+static char g_names_rev[64];
+
+/* `<dir>/<sub>/<file>`, or `<dir>/<sub>/<rev>/<file>` under g_names_rev. */
+static void
+names_path(
+    char* out,
+    size_t cap,
+    const char* dir,
+    const char* sub,
+    const char* file)
+{
+    if( g_names_rev[0] )
+        snprintf(out, cap, "%s/%s/%s/%s", dir, sub, g_names_rev, file);
+    else
+        snprintf(out, cap, "%s/%s/%s", dir, sub, file);
 }
 
 /**
@@ -481,6 +504,76 @@ pack_load(
  * Composed at load into the same flat table the other namespaces use, so a lookup
  * stays one pass and `torirs_server_ids.c` still asks for `"bankmain:items"`.
  */
+/* The member index of interface `iface_id` under `dir`: interfaces/<name>, or,
+ * for a revision (g_names_rev), the `file("...")` its line in
+ * pack/<rev>/3_interfaces.pack names (the file is shared between revisions;
+ * the name is this revision's). */
+static void
+component_compack_path(
+    char* out,
+    size_t cap,
+    const char* dir,
+    const char* iface_name,
+    int iface_id)
+{
+    if( g_names_rev[0] )
+    {
+        static char loaded_for[1024];
+        static char** files;
+        static int file_count;
+
+        if( strcmp(loaded_for, dir) != 0 )
+        {
+            char pack_path[1200];
+            char raw[512];
+            FILE* in;
+
+            for( int i = 0; i < file_count; i++ )
+                free(files[i]);
+            free(files);
+            files = NULL;
+            file_count = 0;
+            snprintf(loaded_for, sizeof(loaded_for), "%s", dir);
+            names_path(pack_path, sizeof(pack_path), dir, "pack", "3_interfaces.pack");
+            in = fopen(pack_path, "rb");
+            while( in && fgets(raw, sizeof(raw), in) )
+            {
+                char* at = strstr(raw, "file(\"");
+                char* end;
+                int id = atoi(raw);
+
+                if( !at || id < 0 || id > 0xffff )
+                    continue;
+                at += 6;
+                end = strchr(at, '"');
+                if( !end )
+                    continue;
+                *end = '\0';
+                if( id >= file_count )
+                {
+                    char** grown = realloc(files, (size_t)(id + 1) * sizeof(*grown));
+
+                    assert(grown);
+                    memset(grown + file_count, 0, (size_t)(id + 1 - file_count) * sizeof(*grown));
+                    files = grown;
+                    file_count = id + 1;
+                }
+                free(files[id]);
+                files[id] = strdup(at);
+                assert(files[id]);
+            }
+            if( in )
+                fclose(in);
+        }
+        if( iface_id >= 0 && iface_id < file_count && files[iface_id] )
+        {
+            snprintf(out, cap, "%s/interfaces/%s.compack", dir, files[iface_id]);
+            return;
+        }
+    }
+    snprintf(out, cap, "%s/interfaces/%s.compack", dir, iface_name);
+}
+
 static int
 load_component_symbols_from_root(
     const char* dir,
@@ -499,7 +592,7 @@ load_component_symbols_from_root(
         if( iface_id < 0 || !iface_name )
             continue;
         memset(&children, 0, sizeof(children));
-        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", dir, iface_name);
+        component_compack_path(path, sizeof(path), dir, iface_name, iface_id);
         if( pack_load(&children, path, 0) == 0 )
         {
             pack_names_free(&children);
@@ -555,6 +648,8 @@ load_ported_component_symbols(const char* dir)
     char lane[1024];
     int loaded = 0;
 
+    if( g_names_rev[0] )
+        return 0; /* a revision's world has no lanes of the tree's */
     snprintf(ported, sizeof(ported), "%s/ported", dir);
     handle = opendir(ported);
     if( !handle )
@@ -1000,6 +1095,8 @@ load_ported_pack_symbols(const char* dir)
     char path[1280];
     int loaded = 0;
 
+    if( g_names_rev[0] )
+        return 0; /* a revision's world has no lanes of the tree's */
     snprintf(ported, sizeof(ported), "%s/ported", dir);
     handle = opendir(ported);
     if( !handle )
@@ -3705,6 +3802,7 @@ content_load_symbols(
     ContentRegister_Load(&reg, dir);
     g_band_sections = cache != NULL;
     g_names_from_cache = cache != NULL;
+    snprintf(g_names_rev, sizeof(g_names_rev), "%s", cache ? cache->lanes.names_rev : "");
     if( cache )
     {
         content_cache_fields(&g_npc_fields, cache, RSCACHE_DAT2_CONFIG_KIND_NPC, "npc");
@@ -3771,10 +3869,17 @@ content_load_symbols(
                 symbols += names;
             continue;
         }
-        if( pack_kind_is_config((enum ToriRSServerPackKind)kind) )
-            snprintf(path, sizeof(path), "%s/configs/all.%s.compack", dir, name);
-        else
-            snprintf(path, sizeof(path), "%s/pack/%s.pack", dir, name);
+        {
+            char file[256];
+
+            snprintf(file, sizeof(file), pack_kind_is_config((enum ToriRSServerPackKind)kind)
+                                             ? "all.%s.compack"
+                                             : "%s.pack",
+                     name);
+            names_path(path, sizeof(path), dir,
+                       pack_kind_is_config((enum ToriRSServerPackKind)kind) ? "configs" : "pack",
+                       file);
+        }
         symbols += pack_load(&g_packs[kind], path, 0);
         /* The server's allocation ledger, layered into the same namespace. The
          * compack is the cache's member index and `pack/<ns>.alloc` holds the
@@ -3782,7 +3887,12 @@ content_load_symbols(
          * namespace, two files, so a rename in either is caught by
          * `validate_symbols` exactly as a duplicate inside one file is. Absent
          * for most kinds, and `pack_load` reads absence as zero symbols. */
-        snprintf(path, sizeof(path), "%s/pack/%s.alloc", dir, name);
+        {
+            char file[256];
+
+            snprintf(file, sizeof(file), "%s.alloc", name);
+            names_path(path, sizeof(path), dir, "pack", file);
+        }
         symbols += pack_load(&g_packs[kind], path, 1);
     }
     /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
@@ -3791,8 +3901,12 @@ content_load_symbols(
      * pack's fingerprint. A rename is neither -- the server reads it at boot,
      * and only to resolve a save's names. port/ is where the cache upgrade
      * that writes it keeps its other records. */
-    snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
-    ToriRSServer_ContentLoadRenames(path);
+    /* Not a revision's: the tree's renames are the tree's. */
+    if( !g_names_rev[0] )
+    {
+        snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
+        ToriRSServer_ContentLoadRenames(path);
+    }
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);
     g_names_from_cache = 0;
@@ -3952,8 +4066,35 @@ ToriRSServer_ContentLoad(
      * an obj's skill requirements are its band (ToriRSServer_ContentLoadPack).
      * Constants are not config records: the scripts' own `^name` table.
      */
-    snprintf(path, sizeof(path), "%s/server/scripts", dir);
-    walk_configs(path, ".constant", load_constant_config);
+    if( g_names_rev[0] )
+    {
+        /* A revision's constants are the `.constant` lines of the list its
+         * scripts were compiled from (pack/<rev>/scripts.sources), nothing
+         * else of the tree's. */
+        char list[1024];
+        char raw[1024];
+        FILE* in;
+
+        names_path(list, sizeof(list), dir, "pack", "scripts.sources");
+        in = fopen(list, "rb");
+        while( in && fgets(raw, sizeof(raw), in) )
+        {
+            char* line = ToriRSServer_ContentCleanLine(raw);
+            size_t length = strlen(line);
+
+            if( line[0] == ';' || length < 9 || strcmp(line + length - 9, ".constant") != 0 )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", dir, line);
+            load_constant_config(path);
+        }
+        if( in )
+            fclose(in);
+    }
+    else
+    {
+        snprintf(path, sizeof(path), "%s/server/scripts", dir);
+        walk_configs(path, ".constant", load_constant_config);
+    }
     {
         int param_types = load_param_types_pack(pack);
         int enums = load_enums_pack(pack);

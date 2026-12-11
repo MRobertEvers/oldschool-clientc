@@ -536,6 +536,18 @@ build_inputs(
     TorirsPackInputs_SetLanes(inputs, lanes, sources->lane_count);
     if( sources->spawns[0] )
         TorirsPackInputs_SetSpawns(inputs, sources->spawns);
+    /* `names = revision`: the revision's own names and records, and the other
+     * record roots (their server section), are what the build read of the
+     * tree; none of the tree's own pack/ or configs/ is. */
+    if( sources->names_revision )
+    {
+        char dir[600];
+
+        snprintf(dir, sizeof(dir), "pack/%s", sources->rev);
+        TorirsPackInputs_SetWalk(inputs, dir);
+        for( int r = 0; r < sources->root_count; r++ )
+            TorirsPackInputs_SetWalk(inputs, sources->roots[r]);
+    }
     if( sources->scripts[0] )
     {
         snprintf(path, sizeof(path), "%s/%s", sources->scripts, TORIRSPACK_SCRIPTS_BLOBS);
@@ -712,6 +724,8 @@ write_server_record(
     record->manifest = build_inputs(s, &record->manifest_size);
     if( !record->manifest )
         return 0;
+    if( s->carried.sources.names_revision )
+        snprintf(lanes.names_rev, sizeof(lanes.names_rev), "%s", s->carried.sources.rev);
     record->lanes = TorirsPack_LanesEncode(&lanes, &record->lanes_size);
     TorirsPack_LaneListText(&lanes.records, text, sizeof(text));
     printf("torirspack: lanes: records %s", text);

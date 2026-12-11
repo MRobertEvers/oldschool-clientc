@@ -335,7 +335,53 @@ cp_config_member_index(
     const char* srcdir,
     const char* type)
 {
-    snprintf(out, out_size, "%s/configs/all.%s.compack", srcdir, type);
+    char dir[1100];
+
+    cp_tree_dir(dir, sizeof(dir), srcdir, "configs");
+    snprintf(out, out_size, "%s/all.%s.compack", dir, type);
+}
+
+static char g_names_rev[64];
+
+void
+cp_tree_names_revision(const char* rev)
+{
+    snprintf(g_names_rev, sizeof(g_names_rev), "%s", rev ? rev : "");
+}
+
+void
+cp_tree_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir,
+    const char* sub)
+{
+    assert(out);
+    assert(srcdir);
+    assert(sub);
+    if( g_names_rev[0] )
+        snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
+    else
+        snprintf(out, out_size, "%s/%s", srcdir, sub);
+}
+
+void
+cp_tree_meta(
+    char* out,
+    size_t out_size,
+    const char* srcdir)
+{
+    char dir[1100];
+
+    assert(out);
+    assert(srcdir);
+    if( !g_names_rev[0] )
+    {
+        snprintf(out, out_size, "%s/meta.ini", srcdir);
+        return;
+    }
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    snprintf(out, out_size, "%s/meta.ini", dir);
 }
 
 int
@@ -373,7 +419,12 @@ cp_names_load(
          * struct. Loaded into `alloc`, never `packs`: the save and gameval
          * paths walk `packs` alone, which is what keeps a server name out of
          * the machine-owned files by construction. */
-        snprintf(path, sizeof(path), "%s/pack/%s.alloc", srcdir, t->name);
+        {
+            char dir[1100];
+
+            cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+            snprintf(path, sizeof(path), "%s/%s.alloc", dir, t->name);
+        }
         lc_pack_load(&names->alloc[i], path, t->name, 1);
 
         /* The two layers must be disjoint — in ids and in names. A line bound
@@ -409,7 +460,9 @@ cp_names_load(
     {
         const struct CP_Asset* asset = cp_asset(i);
         char path[1200];
-        snprintf(path, sizeof(path), "%s/pack/%s.pack", srcdir, asset->pack);
+        char dir[1100];
+        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        snprintf(path, sizeof(path), "%s/%s.pack", dir, asset->pack);
         if( !lc_pack_load(&names->asset_packs[i], path, asset->filler, 1) )
         {
             fprintf(stderr, "cachepack: failed to read %s\n", path);
@@ -423,7 +476,9 @@ cp_names_load(
      * misses and says so at its own call site. */
     {
         char path[1200];
-        snprintf(path, sizeof(path), "%s/pack/category.pack", srcdir);
+        char dir[1100];
+        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        snprintf(path, sizeof(path), "%s/category.pack", dir);
         lc_pack_load(&names->category, path, "category", 1);
     }
     return 1;
@@ -435,7 +490,7 @@ cp_names_save(
     const char* srcdir)
 {
     char dir[1100];
-    snprintf(dir, sizeof(dir), "%s/pack", srcdir);
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
     cp_mkdir(dir);
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
     {

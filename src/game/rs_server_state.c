@@ -172,19 +172,19 @@ state_inv_container_named(int container)
     return 0;
 }
 
-/* Revision 1 (OS1, the 2013 launch build) states BOTH keys on an inventory
- * packet, and the client uses both: an IF1 grid (the backpack, 149:0) is drawn
- * from the component the packet names, and its clientscripts read the inv id.
- * Every later OldSchool revision draws by inv id alone, and the LostCity
- * revisions state no inv id. So at revision 1 the slots are kept under the
- * component's uid as well; -1 everywhere else. */
+/* A revision whose client revconfig states `[features] inv_component_mirror=1`
+ * (OS1, the 2013 launch build) uses BOTH keys of an inventory packet: an IF1
+ * grid (the backpack, 149:0) is drawn from the component the packet names, and
+ * its clientscripts read the inv id. Every later OldSchool revision draws by
+ * inv id alone, and the LostCity revisions state no inv id. So there the slots
+ * are kept under the component's uid as well; -1 everywhere else. */
 static int
 state_inv_component_mirror(
     struct RS_ServerState const* state,
     int inv_id,
     int component_id)
 {
-    if( state->rev_number != 1 || inv_id <= 0 || component_id < 0 )
+    if( !state->inv_component_mirror || inv_id <= 0 || component_id < 0 )
         return -1;
     return component_id;
 }
