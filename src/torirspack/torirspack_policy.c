@@ -585,11 +585,24 @@ read_sources(
     if( spawns && out->spawns[0] )
     {
         char path[1600];
+        const char* word = out->spawns;
 
-        snprintf(path, sizeof(path), "%s/%s", out->content, out->spawns);
-        if( !is_dir(path) )
-            ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
-                                     "[sources] spawns: %s is not a directory", path);
+        /* Each of its directories (the tree's, then a world's own). */
+        while( *word )
+        {
+            size_t length = strcspn(word, " ");
+
+            if( length > 0 )
+            {
+                snprintf(path, sizeof(path), "%s/%.*s", out->content, (int)length, word);
+                if( !is_dir(path) )
+                    ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
+                                             "[sources] spawns: %s is not a directory", path);
+            }
+            word += length;
+            while( *word == ' ' )
+                word++;
+        }
     }
     return ok;
 }
