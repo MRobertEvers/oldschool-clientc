@@ -127,17 +127,111 @@ nameids_parse_line(
     return 1;
 }
 
+/* Open documents that stand for files (RSCache_NameIdsLoadOverlay). */
+struct nameids_overlay
+{
+    const char* root;
+    const struct RSCache_NameIdsText* texts;
+    int count;
+};
+
+/* The text standing for `path` (`<root>/<relative>`), or NULL to read the file. */
+static const struct RSCache_NameIdsText*
+nameids_overlay_find(
+    const struct nameids_overlay* overlay,
+    const char* path)
+{
+    size_t root_length;
+
+    if( !overlay )
+        return NULL;
+    root_length = strlen(overlay->root);
+    if( strncmp(path, overlay->root, root_length) != 0 || path[root_length] != '/' )
+        return NULL;
+    for( int i = 0; i < overlay->count; i++ )
+    {
+        if( strcmp(path + root_length + 1, overlay->texts[i].path) == 0 )
+            return &overlay->texts[i];
+    }
+    return NULL;
+}
+
+/* A line reader over a file, or over the overlay's text standing for it. */
+struct nameids_reader
+{
+    FILE* f;
+    const char* text;
+    size_t length;
+    size_t at;
+};
+
+/* 0 when there is neither (a missing file). */
+static int
+nameids_open(
+    struct nameids_reader* reader,
+    const struct nameids_overlay* overlay,
+    const char* path)
+{
+    const struct RSCache_NameIdsText* text = nameids_overlay_find(overlay, path);
+
+    memset(reader, 0, sizeof(*reader));
+    if( text )
+    {
+        /* An open document with no text is an empty file, not a missing one. */
+        reader->text = text->text ? text->text : "";
+        reader->length = text->text ? text->length : 0;
+        return 1;
+    }
+    reader->f = fopen(path, "rb");
+    return reader->f != NULL;
+}
+
+/* The next line into `line` (as fgets: its newline kept, cut at `size`). */
+static int
+nameids_next(
+    struct nameids_reader* reader,
+    char* line,
+    size_t size)
+{
+    size_t n = 0;
+
+    if( reader->f )
+        return fgets(line, (int)size, reader->f) != NULL;
+    if( reader->at >= reader->length )
+        return 0;
+    while( reader->at < reader->length && n + 1 < size )
+    {
+        char const c = reader->text[reader->at++];
+
+        line[n++] = c;
+        if( c == '\n' )
+            break;
+    }
+    line[n] = '\0';
+    return 1;
+}
+
+static void
+nameids_close(struct nameids_reader* reader)
+{
+    if( reader->f )
+        fclose(reader->f);
+    memset(reader, 0, sizeof(*reader));
+}
+
 /* The highest `id=` of an `id=name` file, or -1. A missing file is none. */
 static int64_t
-nameids_file_high(const char* path)
+nameids_file_high(
+    const struct nameids_overlay* overlay,
+    const char* path)
 {
-    FILE* f = fopen(path, "rb");
+    struct nameids_reader reader;
     char line[4096];
     int64_t high = -1;
 
-    if( !f )
+    if( !nameids_open(&reader, overlay, path) )
         return -1;
-    while( fgets(line, sizeof(line), f) )
+    while( nameids_next(&reader, line, sizeof(line)) )
     {
         int64_t id = -1;
         char* name = NULL;
@@ -145,7 +239,7 @@ nameids_file_high(const char* path)
         if( nameids_parse_line(line, &id, &name) == 1 && id > high )
             high = id;
     }
-    fclose(f);
+    nameids_close(&reader);
     return high;
 }
 
@@ -160,6 +254,7 @@ struct nameids_line
 /* Every line of one table, appended to `lines`. 0 on a malformed line. */
 static int
 nameids_read_table(
+    const struct nameids_overlay* overlay,
     const char* path,
     int lane,
     struct nameids_line** lines,
@@ -168,13 +263,13 @@ nameids_read_table(
     char* err,
     int err_size)
 {
-    FILE* f = fopen(path, "rb");
+    struct nameids_reader reader;
     char buf[4096];
     int number = 0;
 
-    if( !f )
+    if( !nameids_open(&reader, overlay, path) )
         return 1;
-    while( fgets(buf, sizeof(buf), f) )
+    while( nameids_next(&reader, buf, sizeof(buf)) )
     {
         int64_t id = -1;
         char* name = NULL;
@@ -189,7 +284,7 @@ nameids_read_table(
             if( err )
                 snprintf(err, (size_t)err_size, "%s:%d: a name table line is `id=name` or `name`", path,
                          number);
-            fclose(f);
+            nameids_close(&reader);
             return 0;
         }
         if( *count == *capacity )
@@ -204,7 +299,7 @@ nameids_read_table(
         (*lines)[*count].line = number;
         (*count)++;
     }
-    fclose(f);
+    nameids_close(&reader);
     return 1;
 }
 
@@ -271,6 +366,7 @@ nameids_check_world(
 
 static int
 nameids_load(
+    const struct nameids_overlay* overlay,
     const char* content_root,
     const char* ns,
     const char* world_table,
@@ -297,13 +393,13 @@ nameids_load(
 
     /* The high-water mark: the cache's member index and every lane's. */
     snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content_root, ns);
-    out->high_water = nameids_file_high(path);
+    out->high_water = nameids_file_high(overlay, path);
     for( int l = 0; l < out->lane_count; l++ )
     {
         int64_t high;
 
         snprintf(path, sizeof(path), "%s/ported/%s/configs/all.%s.compack", content_root, out->lanes[l], ns);
-        high = nameids_file_high(path);
+        high = nameids_file_high(overlay, path);
         if( high > out->high_water )
             out->high_water = high;
     }
@@ -328,7 +424,7 @@ nameids_load(
             if( stat(path, &st) != 0 )
                 continue;
             snprintf(path, sizeof(path), "%s/configs/%s/%s.names", content_root, entry->d_name, ns);
-            high = nameids_file_high(path);
+            high = nameids_file_high(overlay, path);
             if( high > out->high_water )
                 out->high_water = high;
         }
@@ -337,21 +433,21 @@ nameids_load(
     }
 
     snprintf(path, sizeof(path), "%s/pack/%s.names", content_root, ns);
-    ok = nameids_read_table(path, -1, &lines, &line_count, &line_capacity, err, err_size);
+    ok = nameids_read_table(overlay, path, -1, &lines, &line_count, &line_capacity, err, err_size);
     for( int l = 0; ok && l < out->lane_count; l++ )
     {
         snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_root, out->lanes[l], ns);
-        ok = nameids_read_table(path, l, &lines, &line_count, &line_capacity, err, err_size);
+        ok = nameids_read_table(overlay, path, l, &lines, &line_count, &line_capacity, err, err_size);
     }
     /* A world's own table last: its unpinned names number after the tree's,
      * so the tree's ids are the same with or without it. A world names its
      * tables, so a missing one is a broken layout. */
     if( ok && world_table )
     {
-        FILE* probe = fopen(world_table, "rb");
+        struct nameids_reader probe;
         int from = line_count;
 
-        if( !probe )
+        if( !nameids_open(&probe, overlay, world_table) )
         {
             if( err )
                 snprintf(err, (size_t)err_size, "%s: the name table does not exist", world_table);
@@ -359,8 +455,8 @@ nameids_load(
         }
         else
         {
-            fclose(probe);
-            ok = nameids_read_table(world_table, RSCACHE_NAMEIDS_WORLD, &lines, &line_count,
+            nameids_close(&probe);
+            ok = nameids_read_table(overlay, world_table, RSCACHE_NAMEIDS_WORLD, &lines, &line_count,
                                     &line_capacity, err, err_size) &&
                  nameids_check_world(world_table, ns, lines, from, line_count, err, err_size);
         }
@@ -480,7 +576,35 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size)
 {
-    return nameids_load(content_root, ns, NULL, out, err, err_size);
+    return nameids_load(NULL, content_root, ns, NULL, out, err, err_size);
+}
+
+int
+RSCache_NameIdsLoadOverlay(
+    const char* content_root,
+    const char* ns,
+    const char* world_table,
+    const struct RSCache_NameIdsText* texts,
+    int text_count,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size)
+{
+    struct nameids_overlay overlay;
+
+    assert(content_root);
+    assert(text_count >= 0);
+    assert(texts || text_count == 0);
+    for( int i = 0; i < text_count; i++ )
+    {
+        assert(texts[i].path);
+        assert(texts[i].path[0] != '/');
+    }
+    overlay.root = content_root;
+    overlay.texts = texts;
+    overlay.count = text_count;
+    /* null-sentinel: no world table is the tree alone */
+    return nameids_load(&overlay, content_root, ns, world_table, out, err, err_size);
 }
 
 int
@@ -493,7 +617,7 @@ RSCache_NameIdsLoadWorld(
     int err_size)
 {
     assert(world_table);
-    return nameids_load(content_root, ns, world_table, out, err, err_size);
+    return nameids_load(NULL, content_root, ns, world_table, out, err, err_size);
 }
 
 void

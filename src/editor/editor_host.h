@@ -84,6 +84,11 @@ enum EditorHost_Status
      *  on a thread for the first seconds of a session): ask again shortly.
      *  Never a refusal -- the same request answers once the build is done. */
     EDITOR_HOST_BUSY,
+    /** The active pack revconfig is a labelled revision (pack/osrs243,
+     *  pack/osrs1): its client half is its cache, so nothing that changes the
+     *  client is made there (editor_alloc.h Editor_AllocWorld). Content that
+     *  ships to a client is made in a world (manifest_torirs_mapeditor.ini). */
+    EDITOR_HOST_FROZEN,
 };
 
 struct EditorHost_VTable
@@ -383,6 +388,17 @@ Editor_HostLocalSetWriteGuard(
     struct EditorHost* host,
     Editor_HostWriteGuardFn guard,
     void* ctx);
+
+/** Write `length` bytes as `<content_dir>/<relative>` the way a save writes
+ *  (parents made, the lane's write guard asked, an atomic replace that never
+ *  writes through a lane's link). For files no document owns: a world
+ *  square's member files and its pack line (torirs_maped.c). */
+enum EditorHost_Status
+Editor_HostLocalWriteFile(
+    struct EditorHost* host,
+    const char* relative,
+    const void* data,
+    size_t length);
 
 /** Calls the binding's free_ and clears the host. NULL-tolerant.
  *

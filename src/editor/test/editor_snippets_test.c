@@ -398,17 +398,24 @@ test_new_quest(void)
               && !Editor_QuestNameFrom("a_quest_name_as_long_as_it_gets_x", name, sizeof(name)),
         "new quest: empty, capitals, a space, a digit first, a slash and a name too long are refused");
 
-    Editor_QuestFolder("thistle", path, sizeof(path));
+    Editor_QuestFolder("thistle", NULL, path, sizeof(path));
     CHECK(strcmp(path, "quests/quest_thistle") == 0, "new quest: the folder (%s)", path);
-    Editor_QuestFilePath("thistle", EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
+    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
     CHECK(strcmp(path, "quests/quest_thistle/configs/quest_thistle.varp") == 0, "new quest: the variable's file (%s)", path);
-    Editor_QuestFilePath("thistle", EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
+    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
     CHECK(strcmp(path, "quests/quest_thistle/configs/quest_thistle.constant") == 0, "new quest: the stages' file (%s)", path);
-    Editor_QuestFilePath("thistle", EDITOR_SNIPPET_FILE_SCRIPT, path, sizeof(path));
+    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_SCRIPT, path, sizeof(path));
     CHECK(strcmp(path, "quests/quest_thistle/scripts/quest_thistle.rs2") == 0, "new quest: the script (%s)", path);
+    /* In a world, the world's own server folder. */
+    Editor_QuestFolder("thistle", "torirs", path, sizeof(path));
+    CHECK(strcmp(path, "torirs/quests/quest_thistle") == 0, "new quest: a world's folder (%s)", path);
+    Editor_QuestFilePath("thistle", "torirs", EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
+    CHECK(strcmp(path, "torirs/quests/quest_thistle/configs/quest_thistle.varp") == 0, "new quest: a world's variable file (%s)", path);
     /* "rs2:" + the path is a TEXT document key: 128 bytes with its terminator. */
-    Editor_QuestFilePath(k_long, EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
+    Editor_QuestFilePath(k_long, NULL, EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
     CHECK(strlen(path) + 4 < 128, "new quest: the longest path is a document key (%u bytes)", (unsigned)strlen(path));
+    Editor_QuestFilePath(k_long, "torirs", EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
+    CHECK(strlen(path) + 4 < 128, "new quest: the longest world path is a document key (%u bytes)", (unsigned)strlen(path));
 
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
     CHECK(length == strlen(text) && strstr(text, "\n[varp_torirs_thistle_quest]\nscope=perm\nclientcode=default\ntransmit=no\nprotect=no\n"

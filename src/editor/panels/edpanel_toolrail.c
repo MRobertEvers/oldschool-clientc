@@ -235,7 +235,10 @@ toolrail_activate(
         if( saved < 0 )
             Editor_UiLog(ui, "editor: read-only session, nothing saved");
         else
+        {
             Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
+            edp_note_frozen_unsaved(ui);
+        }
         return 1;
     }
     if( widget == self->button_run )

@@ -638,7 +638,8 @@ void
 Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
 /** The rank of a layer: NULL / "" (configs/all.<type>) 0, a `.generated.`
- *  basename or a ported lane 1, else 2. */
+ *  basename, a ported lane or a world's own record ("world:<world>/...") 1,
+ *  else 2. */
 int
 Editor_CfgLayerRank(const char* overlay);
 

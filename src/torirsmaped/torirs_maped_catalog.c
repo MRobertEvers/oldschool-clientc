@@ -1125,6 +1125,11 @@ cat_parse_idname(
     (void)cat_parse_idname_at(src, text, size, &line, kind, prov, table, 0.0);
 }
 
+/** The active world whose own records the scan indexes (configs/<world>,
+ *  Editor_AllocWorld OWN), "" for none: set by cat_world_note before a
+ *  scan, read by cat_classify_configs, whose signature is the walker's. */
+static char g_cat_world[64];
+
 /**
  * pack/<ns>.names, the content root's table: every name with the id the
  * build gives it (RSCache_NameIdsLoad, the one rule every reader numbers by:
@@ -1142,9 +1147,25 @@ cat_parse_names(
 {
     struct RSCache_NameIds ids;
     char err[512];
+    int loaded;
 
     err[0] = '\0';
-    if( !RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err)) )
+    /* The active world's own table follows the tree's (its pins are the
+     * world's client records, its bare names number after the tree's). */
+    if( g_cat_world[0] )
+    {
+        char world_table[CAT_PATH_MAX * 2];
+        struct stat st;
+
+        snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", catalog->content_dir, g_cat_world, ns);
+        if( stat(world_table, &st) == 0 )
+            loaded = RSCache_NameIdsLoadWorld(catalog->content_dir, ns, world_table, &ids, err, (int)sizeof(err));
+        else
+            loaded = RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err));
+    }
+    else
+        loaded = RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err));
+    if( !loaded )
     {
         TORIRS_LOG("torirsmaped: catalog: pack/%s.names does not load: %s\n", ns, err);
         return;
@@ -1154,7 +1175,7 @@ cat_parse_names(
         const struct RSCache_NameId* row = &ids.rows[i];
         struct cat_contrib* c;
 
-        if( row->lane != -1 || row->repeat )
+        if( (row->lane != -1 && row->lane != RSCACHE_NAMEIDS_WORLD) || row->repeat )
             continue;
         c = cat_contrib_add(
             src, kind, TORIRSMAPED_PROV_NAMES | (row->pinned ? TORIRSMAPED_PROV_CLIENT : TORIRSMAPED_PROV_SERVER));
@@ -2229,6 +2250,16 @@ cat_classify_pack(
     return 0;
 }
 
+static void
+cat_world_note(const struct ToriRSMapEdCatalog* catalog)
+{
+    char label[64];
+
+    if( Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label))
+        != EDITOR_ALLOC_WORLD_OWN )
+        g_cat_world[0] = '\0';
+}
+
 static int
 cat_classify_configs(
     const char* rel_dir,
@@ -2239,7 +2270,23 @@ cat_classify_configs(
     const char* type = name + 4;
     const char* dot;
     int kind;
-    (void)rel_dir;
+    if( strcmp(rel_dir, "configs") != 0 )
+    {
+        /* The active world's folder: a record per file, "<name>.<type>"
+         * (configs/torirs/thistle.loc). Every other revision's folder is
+         * not this tree's content. */
+        if( !g_cat_world[0] || strncmp(rel_dir, "configs/", 8) != 0 || strcmp(rel_dir + 8, g_cat_world) != 0 )
+            return 0;
+        dot = strrchr(name, '.');
+        if( !dot || dot == name )
+            return 0;
+        kind = cat_config_kind(dot + 1, strlen(dot + 1));
+        if( kind < 0 )
+            return 0;
+        *out_type = CAT_SRC_CONFIG;
+        *out_kind = kind;
+        return 1;
+    }
     if( strncmp(name, "all.", 4) != 0 )
         return 0;
     dot = strchr(type, '.');
@@ -2484,7 +2531,8 @@ struct cat_root
 
 static const struct cat_root k_cat_roots[] = {
     { "pack", 0, cat_classify_pack },
-    { "configs", 0, cat_classify_configs },
+    /* Recursive for the active world's configs/<world> (cat_classify_configs). */
+    { "configs", 1, cat_classify_configs },
     { "server/scripts", 1, cat_classify_scripts_tree },
     { "npc_stats", 1, cat_classify_npc_stats },
     { "npc_combat", 1, cat_classify_npc_stats },
@@ -2638,6 +2686,7 @@ cat_scan(
         catalog->sources[i].seen = maps_only && !cat_is_maps_type(catalog->sources[i].type);
     if( catalog->path_slot_count == 0 )
         cat_path_index_rebuild(catalog);
+    cat_world_note(catalog);
 
     if( !maps_only )
         for( int r = 0; r < CAT_ROOT_COUNT; r++ )
@@ -4031,6 +4080,7 @@ cat_job_begin(struct ToriRSMapEdCatalog* catalog)
     job->root = 0;
     job->depth = 0;
     job->parse_at = 0;
+    cat_world_note(catalog);
     for( int i = 0; i < catalog->source_count; i++ )
         catalog->sources[i].seen = 0;
     if( catalog->path_slot_count == 0 )
@@ -4785,7 +4835,9 @@ ToriRSMapEdCatalog_PendingSync(
         int index;
         int saved;
 
-        snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
+        /* configs/all.<type>, or the world's own record file (editor_alloc.h). */
+        if( !Editor_DocRecordKey(doc, ToriRSMapEdCatalog_KindName(pending.kind), pending.name, key, sizeof(key)) )
+            snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
         if( Editor_DocFind(doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->loaded )
             text = handle.text;
         index = cat_pending_source(catalog, pending.kind, pending.name, path, sizeof(path));
