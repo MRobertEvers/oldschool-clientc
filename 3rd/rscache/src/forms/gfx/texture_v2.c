@@ -34,6 +34,7 @@ texture_v2_decode(
     def->sprite_ids[0] = sprite_id;
     def->sprite_types = NULL;
     def->transforms = NULL;
+    def->sprite_unread = NULL;
 
     return def;
 }

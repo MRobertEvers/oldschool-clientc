@@ -90,9 +90,38 @@
 #include "misc_oracle/dat2_config_flo_old_names.h"
 #include "misc_oracle/dat2_config_flo_old.inc"
 #include "misc_oracle/dat2_config_flo_old_unnames.h"
+/* EXEMPTION (S3): the old record held the colour lists in 16-slot arrays
+ * and dropped every pair past them; the new one allocates the lists to their
+ * count. The oracle is compiled against the old record, restated here. */
+#define RSCache_Dat2ConfigSpotanim Old_Dat2ConfigSpotanim
+struct Old_Dat2ConfigSpotanim
+{
+    struct RSCache_Presence present;
+    int model;
+    int model_opcode;
+    int anim;
+    int resizeh;
+    int resizev;
+    int angle;
+    int ambient;
+    int contrast;
+    bool unknown10;
+    int terrain_mode;
+    int terrain_height;
+    int terrain_opcode;
+    int recol_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    int recol_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    int retex_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    int retex_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    int recol_count;
+    int retex_count;
+    char* name;
+    int _consumed;
+};
 #include "misc_oracle/dat2_config_spotanim_old_names.h"
 #include "misc_oracle/dat2_config_spotanim_old.inc"
 #include "misc_oracle/dat2_config_spotanim_old_unnames.h"
+#undef RSCache_Dat2ConfigSpotanim
 
 #include "oracle_leave.h"
 // clang-format on
@@ -943,6 +972,113 @@ overlay_same(
            memcmp(&a->present, &b->present, sizeof(a->present)) == 0;
 }
 
+/*
+ * EXEMPTION (F1): RS2's payload-free flags (overlay 8/10/12, underlay 4/5)
+ * and the width an RS2 overlay texture came in are now presence bits, so the
+ * RS2 encoder can write them back; the pre-change decoder consumed them and
+ * stored nothing. Those bits are cleared from the new record before it is
+ * compared; every other byte must still agree.
+ */
+static int g_flo_f1_exempt;
+
+static const struct RSCache_Dat2ConfigOverlay*
+overlay_without_f1(
+    const struct RSCache_Dat2ConfigOverlay* n,
+    struct RSCache_Dat2ConfigOverlay* scratch)
+{
+    static const int k_f1[] = {
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_8,
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_10,
+        RSCACHE_OVERLAY_FIELD_RS2_FLAG_12,
+        RSCACHE_OVERLAY_FIELD_RS2_TEXTURE_U16,
+    };
+    *scratch = *n;
+    for( size_t i = 0; i < sizeof(k_f1) / sizeof(k_f1[0]); i++ )
+    {
+        if( RSCache_PresenceHas(&scratch->present, k_f1[i]) )
+            g_flo_f1_exempt++;
+        RSCache_PresenceClear(&scratch->present, k_f1[i]);
+    }
+    return scratch;
+}
+
+static const struct RSCache_Dat2ConfigUnderlay*
+underlay_without_f1(
+    const struct RSCache_Dat2ConfigUnderlay* n,
+    struct RSCache_Dat2ConfigUnderlay* scratch)
+{
+    static const int k_f1[] = {
+        RSCACHE_UNDERLAY_FIELD_RS2_FLAG_4,
+        RSCACHE_UNDERLAY_FIELD_RS2_FLAG_5,
+    };
+    memcpy(scratch, n, sizeof(*scratch));
+    for( size_t i = 0; i < sizeof(k_f1) / sizeof(k_f1[0]); i++ )
+    {
+        if( RSCache_PresenceHas(&scratch->present, k_f1[i]) )
+            g_flo_f1_exempt++;
+        RSCache_PresenceClear(&scratch->present, k_f1[i]);
+    }
+    return scratch;
+}
+
+/*
+ * The RS2 encoders (new, no pre-change counterpart): a record decoded whole
+ * re-encodes to bytes that decode back to the same record, consuming them
+ * whole. (Byte identity with the input is checked on canonical records in
+ * test_misc_fixes.c; a random stream repeats and reorders opcodes.)
+ */
+static int g_flo_rs2_roundtrips;
+static int g_flo_rs2_mismatch;
+
+static void
+overlay_rs2_roundtrip(
+    const struct RSCache* profile,
+    const struct RSCache_Dat2ConfigOverlay* n)
+{
+    uint32_t bound = RSCache_Dat2ConfigOverlayEncodeBound(n);
+    uint8_t* out = malloc(bound);
+    assert(out);
+    uint32_t written = RSCache_Dat2ConfigOverlayEncodeProfile(profile, n, out, bound);
+    if( written > 0 )
+    {
+        struct RSCache_Dat2ConfigOverlay back;
+        memset(&back, 0, sizeof(back));
+        int consumed = RSCache_Dat2ConfigOverlayDecodeInplaceProfile(profile, &back, (char*)out, (int)written);
+        g_flo_rs2_roundtrips++;
+        if( consumed != (int)written || !overlay_same(n, &back) )
+            g_flo_rs2_mismatch++;
+        RSCache_Dat2ConfigOverlayFreeInplace(&back);
+    }
+    else if( !RSCache_PresenceHas(&n->present, RSCACHE_OVERLAY_FIELD_TEXTURE) || n->texture != 65535 )
+    {
+        /* Only a texture of 65535 (which reads back as none) is refused: a
+         * decoded scale is a multiple of 4 and every value fits its width. */
+        g_flo_rs2_mismatch++;
+    }
+    free(out);
+}
+
+static void
+underlay_rs2_roundtrip(
+    const struct RSCache* profile,
+    const struct RSCache_Dat2ConfigUnderlay* n)
+{
+    uint8_t out[64];
+    assert(RSCache_Dat2ConfigUnderlayEncodeBound(n) <= sizeof(out));
+    uint32_t written = RSCache_Dat2ConfigUnderlayEncodeProfile(profile, n, out, sizeof(out));
+    g_flo_rs2_roundtrips++;
+    if( written == 0 )
+    {
+        g_flo_rs2_mismatch++;
+        return;
+    }
+    struct RSCache_Dat2ConfigUnderlay back;
+    memset(&back, 0x5A, sizeof(back));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(profile, &back, (char*)out, (int)written);
+    if( memcmp(&back, n, sizeof(back)) != 0 )
+        g_flo_rs2_mismatch++;
+}
+
 static int g_flo_decodes;
 static int g_flo_mismatch;
 static int g_flo_encodes;
@@ -953,7 +1089,16 @@ overlay_encode_compare(const struct RSCache_Dat2ConfigOverlay* ov)
 {
     if( RSCache_PresenceHas(&ov->present, RSCACHE_OVERLAY_FIELD_TEXTURE) &&
         (ov->texture < 0 || ov->texture > 255) )
-        return; /* both encoders assert on it */
+    {
+        /* EXEMPTION (D3): the pre-change encoder asserts on a texture past u8;
+         * the new one refuses the record. */
+        uint8_t out[256];
+        assert(RSCache_Dat2ConfigOverlayEncodeBound(ov) <= sizeof(out));
+        g_flo_encodes++;
+        if( RSCache_Dat2ConfigOverlayEncode(ov, out, sizeof(out)) != 0 )
+            g_flo_encode_mismatch++;
+        return;
+    }
     uint32_t bound = RSCache_Dat2ConfigOverlayEncodeBound(ov);
     RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigOverlayEncodeBound(ov));
     uint8_t* a = malloc(bound);
@@ -1038,9 +1183,13 @@ flo_input(
         int co = Old_Dat2ConfigOverlayDecodeInplaceFlags(&o, (char*)data, size, flags);
         int cn = RSCache_Dat2ConfigOverlayDecodeInplaceProfile(&profile, &n, (char*)data, size);
         bool d1 = d1_truncated(profile.rev->misc.overlay, overlay_free_inplace, data, size);
+        bool rs2 = profile.rev->misc.overlay == &overlay_rs2_v1;
+        struct RSCache_Dat2ConfigOverlay n_f1;
         g_flo_decodes++;
-        if( !d1_same(d1, cn, co == cn && overlay_same(&o, &n)) )
+        if( !d1_same(d1, cn, co == cn && overlay_same(&o, overlay_without_f1(&n, &n_f1))) )
             g_flo_mismatch++;
+        else if( rs2 && cn > 0 && !d1 )
+            overlay_rs2_roundtrip(&profile, &n);
         Old_Dat2ConfigOverlayFreeInplace(&o);
         RSCache_Dat2ConfigOverlayFreeInplace(&n);
 
@@ -1052,8 +1201,11 @@ flo_input(
         RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(&profile, &un, (char*)data, size);
         g_flo_decodes++;
         bool ud1 = d1_truncated(profile.rev->misc.underlay, no_free_inplace, data, size);
-        if( !d1_same(ud1, 0, memcmp(&uo, &un, sizeof(uo)) == 0) )
+        struct RSCache_Dat2ConfigUnderlay un_f1;
+        if( !d1_same(ud1, 0, memcmp(&uo, underlay_without_f1(&un, &un_f1), sizeof(uo)) == 0) )
             g_flo_mismatch++;
+        else if( profile.rev->misc.underlay == &underlay_rs2_v1 && !ud1 )
+            underlay_rs2_roundtrip(&profile, &un);
     }
 }
 
@@ -1063,6 +1215,7 @@ test_flo(void)
     RSCACHE_TEST_GROUP("flo: underlay / overlay decode / encode, old == new");
     struct Bytes b = { 0 };
     g_flo_decodes = g_flo_mismatch = g_flo_encodes = g_flo_encode_mismatch = 0;
+    g_flo_f1_exempt = g_flo_rs2_roundtrips = g_flo_rs2_mismatch = 0;
     for( int round = 0; round < 1500; round++ )
     {
         random_stream(&b, k_flo_ops, (int)(sizeof(k_flo_ops) / sizeof(k_flo_ops[0])), 8);
@@ -1072,8 +1225,15 @@ test_flo(void)
     flo_input((const uint8_t*)"", 0);
     free(b.data);
     printf("   %d decodes, %d encodes compared\n", g_flo_decodes, g_flo_encodes);
+    printf(
+        "   rs2: %d round trips (%d new RS2 flag / texture-width bits exempt: F1)\n",
+        g_flo_rs2_roundtrips,
+        g_flo_f1_exempt);
     RSCACHE_CHECK_EQ(g_flo_mismatch, 0);
     RSCACHE_CHECK_EQ(g_flo_encode_mismatch, 0);
+    RSCACHE_CHECK_EQ(g_flo_rs2_mismatch, 0);
+    RSCACHE_CHECK(g_flo_rs2_roundtrips > 0);
+    RSCACHE_CHECK(g_flo_f1_exempt > 0);
 }
 
 /* ---- 2d. spotanim -------------------------------------------------------------------- */
@@ -1142,7 +1302,18 @@ stdout_capture_end(
 }
 
 static bool
-spotanim_same(
+spotanim_list_same(
+    const int* a,
+    const int* b,
+    int count)
+{
+    return count <= 0 || memcmp(a, b, sizeof(int) * (size_t)count) == 0;
+}
+
+/* Every field, terrain_opcode included, the lists by their counts (new
+ * against new). */
+static bool
+spotanim_identical(
     const struct RSCache_Dat2ConfigSpotanim* a,
     const struct RSCache_Dat2ConfigSpotanim* b)
 {
@@ -1150,24 +1321,93 @@ spotanim_same(
         return false;
     if( a->name && strcmp(a->name, b->name) != 0 )
         return false;
+    if( a->recol_count != b->recol_count || a->retex_count != b->retex_count )
+        return false;
+    if( !spotanim_list_same(a->recol_s, b->recol_s, a->recol_count) ||
+        !spotanim_list_same(a->recol_d, b->recol_d, a->recol_count) ||
+        !spotanim_list_same(a->retex_s, b->retex_s, a->retex_count) ||
+        !spotanim_list_same(a->retex_d, b->retex_d, a->retex_count) )
+        return false;
     struct RSCache_Dat2ConfigSpotanim x = *a;
     struct RSCache_Dat2ConfigSpotanim y = *b;
+    x.name = y.name = NULL;
+    x.recol_s = x.recol_d = x.retex_s = x.retex_d = NULL;
+    y.recol_s = y.recol_d = y.retex_s = y.retex_d = NULL;
+    return memcmp(&x, &y, sizeof(x)) == 0;
+}
+
+static int g_spot_s3_exempt;
+
+/* `n` as the old record holds it: the first 16 pairs of each list.
+ * EXEMPTION (S3): the old decoder stored min(count, 16) of them. */
+static void
+spotanim_as_old(
+    const struct RSCache_Dat2ConfigSpotanim* n,
+    struct Old_Dat2ConfigSpotanim* o)
+{
+    memset(o, 0, sizeof(*o));
+    o->present = n->present;
+    o->model = n->model;
+    o->model_opcode = n->model_opcode;
+    o->anim = n->anim;
+    o->resizeh = n->resizeh;
+    o->resizev = n->resizev;
+    o->angle = n->angle;
+    o->ambient = n->ambient;
+    o->contrast = n->contrast;
+    o->unknown10 = n->unknown10;
+    o->terrain_mode = n->terrain_mode;
+    o->terrain_height = n->terrain_height;
+    o->terrain_opcode = n->terrain_opcode;
+    o->recol_count = n->recol_count < RSCACHE_SPOTANIM_COLOUR_SLOTS ? n->recol_count
+                                                                    : RSCACHE_SPOTANIM_COLOUR_SLOTS;
+    o->retex_count = n->retex_count < RSCACHE_SPOTANIM_COLOUR_SLOTS ? n->retex_count
+                                                                    : RSCACHE_SPOTANIM_COLOUR_SLOTS;
+    for( int i = 0; i < o->recol_count; i++ )
+    {
+        o->recol_s[i] = n->recol_s[i];
+        o->recol_d[i] = n->recol_d[i];
+    }
+    for( int i = 0; i < o->retex_count; i++ )
+    {
+        o->retex_s[i] = n->retex_s[i];
+        o->retex_d[i] = n->retex_d[i];
+    }
+    o->name = n->name;
+    o->_consumed = n->_consumed;
+}
+
+/* Old decode against new decode: the old record's arrays hold the first 16
+ * pairs, zeros past its count. */
+static bool
+spotanim_same(
+    const struct Old_Dat2ConfigSpotanim* a,
+    const struct RSCache_Dat2ConfigSpotanim* b)
+{
+    if( (a->name == NULL) != (b->name == NULL) )
+        return false;
+    if( a->name && strcmp(a->name, b->name) != 0 )
+        return false;
+    if( b->recol_count > RSCACHE_SPOTANIM_COLOUR_SLOTS ||
+        b->retex_count > RSCACHE_SPOTANIM_COLOUR_SLOTS )
+        g_spot_s3_exempt++;
+    struct Old_Dat2ConfigSpotanim x = *a;
+    struct Old_Dat2ConfigSpotanim y;
+    spotanim_as_old(b, &y);
     x.name = NULL;
     y.name = NULL;
+    /* EXEMPTION (S3): a repeated 40/41 left the old arrays' slots past the
+     * new count holding the earlier list's pairs; they are not the record's
+     * (the count says so), and the new record has no such slots. */
+    for( int i = x.recol_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+        x.recol_s[i] = x.recol_d[i] = 0;
+    for( int i = x.retex_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+        x.retex_s[i] = x.retex_d[i] = 0;
     /* EXEMPTION (S2): the old decoder had no `terrain_opcode` (the opcode
      * spotanim_rs2_v1's new encoder re-writes); only the new side sets it. */
     x.terrain_opcode = 0;
     y.terrain_opcode = 0;
     return memcmp(&x, &y, sizeof(x)) == 0;
-}
-
-/* Every byte the same, terrain_opcode included (new against new). */
-static bool
-spotanim_identical(
-    const struct RSCache_Dat2ConfigSpotanim* a,
-    const struct RSCache_Dat2ConfigSpotanim* b)
-{
-    return spotanim_same(a, b) && a->terrain_opcode == b->terrain_opcode;
 }
 
 static bool
@@ -1187,7 +1427,7 @@ spotanim_rs2_roundtrip(
     const struct RSCache_Dat2ConfigSpotanim* e,
     bool decoded)
 {
-    uint8_t out[1024];
+    uint8_t out[4096];
     uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
     assert(bound <= sizeof(out));
     uint32_t n = RSCache_Dat2ConfigSpotanimEncodeProfile(rs727, e, out, bound);
@@ -1260,42 +1500,25 @@ spotanim_rs2_roundtrip(
             w.terrain_height = back.terrain_height;
             w.terrain_opcode = back.terrain_opcode;
         }
+        /* The lists are compared by count (spotanim_identical); an unstated
+         * one is back's. */
         if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RECOL) )
         {
-            memcpy(w.recol_s, back.recol_s, sizeof(w.recol_s));
-            memcpy(w.recol_d, back.recol_d, sizeof(w.recol_d));
+            w.recol_s = back.recol_s;
+            w.recol_d = back.recol_d;
             w.recol_count = back.recol_count;
         }
         if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RETEX) )
         {
-            memcpy(w.retex_s, back.retex_s, sizeof(w.retex_s));
-            memcpy(w.retex_d, back.retex_d, sizeof(w.retex_d));
+            w.retex_s = back.retex_s;
+            w.retex_d = back.retex_d;
             w.retex_count = back.retex_count;
-        }
-        /* Pairs past the count are not on the wire. */
-        for( int i = w.recol_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
-        {
-            w.recol_s[i] = back.recol_s[i];
-            w.recol_d[i] = back.recol_d[i];
-        }
-        for( int i = w.retex_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
-        {
-            w.retex_s[i] = back.retex_s[i];
-            w.retex_d[i] = back.retex_d[i];
         }
         if( !spotanim_identical(&w, &back) )
         {
             if( g_spot_rs2_mismatch < 5 )
             {
                 printf("   rs2 round trip differs (%u bytes)\n", n);
-                const uint8_t* pw = (const uint8_t*)&w;
-                const uint8_t* pb = (const uint8_t*)&back;
-                for( size_t k = 0; k < sizeof(w); k++ )
-                    if( pw[k] != pb[k] )
-                    {
-                        printf("     byte %zu: want %02x got %02x\n", k, pw[k], pb[k]);
-                        break;
-                    }
                 printf("     model %d/%d vs %d/%d anim %d vs %d terr %d/%d/%d vs %d/%d/%d c %d %d\n", w.model, w.model_opcode, back.model, back.model_opcode, w.anim, back.anim, w.terrain_mode, w.terrain_height, w.terrain_opcode, back.terrain_mode, back.terrain_height, back.terrain_opcode, w._consumed, back._consumed);
             }
             g_spot_rs2_mismatch++;
@@ -1341,12 +1564,43 @@ spotanim_fits(const struct RSCache_Dat2ConfigSpotanim* e)
     return true;
 }
 
+/* S3: a record with a list past 16 pairs encodes every pair, and what it
+ * writes decodes back to the same lists. */
+static void
+spotanim_s3_roundtrip(
+    const struct RSCache_Dat2ConfigSpotanim* e,
+    uint32_t bound)
+{
+    uint8_t out[4096];
+    assert(bound <= sizeof(out));
+    uint32_t n = RSCache_Dat2ConfigSpotanimEncode(e, out, bound);
+    g_spot_encodes++;
+    if( n == 0 )
+    {
+        g_spot_encode_mismatch++;
+        return;
+    }
+    struct RSCache_Dat2ConfigSpotanim back;
+    RSCache_Dat2ConfigSpotanimDecodeInplace(&back, out, (int)n);
+    bool recol = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_RECOL);
+    bool retex = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_RETEX);
+    if( back._consumed != (int)n ||
+        (recol && (back.recol_count != e->recol_count ||
+                   !spotanim_list_same(back.recol_s, e->recol_s, e->recol_count) ||
+                   !spotanim_list_same(back.recol_d, e->recol_d, e->recol_count))) ||
+        (retex && (back.retex_count != e->retex_count ||
+                   !spotanim_list_same(back.retex_s, e->retex_s, e->retex_count) ||
+                   !spotanim_list_same(back.retex_d, e->retex_d, e->retex_count))) )
+        g_spot_encode_mismatch++;
+    RSCache_Dat2ConfigSpotanimFreeInplace(&back);
+}
+
 static void
 spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
 {
     if( !spotanim_fits(e) )
     {
-        uint8_t out[1024];
+        uint8_t out[4096];
         uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
         assert(bound <= sizeof(out));
         g_d3_refused++;
@@ -1355,12 +1609,30 @@ spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
         return;
     }
     uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
-    RSCACHE_CHECK_EQ(bound, Old_Dat2ConfigSpotanimEncodeBound(e));
-    uint8_t a[1024];
-    uint8_t b[1024];
+    uint8_t a[4096];
+    uint8_t b[4096];
     assert(bound <= sizeof(a));
 
-    uint32_t na = Old_Dat2ConfigSpotanimEncode(e, a, bound);
+    /* EXEMPTION (S3): a list past 16 pairs is one the old record could not
+     * hold; the new encoder writes every pair, which spotanim_s3_roundtrip
+     * holds it to. The bound grows past the old fixed allowance (20 pairs)
+     * with the lists. */
+    if( e->recol_count > RSCACHE_SPOTANIM_COLOUR_SLOTS ||
+        e->retex_count > RSCACHE_SPOTANIM_COLOUR_SLOTS )
+    {
+        g_spot_s3_exempt++;
+        spotanim_s3_roundtrip(e, bound);
+        return;
+    }
+    struct Old_Dat2ConfigSpotanim old_e;
+    spotanim_as_old(e, &old_e);
+    uint32_t old_bound = Old_Dat2ConfigSpotanimEncodeBound(&old_e);
+    if( e->recol_count + e->retex_count <= 20 )
+        RSCACHE_CHECK_EQ(bound, old_bound);
+    else
+        RSCACHE_CHECK(bound > old_bound);
+
+    uint32_t na = Old_Dat2ConfigSpotanimEncode(&old_e, a, bound);
     uint32_t nb = RSCache_Dat2ConfigSpotanimEncode(e, b, bound);
     g_spot_encodes++;
     if( na != nb || memcmp(a, b, na) != 0 )
@@ -1392,7 +1664,7 @@ spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
         int old_revision = profile.revision;
         if( profile.game == RSCACHE_GAME_RS2 )
             old_revision = 236;
-        na = Old_Dat2ConfigSpotanimEncodeRevision(old_revision, e, a, bound);
+        na = Old_Dat2ConfigSpotanimEncodeRevision(old_revision, &old_e, a, bound);
         nb = RSCache_Dat2ConfigSpotanimEncodeProfile(&profile, e, b, bound);
         g_spot_encodes++;
         if( na != nb || memcmp(a, b, na) != 0 )
@@ -1406,7 +1678,7 @@ spotanim_input(
     int size)
 {
     static const char* const k_profiles[] = { "osrs239", "osrs184", "rs727", "rs643", "lc254" };
-    struct RSCache_Dat2ConfigSpotanim o;
+    struct Old_Dat2ConfigSpotanim o;
     struct RSCache_Dat2ConfigSpotanim n;
     char log_o[512];
     char log_n[512];
@@ -1441,13 +1713,13 @@ spotanim_input(
         /* S2: a whole rs2 record re-encodes to itself. */
         if( profile.rev->misc.spotanim == &spotanim_rs2_v1 && n._consumed > 0 )
             spotanim_rs2_roundtrip(&profile, &n, true);
-        RSCache_Dat2ConfigSpotanimFreeInplace(&o);
+        Old_Dat2ConfigSpotanimFreeInplace(&o);
         RSCache_Dat2ConfigSpotanimFreeInplace(&n);
 
         if( size > 0 )
         {
             stdout_capture_begin();
-            struct RSCache_Dat2ConfigSpotanim* ho =
+            struct Old_Dat2ConfigSpotanim* ho =
                 Old_Dat2ConfigSpotanimNewDecodeProfile(&old_profile, (char*)data, size);
             struct RSCache_Dat2ConfigSpotanim* hn =
                 RSCache_Dat2ConfigSpotanimNewDecodeProfile(&profile, (char*)data, size);
@@ -1455,7 +1727,7 @@ spotanim_input(
             g_spot_decodes++;
             if( !d1_same(d1, hn->_consumed, spotanim_same(ho, hn)) )
                 g_spot_mismatch++;
-            RSCache_Dat2ConfigSpotanimFree(ho);
+            Old_Dat2ConfigSpotanimFree(ho);
             RSCache_Dat2ConfigSpotanimFree(hn);
         }
     }
@@ -1478,14 +1750,14 @@ spotanim_input(
     if( size > 0 )
     {
         stdout_capture_begin();
-        struct RSCache_Dat2ConfigSpotanim* ho = Old_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
+        struct Old_Dat2ConfigSpotanim* ho = Old_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
         struct RSCache_Dat2ConfigSpotanim* hn =
             RSCache_Dat2ConfigSpotanimNewDecode(0, (char*)data, size);
         stdout_capture_end(log_o, sizeof(log_o));
         g_spot_decodes++;
         if( !d1_same(d1, hn->_consumed, spotanim_same(ho, hn)) )
             g_spot_mismatch++;
-        RSCache_Dat2ConfigSpotanimFree(ho);
+        Old_Dat2ConfigSpotanimFree(ho);
         RSCache_Dat2ConfigSpotanimFree(hn);
     }
 
@@ -1502,7 +1774,7 @@ spotanim_input(
     if( !h.name )
         RSCache_PresenceClear(&h.present, RSCACHE_SPOTANIM_FIELD_NAME);
     spotanim_encode_compare(&h);
-    RSCache_Dat2ConfigSpotanimFreeInplace(&o);
+    Old_Dat2ConfigSpotanimFreeInplace(&o);
     RSCache_Dat2ConfigSpotanimFreeInplace(&n);
 }
 
@@ -1559,7 +1831,9 @@ test_spotanim(void)
     free(b.data);
     if( g_stdout_capture )
         fclose(g_stdout_capture);
-    printf("   %d decodes, %d encodes compared\n", g_spot_decodes, g_spot_encodes);
+    printf("   %d decodes, %d encodes compared (%d with a list past 16 pairs: S3)\n",
+           g_spot_decodes, g_spot_encodes, g_spot_s3_exempt);
+    RSCACHE_CHECK(g_spot_s3_exempt > 0);
     RSCACHE_CHECK_EQ(g_spot_mismatch, 0);
     RSCACHE_CHECK_EQ(g_spot_encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_spot_log_mismatch, 0);

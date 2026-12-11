@@ -1058,6 +1058,24 @@ proctex_graph_get(
     return texture;
 }
 
+/*
+ * G7: a read past the end of the record (the buffer's short-read latch,
+ * rsbuffer.h "Short reads") makes the whole record a decode failure: NULL,
+ * nothing left allocated. The reads used to return 0 and the program was
+ * returned as complete, its missing operations, selectors and wiring read as
+ * zeros. Checked once, after everything the form reads.
+ */
+static struct RSCache_Dat2ProcTexture*
+proctex_refuse_short(
+    struct RSCache_Dat2ProcTexture* texture,
+    const struct RSCache_Buffer* buffer)
+{
+    if( !texture || !RSCache_BufferShortRead(buffer) )
+        return texture;
+    RSCache_Dat2ProcTextureFree(texture);
+    return NULL;
+}
+
 /** One output selector: an operation index (clamped by proctex_finish). */
 static void
 proctex_selector_get(
@@ -1138,6 +1156,19 @@ proctex_finish(
             continue;                                                                          \
         body;                                                                                  \
     }
+
+/* G7, the materials table: a column that runs past the end is a truncated
+ * table, NULL (the reads returned 0 and the table was returned complete). */
+static struct RSCache_Dat2MaterialTable*
+material_refuse_short(
+    struct RSCache_Dat2MaterialTable* table,
+    const struct RSCache_Buffer* buffer)
+{
+    if( !RSCache_BufferShortRead(buffer) )
+        return table;
+    RSCache_Dat2MaterialTableFree(table);
+    return NULL;
+}
 
 /** The count and the `exists` column. NULL for fewer than two bytes or a bad count. */
 static struct RSCache_Dat2MaterialTable*

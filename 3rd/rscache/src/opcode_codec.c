@@ -1221,7 +1221,8 @@ RSCache_OpcodeCodecRecordFree(
     const struct RSCache_OpcodeCodec* codec,
     void* record)
 {
-    assert(record != NULL);
+    if( !record )
+        return;
     if( codec && codec->record_free )
         codec->record_free(record);
     RSCACHE_FREE(record);

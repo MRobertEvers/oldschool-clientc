@@ -17,8 +17,9 @@
 /*
  * Underlay and overlay records: the forms are in src/forms/misc/flo_forms.h,
  * and the revision table names the pair a profile decodes with (misc.underlay,
- * misc.overlay). The entry points without a profile decode the OldSchool
- * shape; every encoder writes it.
+ * misc.overlay). The entry points without a profile decode and encode the
+ * OldSchool shape; the `...Profile` ones use the table's forms, RS2's
+ * included.
  */
 
 static int
@@ -119,6 +120,36 @@ RSCache_Dat2ConfigUnderlayEncode(
     return RSCache_OpStreamEncode(&underlay_osrs_v1, underlay, &buffer);
 }
 
+uint32_t
+RSCache_Dat2ConfigOverlayEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigOverlay* overlay,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    assert(overlay);
+    assert(out);
+    assert(out_capacity >= RSCache_Dat2ConfigOverlayEncodeBound(overlay));
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(flo_slots(cache)->overlay, overlay, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigUnderlayEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigUnderlay* underlay,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    assert(underlay);
+    assert(out);
+    assert(out_capacity >= RSCache_Dat2ConfigUnderlayEncodeBound(underlay));
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(flo_slots(cache)->underlay, underlay, &buffer);
+}
+
 void
 RSCache_Dat2ConfigOverlayFree(struct RSCache_Dat2ConfigOverlay* overlay)
 {
@@ -205,7 +236,8 @@ RSCache_Dat2ConfigOverlayEncodeBound(const struct RSCache_Dat2ConfigOverlay* ove
 uint32_t
 RSCache_Dat2ConfigUnderlayEncodeBound(const struct RSCache_Dat2ConfigUnderlay* underlay)
 {
-    /* A single opcode-1 colour, or a bare terminator. */
+    /* A single opcode-1 colour, or a bare terminator; RS2's colour, texture,
+     * scale and two flags are 13 bytes with the terminator. */
     (void)underlay;
     return 16u;
 }

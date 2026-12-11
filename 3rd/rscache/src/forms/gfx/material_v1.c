@@ -46,7 +46,7 @@ material_v1_new_decode(
     }
 
     table->_consumed = (int32_t)buffer.position;
-    return table;
+    return material_refuse_short(table, &buffer);
 }
 
 const struct RSCache_MaterialForm RSCACHE_MATERIAL_V1 = {

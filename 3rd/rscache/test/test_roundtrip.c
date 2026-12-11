@@ -982,6 +982,16 @@ scan_frames(
 
 /* ------------------------------------------------------------- spotanim --- */
 
+/* The colour lists are allocated to their count (NULL for 0). */
+static bool
+spotanim_list_equal(
+    const int* a,
+    const int* b,
+    int count)
+{
+    return count <= 0 || memcmp(a, b, sizeof(int) * (size_t)count) == 0;
+}
+
 static void
 visit_spotanim(
     const struct RSCache* profile,
@@ -1027,10 +1037,10 @@ visit_spotanim(
                      first->retex_count == second->retex_count &&
                      !!first->name == !!second->name &&
                      (!first->name || strcmp(first->name, second->name) == 0) &&
-                     memcmp(first->recol_s, second->recol_s, sizeof(first->recol_s)) == 0 &&
-                     memcmp(first->recol_d, second->recol_d, sizeof(first->recol_d)) == 0 &&
-                     memcmp(first->retex_s, second->retex_s, sizeof(first->retex_s)) == 0 &&
-                     memcmp(first->retex_d, second->retex_d, sizeof(first->retex_d)) == 0;
+                     spotanim_list_equal(first->recol_s, second->recol_s, first->recol_count) &&
+                     spotanim_list_equal(first->recol_d, second->recol_d, first->recol_count) &&
+                     spotanim_list_equal(first->retex_s, second->retex_s, first->retex_count) &&
+                     spotanim_list_equal(first->retex_d, second->retex_d, first->retex_count);
         if( equal )
             tally->semantic_ok++;
         RSCache_Dat2ConfigSpotanimFree(second);

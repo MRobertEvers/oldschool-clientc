@@ -5,6 +5,8 @@
  * through this one implementation.
  */
 
+#define _DEFAULT_SOURCE /* mkdtemp */
+
 #include "rscache.h"
 #include "rscache_test.h"
 

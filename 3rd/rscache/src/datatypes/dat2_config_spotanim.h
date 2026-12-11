@@ -18,11 +18,12 @@
  *   60..69: retexture_to_find[code-60] g2 70..79: retexture_to_replace[code-70] g2
  *   0: terminator
  */
-/** Recolour / retexture slots the struct carries. The lists are count-prefixed
- *  (a u8), and osrs230/osrs239 carry up to 9 pairs (11 records past 6 in each) —
- *  this used to be 6, which silently dropped the rest of those 11 records' lists.
- *  Pairs past this are still consumed and dropped rather than written past the
- *  end of the array. */
+/** The dat1 spotanim's recolour slots (dat1_config_spotanim.h: opcodes 40..49
+ *  and 50..59 index ten slots), and the capacity a decoded dat2 record's
+ *  colour lists never fall below. NOT a bound on the dat2 lists: those are
+ *  count-prefixed (a u8, so up to 255 pairs) and `RSCache_Dat2ConfigSpotanim`
+ *  carries every pair the stream states. (The dat2 lists used to be arrays of
+ *  this size and dropped every pair past it.) */
 #define RSCACHE_SPOTANIM_COLOUR_SLOTS 16
 
 /** The fields a spotanim stream can state, for `RSCache_Dat2ConfigSpotanim.present`. */
@@ -69,10 +70,19 @@ struct RSCache_Dat2ConfigSpotanim
      *  several), so spotanim_rs2_v1 re-encodes it; 0 for a record built by
      *  hand, which takes the shortest opcode that states mode and height. */
     int terrain_opcode;
-    int recol_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int recol_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int retex_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
-    int retex_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
+    /** The recolour / retexture pairs, `recol_count` / `retex_count` of each:
+     *  every pair the stream stated (a u8 count, so up to 255). A decoded
+     *  record owns them (FreeInplace releases them), allocated for the count
+     *  and never fewer than RSCACHE_SPOTANIM_COLOUR_SLOTS, so slots 0..15 of a
+     *  decoded record are writable whatever its count; the count says which
+     *  are the record's. NULL in a record that was only Init'ed. A record
+     *  built by hand that states RECOL / RETEX with a positive count points
+     *  these at that many ints, allocated with RSCACHE_MALLOC if FreeInplace
+     *  is to release them; the encoder asserts they are there. */
+    int* recol_s;
+    int* recol_d;
+    int* retex_s;
+    int* retex_d;
 
     /** How many recolour / retexture pairs the record actually carried. The
      *  lists are count-prefixed on the wire, so the count is data, not derived. */
@@ -153,7 +163,8 @@ RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(
 uint32_t
 RSCache_Dat2ConfigSpotanimEncodeBound(const struct RSCache_Dat2ConfigSpotanim* spotanim);
 
-/** Release what the record owns, leaving the struct to the caller. */
+/** Release what the record owns (name, the colour lists), leaving the struct
+ *  to the caller. */
 void
 RSCache_Dat2ConfigSpotanimFreeInplace(struct RSCache_Dat2ConfigSpotanim* spotanim);
 

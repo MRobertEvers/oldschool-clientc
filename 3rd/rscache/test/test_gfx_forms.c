@@ -392,6 +392,13 @@ texture_eq(const struct RSCache_Dat2Texture* a, const struct RSCache_Dat2Texture
     return true;
 }
 
+/* EXEMPTION (G9): texture_v1 now keeps the run after the sprite types that
+ * the old decoder read and dropped, and writes it back; the old encoder wrote
+ * zeros there. The old encoder is compared against the new one on a copy
+ * without the run; the new one must reproduce the input bytes. */
+static int g_g9_exempt;
+static int g_g9_identical;
+
 static struct RSCache g_tex_profiles[64];
 static int g_tex_profile_count = 0;
 static int g_tex_f4 = 0;
@@ -429,12 +436,29 @@ texture_check(const struct bytes* b)
             RSCACHE_CHECK(texture_eq(o, n));
         if( n )
         {
+            struct RSCache_Dat2Texture without_run = *n;
+            without_run.sprite_unread = NULL;
+            if( n->sprite_unread )
+                g_g9_exempt++;
             memset(a, 0xAA, sizeof(a));
             memset(c, 0xAA, sizeof(c));
             RSCACHE_CHECK_EQ(
                 Old_Dat2TextureEncodeProfile(ORACLE_OF(prof), n, a, sizeof(a)),
-                RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c)));
+                RSCache_Dat2TextureEncodeProfile(prof, &without_run, c, sizeof(c)));
             RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+            /* The new encoder gives back the bytes it decoded, wherever the
+             * opaque byte is spelled 0 or 1 (any other value reads as one of
+             * those two). */
+            const struct RSCache_TextureForm* tf = RSCache_ProfileRev(prof)->gfx.texture;
+            int need = texture_need(tf, b);
+            int opaque_at = tf == &RSCACHE_TEXTURE_V2 ? 4 : 2;
+            uint32_t w = RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c));
+            if( w > 0 && b->exact[opaque_at] <= 1 )
+            {
+                RSCACHE_CHECK_EQ(w, (uint32_t)need);
+                RSCACHE_CHECK(memcmp(c, b->exact, (size_t)need) == 0);
+                g_g9_identical++;
+            }
         }
         Old_Dat2TextureFree(o);
         RSCache_Dat2TextureFree(n);
@@ -524,6 +548,12 @@ test_textures(void)
         bytes_free(&b);
     }
     printf("  textures: %d short records rejected (F4)\n", g_tex_f4);
+    printf(
+        "  textures: %d re-encoded byte-identical, %d with the unread run kept (G9)\n",
+        g_g9_identical,
+        g_g9_exempt);
+    RSCACHE_CHECK(g_g9_identical > 0);
+    RSCACHE_CHECK(g_g9_exempt > 0);
     RSCACHE_CHECK(g_tex_f4 > 0);
 }
 
@@ -606,6 +636,48 @@ static int g_proctex_decoded = 0;
 static int g_proctex_stopped = 0;
 static int g_material_ext = 0;
 
+/*
+ * EXEMPTION (G7): a record whose reads run past its end was returned complete
+ * by the old decoders (the reads gave 0); the new ones return NULL. Witness:
+ * the new form, given the same bytes followed by zeros (what the old reads
+ * saw past the end), reads beyond the record's last byte.
+ */
+static int g_g7_exempt = 0;
+
+static uint8_t*
+zero_padded(const struct bytes* b, int pad)
+{
+    uint8_t* p = calloc((size_t)b->size + (size_t)pad, 1);
+    assert(p);
+    if( b->size > 0 )
+        memcpy(p, b->exact, (size_t)b->size);
+    return p;
+}
+
+static bool
+proctex_runs_past_end(const struct RSCache* prof, const struct bytes* b)
+{
+    uint8_t* p = zero_padded(b, 1 << 16);
+    struct RSCache_Dat2ProcTexture* t =
+        RSCache_Dat2ProcTextureNewDecodeProfile(prof, (const char*)p, b->size + (1 << 16), 77);
+    bool past = t && t->_consumed > b->size;
+    RSCache_Dat2ProcTextureFree(t);
+    free(p);
+    return past;
+}
+
+static bool
+material_runs_past_end(const struct RSCache* prof, const struct bytes* b)
+{
+    uint8_t* p = zero_padded(b, 1 << 16);
+    struct RSCache_Dat2MaterialTable* t =
+        RSCache_Dat2MaterialTableNewDecodeProfile(prof, (const char*)p, b->size + (1 << 16));
+    bool past = t && t->_consumed > b->size;
+    RSCache_Dat2MaterialTableFree(t);
+    free(p);
+    return past;
+}
+
 static void
 proctex_check(const struct bytes* b)
 {
@@ -617,7 +689,10 @@ proctex_check(const struct bytes* b)
             Old_Dat2ProcTextureNewDecode((const char*)b->slack, b->size, 77, flags);
         struct RSCache_Dat2ProcTexture* n =
             RSCache_Dat2ProcTextureNewDecodeProfile(prof, (const char*)b->exact, b->size, 77);
-        RSCACHE_CHECK(proctex_eq(o, n));
+        if( o && !n && proctex_runs_past_end(prof, b) )
+            g_g7_exempt++;
+        else
+            RSCACHE_CHECK(proctex_eq(o, n));
         if( n && n->_consumed == b->size )
             g_proctex_decoded++;
         else if( n )
@@ -638,7 +713,10 @@ material_check(const struct bytes* b)
             Old_Dat2MaterialTableNewDecode((const char*)b->slack, b->size, flags);
         struct RSCache_Dat2MaterialTable* n =
             RSCache_Dat2MaterialTableNewDecodeProfile(prof, (const char*)b->exact, b->size);
-        RSCACHE_CHECK(material_table_eq(o, n));
+        if( o && !n && material_runs_past_end(prof, b) )
+            g_g7_exempt++;
+        else
+            RSCACHE_CHECK(material_table_eq(o, n));
         if( n && n->has_extended )
             g_material_ext++;
         Old_Dat2MaterialTableFree(o);
@@ -778,6 +856,8 @@ test_proctex(void)
         bytes_free(&b);
     }
     printf("  materials: %d decodes with the extended block\n", g_material_ext);
+    printf("  exempt: %d truncated programs / tables now refused (G7)\n", g_g7_exempt);
+    RSCACHE_CHECK(g_g7_exempt > 0);
     RSCACHE_CHECK(g_material_ext > 100);
 }
 
@@ -1066,7 +1146,7 @@ sprite_compare_encode_stripped(const struct RSCache_Dat2SpritePack* pack)
             RSCACHE_CHECK(
                 memcmp(op, np, (size_t)s->crop_width * s->crop_height * sizeof(int)) == 0);
         free(op);
-        free(np);
+        RSCache_Dat2SpritePixelsFree(np);
     }
 }
 
@@ -1318,6 +1398,22 @@ test_sprites(void)
 
 /* ========================================================= font metrics === */
 
+/* EXEMPTION (G8): font_metrics_v2 now keeps its reserved and vertical-metric
+ * bytes (so the blob can be written back); the old decoder zeroed the record
+ * and kept neither. Cleared from the new record before the compare. */
+static int g_g8_exempt;
+
+static const struct RSCache_Dat2FontMetrics*
+font_without_g8(struct RSCache_Dat2FontMetrics* nm)
+{
+    static const uint8_t k_zero[6];
+    if( memcmp(nm->rs2_reserved, k_zero, 2) != 0 || memcmp(nm->rs2_vertical, k_zero, 4) != 0 )
+        g_g8_exempt++;
+    memset(nm->rs2_reserved, 0, sizeof(nm->rs2_reserved));
+    memset(nm->rs2_vertical, 0, sizeof(nm->rs2_vertical));
+    return nm;
+}
+
 static void
 test_font_metrics(void)
 {
@@ -1343,6 +1439,18 @@ test_font_metrics(void)
             bool nk = RSCache_Dat2FontMetricsDecodeForm(
                 form ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1, b.exact, b.size, &nm);
             RSCACHE_CHECK_EQ(ok, nk);
+            if( nk )
+            {
+                /* The new encoder is the decode's inverse on the layout's bytes. */
+                uint8_t again[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+                const struct RSCache_FontMetricsForm* f =
+                    form ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1;
+                uint32_t w = RSCache_Dat2FontMetricsEncodeForm(f, &nm, again, sizeof(again));
+                RSCACHE_CHECK_EQ(w, (uint32_t)(form ? RSCACHE_DAT2_FONT_METRICS_V2_SIZE
+                                                    : RSCACHE_DAT2_FONT_METRICS_V1_SIZE));
+                RSCACHE_CHECK(memcmp(again, buf, w) == 0);
+                font_without_g8(&nm);
+            }
             RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
         }
         for( int i = 0; i < rscache_revs_count; i++ )
@@ -1352,13 +1460,16 @@ test_font_metrics(void)
             struct RSCache_Dat2FontMetrics nm;
             memset(&om, 0x5A, sizeof(om));
             memset(&nm, 0x5A, sizeof(nm));
-            RSCACHE_CHECK_EQ(
-                Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), b.slack, b.size, &om),
-                RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm));
+            bool nk = RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm);
+            RSCACHE_CHECK_EQ(Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), b.slack, b.size, &om), nk);
+            if( nk )
+                font_without_g8(&nm);
             RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
         }
         bytes_free(&b);
     }
+    printf("   %d v2 records with reserved / vertical bytes kept (G8)\n", g_g8_exempt);
+    RSCACHE_CHECK(g_g8_exempt > 0);
 }
 
 /* ======================================================== (f) the slots === */

@@ -13,27 +13,30 @@ struct RSCache;
  * (underlay_osrs_v1, overlay_osrs_v1) and RS2 dat2 (underlay_rs2_v1,
  * overlay_rs2_v1), where overlay opcode 3 is a u16 texture rather than a bare
  * flag -- a conflict extra cases cannot express. The `...Profile` entry points
- * decode with the forms the profile's revision table names; the others decode
- * the OldSchool shape. Every encoder writes the OldSchool shape.
+ * decode and encode with the forms the profile's revision table names; the
+ * others decode and encode the OldSchool shape.
  */
 
 /**
  * The fields an underlay stream can state, for `RSCache_Dat2ConfigUnderlay.present`.
- * RS2's flag opcodes 4 and 5 are consumed and not stored, so they have no field.
+ * RS2's flag opcodes 4 and 5 carry no payload: their presence is the value.
  */
 enum RSCache_Dat2ConfigUnderlayField
 {
     RSCACHE_UNDERLAY_FIELD_COLOUR = 0, /* 1 */
     RSCACHE_UNDERLAY_FIELD_RS2_TEXTURE, /* RS2 2 */
     RSCACHE_UNDERLAY_FIELD_RS2_SCALE,   /* RS2 3 */
+    RSCACHE_UNDERLAY_FIELD_RS2_FLAG_4,  /* RS2 4, payload-free */
+    RSCACHE_UNDERLAY_FIELD_RS2_FLAG_5,  /* RS2 5, payload-free */
 };
 
 /**
  * The fields an overlay stream can state, for `RSCache_Dat2ConfigOverlay.present`.
  *
- * Keyed by meaning: the texture is opcode 2 (u8) on OldSchool and opcode 3 (u16)
- * on RS2, and both decode to TEXTURE. RS2's flag opcodes 8, 10 and 12 are consumed
- * and not stored, so they have no field.
+ * Keyed by meaning: the texture is opcode 2 (u8) on OldSchool and RS2 and
+ * opcode 3 (u16) on RS2, and both decode to TEXTURE; RS2_TEXTURE_U16 records
+ * that it came as RS2's 3, so the RS2 encoder writes it back in that width.
+ * RS2's flag opcodes 8, 10 and 12 carry no payload: their presence is the value.
  */
 enum RSCache_Dat2ConfigOverlayField
 {
@@ -49,6 +52,10 @@ enum RSCache_Dat2ConfigOverlayField
     RSCACHE_OVERLAY_FIELD_RS2_WATER_SCALE,      /* RS2 14 */
     RSCACHE_OVERLAY_FIELD_RS2_SECONDARY_TEXTURE, /* RS2 15 */
     RSCACHE_OVERLAY_FIELD_RS2_WATER_INTENSITY,  /* RS2 16 */
+    RSCACHE_OVERLAY_FIELD_RS2_FLAG_8,           /* RS2 8, payload-free */
+    RSCACHE_OVERLAY_FIELD_RS2_FLAG_10,          /* RS2 10, payload-free */
+    RSCACHE_OVERLAY_FIELD_RS2_FLAG_12,          /* RS2 12, payload-free */
+    RSCACHE_OVERLAY_FIELD_RS2_TEXTURE_U16,      /* TEXTURE came as RS2 3 (u16) */
 };
 
 struct RSCache_Dat2ConfigUnderlay
@@ -99,9 +106,33 @@ RSCache_Dat2ConfigOverlayEncode(
     uint32_t out_capacity);
 
 /** Encode an underlay record — opcode 1 when `present` states the colour (0 is a
- *  colour), else a bare terminator. */
+ *  colour), else a bare terminator. A record stating an RS2 field is refused
+ *  (returns 0): the OldSchool shape has no opcode for it. */
 uint32_t
 RSCache_Dat2ConfigUnderlayEncode(
+    const struct RSCache_Dat2ConfigUnderlay* underlay,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/**
+ * Encode with the form the profile's revision table decodes with
+ * (misc.overlay / misc.underlay): the OldSchool shape, or RS2's
+ * (overlay_rs2_v1, underlay_rs2_v1), which writes every RS2 field back in
+ * the opcode and width it came in. Returns bytes written, or 0 for a record
+ * the layout cannot carry (a field it has no opcode for, a value past its
+ * width, a scale that is not a multiple of 4, a u16 texture of 65535 -- the
+ * spelling of "none"). `out_capacity` is at least the EncodeBound.
+ */
+uint32_t
+RSCache_Dat2ConfigOverlayEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigOverlay* overlay,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+uint32_t
+RSCache_Dat2ConfigUnderlayEncodeProfile(
+    const struct RSCache* cache,
     const struct RSCache_Dat2ConfigUnderlay* underlay,
     uint8_t* out,
     uint32_t out_capacity);
@@ -133,9 +164,10 @@ RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
     char* data,
     int data_size);
 
-/** Whether this profile's overlays can be written: false on RS2, whose
- *  texture is a u16 under opcode 3 that the OldSchool encoder's u8 opcode 2
- *  cannot carry (the revision table states no overlay encoder). */
+/** Whether RSCache_Dat2ConfigOverlayEncode (the OldSchool shape) writes this
+ *  profile's overlays (misc.overlay_encode): false on RS2, whose texture is a
+ *  u16 under opcode 3 that the OldSchool u8 opcode 2 cannot carry. RS2
+ *  overlays are written with RSCache_Dat2ConfigOverlayEncodeProfile. */
 bool
 RSCache_Dat2ConfigOverlayHasEncoder(const struct RSCache* cache);
 

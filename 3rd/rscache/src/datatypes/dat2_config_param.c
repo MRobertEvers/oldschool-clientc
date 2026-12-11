@@ -206,7 +206,8 @@ RSCache_Dat2ConfigParamEncode(
 void
 RSCache_Dat2ConfigParamFreeInplace(struct RSCache_Dat2ConfigParam* entry)
 {
-    assert(entry != NULL);
+    if( !entry )
+        return;
     RSCACHE_FREE(entry->default_string);
     entry->default_string = NULL;
 }
@@ -214,7 +215,8 @@ RSCache_Dat2ConfigParamFreeInplace(struct RSCache_Dat2ConfigParam* entry)
 void
 RSCache_Dat2ConfigParamFree(struct RSCache_Dat2ConfigParam* entry)
 {
-    assert(entry != NULL);
+    if( !entry )
+        return;
     RSCache_Dat2ConfigParamFreeInplace(entry);
     RSCACHE_FREE(entry);
 }

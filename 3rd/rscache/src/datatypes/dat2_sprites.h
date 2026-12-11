@@ -152,10 +152,14 @@ void
 RSCache_Dat2SpritePackFree(struct RSCache_Dat2SpritePack* pack);
 
 /**
- * The sprite's pixels as (alpha << 24) | colour, crop-sized; the caller frees
- * them. `palette`/`palette_length` are the pack's. NULL for a sprite with no
- * pixels, or one whose palette index runs past `palette_length` (malformed
- * data: the pack decoder does not check indices).
+ * The sprite's pixels as (alpha << 24) | colour, crop-sized. `palette`/
+ * `palette_length` are the pack's. NULL for a sprite with no pixels, or one
+ * whose palette index runs past `palette_length` (malformed data: the pack
+ * decoder does not check indices).
+ *
+ * The buffer comes from the RSCache allocator (rscache_alloc.h): release it
+ * with RSCache_Dat2SpritePixelsFree, never libc free() -- a host that installs
+ * an allocator would see a block it never handed out.
  */
 int*
 RSCache_Dat2SpriteGetPixels(
@@ -163,5 +167,9 @@ RSCache_Dat2SpriteGetPixels(
     int* palette,
     int palette_length,
     int brightness);
+
+/** Release what RSCache_Dat2SpriteGetPixels returned. NULL is a no-op. */
+void
+RSCache_Dat2SpritePixelsFree(int* pixels);
 
 #endif

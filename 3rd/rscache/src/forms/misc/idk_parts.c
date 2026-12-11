@@ -129,8 +129,7 @@ idk_models_write(
     struct RSCache_Buffer* buffer,
     bool wide)
 {
-    assert(idk->model_ids_count >= 0);
-    assert(idk->model_ids_count <= 255);
+    /* A count outside u8 is refused by the fits probe (D3), not asserted. */
     p1(buffer, wide ? 5 : 2);
     p1(buffer, idk->model_ids_count);
     for( int i = 0; i < idk->model_ids_count; i++ )
@@ -208,8 +207,7 @@ idk_pairs_put(
     int count,
     struct RSCache_Buffer* buffer)
 {
-    assert(count >= 0);
-    assert(count <= 255);
+    /* A count outside u8 is refused by the fits probe (D3), not asserted. */
     p1(buffer, code);
     p1(buffer, count);
     for( int i = 0; i < count; i++ )

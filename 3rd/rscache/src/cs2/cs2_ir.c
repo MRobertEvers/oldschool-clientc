@@ -620,6 +620,8 @@ RSCache_CS2_TypingsFree(struct RSCache_CS2_Typings* typings)
     /* Each typing's three edge sets are arena-tracked, so they are released
      * with the arena rather than walked here — `all` no longer lists typings
      * that were removed mid-pass, and walking it would miss theirs. */
+    if( !typings )
+        return;
     RSCache_CS2_MapFree(&typings->constants);
     RSCache_CS2_MapFree(&typings->variables);
     RSCache_CS2_MapFree(&typings->operations);

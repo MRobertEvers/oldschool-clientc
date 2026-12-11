@@ -30,6 +30,11 @@ struct RSCache_Dat2Texture
 
     int* sprite_types;
     int* transforms;
+    /** texture_v1: the `count - 1` bytes after the sprite types that the
+     *  client reads and ignores, kept so the record writes back byte for
+     *  byte. NULL for count <= 1, from texture_v2, or in a hand-built record
+     *  (written as zeros). */
+    int* sprite_unread;
 
     // See direction above.
     int animation_direction;
@@ -54,10 +59,9 @@ struct RSCache_Dat2Texture
 /**
  * Encode a texture record in the form the profile's revision table names.
  *
- * A multi-sprite texture_v1 record is never byte-exact: the decoder reads and
- * discards a run of `count - 1` bytes after the sprite types, so their values are
- * already lost and re-encode as zero. Single-sprite records and all texture_v2
- * records are exact.
+ * Every decoded record re-encodes byte for byte: texture_v1 keeps the run of
+ * `count - 1` bytes after the sprite types that the client ignores
+ * (`sprite_unread`; a hand-built record without it writes zeros there).
  *
  * Returns 0 for a texture the layout cannot hold: a field past its byte width,
  * a negative sprite count, or (texture_v2) a sprite count other than 1.

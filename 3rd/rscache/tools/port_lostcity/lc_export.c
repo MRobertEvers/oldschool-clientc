@@ -1519,7 +1519,7 @@ lc_export_spotanim(
     if( spot->contrast != 0 )
         lc_str_addf(cfg, "contrast=%d\n", spot->contrast);
 
-    for( int i = 0; i < spot->recol_count && i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+    for( int i = 0; i < spot->recol_count; i++ )
     {
         lc_str_addf(cfg, "recol%ds=%d\n", i + 1, lc_hsl16_to_rgb15(spot->recol_s[i]));
         lc_str_addf(cfg, "recol%dd=%d\n", i + 1, lc_hsl16_to_rgb15(spot->recol_d[i]));

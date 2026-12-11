@@ -148,3 +148,9 @@ RSCache_Dat2SpriteGetPixels(
 
     return pixels;
 }
+
+void
+RSCache_Dat2SpritePixelsFree(int* pixels)
+{
+    RSCACHE_FREE(pixels);
+}

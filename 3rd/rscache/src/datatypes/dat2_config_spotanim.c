@@ -124,6 +124,8 @@ RSCache_Dat2ConfigSpotanimFreeInplace(struct RSCache_Dat2ConfigSpotanim* spotani
         return;
     RSCACHE_FREE(spotanim->name);
     spotanim->name = NULL;
+    spotanim_colour_list_release(&spotanim->recol_s, &spotanim->recol_d, &spotanim->recol_count);
+    spotanim_colour_list_release(&spotanim->retex_s, &spotanim->retex_d, &spotanim->retex_count);
 }
 
 void
@@ -138,11 +140,18 @@ RSCache_Dat2ConfigSpotanimFree(struct RSCache_Dat2ConfigSpotanim* spotanim)
 uint32_t
 RSCache_Dat2ConfigSpotanimEncodeBound(const struct RSCache_Dat2ConfigSpotanim* spotanim)
 {
-    /* Scalar opcodes plus the recolour/retexture pairs and the one string. */
+    /* Scalar opcodes plus the recolour/retexture pairs and the one string.
+     * The lists were once capped at 10 pairs each (the old `10 * 4 * 2`); they
+     * now carry every pair, two bytes a side plus the opcode and count. */
     uint32_t need = 128u;
 
     assert(spotanim);
-    need += 10u * 4u * 2u;
+    uint32_t pairs = 0;
+    if( spotanim->recol_count > 0 )
+        pairs += (uint32_t)spotanim->recol_count;
+    if( spotanim->retex_count > 0 )
+        pairs += (uint32_t)spotanim->retex_count;
+    need += pairs * 4u > 10u * 4u * 2u ? pairs * 4u : 10u * 4u * 2u;
     if( spotanim->name )
         need += (uint32_t)strlen(spotanim->name) + 2u;
     return need;

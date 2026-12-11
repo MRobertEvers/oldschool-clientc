@@ -15,9 +15,19 @@
  *       plane the v2 rule rewrote, and palette entries stored as 0 are kept.
  *   G6  A truncated sprite pack decoded with zeros, and a header's crop size
  *       sized the planes before any byte was checked: now NULL.
+ *   G7  A procedural texture program or materials table cut short decoded
+ *       with zeros for what was missing and was returned complete: a read
+ *       past the end (the buffer's short-read latch) is now NULL.
+ *   G8  Font metrics had no encoder, and font_metrics_v2 dropped its two
+ *       reserved and four vertical-metric bytes: both are kept and both
+ *       layouts write back byte for byte.
+ *   G9  texture_v1 dropped the run of count-1 bytes after the sprite types
+ *       (the client ignores it) and re-encoded zeros there: it is kept, and a
+ *       multi-sprite record writes back byte for byte.
  */
 #include "rscache_test.h"
 
+#include "datatypes/dat2_font_metrics.h"
 #include "datatypes/dat2_proctexture.h"
 #include "datatypes/dat2_sprites.h"
 #include "datatypes/dat2_texture.h"
@@ -25,6 +35,7 @@
 #include "rscache.h"
 #include "rscache_alloc.h"
 #include "rscache_profile.h"
+#include "rscache_rev.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -199,7 +210,7 @@ test_g1_palette_bound(void)
     RSCACHE_CHECK_EQ(pack->palette_length, 2);
     int* px = RSCache_Dat2SpriteGetPixels(&pack->sprites[0], pack->palette, pack->palette_length, 0);
     RSCACHE_CHECK(px == NULL);
-    RSCACHE_FREE(px);
+    RSCache_Dat2SpritePixelsFree(px);
     RSCache_Dat2SpritePackFree(pack);
 
     /* In range: the pixels. */
@@ -210,7 +221,7 @@ test_g1_palette_bound(void)
     RSCACHE_CHECK(px != NULL);
     if( px )
         RSCACHE_CHECK_EQ(px[0] & 0xFFFFFF, 0x112233);
-    RSCACHE_FREE(px);
+    RSCache_Dat2SpritePixelsFree(px);
     RSCache_Dat2SpritePackFree(pack);
 }
 
@@ -419,6 +430,163 @@ test_g3_rasterizer(void)
     RSCACHE_CHECK_EQ(g_live, live);
 }
 
+static void
+test_g7_proctex_truncated(void)
+{
+    RSCACHE_TEST_GROUP("G7: a truncated procedural texture or materials table is refused");
+    static const char* const k_profiles[] = { "rs530", "rs643" };
+    for( size_t p = 0; p < sizeof(k_profiles) / sizeof(k_profiles[0]); p++ )
+    {
+        struct RSCache prof;
+        RSCACHE_CHECK(RSCache_ProfileByName(k_profiles[p], &prof));
+        bool v2 = RSCache_ProfileRev(&prof)->gfx.proctex == &RSCACHE_PROCTEX_V2;
+        /* Two operations: a constant (type 0, field 0 = 0x80) and an
+         * arithmetic (type 7, field 0 = 1) wired to it twice; the selectors;
+         * the ten-byte tail. */
+        uint8_t rec[64];
+        int n = 0;
+        rec[n++] = 2;
+        rec[n++] = 0, rec[n++] = 0, rec[n++] = 0, rec[n++] = 1, rec[n++] = 0, rec[n++] = 0x80;
+        rec[n++] = 1, rec[n++] = 7, rec[n++] = 0, rec[n++] = 1, rec[n++] = 0, rec[n++] = 1;
+        rec[n++] = 0, rec[n++] = 0;
+        rec[n++] = 1, rec[n++] = 0;
+        if( v2 )
+            rec[n++] = 0;
+        int selectors_end = n;
+        static const uint8_t k_tail[] = { 1, 0, 1, 1, 2, 0xFE, 3, 0x22, 4, 1 };
+        memcpy(rec + n, k_tail, sizeof(k_tail));
+        n += (int)sizeof(k_tail);
+
+        struct RSCache_Dat2ProcTexture* t =
+            RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, n, 5);
+        RSCACHE_CHECK(t != NULL);
+        if( t )
+        {
+            RSCACHE_CHECK_EQ(t->_consumed, n);
+            RSCACHE_CHECK_EQ(t->operation_count, 2);
+            RSCACHE_CHECK_EQ(t->colour_op, 1);
+            RSCACHE_CHECK_EQ(t->anim_u, -2);
+            RSCACHE_CHECK(t->has_trailing);
+        }
+        RSCache_Dat2ProcTextureFree(t);
+
+        /* The program without its (optional) tail is whole. */
+        t = RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, selectors_end, 5);
+        RSCACHE_CHECK(t != NULL);
+        if( t )
+            RSCACHE_CHECK_EQ(t->_consumed, selectors_end);
+        RSCache_Dat2ProcTextureFree(t);
+
+        /* Every cut before the last selector is a truncated program. */
+        int refused = 0;
+        for( int len = 1; len < selectors_end; len++ )
+        {
+            t = RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, len, 5);
+            if( !t )
+                refused++;
+            RSCache_Dat2ProcTextureFree(t);
+        }
+        RSCACHE_CHECK_EQ(refused, selectors_end - 1);
+
+        /* Materials: two present materials, the base columns only. */
+        uint8_t mat[64];
+        int m = 0;
+        mat[m++] = 0, mat[m++] = 2, mat[m++] = 1, mat[m++] = 1;
+        int columns = RSCache_ProfileRev(&prof)->gfx.materials == &RSCACHE_MATERIAL_V1 ? 8 : 7;
+        for( int c = 0; c < columns * 2; c++ )
+            mat[m++] = (uint8_t)(c + 1);
+        mat[m++] = 0x12, mat[m++] = 0x34, mat[m++] = 0x56, mat[m++] = 0x78;
+        struct RSCache_Dat2MaterialTable* table =
+            RSCache_Dat2MaterialTableNewDecodeProfile(&prof, (const char*)mat, m);
+        RSCACHE_CHECK(table != NULL);
+        if( table )
+        {
+            RSCACHE_CHECK_EQ(table->_consumed, m);
+            RSCACHE_CHECK_EQ(table->materials[1].average_hsl, 0x5678);
+        }
+        RSCache_Dat2MaterialTableFree(table);
+        refused = 0;
+        for( int len = 2; len < m; len++ )
+        {
+            table = RSCache_Dat2MaterialTableNewDecodeProfile(&prof, (const char*)mat, len);
+            if( !table )
+                refused++;
+            RSCache_Dat2MaterialTableFree(table);
+        }
+        RSCACHE_CHECK_EQ(refused, m - 2);
+    }
+}
+
+static void
+test_g8_font_metrics_encode(void)
+{
+    RSCACHE_TEST_GROUP("G8: font metrics write back byte for byte; a value past a byte is refused");
+    uint8_t blob[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+    uint8_t out[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+    for( int i = 0; i < (int)sizeof(blob); i++ )
+        blob[i] = (uint8_t)(i * 7 + 3); /* every byte distinct from zero runs */
+    static const struct
+    {
+        const struct RSCache_FontMetricsForm* form;
+        uint32_t size;
+    } k_forms[] = {
+        { &RSCACHE_FONT_METRICS_V1, RSCACHE_DAT2_FONT_METRICS_V1_SIZE },
+        { &RSCACHE_FONT_METRICS_V2, RSCACHE_DAT2_FONT_METRICS_V2_SIZE },
+    };
+    for( int f = 0; f < 2; f++ )
+    {
+        struct RSCache_Dat2FontMetrics m;
+        RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeForm(k_forms[f].form, blob, (int)k_forms[f].size, &m));
+        memset(out, 0, sizeof(out));
+        uint32_t n = RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out));
+        RSCACHE_CHECK_EQ(n, k_forms[f].size);
+        RSCACHE_CHECK(n == k_forms[f].size && memcmp(out, blob, n) == 0);
+        m.advance[65] = 256;
+        RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out)), 0u);
+        m.advance[65] = 0;
+        m.ascent = -1;
+        RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out)), 0u);
+    }
+    /* Through the profile: RS2 643 names v2. */
+    struct RSCache rs643;
+    RSCACHE_CHECK(RSCache_ProfileByName("rs643", &rs643));
+    struct RSCache_Dat2FontMetrics m;
+    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeProfile(&rs643, blob, (int)sizeof(blob), &m));
+    RSCACHE_CHECK_EQ(m.rs2_vertical[3], blob[262]);
+    RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeProfile(&rs643, &m, out, sizeof(out)), (uint32_t)sizeof(blob));
+    RSCACHE_CHECK(memcmp(out, blob, sizeof(blob)) == 0);
+}
+
+static void
+test_g9_texture_unread_run(void)
+{
+    RSCACHE_TEST_GROUP("G9: a multi-sprite texture keeps its unread run and writes back byte for byte");
+    static const uint8_t k_rec[] = {
+        0x12, 0x34,             /* average hsl */
+        1,                      /* opaque */
+        3,                      /* three sprites */
+        0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C,
+        1, 2,                   /* types */
+        0x77, 0x88,             /* the run the client ignores */
+        0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3,
+        4, 5,                   /* animation direction, speed */
+    };
+    struct RSCache rs643;
+    RSCACHE_CHECK(RSCache_ProfileByName("rs643", &rs643));
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs643)->gfx.texture == &RSCACHE_TEXTURE_V1);
+    struct RSCache_Dat2Texture* t =
+        RSCache_Dat2TextureNewDecodeProfile(&rs643, (char*)k_rec, (int)sizeof(k_rec));
+    RSCACHE_CHECK(t != NULL);
+    if( !t )
+        return;
+    RSCACHE_CHECK(t->sprite_unread != NULL);
+    uint8_t out[256];
+    uint32_t n = RSCache_Dat2TextureEncodeProfile(&rs643, t, out, sizeof(out));
+    RSCACHE_CHECK_EQ(n, (uint32_t)sizeof(k_rec));
+    RSCACHE_CHECK(n == sizeof(k_rec) && memcmp(out, k_rec, sizeof(k_rec)) == 0);
+    RSCache_Dat2TextureFree(t);
+}
+
 int
 main(void)
 {
@@ -433,6 +601,9 @@ main(void)
     test_g6_truncated();
     test_g4_f4_textures();
     test_g3_rasterizer();
+    test_g7_proctex_truncated();
+    test_g8_font_metrics_encode();
+    test_g9_texture_unread_run();
 
     RSCACHE_TEST_GROUP("nothing the tests decoded is still allocated");
     RSCACHE_CHECK_EQ(g_live, 0);
