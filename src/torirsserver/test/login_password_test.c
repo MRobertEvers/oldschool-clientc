@@ -1211,6 +1211,16 @@ main(void)
 
     setenv("TORIRSSERVER_REV", "osrs239", 1);
     setenv("TORIRSSERVER_SAVES", "build/login_password_test_saves", 1);
+    /* The peers here are scripted clients: they send nothing between the
+     * steps a check drives, where a real client's input and keepalives keep
+     * its link answering. Left at the revision's logout clocks (osrs239 states
+     * no [logout], so the reference 100-tick no-response clock), a session
+     * that sits through a couple of settle() rounds is logged out for not
+     * responding -- which reads as the thing under test disturbing it. Nothing
+     * here tests those clocks, so they are pushed out of reach
+     * (ToriRSServer_LogoutClocksLoad: the environment beats every source). */
+    setenv("TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS", "1000000", 1);
+    setenv("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS", "1000000", 1);
     /* The record link signs what it sends (service/service_auth.h). */
     ServiceAuth_Load();
     snprintf(account, sizeof(account), "%s", ToriRSServer_AccountPath("alice"));
