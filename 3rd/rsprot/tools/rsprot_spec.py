@@ -48,6 +48,40 @@ import re
 
 FAMILY_ORDER = {"osrs": 1, "rs": 2, "osrsm": 3}
 
+# A derived osrs revision is spelled by its wide-id set (docs/PACK_REVCONFIG.md,
+# "Wide ids on the client"): osrs243_loc_npc_obj. The set is its type names
+# joined with '_' in this order, which is rscache's RSCACHE_WIDE_* bit order;
+# the bits are the revision's minor (its RsprotRev id). One spelling per set:
+# another order, a repeat or an unknown name is refused, so two table files can
+# never name the same set.
+WIDE_TYPES = (("loc", 1), ("npc", 2), ("obj", 4), ("param", 8))
+
+
+def parse_wide_set(text):
+    """"loc_npc_obj" -> 7. Raises ValueError on any other spelling."""
+    names = text.split("_")
+    bits = dict(WIDE_TYPES)
+    order = [n for n, _ in WIDE_TYPES]
+    mask = 0
+    last = -1
+    for name in names:
+        if name not in bits:
+            raise ValueError("%r: %r is not a wide type (%s)" % (text, name, ", ".join(order)))
+        at = order.index(name)
+        if at == last:
+            raise ValueError("%r: %s is named twice" % (text, name))
+        if at < last:
+            raise ValueError("%r: the types are in the wrong order; a set is spelled %s" % (
+                text, "_".join(n for n in order if bits[n] & (mask | bits[name]))))
+        last = at
+        mask |= bits[name]
+    return mask
+
+
+def wide_set_name(mask):
+    """7 -> "loc_npc_obj"."""
+    return "_".join(n for n, b in WIDE_TYPES if mask & b)
+
 
 class Rev(collections.namedtuple("Rev", "family major minor")):
     """A revision: "osrs239" is Rev("osrs", 239, 0), "rs245.2" Rev("rs", 245, 2).
@@ -70,19 +104,24 @@ class Rev(collections.namedtuple("Rev", "family major minor")):
 
     @property
     def text(self):
-        """As the spec writes it: osrs239, rs245.2."""
+        """As the spec writes it: osrs239, rs245.2, osrs243_loc_npc_obj."""
+        if self.family == "osrs" and self.minor:
+            return "osrs%d_%s" % (self.major, wide_set_name(self.minor))
         return "%s%d%s" % (self.family, self.major, ".%d" % self.minor if self.minor else "")
 
     @property
     def ident(self):
-        """As a C identifier or file name carries it: osrs239, rs245_2."""
+        """As a C identifier or file name carries it: osrs239, rs245_2,
+        osrs243_loc_npc_obj."""
+        if self.family == "osrs" and self.minor:
+            return "osrs%d_%s" % (self.major, wide_set_name(self.minor))
         return "%s%d%s" % (self.family, self.major, "_%d" % self.minor if self.minor else "")
 
     @property
     def c_id(self):
         """The RsprotRev id as a constant expression."""
         if self.family == "osrs" and self.minor:
-            # A derived revision (a table with `base =`): osrs243.4 is
+            # A derived revision (a table with `base =`): osrs243_loc_npc_obj is
             # osrs243 with wide obj ids, docs/PACK_REVCONFIG.md.
             return "RSPROT_REV_ID(RSPROT_FAMILY_OSRS, %d, %d)" % (self.major, self.minor)
         if self.family == "osrs":
@@ -92,14 +131,23 @@ class Rev(collections.namedtuple("Rev", "family major minor")):
         return "RSPROT_RS_ID(%d, %d)" % (self.major, self.minor)
 
 
-REV_RE = re.compile(r"^(osrsm|osrs|rs)(\d+)(?:[._](\d+))?$")
+REV_RE = re.compile(r"^(osrsm|osrs|rs)(\d+)(?:[._](\d+)|_([a-z][a-z_]*))?$")
 
 
 def parse_rev(text):
-    """"osrs239" / "rs245.2" (or the identifier form rs245_2) -> Rev."""
+    """"osrs239" / "rs245.2" (or the identifier form rs245_2) / a derived
+    osrs revision by its set, "osrs243_loc_npc_obj" -> Rev."""
     m = REV_RE.match(text.strip())
     if not m:
-        raise ValueError("not a revision (osrs<N>, osrsm<N> or rs<N>[.<M>]): %r" % text)
+        raise ValueError("not a revision (osrs<N>, osrs<N>_<set>, osrsm<N> or rs<N>[.<M>]): %r"
+                         % text)
+    if m.group(4) is not None:
+        if m.group(1) != "osrs":
+            raise ValueError("only an osrs revision is derived by a set: %r" % text)
+        return Rev("osrs", int(m.group(2)), parse_wide_set(m.group(4)))
+    if m.group(1) == "osrs" and m.group(3):
+        raise ValueError("a derived osrs revision is spelled by its set "
+                         "(osrs243_loc_npc_obj), not a number: %r" % text)
     return Rev(m.group(1), int(m.group(2)), int(m.group(3) or 0))
 
 
@@ -379,7 +427,7 @@ def table_bases(tables_dir):
 
 # --- spec/streams -----------------------------------------------------------
 
-CARRY_RE = re.compile(r"^((?:osrsm|osrs|rs)\d+(?:\.\d+)?):v(\d+):(blocks|constants|function:(\w+))$")
+CARRY_RE = re.compile(r"^((?:osrsm|osrs|rs)\d+(?:\.\d+|_[a-z][a-z_]*)?):v(\d+):(blocks|constants|function:(\w+))$")
 
 
 def load_stream(path):
@@ -467,7 +515,7 @@ def load_stream(path):
 
 def _rename(value, old, new):
     """A constant naming one of the base revision's functions names the derived
-    revision's copy: npc_info_osrs243_v6_record -> npc_info_osrs243_4_v6_record."""
+    revision's copy: npc_info_osrs243_v6_record -> npc_info_osrs243_loc_npc_obj_v6_record."""
     if isinstance(value, dict):
         return {k: _rename(v, old, new) for k, v in value.items()}
     return value.replace("_%s_" % old, "_%s_" % new)
@@ -478,7 +526,7 @@ def derive_stream(spec, revisions, path):
     bits, functions, blocks and constants, under its own names -- a function's
     body that calls another of the base's calls the derived copy. Sections the
     stream states for it replace the base's blocks or override single constants
-    (`[osrs243.2:v6:constants] transformation.value = ...`); a function of its
+    (`[osrs243_loc_npc_obj:v6:constants] transformation.value = ...`); a function of its
     own is refused, as a derived revision differs from its base in constants
     only."""
     tables = os.path.join(os.path.dirname(os.path.dirname(path)), "tables")

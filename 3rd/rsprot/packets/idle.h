@@ -51,13 +51,7 @@ void packet_idle_v3_in(RsprotExec *x, MsgIdle *m);
 #define packet_idle_osrs241_in packet_idle_v1_in
 #define packet_idle_osrs242_in packet_idle_v1_in
 #define packet_idle_osrs243_in packet_idle_v1_in
-#define packet_idle_osrs243_1_in packet_idle_v1_in
-#define packet_idle_osrs243_2_in packet_idle_v1_in
-#define packet_idle_osrs243_3_in packet_idle_v1_in
-#define packet_idle_osrs243_4_in packet_idle_v1_in
-#define packet_idle_osrs243_5_in packet_idle_v1_in
-#define packet_idle_osrs243_6_in packet_idle_v1_in
-#define packet_idle_osrs243_7_in packet_idle_v1_in
+#define packet_idle_osrs243_loc_npc_obj_in packet_idle_v1_in
 #define packet_idle_rs225_in packet_idle_v2_in
 #define packet_idle_rs245_2_in packet_idle_v2_in
 #define packet_idle_rs254_in packet_idle_v2_in

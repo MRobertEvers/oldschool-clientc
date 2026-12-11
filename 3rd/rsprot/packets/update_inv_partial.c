@@ -50,7 +50,7 @@ packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m)
     }
 }
 
-/* osrs243 with wide objs (osrs243.4 to .7; docs/PACK_REVCONFIG.md, "Wide ids
+/* osrs243 with wide objs (osrs243_loc_npc_obj; docs/PACK_REVCONFIG.md, "Wide ids
  * on the client"): v1 with the obj four bytes, id + 1 as there. */
 void
 packet_update_inv_partial_v2_out(RsprotExec *x, MsgUpdateInvPartial *m)

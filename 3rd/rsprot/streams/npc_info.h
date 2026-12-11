@@ -160,46 +160,10 @@ int npc_info_small_v6_osrsm242(
 int npc_info_large_v6_osrsm242(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
-int npc_info_small_v6_osrs243_1(
+int npc_info_small_v6_osrs243_loc_npc_obj(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
-int npc_info_large_v6_osrs243_1(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_2(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_2(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_3(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_3(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_4(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_4(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_5(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_5(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_6(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_6(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_small_v6_osrs243_7(
-    const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
-    RsprotInfoList *out);
-int npc_info_large_v6_osrs243_7(
+int npc_info_large_v6_osrs243_loc_npc_obj(
     const uint8_t *data, int32_t len, RsprotNpcTypeLengths lengths, void *ctx,
     RsprotInfoList *out);
 

@@ -204,13 +204,12 @@ enum AppearanceEncoding
      */
     APPEARANCE_ENC_OS1 = 7,
     /*
-     * osrs243's derived revisions with wide ids (docs/PACK_REVCONFIG.md, "Wide
-     * ids on the client"; src/net/rev/revisions.ini osrs243_<set>): v6, with
-     * every worn obj APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes (OBJ),
-     * the transmog npc after APPEARANCE_WIRE_TRANSMOG four bytes (NPC), or both.
+     * osrs243_loc_npc_obj (docs/PACK_REVCONFIG.md, "Wide ids on the client";
+     * src/net/rev/revisions.ini): v6, with every worn obj
+     * APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes, and the transmog npc
+     * after APPEARANCE_WIRE_TRANSMOG four bytes. (8 and 9, worn obj or npc
+     * alone, were the partial sets', which are gone.)
      */
-    APPEARANCE_ENC_V6_WIDE_OBJ = 8,
-    APPEARANCE_ENC_V6_WIDE_NPC = 9,
     APPEARANCE_ENC_V6_WIDE_NPC_OBJ = 10
 };
 
@@ -232,7 +231,6 @@ Appearance_WireObjTag(enum AppearanceEncoding encoding)
 {
     return (encoding == APPEARANCE_ENC_V3 || encoding == APPEARANCE_ENC_V4 ||
             encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
-            encoding == APPEARANCE_ENC_V6_WIDE_OBJ || encoding == APPEARANCE_ENC_V6_WIDE_NPC ||
             encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ)
                ? APPEARANCE_WIRE_OBJ_TAG_V5
                : APPEARANCE_WIRE_OBJ_TAG_CLASSIC;

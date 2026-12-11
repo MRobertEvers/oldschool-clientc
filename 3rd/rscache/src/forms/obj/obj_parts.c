@@ -1024,18 +1024,28 @@ obj_params_release(struct RSCache_Params* params)
  * dropped by gparams without latching a short read, so its count says so: a
  * truncated map rejects the record instead of reading as an empty one. */
 static bool
+obj_params_read(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_ParamKey key_width)
+{
+    /* -1: no byte left; gparams only logs, and the record ends there. */
+    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
+    if( length >= 0 )
+        obj_params_release(&OBJ_DEF(record)->params);
+    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params, key_width);
+    return length < 0 || OBJ_DEF(record)->params.count == length;
+}
+
+/* 3-byte keys: every Jagex layout. */
+static bool
 obj_params_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
     (void)state;
-    /* -1: no byte left; gparams only logs, and the record ends there. */
-    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
-    if( length >= 0 )
-        obj_params_release(&OBJ_DEF(record)->params);
-    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params, RSCACHE_PARAM_KEY_U24);
-    return length < 0 || OBJ_DEF(record)->params.count == length;
+    return obj_params_read(record, buffer, RSCACHE_PARAM_KEY_U24);
 }
 
 static void
@@ -1046,6 +1056,28 @@ obj_params_put(
 {
     p1(buffer, row->code);
     pparams(buffer, &OBJ_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
+}
+
+/* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
+ * (obj_osrs_param_v1, obj_osrs_wide_param_v1). */
+static bool
+obj_params_u32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    return obj_params_read(record, buffer, RSCACHE_PARAM_KEY_U32);
+}
+
+static void
+obj_params_u32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    p1(buffer, row->code);
+    pparams(buffer, &OBJ_CDEF(record)->params, RSCACHE_PARAM_KEY_U32);
 }
 
 /* Rev 241+: a u16 count of u16 seq ids (meaning not yet known). */
@@ -1274,11 +1306,34 @@ obj_form_writes(
     return false;
 }
 
+/* The form's 249 row states its key width (obj_params_put: 3 bytes): a key it
+ * cannot state refuses the record, as any other value the layout cannot
+ * carry; Pparams' abort is never reached through Encode. */
+static bool
+obj_params_keys_fit(
+    const struct RSCache_OpForm* form,
+    const struct RSCache_Params* params)
+{
+    const struct RSCache_OpRow* row = RSCache_OpFormRow(form, 249);
+
+    if( !row || row->put != obj_params_put )
+        return true;
+    for( int i = 0; i < params->count; i++ )
+    {
+        if( params->keys[i] < 0 || params->keys[i] > 0xFFFFFF )
+            return false;
+    }
+    return true;
+}
+
 static bool
 obj_layout_check(
     const struct ObjLayout* layout,
     const struct RSCache_Dat2ConfigObj* object)
 {
+    if( RSCache_PresenceHas(&object->present, RSCACHE_OBJ_FIELD_PARAMS) &&
+        !obj_params_keys_fit(layout->form, &object->params) )
+        return false;
     static const int k_model_fields[] = {
         RSCACHE_OBJ_FIELD_MODEL,     RSCACHE_OBJ_FIELD_MANWEAR,    RSCACHE_OBJ_FIELD_MANWEAR2,
         RSCACHE_OBJ_FIELD_WOMANWEAR, RSCACHE_OBJ_FIELD_WOMANWEAR2, RSCACHE_OBJ_FIELD_MANWEAR3,
@@ -1401,6 +1456,10 @@ OBJ_LAYOUT_CHECK(
     obj_osrs_v5, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
     obj_osrs_wide_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(
+    obj_osrs_param_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+OBJ_LAYOUT_CHECK(obj_osrs_wide_param_v1, .model = OBJ_MODEL_I32,
+                 .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 /* RS2: no 13/14/27/42 in 530/634 (their wear positions are never written);
  * 96 signed in 530, unsigned in 634; 134 unsigned in 634, signed in 670. */
 OBJ_LAYOUT_CHECK(obj_rs2_v1, .model = OBJ_MODEL_U16, .worn_offset = false,

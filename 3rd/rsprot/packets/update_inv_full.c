@@ -478,7 +478,7 @@ packet_update_inv_full_v26_out(RsprotExec *x, MsgUpdateInvFull *m)
     }
 }
 
-/* v27 -- revs osrs243.4-243.7. */
+/* v27 -- revs osrs243_loc_npc_obj. */
 void
 packet_update_inv_full_v27_out(RsprotExec *x, MsgUpdateInvFull *m)
 {
@@ -497,7 +497,7 @@ packet_update_inv_full_v27_out(RsprotExec *x, MsgUpdateInvFull *m)
 }
 
 /*
- * 30 row(s) for 27 layout(s). A revision not listed has no UPDATE_INV_FULL and
+ * 27 row(s) for 27 layout(s). A revision not listed has no UPDATE_INV_FULL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_inv_full_out[] = {
@@ -525,10 +525,7 @@ const RsprotVersionRange rsprot_update_inv_full_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_update_inv_full_v21_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_update_inv_full_v22_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_update_inv_full_v23_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_update_inv_full_v23_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_update_inv_full_v23_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_update_inv_full_v23_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_update_inv_full_v27_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_update_inv_full_v27_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_update_inv_full_v24_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_update_inv_full_v25_out },
 };
