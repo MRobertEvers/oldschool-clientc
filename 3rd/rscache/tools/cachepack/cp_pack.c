@@ -2341,16 +2341,10 @@ pack_server_names(
 
         snprintf(path, sizeof(path), "%s/pack/%s.pack", ctx->srcdir, groups[g].name);
         memset(&pack, 0, sizeof(pack));
-        /* `pack.names` is the test, not `pack.max`. A missing file is a normal
-         * state and `lc_pack_load` reports it by returning a zeroed struct — so
-         * `max` comes back as 0, not as the -1 this guard was written for, and
-         * the loop below dereferenced a NULL `names`. `cachepack pack` on any
-         * tree with no `server/pack/<name>.pack` segfaulted here.
-         *
-         * The bound is `<` too: `max` is one past the highest listed id, so
-         * `<=` read one entry beyond it — in bounds only as long as `capacity`
-         * happened to exceed `max`. */
-        if( !lc_pack_load(&pack, path, groups[g].name, 1) || !pack.names || pack.max <= 0 )
+        /* A missing file is a normal state: `lc_pack_load` returns an empty
+         * pack, `max` 0. `cachepack pack` on a tree with no
+         * `server/pack/<name>.pack` once segfaulted here on a NULL table. */
+        if( !lc_pack_load(&pack, path, groups[g].name, 1) || pack.max <= 0 )
         {
             /* Absent is a normal state, not a failure: a tree that has not named
              * a namespace yet simply has no table to emit. */
@@ -2358,8 +2352,8 @@ pack_server_names(
             continue;
         }
 
-        ids = (int*)malloc(sizeof(*ids) * (size_t)pack.max);
-        names = (const char**)malloc(sizeof(*names) * (size_t)pack.max);
+        ids = (int*)malloc(sizeof(*ids) * (size_t)pack.count);
+        names = (const char**)malloc(sizeof(*names) * (size_t)pack.count);
         if( !ids || !names )
         {
             free(ids);
@@ -2370,12 +2364,12 @@ pack_server_names(
         /* Sparse in, sparse out. An id the pack does not list gets no entry —
          * the same rule `lc_pack_save_sparse` follows, and the reason the table
          * carries its ids rather than implying them from position. */
-        for( int id = 0; id < pack.max; id++ )
+        LC_PACK_FOR_EACH(&pack, id)
         {
-            if( !pack.names[id] )
+            if( !lc_pack_name(&pack, id) )
                 continue;
             ids[count] = id;
-            names[count] = pack.names[id];
+            names[count] = lc_pack_name(&pack, id);
             count++;
         }
         if( count == 0 )

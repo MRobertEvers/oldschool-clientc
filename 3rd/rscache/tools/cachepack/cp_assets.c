@@ -759,9 +759,9 @@ cp_assets_name_worldmap(struct CP_Ctx* ctx)
         int archive_id = rt->ids[i];
         char name[64];
 
-        if( archive_id >= 0 && archive_id < pack->capacity && pack->names &&
-            pack->names[archive_id] &&
-            lc_pack_synthetic_id(asset->filler, pack->names[archive_id]) != archive_id )
+        if( archive_id >= 0 && 
+            lc_pack_name(pack, archive_id) &&
+            lc_pack_synthetic_id(asset->filler, lc_pack_name(pack, archive_id)) != archive_id )
             continue; /* someone named it; a re-seed never renames */
 
         if( archive_id < (int)(sizeof(k_kinds) / sizeof(k_kinds[0])) )
@@ -1040,7 +1040,7 @@ cp_archive_filter_validate(
             return 0;
         }
         const struct LC_Pack* pack = &ctx->names.asset_packs[pick->asset];
-        if( pick->archive >= pack->max || !pack->names || !pack->names[pick->archive] )
+        if( pick->archive >= pack->max || !lc_pack_name(pack, pick->archive) )
         {
             fprintf(stderr, "cachepack: %s selects unknown archive %s=%d\n", path,
                     cp_asset(pick->asset)->dir, pick->archive);
@@ -1354,8 +1354,7 @@ export_one(
                         const char* listed = NULL;
                         char fallback[128];
 
-                        if( file_id >= 0 && file_id < members.capacity && members.names )
-                            listed = members.names[file_id];
+                        listed = lc_pack_name(&members, file_id);
                         if( !listed )
                         {
                             /* The world map names its members after the maps, so a
@@ -1732,16 +1731,16 @@ cp_asset_payload(
         {
             struct RSCache_FileList list;
             memset(&list, 0, sizeof(list));
-            list.files = calloc((size_t)members.max, sizeof(char*));
-            list.file_sizes = calloc((size_t)members.max, sizeof(int));
-            int* ids = calloc((size_t)members.max, sizeof(int));
+            list.files = calloc((size_t)members.count, sizeof(char*));
+            list.file_sizes = calloc((size_t)members.count, sizeof(int));
+            int* ids = calloc((size_t)members.count, sizeof(int));
             int missing = 0;
 
             if( list.files && list.file_sizes && ids )
             {
-                for( int member = 0; member < members.max; member++ )
+                LC_PACK_FOR_EACH(&members, member)
                 {
-                    const char* listed = members.names[member];
+                    const char* listed = lc_pack_name(&members, member);
                     uint8_t* bytes = NULL;
                     int bytes_size = 0;
                     char member_path[1700];
@@ -1838,12 +1837,12 @@ cp_asset_payload(
         if( members.max > 0 )
         {
             int count = 0;
-            for( int member = 0; member < members.max; member++ )
-                if( members.names && members.names[member] ) count++;
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) count++;
             file_ids = malloc((size_t)count * sizeof(int));
             assert(file_ids || count == 0);
-            for( int member = 0; member < members.max; member++ )
-                if( members.names && members.names[member] ) file_ids[file_count++] = member;
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) file_ids[file_count++] = member;
         }
         lc_pack_free(&members);
     }
@@ -1907,11 +1906,11 @@ import_one(
     if( !filter )
         tool_prefetch_begin(&prefetch, root);
 
-    for( int archive_id = 0; archive_id < pack->max; archive_id++ )
+    LC_PACK_FOR_EACH(pack, archive_id)
     {
         if( filter && !cp_archive_filter_contains(filter, id, archive_id) )
             continue;
-        const char* name = pack->names ? pack->names[archive_id] : NULL;
+        const char* name = lc_pack_name(pack, archive_id);
         if( !name )
             continue;
 
@@ -2235,17 +2234,17 @@ verify_split_archive(
     cp_member_pack_load(&back, stem, "filepack", asset->pack);
     struct RSCache_FileList list;
     memset(&list, 0, sizeof(list));
-    list.files = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(char*));
-    list.file_sizes = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(int));
-    for( int member = 0; member < back.max; member++ )
+    list.files = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(char*));
+    list.file_sizes = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(int));
+    LC_PACK_FOR_EACH(&back, member)
     {
         uint8_t* bytes = NULL;
         int bytes_size = 0;
         char path[1800];
 
-        if( !back.names[member] )
+        if( !lc_pack_name(&back, member) )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", root, back.names[member]);
+        snprintf(path, sizeof(path), "%s/%s", root, lc_pack_name(&back, member));
         if( !read_file(path, &bytes, &bytes_size) )
             continue;
         list.files[list.file_count] = (char*)bytes;
