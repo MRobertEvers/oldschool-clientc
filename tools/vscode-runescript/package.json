@@ -22,7 +22,10 @@
     "onCommand:torirs.pauseInstance",
     "onCommand:torirs.pauseWorld",
     "onCommand:torirs.resumeZone",
-    "onCommand:torirs.runTrigger"
+    "onCommand:torirs.runTrigger",
+    "onLanguage:runescript",
+    "onCommand:torirs.runScript",
+    "onCommand:torirs.runScriptNoDebug"
   ],
   "contributes": {
     "languages": [
@@ -131,6 +134,16 @@
           "type": "boolean",
           "default": false,
           "description": "Report a bare name that resolves to nothing. Off by default: a tree indexed without its cache packs would light up end to end."
+        },
+        "runescript.codeLens.runDebug": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show Run | Debug above each server script's header. Each asks for the player, npc, loc, item and arguments the script needs, then runs it on the attached ToriRS server (attaching first if needed)."
+        },
+        "runescript.debug.stopOnEntry": {
+          "type": "boolean",
+          "default": true,
+          "description": "Debug (above a script's header) stops on the script's first line. Off: it runs to the first breakpoint, like a test runner's Debug."
         }
       }
     },
@@ -172,6 +185,18 @@
         "title": "Run Trigger…",
         "category": "ToriRS Debug",
         "enablement": "debugType == torirs"
+      },
+      {
+        "command": "torirs.runScript",
+        "title": "Debug This Script…",
+        "category": "ToriRS Debug",
+        "enablement": "resourceExtname == .rs2"
+      },
+      {
+        "command": "torirs.runScriptNoDebug",
+        "title": "Run This Script…",
+        "category": "ToriRS Debug",
+        "enablement": "resourceExtname == .rs2"
       }
     ],
     "semanticTokenScopes": [

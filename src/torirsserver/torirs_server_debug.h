@@ -18,6 +18,7 @@
 
 #include "torirs_server_debug_halt.h"
 
+#include <stddef.h>
 #include <stdint.h>
 
 struct ToriRSServer;
@@ -188,19 +189,63 @@ ToriRSServer_ScriptsDebugRun(
     struct SSVM_State* state,
     struct ToriRSServerPlayer* owner);
 
+/** What a debugger run did, as the run request's response says it. */
+enum ToriRSServerDebugRunOutcome
+{
+    /** Not started: no such script, or arguments it cannot take (`why`). */
+    TORIRSSERVER_DEBUG_RUN_REFUSED = 0,
+    /** Ran to its end. */
+    TORIRSSERVER_DEBUG_RUN_FINISHED,
+    /** Parked on its player or npc: a dialogue page, a delay, a count box. */
+    TORIRSSERVER_DEBUG_RUN_WAITING,
+    /** Held by the debugger: stopped on entry, or at a breakpoint. */
+    TORIRSSERVER_DEBUG_RUN_HELD,
+    /** Started and aborted (the error is on the server's console). */
+    TORIRSSERVER_DEBUG_RUN_ABORTED,
+    /** Suspended while another script already waited on the same player or
+     * npc, and was dropped to keep that one slot (`why` names the other). */
+    TORIRSSERVER_DEBUG_RUN_DROPPED,
+};
+
 /**
- * Start the script named `name` ("[opnpc1,hans]") for the debugger:
- * `player` as the active player (may be NULL) and npc `npc_slot` (-1 for
- * none) as the active npc. With `stop_on_entry` it halts before its first
- * statement; without, it runs until a breakpoint or its end. Returns 1 when
- * it started.
+ * One debugger run: what the editor's Run and Debug links (and the Run
+ * Trigger command) ask for. Every subject is optional; the script gets the
+ * ones given, bound the way the engine binds them for a real trigger.
  */
-int
+struct ToriRSServerDebugStart
+{
+    /** "[opnpc1,hans]". */
+    const char* name;
+    /** The active player, or NULL. */
+    struct ToriRSServerPlayer* player;
+    /** The secondary player (`.`-ops: an `[opplayer]`'s target), or NULL. */
+    struct ToriRSServerPlayer* player2;
+    /** The active npc's slot, or -1. */
+    int npc_slot;
+    /** The active loc (ToriRSServer_ScriptZoneLocHandle), or NULL. */
+    void* loc_handle;
+    /** The active ground obj (ToriRSServer_WorldObjHandle), or 0. */
+    intptr_t obj_handle;
+    /** The script's own arguments, in declaration order per kind. */
+    const int32_t* ints;
+    int intc;
+    const char* const* strs;
+    int strc;
+    /** Debug: halt before the first statement. */
+    int stop_on_entry;
+    /** Run: no breakpoint or step holds it (a runtime error does not either). */
+    int run_only;
+};
+
+/**
+ * Start `start->name` for the debugger. Returns what happened; on
+ * TORIRSSERVER_DEBUG_RUN_REFUSED, `why` says why.
+ */
+enum ToriRSServerDebugRunOutcome
 ToriRSServer_ScriptsDebugStart(
     struct ToriRSServer* srv,
-    const char* name,
-    struct ToriRSServerPlayer* player,
-    int npc_slot,
-    int stop_on_entry);
+    const struct ToriRSServerDebugStart* start,
+    char* why,
+    size_t why_size);
 
 #endif
