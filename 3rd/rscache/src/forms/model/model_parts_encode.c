@@ -235,6 +235,78 @@ model_enc_free_array(void* pointer_to_array)
     *array = NULL;
 }
 
+static int
+model_enc_recover_texture_coord(
+    const struct RSCache_Model* model,
+    int face);
+
+/** Grow a per-triangle array by one zeroed entry; NULL stays NULL. */
+static void
+model_enc_grow_triangle_array(
+    void* pointer_to_array,
+    int count,
+    size_t element)
+{
+    void** array = pointer_to_array;
+    if( !*array )
+        return;
+    uint8_t* grown = RSCACHE_REALLOC(*array, (size_t)(count + 1) * element);
+    assert(grown);
+    memset(grown + (size_t)count * element, 0, element);
+    *array = grown;
+}
+
+/**
+ * Order A names a textured face's triangle in its info byte and has no "-1":
+ * a face whose coordinate is -1 (its own vertices, in order B) is given the
+ * triangle that says so -- p/m/n = its vertices, which the order-A decoder
+ * turns back into -1. Not a loss; false when the six-bit index runs out.
+ */
+static bool
+model_enc_cut_own_vertex_triangles(struct RSCache_Model* model)
+{
+    for( int i = 0; i < model->face_count; i++ )
+    {
+        if( !model->face_textures || model->face_textures[i] == -1 )
+            continue;
+        int coord = model->face_texture_coords ? model->face_texture_coords[i] : -1;
+        if( coord != -1 || model_enc_recover_texture_coord(model, i) != -1 )
+            continue;
+        int tc = model->textured_face_count;
+        if( tc >= 64 )
+            return false;
+        if( tc == 0 )
+        {
+            model->textured_p_coordinate = RSCACHE_CALLOC(1, sizeof(uint16_t));
+            model->textured_m_coordinate = RSCACHE_CALLOC(1, sizeof(uint16_t));
+            model->textured_n_coordinate = RSCACHE_CALLOC(1, sizeof(uint16_t));
+            assert(model->textured_p_coordinate);
+            assert(model->textured_m_coordinate);
+            assert(model->textured_n_coordinate);
+        }
+        else
+        {
+            model_enc_grow_triangle_array(&model->textured_p_coordinate, tc, sizeof(uint16_t));
+            model_enc_grow_triangle_array(&model->textured_m_coordinate, tc, sizeof(uint16_t));
+            model_enc_grow_triangle_array(&model->textured_n_coordinate, tc, sizeof(uint16_t));
+        }
+        model_enc_grow_triangle_array(&model->texture_render_types, tc, sizeof(uint8_t));
+        model_enc_grow_triangle_array(&model->texture_scale_x, tc, sizeof(int32_t));
+        model_enc_grow_triangle_array(&model->texture_scale_y, tc, sizeof(int32_t));
+        model_enc_grow_triangle_array(&model->texture_scale_z, tc, sizeof(int32_t));
+        model_enc_grow_triangle_array(&model->texture_rotation, tc, sizeof(int8_t));
+        model_enc_grow_triangle_array(&model->texture_direction, tc, sizeof(int8_t));
+        model_enc_grow_triangle_array(&model->texture_speed, tc, sizeof(int8_t));
+        model_enc_grow_triangle_array(&model->texture_trans_u, tc, sizeof(int8_t));
+        model_enc_grow_triangle_array(&model->texture_trans_v, tc, sizeof(int8_t));
+        model->textured_p_coordinate[tc] = (uint16_t)model->face_indices_a[i];
+        model->textured_m_coordinate[tc] = (uint16_t)model->face_indices_b[i];
+        model->textured_n_coordinate[tc] = (uint16_t)model->face_indices_c[i];
+        model->textured_face_count = tc + 1;
+    }
+    return true;
+}
+
 /**
  * RSCache_ModelCutForForm for the layout `caps` describes: drop, in place,
  * exactly what model_enc_carries refuses for want of a section, so that the
@@ -341,6 +413,11 @@ model_enc_cut(
             cut |= RSCACHE_MODEL_CUT_MAPPING;
         }
     }
+
+    /* A face left without a triangle when the index runs out is refused by
+     * encode. */
+    if( !caps->order_b )
+        (void)model_enc_cut_own_vertex_triangles(model);
     return cut;
 }
 

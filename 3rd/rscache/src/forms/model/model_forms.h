@@ -97,6 +97,13 @@ struct RSCache_ModelForm
         const uint8_t* data,
         int size);
     /**
+     * For a layout with an open tail: how many bytes a decode left that the
+     * layout's structure does not account for, read from the provenance it
+     * filled. What a set weighs a stamped reading by against an exact OB2
+     * one. NULL for OB2.
+     */
+    int (*unread)(const struct RSCache_ModelProvenance* prov);
+    /**
      * Drop from `model`, in place, what this layout has no section for, so
      * that encode accepts it (RSCache_ModelCutForForm). Returns
      * RSCACHE_MODEL_CUT_* bits naming what was lost.
@@ -109,11 +116,12 @@ struct RSCache_ModelForm
  *
  * `by_stamp[s]` decodes a file stamped `s`. `fallback` (OB2, or NULL) is the
  * one other reading of a stamped file: an OB2 file whose face-index byte
- * count, its last two bytes, is 0xFFFD..0xFFFF. It is taken only when the
- * stamped form rejects the file AND `fallback->exact` holds -- the OB2
- * trailer's counts lay out sections ending exactly at the trailer, which a
- * real OB2 file always does and bytes of another layout almost never do --
- * never as "whatever decodes" (model_sets.c, M8).
+ * count, its last two bytes, is 0xFFFD..0xFFFF. It is taken only when
+ * `fallback->exact` holds -- the OB2 trailer's counts lay out sections ending
+ * exactly at the trailer, which a real OB2 file always does and bytes of
+ * another layout almost never do -- AND the stamped form rejects the file or
+ * leaves bytes unread (`unread`); never as "whatever decodes" (model_sets.c,
+ * M8).
  *
  * `author` is the layout this revision writes a model in when nothing (no
  * provenance) says otherwise.

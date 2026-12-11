@@ -20,9 +20,15 @@
  * model of 11,000+ faces reaches. Such a file is recognised by arithmetic,
  * not by "it decoded": the OB2 trailer's counts lay out sections that end
  * exactly where its trailer begins (`RSCACHE_MODEL_FORM_OB2_V1.exact`;
- * 3,780 of 3,780 OB2 files in cache254.lostcity do). The set takes OB2 only
- * when the stamped form rejects the file and that holds; a file both read is
- * the stamped layout's, as the reference has it.
+ * 3,780 of 3,780 OB2 files in cache254.lostcity do). The set takes OB2 when
+ * that holds and the stamped form either rejects the file or reads it
+ * leaving bytes it cannot account for (`unread`: ext anything after
+ * faceZOffsets, mat anything after the trailing block and faceZOffsets, OB3
+ * more than B11's two-byte minimum after its mapping) -- a mostly-zero OB2
+ * file is also a valid, permissive OB3/ext/mat reading, so "the stamped
+ * form accepts it" alone would make the legitimate case unreachable
+ * (test_model_fixes M8). A file both read exactly is the stamped layout's,
+ * as the reference has it.
  *
  * dat1 (lc225, lc245_2, lc254, lc289): every stamp is OB2. The 2004 client has
  * one model layout and no stamp; the stamp bytes of an OB2 file are the low
@@ -178,18 +184,37 @@ RSCache_ModelSetDecode(
 
     const struct RSCache_ModelForm* form = set->by_stamp[model_stamp_of(data, data_size)];
     assert(form);
-    struct RSCache_Model* model = form->new_decode(data, data_size, prov);
 
     /* The one other reading of a stamped file: exactly an OB2 file. */
-    if( !model && set->fallback && set->fallback != form )
+    const struct RSCache_ModelForm* fallback =
+        set->fallback && set->fallback != form ? set->fallback : NULL;
+    bool ob2_exact = false;
+    if( fallback )
     {
-        assert(set->fallback->exact);
-        if( set->fallback->exact(data, data_size) )
-        {
-            model_prov_reset(prov);
-            model = set->fallback->new_decode(data, data_size, prov);
-        }
+        assert(fallback->exact);
+        ob2_exact = fallback->exact(data, data_size);
     }
+
+    /* Judging the stamped reading needs its provenance, wanted or not. */
+    struct RSCache_ModelProvenance* judge = prov;
+    if( ob2_exact && !judge )
+    {
+        judge = (struct RSCache_ModelProvenance*)RSCACHE_CALLOC(1, sizeof(*judge));
+        assert(judge);
+    }
+    struct RSCache_Model* model = form->new_decode(data, data_size, judge);
+    if( model && ob2_exact && form->unread && form->unread(judge) > 0 )
+    {
+        RSCache_ModelFree(model);
+        model = NULL;
+    }
+    if( !model && ob2_exact )
+    {
+        model_prov_reset(judge);
+        model = fallback->new_decode(data, data_size, judge);
+    }
+    if( judge != prov )
+        RSCache_ModelProvenanceFree(judge);
 
     if( !model )
     {

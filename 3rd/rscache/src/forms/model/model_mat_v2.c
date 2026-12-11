@@ -78,6 +78,18 @@ model_mat_v2_cut(struct RSCache_Model* model)
     return model_enc_cut(&model_mat_caps, model);
 }
 
+/** The tail is the trailing-flag block, then what follows faceZOffsets: the
+ *  latter is unread. */
+static int
+model_mat_v2_unread(const struct RSCache_ModelProvenance* prov)
+{
+    assert(prov);
+    if( prov->tail_size <= 0 )
+        return 0;
+    int block = prov->tail[0] != 0 ? 11 : 1;
+    return prov->tail_size > block ? prov->tail_size - block : 0;
+}
+
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_MAT_V2 = {
     .name = "model_mat_v2",
     .format = RSCACHE_MODEL_FORMAT_V3,
@@ -85,4 +97,5 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_MAT_V2 = {
     .new_decode = model_mat_v2_decode,
     .encode = model_mat_v2_encode,
     .cut = model_mat_v2_cut,
+    .unread = model_mat_v2_unread,
 };

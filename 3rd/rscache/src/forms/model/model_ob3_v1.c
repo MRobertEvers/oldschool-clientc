@@ -367,7 +367,15 @@ model_ob3_v1_encode(
     ok = ok && model_ob3_v1_complex_mapping_write(&s, &h, model);
     if( ok && prov )
     {
-        model_enc_tail_provenance(&s, prov);
+        /* The decoder reads the trailing-flag block (1 byte, or 11 when the
+         * first is non-zero) at the head of the tail, and under bit 3 the
+         * version byte at its end: a tail -- a hand-made one -- too short to
+         * hold both would not decode. */
+        int need = (prov->tail_size > 0 && prov->tail[0] != 0 ? 11 : 1) +
+                   ((h.face_info_flags & 0x8) != 0 ? 1 : 0);
+        ok = prov->tail_size >= need;
+        if( ok )
+            model_enc_tail_provenance(&s, prov);
     }
     else if( ok )
     {
@@ -409,6 +417,19 @@ model_ob3_v1_cut(struct RSCache_Model* model)
     return model_enc_cut(&model_ob3_v1_caps, model);
 }
 
+/** The tail after the mapping is the trailing-flag block, the version byte
+ *  under bit 3, and -- B11's minimal structure, what this encoder writes --
+ *  one byte more; anything past that is unread. */
+static int
+model_ob3_v1_unread(const struct RSCache_ModelProvenance* prov)
+{
+    assert(prov);
+    if( prov->tail_size <= 0 )
+        return 0;
+    int structure = (prov->tail[0] != 0 ? 11 : 1) + 1 + ((prov->header_flags[0] & 0x8) != 0 ? 1 : 0);
+    return prov->tail_size > structure ? prov->tail_size - structure : 0;
+}
+
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB3_V1 = {
     .name = "model_ob3_v1",
     .format = RSCACHE_MODEL_FORMAT_OB3,
@@ -416,4 +437,5 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB3_V1 = {
     .new_decode = model_ob3_v1_decode,
     .encode = model_ob3_v1_encode,
     .cut = model_ob3_v1_cut,
+    .unread = model_ob3_v1_unread,
 };

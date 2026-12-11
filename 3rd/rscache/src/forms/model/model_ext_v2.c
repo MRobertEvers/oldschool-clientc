@@ -80,6 +80,14 @@ model_ext_v2_cut(struct RSCache_Model* model)
     return model_enc_cut(&model_ext_caps, model);
 }
 
+/** The tail is what follows faceZOffsets: all of it is unread. */
+static int
+model_ext_v2_unread(const struct RSCache_ModelProvenance* prov)
+{
+    assert(prov);
+    return prov->tail_size;
+}
+
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_EXT_V2 = {
     .name = "model_ext_v2",
     .format = RSCACHE_MODEL_FORMAT_V2,
@@ -87,4 +95,5 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_EXT_V2 = {
     .new_decode = model_ext_v2_decode,
     .encode = model_ext_v2_encode,
     .cut = model_ext_v2_cut,
+    .unread = model_ext_v2_unread,
 };
