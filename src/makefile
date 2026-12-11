@@ -8552,18 +8552,15 @@ test-poh-servants:
 TORIRSSERVER_SCRIPT_LANES ?=
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
-# Allocate first, then compile: a `.enum` or `.dbtable` block declares a record
-# by name and the compiler needs a number, so tools/ss_allocate.py has to have
-# run before sscompile sees the tree. It only ever appends below its marker, so
-# running it on every build is idempotent.
+# No allocation step: a `.enum` or `.dbtable` block declares a record by name,
+# and its id is the name table's (pack/<ns>.names, numbered by
+# 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 # The staleness checks hang off torirsserver-scripts, the contracts off
 # check-content-contracts and the settled audits off check-content-audits
 # (see above); none is repeated here. A lane build
 # compiles the same tree the default pack already gated.
 torirsserver-scripts-lanes: sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
-	@python3 $(REPO_ROOT)/tools/ss_allocate.py --tree $(TORIRSSERVER_CONTENT_DIR) \
-		--stamp $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/.ss_allocate.stamp
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \

@@ -144,14 +144,14 @@ write_world(void)
         "configs = configs server/scripts\nlanes = \n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = s.pack\n7 = m.pack\n");
-    put("world/pack/w/c.pack", "9 = npc @ npc.compack npc.client.alloc\n"
+    put("world/pack/w/c.pack", "9 = npc @ npc.compack npc.client.names\n"
                                "6 = loc @ loc.compack\n");
-    put("world/pack/w/s.pack", "9 = npc @ npc.compack npc.client.alloc npc.server.alloc\n"
+    put("world/pack/w/s.pack", "9 = npc @ npc.compack npc.client.names npc.server.names\n"
                                "6 = loc @ loc.compack\n");
     put("world/pack/w/m.pack", "0 = model_zero\n5 = model_five\nmodel_new\n");
     put("world/pack/w/npc.compack", "0=hans\n1=man\n5=guard\nnew_client_npc\n");
-    put("world/pack/w/npc.client.alloc", "40000=added_client_npc\n");
-    put("world/pack/w/npc.server.alloc", "20000=pinned_server_npc\nnew_server_npc\n"
+    put("world/pack/w/npc.client.names", "40000=added_client_npc\n");
+    put("world/pack/w/npc.server.names", "20000=pinned_server_npc\nnew_server_npc\n"
                                          "another_server_npc\n");
     put("world/pack/w/loc.compack", "70000=big_loc\nnew_loc\n");
 }

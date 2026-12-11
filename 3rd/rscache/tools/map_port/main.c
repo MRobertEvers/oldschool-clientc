@@ -870,7 +870,9 @@ write_floor_configs(
     int bases[] = { underlay_base, overlay_base };
     for( int kind = 0; kind < 2; kind++ )
     {
-        snprintf(path, sizeof(path), "%s/pack/%s.alloc", out_root, kinds[kind]);
+        /* pack/<kind>.names: every floor is client-visible, so every line is
+         * pinned (`id=name`), which is what routes it to the client cache. */
+        snprintf(path, sizeof(path), "%s/pack/%s.names", out_root, kinds[kind]);
         if( !ensure_parent(path) )
             return 0;
         FILE* alloc = fopen(path, "wb");
@@ -880,13 +882,6 @@ write_floor_configs(
             fprintf(alloc, "%d=rs2012_%s_%d\n", bases[kind] + i, kinds[kind],
                     lists[kind]->v[i].id);
         fclose(alloc);
-        snprintf(path, sizeof(path), "%s/pack/%s.client", out_root, kinds[kind]);
-        FILE* client = fopen(path, "wb");
-        if( !client )
-            return 0;
-        for( int i = 0; i < lists[kind]->n; i++ )
-            fprintf(client, "rs2012_%s_%d\n", kinds[kind], lists[kind]->v[i].id);
-        fclose(client);
     }
     return 1;
 }
@@ -1084,10 +1079,10 @@ main(int argc, char** argv)
     if( ok && opt.apply && opt.out )
     {
         char alloc_path[MAP_PORT_PATH];
-        snprintf(alloc_path, sizeof(alloc_path), "%s/pack/underlay.alloc", opt.out);
+        snprintf(alloc_path, sizeof(alloc_path), "%s/pack/underlay.names", opt.out);
         ok = counts_preserve_alloc(
             &underlays, alloc_path, "rs2012_underlay_", opt.underlay_base);
-        snprintf(alloc_path, sizeof(alloc_path), "%s/pack/overlay.alloc", opt.out);
+        snprintf(alloc_path, sizeof(alloc_path), "%s/pack/overlay.names", opt.out);
         if( ok )
             ok = counts_preserve_alloc(
                 &overlays, alloc_path, "rs2012_overlay_", opt.overlay_base);

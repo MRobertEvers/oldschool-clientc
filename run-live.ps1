@@ -781,7 +781,7 @@ function Test-ServerScriptsFresh {
         --out $OutDir @treeArgs `
         --input (Resolve-RepoPath 'src\serverscript') `
         --input (Resolve-RepoPath 'src\makefile') `
-        --input (Resolve-RepoPath 'tools\ss_allocate.py')
+        --input (Resolve-RepoPath '3rd\rscache\src\rscache_nameids.c')
     if ($stdout) { $stdout | ForEach-Object { Write-Host $_ } }
     return ($LASTEXITCODE -eq 1)
 }

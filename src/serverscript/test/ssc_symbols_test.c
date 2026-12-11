@@ -221,7 +221,7 @@ reported(const struct Observed* observed, const char* path)
 
 /*
  * tools/pack_revconfig_init.py writes `pack/<name>/` into the tree it
- * describes: the revconfig, restated `.alloc` ledgers and, for every lane the
+ * describes: the revconfig, restated name tables and, for every lane the
  * revconfig includes, that lane's member-index additions
  * (`tables/<lane>.<type>.compack`). sscompile's walk of `pack/` recursed into
  * it, so a compile with no `--lane` resolved a lane's records once any
@@ -247,25 +247,27 @@ test_revconfig_dir(const char* build_dir)
     mkdir(tables, 0755);
     mkdir(plain, 0755);
 
-    snprintf(path, sizeof(path), "%s/obj.alloc", pack);
+    snprintf(path, sizeof(path), "%s/obj.names", pack);
     write_file(path, "60000=tree_obj\n");
     /* The generator's files: the revconfig, a restated ledger and a lane's
      * member-index additions, which the tree's own walk must not see. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
     write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n");
-    snprintf(path, sizeof(path), "%s/obj.client.alloc", tables);
+    snprintf(path, sizeof(path), "%s/obj.client.names", tables);
     write_file(path, "60000=tree_obj\n");
     snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
     write_file(path, "61000=lane_only_obj\n");
-    snprintf(path, sizeof(path), "%s/npc.alloc", revconfig_dir);
+    snprintf(path, sizeof(path), "%s/all.npc.compack", revconfig_dir);
     write_file(path, "62000=revconfig_npc\n");
     /* The case that miscompiled: the server's index-2 pack file names config
      * groups, and its suffix kept it from being taken for an archive-level
      * index, so `inv` resolved to group 5 in 26 scripts. */
     snprintf(path, sizeof(path), "%s/2_configs.server.pack", revconfig_dir);
     write_file(path, "5=revconfig_group\n");
-    /* A subdirectory with no revconfig is the tree's own: still read. */
-    snprintf(path, sizeof(path), "%s/npc.alloc", plain);
+    /* A subdirectory with no revconfig is the tree's own: still read. (A
+     * name table is only ever `<root>/pack/<ns>.names` or a lane's, so the
+     * nested file here is a member index.) */
+    snprintf(path, sizeof(path), "%s/all.npc.compack", plain);
     write_file(path, "63000=nested_npc\n");
 
     memset(&observed, 0, sizeof(observed));
@@ -289,7 +291,7 @@ test_revconfig_dir(const char* build_dir)
           "the skipped directory is reported as a directory input");
     snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
     check(reported(&observed, path) == -1, "and none of its files is");
-    snprintf(path, sizeof(path), "%s/npc.alloc", plain);
+    snprintf(path, sizeof(path), "%s/all.npc.compack", plain);
     check(reported(&observed, path) == 0, "a plain subdirectory's file is a file input");
     SSC_SymbolsFree(&symbols);
 
