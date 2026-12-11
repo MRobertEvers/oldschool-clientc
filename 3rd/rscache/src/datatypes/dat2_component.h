@@ -385,6 +385,8 @@ RSCache_Dat2ComponentEncodeIf3Bound(const struct RSCache_Dat2Component* self);
 void
 RSCache_Dat2ComponentPackFree(struct RSCache_Dat2ComponentPack* pack);
 
+/** NULL for an empty record, one that runs out before its last field, or an
+ *  IF1 inventory grid past 65536 cells (C1). */
 struct RSCache_Dat2Component*
 RSCache_Dat2ComponentNewDecode(
     uint8_t* data,
@@ -397,7 +399,8 @@ RSCache_Dat2ComponentNewDecode(
  *  removes a widget without renumbering the rest), and a component's uid is
  *  (interface_id << 16) | file_id — NOT its position in the list. Using the
  *  position shifts every uid after a gap, which silently reparents widgets and
- *  hands them each other's geometry. */
+ *  hands them each other's geometry.
+ *  NULL when any component fails to decode (RSCache_Dat2ComponentNewDecode). */
 struct RSCache_Dat2ComponentPack*
 RSCache_Dat2ComponentPackNewFromFileList(
     struct RSCache_FileList* filelist,
@@ -405,6 +408,8 @@ RSCache_Dat2ComponentPackNewFromFileList(
     struct RSCache_Dat2ComponentDecodeRev rev,
     int const* file_ids);
 
+/** NULL when the archive does not split into files or any component fails
+ *  to decode (as RSCache_Dat2ComponentPackNewFromFileList). */
 struct RSCache_Dat2ComponentPack*
 RSCache_Dat2ComponentPackNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,

@@ -295,8 +295,10 @@ RSCache_Dat2ComponentNewDecode(
     int packed_id,
     struct RSCache_Dat2ComponentDecodeRev rev)
 {
+    /* An empty file is data, not a component: a decode failure. */
+    if( data_size <= 0 )
+        return NULL;
     assert(data != NULL);
-    assert(data_size > 0);
 
     struct RSCache_Dat2Component* comp = RSCACHE_CALLOC(1, sizeof(struct RSCache_Dat2Component));
     assert(comp != NULL);
@@ -309,6 +311,14 @@ RSCache_Dat2ComponentNewDecode(
         RSCache_Dat2ComponentDecodeIf3(comp, &buf, rev);
     else
         RSCache_Dat2ComponentDecodeIf1(comp, &buf, rev);
+    /* A read that ran past the end (the record is truncated) or a record the
+     * decoder refused (C1's grid) is a failure, not a component of zeros. */
+    if( buf.short_read )
+    {
+        RSCache_Dat2ComponentFree(comp);
+        RSCACHE_FREE(comp);
+        return NULL;
+    }
     return comp;
 }
 
@@ -369,7 +379,12 @@ RSCache_Dat2ComponentPackNewFromFileList(
         }
         pack->components[i] = RSCache_Dat2ComponentNewDecode(
             (uint8_t*)filelist->files[i], filelist->file_sizes[i], packed_id, rev);
-        assert(pack->components[i] != NULL);
+        if( !pack->components[i] )
+        {
+            /* One component that will not decode fails the interface. */
+            RSCache_Dat2ComponentPackFree(pack);
+            return NULL;
+        }
     }
 
     return pack;
@@ -384,7 +399,12 @@ RSCache_Dat2ComponentPackNewFromArchive(
     assert(archive != NULL);
     struct RSCache_FileList* filelist =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
-    assert(filelist != NULL);
+    /* The archive is data: one that does not split is a decode failure. */
+    if( !filelist || filelist->file_count <= 0 )
+    {
+        RSCache_FileListFree(filelist);
+        return NULL;
+    }
 
     /* archive->file_ids comes from the table's reference entry, so it carries the
      * real (possibly sparse) file ids that the uid must be built from. */

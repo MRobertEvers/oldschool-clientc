@@ -128,6 +128,38 @@ component_read_triggers(
 }
 
 
+/*
+ * C1: the inventory grid of an IF1 type 2 / 7 component, baseWidth x
+ * baseHeight cells of object state. Both are u16s from the file, so the
+ * product can pass INT_MAX (undefined in the old int multiply) and ask for
+ * gigabytes. The cells are not in the file -- a real 9x24 grid is described
+ * by 54 bytes -- so the remaining input cannot bound them; the slot ids that
+ * address an inventory can: a grid past 65536 cells is not an inventory and
+ * the component is rejected (the read latched, so the decode fails). Real
+ * OldSchool grids are at most 216 cells.
+ */
+#define COMPONENT_IF1_GRID_MAX_CELLS 65536
+
+static bool
+component_if1_grid_alloc(
+    struct RSCache_Dat2Component* self,
+    struct RSCache_Buffer* buf)
+{
+    int64_t cells = (int64_t)self->baseWidth * (int64_t)self->baseHeight;
+    if( cells < 0 || cells > COMPONENT_IF1_GRID_MAX_CELLS )
+    {
+        buf->short_read = true;
+        return false;
+    }
+    if( cells == 0 )
+        return true;
+    self->objCounts = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
+    self->objTypes = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
+    assert(self->objCounts);
+    assert(self->objTypes);
+    return true;
+}
+
 /* IF1: `model_get` reads type 6's two model ids (the one width the forms
  * differ in). */
 static void
@@ -208,9 +240,8 @@ component_if1_get(
     {
         self->widthMode = 3;
         self->heightMode = 3;
-        int32_t cells = self->baseWidth * self->baseHeight;
-        self->objCounts = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
-        self->objTypes = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
+        if( !component_if1_grid_alloc(self, buf) )
+            return;
 
         int32_t local282 = g1(buf);
         int32_t local286 = g1(buf);
@@ -314,9 +345,8 @@ component_if1_get(
     {
         self->heightMode = 3;
         self->widthMode = 3;
-        int32_t cells = self->baseWidth * self->baseHeight;
-        self->objCounts = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
-        self->objTypes = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
+        if( !component_if1_grid_alloc(self, buf) )
+            return;
 
         self->textHorizontalAlignment = g1(buf);
         self->textFont = g2_12(buf);

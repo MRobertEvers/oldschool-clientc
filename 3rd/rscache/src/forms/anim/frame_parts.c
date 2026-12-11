@@ -13,7 +13,9 @@
  * memcpy read past a file whose flag count ran over its end, before rejecting
  * it anyway); a file that names another framemap, carries more flag bytes
  * than the framemap has transforms, or runs short anywhere is a decode
- * failure (NULL), not an assert or a record of zeros (F1, F4); and encode
+ * failure (NULL), not an assert or a record of zeros (F1, F4); bytes after
+ * the value stream are kept and written back, where the pre-forms decoder
+ * rejected the frame and the reference client ignores them (F5); and encode
  * refuses (0) a value its layout cannot carry instead of asserting in the
  * writer (F2).
  */
@@ -188,11 +190,12 @@ frame_decode(
             def->showing = true;
     }
 
-    /* The value stream must be read whole and end exactly at the file's end:
-     * a read that ran short (it latches without advancing, so later reads
-     * could still land on the end) or a flag stream cut short is a failure. */
+    /* The value stream must be read whole: a read that ran short (it latches
+     * without advancing, so later reads could still land on the end) or a
+     * flag stream cut short is a failure. Bytes after it are kept (F5): the
+     * reference client ignores them. */
     if( RSCache_BufferShortRead(buffer) || RSCache_BufferShortRead(&data) ||
-        data.position != data.size )
+        data.position > data.size )
     {
         RSCACHE_FREE(index_frame_ids);
         RSCACHE_FREE(scratch_translator_x);
@@ -202,6 +205,14 @@ frame_decode(
         RSCACHE_FREE(def->bone_flags);
         RSCACHE_FREE(def);
         return NULL;
+    }
+
+    if( data.position < data.size )
+    {
+        def->trailing_size = (int)(data.size - data.position);
+        def->trailing = RSCACHE_MALLOC((size_t)def->trailing_size);
+        assert(def->trailing);
+        memcpy(def->trailing, data.data + data.position, (size_t)def->trailing_size);
     }
 
     def->translator_count = index;
@@ -248,7 +259,8 @@ frame_encode_bound(
     /* Header, the flag stream, then up to three shortsmarts (2 bytes each) per
      * entry. */
     uint32_t header = 3u + (uint32_t)layout->lead_bytes;
-    return header + (uint32_t)def->flag_count + (uint32_t)def->translator_count * 6u + 16u;
+    return header + (uint32_t)def->flag_count + (uint32_t)def->translator_count * 6u + 16u +
+           (uint32_t)(def->trailing_size > 0 ? def->trailing_size : 0);
 }
 
 /* A component as the wire carries it: a signed 1-or-2-byte smart. */
@@ -276,6 +288,8 @@ frame_encode_fits(
     if( def->framemap_id < 0 || def->framemap_id > 0xffff )
         return false;
     if( def->flag_count < 0 || def->flag_count > 0xff )
+        return false;
+    if( def->trailing_size < 0 || (def->trailing_size > 0 && !def->trailing) )
         return false;
     for( int i = 0; i < def->translator_count; i++ )
     {
@@ -371,6 +385,9 @@ frame_encode(
         if( flags & 4 )
             psmart1or2s(&buffer, (int)((int64_t)def->translator_arg_z[i] * (1 << shift)));
     }
+
+    if( def->trailing_size > 0 )
+        pdata(&buffer, def->trailing, (uint32_t)def->trailing_size);
 
     return buffer.position;
 }

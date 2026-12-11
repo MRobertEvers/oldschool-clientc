@@ -798,8 +798,75 @@ frame_d3_refused(
     return lossy;
 }
 
+static int g_frame_f5 = 0;
+
+/*
+ * EXEMPTION (F5): bytes after the value stream. The old decoder rejected such
+ * a frame; the reference client ignores them, and the new decoder keeps them
+ * (`trailing`) and writes them back. The frame without them must be what the
+ * old decoder makes of the bytes without them, and encode as the old encoder
+ * does; with them the new encoder appends them verbatim.
+ */
+static struct RSCache_Dat2Frame*
+frame_f5_old(
+    const struct bytes* b,
+    int fi,
+    struct RSCache_Dat2Framemap* fm,
+    const struct RSCache_Dat2Frame* n)
+{
+    if( !n || n->trailing_size <= 0 || n->trailing_size > b->size )
+        return NULL;
+    RSCACHE_CHECK(memcmp(n->trailing, b->exact + b->size - n->trailing_size,
+                         (size_t)n->trailing_size) == 0);
+    g_frame_f5++;
+    struct bytes cut = bytes_make(b->exact, b->size - n->trailing_size);
+    struct RSCache_Dat2Frame* o =
+        Old_Dat2FrameNewDecodeCodec(n->_id, fm, (char*)cut.slack, cut.size, FRAME_CODECS[fi]);
+    bytes_free(&cut);
+    return o;
+}
+
+static void frame_compare_encodes_body(
+    const struct RSCache_Dat2Frame* def, const struct RSCache_Dat2Framemap* fm);
+
 static void
 frame_compare_encodes(const struct RSCache_Dat2Frame* def, const struct RSCache_Dat2Framemap* fm)
+{
+    if( def->trailing_size <= 0 )
+    {
+        frame_compare_encodes_body(def, fm);
+        return;
+    }
+    /* EXEMPTION (F5), as above. */
+    struct RSCache_Dat2Frame stripped = *def;
+    stripped.trailing = NULL;
+    stripped.trailing_size = 0;
+    frame_compare_encodes_body(&stripped, fm);
+    uint8_t a[8192];
+    uint8_t c[8192];
+    for( int fi = 0; fi < FRAME_FORM_COUNT; fi++ )
+    {
+        uint32_t sb = RSCache_Dat2FrameEncodeBoundForm(FRAME_FORMS[fi], &stripped);
+        uint32_t nb = RSCache_Dat2FrameEncodeBoundForm(FRAME_FORMS[fi], def);
+        RSCACHE_CHECK_EQ(nb, sb + (uint32_t)def->trailing_size);
+        if( nb > sizeof(c) )
+            continue;
+        uint32_t sn = RSCache_Dat2FrameEncodeForm(FRAME_FORMS[fi], &stripped, fm, a, sb);
+        uint32_t nn = RSCache_Dat2FrameEncodeForm(FRAME_FORMS[fi], def, fm, c, nb);
+        if( sn == 0 )
+        {
+            RSCACHE_CHECK_EQ(nn, 0u);
+            continue;
+        }
+        RSCACHE_CHECK_EQ(nn, sn + (uint32_t)def->trailing_size);
+        RSCACHE_CHECK(memcmp(a, c, sn) == 0);
+        RSCACHE_CHECK(memcmp(c + sn, def->trailing, (size_t)def->trailing_size) == 0);
+    }
+}
+
+static void
+frame_compare_encodes_body(
+    const struct RSCache_Dat2Frame* def, const struct RSCache_Dat2Framemap* fm)
 {
     uint8_t a[4096];
     uint8_t c[4096];
@@ -916,6 +983,8 @@ frame_compare_bytes(
         Old_Dat2FrameFree(o);
         o = NULL;
     }
+    if( !o && n && n->trailing_size > 0 )
+        o = frame_f5_old(b, fi, fm, n);
     RSCACHE_CHECK(frame_eq(o, n));
     if( n )
     {
@@ -936,6 +1005,8 @@ frame_compare_bytes(
             Old_Dat2FrameFree(o);
             o = NULL;
         }
+        if( !o && n && n->trailing_size > 0 ) /* EXEMPTION (F5), as above */
+            o = frame_f5_old(b, 0, fm, n);
         RSCACHE_CHECK(frame_eq(o, n));
         Old_Dat2FrameFree(o);
         RSCache_Dat2FrameFree(n);
@@ -1050,9 +1121,10 @@ test_frames(void)
 
     printf("  frames: %d decoded, %d rejected, %d aborted (old; refused by the new: F1, %d "
            "in all); %d encodes aborted (old; refused by the new: F2); %d short files the old "
-           "read as zeros (F4), %d encodes refused where the old bytes were lossy (D3); %d forks\n",
+           "read as zeros (F4), %d encodes refused where the old bytes were lossy (D3); %d with "
+           "trailing bytes kept (F5); %d forks\n",
            g_frame_decodes, g_frame_rejects, g_frame_aborts, g_frame_f1, g_encode_aborts,
-           g_frame_f4, g_d3_refused, g_forks);
+           g_frame_f4, g_d3_refused, g_frame_f5, g_forks);
     RSCACHE_CHECK(g_frame_decodes > 1000);
     RSCACHE_CHECK(g_frame_rejects > 100);
     RSCACHE_CHECK(g_frame_aborts > 50);
@@ -1171,7 +1243,7 @@ test_profiles(void)
 struct corpus_counts
 {
     int framemaps, framemaps_eq, framemaps_exact;
-    int frames, frames_eq, frames_exact, frames_null, frames_no_map;
+    int frames, frames_eq, frames_exact, frames_null, frames_no_map, frames_f1, frames_f5;
     int animayas, animayas_ok;
     int skeletal, skeletal_ok;
 };
@@ -1300,7 +1372,15 @@ corpus_one(const char* dir, const char* profile_name)
             int fi = RSCache_ProfileRev(&p)->anim.frame == &RSCACHE_FRAME_V2;
             if( frame_header_aborts(&bb, fi, fm) )
             {
-                /* Not reachable with the id read from this file. */
+                /* EXEMPTION (F1): the old decoder asserts on this header (a
+                 * flag count past the framemap's transforms: osrs236/237
+                 * archives 7324-7330 and 14225-14227 against framemap 577);
+                 * the new one rejects the frame. */
+                struct RSCache_Dat2Frame* n =
+                    RSCache_Dat2FrameNewDecodeProfile(&p, f, fm, (char*)bb.exact, size);
+                RSCACHE_CHECK(n == NULL);
+                RSCache_Dat2FrameFree(n);
+                c.frames_f1++;
                 bytes_free(&bb);
                 continue;
             }
@@ -1308,8 +1388,21 @@ corpus_one(const char* dir, const char* profile_name)
                 Old_Dat2FrameNewDecodeProfile(&po, f, fm, (char*)bb.slack, size);
             struct RSCache_Dat2Frame* n =
                 RSCache_Dat2FrameNewDecodeProfile(&p, f, fm, (char*)bb.exact, size);
+            if( !o && n && n->trailing_size > 0 )
+            {
+                /* EXEMPTION (F5): see frame_f5_old. */
+                o = frame_f5_old(&bb, fi, fm, n);
+                c.frames_f5++;
+            }
             bool eq = frame_eq(o, n);
-            if( n )
+            if( n && n->trailing_size > 0 )
+            {
+                uint32_t nb = RSCache_Dat2FrameEncodeBoundProfile(&p, n);
+                uint32_t nn = nb <= sizeof(b) ? RSCache_Dat2FrameEncodeProfile(&p, n, fm, b, nb) : 0;
+                if( nn == (uint32_t)size && memcmp(b, data, nn) == 0 )
+                    c.frames_exact++;
+            }
+            else if( n )
             {
                 uint32_t nb = RSCache_Dat2FrameEncodeBoundProfile(&p, n);
                 if( nb <= sizeof(a) && !frame_encode_aborts(n, fi, fm) )
@@ -1368,12 +1461,13 @@ corpus_one(const char* dir, const char* profile_name)
     printf("  %s: framemaps %d (old==new %d, re-encode exact %d); skeletal tails %d (decoded "
            "%d)\n",
            profile_name, c.framemaps, c.framemaps_eq, c.framemaps_exact, c.skeletal, c.skeletal_ok);
-    printf("  %s: frames %d (old==new %d, decoded %d, re-encode exact %d, no framemap %d); "
-           "animaya %d (decoded %d)\n",
-           profile_name, c.frames, c.frames_eq, c.frames - c.frames_null - c.frames_no_map,
-           c.frames_exact, c.frames_no_map, c.animayas, c.animayas_ok);
+    printf("  %s: frames %d (old==new %d, decoded %d, re-encode exact %d, no framemap %d, "
+           "F1 header rejected %d, F5 trailing kept %d); animaya %d (decoded %d)\n",
+           profile_name, c.frames, c.frames_eq,
+           c.frames - c.frames_null - c.frames_no_map - c.frames_f1, c.frames_exact,
+           c.frames_no_map, c.frames_f1, c.frames_f5, c.animayas, c.animayas_ok);
     RSCACHE_CHECK_EQ(c.framemaps_eq, c.framemaps);
-    RSCACHE_CHECK_EQ(c.frames_eq, c.frames - c.frames_no_map);
+    RSCACHE_CHECK_EQ(c.frames_eq, c.frames - c.frames_no_map - c.frames_f1);
 
     for( int i = 0; i < FM_CACHE; i++ )
         RSCache_Dat2FramemapFree(fms[i]);
@@ -1385,8 +1479,9 @@ static void
 test_corpus(const char* root)
 {
     RSCACHE_TEST_GROUP("(e) every frame / framemap / animaya / skeletal base of real caches");
-    static const char* const names[] = { "osrs230", "osrs239", "osrs243" };
-    for( int i = 0; i < 3; i++ )
+    /* osrs236/237: the frames whose headers the old decoder asserted on (F1). */
+    static const char* const names[] = { "osrs230", "osrs236", "osrs237", "osrs239", "osrs243" };
+    for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {
         char dir[1024];
         snprintf(dir, sizeof(dir), "%s/cache.%s", root, names[i]);

@@ -55,6 +55,12 @@ struct RSCache_Dat2Frame
     uint8_t* bone_flags;
     /** Per output entry: was it inserted by the decoder rather than read? */
     bool* synthesized;
+    /** Bytes after the value stream, verbatim (F5). The reference client
+     *  stops reading at the end of the value stream and ignores the rest; the
+     *  64 frames of OldSchool archive 12286 (framemap 1941, no transforms,
+     *  named by seq 8850) carry 600-750 such bytes. Kept so they re-encode. */
+    uint8_t* trailing;
+    int trailing_size;
 };
 
 /*

@@ -149,6 +149,7 @@ RSCache_Dat2FrameFree(struct RSCache_Dat2Frame* def)
     RSCACHE_FREE(def->translator_arg_z);
     RSCACHE_FREE(def->bone_flags);
     RSCACHE_FREE(def->synthesized);
+    RSCACHE_FREE(def->trailing);
 
     RSCACHE_FREE(def);
 }
