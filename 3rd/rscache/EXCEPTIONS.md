@@ -1434,17 +1434,29 @@ task keeps an owned byte copy and cursor per `(group, file)` so sibling
 records advance one stream. Exact leftover-byte check under
 `TORIRS_WORLDMAP_DEBUG`.
 
-### B23. Rev 727 is decode-only, and 29 npc records stay short *(Gap)*
+### B23. Rev 727's encoders are proven by round trip only, and 29 npc records stay short *(Gap)*
 
 `cache.rs727_preeoc` decodes through a new profile (`rev_dat2_rs727.c`) that pins its
 own npc and obj codecs — `RSCACHE_CODEC_NPC_RS2_BUILD669` and
 `RSCACHE_CODEC_OBJ_RS2_BUILD670`. Two shortfalls, both deliberate.
 
-**No encoder.** Only the decode side exists, so this profile must not be used to write
-a cache. The usual validation here is a byte-exact round trip (B2, B3); the check used
-instead is exact consumption, which is what a decode-only path can be held to: a config
-record ends with opcode 0 at exactly its file length, so a wrong payload width anywhere
-makes a record miss its terminator.
+**Encoders without a cache to prove them on.** This profile, and the 530 and 634 ones,
+used to be decode-only: their revisions' encode slot named the OldSchool layout
+(`obj_osrs_v1`; npc wrote the pre-210 OldSchool stream for build 669), so an RS2 record
+written back came out in a layout its own decoder misreads. Each RS2 form now has its
+own puts (`obj_rs2_v1`..`v3`, `npc_rs2_v1`, `npc_rs2_v2`): every opcode decode reads is
+kept -- in a typed field, or, where the struct has none, as its payload bytes
+(`raw_ops`; build 669's morph words in `morph_b669_*`) -- and written back, and a value
+the layout cannot carry makes the encode return 0. The obj revisions' separate
+`obj_encode` slot is gone: a revision encodes with the form it decodes with.
+
+No RS2 cache is available here, so these encoders are proven only by round trip:
+`test_obj_fixes` and `test_npc_fixes` hold decode -> encode -> decode lossless for every
+form over fixed-seed records that use every opcode, and the rs727 profile re-encodes a
+hand-built build-669 record byte for byte. The real-cache check is still exact
+consumption, below: a config record ends with opcode 0 at exactly its file length, so
+a wrong payload width anywhere makes a record miss its terminator. Until an RS2 cache
+has been round-tripped, treat writing one with these profiles as unverified.
 
 | Type | Records | Consume exactly |
 |---|---|---|
