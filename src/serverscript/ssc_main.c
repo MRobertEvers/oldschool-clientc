@@ -55,11 +55,18 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
+
+static void
+collect_constants(
+    const char* dir,
+    char*** files,
+    int* count);
 
 enum
 {
@@ -322,6 +329,9 @@ ssc_main_body(int argc, char** argv)
     /* `--sources <file>`: the scripts to compile, one path per line relative
      * to the content root; nothing else is compiled. */
     const char* sources_list = NULL;
+    static char sources_src[1200];
+    static char sources_roots[SSC_MAIN_MAX_SOURCE_ROOTS][1200];
+    int sources_root_count = 0;
     char** source_files = NULL;
     int source_file_count = 0;
     char** constant_files = NULL;
@@ -416,10 +426,63 @@ ssc_main_body(int argc, char** argv)
         usage();
         return 2;
     }
+    /*
+     * A directory line in `--sources` (`server/scripts/`, ending in `/`): every
+     * script under it, as `--src` walks it (a `.revision` folder below is never
+     * entered). The first one IS the `--src` root, with its lanes, seams and
+     * constants, so a list of just `server/scripts/` compiles exactly what
+     * `--src server/scripts` does; a later one (`server/scripts/torirs/`, a
+     * world's own folder) is one more source root, entered although marked,
+     * because the list names it.
+     */
+    if( sources_list && content_root && !src )
+    {
+        FILE* f = fopen(sources_list, "r");
+        char line[1024];
+
+        if( f )
+        {
+            while( fgets(line, sizeof(line), f) )
+            {
+                char* p = line;
+                size_t n;
+
+                while( *p == ' ' || *p == '\t' )
+                    p++;
+                n = strlen(p);
+                while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
+                    p[--n] = '\0';
+                if( n < 2 || p[n - 1] != '/' )
+                    continue;
+                p[n - 1] = '\0';
+                if( !src )
+                {
+                    snprintf(sources_src, sizeof(sources_src), "%s/%s", content_root, p);
+                    src = sources_src;
+                }
+                else
+                {
+                    if( sources_root_count == SSC_MAIN_MAX_SOURCE_ROOTS )
+                    {
+                        fprintf(stderr, "sscompile: --sources %s: too many directory lines\n",
+                                sources_list);
+                        fclose(f);
+                        return 2;
+                    }
+                    snprintf(sources_roots[sources_root_count], sizeof(sources_roots[0]), "%s/%s",
+                             content_root, p);
+                    collect_constants(sources_roots[sources_root_count], &constant_files,
+                                      &constant_file_count);
+                    sources_root_count++;
+                }
+            }
+            fclose(f);
+        }
+    }
     /* `--sources` compiles exactly the listed set: no tree walk, no lanes, no
      * seams (docs/PACK_REVCONFIG.md, "Nothing inherits"). It needs the content
      * root the list is relative to. */
-    if( sources_list && (src || !content_root) )
+    if( sources_list && (!content_root || (src && src != sources_src)) )
     {
         fprintf(stderr, "sscompile: --sources takes --content-root and no --src\n");
         return 2;
@@ -439,7 +502,7 @@ ssc_main_body(int argc, char** argv)
      */
     /* `--sources` discovers no lanes: the set stays empty. */
     memset(&lane_set, 0, sizeof(lane_set));
-    if( !sources_list && SSC_LanesDiscover(&lane_set, content_root) < 0 )
+    if( (!sources_list || src) && SSC_LanesDiscover(&lane_set, content_root) < 0 )
         return 2;
     for( i = 0; i < lane_set.count; i++ )
         lane_set.lanes[i].enabled = lane_set.lanes[i].enabled_by_default;
@@ -591,6 +654,8 @@ ssc_main_body(int argc, char** argv)
                 p[--n] = '\0';
             if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
                 continue;
+            if( p[n - 1] == '/' )
+                continue; /* a directory line: read above */
             snprintf(path, sizeof(path), "%s/%s", content_root, p);
             if( n > 4 && strcmp(p + n - 4, ".rs2") == 0 )
             {
@@ -619,7 +684,7 @@ ssc_main_body(int argc, char** argv)
             }
         }
         fclose(f);
-        if( source_file_count == 0 )
+        if( source_file_count == 0 && !src )
         {
             fprintf(stderr, "sscompile: --sources %s lists no script\n", sources_list);
             return 2;
@@ -640,6 +705,17 @@ ssc_main_body(int argc, char** argv)
     if( src )
     {
         source_roots[source_root_count].dir = src;
+        source_roots[source_root_count].weak = 0;
+        source_root_count++;
+    }
+    for( i = 0; i < sources_root_count; i++ )
+    {
+        if( source_root_count == SSC_MAIN_MAX_SOURCE_ROOTS )
+        {
+            fprintf(stderr, "sscompile: too many source roots\n");
+            return 1;
+        }
+        source_roots[source_root_count].dir = sources_roots[i];
         source_roots[source_root_count].weak = 0;
         source_root_count++;
     }
@@ -843,6 +919,50 @@ ssc_main_body(int argc, char** argv)
 /* The compiler's memory is the COMPILER group's: ToriMem_Shutdown's exit walk
  * proves a build freed everything it allocated (TORIRS_MEM_STRICT=1 makes a
  * leak fatal). */
+/* Every `.constant` under `dir` (a world folder a `--sources` directory line
+ * names), into `files`; a `.revision` folder below it is not entered. */
+static void
+collect_constants(
+    const char* dir,
+    char*** files,
+    int* count)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char path[1400];
+        char marker[1450];
+        struct stat st;
+        size_t n = strlen(entry->d_name);
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( stat(path, &st) != 0 )
+            continue;
+        if( S_ISDIR(st.st_mode) )
+        {
+            snprintf(marker, sizeof(marker), "%s/.revision", path);
+            if( stat(marker, &st) != 0 )
+                collect_constants(path, files, count);
+            continue;
+        }
+        if( n > 9 && strcmp(entry->d_name + n - 9, ".constant") == 0 )
+        {
+            *files = (char**)realloc(*files, (size_t)(*count + 1) * sizeof(**files));
+            assert(*files);
+            (*files)[*count] = strdup(path);
+            assert((*files)[*count]);
+            (*count)++;
+        }
+    }
+    closedir(handle);
+}
+
 int
 main(int argc, char** argv)
 {

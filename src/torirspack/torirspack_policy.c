@@ -473,10 +473,10 @@ read_sources(
         {
             spawns = value;
             if( !value->value[0] || strlen(value->value) >= sizeof(out->spawns) ||
-                strchr(value->value, ' ') || strchr(value->value, '\t') )
+                strchr(value->value, '\t') )
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] spawns: one directory under the content "
-                                         "root");
+                                         "[sources] spawns: directories under the content "
+                                         "root, by spaces (the tree's, then a world's own)");
             else
                 snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
         }

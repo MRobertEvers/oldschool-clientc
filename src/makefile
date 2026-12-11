@@ -10911,9 +10911,24 @@ torirsserver-servcache:
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
 
+# The live world's scripts: pack/torirs/scripts.sources (the tree's
+# server/scripts/, then the world's own server/scripts/torirs/), compiled
+# against the tree's names and the world's (configs/torirs/*.names).
+.PHONY: torirsserver-scripts-torirs
+torirsserver-scripts-torirs: sscompile
+	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
+	$(abspath $(SSC_BIN)) \
+		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_WORLD_NAME)/scripts.sources \
+		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_WORLD_NAME) \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
+		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+
 torirsserver-servcache-torirs:
 	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire): cache.$(OSRS_REV) with the world's own records and files over it"
 	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(SERVCACHE_WORLD_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
@@ -10928,12 +10943,11 @@ torirsserver-servcache-torirs:
 # generator with every argument that reproduces the committed files byte for
 # byte; the check runs the same with --check and writes nothing.
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
-	--server-configs configs/torirs
+	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 PACK_REVCONFIG_TORIRS_ARGS = --name $(SERVCACHE_WORLD_NAME) --pure --wire $(OSRS_REV) \
 	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_WORLD_NAME)/client_revconfig_$(SERVCACHE_WORLD_NAME).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
 PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
 .PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
 	pack-revconfig-osrs1 check-pack-revconfigs
