@@ -38,6 +38,7 @@
 #include "net/rev/pktnames.h"
 #include "packets/if_buttond.h"
 #include "packets/if_setanim.h"
+#include "packets/obj_customise.h"
 #include "packets/loc_anim.h"
 #include "packets/if_buttonx.h"
 #include "packets/if_setnpchead.h"
@@ -865,6 +866,26 @@ main(void)
             check(w_if_buttonx(mask, 65535, &b) && r_if_buttonx(mask, &b, &got) && got == 65535,
                   what);
         }
+    }
+
+    /* OBJ_CUSTOMISE (not sent by this server; the client's codec both ways):
+     * the set's obj id is four bytes, osrs243's refuses one past 65,535, and
+     * the model stays two bytes in both (model ids past 65,535 have no layout
+     * here, docs/PACK_REVCONFIG.md). */
+    {
+        MsgObjCustomise m;
+        struct Bytes b;
+        int ok;
+
+        memset(&m, 0, sizeof(m));
+        m.id = 70001;
+        m.model = 1234;
+        m.quantity = 5;
+        WRITE_WITH(packet_obj_customise_osrs243_loc_npc_obj_seq_out, m, &b);
+        memset(&m, 0, sizeof(m));
+        READ_BACK(packet_obj_customise_osrs243_loc_npc_obj_seq_out, &b, m, ok);
+        check(ok && m.id == 70001 && m.model == 1234,
+              "osrs243_loc_npc_obj_seq: OBJ_CUSTOMISE carries obj 70001");
     }
 
     /* Only the sets a table file names have a wire: the partial ones are gone,

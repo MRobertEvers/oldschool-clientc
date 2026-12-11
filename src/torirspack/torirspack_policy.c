@@ -480,6 +480,9 @@ read_sources(
             else
                 snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
         }
+        else if( strcmp(value->key, "client_keys") == 0 )
+            ; /* cachepack's (cp_rev_open): the client keys server sections still
+               * state, the list the build holds them to */
         else if( strcmp(value->key, "statements") == 0 )
         {
             /* cachepack's (cp_rev_open): the revision folder whose statements
@@ -549,7 +552,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "lanes, scripts, spawns, registers, server_keys, keys, ids, "
-                                     "names, statements",
+                                     "names, statements, client_keys",
                                      value->key);
     }
     if( !configs )
