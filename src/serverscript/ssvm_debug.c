@@ -303,6 +303,8 @@ SSVM_DebugCheck(
 
     if( debug->breakpoints.armed_pcs == 0 && debug->steppers == 0 && !debug->host_armed )
         return 0;
+    if( state->dbg.run_only )
+        return 0;
     script = state->script;
     if( !script || next_pc < 0 || next_pc >= script->op_count )
         return 0;
@@ -371,6 +373,8 @@ SSVM_DebugOnError(struct SSVM_State* state)
     debug = state->env->debug;
     assert(debug);
     if( !debug->break_on_error )
+        return 0;
+    if( state->dbg.run_only )
         return 0;
     if( state->dbg.unhaltable )
     {
