@@ -266,6 +266,9 @@ enum SaveKeptWhy
     SAVE_KEPT_HOUSE_INVALID,
     /** A `[kept.<section>]` this server does not read. */
     SAVE_KEPT_SECTION,
+    /** A varp this content does not save (no `scope=perm`), in a save that
+     *  is not a checkpoint: an older writer or older content kept it. */
+    SAVE_KEPT_NOT_PERM,
     SAVE_KEPT_WHY_COUNT
 };
 
@@ -463,7 +466,45 @@ struct SaveLoad
     /* The varps a regular [varps] line set: a held line for one of them is
      * older than the value the save states, and is let go. */
     uint8_t varp_loaded[(TORIRSSERVER_VARP_SLOTS + 7) / 8]; /* by varp slot */
+    /* The file is a checkpoint (it carries [clock]): every varp is its. */
+    int checkpoint;
 };
+
+/*
+ * Whether a save keeps varp `varp`: the content's `scope=perm`, or every
+ * varp in a checkpoint. The writer writes exactly these and the loader sets
+ * exactly these, so a save loads as the player it was written from. Until
+ * 2026-12-11 the loader set any varp a line named, and a save from an older
+ * writer (or older content) that held a temp varp loaded it once and lost
+ * it at the next logout: --migrate-saves saw testc.ini load 6 Jagex varps
+ * (varp_5825 = 5370 ...) and its rewrite load them as 0.
+ */
+static int
+save_varp_kept(
+    int varp,
+    int checkpoint)
+{
+    const struct ToriRSServerVarpDef* def = ToriRSServer_ContentVarp(varp);
+
+    return checkpoint || (def && def->scope_perm);
+}
+
+/* Whether the file carries a `[clock]` section: a checkpoint's. */
+static int
+save_text_is_checkpoint(
+    const uint8_t* data,
+    long size)
+{
+    static const char k_clock[] = "[clock]";
+    long const n = (long)sizeof(k_clock) - 1;
+
+    for( long at = 0; at + n <= size; at++ )
+    {
+        if( (at == 0 || data[at - 1] == '\n') && memcmp(data + at, k_clock, (size_t)n) == 0 )
+            return 1;
+    }
+    return 0;
+}
 
 static void
 save_load_keep(
@@ -1087,7 +1128,6 @@ save_player_write(
     for( int slot = 0; slot < TORIRSSERVER_VARP_SLOTS; slot++ )
     {
         int const varp = ToriRSServer_VarpAtSlot(slot);
-        const struct ToriRSServerVarpDef* def;
         char name[32];
 
         if( varp < 0 )
@@ -1097,8 +1137,7 @@ save_player_write(
          * value, and is written. */
         if( ToriRSServer_Varp(player, varp) == ToriRSServer_WorldVarpDefault(varp) )
             continue;
-        def = ToriRSServer_ContentVarp(varp);
-        if( !checkpoint && (!def || !def->scope_perm) )
+        if( !save_varp_kept(varp, checkpoint) )
             continue;
         {
             const char* varp_name =
@@ -1876,6 +1915,14 @@ save_load_held(struct SaveLoad* load)
                 if( varp == TORIRSSERVER_SAVE_ID_UNKNOWN )
                     save_load_keep(load, line->key, line->value, SAVE_KEPT_UNKNOWN, "varp",
                                    line->key);
+                else if( ToriRSServer_VarpSlot(varp) >= 0 && !save_varp_kept(varp, load->checkpoint) )
+                {
+                    char held_name[32];
+                    const char* spelled =
+                        ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, held_name, sizeof(held_name));
+
+                    save_load_keep(load, spelled, line->value, SAVE_KEPT_NOT_PERM, "varp", spelled);
+                }
                 else if( ToriRSServer_VarpSlot(varp) >= 0 )
                 {
                     int const slot = ToriRSServer_VarpSlot(varp);
@@ -1979,6 +2026,7 @@ save_report_print(
         [SAVE_KEPT_HOUSE_QUEUED] = "they are a held house, and an earlier held one came back",
         [SAVE_KEPT_HOUSE_INVALID] = "they are a held house that is not a valid house",
         [SAVE_KEPT_SECTION] = "they are in a held section this server does not read",
+        [SAVE_KEPT_NOT_PERM] = "this content does not save those varps (no scope=perm), so a login does not set them",
     };
     static const char* const k_drop[SAVE_DROP_WHY_COUNT] = {
         [SAVE_DROP_NEWER] = "the save states a newer value for the same record",
@@ -2071,6 +2119,7 @@ ToriRSServer_LoadPlayerFrom(
     assert(path);
     if( size <= 0 )
         return 0;
+    load.checkpoint = save_text_is_checkpoint(data, size);
 
     /* Loading overlays a live player in selftests as well as a fresh login.
      * Clear the old house first so absent rows cannot survive from the previous
@@ -2469,6 +2518,18 @@ ToriRSServer_LoadPlayerFrom(
                 save_load_keep(&load, key, value, SAVE_KEPT_UNKNOWN, "varp", key);
             else if( varp >= 0 && ToriRSServer_VarpSlot(varp) < 0 )
                 g_load_stats.dropped++;
+            else if( varp >= 0 && !save_varp_kept(varp, load.checkpoint) )
+            {
+                /* Held, not set: the writer would not keep it, so setting it
+                 * made this load a player its own next save is not. Held by
+                 * its name, as every key of a save is spelled. */
+                char held_name[32];
+                const char* spelled =
+                    ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, held_name, sizeof(held_name));
+
+                save_load_keep(&load, spelled, value, SAVE_KEPT_NOT_PERM, "varp", spelled);
+                break;
+            }
             if( ToriRSServer_VarpSlot(varp) >= 0 )
             {
                 int const slot = ToriRSServer_VarpSlot(varp);

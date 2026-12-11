@@ -3324,6 +3324,92 @@ selftest_save_old_ids(
     ToriRSServer_SaveKeptFree(&player->save_kept);
 }
 
+/*
+ * A save sets exactly the varps its writer keeps (save_varp_kept): a line for
+ * a varp the content does not save (no scope=perm) is held under its name,
+ * not set, whether it names the varp by its number or its name; a
+ * checkpoint, which carries every varp, still sets it. Until 2026-12-11 the
+ * loader set it, and the next logout lost it: testc.ini (from d22f7c6e2)
+ * loaded varp_5825 = 5370 and its migrated save loaded 0.
+ */
+static void
+selftest_save_temp_varps(
+    struct ToriRSServerPlayer* player,
+    const char* path)
+{
+    char text[512];
+    char needle[160];
+    const char* temp_name = NULL;
+    int temp = -1;
+    int perm = -1;
+    const char* perm_name = NULL;
+
+    for( int i = 0, count = 1; i < count; i++ )
+    {
+        int id;
+        const char* name;
+        const struct ToriRSServerVarpDef* def;
+
+        count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, &name);
+        if( i >= count )
+            break;
+        if( ToriRSServer_VarpSlot(id) < 0 || strlen(name) >= 60 || ToriRSServer_WorldVarpDefault(id) != 0 )
+            continue;
+        def = ToriRSServer_ContentVarp(id);
+        if( def && def->scope_perm && perm < 0 )
+        {
+            perm = id;
+            perm_name = name;
+        }
+        if( (!def || !def->scope_perm) && (temp < 0 || strcmp(name, "varp_5825") == 0) )
+        {
+            temp = id;
+            temp_name = name;
+        }
+    }
+    SELFTEST_CHECK(temp >= 0 && perm >= 0, "a temp and a perm varp for the save's varp rule");
+    if( temp < 0 || perm < 0 )
+        return;
+
+    /* By number, as a save from before names has it. */
+    ToriRSServer_VarpPut(player, temp, 0);
+    ToriRSServer_VarpPut(player, perm, 0);
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\n%d = 5370\n%s = 7\n", temp, perm_name);
+    SELFTEST_CHECK(selftest_write_save(path, text), "the temp-varp save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, temp) == 0, "%s (not scope=perm) by its number is not set (%d)", temp_name,
+                   (int)ToriRSServer_Varp(player, temp));
+    SELFTEST_CHECK(ToriRSServer_Varp(player, perm) == 7, "%s (scope=perm) is", perm_name);
+    SELFTEST_CHECK(player->save_kept.count == 1 && strcmp(player->save_kept.lines[0].key, temp_name) == 0
+                       && strcmp(player->save_kept.lines[0].section, "varps") == 0,
+                   "the temp line is held, under its name (%d held)", player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 5370\n", temp_name);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) && selftest_save_has(path, "[kept.varps]")
+                       && selftest_save_has(path, needle),
+                   "the next save keeps it, held and named");
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path) && ToriRSServer_Varp(player, temp) == 0
+                       && ToriRSServer_Varp(player, perm) == 7 && player->save_kept.count == 1,
+                   "and that save loads as the same player");
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+
+    /* By name: the same. */
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\n%s = 5370\n", temp_name);
+    SELFTEST_CHECK(selftest_write_save(path, text) && ToriRSServer_LoadPlayer(player, path)
+                       && ToriRSServer_Varp(player, temp) == 0 && player->save_kept.count == 1,
+                   "%s by its name is held the same way", temp_name);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+
+    /* A checkpoint carries every varp, and sets it. */
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\n%s = 5370\n[clock]\nmap_clock = 0\n", temp_name);
+    SELFTEST_CHECK(selftest_write_save(path, text) && ToriRSServer_LoadPlayer(player, path)
+                       && ToriRSServer_Varp(player, temp) == 5370 && player->save_kept.count == 0,
+                   "a checkpoint sets %s (%d)", temp_name, (int)ToriRSServer_Varp(player, temp));
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    ToriRSServer_VarpPut(player, temp, 0);
+    ToriRSServer_VarpPut(player, perm, 0);
+}
+
 static void
 selftest_save_var_spelling(
     struct ToriRSServerPlayer* player,
@@ -3650,6 +3736,7 @@ selftest_save_kept(struct ToriRSServerPlayer* player)
                    "and its next save names it as the content does now");
     selftest_save_var_spelling(player, path, renames_path);
     selftest_save_old_ids(player, path);
+    selftest_save_temp_varps(player, path);
     ToriRSServer_ContentLoadRenames(renames_before);
     remove(renames_path);
     remove(path);
