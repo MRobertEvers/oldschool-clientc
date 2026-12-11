@@ -18767,8 +18767,15 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * runs `inv_transmit` for the sidebar's own panels — and the ids are still
      * content's, resolved names rather than literals.
      */
-    ToriRSServer_ContainerBind(srv, player, ids->inv_backpack, ids->com_inventory_items);
-    ToriRSServer_ContainerBind(srv, player, ids->inv_worn, TORIRSSERVER_COM(ids->iface_wornitems, 0));
+    /* "Does this world have a backpack?" is answered here, once: a world whose
+     * register names no `inv` (or no `worn`) -- a revision the engine's id
+     * register was not written against, before its lane says which inv it
+     * means -- mounts no panel for it rather than binding inv -1. */
+    if( ids->inv_backpack >= 0 && ids->com_inventory_items >= 0 )
+        ToriRSServer_ContainerBind(srv, player, ids->inv_backpack, ids->com_inventory_items);
+    if( ids->inv_worn >= 0 && ids->iface_wornitems >= 0 )
+        ToriRSServer_ContainerBind(srv, player, ids->inv_worn,
+                                   TORIRSSERVER_COM(ids->iface_wornitems, 0));
 
     /* The combat tab builds itself from these; nothing else sends them. */
     ToriRSServer_WorldSyncCombatVarbits(srv);

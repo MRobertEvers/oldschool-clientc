@@ -688,7 +688,7 @@ test_memory_source(const struct RSCache_PackRevConfig* config)
     {
         static const struct formats groups6 = { 7, 6 };
         static const struct formats files6 = { 2, 6 };
-        static const struct formats bad = { 2, 5 };
+        static const struct formats bad = { 2, 4 };
 
         ok = build(config, "server", &source, "out/p6g", &groups6, 0, &crc, &err);
         RSCACHE_CHECK(!ok);
@@ -697,9 +697,9 @@ test_memory_source(const struct RSCache_PackRevConfig* config)
         ok = build(config, "server", &source, "out/p6f", &files6, 0, &crc, &err);
         RSCACHE_CHECK(!ok);
         RSCACHE_CHECK(strstr(err.message, "file id 70000 needs reference-table protocol 7") != NULL);
-        ok = build(config, "server", &source, "out/p5", &bad, 0, &crc, &err);
+        ok = build(config, "server", &source, "out/p4", &bad, 0, &crc, &err);
         RSCACHE_CHECK(!ok);
-        RSCACHE_CHECK(strstr(err.message, "protocol 5 (want 6 or 7)") != NULL);
+        RSCACHE_CHECK(strstr(err.message, "protocol 4 (want 5, 6 or 7)") != NULL);
     }
 }
 

@@ -1053,6 +1053,50 @@ pack_kind_is_config(enum ToriRSServerPackKind kind)
     }
 }
 
+/*
+ * The world's answers to the engine's built-in id register (the server cache's
+ * `engine_ids` group): OS1 names its backpack `inv_93`, the engine asks for
+ * `inv`. Consulted by ToriRSServer_ContentResolve only -- a script's own names
+ * are the world's already, and the symbol tables stay exactly what the cache
+ * says.
+ */
+struct EngineAlias
+{
+    char engine[128];
+    char world[128];
+};
+static struct EngineAlias* g_engine_aliases;
+static int g_engine_alias_count;
+
+static void
+content_engine_alias(
+    void* context,
+    const char* engine_name,
+    const char* world_name)
+{
+    struct EngineAlias* row;
+
+    (void)context;
+    g_engine_aliases = realloc(g_engine_aliases,
+                               (size_t)(g_engine_alias_count + 1) * sizeof(*g_engine_aliases));
+    assert(g_engine_aliases);
+    row = &g_engine_aliases[g_engine_alias_count++];
+    snprintf(row->engine, sizeof(row->engine), "%s", engine_name);
+    snprintf(row->world, sizeof(row->world), "%s", world_name);
+}
+
+/* The world's name for the engine's `name`: its alias, else `name`. */
+static const char*
+engine_alias(const char* name)
+{
+    for( int i = 0; i < g_engine_alias_count; i++ )
+    {
+        if( strcmp(g_engine_aliases[i].engine, name) == 0 )
+            return g_engine_aliases[i].world;
+    }
+    return name;
+}
+
 int
 ToriRSServer_ContentResolve(
     const char* what,
@@ -1063,11 +1107,17 @@ ToriRSServer_ContentResolve(
 
     for( int i = 0; i < count; i++ )
     {
-        *refs[i].out = ToriRSServer_ContentSymbol(refs[i].kind, refs[i].name);
+        const char* name = engine_alias(refs[i].name);
+
+        *refs[i].out = ToriRSServer_ContentSymbol(refs[i].kind, name);
         if( *refs[i].out >= 0 )
             continue;
-        CONTENT_ERROR("%s: no `%s` in %s.pack\n", what, refs[i].name,
-                      pack_kind_name(refs[i].kind));
+        if( name != refs[i].name )
+            CONTENT_ERROR("%s: no `%s` (the world's `%s`) in %s.pack\n", what, name,
+                          refs[i].name, pack_kind_name(refs[i].kind));
+        else
+            CONTENT_ERROR("%s: no `%s` in %s.pack\n", what, refs[i].name,
+                          pack_kind_name(refs[i].kind));
         failed++;
     }
     return failed;
@@ -3614,6 +3664,9 @@ content_load_symbols(
         content_cache_fields(&g_inv_fields, cache, RSCACHE_DAT2_CONFIG_KIND_INV, "inv");
         content_cache_fields(&g_dbtable_fields, cache, RSCACHE_DAT2_CONFIG_KIND_DBTABLE,
                              "dbtable");
+        if( ToriRSServer_ServCacheEngineIds(cache, content_engine_alias, NULL) < 0 )
+            CONTENT_ERROR("server cache %s: the `engine_ids` group does not read\n",
+                          cache->dir);
     }
     else
     {
@@ -4723,6 +4776,9 @@ ToriRSServer_ContentReloadObjs(
 void
 ToriRSServer_ContentFree(void)
 {
+    free(g_engine_aliases);
+    g_engine_aliases = NULL;
+    g_engine_alias_count = 0;
     ToriRSServer_ParamTableFree(&g_struct_overlay);
     renames_free();
     for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )

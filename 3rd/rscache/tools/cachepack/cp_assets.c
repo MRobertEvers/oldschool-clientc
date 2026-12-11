@@ -1242,8 +1242,13 @@ export_one(
     for( int a = 0; a < rt->id_count; a++ )
     {
         int archive_id = rt->ids[a];
-        struct RSCache_Dat2DiskArchive* archive =
-            RSCache_Dat2DiskArchiveNewLoad(ctx->cache.disk, table_id, archive_id);
+        /* An encrypted group opens with its key (tool_dat2_open loads the
+         * cache's xteas.json); with no key it is read as stored, as before. */
+        struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
+            ctx->cache.disk, table_id, archive_id,
+            (asset->flags & CP_ASSET_ENCRYPTED)
+                ? RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id)
+                : NULL);
         if( !archive )
         {
             /* Map archives before OldSchool 237 are XTEA encrypted, and a square
