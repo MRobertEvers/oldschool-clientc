@@ -236,7 +236,7 @@ cp_pack_varp(
 const struct CP_KeySpec cp_varc_keys[] = {
     { "persist", 0, NULL, NULL },
     { "opcode3", 0, NULL, NULL },
-    { "type", 0, NULL, NULL },
+    { "type", CP_KEY_TEXT_ONLY, NULL, NULL },
     { NULL, 0, NULL, NULL },
 };
 
