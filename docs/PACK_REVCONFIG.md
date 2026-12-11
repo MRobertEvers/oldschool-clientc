@@ -1305,6 +1305,24 @@ files, the `scripts.sources` files and the interface compacks the pack
 lines name) into `content/osrs-content`, the same tree shape the server
 reads in a checkout.
 
+**A package is built from clean.** The deployed server cache is a function
+of the two commits, code and content, and of nothing a checkout has built
+before. Incremental state is a developer convenience: sscompile's
+`<out>/ssc.state` keeps each script's id from one build to the next, and
+torirspack's `--state` keeps an unpinned name's. A tree that compiled an
+older content therefore numbers a newer one differently from a fresh
+checkout: the same commits gave torirs server CRC 6de327e6 in one checkout
+and fb697988 in another on 2026-12-11, one operand in 1,125 scripts. So
+`build_package.py` (unless `--skip-scripts`) removes every compiled pack
+the package uses (`server/scripts/build`, the layout's
+`server/scripts/build_<layout>`, a revision world's `[sources] scripts`)
+and the pair's state (`build/servcache/<world>.state`,
+`build/servcache/<world>/pack.state`) before it compiles, and refuses a
+pack whose `pack.manifest` is not `generation 1` afterwards. The scripts
+are then numbered in sorted source order, as every fresh checkout numbers
+them. A developer build after a package compiles everything once and is
+incremental again from there.
+
 ## Server records: one record, two sections
 
 The server cache's index 2 holds one group per config type (the group id

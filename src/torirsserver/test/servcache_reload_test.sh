@@ -49,7 +49,7 @@ trap cleanup EXIT
 t0=$(date +%s)
 compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" $LARGS > "$SCR/ssc.log" 2>&1; }
 oldpack(){ "$CP" pack --src "$TREE" --server-only $LARGS --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
-build(){ "$TP" build "${1:-$RC}" --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
+build(){ "$TP" build "${1:-$RC}" --exact --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
 
 compile; check $? "sscompile"
 oldpack; check $? "today's server pack"
