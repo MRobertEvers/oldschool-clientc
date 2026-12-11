@@ -1,8 +1,7 @@
 /*
- * loc_osrs_v1: OldSchool locs before rev 220 (flag word 0). No revision table
- * names it: a stock pre-220 profile is built by hand (RSCache_ProfileZero,
- * RSCache_ProfileForIdentity of an unlisted revision) and reaches it through
- * the legacy-profile bridge.
+ * loc_osrs_v1: OldSchool locs before rev 220 (flag word 0). The stock osrs184
+ * table names it (the Kronos build of 184 has its own form,
+ * loc_osrs_kronos_v1).
  *
  * 93 and 95 are contour modes 3 and 5 with a signed u16 param, 91 is a byte
  * consumed and dropped, 96 a bare flag. 78/79 carry the ambient-sound retain
