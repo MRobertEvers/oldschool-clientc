@@ -107,13 +107,9 @@ const struct CP_KeySpec cp_loc_keys[] = {
     { "shape", CP_KEY_INDEXED, NULL, NULL },
     { "models", CP_KEY_LIST, NULL, NULL },
     /* The low-detail table: a later opcode 1/5/6/7 (see
-     * RSCache_Dat2ConfigLoc's low_detail_model_table), in the same two forms.
-     * CP_KEY_OPTIONAL: the keys were added after the tree's loc text was
-     * exported, and 202 of cache.osrs243's 63,926 locs have the table. A
-     * block without them has no low-detail table. Required keys here refused
-     * every loc in the tree, and with them the whole server pack. */
-    { "ldshape", CP_KEY_INDEXED | CP_KEY_OPTIONAL, NULL, NULL },
-    { "ldmodels", CP_KEY_LIST | CP_KEY_OPTIONAL, NULL, NULL },
+     * RSCache_Dat2ConfigLoc's low_detail_model_table), in the same two forms. */
+    { "ldshape", CP_KEY_INDEXED, NULL, NULL },
+    { "ldmodels", CP_KEY_LIST, NULL, NULL },
     { "width", 0, NULL, NULL },
     { "length", 0, NULL, NULL },
     { "blockwalk", 0, NULL, NULL },
@@ -299,11 +295,15 @@ emit_low_detail_models(
 {
     const struct RSCache_Dat2ConfigLocModelTable* table;
 
-    /* Written only by a record that has the table (CP_KEY_OPTIONAL), and
-     * only in the form it has. */
     if( entry->low_detail_model_table.count == 0 )
+    {
+        cp_lines_add_default(out, "ldshape");
+        cp_lines_add_default(out, "ldmodels");
         return;
+    }
     table = &entry->low_detail_model_table;
+    if( !table->shapes )
+        cp_lines_add_default(out, "ldshape");
     for( int s = 0; s < table->count; s++ )
     {
         char buf[4096];
@@ -319,6 +319,8 @@ emit_low_detail_models(
         else
             cp_lines_addf(out, "ldmodels=%s", buf);
     }
+    if( table->shapes )
+        cp_lines_add_default(out, "ldmodels");
 }
 
 static void
