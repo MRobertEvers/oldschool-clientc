@@ -880,8 +880,8 @@ sprite_shape_of(const struct bytes* b, int64_t* normal_area)
 /*
  * EXEMPTION (G6): does the new decoder refuse this pack as truncated? A read
  * that runs past the end (a header or palette placed before the start, a
- * flags byte or plane past the end) or a sprite larger than the bytes left
- * after its start. The old decoder read zeros there and sized the planes from
+ * flags byte or plane past the end), a sprite larger than the bytes left
+ * after its start, or planes that do not end where the palette starts. The old decoder read zeros there and sized the planes from
  * the header alone. Worked out from the bytes, independently of either.
  */
 static bool
@@ -896,7 +896,8 @@ sprite_g6_truncated(const struct bytes* b)
     if( meta < 0 )
         return true;
     int pal = d[meta + 4] + 1;
-    if( meta - (int64_t)(pal - 1) * 3 < 0 )
+    int64_t pal_start = meta - (int64_t)(pal - 1) * 3;
+    if( pal_start < 0 )
         return true;
     int64_t pos = 0;
     for( int i = 0; i < count; i++ )
@@ -919,7 +920,8 @@ sprite_g6_truncated(const struct bytes* b)
                 return true;
         }
     }
-    return false;
+    /* The planes end where the palette starts. */
+    return pos != pal_start;
 }
 
 static int g_sprite_g6 = 0;

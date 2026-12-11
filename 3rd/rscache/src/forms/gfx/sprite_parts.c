@@ -130,8 +130,9 @@ sprite_pack_get(
         sprites[i].trim_height = sprites[i].crop_height;
     }
 
-    sprite_seek(
-        &buffer, (int64_t)length - 7 - (int64_t)sprite_count * 8 - (int64_t)(palette_length - 1) * 3);
+    int64_t palette_start =
+        (int64_t)length - 7 - (int64_t)sprite_count * 8 - (int64_t)(palette_length - 1) * 3;
+    sprite_seek(&buffer, palette_start);
 
     palette = RSCACHE_CALLOC((size_t)palette_length, sizeof(int));
     assert(palette);
@@ -241,8 +242,12 @@ sprite_pack_get(
     }
 
     /* A read that ran past the end (a header, palette or plane the pack does
-     * not hold) is a truncated pack, not one padded with zeros. */
-    if( buffer.short_read )
+     * not hold) is a truncated pack, not one padded with zeros; so are planes
+     * that do not end exactly where the palette starts (the trailer, found
+     * from the end, does not describe the bytes before it: a pack that lost
+     * bytes from its start, or from between its parts). Every sprite pack of
+     * the OldSchool 184..243 caches ends its planes there. */
+    if( buffer.short_read || (int64_t)buffer.position != palette_start )
     {
         RSCache_Dat2SpritePackFree(pack);
         return NULL;
