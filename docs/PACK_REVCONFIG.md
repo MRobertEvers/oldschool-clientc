@@ -537,9 +537,11 @@ holds is what its pack files name.
   varbits, ported npcs, 99 sprite groups) are authored files that only
   `pack/torirs` names.
 - **A Jagex record a world replaces** is left out of the Jagex file's
-  line in that world's pack file and stated whole in the world's own
-  file. Every record a pack packs comes from exactly one named file; the
-  same record in two named files is a build error naming both.
+  line in that world's pack file with `except("<name>")` after the table
+  it comes from, and stated whole in the world's own file. Every record a
+  pack packs comes from exactly one named file; the same record in two
+  named files is a build error naming both, and an `except` naming a
+  record the table does not hold is one too.
 - **What the compiler needs and no client reads** (a varc's `type`) is
   the record's server section, stated once for every world.
 - **The cache lane** `torirslive`, which today is baked over the cache by
@@ -563,9 +565,30 @@ to be (2026-12-11):
 | `gauntlet_recipes`, `gauntlet_overlay` (ops, click masks, names), clientscript 6716 `torirs_settings_get` | 3 | `<kind>/torirs/`, named by `pack/torirs` |
 | Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the pool file packs as the cache |
 
-Still to measure: how many authored blocks change a value the client
-reads on a Jagex record (a name, an op, a model). Those are the torirs
-world's changes too, and are counted by field before they are moved.
+Resolved since: `enum_5605` was drift and is the cache's record again;
+the eight interfaces and six synths pack as the cache (the synths packed
+from stale `.memberpack` files beside the sources), so `pure_assets.txt`
+went from 23 groups to 9.
+
+**What is live today.** The client the live world serves is the pristine
+`cache.osrs243` plus the `torirslive` lane and nothing else: `enum_3504`,
+two fps clientscripts, and the login screen's binary, sprites and song
+from OpenRS2 2740. None of the tree's own client records or assets has
+ever reached a live client. So the `torirs` client is a visible change
+when it ships: it adds 50 records, 99 sprite groups, 2 interfaces and 1
+clientscript of ours to the lane's content.
+
+**Gate for the `torirs` client.** It equals the live client plus exactly
+the list of moved files, group by group; every group a non-`torirs/`
+line packs equals the cache's group (checked on the packed bytes, when
+the cache is present).
+
+**Server values a player sees.** 93 Jagex records (100 fields) have a
+server section value that differs from what the client's copy shows: a
+name, an op, a model. `docs/osrs243_client_drift.tsv` lists them. They
+stay server-only until each group is decided: the server takes the
+cache's value, or the record becomes a `torirs` record the client gets
+too.
 
 ### The pure client: how the tree says it (interim)
 
@@ -1341,10 +1364,16 @@ gets it beside its files (`pack.stamp`).
      revision its client speaks (`osrs243`, or `osrs243_<set>` when it read
      its cache wide) and the pack revconfig its cache was built from
      (`login_osrs_block.h`, "THE TORIRS AGREEMENT").
-   - Both are always stated and always compared. A cache no pack built (a
-     Jagex cache, a stampless world) states the name `none`
-     (`OSRS_LOGIN_PACK_NONE`), compared like any other: there is no "empty
-     means don't check". Each name is under 64 bytes; the writer asserts
+   - Both are always stated. The revision is always compared. The pack is
+     compared by every world that has a stamp. A world booted from no
+     server cache (the server pack beside a Jagex cache, which is how the
+     live world still boots) has no stamp, states the name `none`
+     (`OSRS_LOGIN_PACK_NONE`) and compares the revision alone: the client
+     states what its revconfig names, and comparing that with `none`
+     refused every client of such a world (found by
+     `test-agent-game-verbs`, 2026-12-11). That case ends when the server
+     pack does. A client whose own cache came from no pack states `none`
+     and is refused by a stamped world. Each name is under 64 bytes; the writer asserts
      it, and a reader that finds a name empty, over-long or unterminated
      refuses the login (socket bytes are a runtime state, not a contract).
    - A login without our subVersion carries no names and is byte for byte
