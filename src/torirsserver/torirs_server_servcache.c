@@ -397,6 +397,85 @@ ToriRSServer_ServCacheNames(
     return count;
 }
 
+int
+ToriRSServer_ServCacheEngineIds(
+    struct ToriRSServerCache* cache,
+    ToriRSServerServCacheAliasFn visit,
+    void* context)
+{
+    struct TorirsPack_GroupFiles files;
+    int index = 0;
+    int group = 0;
+    int count = 0;
+    int line = 0;
+    int at = -1;
+    size_t pos = 0;
+    const char* text;
+    size_t length;
+
+    assert(cache);
+    assert(cache->disk);
+    assert(visit);
+    if( !TorirsPack_FindNamedGroup(cache->disk, TORIRSPACK_GROUP_ENGINE_IDS, &index, &group) )
+        return 0;
+    if( !named_group_load(cache->disk, cache->dir, TORIRSPACK_GROUP_ENGINE_IDS, &files) )
+        return -1;
+    for( int f = 0; f < files.count; f++ )
+    {
+        if( files.ids[f] == TORIRSPACK_ENGINE_IDS_FILE )
+            at = f;
+    }
+    if( at < 0 )
+    {
+        fprintf(stderr, "torirsserver: server cache %s: `%s` has no file %u\n", cache->dir,
+                TORIRSPACK_GROUP_ENGINE_IDS, TORIRSPACK_ENGINE_IDS_FILE);
+        TorirsPack_GroupFilesFree(&files);
+        return -1;
+    }
+    text = (const char*)files.data[at];
+    length = files.sizes[at];
+    while( pos < length )
+    {
+        size_t end = pos;
+        char buf[512];
+        char* p;
+        char* eq;
+        char* right;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        line++;
+        snprintf(buf, sizeof(buf), "%.*s", (int)(end - pos), text + pos);
+        pos = end + 1;
+        for( p = buf; *p == ' ' || *p == '\t'; p++ )
+            ;
+        if( *p == '\0' || *p == '\r' || *p == ';' || *p == '#' )
+            continue;
+        eq = strchr(p, '=');
+        if( !eq )
+        {
+            fprintf(stderr, "torirsserver: server cache %s: `%s` line %d is not "
+                            "`<engine name> = <world name>`\n",
+                    cache->dir, TORIRSPACK_GROUP_ENGINE_IDS, line);
+            count = -1;
+            break;
+        }
+        *eq = '\0';
+        for( char* q = eq - 1; q >= p && (*q == ' ' || *q == '\t'); q-- )
+            *q = '\0';
+        right = eq + 1;
+        while( *right == ' ' || *right == '\t' )
+            right++;
+        for( char* q = right + strlen(right) - 1;
+             q >= right && (*q == ' ' || *q == '\t' || *q == '\r'); q-- )
+            *q = '\0';
+        visit(context, p, right);
+        count++;
+    }
+    TorirsPack_GroupFilesFree(&files);
+    return count;
+}
+
 /* The tag as hex, for a refusal. */
 static void
 tag_text(

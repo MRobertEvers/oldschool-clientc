@@ -8,7 +8,8 @@
 The server runs on a free port in a scratch working directory with its own
 saves and account files, in development mode (no password check), and a new
 character starts in Lumbridge (TORIRSSERVER_TUTORIAL_HOME, unless set).
-OS1_TORIRSSERVER_LOG=<file> keeps the server's whole log. Content
+OS1_TORIRSSERVER_LOG=<file> keeps the server's whole log;
+OS1_E2E_LOGOUT_COM=<iface>:<com> names the logout button to press. Content
 comes from the same variables the server reads (TORIRSSERVER_CONTENT,
 TORIRSSERVER_SCRIPTS, TORIRSSERVER_PACK_DIR); unset, the server's defaults.
 
@@ -38,8 +39,19 @@ RSA_MOD = (
     "90f644156850f47886f8032b3e9aa52508d24e8c9b7c50b8d8b8716fb8c3993bb6ce15e2124883edb7aaa7241"
     "a8b530f806c61cd1345879413fc105980a4f5fcdb3f0d743b14b16228b4d1496c83d3755a78a19")
 
-# The content's logout button, logout:logout (interface 182, component 8).
+# The content's logout button: the 243 tree's logout:logout (interface 182,
+# component 8) by default. OS1's own content (ported/osrs1, booted from the
+# OS1 server cache) binds OS1's button, interface 182 component 6:
+# OS1_E2E_LOGOUT_COM=182:6.
 LOGOUT_COM = (182 << 16) | 8
+
+
+def logout_com():
+    text = os.environ.get("OS1_E2E_LOGOUT_COM")
+    if not text:
+        return LOGOUT_COM
+    iface, _, com = text.partition(":")
+    return (int(iface) << 16) | int(com)
 
 # What the server must have read from the harness, by the rev-1 table's name
 # (3rd/rsprot/spec/tables/osrs1.ini), as TORIRSSERVER_TRACE_IN prints it.
@@ -92,7 +104,7 @@ def main():
                     sys.exit("os1-torirsserver: the server did not start")
                 time.sleep(0.2)
             run = subprocess.run([client_bin, "--torirsserver", str(port), RSA_EXP, RSA_MOD,
-                                  str(LOGOUT_COM)],
+                                  str(logout_com())],
                                  timeout=180, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                  universal_newlines=True)
             rc = run.returncode

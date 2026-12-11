@@ -421,8 +421,9 @@ pb_build_index(
     pb_index_defaults(&format);
     if( options->index_format )
         options->index_format(options->ctx, config, output, index, &format);
-    if( format.protocol != 6 && format.protocol != 7 )
-        return pb_fail(err, NULL, "index %u: reference-table protocol %d (want 6 or 7)",
+    /* 5 is 6 without the table's version (OldSchool's launch caches). */
+    if( format.protocol < 5 || format.protocol > 7 )
+        return pb_fail(err, NULL, "index %u: reference-table protocol %d (want 5, 6 or 7)",
                        index->id, format.protocol);
     if( index->id >= RSCACHE_DAT2_DISK_TABLE_CAPACITY )
         return pb_fail(err, NULL, "index %u: rscache reads indexes 0..%d", index->id,

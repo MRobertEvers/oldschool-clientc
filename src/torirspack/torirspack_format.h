@@ -50,6 +50,15 @@
 #define TORIRSPACK_GROUP_INPUTS "inputs"
 #define TORIRSPACK_INPUTS_FILE_MANIFEST 0u
 #define TORIRSPACK_INPUTS_FILE_SCRIPTS 1u
+/** The `engine_ids` group, present when the layout's `[sources] ids` names a
+ *  file: file 0 is that file's text, one `<engine name> = <world name>` per
+ *  line (`;` comments). It is how a world whose cache names its records
+ *  differently from the engine's built-in id register (torirs_server_ids.c,
+ *  written against the 243 tree) says which of its records the engine means:
+ *  OS1's `inv_93` is the engine's `inv`. A name it does not mention is looked
+ *  up as written. */
+#define TORIRSPACK_GROUP_ENGINE_IDS "engine_ids"
+#define TORIRSPACK_ENGINE_IDS_FILE 0u
 /** sscompile's manifest, beside its blobs (src/serverscript/ssc_build.h). */
 #define TORIRSPACK_SCRIPTS_MANIFEST "pack.manifest"
 
