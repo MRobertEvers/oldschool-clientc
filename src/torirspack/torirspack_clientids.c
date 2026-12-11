@@ -4,6 +4,7 @@
 #include "torirspack_clientids.h"
 
 #include "rscache_nameids.h"
+#include "cachepack.h"
 
 #include <rscache.h>
 
@@ -48,32 +49,52 @@ kind_has_params(int config_kind)
            config_kind == RSCACHE_DAT2_CONFIG_KIND_INV;
 }
 
-static int
-copy_keys(
-    const struct RSCache_Params* params,
-    int32_t* keys,
-    int capacity)
+struct body_out
 {
-    for( int i = 0; i < params->count && i < capacity; i++ )
-        keys[i] = params->keys[i];
+    int32_t* keys;
+    int32_t* values;
+    uint8_t* kinds;
+    int capacity;
+};
+
+static int
+copy_params(
+    const struct RSCache_Params* params,
+    const struct body_out* out)
+{
+    for( int i = 0; i < params->count && i < out->capacity; i++ )
+    {
+        uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
+
+        out->keys[i] = params->keys[i];
+        out->kinds[i] = kind;
+        out->values[i] = kind == RSCACHE_PARAM_INT && params->values[i]
+                             ? *(const int*)params->values[i]
+                             : 0;
+    }
     return params->count;
 }
 
 int
-TorirsPack_BodyParamKeys(
+TorirsPack_BodyParams(
     const struct RSCache* profile,
     int config_kind,
     const uint8_t* data,
     int size,
     int32_t* keys,
+    int32_t* values,
+    uint8_t* kinds,
     int capacity)
 {
     char* copy;
     int count = -1;
+    struct body_out out = { keys, values, kinds, capacity };
 
     assert(profile);
     assert(data);
     assert(keys);
+    assert(values);
+    assert(kinds);
     if( !kind_has_params(config_kind) )
         return -1;
     /* The object decoders take a mutable buffer. */
@@ -85,7 +106,7 @@ TorirsPack_BodyParamKeys(
         struct RSCache_Dat2ConfigObj* obj = RSCache_Dat2ConfigObjNewDecodeProfile(profile, copy, size);
         if( obj )
         {
-            count = copy_keys(&obj->params, keys, capacity);
+            count = copy_params(&obj->params, &out);
             RSCache_Dat2ConfigObjFree(obj);
         }
     }
@@ -94,7 +115,7 @@ TorirsPack_BodyParamKeys(
         struct RSCache_Dat2ConfigNpc* npc = RSCache_Dat2ConfigNpcNewDecodeProfile(profile, copy, size);
         if( npc )
         {
-            count = copy_keys(&npc->params, keys, capacity);
+            count = copy_params(&npc->params, &out);
             RSCache_Dat2ConfigNpcFree(npc);
         }
     }
@@ -103,7 +124,7 @@ TorirsPack_BodyParamKeys(
         struct RSCache_Dat2ConfigLoc* loc = RSCache_Dat2ConfigLocNewDecodeProfile(profile, copy, size);
         if( loc )
         {
-            count = copy_keys(&loc->params, keys, capacity);
+            count = copy_params(&loc->params, &out);
             RSCache_Dat2ConfigLocFree(loc);
         }
     }
@@ -112,7 +133,7 @@ TorirsPack_BodyParamKeys(
         struct RSCache_Dat2ConfigStruct entry;
         memset(&entry, 0, sizeof(entry));
         RSCache_Dat2ConfigStructDecodeInplace(&entry, copy, size);
-        count = copy_keys(&entry.params, keys, capacity);
+        count = copy_params(&entry.params, &out);
         RSCache_Dat2ConfigStructFreeInplace(&entry);
     }
     else
@@ -120,7 +141,7 @@ TorirsPack_BodyParamKeys(
         struct RSCache_Dat2ConfigInv entry;
         memset(&entry, 0, sizeof(entry));
         RSCache_Dat2ConfigInvDecodeInplace(&entry, copy, size);
-        count = copy_keys(&entry.params, keys, capacity);
+        count = copy_params(&entry.params, &out);
         RSCache_Dat2ConfigInvFreeInplace(&entry);
     }
     free(copy);
@@ -161,6 +182,101 @@ name_at(
     return "?";
 }
 
+/* A param's value namespace: the config type its type character names
+ * (cachepack's value table), or -1. */
+struct typed_param
+{
+    int id;
+    int ns_group; /* index into k_groups, -1: not a record of a namespace here */
+};
+
+static int
+group_of_type_char(int ch)
+{
+    const struct CP_ValueType* type = cp_value_type_of_char(ch);
+    const struct CP_Type* config;
+
+    if( !type || type->spell != CP_VALUE_REF )
+        return -1;
+    config = cp_type((enum CP_TypeId)type->ref);
+    if( !config )
+        return -1;
+    for( size_t g = 0; g < sizeof(k_groups) / sizeof(k_groups[0]); g++ )
+    {
+        if( strcmp(k_groups[g].ns, config->name) == 0 )
+            return (int)g;
+    }
+    return -1;
+}
+
+/* The client cache's params whose type names a record namespace, sorted by
+ * id. The count, or -1. */
+static int
+typed_params_load(
+    struct RSCache_Dat2Disk* disk,
+    int table,
+    struct typed_param** out)
+{
+    struct RSCache_Dat2DiskArchive* archive =
+        RSCache_Dat2DiskArchiveNewLoad(disk, table, RSCACHE_DAT2_CONFIG_KIND_PARAMS);
+    struct RSCache_FileList* files;
+    int count = 0;
+
+    *out = NULL;
+    if( !archive || !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
+    {
+        if( archive )
+            RSCache_Dat2DiskArchiveFree(archive);
+        return 0;
+    }
+    files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
+    assert(files);
+    *out = malloc(sizeof(**out) * (size_t)(archive->file_count + 1));
+    assert(*out);
+    for( int i = 0; i < archive->file_count; i++ )
+    {
+        struct RSCache_Dat2ConfigParam param;
+        int group;
+
+        if( files->file_sizes[i] <= 0 )
+            continue;
+        memset(&param, 0, sizeof(param));
+        RSCache_Dat2ConfigParamDecodeInplace(&param, files->files[i], files->file_sizes[i]);
+        group = group_of_type_char((unsigned char)param.type);
+        RSCache_Dat2ConfigParamFreeInplace(&param);
+        if( group < 0 )
+            continue;
+        (*out)[count].id = archive->file_ids ? archive->file_ids[i] : i;
+        (*out)[count].ns_group = group;
+        count++;
+    }
+    RSCache_FileListFree(files);
+    RSCache_Dat2DiskArchiveFree(archive);
+    return count;
+}
+
+static int
+typed_param_group(
+    const struct typed_param* typed,
+    int count,
+    int id)
+{
+    int low = 0;
+    int high = count;
+
+    /* Ids come out of the archive ascending. */
+    while( low < high )
+    {
+        int mid = low + (high - low) / 2;
+
+        if( typed[mid].id < id )
+            low = mid + 1;
+        else
+            high = mid;
+    }
+    return low < count && typed[low].id == id ? typed[low].ns_group : -1;
+}
+
 int
 TorirsPack_ClientIdsCheck(
     const char* client_dir,
@@ -177,6 +293,10 @@ TorirsPack_ClientIdsCheck(
     int groups = 0;
     long bodies = 0;
     long keys_seen = 0;
+    long typed_values = 0;
+    int64_t bases[sizeof(k_groups) / sizeof(k_groups[0])];
+    struct typed_param* typed = NULL;
+    int typed_count = 0;
 
     assert(client_dir);
     assert(content_root);
@@ -202,6 +322,21 @@ TorirsPack_ClientIdsCheck(
         RSCache_Dat2DiskFree(disk);
         return -1;
     }
+    /* Every namespace's first server-only id, for typed param values. */
+    for( size_t g = 0; g < sizeof(k_groups) / sizeof(k_groups[0]); g++ )
+    {
+        struct RSCache_NameIds ids;
+
+        bases[g] = first_server_only(content_root, k_groups[g].ns, &ids, out);
+        RSCache_NameIdsFree(&ids);
+        if( bases[g] == -2 )
+        {
+            RSCache_NameIdsFree(&params);
+            RSCache_Dat2DiskFree(disk);
+            return -1;
+        }
+    }
+    typed_count = typed_params_load(disk, table, &typed);
 
     for( size_t g = 0; g < sizeof(k_groups) / sizeof(k_groups[0]); g++ )
     {
@@ -251,9 +386,11 @@ TorirsPack_ClientIdsCheck(
             if( has_params && files->file_sizes[i] > 0 )
             {
                 int32_t keys[512];
-                int count = TorirsPack_BodyParamKeys(&profile, k_groups[g].config_kind,
-                                                     (const uint8_t*)files->files[i],
-                                                     files->file_sizes[i], keys, 512);
+                int32_t values[512];
+                uint8_t kinds[512];
+                int count = TorirsPack_BodyParams(&profile, k_groups[g].config_kind,
+                                                  (const uint8_t*)files->files[i],
+                                                  files->file_sizes[i], keys, values, kinds, 512);
 
                 bodies++;
                 if( count < 0 )
@@ -267,6 +404,20 @@ TorirsPack_ClientIdsCheck(
                 keys_seen += count;
                 for( int k = 0; k < count; k++ )
                 {
+                    int vg = typed_param_group(typed, typed_count, keys[k]);
+
+                    if( vg >= 0 && kinds[k] == RSCACHE_PARAM_INT && bases[vg] >= 0
+                        && values[k] >= bases[vg] )
+                    {
+                        if( group_leaks++ < 20 )
+                            fprintf(out, "client-ids: %s: %s %lld param %d holds %s %d, which is "
+                                         "server-only\n",
+                                    client_dir, k_groups[g].ns, (long long)id, keys[k],
+                                    k_groups[vg].ns, values[k]);
+                        leaks++;
+                    }
+                    if( vg >= 0 && kinds[k] == RSCACHE_PARAM_INT )
+                        typed_values++;
                     if( keys[k] < param_base )
                         continue;
                     if( group_leaks++ < 20 )
@@ -285,10 +436,11 @@ TorirsPack_ClientIdsCheck(
         RSCache_Dat2DiskArchiveFree(archive);
         RSCache_NameIdsFree(&ids);
     }
+    free(typed);
     RSCache_NameIdsFree(&params);
     RSCache_Dat2DiskFree(disk);
-    fprintf(out, "client-ids: %s: %d config group(s), %ld body(ies) with %ld param key(s): %d "
-                 "server-only id(s)\n",
-            client_dir, groups, bodies, keys_seen, leaks);
+    fprintf(out, "client-ids: %s: %d config group(s), %ld body(ies) with %ld param key(s) (%ld "
+                 "typed record value(s), %d typed param(s)): %d server-only id(s)\n",
+            client_dir, groups, bodies, keys_seen, typed_values, typed_count, leaks);
     return leaks;
 }
