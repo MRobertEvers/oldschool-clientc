@@ -88,35 +88,35 @@ RSCache_Dat1ConfigNpcDecodeOp(
         npc->models_count = count;
         for( int i = 0; i < count; i++ )
         {
-            npc->models[i] = g2(buffer);
+            npc->models[i] = g2_12(buffer);
         }
         break;
     }
     case 2:
     {
         RSCACHE_FREE(npc->name);
-        npc->name = gstringnewline(buffer);
+        npc->name = gstrnl(buffer);
         break;
     }
     case 3:
     {
         RSCACHE_FREE(npc->desc);
-        npc->desc = gstringnewline(buffer);
+        npc->desc = gstrnl(buffer);
         break;
     }
     case 12:
     {
-        npc->size = g1b(buffer);
+        npc->size = g1s(buffer);
         break;
     }
     case 13:
     {
-        npc->readyanim = g2(buffer);
+        npc->readyanim = g2_12(buffer);
         break;
     }
     case 14:
     {
-        npc->walkanim = g2(buffer);
+        npc->walkanim = g2_12(buffer);
         break;
     }
     case 16:
@@ -126,15 +126,15 @@ RSCache_Dat1ConfigNpcDecodeOp(
     }
     case 17:
     {
-        npc->walkanim = g2(buffer);
-        npc->walkanim_b = g2(buffer);
-        npc->walkanim_r = g2(buffer);
-        npc->walkanim_l = g2(buffer);
+        npc->walkanim = g2_12(buffer);
+        npc->walkanim_b = g2_12(buffer);
+        npc->walkanim_r = g2_12(buffer);
+        npc->walkanim_l = g2_12(buffer);
         break;
     }
     case 30 ... 39:
     {
-        char* action = gstringnewline(buffer);
+        char* action = gstrnl(buffer);
         int op_idx = opcode - 30;
         if( op_idx >= 5 )
         {
@@ -189,8 +189,8 @@ RSCache_Dat1ConfigNpcDecodeOp(
         npc->recol_count = count;
         for( int i = 0; i < count; i++ )
         {
-            npc->recol_s[i] = g2(buffer);
-            npc->recol_d[i] = g2(buffer);
+            npc->recol_s[i] = g2_12(buffer);
+            npc->recol_d[i] = g2_12(buffer);
         }
         break;
     }
@@ -201,23 +201,23 @@ RSCache_Dat1ConfigNpcDecodeOp(
         npc->heads_count = count;
         for( int i = 0; i < count; i++ )
         {
-            npc->heads[i] = g2(buffer);
+            npc->heads[i] = g2_12(buffer);
         }
         break;
     }
     case 90:
     {
-        npc->resizex = g2(buffer);
+        npc->resizex = g2_12(buffer);
         break;
     }
     case 91:
     {
-        npc->resizey = g2(buffer);
+        npc->resizey = g2_12(buffer);
         break;
     }
     case 92:
     {
-        npc->resizez = g2(buffer);
+        npc->resizez = g2_12(buffer);
         break;
     }
     case 93:
@@ -227,17 +227,17 @@ RSCache_Dat1ConfigNpcDecodeOp(
     }
     case 95:
     {
-        npc->vislevel = g2(buffer);
+        npc->vislevel = g2_12(buffer);
         break;
     }
     case 97:
     {
-        npc->resizeh = g2(buffer);
+        npc->resizeh = g2_12(buffer);
         break;
     }
     case 98:
     {
-        npc->resizev = g2(buffer);
+        npc->resizev = g2_12(buffer);
         break;
     }
     case 99:
@@ -247,22 +247,22 @@ RSCache_Dat1ConfigNpcDecodeOp(
     }
     case 100:
     {
-        npc->ambient = g1b(buffer);
+        npc->ambient = g1s(buffer);
         break;
     }
     case 101:
     {
-        npc->contrast = g1b(buffer) * 5;
+        npc->contrast = g1s(buffer) * 5;
         break;
     }
     case 102:
     {
-        npc->headicon = g2(buffer);
+        npc->headicon = g2_12(buffer);
         break;
     }
     case 103:
     {
-        npc->turnspeed = g2(buffer);
+        npc->turnspeed = g2_12(buffer);
         break;
     }
     default:
@@ -458,42 +458,42 @@ RSCache_Dat1ConfigNpcEncode(
         p1(&buffer, 1);
         p1(&buffer, npc->models_count);
         for( int i = 0; i < npc->models_count; i++ )
-            p2(&buffer, npc->models[i]);
+            p2_12(&buffer, npc->models[i]);
     }
     if( npc->name )
     {
         p1(&buffer, 2);
-        pjstr(&buffer, npc->name, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(&buffer, npc->name);
     }
     if( npc->desc )
     {
         p1(&buffer, 3);
-        pjstr(&buffer, npc->desc, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(&buffer, npc->desc);
     }
     if( npc->size != 1 )
     {
         p1(&buffer, 12);
-        p1b(&buffer, npc->size);
+        p1s(&buffer, npc->size);
     }
     if( npc->readyanim != -1 )
     {
         p1(&buffer, 13);
-        p2(&buffer, npc->readyanim);
+        p2_12(&buffer, npc->readyanim);
     }
 
     /* Opcode 17 carries walk + turn variants; opcode 14 is walk alone. */
     if( npc->walkanim_b != -1 || npc->walkanim_r != -1 || npc->walkanim_l != -1 )
     {
         p1(&buffer, 17);
-        p2(&buffer, npc->walkanim);
-        p2(&buffer, npc->walkanim_b);
-        p2(&buffer, npc->walkanim_r);
-        p2(&buffer, npc->walkanim_l);
+        p2_12(&buffer, npc->walkanim);
+        p2_12(&buffer, npc->walkanim_b);
+        p2_12(&buffer, npc->walkanim_r);
+        p2_12(&buffer, npc->walkanim_l);
     }
     else if( npc->walkanim != -1 )
     {
         p1(&buffer, 14);
-        p2(&buffer, npc->walkanim);
+        p2_12(&buffer, npc->walkanim);
     }
 
     if( npc->animHasAlpha )
@@ -504,7 +504,7 @@ RSCache_Dat1ConfigNpcEncode(
         if( npc->op[i] )
         {
             p1(&buffer, 30 + i);
-            pjstr(&buffer, npc->op[i], RSCACHE_JSTR_TERMINATOR_NEWLINE);
+            pstrnl(&buffer, npc->op[i]);
         }
     }
 
@@ -515,8 +515,8 @@ RSCache_Dat1ConfigNpcEncode(
         p1(&buffer, npc->recol_count);
         for( int i = 0; i < npc->recol_count; i++ )
         {
-            p2(&buffer, npc->recol_s[i]);
-            p2(&buffer, npc->recol_d[i]);
+            p2_12(&buffer, npc->recol_s[i]);
+            p2_12(&buffer, npc->recol_d[i]);
         }
     }
 
@@ -526,62 +526,62 @@ RSCache_Dat1ConfigNpcEncode(
         p1(&buffer, 60);
         p1(&buffer, npc->heads_count);
         for( int i = 0; i < npc->heads_count; i++ )
-            p2(&buffer, npc->heads[i]);
+            p2_12(&buffer, npc->heads[i]);
     }
 
     if( npc->resizex != -1 )
     {
         p1(&buffer, 90);
-        p2(&buffer, npc->resizex);
+        p2_12(&buffer, npc->resizex);
     }
     if( npc->resizey != -1 )
     {
         p1(&buffer, 91);
-        p2(&buffer, npc->resizey);
+        p2_12(&buffer, npc->resizey);
     }
     if( npc->resizez != -1 )
     {
         p1(&buffer, 92);
-        p2(&buffer, npc->resizez);
+        p2_12(&buffer, npc->resizez);
     }
     if( !npc->minimap )
         p1(&buffer, 93);
     if( npc->vislevel != -1 )
     {
         p1(&buffer, 95);
-        p2(&buffer, npc->vislevel);
+        p2_12(&buffer, npc->vislevel);
     }
     if( npc->resizeh != 128 )
     {
         p1(&buffer, 97);
-        p2(&buffer, npc->resizeh);
+        p2_12(&buffer, npc->resizeh);
     }
     if( npc->resizev != 128 )
     {
         p1(&buffer, 98);
-        p2(&buffer, npc->resizev);
+        p2_12(&buffer, npc->resizev);
     }
     if( npc->alwaysontop )
         p1(&buffer, 99);
     if( npc->ambient != 0 )
     {
         p1(&buffer, 100);
-        p1b(&buffer, npc->ambient);
+        p1s(&buffer, npc->ambient);
     }
     if( npc->contrast != 0 )
     {
         p1(&buffer, 101);
-        p1b(&buffer, npc->contrast / 5);
+        p1s(&buffer, npc->contrast / 5);
     }
     if( npc->headicon != -1 )
     {
         p1(&buffer, 102);
-        p2(&buffer, npc->headicon);
+        p2_12(&buffer, npc->headicon);
     }
     if( npc->turnspeed != 32 )
     {
         p1(&buffer, 103);
-        p2(&buffer, npc->turnspeed);
+        p2_12(&buffer, npc->turnspeed);
     }
 
     p1(&buffer, 0);

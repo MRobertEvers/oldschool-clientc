@@ -40,7 +40,7 @@
 static int
 npc_b669_count(struct RSCache_Buffer* buffer)
 {
-    return gushortsmart(buffer);
+    return gsmart1or2(buffer);
 }
 
 static void
@@ -61,7 +61,7 @@ npc_b669_read_model_list(
     *out_count = length > 0 ? length : 0;
 
     for( int i = 0; i < length; i++ )
-        (*out_ids)[i] = gvaruint(buffer);
+        (*out_ids)[i] = gsmart2or4(buffer);
 }
 
 static void
@@ -88,8 +88,8 @@ npc_b669_read_pairs(
 
     for( int i = 0; i < length; i++ )
     {
-        (*out_from)[i] = g2(buffer);
-        (*out_to)[i] = g2(buffer);
+        (*out_from)[i] = g2_12(buffer);
+        (*out_to)[i] = g2_12(buffer);
     }
 }
 
@@ -100,7 +100,7 @@ npc_b669_read_string(
     char** slot)
 {
     assert(slot);
-    char* s = gcstring(buffer);
+    char* s = gjstr(buffer);
     RSCACHE_FREE(*slot);
     *slot = s;
 }
@@ -177,7 +177,7 @@ npc_b669_members_op_get(
 {
     (void)record;
     (void)state;
-    char* discarded = gcstring(buffer);
+    char* discarded = gjstr(buffer);
     RSCACHE_FREE(discarded);
     return true;
 }
@@ -240,7 +240,7 @@ npc_b669_head_icon_get(
     assert(npc->head_icon_sprite_index);
     npc->head_icon_count = 1;
     npc->head_icon_archive_ids[0] = -1;
-    npc->head_icon_sprite_index[0] = (short)g2(buffer);
+    npc->head_icon_sprite_index[0] = (short)g2_12(buffer);
     return true;
 }
 
@@ -256,9 +256,9 @@ npc_b669_read_morphs(
     struct RSCache_Dat2ConfigNpc* npc,
     bool has_extra_short)
 {
-    g4(buffer);
+    g4_1234(buffer);
     if( has_extra_short )
-        g2(buffer);
+        g2_12(buffer);
 
     int length = g1(buffer);
     RSCACHE_FREE(npc->configs);
@@ -271,11 +271,11 @@ npc_b669_read_morphs(
     npc->configs_count = length;
     for( int i = 0; i < length; i++ )
     {
-        int id = g2(buffer);
+        int id = g2_12(buffer);
         npc->configs[i] = id == 0xFFFF ? -1 : id;
     }
 
-    g4(buffer);
+    g4_1234(buffer);
 }
 
 static bool
@@ -311,10 +311,10 @@ npc_b669_consume_4g2_get(
 {
     (void)record;
     (void)state;
-    g2(buffer);
-    g2(buffer);
-    g2(buffer);
-    g2(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
     return true;
 }
 
@@ -327,9 +327,9 @@ npc_b669_consume_3g2_g1_get(
 {
     (void)record;
     (void)state;
-    g2(buffer);
-    g2(buffer);
-    g2(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
     g1(buffer);
     return true;
 }
@@ -343,7 +343,7 @@ npc_b669_consume_g2_g1_get(
 {
     (void)record;
     (void)state;
-    g2(buffer);
+    g2_12(buffer);
     g1(buffer);
     return true;
 }
@@ -357,7 +357,7 @@ npc_b669_consume_varshort_get(
 {
     (void)record;
     (void)state;
-    gushortsmart(buffer);
+    gsmart1or2(buffer);
     return true;
 }
 
@@ -371,7 +371,7 @@ npc_b669_consume_6varshort_get(
     (void)record;
     (void)state;
     for( int i = 0; i < 6; i++ )
-        gushortsmart(buffer);
+        gsmart1or2(buffer);
     return true;
 }
 
@@ -386,7 +386,7 @@ npc_b669_consume_g4_list_get(
     (void)state;
     int length = npc_b669_count(buffer);
     for( int i = 0; i < length; i++ )
-        g4(buffer);
+        g4_1234(buffer);
     return true;
 }
 
@@ -401,7 +401,7 @@ npc_b669_consume_g2_list_get(
     (void)state;
     int length = npc_b669_count(buffer);
     for( int i = 0; i < length; i++ )
-        g2(buffer);
+        g2_12(buffer);
     return true;
 }
 

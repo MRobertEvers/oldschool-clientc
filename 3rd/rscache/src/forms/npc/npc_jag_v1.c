@@ -10,7 +10,7 @@
  *   30..39 ops (30..34 stored, "hidden" any case clears; 35..39 read, dropped)
  *   40 recolour pairs    60 head models    90/91/92 resize x/y/z
  *   93 minimap off    95 vislevel    97/98 resize h/v    99 alwaysontop
- *   100 ambient (g1b)    101 contrast (g1b * 5)    102 headicon    103 turnspeed
+ *   100 ambient (g1s)    101 contrast (g1s * 5)    102 headicon    103 turnspeed
  *
  * The record has no presence bits: every row is NO_FIELD and each `put`
  * writes its opcode when the value differs from the type's default, which is
@@ -89,7 +89,7 @@ npc_jag_read_ids(
     *ids = npc_jag_alloc_ints(n);
     *count = n;
     for( int i = 0; i < n; i++ )
-        (*ids)[i] = g2(buffer);
+        (*ids)[i] = g2_12(buffer);
 }
 
 static void
@@ -105,7 +105,7 @@ npc_jag_put_ids(
     p1(buffer, code);
     p1(buffer, count);
     for( int i = 0; i < count; i++ )
-        p2(buffer, ids[i]);
+        p2_12(buffer, ids[i]);
 }
 
 static bool
@@ -156,7 +156,7 @@ npc_jag_name_get(
 {
     (void)state;
     RSCACHE_FREE(NPCJ(record)->name);
-    NPCJ(record)->name = gstringnewline(buffer);
+    NPCJ(record)->name = gstrnl(buffer);
     return true;
 }
 
@@ -169,7 +169,7 @@ npc_jag_name_put(
     if( !NPCJ_C(record)->name )
         return;
     p1(buffer, row->code);
-    pjstr(buffer, NPCJ_C(record)->name, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, NPCJ_C(record)->name);
 }
 
 static bool
@@ -180,7 +180,7 @@ npc_jag_desc_get(
 {
     (void)state;
     RSCACHE_FREE(NPCJ(record)->desc);
-    NPCJ(record)->desc = gstringnewline(buffer);
+    NPCJ(record)->desc = gstrnl(buffer);
     return true;
 }
 
@@ -193,7 +193,7 @@ npc_jag_desc_put(
     if( !NPCJ_C(record)->desc )
         return;
     p1(buffer, row->code);
-    pjstr(buffer, NPCJ_C(record)->desc, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, NPCJ_C(record)->desc);
 }
 
 /* The scalar opcodes differ only in member, width and default: a get/put pair
@@ -215,21 +215,21 @@ npc_jag_desc_put(
         PUT(buffer, NPCJ_C(record)->MEMBER);                                                       \
     }
 
-NPC_JAG_SCALAR(size, size, g1b, p1b, 1)
-NPC_JAG_SCALAR(readyanim, readyanim, g2, p2, -1)
-NPC_JAG_SCALAR(resizex, resizex, g2, p2, -1)
-NPC_JAG_SCALAR(resizey, resizey, g2, p2, -1)
-NPC_JAG_SCALAR(resizez, resizez, g2, p2, -1)
-NPC_JAG_SCALAR(vislevel, vislevel, g2, p2, -1)
-NPC_JAG_SCALAR(resizeh, resizeh, g2, p2, 128)
-NPC_JAG_SCALAR(resizev, resizev, g2, p2, 128)
-NPC_JAG_SCALAR(ambient, ambient, g1b, p1b, 0)
-NPC_JAG_SCALAR(headicon, headicon, g2, p2, -1)
-NPC_JAG_SCALAR(turnspeed, turnspeed, g2, p2, 32)
+NPC_JAG_SCALAR(size, size, g1s, p1s, 1)
+NPC_JAG_SCALAR(readyanim, readyanim, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(resizex, resizex, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(resizey, resizey, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(resizez, resizez, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(vislevel, vislevel, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(resizeh, resizeh, g2_12, p2_12, 128)
+NPC_JAG_SCALAR(resizev, resizev, g2_12, p2_12, 128)
+NPC_JAG_SCALAR(ambient, ambient, g1s, p1s, 0)
+NPC_JAG_SCALAR(headicon, headicon, g2_12, p2_12, -1)
+NPC_JAG_SCALAR(turnspeed, turnspeed, g2_12, p2_12, 32)
 
 #undef NPC_JAG_SCALAR
 
-/* Stored pre-scaled by 5 (`g1b * 5`); the put undoes it. */
+/* Stored pre-scaled by 5 (`g1s * 5`); the put undoes it. */
 static bool
 npc_jag_contrast_get(
     void* record,
@@ -237,7 +237,7 @@ npc_jag_contrast_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    NPCJ(record)->contrast = g1b(buffer) * 5;
+    NPCJ(record)->contrast = g1s(buffer) * 5;
     return true;
 }
 
@@ -250,7 +250,7 @@ npc_jag_contrast_put(
     if( NPCJ_C(record)->contrast == 0 )
         return;
     p1(buffer, row->code);
-    p1b(buffer, NPCJ_C(record)->contrast / 5);
+    p1s(buffer, NPCJ_C(record)->contrast / 5);
 }
 
 /* Payload-free opcodes: one bool each, written when it is not the default. */
@@ -329,7 +329,7 @@ npc_jag_walk_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    NPCJ(record)->walkanim = g2(buffer);
+    NPCJ(record)->walkanim = g2_12(buffer);
     return true;
 }
 
@@ -349,7 +349,7 @@ npc_jag_walk_put(
     if( npc_jag_has_turns(npc) || npc->walkanim == -1 )
         return;
     p1(buffer, row->code);
-    p2(buffer, npc->walkanim);
+    p2_12(buffer, npc->walkanim);
 }
 
 /* Opcode 17: walk + back/right/left. */
@@ -361,10 +361,10 @@ npc_jag_walk_turns_get(
 {
     struct RSCache_Dat1ConfigNpc* npc = NPCJ(record);
     (void)state;
-    npc->walkanim = g2(buffer);
-    npc->walkanim_b = g2(buffer);
-    npc->walkanim_r = g2(buffer);
-    npc->walkanim_l = g2(buffer);
+    npc->walkanim = g2_12(buffer);
+    npc->walkanim_b = g2_12(buffer);
+    npc->walkanim_r = g2_12(buffer);
+    npc->walkanim_l = g2_12(buffer);
     return true;
 }
 
@@ -378,10 +378,10 @@ npc_jag_walk_turns_put(
     if( !npc_jag_has_turns(npc) )
         return;
     p1(buffer, row->code);
-    p2(buffer, npc->walkanim);
-    p2(buffer, npc->walkanim_b);
-    p2(buffer, npc->walkanim_r);
-    p2(buffer, npc->walkanim_l);
+    p2_12(buffer, npc->walkanim);
+    p2_12(buffer, npc->walkanim_b);
+    p2_12(buffer, npc->walkanim_r);
+    p2_12(buffer, npc->walkanim_l);
 }
 
 /* Opcodes 30..39: a newline-terminated op. 35..39 are read and dropped; an op
@@ -393,7 +393,7 @@ npc_jag_op_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat1ConfigNpc* npc = NPCJ(record);
-    char* action = gstringnewline(buffer);
+    char* action = gstrnl(buffer);
     int op_idx = state->code - 30;
     if( op_idx >= 5 )
     {
@@ -453,7 +453,7 @@ npc_jag_op_put(
     if( !NPCJ_C(record)->op[i] )
         return;
     p1(buffer, row->code);
-    pjstr(buffer, NPCJ_C(record)->op[i], RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, NPCJ_C(record)->op[i]);
 }
 
 /* Opcode 40: recolour pairs (never freed a previous list). */
@@ -471,8 +471,8 @@ npc_jag_recol_get(
     npc->recol_count = count;
     for( int i = 0; i < count; i++ )
     {
-        npc->recol_s[i] = g2(buffer);
-        npc->recol_d[i] = g2(buffer);
+        npc->recol_s[i] = g2_12(buffer);
+        npc->recol_d[i] = g2_12(buffer);
     }
     return true;
 }
@@ -492,8 +492,8 @@ npc_jag_recol_put(
     p1(buffer, npc->recol_count);
     for( int i = 0; i < npc->recol_count; i++ )
     {
-        p2(buffer, npc->recol_s[i]);
-        p2(buffer, npc->recol_d[i]);
+        p2_12(buffer, npc->recol_s[i]);
+        p2_12(buffer, npc->recol_d[i]);
     }
 }
 
