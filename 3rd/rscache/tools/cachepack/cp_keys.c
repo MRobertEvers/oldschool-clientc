@@ -527,6 +527,22 @@ cp_ctx_fields(
 }
 
 void
+cp_state_path(
+    const struct CP_Ctx* ctx,
+    const char* file,
+    char* out,
+    size_t cap)
+{
+    assert(ctx);
+    assert(file);
+    assert(out);
+    if( ctx->statedir[0] )
+        snprintf(out, cap, "%s/%s", ctx->statedir, file);
+    else
+        snprintf(out, cap, "%s/pack/%s", ctx->srcdir, file);
+}
+
+void
 cp_ctx_fields_free(struct CP_Ctx* ctx)
 {
     if( !ctx )

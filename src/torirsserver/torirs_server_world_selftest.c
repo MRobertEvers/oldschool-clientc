@@ -5316,10 +5316,12 @@ selftest_backpack_op_interrupts(struct ToriRSServer* srv)
             npc->huntmode = TORIRSSERVER_HUNT_NONE;
             npc->max_hitpoints = 400;
             npc->hitpoints = 400;
-            p->stat_level[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            p->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            ToriRSServer_CombatSyncHitpoints(p);
-            p->hitpoints = p->max_hitpoints;
+            /* Through CombatSetLevel, xp and all: the base level is the xp's
+             * (`ToriRSServer_CombatAddXp` re-reads it, as LostCity's addXp
+             * does), so a level written without its xp lasted until the first
+             * hit that landed paid Hitpoints xp -- level 1 again, and the
+             * goblin's next swing killed the player mid-section. */
+            ToriRSServer_CombatSetLevel(p, TORIRSSERVER_STAT_HITPOINTS, 99);
             worn_set(p, TORIRSSERVER_WEAR_WEAPON, -1, 0);
 
             /* 1. Pathing, then a backpack op. */
@@ -21158,6 +21160,8 @@ ToriRSServer_WorldSelftest(void)
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "quest_cooksassistant");
                 int latest =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_latest_quest_journal");
+                int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
+                int cook_before;
                 static struct ToriRSServerCapture arm;
                 static struct ToriRSServerCapture capture;
                 int mask = -1;
@@ -21228,6 +21232,12 @@ ToriRSServer_WorldSelftest(void)
 
                 if( latest > 0 )
                     ToriRSServer_VarpPut(player, latest, -1);
+                /* Started, so the trigger opens the journal itself: a quest
+                 * not started opens its overview instead (RSProx index 4375
+                 * [12]; quest_journal.rs2 ~quest_journal_open_by_id). */
+                cook_before = cookquest > 0 ? ToriRSServer_Varp(player, cookquest) : 0;
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, 1);
 
                 ToriRSServer_CaptureBegin(srv, &capture);
                 selftest_handle(player, PKTOUT_NAME_IF_BUTTON1, button, sizeof(button));
@@ -21264,10 +21274,12 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(group == journal,
                                    "View-journal should mount questjournal (%d), got %d",
                                    journal, group);
-                    SELFTEST_CHECK(type == 0,
-                                   "questjournal should mount as a modal (type 0), got %d",
+                    SELFTEST_CHECK(type == 1,
+                                   "questjournal should mount as an overlay (type 1), got %d",
                                    type);
                 }
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, cook_before);
             }
 
             ToriRSServer_ScriptsFree(srv);
@@ -21357,8 +21369,13 @@ ToriRSServer_WorldSelftest(void)
         {
             int list = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questlist:list");
             int journal = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "questjournal");
+            /* The journal is an overlay in the floater, not a main modal:
+             * every recorded mount (1,718, rev 231..243; RSProx index 4685
+             * [310]) is `floater (161:18) type=overlay`
+             * (interface_questjournal/scripts/quest_journal.rs2
+             * ~quest_journal_mount). */
             int slot = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
-                                              "toplevel_osrs_stretch:mainmodal");
+                                              "toplevel_osrs_stretch:floater");
             int qj1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:qj1");
             int title = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:title");
             int journal_switch =
@@ -21483,9 +21500,9 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(group == journal,
                                "should mount questjournal (%d), got %d", journal, group);
                 SELFTEST_CHECK(target == slot,
-                               "should mount into toplevel mainmodal (%d), got %d", slot, target);
-                SELFTEST_CHECK(type == 0, "questjournal should mount as a modal (type 0), got %d",
-                               type);
+                               "should mount into the toplevel floater (%d), got %d", slot, target);
+                SELFTEST_CHECK(type == 1,
+                               "questjournal should mount as an overlay (type 1), got %d", type);
             }
 
             if( run_at >= 0 )
@@ -21505,8 +21522,10 @@ ToriRSServer_WorldSelftest(void)
                 {
                     SELFTEST_CHECK(script_id == 2523,
                                    "layout clientscript should be 2523, got %d", script_id);
-                    SELFTEST_CHECK(argv[0] == 1,
-                                   "2523's first arg resets scroll (1), got %d", argv[0]);
+                    /* False in 577 of 578 recorded opens (quest_journal.rs2
+                     * ~quest_journal's mount note). */
+                    SELFTEST_CHECK(argv[0] == 0,
+                                   "2523's first arg is 0 as Jagex sends it, got %d", argv[0]);
                     if( qj_lines > 0 )
                     {
                         SELFTEST_CHECK(argv[1] == ToriRSServer_Varp(player, qj_lines),
@@ -26467,11 +26486,16 @@ ToriRSServer_WorldSelftest(void)
             /* Side-stone keys: a character with none gets OldSchool's stock
              * layout (~settings_keybinding_defaults); varp 1224 holds combat,
              * stats, journal, inventory, worn and prayer in 5-bit slots, values
-             * 1..12 F1..F12 and 13 Esc. One the player has set is left alone. */
+             * 1..12 F1..F12 and 13 Esc, and in bit 31 "Esc closes the current
+             * interface" (varbit_keybinding_esc_to_close), which the same proc
+             * turns on: every one of the 907 cached RSProx login bursts that
+             * carries it sends 1 (settings_side.rs2). One the player has set is
+             * left alone. */
             {
                 int keys1 = ToriRSServer_ContentSymbol(
                     TORIRSSERVER_PACK_VARP, "varp_sidestone_keybindings_1");
-                int const stock = 1 | (2 << 5) | (3 << 10) | (13 << 15) | (4 << 20) | (5 << 25);
+                int const stock = (int)(1u | (2u << 5) | (3u << 10) | (13u << 15) | (4u << 20) |
+                                        (5u << 25) | (1u << 31));
 
                 SELFTEST_CHECK(keys1 >= 0 && ToriRSServer_Varp(player, keys1) == stock,
                                "[login] should give a fresh character the stock F-keys "
@@ -30776,10 +30800,13 @@ ToriRSServer_WorldSelftest(void)
          * a half-loaded overlay — the failure that actually happens, a merge
          * dropping one source file — is also caught, at the price of this line
          * moving with the content. 293 -> 298 with the Water Ravine dungeon's
-         * five doors (content 43f4303f5f). Cache records only: a minted copy
-         * (The Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
-        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 298,
-                       "and doors.loc states door_closed 298 times for cache records, got %d",
+         * five doors (content 43f4303f5f). 298 -> 297 with Family Crest's
+         * Witchaven lever door, famcrest_doori2h1, which left doors.loc for the
+         * quest's own [oploc1] (crest_witchaven.rs2; content d68478d1f, "Family
+         * Crest from RSProx"). Cache records only: a minted copy (The
+         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
+        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 297,
+                       "and doors.loc states door_closed 297 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));
         {
             int gate_main_closed =
@@ -32608,51 +32635,15 @@ ToriRSServer_WorldSelftest(void)
                            "the gate should open once leverh reads down and leveri2 reads up");
 
             /*
-             * The rest of this quest's fixes (Chronozon's real
-             * ~chronozon_spell dispatch, goldrock2's mining_table row,
-             * ~quest_complete_rewards, the gauntlet imbue) via
-             * quests/quest_crest/scripts/crest_selftest.rs2's
-             * [debugproc,crestrun] -- dialogue-mirrored where content is
-             * ~p_choice*-gated, real proc calls everywhere it is not (same
-             * precedent as ::herorun/::scorpcatcherrun).
+             * The rest of this quest (Chronozon's four blasts through
+             * ~chronozon_spell, the perfect-gold zone, the rewards) was
+             * quest_crest/scripts/crest_selftest.rs2's [debugproc,crestrun], a
+             * mirrored state ladder. The quest was rebuilt from RSProx (content
+             * d68478d1f) and that debugproc deleted with it; the quest is now
+             * walked end to end, every blast landed for real, by
+             * test/quests/crest.lua. Only this real-[oploc1] lever puzzle is
+             * still this file's.
              */
-            {
-                static struct ToriRSServerCapture crestrun_capture;
-                int crestrun_said_ok = 0;
-
-                ToriRSServer_CaptureBegin(srv, &crestrun_capture);
-                ToriRSServer_ScriptsRunDebugproc(srv, "crestrun");
-                ToriRSServer_CaptureEnd(srv);
-                for( int i = ToriRSServer_CaptureFindNamed(&crestrun_capture, PKT_NAME_MESSAGE_GAME, 0); i >= 0;
-                     i = ToriRSServer_CaptureFindNamed(&crestrun_capture, PKT_NAME_MESSAGE_GAME, i + 1) )
-                {
-                    const struct ToriRSServerCapturedPacket* packet = &crestrun_capture.packets[i];
-                    const char* text;
-
-                    text = selftest_message_text(srv, packet);
-                    if( !text )
-                        continue;
-                    if( strstr(text, "CRESTRUN") == NULL )
-                        continue;
-                    fprintf(stderr, "  %s\n", text);
-                    if( strstr(text, "CRESTRUN OK") != NULL )
-                        crestrun_said_ok = 1;
-                }
-                SELFTEST_CHECK(crestrun_said_ok, "::crestrun should reach its OK line");
-
-                /*
-                 * `crestrun` calls the real `~quest_complete_rewards`, which
-                 * queues the quest-completion scroll as a MAINMODAL
-                 * (questscroll.rs2) — closed only by a real click on
-                 * `questscroll:close_button`, which nothing here simulates.
-                 * See the identical fix and comment on the mass `::complete`
-                 * sweep in "quest journal" above; this is the same gap on a
-                 * different call site; a NORMAL timer/queue check anywhere
-                 * later in this run silently starves on it otherwise.
-                 */
-                ToriRSServer_ScriptsProcessQueues(srv);
-                ToriRSServer_WorldCloseModal(srv);
-            }
         }
 
         /*
@@ -32661,7 +32652,7 @@ ToriRSServer_WorldSelftest(void)
          * -- dialogue/queue/label branches mirrored where content is
          * ~p_choice*-gated or not independently callable cross-file, real
          * proc calls (~tree_journal, ~quest_complete_rewards) everywhere it
-         * is not. Same precedent as ::crestrun above.
+         * is not. Same precedent as ::herorun / ::scorpcatcherrun.
          */
         {
             static struct ToriRSServerCapture treerun_capture;
@@ -43191,6 +43182,40 @@ ToriRSServer_WorldSelftest(void)
             if( flee_steps >= 6 )
             {
                 int worst = 0;
+                /* Bystanders, out of the way for the chase and put back after. */
+                static int bystander_slot[TORIRSSERVER_NPC_MAX];
+                static int bystander_blockwalk[TORIRSSERVER_NPC_MAX];
+                int bystanders = 0;
+
+                /*
+                 * The courtyard's other npcs stop blocking for the length of
+                 * the chase.
+                 *
+                 * The route is chosen as one a naive stepper can follow on the
+                 * MAP, but the spider's step also reads npc occupancy
+                 * (`npc_travel_extra`), and Lumbridge roams: Hans patrols the
+                 * castle, and the Lumbridge spawns (m50_50.spawn) put a
+                 * deadman_guard_lumbridge at 3221,3222, one tile off this
+                 * route. One wandered onto 3219,3223 and the spider stood
+                 * behind it at 3220 for the rest of the stanza -- correctly:
+                 * npcs block npcs, and that is a body-block, not a broken
+                 * chase. What this stanza tests is pursuit, so the bystanders
+                 * are made blockwalk=none here rather than the route being
+                 * re-rolled until nobody happens to be on it.
+                 */
+                for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
+                {
+                    struct ToriRSServerNpc* other = &srv->npcs[i];
+
+                    if( i == spider || !other->active || other->level != npc->level ||
+                        other->blockwalk == 0 ||
+                        abs(other->x - home_x) > 16 || abs(other->z - home_z) > 16 )
+                        continue;
+                    bystander_slot[bystanders] = i;
+                    bystander_blockwalk[bystanders] = other->blockwalk;
+                    bystanders++;
+                    ToriRSServer_WorldNpcSetBlockwalk(other, 0);
+                }
 
                 /* Put it home and stand on the first tile of the route.
                  * `selftest_park_player` clears every combat target, so
@@ -43357,6 +43382,14 @@ ToriRSServer_WorldSelftest(void)
                                    npc->wander_radius,
                                "and wanders home to within its radius %d, at %d,%d from %d,%d",
                                npc->wander_radius, npc->x, npc->z, home_x, home_z);
+
+                for( int i = 0; i < bystanders; i++ )
+                {
+                    struct ToriRSServerNpc* other = &srv->npcs[bystander_slot[i]];
+
+                    if( other->active )
+                        ToriRSServer_WorldNpcSetBlockwalk(other, bystander_blockwalk[i]);
+                }
             }
         }
     }
