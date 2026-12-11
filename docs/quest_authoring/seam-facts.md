@@ -491,7 +491,7 @@ sets only the stage, so a setup that uses the temple route adds `::setvar varp67
 (g) A `~mesbox` opened out in Mort Myre can be closed a tick later by a ghast's attack (`chat.play`
 answers "no dialogue is open" with a mesbox-p1 shot). Ask for such pages inside the grotto.
 
-(h) The lane's tab name for skills is `stats` (revconfig/osrs239/osrs239_dat2_cache.ini `[tabs]`).
+(h) The lane's tab name for skills is `stats` (revconfig/osrs239/client_revconfig_osrs239.ini `[tabs]`).
 
 (i) Observatory professor: "Talk about Treasure Trails." appears only while a coordinate clue is in
 the pack (the LostCity gate); `chat.play` drives the chart objbox as `*`. The Dwarf Cannon guards:

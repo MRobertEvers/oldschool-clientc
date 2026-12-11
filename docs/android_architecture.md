@@ -336,7 +336,7 @@ repo                                  device
 ────                                  ──────
 manifests/manifest_osrs239_bench.ini  /sdcard/Android/data/com.torirs.client/files/
   dir=../cache.osrs239                  manifests/manifest_osrs239_bench.ini
-  revconfig_ui=../revconfig/...         revconfig/osrs239/...
+  client_revconfig_ui=../revconfig/...         revconfig/osrs239/...
 cache.osrs239/                          cache.osrs239/
 revconfig/osrs239/
 ```

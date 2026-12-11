@@ -42,7 +42,7 @@ c=gameframe
 ```
 
 Everything after `revconfig:` is ordinary RevConfig. A block here can be lifted
-into a standalone `revconfig_ui=` file, or the other way round, unchanged.
+into a standalone `client_revconfig_ui=` file, or the other way round, unchanged.
 Sections *without* the prefix are skipped entirely — the boot dialect keeps its
 own keys.
 
@@ -50,8 +50,8 @@ Load order (`uibuilder_manifest_from_sources`, `uitree_builder_manifest.c`):
 
 | # | Source | Manifest key |
 | --- | --- | --- |
-| 1 | shared UI config | `revconfig_ui=` |
-| 2 | shared cache-asset config | `revconfig_cache=` |
+| 1 | shared UI config | `client_revconfig_ui=` |
+| 2 | shared cache-asset config | `client_revconfig=` |
 | 3 | the manifest's own `[revconfig:…]` sections | — |
 
 Order is sibling order, so inline records **append after** a shared file's
@@ -74,7 +74,7 @@ reader treats `\r` as a line terminator (`3rd/ini/ini.c`), so untranslated bytes
 go straight through.
 
 This had been live on the `chrome=revconfig` lanes (rs254, rs377) for as long as
-they have existed on Windows: their `revconfig_ui=` / `revconfig_cache=` files
+they have existed on Windows: their `client_revconfig_ui=` / `client_revconfig=` files
 were never loaded. Pinned by `test-uitree-builder`, whose fixture is CRLF on
 purpose.
 

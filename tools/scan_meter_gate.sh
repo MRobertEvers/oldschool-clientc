@@ -37,8 +37,8 @@ OUT="$(mktemp -d "${TMPDIR:-/tmp}/scan_meter_gate.XXXXXX")"
 # it can live outside the tree.
 sed -e "s#^dir=.*#dir=$REPO/cache.$WORLD#" \
     -e "s#^transport=.*#transport=embed#" \
-    -e "s#^revconfig_ui=\.\./#revconfig_ui=$REPO/#" \
-    -e "s#^revconfig_cache=\.\./#revconfig_cache=$REPO/#" \
+    -e "s#^client_revconfig_ui=\.\./#client_revconfig_ui=$REPO/#" \
+    -e "s#^client_revconfig=\.\./#client_revconfig=$REPO/#" \
     -e "s#^out=\.\./#out=$REPO/#" \
     "$REPO/manifests/manifest_$WORLD.ini" > "$OUT/$WORLD.ini"
 

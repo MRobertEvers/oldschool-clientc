@@ -227,7 +227,7 @@ resolves on the phone exactly as on the desktop, unedited:
 ```
 /sdcard/Android/data/com.torirs.client/files/
     manifests/       ← the boot menu reads this
-    revconfig/       ← what revconfig_ui= points at
+    revconfig/       ← what client_revconfig_ui= points at
     cache.osrs239/   ← what dir= points at
     extra_args.txt   ← optional
     preferences.ini  ← written by the client

@@ -8,11 +8,11 @@ must never disagree:
             tree's dat2 lane (--rev, default osrs243) from OSRS-Content/osrs-content/pack/3_interfaces.pack and
             each interface's own .compack (falling back to counting an .if
             file's `[name]` section headers, loudly, when a .compack is
-            missing), into revconfig/<rev>/<rev>_dat2_roles.gen.ini -- a
+            missing), into revconfig/<rev>/client_revconfig_<rev>_roles.gen.ini -- a
             SEPARATE file chained by the existing loader
             (src/engine/uitree_role_load.c:206-221, and
             src/revconfig/revconfig_refs.c beside it), never into the
-            hand-edited <rev>_dat2_cache.ini. A generator that rewrites a
+            hand-edited client_revconfig_<rev>.ini. A generator that rewrites a
             file a person also edits loses that person's work the first time
             it runs.
   --check   regenerate into memory, diff against what is committed (a missing
@@ -21,13 +21,13 @@ must never disagree:
             App_RoleDeriveFallback (src/app/app_role_derive.c) knows, and that
             every `iface(<name>` a generated match= line references resolves
             to an `[iface:<name>]` section somewhere in this file or in the
-            hand-edited <rev>_dat2_cache.ini it sits beside.
+            hand-edited client_revconfig_<rev>.ini it sits beside.
 
 The lane is the content tree's revision. osrs-content was rev 241 from
 7c6ac729f (rev 242 since 2026-11-07, rev 243 since 2026-12-01), and the osrs241 file was copied from
 osrs239's then and never regenerated: 241 inserts chatbox component 48, so chat_modal_host still said
 567 where chatmodal is 568, and every quest dialogue read as "no dialogue is
-open". revconfig/osrs239/osrs239_dat2_roles.gen.ini is frozen at its last rev-239
+open". revconfig/osrs239/client_revconfig_osrs239_roles.gen.ini is frozen at its last rev-239
 generation; no tree here can regenerate it.
 
 `make -C src check-revconfig-roles` runs `--check` with no arguments.
@@ -61,8 +61,8 @@ HAND_EDITED_INI = None
 def set_rev(rev):
     global REV, OUT_PATH, HAND_EDITED_INI
     REV = rev
-    OUT_PATH = os.path.join(REPO_ROOT, "revconfig", rev, rev + "_dat2_roles.gen.ini")
-    HAND_EDITED_INI = os.path.join(REPO_ROOT, "revconfig", rev, rev + "_dat2_cache.ini")
+    OUT_PATH = os.path.join(REPO_ROOT, "revconfig", rev, "client_revconfig_" + rev + "_roles.gen.ini")
+    HAND_EDITED_INI = os.path.join(REPO_ROOT, "revconfig", rev, "client_revconfig_" + rev + ".ini")
 
 # Every fact App_RoleDeriveFallback answers for on this lane today. Mirror
 # this list by hand when that file's vocabulary grows -- keeping the two in
@@ -267,7 +267,7 @@ def generate():
     lines.append("; `make -C src check-revconfig-roles` fails if this drifts from the pack.")
     lines.append(";")
     lines.append(
-        "; Chained beside {}_dat2_cache.ini (src/engine/uitree_role_load.c:206-221,".format(REV)
+        "; Chained beside client_revconfig_{}.ini (src/engine/uitree_role_load.c:206-221,".format(REV)
     )
     lines.append(
         "; src/revconfig/revconfig_refs.c), never into it. Source of truth: OSRS-Content/"
