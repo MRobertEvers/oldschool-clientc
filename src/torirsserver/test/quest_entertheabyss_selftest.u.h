@@ -269,7 +269,7 @@ selftest_quest_entertheabyss(struct ToriRSServer* srv, struct ToriRSServerPlayer
     SELFTEST_CHECK(npc_wildy >= 0 && npc_varrock >= 0 && npc_aubury >= 0 &&
                        npc_sedridor >= 0 && npc_cromperty >= 0 && obj_empty >= 0 &&
                        obj_full >= 0 && obj_book >= 0 && obj_pouch >= 0 &&
-                       varp_eta >= 0 && varp_rm >= 0 && varp_eta < TORIRSSERVER_VARP_COUNT &&
+                       varp_eta >= 0 && varp_rm >= 0 && ToriRSServer_VarpSlot(varp_eta) >= 0 &&
                        chatmenu > 0 && stat_rc >= 0,
                    "Enter the Abyss symbols should resolve");
     if( npc_wildy < 0 || npc_varrock < 0 || obj_empty < 0 || varp_eta < 0 ||
@@ -292,9 +292,9 @@ selftest_quest_entertheabyss(struct ToriRSServer* srv, struct ToriRSServerPlayer
     }
     ToriRSServer_VarpPut(player, varp_eta, 0);
     ToriRSServer_VarpPut(player, varp_rm, 0);
-    if( varp_warp >= 0 && varp_warp < TORIRSSERVER_VARP_COUNT )
+    if( varp_warp >= 0 && ToriRSServer_VarpSlot(varp_warp) >= 0 )
         ToriRSServer_VarpPut(player, varp_warp, 0);
-    if( varp_skull >= 0 && varp_skull < TORIRSSERVER_VARP_COUNT )
+    if( varp_skull >= 0 && ToriRSServer_VarpSlot(varp_skull) >= 0 )
         ToriRSServer_VarpPut(player, varp_skull, 0);
 
     selftest_park_player(srv, 3106, 3558);
@@ -473,7 +473,7 @@ selftest_quest_entertheabyss(struct ToriRSServer* srv, struct ToriRSServerPlayer
     selftest_park_player(srv, 3106, 3558);
     if( stat_pray >= 0 )
         ToriRSServer_CombatSetLevel(player, stat_pray, 99);
-    if( varp_skull >= 0 && varp_skull < TORIRSSERVER_VARP_COUNT )
+    if( varp_skull >= 0 && ToriRSServer_VarpSlot(varp_skull) >= 0 )
         ToriRSServer_VarpPut(player, varp_skull, 0);
     if( slot_wb < 0 || !srv->npcs[slot_wb].active )
     {
@@ -499,7 +499,7 @@ selftest_quest_entertheabyss(struct ToriRSServer* srv, struct ToriRSServerPlayer
                    player->x, player->z);
     SELFTEST_CHECK(!(player->x == 3040 && player->z == 4832),
                    "entry must not land on the inner-ring centre 3040,4832");
-    if( varp_skull >= 0 && varp_skull < TORIRSSERVER_VARP_COUNT )
+    if( varp_skull >= 0 && ToriRSServer_VarpSlot(varp_skull) >= 0 )
         SELFTEST_CHECK(ToriRSServer_Varp(player, varp_skull) > 0, "entry without bracelet should skull");
     eta_pass("wildy_teleport", "OPNPC4", "outer ring");
     selftest_ack_scene(srv);
