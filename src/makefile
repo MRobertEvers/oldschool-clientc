@@ -1377,6 +1377,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
+	torirsserver/torirs_server_revconfig.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -9906,6 +9907,16 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginIndexTest
+
+# The server revconfig (torirs_server_revconfig.h): its parser, the boot's
+# pack-revconfig check, and the login CRC check it turns on (game updated).
+.PHONY: test-torirsserver-revconfig
+test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
+		torirsserver/test/server_revconfig_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest
 
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the
 # client holds, only to the session's own key, and never seats a second copy.

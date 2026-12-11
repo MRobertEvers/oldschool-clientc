@@ -282,6 +282,18 @@ int
 ToriRSServer_SessionJs5Reload(void);
 
 /**
+ * The CRC of each reference table the JS5 store serves, as its master index
+ * (255/255) states it: `crc[i]` for index i, 0 for an index it does not have.
+ * Returns the entry count (at most `capacity`), or 0 when no store opens.
+ * What a login's CRC block is held to (the server revconfig's [login]
+ * check_crcs).
+ */
+int
+ToriRSServer_SessionJs5ReferenceCrcs(
+    uint32_t* crc,
+    int capacity);
+
+/**
  * Move whatever the transport has into the session and advance as far as the
  * bytes allow: complete the handshake, then decode and dispatch whole packets.
  *
