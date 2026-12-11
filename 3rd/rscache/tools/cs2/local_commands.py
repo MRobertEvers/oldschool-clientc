@@ -136,7 +136,8 @@ LOCAL_BASIC: dict[str, tuple[list[str], list[str], bool]] = {
     # opener) pushes a constant int after the string and the int it passed at
     # 242. 243's shape here. Until cs2_command.gen.h is regenerated (the
     # generator does not read cs2_opcode_meta.c's format since 0b3cb0658),
-    # RSCache_CS2_CommandApplyProfile sets both shapes by revision.
+    # each revision table's cs2 commands form (src/forms/cs2/) states the
+    # shape, installed by RSCache_CS2_CommandApplyProfile.
     "mobile_keyboardshowstring": (["STRING", "INT", "INT"], [], False),
 
     # Command.kt (2021) never gained these, though Opcodes.kt names them. The

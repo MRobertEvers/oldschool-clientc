@@ -17,6 +17,7 @@
 #include "forms/npc/npc_slots.h"
 #include "forms/loc/loc_slots.h"
 #include "forms/misc/misc_slots.h"
+#include "forms/cs2/cs2_slots.h"
 // clang-format on
 
 /*
@@ -57,6 +58,7 @@ struct RSCache_Rev
     struct RSCache_NpcSlots npc;
     struct RSCache_LocSlots loc;
     struct RSCache_MiscSlots misc;
+    struct RSCache_Cs2Slots cs2;
 };
 
 /**

@@ -15,6 +15,7 @@
 #include "../slots/slots_npc.h"
 #include "../slots/slots_loc.h"
 #include "../slots/slots_misc.h"
+#include "../slots/slots_cs2.h"
 
 const struct RSCache_Rev RSCACHE_REV_OSRS231 = {
     .name = "osrs231",
@@ -32,4 +33,5 @@ const struct RSCache_Rev RSCACHE_REV_OSRS231 = {
     .npc = RSCACHE_NPC_SLOTS_OSRS231,
     .loc = RSCACHE_LOC_SLOTS_OSRS231,
     .misc = RSCACHE_MISC_SLOTS_OSRS231,
+    .cs2 = RSCACHE_CS2_SLOTS_OSRS231,
 };
