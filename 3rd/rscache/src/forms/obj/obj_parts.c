@@ -981,7 +981,10 @@ obj_params_release(struct RSCache_Params* params)
 
 /* A repeated 249 replaces the map; the earlier one is freed first (bug O6:
  * gparams overwrites the arrays without freeing them). A 249 with no byte
- * after it reads nothing and leaves the map as it was, as gparams does. */
+ * after it reads nothing and leaves the map as it was, as gparams does (the
+ * record then ends short of a terminator). A map that runs out part way is
+ * dropped by gparams without latching a short read, so its count says so: a
+ * truncated map rejects the record instead of reading as an empty one. */
 static bool
 obj_params_get(
     void* record,
@@ -989,10 +992,12 @@ obj_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    if( RSCache_BufferRemaining(buffer) > 0 )
+    /* -1: no byte left; gparams only logs, and the record ends there. */
+    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
+    if( length >= 0 )
         obj_params_release(&OBJ_DEF(record)->params);
     RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params);
-    return true;
+    return length < 0 || OBJ_DEF(record)->params.count == length;
 }
 
 static void

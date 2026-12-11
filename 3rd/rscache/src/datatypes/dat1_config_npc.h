@@ -45,7 +45,7 @@ struct RSCache_Dat1ConfigNpc
 
 /** Decode a single NPC from a buffer positioned at the start of an entry. Ownership is
  * transferred to the caller. NULL when the entry is malformed -- it runs out
- * before its terminating opcode 0, or names an opcode this layout does not
+ * before its terminating opcode 0 (or mid-payload), or names an opcode this layout does not
  * have (whose width cannot be guessed) -- with the buffer left where the
  * decode stopped. */
 struct RSCache_Dat1ConfigNpc*

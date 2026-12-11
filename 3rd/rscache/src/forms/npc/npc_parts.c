@@ -96,9 +96,13 @@ npc_set_defaults(struct RSCache_Dat2ConfigNpc* npc)
     RSCache_EntityOpsInit(&npc->entity_ops);
 }
 
+/* A decode starts from an empty record: the readers free what a repeated
+ * opcode replaces (N4), so a record that held stale pointers would have them
+ * freed. Its callers allocate zeroed; this makes a stack record safe too. */
 static void
 npc_dat2_init(void* record)
 {
+    memset(record, 0, sizeof(struct RSCache_Dat2ConfigNpc));
     npc_set_defaults(NPCF_DEF(record));
 }
 
@@ -655,9 +659,21 @@ NPCF_FLAG(not_interactable, NOT_INTERACTABLE, npc->is_interactable = false)
 NPCF_FLAG(no_rotation, NO_ROTATION_FLAG, npc->rotation_flag = false)
 /* Opcode 111 before rev 233: isFollower + lowPriorityFollowerOps. */
 NPCF_FLAG(follower, FOLLOWER, npc->is_pet = true; npc->low_priority_follower_ops = true)
-/* Opcode 111 from rev 233: renderPriority = 2. */
-NPCF_FLAG(render_priority_high, RENDER_PRIORITY_HIGH, npc->render_priority = 2;
-          npc->has_render_priority = true)
+/* Opcode 111 from rev 233: renderPriority = 2. Its put is below: 99 and 111
+ * write one member, and the later one on the wire wins. */
+static bool
+npc_render_priority_high_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
+    (void)buffer;
+    (void)state;
+    npc->render_priority = 2;
+    npc->has_render_priority = true;
+    return true;
+}
 /* 122 / 123: flags in OldSchool (u16 payloads in RS2: npc_consume_g2_get). */
 NPCF_FLAG(pet, PET, npc->is_pet = true)
 NPCF_FLAG(low_priority_ops, LOW_PRIORITY_OPS, npc->low_priority_follower_ops = true)
@@ -667,6 +683,43 @@ NPCF_FLAG(hide_for_overlap, HIDE_FOR_OVERLAP, npc->can_hide_for_overlap = true)
 NPCF_FLAG(zbuf_off, ZBUF_OFF, npc->zbuf = false)
 
 #undef NPCF_FLAG
+
+/* From rev 233, where 99 (priority 1) and 111 (priority 2) both state
+ * `render_priority`: a record that stated both holds the value of the one it
+ * read last. Written in table order (99 first), one whose value is 1 would
+ * come back as 2; so then 111 goes first and 99 after it, both from 111's
+ * row, and 99's row writes nothing. */
+static bool
+npc_render_priority_99_last(const struct RSCache_Dat2ConfigNpc* npc)
+{
+    return NPCF_HAS(npc, RENDER_PRIORITY) && NPCF_HAS(npc, RENDER_PRIORITY_HIGH) &&
+           npc->render_priority == 1;
+}
+
+static void
+npc_render_priority_pair_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( NPCF_HAS(npc, RENDER_PRIORITY) && !npc_render_priority_99_last(npc) )
+        p1(buffer, row->code);
+}
+
+static void
+npc_render_priority_high_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, RENDER_PRIORITY_HIGH) )
+        return;
+    p1(buffer, row->code);
+    if( npc_render_priority_99_last(npc) )
+        p1(buffer, 99);
+}
 
 /* ---- movement animations: 14/17 walk, 114/115 run, 116/117 crawl ---------- */
 
@@ -1229,7 +1282,10 @@ npc_params_release(struct RSCache_Params* params)
 
 /* A repeated 249 replaces the map; the earlier one is freed first (N4: gparams
  * overwrites the arrays without freeing them). A 249 with no byte after it
- * reads nothing and leaves the map as it was, as gparams does. */
+ * reads nothing and leaves the map as it was, as gparams does (the record then
+ * ends short of a terminator). A map that runs out part way is dropped by
+ * gparams without latching a short read, so its count says so: a truncated
+ * map rejects the record instead of reading as an empty one. */
 static bool
 npc_params_get(
     void* record,
@@ -1237,10 +1293,12 @@ npc_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    if( RSCache_BufferRemaining(buffer) > 0 )
+    /* -1: no byte left; gparams only logs, and the record ends there. */
+    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
+    if( length >= 0 )
         npc_params_release(&NPCF_DEF(record)->params);
     gparams(buffer, &NPCF_DEF(record)->params);
-    return true;
+    return length < 0 || NPCF_DEF(record)->params.count == length;
 }
 
 static void
@@ -1621,11 +1679,10 @@ npc_multi_check(
     enum NpcMultiShape shape,
     const struct RSCache_Dat2ConfigNpc* npc)
 {
-    if( !npc->configs )
-        return false;
     if( shape == NPC_MULTI_B669 )
     {
-        if( !npc_in(npc->configs_count, 0, 255) )
+        /* An empty list is a NULL `configs` (the reader allocates none). */
+        if( !npc_in(npc->configs_count, 0, 255) || (npc->configs_count > 0 && !npc->configs) )
             return false;
         if( npc->morph_b669_has_extra && !npc_in(npc->morph_b669_extra, 0, 0xFFFF) )
             return false;
@@ -1637,7 +1694,7 @@ npc_multi_check(
         return true;
     }
     /* `length + 1` ids and the trailing slot; the wire length is a byte. */
-    if( !npc_in(npc->configs_count, 2, 257) )
+    if( !npc->configs || !npc_in(npc->configs_count, 2, 257) )
         return false;
     if( !npc_in(npc->varbit_id, -1, 0xFFFE) || !npc_in(npc->varp_index, -1, 0xFFFE) )
         return false;

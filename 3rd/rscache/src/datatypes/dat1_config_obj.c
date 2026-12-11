@@ -54,8 +54,10 @@ RSCache_Dat1ConfigObjDecodeOne(void* data, int size)
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(&obj_jag_v1, obj, &buffer);
     /* Running out of bytes, an unknown opcode and a rejected one (past
      * RSCACHE_DAT1_OBJ_OPCODES_MAX) are malformed DATA: a failed decode, not an
-     * assert (the pre-forms decoder asserted on all but the last). */
-    if( end != RSCACHE_OP_END_TERMINATOR )
+     * assert (the pre-forms decoder asserted on all but the last). So is a
+     * payload read that ran out: the reader latches it without advancing, so
+     * a later byte can still read as the terminator (rsbuffer.h, Short reads). */
+    if( end != RSCACHE_OP_END_TERMINATOR || RSCache_BufferShortRead(&buffer) )
     {
         RSCache_Dat1ConfigObjFree(obj);
         return NULL;

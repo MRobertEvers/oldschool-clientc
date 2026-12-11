@@ -39,7 +39,7 @@
     ROW(F, 95 , RSCACHE_NPC_FIELD_COMBAT_LEVEL,          npc_combat_level_get,            npc_combat_level_put) \
     ROW(F, 97 , RSCACHE_NPC_FIELD_WIDTH_SCALE,           npc_width_scale_get,             npc_width_scale_put) \
     ROW(F, 98 , RSCACHE_NPC_FIELD_HEIGHT_SCALE,          npc_height_scale_get,            npc_height_scale_put) \
-    ROW(F, 99 , RSCACHE_NPC_FIELD_RENDER_PRIORITY,       npc_render_priority_get,         npc_render_priority_put) \
+    ROW(F, 99 , RSCACHE_NPC_FIELD_RENDER_PRIORITY,       npc_render_priority_get,         npc_render_priority_pair_put) \
     ROW(F, 100, RSCACHE_NPC_FIELD_AMBIENT,               npc_ambient_get,                 npc_ambient_put) \
     ROW(F, 101, RSCACHE_NPC_FIELD_CONTRAST,              npc_contrast_get,                npc_contrast_put) \
     ROW(F, 102, RSCACHE_NPC_FIELD_HEAD_ICONS,            npc_head_icon_bitfield_get,      npc_head_icon_bitfield_put) \

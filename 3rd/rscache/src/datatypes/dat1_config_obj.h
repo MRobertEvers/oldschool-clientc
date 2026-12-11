@@ -89,8 +89,8 @@ RSCache_Dat1ConfigObjListNewDecode(
  * Decode a single obj from a raw data buffer. Ownership is transferred to the
  * caller.
  *
- * NULL when the bytes are not a whole record: they run out before the
- * terminator, they name an opcode this layout does not have, or they carry
+ * NULL when the bytes are not a whole record: they run out (mid-payload, or before the
+ * terminator), they name an opcode this layout does not have, or they carry
  * more than RSCACHE_DAT1_OBJ_OPCODES_MAX opcodes. Malformed data is not a
  * contract violation, so none of these asserts.
  */

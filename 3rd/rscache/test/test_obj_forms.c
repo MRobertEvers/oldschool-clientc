@@ -622,6 +622,51 @@ decode_by_op(
     return (int)buffer.position;
 }
 
+/* Does the stream, walked opcode by opcode the old way, reach a 249 whose
+ * params map runs out? gparams drops such a map without latching a short
+ * read, so the old decoder read on as if it were empty; the new one rejects
+ * the record. */
+static int g_params_truncated = 0;
+
+static bool
+params_truncated(
+    int flags,
+    const uint8_t* bytes,
+    int size)
+{
+    struct RSCache_Dat2ConfigObj r;
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
+    Old_Dat2ConfigObjInit(&r);
+    bool truncated = false;
+    while( buffer.position < buffer.size )
+    {
+        int opcode = g1(&buffer);
+        if( opcode == 0 )
+            break;
+        if( opcode == 249 && buffer.position < buffer.size )
+        {
+            struct RSCache_Buffer probe = buffer;
+            struct RSCache_Params params;
+            memset(&params, 0, sizeof(params));
+            int length = buffer.data[buffer.position];
+            RSCache_BufferGparams(&probe, &params);
+            truncated = params.count != length;
+            for( int i = 0; i < params.count; i++ )
+                free(params.values[i]);
+            free(params.keys);
+            free(params.values);
+            free(params.kinds);
+            if( truncated )
+                break;
+        }
+        if( !Old_Dat2ConfigObjDecodeOp(&r, opcode, &buffer, (unsigned)flags) )
+            break;
+    }
+    Old_Dat2ConfigObjFreeInplace(&r);
+    return truncated;
+}
+
 /*
  * Decode `bytes` as form `j` every way there is -- the oracle through a
  * hand-built profile, the new public entry point through a revision profile
@@ -641,15 +686,22 @@ decode_compare(
     struct RSCache_Dat2ConfigObj op_new;
     struct RSCache_Buffer buffer;
 
-    capture_to(capture, 0);
+    /* EXEMPTION (params truncation): a 249 whose map runs out rejects the
+     * record (the old decoders read on as if the map were empty, and logged
+     * what they then met); for such a stream only the rejection is checked,
+     * and its logs go to the uncompared side. */
+    capture_to(capture, 3);
+    bool truncated = params_truncated(k_forms[j].flags, bytes, size);
+    g_params_truncated += truncated;
+    capture_to(capture, truncated ? 3 : 0);
     struct RSCache_Dat2ConfigObj* old_rec =
         Old_Dat2ConfigObjNewDecodeProfile(&g_legacy[j], (char*)bytes, size);
-    capture_to(capture, 1);
+    capture_to(capture, truncated ? 3 : 1);
     struct RSCache_Dat2ConfigObj* rev_rec =
         RSCache_Dat2ConfigObjNewDecodeProfile(&g_revprof[j], (char*)bytes, size);
-    capture_to(capture, 2);
+    capture_to(capture, truncated ? 3 : 2);
     RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
-    RSCache_OpStreamDecode(k_forms[j].decode, &direct, &buffer);
+    enum RSCache_OpEnd direct_end = RSCache_OpStreamDecode(k_forms[j].decode, &direct, &buffer);
     /* The per-opcode protocol logs to a side of its own (not compared). */
     capture_to(capture, 3);
     int at_old = decode_by_op(true, &op_old, k_forms[j].flags, bytes, size);
@@ -658,7 +710,12 @@ decode_compare(
     g_decodes++;
 
     const char* diff;
-    if( (diff = obj_diff(old_rec, &direct)) )
+    if( truncated )
+    {
+        if( direct_end != RSCACHE_OP_END_REJECTED )
+            decode_mismatch(k_forms[j].name, "driver", "truncated params not rejected", bytes, size);
+    }
+    else if( (diff = obj_diff(old_rec, &direct)) )
         decode_mismatch(k_forms[j].name, "driver", diff, bytes, size);
     else if( (diff = obj_diff(old_rec, rev_rec)) )
         decode_mismatch(k_forms[j].name, "slots", diff, bytes, size);
@@ -676,13 +733,13 @@ decode_compare(
     {
         struct RSCache_Dat2ConfigObj in_old;
         struct RSCache_Dat2ConfigObj in_new;
-        capture_to(capture, 0);
+        capture_to(capture, truncated ? 3 : 0);
         struct RSCache_Dat2ConfigObj* a = Old_Dat2ConfigObjNewDecode((char*)bytes, size);
         Old_Dat2ConfigObjDecodeInplace(&in_old, (char*)bytes, size);
-        capture_to(capture, 1);
+        capture_to(capture, truncated ? 3 : 1);
         struct RSCache_Dat2ConfigObj* b = RSCache_Dat2ConfigObjNewDecode((char*)bytes, size);
         RSCache_Dat2ConfigObjDecodeInplace(&in_new, (char*)bytes, size);
-        capture_to(capture, 2);
+        capture_to(capture, truncated ? 3 : 2);
         {
             /* Keep side 2's transcript aligned with 0 and 1. */
             struct RSCache_Dat2ConfigObj c;
@@ -695,7 +752,7 @@ decode_compare(
             RSCache_Dat2ConfigObjFreeInplace(&d);
         }
         capture_restore(capture);
-        if( (diff = obj_diff(a, b)) || (diff = obj_diff(&in_old, &in_new)) )
+        if( !truncated && ((diff = obj_diff(a, b)) || (diff = obj_diff(&in_old, &in_new))) )
             decode_mismatch("obj_osrs_v1", "no profile", diff, bytes, size);
         Old_Dat2ConfigObjFree(a);
         RSCache_Dat2ConfigObjFree(b);
@@ -1245,13 +1302,15 @@ test_dat2(void)
     bool same_logs = capture_close_same(&capture, 3, &log_bytes);
     printf(
         "   %d records encoded per form x %d forms, %d decodes compared, %ld bytes of log; "
-        "%d old encodings exceeded EncodeBound; %d refused by the fixed encoder (O1/O2)\n",
+        "%d old encodings exceeded EncodeBound; %d refused by the fixed encoder (O1/O2); "
+        "%d decodes met a truncated params map (exempt)\n",
         per_form,
         FORM_COUNT,
         g_decodes,
         log_bytes,
         g_over_bound,
-        g_fix_refusals);
+        g_fix_refusals,
+        g_params_truncated);
     RSCACHE_CHECK(g_fix_refusals > 0);
     RSCACHE_CHECK_EQ(g_encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_decode_mismatch, 0);
@@ -1398,6 +1457,7 @@ jag_diff(
 }
 
 static int g_jag_decodes = 0;
+static int g_jag_short = 0;
 static int g_jag_mismatch = 0;
 
 /* The old DecodeOne loop without its asserts, so truncated and unknown input
@@ -1485,7 +1545,20 @@ jag_decode_compare(
     {
         struct RSCache_Dat1ConfigObj* x = Old_Dat1ConfigObjDecodeOne((void*)bytes, size);
         struct RSCache_Dat1ConfigObj* y = RSCache_Dat1ConfigObjDecodeOne((void*)bytes, size);
-        if( (diff = jag_diff(x, y)) && g_jag_mismatch++ < 10 )
+        /* EXEMPTION (U, short read): a payload read that ran out latches
+         * without advancing, so a later byte can still read as the
+         * terminator; the old DecodeOne returned that record of misread
+         * values, the new one returns NULL. */
+        if( !y && RSCache_BufferShortRead(&buffer) )
+        {
+            diff = NULL;
+            g_jag_short++;
+        }
+        else if( !y )
+            diff = "NULL";
+        else
+            diff = jag_diff(x, y);
+        if( diff && g_jag_mismatch++ < 10 )
             printf("   dat1 DecodeOne mismatch: %s\n", diff);
         Old_Dat1ConfigObjFree(x);
         RSCache_Dat1ConfigObjFree(y);
@@ -1653,12 +1726,13 @@ test_dat1(void)
     bool same_logs = capture_close_same(&capture, 3, &log_bytes);
     printf(
         "   %d records (%d refused by both encoders; %d written past their own EncodeBound), "
-        "%d decodes compared, %ld bytes of log\n",
+        "%d decodes compared, %ld bytes of log; %d short reads DecodeOne now refuses (exempt)\n",
         records,
         refused,
         over_bound,
         g_jag_decodes,
-        log_bytes);
+        log_bytes,
+        g_jag_short);
     RSCACHE_CHECK(refused > 0);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(new_over_bound, 0);

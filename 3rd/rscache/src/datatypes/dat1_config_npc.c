@@ -52,9 +52,12 @@ RSCache_Dat1ConfigNpcDecodeOne(struct RSCache_Buffer* buffer)
 
     /* The form zeroes and defaults the record (record_init). Malformed data is
      * a decode failure, not a contract violation (N6: this asserted). npc.dat
-     * is addressed through npc.idx, so a bad entry costs only itself. */
+     * is addressed through npc.idx, so a bad entry costs only itself. A
+     * payload read that ran out is one too: the reader latches it without
+     * advancing, so a later byte can still read as the terminator. */
+    bool was_short = RSCache_BufferShortRead(buffer);
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(&npc_jag_v1, npc, buffer);
-    if( end != RSCACHE_OP_END_TERMINATOR )
+    if( end != RSCACHE_OP_END_TERMINATOR || (!was_short && RSCache_BufferShortRead(buffer)) )
     {
         RSCache_Dat1ConfigNpcFree(npc);
         return NULL;
@@ -125,12 +128,11 @@ RSCache_Dat1ConfigNpcEncodeBound(const struct RSCache_Dat1ConfigNpc* npc)
     bound += 1; /* animHasAlpha */
     for( int i = 0; i < 5; i++ )
     {
-        /* A slot is written from `op`, else from `op_hidden` (a spelling of
-         * "hidden", six letters). */
+        /* A slot is written from `op`, else from `op_hidden`. */
         if( npc->op[i] )
             bound += 2u + (uint32_t)strlen(npc->op[i]);
-        else
-            bound += 2u + 6u;
+        else if( npc->op_hidden[i] )
+            bound += 2u + (uint32_t)strlen(npc->op_hidden[i]);
     }
     if( npc->recol_count > 0 )
         bound += 2u + (uint32_t)npc->recol_count * 4u;

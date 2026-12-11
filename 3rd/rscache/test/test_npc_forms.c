@@ -1115,6 +1115,7 @@ npc_random_record(
 /* ---- dat2 decode comparison ------------------------------------------------ */
 
 static int g_npc_decodes = 0;
+static int g_npc_params_truncated = 0;
 static int g_npc_decode_mismatch = 0;
 static int g_npc_log_mismatch = 0;
 static long g_npc_log_bytes = 0;
@@ -1142,6 +1143,50 @@ npc_per_op_old(
             break;
     }
     Old_Dat2ConfigNpcFinish(npc, flags);
+}
+
+/* Does the stream, walked the way the old decoder walks it, reach a 249 whose
+ * params map runs out? gparams drops such a map without latching a short read,
+ * so the old decoder read on as if it were empty; the new one rejects it. */
+static bool
+npc_params_truncated(
+    const struct RSCache* profile,
+    char* data,
+    int size)
+{
+    struct RSCache_Dat2ConfigNpc npc;
+    memset(&npc, 0, sizeof(npc));
+    Old_Dat2ConfigNpcInit(&npc);
+    unsigned flags = (unsigned)Old_Dat2ConfigNpcFlags(profile);
+    struct RSCache_Buffer buffer;
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
+    bool truncated = false;
+    while( buffer.position < buffer.size )
+    {
+        int opcode = g1(&buffer);
+        if( opcode == 0 )
+            break;
+        if( opcode == 249 && buffer.position < buffer.size )
+        {
+            struct RSCache_Buffer probe = buffer;
+            struct RSCache_Params params;
+            memset(&params, 0, sizeof(params));
+            int length = buffer.data[buffer.position];
+            RSCache_BufferGparams(&probe, &params);
+            truncated = params.count != length;
+            for( int i = 0; i < params.count; i++ )
+                free(params.values[i]);
+            free(params.keys);
+            free(params.values);
+            free(params.kinds);
+            if( truncated )
+                break;
+        }
+        if( !Old_Dat2ConfigNpcDecodeOp(&npc, opcode, &buffer, flags) )
+            break;
+    }
+    Old_Dat2ConfigNpcFreeInplace(&npc);
+    return truncated;
 }
 
 static void
@@ -1193,7 +1238,7 @@ npc_decode_compare(
     assert(direct_rec);
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
-    RSCache_OpStreamDecode(k_npc_forms[j].form, direct_rec, &buffer);
+    enum RSCache_OpEnd direct_end = RSCache_OpStreamDecode(k_npc_forms[j].form, direct_rec, &buffer);
     struct RSCache_Dat2ConfigNpc per_op_old;
     struct RSCache_Dat2ConfigNpc per_op_new;
     capture_to(&capture, 3);
@@ -1207,6 +1252,23 @@ npc_decode_compare(
     bool same_logs = capture_same(&capture, 0, 3, &bytes_logged) && capture_same(&capture, 3, 2, NULL);
     g_npc_log_bytes += bytes_logged;
     capture_close(&capture);
+    /* EXEMPTION (params truncation): a 249 whose map runs out rejects the
+     * record (the old decoders read on as if the map were empty); for such a
+     * stream only the rejection is checked. */
+    bool params_truncated = npc_params_truncated(&g_hand[j], data, size);
+    if( params_truncated )
+    {
+        g_npc_params_truncated++;
+        if( direct_end != RSCACHE_OP_END_REJECTED && g_npc_decode_mismatch++ < 10 )
+            printf("   %s: a truncated params map did not reject the record\n", k_npc_forms[j].name);
+        Old_Dat2ConfigNpcFree(old_rec);
+        RSCache_Dat2ConfigNpcFree(slot_rec);
+        RSCache_Dat2ConfigNpcFree(direct_rec);
+        Old_Dat2ConfigNpcFreeInplace(&per_op_old);
+        RSCache_Dat2ConfigNpcFreeInplace(&per_op_new);
+        free(data);
+        return;
+    }
     if( !same_logs )
     {
         if( g_npc_log_mismatch++ < 10 )
@@ -1548,6 +1610,7 @@ test_npc_dat2_noise(void)
 {
     RSCACHE_TEST_GROUP("dat2 npc: random bytes and opcode soup, every form");
     int before = g_npc_decodes;
+    int truncated_before = g_npc_params_truncated;
     uint8_t buf[200];
     for( int n = 0; n < 1500; n++ )
     {
@@ -1577,7 +1640,9 @@ test_npc_dat2_noise(void)
         npc_decode_every_form(buf, size);
     }
     unsetenv("RSCACHE_NPC_DEBUG");
-    printf("   %d decodes\n", g_npc_decodes - before);
+    printf("   %d decodes, %d with a truncated params map (rejected; see the exemption)\n",
+           g_npc_decodes - before, g_npc_params_truncated - truncated_before);
+    RSCACHE_CHECK(g_npc_params_truncated > truncated_before);
     RSCACHE_CHECK_EQ(g_npc_decode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_npc_log_mismatch, 0);
 }
@@ -1743,6 +1808,7 @@ static int g_jag_decodes = 0;
 static int g_jag_mismatch = 0;
 static int g_jag_forked = 0;
 static int g_jag_n6 = 0;
+static int g_jag_short = 0;
 
 /* The per-opcode protocol, in-process: neither side asserts on any input. */
 static void
@@ -1861,6 +1927,8 @@ jag_decode_one_forked(
             jag_print(out, npc, buffer.position);
         else
             fprintf(out, "NULL pos=%u\n", buffer.position);
+        /* Whether a payload read ran out (both sides use the same reader). */
+        fprintf(out, "short=%d\n", RSCache_BufferShortRead(&buffer) ? 1 : 0);
         fflush(out);
         _exit(0);
     }
@@ -1897,6 +1965,15 @@ jag_decode_one_compare_forked(
         same = WIFEXITED(sb) && WEXITSTATUS(sb) == 0 && strncmp(tb, "NULL ", 5) == 0;
         g_jag_n6++;
     }
+    /* EXEMPTION (N6, short read): a payload read that ran out latches without
+     * advancing, so a later byte could still read as the terminator and the
+     * old DecodeOne returned a record of misread values; the new one returns
+     * NULL for it. */
+    else if( WIFEXITED(sa) && strstr(ta, "short=1") && strncmp(ta, "NULL ", 5) != 0 )
+    {
+        same = WIFEXITED(sb) && WEXITSTATUS(sb) == 0 && strncmp(tb, "NULL ", 5) == 0;
+        g_jag_short++;
+    }
     if( !same )
     {
         if( g_jag_mismatch++ < 10 )
@@ -1924,7 +2001,12 @@ jag_decode_one_compare(
     struct RSCache_Dat1ConfigNpc* b = RSCache_Dat1ConfigNpcDecodeOne(&bb);
     g_jag_decodes++;
     const char* diff = (a && b) ? jag_diff(a, b) : (a == b ? NULL : "NULL");
-    if( diff || ba.position != bb.position )
+    /* EXEMPTION (N6, short read): as in the forked compare. */
+    bool short_exempt = a && !b && RSCache_BufferShortRead(&ba);
+    g_jag_short += short_exempt;
+    if( short_exempt )
+        diff = NULL;
+    if( diff || (!short_exempt && ba.position != bb.position) )
     {
         if( g_jag_mismatch++ < 10 )
         {
@@ -1950,10 +2032,13 @@ test_npc_dat1(void)
         struct RSCache_Dat1ConfigNpc r;
         jag_random_record(&r);
         records++;
-        uint32_t bound = Old_Dat1ConfigNpcEncodeBound(&r);
-        if( bound != RSCache_Dat1ConfigNpcEncodeBound(&r) )
+        /* EXEMPTION (dat1 bound): the new bound counts an op slot only when
+         * it writes one (`op`, else the kept "hidden" spelling); the old one
+         * reserved eight bytes for every absent op. It may only be smaller. */
+        uint32_t bound = RSCache_Dat1ConfigNpcEncodeBound(&r);
+        if( bound > Old_Dat1ConfigNpcEncodeBound(&r) )
             encode_mismatch++;
-        /* Sometimes one byte short of the bound: both refuse with 0. */
+        /* Sometimes one byte short of the (new, smaller) bound: both refuse. */
         uint32_t cap = n % 17 == 0 && bound > 0 ? bound - 1 : (uint32_t)sizeof(ea);
         uint32_t na = Old_Dat1ConfigNpcEncode(&r, ea, cap);
         uint32_t nb = RSCache_Dat1ConfigNpcEncode(&r, eb, cap);
@@ -1998,11 +2083,13 @@ test_npc_dat1(void)
             jag_decode_one_compare_forked(buf, size);
     }
     printf(
-        "   %d records, %d decodes, %d forked DecodeOne pairs (%d the old asserted on)\n",
+        "   %d records, %d decodes, %d forked DecodeOne pairs (%d the old asserted on, %d short "
+        "reads it returned a record for)\n",
         records,
         g_jag_decodes,
         g_jag_forked,
-        g_jag_n6);
+        g_jag_n6,
+        g_jag_short);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
     RSCACHE_CHECK(g_jag_n6 > 0);
