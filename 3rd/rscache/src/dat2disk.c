@@ -1130,18 +1130,21 @@ dat2disk_ensure_reference_table_loaded(
         return disk->tables[table_id];
 
     /*
-     * A table the cache does not ship is an answer, not a failure: without
-     * this test every lookup of one -- an OldSchool dump has no RS2 23..34, a
-     * server cache has only the indexes its pack revconfig names -- would
-     * reach the loader, fail, and say so again on the next lookup (388 lines
-     * on one server boot). A lazy disk recorded at open which tables the cache
-     * ships. An eager disk asks the store again, since a writable one may have
-     * gained the table since the open. A table that IS present and will not
-     * load still reaches the loader and is reported.
+     * A lazy disk recorded at open which tables the cache ships. Without that
+     * test every lookup of a table this branch does not carry — and an
+     * OldSchool dump does not carry RS2's 23..34 — would reach the loader,
+     * fail, and say so again on the next lookup. An eager disk has a zero
+     * bitmap and skips the test, since a NULL entry there already means the
+     * open tried and could not.
      */
     if( disk->lazy_tables &&
         (disk->tables_present & ((uint64_t)1 << table_id)) == 0 )
         return NULL;
+    /* An eager disk's NULL entry is either a table the cache does not ship or
+     * one created since the open (commit_table). The cache answers which, as
+     * at the open: no idxN is an ordinary absence and is not reported (the
+     * revision a cache was packed for does not list RS2's 23..34). Not
+     * remembered, so a table committed later still loads. */
     if( !disk->lazy_tables && !dat2disk_table_present(disk, table_id) )
         return NULL;
 
