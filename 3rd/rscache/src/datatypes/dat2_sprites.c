@@ -13,8 +13,10 @@ sprite_free_contents(struct RSCache_Dat2Sprite* sprite)
 {
     RSCACHE_FREE(sprite->palette_pixels);
     RSCACHE_FREE(sprite->pixel_alphas);
+    RSCACHE_FREE(sprite->source_alphas);
     sprite->palette_pixels = NULL;
     sprite->pixel_alphas = NULL;
+    sprite->source_alphas = NULL;
 }
 
 /*
@@ -100,6 +102,7 @@ int*
 RSCache_Dat2SpriteGetPixels(
     struct RSCache_Dat2Sprite* sprite,
     int* palette,
+    int palette_length,
     int brightness)
 {
     int* pixels;
@@ -114,10 +117,18 @@ RSCache_Dat2SpriteGetPixels(
     pixel_count = sprite->crop_width * sprite->crop_height;
     if( pixel_count <= 0 )
         return NULL;
+    assert(sprite->palette_pixels);
+    assert(sprite->pixel_alphas);
+
+    /* G1: an index past the palette is malformed data, not a colour. */
+    for( pixel_index = 0; pixel_index < pixel_count; pixel_index++ )
+    {
+        if( (sprite->palette_pixels[pixel_index] & 0xFF) >= palette_length )
+            return NULL;
+    }
 
     pixels = RSCACHE_CALLOC((size_t)pixel_count, sizeof(int));
-    if( !pixels )
-        return NULL;
+    assert(pixels);
 
     for( pixel_index = 0; pixel_index < pixel_count; pixel_index++ )
     {

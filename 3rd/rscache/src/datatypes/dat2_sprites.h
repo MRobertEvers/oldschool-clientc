@@ -61,6 +61,18 @@ struct RSCache_Dat2Sprite
 
     uint8_t* palette_pixels;
     uint8_t* pixel_alphas;
+
+    /* What the decoder normalises away, kept so that an untouched pack
+     * re-encodes byte-exact (RSCache_Dat2SpritePackEncode). Zero/NULL for a
+     * sprite built in memory, which the encoder then lays out itself.
+     *
+     * `source_flags`: the flags byte the sprite was stored with
+     * (FLAG_VERTICAL, FLAG_ALPHA). `source_alphas`: the stored alpha plane
+     * (crop-sized, row-major), kept only when the form's alpha rule rewrote
+     * part of it (sprite_pack_v2 forces index != 0 opaque); NULL otherwise.
+     * Normalising a padded sprite drops `source_alphas`. */
+    int source_flags;
+    uint8_t* source_alphas;
 };
 
 struct RSCache_Dat2SpritePack
@@ -70,6 +82,11 @@ struct RSCache_Dat2SpritePack
 
     int palette_length;
     int* palette;
+
+    /* Bit i set: palette entry i was stored as 0, which the decoder reads as 1
+     * (0 means transparent). The encoder writes such an entry back as 0 while
+     * it is still 1. */
+    uint8_t palette_stored_zero[256 / 8];
 };
 
 /**
@@ -111,12 +128,12 @@ RSCache_Dat2SpritePackNewDecodeForm(
  * normalised pack yields a valid pack of full-size, unoffset sprites rather than a
  * copy of the source.
  *
- * Two things cannot be reproduced, because the decoder does not retain them:
- *   - the per-sprite flags byte. Row-major is always written (never
- *     FLAG_VERTICAL), and FLAG_ALPHA only when the alpha channel cannot be
- *     re-derived from `index != 0`. A vertically-stored sprite therefore
- *     round-trips semantically but not byte-exactly.
- *   - a palette entry of 0, which the decoder rewrites to 1 on the way in.
+ * A pack decoded without normalising re-encodes byte-exact: the decoder keeps
+ * each sprite's flags byte and stored alpha plane (`source_flags`,
+ * `source_alphas`) and which palette entries were stored as 0. The flags byte
+ * written is the source's, with FLAG_ALPHA added when the alphas can no longer
+ * be derived from `index != 0`; a sprite built in memory (`source_flags` 0) is
+ * written row-major, with an alpha plane only when one is needed.
  *
  * Returns bytes written, or 0 on failure.
  */
@@ -133,10 +150,17 @@ RSCache_Dat2SpritePackEncodeBound(const struct RSCache_Dat2SpritePack* pack);
 void
 RSCache_Dat2SpritePackFree(struct RSCache_Dat2SpritePack* pack);
 
+/**
+ * The sprite's pixels as (alpha << 24) | colour, crop-sized; the caller frees
+ * them. `palette`/`palette_length` are the pack's. NULL for a sprite with no
+ * pixels, or one whose palette index runs past `palette_length` (malformed
+ * data: the pack decoder does not check indices).
+ */
 int*
 RSCache_Dat2SpriteGetPixels(
     struct RSCache_Dat2Sprite* sprite,
     int* palette,
+    int palette_length,
     int brightness);
 
 #endif

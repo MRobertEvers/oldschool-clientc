@@ -246,7 +246,7 @@ sprite_argb(
         return NULL;
     }
     s = &pack->sprites[0];
-    pixels = RSCache_Dat2SpriteGetPixels(s, pack->palette, 0);
+    pixels = RSCache_Dat2SpriteGetPixels(s, pack->palette, pack->palette_length, 0);
     n = s->crop_width * s->crop_height;
     out = calloc((size_t)(n > 0 ? n : 1), sizeof(*out));
     assert(out);

@@ -866,8 +866,67 @@ static int g_sprite_overflow = 0;
 static int g_sprite_alpha_differs = 0;
 static int g_sprite_wrap = 0;
 
+/*
+ * EXEMPTION (G5): the new decoder keeps what it used to normalise away (each
+ * sprite's flags byte and stored alpha plane, palette entries stored as 0) and
+ * the new encoder writes it back, so a decoded pack no longer encodes as the
+ * old encoder wrote it. With those fields cleared the two encoders must still
+ * agree byte for byte; the pack as decoded must re-decode (by its own form) to
+ * itself.
+ */
+static void sprite_compare_encode_stripped(const struct RSCache_Dat2SpritePack* pack);
+
+/** `pack` without the G5 source fields, in `out`; free the returned array. */
+static struct RSCache_Dat2Sprite*
+sprite_pack_strip(const struct RSCache_Dat2SpritePack* pack, struct RSCache_Dat2SpritePack* out)
+{
+    *out = *pack;
+    memset(out->palette_stored_zero, 0, sizeof(out->palette_stored_zero));
+    if( pack->count <= 0 )
+        return NULL;
+    struct RSCache_Dat2Sprite* sprites = malloc((size_t)pack->count * sizeof(*sprites));
+    assert(sprites);
+    memcpy(sprites, pack->sprites, (size_t)pack->count * sizeof(*sprites));
+    for( int i = 0; i < pack->count; i++ )
+    {
+        sprites[i].source_flags = 0;
+        sprites[i].source_alphas = NULL;
+    }
+    out->sprites = sprites;
+    return sprites;
+}
+
 static void
-sprite_compare_encode(const struct RSCache_Dat2SpritePack* pack)
+sprite_compare_encode(
+    const struct RSCache_Dat2SpritePack* pack,
+    const struct RSCache_SpritePackForm* form)
+{
+    struct RSCache_Dat2SpritePack stripped;
+    struct RSCache_Dat2Sprite* sprites = sprite_pack_strip(pack, &stripped);
+    sprite_compare_encode_stripped(&stripped);
+    free(sprites);
+
+    if( !form )
+        return;
+    uint32_t nb = RSCache_Dat2SpritePackEncodeBound(pack);
+    if( nb > 1u << 22 )
+        return;
+    uint8_t* c = malloc((size_t)nb + 1);
+    assert(c);
+    uint32_t nn = RSCache_Dat2SpritePackEncode(pack, c, nb);
+    if( pack->count > 0 )
+    {
+        RSCACHE_CHECK(nn > 0);
+        struct RSCache_Dat2SpritePack* back =
+            RSCache_Dat2SpritePackNewDecodeForm(form, c, (int)nn, RSCACHE_SPRITELOAD_FLAG_NONE);
+        RSCACHE_CHECK(sprite_pack_eq(pack, back));
+        RSCache_Dat2SpritePackFree(back);
+    }
+    free(c);
+}
+
+static void
+sprite_compare_encode_stripped(const struct RSCache_Dat2SpritePack* pack)
 {
     uint32_t ob = Old_Dat2SpritePackEncodeBound(pack);
     RSCACHE_CHECK_EQ(ob, RSCache_Dat2SpritePackEncodeBound(pack));
@@ -898,18 +957,22 @@ sprite_compare_encode(const struct RSCache_Dat2SpritePack* pack)
     for( int i = 0; i < pack->count && i < 3; i++ )
     {
         struct RSCache_Dat2Sprite* s = &pack->sprites[i];
-        /* GetPixels indexes the palette by the pixel's index unchecked: an
-         * index past palette_length reads past the palette in both (an old
-         * bug in code the migration did not touch). Compare only packs whose
-         * indices are in range. */
+        /* EXEMPTION (G1): the old GetPixels indexes the palette unchecked and
+         * reads past it for an index past palette_length; the new one returns
+         * NULL there. Compare only packs whose indices are in range, and check
+         * the new refusal on the others. */
         bool in_range = true;
         for( int j = 0; j < s->crop_width * s->crop_height; j++ )
             if( s->palette_pixels[j] >= pack->palette_length )
                 in_range = false;
         if( !in_range )
+        {
+            RSCACHE_CHECK(
+                RSCache_Dat2SpriteGetPixels(s, pack->palette, pack->palette_length, 0) == NULL);
             continue;
+        }
         int* op = Old_Dat2SpriteGetPixels(s, pack->palette, 0);
-        int* np = RSCache_Dat2SpriteGetPixels(s, pack->palette, 0);
+        int* np = RSCache_Dat2SpriteGetPixels(s, pack->palette, pack->palette_length, 0);
         RSCACHE_CHECK((op == NULL) == (np == NULL));
         if( op && np )
             RSCACHE_CHECK(
@@ -966,7 +1029,7 @@ sprite_check(const struct bytes* b)
             RSCache_Dat2SpritePackNewDecodeForm(f, b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
         RSCACHE_CHECK(sprite_pack_eq(o, n));
         if( n )
-            sprite_compare_encode(n);
+            sprite_compare_encode(n, f);
         if( form == 0 && !b->size )
             RSCACHE_CHECK(o == NULL);
 
@@ -994,7 +1057,7 @@ sprite_check(const struct bytes* b)
             if( n )
             {
                 g_sprite_ok++;
-                sprite_compare_encode(n);
+                sprite_compare_encode(n, NULL);
             }
             Old_Dat2SpritePackFree(o);
         }
@@ -1248,7 +1311,7 @@ test_slots(void)
 struct gfx_counts
 {
     int textures, textures_eq, textures_exact;
-    int sprites, sprites_eq, sprites_decoded, sprites_exact, sprites_norm_eq;
+    int sprites, sprites_eq, sprites_decoded, sprites_exact, sprites_exact_old, sprites_norm_eq;
     int fonts, fonts_eq, fonts_ok, fonts_exact_size;
 };
 
@@ -1334,9 +1397,18 @@ gfx_corpus_one(const char* dir, const char* profile_name)
                 uint32_t nb = RSCache_Dat2SpritePackEncodeBound(n);
                 if( nb <= sizeof(a) )
                 {
-                    uint32_t on = Old_Dat2SpritePackEncode(n, a, nb);
+                    /* EXEMPTION (G5): the encoders agree on the pack
+                     * without its source fields; with them only the new one
+                     * reproduces the source. */
+                    struct RSCache_Dat2SpritePack st;
+                    struct RSCache_Dat2Sprite* sts = sprite_pack_strip(n, &st);
+                    uint32_t on = Old_Dat2SpritePackEncode(&st, a, nb);
+                    uint32_t sn = RSCache_Dat2SpritePackEncode(&st, b, nb);
+                    e = e && on == sn && memcmp(a, b, sn) == 0;
+                    if( on == (uint32_t)bb.size && memcmp(a, bb.exact, on) == 0 )
+                        c.sprites_exact_old++;
+                    free(sts);
                     uint32_t nn = RSCache_Dat2SpritePackEncode(n, b, nb);
-                    e = e && on == nn && memcmp(a, b, nn) == 0;
                     if( nn == (uint32_t)bb.size && memcmp(b, bb.exact, nn) == 0 )
                         c.sprites_exact++;
                 }
@@ -1391,8 +1463,12 @@ gfx_corpus_one(const char* dir, const char* profile_name)
 
     printf("  %s: textures %d (old==new %d, re-encode exact %d)\n", profile_name, c.textures,
            c.textures_eq, c.textures_exact);
-    printf("  %s: sprite packs %d (old==new raw+normalised %d, decoded %d, re-encode exact %d)\n",
-           profile_name, c.sprites, c.sprites_eq, c.sprites_decoded, c.sprites_exact);
+    printf("  %s: sprite packs %d (old==new raw+normalised %d, decoded %d, re-encode exact %d; "
+           "old encoder %d)\n",
+           profile_name, c.sprites, c.sprites_eq, c.sprites_decoded, c.sprites_exact,
+           c.sprites_exact_old);
+    /* G5: every untouched pack re-encodes byte-exact. */
+    RSCACHE_CHECK_EQ(c.sprites_exact, c.sprites_decoded);
     printf("  %s: fonts %d (old==new %d, decoded %d, metrics blob exactly %d bytes: %d)\n",
            profile_name, c.fonts, c.fonts_eq, c.fonts_ok, RSCACHE_DAT2_FONT_METRICS_V1_SIZE,
            c.fonts_exact_size);

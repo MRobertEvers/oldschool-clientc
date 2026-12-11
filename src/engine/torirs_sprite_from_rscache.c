@@ -25,7 +25,7 @@ sprite_frame_from_dat2_sprite(
     assert(frame_index >= 0 && frame_index < pack->count);
 
     def = &pack->sprites[frame_index];
-    px = RSCache_Dat2SpriteGetPixels(def, pack->palette, 0);
+    px = RSCache_Dat2SpriteGetPixels(def, pack->palette, pack->palette_length, 0);
     if( !px )
         return frame;
 

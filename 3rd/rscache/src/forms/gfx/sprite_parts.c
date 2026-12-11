@@ -142,7 +142,11 @@ sprite_pack_get(
     {
         int palette_entry = g3_123(&buffer);
         if( palette_entry == 0 )
+        {
+            /* Kept for the encoder (G5): 0 is transparent, so it reads as 1. */
+            pack->palette_stored_zero[i >> 3] |= (uint8_t)(1u << (i & 7));
             palette_entry = 1;
+        }
         palette[i] = palette_entry;
     }
 
@@ -209,8 +213,26 @@ sprite_pack_get(
             }
         }
 
+        /* G5: keep the stored plane when the alpha rule rewrites any of it,
+         * so the pack re-encodes as it was stored. */
+        uint8_t* source_alphas = NULL;
+        if( stored && dimension > 0 )
+        {
+            source_alphas = RSCACHE_MALLOC((size_t)dimension);
+            assert(source_alphas);
+            memcpy(source_alphas, pixel_alpha, (size_t)dimension);
+        }
+
         alpha_rule(pixel_idx, pixel_alpha, dimension, stored);
 
+        if( source_alphas && memcmp(source_alphas, pixel_alpha, (size_t)dimension) == 0 )
+        {
+            RSCACHE_FREE(source_alphas);
+            source_alphas = NULL;
+        }
+
+        sprite->source_flags = flags;
+        sprite->source_alphas = source_alphas;
         sprite->pixel_alphas = pixel_alpha;
         sprite->palette_pixels = pixel_idx;
     }
@@ -277,6 +299,9 @@ sprite_pack_normalize(struct RSCache_Dat2SpritePack* pack)
         }
         RSCACHE_FREE(sprite->palette_pixels);
         RSCACHE_FREE(sprite->pixel_alphas);
+        /* The stored plane is crop-sized; the padded sprite no longer is. */
+        RSCACHE_FREE(sprite->source_alphas);
+        sprite->source_alphas = NULL;
         sprite->palette_pixels = pixel_idx;
         sprite->pixel_alphas = pixel_alphas;
         sprite->trim_x = sprite->offset_x;
@@ -289,25 +314,118 @@ sprite_pack_normalize(struct RSCache_Dat2SpritePack* pack)
     return true;
 }
 
+/*
+ * Whether every field of `pack` fits the byte layout: u16 sizes, offsets and
+ * count, a u8 palette length, u24 colours, and one memory size for the whole
+ * pack (the trailer stores it once). The encoder refuses a pack that does not
+ * (D3: the fixed-width writers assert on a value that does not fit).
+ */
+static bool
+sprite_pack_fits(const struct RSCache_Dat2SpritePack* pack)
+{
+    if( pack->count <= 0 || pack->count > 0xFFFF )
+        return false;
+    if( pack->palette_length < 1 || pack->palette_length > 256 )
+        return false;
+    assert(pack->sprites);
+    assert(pack->palette);
+    for( int i = 1; i < pack->palette_length; i++ )
+    {
+        if( pack->palette[i] < 0 || pack->palette[i] > 0xFFFFFF )
+            return false;
+    }
+    for( int i = 0; i < pack->count; i++ )
+    {
+        const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
+        if( sprite->width != pack->sprites[0].width || sprite->height != pack->sprites[0].height )
+            return false;
+        const int values[] = { sprite->width,      sprite->height,      sprite->offset_x,
+                               sprite->offset_y,   sprite->crop_width,  sprite->crop_height };
+        for( size_t k = 0; k < sizeof(values) / sizeof(values[0]); k++ )
+        {
+            if( values[k] < 0 || values[k] > 0xFFFF )
+                return false;
+        }
+    }
+    return true;
+}
+
+/** The alpha plane to store for `sprite`, or NULL for none (FLAG_ALPHA clear). */
+static const uint8_t*
+sprite_put_alphas(const struct RSCache_Dat2Sprite* sprite, int dimension)
+{
+    if( dimension <= 0 )
+        return NULL;
+    if( sprite->source_flags & FLAG_ALPHA )
+    {
+        /* The stored plane, as long as the alphas are still what the form's
+         * rule made of it: verbatim, or forced opaque at index != 0. */
+        if( sprite->source_alphas )
+        {
+            bool same = true;
+            for( int j = 0; j < dimension && same; j++ )
+            {
+                uint8_t a = sprite->pixel_alphas[j];
+                same = a == sprite->source_alphas[j] ||
+                       (sprite->palette_pixels[j] != 0 && a == 0xFF);
+            }
+            if( same )
+                return sprite->source_alphas;
+        }
+        return sprite->pixel_alphas;
+    }
+    /* No stored plane: one is needed only when the alphas are not what the
+     * decoder derives without one (index != 0 ? 0xFF : 0). */
+    for( int j = 0; j < dimension; j++ )
+    {
+        uint8_t expected = sprite->palette_pixels[j] != 0 ? 0xFF : 0x00;
+        if( sprite->pixel_alphas[j] != expected )
+            return sprite->pixel_alphas;
+    }
+    return NULL;
+}
+
+/** Write a crop-sized plane in the order `vertical` names. */
+static void
+sprite_put_plane(
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_Dat2Sprite* sprite,
+    const uint8_t* plane,
+    bool vertical)
+{
+    if( !vertical )
+    {
+        for( int j = 0; j < sprite->crop_width * sprite->crop_height; j++ )
+            p1(buffer, plane[j]);
+        return;
+    }
+    for( int x = 0; x < sprite->crop_width; x++ )
+    {
+        for( int y = 0; y < sprite->crop_height; y++ )
+            p1(buffer, plane[sprite->crop_width * y + x]);
+    }
+}
+
 static uint32_t
 sprite_pack_put_bound(const struct RSCache_Dat2SpritePack* pack)
 {
     assert(pack);
 
-    uint32_t total = 0;
+    /* Saturated at UINT32_MAX for a pack too large to write. */
+    uint64_t total = 0;
     for( int i = 0; i < pack->count; i++ )
     {
         const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
-        uint32_t dimension = (uint32_t)sprite->crop_width * (uint32_t)sprite->crop_height;
+        uint64_t dimension = (uint64_t)sprite->crop_width * (uint64_t)sprite->crop_height;
         /* flags byte, palette indices, and alphas in the worst case. */
         total += 1u + dimension * 2u;
     }
 
     /* Palette, then the trailer: memory width/height, palette length, four u16
      * columns per sprite, and the sprite count. */
-    total += (uint32_t)(pack->palette_length > 0 ? pack->palette_length - 1 : 0) * 3u;
-    total += 5u + (uint32_t)pack->count * 8u + 2u;
-    return total;
+    total += (uint64_t)(pack->palette_length > 0 ? pack->palette_length - 1 : 0) * 3u;
+    total += 5u + (uint64_t)pack->count * 8u + 2u;
+    return total > UINT32_MAX ? UINT32_MAX : (uint32_t)total;
 }
 
 static uint32_t
@@ -318,54 +436,52 @@ sprite_pack_put(
 {
     assert(pack);
     assert(out);
-    if( pack->count <= 0 )
+    if( !sprite_pack_fits(pack) )
         return 0;
-    if( out_capacity < sprite_pack_put_bound(pack) )
+    uint32_t bound = sprite_pack_put_bound(pack);
+    if( bound == UINT32_MAX || out_capacity < bound )
         return 0;
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
 
     /* Pixel data first: the decoder reads it from offset 0 forward, and
-     * everything else from the end backwards. */
+     * everything else from the end backwards. The flags byte is the source's
+     * (G5), with FLAG_ALPHA set whenever a plane has to be stored. */
     for( int i = 0; i < pack->count; i++ )
     {
         const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
         int dimension = sprite->crop_width * sprite->crop_height;
-
-        /*
-         * The flags byte is not retained by the decoder, so it is chosen:
-         * FLAG_VERTICAL never (row-major is always valid), FLAG_ALPHA only when
-         * the alphas are not exactly what the decoder derives without a plane
-         * (index != 0 ? 0xFF : 0).
-         */
-        bool alpha_derivable = true;
-        for( int j = 0; j < dimension; j++ )
+        if( dimension > 0 )
         {
-            uint8_t expected = sprite->palette_pixels[j] != 0 ? 0xFF : 0x00;
-            if( sprite->pixel_alphas[j] != expected )
-            {
-                alpha_derivable = false;
-                break;
-            }
+            assert(sprite->palette_pixels);
+            assert(sprite->pixel_alphas);
         }
 
-        int flags = alpha_derivable ? 0 : FLAG_ALPHA;
+        const uint8_t* alphas = sprite_put_alphas(sprite, dimension);
+        bool vertical = (sprite->source_flags & FLAG_VERTICAL) != 0;
+        /* Bits the decoder ignores are kept too; so is FLAG_ALPHA on a sprite
+         * with no pixels, where it stores nothing. */
+        int flags = sprite->source_flags & 0xFF & ~FLAG_ALPHA;
+        if( alphas || (dimension <= 0 && (sprite->source_flags & FLAG_ALPHA)) )
+            flags |= FLAG_ALPHA;
         p1(&buffer, flags);
 
-        for( int j = 0; j < dimension; j++ )
-            p1(&buffer, sprite->palette_pixels[j]);
-
-        if( !alpha_derivable )
-        {
-            for( int j = 0; j < dimension; j++ )
-                p1(&buffer, sprite->pixel_alphas[j]);
-        }
+        if( dimension > 0 )
+            sprite_put_plane(&buffer, sprite, sprite->palette_pixels, vertical);
+        if( alphas )
+            sprite_put_plane(&buffer, sprite, alphas, vertical);
     }
 
-    /* Palette. Index 0 is implicit; a stored 0 was rewritten to 1 on decode. */
+    /* Palette. Index 0 is implicit; an entry stored as 0 reads as 1 and is
+     * written back as 0 while it still is 1 (G5). */
     for( int i = 1; i < pack->palette_length; i++ )
-        p3_123(&buffer, pack->palette[i]);
+    {
+        int colour = pack->palette[i];
+        if( colour == 1 && (pack->palette_stored_zero[i >> 3] & (1u << (i & 7))) )
+            colour = 0;
+        p3_123(&buffer, colour);
+    }
 
     /* Trailer. Memory width/height are per pack, kept on every sprite. */
     p2_12(&buffer, pack->sprites[0].width);
