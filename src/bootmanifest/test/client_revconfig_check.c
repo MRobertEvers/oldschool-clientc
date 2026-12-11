@@ -157,14 +157,7 @@ check_profile(char const* path)
     }
     if( !file_exists(world) )
     {
-        /* Not a revconfig fault: the world is not in this tree (osrs233xrsps
-         * names a machine-local manifest for an external checkout, never
-         * committed), so there is no client revconfig here to resolve. Said,
-         * not counted -- unless the profile itself names one, which is. */
-        if( ui_value[0] || entry_value[0] )
-            fail(path, "world= names a missing manifest:", world);
-        else
-            printf("%s: skipped, world %s is not in this tree\n", path, world);
+        fail(path, "world= names a missing manifest:", world);
         return;
     }
     slash = strrchr(world, '/');

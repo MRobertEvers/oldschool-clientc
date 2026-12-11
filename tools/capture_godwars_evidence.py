@@ -17,10 +17,9 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = (
-    ROOT
-    / "OSRS-Content/osrs-content/wiki/godwars_combat_manifest.csv"
-)
+DEFAULT_CONTENT = ROOT / "OSRS-Content/osrs-content"
+# Replaced by main() from --content.
+MANIFEST = DEFAULT_CONTENT / "wiki/godwars_combat_manifest.csv"
 DEFAULT_SERVER = Path("src/build_opt/torirsserver")
 DEFAULT_SCRIPTS = Path(
     "OSRS-Content/osrs-content/server/scripts/build"
@@ -179,7 +178,10 @@ def validate(path: Path) -> tuple[int, int, int]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--server", type=Path, default=DEFAULT_SERVER)
-    parser.add_argument("--scripts", type=Path, default=DEFAULT_SCRIPTS)
+    parser.add_argument("--scripts", type=Path, default=None,
+                        help="default: <--content>/server/scripts/build")
+    parser.add_argument("--content", type=Path, default=DEFAULT_CONTENT,
+                        help="the content tree (default: %(default)s)")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
         "--check",
@@ -192,9 +194,15 @@ def main() -> None:
         help="skip the manifest and source-contract preflight",
     )
     args = parser.parse_args()
+    global MANIFEST
+    MANIFEST = args.content / "wiki/godwars_combat_manifest.csv"
+    if args.scripts is None:
+        args.scripts = (DEFAULT_SCRIPTS if args.content == DEFAULT_CONTENT
+                        else args.content / "server/scripts/build")
 
     if not args.skip_contracts:
-        run_contract(["python3", "tools/generate_godwars_combat_manifest.py", "--check"])
+        run_contract(["python3", "tools/generate_godwars_combat_manifest.py",
+                      "--content", str(args.content), "--check"])
         run_contract(["python3", "tools/check_godwars_contract.py"])
 
     output = repo_path(args.output)
