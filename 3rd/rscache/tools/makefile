@@ -277,9 +277,16 @@ CACHEPACK_LIB_OBJS := $(patsubst $(TOOLS)/%.c,$(BUILD)/cplib/%.o,$(CACHEPACK_LIB
 .PHONY: cachepack-lib
 cachepack-lib: $(BUILD)/libcachepack.a
 
+# Header-tracked like every other object here: these were compiled without
+# DEPFLAGS, and the `-include $(BUILD)/*.d` above does not reach cplib/, so a
+# change to cachepack.h (CP_Ctx's layout) left every library object at the old
+# offsets -- torirspack then refused 838 inventory bands as "made with a
+# register that is not the one the cache stores" (2026-12-11).
 $(BUILD)/cplib/%.o: $(TOOLS)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -c -o $@ $<
+	$(CC) $(CFLAGS) $(DEPFLAGS) -I$(TOOLS)/cachepack -I$(TOOLS)/port_lostcity -c -o $@ $<
+
+-include $(CACHEPACK_LIB_OBJS:.o=.d)
 
 $(BUILD)/libcachepack.a: $(CACHEPACK_LIB_OBJS) $(COMMON_OBJS) $(LIB_OBJS)
 	rm -f $@
