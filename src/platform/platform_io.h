@@ -90,6 +90,9 @@
 #define Platform_IO_InitScriptPath PlatformWeb_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformWeb_IO_InitIoServer
 #define Platform_IO_InitCacheId PlatformWeb_IO_InitCacheId
+/* The browser build reads no wide-id cache (app_wide_ids_settle refuses one),
+ * so its workers decode with the identity's table, the revision picked. */
+#define Platform_IO_InitCacheRevision(px, rev) ((void)(px), (void)(rev))
 #define Platform_IO_LoadItem PlatformWeb_IO_LoadItem
 #define Platform_IO_Process PlatformWeb_IO_Process
 #define Platform_IO_Pump PlatformWeb_IO_Pump
@@ -124,6 +127,7 @@
 #define Platform_IO_InitScriptPath PlatformX_IO_InitScriptPath
 #define Platform_IO_InitIoServer PlatformX_IO_InitIoServer
 #define Platform_IO_InitCacheId PlatformX_IO_InitCacheId
+#define Platform_IO_InitCacheRevision PlatformX_IO_InitCacheRevision
 #define Platform_IO_LoadItem PlatformX_IO_LoadItem
 #define Platform_IO_Process PlatformX_IO_Process
 #define Platform_IO_Pump PlatformX_IO_Pump

@@ -17,7 +17,7 @@ packet_oplocu_v1_in(RsprotExec *x, MsgOplocu *m)
     RSPROT_U2_12(x, m->x);
     RSPROT_U2_12(x, m->z);
     RSPROT_U2_12(x, m->id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_U2_12(x, m->selected_combined_id);
 }
@@ -30,7 +30,7 @@ packet_oplocu_v2_in(RsprotExec *x, MsgOplocu *m)
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_U2_12(x, m->id);
     RSPROT_U2_12_ADD128(x, m->x);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->z);
 }
 

@@ -133,8 +133,8 @@ write_fixture(const char* root)
     make_dir(root, "live/saves");
     write_text(content, "configs/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
     write_text(content, "configs/all.varp.compack", "29=varp_cookquest\n281=varp_tutorial\n");
-    write_text(content, "configs/all.varbit", "[varb5078_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
-    write_text(content, "configs/all.varbit.compack", "5078=varb5078_soulbearer\n");
+    write_text(content, "configs/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
+    write_text(content, "configs/all.varbit.compack", "5078=varbit_soulbearer\n");
     write_text(content, "configs/all.obj",
         "[coins]\nname=Coins\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n");
     write_text(content, "configs/all.obj.compack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
@@ -143,7 +143,7 @@ write_fixture(const char* root)
         "data=displayname,Bear Your Soul\n");
     write_text(content, "server/scripts/quests/scripts/quest_cheat.rs2",
         "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
-        "if ($row = miniquest_bearyoursoul) {\n    if (%varb5078_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
+        "if ($row = miniquest_bearyoursoul) {\n    if (%varbit_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
     write_text(content, "server/scripts/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
     write_text(content, "configs/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
     write_text(content, "configs/all.inv.compack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
@@ -379,10 +379,14 @@ status_moved(void)
 static void
 test_panel(const char* root)
 {
-    struct Editor peer;
-    struct EditorHost peer_host;
-    struct ToriRSChrome pv_chrome;
-    struct EditorUi pv_ui;
+    /* Static, not automatic: an Editor is ~12.6 MB, over the main thread's
+     * default 8 MB stack, and the peer window's EditorUi and chrome come with
+     * it. As locals the frame overflowed on entry (SIGSEGV before line one).
+     * test_panel runs once. */
+    static struct Editor peer;
+    static struct EditorHost peer_host;
+    static struct ToriRSChrome pv_chrome;
+    static struct EditorUi pv_ui;
     char save[1200];
     int panel;
     int dropdown;
@@ -600,7 +604,7 @@ test_panel(const char* root)
     ToriRSChrome_SetText(&g_chrome, input_value, "2");
     g_want_serial = g_model->view_serial;
     activate(button_var_set);
-    CHECK(settle(view_moved, 200) && file_has(save, "29 = 2\n"), "Set writes varp 29 = 2 into the save");
+    CHECK(settle(view_moved, 200) && file_has(save, "varp_cookquest = 2\n"), "Set writes varp 29 = 2 into the save, by name");
     {
         int32_t value = 0;
         CHECK(Editor_AccountsVarp(&g_model->view, 29, &value) && value == 2, "the view carries varp 29 = 2");
@@ -623,7 +627,7 @@ test_panel(const char* root)
         "the detail names the var and value (%s)", g_chrome.widgets[label_quest_detail].text);
     g_want_serial = g_model->view_serial;
     activate(button_quest_reset);
-    CHECK(settle(view_moved, 200) && !file_has(save, "29 = 2\n") && vlist_has(list_quests, "[ ] Cook's Assistant"),
+    CHECK(settle(view_moved, 200) && !file_has(save, "varp_cookquest = 2\n") && vlist_has(list_quests, "[ ] Cook's Assistant"),
         "Reset puts Cook's Assistant's varp back to 0 offline");
     ToriRSChrome_VListSetSelected(&g_chrome, list_quests, 1);
     g_want_serial = g_model->view_serial;
@@ -684,7 +688,7 @@ test_panel(const char* root)
         ToriRSChrome_VListSetSelected(&g_chrome, list_put, row);
         activate(list_put);
         CHECK(console_has(&g_ui, "bronze_med_helm (1139) is worn in the head slot; this is weapon")
-                  && file_has(save, "3 = 1277 1\n") && !file_has(save, "3 = 1139 1\n"),
+                  && file_has(save, "3 = 1277 1\n") && !file_has(save, "3 = bronze_med_helm 1\n"),
             "a helm into the weapon slot is refused in the panel, nothing sent");
     }
     /* A scrolled panel: a real press at the weapon slot's screen place must
@@ -760,7 +764,7 @@ test_panel(const char* root)
         const struct Editor_AccountItem* item;
         settle(view_moved, 200);
         item = Editor_AccountsItem(&g_model->view, EDITOR_ACCOUNTS_SECTION_INV, 3);
-        CHECK(file_has(save, "3 = 995 100\n") && item && item->obj == 995 && item->count == 100,
+        CHECK(file_has(save, "3 = coins 100\n") && item && item->obj == 995 && item->count == 100,
             "a row click puts coins x100 in backpack slot 3 at once");
         CHECK(g_model->last_obj == 995 && g_model->last_count == 100, "the status fact carries the resolved item (%d x%d)",
             g_model->last_obj, g_model->last_count);
@@ -781,15 +785,15 @@ test_panel(const char* root)
         CHECK(graph_key_find(graph_put, EDP_CHIP_KEY_BASE, &x, &y), "the Catalog pick chip is up in the backpack");
         g_want_serial = g_model->view_serial;
         press_graph(graph_put, x, y);
-        CHECK(settle(view_moved, 200) && file_has(save, "4 = 1277 1\n"), "the pick chip puts the pick in slot 4");
+        CHECK(settle(view_moved, 200) && file_has(save, "4 = bronze_sword 1\n"), "the pick chip puts the pick in slot 4");
     }
     g_want_serial = g_model->view_serial;
     activate(button_item_remove);
-    CHECK(settle(view_moved, 200) && !file_has(save, "4 = 1277 1\n"), "Remove empties slot 4 again");
+    CHECK(settle(view_moved, 200) && !file_has(save, "4 = bronze_sword 1\n"), "Remove empties slot 4 again");
     press_graph(graph_items, 8 + 3 * 42 + 5, 4 + 5);
     g_want_serial = g_model->view_serial;
     activate(button_item_remove);
-    CHECK(settle(view_moved, 200) && !file_has(save, "3 = 995 100\n")
+    CHECK(settle(view_moved, 200) && !file_has(save, "3 = coins 100\n")
               && !Editor_AccountsItem(&g_model->view, EDITOR_ACCOUNTS_SECTION_INV, 3),
         "Remove empties slot 3");
     /* Another inv, by name: the save gets its section on the first Set;
@@ -809,14 +813,14 @@ test_panel(const char* root)
     ToriRSChrome_SetText(&g_chrome, input_count, "50");
     g_want_serial = g_model->view_serial;
     activate(input_put);
-    CHECK(settle(view_moved, 200) && file_has(save, "[container.612]\n2 = 995 50\n") && g_model->view.container_count == 1,
+    CHECK(settle(view_moved, 200) && file_has(save, "[container.tob_chests]\n2 = coins 50\n") && g_model->view.container_count == 1,
         "Return puts #995 x50 in slot 2: the inv's section is written and the view lists the container");
     settle(NULL, 5);
     CHECK(g_chrome.widgets[dropdown_container].option_count == 4 && ToriRSChrome_DropdownSelected(&g_chrome, dropdown_container) == 3,
         "the picker keeps it, now one of the save's (%d)", g_chrome.widgets[dropdown_container].option_count);
     g_want_serial = g_model->view_serial;
     activate(button_clear);
-    CHECK(settle(view_moved, 200) && !file_has(save, "2 = 995 50\n"), "Clear container empties it");
+    CHECK(settle(view_moved, 200) && !file_has(save, "2 = coins 50\n"), "Clear container empties it");
 
     /* Loadouts: save the gear, see it, change the account, apply, delete. */
     ToriRSChrome_PanelSetActiveTab(&g_chrome, panel, 2);
@@ -836,11 +840,12 @@ test_panel(const char* root)
     press_graph(graph_items, 8 + 21 + 10, 2 + 82 + 10);
     g_want_serial = g_model->view_serial;
     activate(button_item_remove);
-    CHECK(settle(view_moved, 200) && !file_has(save, "[worn]\n3 = 1277 1\n"), "the sword comes off");
+    CHECK(settle(view_moved, 200) && !file_has(save, "[worn]\n3 = 1277 1\n")
+              && !file_has(save, "[worn]\n3 = bronze_sword 1\n"), "the sword comes off");
     ToriRSChrome_PanelSetActiveTab(&g_chrome, panel, 2);
     g_want_serial = g_model->view_serial;
     activate(button_loadout_apply);
-    CHECK(settle(view_moved, 200) && file_has(save, "3 = 1277 1\n") && file_has(save, "0 = 1277 1\n"),
+    CHECK(settle(view_moved, 200) && file_has(save, "3 = bronze_sword 1\n") && file_has(save, "0 = bronze_sword 1\n"),
         "Apply to account puts the sword back on and the backpack back");
     g_want_serial = g_model->loadouts_serial;
     activate(button_loadout_delete);

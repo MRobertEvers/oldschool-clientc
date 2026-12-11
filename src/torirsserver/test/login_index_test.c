@@ -112,6 +112,7 @@ peer_login(
 
     ToriRS_Network_Init(&peer->net, GameProtoRev_OSRS239(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
+    ToriRS_Network_SetPackRevconfig(&peer->net, ToriRSServer_WorldPackName());
     ToriRS_Network_SetSeedFn(&peer->net, seed_fn, NULL);
     /* The host:port is inert in-process, but the login machine wants one. */
     ToriRS_Network_ConnectLogin(&peer->net, "embedded:0", name, name);

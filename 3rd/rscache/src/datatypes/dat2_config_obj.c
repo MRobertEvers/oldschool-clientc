@@ -50,6 +50,7 @@ static const struct
     { OBJ_FLAGS_REV238, &obj_osrs_v3 },
     { OBJ_FLAGS_REV239, &obj_osrs_v4 },
     { OBJ_FLAGS_REV241, &obj_osrs_v5 },
+    { OBJ_FLAGS_REV241 | RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS, &obj_osrs_wide_v1 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, &obj_rs2_v1 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, &obj_rs2_v2 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670, &obj_rs2_v3 },
@@ -284,7 +285,7 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
     }
 
     need += RSCache_EntityOpsBound(&object->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&object->params);
+    need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U24);
     /* The kept payloads: each a code byte and its bytes. */
     for( i = 0; i < object->raw_ops.count; i++ )
         need += 1u + (uint32_t)(object->raw_ops.ops[i].size > 0 ? object->raw_ops.ops[i].size : 0);

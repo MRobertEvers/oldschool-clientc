@@ -6,6 +6,7 @@
 #include "cmd/cmdbus.h"
 #include "net/net_capture.h"
 #include "net/torirs_control.h"
+#include "net/login/login_osrs_block.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -145,6 +146,26 @@ ToriRS_Network_Enabled(struct ToriRS_Network const* net)
 {
     assert(net);
     return net->enabled;
+}
+
+void
+ToriRS_Network_SetPackRevconfig(
+    struct ToriRS_Network* net,
+    char const* name)
+{
+    assert(net);
+    assert(name);
+    assert(name[0]);
+    assert(strlen(name) < sizeof(net->pack_revconfig));
+    assert(strlen(name) < OSRS_LOGIN_AGREEMENT_NAME_MAX);
+    snprintf(net->pack_revconfig, sizeof(net->pack_revconfig), "%s", name);
+}
+
+void
+ToriRS_Network_SetLoginStock(struct ToriRS_Network* net)
+{
+    assert(net);
+    net->login_stock = 1;
 }
 
 void

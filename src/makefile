@@ -1349,6 +1349,13 @@ TORIRSSERVER_WIRE_SRCS = torirsserver/torirs_server_wire.c \
 	torirsserver/wire/osrs241/osrs241_wire.c \
 	torirsserver/wire/osrs242/osrs242_wire.c \
 	torirsserver/wire/osrs243/osrs243_wire.c \
+	torirsserver/wire/osrs243/osrs243_1_wire.c \
+	torirsserver/wire/osrs243/osrs243_2_wire.c \
+	torirsserver/wire/osrs243/osrs243_3_wire.c \
+	torirsserver/wire/osrs243/osrs243_4_wire.c \
+	torirsserver/wire/osrs243/osrs243_5_wire.c \
+	torirsserver/wire/osrs243/osrs243_6_wire.c \
+	torirsserver/wire/osrs243/osrs243_7_wire.c \
 	torirsserver/wire/osrs1/osrs1_wire.c
 
 TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
@@ -5646,6 +5653,15 @@ test-torirsserver-interface-state: $(OBJ_DIR)
 		torirsserver/torirs_server_interface_state.c $(RSPROT_BUF_SRC)
 	./$(OBJ_DIR)/ToriRSServer_InterfaceStateTest
 
+# The OSRS login block of a stock client, byte for byte against cf1cb42b's
+# (net/test/login_osrs_golden.inc): the ToriRS agreement rides only in a
+# block whose subVersion is ours (net/login/login_osrs_block.h).
+.PHONY: test-login-osrs-golden
+test-login-osrs-golden: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_osrs_golden_test $(TORIMEM_SRCS) \
+		net/test/login_osrs_golden_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	./$(OBJ_DIR)/login_osrs_golden_test
+
 test-net-login: $(OBJ_DIR) $(NET_CORE_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_login_test $(TORIMEM_SRCS) \
 		net/test/net_login_test.c $(NET_CORE_OBJS) -lm
@@ -6247,6 +6263,8 @@ test-web-derived:
 test-web-cache-invalidate:
 	node web/test/web_io_invalidate_test.js
 	node web/test/js5_invalidate_test.js
+	node web/test/web_io_login_crcs_test.js
+	node web/test/js5_returning_browser_test.js
 
 test-debug-overlay-visual: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/toridraw_model_sprite.o
@@ -8054,12 +8072,16 @@ test-scriptrun-core: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 # (ToriRSServer_ContentLoadSpawnsFromCache): every row in roster order.
 #   make -C src PLATFORM_OBJ_BASE=<objdir> test-torirsserver-mapspawns \
 #        MAPSPAWNS_CACHE=<torirspack build's --server-out> [MAPSPAWNS_DUMP=<file>]
+# Default: the server cache `make -C src torirsserver-servcache` writes.
+MAPSPAWNS_CACHE ?= $(SERVCACHE_OUT)/server
 .PHONY: test-torirsserver-mapspawns
 test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
 		-o $(OBJ_DIR)/mapspawns_test torirsserver/test/mapspawns_test.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	@test -d "$(MAPSPAWNS_CACHE)" || { echo "test-torirsserver-mapspawns: no server cache at" \
+		"'$(MAPSPAWNS_CACHE)' -- run \`make -C src torirsserver-servcache\` first, or set MAPSPAWNS_CACHE" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/mapspawns_test $(MAPSPAWNS_CACHE) $(MAPSPAWNS_DUMP)
 
 # ---- ToriRSMapEd -----------------------------------------------------------
@@ -9382,8 +9404,11 @@ test-run-energy: $(OBJ_DIR)
 .PHONY: test-torirsserver-mapinstance
 test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest \
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_MapInstanceTest
@@ -9418,7 +9443,10 @@ test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/split_test $(TORIMEM_SRCS) \
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
-		serverscript/ssvm_strpool.c \
+		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/split_test
@@ -9524,6 +9552,11 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # server's objects but its main. SERVCACHE_ARGS = <content> <server pack>
 # <server cache> <script pack dir> <client cache> <scratch dir>; the client
 # cache must be the one the same `torirspack build` wrote (the stamp check).
+# Defaults: the tree's own inputs and the pair `make -C src torirsserver-servcache`
+# writes, so the target runs from a clean checkout once that has.
+SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/server/pack \
+	$(SERVCACHE_OUT)/server $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
+	$(SERVCACHE_OUT)/client $(abspath $(OBJ_DIR))/servcache_equal_scratch
 .PHONY: test-torirsserver-servcache
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9531,7 +9564,9 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 		torirsserver/test/servcache_dump.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
-	@test -n "$(SERVCACHE_ARGS)" || { echo "test-torirsserver-servcache: set SERVCACHE_ARGS" >&2; exit 2; }
+	@test -d "$(word 3,$(SERVCACHE_ARGS))" || { echo "test-torirsserver-servcache: no server cache at" \
+		"'$(word 3,$(SERVCACHE_ARGS))' -- run \`make -C src torirsserver-servcache\` first, or set" \
+		"SERVCACHE_ARGS = <content> <server pack> <server cache> <script pack dir> <client cache> <scratch dir>" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
 
 # A live reload in the server-cache mode leaves the world holding what today's
@@ -9554,7 +9589,12 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
 	$(MAKE) torirspack
 	$(MAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set SERVCACHE_RELOAD_ARGS" >&2; exit 2; }
+	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set" \
+		"SERVCACHE_RELOAD_ARGS = <a COPY of the content tree (the test edits it)> <that copy's" \
+		"pack/osrs243/pack_revconfig_osrs243.ini> <scratch dir>; e.g. cp -a" \
+		"OSRS-Content/osrs-content /tmp/tree && make -C src test-torirsserver-servcache-reload" \
+		"SERVCACHE_RELOAD_ARGS='/tmp/tree /tmp/tree/pack/osrs243/pack_revconfig_osrs243.ini /tmp/reload'." \
+		"No default: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
 	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
 		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
@@ -9573,7 +9613,7 @@ test-torirsserver-servpack-boot: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o 
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	@cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servpack_boot_test $(TORIRSSERVER_CONTENT_DIR) \
-		$(OBJ_DIR)/servpack_boot_scratch
+		src/$(OBJ_DIR)/servpack_boot_scratch
 
 .PHONY: test-torirsserver-npc
 test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
@@ -9596,13 +9636,14 @@ test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 .PHONY: test-torirsserver-wide-ids
 test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
-		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o \
+		$(OBJ_DIR)/pkt_player_appearance.o
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/wide_ids_test \
 		torirsserver/test/wide_ids_test.c $(PARAM_TEST_SRCS) \
 		$(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o \
-		$(OBJ_DIR)/pkt_exec.o $(PLATFORM_STRIP_LDFLAGS) -lm
+		$(OBJ_DIR)/pkt_exec.o $(OBJ_DIR)/pkt_player_appearance.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	./$(OBJ_DIR)/wide_ids_test $(OBJ_DIR)/wide_ids_scratch
 
 # The namespace register: defaults, [namespace:*] overlay, pack-filename
@@ -9837,6 +9878,25 @@ test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unit
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/loc_ops_wire_test
 
+# Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+# every osrs243 wire (osrs243 and its derived revisions osrs243_<set>) against
+# the client's codec for the same revision, both directions -- a narrow row is
+# byte for byte osrs243's and refuses an id it cannot hold, a wide row carries
+# ids above 65,535.
+.PHONY: test-wide-ids-wire
+test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wide_ids_wire_test $(TORIMEM_SRCS) \
+		torirsserver/test/wide_ids_wire_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wide_ids_wire_test
+
 test-content-register: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/content_register_test $(TORIMEM_SRCS) \
 		content/test/content_register_test.c content/content_register.c $(INI_SRC)
@@ -9999,6 +10059,15 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
+
+# Every game agent verb called with no arguments on a client in a world: an
+# absent optional argument is the verb's case to answer, never a NULL handed to
+# a helper that asserts it (npcs once segfaulted the release client that way).
+# The client dials the tree's standalone server on a free port, private saves.
+.PHONY: test-agent-game-verbs
+test-agent-game-verbs: all torirsserver torirsserver-scripts torirsserver-servpack
+	cd $(REPO_ROOT) && python3 tools/agent/test_game_verbs.py --exe src/$(TARGET) \
+		--server src/$(OBJ_DIR)/torirsserver
 
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
@@ -11006,6 +11075,30 @@ test-torirspack: torirspack-lib
 		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_policy_test
+
+# Wide ids: the stamp torirspack writes into a client cache, against the
+# client's check of its [features] wide_ids (src/cache/cache_wide_ids.h). No
+# cache: scratch directories holding a pack.stamp.
+.PHONY: test-wide-ids-stamp
+test-wide-ids-stamp: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/wide_ids_stamp_test \
+		cache/test/cache_wide_ids_test.c torirspack/torirspack_server.c \
+		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	rm -rf $(OBJ_DIR)/wide_ids_stamp_scratch
+	./$(OBJ_DIR)/wide_ids_stamp_test $(OBJ_DIR)/wide_ids_stamp_scratch
+
+# A wide build against a narrow build of the same tree (src/cache/test/
+# cache_wide_compare.c): only the loc/npc/obj groups move, every record reads
+# the same. Needs the two client caches torirspack wrote:
+#   make -C src cache-wide-compare NARROW=<dir> WIDE=<dir> IDS="70000 70001"
+.PHONY: cache-wide-compare
+cache-wide-compare: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/cache_wide_compare \
+		cache/test/cache_wide_compare.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/cache_wide_compare $(NARROW) $(WIDE) $(IDS)
 
 # The server output's formats (two-section records, client_ids, name tables,
 # the stamp) on a small revconfig it writes; no cache, no content tree.

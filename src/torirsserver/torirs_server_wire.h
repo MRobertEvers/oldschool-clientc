@@ -453,10 +453,43 @@ struct ToriRSServerWirePayload
 /* The adapter                                                         */
 /* ------------------------------------------------------------------ */
 
+/** Where a wire tells the client its own player index. 0 is not a value: a
+ *  wire states it (wire_checked). */
+enum ToriRSServerWirePid
+{
+    WIRE_PID_UNSTATED = 0,
+    /** In an UPDATE_PID packet sent at login (osrs230's {p2 index, p1 members}). */
+    WIRE_PID_PACKET = 1,
+    /** In the login reply (osrs1's slot; 239+'s LoginResponse.Ok index): the
+     *  revision has no UPDATE_PID, and ToriRSServer_SendUpdatePid sends
+     *  nothing, carried rather than dropped. */
+    WIRE_PID_LOGIN_REPLY = 2,
+};
+
 struct ToriRSServerWire
 {
     char const* name;
     int revision;
+    /** RSProt's id for the revision this wire speaks (RsprotRev.id): its codec
+     *  rows, prot table and info-stream layouts. osrs243's derived revisions
+     *  (wide ids, docs/PACK_REVCONFIG.md) share `revision` 243 and differ
+     *  here. 0 for the wires that write by hand (230, 239, osrs1). */
+    uint32_t rsprot_rev;
+    /** The PLAYER_INFO appearance block's shape (enum AppearanceEncoding,
+     *  pkt_player_appearance.h) where the wire writes the 239+ block:
+     *  APPEARANCE_ENC_V5, or osrs243's derived revisions' wide encodings.
+     *  Unused by the wires that write the classic block (230, osrs1). */
+    int appearance;
+    /** The wide-id set this wire's revision carries (RSCACHE_WIDE_*): 0 for
+     *  every base revision, the set for osrs243's derived revisions
+     *  (osrs243.<set>, docs/PACK_REVCONFIG.md). */
+    uint32_t wide_ids;
+    /** The highest npc type this wire can name: NPC_INFO's TRANSFORMATION
+     *  is two bytes with 0xffff meaning "none" (TORIRSSERVER_NPC_CONFIG_MAX),
+     *  and four in osrs243's derived revisions with wide npc ids. */
+    int npc_type_max;
+    /** Where the client learns its own index (enum ToriRSServerWirePid). */
+    int local_pid;
 
     /** Canonical PKT_NAME_* -> wire opcode. **-1 means the revision has no
      *  such packet**, which is a real answer and not an error: the caller
@@ -536,8 +569,9 @@ struct ToriRSServerWire
      *    payload, so ONE wire opcode has to resolve to one of twenty canonical
      *    names -- which is why this returns a name and not a length.
      *
-     * NULL for 230, whose client is this repo's own and writes what the
-     * handlers read by construction.
+     * Every wire has one (ToriRSServer_WireAt checks): 230's client writes
+     * the bodies the handlers read before their ids became four bytes, and
+     * its translate is that revision's form.
      */
     int (*translate_in)(
         int wire_opcode,
@@ -667,6 +701,33 @@ ToriRSServer_Wire242(void);
 /** The revision-243 wire (wire/osrs243/osrs243_wire.c). */
 const struct ToriRSServerWire*
 ToriRSServer_Wire243(void);
+/* osrs243's derived revisions, osrs243.<wide set> (RSCACHE_WIDE_* bits): the
+ * same wire with each wide type's ids four bytes (3rd/rsprot/spec/tables/
+ * osrs243_<n>.ini). */
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_1(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_2(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_3(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_4(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_5(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_6(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_7(void);
+
+/**
+ * The wire a world with the wide set `wide` (RSCACHE_WIDE_*) speaks in place
+ * of `wire`: `wire` itself for an empty set, osrs243's derived revision for
+ * that set when `wire` is osrs243, else NULL (only osrs243 has wide layouts).
+ */
+const struct ToriRSServerWire*
+ToriRSServer_WireForWideIds(
+    const struct ToriRSServerWire* wire,
+    uint32_t wide);
 
 /** The osrs1 wire: Old School's 2013 launch client (wire/osrs1/osrs1_wire.c). */
 const struct ToriRSServerWire*
@@ -684,9 +745,18 @@ ToriRSServer_WireWevOpsFlag(const struct ToriRSServerWirePayload* payload)
     return payload->wev_ops_flag ? payload->wev_ops_flag : 0x2;
 }
 
-/** "osrs1", "osrs230", "osrs239", "osrs241", "osrs242" or "osrs243"; NULL when unknown. */
+/** "osrs1", "osrs230", "osrs239", "osrs241", "osrs242", "osrs243" or one of
+ *  osrs243's derived revisions "osrs243_<set>"; NULL when unknown. */
 const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name);
+
+/** How many wires this server speaks; ToriRSServer_WireAt(0 .. count-1)
+ *  lists them, each checked to state its per-revision values. */
+int
+ToriRSServer_WireCount(void);
+
+const struct ToriRSServerWire*
+ToriRSServer_WireAt(int index);
 
 /** The default when nothing selects one: revision 239, the client's own
  *  (src/net/rev/osrs239/). The osrs230 hybrid stays selectable by name for the
@@ -846,5 +916,6 @@ ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const*
 /** The server-wide totals since boot, for the table printed at shutdown. */
 uint32_t const*
 ToriRSServer_WireDropTotals(void);
+
 
 #endif

@@ -16,7 +16,7 @@ packet_if_buttonx_v1_in(RsprotExec *x, MsgIfButtonX *m)
 {
     RSPROT_COM_1234(x, m->combined_id);
     RSPROT_U2_12(x, m->sub);
-    RSPROT_U2_12(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
     RSPROT_U1(x, m->op);
 }
 
@@ -26,18 +26,32 @@ packet_if_buttonx_v2_in(RsprotExec *x, MsgIfButtonX *m)
 {
     RSPROT_COM_1234(x, m->combined_id);
     RSPROT_U2_12(x, m->sub);
-    RSPROT_U2_12(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
+    RSPROT_U1(x, m->op);
+}
+
+/* v3 -- revs osrs243.4-243.7. */
+void
+packet_if_buttonx_v3_in(RsprotExec *x, MsgIfButtonX *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+    RSPROT_U2_12(x, m->sub);
+    RSPROT_U4_1234(x, m->obj);
     RSPROT_U1(x, m->op);
 }
 
 /*
- * 5 row(s) for 2 layout(s). A revision not listed has no IF_BUTTONX and
+ * 9 row(s) for 3 layout(s). A revision not listed has no IF_BUTTONX and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_buttonx_in[] = {
     { RSPROT_OSRS_ID(231), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_buttonx_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_buttonx_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_buttonx_v1_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_if_buttonx_v1_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_if_buttonx_v1_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_if_buttonx_v1_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_buttonx_v3_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_buttonx_v2_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_buttonx_v2_in },
 };

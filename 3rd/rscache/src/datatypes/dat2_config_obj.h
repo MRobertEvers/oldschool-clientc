@@ -254,6 +254,10 @@ struct RSCache_Dat2ConfigObj
  *  Zorya's tome, charged and uncharged). 128, not 16: 16..64 are the RS2 codecs
  *  below, and sharing a bit switched every 241 obj into the varuint codec. */
 #define RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251 128
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+ * obj_osrs_v5 with the obj ids of 97/98, 100-109, 139/140 and 148/149 four
+ * bytes. A pack revconfig's `[ids] wide = obj` selects it. */
+#define RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS 256
 
 /**
  * The RS2 build-670+ branch (rev 727 and its neighbours).

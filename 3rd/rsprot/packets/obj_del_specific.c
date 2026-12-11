@@ -128,7 +128,7 @@ packet_obj_del_specific_v13_out(RsprotExec *x, MsgObjDelSpecific *m)
 }
 
 /*
- * 13 row(s) for 13 layout(s). A revision not listed has no OBJ_DEL_SPECIFIC and
+ * 20 row(s) for 13 layout(s). A revision not listed has no OBJ_DEL_SPECIFIC and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_del_specific_out[] = {
@@ -143,6 +143,13 @@ const RsprotVersionRange rsprot_obj_del_specific_out[] = {
     { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_del_specific_v9_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_del_specific_v10_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_obj_del_specific_v11_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_obj_del_specific_v11_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_del_specific_v12_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_del_specific_v13_out },
 };

@@ -14,7 +14,7 @@
 void
 packet_opheldt_v1_in(RsprotExec *x, MsgOpheldt *m)
 {
-    RSPROT_U2_12(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
     RSPROT_U2_12(x, m->sub);
     RSPROT_U2_12(x, m->combined_id);
     RSPROT_U2_12(x, m->selected_combined_id);

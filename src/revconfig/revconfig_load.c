@@ -85,6 +85,43 @@ static char s_ini_layout_group[32];
  * revconfig_load_fields_from_ini_prefixed. */
 static char s_ini_section_prefix[32];
 static int s_ini_section_skipped;
+/* Where the key being read is, for the unknown-key report: the file the bytes
+ * came from (NULL for bytes handed in directly) and the 1-based line. */
+static const char* s_ini_path;
+static uint32_t s_ini_line;
+/* Every key no section knows, since the process began (RevConfigLoad_UnknownKeys). */
+static int s_ini_unknown_keys;
+
+/* A key the section it is in does not read. Said with its file and line, and
+ * counted: a misspelt or misplaced key is a configuration fault, never a
+ * setting silently left at its default (RevConfigLoad_UnknownKeys). */
+static void
+unknown_key(const char* key)
+{
+    /* The same file is read by several loaders at boot (refs, profile, login
+     * replies, preload): each place is said and counted once. */
+    static char seen[64][288];
+    static int seen_count;
+    char here[288];
+
+    snprintf(here, sizeof(here), "%s:%u", s_ini_path ? s_ini_path : "(bytes)", s_ini_line);
+    for( int i = 0; i < seen_count; i++ )
+        if( strcmp(seen[i], here) == 0 )
+            return;
+    if( seen_count < (int)(sizeof(seen) / sizeof(seen[0])) )
+        memcpy(seen[seen_count++], here, sizeof(here));
+    s_ini_unknown_keys++;
+    TORIRS_ERR("revconfig: %s:%u: [%s%s%s] has no key '%s'\n",
+        s_ini_path ? s_ini_path : "(bytes)", s_ini_line,
+        s_ini_section_prefix[0] ? s_ini_section_prefix : "",
+        s_ini_section_prefix[0] ? ":" : "", s_ini_item_type, key);
+}
+
+int
+RevConfigLoad_UnknownKeys(void)
+{
+    return s_ini_unknown_keys;
+}
 
 static int
 push_field(
@@ -203,14 +240,44 @@ ini_type_is_cacheref(const char* item_type)
     return 0;
 }
 
+/* `text` without the spaces and tabs at either end, copied into `buf`. */
+static const char*
+trim_copy(const char* text, char* buf, size_t cap)
+{
+    size_t len;
+
+    assert(text);
+    assert(buf);
+    while( *text == ' ' || *text == '\t' )
+        text++;
+    len = strlen(text);
+    while( len > 0 && (text[len - 1] == ' ' || text[len - 1] == '\t') )
+        len--;
+    /* The reader bounds both by its own buffers (3rd/ini/ini.h), which these
+     * are at least as large as. */
+    assert(len < cap);
+    memcpy(buf, text, len);
+    buf[len] = '\0';
+    return buf;
+}
+
 static void
 push_field_from_ini_kv(
     struct RevConfigBuffer* vec,
     const char* key,
     const char* value)
 {
+    char key_buf[160];
+    char value_buf[512];
+
     if( s_ini_section_skipped )
         return;
+
+    /* `key = value` and `key=value` are the same line: the reader splits at the
+     * first '=' and keeps the spaces either side, which made `wide_ids = x` the
+     * key "wide_ids " -- a key no section has, silently. */
+    key = trim_copy(key, key_buf, sizeof(key_buf));
+    value = trim_copy(value, value_buf, sizeof(value_buf));
 
     if( key[0] == '\0' )
     {
@@ -255,8 +322,10 @@ push_field_from_ini_kv(
             kind = RCFIELD_FEATURES_ON_MOBILE;
         else if( strcmp(key, "mouseover_text") == 0 )
             kind = RCFIELD_FEATURES_MOUSEOVER_TEXT;
+        else if( strcmp(key, "wide_ids") == 0 )
+            kind = RCFIELD_FEATURES_WIDE_IDS;
         else
-            TORIRS_LOG("revconfig: [features] has no key '%s'\n", key);
+            unknown_key(key);
         if( kind != RCFIELD_NONE )
             push_field(vec, kind, value);
         return;
@@ -317,7 +386,7 @@ push_field_from_ini_kv(
                 "rest=, zoom_closest=, zoom_furthest=, viewport_zoom= "
                 "(`fixed:<h>` was rest=<h> + viewport_zoom=no)\n");
         else
-            TORIRS_ERR("revconfig: [camera] has no key '%s'\n", key);
+            unknown_key(key);
         if( kind != RCFIELD_NONE )
             push_field(vec, kind, value);
         return;
@@ -333,7 +402,7 @@ push_field_from_ini_kv(
         else if( strcmp(key, "canvas_h") == 0 )
             kind = RCFIELD_FRAME_CANVAS_H;
         else
-            TORIRS_ERR("revconfig: [frame] has no key '%s'\n", key);
+            unknown_key(key);
         if( kind != RCFIELD_NONE )
             push_field(vec, kind, value);
         return;
@@ -379,7 +448,7 @@ push_field_from_ini_kv(
         else if( strcmp(key, "working_map") == 0 )
             kind = RCFIELD_MEMORY_WORKING_MAP;
         else
-            TORIRS_ERR("revconfig: [memory] has no key '%s'\n", key);
+            unknown_key(key);
         if( kind != RCFIELD_NONE )
             push_field(vec, kind, value);
         return;
@@ -419,7 +488,7 @@ push_field_from_ini_kv(
                 kind = k_lowmem_keys[i].kind;
         }
         if( kind == RCFIELD_NONE )
-            TORIRS_ERR("revconfig: [lowmem] has no key '%s'\n", key);
+            unknown_key(key);
         else
             push_field(vec, kind, value);
         return;
@@ -598,7 +667,7 @@ push_field_from_ini_kv(
         else if( strcmp(key, "line3") == 0 )
             kind = RCFIELD_LOGIN_REPLY_LINE3;
         else
-            TORIRS_LOG("revconfig: [login_reply:] has no key '%s'\n", key);
+            unknown_key(key);
         if( kind != RCFIELD_NONE )
             push_field(vec, kind, value);
         return;
@@ -763,6 +832,8 @@ push_field_from_ini_kv(
 
     if( kind != RCFIELD_NONE )
         push_field(vec, kind, value);
+    else
+        unknown_key(key);
 }
 
 void
@@ -792,9 +863,19 @@ revconfig_load_fields_from_ini_bytes_prefixed(
 
     struct INIElement element = { 0 };
     int parse_result = TORI_INI_ERR_OK;
+    uint32_t counted_to = 0;
+    s_ini_line = 1;
     while( (parse_result = ini_reader_next(&reader, (uint8_t*)data, size, &element)) ==
            TORI_INI_ERR_OK )
     {
+        /* The reader stops at the end of the element it returns; the line it
+         * is on is one past the newlines before that point. */
+        uint32_t line_start = reader.offset;
+        while( line_start > 0 && data[line_start - 1] != '\n' )
+            line_start--;
+        for( ; counted_to < line_start; counted_to++ )
+            if( data[counted_to] == '\n' )
+                s_ini_line++;
         switch( element.kind )
         {
         case INI_ELEMENT_UNDEFINED:
@@ -875,8 +956,10 @@ revconfig_load_fields_from_ini_prefixed(
         return;
     }
 
+    s_ini_path = filename;
     revconfig_load_fields_from_ini_bytes_prefixed(
         (const uint8_t*)file_data, (uint32_t)read_size, section_prefix, revconfig_buffer);
+    s_ini_path = NULL;
     ToriMem_Free(ToriMem_Ui(), file_data);
 }
 

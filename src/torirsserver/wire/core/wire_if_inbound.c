@@ -35,6 +35,8 @@ wire_if_button_decode(
     out->component_id = rsprot_g4_1234(&b);
     out->sub = (int16_t)rsprot_g2_12(&b);
     out->object_id = (uint16_t)rsprot_g2_12(&b);
+    if( out->object_id == WIRE_IF_OBJ_NONE_U16 )
+        out->object_id = WIRE_IF_OBJ_NONE;
     out->op = rsprot_g1(&b);
     out->subop = has_subop ? rsprot_g1(&b) : -1;
     if( !rsprot_buf_ok(&b) )
@@ -116,10 +118,11 @@ wire_if_script_trigger_decode(
     uint16_t child;
     int typed_pos = 0;
 
-    if( payload_len < 12 )
-        return 0;
+    /* The canonical body (wire_in_if_script_trigger): its fourteen-byte
+     * header is its writer's, so a shorter one is that writer's bug. */
     assert(payload);
     assert(out);
+    assert(payload_len >= WIRE_IF_SCRIPT_TRIGGER_HEADER);
     memset(out, 0, sizeof(*out));
 
     /* Statics.method9637's initial p2 is the outer VAR_SHORT length. The live
@@ -133,16 +136,17 @@ wire_if_script_trigger_decode(
         rsprot_buf_wrap_read(&b, payload, payload_len);
         child = (uint16_t)rsprot_g2_21_add128(&b);
         out->child = (int16_t)child;
-        out->object_id = (uint16_t)rsprot_g2_12(&b);
+        /* Four bytes, -1 "no item", in the canonical body: the obj is a content
+         * id (docs/PACK_REVCONFIG.md, "Wide ids on the client"). */
+        out->object_id = (int32_t)rsprot_g4_1234(&b);
         out->component_id = rsprot_g4_4321(&b);
         out->crc = rsprot_g4_4321(&b);
-        if( !rsprot_buf_ok(&b) )
-            return 0;
+        assert(rsprot_buf_ok(&b));
     }
     /* The typed tail stays a borrowed pointer: it is handed to the caller as a
      * range, not decoded here. */
-    out->typed_bytes = payload + 12;
-    out->typed_len = payload_len - 12;
+    out->typed_bytes = payload + WIRE_IF_SCRIPT_TRIGGER_HEADER;
+    out->typed_len = payload_len - WIRE_IF_SCRIPT_TRIGGER_HEADER;
 
     /* null-sentinel: no signature: no typed values */
     if( !signature )
@@ -251,4 +255,48 @@ wire_resume_object_decode(
     rsprot_buf_wrap_read(&b, payload, payload_len);
     *out = rsprot_g2_12(&b);
     return rsprot_buf_ok(&b);
+}
+
+int
+wire_if_button_read_body(
+    const uint8_t* body,
+    int body_len,
+    int has_subop,
+    struct WireIfButton* out)
+{
+    RsprotBuf b;
+
+    /* A canonical body, written by wire_in_if_button: another length is its
+     * writer's bug (the socket's bytes were read by the revision's translate). */
+    assert(body);
+    assert(out);
+    assert(body_len == (has_subop ? 12 : 11));
+    memset(out, 0, sizeof(*out));
+    rsprot_buf_wrap_read(&b, body, body_len);
+    out->component_id = rsprot_g4_1234(&b);
+    out->sub = (int16_t)rsprot_g2_12(&b);
+    out->object_id = (int32_t)rsprot_g4_1234(&b);
+    out->op = rsprot_g1(&b);
+    out->subop = has_subop ? rsprot_g1(&b) : -1;
+    assert(rsprot_buf_ok(&b));
+    /* The op is the client's: one past the ten a component has is a bad click. */
+    return out->op >= 1 && out->op <= 10;
+}
+
+int
+wire_resume_object_read_body(
+    const uint8_t* body,
+    int body_len,
+    int32_t* out)
+{
+    RsprotBuf b;
+
+    /* A canonical body (wire_in_resume_object). */
+    assert(body);
+    assert(out);
+    assert(body_len == 4);
+    rsprot_buf_wrap_read(&b, body, body_len);
+    *out = (int32_t)rsprot_g4_1234(&b);
+    assert(rsprot_buf_ok(&b));
+    return 1;
 }

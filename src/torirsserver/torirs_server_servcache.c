@@ -3,6 +3,9 @@
  */
 #include "torirs_server_servcache.h"
 
+#include "torirs_server.h"
+#include "../cache/cache_wide_ids.h"
+
 #include "dat2disk.h"
 #include "reference_table.h"
 
@@ -530,12 +533,15 @@ ToriRSServer_ServCacheStampCheck(
         fprintf(stderr,
                 "torirsserver: %s: the client cache %s is not the one the server "
                 "cache %s was built with:\n"
+                "torirsserver:   name         server %s  client %s%s\n"
                 "torirsserver:   layout_hash  server %016llx  client %016llx%s\n"
                 "torirsserver:   master_crc   server %08x  client %08x%s\n"
                 "torirsserver:   tag          server %s  client %s%s\n"
                 "torirsserver:   build both with one `torirspack build` and serve its "
                 "--client-out\n",
-                refusal, resolved, cache->dir, (unsigned long long)cache->stamp.layout_hash,
+                refusal, resolved, cache->dir, cache->stamp.name, client.name,
+                strcmp(cache->stamp.name, client.name) != 0 ? "  DIFFER" : "",
+                (unsigned long long)cache->stamp.layout_hash,
                 (unsigned long long)client.layout_hash,
                 cache->stamp.layout_hash != client.layout_hash ? "  DIFFER" : "",
                 cache->stamp.master_crc, client.master_crc,
@@ -559,9 +565,10 @@ ToriRSServer_ServCacheStampCheck(
     }
     if( ok )
         fprintf(stderr,
-                "torirsserver: the client cache %s is the server cache's own (layout_hash "
-                "%016llx, master_crc %08x, tag %s)\n",
-                resolved, (unsigned long long)cache->stamp.layout_hash, actual, ours_tag);
+                "torirsserver: the client cache %s is the server cache's own, built from %s "
+                "(layout_hash %016llx, master_crc %08x, tag %s)\n",
+                resolved, cache->stamp.name, (unsigned long long)cache->stamp.layout_hash, actual,
+                ours_tag);
     return ok;
 }
 
@@ -618,4 +625,38 @@ ToriRSServer_ServCacheRunningStampText(
     }
     snprintf(out, cap, "%016llx:%08x", (unsigned long long)g_running->stamp.layout_hash,
              g_running->stamp.master_crc);
+}
+
+int
+ToriRSServer_ServCacheWide(
+    const struct ToriRSServerCache* cache,
+    const char* refusal,
+    uint32_t* out_mask)
+{
+    struct RSCache probe;
+    char names[64];
+
+    assert(cache);
+    assert(refusal);
+    assert(out_mask);
+    if( !CacheWide_FromStamp(&cache->stamp, out_mask) )
+    {
+        fprintf(stderr,
+                "torirsserver: %s: the server cache %s's stamp tag `%.*s` is no wide set this "
+                "server can read (a newer build's?)\n",
+                refusal, cache->dir, (int)cache->stamp.tag_length, (const char*)cache->stamp.tag);
+        return 0;
+    }
+    probe = RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
+                                       ToriRSServer_CacheRevision(), RSCACHE_QUIRK_NONE);
+    if( *out_mask && (!probe.rev || !RSCache_ProfileWiden(&probe, *out_mask)) )
+    {
+        RSCache_WideName(*out_mask, names, sizeof(names));
+        fprintf(stderr,
+                "torirsserver: %s: the server cache %s was built with wide ids (%s), and cache "
+                "revision %d has no wide forms\n",
+                refusal, cache->dir, names, ToriRSServer_CacheRevision());
+        return 0;
+    }
+    return 1;
 }

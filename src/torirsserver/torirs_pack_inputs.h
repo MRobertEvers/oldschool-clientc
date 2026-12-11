@@ -33,7 +33,8 @@
  *
  * What the build lists (TorirsPackInputs_AddWalks, then each AddFile):
  *   - the record sources and name tables in the tree: RSCache_ServerPackInputs
- *     over the build's lanes (configs/, fields/, pack/, interfaces/'s
+ *     over the build's lanes, less what TorirsPackInputs_IsCacheInput leaves
+ *     out (configs/, fields/, pack/, interfaces/'s
  *     .compack files, server/scripts' config files, ported/<lane>/configs for
  *     each lane, ported/<any>/pack): the same set, by the same function, as
  *     today's server pack's fingerprint and manifest, since the server output's
@@ -118,6 +119,18 @@ TorirsPackInputs_AddFile(
  *  after the Set* calls. Returns the files added. */
 int
 TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs);
+
+/**
+ * Whether a file the tree walks reach is an input of the server cache: 1,
+ * or 0 for the files that sit among the inputs but build nothing -- the
+ * server revconfig (`server_revconfig_<rev>.ini` beside the pack revconfig,
+ * torirs_server_revconfig.h), whose rules the server reads at boot. The
+ * one definition torirspack's manifest and the server's freshness check
+ * both apply (rscache's walk knows no server file). `path` is relative or
+ * absolute; only its last component is read.
+ */
+int
+TorirsPackInputs_IsCacheInput(const char* path);
 
 /** The manifest's text (malloc'd, `*out_length` bytes, no terminator counted;
  *  it is also 0-terminated). */

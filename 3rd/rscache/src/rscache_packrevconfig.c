@@ -1,4 +1,5 @@
 #include "rscache_packrevconfig.h"
+#include "rscache_packline.h"
 #include "rscache_alloc.h"
 
 #include "archive.h"
@@ -625,6 +626,7 @@ pr_index_free(struct RSCache_PackRevIndex* index)
     {
         RSCACHE_FREE(index->groups[i].name);
         RSCACHE_FREE(index->groups[i].file);
+        RSCACHE_FREE(index->groups[i].hashname);
     }
     RSCACHE_FREE(index->groups);
     RSCACHE_FREE(index->by_name);
@@ -1066,6 +1068,13 @@ pr_revconfig_lines(
                 section = SECTION_PACK;
                 continue;
             }
+            /* Retired: a group's name hash is stated on its own line now. */
+            if( pr_key_is(line, line_length, "[name_hashes]") )
+                return pr_fail(ctx->err, path, line_no,
+                               "[name_hashes] is gone: a group's name hash is stated on its "
+                               "line in the index's .pack, `<id> = <name> hashname(\"...\")` "
+                               "or `<id> = <name> hashcode(N)` (regenerate with "
+                               "tools/pack_revconfig_init.py)");
             if( inner_length > 10 && memcmp(inner, "dat2_pack:", 10) == 0 )
             {
                 const char* name = inner + 10;
@@ -1396,7 +1405,8 @@ pr_pack_line(
     struct RSCache_PackRevConfig* config = ctx->config;
     struct RSCache_PackRevIndex* index = &config->indexes[index_slot];
     struct pr_map* groups = &ctx->group_maps[index_slot];
-    const char* at_sign = memchr(line, '@', line_length);
+    /* Outside quotes: a hashname("...") may hold an `@`. */
+    const char* at_sign = packline_find_unquoted(line, line_length, "@");
     size_t left_length = at_sign ? (size_t)(at_sign - line) : line_length;
     const char* key;
     const char* value;
@@ -1409,43 +1419,35 @@ pr_pack_line(
     struct RSCache_PackRevGroup* group;
     char* name_copy;
     char* file = NULL;
+    enum RSCache_PackLineHash hash = RSCACHE_PACKLINE_HASH_ABSENT;
+    char* hashname = NULL;
+    int32_t hashcode = 0;
     int slot;
 
     while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
         left_length--;
-    /* `file("<path>")`, last on a group line: where the group's files are under
-     * its kind's folder, when that is not its name. */
-    if( !at_sign && left_length > 2 && line[left_length - 1] == ')' &&
-        line[left_length - 2] == '"' )
+    /* The fields after the name, the grammar a tree's pack line has
+     * (rscache_packline.h): `hashname("...")` / `hashcode(N)`, then
+     * `file("<path>")` last. */
+    if( !at_sign )
     {
-        size_t open = left_length - 2;
-        size_t path_end = open;
+        struct RSCache_PackLineFields fields;
+        enum RSCache_PackLineError error = RSCache_PackLineParse(line, left_length, &fields);
 
-        while( open > 0 && line[open - 1] != '"' )
-            open--;
-        if( open >= 6 && memcmp(line + open - 6, "file(\"", 6) == 0 )
+        if( error != RSCACHE_PACKLINE_OK )
+            return pr_fail(ctx->err, pack, line_no, "%s: '%.*s'", RSCache_PackLineErrorText(error),
+                           (int)line_length, line);
+        if( fields.file )
+            file = pr_strndup(fields.file, fields.file_length);
+        hash = fields.hash;
+        hashcode = fields.hashcode;
+        if( fields.hash == RSCACHE_PACKLINE_HASH_NAME )
         {
-            size_t field = open - 6;
-            size_t path_length = path_end - open;
-            const char* path = line + open;
-
-            if( field == 0 || !isspace((unsigned char)line[field - 1]) || path_length == 0 ||
-                path[0] == '/' || memchr(path, '\\', path_length) )
-                return pr_fail(ctx->err, pack, line_no,
-                               "file(\"...\") wants a relative path after the name, got '%.*s'",
-                               (int)line_length, line);
-            for( size_t i = 0; i + 1 < path_length; i++ )
-            {
-                if( (i == 0 || path[i - 1] == '/') && path[i] == '.' && path[i + 1] == '.' &&
-                    (i + 2 == path_length || path[i + 2] == '/') )
-                    return pr_fail(ctx->err, pack, line_no, "file(\"%.*s\"): no `..` in a path",
-                                   (int)path_length, path);
-            }
-            file = pr_strndup(path, path_length);
-            left_length = field;
-            while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
-                left_length--;
+            hashname = RSCACHE_MALLOC(fields.hashname_length + 1);
+            assert(hashname);
+            RSCache_PackLineUnescape(fields.hashname, fields.hashname_length, hashname);
         }
+        left_length = fields.name_length;
     }
     name_length = left_length;
     if( pr_split(line, left_length, &key, &key_length, &value, &value_length) )
@@ -1453,6 +1455,7 @@ pr_pack_line(
         if( !pr_parse_u32(key, key_length, &id) )
         {
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return pr_fail(ctx->err, pack, line_no,
                            "want `<group> = <name>` or `<name>`, got '%.*s'", (int)line_length,
                            line);
@@ -1464,6 +1467,7 @@ pr_pack_line(
     if( !pr_name_ok(name, name_length) )
     {
         RSCACHE_FREE(file);
+        RSCACHE_FREE(hashname);
         return pr_fail(ctx->err, pack, line_no,
                        "'%.*s' is not a group name (no spaces, `=` or `@`)", (int)name_length,
                        name);
@@ -1484,10 +1488,25 @@ pr_pack_line(
                                  group->file ? group->file : "its name", group->pack,
                                  group->line);
             RSCACHE_FREE(file);
+            RSCACHE_FREE(hashname);
             return failed;
         }
         RSCACHE_FREE(file);
         file = NULL;
+        if( !at_sign &&
+            (group->hash != hash ||
+             (hash == RSCACHE_PACKLINE_HASH_NAME && strcmp(group->hashname, hashname) != 0) ||
+             (hash == RSCACHE_PACKLINE_HASH_CODE && group->hashcode != hashcode)) )
+        {
+            int failed = pr_fail(ctx->err, pack, line_no,
+                                 "%s states another name hash here than in %s line %d (a "
+                                 "group's hashname/hashcode is one value)",
+                                 group->name, group->pack, group->line);
+            RSCACHE_FREE(hashname);
+            return failed;
+        }
+        RSCACHE_FREE(hashname);
+        hashname = NULL;
         if( (group->type != NULL) != (at_sign != NULL) )
             return pr_fail(ctx->err, pack, line_no, "%s has %s here but %s in %s line %d",
                            group->name, at_sign ? "tables" : "no tables",
@@ -1525,6 +1544,10 @@ pr_pack_line(
         group->name = name_copy;
         group->file = file;
         file = NULL;
+        group->hash = hash;
+        group->hashname = hashname;
+        group->hashcode = hashcode;
+        hashname = NULL;
         group->id = id;
         group->pinned = (uint8_t)pinned;
         group->id_class = -1;
@@ -2851,16 +2874,21 @@ RSCache_PackRevStateFree(char* state)
 void
 RSCache_PackStampInit(
     struct RSCache_PackStamp* stamp,
+    const char* name,
     uint64_t layout_hash,
     uint32_t master_crc,
     const void* tag,
     uint32_t tag_length)
 {
     assert(stamp);
+    assert(name);
+    assert(name[0]);
+    assert(strlen(name) < RSCACHE_PACKSTAMP_NAME_MAX);
     assert(tag_length <= RSCACHE_PACKSTAMP_TAG_MAX);
     if( tag_length > 0 )
         assert(tag);
     memset(stamp, 0, sizeof(*stamp));
+    snprintf(stamp->name, sizeof(stamp->name), "%s", name);
     stamp->layout_hash = layout_hash;
     stamp->master_crc = master_crc;
     stamp->tag_length = tag_length;
@@ -2882,12 +2910,15 @@ RSCache_PackStampWrite(
     for( uint32_t i = 0; i < stamp->tag_length; i++ )
         snprintf(hex + 2 * i, 3, "%02x", stamp->tag[i]);
     hex[2 * stamp->tag_length] = '\0';
+    assert(stamp->name[0]);
     return snprintf(out, out_size,
                     "; the build these caches belong to (rscache_packrevconfig.h)\n"
+                    "name = %s\n"
                     "layout_hash = %016" PRIx64 "\n"
                     "master_crc = %08" PRIx32 "\n"
                     "tag =%s%s\n",
-                    stamp->layout_hash, stamp->master_crc, stamp->tag_length ? " " : "", hex);
+                    stamp->name, stamp->layout_hash, stamp->master_crc,
+                    stamp->tag_length ? " " : "", hex);
 }
 
 static int
@@ -2935,6 +2966,7 @@ RSCache_PackStampParse(
     int line_no = 0;
     const char* line;
     size_t line_length;
+    int have_name = 0;
     int have_hash = 0;
     int have_crc = 0;
     int have_tag = 0;
@@ -2954,7 +2986,15 @@ RSCache_PackStampParse(
             continue;
         if( !pr_split(line, line_length, &key, &key_length, &value, &value_length) )
             return 0;
-        if( pr_key_is(key, key_length, "layout_hash") )
+        if( pr_key_is(key, key_length, "name") )
+        {
+            if( have_name || value_length == 0 || value_length >= RSCACHE_PACKSTAMP_NAME_MAX )
+                return RSCACHE_PACKSTAMP_BAD;
+            memcpy(out->name, value, value_length);
+            out->name[value_length] = '\0';
+            have_name = 1;
+        }
+        else if( pr_key_is(key, key_length, "layout_hash") )
         {
             if( have_hash || !pr_hex(value, value_length, 16, &number) )
                 return 0;
@@ -2988,7 +3028,36 @@ RSCache_PackStampParse(
         else
             return 0;
     }
-    return have_hash && have_crc && have_tag;
+    if( !(have_hash && have_crc && have_tag) )
+        return RSCACHE_PACKSTAMP_BAD;
+    /* Every other field read: a stamp from before the name was written. */
+    if( !have_name )
+        return RSCACHE_PACKSTAMP_OLD;
+    return RSCACHE_PACKSTAMP_OK;
+}
+
+int
+RSCache_PackStampNameOf(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    const char* base;
+    size_t length;
+
+    assert(path);
+    assert(out);
+    assert(out_size > 0);
+    base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    length = strlen(base);
+    if( length > 4 && strcmp(base + length - 4, ".ini") == 0 )
+        length -= 4;
+    if( length == 0 || length >= out_size || length >= RSCACHE_PACKSTAMP_NAME_MAX )
+        return 0;
+    memcpy(out, base, length);
+    out[length] = '\0';
+    return 1;
 }
 
 int
@@ -2998,7 +3067,8 @@ RSCache_PackStampMatch(
 {
     assert(a);
     assert(b);
-    return a->layout_hash == b->layout_hash && a->master_crc == b->master_crc &&
+    return strcmp(a->name, b->name) == 0 && a->layout_hash == b->layout_hash &&
+           a->master_crc == b->master_crc &&
            a->tag_length == b->tag_length && memcmp(a->tag, b->tag, a->tag_length) == 0;
 }
 

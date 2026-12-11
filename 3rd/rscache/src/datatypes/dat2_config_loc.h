@@ -433,6 +433,10 @@ struct RSCache_Dat2ConfigLoc
 /** Rev 242+: the multiloc is opcodes 97/98 with three-byte loc ids (0xffffff
  * is none); 242 writes every 77/92 record that way. */
 #define RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 512
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+ * loc_osrs_v4 with the 97/98 multiloc's loc ids four bytes (-1 none). A
+ * pack revconfig's `[ids] wide = loc` selects it. */
+#define RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS 1024
 
 /**
  * The RSCACHE_CONFIG_LOC_DECODE_* word naming this profile's loc layout.

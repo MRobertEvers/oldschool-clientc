@@ -444,6 +444,31 @@ ToriRS_WebApi_ReferenceTableFree(struct RSCache_ReferenceTable* table)
     RSCache_ReferenceTableFree(table);
 }
 
+/**
+ * The CRC-32 a master index (255/255) lists for this reference-table
+ * container: over the framed container, never a revision trailer -- the span
+ * RSCache_MasterIndexBuild and the server's JS5 store hash. What the login
+ * block states for the table (platform_web_io.js archiveCrcsGather; the
+ * desktop's PlatformX_IO_ArchiveCrcs). 1 with `*out_crc`, or 0 when the
+ * bytes are not a container.
+ */
+EMSCRIPTEN_KEEPALIVE int
+ToriRS_WebApi_ReferenceContainerCrc(
+    const uint8_t* container,
+    int size,
+    uint32_t* out_crc)
+{
+    size_t length = 0;
+
+    assert(container);
+    assert(size > 0);
+    assert(out_crc);
+    if( !RSCache_ArchiveRawContainerLength(container, (size_t)size, &length) )
+        return 0;
+    *out_crc = RSCache_Crc32Buffer(container, length);
+    return 1;
+}
+
 /*
  * Sizes the queue reports in `data_size` for these two kinds.
  *

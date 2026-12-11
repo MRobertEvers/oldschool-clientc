@@ -129,6 +129,12 @@ $(BUILD)/lc_pack.o: tools/port_lostcity/lc_pack.c | $(BUILD)
 $(BUILD)/test_pack: test/test_pack.c $(BUILD)/lc_pack.o | $(BUILD)
 	$(CC) $(CFLAGS) -Itest -Itools/common -Itools/port_lostcity -o $@ $< $(BUILD)/lc_pack.o
 
+# The revconfig suite reads the same group lines with lc_pack.c's reader too:
+# the fields after a name are one grammar (src/rscache_packline.h).
+$(BUILD)/test_packrevconfig: test/test_packrevconfig.c $(BUILD)/lc_pack.o $(LIB_OBJS) | $(BUILD)
+	$(CC) $(CFLAGS) -Itest -Itools/common -Itools/port_lostcity -o $@ $< \
+		$(BUILD)/lc_pack.o $(LIB_OBJS) $(LDLIBS)
+
 $(BUILD)/cp_pack_ident.o: tools/cachepack/cp_pack_ident.c | $(BUILD)
 	$(CC) $(CFLAGS) -Itools/cachepack -Itools/port_lostcity -Itools/common -c $< -o $@
 

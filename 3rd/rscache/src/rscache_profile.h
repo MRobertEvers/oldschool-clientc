@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 /*
@@ -146,6 +147,89 @@ struct RSCache
  *  decode; RSCache_ProfileFromRev builds a real one from its table. */
 struct RSCache
 RSCache_ProfileZero(void);
+
+/* ---- wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client") -------- */
+
+/*
+ * A wide type's ids are four bytes wherever a record of the type references
+ * another of the same type, in place of the revision's narrower field. Off --
+ * the default on every Jagex revision -- a revision's formats are Jagex's
+ * byte for byte. The set is a pack revconfig's `[ids] wide`, recorded in the
+ * caches' stamp. A set is a revision: osrs243's derived revision
+ * osrs243_<set> (loc 1, npc 2, obj 4), a table naming the wide forms
+ * (src/revisions/tables/osrs243_wide.c), picked by name like any other
+ * (RSCache_ProfileByName) or from its base (RSCache_RevDerived). The forms
+ * themselves never see the set.
+ *
+ *   loc  loc_osrs_wide_v1: the multiloc's loc ids (97/98)
+ *   npc  npc_osrs_wide_v1: the multinpc's npc ids (106/118)
+ *   obj  obj_osrs_wide_v1: cert, bought and placeholder links, count variants
+ *
+ * Map loc files need no wide form: their loc ids are extended-smart deltas,
+ * unbounded on every revision.
+ */
+#define RSCACHE_WIDE_LOC 1u
+#define RSCACHE_WIDE_NPC 2u
+#define RSCACHE_WIDE_OBJ 4u
+/** Every type with a wide form; what `all` means. */
+#define RSCACHE_WIDE_ALL (RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ)
+
+/** The bit of a type name ("loc", "npc", "obj"), or 0 for a type with no
+ *  wide form (yet). `length` bytes of `name`. */
+uint32_t
+RSCache_WideTypeBit(
+    const char* name,
+    size_t length);
+
+/**
+ * Parse a whitespace-separated wide set (`loc npc`, `all`, or empty for
+ * none) into `*out_mask`. Returns true, or false with the first unknown word
+ * in `bad` (NUL-terminated, at most `bad_size` bytes) and *out_mask
+ * untouched.
+ */
+bool
+RSCache_WideParse(
+    const char* text,
+    uint32_t* out_mask,
+    char* bad,
+    size_t bad_size);
+
+/** The set as text, types in bit order, space-separated ("" for none).
+ *  Returns snprintf's length. */
+int
+RSCache_WideName(
+    uint32_t mask,
+    char* out,
+    size_t out_size);
+
+struct RSCache_Rev;
+
+/**
+ * The revision derived from `rev` for the wide set `mask`: `rev`'s base for 0,
+ * osrs243_<mask> for osrs243; NULL when the revision has no wide form for a
+ * type in the mask (today only osrs243 has them) or the mask names an unknown
+ * bit. A derived revision's own base is osrs243.
+ */
+const struct RSCache_Rev*
+RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask);
+
+/**
+ * Point `cache` at the revision derived from its own for `mask`
+ * (RSCache_RevDerived; 0: the base table). Returns false, leaving `cache` as it was, when the revision
+ * has no wide form for a type in the mask (today only osrs243 has them) or
+ * the mask names an unknown bit. The table is static: the profile stays a
+ * plain value, safe on any thread.
+ */
+bool
+RSCache_ProfileWiden(
+    struct RSCache* cache,
+    uint32_t mask);
+
+/** The wide set `cache` decodes with (0 for every Jagex table). */
+uint32_t
+RSCache_ProfileWide(const struct RSCache* cache);
 
 /** True when game and epoch are both stated (revision may still be unknown). */
 static inline bool

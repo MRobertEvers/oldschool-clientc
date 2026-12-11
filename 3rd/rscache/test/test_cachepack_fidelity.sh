@@ -31,21 +31,30 @@
 set -u
 
 ROOT=${1:-../..}
-CACHE="$ROOT/cache.osrs239"
 SRC="$ROOT/OSRS-Content/osrs-content"
-REV=osrs239
 TMP=build/cachepack_fidelity
+
+if [ ! -f "$SRC/meta.ini" ]; then
+    echo "cachepack-fidelity: SKIPPED — no content tree at $SRC"
+    exit 0
+fi
+# The revision is the content tree's own (meta.ini [cache] revision), and the
+# cache is that revision's: the bars hold the tree against the cache it was
+# unpacked from. A fixed osrs239 here held a 243 tree against the 239 cache,
+# where a script written for 243's command table does not encode.
+REVISION=$(sed -n '/^\[cache\]/,/^\[/{s/^revision *= *\([0-9][0-9]*\).*/\1/p}' "$SRC/meta.ini" | head -n 1)
+if [ -z "$REVISION" ]; then
+    echo "cachepack-fidelity: FAILED — $SRC/meta.ini states no [cache] revision"
+    exit 1
+fi
+REV=osrs$REVISION
+CACHE="$ROOT/cache.$REV"
 
 if [ ! -f "$CACHE/main_file_cache.dat2" ]; then
     echo "cachepack-fidelity: SKIPPED — no cache at $CACHE"
     echo "   (caches are not committed; point CACHE_ROOT at a tree that has one)"
     exit 0
 fi
-if [ ! -f "$SRC/meta.ini" ]; then
-    echo "cachepack-fidelity: SKIPPED — no content tree at $SRC"
-    exit 0
-fi
-
 if ! make -s -C tools cachepack; then
     echo "cachepack-fidelity: FAILED — cachepack did not build"
     exit 1
@@ -119,8 +128,8 @@ if tools/cachepack/cachepack pack \
     grep -E "missing, .* codec-declined" "$TMP.import.log" | sed 's/^/   /'
     grep -E "^Imported" "$TMP.import.log" | sed 's/^/   /'
 else
-    echo "cachepack-fidelity: FAILED — an indexed archive has no file on disk"
-    grep -E "no file is on disk|missing," "$TMP.import.log" | head -20
+    echo "cachepack-fidelity: FAILED — the import did not pass (an archive missing on disk, or one that does not encode)"
+    grep -E "no file is on disk|missing,|does not encode|codec-declined" "$TMP.import.log" | head -20
     exit 1
 fi
 rm -f "$TMP.import.log"
@@ -135,10 +144,14 @@ rm -f "$TMP.import.log"
 # first asset archive and no bar noticed. Scoped to one config type and the
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
+# --server-out: a pack also writes the server pack, by default into the tree it
+# read (<src>/server/pack). This bar reads the REAL content tree, so without it
+# every `make test` replaced that tree's server pack with this run's stub, and a
+# server test running beside it booted on a pack with no npc or loc records.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
-rm -rf "$TMP.grow"
+rm -rf "$TMP.grow" "$TMP.grow.server"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --rev "$REV" --out "$TMP.grow" \
+        --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then
     if [ ! -f "$TMP.grow/main_file_cache.idx17" ]; then
         echo "cachepack-fidelity: FAILED — the tree-only pack wrote no idx17"
@@ -159,7 +172,7 @@ else
     tail -5 "$TMP.grow.log"
     exit 1
 fi
-rm -rf "$TMP.grow" "$TMP.grow.log"
+rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 
 # ---------------------------------------------------------------------------
 # Per-record digests against the committed golden.
@@ -174,7 +187,16 @@ rm -rf "$TMP.grow" "$TMP.grow.log"
 # set containment over record ids: a whole-cache hash says a byte moved and not
 # which record moved it.
 GOLDEN="test/digests"
-if [ -d "$GOLDEN" ]; then
+# The revision the golden was captured at (08f7d5e6, when this script held
+# every tree against cache.osrs239). Its digests are of the bytes that
+# revision's encoders write, so they say nothing about another revision's: a
+# tree at another revision is not compared, and says so. A golden for a new
+# revision is a deliberate capture, not something this run may write.
+GOLDEN_REV=osrs239
+if [ -d "$GOLDEN" ] && [ "$REV" != "$GOLDEN_REV" ]; then
+    echo "cachepack-fidelity: digests SKIPPED — the golden is $GOLDEN_REV's and this tree is $REV"
+    echo "   (capture one for $REV with cachepack verify ... --digests, deliberately)"
+elif [ -d "$GOLDEN" ]; then
     if diff -rq "$GOLDEN" "$TMP.digests" >"$TMP.digests.diff" 2>&1; then
         echo "cachepack-fidelity: digests — $(cat "$GOLDEN"/*.digests | wc -l | tr -d ' ') records unchanged"
     else

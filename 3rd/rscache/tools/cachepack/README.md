@@ -497,7 +497,7 @@ sits beside that revision's pack files, never beside a shared asset
 that is `pack/<rev>/`, `<rev>` being meta.ini's `rev_name`; for a pack
 revconfig, the revconfig's own folder, which in a content tree is the same
 `pack/<rev>/` (beside `pack_revconfig_<rev>.ini`, the revision's `.pack`
-files and its `.hashes`). Config record orders are per revision too, at
+files, name hashes on their lines). Config record orders are per revision too, at
 `configs/<rev>/all.<type>.order`. All written by `unpack`, every value stated:
 
 | file | carries |

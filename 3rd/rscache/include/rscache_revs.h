@@ -38,6 +38,9 @@ extern const struct RSCache_Rev RSCACHE_REV_OSRS239;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS241;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS242;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS243;
+/** osrs243 with wide ids, by RSCACHE_WIDE_* mask (not in rscache_revs[]:
+ *  RSCache_ProfileWiden hands them out). */
+extern const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8];
 extern const struct RSCache_Rev RSCACHE_REV_RS530;
 extern const struct RSCache_Rev RSCACHE_REV_RS558;
 extern const struct RSCache_Rev RSCACHE_REV_RS634;

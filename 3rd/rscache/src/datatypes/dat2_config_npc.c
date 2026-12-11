@@ -74,6 +74,14 @@ static const struct
           RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL,
       &npc_osrs_v9,
       npc_footprint_default },
+    { RSCACHE_CONFIG_NPC_DECODE_REV210_HEAD_ICONS | RSCACHE_CONFIG_NPC_DECODE_REV231_FOOTPRINT |
+          RSCACHE_CONFIG_NPC_DECODE_REV233_OP111 | RSCACHE_CONFIG_NPC_DECODE_REV234_FLAGS |
+          RSCACHE_CONFIG_NPC_DECODE_REV235_OVERLAP | RSCACHE_CONFIG_NPC_DECODE_REV236_FLAGS |
+          RSCACHE_CONFIG_NPC_DECODE_REV237_INT_MODEL_IDS |
+          RSCACHE_CONFIG_NPC_DECODE_REV237_ENTITY_OPS | RSCACHE_CONFIG_NPC_DECODE_REV241_RECOLOR_ALL |
+          RSCACHE_CONFIG_NPC_DECODE_WIDE_NPC_IDS,
+      &npc_osrs_wide_v1,
+      npc_footprint_default },
     { RSCACHE_CONFIG_NPC_DECODE_RS2, &npc_rs2_v1, NULL },
     { RSCACHE_CONFIG_NPC_DECODE_RS2_BUILD669, &npc_rs2_v2, NULL },
 };
@@ -424,6 +432,6 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
     }
 
     need += RSCache_EntityOpsBound(&npc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&npc->params);
+    need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }
