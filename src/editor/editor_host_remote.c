@@ -96,6 +96,11 @@ struct stashed_fact
 
 struct maped_remote
 {
+    /** 1 while Editor_HostMapEdDrainFacts hands a fact to its sink. The fact
+     *  is still in `in`, so a request made from the handler would read its
+     *  reply off the buffer the drain is walking and leave the link out of
+     *  step; await_reply aborts on it. */
+    int draining;
     /** Non-NULL for the embed binding. Owned unless `borrowed_embed`. */
     struct ToriRSMapEdEmbed* embed;
     int embed_client;
@@ -474,7 +479,7 @@ stash_broadcast(
 /**
  * Block until a frame of type `want_a` (or `want_b`, when non-zero) arrives,
  * up to the timeout. Broadcasts encountered on the way are stashed for
- * DrainFacts; any other type is a protocol error and returns NULL.
+ * DrainFacts; any other type means the link is out of step, and aborts.
  */
 static const uint8_t*
 await_reply(
@@ -490,6 +495,17 @@ await_reply(
     assert(remote);
     assert(out_type);
     assert(out_length);
+    if( remote->draining )
+    {
+        /* A contract violation between the editor's halves: a fact handler
+         * asked the server something. Carrying on desyncs the link for the
+         * rest of the session (every later request refused, no reason
+         * given), so it stops here, at the caller that did it. */
+        TORIRS_ERR("editor: a maped request (awaiting frame %u) was made from inside a fact "
+                   "handler (Editor_HostMapEdDrainFacts); ask outside the drain\n",
+                   want_a);
+        abort();
+    }
 
     for( ;; )
     {
@@ -504,11 +520,13 @@ await_reply(
                 frame_done(remote, *out_length);
                 continue;
             }
-            TORIRS_ERR("editor: maped answered frame %u where %u was expected\n",
+            /* The link is out of step: every later request would read the
+             * wrong reply. Two halves of one protocol disagree; stop. */
+            TORIRS_ERR("editor: maped answered frame %u where %u was expected -- the link is "
+                       "out of step\n",
                 *out_type,
                 want_a);
-            frame_done(remote, *out_length);
-            return NULL;
+            abort();
         }
 
         int got = link_fill(remote, 500);
@@ -2567,7 +2585,9 @@ Editor_HostMapEdDrainFacts(
             delivered++;
             continue;
         }
+        remote->draining = 1;
         deliver_fact(sink, fact->type, fact->data, fact->length);
+        remote->draining = 0;
         ToriMem_Free(ToriMem_Editor(), fact);
         delivered++;
     }
@@ -2616,7 +2636,9 @@ Editor_HostMapEdDrainFacts(
         }
         else if( is_broadcast(type) )
         {
+            remote->draining = 1;
             deliver_fact(sink, type, body, length);
+            remote->draining = 0;
             delivered++;
         }
         else
