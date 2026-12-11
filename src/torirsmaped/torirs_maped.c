@@ -1314,6 +1314,19 @@ save_all_docs(
     rows = ToriMem_Alloc(ToriMem_Editor(), (size_t)capacity * sizeof(*rows));
     assert(rows);
 
+    /* Text documents first: the name tables (`pack:<ns>.names`) are among
+     * them, and a square's `.jl2` writes our locs by name through the tables
+     * on disk (editor_host_local.c jl2_save_named). Saved after the square,
+     * a loc made by Copy to new in this session reached its map by id. */
+    for( int i = 0; i < maped->doc.text_count; i++ )
+    {
+        struct Editor_DocHandle handle = { maped->doc.texts[i]->kind, NULL, NULL,
+                                           maped->doc.texts[i] };
+        if( !handle.text->loaded || !handle.text->dirty )
+            continue;
+        if( save_doc(maped, &handle, &rows[saved]) == EDITOR_HOST_OK )
+            saved++;
+    }
     for( int i = 0; i < maped->doc.square_count; i++ )
     {
         struct Editor_DocHandle handle = { EDITOR_DOC_SQUARE, &maped->doc.squares[i], NULL, NULL };
@@ -1329,15 +1342,6 @@ save_all_docs(
     {
         struct Editor_DocHandle handle = { EDITOR_DOC_SPAWN, NULL, maped->doc.spawns[i], NULL };
         if( !handle.spawn->loaded || !handle.spawn->dirty )
-            continue;
-        if( save_doc(maped, &handle, &rows[saved]) == EDITOR_HOST_OK )
-            saved++;
-    }
-    for( int i = 0; i < maped->doc.text_count; i++ )
-    {
-        struct Editor_DocHandle handle = { maped->doc.texts[i]->kind, NULL, NULL,
-                                           maped->doc.texts[i] };
-        if( !handle.text->loaded || !handle.text->dirty )
             continue;
         if( save_doc(maped, &handle, &rows[saved]) == EDITOR_HOST_OK )
             saved++;
