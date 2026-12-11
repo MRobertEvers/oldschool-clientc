@@ -1334,7 +1334,8 @@ walk_sources(
             continue;
         if( is_dir )
         {
-            walk_sources(build, path, excludes, exclude_count, list);
+            if( !ssc_revision_dir(path) )
+                walk_sources(build, path, excludes, exclude_count, list);
             continue;
         }
         if( length < 4 || strcmp(entry->d_name + length - 4, ".rs2") != 0 )
@@ -1427,6 +1428,8 @@ dir_listing_hash(
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
         is_dir = build_entry_is_dir(build, entry, path);
         if( is_dir < 0 || (!is_dir && !symbol_source_name(entry->d_name)) )
+            continue;
+        if( is_dir && ssc_revision_dir(path) )
             continue;
         snprintf(name, sizeof(name), "%s%s", entry->d_name, is_dir ? "/" : "");
         if( count == capacity )
@@ -2244,7 +2247,32 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     t_mark = now_seconds();
     memset(&strong, 0, sizeof(strong));
     memset(&weak, 0, sizeof(weak));
-    for( int i = 0; i < options->root_count; i++ )
+    for( int i = 0; i < options->source_file_count; i++ )
+    {
+        struct stat info;
+        const char* path = options->source_files[i];
+
+        if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
+        {
+            /* A listed source that is not there is the list being wrong, not
+             * a script to skip. */
+            fprintf(stderr, "sscompile: --sources names %s, which is not a file\n", path);
+            exit(2);
+        }
+        if( strong.count == strong.capacity )
+        {
+            strong.capacity = strong.capacity ? strong.capacity * 2 : 64;
+            strong.files = (struct WalkFile*)ToriMem_Realloc(
+                ToriMem_Compiler(), strong.files, (size_t)strong.capacity * sizeof(*strong.files));
+            assert(strong.files);
+        }
+        strong.files[strong.count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
+        assert(strong.files[strong.count].path);
+        strong.files[strong.count].size = (int64_t)info.st_size;
+        strong.files[strong.count].mtime = stat_mtime_ns(&info);
+        strong.count++;
+    }
+    for( int i = 0; options->source_file_count == 0 && i < options->root_count; i++ )
     {
         const char* kept[128];
         int kept_count = 0;
@@ -2264,8 +2292,12 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         walk_sources(build, options->roots[i].dir, kept, kept_count,
                      options->roots[i].weak ? &weak : &strong);
     }
-    qsort(strong.files, (size_t)strong.count, sizeof(struct WalkFile), walk_file_compare);
-    qsort(weak.files, (size_t)weak.count, sizeof(struct WalkFile), walk_file_compare);
+    /* An empty list has no array (`--sources` builds have no weak roots), and
+     * qsort's array may not be NULL even for a count of 0. */
+    if( strong.count > 0 )
+        qsort(strong.files, (size_t)strong.count, sizeof(struct WalkFile), walk_file_compare);
+    if( weak.count > 0 )
+        qsort(weak.files, (size_t)weak.count, sizeof(struct WalkFile), walk_file_compare);
 
     build->unit_capacity = strong.count + weak.count;
     build->units = (struct Unit*)ToriMem_Calloc(

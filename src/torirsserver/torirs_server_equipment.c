@@ -2,6 +2,7 @@
 
 #include "torirs_server.h"
 #include "torirs_server_content.h"
+#include "torirs_server_ids.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -56,6 +57,8 @@ ToriRSServer_EquipmentOpenStats(struct ToriRSServer* srv)
     /* The button is content's — `[if_button,wornitems:equipment]` — so this
      * seam exists only for the `::equipstats` cheat, which opens the screen
      * without walking the sidebar. Fire the same if_button trigger. */
+    ToriRSServer_IdsRequire(ToriRSServer_Ids()->com_worn_equipment_stats, "wornitems:equipment",
+                            "the equipment stats screen");
     ToriRSServer_ScriptsRunIfButton(srv, ToriRSServer_Ids()->com_worn_equipment_stats, 0);
 }
 

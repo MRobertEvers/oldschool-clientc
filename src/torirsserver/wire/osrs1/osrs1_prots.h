@@ -171,6 +171,7 @@ static const struct WireProtName g_osrs1_client_names[] = {
     { RSPROT_OSRS1_CLIENT_RESUME_P_NAMEDIALOG,                   PKTOUT_NAME_RESUME_P_NAMEDIALOG },
     { RSPROT_OSRS1_CLIENT_RESUME_PAUSEBUTTON,                    PKTOUT_NAME_RESUME_PAUSEBUTTON },
     { RSPROT_OSRS1_CLIENT_CLOSE_MODAL,                           PKTOUT_NAME_CLOSE_MODAL },
+    { RSPROT_OSRS1_CLIENT_IDK_SAVEDESIGN,                        PKTOUT_NAME_IDK_SAVEDESIGN },
     { RSPROT_OSRS1_CLIENT_CLIENT_CHEAT,                          PKTOUT_NAME_CLIENT_CHEAT },
     { RSPROT_OSRS1_CLIENT_IDLE,                                  PKTOUT_NAME_IDLE_TIMER },
     { RSPROT_OSRS1_CLIENT_NO_TIMEOUT,                            PKTOUT_NAME_NO_TIMEOUT },

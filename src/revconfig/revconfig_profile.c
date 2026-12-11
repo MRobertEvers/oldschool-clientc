@@ -21,6 +21,7 @@ RevConfigProfile_Init(struct RevConfigProfile* profile)
     profile->features.ground_click_offmap = -1;
     profile->features.clienttype = -1;
     profile->features.on_mobile = -1;
+    profile->features.inv_component_mirror = -1;
 
     /* One default per key, spelled the same way the INI spells it. The has_
      * flags stay 0: nothing has been STATED yet, which is what lets the band
@@ -81,6 +82,8 @@ profile_merge_features(
         dst->on_mobile = src->on_mobile;
     if( src->mouseover_text[0] )
         memcpy(dst->mouseover_text, src->mouseover_text, sizeof(dst->mouseover_text));
+    if( src->inv_component_mirror >= 0 )
+        dst->inv_component_mirror = src->inv_component_mirror;
     if( src->wide_ids[0] )
         memcpy(dst->wide_ids, src->wide_ids, sizeof(dst->wide_ids));
 }
@@ -604,6 +607,23 @@ RevConfigProfile_RequireMemory(
         TORIRS_ERR("revconfig: [memory] %s= is not stated\n", missing[i]);
     TORIRS_ERR("revconfig: every boot states its memory in [memory] (the cache INI, %s; "
         "the ui INI, %s; or the manifest's [revconfig:memory]) -- see revconfig/README.md\n",
+        cache_ini && cache_ini[0] ? cache_ini : "(none)",
+        ui_ini && ui_ini[0] ? ui_ini : "(none)");
+    abort();
+}
+
+void
+RevConfigProfile_RequireFeatures(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini)
+{
+    assert(profile);
+    if( profile->features.inv_component_mirror >= 0 )
+        return;
+    TORIRS_ERR("revconfig: [features] inv_component_mirror= is not stated (0 or 1; the cache "
+        "INI, %s; or the ui INI, %s) -- every client revconfig states it, see "
+        "revconfig/README.md\n",
         cache_ini && cache_ini[0] ? cache_ini : "(none)",
         ui_ini && ui_ini[0] ? ui_ini : "(none)");
     abort();
