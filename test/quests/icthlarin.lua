@@ -34,7 +34,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb418_ics_little_var",
+            varp = "varbit_ics_little_var",
             constants = { not_started = 0, need_supplies = 1, entered_city = 2, first_memory = 3, in_pyramid = 4, sphinx = 5,
                 high_priest = 6, return_jar = 7, jar_entered = 8, jar_memory = 9, jar_guardian = 10, jar_killed = 11,
                 jar_crossed = 12, place_jar = 13, jar_done = 14, embalm = 15, ritual = 16, place_symbol = 17, symbol_placed = 18,
@@ -47,7 +47,7 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         local function tile() local _, p = t.world.tile(); return p end
-        local function stage() return select(2, t.var.server("varb418_ics_little_var")) end
+        local function stage() return select(2, t.var.server("varbit_ics_little_var")) end
 
         -- Dialogue: drain to each choice, answer it, and on to the end.
         local function dlg(name, picks)
@@ -130,7 +130,7 @@ return {
                 local _, w = t.ui.widget("icthalarins_tile_game:ics_" .. j)
                 local a,b = t.ui.invoke(w, 1)
                 t.ticks(1)
-                t.note("press " .. j .. " " .. tostring(a) .. " " .. tostring(b) .. " checker " .. tostring(select(2, t.var.server("varb445_ics_tilechecker"))) .. " w " .. tostring(w))
+                t.note("press " .. j .. " " .. tostring(a) .. " " .. tostring(b) .. " checker " .. tostring(select(2, t.var.server("varbit_ics_tilechecker"))) .. " w " .. tostring(w))
             end
             t.ticks(4)
         end
@@ -156,7 +156,7 @@ return {
         -- ---- The Sphinx first (4487 [820..857]): no memory yet to tell her.
         goto_("sphinx-first", 3301, 2787)
         talk("sphinx-first", "ics_little_sphinx")
-        t.check("sphinx.met", select(2, t.var.server("varb13882_ics_met_sphinx")) == 1, "ics_met_sphinx")
+        t.check("sphinx.met", select(2, t.var.server("varbit_ics_met_sphinx")) == 1, "ics_met_sphinx")
 
         -- ---- The first memory (4487 [887..1265]).
         goto_("temple-door", 3295, 2781)
@@ -240,7 +240,7 @@ return {
         t.ticks(4)
         t.expect("quest.stage.jar_memory", t.quest.expect_stage("jar_memory"))
         copy_base(16, 48)
-        local _, JAR = t.var.server("varb397_ics_little_jar_multi")
+        local _, JAR = t.var.server("varbit_ics_little_jar_multi")
         local POT = { [1] = { "ics_little_pot_liver", 22, 42, "ics_little_het", "ics_little_canopic_jar_liver", "4dose1defense" },
                       [2] = { "ics_little_pot_stomach", 22, 44, "ics_little_scabaras", "ics_little_canopic_jar_stomach", "4dose1agility" },
                       [3] = { "ics_little_pot_intestines", 22, 41, "ics_little_apmeken", "ics_little_canopic_jar_intestines", "4dose1attack" },
@@ -322,14 +322,14 @@ return {
         t.cheat("::give ics_little_sap_bucket 1")
         goto_("embalmer", 3288, 2756)
         talk("embalmer", "ics_little_embalmer")
-        t.check("embalmer.met", select(2, t.var.server("varb399_ics_metembalmer")) == 1, "met embalmer")
-        t.check("embalmer.first", select(2, t.var.server("varb401_ics_gotsalt")) == 1 and select(2, t.var.server("varb402_ics_gotsap")) == 1, "salt " .. tostring(select(2, t.var.server("varb401_ics_gotsalt"))) .. " sap " .. tostring(select(2, t.var.server("varb402_ics_gotsap"))))
+        t.check("embalmer.met", select(2, t.var.server("varbit_ics_metembalmer")) == 1, "met embalmer")
+        t.check("embalmer.first", select(2, t.var.server("varbit_ics_gotsalt")) == 1 and select(2, t.var.server("varbit_ics_gotsap")) == 1, "salt " .. tostring(select(2, t.var.server("varbit_ics_gotsalt"))) .. " sap " .. tostring(select(2, t.var.server("varbit_ics_gotsap"))))
         goto_("raetul", 3311, 2788)
         talk("raetul", "ics_little_linen1")
         t.inv.expect_has("ics_little_linen", 1)
         goto_("embalmer-2", 3288, 2756)
         talk("embalmer-2", "ics_little_embalmer")
-        t.check("embalmer.done", select(2, t.var.server("varb403_ics_gotlinen")) == 1, "linen handed in")
+        t.check("embalmer.done", select(2, t.var.server("varbit_ics_gotlinen")) == 1, "linen handed in")
         goto_("carpenter", 3314, 2772)
         talk("carpenter", "ics_little_carpenter")
         t.expect("quest.stage.ritual", t.quest.expect_stage("ritual"))

@@ -2340,28 +2340,28 @@ return {
             if st[2] then
                 set("::give " .. st[2] .. " 1")
             end
-            set("::setvar varp293_chompybird " .. st[1])
+            set("::setvar varp_chompybird " .. st[1])
             exact("journal.chompybird." .. st[1], "Big Chompy Bird Hunting", st[3])
         end
         set("::clearinv")
 
-        set("::setvar varb20106_cowquest 22")
+        set("::setvar varbit_cowquest 22")
         exact("journal.idesofmilk.complete", "The Ides of Milk", IOM_4381)
-        set("::setvar varb20106_cowquest 12")
+        set("::setvar varbit_cowquest 12")
         shape("journal.idesofmilk.duke", "The Ides of Milk", 10, "I spoke to the Duke of Lumbridge")
 
-        set("::setvar varp71_hunt 1")
+        set("::setvar varp_hunt 1")
         exact("journal.hunt.rum", "Pirate's Treasure", HUNT_4378)
 
-        set("::setvar varp11_fishingcompo 2")
+        set("::setvar varp_fishingcompo 2")
         exact("journal.fishingcontest.willow", "Fishing Contest", FC_4404_2)
-        set("::setvar varp11_fishingcompo 4")
+        set("::setvar varp_fishingcompo 4")
         exact("journal.fishingcontest.won", "Fishing Contest", FC_4404_4)
 
-        set("::setvar varb657_rd_main 1")
-        set("::setvar varb692_rd_spoke_to_tiffy 0")
+        set("::setvar varbit_rd_main 1")
+        set("::setvar varbit_rd_spoke_to_tiffy 0")
         exact("journal.recruitmentdrive.park", "Recruitment Drive", RD_4413)
-        set("::setvar varb692_rd_spoke_to_tiffy 1")
+        set("::setvar varbit_rd_spoke_to_tiffy 1")
         exact("journal.recruitmentdrive.grounds", "Recruitment Drive", RD_4414)
 
         for _, st in ipairs(MC_4409) do
@@ -2369,101 +2369,101 @@ return {
             for b = 2240, 2245 do
                 set("::setvar varb" .. b .. "_mcannon_railing" .. (b - 2239) .. "_fixed " .. fixed)
             end
-            set("::setvar varp0_mcannon " .. st[1])
+            set("::setvar varp_mcannon " .. st[1])
             exact("journal.dwarfcannon." .. st[1] .. (st[2] and "" or ".railings"), "Dwarf Cannon", st[3])
         end
 
-        set("::setvar varp112_itgronigen 2")
+        set("::setvar varp_itgronigen 2")
         exact("journal.observatory.bronze", "Observatory Quest", OBS_4412_2)
         set("::give molten_glass 1")
-        set("::setvar varp112_itgronigen 3")
+        set("::setvar varp_itgronigen 3")
         exact("journal.observatory.glass", "Observatory Quest", OBS_4412_3)
         set("::clearinv")
-        set("::setvar varp112_itgronigen 4")
+        set("::setvar varp_itgronigen 4")
         exact("journal.observatory.mould", "Observatory Quest", OBS_4412_4)
-        set("::setvar varp112_itgronigen 6")
+        set("::setvar varp_itgronigen 6")
         exact("journal.observatory.gone_ahead", "Observatory Quest", OBS_4412_6)
 
-        set("::setvar varb9632_vmq1 2")
+        set("::setvar varbit_vmq1 2")
         exact("journal.childrenofthesun.2", "Children of the Sun", COTS_4408_2)
-        set("::setvar varb9632_vmq1 6")
+        set("::setvar varbit_vmq1 6")
         exact("journal.childrenofthesun.6", "Children of the Sun", COTS_4408_6)
-        set("::setvar varb9632_vmq1 12")
+        set("::setvar varbit_vmq1 12")
         exact("journal.childrenofthesun.12", "Children of the Sun", COTS_4408_12)
 
         for _, j in ipairs(TP_4444) do
-            set("::setvar varb9829_vmq2_bazaar_knights " .. j.knights[1])
-            set("::setvar varb9830_vmq2_cothon_knight " .. j.knights[2])
-            set("::setvar varb9831_vmq2_pub_knights " .. j.knights[3])
-            set("::setvar varb9832_vmq2_colosseum_knight " .. j.knights[4])
-            set("::setvar varb9649_vmq2 " .. j.stage)
+            set("::setvar varbit_vmq2_bazaar_knights " .. j.knights[1])
+            set("::setvar varbit_vmq2_cothon_knight " .. j.knights[2])
+            set("::setvar varbit_vmq2_pub_knights " .. j.knights[3])
+            set("::setvar varbit_vmq2_colosseum_knight " .. j.knights[4])
+            set("::setvar varbit_vmq2 " .. j.stage)
             exact("journal.twilightspromise." .. j.tick, "Twilight's Promise", j.rows)
         end
 
         for _, st in ipairs({ { 5, TOR_4425_5 }, { 6, TOR_4425_6 }, { 14, TOR_4425_14 }, { 16, TOR_4425_16 } }) do
-            set("::setvar varb6358_shayzienquest " .. st[1])
+            set("::setvar varbit_shayzienquest " .. st[1])
             exact("journal.taleoftherighteous." .. st[1], "Tale of the Righteous", st[2])
         end
 
         for _, st in ipairs({ { 20, GT_4429_20 }, { 60, GT_4429_60 }, { 80, GT_4429_80 }, { 90, GT_4429_90 },
             { 100, GT_4429_100 }, { 110, GT_4429_110 }, { 120, GT_4429_120 } }) do
-            set("::setvar varp150_grandtree " .. st[1])
+            set("::setvar varp_grandtree " .. st[1])
             exact("journal.grandtree." .. st[1], "The Grand Tree", st[2])
         end
         set("::give grandtree_daconiarock 1")
-        set("::setvar varp150_grandtree 150")
+        set("::setvar varp_grandtree 150")
         exact("journal.grandtree.150", "The Grand Tree", GT_4429_150)
         set("::clearinv")
 
-        set("::setvar varb7796_lovaquest 6")
-        set("::setvar varb7797_lovaquest_electricity 4")
-        set("::setvar varb7798_lovaquest_furnace 4")
-        set("::setvar varb7799_lovaquest_refinery 2")
-        set("::setvar varb7804_lovaquest_foundhammer 1")
-        set("::setvar varb7808_lovaquest_foundnotes 1")
+        set("::setvar varbit_lovaquest 6")
+        set("::setvar varbit_lovaquest_electricity 4")
+        set("::setvar varbit_lovaquest_furnace 4")
+        set("::setvar varbit_lovaquest_refinery 2")
+        set("::setvar varbit_lovaquest_foundhammer 1")
+        set("::setvar varbit_lovaquest_foundnotes 1")
         exact("journal.forsakentower.6", "The Forsaken Tower", FT_4424_6)
 
         set("::give scorpioncagefull 1")
-        set("::setvar varp76_scorpcatcher 2")
+        set("::setvar varp_scorpcatcher 2")
         exact("journal.scorpioncatcher.2", "Scorpion Catcher", SC_4421_2)
         set("::clearinv")
         for _, st in ipairs({ 1, 2, 3, 5, 6, 7 }) do
-            set("::setvar varp14_arthur " .. st)
+            set("::setvar varp_arthur " .. st)
             exact("journal.merlinscrystal." .. st, "Merlin's Crystal", MC_4433[st])
         end
-        set("::setvar varp14_arthur 4")
-        set("::setvar varp6436_excalibur_components_progress 0")
+        set("::setvar varp_arthur 4")
+        set("::setvar varp_torirs_excalibur_components_progress 0")
         set("::give bat_bones 1")
         exact("journal.merlinscrystal.4a", "Merlin's Crystal", MC_4433["4a"])
-        set("::setvar varp6436_excalibur_components_progress 1")
+        set("::setvar varp_torirs_excalibur_components_progress 1")
         set("::give lit_black_candle 1")
         set("::give excalibur 1")
         exact("journal.merlinscrystal.4b", "Merlin's Crystal", MC_4433["4b"])
         set("::clearinv")
-        set("::setvar varp6436_excalibur_components_progress 0")
-        set("::setvar varp14_arthur 0")
+        set("::setvar varp_torirs_excalibur_components_progress 0")
+        set("::setvar varp_arthur 0")
 
         -- Family Crest, RSProx 4680, 4683, 4682: every started stage.
         for _, st in ipairs({ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" }) do
-            set("::setvar varp148_crestquest " .. st)
+            set("::setvar varp_crestquest " .. st)
             exact("journal.familycrest." .. st, "Family Crest", FC_REC[st])
         end
-        set("::setvar varp148_crestquest 7")
+        set("::setvar varp_crestquest 7")
         set("::give perfect_ruby_ring 1")
         set("::give perfect_ruby_necklace 1")
         exact("journal.familycrest.7b", "Family Crest", FC_REC["7b"])
         set("::clearinv")
-        set("::setvar varp148_crestquest 0")
+        set("::setvar varp_crestquest 0")
 
         -- Sheep Herder, RSProx 4685: the stage and the four sheep varbits (and
         -- the bones held) as each recorded open had them.
         local function sheep(stage, a, b, c, d, give)
             set("::clearinv")
-            set("::setvar varb2231_sheepherder_sheep_a " .. a)
-            set("::setvar varb2232_sheepherder_sheep_b " .. b)
-            set("::setvar varb2233_sheepherder_sheep_c " .. c)
-            set("::setvar varb2234_sheepherder_sheep_d " .. d)
-            set("::setvar varp60_sheepherderquest " .. stage)
+            set("::setvar varbit_sheepherder_sheep_a " .. a)
+            set("::setvar varbit_sheepherder_sheep_b " .. b)
+            set("::setvar varbit_sheepherder_sheep_c " .. c)
+            set("::setvar varbit_sheepherder_sheep_d " .. d)
+            set("::setvar varp_sheepherderquest " .. stage)
             if give then
                 set("::give " .. give .. " 1")
             end
@@ -2483,8 +2483,8 @@ return {
         -- olaf 20..22) and the lyre held, as each recorded open had them.
         local function ft(stage, bits, give)
             set("::clearinv")
-            set("::setvar varp6874_viking_bits " .. bits)
-            set("::setvar varp347_viking " .. stage)
+            set("::setvar varp_torirs_viking_bits " .. bits)
+            set("::setvar varp_viking " .. stage)
             if give then
                 set("::give " .. give .. " 1")
             end
@@ -2499,48 +2499,48 @@ return {
         set("::clearinv")
 
         -- Death Plateau, RSProx index 4431: every state the recorder opened.
-        -- Stage 70's paragraphs follow the path's progress (varp6442_death_map
+        -- Stage 70's paragraphs follow the path's progress (varp_torirs_death_map
         -- bits 0..3) and Tenzing's items what the backpack holds ([1437]: ten
         -- trout, the bread short, no spiked boots).
-        set("::setvar varp6442_death_map 0")
+        set("::setvar varp_torirs_death_map 0")
         for _, s2 in ipairs({ { 20, DP_4431_20 }, { 30, DP_4431_30 }, { 40, DP_4431_40 },
                 { 50, DP_4431_50 }, { 55, DP_4431_55 }, { 70, DP_4431_70_DOOR } }) do
-            set("::setvar varp314_death_equiproom " .. s2[1])
+            set("::setvar varp_death_equiproom " .. s2[1])
             exact("journal.deathplateau." .. s2[1] .. (s2[1] == 70 and ".door" or ""), "Death Plateau", s2[2])
         end
         set("::clearinv")
         set("::give trout 10")
-        set("::setvar varp6442_death_map 3")
+        set("::setvar varp_torirs_death_map 3")
         exact("journal.deathplateau.70.dunstan", "Death Plateau", DP_4431_70_DUNSTAN)
-        set("::setvar varp6442_death_map 4")
+        set("::setvar varp_torirs_death_map 4")
         exact("journal.deathplateau.70.cert", "Death Plateau", DP_4431_70_CERT)
-        set("::setvar varp6442_death_map 8")
+        set("::setvar varp_torirs_death_map 8")
         exact("journal.deathplateau.70.scouted", "Death Plateau", DP_4431_70_SCOUTED)
-        set("::setvar varp6442_death_map 0")
-        set("::setvar varp314_death_equiproom 0")
+        set("::setvar varp_torirs_death_map 0")
+        set("::setvar varp_death_equiproom 0")
         set("::clearinv")
 
         -- Troll Stronghold, RSProx index 4455: every state the recorder opened.
         -- The boots row stands on Dad's warning having been heard (varbit
         -- troll_told) or boots held; the key row on the key in the backpack.
         set("::clearinv")
-        set("::setvar varp317_troll_quest 10")
+        set("::setvar varp_troll_quest 10")
         exact("journal.trollstronghold.10", "Troll Stronghold", TS_4455_10)
-        set("::setvar varb4_troll_told 1")
-        set("::setvar varp317_troll_quest 20")
+        set("::setvar varbit_troll_told 1")
+        set("::setvar varp_troll_quest 20")
         exact("journal.trollstronghold.20", "Troll Stronghold", TS_4455_20)
-        set("::setvar varb2_troll_entered_stronghold 1")
+        set("::setvar varbit_troll_entered_stronghold 1")
         exact("journal.trollstronghold.20.in", "Troll Stronghold", TS_4455_20_IN)
         set("::give troll_key_prison 1")
         exact("journal.trollstronghold.20.key", "Troll Stronghold", TS_4455_20_KEY)
         set("::clearinv")
-        set("::setvar varp317_troll_quest 30")
+        set("::setvar varp_troll_quest 30")
         exact("journal.trollstronghold.30", "Troll Stronghold", TS_4455_30)
-        set("::setvar varb0_troll_freed_eadgar 1")
+        set("::setvar varbit_troll_freed_eadgar 1")
         exact("journal.trollstronghold.30.eadgar", "Troll Stronghold", TS_4455_30_EADGAR)
-        set("::setvar varp317_troll_quest 40")
+        set("::setvar varp_troll_quest 40")
         exact("journal.trollstronghold.40", "Troll Stronghold", TS_4455_40)
-        for _, v in ipairs({ "varb0_troll_freed_eadgar", "varb2_troll_entered_stronghold", "varb4_troll_told", "varp317_troll_quest" }) do
+        for _, v in ipairs({ "varbit_troll_freed_eadgar", "varbit_troll_entered_stronghold", "varbit_troll_told", "varp_troll_quest" }) do
             set("::setvar " .. v .. " 0")
         end
 
@@ -2548,18 +2548,18 @@ return {
         -- 8 with and without the feather, 9 with and without the Grail.
         for _, st in ipairs({ { 2, HG_4435_2 }, { 3, HG_4435_3 }, { 4, HG_4435_4 }, { 8, HG_4435_8 },
                 { 9, HG_4435_9 } }) do
-            set("::setvar varp5_grail " .. st[1])
+            set("::setvar varp_grail " .. st[1])
             exact("journal.holygrail." .. st[1], "Holy Grail", st[2])
         end
         set("::give magic_golden_feather 1")
-        set("::setvar varp5_grail 8")
+        set("::setvar varp_grail 8")
         exact("journal.holygrail.8.feather", "Holy Grail", HG_4435_8F)
         set("::clearinv")
         set("::give holy_grail 1")
-        set("::setvar varp5_grail 9")
+        set("::setvar varp_grail 9")
         exact("journal.holygrail.9.grail", "Holy Grail", HG_4435_9G)
         set("::clearinv")
-        set("::setvar varp5_grail 0")
+        set("::setvar varp_grail 0")
         set("::clearinv")
         local MM = {
             { 5, 1, "I agreed to sail to the island" },
@@ -2571,29 +2571,29 @@ return {
             { 135, 5, "QUEST COMPLETE!" },
         }
         for _, s in ipairs(MM) do
-            set("::setvar varb3468_mistmyst_progress " .. s[1])
+            set("::setvar varbit_mistmyst_progress " .. s[1])
             shape("journal.misthalin." .. s[1], "Misthalin Mystery", s[2], s[3])
         end
 
-        set("::setvar varp178_vampire 1")
+        set("::setvar varp_vampire 1")
         shape("journal.vampire.1", "Vampyre Slayer", 0, "suggested I begin by seeking out")
-        set("::setvar varp178_vampire 2")
+        set("::setvar varp_vampire 2")
         shape("journal.vampire.2", "Vampyre Slayer", 3, "seem willing to talk to me")
-        set("::setvar varb15609_harlow_given_beer 1")
+        set("::setvar varbit_harlow_given_beer 1")
         shape("journal.vampire.beer", "Vampyre Slayer", 3, "I should see what he can tell me")
-        set("::setvar varb15610_harlow_given_stake 1")
+        set("::setvar varbit_harlow_given_stake 1")
         shape("journal.vampire.stake", "Vampyre Slayer", 3, "If I lose it")
-        set("::setvar varp178_vampire 3")
+        set("::setvar varp_vampire 3")
         shape("journal.vampire.complete", "Vampyre Slayer", 6, "QUEST COMPLETE!")
 
         -- The Dig Site, RSProx index 4446 [287..3285]: stage, errands (two bits a
         -- student: student1 0-1, student3 2-3, student2 4-5) and the flags.
         local function ds(stage, errands, curator, expert, hint)
-            set("::setvar varp131_itexamlevel " .. stage)
-            set("::setvar varp6605_itexam_errands " .. errands)
-            set("::setvar varb2552_itcuratorletter " .. curator)
-            set("::setvar varb2550_itexpertletter " .. expert)
-            set("::setvar varb2549_itdigsitehint " .. hint)
+            set("::setvar varp_itexamlevel " .. stage)
+            set("::setvar varp_torirs_itexam_errands " .. errands)
+            set("::setvar varbit_itcuratorletter " .. curator)
+            set("::setvar varbit_itexpertletter " .. expert)
+            set("::setvar varbit_itdigsitehint " .. hint)
         end
         ds(1, 0, 1, 0, 0) exact("journal.digsite.1", "The Dig Site", DS_4446["1"])
         ds(2, 0, 1, 0, 0) exact("journal.digsite.2a", "The Dig Site", DS_4446["2a"])
@@ -2607,9 +2607,9 @@ return {
         ds(0, 0, 0, 0, 0)
 
         local function golem(a, b, statuette)
-            set("::setvar varb346_golem_a " .. a)
-            set("::setvar varb347_golem_b " .. b)
-            set("::setvar varb355_golem_retrieved_statuette " .. statuette)
+            set("::setvar varbit_golem_a " .. a)
+            set("::setvar varbit_golem_b " .. b)
+            set("::setvar varbit_golem_retrieved_statuette " .. statuette)
         end
         golem(1, 1, 0) exact("journal.golem.1", "The Golem", GOLEM_4473["1"])
         golem(2, 1, 0) exact("journal.golem.2a", "The Golem", GOLEM_4473["2a"])
@@ -2624,10 +2624,10 @@ return {
 
         local function sots(stage, dave, badden, reen, give)
             set("::clearinv")
-            set("::setvar varb1372_agrith_quest " .. stage)
-            set("::setvar varb1380_agrith_convinced_dave " .. dave)
-            set("::setvar varb1381_agrith_badden_uzer " .. badden)
-            set("::setvar varb1382_agrith_reen_uzer " .. reen)
+            set("::setvar varbit_agrith_quest " .. stage)
+            set("::setvar varbit_agrith_convinced_dave " .. dave)
+            set("::setvar varbit_agrith_badden_uzer " .. badden)
+            set("::setvar varbit_agrith_reen_uzer " .. reen)
             if give then
                 set("::give " .. give)
             end

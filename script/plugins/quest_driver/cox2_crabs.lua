@@ -104,7 +104,7 @@ function CR.ids(opts)
         { "dwh", "obj", "dragon_warhammer" }, { "elder", "obj", "elder_maul" },
         { "defender", "obj", "dragon_parryingdagger" },
         { "hammer_spawn", "loc", "raids_lasercrabs_hammer" },
-        { "retaliate", "component", "combat_interface:retaliate" }, { "nodef", "varp", "varp172_option_nodef" },
+        { "retaliate", "component", "combat_interface:retaliate" }, { "nodef", "varp", "varp_option_nodef" },
     })
     for k, v in pairs(room) do ids[k] = v end
     QD.COX.raid_restores(ids)

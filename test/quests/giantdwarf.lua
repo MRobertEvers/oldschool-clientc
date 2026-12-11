@@ -64,7 +64,7 @@ return {
     run = function(t)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varb571_giantdwarf_quest",
+            varp = "varbit_giantdwarf_quest",
             constants = {
                 not_started = 0, boat_ride = 5, see_blasidar = 10, items = 20,
                 consortium = 30, meeting = 40, complete = 50,
@@ -377,12 +377,12 @@ return {
         -- ============================================================
         t.exec("goto-talkToVermundi", t.player.goto_tile, 2887, 10188, 0)
         talk("talkToVermundi", "dwarf_city_shop_cloth_poor", { "Yes, I'm looking for some special clothes." })
-        t.check("vermundi.asked", server("varp9553_gdwarf_vermundi_asked") == 1, "asked about the clothes")
+        t.check("vermundi.asked", server("varp_torirs_gdwarf_vermundi_asked") == 1, "asked about the clothes")
 
         t.exec("goto-talkToLibrarian", t.player.goto_tile, 2863, 10230, 0)
         door_in("talkToLibrarian.doorIn", "library")
         talk("talkToLibrarian", "dwarf_city_librarian", { "Do you know anything about King Alvis' clothes?" })
-        t.check("librarian.hint", server("varp9554_gdwarf_book_hint") == 1, "told about the book")
+        t.check("librarian.hint", server("varp_torirs_gdwarf_book_hint") == 1, "told about the book")
 
         t.exec("climbBookcase", t.player.click_loc, "dwarf_keldagrim_bookcase_ladder", 1, { at = { 2859, 10228 } })
         await_chat("climbBookcase")
@@ -392,7 +392,7 @@ return {
 
         t.exec("goto-talkToVermundiAfterBook", t.player.goto_tile, 2887, 10188, 0)
         talk("talkToVermundiWithBook", "dwarf_city_shop_cloth_poor", { "Yes, about those special clothes again..." })
-        t.check("vermundi.book", server("varb584_giantdwarf_vermundi_givenbook") == 1, "the book went to Vermundi")
+        t.check("vermundi.book", server("varbit_giantdwarf_vermundi_givenbook") == 1, "the book went to Vermundi")
 
         -- Coal for the machine is on the ferry bank; the same trip takes the ferry on
         -- to the alcove for the iron Thurgo's bar is smelted from (iron smelts half the
@@ -414,14 +414,14 @@ return {
         local machine = t.player.by_symbol("loc", "dwarf_keldagrim_spinning_machine")
         t.exec("useCoalOnMachine", t.player.use_on, "coal", machine)
         t.ticks(3)
-        t.check("machine.loaded", server("varp9552_gdwarf_machine") == 1, "coal and logs went in")
+        t.check("machine.loaded", server("varp_torirs_gdwarf_machine") == 1, "coal and logs went in")
         for i = 1, 25 do
-            if server("varp9552_gdwarf_machine") == 2 then break end
+            if server("varp_torirs_gdwarf_machine") == 2 then break end
             machine = t.player.by_symbol("loc", "dwarf_keldagrim_spinning_machine")
             t.player.use_on("tinderbox", machine)
             t.ticks(10)
         end
-        t.check("machine.lit", server("varp9552_gdwarf_machine") == 2, "the machine runs")
+        t.check("machine.lit", server("varp_torirs_gdwarf_machine") == 2, "the machine runs")
 
         talk("talkToVermundiWithMachine", "dwarf_city_shop_cloth_poor", { "Yes, about those special clothes again...", "I'll pay." })
         t.check("clothes.received", count("dwarf_clothes") == 1, "the clothes are in the pack")
@@ -431,12 +431,12 @@ return {
         -- ============================================================
         t.exec("goto-talkToSaro", t.player.goto_tile, 2827, 10197, 0)
         talk("talkToSaro", "dwarf_city_shop_armour", { "Yes, I'm looking for a pair of special boots." })
-        t.check("saro.asked", server("varp9557_gdwarf_saro_asked") == 1, "Saro named Dromund")
+        t.check("saro.asked", server("varp_torirs_gdwarf_saro_asked") == 1, "Saro named Dromund")
 
         t.exec("goto-talkToDromund", t.player.goto_tile, 2837, 10218, 0)
         door_in("talkToDromund.doorIn", "dromund")
         talk("talkToDromund", "dwarf_city_excentric_dwarf", {})
-        t.check("dromund.asked", server("varp9551_gdwarf_dromund_asked") == 1, "Dromund refused")
+        t.check("dromund.asked", server("varp_torirs_gdwarf_dromund_asked") == 1, "Dromund refused")
 
         -- Dromund paces a 22-tick loop and sees what is ahead of him: press with his
         -- back turned (going north up the west wall), as the recorder did (index 4492 [1537]).
@@ -527,7 +527,7 @@ return {
 
         t.exec("goto-talkToThurgo", t.player.goto_tile, 3001, 3145, 0)
         talk("thurgo.pie", "thurgo", { "Would you like a redberry pie?" })
-        t.check("thurgo.pie.given", server("varb580_giantdwarf_pie_given") == 1, "Thurgo ate the pie")
+        t.check("thurgo.pie.given", server("varbit_giantdwarf_pie_given") == 1, "Thurgo ate the pie")
         talk("thurgo.ask", "thurgo", { "Can you help me with this ancient axe?" })
         talk("thurgo.repair", "thurgo", { "Can you repair that axe now?", "Return to Keldagrim immediately." })
         t.ticks(4)
@@ -539,7 +539,7 @@ return {
         talk("giveBoots", "dwarf_city_shop_sculpture_model_multi", {})
         talk("giveClothes", "dwarf_city_shop_sculpture_model_multi", {})
         talk("giveAxe", "dwarf_city_shop_sculpture_model_multi", {})
-        t.check("model.finished", server("varb576_giantdwarf_model_state") == 7, "Riki has all three")
+        t.check("model.finished", server("varbit_giantdwarf_model_state") == 7, "Riki has all three")
         talk("talkToBlasidarHead", "dwarf_city_shop_sculpture", {})
         t.expect("quest.stage.consortium", t.quest.expect_stage("consortium"))
         door_out("talkToBlasidarHead.doorOut", "blasidar")
@@ -552,8 +552,8 @@ return {
 
         local ORE_OF = { [2] = "copper_ore", [3] = "tin_ore", [4] = "iron_ore", [8] = "coal" }
         local SEC, DIR = "dwarf_city_secretary_green_gemstone", "dwarf_city_director_green_gemstone"
-        local function points() return server("varp9543_gdwarf_points_green_gemstone") or 0 end
-        local function task() return server("varp9548_gdwarf_task_item") or 0, server("varp9549_gdwarf_task_amount") or 0 end
+        local function points() return server("varp_torirs_gdwarf_points_green_gemstone") or 0 end
+        local function task() return server("varp_torirs_gdwarf_task_item") or 0, server("varp_torirs_gdwarf_task_amount") or 0 end
         -- Read the offer's page, refuse what no rock or furnace here can supply (the
         -- recorded -2), and take the rest.
         local WANT = { ["copper ore"] = "copper_ore", ["tin ore"] = "tin_ore", ["iron ore"] = "iron_ore", ["coal"] = "coal",
@@ -664,7 +664,7 @@ return {
         t.check("points.director", points() >= 100, "points " .. points())
 
         talk("joinCompany", DIR, { "I'd like to officially join your company.", "Thank you for your time." })
-        t.check("joined", server("varb578_giantdwarf_current_company") == 4, "the Green Gemstone")
+        t.check("joined", server("varbit_giantdwarf_current_company") == 4, "the Green Gemstone")
         talk("pledge", DIR, { "Blasidar the sculptor has sent me.", "I would support you.", "Yes! Long live the Green Gemstone!" })
         t.expect("quest.stage.meeting", t.quest.expect_stage("meeting"))
         down_from_consortium("leaveConsortium")
@@ -675,7 +675,7 @@ return {
         t.exec("talkToVeldabanAfterJoining.present", t.npc.await_present, "dwarf_city_black_guard_leader", 8, 15)
         talk("talkToVeldabanAfterJoining", "dwarf_city_black_guard_leader", { "I'm ready.", "I want to see the meeting." })
         t.await({
-            level = function() return server("varb571_giantdwarf_quest") == 50 end,
+            level = function() return server("varbit_giantdwarf_quest") == 50 end,
             note = "the Consortium meeting",
         }, 400)
         t.ticks(3)

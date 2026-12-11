@@ -47,7 +47,7 @@ return {
     run = function(t)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varp382_hauntedmine",
+            varp = "varp_hauntedmine",
             constants = { not_started = 0, started = 1, entered = 3, valve_found = 4, lift_taken = 5, dark = 6,
                 dayth_room = 7, ambushed = 8, dayth_killed = 9, crystals_reached = 10, complete = 11 },
             row = "quest_hauntedmine",
@@ -109,7 +109,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -176,7 +176,7 @@ return {
         t.ticks(2)
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
         t.exec("startedLine", t.msg.expect, "You've started a new quest:")
-        t.exec("heardaboutkey", t.var.await_server, "varb2397_hauntedmine_heardaboutkey", 1, 4)
+        t.exec("heardaboutkey", t.var.await_server, "varbit_hauntedmine_heardaboutkey", 1, 4)
         t.exec("pickpocketZealot", t.player.press, "saradominist_zealot", 3, 8)
         t.exec("pickpocketZealot.line", t.msg.expect, "You pick the zealot's pocket and retrieve a small silvery key.")
         t.exec("zealotkey", t.inv.await, "hauntedmine_lift_key", 1, 6)
@@ -249,7 +249,7 @@ return {
                     .. " (want 3444,3236: the recorded exactmove, [851])")
         end
         climb("enterMine", "hauntedmine_secondary_entrance", "Crawl-down", { 3440, 3232 }, { 3441, 3232 }, { 3436, 9637 })
-        t.expect("quest.stage.entered", t.var.await_server("varp382_hauntedmine", 3, 4))
+        t.expect("quest.stage.entered", t.var.await_server("varp_hauntedmine", 3, 4))
         climb("downToLevel2North", "hauntedmine_laddertop", "Climb-down", { 3413, 9633 }, { 3413, 9634 }, { 2773, 4578 })
         climb("downToLevel3North", "hauntedmine_laddertop_1sw", "Climb-down", { 2797, 4599 }, { 2797, 4598 },
             { 2733, 4534 }, SHIFT)
@@ -263,7 +263,7 @@ return {
             { 2803, 4509 } })
         click("fail.valveLocked", "hauntedmine_lift_valve", 2808, 4496)
         t.exec("fail.valveLocked.line", t.msg.expect, "The valve seems to be locked in position.")
-        t.expect("quest.stage.valveFound", t.var.await_server("varp382_hauntedmine", 4, 4))
+        t.expect("quest.stage.valveFound", t.var.await_server("varp_hauntedmine", 4, 4))
         t.exec("walk-chisel", t.player.walk_to, 2801, 4500, 80)
         t.exec("pickUpChisel", t.player.click_obj, "chisel", 3)
         t.exec("chisel", t.inv.await, "chisel", 1, 6)
@@ -276,14 +276,14 @@ return {
         t.exec("useKeyOnValve", t.player.use_on, "hauntedmine_lift_key", valve)
         t.exec("useKeyOnValve.line", t.msg.expect, "The key unlocks the valve.")
         t.exec("openValve.line", t.msg.expect, "You open the valve. Water begins to flow")
-        t.exec("openValve.var", t.var.await_server, "varb2394_hauntedmine_liftpowerednow", 1, 4)
+        t.exec("openValve.var", t.var.await_server, "varbit_hauntedmine_liftpowerednow", 1, 4)
         do
             local kr, keys = t.inv.count("hauntedmine_lift_key")
             t.check("useKeyOnValve.keyKept", kr == "ok" and keys == 1, "hauntedmine_lift_key " .. tostring(keys) .. " (want 1)")
         end
         -- The race lost on purpose: the cheeky ghost comes at +49, reaches the valve at +69, shuts it at +77.
         t.exec("fail.raceLost.ghost", t.npc.await_present, "hauntedmine_cheeky_ghost", 20, 60)
-        t.exec("fail.raceLost.shut", t.var.await_server, "varb2394_hauntedmine_liftpowerednow", 0, 40)
+        t.exec("fail.raceLost.shut", t.var.await_server, "varbit_hauntedmine_liftpowerednow", 0, 40)
         t.exec("fail.raceLost.line", t.msg.expect, "You hear the sound of a valve being turned.")
         t.exec("fail.raceLost.toLift", t.player.walk_route, { { 2803, 4500 }, { 2802, 4503 } })
         into_lift("fail.raceLost")
@@ -294,7 +294,7 @@ return {
         t.exec("reopenValve.line", t.msg.expect, "You open the valve. Water begins to flow")
         ride("goDownLift", "lift_side_r", { 2807, 4492 }, { 2725, 4452 })
         t.exec("goDownLift.line", t.msg.expect, "You get in the lift. Now powered, the lift descends")
-        t.expect("quest.stage.liftTaken", t.var.await_server("varp382_hauntedmine", 5, 4))
+        t.expect("quest.stage.liftTaken", t.var.await_server("varp_hauntedmine", 5, 4))
         t.exec("goDownLift.plunge", t.msg.expect, "plunging you straight into the middle of a chamber flooded")
         t.exec("goDownLift.soak", t.msg.expect, "The water soaks your tinderbox!")
         t.exec("goDownLift.damp", t.inv.await, "damp_tinderbox", 1, 4)
@@ -305,7 +305,7 @@ return {
         t.exec("walk-flooded-west", t.player.walk_route, SHORE_WEST)
         climb("fail.darkRoom", "hauntedmine_dark_stairs_top", "Walk-down", { 2692, 4436 }, { 2691, 4438 },
             { 2712, 4593 }, STAIR, { chat = { "player:It's kind of dark down here. I should probably find" } })
-        t.expect("quest.stage.dark", t.var.await_server("varp382_hauntedmine", 6, 4))
+        t.expect("quest.stage.dark", t.var.await_server("varp_hauntedmine", 6, 4))
         climb("fail.darkRoom.out", "hauntedmine_dark_stairs_bottom", "Walk-up", { 2709, 4591 }, { 2712, 4593 },
             { 2691, 4437 }, STAIR)
         t.exec("walk-flooded-lift", t.player.walk_route, { { 2700, 4439 }, { 2710, 4437 }, { 2720, 4438 },
@@ -340,14 +340,14 @@ return {
         -- lever a down comes back; the solution sends it through ([1820..2275], [3553], [3758]).
         -- ---------------------------------------------------------------
         local LEVERS = {
-            a = { sym = "hauntedmine_point_lever2", x = 2784, z = 4517, var = "varb2386_hauntedmine_lever_a" },
-            b = { sym = "hauntedmine_point_lever1", x = 2785, z = 4517, var = "varb2385_hauntedmine_lever_b" },
-            c = { sym = "hauntedmine_point_lever3", x = 2786, z = 4517, var = "varb2387_hauntedmine_lever_c" },
-            d = { sym = "hauntedmine_point_lever4", x = 2786, z = 4515, var = "varb2388_hauntedmine_lever_d" },
-            e = { sym = "hauntedmine_point_lever5", x = 2785, z = 4515, var = "varb2389_hauntedmine_lever_e" },
-            i = { sym = "hauntedmine_point_lever6", x = 2768, z = 4533, var = "varb2390_hauntedmine_lever_i" },
-            j = { sym = "hauntedmine_point_lever7", x = 2769, z = 4533, var = "varb2391_hauntedmine_lever_j" },
-            k = { sym = "hauntedmine_point_lever8", x = 2770, z = 4533, var = "varb2392_hauntedmine_lever_k" },
+            a = { sym = "hauntedmine_point_lever2", x = 2784, z = 4517, var = "varbit_hauntedmine_lever_a" },
+            b = { sym = "hauntedmine_point_lever1", x = 2785, z = 4517, var = "varbit_hauntedmine_lever_b" },
+            c = { sym = "hauntedmine_point_lever3", x = 2786, z = 4517, var = "varbit_hauntedmine_lever_c" },
+            d = { sym = "hauntedmine_point_lever4", x = 2786, z = 4515, var = "varbit_hauntedmine_lever_d" },
+            e = { sym = "hauntedmine_point_lever5", x = 2785, z = 4515, var = "varbit_hauntedmine_lever_e" },
+            i = { sym = "hauntedmine_point_lever6", x = 2768, z = 4533, var = "varbit_hauntedmine_lever_i" },
+            j = { sym = "hauntedmine_point_lever7", x = 2769, z = 4533, var = "varbit_hauntedmine_lever_j" },
+            k = { sym = "hauntedmine_point_lever8", x = 2770, z = 4533, var = "varbit_hauntedmine_lever_k" },
         }
         local ORDER = { "a", "b", "c", "d", "e", "i", "j", "k" }
         -- Pull every lever whose bit differs from `want` ("ABcdEIjk": upper case = 1).
@@ -390,7 +390,7 @@ return {
             t.exec(name .. ".walk", t.player.walk_route, POOLS_TO_CART)
             t.exec(name, t.player.use_on, "glowing_fungus", cart)
             t.exec(name .. ".line", t.msg.expect, "You place the glowing fungus in the mine cart.")
-            t.exec(name .. ".var", t.var.await_server, "varb2395_hauntedmine_begincart_fungus", 1, 4)
+            t.exec(name .. ".var", t.var.await_server, "varbit_hauntedmine_begincart_fungus", 1, 4)
             t.exec(name .. ".toPanel", t.player.walk_route, CART_TO_PANEL)
         end
         t.exec("walk-pools", t.player.walk_to, 2793, 4490, 20)
@@ -404,13 +404,13 @@ return {
         to_cart("fungusInCart")
         -- The first look at the panel starts the puzzle and rolls the levers.
         click("firstLook", "hauntedmine_points_info", 2769, 4522)
-        t.exec("firstLook.started", t.var.await_server, "varb2384_hauntedmine_pointspuzzlestarted", 1, 4)
+        t.exec("firstLook.started", t.var.await_server, "varbit_hauntedmine_pointspuzzlestarted", 1, 4)
         t.key("escape")
         t.ticks(2)
         set_levers("sink", "ABcdeiJk")
         start_run("fail.sink")
         t.exec("fail.sink.line", t.msg.await, "Oh dear, the mine cart seems to have sunk.", 16)
-        t.exec("fail.sink.fungusLost", t.var.await_server, "varb2395_hauntedmine_begincart_fungus", 0, 4)
+        t.exec("fail.sink.fungusLost", t.var.await_server, "varbit_hauntedmine_begincart_fungus", 0, 4)
         t.key("escape")
         t.ticks(2)
         set_levers("returned", "aBcdeiJk")
@@ -425,7 +425,7 @@ return {
         start_run("success")
         t.ticks(12)
         t.exec("success-dialog", t.chat.play, { "player:I wonder if that cart is anywhere useful now?" })
-        t.exec("success.endcart", t.var.await_server, "varb2396_hauntedmine_endcart_fungus", 1, 4)
+        t.exec("success.endcart", t.var.await_server, "varbit_hauntedmine_endcart_fungus", 1, 4)
         t.key("escape")
         t.ticks(2)
         t.exec("walk-pools3", t.player.walk_route, PANEL_TO_POOLS)
@@ -465,7 +465,7 @@ return {
         click("collectFungus", "hauntedmine_puzzle_cart", 2774, 4537)
         t.exec("collectFungus-dialog", t.chat.play, { "choose:Take it." })
         t.exec("collectFungus.held", t.inv.await, "glowing_fungus", 1, 6)
-        t.exec("collectFungus.var", t.var.await_server, "varb2396_hauntedmine_endcart_fungus", 0, 4)
+        t.exec("collectFungus.var", t.var.await_server, "varbit_hauntedmine_endcart_fungus", 0, 4)
         click("collectFungus.empty", "hauntedmine_puzzle_cart", 2774, 4537)
         t.exec("collectFungus.empty.line", t.msg.expect, "The cart is empty.")
         climb("upFromCollectRoom", "hauntedmine_ladder_1w", "Climb-up", { 2774, 4540 }, { 2774, 4539 }, { 2710, 4539 }, SHIFT)
@@ -499,7 +499,7 @@ return {
             { 2730, 4437 }, { 2740, 4437 }, { 2750, 4436 } })
         climb("downToDayth", "hauntedmine_dark_stairs_top", "Walk-down", { 2746, 4436 }, { 2750, 4436 },
             { 2811, 4454 }, STAIR)
-        t.expect("quest.stage.daythRoom", t.var.await_server("varp382_hauntedmine", 7, 4))
+        t.expect("quest.stage.daythRoom", t.var.await_server("varp_hauntedmine", 7, 4))
         t.exec("walk-bossDoor", t.player.walk_to, 2799, 4453, 20)
         click("bossDoorIn", "hauntedmine_boss_door", 2799, 4453)
         do
@@ -518,9 +518,9 @@ return {
             local wr, w = t.ui.widget("prayerbook:prayer14")
             t.ui.invoke(w, 1)
             t.ticks(2)
-            local _, on = t.var.varbit("varb4117_prayer_protectfrommissiles")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommissiles")
             t.check("dayth.protectMissiles", tab_result == "ok" and wr == "ok" and on == 1,
-                "varb4117_prayer_protectfrommissiles " .. tostring(on))
+                "varbit_prayer_protectfrommissiles " .. tostring(on))
             t.ui.tab("inventory")
         end
         t.exec("walk-key", t.player.walk_to, 2789, 4454, 12)
@@ -530,7 +530,7 @@ return {
             "player:What the... ?",
             "mesbox:You hear a disembodied voice laughing at you",
         })
-        t.expect("quest.stage.ambushed", t.var.await_server("varp382_hauntedmine", 8, 6))
+        t.expect("quest.stage.ambushed", t.var.await_server("varp_hauntedmine", 8, 6))
         -- He rises over T..T+13 ([5543..5556]) and fades on two hits in three, gliding to another
         -- spot (haunted_mine_dayth.md): press Attack whenever the visible form is up, else wait.
         local EAT = { eat = { item = "shark", below = 70 } }
@@ -572,7 +572,7 @@ return {
         end
         t.note("Dayth: " .. presses .. " attack press(es), " .. waits .. " wait(s) while he was a ghost; lowest hp " .. low)
         t.exec("killDayth-dialog", t.chat.play, { "mesbox:As you make the killing strike, the machinery" })
-        t.expect("quest.stage.daythKilled", t.var.await_server("varp382_hauntedmine", 9, 6))
+        t.expect("quest.stage.daythKilled", t.var.await_server("varp_hauntedmine", 9, 6))
         do
             t.ui.tab("prayer")
             t.ticks(2)
@@ -602,7 +602,7 @@ return {
             { 2758, 4454 }, STAIR)
         t.exec("walk-crystalDoor", t.player.walk_to, 2772, 4450, 30)
         click("crystalDoors", "hauntedmine_rewarddoor_r", 2772, 4450)
-        t.expect("quest.stage.crystalsReached", t.var.await_server("varp382_hauntedmine", 10, 6))
+        t.expect("quest.stage.crystalsReached", t.var.await_server("varp_hauntedmine", 10, 6))
         -- The journal at stage 10, row for row against RSProx index 4647 [7065] (17 rows).
         do
             local want = {
@@ -643,7 +643,7 @@ return {
         t.exec("walk-crystal", t.player.walk_to, 2787, 4429, 40)
         t.exec("cutCrystal", t.player.use_on, "chisel", crystal)
         t.exec("cutCrystal.line", t.msg.expect, "You cut a shard from the crystal.")
-        t.exec("stage-complete", t.var.await, "varp382_hauntedmine", 11, 10)
+        t.exec("stage-complete", t.var.await, "varp_hauntedmine", 11, 10)
         t.quest.expect_complete()
         t.check("reward.strength_xp", t.skill.expect_gain("strength", 22000, xpsnap))
         local _, shards = t.inv.count("crystalshard_necklace_unstrung")

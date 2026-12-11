@@ -210,7 +210,7 @@ test_set_varbit_optimistic(void)
     VarPManager_Free(&mgr);
 }
 
-/* A one-bit varbit at bit 31 (varb62_boardgames_challengeroom, varb78) and a
+/* A one-bit varbit at bit 31 (varbit_boardgames_challengeroom, varb78) and a
  * seven-bit one ending there (varb73): the set shifts its mask into the sign
  * bit. Under UBSan (check-ubsan-units) an int shift there aborts. */
 static void

@@ -37,12 +37,12 @@ VARP_ALLOC = os.path.join(CONTENT, "pack", "varp.alloc")
 FIRST_VARP = 9753
 
 TRANSMIT = {
-    "a": "varb4771_farming_transmit_a",
-    "b": "varb4772_farming_transmit_b",
-    "c": "varb4773_farming_transmit_c",
-    "d": "varb4774_farming_transmit_d",
-    "e": "varb4775_farming_transmit_e",
-    "h": "varb7906_farming_transmit_h",
+    "a": "varbit_farming_transmit_a",
+    "b": "varbit_farming_transmit_b",
+    "c": "varbit_farming_transmit_c",
+    "d": "varbit_farming_transmit_d",
+    "e": "varbit_farming_transmit_e",
+    "h": "varbit_farming_transmit_h",
 }
 
 FAMILY = {"allot": "^farming_type_allotment", "flower": "^farming_type_flower",

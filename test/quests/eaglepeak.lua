@@ -34,7 +34,7 @@ return {
     run = function(t)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varb2780_eaglepeak_quest",
+            varp = "varbit_eaglepeak_quest",
             constants = { not_started = 0, find_book = 5, use_feather = 10, entered = 15, freed_path = 20,
                 meet_camp = 25, lesson = 30, got_ferret = 35, complete = 40 },
             row = "quest_eaglespeak",
@@ -140,8 +140,8 @@ return {
         t.exec("cavern.book", t.player.click_obj, "ep_transport_book01")
         t.exec("cavern.book.held", t.inv.await, "ep_transport_book01", 1, 10)
         t.exec("cavern.ledge", t.player.walk_to, 2006, 4974, 40)
-        t.await({ match = function() return var("varb3110_eaglepeak_nickolaus_chat") == 1 end, note = "the arrival scene's chat 1" }, 10)
-        t.expect("cavern.met", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 1))
+        t.await({ match = function() return var("varbit_eaglepeak_nickolaus_chat") == 1 end, note = "the arrival scene's chat 1" }, 10)
+        t.expect("cavern.met", t.var.expect("varbit_eaglepeak_nickolaus_chat", 1))
         t.ticks(10)
         t.exec("cavern.arrival-dialog", t.chat.play, {
             "npc:Hello?  Er... excuse me?", "player:Hello, are you Nickolaus?",
@@ -195,7 +195,7 @@ return {
             "player:That's a good idea.",
         })
         t.chat.close()
-        t.expect("cavern.asked", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 3))
+        t.expect("cavern.asked", t.var.expect("varbit_eaglepeak_nickolaus_chat", 3))
         t.exec("cavern.feathers.walk", t.player.goto_tile, 2005, 4971, 3)
         for i = 1, 10 do
             t.exec("cavern.feather-" .. i, t.player.click_loc, "eaglepeak_feather_pile", 1, { settle_edge = function()
@@ -222,7 +222,7 @@ return {
             "npc:I'd also need some swamp tar", "player:I'll see what I can do.",
         })
         t.chat.close()
-        t.expect("asyff.asked", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 4))
+        t.expect("asyff.asked", t.var.expect("varbit_eaglepeak_nickolaus_chat", 4))
         t.exec("asyff.expensive", t.player.talk_to, "tailorp", 1)
         t.exec("asyff.expensive-dialog", t.chat.play, {
             "npc:Now you look like someone", "player:Errr...", "npc:I'm just saying", "npc:Or, if that doesn't interest you",
@@ -241,7 +241,7 @@ return {
             "npc:There we go; two eagle costumes.", "player:Thanks.",
         })
         t.chat.close()
-        t.expect("asyff.costumes", t.var.expect("varb3110_eaglepeak_nickolaus_chat", 5))
+        t.expect("asyff.costumes", t.var.expect("varbit_eaglepeak_nickolaus_chat", 5))
         t.exec("asyff.beaks", t.inv.await, "hunting_fake_beak", 2, 8)
         t.exec("asyff.capes", t.inv.await, "hunting_eagle_cape", 2, 8)
 
@@ -296,19 +296,19 @@ return {
         t.ticklog.mark("leg.bronze")
         t.exec("bronze.walk", t.player.goto_tile, 1987, 4949, 3)
         enter_room("bronze.enter", "eaglepeak_puzzle3_entrancemid", 54, 44)
-        t.expect("bronze.entered", t.var.expect("varb3113_eaglepeak_entered_puzzle3", 1))
+        t.expect("bronze.entered", t.var.expect("varbit_eaglepeak_entered_puzzle3", 1))
         room_goto("bronze.net.walk", 1973, 4913)
         t.exec("bronze.net", t.player.click_loc, "eaglepeak_net_trap_inactive", 1)
-        t.await({ match = function() return var("varb3105_eaglepeak_puzzle3_nettrap") == 1 end, note = "the net up" }, 15)
-        t.expect("bronze.netup", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 1))
+        t.await({ match = function() return var("varbit_eaglepeak_puzzle3_nettrap") == 1 end, note = "the net up" }, 15)
+        t.expect("bronze.netup", t.var.expect("varbit_eaglepeak_puzzle3_nettrap", 1))
         for _, w in ipairs({ { "eaglepeak_winch3", 1970, 4911 }, { "eaglepeak_winch4", 1978, 4911 },
                 { "eaglepeak_winch1", 1970, 4918 }, { "eaglepeak_winch2", 1978, 4918 } }) do
             room_goto("bronze." .. w[1] .. ".walk", w[2], w[3])
             t.exec("bronze." .. w[1], t.player.click_loc, w[1], 1)
             t.ticks(4)
         end
-        t.expect("bronze.allwinches", t.var.expect("varb3100_eaglepeak_puzzle3_allwinches", 15))
-        t.expect("bronze.netdown", t.var.expect("varb3105_eaglepeak_puzzle3_nettrap", 0))
+        t.expect("bronze.allwinches", t.var.expect("varbit_eaglepeak_puzzle3_allwinches", 15))
+        t.expect("bronze.netdown", t.var.expect("varbit_eaglepeak_puzzle3_nettrap", 0))
         t.ticks(3)
         room_goto("bronze.pedestal.walk", 1974, 4916)
         t.exec("bronze.take", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle3", 1)
@@ -322,7 +322,7 @@ return {
         t.exec("bronze.door.insert", t.player.use_on, "eaglepeak_crystal_feather3", t.player.by_symbol("loc", "eaglepeak_gate_mirror"))
         t.exec("bronze.door.insert-dialog", t.chat.play, { "mesbox:You insert the metallic feather into one of the feather-shaped" })
         t.chat.close()
-        t.expect("bronze.door.status", t.var.expect("varb3106_eaglepeak_eagledoor_status", 2))
+        t.expect("bronze.door.status", t.var.expect("varbit_eaglepeak_eagledoor_status", 2))
 
         -- silver ([1343..1507]).
         t.ticklog.mark("leg.silver")
@@ -332,7 +332,7 @@ return {
         t.exec("silver.pedestal", t.player.click_loc, "eaglepeak_dungeon_pedestal_puzzle2", 1)
         t.exec("silver.pedestal-dialog", t.chat.play, { "mesbox:There is a clear patch in the layer of dust" })
         t.chat.close()
-        t.expect("silver.tracking1", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 1))
+        t.expect("silver.tracking1", t.var.expect("varbit_eaglepeak_puzzle2_tracking", 1))
         room_goto("silver.dummy.walk", 1938, 4874)
         t.exec("silver.dummy", t.player.click_loc, "eaglepeak_hunting_trail_spawn_dummy", 1)
         t.ticks(5)
@@ -340,15 +340,15 @@ return {
         t.exec("silver.rocks1", t.player.click_loc, "eaglepeak_hunting_trail_spawn1", 1)
         t.exec("silver.rocks1-dialog", t.chat.play, { "mesbox:These rocks appear to have shifted recently." })
         t.chat.close()
-        t.expect("silver.tracking2", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 2))
+        t.expect("silver.tracking2", t.var.expect("varbit_eaglepeak_puzzle2_tracking", 2))
         room_goto("silver.rocks2.walk", 1966, 4879)
         t.exec("silver.rocks2", t.player.click_loc, "eaglepeak_hunting_trail_spawn2", 1)
         t.exec("silver.rocks2-dialog", t.chat.play, { "mesbox:After carefully examining the rocks" })
         t.chat.close()
-        t.expect("silver.tracking3", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 3))
+        t.expect("silver.tracking3", t.var.expect("varbit_eaglepeak_puzzle2_tracking", 3))
         room_goto("silver.opening.walk", 1971, 4885)
         t.exec("silver.opening", t.player.click_loc, "eaglepeak_kebbit_cavemid", 1)
-        t.await({ match = function() return var("varb3099_eaglepeak_puzzle2_tracking") == 4 end, note = "the kebbit leaps out" }, 15)
+        t.await({ match = function() return var("varbit_eaglepeak_puzzle2_tracking") == 4 end, note = "the kebbit leaps out" }, 15)
         t.ticks(6)
         -- The server tile is the landing (4880); the client may draw the exactmove's end (4883).
         local kx, kz = room(1971, 4880)
@@ -361,8 +361,8 @@ return {
             "player:Give me that or... Er...", "player:Your mother was a hamster",
         })
         t.chat.close()
-        t.await({ match = function() return var("varb3099_eaglepeak_puzzle2_tracking") == 5 end, note = "the feather dropped" }, 15)
-        t.expect("silver.tracking5", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 5))
+        t.await({ match = function() return var("varbit_eaglepeak_puzzle2_tracking") == 5 end, note = "the feather dropped" }, 15)
+        t.expect("silver.tracking5", t.var.expect("varbit_eaglepeak_puzzle2_tracking", 5))
         t.exec("silver.take", t.player.click_obj, "eaglepeak_crystal_feather2")
         t.exec("silver.feather", t.inv.await, "eaglepeak_crystal_feather2", 1, 10)
         room_goto("silver.exit.walk", 1947, 4868)
@@ -371,7 +371,7 @@ return {
         t.exec("silver.door.insert", t.player.use_on, "eaglepeak_crystal_feather2", t.player.by_symbol("loc", "eaglepeak_gate"))
         t.exec("silver.door.insert-dialog", t.chat.play, { "mesbox:You insert the metallic feather" })
         t.chat.close()
-        t.expect("silver.inserted", t.var.expect("varb3099_eaglepeak_puzzle2_tracking", 6))
+        t.expect("silver.inserted", t.var.expect("varbit_eaglepeak_puzzle2_tracking", 6))
 
         -- gold: the recorded solve ([1542..1998]), each action's varbits as recorded.
         t.ticklog.mark("leg.gold")
@@ -385,14 +385,14 @@ return {
         local function lever(name, loc, op, tx, tz, reset)
             room_goto(name .. ".walk", tx, tz)
             t.exec(name, t.player.click_loc, loc, op)
-            t.await({ match = function() return var("varb3089_eaglepeak_puzzle1_reset") == reset end, note = name .. " -> " .. reset }, 15)
-            t.expect(name .. ".reset", t.var.expect("varb3089_eaglepeak_puzzle1_reset", reset))
+            t.await({ match = function() return var("varbit_eaglepeak_puzzle1_reset") == reset end, note = name .. " -> " .. reset }, 15)
+            t.expect(name .. ".reset", t.var.expect("varbit_eaglepeak_puzzle1_reset", reset))
         end
         local function feed(name, loc, tx, tz, reset, ticks)
             room_goto(name .. ".walk", tx, tz)
             t.exec(name, t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", loc))
             t.ticks(ticks)
-            t.expect(name .. ".reset", t.var.expect("varb3089_eaglepeak_puzzle1_reset", reset))
+            t.expect(name .. ".reset", t.var.expect("varbit_eaglepeak_puzzle1_reset", reset))
         end
         lever("gold.lever3", "eaglepeak_puzzle1_lever3", 1, 1944, 4911, 4)
         feed("gold.feeder4", "eaglepeak_bird_feeder4", 1965, 4890, 260, 12)

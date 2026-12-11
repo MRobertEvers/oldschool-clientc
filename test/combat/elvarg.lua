@@ -37,7 +37,7 @@ return {
         "::give antidragonbreathshield", "::give trail_saradomin_chaps",
         "::give jewl_bracelet_of_combat_6", "::give blessed_boots_saradomin",
         "::give 4doserangerspotion", "::give 4doseprayerrestore 2", "::give shark 14",
-        "::setvar varp176_dragonquest 8",
+        "::setvar varp_dragonquest 8",
         "::goto 2844 9635 0",
     },
     run = function(t)
@@ -80,7 +80,7 @@ return {
         -- K+1..K+26: her death (elvarg.rs2 ~elvarg_death), the stage and the head
         -- (quest_dragon.rs2 [queue,dragon_elvarg_slain]).
         t.ticklog.mark("elvarg.death")
-        t.exec("stage", t.var.await, "varp176_dragonquest", 9, 14)
+        t.exec("stage", t.var.await, "varp_dragonquest", 9, 14)
         t.ticks(30)
         t.check("head", select(2, t.inv.count("dragon_slayer_qip_elvargs_head")) == 1,
             "head count " .. tostring(select(2, t.inv.count("dragon_slayer_qip_elvargs_head"))))
@@ -104,7 +104,7 @@ return {
         -- Leg 2, a melee fight beside her for the claw and the AP/OP chain: her
         -- respawn (50 ticks after the npc goes, elvarg.rs2 ~elvarg_death_gone) at stage 8,
         -- a bronze sword so the fight lasts, Protect from Magic kept up.
-        t.cheat("::setvar varp176_dragonquest 8")
+        t.cheat("::setvar varp_dragonquest 8")
         t.cheat("::give bronze_sword")
         t.ticks(2)
         t.exec("equip.sword", t.player.equip, "bronze_sword")

@@ -60,7 +60,7 @@ Teleports in the window: the six throws [726], [737], [753], [817], [825], [952]
 | — | Talk-to before the challenge | LostCity/wiki pages | UNVERIFIED (no recording) |
 | — | "I'll be going now." page mood, Dad after it | LostCity: chathap1, Dad stands | UNVERIFIED |
 
-All three vars ride `varp318_troll_varbit` (transmit, perm: `quest_troll.varp`, the other
+All three vars ride `varp_troll_varbit` (transmit, perm: `quest_troll.varp`, the other
 session's).
 
 ## 3. Npc info: Dad (troll_champion, size 3)

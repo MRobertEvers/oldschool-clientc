@@ -35,13 +35,13 @@ return {
         "::give vodka 2",
         "::give marrentillvial 1",
         "::complete quest_digsite", -- start requirement
-        "::setvar varb3637_vm_kudos 100", -- start requirement (100 Kudos)
+        "::setvar varbit_vm_kudos 100", -- start requirement (100 Kudos)
         "::complete quest_xmarksthespot", -- Veos sails to Great Kourend only after it (xmarksthespot.rs2:32)
     },
 
     run = function(t)
         t.quest.bind({
-            varp = "varb5795_fossilquest_progress",
+            varp = "varbit_fossilquest_progress",
             constants = {
                 not_started = 0, foreman = 5, sawmill = 10, guild = 11, return_agree = 15,
                 foreman2 = 20, lead = 21, jack = 22, lead2 = 23, items = 25, sail = 30,
@@ -290,9 +290,9 @@ return {
         local steered = 0
         local last_bearing = -1
         for _ = 1, 400 do
-            local _, stage = t.var.server("varb5795_fossilquest_progress")
+            local _, stage = t.var.server("varbit_fossilquest_progress")
             if stage ~= 30 then break end
-            local _, bearing = t.var.server("varp7895_bv_voy_bearing")
+            local _, bearing = t.var.server("varp_torirs_bv_voy_bearing")
             last_bearing = bearing
             if bearing < 4 then
                 t.ui.invoke(right_w, 1)

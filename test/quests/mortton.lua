@@ -107,7 +107,7 @@ return {
             t.ticks(2)
         end
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp339_morttonquest",
+            varp = "varp_morttonquest",
             constants = {
                 complete = 85,
                 mortton_can_light_altar = 60,
@@ -416,7 +416,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -992,7 +992,7 @@ return {
 
         if temple_stage_now < 60 then
             t.blocked("the temple wall repair (flamtaer_temple.rs2's ::mortton_repairtemple debugproc) did not "
-                .. "reach %varp339_morttonquest=mortton_can_light_altar(60) after " .. tostring(temple_trip)
+                .. "reach %varp_morttonquest=mortton_can_light_altar(60) after " .. tostring(temple_trip)
                 .. " materials trip(s) (5 timberbeam/5 limestonebrick/up-to-25 swamppaste per trip, capped by "
                 .. "Razmire's own restock and by backpack space) -- morttonquest last read "
                 .. tostring(temple_stage_now) .. ". Razmire's builders' store restocks only 5 timberbeam/5 "
@@ -1102,20 +1102,20 @@ return {
             "polled " .. tostring(altar_rounds) .. " round(s) of 5 ticks: loc templefire_altar (lit) "
                 .. loc_text(altar_near_result, altar_near) .. " (want 3506,3316)")
 
-        -- Sanctity (%varp7428_temple_sanctity, 3000 = 100%) is what the flame spends:
+        -- Sanctity (%varp_torirs_temple_sanctity, 3000 = 100%) is what the flame spends:
         -- every repair action added its resource amount (flamtaer_temple.rs2:137-139),
         -- [timer,sanctity_drain] takes 30 per 100 ticks (:164-168). The guide's
         -- repairTo20Sanctity: Serum 208 needs >= 600 (20%) before the flame takes a
         -- Serum 207 (:438-441), and the oil costs 81 first (:413-422).
         local function read_sanctity()
-            local sr, sv = t.var.server("varp7428_temple_sanctity")
+            local sr, sv = t.var.server("varp_torirs_temple_sanctity")
             if sr == "ok" and type(sv) == "number" then
                 return sv
             end
             return nil
         end
         local function read_runtime_bit(bit)
-            local rr, rv = t.var.server("varp340_morttonmulti")
+            local rr, rv = t.var.server("varp_morttonmulti")
             if rr == "ok" and type(rv) == "number" then
                 return math.floor(rv / (2 ^ bit)) % 2, rv
             end
@@ -1130,7 +1130,7 @@ return {
         end
         local sanctity_at_light = read_sanctity()
         t.check("repairTo20Sanctity", sanctity_at_light ~= nil and sanctity_at_light >= 600 + 81,
-            "varp7428_temple_sanctity = " .. tostring(sanctity_at_light) .. " after the repairs (want >= 681: "
+            "varp_torirs_temple_sanctity = " .. tostring(sanctity_at_light) .. " after the repairs (want >= 681: "
                 .. "600 for Serum 208 (flamtaer_temple.rs2:438) plus the oil's 81 spent first)")
 
         -- Sanctify the olive oil in the lit flame (oc_category 110,
@@ -1145,7 +1145,7 @@ return {
         -- The flame takes the HIGHEST dose first (flamtaer_temple.rs2's
         -- ~mortton_highest_dose) and makes Serum 208 of the same doses, 5% sanctity
         -- (150 of 3000) a dose, needing 20% (600) (the wiki, Serum 208), sets
-        -- made_perm_serum (bit 7 of varp340_morttonmulti) and shows the objbox the first
+        -- made_perm_serum (bit 7 of varp_morttonmulti) and shows the objbox the first
         -- time. Then, four ticks apart, it takes the rest. A FRESH 3-dose mix from the
         -- reserve pair is the highest; the re-cures left the lower doses
         -- (talk_or_recure spends the smallest first).

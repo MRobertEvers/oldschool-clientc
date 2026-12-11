@@ -142,7 +142,7 @@ local function ride(t, k, leaf)
     for i = 1, #leaf.lay do
         t.cheat("::setvar varb" .. (841 + i) .. "_forget_if" .. i .. " " .. leaf.lay:sub(i, i))
     end
-    t.cheat("::setvar varp7868_forget_route 0")
+    t.cheat("::setvar varp_torirs_forget_route 0")
     t.exec(row, t.player.click_loc, "forget_train_cart", 1)
     if leaf.expect == "blocked" then
         play(t, row .. "-line", { "player:This junction is blocked. I'd better go back to the start" }, 90)
@@ -154,11 +154,11 @@ local function ride(t, k, leaf)
         local want = tonumber(leaf.expect:sub(2))
         t.await({ level = function()
             local tl = here(t)
-            return tl ~= nil and tl.level == 1 and sv(t, "varp7868_forget_route") == want
+            return tl ~= nil and tl.level == 1 and sv(t, "varp_torirs_forget_route") == want
         end, note = row .. ": the platform" }, 90)
         local _, txt = here(t)
-        t.check(row .. "-platform", (here(t) or {}).level == 1 and sv(t, "varp7868_forget_route") == want,
-            "at " .. txt .. ", box " .. tostring(sv(t, "varp7868_forget_route")) .. " (" .. leaf.why .. ")")
+        t.check(row .. "-platform", (here(t) or {}).level == 1 and sv(t, "varp_torirs_forget_route") == want,
+            "at " .. txt .. ", box " .. tostring(sv(t, "varp_torirs_forget_route")) .. " (" .. leaf.why .. ")")
         t.exec(row .. "-back", t.player.click_loc, "forget_train_return_cart", 1)
         await_hub(t, row .. "-back")
     end
@@ -166,7 +166,7 @@ end
 
 local function group(g, stage)
     return { name = "group" .. g, run = function(t)
-        t.cheat("::setvar varb822_forget_quest " .. stage)
+        t.cheat("::setvar varbit_forget_quest " .. stage)
         enter(t, "enter" .. g)
         local k = 0
         for _, leaf in ipairs(LEAVES) do
@@ -187,10 +187,10 @@ return {
         "::clearinv",
         "::complete quest_giantdwarf",
         "::complete quest_fishingcontest",
-        "::setvar varb825_forget_boarding_removed 1",
-        "::setvar varb839_forget_tunnel_cutscene1 1",
-        "::setvar varb840_forget_tunnel_cutscene2 1",
-        "::setvar varb841_forget_tunnel_cutscene3 1",
+        "::setvar varbit_forget_boarding_removed 1",
+        "::setvar varbit_forget_tunnel_cutscene1 1",
+        "::setvar varbit_forget_tunnel_cutscene2 1",
+        "::setvar varbit_forget_tunnel_cutscene3 1",
         "::tele 0_45_158_39_54",
     },
     legs = { group(1, 100), group(2, 110), group(3, 118) },

@@ -16,7 +16,7 @@ return {
 
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varb10582_porcine",
+            varp = "varbit_porcine",
             constants = { not_started = 0, sarah = 5, rope = 10, cave = 15, spria = 20, kill = 25, foot = 30, finish = 35, complete = 40 },
             display = "A Porcine of Interest",
             points = 1,

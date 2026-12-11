@@ -29,7 +29,7 @@ return {
         -- docs/rsprox-analysis/quests/plague_city.md)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp165_elenaquest",
+            varp = "varp_elenaquest",
             constants = {
                 not_started = 0,
                 started = 1,

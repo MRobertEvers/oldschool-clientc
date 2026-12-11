@@ -97,7 +97,7 @@ def read_log_varbits():
     path = os.path.join(CONTENT, "configs", "all.varbit")
     found = {}
     for line in open(path, encoding="latin-1"):
-        m = re.match(r"^\[(varb\d+_fairyrings_log_([a-z]{3}))\]$", line.strip())
+        m = re.match(r"^\[(varbit_fairyrings_log_([a-z]{3}))\]$", line.strip())
         if m:
             found[m.group(2)] = m.group(1)
     return found

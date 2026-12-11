@@ -108,8 +108,8 @@ function QD.COXVG.ids(opts)
         { "chaps", "obj", "black_dragonhide_chaps" }, { "vial_empty", "obj", "raids_vial_empty" },
         { "mystic_top", "obj", "mystic_robe_top" }, { "mystic_bottom", "obj", "mystic_robe_bottom" },
         { "style_slot_1", "component", "combat_interface:style_slot_1" },
-        { "com_mode", "varp", "varp43_com_mode" },
-        { "retaliate", "component", "combat_interface:retaliate" }, { "nodef", "varp", "varp172_option_nodef" },
+        { "com_mode", "varp", "varp_com_mode" },
+        { "retaliate", "component", "combat_interface:retaliate" }, { "nodef", "varp", "varp_option_nodef" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")
@@ -876,9 +876,9 @@ QD.T2.register("cox_vanguards", {
         end
         for press = 1, 4 do
             local mr, m = api_drive.varp(ids.com_mode)
-            assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+            assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
             if m == 1 then break end
-            assert(press <= 3, S.who .. ": three style presses and varp43_com_mode reads " .. tostring(m))
+            assert(press <= 3, S.who .. ": three style presses and varp_com_mode reads " .. tostring(m))
             QD.raid._tob_tab(S, ids.combat_tab)
             QD.ui.await_presented(ids.style_slot_1, S.who .. ": the style slot", 10)
             local pr, pd = api_drive.if_click(ids.style_slot_1, 1)

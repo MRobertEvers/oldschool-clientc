@@ -38,7 +38,7 @@ These are LostCity's own vars and procs, ported (`skill_combat/scripts/player/pl
 
 | | Ours |
 |---|---|
-| `%lastcombat`, `%aggressive_npc` (player) | `%varp9695_lastcombat`, `%varp6431_aggressive_npc` |
+| `%lastcombat`, `%aggressive_npc` (player) | `%varp_torirs_lastcombat`, `%varp_torirs_aggressive_npc` |
 | `%npc_lastcombat`, `%npc_aggressive_player` (npc) | the same names, `skill_combat/configs/npc_combat.varn` |
 | stamped on every npc swing | `[proc,npc_set_attack_vars]`: from the melee, ranged and magic attack procs, and from the engine's two swing points |
 | stamped on every player attack | `[proc,npc_set_aggressor_vars]`: from `~npc_retaliate` and the melee swing |

@@ -80,9 +80,9 @@ local function run(t)
     local er, ed = t.msg.await("You gained enough understanding of the crab to mine from its remains.", 6)
     t.check("gc.eligible_line", er == "ok", tostring(ed))
     t.ticks(1)
-    t.check("gc.kill_count", server_var(t, "varp4825_total_gemstone_crab_kills") == 1,
-        "kills " .. tostring(server_var(t, "varp4825_total_gemstone_crab_kills")))
-    local pts = server_var(t, "varb5934_fossil_mine_temp_pts")
+    t.check("gc.kill_count", server_var(t, "varp_total_gemstone_crab_kills") == 1,
+        "kills " .. tostring(server_var(t, "varp_total_gemstone_crab_kills")))
+    local pts = server_var(t, "varbit_fossil_mine_temp_pts")
     t.check("gc.points", pts ~= nil and pts > 0, "points " .. tostring(pts))
     t.check("gc.shell_up", t.npc.await_present("gemstone_crab_remains", 12, 4) == "ok", "the shell laid")
 
@@ -96,8 +96,8 @@ local function run(t)
     local gr, gd = t.msg.expect("from the crab shell.")
     t.check("gc.gem_line", gr == "ok", tostring(gd))
     t.check("gc.gems", gem_count(t) - before == 3, "gems " .. tostring(gem_count(t) - before))
-    t.check("gc.reward_count", server_var(t, "varp4796_varlamore_gemstone_crab_reward_lifetime") == 1,
-        "rewards " .. tostring(server_var(t, "varp4796_varlamore_gemstone_crab_reward_lifetime")))
+    t.check("gc.reward_count", server_var(t, "varp_varlamore_gemstone_crab_reward_lifetime") == 1,
+        "rewards " .. tostring(server_var(t, "varp_varlamore_gemstone_crab_reward_lifetime")))
     t.player.talk_to("gemstone_crab_remains", 1)
     t.ticks(3)
     local mr, md = t.msg.expect("You have mined all you can from the shell.")

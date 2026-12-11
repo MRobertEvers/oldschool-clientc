@@ -32,7 +32,7 @@ Files: `areas/varrock/scripts/{romeo,juliet,phillipa,draul_leptoc,father_lawrenc
 cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/scripts/{quest_romeojuliet,
 romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
 
-## The stage ladder (`%varp144_rjquest`)
+## The stage ladder (`%varp_rjquest`)
 
 | value | 4361 tick | written on |
 |---|---|---|
@@ -40,8 +40,8 @@ romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
 | 20 | [495] | the "Juliet gives you a message." objbox, the letter added on the same tick |
 | 30 | [552] | the "Father Lawrence?" page; the letter leaves the pack on this tick, not at the hand-over box ([509]: a talk broken off after it starts again from the box, [518]/[524]/[530]) |
 | 40 | [637] | the "Then Romeo can collect her from the crypt!" page |
-| 50 | [751] | "I have all that, but I need some Cadava berries.", with `%varb6530_cadavabush` set back to 0 |
-| 60 | [831] | Phillipa's last page in the potion scene, with `%varb1838_romjul_juliet_visible` 0 -> 1 and the potion removed |
+| 50 | [751] | "I have all that, but I need some Cadava berries.", with `%varbit_cadavabush` set back to 0 |
+| 60 | [831] | Phillipa's last page in the potion scene, with `%varbit_romjul_juliet_visible` 0 -> 1 and the potion removed |
 | 100 | [918] | E+6 of the crypt scene: varbit 1838 1 -> 2, quest points 10 -> 15, the message, song 147 + jingle 154, the scroll (icon `cadava`, "5 Quest Points") |
 
 ## What changed, and the evidence
@@ -65,7 +65,7 @@ romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
   - `cam_reset` comes with the next page [621].
 - **The cadava bush** ([385..391]):
   - The south-western bush is `fai_varrock_cadavabush_tailored` (33183), the quest's own: its
-    form is `%varb6530_cadavabush`, one berry per player.
+    form is `%varbit_cadavabush`, one berry per player.
   - The pick: on the op tick, the face and `picking_low`; on the next tick, the varbit 0 -> 1, the
     berry and synth `pick` (2581) at delay 10. No chat line.
   - The wiki's "always empty" is what the bush says once the player's berries are gone. A

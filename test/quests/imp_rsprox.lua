@@ -24,7 +24,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp160_imp",
+            varp = "varp_imp",
             constants = { not_started = 0, started = 1, complete = 2 },
             row = "quest_impcatcher",
             display = "Imp Catcher",

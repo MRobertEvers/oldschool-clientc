@@ -69,7 +69,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp492_abyssal_miniquest",
+            varp = "varp_abyssal_miniquest",
             constants = {
                 not_started = 0,
                 varrock = 1,
@@ -144,7 +144,7 @@ return {
         -- graded on the landing within 2 of that coord and inside the
         -- teleporter's own room (`room_ok`).
         local function leave_mine(name, dest_x, dest_z, room_ok, room_desc)
-            local vr, roll = t.var.server("varb2313_essencemine_portal")
+            local vr, roll = t.var.server("varbit_essencemine_portal")
             if vr == "ok" and (roll == 2 or roll == 5 or roll == 6) then
                 t.exec(name, t.player.talk_to, "blankrunestone_exit_portal_1", 1)
                 local ar = await_tile(function(tt) return math.abs(tt.x - dest_x) <= 2 and math.abs(tt.z - dest_z) <= 2 end,
@@ -167,7 +167,7 @@ return {
             t.exec(name, t.player.climb, { loc = "blankrunestone_exit_portal", op = 1, op_name = "Use",
                 at = { best[1], best[2], 0 }, dest = { dest_x, dest_z, 0 }, slack = 2, ticks = 25,
                 landed_ok = room_ok, landed_desc = room_desc,
-                same_level = "essence_mine.rs2 [label,essence_mine_exit] p_telejump(map_findsquare(%varp6419_exit_essence_mine_coord, 0, 2)), roll " .. tostring(roll) })
+                same_level = "essence_mine.rs2 [label,essence_mine_exit] p_telejump(map_findsquare(%varp_torirs_exit_essence_mine_coord, 0, 2)), roll " .. tostring(roll) })
         end
 
         local function chapel_in(prefix)
@@ -184,7 +184,7 @@ return {
         -- 3106,3510 -> 3106,3520: REACH closed-doors len=10; -> 3106,3523: NEEDS-OP via the ditch).
         -- Into the Wilderness on foot: walk north to the ditch (no warning on the way: OSRS has no
         -- strip, RSProx index 344 [69..75]) and Cross it north by its own op. With
-        -- %varp6428_wilderness unset the Cross shows the three warning pages first, then jumps
+        -- %varp_torirs_wilderness unset the Cross shows the three warning pages first, then jumps
         -- (wilderness_ditch.rs2 ~wilderness_ditch_cross: from z 3520 the jump lands on the loc's
         -- z + 2 = 3523). Then the open Wilderness plain to the mage (reach.py 3106,3523 ->
         -- 3106,3558: REACH len=37).
@@ -301,7 +301,7 @@ return {
             "choose:Can you teleport me to the Rune Essence Mine?",
             "player:Can you teleport me to the Rune Essence Mine?",
             "npc:Of course. By the way, if you end up making any runes",
-        }, "varb2315_rcu_essencespot_aubury")
+        }, "varbit_rcu_essencespot_aubury")
         leave_mine("talkToAubury.exitPortal", 3253, 3401, function(tt) return tt.z >= 3399 end,
             "inside Aubury's shop (z >= 3399), within 2 of ^essence_mine_to_aubury 3253,3401")
         door("talkToAubury.shopDoorOut", "fai_varrock_poor_door", "fai_varrock_poor_door_open", 3253, 3398, 3253, 3400, 3253, 3396,
@@ -320,7 +320,7 @@ return {
         -- Sedridor's room: reach.py walks the ladder foot 3104,9576 to 3109,9570 with doors shut.
         door("talkToSedridor.roomIn", "poordoor", "poordooropen", 3108, 9570, 3109, 9570, 3106, 9570,
             function(tt) return tt.x <= 3107 and tt.z >= 9566 and tt.z <= 9574 end, "inside Sedridor's room, x <= 3107")
-        essence_teleport("talkToSedridor", "head_wizard", 3, nil, "varb2314_rcu_essencespot_wizardstower") -- his Teleport op, as recorded [445]
+        essence_teleport("talkToSedridor", "head_wizard", 3, nil, "varbit_rcu_essencespot_wizardstower") -- his Teleport op, as recorded [445]
         leave_mine("talkToSedridor.exitPortal", 3106, 9572, function(tt) return tt.x <= 3107 and tt.z >= 9566 and tt.z <= 9574 end,
             "Sedridor's room (x <= 3107, z 9566-9574), within 2 of ^essence_mine_to_sedridor 3106,9572")
         door("talkToSedridor.roomOut", "poordoor", "poordooropen", 3108, 9570, 3107, 9570, 3109, 9570,
@@ -349,7 +349,7 @@ return {
             "npc:My good friend Sedridor has told me about you.",
             "choose:Can you teleport me to the Rune Essence Mine?",
             "player:Can you teleport me to the Rune Essence Mine?",
-        }, "varb2316_rcu_essencespot_cromperty")
+        }, "varbit_rcu_essencespot_cromperty")
 
         -- eta_charge_orb converts the orb on the third distinct spot and
         -- prints this system line (mes(), not a dialogue page) on the jump's
@@ -416,12 +416,12 @@ return {
         -- No scroll ([553]): the end is graded on the stage, the miniquest count
         -- and the varbits that went out with the pages, as Daddy's Home is.
         t.expect("quest.stage.complete", t.quest.expect_stage("complete"))
-        t.expect("reward.miniquests", t.var.expect("varb14162_miniquests_completed_count", 1))
-        t.expect("var.intro", t.var.expect("varb13731_abyssal_miniquest_intro", 1))
-        t.expect("var.choice", t.var.expect("varb13732_abyssal_miniquest_choice", 1))
-        t.expect("var.orb", t.var.expect("varb13733_abyssal_miniquest_orb", 1))
-        t.expect("var.reward", t.var.expect("varb13734_abyssal_miniquest_reward", 1))
-        t.expect("var.warning", t.var.expect("varb626_rcu_abyssal_warning", 1))
+        t.expect("reward.miniquests", t.var.expect("varbit_miniquests_completed_count", 1))
+        t.expect("var.intro", t.var.expect("varbit_abyssal_miniquest_intro", 1))
+        t.expect("var.choice", t.var.expect("varbit_abyssal_miniquest_choice", 1))
+        t.expect("var.orb", t.var.expect("varbit_abyssal_miniquest_orb", 1))
+        t.expect("var.reward", t.var.expect("varbit_abyssal_miniquest_reward", 1))
+        t.expect("var.warning", t.var.expect("varbit_rcu_abyssal_warning", 1))
         t.exec("talkToMageToFinish-topics", t.chat.play, {
             "choose:Can you tell me more about your group?",
             "player:Can you tell me more about your group?",
@@ -440,7 +440,7 @@ return {
             "choose:No thanks.",
             "player:No thanks.",
         })
-        t.expect("var.tower_story", t.var.expect("varb13736_tower_burning_zam_story", 1))
+        t.expect("var.tower_story", t.var.expect("varbit_tower_burning_zam_story", 1))
 
         -- ---- Rewards: literal values the quest documents (dbrow), never
         -- read back from the scroll ----

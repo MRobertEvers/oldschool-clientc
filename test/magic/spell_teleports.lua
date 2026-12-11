@@ -22,11 +22,11 @@ return {
         "::setlevel magic 99",
         "::give lawrune 100", "::give airrune 100", "::give earthrune 100",
         "::give firerune 100", "::give waterrune 100",
-        "::setvar varp165_elenaquest 30",
-        "::setvar varb9649_vmq2 50",
-        "::setvar varb4585_varrock_ge_teleport 1",
-        "::setvar varb4560_seers_camelot_teleport 1",
-        "::setvar varb4548_yanille_teleport_location 1",
+        "::setvar varp_elenaquest 30",
+        "::setvar varbit_vmq2 50",
+        "::setvar varbit_varrock_ge_teleport 1",
+        "::setvar varbit_seers_camelot_teleport 1",
+        "::setvar varbit_yanille_teleport_location 1",
     },
     run = function(t)
         t.ticklog.start()

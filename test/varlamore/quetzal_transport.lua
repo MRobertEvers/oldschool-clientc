@@ -42,7 +42,7 @@ local function run(t)
     t.ticks(3)
     local landed, where = tile_is(t, 1226, 3091)
     t.check("qz.landed_talteklan", landed, "landed at " .. where)
-    local _, last = t.var.server("varb9950_quetzal_last_destination")
+    local _, last = t.var.server("varbit_quetzal_last_destination")
     t.check("qz.last_destination", last == 12, "last destination " .. tostring(last))
 
     -- The roost's own Renu, which nothing spawned before.
@@ -72,10 +72,10 @@ return {
     max_frames = 60000,
     setup = {
         "::clearinv",
-        "::setvar varb9649_vmq2 50",
-        "::setvar varb9951_quetzal_fortis 2",
-        "::setvar varb17755_quetzal_talteklan 1",
-        "::setvar varb11377_quetzal_aldarin 1",
+        "::setvar varbit_vmq2 50",
+        "::setvar varbit_quetzal_fortis 2",
+        "::setvar varbit_quetzal_talteklan 1",
+        "::setvar varbit_quetzal_aldarin 1",
         "::give hg_quetzalwhistle_perfected_infinite 1",
         "::goto 1686 3136 0",
     },

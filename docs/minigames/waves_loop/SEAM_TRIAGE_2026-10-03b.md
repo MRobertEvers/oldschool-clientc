@@ -26,7 +26,7 @@ Facts the fixers start from (orchestrator, 2026-10-03):
 
 - `[debugproc,inferno](int $wave)` at `minigame_inferno/scripts/inferno.rs2:413` clamps
   the wave to 1..`^inferno_wave_zuk`, leaves a running run, sets
-  `%varb5646_inferno_sacrificed_firecape = 1`, clears `%varp6056_inferno_paused` and calls
+  `%varbit_inferno_sacrificed_firecape = 1`, clears `%varp6056_inferno_paused` and calls
   `~inferno_enter($wave, 1)`: the second argument is PRACTICE. So `::inferno` enters a
   practice run. `[proc,inferno_enter](int $start_wave, int $practice)` is at `inferno.rs2:216`.
 - State the content keeps (`minigame_inferno/configs/inferno.varp`): `varp5889_inferno_active`,

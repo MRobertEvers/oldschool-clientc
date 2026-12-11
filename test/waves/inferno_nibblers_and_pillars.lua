@@ -174,7 +174,7 @@ end
 
 local SAFESPOT = { w = "inferno_safespot1", s = "inferno_safespot2", e = "inferno_safespot3" }
 local CHILD = { "inferno_safespot_100", "inferno_safespot_75", "inferno_safespot_50", "inferno_safespot_25" }
-local VARB = { w = "varb5655_inferno_safespot1_health", s = "varb5656_inferno_safespot2_health", e = "varb5657_inferno_safespot3_health" }
+local VARB = { w = "varbit_inferno_safespot1_health", s = "varbit_inferno_safespot2_health", e = "varbit_inferno_safespot3_health" }
 -- one wave of the chain: poll the pillars every tick, kill the non-nibblers, stand at `stand` tiles from the chewed pillar,
 -- wait for it to fall. last=true: the third fall, the nibblers then take the player for BITE_TICKS with no attack.
 local BITE_TICKS = 56
@@ -911,9 +911,9 @@ return {
         "::setlevel hitpoints 99", "::setlevel defence 99", "::setlevel prayer 99",
         "::give twisted_bow", "::give rune_arrow 1500", "::give 4doseprayerrestore 5", "::give shark 16",
         "::give bloodrune 40", "::give deathrune 70", "::give waterrune 120",
-        "::setvar varp172_option_nodef 1", "::setvar varb4070_spellbook 1",
+        "::setvar varp_option_nodef 1", "::setvar varbit_spellbook 1",
         -- staging (labelled): a real run paused at wave 1 (seam pass 4's staging)
-        "::setvar varb5646_inferno_sacrificed_firecape 2", "::setvar varp6731_inferno_paused 1", "::setvar varp6740_inferno_saved_wave 1",
+        "::setvar varbit_inferno_sacrificed_firecape 2", "::setvar varp_torirs_inferno_paused 1", "::setvar varp_torirs_inferno_saved_wave 1",
     },
     run = function(t)
         t.ticklog.start()

@@ -265,12 +265,12 @@ return {
         -- prerequisite of Roving Elves (quest_rovingelves.constant's own
         -- header), never this quest's own work.
         "::complete quest_waterfall",
-        "::setvar varp328_regicide_quest ^regicide_complete",
+        "::setvar varp_regicide_quest ^regicide_complete",
         "::complete quest_rovingelves",
         -- Big Chompy Bird Hunting has no ::complete arm in quest_cheat.rs2
         -- either (grep-confirmed) -- staged with the ladder cheat, same as
         -- Regicide above.
-        "::setvar varp293_chompybird ^chompybird_complete",
+        "::setvar varp_chompybird ^chompybird_complete",
         "::complete quest_sheepherder",
         -- Biohazard is the next link of the same chain (Roving Elves ->
         -- Regicide -> Underground Pass -> Biohazard); West Ardougne's city
@@ -616,7 +616,7 @@ return {
                 t.player.inv_op("shark", 1)
                 t.ticks(2)
             end
-            local pr, poison = t.var.varp("varp102_poison")
+            local pr, poison = t.var.varp("varp_poison")
             if pr == "ok" and (tonumber(poison) or 0) > 0 then
                 for _, dose in ipairs({ "1doseantipoison", "2doseantipoison", "3doseantipoison", "4doseantipoison" }) do
                     local dr, n = t.inv.count(dose)
@@ -875,7 +875,7 @@ return {
         end
         do
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp517_mourning_quest",
+            varp = "varp_mourning_quest",
             constants = {
                 not_started = 0,
                 briefed = 2,
@@ -1193,7 +1193,7 @@ return {
             "npc:You can't... I make it to my own secret recipe.",
         })
         t.chat.close()
-        t.expect("talkToTegid.chat_var", t.var.await_server("varb9149_mourning_tegid_chat", 1, 6))
+        t.expect("talkToTegid.chat_var", t.var.await_server("varbit_mourning_tegid_chat", 1, 6))
 
         -- ---- Tegid's laundry basket (eadgar_laundry_basket, op1=Search) --
         -- gated on the talk above; the soap is offered while the bloody top
@@ -1333,7 +1333,7 @@ return {
         -- The door also sets the disguise bit (doors.rs2:68); the trapdoor's
         -- p_teleport lands on 2044,4628,0 (mend1_disguise.rs2:346-353).
         hq_down("enterMournerBase", "enterBasement")
-        t.expect("enterMournerBase.disguise_bit", t.var.await_server("varb798_mourning_mourner_disguise", 1, 6))
+        t.expect("enterMournerBase.disguise_bit", t.var.await_server("varbit_mourning_mourner_disguise", 1, 6))
         t.expect("enterBasement.message", t.msg.expect("You climb down into the basement"))
 
         end
@@ -1384,7 +1384,7 @@ return {
         })
         t.chat.close()
         t.expect("talkToEssyllt.letter_gone", t.inv.expect_absent("mourning_mourner_message"))
-        t.expect("talkToEssyllt.stage4", t.var.await_server("varp517_mourning_quest", 4, 10))
+        t.expect("talkToEssyllt.stage4", t.var.await_server("varp_mourning_quest", 4, 10))
         t.expect("talkToEssyllt.items", t.inv.await_all({mourning_gnome_key = 1, mourning_paint_gun_broken = 1}, 10))
         t.ticks(3)
         local journal_assignment_r, journal_assignment = t.ui.journal_open("Mourning's End Part I")
@@ -1857,7 +1857,7 @@ return {
             "npc:Very well. Perform this task and then return to me.",
         })
         t.chat.close()
-        t.expect("talkToEssylltAfterSheep.stage6", t.var.await_server("varp517_mourning_quest", 6, 10))
+        t.expect("talkToEssylltAfterSheep.stage6", t.var.await_server("varp_mourning_quest", 6, 10))
         -- ---- Pick up the rotten apple, north-west of the Mourner HQ
         -- (mend1_poison.rs2's own header: a real `rottenapples` ground item
         -- sits at areas/world/configs/m39_52.spawn x2535/y3333, exactly
@@ -2003,7 +2003,7 @@ return {
         local apple_after_r, apple_after_n = t.inv.count("rottenapples")
         t.check("talkToElena.result", apple_after_r == "ok" and apple_after_n == 0,
             "rottenapples=" .. tostring(apple_after_n) .. " (" .. tostring(apple_after_r) .. ")")
-        t.expect("talkToElena.var", t.var.await_server("varb805_mourning_elena", 4, 6))
+        t.expect("talkToElena.var", t.var.await_server("varbit_mourning_elena", 4, 6))
         pass_door("elenaHouseOut", "elenadoor2", "elenadoor2open", 2592, 3339, 2592, 3338, 2592, 3340,
             function(w) return w.z >= 3339 end, "outside Elena's house, z >= 3339")
 
@@ -2232,7 +2232,7 @@ return {
         local still_iterations = 0
         while still_iterations < 40 and still_total < 26 do
             still_iterations = still_iterations + 1
-            local settings_r, settings_v = t.var.server("varp331_regicide_still_settings")
+            local settings_r, settings_v = t.var.server("varp_regicide_still_settings")
             if settings_r == "ok" and settings_v ~= nil then
                 if settings_v < 0 then
                     settings_v = settings_v + 4294967296
@@ -2263,7 +2263,7 @@ return {
                 end
             end
             t.ticks(2)
-            local total_r, total_v = t.var.server("varp330_regicide_still_total")
+            local total_r, total_v = t.var.server("varp_regicide_still_total")
             if total_r == "ok" and total_v ~= nil then
                 still_total = total_v
             end
@@ -2423,7 +2423,7 @@ return {
         t.expect("poisonStore1.message",
             t.chat.expect_text("You add the toxin to the grain"))
         t.chat.close()
-        t.expect("poisonStore1.var", t.var.await_server("varb806_mourning_food_poison1", 1, 6))
+        t.expect("poisonStore1.var", t.var.await_server("varbit_mourning_food_poison1", 1, 6))
         local toxin1_after_r, toxin1_after = t.inv.count("mourning_apple_toxin")
         t.check("poisonStore1.used", toxin1_before_r == "ok" and toxin1_after_r == "ok" and toxin1_before == 2 and toxin1_after == 1,
             "mourning_apple_toxin " .. tostring(toxin1_before) .. " -> " .. tostring(toxin1_after) .. " (want 2 -> 1)")
@@ -2456,8 +2456,8 @@ return {
         t.expect("poisonStore2.message",
             t.chat.expect_text("You add the toxin to the grain"))
         t.chat.close()
-        t.expect("poisonStore2.var", t.var.await_server("varb807_mourning_food_poison2", 1, 6))
-        t.expect("poisonStore2.stage7", t.var.await_server("varp517_mourning_quest", 7, 6))
+        t.expect("poisonStore2.var", t.var.await_server("varbit_mourning_food_poison2", 1, 6))
+        t.expect("poisonStore2.stage7", t.var.await_server("varp_mourning_quest", 7, 6))
         local toxin2_after_r, toxin2_after = t.inv.count("mourning_apple_toxin")
         t.check("poisonStore2.used", toxin2_before_r == "ok" and toxin2_after_r == "ok" and toxin2_before == 1 and toxin2_after == 0,
             "mourning_apple_toxin " .. tostring(toxin2_before) .. " -> " .. tostring(toxin2_after) .. " (want 1 -> 0)")
@@ -2508,7 +2508,7 @@ return {
         -- see the bind banner at the top of this file), so every stage read
         -- below goes through the SERVER copy (t.var.server) or the journal,
         -- never t.quest.expect_stage, which would read a stale client 0.
-        local report_r, report_v = t.var.server("varp517_mourning_quest")
+        local report_r, report_v = t.var.server("varp_mourning_quest")
         t.check("talkToEssylltAfterPoison.stage", report_r == "ok" and report_v == 8,
             "var.server(mourning_quest) -> " .. tostring(report_r) .. " " .. tostring(report_v)
                 .. " expected 8 (^mend1_report)")
@@ -2556,7 +2556,7 @@ return {
         -- (2324,3178 -> 2352,3171 in one press never moved, mesp_tail4 row 294)
         walk_route("walk.arianwynFinal", { { 2307, 3186 }, { 2308, 3179 }, { 2309, 3172 }, { 2316, 3171 }, { 2324, 3171 },
             { 2331, 3170 }, { 2339, 3170 }, { 2346, 3171 }, { 2352, 3171 } })
-        local qp_before_r, qp_before = t.var.varp("varp101_qp")
+        local qp_before_r, qp_before = t.var.varp("varp_qp")
         local crystal_before_r, crystal_before = t.inv.count("mourning_teleport_crystal_4")
         local skill_snapshot_r, skill_snapshot = t.skill.snapshot()
         t.exec("talkToArianwynFinal", t.player.talk_to, "mourning_arianwyn", 1)
@@ -2579,7 +2579,7 @@ return {
         -- grade theirs when the quest's own varp is not transmitted: the
         -- server varp, the reward scroll, the quest-point delta and the
         -- journal, each written by hand instead of t.quest.expect_complete().
-        local complete_r, complete_v = t.var.server("varp517_mourning_quest")
+        local complete_r, complete_v = t.var.server("varp_mourning_quest")
         t.check("quest.varp_complete", complete_r == "ok" and complete_v == 9,
             "var.server(mourning_quest) -> " .. tostring(complete_r) .. " " .. tostring(complete_v)
                 .. " expected 9 (^mend1_complete)")
@@ -2600,7 +2600,7 @@ return {
                 .. tostring(scroll_title and scroll_title.points) .. scroll_shot_note)
         t.scroll.close()
 
-        local qp_after_r, qp_after = t.var.varp("varp101_qp")
+        local qp_after_r, qp_after = t.var.varp("varp_qp")
         t.check("quest.points", qp_after_r == "ok" and qp_before_r == "ok"
             and qp_after == qp_before + 2,
             "qp (varp) " .. tostring(qp_before) .. " -> " .. tostring(qp_after)

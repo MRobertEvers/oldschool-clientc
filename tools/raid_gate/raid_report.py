@@ -344,7 +344,7 @@ UNPRAYABLE_ATTACKS = {
            "the fight is played"),
 }
 PROTECTION_NAMES = ("protectfrommagic", "protectfrommissiles", "protectfrommelee")
-# varp83_prayer0's bits, OSRS's layout; read_protection_bits() replaces them
+# varp_prayer0's bits, OSRS's layout; read_protection_bits() replaces them
 # with configs/all.varbit's own startbits when the content tree is present.
 PROTECTION_BITS = {"protectfrommagic": 12, "protectfrommissiles": 13, "protectfrommelee": 14}
 

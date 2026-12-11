@@ -54,7 +54,7 @@ The values already matched. What moved is when each is written.
 | ogre arrows | Jagex's make-menus and batches at 2-tick steps | single instant crafts |
 | scroll | 1,470 Cooking / 735 Ranged / 262 Fletching / An Ogre Bow / Ability to make Ogre Arrows | other order and wording |
 
-The varp under the spit's varbit (`varp665_ogre_area_extra`) was `transmit=no`; it is `yes` now.
+The varp under the spit's varbit (`varp_ogre_area_extra`) was `transmit=no`; it is `yes` now.
 
 ## Journal
 

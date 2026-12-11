@@ -26,7 +26,7 @@ Every cite below is a 4454 tick unless it names another session.
   - `losttribe_ham.rs2`: the key, the chest, the trapdoor, the crate.
   - `losttribe_finish.rs2`: the signing.
   - `losttribe_journal.rs2`: the journal.
-- `quests/quest_losttribe/configs/`: `losttribe.constant` (Jagex's stages), `losttribe.varp` (+ `varp425_goblin_caves` transmitted), `losttribe.spawn` (the brooch).
+- `quests/quest_losttribe/configs/`: `losttribe.constant` (Jagex's stages), `losttribe.varp` (+ `varp_goblin_caves` transmitted), `losttribe.spawn` (the brooch).
 - The Lost Tribe's hooks in shared npcs:
   - `areas/lumbridge/scripts/{duke_horacio,hans,citizens,father_aereck,bob}.rs2`
   - `quests/quest_cook/scripts/quest_cook.rs2`
@@ -40,7 +40,7 @@ Every cite below is a 4454 tick unless it names another session.
   - `areas/falador/scripts/goblin_village/goblin_soldiers.rs2`: 4454's answer to "What is the goblin new century?".
   - `interface_emote/configs/emote.constant`: emote delay 0.
   - `shop/dttd/scripts/nardoks_bone_weapons.rs2` and `tools/gen_shop_scripts.py`: Nardok's shop is quest-gated.
-- `_explicit/configs/server_fields.generated.varp`: `varp425_goblin_caves`'s scope, transmit and protect lines deleted; they are stated in `losttribe.varp`.
+- `_explicit/configs/server_fields.generated.varp`: `varp_goblin_caves`'s scope, transmit and protect lines deleted; they are stated in `losttribe.varp`.
 
 **Test.** `test/quests/losttribe.lua` follows the recorded flow and pins the recorded witness with `::losttribewitness 2`.
 - Scriptrun (private packs, `src/build_lt_opt/torirsserver`): **203 of 204** rows pass. The one failure is `quest.journal`, which no scriptrun can pass because it has no quest list.
@@ -152,7 +152,7 @@ Every cite below is a 4454 tick unless it names another session.
 
 ## 5. The tunnels, the dark, the traps, the cave goblins
 
-- **The dark.** `darkness_level` sits on `varp425_goblin_caves`, generated `transmit=no`: it never reached our client (**fixed**).
+- **The dark.** `darkness_level` sits on `varp_goblin_caves`, generated `transmit=no`: it never reached our client (**fixed**).
   - With a lit black candle: 2 with `darkness_medium` [786].
   - Without a light: 3 with `darkness_dark`, `minimap_state` 2 and `minimap_toggle` 2 [2506].
   - Back to 0 with the overlay closed when the player leaves [2992].

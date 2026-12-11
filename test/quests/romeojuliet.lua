@@ -45,7 +45,7 @@
 --
 -- The cadava berries are picked, not given: the south-western bush by the
 -- south-east Varrock mine is the quest's own (one berry per player while
--- %varb6530_cadavabush is 0; 4361 [385..391]), and the Apothecary takes them
+-- %varbit_cadavabush is 0; 4361 [385..391]), and the Apothecary takes them
 -- straight away when they are already in the pack ("Conveniently, I have some
 -- here.", 4361 [752]).
 --
@@ -67,7 +67,7 @@ return {
         -- the wire audit against RSProx 4361 reads this (build/quest_gate/<run>/ticklog.tsv)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp144_rjquest",
+            varp = "varp_rjquest",
             constants = {
                 complete = 100,
                 juliet_crypt = 60,
@@ -371,7 +371,7 @@ return {
         t.exec("goto-pickCadavaBerries", t.player.goto_tile, 3262, 3367, 0)
         t.exec("pickCadavaBerries", t.player.click_loc, "fai_varrock_cadavabush_tailored", 1, { at = { 3264, 3366, 0 } })
         t.exec("pickCadavaBerries.berry", t.inv.await, "cadavaberries", 1, 8)
-        t.check("pickCadavaBerries.bushVar", t.var.expect("varb6530_cadavabush", 1))
+        t.check("pickCadavaBerries.bushVar", t.var.expect("varbit_cadavabush", 1))
 
         -- ------------------------------------------------ the Apothecary
         -- apothecary.spawn: 3195 3404 0, inside his shop; the goto lands on
@@ -402,7 +402,7 @@ return {
         })
         t.expect("quest.stage.spoken_apothecary", t.quest.expect_stage("spoken_apothecary"))
         t.exec("talkToApothecary.potion", t.inv.await_all, { cadava = 1, cadavaberries = 0 }, 10)
-        t.check("talkToApothecary.bushVar", t.var.expect("varb6530_cadavabush", 0))
+        t.check("talkToApothecary.bushVar", t.var.expect("varbit_cadavabush", 0))
 
         pass_door("apothecary.shopDoorOut", "fai_varrock_door", "fai_varrock_door_open", 3192, 3403, 3193, 3403, 3190, 3403,
             function(tt) return tt.level == 0 and tt.x <= 3191 end,
@@ -441,7 +441,7 @@ return {
         } })
         t.expect("quest.stage.juliet_crypt", t.quest.expect_stage("juliet_crypt"))
         t.exec("givePotionToJuliet.potionGone", t.inv.expect_absent, "cadava")
-        t.check("givePotionToJuliet.julietInCrypt", t.var.expect("varb1838_romjul_juliet_visible", 1))
+        t.check("givePotionToJuliet.julietInCrypt", t.var.expect("varbit_romjul_juliet_visible", 1))
 
         -- --------------------------------------------------- finish the quest
         down_from_juliet("juliet2", "goDownstairsToFinishQuest")
@@ -474,7 +474,7 @@ return {
         } })
 
         t.ticks(4)
-        t.check("finishQuest.julietBack", t.var.expect("varb1838_romjul_juliet_visible", 2))
+        t.check("finishQuest.julietBack", t.var.expect("varbit_romjul_juliet_visible", 2))
         t.quest.expect_complete() -- quest.varp_complete, quest.scroll_title, quest.points, quest.journal
         t.finish(0)
     end,

@@ -11,7 +11,7 @@
  *                       quest's directory under server/scripts/quests/ and
  *                       its dbrow's name)
  *   inventory           tools/quest_gate/quest_inventory.tsv: the display
- *                       name, the progress var (`%varp29_cookquest`) and the
+ *                       name, the progress var (`%varp_cookquest`) and the
  *                       not_started / complete constants
  *   dbrow               the catalog's DBROW record named quest_dir
  *   var and constants   server/scripts/quests/<dir>/configs/<dir>.constant
@@ -216,7 +216,7 @@ struct Editor_QuestBoard
     int queue_found;
     /** quest_inventory.tsv's human_name ("Cook's Assistant"). */
     char display[EDITOR_QUEST_NAME_MAX];
-    /** Without the '%' ("varp29_cookquest"); "" when unknown. */
+    /** Without the '%' ("varp_cookquest"); "" when unknown. */
     char var[EDITOR_QUEST_NAME_MAX];
     /** The constants' shared prefix ("cook_"). */
     char prefix[64];

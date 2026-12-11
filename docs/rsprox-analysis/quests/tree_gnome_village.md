@@ -31,7 +31,7 @@ Test: `test/quests/tree.lua` (110 of 111 rows on private packs, 2026-10-27; the 
 failure, `talkToKingBolren.camelotTeleport.cast`, fails the same way in every run and
 is the driver's teleport check window, not this content).
 
-## Stages (`%varp111_treequest`) and varbits, every write recorded
+## Stages (`%varp_treequest`) and varbits, every write recorded
 
 | Write | Goes out with | 4394 | ours |
 |---|---|---|---|
@@ -51,7 +51,7 @@ is the driver's teleport check window, not this content).
 | bolren_got_orbs 2 | C+11 of the chant (with `entendseq` on the tree) | [2110] | same |
 | quest 9, qp, amulet, 11,450 Attack, scroll | the last page's click | [2134] | same (LostCity queued it at the ceremony's start) |
 
-The varbits 598-602 sit on `varp279_awarded_points`, which the generated block had as
+The varbits 598-602 sit on `varp_awarded_points`, which the generated block had as
 `scope=temp, transmit=no`: none of them would have reached the client or survived a
 logout. It is `perm` and transmitted now (`quest_tree.varp`; the generated lines
 deleted). The same varp carries the Wise Old Man's bits (596, 597, 960, 6610).
@@ -102,7 +102,7 @@ follow me." (LostCity) is gone: the wiki's Yes goes straight into the guide.
 | tracker 1 spoken to from 2 tiles [960] | `[apnpc1,tracker1]` + `p_aprange(2)` | fixed (was opnpc) |
 | no coordinate said aloud; a mesbox names which one [962] [1182] | `~mesbox`, the varbit before it | fixed (said "The height coordinate is 4.") |
 | tracker 2 across his cell's bars [1178] (player 2524,3255, he 2526,3257) | apnpc range 2 (unchanged) | matched; the test now stands on 2524,3256 (he wanders z 3257-3258, recorded too) |
-| tracker 3's riddle = the rolled x; "Dance with me, and Khazard's men are beat." [1218] [1220] | `~tracker3_riddle` from `%varb602_ballista` | fixed (a fixed 2004 riddle) |
+| tracker 3's riddle = the rolled x; "Dance with me, and Khazard's men are beat." [1218] [1220] | `~tracker3_riddle` from `%varbit_ballista` | fixed (a fixed 2004 riddle) |
 | "All day we pray in the hay, hee hee." chatcon1 | `^chat_confused` | fixed (quiz) |
 
 ## The ballista [1129..1275]

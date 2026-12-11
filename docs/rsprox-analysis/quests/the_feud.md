@@ -60,7 +60,7 @@ digit), given_jewels 339, found_trait 342, drink_found 321, hag_list 328, used_s
 335/336, menaboss 322, banditboss 323, talk_villager 343, mayor_invis 344, mayor_multivar 14604,
 metwitch 345, witchbothered 324, ali_money 331.
 
-**Transmit.** `varp436_feud_var_multi` (most of the above) and Rogue Trader's `varp540`,
+**Transmit.** `varp_feud_var_multi` (most of the above) and Rogue Trader's `varp540`,
 `varp541`, `varp2980..2990` were `temp, transmit=no` in the generated block: never sent, lost at
 logout (varp_transmit_audit.py: 74 recorded writes in 4 sessions for 436 alone). Now stated in
 `quest_thefeud/configs/thefeud.varp` and `roguetrader.varp` (perm/temp, transmit=yes); the generated

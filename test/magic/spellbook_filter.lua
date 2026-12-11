@@ -5,13 +5,13 @@
 --   ./src/build_<you>_opt/torirsserver --scriptrun test/magic/spellbook_filter.lua --name s1 \
 --       --ticks 200 --session $S/run --fixture test/quests/fixtures/fresh_lumbridge.ini
 local ROWS = {
-    { sub = 0, varbit = "varb6605_magic_filter_blockcombat" },
-    { sub = 1, varbit = "varb6609_magic_filter_blockteleport" },
-    { sub = 2, varbit = "varb6606_magic_filter_blockutility" },
-    { sub = 3, varbit = "varb6607_magic_filter_blocklacklevel" },
-    { sub = 4, varbit = "varb6608_magic_filter_blocklackrunes" },
-    { sub = 5, varbit = "varb12137_magic_filter_blocklocked" },
-    { sub = 6, varbit = "varb6548_magic_spellbook_blockresizing" },
+    { sub = 0, varbit = "varbit_magic_filter_blockcombat" },
+    { sub = 1, varbit = "varbit_magic_filter_blockteleport" },
+    { sub = 2, varbit = "varbit_magic_filter_blockutility" },
+    { sub = 3, varbit = "varbit_magic_filter_blocklacklevel" },
+    { sub = 4, varbit = "varbit_magic_filter_blocklackrunes" },
+    { sub = 5, varbit = "varbit_magic_filter_blocklocked" },
+    { sub = 6, varbit = "varbit_magic_spellbook_blockresizing" },
 }
 
 local function press(t, row, want)

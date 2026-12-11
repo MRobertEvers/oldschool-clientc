@@ -19,7 +19,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local function stage(name, want)
-            local _, v = t.var.server("varb571_giantdwarf_quest")
+            local _, v = t.var.server("varbit_giantdwarf_quest")
             t.check("stage." .. name, v == want, "stage " .. tostring(v) .. " want " .. tostring(want))
         end
         local function await_page(n)
@@ -148,7 +148,7 @@ return {
             "player:I have this battleaxe for you.",
             "npc:Thank... you.",
         })
-        local _, model = t.var.server("varb576_giantdwarf_model_state")
+        local _, model = t.var.server("varbit_giantdwarf_model_state")
         t.check("model.finished", model == 7, "model_state " .. tostring(model))
 
         talk("blasidar.head", "dwarf_city_shop_sculpture", {
@@ -214,12 +214,12 @@ return {
             [6] = "gold_ore", [7] = "mithril_ore", [8] = "coal", [11] = "bronze_bar", [12] = "iron_bar",
             [13] = "steel_bar", [14] = "silver_bar", [15] = "gold_bar", [16] = "mithril_bar" }
         local function points()
-            local _, p = t.var.server("varp9543_gdwarf_points_green_gemstone")
+            local _, p = t.var.server("varp_torirs_gdwarf_points_green_gemstone")
             return p or 0
         end
         local function task()
-            local _, i = t.var.server("varp9548_gdwarf_task_item")
-            local _, n = t.var.server("varp9549_gdwarf_task_amount")
+            local _, i = t.var.server("varp_torirs_gdwarf_task_item")
+            local _, n = t.var.server("varp_torirs_gdwarf_task_amount")
             return i or 0, n or 0
         end
         -- Press the first row that exists; a menu's rows change with the state.
@@ -283,7 +283,7 @@ return {
             t.chat.choose("Thank you for your time.")
             t.ticks(2)
         end
-        local _, co = t.var.server("varb578_giantdwarf_current_company")
+        local _, co = t.var.server("varbit_giantdwarf_current_company")
         t.check("joined", co == 4, "company " .. tostring(co))
 
         converse(DIR, { "Yes! Long live the Green Gemstone!", "I would support you.", "Blasidar the sculptor has sent me." }, "pledge")
@@ -295,7 +295,7 @@ return {
         converse("dwarf_city_black_guard_leader", { "I want to see the meeting.", "I'm ready." }, "meeting")
         local final
         for i = 1, 420 do
-            local _, v = t.var.server("varb571_giantdwarf_quest")
+            local _, v = t.var.server("varbit_giantdwarf_quest")
             final = v
             if v == 50 then break end
             t.ticks(1)

@@ -36,17 +36,17 @@ return {
     max_frames = 20000,
     setup = { "::setlevel magic 25", "::runes" },
     run = function(t)
-        local start = server(t, "varp173_option_run")
+        local start = server(t, "varp_option_run")
         local ok, d = press(t, "orbs:runbutton")
-        t.check("toggle", ok and server(t, "varp173_option_run") == 1 - start
-            and varp(t, "varp173_option_run") == 1 - start,
-            d .. "; option_run server " .. tostring(start) .. " -> " .. tostring(server(t, "varp173_option_run"))
-            .. ", client " .. tostring(varp(t, "varp173_option_run")))
+        t.check("toggle", ok and server(t, "varp_option_run") == 1 - start
+            and varp(t, "varp_option_run") == 1 - start,
+            d .. "; option_run server " .. tostring(start) .. " -> " .. tostring(server(t, "varp_option_run"))
+            .. ", client " .. tostring(varp(t, "varp_option_run")))
 
         -- A rune teleport holds the player in p_delay (p_delay(1); p_delay(0)
         -- in ~player_teleport_cast). Home Teleport no longer does: Jagex's
         -- channel never sets busy, and it is a weak queue here.
-        local served = server(t, "varp173_option_run")
+        local served = server(t, "varp_option_run")
         t.ui.tab("magic")
         t.ticks(1)
         local _, tele = t.ui.widget("magic_spellbook:varrock_teleport")
@@ -58,10 +58,10 @@ return {
         -- the clientscript's prediction (live client only; scriptrun runs no
         -- clientscript and reads the server's).
         t.ui._frames(3)
-        local predicted = varp(t, "varp173_option_run")
+        local predicted = varp(t, "varp_option_run")
         t.ticks(3)
-        local served_after = server(t, "varp173_option_run")
-        local shown = varp(t, "varp173_option_run")
+        local served_after = server(t, "varp_option_run")
+        local shown = varp(t, "varp_option_run")
         t.check("delayed.refused_and_synced", served_after == served and shown == served_after,
             "option_run server " .. tostring(served) .. " -> " .. tostring(served_after)
             .. " (want unchanged: refused while delayed), client predicted " .. tostring(predicted)

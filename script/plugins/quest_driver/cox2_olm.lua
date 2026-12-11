@@ -178,9 +178,9 @@ function CO.ids(opts)
         { "style_slot_3", "component", "combat_interface:style_slot_3" },
         { "mystic_top", "obj", "mystic_robe_top" }, { "mystic_bottom", "obj", "mystic_robe_bottom" },
         { "style_slot_1", "component", "combat_interface:style_slot_1" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
         { "water_strike", "component", "magic_spellbook:water_strike" },
-        { "playerscore", "varp", "varp4609_raids_playerscore" },
+        { "playerscore", "varp", "varp_raids_playerscore" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")
@@ -1372,7 +1372,7 @@ function CO.check(S, F)
         end
     end
     -- THE POINTS (cox_points.rs2: 5 a point of damage, ^cox_points_per_damage;
-    -- shown on the raids_overlay, %varp4609_raids_playerscore): judged when
+    -- shown on the raids_overlay, %varp_raids_playerscore): judged when
     -- no hit has landed for two ticks, so a points packet a tick behind its
     -- hitsplat is not a mismatch
     local pr, pts = api_drive.varp(S.ids.playerscore)
@@ -2581,10 +2581,10 @@ QD.T2.register("cox_olm", {
         local ids = S.ids
         for press = 1, 4 do
             local mr, mode = api_drive.varp(ids.com_mode)
-            assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+            assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
             -- (a duo: Long range, mode 3 -- 2 once a swing clamps it)
             if (S.o.role == nil and mode == 1) or (S.o.role ~= nil and mode >= 2) then break end
-            assert(press <= 3, S.who .. ": three style presses and varp43_com_mode reads " .. tostring(mode))
+            assert(press <= 3, S.who .. ": three style presses and varp_com_mode reads " .. tostring(mode))
             QD.raid._tob_tab(S, ids.combat_tab)
             local pr, pd = api_drive.if_click((S.o.role ~= nil) and ids.style_slot_3 or ids.style_slot_1, 1)
             assert(pr == "ok", S.who .. ": the style press answered " .. tostring(pr) .. " " .. tostring(pd))

@@ -90,8 +90,8 @@ return {
             t.cheat("::boost hitpoints 255 0", false)
             swing(t, w, "normal", 4)
             if w.spec then
-                t.cheat("::setvar varp300_sa_energy 1000", false)
-                t.cheat("::setvar varp301_sa_attack 1", false)
+                t.cheat("::setvar varp_sa_energy 1000", false)
+                t.cheat("::setvar varp_sa_attack 1", false)
                 swing(t, w, "spec", 1)
             end
             t.ticklog.mark("w:" .. w[1] .. ":end")

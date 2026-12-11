@@ -110,8 +110,8 @@ target past his 16-tile leash, and a re-entry of the zone re-takes the same Kami
 
 ## Variables
 
-`%varp6618_dt_ice_stage` is no longer read or written (dt_kamil.rs2 reads
-`%varb382_fd_icewarrior_subquest = 2`); dt_ice.rs2's bridge writes are gone. Old -> new: 0->0,
+`%varp_torirs_dt_ice_stage` is no longer read or written (dt_kamil.rs2 reads
+`%varbit_fd_icewarrior_subquest = 2`); dt_ice.rs2's bridge writes are gone. Old -> new: 0->0,
 1->1, 2->2, 3->3 (+ `fd_icewarrior_dead` 1), 4->4, 100->5 (the ice agent's mapping).
 
 ## Open

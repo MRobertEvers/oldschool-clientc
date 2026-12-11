@@ -10,8 +10,8 @@ return {
     run = function(t)
         t.ticklog.start()
         local function sv(name) return select(2, t.var.server(name)) end
-        local function cur() return sv("varb1411_vc_note_current") end
-        local function page() return sv("varb1420_vc_note_number") end
+        local function cur() return sv("varbit_vc_note_current") end
+        local function page() return sv("varbit_vc_note_number") end
         local function note(n) return sv("varb" .. (1394 + n) .. "_vc_note" .. n) end
         -- Every button is an IF1 component: the press is the op-less IF_BUTTON ([1878]), op 0 here.
         local function press(com)
@@ -35,29 +35,29 @@ return {
         e = press("rc_flute_e")
         local e_cur = cur()
         f = press("rc_flute_fsharp")
-        t.check("first.notes", d == "ok" and d_cur == 63 and e_cur == 62 and cur() == 60 and sv("varb1412_vc_fingers_current") == 60,
+        t.check("first.notes", d == "ok" and d_cur == 63 and e_cur == 62 and cur() == 60 and sv("varbit_vc_fingers_current") == 60,
             "D " .. tostring(d) .. " -> " .. tostring(d_cur) .. " (63), E -> " .. tostring(e_cur) .. " (62), F# " .. tostring(f) .. " -> "
-                .. tostring(cur()) .. " (60); vc_fingers_current " .. tostring(sv("varb1412_vc_fingers_current")))
+                .. tostring(cur()) .. " (60); vc_fingers_current " .. tostring(sv("varbit_vc_fingers_current")))
         press("rc_flute_play")
         t.ticks(1)
-        t.check("first.play", note(1) == 60 and sv("varb1421_ratcatch_music_len") == 1 and shut(),
-            "vc_note1 " .. tostring(note(1)) .. " (60), ratcatch_music_len " .. tostring(sv("varb1421_ratcatch_music_len")) .. " (1), the flute shut")
+        t.check("first.play", note(1) == 60 and sv("varbit_ratcatch_music_len") == 1 and shut(),
+            "vc_note1 " .. tostring(note(1)) .. " (60), ratcatch_music_len " .. tostring(sv("varbit_ratcatch_music_len")) .. " (1), the flute shut")
 
         -- [1885]: the next opening clears the fingers and the written note; the length stays.
         t.ticks(2)
         open("second")
-        t.check("second.cleared", cur() == 0 and note(1) == 0 and page() == 0 and sv("varb1421_ratcatch_music_len") == 1,
+        t.check("second.cleared", cur() == 0 and note(1) == 0 and page() == 0 and sv("varbit_ratcatch_music_len") == 1,
             "fingers " .. tostring(cur()) .. " (0), vc_note1 " .. tostring(note(1)) .. " (0), page " .. tostring(page())
-                .. " (0), ratcatch_music_len " .. tostring(sv("varb1421_ratcatch_music_len")) .. " (still 1)")
+                .. " (0), ratcatch_music_len " .. tostring(sv("varbit_ratcatch_music_len")) .. " (still 1)")
 
         -- [1981]..[1984]: the octave raised (bit 6, vc_note_current_hi), then C: the fingering is kept
         -- as 88 and the game says the note cannot be reached.
         press("rc_flute_up_octave")
-        local up_cur, up_hi = cur(), sv("varb1413_vc_note_current_hi")
+        local up_cur, up_hi = cur(), sv("varbit_vc_note_current_hi")
         press("rc_flute_c")
-        t.check("highC", up_cur == 64 and up_hi == 1 and cur() == 88 and sv("varb1412_vc_fingers_current") == 24,
+        t.check("highC", up_cur == 64 and up_hi == 1 and cur() == 88 and sv("varbit_vc_fingers_current") == 24,
             "raised: fingers " .. tostring(up_cur) .. " (64), hi " .. tostring(up_hi) .. " (1); then C: " .. tostring(cur())
-                .. " (88), vc_fingers_current " .. tostring(sv("varb1412_vc_fingers_current")) .. " (24)")
+                .. " (88), vc_fingers_current " .. tostring(sv("varbit_vc_fingers_current")) .. " (24)")
         t.expect("highC.message", t.msg.expect("I just can't hit that high note."))
 
         -- [1985]: next page writes page 1's note and blanks the fingers. [2046]: a note pressed on the
@@ -108,8 +108,8 @@ return {
         t.ticklog.mark("leg.play3")
         press("rc_flute_play")
         t.ticks(5)
-        t.check("third.play", note(3) == 124 and sv("varb1421_ratcatch_music_len") == 3 and shut(),
-            "vc_note3 " .. tostring(note(3)) .. " (124), ratcatch_music_len " .. tostring(sv("varb1421_ratcatch_music_len")) .. " (3), the flute shut")
+        t.check("third.play", note(3) == 124 and sv("varbit_ratcatch_music_len") == 3 and shut(),
+            "vc_note3 " .. tostring(note(3)) .. " (124), ratcatch_music_len " .. tostring(sv("varbit_ratcatch_music_len")) .. " (3), the flute shut")
         t.finish(0)
     end,
 }

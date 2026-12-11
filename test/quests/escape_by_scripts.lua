@@ -29,7 +29,7 @@ return {
     run = function(t)
         t.ticks(3)
         local function esc_setting()
-            local _, value = t.var.varbit("varb4681_keybinding_esc_to_close")
+            local _, value = t.var.varbit("varbit_keybinding_esc_to_close")
             return value
         end
 
@@ -78,7 +78,7 @@ return {
                 .. ", welcome gone " .. tostring(not welcome_up()))
 
         -- 2. "Esc closes the current interface" on: a framed modal closes.
-        t.cheat("::setvar varb4681_keybinding_esc_to_close 1")
+        t.cheat("::setvar varbit_keybinding_esc_to_close 1")
         t.ticks(2)
         t.cheat("::equipstats")
         t.exec("equip.open", t.ui.await_open, "equipment", 6)
@@ -88,7 +88,7 @@ return {
             "Escape with varbit 4681 on closes Equipment stats (torirs_esc_close_sub's if_close): " .. tostring(closed))
 
         -- 3. The setting off: the scripts leave it open, and so must the client.
-        t.cheat("::setvar varb4681_keybinding_esc_to_close 0")
+        t.cheat("::setvar varbit_keybinding_esc_to_close 0")
         t.ticks(2)
         t.cheat("::equipstats")
         t.exec("equip.reopen", t.ui.await_open, "equipment", 6)
@@ -119,10 +119,10 @@ return {
                 t.ticks(2)
             end
         end
-        t.cheat("::setvar varb4681_keybinding_esc_to_close 1")
+        t.cheat("::setvar varbit_keybinding_esc_to_close 1")
         t.ticks(2)
         all_settings("settings.escape_closes_on")
-        t.cheat("::setvar varb4681_keybinding_esc_to_close 0")
+        t.cheat("::setvar varbit_keybinding_esc_to_close 0")
         t.ticks(2)
         all_settings("settings.escape_closes_off")
 
@@ -130,7 +130,7 @@ return {
         -- is given the setting once at login; a player's own 0 afterwards (the
         -- All Settings toggle's write; `::setting 4681 0` makes it through the same
         -- door, ToriRSServer_SettingsVarWrite) survives a relog.
-        t.cheat("::setvar varp9857_keybinding_esc_default 0")
+        t.cheat("::setvar varp_torirs_keybinding_esc_default 0")
         t.cheat("::setting 4681 0")
         t.ticks(2)
         local before = esc_setting()

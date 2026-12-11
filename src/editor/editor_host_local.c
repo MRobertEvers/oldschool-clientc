@@ -465,6 +465,281 @@ local_square_list(
     return EDITOR_HOST_OK;
 }
 
+/* ---- .jl2 loc names ----------------------------------------------------------- */
+
+/*
+ * A `.jl2` names a loc the tree allocated by its name, never its id
+ * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"): `0 2 12:
+ * rs2012_loc_32018 4 3`. The editor's square document holds ids, so the text
+ * is translated here, at the file: a load turns each name into the id its
+ * table binds, and a save turns each id the tree allocated back into its
+ * name. Jagex's locs keep their ids on disk; they are facts of the cache.
+ *
+ * The tables: the main tree's ledger and, for a square under
+ * `ported/<lane>/`, that lane's (tools/pack_names_migrate.py our_loc_ids).
+ */
+
+struct jl2_names
+{
+    int count;
+    int capacity;
+    int* ids;
+    char** names;
+};
+
+static void
+jl2_names_free(struct jl2_names* names)
+{
+    for( int i = 0; i < names->count; i++ )
+        ToriMem_Free(ToriMem_Editor(), names->names[i]);
+    ToriMem_Free(ToriMem_Editor(), names->names);
+    ToriMem_Free(ToriMem_Editor(), names->ids);
+    memset(names, 0, sizeof(*names));
+}
+
+static void
+jl2_names_add_file(
+    struct jl2_names* names,
+    const char* path)
+{
+    struct EditorHost_Blob blob = { NULL, 0 };
+    size_t at = 0;
+
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+        return;
+    while( at < blob.size )
+    {
+        size_t end = at;
+        size_t digits = 0;
+        int id = 0;
+
+        while( end < blob.size && blob.data[end] != '\n' )
+            end++;
+        while( at + digits < end && blob.data[at + digits] >= '0' && blob.data[at + digits] <= '9' )
+        {
+            id = id * 10 + (blob.data[at + digits] - '0');
+            digits++;
+        }
+        if( digits > 0 && at + digits < end && blob.data[at + digits] == '=' )
+        {
+            size_t start = at + digits + 1;
+            size_t stop = start;
+            char* name;
+
+            while( stop < end && blob.data[stop] != ' ' && blob.data[stop] != '\t' && blob.data[stop] != '\r' )
+                stop++;
+            if( stop > start )
+            {
+                if( names->count == names->capacity )
+                {
+                    names->capacity = names->capacity ? names->capacity * 2 : 256;
+                    names->ids = ToriMem_Realloc(ToriMem_Editor(), names->ids, sizeof(*names->ids) * (size_t)names->capacity);
+                    assert(names->ids);
+                    names->names = ToriMem_Realloc(
+                        ToriMem_Editor(), names->names, sizeof(*names->names) * (size_t)names->capacity);
+                    assert(names->names);
+                }
+                name = ToriMem_Alloc(ToriMem_Editor(), stop - start + 1);
+                assert(name);
+                memcpy(name, blob.data + start, stop - start);
+                name[stop - start] = '\0';
+                names->ids[names->count] = id;
+                names->names[names->count] = name;
+                names->count++;
+            }
+        }
+        at = end + 1;
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/** The loc tables a square at `relative` (content-relative) reads. */
+static void
+jl2_names_load(
+    const struct local_host* host,
+    const char* relative,
+    struct jl2_names* out)
+{
+    char path[2200];
+
+    memset(out, 0, sizeof(*out));
+    snprintf(path, sizeof(path), "%s/pack/loc.alloc", host->content_dir);
+    jl2_names_add_file(out, path);
+    if( strncmp(relative, "ported/", 7) == 0 )
+    {
+        const char* slash = strchr(relative + 7, '/');
+
+        if( slash )
+        {
+            snprintf(path, sizeof(path), "%s/%.*s/pack/loc.alloc", host->content_dir,
+                (int)(slash - relative), relative);
+            jl2_names_add_file(out, path);
+        }
+    }
+}
+
+static int
+jl2_is_name_start(char c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
+/**
+ * `text` with the loc of every LOC line rewritten: `to_ids` turns a name into
+ * its id, otherwise an id the tables bind becomes its name. A name no table
+ * binds fails the load (0, with `*out_line`): the square would otherwise open
+ * without that loc and save without it.
+ */
+static int
+jl2_translate(
+    const struct jl2_names* names,
+    const char* text,
+    size_t length,
+    int to_ids,
+    struct EditorHost_Blob* out,
+    int* out_line)
+{
+    size_t at = 0;
+    size_t used = 0;
+    size_t capacity = length + 64;
+    int line = 0;
+    char* buf = ToriMem_Alloc(ToriMem_Editor(), capacity);
+
+    assert(buf);
+    while( at < length )
+    {
+        size_t end = at;
+        size_t colon;
+        size_t tok;
+        size_t tok_end;
+        const char* replacement = NULL;
+        char number[16];
+
+        line++;
+        while( end < length && text[end] != '\n' )
+            end++;
+        colon = at;
+        while( colon < end && text[colon] != ':' )
+            colon++;
+        tok = colon + 1;
+        while( tok < end && (text[tok] == ' ' || text[tok] == '\t') )
+            tok++;
+        tok_end = tok;
+        while( tok_end < end && text[tok_end] != ' ' && text[tok_end] != '\t' && text[tok_end] != '\r' )
+            tok_end++;
+        if( colon < end && tok_end > tok && text[at] >= '0' && text[at] <= '9' )
+        {
+            if( to_ids && jl2_is_name_start(text[tok]) )
+            {
+                for( int i = 0; i < names->count && !replacement; i++ )
+                    if( strlen(names->names[i]) == tok_end - tok
+                        && memcmp(names->names[i], text + tok, tok_end - tok) == 0 )
+                    {
+                        snprintf(number, sizeof(number), "%d", names->ids[i]);
+                        replacement = number;
+                    }
+                if( !replacement )
+                {
+                    ToriMem_Free(ToriMem_Editor(), buf);
+                    *out_line = line;
+                    return 0;
+                }
+            }
+            else if( !to_ids && text[tok] >= '0' && text[tok] <= '9' )
+            {
+                int id = atoi(text + tok);
+
+                for( int i = 0; i < names->count && !replacement; i++ )
+                    if( names->ids[i] == id )
+                        replacement = names->names[i];
+            }
+        }
+        if( !replacement )
+        {
+            tok = end;
+            tok_end = end;
+        }
+        {
+            size_t need = (tok - at) + (replacement ? strlen(replacement) : 0) + (end - tok_end) + 1;
+
+            if( used + need + 1 > capacity )
+            {
+                capacity = (used + need + 1) * 2;
+                buf = ToriMem_Realloc(ToriMem_Editor(), buf, capacity);
+                assert(buf);
+            }
+            memcpy(buf + used, text + at, tok - at);
+            used += tok - at;
+            if( replacement )
+            {
+                memcpy(buf + used, replacement, strlen(replacement));
+                used += strlen(replacement);
+            }
+            memcpy(buf + used, text + tok_end, end - tok_end);
+            used += end - tok_end;
+            if( end < length )
+                buf[used++] = '\n';
+        }
+        at = end + 1;
+    }
+    buf[used] = '\0';
+    out->data = buf;
+    out->size = used;
+    return 1;
+}
+
+
+/** A loaded `.jl2` (`blob`, read from `relative`) with its loc names turned
+ *  into ids. An empty blob stays empty. */
+static enum EditorHost_Status
+jl2_load_ids(
+    const struct local_host* host,
+    const char* relative,
+    struct EditorHost_Blob* blob)
+{
+    struct jl2_names names;
+    struct EditorHost_Blob ids = { NULL, 0 };
+    int line = 0;
+    int ok;
+
+    if( !blob->data )
+        return EDITOR_HOST_OK;
+    jl2_names_load(host, relative, &names);
+    ok = jl2_translate(&names, blob->data, blob->size, 1, &ids, &line);
+    jl2_names_free(&names);
+    Editor_HostBlobFree(blob);
+    if( !ok )
+    {
+        TORIRS_ERR("editor: %s line %d: a loc name no loc table binds\n", relative, line);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    *blob = ids;
+    return EDITOR_HOST_OK;
+}
+
+/** Write `.jl2` text (ids) to `path` (`relative` under the content root) with
+ *  the tree's own locs written by name. */
+static enum EditorHost_Status
+jl2_save_named(
+    const struct local_host* host,
+    const char* relative,
+    const char* path,
+    const char* text,
+    size_t length)
+{
+    struct jl2_names names;
+    struct EditorHost_Blob named = { NULL, 0 };
+    enum EditorHost_Status status;
+    int line = 0;
+
+    jl2_names_load(host, relative, &names);
+    jl2_translate(&names, text, length, 0, &named, &line);
+    jl2_names_free(&names);
+    status = write_file_atomic(host, path, named.data, named.size);
+    Editor_HostBlobFree(&named);
+    return status;
+}
+
 static enum EditorHost_Status
 local_square_load(
     void* user_data,
@@ -490,8 +765,7 @@ local_square_load(
      * a failure — it comes back as an empty blob and parses to zero locs. */
     square_path(host, path, sizeof(path), map_x, map_z, "jl2");
     read_whole_file(path, out_jl2);
-
-    return EDITOR_HOST_OK;
+    return jl2_load_ids(host, "maps/", out_jl2);
 }
 
 static enum EditorHost_Status
@@ -526,7 +800,7 @@ local_square_save(
     if( jl2_text )
     {
         square_path(host, path, sizeof(path), map_x, map_z, "jl2");
-        status = write_file_atomic(host, path, jl2_text, jl2_length);
+        status = jl2_save_named(host, "maps/", path, jl2_text, jl2_length);
         if( status != EDITOR_HOST_OK )
             return status;
     }
@@ -1398,6 +1672,8 @@ local_doc_load(
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
     status = read_whole_file(path, out_blob);
+    if( status == EDITOR_HOST_OK && kind == EDITOR_DOC_SQUARE && part == 1 )
+        return jl2_load_ids(host, relative, out_blob);
     if( status != EDITOR_HOST_OK || kind != EDITOR_DOC_CFG )
         return status;
 
@@ -1547,6 +1823,8 @@ local_doc_save(
 
     if( kind == EDITOR_DOC_IFACE )
         return local_iface_save(host, path, text, length);
+    if( kind == EDITOR_DOC_SQUARE && part == 1 )
+        return jl2_save_named(host, relative, path, text, length);
     if( kind != EDITOR_DOC_CFG )
         return write_file_atomic(host, path, text, length);
 

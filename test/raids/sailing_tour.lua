@@ -49,13 +49,13 @@
 -- Generated (see header): tier 2 of each hull part a new skiff is furnished
 -- with at tier 1.
 local HULL_PARTS = {
-    { part = "sailing_boat_iron_keel_2x5", xp = 200, name = "Iron keel", varbit = "varb19266_sailing_boat_1_keel", value = 1, tab = "Keel",
+    { part = "sailing_boat_iron_keel_2x5", xp = 200, name = "Iron keel", varbit = "varbit_sailing_boat_1_keel", value = 1, tab = "Keel",
       mats = { { "sailing_boat_keel_part_iron", 10 } } },
-    { part = "sailing_boat_oak_hull_2x5", xp = 238, name = "Oak hull", varbit = "varb19267_sailing_boat_1_hull", value = 1, tab = "Hull",
+    { part = "sailing_boat_oak_hull_2x5", xp = 238, name = "Oak hull", varbit = "varbit_sailing_boat_1_hull", value = 1, tab = "Hull",
       mats = { { "sailing_boat_hull_part_oak", 10 }, { "nails_iron", 300 }, { "swamp_tar", 20 } } },
-    { part = "sailing_boat_oak_mast_2x5", xp = 36, name = "Oak mast and linen sails", varbit = "varb19268_sailing_boat_1_sail", value = 1, tab = "Sails",
+    { part = "sailing_boat_oak_mast_2x5", xp = 36, name = "Oak mast and linen sails", varbit = "varbit_sailing_boat_1_sail", value = 1, tab = "Sails",
       mats = { { "oak_logs", 10 }, { "nails_iron", 40 }, { "bolt_of_linen", 5 } } },
-    { part = "sailing_boat_iron_steering_2x5", xp = 240, name = "Iron helm", varbit = "varb19269_sailing_boat_1_steering", value = 1, tab = "Helm",
+    { part = "sailing_boat_iron_steering_2x5", xp = 240, name = "Iron helm", varbit = "varbit_sailing_boat_1_steering", value = 1, tab = "Helm",
       mats = { { "plank_oak", 3 }, { "iron_bar", 6 } } },
 }
 
@@ -113,7 +113,7 @@ local VOYAGES = {
         -- Six tiles south of the Wreck of the Salty Grouper (3054,3051), whose
         -- water reaches it from the south: charted from the deck.
         { 3053, 3045, 1, chart = "Wreck of the Salty Grouper", chart_sym = "sailing_charting_generic_rowboat_mudskipper_sound",
-          chart_varbit = "varb18582_sailing_charting_generic_rowboat_mudskipper_sound_complete" },
+          chart_varbit = "varbit_sailing_charting_generic_rowboat_mudskipper_sound_complete" },
         { 3043, 3051, 3 }, { 3037, 3105, 3 }, { 3043, 3158, 3 },
         { 3044, 3181, 3 }, { 3052, 3181, 2 }, { 3057, 3189, 2 } } },
     { from = "port_sarim", to = "musa_point", legs = {
@@ -214,7 +214,7 @@ return {
                 .. (pd ~= nil and (" -- " .. tostring(pd)) or "")
         end
         function H.port()
-            return H.server("varb19260_sailing_boat_1_port")
+            return H.server("varbit_sailing_boat_1_port")
         end
 
         -- -------------------------------------------------------------- 1. buy
@@ -225,10 +225,10 @@ return {
         H.said("buy.ready", "Your new boat is ready at the dock.")
         t.check("buy.paid", coins_before - H.count("coins") == 15000,
             "paid " .. (coins_before - H.count("coins")) .. " want 15000")
-        t.check("buy.owned", H.server("varb19258_sailing_boat_1_owned") == 1 and
-            H.server("varb19259_sailing_boat_1_type") == 1,
-            "owned " .. H.server("varb19258_sailing_boat_1_owned") .. " type " ..
-            H.server("varb19259_sailing_boat_1_type") .. " (want 1, skiff 1)")
+        t.check("buy.owned", H.server("varbit_sailing_boat_1_owned") == 1 and
+            H.server("varbit_sailing_boat_1_type") == 1,
+            "owned " .. H.server("varbit_sailing_boat_1_owned") .. " type " ..
+            H.server("varbit_sailing_boat_1_type") .. " (want 1, skiff 1)")
         t.check("buy.port", H.port() == DOCKS.pandemonium.id, "port " .. H.port())
         t.exec("buy.board", t.sail.select_boat, 1)
         local s = H.state()
@@ -289,8 +289,8 @@ return {
             local open_r, open_d = t.ui.await_open("sailing_customisation", 5)
             t.expect(tag .. ".catalogue", open_r, open_r == "ok" and open_d
                 or (tostring(open_d) .. " -- last: " .. H.last_messages(3)))
-            t.check(tag .. ".hotspot", H.server("varb19524_sailing_boat_customisation_hotspot_id") == f.hotspot,
-                "catalogue hotspot " .. H.server("varb19524_sailing_boat_customisation_hotspot_id"))
+            t.check(tag .. ".hotspot", H.server("varbit_sailing_boat_customisation_hotspot_id") == f.hotspot,
+                "catalogue hotspot " .. H.server("varbit_sailing_boat_customisation_hotspot_id"))
         end
 
         local function build_facility(tag, f)
@@ -345,8 +345,8 @@ return {
         t.check("crew.jim_present", t.npc.by_symbol("sailing_crew_generic_1_dock") == "ok", "Jobless Jim spawned")
         t.exec("crew.recruit", t.player.talk_to, "sailing_crew_generic_1_dock", 1)
         H.said("crew.recruited", "Jobless Jim joins your recruits.")
-        t.check("crew.unlocked", H.server("varb19483_sailing_crew_generic_1_unlocked") == 1,
-            "unlocked " .. H.server("varb19483_sailing_crew_generic_1_unlocked"))
+        t.check("crew.unlocked", H.server("varbit_sailing_crew_generic_1_unlocked") == 1,
+            "unlocked " .. H.server("varbit_sailing_crew_generic_1_unlocked"))
         t.expect("crew.panel", t.ui.await_open("sailing_crew", 4))
 
         local function assign(tag, slot)
@@ -356,16 +356,16 @@ return {
             t.ticks(2)
         end
         assign("crew.slot1", 0)
-        t.check("crew.slot1.set", H.server("varb19468_sailing_crew_slot_1") == 1,
-            "slot 1 = " .. H.server("varb19468_sailing_crew_slot_1"))
+        t.check("crew.slot1.set", H.server("varbit_sailing_crew_slot_1") == 1,
+            "slot 1 = " .. H.server("varbit_sailing_crew_slot_1"))
         assign("crew.slot2", 1)
-        t.check("crew.slot2.moved", H.server("varb19469_sailing_crew_slot_2") == 1 and
-            H.server("varb19468_sailing_crew_slot_1") == 0,
-            "slots " .. H.server("varb19468_sailing_crew_slot_1") .. "," .. H.server("varb19469_sailing_crew_slot_2"))
+        t.check("crew.slot2.moved", H.server("varbit_sailing_crew_slot_2") == 1 and
+            H.server("varbit_sailing_crew_slot_1") == 0,
+            "slots " .. H.server("varbit_sailing_crew_slot_1") .. "," .. H.server("varbit_sailing_crew_slot_2"))
         assign("crew.back", 0)
-        t.check("crew.back.set", H.server("varb19468_sailing_crew_slot_1") == 1 and
-            H.server("varb19469_sailing_crew_slot_2") == 0,
-            "slots " .. H.server("varb19468_sailing_crew_slot_1") .. "," .. H.server("varb19469_sailing_crew_slot_2"))
+        t.check("crew.back.set", H.server("varbit_sailing_crew_slot_1") == 1 and
+            H.server("varbit_sailing_crew_slot_2") == 0,
+            "slots " .. H.server("varbit_sailing_crew_slot_1") .. "," .. H.server("varbit_sailing_crew_slot_2"))
         t.key("escape")
         t.ticks(1)
 
@@ -491,8 +491,8 @@ return {
             local tag = "voyage." .. voyage.from .. "_to_" .. voyage.to
             t.exec(tag .. ".board", t.sail.board, from.plank, 2)
             if v == 1 then
-                t.check("crew.aboard", H.server("varb19243_sailing_sidepanel_crew_slot_1") == 1,
-                    "sidepanel crew slot 1 = " .. H.server("varb19243_sailing_sidepanel_crew_slot_1"))
+                t.check("crew.aboard", H.server("varbit_sailing_sidepanel_crew_slot_1") == 1,
+                    "sidepanel crew slot 1 = " .. H.server("varbit_sailing_sidepanel_crew_slot_1"))
             end
             t.exec(tag .. ".helm", t.sail.helm, "Helm")
             t.exec(tag .. ".sails", t.sail.sails, true)

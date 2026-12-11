@@ -22,7 +22,7 @@ line, the cutscenes on the static map, every mood neutral.
 Tools: `tools/rsprox/rsprox_cutscene.py` (drafts each scene; made to read rev-241 `id=NAME (N)`
 transcripts for this), `tools/rsprox/rsprox_interact.py --op` (op timing), a per-tick viewer.
 
-## The stage ladder (`%varb3468_mistmyst_progress`)
+## The stage ladder (`%varbit_mistmyst_progress`)
 
 | value | tick | written by |
 |---|---|---|
@@ -62,7 +62,7 @@ player from 1615,4828 to 11855,8155 at [544]; the default transcript prints it t
 a one-tile move. The static npcs are `[del]`eted and the cast `[add]`ed with high indices. Jagex
 makes a new copy for every scene and every re-entry of the sapphire room ([544], [735], [1035],
 [1265], [1551], [1775], [1912], [1943]). Ours: `~mist_copy_enter(dx, dz)` (map_instance_from_square
-into `%varp6600_map_instance_handle`, the old copy freed after the move).
+into `%varp_torirs_map_instance_handle`, the old copy freed after the move).
 
 The frame is identical in all seven (and in the canoe ride, index 4286):
 

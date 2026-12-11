@@ -21,7 +21,7 @@ tablets, the GE, the forestry fire, banks, ...) is in
 
 | var | recorded | ours now |
 |---|---|---|
-| `hundred_main_quest_var` (varbit 1850, varp 678 bits 0-6) | 0->1 [370] with the coins page; 1->2 [1614] on the hand-in click; 2->3 [1660] at the lock | the same varbit, same values (`^rfd_intro_started/_ingredients_given/_complete` were already 1/2/3). Was `%varp6942_recipefordisaster`, never sent: the quest list showed RFD not started |
+| `hundred_main_quest_var` (varbit 1850, varp 678 bits 0-6) | 0->1 [370] with the coins page; 1->2 [1614] on the hand-in click; 2->3 [1660] at the lock | the same varbit, same values (`^rfd_intro_started/_ingredients_given/_complete` were already 1/2/3). Was `%varp_torirs_recipefordisaster`, never sent: the quest list showed RFD not started |
 | varp 678 `100intro`, varp 679 `100council` | sent at every change, kept across logout | stated `perm, transmit=yes` in `recipefordisaster.varp`; the generated block's `scope=temp, transmit=no` lines deleted |
 | `100{dwarf,goblins,pirate,guide,dave,ogre,amik,monkey,culinaromancer}visible` (1858-1866) | 0->1 at [1660], the same tick as the stage | written there |
 | `qp` (101) | 62->63 [1614] | `subquest_rfd_intro` row's questpoints |

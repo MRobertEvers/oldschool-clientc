@@ -1,0 +1,8 @@
+// Vars that are ours although Jagex's cache holds their id: names this tree
+// authored on an id the cache's gameval leaves unnamed. tools/pack_names_migrate.py
+// spells them varp_torirs_<name>; it reads this file by default (--ours).
+// One name per line, the name after its old `varp<id>_` / `varb<id>_`.
+// A table line marked `// authored` needs no entry here.
+mock_greeting_count
+mock_quest_progress
+lumbridge_visited

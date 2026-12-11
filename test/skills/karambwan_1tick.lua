@@ -58,7 +58,7 @@ return {
         "::clearinv",
         "::setlevel cooking 41",
         "::setlevel hitpoints 99",
-        "::setvar varp6729_tbwt_tinsay ^tbwt_tinsay_claimed_final_reward",
+        "::setvar varp_torirs_tbwt_tinsay ^tbwt_tinsay_claimed_final_reward",
         "::goto 3043 4972 1",
         "::give tbwt_raw_karambwan 5",
     },

@@ -161,7 +161,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1383_makinghistory_prog",
+            varp = "varbit_makinghistory_prog",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -197,7 +197,7 @@ return {
         -- above ever bites.
         t.exec("quest.stage.not_started", t.quest.expect_stage, "not_started")
 
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
         t.check("qp.baseline", qp_before_result == "ok" and qp_before == 2,
             "t.var.varp(\"qp\") before any quest progress -> " .. tostring(qp_before_result)
                 .. " " .. tostring(qp_before) .. " (want 2: the setup's ::complete of Priest in Peril and The Restless Ghost, 1 each)")
@@ -273,7 +273,7 @@ return {
             } })
         end
 
-        local prog_probe_result, prog_probe = t.var.server("varb1383_makinghistory_prog")
+        local prog_probe_result, prog_probe = t.var.server("varbit_makinghistory_prog")
         t.check("prog.serverProbeAfterOffer", prog_probe_result == "ok" and prog_probe == 1,
             "t.var.server(makinghistory_prog) right after Jorral's offer -> " .. tostring(prog_probe_result) .. " "
                 .. tostring(prog_probe) .. " (want 1, started)")
@@ -333,7 +333,7 @@ return {
         -- 220 from the treasure.
         t.exec("feelKey.market", t.player.inv_op, "makinghistory_key", 1)
         t.expect("feelKey.market.line", t.msg.expect("It's freezing"))
-        local traderprog_after_key_result, traderprog_after_key = t.var.server("varb1384_makinghistory_trader_prog")
+        local traderprog_after_key_result, traderprog_after_key = t.var.server("varbit_makinghistory_trader_prog")
         t.check("traderProg.serverProbeAfterKey", traderprog_after_key_result == "ok" and traderprog_after_key == 1,
             "t.var.server(makinghistory_trader_prog) right after the key lands -> " .. tostring(traderprog_after_key_result)
                 .. " " .. tostring(traderprog_after_key) .. " (want 1, trader_got_key)")
@@ -545,7 +545,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -891,7 +891,7 @@ return {
                 .. tostring(scroll_title and scroll_title.points) .. scroll_shot_note)
         t.scroll.close()
 
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         t.check("quest.points", qp_after_result == "ok" and qp_before_result == "ok"
             and qp_after == qp_before + 3,
             "qp (varp) " .. tostring(qp_before) .. " -> " .. tostring(qp_after)
@@ -919,7 +919,7 @@ return {
                 .. tostring(final_journal and final_journal.complete) .. " lines="
                 .. tostring(final_journal and final_journal.line_count)
                 .. " -- channel: ui.journal_open (server-side proc; makinghistory_journal.rs2's own final "
-                .. "else-branch only prints 'QUEST COMPLETE!' once %varb1383_makinghistory_prog is genuinely past "
+                .. "else-branch only prints 'QUEST COMPLETE!' once %varbit_makinghistory_prog is genuinely past "
                 .. "lathas_done, so this is not readable from an incomplete quest)")
         t.ui.journal_close()
 

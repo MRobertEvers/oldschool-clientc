@@ -147,7 +147,7 @@ return {
         local function signed(name, bit)
             local r = t.await({
                 level = function()
-                    local vr, v = t.var.server("varp77_barcrawl")
+                    local vr, v = t.var.server("varp_barcrawl")
                     return vr == "ok" and math.floor(v / (2 ^ bit)) % 2 == 1
                 end,
                 note = name .. ".signed",
@@ -199,8 +199,8 @@ return {
             "npc:They'll give you their strongest drink and sign your",
             "end",
         })
-        t.expect("start.varp", t.var.expect("varp77_barcrawl", 1))
-        t.expect("start.progress", t.var.expect("varb13714_barcrawl_progress", 1))
+        t.expect("start.varp", t.var.expect("varp_barcrawl", 1))
+        t.expect("start.progress", t.var.expect("varbit_barcrawl_progress", 1))
         t.expect("start.card", t.inv.expect_has("barcrawl_card", 1))
 
         card("card.307", CARD_307)
@@ -303,7 +303,7 @@ return {
         -- ---- Too drunk to read it (index 4420 [1309]) ----
         t.exec("card.drunk", t.player.inv_op, "barcrawl_card", 1)
         t.expect("card.drunk.line", t.msg.expect("You are too drunk to be able to read the barcrawl card."))
-        t.expect("card.drunk.varp", t.var.expect("varp77_barcrawl", 8189))
+        t.expect("card.drunk.varp", t.var.expect("varp_barcrawl", 8189))
         journal("journal.1313", JOURNAL_1313)
 
         -- ---- The hand-in (index 4420 [1348..1369]) ----
@@ -321,9 +321,9 @@ return {
             "npc:It's all part of drinking like a barbarian!",
             "end",
         })
-        t.expect("complete.varp", t.var.expect("varp77_barcrawl", 2))
-        t.expect("complete.progress", t.var.expect("varb13714_barcrawl_progress", 2))
-        t.expect("complete.smash", t.var.expect("varb5668_auto_smash_vials", 1))
+        t.expect("complete.varp", t.var.expect("varp_barcrawl", 2))
+        t.expect("complete.progress", t.var.expect("varbit_barcrawl_progress", 2))
+        t.expect("complete.smash", t.var.expect("varbit_auto_smash_vials", 1))
         t.expect("complete.card_gone", t.inv.expect_absent("barcrawl_card"))
 
         stance("guard.stance.postcrawl")

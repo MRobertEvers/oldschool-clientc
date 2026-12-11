@@ -185,7 +185,7 @@ return {
         end
         local after = select(2, t.inv.count("macro_frog_token")) or 0
         t.check("frog.token", after == before + 1, before .. " -> " .. after)
-        local _, forced = t.var.server("varb1547_macro_transmitted")
+        local _, forced = t.var.server("varbit_macro_transmitted")
         t.check("frog.varbit_cleared", forced == 0, "macro_transmitted " .. tostring(forced))
 
         -- The scheduler: ::randomevent runs the same pick the 500-tick roll does.
@@ -203,7 +203,7 @@ return {
             t.ticks(1)
         end
         t.check("scheduler.event", event, "a random event npc appeared after ::randomevent")
-        local _, f1 = t.var.server("varp9570_macro_event_forced")
+        local _, f1 = t.var.server("varp_torirs_macro_event_forced")
         t.check("scheduler.fired", f1 == 0, "forced " .. tostring(f1))
         t.finish(0)
     end,

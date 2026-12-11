@@ -18,12 +18,12 @@ return {
     max_frames = 200000,
     setup = {
         "::clearinv",
-        "::setvar varp101_qp 55", -- prerequisite quest points
-        "::setvar varp147_zanaris 6", -- Lost City complete
-        "::setvar varp176_dragonquest 10", -- Dragon Slayer I complete
-        "::setvar varp14_arthur 7", -- Merlin's Crystal complete
-        "::setvar varp146_blackarmgang 4", -- Shield of Arrav, Black Arm side, complete (4731 [0]: 4)
-        "::setvar varp145_phoenixgang 3", -- the recorder's own Phoenix varp (4731 [0]: 3)
+        "::setvar varp_qp 55", -- prerequisite quest points
+        "::setvar varp_zanaris 6", -- Lost City complete
+        "::setvar varp_dragonquest 10", -- Dragon Slayer I complete
+        "::setvar varp_arthur 7", -- Merlin's Crystal complete
+        "::setvar varp_blackarmgang 4", -- Shield of Arrav, Black Arm side, complete (4731 [0]: 4)
+        "::setvar varp_phoenixgang 3", -- the recorder's own Phoenix varp (4731 [0]: 3)
         "::setlevel cooking 53", -- the quest row's levels: no warning box (the recorder met them all)
         "::setlevel fishing 53",
         "::setlevel herblore 25",
@@ -45,7 +45,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp188_heroquest",
+            varp = "varp_heroquest",
             constants = {
                 not_started = 0, started = 1,
                 blackarm_gangmember_spoken = 7, blackarm_hq_door_unlocked = 8,

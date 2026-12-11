@@ -344,8 +344,8 @@ main(
     check(cachepack("pack --incremental --src src --out live", "inc2.log") == 0, "second incremental build");
     check(log_has("inc2.log", "0 type(s) repacked, 20 reused"), "nothing edited: every type reused");
 
-    edit_file("src/configs/all.varp", "[varp1_mcannonmulti]\nclientcode=default",
-        "[varp1_mcannonmulti]\nclientcode=7");
+    edit_file("src/configs/all.varp", "[varp_mcannonmulti]\nclientcode=default",
+        "[varp_mcannonmulti]\nclientcode=7");
     check(cachepack("pack --incremental --src src --out live", "inc3.log") == 0, "incremental after a varp edit");
     check(log_has("inc3.log", "1 type(s) repacked, 19 reused") && log_has("inc3.log", "1 archive(s) changed"),
         "varp edit: one type repacked, one archive changed");

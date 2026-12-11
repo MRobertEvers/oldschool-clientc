@@ -545,7 +545,7 @@ the first 30); dig anim 7600, up 7601 +6, swing +12.
 
 ## Seam pass 5: auto-retaliate off and run, in setup
 
-Set `::setvar varp172_option_nodef 1` (auto-retaliate off) in a wave scratch's setup:
+Set `::setvar varp_option_nodef 1` (auto-retaliate off) in a wave scratch's setup:
 otherwise the player walks to and fights the first monster that hits, and a safespot
 or a measured cadence is lost (a mager hit on T also skips its T+1 swing,
 MAGER-HIT-SKIP). Run: `t.ui.invoke(select(2, t.ui.widget('orbs:runbutton')), 1)`; run
@@ -662,7 +662,7 @@ MejJaks if it crosses 480 or 240; one call that crosses both spawns only the Jad
 ## Seam pass 6: a real run at wave 69
 
 Setup: `::setvar varb5646 2`, `varp6056 1`, `varp6065 69`; goto 2495,5123; then
-`t.wave.resume()`. `t.var.server('varp1585_total_zuk_kills')` reads 0 until
+`t.wave.resume()`. `t.var.server('varp_total_zuk_kills')` reads 0 until
 `inferno.varp` declares it (ENG-76, ZUK-ENG64-CONTENT). `t.prayer.set` of Protect from
 Missiles answers timeout inside the arena (ENG-77).
 

@@ -42,7 +42,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb1527_handsand_quest",
+            varp = "varbit_handsand_quest",
             constants = { not_started = 0, have_hand = 10, beer_given = 20, hand_given_to_rarve = 30,
                 have_berts_rota = 40, have_both_rotas = 50, have_scroll = 60, orb_given = 70,
                 have_truth_serum = 80, sandy_distracted = 90, serum_used = 100, orb_activated = 110,
@@ -346,7 +346,7 @@ return {
         end
         t.exec("talkToBettyAgain", t.player.talk_to, "betty", 1)
         t.exec("betty.vial", t.chat.drain, {})
-        t.var.expect("varb1537_handsand_counter_multi", 1)
+        t.var.expect("varbit_handsand_counter_multi", 1)
         -- Betty's open doorway (^handsand_doorway_coord 0_47_50_8_59 = 3016,3259), walked to inside the shop
         t.exec("walk-doorway", t.player.walk_to, 3016, 3259, 20)
         t.ticks(2)
@@ -387,11 +387,11 @@ return {
             local hr, hc = t.inv.count("handsand_rose_lens")
             t.check("lens.gone", hr == "ok" and hc == 0, "handsand_rose_lens" .. " count=" .. tostring(hc) .. " want 0")
         end
-        t.var.expect("varb1537_handsand_counter_multi", 2)
+        t.var.expect("varbit_handsand_counter_multi", 2)
         t.exec("talkToBettyOnceMore", t.player.talk_to, "betty", 1)
         t.exec("betty.sand", t.chat.drain, {})
         t.expect("quest.stage.have_truth_serum", t.quest.expect_stage("have_truth_serum"))
-        t.var.expect("varb1532_handsand_serum", 5)
+        t.var.expect("varbit_handsand_serum", 5)
 
         -- Sandy: out of Betty's doorway, seaman_lorris's boat to Musa Point (sailors.rs2
         -- karamja_sailor_pay -> ~quick_sail onto the quay 2956,3146,0), the Karamja members' gate,

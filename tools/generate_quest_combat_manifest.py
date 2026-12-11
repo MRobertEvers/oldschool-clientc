@@ -1894,7 +1894,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
             "soc_cave_entrance / soc_cave_exit: the Stalker Den door pair",
         ],
         "trigger_handlers": [
-            "opnpc1:soc_antos spawns the three creatures (soc_spawn_creatures) and sets %varb16653_soc_stalkers_encountered",
+            "opnpc1:soc_antos spawns the three creatures (soc_spawn_creatures) and sets %varbit_soc_stalkers_encountered",
             "opnpc2:soc_quest_juvenile (trap 31 @player_combat_start)",
             "ai_queue3:soc_quest_juvenile writes stage 20 when the last owned creature dies",
         ],
@@ -1928,7 +1928,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
         "trigger_handlers": [
             "oploc1:swan_hole -> ~ssq_spawn_entrance_ambush (stage 40, trolls owed, none standing; swansong_colony.rs2)",
             "opnpc2:swan_troll_ambush and swan_seatroll_queen (trap 31 @player_combat_start)",
-            "ai_queue3:swan_troll_ambush counts %varb2107_swansong_trolls, writes stage 50 at 3",
+            "ai_queue3:swan_troll_ambush counts %varbit_swansong_trolls, writes stage 50 at 3",
             "ai_opplayer2:swan_seatroll_queen melee or Water Wave in reach, Water Wave or the prayer drain out of reach (swansong_finale.rs2)",
             "ai_queue3:swan_seatroll_queen writes stage 190",
             "opnpc1:swan_herman stage 170 -> ~ssq_queen_ensure puts a missing Queen back",
@@ -1959,7 +1959,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
             "tt_pearl_gryphon: level-235 Shellbane gryphon (id 15010), 400 hitpoints, 160/210/120 attack/strength/defence, 150 ranged, 100 magic, +20 ranged attack, melee and ranged, speed 5, max hit 22, aggressive, no drops (configs/troubledtortugans.npc)",
         ],
         "item_gamevals": [
-            "tortugan_shield: Blunn's free shield (varb18333_tt_free_shield); worn it keeps protection prayers working against the Shellbane gryphon, unworn its hits ignore them",
+            "tortugan_shield: Blunn's free shield (varbit_tt_free_shield); worn it keeps protection prayers working against the Shellbane gryphon, unworn its hits ignore them",
         ],
         "loc_gamevals": [
             "tt_lair_entrance: blocked until an axe clears it at stage 26, then Enter puts the player in the cave and adds the Gryphon",
@@ -2042,7 +2042,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
             "mag_test_kebab / mag_colosseum_kebab: Emelio's two kebabs (taste test; Lelia's gift and the one eaten in the arena)",
         ],
         "loc_gamevals": [
-            "direwolf_cave_entrance: the Wolf Den, builds the player's copy of m23_148 only while Alba's wolf is outstanding (varb11184_mag_meat = 2)",
+            "direwolf_cave_entrance: the Wolf Den, builds the player's copy of m23_148 only while Alba's wolf is outstanding (varbit_mag_meat = 2)",
             "direwolf_cave_exit_instance: added inside the copy at 1488,9502,1; Exit asks first, Quick-exit does not",
             "colosseum_entrance_outside: the lobby arrival for stages 14..24 (quest_twilightspromise/scripts/twilightspromise.rs2)",
         ],
@@ -2050,7 +2050,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
             "opnpc2:mag_direwolf, mag_direwolf_minion and mag_minotaur (trap 31 @player_combat_start)",
             "ai_opplayer2:mag_direwolf stab, and in melee reach one swing in four may call a pup (10-tick floor)",
             "ai_opplayer2:mag_direwolf_minion ~npc_rangeattack",
-            "ai_queue3:mag_direwolf writes varb11184_mag_meat 3, drops Wolf bones, deletes the pups",
+            "ai_queue3:mag_direwolf writes varbit_mag_meat 3, drops Wolf bones, deletes the pups",
             "ai_opplayer2:mag_minotaur melee x3 then a Moo! magic swing a tick later (x2 below half health), Moooooo! and one tick faster at 50% and 25%",
             "ai_queue3:mag_minotaur writes stage 22 and walks the player back to Lelia's room (queue mg_arena_leave)",
         ],
@@ -2178,7 +2178,7 @@ AUDITED_OVERRIDES["The Eyes of Glouphrie"] = {
         "bones: the Evil Creature's only drop, always (npc_default_death's death_drop)",
     ],
     "loc_gamevals": [
-        "eyeglo_gnome_machine_02_multiloc: Oaknock's machine (Unlock / Repair / Operate on varb2502_eyeglo_machine_broken) -- the operate window's activation reveals the creatures",
+        "eyeglo_gnome_machine_02_multiloc: Oaknock's machine (Unlock / Repair / Operate on varbit_eyeglo_machine_broken) -- the operate window's activation reveals the creatures",
     ],
     "trigger_handlers": [
         "opnpc2:eyeglo_fluffie_1..6 (trap 31 @player_combat_start; ~npc_retaliate(0) engages the creature on the click, and the engine's on-hit latch would anyway -- it fights back, max hit 1)",
@@ -2532,7 +2532,7 @@ AUDITED_OVERRIDES["Rum Deal"] = {
         "proc:deal_spawn_evilspirit (npc_add at ^deal_multicontrol_coord; deal_combat.rs2)",
         "opnpc2:deal_evil_spirit (~npc_retaliate(0) -> @player_combat_start; deal_combat.rs2)",
         "ai_opplayer2:deal_evil_spirit (crush swing: its own ~npc_melee_attack_roll(^crush_style) against ~player_defence_roll, damage randominc(^deal_evil_spirit_melee_maxhit = 28), landed by ~playerhit_n_melee; the Swan Song ssq_queen_melee pattern; deal_combat.rs2)",
-        "ai_queue3:deal_evil_spirit (npc_findhero at ^deal_kill_spirit: %varb1355_deal_multi_hopper = ^deal_control_running, %varp600_deal_quest = ^deal_told_kill_spider, then ~npc_default_death; deal_combat.rs2)",
+        "ai_queue3:deal_evil_spirit (npc_findhero at ^deal_kill_spirit: %varbit_deal_multi_hopper = ^deal_control_running, %varp_deal_quest = ^deal_told_kill_spider, then ~npc_default_death; deal_combat.rs2)",
         "ai_queue3:deal_fever_spiders1 (deal_spider_body at ^deal_kill_spider, then ~npc_default_death; deal_combat.rs2)",
     ],
     "loot_contract": "The spirit drops Ashes (death_drop ashes, the wiki's 100% line); its quest kill moves the quest to ^deal_told_kill_spider and leaves the brewing control running. A fever spider killed at ^deal_kill_spider drops deal_spider_body.",
@@ -2565,7 +2565,7 @@ AUDITED_OVERRIDES["Wanted!"] = {
     "trigger_handlers": [
         "proc:wanted_scan_commorb seventh stop (npc_add wanted_solus_attackable at ^wanted_essence_mine_coord for 100 ticks; wanted_hunt.rs2)",
         "opnpc2:wanted_solus_attackable (~npc_retaliate(0) -> @player_combat_start; wanted_hunt.rs2)",
-        "ai_queue3:wanted_solus_attackable (npc_findhero at ^wanted_hunt: mission4 bits, %varb1051_wanted_main = ^wanted_final_battle, then ~npc_default_death; wanted_hunt.rs2)",
+        "ai_queue3:wanted_solus_attackable (npc_findhero at ^wanted_hunt: mission4 bits, %varbit_wanted_main = ^wanted_final_battle, then ~npc_default_death; wanted_hunt.rs2)",
         "proc:wanted_hunt_sixth_black_knight (npc_add wanted_summoned_black_knight for 200 ticks, npc_setmode(opplayer2); wanted_hunt.rs2)",
         "ai_queue3:wanted_summoned_black_knight (npc_findhero -> queue wanted_black_knight_defeated, then ~npc_default_death; wanted_hunt.rs2)",
     ],

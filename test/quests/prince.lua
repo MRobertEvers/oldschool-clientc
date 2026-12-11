@@ -90,7 +90,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp273_princequest",
+            varp = "varp_princequest",
             constants = {
                 not_started = 0,
                 started = 10,

@@ -30,9 +30,9 @@ return {
         "::give barley_seed 4",
         "::give plant_cure 1",
         "::give bucket_compost 5",
-        "::setvar varb708_varbit_708 3",
-        "::setvar varb780_varbit_780 3",
-        "::setvar varb718_varbit_718 3",
+        "::setvar varbit_708 3",
+        "::setvar varbit_780 3",
+        "::setvar varbit_718 3",
     },
     run = function(t)
         t.ticks(2)
@@ -43,29 +43,29 @@ return {
         -- ---- Diseased, cured ----
         t.exec("plant", t.player.use_on, "potato_seed", veg)
         t.ticks(6)
-        t.expect("plant.state", t.var.await_server("varb708_varbit_708", 6, 5))
-        t.cheat("::setvar varp7050_farming_falador_allot_nw_flags 32")
+        t.expect("plant.state", t.var.await_server("varbit_708", 6, 5))
+        t.cheat("::setvar varp_torirs_farming_falador_allot_nw_flags 32")
         t.cheat("::farmtick")
-        t.expect("grow.state", t.var.await_server("varb708_varbit_708", 7, 5))
+        t.expect("grow.state", t.var.await_server("varbit_708", 7, 5))
 
-        t.cheat("::setvar varp7050_farming_falador_allot_nw_flags 8")
+        t.cheat("::setvar varp_torirs_farming_falador_allot_nw_flags 8")
         t.cheat("::farmrefresh")
-        t.expect("sick.art", t.var.await_server("varb4771_farming_transmit_a", 135, 5))
+        t.expect("sick.art", t.var.await_server("varbit_farming_transmit_a", 135, 5))
 
         t.exec("sick.pay", t.player.talk_to, "elstan", 3)
         t.exec("sick.pay.page", t.chat.play, { "npc:That patch is diseased - you should cure it before asking me to be responsible for it!", "end" })
 
         t.exec("cure", t.player.use_on, "plant_cure", veg)
         t.exec("cure.mes", t.msg.expect, "You treat the diseased plant with the plant cure.")
-        t.expect("cure.art", t.var.await_server("varb4771_farming_transmit_a", 7, 5))
+        t.expect("cure.art", t.var.await_server("varbit_farming_transmit_a", 7, 5))
         t.check("cure.vial", count(t, "vial_empty") == 1, "vials " .. tostring(count(t, "vial_empty")))
 
         -- ---- Diseased, left: dies, cleared ----
-        t.cheat("::setvar varp7050_farming_falador_allot_nw_flags 8")
+        t.cheat("::setvar varp_torirs_farming_falador_allot_nw_flags 8")
         t.cheat("::farmtick")
-        t.expect("dead.art", t.var.await_server("varb4771_farming_transmit_a", 199, 5))
+        t.expect("dead.art", t.var.await_server("varbit_farming_transmit_a", 199, 5))
         do
-            local _, v = t.var.server("varb708_varbit_708")
+            local _, v = t.var.server("varbit_708")
             t.check("dead.state", v == 7, "state " .. tostring(v))
         end
 
@@ -78,8 +78,8 @@ return {
         t.ticks(1)
         t.exec("clear.start", t.msg.expect, "You start digging the farming patch...")
         t.exec("clear.done", t.msg.await, "You have successfully cleared this patch for new crops.", 80)
-        t.expect("clear.state", t.var.await_server("varb708_varbit_708", 3, 8))
-        t.expect("clear.art", t.var.await_server("varb4771_farming_transmit_a", 3, 5))
+        t.expect("clear.state", t.var.await_server("varbit_708", 3, 8))
+        t.expect("clear.art", t.var.await_server("varbit_farming_transmit_a", 3, 5))
 
         -- ---- Elstan's Pay (north-west) ----
         t.exec("replant", t.player.use_on, "potato_seed", veg)
@@ -95,14 +95,14 @@ return {
         local herb = t.player.by_symbol("loc", "farming_herb_patch_1")
         t.exec("herb.plant", t.player.use_on, "guam_seed", herb)
         t.ticks(6)
-        t.cheat("::setvar varp7053_farming_falador_herb_flags 32")
+        t.cheat("::setvar varp_torirs_farming_falador_herb_flags 32")
         t.cheat("::farmtick")
-        t.expect("herb.grow", t.var.await_server("varb780_varbit_780", 5, 5))
-        t.cheat("::setvar varp7053_farming_falador_herb_flags 8")
+        t.expect("herb.grow", t.var.await_server("varbit_780", 5, 5))
+        t.cheat("::setvar varp_torirs_farming_falador_herb_flags 8")
         t.cheat("::farmrefresh")
-        t.expect("herb.sick.art", t.var.await_server("varb4774_farming_transmit_d", 128, 5))
+        t.expect("herb.sick.art", t.var.await_server("varbit_farming_transmit_d", 128, 5))
         t.cheat("::farmtick")
-        t.expect("herb.dead.art", t.var.await_server("varb4774_farming_transmit_d", 170, 5))
+        t.expect("herb.dead.art", t.var.await_server("varbit_farming_transmit_d", 170, 5))
 
         -- ---- Vasquen, Lumbridge hops: Talk-to's deal ----
         t.cheat("::tele 0_50_51_26_44")
