@@ -1197,8 +1197,9 @@ static const struct ToriRSServerWirePayload k_payload_osrs239 = {
  *
  * What is missing from this list is the honest measure of how far the 239
  * server is. PLAYER_INFO and NPC_INFO are now here; what is not is the
- * long tail -- OBJ_ADD, P_COUNTDIALOG and UPDATE_PID among them, and those
- * three because revision 239 has no such packet at all.
+ * long tail -- OBJ_ADD and P_COUNTDIALOG among them, both because revision
+ * 239 has no such packet at all. (UPDATE_PID is not a drop: the login reply
+ * states the index, `.local_pid = WIRE_PID_LOGIN_REPLY`.)
  */
 static const int k_transcribed_osrs239[] = {
     /* Friends chat: the shared writers in torirs_server_wire.c (RSProt's one
@@ -1311,6 +1312,7 @@ static const struct ToriRSServerWire k_wire_osrs239 = {
     .translate_in = osrs239_inbound_translate,
     .appearance = APPEARANCE_ENC_V5,
     .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
+    .local_pid = WIRE_PID_LOGIN_REPLY,
     .opcode_smart2 = 1,
     .payload = &k_payload_osrs239,
     .transcribed = k_transcribed_osrs239,

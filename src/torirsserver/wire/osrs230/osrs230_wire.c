@@ -213,6 +213,7 @@ static const struct ToriRSServerWire k_wire_osrs230 = {
     .opcode_smart2 = 0, /* no opcode in this table reaches 0x80 */
     .appearance = APPEARANCE_ENC_CLASSIC,
     .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
+    .local_pid = WIRE_PID_PACKET,
     .payload = NULL,    /* the lc254-shaped set torirs_server_encode.c writes */
 };
 

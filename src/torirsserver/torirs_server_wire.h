@@ -453,6 +453,19 @@ struct ToriRSServerWirePayload
 /* The adapter                                                         */
 /* ------------------------------------------------------------------ */
 
+/** Where a wire tells the client its own player index. 0 is not a value: a
+ *  wire states it (wire_checked). */
+enum ToriRSServerWirePid
+{
+    WIRE_PID_UNSTATED = 0,
+    /** In an UPDATE_PID packet sent at login (osrs230's {p2 index, p1 members}). */
+    WIRE_PID_PACKET = 1,
+    /** In the login reply (osrs1's slot; 239+'s LoginResponse.Ok index): the
+     *  revision has no UPDATE_PID, and ToriRSServer_SendUpdatePid sends
+     *  nothing, carried rather than dropped. */
+    WIRE_PID_LOGIN_REPLY = 2,
+};
+
 struct ToriRSServerWire
 {
     char const* name;
@@ -475,6 +488,8 @@ struct ToriRSServerWire
      *  is two bytes with 0xffff meaning "none" (TORIRSSERVER_NPC_CONFIG_MAX),
      *  and four in osrs243's derived revisions with wide npc ids. */
     int npc_type_max;
+    /** Where the client learns its own index (enum ToriRSServerWirePid). */
+    int local_pid;
 
     /** Canonical PKT_NAME_* -> wire opcode. **-1 means the revision has no
      *  such packet**, which is a real answer and not an error: the caller

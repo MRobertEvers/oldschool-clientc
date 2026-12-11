@@ -1419,6 +1419,7 @@ static struct ToriRSServerWire k_wosrs_wire = {
     .appearance = WIRE_APPEARANCE,
     .wide_ids = WIRE_WIDE_IDS,
     .npc_type_max = WIRE_NPC_TYPE_MAX,
+    .local_pid = WIRE_PID_LOGIN_REPLY,
     .opcode = wosrs_opcode,
     .payload_size = wosrs_size,
     .prot_name = wosrs_prot_name,
