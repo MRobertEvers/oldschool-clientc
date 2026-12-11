@@ -526,13 +526,15 @@ obj_jag_replay_put(
 static bool obj_jag_encodable(int opcode);
 
 /* The old encoder returned 0 on reaching a code it had no case for; refusing
- * the record up front returns the same 0. */
+ * the record up front returns the same 0. A code past a byte aborted there (in
+ * p1, before the switch) and aborts here. */
 static bool
 obj_jag_encode_check(const void* record)
 {
     const struct RSCache_Dat1ConfigObj* obj = OBJ_CJAG(record);
     for( int i = 0; i < obj->opcode_count; i++ )
     {
+        assert(obj->opcodes[i] < 256);
         if( !obj_jag_encodable(obj->opcodes[i]) )
             return false;
     }
