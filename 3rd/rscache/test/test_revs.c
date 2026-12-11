@@ -275,9 +275,12 @@ test_new_tables_pin_old_derivation(void)
          * removal; the pins above are what they answered. */
         struct RSCache bare = profile;
         bare.rev = NULL;
-        RSCACHE_CHECK_EQ(
-            RSCache_Dat2ConfigSequenceCodecVersion(&profile),
-            RSCache_Dat2ConfigSequenceCodecVersion(&bare));
+        /* A dat1 profile has no dat2 sequence codec; asking is a contract
+         * violation since the seq fixes. */
+        if( profile.epoch != RSCACHE_EPOCH_DAT1 )
+            RSCACHE_CHECK_EQ(
+                RSCache_Dat2ConfigSequenceCodecVersion(&profile),
+                RSCache_Dat2ConfigSequenceCodecVersion(&bare));
         RSCACHE_CHECK_EQ(
             RSCache_Dat2ConfigBasCodecVersion(&profile), RSCache_Dat2ConfigBasCodecVersion(&bare));
         const struct RSCache_SoundSlots* sound = RSCache_SoundSlotsFor(&bare);
