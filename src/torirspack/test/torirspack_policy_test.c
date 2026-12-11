@@ -7,8 +7,12 @@
 #include "torirspack_policy.h"
 
 #include "rscache_packrevconfig.h"
+#include "cachepack.h"
+#include "cp_merge.h"
+#include "rscache_register.h"
 #include "rscache_profile.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -400,6 +404,71 @@ test_full(void)
     unload(&l);
 }
 
+/*
+ * The server agrees with the cache (docs/PACK_REVCONFIG.md): what a server
+ * section's line for a client key is, by the field register's
+ * `server_section` class. The build-level proof is the pure client's
+ * byte-for-byte equality with the cache while 3,852 loc and 32 obj server
+ * sections add a category; this pins the rule itself.
+ */
+static void
+test_client_key_rules(void)
+{
+    static const char text[] = "[loc.category]\nscope = client\nclient = native\n"
+                               "server_section = adds\n"
+                               "[loc.desc]\nscope = client\nclient = native\n"
+                               "server_section = own\n"
+                               "[loc.name]\nscope = client\nclient = native\n";
+    static const char bad[] = "[loc.category]\nscope = client\nserver_section = maybe\n";
+    static const struct CP_KeySpec keys[] = {
+        { "category", 0, NULL, NULL },
+        { "desc", 0, NULL, NULL },
+        { "name", 0, NULL, NULL },
+        { "type", CP_KEY_TEXT_ONLY, NULL, NULL },
+        { NULL, 0, NULL, NULL },
+    };
+    struct RSCache_Register* reg = calloc(1, sizeof(*reg));
+    struct RSCache_Register* reg_bad = calloc(1, sizeof(*reg_bad));
+    struct CP_MergeSet set;
+    const struct RSCache_RegisterField* category;
+    const struct RSCache_RegisterField* name;
+
+    assert(reg);
+    assert(reg_bad);
+    RSCache_RegisterParse(reg, "loc", text, sizeof(text) - 1);
+    CHECK(reg->rejected == 0);
+    category = RSCache_RegisterFindLine(reg, "category");
+    name = RSCache_RegisterFindLine(reg, "name");
+    CHECK(category && category->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS);
+    CHECK(name && name->server_section == RSCACHE_REGISTER_SERVER_SECTION_NONE);
+    RSCache_RegisterParse(reg_bad, "loc", bad, sizeof(bad) - 1);
+    CHECK(reg_bad->rejected == 1);
+
+    /* adds: allowed only where the cache's copy states none. */
+    CHECK(cp_client_key_verdict(category, 0, 0) == CP_CLIENT_KEY_ACCEPT);
+    CHECK(cp_client_key_verdict(category, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
+    CHECK(cp_client_key_verdict(category, 1, 0) == CP_CLIENT_KEY_DIFFERS);
+    /* Any other client key: stating what the cache lacks is a fabrication. */
+    CHECK(cp_client_key_verdict(name, 0, 0) == CP_CLIENT_KEY_DIFFERS);
+    CHECK(cp_client_key_verdict(name, 1, 0) == CP_CLIENT_KEY_DIFFERS);
+    CHECK(cp_client_key_verdict(name, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
+    CHECK(cp_client_key_verdict(NULL, 0, 0) == CP_CLIENT_KEY_DIFFERS);
+    /* Both stating nothing is the cache's own (absent) value. */
+    CHECK(cp_client_key_verdict(category, 0, 1) == CP_CLIENT_KEY_REDUNDANT);
+
+    /* Which keys are client keys at all: `own` and text-only keys are not. */
+    memset(&set, 0, sizeof(set));
+    set.keys = keys;
+    set.fields = reg;
+    CHECK(cp_merge_client_key(&set, "category") == 1);
+    CHECK(cp_merge_client_key(&set, "name") == 1);
+    CHECK(cp_merge_client_key(&set, "desc") == 0);
+    CHECK(cp_merge_client_key(&set, "type") == 0);
+    CHECK(cp_merge_client_key(&set, "hitpoints") == 0);
+    free(reg);
+    free(reg_bad);
+}
+
 int
 main(void)
 {
@@ -413,6 +482,7 @@ main(void)
     test_wide_sets();
     test_errors();
     test_full();
+    test_client_key_rules();
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);
     if( system(command) != 0 )
         fprintf(stderr, "could not remove %s\n", g_dir);

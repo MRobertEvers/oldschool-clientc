@@ -125,6 +125,10 @@ struct CP_Ctx;
 /** The key is a numbered family (`recol1s`, `recol2d`, ...): its lines are the
  *  stem followed by a digit, its markers are written on the bare stem. */
 #define CP_KEY_INDEXED 0x2
+/** No opcode carries the key in any revision: it is text the tree's tools read
+ *  (a varc's `type`, for the script compiler). The cache cannot state it, so
+ *  it is never a key the client reads (cp_merge.c revision_client_key). */
+#define CP_KEY_TEXT_ONLY 0x4
 
 /**
  * One text key of a config type.
@@ -743,7 +747,7 @@ struct CP_Ctx
      *  as a source of world records (its body is found[0]). */
     char client_roots[16][1024];
     /** `[sources] client_keys = <file>`: the client keys a server section
-     *  still states (one `<type> <record> <key>` per line), sorted; the build
+     *  still states (one `<type> <key> <record>` per line), sorted; the build
      *  refuses any other, an entry whose line is gone, and one whose value is
      *  now the cache's. Loaded by cp_rev_open; hits reset per output. */
     int client_keys_on;

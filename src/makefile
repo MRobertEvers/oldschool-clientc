@@ -10927,6 +10927,30 @@ test-client-ids: torirspack-lib
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_clientids_test
 
+# The client-keys list (pack/osrs243/server_client_keys.txt), rewritten from
+# what the tree states today and only ever shorter: the pure pair is built
+# with CACHEPACK_CLIENT_KEYS_WRITE into a scratch directory (the list is not
+# enforced in that mode), and tools/client_keys_shrink.py refuses an entry
+# the list does not have and any line that only restates the cache's value.
+# The content session's command after fixing content (docs/PACK_REVCONFIG.md,
+# "The server agrees with the cache"):
+#   make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>
+CLIENT_KEYS_LIST = $(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/server_client_keys.txt
+CLIENT_KEYS_SCRATCH ?= $(REPO_ROOT)/build/client-keys-shrink
+.PHONY: client-keys-shrink
+client-keys-shrink:
+	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirspack
+	rm -rf $(CLIENT_KEYS_SCRATCH) && mkdir -p $(CLIENT_KEYS_SCRATCH)
+	CACHEPACK_CLIENT_KEYS_WRITE=$(CLIENT_KEYS_SCRATCH)/found.txt \
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
+		--exact --client-out $(CLIENT_KEYS_SCRATCH)/client \
+		--server-out $(CLIENT_KEYS_SCRATCH)/server --state $(CLIENT_KEYS_SCRATCH)/pack.state
+	cd $(REPO_ROOT) && python3 tools/client_keys_shrink.py --list $(CLIENT_KEYS_LIST) \
+		--found $(CLIENT_KEYS_SCRATCH)/found.txt --equal $(CLIENT_KEYS_SCRATCH)/found.txt.equal
+	rm -rf $(CLIENT_KEYS_SCRATCH)
+
 # The live world's scripts: pack/torirs/scripts.sources (the tree's
 # server/scripts/, then the world's own server/scripts/torirs/), compiled
 # against the tree's names and the world's (configs/torirs/*.names).
@@ -11044,6 +11068,7 @@ torirsserver-servcache-world: $(SSC_BIN)
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
+	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
 

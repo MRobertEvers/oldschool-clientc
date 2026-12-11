@@ -1,7 +1,8 @@
 # osrs243: fields a player sees that the server's record states differently
-# from the cache's (client) record. Coordinator decision 2 (ii): each is either
-# a torirs record replaced whole (configs/torirs + except()) or drift to delete;
-# the owner decides per group. Not moved. Measured: the full-tree client
+# from the cache's (client) record. The owner's ruling (2026-12-11, PACK_REVCONFIG
+# "The server agrees with the cache"): every one takes the cache's value; the
+# server's line is deleted and content that relied on it is fixed. None becomes
+# a torirs record. Measured: the full-tree client
 # (pack/osrs243_tree, content 5cb769de3) decoded by cachepack unpack --compare
 # against cache.osrs243; desc, category and params (decision 2 (i)) left out.
 # type	record	field	cache value	tree value	file:line that states it
