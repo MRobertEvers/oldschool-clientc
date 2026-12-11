@@ -235,15 +235,14 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
     struct PktMapRebuild const* p = &self->packet._map_rebuild;
 
     /*
-     * The revision-1 client leaves some squares around Tutorial Island out of
-     * its key walk (Client.rebuildPacket: with the build centre in square
-     * 48|49,48 or 48,148 it skips z 49, 149, 147, x 50 and 49,47) and the
-     * server pairs its keys with the squares that are left
-     * (torirs_server_encode.c send_rebuild_normal_at). The scene still loads
-     * every square; only the keys pair with the kept ones. Only an osrs1
-     * rebuild places the local player (local_valid).
+     * The client revconfig's `[features] rebuild_keys_skip_tutorial_squares`
+     * (revision 1: Client.rebuildPacket, with the build centre in square
+     * 48|49,48 or 48,148, leaves z 49, 149, 147, x 50 and 49,47 out of its key
+     * walk, and the server pairs its keys with the squares that are left:
+     * torirs_server_encode.c send_rebuild_normal_at). The scene still loads
+     * every square; only the keys pair with the kept ones.
      */
-    if( p->local_valid )
+    if( self->app->revconfig_profile.features.rebuild_keys_skip_tutorial_squares > 0 )
     {
         int const sx = p->zonex / 8;
         int const sz = p->zonez / 8;
@@ -264,14 +263,21 @@ rebuild_put_keys(struct Task_GameProtoExec* self)
                 kept[n * 2 + 1] = mz;
                 n++;
             }
-            if( p->region_count == n )
+            if( p->region_count != n )
             {
-                for( int i = 0; i < n; i++ )
-                    Platform_IO_MapKeyPut(
-                        self->app->frame_runner.px, kept[i * 2], kept[i * 2 + 1],
-                        &p->region_keys[i * 4]);
+                /* The server did not walk the squares this revision walks: a
+                 * protocol fault, not a pairing to guess at. */
+                TORIRS_ERR("rebuild: %d xtea keys for the %d squares revision 1 keeps around "
+                           "Tutorial Island (of %d in the scene); keys ignored\n",
+                           p->region_count, n, self->chunk_count);
+                assert(!"REBUILD key count disagrees with the kept-squares walk");
                 return;
             }
+            for( int i = 0; i < n; i++ )
+                Platform_IO_MapKeyPut(
+                    self->app->frame_runner.px, kept[i * 2], kept[i * 2 + 1],
+                    &p->region_keys[i * 4]);
+            return;
         }
     }
     if( p->region_count != self->chunk_count )

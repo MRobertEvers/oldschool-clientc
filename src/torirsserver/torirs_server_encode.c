@@ -1228,9 +1228,11 @@ send_rebuild_normal_at(
          * square 48|49,48 or 48,148 it skips z 49, 149, 147, x 50 and 49,47)
          * and pairs keys with the squares it kept, in order. A key for a
          * square it skipped shifts every later key onto the wrong square, and
-         * those maps never decrypt. So the same squares are left out here.
+         * those maps never decrypt. So the same squares are left out here,
+         * on a wire that says so (ToriRSServerWire's
+         * rebuild_keys_skip_tutorial_squares).
          */
-        int const os1_skip = wire_is_os1(player) &&
+        int const os1_skip = wire_for(player)->rebuild_keys_skip_tutorial_squares &&
                              ((((zone_x / 8) == 48 || (zone_x / 8) == 49) && (zone_z / 8) == 48) ||
                               ((zone_x / 8) == 48 && (zone_z / 8) == 148));
 
