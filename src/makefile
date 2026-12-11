@@ -8072,12 +8072,16 @@ test-scriptrun-core: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 # (ToriRSServer_ContentLoadSpawnsFromCache): every row in roster order.
 #   make -C src PLATFORM_OBJ_BASE=<objdir> test-torirsserver-mapspawns \
 #        MAPSPAWNS_CACHE=<torirspack build's --server-out> [MAPSPAWNS_DUMP=<file>]
+# Default: the server cache `make -C src torirsserver-servcache` writes.
+MAPSPAWNS_CACHE ?= $(SERVCACHE_OUT)/server
 .PHONY: test-torirsserver-mapspawns
 test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
 		-o $(OBJ_DIR)/mapspawns_test torirsserver/test/mapspawns_test.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	@test -d "$(MAPSPAWNS_CACHE)" || { echo "test-torirsserver-mapspawns: no server cache at" \
+		"'$(MAPSPAWNS_CACHE)' -- run \`make -C src torirsserver-servcache\` first, or set MAPSPAWNS_CACHE" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/mapspawns_test $(MAPSPAWNS_CACHE) $(MAPSPAWNS_DUMP)
 
 # ---- ToriRSMapEd -----------------------------------------------------------
@@ -9400,8 +9404,11 @@ test-run-energy: $(OBJ_DIR)
 .PHONY: test-torirsserver-mapinstance
 test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest \
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_MapInstanceTest
@@ -9436,7 +9443,10 @@ test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/split_test $(TORIMEM_SRCS) \
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
-		serverscript/ssvm_strpool.c \
+		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/split_test
@@ -9542,6 +9552,11 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # server's objects but its main. SERVCACHE_ARGS = <content> <server pack>
 # <server cache> <script pack dir> <client cache> <scratch dir>; the client
 # cache must be the one the same `torirspack build` wrote (the stamp check).
+# Defaults: the tree's own inputs and the pair `make -C src torirsserver-servcache`
+# writes, so the target runs from a clean checkout once that has.
+SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/server/pack \
+	$(SERVCACHE_OUT)/server $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
+	$(SERVCACHE_OUT)/client $(abspath $(OBJ_DIR))/servcache_equal_scratch
 .PHONY: test-torirsserver-servcache
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9549,7 +9564,9 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 		torirsserver/test/servcache_dump.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
-	@test -n "$(SERVCACHE_ARGS)" || { echo "test-torirsserver-servcache: set SERVCACHE_ARGS" >&2; exit 2; }
+	@test -d "$(word 3,$(SERVCACHE_ARGS))" || { echo "test-torirsserver-servcache: no server cache at" \
+		"'$(word 3,$(SERVCACHE_ARGS))' -- run \`make -C src torirsserver-servcache\` first, or set" \
+		"SERVCACHE_ARGS = <content> <server pack> <server cache> <script pack dir> <client cache> <scratch dir>" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
 
 # A live reload in the server-cache mode leaves the world holding what today's
@@ -9572,7 +9589,12 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
 	$(MAKE) torirspack
 	$(MAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set SERVCACHE_RELOAD_ARGS" >&2; exit 2; }
+	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set" \
+		"SERVCACHE_RELOAD_ARGS = <a COPY of the content tree (the test edits it)> <that copy's" \
+		"pack/osrs243/pack_revconfig_osrs243.ini> <scratch dir>; e.g. cp -a" \
+		"OSRS-Content/osrs-content /tmp/tree && make -C src test-torirsserver-servcache-reload" \
+		"SERVCACHE_RELOAD_ARGS='/tmp/tree /tmp/tree/pack/osrs243/pack_revconfig_osrs243.ini /tmp/reload'." \
+		"No default: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
 	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
 		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
@@ -9591,7 +9613,7 @@ test-torirsserver-servpack-boot: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o 
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	@cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servpack_boot_test $(TORIRSSERVER_CONTENT_DIR) \
-		$(OBJ_DIR)/servpack_boot_scratch
+		src/$(OBJ_DIR)/servpack_boot_scratch
 
 .PHONY: test-torirsserver-npc
 test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
