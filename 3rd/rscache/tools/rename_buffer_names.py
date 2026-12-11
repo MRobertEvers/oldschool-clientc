@@ -46,6 +46,12 @@ What it rewrites, and where
 * Markdown under 3rd/rscache: a `backtick span` that consists only of old short
   names is rewritten; a span that quotes code (`ambient = g1b()`, the reference
   client) is left alone.
+* Under 3rd/rscache/src/forms, the row macros take a reader/writer as a BARE
+  argument (`LOC_SCALAR_PART(LOC_X, x, g2, p2, ...)` expands to `g2(buf)`), so
+  there the old short name is not in call position. FORM_MACRO_ARGS lists, per
+  macro, the argument positions that name a reader or writer; an argument at
+  one of those positions that is exactly an old short name is renamed (in code,
+  not in a `#define` line).
 * `pjstr(buf, s, TERMINATOR)` is split by its constant terminator into
   `pjstr(buf, s)` (NUL) and `pstrnl(buf, s)` (newline). A call whose terminator
   is not one of the constants is reported and left; --check fails on it.
@@ -379,6 +385,20 @@ C_EXTS = (".c", ".h", ".inc", ".cc", ".cpp", ".m", ".mm", ".hpp")
 TEXT_EXTS = C_EXTS + (".md", ".py", ".txt")
 # Markdown where short names in a bare backtick span are rscache's own.
 MD_SHORT_PREFIXES = ("3rd/rscache/",)
+# Row macros under src/forms whose arguments name a buffer reader/writer:
+# macro -> 0-based argument positions (see the docstring).
+FORMS_PREFIX = "3rd/rscache/src/forms/"
+FORM_MACRO_ARGS = {
+    "HITSPLAT_SCALAR_GET": (2,),
+    "LOC_SCALAR_PART": (2, 3),
+    "NPCF_SCALAR": (3, 4),
+    "NPC_JAG_SCALAR": (2, 3),
+    "OBJ_JAG_SCALAR": (2,),
+    "OBJ_SCALAR": (2, 3),
+    "SEQ_JAG_SCALAR": (2, 3),
+    "SPOTANIM_SCALAR_GET": (2,),
+    "SPOTANIM_SCALAR_PUT": (2,),
+}
 TABLE_BEGIN = "BEGIN OLD-NAME TABLE"
 TABLE_END = "END OLD-NAME TABLE"
 
@@ -666,11 +686,47 @@ def split_pjstr(path, text, visible_from, report):
     return text, len(edits) // 2
 
 
+FORM_MACRO_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(" + "|".join(sorted(FORM_MACRO_ARGS, key=len, reverse=True)) + r")\s*\(")
+
+
+def rename_form_macro_args(path, text):
+    """Old short names passed bare to a row macro under src/forms."""
+    if not path.startswith(FORMS_PREFIX):
+        return text, 0
+    segs = segments(text)
+    edits = []
+    for m in FORM_MACRO_RE.finditer(text):
+        if kind_at(segs, m.start()) != "code":
+            continue
+        line_start = text.rfind("\n", 0, m.start()) + 1
+        if re.match(r"\s*#\s*define", text[line_start:m.start()]):
+            continue
+        parsed = parse_args(text, m.end() - 1, segs)
+        if parsed is None:
+            continue
+        args, _ = parsed
+        for pos in FORM_MACRO_ARGS[m.group(1)]:
+            if pos >= len(args):
+                continue
+            a, b = args[pos]
+            raw = text[a:b]
+            word = raw.strip()
+            if word in MACRO_MAP:
+                lead = len(raw) - len(raw.lstrip())
+                edits.append((a + lead, a + lead + len(word), MACRO_MAP[word]))
+    for s, e, r in sorted(edits, reverse=True):
+        text = text[:s] + r + text[e:]
+    return text, len(edits)
+
+
 def rewrite_c(path, text, visible_from, report):
     if not ANY_OLD_RE.search(text):
         return text, 0
     n = 0
     text, k = split_pjstr(path, text, visible_from, report)
+    n += k
+    text, k = rename_form_macro_args(path, text)
     n += k
     segs = segments(text)
     prot = protected_ranges(path, text)
