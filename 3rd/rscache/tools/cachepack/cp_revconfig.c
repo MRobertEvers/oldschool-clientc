@@ -234,6 +234,7 @@ cp_rev_open(
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
+    const struct RSCache_PackRevValue* names_at = rv_value(config, "sources", "names");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
     int ranks[RV_MAX_ROOTS];
@@ -326,6 +327,16 @@ cp_rev_open(
         return rv_fail(err, rev ? rev->revconfig : config->path, rev ? rev->line : 0,
                        "%s is not a cachepack profile", rev_name);
     snprintf(ctx->rev_name, sizeof(ctx->rev_name), "%s", rev_name);
+    /* `names = revision`: the revision shares the tree's asset folders and
+     * keeps its own names (pack files, member indexes, records, meta.ini) in
+     * pack/<rev>/ and configs/<rev>/ (cp_tree_dir). `tree`, the default: the
+     * tree's pack/ and configs/ are this revision's. */
+    if( names_at && strcmp(names_at->value, "revision") != 0 &&
+        strcmp(names_at->value, "tree") != 0 )
+        return rv_fail(err, names_at->revconfig, names_at->line,
+                       "[sources] names = %s: `tree` or `revision`", names_at->value);
+    cp_tree_names_revision(names_at && strcmp(names_at->value, "revision") == 0 ? rev_name
+                                                                                : NULL);
     if( ctx->rev_empty_base[0] )
     {
         if( !tool_dat2_create(g_rv.base) )
@@ -337,7 +348,9 @@ cp_rev_open(
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
         return rv_fail(err, ctx->srcdir, 0, "the names did not load (see above)");
     g_rv.open = 1;
-    if( !cp_names_load_ported_allocs(&ctx->names, ctx->srcdir, ctx->lanes, ctx->lane_count) )
+    /* A revision that keeps its own names has no lanes of the tree's. */
+    if( !(names_at && strcmp(names_at->value, "revision") == 0) &&
+        !cp_names_load_ported_allocs(&ctx->names, ctx->srcdir, ctx->lanes, ctx->lane_count) )
         return rv_fail(err, ctx->srcdir, 0, "the lane ledgers did not load (see above)");
     if( !tool_dat2_open(g_rv.base, &ctx->profile, &ctx->cache) )
         return rv_fail(err, g_rv.base, 0, "the base cache does not open");
@@ -636,8 +649,17 @@ rv_raw_group(
     int* ids;
     int count = 0;
 
-    snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir,
-             group->file ? group->file : group->name);
+    /* A config group's bytes sit with the revision's records (cp_tree_dir). */
+    if( strcmp(dir, "configs") == 0 )
+    {
+        char cfg_dir[1100];
+
+        cp_tree_dir(cfg_dir, sizeof(cfg_dir), b->ctx->srcdir, "configs");
+        snprintf(stem, sizeof(stem), "%s/%s", cfg_dir, group->file ? group->file : group->name);
+    }
+    else
+        snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir,
+                 group->file ? group->file : group->name);
     snprintf(path, sizeof(path), "%s.bin", stem);
     if( !rv_read_file(path, &g->whole, &g->whole_size) )
         return rv_fail(&b->pending, group->pack, group->line, "%s: no %s/%s.bin to carry",

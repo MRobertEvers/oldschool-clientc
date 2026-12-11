@@ -654,7 +654,7 @@ cp_check_base_identity(const char* srcdir, const char* base_dir)
     assert(srcdir);
     assert(base_dir);
     char meta[1300];
-    snprintf(meta, sizeof(meta), "%s/meta.ini", srcdir);
+    cp_tree_meta(meta, sizeof(meta), srcdir);
     FILE* file = fopen(meta, "r");
     if( !file )
         return 1; /* a tree with no meta.ini states no source to hold a base to */

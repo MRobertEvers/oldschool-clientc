@@ -114,6 +114,17 @@ RevConfigProfile_RequireMemory(
     char const* cache_ini);
 
 /**
+ * Refuse to go on unless the merged profile states every `[features]` key that
+ * has no default: `inv_component_mirror`. A configuration fault: it names the
+ * key and the sources, then aborts, in every build.
+ */
+void
+RevConfigProfile_RequireFeatures(
+    struct RevConfigProfile const* profile,
+    char const* ui_ini,
+    char const* cache_ini);
+
+/**
  * When the merged profile says `[memory] lowmem=1`, refuse to go on unless it
  * also states every `[lowmem]` key: the mode does exactly what the revision's
  * row says, and a missing rule has no default to fall back on. Names each

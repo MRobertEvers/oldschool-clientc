@@ -2420,7 +2420,11 @@ ToriRSServer_GameframeOpentop(
     }
 
     frame = ToriRSServer_ContentEnum(top_name);
-    if( !frame || frame->count == 0 )
+    /* A world that mounts its own frame (feature:gameframe absent) has no
+     * mount table: its script opens each panel. */
+    if( (!frame || frame->count == 0) && ToriRSServer_IdsFeatureAbsent("gameframe") )
+        frame = NULL;
+    else if( !frame || frame->count == 0 )
         fprintf(stderr,
                 "torirsserver: no `%s` gameframe enum — HUD/tabs will be empty\n",
                 top_name);

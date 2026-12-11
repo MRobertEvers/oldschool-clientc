@@ -43,9 +43,11 @@ RSA_MOD = (
     "a8b530f806c61cd1345879413fc105980a4f5fcdb3f0d743b14b16228b4d1496c83d3755a78a19")
 
 # The content's logout button: the 243 tree's logout:logout (interface 182,
-# component 8) by default. OS1's own content (ported/osrs1, booted from the
-# OS1 server cache) binds OS1's button, interface 182 component 6:
-# OS1_E2E_LOGOUT_COM=182:6.
+# component 8) by default. The OS1 world's own content (server/scripts/osrs1,
+# booted from the OS1 server cache) binds OS1's button, interface 182
+# component 6: OS1_E2E_LOGOUT_COM=182:6. A new character there starts on
+# Tutorial Island unless TORIRSSERVER_TUTORIAL_HOME says otherwise; with the
+# design panel open, its logout button does nothing, as in 2013.
 LOGOUT_COM = (182 << 16) | 8
 
 

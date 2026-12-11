@@ -200,6 +200,11 @@ struct TorirsPack_Lanes
     /** 1 when the `scripts` line is there (the cache packs scripts). */
     int has_scripts;
     struct TorirsPack_LaneList scripts;
+    /** The optional `names <rev>` line: the build's `[sources] names =
+     *  revision` -- the world's names are the tree's pack/<rev>/ and
+     *  configs/<rev>/, not its pack/ and configs/, and the tree's lanes,
+     *  renames and constants are not the world's. Empty: the tree's. */
+    char names_rev[64];
 };
 
 /** Whitespace-separated lane names (`-` alone, or nothing, for none) into

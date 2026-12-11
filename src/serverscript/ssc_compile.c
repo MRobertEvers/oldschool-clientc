@@ -4499,6 +4499,8 @@ collect_sources(
 
         if( S_ISDIR(info.st_mode) )
         {
+            if( ssc_revision_dir(path) )
+                continue;
             collect_sources(path, excludes, exclude_count, out_paths, out_count, out_capacity);
             continue;
         }

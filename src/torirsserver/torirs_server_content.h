@@ -260,6 +260,11 @@ struct ToriRSServerSymbolRef
     int* out;
 };
 
+/** Does the world's engine_ids state `name` absent (`<name> = -`)? A
+ *  constant is asked for with its caret (`^lootdrop_duration`). */
+int
+ToriRSServer_ContentEngineAbsent(const char* name);
+
 /** Resolve `count` refs; returns how many failed. `what` names the caller in
  *  the diagnostic ("bank", "prayer"). */
 int

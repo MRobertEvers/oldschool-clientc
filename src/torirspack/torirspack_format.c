@@ -582,7 +582,8 @@ TorirsPack_LanesEncode(
     const struct TorirsPack_Lanes* lanes,
     uint32_t* out_size)
 {
-    size_t cap = 64 + 2 * TORIRSPACK_LANE_LIST_MAX * (TORIRSPACK_LANE_NAME_MAX + 1) + 32;
+    size_t cap = 64 + 2 * TORIRSPACK_LANE_LIST_MAX * (TORIRSPACK_LANE_NAME_MAX + 1) + 32 +
+                 sizeof(lanes->names_rev) + 8;
     char* text = malloc(cap);
     size_t at;
 
@@ -593,6 +594,8 @@ TorirsPack_LanesEncode(
     at += lane_line(text + at, cap - at, "records", &lanes->records);
     if( lanes->has_scripts )
         at += lane_line(text + at, cap - at, "scripts", &lanes->scripts);
+    if( lanes->names_rev[0] )
+        at += (size_t)snprintf(text + at, cap - at, "names %s\n", lanes->names_rev);
     assert(at < cap);
     *out_size = (uint32_t)at;
     return (uint8_t*)text;
@@ -659,7 +662,14 @@ TorirsPack_LanesDecode(
             }
             continue;
         }
-        snprintf(why, why_size, "line %d is not one `records` or `scripts` line", line_number);
+        if( strncmp(line, "names ", 6) == 0 && !out->names_rev[0] && line[6] &&
+            strlen(line + 6) < sizeof(out->names_rev) && !strchr(line + 6, ' ') )
+        {
+            snprintf(out->names_rev, sizeof(out->names_rev), "%s", line + 6);
+            continue;
+        }
+        snprintf(why, why_size, "line %d is not one `records`, `scripts` or `names` line",
+                 line_number);
         ok = 0;
     }
     if( ok && !have_records )

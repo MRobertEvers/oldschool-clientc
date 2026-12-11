@@ -848,7 +848,11 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
         return 1;
 
     char pack_path[1300];
-    snprintf(pack_path, sizeof(pack_path), "%s/pack/2_configs.pack", ctx->srcdir);
+    {
+        char pack_dir[1200];
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(pack_path, sizeof(pack_path), "%s/2_configs.pack", pack_dir);
+    }
     struct LC_Pack index;
     if( !lc_pack_load(&index, pack_path, "configs", 1) )
     {
@@ -857,7 +861,7 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
     }
 
     char dir[1300];
-    snprintf(dir, sizeof(dir), "%s/configs", ctx->srcdir);
+    cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "configs");
     if( ensure_dir(ctx->srcdir) != 0 || ensure_dir(dir) != 0 )
     {
         fprintf(stderr, "cachepack: cannot create %s\n", dir);
@@ -978,7 +982,11 @@ cp_raw_groups_import(
         return 1;
 
     char pack_path[1300];
-    snprintf(pack_path, sizeof(pack_path), "%s/pack/2_configs.pack", ctx->srcdir);
+    {
+        char pack_dir[1200];
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(pack_path, sizeof(pack_path), "%s/2_configs.pack", pack_dir);
+    }
     struct LC_Pack index;
     if( !lc_pack_load(&index, pack_path, "configs", 1) )
     {
@@ -998,7 +1006,9 @@ cp_raw_groups_import(
             continue; /* the type's own encoder owns this group */
 
         char path[1600];
-        snprintf(path, sizeof(path), "%s/configs/%s.bin", ctx->srcdir, name);
+        char cfg_dir[1300];
+        cp_tree_dir(cfg_dir, sizeof(cfg_dir), ctx->srcdir, "configs");
+        snprintf(path, sizeof(path), "%s/%s.bin", cfg_dir, name);
         FILE* in = fopen(path, "rb");
         if( !in )
         {
@@ -1046,7 +1056,7 @@ cp_raw_groups_import(
                 struct LC_Pack members;
                 char stem[1600];
 
-                snprintf(stem, sizeof(stem), "%s/configs/%s", ctx->srcdir, name);
+                snprintf(stem, sizeof(stem), "%s/%s", cfg_dir, name);
                 cp_member_pack_load(&members, stem, "memberpack", "record");
                 if( members.max > 0 )
                 {

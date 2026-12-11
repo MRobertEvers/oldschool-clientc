@@ -2543,7 +2543,9 @@ static void
 cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
 {
     char path[1300];
-    snprintf(path, sizeof(path), "%s/configs/all.varc", state->ctx->srcdir);
+    char cfg_dir[1200];
+    cp_tree_dir(cfg_dir, sizeof(cfg_dir), state->ctx->srcdir, "configs");
+    snprintf(path, sizeof(path), "%s/all.varc", cfg_dir);
     struct RSCache_CS2_IntMap strings;
     RSCache_CS2_IntMapInit(&strings);
     /* `type=long`: a varc the tree states as long, for one only the tree's own
@@ -2752,7 +2754,11 @@ cs2_seed_record_names(struct cp_cs2_state* state)
     char path[1300];
     struct LC_Pack stats;
     memset(&stats, 0, sizeof(stats));
-    snprintf(path, sizeof(path), "%s/pack/stat.pack", state->ctx->srcdir);
+    {
+        char pack_dir[1200];
+        cp_tree_dir(pack_dir, sizeof(pack_dir), state->ctx->srcdir, "pack");
+        snprintf(path, sizeof(path), "%s/stat.pack", pack_dir);
+    }
     if( lc_pack_load(&stats, path, "stat", 1) )
         cs2_seed_pack_names(&state->names, RSCACHE_CS2_NAMES_STAT, &stats);
     lc_pack_free(&stats);

@@ -82,7 +82,18 @@ walk_dir(
                 continue;
         }
         if( is_dir )
+        {
+            /* A revision's own folder (`configs/osrs1/`, holding `.revision`)
+             * is that revision's records, not this tree's: a walk does not
+             * enter it. Its pack revconfig names it as a root instead. */
+            char marker[CP_WALK_PATH + 16];
+            struct stat st;
+
+            snprintf(marker, sizeof(marker), "%s/.revision", path);
+            if( stat(marker, &st) == 0 )
+                continue;
             walk_dir(walk, kinds, path, rank);
+        }
         else
             push(walk, path, rank);
     }

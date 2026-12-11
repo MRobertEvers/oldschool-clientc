@@ -48,6 +48,12 @@ struct SSC_BuildOptions
     int root_count;
     const char* const* excludes;
     int exclude_count;
+    /** `--sources`: compile exactly these .rs2 files (absolute, or relative to
+     *  the working directory), no directory walk; `roots` is then unused.
+     *  A pack revconfig that names every script it packs (docs/PACK_REVCONFIG.md,
+     *  "Nothing inherits") hands its list here. */
+    const char* const* source_files;
+    int source_file_count;
     /** Everything about the configuration that is not a file the build reads:
      *  the lane selection, the pack directory list, the compiler version. A
      *  different value recompiles every unit (and keeps the ids). */

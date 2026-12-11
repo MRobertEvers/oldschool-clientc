@@ -122,6 +122,11 @@ struct TorirsPack_Sources
      *  server output's `engine_ids` group (torirspack_format.h). Empty: the
      *  world names its records the way the engine does. */
     char ids[1024];
+    /** `names = tree | revision` (default tree; cachepack's cp_tree_dir):
+     *  `revision` when the revision shares the tree's asset folders and keeps
+     *  its own pack files, member indexes, records and meta.ini in
+     *  `pack/<rev>/` and `configs/<rev>/`. */
+    int names_revision;
 };
 
 /* `[pack] renames = <file>`, else `<content>/port/renames.compack` when
