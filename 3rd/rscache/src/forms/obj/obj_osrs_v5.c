@@ -19,7 +19,7 @@
     ROW(F, 6,   RSCACHE_OBJ_FIELD_YAN2D,               obj_yan2d_get,                obj_yan2d_put)                   \
     ROW(F, 7,   RSCACHE_OBJ_FIELD_XOF2D,               obj_xof2d_get,                obj_xof2d_put)                   \
     ROW(F, 8,   RSCACHE_OBJ_FIELD_YOF2D,               obj_yof2d_get,                obj_yof2d_put)                   \
-    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_skip_string_get,          NULL)                            \
+    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_raw_string_get,           obj_raw_put)                     \
     ROW(F, 11,  RSCACHE_OBJ_FIELD_STACKABLE,           obj_stackable_get,            obj_stackable_put)               \
     ROW(F, 12,  RSCACHE_OBJ_FIELD_COST,                obj_cost_get,                 obj_cost_put)                    \
     ROW(F, 13,  RSCACHE_OBJ_FIELD_WEARPOS,             obj_wearpos_get,              obj_wearpos_put)                 \
@@ -107,5 +107,5 @@ const struct RSCache_OpForm obj_osrs_v5 = {
     .record_init = obj_init,
     .unknown = NULL,
     .finish = obj_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = obj_osrs_v5_encode_check,
 };

@@ -1,8 +1,7 @@
 /*
  * obj_osrs_v4: OldSchool rev 239 (v3 + REV239_STACKABLE2).
  *
- * Over obj_osrs_v3: opcode 160 (stackable = 2) decodes; it was already written
- * at this position. Rows are in ENCODE order.
+ * Over obj_osrs_v3: opcode 160 (stackable = 2). Rows are in ENCODE order.
  */
 
 #include "obj_forms.h"
@@ -18,7 +17,7 @@
     ROW(F, 6,   RSCACHE_OBJ_FIELD_YAN2D,               obj_yan2d_get,                obj_yan2d_put)                   \
     ROW(F, 7,   RSCACHE_OBJ_FIELD_XOF2D,               obj_xof2d_get,                obj_xof2d_put)                   \
     ROW(F, 8,   RSCACHE_OBJ_FIELD_YOF2D,               obj_yof2d_get,                obj_yof2d_put)                   \
-    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_skip_string_get,          NULL)                            \
+    ROW(F, 9,   RSCACHE_OP_NO_FIELD,                   obj_raw_string_get,           obj_raw_put)                     \
     ROW(F, 11,  RSCACHE_OBJ_FIELD_STACKABLE,           obj_stackable_get,            obj_stackable_put)               \
     ROW(F, 12,  RSCACHE_OBJ_FIELD_COST,                obj_cost_get,                 obj_cost_put)                    \
     ROW(F, 13,  RSCACHE_OBJ_FIELD_WEARPOS,             obj_wearpos_get,              obj_wearpos_put)                 \
@@ -104,5 +103,5 @@ const struct RSCache_OpForm obj_osrs_v4 = {
     .record_init = obj_init,
     .unknown = NULL,
     .finish = obj_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = obj_osrs_v4_encode_check,
 };
