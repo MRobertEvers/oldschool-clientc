@@ -27,5 +27,5 @@ const struct RSCache_OpForm overlay_osrs_v1 = {
     .record_init = overlay_init,
     .unknown = NULL,
     .finish = NULL,
-    .encode_check = NULL,
+    .encode_check = overlay_osrs_encode_check,
 };

@@ -247,3 +247,27 @@ overlay_blend_colour_put(
     p1(buffer, row->code);
     p3_123(buffer, ((const struct RSCache_Dat2ConfigOverlay*)record)->secondary_rgb_color);
 }
+
+/*
+ * S2: overlay_osrs_v1 writes only the OldSchool codes. A record that states an
+ * RS2 field (decoded by overlay_rs2_v1) is refused rather than written as an
+ * OldSchool record with those fields dropped; RS2 revision tables name no
+ * overlay encoder (RSCache_Dat2ConfigOverlayHasEncoder).
+ */
+static bool
+overlay_osrs_encode_check(const void* record)
+{
+    const struct RSCache_Dat2ConfigOverlay* overlay = record;
+    static const int k_rs2_fields[] = {
+        RSCACHE_OVERLAY_FIELD_RS2_SCALE,
+        RSCACHE_OVERLAY_FIELD_RS2_OPCODE_11,
+        RSCACHE_OVERLAY_FIELD_RS2_WATER_COLOUR,
+        RSCACHE_OVERLAY_FIELD_RS2_WATER_SCALE,
+        RSCACHE_OVERLAY_FIELD_RS2_SECONDARY_TEXTURE,
+        RSCACHE_OVERLAY_FIELD_RS2_WATER_INTENSITY,
+    };
+    for( size_t i = 0; i < sizeof(k_rs2_fields) / sizeof(k_rs2_fields[0]); i++ )
+        if( RSCache_PresenceHas(&overlay->present, k_rs2_fields[i]) )
+            return false;
+    return true;
+}

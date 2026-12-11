@@ -90,7 +90,8 @@ struct RSCache_Dat2ConfigOverlay
 
 /** Encode an overlay record: exactly the OldSchool fields `present` states. The
  *  name field uses the newline terminator its decoder expects. The RS2 fields are
- *  decoded but this encoder cannot write them. */
+ *  decoded but this encoder cannot write them: a record stating one is refused
+ *  (returns 0) rather than written without it. */
 uint32_t
 RSCache_Dat2ConfigOverlayEncode(
     const struct RSCache_Dat2ConfigOverlay* overlay,
