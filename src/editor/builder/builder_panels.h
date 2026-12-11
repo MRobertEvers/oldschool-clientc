@@ -126,6 +126,10 @@ struct Builder_Services
      *  var / proc rows are then not checked, and the panel says so. Asked
      *  once per name per open subject. */
     int (*name_known)(void* user_data, int kind, const char* name);
+    /** A var's id from its full name (`kind` BUILDER_PREVIEW_VARP or
+     *  _VARBIT), -1 when no table has it: the Shell editor's preview. May
+     *  be NULL: the editor's catalog answers (Builder_EditorVarNames). */
+    int (*var_id)(void* user_data, int kind, const char* name);
     /** The chat-box preview's head: a scene sprite the host rendered of
      *  `npc`'s chathead with expression `expr` (GRAPH_IMAGE's id, its
      *  version in `out_version`), 1 when there is one. May be NULL: the
@@ -190,6 +194,16 @@ struct Builder_Services
 
 #define BUILDER_NAME_VAR 0
 #define BUILDER_NAME_PROC 1
+
+struct Builder_VarNames;
+
+/** A var's id and name through the editor's catalog (the server's tables),
+ *  for Builder_VarNameId / Builder_VarIdName. Without a catalog (no editor,
+ *  or a host that has none) every lookup misses. */
+void
+Builder_EditorVarNames(
+    struct EditorUi* ui,
+    struct Builder_VarNames* out);
 
 /** Register the panels over explicit services (what the tests call). The
  *  services are copied. */
