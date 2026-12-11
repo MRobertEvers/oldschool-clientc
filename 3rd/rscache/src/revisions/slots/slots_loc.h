@@ -31,7 +31,13 @@
 #define RSCACHE_LOC_SLOTS_LC289 { .loc = &loc_jag_v1 }
 #define RSCACHE_LOC_SLOTS_RS377 { .loc = &loc_jag_v1 }
 #define RSCACHE_LOC_SLOTS_OSRS184_KRONOS { .loc = &loc_osrs_kronos_v1 }
-#define RSCACHE_LOC_SLOTS_OSRS184 { .loc = &loc_osrs_v1 }
+/* Stock 184 has no ambient-sound retain byte on 78/79 either: the real
+ * Jagex dump (OpenRS2 #109, cache.osrs184) consumes 37,445 of 37,445 locs
+ * exactly under loc_osrs_kronos_v1 and 36,728 under loc_osrs_v1 (the retain
+ * byte reads the next opcode; loc 68 is the first). The "Kronos" loc layout
+ * is the 184 layout; no table names loc_osrs_v1 (the byte arrives somewhere
+ * between 184 and 230, a revision with no table). */
+#define RSCACHE_LOC_SLOTS_OSRS184 { .loc = &loc_osrs_kronos_v1 }
 #define RSCACHE_LOC_SLOTS_OSRS230 { .loc = &loc_osrs_v2 }
 #define RSCACHE_LOC_SLOTS_OSRS231 { .loc = &loc_osrs_v2 }
 #define RSCACHE_LOC_SLOTS_OSRS232 { .loc = &loc_osrs_v2 }

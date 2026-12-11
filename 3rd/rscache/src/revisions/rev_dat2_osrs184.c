@@ -4,18 +4,15 @@
  * Stock OSRS revision 184: the identity (oldschool, dat2, 184, no quirks).
  *
  * Its own table because the Kronos build of 184 (rev_dat2_osrs184_kronos.c)
- * is a different client: Kronos writes loc opcodes 78/79 without the
- * ambient_sound_retain byte a stock client of the same revision writes, so a
- * stock 184 cache reads its locs with loc_osrs_v1, not loc_osrs_kronos_v1.
- * Every other slot is the Kronos table's: at 184 both predate every modern
- * layout gate (sequence v1, pre-220 loc payloads, pre-210 npc head icons).
- *
- * Every slot is what the pre-table derivation (the per-area if-ladders) gave
- * this identity; test_revs pins them.
- *
- * Note `cache.osrs184` is NOT read with this profile: that cache carries the
- * Kronos loc shape (EXCEPTIONS.md D9: its loc records consume exactly only with
- * the quirk), so it is opened as "kronos" / "osrs184_kronos".
+ * is a different identity. Its forms are, today, the Kronos table's: at 184
+ * both predate every modern layout gate (sequence v1, pre-220 loc payloads,
+ * pre-210 npc head icons) -- and the loc layout too. The pre-table derivation
+ * gave stock 184 loc_osrs_v1 (an ambient_sound_retain byte after 78/79), but
+ * the real Jagex 184 dump (OpenRS2 #109, `cache.osrs184`) has no such byte:
+ * 717 of its 37,445 locs misread under loc_osrs_v1 and all consume exactly
+ * under loc_osrs_kronos_v1 (tools/formcensus --allforms). So this table names
+ * loc_osrs_kronos_v1; every other slot is the old derivation's, and test_revs
+ * pins them.
  */
 
 struct RSCache

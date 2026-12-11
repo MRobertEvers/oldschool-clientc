@@ -116,8 +116,8 @@ RSCache_ProfileDat2Rs727(void);
 struct RSCache
 RSCache_ProfileDat2Osrs184Kronos(void);
 
-/** Stock OSRS 184 (no quirks): Kronos's forms except the loc layout
- *  (loc_osrs_v1, with the ambient_sound_retain byte). */
+/** Stock OSRS 184 (no quirks; `cache.osrs184`, OpenRS2 #109): the Kronos
+ *  table's forms, loc layout included (no ambient_sound_retain byte). */
 struct RSCache
 RSCache_ProfileDat2Osrs184(void);
 
