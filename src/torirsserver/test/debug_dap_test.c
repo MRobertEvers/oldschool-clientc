@@ -59,7 +59,11 @@ static const char k_source[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
                                "[proc,dbg_fails]()(int)\n"       /* 12 */
                                "def_int $zero = 0;\n"            /* 13 */
                                "def_int $bad = calc(7 / $zero);\n" /* 14 */
-                               "return($bad);\n";                /* 15 */
+                               "return($bad);\n"                 /* 15 */
+                               "\n"                              /* 16 */
+                               "[proc,dbg_args](int $n, string $s, coord $c, boolean $flag)(int)\n" /* 17 */
+                               "def_int $m = calc($n + 1);\n"    /* 18 */
+                               "return($m);\n";                  /* 19 */
 
 static struct ToriRSServer srv;
 static int g_fd = -1;
@@ -999,6 +1003,150 @@ main(
         CHECK(player->delayed_until == 0, "no delay stays no delay");
         free(player);
         srv.tick = saved_tick;
+    }
+
+    printf("Run and Debug from the editor: who to run on\n");
+    {
+        struct ToriRSServerPlayer* runner = &srv.players[2];
+        struct ToriRSServerNpc* target = &srv.npcs[9];
+        char text[256];
+        int items;
+
+        memset(runner, 0, sizeof(*runner));
+        runner->active = 1;
+        runner->pid = 2;
+        runner->x = 3100;
+        runner->z = 3100;
+        snprintf(runner->display_name, sizeof(runner->display_name), "admin");
+        for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
+            runner->inv[i].obj_id = -1;
+        memset(target, 0, sizeof(*target));
+        target->active = 1;
+        target->x = 3170;
+        target->z = 3120;
+        target->death_tick = -1;
+        target->type = 42;
+
+        CHECK(call("torirs/candidates", "{\"kind\":\"player\"}"), "players are listed");
+        items = ToriRSServer_DJsonPath(&g_doc, 0, "body.items");
+        {
+            int admin_listed = 0;
+
+            for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, items); i++ )
+            {
+                int item = ToriRSServer_DJsonAt(&g_doc, items, i);
+
+                if( ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, item, "player"), text,
+                                             sizeof(text)) &&
+                    strcmp(text, "admin") == 0 )
+                    admin_listed = 1;
+            }
+            CHECK(admin_listed, "the logged-in admin is one of them");
+        }
+        CHECK(call("torirs/candidates", "{\"kind\":\"npc\",\"subject\":\"_\",\"near\":\"admin\"}"),
+              "any npc, nearest the admin first");
+        CHECK(body_int("items.0.npc") == 9, "npc 9 is the nearest");
+        body_str("items.0.detail", text, sizeof(text));
+        CHECK(strstr(text, "70 tiles away") != NULL, "and the row says how far, 70 tiles");
+        CHECK(body_int("items.0.at.x") == 3170, "and where it stands, for a loc search around it");
+        CHECK(body_int("items.0.at.z") == 3120, "z too");
+        CHECK(!call("torirs/candidates", "{\"kind\":\"loc\",\"subject\":\"_\"}"),
+              "locs with nowhere to look from are refused");
+        CHECK(call("torirs/candidates", "{\"kind\":\"loc\",\"subject\":\"_\",\"near\":\"admin\"}"),
+              "locs near the admin answer (none are loaded here)");
+        CHECK(ToriRSServer_DJsonLength(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.items")) == 0,
+              "an empty list, not an error");
+        CHECK(!call("torirs/candidates", "{\"kind\":\"spaceship\"}"), "an unknown kind is refused");
+
+        printf("Run and Debug from the editor: a script's own arguments\n");
+        backlog_clear();
+        CHECK(call("torirs/runTrigger",
+                   "{\"script\":\"proc,dbg_args\",\"args\":["
+                   "{\"type\":\"int\",\"value\":\"41\"},"
+                   "{\"type\":\"string\",\"value\":\"hello\"},"
+                   "{\"type\":\"coord\",\"value\":\"3200 3201 1\"},"
+                   "{\"type\":\"boolean\",\"value\":\"true\"}]}"),
+              "Debug with typed arguments");
+        {
+            int t9 = await_stopped("entry");
+            char nm[128];
+            int ln = 0;
+            int fid = 0;
+            int r;
+
+            CHECK(t9 > 1, "stops on entry");
+            top_frame(t9, nm, sizeof(nm), &ln, &fid);
+            r = locals_ref(fid);
+            CHECK(variable(r, "$n") == 41, "the int argument is bound");
+            CHECK(variable(r, "$flag") == 1, "the boolean is bound from `true`");
+            snprintf(text, sizeof(text), "{\"threadId\":%d}", t9);
+            CHECK(call("continue", text), "and runs on");
+        }
+        CHECK(!call("torirs/runTrigger",
+                    "{\"script\":\"proc,dbg_args\",\"args\":[{\"type\":\"int\",\"value\":\"1\"}]}"),
+              "too few arguments are refused");
+        ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "message"), text, sizeof(text));
+        CHECK(strstr(text, "takes 3 int-stack and 1 string") != NULL, "naming what it takes");
+        CHECK(!call("torirs/runTrigger",
+                    "{\"script\":\"proc,dbg_args\",\"args\":["
+                    "{\"type\":\"int\",\"value\":\"x\"},{\"type\":\"string\",\"value\":\"\"},"
+                    "{\"type\":\"coord\",\"value\":\"0 0\"},{\"type\":\"boolean\",\"value\":\"no\"}]}"),
+              "an int that is not a number is refused");
+
+        printf("Run and Debug from the editor: Run does not stop\n");
+        /* A breakpoint on line 3, which dbg_outer calls through. */
+        snprintf(text, sizeof(text), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3}]}",
+                 g_src_path);
+        CHECK(call("setBreakpoints", text), "a breakpoint in the callee");
+        backlog_clear();
+        {
+            int held_before = held_count();
+
+            CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"noStop\":true}"), "Run");
+            body_str("outcome", text, sizeof(text));
+            CHECK(strcmp(text, "finished") == 0, "runs to its end past the breakpoint");
+            CHECK(held_count() == held_before, "and nothing is held");
+            CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"),
+                  "the same script under Debug");
+            body_str("outcome", text, sizeof(text));
+            CHECK(strcmp(text, "held") == 0, "is held at the breakpoint");
+            {
+                int t10 = await_stopped("breakpoint");
+
+                snprintf(text, sizeof(text), "{\"threadId\":%d}", t10);
+                CHECK(call("continue", text), "and goes on when continued");
+            }
+            CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_fails\",\"noStop\":true}"),
+                  "Run a script that errors");
+            body_str("outcome", text, sizeof(text));
+            CHECK(strcmp(text, "aborted") == 0, "it aborts rather than being held on its error");
+            CHECK(held_count() == held_before, "nothing is held");
+        }
+        CHECK(!call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"held\":0}"),
+              "a backpack slot with no player is refused");
+        CHECK(!call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"obj\":7}"),
+              "a ground slot with nothing in it is refused");
+        CHECK(!call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"player\":\"admin\",\"held\":0}"),
+              "an empty backpack slot is refused");
+
+        printf("Run and Debug from the editor: the item used on the target\n");
+        runner->inv[3].obj_id = 1925;
+        runner->inv[3].count = 1;
+        runner->last_useitem = -1;
+        runner->last_useslot = -1;
+        CHECK(call("torirs/runTrigger",
+                   "{\"script\":\"proc,dbg_outer\",\"player\":\"admin\",\"useHeld\":3,\"noStop\":true}"),
+              "a use-on run names the backpack slot used");
+        CHECK(runner->last_useitem == 1925, "it becomes last_useitem, what a ...u trigger reads");
+        CHECK(runner->last_useslot == 3, "and last_useslot");
+        CHECK(!call("torirs/runTrigger",
+                    "{\"script\":\"proc,dbg_outer\",\"player\":\"admin\",\"useHeld\":4}"),
+              "an empty slot to use is refused");
+
+        snprintf(text, sizeof(text), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[]}", g_src_path);
+        CHECK(call("setBreakpoints", text), "clear it");
+        memset(target, 0, sizeof(*target));
+        memset(runner, 0, sizeof(*runner));
     }
 
     printf("disconnect releases everything\n");

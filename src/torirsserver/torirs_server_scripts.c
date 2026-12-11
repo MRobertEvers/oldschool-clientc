@@ -2305,28 +2305,120 @@ ToriRSServer_ScriptsDebugRun(
     ToriRSServer_WorldSetActive(srv, saved);
 }
 
-int
+/* Is `state` one the debugger holds as a thread right now? */
+static int
+debug_holds(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state)
+{
+    int held = ToriRSServer_DebugHeldCount(srv);
+
+    for( int i = 0; i < held; i++ )
+        if( ToriRSServer_DebugHeldState(srv, i) == state )
+            return 1;
+    return 0;
+}
+
+/*
+ * Before the debugger starts a script as a player, do what that player's
+ * click would: a click closes the open modal, and with it a dialogue parked
+ * on its continue (`interaction_close_chat_behind`). Otherwise a Run right
+ * after a conversation suspends on its first ~chatnpc behind the old one and
+ * is dropped. What a click could not get past is refused, with the reason:
+ * a script the debugger holds, and a p_delay (the reference refuses clicks
+ * while delayed). The same for an npc whose waiting script is held.
+ */
+static int
+debug_start_make_room(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerDebugStart* start,
+    char* why,
+    size_t why_size)
+{
+    struct ToriRSServerPlayer* player = start->player;
+
+    if( player && player->active_script )
+    {
+        struct SSVM_State const* busy = player->active_script;
+        const char* name = busy->script ? busy->script->name : "a script";
+        struct ToriRSServerPlayer* saved = srv->active_player;
+
+        if( debug_holds(srv, busy) )
+        {
+            snprintf(why, why_size, "%s is stopped in the debugger in %s: continue or stop that first",
+                     player->display_name, name);
+            return 0;
+        }
+        if( srv->tick < player->delayed_until )
+        {
+            snprintf(why, why_size, "%s is busy: %s is in a p_delay for %d more tick(s)",
+                     player->display_name, name, player->delayed_until - srv->tick);
+            return 0;
+        }
+        ToriRSServer_WorldSetActive(srv, player);
+        ToriRSServer_WorldCloseModal(srv);
+        ToriRSServer_WorldSetActive(srv, saved);
+    }
+    if( start->npc_slot >= 0 )
+    {
+        struct SSVM_State const* busy = srv->npcs[start->npc_slot].active_script;
+
+        if( busy && debug_holds(srv, busy) )
+        {
+            snprintf(why, why_size, "that npc is stopped in the debugger in %s: continue or stop that first",
+                     busy->script ? busy->script->name : "a script");
+            return 0;
+        }
+    }
+    return 1;
+}
+
+enum ToriRSServerDebugRunOutcome
 ToriRSServer_ScriptsDebugStart(
     struct ToriRSServer* srv,
-    const char* name,
-    struct ToriRSServerPlayer* player,
-    int npc_slot,
-    int stop_on_entry)
+    const struct ToriRSServerDebugStart* start,
+    char* why,
+    size_t why_size)
 {
     const struct SSVM_Script* script;
     struct SSVM_State* state;
     struct ToriRSServerPlayer* saved = srv->active_player;
+    struct ToriRSServerPlayer* player = start->player;
+    int ran;
 
-    assert(name);
+    assert(start);
+    assert(start->name);
+    assert(why);
+    assert(why_size > 0);
     assert(srv->script_env->debug);
+    why[0] = '\0';
     if( !srv->scripts_ok )
-        return 0;
-    script = SSVM_ProviderGetByName(srv->scripts, name);
+    {
+        snprintf(why, why_size, "the server has no script pack loaded");
+        return TORIRSSERVER_DEBUG_RUN_REFUSED;
+    }
+    script = SSVM_ProviderGetByName(srv->scripts, start->name);
     if( !script )
-        return 0;
-    state = SSVM_StateAlloc(srv->script_env, script, NULL, 0, NULL, 0);
-    if( !state )
-        return 0;
+    {
+        snprintf(why, why_size, "no script %s in the loaded pack (is the pack older than the file?)",
+                 start->name);
+        return TORIRSSERVER_DEBUG_RUN_REFUSED;
+    }
+    /* The VM binds arguments by count per kind and refuses a mismatch, so say
+     * which count is wrong rather than "no such script". */
+    if( start->intc != script->int_arg_count || start->strc != script->string_arg_count )
+    {
+        snprintf(why, why_size,
+                 "%s takes %d int-stack and %d string argument(s); %d and %d were given",
+                 start->name, (int)script->int_arg_count, (int)script->string_arg_count,
+                 start->intc, start->strc);
+        return TORIRSSERVER_DEBUG_RUN_REFUSED;
+    }
+    if( !debug_start_make_room(srv, start, why, why_size) )
+        return TORIRSSERVER_DEBUG_RUN_REFUSED;
+    state = SSVM_StateAlloc(srv->script_env, script, start->intc > 0 ? start->ints : NULL,
+                            start->intc, start->strc > 0 ? start->strs : NULL, start->strc);
+    assert(state);
     ToriRSServer_WorldSetActive(srv, player);
     if( player )
     {
@@ -2334,18 +2426,52 @@ ToriRSServer_ScriptsDebugStart(
         SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_PRIMARY, player);
         SSVM_PointerAdd(state, SSVM_PTR_PROTECTED_PLAYER);
     }
-    if( npc_slot >= 0 )
+    if( start->player2 && start->player2 != player )
+        SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_SECONDARY, start->player2);
+    if( start->npc_slot >= 0 )
     {
-        assert(npc_slot < TORIRSSERVER_NPC_MAX);
-        assert(srv->npcs[npc_slot].active);
-        SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[npc_slot]);
-        state->host_tag = npc_slot + 1;
+        assert(start->npc_slot < TORIRSSERVER_NPC_MAX);
+        assert(srv->npcs[start->npc_slot].active);
+        SSVM_SetActive(state, SSVM_ENT_NPC, SSVM_PRIMARY, &srv->npcs[start->npc_slot]);
+        state->host_tag = start->npc_slot + 1;
     }
-    if( stop_on_entry )
+    if( start->loc_handle )
+        SSVM_SetActive(state, SSVM_ENT_LOC, SSVM_PRIMARY, start->loc_handle);
+    if( start->obj_handle )
+        SSVM_SetActive(state, SSVM_ENT_OBJ, SSVM_PRIMARY, (void*)start->obj_handle);
+    state->dbg.run_only = start->run_only ? 1 : 0;
+    if( start->stop_on_entry && !start->run_only )
         SSVM_DebugStep(srv->script_env->debug, state, SSVM_STEP_ENTRY);
-    run_or_park(srv, state);
+    ran = run_or_park(srv, state);
     ToriRSServer_WorldSetActive(srv, saved);
-    return 1;
+
+    /* `state` may be back in the pool by now; it is only compared, never read. */
+    if( !ran )
+    {
+        /* Not an error: it suspended while another script already waits on
+         * the same player or npc, and run_or_park keeps the one slot. */
+        const struct SSVM_State* other =
+            player && player->active_script ? player->active_script
+            : start->npc_slot >= 0 && srv->npcs[start->npc_slot].active_script
+                ? srv->npcs[start->npc_slot].active_script
+                : NULL;
+
+        if( other )
+        {
+            snprintf(why, why_size,
+                     "%s suspended while %s waits, and one waiting script is all a player or npc "
+                     "holds, so it was dropped",
+                     start->name, other->script ? other->script->name : "another script");
+            return TORIRSSERVER_DEBUG_RUN_DROPPED;
+        }
+        return TORIRSSERVER_DEBUG_RUN_ABORTED;
+    }
+    if( debug_holds(srv, state) )
+        return TORIRSSERVER_DEBUG_RUN_HELD;
+    if( (player && player->active_script == state) ||
+        (start->npc_slot >= 0 && srv->npcs[start->npc_slot].active_script == state) )
+        return TORIRSSERVER_DEBUG_RUN_WAITING;
+    return TORIRSSERVER_DEBUG_RUN_FINISHED;
 }
 
 /**

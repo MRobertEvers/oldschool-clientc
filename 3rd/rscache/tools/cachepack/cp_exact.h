@@ -31,6 +31,10 @@
 
 #include "cachepack.h"
 
+/** mkdir -p of the revision's statement folder (cp_state_path). 1 on success. */
+int
+cp_state_dir_make(const struct CP_Ctx* ctx);
+
 /** unpack: write <statedir>/<stem>.groups for every table of the source cache. */
 int
 cp_exact_export(struct CP_Ctx* ctx);

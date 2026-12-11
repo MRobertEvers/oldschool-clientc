@@ -508,7 +508,71 @@ tree, against `cache.osrs243` (master CRC `a71e7de5` against `3a72b58a`):
 | The tree's edits to Jagex records (loc categories, `desc`, names, ops) | about 7,000 locs, 3,800 npcs, 109 objs | Server section, or a lane |
 | Records and assets only the tree has | 3 objs, 41 npcs, 3 locs, 3 varbits, 99 sprite groups, 10 interfaces, 7 gameval groups | Server tables, or a lane |
 
-### The pure client: how the tree says it
+### The live world is its own pack revconfig: `torirs`
+
+A labelled revision's pack revconfig names Jagex's files and nothing of
+ours. Everything ToriRS adds or changes is packed by a world with its own
+name, `pack/torirs/pack_revconfig_torirs.ini`, which lists every file it
+packs: Jagex's, by the same names `pack/osrs243` uses, and its own.
+There is no file that is merged over another revision's records, and no
+switch that makes one layout pack "the tree's" client: what a client
+holds is what its pack files name.
+
+- **A full trio.** `pack_revconfig_torirs.ini`, `server_revconfig_torirs.ini`
+  and `client_revconfig_torirs.ini` (in `revconfig/torirs/`, a file of its
+  own that the live manifest names). The wire and the cache profile stay
+  osrs243's; nothing chains to the osrs243 files.
+- **Custom is a place.** Everything of ours a client sees is under a
+  `torirs/` folder of its kind: `<kind>/torirs/<name>` for an asset,
+  `configs/torirs/*.<type>` for a record only we have or one we replace.
+  Nothing unpacked from a cache is ever under a `torirs/` folder, and
+  nothing of ours on the client side is outside one. A check proves the
+  other half when the cache is present: every cache-made file a pack
+  names equals what `cachepack unpack` of the revision that introduced it
+  writes.
+- **Assets.** The pool's plain file (`interfaces/gauntlet_recipes.if`) is
+  what the revision that introduced it shipped. A world's changed version
+  sits in that world's subfolder (`interfaces/torirs/gauntlet_recipes.if`)
+  and that world's pack line says `file("torirs/gauntlet_recipes")`.
+- **Records only we have** (the thistle quest's locs, npcs and objs, our
+  varbits, ported npcs, 99 sprite groups) are authored files that only
+  `pack/torirs` names.
+- **A Jagex record a world replaces** is left out of the Jagex file's
+  line in that world's pack file and stated whole in the world's own
+  file. Every record a pack packs comes from exactly one named file; the
+  same record in two named files is a build error naming both.
+- **What the compiler needs and no client reads** (a varc's `type`) is
+  the record's server section, stated once for every world.
+- **The cache lane** `torirslive`, which today is baked over the cache by
+  three cachepack passes, becomes lines in `pack/torirs`'s pack files.
+  The live package builds `pack/torirs`.
+
+What goes away when this lands: `configs/treeedits.<type>` and
+`[sources] edits`, their merge rank, `pack/osrs243_tree`,
+`[sources] client = pure|tree`, the `<kind>/osrs243/` copies of assets
+the tree had edited, `pure_assets.txt` and `lane_candidates.txt`.
+
+What the 209 "tree edit" records and 17 "edited" asset groups turned out
+to be (2026-12-11):
+
+| What | Count | Where it goes |
+| --- | --- | --- |
+| Records only we have: `thistle_*` (3 loc, 3 npc, 2 obj), `varbit_torirs_poh_menagerie_*` (3) | 11 | Authored files named by `pack/torirs` |
+| Varcs given `type=string` for the compiler | 197 | Server section; not a client value |
+| `enum_5605`: values 0 to 3 point at other components than the cache's | 1 | `pack/torirs`'s own record if deliberate, deleted if drift |
+| Interfaces whose `name=` lost trailing spaces in the tree's text | 7 or 8 | Not an edit: the pool file becomes the cache's unpack |
+| `gauntlet_recipes`, `gauntlet_overlay` (ops, click masks, names), clientscript 6716 `torirs_settings_get` | 3 | `<kind>/torirs/`, named by `pack/torirs` |
+| Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the pool file packs as the cache |
+
+Still to measure: how many authored blocks change a value the client
+reads on a Jagex record (a name, an op, a model). Those are the torirs
+world's changes too, and are counted by field before they are moved.
+
+### The pure client: how the tree says it (interim)
+
+*This is the first form of the split and it is an overlay: it is being
+replaced by the `torirs` world above. It is described here because it is
+what the branch builds today.*
 
 Three pieces, each checkable on its own (2026-12-11):
 
@@ -516,8 +580,19 @@ Three pieces, each checkable on its own (2026-12-11):
   for a name like `osrs243`; `--tree-client` turns it off, `--pure` turns it
   on for any name). cachepack then encodes a client record from
   `configs/all.<type>` alone (rank 0, merged on its own), only for an id the
-  base cache holds, with no field-register projection, and carries every
-  gameval group from the base. The server half is built from the full merge
+  base cache holds, with no field-register projection, and packs index 24
+  from the cache's own gameval groups the tree states:
+  `pack_pure_split.py` writes each as the unpack writes a raw one
+  (`gamevals/<rev>/<name>.bin`, the stored group, and `<name>.memberpack`),
+  the pure layout's `24_gamevals.pack` names them, and no base is read for
+  them. Which ids Jagex names, and how (`icon_sailing_docks_18x18,60`), is
+  the cache's statement, which the tree's names cannot derive. The generator
+  refuses a pure layout, and `check-pack-revconfigs` fails, when a stated
+  varp, varbit, varc, seq, spotanim or dbrow name is not the tree's name for
+  that id with its kind stripped, naming both spellings (sprites and the
+  nested dbtable and interface groups are a spelling or a structure the tree
+  does not keep, so they are not compared). A tree-client layout still
+  writes its gamevals from the tree's names. The server half is built from the full merge
   exactly as before: its record's client section still carries the tree's
   values (a loc's category, an npc's desc), which is how the server keeps
   seeing them. The generator holds every client table and pack file to the
@@ -1244,10 +1319,27 @@ gets it beside its files (`pack.stamp`).
    the server revconfig's `[login] check_crcs = 1`.* The native client reads
    the CRCs at every login from the master index rscache builds over its
    dat2 cache's reference tables (`PlatformX_IO_ArchiveCrcs`), so a JS5
-   client states what it has synced by then. The block keeps 239's slot
+   client states what it has synced by then. The browser's IO executor
+   gathers them when the cache is named (`PlatformWeb_IO_ArchiveCrcs`): the
+   served 255/255 lists the tables, and each states the CRC of the
+   reference-table container the executor reads for it, from IndexedDB or
+   the wire; a live reload re-reads its table. The block keeps 239's slot
    order at every revision (`login_osrs_block.h`): a client that states no
-   CRCs (a dat1 cache, the browser build, the tests) writes exactly the
-   bytes it wrote before, and a check-on server answers it "game updated".
+   CRCs (a dat1 cache, a browser whose gather has not finished, the tests)
+   writes exactly the bytes it wrote before, and a check-on server answers
+   it "game updated".
+   The browser keeps the reference tables it stored under the manifest's
+   cache `dir`, which a deploy does not change, and nothing compares a
+   stored table with the served master outside a live reload. So after a
+   deploy that changes the client cache, a browser that played before
+   holds old tables: with the check on it is told "game updated", and a
+   reload does not cure it (`?cache_reset=1` does). Without the check it
+   runs on the old tables, as it did before the check existed.
+   The server revconfig sits in `pack/<rev>/` but is no input of any
+   cache: torirspack's input manifest and the server's freshness check
+   leave `server_revconfig_*.ini` out (`TorirsPackInputs_IsCacheInput`,
+   `src/torirsserver/torirs_pack_inputs.c`; rscache's walk knows no server
+   file), so editing its rules does not make the server cache stale.
    The server holds the block to the master index its JS5 store serves,
    which the boot has already held to the server cache's stamp (point 1).
    The check needs a wire whose block carries the CRCs in the decrypted
@@ -1550,7 +1642,8 @@ re-reads the new directory.
      source caches agrees. What the unpack states beside a revision's
      pack files: `<stem>.groups` (the reference table and each group's
      container), `8_sprites.encoding`, `12_clientscripts.long.vars`,
-     `5_maps.xteas.json`, and `configs/all.<type>.order` for opcode order.
+     `5_maps.xteas.json`, and `configs/<rev>/all.<type>.order` for opcode
+     order.
      The container writer is `3rd/rscache/src/container_exact.c` on the
      vendored zlib 1.3.1 and bzip2 1.0.8; it is tool code and is not in
      the library's unity build.
@@ -1558,19 +1651,45 @@ re-reads the new directory.
      groups 3, 4, 9 and 12) no longer carry a placeholder name for an
      entry the tree does not name, and group 12 keeps the separator in
      its names. Every other group of the 243 pair is unchanged.
-     *Still open:* the revconfig path of `cachepack exact` opens
-     `[sources] base`; `torirspack build` does not run the exact finish
-     on a labelled client output; the sprite palette is read from
-     `pack.meta` (sprite 871 differs between revisions); a pack line
-     names a shared file as `/name` here and as `file("...")` in the OS1
-     layout, and one of the two has to go; the statement files are not
-     yet committed under `pack/<rev>/`.
+     *The statements live with the revision.* One place: `pack/<rev>/`,
+     beside `pack_revconfig_<rev>.ini`, the revision's `.pack` files and
+     its `.hashes`; an unpacked tree writes them there too (`<rev>` is
+     meta.ini's `rev_name`), and the config record orders go to
+     `configs/<rev>/all.<type>.order`. The sprite palette is one of those
+     statements: `8_sprites.encoding` states it per revision (sprite 871
+     is stored with another palette in osrs1 than in osrs243), `pack.meta`
+     no longer carries one, and it is not read for one while the revision
+     states any sprite.
+     *Exact needs no base.* `pack --revconfig --exact` and `cachepack
+     exact --revconfig` read neither `[sources] base` nor `--base`: the
+     build starts from an empty cache and every group and table is stated
+     from `pack/<rev>/`. Both caches pass with the base path pointing at a
+     directory that does not exist.
+     *One spelling for a shared file.* A pack line names the group, and
+     `file("<path>")` at its end says where its files are under the kind's
+     folder (`232=npc_232_head file("osrs1/npc/npc_232_head")`); a line
+     without it keeps the name as the place. cachepack and the revconfig
+     loader both read it, and unpack keeps it; the `/name` form is gone.
+     *Still open:* `torirspack build` does not run the exact finish on a
+     labelled client output.
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`
    becomes the pure unpack again and the differences are stated in a
    server-side file the split tool writes. Gate: the pair's client cache
    against `cache.osrs243`, group by group and record by record.
+   *Done at the record and asset level* (0 of 206,278 records and 0
+   asset groups differ from `cache.osrs243`), but in an interim form:
+   the tree's differences sit in `configs/treeedits.<type>` merged over
+   the cache's records, and the live client is a second layout,
+   `pack/osrs243_tree`. Both are replaced by the `torirs` world ("The
+   live world is its own pack revconfig").
+   **5b-2. The `torirs` world.** `pack/torirs` lists Jagex's files and
+   ours explicitly, takes over the `torirslive` cache lane, and is what
+   the package builds. `treeedits`, `[sources] edits`, `client =
+   pure|tree` and `pack/osrs243_tree` are deleted. Gates: `pack/osrs243`'s
+   client is `cache.osrs243`; `pack/torirs`'s client equals today's live
+   package group for group; server records, scripts and spawns 0 differ.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the

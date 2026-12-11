@@ -11,7 +11,10 @@ character starts in Lumbridge (TORIRSSERVER_TUTORIAL_HOME, unless set).
 OS1_TORIRSSERVER_LOG=<file> keeps the server's whole log;
 OS1_E2E_LOGOUT_COM=<iface>:<com> names the logout button to press. Content
 comes from the same variables the server reads (TORIRSSERVER_CONTENT,
-TORIRSSERVER_SCRIPTS, TORIRSSERVER_PACK_DIR); unset, the server's defaults.
+TORIRSSERVER_SCRIPTS, TORIRSSERVER_PACK_DIR); TORIRSSERVER_CONTENT defaults to
+<repo>/OSRS-Content/osrs-content, the others to the server's defaults under it.
+The cache is <repo>/cache.osrs1 (tools/fetch_cache_osrs1.sh) unless
+TORIRSSERVER_CACHE names another.
 
 Passes when the harness passes (login reply 2, REBUILD_NORMAL first and at the
 spawn, PLAYER_INFO/NPC_INFO read exactly, a walk arrives, the logout button
@@ -75,9 +78,17 @@ def main():
     with tempfile.TemporaryDirectory(prefix="os1-torirsserver-") as tmp:
         log_path = os.path.join(tmp, "server.log")
         env = dict(os.environ)
+        cache = env.get("TORIRSSERVER_CACHE", os.path.join(ROOT, "cache.osrs1"))
+        if not os.path.isfile(os.path.join(cache, "main_file_cache.dat2")):
+            sys.exit("os1-torirsserver: no OS1 cache at %s -- run tools/fetch_cache_osrs1.sh "
+                     "(OpenRS2 #241), or set TORIRSSERVER_CACHE" % cache)
+        # The server runs in a scratch directory, where its relative default
+        # content path names nothing: the tree beside this checkout, as `make`
+        # uses, unless the caller names another.
+        env.setdefault("TORIRSSERVER_CONTENT", os.path.join(ROOT, "OSRS-Content", "osrs-content"))
         env.update({
             "TORIRSSERVER_REV": "osrs1",
-            "TORIRSSERVER_CACHE": env.get("TORIRSSERVER_CACHE", os.path.join(ROOT, "cache.osrs1")),
+            "TORIRSSERVER_CACHE": cache,
             "TORIRSSERVER_CACHE_REVISION": "1",
             "TORIRSSERVER_SAVES": os.path.join(tmp, "saves"),
             "TORIRSSERVER_DEV": "1",

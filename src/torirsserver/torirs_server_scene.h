@@ -153,6 +153,22 @@ struct ToriRSServerSceneLoc*
 ToriRSServer_SceneLoc(int slot);
 
 /**
+ * The active locs on `level` whose south-west tile lies in the rectangle
+ * [x0..x1] x [z0..z1] (inclusive), as slots for ToriRSServer_SceneLoc, from
+ * squares already loaded (nothing is loaded for the asking). At most `max`;
+ * returns how many. The script debugger's "which loc?" list.
+ */
+int
+ToriRSServer_SceneLocsInRect(
+    int x0,
+    int z0,
+    int x1,
+    int z1,
+    int level,
+    int* out_slots,
+    int max);
+
+/**
  * The loc's `op_num`-th menu action ("Open", "Climb-up"), or NULL. This is where
  * a stair's direction comes from: the cache already says it, so content does not
  * have to.

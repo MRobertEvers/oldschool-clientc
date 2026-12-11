@@ -53,6 +53,8 @@ CMake.
 | `runescript.diagnostics.unknownLocals` | `true` | Report a `$local` the script never declares. |
 | `runescript.diagnostics.unknownNames` | `false` | Report a bare name that resolves to nothing. Off by default — a tree indexed without its cache packs would light up end to end. |
 | `runescript.trace.server` | `"off"` | Log LSP traffic to the RuneScript output channel. |
+| `runescript.codeLens.runDebug` | `true` | Show **Run** and **Debug** above each server script's header. |
+| `runescript.debug.stopOnEntry` | `true` | **Debug** stops on the script's first line. Off, it runs to the first breakpoint. |
 
 Commands: **RuneScript: Restart Language Server**, **RuneScript: Show Language
 Server Output**.
@@ -107,6 +109,14 @@ npcs, loc and obj stop; the rest of the world runs on and cannot reach in.
   `{player}`, `{npc}`) work as in any debugger.
 - The **Script errors** exception filter stops an aborting script so its
   locals can be read.
+
+**Run** and **Debug** sit above every script's header, like a test runner's.
+Clicking one attaches if needed, then asks for exactly what the trigger
+runs on: the player who clicks, the npc, loc, ground item or backpack item
+(only ones matching the header's subject, nearest first), the item used on
+it for a `...u` trigger, and the script's own arguments. Run lets nothing
+stop it; Debug stops on its first line. A picker with one choice is
+skipped, and each script remembers what it was last run on.
 
 The **ToriRS Debug** commands in the palette pause a zone, an instance or
 the world, and run a trigger, stopped on its first line or not. An admin in
