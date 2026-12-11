@@ -1069,7 +1069,17 @@ SSC_SymbolsLoadPackDir(
              * from it changes its mtime, which is what makes the next
              * incremental build read it again.
              */
-            if( entry->d_name[0] != '.' && SSC_IsPackRevConfigDir(path) )
+            /*
+             * Nor a revision's own folder (`configs/osrs1/`, `pack/osrs1/`: it
+             * holds `.revision`). Its names are that revision's, and they
+             * collide with this tree's: `configs/osrs1/groups.pack` says
+             * `5=inv`, the config *group*, under no kind, so every untyped
+             * `inv` in a 243 compile resolved to 5 instead of the inv 93
+             * (inv_setvar wrote a container nothing reads; selftest charge
+             * vars and ::hunterrun). A revision compiles its own scripts with
+             * its own names (`--sources`); nothing here inherits them.
+             */
+            if( entry->d_name[0] != '.' && (SSC_IsPackRevConfigDir(path) || ssc_revision_dir(path)) )
             {
                 if( symbols->observe_input )
                     symbols->observe_input(symbols->observe_context, path, 1);
@@ -1461,7 +1471,7 @@ SSC_SymbolsLoadDbTableDir(
 
         if( is_dir )
         {
-            int count = SSC_SymbolsLoadDbTableDir(symbols, path);
+            int count = ssc_revision_dir(path) ? 0 : SSC_SymbolsLoadDbTableDir(symbols, path);
 
             if( count > 0 )
                 loaded += count;
@@ -1865,7 +1875,10 @@ SSC_SymbolsLoadVarpDecls(
         if( is_dir < 0 )
             continue;
         if( is_dir )
-            loaded += SSC_SymbolsLoadVarpDecls(symbols, path);
+        {
+            if( !ssc_revision_dir(path) )
+                loaded += SSC_SymbolsLoadVarpDecls(symbols, path);
+        }
         else if( has_suffix(entry->d_name, ".varp") )
             loaded += load_varp_decl_file(symbols, path);
     }

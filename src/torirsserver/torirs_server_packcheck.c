@@ -336,7 +336,18 @@ walk_new_sources(
             is_dir = (info.st_mode & S_IFDIR) != 0;
         }
         if( is_dir )
-            walk_new_sources(check, rel, excludes, exclude_count);
+        {
+            /* A revision's own folder (`server/scripts/osrs1/`: it holds
+             * `.revision`) is that revision's sources, compiled by its pack's
+             * `--sources` list, never a source of this pack: counting it
+             * printed thirteen "new" files on every boot of a 243 world. */
+            char marker[2600];
+            struct stat info;
+
+            snprintf(marker, sizeof(marker), "%s/%s/.revision", check->content_dir, rel);
+            if( stat(marker, &info) != 0 )
+                walk_new_sources(check, rel, excludes, exclude_count);
+        }
         else if( is_script_source(entry->d_name) && !known(check, rel) )
             report(check, "new", rel);
     }
