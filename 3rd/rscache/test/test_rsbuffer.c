@@ -574,6 +574,52 @@ test_params(void)
     free(got.kinds);
     RSCache_BufferRelease(&buf);
 
+    /* A key past 24 bits (a server-only param in the band) is written wide:
+     * the kind byte carries RSCACHE_PARAM_WIDE_KEY and the key is 4 bytes;
+     * a 24-bit key beside it keeps Jagex's 3 bytes, and the bound agrees. */
+    {
+        int wide_values[] = { 5, 6 };
+        int wide_keys[] = { 0x01000003, 0x00FFFFFF };
+        void* wide_vals[] = { &wide_values[0], &wide_values[1] };
+        uint8_t wide_kinds[] = { RSCACHE_PARAM_INT, RSCACHE_PARAM_INT };
+        struct RSCache_Params wide = { 0 };
+        struct RSCache_Params back = { 0 };
+        struct RSCache_Buffer wbuf;
+        static const unsigned char expect[] = {
+            2,
+            RSCACHE_PARAM_INT | RSCACHE_PARAM_WIDE_KEY, 0x01, 0x00, 0x00, 0x03, 0, 0, 0, 5,
+            RSCACHE_PARAM_INT, 0xFF, 0xFF, 0xFF, 0, 0, 0, 6,
+        };
+
+        wide.keys = wide_keys;
+        wide.values = wide_vals;
+        wide.kinds = wide_kinds;
+        wide.count = 2;
+        wide.capacity = 2;
+        RSCache_BufferInitAlloc(&wbuf, 0);
+        pparams(&wbuf, &wide);
+        RSCACHE_CHECK_EQ(RSCache_BufferLength(&wbuf), (int)sizeof(expect));
+        RSCACHE_CHECK_EQ((int)RSCache_BufferParamsBound(&wide), (int)sizeof(expect));
+        RSCACHE_CHECK_BYTES_EQ(wbuf.data, expect, sizeof(expect));
+        rewind_for_read(&wbuf);
+        gparams(&wbuf, &back);
+        RSCACHE_CHECK_EQ(back.count, 2);
+        if( back.count == 2 )
+        {
+            RSCACHE_CHECK_EQ(back.keys[0], 0x01000003);
+            RSCACHE_CHECK_EQ(back.kinds[0], RSCACHE_PARAM_INT);
+            RSCACHE_CHECK_EQ(*(int*)back.values[0], 5);
+            RSCACHE_CHECK_EQ(back.keys[1], 0x00FFFFFF);
+            RSCACHE_CHECK_EQ(*(int*)back.values[1], 6);
+        }
+        for( int i = 0; i < back.count; i++ )
+            free(back.values[i]);
+        free(back.keys);
+        free(back.values);
+        free(back.kinds);
+        RSCache_BufferRelease(&wbuf);
+    }
+
     /* Empty param set is a single zero byte. */
     {
         struct RSCache_Buffer empty;

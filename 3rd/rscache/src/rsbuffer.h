@@ -13,6 +13,16 @@ enum RSCache_ParamKind
     RSCACHE_PARAM_LONG = 2,
 };
 
+/**
+ * Set in a param entry's kind byte: the key that follows is 4 bytes, not 3.
+ * Only a server body writes it (a server-only param past the 24-bit range;
+ * docs/PACK_REVCONFIG.md, "32-bit ids on the server"): cachepack never puts a
+ * server-only param into a client body, and no Jagex record sets the bit.
+ * RSCache_BufferPparams chooses it per key; RSCache_BufferGparams reads both.
+ */
+#define RSCACHE_PARAM_WIDE_KEY 0x80
+
+
 struct RSCache_Params
 {
     int* keys;

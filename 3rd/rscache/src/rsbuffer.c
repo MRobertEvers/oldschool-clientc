@@ -959,9 +959,28 @@ RSCache_BufferGparams(
         }
 
         int type_byte = RSCache_BufferG1(buffer) & 0xFF;
-        int key = RSCache_BufferG3_123(buffer);
+        int key;
         void* value;
         uint8_t kind;
+
+        /* RSCACHE_PARAM_WIDE_KEY: a server body's 32-bit key (a param past
+         * the 24-bit range). No Jagex record sets the bit. */
+        if( type_byte & RSCACHE_PARAM_WIDE_KEY )
+        {
+            type_byte &= ~RSCACHE_PARAM_WIDE_KEY;
+            if( !buffer_has(buffer, 4) )
+            {
+                RSCACHE_LOG("RSCache_BufferGparams: Buffer overflow while reading a wide key at "
+                            "index %d\n",
+                            i);
+                params_cleanup_partial(params);
+                buffer_short(buffer);
+                return;
+            }
+            key = RSCache_BufferG4_1234(buffer);
+        }
+        else
+            key = RSCache_BufferG3_123(buffer);
 
         if( type_byte == RSCACHE_PARAM_STRING )
         {
@@ -1026,6 +1045,13 @@ RSCache_BufferGparams(
     }
 }
 
+/* A key the 3-byte field cannot hold (a server-only param in the band). */
+static int
+param_key_wide(int key)
+{
+    return key < 0 || key > 0xFFFFFF;
+}
+
 uint32_t
 RSCache_BufferParamsBound(const struct RSCache_Params* params)
 {
@@ -1037,8 +1063,8 @@ RSCache_BufferParamsBound(const struct RSCache_Params* params)
     {
         uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
 
-        /* kind + 3-byte key, then the payload. */
-        need += 1u + 3u;
+        /* kind + 3-byte key (4 when wide), then the payload. */
+        need += 1u + (param_key_wide(params->keys[i]) ? 4u : 3u);
         if( kind == RSCACHE_PARAM_STRING )
         {
             const char* str = params->values && params->values[i]
@@ -1073,8 +1099,16 @@ RSCache_BufferPparams(
     for( int i = 0; i < count; i++ )
     {
         uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
-        RSCache_BufferP1(buffer, kind);
-        RSCache_BufferP3_123(buffer, params->keys[i]);
+        if( param_key_wide(params->keys[i]) )
+        {
+            RSCache_BufferP1(buffer, kind | RSCACHE_PARAM_WIDE_KEY);
+            RSCache_BufferP4_1234(buffer, params->keys[i]);
+        }
+        else
+        {
+            RSCache_BufferP1(buffer, kind);
+            RSCache_BufferP3_123(buffer, params->keys[i]);
+        }
         if( kind == RSCACHE_PARAM_STRING )
         {
             const char* str = params->values[i] ? (const char*)params->values[i] : "";

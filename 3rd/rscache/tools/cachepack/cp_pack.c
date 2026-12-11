@@ -2138,6 +2138,29 @@ states_param(
     return 0;
 }
 
+/*
+ * Is `name` a server-only param: one of ours (a `pack/param.names` row) that no
+ * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "The
+ * wire"): no client cache holds the param, its id is ours to renumber, and in
+ * the band (0x01000000 + n) opcode 249's 24-bit key cannot even hold it. A
+ * Jagex param, and a pinned one of ours, is client-visible.
+ */
+static int
+param_is_server_only(
+    const struct CP_Ctx* ctx,
+    const char* name)
+{
+    return lc_pack_find(&ctx->names.alloc[CP_TYPE_PARAM], name) >= 0 &&
+           lc_pack_find(&ctx->names.client_ours[CP_TYPE_PARAM], name) < 0;
+}
+
+/*
+ * The record as an encoder is handed it. `for_client` 1: a client body, so a
+ * server-only param's line is left out (the server's own copy of the record,
+ * built with 0, keeps every param; its encoder writes a wide key for one past
+ * the 24-bit range, RSCACHE_PARAM_WIDE_KEY). `out_withheld` counts the lines
+ * left out.
+ */
 static int
 client_view_build(
     struct CP_Ctx* ctx,
@@ -2145,7 +2168,9 @@ client_view_build(
     const struct CP_MergedRecord* rec,
     struct CP_ClientView* view,
     int* out_projected,
-    int* out_errors)
+    int* out_errors,
+    int for_client,
+    int* out_withheld)
 {
     memset(view, 0, sizeof(*view));
     view->config.debugname = rec->debugname;
@@ -2171,6 +2196,11 @@ client_view_build(
             char subkey[128];
 
             map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+            if( for_client && param_is_server_only(ctx, subkey) )
+            {
+                (*out_withheld)++;
+                continue;
+            }
             field = cp_register_find(fields, subkey);
             /* Only a field SPELLED as a param owns `param=<name>,...` lines; one
              * spelled as a key that happens to share a real param's name (obj's
@@ -2222,6 +2252,17 @@ client_view_build(
 
         if( field->client != RSCACHE_REGISTER_CLIENT_PARAM || !field->param_name[0] )
             continue;
+        if( for_client && param_is_server_only(ctx, field->param_name) )
+        {
+            /* The register says the field reaches the client as this param,
+             * and the tables say no client holds the param: they disagree. */
+            fprintf(stderr,
+                    "cachepack: %s [%s]: `client = param:%s` projects onto a server-only param "
+                    "-- pin it in pack/param.names, or route the field to the server\n",
+                    fields->type, rec->debugname, field->param_name);
+            (*out_errors)++;
+            continue;
+        }
         text = merged_value(rec, field, scratch, sizeof(scratch));
         if( !text || states_param(rec, field->param_name) )
             continue;
@@ -2598,6 +2639,7 @@ pack_server_records(
     int lane_overlays = 0;
     int projected = 0;
     int view_errors = 0;
+    int withheld = 0;
     int ok = 1;
 
     assert(type->pack);
@@ -2624,7 +2666,7 @@ pack_server_records(
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, fields, rec, &view, &projected, &view_errors) )
+        if( !client_view_build(ctx, fields, rec, &view, &projected, &view_errors, 0, &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -2793,6 +2835,7 @@ pack_type(
     struct CP_Routing routing;
     int projected = 0;
     int view_errors = 0;
+    int withheld = 0;
     int ok = 1;
 
     if( found_count <= 0 )
@@ -2907,7 +2950,7 @@ pack_type(
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, &fields, rec, &view, &projected, &view_errors) )
+        if( !client_view_build(ctx, &fields, rec, &view, &projected, &view_errors, 1, &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -2965,6 +3008,10 @@ pack_type(
     if( projected )
         printf("  %-11s   %d param(s) projected from the field register\n", type->name,
                projected);
+    if( withheld )
+        printf("  %-11s   %d server-only param line(s) kept out of client bodies (the server "
+               "pack has them)\n",
+               type->name, withheld);
     routing_report(type, &fields, &routing);
     routing_free(&routing);
     if( view_errors )
