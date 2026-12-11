@@ -146,17 +146,7 @@ RSCache_Dat2ConfigLocFreeInplace(struct RSCache_Dat2ConfigLoc* loc)
     RSCACHE_FREE(loc->name);
     RSCACHE_FREE(loc->desc);
 
-    RSCACHE_FREE(loc->model_table.shapes);
-    if( loc->model_table.models )
-    {
-        for( int i = 0; i < loc->model_table.count; i++ )
-        {
-            RSCACHE_FREE(loc->model_table.models[i]);
-        }
-        RSCACHE_FREE(loc->model_table.models);
-    }
-
-    RSCACHE_FREE(loc->model_table.lengths);
+    loc_release_model_table(loc);
     loc_free_low_detail_table(loc);
 
     RSCACHE_FREE(loc->recolors_from);
@@ -171,27 +161,22 @@ RSCache_Dat2ConfigLocFreeInplace(struct RSCache_Dat2ConfigLoc* loc)
 
     RSCache_EntityOpsFreeInplace(&loc->entity_ops);
 
-    if( loc->params.values )
-    {
-        for( int i = 0; i < loc->params.count; i++ )
-            RSCACHE_FREE(loc->params.values[i]);
-        RSCACHE_FREE(loc->params.values);
-    }
-    RSCACHE_FREE(loc->params.keys);
-    RSCACHE_FREE(loc->params.kinds);
+    loc_params_free(&loc->params);
+    loc_raw_ops_free(loc);
 }
 
 void
 RSCache_Dat2ConfigLocDecodeInplace(
+    const struct RSCache* cache,
     struct RSCache_Dat2ConfigLoc* loc,
     char* data,
-    int data_size,
-    int flags)
+    int data_size)
 {
+    assert(cache);
     assert(loc);
     struct RSCache_Buffer reader;
     RSCache_BufferInit(&reader, (uint8_t*)data, (uint32_t)data_size);
-    RSCache_OpStreamDecode(loc_form_for_flags(flags), loc, &reader);
+    RSCache_OpStreamDecode(loc_form_for_profile(cache), loc, &reader);
 }
 
 void
@@ -199,21 +184,6 @@ RSCache_Dat2ConfigLocInit(struct RSCache_Dat2ConfigLoc* loc)
 {
     assert(loc);
     loc_set_defaults(loc);
-}
-
-uint32_t
-RSCache_Dat2ConfigLocEncodeFlags(
-    const struct RSCache_Dat2ConfigLoc* loc,
-    int flags,
-    uint8_t* out,
-    uint32_t out_capacity)
-{
-    assert(loc);
-    assert(out);
-
-    struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
-    return RSCache_OpStreamEncode(loc_form_for_flags(flags), loc, &buffer);
 }
 
 uint32_t
@@ -271,58 +241,71 @@ RSCache_Dat2ConfigLocFinish(
     loc_finish_fixups(loc);
 }
 
+/* What one model table can take in any layout: the opcode and count, a shape
+ * and length byte per entry, and per model a 4-byte id and a shape byte (the
+ * OldSchool shaped spelling, the widest). */
+static uint32_t
+loc_table_bound(const struct RSCache_Dat2ConfigLocModelTable* table)
+{
+    uint32_t need = 3u;
+    if( table->count <= 0 )
+        return need;
+    need += (uint32_t)table->count * 2u;
+    for( int i = 0; i < table->count; i++ )
+    {
+        int group = table->lengths ? table->lengths[i] : 1;
+        if( group > 0 )
+            need += (uint32_t)group * 5u;
+    }
+    return need;
+}
+
+static uint32_t
+loc_text_bound(const char* text)
+{
+    return text ? (uint32_t)strlen(text) + 2u : 2u;
+}
+
 uint32_t
 RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
 {
     /*
-     * A ceiling, on the same principle as the npc bound: one flat allowance
-     * covering every scalar opcode, then each variable-length part measured from
-     * the record. 100 opcodes at worst 1 code byte plus 8 of payload is under 900,
-     * so 2048 leaves better than a 2x margin.
-     *
-     * `test_opcode_codec` writes a canary past this bound and checks it on every
-     * loc in the cache, so an inadequate figure fails the suite rather than
-     * corrupting the heap.
+     * A ceiling no layout's encode exceeds (test_loc_fixes sweeps every form
+     * against it): a flat allowance for the fixed-size opcodes -- fewer than
+     * 120 opcodes, none over 1 code byte plus 8 of payload -- then every
+     * variable part measured from the record at its widest spelling.
      */
-    uint32_t need = 2048u;
-    int i;
-
     assert(loc);
+    uint32_t need = 2048u;
 
-    /* Opcode 1/5/6/7 carry one model list per shape; worst case g4 per id, plus a
-     * shape byte and per-list count. */
-    need += (uint32_t)loc->model_table.count * 8u + 4u;
-    {
-        const struct RSCache_Dat2ConfigLocModelTable* table = &loc->low_detail_model_table;
-        need += 3u + (uint32_t)table->count * 2u;
-        for( int j = 0; j < table->count; j++ )
-            need += (uint32_t)table->lengths[j] * 5u;
-    }
-    if( loc->model_table.lengths )
-    {
-        for( i = 0; i < loc->model_table.count; i++ )
-            need += (uint32_t)loc->model_table.lengths[i] * 4u + 2u;
-    }
-    need += (uint32_t)loc->recolor_count * 4u + 2u;
-    need += (uint32_t)loc->retexture_count * 4u + 2u;
-    need += (uint32_t)loc->transform_count * 2u + 8u;
-    need += (uint32_t)loc->ambient_sound_id_count * 2u + 4u;
-    need += (uint32_t)loc->random_seq_id_count * 4u + 4u;
-    need += (uint32_t)loc->campaign_id_count * 2u + 4u;
+    need += loc_table_bound(&loc->model_table);
+    need += loc_table_bound(&loc->low_detail_model_table);
 
-    if( loc->name )
-        need += (uint32_t)strlen(loc->name) + 2u;
-    if( loc->desc )
-        need += (uint32_t)strlen(loc->desc) + 2u;
-    for( i = 0; i < 10; i++ )
+    need += loc_text_bound(loc->name);
+    need += loc_text_bound(loc->desc);
+    for( int i = 0; i < 10; i++ )
     {
-        if( loc->actions[i] )
-            need += (uint32_t)strlen(loc->actions[i]) + 2u;
-        if( loc->hidden_actions[i] )
-            need += (uint32_t)strlen(loc->hidden_actions[i]) + 2u;
-        else
-            need += 8u; /* "Hidden" */
+        /* A slot can go out through 30 + i and 150 + i; a hidden one in the
+         * spelling the stream used, or "Hidden". */
+        const char* text = loc->actions[i] ? loc->actions[i] : loc->hidden_actions[i];
+        need += 2u * (text ? loc_text_bound(text) : 8u);
     }
+
+    if( loc->recolor_count > 0 )
+        need += (uint32_t)loc->recolor_count * 4u;
+    if( loc->retexture_count > 0 )
+        need += (uint32_t)loc->retexture_count * 4u;
+    if( loc->transform_count > 0 )
+        need += (uint32_t)loc->transform_count * 4u;
+    if( loc->ambient_sound_id_count > 0 )
+        need += (uint32_t)loc->ambient_sound_id_count * 2u;
+    if( loc->random_seq_id_count > 0 )
+        need += (uint32_t)loc->random_seq_id_count * 5u;
+    if( loc->campaign_id_count > 0 )
+        need += (uint32_t)loc->campaign_id_count * 2u;
+
+    for( int i = 0; i < loc->raw_op_count; i++ )
+        need += 1u + (uint32_t)loc->raw_ops[i].size;
 
     need += RSCache_EntityOpsBound(&loc->entity_ops);
     need += 1u + RSCache_BufferParamsBound(&loc->params);

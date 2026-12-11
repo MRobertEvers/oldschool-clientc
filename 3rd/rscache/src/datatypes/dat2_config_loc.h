@@ -61,9 +61,10 @@ enum RSCache_Dat2LocParamType
  * touch the walk and projectile flags, 77 and 92 both carry the transforms, and
  * 21 / 81 / 93 / 94 / 95 each select a contour mode.
  *
- * The opcodes the decoder consumes without storing (25, 42, 44, 45; RS2's 82,
- * 88, 90, 91, 97..99, 103..105 and 163..191; a pre-237 100 or 101; a pre-220
- * 91 or 96) have no field: the type stays lossy for them.
+ * The opcodes a layout reads but the record does not model (25, 42, 44, 45;
+ * RS2's 82, 88, 90, 91, 96..99, 103..105 and 163..191; a pre-237 100 or 101; a
+ * pre-220 91 or 96; pre-242 97/98) have no field: they are kept verbatim in
+ * `raw_ops` and written back by the layout that read them.
  */
 enum RSCache_Dat2ConfigLocField
 {
@@ -136,9 +137,14 @@ enum RSCache_Dat2ConfigLocField
 
 /*
  * One model table as a record states it: opcode 1 or 6 (a model per entry,
- * each with its shape) or 5 or 7 (one flat list, `shapes` NULL, count 1).
- * `opcode` is the one it was stated under; the encoder writes the low-detail
- * table back under it (the regular table goes by `present`). `count` 0: none.
+ * each with its shape) or 5 or 7 (one flat list, `shapes` NULL, count 1); in
+ * RS2 634+ a nested table (each shape owns `lengths[i]` models).
+ *
+ * `opcode` is the one it was stated under. An OldSchool encoder writes a table
+ * back under it when the layout reads that opcode with that id width and the
+ * ids fit; otherwise under the layout's own spelling (rev 237+: 6/7). The RS2
+ * nested layouts read the low-detail table as opcode 5's second block and
+ * mark it `opcode` 5 even when that block is empty. `count` 0: no models.
  */
 struct RSCache_Dat2ConfigLocModelTable
 {
@@ -147,6 +153,30 @@ struct RSCache_Dat2ConfigLocModelTable
     int** models;
     int* lengths;
     int count;
+};
+
+/** The payload shape of an opcode kept in `RSCache_Dat2ConfigLoc.raw_ops`. */
+enum RSCache_Dat2ConfigLocRawKind
+{
+    RSCACHE_LOC_RAW_NONE = 0,    /* payload-free */
+    RSCACHE_LOC_RAW_U8,          /* 1 byte */
+    RSCACHE_LOC_RAW_U16,         /* 2 bytes */
+    RSCACHE_LOC_RAW_U8_U16,      /* 3 bytes */
+    RSCACHE_LOC_RAW_2U16,        /* 4 bytes */
+    RSCACHE_LOC_RAW_4S8,         /* 4 bytes */
+    RSCACHE_LOC_RAW_USHORTSMART, /* 1 byte below 0x80, else 2 */
+    RSCACHE_LOC_RAW_PALETTE,     /* u8 count, count bytes (RS2 42) */
+    RSCACHE_LOC_RAW_KIND_COUNT
+};
+
+/** One opcode kept verbatim: its code, payload shape and payload bytes. */
+struct RSCache_Dat2ConfigLocRawOp
+{
+    int code;
+    int kind;
+    int size;
+    /** `size` bytes, NULL when `size` is 0. */
+    uint8_t* bytes;
 };
 
 struct RSCache_Dat2ConfigLoc
@@ -160,15 +190,17 @@ struct RSCache_Dat2ConfigLoc
     int _id;
 
     /**
-     * A record states up to two model tables (opcode 1/5/6/7), and the decoder
-     * keeps both as stated: the first in `model_table`, the second in
-     * `low_detail_model_table` (`count` 0 when it states one). Which one is
-     * drawn is the caller's choice: the client draws the first, and in low
-     * memory the second when there is one (OSRS 239 deob class393:438/454,
-     * 242 deob class406:536/562, where one slot is read first-wins or, in low
-     * memory, last-wins). Per entry a shape picks the model list, so the map
-     * loc's shape selects e.g. a wall's angle. The encoder writes both back,
-     * the regular table first.
+     * A record states one or more model tables (opcode 1/5/6/7), and the
+     * decoder keeps what each client reading mode draws: the FIRST in
+     * `model_table`, the LAST of any later ones in `low_detail_model_table`
+     * (`count` 0 when it states one). The client has one slot, read first-wins
+     * normally and last-wins in low memory (OSRS 239 deob class393:438/454,
+     * 242 deob class406:536/562), so a third table replaces the second exactly
+     * as it replaces it in a low-memory client. RS2 634+ states the low-memory
+     * table as opcode 5's second block (read in low memory instead of the
+     * first). Which one is drawn is the caller's choice. Per entry a shape
+     * picks the model list, so the map loc's shape selects e.g. a wall's
+     * angle. The encoder writes both back, the regular table first.
      */
     struct RSCache_Dat2ConfigLocModelTable model_table;
     struct RSCache_Dat2ConfigLocModelTable low_detail_model_table;
@@ -343,6 +375,23 @@ struct RSCache_Dat2ConfigLoc
      * so it lives in the record rather than in the decoder's stack frame.
      */
     int _actions_seen;
+
+    /**
+     * Bit i (i < 5): action slot i was last stated through 150 + i, the RS2
+     * members-only op (`ops[i]`, dropped on a free world), rather than 30 + i.
+     * The slot itself is `actions[i]` either way; this says which opcode
+     * writes it back.
+     */
+    int members_actions;
+
+    /**
+     * The opcodes this record's layout reads but the record does not model
+     * (see RSCache_Dat2ConfigLocField), verbatim, ordered by code (stable).
+     * Written back by a layout that reads that code with the same payload
+     * shape; any other layout refuses the record rather than drop them.
+     */
+    struct RSCache_Dat2ConfigLocRawOp* raw_ops;
+    int raw_op_count;
 };
 
 #define RSCACHE_CONFIG_LOC_DECODE_DAT2 0
@@ -391,19 +440,30 @@ struct RSCache_Dat2ConfigLoc
  * Every word it returns names exactly one canonical form (src/forms/loc/
  * loc_forms.h lists them): the word of the revision table's loc slot. A
  * profile without a revision table is a contract violation (asserted).
- * Callers test its bits as features (cachepack's cp_loc) or hand it back to
- * the flag-taking entry points below.
+ *
+ * The word survives for exactly two outside users, which take it from here
+ * and never spell one by hand: opcode_codec.c's per-opcode protocol
+ * (`flags_for` -> RSCache_Dat2ConfigLocDecodeOp / Finish), and cachepack's
+ * cp_loc, which tests its bits as features of the layout. Everything else
+ * takes the profile.
  */
 int
 RSCache_Dat2ConfigLocFlags(const struct RSCache* cache);
 
 /**
- * Decode with the flags a cache profile selects.
+ * Decode with the layout the cache profile's revision table names.
  *
  * Prefer this to any archive-revision-only form. A bare archive revision cannot
  * express two things the profile can: the container (a dat1 record has a different
  * string terminator and narrower ids) and a client quirk such as RSCACHE_QUIRK_KRONOS,
  * which no revision number implies because it is a build difference.
+ *
+ * Never NULL. A record that does not decode cleanly -- truncated, malformed, or
+ * holding an opcode the layout does not have (logged on stderr, then the
+ * decode stops: its payload width is unknowable) -- comes back with
+ * `_consumed` short of `buffer_size`, or at it for a record cut off mid-opcode
+ * (a truncated params block is rejected, not read as empty). Callers check
+ * `_consumed`.
  */
 struct RSCache_Dat2ConfigLoc*
 RSCache_Dat2ConfigLocNewDecodeProfile(
@@ -412,7 +472,20 @@ RSCache_Dat2ConfigLocNewDecodeProfile(
     int buffer_size);
 
 /**
- * Encode a loc record for this cache.
+ * Decode into `loc` (reset to the defaults first; whatever it held is
+ * dropped, not freed) with the layout the cache profile's revision table
+ * names. As RSCache_Dat2ConfigLocNewDecodeProfile otherwise.
+ */
+void
+RSCache_Dat2ConfigLocDecodeInplace(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigLoc* loc,
+    char* buffer,
+    int buffer_size);
+
+/**
+ * Encode a loc record for this cache. Returns bytes written, or 0 when the
+ * layout cannot carry the record.
  *
  * The era flags change the *encoding*, not just the decoding: the string
  * terminator follows the container, model ids widen with
@@ -426,15 +499,30 @@ RSCache_Dat2ConfigLocNewDecodeProfile(
  * stated with the default's value is written, an unstated one is not. A
  * caller building a record by hand states its fields with RSCache_PresenceSet.
  *
- * Fields that cannot be reproduced, so such records round-trip semantically but not
- * byte-exactly:
- *   - the opcodes the decoder consumes without storing (RS2's 25, 42, 44, 45,
- *     82, 88, 91, 97..99, 103..105, 163..191; a pre-220 91 or 96);
- *   - a field stated twice, of which the decoder keeps the last value;
- *   - RS2 actions 0..4 through 150+i, written back through 30+i; and RS2's
- *     nested model lists, written back in the flat OldSchool form;
- *   - an action "hidden" held as NULL with no `hidden_actions` spelling (a
- *     record built by hand), which this writes as "Hidden".
+ * Decode -> encode -> decode through one layout gives back the same record
+ * (`_consumed` aside, and `_actions_seen` up to whether it is zero): the RS2
+ * nested model tables (opcode 5's second block in `low_detail_model_table`),
+ * RS2's members-only actions 150..154, and every opcode the record does not
+ * model (`raw_ops`) are written back in the layout's own form. What it cannot
+ * reproduce byte for byte is only the order and repetition of the source: the
+ * opcodes go out in the layout's order, and a field stated twice once.
+ *
+ * Refused (0, nothing to rely on in `out`), never written truncated: a value
+ * wider than the layout's field (an id past u16 in a layout without int or
+ * big-smart ids, a multiloc id past what 77/92 or 97/98 carry, a contrast that
+ * is not a multiple of the layout's scale, a count past 255, a `\n` in a dat1
+ * string, ...), a stated field the layout has no opcode for (the OldSchool
+ * 220 sound fields in an older layout, an RS2 contour mode in OldSchool, a
+ * flat model list in an RS2 nested layout, ...), a low-detail table with no
+ * regular one to precede it, and a `raw_ops` entry the layout does not read
+ * with that payload shape. Two conversions remain deliberate: an RS2 shape
+ * group of several models is written to an OldSchool layout as one entry per
+ * model (a single shape-10 group as a flat opcode 5/7 list), and an action
+ * "hidden" held as NULL with no `hidden_actions` spelling (a record built by
+ * hand) is written as "Hidden".
+ *
+ * Capacity: `out_capacity` must be at least RSCache_Dat2ConfigLocEncodeBound
+ * (the buffer asserts on overflow).
  */
 uint32_t
 RSCache_Dat2ConfigLocEncode(
@@ -443,18 +531,8 @@ RSCache_Dat2ConfigLocEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_Dat2ConfigLocEncode, for callers holding a
- *  RSCACHE_CONFIG_LOC_DECODE_* word rather than a profile. The word must be
- *  one a layout has (RSCache_Dat2ConfigLocFlags of some profile); any other
- *  asserts. */
-uint32_t
-RSCache_Dat2ConfigLocEncodeFlags(
-    const struct RSCache_Dat2ConfigLoc* loc,
-    int flags,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-/** An upper bound on what `RSCache_Dat2ConfigLocEncode` will write. */
+/** An upper bound on what `RSCache_Dat2ConfigLocEncode` will write, for any
+ *  layout. */
 uint32_t
 RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc);
 
@@ -479,8 +557,9 @@ void
 RSCache_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc* loc, unsigned flags);
 
 /**
- * Handle one opcode, advancing `buffer`, through the form `flags` names (as
- * for RSCache_Dat2ConfigLocEncodeFlags). True when consumed, false when
+ * Handle one opcode, advancing `buffer`, through the form `flags` names.
+ * `flags` must be RSCache_Dat2ConfigLocFlags of some profile (anything else
+ * is a contract violation and asserts). True when consumed, false when
  * unknown (logged) or rejected.
  *
  * The extension point a server-side loc record delegates through. See
@@ -492,14 +571,5 @@ RSCache_Dat2ConfigLocDecodeOp(
     int opcode,
     struct RSCache_Buffer* buffer,
     unsigned flags);
-
-/** Decode into `loc` (reset to the defaults first) through the form a
- *  RSCACHE_CONFIG_LOC_DECODE_* word names; see RSCache_Dat2ConfigLocEncodeFlags. */
-void
-RSCache_Dat2ConfigLocDecodeInplace(
-    struct RSCache_Dat2ConfigLoc* loc,
-    char* buffer,
-    int buffer_size,
-    int flags);
 
 #endif

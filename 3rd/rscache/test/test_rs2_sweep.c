@@ -189,8 +189,7 @@ visit_loc(
 {
     struct RSCache_Dat2ConfigLoc loc;
     memset(&loc, 0, sizeof(loc));
-    RSCache_Dat2ConfigLocDecodeInplace(
-        &loc, (char*)data, size, RSCache_Dat2ConfigLocFlags(profile));
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &loc, (char*)data, size);
     s->records++;
     if( loc._consumed == size )
         s->consumed_exact++;
@@ -381,8 +380,7 @@ dump_loc(const char* cache_dir, const struct RSCache* selected_profile, int loc_
 
         struct RSCache_Dat2ConfigLoc loc;
         memset(&loc, 0, sizeof(loc));
-        RSCache_Dat2ConfigLocDecodeInplace(
-            &loc, (char*)data, size, RSCache_Dat2ConfigLocFlags(&profile));
+        RSCache_Dat2ConfigLocDecodeInplace(&profile, &loc, (char*)data, size);
         printf("  consumed %d/%d\n", loc._consumed, size);
         printf("  name=%s size=%dx%d\n", loc.name ? loc.name : "(null)", loc.size_x, loc.size_z);
         printf(
