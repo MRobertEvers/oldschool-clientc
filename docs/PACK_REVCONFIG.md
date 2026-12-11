@@ -665,6 +665,35 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
 --server-cache` ships it (`LIVE_LAYOUTS`), and the packaged manifest names
 `revconfig/torirs/client_revconfig_torirs.ini`.
 
+**The live build command** is now `python3 tools/deploy/build_package.py
+--server-cache` (`make -C src deploy DEPLOY_ARGS=--server-cache`). It
+compiles `server/scripts/build` and then `build_torirs`
+(`make torirsserver-scripts-torirs`), builds pack/torirs with `torirspack
+build --exact` into the stage as `cache.osrs243/` and
+`cache.osrs243.server/`, checks the stamp, and points `torirsd.ini` at the
+server cache. `--lane torirslive` dies naming that command.
+
+Both layouts build with **no base cache** (`--exact`): every group is
+restated from `pack/osrs243/*.groups`, and pack/torirs reads them through
+`statements = ../osrs243`. So a group the world does not change is
+`cache.osrs243`'s own bytes. Measured 2026-12-11, against `cache.osrs243`
+the torirs client (4a25f026) differs in 10 groups: npc, loc, obj and enum
+(index 2), clientscripts 907, 3645, 3646 and 6716, and the two reference
+tables. A `--base` build of the same layout (1bb708fe) decodes to the same
+records, but re-compresses every one of the 121,653 groups it copies, so
+it is not offered. A client holding today's live cache (`cache.osrs243`
+plus the old torirslive bake, rebuilt from 085e7ce0^ and content
+aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
+
+| index | groups | bytes | why |
+| --- | --- | --- | --- |
+| 2 configs | 4 | 1,958,010 | npc, loc, obj (the thistle and halloween records, new to live) and enum |
+| 6 songs | 1 | 11,181 | scape_main: 2740's container there, 243's here (decoded equal) |
+| 8 sprites | 8 | 25,649 | the login screen: likewise |
+| 10 binary | 3 | 473,346 | likewise |
+| 12 clientscripts | 4 | 5,086 | 907, 3645, 3646, and 6716 (new to live) |
+| 255 | 5 | 208,190 | the reference tables of those indexes |
+
 - **The client is what the group lines name.** There is no `[sources]
   client` key (cachepack and torirspack refuse it). A type's client records
   are exactly the names its line's client tables hold, each one's body in
@@ -925,7 +954,7 @@ reads a committed pack revconfig and never writes one.
 | layout | built by | its client |
 | --- | --- | --- |
 | `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
-| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`pack/torirs/assets.txt`) |
+| `pack/torirs/` | `make -C src torirsserver-servcache-torirs`, and what `build_package.py --server-cache` ships | cache.osrs243 plus exactly the world's own records (`configs/torirs`) and files (`<kind>/torirs`, by pack line); built `--exact`, so every other group is cache.osrs243's bytes |
 
 `make -C src pack-revconfig-osrs243` (`--pure --pure-assets
 pack/osrs243/pure_assets.txt`), `pack-revconfig-torirs` and
@@ -2043,9 +2072,8 @@ re-reads the new directory.
      are unchanged alone, so a revconfig left in the tree changes neither
      the next compile nor the next build (before, a revconfig in `pack/`
      changed 26 compiled scripts: `inv` resolved to `2_configs.server.pack`'s
-     5). `--server-cache --lane <lane>` is refused: a cache lane
-     (torirslive) is baked over the cache by three cachepack passes no pack
-     revconfig states. `make -C src torirsserver-servcache-tree` is the same
+     5). `--server-cache --lane <lane>` is refused: a cache lane is baked
+     over the cache by cachepack passes no pack revconfig states. `make -C src torirsserver-servcache-tree` is the same
      pair for a developer (the package builds the committed
      `pack/osrs243_tree/`; `torirsserver-servcache` is the pure osrs243
      pair, see "The pure client"). On the osrs243 tree (no lane `default=on`, so
@@ -2060,7 +2088,8 @@ re-reads the new directory.
      115,427 of 121,768 groups decode the same but nearly every container
      is re-encoded, 6,242 groups differ decoded (8 config archives, 10
      interfaces, 6,217 sprites, 7 gameval groups) and 99 sprites are new.
-     Not yet the default: the live deploy ships `--lane torirslive`.
+     The live deploy's command since 2026-12-11 (`--lane torirslive` is
+     gone; see "The live build command").
      Windows cannot replace a cache under a running server (see
      "Replacing a cache").
    **5a. Exact packing.** `pack(unpack(cache)) == cache` with no base

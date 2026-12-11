@@ -392,13 +392,15 @@ generates the pack revconfig into `<content>/pack/<world>/`, builds the
 server pack as before (still staged, no longer read), and `torirspack build`
 writes the client cache and the server cache as one stamped pair straight
 into the stage, as `cache.<world>/` and `cache.<world>.server/`.
-`torirsd.ini` gains `TORIRSSERVER_SERVER_CACHE`. The client cache is then the
-content tree's build, not the pristine `cache.<world>`: every group the tree
-does not change decodes the same, but nearly every container is re-encoded,
-so a client holding the pristine cache fetches almost all of it once. It
-refuses `--lane`: a cache lane is baked over the cache outside the pack
-revconfig, and the server refuses a client cache its server cache is not
-stamped with. `make -C src torirsserver-servcache` builds the same pair for a
+`torirsd.ini` gains `TORIRSSERVER_SERVER_CACHE`. For osrs243 it builds the
+live world's layout, pack/torirs (scripts from `build_torirs` too): this is
+the live deploy's command. The client cache is built with no base
+(`--exact`), so every group the world does not change is the pristine
+`cache.<world>`'s own bytes, and a client holding that cache fetches only the
+world's groups (10). It refuses `--lane`: a cache lane is baked over the
+cache outside the pack revconfig, and the server refuses a client cache its
+server cache is not stamped with. `--lane torirslive` is gone: use
+`--server-cache`. `make -C src torirsserver-servcache` builds the same pair for a
 developer into `build/servcache/<world>/`.
 
 Behind a TLS-terminating reverse proxy: `ws=ws` on `https://host/torirs/`
