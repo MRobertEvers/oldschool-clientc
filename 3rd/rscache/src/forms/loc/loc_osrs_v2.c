@@ -7,10 +7,12 @@
  * contour mode 3 or 5.
  *
  * Rows are in ENCODE order (src/forms/parts/README.md): the model tables
- * first (row 1's put writes both tables under whichever of 1/5/6/7 applies;
- * 5, 6 and 7 are decode-only), then the order today's encoder writes. Every
- * opcode the old decoder accepted is listed, consumed-and-dropped ones
- * included; an unlisted code logs and stops (loc_unknown_stop_logged).
+ * first (row 1's put writes both tables under whichever table opcode applies;
+ * the other table rows only decode), then the order the encoder writes. Every
+ * opcode the layout reads is listed. One the record does not model keeps its
+ * bytes in `raw_ops` (loc_raw_*_get) and goes back out at its row
+ * (loc_raw_put); an unlisted code logs and stops (loc_unknown_stop_logged); a
+ * record holding what this layout cannot write is refused (loc_encode_check).
  */
 
 #include "loc_forms.h"

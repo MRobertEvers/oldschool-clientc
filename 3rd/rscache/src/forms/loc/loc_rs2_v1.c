@@ -3,15 +3,17 @@
  * pin 4).
  *
  * The RS2 opcode meanings over the earlier flat 1/5 model lists: 78/79 carry
- * no retain byte, 82/90/91/96 are bare flags kept as nothing, 94 is contour
+ * no retain byte, 82/90/91/96 are bare flags (kept as raw ops), 94 is contour
  * mode 4, 95 contour mode 5 with NO payload (530 alone), 190/191 carry no
  * byte. The map scene is written at 102 and the map function at 107.
  *
  * Rows are in ENCODE order (src/forms/parts/README.md): the model tables
- * first (row 1's put writes both tables under whichever of 1/5/6/7 applies;
- * 5, 6 and 7 are decode-only), then the order today's encoder writes. Every
- * opcode the old decoder accepted is listed, consumed-and-dropped ones
- * included; an unlisted code logs and stops (loc_unknown_stop_logged).
+ * first (row 1's put writes both tables under whichever table opcode applies;
+ * the other table rows only decode), then the order the encoder writes. Every
+ * opcode the layout reads is listed. One the record does not model keeps its
+ * bytes in `raw_ops` (loc_raw_*_get) and goes back out at its row
+ * (loc_raw_put); an unlisted code logs and stops (loc_unknown_stop_logged); a
+ * record holding what this layout cannot write is refused (loc_encode_check).
  */
 
 #include "loc_forms.h"

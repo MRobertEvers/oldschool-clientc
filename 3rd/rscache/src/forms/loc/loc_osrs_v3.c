@@ -2,16 +2,19 @@
  * loc_osrs_v3: OldSchool locs 237..241 (flag word OSRS_220 | REV237_INT_MODEL_IDS |
  * REV237_ENTITY_OPS).
  *
- * loc_osrs_v2 plus 6/7 (the model tables with int ids, which this era writes
- * for every table) and the entity ops at 100/101/102 (sub ops, conditional ops,
- * conditional sub ops), written together as one group after 96. 102 is no
- * longer the map scene.
+ * loc_osrs_v2 plus 6/7 (the model tables with int ids, which the encoder
+ * writes for every table except one stated under 1/5 whose ids fit a u16) and
+ * the entity ops at 100/101/102 (sub ops, conditional ops, conditional sub
+ * ops), written together as one group after 96. 102 is no longer the map
+ * scene.
  *
  * Rows are in ENCODE order (src/forms/parts/README.md): the model tables
- * first (row 1's put writes both tables under whichever of 1/5/6/7 applies;
- * 5, 6 and 7 are decode-only), then the order today's encoder writes. Every
- * opcode the old decoder accepted is listed, consumed-and-dropped ones
- * included; an unlisted code logs and stops (loc_unknown_stop_logged).
+ * first (row 1's put writes both tables under whichever table opcode applies;
+ * the other table rows only decode), then the order the encoder writes. Every
+ * opcode the layout reads is listed. One the record does not model keeps its
+ * bytes in `raw_ops` (loc_raw_*_get) and goes back out at its row
+ * (loc_raw_put); an unlisted code logs and stops (loc_unknown_stop_logged); a
+ * record holding what this layout cannot write is refused (loc_encode_check).
  */
 
 #include "loc_forms.h"

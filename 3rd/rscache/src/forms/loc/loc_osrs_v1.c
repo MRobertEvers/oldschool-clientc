@@ -3,15 +3,17 @@
  * table names it (the Kronos build of 184 has its own form,
  * loc_osrs_kronos_v1).
  *
- * 93 and 95 are contour modes 3 and 5 with a signed u16 param, 91 is a byte
- * consumed and dropped, 96 a bare flag. 78/79 carry the ambient-sound retain
+ * 93 and 95 are contour modes 3 and 5 with a signed u16 param; 91 (a byte)
+ * and 96 (bare) are kept as raw ops. 78/79 carry the ambient-sound retain
  * byte. The map function is written at 82.
  *
  * Rows are in ENCODE order (src/forms/parts/README.md): the model tables
- * first (row 1's put writes both tables under whichever of 1/5/6/7 applies;
- * 5, 6 and 7 are decode-only), then the order today's encoder writes. Every
- * opcode the old decoder accepted is listed, consumed-and-dropped ones
- * included; an unlisted code logs and stops (loc_unknown_stop_logged).
+ * first (row 1's put writes both tables under whichever table opcode applies;
+ * the other table rows only decode), then the order the encoder writes. Every
+ * opcode the layout reads is listed. One the record does not model keeps its
+ * bytes in `raw_ops` (loc_raw_*_get) and goes back out at its row
+ * (loc_raw_put); an unlisted code logs and stops (loc_unknown_stop_logged); a
+ * record holding what this layout cannot write is refused (loc_encode_check).
  */
 
 #include "loc_forms.h"

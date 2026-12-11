@@ -3,16 +3,18 @@
  * codec pin 2).
  *
  * loc_rs2_v1 with nested model lists: 1 is `u8 count`, then per entry `u8
- * shape, u8 model_count, model_count x u16`; 5 carries two such blocks (the
- * first kept, the second consumed). 95 is contour mode 5 with its param again.
- * The encoder writes the tables back in the flat OldSchool form, as it always
- * did.
+ * shape, u8 model_count, model_count x u16`; 5 carries two such blocks, the
+ * regular table and the low-memory one (low_detail_model_table, opcode 5).
+ * 95 is contour mode 5 with its param again. The encoder writes the tables
+ * back nested, as 1 or (with the low-memory block) 5.
  *
  * Rows are in ENCODE order (src/forms/parts/README.md): the model tables
- * first (row 1's put writes both tables under whichever of 1/5/6/7 applies;
- * 5, 6 and 7 are decode-only), then the order today's encoder writes. Every
- * opcode the old decoder accepted is listed, consumed-and-dropped ones
- * included; an unlisted code logs and stops (loc_unknown_stop_logged).
+ * first (row 1's put writes both tables under whichever table opcode applies;
+ * the other table rows only decode), then the order the encoder writes. Every
+ * opcode the layout reads is listed. One the record does not model keeps its
+ * bytes in `raw_ops` (loc_raw_*_get) and goes back out at its row
+ * (loc_raw_put); an unlisted code logs and stops (loc_unknown_stop_logged); a
+ * record holding what this layout cannot write is refused (loc_encode_check).
  */
 
 #include "loc_forms.h"
