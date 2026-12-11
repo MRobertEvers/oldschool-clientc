@@ -96,8 +96,8 @@ survey_model(
         return;
     }
 
-    struct RSCache_Model* m =
-        RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    struct RSCache_Model* m = RSCache_ModelNewDecodeProfile(
+        RSCache_Dat2DiskProfile(disk), (const uint8_t*)archive->data, archive->data_size);
     if( !m )
     {
         printf("model %d: decode FAILED\n", model_id);
@@ -417,8 +417,8 @@ sweep_models(struct RSCache_Dat2Disk* disk, int model_table, int limit)
             continue;
         }
 
-        struct RSCache_Model* m =
-            RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+        struct RSCache_Model* m = RSCache_ModelNewDecodeProfile(
+            RSCache_Dat2DiskProfile(disk), (const uint8_t*)archive->data, archive->data_size);
         if( !m )
         {
             failed++;

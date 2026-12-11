@@ -66,7 +66,7 @@ struct RSCache_MusicSlots
 
 /* Small questions a caller asks of a revision's music, e.g.
  * `RSCache_MusicSlotsHasJingles(&profile->rev->music)` -- after the caller has
- * checked `rev` itself, which is NULL for hand-built profiles. */
+ * checked `rev` itself, which is NULL for a profile with no revision table. */
 
 static inline bool
 RSCache_MusicSlotsHasTracks(const struct RSCache_MusicSlots* music)

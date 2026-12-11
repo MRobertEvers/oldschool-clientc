@@ -13,8 +13,8 @@
  *      ids past 0xFFFF and negative worn-model offsets; empty and long lists;
  *      hidden ops; sub-ops; entity ops; params) -> the old encoder with the
  *      form's flag word == the form's encode form through the driver == the
- *      public EncodeProfile through a hand-built profile (legacy bridge) and
- *      through a revision profile (slots), byte for byte. Each encoding is
+ *      public EncodeProfile through a revision profile (slots), byte for
+ *      byte. Each encoding is
  *      then decoded as EVERY form, old and new, and the records compared
  *      field for field (presence, defaults, `_consumed`, every owned list).
  *   2. Random bytes, truncations and corrupted encodings decoded as every
@@ -29,9 +29,10 @@
  *      same bytes.
  *   5. Slots: every revision table's obj slots are the forms the old
  *      derivation (RSCache_Dat2ConfigObjFlags, incl. profile pins) selects for
- *      that revision's profile; the new Flags / CodecVersion agree with the old
- *      on those profiles and on ~2,000 hand-built (rev == NULL) ones, and those
- *      decode and encode a sample record identically.
+ *      that revision's profile (fed the obj pins its profile function used to
+ *      set, test/oracle_pins.h); the new Flags / CodecVersion agree with the
+ *      old on those profiles, and those decode and encode a sample record
+ *      identically.
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -59,6 +60,7 @@
 #include "rsbuffer.h"
 #include "rscache.h"
 #include "rscache_alloc.h"
+#include "oracle_pins.h"
 #include "rscache_presence.h"
 #include "rscache_profile.h"
 #include "rscache_revs.h"
@@ -360,7 +362,7 @@ static const struct ObjForm k_forms[] = {
 #define FORM_COUNT ((int)(sizeof(k_forms) / sizeof(k_forms[0])))
 
 /* A hand-built profile (rev == NULL) the old derivation maps to form `i`:
- * drives the oracle and the new public entry points' legacy bridge alike. */
+ * drives the oracle. The new public entry points take g_revprof[i]. */
 static struct RSCache
 legacy_profile(int i)
 {
@@ -618,8 +620,8 @@ decode_by_op(
 
 /*
  * Decode `bytes` as form `j` every way there is -- the oracle through a
- * hand-built profile, the new public entry point through the same profile
- * (legacy bridge) and through a revision profile (slots), the driver directly,
+ * hand-built profile, the new public entry point through a revision profile
+ * (slots), the driver directly,
  * and opcode by opcode through DecodeOp(flags) old and new -- and require
  * identical records.
  */
@@ -639,23 +641,20 @@ decode_compare(
     struct RSCache_Dat2ConfigObj* old_rec =
         Old_Dat2ConfigObjNewDecodeProfile(&g_legacy[j], (char*)bytes, size);
     capture_to(capture, 1);
-    struct RSCache_Dat2ConfigObj* new_rec =
-        RSCache_Dat2ConfigObjNewDecodeProfile(&g_legacy[j], (char*)bytes, size);
+    struct RSCache_Dat2ConfigObj* rev_rec =
+        RSCache_Dat2ConfigObjNewDecodeProfile(&g_revprof[j], (char*)bytes, size);
     capture_to(capture, 2);
     RSCache_BufferInit(&buffer, (uint8_t*)bytes, (uint32_t)size);
     RSCache_OpStreamDecode(k_forms[j].decode, &direct, &buffer);
+    /* The per-opcode protocol logs to a side of its own (not compared). */
     capture_to(capture, 3);
-    struct RSCache_Dat2ConfigObj* rev_rec =
-        RSCache_Dat2ConfigObjNewDecodeProfile(&g_revprof[j], (char*)bytes, size);
     int at_old = decode_by_op(true, &op_old, k_forms[j].flags, bytes, size);
     int at_new = decode_by_op(false, &op_new, k_forms[j].flags, bytes, size);
     capture_restore(capture);
     g_decodes++;
 
     const char* diff;
-    if( (diff = obj_diff(old_rec, new_rec)) )
-        decode_mismatch(k_forms[j].name, "bridge", diff, bytes, size);
-    else if( (diff = obj_diff(old_rec, &direct)) )
+    if( (diff = obj_diff(old_rec, &direct)) )
         decode_mismatch(k_forms[j].name, "driver", diff, bytes, size);
     else if( (diff = obj_diff(old_rec, rev_rec)) )
         decode_mismatch(k_forms[j].name, "slots", diff, bytes, size);
@@ -663,7 +662,6 @@ decode_compare(
         decode_mismatch(k_forms[j].name, "DecodeOp", diff ? diff : "cursor", bytes, size);
 
     Old_Dat2ConfigObjFree(old_rec);
-    RSCache_Dat2ConfigObjFree(new_rec);
     RSCache_Dat2ConfigObjFree(rev_rec);
     RSCache_Dat2ConfigObjFreeInplace(&direct);
     Old_Dat2ConfigObjFreeInplace(&op_old);
@@ -1064,12 +1062,6 @@ encode_compare(
     {
         same = false;
         how = "old EncodeProfile vs old EncodeFlags (harness)";
-    }
-    n = RSCache_Dat2ConfigObjEncodeProfile(&g_legacy[i], r, g_pub_bytes, ENCODE_CAP);
-    if( same && !same_bytes(n, g_pub_bytes, n_old) )
-    {
-        same = false;
-        how = "EncodeProfile, bridge";
     }
     n = RSCache_Dat2ConfigObjEncodeProfile(&g_revprof[i], r, g_pub_bytes, ENCODE_CAP);
     if( same && !same_bytes(n, g_pub_bytes, n_old) )
@@ -1752,20 +1744,21 @@ form_of_flags(int flags)
     return -1;
 }
 
-/* A sample record, decoded and encoded through `cache` old vs new. */
+/* A sample record, decoded and encoded through `cache` new vs the oracle
+ * through `old` (the same profile with its historical pins). */
 static bool
-profile_round_same(const struct RSCache* cache)
+profile_round_same(const struct RSCache* old, const struct RSCache* cache)
 {
     static const uint8_t sample[] = { 1,  0x12, 0x34, 2,    'a',  0,    23,   0x01, 0x02, 0x03,
                                       15, 44,   0,    0,    0x01, 0x00, 160,  42,   5,    96,
                                       0xFE, 121, 0x00, 0x09, 251,  0 };
-    struct RSCache_Dat2ConfigObj* a = Old_Dat2ConfigObjNewDecodeProfile(cache, (char*)sample, sizeof(sample));
+    struct RSCache_Dat2ConfigObj* a = Old_Dat2ConfigObjNewDecodeProfile(old, (char*)sample, sizeof(sample));
     struct RSCache_Dat2ConfigObj* b =
         RSCache_Dat2ConfigObjNewDecodeProfile(cache, (char*)sample, sizeof(sample));
     bool same = obj_diff(a, b) == NULL;
     uint8_t x[256];
     uint8_t y[256];
-    uint32_t nx = Old_Dat2ConfigObjEncodeProfile(cache, a, x, sizeof(x));
+    uint32_t nx = Old_Dat2ConfigObjEncodeProfile(old, a, x, sizeof(x));
     uint32_t ny = RSCache_Dat2ConfigObjEncodeProfile(cache, b, y, sizeof(y));
     same = same && nx == ny && memcmp(x, y, nx) == 0;
     Old_Dat2ConfigObjFree(a);
@@ -1783,6 +1776,7 @@ test_slots(void)
         "osrs232", "osrs233", "osrs234", "osrs235", "osrs236", "osrs237", "osrs238", "osrs239",
         "osrs241", "osrs242", "osrs243", "530",     "rs530",   "558",     "rs558",   "634",
         "rs634",   "void634", "643",     "rs643",   "727",     "rs727",
+        "rs377",   "osrs184_kronos",     "rs643_void",
     };
     bool covered[64] = { false };
     assert(rscache_revs_count <= 64);
@@ -1800,8 +1794,10 @@ test_slots(void)
                 covered[i] = true;
         }
 
-        int old_flags = Old_Dat2ConfigObjFlags(&profile);
-        int old_codec = Old_Dat2ConfigObjCodecVersion(&profile);
+        /* The oracle reads the obj pin the profile function used to set. */
+        struct RSCache pinned = oracle_historical_pins(profile);
+        int old_flags = Old_Dat2ConfigObjFlags(&pinned);
+        int old_codec = Old_Dat2ConfigObjCodecVersion(&pinned);
         int want = form_of_flags(old_flags);
         bool dat1 = profile.epoch == RSCACHE_EPOCH_DAT1;
         RSCACHE_CHECK(want >= 0);
@@ -1832,15 +1828,10 @@ test_slots(void)
         RSCACHE_CHECK(s->obj_encode == k_forms[want].encode);
         RSCACHE_CHECK(s->obj_jag == (dat1 ? &obj_jag_v1 : NULL));
 
-        /* The public answers, through the slots and through the bridge. */
+        /* The public answers, through the slots. */
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&profile), old_flags);
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjCodecVersion(&profile), old_codec);
-        RSCACHE_CHECK(profile_round_same(&profile));
-        struct RSCache bare = profile;
-        bare.rev = NULL;
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&bare), old_flags);
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjCodecVersion(&bare), old_codec);
-        RSCACHE_CHECK(profile_round_same(&bare));
+        RSCACHE_CHECK(profile_round_same(&pinned, &profile));
 
         /* ProfileForIdentity reaches the same table. */
         struct RSCache by_id = RSCache_ProfileForIdentity(
@@ -1853,52 +1844,6 @@ test_slots(void)
             printf("   revision table %s is reached by no profile name\n", rscache_revs[i]->name);
         RSCACHE_CHECK(covered[i]);
     }
-
-    /* Hand-built profiles (rev == NULL): the bridge agrees with the old
-     * derivation over games, epochs, revisions, group revisions and pins. */
-    static const int games[] = { RSCACHE_GAME_UNSET, RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-    static const int epochs[] = { RSCACHE_EPOCH_DAT1, RSCACHE_EPOCH_DAT2 };
-    static const int revisions[] = { RSCACHE_REVISION_UNKNOWN, 1, 184, 230, 236, 237, 238, 239,
-                                     240, 241, 243, 530, 634, 669, 670, 727, 800 };
-    static const int32_t group_revs[] = { RSCACHE_GROUP_REVISION_UNKNOWN, 0, 1700000000 };
-    int mismatches = 0;
-    int profiles = 0;
-    for( size_t g = 0; g < sizeof(games) / sizeof(games[0]); g++ )
-        for( size_t e = 0; e < sizeof(epochs) / sizeof(epochs[0]); e++ )
-            for( size_t r = 0; r < sizeof(revisions) / sizeof(revisions[0]); r++ )
-                for( size_t a = 0; a < sizeof(group_revs) / sizeof(group_revs[0]); a++ )
-                    for( int pin = -1; pin <= 5; pin++ )
-                    {
-                        struct RSCache cache = RSCache_ProfileZero();
-                        cache.game = games[g];
-                        cache.epoch = epochs[e];
-                        cache.revision = revisions[r];
-                        RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_OBJ, group_revs[a]);
-                        if( pin >= 0 )
-                            cache.codec[RSCACHE_TYPE_OBJ] = (int16_t)pin;
-                        profiles++;
-                        if( RSCache_Dat2ConfigObjFlags(&cache) != Old_Dat2ConfigObjFlags(&cache) ||
-                            RSCache_Dat2ConfigObjCodecVersion(&cache) !=
-                                Old_Dat2ConfigObjCodecVersion(&cache) ||
-                            !profile_round_same(&cache) )
-                        {
-                            if( mismatches++ < 5 )
-                                printf(
-                                    "   hand-built game %d epoch %d rev %d group %d pin %d: "
-                                    "flags %d/%d codec %d/%d\n",
-                                    games[g],
-                                    epochs[e],
-                                    revisions[r],
-                                    (int)group_revs[a],
-                                    pin,
-                                    RSCache_Dat2ConfigObjFlags(&cache),
-                                    Old_Dat2ConfigObjFlags(&cache),
-                                    RSCache_Dat2ConfigObjCodecVersion(&cache),
-                                    Old_Dat2ConfigObjCodecVersion(&cache));
-                        }
-                    }
-    printf("   %d hand-built profiles compared\n", profiles);
-    RSCACHE_CHECK_EQ(mismatches, 0);
 }
 
 int

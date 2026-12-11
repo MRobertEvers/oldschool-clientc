@@ -28,7 +28,7 @@
  *
  * ## Where each pin comes from
  *
- *   loc       643's `RSCACHE_CODEC_LOC_RS2`. The 530 body reads 18,401 of
+ *   loc       643's reading (loc_rs2_v2, now the table's slot). The 530 body reads 18,401 of
  *             57,203 locs; this reads all of them.
  *   obj       Its own codec, `RSCACHE_CODEC_OBJ_RS2_634`, transcribed from the
  *             rev-634 client's item decoder (Class213.method1566): the 530 table
@@ -76,7 +76,6 @@ RSCache_ProfileDat2Rs634(void)
     cache.quirks = RSCACHE_QUIRK_NONE;
 
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool. */
-    cache.codec[RSCACHE_TYPE_LOC] = RSCACHE_CODEC_LOC_RS2;
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     /* Animation frames: leading unused byte + higher-precision transforms (610+). */
@@ -86,10 +85,10 @@ RSCache_ProfileDat2Rs634(void)
 
     /* Not 643's: rev 634 sequences use the payload-free 15/16/18 flags. */
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
-    /* The 634 client's own item table: 530's plus opcodes 18, 132 and 134. */
-    cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_634;
 
-    /* NPC and SPOTANIM are deliberately derived; see the header comment. */
+    /* SPOTANIM is deliberately derived; see the header comment. The loc, obj
+     * (the 634 client's own item table) and npc layouts are the revision
+     * table's slots (RSCACHE_REV_RS634), not codec pins. */
     cache.rev = &RSCACHE_REV_RS634;
 
     return cache;

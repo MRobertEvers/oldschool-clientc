@@ -134,18 +134,20 @@ driver:
 
 ```c
 static const struct RSCache_OpForm*
-seq_form_for_profile(const struct RSCache* cache)
+loc_form_for_profile(const struct RSCache* cache)
 {
-    if( cache->rev )
-        return cache->rev->seq.seq;       /* asserted non-NULL */
-    return seq_form_for_codec(seq_legacy_profile_codec(cache)); /* bridge */
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->loc.loc;
+    assert(form);
+    return form;
 }
 ```
 
-- The **LEGACY-PROFILE BRIDGE** is one static function per area, marked with
-  that comment and "delete when a NULL cache->rev is refused", holding the old
-  flag/profile derivation verbatim. It is reached only when `cache->rev` is
-  NULL (client code that builds profiles by hand).
+- A profile without a revision table is a contract violation:
+  `RSCache_ProfileRev` asserts `cache->rev` (and that the profile's identity
+  is the table's), and the area asserts its slot. Do not add a fallback that
+  derives a layout from game / epoch / revision / pins for a NULL `rev` (the
+  "legacy-profile bridge" of the migration, now removed from obj, npc, loc and
+  model): an identity in use without a table gets a table instead.
 - Old codec ids (`RSCACHE_CODEC_...`) survive only where a caller outside the
   area uses them: a `k_<area>_codec_forms[]` table maps id <-> form, and
   `...CodecVersion(cache)` / `...EncodeCodec(def, codec, ...)` become thin
@@ -154,8 +156,7 @@ seq_form_for_profile(const struct RSCache* cache)
   encode body.
 - Slots must reproduce, for every entry of `rscache_revs[]`, the form the old
   `CodecVersion` (including profile pins) gave: state that answer even for a
-  record the revision does not carry, so the bridge is never consulted when
-  `rev` is set.
+  record the revision does not carry.
 
 ## The differential oracle
 
@@ -176,8 +177,9 @@ The reference is the pre-change code, verbatim:
    truncated and corrupted inputs likewise. Log lines are captured per side
    (`dup2` stdout into a tmpfile) and compared.
 4. Slots: every revision's slot == the form the oracle's CodecVersion picks
-   for that profile; new CodecVersion == old for revision and hand-built
-   (`rev == NULL`) profiles.
+   for that profile (an oracle that read profile codec pins since deleted is
+   fed them back, test/oracle_pins.h); new CodecVersion == old for every
+   revision profile. Hand-built profiles drive only the oracle.
 5. Sanitizers in their own BUILD dir with full CFLAGS (a command-line CFLAGS
    replaces the makefile's); the command is in `test/test_seq_forms.c`'s
    header. Old-code UB/leaks reproduce identically on both sides: report them,

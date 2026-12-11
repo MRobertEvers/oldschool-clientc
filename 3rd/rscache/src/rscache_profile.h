@@ -182,9 +182,11 @@ struct RSCache
     /** The revision table (include/rscache_revs.h) this profile was made for:
      *  set by every revision profile function, RSCache_ProfileByName and, on an
      *  exact (game, epoch, revision, quirks) match, RSCache_ProfileForIdentity.
-     *  NULL from RSCache_ProfileZero and for identities no table lists. Public
-     *  entry points forward through it (`cache->rev->obj.<slot>`); forms never
-     *  see it. Last, so it is the only field a by-hand profile leaves NULL. */
+     *  NULL from RSCache_ProfileZero and for identities no table lists: such
+     *  a profile cannot decode yet, and the migrated entry points (obj, npc,
+     *  loc, model, ...) assert it through RSCache_ProfileRev, which also
+     *  asserts that the identity fields and quirks still match the table.
+     *  Forms never see it. */
     const struct RSCache_Rev* rev;
 };
 

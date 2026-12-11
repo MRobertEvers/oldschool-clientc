@@ -6409,6 +6409,15 @@ const char*
 ToriRSServer_WorldCacheDir(void);
 
 /**
+ * The profile every server decoder opens the cache and the server pack with:
+ * (oldschool, dat2, TORIRSSERVER_CACHE_REVISION), from the revision registry,
+ * so it carries its revision table (`rev`). Asserts that the registry lists
+ * that revision: a server pinned to a revision with no table cannot decode.
+ */
+struct RSCache
+ToriRSServer_CacheProfile(void);
+
+/**
  * Open the world's cache for `srv`, read-only, for as long as `srv` lives:
  * `cache_dir`, or `../cache_dir` for a server run from src/. Also loads what
  * belongs to the cache rather than to any one read of it: the map keys beside

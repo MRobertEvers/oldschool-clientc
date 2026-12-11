@@ -42,12 +42,16 @@ RSCache_IO_Dat2ModelLoad(
         io, slot_id, 0, RSCACHE_DAT2_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT2);
 }
 
+/* Decoded with the profile's revision table (its model set): the profile of
+ * the cache the model was read from. */
 static inline struct RSCache_Model*
 RSCache_IO_Dat2ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
     assert(io);
+    assert(profile);
     struct RSCache_Model* model = NULL;
     struct RSCache_Dat2DiskArchive* archive = NULL;
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
@@ -67,7 +71,7 @@ RSCache_IO_Dat2ModelDecode(
     if( archive == NULL )
         return NULL;
 
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -84,12 +88,15 @@ RSCache_IO_Dat1ModelLoad(
         io, slot_id, 0, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id, TORIRS_IO_CACHE_DAT1);
 }
 
+/* As RSCache_IO_Dat2ModelDecode, for a dat1 cache's profile. */
 static inline struct RSCache_Model*
 RSCache_IO_Dat1ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
     assert(io);
+    assert(profile);
     struct RSCache_Model* model = NULL;
     struct RSCache_Dat1DiskArchive* archive = NULL;
     struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, slot_id);
@@ -109,7 +116,7 @@ RSCache_IO_Dat1ModelDecode(
     if( archive == NULL )
         return NULL;
 
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    model = RSCache_ModelNewDecodeProfile(profile, (uint8_t*)archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return model;
 }
@@ -126,9 +133,10 @@ RSCache_IO_ModelLoad(
 static inline struct RSCache_Model*
 RSCache_IO_ModelDecode(
     struct ToriRS_IOBatch* io,
-    int slot_id)
+    int slot_id,
+    const struct RSCache* profile)
 {
-    return RSCache_IO_Dat2ModelDecode(io, slot_id);
+    return RSCache_IO_Dat2ModelDecode(io, slot_id, profile);
 }
 
 static inline void

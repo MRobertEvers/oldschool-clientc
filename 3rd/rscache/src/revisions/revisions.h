@@ -23,10 +23,14 @@
  *
  * 1. Add `rev_<epoch>_<name>.c` here with a single
  *    `RSCache_Profile<Name>(void)` starting from `RSCache_ProfileZero()`, and
- *    set all four identity fields (game, epoch, revision, quirks) plus any
- *    codec pins.
+ *    set all four identity fields (game, epoch, revision, quirks), any codec
+ *    pins an unmigrated datatype still reads, and `cache.rev`.
  * 2. Declare it below and add it to the table in revisions.c.
  * 3. Add its `#include` to rscache_unity.c.
+ * 4. Add its table, src/revisions/tables/<name>.c, with a slots macro in every
+ *    src/revisions/slots/slots_<area>.h, and register it (src/rscache_rev.c,
+ *    include/rscache_revs.h). A profile without a table cannot decode the
+ *    migrated datatypes: they assert `rev`.
  *
  * Do not add per-revision field logic to a datatype's decoder. If a revision
  * needs a field the shared codec does not have, either extend the codec behind a
@@ -54,6 +58,11 @@ RSCache_ProfileDat1Lc245_2(void);
  *  declared so revision=289 resolves. */
 struct RSCache
 RSCache_ProfileDat1Lc289(void);
+
+/** RS2 rev 377 on dat1 (`cache.rs377`): lc254's config layouts, the 377 synth
+ *  (filter + rt4 mixer). */
+struct RSCache
+RSCache_ProfileDat1Rs377(void);
 
 /* --- dat2 / js5 era ----------------------------------------------------- */
 
@@ -89,6 +98,11 @@ RSCache_ProfileDat2Void634(void);
 struct RSCache
 RSCache_ProfileDat2Rs643(void);
 
+/** `cache.void634` as manifests/manifest_rs634void.ini states it: revision 643
+ *  plus RSCACHE_QUIRK_VOID_RS634_NO_XTEAS. 643's forms throughout. */
+struct RSCache
+RSCache_ProfileDat2Rs643Void(void);
+
 /**
  * The 727 / pre-EoC branch (`cache.rs727_preeoc`). game=rs2 epoch=dat2
  * revision=727. Shares 643's container and geometry codecs; pins its own npc
@@ -101,6 +115,11 @@ RSCache_ProfileDat2Rs727(void);
 /** Kronos-flavoured OSRS 184 (`cache.kronos`). Carries RSCACHE_QUIRK_KRONOS. */
 struct RSCache
 RSCache_ProfileDat2Osrs184Kronos(void);
+
+/** Stock OSRS 184 (no quirks): Kronos's forms except the loc layout
+ *  (loc_osrs_v1, with the ambient_sound_retain byte). */
+struct RSCache
+RSCache_ProfileDat2Osrs184(void);
 
 /** OSRS 230 (`cache.osrs230`, manifests/manifest_osrs230.ini). */
 struct RSCache
@@ -159,7 +178,8 @@ RSCache_ProfileDat2Osrs243(void);
 
 /**
  * Profile by name, matching the manifest/CLI vocabulary: "lc254", "lc245_2",
- * "osrs230", "osrs239", "osrs184", "kronos", "530", "643", "727".
+ * "osrs230", "osrs239", "osrs184" (stock), "kronos" / "osrs184_kronos", "rs377",
+ * "530", "643", "rs643_void", "727".
  * Returns false and leaves *out untouched when the name is unknown.
  */
 bool

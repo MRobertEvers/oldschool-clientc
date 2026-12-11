@@ -45,7 +45,9 @@ struct cache_profile_entry
 
 static const struct cache_profile_entry CACHE_PROFILES[] = {
     { "cache.kronos", "kronos" },
-    { "cache.osrs184", "osrs184" },
+    /* Kronos-shaped: its locs consume exactly only with the Kronos quirk
+     * (EXCEPTIONS.md D9). "osrs184" names the stock build. */
+    { "cache.osrs184", "kronos" },
     { "cache.osrs230", "osrs230" },
     { "cache.osrs239", "osrs239" },
     { "cache.643", "643" },

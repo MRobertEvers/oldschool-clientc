@@ -55,15 +55,20 @@ only), `RSCache_RevForIdentity(game, epoch, revision, quirks)`.
 
 `struct RSCache` carries `const struct RSCache_Rev* rev`, set by every revision
 profile function, `RSCache_ProfileByName`, and `RSCache_ProfileForIdentity` on
-an exact match incl. quirks. NULL from `RSCache_ProfileZero`, for unlisted
-identities, and for profiles callers build by hand (many in src/torirsserver
-do). Tolerated in this phase; refusing comes at the end of the migration.
+an exact match incl. quirks. NULL from `RSCache_ProfileZero` and for
+unlisted identities: such a profile names no layout, and a migrated entry
+point refuses it (`RSCache_ProfileRev(cache)`, src/rscache_rev.h, asserts
+`rev` and that the profile's identity and quirks are the table's, so a quirk
+set by hand cannot silently choose a layout). Build a profile with a revision
+function, `RSCache_ProfileByName` or `RSCache_ProfileForIdentity`; an identity
+in real use with no table gets one (src/revisions/tables/).
 
 ## How a public entry point forwards
 
 Public functions keep their signatures; migrated, the body is
-`return cache->rev->obj.decode(buffer, out);` (falling back to the old path
-while `cache->rev` or the slot is NULL). It lives in the area's existing
+`return RSCache_ProfileRev(cache)->obj.decode(buffer, out);`, with one assert
+for the slot. There is no fallback for a profile without a table. It lives in
+the area's existing
 `src/datatypes/*.c` or a shim `src/forms/<area>/<area>_api.c`.
 `RSCache_<Type>Flags` / `CodecVersion` go once every table states the slot.
 

@@ -84,103 +84,21 @@ loc_flags_for_form(const struct RSCache_OpForm* form)
     return RSCACHE_CONFIG_LOC_DECODE_DAT2;
 }
 
-/* Empirical (TORIRS_LOC_SCAN exact-consumption over the jan2026 OSRS cache,
- * 60601/60601 files): OSRS >= 220 payload shapes apply, model ids stay plain
- * u16 (LARGE_MODEL_IDS made 15k files misalign — OSRS locs do not big-smart).
- * The loc group "revision" in modern caches is a unix timestamp; any value
- * past this threshold is a modern OSRS cache. */
-#define REV_LOC_OSRS_220_ARCHIVE_REV 2000
-
-/*
- * LEGACY-PROFILE BRIDGE -- delete when a NULL `cache->rev` is refused.
- *
- * A profile built by hand (RSCache_ProfileZero plus fields, or
- * RSCache_ProfileForIdentity of an identity no revision table lists) has no
- * revision table, so its flag word is derived the way the pre-forms
- * RSCache_Dat2ConfigLocFlags / RSCache_Dat2ConfigLocCodecVersion derived it,
- * verbatim: container, the OldSchool 220 gate (game revision, else the loc
- * group's archive revision), the Kronos quirk, the codec (a `cache.codec[]`
- * pin, else RS2 for an RS2 dat2 cache), and the 237 / 242 gates. The word then
- * names the form (loc_form_for_flags). Reached only when `cache->rev` is NULL.
- */
-static int
-loc_legacy_profile_flags(const struct RSCache* cache)
-{
-    assert(cache);
-    int flags = RSCache_IsDat1(cache) ? RSCACHE_CONFIG_LOC_DECODE_DAT
-                                      : RSCACHE_CONFIG_LOC_DECODE_DAT2;
-
-    /* Default false when the cache is unidentified: this is the pre-220 payload
-     * shape, and an unidentified cache with no archive revision is far more
-     * likely to be an old one than a modern one (a modern cache always carries a
-     * timestamp revision, which the threshold below catches). */
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_LOC, 220, REV_LOC_OSRS_220_ARCHIVE_REV, false) )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_OSRS_220;
-
-    /* The Kronos client omits a byte its stock contemporaries write. Not
-     * revision ordered, so only an explicit profile can say so. */
-    if( RSCache_HasQuirk(cache, RSCACHE_QUIRK_KRONOS) )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_KRONOS;
-
-    /* The codec decides the stream shape. An explicit pin from the revision
-     * module wins -- that is the point of the pin. */
-    int codec = RSCache_CodecVersionOr(
-        cache,
-        RSCACHE_TYPE_LOC,
-        RSCache_IsRs2Dat2(cache) ? RSCACHE_CODEC_LOC_RS2 : RSCACHE_CODEC_LOC_OSRS);
-    if( codec == RSCACHE_CODEC_LOC_RS2 || codec == RSCACHE_CODEC_LOC_RS2_727 ||
-        codec == RSCACHE_CODEC_LOC_RS2_530 )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_RS2;
-
-    if( codec == RSCACHE_CODEC_LOC_RS2_530 )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_RS2_530;
-
-    if( codec == RSCACHE_CODEC_LOC_RS2 || codec == RSCACHE_CODEC_LOC_RS2_727 )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS;
-
-    /* ObjectDefinition.method7965 in the supplied 727 client reads the nested
-     * opcode-1 model ids, opcode-24 animation, opcode-77/92 transforms and
-     * opcode-106 animation alternatives with readBigSmart(). */
-    if( codec == RSCACHE_CODEC_LOC_RS2_727 )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS;
-
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_LOC, 237, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-    {
-        flags |= RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS;
-        flags |= RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS;
-    }
-    if( RSCache_RevisionAtLeastOsrs(
-            cache, RSCACHE_TYPE_LOC, 242, RSCACHE_GROUP_REVISION_UNKNOWN, false) )
-        flags |= RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24;
-
-    return flags;
-}
-
-/* The form a profile's locs are laid out in: its revision's slot, or the
- * legacy bridge when the profile has no revision. */
+/* The form a profile's locs are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 loc_form_for_profile(const struct RSCache* cache)
 {
-    assert(cache);
-    if( cache->rev )
-    {
-        const struct RSCache_OpForm* form = cache->rev->loc.loc;
-        assert(form);
-        assert(form->record_size == sizeof(struct RSCache_Dat2ConfigLoc));
-        return form;
-    }
-    return loc_form_for_flags(loc_legacy_profile_flags(cache));
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->loc.loc;
+    assert(form);
+    assert(form->record_size == sizeof(struct RSCache_Dat2ConfigLoc));
+    return form;
 }
 
 int
 RSCache_Dat2ConfigLocFlags(const struct RSCache* cache)
 {
     assert(cache);
-    if( cache->rev )
-        return loc_flags_for_form(loc_form_for_profile(cache));
-    return loc_legacy_profile_flags(cache);
+    return loc_flags_for_form(loc_form_for_profile(cache));
 }
 
 struct RSCache_Dat2ConfigLoc*

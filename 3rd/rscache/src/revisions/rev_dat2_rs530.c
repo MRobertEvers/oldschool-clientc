@@ -14,7 +14,8 @@
  * archive.
  *
  * Sequence and obj are different streams from both contemporary OldSchool and
- * the later RS2 branches, so this profile pins their exact rev-530 codecs.
+ * the later RS2 branches: the sequence codec is pinned here, the obj form is
+ * the revision table's (tables/rs530.c).
  */
 
 struct RSCache
@@ -27,13 +28,13 @@ RSCache_ProfileDat2Rs530(void)
     cache.revision = 530;
     cache.quirks = RSCACHE_QUIRK_NONE;
 
-    cache.codec[RSCACHE_TYPE_LOC] = RSCACHE_CODEC_LOC_RS2_530;
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_530;
-    cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_530;
 
+    /* obj / npc / loc layouts are the revision table's slots (RSCACHE_REV_RS530),
+     * not codec pins. */
     /* FRAME is deliberately derived: rev 530 is FRAME_V1, below threshold 610. */
     cache.rev = &RSCACHE_REV_RS530;
 

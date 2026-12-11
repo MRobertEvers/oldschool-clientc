@@ -110,17 +110,22 @@ extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT2;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_OB2;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_EXT_V1;
 extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_OSRS_EXT_V2;
+extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_RS2_DAT1_SNIFF;
 
 /*
- * LEGACY BRIDGE -- delete with the NULL-rev tolerance.
+ * For bytes of unknown origin: a loose `.ob2` file, a plugin's shipped model,
+ * a body posted to a tool -- files no revision vouches for, which a caller
+ * decodes by naming this set (RSCache_ModelSetDecode). The file's trailer
+ * stamp names its form (none OB2, FF FF ob3_v1, FF FE ext_v2, FF FD mat_v2),
+ * and a stamped file its form rejects is retried as OB2. `author` is NULL:
+ * the set describes reading, not a revision that writes; to encode, name the
+ * format (RSCache_ModelEncodeFormat) or pass the provenance of the decode.
  *
- * The pre-forms behaviour, for callers with no profile in reach and for a
- * profile whose `rev` is NULL: sniff the stamp for every file, whatever the
- * revision, and retry as OB2 when the stamped decode rejects. `author` is
- * NULL: with no revision table the author is derived from the profile
- * (RSCache_ModelCodecVersion, src/datatypes/model.c).
+ * A caller that has the profile of the cache the bytes came from passes it
+ * instead (RSCache_ModelNewDecodeProfile): its revision's set may differ
+ * (dat1 decodes every file as OB2).
  */
-extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL;
+extern const struct RSCache_ModelSet RSCACHE_MODEL_SET_SNIFF;
 
 /** The form for an `enum RSCache_ModelFormat` (provenance->format, the format
  *  argument of RSCache_ModelEncodeFormat): OB2 -> ob2_v1, OB3 -> ob3_v1,

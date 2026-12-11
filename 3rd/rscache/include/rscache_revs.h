@@ -21,6 +21,8 @@ extern const struct RSCache_Rev RSCACHE_REV_LC225;
 extern const struct RSCache_Rev RSCACHE_REV_LC245_2;
 extern const struct RSCache_Rev RSCACHE_REV_LC254;
 extern const struct RSCache_Rev RSCACHE_REV_LC289;
+extern const struct RSCache_Rev RSCACHE_REV_RS377;
+extern const struct RSCache_Rev RSCACHE_REV_OSRS184;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS184_KRONOS;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS230;
 extern const struct RSCache_Rev RSCACHE_REV_OSRS231;
@@ -40,6 +42,7 @@ extern const struct RSCache_Rev RSCACHE_REV_RS558;
 extern const struct RSCache_Rev RSCACHE_REV_RS634;
 extern const struct RSCache_Rev RSCACHE_REV_RS634_VOID;
 extern const struct RSCache_Rev RSCACHE_REV_RS643;
+extern const struct RSCache_Rev RSCACHE_REV_RS643_VOID;
 extern const struct RSCache_Rev RSCACHE_REV_RS727;
 
 /** Every table above, in this header's order. */
@@ -57,9 +60,9 @@ RSCache_RevByName(const char* name);
 /**
  * The stock (quirk-free) table for an exact (game, epoch, revision), or NULL
  * when none is listed -- a lookup miss, not an error. No nearest-revision
- * borrowing. Quirk builds are not returned: (oldschool, dat2, 184) is NULL
- * because only the Kronos build of 184 is listed; use RSCache_RevForIdentity
- * or RSCache_RevByName for those.
+ * borrowing. Quirk builds are not returned: (oldschool, dat2, 184) is the
+ * stock osrs184 table, never osrs184_kronos; use RSCache_RevForIdentity or
+ * RSCache_RevByName for those.
  */
 const struct RSCache_Rev*
 RSCache_RevFor(

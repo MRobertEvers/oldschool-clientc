@@ -253,7 +253,7 @@ scene_add_model(
 
     if( !bytes )
         return 0;
-    decoded = RSCache_ModelNewDecode(bytes, (int)byte_count);
+    decoded = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)byte_count, NULL);
     free(bytes);
     if( !decoded )
         return 0;

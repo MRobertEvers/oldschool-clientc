@@ -16,6 +16,8 @@ const struct RSCache_Rev* const rscache_revs[] = {
     &RSCACHE_REV_LC245_2,
     &RSCACHE_REV_LC254,
     &RSCACHE_REV_LC289,
+    &RSCACHE_REV_RS377,
+    &RSCACHE_REV_OSRS184,
     &RSCACHE_REV_OSRS184_KRONOS,
     &RSCACHE_REV_OSRS230,
     &RSCACHE_REV_OSRS231,
@@ -35,6 +37,7 @@ const struct RSCache_Rev* const rscache_revs[] = {
     &RSCACHE_REV_RS634,
     &RSCACHE_REV_RS634_VOID,
     &RSCACHE_REV_RS643,
+    &RSCACHE_REV_RS643_VOID,
     &RSCACHE_REV_RS727,
 };
 

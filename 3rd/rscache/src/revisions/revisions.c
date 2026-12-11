@@ -26,8 +26,12 @@ static const struct revision_entry REVISIONS[] = {
     { "lc254", RSCache_ProfileDat1Lc254 },
     { "lc245_2", RSCache_ProfileDat1Lc245_2 },
     { "lc289", RSCache_ProfileDat1Lc289 },
+    { "rs377", RSCache_ProfileDat1Rs377 },
     /* dat2 */
-    { "osrs184", RSCache_ProfileDat2Osrs184Kronos },
+    /* Stock 184. `cache.osrs184` is a Kronos-shaped cache (EXCEPTIONS.md D9)
+     * and is opened as "kronos". */
+    { "osrs184", RSCache_ProfileDat2Osrs184 },
+    { "osrs184_kronos", RSCache_ProfileDat2Osrs184Kronos },
     { "kronos", RSCache_ProfileDat2Osrs184Kronos },
     { "osrs230", RSCache_ProfileDat2Osrs230 },
     { "osrs231", RSCache_ProfileDat2Osrs231 },
@@ -52,6 +56,8 @@ static const struct revision_entry REVISIONS[] = {
     { "void634", RSCache_ProfileDat2Void634 },
     { "643", RSCache_ProfileDat2Rs643 },
     { "rs643", RSCache_ProfileDat2Rs643 },
+    /* cache.void634 as manifest_rs634void.ini states it (revision 643). */
+    { "rs643_void", RSCache_ProfileDat2Rs643Void },
     { "727", RSCache_ProfileDat2Rs727 },
     { "rs727", RSCache_ProfileDat2Rs727 },
 };

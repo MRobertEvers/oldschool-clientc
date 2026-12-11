@@ -166,7 +166,7 @@ app_plugin_geometry_settle(struct App* app)
 /*
  * Decode a plugin's model file and hold it at `handle`.
  *
- * RSCache_ModelNewDecode sniffs the format off the file's own trailer magic
+ * RSCACHE_MODEL_SET_SNIFF names the format by the file's own trailer magic
  * (OB2 / OB3 / V2 / V3) and never consults the booted revision's profile,
  * which is the property that makes a shipped model portable: one file decodes
  * the same way under every cache this client boots. Nothing here may key off
@@ -195,7 +195,7 @@ app_plugin_model_publish(
     if( size <= 0 )
         return 0;
 
-    decoded = RSCache_ModelNewDecode((uint8_t*)data, size);
+    decoded = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, (uint8_t const*)data, size, NULL);
     if( !decoded )
         return 0;
 

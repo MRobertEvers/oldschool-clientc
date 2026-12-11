@@ -9,12 +9,11 @@
  *
  *   1. Every form passes RSCache_OpFormVerify.
  *   2. Slots: every revision table's loc slot is the form whose flag word the
- *      old derivation (RSCache_Dat2ConfigLocFlags incl. codec pins and the
- *      Kronos quirk) gave that revision's profile; the new Flags agrees with
- *      the old on those profiles and on a sweep of hand-built (rev == NULL)
- *      ones over games, epochs, revisions, archive revisions, quirks and pins,
- *      and a hand-built profile decodes like the old code wherever its word
- *      names a form.
+ *      old derivation (RSCache_Dat2ConfigLocFlags incl. the codec pins the
+ *      profile functions used to set, test/oracle_pins.h, and the Kronos
+ *      quirk) gave that revision's profile; the new Flags agrees with the old
+ *      on those profiles, and each profile decodes and encodes generated
+ *      records like the old code.
  *   3. Per form: thousands of pseudo-random valid opcode streams written in
  *      that form's layout (fixed seed; every opcode, present/absent
  *      combinations, boundary ids below/above 0xFFFF and 32767, nested and
@@ -63,6 +62,7 @@
 #include "rsbuffer.h"
 #include "rscache.h"
 #include "rscache_alloc.h"
+#include "oracle_pins.h"
 #include "rscache_presence.h"
 #include "rscache_profile.h"
 #include "rscache_revs.h"
@@ -1708,9 +1708,14 @@ test_slots(void)
         "osrs232", "osrs233", "osrs234", "osrs235", "osrs236", "osrs237", "osrs238", "osrs239",
         "osrs241", "osrs242", "osrs243", "530",     "rs530",   "558",     "rs558",   "634",
         "rs634",   "void634", "643",     "rs643",   "727",     "rs727",
+        "rs377",   "osrs184_kronos",     "rs643_void",
     };
     bool covered[64] = { false };
     assert(rscache_revs_count <= 64);
+
+    /* One record with a bit of everything, in each layout. */
+    struct Stream* s = malloc(sizeof(*s));
+    assert(s);
 
     for( size_t n = 0; n < sizeof(names) / sizeof(names[0]); n++ )
     {
@@ -1725,7 +1730,9 @@ test_slots(void)
                 covered[i] = true;
         }
 
-        int old_flags = Old_Dat2ConfigLocFlags(&profile);
+        /* The oracle reads the loc pin the profile function used to set. */
+        struct RSCache pinned = oracle_historical_pins(profile);
+        int old_flags = Old_Dat2ConfigLocFlags(&pinned);
         const struct RSCache_OpForm* want = form_of_flags(old_flags);
         if( profile.rev->loc.loc != want )
             printf("   %s (%s): slot %s, old derivation flags 0x%x\n",
@@ -1736,11 +1743,37 @@ test_slots(void)
         RSCACHE_CHECK(want != NULL);
         RSCACHE_CHECK(profile.rev->loc.loc == want);
 
-        /* The public answer, through the slot and through the bridge. */
+        /* The public answer, through the slot. */
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&profile), old_flags);
-        struct RSCache bare = profile;
-        bare.rev = NULL;
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&bare), old_flags);
+
+        /* A profile decode and encode agree with the oracle's on that profile. */
+        if( want )
+        {
+            int idx = 0;
+            while( k_forms[idx].form != want )
+                idx++;
+            for( int round = 0; round < 8; round++ )
+            {
+                gen_stream(s, &k_forms[idx], 12);
+                struct RSCache_Dat2ConfigLoc* oa =
+                    Old_Dat2ConfigLocNewDecodeProfile(&pinned, (char*)s->data, s->size);
+                struct RSCache_Dat2ConfigLoc* ob =
+                    RSCache_Dat2ConfigLocNewDecodeProfile(&profile, (char*)s->data, s->size);
+                RSCACHE_CHECK(loc_diff(oa, ob) == NULL);
+                uint32_t bound = Old_Dat2ConfigLocEncodeBound(oa);
+                uint8_t* ea = malloc(bound);
+                uint8_t* eb = malloc(bound);
+                assert(ea);
+                assert(eb);
+                uint32_t na = Old_Dat2ConfigLocEncode(&pinned, oa, ea, bound);
+                uint32_t nb = RSCache_Dat2ConfigLocEncode(&profile, oa, eb, bound);
+                RSCACHE_CHECK(na == nb && memcmp(ea, eb, na) == 0);
+                free(ea);
+                free(eb);
+                Old_Dat2ConfigLocFree(oa);
+                RSCache_Dat2ConfigLocFree(ob);
+            }
+        }
 
         /* ProfileForIdentity reaches the same table. */
         struct RSCache by_id = RSCache_ProfileForIdentity(
@@ -1755,136 +1788,7 @@ test_slots(void)
         RSCACHE_CHECK(covered[i]);
     }
 
-    /* Hand-built profiles (rev == NULL): the bridge agrees with the old
-     * derivation over games, epochs, revisions, archive revisions, quirks and
-     * pins; wherever the word names a form, a profile decode agrees too. */
-    static const int games[] = { RSCACHE_GAME_UNSET, RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-    static const int epochs[] = { RSCACHE_EPOCH_UNSET, RSCACHE_EPOCH_DAT1, RSCACHE_EPOCH_DAT2 };
-    static const int revisions[] = { RSCACHE_REVISION_UNKNOWN, 1, 184, 219, 220, 236, 237, 241,
-                                     242, 243, 254, 530, 643, 727 };
-    static const int32_t archive_revs[] = { RSCACHE_GROUP_REVISION_UNKNOWN, 0, 1999, 2000,
-                                            1700000000 };
-    static const uint32_t quirks[] = { RSCACHE_QUIRK_NONE, RSCACHE_QUIRK_KRONOS,
-                                       RSCACHE_QUIRK_VOID_RS634_NO_XTEAS,
-                                       RSCACHE_QUIRK_KRONOS | RSCACHE_QUIRK_VOID_RS634_NO_XTEAS };
-
-    /* One record with a bit of everything, in each layout. */
-    struct Stream* s = malloc(sizeof(*s));
-    assert(s);
-
-    int mismatches = 0;
-    int decode_mismatches = 0;
-    int profiles = 0;
-    int formless = 0;
-    int formless_words[32];
-    int formless_word_count = 0;
-    for( size_t g = 0; g < sizeof(games) / sizeof(games[0]); g++ )
-        for( size_t e = 0; e < sizeof(epochs) / sizeof(epochs[0]); e++ )
-            for( size_t r = 0; r < sizeof(revisions) / sizeof(revisions[0]); r++ )
-                for( size_t a = 0; a < sizeof(archive_revs) / sizeof(archive_revs[0]); a++ )
-                    for( size_t q = 0; q < sizeof(quirks) / sizeof(quirks[0]); q++ )
-                        for( int pin = 0; pin <= 4; pin++ )
-                        {
-                            struct RSCache cache = RSCache_ProfileZero();
-                            cache.game = games[g];
-                            cache.epoch = epochs[e];
-                            cache.revision = revisions[r];
-                            cache.quirks = quirks[q];
-                            RSCache_ProfileSetGroupRevision(
-                                &cache, RSCACHE_TYPE_LOC, archive_revs[a]);
-                            cache.codec[RSCACHE_TYPE_LOC] = (int16_t)pin;
-                            profiles++;
-                            int old_flags = Old_Dat2ConfigLocFlags(&cache);
-                            if( RSCache_Dat2ConfigLocFlags(&cache) != old_flags )
-                                mismatches++;
-                            const struct RSCache_OpForm* form = form_of_flags(old_flags);
-                            if( !form )
-                            {
-                                formless++;
-                                bool seen = false;
-                                for( int k = 0; k < formless_word_count; k++ )
-                                    seen = seen || formless_words[k] == old_flags;
-                                if( !seen && formless_word_count < 32 )
-                                    formless_words[formless_word_count++] = old_flags;
-                                continue;
-                            }
-                            if( profiles % 7 != 0 )
-                                continue;
-                            int idx = 0;
-                            while( k_forms[idx].form != form )
-                                idx++;
-                            gen_stream(s, &k_forms[idx], 12);
-                            struct RSCache_Dat2ConfigLoc* oa = Old_Dat2ConfigLocNewDecodeProfile(
-                                &cache, (char*)s->data, s->size);
-                            struct RSCache_Dat2ConfigLoc* ob = RSCache_Dat2ConfigLocNewDecodeProfile(
-                                &cache, (char*)s->data, s->size);
-                            if( loc_diff(oa, ob) )
-                                decode_mismatches++;
-                            uint32_t bound = Old_Dat2ConfigLocEncodeBound(oa);
-                            uint8_t* ea = malloc(bound);
-                            uint8_t* eb = malloc(bound);
-                            assert(ea);
-                            assert(eb);
-                            uint32_t na = Old_Dat2ConfigLocEncode(&cache, oa, ea, bound);
-                            uint32_t nb = RSCache_Dat2ConfigLocEncode(&cache, oa, eb, bound);
-                            if( na != nb || memcmp(ea, eb, na) != 0 )
-                                decode_mismatches++;
-                            free(ea);
-                            free(eb);
-                            Old_Dat2ConfigLocFree(oa);
-                            RSCache_Dat2ConfigLocFree(ob);
-                        }
     free(s);
-    printf("   %d hand-built profiles compared; %d give a word no layout has:", profiles, formless);
-    for( int k = 0; k < formless_word_count; k++ )
-        printf(" 0x%x", (unsigned)formless_words[k]);
-    printf("\n");
-    RSCACHE_CHECK_EQ(mismatches, 0);
-    RSCACHE_CHECK_EQ(decode_mismatches, 0);
-
-    /* The identities a manifest can name (RSCache_ProfileForIdentity, which
-     * sets `rev` only for a listed one) with the loc group revisions tools set:
-     * which of those give a word no layout has. Reported, not checked. */
-    {
-        static const int id_games[] = { RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-        static const int id_epochs[] = { RSCACHE_EPOCH_DAT1, RSCACHE_EPOCH_DAT2 };
-        static const int id_revs[] = { RSCACHE_REVISION_UNKNOWN, 184, 210, 225, 230, 237, 240,
-                                       242, 250, 254, 289, 317, 377, 530, 558, 600, 634, 643,
-                                       700, 727 };
-        static const uint32_t id_quirks[] = { RSCACHE_QUIRK_NONE, RSCACHE_QUIRK_KRONOS };
-        static const int32_t id_archive[] = { RSCACHE_GROUP_REVISION_UNKNOWN, 1999, 1700000000 };
-        int listed_diverge = 0;
-        for( size_t g = 0; g < 2; g++ )
-            for( size_t e = 0; e < 2; e++ )
-                for( size_t r = 0; r < sizeof(id_revs) / sizeof(id_revs[0]); r++ )
-                    for( size_t q = 0; q < 2; q++ )
-                        for( size_t a = 0; a < 3; a++ )
-                        {
-                            struct RSCache p = RSCache_ProfileForIdentity(
-                                id_games[g], id_epochs[e], id_revs[r], id_quirks[q]);
-                            RSCache_ProfileSetGroupRevision(&p, RSCACHE_TYPE_LOC, id_archive[a]);
-                            int old_flags = Old_Dat2ConfigLocFlags(&p);
-                            if( p.rev )
-                            {
-                                if( RSCache_Dat2ConfigLocFlags(&p) != old_flags )
-                                    listed_diverge++;
-                                continue;
-                            }
-                            if( form_of_flags(old_flags) )
-                                continue;
-                            printf("   unlisted identity game=%d epoch=%d rev=%d quirks=%u "
-                                   "archive=%d: word 0x%x has no form\n",
-                                   id_games[g],
-                                   id_epochs[e],
-                                   id_revs[r],
-                                   (unsigned)id_quirks[q],
-                                   (int)id_archive[a],
-                                   (unsigned)old_flags);
-                        }
-        printf("   listed identities whose slot differs from the old derivation once a loc "
-               "archive revision is set: %d\n",
-               listed_diverge);
-    }
 
     /* Not a check: where a revision profile meets a loc group revision, the
      * old derivation could add the OldSchool 220 payloads to an RS2 or dat1
@@ -1896,9 +1800,10 @@ test_slots(void)
         struct RSCache profile;
         RSCache_ProfileByName(divergent[n], &profile);
         RSCache_ProfileSetGroupRevision(&profile, RSCACHE_TYPE_LOC, 1700000000);
+        struct RSCache pinned = oracle_historical_pins(profile);
         printf("   %s + loc archive revision 1700000000: old flags 0x%x, slot %s (0x%x)\n",
                divergent[n],
-               (unsigned)Old_Dat2ConfigLocFlags(&profile),
+               (unsigned)Old_Dat2ConfigLocFlags(&pinned),
                profile.rev->loc.loc->name,
                (unsigned)RSCache_Dat2ConfigLocFlags(&profile));
     }

@@ -278,6 +278,17 @@ resolve_profile(
         fprintf(stderr, "Resolved profile identity is unset\n");
         return 0;
     }
+    if( !out->rev )
+    {
+        fprintf(stderr,
+                "No revision table for game=%s epoch=%s revision=%s (quirks %s): this "
+                "library cannot decode that cache\n",
+                game_name,
+                epoch_name,
+                revision_text,
+                quirks_list ? quirks_list : "none");
+        return 0;
+    }
     return 1;
 }
 

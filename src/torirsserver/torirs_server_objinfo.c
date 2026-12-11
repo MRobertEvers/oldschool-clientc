@@ -552,13 +552,9 @@ record(
 int
 ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack)
 {
-    struct RSCache profile = RSCache_ProfileZero();
+    struct RSCache profile = ToriRSServer_CacheProfile();
     struct ToriRSServerKindRecords records;
     int loaded = 0;
-
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
 
     /* The server pack's client records: the merge of the tree, encoded by the
      * codec this decoder reads. */

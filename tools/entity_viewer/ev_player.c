@@ -79,7 +79,7 @@ ev_model_load_file(const char* path)
         return NULL;
     }
     fclose(f);
-    rs = RSCache_ModelNewDecode(bytes, (int)len);
+    rs = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, bytes, (int)len, NULL);
     free(bytes);
     if( !rs )
     {

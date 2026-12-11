@@ -11,8 +11,8 @@
  * src/forms/loc/ directory and src/revisions/slots/slots_loc.h. See
  * src/forms/README.md.
  *
- * Every revision states the member (src/revisions/slots/slots_loc.h). A public
- * entry point uses its legacy-profile bridge ONLY when `cache->rev` is NULL.
+ * Every revision states the member (src/revisions/slots/slots_loc.h). A profile
+ * without a revision table is refused (RSCache_ProfileRev asserts).
  */
 
 #include "loc_forms.h"

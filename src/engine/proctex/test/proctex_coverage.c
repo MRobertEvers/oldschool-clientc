@@ -440,6 +440,12 @@ main(int argc, char** argv)
             return 1;
         }
         profile = RSCache_ProfileForIdentity(game, epoch, atoi(revision_text), quirks);
+        if( !profile.rev )
+        {
+            fprintf(stderr, "proctex_coverage: no revision table for that identity\n");
+            RSCache_Dat2DiskFree(disk);
+            return 1;
+        }
     }
     else if( !RSCache_ProfileByName("643", &profile) )
     {

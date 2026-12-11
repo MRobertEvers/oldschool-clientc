@@ -9,6 +9,7 @@
 #include "rscache_test.h"
 
 #include <rscache.h>
+#include <rscache_revs.h>
 
 static void
 test_profile_zero(void)
@@ -116,16 +117,17 @@ test_profile_for_identity(void)
     RSCACHE_CHECK_EQ(cache.revision, 250);
     RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_SEQUENCE], RSCACHE_CODEC_AUTO);
 
-    /* RS2 dat2 exact match borrows loc codec pin. */
+    /* A listed identity reaches its revision table; an unlisted one has none. */
+    RSCACHE_CHECK(cache.rev == NULL);
     cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643, 0);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_LOC], RSCACHE_CODEC_LOC_RS2);
+    RSCACHE_CHECK(cache.rev == &RSCACHE_REV_RS643);
 
     cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 727, 0);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_LOC], RSCACHE_CODEC_LOC_RS2_727);
+    RSCACHE_CHECK(cache.rev == &RSCACHE_REV_RS727);
 
     /* The 530 row preserves its critical boundary: skeleton V3, frame V1. */
     cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 530, 0);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_LOC], RSCACHE_CODEC_LOC_RS2_530);
+    RSCACHE_CHECK(cache.rev == &RSCACHE_REV_RS530);
     RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAMEMAP], RSCACHE_CODEC_FRAMEMAP_V3);
     RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_AUTO);
     RSCACHE_CHECK_EQ(RSCache_Dat2FrameCodecVersion(&cache), RSCACHE_CODEC_FRAME_V1);
@@ -338,14 +340,11 @@ test_loc_flags(void)
     RSCACHE_CHECK(flags & RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS);
     RSCACHE_CHECK(flags & RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS);
 
-    /* Archive revision path through ProfileForIdentity + SetGroupRevision. */
-    struct RSCache by_archive = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, RSCACHE_REVISION_UNKNOWN, 0);
-    RSCache_ProfileSetGroupRevision(&by_archive, RSCACHE_TYPE_LOC, 1767694604);
-    RSCACHE_CHECK(RSCache_Dat2ConfigLocFlags(&by_archive) & RSCACHE_CONFIG_LOC_DECODE_OSRS_220);
-
+    /* The loc layout is the revision table's, not the group's archive
+     * revision: a group revision set on a listed profile changes nothing. */
+    struct RSCache by_archive = osrs230;
     RSCache_ProfileSetGroupRevision(&by_archive, RSCACHE_TYPE_LOC, 997);
-    RSCACHE_CHECK(!(RSCache_Dat2ConfigLocFlags(&by_archive) & RSCACHE_CONFIG_LOC_DECODE_OSRS_220));
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&by_archive), RSCache_Dat2ConfigLocFlags(&osrs230));
 }
 
 static void

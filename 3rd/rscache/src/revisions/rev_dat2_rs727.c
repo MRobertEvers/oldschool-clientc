@@ -59,7 +59,6 @@ RSCache_ProfileDat2Rs727(void)
 
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool,
      * none of which moved between the two revisions. */
-    cache.codec[RSCACHE_TYPE_LOC] = RSCACHE_CODEC_LOC_RS2_727;
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
@@ -68,12 +67,8 @@ RSCache_ProfileDat2Rs727(void)
     cache.codec[RSCACHE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727;
     cache.codec[RSCACHE_TYPE_BAS] = RSCACHE_CODEC_BAS_RS2_727;
 
-    /* New at this branch. Both would also be derived from revision >= 669/670,
-     * but stating them keeps the revision the only thing a reader has to trust:
-     * the profile says which stream it speaks. */
-    cache.codec[RSCACHE_TYPE_NPC] = RSCACHE_CODEC_NPC_RS2_BUILD669;
-    cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_BUILD670;
-
+    /* The npc (build 669) and obj (build 670) streams new at this branch, and
+     * the loc one, are the revision table's slots (RSCACHE_REV_RS727). */
     cache.rev = &RSCACHE_REV_RS727;
 
     return cache;

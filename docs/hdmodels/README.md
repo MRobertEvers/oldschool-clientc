@@ -37,7 +37,8 @@ No subject here uses render type 3 (sphere); that family is covered by
 ## Two formats, and why they differ
 
 **Models are raw cache archives** (`.ob3`). Not a pre-digested form — the point
-is that the viewer runs them through the real `RSCache_ModelNewDecode`, so an
+is that the viewer runs them through the real decoder (`RSCache_ModelSetDecode`
+with `RSCACHE_MODEL_SET_SNIFF`, which reads the format off the trailer), so an
 exported file exercises format detection and the complex-texture decode. OB3 is
 the only layout that carries the cylinder/cube/sphere mapping parameters the HD
 kernels need. Because they are raw, they are **uploaded to the server**, which

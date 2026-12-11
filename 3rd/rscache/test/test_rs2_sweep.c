@@ -814,6 +814,11 @@ main(int argc, char** argv)
             return 1;
         }
         default_profile = RSCache_ProfileForIdentity(game, epoch, atoi(revision_text), quirks);
+        if( !default_profile.rev )
+        {
+            fprintf(stderr, "test_rs2_sweep: no revision table for that identity\n");
+            return 1;
+        }
     }
     else if( !RSCache_ProfileByName("643", &default_profile) )
     {

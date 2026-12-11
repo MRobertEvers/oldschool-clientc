@@ -50,6 +50,7 @@
 
 #define _GNU_SOURCE
 #include "rscache.h"
+#include "rscache_revs.h"
 #include "rscache_alloc.h"
 #include "rscache_test.h"
 
@@ -436,7 +437,7 @@ record_codec(
 {
     struct RSCache_ModelProvenance* prov = NULL;
     struct RSCache_Model* m = old ? Oracle_ModelNewDecodeProvenance(data, size, &prov)
-                                  : RSCache_ModelNewDecodeProvenance(data, size, &prov);
+                                  : RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, data, size, &prov);
     rec_model(r, m);
     rec_prov(r, prov);
     if( !m )
@@ -741,7 +742,7 @@ compare_one(
     const char* new_form = "-";
     {
         struct RSCache_ModelProvenance* p = NULL;
-        struct RSCache_Model* m = RSCache_ModelNewDecodeProvenance(copy, size, &p);
+        struct RSCache_Model* m = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, copy, size, &p);
         new_accepted = m != NULL;
         if( p && p->form )
             new_form = p->form->name;
@@ -750,12 +751,12 @@ compare_one(
     }
 
     /* The profile-driven decode reads the same set for OSRS (and, for an
-     * unstamped file, for dat1) as the legacy bridge: same answer. */
+     * unstamped file, for dat1) as the sniffing set: same answer. */
     {
         struct RSCache_ModelProvenance* p1 = NULL;
         struct RSCache_ModelProvenance* p2 = NULL;
         struct RSCache_Model* m1 = RSCache_ModelNewDecodeProfileProvenance(&g_osrs239, copy, size, &p1);
-        struct RSCache_Model* m2 = RSCache_ModelNewDecodeProvenance(copy, size, &p2);
+        struct RSCache_Model* m2 = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, copy, size, &p2);
         struct rec r1 = { 0 }, r2 = { 0 };
         rec_model(&r1, m1);
         rec_prov(&r1, p1);
@@ -804,7 +805,7 @@ compare_one(
         if( new_accepted && stamp != RSCACHE_MODEL_STAMP_NONE )
         {
             const struct RSCache_ModelForm* stamped =
-                RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL.by_stamp[stamp];
+                RSCACHE_MODEL_SET_SNIFF.by_stamp[stamp];
             struct RSCache_Model* sm = stamped->new_decode(copy, size, NULL);
             if( !sm )
             {
@@ -879,7 +880,7 @@ compare_one(
     if( require_byte_exact && new_accepted )
     {
         struct RSCache_ModelProvenance* prov = NULL;
-        struct RSCache_Model* m = RSCache_ModelNewDecodeProvenance(copy, size, &prov);
+        struct RSCache_Model* m = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, copy, size, &prov);
         uint32_t cap = RSCache_ModelEncodeBound(m, prov) + 64u;
         uint8_t* out = malloc(cap);
         assert(out);
@@ -1478,10 +1479,17 @@ part_sets(void)
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_rs643) == &RSCACHE_MODEL_FORM_OB3_V1);
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_lc254) == &RSCACHE_MODEL_FORM_OB2_V1);
 
-    /* A profile built by hand (NULL rev) takes the legacy bridge. */
-    struct RSCache zero = RSCache_ProfileZero();
-    RSCACHE_CHECK(RSCache_ModelSetFor(&zero) == &RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL);
-    RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(&zero), Oracle_ModelCodecVersion(&zero));
+    /* Every listed revision authors in the format the pre-forms ladder chose
+     * for its identity. */
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        const struct RSCache_Rev* t = rscache_revs[i];
+        struct RSCache p = RSCache_ProfileForIdentity(t->game, t->epoch, t->revision, t->quirks);
+        RSCACHE_CHECK(p.rev == t);
+        RSCACHE_CHECK(RSCache_ModelSetFor(&p) == t->model.models);
+        RSCACHE_CHECK(RSCache_ModelAuthorForm(&p) == t->model.models->author);
+        RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(&p), Oracle_ModelCodecVersion(&p));
+    }
 }
 
 int

@@ -1,6 +1,6 @@
 /*
  * loc_rs2_v3: RS2 727 locs (flag word RS2 | RS2_NESTED_MODELS | LARGE_MODEL_IDS;
- * codec pin RSCACHE_CODEC_LOC_RS2_727).
+ * once codec pin 3).
  *
  * loc_rs2_v2 with every model, animation and transform id a big-smart
  * (ObjectDefinition.method7965 in the 727 client): the nested 1/5 lists, 24,

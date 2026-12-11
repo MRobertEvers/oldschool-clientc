@@ -255,10 +255,7 @@ open_cache(
 {
     struct RSCache_Dat2Disk* disk;
 
-    *profile = RSCache_ProfileZero();
-    profile->game = RSCACHE_GAME_OLDSCHOOL;
-    profile->epoch = RSCACHE_EPOCH_DAT2;
-    profile->revision = TORIRSSERVER_CACHE_REVISION;
+    *profile = ToriRSServer_CacheProfile();
 
     disk = RSCache_Dat2DiskNewFromDirectory(cache_dir);
     if( disk )

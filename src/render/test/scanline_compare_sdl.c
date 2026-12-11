@@ -1452,6 +1452,11 @@ main(
         int revision = rev_env ? atoi(rev_env) : 254;
         struct RSCache profile = RSCache_ProfileForIdentity(
             RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, revision, RSCACHE_QUIRK_NONE);
+        if( !profile.rev )
+        {
+            fprintf(stderr, "scanline_compare: no revision table for rs2 dat1 %d\n", revision);
+            return 1;
+        }
         CacheProvider_SetProfile(viewer.provider, &profile);
     }
 

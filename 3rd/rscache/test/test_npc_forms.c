@@ -12,8 +12,8 @@
  *      plus all-absent and all-present records; empty and long lists; model
  *      ids below and above 0xFFFF; params; entity ops; multi 106/118;
  *      out-of-range movement sounds the encoder must refuse), old-encode ==
- *      new-encode, byte for byte, through a hand-built profile (legacy bridge),
- *      the revision profile (slot) and the form directly. Each encoding is then
+ *      new-encode, byte for byte, through the revision profile (slot) and the
+ *      form directly. Each encoding is then
  *      decoded by EVERY form, old and new (whole-record and the per-opcode
  *      DecodeOp/Finish protocol), and the records compared field for field
  *      (presence, defaults, derived footprint, `_consumed`).
@@ -27,9 +27,9 @@
  *      entry decodes identically through old and new and re-encodes to the
  *      same bytes.
  *   5. Slots: every revision table's npc slots are the form the old
- *      derivation (RSCache_Dat2ConfigNpcFlags, incl. the rs727 pin) selects
- *      for that revision's profile; the new Flags agrees with the old on
- *      those profiles and on a sweep of hand-built (rev == NULL) ones.
+ *      derivation (RSCache_Dat2ConfigNpcFlags, incl. the rs727 pin the profile
+ *      function used to set, test/oracle_pins.h) selects for that revision's
+ *      profile; the new Flags agrees with the old on those profiles.
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -57,6 +57,7 @@
 #include "rsbuffer.h"
 #include "rscache.h"
 #include "rscache_alloc.h"
+#include "oracle_pins.h"
 #include "rscache_presence.h"
 #include "rscache_profile.h"
 #include "rscache_revs.h"
@@ -1132,9 +1133,9 @@ npc_per_op_new(
 }
 
 /*
- * Decode `bytes` as form `j` six ways -- the oracle through a hand-built
- * profile; the new public entry point through the same profile (legacy
- * bridge) and through the revision profile (slot); the driver directly; and
+ * Decode `bytes` as form `j` five ways -- the oracle through a hand-built
+ * profile; the new public entry point through the revision profile (slot);
+ * the driver directly; and
  * the per-opcode protocol old and new -- and require identical records and
  * identical log transcripts.
  */
@@ -1151,10 +1152,8 @@ npc_decode_compare(
     capture_to(&capture, 0);
     struct RSCache_Dat2ConfigNpc* old_rec = Old_Dat2ConfigNpcNewDecodeProfile(&g_hand[j], data, size);
     capture_to(&capture, 1);
-    struct RSCache_Dat2ConfigNpc* bridge_rec = RSCache_Dat2ConfigNpcNewDecodeProfile(&g_hand[j], data, size);
-    capture_to(&capture, 2);
     struct RSCache_Dat2ConfigNpc* slot_rec = RSCache_Dat2ConfigNpcNewDecodeProfile(&g_rev[j], data, size);
-    capture_to(&capture, 3);
+    capture_to(&capture, 2);
     struct RSCache_Dat2ConfigNpc* direct_rec = calloc(1, sizeof(*direct_rec));
     assert(direct_rec);
     struct RSCache_Buffer buffer;
@@ -1162,15 +1161,15 @@ npc_decode_compare(
     RSCache_OpStreamDecode(k_npc_forms[j].form, direct_rec, &buffer);
     struct RSCache_Dat2ConfigNpc per_op_old;
     struct RSCache_Dat2ConfigNpc per_op_new;
-    capture_to(&capture, 4);
+    capture_to(&capture, 3);
     npc_per_op_old(&per_op_old, &g_hand[j], data, size);
-    capture_to(&capture, 5);
+    capture_to(&capture, 4);
     npc_per_op_new(&per_op_new, &g_rev[j], data, size);
     capture_restore(&capture);
     g_npc_decodes++;
 
     long bytes_logged = 0;
-    bool same_logs = capture_same(&capture, 0, 4, &bytes_logged) && capture_same(&capture, 4, 2, NULL);
+    bool same_logs = capture_same(&capture, 0, 3, &bytes_logged) && capture_same(&capture, 3, 2, NULL);
     g_npc_log_bytes += bytes_logged;
     capture_close(&capture);
     if( !same_logs )
@@ -1182,9 +1181,7 @@ npc_decode_compare(
         }
     }
 
-    const char* diff = npc_diff(old_rec, bridge_rec);
-    if( !diff )
-        diff = npc_diff(old_rec, slot_rec);
+    const char* diff = npc_diff(old_rec, slot_rec);
     if( !diff )
         diff = npc_diff(old_rec, direct_rec);
     if( !diff )
@@ -1199,7 +1196,6 @@ npc_decode_compare(
     }
 
     Old_Dat2ConfigNpcFree(old_rec);
-    RSCache_Dat2ConfigNpcFree(bridge_rec);
     RSCache_Dat2ConfigNpcFree(slot_rec);
     RSCache_Dat2ConfigNpcFree(direct_rec);
     Old_Dat2ConfigNpcFreeInplace(&per_op_old);
@@ -1292,10 +1288,8 @@ npc_encode_compare(
     bool mangle_all)
 {
     uint32_t old_len = Old_Dat2ConfigNpcEncodeProfile(&g_hand[j], r, g_old_bytes, NPC_ENCODE_CAP);
-    uint32_t bridge_len = RSCache_Dat2ConfigNpcEncodeProfile(&g_hand[j], r, g_new_bytes, NPC_ENCODE_CAP);
-    uint32_t slot_len = RSCache_Dat2ConfigNpcEncodeProfile(&g_rev[j], r, g_alt_bytes, NPC_ENCODE_CAP);
-    bool same = old_len == bridge_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0 &&
-                old_len == slot_len && memcmp(g_old_bytes, g_alt_bytes, old_len) == 0;
+    uint32_t slot_len = RSCache_Dat2ConfigNpcEncodeProfile(&g_rev[j], r, g_new_bytes, NPC_ENCODE_CAP);
+    bool same = old_len == slot_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0;
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, g_alt_bytes, NPC_ENCODE_CAP);
@@ -1314,14 +1308,13 @@ npc_encode_compare(
         if( g_npc_encode_mismatch++ < 10 )
         {
             printf(
-                "   encode mismatch as %s: old %u, bridge %u, slot %u, direct %u bytes\n",
+                "   encode mismatch as %s: old %u, slot %u, direct %u bytes\n",
                 k_npc_forms[j].name,
                 old_len,
-                bridge_len,
                 slot_len,
                 direct_len);
             report_bytes("old", g_old_bytes, (int)old_len);
-            report_bytes("new", g_new_bytes, (int)bridge_len);
+            report_bytes("new", g_new_bytes, (int)slot_len);
         }
         return;
     }
@@ -1366,7 +1359,8 @@ test_npc_dat2(void)
     for( int j = 0; j < NPC_FORM_COUNT; j++ )
     {
         RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&g_hand[j]), k_npc_forms[j].flags);
-        RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&g_rev[j]), k_npc_forms[j].flags);
+        struct RSCache pinned = oracle_historical_pins(g_rev[j]);
+        RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&pinned), k_npc_forms[j].flags);
         RSCACHE_CHECK(g_rev[j].rev->npc.npc == k_npc_forms[j].form);
         for( int n = 0; n < per_form; n++ )
         {
@@ -1982,6 +1976,7 @@ test_slots(void)
         "osrs232", "osrs233", "osrs234", "osrs235", "osrs236", "osrs237", "osrs238", "osrs239",
         "osrs241", "osrs242", "osrs243", "530",     "rs530",   "558",     "rs558",   "634",
         "rs634",   "void634", "643",     "rs643",   "727",     "rs727",
+        "rs377",   "osrs184_kronos",     "rs643_void",
     };
     bool covered[64] = { false };
     assert(rscache_revs_count <= 64);
@@ -1999,7 +1994,9 @@ test_slots(void)
                 covered[i] = true;
         }
 
-        int old_flags = Old_Dat2ConfigNpcFlags(&profile);
+        /* The oracle reads the npc pin the profile function used to set. */
+        struct RSCache pinned = oracle_historical_pins(profile);
+        int old_flags = Old_Dat2ConfigNpcFlags(&pinned);
         const struct RSCache_OpForm* want = npc_form_of_flags((unsigned)old_flags);
         bool dat1 = profile.epoch == RSCACHE_EPOCH_DAT1;
         if( profile.rev->npc.npc != want || profile.rev->npc.npc_jag != (dat1 ? &npc_jag_v1 : NULL) )
@@ -2013,12 +2010,8 @@ test_slots(void)
         RSCACHE_CHECK(profile.rev->npc.npc == want);
         RSCACHE_CHECK(profile.rev->npc.npc_jag == (dat1 ? &npc_jag_v1 : NULL));
 
-        /* The public answer, through the slot and through the bridge. */
+        /* The public answer, through the slot. */
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&profile), old_flags);
-        struct RSCache bare = profile;
-        bare.rev = NULL;
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&bare), old_flags);
-        RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&bare), old_flags);
 
         struct RSCache by_id = RSCache_ProfileForIdentity(
             profile.game, profile.epoch, profile.revision, profile.quirks);
@@ -2030,43 +2023,6 @@ test_slots(void)
             printf("   revision table %s is reached by no profile name\n", rscache_revs[i]->name);
         RSCACHE_CHECK(covered[i]);
     }
-
-    /* Hand-built profiles (rev == NULL): the bridge agrees with the old
-     * derivation over games, epochs, revisions, archive revisions and pins,
-     * and every answer names a form. */
-    static const int games[] = { RSCACHE_GAME_UNSET, RSCACHE_GAME_OLDSCHOOL, RSCACHE_GAME_RS2 };
-    static const int epochs[] = { RSCACHE_EPOCH_UNSET, RSCACHE_EPOCH_DAT1, RSCACHE_EPOCH_DAT2 };
-    static const int revisions[] = { RSCACHE_REVISION_UNKNOWN, 1, 184, 209, 210, 230, 231, 232,
-                                     233, 234, 235, 236, 237, 240, 241, 243, 254, 530, 643,
-                                     668, 669, 727, 800 };
-    static const int32_t archive_revs[] = { RSCACHE_GROUP_REVISION_UNKNOWN, 0, 1492, 1493,
-                                            1700000000 };
-    int mismatches = 0;
-    int unnamed = 0;
-    int profiles = 0;
-    for( size_t g = 0; g < sizeof(games) / sizeof(games[0]); g++ )
-        for( size_t e = 0; e < sizeof(epochs) / sizeof(epochs[0]); e++ )
-            for( size_t r = 0; r < sizeof(revisions) / sizeof(revisions[0]); r++ )
-                for( size_t a = 0; a < sizeof(archive_revs) / sizeof(archive_revs[0]); a++ )
-                    for( int pin = -1; pin <= 4; pin++ )
-                    {
-                        struct RSCache cache = RSCache_ProfileZero();
-                        cache.game = games[g];
-                        cache.epoch = epochs[e];
-                        cache.revision = revisions[r];
-                        RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_NPC, archive_revs[a]);
-                        if( pin >= 0 )
-                            cache.codec[RSCACHE_TYPE_NPC] = (int16_t)pin;
-                        profiles++;
-                        int old_flags = Old_Dat2ConfigNpcFlags(&cache);
-                        if( RSCache_Dat2ConfigNpcFlags(&cache) != old_flags )
-                            mismatches++;
-                        if( !npc_form_of_flags((unsigned)old_flags) )
-                            unnamed++;
-                    }
-    printf("   %d hand-built profiles compared\n", profiles);
-    RSCACHE_CHECK_EQ(mismatches, 0);
-    RSCACHE_CHECK_EQ(unnamed, 0);
 }
 
 static void

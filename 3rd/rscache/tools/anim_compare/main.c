@@ -823,7 +823,7 @@ add_ob2_tree(
             struct RSCache_Model* m;
             if( !bytes )
                 continue;
-            m = RSCache_ModelNewDecode(bytes, (int)size);
+            m = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)bytes, (int)size, NULL);
             if( m && m->vertex_bone_map )
             {
                 rig_add_model(rig, m);
@@ -865,7 +865,9 @@ load_side_dat1(
     {
         long msize;
         char* mbytes = slurp(model_file, &msize);
-        struct RSCache_Model* m = mbytes ? RSCache_ModelNewDecode(mbytes, (int)msize) : NULL;
+        struct RSCache_Model* m = mbytes ? RSCache_ModelSetDecode(
+                                         &RSCACHE_MODEL_SET_SNIFF, (const uint8_t*)mbytes, (int)msize, NULL)
+                                   : NULL;
         if( !m )
         {
             fprintf(stderr, "anim_compare: cannot read model %s\n", model_file);
