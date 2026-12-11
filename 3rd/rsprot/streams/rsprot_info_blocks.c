@@ -416,12 +416,15 @@ int
 rsprot_info_transformation(RsprotInfoBlocks *t, uint32_t bit, const RsprotInfoValueEnc *e)
 {
     int before = begin(t, RSPROT_IK_TRANSFORMATION, bit);
-    int32_t type = RD(value);
+    /* Wide npc ids (rsprot_exec.h, RSPROT_WIDE_NPC): four bytes, -1 none, and
+     * 65535 an ordinary id; else the revision's field, 65535 none. */
+    int wide = (rsprot_wide_ids() & RSPROT_WIDE_NPC) != 0;
+    int32_t type = wide ? rsprot_g4_1234(t->b) : id_or_none(RD(value));
 
-    rsprot_info_emit(t->out, RSPROT_OP_CHANGE_TYPE)->change_type.npc_type = id_or_none(type);
+    rsprot_info_emit(t->out, RSPROT_OP_CHANGE_TYPE)->change_type.npc_type = type;
     if (!t->b->err) {
         t->retyped = 1;
-        t->retyped_type = id_or_none(type);
+        t->retyped_type = type;
     }
     return block_end(t, before, RSPROT_IK_TRANSFORMATION, bit);
 }

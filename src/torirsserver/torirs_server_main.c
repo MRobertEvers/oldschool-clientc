@@ -913,6 +913,8 @@ main(
     srv.members_world = ToriRSServer_FlagDefaultOn("TORIRSSERVER_MEMBERS_WORLD");
     ToriRSServer_WorldEventsFromEnv(&srv);
     srv.wire = wire;
+    if( !ToriRSServer_WireWideCheck(wire) )
+        return 1;
     /* The logout phase's clocks, now rather than at the first login: a bad
      * revconfig [logout] stops the boot, not a player's login. The selftest,
      * --botrun and --scriptrun choose their own wire and load at WorldInit. */

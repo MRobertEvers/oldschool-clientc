@@ -666,6 +666,167 @@ wide = loc npc                           wide_ids = loc npc
   and Jagex uses a few hundred.
 - Until a type is wide, the build's "type is full" error is the guard.
 
+### What is built (phase 9)
+
+Wide forms exist for **loc, npc and obj**, on osrs243 (the latest revision;
+ours sit beside its layout). `[ids] wide` naming any other type is refused by
+the packer (`seq has no wide form yet`), and `all` means exactly the types
+that have one: the packer lifts only their client limit, and the stamp
+records `all` as that list (`wide=loc npc obj`), so a client built with more
+wide forms cannot read the same word as a different set.
+
+- **The codecs.** A wide form is a separate form (rscache's rule: forms never
+  see a flag): `loc_osrs_wide_v1`, `npc_osrs_wide_v1`, `obj_osrs_wide_v1`,
+  each its osrs243 form with the type's own id fields four bytes. Their flag
+  words are `RSCACHE_CONFIG_{LOC,NPC,OBJ}_DECODE_WIDE_*_IDS`, beside
+  `REV237_INT_MODEL_IDS`. A profile takes a set with
+  `RSCache_ProfileWiden(&profile, RSCACHE_WIDE_*)`, which points it at one of
+  eight static tables (`src/revisions/tables/osrs243_wide.c`), osrs243 with
+  those slots swapped; the identity is unchanged, nothing is allocated, and
+  every caller that decodes through the profile follows.
+- **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
+  `[ids] wide` and encodes the client output with the widened profile; the
+  base cache stays read in its own layout. A base record that survives into a
+  wide type's group and holds a widened field (a multiloc, a multinpc, an obj
+  link or count variant) is decoded narrow and written again wide; every other
+  record keeps its bytes. `torirspack build` therefore writes both caches wide.
+- **The stamp.** The tag is `wide=<types>` (RSCACHE_WIDE order), in the server
+  cache's `stamp` group and the client cache's `pack.stamp`.
+- **The server** takes the set from its server cache's stamp at boot
+  (`ToriRSServer_ServCacheWide`, `ToriRSServer_SetWideIds`), widens
+  `ToriRSServer_CacheProfile` / `PackProfile`, states it for the wire
+  (`rsprot_wide_ids_set`) and logs `wide ids: loc npc obj`. It refuses a stamp
+  it cannot read, a revision with no wide forms, and a wire whose payloads are
+  hand-written narrow (230, 239: `ToriRSServer_WireWideCheck`). A reload whose
+  rebuilt cache has another set is refused: restart.
+- **The wire.** The server's writer and the client's reader at 241..243 are one
+  generated rsprot codec. A field that can be wide is written in its spec as
+  `code = RSPROT_ID(x, RSPROT_WIDE_<TYPE>, <prim>, m->id);` (or
+  `RSPROT_XFORM_ID` for `id + 1` fields): the revision's primitive when the
+  process's set lacks the type, `U4_1234` when it has it. So both ends change
+  together and off is the spec's own bytes.
+- **The client** reads `[features] wide_ids` from its client revconfig
+  (`loc npc obj`, `all`, `none`; unstated is none) and, before any profile is
+  built, checks it against the cache (`app_wide_ids_settle`,
+  `src/cache/cache_wide_ids.h`). **How the client learns the stamp:** it reads
+  `pack.stamp` from the directory of the cache it opens (the manifest's
+  `cache_dir`) -- the file torirspack writes and the server checks the client
+  cache by. No file is a narrow cache (Jagex's, or one JS5 filled: JS5 does not
+  serve pack.stamp). A flag that disagrees with the stamp, a wide flag on a
+  cache with no pack.stamp or no directory, a stamp it cannot read, and a
+  revision with no wide forms each refuse the boot with one sentence naming
+  both sets. Then the set is the process's (`rsprot_wide_ids_set`): the
+  packet codecs, the game thread's profile (`app_provider_set_cache_profile`)
+  and the decode workers' (`PlatformX_IO_InitCacheId`) read it. The web
+  io_server and the browser build do not yet.
+
+Tests: `make -C 3rd/rscache BUILD=<dir> <dir>/test_wide_ids` (codecs and
+profile), `make -C src test-wide-ids-wire` (server writers against the
+client's codec, off / on / off), `make -C src test-wide-ids-stamp` (the stamp
+torirspack writes against the client's check), and
+`make -C src cache-wide-compare NARROW=<dir> WIDE=<dir> IDS="70000 70001"`,
+which compares a narrow and a wide `torirspack` build of one tree.
+
+On the osrs243 tree (osrs-content b73ffb883c) with `wide = loc npc obj` and
+two records of each type pinned at 70000 and 70001, each naming the other in a
+widened field: the narrow revconfig refuses the pins; the wide one builds
+(2 min 15 s); against the narrow build of the tree without them, 121,762
+groups are identical and only the loc, npc and obj config groups and three
+gameval name groups changed; 4,884 loc, 2,622 npc and 25,746 obj base records
+were written again wide and every record decodes to the same record; loc
+70000 reads `multiloc 70001`, npc 70000 `multinpc 70001`, obj 70000
+`certlink 70001 countobj1 70001`. A server booted from the pair loads every
+record and serves the osrs243 wire. With the flag off the client cache is
+byte for byte the base commit's (25 files).
+
+### The audit: ids narrower than 32 bits
+
+Every place a client-visible id is held in fewer than 32 bits, on osrs243.
+**done**: wide when the type is; **not narrow**: already 32 bits (or
+unbounded); **not yet**: still the revision's width. In the cache a narrow
+field that a wide id would overflow is refused: the record does not encode and
+the build fails, naming it. **On the wire it is not**: rsprot's fixed-width
+writers keep the low bytes, and the server's `TORIRSSERVER_WIRE_CLIENT_ID`
+checks only the server range. So with obj wide, an obj above 65,535 is right
+on the ground and in inventories but wrong in IF_SETOBJECT, a worn slot or an
+OPOBJ click: the "not yet" wire rows are the next work, before such ids are
+used.
+
+Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
+
+| Record | Field | References | Width | Status |
+|---|---|---|---|---|
+| map `l` files | placement id (delta) | loc | extended smart | not narrow |
+| loc 97/98 (77/92 decode) | multiloc ids, default | loc | u24 (u16) | **done** |
+| loc 77/92/97/98 | multiloc varbit, varp | varbit, varp | u16 | not yet |
+| loc 24, 106 | anim, random anims | seq | u16 | not yet |
+| loc 60/82/107 | map function | mapelement | u16 | not yet |
+| loc 61 | category | category | u16 | not yet |
+| loc 68 | map scene | sprite index | u16 | not yet |
+| loc 78, 79 | sounds | synth | u16 | not yet |
+| loc 41 | retexture | texture | u16 | not yet |
+| loc 160 | campaigns | campaign | u16 | not yet |
+| loc 101/102 (npc 251-253, obj 201/202) | conditional ops | varp, varbit | u16 | not yet |
+| loc/npc/obj/inv/struct 249 | param keys | param | u24 | not yet |
+| npc 106/118 | multinpc ids, default | npc | u16 | **done** |
+| npc 106/118 | multinpc varbit, varp | varbit, varp | u16 | not yet |
+| npc 13-17, 114-117 | stand, walk, turn, run, crawl | seq | u16 | not yet |
+| npc 18, 127 | category, bas | category, bas | u16 | not yet |
+| npc 134 | movement sounds | synth | u16 | not yet |
+| npc 41, 102 | retexture; head icons | texture; sprite | u16; smart | not yet |
+| obj 97/98, 139/140, 148/149 | cert, bought, placeholder links and templates | obj | u16 | **done** |
+| obj 100-109 | count variants | obj | u16 | **done** |
+| obj 94, 161, 41 | category; seq list; retexture | category, seq, texture | u16 | not yet |
+| seq 6/7 | left, right hand | obj | u16 | not yet |
+| seq 14 | frame sounds | synth | u16 | not yet |
+| spotanim 2 | anim | seq | u16 | not yet |
+| varbit 1 | base varp | varp | u16 | not yet |
+| hitsplat 1, 3-6, 17/18 | sprites, font; varbit, varp, variants | sprite, varbit, varp, hitsplat | u16 | not yet |
+| healthbar 7/8 | sprites | sprite | u16 | not yet |
+| mapelement 9/19/20 | varbit, category, varp | varbit, category, varp | u16 | not yet |
+| idk 41, texture, frame | retexture; sprite; framemap | texture, sprite, framemap | u16 | not yet |
+| component (IF3) | layer; model seq; font | component, seq, font | u16 | not yet |
+| component (IF1) | layer, link; cs1 operands; seqs; font | component; varp, obj, inv; seq; font | u16 | not yet |
+| models (loc, npc, obj, idk, spotanim, component) | model ids | model | i32 since 237 | not narrow |
+| enum, struct, param, dbrow values | typed values | any | i32 | not narrow |
+| clientscript | operands, switch keys | any | i32 | not narrow |
+
+The wire (osrs243; server writer, then client reader, as the shared rsprot
+codec unless named):
+
+| Packet | Field | Type | Width | Status |
+|---|---|---|---|---|
+| LOC_ADD_CHANGE_V2 | id | loc | u16 | **done** |
+| OBJ_ADD, OBJ_DEL, OBJ_COUNT, OBJ_ENABLED_OPS | id | obj | u16 | **done** |
+| UPDATE_INV_FULL, UPDATE_INV_PARTIAL | slot obj (id + 1) | obj | u16 | **done** |
+| NPC_INFO add record | type | npc | 12/14/17/24 bits | not narrow (holds every client id below 0x01000000) |
+| NPC_INFO TRANSFORMATION | type | npc | u16 | **done** |
+| LOC_ADD_CHANGE_V3, OBJ_CUSTOMISE/UNCUSTOMISE, *_SPECIFIC | id | loc, obj, model | u16/u24 | not yet (not sent) |
+| IF_SETOBJECT | obj | obj | u16, fixed size | not yet |
+| IF_SETNPCHEAD | npc | npc | u16, fixed size | not yet |
+| PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | not yet |
+| PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | not yet |
+| LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | not yet |
+| MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
+| UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16 | not yet |
+| VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | not yet |
+| IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
+| SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
+| IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
+| OPLOC1..5_V3, OPLOC6, OPLOCT_V2 | loc | loc | u24 on the wire | not yet: the server's canonical body (`wire_in_tile`) and `handle_oploc*` read 16 bits |
+| OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | not yet |
+| OPNPC6 | npc type | npc | u16, fixed size | not yet |
+
+A fixed-size prot (IF_SETOBJECT, IF_SETNPCHEAD, the client's OP* packets)
+needs its size in both prot tables to follow the set, so it is left for the
+next step together with the inbound canonical bodies.
+
+Totals, by table row: **done 8** (cache 4: loc multiloc, npc multinpc, obj
+links, obj count variants; wire 4 rows, 8 packets: LOC_ADD_CHANGE_V2, OBJ_ADD,
+OBJ_DEL, OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL,
+NPC_INFO TRANSFORMATION); **not narrow 6** (cache 4, wire 2); **not yet 40**
+(cache 26, wire 14).
+
 ## Names, not ids, on disk
 
 Nothing on disk may hold an id the build assigned.
@@ -1032,6 +1193,12 @@ re-reads the new directory.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.
+   *Started:* loc, npc and obj (the multiloc, multinpc and obj link fields;
+   LOC_ADD_CHANGE, the obj zone packets, the inventories, the npc
+   transformation), the stamp both ways, the server's and client's checks
+   ("Wide ids on the client", "What is built"). The audit's "not yet" rows
+   remain, first the obj ids in the appearance block and the fixed-size and
+   inbound packets.
 
 Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.

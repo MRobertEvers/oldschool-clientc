@@ -573,6 +573,21 @@ ToriRSServer_CacheRevision(void)
     return g_cache_revision;
 }
 
+static uint32_t g_wide_ids;
+
+void
+ToriRSServer_SetWideIds(uint32_t mask)
+{
+    assert((mask & ~RSCACHE_WIDE_ALL) == 0);
+    g_wide_ids = mask;
+}
+
+uint32_t
+ToriRSServer_WideIds(void)
+{
+    return g_wide_ids;
+}
+
 struct RSCache
 ToriRSServer_CacheProfile(void)
 {
@@ -581,6 +596,9 @@ ToriRSServer_CacheProfile(void)
 
     /* The cache revision names a revision 3rd/rscache has no table for. */
     assert(profile.rev);
+    /* A wide set on a revision with no wide forms was refused at boot. */
+    if( g_wide_ids && !RSCache_ProfileWiden(&profile, g_wide_ids) )
+        assert(!"wide ids on a revision without wide forms");
     return profile;
 }
 
@@ -602,6 +620,8 @@ ToriRSServer_PackProfile(void)
 
     /* The content tree's meta.ini names a revision 3rd/rscache has no table for. */
     assert(profile.rev);
+    if( g_wide_ids && !RSCache_ProfileWiden(&profile, g_wide_ids) )
+        assert(!"wide ids on a revision without wide forms");
     return profile;
 }
 

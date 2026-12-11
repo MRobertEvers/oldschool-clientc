@@ -19,6 +19,7 @@
 #include "features/features.h"
 
 #include "rscache_profile.h"
+#include "rsprot_exec.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -280,6 +281,29 @@ boot_load_server_cache(
     failed = !ToriRSServer_ServCacheOpen(cache, server_cache_dir);
     failed = failed || !ToriRSServer_ServCacheStampCheck(cache, cache_dir, "REFUSING TO BOOT") ||
              !ToriRSServer_ServCacheLanesCheck(cache, "REFUSING TO BOOT");
+    /* The wide set the pack revconfig stated, as its stamp records it: every
+     * profile and wire field reads it from here on (docs/PACK_REVCONFIG.md,
+     * "Wide ids on the client"). */
+    if( !failed )
+    {
+        uint32_t wide = 0;
+
+        failed = !ToriRSServer_ServCacheWide(cache, "REFUSING TO BOOT", &wide);
+        if( !failed )
+        {
+            ToriRSServer_SetWideIds(wide);
+            rsprot_wide_ids_set(wide);
+            if( wide )
+            {
+                char names[64];
+
+                RSCache_WideName(wide, names, sizeof(names));
+                fprintf(stderr, "torirsserver: wide ids: %s (the server cache's stamp; the "
+                                "codecs and the wire read these as 32 bits)\n",
+                        names);
+            }
+        }
+    }
     if( !failed )
     {
         int stale = ToriRSServer_ServCacheInputsCheck(cache, content_dir);

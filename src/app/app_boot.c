@@ -18,6 +18,8 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/dat2/dat2_buildcache.h"
 #include "taskworker/taskworker.h"
+#include "cache/cache_wide_ids.h"
+#include "rsprot_exec.h"
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
@@ -95,6 +97,15 @@ app_provider_set_cache_profile(
 
     struct RSCache profile = RSCache_ProfileForIdentity(
         cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
+    /* The wide set app_wide_ids_settle stated: the decoders read the wide
+     * forms of exactly the types the cache's stamp names. */
+    if( profile.rev && rsprot_wide_ids() )
+    {
+        bool widened = RSCache_ProfileWiden(&profile, rsprot_wide_ids());
+        /* app_wide_ids_settle refused a revision with no wide forms. */
+        assert(widened);
+        (void)widened;
+    }
 
     char quirks_buf[32];
     RSCache_QuirksName(profile.quirks, quirks_buf, (int)sizeof(quirks_buf));
@@ -129,6 +140,57 @@ app_provider_set_cache_profile(
         RSCache_Dat2DiskSetProfile(CacheMounts_Dat2Disk(&app->cache_mounts), &profile);
 
     CacheProvider_SetProfile(app->provider, &profile);
+}
+
+void
+app_wide_ids_settle(
+    struct App* app,
+    struct AppConfig const* cfg)
+{
+    char const* flag = app->revconfig_profile.features.wide_ids;
+    uint32_t mask = 0;
+    char bad[64];
+    char why[1024];
+
+    assert(cfg);
+    if( flag[0] && strcmp(flag, "none") != 0 && !RSCache_WideParse(flag, &mask, bad, sizeof(bad)) )
+    {
+        snprintf(why, sizeof(why),
+                 "[features] wide_ids names `%s`, which has no wide form (wide types: loc npc "
+                 "obj, or all)",
+                 bad);
+        app_boot_refuse(why);
+    }
+    /* A cache with no local directory (ondemand) has no pack.stamp to read:
+     * it is a narrow cache unless the flag says otherwise, and then refused
+     * by the same rule as a narrow cache on disk. */
+    if( mask && !cfg->cache_dir )
+        app_boot_refuse("[features] wide_ids is on, and this cache has no directory whose "
+                        "pack.stamp could say it was built wide");
+    if( cfg->cache_dir && !CacheWide_Agree(mask, cfg->cache_dir, why, sizeof(why)) )
+        app_boot_refuse(why);
+    if( mask )
+    {
+        struct RSCache probe = RSCache_ProfileForIdentity(
+            cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
+
+        if( !probe.rev || !RSCache_ProfileWiden(&probe, mask) )
+        {
+            snprintf(why, sizeof(why),
+                     "[features] wide_ids is on, and cache revision %d has no wide forms (only "
+                     "osrs243 does)",
+                     cfg->cache_revision);
+            app_boot_refuse(why);
+        }
+    }
+    if( mask )
+    {
+        char names[64];
+
+        RSCache_WideName(mask, names, sizeof(names));
+        TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees)\n", names);
+    }
+    rsprot_wide_ids_set(mask);
 }
 
 /*

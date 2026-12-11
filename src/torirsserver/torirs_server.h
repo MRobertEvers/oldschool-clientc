@@ -95,6 +95,8 @@ struct RSCache_ServerPack;
  */
 #define TORIRSSERVER_CACHE_REVISION 243
 
+#include <stdint.h>
+
 struct RSCache;
 /*
  * The cache revision this run reads: TORIRSSERVER_CACHE_REVISION above unless
@@ -127,6 +129,17 @@ void
 ToriRSServer_SetPackRevision(int revision);
 struct RSCache
 ToriRSServer_PackProfile(void);
+/*
+ * The wide-id set (docs/PACK_REVCONFIG.md, "Wide ids on the client";
+ * RSCACHE_WIDE_*): the server cache's stamp sets it at boot (0 for today's
+ * pack and every Jagex cache). Both profiles above decode with the wide forms
+ * it names, and the wire writes and reads those types' ids as 32 bits
+ * (torirs_server_encode.c, wire/osrs/osrs_wire.u.h, wire/core/wire_in.c).
+ */
+void
+ToriRSServer_SetWideIds(uint32_t mask);
+uint32_t
+ToriRSServer_WideIds(void);
 /*
  * The pristine cache, deliberately: the world reads the same directory JS5
  * serves. Every server-authored value reaches the runtime through the content

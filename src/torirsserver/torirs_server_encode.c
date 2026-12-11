@@ -8287,7 +8287,11 @@ put_npc_extended_layout(
             if( force_type_latch && !npc_add_requires_transformation(npc) )
                 g_npc_transformation_unrequested++;
             TORIRSSERVER_WIRE_CLIENT_ID(force_type_latch ? npc->type : npc->change_type);
-            lay->transformation.value(buf, force_type_latch ? npc->type : npc->change_type);
+            /* Wide npc ids: four bytes, -1 none (rsprot_info_transformation). */
+            if( rsprot_wide_ids() & RSPROT_WIDE_NPC )
+                rsprot_p4_1234(buf, force_type_latch ? npc->type : npc->change_type);
+            else
+                lay->transformation.value(buf, force_type_latch ? npc->type : npc->change_type);
             break;
         case RSPROT_NPC_INFO_B_EXACT_MOVE:
             lay->exact_move.dx1(buf, npc->exact_dx1);

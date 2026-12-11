@@ -176,7 +176,7 @@ packet_obj_del_v18_out(RsprotExec *x, MsgObjDel *m)
 void
 packet_obj_del_v19_out(RsprotExec *x, MsgObjDel *m)
 {
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_21, m->id);
     RSPROT_U1_NEG(x, m->coord_in_zone_packed);
     RSPROT_U4_1234(x, m->quantity);
 }

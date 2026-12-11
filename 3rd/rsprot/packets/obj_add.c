@@ -331,7 +331,7 @@ packet_obj_add_v23_out(RsprotExec *x, MsgObjAdd *m)
 void
 packet_obj_add_v24_out(RsprotExec *x, MsgObjAdd *m)
 {
-    RSPROT_U2_12_ADD128(x, m->id);
+    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_12_ADD128, m->id);
     RSPROT_U2_21_ADD128(x, m->time_until_public);
     RSPROT_U4_4321(x, m->quantity);
     RSPROT_U1_SUB128(x, m->coord_in_zone_packed);

@@ -317,7 +317,7 @@ test_record_ids_tag(void)
     CHECK(strcmp(tag, "wide=loc npc") == 0);
     wide.all = 1;
     TorirsPack_StampTag(&wide, tag, sizeof(tag));
-    CHECK(strcmp(tag, "wide=all") == 0);
+    CHECK(strcmp(tag, "wide=loc npc obj") == 0);
 }
 
 struct Loaded

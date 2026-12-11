@@ -447,6 +447,26 @@ reload_prepare(
                dir, running->client_dir);
         return 0;
     }
+    {
+        uint32_t wide = 0;
+
+        if( !ToriRSServer_ServCacheWide(cache, "RELOAD REFUSED", &wide) )
+        {
+            refuse(result, "the server cache %s's wide-id set does not read (see the server log)",
+                   dir);
+            return 0;
+        }
+        /* Every client's codecs and the wire follow the set: a change is a
+         * new world, not a reload. */
+        if( wide != ToriRSServer_WideIds() )
+        {
+            refuse(result,
+                   "the server cache %s was built with another [ids] wide set than the running "
+                   "world's: restart",
+                   dir);
+            return 0;
+        }
+    }
     if( !ToriRSServer_ServCacheLanesCheck(cache, "RELOAD REFUSED") )
     {
         refuse(result, "the server cache %s's lanes do not agree with themselves (see the "

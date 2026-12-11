@@ -293,7 +293,7 @@ packet_loc_add_change_v2_v16_out(RsprotExec *x, MsgLocAddChangeV2 *m)
             RSPROT_JSTR(x, elem->value);
         }
     }
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, RSPROT_WIDE_LOC, U2_21, m->id);
     RSPROT_U1(x, m->coord_in_zone_packed);
     RSPROT_U1(x, m->loc_properties_packed);
 }

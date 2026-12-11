@@ -196,7 +196,7 @@ packet_obj_enabled_ops_v21_out(RsprotExec *x, MsgObjEnabledOps *m)
 {
     RSPROT_U1_ADD128(x, m->coord_in_zone_packed);
     RSPROT_U1_ADD128(x, m->op_flags);
-    RSPROT_U2_21(x, m->id);
+    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_21, m->id);
 }
 
 /* v22 -- revs osrsm241. */

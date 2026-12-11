@@ -9834,6 +9834,24 @@ test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unit
 		$(OBJ_DIR)/jbase37.o -lm
 	./$(OBJ_DIR)/loc_ops_wire_test
 
+# Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
+# osrs243 server writers against the client's codec, with the process's wide
+# set off, on and off again -- an id above 65,535 survives wide, and off is
+# byte-for-byte the revision's own layout.
+.PHONY: test-wide-ids-wire
+test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wide_ids_wire_test $(TORIMEM_SRCS) \
+		torirsserver/test/wide_ids_wire_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wide_ids_wire_test
+
 test-content-register: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/content_register_test $(TORIMEM_SRCS) \
 		content/test/content_register_test.c content/content_register.c $(INI_SRC)
@@ -10880,6 +10898,30 @@ test-torirspack: torirspack-lib
 		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_policy_test
+
+# Wide ids: the stamp torirspack writes into a client cache, against the
+# client's check of its [features] wide_ids (src/cache/cache_wide_ids.h). No
+# cache: scratch directories holding a pack.stamp.
+.PHONY: test-wide-ids-stamp
+test-wide-ids-stamp: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/wide_ids_stamp_test \
+		cache/test/cache_wide_ids_test.c torirspack/torirspack_server.c \
+		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	rm -rf $(OBJ_DIR)/wide_ids_stamp_scratch
+	./$(OBJ_DIR)/wide_ids_stamp_test $(OBJ_DIR)/wide_ids_stamp_scratch
+
+# A wide build against a narrow build of the same tree (src/cache/test/
+# cache_wide_compare.c): only the loc/npc/obj groups move, every record reads
+# the same. Needs the two client caches torirspack wrote:
+#   make -C src cache-wide-compare NARROW=<dir> WIDE=<dir> IDS="70000 70001"
+.PHONY: cache-wide-compare
+cache-wide-compare: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -I$(SRC_DIR) -o $(OBJ_DIR)/cache_wide_compare \
+		cache/test/cache_wide_compare.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/cache_wide_compare $(NARROW) $(WIDE) $(IDS)
 
 # The server output's formats (two-section records, client_ids, name tables,
 # the stamp) on a small revconfig it writes; no cache, no content tree.

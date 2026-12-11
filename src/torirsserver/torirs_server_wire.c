@@ -4,6 +4,7 @@
 #include "torirs_server_interface_state.h"
 
 #include "rsprot_buf.h"
+#include "rsprot_exec.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -819,4 +820,26 @@ ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const*
         fprintf(stderr, "torirsserver:   %-36s %10u\n", ToriRSServer_WirePktName(i),
                 (unsigned)counts[i]);
     }
+}
+
+int
+ToriRSServer_WireCarriesWideIds(const struct ToriRSServerWire* wire)
+{
+    assert(wire);
+    return wire->revision >= 241;
+}
+
+int
+ToriRSServer_WireWideCheck(const struct ToriRSServerWire* wire)
+{
+    assert(wire);
+    /* The process's wide set (rsprot_exec.h), which the boot states with
+     * ToriRSServer_SetWideIds. */
+    if( rsprot_wide_ids() == 0 || ToriRSServer_WireCarriesWideIds(wire) )
+        return 1;
+    fprintf(stderr,
+            "torirsserver: REFUSING TO BOOT: the server cache was built with [ids] wide, and the "
+            "%s wire writes every id narrow (wide ids need osrs241 or later)\n",
+            wire->name);
+    return 0;
 }

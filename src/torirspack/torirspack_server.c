@@ -64,8 +64,10 @@ TorirsPack_StampTag(
     assert(out);
     assert(out_size > 5);
     at = (size_t)snprintf(out, out_size, "wide=");
+    /* `all` is recorded as the types it meant to this build, so a client built
+     * with more wide forms cannot read the same word as a different set. */
     if( wide->all )
-        at += (size_t)snprintf(out + at, out_size - at, "all");
+        at += (size_t)RSCache_WideName(RSCACHE_WIDE_ALL, out + at, out_size - at);
     else
     {
         for( int i = 0; i < wide->count; i++ )

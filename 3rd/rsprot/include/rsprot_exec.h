@@ -584,6 +584,27 @@ RSPROT_PRIM_LIST(RSPROT_PRIM_DECL)
 /* Wire carries `min(src, cap)`; the full value lives in `src`. */
 #define RSPROT_CLAMP(x, prim, f, src, cap)                                                         \
     rsprot_xclamp((x), RSPROT_PRIM_##prim, &(f), &(src), (cap), #f, #src)
+/*
+ * Wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"). A pack
+ * revconfig's `[ids] wide` makes a content type's ids four bytes on the wire
+ * as in the cache; the process states its set once (the server from its
+ * cache's stamp, the client from its revconfig, checked against the cache's
+ * pack.stamp) and every codec reads it. Off -- the default, and every Jagex
+ * revision -- each field is the revision's own primitive, byte for byte.
+ * The bits are rscache's RSCACHE_WIDE_*.
+ */
+#define RSPROT_WIDE_LOC 1u
+#define RSPROT_WIDE_NPC 2u
+#define RSPROT_WIDE_OBJ 4u
+void rsprot_wide_ids_set(uint32_t mask);
+uint32_t rsprot_wide_ids(void);
+/* An id of a type that can be wide: `prim` on the revision's wire, U4_1234
+ * when the process's wide set names `bit`. In a spec: `code = RSPROT_ID(x,
+ * RSPROT_WIDE_LOC, U2_21, m->id);`. */
+#define RSPROT_ID(x, bit, prim, f)                                                                     do                                                                                                 {                                                                                                      if( rsprot_wide_ids() & (bit) )                                                                        RSPROT_U4_1234(x, f);                                                                          else                                                                                                   RSPROT_##prim(x, f);                                                                       } while( 0 )
+/* RSPROT_XFORM's id form: the wire carries `f + delta` in `prim`, or in
+ * U4_1234 when wide. */
+#define RSPROT_XFORM_ID(x, bit, prim, f, delta)                                                        do                                                                                                 {                                                                                                      if( rsprot_wide_ids() & (bit) )                                                                        RSPROT_XFORM(x, U4_1234, f, delta);                                                            else                                                                                                   RSPROT_XFORM(x, prim, f, delta);                                                           } while( 0 )
 /* Loop guard for a counted array. See rsprot_within(). */
 #define RSPROT_WITHIN(x, i, cap) rsprot_within((x), (i), (cap))
 /* Loop condition for a count-less trailing array. See rsprot_more(). */

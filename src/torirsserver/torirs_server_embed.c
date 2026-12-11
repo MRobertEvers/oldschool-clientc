@@ -216,6 +216,12 @@ ToriRSServer_EmbedStart(char const* rev_name)
             ToriMem_Free(ToriMem_ServerNet(), embed);
             return NULL;
         }
+        if( !ToriRSServer_WireWideCheck(wire) )
+        {
+            ToriRSServer_BootFree();
+            ToriMem_Free(ToriMem_ServerNet(), embed);
+            return NULL;
+        }
         embed->srv.wire = wire;
         fprintf(stderr, "torirsserver: embedded wire %s\n", wire->name);
         ToriRSServer_LogoutClocksLoad(&embed->srv);

@@ -21,6 +21,7 @@
 #endif
 
 #include "asyncio.h"
+#include "rsprot_exec.h"
 #include "platform/platform_x_http.h"
 
 /* The launch service's items (raid seam37; see answer_launch_item). These
@@ -466,6 +467,10 @@ PlatformX_IO_InitCacheId(
     px->map_keys_path[0] = '\0';
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     px->cache_profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
+    /* The process's wide-id set (app_wide_ids_settle): workers decode with
+     * the same forms as the game thread. */
+    if( px->cache_profile.rev && rsprot_wide_ids() )
+        RSCache_ProfileWiden(&px->cache_profile, rsprot_wide_ids());
 #endif
     if( dir )
     {

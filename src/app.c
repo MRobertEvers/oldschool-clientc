@@ -745,6 +745,9 @@ App_Init(
         Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
+    /* Wide ids: the revconfig's flag against the cache's pack.stamp, before
+     * any profile is built from the identity below. */
+    app_wide_ids_settle(app, cfg);
     /* What the boot manifest said about the cache. A local backend ignores it
      * (it has the disk); a remote one needs it to know what to open. */
     Platform_IO_InitCacheId(
