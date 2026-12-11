@@ -157,7 +157,10 @@ ToriPlatform_MapKeys_Get(
     assert(keys);
     assert(out);
     entry = entry_find(keys, ToriPlatform_MapKeys_Square(map_x, map_z));
-    which = entry_effective(entry);
+    /* A square the store has never heard of has no key: the common answer
+     * for a square xteas.json leaves out and no REBUILD has keyed yet (the
+     * mine under Tutorial Island at revision 1). */
+    which = entry ? entry_effective(entry) : TORIPLATFORM_MAP_KEY_NONE;
     if( source )
         *source = which;
     if( which == TORIPLATFORM_MAP_KEY_NONE )
