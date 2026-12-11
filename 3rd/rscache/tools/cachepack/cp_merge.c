@@ -489,10 +489,13 @@ revision_client_key(
     const struct RSCache_RegisterField* field =
         set->fields ? RSCache_RegisterFindLine(set->fields, key) : NULL;
 
+    const struct CP_KeySpec* spec;
+
     if( field && (field->client == RSCACHE_REGISTER_CLIENT_NATIVE ||
                   field->text == RSCACHE_REGISTER_TEXT_PARAM) )
         return 1;
-    return set->keys && cp_key_spec_in(set->keys, key) != NULL;
+    spec = set->keys ? cp_key_spec_in(set->keys, key) : NULL;
+    return spec && !(spec->flags & CP_KEY_TEXT_ONLY);
 }
 
 static int

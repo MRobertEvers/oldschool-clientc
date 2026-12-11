@@ -759,7 +759,7 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   and the lane defines when it is on.
 - **Client keys in server sections: one list, only shrinking.** A server
   section states server keys only. Where it still states a key the client
-  reads for a record the cache holds, the (type, record, key) must be in
+  reads for a record the cache holds, the (type, key, record) must be in
   `pack/osrs243/server_client_keys.txt` (`[sources] client_keys`, read by
   osrs243 and torirs; OS1 has none and stays strict). The build refuses an
   unlisted one, an entry no server section states any more, and one whose
@@ -783,15 +783,26 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   (iii) are listed (attackrate, the defences, strengthbonus and the rest),
   most from `combat_stats.generated.npc`, a few hand-set in quest npc files.
 
-  The list was written once on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`),
-  after deleting the 446 lines that only repeated the cache's value (the
-  server pack is unchanged by that). 11,578 entries, three open decisions:
+  Which keys count as "read by the client" is the revision's: a field the
+  register marks `native` or a param, or a key the type's codec states,
+  unless the codec marks it `CP_KEY_TEXT_ONLY` (no opcode carries it in any
+  revision: a varc's `type`, which only the script compiler reads; its 197
+  lines left the list by that rule). `category` is compared as the id it
+  resolves to: the export writes `category=684`, an authored section
+  `category=door_closed`.
+
+  The list was written on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`), after
+  deleting the 606 lines that only repeated the cache's value (446, then
+  105 loc and 55 obj `category` lines the text compare had missed; the
+  server pack is unchanged by either). One `<type> <key> <record>` per
+  line, sorted, so it reads grouped by type and key. 11,221 entries:
 
   | group | entries | the decision |
   | --- | --- | --- |
-  | values no player sees | loc category 4,524; loc desc 3,475; npc desc 3,107; varc type 197; obj category 88; param autodisable 14 | whether the server's become a server-only key of their own name |
-  | npc params the cache states otherwise | 73 `npc <record> param:<name>` | the cache's value, or the server's kept as a server-only param |
-| fields a player sees | loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
+  | category | loc 4,419; obj 33 | asked of the owner: the cache's value, or the server's under a server-only key |
+  | desc | loc 3,475; npc 3,107 | our 243 forms decode opcode 3 (loc_osrs_v4, npc_osrs_v8/v9), which Jagex's 243 cache states on 0 locs and 0 npcs (18,014 objs): if the real client has no loc/npc opcode 3, the forms drop it and these leave by rule; else the register rules `desc` server-only |
+  | values the cache states otherwise | param autodisable 14; npc `param:<name>` 73 | the cache's value, or the server's kept as a server-only key or param |
+  | fields a player sees | 100: loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,

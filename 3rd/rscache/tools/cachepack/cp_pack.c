@@ -260,6 +260,30 @@ ck_push(
  * equal one changes nothing. A world's own client folder states client
  * sections and is not checked.
  */
+/* The cache's value and a server section's, compared as the client would
+ * read them. `category` is the one key the export spells as an id
+ * (`category=684`) and an authored section as a name (`door_closed`):
+ * text-equal would call a restated category different. */
+static int
+client_value_equal(
+    struct CP_Ctx* ctx,
+    const char* key,
+    const char* cache,
+    const char* value)
+{
+    int a;
+    int b;
+
+    if( strcmp(cache, value) == 0 )
+        return 1;
+    /* `default` is "no category", not a name: one side stating none and the
+     * other one is a difference, never a lookup. */
+    if( strcmp(key, "category") != 0 || cp_value_is_default(cache) || cp_value_is_default(value) )
+        return 0;
+    return cp_resolve_category(ctx, cache, &a) && cp_resolve_category(ctx, value, &b) &&
+           a == b;
+}
+
 static int
 client_keys_check(
     struct CP_Ctx* ctx,
@@ -328,8 +352,8 @@ client_keys_check(
                 }
                 if( !cache || strcmp(cache, value) == 0 )
                     continue;
-                snprintf(entry, sizeof(entry), "%s %s param:%.*s", type, block->debugname,
-                         (int)name_len, value);
+                snprintf(entry, sizeof(entry), "%s param:%.*s %s", type, (int)name_len, value,
+                         block->debugname);
             }
             else
             {
@@ -343,11 +367,11 @@ client_keys_check(
                         break;
                     }
                 }
-                snprintf(entry, sizeof(entry), "%s %s %s", type, block->debugname, key);
+                snprintf(entry, sizeof(entry), "%s %s %s", type, key, block->debugname);
             }
             if( ctx->client_keys_write[0] )
             {
-                if( cache && strcmp(cache, value) == 0 )
+                if( cache && client_value_equal(ctx, key, cache, value) )
                 {
                     char line[1600];
 
@@ -375,7 +399,7 @@ client_keys_check(
                 continue;
             }
             ctx->client_key_hits[found - ctx->client_keys] = 1;
-            if( cache && strcmp(cache, value) == 0 )
+            if( cache && client_value_equal(ctx, key, cache, value) )
             {
                 fprintf(stderr,
                         "cachepack: %s [%s]: `%s=%s` is the cache's own value: delete the "
