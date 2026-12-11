@@ -235,6 +235,7 @@ cp_rev_open(
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
     const struct RSCache_PackRevValue* keys = rv_value(config, "sources", "keys");
     const struct RSCache_PackRevValue* statements = rv_value(config, "sources", "statements");
+    const struct RSCache_PackRevValue* client_keys = rv_value(config, "sources", "client_keys");
     const struct RSCache_PackRevValue* names_at = rv_value(config, "sources", "names");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
@@ -291,6 +292,53 @@ cp_rev_open(
      * its own folder's: pack/torirs names ../osrs243. */
     if( statements && statements->value[0] )
         rv_path(statements, statements->value, ctx->statedir, sizeof(ctx->statedir));
+    /* `client_keys = <file>`: the client keys server sections still state,
+     * the debt the owner has not ruled on (cp_pack.c client_keys_check). */
+    ctx->client_keys_on = 0;
+    {
+        const char* write = getenv("CACHEPACK_CLIENT_KEYS_WRITE");
+
+        snprintf(ctx->client_keys_write, sizeof(ctx->client_keys_write), "%s",
+                 write ? write : "");
+    }
+    if( client_keys && client_keys->value[0] && !ctx->client_keys_write[0] )
+    {
+        FILE* f;
+        char line[1024];
+
+        rv_path(client_keys, client_keys->value, ctx->client_keys_path,
+                sizeof(ctx->client_keys_path));
+        f = fopen(ctx->client_keys_path, "r");
+        if( !f )
+            return rv_fail(err, client_keys->revconfig, client_keys->line,
+                           "[sources] client_keys: %s does not open", ctx->client_keys_path);
+        while( fgets(line, sizeof(line), f) )
+        {
+            size_t n = strcspn(line, "\r\n");
+
+            line[n] = '\0';
+            if( n == 0 || line[0] == ';' || (line[0] == '/' && line[1] == '/') )
+                continue;
+            ctx->client_keys = realloc(ctx->client_keys, (size_t)(ctx->client_key_count + 1) *
+                                                            sizeof(*ctx->client_keys));
+            assert(ctx->client_keys);
+            ctx->client_keys[ctx->client_key_count] = strdup(line);
+            assert(ctx->client_keys[ctx->client_key_count]);
+            if( ctx->client_key_count > 0 &&
+                strcmp(ctx->client_keys[ctx->client_key_count - 1], line) >= 0 )
+            {
+                fclose(f);
+                return rv_fail(err, ctx->client_keys_path, ctx->client_key_count + 1,
+                               "`%s` is not after `%s`: the list is sorted, each entry once",
+                               line, ctx->client_keys[ctx->client_key_count - 1]);
+            }
+            ctx->client_key_count++;
+        }
+        fclose(f);
+        ctx->client_key_hits = calloc((size_t)ctx->client_key_count + 1, 1);
+        assert(ctx->client_key_hits);
+        ctx->client_keys_on = 1;
+    }
     /* `keys = <file>`: the revision's map keys, where it states them; else
      * `5_maps.xteas.json` beside its pack files, when there is one. */
     if( keys && keys->value[0] )
@@ -1473,6 +1521,68 @@ rv_close_group(
     rv_group_release(rv_ref_group(b, ref));
 }
 
+/* Whether `output` packs any config type (an output with no index 2 merges
+ * no server section, so it says nothing about the list). */
+static int
+rv_packed_configs(
+    const struct RSCache_PackRevConfig* config,
+    int output)
+{
+    for( int i = 0; i < config->index_count; i++ )
+    {
+        if( config->indexes[i].id != 2 )
+            continue;
+        for( int p = 0; p < config->indexes[i].pack_count; p++ )
+        {
+            if( config->indexes[i].packs[p].output == output )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+static int
+rv_string_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+/* CACHEPACK_CLIENT_KEYS_WRITE: the list this tree needs today, sorted and
+ * once each, and beside it the lines that only repeat the cache's value. */
+static void
+rv_client_keys_write(struct CP_Ctx* ctx)
+{
+    char equal_path[1100];
+    FILE* f;
+
+    qsort(ctx->ck_found, (size_t)ctx->ck_found_count, sizeof(char*), rv_string_compare);
+    f = fopen(ctx->client_keys_write, "w");
+    assert(f);
+    for( int i = 0; i < ctx->ck_found_count; i++ )
+    {
+        if( i > 0 && strcmp(ctx->ck_found[i], ctx->ck_found[i - 1]) == 0 )
+            continue;
+        fprintf(f, "%s\n", ctx->ck_found[i]);
+    }
+    fclose(f);
+    qsort(ctx->ck_equal, (size_t)ctx->ck_equal_count, sizeof(char*), rv_string_compare);
+    snprintf(equal_path, sizeof(equal_path), "%s.equal", ctx->client_keys_write);
+    f = fopen(equal_path, "w");
+    assert(f);
+    for( int i = 0; i < ctx->ck_equal_count; i++ )
+    {
+        if( i > 0 && strcmp(ctx->ck_equal[i], ctx->ck_equal[i - 1]) == 0 )
+            continue;
+        fprintf(f, "%s\n", ctx->ck_equal[i]);
+    }
+    fclose(f);
+    printf("client keys: %d entr%s written to %s, %d line(s) equal to the cache's to %s\n",
+           ctx->ck_found_count, ctx->ck_found_count == 1 ? "y" : "ies", ctx->client_keys_write,
+           ctx->ck_equal_count, equal_path);
+}
+
 int
 cp_rev_build(
     struct CP_Ctx* ctx,
@@ -1516,8 +1626,37 @@ cp_rev_build(
     options.index_format = rv_index_format;
     options.trailer = 0;
 
+    if( ctx->client_keys_on )
+        memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
     ok = RSCache_PackBuild(config, output, &source, out_dir, &options, out_master_crc, err);
     rv_index_release(&b);
+    /* An entry no server section states any more is stale: the list only
+     * shrinks, and an entry nothing needs is one the owner would rule on for
+     * nothing. Checked after an output that packed config records. */
+    if( ok && b.ok && ctx->client_keys_on && rv_packed_configs(config, b.output) )
+    {
+        int stale = 0;
+
+        for( int i = 0; i < ctx->client_key_count; i++ )
+        {
+            if( ctx->client_key_hits[i] )
+                continue;
+            if( stale < 20 )
+                fprintf(stderr, "cachepack: %s: `%s` is stated by no server section any more: "
+                                "delete this entry\n",
+                        ctx->client_keys_path, ctx->client_keys[i]);
+            stale++;
+        }
+        if( stale )
+        {
+            ok = 0;
+            snprintf(err->message, sizeof(err->message),
+                     "%d stale entr%s in %s (see above)", stale, stale == 1 ? "y" : "ies",
+                     ctx->client_keys_path);
+        }
+    }
+    if( ok && b.ok && ctx->client_keys_write[0] )
+        rv_client_keys_write(ctx);
     if( !b.ok && !err->message[0] )
         *err = b.pending;
     if( b.listed_absent )

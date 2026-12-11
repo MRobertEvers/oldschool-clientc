@@ -305,6 +305,9 @@ def name_tables(content, roots):
     return out
 
 
+# The revision's list of client keys its server sections still state.
+CLIENT_KEYS = "server_client_keys.txt"
+
 # The kind folder each asset index's files sit in, under the content root.
 WORLD_KIND_DIRS = {3: "interfaces", 6: "songs", 8: "sprites", 10: "binary", 12: "scripts"}
 
@@ -719,7 +722,7 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                "; half is what the group lines' tables name, nothing else.\n"
                "content = %s\n%s"
                "configs = %s\n%s"
-               "%s%s%s"
+               "%s%s%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
@@ -727,6 +730,11 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                    "; encodings, long script vars) are read from its own folder.\n"
                    "statements = ../%s\n" % (rev_dir, rev_dir)) if world_roots else "",
                   ("lanes = %s\n" % " ".join(included)) if included else "",
+                  ("; The client keys server sections still state, the owner's open\n"
+                   "; decision: the build refuses any other and any entry that is stale\n"
+                   "; (docs/PACK_REVCONFIG.md, \"Server records: one record, two sections\").\n"
+                   "client_keys = ../%s/%s\n" % (rev_dir, CLIENT_KEYS))
+                  if pure and os.path.isfile(os.path.join(pack_dir, rev_dir, CLIENT_KEYS)) else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
                   ("; The .spawn files under the content root the map spawns index is built\n"
