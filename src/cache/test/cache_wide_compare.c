@@ -168,12 +168,13 @@ profile_for(
     uint32_t want)
 {
     struct RSCache p;
+    struct RSCache_PackStamp stamp;
     uint32_t mask = 99;
-    enum CacheWideStamp read = CacheWide_ReadDir(dir, &mask);
+    enum CacheWideStamp read = CacheWide_ReadDir(dir, &stamp, &mask);
 
     if( !RSCache_ProfileByName("osrs243", &p) )
         abort();
-    if( read == CACHE_WIDE_STAMP_BAD )
+    if( read == CACHE_WIDE_STAMP_BAD || read == CACHE_WIDE_STAMP_OLD )
         FAIL("%s: the pack.stamp does not read", dir);
     if( mask != want )
         FAIL("%s: pack.stamp says wide set %u, want %u", dir, mask, want);

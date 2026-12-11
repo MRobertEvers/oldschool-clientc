@@ -226,6 +226,15 @@ build_login_block(struct LoginOsrs* h)
     /* --- XTEA body ----------------------------------------------------- */
     RSCache_BufferInit(&bbuf, body, sizeof(body));
     pjstr(&bbuf, h->username);
+    /* The ToriRS agreement, after the username (the one body field the server
+     * reads before the CRCs at its end): the revision this client speaks
+     * (osrs243_<set> for a wide-id cache) and the pack revconfig its cache
+     * comes from. The server refuses a pair that is not its own -- the check
+     * a cache JS5 filled, which carries no pack.stamp, still meets
+     * (docs/PACK_REVCONFIG.md, "Wide ids on the client"). Read only when the
+     * subVersion below says ToriRS. */
+    pjstr(&bbuf, h->net->rev->name);
+    pjstr(&bbuf, h->net->pack_revconfig);
     /* packedClientSettings (deob client.java 1349): resizable << 1 | low
      * detail -- resizable, and the low-memory mode as the app set it. */
     p1(&bbuf, 0x2 | (h->net->lowmem ? 0x1 : 0));

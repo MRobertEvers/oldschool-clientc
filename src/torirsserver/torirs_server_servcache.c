@@ -533,12 +533,15 @@ ToriRSServer_ServCacheStampCheck(
         fprintf(stderr,
                 "torirsserver: %s: the client cache %s is not the one the server "
                 "cache %s was built with:\n"
+                "torirsserver:   name         server %s  client %s%s\n"
                 "torirsserver:   layout_hash  server %016llx  client %016llx%s\n"
                 "torirsserver:   master_crc   server %08x  client %08x%s\n"
                 "torirsserver:   tag          server %s  client %s%s\n"
                 "torirsserver:   build both with one `torirspack build` and serve its "
                 "--client-out\n",
-                refusal, resolved, cache->dir, (unsigned long long)cache->stamp.layout_hash,
+                refusal, resolved, cache->dir, cache->stamp.name, client.name,
+                strcmp(cache->stamp.name, client.name) != 0 ? "  DIFFER" : "",
+                (unsigned long long)cache->stamp.layout_hash,
                 (unsigned long long)client.layout_hash,
                 cache->stamp.layout_hash != client.layout_hash ? "  DIFFER" : "",
                 cache->stamp.master_crc, client.master_crc,
@@ -562,9 +565,10 @@ ToriRSServer_ServCacheStampCheck(
     }
     if( ok )
         fprintf(stderr,
-                "torirsserver: the client cache %s is the server cache's own (layout_hash "
-                "%016llx, master_crc %08x, tag %s)\n",
-                resolved, (unsigned long long)cache->stamp.layout_hash, actual, ours_tag);
+                "torirsserver: the client cache %s is the server cache's own, built from %s "
+                "(layout_hash %016llx, master_crc %08x, tag %s)\n",
+                resolved, cache->stamp.name, (unsigned long long)cache->stamp.layout_hash, actual,
+                ours_tag);
     return ok;
 }
 

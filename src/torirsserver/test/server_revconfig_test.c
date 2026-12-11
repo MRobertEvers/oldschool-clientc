@@ -20,6 +20,7 @@
  */
 
 #include "torirsserver/torirs_server.h"
+#include <assert.h>
 #include "torirsserver/torirs_server_embed.h"
 #include "torirsserver/torirs_server_revconfig.h"
 #include "torirsserver/torirs_server_session.h"
@@ -260,6 +261,11 @@ seed_fn(
     seed[3] = (int32_t)0xf0f0f0f0;
 }
 
+/* The revision the next peer speaks and the pack revconfig it states;
+ * osrs243 and none unless a test says otherwise. */
+static const char* g_peer_rev = "osrs243";
+static const char* g_peer_pack = "";
+
 static void
 peer_login(
     struct Peer* peer,
@@ -268,11 +274,15 @@ peer_login(
     const uint32_t* crc,
     int crc_count)
 {
+    struct GameProtoRevTable const* rev = GameProtoRev_ByName(g_peer_rev);
+
+    assert(rev);
     memset(peer, 0, sizeof(*peer));
     peer->client_id = client_id;
-    ToriRS_Network_Init(&peer->net, GameProtoRev_OSRS243(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
+    ToriRS_Network_Init(&peer->net, rev, TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
     ToriRS_Network_SetSeedFn(&peer->net, seed_fn, NULL);
+    ToriRS_Network_SetPackRevconfig(&peer->net, g_peer_pack);
     ToriRS_Network_SetArchiveCrcs(&peer->net, crc, crc_count);
     ToriRS_Network_ConnectLogin(&peer->net, "embedded:0", name, name);
     ToriRS_Network_HandleCmd(&peer->net, TORIRS_CMD_NET_STATUS, NULL, 0);
@@ -404,6 +414,22 @@ test_login(void)
     ToriRSServer_RevconfigReset();
     check(login(embed, &peer, "erin", NULL, 0), "no server revconfig: the old block logs in");
     logout(embed, &peer);
+
+    /* The ToriRS agreement: a client that speaks osrs243's derived revision
+     * (it read its cache as wide) is not this osrs243 world's, whatever its
+     * CRCs say. A JS5-filled cache has no pack.stamp; this is what holds it. */
+    g_peer_rev = "osrs243_7";
+    check(!login(embed, &peer, "frank", NULL, 0),
+          "a client speaking osrs243_7 does not log in to an osrs243 world");
+    check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
+    check(!ToriRSServer_EmbedPlayer(embed, peer.client_id), "and no player was made for it");
+    logout(embed, &peer);
+    g_peer_rev = "osrs243";
+    g_peer_pack = "pack_revconfig_osrs243";
+    check(login(embed, &peer, "gina", NULL, 0),
+          "a world with no stamp holds no client to a pack revconfig");
+    logout(embed, &peer);
+    g_peer_pack = "";
 
     ToriRSServer_EmbedStop(embed);
 }

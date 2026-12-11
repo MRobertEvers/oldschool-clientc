@@ -576,7 +576,7 @@ ToriRSServer_SetCacheRevision(int revision)
 void
 ToriRSServer_SetCacheRevisionName(const char* name)
 {
-    struct RSCache profile;
+    struct RSCache profile = RSCache_ProfileZero();
     bool found;
 
     assert(name);

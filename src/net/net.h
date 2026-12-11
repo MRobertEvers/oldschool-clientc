@@ -162,6 +162,14 @@ struct ToriRS_Network
      */
     uint32_t archive_crc[TORIRS_NET_ARCHIVE_CRC_MAX];
     int archive_crc_count;
+    /**
+     * The pack revconfig this client's cache comes from: the stem of its
+     * client revconfig's `[pack] revconfig` ("" when it names none). The
+     * ToriRS login carries it with the revision's name, and the server refuses
+     * a login whose pair is not its own (docs/PACK_REVCONFIG.md, "Wide ids on
+     * the client": the agreement that holds for a JS5-filled cache too).
+     */
+    char pack_revconfig[64];
 
     loginproto_seed_fn seed_fn;
     void* seed_user;
@@ -273,6 +281,12 @@ ToriRS_Network_SetArchiveCrcs(
     struct ToriRS_Network* net,
     uint32_t const* crc,
     int count);
+
+/** The pack revconfig name the next login states (see `pack_revconfig`). */
+void
+ToriRS_Network_SetPackRevconfig(
+    struct ToriRS_Network* net,
+    char const* name);
 
 /** Deterministic client seed (tests / record-replay). */
 void

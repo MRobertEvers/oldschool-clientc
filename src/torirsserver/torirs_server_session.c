@@ -7,6 +7,7 @@
  */
 
 #include "torirs_server_session.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_recording.h"
 #include "mem/torirs_mem.h"
 
@@ -693,6 +694,56 @@ login_refused(
  * made; the log names every index that differs. 1 after such a refusal, 0
  * when the login goes on (also with the check off).
  */
+/*
+ * The ToriRS agreement (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+ * our client states, after the username, the revision it speaks and the pack
+ * revconfig its cache comes from (login_osrs.c). A pair that is not this
+ * world's is refused here, before anything is raised -- the one check that
+ * holds for a cache JS5 filled, which carries no pack.stamp to refuse it at
+ * the client's boot: such a client reads its cache narrow, and a world that
+ * serves osrs243_<set> would otherwise hand it ids it decodes as others.
+ * Only a login whose subVersion says ToriRS carries it. 1 after a refusal.
+ */
+static int
+login_build_refused(
+    struct ToriRSServerSession* session,
+    struct ToriRSServer* srv,
+    struct RsprotBuf* body,
+    const char* user)
+{
+    const struct ToriRSServerWire* wire;
+    const struct ToriRSServerCache* running;
+    char revision[64];
+    char pack[RSCACHE_PACKSTAMP_NAME_MAX];
+    const char* ours_pack;
+    uint8_t refused = OSRS_LOGINRES_CLIENT_OUT_OF_DATE;
+
+    assert(session);
+    assert(body);
+    assert(user);
+    if( !session->torirs_control )
+        return 0;
+    wire = (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
+    running = ToriRSServer_ServCacheRunning();
+    /* A world booted from a Jagex cache has no stamp, so no pack revconfig
+     * to hold a client to: the revision is all there is to agree. */
+    ours_pack = running ? running->stamp.name : NULL;
+    rsprot_gjstr_copy(body, revision, sizeof(revision));
+    rsprot_gjstr_copy(body, pack, sizeof(pack));
+    if( rsprot_buf_ok(body) && strcmp(revision, wire->name) == 0 &&
+        (!ours_pack || strcmp(pack, ours_pack) == 0) )
+        return 0;
+    fprintf(stderr,
+            "torirsserver: login refused for '%s': its client speaks %s with a cache from %s, "
+            "and this world serves %s from %s; answered %d (game updated)\n",
+            user, rsprot_buf_ok(body) ? revision : "(unread)",
+            rsprot_buf_ok(body) ? (pack[0] ? pack : "no pack revconfig") : "(unread)", wire->name,
+            ours_pack ? ours_pack : "a cache with no stamp", refused);
+    ToriRSServer_SessionSend(session, &refused, 1);
+    session->state = TORIRSSERVER_SESSION_DEAD;
+    return 1;
+}
+
 static int
 login_crcs_refused(
     struct ToriRSServerSession* session,
@@ -1243,6 +1294,8 @@ step_login(
             rsprot_gjstr_copy(&body, user, sizeof(user));
             if( !rsprot_buf_ok(&body) || !user[0] )
                 snprintf(user, sizeof(user), "%s", "Player");
+            if( login_build_refused(session, srv, &body, user) )
+                return 1;
             if( login_crcs_refused(session, srv, session->in + body_off, body_len, user) )
                 return 1;
         }

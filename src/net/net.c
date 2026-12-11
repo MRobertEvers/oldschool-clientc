@@ -148,6 +148,17 @@ ToriRS_Network_Enabled(struct ToriRS_Network const* net)
 }
 
 void
+ToriRS_Network_SetPackRevconfig(
+    struct ToriRS_Network* net,
+    char const* name)
+{
+    assert(net);
+    assert(name);
+    assert(strlen(name) < sizeof(net->pack_revconfig));
+    snprintf(net->pack_revconfig, sizeof(net->pack_revconfig), "%s", name);
+}
+
+void
 ToriRS_Network_SetArchiveCrcs(
     struct ToriRS_Network* net,
     uint32_t const* crc,

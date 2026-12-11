@@ -163,8 +163,21 @@ app_wide_ids_settle(
     if( mask && !cfg->cache_dir )
         app_boot_refuse("[features] wide_ids is on, and this cache has no directory whose "
                         "pack.stamp could say it was built wide");
-    if( cfg->cache_dir && !CacheWide_Agree(mask, cfg->cache_dir, why, sizeof(why)) )
-        app_boot_refuse(why);
+    {
+        /* The pack revconfig this client revconfig names, by its stem: the
+         * name a stamp records and the login states. */
+        char pack_name[RSCACHE_PACKSTAMP_NAME_MAX] = "";
+        const char* named = app->revconfig_profile.pack_revconfig;
+
+        if( named[0] && !RSCache_PackStampNameOf(named, pack_name, sizeof(pack_name)) )
+        {
+            snprintf(why, sizeof(why), "[pack] revconfig = %s is not a pack revconfig's file name",
+                     named);
+            app_boot_refuse(why);
+        }
+        if( cfg->cache_dir && !CacheWide_Agree(mask, pack_name, cfg->cache_dir, why, sizeof(why)) )
+            app_boot_refuse(why);
+    }
     /* The revision the set picks: the identity's own for none. */
     app->cache_rev = RSCache_RevForIdentity(cfg->cache_game, cfg->cache_epoch, cfg->cache_revision,
                                             cfg->cache_quirks);

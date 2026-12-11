@@ -21,6 +21,7 @@
 
 #include "cache/cache_wide_ids.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +54,7 @@ stamp_dir(
 
     mkdir(dir, 0755);
     length = TorirsPack_StampTag(wide, tag, sizeof(tag));
-    RSCache_PackStampInit(&stamp, 0x1234567890abcdefull, 0xfeedbeef, tag, length);
+    RSCache_PackStampInit(&stamp, "pack_revconfig_test", 0x1234567890abcdefull, 0xfeedbeef, tag, length);
     if( !TorirsPack_StampWriteClient(dir, &stamp) )
     {
         printf("wide_ids_stamp: cannot write %s/pack.stamp\n", dir);
@@ -68,6 +69,7 @@ main(int argc, char** argv)
     struct TorirsPack_Wide wide;
     char dir[512];
     char why[1024];
+    struct RSCache_PackStamp read_stamp;
     uint32_t mask = 99;
     const uint32_t lno = RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ;
 
@@ -81,12 +83,12 @@ main(int argc, char** argv)
     wide.count = 3;
     snprintf(dir, sizeof(dir), "%s/wide", scratch);
     stamp_dir(dir, &wide);
-    CHECK(CacheWide_ReadDir(dir, &mask) == CACHE_WIDE_STAMP_READ && mask == lno,
+    CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_READ && mask == lno,
           "the stamp of wide = obj loc npc reads back as loc npc obj");
-    CHECK(CacheWide_Agree(lno, dir, why, sizeof(why)), "a client flagged loc npc obj boots");
-    CHECK(!CacheWide_Agree(0, dir, why, sizeof(why)), "a client with the flag off is refused");
+    CHECK(CacheWide_Agree(lno, "pack_revconfig_test", dir, why, sizeof(why)), "a client flagged loc npc obj boots");
+    CHECK(!CacheWide_Agree(0, "pack_revconfig_test", dir, why, sizeof(why)), "a client with the flag off is refused");
     printf("wide_ids_stamp:        (%s)\n", why);
-    CHECK(!CacheWide_Agree(RSCACHE_WIDE_LOC, dir, why, sizeof(why)),
+    CHECK(!CacheWide_Agree(RSCACHE_WIDE_LOC, "pack_revconfig_test", dir, why, sizeof(why)),
           "a client flagged loc alone is refused");
 
     /* `all` is recorded as the types it meant. */
@@ -94,28 +96,68 @@ main(int argc, char** argv)
     wide.all = 1;
     snprintf(dir, sizeof(dir), "%s/all", scratch);
     stamp_dir(dir, &wide);
-    CHECK(CacheWide_ReadDir(dir, &mask) == CACHE_WIDE_STAMP_READ && mask == RSCACHE_WIDE_ALL,
+    CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_READ && mask == RSCACHE_WIDE_ALL,
           "wide = all reads back as every wide type");
 
     /* Narrow: the tag is `wide=`. */
     memset(&wide, 0, sizeof(wide));
     snprintf(dir, sizeof(dir), "%s/narrow", scratch);
     stamp_dir(dir, &wide);
-    CHECK(CacheWide_ReadDir(dir, &mask) == CACHE_WIDE_STAMP_READ && mask == 0,
+    CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_READ && mask == 0,
           "a narrow build's stamp is the empty set");
-    CHECK(CacheWide_Agree(0, dir, why, sizeof(why)), "a narrow client boots on a narrow build");
-    CHECK(!CacheWide_Agree(RSCACHE_WIDE_OBJ, dir, why, sizeof(why)),
+    CHECK(CacheWide_Agree(0, "pack_revconfig_test", dir, why, sizeof(why)), "a narrow client boots on a narrow build");
+    CHECK(!CacheWide_Agree(RSCACHE_WIDE_OBJ, "pack_revconfig_test", dir, why, sizeof(why)),
           "a wide client is refused on a narrow build");
 
     /* A Jagex cache: no pack.stamp at all. */
     snprintf(dir, sizeof(dir), "%s/jagex", scratch);
     mkdir(dir, 0755);
-    CHECK(CacheWide_ReadDir(dir, &mask) == CACHE_WIDE_STAMP_NONE && mask == 0,
+    CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_NONE && mask == 0,
           "no pack.stamp is the empty set");
-    CHECK(CacheWide_Agree(0, dir, why, sizeof(why)), "a narrow client boots on a Jagex cache");
-    CHECK(!CacheWide_Agree(RSCACHE_WIDE_NPC, dir, why, sizeof(why)),
+    CHECK(CacheWide_Agree(0, "pack_revconfig_test", dir, why, sizeof(why)), "a narrow client boots on a Jagex cache");
+    CHECK(!CacheWide_Agree(RSCACHE_WIDE_NPC, "pack_revconfig_test", dir, why, sizeof(why)),
           "a wide client is refused on a Jagex cache");
     printf("wide_ids_stamp:        (%s)\n", why);
+
+    /* The pack revconfig the client revconfig names is the one the cache was
+     * built from, by its stem. */
+    snprintf(dir, sizeof(dir), "%s/narrow", scratch);
+    CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_READ &&
+              strcmp(read_stamp.name, "pack_revconfig_test") == 0,
+          "the stamp names its pack revconfig");
+    CHECK(!CacheWide_Agree(0, "pack_revconfig_osrs243", dir, why, sizeof(why)),
+          "a client revconfig naming another pack revconfig is refused");
+    printf("wide_ids_stamp:        (%s)\n", why);
+    CHECK(!CacheWide_Agree(0, "", dir, why, sizeof(why)),
+          "a client revconfig naming no pack revconfig is refused on a built cache");
+    {
+        char stem[RSCACHE_PACKSTAMP_NAME_MAX];
+
+        CHECK(RSCache_PackStampNameOf("pack/osrs243/pack_revconfig_osrs243.ini", stem,
+                                      sizeof(stem)) &&
+                  strcmp(stem, "pack_revconfig_osrs243") == 0,
+              "a pack revconfig's name is its file's stem");
+    }
+
+    /* A stamp from before stamps named their pack revconfig. */
+    {
+        FILE* f;
+        char path[1100];
+
+        snprintf(dir, sizeof(dir), "%s/old", scratch);
+        mkdir(dir, 0755);
+        snprintf(path, sizeof(path), "%s/pack.stamp", dir);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("layout_hash = 0000000000000001\nmaster_crc = 00000002\ntag = 776964653d\n", f);
+        fclose(f);
+        CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_OLD,
+              "a stamp with no name is an older build's");
+        CHECK(!CacheWide_Agree(0, "pack_revconfig_test", dir, why, sizeof(why)) &&
+                  strstr(why, "rebuild") != NULL,
+              "and is refused with a sentence that says rebuild");
+        printf("wide_ids_stamp:        (%s)\n", why);
+    }
 
     /* A newer build's tag. */
     {
@@ -123,11 +165,11 @@ main(int argc, char** argv)
 
         snprintf(dir, sizeof(dir), "%s/newer", scratch);
         mkdir(dir, 0755);
-        RSCache_PackStampInit(&stamp, 1, 2, "wide=loc seq", 12);
+        RSCache_PackStampInit(&stamp, "pack_revconfig_test", 1, 2, "wide=loc seq", 12);
         TorirsPack_StampWriteClient(dir, &stamp);
-        CHECK(CacheWide_ReadDir(dir, &mask) == CACHE_WIDE_STAMP_BAD,
+        CHECK(CacheWide_ReadDir(dir, &read_stamp, &mask) == CACHE_WIDE_STAMP_BAD,
               "a stamp naming seq (no wide form here) does not read");
-        CHECK(!CacheWide_Agree(RSCACHE_WIDE_LOC, dir, why, sizeof(why)), "and is refused");
+        CHECK(!CacheWide_Agree(RSCACHE_WIDE_LOC, "pack_revconfig_test", dir, why, sizeof(why)), "and is refused");
     }
 
     /* The packer: wide types only. */

@@ -7,6 +7,7 @@
  * layer may include that header or name `struct App`.
  */
 
+#include "rscache_packrevconfig.h"
 #include "telemetry/telemetry.h"
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
@@ -1698,6 +1699,22 @@ App_Init(
         app->net = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_Network));
         assert(app->net);
         ToriRS_Network_Init(app->net, rev, rsa_e, rsa_n);
+        /* The pack revconfig the login states with the revision's name: the
+         * stem of [pack] revconfig, which app_wide_ids_settle checked. */
+        {
+            char pack_name[RSCACHE_PACKSTAMP_NAME_MAX] = "";
+            const char* named = app->revconfig_profile.pack_revconfig;
+
+            if( named[0] )
+            {
+                int stem = RSCache_PackStampNameOf(named, pack_name, sizeof(pack_name));
+
+                /* app_wide_ids_settle refused a name with no stem. */
+                assert(stem);
+                (void)stem;
+            }
+            ToriRS_Network_SetPackRevconfig(app->net, pack_name);
+        }
         ToriRS_Network_Enable(app->net);
 #if !defined(TORIRS_PLATFORM_WEB)
         /* A jag-era world's maps arrive on this connection (LostCity 225):

@@ -908,8 +908,11 @@ wide forms cannot read the same word as a different set.
   wide type's group and holds a widened field (a multiloc, a multinpc, an obj
   link or count variant) is decoded narrow and written again wide; every other
   record keeps its bytes. `torirspack build` therefore writes both caches wide.
-- **The stamp.** The tag is `wide=<types>` (RSCACHE_WIDE order), in the server
-  cache's `stamp` group and the client cache's `pack.stamp`.
+- **The stamp.** It names the pack revconfig the build came from (`name =
+  pack_revconfig_osrs243`, the file's stem; required: a stamp without it is an
+  older build's, refused with a sentence that says rebuild), and its tag is
+  `wide=<types>` (RSCACHE_WIDE order), in the server cache's `stamp` group and
+  the client cache's `pack.stamp`. The server prints the name at boot.
 - **A wide set is a revision.** As in rscache, where a byte layout is a form
   and a revision table names the forms, the wire's wide layouts are a
   revision of their own and no codec reads a flag. RSProt has a derived
@@ -953,12 +956,26 @@ wide forms cannot read the same word as a different set.
   serve pack.stamp). A flag that disagrees with the stamp, a wide flag on a
   cache with no pack.stamp or no directory, a stamp it cannot read, and a
   revision with no wide forms each refuse the boot with one sentence naming
-  both sets. Then the set picks the protocol revision `osrs243_<mask>`
-  (`GameProtoRev_ByName`; its executor `src/net/rev/osrs243_<mask>/` is
-  generated like osrs243's, from the derived codecs) and widens the game
-  thread's profile (`app_provider_set_cache_profile`) and the decode
-  workers' (`Platform_IO_InitCacheWide`). The web io_server and the browser
-  build do not yet.
+  both sets; so does a stamp whose name is not the stem of the client
+  revconfig's `[pack] revconfig`. Then the set picks the revisions: the
+  cache revision `osrs243_<set>` (rscache's derived table, by name) and the
+  protocol revision of the same name (`GameProtoRev_ByName`; its executor
+  `src/net/rev/osrs243_<set>/` is generated like osrs243's, from the derived
+  codecs). The game thread's profile and the decode workers' are made from
+  that table (`app_provider_set_cache_profile`,
+  `Platform_IO_InitCacheRevision`). The web io_server and the browser build
+  do not yet.
+- **The agreement, one for a cache on disk and a cache JS5 filled.** A cache
+  JS5 filled has no pack.stamp, so the boot check above can only hold it to
+  narrow. The login carries the rest: after the username, our client states
+  the revision it speaks and the pack revconfig its client revconfig names
+  (`login_osrs.c`; only a login whose subVersion says ToriRS), and the server
+  refuses a pair that is not its own -- its wire's name and its stamp's name
+  -- before anything is raised, answering 6 ("game updated") and logging one
+  sentence naming both (`login_build_refused`). A client that read a wide
+  cache as narrow speaks osrs243 to an osrs243_<set> world and is turned
+  away there; a world booted from a Jagex cache has no stamp and holds a
+  client to the revision only. pack.stamp is not served over JS5.
 
 Tests: `make -C 3rd/rscache BUILD=<dir> <dir>/test_wide_ids` (codecs and
 profile), `make -C src test-wide-ids-wire` (every osrs243 wire against the
