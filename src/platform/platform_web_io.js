@@ -404,7 +404,11 @@ mergeInto(LibraryManager.library, {
        * nothing ever freed, on one login (memtrace, 2026-09-17). */
       let pending = inst.refTableBytes.get(table);
       if (!pending) {
-        pending = inst.host.readReferenceTable(table).then(bytes => bytes || null);
+        /* The decode is what lets the host hold a stored table's groups to
+         * a re-fetched one (torirs_hostio.js readReferenceTable). */
+        pending = inst.host.readReferenceTable(table, {
+          decodeReference: bytes => this.referenceListing(table, bytes),
+        }).then(bytes => bytes || null);
         inst.refTableBytes.set(table, pending);
       }
       return pending;
