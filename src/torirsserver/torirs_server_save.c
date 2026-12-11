@@ -151,6 +151,25 @@ ToriRSServer_SaveId(
 
     assert(token);
     id = save_id_direct(kind, token);
+    /* A number that names nothing now may be one of OURS from before names:
+     * the old-id record (port/save_old_ids.compack) says which name it was,
+     * and that name (or what it was renamed to) is the record. Jagex's
+     * numbers are still the cache's and never in that record. */
+    if( id == TORIRSSERVER_SAVE_ID_UNKNOWN && save_token_is_number(token) )
+    {
+        const char* old_name = ToriRSServer_ContentSaveOldIdName(kind, atoi(token));
+
+        if( old_name )
+        {
+            token = old_name;
+            id = save_id_direct(kind, token);
+            if( id != TORIRSSERVER_SAVE_ID_UNKNOWN )
+            {
+                g_load_stats.numeric++;
+                g_load_stats.old_ids++;
+            }
+        }
+    }
     /* A name the content no longer has may be one it renamed
      * (port/renames.compack, written by the cache upgrade). */
     for( int hop = 0; id == TORIRSSERVER_SAVE_ID_UNKNOWN && hop < SAVE_RENAME_HOPS; hop++ )

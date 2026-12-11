@@ -258,6 +258,27 @@ ToriRSServer_ContentRenamed(
 void
 ToriRSServer_ContentLoadRenames(const char* path);
 
+/**
+ * The name our record `old_id` of `kind` had before names, or NULL: a
+ * MIGRATION RECORD, read only by the numeric-save path (torirs_server_save.c),
+ * never by a packer or compiler. From `<content>/port/save_old_ids.compack`,
+ * lines of `<type> <old id>=<name>` written once from the last id ledgers
+ * (tools/save_old_ids.py; docs/PACK_REVCONFIG.md, "Names, not ids, on disk"):
+ * a save written before names holds our records by those numbers, which the
+ * server-only band no longer gives them.
+ */
+const char*
+ToriRSServer_ContentSaveOldIdName(
+    enum ToriRSServerPackKind kind,
+    int old_id);
+
+/**
+ * Read the old-id record, replacing the one loaded. ToriRSServer_ContentLoad
+ * reads `<content>/port/save_old_ids.compack`; a missing file is none.
+ */
+void
+ToriRSServer_ContentLoadSaveOldIds(const char* path);
+
 /** The file the loaded rename table was read from. "" before any load. */
 const char*
 ToriRSServer_ContentRenamesPath(void);
