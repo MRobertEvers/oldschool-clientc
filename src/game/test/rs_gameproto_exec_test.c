@@ -2296,8 +2296,8 @@ main(void)
         RevConfigRefs_Init(&app->revconfig_refs);
         RevConfigRefs_LoadSources(
             &app->revconfig_refs,
-            "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini",
-            "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini",
+            "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini",
+            "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini",
             NULL);
         TEST_EXEC_ASSERT(
             RevConfigRefs_Get(&app->revconfig_refs, "iface", "welcome_screen") == iface_plain,

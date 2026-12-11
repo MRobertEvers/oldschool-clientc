@@ -76,6 +76,46 @@
 #include <sys/stat.h>
 #include <time.h>
 
+/* The tables builder_test's var names resolve against. */
+static int test_var_id(void* user, int kind, const char* name);
+
+static int
+fake_var_id(
+    void* user_data,
+    int kind,
+    const char* name)
+{
+    return test_var_id(user_data, kind, name);
+}
+
+static int
+test_var_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    (void)user;
+    if( kind == BUILDER_PREVIEW_VARBIT && strcmp(name, "varbit_golem_a") == 0 )
+        return 346;
+    if( kind == BUILDER_PREVIEW_VARP && strcmp(name, "varp_torirs_mock_quest_progress") == 0 )
+        return 7;
+    return -1;
+}
+
+static int
+test_var_name(
+    void* user,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    (void)user;
+    if( kind == BUILDER_PREVIEW_VARBIT && id == 346 )
+        return snprintf(out, out_size, "varbit_golem_a") > 0;
+    return 0;
+}
+
 static int g_checks;
 static int g_failed;
 /** The content dir holds configs/all.loc (OSRS-Content is checked out). */
@@ -989,11 +1029,28 @@ test_preview(void)
     int count = 0;
     int n;
 
-    check(Builder_VarNameId("varbit_golem_a", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
-          "a varbit's id comes from its name");
-    check(Builder_VarNameId("varp_torirs_mock_quest_progress", &kind, &id) && kind == BUILDER_PREVIEW_VARP && id == 7,
-          "a varp's too");
-    check(!Builder_VarNameId("cooksquest", &kind, &id), "an unprefixed name has no id");
+    {
+        struct Builder_VarNames names = { test_var_id, test_var_name, NULL };
+        char spelled[64];
+
+        check(Builder_VarNameId(&names, "varbit_golem_a", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
+              "a varbit's id comes from its table");
+        check(Builder_VarNameId(&names, "varp_torirs_mock_quest_progress", &kind, &id) && kind == BUILDER_PREVIEW_VARP
+                  && id == 7,
+              "a varp's too");
+        check(!Builder_VarNameId(&names, "varp_nothing", &kind, &id), "a name no table has has no id");
+        check(!Builder_VarNameId(NULL, "varbit_golem_a", &kind, &id), "and without tables, no name has one");
+        check(Builder_VarNameId(NULL, "varb346", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
+              "a bare number is that id");
+        check(!Builder_VarNameId(&names, "varb346_golem_a", &kind, &id), "a name with an id in it is not read");
+        check(!Builder_VarNameId(&names, "cooksquest", &kind, &id), "an unprefixed name has no id");
+        check(Builder_VarIdName(&names, BUILDER_PREVIEW_VARBIT, 346, spelled, sizeof(spelled))
+                  && strcmp(spelled, "varbit_golem_a") == 0,
+              "a scene writes a var's name");
+        check(Builder_VarIdName(&names, BUILDER_PREVIEW_VARP, 99, spelled, sizeof(spelled))
+                  && strcmp(spelled, "varp99") == 0,
+              "and the number only for a var nothing names");
+    }
     for( int i = 0; i < 7; i++ )
         count = Builder_PreviewSet(vars, count, BUILDER_PREVIEW_VARP, 100 + i, i);
     count = Builder_PreviewSet(vars, count, BUILDER_PREVIEW_VARP, 106, 42);
@@ -1567,6 +1624,7 @@ test_authority(const char* tmp)
         services.record = fake_record;
         services.triggers = fake_triggers;
         services.state_set = fake_state;
+        services.var_id = fake_var_id;
         Builder_LocPanelRegister(&ui, &services);
         Builder_NpcPanelRegister(&ui, &services);
         Builder_ShellPanelRegister(&ui, &services);

@@ -8994,7 +8994,7 @@ ToriRSServer_PlayerIsValid(const struct ToriRSServerPlayer* player);
 /*
  * The logout phase's clocks for this world's revision: `[logout]`
  * no_connection_ticks= and no_response_ticks= in the revision's revconfig cache
- * INI -- TORIRSSERVER_REVCONFIG names it, else revconfig/<rev>/<rev>_dat2_cache.ini
+ * INI -- TORIRSSERVER_REVCONFIG names it, else revconfig/<rev>/client_revconfig_<rev>.ini
  * from the working directory. A revision with no such file or section runs
  * TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS / _NO_RESPONSE_TICKS; the environment's
  * variables of those names beat both (a test's short clock). Says on stderr which

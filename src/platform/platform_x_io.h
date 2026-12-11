@@ -15,6 +15,26 @@ PlatformX_IO_InitDat2Disk(
     struct PlatformX_IO* px,
     struct RSCache_Dat2Disk* disk);
 
+/** Whether this executor reads a dat2 cache (PlatformX_IO_InitDat2Disk). */
+bool
+PlatformX_IO_HasDat2Disk(const struct PlatformX_IO* px);
+
+/**
+ * The CRC of each reference table of the dat2 cache this executor reads
+ * (PlatformX_IO_HasDat2Disk must be true):
+ * `crc[i]` for index i, 0 for an index it does not have, as the master index
+ * its reference tables make (RSCache_MasterIndexBuild -- the 255/255 the
+ * world's JS5 serves for the same cache). What the login block states
+ * (ToriRS_Network_SetArchiveCrcs). Returns the entry count (highest index + 1,
+ * at most `capacity`), or 0 with nothing written when its reference tables
+ * do not make one (logged).
+ */
+int
+PlatformX_IO_ArchiveCrcs(
+    struct PlatformX_IO* px,
+    uint32_t* crc,
+    int capacity);
+
 /*
  * The local dat1 cache. Its remote alternative -- a LostCity server answering
  * the same reads over the 2004 on-demand protocol -- is enabled through

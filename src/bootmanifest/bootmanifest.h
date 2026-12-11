@@ -1,6 +1,7 @@
 #ifndef SRC_BOOTMANIFEST_BOOTMANIFEST_H
 #define SRC_BOOTMANIFEST_BOOTMANIFEST_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /*
@@ -102,7 +103,15 @@
  *                 npc_type_ambient_contrast=0|1
  *                 player_head_ambient=<n>   (0 = scene-light like Client-TS)
  *   [ui:boot]     logic=cs1|cs2  chrome=revconfig
- *                 revconfig_ui=<path>  revconfig_cache=<path>  interface_id=<n>
+ *                 client_revconfig=<path>  client_revconfig_ui=<path>  interface_id=<n>
+ *                 `client_revconfig=` names the revision's client revconfig,
+ *                 `client_revconfig_<rev>.ini` (revconfig/README.md); the
+ *                 generated `client_revconfig_<rev>_roles.gen.ini` beside it is
+ *                 chained by name. `client_revconfig_ui=` names the layout half,
+ *                 `client_revconfig_<rev>_ui.ini`, which a world picks for itself
+ *                 (rs289lc boots rs245_2lc's). A file not spelled that way, and
+ *                 the pre-phase-8 keys `revconfig_cache=` / `revconfig_ui=`, fail
+ *                 the load naming the new spelling (docs/PACK_REVCONFIG.md, phase 8).
  *                 Every root tree is built by the RevConfig builder — there is
  *                 no second "open interface_id and hope" path. `interface_id` is
  *                 the group a `type=rs_iface` component mounts when it declares
@@ -118,7 +127,7 @@
  *                 prefix is what keeps the two dialects apart: [ui:gameframe]
  *                 uses free-form keys, several of which (`left`, `top`, …) would
  *                 otherwise read as layout fields. Inline sections load *after*
- *                 revconfig_ui/revconfig_cache, so a manifest can extend a
+ *                 client_revconfig_ui/client_revconfig, so a manifest can extend a
  *                 shared UI file rather than restate it.
  *   [client:args] arg=<one exact command-line argument>, repeated in argv order
  *                 Optional lower-priority argv parsed after the typed manifest
@@ -161,7 +170,7 @@
  * [cache:boot] epoch/game/revision/quirks are all required. A missing key fails
  * the load with a stated reason (user input, not an internal invariant).
  *
- * Relative path values (dir, revconfig_ui, revconfig_cache) resolve against the
+ * Relative path values (dir, client_revconfig_ui, client_revconfig) resolve against the
  * directory containing the manifest file; absolute paths pass through. Values
  * in [client:args] retain command-line semantics and are not path-resolved.
  *
@@ -435,6 +444,9 @@ struct BootManifest
     enum BootManifestWorldLayout world_layout;
     /** Set when `layout=` named something unknown; the load fails on it. */
     int world_layout_error;
+    /* A [ui:boot] revconfig key or file named the pre-phase-8 way; said once
+     * per line, naming the new spelling, then the load fails. */
+    int revconfig_name_error;
 
     /* [content:lanes] — which gated content lanes `server_scripts` above was
      * compiled from, one `lane=` per line.
@@ -642,5 +654,22 @@ BootManifest_ApplyToExecutorConfig(
  */
 void
 BootManifest_ApplyWebEndpoint(struct BootManifest const* bm, struct AppConfig* cfg);
+
+/**
+ * Is `path` spelled as a client revconfig file (docs/PACK_REVCONFIG.md, "The
+ * three revconfigs")? `ui` 0: the entry, `client_revconfig_<rev>.ini`; `ui` 1:
+ * the layout half, `client_revconfig_<rev>_ui.ini`. Returns 1 when it is.
+ * Otherwise 0, and `suggest` (`suggest_cap` bytes) holds the same directory
+ * with the new file name -- derived from a pre-phase-8 name
+ * (`<rev>_dat2_cache.ini`, `<rev>_dat1_ui.ini`, ...) when it is one, else the
+ * `<rev>` placeholder spelled out. Shared by the manifest keys and the
+ * `--revconfig` / `--revconfig-cache` flags (main_config.c).
+ */
+int
+BootManifest_ClientRevconfigName(
+    char const* path,
+    int ui,
+    char* suggest,
+    size_t suggest_cap);
 
 #endif

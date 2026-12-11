@@ -21,7 +21,7 @@
  *     # scene <name> | level <0..3|auto> [above] | lane <name> | preview <var>=<value> ... | account <name> at <x>,<z>,<level>
  *     # scene <name> | note <text>
  *     scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800
- *     scene lumbridge-smithy | level 1 above | lane working | preview varb1200=1 | account maped43620 at 3224,3219,1
+ *     scene lumbridge-smithy | level 1 above | lane working | preview varbit_cooks_assist=1 | account maped43620 at 3224,3219,1
  *     scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp
  *
  * GRAMMAR. A line is a comment (`#` or `//` first), blank, or one record:
@@ -85,7 +85,7 @@
 #define EDITOR_SCENE_ACCOUNT_MAX 32
 #define EDITOR_SCENE_NOTE_MAX 160
 #define EDITOR_SCENE_KEY_MAX 64
-#define EDITOR_SCENE_VAR_MAX 48
+#define EDITOR_SCENE_VAR_MAX 96
 /** Squares and preview entries one scene holds. */
 #define EDITOR_SCENE_SQUARES_MAX 16
 #define EDITOR_SCENE_PREVIEW_MAX 5
@@ -261,8 +261,10 @@ Editor_ScenesGet(
 int
 Editor_SceneNameValid(const char* name);
 
-/** A preview var: `varp<digits>` or `varb<digits>`, optionally `_<name>`
- *  after, under EDITOR_SCENE_VAR_MAX, no space. */
+/** A preview var, under EDITOR_SCENE_VAR_MAX, no space: a var's full name,
+ *  `varp_<name>` or `varbit_<name>` (docs/PACK_REVCONFIG.md, "Names, not
+ *  ids, on disk"), or the bare `varp<digits>` / `varb<digits>` a scene holds
+ *  for a var nothing names. */
 int
 Editor_SceneVarValid(const char* var);
 

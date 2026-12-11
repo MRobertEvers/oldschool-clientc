@@ -40,6 +40,7 @@
 #include "torirs_server_servcache.h"
 #include "torirs_server_control.h"
 #include "torirs_server_world_internal.h"
+#include "torirs_server_revconfig.h"
 #include "3rd/ini/ini.h"
 #include "streams/face_write.h"
 #include "torirsserver/wire/core/wire_if_inbound.h"
@@ -20595,6 +20596,7 @@ ToriRSServer_LogoutClocksLoad(struct ToriRSServer* srv)
 {
     char fallback_path[256];
     const char* path = getenv("TORIRSSERVER_REVCONFIG");
+    const struct ToriRSServerRevconfig* rc = ToriRSServer_Revconfig();
     int32_t no_connection = 0;
     int32_t no_response = 0;
     int32_t env_connection;
@@ -20608,19 +20610,60 @@ ToriRSServer_LogoutClocksLoad(struct ToriRSServer* srv)
         return;
     if( !path || !path[0] )
     {
-        snprintf(fallback_path, sizeof(fallback_path), "revconfig/%s/%s_dat2_cache.ini",
+        snprintf(fallback_path, sizeof(fallback_path), "revconfig/%s/client_revconfig_%s.ini",
                  srv->wire->name, srv->wire->name);
         path = fallback_path;
     }
     found = logout_clocks_read(path, &no_connection, &no_response);
-    fprintf(stderr,
-            "torirsserver: logout clocks: no connection %d ticks%s, no response %d ticks%s (%s%s)\n",
-            no_connection > 0 ? no_connection : TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
-            no_connection > 0 ? "" : " [reference]",
-            no_response > 0 ? no_response : TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS,
-            no_response > 0 ? "" : " [reference]",
-            path,
-            !found ? ": no such file" : no_connection > 0 || no_response > 0 ? " [logout]" : " has no [logout]");
+    if( rc )
+    {
+        /* The server revconfig's [logout] beats the client revconfig's, key
+         * by key; each clock's source is said once per process. */
+        static int said;
+        int32_t const old_connection = no_connection;
+        int32_t const old_response = no_response;
+
+        if( rc->no_connection_ticks > 0 )
+            no_connection = rc->no_connection_ticks;
+        if( rc->no_response_ticks > 0 )
+            no_response = rc->no_response_ticks;
+        if( !said )
+        {
+            said = 1;
+            fprintf(stderr,
+                    "torirsserver: logout clocks: no connection %d ticks (%s), no response %d "
+                    "ticks (%s)\n",
+                    no_connection > 0 ? no_connection : TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
+                    rc->no_connection_ticks > 0 ? rc->path
+                    : no_connection > 0         ? path
+                                                : "reference",
+                    no_response > 0 ? no_response : TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS,
+                    rc->no_response_ticks > 0 ? rc->path
+                    : no_response > 0         ? path
+                                              : "reference");
+            if( (rc->no_connection_ticks > 0 && old_connection > 0) ||
+                (rc->no_response_ticks > 0 && old_response > 0) )
+                fprintf(stderr,
+                        "torirsserver:   %s [logout] also states %s%s%s (%d, %d); the server "
+                        "revconfig's are used\n",
+                        path, rc->no_connection_ticks > 0 && old_connection > 0 ? "no_connection_ticks" : "",
+                        rc->no_connection_ticks > 0 && old_connection > 0 &&
+                                rc->no_response_ticks > 0 && old_response > 0
+                            ? " and "
+                            : "",
+                        rc->no_response_ticks > 0 && old_response > 0 ? "no_response_ticks" : "",
+                        old_connection, old_response);
+        }
+    }
+    else
+        fprintf(stderr,
+                "torirsserver: logout clocks: no connection %d ticks%s, no response %d ticks%s (%s%s)\n",
+                no_connection > 0 ? no_connection : TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS,
+                no_connection > 0 ? "" : " [reference]",
+                no_response > 0 ? no_response : TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS,
+                no_response > 0 ? "" : " [reference]",
+                path,
+                !found ? ": no such file" : no_connection > 0 || no_response > 0 ? " [logout]" : " has no [logout]");
     if( no_connection <= 0 )
         no_connection = TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS;
     if( no_response <= 0 )

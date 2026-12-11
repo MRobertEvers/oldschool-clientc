@@ -219,23 +219,23 @@ that ruled out D3D9 is the observation that identifies the layer.
 
 `host_static_sprite_scene` returned -1 because
 `CacheProvider_SpriteIdByName("compass")` had nothing to resolve:
-`[sprite:compass]` is declared in `revconfig/osrs239/osrs239_dat2_cache.ini`,
+`[sprite:compass]` is declared in `revconfig/osrs239/client_revconfig_osrs239.ini`,
 and the box's boot manifest never loaded it.
 
 `build/manifests/osrs239-xp-js5.ini` on the box is a **generated** copy
 (`./launch` writes it from `profiles/osrs239-xp-js5.ini` +
 `manifests/manifest_osrs239.ini`). The deployed copy predates `c84650c87`
 "re-organize revconfig" — the commit that created
-`revconfig/osrs239/osrs239_dat2_cache.ini` and added `revconfig_cache=` to
-eight manifests — so it carries no `revconfig_cache=` line at all. The box had
-been given the *new* `osrs239_dat2_cache.ini` (byte-identical to the repo's)
+`revconfig/osrs239/client_revconfig_osrs239.ini` and added `client_revconfig=` to
+eight manifests — so it carries no `client_revconfig=` line at all. The box had
+been given the *new* `client_revconfig_osrs239.ini` (byte-identical to the repo's)
 but not a regenerated manifest to point at it: a half-deploy.
 
 **Fix applied on the box**, in `build/manifests/osrs239-xp-js5.ini`, beside the
 copy of the revconfig it names:
 
 ```ini
-revconfig_cache=osrs239_dat2_cache.ini
+client_revconfig=client_revconfig_osrs239.ini
 ```
 
 **Verified**, instrumented build, same scene, before -> after:

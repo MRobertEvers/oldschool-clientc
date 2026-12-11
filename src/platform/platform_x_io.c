@@ -1,5 +1,6 @@
 #include "telemetry/telemetry.h"
 #include "platform_x_io.h"
+#include "rscache_packrevconfig.h"
 #include "mem/torirs_mem.h"
 #include "perf/long_frame.h"
 /*
@@ -398,6 +399,49 @@ PlatformX_IO_InitDat2Disk(
     assert(px);
     assert(disk);
     px->dat2_disk = disk;
+}
+
+bool
+PlatformX_IO_HasDat2Disk(const struct PlatformX_IO* px)
+{
+    assert(px);
+    return px->dat2_disk != NULL;
+}
+
+int
+PlatformX_IO_ArchiveCrcs(
+    struct PlatformX_IO* px,
+    uint32_t* crc,
+    int capacity)
+{
+    char err[512];
+    size_t size = 0;
+    uint32_t master_crc = 0;
+    uint8_t* master;
+    int count;
+
+    assert(px);
+    assert(crc);
+    assert(capacity > 0);
+    assert(px->dat2_disk);
+    master = RSCache_MasterIndexBuild(px->dat2_disk, &size, &master_crc, err, sizeof(err));
+    if( !master )
+    {
+        TORIRS_LOG("login: no reference-table CRCs to state: %s\n", err);
+        return 0;
+    }
+    /* [0] compression, [1..4] length, then (crc, version) per index. */
+    count = size > 5 ? (int)((size - 5) / 8) : 0;
+    if( count > capacity )
+        count = capacity;
+    for( int i = 0; i < count; i++ )
+    {
+        uint8_t const* e = master + 5 + 8 * (size_t)i;
+
+        crc[i] = (uint32_t)e[0] << 24 | (uint32_t)e[1] << 16 | (uint32_t)e[2] << 8 | e[3];
+    }
+    RSCache_MasterIndexFree(master);
+    return count;
 }
 
 void

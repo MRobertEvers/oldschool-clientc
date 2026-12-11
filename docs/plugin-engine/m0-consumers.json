@@ -876,7 +876,7 @@
       "persistence": "preserve"
     },
     {
-      "path": "revconfig/osrs239/osrs239_dat2_cache.ini",
+      "path": "revconfig/osrs239/client_revconfig_osrs239.ini",
       "kind": "consumer",
       "disposition": "PORT_MANIFEST",
       "persistence": "review"

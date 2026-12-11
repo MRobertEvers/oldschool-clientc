@@ -1377,6 +1377,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
+	torirsserver/torirs_server_revconfig.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -9907,6 +9908,16 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_LoginIndexTest
 
+# The server revconfig (torirs_server_revconfig.h): its parser, the boot's
+# pack-revconfig check, and the login CRC check it turns on (game updated).
+.PHONY: test-torirsserver-revconfig
+test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
+		torirsserver/test/server_revconfig_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest
+
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the
 # client holds, only to the session's own key, and never seats a second copy.
 test-torirsserver-reconnect-claim: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
@@ -9969,6 +9980,23 @@ test-bootmanifest: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	./$(OBJ_DIR)/bootmanifest_test
+
+# Every boot manifest in manifests/ and every launcher profile in profiles/
+# resolves its client revconfig (docs/PACK_REVCONFIG.md, phase 8): loaded with
+# the real manifest loader (which refuses the pre-phase-8 keys and names), each
+# named client_revconfig*.ini opened and read as the client reads it.
+.PHONY: check-client-revconfig
+check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/bootmanifest -I$(SRC_DIR)/revconfig -o $(OBJ_DIR)/client_revconfig_check \
+		$(TORIMEM_SRCS) bootmanifest/bootmanifest.c executor_config.c features/features.c \
+		ui/torirs_chrome_exec_kind.c input/torirs_keymap.c $(INI_SRC) \
+		revconfig/revconfig.c revconfig/revconfig_load.c revconfig/revconfig_refs.c \
+		revconfig/revconfig_profile.c ui/torirs_chrome_inkwell.c \
+		bootmanifest/test/client_revconfig_check.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
 
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.

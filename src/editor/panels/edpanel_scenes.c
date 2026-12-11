@@ -40,6 +40,7 @@
 #include "edpanel_chips.h"
 #include "edpanel_common.h"
 #include "edpanels.h"
+#include "editor/builder/builder_panels.h"
 #include "editor/builder/builder_shell.h"
 #include "editor/editor.h"
 #include "editor/editor_scenes.h"
@@ -343,12 +344,16 @@ scenes_capture(
     if( (mask & EDITOR_SCENE_SEG_PREVIEW) && self->preview_count > 0 )
     {
         struct Builder_PreviewVar vars[BUILDER_PREVIEW_MAX];
+        struct Builder_VarNames names;
         int const n = Builder_PreviewDecode(self->preview, self->preview_count, vars, BUILDER_PREVIEW_MAX);
+        /* A scene names its vars (docs/PACK_REVCONFIG.md, "Names, not ids,
+         * on disk"): the catalog's full name, the number only for a var it
+         * does not name. */
+        Builder_EditorVarNames(ui, &names);
         for( int i = 0; i < n && out->preview_count < EDITOR_SCENE_PREVIEW_MAX; i++ )
         {
             struct Editor_ScenePreview* entry = &out->preview[out->preview_count++];
-            snprintf(entry->var, sizeof(entry->var), "%s%d", vars[i].kind == BUILDER_PREVIEW_VARBIT ? "varb" : "varp",
-                vars[i].id);
+            Builder_VarIdName(&names, vars[i].kind, vars[i].id, entry->var, sizeof(entry->var));
             entry->value = vars[i].value;
         }
         if( out->preview_count > 0 )
@@ -645,14 +650,16 @@ Editor_Scenes_EnterNow(
     if( scene.segments & EDITOR_SCENE_SEG_PREVIEW )
     {
         struct Builder_PreviewVar vars[BUILDER_PREVIEW_MAX];
+        struct Builder_VarNames names;
         int32_t values[TORIRSMAPED_STATE_VALUES_MAX];
         int n = 0;
         int count;
+        Builder_EditorVarNames(ui, &names);
         for( int i = 0; i < scene.preview_count && n < BUILDER_PREVIEW_MAX; i++ )
         {
             int kind;
             int id;
-            if( !Builder_VarNameId(scene.preview[i].var, &kind, &id) )
+            if( !Builder_VarNameId(&names, scene.preview[i].var, &kind, &id) )
                 continue;
             vars[n].kind = kind;
             vars[n].id = id;

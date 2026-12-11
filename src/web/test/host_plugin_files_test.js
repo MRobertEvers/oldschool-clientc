@@ -258,8 +258,8 @@ async function loadManifestAndRevconfigs() {
     '[cache:boot]',
     'dir=osrs239',
     'revision=239',
-    'revconfig_ui=../revconfig/test_ui.ini',
-    'revconfig_cache=../revconfig/test_cache.ini',
+    'client_revconfig_ui=../revconfig/test_ui.ini',
+    'client_revconfig=../revconfig/test_cache.ini',
     '',
     '[client:args]',
     'arg=--revconfig',
@@ -318,8 +318,8 @@ async function gatherBeforeTheModule() {
     'revision=289',
     '',
     '[ui:boot]',
-    'revconfig_ui=../revconfig/lc_ui.ini',
-    'revconfig_cache=../revconfig/lc_cache.ini',
+    'client_revconfig_ui=../revconfig/lc_ui.ini',
+    'client_revconfig=../revconfig/lc_cache.ini',
     '',
     '; the manifest\'s own section wins over both files',
     '[revconfig:memory]',
@@ -372,7 +372,7 @@ async function gatherBeforeTheModule() {
 async function memoryUnstated() {
   const server = makeServer();
   const idb = makeIdb();
-  server.put('/boot/m.ini', '[ui:boot]\nrevconfig_cache=c.ini', '"m"');
+  server.put('/boot/m.ini', '[ui:boot]\nclient_revconfig=c.ini', '"m"');
   server.put('/boot/c.ini', '[memory]\nheap_mb=256\nworker_heap_mb=0', '"c"');
   const { boot } = harness(server, idb, ['--manifest', 'm.ini'], true);
   await boot.gather();
