@@ -23,6 +23,7 @@
  */
 
 #include <dirent.h>
+#include "content/content_register.h"
 #include "mem/torirs_mem.h"
 #include <assert.h>
 
@@ -252,8 +253,11 @@ scripts_scan_newer(
 
         if( S_ISDIR(sbuf.st_mode) )
         {
-            stale = scripts_scan_newer(child, depth + 1, pack_mtime, out_path, out_len,
-                                       out_delta);
+            /* A revision's own folder (`server/scripts/osrs1/`) is not a
+             * source of this pack: a newer file there says nothing about it. */
+            if( !ContentRegister_IsRevisionDir(child) )
+                stale = scripts_scan_newer(child, depth + 1, pack_mtime, out_path, out_len,
+                                           out_delta);
         }
         else if( S_ISREG(sbuf.st_mode) && scripts_is_source(ent->d_name) &&
                  sbuf.st_mtime > pack_mtime )
