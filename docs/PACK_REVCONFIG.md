@@ -518,6 +518,18 @@ There is no file that is merged over another revision's records, and no
 switch that makes one layout pack "the tree's" client: what a client
 holds is what its pack files name.
 
+- **A full trio.** `pack_revconfig_torirs.ini`, `server_revconfig_torirs.ini`
+  and `client_revconfig_torirs.ini` (in `revconfig/torirs/`, a file of its
+  own that the live manifest names). The wire and the cache profile stay
+  osrs243's; nothing chains to the osrs243 files.
+- **Custom is a place.** Everything of ours a client sees is under a
+  `torirs/` folder of its kind: `<kind>/torirs/<name>` for an asset,
+  `configs/torirs/*.<type>` for a record only we have or one we replace.
+  Nothing unpacked from a cache is ever under a `torirs/` folder, and
+  nothing of ours on the client side is outside one. A check proves the
+  other half when the cache is present: every cache-made file a pack
+  names equals what `cachepack unpack` of the revision that introduced it
+  writes.
 - **Assets.** The pool's plain file (`interfaces/gauntlet_recipes.if`) is
   what the revision that introduced it shipped. A world's changed version
   sits in that world's subfolder (`interfaces/torirs/gauntlet_recipes.if`)
