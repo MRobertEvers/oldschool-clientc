@@ -1102,7 +1102,54 @@ flow, ported from the tree's current scripts to OS1's interfaces, records
 and names: the frame and its side panels from `[login,_]`, the design
 panel (OS1's IDK_SAVEDESIGN reaches `[proc,idk_savedesign]`), dialogues on
 OS1's chatbox interfaces (241-244, 64-67, 210-214, 228-234, 519), and the
-island from the RuneScape Guide to the Survival Expert's axe.
+whole island, from the RuneScape Guide to the Magic Instructor's
+teleport to Lumbridge (3222,3218; `varp_tutorial` 1000), under
+`server/scripts/osrs1/tutorial/`, listed in `pack/osrs1/scripts.sources`.
+A new account of either body type goes through it in the real OS1 client,
+and a logout at the mine brings the account back to the same step,
+inventory and tile (the save holds all three by name).
+
+**What the 243 tutorial uses that OS1 does not have** (each is handled
+as written, not left as a gap):
+
+- No poll booth in the bank: the bank step goes straight to the door.
+- No Account Guide: OS1 has the Financial Advisor (npc 947) in that room,
+  and his talk is the step.
+- No Ironman tutor and no Home Teleport: the Magic Instructor asks
+  "Do you want to go to the mainland?" and teleports the player himself.
+- No run orb: Toggle Run is the settings panel's IF1 button
+  (`[if_button,settings_side:com_0]`).
+- No flashing side stones: a stone is mounted when its step comes.
+- No experience screen, and no smithing menu: the bar on the anvil makes
+  the dagger straight away.
+- No wearpos on objs and no equipment-stat params: the scripts state each
+  tutorial item's slot (`gameframe.constant`) and write the equipment
+  screen's (465) bonus lines from a table in `tut_combat.rs2`.
+- No npc anim or attack-rate params on the server side: the rat and
+  chicken scripts play the attack, block and death anims themselves, and
+  the rat fight is paced with `p_delay` and `p_opnpc`.
+- No hitsplat configs: the lane's `hitsplat.pack` supplies them.
+- The engine's bank is 243's (`feature:bank = -` in `engine_ids.ini`).
+  The OS1 bank is content: interfaces 12 and 15, inv 95, and
+  `[inv_button1,...]` for deposit and withdraw.
+- The engine frame is not mounted (`feature:gameframe = -`). The OS1
+  frame's modal slots are aliased to the engine's
+  (`toplevel_osrs_stretch:mainmodal = toplevel:mainmodal`), so the
+  engine's CLOSE_MODAL closes the bank and the equipment screen.
+- No quest-icon objbox on the minimap, and an objbox with two objs shows
+  one.
+- Game messages ("Welcome to Old School RuneScape.", "I can't reach
+  that!") are shown in a click-to-continue box over the instruction box.
+  This is what the 2013 client does.
+- The friends and ignore panels stay on "Connecting to friendserver" and
+  "Loading ignore list". The osrs1 wire sends FRIENDLIST_LOADED (empty;
+  the client reads it as status 1, "connecting"). It has no
+  UPDATE_FRIENDLIST and no UPDATE_IGNORELIST row: RSProt has no osrs1
+  codec for them (`wire/osrs1/osrs1_prots.h`), so the server drops them
+  ("osrs1 has no UPDATE_FRIENDLIST"). Status 2, "loaded", never arrives.
+- Ranging the rat: the timber wall (loc 1602) south of the pen blocks the
+  line of sight, as it does in 243. The shot is taken from the pen's east
+  side by the gate.
 
 Where OS1 lacks what the tree's implementation uses, the port does what
 2013 did or the nearest thing OS1's client can show, and says so in the

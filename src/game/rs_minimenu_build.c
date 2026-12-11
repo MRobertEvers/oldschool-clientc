@@ -355,9 +355,16 @@ add_obj_cell_rows(
                            ? ctx->events_for_component(
                                  ctx->events_user, cell->component_id, cell->slot)
                            : -1;
+    /* An IF1 (cs1) grid has no IF_SETEVENTS store: the per-slot lookup
+     * answers 0 for "nothing declared", which the select row would read as
+     * "declared, and not usable-on" and so offer no "Use X with" on any cell
+     * of revision 1's backpack. For such a grid every cell is usable-on
+     * (add_inv_slot_select_row's events < 0). */
+    int const select_events =
+        UITree_CompIf3(ctx->tree, cell->ops_node_index) ? events : -1;
 
     if( add_inv_slot_select_row(
-            &ctx->selection, pick, cell->component_id, cell->slot, obj_name, events, menu) )
+            &ctx->selection, pick, cell->component_id, cell->slot, obj_name, select_events, menu) )
         return menu->option_count - before;
 
     /*

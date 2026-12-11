@@ -841,6 +841,7 @@ test_wire_namespaces(struct ToriRSServerPlayer* player)
 
     for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
         ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, -1);
+}
 
 /*
  * The appearance block per encoding (docs/PACK_REVCONFIG.md, "Wide ids on the
