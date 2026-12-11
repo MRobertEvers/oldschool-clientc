@@ -1620,6 +1620,9 @@ CP_DECLARE_TYPE(dbtable)
  */
 void
 cp_tree_names_revision(const char* rev);
+/** The revision cp_tree_names_revision set, or NULL for a tree's own names. */
+const char*
+cp_tree_names_rev(void);
 void
 cp_tree_dir(
     char* out,

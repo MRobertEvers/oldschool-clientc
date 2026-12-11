@@ -349,6 +349,12 @@ cp_tree_names_revision(const char* rev)
     snprintf(g_names_rev, sizeof(g_names_rev), "%s", rev ? rev : "");
 }
 
+const char*
+cp_tree_names_rev(void)
+{
+    return g_names_rev[0] ? g_names_rev : NULL;
+}
+
 void
 cp_tree_dir(
     char* out,

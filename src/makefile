@@ -5831,18 +5831,33 @@ test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o 
 	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client \
 		$(SRC_DIR)/$(OBJ_DIR)/js5_server$(JS5_EXE_SUFFIX)
 
-# osrs1 against this repo's own server: torirsserver --rev osrs1 over
-# cache.osrs1 on a free port, the same harness logging in, walking and logging
-# out (tools/os1_dummy_server/run_torirsserver.py). Content from the server's
-# usual variables (TORIRSSERVER_CONTENT / _SCRIPTS / _PACK_DIR).
+# osrs1 against this repo's own server: torirsserver --rev osrs1 booted from
+# the OS1 world's pair on a free port, the same harness logging in, walking and
+# logging out (tools/os1_dummy_server/run_torirsserver.py).
+#
+# It needs the OS1 pair, and nothing of the 243 tree (no torirsserver-servpack):
+#   make torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<tree>
+# writes $(WORLD_SERVCACHE_OUT)/{client,server}; this target boots from them
+# with TORIRSSERVER_CONTENT=<tree> (the same TORIRSSERVER_CONTENT_DIR) and
+# presses OS1's logout button (182:6). A new character stands in Lumbridge
+# (TORIRSSERVER_TUTORIAL_HOME). It refuses to run, naming the command, when the
+# pair is not there.
 .PHONY: test-os1-torirsserver
 # (`torirsserver`, not $(TORIRSSERVER_BIN): that variable is defined further
 # down, and a prerequisite list is expanded where it is read.)
 test-os1-torirsserver: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o torirsserver
+	@if [ ! -d $(WORLD_SERVCACHE_OUT)/client ] || [ ! -d $(WORLD_SERVCACHE_OUT)/server ]; then \
+		echo "test-os1-torirsserver: no OS1 pair in $(WORLD_SERVCACHE_OUT); build it first:" >&2; \
+		echo "  make -C src torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<content tree>" >&2; \
+		exit 1; \
+	fi
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/os1_e2e_client $(TORIMEM_SRCS) \
 		net/test/os1_e2e_client.c js5/js5.c js5/js5_rscache.c platform/sockstream.c \
 		platform/platform_mdns.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o \
 		$(JS5_SOCKET_LIBS) -lm
+	TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
+	TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
+	TORIRSSERVER_CONTENT=$(WORLD_TREE) OS1_E2E_LOGOUT_COM=182:6 \
 	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_torirsserver.py \
 		$(SRC_DIR)/$(TORIRSSERVER_BIN) $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client
 

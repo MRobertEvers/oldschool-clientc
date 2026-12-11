@@ -693,23 +693,40 @@ shared folders, and it names everything it packs.
     2_configs.pack                    OS1's config groups and their tables (generated)
     2_configs.server.pack             the same, plus the server's tables it names
     scripts.sources                   every script source the OS1 world compiles
-    meta.ini xteas.json               the cache's unpack header and map keys
+    meta.ini                          the cache's unpack header
+    5_maps.xteas.json                 the map keys
+    <n>_<x>.groups .hashes            the cache's group lists and name hashes (the unpack)
+    8_sprites.encoding                how each sprite was stored
+    12_clientscripts.long.vars        the clientscripts' long variables
     assets.manifest                   what the unpack wrote, for its edit check
-<content>/models/osrs1/ ...           the assets OS1 has and the pool did not (git-ignored:
-                                      regenerated from cache.osrs1 by the unpack)
-<content>/configs/osrs1/              OS1's records and name tables (the unpack; git-ignored)
+<content>/models/osrs1/ ...           the assets OS1 has and the pool did not
+<content>/configs/osrs1/              OS1's records, name tables and .order files
 <content>/server/scripts/osrs1/tutorial/       Tutorial Island for the OS1 client
 <content>/server/scripts/osrs1/<new account>/  the new-account flow for the OS1 client
 ```
+
+All of it is committed, the unpack's output included: a fresh checkout
+builds the OS1 pair with no unpack step.
 
 **A pack line** in a revision's pack file reads
 `548=toplevel file("osrs1/interface_548")`: the id Jagex gave the group,
 the symbol scripts use, and the file under the pack's kind folder (named
 on the file's first line, `// files: interfaces/`). Where the unpack has
 no name for a group of a named index (OS1's sprites, songs, scripts), the
-line also carries the cache's own identifier (`hashcode(N)`), or the name
-that hashes to it when one is known (`hashname("scape main")`), so the
+reference table's name hash is in the pack's `.hashes` file, so the
 reference table keeps Jagex's name hashes.
+
+**The revision's names are in its own folders.** The revconfig states
+`[sources] names = revision`: every reader (cachepack, torirspack,
+sscompile, torirsserver) takes the pack files, member indexes, records and
+`meta.ini` from `pack/osrs1/` and `configs/osrs1/` instead of the tree's
+`pack/` and `configs/`. There is no build layout and no link farm: the
+builds read the content tree as it is. The server cache records the
+revision (its `lanes` group's `names osrs1` line), and the server reads
+its names from the same folders when it boots from that cache. The inputs
+manifest fingerprints only `pack/osrs1/` and the revconfig's configs roots
+(a `walk` line), so an edit to the 243 tree does not make the OS1 pair
+stale.
 
 **Folders a revision owns** (`<kind>/osrs1/`, `configs/osrs1/`,
 `pack/osrs1/`, `server/scripts/osrs1/`) each hold a `.revision` file. No
@@ -732,17 +749,16 @@ clientscripts). The unpack prints the counts per type.
 
 - `scripts.sources`: every script the world compiles, one path per line
   from the content root. A `.rs2` line is a script, a `.constant` line
-  constants they read. `sscompile --sources <file> --content-root <view>`
-  compiles exactly that set against the revision's names (no walk of
-  `server/scripts`, no lanes, no seams). A revision's folder
-  (`server/scripts/osrs1/<feature>/`) holds only its own scripts; a line may
-  name another revision's file as it is (OS1 names 243's `chat.constant`
-  and `tutorial.constant`).
+  constants they read. `sscompile --sources <file> --content-root <tree>
+  --pack pack/osrs1 --pack configs/osrs1` compiles exactly that set
+  against the revision's names (no walk of `server/scripts`, no lanes, no
+  seams). A revision's folder (`server/scripts/osrs1/<feature>/`) holds
+  only its own scripts; a line may name another revision's file as it is
+  (OS1 names 243's `chat.constant`, `tutorial.constant` and
+  `lootdrop.constant`, whose `^lootdrop_duration` the engine reads).
 - `world.ini`: `[sources]` (the field registers, the engine ids file, the
-  compiled scripts, and `configs`: directories of server keys read over
-  `configs/osrs1`, such as `varp_tutorial`'s `scope=perm` and the island
-  fishing spot's `wanderrange=0`), `[names]` (server-only name tables: OS1's `stat`) and
-  `[spawns]` (a directory of `.spawn` files).
+  compiled scripts, and `configs`), `[names]` (server-only name tables:
+  OS1's `stat`) and `[spawns]` (a directory of `.spawn` files).
 - `engine_ids.ini`: which OS1 record each of the engine's built-in names
   means (`inv = inv_93`, `chatbox:chatmodal = toplevel:chatmodal`), and
   `feature:<feature> = -` for each engine feature the world does not have
@@ -753,6 +769,24 @@ clientscripts). The unpack prints the counts per type.
 - `names.ini`: the interfaces and components no naming rule can see (OS1's
   frame 548 is `toplevel`, its slots `side0`..`side13`, its tab stones
   `stone0`..`stone13`).
+
+**The server section of OS1's records.** A record is one record with two
+sections (next section): the client section is what the cache says, the
+server section is what only the server reads. OS1's client sections are
+`configs/osrs1/`, the unpack. World.ini's `configs` directory (and the
+revconfig's second `[sources] configs` root) holds the server section of
+those same records: `varp_tutorial`'s `scope=perm`, the island fishing
+spot `npc_952`'s `moverestrict=nomove` and `wanderrange=0`. It may state
+server keys only. Under `names = revision` cachepack refuses a line there
+that the client reads (a key in the type's client key table, a
+`client = native` field, a param entry), naming the file, the record and
+the key, because it would make the client cache differ from cache.osrs1.
+
+**The client's revision differences are revconfig features.** Where the
+OS1 client behaves differently from later ones, the client revconfig says
+so and the code reads the feature, not the revision number: `[features]
+inv_component_mirror` (1 only in `revconfig/osrs1`; every client
+revconfig states it, and the client refuses one that does not).
 
 **What the OS1 world is, for now:** Tutorial Island and the new-account
 flow, ported from the tree's current scripts to OS1's interfaces, records
@@ -769,56 +803,67 @@ screen; a door is taken away for two ticks while the player is stepped
 through (no swinging leaf); the first net cast always lands a shrimp;
 an objbox with two objs shows one; the guide is OS1's RuneScape Guide.
 
-**Committed, never written by a build.** `pack/osrs1/` is committed: the
-unpack's pack files, meta.ini and keys (`tools/content_assets.py`, whose
-`assets.manifest` refuses a hand edit) and the generator's revconfig and
-config packs (`make -C src pack-revconfig-osrs1`; `make -C src
-check-pack-revconfigs` fails when they are not what the generator writes).
-The unpack's own files (`<kind>/osrs1/`, `configs/osrs1/`) are git-ignored;
-the content tree is `git status` clean after `make -C src
+**Committed, never written by a build.** `pack/osrs1/`, `configs/osrs1/`
+and `<kind>/osrs1/` are committed: the unpack's files
+(`tools/content_assets.py`, whose `assets.manifest` refuses a hand edit)
+and the generator's revconfig and config packs (`make -C src
+pack-revconfig-osrs1`; `make -C src check-pack-revconfigs` fails when they
+are not what the generator writes). The only build output in the tree is
+the compiled scripts, `server/scripts/osrs1/build/` (git-ignored): the
+content tree is `git status` clean after `make -C src
 torirsserver-servcache-world`.
 
 ### Commands
 
 ```sh
-# the unpack: adds OS1's new assets to the shared folders, writes
-# configs/osrs1/ and pack/osrs1/ (deterministic: a second run changes
-# nothing; a file edited since the last run is refused without --force)
+# regenerate the unpack (committed; prints "osrs1 unchanged" on the committed
+# state; a file edited since the last run is refused without --force)
 python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <content>
-# the revconfig (committed; a build never writes it; regenerating changes
-# nothing unless its inputs did; make -C src check-pack-revconfigs fails when the
-# committed pack/osrs1 is not what the generator writes)
+# the revconfig (committed; regenerating changes nothing unless its inputs
+# did; make -C src check-pack-revconfigs fails when the committed pack/osrs1
+# is not what the generator writes)
 make -C src pack-revconfig-osrs1
-# the unpack (unchanged when already there), the build layout (tools/pack_view.py:
-# links laid out as cachepack reads them), the listed scripts compiled, the pair
-# built and stamp-checked, then torirsserver --check-world:
-make -C src torirsserver-servcache-world WORLD=osrs1     # -> build/servcache/osrs1/{client,server}
+# the listed scripts compiled from the tree, the pair built and
+# stamp-checked, then torirsserver --check-world (no unpack step):
+make -C src torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<content>
+#   -> build/servcache/osrs1/{client,server}
+# the client output against cache.osrs1, byte for byte (needs the compiled
+# scripts above, which the revconfig's server section names):
+3rd/rscache/tools/cachepack/cachepack exact --cache cache.osrs1 \
+    --revconfig <content>/pack/osrs1/pack_revconfig_osrs1.ini --tmp <scratch>
 # a world on the OS1 wire
 TORIRSSERVER_REV=osrs1 TORIRSSERVER_CACHE=build/servcache/osrs1/client \
-TORIRSSERVER_SERVER_CACHE=build/servcache/osrs1/server src/<objdir>/torirsserver --rev osrs1
+TORIRSSERVER_SERVER_CACHE=build/servcache/osrs1/server TORIRSSERVER_CONTENT=<content> \
+    src/<objdir>/torirsserver --rev osrs1
 ```
+
+`torirspack build` still takes `--base cache.osrs1`: the cache is the
+base its client output is finished against. `cachepack exact` is the
+check that the tree alone packs back to it.
 
 ### Gates
 
 - **The client output is cache.osrs1, exactly.** `cachepack exact --cache
-  cache.osrs1 --revconfig <view>/pack/osrs1/pack_revconfig_osrs1.ini`: every
-  group and reference table byte for byte. Until that holds, the decoded
-  comparison of the built client against cache.osrs1: every config group
-  decodes to the cache's bytes.
+  cache.osrs1 --revconfig <content>/pack/osrs1/pack_revconfig_osrs1.ini`:
+  every group and reference table byte for byte, and the master index.
 - **Unpacking OS1 changes nothing 243 reads.** The osrs243 pair is byte
-  for byte the same before and after OS1 is unpacked into the pool.
+  for byte the same with OS1 in the pool or not.
 - **The world boots clean and plays.** No unresolved engine id, a new
   account goes through Tutorial Island in the real OS1 client (driven with
   `tools/agent/torirs_agent.py` and `manifests/manifest_osrs1.ini`), and
-  `make -C src test-os1-torirsserver` passes.
+  `make -C src test-os1-torirsserver` passes (it boots from the pair the
+  world target wrote and says so when that pair is missing).
 
 ### Packaging
 
 `tools/deploy/build_package.py --world osrs1 --server-cache` runs `make
 torirsserver-servcache-world WORLD=osrs1`, stages its pair as
 `cache.osrs1` and `cache.osrs1.server` (stamp-checked again in the stage),
-and the build layout's server files (`meta.ini`, `pack`, `configs`,
-`names`, `fields`, `scripts.build`) as `content/osrs1`.
+and copies the tree files the world reads (`pack/osrs1`, `configs/osrs1`,
+`content.ini`, the field registers, world.ini's roots, spawns and names
+files, the `scripts.sources` files and the interface compacks the pack
+lines name) into `content/osrs-content`, the same tree shape the server
+reads in a checkout.
 
 ## Server records: one record, two sections
 

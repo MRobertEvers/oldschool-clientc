@@ -876,7 +876,8 @@ def dat2_name_hash(text):
 # world.ini (hand-written) names the server half:
 #   [sources] registers = <dir holding fields/>, relative to the content root
 #             ids       = <engine ids file>, relative to pack/<rev>/
-#             configs   = <record dirs overlaying configs/<rev>>, space-separated
+#             configs   = <dirs holding the server section of configs/<rev>'s
+#                          records: server keys only>, space-separated
 #             scripts   = <sscompile output dir>, relative to the content root
 #   [names]   <ns> = <name table file>, relative to the content root
 #   [spawns]  one .spawn file per line, relative to the content root
@@ -937,8 +938,8 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
             if os.path.isfile(os.path.join(out_dir, hname)):
                 hashes[index] = hname
 
-    # Config groups: the revision's own member indexes, whole; a server
-    # overlay's records (world.ini [sources] configs) are the server's only.
+    # Config groups: the revision's own member indexes, whole; the server
+    # section of those records (world.ini [sources] configs) is the server's only.
     lines, server_lines = [], []
     for gid, value, n in read_id_table(groups, "pack"):
         name, attr = split_pack_value(groups, n, value)

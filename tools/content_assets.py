@@ -19,8 +19,8 @@ what it wrote into the tree:
     is renamed or replaced.
   - The line's own name stays the unpack's: it is the record's symbol (what
     a clientscript or a config record calls it), and `file("...")` is only
-    where its bytes are. `tools/pack_view.py` lays a build's source out from
-    these lines for cachepack.
+    where its bytes are; cachepack, sscompile and the server read the file
+    from it (the revconfig's `[sources] names = revision`).
   - Config records are per revision: the unpack's `configs/` is
     `configs/<rev>/`, whole, with its config group list as
     `configs/<rev>/groups.pack` (the generator writes `pack/<rev>/2_configs.pack`).
@@ -309,7 +309,7 @@ def plan(scratch, content, rev, identifiers):
                 if field:
                     hashes.append("%s = %d" % (gid, table[int(gid)]))
             new_lines.append("%s=%s%s file(\"%s\")" % (gid, name, rest, where))
-        # The folder the `file("...")` paths are in, for tools/pack_view.py.
+        # The folder the `file("...")` paths are in: every reader of the line.
         new_lines.insert(0, "// files: %s/" % kind)
         out["pack/%s/%s" % (rev, pack_name)] = ("\n".join(new_lines) + "\n").encode()
         if hashes:
