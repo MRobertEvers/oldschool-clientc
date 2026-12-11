@@ -589,7 +589,13 @@ ToriRS_Features_OSRS(void);
 struct ToriRS_FeatureTable const*
 ToriRS_Features_ServerRouted(void);
 
-/** Resolve by name ("lostcity", "osrs", "server_routed"); NULL when unknown. */
+/** OldSchool revision 1, the February 2013 launch build: a 2007-era client
+ *  that still routes, moves and projects the classic way. */
+struct ToriRS_FeatureTable const*
+ToriRS_Features_OSRS1(void);
+
+/** Resolve by name ("lostcity", "osrs", "server_routed", "osrs1"); NULL when
+ *  unknown. */
 struct ToriRS_FeatureTable const*
 ToriRS_Features_ByName(char const* name);
 

@@ -343,6 +343,7 @@ enum ToriRS_ApproachModel { LEGACY_SHAPE = 0, RECT };
 | `lostcity` | CLIENT_BFS | LEGACY_SHAPE | 1×1 | none |
 | `osrs` | SERVER_AUTHORITATIVE | RECT (shape-keyed `exitStrategy`) | `npc->size` | range 10, rect-ranked |
 | `server_routed` | SERVER_AUTHORITATIVE | RECT (shape-keyed) | `npc->size` | n/a |
+| `osrs1` | CLIENT_BFS | LEGACY_SHAPE | 1×1 | none (ground/minimap clicks: 21×21 box, rect-ranked) |
 
 `osrs` flipped to `SERVER_AUTHORITATIVE` in the pathing-parity rework (Ash:
 server paths since end-2013; rev-230 has no `MOVE_OPCLICK`). RECT no longer
@@ -356,7 +357,8 @@ Resolution (`App_Init`), unconditional — an offline boot still clicks locs:
 ```
 
 `ToriRS_Features_ForCache` keys off the **lineage, not the revision**: dat1 →
-`lostcity`; dat2+`oldschool` → `osrs`; dat2+`rs2` (the rev-634/643 caches) stays
+`lostcity`; dat2+`oldschool` → `osrs`, except revision 1 (the February 2013
+launch build, whose client still routes) → `osrs1`; dat2+`rs2` (the rev-634/643 caches) stays
 `lostcity`, because those are still the classic client. Nothing derivable
 selects `server_routed` — that is a property of the *server*, so
 `manifests/manifest_osrs233xrsps.ini` states it.

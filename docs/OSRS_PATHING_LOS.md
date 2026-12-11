@@ -650,6 +650,7 @@ change.
 | `lostcity` | CLIENT_BFS | LEGACY_SHAPE | 1×1 | none | random step-off |
 | `osrs` | **SERVER_AUTHORITATIVE** | RECT (shape-keyed) | `npc->size` | range 10 | **routes out** |
 | `server_routed` | SERVER_AUTHORITATIVE | RECT (shape-keyed) | `npc->size` | n/a | **routes out** |
+| `osrs1` | CLIENT_BFS | LEGACY_SHAPE | 1×1 | none | random step-off |
 
 `osrs` and `server_routed` now share the same pathing mode; `server_routed`
 remains as a named alias for manifests that already state it, and still

@@ -99,25 +99,25 @@ The rules, with the reference lines they come from (2004: the 289 Java client,
 RuneLite 1.12.33, whose low-detail flag is `client.field831` with
 `class112.field1599` and `class393.field4926` its copies):
 
-| key | 2004 (rs225lc, rs245_2lc, rs289lc) | Old School (osrs*) |
-|---|---|---|
-| `texture_size` | 64: a 128 texture halved (Pix3D.unpackTextures 2345; 225 Pix3D 197) | 128: the TextureProvider is built at 128 whatever the mode (Statics 32188) |
-| `texture_anim` | 0: Client.textureRunAnims returns (5626; 225 client 3381) | 1: no reader of the flag |
-| `ground_untextured` | 1: a textured floor draws gouraud (World 928/947/1841; World3D 1895/1916/1982) | 1: class155 (lines 52, 82, 139) |
-| `ground_colour` | `table`: World.field330 / World3D.TEXTURE_HSL by texture id | `texture`: the texture definition's average (class117.method4328 -> class145.field2181) |
-| `ground_light_divisor` | 160: World.method93 `(127 - c) * (hsl & 0x7F) / 160` | 128: class112.method3919 `(hsl & 0x7F) * c >> 7` |
-| `ground_decor_keep` | `active,forcedecor`: ClientBuild.addLoc 500, checkLocations 231 | adds `blockwalk` (interact type 1) and `hidden_overlay` (an untextured 0xFF00FF overlay): class454.method10145 86..96, Statics 24992 |
-| `floor_high_detail` | `skip`: a 0x10 tile has no floor (ClientBuild 885) | `skip_unless_bridge`: kept when level 0 of the column is a bridge (rl4 664, Statics 31195) |
-| `loc_high_detail` | `skip`: ClientBuild.addLoc 480 | `keep`: class454 places every loc |
+| key | 2004 (rs225lc, rs245_2lc, rs289lc) | Old School (osrs*) | Old School launch (osrs1) |
+|---|---|---|---|
+| `texture_size` | 64: a 128 texture halved (Pix3D.unpackTextures 2345; 225 Pix3D 197) | 128: the TextureProvider is built at 128 whatever the mode (Statics 32188) | 64: `TextureManager(..., lowMem ? 64 : 128)` (Client 1951) |
+| `texture_anim` | 0: Client.textureRunAnims returns (5626; 225 client 3381) | 1: no reader of the flag | 1: runAnims every frame (Client 4193) |
+| `ground_untextured` | 1: a textured floor draws gouraud (World 928/947/1841; World3D 1895/1916/1982) | 1: class155 (lines 52, 82, 139) | 1 |
+| `ground_colour` | `table`: World.field330 / World3D.TEXTURE_HSL by texture id | `texture`: the texture definition's average (class117.method4328 -> class145.field2181) | `texture` |
+| `ground_light_divisor` | 160: World.method93 `(127 - c) * (hsl & 0x7F) / 160` | 128: class112.method3919 `(hsl & 0x7F) * c >> 7` | 128 |
+| `ground_decor_keep` | `active,forcedecor`: ClientBuild.addLoc 500, checkLocations 231 | adds `blockwalk` (interact type 1) and `hidden_overlay` (an untextured 0xFF00FF overlay): class454.method10145 86..96, Statics 24992 | `active,forcedecor,blockwalk` (ClientBuild.addLoc 481) |
+| `floor_high_detail` | `skip`: a 0x10 tile has no floor (ClientBuild 885) | `skip_unless_bridge`: kept when level 0 of the column is a bridge (rl4 664, Statics 31195) | `skip_unless_bridge` (ClientBuild 842) |
+| `loc_high_detail` | `skip`: ClientBuild.addLoc 480 | `keep`: class454 places every loc | `skip` (ClientBuild.addLoc 416) |
 | `loc_low_detail_models` | `1`: LocType opcodes 1/5 read a later model table only when `models == null \|\| lowMemory` (the 317-lineage decoder; not checked against the 289 source in this tree) | `1`: opcodes 6/7 skip a later table when `var4 != null && !field4926` (class393 438/454; rev 242 class406 536/562, `field4985`). A record with two tables lists its low-detail models second: Seers' Village's roofkit (25913) has slate roofs 15211..15228, then flat placeholders 27349..27374 |
-| `build_level` | `current`: only tiles whose getVisBelowLevel is minusedlevel (ClientBuild 480/885), World.fillBaseLevel(minusedlevel), and a level change rebuilds behind "Loading - please wait." (Client.checkMinimap 5838; 225 client 10857) | `all`: every level; the scene's minimum plane is the lowest built (rl4 450/665, class103.field1442), no rebuild on a level change |
-| `full_build_squares` | `33_71,33_72,33_73`: their presence builds every level (Client.mapBuild 5913; 225 client 8949) | `none` |
-| `loc_change_other_level` | `ignore`: Client.locChangeUnchecked 7811; 225 client 7343 | `apply`: the test is there (Statics.method13799 32968) but the method clears the flag around it |
-| `unload_models` / `unload_models_keep_use` | 289 and the on-demand profile: `1` / `0x79` -- after a build every model whose model_index use has none of the item and tutorial-island bits is unloaded (Client.mapBuild 5961); 225 (no on-demand index): `0` | `0` |
-| `crowd_players` / `crowd_idle_anim` | `50` / `0`: past 50 other players an idle one (secondaryAnim == readyanim, no loc riding) is drawn unanimated with no spotanim (Client 5164, ClientPlayer 196/343; 225 client 2772, PlayerEntity 172/291) | `50` / `1`: no spotanim and no loc model, still animated (Statics 41399, class60 670/733) |
-| `sound`, `music` | `0`, `0`: no JagFX unpack, no wave queued, no song requested (Client 1775/2021/4709/7205/7217/7230) | `1`, `1` |
-| `stereo` | `1` (the mode does not touch it) | `0`: the PCM player opens with `!client.field831` channels (Statics 31764) |
-| `login_flag` | `1`: `p1(lowMem ? 1 : 0)` (Client 2968; 225 client 7133) | `1`: bit 0 of the client-settings byte (client.java 1349) |
+| `build_level` | `current`: only tiles whose getVisBelowLevel is minusedlevel (ClientBuild 480/885), World.fillBaseLevel(minusedlevel), and a level change rebuilds behind "Loading - please wait." (Client.checkMinimap 5838; 225 client 10857) | `all`: every level; the scene's minimum plane is the lowest built (rl4 450/665, class103.field1442), no rebuild on a level change | `current`: rebuild on a level change (Client 4903..4913) |
+| `full_build_squares` | `33_71,33_72,33_73`: their presence builds every level (Client.mapBuild 5913; 225 client 8949) | `none` | `none` |
+| `loc_change_other_level` | `ignore`: Client.locChangeUnchecked 7811; 225 client 7343 | `apply`: the test is there (Statics.method13799 32968) but the method clears the flag around it | `ignore` (Client 7602) |
+| `unload_models` / `unload_models_keep_use` | 289 and the on-demand profile: `1` / `0x79` -- after a build every model whose model_index use has none of the item and tutorial-island bits is unloaded (Client.mapBuild 5961); 225 (no on-demand index): `0` | `0` | `0` / `0` |
+| `crowd_players` / `crowd_idle_anim` | `50` / `0`: past 50 other players an idle one (secondaryAnim == readyanim, no loc riding) is drawn unanimated with no spotanim (Client 5164, ClientPlayer 196/343; 225 client 2772, PlayerEntity 172/291) | `50` / `1`: no spotanim and no loc model, still animated (Statics 41399, class60 670/733) | `50` / `0` (Client 4240; 200 when not low memory) |
+| `sound`, `music` | `0`, `0`: no JagFX unpack, no wave queued, no song requested (Client 1775/2021/4709/7205/7217/7230) | `1`, `1` | `1`, `1` |
+| `stereo` | `1` (the mode does not touch it) | `0`: the PCM player opens with `!client.field831` channels (Statics 31764) | `0`: `PcmPlayer.init(22050, !lowMem, 2)` (Client 1756) |
+| `login_flag` | `1`: `p1(lowMem ? 1 : 0)` (Client 2968; 225 client 7133) | `1`: bit 0 of the client-settings byte (client.java 1349) | `1` (Client 2143) |
 
 Not rules of the mode, though they look like ones: the 225 title flames run in
 low memory too (client.drawFlames has no test of it), and Pix3D's texel pool
@@ -166,6 +166,7 @@ files inside it carry the same name, so a path names its own profile.
 | `rs225lc/` | LostCity's May-2004 build, 225 (dat1). Both halves: its 789x532 applet frame and 225-only loading list (UI), and its media names and interface ids (cache). |
 | `rs245_2lc/` | The Lost City 2004 gameframe (dat1). The UI half of every dat1 world in this tree from 245.2 on. |
 | `rs289lc/` | Cache bindings for Lost City's January-2005 build. Cache half only. |
+| `osrs1/` | OldSchool revision 1, the 16 February 2013 launch build (dat2, a 2007-era engine). Both halves: its title screen and login text (UI), and its fonts, client-owned sprites by name, ids, `[lowmem]`, feature era `osrs1` and the roles of its fixed toplevel 548 (cache). The gameframe is the cache's own 548; `manifests/manifest_osrs1_offline.ini` boots it. |
 | `osrs217/` | OldSchool 217-era (dat2). |
 | `osrs239/` | OldSchool 239 (dat2). Cache half only — the gameframe is the cache's own IF3 tree, so there is no layout to state. |
 | `osrs_static/` | The generic OldSchool static gameframe, for the `--dat2` client-built path rather than a cache interface. |
