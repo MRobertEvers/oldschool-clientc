@@ -250,7 +250,7 @@ struct RSCache_Dat2ConfigObj
  * The RS2 rev-634 item stream (rev 634 and 643).
  *
  * The 530 table plus opcodes 18, 132 and 134, transcribed from the rev-634
- * client's own decoder. See obj_decode_op_rs2_634 for the reading and for why
+ * client's own decoder. See src/forms/obj/obj_rs2_v2.c for the reading and why
  * the build-670 body is not it.
  */
 #define RSCACHE_CONFIG_OBJ_DECODE_RS2_634 64
@@ -268,35 +268,44 @@ struct RSCache_Dat2ConfigObj
 /** RS2 rev 634/643: the 530 table plus opcodes 18, 132 and 134. */
 #define RSCACHE_CODEC_OBJ_RS2_634 4
 
-/** Which obj codec this cache uses. */
+/*
+ * The layouts are canonical forms (src/forms/obj/obj_forms.h); a revision
+ * names the one it decodes and the one it encodes (`cache->rev->obj`). The
+ * flag words above and the codec ids are what these two answer for callers
+ * outside the library -- each word names one form, and no decoder or encoder
+ * tests a bit of it.
+ */
+
+/** Which obj codec this cache uses (RSCACHE_CODEC_OBJ_*). */
 int
 RSCache_Dat2ConfigObjCodecVersion(const struct RSCache* cache);
 
+/**
+ * The flag word naming the form this cache's objs are decoded with: 0, a
+ * cumulative OldSchool word (237: ENTITY_OPS|INT_MODEL_IDS, 238: +UNTRADEABLE,
+ * 239: +STACKABLE2, 241+: +OP251), or exactly one RS2 bit. Pass it to
+ * RSCache_Dat2ConfigObjDecodeOp; any other word is refused (asserted).
+ */
 int
 RSCache_Dat2ConfigObjFlags(const struct RSCache* cache);
 
 /**
- * Encode an obj (item) record.
+ * Encode an obj (item) record in the OldSchool base layout (obj_osrs_v1).
  *
  * Writes exactly the fields set in `present`, whatever their values, in a fixed
  * opcode order. A caller that builds a record by hand states its fields with
- * RSCache_PresenceSet. Model ids use the int forms (44-54) whenever the codec
- * has them (rev 237+), which is how every rev-237+ record is packed.
+ * RSCache_PresenceSet. Model ids use the int forms (44-54) whenever the layout
+ * has them (rev 237+, EncodeProfile), which is how every rev-237+ record is
+ * packed.
  *
  * Not reproduced byte-exactly: opcode 9 (a string the decoder discards), an
  * opcode stated twice (only the last value is kept), and the stream's own
- * opcode order.
+ * opcode order. An RS2 profile writes the OldSchool base layout too: there is
+ * no RS2 obj encoder (EXCEPTIONS.md B23).
  */
 uint32_t
 RSCache_Dat2ConfigObjEncode(
     const struct RSCache_Dat2ConfigObj* object,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-uint32_t
-RSCache_Dat2ConfigObjEncodeFlags(
-    const struct RSCache_Dat2ConfigObj* object,
-    int flags,
     uint8_t* out,
     uint32_t out_capacity);
 
@@ -331,8 +340,9 @@ RSCache_Dat2ConfigObjInit(struct RSCache_Dat2ConfigObj* object);
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
  *
  * The extension point a server-side obj record delegates through. See
- * `opcode_codec.h`. `flags` is not optional: opcodes 160 and 200-202 exist only
- * from rev 237/239 and are refused below that.
+ * `opcode_codec.h`. `flags` is not optional: it is RSCache_Dat2ConfigObjFlags'
+ * answer and names the form (opcodes 160 and 200-202 exist only from rev
+ * 237/239 and are refused below that).
  */
 bool
 RSCache_Dat2ConfigObjDecodeOp(
@@ -359,12 +369,5 @@ RSCache_Dat2ConfigObjDecodeInplace(
     struct RSCache_Dat2ConfigObj* object,
     char* buffer,
     int buffer_size);
-
-void
-RSCache_Dat2ConfigObjDecodeInplaceFlags(
-    struct RSCache_Dat2ConfigObj* object,
-    char* buffer,
-    int buffer_size,
-    int flags);
 
 #endif
