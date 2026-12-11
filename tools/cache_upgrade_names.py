@@ -151,12 +151,15 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
-    cache's member index and the server's allocation ledger. Exactly as they
-    are spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
+    cache's member index and our name tables (`pack/<kind>.names`, the
+    root's and every lane's: tools/name_ids.py). Exactly as they are
+    spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
         names = set(read_names(tree / "configs" / f"all.{kind}.compack").values())
-        names |= set(read_names(tree / "pack" / f"{kind}.alloc").values())
+        names |= set(name_ids.id_map(str(tree), kind))
         live[kind] = names
     return live
 

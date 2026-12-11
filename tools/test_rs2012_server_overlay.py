@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -38,10 +39,10 @@ def invoke(cachepack: Path, tree: Path) -> subprocess.CompletedProcess[str]:
 
 
 def seed(tree: Path) -> None:
-    # An existing (even empty) server-membership file switches the namespace to
-    # explicit routing. The imported allocation is the server-side claim for a
-    # record that intentionally does not enter configs/all.npc.compack.
-    put(tree / "pack/npc.server", "")
+    # The lane's name table (pack/npc.names) is the server-side claim for a
+    # record that intentionally does not enter configs/all.npc.compack: the
+    # imported id is pinned (`id=name`), and stating a server field is what
+    # gives the record its band (there are no membership files).
     put(
         tree / "fields/npc.ini",
         "[npc.hitpoints]\n"
@@ -50,11 +51,14 @@ def seed(tree: Path) -> None:
         "server = opcode:77:u2\n",
     )
     put(tree / "ported/fixture/PROVENANCE.md", "fixture lane\n")
-    put(tree / "ported/fixture/pack/npc.alloc", "25000=foreign_npc\n")
+    put(tree / "ported/fixture/pack/npc.names", "25000=foreign_npc\n")
+    # A record states every key (cachepack refuses an unstated one): the
+    # block is completed the way every generator completes its output.
+    sys.path.insert(0, str(REPO / "tools"))
+    import config_text  # noqa: E402
     put(
         tree / "server/scripts/fixture/configs/foreign.npc",
-        "[foreign_npc]\n"
-        "hitpoints=18750\n",
+        config_text.complete_new_blocks("npc", "[foreign_npc]\nhitpoints=18750\n", str(tree)),
     )
 
 
@@ -73,7 +77,7 @@ def main() -> int:
         packed = invoke(cachepack, tree)
         combined = packed.stdout + packed.stderr
         assert packed.returncode == 0, combined
-        assert "1 band(s) claimed by pack/npc.alloc" in combined, combined
+        assert "1 band(s) of names in pack/npc.names" in combined, combined
         assert "Server pack: 1 record(s)" in combined, combined
         assert "0 unresolved names" in combined, combined
         assert (tree / "server/pack/main_file_cache.dat2").is_file()
@@ -83,11 +87,11 @@ def main() -> int:
         # the negative control that keeps the overlay support from weakening the
         # namespace diagnostics it extends.
         put(tree / "ported/collision/PROVENANCE.md", "collision fixture\n")
-        put(tree / "ported/collision/pack/npc.alloc", "25000=other_foreign_npc\n")
+        put(tree / "ported/collision/pack/npc.names", "25000=other_foreign_npc\n")
         rejected = invoke(cachepack, tree)
         combined = rejected.stdout + rejected.stderr
         assert rejected.returncode != 0, combined
-        assert "imported allocation ids must be disjoint" in combined, combined
+        assert "ids must be disjoint" in combined, combined
 
     print("rs2012_server_overlay: PASS (lane id routed; collision rejected)")
     return 0

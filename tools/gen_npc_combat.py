@@ -482,46 +482,20 @@ def load_generated_keys(content_dir, exclude_path):
     return taken
 
 
-def claim_server_membership(content_dir, names):
-    """Name every configured npc in `pack/npc.server`, and return how many were new.
+def name_npcs(content_dir, names):
+    """Make every configured npc one the build can number, and return how many
+    names were new.
 
-    That file is the tree's statement of which npcs have a *server half*, and
-    `cachepack pack` routes on it: a record gets a server band only if this file
-    names it, and stating a server field without being named is a hard error --
-    "an entity cannot carry a field its own side does not receive". So giving an
-    npc `attack_anim` and leaving this file alone does not half-work, it fails the
-    pack.
-
-    `content.ini` declares this namespace `membership = authored`, meaning a
-    person decides and nothing regenerates the file. This does not regenerate it:
-    it merges, never removing a name and never rewriting the header.
-
-    Insertion is in sorted position rather than by rebuilding the file, and that
-    is load-bearing: the roster carries an eight-line comment block *mid-file*, at
-    the point where a `default` entry used to sit, explaining why it was removed.
-    Splitting on "comments first, names after" sweeps those lines into the sorted
-    body and scatters them.
+    There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
+    `cachepack pack` writes a server half for any record that states a server
+    field. What a record still needs is a name the build numbers -- a cache
+    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    bare (server-only) line (tools/name_ids.py, ensure_named).
     """
-    path = os.path.join(content_dir, "pack", "npc.server")
-    with open(path, encoding="latin-1") as f:
-        lines = f.read().splitlines()
-    listed = {l.strip() for l in lines
-              if l.strip() and not l.strip().startswith("//")}
-    new = sorted(set(names) - listed)
-    if not new:
-        return 0
-    out = []
-    pending = list(new)
-    for line in lines:
-        stripped = line.strip()
-        if stripped and not stripped.startswith("//"):
-            while pending and pending[0] < stripped:
-                out.append(pending.pop(0))
-        out.append(line)
-    out.extend(pending)
-    with open(path, "w", encoding="latin-1") as f:
-        f.write("\n".join(out) + "\n")
-    return len(new)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    return len(name_ids.ensure_named(content_dir, "npc", sorted(set(names))))
 
 
 def load_param_defaults(content_dir, keys):
@@ -1359,24 +1333,19 @@ def fix_authored(content_dir, out_path, seq_framemaps, npc_rigs, gameval_to_id,
         print("      add  %-22s %-12s %s   [%s]" % (npc, key, new, fn))
     if len(filled) > 8:
         print("      ... and %d more additions" % (len(filled) - 8))
-    # An npc this pass gave a row to now states a server field, and
-    # `cachepack pack` refuses a record that states one without being named in
-    # `pack/npc.server` — "an entity cannot carry a field its own side does not
-    # receive". The generated config's own npcs are claimed at the end of main();
-    # these are authored npcs it only *edited*, so nothing else would claim them.
-    # Every authored npc that states one of these rows, not merely the ones this
-    # run edited: the invariant is "states a server field => named in
-    # pack/npc.server", and a previous run's edit needs claiming just as much as
-    # this one's. Claiming is a merge, so restating an already-listed name is a
-    # no-op.
+    # An npc this pass gave a row to now states a server field, which is what
+    # gives it a server half; it still needs a name the build numbers. The
+    # generated config's own npcs are named at the end of main(); these are
+    # authored npcs it only *edited*, so nothing else would name them. Naming
+    # is idempotent (name_npcs), so restating a listed name is a no-op.
     touched = sorted(states_server_field)
     for npc, key, name, ident, fn in filled_sounds[:6]:
         print("      snd  %-22s %-13s %-22s = %d" % (npc, key, name, ident))
     if len(filled_sounds) > 6:
         print("      ... and %d more sounds" % (len(filled_sounds) - 6))
     if write and touched:
-        added = claim_server_membership(content_dir, touched)
-        print("   pack/npc.server: %d name(s) added for edited authored npcs" % added)
+        added = name_npcs(content_dir, touched)
+        print("   pack/npc.names: %d name(s) added for edited authored npcs" % added)
     if not write:
         print("   (dry run — pass --write to apply)")
     return len(fixed) + len(filled) + len(filled_sounds)
@@ -1666,8 +1635,8 @@ def main():
     print("wrote %s (%d blocks, %d restating attackrate, %d left to authored files)"
           % (out_path, emitted, kept_rates, shadowed))
 
-    added = claim_server_membership(args.content, emitted_names)
-    print("pack/npc.server: %d name(s) added" % added)
+    added = name_npcs(args.content, emitted_names)
+    print("pack/npc.names: %d name(s) added" % added)
     return 0
 
 

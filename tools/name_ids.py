@@ -109,3 +109,130 @@ def namespaces(content):
         if os.path.isdir(pack):
             out |= {f[:-6] for f in os.listdir(pack) if f.endswith(".names")}
     return sorted(out)
+
+
+# ---------------------------------------------------------------- helpers
+# Small conveniences over name_ids() for the tools that read or write our
+# tables. None of them changes the numbering rule above.
+
+HEADER = (
+    "// Our {ns} names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").\n"
+    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.\n"
+    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a\n"
+    "// new one at the end and never write an id for it.\n"
+)
+
+
+def table_path(content, ns, lane=None):
+    """`pack/<ns>.names` of the root (`lane` None) or of `ported/<lane>`."""
+    root = content if lane is None else os.path.join(content, "ported", lane)
+    return os.path.join(root, "pack", f"{ns}.names")
+
+
+def id_map(content, ns, lane=None):
+    """{name: id} the build gives namespace `ns`: every table's names when
+    `lane` is None, else only the names `ported/<lane>/pack/<ns>.names`
+    lists (with the ids the whole tree gives them). Raises ValueError on a
+    malformed table or a name bound two ways."""
+    rows = name_ids(content, ns, repeats=lane is not None)
+    return {name: ident for name, ident, _p, row_lane in rows
+            if lane is None or row_lane == lane}
+
+
+def pinned(content, ns, lane=None):
+    """The names pinned (`id=name`) in one tree's own table: the root's when
+    `lane` is None, else `ported/<lane>`'s. These are the records that tree's
+    client cache holds ("is it client-visible")."""
+    return {name for ident, name, _n in _lines(table_path(content, ns, lane))
+            if ident is not None}
+
+
+def read_table(path):
+    """[(id or None, name)] of one `.names` file, in line order ([] when the
+    file does not exist)."""
+    return [(ident, name) for ident, name, _n in _lines(path)]
+
+
+def add_names(path, entries, ns=None):
+    """Append the `entries` (name -> pinned id or None) that `path` does not
+    list yet, creating it with the standard header (`ns` names it, default
+    the file's stem). A name already listed keeps its line; one it lists
+    with a different pin raises ValueError (a name bound two ways). Returns
+    the names appended. Idempotent."""
+    have = {}
+    for ident, name in read_table(path):
+        have.setdefault(name, ident)
+    new = []
+    for name, ident in entries.items():
+        if name in have:
+            if ident is not None and have[name] is not None and have[name] != ident:
+                raise ValueError(f"{path}: `{name}` is pinned at {have[name]}, not {ident}")
+            if ident is not None and have[name] is None:
+                raise ValueError(f"{path}: `{name}` is listed unpinned; pinning it at {ident} "
+                                 "is a hand edit, not an append")
+            continue
+        new.append(f"{ident}={name}" if ident is not None else name)
+        have[name] = ident
+    if not new:
+        return []
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    exists = os.path.exists(path)
+    text = ""
+    if exists:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        if text and not text.endswith("\n"):
+            text += "\n"
+    else:
+        stem = ns or os.path.basename(path)[:-len(".names")]
+        text = HEADER.format(ns=stem)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text + "".join(line + "\n" for line in new))
+    return [line.split("=", 1)[-1] for line in new]
+
+
+def write_table(path, entries, ns):
+    """Write `path` whole: the standard header, then `entries` in order, each
+    `(name, id)` with id None for an unpinned (server-only) name. For
+    generators that own the whole table; idempotent (same input, same
+    bytes). Raises ValueError on a name listed twice."""
+    seen = set()
+    lines = [HEADER.format(ns=ns)]
+    for name, ident in entries:
+        if name in seen:
+            raise ValueError(f"{path}: `{name}` listed twice")
+        seen.add(name)
+        lines.append(f"{ident}={name}\n" if ident is not None else f"{name}\n")
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("".join(lines))
+
+
+def cache_names(content, ns):
+    """Every name the cache layer binds in namespace `ns`: the member index
+    `configs/all.<ns>.compack` and every lane's. These are Jagex's (or a
+    lane's cache) records; our tables never list them."""
+    out = set()
+    paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
+    paths += [os.path.join(content, "ported", l, "configs", f"all.{ns}.compack") for l in lanes(content)]
+    for path in paths:
+        for _ident, name, _n in _lines(path):
+            out.add(name)
+    return out
+
+
+def ensure_named(content, ns, names):
+    """Make every name of `names` one the build can number: a name the cache
+    layer binds (cache_names) or a table of ours lists already needs nothing;
+    any other is appended to the root's `pack/<ns>.names` as a bare
+    (server-only) line. There are no membership lists: a record that states a
+    server field gets its server half by that alone. Returns the names
+    appended, in order. Idempotent."""
+    known = cache_names(content, ns) | set(id_map(content, ns))
+    new = []
+    for name in names:
+        if name not in known and name not in new:
+            new.append(name)
+    if new:
+        add_names(table_path(content, ns), {n: None for n in new}, ns)
+    return new

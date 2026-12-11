@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 
 import config_text
+import name_ids
 from summoning_script_sources import read_all, script_dir
 
 
@@ -50,10 +51,19 @@ SIDEBAR_HEAD = (SIDEBAR_GROUP << 16) | 13
 SIDEBAR_CALL = (SIDEBAR_GROUP << 16) | 27
 SIDEBAR_DISMISS = (SIDEBAR_GROUP << 16) | 29
 
-VARP_ACTIVE = 6226
-VARP_ACCUMULATOR = 6227
-VARP_TICKS = 6230
-VARP_TYPE = 6257
+# Server-only varps: their ids are the build's (tools/name_ids.py), never
+# written down, so the runtime reads them the way the server numbers them.
+VARP_NAMES = {
+    "active": "varp_torirs_summoning_familiar_active",
+    "accumulator": "varp_torirs_summoning_familiar_point_accumulator",
+    "ticks": "varp_torirs_summoning_familiar_ticks",
+    "type": "varp_torirs_summoning_familiar_type",
+}
+_VARP_IDS = name_ids.id_map(str(CONTENT), "varp")
+VARP_ACTIVE = _VARP_IDS[VARP_NAMES["active"]]
+VARP_ACCUMULATOR = _VARP_IDS[VARP_NAMES["accumulator"]]
+VARP_TICKS = _VARP_IDS[VARP_NAMES["ticks"]]
+VARP_TYPE = _VARP_IDS[VARP_NAMES["type"]]
 DREAD_TYPE = 2
 SUMMONING_STAT = 24
 
@@ -251,16 +261,16 @@ def static_contract(expect: object) -> None:
     scripts = script_dir(CONTENT)
     constants_path = SCRIPT_LANE / "configs/summoning.constant"
     varp_cfg_path = SCRIPT_LANE / "configs/summoning.varp"
-    alloc_path = CONTENT / "pack/varp.alloc"
-    seq_alloc_path = LANE / "pack/seq.alloc"
+    names_path = CONTENT / "pack/varp.names"
+    seq_alloc_path = LANE / "pack/seq.names"
 
     files = (
         ("Dreadfowl NPC config", npc_path),
         ("Dreadfowl pouch config", obj_path),
         ("Summoning constants", constants_path),
         ("Summoning varp config", varp_cfg_path),
-        ("varp allocation", alloc_path),
-        ("sequence allocation", seq_alloc_path),
+        ("varp name table", names_path),
+        ("sequence name table", seq_alloc_path),
     )
     for label, path in files:
         check(path.is_file(), f"missing {label}: {path}")
@@ -282,14 +292,15 @@ def static_contract(expect: object) -> None:
     check(pouch.get("model") == str(DREAD_POUCH_MODEL), "Dreadfowl pouch does not bind model 120002")
     check(pouch.get("ifop4") == "Summon", "Dreadfowl pouch is not authored as ifop4=Summon")
 
-    seq_alloc = read(seq_alloc_path)
+    # Client-visible: pinned (`id=name`) in the lane's seq table.
+    seq_alloc = read(seq_alloc_path).splitlines()
     check(
         f"{DREAD_READY_SEQ}=summoning_cohort_dreadfowl_seq_5386" in seq_alloc,
-        "Dreadfowl ready animation is not allocated at target sequence 23000",
+        "Dreadfowl ready animation is not pinned at target sequence 23000",
     )
     check(
         f"{DREAD_WALK_SEQ}=summoning_cohort_dreadfowl_seq_7808" in seq_alloc,
-        "Dreadfowl walk animation is not allocated at target sequence 23001",
+        "Dreadfowl walk animation is not pinned at target sequence 23001",
     )
 
     script = read_all(scripts)
@@ -339,14 +350,11 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    alloc = parse_alloc(alloc_path)
-    for name, value in (
-        ("varp_torirs_summoning_familiar_active", VARP_ACTIVE),
-        ("varp_torirs_summoning_familiar_point_accumulator", VARP_ACCUMULATOR),
-        ("varp_torirs_summoning_familiar_ticks", VARP_TICKS),
-        ("varp_torirs_summoning_familiar_type", VARP_TYPE),
-    ):
-        check(alloc.get(name) == value, f"varp allocation {name}={alloc.get(name)!r}, expected {value}")
+    # Server-only: listed bare in the root's pack/varp.names (no id written).
+    listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
+    for name in VARP_NAMES.values():
+        check(name in listed and listed[name] is None,
+              f"{name} is not a bare (server-only) line of pack/varp.names: {listed.get(name, 'absent')!r}")
     varp_cfg = config_text.filter_text(read(varp_cfg_path))
     for name in (
         "varp_torirs_summoning_familiar_active",
@@ -684,15 +692,6 @@ def parse_constants(path: Path) -> dict[str, int]:
         match = re.fullmatch(r"\s*(\^\w+)\s*=\s*(-?\d+)\s*", raw)
         if match:
             result[match.group(1)] = int(match.group(2))
-    return result
-
-
-def parse_alloc(path: Path) -> dict[str, int]:
-    result: dict[str, int] = {}
-    for raw in read(path).splitlines():
-        match = re.fullmatch(r"\s*(\d+)\s*=\s*(\S+)\s*", raw)
-        if match:
-            result[match.group(2)] = int(match.group(1))
     return result
 
 

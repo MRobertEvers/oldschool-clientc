@@ -55,14 +55,12 @@ LANE_SPRITE_OVERRIDES = ("headicons_prayer",)
 
 # Pack files the RUNTIME reads and the packer must not.
 #
-# `pack/varp.alloc` names the lane's two minted varps for the server
-# (`torirs_server_content.c: load_ported_pack_symbols`, which walks `ported/*/pack/`
-# and nothing else). The same two ids are already in the lane's
-# `configs/all.varp.compack`, which is how they reach the cache — and cachepack
-# refuses to see one id in both layers ("the layers must be disjoint"), rightly,
-# since one of them would silently win. So the alloc stays in the content tree
-# where the server finds it and is kept out of the bake.
-PACK_RUNTIME_ONLY = ("varp.alloc",)
+# `pack/varp.names` names the lane's two varps for the server, as bare
+# (server-only) names whose ids the build gives them (tools/name_ids.py). The
+# client's two ids are already in the lane's `configs/all.varp.compack`, which
+# is how they reach the cache, so the staged bake carries the compack and not
+# the server's table: a varp reaches the client through one layer only.
+PACK_RUNTIME_ONLY = ("varp.names",)
 
 
 def fail(message: str) -> SystemExit:

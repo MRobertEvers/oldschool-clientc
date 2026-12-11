@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-import os
-import sys
 """Generate the Ancient Curses cache-side lane configs from the book table.
 
 Everything here is derived from `docs/rs558_ancient_curses/tables/curses_book.csv`,
@@ -16,8 +14,11 @@ What it writes, all under OSRS-Content/osrs-content:
   ported/rs558_ancient_curses/configs/curses.varbit     the two masks
   ported/rs558_ancient_curses/configs/all.varp.compack  base + the two varps
   ported/rs558_ancient_curses/configs/all.varbit.compack base + the two varbits
-  ported/rs558_ancient_curses/pack/obj.alloc            48000..48019
-  ported/rs558_ancient_curses/pack/enum.alloc           the book enum
+  ported/rs558_ancient_curses/pack/obj.names            48000..48019, pinned
+  ported/rs558_ancient_curses/pack/enum.names           the book enum, pinned
+
+Both tables pin every line (`id=name`): the client reads all of it, so the
+lane's client cache holds each record at a fixed id (tools/name_ids.py).
 
 Why the ids are what they are
 -----------------------------
@@ -29,16 +30,19 @@ and the packer writes the extra record into the flag-on cache only, leaving the
 pristine `cache.osrs239` untouched.
 
   varp  5705/5706  sit in the gap between the cache high-water (5704) and the
-                   server allocation floor (5725), so they are cache varps by
-                   construction and cannot collide with `ss_allocate.py`.
+                   server-only varps (numbered past every pinned id by the
+                   build, rscache_nameids.h), so they are cache varps by
+                   construction.
   varbit 20412/20413  follow the cache high-water (20410) and Summoning's 20411.
-  enum  6035       follows the base tree's allocated enums (5995..6034).
+  enum  7040       pinned where the cache upgrade to 241 moved it (6035 at 239).
   obj   48000+     above the Summoning lane's obj high-water (47537).
 """
 
 from __future__ import annotations
 
 import csv
+import os
+import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -51,7 +55,7 @@ BOOK = ROOT / "docs/rs558_ancient_curses/tables/curses_book.csv"
 
 VARP_ACTIVE, VARP_QUICK = 5705, 5706
 VARBIT_ACTIVE, VARBIT_QUICK = 20412, 20413
-ENUM_BOOK = 6035
+ENUM_BOOK = 7040
 OBJ_BASE = 48000
 
 # The prayer tab. Component N of interface 541 is `prayerN-8`, so the book's
@@ -191,18 +195,14 @@ def main() -> int:
             base.append(f"{cid}={cname}")
         (LANE / f"configs/all.{ns}.compack").write_text("\n".join(base) + "\n")
 
-    (LANE / "pack/obj.alloc").write_text("\n".join(alloc_obj) + "\n")
-    (LANE / "pack/enum.alloc").write_text(f"{ENUM_BOOK}=curses_book\n")
-    # fields/enum.ini declares `records = server`: an enum this tree adds stays
-    # OUT of the client cache unless a membership file says otherwise. The book
-    # is read by clientscript 7823, so it needs the client half explicitly.
-    (LANE / "pack/enum.client").write_text(
-        "// The curses book is read by clientscript 7823 and must reach the cache.\n"
-        "// fields/enum.ini makes server-only the default for tree enums.\n"
-        "curses_book\n")
-    (LANE / "pack/obj.client").write_text(
-        "// The twenty book entries carry the client's per-curse data in params.\n"
-        + "\n".join(line.split("=", 1)[1] for line in alloc_obj) + "\n")
+    # Pinned (`id=name`) = the lane's client cache holds the record. The
+    # twenty book entries carry the client's per-curse data in params, and the
+    # book enum is read by clientscript 7823, so every line is pinned; an enum
+    # this tree adds is otherwise server-only (a bare name).
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    name_ids.write_table(str(LANE / "pack/obj.names"),
+                         [(line.split("=", 1)[1], int(line.split("=", 1)[0])) for line in alloc_obj], "obj")
+    name_ids.write_table(str(LANE / "pack/enum.names"), [("curses_book", ENUM_BOOK)], "enum")
 
     print(f"objs      {OBJ_BASE}..{OBJ_BASE + 19}  (20)")
     print(f"enum      {ENUM_BOOK}=curses_book")
