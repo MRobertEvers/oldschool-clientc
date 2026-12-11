@@ -4,7 +4,7 @@
  *
  * A wide set is a revision of its own: osrs243_<set> (RSProt's derived
  * revision, 3rd/rsprot/spec/tables/osrs243_<set>.ini, the set's types joined
- * with '_' in bit order: osrs243_loc_npc_obj). The server reaches it as that
+ * with '_' in bit order: osrs243_loc_npc_obj_seq). The server reaches it as that
  * wire (ToriRSServer_WireByName, the vtable the running server calls); the
  * client as the generated codec packet_<x>_osrs243_<set>_{out,in}, which is
  * what its src/net/rev/osrs243_<set> executor runs. Nothing here sets a flag:
@@ -37,6 +37,8 @@
 
 #include "net/rev/pktnames.h"
 #include "packets/if_buttond.h"
+#include "packets/if_setanim.h"
+#include "packets/loc_anim.h"
 #include "packets/if_buttonx.h"
 #include "packets/if_setnpchead.h"
 #include "packets/if_setobject.h"
@@ -54,6 +56,7 @@
 #include "rsprot_exec.h"
 #include "rsprot_rev.h"
 #include "streams/npc_info_layout.h"
+#include "streams/player_info_layout.h"
 #include "3rd/rsprot/gen/osrs243_prot.h"
 
 #include <assert.h>
@@ -67,10 +70,11 @@
 #define WIDE_LOC 1
 #define WIDE_NPC 2
 #define WIDE_OBJ 4
-#define MASKS 8
+#define WIDE_SEQ 8
+#define MASKS 16
 /* The wide sets a table file names (3rd/rsprot/spec/tables/osrs243_<set>.ini):
  * each has a wire and a client codec; no other set has either. */
-static const int k_sets[] = { WIDE_LOC | WIDE_NPC | WIDE_OBJ };
+static const int k_sets[] = { WIDE_LOC | WIDE_NPC | WIDE_OBJ | WIDE_SEQ };
 #define SET_COUNT ((int)(sizeof(k_sets) / sizeof(k_sets[0])))
 
 static int g_checks;
@@ -98,7 +102,7 @@ struct Bytes
 /* The client's codec for one prot, indexed by the wide mask (0 = osrs243). */
 #define BY_MASK(P, DIR)                                                                            \
     {                                                                                              \
-        [0] = P##_osrs243_##DIR, [7] = P##_osrs243_loc_npc_obj_##DIR                               \
+        [0] = P##_osrs243_##DIR, [15] = P##_osrs243_loc_npc_obj_seq_##DIR                               \
     }
 
 static const struct ToriRSServerWire*
@@ -107,8 +111,8 @@ wire_for(int mask)
     const struct ToriRSServerWire* wire;
 
     /* By the set's name: osrs243_<types in bit order>. */
-    assert(mask == 0 || mask == (WIDE_LOC | WIDE_NPC | WIDE_OBJ));
-    wire = ToriRSServer_WireByName(mask == 0 ? "osrs243" : "osrs243_loc_npc_obj");
+    assert(mask == 0 || mask == (WIDE_LOC | WIDE_NPC | WIDE_OBJ | WIDE_SEQ));
+    wire = ToriRSServer_WireByName(mask == 0 ? "osrs243" : "osrs243_loc_npc_obj_seq");
     assert(wire);
     assert(wire->payload);
     assert(wire->translate_in);
@@ -203,6 +207,51 @@ static int
 w_obj_reveal(int mask, int id, struct Bytes* out)
 {
     return zone(mask, PKT_NAME_OBJ_REVEAL, TORIRSSERVER_ZONE_EV_OBJ_ADD, id, out);
+}
+
+#define COM_UID ((149 << 16) | 3)
+
+static int
+w_loc_anim(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_LOC_ANIM, TORIRSSERVER_ZONE_EV_LOC_ANIM, id, out);
+}
+
+static int
+r_loc_anim(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgLocAnim*) = BY_MASK(packet_loc_anim, out);
+    MsgLocAnim m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.id;
+    return ok && m.loc_properties_packed == ((10 << 2) | 1);
+}
+
+static int
+w_if_setanim(int mask, int id, struct Bytes* out)
+{
+    struct RsprotBuf buf;
+
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    wire_for(mask)->payload->if_setanim(&buf, COM_UID, id);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_if_setanim(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgIfSetAnim*) = BY_MASK(packet_if_setanim, out);
+    MsgIfSetAnim m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.anim;
+    return ok && m.combined_id == COM_UID;
 }
 
 static int
@@ -335,7 +384,6 @@ r_inv_partial(int mask, const struct Bytes* in, int* id)
     return ok && m.count == 2 && slots[0].slot == 4 && slots[1].slot == 9 && slots[1].id == -1;
 }
 
-#define COM_UID ((149 << 16) | 3)
 
 static int
 w_if_setobject(int mask, int id, struct Bytes* out)
@@ -409,6 +457,54 @@ r_transformation(int mask, const struct Bytes* in, int* id)
 
     rsprot_buf_wrap_read(&c, (void*)in->data, (size_t)in->size);
     *id = (mask & WIDE_NPC) ? (int)rsprot_g4_1234(&c) : (int)rsprot_g2_21(&c);
+    return !c.err && (int)c.rpos == in->size;
+}
+
+/* NPC_INFO's and PLAYER_INFO's SEQUENCE id: the stream layouts' writers (the
+ * readers are the same constants, checked by width here). */
+static int
+w_npc_sequence(int mask, int id, struct Bytes* out)
+{
+    const NpcInfoV6Write* k = npc_info_v6_write(rev_for(mask));
+    struct RsprotBuf buf;
+
+    assert(k);
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    k->sequence.id(&buf, id);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_npc_sequence(int mask, const struct Bytes* in, int* id)
+{
+    RsprotBuf c;
+
+    rsprot_buf_wrap_read(&c, (void*)in->data, (size_t)in->size);
+    *id = (mask & WIDE_SEQ) ? (int)rsprot_g4_1234(&c) : (int)rsprot_g2_21_add128(&c);
+    return !c.err && (int)c.rpos == in->size;
+}
+
+static int
+w_player_sequence(int mask, int id, struct Bytes* out)
+{
+    const PlayerInfoV6Write* k = player_info_v6_write(rev_for(mask));
+    struct RsprotBuf buf;
+
+    assert(k);
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    k->sequence.id(&buf, id);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_player_sequence(int mask, const struct Bytes* in, int* id)
+{
+    RsprotBuf c;
+
+    rsprot_buf_wrap_read(&c, (void*)in->data, (size_t)in->size);
+    *id = (mask & WIDE_SEQ) ? (int)rsprot_g4_1234(&c) : (int)rsprot_g2_12(&c);
     return !c.err && (int)c.rpos == in->size;
 }
 
@@ -635,8 +731,12 @@ static const struct Case k_cases[] = {
     { "UPDATE_INV_FULL", WIDE_OBJ, w_inv_full, r_inv_full, 3, 1 },
     { "UPDATE_INV_PARTIAL", WIDE_OBJ, w_inv_partial, r_inv_partial, 2, 1 },
     { "IF_SETOBJECT", WIDE_OBJ, w_if_setobject, r_if_setobject, 1, 1 },
+    { "IF_SETANIM", WIDE_SEQ, w_if_setanim, r_if_setanim, 1, 1 },
+    { "LOC_ANIM", WIDE_SEQ, w_loc_anim, r_loc_anim, 1, 1 },
     { "IF_SETNPCHEAD", WIDE_NPC, w_if_setnpchead, r_if_setnpchead, 1, 1 },
     { "NPC_INFO TRANSFORMATION", WIDE_NPC, w_transformation, r_transformation, 1, 0 },
+    { "NPC_INFO SEQUENCE", WIDE_SEQ, w_npc_sequence, r_npc_sequence, 1, 0 },
+    { "PLAYER_INFO SEQUENCE", WIDE_SEQ, w_player_sequence, r_player_sequence, 1, 0 },
     { "OPOBJ1 (in)", WIDE_OBJ, w_opobj1, r_opobj1, 1, 1 },
     { "OPLOC6 (in)", WIDE_LOC, w_oploc6, r_oploc6, 1, 1 },
     { "OPNPC6 (in)", WIDE_NPC, w_opnpc6, r_opnpc6, 1, 1 },

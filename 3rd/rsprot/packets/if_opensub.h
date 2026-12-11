@@ -95,7 +95,7 @@ void packet_if_opensub_v25_out(RsprotExec *x, MsgIfOpenSub *m);
 #define packet_if_opensub_osrs241_out packet_if_opensub_v20_out
 #define packet_if_opensub_osrs242_out packet_if_opensub_v21_out
 #define packet_if_opensub_osrs243_out packet_if_opensub_v22_out
-#define packet_if_opensub_osrs243_loc_npc_obj_out packet_if_opensub_v22_out
+#define packet_if_opensub_osrs243_loc_npc_obj_seq_out packet_if_opensub_v22_out
 #define packet_if_opensub_osrsm241_out packet_if_opensub_v23_out
 #define packet_if_opensub_osrsm242_out packet_if_opensub_v24_out
 

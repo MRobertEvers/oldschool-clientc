@@ -45,7 +45,7 @@ void packet_event_applet_focus_v1_in(RsprotExec *x, MsgEventAppletFocus *m);
 #define packet_event_applet_focus_osrs241_in packet_event_applet_focus_v1_in
 #define packet_event_applet_focus_osrs242_in packet_event_applet_focus_v1_in
 #define packet_event_applet_focus_osrs243_in packet_event_applet_focus_v1_in
-#define packet_event_applet_focus_osrs243_loc_npc_obj_in packet_event_applet_focus_v1_in
+#define packet_event_applet_focus_osrs243_loc_npc_obj_seq_in packet_event_applet_focus_v1_in
 
 /** Revision -> layout. See the .c for the rows. */
 extern const RsprotVersionRange rsprot_event_applet_focus_in[];

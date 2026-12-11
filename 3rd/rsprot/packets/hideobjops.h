@@ -44,7 +44,7 @@ void packet_hideobjops_v2_out(RsprotExec *x, MsgHideObjOps *m);
 #define packet_hideobjops_osrs241_out packet_hideobjops_v1_out
 #define packet_hideobjops_osrs242_out packet_hideobjops_v1_out
 #define packet_hideobjops_osrs243_out packet_hideobjops_v1_out
-#define packet_hideobjops_osrs243_loc_npc_obj_out packet_hideobjops_v1_out
+#define packet_hideobjops_osrs243_loc_npc_obj_seq_out packet_hideobjops_v1_out
 #define packet_hideobjops_osrsm241_out packet_hideobjops_v2_out
 #define packet_hideobjops_osrsm242_out packet_hideobjops_v2_out
 

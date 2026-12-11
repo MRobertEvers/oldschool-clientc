@@ -881,7 +881,7 @@ test_player_name_extras_and_reset(void)
     RS_EntityApply_PlayerInfo(&f.in, third, 2);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
     CHECK(World_PlayerNameExtra(f.world, player, 0)[0] == '\0' && World_PlayerNameExtra(f.world, player, 2)[0] == '\0', "a reset alone clears them");
-    CHECK(player->animation.primary.anim_id == (uint16_t)-1, "and stops the sequence");
+    CHECK(player->animation.primary.anim_id == (int32_t)-1, "and stops the sequence");
     fixture_free(&f);
 }
 
@@ -1072,7 +1072,7 @@ test_player_freeze(void)
     RS_EntityApply_PlayerInfo(&f.in, second, 2);
     player = World_EntityPoolGet(&f.world->entities.player, idx);
     CHECK(player->freeze.count == 0, "65535 cancels it");
-    CHECK(player->animation.primary.anim_id == (uint16_t)-1, "and its reset stops the sequence");
+    CHECK(player->animation.primary.anim_id == (int32_t)-1, "and its reset stops the sequence");
     fixture_free(&f);
 }
 

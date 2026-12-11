@@ -171,7 +171,7 @@ OBJ_SCALAR(boughttemplate, bought_template_id, g2_12, p2_12)
 OBJ_SCALAR(placeholderlink, placeholder_id, g2_12, p2_12)
 OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2_12, p2_12)
 /* Wide obj ids (docs/PACK_REVCONFIG.md, "Wide ids on the client";
- * obj_osrs_wide_v1): the same links, four bytes. */
+ * obj_osrs_wide_v2): the same links, four bytes. */
 OBJ_SCALAR(certlink_wide, noted_id, g4_1234, p4_1234)
 OBJ_SCALAR(certtemplate_wide, noted_template, g4_1234, p4_1234)
 OBJ_SCALAR(boughtlink_wide, bought_id, g4_1234, p4_1234)
@@ -1059,7 +1059,7 @@ obj_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (obj_osrs_param_v1, obj_osrs_wide_param_v1). */
+ * (obj_osrs_param_v1, obj_osrs_wide_param_v2). */
 static bool
 obj_params_u32_get(
     void* record,
@@ -1110,6 +1110,39 @@ obj_op161_put(
     p2_12(buffer, object->op161_count);
     for( int i = 0; i < object->op161_count; i++ )
         p2_12(buffer, object->op161[i]);
+}
+
+/* 161 in a wide set with `seq` (docs/PACK_REVCONFIG.md): the count u16 as
+ * before, each seq id four bytes (-1 none). */
+static bool
+obj_op161_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigObj* object = OBJ_DEF(record);
+    (void)state;
+    int count = g2_12(buffer);
+    RSCACHE_FREE(object->op161);
+    object->op161 = RSCACHE_MALLOC((count > 0 ? count : 1) * sizeof(int));
+    assert(object->op161);
+    for( int i = 0; i < count; i++ )
+        object->op161[i] = g4_1234(buffer);
+    object->op161_count = count;
+    return true;
+}
+
+static void
+obj_op161_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigObj* object = OBJ_CDEF(record);
+    p1(buffer, row->code);
+    p2_12(buffer, object->op161_count);
+    for( int i = 0; i < object->op161_count; i++ )
+        p4_1234(buffer, object->op161[i] == 65535 ? -1 : object->op161[i]);
 }
 
 /* ---- opcodes kept as raw payload bytes ------------------------------------ */
@@ -1455,10 +1488,10 @@ OBJ_LAYOUT_CHECK(
 OBJ_LAYOUT_CHECK(
     obj_osrs_v5, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
-    obj_osrs_wide_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
+    obj_osrs_wide_v2, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 OBJ_LAYOUT_CHECK(
     obj_osrs_param_v1, .model = OBJ_MODEL_I32, .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
-OBJ_LAYOUT_CHECK(obj_osrs_wide_param_v1, .model = OBJ_MODEL_I32,
+OBJ_LAYOUT_CHECK(obj_osrs_wide_param_v2, .model = OBJ_MODEL_I32,
                  .stack_values = OBJ_STACK_01 | OBJ_STACK(2), OBJ_OSRS_BYTES)
 /* RS2: no 13/14/27/42 in 530/634 (their wear positions are never written);
  * 96 signed in 530, unsigned in 634; 134 unsigned in 634, signed in 670. */

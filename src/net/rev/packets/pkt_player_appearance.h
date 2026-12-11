@@ -204,13 +204,14 @@ enum AppearanceEncoding
      */
     APPEARANCE_ENC_OS1 = 7,
     /*
-     * osrs243_loc_npc_obj (docs/PACK_REVCONFIG.md, "Wide ids on the client";
+     * osrs243's client set (docs/PACK_REVCONFIG.md, "Wide ids on the client";
      * src/net/rev/revisions.ini): v6, with every worn obj
-     * APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes, and the transmog npc
-     * after APPEARANCE_WIRE_TRANSMOG four bytes. (8 and 9, worn obj or npc
+     * APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes, the transmog npc
+     * after APPEARANCE_WIRE_TRANSMOG four bytes, and the seven animations four
+     * bytes (-1 none). (8 and 9, worn obj or npc
      * alone, were the partial sets', which are gone.)
      */
-    APPEARANCE_ENC_V6_WIDE_NPC_OBJ = 10
+    APPEARANCE_ENC_V6_WIDE = 10
 };
 
 /* Wire tags, stated together so a mismatch is one line apart rather than one
@@ -231,7 +232,7 @@ Appearance_WireObjTag(enum AppearanceEncoding encoding)
 {
     return (encoding == APPEARANCE_ENC_V3 || encoding == APPEARANCE_ENC_V4 ||
             encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
-            encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ)
+            encoding == APPEARANCE_ENC_V6_WIDE)
                ? APPEARANCE_WIRE_OBJ_TAG_V5
                : APPEARANCE_WIRE_OBJ_TAG_CLASSIC;
 }

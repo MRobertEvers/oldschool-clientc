@@ -40,6 +40,7 @@
 #include "spotanim_parts.c"
 #include "spotanim_osrs_v1.c"
 #include "spotanim_osrs_v2.c"
+#include "spotanim_osrs_wide_v1.c"
 #include "spotanim_rs2_v1.c"
 #include "param_record_forms.c"
 // clang-format on

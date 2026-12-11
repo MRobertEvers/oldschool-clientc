@@ -151,39 +151,47 @@ void
 packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m)
 {
     RSPROT_COM_1234(x, m->combined_id);
-    RSPROT_U2_21(x, m->anim);
+    RSPROT_ID(x, U2_21, m->anim);
 }
 
-/* v19 -- revs osrsm241. */
+/* v19 -- revs osrs243_loc_npc_obj_seq. */
 void
 packet_if_setanim_v19_out(RsprotExec *x, MsgIfSetAnim *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+    RSPROT_U4_1234(x, m->anim);
+}
+
+/* v20 -- revs osrsm241. */
+void
+packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m)
 {
     RSPROT_U2_21(x, m->anim);
     RSPROT_COM_1234(x, m->combined_id);
 }
 
-/* v20 -- revs osrsm242. */
+/* v21 -- revs osrsm242. */
 void
-packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m)
+packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m)
 {
     RSPROT_COM_2143(x, m->combined_id);
     RSPROT_U2_12_ADD128(x, m->anim);
 }
 
-/* v21 -- revs osrs1. */
+/* v22 -- revs osrs1. */
 void
-packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m)
+packet_if_setanim_v22_out(RsprotExec *x, MsgIfSetAnim *m)
 {
     RSPROT_U2_21_ADD128(x, m->anim);
     RSPROT_COM_1234(x, m->combined_id);
 }
 
 /*
- * 31 row(s) for 21 layout(s). A revision not listed has no IF_SETANIM and
+ * 31 row(s) for 22 layout(s). A revision not listed has no IF_SETANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setanim_out[] = {
-    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setanim_v21_out },
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setanim_v22_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setanim_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setanim_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setanim_v3_out },
@@ -207,13 +215,13 @@ const RsprotVersionRange rsprot_if_setanim_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_setanim_v15_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_setanim_v16_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_setanim_v18_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_setanim_v18_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_if_setanim_v19_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_setanim_v17_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_setanim_v17_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_setanim_v17_out },
     { RSPROT_RS_ID(289, 0), RSPROT_RS_ID(289, 0), (RsprotCodecFn)packet_if_setanim_v17_out },
-    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_setanim_v19_out },
-    { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_setanim_v20_out },
+    { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_setanim_v20_out },
+    { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_setanim_v21_out },
 };
 
 const int rsprot_if_setanim_out_count =

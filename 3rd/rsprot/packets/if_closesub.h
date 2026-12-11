@@ -51,7 +51,7 @@ void packet_if_closesub_v4_out(RsprotExec *x, MsgIfCloseSub *m);
 #define packet_if_closesub_osrs241_out packet_if_closesub_v2_out
 #define packet_if_closesub_osrs242_out packet_if_closesub_v2_out
 #define packet_if_closesub_osrs243_out packet_if_closesub_v2_out
-#define packet_if_closesub_osrs243_loc_npc_obj_out packet_if_closesub_v2_out
+#define packet_if_closesub_osrs243_loc_npc_obj_seq_out packet_if_closesub_v2_out
 #define packet_if_closesub_osrsm241_out packet_if_closesub_v3_out
 #define packet_if_closesub_osrsm242_out packet_if_closesub_v3_out
 

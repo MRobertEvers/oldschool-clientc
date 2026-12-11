@@ -531,9 +531,9 @@ static const PlayerInfoV6Write k_player_info_osrs243_write = {
     },
 };
 
-/* osrs243_loc_npc_obj */
-static const PlayerInfoV6Write k_player_info_osrs243_loc_npc_obj_write = {
-    .revision = "osrs243_loc_npc_obj",
+/* osrs243_loc_npc_obj_seq */
+static const PlayerInfoV6Write k_player_info_osrs243_loc_npc_obj_seq_write = {
+    .revision = "osrs243_loc_npc_obj_seq",
     .ext = { 0x2, 0x400, 0x0 },
     .bit = {
         [RSPROT_PLAYER_INFO_B_SPOTANIMS_LOOP] = 0x40,
@@ -631,7 +631,7 @@ static const PlayerInfoV6Write k_player_info_osrs243_loc_npc_obj_write = {
         .weight = rsprot_p1,
     },
     .sequence = {
-        .id = rsprot_p2_12,
+        .id = rsprot_p4_1234,
         .delay = rsprot_p1_neg,
     },
     .exact_move = {
@@ -668,7 +668,7 @@ player_info_v6_write(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return &k_player_info_osrs241_write;
     case RSPROT_OSRS_ID(242): return &k_player_info_osrs242_write;
     case RSPROT_OSRS_ID(243): return &k_player_info_osrs243_write;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return &k_player_info_osrs243_loc_npc_obj_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return &k_player_info_osrs243_loc_npc_obj_seq_write;
     default: return NULL;
     }
 }

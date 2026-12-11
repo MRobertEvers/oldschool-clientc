@@ -56,7 +56,7 @@ DECL_RE = re.compile(r"^(?:int|void)\n((?:adapt|prep)_\w+)\((.*?)\);", re.M | re
 WRITER_RE = re.compile(r"^static (?:inline )?void\n(w_\w+)\(", re.M)
 
 APPEARANCE = {"v2": "APPEARANCE_ENC_V2", "v3": "APPEARANCE_ENC_V3", "v4": "APPEARANCE_ENC_V4", "v5": "APPEARANCE_ENC_V5", "v6": "APPEARANCE_ENC_V6",
-              "v6_wide_npc_obj": "APPEARANCE_ENC_V6_WIDE_NPC_OBJ",
+              "v6_wide": "APPEARANCE_ENC_V6_WIDE",
               "classic": "APPEARANCE_ENC_CLASSIC", "classic_lc289": "APPEARANCE_ENC_CLASSIC_LC289",
               "os1": "APPEARANCE_ENC_OS1"}
 # A login driver's vtable; `lc` is the classic handshake net.c drives itself
@@ -578,7 +578,7 @@ def rev_list(revs):
     for r in revs:
         o += ["struct GameProtoRevTable const*", "GameProtoRev_%s(void);" % r.upper()]
     o += ["", "/* X(ID, number) for every supported revision: GameProtoRev_##ID. */", "#define REV_LIST(X) \\"]
-    # A derived revision (osrs243_loc_npc_obj) is its base's number; rs245_2
+    # A derived revision (osrs243_loc_npc_obj_seq) is its base's number; rs245_2
     # keeps its historical 2452.
     o += ["    X(%s, %d) \\" % (r.upper(), rev_number(r)) for r in revs]
     o += ["", "#endif", ""]
