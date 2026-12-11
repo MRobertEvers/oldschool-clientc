@@ -225,7 +225,8 @@ test_new_tables_pin_old_derivation(void)
           &loc_osrs_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
           &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true },
         { &RSCACHE_REV_RS377, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 377, RSCACHE_QUIRK_NONE,
-          &obj_osrs_v1, &obj_jag_v1, &npc_rs2_v1, &npc_jag_v1, &loc_jag_v1,
+          /* npc NULL: a dat1 revision has no dat2 npc records (N8). */
+          &obj_osrs_v1, &obj_jag_v1, NULL, &npc_jag_v1, &loc_jag_v1,
           &seq_osrs_v3, &seq_jag_v1, &bas_rs2_v1, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_BANK_V1,
           &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false },
         { &RSCACHE_REV_RS643_VOID, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643,

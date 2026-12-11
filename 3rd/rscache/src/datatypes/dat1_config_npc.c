@@ -1,7 +1,6 @@
 #include "dat1_config_npc.h"
 #include "../rscache_alloc.h"
 
-#include "../filelist.h"
 #include "../forms/npc/npc_forms.h"
 #include "../forms/parts/opstream.h"
 #include "../rsbuffer.h"
@@ -16,8 +15,9 @@
 /*
  * The decoder and the encoder are a canonical form now: src/forms/npc/
  * npc_jag_v1.c, run by the opcode-stream driver (src/forms/parts/opstream.h).
- * What stays here is the public API forwarding to it, the indexed list, and
- * the record's lifetime. dat1 has one npc layout, so nothing takes a profile.
+ * What stays here is the public API forwarding to it and the record's
+ * lifetime. (The indexed-list decoder had no callers and overran its own
+ * allocation -- N1 -- so it is gone; dat1_buildcache.c walks npc.idx itself.) dat1 has one npc layout, so nothing takes a profile.
  */
 
 void
@@ -50,61 +50,16 @@ RSCache_Dat1ConfigNpcDecodeOne(struct RSCache_Buffer* buffer)
     struct RSCache_Dat1ConfigNpc* npc = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1ConfigNpc));
     assert(npc);
 
-    /* The form zeroes and defaults the record (record_init). */
+    /* The form zeroes and defaults the record (record_init). Malformed data is
+     * a decode failure, not a contract violation (N6: this asserted). npc.dat
+     * is addressed through npc.idx, so a bad entry costs only itself. */
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(&npc_jag_v1, npc, buffer);
-    if( end == RSCACHE_OP_END_EXHAUSTED )
+    if( end != RSCACHE_OP_END_TERMINATOR )
     {
-        assert(false && "Buffer position exceeded data size");
         RSCache_Dat1ConfigNpcFree(npc);
         return NULL;
     }
-    if( end == RSCACHE_OP_END_UNKNOWN )
-    {
-        /* npc.dat is addressed through npc.idx, so an unknown opcode costs
-         * only this record -- but it still means the layout is wrong. */
-        assert(false && "Unrecognized opcode");
-    }
     return npc;
-}
-
-struct RSCache_Dat1ConfigNpcList*
-RSCache_Dat1ConfigNpcListNewDecode(
-    char* index_data,
-    int index_data_size,
-    char* data,
-    int data_size)
-{
-    struct RSCache_Dat1ConfigNpcList* npc_list = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1ConfigNpcList));
-    memset(npc_list, 0, sizeof(struct RSCache_Dat1ConfigNpcList));
-
-    struct RSCache_FileListDatIndexed* filelist_indexed =
-        RSCache_FileListDatIndexedNewFromDecode(index_data, index_data_size, data, data_size);
-
-    npc_list->npcs = RSCACHE_MALLOC(filelist_indexed->offset_count * sizeof(struct RSCache_Dat1ConfigNpc*));
-    memset(npc_list->npcs, 0, filelist_indexed->offset_count * sizeof(struct RSCache_Dat1ConfigNpc));
-
-    npc_list->npcs_count = filelist_indexed->offset_count;
-
-    struct RSCache_Buffer buffer;
-    for( int i = 0; i < filelist_indexed->offset_count; i++ )
-    {
-        RSCache_BufferInit(
-            &buffer,
-            (uint8_t*)(filelist_indexed->data + filelist_indexed->offsets[i]),
-            (uint32_t)(filelist_indexed->data_size - filelist_indexed->offsets[i]));
-
-        struct RSCache_Dat1ConfigNpc* npc = RSCache_Dat1ConfigNpcDecodeOne(&buffer);
-        if( npc == NULL )
-        {
-            assert(false && "Failed to decode npc");
-            return NULL;
-        }
-        npc_list->npcs[i] = npc;
-    }
-
-    RSCache_FileListDatIndexedFree(filelist_indexed);
-
-    return npc_list;
 }
 
 void
@@ -119,7 +74,10 @@ RSCache_Dat1ConfigNpcFreeInplace(struct RSCache_Dat1ConfigNpc* npc)
     RSCACHE_FREE(npc->recol_s);
     RSCACHE_FREE(npc->recol_d);
     for( int i = 0; i < 5; i++ )
+    {
         RSCACHE_FREE(npc->op[i]);
+        RSCACHE_FREE(npc->op_hidden[i]);
+    }
     /* Only the owned pointers are cleared, not the scalars: the caller still
      * owns the struct and may read it. A second free is then a no-op. */
     npc->name = NULL;
@@ -132,7 +90,10 @@ RSCache_Dat1ConfigNpcFreeInplace(struct RSCache_Dat1ConfigNpc* npc)
     npc->recol_d = NULL;
     npc->recol_count = 0;
     for( int i = 0; i < 5; i++ )
+    {
         npc->op[i] = NULL;
+        npc->op_hidden[i] = NULL;
+    }
 }
 
 void
@@ -142,20 +103,6 @@ RSCache_Dat1ConfigNpcFree(struct RSCache_Dat1ConfigNpc* npc)
         return;
     RSCache_Dat1ConfigNpcFreeInplace(npc);
     RSCACHE_FREE(npc);
-}
-
-void
-RSCache_Dat1ConfigNpcListFree(struct RSCache_Dat1ConfigNpcList* list)
-{
-    if( !list )
-        return;
-    if( list->npcs )
-    {
-        for( int i = 0; i < list->npcs_count; i++ )
-            RSCache_Dat1ConfigNpcFree(list->npcs[i]);
-        RSCACHE_FREE(list->npcs);
-    }
-    RSCACHE_FREE(list);
 }
 
 uint32_t
@@ -178,10 +125,12 @@ RSCache_Dat1ConfigNpcEncodeBound(const struct RSCache_Dat1ConfigNpc* npc)
     bound += 1; /* animHasAlpha */
     for( int i = 0; i < 5; i++ )
     {
+        /* A slot is written from `op`, else from `op_hidden` (a spelling of
+         * "hidden", six letters). */
         if( npc->op[i] )
             bound += 2u + (uint32_t)strlen(npc->op[i]);
         else
-            bound += 2u + 6u; /* "hidden" */
+            bound += 2u + 6u;
     }
     if( npc->recol_count > 0 )
         bound += 2u + (uint32_t)npc->recol_count * 4u;

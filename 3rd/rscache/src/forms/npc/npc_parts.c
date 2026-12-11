@@ -3,18 +3,20 @@
  * `get`/`put` per opcode MEANING over `struct RSCache_Dat2ConfigNpc`, listed by
  * every form whose layout has that meaning.
  *
- * Every body here is lifted from the pre-forms decoder/encoder
- * (dat2_config_npc.c at 7e3e560b) unchanged in effect: byte-identical output,
- * identical records and log lines, including the quirks noted inline.
- * test/test_npc_forms.c holds them to that against a verbatim copy of the old
- * code. The only intended differences are asserts on allocation results
- * (top-level CLAUDE.md), which the old code mostly did not check.
+ * The bodies were lifted from the pre-forms decoder/encoder (dat2_config_npc.c
+ * at 7e3e560b); test/test_npc_forms.c compares them against a verbatim copy of
+ * that code. Where the old code was wrong the parts no longer reproduce it, and
+ * each such place names its bug id (N2..N7 and later; test/test_npc_fixes.c
+ * covers each, and the oracle test carves a named exemption):
+ *
+ *  - a repeated opcode frees what the earlier one allocated (N4);
+ *  - opcodes the record has no member for are kept whole in `raw_ops` and
+ *    written back (N3, N7), instead of being read and dropped;
+ *  - each form's encode_check refuses a value its layout cannot carry (N2, N5,
+ *    N7) instead of writing bytes the layout's own decoder misreads.
  *
  * Every `put` tests the record's presence bit for its own field(s) and writes
- * nothing when the field was not stated, so a put can sit on a row whose
- * decode states a different field (npc_rs2_v2) or none (the consume-only rows
- * 145/146 that still write the overlap fields, exactly as the old encoder did
- * on every era).
+ * nothing when the field was not stated.
  */
 
 #include "npc_forms.h"
@@ -347,8 +349,7 @@ npc_op_nul_put(
 /* ---- model id lists (1 / 61 models, 60 / 62 chatheads) ------------------- */
 
 /* Opcode 1: u8 count, u16 ids, with the old decoder's own bounds checks and
- * log lines. It does not free a list an earlier opcode 1 or 61 allocated
- * (a repeated opcode leaks, as it always did). */
+ * log lines. Replaces a list an earlier 1 or 61 allocated (N4: it leaked). */
 static bool
 npc_models_u16_get(
     void* record,
@@ -363,6 +364,7 @@ npc_models_u16_get(
         return false;
     }
     int length = g1(buffer);
+    RSCACHE_FREE(npc->models);
     npc->models = npc_alloc_array(length, sizeof(int));
     npc->models_count = length;
 
@@ -399,7 +401,7 @@ npc_models_i32_get(
     return true;
 }
 
-/* Opcode 60: u8 count, u16 ids. Like opcode 1, never freed a previous list. */
+/* Opcode 60: u8 count, u16 ids; replaces the list (N4: it leaked). */
 static bool
 npc_chatheads_u16_get(
     void* record,
@@ -409,6 +411,7 @@ npc_chatheads_u16_get(
     struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
     (void)state;
     int length = g1(buffer);
+    RSCACHE_FREE(npc->chathead_models);
     npc->chathead_models = npc_alloc_array(length, sizeof(int));
     npc->chathead_models_count = length;
     for( int idx = 0; idx < length; ++idx )
@@ -470,13 +473,12 @@ npc_ids_put(
 }
 
 /*
- * Which of a narrow/wide pair the encoder writes. In a layout WITHOUT the
- * rev-237 int ids (every form before npc_osrs_v8) the old encoder still wrote
- * the wide opcode (61 / 62, i32 ids) when an id did not fit a u16 -- an opcode
- * those layouts cannot decode, so such a record does not read back (the
- * decoder stops there). Reproduced, not fixed: the narrow put writes only a
- * list that fits, the wide put (an encode-only PUT row in those forms) only
- * one that does not. From npc_osrs_v8 the wide put is unconditional.
+ * A layout without the rev-237 int ids (every form before npc_osrs_v8, and
+ * npc_rs2_v1) writes the u16 list and nothing else. The old encoder wrote the
+ * wide opcode 61 / 62 there when an id did not fit -- an opcode those layouts
+ * cannot decode (N2). Their encode_check now refuses such a record, so the
+ * narrow put only ever sees ids that fit. From npc_osrs_v8 the wide put is
+ * unconditional.
  */
 static void
 npc_models_narrow_put(
@@ -485,21 +487,10 @@ npc_models_narrow_put(
     const struct RSCache_OpRow* row)
 {
     const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    if( !NPCF_HAS(npc, MODELS) || !npc_ids_fit_u16(npc->models, npc->models_count) )
+    if( !NPCF_HAS(npc, MODELS) )
         return;
+    assert(npc_ids_fit_u16(npc->models, npc->models_count));
     npc_ids_put(buffer, row->code, npc->models, npc->models_count, false);
-}
-
-static void
-npc_models_wide_put(
-    const void* record,
-    struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
-{
-    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    if( !NPCF_HAS(npc, MODELS) || npc_ids_fit_u16(npc->models, npc->models_count) )
-        return;
-    npc_ids_put(buffer, row->code, npc->models, npc->models_count, true);
 }
 
 static void
@@ -521,23 +512,10 @@ npc_chatheads_narrow_put(
     const struct RSCache_OpRow* row)
 {
     const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    if( !NPCF_HAS(npc, CHATHEADS) ||
-        !npc_ids_fit_u16(npc->chathead_models, npc->chathead_models_count) )
+    if( !NPCF_HAS(npc, CHATHEADS) )
         return;
+    assert(npc_ids_fit_u16(npc->chathead_models, npc->chathead_models_count));
     npc_ids_put(buffer, row->code, npc->chathead_models, npc->chathead_models_count, false);
-}
-
-static void
-npc_chatheads_wide_put(
-    const void* record,
-    struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
-{
-    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    if( !NPCF_HAS(npc, CHATHEADS) ||
-        npc_ids_fit_u16(npc->chathead_models, npc->chathead_models_count) )
-        return;
-    npc_ids_put(buffer, row->code, npc->chathead_models, npc->chathead_models_count, true);
 }
 
 static void
@@ -895,7 +873,7 @@ npc_crawl_turns_put(
 
 /* ---- recolour / retexture pairs (40 / 41) ----------------------------------- */
 
-/* Neither frees a list an earlier opcode allocated (as before). */
+/* Each replaces the list an earlier opcode allocated (N4: they leaked). */
 static bool
 npc_recolor_get(
     void* record,
@@ -905,6 +883,8 @@ npc_recolor_get(
     struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
     (void)state;
     int length = g1(buffer);
+    RSCACHE_FREE(npc->recolor_to_find);
+    RSCACHE_FREE(npc->recolor_to_replace);
     npc->recolor_to_find = npc_alloc_array(length, sizeof(int));
     npc->recolor_to_replace = npc_alloc_array(length, sizeof(int));
     npc->recolor_count = length;
@@ -945,6 +925,8 @@ npc_retexture_get(
     struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
     (void)state;
     int length = g1(buffer);
+    RSCACHE_FREE(npc->retexture_to_find);
+    RSCACHE_FREE(npc->retexture_to_replace);
     npc->retexture_to_find = npc_alloc_array(length, sizeof(int));
     npc->retexture_to_replace = npc_alloc_array(length, sizeof(int));
     npc->retexture_count = length;
@@ -979,8 +961,8 @@ npc_retexture_put(
 /* ---- head icons (102) -------------------------------------------------------- */
 
 /* Before game rev 210, and in every RS2 layout: a single u16 sprite index. The
- * reference gates the bitfield on `(oldschool && revision >= 210)`. Neither
- * shape frees a previous opcode 102's arrays (as before). */
+ * reference gates the bitfield on `(oldschool && revision >= 210)`. Both
+ * shapes replace a previous opcode 102's arrays (N4: they leaked). */
 static bool
 npc_head_icon_simple_get(
     void* record,
@@ -989,6 +971,8 @@ npc_head_icon_simple_get(
 {
     struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
     (void)state;
+    RSCACHE_FREE(npc->head_icon_archive_ids);
+    RSCACHE_FREE(npc->head_icon_sprite_index);
     npc->head_icon_archive_ids = npc_alloc_array(1, sizeof(int));
     npc->head_icon_sprite_index = npc_alloc_array(1, sizeof(short));
     npc->head_icon_count = 1;
@@ -1006,10 +990,13 @@ npc_head_icon_simple_put(
     const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
     if( !NPCF_HAS(npc, HEAD_ICONS) )
         return;
-    assert(npc->head_icon_count == 0 || npc->head_icon_archive_ids);
-    assert(npc->head_icon_count == 0 || npc->head_icon_sprite_index);
+    /* The encode_check holds the record to the one shape this reads back as:
+     * a single sprite and no archive (N5). */
+    assert(npc->head_icon_count == 1);
+    assert(npc->head_icon_archive_ids);
+    assert(npc->head_icon_sprite_index);
     p1(buffer, row->code);
-    p2_12(buffer, npc->head_icon_count > 0 ? (int)(uint16_t)npc->head_icon_sprite_index[0] : 0);
+    p2_12(buffer, (int)(uint16_t)npc->head_icon_sprite_index[0]);
 }
 
 /* From game rev 210 (OldSchool): a bitfield, then a bigsmart archive id and a
@@ -1027,6 +1014,8 @@ npc_head_icon_bitfield_get(
     for( int var5 = bitfield; var5 != 0; var5 >>= 1 )
         ++len;
 
+    RSCACHE_FREE(npc->head_icon_archive_ids);
+    RSCACHE_FREE(npc->head_icon_sprite_index);
     npc->head_icon_archive_ids = npc_alloc_array(len, sizeof(int));
     npc->head_icon_sprite_index = npc_alloc_array(len, sizeof(short));
     npc->head_icon_count = len;
@@ -1058,11 +1047,19 @@ npc_head_icon_bitfield_put(
         return;
     assert(npc->head_icon_count == 0 || npc->head_icon_archive_ids);
     assert(npc->head_icon_count == 0 || npc->head_icon_sprite_index);
+    /* One byte of bits (N5: the encode_check refuses more than 8 slots). */
+    assert(npc->head_icon_count <= 8);
 
+    /* A slot is written when it holds anything: an archive, or a sprite with
+     * no archive (the decoder reads a set bit whose archive is the null smart
+     * that way). The last slot is always written, since the decoder sizes the
+     * list by the highest set bit; the old encoder set a bit only for an
+     * archive, so such slots, and the list's length, did not come back. */
     int bitfield = 0;
-    for( int i = 0; i < npc->head_icon_count && i < 32; i++ )
+    for( int i = 0; i < npc->head_icon_count; i++ )
     {
-        if( npc->head_icon_archive_ids[i] != -1 )
+        if( npc->head_icon_archive_ids[i] != -1 || npc->head_icon_sprite_index[i] != -1 ||
+            i == npc->head_icon_count - 1 )
             bitfield |= (1 << i);
     }
 
@@ -1080,8 +1077,8 @@ npc_head_icon_bitfield_put(
 /* ---- multi-npc (106 / 118) ------------------------------------------------- */
 
 /* The varbit/varp pair and `length + 1` ids; `configs` holds them plus one
- * trailing slot: -1 for 106, the extra value for 118. Neither frees a previous
- * list (as before). */
+ * trailing slot: -1 for 106, the extra value for 118. Replaces a previous
+ * list (N4: it leaked). */
 static void
 npc_multi_read(
     struct RSCache_Dat2ConfigNpc* npc,
@@ -1105,6 +1102,7 @@ npc_multi_read(
     }
 
     int length = g1(buffer);
+    RSCACHE_FREE(npc->configs);
     npc->configs = npc_alloc_array(length + 2, sizeof(int));
     npc->configs_count = length + 2;
 
@@ -1218,6 +1216,20 @@ npc_movement_sounds_put(
 
 /* ---- params (249) and entity ops (251..253) ------------------------------ */
 
+static void
+npc_params_release(struct RSCache_Params* params)
+{
+    for( int i = 0; i < params->count; i++ )
+        RSCACHE_FREE(params->values[i]);
+    RSCACHE_FREE(params->keys);
+    RSCACHE_FREE(params->values);
+    RSCACHE_FREE(params->kinds);
+    memset(params, 0, sizeof(*params));
+}
+
+/* A repeated 249 replaces the map; the earlier one is freed first (N4: gparams
+ * overwrites the arrays without freeing them). A 249 with no byte after it
+ * reads nothing and leaves the map as it was, as gparams does. */
 static bool
 npc_params_get(
     void* record,
@@ -1225,6 +1237,8 @@ npc_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
+    if( RSCache_BufferRemaining(buffer) > 0 )
+        npc_params_release(&NPCF_DEF(record)->params);
     gparams(buffer, &NPCF_DEF(record)->params);
     return true;
 }
@@ -1292,152 +1306,172 @@ npc_entity_ops_put(
     RSCache_EntityOpsEncode(&npc->entity_ops, buffer, 30, 251, 252, 253);
 }
 
-/* ---- consumed, not stored ----------------------------------------------------
+/* ---- opcodes kept as raw payload bytes ------------------------------------
  *
- * Opcodes the decoder reads at the right width and drops (shadow colours,
- * cursors, sound ids, login-screen props, ...): every 643 npc record uses at
- * least one of them. Widths are NpcType.decodeOpcode's. No put: the type is
- * lossy for them. */
+ * Opcodes the record has no member for (shadow colours, cursors, sound ids,
+ * login-screen props, the members-only ops, RS2's 114/115/122/123, 145/146
+ * before rev 235, ...): every 643 npc record uses at least one. They used to be
+ * read at the right width and dropped, so such a record could not be written
+ * back (N3, N7). Each reader below still reads the payload at its width (widths
+ * are NpcType.decodeOpcode's) -- that is what keeps the record aligned -- and
+ * then keeps the bytes it read in `raw_ops` under the code; the put writes
+ * them back at the row's place. A code stated twice keeps the last payload (as
+ * every typed field does). A read that ran past the end of the bytes keeps
+ * nothing: the record is truncated.
+ */
 
-static bool
-npc_consume_none_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+static struct RSCache_Dat2ConfigNpcRawOp*
+npc_raw_find(
+    const struct RSCache_Dat2ConfigNpcRawOps* raw,
+    int code)
 {
-    (void)record;
-    (void)buffer;
-    (void)state;
-    return true;
-}
-
-static bool
-npc_consume_g1_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    return true;
-}
-
-static bool
-npc_consume_g2_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    return true;
-}
-
-static bool
-npc_consume_2g1_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    g1(buffer);
-    return true;
-}
-
-static bool
-npc_consume_2g2_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    g2_12(buffer);
-    return true;
-}
-
-/* 135 / 136: cursor op + cursor. */
-static bool
-npc_consume_g1_g2_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    g2_12(buffer);
-    return true;
-}
-
-/* 155: four signed bytes. */
-static bool
-npc_consume_4g1b_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1s(buffer);
-    g1s(buffer);
-    g1s(buffer);
-    g1s(buffer);
-    return true;
-}
-
-/* 121: per-model translation: a count, then for each the model index and a
- * signed xyz offset. */
-static bool
-npc_consume_translations_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    int count = g1(buffer);
-    for( int idx = 0; idx < count; idx++ )
+    for( int i = 0; i < raw->count; i++ )
     {
-        g1(buffer);
-        g1s(buffer);
-        g1s(buffer);
-        g1s(buffer);
+        if( raw->ops[i].code == code )
+            return &raw->ops[i];
+    }
+    return NULL;
+}
+
+static bool
+npc_raw_keep(
+    struct RSCache_Dat2ConfigNpc* npc,
+    const struct RSCache_Buffer* buffer,
+    const struct RSCache_OpState* state,
+    uint32_t start)
+{
+    struct RSCache_Dat2ConfigNpcRawOps* raw = &npc->raw_ops;
+    if( RSCache_BufferShortRead(buffer) )
+        return true;
+    assert(buffer->position >= start);
+    int size = (int)(buffer->position - start);
+
+    struct RSCache_Dat2ConfigNpcRawOp* op = npc_raw_find(raw, state->code);
+    if( !op )
+    {
+        struct RSCache_Dat2ConfigNpcRawOp* grown =
+            RSCACHE_REALLOC(raw->ops, (size_t)(raw->count + 1) * sizeof(*grown));
+        assert(grown);
+        raw->ops = grown;
+        op = &raw->ops[raw->count++];
+        op->code = state->code;
+        op->size = 0;
+        op->bytes = NULL;
+    }
+    RSCACHE_FREE(op->bytes);
+    op->bytes = NULL;
+    op->size = size;
+    if( size > 0 )
+    {
+        op->bytes = RSCACHE_MALLOC((size_t)size);
+        assert(op->bytes);
+        memcpy(op->bytes, buffer->data + start, (size_t)size);
     }
     return true;
 }
 
-/* 160: a u8-counted u16 list. */
-static bool
-npc_consume_u16_list_get(
-    void* record,
+/* Every row whose get is one of the readers below: writes the kept payload, if
+ * the record has one for this code. Offered unconditionally (no field). */
+static void
+npc_raw_put(
+    const void* record,
     struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+    const struct RSCache_OpRow* row)
 {
-    (void)record;
-    (void)state;
+    const struct RSCache_Dat2ConfigNpcRawOp* op = npc_raw_find(&NPCF_CDEF(record)->raw_ops, row->code);
+    if( !op )
+        return;
+    p1(buffer, row->code);
+    if( op->size > 0 )
+        pdata(buffer, op->bytes, (uint32_t)op->size);
+}
+
+/* The readers. Each names what its payload is. */
+#define NPC_RAW(NAME, READ)                                                                        \
+    static bool npc_raw_##NAME##_get(                                                              \
+        void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
+    {                                                                                              \
+        uint32_t start = buffer->position;                                                         \
+        READ;                                                                                      \
+        return npc_raw_keep(NPCF_DEF(record), buffer, state, start);                               \
+    }
+
+/* A bare flag. */
+NPC_RAW(none, (void)0)
+NPC_RAW(u8, g1(buffer))
+NPC_RAW(u16, g2_12(buffer))
+NPC_RAW(2u8, (g1(buffer), g1(buffer)))
+NPC_RAW(2u16, (g2_12(buffer), g2_12(buffer)))
+/* 135 / 136: cursor op + cursor. */
+NPC_RAW(u8_u16, (g1(buffer), g2_12(buffer)))
+/* 155: four signed bytes. */
+NPC_RAW(4u8, (g1(buffer), g1(buffer), g1(buffer), g1(buffer)))
+/* 121: per-model translation: a count, then for each the model index and a
+ * signed xyz offset. */
+NPC_RAW(translations, {
+    int count = g1(buffer);
+    for( int idx = 0; idx < count; idx++ )
+    {
+        g1(buffer);
+        g1(buffer);
+        g1(buffer);
+        g1(buffer);
+    }
+})
+/* 160: a u8-counted u16 list. */
+NPC_RAW(u8_u16s, {
     int count = g1(buffer);
     for( int idx = 0; idx < count; idx++ )
         g2_12(buffer);
-    return true;
-}
+})
+/* Build 669 0x11: four shorts. */
+NPC_RAW(4u16, (g2_12(buffer), g2_12(buffer), g2_12(buffer), g2_12(buffer)))
+/* Build 669 0x78. */
+NPC_RAW(3u16_u8, (g2_12(buffer), g2_12(buffer), g2_12(buffer), g1(buffer)))
+/* Build 669 0xB5. */
+NPC_RAW(u16_u8, (g2_12(buffer), g1(buffer)))
+/* Build 669 0x8A: army icon, a varshort (one byte or two). */
+NPC_RAW(smart, gsmart1or2(buffer))
+/* Build 669 0xB3: six varshorts. */
+NPC_RAW(6smart, {
+    for( int i = 0; i < 6; i++ )
+        gsmart1or2(buffer);
+})
+/* Build 669 0x79: per-model translations, four bytes each, short-smart count. */
+NPC_RAW(smart_u32s, {
+    int length = gsmart1or2(buffer);
+    for( int i = 0; i < length; i++ )
+        g4_1234(buffer);
+})
+/* Build 669 0xA0: quest ids, short-smart count. */
+NPC_RAW(smart_u16s, {
+    int length = gsmart1or2(buffer);
+    for( int i = 0; i < length; i++ )
+        g2_12(buffer);
+})
+/* Build 669 0x2A: recolour palette, a short-smart-counted byte list. */
+NPC_RAW(smart_u8s, {
+    int length = gsmart1or2(buffer);
+    for( int i = 0; i < length; i++ )
+        g1(buffer);
+})
+/* Build 669 0x96..0x9A: members-only ops, a string the reference discards
+ * unless the account is a member. */
+NPC_RAW(string, RSCACHE_FREE(gjstr(buffer)))
 
-/* 150..154: members-only ops. The reference reads the string and discards it
- * unless the account is a member, which this decoder has no notion of: only
- * the bytes are consumed. A missing terminator rejects, leaving `_consumed` at
- * the end of the buffer. */
+#undef NPC_RAW
+
+/* 150..154 before build 669: members-only ops. The reference reads the string
+ * and discards it unless the account is a member, which this decoder has no
+ * notion of: the bytes are kept. A missing terminator rejects, leaving
+ * `_consumed` at the end of the buffer. */
 static bool
-npc_consume_members_op_get(
+npc_raw_members_op_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    (void)state;
+    uint32_t start = buffer->position;
     while( buffer->position < buffer->size && buffer->data[buffer->position] != '\0' )
         buffer->position++;
     if( buffer->position >= buffer->size )
@@ -1446,5 +1480,271 @@ npc_consume_members_op_get(
         return false;
     }
     buffer->position++; /* the terminator */
+    return npc_raw_keep(NPCF_DEF(record), buffer, state, start);
+}
+
+/* Release the kept payloads and leave the list empty. */
+static void
+npc_raw_release(struct RSCache_Dat2ConfigNpcRawOps* raw)
+{
+    for( int i = 0; i < raw->count; i++ )
+        RSCACHE_FREE(raw->ops[i].bytes);
+    RSCACHE_FREE(raw->ops);
+    raw->ops = NULL;
+    raw->count = 0;
+}
+
+/* ---- encode checks: values a layout cannot carry ---------------------------- */
+
+/*
+ * What one layout can carry, for the values its puts write. A put writes a
+ * stated field whatever its value; where the value does not fit, the bytes
+ * would be misread by the layout's own decoder (or the buffer writer asserts),
+ * so the layout's encode_check refuses the record first and the encode
+ * returns 0. A field the layout has no opcode for at all is still left out, as
+ * it always was -- except the overlap fields before rev 235 (N7), whose
+ * opcodes those layouts do read, and drop.
+ */
+enum NpcIdShape
+{
+    NPC_IDS_U16,     /* 1 / 60: u8 count, u16 ids */
+    NPC_IDS_I32,     /* 61 / 62: u8 count, i32 ids */
+    NPC_IDS_VARUINT, /* build 669: short-smart count, varuint ids */
+};
+
+enum NpcHeadIconShape
+{
+    NPC_HEAD_ICON_SIMPLE,   /* one u16 sprite */
+    NPC_HEAD_ICON_BITFIELD, /* rev 210: a byte of bits, an archive + sprite per bit */
+};
+
+enum NpcMultiShape
+{
+    NPC_MULTI_643,  /* 106 / 118: varbit, varp, [trailing], u8 length, length+1 ids */
+    NPC_MULTI_B669, /* 0x6A / 0x76: u32, [u16], u8 count, ids, u32 */
+};
+
+struct NpcLayout
+{
+    const struct RSCache_OpForm* form;
+    enum NpcIdShape ids;
+    enum NpcHeadIconShape head_icon;
+    enum NpcMultiShape multi;
+    /* 40/41 count: a byte, or (build 669) a short smart. */
+    int pair_count_max;
+    /* Reads 145/146 but has no member for them (N7). */
+    bool overlap_dropped;
+};
+
+static bool
+npc_in(
+    int value,
+    int lo,
+    int hi)
+{
+    return value >= lo && value <= hi;
+}
+
+/* Does the layout write this field at all? A row with a put for it. */
+static bool
+npc_form_writes(
+    const struct RSCache_OpForm* form,
+    int field)
+{
+    for( int i = 0; i < form->row_count; i++ )
+    {
+        if( form->rows[i].field == field && form->rows[i].put )
+            return true;
+    }
+    return false;
+}
+
+static bool
+npc_ids_check(
+    enum NpcIdShape shape,
+    const int* ids,
+    int count)
+{
+    if( count < 0 || (count > 0 && !ids) )
+        return false;
+    if( shape == NPC_IDS_U16 )
+        return count <= 255 && npc_ids_fit_u16(ids, count);
+    if( shape == NPC_IDS_I32 )
+        return count <= 255;
+    if( count > 32767 )
+        return false;
+    for( int i = 0; i < count; i++ )
+    {
+        if( ids[i] < 0 )
+            return false;
+    }
     return true;
 }
+
+static bool
+npc_pairs_check(
+    int count,
+    int max,
+    const int* from,
+    const int* to)
+{
+    return npc_in(count, 0, max) && (count == 0 || (from && to));
+}
+
+static bool
+npc_head_icons_check(
+    enum NpcHeadIconShape shape,
+    const struct RSCache_Dat2ConfigNpc* npc)
+{
+    int count = npc->head_icon_count;
+    if( count < 0 || (count > 0 && (!npc->head_icon_archive_ids || !npc->head_icon_sprite_index)) )
+        return false;
+    /* N5: the single-u16 shape reads back as exactly one sprite and no archive. */
+    if( shape == NPC_HEAD_ICON_SIMPLE )
+        return count == 1 && npc->head_icon_archive_ids[0] == -1;
+    /* N5: one byte of bits. */
+    if( count > 8 )
+        return false;
+    for( int i = 0; i < count; i++ )
+    {
+        if( npc->head_icon_archive_ids[i] < -1 )
+            return false;
+        /* psmart1or2 of sprite + 1. */
+        if( !npc_in(npc->head_icon_sprite_index[i], -1, 32766) )
+            return false;
+    }
+    return true;
+}
+
+static bool
+npc_multi_check(
+    enum NpcMultiShape shape,
+    const struct RSCache_Dat2ConfigNpc* npc)
+{
+    if( !npc->configs )
+        return false;
+    if( shape == NPC_MULTI_B669 )
+    {
+        if( !npc_in(npc->configs_count, 0, 255) )
+            return false;
+        if( npc->morph_b669_has_extra && !npc_in(npc->morph_b669_extra, 0, 0xFFFF) )
+            return false;
+        for( int i = 0; i < npc->configs_count; i++ )
+        {
+            if( !npc_in(npc->configs[i], -1, 0xFFFE) )
+                return false;
+        }
+        return true;
+    }
+    /* `length + 1` ids and the trailing slot; the wire length is a byte. */
+    if( !npc_in(npc->configs_count, 2, 257) )
+        return false;
+    if( !npc_in(npc->varbit_id, -1, 0xFFFE) || !npc_in(npc->varp_index, -1, 0xFFFE) )
+        return false;
+    for( int i = 0; i < npc->configs_count; i++ )
+    {
+        if( !npc_in(npc->configs[i], -1, 0xFFFE) )
+            return false;
+    }
+    return true;
+}
+
+static bool
+npc_layout_check(
+    const struct NpcLayout* layout,
+    const struct RSCache_Dat2ConfigNpc* npc)
+{
+    if( !npc_encode_check_ranges(npc) )
+        return false;
+
+/* Stated, and written by this layout: only then does its value matter. */
+#define NPC_WRITES(FIELD)                                                                          \
+    (NPCF_HAS(npc, FIELD) && npc_form_writes(layout->form, RSCACHE_NPC_FIELD_##FIELD))
+
+    /* N2: a wide id in a layout whose lists are u16 has no opcode to go in. */
+    if( NPC_WRITES(MODELS) && !npc_ids_check(layout->ids, npc->models, npc->models_count) )
+        return false;
+    if( NPC_WRITES(CHATHEADS) &&
+        !npc_ids_check(layout->ids, npc->chathead_models, npc->chathead_models_count) )
+        return false;
+    if( NPC_WRITES(RECOLOR) &&
+        !npc_pairs_check(
+            npc->recolor_count, layout->pair_count_max, npc->recolor_to_find, npc->recolor_to_replace) )
+        return false;
+    if( NPC_WRITES(RETEXTURE) &&
+        !npc_pairs_check(
+            npc->retexture_count,
+            layout->pair_count_max,
+            npc->retexture_to_find,
+            npc->retexture_to_replace) )
+        return false;
+    if( NPC_WRITES(HEAD_ICONS) && !npc_head_icons_check(layout->head_icon, npc) )
+        return false;
+    if( NPC_WRITES(MULTI) && !npc_multi_check(layout->multi, npc) )
+        return false;
+    /* Byte-wide values (p1 / p1s assert out of range). */
+    if( NPC_WRITES(SIZE) && !npc_in(npc->size, 0, 255) )
+        return false;
+    if( NPC_WRITES(AMBIENT) && !npc_in(npc->ambient, -128, 127) )
+        return false;
+    if( NPC_WRITES(CONTRAST) && !npc_in(npc->contrast / 5, -128, 127) )
+        return false;
+    if( NPC_WRITES(PARAMS) && !npc_in(npc->params.count, 0, 255) )
+        return false;
+    /* N7: these layouts read 145/146 and throw the value away; stating it is
+     * asking for something the layout cannot hold. */
+    if( layout->overlap_dropped && (NPCF_HAS(npc, HIDE_FOR_OVERLAP) || NPCF_HAS(npc, OVERLAP_TINT)) )
+        return false;
+#undef NPC_WRITES
+
+    /* A kept payload is written only at a row that keeps payloads. */
+    for( int i = 0; i < npc->raw_ops.count; i++ )
+    {
+        const struct RSCache_Dat2ConfigNpcRawOp* op = &npc->raw_ops.ops[i];
+        if( op->code <= 0 || op->code > 255 )
+            return false;
+        const struct RSCache_OpRow* row = RSCache_OpFormRow(layout->form, op->code);
+        if( !row || row->put != npc_raw_put )
+            return false;
+        if( op->size < 0 || (op->size > 0 && !op->bytes) )
+            return false;
+    }
+    return true;
+}
+
+/* One check per layout: encode_check takes no form, so each names its own. */
+#define NPC_LAYOUT_CHECK(FORM, ...)                                                                \
+    extern const struct RSCache_OpForm FORM;                                                       \
+    static bool FORM##_encode_check(const void* record)                                            \
+    {                                                                                              \
+        static const struct NpcLayout k_layout = { .form = &FORM, __VA_ARGS__ };                   \
+        return npc_layout_check(&k_layout, NPCF_CDEF(record));                                     \
+    }
+
+#define NPC_643_SHAPES .multi = NPC_MULTI_643, .pair_count_max = 255
+
+NPC_LAYOUT_CHECK(npc_osrs_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v2, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v3, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v4, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v5, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v6, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v7, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v8, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_v9, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_rs2_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
+                 .overlap_dropped = true, NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_rs2_v2, .ids = NPC_IDS_VARUINT, .head_icon = NPC_HEAD_ICON_SIMPLE,
+                 .multi = NPC_MULTI_B669, .pair_count_max = 32767, .overlap_dropped = false)
+
+#undef NPC_643_SHAPES
+#undef NPC_LAYOUT_CHECK

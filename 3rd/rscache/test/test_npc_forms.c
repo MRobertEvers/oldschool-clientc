@@ -39,9 +39,13 @@
  *             -Wno-unused-parameter -Wno-pointer-sign" build_npc_asan/test_npc_forms
  *   ASAN_OPTIONS=detect_leaks=0 ./build_npc_asan/test_npc_forms
  *
- * detect_leaks=0 because both old and new leak by design on a repeated opcode
- * (dat2 1, 40, 41, 60, 102, 106, 118; dat1 1, 40, 60 replace a pointer without
- * freeing it); see the migration report.
+ * detect_leaks=0 because the oracle leaks on a repeated opcode (dat2 1, 40,
+ * 41, 60, 102, 106, 118, 249; dat1 1, 40, 60 replace a pointer without freeing
+ * it). The new code does not (N4): test_npc_fixes runs with leak detection.
+ *
+ * The fix pass (test/test_npc_fixes.c) changed behaviour on purpose; each
+ * place this file stops requiring old == new is marked "EXEMPTION (<bug id>)"
+ * and carves out only that input class.
  */
 #define _POSIX_C_SOURCE 200809L /* dup, dup2, fileno, setenv, fork */
 
@@ -71,6 +75,7 @@
 #include <string.h>
 #include <strings.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -119,6 +124,15 @@ void Old_Dat1ConfigNpcFree(struct RSCache_Dat1ConfigNpc*);
 void Old_Dat1ConfigNpcListFree(struct RSCache_Dat1ConfigNpcList*);
 uint32_t Old_Dat1ConfigNpcEncodeBound(const struct RSCache_Dat1ConfigNpc*);
 uint32_t Old_Dat1ConfigNpcEncode(const struct RSCache_Dat1ConfigNpc*, uint8_t*, uint32_t);
+
+/* EXEMPTION (N1): the library no longer has the indexed-list decoder (it
+ * overran its own allocation and had no callers); the oracle still defines
+ * it, against this copy of the struct it used. Nothing here calls it. */
+struct RSCache_Dat1ConfigNpcList
+{
+    struct RSCache_Dat1ConfigNpc** npcs;
+    int npcs_count;
+};
 
 /* Verbatim: the old decoder's misindented `switch` is part of what it was. */
 #pragma GCC diagnostic push
@@ -743,11 +757,14 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
  * some layout are stated too: both encoders must handle them the same way.
  * `bad` occasionally puts movement sounds / volume out of the wire's range,
  * which every encoder refuses with 0.
+ *
+ * `simple_head_icon`: the layout's 102 is the single-u16 shape.
  */
 static void
 npc_random_record(
     struct RSCache_Dat2ConfigNpc* r,
-    int density)
+    int density,
+    bool simple_head_icon)
 {
     memset(r, 0, sizeof(*r));
     Old_Dat2ConfigNpcInit(r);
@@ -898,9 +915,14 @@ npc_random_record(
     if( STATE() )
     {
         SET(HEAD_ICONS);
-        /* At most 8: a ninth icon puts bit 8 in the u8 bitfield and both encoders
-         * assert in p1 (reported). */
+        /* At most 8: a ninth icon puts bit 8 in the u8 bitfield (the encoder
+         * now refuses it, N5; test_npc_fixes). */
         r->head_icon_count = rnd_range(0, 4) == 0 ? 0 : rnd_edge(1, 8);
+        /* EXEMPTION (N5): the single-u16 shape now refuses anything but one
+         * sprite with no archive, so for those layouts that is what most
+         * records hold (the rest are refused and counted). */
+        if( simple_head_icon && rnd_range(0, 3) != 0 )
+            r->head_icon_count = 1;
         r->head_icon_archive_ids = rnd_ids(r->head_icon_count, 0);
         r->head_icon_sprite_index =
             RSCACHE_MALLOC((size_t)(r->head_icon_count > 0 ? r->head_icon_count : 1) * sizeof(short));
@@ -912,6 +934,19 @@ npc_random_record(
                                           : shape == 1 ? rnd_edge(0, 32767)
                                                        : rnd_edge(32768, 0x7FFFFFFF);
             r->head_icon_sprite_index[i] = (short)rnd_edge(-1, 32766);
+            /* EXEMPTION (N5, bitfield): the new put also writes a slot that
+             * holds only a sprite, and always the last slot (the old one lost
+             * both); generate only slots both write alike. test_npc_fixes
+             * covers the rest. */
+            if( r->head_icon_archive_ids[i] == -1 )
+                r->head_icon_sprite_index[i] = -1;
+            if( i == r->head_icon_count - 1 && r->head_icon_archive_ids[i] == -1 )
+                r->head_icon_archive_ids[i] = rnd_edge(0, 32767);
+        }
+        if( simple_head_icon && r->head_icon_count == 1 && rnd_range(0, 3) != 0 )
+        {
+            r->head_icon_archive_ids[0] = -1;
+            r->head_icon_sprite_index[0] = (short)rnd_edge(-1, 32766);
         }
     }
     if( STATE() )
@@ -1238,6 +1273,61 @@ ids_fit_u16(
     return true;
 }
 static int g_npc_over_bound = 0;
+static int g_npc_fix_refused = 0;
+
+static bool
+npc_form_is(
+    int j,
+    const char* name)
+{
+    return strcmp(k_npc_forms[j].name, name) == 0;
+}
+
+/*
+ * EXEMPTION (N2, N5, N7): what the new encoder refuses and the old one wrote
+ * anyway, as bytes its own layout misreads. True when form `j` must refuse `r`
+ * for one of those reasons; the comparison then requires the refusal instead
+ * of the old bytes.
+ */
+static bool
+npc_fix_refuses(
+    int j,
+    const struct RSCache_Dat2ConfigNpc* r)
+{
+    bool i32 = npc_form_is(j, "npc_osrs_v8") || npc_form_is(j, "npc_osrs_v9");
+    bool b669 = npc_form_is(j, "npc_rs2_v2");
+    bool simple = npc_form_is(j, "npc_osrs_v1") || npc_form_is(j, "npc_rs2_v1") || b669;
+    bool overlap_dropped = npc_form_is(j, "npc_osrs_v1") || npc_form_is(j, "npc_osrs_v2") ||
+                           npc_form_is(j, "npc_osrs_v3") || npc_form_is(j, "npc_osrs_v4") ||
+                           npc_form_is(j, "npc_osrs_v5") || npc_form_is(j, "npc_rs2_v1");
+    const struct RSCache_Presence* p = &r->present;
+    /* N2: a wide id where the lists are u16 (b669: varuint, so only negatives). */
+    if( !i32 && RSCache_PresenceHas(p, RSCACHE_NPC_FIELD_MODELS) )
+    {
+        for( int i = 0; i < r->models_count; i++ )
+        {
+            if( r->models[i] < 0 || (!b669 && r->models[i] > 0xFFFF) )
+                return true;
+        }
+    }
+    if( !i32 && RSCache_PresenceHas(p, RSCACHE_NPC_FIELD_CHATHEADS) )
+    {
+        for( int i = 0; i < r->chathead_models_count; i++ )
+        {
+            if( r->chathead_models[i] < 0 || (!b669 && r->chathead_models[i] > 0xFFFF) )
+                return true;
+        }
+    }
+    /* N5: the single-u16 head icon is one sprite and no archive. */
+    if( simple && RSCache_PresenceHas(p, RSCACHE_NPC_FIELD_HEAD_ICONS) &&
+        !(r->head_icon_count == 1 && r->head_icon_archive_ids[0] == -1) )
+        return true;
+    /* N7: 145/146 read and dropped. */
+    if( overlap_dropped && (RSCache_PresenceHas(p, RSCACHE_NPC_FIELD_HIDE_FOR_OVERLAP) ||
+                            RSCache_PresenceHas(p, RSCACHE_NPC_FIELD_OVERLAP_TINT)) )
+        return true;
+    return false;
+}
 
 /* Every truncation of the first records' encodings; a few of the rest. */
 static void
@@ -1289,16 +1379,35 @@ npc_encode_compare(
 {
     uint32_t old_len = Old_Dat2ConfigNpcEncodeProfile(&g_hand[j], r, g_old_bytes, NPC_ENCODE_CAP);
     uint32_t slot_len = RSCache_Dat2ConfigNpcEncodeProfile(&g_rev[j], r, g_new_bytes, NPC_ENCODE_CAP);
-    bool same = old_len == slot_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0;
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, g_alt_bytes, NPC_ENCODE_CAP);
     uint32_t direct_len = RSCache_OpStreamEncode(k_npc_forms[j].form, r, &buffer);
-    same = same && direct_len == old_len && memcmp(g_old_bytes, g_alt_bytes, old_len) == 0;
+    bool same = slot_len == direct_len && memcmp(g_new_bytes, g_alt_bytes, slot_len) == 0;
 
-    if( Old_Dat2ConfigNpcEncodeBound(r) != RSCache_Dat2ConfigNpcEncodeBound(r) )
+    bool fix_refuses = old_len > 0 && npc_fix_refuses(j, r);
+    if( fix_refuses )
+    {
+        /* EXEMPTION (N2, N5, N7): see npc_fix_refuses. */
+        g_npc_fix_refused++;
+        same = same && slot_len == 0;
+    }
+    else if( npc_form_is(j, "npc_rs2_v2") )
+    {
+        /* EXEMPTION (N3): the old encoder wrote the OldSchool-before-210 stream
+         * for build 669, which that layout does not read back; the new one
+         * writes the layout's own stream (round trips: test_npc_fixes). Only
+         * that both refuse alike is compared. */
+        same = same && (old_len == 0) == (slot_len == 0);
+    }
+    else
+        same = same && old_len == slot_len && memcmp(g_old_bytes, g_new_bytes, old_len) == 0;
+
+    /* EXEMPTION (N3): the bound grew by one byte for each count that is a short
+     * smart in build 669 (four), and by four for that layout's morph header. */
+    if( Old_Dat2ConfigNpcEncodeBound(r) + 8u != RSCache_Dat2ConfigNpcEncodeBound(r) )
         same = false;
-    if( old_len > Old_Dat2ConfigNpcEncodeBound(r) )
+    if( slot_len > RSCache_Dat2ConfigNpcEncodeBound(r) )
         g_npc_over_bound++;
     if( old_len == 0 )
         g_npc_refused++;
@@ -1321,9 +1430,11 @@ npc_encode_compare(
     if( old_len == 0 )
         return;
 
-    /* A wide id in a layout without 61/62 (reported): the old encoder wrote
-     * 61/62 anyway, and its own decoder stops there, short of the end. */
+    /* A wide id in a layout without 61/62 (N2): the old encoder wrote 61/62
+     * anyway, and its own decoder stops there, short of the end -- the new one
+     * refuses (above). */
     if( k_npc_forms[j].form != &npc_osrs_v8 && k_npc_forms[j].form != &npc_osrs_v9 &&
+        k_npc_forms[j].form != &npc_rs2_v2 &&
         ((RSCache_PresenceHas(&r->present, RSCACHE_NPC_FIELD_MODELS) &&
           !ids_fit_u16(r->models, r->models_count)) ||
          (RSCache_PresenceHas(&r->present, RSCACHE_NPC_FIELD_CHATHEADS) &&
@@ -1349,6 +1460,15 @@ npc_encode_compare(
     npc_decode_every_form(bytes, (int)old_len);
     npc_mangle_and_decode(bytes, (int)old_len, mangle_all);
     free(bytes);
+    if( slot_len > 0 && (slot_len != old_len || memcmp(g_old_bytes, g_new_bytes, old_len) != 0) )
+    {
+        /* A build-669 stream: every form decodes it alike too. */
+        bytes = malloc(slot_len);
+        assert(bytes);
+        memcpy(bytes, g_new_bytes, slot_len);
+        npc_decode_every_form(bytes, (int)slot_len);
+        free(bytes);
+    }
 }
 
 static void
@@ -1366,7 +1486,12 @@ test_npc_dat2(void)
         {
             int density = n == 0 ? 0 : n == 1 ? 4 : rnd_range(1, 3);
             struct RSCache_Dat2ConfigNpc r;
-            npc_random_record(&r, density);
+            const char* name = k_npc_forms[j].name;
+            npc_random_record(
+                &r,
+                density,
+                strcmp(name, "npc_osrs_v1") == 0 || strcmp(name, "npc_rs2_v1") == 0 ||
+                    strcmp(name, "npc_rs2_v2") == 0);
             /* Toggle the debug line so both its presence and absence compare. */
             if( n % 2 )
                 setenv("RSCACHE_NPC_DEBUG", "1", 1);
@@ -1380,17 +1505,22 @@ test_npc_dat2(void)
     unsetenv("RSCACHE_NPC_DEBUG");
     printf(
         "   %d records, %d decodes (%ld log bytes compared), %d refused by the range check,\n"
-        "   %d wide ids written into a layout without 61/62, %d encodes over their bound\n",
+        "   %d wide ids the old encoder wrote into a layout without 61/62,\n"
+        "   %d records the old encoder wrote and the new one refuses (N2/N5/N7),\n"
+        "   %d encodes over their bound\n",
         g_npc_records,
         g_npc_decodes,
         g_npc_log_bytes,
         g_npc_refused,
         g_npc_wide_in_narrow,
+        g_npc_fix_refused,
         g_npc_over_bound);
     RSCACHE_CHECK(g_npc_records > 4000);
     RSCACHE_CHECK(g_npc_refused > 0);
     RSCACHE_CHECK(g_npc_wide_in_narrow > 0);
     RSCACHE_CHECK_EQ(g_npc_wide_unreadable, g_npc_wide_in_narrow);
+    RSCACHE_CHECK(g_npc_fix_refused >= g_npc_wide_in_narrow);
+    RSCACHE_CHECK_EQ(g_npc_over_bound, 0);
     RSCACHE_CHECK_EQ(g_npc_encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_npc_decode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_npc_log_mismatch, 0);
@@ -1612,6 +1742,7 @@ jag_random_record(struct RSCache_Dat1ConfigNpc* r)
 static int g_jag_decodes = 0;
 static int g_jag_mismatch = 0;
 static int g_jag_forked = 0;
+static int g_jag_n6 = 0;
 
 /* The per-opcode protocol, in-process: neither side asserts on any input. */
 static void
@@ -1758,7 +1889,15 @@ jag_decode_one_compare_forked(
     char* ta = jag_decode_one_forked(bytes, size, true, &sa);
     char* tb = jag_decode_one_forked(bytes, size, false, &sb);
     g_jag_forked++;
-    if( sa != sb || strcmp(ta, tb) != 0 )
+    bool same = sa == sb && strcmp(ta, tb) == 0;
+    /* EXEMPTION (N6): the old DecodeOne asserted on malformed data; the new one
+     * returns NULL (the child prints "NULL pos=...") and exits normally. */
+    if( WIFSIGNALED(sa) && WTERMSIG(sa) == SIGABRT )
+    {
+        same = WIFEXITED(sb) && WEXITSTATUS(sb) == 0 && strncmp(tb, "NULL ", 5) == 0;
+        g_jag_n6++;
+    }
+    if( !same )
     {
         if( g_jag_mismatch++ < 10 )
         {
@@ -1859,12 +1998,14 @@ test_npc_dat1(void)
             jag_decode_one_compare_forked(buf, size);
     }
     printf(
-        "   %d records, %d decodes, %d forked DecodeOne pairs\n",
+        "   %d records, %d decodes, %d forked DecodeOne pairs (%d the old asserted on)\n",
         records,
         g_jag_decodes,
-        g_jag_forked);
+        g_jag_forked,
+        g_jag_n6);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
+    RSCACHE_CHECK(g_jag_n6 > 0);
 }
 
 /* ---- cache254 ----------------------------------------------------------------- */
@@ -1905,6 +2046,9 @@ test_cache254(const char* dir)
         int decode_diff = 0;
         int encode_diff = 0;
         int exact = 0;
+        int new_exact = 0;
+        int lost_exact = 0;
+        int hidden_records = 0;
         static uint8_t ea[1 << 16];
         static uint8_t eb[1 << 16];
         for( int i = 0; i < list->offset_count; i++ )
@@ -1924,10 +2068,20 @@ test_cache254(const char* dir)
             {
                 uint32_t na = Old_Dat1ConfigNpcEncode(a, ea, sizeof(ea));
                 uint32_t nb = RSCache_Dat1ConfigNpcEncode(b, eb, sizeof(eb));
-                if( na != nb || memcmp(ea, eb, na) != 0 )
+                bool hidden = false;
+                for( int k = 0; k < 5; k++ )
+                    hidden = hidden || b->op_hidden[k] != NULL;
+                hidden_records += hidden;
+                /* EXEMPTION (hidden ops): the new encoder writes back an op
+                 * spelled "hidden" that the old one dropped; only such a
+                 * record may re-encode differently. */
+                if( (na != nb || memcmp(ea, eb, na) != 0) && !hidden )
                     encode_diff++;
-                if( na == ba.position && memcmp(ea, bytes, na) == 0 )
-                    exact++;
+                bool old_exact = na == ba.position && memcmp(ea, bytes, na) == 0;
+                bool is_new_exact = nb == bb.position && memcmp(eb, bytes, nb) == 0;
+                exact += old_exact;
+                new_exact += is_new_exact;
+                lost_exact += old_exact && !is_new_exact;
                 /* The re-encoding reads back identically too. */
                 jag_decode_one_compare(ea, (int)na);
             }
@@ -1936,10 +2090,14 @@ test_cache254(const char* dir)
             free(data);
         }
         printf(
-            "   %d entries, %d byte-exact re-encodes (old and new alike)\n",
+            "   %d entries, %d byte-exact re-encodes before, %d now (%d entries state a \"hidden\" op)\n",
             list->offset_count,
-            exact);
+            exact,
+            new_exact,
+            hidden_records);
         RSCACHE_CHECK(list->offset_count > 1000);
+        RSCACHE_CHECK_EQ(lost_exact, 0);
+        RSCACHE_CHECK(new_exact >= exact);
         RSCACHE_CHECK_EQ(decode_diff, 0);
         RSCACHE_CHECK_EQ(encode_diff, 0);
         RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
@@ -1999,6 +2157,11 @@ test_slots(void)
         int old_flags = Old_Dat2ConfigNpcFlags(&pinned);
         const struct RSCache_OpForm* want = npc_form_of_flags((unsigned)old_flags);
         bool dat1 = profile.epoch == RSCACHE_EPOCH_DAT1;
+        /* EXEMPTION (N8): the old derivation answered a dat1 profile with the
+         * RS2 layout, for records no dat1 cache has; the slot is NULL there now
+         * and the dat2 entry points assert instead of answering. */
+        if( dat1 )
+            want = NULL;
         if( profile.rev->npc.npc != want || profile.rev->npc.npc_jag != (dat1 ? &npc_jag_v1 : NULL) )
             printf(
                 "   %s (%s): slot npc=%s, old flags=%d\n",
@@ -2006,12 +2169,13 @@ test_slots(void)
                 profile.rev->name,
                 profile.rev->npc.npc ? profile.rev->npc.npc->name : "NULL",
                 old_flags);
-        RSCACHE_CHECK(want != NULL);
+        RSCACHE_CHECK(dat1 || want != NULL);
         RSCACHE_CHECK(profile.rev->npc.npc == want);
         RSCACHE_CHECK(profile.rev->npc.npc_jag == (dat1 ? &npc_jag_v1 : NULL));
 
         /* The public answer, through the slot. */
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&profile), old_flags);
+        if( !dat1 )
+            RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&profile), old_flags);
 
         struct RSCache by_id = RSCache_ProfileForIdentity(
             profile.game, profile.epoch, profile.revision, profile.quirks);
