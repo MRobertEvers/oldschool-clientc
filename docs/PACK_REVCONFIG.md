@@ -460,6 +460,47 @@ tree, against `cache.osrs243` (master CRC `a71e7de5` against `3a72b58a`):
 | The tree's edits to Jagex records (loc categories, `desc`, names, ops) | about 7,000 locs, 3,800 npcs, 109 objs | Server section, or a lane |
 | Records and assets only the tree has | 3 objs, 41 npcs, 3 locs, 3 varbits, 99 sprite groups, 10 interfaces, 7 gameval groups | Server tables, or a lane |
 
+### The pure client: how the tree says it
+
+Three pieces, each checkable on its own (2026-12-11):
+
+- **`[sources] client = pure`** (written by `tools/pack_revconfig_init.py`
+  for a name like `osrs243`; `--tree-client` turns it off, `--pure` turns it
+  on for any name). cachepack then encodes a client record from
+  `configs/all.<type>` alone (rank 0, merged on its own), only for an id the
+  base cache holds, with no field-register projection, and carries every
+  gameval group from the base. The server half is built from the full merge
+  exactly as before: its record's client section still carries the tree's
+  values (a loc's category, an npc's desc), which is how the server keeps
+  seeing them. The generator holds every client table and pack file to the
+  base cache's inventory: an id, a config group, an asset group or a gameval
+  group the base lacks is not listed for the client. Such a record stays in
+  the server's tables, pinned where it was (`tables/<type>.tree.compack`, the
+  ledgers' client lines, a lane's member index), and `lane_candidates.txt`
+  beside the revconfig lists every one, with every asset group left out, for
+  the lane that will put them back on a live client.
+- **`configs/all.<type>` is the cache's unpack; `configs/treeedits.<type>` is
+  the tree's difference.** `tools/pack_pure_split.py --content <tree> --cache
+  <cache> --apply` regenerates the first (cachepack unpack in a scratch copy
+  of the tree's names and registers) and writes the second: per record the
+  lines that restore the tree's value (a scalar, a param entry, `param=default`
+  and the tree's params when it dropped one, `key=default` and the tree's
+  list for a list, a dbrow column whole), and every record the cache does not
+  hold, whole. `treeedits.` files merge at rank 1, directly above the export
+  and below `*.generated.*` (2) and authored files (3), so every authored
+  overlay still wins over them as it won over all.<type>
+  (`cp_merge_rank_for`; the map editor's `cat_merge_rank` agrees). The tool
+  packs the server half before and after and puts the tree back unless every
+  record group is equal; only the per-type client-id lists may change (a
+  record only the tree has is not the client's any more). Re-run after other
+  branches edit all.<type>: what they added is folded under the existing
+  edits file, which keeps its precedence, so the server's view does not move.
+- **The gate**, `tools/pack_client_records_compare.py <built client> <jagex
+  cache>`: presence of every index, group and file both ways, and every config
+  record decoded by cachepack and compared by id (`unpack --compare`), so
+  container compression, opcode order and sector placement are ignored;
+  `--assets` adds every other index on decompressed bytes.
+
 ## Server records: one record, two sections
 
 The server cache's index 2 holds one group per config type (the group id

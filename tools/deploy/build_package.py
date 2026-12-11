@@ -191,10 +191,15 @@ def generate_revconfig() -> Path:
     if not scripts_pack.is_file():
         die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
             "(run without --skip-scripts)")
+    # --tree-client: the live world's clients see the records and assets only
+    # the tree has (lane_candidates.txt of a pure layout), so its client cache
+    # is the merged tree's, as a lane's is, until a lane carries them
+    # (docs/PACK_REVCONFIG.md, "The pure client: how the tree says it").
     subprocess.run([sys.executable, str(REPO / "tools" / "pack_revconfig_init.py"),
                     "--content", str(CONTENT), "--name", WORLD,
                     "--base", str(REPO / f"cache.{WORLD}"),
-                    "--scripts", str(SCRIPT_PACK), "--force"], cwd=REPO, check=True)
+                    "--scripts", str(SCRIPT_PACK), "--force", "--tree-client"],
+                   cwd=REPO, check=True)
     path = revconfig_path()
     if not path.is_file():
         die(f"--server-cache: pack_revconfig_init wrote no {path}")

@@ -75,6 +75,23 @@ What it states, and where each fact comes from:
                       to `<pack>.hashes` (`<group id> = <hash>`) and named
                       here, a carried section cachepack reads.
 
+  pure client         For a revconfig named for a Jagex revision (`osrs243`;
+                      `--pure` / `--tree-client` override), the client half is
+                      that revision's cache and nothing else
+                      (docs/PACK_REVCONFIG.md, "A labelled revision matches its
+                      cache exactly"). `[sources] client = pure` makes the
+                      packers encode client records from `configs/all.<type>`
+                      alone and carry the gamevals from the base; and here every
+                      client table and pack file is held to the base cache's
+                      inventory: a record id, a config group, an asset group or
+                      a gameval group the base does not hold is not listed for
+                      the client. Such a record stays in the server's tables
+                      (pinned where it was: `tables/<type>.tree.compack` for an
+                      all.<type>.compack line, the ledgers' client lines, a
+                      lane's member index), and every one, with every asset
+                      group left out, is written to `lane_candidates.txt` so a
+                      lane can take what a live client must see.
+
 Anything the format cannot express stops the run with the file and line.
 """
 
@@ -213,7 +230,44 @@ def rel(path, start):
     return os.path.relpath(path, start).replace(os.sep, "/")
 
 
-def generate(content, out_name, base, force=False, scripts=None, lanes_named=None):
+LABELLED = re.compile(r"^osrs\d+$")
+
+
+def is_labelled(name):
+    """A pack revconfig named for a Jagex revision (`osrs243`), not a lane."""
+    return bool(LABELLED.match(name))
+
+
+def base_inventory(base, content):
+    """{index: {group id: set(file ids)}} of the base cache's reference tables.
+
+    The pure client's yardstick. `base` is resolved as given, then against the
+    content root (meta.ini's [source] dir is often relative)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pack_cache_compare import Dat2, reference_table, split
+    cands = [base] if os.path.isabs(base) else [base, os.path.join(content, base)]
+    for cand in cands:
+        if os.path.isfile(os.path.join(cand, "main_file_cache.dat2")):
+            break
+    else:
+        raise Gap("--pure: the base cache %s has no main_file_cache.dat2 (pass --base)" % base)
+    dat = Dat2(cand)
+    out = {}
+    for index in dat.indexes():
+        if index == 255:
+            continue
+        stored = dat.read(255, index)
+        if stored is None:
+            continue
+        table = reference_table(split(stored)[0])[0]
+        out[index] = {g: set(children) for g, (_, children) in table.items()}
+    return out
+
+
+def generate(content, out_name, base, force=False, scripts=None, lanes_named=None,
+             pure=False, inventory=None):
+    """`pure`: hold the client half to the base cache (module doc, "pure
+    client"); `inventory` stands in for reading the base (tests)."""
     content = os.path.abspath(content)
     pack_dir = os.path.join(content, "pack")
     out_dir = os.path.join(pack_dir, out_name)
@@ -248,6 +302,11 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         included.append(lane)
     included += [l for l in lanes if l not in included and lane_default_on(content, l)]
 
+    if pure and inventory is None:
+        if base is None:
+            raise Gap("--pure needs the base cache (--base, or meta.ini [source] dir)")
+        inventory = base_inventory(base, content)
+    candidates = []     # lane_candidates.txt lines
     files = {}          # relative path under out_dir -> text
     hashes = {}         # index -> pack basename of its .hashes
     client_packs = {}   # index -> pack basename
@@ -284,12 +343,26 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                     raise Gap("%s:%d: a config group with a name hash" % (path, n))
                 stats["groups"] += 1
                 compack = os.path.join(content, "configs", "all.%s.compack" % name)
+                if pure and gid not in inventory.get(2, {}):
+                    candidates.append("group 2 %d %s" % (gid, name))
+                    if not os.path.isfile(compack):
+                        continue
                 if not os.path.isfile(compack):
                     # A group no decoder claims: carried as raw bytes.
                     lines.append("%d = %s" % (gid, name))
                     continue
                 client_tables, server_tables = type_tables(
                     content, out_dir, name, lanes, included, files, stats)
+                if pure:
+                    client_tables, server_tables = pure_tables(
+                        content, out_dir, name, client_tables, server_tables,
+                        inventory.get(2, {}).get(gid, set()), files, candidates)
+                    if not client_tables:
+                        # The base has no such group: the type is the server's.
+                        server_lines.append("%d = %s @ %s" % (
+                            gid, name, " ".join(server_tables)))
+                        stats["types"] += 1
+                        continue
                 stats["types"] += 1
                 lines.append("%d = %s @ %s" % (gid, name, " ".join(client_tables)))
                 server_lines.append("%d = %s @ %s" % (
@@ -302,8 +375,16 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
             client_packs[index] = base_name + ".pack"
             server_packs[index] = base_name + ".server.pack"
             continue
+        if pure and index not in inventory:
+            for gid, value, n in read_id_table(path, "pack"):
+                candidates.append("group %d %d %s" % (index, gid, split_pack_value(
+                    path, n, value)[0]))
+            continue
         for gid, value, n in read_id_table(path, "pack"):
             name, attr = split_pack_value(path, n, value)
+            if pure and gid not in inventory[index]:
+                candidates.append("group %d %d %s" % (index, gid, name))
+                continue
             stats["groups"] += 1
             lines.append("%d = %s" % (gid, name))
             if attr:
@@ -325,6 +406,10 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
 
     # ---- index 24: the gamevals ------------------------------------------
     gv = gameval_groups(content)
+    if pure:
+        candidates += ["group 24 %d %s" % (g, n) for g, n in gv
+                       if g not in inventory.get(24, {})]
+        gv = [(g, n) for g, n in gv if g in inventory.get(24, {})]
     if gv:
         files["24_gamevals.pack"] = (
             "; Generated by tools/pack_revconfig_init.py: the gameval index has no\n"
@@ -391,10 +476,14 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                "; profile the cache is read and written under.\n"
                "content = %s\n%s%s"
                "configs = %s\n"
-               "lanes = %s\n%s%s"
+               "lanes = %s\n%s%s%s"
                % (rel(content, out_dir), ("base = %s\n" % base) if base else "",
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots), " ".join(included),
+                  ("; The client half is the base revision's cache and nothing else:\n"
+                   "; client records from configs/all.<type> alone, gamevals from the\n"
+                   "; base. What the tree adds is the server's (lane_candidates.txt).\n"
+                   "client = pure\n") if pure else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
                   ("; The .spawn files under the content root the map spawns index is built\n"
@@ -408,6 +497,17 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, server_packs[i]) for i in sorted(server_packs)))
     files[os.path.basename(revconfig)] = "\n".join(out)
+    if pure:
+        files["lane_candidates.txt"] = (
+            "; Generated by tools/pack_revconfig_init.py --pure: what this tree has that\n"
+            "; the %s client cache does not, so a lane can take what a live client\n"
+            "; must see. `record <type> <id> <name>`: a record the server's tables\n"
+            "; hold (pinned) and no client table lists. `group <index> <id> <name>`: a\n"
+            "; group a pack file of the tree names that the base cache has no group\n"
+            "; for. Asset groups the base does hold but the tree's files state\n"
+            "; differently are found by tools/pack_client_records_compare.py --assets.\n\n"
+            % out_name + "".join(l + "\n" for l in candidates))
+        stats["candidates"] = len(candidates)
 
     os.makedirs(os.path.join(out_dir, "tables"), exist_ok=True)
     stats["unchanged"] = 0
@@ -542,6 +642,49 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
     return client, server
 
 
+def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidates):
+    """(client tables, server tables) of one type under the pure rule.
+
+    The client keeps `configs/all.<ty>.compack`'s lines whose id the base cache
+    holds (the file itself when that is every line, else `tables/<ty>.cache.compack`).
+    Its other lines (`tables/<ty>.tree.compack`) and every other client table (the
+    ledgers' client lines, a lane's member index) move to the server, pinned as
+    they were, and each of their records is a lane candidate."""
+    first = os.path.normpath(os.path.join(out_dir, client[0]))
+    entries = read_id_table(first, "compack")
+    keep = [(i, nm) for i, nm, _ in entries if i in base_ids]
+    drop = [(i, nm) for i, nm, _ in entries if i not in base_ids]
+    out_client = []
+    if keep:
+        if drop:
+            name = "tables/%s.cache.compack" % ty
+            files[name] = ("; configs/all.%s.compack's lines the base cache holds a record "
+                           "for: the client's.\n" % ty +
+                           "".join("%d=%s\n" % e for e in keep))
+            out_client.append(name)
+        else:
+            out_client.append(client[0])
+    moved = []
+    if drop:
+        name = "tables/%s.tree.compack" % ty
+        files[name] = ("; configs/all.%s.compack's lines the base cache has no record for: "
+                       "the server's\n; (lane_candidates.txt).\n" % ty +
+                       "".join("%d=%s\n" % e for e in drop))
+        moved.append(name)
+        candidates += ["record %s %d %s" % (ty, i, nm) for i, nm in drop]
+    for table in client[1:]:
+        moved.append(table)
+        path = os.path.normpath(os.path.join(out_dir, table))
+        text = files.get(table)
+        rows = read_id_table(path, "table") if text is None else [
+            (int(k), v.strip(), n) for n, (k, _, v) in enumerate(
+                (l.partition("=") for l in text.split("\n")
+                 if l.strip() and not l.lstrip().startswith(";")), 1)]
+        candidates += ["record %s %d %s" % (ty, i, nm) for i, nm, _ in rows]
+    # The caller lists the server's as client + server, as the server pack always has.
+    return out_client, moved + server
+
+
 def gameval_groups(content):
     """[(group id, name)] of index 24."""
     out = {}
@@ -578,6 +721,13 @@ def main(argv):
     ap.add_argument("--base", help="the base cache directory (default: meta.ini "
                                    "[source] dir)")
     ap.add_argument("--force", action="store_true", help="rewrite an existing revconfig")
+    side = ap.add_mutually_exclusive_group()
+    side.add_argument("--pure", dest="pure", action="store_true", default=None,
+                      help="hold the client half to the base cache (the default for a "
+                           "name like osrs243)")
+    side.add_argument("--tree-client", dest="pure", action="store_false",
+                      help="the client half is the merged tree's, as a lane's is (the "
+                           "default for any other name)")
     ap.add_argument("--lane", action="append", default=[],
                     help="build this lane in too (repeatable; in the order given, before "
                          "the default=on lanes): its ported/<lane>/configs records, its member "
@@ -597,8 +747,9 @@ def main(argv):
                   file=sys.stderr)
             return 2
     try:
+        pure = is_labelled(name) if args.pure is None else args.pure
         path, stats = generate(args.content, name, args.base, args.force, args.scripts,
-                               args.lane)
+                               args.lane, pure=pure)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
@@ -608,6 +759,9 @@ def main(argv):
           "tables (%(split_ledgers)d ledgers split by side: %(client_alloc)d client lines, "
           "%(server_alloc)d server lines; %(restated)d restated ledger lines dropped), "
           "%(hashes)d name hashes, %(name_tables)d server-only name tables" % stats)
+    if "candidates" in stats:
+        print("  pure client: %d record(s) and group(s) the base cache lacks left to the "
+              "server (lane_candidates.txt)" % stats["candidates"])
     print("  lanes: %s%s" % (" ".join(stats["lanes"]) or "none",
                              (" (%d record(s) from their member indexes)" % stats["lane_compack"])
                              if stats.get("lane_compack") else ""))

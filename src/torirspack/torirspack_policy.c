@@ -415,10 +415,21 @@ read_sources(
             else
                 snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
         }
+        else if( strcmp(value->key, "client") == 0 )
+        {
+            if( strcmp(value->value, "pure") == 0 )
+                out->client_pure = 1;
+            else if( strcmp(value->value, "tree") == 0 )
+                out->client_pure = 0;
+            else
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] client = %s: `pure` or `tree`",
+                                         value->value);
+        }
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "lanes, scripts, spawns",
+                                     "lanes, scripts, spawns, client",
                                      value->key);
     }
     if( !configs )

@@ -10830,6 +10830,7 @@ torirsserver-servcache:
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
+	@cd $(REPO_ROOT) && python3 tools/test_pack_pure_split.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
 

@@ -96,6 +96,10 @@ struct TorirsPack_Sources
      *  `ported/<lane>/configs`, the server output's mapspawns index is built
      *  from (torirspack_mapspawns.h). Empty when the layout packs no spawns. */
     char spawns[512];
+    /** `client = pure | tree` (default tree): `pure` holds the client output
+     *  to the base revision's cache (cachepack's CP_Ctx.client_pure; the
+     *  server output is the same either way). */
+    int client_pure;
 };
 
 /* `[pack] renames = <file>`, else `<content>/port/renames.compack` when

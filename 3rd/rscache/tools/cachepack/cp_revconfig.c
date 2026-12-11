@@ -122,6 +122,7 @@ cp_rev_open(
     const struct RSCache_PackRevValue* rev = rv_value(config, "sources", "rev");
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
     const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
+    const struct RSCache_PackRevValue* client = rv_value(config, "sources", "client");
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
     int ranks[RV_MAX_ROOTS];
@@ -143,6 +144,15 @@ cp_rev_open(
     rev_name = rev_override ? rev_override : (rev ? rev->value : NULL);
     if( !rev_name || !rev_name[0] )
         return rv_fail(err, config->path, 0, "[sources] rev is not stated (or pass --rev)");
+
+    /* `client = pure`: the client output is the base revision's cache and
+     * nothing the tree authors (CP_Ctx.client_pure). `tree` (the default): the
+     * client records are the merged tree's, as a lane's are. */
+    if( client && strcmp(client->value, "pure") == 0 )
+        ctx->client_pure = 1;
+    else if( client && strcmp(client->value, "tree") != 0 )
+        return rv_fail(err, client->revconfig, client->line,
+                       "[sources] client = %s: `pure` or `tree`", client->value);
 
     rv_path(content, content->value, ctx->srcdir, sizeof(ctx->srcdir));
     if( base_override )
@@ -697,9 +707,37 @@ rv_group_at(
     return group && (group->outputs & b->bit) ? group : NULL;
 }
 
+/* One group carried whole from the base cache: its stored bytes as they are. */
+static int
+rv_base_group(
+    struct rv_build* b,
+    const struct RSCache_PackRevGroup* group)
+{
+    struct rv_group* g = &b->groups[rv_slot(b, group)];
+    struct RSCache_Dat2DiskArchive* raw =
+        RSCache_Dat2DiskArchiveNewLoadRaw(b->ctx->cache.disk, b->table_id, (int)group->id);
+
+    if( !raw )
+        return rv_fail(&b->pending, group->pack, group->line,
+                       "%s: a pure client carries it from the base cache, which has no "
+                       "group %u in index %d", group->name, group->id, b->table_id);
+    g->whole = malloc((size_t)raw->data_size);
+    assert(g->whole);
+    memcpy(g->whole, raw->data, (size_t)raw->data_size);
+    g->whole_size = (uint32_t)raw->data_size;
+    RSCache_Dat2DiskArchiveFree(raw);
+    g->ready = 1;
+    b->groups_whole++;
+    return 1;
+}
+
 /*
  * The gameval index: flat archives from the names (types, then assets, in
  * cachepack's order), then the raw ones in id order — today's emit.
+ *
+ * A pure client (CP_Ctx.client_pure) carries every gameval group from the base
+ * cache instead: the names are the tree's (filler names for every id, our
+ * renames), and Jagex's table is the revision's.
  */
 static int
 rv_prepare_gamevals(struct rv_build* b)
@@ -707,6 +745,18 @@ rv_prepare_gamevals(struct rv_build* b)
     struct CP_Ctx* ctx = b->ctx;
     int dirty = 0;
     char name[160];
+
+    if( ctx->client_pure )
+    {
+        for( int i = 0; i < b->index->group_count; i++ )
+        {
+            const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+
+            if( (group->outputs & b->bit) && !rv_base_group(b, group) )
+                return 0;
+        }
+        return 1;
+    }
 
     for( int pass = 0; pass < 2; pass++ )
     {
