@@ -263,7 +263,10 @@ component_same(
     int cells = (a->objTypes || a->objCounts || b->objTypes || b->objCounts)
                     ? (int)((long)a->baseWidth * (long)a->baseHeight)
                     : 0;
-    if( !ints_same(a->objTypes, b->objTypes, cells) || !ints_same(a->objCounts, b->objCounts, cells) )
+    /* EXEMPTION (C1): a grid of 0 cells was calloc(0) in the old decoder
+     * (NULL or not by platform); the new one allocates nothing. */
+    if( cells > 0 &&
+        (!ints_same(a->objTypes, b->objTypes, cells) || !ints_same(a->objCounts, b->objCounts, cells)) )
         return false;
     if( !ints_same(a->invSlotOffsetX, b->invSlotOffsetX, 20) ||
         !ints_same(a->invSlotOffsetY, b->invSlotOffsetY, 20) ||
@@ -402,6 +405,8 @@ if1_cells_too_big(
     return (long)w * (long)h > 65536;
 }
 
+static int g_d1_truncated = 0;
+
 static void decode_both(
     const struct Layout* layout,
     const uint8_t* data,
@@ -448,6 +453,11 @@ decode_both(
         return;
     if( if1_cells_too_big(data, size) )
     {
+        /* EXEMPTION (C1): the old decoder allocated the grid unchecked (not
+         * run here: gigabytes); the new one rejects the component. */
+        RSCACHE_CHECK(
+            RSCache_Dat2ComponentNewDecode((uint8_t*)data, size, packed_id, layout->new_rev) ==
+            NULL);
         g_skipped++;
         return;
     }
@@ -457,6 +467,41 @@ decode_both(
     struct RSCache_Dat2Component* n =
         RSCache_Dat2ComponentNewDecode((uint8_t*)data, size, packed_id, layout->new_rev);
     g_decodes++;
+    if( o && !n )
+    {
+        /* EXEMPTION (D1, components): a record that runs out read as zeros to
+         * the old decoder; the new one rejects it. The old decoder's own
+         * buffer says whether it read past the end. */
+        struct RSCache_Buffer ob;
+        RSCache_BufferInit(&ob, (uint8_t*)data, (uint32_t)size);
+        struct RSCache_Dat2Component* oc = calloc(1, sizeof(*oc));
+        assert(oc);
+        Old_Dat2ComponentInit(oc);
+        if( data[0] == 255 )
+            Old_Dat2ComponentDecodeIf3(oc, &ob, layout->old_rev);
+        else
+            Old_Dat2ComponentDecodeIf1(oc, &ob, layout->old_rev);
+        Old_Dat2ComponentFree(oc);
+        free(oc);
+        if( ob.short_read )
+        {
+            g_d1_truncated++;
+            /* The record the old decoder made is still a record: compare the
+             * encoders on it (and the decoders on what they write). */
+            if( reencode )
+                encode_both(layout, o, packed_id);
+            component_free(o);
+            return;
+        }
+    }
+    if( !o || !n )
+    {
+        if( o != n )
+            g_mismatch++;
+        component_free(o);
+        component_free(n);
+        return;
+    }
     if( !component_same(o, n) )
         g_mismatch++;
     else if( reencode )
@@ -562,7 +607,7 @@ test_components(void)
         char group[96];
         snprintf(group, sizeof(group), "components, %s: decode / encode, old == new", g_layouts[l].what);
         RSCACHE_TEST_GROUP(group);
-        g_decodes = g_mismatch = g_encodes = g_encode_mismatch = g_skipped = 0;
+        g_decodes = g_mismatch = g_encodes = g_encode_mismatch = g_skipped = g_d1_truncated = 0;
         for( int round = 0; round < 1500; round++ )
         {
             int kind = (int)(rnd() % 2) + 1; /* 1 = IF1, 2 = IF3 */
@@ -572,10 +617,12 @@ test_components(void)
             decode_variants(&g_layouts[l], file, size, (iface << 16) | rnd_range(0, 200));
         }
         printf(
-            "   %d decodes, %d encodes compared (%d oversized IF1 grids skipped)\n",
+            "   %d decodes, %d encodes compared (%d oversized IF1 grids rejected: C1; %d "
+            "truncated records rejected: D1)\n",
             g_decodes,
             g_encodes,
-            g_skipped);
+            g_skipped,
+            g_d1_truncated);
         RSCACHE_CHECK(g_decodes > 0);
         RSCACHE_CHECK_EQ(g_mismatch, 0);
         RSCACHE_CHECK_EQ(g_encode_mismatch, 0);
@@ -700,21 +747,30 @@ walk_digest(
     bool old,
     const uint8_t* data,
     int size,
-    int codec_version)
+    int codec_version,
+    int limit,
+    int* steps_out,
+    bool* damaged_out)
 {
     uint64_t h = 1469598103934665603ull;
     int pos = RSCACHE_DAT1_COMPONENT_FIRST_RECORD;
     int layer = -1;
     int id = 0;
     int body = 0;
+    int steps = 0;
     for( ;; )
     {
+        if( limit > 0 && steps >= limit )
+            break;
         bool more = old ? Old_Dat1ComponentNext(data, size, codec_version, &pos, &layer, &id, &body)
                         : RSCache_Dat1ComponentNext(
                               data, size, old_codec_form(codec_version), &pos, &layer, &id, &body);
+        if( !more && damaged_out )
+            *damaged_out = pos < 0;
         h = fnv(h, &more, sizeof(more));
         if( !more )
             break;
+        steps++;
         int step[4] = { pos, layer, id, body };
         h = fnv(h, step, sizeof(step));
         struct RSCache_Dat1ComponentView view;
@@ -724,6 +780,8 @@ walk_digest(
         h = fnv(h, &end, sizeof(end));
         h = view_digest(h, &view, data);
     }
+    if( steps_out )
+        *steps_out = steps;
     return h;
 }
 
@@ -741,6 +799,7 @@ struct Job
     const uint8_t* data;
     int size;
     int codec_version;
+    int limit; /* walk: stop after this many records (0: all) */
 };
 
 static uint64_t list_digest(const struct RSCache_Dat1ConfigComponentList* list);
@@ -756,7 +815,7 @@ job_run(const struct Job* job)
     switch( job->what )
     {
     case 0:
-        return walk_digest(job->old, job->data, job->size, job->codec_version);
+        return walk_digest(job->old, job->data, job->size, job->codec_version, job->limit, NULL, NULL);
     case 1:
         list = job->old ? Old_Dat1ConfigComponentListNewDecode(data, job->size)
                         : RSCache_Dat1ConfigComponentListNewDecode(data, job->size);
@@ -923,9 +982,9 @@ test_dat1_cache254(const char* dir)
         int size = jag->file_sizes[idx];
 
         /* The real archive in its own variant, and the heap lists, each old
-         * and new in a child: ListNewDecode asserts on this archive (an old
-         * bug, kept: a component with no scripts reaches pack_bytes' assert),
-         * which is an outcome to compare like any other. */
+         * and new in a child: the old ListNewDecode asserts on this archive (a
+         * component with no scripts reached pack_bytes' assert; fixed, C2). */
+        uint64_t new_list_digest[4] = { 0 };
         for( int what = 0; what < 4; what++ )
         {
             struct Job jo = { what, true, data, size, 2 };
@@ -933,9 +992,21 @@ test_dat1_cache254(const char* dir)
             struct WalkOutcome o = run_forked(&jo);
             struct WalkOutcome n = run_forked(&jn);
             printf("   job %d: old %s, new %s\n", what, o.died ? "asserted" : "ok", n.died ? "asserted" : "ok");
+            new_list_digest[what] = n.digest;
+            if( what > 0 && o.died && !n.died )
+            {
+                /* EXEMPTION (C2): the old pack step asserted on a component
+                 * with an absent (NULL) array; the new one keeps it absent.
+                 * The whole list read through both entry points must agree. */
+                if( what == 2 )
+                    RSCACHE_CHECK(new_list_digest[2] == new_list_digest[1]);
+                continue;
+            }
             RSCACHE_CHECK_EQ(o.died, n.died);
             RSCACHE_CHECK(o.digest == n.digest);
         }
+        /* C2: every list entry point decodes the real archive. */
+        RSCACHE_CHECK(new_list_digest[1] != 0);
         {
             /* One record decoded in isolation, at every record start. */
             int pos = RSCACHE_DAT1_COMPONENT_FIRST_RECORD;
@@ -959,7 +1030,7 @@ test_dat1_cache254(const char* dir)
         }
 
         /* Forked: both variants over the real archive, then corrupted copies. */
-        int died = 0, same = 0, differ = 0;
+        int died = 0, same = 0, differ = 0, d1_walks = 0;
         uint8_t* copy = malloc((size_t)size);
         assert(copy);
         for( int round = 0; round < 160; round++ )
@@ -980,14 +1051,39 @@ test_dat1_cache254(const char* dir)
             struct WalkOutcome o = run_forked(&jo);
             struct WalkOutcome n = run_forked(&jn);
             if( o.died != n.died || (!o.died && o.digest != n.digest) )
+            {
+                /* EXEMPTION (D1, dat1 components): the new walk stops at a
+                 * record that reads past the end (Next false, pos -1) where
+                 * the old one read zeros or asserted. Up to that record both
+                 * walks must agree. */
+                int steps = 0;
+                bool damaged = false;
+                (void)walk_digest(false, copy, walk_size, codec, 0, &steps, &damaged);
+                if( damaged && !n.died )
+                {
+                    /* The records before the damaged one, old and new. */
+                    struct Job po = { 0, true, copy, walk_size, codec, steps };
+                    struct Job pn = { 0, false, copy, walk_size, codec, steps };
+                    struct WalkOutcome po_out = run_forked(&po);
+                    struct WalkOutcome pn_out = run_forked(&pn);
+                    if( steps == 0 ||
+                        (!po_out.died && !pn_out.died && po_out.digest == pn_out.digest) )
+                    {
+                        d1_walks++;
+                        continue;
+                    }
+                }
                 differ++;
+            }
             else if( o.died )
                 died++;
             else
                 same++;
         }
         free(copy);
-        printf("   forked walks: %d identical, %d both asserted, %d differ\n", same, died, differ);
+        printf("   forked walks: %d identical, %d both asserted, %d stopped at a damaged record "
+               "(D1), %d differ\n",
+               same, died, d1_walks, differ);
         RSCACHE_CHECK(same > 0);
         RSCACHE_CHECK_EQ(differ, 0);
     }

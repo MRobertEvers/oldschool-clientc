@@ -201,7 +201,8 @@ RSCache_Dat1ComponentViewInit(struct RSCache_Dat1ComponentView* view);
  * Read the record body at `body` (just past its id preamble) in the record
  * variant `form` (component_jag_v1 / component_jag_v2;
  * RSCache_Dat1ConfigComponentForm names a profile's), as component `id` of
- * interface `layer`. Returns where the record ends.
+ * interface `layer`. Returns where the record ends, or -1 for a record that
+ * runs past `size` (a damaged archive; `out` is then not to be used).
  */
 int
 RSCache_Dat1ComponentViewRead(
@@ -217,7 +218,8 @@ RSCache_Dat1ComponentViewRead(
  * Step over the record at *pos_inout (start it at
  * RSCACHE_DAT1_COMPONENT_FIRST_RECORD and *layer_inout at -1): its id, the
  * sticky layer its 65535 preamble sets, and where its body starts. false at
- * the end of the data.
+ * the end of the data, or at a record that runs past it: then *pos_inout is
+ * -1 (a damaged archive).
  */
 bool
 RSCache_Dat1ComponentNext(
@@ -279,6 +281,7 @@ struct RSCache_Dat1ConfigComponentList
     void* packed_block;
 };
 
+/** NULL for a damaged archive: a record that runs past its end. */
 struct RSCache_Dat1ConfigComponentList*
 RSCache_Dat1ConfigComponentListNewDecode(
     void* data,

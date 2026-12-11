@@ -98,8 +98,10 @@ RSCache_Dat1ComponentViewRead(
     assert(form);
     form->read(&buffer, out);
     /* A record runs past the archive only in a damaged one: its counts would
-     * have the view's pointers read past the bytes. */
-    assert(buffer.position <= buffer.size);
+     * have the view's pointers read past the bytes. That is data, so a decode
+     * failure (-1), not the assert it used to be. */
+    if( RSCache_BufferShortRead(&buffer) || buffer.position > buffer.size )
+        return -1;
     return (int)buffer.position;
 }
 
@@ -122,16 +124,21 @@ RSCache_Dat1ComponentNext(
     assert(layer_inout);
     assert(id_out);
     assert(body_out);
-    if( *pos_inout >= size )
+    if( *pos_inout < 0 || *pos_inout >= size )
         return false;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     buffer.position = (uint32_t)*pos_inout;
     id = read_component_id(&buffer, layer_inout);
+    if( RSCache_BufferShortRead(&buffer) )
+    {
+        *pos_inout = -1;
+        return false;
+    }
     *id_out = id;
     *body_out = (int)buffer.position;
     *pos_inout = RSCache_Dat1ComponentViewRead(
         &view, data, size, (int)buffer.position, id, *layer_inout, form);
-    return true;
+    return *pos_inout >= 0;
 }
 
 const uint8_t*
@@ -323,6 +330,23 @@ pack_bytes(
     return dst;
 }
 
+/*
+ * An array the component may not have (scripts, comparators, an inventory
+ * grid, slot offsets: each NULL when its type or its stream leaves it out),
+ * packed only when it is there. Absent stays absent (NULL) in the pack; the
+ * old code handed NULL to pack_bytes and asserted on cache254.lostcity's real
+ * interfaces (C2).
+ */
+static void*
+pack_optional(
+    struct ComponentPack* p,
+    const void* src,
+    size_t bytes,
+    size_t align)
+{
+    return src ? pack_bytes(p, src, bytes, align) : NULL;
+}
+
 static char*
 pack_string(
     struct ComponentPack* p,
@@ -341,28 +365,28 @@ pack_component(
     struct RSCache_Dat1ConfigComponent* out)
 {
     size_t const inv = (size_t)(c->width > 0 ? c->width : 0) * (size_t)(c->height > 0 ? c->height : 0);
-    int** scripts = pack_bytes(p, c->scripts, (size_t)c->scripts_count * sizeof(int*), sizeof(void*));
-    char** slot_graphic = pack_bytes(p, c->invSlotGraphic, 20 * sizeof(char*), sizeof(void*));
-    char** iop = pack_bytes(p, c->iop, 5 * sizeof(char*), sizeof(void*));
+    int** scripts = pack_optional(p, c->scripts, (size_t)c->scripts_count * sizeof(int*), sizeof(void*));
+    char** slot_graphic = pack_optional(p, c->invSlotGraphic, 20 * sizeof(char*), sizeof(void*));
+    char** iop = pack_optional(p, c->iop, 5 * sizeof(char*), sizeof(void*));
     struct RSCache_Dat1ConfigComponent tmp;
 
     tmp.scriptComparator =
-        pack_bytes(p, c->scriptComparator, (size_t)c->comparator_count * sizeof(int), sizeof(int));
-    tmp.scriptOperand = pack_bytes(p, c->scriptOperand, (size_t)c->comparator_count * sizeof(int), sizeof(int));
-    tmp.scripts_lengths = pack_bytes(p, c->scripts_lengths, (size_t)c->scripts_count * sizeof(int), sizeof(int));
+        pack_optional(p, c->scriptComparator, (size_t)c->comparator_count * sizeof(int), sizeof(int));
+    tmp.scriptOperand = pack_optional(p, c->scriptOperand, (size_t)c->comparator_count * sizeof(int), sizeof(int));
+    tmp.scripts_lengths = pack_optional(p, c->scripts_lengths, (size_t)c->scripts_count * sizeof(int), sizeof(int));
     for( int i = 0; c->scripts && i < c->scripts_count; i++ )
     {
-        int* script = pack_bytes(p, c->scripts[i], (size_t)c->scripts_lengths[i] * sizeof(int), sizeof(int));
+        int* script = pack_optional(p, c->scripts[i], (size_t)c->scripts_lengths[i] * sizeof(int), sizeof(int));
         if( scripts )
             scripts[i] = script;
     }
-    tmp.invSlotObjId = pack_bytes(p, c->invSlotObjId, inv * sizeof(int), sizeof(int));
-    tmp.invSlotObjCount = pack_bytes(p, c->invSlotObjCount, inv * sizeof(int), sizeof(int));
-    tmp.children = pack_bytes(p, c->children, (size_t)c->children_count * sizeof(int), sizeof(int));
-    tmp.childX = pack_bytes(p, c->childX, (size_t)c->children_count * sizeof(int), sizeof(int));
-    tmp.childY = pack_bytes(p, c->childY, (size_t)c->children_count * sizeof(int), sizeof(int));
-    tmp.invSlotOffsetX = pack_bytes(p, c->invSlotOffsetX, 20 * sizeof(int), sizeof(int));
-    tmp.invSlotOffsetY = pack_bytes(p, c->invSlotOffsetY, 20 * sizeof(int), sizeof(int));
+    tmp.invSlotObjId = pack_optional(p, c->invSlotObjId, inv * sizeof(int), sizeof(int));
+    tmp.invSlotObjCount = pack_optional(p, c->invSlotObjCount, inv * sizeof(int), sizeof(int));
+    tmp.children = pack_optional(p, c->children, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.childX = pack_optional(p, c->childX, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.childY = pack_optional(p, c->childY, (size_t)c->children_count * sizeof(int), sizeof(int));
+    tmp.invSlotOffsetX = pack_optional(p, c->invSlotOffsetX, 20 * sizeof(int), sizeof(int));
+    tmp.invSlotOffsetY = pack_optional(p, c->invSlotOffsetY, 20 * sizeof(int), sizeof(int));
     for( int i = 0; c->invSlotGraphic && i < 20; i++ )
     {
         char* str = pack_string(p, c->invSlotGraphic[i]);
@@ -505,7 +529,29 @@ config_component_list_new_decode_impl(
         assert(comp);
         RSCache_Dat1ConfigComponentInit(comp);
         component_from_view(comp, &view);
+        /* A later record of the same id replaces the earlier. */
+        if( component_list->components[id] )
+        {
+            RSCache_Dat1ConfigComponentFreeInplace(component_list->components[id]);
+            RSCACHE_FREE(component_list->components[id]);
+        }
         component_list->components[id] = comp;
+    }
+
+    /* A record that runs past the archive: the archive is damaged. */
+    if( pos < 0 )
+    {
+        for( int i = 0; i < component_count; i++ )
+        {
+            if( component_list->components[i] )
+            {
+                RSCache_Dat1ConfigComponentFreeInplace(component_list->components[i]);
+                RSCACHE_FREE(component_list->components[i]);
+            }
+        }
+        RSCACHE_FREE(component_list->components);
+        RSCACHE_FREE(component_list);
+        return NULL;
     }
 
     config_component_list_pack(component_list);
@@ -571,6 +617,8 @@ RSCache_Dat1ConfigComponentDecodeInplace(
     RSCache_Dat1ConfigComponentInit(component);
     id = read_component_id(&buffer, &layer);
     end = RSCache_Dat1ComponentViewRead(&view, data, size, (int)buffer.position, id, layer, &component_jag_v2);
+    if( end < 0 || RSCache_BufferShortRead(&buffer) )
+        return -1;
     component_from_view(component, &view);
     return end;
 }
