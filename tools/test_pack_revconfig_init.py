@@ -97,7 +97,7 @@ class Tree(unittest.TestCase):
         # lane_b is default=on, lane_a only says it in a comment.
         self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
         self.assertIn("lanes = lane_b", rc)
-        self.assertIn("12 = 12_clientscripts.hashes", rc)
+        self.assertNotIn("[name_hashes]", rc)
         self.assertIn("[dat2_pack:client]", rc)
         self.assertIn("24 = 24_gamevals.pack", rc)
         server = rc.split("[dat2_pack:server]")[1]
@@ -132,13 +132,12 @@ class Tree(unittest.TestCase):
         self.assertEqual(body(read(out, "tables/varp.server.names")), ["16777216=bankpin"])
         self.assertEqual(stats["restated"], 1)
 
-        # Names keep their ids; name hashes leave the pack line.
+        # Names keep their ids, and a name hash stays on the line as the
+        # tree wrote it (the comment does not).
         self.assertEqual(body(read(out, "12_clientscripts.pack")),
-                         ["0 = tt_init", "1 = hex", "2 = plain", "3 = commented"])
-        self.assertEqual(body(read(out, "12_clientscripts.hashes")), [
-            "0 = 687955329", "1 = %d" % init.dat2_name_hash("[proc,hex]"),
-            "3 = %d" % init.dat2_name_hash("3338")])
-        self.assertFalse(os.path.exists(os.path.join(out, "7_models.hashes")))
+                         ["0 = tt_init hashcode(687955329)", '1 = hex hashname("[proc,hex]")',
+                          "2 = plain", '3 = commented hashname("3338")'])
+        self.assertEqual([f for f in os.listdir(out) if f.endswith(".hashes")], [])
         gv = body(read(out, "24_gamevals.pack"))
         self.assertIn("1 = gameval_npc", gv)
         self.assertIn("12 = gameval_8_sprites", gv)
@@ -393,9 +392,9 @@ class Tree(unittest.TestCase):
     def test_pure_asset_redirect(self):
         """pack/<rev>_pure_assets.txt: the pure client packs the cache's copy
         of a group the tree edited, from <dir>/<rev>/<name>; named indexes keep
-        the original name's hash."""
+        the original name, so its hash and the scripts' references stay."""
         put(self.root, "pack/osrs243/pure_assets.txt",
-            "// generated\n7 0 npc/goblin models\n")
+            "// generated\n7 0 npc/goblin models\n12 2 plain scripts\n")
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}, "named": {7}}
         init.generate(self.root, "osrs243", None, pure=True, inventory=inventory,
@@ -403,9 +402,12 @@ class Tree(unittest.TestCase):
         out = os.path.join(self.root, "pack/osrs243")
         self.assertIn("assets = pure_assets.txt", read(out, "pack_revconfig_osrs243.ini"))
         self.assertEqual(body(read(out, "7_models.pack")),
-                         ["0 = osrs243/npc/goblin", "1 = npc/hans"])
-        self.assertEqual(body(read(out, "7_models.hashes")),
-                         ["0 = %d" % init.dat2_name_hash("npc/goblin")])
+                         ['0 = npc/goblin file("osrs243/npc/goblin")', "1 = npc/hans"])
+        # An index the base stores no names for keeps the hash the group had
+        # when it was named osrs243/<name>.
+        self.assertIn('2 = plain hashcode(%d) file("osrs243/plain")'
+                      % init.dat2_name_hash("osrs243/plain"),
+                      body(read(out, "12_clientscripts.pack")))
         self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
 
     def test_edits_are_named(self):

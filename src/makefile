@@ -10052,6 +10052,15 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
 
+# Every game agent verb called with no arguments on a client in a world: an
+# absent optional argument is the verb's case to answer, never a NULL handed to
+# a helper that asserts it (npcs once segfaulted the release client that way).
+# The client dials the tree's standalone server on a free port, private saves.
+.PHONY: test-agent-game-verbs
+test-agent-game-verbs: all torirsserver torirsserver-scripts torirsserver-servpack
+	cd $(REPO_ROOT) && python3 tools/agent/test_game_verbs.py --exe src/$(TARGET) \
+		--server src/$(OBJ_DIR)/torirsserver
+
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
 test-shared-model: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS)
@@ -10912,13 +10921,13 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 #                                live world, until a lane carries the tree's own.
 .PHONY: torirsserver-servcache torirsserver-servcache-tree
 torirsserver-servcache:
-	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME)): its client is cache.$(SERVCACHE_NAME) and nothing else -- the tree's own records and assets are not in it; for the live world's client use make torirsserver-servcache-tree"
+	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else -- the tree's own records and assets are not in it; for the live world's client use make torirsserver-servcache-tree"
 	@$(MAKE) --no-print-directory torirsserver-scripts
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
-		--base $(TORIRSSERVER_CACHE_BASE) \
+		--exact \
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server

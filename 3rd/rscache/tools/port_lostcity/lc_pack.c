@@ -1,4 +1,5 @@
 #include "lc_pack.h"
+#include "../../src/rscache_packline.h"
 #include "tool_posix_compat.h"
 
 #include <assert.h>
@@ -507,195 +508,49 @@ find_unquoted(
     return NULL;
 }
 
-/** Decode a `hashname("…")` payload. `\"` and `\\` are the only escapes. */
-static char*
-unquote_hashname(const char* quoted, size_t quoted_len)
-{
-    char* out = malloc(quoted_len + 1);
-    if( !out )
-        return NULL;
-    size_t w = 0;
-    int escaped = 0;
-    for( size_t i = 0; i < quoted_len; i++ )
-    {
-        if( escaped )
-        {
-            out[w++] = quoted[i];
-            escaped = 0;
-            continue;
-        }
-        if( quoted[i] == '\\' )
-        {
-            escaped = 1;
-            continue;
-        }
-        out[w++] = quoted[i];
-    }
-    out[w] = '\0';
-    return out;
-}
-
-static int
-append_quoted_hashname(
-    struct LC_Text* out,
-    const char* name)
-{
-    if( !text_str(out, " hashname(\"") )
-        return 0;
-    for( const char* p = name; *p; p++ )
-    {
-        if( *p == '"' || *p == '\\' )
-        {
-            if( !text_append(out, "\\", 1) )
-                return 0;
-        }
-        if( !text_append(out, p, 1) )
-            return 0;
-    }
-    return text_str(out, "\")");
-}
 
 /**
- * Peel a trailing `file("<path>")` off `name`: where the group's files are,
- * under its kind's folder, when that is not `<name>` itself. It is the last
- * field on a line, after any hash field. The path is relative and plain: no
- * quote, backslash, leading `/` or `..` component.
- *
- * Returns 0 when the field is malformed; *out_file is NULL when there is none.
+ * Peel the fields after the name off `name` (rscache_packline.h, the grammar a
+ * pack revconfig's group lines share): the hash field into *out_hashname /
+ * *out_code / *out_kind, file("...") into *out_file, and `name` cut to the name.
+ * Returns 0 when the fields do not parse; nothing is allocated then.
  */
 static int
-peel_file_field(
-    char* name,
-    char** out_file)
-{
-    *out_file = NULL;
-    char* tok = find_unquoted(name, "file(\"");
-    if( !tok )
-        return 1;
-    if( tok == name || (tok[-1] != ' ' && tok[-1] != '\t') )
-        return 0;
-    char* path = tok + 6;
-    char* end_quote = strchr(path, '"');
-    if( !end_quote || end_quote[1] != ')' || end_quote == path )
-        return 0;
-    char* rest = end_quote + 2;
-    while( *rest == ' ' || *rest == '\t' )
-        rest++;
-    if( *rest )
-        return 0;
-    for( char* p = path; p < end_quote; p++ )
-    {
-        if( *p == '\\' )
-            return 0;
-        if( (p == path || p[-1] == '/') && p[0] == '.' && p[1] == '.' &&
-            (p + 2 == end_quote || p[2] == '/') )
-            return 0;
-    }
-    if( path[0] == '/' )
-        return 0;
-    *out_file = malloc((size_t)(end_quote - path) + 1);
-    assert(*out_file);
-    memcpy(*out_file, path, (size_t)(end_quote - path));
-    (*out_file)[end_quote - path] = '\0';
-    char* cut = tok;
-    while( cut > name && (cut[-1] == ' ' || cut[-1] == '\t') )
-        cut--;
-    *cut = '\0';
-    return 1;
-}
-
-/**
- * Peel a trailing `hashname("…")` or `hashcode(N)` off `name`.
- *
- * Returns 0 when the trailing field is malformed (both forms, leftover tokens,
- * a broken quote). `name` is then left as the pack name only.
- */
-static int
-peel_hash_field(
+peel_fields(
     char* name,
     char** out_hashname,
     int* out_code,
-    enum LC_PackHashKind* out_kind)
+    enum LC_PackHashKind* out_kind,
+    char** out_file)
 {
+    struct RSCache_PackLineFields fields;
+
     *out_hashname = NULL;
     *out_code = 0;
     *out_kind = LC_PACK_HASH_ABSENT;
-
-    char* name_tok = find_unquoted(name, "hashname(");
-    char* code_tok = find_unquoted(name, "hashcode(");
-    if( !name_tok && !code_tok )
-        return 1;
-    if( name_tok && code_tok )
+    *out_file = NULL;
+    if( RSCache_PackLineParse(name, strlen(name), &fields) != RSCACHE_PACKLINE_OK )
         return 0;
-
-    char* tok = name_tok ? name_tok : code_tok;
-    if( tok != name )
+    if( fields.hash == RSCACHE_PACKLINE_HASH_NAME )
     {
-        if( tok[-1] != ' ' && tok[-1] != '\t' )
-            return 0;
-        char* cut = tok;
-        while( cut > name && (cut[-1] == ' ' || cut[-1] == '\t') )
-            cut--;
-        *cut = '\0';
-    }
-    else
-        return 0;
-
-    if( name_tok )
-    {
-        if( strncmp(tok, "hashname(\"", 10) != 0 )
-            return 0;
-        char* p = tok + 10;
-        int escaped = 0;
-        char* end_quote = NULL;
-        for( ; *p; p++ )
-        {
-            if( escaped )
-            {
-                escaped = 0;
-                continue;
-            }
-            if( *p == '\\' )
-            {
-                escaped = 1;
-                continue;
-            }
-            if( *p == '"' )
-            {
-                end_quote = p;
-                break;
-            }
-        }
-        if( !end_quote || end_quote[1] != ')' )
-            return 0;
-        char* rest = end_quote + 2;
-        while( *rest == ' ' || *rest == '\t' )
-            rest++;
-        if( *rest )
-            return 0;
-        *out_hashname = unquote_hashname(tok + 10, (size_t)(end_quote - (tok + 10)));
-        if( !*out_hashname )
-            return 0;
+        *out_hashname = malloc(fields.hashname_length + 1);
+        assert(*out_hashname);
+        RSCache_PackLineUnescape(fields.hashname, fields.hashname_length, *out_hashname);
         *out_kind = LC_PACK_HASH_NAME;
-        return 1;
     }
-
-    if( strncmp(tok, "hashcode(", 9) != 0 )
-        return 0;
-    char* num = tok + 9;
-    char* end = NULL;
-    long code = strtol(num, &end, 0);
-    if( !end || end == num || *end != ')' )
-        return 0;
-    end++;
-    while( *end == ' ' || *end == '\t' )
-        end++;
-    if( *end )
-        return 0;
-    if( code < (long)(-2147483647 - 1) || code > 2147483647L )
-        return 0;
-    *out_code = (int)code;
-    *out_kind = LC_PACK_HASH_CODE;
+    else if( fields.hash == RSCACHE_PACKLINE_HASH_CODE )
+    {
+        *out_code = (int)fields.hashcode;
+        *out_kind = LC_PACK_HASH_CODE;
+    }
+    if( fields.file )
+    {
+        *out_file = malloc(fields.file_length + 1);
+        assert(*out_file);
+        memcpy(*out_file, fields.file, fields.file_length);
+        (*out_file)[fields.file_length] = '\0';
+    }
+    name[fields.name_length] = '\0';
     return 1;
 }
 
@@ -826,8 +681,7 @@ lc_pack_load(
         char* file = NULL;
         int hashcode = 0;
         enum LC_PackHashKind hash_kind = LC_PACK_HASH_ABSENT;
-        if( !peel_file_field(name, &file) ||
-            !peel_hash_field(name, &hashname, &hashcode, &hash_kind) )
+        if( !peel_fields(name, &hashname, &hashcode, &hash_kind, &file) )
         {
             free(file);
             free(hashname);
@@ -1157,21 +1011,33 @@ pack_render(
         snprintf(head, sizeof(head), "%d=", id);
         if( !text_str(out, head) || !text_str(out, entry->name) )
             return 0;
-        if( entry->hash_kind == LC_PACK_HASH_NAME && entry->hashname )
+        /* The fields after the name, rendered by the rule the parser reads
+         * (rscache_packline.h). */
         {
-            if( !append_quoted_hashname(out, entry->hashname) )
+            enum RSCache_PackLineHash hash = RSCACHE_PACKLINE_HASH_ABSENT;
+            char small[256];
+            char* fields = small;
+            size_t need;
+
+            if( entry->hash_kind == LC_PACK_HASH_NAME && entry->hashname )
+                hash = RSCACHE_PACKLINE_HASH_NAME;
+            else if( entry->hash_kind == LC_PACK_HASH_CODE )
+                hash = RSCACHE_PACKLINE_HASH_CODE;
+            need = RSCache_PackLineFormat(hash, entry->hashname, entry->hashcode, entry->file,
+                                          small, sizeof(small));
+            if( need >= sizeof(small) )
+            {
+                fields = malloc(need + 1);
+                assert(fields);
+                RSCache_PackLineFormat(hash, entry->hashname, entry->hashcode, entry->file, fields,
+                                       need + 1);
+            }
+            int appended = text_append(out, fields, need);
+            if( fields != small )
+                free(fields);
+            if( !appended )
                 return 0;
         }
-        else if( entry->hash_kind == LC_PACK_HASH_CODE )
-        {
-            char code[32];
-            snprintf(code, sizeof(code), " hashcode(%d)", entry->hashcode);
-            if( !text_str(out, code) )
-                return 0;
-        }
-        if( entry->file && (!text_str(out, " file(\"") || !text_str(out, entry->file) ||
-                            !text_str(out, "\")")) )
-            return 0;
         if( entry->trailing && !text_str(out, entry->trailing) )
             return 0;
         if( !text_str(out, "\n") )

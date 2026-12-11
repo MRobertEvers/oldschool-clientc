@@ -741,6 +741,7 @@ profile_read_pack(
         if( !eq )
         {
             TORIRS_ERR("revconfig: %s:%d: [pack] line has no '=': %s\n", path, lineno, text);
+            fflush(stderr);
             abort();
         }
         *eq = '\0';
@@ -751,6 +752,7 @@ profile_read_pack(
             TORIRS_ERR("revconfig: %s:%d: [pack] %s is not a key the client reads "
                        "(only `revconfig = pack_revconfig_<rev>.ini`)\n",
                 path, lineno, key);
+            fflush(stderr);
             abort();
         }
         if( value[0] == '\0' || strchr(value, '/') || strchr(value, '\\') ||
@@ -759,6 +761,7 @@ profile_read_pack(
             TORIRS_ERR("revconfig: %s:%d: [pack] revconfig = '%s' must be the pack "
                        "revconfig's file name, not a path (e.g. pack_revconfig_osrs243.ini)\n",
                 path, lineno, value);
+            fflush(stderr);
             abort();
         }
         snprintf(profile->pack_revconfig, sizeof(profile->pack_revconfig), "%s", value);

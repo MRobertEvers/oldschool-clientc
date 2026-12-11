@@ -1236,11 +1236,22 @@ main(int argc, char** argv)
          * and version the tree states, and every reference table rebuilt from
          * pack/<index>_<name>.groups (cp_exact.h). Only a whole pack: an
          * incremental or overlay run edits a cache in place and leaves the
-         * rest of it as it was. */
+         * rest of it as it was.
+         *
+         * A PART of the tree packed from nothing (--types, --assets=<kinds>
+         * or no --assets, with no --base) is not the cache the statements
+         * describe: they state every group of every index, and the finish
+         * would refuse the first index the part left out. It is left as
+         * packed, and says so. With a base the other indexes are the base's,
+         * and the finish runs as for a whole pack. */
+        int part_from_nothing = !base_dir && (!sel.all || asset_kinds || !want_assets);
         if( ctx.cache_open && writable && !check_only && !server_only && !asset_only &&
             !incremental && cp_exact_tree_states(&ctx) )
         {
-            if( !cp_exact_finish(&ctx, out_dir) )
+            if( part_from_nothing )
+                printf("Not re-stated from the tree's .groups files: this run packed a part "
+                       "of the tree with no --base, and they state the whole cache\n");
+            else if( !cp_exact_finish(&ctx, out_dir) )
                 rc = 1;
         }
     }

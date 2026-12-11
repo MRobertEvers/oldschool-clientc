@@ -10,6 +10,10 @@
  * rules the game server's packer applies, written as that caller would write
  * them, to show the policy interface can say them.
  *
+ * A group line and a tree's pack line share one grammar for the fields after
+ * the name (rscache_packline.h); test_shared_line feeds the same lines to
+ * both readers (this suite links tools/port_lostcity/lc_pack.c for that).
+ *
  * The content trees are written here under $TMPDIR (or /tmp). The master index
  * is checked against a small cache written here too, and, when one is found,
  * against a real client cache (argv[1], else ./cache.osrs243 or
@@ -22,6 +26,7 @@
 #include "archive.h"
 #include "checksum.h"
 #include "dat2disk.h"
+#include "lc_pack.h"
 #include "reference_table.h"
 #include "rscache_packrevconfig.h"
 
@@ -676,6 +681,82 @@ test_trailing_comments(void)
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc//head"), 0);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/body"), 1);
     RSCache_PackRevFree(&config);
+}
+
+static void
+test_except_field(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevType* npc;
+    const struct RSCache_PackRevRecord* guard;
+
+    RSCACHE_TEST_GROUP("except(\"<name>\"): a later table states the record instead");
+    write_base();
+    put("base/2_configs.pack",
+        "9  = npc  @ npc.compack except(\"guard\") except(\"man\") qbd/npc.compack "
+        "client_only.compack\n"
+        "16 = varp @ varp.compack\n");
+    put("base/2_configs.server.pack",
+        "9  = npc  @ npc.compack except(\"man\") except(\"guard\") qbd/npc.compack\n"
+        "16 = varp @ varp.compack server/varp.compack\n");
+    put("base/qbd/npc.compack", "queen_black_dragon\ntormented_demon\n5=guard\n");
+    result = load("base/pack_revconfig.ini", &k_policy, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result != RSCACHE_PACKREV_OK )
+    {
+        printf("    %s\n", err.message);
+        RSCache_PackRevFree(&config);
+        return;
+    }
+    npc = RSCache_PackRevTypeNamed(&config, "npc");
+    guard = npc ? RSCache_PackRevRecordNamed(npc, "guard") : NULL;
+    RSCACHE_CHECK(guard != NULL);
+    if( guard )
+    {
+        RSCACHE_CHECK_EQ(guard->id, 5);
+        RSCACHE_CHECK(ends_with(npc->tables[guard->table].path, "/base/qbd/npc.compack"));
+    }
+    /* Taken out and stated nowhere else: gone from the type. */
+    RSCACHE_CHECK(npc && RSCache_PackRevRecordNamed(npc, "man") == NULL);
+    RSCACHE_CHECK_EQ(id_of(npc, "hans"), 0);
+    RSCache_PackRevFree(&config);
+
+    RSCACHE_TEST_GROUP("except(): errors");
+    /* Without it, the second table's line is the error, and it says how. */
+    write_base();
+    put("base/qbd/npc.compack", "queen_black_dragon\n5=guard\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "except(\"guard\") after",
+                                "/base/qbd/npc.compack", 2));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"nobody\") qbd/npc.compack\n"
+                               "16 = varp @ varp.compack\n");
+    put("base/2_configs.server.pack", "9  = npc  @ npc.compack except(\"nobody\")\n"
+                                      "16 = varp @ varp.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "holds no record of that name",
+                                "/base/2_configs.pack", 1));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ except(\"man\") npc.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "follows no table",
+                                "/base/2_configs.pack", 1));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(man)\n");
+    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "want except(\"<name>\")"));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") except(\"man\")\n");
+    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "named twice"));
+
+    /* One table, one set: the client and the server cannot disagree. */
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") qbd/npc.compack\n"
+                               "16 = varp @ varp.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "different except() names",
+                                "/base/2_configs.server.pack", 1));
 }
 
 static void
@@ -1643,8 +1724,169 @@ test_file_field(void)
     put("files/7_models.pack", "0 = x file(\"a/../b\")\n");
     RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "no `..`", "/files/7_models.pack", 1));
     put("files/7_models.pack", "0 = xfile(\"a\")\n");
-    RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "relative path",
+    RSCACHE_CHECK(load_fails_at("files/pack_revconfig.ini", "whitespace before it",
                                 "/files/7_models.pack", 1));
+}
+
+/* The same lines, read by the revconfig and by a tree's pack reader, give the
+ * same fields; the tree's writer renders them back to the line. */
+static const char* const k_shared_lines[] = {
+    "0=a hashname(\"sworddecor,1\")",
+    "1=b hashcode(-12345)",
+    "2=c hashname(\"q\\\"uo\\\\te @x\") file(\"x/y\")",
+    "3=d hashcode(2147483647) file(\"z\")",
+    "4=e",
+    "5=f file(\"a b/c\")",
+};
+
+static void
+test_shared_line(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevIndex* index;
+    struct LC_Pack tree;
+    char text[1024] = "";
+    char path[1024];
+    int count = (int)(sizeof(k_shared_lines) / sizeof(k_shared_lines[0]));
+
+    RSCACHE_TEST_GROUP("hashname/hashcode/file: one grammar for a group line and a tree line");
+    for( int i = 0; i < count; i++ )
+    {
+        strcat(text, k_shared_lines[i]);
+        strcat(text, "\n");
+    }
+    mkdirs("shared");
+    put("shared/pack_revconfig.ini",
+        "[pack]\nrevision = 1\nepoch = dat2\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "8 = 8_sprites.pack\n");
+    put("shared/8_sprites.pack", text);
+    put("shared/sprite.pack", text);
+
+    result = load("shared/pack_revconfig.ini", NULL, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result != RSCACHE_PACKREV_OK )
+    {
+        printf("    %s\n", err.message);
+        RSCache_PackRevFree(&config);
+        return;
+    }
+    memset(&tree, 0, sizeof(tree));
+    path_of(path, sizeof(path), "shared/sprite.pack");
+    RSCACHE_CHECK(lc_pack_load(&tree, path, "sprite", 0));
+    index = RSCache_PackRevIndexFind(&config, 8);
+    RSCACHE_CHECK(index != NULL);
+    for( int id = 0; index && id < count; id++ )
+    {
+        const char* name = lc_pack_name(&tree, id);
+        const struct RSCache_PackRevGroup* group =
+            name ? RSCache_PackRevGroupNamed(index, name) : NULL;
+        const char* tree_hashname = lc_pack_hashname(&tree, id);
+        const char* tree_file = lc_pack_file(&tree, id);
+        int tree_code = 0;
+        int tree_has_code = lc_pack_hashcode(&tree, id, &tree_code);
+
+        RSCACHE_CHECK(group != NULL);
+        if( !group )
+            continue;
+        RSCACHE_CHECK_EQ((int)group->id, id);
+        RSCACHE_CHECK_EQ(group->hash == RSCACHE_PACKLINE_HASH_NAME, tree_hashname != NULL);
+        RSCACHE_CHECK_EQ(group->hash == RSCACHE_PACKLINE_HASH_CODE, tree_has_code);
+        if( tree_hashname )
+            RSCACHE_CHECK(group->hashname && strcmp(group->hashname, tree_hashname) == 0);
+        if( tree_has_code )
+            RSCACHE_CHECK_EQ(group->hashcode, (int32_t)tree_code);
+        RSCACHE_CHECK_EQ(group->file != NULL, tree_file != NULL);
+        if( tree_file )
+            RSCACHE_CHECK(group->file && strcmp(group->file, tree_file) == 0);
+    }
+    {
+        const struct RSCache_PackRevGroup* group =
+            index ? RSCache_PackRevGroupNamed(index, "c") : NULL;
+
+        RSCACHE_CHECK(group && group->hashname && strcmp(group->hashname, "q\"uo\\te @x") == 0);
+    }
+    RSCache_PackRevFree(&config);
+
+    /* The tree's writer renders each line back as it was read. */
+    path_of(path, sizeof(path), "shared/sprite_out.pack");
+    RSCACHE_CHECK(lc_pack_save_quiet(&tree, path));
+    lc_pack_free(&tree);
+    {
+        FILE* file = fopen(path, "rb");
+        char written[2048];
+        size_t length = file ? fread(written, 1, sizeof(written) - 1, file) : 0;
+
+        if( file )
+            fclose(file);
+        written[length] = '\0';
+        for( int i = 0; i < count; i++ )
+        {
+            char want[256];
+
+            snprintf(want, sizeof(want), "%s\n", k_shared_lines[i]);
+            if( !strstr(written, want) )
+                printf("    written pack lacks '%s'\n", k_shared_lines[i]);
+            RSCACHE_CHECK(strstr(written, want) != NULL);
+        }
+    }
+
+    /* The same faults are refused by both readers. */
+    {
+        static const char* const bad[] = {
+            "0=a hashname(\"x\") hashcode(1)",
+            "0=a hashcode(12q)",
+            "0=a file(\"x\") hashname(\"y\")",
+            "0=a hashname(\"x\")file(\"y\")",
+            "0=a file(\"../y\")",
+        };
+
+        for( size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++ )
+        {
+            char line[256];
+
+            snprintf(line, sizeof(line), "%s\n", bad[i]);
+            put("shared/8_sprites.pack", line);
+            put("shared/sprite.pack", line);
+            RSCACHE_CHECK(load_fails_at("shared/pack_revconfig.ini", "", "/shared/8_sprites.pack", 1));
+            memset(&tree, 0, sizeof(tree));
+            path_of(path, sizeof(path), "shared/sprite.pack");
+            /* The tree reader refuses the line (says so and lists nothing
+             * for it) rather than the file. */
+            RSCACHE_CHECK(lc_pack_load(&tree, path, "sprite", 0));
+            if( lc_pack_name(&tree, 0) )
+                printf("    the tree reader takes '%s'\n", bad[i]);
+            RSCACHE_CHECK(lc_pack_name(&tree, 0) == NULL);
+            lc_pack_free(&tree);
+        }
+    }
+
+    /* One group, two outputs: one name hash. */
+    put("shared/pack_revconfig.ini",
+        "[pack]\nrevision = 1\nepoch = dat2\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "8 = 8_sprites.pack\n"
+        "[dat2_pack:server]\nmaster_index = 255\n"
+        "8 = 8_server.pack\n");
+    put("shared/8_sprites.pack", "0=a hashname(\"x\")\n");
+    put("shared/8_server.pack", "0=a hashcode(5)\n");
+    RSCACHE_CHECK(load_fails_at("shared/pack_revconfig.ini", "another name hash",
+                                "/shared/8_server.pack", 1));
+    put("shared/8_server.pack", "0=a hashname(\"x\")\n");
+    result = load("shared/pack_revconfig.ini", NULL, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    RSCache_PackRevFree(&config);
+
+    /* The retired section says where the hashes are stated now. */
+    put("shared/pack_revconfig.ini",
+        "[pack]\nrevision = 1\nepoch = dat2\n"
+        "[name_hashes]\n8 = 8_sprites.hashes\n"
+        "[dat2_pack:client]\nmaster_index = 255\n"
+        "8 = 8_sprites.pack\n");
+    RSCACHE_CHECK(load_fails_at("shared/pack_revconfig.ini", "stated on its line",
+                                "/shared/pack_revconfig.ini", 4));
 }
 
 int
@@ -1663,7 +1905,9 @@ main(
     test_outputs();
     test_trailing_comments();
     test_file_field();
+    test_shared_line();
     test_namespace_errors();
+    test_except_field();
     test_revconfig_errors();
     test_includes();
     test_policy_limits();

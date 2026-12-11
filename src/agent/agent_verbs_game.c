@@ -470,8 +470,11 @@ agent_text_holds(
     const char* text,
     const char* part)
 {
-    size_t const n = strlen(part);
+    size_t n;
 
+    assert(text);
+    assert(part);
+    n = strlen(part);
     if( n == 0 )
         return 1;
     for( ; *text; text++ )
@@ -500,7 +503,10 @@ agent_npc_wanted(
         return 0;
     if( id >= 0 && npc->npc_id != id && npc->base_npc_id != id )
         return 0;
-    assert(name);
+    /* No `name` in the request is the request's own case (every npc the id
+     * test let through), answered here rather than handed to the matcher. */
+    if( !name )
+        return 1;
     agent_npc_name(app, npc, plain, sizeof(plain));
     return agent_text_holds(plain, name);
 }
