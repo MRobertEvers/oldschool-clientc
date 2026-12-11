@@ -860,6 +860,24 @@ mkdir_one(const char* path)
 }
 
 int
+cp_state_dir_make(const struct CP_Ctx* ctx)
+{
+    char path[1200];
+
+    assert(ctx);
+    cp_state_path(ctx, "", path, sizeof(path));
+    for( char* p = path + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        mkdir_one(path);
+        *p = '/';
+    }
+    return mkdir_one(path);
+}
+
+int
 cp_exact_export(struct CP_Ctx* ctx)
 {
     assert(ctx);
@@ -873,8 +891,13 @@ cp_exact_export(struct CP_Ctx* ctx)
         fprintf(stderr, "cachepack: cannot read %s/main_file_cache.dat2\n", ctx->cache_dir);
         return 0;
     }
-    snprintf(dir, sizeof(dir), "%s/pack", ctx->srcdir);
-    mkdir_one(dir);
+    (void)dir;
+    if( !cp_state_dir_make(ctx) )
+    {
+        fprintf(stderr, "cachepack: cannot create the revision's statement folder\n");
+        raw_close(&raw);
+        return 0;
+    }
 
     int ok = 1;
     int tables = 0;
@@ -1092,9 +1115,12 @@ cp_exact_keys_unpack(struct CP_Ctx* ctx)
         fprintf(stderr, "cachepack: %s is not a key list\n", from);
         return 0;
     }
-    snprintf(dir, sizeof(dir), "%s/pack", ctx->srcdir);
-    mkdir_one(ctx->srcdir);
-    mkdir_one(dir);
+    (void)dir;
+    if( !cp_state_dir_make(ctx) )
+    {
+        fprintf(stderr, "cachepack: cannot create the revision's statement folder\n");
+        return 0;
+    }
     keys_path(ctx, to, sizeof(to));
     if( !copy_file(from, to) )
     {
@@ -1708,9 +1734,8 @@ cp_exact_command(
      * whole of main(), with process-wide state (the key table, the write
      * handles) that a second run in one process would inherit. From --src,
      * no --base, so nothing can come from anywhere but the tree. From a pack
-     * revconfig, its own [sources] (which name a base the revconfig layer
-     * replays its tables from) and --exact, which re-states every group and
-     * table from the revision's statements, so no byte of the base survives. */
+     * revconfig, --exact: no base cache is read (an empty stand-in replaces
+     * it) and every group and table is stated from the revision's statements. */
     char out[1300];
     char gamevals[1300];
     char command[6000];

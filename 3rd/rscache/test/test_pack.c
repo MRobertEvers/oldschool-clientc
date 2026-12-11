@@ -471,6 +471,57 @@ test_sparse_keeps_hashed_filler(void)
     lc_pack_free(&pack);
 }
 
+static void
+test_file_field_round_trip(void)
+{
+    char path[512];
+
+    RSCACHE_TEST_GROUP("file field");
+    tmp_path(path, sizeof(path), "file.pack");
+    RSCACHE_CHECK(write_file(path,
+                             "0=npc_232_head file(\"osrs1/npc/npc_232_head\")\n"
+                             "1=npc_206_head\n"
+                             "2=toplevel hashname(\"scape main\") file(\"osrs1/interface_548\")  // n\n"
+                             "3=bad file(\"/abs\")\n"
+                             "4=bad file(\"a/../b\")\n"
+                             "5=bad file(\"x\") hashcode(1)\n"
+                             "6=bad file(\"\")\n"));
+
+    struct LC_Pack pack;
+    RSCACHE_CHECK(lc_pack_load(&pack, path, "model", 0));
+    RSCACHE_CHECK_EQ(pack.malformed, 4);
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 0), "npc_232_head");
+    RSCACHE_CHECK_STR_EQ(lc_pack_file(&pack, 0), "osrs1/npc/npc_232_head");
+    RSCACHE_CHECK(lc_pack_file(&pack, 1) == NULL);
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 2), "toplevel");
+    RSCACHE_CHECK_STR_EQ(lc_pack_hashname(&pack, 2), "scape main");
+    RSCACHE_CHECK_STR_EQ(lc_pack_file(&pack, 2), "osrs1/interface_548");
+    RSCACHE_CHECK_STR_EQ(lc_pack_note(&pack, 2), "n");
+
+    /* Set one, then save: hash first, file last, the note after. */
+    RSCACHE_CHECK(lc_pack_set_file(&pack, 1, "pool/npc_206_head"));
+    RSCACHE_CHECK(lc_pack_save(&pack, path));
+    char* text = read_file(path);
+    RSCACHE_CHECK(text != NULL);
+    if( text )
+    {
+        RSCACHE_CHECK_STR_EQ(text,
+                             "0=npc_232_head file(\"osrs1/npc/npc_232_head\")\n"
+                             "1=npc_206_head file(\"pool/npc_206_head\")\n"
+                             "2=toplevel hashname(\"scape main\") file(\"osrs1/interface_548\")  // n\n");
+    }
+    free(text);
+
+    /* A rename keeps the file; a removal drops it. */
+    RSCACHE_CHECK(lc_pack_set(&pack, 0, "renamed"));
+    RSCACHE_CHECK_STR_EQ(lc_pack_file(&pack, 0), "osrs1/npc/npc_232_head");
+    RSCACHE_CHECK(lc_pack_remove(&pack, 1));
+    RSCACHE_CHECK(lc_pack_file(&pack, 1) == NULL);
+    RSCACHE_CHECK(lc_pack_set_file(&pack, 2, NULL));
+    RSCACHE_CHECK(lc_pack_file(&pack, 2) == NULL);
+    lc_pack_free(&pack);
+}
+
 /* ---- sparse ids ---------------------------------------------------------- */
 
 /* Peak resident set so far, in KiB. ru_maxrss is KiB on Linux and bytes on
@@ -544,6 +595,9 @@ test_sparse_band_ids(void)
     {
         if( k % 500 == 0 )
             snprintf(line, sizeof(line), "%d=band_%d hashcode(%d)\n", sparse_band_id(k), k, -k);
+        else if( k % 700 == 0 )
+            snprintf(line, sizeof(line), "%d=band_%d file(\"band/b_%d\")\n", sparse_band_id(k),
+                     k, k);
         else
             snprintf(line, sizeof(line), "%d=band_%d\n", sparse_band_id(k), k);
         len += (size_t)snprintf(text + len, cap - len, "%s", line);
@@ -577,6 +631,14 @@ test_sparse_band_ids(void)
     int code = 1;
     RSCACHE_CHECK(lc_pack_hashcode(&pack, sparse_band_id(500), &code) && code == -500);
     RSCACHE_CHECK_STR_EQ(lc_pack_note(&pack, 300), "every hundredth");
+    /* file() is one more field of a band id's entry, not an array by id. */
+    RSCACHE_CHECK_STR_EQ(lc_pack_file(&pack, sparse_band_id(700)), "band/b_700");
+    RSCACHE_CHECK(lc_pack_file(&pack, sparse_band_id(701)) == NULL);
+    RSCACHE_CHECK(lc_pack_file(&pack, sparse_band_id(SPARSE_BAND_COUNT - 1) - 1) == NULL);
+    RSCACHE_CHECK(lc_pack_set_file(&pack, sparse_band_id(1401), "band/later"));
+    RSCACHE_CHECK_STR_EQ(lc_pack_file(&pack, sparse_band_id(1401)), "band/later");
+    RSCACHE_CHECK(lc_pack_set_file(&pack, sparse_band_id(1401), NULL));
+    RSCACHE_CHECK(lc_pack_storage_bytes(&pack) < 1024u * 1024u);
     RSCACHE_CHECK_STR_EQ(lc_pack_preceding(&pack, sparse_band_id(0)),
                          "\n// The band starts here.\n");
 
@@ -652,6 +714,7 @@ main(void)
     test_hash_both_on_one_line_is_malformed();
     test_hash_survives_merge_and_rename();
     test_sparse_keeps_hashed_filler();
+    test_file_field_round_trip();
     test_sparse_band_ids();
     return rscache_test_report("pack");
 }

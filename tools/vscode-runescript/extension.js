@@ -663,6 +663,7 @@ function activate(context) {
   );
 
   registerDebugger(context);
+  registerRunLenses(context);
   start(context);
 }
 
@@ -776,6 +777,406 @@ function registerDebugger(context) {
       if (npc !== '') args.npc = Number(npc);
       await torirsRequest('torirs/runTrigger', args);
     }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Run | Debug above each script, the way a test runner puts them above a test.
+//
+// A lens on every `[trigger,subject]` header of a server script (.rs2). Run
+// starts the script with no stops at all (breakpoints, steps and errors pass
+// it by); Debug starts it under the debugger, stopping on its first line
+// unless `runescript.debug.stopOnEntry` is off, and then at any breakpoint.
+// Either one attaches to the server first if no ToriRS session is open, then
+// asks for exactly what the trigger needs: the player who clicks, the npc,
+// loc, ground item or backpack item clicked, and the script's own arguments.
+// The pickers are filled by `torirs/candidates`, so they show what is in the
+// world now, nearest first, and only things the script's subject accepts.
+// ---------------------------------------------------------------------------
+
+const HEADER_RE = /^\[([a-z_0-9]+),([^\]\s]+)\](?:\(([^)]*)\))?/;
+
+function parseHeader(text) {
+  const m = HEADER_RE.exec(text);
+  if (!m) return null;
+  const params = [];
+  if (m[3] && m[3].trim() !== '') {
+    for (const piece of m[3].split(',')) {
+      const words = piece.trim().split(/\s+/);
+      if (words.length < 2) continue;
+      params.push({ type: words[0], name: words[1] });
+    }
+  }
+  return { trigger: m[1], subject: m[2], params };
+}
+
+// What a trigger runs on. `player`: the clicking player, `npc`/`loc`/`obj`/
+// `held`: the thing clicked ('subject': it must match the header's subject),
+// `player2`: the other player, `use`: the backpack item used on the target
+// (a ...u trigger reads it as last_useitem).
+// `optional` marks what a proc or label may be given but does not need.
+function triggerNeeds(trigger) {
+  const t = trigger;
+  const variant = (re) => re.test(t);
+  if (t === 'proc' || t === 'label' || t === 'debugproc')
+    return { player: 'optional', npc: 'optional', args: true };
+  if (variant(/^ai_(op|ap)npc[1-5]$/)) return { npc: 'subject' };
+  if (variant(/^ai_(op|ap)loc[1-5]$/)) return { npc: 'subject', loc: 'any' };
+  if (variant(/^ai_(op|ap)obj[1-5]$/)) return { npc: 'subject', obj: 'any' };
+  if (variant(/^ai_(op|ap)player[1-5]$/)) return { npc: 'subject', player: 'required' };
+  if (variant(/^ai_/)) return { npc: 'subject' };
+  if (variant(/^(op|ap)npc[1-5t]$/)) return { player: 'required', npc: 'subject' };
+  if (variant(/^(op|ap)npcu$/)) return { player: 'required', npc: 'subject', use: true };
+  if (variant(/^(op|ap)loc[1-5t]$/)) return { player: 'required', loc: 'subject' };
+  if (variant(/^(op|ap)locu$/)) return { player: 'required', loc: 'subject', use: true };
+  if (variant(/^(op|ap)obj[1-5t]$/)) return { player: 'required', obj: 'subject' };
+  if (variant(/^(op|ap)obju$/)) return { player: 'required', obj: 'subject', use: true };
+  if (variant(/^(op|ap)player[1-5t]$/)) return { player: 'required', player2: true };
+  if (variant(/^(op|ap)playeru$/)) return { player: 'required', player2: true, use: true };
+  if (t === 'opheldu') return { player: 'required', held: 'subject', use: true };
+  if (variant(/^opheld[1-5t]$/)) return { player: 'required', held: 'subject' };
+  if (variant(/^inv_button[1-5d]$/)) return { player: 'required', held: 'any' };
+  if (t === 'queue' || t === 'softtimer' || t === 'timer') return { player: 'required', args: true };
+  return { player: 'required' };
+}
+
+class RunLensProvider {
+  constructor() {
+    this.changed = new vscode.EventEmitter();
+    this.onDidChangeCodeLenses = this.changed.event;
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('runescript.codeLens.runDebug')) this.changed.fire();
+    });
+  }
+
+  provideCodeLenses(document) {
+    if (!document.uri.path.endsWith('.rs2')) return [];
+    if (!vscode.workspace.getConfiguration('runescript').get('codeLens.runDebug', true)) return [];
+    const lenses = [];
+    for (let line = 0; line < document.lineCount; line++) {
+      const text = document.lineAt(line).text;
+      if (text.charCodeAt(0) !== 91 /* [ */) continue;
+      const header = parseHeader(text);
+      if (!header) continue;
+      const range = new vscode.Range(line, 0, line, 0);
+      const script = `[${header.trigger},${header.subject}]`;
+      lenses.push(
+        new vscode.CodeLens(range, {
+          title: '$(play) Run',
+          tooltip: `Run ${script} on the server, ignoring breakpoints`,
+          command: 'torirs.runScript',
+          arguments: [document.uri, line, 'run'],
+        }),
+        new vscode.CodeLens(range, {
+          title: '$(debug-alt) Debug',
+          tooltip: `Run ${script} under the debugger`,
+          command: 'torirs.runScript',
+          arguments: [document.uri, line, 'debug'],
+        }),
+      );
+    }
+    return lenses;
+  }
+}
+
+// The session to send requests to: the active ToriRS one, any other open
+// ToriRS one, or one started now with the workspace's own attach
+// configuration (else the default port).
+let torirsSessions = new Set();
+
+async function ensureTorirsSession(folder) {
+  const active = vscode.debug.activeDebugSession;
+  if (active && active.type === 'torirs') return active;
+  for (const session of torirsSessions) return session;
+
+  const launch = vscode.workspace.getConfiguration('launch', folder ? folder.uri : undefined);
+  const configs = (launch.get('configurations') || []).filter((c) => c.type === 'torirs');
+  const config = configs[0] || { type: 'torirs', request: 'attach', name: 'Attach to ToriRS server' };
+
+  const started = new Promise((resolve) => {
+    const sub = vscode.debug.onDidStartDebugSession((session) => {
+      if (session.type !== 'torirs') return;
+      sub.dispose();
+      resolve(session);
+    });
+    setTimeout(() => {
+      sub.dispose();
+      resolve(null);
+    }, 10000);
+  });
+  const ok = await vscode.debug.startDebugging(folder, config);
+  if (!ok) {
+    vscode.window.showErrorMessage('ToriRS Debug: could not attach to the server (is it running with --debug-port?).');
+    return null;
+  }
+  const session = await started;
+  if (!session) vscode.window.showErrorMessage('ToriRS Debug: the server did not answer the attach.');
+  return session;
+}
+
+async function askServer(session, command, args) {
+  try {
+    return await session.customRequest(command, args || {});
+  } catch (err) {
+    vscode.window.showErrorMessage(`ToriRS Debug: ${err.message || err}`);
+    return undefined;
+  }
+}
+
+// One QuickPick over `torirs/candidates`. `remembered` is a key of the item
+// picked last time for this script (it goes to the top, marked); `extra` are
+// rows put before the list (e.g. "nobody" for an optional player). Returns
+// the picked item, `null` if the list was empty, or `undefined` on Escape.
+async function pickCandidate(session, query, title, remembered, extra) {
+  const answer = await askServer(session, 'torirs/candidates', query);
+  if (answer === undefined) return undefined;
+  const items = (answer.items || answer.body?.items || []).map((item) => ({
+    label: item.label,
+    description: item.detail,
+    item,
+    key: candidateKey(item),
+  }));
+  if (items.length === 0 && !(extra && extra.length)) return null;
+  const rows = (extra || []).map((row) => Object.assign({ key: candidateKey(row.item) }, row)).concat(items);
+  if (rows.length === 1) return rows[0].item;
+  // Last time's choice goes on top, where Enter takes it.
+  const last = remembered === undefined ? -1 : rows.findIndex((row) => row.key === remembered);
+  if (last > 0) rows.unshift(rows.splice(last, 1)[0]);
+  if (last >= 0) rows[0].detail = 'picked last time';
+  const picked = await vscode.window.showQuickPick(rows, {
+    title,
+    placeHolder: title,
+    matchOnDescription: true,
+  });
+  if (!picked) return undefined;
+  return picked.item;
+}
+
+function candidateKey(item) {
+  if (!item) return '';
+  if (item.none) return 'none';
+  if (item.player !== undefined) return `player:${item.player}`;
+  if (item.npc !== undefined) return `npc:${item.npc}`;
+  if (item.obj !== undefined) return `obj:${item.obj}`;
+  if (item.held !== undefined) return `held:${item.held}`;
+  if (item.loc) return `loc:${item.loc.x},${item.loc.z},${item.loc.level},${item.loc.id}`;
+  return '';
+}
+
+function nothingThere(what, subject) {
+  const which = subject === '_' ? '' : ` matching ${subject}`;
+  vscode.window.showWarningMessage(`ToriRS Debug: there is no ${what}${which} to run this on.`);
+}
+
+const NONE_ROW = (what) => ({ label: `$(circle-slash) No ${what}`, item: { none: true } });
+
+async function runScript(context, uri, line, mode) {
+  const document = await vscode.workspace.openTextDocument(uri);
+  const header = parseHeader(document.lineAt(line).text);
+  if (!header) {
+    vscode.window.showWarningMessage('ToriRS Debug: that line is no longer a script header.');
+    return;
+  }
+  const script = `[${header.trigger},${header.subject}]`;
+  const needs = triggerNeeds(header.trigger);
+  const memoryKey = `torirs.run.${script}`;
+  const memory = context.workspaceState.get(memoryKey) || {};
+  const picked = {};
+
+  const session = await ensureTorirsSession(vscode.workspace.getWorkspaceFolder(uri));
+  if (!session) return;
+
+  const request = { script };
+  let near = null; // { near: name } or { x, z, level }: where loc/obj searches look from
+
+  if (needs.player) {
+    const optional = needs.player === 'optional';
+    const player = await pickCandidate(
+      session,
+      { kind: 'player' },
+      optional ? `${script}: as which player?` : `${script}: which player clicks?`,
+      memory.player,
+      optional ? [NONE_ROW('player')] : undefined,
+    );
+    if (player === undefined) return;
+    if (player === null) {
+      vscode.window.showWarningMessage('ToriRS Debug: nobody is logged in to run this as.');
+      return;
+    }
+    picked.player = candidateKey(player);
+    if (!player.none) {
+      request.player = player.player;
+      near = { near: player.player };
+    }
+  }
+
+  if (needs.npc) {
+    const optional = needs.npc === 'optional';
+    const subject = optional ? '_' : header.subject;
+    const query = Object.assign({ kind: 'npc', subject }, near || {});
+    const npc = await pickCandidate(
+      session,
+      query,
+      `${script}: which npc?`,
+      memory.npc,
+      optional ? [NONE_ROW('npc')] : undefined,
+    );
+    if (npc === undefined) return;
+    if (npc === null) return nothingThere('npc', subject);
+    picked.npc = candidateKey(npc);
+    if (!npc.none) {
+      request.npc = npc.npc;
+      if (!near && npc.at) near = { x: npc.at.x, z: npc.at.z, level: npc.at.level };
+    }
+  }
+
+  if (needs.player2) {
+    const other = await pickCandidate(
+      session,
+      { kind: 'player' },
+      `${script}: on which other player?`,
+      memory.player2,
+    );
+    if (other === undefined) return;
+    if (other === null) return nothingThere('other player', '_');
+    picked.player2 = candidateKey(other);
+    request.player2 = other.player;
+  }
+
+  for (const kind of ['loc', 'obj']) {
+    if (!needs[kind]) continue;
+    const subject = needs[kind] === 'subject' ? header.subject : '_';
+    if (kind === 'loc' && !near) {
+      vscode.window.showWarningMessage('ToriRS Debug: a loc is looked for around a player or npc; there is none.');
+      return;
+    }
+    const query = Object.assign({ kind, subject }, near || {});
+    const what = kind === 'loc' ? 'loc' : 'ground item';
+    const thing = await pickCandidate(session, query, `${script}: which ${what}?`, memory[kind]);
+    if (thing === undefined) return;
+    if (thing === null) return nothingThere(`${what} nearby`, subject);
+    picked[kind] = candidateKey(thing);
+    request[kind] = thing[kind];
+  }
+
+  if (needs.held) {
+    const subject = needs.held === 'subject' ? header.subject : '_';
+    const held = await pickCandidate(
+      session,
+      { kind: 'held', subject, near: request.player },
+      `${script}: which backpack item?`,
+      memory.held,
+    );
+    if (held === undefined) return;
+    if (held === null) return nothingThere(`item in ${request.player}'s backpack`, subject);
+    picked.held = candidateKey(held);
+    request.held = held.held;
+  }
+
+  if (needs.use) {
+    const used = await pickCandidate(
+      session,
+      { kind: 'held', subject: '_', near: request.player },
+      needs.held ? `${script}: which backpack item is used on it?` : `${script}: which backpack item is used?`,
+      memory.use,
+    );
+    if (used === undefined) return;
+    if (used === null) return nothingThere(`item in ${request.player}'s backpack`, '_');
+    picked.use = candidateKey(used);
+    request.useHeld = used.held;
+  }
+
+  if (needs.args && header.params.length) {
+    request.args = [];
+    const lastArgs = memory.args || {};
+    for (const param of header.params) {
+      const value = await vscode.window.showInputBox({
+        title: `${script}: ${param.type} ${param.name}`,
+        prompt: argPrompt(param.type),
+        value: lastArgs[param.name] !== undefined ? lastArgs[param.name] : '',
+        ignoreFocusOut: true,
+      });
+      if (value === undefined) return;
+      request.args.push({ type: param.type, value });
+    }
+    picked.args = {};
+    header.params.forEach((param, i) => (picked.args[param.name] = request.args[i].value));
+  }
+
+  if (mode === 'run') {
+    request.noStop = true;
+  } else {
+    request.stopOnEntry = vscode.workspace.getConfiguration('runescript').get('debug.stopOnEntry', true);
+  }
+
+  await context.workspaceState.update(memoryKey, picked);
+  const answer = await runWhenFree(session, request);
+  if (answer === undefined) return;
+  const outcome = answer.outcome || answer.body?.outcome;
+  const said = {
+    finished: `${script} ran to its end.`,
+    waiting: `${script} is waiting (a delay, a dialogue or a p_* wait); it carries on in the world.`,
+    held: `${script} is stopped in the debugger.`,
+    aborted: `${script} stopped on an error; see the Debug Console.`,
+    dropped: `${script} was dropped: ${answer.why || answer.body?.why || 'another script was already waiting'}.`,
+  }[outcome] || `${script}: ${outcome}`;
+  if (outcome === 'aborted') vscode.window.showErrorMessage(`ToriRS: ${said}`);
+  else if (outcome === 'dropped') vscode.window.showWarningMessage(`ToriRS: ${said}`);
+  else vscode.window.setStatusBarMessage(`ToriRS: ${said}`, 6000);
+}
+
+// A click made while its player is in a p_delay is latched until the delay
+// ends; do the same with a run the server refuses for that reason, rather than
+// make the user click again. Ticks are 600 ms; give up after a few tries.
+async function runWhenFree(session, request) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await session.customRequest('torirs/runTrigger', request);
+    } catch (err) {
+      const message = String(err.message || err);
+      const delay = /p_delay for (\d+) more tick/.exec(message);
+      if (!delay || attempt >= 4) {
+        vscode.window.showErrorMessage(`ToriRS Debug: ${message}`);
+        return undefined;
+      }
+      vscode.window.setStatusBarMessage(`ToriRS: waiting out ${request.player}'s p_delay…`, 3000);
+      await new Promise((resolve) => setTimeout(resolve, Number(delay[1]) * 600 + 150));
+    }
+  }
+}
+
+function argPrompt(type) {
+  switch (type) {
+    case 'int': return 'A number.';
+    case 'string': return 'Text, as it is (no quotes).';
+    case 'boolean': return 'true or false.';
+    case 'coord': return 'x z [level], or 0_50_50_22_18, or a packed coord.';
+    default: return `The ${type}'s name (as in its config file), its id, or null.`;
+  }
+}
+
+function registerRunLenses(context) {
+  context.subscriptions.push(
+    vscode.languages.registerCodeLensProvider({ language: 'runescript', pattern: '**/*.rs2' }, new RunLensProvider()),
+    vscode.commands.registerCommand('torirs.runScript', (uri, line, mode) => {
+      if (!uri) {
+        // From the palette: the script the cursor is in.
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) return;
+        uri = editor.document.uri;
+        line = editor.selection.active.line;
+        while (line > 0 && !parseHeader(editor.document.lineAt(line).text)) line--;
+        mode = mode || 'debug';
+      }
+      return runScript(context, uri, line, mode);
+    }),
+    vscode.commands.registerCommand('torirs.runScriptNoDebug', () =>
+      vscode.commands.executeCommand('torirs.runScript', undefined, undefined, 'run'),
+    ),
+    vscode.debug.onDidStartDebugSession((session) => {
+      if (session.type === 'torirs') torirsSessions.add(session);
+    }),
+    vscode.debug.onDidTerminateDebugSession((session) => torirsSessions.delete(session)),
   );
 }
 

@@ -348,7 +348,10 @@ unpack_type(
     memset(&order_stats, 0, sizeof(order_stats));
     if( cp_order_type_has(ctx, type_id) && !(type->flags & CP_TYPE_NO_ENCODER) )
     {
-        snprintf(path, sizeof(path), "%s/configs/all.%s.order", ctx->srcdir, type->name);
+        char dir[1200];
+        snprintf(dir, sizeof(dir), "%s/configs/%s", ctx->srcdir, ctx->rev_name);
+        ensure_dir(dir);
+        cp_order_path(ctx, type->name, path, sizeof(path));
         order_out = fopen(path, "wb");
         if( !order_out )
         {
@@ -451,9 +454,9 @@ unpack_type(
     {
         fclose(order_out);
         free(order_buffer);
-        printf("  %-11s %6d records in stored order -> configs/all.%s.order "
+        printf("  %-11s %6d records in stored order -> configs/%s/all.%s.order "
                "(%d aliased opcodes; %d repeated statements in %d records; %d unordered)\n",
-               type->name, order_stats.records, type->name, order_stats.aliases,
+               type->name, order_stats.records, ctx->rev_name, type->name, order_stats.aliases,
                order_stats.raw, order_stats.raw_records, order_stats.failed);
         if( order_stats.failed )
         {

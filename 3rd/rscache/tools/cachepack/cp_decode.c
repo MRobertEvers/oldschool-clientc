@@ -1,4 +1,5 @@
 #include "cp_assets.h"
+#include "cp_exact.h"
 #include "tool_posix_compat.h"
 
 #include "dat2disk.h"
@@ -2283,9 +2284,7 @@ cs2_compile_from_tree(
     int script_id)
 {
     const struct CP_Asset* asset = cp_asset(CP_ASSET_SCRIPT);
-    const struct LC_Pack* pack = &state->ctx->names.asset_packs[CP_ASSET_SCRIPT];
-    const char* file =
-        lc_pack_name(pack, script_id);
+    const char* file = cp_asset_name_get(state->ctx, CP_ASSET_SCRIPT, script_id);
 
     assert(asset);
     assert(asset->codec);
@@ -2294,7 +2293,8 @@ cs2_compile_from_tree(
 
     char stem[1600];
     char path[1700];
-    cp_asset_path(state->ctx, asset, file, stem, sizeof(stem));
+    cp_asset_path(state->ctx, asset, cp_asset_file(state->ctx, CP_ASSET_SCRIPT, script_id), stem,
+                  sizeof(stem));
     snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
     int source_size = 0;
     char* source = (char*)slurp(path, &source_size);
@@ -2773,7 +2773,8 @@ cs2_seed_script_names(struct cp_cs2_state* state)
 
         char stem[1600];
         char path[1700];
-        cp_asset_path(state->ctx, asset, file, stem, sizeof(stem));
+        cp_asset_path(state->ctx, asset, cp_asset_file(state->ctx, CP_ASSET_SCRIPT, id), stem,
+                      sizeof(stem));
         snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
         FILE* source = fopen(path, "rb");
         if( !source )
@@ -3310,6 +3311,7 @@ cp_scripts_long_vars_export(struct CP_Ctx* ctx)
     }
 
     cp_state_path(ctx, "12_clientscripts.long.vars", path, sizeof(path));
+    cp_state_dir_make(ctx);
     out = fopen(path, "wb");
     if( !out )
     {
@@ -3354,11 +3356,13 @@ cp_scripts_long_vars_export(struct CP_Ctx* ctx)
  * size it was stored at, and where the stored part sits inside it. So the image
  * goes in the BMP and everything else in the sidecar.
  *
- * **The palette is written out and read back, not re-derived.** Two entries can
- * hold the same colour, so RGB does not determine the index; going back through
- * the recorded palette keeps the exact indices the cache had. A colour the
- * palette does not contain (someone edited the BMP) takes the nearest entry, and
- * says so.
+ * **The palette is the revision's, written out and read back, not re-derived.**
+ * Two entries can hold the same colour, so RGB does not determine the index;
+ * going back through the stated palette (pack/<rev>/8_sprites.encoding) keeps
+ * the exact indices the cache had. An image no statement covers (edited, or
+ * made by hand) takes its own colours in the order they first appear; a
+ * `p<i>=` palette in pack.meta is read only from a tree that states no sprite
+ * encodings at all (one unpacked before the palette moved out of it).
  *
  * Alpha rides in the BMP: `bmp_write_file` writes 32-bit BGRA. It is the alpha
  * the client draws, read the way the cache's revision table says
@@ -3421,7 +3425,7 @@ bmp_read_file(
  * How one revision's cache stored each sprite pack, beside that revision's
  * pack file: `pack/8_sprites.encoding` (cp_state_path), one line per group.
  *
- * The image is the asset: pack.meta (count, palette, geometry) and the BMPs,
+ * The image is the asset: pack.meta (count, geometry) and the BMPs,
  * shared by every revision that draws it. How a cache stored it is not: in
  * cache.osrs1 and cache.osrs243, 421 sprite packs draw the same pixels, and 12
  * of them are stored differently (243 adds an alpha plane to 880, 943 and 1027;
@@ -3435,7 +3439,7 @@ bmp_read_file(
  *
  * pixels= is a CRC of the drawn image (each sprite's geometry and BMP pixels):
  * the line is used only while the image is the one it was written for. An
- * edited image has no line that matches; it is encoded from pack.meta alone,
+ * edited image has no line that matches; it is encoded from the image alone,
  * the encoder's own layout, and the pack says so. The run-length plane is
  * `value` or `value*count`, comma-separated, row by row.
  */
@@ -3910,13 +3914,10 @@ sprite_write(
         RSCache_Dat2SpritePackFree(pack);
         return 0;
     }
-    fprintf(meta, "// Sprite pack %d — %d sprites over a shared palette.\n", record_id,
-            pack->count);
-    fprintf(meta, "// The BMPs carry the pixels; these are what a bitmap cannot hold.\n");
+    fprintf(meta, "// Sprite pack %d — %d sprites.\n", record_id, pack->count);
+    fprintf(meta, "// The BMPs carry the pixels; these are what a bitmap cannot hold. The\n"
+                  "// palette is how one revision stored them: pack/<rev>/8_sprites.encoding.\n");
     fprintf(meta, "count=%d\n", pack->count);
-    fprintf(meta, "palette=%d\n", pack->palette_length);
-    for( int i = 0; i < pack->palette_length; i++ )
-        fprintf(meta, "p%d=0x%06X\n", i, pack->palette[i] & 0xFFFFFF);
 
     int ok = 1;
     uint32_t image_crc = 0;
@@ -3946,6 +3947,46 @@ sprite_write(
     sprite_encoding_append(ctx, record_id, pack, image_crc);
     RSCache_Dat2SpritePackFree(pack);
     return ok;
+}
+
+/* A palette for an image no statement covers: index 0 transparent, then each
+ * colour a visible pixel carries, in the order they first appear. */
+static int
+sprite_palette_from_image(
+    struct RSCache_Dat2SpritePack* pack,
+    int** images,
+    struct CP_IntList* palette)
+{
+    palette->count = 0;
+    cp_intlist_set(palette, 0, 0);
+    for( int i = 0; i < pack->count; i++ )
+    {
+        const struct RSCache_Dat2Sprite* sprite = &pack->sprites[i];
+        int n = sprite->crop_width * sprite->crop_height;
+
+        for( int p = 0; n > 0 && p < n; p++ )
+        {
+            int rgb = images[i][p] & 0xFFFFFF;
+            int alpha = (images[i][p] >> 24) & 0xFF;
+            int seen = 0;
+
+            if( alpha == 0 && rgb == 0 )
+                continue;
+            for( int c = 1; c < palette->count && !seen; c++ )
+                seen = palette->items[c] == rgb;
+            if( seen )
+                continue;
+            if( palette->count == 256 )
+            {
+                fprintf(stderr, "cachepack: a sprite pack's image has more than 255 colours\n");
+                return 0;
+            }
+            cp_intlist_set(palette, palette->count, rgb);
+        }
+    }
+    pack->palette = palette->items;
+    pack->palette_length = palette->count;
+    return 1;
 }
 
 static uint8_t*
@@ -3986,6 +4027,7 @@ sprite_read(
     int declared_count = 0;
     int ok = 1;
     int** images = NULL;
+    int from_image = 0;
 
     (void)out_file_ids;
     (void)out_file_count;
@@ -4084,10 +4126,27 @@ sprite_read(
                     ok = 0;
                 }
             }
-            else if( line )
-                fprintf(stderr, "cachepack: sprite %d: the image is not the one the revision's "
-                                "sprite encoding states; encoded from pack.meta alone\n",
-                        record_id);
+            else
+            {
+                if( line )
+                    fprintf(stderr, "cachepack: sprite %d: the image is not the one the "
+                                    "revision's sprite encoding states; encoded from the "
+                                    "image alone\n",
+                            record_id);
+                /* No statement for this image. A revision that states its
+                 * sprites (8_sprites.encoding has lines) owns the palette, so a
+                 * pack.meta palette is not read: the image's own colours, in
+                 * the order they first appear, after the transparent slot. A
+                 * tree with no statements at all (written before the palette
+                 * moved) keeps the pack.meta palette it carries. */
+                if( g_sprite_encoding.count > 0 )
+                    palette.count = 0;
+                if( palette.count == 0 )
+                {
+                    ok = sprite_palette_from_image(&pack, images, &palette);
+                    from_image = 1;
+                }
+            }
         }
 
         for( int i = 0; i < declared_count && ok; i++ )
@@ -4111,8 +4170,13 @@ sprite_read(
                 int index = 0;
                 if( alpha != 0 || rgb != 0 )
                 {
-                    int best = 0, best_error = 1 << 30;
-                    for( int c = 0; c < pack.palette_length; c++ )
+                    /* A palette made from the image keeps slot 0 for the
+                     * transparent pixels only: a pixel that shows is never
+                     * it (an opaque black pixel matched it). A stated palette
+                     * is the cache's, slot 0 included, and is searched whole. */
+                    int first = from_image && pack.palette_length > 1 ? 1 : 0;
+                    int best = first, best_error = 1 << 30;
+                    for( int c = first; c < pack.palette_length; c++ )
                     {
                         int diff_r = ((pack.palette[c] >> 16) & 0xFF) - ((rgb >> 16) & 0xFF);
                         int diff_g = ((pack.palette[c] >> 8) & 0xFF) - ((rgb >> 8) & 0xFF);

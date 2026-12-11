@@ -172,6 +172,9 @@ struct RSCache_PackRevType
 struct RSCache_PackRevGroup
 {
     char* name;
+    /** `file("<path>")` on its line: where its files are under its kind's
+     *  folder, when that is not `name`. NULL: they are at `name`. Owned. */
+    char* file;
     uint32_t id;
     uint8_t pinned;
     /** As RSCache_PackRevRecord.id_class, over the index's classes. */

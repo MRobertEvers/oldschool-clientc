@@ -77,6 +77,12 @@ struct SSVM_DebugState
      *  (ToriRSServer_ScriptsRunHookIntSv) or is itself the inside of another
      *  script's command. A breakpoint here is reported, not honoured. */
     uint8_t unhaltable;
+    /** The debugger's Run (not Debug): the person asked for the script to run
+     *  through, so no breakpoint, step or host break holds it and an error
+     *  aborts it as it would with no debugger. Unlike `unhaltable` nothing is
+     *  counted -- a hit here is not a missed stop. Survives every execution
+     *  of the state; `unhaltable` is recomputed per execution. */
+    uint8_t run_only;
     /** Set by SSVM_DebugResume: the next check is at the pc the state halted
      *  at, and must let it run rather than halt on it again. */
     uint8_t resuming;
