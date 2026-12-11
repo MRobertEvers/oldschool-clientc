@@ -1844,6 +1844,8 @@ host_logout_everyone(struct ToriRSServerHost* host)
         if( host->srv->players[pid].active && host->srv->players[pid].detached )
             live++;
     fprintf(stderr, "torirsserver: shutting down — saving %d player(s)\n", live);
+    ToriRSServer_WireDropTablePrint(host->srv->wire ? host->srv->wire : ToriRSServer_WireDefault(),
+                                    "since boot", ToriRSServer_WireDropTotals());
     host_drain_queue(host);
     /* And the players with no connection to kill. */
     for( int pid = 0; pid < host->srv->player_count; pid++ )

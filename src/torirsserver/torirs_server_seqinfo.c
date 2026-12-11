@@ -120,7 +120,7 @@ ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records_in
     records = *records_in;
     ToriRSServer_SeqInfoFree();
 
-    profile = ToriRSServer_CacheProfile();
+    profile = ToriRSServer_PackProfile();
 
     /* Sized by the highest id present, not by the file count: the table is
      * indexed by sequence id and the ids are sparse. */

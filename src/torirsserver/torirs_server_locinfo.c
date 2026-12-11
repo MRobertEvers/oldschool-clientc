@@ -840,7 +840,7 @@ ToriRSServer_LocInfoLoadRecords(const struct ToriRSServerKindRecords* records)
     assert(records);
     ToriRSServer_LocInfoFree();
     memset(&load, 0, sizeof(load));
-    load.profile = ToriRSServer_CacheProfile();
+    load.profile = ToriRSServer_PackProfile();
     for( int i = 0; i < records->count; i++ )
         loc_load_record(&load, records->ids[i], records->files[i], records->sizes[i]);
     loc_sort_tables();
@@ -865,7 +865,7 @@ ToriRSServer_LocInfoLoad(struct RSCache_ServerPack* pack)
     memset(&load, 0, sizeof(load));
     /* The declared revision decides every codec branch, the group revision
      * included (rscache_profile.c): the one cachepack encoded these under. */
-    load.profile = ToriRSServer_CacheProfile();
+    load.profile = ToriRSServer_PackProfile();
 
     visited = ToriRSServer_ServPackEachRecord(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, loc_load_record,
                                               &load);

@@ -575,7 +575,7 @@ ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records_in
 
     assert(records_in);
     records = *records_in;
-    profile = ToriRSServer_CacheProfile();
+    profile = ToriRSServer_PackProfile();
 
     /* file_ids are sparse, so size the table from the largest one rather than
      * from the file count -- through the id-to-slot mapping, so a server-only

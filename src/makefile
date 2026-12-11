@@ -1348,7 +1348,8 @@ TORIRSSERVER_WIRE_SRCS = torirsserver/torirs_server_wire.c \
 	torirsserver/wire/osrs239/osrs239_varp.c \
 	torirsserver/wire/osrs241/osrs241_wire.c \
 	torirsserver/wire/osrs242/osrs242_wire.c \
-	torirsserver/wire/osrs243/osrs243_wire.c
+	torirsserver/wire/osrs243/osrs243_wire.c \
+	torirsserver/wire/osrs1/osrs1_wire.c
 
 TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	$(TORIMEM_SRCS) \
@@ -5822,6 +5823,21 @@ test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o 
 		$(JS5_SOCKET_LIBS) -lm
 	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client \
 		$(SRC_DIR)/$(OBJ_DIR)/js5_server$(JS5_EXE_SUFFIX)
+
+# osrs1 against this repo's own server: torirsserver --rev osrs1 over
+# cache.osrs1 on a free port, the same harness logging in, walking and logging
+# out (tools/os1_dummy_server/run_torirsserver.py). Content from the server's
+# usual variables (TORIRSSERVER_CONTENT / _SCRIPTS / _PACK_DIR).
+.PHONY: test-os1-torirsserver
+# (`torirsserver`, not $(TORIRSSERVER_BIN): that variable is defined further
+# down, and a prerequisite list is expanded where it is read.)
+test-os1-torirsserver: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o torirsserver
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/os1_e2e_client $(TORIMEM_SRCS) \
+		net/test/os1_e2e_client.c js5/js5.c js5/js5_rscache.c platform/sockstream.c \
+		platform/platform_mdns.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o \
+		$(JS5_SOCKET_LIBS) -lm
+	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_torirsserver.py \
+		$(SRC_DIR)/$(TORIRSSERVER_BIN) $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client
 
 test-inv: $(OBJ_DIR) inv/inv_manager.c inv/inv_manager_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/inv_manager_test $(TORIMEM_SRCS) inv/inv_manager.c inv/inv_manager_test.c

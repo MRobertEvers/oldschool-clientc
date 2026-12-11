@@ -422,6 +422,21 @@ struct ToriRSServerWirePayload
         const int32_t* keys,
         int key_squares);
     /**
+     * REBUILD_NORMAL at a revision whose rebuild also PLACES the local player
+     * (osrs1: the player's scene-local tile leads the key block and the level
+     * trails it, Client.java rebuildPacket -> startRebuild; there is no GPI
+     * init block). Used instead of `rebuild_normal` when set.
+     */
+    void (*rebuild_normal_placed)(
+        struct RsprotBuf* buf,
+        int local_x,
+        int local_z,
+        int level,
+        int zone_x,
+        int zone_z,
+        const int32_t* keys,
+        int key_squares);
+    /**
      * PLAYER_INFO, whole: the GPI bit sections every OSRS revision shares
      * (3rd/rsprot/streams/player_info_write.c) and then this revision's extended-info
      * tail (wire/osrs<N>/osrs<N>_player_info.c). One slot rather than a field
@@ -565,6 +580,20 @@ struct ToriRSServerWire
      */
     const int* transcribed;
     int transcribed_count;
+
+    /**
+     * Did the payload writer just refuse the packet it was asked for?
+     * Returns nonzero once (and clears) when it did. NULL: never.
+     *
+     * For a packet the revision HAS, aimed at something its client does not:
+     * an interface, component, clientscript or varp beyond what the served
+     * cache holds. The revision-1 client turns any exception while reading a
+     * packet into a logout (Client.readPacket's catch), and a null component
+     * or a varp past its 2000-slot array is exactly that -- so the writer
+     * names the target once and writes nothing, and ToriRSServer_Send drops
+     * the frame and counts it, as for a packet the revision lacks.
+     */
+    int (*take_veto)(void);
 };
 
 /**
@@ -639,6 +668,10 @@ ToriRSServer_Wire242(void);
 const struct ToriRSServerWire*
 ToriRSServer_Wire243(void);
 
+/** The osrs1 wire: Old School's 2013 launch client (wire/osrs1/osrs1_wire.c). */
+const struct ToriRSServerWire*
+ToriRSServer_Wire1(void);
+
 static inline int
 ToriRSServer_WireWevSeqFlag(const struct ToriRSServerWirePayload* payload)
 {
@@ -651,7 +684,7 @@ ToriRSServer_WireWevOpsFlag(const struct ToriRSServerWirePayload* payload)
     return payload->wev_ops_flag ? payload->wev_ops_flag : 0x2;
 }
 
-/** "osrs230", "osrs239", "osrs241", "osrs242" or "osrs243"; NULL when unknown. */
+/** "osrs1", "osrs230", "osrs239", "osrs241", "osrs242" or "osrs243"; NULL when unknown. */
 const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name);
 
@@ -792,5 +825,26 @@ ToriRSServer_WirePktName(int pkt_name);
  */
 int
 ToriRSServer_WireCanWrite(const struct ToriRSServerWire* wire, int pkt_name);
+
+/**
+ * Count one emission `wire` refused (no opcode at the revision, no writer, no
+ * zone sub-code): once into the server-wide total and once into the session's
+ * `session_counts` (a PKT_NAME_COUNT array, the player's `wire_drops`).
+ * The first refusal of a name is already printed by ToriRSServer_WireOpcode /
+ * ToriRSServer_WireCanWrite; this keeps the number.
+ */
+void
+ToriRSServer_WireCountDrop(const struct ToriRSServerWire* wire, uint32_t* session_counts,
+                           int pkt_name);
+
+/** Print `counts` (PKT_NAME_COUNT entries) as a table headed `title`, nothing
+ *  when every count is 0. */
+void
+ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const* title,
+                                uint32_t const* counts);
+
+/** The server-wide totals since boot, for the table printed at shutdown. */
+uint32_t const*
+ToriRSServer_WireDropTotals(void);
 
 #endif

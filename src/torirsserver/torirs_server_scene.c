@@ -580,6 +580,22 @@ ToriRSServer_CacheProfile(void)
                                       g_cache_revision, 0);
 }
 
+static int g_pack_revision;
+
+void
+ToriRSServer_SetPackRevision(int revision)
+{
+    assert(revision >= 0);
+    g_pack_revision = revision;
+}
+
+struct RSCache
+ToriRSServer_PackProfile(void)
+{
+    return RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
+                                      g_pack_revision > 0 ? g_pack_revision : g_cache_revision, 0);
+}
+
 struct ToriRSServerSceneWindow*
 ToriRSServer_SceneWindowRoot(void)
 {
@@ -1210,7 +1226,7 @@ ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* re
     records = *records_in;
     if( g_loc_configs )
         return g_loc_config_count;
-    profile = ToriRSServer_CacheProfile();
+    profile = ToriRSServer_PackProfile();
 
     ToriRSServer_IdSlotsDense(records.ids, records.count, &g_loc_config_slots);
     g_loc_config_count = ToriRSServer_IdSlotsUsed(&g_loc_config_slots);

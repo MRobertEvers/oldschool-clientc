@@ -260,6 +260,19 @@ login_is_239(const struct ToriRSServer* srv)
     return wire->revision >= 239;
 }
 
+/**
+ * Does this world speak the revision-1 login (the 2013 launch client)?
+ * A one-byte handshake answer, a login block of {version, RSA, XTEA} with no
+ * header fields, and a seven-byte response: see step_login_os1.
+ */
+static int
+login_is_os1(const struct ToriRSServer* srv)
+{
+    const struct ToriRSServerWire* wire = (srv && srv->wire) ? srv->wire
+                                                        : ToriRSServer_WireDefault();
+    return wire->revision == 1;
+}
+
 /*
  * TORIRSSERVER_STAFF_LEVEL: the staffModLevel every login is given at least
  * (an account with `admin = 1` always gets 2).
@@ -537,7 +550,10 @@ step_init(
 
     rsprot_buf_wrap(&buf, out, sizeof(out));
     rsprot_p1(&buf, 0);
-    rsprot_p8_12345678(&buf, (int64_t)SESSION_ID);
+    /* Revision 1 reads the status byte and nothing else: its login block has
+     * no session key to echo (Client.login, loginStep 3). */
+    if( !login_is_os1(srv) )
+        rsprot_p8_12345678(&buf, (int64_t)SESSION_ID);
     if( ToriRSServer_SessionSend(session, out, (int)buf.wpos) < 0 )
     {
         session->state = TORIRSSERVER_SESSION_DEAD;
@@ -665,10 +681,12 @@ login_finish(
     {
         /* fall through to the cipher arming below */
     }
-    else if( login_is_239(srv) )
+    else if( login_is_239(srv) || login_is_os1(srv) )
     {
         /*
          * LoginResponse.Ok is composed here and sent by the world login.
+         * Revision 1's response states the slot too (2, then staff level,
+         * player mod, the index, members), so it waits for the same reason.
          *
          * Everything it carries except one field is known now; that field is
          * `index`, the slot the client will treat as itself, and it is not.
@@ -716,6 +734,164 @@ login_finish(
     return 1;
 }
 
+/*
+ * Step 2 at revision 1: the 2013 launch client's login block, from its own
+ * writer (Client.login, loginStep 5):
+ *
+ *   p1 16 (login) or 18 (reconnect), p2 length, then
+ *   p4 version (1)
+ *   p2 RSA length, RSA { p1 10, p4 seed x4, p8 0, pjstr password }
+ *   XTEA keyed by the seed, whole 8-byte blocks only:
+ *     { pjstr username, p1 lowmem, 24-byte uid, p4 x16 archive CRCs }
+ *
+ * A reconnect carries the same block -- name and password -- and the client
+ * accepts a full login (2) in answer to it as well as reconnectDone (15). It
+ * is answered as a fresh login: the world's raise takes the character over
+ * from the dropped session, which is what the 239 seed handshake protects and
+ * this revision has nothing to say about. The CRCs are not checked; neither
+ * are they at the other revisions.
+ */
+static int
+step_login_os1(
+    struct ToriRSServerSession* session,
+    struct ToriRSServer* srv)
+{
+    struct RsprotBuf in;
+    struct RsprotBuf body;
+    struct rsa rsa;
+    uint8_t plain[512];
+    int payload_len;
+    int rsa_size;
+    int plain_len;
+    int body_off;
+    int body_len;
+    int version;
+    int32_t seed[4];
+    char user[64];
+    char pass[64];
+
+    if( session->in_len < 3 )
+        return 0;
+    if( session->in[0] != OSRS_LOGIN_GAMELOGIN && session->in[0] != OSRS_LOGIN_GAMERECONNECT )
+    {
+        fprintf(stderr, "torirsserver: expected opcode 16 or 18, got %d\n", session->in[0]);
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+    payload_len = (session->in[1] << 8) | session->in[2];
+    if( payload_len < 6 || payload_len > TORIRSSERVER_SESSION_IN_MAX - 3 )
+    {
+        fprintf(stderr, "torirsserver: bad login block length (%d)\n", payload_len);
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+    if( session->in_len < 3 + payload_len )
+        return 0;
+    if( session->in[0] == OSRS_LOGIN_GAMERECONNECT )
+        fprintf(stderr, "torirsserver: revision-1 reconnect, answered as a fresh login\n");
+    session->reconnect = 0;
+
+    rsprot_buf_wrap_read(&in, session->in + 3, (size_t)payload_len);
+    version = rsprot_g4_1234(&in);
+    rsa_size = rsprot_g2_12(&in);
+    body_off = 3 + 6 + rsa_size;
+    body_len = payload_len - 6 - rsa_size;
+    if( !rsprot_buf_ok(&in) || rsa_size <= 0 || body_len < 0 )
+    {
+        fprintf(stderr, "torirsserver: revision-1 login block malformed (rsa %d of %d)\n",
+                rsa_size, payload_len);
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+    if( version != 1 )
+    {
+        /* 6: "RuneScape has been updated! Please reload this page." */
+        uint8_t refused = 6;
+
+        fprintf(stderr, "torirsserver: revision-1 world, client announced version %d\n", version);
+        ToriRSServer_SessionSend(session, &refused, 1);
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+
+    if( rsa_init(&rsa, MOCK_RSA_D, MOCK_RSA_N) != 0 )
+    {
+        fprintf(stderr, "torirsserver: rsa_init failed\n");
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+    plain_len = rsa_crypt(&rsa, session->in + 9, (size_t)rsa_size, plain, sizeof(plain));
+    if( plain_len <= 0 )
+    {
+        fprintf(stderr, "torirsserver: rsa decrypt failed\n");
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+    rsprot_buf_wrap_read(&in, plain, (size_t)plain_len);
+    {
+        int check = rsprot_g1(&in);
+
+        if( check != 10 )
+        {
+            fprintf(stderr,
+                    "torirsserver: RSA check byte is %d, expected 10 — the client's "
+                    "modulus does not match this server's key\n",
+                    check);
+            session->state = TORIRSSERVER_SESSION_DEAD;
+            return 1;
+        }
+    }
+    for( int i = 0; i < 4; i++ )
+        seed[i] = rsprot_g4_1234(&in);
+    memcpy(session->seed, seed, sizeof(session->seed));
+    memset(session->presented_seed, 0, sizeof(session->presented_seed));
+    (void)rsprot_g8_12345678(&in);
+    rsprot_gjstr_copy(&in, pass, sizeof(pass));
+    if( !rsprot_buf_ok(&in) )
+    {
+        fprintf(stderr, "torirsserver: revision-1 RSA block truncated\n");
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+
+    xteas_decrypt((char*)session->in + body_off, body_len, seed);
+    rsprot_buf_wrap_read(&body, session->in + body_off, (size_t)body_len);
+    rsprot_gjstr_copy(&body, user, sizeof(user));
+    (void)rsprot_g1(&body); /* lowmem */
+    if( !rsprot_buf_ok(&body) || !user[0] )
+    {
+        fprintf(stderr, "torirsserver: revision-1 login body has no username\n");
+        session->state = TORIRSSERVER_SESSION_DEAD;
+        return 1;
+    }
+
+    if( srv->check_passwords && session->auth_async )
+    {
+        snprintf(session->auth_user, sizeof(session->auth_user), "%s", user);
+        snprintf(session->auth_pass, sizeof(session->auth_pass), "%s", pass);
+        memset(pass, 0, sizeof(pass));
+        session->auth_kind = TORIRSSERVER_SESSION_AUTH_PASSWORD;
+        memcpy(session->auth_seed, seed, sizeof(session->auth_seed));
+        session->auth_claimed = SESSION_ID;
+        session->auth_payload_len = payload_len;
+        session->state = TORIRSSERVER_SESSION_AUTH;
+        return 1;
+    }
+    if( srv->check_passwords )
+    {
+        enum ToriRSServerAuthResult auth = ToriRSServer_AuthLogin(user, pass);
+
+        memset(pass, 0, sizeof(pass));
+        if( login_refused(session, user, auth, OSRS_LOGIN_AUTH_PASSWORD) )
+            return 1;
+    }
+    memset(pass, 0, sizeof(pass));
+    /* SESSION_ID: this revision's block carries no session key, so there is
+     * nothing to mismatch. */
+    return login_finish(session, srv, user, seed, SESSION_ID, payload_len,
+                        ToriRSServer_AuthIsAdmin(user), ToriRSServer_AuthIsRecorded(user));
+}
+
 static int
 step_login(
     struct ToriRSServerSession* session,
@@ -738,6 +914,8 @@ step_login(
     int body_len = 0;
 
     assert(srv);
+    if( login_is_os1(srv) )
+        return step_login_os1(session, srv);
     if( session->in_len < 3 )
         return 0;
     /*
@@ -1011,6 +1189,25 @@ ToriRSServer_SessionSendLoginOk(struct ToriRSServerSession* session)
     session->login_ok_pending = 0;
     index = ToriRSServer_WirePlayerIndex(session->player->pid);
 
+    if( login_is_os1(session->player->world) )
+    {
+        /* Revision 1: 2, then staffmodlevel, playermod, the slot, members --
+         * five bytes the client reads before the first game packet, which it
+         * takes to be REBUILD_NORMAL without looking at the opcode. */
+        rsprot_buf_wrap(&out, body, sizeof(body));
+        rsprot_p1(&out, OSRS_LOGINRES_OK);
+        rsprot_p1(&out, session->staff_level);
+        rsprot_p1(&out, 0);
+        rsprot_p2_12(&out, index);
+        rsprot_p1(&out, 1);
+        if( ToriRSServer_SessionSend(session, body, (int)out.wpos) < 0 )
+        {
+            session->state = TORIRSSERVER_SESSION_DEAD;
+            return 0;
+        }
+        return 1;
+    }
+
     /*
      * 34 bytes of body behind a var-byte length.
      *
@@ -1184,6 +1381,32 @@ step_online(
             break; /* body still in flight; nothing consumed */
 
         name = wire->packetout_name(session->pending_opcode);
+
+        /*
+         * Revision 1 is the one wire whose client sends packets this engine
+         * has no input for at all (the 2013 client's window, camera and
+         * anticheat reports among them). Framed and dropped like any other
+         * unnamed opcode, but said once per opcode, so a click that does
+         * nothing can be told from one that was never routed.
+         */
+        if( name == PKTOUT_NAME_NONE && wire->revision == 1 )
+        {
+            static uint8_t told[256];
+
+            if( !told[session->pending_opcode & 0xff] )
+            {
+                char const* prot = wire->packetout_prot_name
+                                       ? wire->packetout_prot_name(session->pending_opcode)
+                                       : NULL;
+
+                told[session->pending_opcode & 0xff] = 1;
+                fprintf(stderr,
+                        "torirsserver: osrs1 <- op %d %s (%d byte(s)) has no engine input; "
+                        "dropped (said once)\n",
+                        session->pending_opcode, prot ? prot : "(not in the table)",
+                        payload_len);
+            }
+        }
 
         /*
          * TORIRSSERVER_TRACE_IN=1 -- the client->server half, the mirror of

@@ -113,6 +113,19 @@ ToriRSServer_CacheRevision(void);
 struct RSCache
 ToriRSServer_CacheProfile(void);
 /*
+ * The revision the SERVER PACK's client records were encoded under -- the
+ * content tree's `meta.ini` [cache] revision, which cachepack encodes with --
+ * and its profile. It equals the cache revision unless the served cache is
+ * another revision than the tree's (TORIRSSERVER_CACHE=cache.osrs1 over a tree
+ * unpacked from 243): then the cache is decoded with ToriRSServer_CacheProfile
+ * and every server-pack record with ToriRSServer_PackProfile, never one with
+ * the other's codec. 0 = follow the cache revision.
+ */
+void
+ToriRSServer_SetPackRevision(int revision);
+struct RSCache
+ToriRSServer_PackProfile(void);
+/*
  * The pristine cache, deliberately: the world reads the same directory JS5
  * serves. Every server-authored value reaches the runtime through the content
  * tree's text and the server band — nothing server-side needs a bake — and
@@ -5595,6 +5608,14 @@ struct ToriRSServerPlayer
      */
     int body_colour[TORIRSSERVER_APPEARANCE_COLOURS];
 
+    /**
+     * Packets the world emitted for this session that its wire could not
+     * carry, by canonical name (ToriRSServer_WireCountDrop). Printed as a
+     * table when the player leaves (ToriRSServer_WireDropTablePrint); an
+     * osrs1 session is where it fills up: the 2013 client has no ambient
+     * sounds, clans, world entities, ...
+     */
+    uint32_t wire_drops[PKT_NAME_COUNT];
 };
 
 /*

@@ -4367,7 +4367,7 @@ content_reload_check(
     assert(fields);
     assert(why);
     memset(&check, 0, sizeof(check));
-    check.profile = ToriRSServer_CacheProfile();
+    check.profile = ToriRSServer_PackProfile();
     check.kind = kind;
     check.fields = fields;
     if( g_band_register_problems )

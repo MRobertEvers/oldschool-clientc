@@ -229,7 +229,8 @@ send_packet(struct ToriRS_Network* net, int out_name, struct ProtoOutArgs const*
 /* ------------------------------------------------------------------ */
 
 static int const k_dx[8] = { -1, 0, 1, -1, 1, -1, 0, 1 };
-static int const k_dz[8] = { -1, -1, -1, 0, 0, 1, 1, 1 };
+/* ClientEntity.moveCode: 0 is north-west, z grows northward. */
+static int const k_dz[8] = { 1, 1, 1, 0, 0, -1, -1, -1 };
 
 struct Model
 {
@@ -384,6 +385,267 @@ apply_npc_info(struct ToriRS_Network* net, uint8_t const* data, int len)
     M.ncount = newcount;
 }
 
+/*
+ * OS1_E2E_AUDIT=1: one `audit:` line per id-bearing packet the server sent
+ * (interfaces, clientscripts, varps, objs, locs, songs, ...), for checking
+ * what the server's content asks of this client against what its cache has.
+ */
+static void
+audit_packet(struct RevPacket const* p)
+{
+    switch( p->packet_type )
+    {
+    case PKT_NAME_IF_OPENTOP:
+        printf("audit: if_opentop %d\n", p->_if_opentop.interface_id);
+        break;
+    case PKT_NAME_IF_OPENSUB:
+        printf("audit: if_opensub %d into %d:%d\n", p->_if_opensub.interface_id,
+               p->_if_opensub.target_uid >> 16, p->_if_opensub.target_uid & 0xffff);
+        break;
+    case PKT_NAME_RUNCLIENTSCRIPT:
+        printf("audit: runclientscript %d\n", p->_runclientscript->script_id);
+        break;
+    case PKT_NAME_VARP_SMALL:
+        printf("audit: varp %d\n", p->_varp_small.variable);
+        break;
+    case PKT_NAME_VARP_LARGE:
+        printf("audit: varp %d\n", p->_varp_large.variable);
+        break;
+    case PKT_NAME_IF_SETEVENTS:
+        printf("audit: if_setevents %d:%d\n", p->_if_setevents.component_id >> 16,
+               p->_if_setevents.component_id & 0xffff);
+        break;
+    case PKT_NAME_IF_SETTEXT:
+        printf("audit: if_settext %d:%d\n", p->_if_settext.component_id >> 16,
+               p->_if_settext.component_id & 0xffff);
+        break;
+    case PKT_NAME_IF_SETOBJECT:
+        printf("audit: obj %d (if_setobject %d:%d)\n", p->_if_setobject.obj_id,
+               p->_if_setobject.component_id >> 16, p->_if_setobject.component_id & 0xffff);
+        break;
+    case PKT_NAME_IF_SETMODEL:
+        printf("audit: if_setmodel %d:%d\n", p->_if_setmodel.component_id >> 16,
+               p->_if_setmodel.component_id & 0xffff);
+        break;
+    case PKT_NAME_IF_SETANIM:
+        printf("audit: seq %d (if_setanim)\n", p->_if_setanim.anim_id);
+        break;
+    case PKT_NAME_IF_SETNPCHEAD:
+        printf("audit: npc %d (if_setnpchead)\n", p->_if_setnpchead.npc_id);
+        break;
+    case PKT_NAME_UPDATE_INV_FULL:
+        printf("audit: inv %d into %d:%d\n", p->_update_inv_full.inv_id,
+               p->_update_inv_full.component_id >> 16, p->_update_inv_full.component_id & 0xffff);
+        for( int i = 0; i < p->_update_inv_full.size; i++ )
+            if( p->_update_inv_full.obj_ids[i] > 0 )
+                printf("audit: obj %d (inv)\n", p->_update_inv_full.obj_ids[i] - 1);
+        break;
+    case PKT_NAME_UPDATE_INV_PARTIAL:
+        printf("audit: inv %d into %d:%d\n", p->_update_inv_partial.inv_id,
+               p->_update_inv_partial.component_id >> 16,
+               p->_update_inv_partial.component_id & 0xffff);
+        for( int i = 0; i < p->_update_inv_partial.count; i++ )
+            if( p->_update_inv_partial.entries[i].obj_id > 0 )
+                printf("audit: obj %d (inv)\n", p->_update_inv_partial.entries[i].obj_id - 1);
+        break;
+    case PKT_NAME_MIDI_SONG:
+        printf("audit: song %d\n", p->_midi_song.id);
+        break;
+    case PKT_NAME_SYNTH_SOUND:
+        printf("audit: synth %d\n", p->_synth_sound.id);
+        break;
+    case PKT_NAME_LOC_ADD_CHANGE:
+        printf("audit: loc %d\n", p->_loc_add_change.loc_id);
+        break;
+    case PKT_NAME_OBJ_ADD:
+        printf("audit: obj %d (ground)\n", p->_obj_add.obj_id);
+        break;
+    case PKT_NAME_MESSAGE_GAME:
+        printf("audit: message \"%s\"\n", p->_message_game.text ? p->_message_game.text : "");
+        break;
+    default:
+        break;
+    }
+}
+
+/*
+ * Against this repo's own game server (torirsserver --rev osrs1 over
+ * cache.osrs1), which `make test-os1-torirsserver` starts: no scripted world
+ * to compare against, so the checks are the ones any rev-1 session must pass.
+ *
+ *   - the login answers 2 with a slot, and the first packet is REBUILD_NORMAL
+ *     placing the local player;
+ *   - every PLAYER_INFO / NPC_INFO reads exactly (the reader CHECKs it), the
+ *     local player is where the rebuild put it;
+ *   - a MOVE_GAMECLICK two tiles east walks it there over the next ticks;
+ *   - the logout button (`logout_com`, the combined id) is answered with
+ *     LOGOUT and the server closes the connection;
+ *   - every packet framed by the rev-1 table (an unknown opcode or a wrong
+ *     size closes the stream, which fails the logout check).
+ */
+static int
+run_torirsserver(int port, char const* rsa_exp, char const* rsa_mod, int logout_com)
+{
+    struct ToriRS_Network net;
+    int counts[PKT_NAME_COUNT];
+    int total = 0;
+    int player_infos = 0;
+    int npc_infos = 0;
+    int moved_at = -1;
+    int logout_at = -1;
+    int spawn_x = 0;
+    int spawn_z = 0;
+    int dest_x = 0;
+    int dest_z = 0;
+    int reached = 0;
+    int saw_logout = 0;
+    int closed = 0;
+    int const audit = getenv("OS1_E2E_AUDIT") != NULL;
+    uint64_t deadline;
+
+    memset(counts, 0, sizeof(counts));
+    run_js5(port);
+
+    ToriRS_Network_Init(&net, GameProtoRev_OSRS1(), rsa_exp, rsa_mod);
+    CHECK(net.rsa_ready, "rsa key");
+    {
+        char host[64];
+        snprintf(host, sizeof(host), "127.0.0.1:%d", port);
+        ToriRS_Network_ConnectLogin(&net, host, "os1srv", "password");
+    }
+    pump_out(&net, port);
+
+    deadline = now_ms() + 60000u;
+    while( now_ms() < deadline )
+    {
+        struct RevPacket packet;
+        int open = pump_in(&net);
+
+        pump_out(&net, port);
+        while( ToriRS_Network_PopPacket(&net, &packet) )
+        {
+            total++;
+            if( packet.packet_type > 0 && packet.packet_type < PKT_NAME_COUNT )
+                counts[packet.packet_type]++;
+            if( audit )
+                audit_packet(&packet);
+            if( packet.packet_type == PKT_NAME_REBUILD_NORMAL )
+            {
+                struct ProtoOutArgs a;
+
+                CHECK(total <= 2, "REBUILD_NORMAL is packet %d; the client takes the first "
+                      "packet after the login reply to be it", total);
+                CHECK(packet._map_rebuild.local_valid, "REBUILD_NORMAL without the placement");
+                M.base_x = (packet._map_rebuild.zonex - 6) * 8;
+                M.base_z = (packet._map_rebuild.zonez - 6) * 8;
+                M.lx = M.base_x + packet._map_rebuild.local_x;
+                M.lz = M.base_z + packet._map_rebuild.local_z;
+                M.level = packet._map_rebuild.local_level;
+                M.have_local = 1;
+                M.have_rebuild = 1;
+                spawn_x = M.lx;
+                spawn_z = M.lz;
+                printf("ok - login: reply 2, slot %d\n", net.local_index);
+                printf("ok - REBUILD_NORMAL: zone (%d,%d), %d keys, local player at (%d,%d,%d)\n",
+                       packet._map_rebuild.zonex, packet._map_rebuild.zonez,
+                       packet._map_rebuild.region_count, M.lx, M.lz, M.level);
+                memset(&a, 0, sizeof(a));
+                send_packet(&net, PKTOUT_NAME_MAP_BUILD_COMPLETE, &a);
+            }
+            else if( packet.packet_type == PKT_NAME_PLAYER_INFO )
+            {
+                CHECK(M.have_rebuild, "PLAYER_INFO before REBUILD_NORMAL");
+                apply_player_info(&net, packet._player_info.data, packet._player_info.length);
+                player_infos++;
+                if( player_infos == 1 )
+                    printf("ok - PLAYER_INFO 1 (%d bytes): local player at (%d,%d,%d), %d "
+                           "appearance(s)\n",
+                           packet._player_info.length, M.lx, M.lz, M.level,
+                           M.player_appearances);
+                if( player_infos == 3 && moved_at < 0 )
+                {
+                    struct ProtoOutArgs a;
+
+                    CHECK(M.lx == spawn_x && M.lz == spawn_z,
+                          "the local player drifted to (%d,%d) before any walk", M.lx, M.lz);
+                    dest_x = spawn_x + 2;
+                    dest_z = spawn_z;
+                    memset(&a, 0, sizeof(a));
+                    a.route_x = dest_x;
+                    a.route_z = dest_z;
+                    a.route_count = 0;
+                    send_packet(&net, PKTOUT_NAME_MOVE_GAMECLICK, &a);
+                    memset(&a, 0, sizeof(a));
+                    send_packet(&net, PKTOUT_NAME_NO_TIMEOUT, &a);
+                    memset(&a, 0, sizeof(a));
+                    a.command = "os1e2e";
+                    send_packet(&net, PKTOUT_NAME_CLIENT_CHEAT, &a);
+                    moved_at = player_infos;
+                    printf("     sent MOVE_GAMECLICK to (%d,%d)\n", dest_x, dest_z);
+                }
+                else if( moved_at >= 0 && !reached )
+                {
+                    printf("     tick +%d: local player at (%d,%d)\n", player_infos - moved_at,
+                           M.lx, M.lz);
+                    if( M.lx == dest_x && M.lz == dest_z )
+                        reached = player_infos - moved_at;
+                    CHECK(player_infos - moved_at <= 8, "the walk did not arrive in 8 ticks");
+                }
+                if( reached && logout_at < 0 && player_infos >= moved_at + reached + 2 )
+                {
+                    struct ProtoOutArgs a;
+
+                    memset(&a, 0, sizeof(a));
+                    a.combined_id = logout_com;
+                    send_packet(&net, PKTOUT_NAME_IF_BUTTON, &a);
+                    logout_at = player_infos;
+                    printf("     sent IF_BUTTON %d:%d (logout)\n", logout_com >> 16,
+                           logout_com & 0xffff);
+                }
+            }
+            else if( packet.packet_type == PKT_NAME_NPC_INFO )
+            {
+                apply_npc_info(&net, packet._npc_info.data, packet._npc_info.length);
+                npc_infos++;
+            }
+            else if( packet.packet_type == PKT_NAME_LOGOUT )
+            {
+                saw_logout = 1;
+            }
+            gameproto_free(&packet);
+        }
+        if( !open )
+        {
+            closed = 1;
+            break;
+        }
+        nap();
+    }
+
+    printf("ok - session: %d packets decoded (%d PLAYER_INFO, %d NPC_INFO, %d npcs tracked)\n",
+           total, player_infos, npc_infos, M.ncount);
+    if( audit )
+        for( int i = 0; i < M.ncount; i++ )
+            printf("audit: npc %d (npc_info)\n", M.ntype[M.ntracked[i]]);
+    for( int i = 1; i < PKT_NAME_COUNT; i++ )
+        if( counts[i] )
+            printf("     PKT_NAME %3d x%d\n", i, counts[i]);
+    CHECK(net.local_index > 0, "login reply slot %d", net.local_index);
+    CHECK(M.have_rebuild, "no REBUILD_NORMAL");
+    CHECK(player_infos >= 3, "PLAYER_INFO x%d", player_infos);
+    CHECK(reached, "the walk never arrived at (%d,%d); local player at (%d,%d)", dest_x, dest_z,
+          M.lx, M.lz);
+    printf("ok - walk: (%d,%d) -> (%d,%d) in %d tick(s)\n", spawn_x, spawn_z, dest_x, dest_z,
+           reached);
+    CHECK(logout_at >= 0, "never got as far as the logout");
+    CHECK(saw_logout, "no LOGOUT after the logout button");
+    CHECK(closed, "the server did not close the connection after LOGOUT");
+    printf("ok - logout: LOGOUT, then the server closed the connection\n");
+    ToriRS_Network_Free(&net);
+    printf("os1-torirsserver: client checks passed\n");
+    return 0;
+}
+
 int
 main(int argc, char** argv)
 {
@@ -404,11 +666,14 @@ main(int argc, char** argv)
         printf("os1-e2e: js5 checks passed\n");
         return 0;
     }
+    if( argc == 6 && !strcmp(argv[1], "--torirsserver") )
+        return run_torirsserver(atoi(argv[2]), argv[3], argv[4], atoi(argv[5]));
     if( argc != 4 )
     {
         fprintf(stderr, "usage: %s <port> <rsa_exp_hex> <rsa_mod_hex>\n"
-                        "       %s --js5-only <port>\n",
-                argv[0], argv[0]);
+                        "       %s --js5-only <port>\n"
+                        "       %s --torirsserver <port> <rsa_exp_hex> <rsa_mod_hex> <logout_com>\n",
+                argv[0], argv[0], argv[0]);
         return 2;
     }
     port = atoi(argv[1]);

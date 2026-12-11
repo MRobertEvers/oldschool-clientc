@@ -689,8 +689,23 @@ main(
     wire = rev_name ? ToriRSServer_WireByName(rev_name) : ToriRSServer_WireDefault();
     if( !wire )
     {
-        fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
+        fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
         return 1;
+    }
+    /*
+     * A revision-1 wire serves the revision-1 cache's client, so a world that
+     * did not say which cache revision it reads is reading that one. Stated
+     * rather than silent: the default (243) profile would misread cache.osrs1
+     * from its first config record.
+     */
+    if( wire->revision == 1 && !getenv("TORIRSSERVER_CACHE_REVISION") )
+    {
+#ifdef _WIN32
+        _putenv("TORIRSSERVER_CACHE_REVISION=1");
+#else
+        setenv("TORIRSSERVER_CACHE_REVISION", "1", 1);
+#endif
+        fprintf(stderr, "torirsserver: wire osrs1 -> TORIRSSERVER_CACHE_REVISION=1\n");
     }
 
     /*

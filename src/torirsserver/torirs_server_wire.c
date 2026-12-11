@@ -494,6 +494,8 @@ const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name)
 {
     assert(name);
+    if( strcmp(name, "osrs1") == 0 )
+        return ToriRSServer_Wire1();
     if( strcmp(name, "osrs230") == 0 )
         return ToriRSServer_Wire230();
     if( strcmp(name, "osrs239") == 0 )
@@ -623,6 +625,91 @@ ToriRSServer_WirePktName(int pkt_name)
     case PKT_NAME_SET_ACTIVE_WORLD: return "SET_ACTIVE_WORLD";
     case PKT_NAME_REBUILD_WORLDENTITY: return "REBUILD_WORLDENTITY";
     case PKT_NAME_WORLDENTITY_INFO: return "WORLDENTITY_INFO";
+    case PKT_NAME_ACCOUNT_FLAGS: return "ACCOUNT_FLAGS";
+    case PKT_NAME_ANIM_SPECIFIC: return "ANIM_SPECIFIC";
+    case PKT_NAME_CAM_LOOKAT_CYCLES: return "CAM_LOOKAT_CYCLES";
+    case PKT_NAME_CAM_MODE: return "CAM_MODE";
+    case PKT_NAME_CAM_MOVETO_ARC: return "CAM_MOVETO_ARC";
+    case PKT_NAME_CAM_ROTATEBY: return "CAM_ROTATEBY";
+    case PKT_NAME_CAM_ROTATETO: return "CAM_ROTATETO";
+    case PKT_NAME_CAM_SKYBOX: return "CAM_SKYBOX";
+    case PKT_NAME_CAM_SMOOTHRESET: return "CAM_SMOOTHRESET";
+    case PKT_NAME_CAM_TARGET: return "CAM_TARGET";
+    case PKT_NAME_CLANCHANNEL_DELTA: return "CLANCHANNEL_DELTA";
+    case PKT_NAME_CLANCHANNEL_FULL: return "CLANCHANNEL_FULL";
+    case PKT_NAME_CLANSETTINGS_DELTA: return "CLANSETTINGS_DELTA";
+    case PKT_NAME_CLANSETTINGS_FULL: return "CLANSETTINGS_FULL";
+    case PKT_NAME_CLEAR_ENTITIES: return "CLEAR_ENTITIES";
+    case PKT_NAME_DATA_LAND: return "DATA_LAND";
+    case PKT_NAME_DATA_LAND_DONE: return "DATA_LAND_DONE";
+    case PKT_NAME_DATA_LOC: return "DATA_LOC";
+    case PKT_NAME_DATA_LOC_DONE: return "DATA_LOC_DONE";
+    case PKT_NAME_ENABLE_TRACKING: return "ENABLE_TRACKING";
+    case PKT_NAME_FINISH_TRACKING: return "FINISH_TRACKING";
+    case PKT_NAME_GROUP_FULL: return "GROUP_FULL";
+    case PKT_NAME_GROUP_VAR: return "GROUP_VAR";
+    case PKT_NAME_HISCORE_REPLY: return "HISCORE_REPLY";
+    case PKT_NAME_IF_CLOSE: return "IF_CLOSE";
+    case PKT_NAME_IF_OPENCHAT: return "IF_OPENCHAT";
+    case PKT_NAME_IF_OPENMAIN: return "IF_OPENMAIN";
+    case PKT_NAME_IF_OPENMAIN_SIDE: return "IF_OPENMAIN_SIDE";
+    case PKT_NAME_IF_OPENOVERLAY: return "IF_OPENOVERLAY";
+    case PKT_NAME_IF_OPENSIDE: return "IF_OPENSIDE";
+    case PKT_NAME_IF_SETTAB: return "IF_SETTAB";
+    case PKT_NAME_IF_SETTAB_ACTIVE: return "IF_SETTAB_ACTIVE";
+    case PKT_NAME_LAST_LOGIN_INFO: return "LAST_LOGIN_INFO";
+    case PKT_NAME_LOC_ANIM_SPECIFIC: return "LOC_ANIM_SPECIFIC";
+    case PKT_NAME_LOGOUT_TRANSFER: return "LOGOUT_TRANSFER";
+    case PKT_NAME_LOGOUT_WITHREASON: return "LOGOUT_WITHREASON";
+    case PKT_NAME_MESSAGE_CLANCHANNEL: return "MESSAGE_CLANCHANNEL";
+    case PKT_NAME_MESSAGE_CLANCHANNEL_SYSTEM: return "MESSAGE_CLANCHANNEL_SYSTEM";
+    case PKT_NAME_MESSAGE_FRIENDCHANNEL: return "MESSAGE_FRIENDCHANNEL";
+    case PKT_NAME_MESSAGE_PRIVATE_ECHO: return "MESSAGE_PRIVATE_ECHO";
+    case PKT_NAME_MIDI_SONG_STOP: return "MIDI_SONG_STOP";
+    case PKT_NAME_MIDI_SWAP: return "MIDI_SWAP";
+    case PKT_NAME_NPC_ANIM_SPECIFIC: return "NPC_ANIM_SPECIFIC";
+    case PKT_NAME_NPC_HEADICON_SPECIFIC: return "NPC_HEADICON_SPECIFIC";
+    case PKT_NAME_NPC_INFO_LARGE: return "NPC_INFO_LARGE";
+    case PKT_NAME_NPC_SPOTANIM_SPECIFIC: return "NPC_SPOTANIM_SPECIFIC";
+    case PKT_NAME_OBJUNLOCK_RESET: return "OBJUNLOCK_RESET";
+    case PKT_NAME_OBJUNLOCK_UPDATE: return "OBJUNLOCK_UPDATE";
+    case PKT_NAME_OBJ_ADD_SPECIFIC: return "OBJ_ADD_SPECIFIC";
+    case PKT_NAME_OBJ_COUNT_SPECIFIC: return "OBJ_COUNT_SPECIFIC";
+    case PKT_NAME_OBJ_CUSTOMISE: return "OBJ_CUSTOMISE";
+    case PKT_NAME_OBJ_CUSTOMISE_SPECIFIC: return "OBJ_CUSTOMISE_SPECIFIC";
+    case PKT_NAME_OBJ_DEL_SPECIFIC: return "OBJ_DEL_SPECIFIC";
+    case PKT_NAME_OBJ_ENABLED_OPS_SPECIFIC: return "OBJ_ENABLED_OPS_SPECIFIC";
+    case PKT_NAME_OBJ_UNCUSTOMISE: return "OBJ_UNCUSTOMISE";
+    case PKT_NAME_OBJ_UNCUSTOMISE_SPECIFIC: return "OBJ_UNCUSTOMISE_SPECIFIC";
+    case PKT_NAME_OCULUS_SYNC: return "OCULUS_SYNC";
+    case PKT_NAME_PACKET_GROUP_START: return "PACKET_GROUP_START";
+    case PKT_NAME_PLAYER_SPOTANIM_SPECIFIC: return "PLAYER_SPOTANIM_SPECIFIC";
+    case PKT_NAME_PROJANIM_SPECIFIC: return "PROJANIM_SPECIFIC";
+    case PKT_NAME_REFLECTION_CHECKER: return "REFLECTION_CHECKER";
+    case PKT_NAME_RESET_INTERACTION_MODE: return "RESET_INTERACTION_MODE";
+    case PKT_NAME_SCRIPTEDPROJ_CHANGE: return "SCRIPTEDPROJ_CHANGE";
+    case PKT_NAME_SEND_PING: return "SEND_PING";
+    case PKT_NAME_SET_HEATMAP_ENABLED: return "SET_HEATMAP_ENABLED";
+    case PKT_NAME_SET_INTERACTION_MODE: return "SET_INTERACTION_MODE";
+    case PKT_NAME_SET_MULTIWAY: return "SET_MULTIWAY";
+    case PKT_NAME_SET_NPC_UPDATE_ORIGIN: return "SET_NPC_UPDATE_ORIGIN";
+    case PKT_NAME_SET_WEBSITE_TOKEN: return "SET_WEBSITE_TOKEN";
+    case PKT_NAME_SITE_SETTINGS: return "SITE_SETTINGS";
+    case PKT_NAME_SOUND_AREA: return "SOUND_AREA";
+    case PKT_NAME_TUT_FLASH: return "TUT_FLASH";
+    case PKT_NAME_TUT_OPEN: return "TUT_OPEN";
+    case PKT_NAME_UNKNOWN_STRING: return "UNKNOWN_STRING";
+    case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_FULL: return "UPDATE_FRIENDCHAT_CHANNEL_FULL";
+    case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER: return "UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER";
+    case PKT_NAME_UPDATE_STOCKMARKET_SLOT: return "UPDATE_STOCKMARKET_SLOT";
+    case PKT_NAME_UPDATE_TRADINGPOST: return "UPDATE_TRADINGPOST";
+    case PKT_NAME_UPDATE_UID192: return "UPDATE_UID192";
+    case PKT_NAME_URL_OPEN: return "URL_OPEN";
+    case PKT_NAME_VARCLAN: return "VARCLAN";
+    case PKT_NAME_VARCLAN_DISABLE: return "VARCLAN_DISABLE";
+    case PKT_NAME_VARCLAN_ENABLE: return "VARCLAN_ENABLE";
+    case PKT_NAME_VARP_LONG: return "VARP_LONG";
+    case PKT_NAME_ZBUF: return "ZBUF";
     /* A `?` here is not cosmetic: this switch is what the "not transcribed"
      * report prints, so a name missing from it turns a work item into an
      * anonymous one. */
@@ -670,4 +757,66 @@ ToriRSServer_WireCanWrite(const struct ToriRSServerWire* wire, int pkt_name)
                 wire->name, ToriRSServer_WirePktName(pkt_name));
     }
     return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drop accounting                                                     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * What a wire refused, counted. The once-only lines above say WHICH packets a
+ * revision cannot carry; these say HOW MANY the world tried to send, which is
+ * the number that tells a missing ambient loop (every few ticks) from a
+ * missing quest-journal refresh (once).
+ */
+static uint32_t g_drop_totals[PKT_NAME_COUNT];
+
+void
+ToriRSServer_WireCountDrop(const struct ToriRSServerWire* wire, uint32_t* session_counts,
+                           int pkt_name)
+{
+    assert(wire);
+    assert(session_counts);
+    assert(pkt_name > 0);
+    assert(pkt_name < PKT_NAME_COUNT);
+    (void)wire;
+    g_drop_totals[pkt_name]++;
+    session_counts[pkt_name]++;
+}
+
+uint32_t const*
+ToriRSServer_WireDropTotals(void)
+{
+    return g_drop_totals;
+}
+
+void
+ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const* title,
+                                uint32_t const* counts)
+{
+    uint64_t total = 0;
+    int names = 0;
+
+    assert(wire);
+    assert(title);
+    assert(counts);
+    for( int i = 1; i < PKT_NAME_COUNT; i++ )
+    {
+        if( counts[i] == 0 )
+            continue;
+        total += counts[i];
+        names++;
+    }
+    if( names == 0 )
+        return;
+    fprintf(stderr, "torirsserver: %s: %s dropped %llu packet(s) of %d kind(s) it cannot carry\n",
+            title, wire->name, (unsigned long long)total, names);
+    fprintf(stderr, "torirsserver:   %-36s %10s\n", "packet", "dropped");
+    for( int i = 1; i < PKT_NAME_COUNT; i++ )
+    {
+        if( counts[i] == 0 )
+            continue;
+        fprintf(stderr, "torirsserver:   %-36s %10u\n", ToriRSServer_WirePktName(i),
+                (unsigned)counts[i]);
+    }
 }

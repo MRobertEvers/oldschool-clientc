@@ -17010,6 +17010,16 @@ ToriRSServer_WorldRemovePlayer(
     snprintf(display_name, sizeof(display_name), "%s", player->display_name);
     snprintf(account_name, sizeof(account_name), "%s", player->account_name);
 
+    /* What this session's wire refused, before the slot is reused. */
+    {
+        char title[96];
+
+        snprintf(title, sizeof(title), "session '%s' ended", display_name);
+        ToriRSServer_WireDropTablePrint(srv->wire ? srv->wire : ToriRSServer_WireDefault(), title,
+                                        player->wire_drops);
+        memset(player->wire_drops, 0, sizeof(player->wire_drops));
+    }
+
     /*
      * `[logout]` (world_run_logout_trigger: in the logout phase when there was
      * one), and it runs *above* the save on purpose: a logout script's whole

@@ -361,7 +361,7 @@ ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)
     memset(&load, 0, sizeof(load));
     /* The declared revision decides every codec branch (rscache_profile.c), the
      * one cachepack encoded these records under (`meta.ini`). */
-    load.profile = ToriRSServer_CacheProfile();
+    load.profile = ToriRSServer_PackProfile();
 
     visited = ToriRSServer_ServPackEachRecord(pack, RSCACHE_DAT2_CONFIG_KIND_NPC, npc_load_record,
                                               &load);
@@ -402,7 +402,7 @@ ToriRSServer_NpcInfoLoadRecords(const struct ToriRSServerKindRecords* records)
     assert(records);
     ToriRSServer_NpcInfoFree();
     memset(&load, 0, sizeof(load));
-    load.profile = ToriRSServer_CacheProfile();
+    load.profile = ToriRSServer_PackProfile();
     for( int i = 0; i < records->count; i++ )
         npc_load_record(&load, records->ids[i], records->files[i], records->sizes[i]);
     qsort(g_npc_params, (size_t)g_npc_param_count, sizeof(*g_npc_params), compare_npc_param);

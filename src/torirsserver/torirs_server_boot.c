@@ -365,6 +365,35 @@ ToriRSServer_BootLoadContent(
     return 0;
 }
 
+/* `<content>/meta.ini` [cache] revision: the revision cachepack encoded the
+ * server pack's client records under. 0 when the file or the key is absent. */
+static int
+boot_content_revision(const char* content_dir)
+{
+    char path[600];
+    char line[256];
+    int in_cache = 0;
+    int revision = 0;
+    FILE* file;
+
+    assert(content_dir);
+    snprintf(path, sizeof(path), "%s/meta.ini", content_dir);
+    file = fopen(path, "rb");
+    if( !file )
+        return 0;
+    while( fgets(line, sizeof(line), file) )
+    {
+        int value;
+
+        if( line[0] == '[' )
+            in_cache = strncmp(line, "[cache]", 7) == 0;
+        else if( in_cache && sscanf(line, " revision = %d", &value) == 1 )
+            revision = value;
+    }
+    fclose(file);
+    return revision;
+}
+
 int
 ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
 {
@@ -375,6 +404,17 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
 
     ToriRSServer_WorldSetCacheDir(config->cache_dir);
     ToriRSServer_SetCacheRevision(config->cache_revision);
+    {
+        int pack_revision = boot_content_revision(config->content_dir);
+
+        ToriRSServer_SetPackRevision(pack_revision);
+        if( pack_revision > 0 && pack_revision != config->cache_revision )
+            fprintf(stderr,
+                    "torirsserver: the content tree is revision %d and the cache revision %d: "
+                    "server-pack records decode as %d, the cache as %d\n",
+                    pack_revision, config->cache_revision, pack_revision,
+                    config->cache_revision);
+    }
 
     /* Era feature table — approach model and nearest fallbacks. The server and
      * client must agree; this cache is OldSchool/dat2 so OSRS. */

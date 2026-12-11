@@ -332,7 +332,10 @@ ToriRSServer_SendLogout(
 
     assert(player);
     wire = (player->world && player->world->wire) ? player->world->wire : ToriRSServer_WireDefault();
-    if( ToriRSServer_WireOpcode(wire, PKT_NAME_LOGOUT_WITHREASON) >= 0 &&
+    /* Asked of the table directly: a revision without the reason byte (osrs1)
+     * has the plain LOGOUT, which is this packet's exact equivalent there and
+     * not a drop to report. */
+    if( wire->opcode && wire->opcode(PKT_NAME_LOGOUT_WITHREASON) >= 0 &&
         ToriRSServer_WireCanWrite(wire, PKT_NAME_LOGOUT_WITHREASON) )
         ToriRSServer_Send(player, PKT_NAME_LOGOUT_WITHREASON, body, 1, 0);
     else
@@ -372,8 +375,12 @@ ToriRSServer_Send(
      */
     wire = (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
     opcode = ToriRSServer_WireOpcode(wire, pkt_name);
-    if( opcode < 0 || !ToriRSServer_WireCanWrite(wire, pkt_name) )
+    if( opcode < 0 || !ToriRSServer_WireCanWrite(wire, pkt_name) ||
+        (wire->take_veto && wire->take_veto()) )
+    {
+        ToriRSServer_WireCountDrop(wire, player->wire_drops, pkt_name);
         return;
+    }
 
     check_frame_length(wire, pkt_name, opcode, len, var);
 
@@ -1004,6 +1011,18 @@ wire_is_v5(struct ToriRSServerPlayer* player)
     return wire->revision >= 239;
 }
 
+/** Does this player's world speak the revision-1 (2013 launch) streams?
+ *  Those are the classic bit sections with a different add record, a
+ *  different local placement order and a transformed extended-info block. */
+static int
+wire_is_os1(struct ToriRSServerPlayer const* player)
+{
+    struct ToriRSServer* srv = player ? player->world : NULL;
+    const struct ToriRSServerWire* wire =
+        (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
+    return wire->revision == 1;
+}
+
 /* Send whatever the caller just built into `buf`. */
 static void
 flush(
@@ -1199,17 +1218,40 @@ send_rebuild_normal_at(
         int32_t keys[9 * 4];
         int n = 0;
 
+        /*
+         * The revision-1 client leaves some squares out of its walk around
+         * Tutorial Island (Client.rebuildPacket: with the build centre in
+         * square 48|49,48 or 48,148 it skips z 49, 149, 147, x 50 and 49,47)
+         * and pairs keys with the squares it kept, in order. A key for a
+         * square it skipped shifts every later key onto the wrong square, and
+         * those maps never decrypt. So the same squares are left out here.
+         */
+        int const os1_skip = wire_is_os1(player) &&
+                             ((((zone_x / 8) == 48 || (zone_x / 8) == 49) && (zone_z / 8) == 48) ||
+                              ((zone_x / 8) == 48 && (zone_z / 8) == 148));
+
         assert(count <= 9);
         for( int mx = sq_x0; mx <= sq_x1; mx++ )
             for( int mz = sq_z0; mz <= sq_z1; mz++ )
             {
+                if( os1_skip && (mz == 49 || mz == 149 || mz == 147 || mx == 50 ||
+                                 (mx == 49 && mz == 47)) )
+                    continue;
                 squares[n * 2] = mx;
                 squares[n * 2 + 1] = mz;
                 n++;
             }
-        assert(n == count);
+        assert(n <= count);
+        count = n;
         ToriRSServer_MapKeysFill(wire_for(player), squares, count, keys);
-        if( pl && pl->rebuild_normal )
+        if( pl && pl->rebuild_normal_placed )
+        {
+            /* The rebuild states where the player stands in the new scene
+             * (osrs1): scene-local to the window this packet builds. */
+            pl->rebuild_normal_placed(&buf, player->x - base_x, player->z - base_z,
+                                      player->level, zone_x, zone_z, keys, count);
+        }
+        else if( pl && pl->rebuild_normal )
         {
             /* Every writer is handed the keys; its layout decides. V2 (237 on)
              * has no key block -- OldSchool stores map archives in the clear
@@ -3417,6 +3459,10 @@ ToriRSServer_SendUpdatePid(
     int local_pid)
 {
     struct RsprotBuf buf;
+    /* Revision 1 has no UPDATE_PID: its login reply states the slot
+     * (ToriRSServer_SessionSendLoginOk), so this is carried, not dropped. */
+    if( wire_is_os1(player) )
+        return;
     open_packet(&buf, 8);
     rsprot_p2_12(&buf, local_pid);
     rsprot_p1(&buf, 0); /* members flag */
@@ -4445,7 +4491,7 @@ hint_arrow_flush(struct ToriRSServerPlayer* player)
          * defines HINT_ARROW today, so the else branch is unreachable now and
          * is here to keep the two halves from disagreeing the day it is not.
          */
-        id = wire_is_v5(player) ? ToriRSServer_WirePlayerIndex(hint->pid) : hint->pid;
+        id = (wire_is_v5(player) || wire_is_os1(player)) ? ToriRSServer_WirePlayerIndex(hint->pid) : hint->pid;
         break;
     case TORIRSSERVER_HINT_ARROW_COORD:
     case TORIRSSERVER_HINT_ARROW_COORD_WEST:
@@ -4547,7 +4593,11 @@ ToriRSServer_PacketGroupEnd(struct ToriRSServerPlayer* player)
     group->open = 0;
     if( group->len == 0 )
         return;
-    if( group->wire_bytes <= 0xffff && ToriRSServer_WireOpcode(wire, PKT_NAME_PACKET_GROUP_START) >= 0 )
+    /* Asked of the table directly, not through ToriRSServer_WireOpcode: a
+     * revision without the group header sends the same packets ungrouped,
+     * which is not a drop to report. */
+    if( group->wire_bytes <= 0xffff && wire->opcode &&
+        wire->opcode(PKT_NAME_PACKET_GROUP_START) >= 0 )
     {
         struct RsprotBuf buf;
 
@@ -5300,6 +5350,239 @@ put_player_extended(
 }
 
 /* ------------------------------------------------------------------ */
+/* Revision 1 (the 2013 launch client) entity blocks                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Revision 1 keeps the classic bit sections but moves and disguises nearly
+ * every field around them. Everything below is transcribed from the client's
+ * own readers (Client.getPlayerPos*, getNpcPos*, ClientPlayer.setAppearance);
+ * the byte transforms are the client's g1_alt1 (b-128: written add128),
+ * g1_alt2 (-b: neg), g1_alt3 (128-b: sub128), g2_alt1 (little-endian),
+ * g2_alt2 (hi, lo-128: p2_12_add128) and g2_alt3 (lo-128, hi: p2_21_add128).
+ */
+
+/* The client's 3-bit facing of a new entity indexes ANGLE_TO_DIR =
+ * {768, 1024, 1280, 512, 1536, 256, 0, 1792}; pick the entry nearest `yaw`
+ * (0 south, 512 west, 1024 north, 1536 east, the server's own convention). */
+static int
+os1_facing_from_yaw(int yaw)
+{
+    static const int k_angle[8] = { 768, 1024, 1280, 512, 1536, 256, 0, 1792 };
+    int best = 6;
+    int best_gap = 4096;
+
+    for( int i = 0; i < 8; i++ )
+    {
+        int gap = ((yaw - k_angle[i]) % 2048 + 2048) % 2048;
+        if( gap > 1024 )
+            gap = 2048 - gap;
+        if( gap < best_gap )
+        {
+            best_gap = gap;
+            best = i;
+        }
+    }
+    return best;
+}
+
+/* An entity target as this client names it: npcs by this client's slot,
+ * players as 32768 + the player's client index (pool pid + 1, the index the
+ * login reply and the add records carry), 65535 for none. */
+static int
+os1_face_entity(
+    struct ToriRSServerPlayer const* recipient,
+    int face_entity)
+{
+    if( face_entity < 0 )
+        return 0xffff;
+    if( face_entity >= TORIRSSERVER_FACE_PLAYER_BASE )
+        return TORIRSSERVER_FACE_PLAYER_BASE +
+               ToriRSServer_WirePlayerIndex(face_entity - TORIRSSERVER_FACE_PLAYER_BASE);
+    {
+        int const slot = ToriRSServer_FaceEntityForClient(recipient, face_entity);
+        return slot < 0 ? 0xffff : slot;
+    }
+}
+
+/*
+ * The revision-1 appearance block (ClientPlayer.setAppearance): gender, a PK
+ * skull byte and a prayer-icon byte (both signed, -1 none), the classic slot
+ * array (0x100 + kit, 0x200 + obj, 0xFFFF + npc for a transmog), five
+ * colours, seven anims, the name as a NUL string, combat level, and a 16-bit
+ * skill level.
+ */
+static void
+put_appearance_os1(
+    struct RsprotBuf* buf,
+    const struct ToriRSServerPlayer* player)
+{
+    int slots[APPEARANCE_SLOT_COUNT];
+    int headicon = rsprot_appearance_headicon_index(player->headicons);
+
+    appearance_slots(player, slots);
+    rsprot_p1(buf, (uint8_t)player->gender);
+    rsprot_p1(buf, 255); /* headiconPk: none */
+    rsprot_p1(buf, headicon < 0 ? 255 : headicon);
+    if( player->transmog_npc >= 0 )
+    {
+        rsprot_p2_12(buf, APPEARANCE_WIRE_TRANSMOG);
+        rsprot_p2_12(buf, player->transmog_npc);
+    }
+    else
+    {
+        put_appearance_slots(buf, APPEARANCE_ENC_CLASSIC, slots);
+    }
+    for( int i = 0; i < APPEARANCE_COLOUR_COUNT; i++ )
+        rsprot_p1(buf, (uint8_t)player->body_colour[i]);
+    {
+        int anims[7] = {
+            player->readyanim, player->turnanim, player->walkanim,
+            player->walkanim_b, player->walkanim_l, player->walkanim_r,
+            player->runanim
+        };
+        for( int i = 0; i < 7; i++ )
+            rsprot_p2_12(buf, anims[i] < 0 ? 65535 : anims[i]);
+    }
+    rsprot_pjstr(buf, player->display_name);
+    rsprot_p1(buf, (uint8_t)ToriRSServer_CombatLevel(player));
+    rsprot_p2_12(buf, 0); /* skill level */
+}
+
+/* Server PMASK bit -> the revision-1 client's bit. BIG (0x40) says a second
+ * mask byte follows. */
+static uint32_t
+os1_player_mask(uint32_t mask)
+{
+    uint32_t out = 0;
+
+    if( mask & TORIRSSERVER_PMASK_APPEARANCE )
+        out |= 0x2;
+    if( mask & TORIRSSERVER_PMASK_SEQUENCE )
+        out |= 0x10;
+    if( mask & TORIRSSERVER_PMASK_FACE_ENTITY )
+        out |= 0x20;
+    if( mask & TORIRSSERVER_PMASK_SAY )
+        out |= 0x1;
+    if( mask & TORIRSSERVER_PMASK_DAMAGE )
+        out |= 0x8;
+    if( mask & TORIRSSERVER_PMASK_FACE_COORD )
+        out |= 0x80;
+    if( mask & TORIRSSERVER_PMASK_CHAT )
+        out |= 0x4;
+    if( mask & TORIRSSERVER_PMASK_SPOTANIM )
+        out |= 0x200;
+    if( mask & TORIRSSERVER_PMASK_EXACT_MOVE )
+        out |= 0x100;
+    if( mask & TORIRSSERVER_PMASK_DAMAGE2 )
+        out |= 0x400;
+    return out;
+}
+
+/*
+ * A player's revision-1 extended block, in the client's read order:
+ * chat 0x4, appearance 0x2, exact move 0x100, face entity 0x20, face coord
+ * 0x80, anim 0x10, spotanim 0x200, second hit 0x400, say 0x1, hit 0x8.
+ */
+static void
+put_player_extended_os1(
+    struct RsprotBuf* buf,
+    struct ToriRSServerPlayer const* recipient,
+    struct ToriRSServerPlayer* player,
+    int force_appearance)
+{
+    uint32_t mask = player->masks & TORIRSSERVER_PMASK_CLASSIC;
+    uint32_t wire;
+
+    if( force_appearance )
+    {
+        mask |= TORIRSSERVER_PMASK_APPEARANCE;
+        if( player->face_entity != -1 )
+            mask |= TORIRSSERVER_PMASK_FACE_ENTITY;
+    }
+    wire = os1_player_mask(mask);
+    if( wire > 0xff )
+    {
+        wire |= 0x40;
+        rsprot_p1(buf, (int32_t)(wire & 0xff));
+        rsprot_p1(buf, (int32_t)((wire >> 8) & 0xff));
+    }
+    else
+    {
+        rsprot_p1(buf, (int32_t)wire);
+    }
+
+    if( wire & 0x4 )
+    {
+        rsprot_p2_12(buf, player->chat_colour_effect);
+        rsprot_p1(buf, player->chat_type);
+        rsprot_p1(buf, player->chat_len);
+        rsprot_pdata(buf, player->chat_data, (size_t)player->chat_len);
+    }
+    if( wire & 0x2 )
+    {
+        uint8_t block[512];
+        struct RsprotBuf ap;
+
+        rsprot_buf_wrap(&ap, block, sizeof(block));
+        put_appearance_os1(&ap, player);
+        assert(rsprot_buf_ok(&ap));
+        if( ap.wpos > 0xff )
+            buf->err |= RSPROT_BUF_ERR_RANGE;
+        rsprot_p1_sub128(buf, (int32_t)ap.wpos);
+        rsprot_pdata_rev(buf, block, (int32_t)ap.wpos);
+    }
+    if( wire & 0x100 )
+    {
+        int origin_x = ToriRSServer_SceneOrigin(recipient->zone_x);
+        int origin_z = ToriRSServer_SceneOrigin(recipient->zone_z);
+
+        rsprot_p1(buf, (player->exact_start_x - origin_x) & 0xff);
+        rsprot_p1_neg(buf, (player->exact_start_z - origin_z) & 0xff);
+        rsprot_p1(buf, (player->exact_end_x - origin_x) & 0xff);
+        rsprot_p1_add128(buf, (player->exact_end_z - origin_z) & 0xff);
+        rsprot_p2_12_add128(buf, player->exact_end_cycle);
+        rsprot_p2_12(buf, player->exact_start_cycle);
+        rsprot_p1_neg(buf, player->exact_direction & 3);
+    }
+    if( wire & 0x20 )
+        rsprot_p2_21_add128(buf, os1_face_entity(recipient, player->face_entity));
+    if( wire & 0x80 )
+    {
+        rsprot_p2_12_add128(buf, player->face_x);
+        rsprot_p2_21(buf, player->face_z);
+    }
+    if( wire & 0x10 )
+    {
+        TORIRSSERVER_WIRE_CLIENT_ID(player->anim_id);
+        rsprot_p2_12_add128(buf, player->anim_id < 0 ? 65535 : player->anim_id);
+        rsprot_p1_neg(buf, player->anim_delay);
+    }
+    if( wire & 0x200 )
+    {
+        TORIRSSERVER_WIRE_CLIENT_ID(player->spotanim_id);
+        rsprot_p2_21(buf, player->spotanim_id < 0 ? 65535 : player->spotanim_id);
+        rsprot_p4_1234(buf, player->spotanim_height_delay);
+    }
+    if( wire & 0x400 )
+    {
+        rsprot_p1_add128(buf, player->hitmarks[1].damage);
+        rsprot_p1_sub128(buf, player->hitmarks[1].type);
+        rsprot_p1(buf, player->hitpoints);
+        rsprot_p1_neg(buf, player->max_hitpoints);
+    }
+    if( wire & 0x1 )
+        rsprot_pjstr(buf, player->say);
+    if( wire & 0x8 )
+    {
+        rsprot_p1_add128(buf, player->damage);
+        rsprot_p1_sub128(buf, player->damage_type);
+        rsprot_p1_add128(buf, player->hitpoints);
+        rsprot_p1(buf, player->max_hitpoints);
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /* Zones                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -5686,7 +5969,14 @@ ToriRSServer_EncodeZoneSub(
      */
     code = wire->zone_sub_code ? wire->zone_sub_code(pkt_name) : -1;
     if( code < 0 )
+    {
+        /* A zone's shared record belongs to no one session: counted into the
+         * server-wide table only (g_zone_shared_drops is that sink). */
+        static uint32_t g_zone_shared_drops[PKT_NAME_COUNT];
+
+        ToriRSServer_WireCountDrop(wire, g_zone_shared_drops, pkt_name);
         return 0;
+    }
     rsprot_buf_wrap(&buf, dst, (size_t)max);
     rsprot_p1(&buf, code);
     if( !zone_sub_payload(&buf, event, wire) || !rsprot_buf_ok(&buf) )
@@ -6454,6 +6744,7 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
     int nearby[TORIRSSERVER_PLAYER_MAX];
     int nearby_count;
     int kept_count = 0;
+    int const os1 = wire_is_os1(player);
 
     open_packet(&buf, 4096);
 
@@ -6597,13 +6888,24 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
         rsprot_pbits(&buf, 2, 3);
         rsprot_pbits(&buf, 2, player->level);
         rsprot_pbits(&buf, 7, local_x & 0x7f);
-        rsprot_pbits(&buf, 7, local_z & 0x7f);
-        /* jump: snap rather than glide. Cleared for a short `p_teleport` —
-         * see `tele_glide`. The client already reads this: op-3 with the bit
-         * down and a delta inside the scene pushes a walk step
-         * (`World_EntityPathingJump`), so the player walks off the tile. */
-        rsprot_pbits(&buf, 1, player->tele_glide ? 0 : 1);
-        rsprot_pbits(&buf, 1, extended);
+        if( os1 )
+        {
+            /* Revision 1 reads the extended bit between x and z, and the
+             * jump bit last (Client.getPlayerPosLocal). */
+            rsprot_pbits(&buf, 1, extended);
+            rsprot_pbits(&buf, 7, local_z & 0x7f);
+            rsprot_pbits(&buf, 1, player->tele_glide ? 0 : 1);
+        }
+        else
+        {
+            rsprot_pbits(&buf, 7, local_z & 0x7f);
+            /* jump: snap rather than glide. Cleared for a short `p_teleport` —
+             * see `tele_glide`. The client already reads this: op-3 with the bit
+             * down and a delta inside the scene pushes a walk step
+             * (`World_EntityPathingJump`), so the player walks off the tile. */
+            rsprot_pbits(&buf, 1, player->tele_glide ? 0 : 1);
+            rsprot_pbits(&buf, 1, extended);
+        }
     }
     else if( player->move_count == 2 )
     {
@@ -6810,11 +7112,26 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
          * hull is carrying them over, not at their pool coordinate. */
         dx = other->obs_x - player->obs_x;
         dz = other->obs_z - player->obs_z;
-        rsprot_pbits(&buf, 11, pid);
-        rsprot_pbits(&buf, 5, dx & 0x1f);
-        rsprot_pbits(&buf, 5, dz & 0x1f);
-        rsprot_pbits(&buf, 1, 1); /* jump: appear on the tile, do not glide to it */
-        rsprot_pbits(&buf, 1, 1); /* extended info follows — the appearance */
+        if( os1 )
+        {
+            /* Revision 1's add (Client.getPlayerPosNewVis): the client index
+             * (pool pid + 1, as the login reply named the local player), dz,
+             * a 3-bit facing, dx, jump, extended. */
+            rsprot_pbits(&buf, 11, ToriRSServer_WirePlayerIndex(pid));
+            rsprot_pbits(&buf, 5, dz & 0x1f);
+            rsprot_pbits(&buf, 3, os1_facing_from_yaw(other->orientation));
+            rsprot_pbits(&buf, 5, dx & 0x1f);
+            rsprot_pbits(&buf, 1, 1);
+            rsprot_pbits(&buf, 1, 1);
+        }
+        else
+        {
+            rsprot_pbits(&buf, 11, pid);
+            rsprot_pbits(&buf, 5, dx & 0x1f);
+            rsprot_pbits(&buf, 5, dz & 0x1f);
+            rsprot_pbits(&buf, 1, 1); /* jump: appear on the tile, do not glide to it */
+            rsprot_pbits(&buf, 1, 1); /* extended info follows — the appearance */
+        }
 
         queued_new[queued_count] = 1;
         queued[queued_count++] = other;
@@ -6831,7 +7148,12 @@ ToriRSServer_SendPlayerInfo(struct ToriRSServerPlayer* player)
 
     /* --- extended info, byte aligned, in the order the bits queued it --- */
     for( int i = 0; i < queued_count; i++ )
-        put_player_extended(&buf, player, queued[i], queued_new[i]);
+    {
+        if( os1 )
+            put_player_extended_os1(&buf, player, queued[i], queued_new[i]);
+        else
+            put_player_extended(&buf, player, queued[i], queued_new[i]);
+    }
 
     flush(player, &buf, OP_PLAYER_INFO, 2);
 
@@ -8312,6 +8634,91 @@ put_npc_extended(
 }
 
 /*
+ * An npc's revision-1 extended block (Client.getNpcPosExtended): a one-byte
+ * mask in a different bit space, read in the order hit 0x80, face entity
+ * 0x4, face coord 0x2, spotanim 0x1, anim 0x8, change type 0x40, say 0x20,
+ * second hit 0x10 -- each with the client's byte transforms.
+ */
+static void
+put_npc_extended_os1(
+    struct RsprotBuf* buf,
+    struct ToriRSServerPlayer const* recipient,
+    struct ToriRSServerNpc* npc,
+    int force_face_latch,
+    int force_type_latch)
+{
+    uint32_t mask = npc->masks & 0xff;
+    uint32_t wire = 0;
+
+    if( !npc_shows_hitsplat(npc) )
+        mask &= ~(uint32_t)(TORIRSSERVER_NMASK_DAMAGE | TORIRSSERVER_NMASK_DAMAGE2);
+    if( force_face_latch && npc->face_entity != -1 )
+        mask |= TORIRSSERVER_NMASK_FACE_ENTITY;
+    if( force_type_latch )
+        mask |= TORIRSSERVER_NMASK_CHANGE_TYPE;
+
+    if( mask & TORIRSSERVER_NMASK_DAMAGE2 )
+        wire |= 0x10;
+    if( mask & TORIRSSERVER_NMASK_ANIM )
+        wire |= 0x08;
+    if( mask & TORIRSSERVER_NMASK_FACE_ENTITY )
+        wire |= 0x04;
+    if( mask & TORIRSSERVER_NMASK_SAY )
+        wire |= 0x20;
+    if( mask & TORIRSSERVER_NMASK_DAMAGE )
+        wire |= 0x80;
+    if( mask & TORIRSSERVER_NMASK_CHANGE_TYPE )
+        wire |= 0x40;
+    if( mask & TORIRSSERVER_NMASK_SPOTANIM )
+        wire |= 0x01;
+    if( mask & TORIRSSERVER_NMASK_FACE_COORD )
+        wire |= 0x02;
+    rsprot_p1(buf, (int32_t)wire);
+
+    if( wire & 0x80 )
+    {
+        rsprot_p1(buf, npc->damage);
+        rsprot_p1_neg(buf, npc->damage_type);
+        rsprot_p1_add128(buf, npc->hitpoints);
+        rsprot_p1_add128(buf, npc->max_hitpoints);
+    }
+    if( wire & 0x04 )
+        rsprot_p2_21(buf, os1_face_entity(recipient, npc->face_entity));
+    if( wire & 0x02 )
+    {
+        rsprot_p2_21_add128(buf, npc->face_x);
+        rsprot_p2_21_add128(buf, npc->face_z);
+    }
+    if( wire & 0x01 )
+    {
+        TORIRSSERVER_WIRE_CLIENT_ID(npc->spotanim_id);
+        rsprot_p2_21(buf, npc->spotanim_id < 0 ? 65535 : npc->spotanim_id);
+        rsprot_p4_1234(buf, npc->spotanim_height_delay);
+    }
+    if( wire & 0x08 )
+    {
+        TORIRSSERVER_WIRE_CLIENT_ID(npc->anim_id);
+        rsprot_p2_21_add128(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
+        rsprot_p1_add128(buf, npc->anim_delay);
+    }
+    if( wire & 0x40 )
+    {
+        g_npc_transformation_writes++;
+        TORIRSSERVER_WIRE_CLIENT_ID(force_type_latch ? npc->type : npc->change_type);
+        rsprot_p2_12(buf, force_type_latch ? npc->type : npc->change_type);
+    }
+    if( wire & 0x20 )
+        rsprot_pjstr(buf, npc->say);
+    if( wire & 0x10 )
+    {
+        rsprot_p1_sub128(buf, npc->hitmarks[1].damage);
+        rsprot_p1_sub128(buf, npc->hitmarks[1].type);
+        rsprot_p1_sub128(buf, npc->hitpoints);
+        rsprot_p1_add128(buf, npc->max_hitpoints);
+    }
+}
+
+/*
  * This observer's npc view radius, and the tick's update to it.
  *
  * Split from the encoder body so the three view tests and the zone query all
@@ -8672,6 +9079,8 @@ npc_info_encode(struct ToriRSServerPlayer* player)
                     TORIRSSERVER_NPC_VIEW_TILES);
         }
     }
+
+    int const os1 = wire_is_os1(player);
 
     if( wire_is_v5(player) )
     {
@@ -9210,11 +9619,26 @@ npc_info_encode(struct ToriRSServerPlayer* player)
             /* This client's name for the npc, same as the v5 path — the
              * classic client keys its npc table by this index too, it is just
              * 14 bits wide instead of 16. */
-            rsprot_pbits(&buf, TORIRSSERVER_NPC_SLOT_BITS, ToriRSServer_SlotMapAcquire(player, slot));
-            rsprot_pbits(&buf, TORIRSSERVER_NPC_TYPE_BITS, npc_initial_wire_type(npc));
-            rsprot_pbits(&buf, 5, dx & 0x1f);
-            rsprot_pbits(&buf, 5, dz & 0x1f);
-            rsprot_pbits(&buf, 1, extended);
+            if( os1 )
+            {
+                /* Revision 1's add (Client.getNpcPosNewVis): a 15-bit slot,
+                 * the 3-bit facing, dz, extended, jump, the 14-bit type, dx. */
+                rsprot_pbits(&buf, 15, ToriRSServer_SlotMapAcquire(player, slot));
+                rsprot_pbits(&buf, 3, npc->face_dir & 7);
+                rsprot_pbits(&buf, 5, dz & 0x1f);
+                rsprot_pbits(&buf, 1, extended);
+                rsprot_pbits(&buf, 1, 1);
+                rsprot_pbits(&buf, 14, npc_initial_wire_type(npc) & 0x3fff);
+                rsprot_pbits(&buf, 5, dx & 0x1f);
+            }
+            else
+            {
+                rsprot_pbits(&buf, TORIRSSERVER_NPC_SLOT_BITS, ToriRSServer_SlotMapAcquire(player, slot));
+                rsprot_pbits(&buf, TORIRSSERVER_NPC_TYPE_BITS, npc_initial_wire_type(npc));
+                rsprot_pbits(&buf, 5, dx & 0x1f);
+                rsprot_pbits(&buf, 5, dz & 0x1f);
+                rsprot_pbits(&buf, 1, extended);
+            }
             if( extended )
                 npc_queue_push(queued, &queued_count, slot, force_face, force_type);
         }
@@ -9223,12 +9647,42 @@ npc_info_encode(struct ToriRSServerPlayer* player)
         kept[kept_count++] = slot;
     }
 
-    rsprot_pbits(&buf, TORIRSSERVER_NPC_SLOT_BITS, TORIRSSERVER_NPC_TERMINATOR);
-    rsprot_buf_bit_end(&buf);
+    if( os1 )
+    {
+        /*
+         * Revision 1 reads adds `while (bitsLeft(psize) >= 27)`, where the
+         * bits left run to the end of the PACKET, extended blocks included. So
+         * the 15-bit terminator is written only when the client will read it:
+         * written when there is room, it is consumed; written when there is
+         * not, it is left over as the extended block's first byte. Encode the
+         * blocks first to know their length.
+         */
+        uint8_t extended_data[4096];
+        struct RsprotBuf extended_buf;
+        int32_t p;
+        int32_t with_terminator;
 
-    for( int i = 0; i < queued_count; i++ )
-        put_npc_extended(&buf, player, &srv->npcs[queued[i].slot], queued[i].force_face,
-                         queued[i].force_type);
+        rsprot_buf_wrap(&extended_buf, extended_data, sizeof(extended_data));
+        for( int i = 0; i < queued_count; i++ )
+            put_npc_extended_os1(&extended_buf, player, &srv->npcs[queued[i].slot],
+                                 queued[i].force_face, queued[i].force_type);
+        assert(rsprot_buf_ok(&extended_buf));
+        p = buf.bit_wpos;
+        with_terminator = ((p + 15 + 7) / 8) * 8 + 8 * extended_buf.wpos - p;
+        if( with_terminator >= 27 )
+            rsprot_pbits(&buf, 15, 32767);
+        rsprot_buf_bit_end(&buf);
+        rsprot_pdata(&buf, extended_data, extended_buf.wpos);
+    }
+    else
+    {
+        rsprot_pbits(&buf, TORIRSSERVER_NPC_SLOT_BITS, TORIRSSERVER_NPC_TERMINATOR);
+        rsprot_buf_bit_end(&buf);
+
+        for( int i = 0; i < queued_count; i++ )
+            put_npc_extended(&buf, player, &srv->npcs[queued[i].slot], queued[i].force_face,
+                             queued[i].force_type);
+    }
 
     flush(player, &buf, OP_NPC_INFO, 2);
 
