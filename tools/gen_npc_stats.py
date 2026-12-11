@@ -537,6 +537,22 @@ def death_drop_for_page(title: str, dropversion: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 
 
+def load_cache_params(gamevals: set[str]) -> dict[str, dict[str, str]]:
+    """gameval -> {param name: value} as the cache's copy of the record
+    (configs/all.npc) states it, for the npcs named."""
+    out: dict[str, dict[str, str]] = {}
+    current = None
+    with open(os.path.join(CONTENT, "configs", "all.npc"), encoding="latin-1") as fh:
+        for raw in fh:
+            if raw.startswith("["):
+                name = raw.strip()[1:-1]
+                current = name if name in gamevals else None
+            elif current and raw.startswith("param="):
+                key, _, value = raw.strip()[len("param="):].partition(",")
+                out.setdefault(current, {})[key] = value
+    return out
+
+
 def shard_of(gameval: str) -> str:
     c = gameval[0].lower() if gameval else "_"
     return c if c.isalnum() else "_"
@@ -833,24 +849,46 @@ def main() -> None:
         "// %d npcs." % len(config_blocks),
         "",
     ]
+    # The cache's params are authoritative (docs/PACK_REVCONFIG.md, "The
+    # server agrees with the cache"): a param the cache's copy of the record
+    # states is the value the client holds, and a server line stating another
+    # value is a disagreement cachepack refuses. Such a line is not written;
+    # the cache's own value reaches the server through the merged record.
+    cache_params = load_cache_params({gv for gv, _ in config_blocks})
+    dropped = []
+
+    def agrees(gameval: str, line: str) -> bool:
+        if not line.startswith("param="):
+            return True
+        name, _, value = line[len("param="):].partition(",")
+        value = value.split("//", 1)[0].strip()
+        cache_value = cache_params.get(gameval, {}).get(name)
+        if cache_value is None or cache_value == value:
+            return True
+        dropped.append((gameval, name, value, cache_value))
+        return False
+
     body = []
     for gameval, rows in sorted(config_blocks):
         body.append("[%s]" % gameval)
-        for line in npc_anims_extra.get(gameval, []):
-            body.append(line)
+        lines = list(npc_anims_extra.get(gameval, []))
         for key in FIRST_CLASS_KEYS:
             if key in rows:
-                body.append("%s=%s" % (key, rows[key]))
+                lines.append("%s=%s" % (key, rows[key]))
         if "huntmode" in rows:
-            body.append("huntmode=%s" % rows["huntmode"])
+            lines.append("huntmode=%s" % rows["huntmode"])
         for key in PARAM_KEYS:
             if key in rows:
-                body.append("param=%s,%s" % (key, rows[key]))
+                lines.append("param=%s,%s" % (key, rows[key]))
+        body.extend(line for line in lines if agrees(gameval, line))
         body.append("")
     os.makedirs(os.path.dirname(CONFIG_OUT), exist_ok=True)
     with open(CONFIG_OUT, "w", encoding="latin-1", errors="replace") as f:
         f.write("\n".join(header + body).rstrip() + "\n")
     print("\nwrote %s (%d blocks)" % (CONFIG_OUT, len(config_blocks)))
+    print("params not written, the cache's copy states another value: %d" % len(dropped))
+    for gameval, name, value, cache_value in dropped:
+        print("  %-36s %-16s wiki=%-6s cache=%s" % (gameval, name, value, cache_value))
 
     # ---- compile the ranged/magic ai bindings ------------------------------
     ai_header = [

@@ -31444,6 +31444,78 @@ ToriRSServer_WorldSelftest(void)
         }
     }
 
+    fprintf(stderr, "ToriRSServer selftest: loc ops agree with the cache\n");
+    {
+        /*
+         * Where content had invented an op the cache does not state, the
+         * trigger now sits where the real game puts the interaction, and the
+         * server answers the op exactly as the client's menu shows it.
+         *
+         *   - the GWD ice bridge: the nameless bridge pieces have no op; the
+         *     cache's clickable is `godwars_bridge_clickzone`, "Climb-off";
+         *   - the Shade Catacombs altar has no op (wiki "Options: None"):
+         *     bleached bones are USED on it;
+         *   - the Revenant Caves' "Blocked opening" has no op: the exits are
+         *     the Climb-up stairs;
+         *   - Wintertodt's sprouting roots have no op3: picking loops on a
+         *     weak queue, not on a re-issued hidden op.
+         */
+        static const struct
+        {
+            const char* loc;
+            int op;
+            const char* want; /* NULL: the cache states no such op */
+        } k_ops[] = {
+            { "godwars_bridge_clickzone", 1, "Climb-off" },
+            { "godwars_icecave_bridge01", 1, NULL },
+            { "godwars_icecave_bridge_middle01", 1, NULL },
+            { "shade_lair_temple_altar", 1, NULL },
+            { "wild_cave_exit_mid", 1, NULL },
+            { "wint_herb_roots", 3, NULL },
+            { "fountain_of_rune_obelisk_desktop", 1, NULL },
+            { "pvpa_access_gate_l_open", 1, NULL },
+        };
+        static const struct
+        {
+            const char* name;
+            int present;
+        } k_triggers[] = {
+            { "[oploc1,godwars_bridge_clickzone]", 1 },
+            { "[oploc1,godwars_icecave_bridge01]", 0 },
+            { "[oplocu,shade_lair_temple_altar]", 1 },
+            { "[oploc1,shade_lair_temple_altar]", 0 },
+            { "[oploc1,wild_cave_exit_mid]", 0 },
+            { "[oploc1,wint_herb_roots]", 1 },
+            { "[oploc3,wint_herb_roots]", 0 },
+            { "[queue,wint_pick_herb]", 1 },
+            { "[oplocu,fountain_of_rune_obelisk_desktop]", 1 },
+            { "[oploc1,fountain_of_rune_obelisk_desktop]", 0 },
+        };
+
+        for( int i = 0; i < (int)(sizeof(k_ops) / sizeof(k_ops[0])); i++ )
+        {
+            int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
+            const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
+
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
+                                                     : op == NULL),
+                           "`%s` op%d should read as the cache states it (`%s`), got `%s`",
+                           k_ops[i].loc, k_ops[i].op, k_ops[i].want ? k_ops[i].want : "(none)",
+                           op ? op : "(none)");
+        }
+        if( srv->scripts_ok )
+        {
+            for( int i = 0; i < (int)(sizeof(k_triggers) / sizeof(k_triggers[0])); i++ )
+            {
+                int got = SSVM_ProviderGetByName(srv->scripts, k_triggers[i].name) != NULL;
+
+                SELFTEST_CHECK(got == k_triggers[i].present, "%s should be %s", k_triggers[i].name,
+                               k_triggers[i].present ? "bound" : "gone");
+            }
+        }
+    }
+
     fprintf(stderr, "ToriRSServer selftest: extended info masks\n");
     {
         static struct ToriRSServerCapture capture;
