@@ -1048,25 +1048,26 @@ app_login_refresh_jag_checksums(struct App* app)
  * cache this client runs from (login_osrs_block.h), so a world that checks
  * them (its server revconfig's [login] check_crcs) can tell a client whose
  * cache is not the one it serves. Read at every login, so a JS5 client
- * states what it has hydrated by then. A client with no dat2 cache here (a
- * dat1 cache), and the browser build -- whose cache is a facade over
- * IndexedDB or the IO server, not read this way -- state none and send the
- * revision's old values. */
+ * states what it has synced by then. The desktop builds them from its dat2
+ * disk's reference tables; the browser from the reference-table containers
+ * its executor reads (IndexedDB or JS5), gathered once the cache is known.
+ * A client with no dat2 cache (a dat1 cache), or a browser whose gather has
+ * not finished, states none and sends the block's old values. */
 static void
 app_login_refresh_archive_crcs(struct App* app)
 {
-#if !defined(TORIRS_PLATFORM_WEB)
     uint32_t crc[TORIRS_NET_ARCHIVE_CRC_MAX];
     int count = 0;
 
     assert(app);
     assert(app->net);
+#if defined(TORIRS_PLATFORM_WEB)
+    count = PlatformWeb_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+#else
     if( PlatformX_IO_HasDat2Disk(app->frame_runner.px) )
         count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
-    ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
-#else
-    (void)app;
 #endif
+    ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
 }
 
 /* The session machine works in phases and link states rather than in this

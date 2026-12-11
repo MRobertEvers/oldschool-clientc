@@ -855,10 +855,26 @@ gets it beside its files (`pack.stamp`).
    the server revconfig's `[login] check_crcs = 1`.* The native client reads
    the CRCs at every login from the master index rscache builds over its
    dat2 cache's reference tables (`PlatformX_IO_ArchiveCrcs`), so a JS5
-   client states what it has synced by then. The block keeps 239's slot
+   client states what it has synced by then. The browser's IO executor
+   gathers them when the cache is named (`PlatformWeb_IO_ArchiveCrcs`): the
+   served 255/255 lists the tables, and each states the CRC of the
+   reference-table container the executor reads for it, from IndexedDB or
+   the wire; a live reload re-reads its table. The block keeps 239's slot
    order at every revision (`login_osrs_block.h`): a client that states no
-   CRCs (a dat1 cache, the browser build, the tests) writes exactly the
-   bytes it wrote before, and a check-on server answers it "game updated".
+   CRCs (a dat1 cache, a browser whose gather has not finished, the tests)
+   writes exactly the bytes it wrote before, and a check-on server answers
+   it "game updated".
+   The browser keeps the reference tables it stored under the manifest's
+   cache `dir`, which a deploy does not change, and nothing compares a
+   stored table with the served master outside a live reload. So after a
+   deploy that changes the client cache, a browser that played before
+   holds old tables: with the check on it is told "game updated", and a
+   reload does not cure it (`?cache_reset=1` does). Without the check it
+   runs on the old tables, as it did before the check existed.
+   The server revconfig sits in `pack/<rev>/` but is no input of any
+   cache: the inputs walk skips `server_revconfig_*.ini`
+   (`rscache_serverpack.c`), so editing its rules does not make the server
+   cache stale.
    The server holds the block to the master index its JS5 store serves,
    which the boot has already held to the server cache's stamp (point 1).
    The check needs a wire whose block carries the CRCs in the decrypted

@@ -837,7 +837,7 @@ mergeInto(LibraryManager.library, {
         Promise.resolve(inst.host.invalidateArchive(table, archive, {
           decodeReference: bytes => this.referenceListing(table, bytes),
           log: debug ? line => console.log(line) : null,
-        })).catch(err => {
+        })).then(() => this.archiveCrcUpdate(inst, table)).catch(err => {
           if (err && err.torirsUnreachable) { inst.transportDown = true; }
           console.error(`torirs io: cache invalidate ${index}/${archive}: ${err && err.message}`);
         });
@@ -845,6 +845,77 @@ mergeInto(LibraryManager.library, {
       if (debug) {
         console.log(`cache invalidate: io ${index}/${archive}: ${dropped} decompressed ` +
           `cop${dropped === 1 ? 'y' : 'ies'} dropped${js5Note}`);
+      }
+    },
+
+    /*
+     * THE LOGIN BLOCK'S CRCs (PlatformWeb_IO_ArchiveCrcs; the desktop's
+     * PlatformX_IO_ArchiveCrcs). The served master index (255/255, from the
+     * host's JS5 producer) says which tables exist; for each, the CRC of the
+     * reference-table container this executor reads for it -- the bytes in
+     * IndexedDB when it holds them, else the wire's, through refTableBytes,
+     * the same memo the client's own reads share. A stored table that is
+     * not the served one states its own CRC, which is the point: a world
+     * that checks (its server revconfig's [login] check_crcs) answers
+     * "game updated". A table the client holds no container for states 0.
+     *
+     * Once per executor; a live reload re-reads its table (archiveCrcUpdate).
+     * A host with no master (no JS5 producer: a dat1 or IO-server lane)
+     * gathers nothing, and the login states no CRCs.
+     */
+    archiveCrcsGather: function (inst) {
+      if (inst.archiveCrcsGather) { return inst.archiveCrcsGather; }
+      const host = inst.host;
+      if (!host || typeof host.masterIndex !== 'function') { return null; }
+      inst.archiveCrcsGather = (async () => {
+        const master = await host.masterIndex();
+        if (!master || master.length < 5 || master[0] !== 0) {
+          console.warn('torirs io: no master index to gather the login CRCs from; ' +
+            'the login states none');
+          return null;
+        }
+        const listed = [];
+        for (let at = 5, table = 0; at + 8 <= master.length; at += 8, table++) {
+          let empty = true;
+          for (let b = 0; b < 8; b++) { if (master[at + b] !== 0) { empty = false; break; } }
+          if (!empty) { listed.push(table); }
+        }
+        const crcs = new Map();
+        await Promise.all(listed.map(async table => {
+          crcs.set(table, this.containerCrc(await this.refTableBytes(inst, table)));
+        }));
+        inst.archiveCrcs = crcs;
+        return crcs;
+      })().catch(err => {
+        if (err && err.torirsUnreachable) { inst.transportDown = true; }
+        console.error(`torirs io: gathering the login CRCs: ${err && err.message}`);
+        return null;
+      });
+      return inst.archiveCrcsGather;
+    },
+
+    /* A live reload replaced `table`'s reference table: state the new one. */
+    archiveCrcUpdate: async function (inst, table) {
+      if (!inst.archiveCrcsGather) { return; }
+      await inst.archiveCrcsGather;
+      if (!inst.archiveCrcs || !inst.archiveCrcs.has(table)) { return; }
+      inst.archiveCrcs.set(table, this.containerCrc(await this.refTableBytes(inst, table)));
+    },
+
+    /* The CRC a master index lists for a reference-table container
+     * (ToriRS_WebApi_ReferenceContainerCrc: the framed container, no
+     * trailer); 0 for no bytes or bytes that are not a container. */
+    containerCrc: function (bytes) {
+      if (!bytes || bytes.length === 0) { return 0; }
+      const scratch = _malloc(bytes.length + 8);
+      if (!scratch) { throw new Error(`torirs: out of memory for a ${bytes.length} byte reference table`); }
+      try {
+        HEAPU8.set(bytes, scratch);
+        const out = scratch + ((bytes.length + 3) & ~3);
+        return _ToriRS_WebApi_ReferenceContainerCrc(scratch, bytes.length, out)
+          ? HEAPU32[out >> 2] >>> 0 : 0;
+      } finally {
+        _free(scratch);
       }
     },
 
@@ -1505,6 +1576,12 @@ mergeInto(LibraryManager.library, {
        * none), filled when refTableForMetadata settles. What lets a later
        * group be decoded without awaiting anything. */
       refTablesReady: new Map(),
+      /* The login block's reference-table CRCs (archiveCrcsGather): disk
+       * table id -> CRC of the container this executor reads for it, for
+       * every table the served master lists. Null until the gather has
+       * finished, and on a lane that has none to gather. */
+      archiveCrcs: null,
+      archiveCrcsGather: null,
       /* Owned reference tables a live reload replaced (invalidate). Never
        * freed: a read parked on the old promise may still apply one; a dev
        * lane's cost, a few per RUN, as the client's retired records are. */
@@ -1600,7 +1677,13 @@ mergeInto(LibraryManager.library, {
    */
   PlatformWeb_IO_InitCacheId__deps: ['$TORIRS_WEB_IO'],
   PlatformWeb_IO_InitCacheId: function (px, epoch, game, revision, quirks, dir) {
-    TORIRS_WEB_IO.instances.get(px).cacheGame = game;
+    const inst = TORIRS_WEB_IO.instances.get(px);
+    if (!inst) { throw new Error(`torirs: InitCacheId on unknown IO handle ${px}`); }
+    inst.cacheGame = game;
+    /* A dat2 cache (RSCACHE_EPOCH_DAT2): its reference tables' CRCs, for the
+     * login (PlatformWeb_IO_ArchiveCrcs). Kicked, not awaited: the reads are
+     * the ones the boot makes anyway, shared through refTableBytes. */
+    if (epoch === 2) { TORIRS_WEB_IO.archiveCrcsGather(inst); }
     /* The key store, for a cache whose map locs are encrypted, with the
      * lane's staged xteas.json (platform/platform_map_keys.h). */
     _ToriRS_WebApi_MapKeysInit(epoch, game, revision, quirks, dir);
@@ -1726,6 +1809,30 @@ mergeInto(LibraryManager.library, {
   PlatformWeb_IO_Expedite: function (px, item) {
     if (!item) { throw new Error('torirs: io expedite of a NULL item'); }
     return TORIRS_WEB_IO.budgetExpedite(item) ? 1 : 0;
+  },
+
+  /* platform_web_io.h. Synchronous: the gather ran at InitCacheId. */
+  PlatformWeb_IO_ArchiveCrcs__deps: ['$TORIRS_WEB_IO'],
+  PlatformWeb_IO_ArchiveCrcs: function (px, crcPtr, capacity) {
+    const inst = TORIRS_WEB_IO.instances.get(px);
+    if (!inst) { throw new Error(`torirs: ArchiveCrcs on unknown IO handle ${px}`); }
+    if (!crcPtr) { throw new Error('torirs: ArchiveCrcs into NULL'); }
+    if (!(capacity > 0)) { throw new Error(`torirs: ArchiveCrcs capacity ${capacity}`); }
+    if (!inst.archiveCrcs) {
+      if (inst.archiveCrcsGather) {
+        console.warn('torirs io: the login CRCs are still being gathered; this login states none');
+      }
+      return 0;
+    }
+    let count = 0;
+    for (const table of inst.archiveCrcs.keys()) {
+      if (table < capacity && table + 1 > count) { count = table + 1; }
+    }
+    for (let i = 0; i < count; i++) {
+      const crc = inst.archiveCrcs.get(i);
+      HEAPU32[(crcPtr >> 2) + i] = crc === undefined ? 0 : crc >>> 0;
+    }
+    return count;
   },
 
   PlatformWeb_IO_BudgetHeld__deps: ['$TORIRS_WEB_IO'],
