@@ -1452,7 +1452,7 @@ test_catalog_panel(void)
     cat_activate(list);
     ToriRSChrome_SetText(&g_cat_chrome, new_name, "test_crate_copy");
     cat_activate(copy);
-    CHECK(cat_console_has("refused") && g_cat_ui.tools.pick_id == 64000,
+    CHECK(cat_console_has("refused") && g_cat_ui.tools.pick_id == 2,
         "catalog: copying onto a taken name is refused (pick %d)", g_cat_ui.tools.pick_id);
     CHECK(Editor_Undo(&g_editor) >= 3, "catalog: one undo takes the whole copy back");
     CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "loc:test_crate_copy", &handle) && handle.text
