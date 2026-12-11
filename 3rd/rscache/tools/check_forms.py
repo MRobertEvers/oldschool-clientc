@@ -26,6 +26,25 @@ Scans every src/**/*.{c,h,inc} outside src/porcelain/ and fails on an
 revisions, the containers and buffer -- and the plumbing never reaches up.
 include/rscache.h and rscache_unity.c are outside src/ and may include it.
 
+Scans every src/**/*.{c,h,inc} and fails on a name of the deleted revision
+ladder (rule `deleted`): RSCache_RevisionAtLeast*, the per-type codec pins
+(`codec[...]`, RSCACHE_CODEC_*, RSCache_CodecVersionOr, *CodecVersion,
+*EncodeCodec), group revisions (`group_revision`, RSCache_GroupRevision,
+RSCache_Profile[Set]GroupRevision, RSCACHE_GROUP_REVISION_UNKNOWN), the
+RSCACHE_TYPE_* entries that only indexed those arrays, the per-revision
+profile constructors RSCache_ProfileDat{1,2}* (the two kept wrappers,
+RSCache_ProfileDat2Osrs242 and RSCache_ProfileDat1Lc254, excepted), and the
+flag words that carried a layout between two rscache functions
+(`flags_for`, RSCache_Dat2ConfigHitsplatFlags, RSCACHE_CONFIG_HITSPLAT_*).
+A layout is named by the revision table (src/revisions/tables/*.c), never
+by an era ladder or a pinned number.
+
+Scans src/datatypes/**/*.{c,h,inc} and fails on RSCache_IsDat1 /
+RSCache_IsOsrs / RSCache_IsRs2Dat2 / RSCache_HasQuirk (rule `identity`):
+a decoder or encoder learns its layout from the form its table names. The
+identity helpers remain for callers that need the game itself (record
+addressing, the client's own era switches).
+
 Comments and string literals are ignored. Prints each hit and `total N`;
 exits 1 when N > 0.
 """
@@ -54,6 +73,30 @@ FORM_RULES = [
 PROFILE_EXEMPT = re.compile(r"(_slots\.h|_api\.c)$")
 
 SRC = os.path.join(RSCACHE, "src")
+DATATYPES = os.path.join(SRC, "datatypes")
+
+DELETED_RULES = [
+    ("deleted", re.compile(
+        r"\bRSCache_RevisionAtLeast\w*"
+        r"|\bcodec\s*\["
+        r"|\bRSCACHE_CODEC_\w+"
+        r"|\bRSCache_CodecVersionOr\b"
+        r"|\bRSCache_\w*CodecVersion\b"
+        r"|\bRSCache_\w*EncodeCodec\b"
+        r"|\bgroup_revision\b"
+        r"|\bRSCache_(?:Profile(?:Set)?)?GroupRevision\b"
+        r"|\bRSCACHE_GROUP_REVISION_UNKNOWN\b"
+        r"|\bRSCACHE_TYPE_(?:ANIMAYA|BAS|CLIENTSCRIPT|FONT|FRAME|FRAMEMAP"
+        r"|MAPSQUARES|MAP_LOCS|MAP_TERRAIN|MODEL|SOUND|SPRITE|TEXTURE"
+        r"|WORLDMAP|COUNT)\b"
+        r"|\bRSCache_ProfileDat[12](?!Osrs242\b|Lc254\b)\w+"
+        r"|\bflags_for\b"
+        r"|\bRSCache_Dat2ConfigHitsplatFlags\b"
+        r"|\bRSCACHE_CONFIG_HITSPLAT_\w+")),
+]
+IDENTITY_RULES = [
+    ("identity", re.compile(r"\bRSCache_(?:Is(?:Dat1|Osrs|Rs2Dat2)|HasQuirk)\b")),
+]
 PORCELAIN = os.path.join(SRC, "porcelain")
 PORCELAIN_INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^">]*)[">]')
 
@@ -137,6 +180,9 @@ def main():
         for path in walk(root, (".c", ".h")):
             hits += scan(path, DATA_RULES)
     for path in walk(SRC, (".c", ".h", ".inc")):
+        hits += scan(path, DELETED_RULES)
+        if path.startswith(DATATYPES + os.sep):
+            hits += scan(path, IDENTITY_RULES)
         if not path.startswith(PORCELAIN + os.sep):
             hits += scan_porcelain_includes(path)
     for hit in hits:
