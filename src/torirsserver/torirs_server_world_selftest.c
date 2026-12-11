@@ -31418,6 +31418,30 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(door < 0 || door_op1,
                            "an unauthored op still comes from the cache record");
         }
+        /*
+         * The cache's own `Hidden` is a hidden op to the server, with no
+         * server line restating it. The Lovakengj mine walls and the dwarf
+         * gold rocks state op3 as `Hidden` (capital H) in cache.osrs243; the
+         * mining loop resumes on op3, and before the scene read
+         * `hidden_actions` that worked only while rocks.loc restated
+         * `op3=hidden`, a client-read key that disagreed with the cache.
+         * Asked through the pack symbol, so a revision that drops the record
+         * skips rather than fails.
+         */
+        {
+            static const char* const k_cache_hidden[] = {
+                "lotr_mine_wall_iron_l", "lotr_mine_wall_depleted_single", "dwarf_gold_mine",
+            };
+            for( int i = 0; i < (int)(sizeof(k_cache_hidden) / sizeof(k_cache_hidden[0])); i++ )
+            {
+                int wall = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_cache_hidden[i]);
+                const char* op3 = wall >= 0 ? ToriRSServer_SceneLocOp(wall, 3) : NULL;
+
+                SELFTEST_CHECK(wall < 0 || (op3 && strcmp(op3, "hidden") == 0),
+                               "`%s`: the cache's `Hidden` op3 reads as `hidden`, got `%s`",
+                               k_cache_hidden[i], op3 ? op3 : "(none)");
+            }
+        }
     }
 
     fprintf(stderr, "ToriRSServer selftest: extended info masks\n");

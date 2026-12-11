@@ -1342,6 +1342,18 @@ ToriRSServer_SceneLocOp(
     config = loc_config(loc_id);
     if( !config )
         return NULL;
+    /*
+     * The cache's own `Hidden` serves the same as a server line's `hidden`.
+     * The decoder holds a stated "Hidden" (any case) as no action, exactly as
+     * the client does, and keeps the spelling aside in `hidden_actions`;
+     * reading only `actions` answered "no op" for it, so a skilling script
+     * could resume on the hidden op only if a server section restated
+     * `op3=hidden` -- a client-read key the server then disagreed with the
+     * cache on (`Hidden` vs `hidden`). One spelling out, whichever the record
+     * used, so the OPLOC refusal and `p_oploc` see one answer.
+     */
+    if( !config->actions[op_num - 1] && config->hidden_actions[op_num - 1] )
+        return "hidden";
     return config->actions[op_num - 1];
 }
 
