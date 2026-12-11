@@ -52,16 +52,22 @@ def main() -> None:
     if missing:
         raise SystemExit(f"missing Menagerie contracts: {missing}")
 
-    varbits = config_text.read_text(VARBIT)
-    compack = COMPACK.read_text()
-    aliases = (
-        "varb20411_poh_menagerie_wardens_stored",
-        "varb20412_poh_menagerie_cow_stored",
-        "varb20413_poh_menagerie_maggot_stored",
-    )
-    for config_id, name in enumerate(aliases, start=20411):
-        if f"[{name}]" not in varbits or f"{config_id}={name}" not in compack:
-            raise SystemExit(f"missing safe packed-var alias: {name}")
+    # Three pets the 243 cache has no varbit for (wardens, cow, maggot) live
+    # on the bits Jagex leaves unused in its own menagerie words, read and
+    # written through the cache's whole-word overview varbits; no varbit is
+    # invented for them.
+    for needle in (
+        "case 50 : return(testbit(%varbit_poh_menagerie2_overview, 18));",
+        "case 67 : return(testbit(%varbit_poh_menagerie3_overview, 4));",
+        "case 68 : return(testbit(%varbit_poh_menagerie3_overview, 5));",
+        "case 50 : ~poh_menagerie_set_spare_bit(2, 18, $value);",
+        "~poh_menagerie_set_spare_bit(3, 4, $value);",
+        "~poh_menagerie_set_spare_bit(3, 5, $value);",
+    ):
+        if needle not in source:
+            raise SystemExit(f"missing spare-bit menagerie contract: {needle}")
+    if "torirs_poh_menagerie" in source or "torirs_poh_menagerie" in COMPACK.read_text():
+        raise SystemExit("an invented torirs_poh_menagerie varbit is back")
 
     print("poh menagerie contract: 69 unique pets, 44 auxiliary objects, "
           "113 roaming/Pick-up NPC projections")

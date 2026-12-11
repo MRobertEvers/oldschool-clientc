@@ -201,9 +201,10 @@ def check_content_contract() -> None:
         require(PLAN, url, "Gauntlet plan authority")
     for needle in DATA["recipe_contract_fragments"]:
         require(CRAFT, needle, "recipe contract")
-    # The lobby's recipe book (if_openmain(gauntlet_recipes), below) still lists
-    # the 22 cache recipes.
-    assert RECIPE_INTERFACE.count("op1=Sing crystal") == 22
+    # The lobby's recipe book (if_openmain(gauntlet_recipes), below) is the
+    # cache's: a list to read, with no option on its rows (the tree's added
+    # "Sing crystal" op is gone; singing is the bowl's make menu, below).
+    assert "Sing crystal" not in RECIPE_INTERFACE
     # Singing at the bowl is the skillmulti make menu (mode 22) capped at the
     # free slots, as recorded (RSProx 3268 [1912..1923], 1144: 97 menus;
     # OSRS-Content c69dd8cb85). It replaced per-entry [if_button] handlers.
@@ -424,12 +425,17 @@ def check_content_contract() -> None:
     require(CORE, "if (%varp_torirs_gauntlet_bryn_intro = 0) {\n    ~chatnpc_specific_anim(\"Bryn\", gauntlet_instructor, ^chat_angry,",
             "Bryn introduction gate")
     for needle in (
-        "[if_button,gauntlet_overlay:timer]", "[if_button,gauntlet_overlay:timer_text]",
-        "if_openmain(gauntlet_map);", "[if_button,gauntlet_map:close_button]",
+        "[if_button,gauntlet_map:close_button]",
         "~gauntlet_map_mark($start);", "~gauntlet_map_mark(^gauntlet_boss_room);",
         "[proc,gauntlet_map_mark](int $room)",
     ):
         require(MAP_STATE + CORE, needle, "map/UI contract")
+    # The cache's gauntlet_overlay gives the timer no option, so nothing
+    # handles a click on it (the tree's added "View map" op is gone).
+    require_not = "[if_button,gauntlet_overlay:timer"
+    if require_not in MAP_STATE + CORE:
+        raise SystemExit("gauntlet: a timer click handler is back, but the cache's "
+                         "gauntlet_overlay gives the timer no option")
     for text in (MAGIC, TELEPORT, HOME_TELEPORT):
         require(text, "%varbit_player_in_gauntlet = 1", "Gauntlet teleport block")
 

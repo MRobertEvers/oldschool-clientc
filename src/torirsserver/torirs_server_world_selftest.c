@@ -55350,6 +55350,87 @@ ToriRSServer_WorldSelftest(void)
                 ToriRSServer_WorldNpcReap(srv);
             }
 
+            /* ---- demons: the amulet calms the cache's own npc ----
+             * OSRS leaves a guardian demon standing once its owner holds the
+             * demon's amulet, without aggression or an Attack option. The
+             * cache has one record per demon, so that is the one npc with
+             * op2 hidden through NPC_INFO's visible-ops block (npc_setops)
+             * and hunting off -- not a swap to an invented "safe" type --
+             * and it comes back when the amulet is gone. */
+            {
+                int npc_othainian = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "othainian");
+                int obj_amulet = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ,
+                                                             "othainian_amulet");
+                int varbit_doll = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,
+                                                              "varbit_upass_shadow_on_doll");
+                int c_main_area = ToriRSServer_ContentConstantInt("upass_entered_main_area", -1);
+                int demon;
+                int i;
+
+                SELFTEST_CHECK(npc_othainian > 0 && obj_amulet > 0 && varbit_doll >= 0 &&
+                                   c_main_area >= 0,
+                               "upassrun: othainian, its amulet, the doll varbit and "
+                               "upass_entered_main_area should resolve");
+                SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC,
+                                                          "upass_othainian_safe") <= 0,
+                               "upassrun: the invented upass_othainian_safe type is back");
+                if( npc_othainian > 0 && obj_amulet > 0 && varbit_doll >= 0 && c_main_area >= 0 )
+                {
+                    for( i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
+                        inv_set(player, i, -1, 0);
+                    ToriRSServer_VarbitSet(srv, varbit_doll, 0);
+                    ToriRSServer_WorldSetVarp(srv, varp_upass, c_main_area);
+                    ToriRSServer_WorldTeleport(srv, 1, 2124, 4562);
+                    selftest_tick(srv);
+                    ToriRSServer_ScriptsRunProc(srv, "[proc,upass_spawn_demons]", NULL, 0);
+                    demon = selftest_find_npc(srv, npc_othainian);
+                    SELFTEST_CHECK(demon >= 0, "upass_spawn_demons should spawn othainian");
+                    if( demon >= 0 )
+                    {
+                        selftest_tick(srv);
+                        SELFTEST_CHECK(srv->npcs[demon].ops_hidden == 0,
+                                       "othainian without its amulet offers every option, "
+                                       "hidden mask %d", srv->npcs[demon].ops_hidden);
+
+                        inv_set(player, 0, obj_amulet, 1);
+                        for( i = 0; i < 3; i++ )
+                            selftest_tick(srv);
+                        SELFTEST_CHECK(srv->npcs[demon].active &&
+                                           srv->npcs[demon].type == npc_othainian,
+                                       "the calmed demon stays the cache's othainian, type %d",
+                                       srv->npcs[demon].type);
+                        SELFTEST_CHECK(srv->npcs[demon].ops_hidden == 0x02,
+                                       "holding the amulet hides Attack (op2) and nothing else, "
+                                       "hidden mask %d", srv->npcs[demon].ops_hidden);
+                        SELFTEST_CHECK(srv->npcs[demon].huntmode == TORIRSSERVER_HUNT_NONE,
+                                       "a calmed demon hunts nothing, huntmode %d",
+                                       srv->npcs[demon].huntmode);
+
+                        inv_set(player, 0, -1, 0);
+                        for( i = 0; i < 3; i++ )
+                            selftest_tick(srv);
+                        SELFTEST_CHECK(srv->npcs[demon].ops_hidden == 0,
+                                       "the amulet gone, Attack is offered again, hidden mask %d",
+                                       srv->npcs[demon].ops_hidden);
+                        SELFTEST_CHECK(srv->npcs[demon].huntmode == TORIRSSERVER_HUNT_AGGRESSIVE,
+                                       "the amulet gone, the demon hunts again, huntmode %d",
+                                       srv->npcs[demon].huntmode);
+                    }
+                    for( i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
+                    {
+                        if( srv->npcs[i].active && srv->npcs[i].type > 0 &&
+                            (srv->npcs[i].type == npc_othainian ||
+                             srv->npcs[i].type == ToriRSServer_ContentSymbol(
+                                                      TORIRSSERVER_PACK_NPC, "holthion") ||
+                             srv->npcs[i].type == ToriRSServer_ContentSymbol(
+                                                      TORIRSSERVER_PACK_NPC, "doomion")) )
+                            ToriRSServer_WorldNpcFree(srv, i);
+                    }
+                    ToriRSServer_WorldNpcReap(srv);
+                    ToriRSServer_WorldSetVarp(srv, varp_upass, 0);
+                }
+            }
+
             ToriRSServer_ScriptsFree(srv);
         }
     }

@@ -1257,8 +1257,8 @@ def check_underground_pass() -> None:
             "[proc,upass_paladin_drops_private]", "def_int $roll = random(128);",
             "[proc,upass_spawn_demons]", "1_33_71_10_18",
             "1_33_71_20_10", "1_33_71_22_21",
-            "npc_changetype(upass_doomion_safe", "npc_changetype(upass_holthion_safe",
-            "npc_changetype(upass_othainian_safe", "0_36_154_52_55",
+            "[proc,upass_demon_tick](namedobj $amulet)", "npc_sethuntmode(-1);",
+            "npc_setops(29);", "0_36_154_52_55",
             "[proc,upass_spawn_temple_actors]", "1_33_72_21_39",
             "[ai_timer,ibanmonk]", "[ai_timer,upass_paladin1]",
         ),
@@ -1307,22 +1307,13 @@ def check_underground_pass() -> None:
              f"param=attackrate,{attack_rate}", "param=death_drop,null"),
             f"Underground Pass NPC {actor}",
         )
+    # One npc per demon, as the cache has: a calmed demon keeps its type and
+    # loses Attack through the visible-ops block, so no shell record exists.
     for actor in ("upass_doomion_safe", "upass_holthion_safe", "upass_othainian_safe"):
-        block = npc.split(f"[{actor}]", 1)[1].split("\n[", 1)[0]
-        # The config text states every key: no op2 ("default" is the unset
-        # spelling of a client key) and a huntmode that hunts nothing.
-        require(not re.search(r"^(op2=(?!default$)|huntmode=(?!(default|none)$))", block, re.M),
-                f"Underground Pass: {actor} regained aggression/Attack option")
-        require_text(block, ("hitpoints=87", "param=magicdefence,-10",
-                             "param=death_drop,null"),
-                     f"Underground Pass safe demon {actor}")
-    # Client-visible: pinned in the root's pack/npc.names at the ids the
-    # client cache holds them at.
-    pinned_npcs = our_pinned("npc")
-    require(pinned_npcs.get("upass_doomion_safe") == 27403 and
-            pinned_npcs.get("upass_holthion_safe") == 27404 and
-            pinned_npcs.get("upass_othainian_safe") == 27405,
-            "Underground Pass safe demons: not pinned at 27403..27405 in pack/npc.names")
+        require(f"[{actor}]" not in npc,
+                f"Underground Pass: the invented shell {actor} is back")
+        require(actor not in encounter,
+                f"Underground Pass: the encounter controller names the shell {actor}")
 
     for script_path, actor, badge, respawn in (
         (UPASS_JERRO, "upass_paladin1", "paladinbadge1", "upass_respawn_paladin1"),
