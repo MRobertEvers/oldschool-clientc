@@ -607,7 +607,7 @@ per-type codec pins and `CodecVersion` lookups, group revisions) out of `src/`.
 **Buffer names.** Forms read and write through `src/rsbuffer.h`, whose names
 say the bytes (`g2_12` big-endian, `g1s` signed, `gsmart1or2s` …; "The names
 say the bytes" in that header). `tools/rename_buffer_names.py` moves code
-written with the old deob names (`g2`, `g1b`, `gshortsmart` …) onto them;
+written with the old deob names (g2, g1b, gshortsmart …) onto them;
 `--check` must report `total 0`.
 
 ### Adding a revision
