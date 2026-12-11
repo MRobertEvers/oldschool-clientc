@@ -1,7 +1,8 @@
 #!/bin/sh
 #
 # Npc opcode 42, the rev-241+ recolour-all, through cachepack's text: the key
-# `recolall` (tools/cachepack/config/cp_npc.c, CP_KEY_OPTIONAL).
+# `recolall` (tools/cachepack/config/cp_npc.c). It is a key like any other:
+# every npc block states it.
 #
 #   binary -> text -> binary
 #       A record stating opcode 42 is packed into a scratch cache, then
@@ -10,10 +11,10 @@
 #       the key existed the text had no line for 42 and the record came back
 #       three bytes short.
 #
-#   text unchanged without it
-#       A record that does not state 42 unpacks with no `recolall` line at all:
-#       the content's exported text (every npc in cache.osrs242, none of which
-#       states 42) does not change.
+#   stated by every record
+#       A record that does not set 42 unpacks with `recolall=default`, and a
+#       block with no `recolall` line is refused by the packer: there are no
+#       optional keys.
 #
 # No cache is needed: the cache is made here from text, under osrs242.
 #
@@ -33,7 +34,7 @@ rm -rf "$TMP"
 mkdir -p "$TMP/tree/configs" "$TMP/tree/pack" "$TMP/tree/server/scripts" "$TMP/un"
 
 # Every key of the type, `default` unless the block states it (the packer
-# refuses a record missing one; `recolall` is the one key it does not ask for).
+# refuses a record missing one).
 block() {
     name=$1
     shift
@@ -96,10 +97,26 @@ if [ "$fail" = 0 ]; then
         echo "FAIL: the record stating 42 unpacks to '$with', not recolall=4660"
         fail=1
     fi
-    if [ -z "$without" ]; then
-        echo "ok: a record without 42 has no recolall line"
+    if [ "$without" = "recolall=default" ]; then
+        echo "ok: a record without 42 unpacks to recolall=default"
     else
-        echo "FAIL: a record without 42 gained '$without'"
+        echo "FAIL: a record without 42 unpacks to '$without', not recolall=default"
+        fail=1
+    fi
+
+    # A block that leaves the key out is refused, and the refusal names it.
+    mkdir -p "$TMP/short/configs" "$TMP/short/pack" "$TMP/short/server/scripts"
+    cp "$TMP/tree/configs/all.npc.compack" "$TMP/short/configs/"
+    grep -v '^recolall=default$' "$TMP/tree/configs/all.npc" >"$TMP/short/configs/all.npc"
+    if "$CP" pack --src "$TMP/short" --out "$TMP/short_cache" --rev "$REV" --types npc \
+        >"$TMP/short.log" 2>&1; then
+        echo "FAIL: a block with no recolall line packed"
+        fail=1
+    elif grep -q 'npc \[fairy_plain\]: no `recolall` line' "$TMP/short.log"; then
+        echo "ok: a block with no recolall line is refused"
+    else
+        echo "FAIL: the refusal does not name the missing recolall line"
+        sed 's/^/    /' "$TMP/short.log"
         fail=1
     fi
 fi
