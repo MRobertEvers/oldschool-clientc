@@ -723,12 +723,42 @@ The server treats every content id as 32 bits:
   - A server-only id costs its offset past `0x01000000`, not one slot, so
     the packer issues them densely from the base.
 - **A server-only varp cannot be transmitted.** One declared with `transmit`
-  is refused at boot once server-only ids are in the band. Below it (today)
-  such a varp sits past the client's varp array and the encoder drops every
-  send of it: 49 varps of ours declare `transmit=yes` and have never reached
-  a client (no client cache pins them). The band refuses them at boot, so
-  each needs a decision before the band moves: pin it (a client record), or
-  drop `transmit`.
+  is refused at boot once server-only ids are in the band. Below it, such a
+  varp sits past the client's varp array and the encoder drops every send.
+  49 varps of ours said `transmit=yes` and had never reached a client (no
+  client cache pins them); the migration's `tables` step removed the line
+  from each, which changes nothing a player sees. Any that was meant to reach
+  a client needs a client record at a pinned id, which is new work:
+  `varp_torirs_cox_mutta_style`, `varp_torirs_cox_mutta_style_lock`,
+  `varp_torirs_desertrescue_map_mechanisms`,
+  `varp_torirs_dttd_tear_count`, `varp_torirs_dwarfrock_puzzle_dx1`,
+  `varp_torirs_dwarfrock_puzzle_dx2`, `varp_torirs_dwarfrock_puzzle_dx3`,
+  `varp_torirs_dwarfrock_puzzle_dy1`, `varp_torirs_dwarfrock_puzzle_dy2`,
+  `varp_torirs_dwarfrock_puzzle_dy3`,
+  `varp_torirs_dwarfrock_puzzle_hidden1`,
+  `varp_torirs_dwarfrock_puzzle_hidden2`,
+  `varp_torirs_dwarfrock_puzzle_hidden3`,
+  `varp_torirs_dwarfrock_puzzle_rot1`,
+  `varp_torirs_dwarfrock_puzzle_rot2`,
+  `varp_torirs_dwarfrock_puzzle_rot3`,
+  `varp_torirs_dwarfrock_puzzle_select`, `varp_torirs_eadgar_bits`,
+  `varp_torirs_eadgar_chickens`, `varp_torirs_eadgar_grain`,
+  `varp_torirs_fightcave_wave`, `varp_torirs_legends_bits`,
+  `varp_torirs_mm2_primary`, `varp_torirs_prayer_curses_0`,
+  `varp_torirs_prayer_curses_1`, `varp_torirs_rag_submit`,
+  `varp_torirs_ramble_trips_done`, `varp_torirs_rfd_amikvarze`,
+  `varp_torirs_rfd_dwarf`, `varp_torirs_rfd_evildave`,
+  `varp_torirs_rfd_finale`, `varp_torirs_rfd_lumbridgeguide`,
+  `varp_torirs_rfd_monkey`, `varp_torirs_rfd_ogre`,
+  `varp_torirs_rfd_pirate`, `varp_torirs_rovingelves_quest`,
+  `varp_torirs_slice_ham_archer_dead`, `varp_torirs_slice_ham_mage_dead`,
+  `varp_torirs_slice_sigmund_defeated`,
+  `varp_torirs_summoning_familiar_active`,
+  `varp_torirs_summoning_familiar_special`,
+  `varp_torirs_templetrek_trips_done`, `varp_torirs_twocats`,
+  `varp_torirs_twocats_lamp_kind`, `varp_torirs_twocats_lamp_pick`,
+  `varp_torirs_twocats_locator_found`, `varp_torirs_venom`,
+  `varp_torirs_zq_map_mechanisms`, `varp_torirs_zulrah_kills`.
 - **Packed values.**
   - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
     form, and the server has always read 16 bits of table from it. A
