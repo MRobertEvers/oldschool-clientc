@@ -31,6 +31,13 @@ CfgStore_ConfigGroups(const int** out_groups)
     return CONFIG_KINDS;
 }
 
+int
+CfgStore_ConfigGroupMayBeAbsent(int group)
+{
+    return group == RSCACHE_DAT2_CONFIG_KIND_STRUCT || group == RSCACHE_DAT2_CONFIG_KIND_AREA ||
+           group == RSCACHE_DAT2_CONFIG_KIND_DBROW || group == RSCACHE_DAT2_CONFIG_KIND_DBTABLE;
+}
+
 /* ------------------------------------------------------------ containers --- */
 
 /* What a container list owns: the disk's raw archives (ContainersRead), or
@@ -95,12 +102,15 @@ CfgStore_ContainersRead(
     struct CfgStore_Containers* out,
     struct RSCache_Dat2Disk* disk)
 {
+    struct RSCache_ReferenceTable* configs;
     struct RSCache_ReferenceTable* index;
     struct containers_owned* own;
     int cap;
     assert(out);
     assert(disk);
     memset(out, 0, sizeof(*out));
+    configs = RSCache_Dat2DiskReferenceTable(disk, CFGSTORE_TABLE_CONFIGS);
+    assert(configs && "cfgstore: the cache has no config table");
     index = RSCache_Dat2DiskReferenceTable(disk, CFGSTORE_TABLE_DBINDEX);
     cap = CONFIG_KINDS + (index ? index->archive_count : 0);
     own = containers_owned_new(cap);
@@ -108,6 +118,12 @@ CfgStore_ContainersRead(
     assert(out->items);
     for( int k = 0; k < CONFIG_KINDS; k++ )
     {
+        /* A group this cache's era predates is no container at all, as the
+         * boot gather has it (task_dat2_cfgstore_gather.c): the store builds
+         * with that kind empty. Any other missing group is a broken cache. */
+        if( !RSCache_ReferenceTableHasArchive(configs, k_config_kinds[k]) &&
+            CfgStore_ConfigGroupMayBeAbsent(k_config_kinds[k]) )
+            continue;
         int ok = container_of(disk, CFGSTORE_TABLE_CONFIGS, k_config_kinds[k], &out->items[out->count],
             &own->archives[out->count]);
         assert(ok && "cfgstore: a config group the store needs is not in the cache");

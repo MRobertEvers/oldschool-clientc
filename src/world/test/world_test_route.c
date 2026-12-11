@@ -973,6 +973,14 @@ test_features_eras(void)
     TEST_ASSERT(ToriRS_Features_ForCache(2 /*rs2*/, 2 /*dat2*/, 643) == lostcity,
                 "dat2 rs2 643 stays on the classic client model");
     TEST_ASSERT(ToriRS_Features_ForCache(0, 0, -1) == lostcity, "unidentified cache -> lostcity");
+    /* The launch build is the one revision test: a client that still routes. */
+    TEST_ASSERT(ToriRS_Features_ForCache(1, 2, 1) == ToriRS_Features_OSRS1(),
+                "dat2 oldschool 1 -> osrs1");
+    TEST_ASSERT(ToriRS_Features_ByName("osrs1") == ToriRS_Features_OSRS1(), "ByName resolves osrs1");
+    TEST_ASSERT(ToriRS_Features_OSRS1()->pathing_mode == TORIRS_PATHING_CLIENT_BFS,
+                "osrs1 routes on the client");
+    TEST_ASSERT(ToriRS_Features_OSRS1()->ground_click_nearest_model == TORIRS_NEAREST_BOX10_RECT,
+                "osrs1 ground click falls back to the 21x21 box");
     /* Nothing derivable selects server_routed — that is a server property. */
     TEST_ASSERT(ToriRS_Features_ForCache(1, 2, 233) != routed,
                 "server_routed is never derived from a cache");

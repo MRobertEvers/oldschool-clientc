@@ -48,6 +48,10 @@ enum ToriRS_FeatureEra
     /** Named alias that shares osrs pathing; still carries xrsps lighting flags
      *  for manifests that already state it. */
     TORIRS_FEATURE_ERA_SERVER_ROUTED = 3,
+    /** OldSchool revision 1, the February 2013 launch build: a 2007-era engine.
+     *  The client still routes (tryMove floods and sends waypoints), still moves
+     *  actors per cycle, and draws IF1 interfaces; see k_features_osrs1. */
+    TORIRS_FEATURE_ERA_OSRS1 = 4,
 };
 
 /** Who computes the route for a click. */
@@ -678,6 +682,11 @@ ToriRS_Features_NearestModelName(int model);
  * still the classic client, whose tryMove decides approach from the loc's
  * placed shape exactly like 2004. Anything unidentified stays LOSTCITY, which
  * is the behaviour torirs was originally ported against.
+ *
+ * The one revision test: OldSchool revision 1 (the February 2013 launch build)
+ * is OSRS1, not OSRS. Its client is a 2007-era engine that still routes for
+ * itself, and nothing in this tree says when between it and the rev-184 build
+ * the server took routing over, so every other OldSchool revision keeps OSRS.
  *
  * Nothing here can select SERVER_ROUTED — that is a property of the *server*,
  * not the cache, so it must be stated in the manifest.

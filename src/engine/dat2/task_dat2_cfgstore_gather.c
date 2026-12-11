@@ -187,18 +187,6 @@ struct Task_Dat2CfgStoreGather
     int join;
 };
 
-/* Config groups the store holds that a cache may predate: struct (34),
- * area (35), dbrow (38) and dbtable (39) arrived years into OldSchool, and
- * the launch cache (revision 1) has none of them. Their absence is an era,
- * not a broken cache, and the store builds with those groups empty. Every
- * other group the store names is in every OldSchool cache. */
-static bool
-cfgstore_group_may_be_absent(int group)
-{
-    return group == RSCACHE_DAT2_CONFIG_KIND_STRUCT || group == RSCACHE_DAT2_CONFIG_KIND_AREA ||
-           group == RSCACHE_DAT2_CONFIG_KIND_DBROW || group == RSCACHE_DAT2_CONFIG_KIND_DBTABLE;
-}
-
 static enum RSCache_Dat2Table const k_cfgstore_tables[] = {
     RSCACHE_DAT2_TABLE_CONFIGS,
     RSCACHE_DAT2_TABLE_DBTABLE_INDEX,
@@ -303,7 +291,7 @@ Task_Dat2CfgStoreGather_Run(
         for( int i = 0; i < ngroups; i++ )
         {
             if( !RSCache_ReferenceTableHasArchive(configs, groups[i]) &&
-                cfgstore_group_may_be_absent(groups[i]) )
+                CfgStore_ConfigGroupMayBeAbsent(groups[i]) )
             {
                 TORIRS_LOG("cfgstore: this cache has no config group %d; built empty\n", groups[i]);
                 continue;

@@ -45,6 +45,14 @@ struct CfgStore_Containers
 int
 CfgStore_ConfigGroups(const int** out_groups);
 
+/* Config groups the store holds that a cache may predate: struct (34),
+ * area (35), dbrow (38) and dbtable (39) arrived years into OldSchool, and
+ * the launch cache (revision 1) has none of them. Their absence is an era,
+ * not a broken cache, and the store builds with those groups empty. Every
+ * other group the store names is in every OldSchool cache. */
+int
+CfgStore_ConfigGroupMayBeAbsent(int group);
+
 #define CFGSTORE_TABLE_CONFIGS 2
 #define CFGSTORE_TABLE_DBINDEX 21
 

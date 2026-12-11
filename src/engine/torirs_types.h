@@ -1346,6 +1346,10 @@ enum ToriRS_ComponentType
     TORIRS_COMPONENT_GRAPHIC = 5,
     TORIRS_COMPONENT_MODEL = 6,
     TORIRS_COMPONENT_INV_TEXT = 7,
+    /* IF1 tooltip (2007-era caches, e.g. OldSchool revision 1): a hover box
+     * whose `text` the client draws in p12 on a 0xFFFFA0 panel once the
+     * pointer has rested on it (Client.drawLayer type 8). */
+    TORIRS_COMPONENT_TOOLTIP = 8,
     TORIRS_COMPONENT_LINE = 9,
 };
 

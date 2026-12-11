@@ -18,16 +18,27 @@
  * container with its own layout.
  */
 
-/** Does this cache's branch have `table` at all? Tasks for a table only one branch has
+/** Does this cache have `table` at all? Tasks for a table only one branch or era has
  *  (world map, db index, materials) gate on this rather than queueing a load that the
- *  platform layer will only refuse. */
+ *  platform layer will only refuse.
+ *
+ *  The branch decides first. Then the one era test: the OldSchool launch build (revision
+ *  1) ships idx0..idx15 and nothing past them -- its client opens exactly those sixteen
+ *  (openJs5(0..15) in the launch Client's loading step 30), so every table it is told of
+ *  beyond the music patches is one it predates. When later OldSchool revisions grew the
+ *  rest is not established in this tree, so they keep the branch's answer. */
 static inline bool
 RSCache_IO_ProfileHasDat2Table(
     const struct RSCache* profile,
     enum RSCache_Dat2Table table)
 {
     int game = profile ? profile->game : RSCACHE_GAME_OLDSCHOOL;
-    return RSCache_Dat2DiskTableForGame(game, table) != RSCACHE_DAT2_DISK_TABLE_ABSENT;
+    int disk = RSCache_Dat2DiskTableForGame(game, table);
+    if( disk == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+        return false;
+    if( profile && profile->game == RSCACHE_GAME_OLDSCHOOL && profile->revision == 1 )
+        return disk <= RSCACHE_DAT2_OSRS_TABLE_MUSIC_PATCHES;
+    return true;
 }
 
 static inline void

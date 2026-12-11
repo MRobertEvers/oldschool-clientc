@@ -45,12 +45,16 @@ static int const* const k_recol1d[5] = {
 /* How much of each palette a lane offers, per part. The palettes only ever
  * grew, each era's a prefix of the next (checked against the clients):
  *   LostCity (317-era ClientPlayer.recol1d)   12 16 16 6  8
+ *   OSRS 1 (launch RecolsRunescape.recol1d)   25 29 29 6  8
  *   OSRS 184 (Kronos class211.field2493)      25 29 29 6 13
  *   OSRS 239 and 241 deobs                    30 29 29 6 14
- * There is no client here for OSRS 230..238; they get the 184 counts, which
- * never offer a colour that client lacks. The hair and torso recol2d bands
- * have the same length as recol1d in every one of those clients. */
+ * There is no client here for OSRS 2..183 or 230..238; the first get the
+ * launch counts and the second the 184 counts, which never offer a colour
+ * their neighbour below lacks. The hair and torso recol2d bands have the same
+ * length as recol1d in every one of those clients (the launch build's
+ * recol2d is 25 hair and 29 torso, the same values as the prefix below). */
 static int const k_design_colour_counts_lostcity[5] = { 12, 16, 16, 6, 8 };
+static int const k_design_colour_counts_osrs1[5] = { 25, 29, 29, 6, 8 };
 static int const k_design_colour_counts_osrs184[5] = { 25, 29, 29, 6, 13 };
 static int const k_design_colour_counts_osrs239[5] = { 30, 29, 29, 6, 14 };
 
@@ -63,6 +67,8 @@ design_colour_counts(struct CacheProvider* provider)
         return k_design_colour_counts_lostcity;
     if( profile->revision >= 239 )
         return k_design_colour_counts_osrs239;
+    if( profile->revision > 0 && profile->revision < 184 )
+        return k_design_colour_counts_osrs1;
     return k_design_colour_counts_osrs184;
 }
 

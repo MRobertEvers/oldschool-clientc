@@ -55,6 +55,8 @@ torirs_component_type_from_raw(int type)
         return TORIRS_COMPONENT_MODEL;
     case TORIRS_COMPONENT_INV_TEXT:
         return TORIRS_COMPONENT_INV_TEXT;
+    case TORIRS_COMPONENT_TOOLTIP:
+        return TORIRS_COMPONENT_TOOLTIP;
     case TORIRS_COMPONENT_LINE:
         return TORIRS_COMPONENT_LINE;
     default:

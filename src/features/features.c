@@ -184,6 +184,74 @@ static struct ToriRS_FeatureTable const k_features_server_routed = {
     .run_energy_model = TORIRS_RUN_ENERGY_OSRS_2025,
 };
 
+/*
+ * OldSchool revision 1, the 16 February 2013 launch build -- a 2007-era engine
+ * on the JS5 cache. Every slot below is read off that client (Lost City's
+ * refactor of it, jagex3/client/Client.java and friends), not off the 239
+ * deob the `osrs` table describes:
+ *
+ *   - pathing_mode CLIENT_BFS: Client.tryMove floods the 104x104 collision map
+ *     and writes MOVE_GAMECLICK / MOVE_MINIMAPCLICK / MOVE_OPCLICK with up to
+ *     25 waypoints. The server-owned route is the end-2013 change.
+ *   - mover_model CYCLE_INTEGER: the per-cycle mover, with the 2004 snap test
+ *     (`var4 - var2 > 256 || ...`, Client.java 3738).
+ *   - projectile_model CLASSIC: addProjectiles re-aims only while the target
+ *     is still there (Client.java 4295..4321); nothing sends it home.
+ *   - approach_model LEGACY_SHAPE, npc_approach_uses_size 0: tryMove's
+ *     testWall / testWDecor / testLoc, and an npc is approached as a 1x1 at
+ *     its routeX[0]/routeZ[0] (`tryMove(..., npc.routeX[0], npc.routeZ[0],
+ *     false, 0, 0, 1, 1, 0, 2)`).
+ *   - ground_click_nearest_model BOX10_RECT, nearest_ranks_by_rect_distance 1:
+ *     a ground or minimap click passes tryNearest=true, and the fallback is
+ *     the 21x21 box ranked by squared distance to the target rectangle, ties
+ *     on the shorter flood (Client.java 5662..5700) -- not the 2004 ring.
+ *   - op_click_nearest_range 0: npc, player and obj ops pass tryNearest=false.
+ *     A LOC op passes true (Client.java 5529/5531), which one field shared by
+ *     every op cannot say; locs therefore lose the fallback here.
+ *   - route_window_tiles 0: the flood is the resident scene.
+ *   - attack_option_model CLASSIC: the launch build has no Attack dropdowns.
+ *   - target_mask_held CLASSIC: an IF1 inventory slot tests
+ *     `(targetMask & 0x10) == 16` (Client.java 9910); 0x20 there is the IF3
+ *     component's own use-target bit.
+ *   - painter_draw_distance 0: no draw-distance preference; the 25-tile scene.
+ *   - idle_logout_cycles 15000: `mouseIdle > 15000 && keyIdle > 15000`, then
+ *     back to 14500 (Client.java 2669).
+ *   - loc_occluders_off 0: ClientBuild.addLoc ORs 0x249/0x492 into mapo for
+ *     an occluding wall, and the occluder build reads mapo (ClientBuild 990).
+ *   - npc_light_uses_type_ambient_contrast 1: NpcType lights its model with
+ *     `ambient + 64, contrast + 850` (NpcType.java 317).
+ *   - effects_monophonic 0: effects go through the PcmPlayer Mixer.
+ *   - run_energy_model CLASSIC: server-only; the 2025 rework is long after.
+ */
+static struct ToriRS_FeatureTable const k_features_osrs1 = {
+    .era = TORIRS_FEATURE_ERA_OSRS1,
+    .name = "osrs1",
+    .pathing_mode = TORIRS_PATHING_CLIENT_BFS,
+    .mover_model = TORIRS_MOVER_CYCLE_INTEGER,
+    .world_rebuild_model = TORIRS_WORLD_REBUILD_BACKGROUND,
+    .projectile_model = TORIRS_PROJECTILE_MODEL_CLASSIC,
+    .approach_model = TORIRS_APPROACH_LEGACY_SHAPE,
+    .npc_approach_uses_size = 0,
+    .under_target_routes_out = 0,
+    .op_click_nearest_range = 0,
+    .nearest_ranks_by_rect_distance = 1,
+    .ground_click_nearest_model = TORIRS_NEAREST_BOX10_RECT,
+    .ground_click_nearest_unbounded = 0,
+    .ground_click_offmap_nearest = 0,
+    .ground_click_clamp_tiles = 0,
+    .los_symmetric_pvp = 0,
+    .route_window_tiles = 0,
+    .attack_option_model = TORIRS_ATTACK_OPTION_MODEL_CLASSIC,
+    .target_mask_held = TORIRS_TARGET_MASK_HELD_CLASSIC,
+    .painter_draw_distance = 0,
+    .idle_logout_cycles = TORIRS_IDLE_LOGOUT_CYCLES_OSRS,
+    .loc_occluders_off = 0,
+    .npc_light_uses_type_ambient_contrast = 1,
+    .player_head_light_ambient = 0,
+    .effects_monophonic = 0,
+    .run_energy_model = TORIRS_RUN_ENERGY_CLASSIC,
+};
+
 struct ToriRS_FeatureTable const*
 ToriRS_Features_LostCity(void)
 {
@@ -203,6 +271,12 @@ ToriRS_Features_ServerRouted(void)
 }
 
 struct ToriRS_FeatureTable const*
+ToriRS_Features_OSRS1(void)
+{
+    return &k_features_osrs1;
+}
+
+struct ToriRS_FeatureTable const*
 ToriRS_Features_ByName(char const* name)
 {
     assert(name);
@@ -214,6 +288,8 @@ ToriRS_Features_ByName(char const* name)
         return ToriRS_Features_OSRS();
     if( strcmp(name, "server_routed") == 0 )
         return ToriRS_Features_ServerRouted();
+    if( strcmp(name, "osrs1") == 0 )
+        return ToriRS_Features_OSRS1();
     return NULL;
 }
 
@@ -391,8 +467,8 @@ ToriRS_Features_NearestModelName(int model)
 struct ToriRS_FeatureTable const*
 ToriRS_Features_ForCache(int cache_game, int cache_epoch, int cache_revision)
 {
-    (void)cache_revision; /* lineage decides; see the header. */
+    /* Lineage decides, except for the launch build; see the header. */
     if( cache_epoch == RSCACHE_EPOCH_DAT2 && cache_game == RSCACHE_GAME_OLDSCHOOL )
-        return ToriRS_Features_OSRS();
+        return cache_revision == 1 ? ToriRS_Features_OSRS1() : ToriRS_Features_OSRS();
     return ToriRS_Features_LostCity();
 }

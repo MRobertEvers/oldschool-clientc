@@ -137,6 +137,13 @@ UITree_FillBuildFromToriRS(
     case TORIRS_COMPONENT_UNUSED:
         dst->type = UIBUILD_LAYER;
         break;
+    case TORIRS_COMPONENT_TOOLTIP:
+        /* Its box, hide flag and hooks are an ordinary node's; the hover
+         * panel itself (Client.drawLayer type 8: the text in p12 on 0xFFFFA0,
+         * outlined black, below-left of the box once tooltipNum reaches
+         * tooltipRedraw) is not drawn yet, so the node is an empty layer. */
+        dst->type = UIBUILD_LAYER;
+        break;
     case TORIRS_COMPONENT_INV:
         dst->type = UIBUILD_INV;
         break;

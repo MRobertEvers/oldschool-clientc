@@ -1267,7 +1267,7 @@ App_Init(
             era_name = rc_features->era;
             if( era_name[0] && !ToriRS_Features_ByName(era_name) )
                 TORIRS_LOG(
-                    "app: [features] era must be lostcity|osrs|server_routed, got '%s'\n",
+                    "app: [features] era must be lostcity|osrs|server_routed|osrs1, got '%s'\n",
                     era_name);
         }
         struct ToriRS_FeatureTable const* era =
