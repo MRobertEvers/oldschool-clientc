@@ -365,10 +365,9 @@ include = ../osrs243/pack_revconfig_osrs243.ini   ; a lane, or a variant
 
 [sources]
 content = ../..
-base    = ../../../cache.osrs243
 rev     = osrs243
 configs = configs server/scripts
-lanes   =
+client  = pure
 
 [name_hashes]
 8 = 8_sprites.hashes
@@ -377,9 +376,12 @@ lanes   =
 - `[sources]` is the packers' section, carried by rscache as written.
   `content` is the content tree, `configs` the directories searched for
   record blocks (a custom world names only its own), `lanes` the lanes
-  built in, `rev` the cache profile, and `base` the cache a client output
-  starts from. `--base` on the command line overrides `base`, so the file
-  need not hold a path from one machine.
+  built in (no `lanes` line when there are none), `rev` the cache
+  profile, and `client` whether the client half is the base revision's
+  cache (`pure`) or the merged tree's (`tree`): always stated. The cache a
+  client output starts from is the build's argument (`torirspack build
+  --base DIR`, the make targets' `TORIRSSERVER_CACHE_BASE`), never a path
+  in a committed file.
 - **The client output is the base cache plus the tree's edits.** A group
   the tree has no source for is carried from the base whole, and each
   index's table version, group versions and name flags continue from the
@@ -506,6 +508,111 @@ tree, against `cache.osrs243` (master CRC `a71e7de5` against `3a72b58a`):
 | The tree's edits to Jagex records (loc categories, `desc`, names, ops) | about 7,000 locs, 3,800 npcs, 109 objs | Server section, or a lane |
 | Records and assets only the tree has | 3 objs, 41 npcs, 3 locs, 3 varbits, 99 sprite groups, 10 interfaces, 7 gameval groups | Server tables, or a lane |
 
+### The pure client: how the tree says it
+
+Three pieces, each checkable on its own (2026-12-11):
+
+- **`[sources] client = pure`** (written by `tools/pack_revconfig_init.py`
+  for a name like `osrs243`; `--tree-client` turns it off, `--pure` turns it
+  on for any name). cachepack then encodes a client record from
+  `configs/all.<type>` alone (rank 0, merged on its own), only for an id the
+  base cache holds, with no field-register projection, and carries every
+  gameval group from the base. The server half is built from the full merge
+  exactly as before: its record's client section still carries the tree's
+  values (a loc's category, an npc's desc), which is how the server keeps
+  seeing them. The generator holds every client table and pack file to the
+  base cache's inventory: an id, a config group, an asset group or a gameval
+  group the base lacks is not listed for the client. Such a record stays in
+  the server's tables, pinned where it was (`tables/<type>.tree.compack`, the
+  ledgers' client lines, a lane's member index), and `lane_candidates.txt`
+  beside the revconfig lists every one, with every asset group left out, for
+  the lane that will put them back on a live client.
+- **`configs/all.<type>` is the cache's unpack; `configs/treeedits.<type>` is
+  the tree's difference.** `tools/pack_pure_split.py --content <tree> --cache
+  <cache> --apply` regenerates the first (cachepack unpack in a scratch copy
+  of the tree's names and registers) and writes the second: per record the
+  lines that restore the tree's value (a scalar, a param entry, `param=default`
+  and the tree's params when it dropped one, `key=default` and the tree's
+  list for a list, a dbrow column whole), and every record the cache does not
+  hold, whole. `treeedits.` files merge at rank 1, directly above the export
+  and below `*.generated.*` (2) and authored files (3), so every authored
+  overlay still wins over them as it won over all.<type>
+  (`cp_merge_rank_for`; the map editor's `cat_merge_rank` agrees). The tool
+  packs the server half before and after and puts the tree back unless every
+  record group is equal; only the per-type client-id lists may change (a
+  record only the tree has is not the client's any more). Re-run after other
+  branches edit all.<type>: what they added is folded under the existing
+  edits file, which keeps its precedence, so the server's view does not move.
+  A block `treeedits.` declares keeps the export's provenance (its
+  `origin_rank` is 0), so routing and the client-id lists read it as before.
+  **`[sources] edits` names each such file: the tree's own values for the
+  cache's records, merged directly above the export.** Under a pack revconfig
+  only a named file merges that way, and a walked `treeedits.` file the layout
+  does not name is refused; a build with no layout (`cachepack pack --src`,
+  today's server pack) knows them by name. They cannot be an ordinary
+  overlay: a record only the tree has is a whole export-shaped block (every
+  key, `hitpoints=default` included), which collides at equal rank with the
+  `*.generated.*` overlays that state its server fields, and merging the
+  overlays in rank order instead of walk order changes 16 npc record groups
+  of today's server pack (measured).
+  A component reference the cache spells with a name the tree renamed
+  (`combat_interface:0`, child 6, which the tree calls `style_slot_0`) is
+  written the tree's way in the export, so the tree's encoder reads the
+  cache's child back. A pure client's record also keeps every `param=` line
+  of the export, whatever the register says the tree's value of that param is
+  for (`[npc.attackrate] client = drop` is the cache's param 14).
+- **Assets by the same rule.** With `--built <a client built from the tree>`,
+  an asset group that client holds differently from the cache, and whose tree
+  file differs from the cache's unpack, gets the cache's version beside the
+  tree's in the pool, `<kind>/<rev>/<name>`, listed in
+  `pack/<rev>/pure_assets.txt`; `pack_revconfig_init.py --pure-assets <that
+  file>` (read only when named) makes the pure layout's pack files name the
+  copy, a tree-client layout names the tree's file, and the tree's edit is an
+  `asset` lane candidate. A source file that differs but packs the same (a
+  decompiled clientscript) is left alone. A redirect stays while the tree's
+  file still differs. The pure revconfig's `[pure]` section names both
+  `pure_assets.txt` and `lane_candidates.txt`; no packer reads either.
+- **The gate**, `tools/pack_client_records_compare.py <built client> <jagex
+  cache>`: presence of every index, group and file both ways, and every config
+  record decoded by cachepack and compared by id (`unpack --compare`), so
+  container compression, opcode order and sector placement are ignored;
+  `--assets` adds every other index on decompressed bytes, a sprite as the
+  pixels it draws (its encoding is the sprite codec's gate).
+
+**Two committed layouts, two pairs, neither the other's default.** A build
+reads a committed pack revconfig and never writes one.
+
+| layout | built by | its client |
+| --- | --- | --- |
+| `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
+| `pack/osrs243_tree/` | `make -C src torirsserver-servcache-tree`, and what `build_package.py --server-cache` ships | the merged tree, as the live world's client needs, until a lane carries the tree's own |
+
+`make -C src pack-revconfig-osrs243` (`--pure --pure-assets
+pack/osrs243/pure_assets.txt`), `pack-revconfig-osrs243_tree` and
+`pack-revconfig-osrs1` regenerate them (then commit), and
+`check-pack-revconfigs`, part of `check-content-staleness`, fails when a
+committed one is not what the generator writes (`pack_revconfig_init.py
+--check`, which writes nothing). Each target's first line says which pair
+it builds.
+
+Measured on the osrs243 tree (OSRS-Content 43446ccae, 2026-12-11; the same
+on 84c06c28a, after the var rename, with clientscript 6716 a 17th asset
+group):
+
+| | before (tree client) | after the split (pure client) |
+| --- | --- | --- |
+| config records differing from cache.osrs243 | 57,810 (loc 7,611, npc 16,446, obj 33,752, enum 1) | 0 of 206,278 |
+| groups / files the cache lacks | 99 sprite groups; 50 files in index 2, 6 in 4, 10,709 in 24 | 0 |
+| asset groups differing (decompressed; sprites by pixels) | 10 interfaces, 6 synths (6,217 sprite groups differ only in encoding) | 0 |
+| moved by `pack_pure_split.py` | | 209 records to `treeedits.<type>` (11 only the tree has, whole: 3 loc, 3 npc, 2 obj, 3 varbit; 197 varcs' `type`; 1 enum's components), 16 asset groups to `<kind>/osrs243/` |
+| `lane_candidates.txt` | | 73 records (42 npc, 8 varbit, 6 mapelement, 5 struct, 3 loc, 3 obj, 2 enum, 2 varc, 1 seq, 1 spotanim), 99 sprite groups, 16 assets |
+| compare-server against today's server pack | 207,655 records, 0 differ | 207,655, 0 differ; client ids differ by exactly 3 loc, 41 npc, 3 obj, 3 varbit |
+| compare-scripts, compare-spawns | 56,223 scripts; 25,142 npc, 2,286 obj rows; 0 | the same, 0 |
+
+The old-format server pack (`cachepack pack --server-only`) of the split tree
+equals the unsplit tree's in every group, and its tree-client build is the
+unsplit tree's client, record for record.
+
 ## A second revision: OS1
 
 OldSchool revision 1 (the February 2013 launch build, OpenRS2 cache 241,
@@ -594,11 +701,13 @@ island from the RuneScape Guide to the Survival Expert's axe.
 # configs/osrs1/ and pack/osrs1/ (deterministic: a second run changes
 # nothing; a file edited since the last run is refused without --force)
 python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <content>
-# the revconfig, from pack/osrs1/ (regenerating changes nothing unless its inputs did)
-python3 tools/pack_revconfig_init.py --content <content> --name osrs1 --force
-# all of it, then the build layout (tools/pack_view.py: links laid out as
-# cachepack reads them), the listed scripts compiled, the pair built and
-# stamp-checked:
+# the revconfig (committed; a build never writes it; regenerating changes
+# nothing unless its inputs did; make -C src check-pack-revconfigs fails when the
+# committed pack/osrs1 is not what the generator writes)
+make -C src pack-revconfig-osrs1
+# the unpack (unchanged when already there), the build layout (tools/pack_view.py:
+# links laid out as cachepack reads them), the listed scripts compiled, the pair
+# built and stamp-checked, then torirsserver --check-world:
 make -C src torirsserver-servcache-world WORLD=osrs1     # -> build/servcache/osrs1/{client,server}
 # a world on the OS1 wire
 TORIRSSERVER_REV=osrs1 TORIRSSERVER_CACHE=build/servcache/osrs1/client \
@@ -1170,8 +1279,10 @@ re-reads the new directory.
      changed 26 compiled scripts: `inv` resolved to `2_configs.server.pack`'s
      5). `--server-cache --lane <lane>` is refused: a cache lane
      (torirslive) is baked over the cache by three cachepack passes no pack
-     revconfig states. `make -C src torirsserver-servcache` is the same
-     pair for a developer. On the osrs243 tree (no lane `default=on`, so
+     revconfig states. `make -C src torirsserver-servcache-tree` is the same
+     pair for a developer (the package builds the committed
+     `pack/osrs243_tree/`; `torirsserver-servcache` is the pure osrs243
+     pair, see "The pure client"). On the osrs243 tree (no lane `default=on`, so
      the composition is no lanes): the staged pair against the same
      build's server pack and script pack, and against a default package's
      built before any revconfig existed, is 207,655 records, 56,223
@@ -1262,12 +1373,19 @@ re-reads the new directory.
    gameval does not give that name (older revisions' names, three of them
    on ids Jagex has since renamed); they are classed as Jagex's unless
    listed in `tools/pack_names_ours.txt`. Still to do: the name tables keep
-   their ids (`.alloc`, `.client`, `.server` and the allocator remain). Until
-   the packer's name tables cost memory by count instead of by highest id
-   (one id at `0x01000000` makes each of a table's six arrays 16 million
-   entries long, about 800 MB a table), unpinned server-only names take ids
-   just past each type's pinned high-water mark; the id policy is one
-   function, and it moves to the band when that storage lands.
+   their ids (`.alloc`, `.client`, `.server` and the allocator remain).
+   The packer's name tables now cost memory by count, not by highest id:
+   `struct LC_Pack` keeps its names in 64-id pages behind a sorted
+   directory and is reached only through accessors (`lc_pack_name`,
+   `LC_PACK_FOR_EACH`), so a server pack with 11,754 ids moved into the
+   `0x01000000` band peaks at 1,110 MB, the same as the unmodified tree
+   (it was 10,299 MB, and died with params banded too). That removes the
+   reason unpinned server-only names sat just past each type's pinned
+   high-water mark; the id policy is one function and moves to the band
+   with rule 3. Still in the way of banded params: a param id above 24
+   bits cannot be written into a record's param field, so a server param
+   is never written into a client record, and the server encoding takes
+   the wide key.
 7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
    `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`

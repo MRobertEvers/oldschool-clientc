@@ -489,8 +489,46 @@ Builder_ShellCommands(
 
 /* ---- preview ------------------------------------------------------------- */
 
+static int
+none_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    (void)user;
+    (void)kind;
+    (void)name;
+    return -1;
+}
+
+static int
+none_name(
+    void* user,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    (void)user;
+    (void)kind;
+    (void)id;
+    (void)out;
+    (void)out_size;
+    return 0;
+}
+
+void
+Builder_VarNamesNone(struct Builder_VarNames* out)
+{
+    assert(out);
+    out->id = none_id;
+    out->name = none_name;
+    out->user = NULL;
+}
+
 int
 Builder_VarNameId(
+    const struct Builder_VarNames* names,
     const char* name,
     int* out_kind,
     int* out_id)
@@ -499,10 +537,21 @@ Builder_VarNameId(
     int id = 0;
     const char* at;
 
+    assert(names);
     assert(name);
     assert(out_kind);
     assert(out_id);
 
+    if( strncmp(name, "varp_", 5) == 0 || strncmp(name, "varbit_", 7) == 0 )
+    {
+        kind = name[4] == '_' ? BUILDER_PREVIEW_VARP : BUILDER_PREVIEW_VARBIT;
+        id = names->id(names->user, kind, name);
+        if( id < 0 )
+            return 0;
+        *out_kind = kind;
+        *out_id = id;
+        return 1;
+    }
     if( strncmp(name, "varp", 4) == 0 )
         kind = BUILDER_PREVIEW_VARP;
     else if( strncmp(name, "varb", 4) == 0 )
@@ -519,11 +568,29 @@ Builder_VarNameId(
             return 0;
         at++;
     }
-    if( *at != '_' && *at != '\0' )
+    if( *at != '\0' )
         return 0;
     *out_kind = kind;
     *out_id = id;
     return 1;
+}
+
+int
+Builder_VarIdName(
+    const struct Builder_VarNames* names,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(names);
+    assert(out);
+    if( names->name(names->user, kind, id, out, out_size) )
+        return 1;
+    written = snprintf(out, out_size, "%s%d", kind == BUILDER_PREVIEW_VARBIT ? "varb" : "varp", id);
+    return written > 0 && (size_t)written < out_size;
 }
 
 int

@@ -699,6 +699,17 @@ struct CP_Ctx
     uint64_t writer;
     /** `--force`: write the server pack even when its stamp says it is fresh. */
     int force_server;
+    /**
+     * `[sources] client = pure` (cp_rev_open): the client half of a pack
+     * revconfig named for a Jagex revision is that revision's cache and nothing
+     * else (docs/PACK_REVCONFIG.md, "A labelled revision matches its cache
+     * exactly"). The client record of a config type is then encoded from the
+     * rank-0 layer alone (`configs/all.<type>`, the cache's unpack), only for
+     * an id the base cache holds, with no field-register projection: what the
+     * tree authors (overlays, records only it has, server params) reaches the
+     * server's half and never the client's. The server half is unchanged.
+     */
+    int client_pure;
     struct RSCache profile;
     struct Tool_Dat2Cache cache; /* open only for unpack/verify */
     bool cache_open;
