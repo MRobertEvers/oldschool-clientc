@@ -679,6 +679,82 @@ test_trailing_comments(void)
 }
 
 static void
+test_except_field(void)
+{
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    enum RSCache_PackRevResult result;
+    const struct RSCache_PackRevType* npc;
+    const struct RSCache_PackRevRecord* guard;
+
+    RSCACHE_TEST_GROUP("except(\"<name>\"): a later table states the record instead");
+    write_base();
+    put("base/2_configs.pack",
+        "9  = npc  @ npc.compack except(\"guard\") except(\"man\") qbd/npc.compack "
+        "client_only.compack\n"
+        "16 = varp @ varp.compack\n");
+    put("base/2_configs.server.pack",
+        "9  = npc  @ npc.compack except(\"man\") except(\"guard\") qbd/npc.compack\n"
+        "16 = varp @ varp.compack server/varp.compack\n");
+    put("base/qbd/npc.compack", "queen_black_dragon\ntormented_demon\n5=guard\n");
+    result = load("base/pack_revconfig.ini", &k_policy, NULL, &config, &err);
+    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
+    if( result != RSCACHE_PACKREV_OK )
+    {
+        printf("    %s\n", err.message);
+        RSCache_PackRevFree(&config);
+        return;
+    }
+    npc = RSCache_PackRevTypeNamed(&config, "npc");
+    guard = npc ? RSCache_PackRevRecordNamed(npc, "guard") : NULL;
+    RSCACHE_CHECK(guard != NULL);
+    if( guard )
+    {
+        RSCACHE_CHECK_EQ(guard->id, 5);
+        RSCACHE_CHECK(ends_with(npc->tables[guard->table].path, "/base/qbd/npc.compack"));
+    }
+    /* Taken out and stated nowhere else: gone from the type. */
+    RSCACHE_CHECK(npc && RSCache_PackRevRecordNamed(npc, "man") == NULL);
+    RSCACHE_CHECK_EQ(id_of(npc, "hans"), 0);
+    RSCache_PackRevFree(&config);
+
+    RSCACHE_TEST_GROUP("except(): errors");
+    /* Without it, the second table's line is the error, and it says how. */
+    write_base();
+    put("base/qbd/npc.compack", "queen_black_dragon\n5=guard\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "except(\"guard\") after",
+                                "/base/qbd/npc.compack", 2));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"nobody\") qbd/npc.compack\n"
+                               "16 = varp @ varp.compack\n");
+    put("base/2_configs.server.pack", "9  = npc  @ npc.compack except(\"nobody\")\n"
+                                      "16 = varp @ varp.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "holds no record of that name",
+                                "/base/2_configs.pack", 1));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ except(\"man\") npc.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "follows no table",
+                                "/base/2_configs.pack", 1));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(man)\n");
+    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "want except(\"<name>\")"));
+
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") except(\"man\")\n");
+    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "named twice"));
+
+    /* One table, one set: the client and the server cannot disagree. */
+    write_base();
+    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") qbd/npc.compack\n"
+                               "16 = varp @ varp.compack\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "different except() names",
+                                "/base/2_configs.server.pack", 1));
+}
+
+static void
 test_namespace_errors(void)
 {
     RSCACHE_TEST_GROUP("errors: one namespace, nothing overrides anything");
@@ -1656,6 +1732,7 @@ main(
     test_trailing_comments();
     test_file_field();
     test_namespace_errors();
+    test_except_field();
     test_revconfig_errors();
     test_includes();
     test_policy_limits();

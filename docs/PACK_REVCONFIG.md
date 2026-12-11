@@ -1367,8 +1367,11 @@ re-reads the new directory.
      folder (`232=npc_232_head file("osrs1/npc/npc_232_head")`); a line
      without it keeps the name as the place. cachepack and the revconfig
      loader both read it, and unpack keeps it; the `/name` form is gone.
-     *Still open:* `torirspack build` does not run the exact finish on a
-     labelled client output.
+     *torirspack too.* `torirspack build --exact` (and `client --exact`)
+     refuses `--base`, builds the client from an empty stand-in, runs the
+     exact finish over it and reads the stamp's master crc back from the
+     finished cache; `make torirsserver-servcache` builds that way, and its
+     client is `cache.osrs243` byte for byte (master `3a72b58a`).
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`
@@ -1385,8 +1388,19 @@ re-reads the new directory.
    ours explicitly, takes over the `torirslive` cache lane, and is what
    the package builds. `treeedits`, `[sources] edits`, `client =
    pure|tree` and `pack/osrs243_tree` are deleted. Gates: `pack/osrs243`'s
-   client is `cache.osrs243`; `pack/torirs`'s client equals today's live
-   package group for group; server records, scripts and spawns 0 differ.
+   client is `cache.osrs243`; `pack/torirs`'s client is today's live
+   client (`cache.osrs243` plus the `torirslive` lane) plus exactly the
+   custom content moved under `torirs/` folders, and the report names
+   every group it adds or changes; server records, scripts and spawns 0
+   differ.
+   *Replacing a Jagex record:* a world that states its own version of a
+   record its revision's table holds puts `except("<name>")` after that
+   table on the group line, and states the record in a later table:
+   `9 = npc @ ../osrs243/tables/npc.names except("goblin") torirs/npc.names`.
+   Several names are several `except()` fields; a name the table does not
+   hold is an error; every listing of one table (client and server) names
+   the same set; and a name in two of a type's tables without it is an
+   error naming both files and the line to put the `except()` on.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the

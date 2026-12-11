@@ -118,6 +118,11 @@ struct RSCache_PackRevTable
     /** The first pack file line that listed it (a borrowed pack path). */
     const char* pack;
     int pack_line;
+    /** The names its pack line takes out of it with `except("<name>")`, so
+     * a later table of the type can state that record instead. Every listing
+     * of the table names the same set, and each must be a name it holds. */
+    int except_count;
+    char** excepts;
 };
 
 /** One record of a type. */
