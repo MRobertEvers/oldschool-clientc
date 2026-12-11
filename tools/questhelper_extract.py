@@ -112,6 +112,14 @@ QUEST_DBROW_HINTS = {
 }
 
 
+def load_our_names(content: Path, ns: str) -> set[str]:
+    """Our `ns` names (`pack/<ns>.names`, the root's and every lane's:
+    tools/name_ids.py), lower-cased like load_compack_names."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return {name.lower() for name in name_ids.id_map(str(content), ns)}
+
+
 def load_compack_names(path: Path) -> set[str]:
     names: set[str] = set()
     if not path.is_file():
@@ -192,10 +200,10 @@ def extract(helper_dir: Path, content: Path) -> dict:
         points.append((x, z, plane, worldpoint_to_coord(x, z, plane)))
 
     configs = content / "configs"
-    # Both layers of the namespace: the cache's member index and the server's
-    # allocation ledger (quest rows the server adds live in the latter).
+    # Both layers of the namespace: the cache's member index and our name
+    # tables (quest rows the server adds live in the latter).
     dbrow_names = load_compack_names(configs / "all.dbrow.compack")
-    dbrow_names |= load_compack_names(content / "pack" / "dbrow.alloc")
+    dbrow_names |= load_our_names(content, "dbrow")
     resolved: dict[str, list[tuple[str, bool, str]]] = {}
     unresolved: list[tuple[str, str]] = []
     for kind, names in sorted(refs.items()):
@@ -203,9 +211,9 @@ def extract(helper_dir: Path, content: Path) -> dict:
         pack_names: set[str] = set()
         for fname in files:
             pack_names |= load_compack_names(configs / fname)
-            # ...and the namespace's server allocation ledger, if any.
+            # ...and our names of the namespace, if any.
             ns = fname[len("all."):-len(".compack")]
-            pack_names |= load_compack_names(content / "pack" / f"{ns}.alloc")
+            pack_names |= load_our_names(content, ns)
         rows = []
         for n in sorted(names):
             ok = n in pack_names

@@ -64,8 +64,6 @@ CONFIG_OVERLAYS = "config_overlays"
 # otherwise cachepack silently retains the base-cache bytecode.
 CLIENTSCRIPT_OVERLAYS = ("script_1904.cs2",)
 ADMISSION_TEXT_SUFFIXES = {
-    ".alloc",
-    ".client",
     ".compack",
     ".constant",
     ".cs2",
@@ -73,6 +71,7 @@ ADMISSION_TEXT_SUFFIXES = {
     ".if",
     ".inv",
     ".loc",
+    ".names",
     ".npc",
     ".obj",
     ".pack",
@@ -81,11 +80,11 @@ ADMISSION_TEXT_SUFFIXES = {
     ".varbit",
     ".varp",
 }
-# Only these files are line-oriented membership/allocation ledgers. A generated
+# Only these files are line-oriented name tables/member packs. A generated
 # cohort can be held out row-by-row here; configs, interfaces and scripts must
 # instead be isolated in a cohort-named file so their record structure cannot
 # be accidentally truncated.
-REVIEW_FILTER_SUFFIXES = {".alloc", ".client", ".pack"}
+REVIEW_FILTER_SUFFIXES = {".names", ".pack"}
 
 # `.seq` is filtered by RECORD instead, which is the same promise made a safer
 # way. A sequence definition is a self-contained `[name]` block with no
@@ -351,7 +350,7 @@ def copy_admitted_tree(
 ) -> tuple[int, int]:
     """Copy an input subtree while holding named review-only work out of stage.
 
-    Generated config/assets use cohort names in their filenames, but allocation
+    Generated config/assets use cohort names in their filenames, but name-table
     and member-pack files mix accepted records with review-only records.  The
     latter are filtered line-by-line into the disposable stage; the originals
     remain untouched in the content tree for later Phase-5b review.
@@ -601,11 +600,13 @@ def stage(tree: Path, out: Path, boundary_path: Path) -> int:
         copied += 1
     copied += copy_tree(tree / "dbindex", out / "dbindex")
 
-    dbrow_alloc = tree / "pack" / "dbrow.alloc"
-    if not dbrow_alloc.is_file() or dbrow_alloc.is_symlink():
-        raise fail(f"missing plain dbrow allocation ledger: {dbrow_alloc}")
-    copy_file(dbrow_alloc, out / "pack" / "dbrow.alloc")
-    copied += 1
+    # The rows' ids: the lane pins every guide row it adds in its own
+    # `pack/dbrow.names` (the lane's client cache holds them), which the lane
+    # copy below stages as the stage's own table. The root's table is not
+    # staged: its bare names are server-only, and the stage is a client cache.
+    lane_dbrows = lane / "pack" / "dbrow.names"
+    if not lane_dbrows.is_file() or lane_dbrows.is_symlink():
+        raise fail(f"missing plain lane dbrow name table: {lane_dbrows}")
     dbindex_pack = tree / "pack" / "21_dbtableindex.pack"
     if not dbindex_pack.is_file() or dbindex_pack.is_symlink():
         raise fail(f"missing plain dbindex archive pack: {dbindex_pack}")

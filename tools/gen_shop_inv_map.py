@@ -67,7 +67,6 @@ CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OWNERS = os.path.join(CONTENT, "wiki", "shop_owners.csv")
 INV_COMPACK = os.path.join(CONTENT, "configs", "all.inv.compack")
-INV_ALLOC = os.path.join(CONTENT, "pack", "inv.alloc")
 OUT = os.path.join(CONTENT, "wiki", "shop_inv_map.tsv")
 
 LOSTCITY = "/Users/matthewevers/Documents/git_repos/LostCity_Server/content"
@@ -159,18 +158,21 @@ MODE_VARIANT_RE = re.compile(r"(_(gim|uim|im|leagues|deadman)$)|^deadman_|^april
 
 
 def load_invs() -> dict[str, str]:
-    """gameval name -> id, for every inv the cache or the tree names."""
+    """gameval name -> id, for every inv the cache or the tree names (ours:
+    pack/inv.names and each lane's, with the build's ids: tools/name_ids.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     out: dict[str, str] = {}
-    for path in (INV_COMPACK, INV_ALLOC):
-        if not os.path.exists(path):
-            continue
-        for line in open(path, encoding="utf-8"):
+    if os.path.exists(INV_COMPACK):
+        for line in open(INV_COMPACK, encoding="utf-8"):
             line = line.strip()
             if not line or line.startswith("//") or "=" not in line:
                 continue
             num, _, name = line.partition("=")
             if num.isdigit():
                 out[name] = num
+    for name, ident in name_ids.id_map(CONTENT, "inv").items():
+        out[name] = str(ident)
     return out
 
 

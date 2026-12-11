@@ -111,12 +111,10 @@ EXPECTED_BOUNDARY_COHORT = {
 }
 
 EXPECTED_PACK_LINES = {
-    "npc.alloc": {f"26000={COHORT}_dreadfowl"},
-    "npc.client": {f"{COHORT}_dreadfowl"},
-    "obj.alloc": {f"46000={COHORT}_dreadfowl_pouch"},
-    "obj.client": {f"{COHORT}_dreadfowl_pouch"},
-    "seq.alloc": {f"23000={COHORT}_seq_5386", f"23001={COHORT}_seq_7808"},
-    "seq.client": {f"{COHORT}_seq_5386", f"{COHORT}_seq_7808"},
+    # Pinned (`id=name`): the lane's client cache holds each record.
+    "npc.names": {f"26000={COHORT}_dreadfowl"},
+    "obj.names": {f"46000={COHORT}_dreadfowl_pouch"},
+    "seq.names": {f"23000={COHORT}_seq_5386", f"23001={COHORT}_seq_7808"},
     "7_models.pack": {
         f"120000=ported/scape2009_summoning/{COHORT}_model_30429",
         f"120001=ported/scape2009_summoning/{COHORT}_model_31147",

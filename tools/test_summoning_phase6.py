@@ -3,8 +3,8 @@
 
 This is deliberately a container *foundation*, not a shop or a Beast-of-Burden
 UI.  It admits one cache-native, player-owned thirty-slot inventory into the
-feature-on Summoning overlay, proves that its allocation/client membership stay
-in that lane, and leaves shared scope, stock, restock, and transfer policy to a
+feature-on Summoning overlay, proves that its pinned (client-visible) name stays
+in that lane's name table, and leaves shared scope, stock, restock, and transfer policy to a
 later dedicated slice.
 """
 
@@ -14,7 +14,6 @@ import argparse
 import hashlib
 import importlib.util
 import io
-import subprocess
 import sys
 import tempfile
 from contextlib import redirect_stderr, redirect_stdout
@@ -22,12 +21,12 @@ from pathlib import Path
 from types import ModuleType
 
 import config_text
+import name_ids
 
 
 REPO =Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO / "OSRS-Content/osrs-content"
 STAGER = REPO / "tools/stage_summoning_overlay.py"
-ALLOCATOR = REPO / "tools/ss_allocate.py"
 
 LANE_REL = Path("ported/scape2009_summoning")
 BOB = "summoning_bob"
@@ -84,33 +83,20 @@ def values(entries: list[tuple[str, str]], label: str) -> dict[str, str]:
     return result
 
 
-def alloc_map(path: Path) -> dict[str, int]:
-    result: dict[str, int] = {}
-    ids: set[int] = set()
-    for line_no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        text = raw.strip()
-        if not text or text.startswith("//"):
-            continue
-        if "=" not in text:
-            raise ValueError(f"{path}:{line_no}: malformed allocation")
-        left, right = (part.strip() for part in text.split("=", 1))
-        if not left.isdecimal() or not right:
-            raise ValueError(f"{path}:{line_no}: malformed allocation")
-        ident = int(left)
-        if ident in ids or right in result:
-            raise ValueError(f"{path}:{line_no}: duplicate allocation")
-        ids.add(ident)
-        result[right] = ident
+def names_table(path: Path) -> dict[str, int | None]:
+    """One `.names` table (tools/name_ids.py): name -> pinned id, or None for
+    a bare (server-only) line. A name listed twice is malformed."""
+    result: dict[str, int | None] = {}
+    for ident, name in name_ids.read_table(str(path)):
+        if name in result:
+            raise ValueError(f"{path}: {name} listed twice")
+        result[name] = ident
     return result
 
 
-def membership(path: Path) -> list[str]:
-    lines: list[str] = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        text = raw.strip()
-        if text and not text.startswith("//"):
-            lines.append(text)
-    return lines
+def pinned_names(path: Path) -> list[str]:
+    """The names a table pins, in order: what that tree's client cache holds."""
+    return [name for name, ident in names_table(path).items() if ident is not None]
 
 
 def file_digest(path: Path) -> str:
@@ -131,7 +117,7 @@ def validate_bob_record(records: dict[str, list[tuple[str, str]]]) -> str | None
 
 def validate_lane_membership(lines: list[str]) -> str | None:
     if lines != [BOB]:
-        return f"inv.client must name only {BOB}, got {lines}"
+        return f"the lane's inv.names must pin only {BOB}, got {lines}"
     return None
 
 
@@ -181,10 +167,9 @@ def main() -> int:
     content = tree / "content.ini"
     fields = tree / "fields/inv.ini"
     config = lane / "configs/summoning_bob.inv"
-    root_alloc = tree / "pack/inv.alloc"
-    lane_alloc = lane / "pack/inv.alloc"
-    lane_client = lane / "pack/inv.client"
-    inputs = (content, fields, config, root_alloc, lane_alloc, lane_client)
+    root_names = tree / "pack/inv.names"
+    lane_names = lane / "pack/inv.names"
+    inputs = (content, fields, config, root_names, lane_names)
     expect(all(path.is_file() for path in inputs), "Phase-6a source inputs are incomplete")
     if not all(path.is_file() for path in inputs):
         return finish(errors, checks)
@@ -211,21 +196,22 @@ def main() -> int:
         expect(not any(line.lstrip().startswith(";") for line in bob_text.splitlines()),
                "cachepack config comments must use //, never INI-style ;")
 
-        root = alloc_map(root_alloc)
-        lane_mapping = alloc_map(lane_alloc)
-        expect(root.get(BOB) == BOB_ID,
-               f"root inv allocation is {root.get(BOB)!r}, expected {BOB_ID}")
+        root = names_table(root_names)
+        lane_mapping = names_table(lane_names)
+        # The flag-off client never holds it: the root lists it unpinned.
+        expect(BOB in root and root[BOB] is None,
+               f"root inv.names must list {BOB} unpinned, got {root.get(BOB, 'absent')!r}")
         expect(lane_mapping == {BOB: BOB_ID},
-               f"Summoning lane allocation changed: {lane_mapping}")
+               f"Summoning lane inv.names changed: {lane_mapping}")
+        ids = name_ids.id_map(str(tree), "inv")
+        expect(ids.get(BOB) == BOB_ID,
+               f"the build gives {BOB} inv id {ids.get(BOB)!r}, expected {BOB_ID}")
         expect(BOB_ID >= 2000 and BOB_ID not in {
-            ident for name, ident in root.items() if name != BOB
-        }, "summoning_bob allocation is not a distinct server-owned inv id")
+            ident for name, ident in ids.items() if name != BOB
+        }, "summoning_bob is not a distinct inv id")
 
-        client_lines = membership(lane_client)
-        membership_error = validate_lane_membership(client_lines)
-        expect(membership_error is None, membership_error or "invalid inv.client")
-        expect(not (lane / "pack/inv.server").exists(),
-               "private BoB foundation must not invent an inv server-band roster")
+        membership_error = validate_lane_membership(pinned_names(lane_names))
+        expect(membership_error is None, membership_error or "invalid lane inv.names")
     except (OSError, ValueError) as exc:
         errors.append(f"cannot parse Phase-6a source contract: {exc}")
 
@@ -236,7 +222,7 @@ def main() -> int:
     expect(validate_bob_record({BOB: [("size", "29")]}) is not None,
            "capacity mutation was accepted")
     expect(validate_lane_membership([]) is not None,
-           "missing inv.client membership was accepted")
+           "a lane table pinning nothing was accepted")
     try:
         stage_module = load_module("summoning_phase6_stager", STAGER)
     except (OSError, RuntimeError) as exc:
@@ -272,13 +258,9 @@ def main() -> int:
                 if staged_config.is_file():
                     expect(validate_bob_record(parse_sections(staged_config, config=True)) is None,
                            "staged summoning_bob record changed")
-                staged_alloc = staged / "pack/inv.alloc"
-                staged_client = staged / "pack/inv.client"
-                expect(staged_alloc.is_file() and alloc_map(staged_alloc) == {BOB: BOB_ID},
-                       "feature-on stage omitted or changed the BoB allocation")
-                expect(staged_client.is_file() and
-                       validate_lane_membership(membership(staged_client)) is None,
-                       "feature-on stage omitted or changed BoB client membership")
+                staged_names = staged / "pack/inv.names"
+                expect(staged_names.is_file() and names_table(staged_names) == {BOB: BOB_ID},
+                       "feature-on stage omitted or changed the BoB pinned name")
                 expect((staged / "fields/inv.ini").is_file(),
                        "feature-on stage omitted the native inv field contract")
                 review_hits = marker_hits(staged, stage_module, admission,
@@ -289,15 +271,15 @@ def main() -> int:
         after = {path: file_digest(path) for path in inputs}
         expect(after == before, "feature-on staging modified a Phase-6a source input")
 
-    allocation = subprocess.run(
-        [sys.executable, str(ALLOCATOR), "--tree", str(tree), "--namespace", "inv", "--check"],
-        cwd=REPO,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    expect(allocation.returncode == 0,
-           "ss_allocate --check rejected the inv allocation: " + allocation.stdout + allocation.stderr)
+    # The id rule's own check (what RSCache_NameIdsLoad refuses): every table
+    # of the tree is well formed and no name is bound two ways, in inv and in
+    # every other namespace the tree has a table for.
+    for ns in name_ids.namespaces(str(tree)):
+        try:
+            name_ids.name_ids(str(tree), ns)
+        except ValueError as exc:
+            errors.append(f"pack/{ns}.names does not load: {exc}")
+        checks += 1
 
     return finish(errors, checks)
 

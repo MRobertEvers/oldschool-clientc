@@ -134,7 +134,6 @@ def main() -> int:
         # ~curse_deflect_reflect fails closed, which is checked above.
         tree / "server/scripts/skill_combat/scripts/npc_combat_magic.rs2",
         tree / "server/scripts/skill_combat/scripts/npc_combat_ranged.rs2",
-        tree / "pack/varp.server",
     }
     # The seams are the sanctioned third place a curses name appears outside the
     # lane: `server/scripts/lane_seams/` holds the base tree's DEFAULT for every

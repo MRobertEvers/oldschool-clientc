@@ -985,11 +985,11 @@ def write_audio_table(rows):
 
 BOUNDARY = os.path.join(DOCS, "roster_boundary_530.json")
 
-# The three line-oriented ledgers a record's membership is spelled in.  The
-# stage filters these line by line, so admitting a record means retaining its
-# line in each one it appears in.
+# The line-oriented tables a record is spelled in (its name table and the
+# asset packs).  The stage filters these line by line, so admitting a record
+# means retaining its line in each one it appears in.
 PACK_LEDGERS = {
-    "seq": ("pack/seq.alloc", "pack/seq.client"),
+    "seq": ("pack/seq.names",),
     "frame_archive": ("pack/0_animations.pack",),
     "framemap": ("pack/1_skeletons.pack",),
 }

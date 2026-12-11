@@ -113,13 +113,13 @@ def blocks(path):
 
 
 def pack_ids():
+    """name -> id: the cache's varps and ours (pack/varp.names, every lane's,
+    with the build's ids: tools/name_ids.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     name_to_id = {}
-    for path in (
-        os.path.join(TREE, "configs", "all.varp.compack"),
-        os.path.join(TREE, "pack", "varp.alloc"),
-    ):
-        if not os.path.exists(path):
-            continue
+    path = os.path.join(TREE, "configs", "all.varp.compack")
+    if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//", 1)[0].strip()
@@ -130,6 +130,7 @@ def pack_ids():
                     name_to_id[name.strip()] = int(number.strip())
                 except ValueError:
                     pass
+    name_to_id.update(name_ids.id_map(TREE, "varp"))
     return name_to_id
 
 

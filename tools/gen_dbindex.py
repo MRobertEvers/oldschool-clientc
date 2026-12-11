@@ -127,16 +127,24 @@ def load_rows(
             blocks[name] = row
     row_ids = parse_id_map(content / "configs/all.dbrow.compack")
     if extra_paths:
-        alloc_path = content / "pack/dbrow.alloc"
-        if not alloc_path.is_file():
-            raise ValueError("authored client dbrows require pack/dbrow.alloc")
-        allocated = parse_id_map(alloc_path)
+        # An authored client row is pinned (`id=name`) in the tree's own
+        # pack/dbrow.names: the client cache holds it at that id
+        # (tools/name_ids.py). A bare name is server-only and has no place in
+        # a client index.
+        names_path = content / "pack/dbrow.names"
+        if not names_path.is_file():
+            raise ValueError("authored client dbrows require pack/dbrow.names")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import name_ids  # noqa: E402
+        pinned = name_ids.pinned(str(content), "dbrow")
+        allocated = {name: ident for name, ident in name_ids.id_map(str(content), "dbrow").items()
+                     if name in pinned}
         for path in extra_paths:
             for name in extra_names[path]:
                 if name not in allocated:
-                    raise ValueError(f"{path}: dbrow [{name}] has no id in pack/dbrow.alloc")
+                    raise ValueError(f"{path}: dbrow [{name}] is not pinned in pack/dbrow.names")
                 if name in row_ids and row_ids[name] != allocated[name]:
-                    raise ValueError(f"dbrow [{name}] has conflicting cache/allocation ids")
+                    raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
                 row_ids[name] = allocated[name]
     indexed_columns: dict[int, set[int]] = defaultdict(set)
     for compack in (content / "dbindex").glob("dbindex_*.compack"):

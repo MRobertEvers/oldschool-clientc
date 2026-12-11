@@ -319,15 +319,11 @@ SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
 QUEST_MANIFEST_GENERATOR = ROOT / "tools/generate_quest_combat_manifest.py"
 PIP_MYREQUE_WELL = CONTENT / "quests/quest_inaidofthemyreque/scripts/myreque2_rod.rs2"
 PIP_WORLD_SPAWN = CONTENT / "areas/world/configs/m53_154.spawn"
-PIP_VARP_ALLOC = ROOT / "OSRS-Content/osrs-content/pack/varp.alloc"
 POWERED_STAFF = CONTENT / "skill_combat/scripts/player/gear/powered_staff.rs2"
 PLAYER_HIT_FUNNEL = CONTENT / "skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-NPC_ALLOC = ROOT / "OSRS-Content/osrs-content/pack/npc.alloc"
-NPC_CLIENT = ROOT / "OSRS-Content/osrs-content/pack/npc.client"
 COMBAT_PARAM = CONTENT / "skill_combat/configs/combat.param"
 SPELL_CONSTANTS = CONTENT / "skill_combat/configs/magic/spells.constant"
 PLAYER_MAGIC = CONTENT / "skill_combat/scripts/player/player_magic.rs2"
-PARAM_ALLOC = ROOT / "OSRS-Content/osrs-content/pack/param.alloc"
 SPAWN_GENERATOR = ROOT / "tools/gen_spawns.py"
 MOCK_HEADER = ROOT / "src/torirsserver/torirs_server.h"
 MOCK_WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
@@ -341,7 +337,22 @@ MOCK_CONTENT = ROOT / "src/torirsserver/torirs_server_content.c"
 MOCK_CONTENT_HEADER = ROOT / "src/torirsserver/torirs_server_content.h"
 CONTENT_REGISTER = ROOT / "src/content/content_register.c"
 CONTENT_INI = ROOT / "OSRS-Content/osrs-content/content.ini"
-VARN_ALLOC = ROOT / "OSRS-Content/osrs-content/pack/varn.alloc"
+CONTENT_TREE = ROOT / "OSRS-Content/osrs-content"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
+
+def our_names(ns: str) -> set[str]:
+    """Every name our tables list for `ns` (pack/<ns>.names, the root's and
+    every lane's). A server-only name stores no id: the build numbers it."""
+    return set(name_ids.id_map(str(CONTENT_TREE), ns))
+
+
+def our_pinned(ns: str) -> dict[str, int]:
+    """name -> id of the names the root's pack/<ns>.names pins (`id=name`):
+    the records the client cache holds, at the ids that cache fixes."""
+    pinned = name_ids.pinned(str(CONTENT_TREE), ns)
+    return {n: i for n, i in name_ids.id_map(str(CONTENT_TREE), ns).items() if n in pinned}
 
 
 def _load_var_names() -> dict[str, str]:
@@ -350,12 +361,15 @@ def _load_var_names() -> dict[str, str]:
     built from a base name goes through this."""
     tree = ROOT / "OSRS-Content/osrs-content"
     names = {}
+    spelled = []
     for path in (tree / "configs/all.varbit.compack", tree / "configs/all.varp.compack",
-                 tree / "configs/all.varc.compack", tree / "pack/varp.alloc"):
-        for name in re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M):
-            m = re.match(r"^var[bpc]\d+_(.+)$", name)
-            if m:
-                names[m.group(1)] = name
+                 tree / "configs/all.varc.compack"):
+        spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
+    spelled += sorted(our_names("varp"))
+    for name in spelled:
+        m = re.match(r"^var[bpc]\d+_(.+)$", name)
+        if m:
+            names[m.group(1)] = name
     return names
 
 
@@ -809,11 +823,8 @@ def check_owned_npc_runtime() -> None:
         ),
         "NPC-local variable VM",
     )
-    require_text(
-        VARN_ALLOC.read_text(),
-        ("=chompy_baiter", "=chompy_target_toad"),
-        "NPC-local variable allocation ledger",
-    )
+    require({"chompy_baiter", "chompy_target_toad"} <= our_names("varn"),
+            "NPC-local variable names (pack/varn.names)")
 
 
 def check_witches_experiment() -> None:
@@ -1227,9 +1238,8 @@ def check_grand_tree() -> None:
         ),
         "elemental weakness combat mechanics",
     )
-    require("3104=elemental_weakness" in PARAM_ALLOC.read_text() and
-            "3105=elemental_weakness_percent" in PARAM_ALLOC.read_text(),
-            "elemental weakness param allocation drift")
+    require({"elemental_weakness", "elemental_weakness_percent"} <= our_names("param"),
+            "elemental weakness params missing from pack/param.names")
 
 
 def check_underground_pass() -> None:
@@ -1306,17 +1316,13 @@ def check_underground_pass() -> None:
         require_text(block, ("hitpoints=87", "param=magicdefence,-10",
                              "param=death_drop,null"),
                      f"Underground Pass safe demon {actor}")
-    require_text(
-        NPC_ALLOC.read_text(),
-        ("27403=upass_doomion_safe", "27404=upass_holthion_safe",
-         "27405=upass_othainian_safe"),
-        "Underground Pass safe demon allocations",
-    )
-    require_text(
-        NPC_CLIENT.read_text(),
-        ("upass_doomion_safe", "upass_holthion_safe", "upass_othainian_safe"),
-        "Underground Pass safe demon client membership",
-    )
+    # Client-visible: pinned in the root's pack/npc.names at the ids the
+    # client cache holds them at.
+    pinned_npcs = our_pinned("npc")
+    require(pinned_npcs.get("upass_doomion_safe") == 27403 and
+            pinned_npcs.get("upass_holthion_safe") == 27404 and
+            pinned_npcs.get("upass_othainian_safe") == 27405,
+            "Underground Pass safe demons: not pinned at 27403..27405 in pack/npc.names")
 
     for script_path, actor, badge, respawn in (
         (UPASS_JERRO, "upass_paladin1", "paladinbadge1", "upass_respawn_paladin1"),
@@ -2401,8 +2407,8 @@ def check_priest_in_peril() -> None:
         ),
         "Priest in Peril fixed monuments and swaps",
     )
-    require("7408=varp_torirs_priestperil_mausoleum" in PIP_VARP_ALLOC.read_text(),
-            "Priest in Peril: durable monument varp allocation missing")
+    require("varp_torirs_priestperil_mausoleum" in our_names("varp"),
+            "Priest in Peril: durable monument varp missing from pack/varp.names")
 
     gates = PIP_GATES.read_text()
     require_text(
@@ -3763,9 +3769,9 @@ def check_in_search_of_the_myreque() -> None:
                  "In Search of the Myreque logout cleanup hook")
     require_text(PLAYER_LOGIN.read_text(), ("~routequest_on_login;",),
                  "In Search of the Myreque login reconciliation hook")
-    alloc = PIP_VARP_ALLOC.read_text()
-    require("7491=varp_torirs_routequest_hound_active" in alloc and "7492=varp_torirs_routequest_hound_death" in alloc,
-            "In Search of the Myreque: private varp allocations drifted")
+    require({"varp_torirs_routequest_hound_active", "varp_torirs_routequest_hound_death"}
+            <= our_names("varp"),
+            "In Search of the Myreque: private varps missing from pack/varp.names")
 
 
 def _npc_block(text: str, name: str) -> list[str]:
@@ -5014,7 +5020,6 @@ PROGRESS_VARP_OVERRIDES = {
 QUEST_INVENTORY = ROOT / "tools/quest_gate/quest_inventory.tsv"
 ALL_VARP = ROOT / "OSRS-Content/osrs-content/configs/all.varp"
 ALL_VARBIT = ROOT / "OSRS-Content/osrs-content/configs/all.varbit"
-VARP_ALLOC = ROOT / "OSRS-Content/osrs-content/pack/varp.alloc"
 
 
 def load_content_varp_defs() -> dict[str, dict]:
@@ -5078,7 +5083,7 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
         elif line.startswith("basevar=") and current:
             basevar[current] = line.split("=", 1)[1].strip()
     known = set(re.findall(r"^\[([^\]]+)\]", config_text.read_text(ALL_VARP, errors="replace"), re.M))
-    known |= set(re.findall(r"^\d+=([a-z0-9_]+)", VARP_ALLOC.read_text(errors="replace"), re.M))
+    known |= our_names("varp")
     defs = load_content_varp_defs()
     misses = []
     checked = 0

@@ -180,8 +180,7 @@ def load(content):
     structs = read_blocks(os.path.join(configs, "all.struct"))
     varbit_blocks = read_blocks(os.path.join(configs, "all.varbit"))
     for kind, files in (("varb", [os.path.join(configs, "all.varbit.compack")]),
-                        ("varp", [os.path.join(configs, "all.varp.compack"),
-                                  os.path.join(content, "pack", "varp.alloc")])):
+                        ("varp", [os.path.join(configs, "all.varp.compack")])):
         for path in files:
             if not os.path.exists(path):
                 continue
@@ -190,6 +189,12 @@ def load(content):
                 if m:
                     NAME_IDS[(kind, m.group(2))] = int(m.group(1))
                     ID_NAMES[(kind, int(m.group(1)))] = m.group(2)
+    # Our varps (pack/varp.names, every lane's too), with the build's ids.
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import name_ids  # noqa: E402
+    for name, ident in name_ids.id_map(content, "varp").items():
+        NAME_IDS[("varp", name)] = ident
+        ID_NAMES[("varp", ident)] = name
     widths = {}
     bases = {}
     for name, kv in varbit_blocks.items():
