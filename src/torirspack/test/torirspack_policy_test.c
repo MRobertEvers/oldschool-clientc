@@ -254,7 +254,8 @@ test_wide_sets(void)
         { "", NULL },
         { "loc", "3rd/rsprot/spec/tables/osrs243_loc.ini" },
         { "npc obj", "3rd/rsprot/spec/tables/osrs243_npc_obj.ini" },
-        { "param", "3rd/rsprot/spec/tables/osrs243_param.ini" },
+        /* No client set has param (a layout without params refuses it earlier). */
+        { "param", "param" },
         { "obj npc loc", "out of order or named twice" },
         { "loc loc npc obj", "out of order or named twice" },
     };
