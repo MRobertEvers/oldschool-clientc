@@ -2508,6 +2508,55 @@ test_recompile_transaction(void)
     fixture_close(&fixture);
 }
 
+/* The pack build records each script's source relative to the content root
+ * (SSC_SetSourceSpelling), so two checkouts compile the same bytes and the
+ * server cache's CRC is the content's; with no spelling the path read stays. */
+static void
+test_source_spelling(void)
+{
+    struct Fixture fixture;
+    const char* label = "source path spelling";
+    const struct SSVM_Script* script;
+    struct SSC_Diag diag;
+    char path[600];
+    char expect[600];
+    FILE* file;
+
+    if( !fixture_compile(&fixture, "[proc,first]()(int) return(1);\n", label) )
+        return;
+    snprintf(expect, sizeof(expect), "%s/src/test.rs2", fixture.dir);
+    script = find_script(fixture.compiler, "[proc,first]");
+    CHECK(script && script->source_path && strcmp(script->source_path, expect) == 0,
+          "no spelling: the path the file was read from");
+
+    snprintf(path, sizeof(path), "%s/src/second.rs2", fixture.dir);
+    file = fopen(path, "wb");
+    CHECK(file != NULL, "write the second file");
+    if( !file )
+    {
+        fixture_close(&fixture);
+        return;
+    }
+    fputs("[proc,second]()(int) return(2);\n", file);
+    fclose(file);
+    SSC_SetSourceSpelling(fixture.compiler, "server/scripts/second.rs2");
+    memset(&diag, 0, sizeof(diag));
+    {
+        /* Two passes, as the build makes them: declare, then compile. */
+        int compiled = SSC_Declare(fixture.compiler, path, &diag) &&
+                       SSC_CompileFile(fixture.compiler, path, &diag);
+
+        if( !compiled )
+            printf("  (diag: %s:%d %s)\n", diag.file, diag.line, diag.message);
+        CHECK(compiled, "the spelled file compiles");
+    }
+    SSC_SetSourceSpelling(fixture.compiler, "");
+    script = find_script(fixture.compiler, "[proc,second]");
+    CHECK(script && script->source_path && strcmp(script->source_path, "server/scripts/second.rs2") == 0,
+          "a spelling is what the script records");
+    fixture_close(&fixture);
+}
+
 /* A name's second half may begin with a digit (`fairyrings:1_clockwise`) or
  * be one (`quest_rating:5`), both cache components; a number before a colon
  * stays a number with its colon, as in a switch case. */
@@ -2639,6 +2688,7 @@ main(void)
     test_dbcolumn_return_type();
     test_lane_seams();
     test_lane_descriptors();
+    test_source_spelling();
     test_errors();
 
     if( g_fail )
