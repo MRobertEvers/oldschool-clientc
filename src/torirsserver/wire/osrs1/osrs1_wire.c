@@ -21,6 +21,7 @@
  * (ToriRSServer_WireCountDrop). Nothing is written in another revision's
  * layout.
  */
+#include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
 #include "torirsserver/torirs_server_zone.h"
 #include "torirsserver/wire/core/wire_in.h"
@@ -1793,6 +1794,7 @@ static const struct ToriRSServerWire k_w1_wire = {
     .packetout_prot_name = w1_out_prot_name,
     .translate_in = w1_inbound_translate,
     .opcode_smart2 = 0, /* one opcode byte in both directions */
+    .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
     .payload = &k_w1_payload,
     .transcribed = k_w1_transcribed,
     .transcribed_count = (int)(sizeof(k_w1_transcribed) / sizeof(k_w1_transcribed[0])),

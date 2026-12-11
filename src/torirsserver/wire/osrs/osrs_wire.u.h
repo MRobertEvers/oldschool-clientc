@@ -1,3 +1,4 @@
+#include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "streams/player_info_write.h"
@@ -120,6 +121,11 @@
 /* The appearance block's shape: v5, unless a derived shim names its wide one. */
 #ifndef WIRE_APPEARANCE
 #define WIRE_APPEARANCE APPEARANCE_ENC_V5
+#endif
+/* The highest npc type: TRANSFORMATION's two bytes, unless a derived shim's
+ * are four. */
+#ifndef WIRE_NPC_TYPE_MAX
+#define WIRE_NPC_TYPE_MAX TORIRSSERVER_NPC_CONFIG_MAX
 #endif
 
 /* Client -> server: the same revision's inbound decoder. */
@@ -1407,6 +1413,7 @@ static struct ToriRSServerWire k_wosrs_wire = {
     .revision = WIRE_REV,
     .rsprot_rev = WIRE_RSPROT_REV,
     .appearance = WIRE_APPEARANCE,
+    .npc_type_max = WIRE_NPC_TYPE_MAX,
     .opcode = wosrs_opcode,
     .payload_size = wosrs_size,
     .prot_name = wosrs_prot_name,

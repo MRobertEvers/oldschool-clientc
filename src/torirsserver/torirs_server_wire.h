@@ -464,8 +464,13 @@ struct ToriRSServerWire
     uint32_t rsprot_rev;
     /** The PLAYER_INFO appearance block's shape (enum AppearanceEncoding,
      *  pkt_player_appearance.h) where the wire writes the 239+ block:
-     *  APPEARANCE_ENC_V5, or osrs243's derived revisions' wide encodings. */
+     *  APPEARANCE_ENC_V5, or osrs243's derived revisions' wide encodings.
+     *  Unused by the wires that write the classic block (230, osrs1). */
     int appearance;
+    /** The highest npc type this wire can name: NPC_INFO's TRANSFORMATION
+     *  is two bytes with 0xffff meaning "none" (TORIRSSERVER_NPC_CONFIG_MAX),
+     *  and four in osrs243's derived revisions with wide npc ids. */
+    int npc_type_max;
 
     /** Canonical PKT_NAME_* -> wire opcode. **-1 means the revision has no
      *  such packet**, which is a real answer and not an error: the caller

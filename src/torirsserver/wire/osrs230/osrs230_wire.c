@@ -1,3 +1,4 @@
+#include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
 
 #include "net/rev/pktnames.h"
@@ -64,6 +65,7 @@ static const struct ToriRSServerWire k_wire_osrs230 = {
     .packetout_size = osrs230_out_size,
     .packetout_name = osrs230_out_name,
     .opcode_smart2 = 0, /* no opcode in this table reaches 0x80 */
+    .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
     .payload = NULL,    /* the lc254-shaped set torirs_server_encode.c writes */
 };
 

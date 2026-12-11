@@ -874,6 +874,26 @@ were written again wide and every record decodes to the same record; loc
 record and serves the osrs243 wire. With the flag off the client cache is
 byte for byte the base commit's (25 files).
 
+**The client against the test world** (osrs-content 84c06c28, the same pins
+at 70000/70001, `wide = loc npc obj`): the standalone server serves
+`osrs243_7` from the wide pair (`TORIRSSERVER_REV=osrs243`,
+`TORIRSSERVER_SERVER_CACHE`), and the real client (`src/torirs`, SDL dummy
+video, driven through the agent API) boots on the wide client cache with
+`wide_ids=loc npc obj` in its client revconfig. Written without spaces: the
+revconfig reader takes the key as it stands, so `wide_ids = ...` is not the
+key and the client refuses the wide cache as a narrow one, which is the stamp
+check doing its job. Logged in:
+`::spawn wide_test_npc` puts npc 70000 in the world, and the client lists it
+as type 70001, "Tool Leprechaun" -- its own record 70000 decoded wide, its
+multinpc resolved to 70001, that record's name; `::give wide_test_obj` puts
+obj 70000 in the backpack, which the client draws and right-clicks as
+"Cannon base" with that record's ops; Drop sends it back as a four-byte
+IF_BUTTONX obj, the server matches it against the slot, and the OBJ_ADD it
+answers is drawn under the player. Two server limits came out of it: an npc
+type above 65,534 was refused by `npc_spawn` (TRANSFORMATION's two-byte
+"none"), now the wire's `npc_type_max`, four bytes' worth on the derived npc
+revisions.
+
 ### The audit: ids narrower than 32 bits
 
 Every place a client-visible id is held in fewer than 32 bits, on osrs243.

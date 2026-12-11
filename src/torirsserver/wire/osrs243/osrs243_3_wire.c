@@ -10,6 +10,8 @@
 #define WIRE_NAME "osrs243_3"
 #define WIRE_ENTRY ToriRSServer_Wire243_3
 #define WIRE_APPEARANCE APPEARANCE_ENC_V6_WIDE_NPC
+/* NPC_INFO's TRANSFORMATION is four bytes: any client npc id. */
+#define WIRE_NPC_TYPE_MAX 0x00FFFFFE
 #include "torirsserver/wire/osrs243/osrs243_prots.h"
 #include "3rd/rsprot/gen/osrs243_3_prot.h"
 

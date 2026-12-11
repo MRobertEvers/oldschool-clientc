@@ -4685,9 +4685,11 @@ npc_spawn(
      * 239 uses a 16-bit per-client index and a 14-bit initial type. A type
      * above 0x3fff is installed through the same packet's mask-0x1 p2Alt3
      * transformation update. Reject only the reserved 0xffff value that the
-     * transformation block spells as "none".
+     * transformation block spells as "none" -- the wire's limit, since
+     * osrs243's derived revisions with wide npc ids write it in four bytes
+     * (ToriRSServerWire.npc_type_max).
      */
-    if( type < 0 || type > TORIRSSERVER_NPC_CONFIG_MAX )
+    if( type < 0 || type > (srv->wire ? srv->wire : ToriRSServer_WireDefault())->npc_type_max )
     {
         fprintf(
             stderr,

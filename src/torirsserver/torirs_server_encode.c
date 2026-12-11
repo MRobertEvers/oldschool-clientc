@@ -5053,6 +5053,11 @@ put_appearance_v5(
     int identkit[APPEARANCE_SLOT_COUNT];
     int headicon;
 
+    /* A 239+ block; a wire that leaves `appearance` unset would ask for the
+     * classic tags here. */
+    assert(encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
+           encoding == APPEARANCE_ENC_V6_WIDE_OBJ || encoding == APPEARANCE_ENC_V6_WIDE_NPC ||
+           encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ);
     appearance_slots(player, equipment);
     appearance_identkit_slots(player, identkit);
 
