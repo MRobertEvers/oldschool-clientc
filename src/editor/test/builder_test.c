@@ -1031,6 +1031,7 @@ test_preview(void)
 
     {
         struct Builder_VarNames names = { test_var_id, test_var_name, NULL };
+        struct Builder_VarNames none;
         char spelled[64];
 
         check(Builder_VarNameId(&names, "varbit_golem_a", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
@@ -1039,8 +1040,9 @@ test_preview(void)
                   && id == 7,
               "a varp's too");
         check(!Builder_VarNameId(&names, "varp_nothing", &kind, &id), "a name no table has has no id");
-        check(!Builder_VarNameId(NULL, "varbit_golem_a", &kind, &id), "and without tables, no name has one");
-        check(Builder_VarNameId(NULL, "varb346", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
+        Builder_VarNamesNone(&none);
+        check(!Builder_VarNameId(&none, "varbit_golem_a", &kind, &id), "and without tables, no name has one");
+        check(Builder_VarNameId(&none, "varb346", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
               "a bare number is that id");
         check(!Builder_VarNameId(&names, "varb346_golem_a", &kind, &id), "a name with an id in it is not read");
         check(!Builder_VarNameId(&names, "cooksquest", &kind, &id), "an unprefixed name has no id");

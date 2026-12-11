@@ -186,8 +186,8 @@ struct Builder_VarNames
  * A var's kind and id: kind from its spelling (`varp_...` VARP, `varbit_...`
  * VARBIT), id from `names`. Also reads a bare `varp<digits>` / `varb<digits>`,
  * the form a scene line written before names held, as that id. 0 when the
- * name is neither, or `names` (may be NULL: then only the numeric form)
- * does not know it.
+ * name is neither, or `names` does not know it (Builder_VarNamesNone: no
+ * tables, so only the numeric form reads).
  */
 int
 Builder_VarNameId(
@@ -195,6 +195,10 @@ Builder_VarNameId(
     const char* name,
     int* out_kind,
     int* out_id);
+
+/** Tables that know no var: the caller's statement that it has none. */
+void
+Builder_VarNamesNone(struct Builder_VarNames* out);
 
 /** How a scene line spells var (kind, id): its full name from `names`, or
  *  `varp<id>` / `varb<id>` when nothing names it. 0 when it does not fit. */

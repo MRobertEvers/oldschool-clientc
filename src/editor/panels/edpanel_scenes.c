@@ -654,13 +654,21 @@ Editor_Scenes_EnterNow(
         int32_t values[TORIRSMAPED_STATE_VALUES_MAX];
         int n = 0;
         int count;
+        int unknown = 0;
+        const char* first_unknown = NULL;
         Builder_EditorVarNames(ui, &names);
         for( int i = 0; i < scene.preview_count && n < BUILDER_PREVIEW_MAX; i++ )
         {
             int kind;
             int id;
             if( !Builder_VarNameId(&names, scene.preview[i].var, &kind, &id) )
+            {
+                /* Said, not dropped silently: the scene names a var the
+                 * catalog does not know. */
+                if( unknown++ == 0 )
+                    first_unknown = scene.preview[i].var;
                 continue;
+            }
             vars[n].kind = kind;
             vars[n].id = id;
             vars[n].value = scene.preview[i].value;
@@ -673,6 +681,9 @@ Editor_Scenes_EnterNow(
             self->preview_count = count;
         }
         at += snprintf(said + at, sizeof(said) - (size_t)at, " preview of %d var%s,", n, n == 1 ? "" : "s");
+        if( unknown > 0 && at < (int)sizeof(said) )
+            at += snprintf(said + at, sizeof(said) - (size_t)at, " %d unknown (%s),", unknown,
+                           first_unknown);
     }
     if( (scene.segments & EDITOR_SCENE_SEG_LANE) && ui->lane.known && strcmp(scene.lane, ui->lane.name) != 0 )
     {

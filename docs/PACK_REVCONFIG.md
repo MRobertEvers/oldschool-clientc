@@ -901,9 +901,10 @@ gets it beside its files (`pack.stamp`).
    reload does not cure it (`?cache_reset=1` does). Without the check it
    runs on the old tables, as it did before the check existed.
    The server revconfig sits in `pack/<rev>/` but is no input of any
-   cache: the inputs walk skips `server_revconfig_*.ini`
-   (`rscache_serverpack.c`), so editing its rules does not make the server
-   cache stale.
+   cache: torirspack's input manifest and the server's freshness check
+   leave `server_revconfig_*.ini` out (`TorirsPackInputs_IsCacheInput`,
+   `src/torirsserver/torirs_pack_inputs.c`; rscache's walk knows no server
+   file), so editing its rules does not make the server cache stale.
    The server holds the block to the master index its JS5 store serves,
    which the boot has already held to the server cache's stamp (point 1).
    The check needs a wire whose block carries the CRCs in the decrypted
