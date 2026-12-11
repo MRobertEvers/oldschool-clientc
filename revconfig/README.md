@@ -53,6 +53,16 @@ grid draws from the component (osrs1). `0` everywhere else. It is a fact about
 the revision's interfaces, stated where the revision is, never a revision-number
 test in the client (`src/game/rs_server_state.c`).
 
+## `[features] rebuild_keys_skip_tutorial_squares`: required, 0 or 1
+
+Required the same way. `1` pairs a REBUILD_NORMAL's loc keys with the squares
+the 2013 launch client keeps in its key walk around Tutorial Island
+(`Client.rebuildPacket`: with the build centre in square 48|49,48 or 48,148
+it leaves out z 49, 149, 147, x 50 and 49,47), as the server writes them for
+that wire (osrs1). `0` everywhere else: one key per square of the scene, in
+the deob's x-major order. With `1`, a key count that matches neither walk is
+a protocol fault, said and refused (`src/game/task_gameproto_exec.c`).
+
 ## `[pack]`: the pack revconfig this client expects
 
 ```ini

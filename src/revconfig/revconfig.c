@@ -980,6 +980,8 @@ revconfig_field_kind_str(enum RevConfigFieldKind kind)
         return "RCFIELD_FEATURES_ON_MOBILE";
     case RCFIELD_FEATURES_INV_COMPONENT_MIRROR:
         return "RCFIELD_FEATURES_INV_COMPONENT_MIRROR";
+    case RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES:
+        return "RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES";
     case RCFIELD_FEATURES_MOUSEOVER_TEXT:
         return "RCFIELD_FEATURES_MOUSEOVER_TEXT";
     case RCFIELD_FEATURES_WIDE_IDS:
@@ -1358,6 +1360,7 @@ revconfig_item_begin(
         item->u.features.clienttype = -1;
         item->u.features.on_mobile = -1;
         item->u.features.inv_component_mirror = -1;
+        item->u.features.rebuild_keys_skip_tutorial_squares = -1;
     }
     else if( strcmp(type_value, "camera") == 0 )
     {
@@ -2090,6 +2093,9 @@ revconfig_item_apply_features_field(
         break;
     case RCFIELD_FEATURES_INV_COMPONENT_MIRROR:
         features->inv_component_mirror = revconfig_parse_int(value) ? 1 : 0;
+        break;
+    case RCFIELD_FEATURES_REBUILD_KEYS_SKIP_TUTORIAL_SQUARES:
+        features->rebuild_keys_skip_tutorial_squares = revconfig_parse_int(value) ? 1 : 0;
         break;
     case RCFIELD_FEATURES_MOUSEOVER_TEXT:
         strncpy(features->mouseover_text, value, sizeof(features->mouseover_text) - 1);

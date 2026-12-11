@@ -332,6 +332,11 @@ static const struct
     { "^toplevel_osm", "mobile" },
     /* The engine's own login mount of the game frame. A world that states it
      * absent mounts its frame from its [login] script (if_opentop/if_opensub). */
+    /* The modal slots before the frame's own prefix below: the first match
+     * wins, and a world that mounts its own frame still has modal slots
+     * (aliased in its engine_ids). */
+    { "^toplevel_osrs_stretch:mainmodal", "modals" },
+    { "^toplevel_osrs_stretch:sidemodal", "modals" },
     { "^toplevel_osrs_stretch", "gameframe" },
     { "^toplevel_pre_eoc", "gameframe" },
     { "^equipment", "equipment_stats" },
@@ -348,8 +353,6 @@ static const struct
      * its own content still has one. */
     { "^chatbox:chatmodal", "chat_modal" },
     { "chatmodal_unclamp", "dialogues" },
-    { "^toplevel_osrs_stretch:mainmodal", "modals" },
-    { "^toplevel_osrs_stretch:sidemodal", "modals" },
     { "^healthbar_", "healthbars" },
     { "ironman", "ironman" },
     { "_iron_", "ironman" },
@@ -398,6 +401,35 @@ static int
 ids_feature_absent(const char* engine_name)
 {
     return ToriRSServer_IdsFeatureAbsent(ToriRSServer_IdsFeature(engine_name));
+}
+
+/*
+ * A row is dead when an earlier row already claims its own needle: the first
+ * match wins, so `{ "^toplevel_osrs_stretch", "gameframe" }` above
+ * `{ "^toplevel_osrs_stretch:mainmodal", "modals" }` made every modal slot
+ * part of the frame, and a world without the engine's frame lost its aliased
+ * modals with it. Returns the number of dead rows, each said by name.
+ */
+int
+ToriRSServer_IdsFeatureRowsShadowed(void)
+{
+    int dead = 0;
+
+    for( size_t i = 0; i < sizeof(k_features) / sizeof(k_features[0]); i++ )
+    {
+        const char* needle = k_features[i].needle;
+        const char* got = ToriRSServer_IdsFeature(needle);
+
+        if( strcmp(got, k_features[i].feature) != 0 )
+        {
+            fprintf(stderr,
+                    "torirsserver: engine feature row `%s` -> `%s` is never reached: an "
+                    "earlier row answers `%s` for it\n",
+                    needle, k_features[i].feature, got);
+            dead++;
+        }
+    }
+    return dead;
 }
 
 int
@@ -471,6 +503,7 @@ ToriRSServer_IdsResolve(void)
         }
     }
 
+    failed += ToriRSServer_IdsFeatureRowsShadowed();
     if( failed )
         fprintf(stderr,
                 "torirsserver: %d engine name(s) did not resolve — the content tree and the "

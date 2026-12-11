@@ -898,9 +898,18 @@ net_out_opheldu(
     int use_component_id)
 {
     struct ProtoOutArgs a = { 0 };
-    int collapsed = out_if_buttont(
-        rev, random_out, buf, cap, component_id, slot, obj_id, use_component_id, use_slot,
-        use_obj_id);
+    int collapsed;
+
+    /* A revision that has its own OPHELDU sends it. OS1 has both rows, and its
+     * IF_BUTTONT is component-to-component with no obj ids: the server could
+     * not tell which items were used, and "Use tinderbox with logs" did
+     * nothing. Every later revision has only IF_BUTTONT and still collapses. */
+    if( proto_out_speaks(rev) && proto_out_has(rev, PKTOUT_NAME_OPHELDU) )
+        collapsed = -1;
+    else
+        collapsed = out_if_buttont(
+            rev, random_out, buf, cap, component_id, slot, obj_id, use_component_id, use_slot,
+            use_obj_id);
 
     if( collapsed >= 0 )
         return collapsed;
