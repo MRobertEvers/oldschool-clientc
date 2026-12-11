@@ -1,4 +1,8 @@
 #include "dat2_config_inv.h"
+#include "../forms/misc/param_record_forms.h"
+#include "../forms/parts/opstream.h"
+#include "../rscache_profile.h"
+#include "../rscache_rev.h"
 #include "../rscache_alloc.h"
 
 #include <assert.h>
@@ -127,4 +131,82 @@ RSCache_Dat2ConfigInvEncode(
 
     p1(&buffer, 0);
     return buffer.position;
+}
+
+/* ---- profile entry points ------------------------------------------------ */
+
+static const struct RSCache_OpForm*
+inv_profile_form(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.inv;
+
+    /* A dat1 revision has no dat2 inv records. */
+    assert(form);
+    return form;
+}
+
+void
+RSCache_Dat2ConfigInvDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigInv* entry,
+    const void* data,
+    int data_size)
+{
+    const struct RSCache_OpForm* form = inv_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    if( data_size <= 0 )
+    {
+        form->record_init(entry);
+        return;
+    }
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_OpStreamDecode(form, entry, &buffer);
+}
+
+bool
+RSCache_Dat2ConfigInvDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigInv* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer)
+{
+    const struct RSCache_OpForm* form = inv_profile_form(cache);
+    struct RSCache_OpState state;
+
+    assert(entry);
+    assert(buffer);
+    RSCache_OpStateInit(&state, form);
+    return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
+}
+
+uint32_t
+RSCache_Dat2ConfigInvEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigInv* entry,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    const struct RSCache_OpForm* form = inv_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    assert(out);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, entry, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigInvEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigInv* entry)
+{
+    assert(entry);
+    /* size opcode (1+2), params opcode (1) + the map in the form's key width,
+     * terminator (1). */
+    return 1u + 2u + 1u +
+           RSCache_BufferParamsBound(&entry->params, RSCache_ParamRecordFormKey(inv_profile_form(cache))) +
+           1u;
 }

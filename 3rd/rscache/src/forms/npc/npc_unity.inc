@@ -18,6 +18,8 @@
 #include "npc_osrs_v8.c"
 #include "npc_osrs_v9.c"
 #include "npc_osrs_wide_v1.c"
+#include "npc_osrs_wide_param_v1.c"
+#include "npc_osrs_param_v1.c"
 #include "npc_rs2_v1.c"
 #include "npc_rs2_v2.c"
 #include "npc_jag_v1.c"

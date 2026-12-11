@@ -41,6 +41,8 @@ extern const struct RSCache_Rev RSCACHE_REV_OSRS243;
 /** osrs243 with wide ids, by RSCACHE_WIDE_* mask (not in rscache_revs[]:
  *  RSCache_ProfileWiden hands them out). */
 extern const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8];
+/** osrs243 and osrs243_loc_npc_obj with 4-byte param keys (masks 8, 15). */
+extern const struct RSCache_Rev RSCACHE_REV_OSRS243_PARAM[2];
 extern const struct RSCache_Rev RSCACHE_REV_RS530;
 extern const struct RSCache_Rev RSCACHE_REV_RS558;
 extern const struct RSCache_Rev RSCACHE_REV_RS634;

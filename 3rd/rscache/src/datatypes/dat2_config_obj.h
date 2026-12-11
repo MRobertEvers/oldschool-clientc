@@ -258,6 +258,10 @@ struct RSCache_Dat2ConfigObj
  * obj_osrs_v5 with the obj ids of 97/98, 100-109, 139/140 and 148/149 four
  * bytes. A pack revconfig's `[ids] wide = obj` selects it. */
 #define RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS 256
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md): opcode 249's param keys four
+ * bytes (*_osrs_param_v1, *_osrs_wide_param_v1). `[ids] wide` with `param`,
+ * and the server's bodies, select it. */
+#define RSCACHE_CONFIG_OBJ_DECODE_WIDE_PARAM_KEYS 512
 
 /**
  * The RS2 build-670+ branch (rev 727 and its neighbours).

@@ -1034,6 +1034,25 @@ wide forms cannot read the same word as a different set.
   eight static tables (`src/revisions/tables/osrs243_wide.c`), osrs243 with
   those slots swapped; the identity is unchanged, nothing is allocated, and
   every caller that decodes through the profile follows.
+- **Param keys (`param`, RSCACHE_WIDE_PARAM = 8).** Opcode 249's key is
+  three bytes in every Jagex layout. Its width is a property of the form the
+  caller decodes with, never a bit in the data: `RSCache_BufferGparams` /
+  `Pparams` / `ParamsBound` take `enum RSCache_ParamKey` (`U24`, `U32`), and
+  each form's 249 row names one (`<type>_params_get` / `_u32_get`). The forms
+  with four-byte keys are `{obj,npc,loc}_osrs_param_v1` (osrs243's forms) and
+  `*_osrs_wide_param_v1` (the wide forms), each its base's rows with 249
+  replaced (`RSCACHE_OP_ROWS_REPLACE`, so nothing is copied). Tables exist for
+  `osrs243_param` (8) and `osrs243_loc_npc_obj_param` (15): the server's
+  bodies take the client set's tables widened by `param` for every record
+  (server-only params, ids from 0x01000000), and a client takes one only by
+  naming `param`; `all` does not include it. A narrow form refuses a record
+  whose key is past 24 bits (Encode 0); `Pparams` with `U24` aborts on one.
+  Struct and inv have forms too (`struct_osrs_v1` / `struct_osrs_param_v1`,
+  `inv_osrs_v1` / `inv_osrs_param_v1`, the revision's `misc.struct_config` /
+  `misc.inv` slots) and profile entry points
+  (`RSCache_Dat2Config{Struct,Inv}{Decode,DecodeOp,Encode,EncodeBound}Profile`);
+  their entry points without a profile keep three-byte keys. Mapelement still
+  decodes with three-byte keys only.
 - **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
   `[ids] wide` and encodes the client output with the widened profile; the
   base cache stays read in its own layout. A base record that survives into a

@@ -437,6 +437,10 @@ struct RSCache_Dat2ConfigLoc
  * loc_osrs_v4 with the 97/98 multiloc's loc ids four bytes (-1 none). A
  * pack revconfig's `[ids] wide = loc` selects it. */
 #define RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS 1024
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md): opcode 249's param keys four
+ * bytes (*_osrs_param_v1, *_osrs_wide_param_v1). `[ids] wide` with `param`,
+ * and the server's bodies, select it. */
+#define RSCACHE_CONFIG_LOC_DECODE_WIDE_PARAM_KEYS 2048
 
 /**
  * The RSCACHE_CONFIG_LOC_DECODE_* word naming this profile's loc layout.

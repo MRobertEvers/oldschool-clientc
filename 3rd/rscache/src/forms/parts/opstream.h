@@ -279,4 +279,30 @@ RSCache_OpFormVerify(const struct RSCache_OpForm* form);
 
 #define RSCACHE_OP_FORM_ROWS(F) .rows = F##__rows, .row_count = F##__row_count, .index = F##__index
 
+/*
+ * A form derived from another by ONE code's get and put: the rows of `LIST`
+ * in its order, with code `CODE`'s ROW reading `GET` and writing `PUTFN`
+ * instead. For a layout that differs from its base in one field's width (a
+ * param key of 4 bytes, opcode 249) without copying the base's rows:
+ *
+ *     #define OBJ_OSRS_PARAM_V1_ROWS(F, ROW, PUT)                                   \
+ *         RSCACHE_OP_ROWS_REPLACE(OBJ_OSRS_V5_ROWS, F, ROW, PUT, 249,               \
+ *                                 obj_params_u32_get, obj_params_u32_put)
+ *     RSCACHE_OP_FORM_TABLES(obj_osrs_param_v1, OBJ_OSRS_PARAM_V1_ROWS)
+ *
+ * PUT rows (encode-only) pass through unchanged. Not nestable: a form two
+ * replacements away from its base states its own list.
+ */
+#define RSCACHE_OP_ROWS_REPLACE(LIST, F, ROW, PUT, CODE, GET, PUTFN)                               \
+    LIST((F, ROW, PUT, CODE, GET, PUTFN), RSCACHE_OPX_RR_ROW_, RSCACHE_OPX_RR_PUT_)
+#define RSCACHE_OPX_RR_UNPACK_(...) __VA_ARGS__
+#define RSCACHE_OPX_RR_CALL_(M, ...) M(__VA_ARGS__)
+#define RSCACHE_OPX_RR_ROW_(C, code, field, get, put)                                              \
+    RSCACHE_OPX_RR_CALL_(RSCACHE_OPX_RR_ROW2_, RSCACHE_OPX_RR_UNPACK_ C, code, field, get, put)
+#define RSCACHE_OPX_RR_ROW2_(F, ROW, PUT, RC, RG, RP, code, field, get, put)                       \
+    ROW(F, code, field, ((code) == (RC) ? (RG) : (get)), ((code) == (RC) ? (RP) : (put)))
+#define RSCACHE_OPX_RR_PUT_(C, code, field, put)                                                   \
+    RSCACHE_OPX_RR_CALL_(RSCACHE_OPX_RR_PUT2_, RSCACHE_OPX_RR_UNPACK_ C, code, field, put)
+#define RSCACHE_OPX_RR_PUT2_(F, ROW, PUT, RC, RG, RP, code, field, put) PUT(F, code, field, put)
+
 #endif

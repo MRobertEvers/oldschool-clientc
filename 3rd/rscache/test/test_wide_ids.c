@@ -14,6 +14,7 @@
 #include "rscache_test.h"
 
 #include <rscache.h>
+#include <stdio.h>
 #include <string.h>
 
 static struct RSCache
@@ -308,6 +309,187 @@ test_derived_revisions(void)
     RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_8", &p));
 }
 
+/* One 249 entry: an int param `key` = `value`, then the terminator. `key_bytes`
+ * is the form's key width. Returns the length. */
+static int
+params_record(
+    uint8_t* b,
+    int key_bytes,
+    int key,
+    int value)
+{
+    int n = 0;
+
+    b[n++] = 249;
+    b[n++] = 1;
+    b[n++] = RSCACHE_PARAM_INT;
+    if( key_bytes == 4 )
+        n = put4(b, n, key);
+    else
+    {
+        b[n++] = (uint8_t)(key >> 16);
+        b[n++] = (uint8_t)(key >> 8);
+        b[n++] = (uint8_t)key;
+    }
+    n = put4(b, n, value);
+    b[n++] = 0;
+    return n;
+}
+
+/* `param` (RSCACHE_WIDE_PARAM): the width of opcode 249's key is the form's.
+ * A key past 24 bits round-trips through the param forms of all three types;
+ * the narrow forms refuse it (Encode 0, not an abort); a narrow record is one
+ * byte longer per entry in the param form and otherwise the same. */
+static void
+test_param(void)
+{
+    RSCACHE_TEST_GROUP("param");
+    const uint32_t sets[2] = { RSCACHE_WIDE_PARAM, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM };
+    struct RSCache narrow = plain243();
+    uint8_t in[64];
+    uint8_t out[256];
+    uint8_t small[64];
+    int n;
+    int small_n;
+    uint32_t w;
+
+    RSCACHE_CHECK_EQ(RSCache_WideTypeBit("param", 5), RSCACHE_WIDE_PARAM);
+    {
+        uint32_t mask = 0;
+        char bad[16];
+
+        RSCACHE_CHECK(RSCache_WideParse("all", &mask, bad, sizeof(bad)));
+        RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL);
+        RSCACHE_CHECK(!(mask & RSCACHE_WIDE_PARAM));
+        RSCACHE_CHECK(RSCache_WideParse("loc npc obj param", &mask, bad, sizeof(bad)));
+        RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
+    }
+    /* Only the sets a client can take have a param table. */
+    RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_LOC | RSCACHE_WIDE_PARAM) ==
+                  NULL);
+    RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_PARAM) ==
+                  &RSCACHE_REV_OSRS243_PARAM[0]);
+    RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM) ==
+                  &RSCACHE_REV_OSRS243_PARAM[1]);
+
+    n = params_record(in, 4, 0x01000001, 77);
+    small_n = params_record(small, 3, 5, 77);
+    for( int s = 0; s < 2; s++ )
+    {
+        struct RSCache wide = wide243(sets[s]);
+        char name[40];
+
+        RSCACHE_CHECK_EQ(RSCache_ProfileWide(&wide), sets[s]);
+        snprintf(name, sizeof(name), "%s", wide.rev->name);
+        {
+            struct RSCache by_name;
+
+            RSCACHE_CHECK(RSCache_ProfileByName(name, &by_name));
+            RSCACHE_CHECK(by_name.rev == wide.rev);
+        }
+        RSCACHE_CHECK(RSCache_OpFormVerify(wide.rev->obj.obj));
+        RSCACHE_CHECK(RSCache_OpFormVerify(wide.rev->npc.npc));
+        RSCACHE_CHECK(RSCache_OpFormVerify(wide.rev->loc.loc));
+
+        struct RSCache_Dat2ConfigObj* obj = RSCache_Dat2ConfigObjNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(obj != NULL);
+        RSCACHE_CHECK_EQ(obj->params.count, 1);
+        RSCACHE_CHECK_EQ(obj->params.keys[0], 0x01000001);
+        w = RSCache_Dat2ConfigObjEncodeProfile(&wide, obj, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigObjFree(obj);
+
+        struct RSCache_Dat2ConfigNpc* npc = RSCache_Dat2ConfigNpcNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(npc != NULL);
+        RSCACHE_CHECK_EQ(npc->params.keys[0], 0x01000001);
+        w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigNpcFree(npc);
+
+        struct RSCache_Dat2ConfigLoc* loc = RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(loc != NULL);
+        RSCACHE_CHECK_EQ(loc->params.keys[0], 0x01000001);
+        w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigLocFree(loc);
+
+        /* A narrow record re-encoded in the param form: one byte per key more,
+         * the same key and value. */
+        obj = RSCache_Dat2ConfigObjNewDecodeProfile(&narrow, (char*)small, small_n);
+        RSCACHE_CHECK(obj != NULL);
+        w = RSCache_Dat2ConfigObjEncodeProfile(&wide, obj, out, sizeof(out));
+        RSCACHE_CHECK_EQ(w, (uint32_t)small_n + 1u);
+        RSCACHE_CHECK(out[3] == 0 && out[4] == 0 && out[5] == 0 && out[6] == 5);
+        RSCache_Dat2ConfigObjFree(obj);
+    }
+
+    /* Struct and inv, through their profile entry points: the same 249 map
+     * (in[] without its terminator is one opcode; inv adds a size). */
+    for( int s = 0; s < 2; s++ )
+    {
+        struct RSCache wide = wide243(sets[s]);
+        struct RSCache_Dat2ConfigStruct st;
+        struct RSCache_Dat2ConfigInv inv;
+        uint8_t inv_in[64];
+        int inv_n = 0;
+
+        memset(&st, 0, sizeof(st));
+        RSCache_Dat2ConfigStructDecodeProfile(&wide, &st, in, n);
+        RSCACHE_CHECK_EQ(st.params.count, 1);
+        RSCACHE_CHECK_EQ(st.params.keys[0], 0x01000001);
+        w = RSCache_Dat2ConfigStructEncodeProfile(&wide, &st, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncodeBoundProfile(&wide, &st), (uint32_t)n);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncodeProfile(&narrow, &st, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigStructFreeInplace(&st);
+
+        inv_in[inv_n++] = 2;
+        inv_in[inv_n++] = 0;
+        inv_in[inv_n++] = 28;
+        memcpy(inv_in + inv_n, in, (size_t)n);
+        inv_n += n;
+        memset(&inv, 0, sizeof(inv));
+        RSCache_Dat2ConfigInvDecodeProfile(&wide, &inv, inv_in, inv_n);
+        RSCACHE_CHECK_EQ(inv.size, 28);
+        RSCACHE_CHECK_EQ(inv.params.keys[0], 0x01000001);
+        RSCACHE_CHECK_EQ(inv._consumed, inv_n);
+        w = RSCache_Dat2ConfigInvEncodeProfile(&wide, &inv, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)inv_n && memcmp(inv_in, out, (size_t)inv_n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigInvEncodeBoundProfile(&wide, &inv), (uint32_t)inv_n);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigInvEncodeProfile(&narrow, &inv, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigInvFreeInplace(&inv);
+    }
+    /* Narrow: the profile entry points write what the old ones write. */
+    {
+        struct RSCache_Dat2ConfigStruct st;
+        uint8_t legacy[64];
+
+        memset(&st, 0, sizeof(st));
+        RSCache_Dat2ConfigStructDecodeProfile(&narrow, &st, small, small_n);
+        RSCACHE_CHECK_EQ(st.params.keys[0], 5);
+        w = RSCache_Dat2ConfigStructEncodeProfile(&narrow, &st, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)small_n && memcmp(small, out, (size_t)small_n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncode(&st, legacy, sizeof(legacy)), w);
+        RSCACHE_CHECK(memcmp(legacy, out, w) == 0);
+        RSCache_Dat2ConfigStructFreeInplace(&st);
+    }
+
+    /* Narrow unchanged: osrs243's forms keep 3-byte keys. */
+    {
+        struct RSCache_Dat2ConfigObj* obj =
+            RSCache_Dat2ConfigObjNewDecodeProfile(&narrow, (char*)small, small_n);
+
+        RSCACHE_CHECK(obj != NULL);
+        RSCACHE_CHECK_EQ(obj->params.keys[0], 5);
+        w = RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)small_n && memcmp(small, out, (size_t)small_n) == 0);
+        RSCache_Dat2ConfigObjFree(obj);
+    }
+}
+
 int
 main(void)
 {
@@ -317,5 +499,6 @@ main(void)
     test_npc();
     test_obj();
     test_derived_revisions();
+    test_param();
     return rscache_test_report("wide_ids");
 }

@@ -363,6 +363,10 @@ struct RSCache_Dat2ConfigNpc
  * npc_osrs_v9 with the 106/118 multinpc's npc ids four bytes (-1 none). A
  * pack revconfig's `[ids] wide = npc` selects it. */
 #define RSCACHE_CONFIG_NPC_DECODE_WIDE_NPC_IDS 2048
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md): opcode 249's param keys four
+ * bytes (*_osrs_param_v1, *_osrs_wide_param_v1). `[ids] wide` with `param`,
+ * and the server's bodies, select it. */
+#define RSCACHE_CONFIG_NPC_DECODE_WIDE_PARAM_KEYS 4096
 
 /**
  * The era flags word for this cache: a name for the form its npc records are

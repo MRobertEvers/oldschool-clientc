@@ -27,7 +27,7 @@
 #include "../slots/slots_cs2.h"
 
 // clang-format off
-#define RSCACHE_REV_OSRS243_WIDE_ENTRY(NAME, OBJ, NPC, LOC)                                         \
+#define RSCACHE_REV_OSRS243_WIDE_ENTRY(NAME, OBJ, NPC, LOC, MISC)                                         \
     {                                                                                              \
         .name = NAME,                                                                              \
         .game = RSCACHE_GAME_OLDSCHOOL,                                                            \
@@ -43,27 +43,39 @@
         .obj = OBJ,                                                                                \
         .npc = NPC,                                                                                \
         .loc = LOC,                                                                                \
-        .misc = RSCACHE_MISC_SLOTS_OSRS243,                                                        \
+        .misc = MISC,                                                        \
         .cs2 = RSCACHE_CS2_SLOTS_OSRS243,                                                          \
     }
 
 /* [mask]: bit 1 loc, 2 npc, 4 obj (RSCACHE_WIDE_*). */
 const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8] = {
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243", RSCACHE_OBJ_SLOTS_OSRS243, RSCACHE_NPC_SLOTS_OSRS243,
-                                   RSCACHE_LOC_SLOTS_OSRS243),
+                                   RSCACHE_LOC_SLOTS_OSRS243, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_1", RSCACHE_OBJ_SLOTS_OSRS243,
-                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
+                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_2", RSCACHE_OBJ_SLOTS_OSRS243,
-                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243),
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_3", RSCACHE_OBJ_SLOTS_OSRS243,
-                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_4", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
-                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243),
+                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_5", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
-                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
+                                   RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_6", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
-                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243),
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243, RSCACHE_MISC_SLOTS_OSRS243),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_7", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
-                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE, RSCACHE_MISC_SLOTS_OSRS243),
+};
+
+/* With `param` (RSCACHE_WIDE_PARAM, 8): 4-byte param keys in every type that
+ * carries params. Stated for the sets a client can take, osrs243 and the full
+ * loc npc obj set, since the server's bodies widen whichever of those its
+ * pack states by param (docs/PACK_REVCONFIG.md). [0] is mask 8, [1] mask 15. */
+const struct RSCache_Rev RSCACHE_REV_OSRS243_PARAM[2] = {
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_param", RSCACHE_OBJ_SLOTS_OSRS243_PARAM,
+                                   RSCACHE_NPC_SLOTS_OSRS243_PARAM, RSCACHE_LOC_SLOTS_OSRS243_PARAM, RSCACHE_MISC_SLOTS_OSRS243_PARAM),
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_param", RSCACHE_OBJ_SLOTS_OSRS243_WIDE_PARAM,
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE_PARAM,
+                                   RSCACHE_LOC_SLOTS_OSRS243_WIDE_PARAM, RSCACHE_MISC_SLOTS_OSRS243_PARAM),
 };
 // clang-format on
