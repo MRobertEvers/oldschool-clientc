@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -92,6 +93,12 @@ struct Check
     uint32_t slot_capacity;
     int stale;
     int server_pack;
+    /* The server cache's stored copy of sscompile's manifest
+     * (TORIRS_SCRIPT_PACK_STORED_HEADER): no mtimes, which `stat` supplies. */
+    int stored;
+    /* inputs.stat, when the check is a server cache's; NULL for a pack's own
+     * manifest, whose lines carry their mtimes. */
+    struct TorirsPackInputsStat* stat;
     /* The paths reported so far, when more than one manifest feeds one banner
      * (ToriRSServer_ServCacheInputsCheck: a name table both the cache's own
      * manifest and sscompile's list is one stale file, said once). Open
@@ -256,8 +263,15 @@ check_entry(struct Check* check, const struct Entry* entry)
         report(check, "removed", entry->rel);
         return;
     }
+    if( check->stat )
+        check->stat->checked++;
     if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
         return;
+    if( check->stat && (long long)info.st_size == entry->size )
+    {
+        check->stat->hashed++;
+        check->stat->hashed_bytes += entry->size;
+    }
     {
         size_t length;
         char* data = read_whole(path, &length);
@@ -378,6 +392,8 @@ check_manifest_text(
     check->count = 0;
     check->capacity = 0;
     check->server_pack = strncmp(text, "torirs-server-pack ", 19) == 0;
+    check->stored = strncmp(text, TORIRS_SCRIPT_PACK_STORED_HEADER "\n",
+                            strlen(TORIRS_SCRIPT_PACK_STORED_HEADER) + 1) == 0;
     for( line = strtok(text, "\n"); line; line = strtok(NULL, "\n") )
     {
         struct Entry entry;
@@ -416,7 +432,23 @@ check_manifest_text(
         /* `input <size> <mtime> <hash> <rel>` in both manifests, and the script
          * pack's `unit` line, which adds a revision before the path. */
         memset(&entry, 0, sizeof(entry));
-        if( strncmp(line, "input ", 6) == 0 )
+        if( check->stored && (strncmp(line, "input ", 6) == 0 || strncmp(line, "unit ", 5) == 0) )
+        {
+            /* `<kind> <size> <hash> <rel>`; the mtime is inputs.stat's, and
+             * -1 (no file has it) where that does not vouch. */
+            int skip = line[0] == 'i' ? 6 : 5;
+            int at = 0;
+
+            fields = sscanf(line + skip, "%lld %llx %n", &entry.size, &entry.hash, &at);
+            rel = fields == 2 ? line + skip + at : NULL;
+            entry.mtime = -1;
+            if( rel && *rel )
+            {
+                assert(check->stat);
+                TorirsPackInputsStat_Hint(check->stat, rel, entry.size, &entry.mtime);
+            }
+        }
+        else if( strncmp(line, "input ", 6) == 0 )
         {
             int at = 0;
 
@@ -569,6 +601,10 @@ ToriRSServer_ServCacheInputsCheck(
     int manifest;
     int scripts;
     int differences;
+    struct TorirsPackInputsStat stat;
+    struct timespec started;
+    struct timespec ended;
+    long long elapsed_ms;
 
     assert(cache);
     assert(content_dir);
@@ -589,14 +625,18 @@ ToriRSServer_ServCacheInputsCheck(
     check.label = "server cache";
     check.content_dir = content_dir;
     check.dedupe = 1;
+    TorirsPackInputsStat_Load(&stat, cache->dir);
+    check.stat = &stat;
+    timespec_get(&started, TIME_UTC);
     /* The records, name tables, layout, spawns and the scripts' blobs. */
     differences = TorirsPackInputs_Check((const char*)cache->inputs.data[manifest],
-                                         cache->inputs.sizes[manifest], content_dir, inputs_report,
-                                         &check, why, sizeof(why));
+                                         cache->inputs.sizes[manifest], content_dir, &stat,
+                                         inputs_report, &check, why, sizeof(why));
     if( differences < 0 )
     {
         fprintf(stderr, "torirsserver: the server cache %s's input manifest does not read: %s\n",
                 cache->dir, why);
+        TorirsPackInputsStat_Free(&stat);
         return -1;
     }
     /* The script sources, against sscompile's own manifest of the compile the
@@ -613,6 +653,28 @@ ToriRSServer_ServCacheInputsCheck(
         ToriMem_Free(ToriMem_ServerContent(), text);
     }
     reported_free(&check);
+    timespec_get(&ended, TIME_UTC);
+    elapsed_ms = (long long)(ended.tv_sec - started.tv_sec) * 1000 +
+                 (ended.tv_nsec - started.tv_nsec) / 1000000;
+    /* The mtimes are a hint the cache's bytes do not carry (inputs.stat):
+     * when they are missing or no longer hold, the check reads the files,
+     * and says so rather than being slow without a word. */
+    if( !stat.present )
+        fprintf(stderr,
+                "torirsserver: the server cache %s has %s: every input was hashed (%d files, "
+                "%lld MB, %lld ms)\n",
+                cache->dir, stat.why, stat.hashed, stat.hashed_bytes / 1000000, elapsed_ms);
+    else if( stat.hashed > 0 )
+        fprintf(stderr,
+                "torirsserver: the server cache %s's %s no longer vouches for %d of %d inputs "
+                "(their mtimes moved): those were hashed (%lld MB, %lld ms)\n",
+                cache->dir, TORIRS_PACK_INPUTS_STAT_FILE, stat.hashed, stat.checked,
+                stat.hashed_bytes / 1000000, elapsed_ms);
+    else
+        fprintf(stderr,
+                "torirsserver: the server cache %s's %s vouches for all %d inputs (%lld ms)\n",
+                cache->dir, TORIRS_PACK_INPUTS_STAT_FILE, stat.checked, elapsed_ms);
+    TorirsPackInputsStat_Free(&stat);
 
     if( check.stale )
     {

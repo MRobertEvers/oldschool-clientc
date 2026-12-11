@@ -274,6 +274,10 @@ struct SSC_Compiler
     struct SSC_Diag* diag;
     int failed;
     char source_path[256];
+    /* SSC_SetSourceSpelling: what a compiled script records as its source
+     * (SSVM_Script.source_path) when that is not the path it was read from.
+     * Empty: the path read. */
+    char source_spelling[256];
 };
 
 /* ------------------------------------------------------------------ */
@@ -4062,7 +4066,8 @@ finish_script(struct SSC_Compiler* compiler)
 
     script->id = index;
     script->name = ToriMem_Strdup(ToriMem_Compiler(), build->name);
-    script->source_path = ToriMem_Strdup(ToriMem_Compiler(), compiler->source_path);
+    script->source_path = ToriMem_Strdup(
+        ToriMem_Compiler(), compiler->source_spelling[0] ? compiler->source_spelling : compiler->source_path);
     script->lookup_key = build->lookup_key;
     script->int_local_count = (uint16_t)build->int_locals;
     script->string_local_count = (uint16_t)build->string_locals;
@@ -4892,4 +4897,15 @@ SSC_SetWeakSource(
 {
     assert(compiler);
     compiler->weak_source = weak;
+}
+
+void
+SSC_SetSourceSpelling(
+    struct SSC_Compiler* compiler,
+    const char* spelled)
+{
+    assert(compiler);
+    assert(spelled);
+    assert(strlen(spelled) < sizeof(compiler->source_spelling));
+    snprintf(compiler->source_spelling, sizeof(compiler->source_spelling), "%s", spelled);
 }

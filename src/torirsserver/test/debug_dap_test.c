@@ -14,6 +14,8 @@
  */
 #include "torirs_server.h"
 #include "torirs_server_debug.h"
+#include "ssvm_provider.h"
+#include "ssvm_script.h"
 #include "torirs_server_debug_halt.h"
 #include "torirs_server_debug_json.h"
 #include "net/torirs_control.h"
@@ -69,6 +71,9 @@ static struct ToriRSServer srv;
 static int g_fd = -1;
 static int g_seq = 1;
 static char g_src_path[512];
+/* g_src_path relative to the compile's content root (sscompile's default,
+ * `<src>/../..` = /tmp): what the pack records as the script's source path. */
+static char g_src_rel[512];
 
 /* What has arrived and not yet been taken: whole framed messages. */
 static char g_in[1 << 20];
@@ -460,6 +465,11 @@ compile_fixture(
     assert(f);
     fputs(k_source, f);
     fclose(f);
+    snprintf(g_src_rel, sizeof(g_src_rel), "torirs_dap_test_%d/src/dbg.rs2", (int)getpid());
+    /* The pack records the source relative to the content root (/tmp, the
+     * default two levels above --src); the server joins it to its own
+     * content dir, which is that root here. */
+    setenv("TORIRSSERVER_CONTENT", "/tmp", 1);
     snprintf(command, sizeof(command), "%s --src %s/src --out %s > %s/sscompile.log 2>&1",
              sscompile, dir, out_dir, dir);
     if( system(command) != 0 )
@@ -563,7 +573,34 @@ main(
         CHECK(ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, b1, "line"), 0) == 7,
               "a breakpoint on a blank line moves to the next statement");
     }
-    /* Keep only line 3 for the rest. */
+    /* The pack records the source relative to the content root; a client
+     * that names the file by that relative path finds it as well as one that
+     * names it absolutely (source_absolute). */
+    {
+        const struct SSVM_Script* first = NULL;
+
+        for( int i = 0; i < srv.scripts->count && !first; i++ )
+            if( srv.scripts->scripts[i].source_path && srv.scripts->scripts[i].op_count )
+                first = &srv.scripts->scripts[i];
+        if( first && strcmp(first->source_path, g_src_rel) != 0 )
+            printf("  (recorded source path: %s)\n", first->source_path);
+        CHECK(first && strcmp(first->source_path, g_src_rel) == 0,
+              "the pack records the source relative to the content root");
+    }
+    snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3}]}",
+             g_src_rel);
+    CHECK(call("setBreakpoints", args), "setBreakpoints by the relative path");
+    {
+        int b0 = ToriRSServer_DJsonAt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints"), 0);
+
+        CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, b0, "verified"), 0),
+              "a breakpoint set by the relative path is verified");
+    }
+    /* A client keeps its breakpoints per path as it named the file: clear the
+     * relative set, or it stays beside the absolute one the rest sets. */
+    snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[]}", g_src_rel);
+    CHECK(call("setBreakpoints", args), "clear the relative path's set");
+    /* Keep only line 3 for the rest (set by the absolute path again). */
     snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"},\"breakpoints\":[{\"line\":3}]}",
              g_src_path);
     CHECK(call("setBreakpoints", args), "setBreakpoints again replaces the set");
