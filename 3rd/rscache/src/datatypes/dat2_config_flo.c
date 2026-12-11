@@ -151,23 +151,23 @@ RSCache_Dat2ConfigUnderlayNewDecode(
     return underlay;
 }
 
-void
+int
 RSCache_Dat2ConfigUnderlayDecodeInplace(
     struct RSCache_Dat2ConfigUnderlay* underlay,
     char* data,
     int data_size)
 {
-    flo_decode_with(&underlay_osrs_v1, underlay, data, data_size);
+    return flo_decode_with(&underlay_osrs_v1, underlay, data, data_size);
 }
 
-void
+int
 RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
     const struct RSCache* cache,
     struct RSCache_Dat2ConfigUnderlay* underlay,
     char* data,
     int data_size)
 {
-    flo_decode_with(flo_slots(cache)->underlay, underlay, data, data_size);
+    return flo_decode_with(flo_slots(cache)->underlay, underlay, data, data_size);
 }
 
 void

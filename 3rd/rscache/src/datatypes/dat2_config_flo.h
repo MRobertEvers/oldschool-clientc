@@ -118,8 +118,10 @@ RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
     char* data,
     int data_size);
 
-/** Decode with the revision table's underlay form. */
-void
+/** Decode with the revision table's underlay form. Returns bytes consumed:
+ *  0 for a record that runs out before its terminator (D1), as the overlay
+ *  decoders. */
+int
 RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
     const struct RSCache* cache,
     struct RSCache_Dat2ConfigUnderlay* underlay,
@@ -146,7 +148,8 @@ struct RSCache_Dat2ConfigUnderlay*
 RSCache_Dat2ConfigUnderlayNewDecode(
     char* buffer,
     int buffer_size);
-void
+/** As DecodeInplaceProfile with underlay_osrs_v1; returns bytes consumed. */
+int
 RSCache_Dat2ConfigUnderlayDecodeInplace(
     struct RSCache_Dat2ConfigUnderlay* underlay,
     char* buffer,

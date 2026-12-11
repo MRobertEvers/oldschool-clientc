@@ -1195,7 +1195,10 @@ dat2_buildcache_bas_init_from_archive(
         if( dat2_buildcache_bas_get(dat2_buildcache, id) )
             continue;
 
-        bas = RSCache_Dat2ConfigBasNewDecode(filelist->files[i], filelist->file_sizes[i]);
+        bas = RSCache_Dat2ConfigBasNewDecodeProfile(
+            CacheProvider_Profile(&dat2_buildcache->base),
+            filelist->files[i],
+            filelist->file_sizes[i]);
         if( !bas )
             continue;
 
@@ -1622,13 +1625,14 @@ dat2_buildcache_underlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigUnderlayFree releases it. */
         underlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigUnderlay));
-        RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
-            profile,
-            underlay,
-            filelist->files[i],
-            filelist->file_sizes[i]);
-        if( !underlay )
+        assert(underlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+                profile, underlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigUnderlayFree(underlay);
             continue;
+        }
 
         underlay->_id = id;
         dat2_buildcache_underlay_add(dat2_buildcache, id, underlay);
@@ -1740,13 +1744,14 @@ dat2_buildcache_overlays_init_from_archive(
 
         /* lib:rscache: RSCache_Dat2ConfigOverlayFree releases it. */
         overlay = RSCACHE_MALLOC(sizeof(struct RSCache_Dat2ConfigOverlay));
-        RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
-            profile,
-            overlay,
-            filelist->files[i],
-            filelist->file_sizes[i]);
-        if( !overlay )
+        assert(overlay);
+        /* A record that runs out before its terminator is not one. */
+        if( RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+                profile, overlay, filelist->files[i], filelist->file_sizes[i]) <= 0 )
+        {
+            RSCache_Dat2ConfigOverlayFree(overlay);
             continue;
+        }
 
         overlay->_id = id;
         dat2_buildcache_overlay_add(dat2_buildcache, id, overlay);
