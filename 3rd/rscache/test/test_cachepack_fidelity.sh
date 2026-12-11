@@ -145,9 +145,12 @@ rm -f "$TMP.import.log"
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
-rm -rf "$TMP.grow"
+rm -rf "$TMP.grow" "$TMP.grow.server"
+# --server-out: without it a pack of a tree with server records writes them
+# into <tree>/server/pack -- the real tree's server pack, which a partial
+# (`--types hitsplat`) pack truncates, and every server boot then refuses.
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --rev "$REV" --out "$TMP.grow" \
+        --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then
     if [ ! -f "$TMP.grow/main_file_cache.idx17" ]; then
         echo "cachepack-fidelity: FAILED — the tree-only pack wrote no idx17"
@@ -168,7 +171,7 @@ else
     tail -5 "$TMP.grow.log"
     exit 1
 fi
-rm -rf "$TMP.grow" "$TMP.grow.log"
+rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 
 # ---------------------------------------------------------------------------
 # Per-record digests against the committed golden.
