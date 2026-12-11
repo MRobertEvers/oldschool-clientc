@@ -756,13 +756,91 @@ static void
 test_wire(struct ToriRSServerPlayer* player)
 {
     printf("the wire refuses server-only ids\n");
+    /* The band: what a namespace whose tables were not loaded falls back to
+     * (the scripts above loaded a tree whose tables pin these wide ids). */
+    for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
+        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, -1);
 
-    CHECK(aborts(send_wide_varp, player), "VARP_SMALL with a server-only varp aborts");
-    CHECK(aborts(send_wide_varp_large, player), "VARP_LARGE with a server-only varp aborts");
+    /* A varp is never written past the client's varp array: the encoder drops
+     * it there (the selftest's "official-client varp boundary" captures that
+     * nothing goes out), and every server-only varp is past it. With no array
+     * bound loaded the guard is what stops it. */
+    if( ToriRSServer_VarpClientCount() > 0 )
+    {
+        CHECK(!aborts(send_wide_varp, player), "VARP_SMALL drops a server-only varp at the array");
+        CHECK(!aborts(send_wide_varp_large, player), "VARP_LARGE drops it too");
+    }
+    else
+    {
+        CHECK(aborts(send_wide_varp, player), "VARP_SMALL with a server-only varp aborts");
+        CHECK(aborts(send_wide_varp_large, player), "VARP_LARGE with a server-only varp aborts");
+    }
     CHECK(aborts(send_wide_obj, player), "UPDATE_INV_FULL with a server-only obj aborts");
     CHECK(aborts(send_wide_inv, player), "UPDATE_INV_FULL for a server-only inv aborts");
     CHECK(aborts(send_wide_npchead, player), "IF_SETNPCHEAD with a server-only npc aborts");
     CHECK(!aborts(send_client_varp, player), "a client varp passes the same check");
+}
+
+/*
+ * The wire's guard asks each namespace where its server-only ids start
+ * (ToriRSServer_ContentServerOnlyBase): the band as the name tables number
+ * them, or a server cache's client-id bound on a cache boot, which is below
+ * the band. These ids fit a 24-bit client field without complaint, which is
+ * the point: nothing but the guard stands between them and a client that
+ * names a different record.
+ */
+#define NS_SERVER_BASE 6273
+
+static void
+send_ns_varp(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendVarpSmall(player, NS_SERVER_BASE + 4, 1);
+}
+
+static void
+send_ns_inv(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendInvFull(player, -1, NS_SERVER_BASE, NULL, 0);
+}
+
+static void
+send_ns_seq(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendIfSetanim(player, 0x00010002, NS_SERVER_BASE + 1);
+}
+
+static void
+send_ns_client_varp(struct ToriRSServerPlayer* player)
+{
+    ToriRSServer_SendVarpSmall(player, NS_SERVER_BASE - 1, 1);
+}
+
+static void
+send_ns_npc_as_other(struct ToriRSServerPlayer* player)
+{
+    /* The npc namespace's server-only ids start elsewhere: this one is
+     * client-range there. */
+    ToriRSServer_SendIfSetnpchead(player, 0x00010002, NS_SERVER_BASE + 4);
+}
+
+static void
+test_wire_namespaces(struct ToriRSServerPlayer* player)
+{
+    printf("the wire refuses server-only ids below the band\n");
+    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_VARP, NS_SERVER_BASE);
+    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_INV, NS_SERVER_BASE);
+    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_SEQ, NS_SERVER_BASE);
+    ToriRSServer_ContentSetServerOnlyBase(TORIRSSERVER_PACK_NPC, 2 * NS_SERVER_BASE);
+
+    CHECK(aborts(send_ns_varp, player), "VARP_SMALL with a varp past its namespace's pins aborts");
+    CHECK(aborts(send_ns_inv, player), "UPDATE_INV_FULL for such an inv aborts");
+    CHECK(aborts(send_ns_seq, player), "IF_SETANIM with such a seq aborts");
+    CHECK(!aborts(send_ns_client_varp, player), "the varp below it passes");
+    CHECK(!aborts(send_ns_npc_as_other, player), "each namespace has its own start");
+    CHECK(ToriRSServer_WireLeakCount() == 0, "and nothing leaked in this process");
+
+    for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
+        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, -1);
 }
 
 /*
@@ -953,6 +1031,7 @@ main(
     test_scripts(srv, primary, secondary, scratch);
     test_config_tables();
     test_wire(primary);
+    test_wire_namespaces(primary);
     test_appearance();
     test_appearance_per_wire();
 

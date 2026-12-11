@@ -26,9 +26,8 @@
 
 #include "torirs_server_boot.h"
 #include "mem/torirs_mem.h"
-#include "content/content_register.h"
 #include <assert.h>
-#include "cp_membership.h"
+#include "rscache_nameids.h"
 #include "torirs_server.h"
 #include "torirs_server_content.h"
 #include "torirs_server_db.h"
@@ -420,13 +419,12 @@ validate_requirements(void)
  *
  * ## Two id authorities, two rules
  *
- * `content.ini` gives `category` a `server_base` (8192). That splits the file in
- * two and the rule differs above and below it:
+ * A category is the cache's or ours, and the rule differs:
  *
- *   below the base   the id is the CACHE's, so the name is a claim about a cache
- *                    record and the evidence is a record carrying it;
- *   at or above      the id is OURS, so no cache record can carry it by
- *                    construction, and the evidence is an authored config block
+ *   the cache's      the name is a claim about a cache record and the evidence
+ *                    is a record carrying it;
+ *   ours             (named in a `pack/category.names` table) no cache record
+ *                    can carry it, and the evidence is an authored config block
  *                    *stating* it.
  *
  * Both rules catch the same failure and it is the one that hides: a category is a
@@ -437,8 +435,8 @@ validate_requirements(void)
  * compile time, so the *typo* is the safe case and the plausible-but-empty id is
  * not.
  *
- * Note what the second rule does NOT do: it does not require the id to be above
- * the base *because* the members are authored. `ToriRSServer_LocCategoryMembers`
+ * Note what the second rule does NOT do: it does not require the name to be
+ * ours *because* the members are authored. `ToriRSServer_LocCategoryMembers`
  * counts the overlay and the cache together, so an authored `.loc` block that
  * restates a cache id is counted once and lands in the first rule, correctly.
  */
@@ -446,18 +444,19 @@ static void
 validate_categories(const char* content_dir)
 {
     int total = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, -1, NULL, NULL);
-    struct ContentRegister reg;
-    const struct ContentNamespace* row;
-    int server_base;
+    struct RSCache_NameIds ours;
+    char err[1600];
     int obj_named = 0;
     int npc_named = 0;
     int loc_named = 0;
     int shared = 0;
     int allocated = 0;
 
-    ContentRegister_Load(&reg, content_dir);
-    row = ContentRegister_Find(&reg, "category");
-    server_base = row ? row->server_base : 0;
+    if( !RSCache_NameIdsLoad(content_dir, "category", &ours, err, (int)sizeof(err)) )
+    {
+        report_error("%s", err);
+        return;
+    }
 
     fprintf(stderr, "categories\n");
     for( int i = 0; i < total; i++ )
@@ -468,9 +467,11 @@ validate_categories(const char* content_dir)
         int npcs;
         int locs;
         int domains;
+        int is_ours;
 
         if( !ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, i, &id, &name) || !name )
             continue;
+        is_ours = RSCache_NameIdsFind(&ours, name) != NULL;
         /* Zero is the decoder's "unstated" on all three record types and
          * `content.ini` reserves it (`zero = reserved`): a trigger bound to it
          * would match every uncategorised record in the cache. */
@@ -486,11 +487,11 @@ validate_categories(const char* content_dir)
         locs = ToriRSServer_LocCategoryMembers(id);
         if( objs == 0 && npcs == 0 && locs == 0 )
         {
-            if( server_base > 0 && id >= server_base )
-                report_error("category %d (%s) is at or above the allocation base %d, so "
-                             "no cache record can carry it, and no authored .npc/.obj/.loc "
-                             "block states it either — a trigger bound to it can never fire",
-                             id, name, server_base);
+            if( is_ours )
+                report_error("category %d (%s) is ours (pack/category.names), so no cache "
+                             "record can carry it, and no authored .npc/.obj/.loc block "
+                             "states it either — a trigger bound to it can never fire",
+                             id, name);
             else
                 report_error("category %d (%s) is carried by no obj, npc or loc record — "
                              "a trigger bound to it can never fire, and nothing else "
@@ -498,7 +499,7 @@ validate_categories(const char* content_dir)
                              id, name);
             continue;
         }
-        if( server_base > 0 && id >= server_base )
+        if( is_ours )
             allocated++;
         domains = (objs > 0) + (npcs > 0) + (locs > 0);
         if( domains > 1 )
@@ -512,12 +513,13 @@ validate_categories(const char* content_dir)
         if( g_verbose )
             report_info("%-22s id %-5d %d obj(s), %d npc(s), %d loc(s)%s", name, id, objs,
                         npcs, locs,
-                        (server_base > 0 && id >= server_base) ? "  [allocated]" : "");
+                        is_ours ? "  [ours]" : "");
     }
     fprintf(stderr,
             "        %d category name(s): %d obj-only, %d npc-only, %d loc-only, %d shared; "
-            "%d allocated above %d\n",
-            total, obj_named, npc_named, loc_named, shared, allocated, server_base);
+            "%d ours\n",
+            total, obj_named, npc_named, loc_named, shared, allocated);
+    RSCache_NameIdsFree(&ours);
 }
 
 /*
@@ -646,57 +648,29 @@ prune_doors(const char* content)
  */
 
 /*
- * Every declared allocation base has to clear the cache's own high-water mark.
+ * Server-only ids have to clear the cache's own high-water mark.
  *
- * The param block used to start at 2000 with the note "above every real param id
- * so they cannot collide with one". cache.osrs239's param group holds 2,634
- * records covering 0..2633 with no gaps, so all fifteen of them named a param the
- * cache already defines — `hitpoints` sat on 2100, which is a real record, and
- * `ToriRSServer_Pack --cache-out` wrote over it.
+ * An unpinned name in `pack/<ns>.names` (a record no client cache holds) takes
+ * an id past the namespace's pinned high-water mark (rscache_nameids.h,
+ * RSCache_ServerOnlyIdBase). The loader computes that mark from the tables:
+ * `configs/all.<ns>.compack` and every pinned line of ours. That is only right
+ * while the member index covers every id the cache uses, so this holds it
+ * against the cache in front of it: a server-only id at or below the group's
+ * last file id would be an id the client already gives to another record.
  *
- * The check is not "are they above 2000", it is "are they above whatever this
- * cache actually goes up to", which is the only version that survives a bump. And
- * it is not about params: the register now declares a base for every namespace
- * (`server_base`, docs/CONTENT_PACK_PLAN.md §4.2), so the same question applies to
- * all of them and the same answer is checkable for all of them. A base that is a
- * *guess* is what went wrong; a base that is checked against the cache in front of
- * it is a fact.
+ * The varp group is not the varp namespace's ceiling: a varbit can be based on
+ * a varp the group has no record for (cache.osrs239's group ended at 5704 and
+ * its varbits reached 5724, and twenty server varps once landed on packed
+ * combat varbits that way), so for varps the highest basevar counts too.
  *
- * Two directions, both reported, and the second one is an *error* for a namespace
- * whose ids are ours:
- *
- *   base vs cache    a declared base at or below the cache's largest id would
- *                    hand out ids the client already uses.
- *   ids vs base      an id in the pack file above the cache's maximum but below
- *                    the declared base. Nothing hands it out twice — the
- *                    allocator takes `max(base, highest + 1)` on both sides — but
- *                    for an `ids = server` namespace it means the register is
- *                    describing an id space that is not the one in use, and the
- *                    *next* allocation jumps over the gap into the declared band.
- *
- * That second case is not hypothetical and it is why it stopped being a silent
- * `report_info`. `varp` declared 8000 while nineteen server varps sat at
- * 5705..5723, and `TORIRSSERVER_VARP_COUNT` is 6217 — so the first varp allocated at
- * the declared floor would have been past the end of `ToriRSServerPlayer.varps` and
- * `ToriRSServer_WorldSetVarp` would have dropped the write and returned, which is
- * docs/CONTENT_ARCHITECTURE.md §8.3's named failure mode. It stayed invisible for
- * as long as `tools/ss_allocate.py` read only `content.ini` for its floors and
- * `content.ini` declares no `base =` key anywhere: every number in this table was
- * advisory, and an advisory number cannot disagree with anything.
- *
- * A namespace the *cache* numbers is left as information. `obj` has twelve ids
- * between the cache's 33834 and its base of 40000, and all twelve are `obj_<id>`
- * placeholders from layer 0 rather than allocations — for `ids = cache` the base
- * is where *new* records would start, not a claim about what is below it.
+ * (This replaced the check of content.ini's per-namespace floors, which are
+ * gone with tools/ss_allocate.py.)
  */
 /* The config group each namespace's records live in. Asset tables are left out
  * — they are addressed by reference table rather than by config group, and
  * cachepack is what walks those.
  *
- * File scope because two validators need it: the allocation bases below, and the
- * membership id check after it, which asks the cache the same "does this group
- * hold this id" question. A second copy is how a namespace ends up checked by one
- * and not the other. */
+ * File scope: the server-only id check below walks it. */
 static const struct
 {
     enum ToriRSServerPackKind kind;
@@ -718,40 +692,51 @@ static const struct
 };
 
 static void
-validate_id_bases(
+validate_server_only_ids(
     struct RSCache_Dat2Disk* disk,
     const char* content_dir)
 {
     int table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_CONFIGS);
-    struct ContentRegister reg;
     int checked = 0;
+    int server_only = 0;
     int problems = 0;
-
-    /*
-     * `Load`, not `Defaults`. This read the built-in table and never opened the
-     * tree's `content.ini`, so every overlay the tree states was invisible here:
-     * `varp`, `param`, `dbtable` and `dbrow` are all promoted to `ids = server` by
-     * the file (each with a paragraph saying why), and this check was reading them
-     * as `cache` and skipping the half of the rule that only applies to ids we
-     * allocate. A validator that reads a different register than the runtime is
-     * checking a tree that does not exist.
-     */
-    ContentRegister_Load(&reg, content_dir);
 
     for( size_t g = 0; g < sizeof(k_config_groups) / sizeof(k_config_groups[0]); g++ )
     {
         const char* ns = ToriRSServer_ContentPackName(k_config_groups[g].kind);
-        const struct ContentNamespace* row = ContentRegister_Find(&reg, ns);
+        struct RSCache_NameIds ids;
         struct RSCache_Dat2DiskArchive* archive;
+        char err[1600];
         int cache_max = -1;
+        int lowest = -1;
+        int unpinned = 0;
 
-        if( !row || row->server_base == 0 )
-            continue; /* nothing to allocate here — see `server_base`'s docs */
+        if( !RSCache_NameIdsLoad(content_dir, ns, &ids, err, (int)sizeof(err)) )
+        {
+            report_error("%s", err);
+            problems++;
+            continue;
+        }
+        for( int r = 0; r < ids.count; r++ )
+        {
+            if( ids.rows[r].pinned || ids.rows[r].repeat )
+                continue;
+            /* A name pinned in another table keeps that pin. */
+            if( ids.rows[r].id < ids.server_base )
+                continue;
+            unpinned++;
+            if( lowest < 0 || (int)ids.rows[r].id < lowest )
+                lowest = (int)ids.rows[r].id;
+        }
+        RSCache_NameIdsFree(&ids);
+        if( unpinned == 0 )
+            continue;
 
         archive = RSCache_Dat2DiskArchiveNewLoad(disk, table, k_config_groups[g].config_kind);
         if( !archive || !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
         {
-            report_warning("no %s config archive — its allocation base is unchecked", ns);
+            report_warning("no %s config archive -- its %d server-only id(s) are unchecked", ns,
+                           unpinned);
             if( archive )
                 RSCache_Dat2DiskArchiveFree(archive);
             continue;
@@ -763,273 +748,34 @@ validate_id_bases(
                 cache_max = id;
         }
         RSCache_Dat2DiskArchiveFree(archive);
-        checked++;
-
-        /*
-         * A varp is claimed by any varbit based on it, record or no record.
-         *
-         * The group's last file id is not the namespace's ceiling. This cache's
-         * varp group ends at 5704 and its varbits reach 5724, so twenty ids
-         * looked free to every reader that asked the group — `configs/all.varp`
-         * is an export of that same group, so `tools/ss_allocate.py` handed all
-         * twenty out and `%com_*` landed on packed combat varbits. The check
-         * passed because it was asking the same incomplete question.
-         */
         if( k_config_groups[g].kind == TORIRSSERVER_PACK_VARP )
         {
             int basevar_max = ToriRSServer_VarbitMaxBasevar();
 
             if( basevar_max < 0 )
-                report_warning("varp: no varbit table loaded — its base is checked against "
-                               "the varp group alone, which does not see varbits based "
-                               "past the group's end");
+                report_warning("varp: no varbit table loaded -- server-only varps are checked "
+                               "against the varp group alone, which does not see varbits "
+                               "based past the group's end");
             else if( basevar_max > cache_max )
                 cache_max = basevar_max;
         }
-
-        if( row->server_base <= cache_max )
+        checked++;
+        server_only += unpinned;
+        if( lowest <= cache_max )
         {
-            report_error("%s: the allocation base is %d, but the cache defines ids up to "
-                         "%d — raise the base in content_register.c",
-                         ns, row->server_base, cache_max);
+            report_error("%s: server-only ids start at %d, but the cache uses ids up to %d -- "
+                         "configs/all.%s.compack is missing the cache's top records, so the "
+                         "pinned high-water mark is too low",
+                         ns, lowest, cache_max, ns);
             problems++;
-            continue;
         }
-
-        /*
-         * Ids above the cache's maximum but below the declared base.
-         *
-         * This used to be an error where `ids = server` and information where
-         * `ids = cache`. That split is gone with the axis: `ids` turned out to
-         * distinguish nothing — the pack file assigns ids, and `npc` declared
-         * `ids = cache` while allocating from a base of 20000 — so the two
-         * branches were reporting the same fact at two severities on the strength
-         * of a label that did not mean what it said.
-         *
-         * Information, then, and honestly so. Restoring the error needs the one
-         * thing neither branch ever had: whether an id in this gap is an
-         * *allocation* of ours or a layer-0 name. The register cannot tell them
-         * apart, which is precisely why the old code used `ids` as a proxy for it.
-         * A base that is a round number above the cache's maximum leaves this gap
-         * BY DESIGN (see `server_base`'s own comment), so a hit here is expected
-         * rather than suspicious.
-         */
-        int early = 0;
-        int lowest = -1;
-        for( int id = cache_max + 1; id < row->server_base; id++ )
-        {
-            if( !ToriRSServer_ContentSymbolName(k_config_groups[g].kind, id) )
-                continue;
-            if( lowest < 0 )
-                lowest = id;
-            early++;
-        }
-        if( early )
-        {
-            report_info("%s: %d id(s) sit between the cache's %d and the base %d (lowest %d) "
-                        "— layer-0 names rather than allocations; the base is only where new "
-                        "records start",
-                        ns, early, cache_max, row->server_base, lowest);
-        }
+        else if( g_verbose )
+            report_info("%-10s %d server-only id(s) from %d, cache max %d", ns, unpinned, lowest,
+                        cache_max);
     }
-
-    fprintf(stderr, "id bases\n        %d namespace(s) checked against the cache%s\n", checked,
-            problems ? ", WITH COLLISIONS" : "");
-}
-
-/* ------------------------------------------------------------------ */
-/* Membership vs the id range                                          */
-/* ------------------------------------------------------------------ */
-
-/*
- * The second of docs/PACK_ENTITY_SPLIT_PLAN.md §3.3's two agreement checks:
- * `pack/<ns>.client` and `pack/<ns>.server` held against the namespace's
- * allocation base and against the cache itself.
- *
- * It runs here and not in cachepack because this is where the facts are.
- * `server_base` is a field of `struct ContentNamespace`, defaulted in
- * `content/content_register.c` and overlayable from `content.ini`, and cachepack
- * deliberately links nothing from `src/` (`cp_register.h`) — so a base over there
- * would have to be a second copy of this number, which is the failure the whole
- * register exists to prevent. The provenance half of §3.3 runs in cachepack for
- * the mirror-image reason: it needs the two-rank merge, and that is the packer's.
- *
- * The format is not re-implemented either: `cp_membership.c` compiles into this
- * binary. One reader, two callers.
- *
- * ## What the base does and does not say
- *
- * `server_base` is **where a new name gets its number**, and that is all — §5 of
- * the plan retired the `ids = cache|server` axis precisely because it claimed to
- * say more. So an id at or above the base means "allocated by this tree", never
- * "belongs to the server", and the check is written to that meaning:
- *
- *   in `<ns>.server`, below the base    fine when the cache holds the id — that is
- *                                       §2's overlap, a cache record with a server
- *                                       half. An ERROR when it does not: a record
- *                                       nothing on the client defines, sitting on
- *                                       a cache-range id.
- *   in `<ns>.client`, below the base     the same question, and the same error when
- *                                       the cache does not hold it.
- *   in `<ns>.client`, at or above        counted. The tree allocated the id and
- *                                       tells the client about the record. Whether
- *                                       it *also* has a server half is what the
- *                                       file pair is for, and 44 params say it
- *                                       does not while their ids came out of the
- *                                       server allocator (§8.5 finding 2).
- *
- * A name that resolves to nothing is an error whatever its side: the format's
- * whole justification for holding names instead of ids is that a misspelling
- * fails the moment something looks it up (`cp_membership.h`), and this is that
- * lookup.
- */
-static int
-archive_holds_id(
-    const struct RSCache_Dat2DiskArchive* archive,
-    int id)
-{
-    assert(archive);
-    if( !archive->file_ids )
-        return id >= 0 && id < archive->file_count;
-    for( int i = 0; i < archive->file_count; i++ )
-    {
-        if( archive->file_ids[i] == id )
-            return 1;
-    }
-    return 0;
-}
-
-static void
-validate_membership_ids(
-    struct RSCache_Dat2Disk* disk,
-    const char* content_dir)
-{
-    int table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_CONFIGS);
-    struct ContentRegister reg;
-    int namespaces = 0;
-    int names = 0;
-    int overlap = 0;
-    int allocated_client = 0;
-
-    ContentRegister_Load(&reg, content_dir);
-
-    for( size_t g = 0; g < sizeof(k_config_groups) / sizeof(k_config_groups[0]); g++ )
-    {
-        enum ToriRSServerPackKind kind = k_config_groups[g].kind;
-        const char* ns = ToriRSServer_ContentPackName(kind);
-        const struct ContentNamespace* row = ContentRegister_Find(&reg, ns);
-        struct CP_Membership side[CP_MEMBERSHIP_SIDES];
-        struct RSCache_Dat2DiskArchive* archive = NULL;
-        int loaded = 0;
-
-        for( int s = 0; s < CP_MEMBERSHIP_SIDES; s++ )
-        {
-            char path[1200];
-
-            cp_membership_path(path, sizeof(path), content_dir, ns, (enum CP_MembershipSide)s);
-            if( !cp_membership_load(&side[s], path, ns, (enum CP_MembershipSide)s, 1) )
-            {
-                report_error("%s: pack/%s.%s exists and cannot be read", ns, ns,
-                             cp_membership_side_name((enum CP_MembershipSide)s));
-                for( int f = 0; f < s; f++ )
-                    cp_membership_free(&side[f]);
-                loaded = -1;
-                break;
-            }
-            loaded++;
-        }
-        if( loaded < 0 )
-            continue;
-        if( side[CP_MEMBERSHIP_CLIENT].count == 0 && side[CP_MEMBERSHIP_SERVER].count == 0 )
-        {
-            /* No pair, which §8.3 says means every record here is the cache's.
-             * Nothing to hold against an id range. */
-            for( int s = 0; s < CP_MEMBERSHIP_SIDES; s++ )
-                cp_membership_free(&side[s]);
-            continue;
-        }
-        namespaces++;
-
-        archive = RSCache_Dat2DiskArchiveNewLoad(disk, table, k_config_groups[g].config_kind);
-        if( archive && !RSCache_Dat2DiskArchiveInitMetadata(disk, archive) )
-        {
-            RSCache_Dat2DiskArchiveFree(archive);
-            archive = NULL;
-        }
-        if( !archive )
-        {
-            report_warning("no %s config archive — its membership ids are unchecked", ns);
-            for( int s = 0; s < CP_MEMBERSHIP_SIDES; s++ )
-                cp_membership_free(&side[s]);
-            continue;
-        }
-
-        for( int s = 0; s < CP_MEMBERSHIP_SIDES; s++ )
-        {
-            const char* half = cp_membership_side_name((enum CP_MembershipSide)s);
-
-            for( int i = 0; i < side[s].count; i++ )
-            {
-                const char* name = side[s].names[i];
-                int id = -1;
-                int in_cache;
-
-                names++;
-                if( !ToriRSServer_ContentSymbolChecked(kind, name, &id) || id < 0 )
-                {
-                    report_error("pack/%s.%s names `%s`, and nothing in the %s namespace is "
-                                 "spelled that way — a membership file holds names so that a "
-                                 "misspelling fails here",
-                                 ns, half, name, ns);
-                    continue;
-                }
-                in_cache = archive_holds_id(archive, id);
-
-                if( row && row->server_base > 0 && id >= row->server_base )
-                {
-                    if( s == CP_MEMBERSHIP_CLIENT )
-                    {
-                        /*
-                         * Allocated by this tree and stated client-side. Counted,
-                         * not failed: the base says where a number comes from and
-                         * not which side owns the record. What makes it worth
-                         * printing is the pair — an id out of the server
-                         * allocator whose entity states no server half.
-                         */
-                        allocated_client++;
-                        if( !cp_membership_has(&side[CP_MEMBERSHIP_SERVER], name) )
-                            report_info("%s `%s` is id %d, at or above the allocation base %d, "
-                                        "and pack/%s.server does not name it",
-                                        ns, name, id, row->server_base, ns);
-                    }
-                    continue;
-                }
-                if( in_cache )
-                {
-                    /* Below the base and the cache defines it: the overlap §2
-                     * describes, and the normal case for a record with a server
-                     * half. */
-                    overlap++;
-                    continue;
-                }
-                report_error("pack/%s.%s names `%s` at id %d, which is below the allocation "
-                             "base %d and which the cache's %s group does not define — the "
-                             "record sits on an id no side owns",
-                             ns, half, name, id, row ? row->server_base : 0, ns);
-            }
-        }
-
-        if( allocated_client && !g_verbose )
-            report_info("(-v lists them)");
-        RSCache_Dat2DiskArchiveFree(archive);
-        for( int s = 0; s < CP_MEMBERSHIP_SIDES; s++ )
-            cp_membership_free(&side[s]);
-    }
-
-    fprintf(stderr,
-            "membership ids\n        %d namespace(s), %d name(s): %d below the base and in the "
-            "cache, %d allocated and stated client-side\n",
-            namespaces, names, overlap, allocated_client);
+    fprintf(stderr, "server-only ids\n        %d namespace(s), %d id(s) checked against the "
+                    "cache%s\n",
+            checked, server_only, problems ? ", WITH COLLISIONS" : "");
 }
 
 static void
@@ -1292,8 +1038,7 @@ main(
         if( disk )
         {
             RSCache_Dat2DiskSetProfile(disk, &profile);
-            validate_id_bases(disk, content);
-            validate_membership_ids(disk, content);
+            validate_server_only_ids(disk, content);
             validate_doors(disk, &profile);
             RSCache_Dat2DiskFree(disk);
             if( prune )

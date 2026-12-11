@@ -78,7 +78,9 @@ what a diff of generated output cannot catch.
 
     tools/gen_levelrequire_dbrow.py --tree OSRS-Content/osrs-content [--check]
 
-then `tools/ss_allocate.py --tree ...` to give the new rows ids.
+A new row's name is appended to `pack/dbrow.names` as a bare (server-only)
+line, so the build gives it an id (tools/name_ids.py); `--check` also fails
+when a row is not listed there.
 """
 
 import argparse
@@ -187,6 +189,15 @@ def main():
 
     stale = 0
     outputs = [(path, config_text.completed(path, text, args.tree)) for path, text in outputs]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    rows = [m.group(1) for _path, text in outputs
+            for m in re.finditer(r'^\[([^\]]+)\]', text, re.M)]
+    known = name_ids.cache_names(args.tree, 'dbrow') | set(name_ids.id_map(args.tree, 'dbrow'))
+    unnamed = [r for r in rows if r not in known]
+    if args.check and unnamed:
+        sys.stderr.write('pack/dbrow.names lacks %d row(s); re-run without --check\n' % len(unnamed))
+        stale = 1
     for path, text in outputs:
         if args.check:
             have = open(path, encoding='utf-8').read() if os.path.exists(path) else None
@@ -199,6 +210,9 @@ def main():
         sys.stderr.write('%s: %d rows\n' % (path, text.count('\ntable=')))
     if args.check:
         return stale
+    added = name_ids.ensure_named(args.tree, 'dbrow', rows)
+    if added:
+        sys.stderr.write('pack/dbrow.names: %d name(s) added\n' % len(added))
     return 0
 
 

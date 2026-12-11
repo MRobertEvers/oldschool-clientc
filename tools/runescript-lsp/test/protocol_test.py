@@ -222,7 +222,7 @@ def main():
         "position": position_of("%bankpin_code"),
     })
     targets = sorted(os.path.basename(entry["uri"]) for entry in definition)
-    check("varp.alloc" in targets, "a %var resolves to its allocation", str(targets))
+    check("varp.names" in targets, "a %var resolves to its allocation", str(targets))
     check("test.varp" in targets, "a %var resolves to its record too", str(targets))
 
     definition = server.request("textDocument/definition", {

@@ -235,7 +235,8 @@ def main() -> int:
     wolf_ledger = (args.tree / "port/summoning_wolf_whistle_530.map").read_text(
         encoding="utf-8"
     )
-    wolf_obj_alloc = (args.tree / "ported/scape2009_summoning/pack/obj.alloc").read_text(
+    # The lane's obj name table: the charm is client-visible, so it is pinned.
+    wolf_obj_names = (args.tree / "ported/scape2009_summoning/pack/obj.names").read_text(
         encoding="utf-8"
     )
     client_npc = config_text.read_text(
@@ -277,9 +278,9 @@ def main() -> int:
     expect(
         "obj\t12527\tquest_charm_gold\t40256\tsummoning_wolf_whistle_gold_charm\tminted\tunreviewed"
         in wolf_ledger
-        and "40256=summoning_wolf_whistle_gold_charm" in wolf_obj_alloc
+        and "40256=summoning_wolf_whistle_gold_charm" in wolf_obj_names.splitlines()
         and "[summoning_wolf_whistle_gold_charm]" in client_obj,
-        "Wolf Whistle quest-copy charm closure is not isolated and allocated",
+        "Wolf Whistle quest-copy charm closure is not isolated and pinned",
     )
     expect("op1=Interact" in client_npc, "Spirit wolf familiar interaction is absent")
     expect("ifop4=Summon" in dread_obj, "Dreadfowl pouch does not expose opheld4")

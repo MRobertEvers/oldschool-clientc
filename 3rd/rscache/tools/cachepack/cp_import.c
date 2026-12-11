@@ -589,7 +589,7 @@ static int reserve_lane_allocations(
     int ok = 1;
 
     if( !m->lane[0] ) return 1;
-    snprintf(path, sizeof(path), "%s/%s/pack/%s.alloc", m->to_tree, m->lane, kind);
+    snprintf(path, sizeof(path), "%s/%s/pack/%s.names", m->to_tree, m->lane, kind);
     alloc = fopen(path, "rb");
     if( !alloc )
     {
@@ -874,7 +874,9 @@ static int emit_config(struct CP_Ctx* ctx, enum CP_TypeId type, int id,
 
 static int save_alloc(struct CP_Ctx* ctx, enum CP_TypeId type, const char* tree, const char* lane)
 {
-    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.alloc", tree, lane, cp_type(type)->name);
+    /* `id=name` lines: an imported record is the lane's cache's, so pinned
+     * (rscache_nameids.h). */
+    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.names", tree, lane, cp_type(type)->name);
     char dir[1400]; snprintf(dir, sizeof(dir), "%s/%s/pack", tree, lane); mkdir_p(dir);
     return lc_pack_save(&ctx->names.alloc[type], path);
 }
@@ -892,35 +894,15 @@ static int save_client_membership(const struct Import_Manifest* m, const char* n
                                   const struct Import_List* exports,
                                   const struct Import_Ints* ids, const char* closure_kind)
 {
-    char path[1400];
-    struct CP_Membership set;
-    char overlay[1400]; snprintf(overlay, sizeof(overlay), "%s/%s", m->to_tree, m->lane);
-    cp_membership_path(path, sizeof(path), overlay, ns, CP_MEMBERSHIP_CLIENT);
-    if( !cp_membership_load(&set, path, ns, CP_MEMBERSHIP_CLIENT, 1) ) return 0;
-    int ok = 1;
-    if( exports )
-    {
-        for( int i = 0; ok && i < exports->n; i++ )
-        {
-            char name[128]; canonical_name(m, name, sizeof(name), exports->v[i].name);
-            ok = cp_membership_add(&set, name) >= 0;
-        }
-    }
-    else if( ids )
-    {
-        for( int i = 0; ok && i < ids->n; i++ )
-        {
-            char name[128];
-            if( strcmp(ns, "seq") == 0 )
-                export_or_closure_name(m, &m->seqs, ids->v[i], closure_kind, name, sizeof(name));
-            else
-                closure_name(m, name, sizeof(name), closure_kind, ids->v[i]);
-            ok = cp_membership_add(&set, name) >= 0;
-        }
-    }
-    if( ok ) ok = cp_membership_save(&set, path);
-    cp_membership_free(&set);
-    return ok;
+    /* No membership file (docs/PACK_REVCONFIG.md, phase 6): an imported
+     * record is pinned in the lane's pack/<ns>.names (save_alloc), and a
+     * pinned name is the client's. */
+    (void)m;
+    (void)ns;
+    (void)exports;
+    (void)ids;
+    (void)closure_kind;
+    return 1;
 }
 
 /* Update one translation without regenerating the human-owned ledger.  Existing

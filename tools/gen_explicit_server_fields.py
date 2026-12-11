@@ -644,32 +644,17 @@ HEADER = """\
 
 
 def add_members(ns: str, added: list[str]) -> None:
-    """Name every record that now has a server half in pack/<ns>.server: a
-    section appended after the authored list, which is left as it was."""
-    path = os.path.join(CONTENT, "pack", "%s.server" % ns)
-    with open(path, encoding="utf-8") as f:
-        text = f.read()
-    if MEMBERS_HEADER in text:
-        text = text[: text.index(MEMBERS_HEADER)]
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-    have = {l.strip() for l in text.splitlines() if l.strip() and not l.startswith("//")}
-    new = sorted(n for n in set(added) if n not in have)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(MEMBERS_HEADER)
-        f.write("\n".join(new) + "\n")
-    print("pack/%s.server: %d names added to %d" % (ns, len(new), len(have)))
+    """Make every record that now has a server half one the build can number.
 
-
-MEMBERS_HEADER = """
-// ---------------------------------------------------------------------------
-// Every other record (2026-10-11). A record states every server field of its
-// type -- no default answers for it (cachepack --defaults=error) -- so every
-// record has a server half, and this file is now the whole roster rather than
-// the subset the header above describes. Its fields are in
-// server/scripts/_explicit/configs/server_fields.generated.<type>.
-// ---------------------------------------------------------------------------
-"""
+    There are no membership lists (docs/PACK_REVCONFIG.md, phase 6): a record
+    that states a server field gets its server half by that alone. A cache
+    record's name is the member index's; one of ours that no `pack/<ns>.names`
+    lists yet is appended to the root's as a bare (server-only) line
+    (tools/name_ids.py, ensure_named)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    new = name_ids.ensure_named(CONTENT, ns, sorted(set(added)))
+    print("pack/%s.names: %d name(s) added" % (ns, len(new)))
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import sys
 from pathlib import Path
 
 import config_text
@@ -275,6 +276,16 @@ def pack_rows(path: Path) -> dict[int, str]:
     return rows
 
 
+def names_rows(path: Path) -> dict[int, str]:
+    """A lane's `pack/<kind>.names` (tools/name_ids.py): the map port pins
+    every floor it adds (`id=name`), so every line has its id."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    rows = name_ids.read_table(str(path))
+    assert all(ident is not None for ident, _name in rows), f"{path}: an unpinned floor"
+    return {ident: name for ident, name in rows}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
@@ -443,9 +454,9 @@ def main() -> int:
 
     assert len(config_blocks(lane / "configs/rs2012.underlay")) == len(underlays) == 12
     assert len(config_blocks(lane / "configs/rs2012.overlay")) == len(overlays) == 12
-    assert len(pack_rows(lane / "pack/underlay.alloc")) == len(underlays)
-    assert len(pack_rows(lane / "pack/overlay.alloc")) == len(overlays)
-    assert pack_rows(lane / "pack/underlay.alloc") == {
+    assert len(names_rows(lane / "pack/underlay.names")) == len(underlays)
+    assert len(names_rows(lane / "pack/overlay.names")) == len(overlays)
+    assert names_rows(lane / "pack/underlay.names") == {
         **{UNDERLAY_BASE + index: f"rs2012_underlay_{source}" for index, source in enumerate(
             (52, 54, 65, 81, 89, 93, 98, 102, 107, 162, 163)
         )},

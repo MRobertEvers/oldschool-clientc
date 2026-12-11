@@ -464,7 +464,7 @@ build_scripts() {
                 --out "$_out" \
                 ${TORIRSSERVER_CONTENT_DIR:+--tree "$TORIRSSERVER_CONTENT_DIR"} \
                 --input src/serverscript --input src/makefile \
-                --input tools/ss_allocate.py >&2; then
+                --input 3rd/rscache/src/rscache_nameids.c >&2; then
             _stale=0
         else
             _stale=$?
@@ -509,7 +509,7 @@ build_scripts() {
         if python3 tools/server_scripts_stale.py \
                 --out "$_out" \
                 ${TORIRSSERVER_CONTENT_DIR:+--tree "$TORIRSSERVER_CONTENT_DIR"} \
-                --input tools/ss_allocate.py >/dev/null 2>&1; then
+                --input 3rd/rscache/src/rscache_nameids.c >/dev/null 2>&1; then
             :
         elif [ $? = 1 ]; then
             return 0

@@ -135,8 +135,9 @@ def main() -> int:
         "pouch and craft-animation source imports are not documented in the manifest",
     )
 
-    obj_alloc = SUMMONING_LANE / "pack/obj.alloc"
-    seq_alloc = SUMMONING_LANE / "pack/seq.alloc"
+    # The client reads these: each is pinned (`id=name`) in the lane's table.
+    obj_alloc = SUMMONING_LANE / "pack/obj.names"
+    seq_alloc = SUMMONING_LANE / "pack/seq.names"
     pouch_id = allocated_id(obj_alloc, "summoning_spirit_wolf_pouch")
     shard_id = allocated_id(obj_alloc, "summoning_shard")
     charm_id = allocated_id(obj_alloc, "summoning_charm_gold")
@@ -376,6 +377,8 @@ def run_client(
 
 
 def allocated_id(alloc_path: Path, name: str) -> int | None:
+    """The id `name` is pinned at in a `.names` table, or None (absent, or a
+    bare server-only line)."""
     for line in read(alloc_path).splitlines():
         match = re.fullmatch(r"(\d+)=" + re.escape(name), line.strip())
         if match:

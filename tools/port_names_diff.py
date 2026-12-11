@@ -72,6 +72,9 @@ import argparse
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402
 from collections import Counter, defaultdict
 
 import config_text
@@ -208,11 +211,11 @@ class Trees(object):
         for ns in NAMESPACES:
             self.here_name[ns], self.here_id[ns] = read_pack(
                 os.path.join(tree, "configs", "all.%s.compack" % ns))
-            # The server's allocation ledger — the namespace's second layer.
-            alloc_name, alloc_id = read_pack(
-                os.path.join(tree, "pack", "%s.alloc" % ns))
-            self.here_name[ns].update(alloc_name)
-            self.here_id[ns].update(alloc_id)
+            # Our name tables — the namespace's second layer, with the build's
+            # ids (tools/name_ids.py).
+            for name, ident in name_ids.id_map(tree, ns).items():
+                self.here_name[ns][name] = ident
+                self.here_id[ns][ident] = name
             self.here_rec[ns] = read_config(
                 os.path.join(tree, "configs", "all.%s" % ns), full_key=True)
             # This tree's own authored overlays can name a record too.

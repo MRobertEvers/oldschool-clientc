@@ -75,10 +75,10 @@ def namespace_for(filename):
         return stem[len('all.'):] if stem.startswith('all.') else None
     if filename.endswith('.pack'):
         return filename[:-len('.pack')]
-    # The server's allocation ledger, `pack/<ns>.alloc` — the second layer of
-    # the namespace the compack indexes; same `id=name` grammar.
-    if filename.endswith('.alloc'):
-        return filename[:-len('.alloc')]
+    # Our name table, `pack/<ns>.names` — the second layer of the namespace
+    # the compack indexes: `id=name` pinned, `name` alone server-only.
+    if filename.endswith('.names'):
+        return filename[:-len('.names')]
     return None
 
 
@@ -93,6 +93,14 @@ def load_packs(dirs):
             if ns is None:
                 continue
             path = os.path.join(d, f)
+            if f.endswith('.names'):
+                # A bare (unpinned) line names a record too: its id is the
+                # build's (tools/name_ids.py), not written down.
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import name_ids  # noqa: E402
+                for _ident, name in name_ids.read_table(path):
+                    names[name].add(ns)
+                continue
             with open(path, encoding='utf-8', errors='replace') as handle:
                 for line in handle:
                     line = line.strip()
