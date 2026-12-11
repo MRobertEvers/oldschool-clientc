@@ -13,6 +13,7 @@
  */
 
 #include "ssc.h"
+#include "rscache_nameids.h"
 #include "ss_dbcolumn.h"
 #include "ssc_hash.h"
 #include <assert.h>
@@ -924,6 +925,74 @@ SSC_SymbolsLoadPackFile(
     return SSC_SymbolsLoadPack(symbols, path, kind_for_pack(base));
 }
 
+/*
+ * One `pack/<ns>.names` table: `dir` is `<root>/pack` or
+ * `<root>/ported/<lane>/pack`. Its rows, with the ids every reader gives them
+ * (rscache_nameids.h), added as `kind`. The loader reads the namespace's other
+ * tables too (their pins and the high-water mark decide this table's ids), so
+ * each is reported as an input.
+ */
+static int
+load_names_table(
+    struct SSC_Symbols* symbols,
+    const char* dir,
+    const char* file,
+    enum SSC_SymbolKind kind)
+{
+    char root[1024];
+    char lane[256];
+    char ns[128];
+    struct RSCache_NameIds ids;
+    char err[1600];
+    size_t length = strlen(dir);
+    int lane_index = -1;
+    int loaded = 0;
+    const char* ported;
+
+    snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".names")), file);
+    lane[0] = '\0';
+    /* `<root>/pack` -> root; `<root>/ported/<lane>/pack` -> root and lane. */
+    if( length < 5 || strcmp(dir + length - 5, "/pack") != 0 )
+        return 0;
+    snprintf(root, sizeof(root), "%.*s", (int)(length - 5), dir);
+    ported = strstr(root, "/ported/");
+    if( ported && !strchr(ported + 8, '/') )
+    {
+        snprintf(lane, sizeof(lane), "%s", ported + 8);
+        root[ported - root] = '\0';
+    }
+    if( !RSCache_NameIdsLoad(root, ns, &ids, err, (int)sizeof(err)) )
+    {
+        fprintf(stderr, "sscompile: %s\n", err);
+        return -1;
+    }
+    if( lane[0] )
+    {
+        lane_index = -2;
+        for( int l = 0; l < ids.lane_count; l++ )
+        {
+            if( strcmp(ids.lanes[l], lane) == 0 )
+                lane_index = l;
+        }
+    }
+    if( symbols->observe_input )
+    {
+        char path[1600];
+
+        snprintf(path, sizeof(path), "%s/%s", dir, file);
+        symbols->observe_input(symbols->observe_context, path, 0);
+    }
+    for( int r = 0; r < ids.count; r++ )
+    {
+        if( ids.rows[r].lane != lane_index )
+            continue;
+        if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
+            loaded++;
+    }
+    RSCache_NameIdsFree(&ids);
+    return loaded;
+}
+
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
@@ -978,17 +1047,24 @@ SSC_SymbolsLoadPackDir(
             continue;
         }
         /*
-         * Three extensions, because there are two levels of index plus a ledger:
-         * `pack/7_models.pack` names the archives of a cache index,
+         * Three extensions, because there are two levels of index plus our
+         * names: `pack/7_models.pack` names the archives of a cache index,
          * `configs/all.npc.compack` names the records inside one archive, and
-         * `pack/<ns>.alloc` is the server's allocation ledger — the ids
-         * `ss_allocate.py` handed out past the cache's high-water mark. All are
-         * `id=name` and all are ours to read. Filtering on `.pack` alone
-         * silently dropped every config type; dropping `.alloc` would load a
-         * server dbtable's columns typed and lose the table's own name.
+         * `pack/<ns>.names` (above) holds our names, which the build numbers.
+         * Filtering on `.pack` alone silently dropped every config type;
+         * dropping `.names` would load a server dbtable's columns typed and
+         * lose the table's own name.
          */
-        if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") &&
-            !has_suffix(entry->d_name, ".alloc") )
+        if( has_suffix(entry->d_name, ".names") )
+        {
+            /* Our names: the build numbers them (rscache_nameids.h), so the
+             * table is read through the one loader every reader shares. */
+            count = load_names_table(symbols, dir, entry->d_name, kind_for_pack(entry->d_name));
+            if( count > 0 )
+                loaded += count;
+            continue;
+        }
+        if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") )
             continue;
         kind = kind_for_pack(entry->d_name);
         /*

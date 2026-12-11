@@ -326,12 +326,13 @@ scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* o
         return 1;
 
     /*
-     * The allocation ledgers, which live outside the script tree. Compiled
-     * bytecode carries resolved ids — `(table << 12) | column` constants, enum
-     * and varp numbers — so a renumbered `pack/<ns>.alloc` re-points every one
-     * of them at the wrong record while the script sources' mtimes say nothing
-     * changed. The tree is `<content>/server/scripts`; the ledgers sit two
-     * levels up in `<content>/pack`.
+     * Our name tables, which live outside the script tree. Compiled bytecode
+     * carries resolved ids — `(table << 12) | column` constants, enum and
+     * varp numbers — and the build numbers a table's names
+     * (rscache_nameids.h), so an edited `pack/<ns>.names` re-points them
+     * while the script sources' mtimes say nothing changed. The tree is
+     * `<content>/server/scripts`; the tables sit two levels up in
+     * `<content>/pack`.
      */
     {
         char packdir[1024];
@@ -349,7 +350,7 @@ scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* o
             char child[1200];
             struct stat sbuf;
 
-            if( !dot || strcmp(dot, ".alloc") != 0 )
+            if( !dot || strcmp(dot, ".names") != 0 )
                 continue;
             snprintf(child, sizeof(child), "%s/%s", packdir, ent->d_name);
             if( stat(child, &sbuf) != 0 )

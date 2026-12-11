@@ -5385,7 +5385,8 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 # script and immediately run it.
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
-	serverscript/ssc_compile.c serverscript/ssc_lane.c
+	serverscript/ssc_compile.c serverscript/ssc_lane.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger
 # relation, and the 64-bit lookup key that a rev-230 component uid overflows.

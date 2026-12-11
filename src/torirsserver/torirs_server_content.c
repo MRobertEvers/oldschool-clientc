@@ -44,6 +44,7 @@
 #include "torirs_spawn_text.h"
 
 #include <rscache.h>
+#include "rscache_nameids.h"
 #include "rscache_valuetype.h"
 
 #include <ctype.h>
@@ -463,6 +464,49 @@ pack_load(
         loaded++;
     }
     fclose(file);
+    return loaded;
+}
+
+/**
+ * Our names of kind `name` that one table holds: the content root's
+ * (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
+ * gives them (rscache_nameids.h: every reader numbers them the same way).
+ * A table that does not load is a content error.
+ */
+static int
+pack_load_names(
+    struct Pack* pack,
+    const char* content_root,
+    const char* name,
+    const char* lane)
+{
+    struct RSCache_NameIds ids;
+    char err[1600];
+    int lane_index = -1;
+    int loaded = 0;
+
+    if( !RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err)) )
+    {
+        CONTENT_ERROR("%s\n", err);
+        return 0;
+    }
+    if( lane )
+    {
+        lane_index = -2;
+        for( int l = 0; l < ids.lane_count; l++ )
+        {
+            if( strcmp(ids.lanes[l], lane) == 0 )
+                lane_index = l;
+        }
+    }
+    for( int r = 0; r < ids.count; r++ )
+    {
+        if( ids.rows[r].lane != lane_index )
+            continue;
+        pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
+        loaded++;
+    }
+    RSCache_NameIdsFree(&ids);
     return loaded;
 }
 
@@ -1021,8 +1065,8 @@ load_ported_pack_symbols(const char* dir)
                 continue; /* the server cache's table (content_load_symbols) */
             snprintf(path, sizeof(path), "%s/pack/%s.pack", lane, name);
             loaded += pack_load(&g_packs[kind], path, 1);
-            snprintf(path, sizeof(path), "%s/pack/%s.alloc", lane, name);
-            loaded += pack_load(&g_packs[kind], path, 1);
+            /* The lane's own names (pack/<name>.names). */
+            loaded += pack_load_names(&g_packs[kind], dir, name, entry->d_name);
         }
     }
     closedir(handle);
@@ -3727,14 +3771,11 @@ content_load_symbols(
         else
             snprintf(path, sizeof(path), "%s/pack/%s.pack", dir, name);
         symbols += pack_load(&g_packs[kind], path, 0);
-        /* The server's allocation ledger, layered into the same namespace. The
-         * compack is the cache's member index and `pack/<ns>.alloc` holds the
-         * ids ss_allocate.py handed out past its high-water mark — one
-         * namespace, two files, so a rename in either is caught by
-         * `validate_symbols` exactly as a duplicate inside one file is. Absent
-         * for most kinds, and `pack_load` reads absence as zero symbols. */
-        snprintf(path, sizeof(path), "%s/pack/%s.alloc", dir, name);
-        symbols += pack_load(&g_packs[kind], path, 1);
+        /* Our names, layered into the same namespace: `pack/<ns>.names`, with
+         * the ids the build gives them (rscache_nameids.h). One namespace, two
+         * files, so a rename in either is caught by `validate_symbols` exactly
+         * as a duplicate inside one file is. Absent for most kinds. */
+        symbols += pack_load_names(&g_packs[kind], dir, name, NULL);
     }
     /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
      * Not under pack/ or configs/: sscompile reads every .compack in pack/ as

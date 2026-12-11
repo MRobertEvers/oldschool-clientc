@@ -372,10 +372,9 @@ ContentRegister_ForPackFile(
         if( !dot )
             return NULL;
     }
-    /* `dbrow.alloc` -> `dbrow`: the server's allocation ledger — `id=name` like
-     * the member index it layers beside, holding only the ids ss_allocate.py
-     * handed out past the cache's high-water mark. */
-    else if( strcmp(dot, ".pack") != 0 && strcmp(dot, ".alloc") != 0 )
+    /* `dbrow.names` -> `dbrow`: our names in that namespace (rscache_nameids.h),
+     * layered beside the member index. */
+    else if( strcmp(dot, ".pack") != 0 && strcmp(dot, ".names") != 0 )
         return NULL;
     length = (size_t)(dot - filename);
     if( length == 0 || length >= sizeof(stem) )

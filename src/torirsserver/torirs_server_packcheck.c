@@ -144,10 +144,8 @@ server_unit_of(const char* rel, char* out, size_t capacity)
     dot = strrchr(base, '.');
     if( dot && strcmp(dot, ".constant") == 0 )
         snprintf(out, capacity, "the types that read it");
-    else if( dot && (strcmp(dot, ".alloc") == 0 || strcmp(dot, ".pack") == 0) )
+    else if( dot && (strcmp(dot, ".names") == 0 || strcmp(dot, ".pack") == 0) )
         snprintf(out, capacity, "names");
-    else if( dot && (strcmp(dot, ".client") == 0 || strcmp(dot, ".server") == 0) )
-        snprintf(out, capacity, "%.*s (routing)", (int)(dot - base), base);
     else if( dot && strcmp(dot, ".compack") != 0 && strncmp(rel, "fields/", 7) != 0 &&
              strcmp(base, "meta.ini") != 0 && strcmp(base, "content.ini") != 0 )
         snprintf(out, capacity, "%s", dot + 1);
