@@ -71,8 +71,6 @@ RSCache_ProfileDat2Rs558(void)
     cache.revision = 558;
     cache.quirks = RSCACHE_QUIRK_NONE;
 
-    cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
 
     /* obj / npc / loc / seq layouts are the revision table's slots

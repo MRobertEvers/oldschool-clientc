@@ -276,9 +276,9 @@ test_map_locs_encrypted(void)
     RSCACHE_CHECK(RSCache_ProfileByName("643", &cache));
     RSCACHE_CHECK(RSCache_MapLocsEncrypted(&cache));
 
-    cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 413, 0);
-    RSCACHE_CHECK(!RSCache_MapLocsEncrypted(&cache));
-    cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 414, 0);
+    /* The answer is the revision table's (misc.map_locs): an identity no
+     * table lists has none to give. The earliest RS2 dat2 table is keyed. */
+    RSCACHE_CHECK(RSCache_ProfileByName("rs530", &cache));
     RSCACHE_CHECK(RSCache_MapLocsEncrypted(&cache));
 
     RSCACHE_CHECK(RSCache_ProfileByName("kronos", &cache));
@@ -414,8 +414,8 @@ test_rs2_config_codec_boundaries(void)
         !(RSCache_Dat2ConfigObjFlags(&rs634) & RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670));
     RSCACHE_CHECK_EQ(
         RSCache_Dat2ConfigSequenceCodecVersion(&rs727), RSCACHE_CODEC_SEQUENCE_RS2_727);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSpotanimCodecVersion(&rs727), RSCACHE_CODEC_SPOTANIM_RS2_727);
+    /* rs727's spotanim layout is its revision table's misc.spotanim slot
+     * (spotanim_rs2_v1), pinned in test/test_spotanim_forms.c. */
     RSCACHE_CHECK_EQ(
         RSCache_Dat2ConfigBasCodecVersion(&rs727), RSCACHE_CODEC_BAS_RS2_727);
     RSCACHE_CHECK_EQ(

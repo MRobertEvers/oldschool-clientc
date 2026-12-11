@@ -855,8 +855,7 @@ cp_pack_spotanim(
 
 #undef SPOTANIM_SET
 
-    written = RSCache_Dat2ConfigSpotanimEncodeRevision(
-        ctx->profile.revision, entry, out, out_capacity);
+    written = RSCache_Dat2ConfigSpotanimEncodeProfile(&ctx->profile, entry, out, out_capacity);
 
 done:
     RSCache_Dat2ConfigSpotanimFree(entry);

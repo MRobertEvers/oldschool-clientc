@@ -1,8 +1,10 @@
 #include "dat1_config_component.h"
 #include "../rscache_alloc.h"
 
+#include "../forms/misc/component_jag_forms.h"
 #include "../rsbuffer.h"
 #include "../rscache_profile.h"
+#include "../rscache_rev.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -37,7 +39,7 @@ read_component_id(
 }
 
 /*
- * A component record has two wire variants (RSCache_Dat1ConfigComponentCodecVersion):
+ * A component record has two wire variants (component_jag_forms.h):
  *
  *   v1  the 225 client's (LostCity_JavaClient branch 225, Component.unpack):
  *       no alpha byte, a one-byte child count, an inventory with no
@@ -56,309 +58,6 @@ read_component_id(
 /* A newline-terminated string, in place: its bytes and length, the
  * terminator consumed. A string the data ends inside runs to the end, as
  * gstrnl reads it. */
-static struct RSCache_Dat1ComponentStr
-read_str(struct RSCache_Buffer* inb)
-{
-    struct RSCache_Dat1ComponentStr s;
-    uint32_t const at = inb->position < inb->size ? inb->position : inb->size;
-    uint32_t end = at;
-
-    while( end < inb->size && inb->data[end] != '\n' )
-        end++;
-    s.p = (const char*)(inb->data + at);
-    s.len = (int)(end - at);
-    inb->position = end < inb->size ? end + 1 : end;
-    return s;
-}
-
-/* As read_str, with an empty string read as none. */
-static struct RSCache_Dat1ComponentStr
-read_str_or_none(struct RSCache_Buffer* inb)
-{
-    struct RSCache_Dat1ComponentStr s = read_str(inb);
-    if( s.len == 0 )
-        s.p = NULL;
-    return s;
-}
-
-/* Overlayer, comparators and scripts: the same in both variants. */
-static void
-read_component_scripts(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v)
-{
-    int overlayer = g1(inb);
-    if( overlayer == 0 )
-        overlayer = -1;
-    else
-        overlayer = ((overlayer - 1) << 8) + g1(inb);
-    v->overlayer = overlayer;
-
-    v->comparator_count = g1(inb);
-    v->comparators = inb->data + inb->position;
-    inb->position += (uint32_t)v->comparator_count * 3u;
-
-    v->scripts_count = g1(inb);
-    v->scripts = inb->data + inb->position;
-    for( int i = 0; i < v->scripts_count; i++ )
-    {
-        int opcodeCount = g2_12(inb);
-        inb->position += (uint32_t)opcodeCount * 2u;
-    }
-}
-
-/* An inventory's 20 slots and its five ops, after its flags: the same in
- * both variants. */
-static void
-read_component_inv_slots(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v)
-{
-    v->has_inv_slots = true;
-    for( int i = 0; i < RSCACHE_DAT1_COMPONENT_INV_SLOTS; i++ )
-    {
-        if( g1(inb) == 1 )
-        {
-            v->invSlotOffsetX[i] = (int16_t)g2s_12(inb);
-            v->invSlotOffsetY[i] = (int16_t)g2s_12(inb);
-            v->invSlotGraphic[i] = read_str_or_none(inb);
-        }
-    }
-    v->has_iop = true;
-    for( int i = 0; i < RSCACHE_DAT1_COMPONENT_IOPS; i++ )
-        v->iop[i] = read_str_or_none(inb);
-}
-
-/* Graphic, model, inventory text, target and option: the same in both
- * variants. */
-static void
-read_component_tail(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v)
-{
-    int const type = v->type;
-    int const buttonType = v->buttonType;
-
-    if( type == RSCACHE_DAT1_COMPONENT_TYPE_GRAPHIC )
-    {
-        v->graphic = read_str(inb);
-        v->activeGraphic = read_str(inb);
-    }
-
-    if( type == RSCACHE_DAT1_COMPONENT_TYPE_MODEL )
-    {
-        int model = g1(inb);
-        if( model != 0 )
-        {
-            v->modelType = 1;
-            v->model = ((model - 1) << 8) + g1(inb);
-        }
-
-        int activeModel = g1(inb);
-        if( activeModel != 0 )
-        {
-            v->activeModelType = 1;
-            v->activeModel = ((activeModel - 1) << 8) + g1(inb);
-        }
-
-        int anim = g1(inb);
-        v->anim = anim == 0 ? -1 : ((anim - 1) << 8) + g1(inb);
-
-        int activeAnim = g1(inb);
-        v->activeAnim = activeAnim == 0 ? -1 : ((activeAnim - 1) << 8) + g1(inb);
-
-        v->zoom = g2_12(inb);
-        v->xan = g2_12(inb);
-        v->yan = g2_12(inb);
-    }
-
-    if( type == RSCACHE_DAT1_COMPONENT_TYPE_INV_TEXT )
-    {
-        v->center = g1(inb) == 1;
-        v->font = g1(inb);
-        v->shadowed = g1(inb) == 1;
-        v->colour = g4_1234(inb);
-        v->marginX = g2s_12(inb);
-        v->marginY = g2s_12(inb);
-        v->interactable = g1(inb) == 1;
-        v->has_iop = true;
-        for( int i = 0; i < RSCACHE_DAT1_COMPONENT_IOPS; i++ )
-            v->iop[i] = read_str_or_none(inb);
-    }
-
-    if( buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_TARGET ||
-        type == RSCACHE_DAT1_COMPONENT_TYPE_INV )
-    {
-        v->targetVerb = read_str(inb);
-        v->targetText = read_str(inb);
-        v->targetMask = g2_12(inb);
-    }
-
-    if( buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_OK ||
-        buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_TOGGLE ||
-        buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_SELECT ||
-        buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_CONTINUE )
-    {
-        v->option = read_str(inb);
-        if( v->option.len == 0 )
-        {
-            /* The button's own word when the cache leaves it empty. */
-            char const* word = "Select";
-            if( buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_OK )
-                word = "Ok";
-            else if( buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_CONTINUE )
-                word = "Continue";
-            v->option.p = word;
-            v->option.len = (int)strlen(word);
-        }
-    }
-}
-
-/* v2: 245.2, 254, 289. */
-static void
-read_component_body_v2(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v)
-{
-    v->type = g1(inb);
-    v->buttonType = g1(inb);
-    v->clientCode = g2_12(inb);
-    v->width = g2_12(inb);
-    v->height = g2_12(inb);
-    v->alpha = g1(inb);
-
-    read_component_scripts(inb, v);
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
-    {
-        v->scroll = g2_12(inb);
-        v->hide = g1(inb) == 1;
-        v->children_count = g2_12(inb);
-        v->children = inb->data + inb->position;
-        inb->position += (uint32_t)v->children_count * 6u;
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED )
-        inb->position += 3;
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_INV )
-    {
-        v->draggable = g1(inb) == 1;
-        v->interactable = g1(inb) == 1;
-        v->usable = g1(inb) == 1;
-        v->swappable = g1(inb) == 1;
-        v->marginX = g1(inb);
-        v->marginY = g1(inb);
-        read_component_inv_slots(inb, v);
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT )
-        v->fill = g1(inb) == 1;
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED )
-    {
-        v->center = g1(inb) == 1;
-        v->font = g1(inb);
-        v->shadowed = g1(inb) == 1;
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-    {
-        v->text = read_str(inb);
-        v->activeText = read_str(inb);
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED || v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT ||
-        v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-        v->colour = g4_1234(inb);
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-    {
-        v->activeColour = g4_1234(inb);
-        v->overColour = g4_1234(inb);
-        v->activeOverColour = g4_1234(inb);
-    }
-
-    read_component_tail(inb, v);
-}
-
-/* v1: 225 (Component.unpack, LostCity_JavaClient branch 225). */
-static void
-read_component_body_v1(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v)
-{
-    v->type = g1(inb);
-    v->buttonType = g1(inb);
-    v->clientCode = g2_12(inb);
-    v->width = g2_12(inb);
-    v->height = g2_12(inb);
-
-    read_component_scripts(inb, v);
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
-    {
-        v->scroll = g2_12(inb);
-        v->hide = g1(inb) == 1;
-        v->children_count = g1(inb);
-        v->children = inb->data + inb->position;
-        inb->position += (uint32_t)v->children_count * 6u;
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED )
-        inb->position += 3;
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_INV )
-    {
-        v->draggable = g1(inb) == 1;
-        v->interactable = g1(inb) == 1;
-        v->usable = g1(inb) == 1;
-        v->marginX = g1(inb);
-        v->marginY = g1(inb);
-        read_component_inv_slots(inb, v);
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT )
-        v->fill = g1(inb) == 1;
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED )
-    {
-        v->center = g1(inb) == 1;
-        v->font = g1(inb);
-        v->shadowed = g1(inb) == 1;
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-    {
-        v->text = read_str(inb);
-        v->activeText = read_str(inb);
-    }
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED || v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT ||
-        v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-        v->colour = g4_1234(inb);
-
-    if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-    {
-        v->activeColour = g4_1234(inb);
-        v->overColour = g4_1234(inb);
-    }
-
-    read_component_tail(inb, v);
-}
-
-typedef void (*read_component_body_fn)(
-    struct RSCache_Buffer* inb,
-    struct RSCache_Dat1ComponentView* v);
-
-/* The reader a codec version names. */
-static read_component_body_fn
-component_reader(int codec_version)
-{
-    assert(codec_version == 1 || codec_version == 2);
-    return codec_version == 1 ? read_component_body_v1 : read_component_body_v2;
-}
-
 void
 RSCache_Dat1ComponentViewInit(struct RSCache_Dat1ComponentView* v)
 {
@@ -382,7 +81,7 @@ RSCache_Dat1ComponentViewRead(
     int body,
     int id,
     int layer,
-    int codec_version)
+    const struct RSCache_Dat1ComponentForm* form)
 {
     struct RSCache_Buffer buffer;
 
@@ -396,7 +95,8 @@ RSCache_Dat1ComponentViewRead(
     RSCache_Dat1ComponentViewInit(out);
     out->id = id;
     out->layer = layer;
-    component_reader(codec_version)(&buffer, out);
+    assert(form);
+    form->read(&buffer, out);
     /* A record runs past the archive only in a damaged one: its counts would
      * have the view's pointers read past the bytes. */
     assert(buffer.position <= buffer.size);
@@ -407,7 +107,7 @@ bool
 RSCache_Dat1ComponentNext(
     const void* data,
     int size,
-    int codec_version,
+    const struct RSCache_Dat1ComponentForm* form,
     int* pos_inout,
     int* layer_inout,
     int* id_out,
@@ -430,7 +130,7 @@ RSCache_Dat1ComponentNext(
     *id_out = id;
     *body_out = (int)buffer.position;
     *pos_inout = RSCache_Dat1ComponentViewRead(
-        &view, data, size, (int)buffer.position, id, *layer_inout, codec_version);
+        &view, data, size, (int)buffer.position, id, *layer_inout, form);
     return true;
 }
 
@@ -758,7 +458,7 @@ config_component_list_new_decode_impl(
     int size,
     bool* needed,
     int needed_count,
-    int codec_version)
+    const struct RSCache_Dat1ComponentForm* form)
 {
     struct RSCache_Dat1ConfigComponentList* component_list;
     int component_count;
@@ -777,14 +477,14 @@ config_component_list_new_decode_impl(
     assert(component_list->components || component_count == 0);
     component_list->components_count = component_count;
 
-    while( RSCache_Dat1ComponentNext(data, size, codec_version, &pos, &layer, &id, &body) )
+    while( RSCache_Dat1ComponentNext(data, size, form, &pos, &layer, &id, &body) )
     {
         struct RSCache_Dat1ComponentView view;
         struct RSCache_Dat1ConfigComponent* comp;
 
         if( needed && !(id >= 0 && id < needed_count && needed[id]) )
             continue;
-        RSCache_Dat1ComponentViewRead(&view, data, size, body, id, layer, codec_version);
+        RSCache_Dat1ComponentViewRead(&view, data, size, body, id, layer, form);
 
         if( needed && view.type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
         {
@@ -817,23 +517,25 @@ RSCache_Dat1ConfigComponentListNewDecode(
     void* data,
     int size)
 {
-    return config_component_list_new_decode_impl(data, size, NULL, 0, 2);
+    return config_component_list_new_decode_impl(data, size, NULL, 0, &component_jag_v2);
 }
 
 struct RSCache_Dat1ConfigComponentList*
-RSCache_Dat1ConfigComponentListNewDecodeCodec(
+RSCache_Dat1ConfigComponentListNewDecodeForm(
     void* data,
     int size,
-    int codec_version)
+    const struct RSCache_Dat1ComponentForm* form)
 {
-    return config_component_list_new_decode_impl(data, size, NULL, 0, codec_version);
+    assert(form);
+    return config_component_list_new_decode_impl(data, size, NULL, 0, form);
 }
 
-int
-RSCache_Dat1ConfigComponentCodecVersion(const struct RSCache* cache)
+const struct RSCache_Dat1ComponentForm*
+RSCache_Dat1ConfigComponentForm(const struct RSCache* cache)
 {
-    assert(cache);
-    return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_COMPONENT, 2);
+    const struct RSCache_Dat1ComponentForm* form = RSCache_ProfileRev(cache)->misc.component_jag;
+    assert(form);
+    return form;
 }
 
 struct RSCache_Dat1ConfigComponentList*
@@ -843,7 +545,7 @@ RSCache_Dat1ConfigComponentListNewDecodeFiltered(
     bool* needed,
     int needed_count)
 {
-    return config_component_list_new_decode_impl(data, size, needed, needed_count, 2);
+    return config_component_list_new_decode_impl(data, size, needed, needed_count, &component_jag_v2);
 }
 
 int
@@ -868,7 +570,7 @@ RSCache_Dat1ConfigComponentDecodeInplace(
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     RSCache_Dat1ConfigComponentInit(component);
     id = read_component_id(&buffer, &layer);
-    end = RSCache_Dat1ComponentViewRead(&view, data, size, (int)buffer.position, id, layer, 2);
+    end = RSCache_Dat1ComponentViewRead(&view, data, size, (int)buffer.position, id, layer, &component_jag_v2);
     component_from_view(component, &view);
     return end;
 }

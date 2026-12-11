@@ -862,9 +862,11 @@ cp_unpack_hitsplat(
     const struct RSCache_Presence* has = &entry.present;
 
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigHitsplatDecodeInplace(
-        &entry, record, record_size,
-        (unsigned)RSCache_Dat2ConfigHitsplatFlags(ctx ? &ctx->profile : NULL));
+    /* No context: the OldSchool form, as an unidentified profile used to get. */
+    if( ctx )
+        RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(&ctx->profile, &entry, record, record_size);
+    else
+        RSCache_Dat2ConfigHitsplatDecodeInplace(&entry, record, record_size);
     if( entry._consumed != record_size )
         cp_warn(ctx, &ctx->warn_short_decode, "hitsplat %d: consumed %d of %d bytes", id,
                 entry._consumed, record_size);
@@ -1026,8 +1028,7 @@ cp_pack_hitsplat(
     memset(&entry, 0, sizeof(entry));
     /* The empty-record decode: the reference's defaults, nothing stated. */
     RSCache_Dat2ConfigHitsplatDecodeInplace(
-        &entry, cp_empty_record, (int)sizeof(cp_empty_record),
-        RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS);
+        &entry, cp_empty_record, (int)sizeof(cp_empty_record));
     entry.id = id;
 
 #define HITSPLAT_SET(field) RSCache_PresenceSet(&entry.present, RSCACHE_HITSPLAT_FIELD_##field)

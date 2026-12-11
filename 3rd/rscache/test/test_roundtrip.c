@@ -721,10 +721,10 @@ visit_clientscript(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_ClientScriptFlags(profile);
+    const struct RSCache_ClientScriptForm* form = RSCache_ClientScriptProfileForm(profile);
 
     struct RSCache_ClientScript* first =
-        RSCache_ClientScriptNewFromDecodeFlags(0, data, size, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, data, size, form, false);
     if( !first )
         return;
     tally->records++;
@@ -737,7 +737,7 @@ visit_clientscript(
         return;
     }
 
-    uint32_t written = RSCache_ClientScriptEncodeFlags(first, flags, encoded, capacity);
+    uint32_t written = RSCache_ClientScriptEncodeForm(first, form, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -748,7 +748,7 @@ visit_clientscript(
     note_bytes(tally, encoded, written, data, size);
 
     struct RSCache_ClientScript* second =
-        RSCache_ClientScriptNewFromDecodeFlags(0, encoded, (int)written, flags);
+        RSCache_ClientScriptNewFromDecodeForm(0, encoded, (int)written, form, false);
     if( second )
     {
         const struct RSCache_CS2_Script* want = &first->script;
@@ -968,9 +968,9 @@ visit_spotanim(
     tally->tracks_consumed = true;
 
     uint8_t encoded[4096];
-    int rev = profile ? profile->revision : 0;
     uint32_t written =
-        RSCache_Dat2ConfigSpotanimEncodeRevision(rev, first, encoded, sizeof(encoded));
+        profile ? RSCache_Dat2ConfigSpotanimEncodeProfile(profile, first, encoded, sizeof(encoded))
+                : RSCache_Dat2ConfigSpotanimEncode(first, encoded, sizeof(encoded));
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -1460,8 +1460,7 @@ visit_hitsplat(
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
 
-    unsigned hs_flags = (unsigned)RSCache_Dat2ConfigHitsplatFlags(profile);
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&first, data, size, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &first, data, size);
     tally->records++;
     tally->tracks_consumed = true;
     if( first._consumed == size )
@@ -1476,7 +1475,7 @@ visit_hitsplat(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&second, encoded, (int)written, hs_flags);
+    RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(profile, &second, encoded, (int)written);
     /* Every stated field states again, 17 vs 18 included (VARIANT_FALLBACK). */
     if( memcmp(&first.present, &second.present, sizeof(first.present)) == 0 &&
         first.sprite_id == second.sprite_id && strcmp(first.text, second.text) == 0 &&

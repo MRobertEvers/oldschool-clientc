@@ -127,15 +127,15 @@ Task_Dat2HitsplatLoad_Run(
         memset(&entry, 0, sizeof(entry));
         /* Group 32 holds hitsplat records only in the OldSchool lineage — the
          * same reason `task_dat2_worldmap_load.c` asks before reading table 19.
-         * Off-lineage the flags come back empty and the decoder claims nothing,
-         * so the short-decode warning below fires instead of the loader
-         * inventing sprite ids out of another type's bytes. */
-        RSCache_Dat2ConfigHitsplatDecodeInplace(
+         * Off-lineage the revision table names hitsplat_absent_v1 and the
+         * decoder claims nothing, so the short-decode warning below fires
+         * instead of the loader inventing sprite ids out of another type's
+         * bytes. */
+        RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(
+            CacheProvider_Profile(&task->bc->base),
             &entry,
             filelist->files[i],
-            filelist->file_sizes[i],
-            (unsigned)RSCache_Dat2ConfigHitsplatFlags(
-                CacheProvider_Profile(&task->bc->base)));
+            filelist->file_sizes[i]);
         if( entry._consumed != filelist->file_sizes[i] )
             TORIRS_LOG("hitsplat %d: decode consumed %d of %d bytes\n", id,
                     entry._consumed, filelist->file_sizes[i]);

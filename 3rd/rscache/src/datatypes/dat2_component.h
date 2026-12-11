@@ -273,23 +273,6 @@ struct RSCache_Dat2ComponentPack
     int component_count;
 };
 
-/** IF3 field-layout family. The layouts differ only in the type-5 and
- *  type-6 blocks: 643-era files carry a trailing colour int on type 5
- *  (flips ordered H,V) and aShort49+aBoolean411 on type 6 with each size
- *  override short gated on its own mode; OSRS-era files omit all of those,
- *  order the type-5 flips V,H, and carry both type-6 override shorts
- *  whenever either size mode is dynamic. cache, cache.jan2026 and
- *  cache.kronos all verify 100% exact-consumption as OSRS.
- *
- *  The two families cannot be told apart from the index revision alone:
- *  643-era caches number their reference tables in the same small-integer
- *  range OSRS used before it switched to unix-timestamp revisions. */
-enum RSCache_Dat2ComponentDecodeEra
-{
-    RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS = 0,
-    RSCACHE_DAT2_COMPONENT_DECODE_ERA_643,
-};
-
 /** Interfaces reference-table version at which OSRS revision 237 widened the
  *  type-6 model ids from u16 to i32 (if1 reads two, if3 one). RuneLite gates
  *  the same field off the same value — InterfaceLoader.configureForRevision()
@@ -301,43 +284,34 @@ enum RSCache_Dat2ComponentDecodeEra
 /** Unknown interfaces revision: decode with the pre-237 field widths. */
 #define RSCACHE_DAT2_COMPONENT_INDEX_REVISION_UNKNOWN (-1)
 
-/** What the decoder needs to pick field widths and field order: which layout
- *  family the cache belongs to, plus its interfaces reference-table version
- *  (RSCache_ReferenceTable.version) for the revision-gated fields within the
- *  OSRS family. */
+struct RSCache_ComponentForm;
+
+/** Which layout a component is read and written with: one of the component
+ *  forms (src/forms/misc/component_forms.h) -- OldSchool with u16 or i32
+ *  type-6 model ids, or the RS2 (634/643) shape. The three constructors
+ *  below are the ways to get one. */
 struct RSCache_Dat2ComponentDecodeRev
 {
-    enum RSCache_Dat2ComponentDecodeEra era;
-    int32_t index_revision;
-    /** Game revision, when the caller knows it — it answers the rev-237 question
-     *  directly instead of via the index-revision threshold, which only works
-     *  for caches whose interfaces table happens to carry a timestamp. Zero
-     *  (RSCACHE_REVISION_UNKNOWN) means "fall back to index_revision", which is
-     *  what the designated initialisers below leave it as. */
-    int32_t game_revision;
+    const struct RSCache_ComponentForm* form;
 };
 
-/** OSRS-family layout at `index_revision` (pass
+/** OSRS-family layout for an interfaces table at `index_revision` (pass
  *  RSCACHE_DAT2_COMPONENT_INDEX_REVISION_UNKNOWN when the caller has no
- *  reference table on hand). */
+ *  reference table on hand): i32 model ids past
+ *  RSCACHE_DAT2_COMPONENT_INDEX_REVISION_237, else u16. */
 struct RSCache_Dat2ComponentDecodeRev
 RSCache_Dat2ComponentDecodeRevOsrs(int32_t index_revision);
 
-/** 643-era layout; index revisions are not meaningful across families. */
+/** 643-era (RS2) layout. */
 struct RSCache_Dat2ComponentDecodeRev
 RSCache_Dat2ComponentDecodeRev643(void);
 
 /**
- * Derive the layout from a cache profile — the canonical path.
- *
- * Resolves the one question the index revision cannot: the 643 and OSRS families
- * number their reference tables in the same range, so only the profile's `epoch`
- * can tell them apart. Before this existed, RSCache_Dat2ComponentDecodeRev643
- * had no caller and the 643 layout was unreachable.
- *
- * `index_revision` is still passed in because it is per-table metadata the
- * profile does not carry; supply the interfaces reference table's version, or
- * RSCACHE_DAT2_COMPONENT_INDEX_REVISION_UNKNOWN.
+ * The layout the profile's revision table names (misc.component) — the
+ * canonical path. The 643 and OSRS families number their reference tables in
+ * the same range, so only the revision can tell them apart. `index_revision`
+ * is not consulted: the table answers the 237 question outright. A profile
+ * with no revision table is refused (RSCache_ProfileRev).
  */
 struct RSCache_Dat2ComponentDecodeRev
 RSCache_Dat2ComponentDecodeRevFromProfile(
@@ -384,7 +358,7 @@ RSCache_Dat2ComponentSetOp(
  *    sentinel and decode to -1.
  *  - **type 5's flag byte** packs `alpha` and `tiled` into bits 1 and 0.
  *
- * The era matters as much as it does on the way in: `rev_has_int_model_ids` widens
+ * The layout matters as much as it does on the way in: component_osrs_v2 widens
  * type 6's model id from u16 to u32 at revision 237, and encoding with the wrong
  * rev shifts every byte after it.
  *
@@ -392,7 +366,7 @@ RSCache_Dat2ComponentSetOp(
  * reads three bytes the decoder discards, so those re-encode as zeros. See the
  * note on `component_encode_if1`.
  *
- * The RS2 (643) layout is decoded by `decode_if3_rs2` and is **not** inverted here;
+ * The RS2 (643) layout (component_rs2_v1) is decoded and **not** inverted here;
  * that rev is refused.
  *
  * Returns bytes written, or 0 on failure (RS2 rev, or `out` too small).

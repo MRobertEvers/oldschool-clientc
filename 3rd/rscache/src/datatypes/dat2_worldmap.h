@@ -26,16 +26,6 @@ enum RSCache_WorldMapSectionType
     RSCACHE_WORLDMAP_SECTION_CHUNK = 3,
 };
 
-/** OSRS >= 238: MapSquare/Zone records omit groupId/fileId BigSmarts. */
-#define RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE 1
-
-/**
- * Worldmap decode flags for this cache. Returns
- * RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE when OSRS >= 238.
- */
-int
-RSCache_WorldMapFlags(const struct RSCache* cache);
-
 struct RSCache_WorldMapSection
 {
     int type;
@@ -81,7 +71,7 @@ struct RSCache_WorldMapIcon
  * source coords are for coord conversion, not for drawing.
  *
  * `group_id` / `file_id` are -1 at OSRS >= 238, which drops the pair
- * (RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE).
+ * (worldmap_icons_v2).
  */
 struct RSCache_WorldMapRegion
 {
@@ -154,15 +144,17 @@ RSCache_WorldMapAreaDecodeInplace(
 
 /**
  * Attach the icons from the matching file of the "compositemap" archive. The
- * two archives list the same file ids, so the caller pairs them by id.
- * `flags` is from RSCache_WorldMapFlags.
+ * two archives list the same file ids, so the caller pairs them by id. Read
+ * with the form the profile's revision table names (misc.worldmap_icons:
+ * OldSchool 238 on drops each record's group/file ids); a profile with no
+ * revision table is refused (RSCache_ProfileRev).
  */
 void
-RSCache_WorldMapAreaDecodeIconsInplace(
+RSCache_WorldMapAreaDecodeIconsInplaceProfile(
+    const struct RSCache* cache,
     struct RSCache_WorldMapArea* entry,
     const void* data,
-    int data_size,
-    int flags);
+    int data_size);
 
 /**
  * Encode an area record — the inverse of RSCache_WorldMapAreaDecodeInplace.
@@ -189,14 +181,14 @@ RSCache_WorldMapAreaEncodeBound(const struct RSCache_WorldMapArea* entry);
  * split is recorded rather than re-derived from each record's `kind`, which the
  * stream is free to disagree with.
  *
- * `flags` must be the same RSCache_WorldMapFlags the decode used: OSRS >= 238
- * drops the trailing group/file BigSmart pair from every record, and writing it
+ * Written with the profile's form, as the decode read it: OSRS >= 238 drops
+ * the trailing group/file BigSmart pair from every record, and writing it
  * anyway shifts everything after it.
  */
 uint32_t
-RSCache_WorldMapAreaEncodeIcons(
+RSCache_WorldMapAreaEncodeIconsProfile(
+    const struct RSCache* cache,
     const struct RSCache_WorldMapArea* entry,
-    int flags,
     uint8_t* out,
     uint32_t out_capacity);
 

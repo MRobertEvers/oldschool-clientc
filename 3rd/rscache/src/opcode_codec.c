@@ -600,8 +600,8 @@ WRAP_FREE(
     struct RSCache_MapElement,
     RSCache_MapElementFreeInplace)
 
-/* The flo decoders take era flags, so their whole-record wrappers derive them
- * from the profile the same way `flags_for` would. */
+/* The flo decoders read the profile's forms, so their whole-record wrappers
+ * take the profile entry points. */
 static int
 cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* src, int size)
 {
@@ -609,9 +609,8 @@ cpc_underlay_decode(const struct RSCache* cache, void* record, const uint8_t* sr
         return -1;
     assert(record);
     assert(src);
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        (struct RSCache_Dat2ConfigUnderlay*)record, (char*)src, size,
-        RSCache_Dat2ConfigFloFlags(cache));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        cache, (struct RSCache_Dat2ConfigUnderlay*)record, (char*)src, size);
     return size;
 }
 
@@ -622,15 +621,14 @@ cpc_overlay_decode(const struct RSCache* cache, void* record, const uint8_t* src
         return -1;
     assert(record);
     assert(src);
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        (struct RSCache_Dat2ConfigOverlay*)record, (char*)src, size,
-        RSCache_Dat2ConfigFloFlags(cache));
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        cache, (struct RSCache_Dat2ConfigOverlay*)record, (char*)src, size);
     return size;
 }
 
-/* spotanim's encoder is revision-gated (opcode 3 replaces 1 for models from rev
- * 237), so its wrapper derives the revision from the profile rather than taking
- * the revision-less entry point. */
+/* spotanim's encoder is per revision (misc.spotanim_encode: opcode 3 replaces 1
+ * for hand-built models from rev 237), so its wrapper asks the profile; with no
+ * profile it writes as the revision-less entry point always did. */
 WRAP_INIT(
     spotanim,
     struct RSCache_Dat2ConfigSpotanim,
@@ -660,9 +658,11 @@ static uint32_t
 cpc_spotanim_encode(
     const struct RSCache* cache, const void* record, uint8_t* out, uint32_t cap)
 {
-    return RSCache_Dat2ConfigSpotanimEncodeRevision(
-        cache ? cache->revision : 0, (const struct RSCache_Dat2ConfigSpotanim*)record, out,
-        cap);
+    const struct RSCache_Dat2ConfigSpotanim* rec =
+        (const struct RSCache_Dat2ConfigSpotanim*)record;
+    if( !cache )
+        return RSCache_Dat2ConfigSpotanimEncode(rec, out, cap);
+    return RSCache_Dat2ConfigSpotanimEncodeProfile(cache, rec, out, cap);
 }
 
 /* ---- dat1 ---------------------------------------------------------------- */

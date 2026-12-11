@@ -136,8 +136,7 @@ install(
     struct RSCache_Dat2ConfigHitsplat entry;
 
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigHitsplatDecodeInplace(&entry, bytes, size,
-                                            RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS);
+    RSCache_Dat2ConfigHitsplatDecodeInplace(&entry, bytes, size);
     CHECK_EQ(entry._consumed, size, "record consumed exactly");
 
     sprite_ids[id] = entry.sprite_id;

@@ -2326,9 +2326,9 @@ cs2_load_script(
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, script_id);
         if( archive )
         {
-            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            state->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&state->ctx->profile));
+                RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
         if( !state->scripts[script_id] )
@@ -2591,9 +2591,9 @@ cs2_seed_long_vars(struct cp_cs2_state* state)
             RSCache_Dat2DiskArchiveNewLoad(state->ctx->cache.disk, state->table, id);
         if( !archive )
             continue;
-        decoded[id] = RSCache_ClientScriptNewFromDecodeFlags(
+        decoded[id] = RSCache_ClientScriptNewFromDecodeForm(
             id, (const uint8_t*)archive->data, archive->data_size,
-            RSCache_ClientScriptFlags(&state->ctx->profile));
+            RSCache_ClientScriptProfileForm(&state->ctx->profile), false);
         RSCache_Dat2DiskArchiveFree(archive);
         if( decoded[id] )
             scripts[count++] = &decoded[id]->script;
@@ -3065,9 +3065,9 @@ cp_link_load(void* user, int script_id)
             RSCache_Dat2DiskArchiveNewLoad(loader->ctx->cache.disk, loader->table, script_id);
         if( archive )
         {
-            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeFlags(
+            loader->scripts[script_id] = RSCache_ClientScriptNewFromDecodeForm(
                 script_id, (const uint8_t*)archive->data, archive->data_size,
-                RSCache_ClientScriptFlags(&loader->ctx->profile));
+                RSCache_ClientScriptProfileForm(&loader->ctx->profile), false);
             RSCache_Dat2DiskArchiveFree(archive);
         }
     }
@@ -3545,8 +3545,7 @@ worldmap_try_composite(
     struct RSCache_WorldMapArea* out)
 {
     memset(out, 0, sizeof(*out));
-    int flags = RSCache_WorldMapFlags(&ctx->profile);
-    RSCache_WorldMapAreaDecodeIconsInplace(out, payload, size, flags);
+    RSCache_WorldMapAreaDecodeIconsInplaceProfile(&ctx->profile, out, payload, size);
     if( out->region_count == 0 && out->icon_count == 0 )
     {
         RSCache_WorldMapAreaFreeInplace(out);
@@ -3554,7 +3553,8 @@ worldmap_try_composite(
     }
     uint32_t bound = RSCache_WorldMapAreaEncodeIconsBound(out);
     uint8_t* check = malloc(bound ? bound : 1);
-    uint32_t written = check ? RSCache_WorldMapAreaEncodeIcons(out, flags, check, bound) : 0;
+    uint32_t written =
+        check ? RSCache_WorldMapAreaEncodeIconsProfile(&ctx->profile, out, check, bound) : 0;
     int exact = written == (uint32_t)size && memcmp(check, payload, (size_t)size) == 0;
     free(check);
     if( !exact )
@@ -4210,7 +4210,6 @@ worldmap_read(
     int* ids = calloc((size_t)file.count, sizeof(int));
     uint8_t* payload = NULL;
     int ok = list.files && list.file_sizes && ids;
-    int flags = RSCache_WorldMapFlags(&ctx->profile);
 
     for( int i = 0; i < file.count && ok; i++ )
     {
@@ -4242,8 +4241,9 @@ worldmap_read(
         uint8_t* bytes = malloc(bound ? bound : 1);
         uint32_t written = 0;
         if( bytes )
-            written = composite ? RSCache_WorldMapAreaEncodeIcons(&area, flags, bytes, bound)
-                                : RSCache_WorldMapAreaEncode(&area, bytes, bound);
+            written = composite
+                          ? RSCache_WorldMapAreaEncodeIconsProfile(&ctx->profile, &area, bytes, bound)
+                          : RSCache_WorldMapAreaEncode(&area, bytes, bound);
         RSCache_WorldMapAreaFreeInplace(&area);
         if( written == 0 )
         {

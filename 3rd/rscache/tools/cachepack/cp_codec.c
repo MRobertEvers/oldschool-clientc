@@ -57,8 +57,11 @@ codec_underlay(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
 {
     struct RSCache_Dat2ConfigUnderlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
-        &entry, (char*)data, size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigUnderlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)data,
+        size);
     return RSCache_Dat2ConfigUnderlayEncode(&entry, out, cap);
 }
 
@@ -67,12 +70,15 @@ codec_overlay(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, u
 {
     /* The overlay encoder writes the OldSchool shape only (an RS2 texture is a
      * u16 under opcode 3, past what opcode 2's u8 can carry). */
-    if( RSCache_Dat2ConfigFloFlags(&ctx->profile) & RSCACHE_CONFIG_FLO_DECODE_RS2 )
+    if( !RSCache_Dat2ConfigOverlayHasEncoder(&ctx->profile) )
         return 0;
     struct RSCache_Dat2ConfigOverlay entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
-        &entry, (char*)data, size, RSCache_Dat2ConfigFloFlags(&ctx->profile));
+    RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
+        &ctx->profile,
+        &entry,
+        (char*)data,
+        size);
     uint32_t written = RSCache_Dat2ConfigOverlayEncode(&entry, out, cap);
     RSCache_Dat2ConfigOverlayFreeInplace(&entry);
     return written;
@@ -174,7 +180,7 @@ codec_spotanim(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
     struct RSCache_Dat2ConfigSpotanim* entry =
         RSCache_Dat2ConfigSpotanimNewDecodeProfile(&ctx->profile, (char*)data, size);
     uint32_t written =
-        RSCache_Dat2ConfigSpotanimEncodeRevision(ctx->profile.revision, entry, out, cap);
+        RSCache_Dat2ConfigSpotanimEncodeProfile(&ctx->profile, entry, out, cap);
     RSCache_Dat2ConfigSpotanimFree(entry);
     return written;
 }
@@ -213,8 +219,11 @@ codec_hitsplat(struct CP_Ctx* ctx, const uint8_t* data, int size, uint8_t* out, 
 {
     struct RSCache_Dat2ConfigHitsplat entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigHitsplatDecodeInplace(
-        &entry, data, size, (unsigned)RSCache_Dat2ConfigHitsplatFlags(ctx ? &ctx->profile : NULL));
+    /* No context: the OldSchool form, as an unidentified profile used to get. */
+    if( ctx )
+        RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(&ctx->profile, &entry, data, size);
+    else
+        RSCache_Dat2ConfigHitsplatDecodeInplace(&entry, data, size);
     return RSCache_Dat2ConfigHitsplatEncode(&entry, out, cap);
 }
 

@@ -47,7 +47,8 @@
  *             727's pin.
  *   frame     `FRAME_V2`, as 643: the threshold is 610 and 634 is past it.
  *   framemap  `FRAMEMAP_V3`, as every RS2 profile from 530 up.
- *   flo       `FLO_RS2`, the RS2 lineage's overlay/underlay reading.
+ *   flo       The RS2 lineage's overlay/underlay forms, named by the table
+ *             (misc.underlay / misc.overlay).
  *
  * ## Decode only
  *
@@ -76,8 +77,6 @@ RSCache_ProfileDat2Rs634(void)
     cache.quirks = RSCACHE_QUIRK_NONE;
 
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool. */
-    cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
-    cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     /* Animation frames: leading unused byte + higher-precision transforms (610+). */
     cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
     /* Skeletons / SeqBase: transform_actor + masks (530+). */

@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* A record variant (src/forms/misc/component_jag_forms.h). */
+struct RSCache_Dat1ComponentForm;
+
 // Interface widgets from the dat1 INTERFACES jagfile (single file "data").
 // See Client-TS Component.unpack / v0 dat1a_config_component.
 
@@ -195,9 +198,10 @@ void
 RSCache_Dat1ComponentViewInit(struct RSCache_Dat1ComponentView* view);
 
 /**
- * Read the record body at `body` (just past its id preamble) in the variant
- * `codec_version` names (RSCache_Dat1ConfigComponentCodecVersion), as
- * component `id` of interface `layer`. Returns where the record ends.
+ * Read the record body at `body` (just past its id preamble) in the record
+ * variant `form` (component_jag_v1 / component_jag_v2;
+ * RSCache_Dat1ConfigComponentForm names a profile's), as component `id` of
+ * interface `layer`. Returns where the record ends.
  */
 int
 RSCache_Dat1ComponentViewRead(
@@ -207,7 +211,7 @@ RSCache_Dat1ComponentViewRead(
     int body,
     int id,
     int layer,
-    int codec_version);
+    const struct RSCache_Dat1ComponentForm* form);
 
 /**
  * Step over the record at *pos_inout (start it at
@@ -219,7 +223,7 @@ bool
 RSCache_Dat1ComponentNext(
     const void* data,
     int size,
-    int codec_version,
+    const struct RSCache_Dat1ComponentForm* form,
     int* pos_inout,
     int* layer_inout,
     int* id_out,
@@ -293,23 +297,25 @@ RSCache_Dat1ConfigComponentListNewDecodeFiltered(
     int needed_count);
 
 /**
- * The list in the wire variant `codec_version` names: 1 is the 225 client's
+ * The list in the record variant `form`: component_jag_v1 is the 225 client's
  * record (no alpha, one-byte child count, no `swappable`, two colours after a
- * rect's or text's colour), 2 the 245.2 / 254 / 289 clients' -- the one
- * RSCache_Dat1ConfigComponentListNewDecode reads.
+ * rect's or text's colour), component_jag_v2 the 245.2 / 254 / 289 clients'
+ * -- the one RSCache_Dat1ConfigComponentListNewDecode reads.
  */
 struct RSCache_Dat1ConfigComponentList*
-RSCache_Dat1ConfigComponentListNewDecodeCodec(
+RSCache_Dat1ConfigComponentListNewDecodeForm(
     void* data,
     int size,
-    int codec_version);
+    const struct RSCache_Dat1ComponentForm* form);
 
 struct RSCache;
 
-/** The component record variant a cache carries: 2 unless its profile states
- *  another (rev_dat1_lc225.c states 1). */
-int
-RSCache_Dat1ConfigComponentCodecVersion(const struct RSCache* cache);
+/** The component record variant the profile's revision table names
+ *  (misc.component_jag): component_jag_v1 for lc225, component_jag_v2 for
+ *  every other. A profile with no revision table is refused
+ *  (RSCache_ProfileRev). */
+const struct RSCache_Dat1ComponentForm*
+RSCache_Dat1ConfigComponentForm(const struct RSCache* cache);
 
 int
 RSCache_Dat1ConfigComponentListPeekCount(

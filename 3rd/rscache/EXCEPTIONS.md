@@ -276,11 +276,12 @@ prototyping in Python before writing the C.)
 
 ### B6. `clientscript` trailer flag is unconditional *(Gap)*
 
-`RSCache_ClientScriptFlags` returns `LEGACY` for every profile, which is what the
-client already hardcoded at its single call site. **No revision threshold for the
-trailer width has been verified against a cache**, and guessing one would silently
-break script decode on whichever side of the guess is wrong. The function exists to
-give the decision one home, not to change it.
+The revision tables name the trailer form in `misc.clientscript`:
+`clientscript_v2` (long-stack counts) for OldSchool 237 on, `clientscript_v1`
+everywhere else (`RSCache_ClientScriptProfileForm`). **That threshold has not been
+verified against a cache's bytes**: the client does not trust it and tries
+`clientscript_v1` quietly, then `clientscript_v2`, so a wrong guess is refused by the
+footer check rather than misread.
 
 ### B7. `LARGE_MODEL_IDS` is defined but never set *(Gap)*
 

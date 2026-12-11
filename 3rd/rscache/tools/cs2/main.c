@@ -60,7 +60,7 @@ struct script_store
     int clientscript_table;
     bool have_cache;
 
-    int trailer_flags;
+    const struct RSCache_ClientScriptForm* trailer_form;
 
     struct script_entry* entries;
     int count;
@@ -138,8 +138,8 @@ store_load(void* user, int script_id)
         entry->bytes = read_file(path, &entry->byte_count);
         if( !entry->bytes )
             return NULL;
-        entry->script = RSCache_ClientScriptNewFromDecodeFlags(
-            script_id, entry->bytes, entry->byte_count, store->trailer_flags);
+        entry->script = RSCache_ClientScriptNewFromDecodeForm(
+            script_id, entry->bytes, entry->byte_count, store->trailer_form, false);
     }
     else if( store->have_cache )
     {
@@ -148,7 +148,7 @@ store_load(void* user, int script_id)
         if( !archive )
             return NULL;
         entry->script =
-            RSCache_ClientScriptNewFromArchive(archive, script_id, store->trailer_flags);
+            RSCache_ClientScriptNewFromArchive(archive, script_id, store->trailer_form, false);
         /* Keep the payload, as raw mode does. `roundtrip` compares the compiled
          * bytes against these, and in cache mode there were none to compare
          * against — so it reported "0 same-length, 0 exact" for every cache and
@@ -472,8 +472,8 @@ run_codec(struct options* options, struct script_store* store, int* ids, int id_
         uint32_t bound = RSCache_ClientScriptEncodeBound(entry->script);
         uint8_t* bytes = (uint8_t*)malloc(bound);
         uint32_t written =
-            bytes ? RSCache_ClientScriptEncodeFlags(entry->script, store->trailer_flags, bytes,
-                                                    bound)
+            bytes ? RSCache_ClientScriptEncodeForm(entry->script, store->trailer_form, bytes,
+                                                   bound)
                   : 0;
         if( !written )
         {
@@ -822,8 +822,8 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
         uint32_t bound = RSCache_ClientScriptEncodeBound(&script);
         uint8_t* encoded = (uint8_t*)malloc(bound);
         uint32_t written =
-            encoded ? RSCache_ClientScriptEncodeFlags(&script, store->trailer_flags, encoded,
-                                                      bound)
+            encoded ? RSCache_ClientScriptEncodeForm(&script, store->trailer_form, encoded,
+                                                     bound)
                     : 0;
         if( written && options->out_directory )
         {
@@ -1618,8 +1618,8 @@ run_roundtrip(struct options* options, struct script_store* store, int* ids, int
         uint32_t bound = RSCache_ClientScriptEncodeBound(&rebuilt);
         uint8_t* encoded = (uint8_t*)malloc(bound);
         uint32_t written =
-            encoded ? RSCache_ClientScriptEncodeFlags(&rebuilt, store->trailer_flags, encoded,
-                                                      bound)
+            encoded ? RSCache_ClientScriptEncodeForm(&rebuilt, store->trailer_form, encoded,
+                                                     bound)
                     : 0;
 
         struct script_entry* entry = store_find(store, ids[i]);
@@ -1800,7 +1800,7 @@ main(int argc, char** argv)
             return 1;
         }
         store.have_cache = true;
-        store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+        store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
     }
     else if( options.revision_name )
     {
@@ -1815,14 +1815,14 @@ main(int argc, char** argv)
             free(explicit_ids);
             return 1;
         }
-        store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+        store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
     }
     else
     {
         /* A bare script dump carries no revision, so the trailer width cannot
-         * be resolved from a profile. Legacy is what the library defaults to
-         * for an unidentified cache, and the decoder validates the footer, so a
-         * wrong guess fails cleanly rather than misparsing.
+         * be resolved from a profile. Legacy (clientscript_v1) is the older
+         * trailer, and the decoder validates the footer, so a wrong guess
+         * fails cleanly rather than misparsing.
          *
          * `--rev` alongside `--raw` says which cache the dump came out of, and
          * that is not a guess. Without it, disassembling a dump taken from an
@@ -1832,9 +1832,9 @@ main(int argc, char** argv)
          * the era the tool targets. */
         if( options.revision_name &&
             tool_resolve_profile(options.revision_name, NULL, NULL, NULL, NULL, &store.profile) )
-            store.trailer_flags = RSCache_ClientScriptFlags(&store.profile);
+            store.trailer_form = RSCache_ClientScriptProfileForm(&store.profile);
         else
-            store.trailer_flags = RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_LEGACY;
+            store.trailer_form = &clientscript_v1;
     }
     /* The command table is the tree's era; an older cache gets its own shapes.
      * Only once a revision is named — a bare dump's zeroed profile is not one. */
