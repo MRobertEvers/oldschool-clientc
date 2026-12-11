@@ -558,7 +558,7 @@ form_of_flags(int flags)
 }
 
 /* A profile whose revision table names the form `flags` spells: what the
- * per-opcode entry points take. Every loc form is some table's slot. */
+ * per-opcode entry points take. */
 static struct RSCache
 profile_of_flags(int flags)
 {
@@ -569,8 +569,14 @@ profile_of_flags(int flags)
         if( rscache_revs[i]->loc.loc == form )
             return RSCache_ProfileFromRev(rscache_revs[i]);
     }
-    assert(!"loc form named by no revision table");
-    return RSCache_ProfileZero();
+    /* loc_osrs_v1 (pre-220 payloads WITH the retain byte) is named by no listed
+     * revision since the real 184 cache showed stock 184 has no retain byte.
+     * It is still a layout the library carries, so it is reached through a
+     * synthetic table: a listed one with only the loc slot replaced. */
+    static struct RSCache_Rev synthetic;
+    synthetic = RSCACHE_REV_OSRS230;
+    synthetic.loc.loc = form;
+    return RSCache_ProfileFromRev(&synthetic);
 }
 
 /* ---- calling each side under the assert catcher --------------------------- */
