@@ -524,6 +524,18 @@ App_Init(
             app->cfg.revconfig_cache_ini,
             app->revconfig_profile.pack_revconfig[0] ? app->revconfig_profile.pack_revconfig
                                                      : "(none named)");
+    /* A key a revconfig section does not read is a configuration fault: each
+     * was said with its file and line as it was read (revconfig_load.c). Not
+     * a default quietly kept in place of what the file meant. Every build. */
+    if( RevConfigLoad_UnknownKeys() > 0 )
+    {
+        TORIRS_ERR("revconfig: %d key(s) above are in a section that does not read them; "
+                   "fix the spelling or the section (revconfig/README.md)\n",
+            RevConfigLoad_UnknownKeys());
+        /* stderr may be fully buffered here; abort() would drop the lines. */
+        fflush(stderr);
+        abort();
+    }
     /* [memory] is required: the worker's heap and the executor's caches
      * below are sized from it. */
     RevConfigProfile_RequireMemory(

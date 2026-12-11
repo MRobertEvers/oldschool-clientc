@@ -118,6 +118,7 @@
 #include "ui/uitree_role.h"
 #include "ui/uitree_scroll.h"
 #include "revconfig/revconfig_profile.h"
+#include "revconfig/revconfig_load.h"
 #include "revconfig/revconfig_refs.h"
 #include "task_runner.h"
 #include "engine/world_builder/rebuild_frame_stats.h"

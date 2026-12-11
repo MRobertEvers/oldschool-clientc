@@ -62,4 +62,10 @@ revconfig_ini_has_prefixed_sections(
     const char* filename,
     const char* section_prefix);
 
+/** How many keys, since the process began, sat in a section that does not
+ *  read them. Each was reported on stderr with its file and line as it was
+ *  read; a boot or a check holds a non-zero count as a fault. */
+int
+RevConfigLoad_UnknownKeys(void);
+
 #endif
