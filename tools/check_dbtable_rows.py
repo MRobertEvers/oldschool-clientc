@@ -29,14 +29,16 @@ import sys
 
 import config_text
 
-SCRIPTS = "OSRS-Content/osrs-content/server/scripts"
+DEFAULT_CONTENT = "OSRS-Content/osrs-content"
+# Both replaced by main() from --content; the default spells the same paths.
+SCRIPTS = DEFAULT_CONTENT + "/server/scripts"
 
 # Tables that legitimately have no rows anywhere, with the reason. A NEW name
 # appearing outside this list is the finding; these are known and documented at
 # the point of use.
 KNOWN_EMPTY = {
 }
-CACHE_INDEX = "OSRS-Content/osrs-content/configs/all.dbtable.compack"
+CACHE_INDEX = DEFAULT_CONTENT + "/configs/all.dbtable.compack"
 
 
 def declared_tables():
@@ -71,7 +73,12 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="exit non-zero if a table has neither rows nor a "
                          "cache entry")
+    ap.add_argument("--content", default=DEFAULT_CONTENT,
+                    help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
+    global SCRIPTS, CACHE_INDEX
+    SCRIPTS = args.content + "/server/scripts"
+    CACHE_INDEX = args.content + "/configs/all.dbtable.compack"
 
     declared = declared_tables()
     with_rows = tables_with_rows()

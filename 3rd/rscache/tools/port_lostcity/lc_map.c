@@ -184,7 +184,7 @@ export_overlay(
         lc_str_addf(
             &ctx->out->flo_cfg,
             "texture=%s\n",
-            ctx->packs->packs[LC_PACK_TEXTURE].names[texture_id]);
+            lc_pack_name(&ctx->packs->packs[LC_PACK_TEXTURE], texture_id));
     if( !over.hide_underlay )
         lc_str_addf(&ctx->out->flo_cfg, "occlude=no\n");
     lc_str_addf(&ctx->out->flo_cfg, "\n");
@@ -345,7 +345,7 @@ lc_export_loc(
     {
         int seq = lc_export_seq(ctx, loc->seq_id, NULL);
         if( seq >= 0 )
-            lc_str_addf(cfg, "anim=%s\n", ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+            lc_str_addf(cfg, "anim=%s\n", lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
     if( loc->wall_width != 16 )
         lc_str_addf(cfg, "wallwidth=%d\n", clamp_i(loc->wall_width, 0, 255));

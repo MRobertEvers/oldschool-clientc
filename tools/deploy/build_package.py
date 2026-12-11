@@ -424,6 +424,19 @@ def stage_content(stage: Path) -> None:
         return rel.suffix == ".jm2" or rel.name == "multiway.csv"
     total += copy_tree(CONTENT / "maps", out / "maps", keep_maps)
 
+    # The tree's own two files at its root: meta.ini (the revision the server
+    # pack's client records were encoded under, ToriRSServer_PackProfile) and
+    # content.ini (the content register). The server reads both, and the
+    # pack's stamp lists them as inputs: without them the boot says
+    # "removed meta.ini / content.ini" and calls the pack stale.
+    for name in ("meta.ini", "content.ini"):
+        src = CONTENT / name
+        if not src.is_file():
+            die(f"content file missing: {src}")
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out / name)
+        total += src.stat().st_size
+
     # port/renames.compack: the names a cache upgrade changed, which a save's
     # load follows before it calls a name unknown (docs/PACK_REVCONFIG.md,
     # "Names, not ids, on disk"). Only that file of port/; none yet is no renames.

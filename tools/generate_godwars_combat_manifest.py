@@ -16,23 +16,44 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import config_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "OSRS-Content/osrs-content"
-SCRIPTS = CONTENT / "server/scripts"
-GWD = SCRIPTS / "areas/area_godwars"
-OUT = CONTENT / "wiki/godwars_combat_manifest.csv"
+# How the generated CSV spells a content path, wherever --content puts the
+# tree: the checked-in rows are the same bytes for every checkout.
+CONTENT_LABEL = "OSRS-Content/osrs-content"
 HEADER = ROOT / "src/torirsserver/torirs_server_gwd_manifest.gen.h"
-SPAWNS = [
-    SCRIPTS / "areas/world/configs/m44_82.spawn",
-    SCRIPTS / "areas/world/configs/m44_83.spawn",
-    SCRIPTS / "areas/world/configs/m45_82.spawn",
-    SCRIPTS / "areas/world/configs/m45_83.spawn",
-]
+
+
+def set_content(content: Path) -> None:
+    """Point every content path at `content` (--content; default the tree
+    beside this repository's root)."""
+    global CONTENT, SCRIPTS, GWD, OUT, SPAWNS
+    CONTENT = content
+    SCRIPTS = CONTENT / "server/scripts"
+    GWD = SCRIPTS / "areas/area_godwars"
+    OUT = CONTENT / "wiki/godwars_combat_manifest.csv"
+    SPAWNS = [
+        SCRIPTS / "areas/world/configs/m44_82.spawn",
+        SCRIPTS / "areas/world/configs/m44_83.spawn",
+        SCRIPTS / "areas/world/configs/m45_82.spawn",
+        SCRIPTS / "areas/world/configs/m45_83.spawn",
+    ]
+
+
+def shown(path: Path) -> str:
+    """`path` as the messages have always said it: from the repository root,
+    or under CONTENT_LABEL when it is in a content tree elsewhere."""
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(Path(CONTENT_LABEL) / path.relative_to(CONTENT))
+
+
+set_content(ROOT / CONTENT_LABEL)
 
 FIELDS = [
     "npc_id", "gameval", "display_name", "wiki_version", "wiki_url",
@@ -270,7 +291,7 @@ def locate_binding(trigger: str, gameval: str, index: dict[tuple[str, str], list
         raise ValueError(f"{gameval}: expected one {trigger} binding, found {len(matches)}")
     # as_posix: the checked-in CSV is the same on every host, so a Windows
     # --check must not read it as stale for its separators.
-    return matches[0].relative_to(ROOT).as_posix()
+    return (PurePosixPath(CONTENT_LABEL) / matches[0].relative_to(CONTENT).as_posix()).as_posix()
 
 
 def attack_rows(gameval: str, params: dict[str, str], aligned_ambient: bool) -> list[dict[str, str]]:
@@ -508,7 +529,10 @@ def render_header(rows: list[dict[str, str]]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare generated rows with the checked-in CSV")
+    parser.add_argument("--content", type=Path, default=ROOT / CONTENT_LABEL,
+                        help="the content tree (default: %(default)s)")
     args = parser.parse_args()
+    set_content(args.content)
     try:
         rows = build_rows()
         validate(rows)
@@ -517,7 +541,7 @@ def main() -> int:
             with OUT.open(newline="") as fh:
                 existing = list(csv.DictReader(fh))
             if existing != rows:
-                raise ValueError(f"{OUT.relative_to(ROOT)} is stale; regenerate it")
+                raise ValueError(f"{shown(OUT)} is stale; regenerate it")
             if not HEADER.exists() or HEADER.read_text() != header:
                 raise ValueError(f"{HEADER.relative_to(ROOT)} is stale; regenerate it")
         else:

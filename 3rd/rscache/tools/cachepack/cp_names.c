@@ -56,11 +56,11 @@ merge_ported_alloc(
         return 0;
     }
 
-    for( int id = 0; id < layer.max; id++ )
+    LC_PACK_FOR_EACH(&layer, id)
     {
-        const char* name = id < layer.capacity && layer.names ? layer.names[id] : NULL;
+        const char* name = lc_pack_name(&layer, id);
         const char* at_id =
-            id < target->capacity && target->names ? target->names[id] : NULL;
+            lc_pack_name(target, id);
         int at_name;
 
         if( !name )
@@ -120,10 +120,10 @@ merge_lane_compack(
         return 1;
     if( !lc_pack_load(&layer, path, type, 0) )
         return 0;
-    for( int id = 0; id < layer.max && ok; id++ )
+    for( int id = lc_pack_next(&layer, -1); id >= 0 && ok; id = lc_pack_next(&layer, id) )
     {
-        const char* name = id < layer.capacity && layer.names ? layer.names[id] : NULL;
-        const char* at_id = id < target->capacity && target->names ? target->names[id] : NULL;
+        const char* name = lc_pack_name(&layer, id);
+        const char* at_id = lc_pack_name(target, id);
 
         if( !name )
             continue;
@@ -287,19 +287,19 @@ cp_names_load_ported_allocs(
         const struct LC_Pack* pack = &names->packs[type_id];
         const struct LC_Pack* alloc = &names->alloc[type_id];
 
-        for( int id = 0; id < alloc->max; id++ )
+        LC_PACK_FOR_EACH(alloc, id)
         {
             const char* name =
-                id < alloc->capacity && alloc->names ? alloc->names[id] : NULL;
+                lc_pack_name(alloc, id);
 
             if( !name )
                 continue;
-            if( id < pack->capacity && pack->names && pack->names[id] )
+            if( lc_pack_name(pack, id) )
             {
                 fprintf(stderr,
                         "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
                         "and an imported pack/%s.alloc (`%s`) — the layers must be disjoint\n",
-                        type->name, id, type->name, pack->names[id], type->name, name);
+                        type->name, id, type->name, lc_pack_name(pack, id), type->name, name);
                 return 0;
             }
             if( lc_pack_find(pack, name) >= 0 )
@@ -382,20 +382,15 @@ cp_names_load(
          * table), so it is a load error for every mode rather than a silent
          * shadow — the same rule validate_name_layers stated for the old
          * `names/` layer, and validate_symbols states in the runtime. */
-        for( int id = 0; id < names->alloc[i].max; id++ )
+        LC_PACK_FOR_EACH(&names->alloc[i], id)
         {
-            const char* aname = (id < names->alloc[i].capacity && names->alloc[i].names)
-                                    ? names->alloc[i].names[id]
-                                    : NULL;
-            if( !aname )
-                continue;
-            if( id < names->packs[i].capacity && names->packs[i].names &&
-                names->packs[i].names[id] )
+            const char* aname = lc_pack_name(&names->alloc[i], id);
+            if( lc_pack_name(&names->packs[i], id) )
             {
                 fprintf(stderr,
                         "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
                         "and pack/%s.alloc (`%s`) — the layers must be disjoint\n",
-                        t->name, id, t->name, names->packs[i].names[id], t->name, aname);
+                        t->name, id, t->name, lc_pack_name(&names->packs[i], id), t->name, aname);
                 return 0;
             }
             if( lc_pack_find(&names->packs[i], aname) >= 0 )
@@ -584,9 +579,9 @@ cp_component_name(
     const struct LC_Pack* pack = &ctx->names.components;
     int id = (interface_id << 16) | child_id;
 
-    if( interface_id < 0 || child_id < 0 || id < 0 || id >= pack->capacity || !pack->names )
+    if( interface_id < 0 || child_id < 0 || id < 0 )
         return NULL;
-    return pack->names[id];
+    return lc_pack_name(pack, id);
 }
 
 void
@@ -966,7 +961,7 @@ seed_pack_from_gameval(
          * randomhitsound` because this world repurposed the id, and a re-seed
          * leaves it alone rather than putting the cache's name back.
          */
-        if( fid >= 0 && fid < pack->capacity && pack->names && pack->names[fid] )
+        if( fid >= 0 && lc_pack_name(pack, fid) )
             continue;
         if( !keyed )
             sanitise_name(files->files[f], files->file_sizes[f], name, sizeof(name));
@@ -1069,7 +1064,7 @@ seed_interface_names(
         /* Re-seeded, but never renamed: a previous unpack of the same cache
          * already wrote this, and an authored rename in the same file must
          * survive the re-seed rather than be put back. */
-        if( !(iface >= 0 && iface < pack->capacity && pack->names && pack->names[iface]) )
+        if( !(iface >= 0 && lc_pack_name(pack, iface)) )
         {
             char unique[256];
             snprintf(unique, sizeof(unique), "%s", iface_name);
@@ -1213,15 +1208,15 @@ name_fonts_from_sprites(struct CP_Ctx* ctx)
     for( int i = 0; i < rt->id_count; i++ )
     {
         int id = rt->ids[i];
-        if( id < 0 || (id < fonts->capacity && fonts->names && fonts->names[id]) )
+        if( id < 0 || (lc_pack_name(fonts, id)) )
             continue;
-        if( id >= sprites->capacity || !sprites->names || !sprites->names[id] )
+        if( !lc_pack_name(sprites, id) )
             continue;
         const char* hashname = lc_pack_hashname(sprites, id);
-        const char* name = hashname ? hashname : sprites->names[id];
+        const char* name = hashname ? hashname : lc_pack_name(sprites, id);
         if( archive_name_hashes_to(name, RSCache_ReferenceTableIdentifier(rt, id)) )
         {
-            lc_pack_set(fonts, id, sprites->names[id]);
+            lc_pack_set(fonts, id, lc_pack_name(sprites, id));
             named++;
         }
     }
@@ -1263,7 +1258,7 @@ seed_asset_hash_fields(struct CP_Ctx* ctx)
             if( id < 0 )
                 continue;
             identifier = RSCache_ReferenceTableIdentifier(rt, id);
-            pack_name = (id < pack->capacity && pack->names) ? pack->names[id] : NULL;
+            pack_name = lc_pack_name(pack, id);
             if( !pack_name )
                 continue;
 
@@ -1295,6 +1290,24 @@ seed_asset_hash_fields(struct CP_Ctx* ctx)
                 {
                     lc_pack_set_hashname(pack, id, spaced);
                     continue;
+                }
+            }
+
+            {
+                /* A sprite named `<name>,<frame>`: the comma is not pack-safe and
+                 * reads back as `_` (sanitise_name). */
+                char comma[256];
+                char* last;
+                snprintf(comma, sizeof(comma), "%s", pack_name);
+                last = strrchr(comma, '_');
+                if( last )
+                {
+                    *last = ',';
+                    if( archive_name_hashes_to(comma, identifier) )
+                    {
+                        lc_pack_set_hashname(pack, id, comma);
+                        continue;
+                    }
                 }
             }
 
@@ -1443,7 +1456,7 @@ cp_names_seed_from_cache(struct CP_Ctx* ctx)
         for( int i = 0; i < rt->id_count; i++ )
         {
             int id = rt->ids[i];
-            if( id >= 0 && id < pack->capacity && pack->names && pack->names[id] )
+            if( id >= 0 && lc_pack_name(pack, id) )
                 continue;
             /*
              * `lc_pack_set` rather than `cp_asset_name_ensure`, because the latter
@@ -1528,10 +1541,10 @@ cp_name_get(
 
     if( g_cp_recording )
         cp_lookup_note(CP_LOOKUP_NAME_GET, type, id, NULL);
-    if( id >= 0 && id < pack->capacity && pack->names && pack->names[id] )
-        return pack->names[id];
-    if( id >= 0 && id < alloc->capacity && alloc->names )
-        return alloc->names[id];
+    if( id >= 0 && lc_pack_name(pack, id) )
+        return lc_pack_name(pack, id);
+    if( id >= 0 )
+        return lc_pack_name(alloc, id);
     return NULL;
 }
 
@@ -1600,9 +1613,9 @@ cp_asset_name_get(
 {
     struct LC_Pack* pack = &ctx->names.asset_packs[asset];
 
-    if( id < 0 || id >= pack->capacity || !pack->names )
+    if( id < 0 )
         return NULL;
-    return pack->names[id];
+    return lc_pack_name(pack, id);
 }
 
 void
@@ -1685,6 +1698,7 @@ cp_asset_name_find(
 int
 cp_gameval_payload(
     const struct LC_Pack* pack,
+    const char* filler,
     uint8_t** out_payload,
     uint32_t* out_size,
     int** out_ids,
@@ -1698,6 +1712,7 @@ cp_gameval_payload(
     uint32_t written;
 
     assert(pack);
+    assert(filler);
     assert(out_payload);
     assert(out_size);
     assert(out_ids);
@@ -1706,28 +1721,49 @@ cp_gameval_payload(
     *out_size = 0;
     *out_ids = NULL;
     *out_count = 0;
-    /* Same rule as pack_server_names: `max` is one past the highest id, and a
-     * pack that loaded nothing has a NULL `names`. */
-    if( !pack->names || pack->max <= 0 )
+    /* Same rule as pack_server_names: a pack that loaded nothing has `max` 0.
+     * Buffers are sized by how many ids are listed, never by `max`. */
+    if( pack->max <= 0 )
         return 0;
 
     memset(&list, 0, sizeof(list));
-    ids = (int*)calloc((size_t)pack->max + 1, sizeof(*ids));
-    list.files = (char**)calloc((size_t)pack->max + 1, sizeof(*list.files));
-    list.file_sizes = (int*)calloc((size_t)pack->max + 1, sizeof(*list.file_sizes));
+    ids = (int*)calloc((size_t)pack->count + 1, sizeof(*ids));
+    list.files = (char**)calloc((size_t)pack->count + 1, sizeof(*list.files));
+    list.file_sizes = (int*)calloc((size_t)pack->count + 1, sizeof(*list.file_sizes));
     assert(ids);
     assert(list.files);
     assert(list.file_sizes);
 
-    for( int id = 0; id < pack->max; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        if( !pack->names[id] )
+        const char* name = lc_pack_name(pack, id);
+        const char* hashname;
+        char spelled[256];
+        char own_filler[64];
+
+        if( !name )
             continue;
+        /* `<ns>_<id>` is the tree's filler for an id the cache does not name,
+         * and an unnamed id has no file here. */
+        snprintf(own_filler, sizeof(own_filler), "%s_%d", filler, id);
+        if( strcmp(name, own_filler) == 0 )
+            continue;
+        /* The cache's own spelling, where the pack line keeps it and the name
+         * is that spelling made pack-safe: `hashname("2x_standard_spells_on,0")`
+         * on `2x_standard_spells_on_0`. */
+        hashname = lc_pack_hashname(pack, id);
+        if( hashname )
+        {
+            sanitise_name(hashname, (int)strlen(hashname), spelled, (int)sizeof(spelled));
+            if( strcmp(spelled, name) == 0 )
+                name = hashname;
+        }
         ids[count] = id;
         /* The name without its terminator: the archive stores the bytes, and the
-         * reader takes the length from the size table. */
-        list.files[count] = pack->names[id];
-        list.file_sizes[count] = (int)strlen(pack->names[id]);
+         * reader takes the length from the size table. The cast drops const:
+         * the members are only read, and never freed here. */
+        list.files[count] = (char*)name;
+        list.file_sizes[count] = (int)strlen(name);
         count++;
     }
     list.file_count = count;
@@ -1768,6 +1804,7 @@ emit_gameval_archive(
     int table_id,
     int archive_id,
     const char* ns,
+    const char* filler,
     const struct LC_Pack* pack,
     int* out_dirty)
 {
@@ -1780,7 +1817,7 @@ emit_gameval_archive(
     uint32_t container_size;
     int rc;
 
-    if( !cp_gameval_payload(pack, &payload, &written, &ids, &count) )
+    if( !cp_gameval_payload(pack, filler, &payload, &written, &ids, &count) )
         return 0;
 
     bound = RSCache_ArchiveEncodeBound(written, RSCACHE_ARCHIVE_COMPRESSION_GZIP);
@@ -1854,14 +1891,14 @@ raw_gameval_member_ids(
     cp_member_pack_load(&members, stem, "memberpack", "record");
     if( members.max > 0 )
     {
-        file_ids = malloc((size_t)members.max * sizeof(int));
+        file_ids = malloc((size_t)members.count * sizeof(int));
         if( !file_ids )
         {
             lc_pack_free(&members);
             return NULL;
         }
-        for( int member = 0; member < members.max; member++ )
-            if( members.names && members.names[member] )
+        LC_PACK_FOR_EACH(&members, member)
+            if( lc_pack_name(&members, member) )
                 file_ids[count++] = member;
     }
     lc_pack_free(&members);
@@ -1906,7 +1943,7 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
         if( gameval_archive_emitted(archive_id) )
             continue;
 
-        name = archive_id < index.max && index.names ? index.names[archive_id] : NULL;
+        name = lc_pack_name(&index, archive_id);
         if( !name )
         {
             snprintf(filler, sizeof(filler), "gameval_%d", archive_id);
@@ -1915,7 +1952,7 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
                 lc_pack_free(&index);
                 return 0;
             }
-            name = index.names[archive_id];
+            name = lc_pack_name(&index, archive_id);
         }
 
         raw = cp_binary_read_raw(ctx, table_id, archive_id, &size);
@@ -2043,7 +2080,7 @@ cp_names_emit_gamevals(
             continue;
         }
         archives += emit_gameval_archive(ctx, out_cache_dir, table_id, type->gameval_archive,
-                                         type->name, &ctx->names.packs[t], &dirty);
+                                         type->name, type->name, &ctx->names.packs[t], &dirty);
     }
     for( int a = 0; a < CP_ASSET_COUNT; a++ )
     {
@@ -2065,7 +2102,8 @@ cp_names_emit_gamevals(
             continue;
         }
         archives += emit_gameval_archive(ctx, out_cache_dir, table_id, asset->gameval_archive,
-                                         asset->pack, &ctx->names.asset_packs[a], &dirty);
+                                         asset->pack, asset->filler, &ctx->names.asset_packs[a],
+                                         &dirty);
     }
 
     /*
@@ -2083,9 +2121,9 @@ cp_names_emit_gamevals(
 
         snprintf(stem, sizeof(stem), "%s/gamevals/gamevals", ctx->srcdir);
         cp_member_pack_load(&raw_index, stem, "filepack", "gameval");
-        for( int id = 0; id < raw_index.max; id++ )
+        LC_PACK_FOR_EACH(&raw_index, id)
         {
-            const char* name = raw_index.names ? raw_index.names[id] : NULL;
+            const char* name = lc_pack_name(&raw_index, id);
             char path[1600];
             char member_stem[1600];
             uint8_t* data;

@@ -1145,6 +1145,30 @@ re-reads the new directory.
    sprite's stored encoding carried by the unpack, XTEA squares packed
    with their keys, and `cachepack exact` as the gate. For `cache.osrs1`
    first, then `cache.osrs243`.
+     *Done for both caches.* `cachepack unpack --assets` then `cachepack
+     exact --cache DIR --rev NAME --src TREE`, with cachepack built from
+     the merge commit: `cache.osrs1` passes with 39,783 groups and 16 of
+     16 reference tables (master index CRC `60165520`); `cache.osrs243`
+     passes with 121,669 groups and 23 of 23 tables (`1926c88c`). A
+     separate group-by-group compare of both packed outputs against the
+     source caches agrees. What the unpack states beside a revision's
+     pack files: `<stem>.groups` (the reference table and each group's
+     container), `8_sprites.encoding`, `12_clientscripts.long.vars`,
+     `5_maps.xteas.json`, and `configs/all.<type>.order` for opcode order.
+     The container writer is `3rd/rscache/src/container_exact.c` on the
+     vendored zlib 1.3.1 and bzip2 1.0.8; it is tool code and is not in
+     the library's unity build.
+     The tree build changed in one place: the gameval groups (index 24
+     groups 3, 4, 9 and 12) no longer carry a placeholder name for an
+     entry the tree does not name, and group 12 keeps the separator in
+     its names. Every other group of the 243 pair is unchanged.
+     *Still open:* the revconfig path of `cachepack exact` opens
+     `[sources] base`; `torirspack build` does not run the exact finish
+     on a labelled client output; the sprite palette is read from
+     `pack.meta` (sprite 871 differs between revisions); a pack line
+     names a shared file as `/name` here and as `file("...")` in the OS1
+     layout, and one of the two has to go; the statement files are not
+     yet committed under `pack/<rev>/`.
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`
@@ -1176,6 +1200,34 @@ re-reads the new directory.
    allocator, the hiscores quest-point name), and the cache-upgrade tool
    that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
+   *(Var names and lane maps: done. Name tables: not yet.)*
+   `tools/pack_names_migrate.py --content <tree> --cache <cache> --step all
+   --write` is the migration, idempotent, so it is re-run over content added
+   later; `tools/pack_names_compare_scripts.py` is its scripts gate. On the
+   osrs243 tree it renamed 29,773 vars (varp 6,273 Jagex and 1,953 ours,
+   varbit 19,943 and 7, varc 1,597; an unnamed Jagex var is `varp_<id>`),
+   229,446 references in 6,815 files, wrote 28,176 rename lines to
+   `port/renames.compack`, and made 22 map squares place their locs by name
+   (55,190 lines). Compiled scripts before and after: 56,223, 56,207
+   identical, 16 differing only where a string literal quotes a var name.
+   The tree-built client cache changes in the three gameval groups that hold
+   var names and nowhere else. 22 names sit on an id the cache holds whose
+   gameval does not give that name (older revisions' names, three of them
+   on ids Jagex has since renamed); they are classed as Jagex's unless
+   listed in `tools/pack_names_ours.txt`. Still to do: the name tables keep
+   their ids (`.alloc`, `.client`, `.server` and the allocator remain).
+   The packer's name tables now cost memory by count, not by highest id:
+   `struct LC_Pack` keeps its names in 64-id pages behind a sorted
+   directory and is reached only through accessors (`lc_pack_name`,
+   `LC_PACK_FOR_EACH`), so a server pack with 11,754 ids moved into the
+   `0x01000000` band peaks at 1,110 MB, the same as the unmodified tree
+   (it was 10,299 MB, and died with params banded too). That removes the
+   reason unpinned server-only names sat just past each type's pinned
+   high-water mark; the id policy is one function and moves to the band
+   with rule 3. Still in the way of banded params: a param id above 24
+   bits cannot be written into a record's param field, so a server param
+   is never written into a client record, and the server encoding takes
+   the wide key.
 7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
    `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`
