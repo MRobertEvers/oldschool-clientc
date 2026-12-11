@@ -4196,3 +4196,16 @@ ToriRSServer_ContentFree(void)
     g_obj_spawn_count = g_obj_spawn_capacity = 0;
     g_errors = 0;
 }
+
+/* Lives here, not in torirs_server_world.c, because the pack tools link the
+ * content/info sources without the world. */
+struct RSCache
+ToriRSServer_CacheProfile(void)
+{
+    struct RSCache profile = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, TORIRSSERVER_CACHE_REVISION, RSCACHE_QUIRK_NONE);
+
+    /* TORIRSSERVER_CACHE_REVISION names a revision 3rd/rscache has no table for. */
+    assert(profile.rev);
+    return profile;
+}
