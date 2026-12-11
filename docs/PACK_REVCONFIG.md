@@ -1356,6 +1356,11 @@ re-reads the new directory.
      folder (`232=npc_232_head file("osrs1/npc/npc_232_head")`); a line
      without it keeps the name as the place. cachepack and the revconfig
      loader both read it, and unpack keeps it; the `/name` form is gone.
+     *One grammar for the fields after a name.* `hashname("<text>")` or
+     `hashcode(N)`, then `file("<path>")` last, read by one parser
+     (`3rd/rscache/src/rscache_packline.h`) for a tree's pack line and a
+     revconfig group line alike; a group declared in two outputs states
+     one name hash.
      *Still open:* `torirspack build` does not run the exact finish on a
      labelled client output.
    **5b. The labelled revision's client half is its cache.** The osrs243
