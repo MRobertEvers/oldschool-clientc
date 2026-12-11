@@ -304,6 +304,82 @@ test_revconfig_dir(const char* build_dir)
 }
 
 /* ------------------------------------------------------------------ */
+/* 1a'. a revision's own folder is not a symbol source                  */
+/* ------------------------------------------------------------------ */
+
+/*
+ * `configs/osrs1/` (it holds `.revision`) is the OS1 world's, beside the
+ * tree's own configs. The pack walk recursed into it, read its `groups.pack`
+ * -- the config *group* names, `5=inv`, under no kind -- and every untyped
+ * `inv` in a 243 compile resolved to 5 instead of the inv 93: inv_setvar
+ * wrote container 5, which nothing reads (selftest charge vars, ::hunterrun).
+ * The dbtable and `.varp` walks recursed the same way.
+ */
+static void
+test_revision_dir(const char* build_dir)
+{
+    struct SSC_Symbols symbols;
+    const struct SSC_Symbol* inv;
+    char root[512], configs[512], rev[600], scripts[512], rev_scripts[600], path[700];
+
+    snprintf(root, sizeof(root), "%s/ssc_symbols_revision", build_dir);
+    snprintf(configs, sizeof(configs), "%s/configs", root);
+    snprintf(rev, sizeof(rev), "%s/osrs1", configs);
+    snprintf(scripts, sizeof(scripts), "%s/scripts", root);
+    snprintf(rev_scripts, sizeof(rev_scripts), "%s/osrs1", scripts);
+    mkdir(root, 0755);
+    mkdir(configs, 0755);
+    mkdir(rev, 0755);
+    mkdir(scripts, 0755);
+    mkdir(rev_scripts, 0755);
+
+    snprintf(path, sizeof(path), "%s/all.inv.compack", configs);
+    write_file(path, "93=inv\n94=worn\n");
+    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
+    write_file(path, "8=osrs1_only_varp\n");
+    snprintf(path, sizeof(path), "%s/.revision", rev);
+    write_file(path, "osrs1\n");
+    snprintf(path, sizeof(path), "%s/groups.pack", rev);
+    write_file(path, "1=underlay\n5=inv\n");
+    snprintf(path, sizeof(path), "%s/all.obj.compack", rev);
+    write_file(path, "70000=osrs1_only_obj\n");
+    snprintf(path, sizeof(path), "%s/all.dbtable.compack", rev);
+    write_file(path, "900=osrs1_only_table\n");
+    snprintf(path, sizeof(path), "%s/all.dbtable", rev);
+    write_file(path, "[osrs1_only_table]\ncolumn=name,string\n");
+    snprintf(path, sizeof(path), "%s/.revision", rev_scripts);
+    write_file(path, "osrs1\n");
+    snprintf(path, sizeof(path), "%s/rev.varp", rev_scripts);
+    write_file(path, "[osrs1_only_varp]\nwholewrite=allow\n");
+
+    SSC_SymbolsInit(&symbols);
+    SSC_SymbolsLoadPackDir(&symbols, configs);
+    SSC_SymbolsLoadDbTableDir(&symbols, configs);
+    check(SSC_SymbolsLoadVarpDecls(&symbols, scripts) == 0 && symbols.exempt_count == 0,
+          "revision: nor its `.varp` declarations");
+
+    inv = SSC_SymbolsFindValue(&symbols, "inv");
+    check(inv && inv->value == 93 && inv->kind == SSC_SYM_INV,
+          "revision: a bare `inv` is the inv 93, not a group 5");
+    check(SSC_SymbolsFind(&symbols, "underlay", SSC_SYM_UNKNOWN) == NULL,
+          "revision: its groups.pack does not reach the compile");
+    check(SSC_SymbolsFind(&symbols, "osrs1_only_obj", SSC_SYM_UNKNOWN) == NULL,
+          "revision: nor its compacks");
+    check(SSC_SymbolsFind(&symbols, "osrs1_only_table:name", SSC_SYM_DBCOLUMN) == NULL,
+          "revision: nor its dbtables");
+    SSC_SymbolsFree(&symbols);
+
+    /* The marker gone, the folder is the tree's again. */
+    snprintf(path, sizeof(path), "%s/.revision", rev);
+    remove(path);
+    SSC_SymbolsInit(&symbols);
+    SSC_SymbolsLoadPackDir(&symbols, configs);
+    check(resolved(&symbols, "osrs1_only_obj", SSC_SYM_OBJ) == 70000,
+          "revision: without `.revision` the folder is read like any other");
+    SSC_SymbolsFree(&symbols);
+}
+
+/* ------------------------------------------------------------------ */
 /* 1b. the full-key markers                                            */
 /* ------------------------------------------------------------------ */
 
@@ -540,6 +616,7 @@ main(int argc, char** argv)
 
     test_fixture(build_dir);
     test_revconfig_dir(build_dir);
+    test_revision_dir(build_dir);
     test_markers(build_dir);
     test_completeness();
     test_live_tree(content_dir);
