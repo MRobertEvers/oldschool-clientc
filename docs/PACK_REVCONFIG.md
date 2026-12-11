@@ -516,8 +516,19 @@ Three pieces, each checkable on its own (2026-12-11):
   for a name like `osrs243`; `--tree-client` turns it off, `--pure` turns it
   on for any name). cachepack then encodes a client record from
   `configs/all.<type>` alone (rank 0, merged on its own), only for an id the
-  base cache holds, with no field-register projection, and carries every
-  gameval group from the base. The server half is built from the full merge
+  base cache holds, with no field-register projection, and packs index 24
+  from the cache's own gameval groups the tree states:
+  `pack_pure_split.py` writes each as the unpack writes a raw one
+  (`gamevals/<rev>/<name>.bin`, the stored group, and `<name>.memberpack`),
+  the pure layout's `24_gamevals.pack` names them, and no base is read for
+  them. Which ids Jagex names, and how (`icon_sailing_docks_18x18,60`), is
+  the cache's statement, which the tree's names cannot derive. The generator
+  refuses a pure layout, and `check-pack-revconfigs` fails, when a stated
+  varp, varbit, varc, seq, spotanim or dbrow name is not the tree's name for
+  that id with its kind stripped, naming both spellings (sprites and the
+  nested dbtable and interface groups are a spelling or a structure the tree
+  does not keep, so they are not compared). A tree-client layout still
+  writes its gamevals from the tree's names. The server half is built from the full merge
   exactly as before: its record's client section still carries the tree's
   values (a loc's category, an npc's desc), which is how the server keeps
   seeing them. The generator holds every client table and pack file to the
