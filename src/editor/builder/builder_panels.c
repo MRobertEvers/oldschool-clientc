@@ -2,12 +2,15 @@
 
 #include "builder_shell.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor.h"
+#include "editor/editor_host.h"
 #include "editor/editor_ui.h"
 #include "editor/map_editor_ghost.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
+#include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -3460,6 +3463,18 @@ struct shell_panel
     int sel_slot;
     struct Builder_PreviewVar preview[BUILDER_PREVIEW_MAX];
     int preview_count;
+    /* The open record's var, resolved through the catalog OUTSIDE the fact
+     * drain (sp_var_resolve) and remembered, a miss as much as a hit: the
+     * catalog is a blocking call over the maped link, and sp_on_state runs
+     * while that link's facts are being drained, so asking it there reads
+     * another frame's answer and desyncs the link. `resolved_var` is the name
+     * the answer is for ("" none yet). */
+    char resolved_var[sizeof(((struct Builder_Shell*)0)->var)];
+    int resolved_found;
+    int resolved_kind;
+    int resolved_id;
+    /* A state fact arrived before the var was resolved: sp_tick applies it. */
+    int preview_sync_pending;
 
     int p_main;
     int p_slots;
@@ -3505,6 +3520,15 @@ sp_preview_label(
     if( !self->has_shell || self->shell.slot_count == 0 )
     {
         ToriRSChrome_SetText(ui->chrome, self->w_preview_label, "");
+        return;
+    }
+    /* Said only while the world shows it: closing the panel or Stop preview
+     * withdraws the preview, and the knob alone does not bring it back. */
+    if( self->published_kind == 0 )
+    {
+        snprintf(line, sizeof(line), "%s: not previewed; move the knob to show a value",
+                 self->shell.var);
+        ToriRSChrome_SetText(ui->chrome, self->w_preview_label, line);
         return;
     }
     child = Builder_ShellResolveChild(&self->shell, value);
@@ -3695,6 +3719,167 @@ sp_apply(
     return applied == count;
 }
 
+/* ---- var names through the catalog ---------------------------------------- */
+
+static uint32_t
+var_catalog_kind(int kind)
+{
+    return kind == BUILDER_PREVIEW_VARBIT ? TORIRSMAPED_CATALOG_VARBIT : TORIRSMAPED_CATALOG_VARP;
+}
+
+static int
+var_catalog_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    struct EditorUi* ui = user;
+    struct EditorHost_CatalogRecord record;
+    int id = -1;
+
+    memset(&record, 0, sizeof(record));
+    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), -1, name, &record)
+            == EDITOR_HOST_OK
+        && record.name && strcmp(record.name, name) == 0 )
+        id = record.id;
+    Editor_HostCatalogRecordFree(&record);
+    return id;
+}
+
+static int
+var_catalog_name(
+    void* user,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    struct EditorUi* ui = user;
+    struct EditorHost_CatalogRecord record;
+    int found = 0;
+
+    memset(&record, 0, sizeof(record));
+    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), id, "", &record)
+            == EDITOR_HOST_OK
+        && record.name && record.name[0] && strlen(record.name) < out_size )
+    {
+        snprintf(out, out_size, "%s", record.name);
+        found = 1;
+    }
+    Editor_HostCatalogRecordFree(&record);
+    return found;
+}
+
+void
+Builder_EditorVarNames(
+    struct EditorUi* ui,
+    struct Builder_VarNames* out)
+{
+    assert(ui);
+    assert(out);
+    out->user = ui;
+    if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        out->id = var_catalog_id;
+        out->name = var_catalog_name;
+    }
+    else
+        Builder_VarNamesNone(out);
+}
+
+static int
+sp_services_var_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    const struct Builder_Services* services = user;
+
+    return services->var_id(services->user_data, kind, name);
+}
+
+/** The Shell editor's var tables: its services' when they bind one, else
+ *  the editor's catalog. */
+static void
+sp_var_names(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    struct Builder_VarNames* out)
+{
+    Builder_EditorVarNames(ui, out);
+    if( self->services.var_id )
+    {
+        out->id = sp_services_var_id;
+        out->user = &self->services;
+    }
+}
+
+/** Resolve the open record's var once per name (hit or miss), through the
+ *  catalog. Never call this from a fact handler: see `resolved_var`. 1 when
+ *  the var is known, with its kind and id. */
+static int
+sp_var_resolve(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    int* kind,
+    int* id)
+{
+    if( !self->has_shell )
+        return 0;
+    if( strcmp(self->resolved_var, self->shell.var) != 0 )
+    {
+        struct Builder_VarNames names;
+
+        sp_var_names(ui, self, &names);
+        snprintf(self->resolved_var, sizeof(self->resolved_var), "%s", self->shell.var);
+        self->resolved_found = Builder_VarNameId(&names, self->shell.var, &self->resolved_kind,
+                                                 &self->resolved_id);
+        if( !self->resolved_found )
+            sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
+    }
+    *kind = self->resolved_kind;
+    *id = self->resolved_id;
+    return self->resolved_found;
+}
+
+/** The cache alone, for a fact handler: 1 when the open record's var is
+ *  resolved and known. */
+static int
+sp_var_cached(
+    const struct shell_panel* self,
+    int* kind,
+    int* id)
+{
+    if( !self->has_shell || strcmp(self->resolved_var, self->shell.var) != 0 ||
+        !self->resolved_found )
+        return 0;
+    *kind = self->resolved_kind;
+    *id = self->resolved_id;
+    return 1;
+}
+
+static void
+sp_preview_apply(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    int kind,
+    int id)
+{
+    for( int i = 0; i < self->preview_count; i++ )
+    {
+        if( self->preview[i].kind == kind && self->preview[i].id == id )
+        {
+            /* The world shows it (a scene's Enter, another view): this
+             * panel's preview now, which Stop preview withdraws. */
+            ToriRSChrome_SliderSet(ui->chrome, self->w_preview, self->preview[i].value);
+            self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
+            self->published_kind = kind;
+            self->published_id = id;
+            sp_preview_label(ui, self);
+        }
+    }
+}
+
 static void
 sp_publish_preview(
     struct EditorUi* ui,
@@ -3705,9 +3890,11 @@ sp_publish_preview(
     int32_t values[TORIRSMAPED_STATE_VALUES_MAX];
     int count;
 
-    if( !self->has_shell || !Builder_VarNameId(self->shell.var, &kind, &id) )
+    if( !sp_var_resolve(ui, self, &kind, &id) )
     {
-        sp_status(ui, self, "the preview needs a varp<id>_ / varb<id>_ var name");
+        /* Remembered: the frame loop does not ask again until the knob or
+         * the var changes (the status line already says why). */
+        self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
         return;
     }
     if( (kind == BUILDER_PREVIEW_VARP) != (self->shell.var_kind == BUILDER_SHELL_VAR_VARP) )
@@ -3722,6 +3909,7 @@ sp_publish_preview(
     self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
     self->published_kind = kind;
     self->published_id = id;
+    sp_preview_label(ui, self);
     if( self->services.state_set )
         self->services.state_set(self->services.user_data, TORIRSMAPED_STATE_VAR_PREVIEW, values,
                                  count);
@@ -3740,7 +3928,6 @@ sp_stop_preview(
     int kept = 0;
     int had = 0;
 
-    (void)ui;
     if( self->published_kind == 0 )
         return 0;
     for( int i = 0; i < self->preview_count; i++ )
@@ -3755,6 +3942,7 @@ sp_stop_preview(
     self->preview_count = kept;
     self->published_kind = 0;
     self->published_id = 0;
+    sp_preview_label(ui, self);
     if( !had )
         return 0;
     count = Builder_PreviewEncode(self->preview, self->preview_count, values, TORIRSMAPED_STATE_VALUES_MAX);
@@ -3902,17 +4090,13 @@ sp_on_state(
         return;
     memcpy(self->preview, vars, sizeof(vars[0]) * (size_t)n);
     self->preview_count = n;
-    if( !self->has_shell || !Builder_VarNameId(self->shell.var, &kind, &id) )
-        return;
-    for( int i = 0; i < n; i++ )
+    /* Inside the fact drain: the cache only, never the catalog. */
+    if( !sp_var_cached(self, &kind, &id) )
     {
-        if( vars[i].kind == kind && vars[i].id == id )
-        {
-            ToriRSChrome_SliderSet(ui->chrome, self->w_preview, vars[i].value);
-            self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
-            sp_preview_label(ui, self);
-        }
+        self->preview_sync_pending = self->has_shell;
+        return;
     }
+    sp_preview_apply(ui, self, kind, id);
 }
 
 static void
@@ -3929,6 +4113,16 @@ sp_tick(
     if( self->shown && !ui->chrome->panels[self->p_main].visible )
         (void)sp_stop_preview(ui, self);
     self->shown = ui->chrome->panels[self->p_main].visible;
+    /* A state fact that came before the var was resolved (sp_on_state). */
+    if( self->preview_sync_pending )
+    {
+        int kind;
+        int id;
+
+        self->preview_sync_pending = 0;
+        if( sp_var_resolve(ui, self, &kind, &id) )
+            sp_preview_apply(ui, self, kind, id);
+    }
     /* Scrubbing: the knob's value while it is dragged (the slider itself
      * activates only on the release) is published as it changes, so every
      * view resolves the shell through each state the knob passes. */
@@ -3997,7 +4191,7 @@ Builder_ShellPanelRegister(
     self->w_copy = ToriRSChrome_Button(chrome, p, "Copy to new...");
     ToriRSChrome_SetTooltip(chrome, self->w_copy, "This record under New name, with a fresh id");
     self->w_var_kind = ToriRSChrome_Dropdown(chrome, p, "Var kind", k_var_options, 2, 0);
-    self->w_var = ToriRSChrome_TextInput(chrome, p, "Var (varb<id>_name / varp<id>_name)", "");
+    self->w_var = ToriRSChrome_TextInput(chrome, p, "Var (varp_name / varbit_name)", "");
     self->w_default_none = ToriRSChrome_Checkbox(chrome, p, "No default loc (multidefaultnone)", 0);
     self->w_summary = ToriRSChrome_Label(chrome, p, "");
     ToriRSChrome_Heading(chrome, p, "Selected slot");
