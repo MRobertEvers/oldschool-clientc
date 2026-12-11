@@ -122,8 +122,8 @@ RSCache_Dat2ConfigIdkEncodeFlags(
         p1(&buffer, idk->recolor_count);
         for( int i = 0; i < idk->recolor_count; i++ )
         {
-            p2(&buffer, idk->recolors_from[i]);
-            p2(&buffer, idk->recolors_to[i]);
+            p2_12(&buffer, idk->recolors_from[i]);
+            p2_12(&buffer, idk->recolors_to[i]);
         }
     }
 
@@ -135,8 +135,8 @@ RSCache_Dat2ConfigIdkEncodeFlags(
         p1(&buffer, idk->retexture_count);
         for( int i = 0; i < idk->retexture_count; i++ )
         {
-            p2(&buffer, idk->retextures_from[i]);
-            p2(&buffer, idk->retextures_to[i]);
+            p2_12(&buffer, idk->retextures_from[i]);
+            p2_12(&buffer, idk->retextures_to[i]);
         }
     }
 
@@ -147,12 +147,12 @@ RSCache_Dat2ConfigIdkEncodeFlags(
         if( int_ids || !fits_u16(idk->if_model_ids[i]) )
         {
             p1(&buffer, 70 + i);
-            p4(&buffer, idk->if_model_ids[i]);
+            p4_1234(&buffer, idk->if_model_ids[i]);
         }
         else
         {
             p1(&buffer, 60 + i);
-            p2(&buffer, idk->if_model_ids[i]);
+            p2_12(&buffer, idk->if_model_ids[i]);
         }
     }
 
@@ -172,9 +172,9 @@ RSCache_Dat2ConfigIdkEncodeFlags(
         for( int i = 0; i < idk->model_ids_count; i++ )
         {
             if( use_int_ids )
-                p4(&buffer, idk->model_ids[i]);
+                p4_1234(&buffer, idk->model_ids[i]);
             else
-                p2(&buffer, idk->model_ids[i]);
+                p2_12(&buffer, idk->model_ids[i]);
         }
     }
 
@@ -224,7 +224,7 @@ RSCache_Dat2ConfigIdkDecodeOp(
             idk->model_ids = RSCACHE_MALLOC((size_t)(idk->model_ids_count + 1) * sizeof(int));
             assert(idk->model_ids);
             for( int i = 0; i < idk->model_ids_count; i++ )
-                idk->model_ids[i] = opcode == 2 ? g2(buffer) : g4(buffer);
+                idk->model_ids[i] = opcode == 2 ? g2_12(buffer) : g4_1234(buffer);
             RSCache_PresenceSet(&idk->present, RSCACHE_IDK_FIELD_MODELS);
             break;
         case 3:
@@ -241,8 +241,8 @@ RSCache_Dat2ConfigIdkDecodeOp(
             assert(idk->recolors_to);
             for( int i = 0; i < idk->recolor_count; i++ )
             {
-                idk->recolors_from[i] = g2(buffer);
-                idk->recolors_to[i] = g2(buffer);
+                idk->recolors_from[i] = g2_12(buffer);
+                idk->recolors_to[i] = g2_12(buffer);
             }
             RSCache_PresenceSet(&idk->present, RSCACHE_IDK_FIELD_RECOLOURS);
             break;
@@ -256,8 +256,8 @@ RSCache_Dat2ConfigIdkDecodeOp(
             assert(idk->retextures_to);
             for( int i = 0; i < idk->retexture_count; i++ )
             {
-                idk->retextures_from[i] = g2(buffer);
-                idk->retextures_to[i] = g2(buffer);
+                idk->retextures_from[i] = g2_12(buffer);
+                idk->retextures_to[i] = g2_12(buffer);
             }
             RSCache_PresenceSet(&idk->present, RSCACHE_IDK_FIELD_RETEXTURES);
             break;
@@ -272,7 +272,7 @@ RSCache_Dat2ConfigIdkDecodeOp(
         case 68:
         case 69:
         {
-            idk->if_model_ids[opcode - 60] = g2(buffer);
+            idk->if_model_ids[opcode - 60] = g2_12(buffer);
             RSCache_PresenceSet(&idk->present, RSCACHE_IDK_FIELD_IF_MODEL_FIRST + (opcode - 60));
             break;
         }
@@ -287,7 +287,7 @@ RSCache_Dat2ConfigIdkDecodeOp(
         case 78:
         case 79:
         {
-            idk->if_model_ids[opcode - 70] = g4(buffer);
+            idk->if_model_ids[opcode - 70] = g4_1234(buffer);
             RSCache_PresenceSet(&idk->present, RSCACHE_IDK_FIELD_IF_MODEL_FIRST + (opcode - 70));
             break;
         }

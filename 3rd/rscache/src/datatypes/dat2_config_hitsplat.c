@@ -125,9 +125,9 @@ hitsplat_read_variants(
     if( buffer->position + (uint32_t)(wide * 2) > buffer->size )
         return false;
 
-    int a = g2(buffer);
-    int b = g2(buffer);
-    int c = (opcode == 18) ? g2(buffer) : 65535;
+    int a = g2_12(buffer);
+    int b = g2_12(buffer);
+    int c = (opcode == 18) ? g2_12(buffer) : 65535;
 
     entry->variant_varbit = (a == 65535) ? -1 : a;
     entry->variant_varp = (b == 65535) ? -1 : b;
@@ -143,7 +143,7 @@ hitsplat_read_variants(
 
     for( int i = 0; i <= count; i++ )
     {
-        int v = g2(buffer);
+        int v = g2_12(buffer);
         entry->variants[i] = (v == 65535) ? -1 : v;
     }
     entry->variant_count = count + 1;
@@ -171,32 +171,32 @@ RSCache_Dat2ConfigHitsplatDecodeOp(
     switch( opcode )
     {
     case 1:
-        entry->font_id = g2(buffer);
+        entry->font_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_FONT);
         break;
     case 2:
         /* The one width with no measured sibling — see the header. */
-        entry->text_colour = g3(buffer);
+        entry->text_colour = g3_123(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_TEXT_COLOUR);
         break;
     case 3:
-        entry->icon_sprite_id = g2(buffer);
+        entry->icon_sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_ICON_SPRITE);
         break;
     case 4:
-        entry->left_sprite_id = g2(buffer);
+        entry->left_sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_LEFT_SPRITE);
         break;
     case 5:
-        entry->sprite_id = g2(buffer);
+        entry->sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_SPRITE);
         break;
     case 6:
-        entry->right_sprite_id = g2(buffer);
+        entry->right_sprite_id = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_RIGHT_SPRITE);
         break;
     case 7:
-        entry->drift_x = g2(buffer);
+        entry->drift_x = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_DRIFT_X);
         break;
     case 8:
@@ -205,11 +205,11 @@ RSCache_Dat2ConfigHitsplatDecodeOp(
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_TEXT);
         break;
     case 9:
-        entry->duration = g2(buffer);
+        entry->duration = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_DURATION);
         break;
     case 10:
-        entry->drift_up = g2(buffer);
+        entry->drift_up = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_DRIFT_UP);
         break;
     case 11:
@@ -224,11 +224,11 @@ RSCache_Dat2ConfigHitsplatDecodeOp(
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_SLOT_POLICY);
         break;
     case 13:
-        entry->text_offset_y = g2(buffer);
+        entry->text_offset_y = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_TEXT_OFFSET_Y);
         break;
     case 14:
-        entry->fade_after = g2(buffer);
+        entry->fade_after = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_HITSPLAT_FIELD_FADE_AFTER);
         break;
     case 17:
@@ -335,31 +335,31 @@ hitsplat_write_field(
     {
     case RSCACHE_HITSPLAT_FIELD_FONT:
         p1(buffer, 1);
-        p2(buffer, entry->font_id);
+        p2_12(buffer, entry->font_id);
         break;
     case RSCACHE_HITSPLAT_FIELD_TEXT_COLOUR:
         p1(buffer, 2);
-        p3(buffer, entry->text_colour);
+        p3_123(buffer, entry->text_colour);
         break;
     case RSCACHE_HITSPLAT_FIELD_ICON_SPRITE:
         p1(buffer, 3);
-        p2(buffer, entry->icon_sprite_id);
+        p2_12(buffer, entry->icon_sprite_id);
         break;
     case RSCACHE_HITSPLAT_FIELD_LEFT_SPRITE:
         p1(buffer, 4);
-        p2(buffer, entry->left_sprite_id);
+        p2_12(buffer, entry->left_sprite_id);
         break;
     case RSCACHE_HITSPLAT_FIELD_SPRITE:
         p1(buffer, 5);
-        p2(buffer, entry->sprite_id);
+        p2_12(buffer, entry->sprite_id);
         break;
     case RSCACHE_HITSPLAT_FIELD_RIGHT_SPRITE:
         p1(buffer, 6);
-        p2(buffer, entry->right_sprite_id);
+        p2_12(buffer, entry->right_sprite_id);
         break;
     case RSCACHE_HITSPLAT_FIELD_DRIFT_X:
         p1(buffer, 7);
-        p2(buffer, entry->drift_x);
+        p2_12(buffer, entry->drift_x);
         break;
     case RSCACHE_HITSPLAT_FIELD_TEXT:
         p1(buffer, 8);
@@ -370,11 +370,11 @@ hitsplat_write_field(
         break;
     case RSCACHE_HITSPLAT_FIELD_DURATION:
         p1(buffer, 9);
-        p2(buffer, entry->duration);
+        p2_12(buffer, entry->duration);
         break;
     case RSCACHE_HITSPLAT_FIELD_DRIFT_UP:
         p1(buffer, 10);
-        p2(buffer, entry->drift_up);
+        p2_12(buffer, entry->drift_up);
         break;
     case RSCACHE_HITSPLAT_FIELD_FADE_FLAG:
         p1(buffer, 11);
@@ -385,11 +385,11 @@ hitsplat_write_field(
         break;
     case RSCACHE_HITSPLAT_FIELD_TEXT_OFFSET_Y:
         p1(buffer, 13);
-        p2(buffer, entry->text_offset_y);
+        p2_12(buffer, entry->text_offset_y);
         break;
     case RSCACHE_HITSPLAT_FIELD_FADE_AFTER:
         p1(buffer, 14);
-        p2(buffer, entry->fade_after);
+        p2_12(buffer, entry->fade_after);
         break;
     case RSCACHE_HITSPLAT_FIELD_VARIANTS:
     {
@@ -400,13 +400,13 @@ hitsplat_write_field(
         assert(entry->variant_count >= 1);
         assert(entry->variant_count <= RSCACHE_HITSPLAT_MAX_VARIANTS);
         p1(buffer, has_fallback ? 18 : 17);
-        p2(buffer, entry->variant_varbit < 0 ? 65535 : entry->variant_varbit);
-        p2(buffer, entry->variant_varp < 0 ? 65535 : entry->variant_varp);
+        p2_12(buffer, entry->variant_varbit < 0 ? 65535 : entry->variant_varbit);
+        p2_12(buffer, entry->variant_varp < 0 ? 65535 : entry->variant_varp);
         if( has_fallback )
-            p2(buffer, entry->variant_fallback < 0 ? 65535 : entry->variant_fallback);
+            p2_12(buffer, entry->variant_fallback < 0 ? 65535 : entry->variant_fallback);
         p1(buffer, entry->variant_count - 1);
         for( int i = 0; i < entry->variant_count; i++ )
-            p2(buffer, entry->variants[i] < 0 ? 65535 : entry->variants[i]);
+            p2_12(buffer, entry->variants[i] < 0 ? 65535 : entry->variants[i]);
         break;
     }
     default:

@@ -57,13 +57,13 @@ RSCache_Dat2SpritePackNewDecode(
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)length);
 
     buffer.position = (uint32_t)length - 2;
-    sprite_count = g2(&buffer);
+    sprite_count = g2_12(&buffer);
     pack->count = sprite_count;
 
     buffer.position = (uint32_t)(length - 7 - sprite_count * 8);
 
-    memory_width = g2(&buffer);
-    memory_height = g2(&buffer);
+    memory_width = g2_12(&buffer);
+    memory_height = g2_12(&buffer);
     palette_length = g1(&buffer) + 1;
 
     sprites = RSCACHE_CALLOC((size_t)sprite_count, sizeof(*sprites));
@@ -82,13 +82,13 @@ RSCache_Dat2SpritePackNewDecode(
     }
 
     for( i = 0; i < sprite_count; i++ )
-        sprites[i].offset_x = g2(&buffer);
+        sprites[i].offset_x = g2_12(&buffer);
     for( i = 0; i < sprite_count; i++ )
-        sprites[i].offset_y = g2(&buffer);
+        sprites[i].offset_y = g2_12(&buffer);
     for( i = 0; i < sprite_count; i++ )
-        sprites[i].crop_width = g2(&buffer);
+        sprites[i].crop_width = g2_12(&buffer);
     for( i = 0; i < sprite_count; i++ )
-        sprites[i].crop_height = g2(&buffer);
+        sprites[i].crop_height = g2_12(&buffer);
     for( i = 0; i < sprite_count; i++ )
     {
         sprites[i].trim_width = sprites[i].crop_width;
@@ -109,7 +109,7 @@ RSCache_Dat2SpritePackNewDecode(
 
     for( i = 1; i < palette_length; i++ )
     {
-        int palette_entry = g3(&buffer);
+        int palette_entry = g3_123(&buffer);
         if( palette_entry == 0 )
             palette_entry = 1;
         palette[i] = palette_entry;
@@ -325,24 +325,24 @@ RSCache_Dat2SpritePackEncode(
      * to 1, so a palette that legitimately held 0 cannot be reproduced — that
      * information is lost at decode. */
     for( int i = 1; i < pack->palette_length; i++ )
-        p3(&buffer, pack->palette[i]);
+        p3_123(&buffer, pack->palette[i]);
 
     /* Trailer. Memory width/height are per-pack but stored on every sprite by the
      * decoder, so take them from the first. */
-    p2(&buffer, pack->sprites[0].width);
-    p2(&buffer, pack->sprites[0].height);
+    p2_12(&buffer, pack->sprites[0].width);
+    p2_12(&buffer, pack->sprites[0].height);
     p1(&buffer, pack->palette_length - 1);
 
     for( int i = 0; i < pack->count; i++ )
-        p2(&buffer, pack->sprites[i].offset_x);
+        p2_12(&buffer, pack->sprites[i].offset_x);
     for( int i = 0; i < pack->count; i++ )
-        p2(&buffer, pack->sprites[i].offset_y);
+        p2_12(&buffer, pack->sprites[i].offset_y);
     for( int i = 0; i < pack->count; i++ )
-        p2(&buffer, pack->sprites[i].crop_width);
+        p2_12(&buffer, pack->sprites[i].crop_width);
     for( int i = 0; i < pack->count; i++ )
-        p2(&buffer, pack->sprites[i].crop_height);
+        p2_12(&buffer, pack->sprites[i].crop_height);
 
-    p2(&buffer, pack->count);
+    p2_12(&buffer, pack->count);
 
     return buffer.position;
 }

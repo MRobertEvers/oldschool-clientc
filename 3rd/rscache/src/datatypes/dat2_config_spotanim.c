@@ -26,8 +26,8 @@ decode_colour_list(
     int stored = 0;
     for( int i = 0; i < count; i++ )
     {
-        int from = g2(buffer);
-        int to = g2(buffer);
+        int from = g2_12(buffer);
+        int to = g2_12(buffer);
         if( i < RSCACHE_SPOTANIM_COLOUR_SLOTS )
         {
             from_slots[i] = from;
@@ -68,34 +68,34 @@ decode_dat2_spotanim(
 
         if( opcode == 1 )
         {
-            s->model = rs2_727 ? gbigsmart(buffer) : g2(buffer);
+            s->model = rs2_727 ? gsmart2or4null(buffer) : g2_12(buffer);
             s->model_opcode = 1;
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_MODEL);
         }
         else if( opcode == 2 )
         {
-            s->anim = rs2_727 ? gbigsmart(buffer) : g2(buffer);
+            s->anim = rs2_727 ? gsmart2or4null(buffer) : g2_12(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_ANIM);
         }
         else if( opcode == 3 )
         {
-            s->model = g4(buffer);
+            s->model = g4_1234(buffer);
             s->model_opcode = 3;
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_MODEL);
         }
         else if( opcode == 4 )
         {
-            s->resizeh = g2(buffer);
+            s->resizeh = g2_12(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_RESIZEH);
         }
         else if( opcode == 5 )
         {
-            s->resizev = g2(buffer);
+            s->resizev = g2_12(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_RESIZEV);
         }
         else if( opcode == 6 )
         {
-            s->angle = g2(buffer);
+            s->angle = g2_12(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_ANGLE);
         }
         else if( opcode == 7 )
@@ -116,7 +116,7 @@ decode_dat2_spotanim(
         else if( opcode == 9 && !rs2_727 )
         {
             RSCACHE_FREE(s->name);
-            s->name = gcstring(buffer);
+            s->name = gjstr(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_NAME);
         }
         else if( opcode == 9 && rs2_727 )
@@ -156,13 +156,13 @@ decode_dat2_spotanim(
         else if( opcode == 15 && rs2_727 )
         {
             s->terrain_mode = 3;
-            s->terrain_height = g2(buffer);
+            s->terrain_height = g2_12(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_TERRAIN);
         }
         else if( opcode == 16 && rs2_727 )
         {
             s->terrain_mode = 3;
-            s->terrain_height = g4(buffer);
+            s->terrain_height = g4_1234(buffer);
             RSCache_PresenceSet(&s->present, RSCACHE_SPOTANIM_FIELD_TERRAIN);
         }
         /* Recolour and retexture lists are **count-prefixed**: a u8 count, then
@@ -223,33 +223,33 @@ RSCache_Dat2ConfigSpotanimEncodeRevision(
         if( opcode == 3 )
         {
             p1(&buffer, 3);
-            p4(&buffer, spotanim->model);
+            p4_1234(&buffer, spotanim->model);
         }
         else
         {
             p1(&buffer, 1);
-            p2(&buffer, spotanim->model);
+            p2_12(&buffer, spotanim->model);
         }
     }
     if( SPOTANIM_HAS(ANIM) )
     {
         p1(&buffer, 2);
-        p2(&buffer, spotanim->anim);
+        p2_12(&buffer, spotanim->anim);
     }
     if( SPOTANIM_HAS(RESIZEH) )
     {
         p1(&buffer, 4);
-        p2(&buffer, spotanim->resizeh);
+        p2_12(&buffer, spotanim->resizeh);
     }
     if( SPOTANIM_HAS(RESIZEV) )
     {
         p1(&buffer, 5);
-        p2(&buffer, spotanim->resizev);
+        p2_12(&buffer, spotanim->resizev);
     }
     if( SPOTANIM_HAS(ANGLE) )
     {
         p1(&buffer, 6);
-        p2(&buffer, spotanim->angle);
+        p2_12(&buffer, spotanim->angle);
     }
     if( SPOTANIM_HAS(AMBIENT) )
     {
@@ -266,7 +266,7 @@ RSCache_Dat2ConfigSpotanimEncodeRevision(
     {
         assert(spotanim->name);
         p1(&buffer, 9);
-        pjstr(&buffer, spotanim->name, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, spotanim->name);
     }
     if( SPOTANIM_HAS(UNKNOWN10) )
         p1(&buffer, 10);
@@ -279,8 +279,8 @@ RSCache_Dat2ConfigSpotanimEncodeRevision(
         p1(&buffer, spotanim->recol_count);
         for( int i = 0; i < spotanim->recol_count; i++ )
         {
-            p2(&buffer, spotanim->recol_s[i]);
-            p2(&buffer, spotanim->recol_d[i]);
+            p2_12(&buffer, spotanim->recol_s[i]);
+            p2_12(&buffer, spotanim->recol_d[i]);
         }
     }
     if( SPOTANIM_HAS(RETEX) )
@@ -289,8 +289,8 @@ RSCache_Dat2ConfigSpotanimEncodeRevision(
         p1(&buffer, spotanim->retex_count);
         for( int i = 0; i < spotanim->retex_count; i++ )
         {
-            p2(&buffer, spotanim->retex_s[i]);
-            p2(&buffer, spotanim->retex_d[i]);
+            p2_12(&buffer, spotanim->retex_s[i]);
+            p2_12(&buffer, spotanim->retex_d[i]);
         }
     }
 

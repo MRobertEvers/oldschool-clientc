@@ -46,7 +46,7 @@ RSCache_Dat2ConfigStructDecodeOp(
     (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 249 )
     {
-        RSCache_BufferReadParams(buffer, &entry->params);
+        RSCache_BufferGparams(buffer, &entry->params);
         RSCache_PresenceSet(&entry->present, RSCACHE_STRUCT_FIELD_PARAMS);
         return true;
     }

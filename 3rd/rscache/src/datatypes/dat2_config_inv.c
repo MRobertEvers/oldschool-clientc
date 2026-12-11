@@ -15,11 +15,11 @@ RSCache_Dat2ConfigInvDecodeOp(
     switch( opcode )
     {
     case 2:
-        entry->size = g2(buffer);
+        entry->size = g2_12(buffer);
         RSCache_PresenceSet(&entry->present, RSCACHE_INV_FIELD_SIZE);
         return true;
     case 249:
-        RSCache_BufferReadParams(buffer, &entry->params);
+        RSCache_BufferGparams(buffer, &entry->params);
         RSCache_PresenceSet(&entry->present, RSCACHE_INV_FIELD_PARAMS);
         return true;
     default:
@@ -118,7 +118,7 @@ RSCache_Dat2ConfigInvEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_INV_FIELD_SIZE) )
     {
         p1(&buffer, 2);
-        p2(&buffer, entry->size);
+        p2_12(&buffer, entry->size);
     }
 
     if( RSCache_PresenceHas(&entry->present, RSCACHE_INV_FIELD_PARAMS) )

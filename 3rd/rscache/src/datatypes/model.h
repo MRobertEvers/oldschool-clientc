@@ -2,6 +2,7 @@
 #define RSCACHE_DATATYPES_MODEL_H
 
 #include "../rscache_profile.h"
+#include "../forms/model/model_forms.h"
 
 #include <stdint.h>
 
@@ -193,12 +194,15 @@ struct RSCache_Model
 };
 
 /**
- * Which of the four stream layouts a model uses.
+ * Which stamp family a model's layout belongs to.
  *
- * The format is *not* a revision property — it is stamped on the file itself, in
+ * The layout is *not* a revision property — it is stamped on the file itself, in
  * the last two bytes, and a single cache holds a mix (osrs230 is ~89% V2 and ~11%
- * V3). So the decoder sniffs rather than consulting the profile, and
- * RSCache_ModelCodecVersion exists only to answer "what would this cache write?".
+ * V3). The layouts themselves are canonical forms (src/forms/model/model_forms.h);
+ * this enum survives for `RSCache_ModelProvenance::format`, for
+ * RSCache_ModelEncodeFormat and for RSCache_ModelCodecVersion, all of which
+ * callers outside the library read. RSCache_ModelFormForFormat maps an id to its
+ * form (V2 -> model_ext_v2, V3 -> model_mat_v2).
  */
 enum RSCache_ModelFormat
 {
@@ -292,6 +296,12 @@ struct RSCache_ModelProvenance
      */
     uint8_t* tail;
     int tail_size;
+
+    /** The form (src/forms/model/model_forms.h) that made this provenance. Two
+     *  forms share FORMAT_V2 (ext_v1, ext_v2) and two FORMAT_V3, and their tails
+     *  differ, so the encoder trusts a provenance only from its own form. NULL
+     *  in one built by hand, which is then matched on `format` alone. */
+    const struct RSCache_ModelForm* form;
 };
 
 struct RSCache_ModelBones
@@ -317,18 +327,62 @@ struct RSCache_Model*
 RSCache_ModelNewFromDatArchive(
     struct RSCache_Dat2DiskArchive* archive,
     int model_id);
+/**
+ * Decode a model with the revision's model set: `profile->rev->model.models`
+ * says which form each stamp decodes with (src/forms/model/model_sets.c).
+ *
+ * The primary entry point. A profile whose `rev` is NULL (built by hand, or an
+ * identity no revision table lists) decodes through the legacy bridge, exactly
+ * as RSCache_ModelNewDecode does. NULL for bytes that are not a model.
+ */
 struct RSCache_Model*
-RSCache_ModelNewDecode(
-    uint8_t* data,
+RSCache_ModelNewDecodeProfile(
+    const struct RSCache* profile,
+    const uint8_t* data,
     int data_size);
 
 /**
- * As RSCache_ModelNewDecode, but also records what the decode discards.
+ * As RSCache_ModelNewDecodeProfile, but also records what the decode discards.
  *
  * `*out_provenance` receives a fresh provenance (free it with
  * RSCache_ModelProvenanceFree) on success. Pass NULL for `out_provenance` to get
  * the plain decode. On failure both the model and the provenance are NULL.
  */
+struct RSCache_Model*
+RSCache_ModelNewDecodeProfileProvenance(
+    const struct RSCache* profile,
+    const uint8_t* data,
+    int data_size,
+    struct RSCache_ModelProvenance** out_provenance);
+
+/**
+ * The model set a profile decodes and authors with: its revision table's, or
+ * for a NULL `rev` the legacy bridge (whose `author` is NULL -- see
+ * RSCache_ModelAuthorForm).
+ */
+const struct RSCache_ModelSet*
+RSCache_ModelSetFor(const struct RSCache* profile);
+
+/** The form a profile writes a new model in: a `codec[RSCACHE_TYPE_MODEL]` pin
+ *  if one is set, else its set's `author`, else (NULL rev) the legacy rule. */
+const struct RSCache_ModelForm*
+RSCache_ModelAuthorForm(const struct RSCache* profile);
+
+/*
+ * LEGACY BRIDGE -- no profile. Decodes every file by sniffing its stamp,
+ * whatever the revision, and retries as OB2 when the stamped form rejects it:
+ * the pre-forms behaviour, byte for byte, through
+ * RSCACHE_MODEL_SET_LEGACY_SNIFF_ALL. For callers with no profile in reach.
+ * To be deleted when a NULL `rev` is refused; a caller that has a profile
+ * calls RSCache_ModelNewDecodeProfile instead.
+ */
+struct RSCache_Model*
+RSCache_ModelNewDecode(
+    uint8_t* data,
+    int data_size);
+
+/** LEGACY BRIDGE: RSCache_ModelNewDecode with a provenance (see
+ *  RSCache_ModelNewDecodeProfileProvenance for the contract). */
 struct RSCache_Model*
 RSCache_ModelNewDecodeProvenance(
     uint8_t* data,
@@ -339,9 +393,9 @@ void
 RSCache_ModelProvenanceFree(struct RSCache_ModelProvenance* provenance);
 
 /**
- * Which format this cache would write.
+ * Which format this cache would write: RSCache_ModelAuthorForm(cache)->format.
  *
- * Only meaningful for authoring a new model — a *decode* must sniff the magic,
+ * Only meaningful for authoring a new model — a *decode* goes by the stamp,
  * because the format travels with the file and a single cache mixes them.
  */
 int
@@ -368,6 +422,8 @@ RSCache_ModelCodecVersion(const struct RSCache* cache);
  * present, a vertex delta outside shortsmart range, or an index type whose
  * reuse pattern the model's indices do not actually satisfy.
  */
+/* With a provenance from a decode the form that made it encodes (byte-exact);
+ * without one, the profile's author form (RSCache_ModelAuthorForm). */
 uint32_t
 RSCache_ModelEncode(
     const struct RSCache* cache,
@@ -376,7 +432,8 @@ RSCache_ModelEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_ModelEncode, for a caller naming the format directly. */
+/** As RSCache_ModelEncode, for a caller naming the format directly: the form
+ *  RSCache_ModelFormForFormat(format) encodes. 0 for an unknown format. */
 uint32_t
 RSCache_ModelEncodeFormat(
     const struct RSCache_Model* model,

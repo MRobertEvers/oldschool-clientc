@@ -20,7 +20,14 @@ RSCache_PorcelainModelNewFromCache(
         return NULL;
     }
 
-    model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    /* The disk's profile picks the revision's model set. A disk never told
+     * its profile decodes through the legacy bridge (sniff every stamp). */
+    const struct RSCache* profile = RSCache_Dat2DiskProfile(cache);
+    if( profile )
+        model = RSCache_ModelNewDecodeProfile(
+            profile, (const uint8_t*)archive->data, archive->data_size);
+    else
+        model = RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
 
     RSCache_Dat2DiskArchiveFree(archive);
 

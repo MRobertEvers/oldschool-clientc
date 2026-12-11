@@ -41,7 +41,7 @@ synth_bank_v1_bank_decode(
         /* The latch is tested per record, not once at the end: a short read
          * does not move the cursor, so an untested stream would read id 0
          * forever instead of failing. */
-        id = g2(&buffer);
+        id = g2_12(&buffer);
         if( RSCache_BufferShortRead(&buffer) )
             goto error; /* ran out before the 65535 terminator */
         if( id == 65535 )
@@ -151,10 +151,10 @@ synth_bank_v1_bank_encode(
         int sound_id = bank->order[index];
         if( sound_id < 0 || sound_id >= bank->count || !bank->effects[sound_id] )
             continue;
-        p2(&buffer, sound_id);
+        p2_12(&buffer, sound_id);
         synth_effect_put(form, bank->effects[sound_id], &buffer);
     }
-    p2(&buffer, 65535);
+    p2_12(&buffer, 65535);
     return RSCache_BufferLength(&buffer);
 }
 

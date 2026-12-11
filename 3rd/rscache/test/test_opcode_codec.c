@@ -195,7 +195,7 @@ server_inv_decode_op(void* record, int opcode, struct RSCache_Buffer* buffer, un
         return true;
     if( opcode == SERVER_INV_RESPAWN )
     {
-        self->respawn_rate = g2(buffer);
+        self->respawn_rate = g2_12(buffer);
         self->has_respawn = true;
         return true;
     }

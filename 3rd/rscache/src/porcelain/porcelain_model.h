@@ -11,7 +11,9 @@ struct RSCache_Dat2Disk;
 struct RSCache_Model;
 
 /** Load model archive `model_id` from the models table and decode it
- *  (RSCache_ModelNewDecode). NULL, with a message, when the archive is absent. */
+ *  with the disk's profile (RSCache_ModelNewDecodeProfile; the legacy bridge
+ *  when the disk was never told one). NULL, with a message, when the archive
+ *  is absent. */
 struct RSCache_Model*
 RSCache_PorcelainModelNewFromCache(
     struct RSCache_Dat2Disk* cache,

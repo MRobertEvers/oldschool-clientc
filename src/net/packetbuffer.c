@@ -228,7 +228,7 @@ packetbuffer_read(
 
             copy_size = imin(remaining_packet_len, remaining);
 
-            greadto(
+            gdata(
                 &buffer,
                 (char*)(packetbuffer->data + packetbuffer->data_size),
                 packetbuffer->packet_length - packetbuffer->data_size,

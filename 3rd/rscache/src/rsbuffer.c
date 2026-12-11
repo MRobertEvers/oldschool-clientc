@@ -160,7 +160,7 @@ RSCache_BufferP1(
 
 // signed
 int8_t
-RSCache_BufferG1b(struct RSCache_Buffer* buffer)
+RSCache_BufferG1s(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
         return (int8_t)buffer_short(buffer);
@@ -168,7 +168,7 @@ RSCache_BufferG1b(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferP1b(
+RSCache_BufferP1s(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -178,7 +178,7 @@ RSCache_BufferP1b(
 }
 
 int
-RSCache_BufferG2(struct RSCache_Buffer* buffer)
+RSCache_BufferG2_12(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 2u > buffer->size )
         return buffer_short(buffer);
@@ -189,7 +189,7 @@ RSCache_BufferG2(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferP2(
+RSCache_BufferP2_12(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -200,7 +200,7 @@ RSCache_BufferP2(
 
 // signed
 int
-RSCache_BufferG2b(struct RSCache_Buffer* buffer)
+RSCache_BufferG2s_12(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 2u > buffer->size )
         return buffer_short(buffer);
@@ -214,16 +214,16 @@ RSCache_BufferG2b(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferP2b(
+RSCache_BufferP2s_12(
     struct RSCache_Buffer* buffer,
     int value)
 {
     assert(value >= -32768 && value <= 32767);
-    RSCache_BufferP2(buffer, value & 0xffff);
+    RSCache_BufferP2_12(buffer, value & 0xffff);
 }
 
 int
-RSCache_BufferG3(struct RSCache_Buffer* buffer)
+RSCache_BufferG3_123(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 3u > buffer->size )
         return buffer_short(buffer);
@@ -235,7 +235,7 @@ RSCache_BufferG3(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferP3(
+RSCache_BufferP3_123(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -246,7 +246,7 @@ RSCache_BufferP3(
 }
 
 int
-RSCache_BufferG4(struct RSCache_Buffer* buffer)
+RSCache_BufferG4_1234(struct RSCache_Buffer* buffer)
 {
     if( buffer->position + 4u > buffer->size )
         return buffer_short(buffer);
@@ -261,7 +261,7 @@ RSCache_BufferG4(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferP4(
+RSCache_BufferP4_1234(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -273,24 +273,24 @@ RSCache_BufferP4(
 }
 
 int64_t
-RSCache_BufferG8(struct RSCache_Buffer* buffer)
+RSCache_BufferG8_12345678(struct RSCache_Buffer* buffer)
 {
-    int64_t high = (int64_t)RSCache_BufferG4(buffer) & 0xffffffffLL;
-    int64_t low = (int64_t)RSCache_BufferG4(buffer) & 0xffffffffLL;
+    int64_t high = (int64_t)RSCache_BufferG4_1234(buffer) & 0xffffffffLL;
+    int64_t low = (int64_t)RSCache_BufferG4_1234(buffer) & 0xffffffffLL;
     return (int64_t)((uint64_t)high << 32 | (uint64_t)low);
 }
 
 void
-RSCache_BufferP8(
+RSCache_BufferP8_12345678(
     struct RSCache_Buffer* buffer,
     int64_t value)
 {
-    RSCache_BufferP4(buffer, (int)((uint64_t)value >> 32));
-    RSCache_BufferP4(buffer, (int)((uint64_t)value & 0xffffffffULL));
+    RSCache_BufferP4_1234(buffer, (int)((uint64_t)value >> 32));
+    RSCache_BufferP4_1234(buffer, (int)((uint64_t)value & 0xffffffffULL));
 }
 
 int
-RSCache_BufferReadVarInt2(struct RSCache_Buffer* buffer)
+RSCache_BufferGvarint2(struct RSCache_Buffer* buffer)
 {
     int value = 0;
     int bits = 0;
@@ -310,7 +310,7 @@ RSCache_BufferReadVarInt2(struct RSCache_Buffer* buffer)
 }
 
 void
-RSCache_BufferWriteVarInt2(
+RSCache_BufferPvarint2(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -326,26 +326,26 @@ RSCache_BufferWriteVarInt2(
 }
 
 float
-RSCache_BufferReadFloat(struct RSCache_Buffer* buffer)
+RSCache_BufferG4f_1234(struct RSCache_Buffer* buffer)
 {
-    uint32_t bits = (uint32_t)RSCache_BufferG4(buffer);
+    uint32_t bits = (uint32_t)RSCache_BufferG4_1234(buffer);
     float f;
     memcpy(&f, &bits, sizeof(f));
     return f;
 }
 
 void
-RSCache_BufferWriteFloat(
+RSCache_BufferP4f_1234(
     struct RSCache_Buffer* buffer,
     float value)
 {
     uint32_t bits;
     memcpy(&bits, &value, sizeof(bits));
-    RSCache_BufferP4(buffer, (int)bits);
+    RSCache_BufferP4_1234(buffer, (int)bits);
 }
 
 int
-RSCache_BufferG1At(
+RSCache_BufferG1_at(
     const uint8_t* data,
     int* offset)
 {
@@ -353,7 +353,7 @@ RSCache_BufferG1At(
 }
 
 int
-RSCache_BufferG2At(
+RSCache_BufferG2_12_at(
     const uint8_t* data,
     int* offset)
 {
@@ -363,7 +363,7 @@ RSCache_BufferG2At(
 }
 
 int
-RSCache_BufferG4At(
+RSCache_BufferG4_1234_at(
     const uint8_t* data,
     int* offset)
 {
@@ -374,18 +374,18 @@ RSCache_BufferG4At(
 }
 
 int
-RSCache_BufferReadShortSmartAt(
+RSCache_BufferGsmart1or2s_at(
     const uint8_t* data,
     int* offset)
 {
     int peek = data[*offset] & 0xff;
     if( peek < 128 )
-        return RSCache_BufferG1At(data, offset) - 64;
-    return RSCache_BufferG2At(data, offset) - 0xC000;
+        return RSCache_BufferG1_at(data, offset) - 64;
+    return RSCache_BufferG2_12_at(data, offset) - 0xC000;
 }
 
 void
-RSCache_BufferP1At(
+RSCache_BufferP1_at(
     uint8_t* data,
     int* offset,
     int value)
@@ -394,7 +394,7 @@ RSCache_BufferP1At(
 }
 
 void
-RSCache_BufferP2At(
+RSCache_BufferP2_12_at(
     uint8_t* data,
     int* offset,
     int value)
@@ -404,7 +404,7 @@ RSCache_BufferP2At(
 }
 
 void
-RSCache_BufferP4At(
+RSCache_BufferP4_1234_at(
     uint8_t* data,
     int* offset,
     int value)
@@ -416,29 +416,29 @@ RSCache_BufferP4At(
 }
 
 void
-RSCache_BufferWriteShortSmartAt(
+RSCache_BufferPsmart1or2s_at(
     uint8_t* data,
     int* offset,
     int value)
 {
     if( value >= -64 && value <= 63 )
-        RSCache_BufferP1At(data, offset, value + 64);
+        RSCache_BufferP1_at(data, offset, value + 64);
     else
-        RSCache_BufferP2At(data, offset, (value + 0xC000) & 0xffff);
+        RSCache_BufferP2_12_at(data, offset, (value + 0xC000) & 0xffff);
 }
 
 int
-RSCache_BufferReadUsmart(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart2or4_assert(struct RSCache_Buffer* buffer)
 {
     assert(buffer->position < buffer->size);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
-        return RSCache_BufferG2(buffer) & 0xFFFF;
-    return RSCache_BufferG4(buffer) & 0x7fffffff;
+        return RSCache_BufferG2_12(buffer) & 0xFFFF;
+    return RSCache_BufferG4_1234(buffer) & 0x7fffffff;
 }
 
 void
-RSCache_BufferWriteUsmart(
+RSCache_BufferPsmart2or4(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -446,54 +446,54 @@ RSCache_BufferWriteUsmart(
      * 2-byte form is only reachable while the value fits in 15 bits. */
     assert(value >= 0);
     if( value < 0x8000 )
-        RSCache_BufferP2(buffer, value);
+        RSCache_BufferP2_12(buffer, value);
     else
-        RSCache_BufferP4(buffer, value | (int)0x80000000);
+        RSCache_BufferP4_1234(buffer, value | (int)0x80000000);
 }
 
 int
-RSCache_BufferReadVarUInt(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart2or4(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
-        return RSCache_BufferG2(buffer);
-    return RSCache_BufferG4(buffer) & 0x7FFFFFFF;
+        return RSCache_BufferG2_12(buffer);
+    return RSCache_BufferG4_1234(buffer) & 0x7FFFFFFF;
 }
 
 int
-RSCache_BufferReadBigSmart(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart2or4null(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
         return buffer_short(buffer);
     int peek = buffer->data[buffer->position] & 0xFF;
     if( peek < 128 )
     {
-        int v = RSCache_BufferG2(buffer);
+        int v = RSCache_BufferG2_12(buffer);
         if( v == 32767 )
             return -1;
         return v;
     }
-    return RSCache_BufferG4(buffer) & 0x7fffffff;
+    return RSCache_BufferG4_1234(buffer) & 0x7fffffff;
 }
 
 void
-RSCache_BufferWriteBigSmart(
+RSCache_BufferPsmart2or4null(
     struct RSCache_Buffer* buffer,
     int value)
 {
     if( value == -1 )
     {
-        RSCache_BufferP2(buffer, 32767);
+        RSCache_BufferP2_12(buffer, 32767);
         return;
     }
     assert(value >= 0);
     /* 32767 is spoken for by -1, so the 2-byte form stops one short of it. */
     if( value < 32767 )
-        RSCache_BufferP2(buffer, value);
+        RSCache_BufferP2_12(buffer, value);
     else
-        RSCache_BufferP4(buffer, value | (int)0x80000000);
+        RSCache_BufferP4_1234(buffer, value | (int)0x80000000);
 }
 
 static inline char*
@@ -700,33 +700,33 @@ RSCache_Utf8ToCp1252(
 }
 
 char*
-RSCache_BufferReadStringNullTerminated(struct RSCache_Buffer* buffer)
+RSCache_BufferGjstr(struct RSCache_Buffer* buffer)
 {
     return read_string(buffer, 0x00);
 }
 
 char*
-RSCache_BufferReadStringNewlineTerminated(struct RSCache_Buffer* buffer)
+RSCache_BufferGstrnl(struct RSCache_Buffer* buffer)
 {
     return read_string(buffer, 0x0a);
 }
 
 int
-RSCache_BufferReadUnsignedIntSmartShortCompat(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart1or2extended(struct RSCache_Buffer* buffer)
 {
     int var1 = 0;
-    int var2 = RSCache_BufferReadUnsignedShortSmart(buffer);
+    int var2 = RSCache_BufferGsmart1or2(buffer);
     while( var2 == 32767 )
     {
         var1 += 32767;
-        var2 = RSCache_BufferReadUnsignedShortSmart(buffer);
+        var2 = RSCache_BufferGsmart1or2(buffer);
     }
     var1 += var2;
     return var1;
 }
 
 void
-RSCache_BufferWriteUnsignedIntSmartShortCompat(
+RSCache_BufferPsmart1or2extended(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -735,14 +735,14 @@ RSCache_BufferWriteUnsignedIntSmartShortCompat(
      * it still needs a trailing remainder or the reader eats what follows. */
     while( value >= 32767 )
     {
-        RSCache_BufferWriteUnsignedShortSmart(buffer, 32767);
+        RSCache_BufferPsmart1or2(buffer, 32767);
         value -= 32767;
     }
-    RSCache_BufferWriteUnsignedShortSmart(buffer, value);
+    RSCache_BufferPsmart1or2(buffer, value);
 }
 
 int
-RSCache_BufferReadShortSmart(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart1or2s(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
         return buffer_short(buffer);
@@ -750,11 +750,11 @@ RSCache_BufferReadShortSmart(struct RSCache_Buffer* buffer)
     /* Short in the two-byte form: 0, not the bias (-0xC000) applied to G2's 0. */
     if( peek >= 128 && buffer->position + 2u > buffer->size )
         return buffer_short(buffer);
-    return peek < 128 ? (RSCache_BufferG1(buffer) - 64) : (RSCache_BufferG2(buffer) - 0xC000);
+    return peek < 128 ? (RSCache_BufferG1(buffer) - 64) : (RSCache_BufferG2_12(buffer) - 0xC000);
 }
 
 void
-RSCache_BufferWriteShortSmart(
+RSCache_BufferPsmart1or2s(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -762,11 +762,11 @@ RSCache_BufferWriteShortSmart(
     if( value >= -64 && value <= 63 )
         RSCache_BufferP1(buffer, value + 64);
     else
-        RSCache_BufferP2(buffer, (value + 0xC000) & 0xffff);
+        RSCache_BufferP2_12(buffer, (value + 0xC000) & 0xffff);
 }
 
 int
-RSCache_BufferReadUnsignedShortSmart(struct RSCache_Buffer* buffer)
+RSCache_BufferGsmart1or2(struct RSCache_Buffer* buffer)
 {
     if( buffer->position >= buffer->size )
         return buffer_short(buffer);
@@ -774,11 +774,11 @@ RSCache_BufferReadUnsignedShortSmart(struct RSCache_Buffer* buffer)
     /* Short in the two-byte form: 0, not the bias (-0x8000) applied to G2's 0. */
     if( peek >= 128 && buffer->position + 2u > buffer->size )
         return buffer_short(buffer);
-    return peek < 128 ? RSCache_BufferG1(buffer) : (RSCache_BufferG2(buffer) - 0x8000);
+    return peek < 128 ? RSCache_BufferG1(buffer) : (RSCache_BufferG2_12(buffer) - 0x8000);
 }
 
 void
-RSCache_BufferWriteUnsignedShortSmart(
+RSCache_BufferPsmart1or2(
     struct RSCache_Buffer* buffer,
     int value)
 {
@@ -786,11 +786,11 @@ RSCache_BufferWriteUnsignedShortSmart(
     if( value < 128 )
         RSCache_BufferP1(buffer, value);
     else
-        RSCache_BufferP2(buffer, value + 0x8000);
+        RSCache_BufferP2_12(buffer, value + 0x8000);
 }
 
 int
-RSCache_BufferReadto(
+RSCache_BufferGdata(
     struct RSCache_Buffer* buffer,
     char* out,
     int out_size,
@@ -831,13 +831,13 @@ params_cleanup_partial(struct RSCache_Params* params)
 }
 
 void
-RSCache_BufferReadParams(
+RSCache_BufferGparams(
     struct RSCache_Buffer* buffer,
     struct RSCache_Params* params)
 {
     if( buffer->position >= buffer->size )
     {
-        RSCACHE_LOG("RSCache_BufferReadParams: Buffer overflow\n");
+        RSCACHE_LOG("RSCache_BufferGparams: Buffer overflow\n");
         return;
     }
     int length = RSCache_BufferG1(buffer) & 0xFF;
@@ -853,7 +853,7 @@ RSCache_BufferReadParams(
     if( !params->keys || !params->values || !params->kinds )
     {
         RSCACHE_LOG(
-            "RSCache_BufferReadParams: Failed to allocate params arrays of capacity %d\n",
+            "RSCache_BufferGparams: Failed to allocate params arrays of capacity %d\n",
             capacity);
         RSCACHE_FREE(params->keys);
         RSCACHE_FREE(params->values);
@@ -872,13 +872,13 @@ RSCache_BufferReadParams(
         if( buffer->position >= buffer->size )
         {
             RSCACHE_LOG(
-                "RSCache_BufferReadParams: Buffer overflow while reading params at index %d\n", i);
+                "RSCache_BufferGparams: Buffer overflow while reading params at index %d\n", i);
             params_cleanup_partial(params);
             return;
         }
 
         int type_byte = RSCache_BufferG1(buffer) & 0xFF;
-        int key = RSCache_BufferG3(buffer);
+        int key = RSCache_BufferG3_123(buffer);
         void* value;
         uint8_t kind;
 
@@ -894,7 +894,7 @@ RSCache_BufferReadParams(
             if( buffer->position + str_len >= buffer->size )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Buffer overflow while reading param string at "
+                    "RSCache_BufferGparams: Buffer overflow while reading param string at "
                     "index %d\n",
                     i);
                 params_cleanup_partial(params);
@@ -904,14 +904,14 @@ RSCache_BufferReadParams(
             if( !value )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Failed to allocate param string of length %d at "
+                    "RSCache_BufferGparams: Failed to allocate param string of length %d at "
                     "index %d\n",
                     str_len,
                     i);
                 params_cleanup_partial(params);
                 return;
             }
-            RSCache_BufferReadto(buffer, value, str_len + 1, str_len + 1);
+            RSCache_BufferGdata(buffer, value, str_len + 1, str_len + 1);
         }
         else if( type_byte == RSCACHE_PARAM_LONG )
         {
@@ -919,7 +919,7 @@ RSCache_BufferReadParams(
             if( buffer->position + 7 >= buffer->size )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Buffer overflow while reading param long at index "
+                    "RSCache_BufferGparams: Buffer overflow while reading param long at index "
                     "%d\n",
                     i);
                 params_cleanup_partial(params);
@@ -929,11 +929,11 @@ RSCache_BufferReadParams(
             if( !value )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Failed to allocate param long at index %d\n", i);
+                    "RSCache_BufferGparams: Failed to allocate param long at index %d\n", i);
                 params_cleanup_partial(params);
                 return;
             }
-            *(int64_t*)value = RSCache_BufferG8(buffer);
+            *(int64_t*)value = RSCache_BufferG8_12345678(buffer);
         }
         else
         {
@@ -941,7 +941,7 @@ RSCache_BufferReadParams(
             if( buffer->position + 3 >= buffer->size )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Buffer overflow while reading param int at index "
+                    "RSCache_BufferGparams: Buffer overflow while reading param int at index "
                     "%d\n",
                     i);
                 params_cleanup_partial(params);
@@ -951,11 +951,11 @@ RSCache_BufferReadParams(
             if( !value )
             {
                 RSCACHE_LOG(
-                    "RSCache_BufferReadParams: Failed to allocate param int at index %d\n", i);
+                    "RSCache_BufferGparams: Failed to allocate param int at index %d\n", i);
                 params_cleanup_partial(params);
                 return;
             }
-            *(int*)value = RSCache_BufferG4(buffer);
+            *(int*)value = RSCache_BufferG4_1234(buffer);
         }
 
         params->keys[params->count] = key;
@@ -999,7 +999,7 @@ RSCache_BufferParamsBound(const struct RSCache_Params* params)
 }
 
 void
-RSCache_BufferWriteParams(
+RSCache_BufferPparams(
     struct RSCache_Buffer* buffer,
     const struct RSCache_Params* params)
 {
@@ -1012,26 +1012,26 @@ RSCache_BufferWriteParams(
     {
         uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
         RSCache_BufferP1(buffer, kind);
-        RSCache_BufferP3(buffer, params->keys[i]);
+        RSCache_BufferP3_123(buffer, params->keys[i]);
         if( kind == RSCACHE_PARAM_STRING )
         {
             const char* str = params->values[i] ? (const char*)params->values[i] : "";
-            RSCache_BufferPjstr(buffer, str, RSCACHE_JSTR_TERMINATOR_NULL);
+            RSCache_BufferPjstr(buffer, str);
         }
         else if( kind == RSCACHE_PARAM_LONG )
         {
             int64_t v = params->values[i] ? *(const int64_t*)params->values[i] : 0;
-            RSCache_BufferP8(buffer, v);
+            RSCache_BufferP8_12345678(buffer, v);
         }
         else
         {
-            RSCache_BufferP4(buffer, params->values[i] ? *(const int*)params->values[i] : 0);
+            RSCache_BufferP4_1234(buffer, params->values[i] ? *(const int*)params->values[i] : 0);
         }
     }
 }
 
-void
-RSCache_BufferPjstr(
+static void
+buffer_pstring(
     struct RSCache_Buffer* buffer,
     const char* str,
     int terminator)
@@ -1041,13 +1041,29 @@ RSCache_BufferPjstr(
     if( str )
     {
         size_t len = strlen(str);
-        RSCache_BufferPwrite(buffer, (const uint8_t*)str, (int)len);
+        RSCache_BufferPdata(buffer, (const uint8_t*)str, (int)len);
     }
     RSCache_BufferP1(buffer, terminator);
 }
 
 void
-RSCache_BufferPwrite(
+RSCache_BufferPjstr(
+    struct RSCache_Buffer* buffer,
+    const char* str)
+{
+    buffer_pstring(buffer, str, 0x00);
+}
+
+void
+RSCache_BufferPstrnl(
+    struct RSCache_Buffer* buffer,
+    const char* str)
+{
+    buffer_pstring(buffer, str, 0x0a);
+}
+
+void
+RSCache_BufferPdata(
     struct RSCache_Buffer* buffer,
     const uint8_t* data,
     int data_size)

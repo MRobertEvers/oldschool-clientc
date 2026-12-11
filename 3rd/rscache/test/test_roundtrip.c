@@ -589,7 +589,8 @@ visit_model(
     struct tally* tally)
 {
     struct RSCache_ModelProvenance* prov = NULL;
-    struct RSCache_Model* first = RSCache_ModelNewDecodeProvenance((uint8_t*)data, size, &prov);
+    struct RSCache_Model* first =
+        RSCache_ModelNewDecodeProfileProvenance(profile, data, size, &prov);
     if( !first )
         return;
     tally->records++;
@@ -614,7 +615,7 @@ visit_model(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    struct RSCache_Model* second = RSCache_ModelNewDecode(encoded, (int)written);
+    struct RSCache_Model* second = RSCache_ModelNewDecodeProfile(profile, encoded, (int)written);
     if( second )
     {
         if( model_difference(first, second) == NULL )

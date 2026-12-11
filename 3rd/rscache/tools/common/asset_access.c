@@ -840,8 +840,8 @@ tool_dat2_model_load(
         RSCache_Dat2DiskArchiveNewLoad(c->disk, table, model_id);
     if( !archive )
         return NULL;
-    struct RSCache_Model* model =
-        RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfile(
+        &c->profile, (const uint8_t*)archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     return model;
 }
@@ -856,8 +856,8 @@ tool_dat1_model_load(
         c->disk, RSCACHE_DAT1_DISK_TABLE_MODELS, model_id);
     if( !archive )
         return NULL;
-    struct RSCache_Model* model =
-        RSCache_ModelNewDecode((uint8_t*)archive->data, archive->data_size);
+    struct RSCache_Model* model = RSCache_ModelNewDecodeProfile(
+        &c->profile, (const uint8_t*)archive->data, archive->data_size);
     RSCache_Dat1DiskArchiveFree(archive);
     return model;
 }

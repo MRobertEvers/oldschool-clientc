@@ -167,17 +167,17 @@ write_host_platform_stats(struct RSCache_Buffer* b)
     p1(b, 9);  /* version */
     p1(b, 3);  /* osType: 3 = mac */
     p1(b, 1);  /* os64Bit */
-    p2(b, 0);  /* osVersion */
+    p2_12(b, 0);  /* osVersion */
     p1(b, 0);  /* javaVendor */
     p1(b, 17); /* javaVersionMajor */
     p1(b, 0);  /* javaVersionMinor */
     p1(b, 0);  /* javaVersionPatch */
     p1(b, 1);  /* applet == 0 means "is an applet"; 1 = standalone */
-    p2(b, 512); /* javaMaxMemoryMb */
+    p2_12(b, 512); /* javaMaxMemoryMb */
     p1(b, 8);  /* javaAvailableProcessors */
     p1(b, 0);  /* systemMemory (p3) */
-    p2(b, 0);
-    p2(b, 0); /* systemSpeed */
+    p2_12(b, 0);
+    p2_12(b, 0); /* systemSpeed */
     for( int i = 0; i < 4; i++ )
     {
         /* gpuDxName, gpuGlName, gpuDxVersion, gpuGlVersion */
@@ -185,13 +185,13 @@ write_host_platform_stats(struct RSCache_Buffer* b)
         p1(b, 0);
     }
     p1(b, 0); /* gpuDriverMonth */
-    p2(b, 0); /* gpuDriverYear */
+    p2_12(b, 0); /* gpuDriverYear */
     p1(b, 0); p1(b, 0); /* cpuManufacturer */
     p1(b, 0); p1(b, 0); /* cpuBrand */
     p1(b, 1); /* cpuCount1 */
     p1(b, 1); /* cpuCount2 */
-    p4(b, 0); p4(b, 0); p4(b, 0); /* cpuFeatures */
-    p4(b, 0);                     /* cpuSignature */
+    p4_1234(b, 0); p4_1234(b, 0); p4_1234(b, 0); /* cpuFeatures */
+    p4_1234(b, 0);                     /* cpuSignature */
     p1(b, 0); p1(b, 0);           /* clientName */
     p1(b, 0); p1(b, 0);           /* deviceName */
 }
@@ -210,8 +210,8 @@ build_login_block(struct LoginOsrs* h)
     RSCache_BufferInit(&rbuf, rsabuf, sizeof(rsabuf));
     p1(&rbuf, 1); /* encryptionCheck */
     for( int i = 0; i < 4; i++ )
-        p4(&rbuf, h->seed[i]);
-    p8(&rbuf, (int64_t)h->session_id);
+        p4_1234(&rbuf, h->seed[i]);
+    p8_12345678(&rbuf, (int64_t)h->session_id);
     if( h->reconnect )
     {
         /*
@@ -226,18 +226,18 @@ build_login_block(struct LoginOsrs* h)
          * back without a password round trip.
          */
         for( int i = 0; i < 4; i++ )
-            p4(&rbuf, h->prev_seed[i]);
+            p4_1234(&rbuf, h->prev_seed[i]);
     }
     else
     {
         /* OTP_NONE, whose four payload bytes the decoder skips without reading. */
         p1(&rbuf, OSRS_LOGIN_OTP_NONE);
-        p4(&rbuf, 0);
+        p4_1234(&rbuf, 0);
         /* The deob writes class660.field7035 and the one-time login token
          * here when it signed in through the launcher, and field7040 and the
          * password otherwise (client.java's login state machine). */
         p1(&rbuf, h->auth_type);
-        pjstr(&rbuf, h->password, 0);
+        pjstr(&rbuf, h->password);
     }
 
     int enclen = rsa_crypt(&h->net->rsa, rsabuf, rbuf.position, enc, sizeof(enc));
@@ -249,20 +249,20 @@ build_login_block(struct LoginOsrs* h)
 
     /* --- XTEA body ----------------------------------------------------- */
     RSCache_BufferInit(&bbuf, body, sizeof(body));
-    pjstr(&bbuf, h->username, 0);
+    pjstr(&bbuf, h->username);
     /* packedClientSettings (deob client.java 1349): resizable << 1 | low
      * detail -- resizable, and the low-memory mode as the app set it. */
     p1(&bbuf, 0x2 | (h->net->lowmem ? 0x1 : 0));
-    p2(&bbuf, 765);  /* width  */
-    p2(&bbuf, 503);  /* height */
+    p2_12(&bbuf, 765);  /* width  */
+    p2_12(&bbuf, 503);  /* height */
     for( int i = 0; i < OSRS_LOGIN_UUID_BYTES; i++ )
         p1(&bbuf, g_login_uid192[i]);
-    pjstr(&bbuf, "", 0); /* siteSettings */
-    p4(&bbuf, 0);        /* affiliate */
+    pjstr(&bbuf, ""); /* siteSettings */
+    p4_1234(&bbuf, 0);        /* affiliate */
     p1(&bbuf, 0);        /* deepLinkCount */
     write_host_platform_stats(&bbuf);
     p1(&bbuf, 0); /* secondClientType */
-    p4(&bbuf, 0); /* reflectionCheckerConst */
+    p4_1234(&bbuf, 0); /* reflectionCheckerConst */
     for( int i = 0; i < OSRS_LOGIN_CRC_COUNT; i++ )
     {
         struct OsrsLoginCrcSlot slot = g_osrs_login_crc_order[i];
@@ -278,21 +278,21 @@ build_login_block(struct LoginOsrs* h)
     RSCache_BufferInit(&obuf, h->out, sizeof(h->out));
     p1(&obuf, h->reconnect ? OSRS_LOGIN_GAMERECONNECT : OSRS_LOGIN_GAMELOGIN);
     int header_len = 4 + 4 + 4 + 1 + 1 + 1;
-    p2(&obuf, header_len + 2 + enclen + (int)bbuf.position);
-    p4(&obuf, h->net->rev->client_version);
+    p2_12(&obuf, header_len + 2 + enclen + (int)bbuf.position);
+    p4_1234(&obuf, h->net->rev->client_version);
     /* subVersion: the ToriRS flag (net/torirs_control.h). The server sends
      * control frames only to a session whose login carried it. A reloaded
      * page presenting its resume token says it holds no game state, so the
      * server answers with a login burst rather than a resync. */
-    p4(&obuf, h->reconnect && h->net->resume_in_flight ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
+    p4_1234(&obuf, h->reconnect && h->net->resume_in_flight ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
                                                        : TORIRS_CONTROL_LOGIN_SUBVERSION);
-    p4(&obuf, 0); /* serverVersion */
+    p4_1234(&obuf, 0); /* serverVersion */
     p1(&obuf, h->net->client_type);   /* clientType (LoginClientType) */
     p1(&obuf, h->net->platform_type); /* platformType (LoginPlatformType) */
     p1(&obuf, 0); /* externalAuthType */
-    p2(&obuf, enclen);
-    pbuf(&obuf, enc, enclen);
-    pbuf(&obuf, body, bbuf.position);
+    p2_12(&obuf, enclen);
+    pdata(&obuf, enc, enclen);
+    pdata(&obuf, body, bbuf.position);
 
     h->out_len = (int)obuf.position;
     h->out_off = 0;
@@ -343,8 +343,8 @@ answer_proof_of_work(struct LoginOsrs* h, uint8_t const* payload, int len)
     struct RSCache_Buffer o;
     RSCache_BufferInit(&o, h->out, sizeof(h->out));
     p1(&o, OSRS_LOGIN_POW_REPLY);
-    p2(&o, 8);
-    p8(&o, (int64_t)result);
+    p2_12(&o, 8);
+    p8_12345678(&o, (int64_t)result);
     h->out_len = (int)o.position;
     h->out_off = 0;
     TORIRS_LOG("osrs login: proof of work solved (difficulty %d) -> %llu\n",
@@ -436,7 +436,7 @@ login_osrs_recv(void* handle, uint8_t const* data, int size)
                 break;
             struct RSCache_Buffer rbuf = { .data = h->in, .size = 9, .position = 0 };
             int status = g1(&rbuf);
-            uint64_t sid = (uint64_t)g8(&rbuf);
+            uint64_t sid = (uint64_t)g8_12345678(&rbuf);
             if( status != 0 )
             {
                 TORIRS_ERR("osrs login: connect rejected status=%d\n", status);
@@ -497,10 +497,10 @@ login_osrs_recv(void* handle, uint8_t const* data, int size)
                                                .size = LOGIN_OSRS_OK_BODY_BYTES,
                                                .position = 0 };
                 (void)g1(&rbuf); /* authenticator kind */
-                (void)g4(&rbuf); /* authenticator code */
+                (void)g4_1234(&rbuf); /* authenticator code */
                 h->staff_mod_level = g1(&rbuf);
                 (void)g1(&rbuf); /* playerMod */
-                int index = g2(&rbuf);
+                int index = g2_12(&rbuf);
                 h->local_index = index;
                 /* deob client.field770: kept, as the reference keeps it, for
                  * the free account's friend and ignore limits. */

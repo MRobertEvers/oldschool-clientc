@@ -23,12 +23,12 @@ write_curve_point(
     float tangent_out_x,
     float tangent_out_y)
 {
-    p2b(buffer, tick);
-    pf(buffer, value);
-    pf(buffer, tangent_in_x);
-    pf(buffer, tangent_in_y);
-    pf(buffer, tangent_out_x);
-    pf(buffer, tangent_out_y);
+    p2s_12(buffer, tick);
+    p4f_1234(buffer, value);
+    p4f_1234(buffer, tangent_in_x);
+    p4f_1234(buffer, tangent_in_y);
+    p4f_1234(buffer, tangent_out_x);
+    p4f_1234(buffer, tangent_out_y);
 }
 
 static void
@@ -41,18 +41,18 @@ test_step_tangent_sentinel(void)
 
     /* SkeletalSeq header. */
     p1(&encoded, 1);   /* version */
-    p2(&encoded, 42);  /* skeletal base id */
-    p2(&encoded, 0);   /* start (unused by the decoder) */
-    p2(&encoded, 5);   /* end (unused by the decoder) */
+    p2_12(&encoded, 42);  /* skeletal base id */
+    p2_12(&encoded, 0);   /* start (unused by the decoder) */
+    p2_12(&encoded, 5);   /* end (unused by the decoder) */
     p1(&encoded, 0);   /* pose id */
-    p2(&encoded, 1);   /* curve count */
+    p2_12(&encoded, 1);   /* curve count */
 
     /* One BONE curve on bone 0, rotation-X slot 0. */
     p1(&encoded, 1);
-    pshortsmart(&encoded, 0);
+    psmart1or2s(&encoded, 0);
     p1(&encoded, 1);
 
-    p2(&encoded, 3); /* three keyframes */
+    p2_12(&encoded, 3); /* three keyframes */
     p1(&encoded, 0); /* curve type */
     p1(&encoded, 0); /* start interpolation */
     p1(&encoded, 0); /* end interpolation */
@@ -108,9 +108,9 @@ write_curve_header(
     int end_interp)
 {
     p1(buffer, transform_type);
-    pshortsmart(buffer, index);
+    psmart1or2s(buffer, index);
     p1(buffer, curve_type);
-    p2(buffer, point_count);
+    p2_12(buffer, point_count);
     p1(buffer, 0);          /* curve's own type byte */
     p1(buffer, 0);          /* start interpolation */
     p1(buffer, end_interp); /* end interpolation */
@@ -139,11 +139,11 @@ test_group_curves(void)
     RSCache_BufferInitAlloc(&encoded, 0);
 
     p1(&encoded, 1);  /* version */
-    p2(&encoded, 42); /* skeletal base id */
-    p2(&encoded, 0);
-    p2(&encoded, 30);
+    p2_12(&encoded, 42); /* skeletal base id */
+    p2_12(&encoded, 0);
+    p2_12(&encoded, 30);
     p1(&encoded, 0); /* pose id */
-    p2(&encoded, 4); /* curve count */
+    p2_12(&encoded, 4); /* curve count */
 
     /* A bone curve, bone 0 rotation-X. */
     write_curve_header(&encoded, RSCACHE_ANIMAYA_TRANSFORM_BONE, 0, 1, 2, 0);

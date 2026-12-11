@@ -18,7 +18,7 @@ static const char kOptionContinue[] = "Continue";
 static char*
 read_jstring(struct RSCache_Buffer* buf)
 {
-    char* s = gcstring(buf);
+    char* s = gjstr(buf);
     return s ? s : RSCache_Strdup("");
 }
 
@@ -62,7 +62,7 @@ read_arguments(
         if( t == 0 )
         {
             args[i].type = RSCACHE_DAT2_COMPONENT_SCRIPT_VAR_INT;
-            args[i].value.i = (int32_t)g4(buf);
+            args[i].value.i = (int32_t)g4_1234(buf);
         }
         else
         {
@@ -94,7 +94,7 @@ read_triggers(
         return NULL;
     }
     for( int32_t i = 0; i < len; i++ )
-        t[i] = (int32_t)g4(buf);
+        t[i] = (int32_t)g4_1234(buf);
     *outLen = len;
     return t;
 }
@@ -286,11 +286,11 @@ RSCache_Dat2ComponentDecodeIf1(
     self->clickMask = 0;
     self->type = g1(buf);
     self->buttonType = g1(buf);
-    self->clientCode = g2(buf);
-    self->baseX = g2b(buf);
-    self->baseY = g2b(buf);
-    self->baseWidth = g2(buf);
-    self->baseHeight = g2(buf);
+    self->clientCode = g2_12(buf);
+    self->baseX = g2s_12(buf);
+    self->baseY = g2s_12(buf);
+    self->baseWidth = g2_12(buf);
+    self->baseHeight = g2_12(buf);
 
     self->heightMode = 0;
     self->xMode = 0;
@@ -298,13 +298,13 @@ RSCache_Dat2ComponentDecodeIf1(
     self->widthMode = 0;
 
     self->transparency = g1(buf);
-    self->layer = g2(buf);
+    self->layer = g2_12(buf);
     if( self->layer == 65535 )
         self->layer = -1;
     else
         self->layer += self->id & (int32_t)0xFFFF0000u;
 
-    self->linkedComponentId = g2(buf);
+    self->linkedComponentId = g2_12(buf);
     if( self->linkedComponentId == 65535 )
         self->linkedComponentId = -1;
 
@@ -317,7 +317,7 @@ RSCache_Dat2ComponentDecodeIf1(
         for( int32_t i = 0; i < condCount; i++ )
         {
             self->cs1ComparisonOpcodes[i] = g1(buf);
-            self->cs1ComparisonOperands[i] = g2(buf);
+            self->cs1ComparisonOperands[i] = g2_12(buf);
         }
     }
 
@@ -329,12 +329,12 @@ RSCache_Dat2ComponentDecodeIf1(
         self->cs1ScriptsLengths = RSCACHE_CALLOC((size_t)scriptCount, sizeof(int32_t));
         for( int32_t i = 0; i < scriptCount; i++ )
         {
-            int32_t opCount = g2(buf);
+            int32_t opCount = g2_12(buf);
             self->cs1ScriptsLengths[i] = opCount;
             self->cs1Scripts[i] = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)opCount);
             for( int32_t j = 0; j < opCount; j++ )
             {
-                int32_t v = g2(buf);
+                int32_t v = g2_12(buf);
                 self->cs1Scripts[i][j] = (v == 65535) ? -1 : v;
             }
         }
@@ -342,12 +342,12 @@ RSCache_Dat2ComponentDecodeIf1(
 
     if( self->type == 0 )
     {
-        self->scrollHeight = g2(buf);
+        self->scrollHeight = g2_12(buf);
         self->hidden = (g1(buf) == 1);
     }
     if( self->type == 1 )
     {
-        g2(buf);
+        g2_12(buf);
         g1(buf);
     }
     if( self->type == 2 )
@@ -383,9 +383,9 @@ RSCache_Dat2ComponentDecodeIf1(
             self->invSlotPresent[i] = (uint8_t)(flag == 1);
             if( flag == 1 )
             {
-                self->invSlotOffsetX[i] = g2b(buf);
-                self->invSlotOffsetY[i] = g2b(buf);
-                self->invSlotGraphicId[i] = (int32_t)g4(buf);
+                self->invSlotOffsetX[i] = g2s_12(buf);
+                self->invSlotOffsetY[i] = g2s_12(buf);
+                self->invSlotGraphicId[i] = (int32_t)g4_1234(buf);
             }
             else
                 self->invSlotGraphicId[i] = -1;
@@ -414,7 +414,7 @@ RSCache_Dat2ComponentDecodeIf1(
         self->textHorizontalAlignment = g1(buf);
         self->textVerticalAlignment = g1(buf);
         self->textLineHeight = g1(buf);
-        self->textFont = g2(buf);
+        self->textFont = g2_12(buf);
         if( self->textFont == 65535 )
             self->textFont = -1;
         self->textShadow = (g1(buf) == 1);
@@ -427,18 +427,18 @@ RSCache_Dat2ComponentDecodeIf1(
         self->activeText = read_jstring(buf);
     }
     if( self->type == 1 || self->type == 3 || self->type == 4 )
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
 
     if( self->type == 3 || self->type == 4 )
     {
-        self->activeColour = (int32_t)g4(buf);
-        self->overColour = (int32_t)g4(buf);
-        self->activeOverColour = (int32_t)g4(buf);
+        self->activeColour = (int32_t)g4_1234(buf);
+        self->overColour = (int32_t)g4_1234(buf);
+        self->activeOverColour = (int32_t)g4_1234(buf);
     }
     if( self->type == 5 )
     {
-        self->graphic = (int32_t)g4(buf);
-        self->activeGraphic = (int32_t)g4(buf);
+        self->graphic = (int32_t)g4_1234(buf);
+        self->activeGraphic = (int32_t)g4_1234(buf);
     }
     if( self->type == 6 )
     {
@@ -446,27 +446,27 @@ RSCache_Dat2ComponentDecodeIf1(
         self->anInt5909 = 1;
         if( rev_has_int_model_ids(rev) )
         {
-            self->modelId = (int32_t)g4(buf);
-            self->activeModelId = (int32_t)g4(buf);
+            self->modelId = (int32_t)g4_1234(buf);
+            self->activeModelId = (int32_t)g4_1234(buf);
         }
         else
         {
-            self->modelId = g2(buf);
+            self->modelId = g2_12(buf);
             if( self->modelId == 65535 )
                 self->modelId = -1;
-            self->activeModelId = g2(buf);
+            self->activeModelId = g2_12(buf);
             if( self->activeModelId == 65535 )
                 self->activeModelId = -1;
         }
-        self->modelSeqId = g2(buf);
+        self->modelSeqId = g2_12(buf);
         if( self->modelSeqId == 65535 )
             self->modelSeqId = -1;
-        self->activeAnimId = g2(buf);
+        self->activeAnimId = g2_12(buf);
         if( self->activeAnimId == 65535 )
             self->activeAnimId = -1;
-        self->modelZoom = g2(buf);
-        self->modelXAngle = g2(buf);
-        self->modelYAngle = g2(buf);
+        self->modelZoom = g2_12(buf);
+        self->modelXAngle = g2_12(buf);
+        self->modelYAngle = g2_12(buf);
     }
     if( self->type == 7 )
     {
@@ -477,13 +477,13 @@ RSCache_Dat2ComponentDecodeIf1(
         self->objTypes = RSCACHE_CALLOC((size_t)cells, sizeof(int32_t));
 
         self->textHorizontalAlignment = g1(buf);
-        self->textFont = g2(buf);
+        self->textFont = g2_12(buf);
         if( self->textFont == 65535 )
             self->textFont = -1;
         self->textShadow = (g1(buf) == 1);
-        self->color = (int32_t)g4(buf);
-        self->marginX = g2b(buf);
-        self->marginY = g2b(buf);
+        self->color = (int32_t)g4_1234(buf);
+        self->marginX = g2s_12(buf);
+        self->marginY = g2s_12(buf);
 
         int32_t local729 = g1(buf);
         if( local729 == 1 )
@@ -517,7 +517,7 @@ RSCache_Dat2ComponentDecodeIf1(
         self->targetVerb = read_jstring(buf);
         RSCACHE_FREE(self->targetText);
         self->targetText = read_jstring(buf);
-        int32_t local808 = g2(buf) & 0x3F;
+        int32_t local808 = g2_12(buf) & 0x3F;
         self->clickMask |= local808 << 11;
     }
     if( self->buttonType == 1 || self->buttonType == 4 || self->buttonType == 5 ||
@@ -612,18 +612,18 @@ decode_if3_rs2(
         self->pauseText = read_jstring(buf);
     }
 
-    self->clientCode = g2(buf);
-    self->baseX = g2b(buf);
-    self->baseY = g2b(buf);
-    self->baseWidth = g2(buf);
-    self->baseHeight = g2(buf);
+    self->clientCode = g2_12(buf);
+    self->baseX = g2s_12(buf);
+    self->baseY = g2s_12(buf);
+    self->baseWidth = g2_12(buf);
+    self->baseHeight = g2_12(buf);
 
-    self->widthMode = g1b(buf);
-    self->heightMode = g1b(buf);
-    self->xMode = g1b(buf);
-    self->yMode = g1b(buf);
+    self->widthMode = g1s(buf);
+    self->heightMode = g1s(buf);
+    self->xMode = g1s(buf);
+    self->yMode = g1s(buf);
 
-    self->layer = g2(buf);
+    self->layer = g2_12(buf);
     if( self->layer == 65535 )
         self->layer = -1;
     else
@@ -638,15 +638,15 @@ decode_if3_rs2(
 
     if( self->type == 0 )
     {
-        self->scrollWidth = g2(buf);
-        self->scrollHeight = g2(buf);
+        self->scrollWidth = g2_12(buf);
+        self->scrollHeight = g2_12(buf);
         if( version < 0 )
             self->noClickThrough = (g1(buf) == 1);
     }
     if( self->type == 5 )
     {
-        self->graphic = (int32_t)g4(buf);
-        self->angle = (int32_t)g2(buf);
+        self->graphic = (int32_t)g4_1234(buf);
+        self->angle = (int32_t)g2_12(buf);
         {
             uint8_t flags = (uint8_t)g1(buf);
             self->tiled = (flags & 0x1) != 0;
@@ -654,12 +654,12 @@ decode_if3_rs2(
         }
         self->transparency = g1(buf);
         self->outline = g1(buf);
-        self->graphicShadow = (int32_t)g4(buf);
+        self->graphicShadow = (int32_t)g4_1234(buf);
         /* Row swap first, then the in-row swap: vertical, then horizontal
          * (Class207.method1514 / method1518). */
         self->verticalFlip = (g1(buf) == 1);
         self->horizontalFlip = (g1(buf) == 1);
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
     }
     if( self->type == 6 )
     {
@@ -671,10 +671,10 @@ decode_if3_rs2(
          * u16 produced 32769 and shifted its complete type-6 viewport block.
          * BigSmart owns its own -1 sentinel; the older u16 form uses 65535. */
         if( (self->id >> 16) > 1144 )
-            self->modelId = gbigsmart(buf);
+            self->modelId = gsmart2or4null(buf);
         else
         {
-            self->modelId = g2(buf);
+            self->modelId = g2_12(buf);
             if( self->modelId == 65535 )
                 self->modelId = -1;
         }
@@ -687,44 +687,44 @@ decode_if3_rs2(
 
         if( has_viewport )
         {
-            self->modelXOffset = g2b(buf);
-            self->modelYOffset = g2b(buf);
-            self->modelXAngle = g2(buf);
-            self->modelZAngle = g2(buf);
-            self->modelYAngle = g2(buf);
-            self->modelZoom = g2(buf);
+            self->modelXOffset = g2s_12(buf);
+            self->modelYOffset = g2s_12(buf);
+            self->modelXAngle = g2_12(buf);
+            self->modelZAngle = g2_12(buf);
+            self->modelYAngle = g2_12(buf);
+            self->modelZoom = g2_12(buf);
         }
         else if( has_centred_viewport )
         {
-            self->modelXOffset = g2b(buf);
-            self->modelYOffset = g2b(buf);
-            self->anInt5907 = g2b(buf); /* z offset */
-            self->modelXAngle = g2(buf);
-            self->modelZAngle = g2(buf);
-            self->modelYAngle = g2(buf);
-            self->modelZoom = g2b(buf);
+            self->modelXOffset = g2s_12(buf);
+            self->modelYOffset = g2s_12(buf);
+            self->anInt5907 = g2s_12(buf); /* z offset */
+            self->modelXAngle = g2_12(buf);
+            self->modelZAngle = g2_12(buf);
+            self->modelYAngle = g2_12(buf);
+            self->modelZoom = g2s_12(buf);
         }
 
         if( (self->id >> 16) > 1144 )
-            self->modelSeqId = gbigsmart(buf);
+            self->modelSeqId = gsmart2or4null(buf);
         else
         {
-            self->modelSeqId = g2(buf);
+            self->modelSeqId = g2_12(buf);
             if( self->modelSeqId == 65535 )
                 self->modelSeqId = -1;
         }
         if( self->widthMode != 0 )
-            self->anInt5957 = g2(buf);
+            self->anInt5957 = g2_12(buf);
         if( self->heightMode != 0 )
-            self->anInt5920 = g2(buf);
+            self->anInt5920 = g2_12(buf);
     }
     if( self->type == 4 )
     {
         if( (self->id >> 16) > 1144 )
-            self->textFont = gbigsmart(buf);
+            self->textFont = gsmart2or4null(buf);
         else
         {
-            self->textFont = g2(buf);
+            self->textFont = g2_12(buf);
             if( self->textFont == 65535 )
                 self->textFont = -1;
         }
@@ -734,25 +734,25 @@ decode_if3_rs2(
         self->textHorizontalAlignment = g1(buf);
         self->textVerticalAlignment = g1(buf);
         self->textShadow = (g1(buf) == 1);
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
         self->transparency = g1(buf);
         if( version >= 0 )
             self->anInt5921 = g1(buf);
     }
     if( self->type == 3 )
     {
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
         self->fill = (g1(buf) == 1);
         self->transparency = g1(buf);
     }
     if( self->type == 9 )
     {
         self->lineWidth = g1(buf);
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
         self->lineDirection = (g1(buf) == 1);
     }
 
-    self->clickMask = g3(buf);
+    self->clickMask = g3_123(buf);
 
     /* Key bindings: a chain of (index nibble, 12-bit modifier, repeat, key code)
      * records terminated by a zero lead byte. The lead byte doubles as the high
@@ -812,12 +812,12 @@ decode_if3_rs2(
             self->opCursors = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)self->opCursorsLen);
             for( int32_t i = 0; i < self->opCursorsLen; i++ )
                 self->opCursors[i] = -1;
-            self->opCursors[slot] = g2(buf);
+            self->opCursors[slot] = g2_12(buf);
         }
         if( cursor_count > 1 )
         {
             int32_t slot = g1(buf);
-            int32_t cursor = g2(buf);
+            int32_t cursor = g2_12(buf);
             if( self->opCursors && slot >= 0 && slot < self->opCursorsLen )
                 self->opCursors[slot] = cursor;
         }
@@ -842,21 +842,21 @@ decode_if3_rs2(
      * Missing it left every widget carrying one six bytes short of its file. */
     if( ((self->clickMask >> 11) & 0x7F) != 0 )
     {
-        int32_t target_mask = g2(buf);
+        int32_t target_mask = g2_12(buf);
         if( target_mask == 65535 )
             target_mask = -1;
         self->serverActiveProperties.targetMask = target_mask;
-        self->anInt5930 = g2(buf);
+        self->anInt5930 = g2_12(buf);
         if( self->anInt5930 == 65535 )
             self->anInt5930 = -1;
-        self->anInt5890 = g2(buf);
+        self->anInt5890 = g2_12(buf);
         if( self->anInt5890 == 65535 )
             self->anInt5890 = -1;
     }
 
     if( version >= 0 )
     {
-        self->anInt5909 = g2(buf);
+        self->anInt5909 = g2_12(buf);
         if( self->anInt5909 == 65535 )
             self->anInt5909 = -1;
     }
@@ -870,13 +870,13 @@ decode_if3_rs2(
         int32_t count = g1(buf);
         for( int32_t i = 0; i < count; i++ )
         {
-            g3(buf);
-            g4(buf);
+            g3_123(buf);
+            g4_1234(buf);
         }
         count = g1(buf);
         for( int32_t i = 0; i < count; i++ )
         {
-            g3(buf);
+            g3_123(buf);
             RSCACHE_FREE(read_jstring(buf));
         }
     }
@@ -932,26 +932,26 @@ RSCache_Dat2ComponentDecodeIf3(
     g1(buf); // Skips the 255 marker
 
     self->type = g1(buf);
-    self->clientCode = g2(buf);
-    self->baseX = g2b(buf);
-    self->baseY = g2b(buf);
+    self->clientCode = g2_12(buf);
+    self->baseX = g2s_12(buf);
+    self->baseY = g2s_12(buf);
     if( self->type == 9 )
     {
-        self->baseWidth = g2b(buf);
-        self->baseHeight = g2b(buf);
+        self->baseWidth = g2s_12(buf);
+        self->baseHeight = g2s_12(buf);
     }
     else
     {
-        self->baseWidth = g2(buf);
-        self->baseHeight = g2(buf);
+        self->baseWidth = g2_12(buf);
+        self->baseHeight = g2_12(buf);
     }
 
-    self->widthMode = g1b(buf);
-    self->heightMode = g1b(buf);
-    self->xMode = g1b(buf);
-    self->yMode = g1b(buf);
+    self->widthMode = g1s(buf);
+    self->heightMode = g1s(buf);
+    self->xMode = g1s(buf);
+    self->yMode = g1s(buf);
 
-    self->layer = g2(buf);
+    self->layer = g2_12(buf);
     if( self->layer == 65535 )
         self->layer = -1;
     else
@@ -961,14 +961,14 @@ RSCache_Dat2ComponentDecodeIf3(
 
     if( self->type == 0 )
     {
-        self->scrollWidth = g2(buf);
-        self->scrollHeight = g2(buf);
+        self->scrollWidth = g2_12(buf);
+        self->scrollHeight = g2_12(buf);
         self->noClickThrough = (g1(buf) == 1);
     }
     if( self->type == 5 )
     {
-        self->graphic = (int32_t)g4(buf);
-        self->angle = (int32_t)g2(buf);
+        self->graphic = (int32_t)g4_1234(buf);
+        self->angle = (int32_t)g2_12(buf);
         {
             uint8_t flags = (uint8_t)g1(buf);
             self->alpha = (flags & 0x2) != 0;
@@ -976,12 +976,12 @@ RSCache_Dat2ComponentDecodeIf3(
         }
         self->transparency = g1(buf);
         self->outline = g1(buf);
-        self->graphicShadow = (int32_t)g4(buf);
+        self->graphicShadow = (int32_t)g4_1234(buf);
         if( rev_is_643(rev) )
         {
             self->horizontalFlip = (g1(buf) == 1);
             self->verticalFlip = (g1(buf) == 1);
-            self->color = (int32_t)g4(buf);
+            self->color = (int32_t)g4_1234(buf);
         }
         else
         {
@@ -994,33 +994,33 @@ RSCache_Dat2ComponentDecodeIf3(
         self->modelType = 1;
         if( rev_has_int_model_ids(rev) )
         {
-            self->modelId = (int32_t)g4(buf);
+            self->modelId = (int32_t)g4_1234(buf);
         }
         else
         {
-            self->modelId = g2(buf);
+            self->modelId = g2_12(buf);
             if( self->modelId == 65535 )
                 self->modelId = -1;
         }
-        self->modelXOffset = g2b(buf);
-        self->modelYOffset = g2b(buf);
-        self->modelXAngle = g2(buf);
-        self->modelYAngle = g2(buf);
-        self->modelZAngle = g2(buf);
-        self->modelZoom = g2(buf);
-        self->modelSeqId = g2(buf);
+        self->modelXOffset = g2s_12(buf);
+        self->modelYOffset = g2s_12(buf);
+        self->modelXAngle = g2_12(buf);
+        self->modelYAngle = g2_12(buf);
+        self->modelZAngle = g2_12(buf);
+        self->modelZoom = g2_12(buf);
+        self->modelSeqId = g2_12(buf);
         if( self->modelSeqId == 65535 )
             self->modelSeqId = -1;
         self->modelOrthographic = (g1(buf) == 1);
-        self->aShort50 = (int16_t)g2(buf);
+        self->aShort50 = (int16_t)g2_12(buf);
         if( rev_is_643(rev) )
         {
-            self->aShort49 = (int16_t)g2(buf);
+            self->aShort49 = (int16_t)g2_12(buf);
             self->aBoolean411 = (g1(buf) == 1);
             if( self->widthMode != 0 )
-                self->anInt5957 = g2(buf);
+                self->anInt5957 = g2_12(buf);
             if( self->heightMode != 0 )
-                self->anInt5920 = g2(buf);
+                self->anInt5920 = g2_12(buf);
         }
         else
         {
@@ -1030,14 +1030,14 @@ RSCache_Dat2ComponentDecodeIf3(
              * misaligns the rest of the file. */
             if( self->widthMode != 0 || self->heightMode != 0 )
             {
-                self->anInt5957 = g2(buf);
-                self->anInt5920 = g2(buf);
+                self->anInt5957 = g2_12(buf);
+                self->anInt5920 = g2_12(buf);
             }
         }
     }
     if( self->type == 4 )
     {
-        self->textFont = g2(buf);
+        self->textFont = g2_12(buf);
         if( self->textFont == 65535 )
             self->textFont = -1;
         RSCACHE_FREE(self->text);
@@ -1046,22 +1046,22 @@ RSCache_Dat2ComponentDecodeIf3(
         self->textHorizontalAlignment = g1(buf);
         self->textVerticalAlignment = g1(buf);
         self->textShadow = (g1(buf) == 1);
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
     }
     if( self->type == 3 )
     {
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
         self->fill = (g1(buf) == 1);
         self->transparency = g1(buf);
     }
     if( self->type == 9 )
     {
         self->lineWidth = g1(buf);
-        self->color = (int32_t)g4(buf);
+        self->color = (int32_t)g4_1234(buf);
         self->lineDirection = (g1(buf) == 1);
     }
 
-    self->clickMask = g3(buf);
+    self->clickMask = g3_123(buf);
     RSCACHE_FREE(self->name);
     self->name = read_jstring(buf);
 
@@ -1123,7 +1123,7 @@ write_jstring(
     struct RSCache_Buffer* buf,
     const char* str)
 {
-    pjstr(buf, str ? str : "", RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buf, str ? str : "");
 }
 
 /**
@@ -1141,7 +1141,7 @@ write_jstring(
  * Two things genuinely cannot come back, and both are recorded rather than
  * papered over:
  *
- *   - **type 1 discards three bytes** (`g2` then `g1`) without storing them, so
+ *   - **type 1 discards three bytes** (`g2_12` then `g1`) without storing them, so
  *     they re-encode as zeros. Same class as the lossy config decoders in
  *     EXCEPTIONS.md B2.
  *   - **an empty `option` decodes to a default** ("Ok" / "Select" / "Continue")
@@ -1162,47 +1162,47 @@ component_encode_if1(
 
     p1(&buf, self->type);
     p1(&buf, self->buttonType);
-    p2(&buf, self->clientCode);
-    p2(&buf, self->baseX);
-    p2(&buf, self->baseY);
-    p2(&buf, self->baseWidth);
-    p2(&buf, self->baseHeight);
+    p2_12(&buf, self->clientCode);
+    p2_12(&buf, self->baseX);
+    p2_12(&buf, self->baseY);
+    p2_12(&buf, self->baseWidth);
+    p2_12(&buf, self->baseHeight);
     p1(&buf, self->transparency);
 
     if( self->layer == -1 )
-        p2(&buf, 65535);
+        p2_12(&buf, 65535);
     else
-        p2(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
-    p2(&buf, self->linkedComponentId == -1 ? 65535 : (self->linkedComponentId & 0xFFFF));
+        p2_12(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
+    p2_12(&buf, self->linkedComponentId == -1 ? 65535 : (self->linkedComponentId & 0xFFFF));
 
     p1(&buf, self->cs1ComparisonLen);
     for( int32_t i = 0; i < self->cs1ComparisonLen; i++ )
     {
         p1(&buf, self->cs1ComparisonOpcodes[i]);
-        p2(&buf, self->cs1ComparisonOperands[i]);
+        p2_12(&buf, self->cs1ComparisonOperands[i]);
     }
 
     p1(&buf, self->cs1ScriptsLen);
     for( int32_t i = 0; i < self->cs1ScriptsLen; i++ )
     {
         int32_t op_count = self->cs1ScriptsLengths[i];
-        p2(&buf, op_count);
+        p2_12(&buf, op_count);
         for( int32_t j = 0; j < op_count; j++ )
         {
             int32_t value = self->cs1Scripts[i][j];
-            p2(&buf, value == -1 ? 65535 : (value & 0xFFFF));
+            p2_12(&buf, value == -1 ? 65535 : (value & 0xFFFF));
         }
     }
 
     if( self->type == 0 )
     {
-        p2(&buf, self->scrollHeight);
+        p2_12(&buf, self->scrollHeight);
         p1(&buf, self->hidden ? 1 : 0);
     }
     if( self->type == 1 )
     {
         /* Read and discarded on the way in — see the note above. */
-        p2(&buf, 0);
+        p2_12(&buf, 0);
         p1(&buf, 0);
     }
     if( self->type == 2 )
@@ -1221,9 +1221,9 @@ component_encode_if1(
             p1(&buf, present ? 1 : 0);
             if( present )
             {
-                p2(&buf, self->invSlotOffsetX[i]);
-                p2(&buf, self->invSlotOffsetY[i]);
-                p4(&buf, self->invSlotGraphicId[i]);
+                p2_12(&buf, self->invSlotOffsetX[i]);
+                p2_12(&buf, self->invSlotOffsetY[i]);
+                p4_1234(&buf, self->invSlotGraphicId[i]);
             }
         }
         for( int i = 0; i < 5; i++ )
@@ -1237,7 +1237,7 @@ component_encode_if1(
         p1(&buf, self->textHorizontalAlignment);
         p1(&buf, self->textVerticalAlignment);
         p1(&buf, self->textLineHeight);
-        p2(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
+        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
         p1(&buf, self->textShadow ? 1 : 0);
     }
     if( self->type == 4 )
@@ -1246,44 +1246,44 @@ component_encode_if1(
         write_jstring(&buf, self->activeText);
     }
     if( self->type == 1 || self->type == 3 || self->type == 4 )
-        p4(&buf, self->color);
+        p4_1234(&buf, self->color);
     if( self->type == 3 || self->type == 4 )
     {
-        p4(&buf, self->activeColour);
-        p4(&buf, self->overColour);
-        p4(&buf, self->activeOverColour);
+        p4_1234(&buf, self->activeColour);
+        p4_1234(&buf, self->overColour);
+        p4_1234(&buf, self->activeOverColour);
     }
     if( self->type == 5 )
     {
-        p4(&buf, self->graphic);
-        p4(&buf, self->activeGraphic);
+        p4_1234(&buf, self->graphic);
+        p4_1234(&buf, self->activeGraphic);
     }
     if( self->type == 6 )
     {
         if( rev_has_int_model_ids(rev) )
         {
-            p4(&buf, self->modelId);
-            p4(&buf, self->activeModelId);
+            p4_1234(&buf, self->modelId);
+            p4_1234(&buf, self->activeModelId);
         }
         else
         {
-            p2(&buf, self->modelId == -1 ? 65535 : (self->modelId & 0xFFFF));
-            p2(&buf, self->activeModelId == -1 ? 65535 : (self->activeModelId & 0xFFFF));
+            p2_12(&buf, self->modelId == -1 ? 65535 : (self->modelId & 0xFFFF));
+            p2_12(&buf, self->activeModelId == -1 ? 65535 : (self->activeModelId & 0xFFFF));
         }
-        p2(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
-        p2(&buf, self->activeAnimId == -1 ? 65535 : (self->activeAnimId & 0xFFFF));
-        p2(&buf, self->modelZoom);
-        p2(&buf, self->modelXAngle);
-        p2(&buf, self->modelYAngle);
+        p2_12(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
+        p2_12(&buf, self->activeAnimId == -1 ? 65535 : (self->activeAnimId & 0xFFFF));
+        p2_12(&buf, self->modelZoom);
+        p2_12(&buf, self->modelXAngle);
+        p2_12(&buf, self->modelYAngle);
     }
     if( self->type == 7 )
     {
         p1(&buf, self->textHorizontalAlignment);
-        p2(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
+        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
         p1(&buf, self->textShadow ? 1 : 0);
-        p4(&buf, self->color);
-        p2(&buf, self->marginX);
-        p2(&buf, self->marginY);
+        p4_1234(&buf, self->color);
+        p2_12(&buf, self->marginX);
+        p2_12(&buf, self->marginY);
         p1(&buf, (self->clickMask & 0x40000000) ? 1 : 0);
         for( int i = 0; i < 5; i++ )
             write_jstring(&buf, self->objOps ? self->objOps[i] : NULL);
@@ -1295,7 +1295,7 @@ component_encode_if1(
     {
         write_jstring(&buf, self->targetVerb);
         write_jstring(&buf, self->targetText);
-        p2(&buf, (self->clickMask >> 11) & 0x3F);
+        p2_12(&buf, (self->clickMask >> 11) & 0x3F);
     }
     if( self->buttonType == 1 || self->buttonType == 4 || self->buttonType == 5 ||
         self->buttonType == 6 )
@@ -1328,7 +1328,7 @@ write_arguments(
         if( args[i].type == RSCACHE_DAT2_COMPONENT_SCRIPT_VAR_INT )
         {
             p1(buf, 0);
-            p4(buf, args[i].value.i);
+            p4_1234(buf, args[i].value.i);
         }
         else
         {
@@ -1354,7 +1354,7 @@ write_triggers(
     }
     p1(buf, len);
     for( int32_t i = 0; i < len; i++ )
-        p4(buf, triggers[i]);
+        p4_1234(buf, triggers[i]);
 }
 
 static uint32_t
@@ -1461,11 +1461,11 @@ RSCache_Dat2ComponentEncodeIf3(
 
     p1(&buf, 255); /* the IF3 marker the decoder skips */
     p1(&buf, self->type);
-    p2(&buf, self->clientCode);
-    p2(&buf, self->baseX);
-    p2(&buf, self->baseY);
-    p2(&buf, self->baseWidth);
-    p2(&buf, self->baseHeight);
+    p2_12(&buf, self->clientCode);
+    p2_12(&buf, self->baseX);
+    p2_12(&buf, self->baseY);
+    p2_12(&buf, self->baseWidth);
+    p2_12(&buf, self->baseHeight);
 
     p1(&buf, (uint8_t)self->widthMode);
     p1(&buf, (uint8_t)self->heightMode);
@@ -1474,26 +1474,26 @@ RSCache_Dat2ComponentEncodeIf3(
 
     /* Stored relative to the owning interface; the decoder adds it back. */
     if( self->layer == -1 )
-        p2(&buf, 65535);
+        p2_12(&buf, 65535);
     else
-        p2(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
+        p2_12(&buf, (self->layer - (self->id & (int32_t)0xFFFF0000u)) & 0xFFFF);
 
     p1(&buf, self->hidden ? 1 : 0);
 
     if( self->type == 0 )
     {
-        p2(&buf, self->scrollWidth);
-        p2(&buf, self->scrollHeight);
+        p2_12(&buf, self->scrollWidth);
+        p2_12(&buf, self->scrollHeight);
         p1(&buf, self->noClickThrough ? 1 : 0);
     }
     if( self->type == 5 )
     {
-        p4(&buf, self->graphic);
-        p2(&buf, self->angle);
+        p4_1234(&buf, self->graphic);
+        p2_12(&buf, self->angle);
         p1(&buf, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
         p1(&buf, self->transparency);
         p1(&buf, self->outline);
-        p4(&buf, self->graphicShadow);
+        p4_1234(&buf, self->graphicShadow);
         p1(&buf, self->verticalFlip ? 1 : 0);
         p1(&buf, self->horizontalFlip ? 1 : 0);
     }
@@ -1501,54 +1501,54 @@ RSCache_Dat2ComponentEncodeIf3(
     {
         if( rev_has_int_model_ids(rev) )
         {
-            p4(&buf, self->modelId);
+            p4_1234(&buf, self->modelId);
         }
         else
         {
-            p2(&buf, self->modelId == -1 ? 65535 : (self->modelId & 0xFFFF));
+            p2_12(&buf, self->modelId == -1 ? 65535 : (self->modelId & 0xFFFF));
         }
-        p2(&buf, self->modelXOffset);
-        p2(&buf, self->modelYOffset);
-        p2(&buf, self->modelXAngle);
-        p2(&buf, self->modelYAngle);
-        p2(&buf, self->modelZAngle);
-        p2(&buf, self->modelZoom);
-        p2(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
+        p2_12(&buf, self->modelXOffset);
+        p2_12(&buf, self->modelYOffset);
+        p2_12(&buf, self->modelXAngle);
+        p2_12(&buf, self->modelYAngle);
+        p2_12(&buf, self->modelZAngle);
+        p2_12(&buf, self->modelZoom);
+        p2_12(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
         p1(&buf, self->modelOrthographic ? 1 : 0);
-        p2(&buf, (uint16_t)self->aShort50);
+        p2_12(&buf, (uint16_t)self->aShort50);
         /* Both override shorts travel together whenever either size mode is
          * dynamic — see the decoder's note; gating them separately misaligns
          * everything after. */
         if( self->widthMode != 0 || self->heightMode != 0 )
         {
-            p2(&buf, self->anInt5957);
-            p2(&buf, self->anInt5920);
+            p2_12(&buf, self->anInt5957);
+            p2_12(&buf, self->anInt5920);
         }
     }
     if( self->type == 4 )
     {
-        p2(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
+        p2_12(&buf, self->textFont == -1 ? 65535 : (self->textFont & 0xFFFF));
         write_jstring(&buf, self->text);
         p1(&buf, self->textLineHeight);
         p1(&buf, self->textHorizontalAlignment);
         p1(&buf, self->textVerticalAlignment);
         p1(&buf, self->textShadow ? 1 : 0);
-        p4(&buf, self->color);
+        p4_1234(&buf, self->color);
     }
     if( self->type == 3 )
     {
-        p4(&buf, self->color);
+        p4_1234(&buf, self->color);
         p1(&buf, self->fill ? 1 : 0);
         p1(&buf, self->transparency);
     }
     if( self->type == 9 )
     {
         p1(&buf, self->lineWidth);
-        p4(&buf, self->color);
+        p4_1234(&buf, self->color);
         p1(&buf, self->lineDirection ? 1 : 0);
     }
 
-    p3(&buf, self->clickMask);
+    p3_123(&buf, self->clickMask);
     write_jstring(&buf, self->name);
 
     /* The decoder only allocates when the count is positive, so an all-NULL ops

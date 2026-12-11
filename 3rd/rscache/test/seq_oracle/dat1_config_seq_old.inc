@@ -10,7 +10,7 @@
 #include <string.h>
 
 // SeqType.unpack (LostCity JavaClient):
-// code 1: frameCount, then per frame: frame g2, iframe g2 (65535 -> -1), delay g2
+// code 1: frameCount, then per frame: frame g2, iframe g2_12 (65535 -> -1), delay g2
 // code 2: loops        code 3: walkmerge list (terminated with 9999999)
 // code 4: stretches    code 5: priority
 // code 6/7: replaceheldleft/right   code 8: maxloops
@@ -55,15 +55,15 @@ RSCache_Dat1ConfigSeqDecodeOp(
         for( int i = 0; i < seq->frame_count; i++ )
         {
             int iframe;
-            seq->frames[i] = g2(buffer);
-            iframe = g2(buffer);
+            seq->frames[i] = g2_12(buffer);
+            iframe = g2_12(buffer);
             seq->iframes[i] = iframe == 65535 ? -1 : iframe;
-            seq->delay[i] = g2(buffer);
+            seq->delay[i] = g2_12(buffer);
         }
         break;
     }
     case 2:
-        seq->loops = g2(buffer);
+        seq->loops = g2_12(buffer);
         break;
     case 3:
     {
@@ -83,10 +83,10 @@ RSCache_Dat1ConfigSeqDecodeOp(
         seq->priority = g1(buffer);
         break;
     case 6:
-        seq->replaceheldleft = g2(buffer);
+        seq->replaceheldleft = g2_12(buffer);
         break;
     case 7:
-        seq->replaceheldright = g2(buffer);
+        seq->replaceheldright = g2_12(buffer);
         break;
     case 8:
         seq->maxloops = g1(buffer);
@@ -167,7 +167,7 @@ RSCache_Dat1ConfigSeqListNewDecode(
     memset(list, 0, sizeof(*list));
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
-    count = g2(&buffer);
+    count = g2_12(&buffer);
     if( count <= 0 )
         return list;
 
@@ -256,15 +256,15 @@ RSCache_Dat1ConfigSeqEncode(
         p1(&buffer, seq->frame_count);
         for( int i = 0; i < seq->frame_count; i++ )
         {
-            p2(&buffer, seq->frames[i]);
-            p2(&buffer, seq->iframes[i] == -1 ? 65535 : seq->iframes[i]);
-            p2(&buffer, seq->delay[i]);
+            p2_12(&buffer, seq->frames[i]);
+            p2_12(&buffer, seq->iframes[i] == -1 ? 65535 : seq->iframes[i]);
+            p2_12(&buffer, seq->delay[i]);
         }
     }
     if( seq->loops != -1 )
     {
         p1(&buffer, 2);
-        p2(&buffer, seq->loops);
+        p2_12(&buffer, seq->loops);
     }
     {
         int wm = walkmerge_count(seq);
@@ -287,12 +287,12 @@ RSCache_Dat1ConfigSeqEncode(
     if( seq->replaceheldleft != -1 )
     {
         p1(&buffer, 6);
-        p2(&buffer, seq->replaceheldleft);
+        p2_12(&buffer, seq->replaceheldleft);
     }
     if( seq->replaceheldright != -1 )
     {
         p1(&buffer, 7);
-        p2(&buffer, seq->replaceheldright);
+        p2_12(&buffer, seq->replaceheldright);
     }
     if( seq->maxloops != 99 )
     {
@@ -343,7 +343,7 @@ RSCache_Dat1ConfigSeqListEncode(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
-    p2(&buffer, list->seqs_count);
+    p2_12(&buffer, list->seqs_count);
     for( int i = 0; i < list->seqs_count; i++ )
     {
         uint32_t written = RSCache_Dat1ConfigSeqEncode(

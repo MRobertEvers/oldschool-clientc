@@ -19,7 +19,7 @@
  *
  * "bigsmart" is the deob's method13607: high bit set means a 4-byte value
  * masked with 0x7FFFFFFF, otherwise a u16 in which 32767 means -1. That is
- * RSCache_BufferReadBigSmart exactly.
+ * RSCache_BufferGsmart2or4null exactly.
  */
 
 const char* const RSCache_Dat2DefaultsSpriteSlotNames[RSCACHE_DAT2_DEFAULTS_SPRITE_COUNT] = {
@@ -126,7 +126,7 @@ RSCache_Dat2DefaultsDecode(
         case 1:
             if( remaining(&buffer) < 3 )
                 return 0;
-            out->legacy_value = g3(&buffer);
+            out->legacy_value = g3_123(&buffer);
             out->has_legacy_value = 1;
             break;
 
@@ -140,13 +140,13 @@ RSCache_Dat2DefaultsDecode(
             {
                 if( !bigsmart_fits(&buffer) )
                     return 0;
-                out->sprite_ids[i] = gbigsmart(&buffer);
+                out->sprite_ids[i] = gsmart2or4null(&buffer);
             }
             if( opcode == 6 )
             {
                 if( !bigsmart_fits(&buffer) )
                     return 0;
-                out->sprite_trailer = gbigsmart(&buffer);
+                out->sprite_trailer = gsmart2or4null(&buffer);
             }
             out->sprite_opcode = opcode;
             break;
@@ -158,7 +158,7 @@ RSCache_Dat2DefaultsDecode(
             for( int row = 0; row < RSCACHE_DAT2_DEFAULTS_RAMP_ROWS; row++ )
             {
                 for( int stop = 0; stop < RSCACHE_DAT2_DEFAULTS_RAMP_STOPS; stop++ )
-                    out->ramps[row][stop] = g3(&buffer);
+                    out->ramps[row][stop] = g3_123(&buffer);
             }
             out->has_ramps = 1;
             break;
@@ -175,7 +175,7 @@ RSCache_Dat2DefaultsDecode(
             {
                 if( !bigsmart_fits(&buffer) )
                     return 0;
-                out->model_ids[i] = gbigsmart(&buffer);
+                out->model_ids[i] = gsmart2or4null(&buffer);
             }
             out->has_models = 1;
             break;
@@ -184,7 +184,7 @@ RSCache_Dat2DefaultsDecode(
             if( remaining(&buffer) < RSCACHE_DAT2_DEFAULTS_MODEL_COUNT * 4u )
                 return 0;
             for( int i = 0; i < RSCACHE_DAT2_DEFAULTS_MODEL_COUNT; i++ )
-                out->model_ids[i] = g4(&buffer);
+                out->model_ids[i] = g4_1234(&buffer);
             out->has_models = 1;
             break;
 
@@ -240,33 +240,33 @@ RSCache_Dat2DefaultsEncode(
         switch( opcode )
         {
         case 1:
-            p3(&buffer, defaults->legacy_value);
+            p3_123(&buffer, defaults->legacy_value);
             break;
 
         case 2:
         case 6:
             for( int j = 0; j < RSCACHE_DAT2_DEFAULTS_SPRITE_COUNT; j++ )
-                pbigsmart(&buffer, defaults->sprite_ids[j]);
+                psmart2or4null(&buffer, defaults->sprite_ids[j]);
             if( opcode == 6 )
-                pbigsmart(&buffer, defaults->sprite_trailer);
+                psmart2or4null(&buffer, defaults->sprite_trailer);
             break;
 
         case 3:
             for( int row = 0; row < RSCACHE_DAT2_DEFAULTS_RAMP_ROWS; row++ )
             {
                 for( int stop = 0; stop < RSCACHE_DAT2_DEFAULTS_RAMP_STOPS; stop++ )
-                    p3(&buffer, defaults->ramps[row][stop]);
+                    p3_123(&buffer, defaults->ramps[row][stop]);
             }
             break;
 
         case 4:
             for( int j = 0; j < RSCACHE_DAT2_DEFAULTS_MODEL_COUNT; j++ )
-                pbigsmart(&buffer, defaults->model_ids[j]);
+                psmart2or4null(&buffer, defaults->model_ids[j]);
             break;
 
         case 5:
             for( int j = 0; j < RSCACHE_DAT2_DEFAULTS_MODEL_COUNT; j++ )
-                p4(&buffer, defaults->model_ids[j]);
+                p4_1234(&buffer, defaults->model_ids[j]);
             break;
 
         default:
@@ -331,11 +331,11 @@ RSCache_Dat2DefaultsColoursDecode(
     buffer.position = 0;
     buffer.owns_data = false;
 
-    out->colours[0] = g3(&buffer);
+    out->colours[0] = g3_123(&buffer);
     for( int i = 1; i < stops; i++ )
     {
         out->intervals[i - 1] = g1(&buffer);
-        out->colours[i] = g3(&buffer);
+        out->colours[i] = g3_123(&buffer);
     }
     return 1;
 }
@@ -368,11 +368,11 @@ RSCache_Dat2DefaultsColoursEncode(
     buffer.position = 0;
     buffer.owns_data = false;
 
-    p3(&buffer, colours->colours[0]);
+    p3_123(&buffer, colours->colours[0]);
     for( int i = 1; i < colours->stop_count; i++ )
     {
         p1(&buffer, colours->intervals[i - 1]);
-        p3(&buffer, colours->colours[i]);
+        p3_123(&buffer, colours->colours[i]);
     }
     return buffer.position;
 }

@@ -17,8 +17,8 @@ texture_decode_simplified(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)length);
 
-    int sprite_id = g2(&buffer);
-    def->average_hsl = g2(&buffer);
+    int sprite_id = g2_12(&buffer);
+    def->average_hsl = g2_12(&buffer);
     def->opaque = g1(&buffer) == 1;
     def->animation_direction = g1(&buffer);
     def->animation_speed = g1(&buffer);
@@ -49,8 +49,8 @@ RSCache_Dat2TextureEncodeProfile(
     if( RSCache_Dat2TextureCodecVersion(cache) == RSCACHE_CODEC_TEXTURE_V2 )
     {
         /* Simplified record: a fixed seven bytes, one sprite. */
-        p2(&buffer, texture->sprite_ids_count > 0 ? texture->sprite_ids[0] : 0);
-        p2(&buffer, texture->average_hsl);
+        p2_12(&buffer, texture->sprite_ids_count > 0 ? texture->sprite_ids[0] : 0);
+        p2_12(&buffer, texture->average_hsl);
         p1(&buffer, texture->opaque ? 1 : 0);
         p1(&buffer, texture->animation_direction);
         p1(&buffer, texture->animation_speed);
@@ -61,12 +61,12 @@ RSCache_Dat2TextureEncodeProfile(
      * stream, so every field is always written. */
     int count = texture->sprite_ids_count;
 
-    p2(&buffer, texture->average_hsl);
+    p2_12(&buffer, texture->average_hsl);
     p1(&buffer, texture->opaque ? 1 : 0);
     p1(&buffer, count);
 
     for( int i = 0; i < count; i++ )
-        p2(&buffer, texture->sprite_ids[i]);
+        p2_12(&buffer, texture->sprite_ids[i]);
 
     if( count > 1 )
     {
@@ -81,7 +81,7 @@ RSCache_Dat2TextureEncodeProfile(
     }
 
     for( int i = 0; i < count; i++ )
-        p4(&buffer, texture->transforms ? texture->transforms[i] : 0);
+        p4_1234(&buffer, texture->transforms ? texture->transforms[i] : 0);
 
     p1(&buffer, texture->animation_direction);
     p1(&buffer, texture->animation_speed);
@@ -152,8 +152,8 @@ RSCache_Dat2TextureDecodeInplace(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)length);
 
-    def->average_hsl = g2(&buffer);
-    def->opaque = g1b(&buffer) != 0;
+    def->average_hsl = g2_12(&buffer);
+    def->opaque = g1s(&buffer) != 0;
 
     int count = g1(&buffer);
     def->sprite_ids_count = count;
@@ -162,7 +162,7 @@ RSCache_Dat2TextureDecodeInplace(
     assert(def->sprite_ids);
 
     for( int i = 0; i < count; i++ )
-        def->sprite_ids[i] = g2(&buffer);
+        def->sprite_ids[i] = g2_12(&buffer);
 
     if( count > 1 )
     {
@@ -184,7 +184,7 @@ RSCache_Dat2TextureDecodeInplace(
     assert(def->transforms);
 
     for( int i = 0; i < count; i++ )
-        def->transforms[i] = g4(&buffer);
+        def->transforms[i] = g4_1234(&buffer);
 
     def->animation_direction = g1(&buffer);
     def->animation_speed = g1(&buffer);

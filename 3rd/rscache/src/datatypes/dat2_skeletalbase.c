@@ -255,7 +255,7 @@ RSCache_Dat2SkeletalBaseNewDecodeTail(
     buffer.size = (uint32_t)tail_size;
     buffer.position = 0;
 
-    bone_count = g2(&buffer);
+    bone_count = g2_12(&buffer);
     if( bone_count <= 0 )
         return NULL;
     pose_count = g1(&buffer);
@@ -285,7 +285,7 @@ RSCache_Dat2SkeletalBaseNewDecodeTail(
         struct RSCache_Dat2SkeletalBone* bone = &base->bones[bi];
 
         bone->pose_count = pose_count;
-        bone->parent_id = g2b(&buffer);
+        bone->parent_id = g2s_12(&buffer);
 
         bone->local_matrices = RSCACHE_CALLOC((size_t)pose_count, sizeof(RSCache_SkeletalMat4));
         bone->model_matrices = RSCACHE_CALLOC((size_t)pose_count, sizeof(RSCache_SkeletalMat4));
@@ -300,11 +300,11 @@ RSCache_Dat2SkeletalBaseNewDecodeTail(
         {
             float* lm = bone->local_matrices[p];
             for( int e = 0; e < 16; e++ )
-                lm[e] = gf(&buffer);
+                lm[e] = g4f_1234(&buffer);
             /* 3 trailing floats per pose the client never reads. */
-            gf(&buffer);
-            gf(&buffer);
-            gf(&buffer);
+            g4f_1234(&buffer);
+            g4f_1234(&buffer);
+            g4f_1234(&buffer);
         }
         if( !skb_bone_extract_transformations(bone) )
         {
