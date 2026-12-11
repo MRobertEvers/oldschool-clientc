@@ -332,6 +332,11 @@ static const struct
     { "^toplevel_osm", "mobile" },
     /* The engine's own login mount of the game frame. A world that states it
      * absent mounts its frame from its [login] script (if_opentop/if_opensub). */
+    /* The modal slots before the frame's own prefix below: the first match
+     * wins, and a world that mounts its own frame still has modal slots
+     * (aliased in its engine_ids). */
+    { "^toplevel_osrs_stretch:mainmodal", "modals" },
+    { "^toplevel_osrs_stretch:sidemodal", "modals" },
     { "^toplevel_osrs_stretch", "gameframe" },
     { "^toplevel_pre_eoc", "gameframe" },
     { "^equipment", "equipment_stats" },
@@ -348,8 +353,6 @@ static const struct
      * its own content still has one. */
     { "^chatbox:chatmodal", "chat_modal" },
     { "chatmodal_unclamp", "dialogues" },
-    { "^toplevel_osrs_stretch:mainmodal", "modals" },
-    { "^toplevel_osrs_stretch:sidemodal", "modals" },
     { "^healthbar_", "healthbars" },
     { "ironman", "ironman" },
     { "_iron_", "ironman" },
