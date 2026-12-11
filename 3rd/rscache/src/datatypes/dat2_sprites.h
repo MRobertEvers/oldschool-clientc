@@ -93,8 +93,9 @@ struct RSCache_Dat2SpritePack
  * Decode a sprite pack of no stated revision, as sprite_pack_v1 (a stored alpha
  * plane used verbatim). `flags`: RSCACHE_SPRITELOAD_FLAG_NORMALIZE pads every
  * sprite out to the pack's memory size. NULL for fewer than seven bytes, a
- * sprite size past an int, or (normalising) offsets that place a sprite outside
- * its pack.
+ * sprite size past an int or past the bytes left in the pack, a read that runs
+ * past the end (a truncated pack: G6), or (normalising) offsets that place a
+ * sprite outside its pack.
  */
 struct RSCache_Dat2SpritePack*
 RSCache_Dat2SpritePackNewDecode(

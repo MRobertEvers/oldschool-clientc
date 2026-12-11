@@ -877,6 +877,53 @@ sprite_shape_of(const struct bytes* b, int64_t* normal_area)
     return SPRITE_SHAPE_OK;
 }
 
+/*
+ * EXEMPTION (G6): does the new decoder refuse this pack as truncated? A read
+ * that runs past the end (a header or palette placed before the start, a
+ * flags byte or plane past the end) or a sprite larger than the bytes left
+ * after its start. The old decoder read zeros there and sized the planes from
+ * the header alone. Worked out from the bytes, independently of either.
+ */
+static bool
+sprite_g6_truncated(const struct bytes* b)
+{
+    if( b->size < 7 )
+        return false;
+    const uint8_t* d = b->exact;
+    int64_t size = b->size;
+    int count = (d[size - 2] << 8) | d[size - 1];
+    int64_t meta = size - 7 - (int64_t)count * 8;
+    if( meta < 0 )
+        return true;
+    int pal = d[meta + 4] + 1;
+    if( meta - (int64_t)(pal - 1) * 3 < 0 )
+        return true;
+    int64_t pos = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        int64_t cw_at = meta + 5 + 4LL * count + 2LL * i;
+        int64_t ch_at = meta + 5 + 6LL * count + 2LL * i;
+        int64_t area = (int64_t)((d[cw_at] << 8) | d[cw_at + 1]) * ((d[ch_at] << 8) | d[ch_at + 1]);
+        if( area > size - pos )
+            return true;
+        if( pos + 1 > size )
+            return true;
+        int flags = d[pos];
+        pos += 1 + area;
+        if( pos > size )
+            return true;
+        if( flags & FLAG_ALPHA )
+        {
+            pos += area;
+            if( pos > size )
+                return true;
+        }
+    }
+    return false;
+}
+
+static int g_sprite_g6 = 0;
+
 /* Would the old normalise step write outside the padded buffer? */
 static bool
 sprite_normalize_oob(const struct RSCache_Dat2SpritePack* pack)
@@ -1051,6 +1098,20 @@ sprite_check(const struct bytes* b)
                     form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1,
                     b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE) == NULL);
         g_sprite_overflow++;
+        return;
+    }
+    if( sprite_g6_truncated(b) )
+    {
+        /* EXEMPTION (G6): see sprite_g6_truncated. Every entry point refuses. */
+        for( int form = 0; form < 2; form++ )
+            for( int norm = 0; norm < 2; norm++ )
+                RSCACHE_CHECK(
+                    RSCache_Dat2SpritePackNewDecodeForm(
+                        form ? &RSCACHE_SPRITE_PACK_V2 : &RSCACHE_SPRITE_PACK_V1, b->exact,
+                        b->size,
+                        norm ? RSCACHE_SPRITELOAD_FLAG_NORMALIZE : RSCACHE_SPRITELOAD_FLAG_NONE) ==
+                    NULL);
+        g_sprite_g6++;
         return;
     }
 
@@ -1246,6 +1307,7 @@ test_sprites(void)
     printf("  sprites: %d normalised packs compared, %d normalise OOB rejected, %d "
            "overflow rejected, %d wrapped-trailer runs; v1 != v2 on %d of 200\n",
            g_sprite_ok, g_sprite_oob, g_sprite_overflow, g_sprite_wrap, g_sprite_alpha_differs);
+    printf("  exempt: %d truncated packs refused (G6)\n", g_sprite_g6);
     RSCACHE_CHECK(g_sprite_ok > 300);
     RSCACHE_CHECK(g_sprite_oob > 50);
     RSCACHE_CHECK(g_sprite_overflow > 0);

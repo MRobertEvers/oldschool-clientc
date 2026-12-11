@@ -164,7 +164,10 @@ sprite_pack_get(
         /* The old code multiplied in int; a product past INT_MAX was undefined
          * there, and is rejected here. */
         int64_t wide = (int64_t)sprite->crop_width * (int64_t)sprite->crop_height;
-        if( wide > INT_MAX )
+        /* Every pixel is a stored byte: a sprite larger than what is left of
+         * the pack cannot be one, and must not size an allocation (up to
+         * 2 x 4 GiB from two u16s). */
+        if( wide > INT_MAX || wide > (int64_t)RSCache_BufferRemaining(&buffer) )
         {
             RSCache_Dat2SpritePackFree(pack);
             return NULL;
@@ -237,6 +240,13 @@ sprite_pack_get(
         sprite->palette_pixels = pixel_idx;
     }
 
+    /* A read that ran past the end (a header, palette or plane the pack does
+     * not hold) is a truncated pack, not one padded with zeros. */
+    if( buffer.short_read )
+    {
+        RSCache_Dat2SpritePackFree(pack);
+        return NULL;
+    }
     return pack;
 }
 
