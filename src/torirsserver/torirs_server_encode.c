@@ -5022,7 +5022,7 @@ struct AppearanceForm
 
 static const struct AppearanceForm k_appearance_tagged = { put_slot_tagged, put_npc_u16,
                                                            put_anim_u16 };
-/* osrs243's client set (wide ids, wire/osrs243/osrs243_loc_npc_obj_seq_wire.c):
+/* osrs243's client set (wide ids, wire/osrs243/osrs243_loc_npc_obj_seq_varp_varbit_wire.c):
  * worn objs, the transmog npc and the animations four bytes. */
 static const struct AppearanceForm k_appearance_wide = { put_slot_wide_obj, put_npc_u32,
                                                          put_anim_u32 };

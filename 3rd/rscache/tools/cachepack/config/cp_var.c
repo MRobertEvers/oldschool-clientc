@@ -50,7 +50,8 @@ cp_unpack_varbit(
 {
     struct RSCache_Dat2ConfigVarbit entry;
     memset(&entry, 0, sizeof(entry));
-    RSCache_Dat2ConfigVarbitDecodeInplace(&entry, record, record_size);
+    /* The profile's form: a wide set's varbits carry a four-byte basevar. */
+    RSCache_Dat2ConfigVarbitDecodeProfile(&ctx->profile, &entry, record, record_size);
     if( entry._consumed != record_size )
         cp_warn(ctx, &ctx->warn_short_decode, "varbit %d: consumed %d of %d bytes", id,
                 entry._consumed, record_size);
@@ -106,8 +107,9 @@ cp_pack_varbit(
         if( strcmp(key, "basevar") == 0 )
         {
             bits_stated++;
-            ok = cp_resolve_ref(ctx, CP_TYPE_VARP, value, &entry.basevar) &&
-                 entry.basevar >= 0 && entry.basevar <= 0xFFFF;
+            /* Its width is the form's: the encode below refuses one it cannot
+             * state. */
+            ok = cp_resolve_ref(ctx, CP_TYPE_VARP, value, &entry.basevar) && entry.basevar >= 0;
         }
         else if( strcmp(key, "startbit") == 0 )
         {
@@ -148,7 +150,14 @@ cp_pack_varbit(
     }
     if( bits_stated == 3 )
         RSCache_PresenceSet(&entry.present, RSCACHE_VARBIT_FIELD_BITS);
-    written = RSCache_Dat2ConfigVarbitEncode(&entry, out, out_capacity);
+    assert(out_capacity >= RSCache_Dat2ConfigVarbitEncodeBoundProfile(&ctx->profile, &entry));
+    written = RSCache_Dat2ConfigVarbitEncodeProfile(&ctx->profile, &entry, out, out_capacity);
+    if( written == 0 )
+        fprintf(stderr,
+                "cachepack: varbit [%s]: basevar %d does not fit %s's varbit form (%s) -- a "
+                "varp past 65534 needs the pack revconfig's `[ids] wide` to name varbit\n",
+                config->debugname, entry.basevar, ctx->profile.rev->name,
+                ctx->profile.rev->misc.varbit->name);
 done:
     RSCache_Dat2ConfigVarbitFreeInplace(&entry);
     return written;

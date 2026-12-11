@@ -49,7 +49,7 @@ void packet_set_heading_v6_in(RsprotExec *x, MsgSetHeading *m);
 #define packet_set_heading_osrs241_in packet_set_heading_v2_in
 #define packet_set_heading_osrs242_in packet_set_heading_v4_in
 #define packet_set_heading_osrs243_in packet_set_heading_v3_in
-#define packet_set_heading_osrs243_loc_npc_obj_seq_in packet_set_heading_v3_in
+#define packet_set_heading_osrs243_loc_npc_obj_seq_varp_varbit_in packet_set_heading_v3_in
 #define packet_set_heading_osrsm241_in packet_set_heading_v5_in
 #define packet_set_heading_osrsm242_in packet_set_heading_v6_in
 

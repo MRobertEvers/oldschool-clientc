@@ -54,7 +54,7 @@ GameProtoRev_OSRS242(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRS243(void);
 struct GameProtoRevTable const*
-GameProtoRev_OSRS243_LOC_NPC_OBJ_SEQ(void);
+GameProtoRev_OSRS243_LOC_NPC_OBJ_SEQ_VARP_VARBIT(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRSM241(void);
 struct GameProtoRevTable const*
@@ -93,7 +93,7 @@ GameProtoRev_RS289(void);
     X(OSRS241, 241) \
     X(OSRS242, 242) \
     X(OSRS243, 243) \
-    X(OSRS243_LOC_NPC_OBJ_SEQ, 243) \
+    X(OSRS243_LOC_NPC_OBJ_SEQ_VARP_VARBIT, 243) \
     X(OSRSM241, 241) \
     X(OSRSM242, 242) \
     X(RS225, 225) \

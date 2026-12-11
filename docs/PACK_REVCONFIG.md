@@ -1275,17 +1275,17 @@ wide = loc npc                           wide_ids = loc npc
 
 ### What is built (phase 9)
 
-Wide forms exist for **loc, npc and obj**, on osrs243 (the latest revision;
-ours sit beside its layout), and four-byte **param** keys for the server's
-bodies. `[ids] wide` naming any other type is refused by the packer (`seq has
-no wide form yet`), and `all` means exactly loc npc obj: the packer lifts only
-their client limit, and the stamp records `all` as that list (`wide=loc npc
-obj`), so a client built with more wide forms cannot read the same word as a
-different set.
+Wide forms exist for **loc, npc, obj, seq, varp and varbit**, on osrs243 (the
+latest revision; ours sit beside its layout), and four-byte **param** keys for
+the server's bodies. `[ids] wide` naming any other type is refused by the
+packer (`spotanim has no wide form yet`), and `all` means exactly loc npc obj
+seq varp varbit: the packer lifts only their client limit, and the stamp
+records `all` as that list (`wide=loc npc obj seq varp varbit`), so a client
+built with more wide forms cannot read the same word as a different set.
 
 **The sets.** A set is a revision, and it has one name, the same everywhere:
 `osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc 1,
-npc 2, obj 4, seq 8; 16/32 kept for varp, varbit; param 128, last, so a
+npc 2, obj 4, seq 8, varp 16, varbit 32; param 128, last, so a
 server-only set reads as the client set plus `_param`). **Model has no bit:**
 every osrs243 model field is already 32 bits (the cache forms since 237,
 IF_SETMODEL_V2, NPC_INFO's customisation), so a model bit would change no byte.
@@ -1301,9 +1301,9 @@ same set. The sets that exist:
 
 | set | who takes it | what is four bytes |
 | --- | --- | --- |
-| `osrs243_loc_npc_obj_seq` | a client (`[ids] wide = loc npc obj seq` or `all`) | loc ids (multiloc 97/98; OPLOC*/LOC_ADD_CHANGE id), npc ids (multinpc 106/118; NPC_INFO transformation, OPNPC*, IF_SETNPCHEAD, appearance transmog), obj ids (cert/bought/placeholder links, count variants; OBJ_ADD/DEL/COUNT, inventories, IF_SETOBJECT, the obj fields of every inbound op, appearance worn objs), seq ids (loc 24/106, npc 13-17/114-117, obj 161, spotanim 2; LOC_ANIM, IF_SETANIM, the info streams' SEQUENCE and BAS, the appearance's seven anims) |
+| `osrs243_loc_npc_obj_seq_varp_varbit` | a client (`[ids] wide = loc npc obj seq varp varbit` or `all`) | loc ids (multiloc 97/98; OPLOC*/LOC_ADD_CHANGE id), npc ids (multinpc 106/118; NPC_INFO transformation, OPNPC*, IF_SETNPCHEAD, appearance transmog), obj ids (cert/bought/placeholder links, count variants; OBJ_ADD/DEL/COUNT, inventories, IF_SETOBJECT, the obj fields of every inbound op, appearance worn objs), seq ids (loc 24/106, npc 13-17/114-117, obj 161, spotanim 2; LOC_ANIM, IF_SETANIM, the info streams' SEQUENCE and BAS, the appearance's seven anims), varp and varbit ids (the multiloc's and multinpc's varbit and varp, the conditional ops loc 101/102, npc 252/253, obj 201/202, a varbit's basevar; VARP_SMALL, VARP_LARGE, VARP_LONG) |
 | `osrs243_param` | the server's bodies on an osrs243 world | opcode 249's param key in obj/npc/loc/struct/inv |
-| `osrs243_loc_npc_obj_seq_param` | the server's bodies on an `osrs243_loc_npc_obj_seq` world | both of the above |
+| `osrs243_loc_npc_obj_seq_varp_varbit_param` | the server's bodies on an `osrs243_loc_npc_obj_seq_varp_varbit` world | both of the above |
 
 The wire carries exactly the client sets' layouts; `param` has no wire (its
 keys never leave the server). A pack revconfig whose `[ids] wide` set has no
@@ -1316,8 +1316,14 @@ partial sets (loc, npc, obj alone and in pairs) were deleted: nothing used
 them, and each was a codec, a wire and an executor to keep.
 
 - **The codecs.** A wide form is a separate form (rscache's rule: forms never
-  see a flag): `loc_osrs_wide_v1`, `npc_osrs_wide_v1`, `obj_osrs_wide_v1`,
-  each its osrs243 form with the type's own id fields four bytes. Their flag
+  see a flag): `loc_osrs_wide_v3`, `npc_osrs_wide_v3`, `obj_osrs_wide_v3`,
+  `spotanim_osrs_wide_v1` and `varbit_osrs_wide_v1`, each its osrs243 form
+  with the set's id fields four bytes (v3: the set gained varp and varbit;
+  v2 was the set before them, deleted with its spelling). A varp or varbit
+  id's width is the form's too: `RSCache_VarIdGet` / `Put` / `Fits` take
+  `enum RSCache_VarIdWidth` (`U16`, `I32`), as param keys take
+  `enum RSCache_ParamKey`; a record holds -1 for "none" at either width (the
+  narrow layouts spell it 65535, and still write exactly that). Their flag
   words are `RSCACHE_CONFIG_{LOC,NPC,OBJ}_DECODE_WIDE_*_IDS`, beside
   `REV237_INT_MODEL_IDS`. A profile takes a set with
   `RSCache_ProfileWiden(&profile, RSCACHE_WIDE_*)`, which points it at the
@@ -1341,7 +1347,11 @@ them, and each was a codec, a wire and an executor to keep.
   `inv_osrs_v1` / `inv_osrs_param_v1`, the revision's `misc.struct_config` /
   `misc.inv` slots) and profile entry points
   (`RSCache_Dat2Config{Struct,Inv}{Decode,DecodeOp,Encode,EncodeBound}Profile`);
-  their entry points without a profile keep three-byte keys. Mapelement still
+  their entry points without a profile keep three-byte keys. Varbits have the
+  same shape: `varbit_osrs_v1` / `varbit_osrs_wide_v1`, the `misc.varbit`
+  slot (every table states it, dat1's too: the same stream) and
+  `RSCache_Dat2ConfigVarbit{Decode,DecodeOp,Encode,EncodeBound}Profile`, which
+  cachepack packs and unpacks varbits with. Mapelement still
   decodes with three-byte keys only.
 - **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
   `[ids] wide` and encodes the client output with the widened profile; the
@@ -1362,10 +1372,10 @@ them, and each was a codec, a wire and an executor to keep.
   `[table] base = osrs243`, so it inherits every prot, with a fixed size
   recomputed from the layout it gets; a packet spec gives the derived
   revisions their own `[layout]` only where an id field widens to `U4_1234`
-  (rows `revs = osrs243_loc_npc_obj_seq`), and every other packet
+  (rows `revs = osrs243_loc_npc_obj_seq_varp_varbit`), and every other packet
   keeps osrs243's layout; a stream (`spec/streams/npc_info.ini`) inherits
   osrs243's sections and overrides one constant
-  (`[osrs243_loc_npc_obj_seq:v6:constants] transformation.value`). A hand-written
+  (`[osrs243_loc_npc_obj_seq_varp_varbit:v6:constants] transformation.value`). A hand-written
   packet's range ends at `RSPROT_OSRS_DERIVED_ID(243)`, so it covers them.
   Off is osrs243 itself: no osrs243 byte changed.
 - **The server** takes the set from its server cache's stamp at boot
@@ -1488,7 +1498,7 @@ Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 |---|---|---|---|---|
 | map `l` files | placement id (delta) | loc | extended smart | not narrow |
 | loc 97/98 (77/92 decode) | multiloc ids, default | loc | u24 (u16) | **done** |
-| loc 77/92/97/98 | multiloc varbit, varp | varbit, varp | u16 | not yet |
+| loc 97/98 (77/92 decode) | multiloc varbit, varp | varbit, varp | u16 | **done** (test_wide_ids `loc`) |
 | loc 24, 106 | anim, random anims | seq | u16 | **done** (test_wide_ids `seq`) |
 | loc 60/82/107 | map function | mapelement | u16 | not yet |
 | loc 61 | category | category | u16 | not yet |
@@ -1496,10 +1506,10 @@ Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 | loc 78, 79 | sounds | synth | u16 | not yet |
 | loc 41 | retexture | texture | u16 | not yet |
 | loc 160 | campaigns | campaign | u16 | not yet |
-| loc 101/102 (npc 251-253, obj 201/202) | conditional ops | varp, varbit | u16 | not yet |
+| loc 101/102 (npc 252/253, obj 201/202) | conditional ops | varp, varbit | u16 | **done** (test_wide_ids `var`) |
 | loc/npc/obj/inv/struct 249 | param keys | param | u24 | not yet |
 | npc 106/118 | multinpc ids, default | npc | u16 | **done** |
-| npc 106/118 | multinpc varbit, varp | varbit, varp | u16 | not yet |
+| npc 106/118 | multinpc varbit, varp | varbit, varp | u16 | **done** (test_wide_ids `npc`) |
 | npc 13-17, 114-117 | stand, walk, turn, run, crawl | seq | u16 | **done** (test_wide_ids `seq`) |
 | npc 18, 127 | category, bas | category, bas | u16 | not yet |
 | npc 134 | movement sounds | synth | u16 | not yet |
@@ -1511,10 +1521,11 @@ Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 | seq 6/7 | left, right hand | obj | u16 | not yet |
 | seq 14 | frame sounds | synth | u16 | not yet |
 | spotanim 2 | anim | seq | u16 | **done** (spotanim_osrs_wide_v1; test_wide_ids `seq`) |
-| varbit 1 | base varp | varp | u16 | not yet |
-| hitsplat 1, 3-6, 17/18 | sprites, font; varbit, varp, variants | sprite, varbit, varp, hitsplat | u16 | not yet |
+| varbit 1 | base varp | varp | u16 | **done** (varbit_osrs_wide_v1; test_wide_ids `var`) |
+| worldentity (group 72) 25 | anim | seq | u16 | not yet (seq is in the set, but the worldentity record has no form slot and so no wide twin; no tree worldentity names a seq past 65,534) |
+| hitsplat 1, 3-6, 17/18 | sprites, font; varbit, varp, variants | sprite, varbit, varp, hitsplat | u16 | not yet (varbit, varp too: hitsplat is not a set type, so its form has no wide twin; the server does not load hitsplats, and no tree hitsplat names a varp past 65,534) |
 | healthbar 7/8 | sprites | sprite | u16 | not yet |
-| mapelement 9/19/20 | varbit, category, varp | varbit, category, varp | u16 | not yet |
+| mapelement 9/19/20 | varbit, category, varp | varbit, category, varp | u16 | not yet (varbit, varp too: mapelement has no form slot yet, it decodes through its own reader; the server does not load it) |
 | idk 41, texture, frame | retexture; sprite; framemap | texture, sprite, framemap | u16 | not yet |
 | component (IF3) | layer; model seq; font | component, seq, font | u16 | not yet |
 | component (IF1) | layer, link; cs1 operands; seqs; font | component; varp, obj, inv; seq; font | u16 | not yet |
@@ -1542,7 +1553,7 @@ codec unless named):
 | LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | **done** (test-wide-ids-wire) |
 | MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
 | UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16 | not yet |
-| VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | not yet |
+| VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | **done** (U4 in the set; ID_ at osrs243; test-wide-ids-wire) |
 | IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
 | SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
 | IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
@@ -1552,13 +1563,12 @@ codec unless named):
 | OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, OPPLAYERT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | **done** |
 | OPNPC6 | npc type | npc | u16, fixed size | **done** |
 
-Totals, by table row: **done 15** (cache 4: loc multiloc, npc multinpc, obj
-links, obj count variants;
-wire 11 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
-OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL, NPC_INFO
-TRANSFORMATION, IF_SETOBJECT, IF_SETNPCHEAD, the appearance's worn objs and
-transmog, the client's loc, obj and npc ops, IF_SCRIPT_TRIGGER); **not
-narrow 6** (cache 4, wire 2); **not yet 35** (cache 26, wire 9, among them
+Totals, by table row: **done 27** (cache 12: loc multiloc ids, its varbit
+and varp, loc anims, the conditional ops, npc multinpc ids, its varbit and
+varp, npc anims, obj links, obj count variants, obj 161, spotanim 2, varbit
+basevar; wire 15); **not narrow or narrow-refused 7** (cache 4, wire 3);
+**not yet 26** (cache 20, among them the param keys' client side, hitsplat's
+and mapelement's varbit and varp and worldentity 25's seq; wire 6, among them
 UPDATE_STOCKMARKET_SLOT_V2).
 
 ## Names, not ids, on disk

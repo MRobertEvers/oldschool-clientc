@@ -110,26 +110,63 @@ RSCache_EntityOpsDecodeSubOp(
     ops->sub_ops_count++;
 }
 
-/* A varp or varbit id at the form's width; the wide form's -1 is "none" as
- * the narrow one's 65535 is, and is kept as read. */
-static int
-var_id_get(
+int
+RSCache_VarIdGet(
     struct RSCache_Buffer* buffer,
     enum RSCache_VarIdWidth var_width)
 {
-    return var_width == RSCACHE_VAR_ID_I32 ? (int)g4_1234(buffer) : g2_12(buffer);
+    int id;
+
+    if( var_width == RSCACHE_VAR_ID_I32 )
+        return (int)g4_1234(buffer);
+    id = g2_12(buffer);
+    return id == 0xFFFF ? -1 : id;
 }
 
-static void
-var_id_put(
+void
+RSCache_VarIdPut(
     struct RSCache_Buffer* buffer,
     enum RSCache_VarIdWidth var_width,
     int id)
 {
+    assert(RSCache_VarIdFits(var_width, id));
     if( var_width == RSCACHE_VAR_ID_I32 )
-        p4_1234(buffer, id == 65535 ? -1 : id);
+        p4_1234(buffer, id);
     else
-        p2_12(buffer, id);
+        p2_12(buffer, id == -1 ? 0xFFFF : id);
+}
+
+bool
+RSCache_VarIdFits(
+    enum RSCache_VarIdWidth var_width,
+    int id)
+{
+    if( id < -1 )
+        return false;
+    return var_width == RSCACHE_VAR_ID_I32 || id <= 0xFFFE;
+}
+
+bool
+RSCache_EntityOpsVarIdsFit(
+    const struct RSCache_EntityOps* ops,
+    enum RSCache_VarIdWidth var_width)
+{
+    assert(ops);
+    for( int i = 0; i < ops->cond_ops_count; i++ )
+    {
+        if( !RSCache_VarIdFits(var_width, ops->cond_ops[i].varp_id) )
+            return false;
+        if( !RSCache_VarIdFits(var_width, ops->cond_ops[i].varbit_id) )
+            return false;
+    }
+    for( int i = 0; i < ops->cond_sub_ops_count; i++ )
+    {
+        if( !RSCache_VarIdFits(var_width, ops->cond_sub_ops[i].varp_id) )
+            return false;
+        if( !RSCache_VarIdFits(var_width, ops->cond_sub_ops[i].varbit_id) )
+            return false;
+    }
+    return true;
 }
 
 void
@@ -149,8 +186,8 @@ RSCache_EntityOpsDecodeCondOp(
     assert(grown);
     ops->cond_ops = grown;
     ops->cond_ops[ops->cond_ops_count].index = index;
-    ops->cond_ops[ops->cond_ops_count].varp_id = var_id_get(buffer, var_width);
-    ops->cond_ops[ops->cond_ops_count].varbit_id = var_id_get(buffer, var_width);
+    ops->cond_ops[ops->cond_ops_count].varp_id = RSCache_VarIdGet(buffer, var_width);
+    ops->cond_ops[ops->cond_ops_count].varbit_id = RSCache_VarIdGet(buffer, var_width);
     ops->cond_ops[ops->cond_ops_count].min_value = g4_1234(buffer);
     ops->cond_ops[ops->cond_ops_count].max_value = g4_1234(buffer);
     ops->cond_ops[ops->cond_ops_count].text = gjstr(buffer);
@@ -176,8 +213,8 @@ RSCache_EntityOpsDecodeCondSubOp(
     ops->cond_sub_ops = grown;
     ops->cond_sub_ops[ops->cond_sub_ops_count].index = index;
     ops->cond_sub_ops[ops->cond_sub_ops_count].sub_id = g2_12(buffer);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = var_id_get(buffer, var_width);
-    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = var_id_get(buffer, var_width);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varp_id = RSCache_VarIdGet(buffer, var_width);
+    ops->cond_sub_ops[ops->cond_sub_ops_count].varbit_id = RSCache_VarIdGet(buffer, var_width);
     ops->cond_sub_ops[ops->cond_sub_ops_count].min_value = g4_1234(buffer);
     ops->cond_sub_ops[ops->cond_sub_ops_count].max_value = g4_1234(buffer);
     ops->cond_sub_ops[ops->cond_sub_ops_count].text = gjstr(buffer);
@@ -221,8 +258,8 @@ RSCache_EntityOpsEncode(
     {
         p1(buffer, cond_op);
         p1(buffer, ops->cond_ops[i].index);
-        var_id_put(buffer, var_width, ops->cond_ops[i].varp_id);
-        var_id_put(buffer, var_width, ops->cond_ops[i].varbit_id);
+        RSCache_VarIdPut(buffer, var_width, ops->cond_ops[i].varp_id);
+        RSCache_VarIdPut(buffer, var_width, ops->cond_ops[i].varbit_id);
         p4_1234(buffer, ops->cond_ops[i].min_value);
         p4_1234(buffer, ops->cond_ops[i].max_value);
         pjstr(
@@ -235,8 +272,8 @@ RSCache_EntityOpsEncode(
         p1(buffer, cond_sub_op);
         p1(buffer, ops->cond_sub_ops[i].index);
         p2_12(buffer, ops->cond_sub_ops[i].sub_id);
-        var_id_put(buffer, var_width, ops->cond_sub_ops[i].varp_id);
-        var_id_put(buffer, var_width, ops->cond_sub_ops[i].varbit_id);
+        RSCache_VarIdPut(buffer, var_width, ops->cond_sub_ops[i].varp_id);
+        RSCache_VarIdPut(buffer, var_width, ops->cond_sub_ops[i].varbit_id);
         p4_1234(buffer, ops->cond_sub_ops[i].min_value);
         p4_1234(buffer, ops->cond_sub_ops[i].max_value);
         pjstr(

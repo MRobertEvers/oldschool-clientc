@@ -1349,7 +1349,7 @@ TORIRSSERVER_WIRE_SRCS = torirsserver/torirs_server_wire.c \
 	torirsserver/wire/osrs241/osrs241_wire.c \
 	torirsserver/wire/osrs242/osrs242_wire.c \
 	torirsserver/wire/osrs243/osrs243_wire.c \
-	torirsserver/wire/osrs243/osrs243_loc_npc_obj_seq_wire.c \
+	torirsserver/wire/osrs243/osrs243_loc_npc_obj_seq_varp_varbit_wire.c \
 	torirsserver/wire/osrs1/osrs1_wire.c
 
 TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \

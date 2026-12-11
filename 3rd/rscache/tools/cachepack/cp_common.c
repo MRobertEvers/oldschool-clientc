@@ -867,8 +867,8 @@ cp_emit_entity_ops(
             sizeof(buf),
             "%d,%d,%d,%d,%d,%s",
             c->index,
-            c->varp_id,
-            c->varbit_id,
+            cp_cond_var_text(c->varp_id),
+            cp_cond_var_text(c->varbit_id),
             c->min_value,
             c->max_value,
             c->text ? c->text : "");
@@ -884,8 +884,8 @@ cp_emit_entity_ops(
             "%d,%d,%d,%d,%d,%d,%s",
             c->index,
             c->sub_id,
-            c->varp_id,
-            c->varbit_id,
+            cp_cond_var_text(c->varp_id),
+            cp_cond_var_text(c->varbit_id),
             c->min_value,
             c->max_value,
             c->text ? c->text : "");
@@ -988,8 +988,8 @@ cp_parse_entity_op(
             return 0;
         struct RSCache_EntityCondOp* c = &ops->cond_ops[ops->cond_ops_count - 1];
         c->index = values[0];
-        c->varp_id = values[1];
-        c->varbit_id = values[2];
+        c->varp_id = cp_cond_var_parse(values[1]);
+        c->varbit_id = cp_cond_var_parse(values[2]);
         c->min_value = values[3];
         c->max_value = values[4];
         c->text = dup_tail(p);
@@ -1004,8 +1004,8 @@ cp_parse_entity_op(
         struct RSCache_EntityCondSubOp* c = &ops->cond_sub_ops[ops->cond_sub_ops_count - 1];
         c->index = values[0];
         c->sub_id = values[1];
-        c->varp_id = values[2];
-        c->varbit_id = values[3];
+        c->varp_id = cp_cond_var_parse(values[2]);
+        c->varbit_id = cp_cond_var_parse(values[3]);
         c->min_value = values[4];
         c->max_value = values[5];
         c->text = dup_tail(p);

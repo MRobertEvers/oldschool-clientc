@@ -705,7 +705,7 @@ ToriRSServer_Wire243(void);
  * in RSCACHE_WIDE_* order; 3rd/rsprot/spec/tables/osrs243_<set>.ini): the same
  * wire with each wide type's ids four bytes. One per set a table file names. */
 const struct ToriRSServerWire*
-ToriRSServer_Wire243LocNpcObjSeq(void);
+ToriRSServer_Wire243LocNpcObjSeqVarpVarbit(void);
 
 /**
  * The wire a world with the wide set `wide` (RSCACHE_WIDE_*) speaks in place

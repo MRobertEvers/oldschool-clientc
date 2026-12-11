@@ -578,7 +578,7 @@ def rev_list(revs):
     for r in revs:
         o += ["struct GameProtoRevTable const*", "GameProtoRev_%s(void);" % r.upper()]
     o += ["", "/* X(ID, number) for every supported revision: GameProtoRev_##ID. */", "#define REV_LIST(X) \\"]
-    # A derived revision (osrs243_loc_npc_obj_seq) is its base's number; rs245_2
+    # A derived revision (osrs243_loc_npc_obj_seq_varp_varbit) is its base's number; rs245_2
     # keeps its historical 2452.
     o += ["    X(%s, %d) \\" % (r.upper(), rev_number(r)) for r in revs]
     o += ["", "#endif", ""]

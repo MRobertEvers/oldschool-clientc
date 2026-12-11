@@ -1578,6 +1578,26 @@ cp_emit_entity_ops(
     int slots,
     const struct RSCache_EntityOps* ops);
 
+/*
+ * A conditional op's varp or varbit as the text spells it. A record holds -1
+ * for none (dat2_entity_ops.h); the text keeps the narrow layouts' 65535, the
+ * spelling every tree's condop lines already use, so an unpack writes the
+ * lines it always wrote and a pack of them writes the same bytes. Read back,
+ * 65535 is none at every width: a varp numbered 65535 is not nameable in a
+ * condop line.
+ */
+static inline int
+cp_cond_var_text(int id)
+{
+    return id == -1 ? 65535 : id;
+}
+
+static inline int
+cp_cond_var_parse(int value)
+{
+    return value == 65535 ? -1 : value;
+}
+
 /** Returns 1 when `key` was an op line and was consumed. */
 int
 cp_parse_entity_op(

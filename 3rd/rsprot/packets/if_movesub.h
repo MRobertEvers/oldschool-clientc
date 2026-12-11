@@ -77,7 +77,7 @@ void packet_if_movesub_v17_out(RsprotExec *x, MsgIfMoveSub *m);
 #define packet_if_movesub_osrs241_out packet_if_movesub_v4_out
 #define packet_if_movesub_osrs242_out packet_if_movesub_v11_out
 #define packet_if_movesub_osrs243_out packet_if_movesub_v15_out
-#define packet_if_movesub_osrs243_loc_npc_obj_seq_out packet_if_movesub_v15_out
+#define packet_if_movesub_osrs243_loc_npc_obj_seq_varp_varbit_out packet_if_movesub_v15_out
 #define packet_if_movesub_osrsm241_out packet_if_movesub_v16_out
 #define packet_if_movesub_osrsm242_out packet_if_movesub_v17_out
 

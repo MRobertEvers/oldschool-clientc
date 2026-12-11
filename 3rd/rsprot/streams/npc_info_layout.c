@@ -823,9 +823,9 @@ static const NpcInfoV6Write k_npc_info_osrs243_write = {
     },
 };
 
-/* osrs243_loc_npc_obj_seq */
-static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_seq_write = {
-    .revision = "osrs243_loc_npc_obj_seq",
+/* osrs243_loc_npc_obj_seq_varp_varbit */
+static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_seq_varp_varbit_write = {
+    .revision = "osrs243_loc_npc_obj_seq_varp_varbit",
     .ext = { 0x4, 0x2000, 0x200000 },
     .bit = {
         [RSPROT_NPC_INFO_B_HEAD_CUSTOMISATION_V2] = 0x80000,
@@ -1037,7 +1037,7 @@ npc_info_v6_write(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return &k_npc_info_osrs241_write;
     case RSPROT_OSRS_ID(242): return &k_npc_info_osrs242_write;
     case RSPROT_OSRS_ID(243): return &k_npc_info_osrs243_write;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return &k_npc_info_osrs243_loc_npc_obj_seq_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63): return &k_npc_info_osrs243_loc_npc_obj_seq_varp_varbit_write;
     default: return NULL;
     }
 }

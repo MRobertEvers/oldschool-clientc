@@ -1,6 +1,6 @@
 /*
  * Wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the wide forms
- * of loc, npc and obj, and the profile that selects them.
+ * of loc, npc, obj, seq, varp and varbit, and the profile that selects them.
  *
  *   - RSCache_WideParse / WideName / ProfileWiden / ProfileWide;
  *   - per type: a record holding ids above 65,535 decodes wide, encodes wide
@@ -77,9 +77,9 @@ test_profile(void)
     RSCACHE_CHECK(!RSCache_ProfileWiden(&p, RSCACHE_WIDE_NPC));
     RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_ALL));
     RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_ALL);
-    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v2);
-    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v2);
-    RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v2);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v3);
+    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v3);
+    RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v3);
     /* Identity unchanged: RSCache_ProfileRev accepts it. */
     RSCACHE_CHECK(RSCache_ProfileRev(&p) == p.rev);
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&p) & RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS,
@@ -133,10 +133,11 @@ test_loc(void)
     uint8_t out[256];
     int n = 0;
 
-    /* 98: varbit 1, varp none, default 70000, two listed: 70001, 0x7000000. */
+    /* 98: varbit 1, varp none, default 70000, two listed: 70001, 0x7000000.
+     * The varbit and varp are four bytes too (varp and varbit are in the set). */
     in[n++] = 98;
-    n = put2(in, n, 1);
-    n = put2(in, n, 0xFFFF);
+    n = put4(in, n, 1);
+    n = put4(in, n, -1);
     n = put4(in, n, 70000);
     in[n++] = 1;
     n = put4(in, n, 70001);
@@ -154,6 +155,7 @@ test_loc(void)
 
     uint32_t w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
     RSCACHE_CHECK_EQ(w, n);
+    RSCACHE_CHECK(RSCache_Dat2ConfigLocEncodeBound(loc) >= w);
     RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
     /* The narrow (Jagex 242+) form's three-byte ids cannot hold 0x7000000. */
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out)), 0);
@@ -194,10 +196,11 @@ test_npc(void)
     uint8_t out[512];
     int n = 0;
 
-    /* 118: varbit 2, varp none, default 70000, two listed: 70001, none. */
+    /* 118: varbit 2, varp none, default 70000, two listed: 70001, none. The
+     * varbit and varp are four bytes too. */
     in[n++] = 118;
-    n = put2(in, n, 2);
-    n = put2(in, n, 0xFFFF);
+    n = put4(in, n, 2);
+    n = put4(in, n, -1);
     n = put4(in, n, 70000);
     in[n++] = 1;
     n = put4(in, n, 70001);
@@ -213,6 +216,7 @@ test_npc(void)
     RSCACHE_CHECK_EQ(npc->varbit_id, 2);
     uint32_t w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
     RSCACHE_CHECK_EQ(w, n);
+    RSCACHE_CHECK(RSCache_Dat2ConfigNpcEncodeBound(npc) >= w);
     RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out)), 0);
     RSCache_Dat2ConfigNpcFree(npc);
@@ -302,9 +306,9 @@ test_derived_revisions(void)
         const char* name;
         uint32_t mask;
     } k_sets[] = {
-        { "osrs243_loc_npc_obj_seq", RSCACHE_WIDE_ALL },
+        { "osrs243_loc_npc_obj_seq_varp_varbit", RSCACHE_WIDE_ALL },
         { "osrs243_param", RSCACHE_WIDE_PARAM },
-        { "osrs243_loc_npc_obj_seq_param", RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM },
+        { "osrs243_loc_npc_obj_seq_varp_varbit_param", RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM },
     };
     struct RSCache p;
 
@@ -328,7 +332,7 @@ test_derived_revisions(void)
     for( uint32_t m = 1; m < 7; m++ )
         RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_ALL) ==
-                  RSCache_RevByName("osrs243_loc_npc_obj_seq"));
+                  RSCache_RevByName("osrs243_loc_npc_obj_seq_varp_varbit"));
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_PARAM) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_LOC) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
@@ -388,7 +392,8 @@ test_param(void)
         RSCACHE_CHECK(RSCache_WideParse("all", &mask, bad, sizeof(bad)));
         RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL);
         RSCACHE_CHECK(!(mask & RSCACHE_WIDE_PARAM));
-        RSCACHE_CHECK(RSCache_WideParse("loc npc obj seq param", &mask, bad, sizeof(bad)));
+        RSCACHE_CHECK(
+            RSCache_WideParse("loc npc obj seq varp varbit param", &mask, bad, sizeof(bad)));
         RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
     }
     /* Only the sets a client can take have a param table. */
@@ -404,7 +409,7 @@ test_param(void)
     for( int s = 0; s < 2; s++ )
     {
         struct RSCache wide = wide243(sets[s]);
-        char name[40];
+        char name[64];
 
         RSCACHE_CHECK_EQ(RSCache_ProfileWide(&wide), sets[s]);
         snprintf(name, sizeof(name), "%s", wide.rev->name);
@@ -639,6 +644,160 @@ test_seq(void)
     RSCACHE_CHECK(RSCache_OpFormVerify(wide.rev->misc.spotanim));
 }
 
+/* One conditional op at `code`: index 2, varp `varp`, varbit `varbit` (each
+ * `width` bytes), values 1..5, text "Open". */
+static int
+cond_op_record(
+    uint8_t* b,
+    int code,
+    int width,
+    int varp,
+    int varbit)
+{
+    int n = 0;
+
+    b[n++] = (uint8_t)code;
+    b[n++] = 2;
+    n = width == 4 ? put4(b, n, varp) : put2(b, n, varp);
+    n = width == 4 ? put4(b, n, varbit) : put2(b, n, varbit);
+    n = put4(b, n, 1);
+    n = put4(b, n, 5);
+    memcpy(b + n, "Open", 5);
+    n += 5;
+    b[n++] = 0;
+    return n;
+}
+
+/* Varp and varbit ids (RSCACHE_WIDE_VARP, RSCACHE_WIDE_VARBIT): the
+ * conditional ops of loc (101), npc (252) and obj (201), and the varbit
+ * record's basevar, four bytes in the set's forms; -1 is none in a record at
+ * either width (the narrow layouts spell it 65535). */
+static void
+test_var(void)
+{
+    RSCACHE_TEST_GROUP("var");
+    struct RSCache wide = wide243(RSCACHE_WIDE_ALL);
+    struct RSCache narrow = plain243();
+    uint8_t in[64];
+    uint8_t out[512];
+    int n;
+    uint32_t w;
+
+    RSCACHE_CHECK_EQ(RSCache_WideTypeBit("varp", 4), RSCACHE_WIDE_VARP);
+    RSCACHE_CHECK_EQ(RSCache_WideTypeBit("varbit", 6), RSCACHE_WIDE_VARBIT);
+    RSCACHE_CHECK(RSCACHE_WIDE_ALL & RSCACHE_WIDE_VARP);
+    RSCACHE_CHECK(RSCACHE_WIDE_ALL & RSCACHE_WIDE_VARBIT);
+    RSCACHE_CHECK_EQ(strcmp(wide.rev->name, "osrs243_loc_npc_obj_seq_varp_varbit"), 0);
+
+    /* loc 101: varp 70000, varbit none. */
+    n = cond_op_record(in, 101, 4, 70000, -1);
+    {
+        struct RSCache_Dat2ConfigLoc* loc = RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(loc != NULL);
+        RSCACHE_CHECK_EQ(loc->entity_ops.cond_ops_count, 1);
+        RSCACHE_CHECK_EQ(loc->entity_ops.cond_ops[0].varp_id, 70000);
+        RSCACHE_CHECK_EQ(loc->entity_ops.cond_ops[0].varbit_id, -1);
+        w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK(RSCache_Dat2ConfigLocEncodeBound(loc) >= w);
+        /* The narrow form's two bytes cannot hold 70000. */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigLocFree(loc);
+    }
+    /* Narrow unchanged: 65535 is none, read as -1 and written back as 65535. */
+    n = cond_op_record(in, 101, 2, 300, 0xFFFF);
+    {
+        struct RSCache_Dat2ConfigLoc* loc = RSCache_Dat2ConfigLocNewDecodeProfile(&narrow, (char*)in, n);
+        RSCACHE_CHECK(loc != NULL);
+        RSCACHE_CHECK_EQ(loc->entity_ops.cond_ops[0].varp_id, 300);
+        RSCACHE_CHECK_EQ(loc->entity_ops.cond_ops[0].varbit_id, -1);
+        w = RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        /* And wide, none stays none (-1, not 65535). */
+        w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+        struct RSCache_Dat2ConfigLoc* back = RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)out, (int)w);
+        RSCACHE_CHECK_EQ(back->entity_ops.cond_ops[0].varp_id, 300);
+        RSCACHE_CHECK_EQ(back->entity_ops.cond_ops[0].varbit_id, -1);
+        RSCache_Dat2ConfigLocFree(back);
+        RSCache_Dat2ConfigLocFree(loc);
+    }
+
+    /* npc 252: varp none, varbit 0x123456. */
+    n = cond_op_record(in, 252, 4, -1, 0x123456);
+    {
+        struct RSCache_Dat2ConfigNpc* npc = RSCache_Dat2ConfigNpcNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(npc != NULL);
+        RSCACHE_CHECK_EQ(npc->entity_ops.cond_ops_count, 1);
+        RSCACHE_CHECK_EQ(npc->entity_ops.cond_ops[0].varp_id, -1);
+        RSCACHE_CHECK_EQ(npc->entity_ops.cond_ops[0].varbit_id, 0x123456);
+        w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK(RSCache_Dat2ConfigNpcEncodeBound(npc) >= w);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigNpcFree(npc);
+    }
+
+    /* obj 201: varp 65535 is an id wide (not none), varbit 7. */
+    n = cond_op_record(in, 201, 4, 65535, 7);
+    {
+        struct RSCache_Dat2ConfigObj* obj = RSCache_Dat2ConfigObjNewDecodeProfile(&wide, (char*)in, n);
+        RSCACHE_CHECK(obj != NULL);
+        RSCACHE_CHECK_EQ(obj->entity_ops.cond_ops[0].varp_id, 65535);
+        w = RSCache_Dat2ConfigObjEncodeProfile(&wide, obj, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK(RSCache_Dat2ConfigObjEncodeBound(obj) >= w);
+        /* Narrow, 65535 would read back as none. */
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigObjFree(obj);
+    }
+
+    /* The multiloc's varbit and varp: covered by test_loc's 98. A narrow 77
+     * keeps two-byte vars under the set's form too (decode only). */
+
+    /* varbit 1: basevar 70000, bits 3..9. */
+    n = 0;
+    in[n++] = 1;
+    n = put4(in, n, 70000);
+    in[n++] = 3;
+    in[n++] = 9;
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigVarbit vb;
+
+        memset(&vb, 0, sizeof(vb));
+        RSCache_Dat2ConfigVarbitDecodeProfile(&wide, &vb, in, n);
+        RSCACHE_CHECK_EQ(vb.basevar, 70000);
+        RSCACHE_CHECK_EQ(vb.startbit, 3);
+        RSCACHE_CHECK_EQ(vb.endbit, 9);
+        RSCACHE_CHECK_EQ(vb._consumed, n);
+        w = RSCache_Dat2ConfigVarbitEncodeProfile(&wide, &vb, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK(RSCache_Dat2ConfigVarbitEncodeBoundProfile(&wide, &vb) >= w);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigVarbitEncodeProfile(&narrow, &vb, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigVarbitFreeInplace(&vb);
+    }
+    /* Narrow unchanged: the profile form writes the legacy encoder's bytes. */
+    n = 0;
+    in[n++] = 1;
+    n = put2(in, n, 1234);
+    in[n++] = 0;
+    in[n++] = 31;
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigVarbit vb;
+        uint8_t legacy[64];
+
+        memset(&vb, 0, sizeof(vb));
+        RSCache_Dat2ConfigVarbitDecodeProfile(&narrow, &vb, in, n);
+        RSCACHE_CHECK_EQ(vb.basevar, 1234);
+        w = RSCache_Dat2ConfigVarbitEncodeProfile(&narrow, &vb, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigVarbitEncode(&vb, legacy, sizeof(legacy)), w);
+        RSCACHE_CHECK(memcmp(legacy, out, w) == 0);
+        RSCache_Dat2ConfigVarbitFreeInplace(&vb);
+    }
+}
+
 int
 main(void)
 {
@@ -650,5 +809,6 @@ main(void)
     test_derived_revisions();
     test_param();
     test_seq();
+    test_var();
     return rscache_test_report("wide_ids");
 }

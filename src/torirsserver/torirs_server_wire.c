@@ -495,7 +495,7 @@ ToriRSServer_WireMessageFriendchannelOsrs(struct RsprotBuf* buf, const char* sen
 /* Every wire this server can speak, in the order `--rev` documents them. */
 static const struct ToriRSServerWire* (*const k_wires[])(void) = {
     ToriRSServer_Wire1,     ToriRSServer_Wire230,   ToriRSServer_Wire239,   ToriRSServer_Wire241,
-    ToriRSServer_Wire242,   ToriRSServer_Wire243,   ToriRSServer_Wire243LocNpcObjSeq,
+    ToriRSServer_Wire242,   ToriRSServer_Wire243,   ToriRSServer_Wire243LocNpcObjSeqVarpVarbit,
 };
 
 int

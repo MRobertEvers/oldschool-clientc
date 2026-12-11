@@ -262,7 +262,7 @@ packet_obj_customise_v18_out(RsprotExec *x, MsgObjCustomise *m)
     RSPROT_U1_SUB128(x, m->coord_in_zone_packed);
 }
 
-/* v19 -- revs osrs243_loc_npc_obj_seq. */
+/* v19 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void
 packet_obj_customise_v19_out(RsprotExec *x, MsgObjCustomise *m)
 {
@@ -327,7 +327,7 @@ const RsprotVersionRange rsprot_obj_customise_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_customise_v16_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_customise_v17_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_customise_v18_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_obj_customise_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_obj_customise_v19_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_customise_v20_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_customise_v21_out },
 };

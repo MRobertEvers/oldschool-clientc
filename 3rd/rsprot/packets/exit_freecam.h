@@ -48,7 +48,7 @@ void packet_exit_freecam_v2_in(RsprotExec *x, MsgExitFreecam *m);
 #define packet_exit_freecam_osrs241_in packet_exit_freecam_v1_in
 #define packet_exit_freecam_osrs242_in packet_exit_freecam_v1_in
 #define packet_exit_freecam_osrs243_in packet_exit_freecam_v1_in
-#define packet_exit_freecam_osrs243_loc_npc_obj_seq_in packet_exit_freecam_v1_in
+#define packet_exit_freecam_osrs243_loc_npc_obj_seq_varp_varbit_in packet_exit_freecam_v1_in
 #define packet_exit_freecam_osrsm241_in packet_exit_freecam_v2_in
 #define packet_exit_freecam_osrsm242_in packet_exit_freecam_v2_in
 

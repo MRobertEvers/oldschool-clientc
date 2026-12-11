@@ -78,14 +78,42 @@ RSCache_EntityOpsDecodeSubOp(
  * How many bytes a conditional op's varp and varbit ids take: a property of
  * the form, never of the data (as enum RSCache_ParamKey is for param keys).
  * 2 in every Jagex layout; 4 in the forms of a wide set with varp and varbit
- * (docs/PACK_REVCONFIG.md). The narrow layouts' 65535 is "none"; the wide
- * ones write -1 for it.
+ * (docs/PACK_REVCONFIG.md). A record holds -1 for "none" whatever the width:
+ * the narrow layouts spell it 65535, the wide ones -1.
  */
 enum RSCache_VarIdWidth
 {
     RSCACHE_VAR_ID_U16 = 2,
     RSCACHE_VAR_ID_I32 = 4,
 };
+
+/* One varp or varbit id at a layout's width (65535 reads as -1). The same
+ * reader and writer serve the conditional ops, the multiloc and multinpc
+ * transforms and the varbit record's base var. */
+int
+RSCache_VarIdGet(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width);
+
+/* Asserts RSCache_VarIdFits: a form's encode_check refuses the record first. */
+void
+RSCache_VarIdPut(
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width,
+    int id);
+
+/* -1, or an id the width can spell (narrow: below 65535, its "none"). */
+bool
+RSCache_VarIdFits(
+    enum RSCache_VarIdWidth var_width,
+    int id);
+
+/* Every conditional op's and conditional sub-op's varp and varbit fit the
+ * width: what a form's encode_check asks before RSCache_EntityOpsEncode. */
+bool
+RSCache_EntityOpsVarIdsFit(
+    const struct RSCache_EntityOps* ops,
+    enum RSCache_VarIdWidth var_width);
 
 void
 RSCache_EntityOpsDecodeCondOp(

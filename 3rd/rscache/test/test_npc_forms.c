@@ -716,6 +716,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     if( rnd_range(0, 5) == 0 )
         ops->ops[rnd_range(0, 4)] = rnd_string(false);
     ops->sub_ops_count = rnd_range(0, 3);
+    /* A var id is -1 (none; the narrow layouts spell it 65535) or one a
+     * narrow layout can state. */
     ops->cond_ops_count = rnd_range(0, 3);
     ops->cond_sub_ops_count = rnd_range(0, 3);
     if( ops->sub_ops_count )
@@ -743,8 +745,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     for( int i = 0; i < ops->cond_ops_count; i++ )
     {
         ops->cond_ops[i].index = rnd_edge(0, 255);
-        ops->cond_ops[i].varp_id = rnd_edge(0, 0xFFFF);
-        ops->cond_ops[i].varbit_id = rnd_edge(0, 0xFFFF);
+        ops->cond_ops[i].varp_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
+        ops->cond_ops[i].varbit_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
         ops->cond_ops[i].min_value = (int)rnd();
         ops->cond_ops[i].max_value = (int)rnd();
         ops->cond_ops[i].text = rnd_string(false);
@@ -753,8 +755,8 @@ rnd_entity_ops(struct RSCache_EntityOps* ops)
     {
         ops->cond_sub_ops[i].index = rnd_edge(0, 255);
         ops->cond_sub_ops[i].sub_id = rnd_edge(0, 0xFFFF);
-        ops->cond_sub_ops[i].varp_id = rnd_edge(0, 0xFFFF);
-        ops->cond_sub_ops[i].varbit_id = rnd_edge(0, 0xFFFF);
+        ops->cond_sub_ops[i].varp_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
+        ops->cond_sub_ops[i].varbit_id = rnd_range(0, 4) == 0 ? -1 : rnd_edge(0, 0xFFFE);
         ops->cond_sub_ops[i].min_value = (int)rnd();
         ops->cond_sub_ops[i].max_value = (int)rnd();
         ops->cond_sub_ops[i].text = rnd_string(false);

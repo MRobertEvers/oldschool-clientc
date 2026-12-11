@@ -895,24 +895,24 @@ test_appearance(void)
           "v5: a worn obj round-trips");
     CHECK(appearance_round_trip("osrs243", -1, 3080, &a) && a.npc_id == 3080,
           "v5: a transmog npc round-trips");
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 70001, -1, &a) &&
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 70001, -1, &a) &&
               a.slots[3] == Appearance_PackObj(70001),
           "v6_wide: worn obj 70001 round-trips");
     /* A transmog ends the equipment array: the npc is all that is drawn. */
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 4151, 3080, &a) && a.npc_id == 3080,
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 4151, 3080, &a) && a.npc_id == 3080,
           "v6_wide: a narrow transmog npc round-trips");
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 4151, -1, &a) &&
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 4151, -1, &a) &&
               a.slots[3] == Appearance_PackObj(4151) && a.npc_id == -1,
           "v6_wide: a narrow worn obj round-trips");
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 4151, 70001, &a) && a.npc_id == 70001,
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 4151, 70001, &a) && a.npc_id == 70001,
           "v6_wide: transmog npc 70001 round-trips");
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 70001, -1, &a) &&
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 70001, -1, &a) &&
               a.slots[3] == Appearance_PackObj(70001),
           "v6_wide: worn obj 70001 round-trips");
-    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 70001, 70002, &a) &&
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 70001, 70002, &a) &&
               a.npc_id == 70002,
           "v6_wide: transmog npc 70002 round-trips");
-    CHECK(appearance_anim_round_trip("osrs243_loc_npc_obj_seq", 70003, &a) &&
+    CHECK(appearance_anim_round_trip("osrs243_loc_npc_obj_seq_varp_varbit", 70003, &a) &&
               a.readyanim == 70003 && a.runanim == -1,
           "v6_wide: ready anim 70003 round-trips, and none stays none");
     CHECK(appearance_anim_round_trip("osrs243", 808, &a) && a.readyanim == 808 &&

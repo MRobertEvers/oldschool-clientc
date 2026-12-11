@@ -233,7 +233,7 @@ packet_opobj6_v25_in(RsprotExec *x, MsgOpObj6 *m)
     RSPROT_U2_21(x, m->id);
 }
 
-/* v26 -- revs osrs243_loc_npc_obj_seq. */
+/* v26 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void
 packet_opobj6_v26_in(RsprotExec *x, MsgOpObj6 *m)
 {
@@ -271,7 +271,7 @@ const RsprotVersionRange rsprot_opobj6_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opobj6_v20_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opobj6_v21_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opobj6_v22_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_opobj6_v26_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_opobj6_v26_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_opobj6_v23_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_opobj6_v24_in },
 };

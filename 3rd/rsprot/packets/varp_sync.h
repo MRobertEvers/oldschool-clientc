@@ -51,7 +51,7 @@ void packet_varp_sync_v3_out(RsprotExec *x, MsgVarpSync *m);
 #define packet_varp_sync_osrs241_out packet_varp_sync_v1_out
 #define packet_varp_sync_osrs242_out packet_varp_sync_v1_out
 #define packet_varp_sync_osrs243_out packet_varp_sync_v1_out
-#define packet_varp_sync_osrs243_loc_npc_obj_seq_out packet_varp_sync_v1_out
+#define packet_varp_sync_osrs243_loc_npc_obj_seq_varp_varbit_out packet_varp_sync_v1_out
 #define packet_varp_sync_rs225_out packet_varp_sync_v2_out
 #define packet_varp_sync_rs245_2_out packet_varp_sync_v2_out
 #define packet_varp_sync_rs254_out packet_varp_sync_v2_out

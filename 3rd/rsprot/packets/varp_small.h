@@ -28,7 +28,7 @@ void packet_varp_small_v3_out(RsprotExec *x, MsgVarpSmall *m);
 void packet_varp_small_v4_out(RsprotExec *x, MsgVarpSmall *m);
 /* v5 -- revs osrs227. */
 void packet_varp_small_v5_out(RsprotExec *x, MsgVarpSmall *m);
-/* v6 -- revs osrs228, osrs239, osrs243. */
+/* v6 -- revs osrs228, osrs239. */
 void packet_varp_small_v6_out(RsprotExec *x, MsgVarpSmall *m);
 /* v7 -- revs osrs230. */
 void packet_varp_small_v7_out(RsprotExec *x, MsgVarpSmall *m);
@@ -56,6 +56,10 @@ void packet_varp_small_v17_out(RsprotExec *x, MsgVarpSmall *m);
 void packet_varp_small_v18_out(RsprotExec *x, MsgVarpSmall *m);
 /* v19 -- revs osrs1. */
 void packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m);
+/* v20 -- revs osrs243. */
+void packet_varp_small_v20_out(RsprotExec *x, MsgVarpSmall *m);
+/* v21 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
+void packet_varp_small_v21_out(RsprotExec *x, MsgVarpSmall *m);
 
 /* Per-revision entry points: what revision R calls is packet_varp_small_<R>_out. */
 #define packet_varp_small_osrs1_out packet_varp_small_v19_out
@@ -81,8 +85,8 @@ void packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m);
 #define packet_varp_small_osrs240_out packet_varp_small_v15_out
 #define packet_varp_small_osrs241_out packet_varp_small_v4_out
 #define packet_varp_small_osrs242_out packet_varp_small_v11_out
-#define packet_varp_small_osrs243_out packet_varp_small_v6_out
-#define packet_varp_small_osrs243_loc_npc_obj_seq_out packet_varp_small_v6_out
+#define packet_varp_small_osrs243_out packet_varp_small_v20_out
+#define packet_varp_small_osrs243_loc_npc_obj_seq_varp_varbit_out packet_varp_small_v21_out
 #define packet_varp_small_rs225_out packet_varp_small_v16_out
 #define packet_varp_small_rs245_2_out packet_varp_small_v16_out
 #define packet_varp_small_rs254_out packet_varp_small_v16_out

@@ -4,7 +4,7 @@
  *
  * osrs243's derived revisions, one per wide set and named for it as RSProt's
  * and the server's wires are: osrs243_<set>, the set's types joined with '_' in
- * RSCACHE_WIDE_* bit order (osrs243_loc_npc_obj_seq). Each is RSCACHE_REV_OSRS243
+ * RSCACHE_WIDE_* bit order (osrs243_loc_npc_obj_seq_varp_varbit). Each is RSCACHE_REV_OSRS243
  * with the slot of each type in its set naming that type's wide form. A
  * derived revision is picked like any other, by name (RSCache_ProfileByName,
  * RSCache_RevByName), or from its base and set (RSCache_RevDerived); a set
@@ -55,13 +55,13 @@
  * is each entry's set (RSCACHE_WIDE_*), in the same order.
  */
 const struct RSCache_Rev RSCACHE_REV_OSRS243_DERIVED[RSCACHE_REV_OSRS243_DERIVED_COUNT] = {
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_seq", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_seq_varp_varbit", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE,
                                    RSCACHE_MISC_SLOTS_OSRS243_WIDE),
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_param", RSCACHE_OBJ_SLOTS_OSRS243_PARAM,
                                    RSCACHE_NPC_SLOTS_OSRS243_PARAM, RSCACHE_LOC_SLOTS_OSRS243_PARAM,
                                    RSCACHE_MISC_SLOTS_OSRS243_PARAM),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_seq_param", RSCACHE_OBJ_SLOTS_OSRS243_WIDE_PARAM,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_seq_varp_varbit_param", RSCACHE_OBJ_SLOTS_OSRS243_WIDE_PARAM,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE_PARAM,
                                    RSCACHE_LOC_SLOTS_OSRS243_WIDE_PARAM,
                                    RSCACHE_MISC_SLOTS_OSRS243_WIDE_PARAM),
