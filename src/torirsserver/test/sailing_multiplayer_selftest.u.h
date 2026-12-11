@@ -279,7 +279,6 @@ sailing_crew_shell_transforms(int npc_id, int* out, int cap, int* out_varbit)
         return 0;
     }
     RSCache_Dat2DiskArchiveInitMetadata(disk, archive);
-    RSCache_ProfileSetGroupRevision(&profile, RSCACHE_TYPE_NPC, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( files )
     {

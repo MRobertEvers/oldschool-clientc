@@ -77,6 +77,8 @@
 #define RSCACHE_CODEC_SPOTANIM_RS2_727 2
 
 // clang-format off
+#include "oracle_enter.h"
+
 #include "misc_oracle/dat2_config_idk_old_names.h"
 #include "misc_oracle/dat2_config_idk_old.inc"
 #include "misc_oracle/dat2_config_idk_old_unnames.h"
@@ -89,6 +91,8 @@
 #include "misc_oracle/dat2_config_spotanim_old_names.h"
 #include "misc_oracle/dat2_config_spotanim_old.inc"
 #include "misc_oracle/dat2_config_spotanim_old_unnames.h"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -370,16 +374,16 @@ test_slots(void)
                 covered[i] = true;
         const struct RSCache_MiscSlots* misc = &profile.rev->misc;
 
-        unsigned old_idk = Old_Dat2ConfigIdkFlags(&profile);
+        unsigned old_idk = Old_Dat2ConfigIdkFlags(ORACLE_OF(&profile));
         const struct RSCache_OpForm* want_idk =
             (old_idk & RSCACHE_CONFIG_IDK_ENCODE_INT_MODEL_IDS) ? &idk_osrs_v2 : &idk_osrs_v1;
 
-        int old_hitsplat = Old_Dat2ConfigHitsplatFlags(&profile);
+        int old_hitsplat = Old_Dat2ConfigHitsplatFlags(ORACLE_OF(&profile));
         const struct RSCache_OpForm* want_hitsplat =
             (old_hitsplat & RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS) ? &hitsplat_osrs_v1
                                                                  : &hitsplat_absent_v1;
 
-        bool old_rs2 = (Old_Dat2ConfigFloFlags(&profile) & RSCACHE_CONFIG_FLO_DECODE_RS2) != 0;
+        bool old_rs2 = (Old_Dat2ConfigFloFlags(ORACLE_OF(&profile)) & RSCACHE_CONFIG_FLO_DECODE_RS2) != 0;
 
         if( misc->idk != want_idk || misc->hitsplat != want_hitsplat ||
             misc->underlay != (old_rs2 ? &underlay_rs2_v1 : &underlay_osrs_v1) )
@@ -487,7 +491,7 @@ idk_encode_compare(const struct RSCache_Dat2ConfigIdk* idk)
         struct RSCache profile;
         if( !profile_named(k_encode_profiles[p], &profile) )
             continue;
-        na = Old_Dat2ConfigIdkEncodeProfile(&profile, idk, a, bound);
+        na = Old_Dat2ConfigIdkEncodeProfile(ORACLE_OF(&profile), idk, a, bound);
         nb = RSCache_Dat2ConfigIdkEncodeProfile(&profile, idk, b, bound);
         g_idk_encodes++;
         if( na != nb || memcmp(a, b, na) != 0 )
@@ -620,7 +624,7 @@ hitsplat_input(
         memset(&o, 0, sizeof(o));
         memset(&n, 0, sizeof(n));
         Old_Dat2ConfigHitsplatDecodeInplace(
-            &o, data, size, (unsigned)Old_Dat2ConfigHitsplatFlags(&old_profile));
+            &o, data, size, (unsigned)Old_Dat2ConfigHitsplatFlags(ORACLE_OF(&old_profile)));
         RSCache_Dat2ConfigHitsplatDecodeInplaceProfile(&old_profile, &n, data, size);
         g_hit_decodes++;
         if( memcmp(&o, &n, sizeof(o)) != 0 )
@@ -844,7 +848,7 @@ flo_input(
         struct RSCache profile;
         if( !profile_named(k_profiles[p], &profile) )
             continue;
-        int flags = Old_Dat2ConfigFloFlags(&profile);
+        int flags = Old_Dat2ConfigFloFlags(ORACLE_OF(&profile));
 
         struct RSCache_Dat2ConfigOverlay o;
         struct RSCache_Dat2ConfigOverlay n;
@@ -897,12 +901,12 @@ test_flo(void)
  * pin, deleted by the migration. The oracle gets a profile with the pin
  * restated.
  */
-static struct RSCache
+static struct RSCacheOracle
 spotanim_old_profile(const struct RSCache* profile)
 {
-    struct RSCache old = *profile;
+    struct RSCacheOracle old = oracle_profile(profile);
     if( profile->game == RSCACHE_GAME_RS2 && profile->revision == 727 )
-        old.codec[RSCACHE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727;
+        old.codec[ORACLE_TYPE_SPOTANIM] = RSCACHE_CODEC_SPOTANIM_RS2_727;
     return old;
 }
 
@@ -1016,7 +1020,7 @@ spotanim_input(
         struct RSCache profile;
         if( !profile_named(k_profiles[p], &profile) )
             continue;
-        struct RSCache old_profile = spotanim_old_profile(&profile);
+        struct RSCacheOracle old_profile = spotanim_old_profile(&profile);
         memset(&o, 0, sizeof(o));
         memset(&n, 0, sizeof(n));
         stdout_capture_begin();
@@ -1106,7 +1110,7 @@ test_spotanim(void)
         struct RSCache profile;
         if( !profile_named(k_profile_names[p], &profile) )
             continue;
-        struct RSCache old_profile = spotanim_old_profile(&profile);
+        struct RSCacheOracle old_profile = spotanim_old_profile(&profile);
         int old_codec = Old_Dat2ConfigSpotanimCodecVersion(&old_profile);
         const struct RSCache_OpForm* want =
             old_codec == RSCACHE_CODEC_SPOTANIM_RS2_727 ? &spotanim_rs2_v1 : &spotanim_osrs_v1;

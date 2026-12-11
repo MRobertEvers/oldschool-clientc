@@ -59,6 +59,8 @@
 #include <string.h>
 
 // clang-format off
+#include "oracle_enter.h"
+
 #include "misc_oracle/maps_old_names.h"
 #include "misc_oracle/maps_old.inc"
 #include "misc_oracle/maps_old_unnames.h"
@@ -67,6 +69,8 @@
 #include "misc_oracle/dat2_worldmap_old_names.h"
 #include "misc_oracle/dat2_worldmap_old.inc"
 #include "misc_oracle/dat2_worldmap_old_unnames.h"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -159,8 +163,8 @@ test_slots(void)
             if( rscache_revs[i] == profile.rev )
                 covered[i] = true;
 
-        int old_flags = Old_MapTerrainFlags(&profile);
-        bool old_xtea = Old_MapLocsEncrypted(&profile);
+        int old_flags = Old_MapTerrainFlags(ORACLE_OF(&profile));
+        bool old_xtea = Old_MapLocsEncrypted(ORACLE_OF(&profile));
         const struct RSCache_MapTerrainForm* want_terrain =
             (old_flags & RSCACHE_MAP_TERRAIN_DECODE_U8) ? &map_terrain_v1 : &map_terrain_v2;
         const struct RSCache_MapLocsForm* want_locs =
@@ -484,7 +488,7 @@ test_worldmap(void)
         RSCACHE_CHECK(RSCache_ProfileByName(k_profile_names[i], &profile));
         if( !profile.rev )
             continue;
-        int old_flags = Old_WorldMapFlags(&profile);
+        int old_flags = Old_WorldMapFlags(ORACLE_OF(&profile));
         const struct RSCache_WorldMapIconsForm* want =
             (old_flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) ? &worldmap_icons_v2
                                                                        : &worldmap_icons_v1;
@@ -504,7 +508,7 @@ test_worldmap(void)
     {
         struct RSCache profile;
         RSCACHE_CHECK(RSCache_ProfileByName(k_profiles[round % 4], &profile));
-        int old_flags = Old_WorldMapFlags(&profile);
+        int old_flags = Old_WorldMapFlags(ORACLE_OF(&profile));
         int size = random_compositemap(
             file, (int)sizeof(file), (old_flags & RSCACHE_WORLDMAP_DECODE_REV238_NO_GROUP_FILE) == 0);
         worldmap_both(&profile, old_flags, file, size);

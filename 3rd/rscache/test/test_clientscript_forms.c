@@ -54,9 +54,13 @@
 #define RSCACHE_CLIENTSCRIPT_DECODE_QUIET 2
 
 // clang-format off
+#include "oracle_enter.h"
+
 #include "misc_oracle/clientscript_old_names.h"
 #include "misc_oracle/clientscript_old.inc"
 #include "misc_oracle/clientscript_old_unnames.h"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -186,7 +190,7 @@ test_slots(void)
         RSCACHE_CHECK(ok);
         if( !ok )
             continue;
-        int old_flags = Old_ClientScriptFlags(&profile);
+        int old_flags = Old_ClientScriptFlags(ORACLE_OF(&profile));
         const struct RSCache_ClientScriptForm* want =
             old_flags == RSCACHE_CLIENTSCRIPT_DECODE_TRAILER_MODERN ? &clientscript_v2
                                                                      : &clientscript_v1;
@@ -446,7 +450,7 @@ test_generated(void)
         {
             for( int p = 0; p < PROFILE_COUNT; p++ )
             {
-                uint32_t na = Old_ClientScriptEncode(&profiles[p], script, a, bound);
+                uint32_t na = Old_ClientScriptEncode(ORACLE_OF(&profiles[p]), script, a, bound);
                 uint32_t nb = RSCache_ClientScriptEncode(&profiles[p], script, b, bound);
                 if( na != nb || memcmp(a, b, na) != 0 )
                     profile_encode_mismatch++;

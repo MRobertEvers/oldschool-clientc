@@ -10,9 +10,9 @@
  * calls, as designated initialisers, e.g.
  *     #define RSCACHE_SEQ_SLOTS_OSRS239 { .decode_x = x_v3_decode, ... }
  * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
- * Every value below is what RSCache_Dat2ConfigSequenceCodecVersion /
- * RSCache_Dat2ConfigBasCodecVersion selected for that revision's profile before
- * the forms migration (incl. the codec pins the profile functions then set,
+ * Every value below is what the (deleted) sequence / bas codec-version
+ * derivation selected for that revision's profile before the forms migration
+ * (incl. the codec pins the deleted rev_*.c profile functions then set,
  * test/oracle_pins.h); test_seq_forms checks each one against a verbatim copy
  * of that derivation. That includes the answers for
  * records a revision does not have: a dat1 profile handed to the dat2 sequence

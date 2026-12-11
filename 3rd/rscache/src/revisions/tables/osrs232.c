@@ -1,7 +1,17 @@
 /*
  * Revision table: osrs232. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs232() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs232") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS232) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 232.
+ *
+ * Cache-side deltas vs 231:
+ *   - model V2/V3 gain an optional faceZOffsets section (gate byte + faceCount
+ *     signed bytes)
+ *   - loc opcode 91 sound-distance-fade curve (already under OSRS_220 gate)
+ *   - seq opcode 16 verticalOffset (already in SEQUENCE_V3)
+ *   - sprites: non-zero palette index is opaque even when FLAG_ALPHA is set
  */
 
 #include "../../rscache_rev.h"

@@ -1,5 +1,5 @@
 /*
- * obj_rs2_v1: RS2 rev 530 (and 558) items, RSCACHE_CODEC_OBJ_RS2_530.
+ * obj_rs2_v1: RS2 rev 530 (and 558) items, old codec id OBJ_RS2_530.
  *
  * The exact wire table of 2009scape's ItemDefinition.parseDefinition: 23-26
  * bare u16 model ids (no offset byte), 42 a counted byte array, 96 a signed

@@ -21,9 +21,8 @@
  * (`cache->rev->obj.obj`, which decodes and encodes), and the record's
  * lifetime.
  *
- * The flag words (RSCACHE_CONFIG_OBJ_DECODE_*) and codec ids
- * (RSCACHE_CODEC_OBJ_*) survive only as NAMES OF FORMS for callers outside the
- * library -- opcode_codec.c's `flags_for`/`decode_op`, cachepack (which tests
+ * The flag words (RSCACHE_CONFIG_OBJ_DECODE_*) survive only as NAMES OF
+ * FORMS for callers outside the library -- opcode_codec.c's `flags_for`/`decode_op`, cachepack (which tests
  * the bits for "does this era have opcode 15/251/200"), dump_stats, tests.
  * Nothing below branches on a bit: a flag word is looked up whole in
  * k_obj_forms[].
@@ -36,25 +35,24 @@
 #define OBJ_FLAGS_REV241 (OBJ_FLAGS_REV239 | RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251)
 
 /*
- * Every flag word RSCache_Dat2ConfigObjFlags can answer, with the codec id it
- * answers beside it and the form a record is decoded and encoded with. The RS2
+ * Every flag word RSCache_Dat2ConfigObjFlags can answer, with the form a
+ * record is decoded and encoded with. The RS2
  * words used to encode the OldSchool base layout (no RS2 obj encoder existed:
  * EXCEPTIONS.md B23, bug O3); each RS2 form now writes its own layout.
  */
 static const struct
 {
     int flags;
-    int codec;
     const struct RSCache_OpForm* form;
 } k_obj_forms[] = {
-    { 0, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v1 },
-    { OBJ_FLAGS_REV237, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v2 },
-    { OBJ_FLAGS_REV238, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v3 },
-    { OBJ_FLAGS_REV239, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v4 },
-    { OBJ_FLAGS_REV241, RSCACHE_CODEC_OBJ_DEFAULT, &obj_osrs_v5 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, RSCACHE_CODEC_OBJ_RS2_530, &obj_rs2_v1 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, RSCACHE_CODEC_OBJ_RS2_634, &obj_rs2_v2 },
-    { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670, RSCACHE_CODEC_OBJ_RS2_BUILD670, &obj_rs2_v3 },
+    { 0, &obj_osrs_v1 },
+    { OBJ_FLAGS_REV237, &obj_osrs_v2 },
+    { OBJ_FLAGS_REV238, &obj_osrs_v3 },
+    { OBJ_FLAGS_REV239, &obj_osrs_v4 },
+    { OBJ_FLAGS_REV241, &obj_osrs_v5 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, &obj_rs2_v1 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, &obj_rs2_v2 },
+    { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670, &obj_rs2_v3 },
 };
 
 #define OBJ_FORM_COUNT ((int)(sizeof(k_obj_forms) / sizeof(k_obj_forms[0])))
@@ -93,13 +91,6 @@ static int
 obj_entry_for_profile(const struct RSCache* cache)
 {
     return obj_entry_for_slots(&RSCache_ProfileRev(cache)->obj);
-}
-
-int
-RSCache_Dat2ConfigObjCodecVersion(const struct RSCache* cache)
-{
-    assert(cache);
-    return k_obj_forms[obj_entry_for_profile(cache)].codec;
 }
 
 int

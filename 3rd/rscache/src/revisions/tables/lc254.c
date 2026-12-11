@@ -1,7 +1,19 @@
 /*
  * Revision table: lc254. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat1Lc254() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("lc254") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_LC254) give a profile whose
+ * `rev` points here.
+ *
+ * LostCity revision 254 — the old-generation reference the client boots by
+ * default (`cache254.lostcity`, manifests/manifest_rs254lc.ini).
+ *
+ * Jagfile container: config records live in ".dat"/".idx" pairs inside the
+ * config jagfile rather than in JS5 groups, strings are newline terminated
+ * rather than NUL terminated, and ids are narrow: the _jag_ forms its slots
+ * name.
+ *
+ * game=rs2: dat1 classic and RS2/main are one continuous lineage across the
+ * container change.
  */
 
 #include "../../rscache_rev.h"

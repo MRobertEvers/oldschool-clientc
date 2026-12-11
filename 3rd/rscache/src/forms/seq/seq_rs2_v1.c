@@ -1,5 +1,5 @@
 /*
- * seq_rs2_v1: RuneScape 2 rev 530 sequences (RSCACHE_CODEC_SEQUENCE_RS2_530).
+ * seq_rs2_v1: RuneScape 2 rev 530 sequences (old codec id SEQUENCE_RS2_530).
  *
  * Opcodes 1..12 as OldSchool; 13 is the nested per-frame sound table
  * (seq_sounds_rs2_*), 14 a payload-free flag. Nothing else: an unlisted code

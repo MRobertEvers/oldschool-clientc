@@ -90,6 +90,8 @@
 #define RSCache_Dat2FontMetricsDecodeCodec Old_Dat2FontMetricsDecodeCodec
 #define RSCache_Dat2FontMetricsDecodeProfile Old_Dat2FontMetricsDecodeProfile
 
+#include "oracle_enter.h"
+
 uint32_t Old_Dat2ProcTextureFlags(const struct RSCache*);
 bool Old_Dat2UsesProcTextures(const struct RSCache*, bool);
 bool Old_ProcTexOpSignature(int, int*, bool*);
@@ -124,6 +126,8 @@ bool Old_Dat2FontMetricsDecodeProfile(
 #include "gfx_oracle/dat2_texture_old.inc"
 #include "gfx_oracle/dat2_sprites_old.inc"
 #include "gfx_oracle/dat2_font_metrics_old.inc"
+
+#include "oracle_leave.h"
 
 #undef RSCache_Dat2ProcTextureFlags
 #undef RSCache_Dat2UsesProcTextures
@@ -228,15 +232,15 @@ test_pins(void)
         if( !pin )
             continue;
         struct RSCache old = profile_for(t);
-        RSCACHE_CHECK_EQ(Old_Dat2TextureCodecVersion(&old), pin->texture);
-        RSCACHE_CHECK_EQ(Old_Dat2ProcTextureFlags(&old), pin->proctex);
-        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(&old, true), pin->procedural);
-        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(&old, false), false);
+        RSCACHE_CHECK_EQ(Old_Dat2TextureCodecVersion(ORACLE_OF(&old)), pin->texture);
+        RSCACHE_CHECK_EQ(Old_Dat2ProcTextureFlags(ORACLE_OF(&old)), pin->proctex);
+        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(ORACLE_OF(&old), true), pin->procedural);
+        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(ORACLE_OF(&old), false), false);
         RSCACHE_CHECK_EQ(
-            (Old_Dat2SpriteFlags(&old) & RSCACHE_SPRITELOAD_FLAG_OPAQUE_INDEX) != 0, pin->opaque);
+            (Old_Dat2SpriteFlags(ORACLE_OF(&old)) & RSCACHE_SPRITELOAD_FLAG_OPAQUE_INDEX) != 0, pin->opaque);
         RSCACHE_CHECK_EQ(
-            Old_Dat2SpriteFlags(&old) & ~RSCACHE_SPRITELOAD_FLAG_OPAQUE_INDEX, 0);
-        RSCACHE_CHECK_EQ(Old_Dat2FontMetricsCodecVersion(&old), pin->font);
+            Old_Dat2SpriteFlags(ORACLE_OF(&old)) & ~RSCACHE_SPRITELOAD_FLAG_OPAQUE_INDEX, 0);
+        RSCACHE_CHECK_EQ(Old_Dat2FontMetricsCodecVersion(ORACLE_OF(&old)), pin->font);
     }
 }
 
@@ -396,7 +400,7 @@ texture_check(const struct bytes* b)
     {
         const struct RSCache* prof = &g_tex_profiles[p];
         struct RSCache_Dat2Texture* o =
-            Old_Dat2TextureNewDecodeProfile(prof, (char*)b->slack, b->size);
+            Old_Dat2TextureNewDecodeProfile(ORACLE_OF(prof), (char*)b->slack, b->size);
         struct RSCache_Dat2Texture* n =
             RSCache_Dat2TextureNewDecodeProfile(prof, (char*)b->exact, b->size);
         RSCACHE_CHECK(texture_eq(o, n));
@@ -405,7 +409,7 @@ texture_check(const struct bytes* b)
             memset(a, 0xAA, sizeof(a));
             memset(c, 0xAA, sizeof(c));
             RSCACHE_CHECK_EQ(
-                Old_Dat2TextureEncodeProfile(prof, n, a, sizeof(a)),
+                Old_Dat2TextureEncodeProfile(ORACLE_OF(prof), n, a, sizeof(a)),
                 RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c)));
             RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
         }
@@ -464,7 +468,7 @@ test_textures(void)
         struct RSCache p = profile_for(rscache_revs[i]);
         bool seen = false;
         for( int j = 0; j < g_tex_profile_count; j++ )
-            if( Old_Dat2TextureCodecVersion(&g_tex_profiles[j]) == Old_Dat2TextureCodecVersion(&p) &&
+            if( Old_Dat2TextureCodecVersion(ORACLE_OF(&g_tex_profiles[j])) == Old_Dat2TextureCodecVersion(ORACLE_OF(&p)) &&
                 RSCache_ProfileRev(&g_tex_profiles[j])->gfx.texture ==
                     RSCache_ProfileRev(&p)->gfx.texture )
                 seen = true;
@@ -572,7 +576,7 @@ proctex_check(const struct bytes* b)
     for( int p = 0; p < g_pt_profile_count; p++ )
     {
         const struct RSCache* prof = &g_pt_profiles[p];
-        uint32_t flags = Old_Dat2ProcTextureFlags(prof);
+        uint32_t flags = Old_Dat2ProcTextureFlags(ORACLE_OF(prof));
         struct RSCache_Dat2ProcTexture* o =
             Old_Dat2ProcTextureNewDecode((const char*)b->slack, b->size, 77, flags);
         struct RSCache_Dat2ProcTexture* n =
@@ -593,7 +597,7 @@ material_check(const struct bytes* b)
     for( int p = 0; p < g_pt_profile_count; p++ )
     {
         const struct RSCache* prof = &g_pt_profiles[p];
-        uint32_t flags = Old_Dat2ProcTextureFlags(prof);
+        uint32_t flags = Old_Dat2ProcTextureFlags(ORACLE_OF(prof));
         struct RSCache_Dat2MaterialTable* o =
             Old_Dat2MaterialTableNewDecode((const char*)b->slack, b->size, flags);
         struct RSCache_Dat2MaterialTable* n =
@@ -680,7 +684,7 @@ test_proctex(void)
         struct RSCache p = profile_for(rscache_revs[i]);
         bool seen = false;
         for( int j = 0; j < g_pt_profile_count; j++ )
-            if( Old_Dat2ProcTextureFlags(&g_pt_profiles[j]) == Old_Dat2ProcTextureFlags(&p) &&
+            if( Old_Dat2ProcTextureFlags(ORACLE_OF(&g_pt_profiles[j])) == Old_Dat2ProcTextureFlags(ORACLE_OF(&p)) &&
                 RSCache_ProfileRev(&g_pt_profiles[j])->gfx.proctex ==
                     RSCache_ProfileRev(&p)->gfx.proctex &&
                 RSCache_ProfileRev(&g_pt_profiles[j])->gfx.materials ==
@@ -1013,7 +1017,7 @@ sprite_check(const struct bytes* b)
     for( int p = 0; p < g_sp_profile_count; p++ )
     {
         o = Old_Dat2SpritePackNewDecode(
-            b->slack, b->size, Old_Dat2SpriteFlags(&g_sp_profiles[p]));
+            b->slack, b->size, Old_Dat2SpriteFlags(ORACLE_OF(&g_sp_profiles[p])));
         n = RSCache_Dat2SpritePackNewDecodeProfile(
             &g_sp_profiles[p], b->exact, b->size, RSCACHE_SPRITELOAD_FLAG_NONE);
         RSCACHE_CHECK(sprite_pack_eq(o, n));
@@ -1088,7 +1092,7 @@ test_sprites(void)
         struct RSCache p = profile_for(rscache_revs[i]);
         bool seen = false;
         for( int j = 0; j < g_sp_profile_count; j++ )
-            if( Old_Dat2SpriteFlags(&g_sp_profiles[j]) == Old_Dat2SpriteFlags(&p) &&
+            if( Old_Dat2SpriteFlags(ORACLE_OF(&g_sp_profiles[j])) == Old_Dat2SpriteFlags(ORACLE_OF(&p)) &&
                 RSCache_ProfileRev(&g_sp_profiles[j])->gfx.sprites ==
                     RSCache_ProfileRev(&p)->gfx.sprites )
                 seen = true;
@@ -1186,7 +1190,7 @@ test_font_metrics(void)
             memset(&om, 0x5A, sizeof(om));
             memset(&nm, 0x5A, sizeof(nm));
             RSCACHE_CHECK_EQ(
-                Old_Dat2FontMetricsDecodeProfile(&p, b.slack, b.size, &om),
+                Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), b.slack, b.size, &om),
                 RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm));
             RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
         }
@@ -1228,9 +1232,9 @@ test_slots(void)
             (pin->font == 2 ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1));
 
         struct RSCache p = profile_for(t);
-        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(&p, true), RSCache_Dat2UsesProcTextures(&p, true));
+        RSCACHE_CHECK_EQ(Old_Dat2UsesProcTextures(ORACLE_OF(&p), true), RSCache_Dat2UsesProcTextures(&p, true));
         RSCACHE_CHECK_EQ(
-            Old_Dat2UsesProcTextures(&p, false), RSCache_Dat2UsesProcTextures(&p, false));
+            Old_Dat2UsesProcTextures(ORACLE_OF(&p), false), RSCache_Dat2UsesProcTextures(&p, false));
     }
 }
 
@@ -1288,10 +1292,10 @@ gfx_corpus_one(const char* dir, const char* profile_name)
         {
             c.textures++;
             struct bytes bb = bytes_make((const uint8_t*)fl->files[f], fl->file_sizes[f]);
-            struct RSCache_Dat2Texture* o = Old_Dat2TextureNewDecodeProfile(&p, (char*)bb.slack, bb.size);
+            struct RSCache_Dat2Texture* o = Old_Dat2TextureNewDecodeProfile(ORACLE_OF(&p), (char*)bb.slack, bb.size);
             struct RSCache_Dat2Texture* n = RSCache_Dat2TextureNewDecodeProfile(&p, (char*)bb.exact, bb.size);
             bool eq = texture_eq(o, n);
-            uint32_t on = Old_Dat2TextureEncodeProfile(&p, n, a, 1 << 16);
+            uint32_t on = Old_Dat2TextureEncodeProfile(ORACLE_OF(&p), n, a, 1 << 16);
             uint32_t nn = RSCache_Dat2TextureEncodeProfile(&p, n, b, 1 << 16);
             eq = eq && on == nn && memcmp(a, b, nn) == 0;
             if( nn == (uint32_t)bb.size && memcmp(b, bb.exact, nn) == 0 )
@@ -1323,7 +1327,7 @@ gfx_corpus_one(const char* dir, const char* profile_name)
             enum RSCache_SpriteLoadFlags fl =
                 norm ? RSCACHE_SPRITELOAD_FLAG_NORMALIZE : RSCACHE_SPRITELOAD_FLAG_NONE;
             struct RSCache_Dat2SpritePack* o = Old_Dat2SpritePackNewDecode(
-                bb.slack, bb.size, (enum RSCache_SpriteLoadFlags)(fl | Old_Dat2SpriteFlags(&p)));
+                bb.slack, bb.size, (enum RSCache_SpriteLoadFlags)(fl | Old_Dat2SpriteFlags(ORACLE_OF(&p))));
             struct RSCache_Dat2SpritePack* n =
                 RSCache_Dat2SpritePackNewDecodeProfile(&p, bb.exact, bb.size, fl);
             bool e = sprite_pack_eq(o, n);
@@ -1374,7 +1378,7 @@ gfx_corpus_one(const char* dir, const char* profile_name)
             struct RSCache_Dat2FontMetrics nm;
             memset(&om, 0x5A, sizeof(om));
             memset(&nm, 0x5A, sizeof(nm));
-            bool ok = Old_Dat2FontMetricsDecodeProfile(&p, bb.slack, bb.size, &om);
+            bool ok = Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), bb.slack, bb.size, &om);
             bool nk = RSCache_Dat2FontMetricsDecodeProfile(&p, bb.exact, bb.size, &nm);
             if( ok == nk && memcmp(&om, &nm, sizeof(om)) == 0 )
                 c.fonts_eq++;

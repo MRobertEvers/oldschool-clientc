@@ -5,16 +5,19 @@
  * The obj area's canonical forms: opcode-stream tables for the driver in
  * src/forms/parts/opstream.h. One per byte layout; see each file's header.
  *
- *   form         record                        today's id (flags word / codec)
+ *   form         record                        flags word (old codec id)
  *   obj_jag_v1   struct RSCache_Dat1ConfigObj    (dat1, no id)
- *   obj_osrs_v1  struct RSCache_Dat2ConfigObj    0                     / RSCACHE_CODEC_OBJ_DEFAULT
+ *   obj_osrs_v1  struct RSCache_Dat2ConfigObj    0 (OBJ_DEFAULT)
  *   obj_osrs_v2  struct RSCache_Dat2ConfigObj    REV237_ENTITY_OPS|REV237_INT_MODEL_IDS
  *   obj_osrs_v3  struct RSCache_Dat2ConfigObj    ... |REV238_UNTRADEABLE
  *   obj_osrs_v4  struct RSCache_Dat2ConfigObj    ... |REV239_STACKABLE2
  *   obj_osrs_v5  struct RSCache_Dat2ConfigObj    ... |REV241_OP251
- *   obj_rs2_v1   struct RSCache_Dat2ConfigObj    RS2_530 / RSCACHE_CODEC_OBJ_RS2_530
- *   obj_rs2_v2   struct RSCache_Dat2ConfigObj    RS2_634 / RSCACHE_CODEC_OBJ_RS2_634
- *   obj_rs2_v3   struct RSCache_Dat2ConfigObj    RS2_BUILD670 / RSCACHE_CODEC_OBJ_RS2_BUILD670
+ *   obj_rs2_v1   struct RSCache_Dat2ConfigObj    RS2_530 (OBJ_RS2_530)
+ *   obj_rs2_v2   struct RSCache_Dat2ConfigObj    RS2_634 (OBJ_RS2_634)
+ *   obj_rs2_v3   struct RSCache_Dat2ConfigObj    RS2_BUILD670 (OBJ_RS2_BUILD670)
+ *
+ * The codec ids in brackets were deleted with the revision ladders; the test
+ * oracles (test/oracle_pins.h) still spell them.
  *
  * Every form encodes the layout it decodes. The RS2 forms had no puts -- no
  * RS2 obj encoder existed, and an RS2 profile wrote obj_osrs_v1 (EXCEPTIONS.md

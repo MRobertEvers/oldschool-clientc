@@ -1,7 +1,13 @@
 /*
  * Revision table: rs634_void. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Void634() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("rs634_void") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_RS634_VOID) give a profile whose
+ * `rev` points here.
+ *
+ * `cache.void634` (RSCache_ProfileByName("void634")): revision 634 plus
+ * RSCACHE_QUIRK_VOID_RS634_NO_XTEAS, since that repack rewrote its map locs in
+ * plaintext. Every slot is rs634's except misc.map_locs (plain); see
+ * tables/rs634.c.
  */
 
 #include "../../rscache_rev.h"

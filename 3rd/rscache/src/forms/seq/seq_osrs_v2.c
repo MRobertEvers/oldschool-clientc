@@ -1,6 +1,6 @@
 /*
  * seq_osrs_v2: OldSchool sequences from rev 220 to 225
- * (RSCACHE_CODEC_SEQUENCE_V2).
+ * (old codec id SEQUENCE_V2).
  *
  * As seq_osrs_v1, but each frame sound is id u16, loops, location, retain
  * (u8 each). Opcode 13 is the positional list, 15 the framed one; the encoder

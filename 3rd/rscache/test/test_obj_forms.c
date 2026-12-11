@@ -38,7 +38,7 @@
  *   5. Slots: every revision table's obj slots are the forms the old
  *      derivation (RSCache_Dat2ConfigObjFlags, incl. profile pins) selects for
  *      that revision's profile (fed the obj pins its profile function used to
- *      set, test/oracle_pins.h); the new Flags / CodecVersion agree with the
+ *      set, test/oracle_pins.h); the new Flags agree with the
  *      old on those profiles, and those decode and encode a sample record
  *      identically.
  *
@@ -109,6 +109,8 @@
 #define RSCache_Dat1ConfigObjEncodeBound Old_Dat1ConfigObjEncodeBound
 #define RSCache_Dat1ConfigObjEncode Old_Dat1ConfigObjEncode
 
+#include "oracle_enter.h"
+
 /* The oracle's public functions, renamed. Declared up front because the
  * copies call each other before their definitions (they relied on the
  * headers, which are already included under the real names). */
@@ -138,6 +140,8 @@ uint32_t Old_Dat1ConfigObjEncode(const struct RSCache_Dat1ConfigObj*, uint8_t*, 
 // clang-format off
 #include "obj_oracle/dat2_config_obj_old.inc"
 #include "obj_oracle/dat1_config_obj_old.inc"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #undef RSCache_Dat2ConfigObjCodecVersion
@@ -372,10 +376,10 @@ static const struct ObjForm k_forms[] = {
 
 /* A hand-built profile (rev == NULL) the old derivation maps to form `i`:
  * drives the oracle. The new public entry points take g_revprof[i]. */
-static struct RSCache
+static struct RSCacheOracle
 legacy_profile(int i)
 {
-    struct RSCache cache = RSCache_ProfileZero();
+    struct RSCacheOracle cache = oracle_profile((struct RSCache[1]){ RSCache_ProfileZero() });
     cache.epoch = RSCACHE_EPOCH_DAT2;
     if( k_forms[i].osrs_revision )
     {
@@ -385,12 +389,12 @@ legacy_profile(int i)
     else
     {
         cache.game = RSCACHE_GAME_RS2;
-        cache.codec[RSCACHE_TYPE_OBJ] = (int16_t)k_forms[i].codec;
+        cache.codec[ORACLE_TYPE_OBJ] = (int16_t)k_forms[i].codec;
     }
     return cache;
 }
 
-static struct RSCache g_legacy[FORM_COUNT];
+static struct RSCacheOracle g_legacy[FORM_COUNT];
 static struct RSCache g_revprof[FORM_COUNT];
 
 static void
@@ -1935,7 +1939,7 @@ form_of_flags(int flags)
 /* A sample record, decoded and encoded through `cache` new vs the oracle
  * through `old` (the same profile with its historical pins). */
 static bool
-profile_round_same(const struct RSCache* old, const struct RSCache* cache)
+profile_round_same(const struct RSCacheOracle* old, const struct RSCache* cache)
 {
     static const uint8_t sample[] = { 1,  0x12, 0x34, 2,    'a',  0,    23,   0x01, 0x02, 0x03,
                                       15, 44,   0,    0,    0x01, 0x00, 160,  42,   5,    96,
@@ -1995,7 +1999,7 @@ test_slots(void)
         }
 
         /* The oracle reads the obj pin the profile function used to set. */
-        struct RSCache pinned = oracle_historical_pins(profile);
+        struct RSCacheOracle pinned = oracle_historical_pins(profile);
         int old_flags = Old_Dat2ConfigObjFlags(&pinned);
         int old_codec = Old_Dat2ConfigObjCodecVersion(&pinned);
         int want = form_of_flags(old_flags);
@@ -2029,7 +2033,6 @@ test_slots(void)
 
         /* The public answers, through the slots. */
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&profile), old_flags);
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjCodecVersion(&profile), old_codec);
         RSCACHE_CHECK(profile_round_same(&pinned, &profile));
 
         /* ProfileForIdentity reaches the same table. */
@@ -2094,7 +2097,7 @@ test_real_cache(
     bool ok = RSCache_ProfileByName(profile_name, &profile);
     RSCACHE_CHECK(ok);
     RSCache_Dat2DiskSetProfile(disk, &profile);
-    struct RSCache hand = RSCache_ProfileZero();
+    struct RSCacheOracle hand = oracle_profile((struct RSCache[1]){ RSCache_ProfileZero() });
     hand.game = RSCACHE_GAME_OLDSCHOOL;
     hand.epoch = RSCACHE_EPOCH_DAT2;
     hand.revision = revision;

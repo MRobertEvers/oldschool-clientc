@@ -1,5 +1,5 @@
 /*
- * bas_rs2_v2: RS2 BAS from rev 727 (RSCACHE_CODEC_BAS_RS2_727): every
+ * bas_rs2_v2: RS2 BAS from rev 727 (old codec id BAS_RS2_727): every
  * sequence reference is a BigSmart, read and written. Otherwise as bas_rs2_v1.
  *
  * Rows are in ENCODE order; only 1 and 40..42 have puts. An unknown code is

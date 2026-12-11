@@ -658,8 +658,8 @@ opcode 46 wrote past `recol_s` into `recol_d`.
 Worth its own section because models are the one datatype whose format is **not** a
 revision property. It is stamped on the file, in the last two bytes, and a single
 cache holds a mix — `cache.osrs230` is 89% V2 and 11% V3. So a decode sniffs the magic
-rather than consulting the profile, and `RSCache_ModelCodecVersion` answers only "what
-would this cache write?".
+rather than consulting the profile, and `RSCache_ModelAuthorForm(profile)->format`
+answers only "what would this cache write?".
 
 | Magic | Format | Trailer | Adds |
 |---|---|---|---|

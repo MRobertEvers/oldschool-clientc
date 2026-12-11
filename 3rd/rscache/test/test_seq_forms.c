@@ -38,15 +38,14 @@
  *      entry decodes identically through old and new and re-encodes to the
  *      same bytes (entry by entry and as a whole table).
  *   5. Slots: every revision table's seq/bas slot is the form the old
- *      derivation (RSCache_Dat2ConfigSequenceCodecVersion /
- *      RSCache_Dat2ConfigBasCodecVersion, incl. the codec pins the profile
- *      functions used to set, test/oracle_pins.h) selects for that revision's
- *      profile; the new CodecVersion agrees with the old on those profiles.
+ *      derivation (the oracle's Dat2ConfigSequenceCodecVersion /
+ *      Dat2ConfigBasCodecVersion, incl. the codec pins the profile functions
+ *      used to set, test/oracle_pins.h) selects for that revision's profile.
  *
  * The oracle is driven through a hand-built profile pinned to each codec (its
  * own derivation reads the pin); the new public entry points through a
  * revision profile whose slot is that form, where a revision has one
- * (seq_osrs_v2 has none: it is compared through EncodeCodec and the form).
+ * (seq_osrs_v2 has none: it is compared through the form alone).
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -145,6 +144,8 @@ struct RSCache_Dat1ConfigSequence
 #define RSCache_Dat2ConfigBasFree Old_Dat2ConfigBasFree
 
 
+#include "oracle_enter.h"
+
 /* The oracle's public functions, renamed. Declared up front because the
  * copies call each other before their definitions (they relied on the
  * headers, which are already included under the real names). */
@@ -181,6 +182,8 @@ void Old_Dat2ConfigBasFree(struct RSCache_Dat2ConfigBas*);
 #include "seq_oracle/dat2_config_sequence_old.inc"
 #include "seq_oracle/dat1_config_seq_old.inc"
 #include "seq_oracle/dat2_config_bas_old.inc"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #undef RSCache_Dat2ConfigSequenceEncodeCodec
@@ -361,12 +364,12 @@ static const struct SeqForm k_seq_forms[] = {
 
 /* A hand-built profile (rev == NULL) pinned to `codec`: drives the oracle to
  * that layout. The new public entry points refuse such a profile. */
-static struct RSCache
+static struct RSCacheOracle
 pinned_profile(
-    enum RSCache_Type type,
+    enum Oracle_Type type,
     int codec)
 {
-    struct RSCache cache = RSCache_ProfileZero();
+    struct RSCacheOracle cache = oracle_profile((struct RSCache[1]){ RSCache_ProfileZero() });
     cache.epoch = RSCACHE_EPOCH_DAT2;
     cache.codec[type] = (int16_t)codec;
     return cache;
@@ -585,7 +588,7 @@ seq_decode_compare(
     int size,
     struct Capture* capture)
 {
-    struct RSCache profile = pinned_profile(RSCACHE_TYPE_SEQUENCE, k_seq_forms[j].codec);
+    struct RSCacheOracle profile = pinned_profile(ORACLE_TYPE_SEQUENCE, k_seq_forms[j].codec);
     struct RSCache rev_profile;
     bool has_rev = rev_profile_for_form(k_seq_forms[j].form, false, &rev_profile);
     struct RSCache_Dat2ConfigSequence old_rec;
@@ -923,9 +926,6 @@ seq_one_record(
             RSCache_Dat2ConfigSequenceEncode(&rev_profile, r, g_pub_bytes, SEQ_ENCODE_CAP);
         pub_same = n_pub == n_old && memcmp(g_old_bytes, g_pub_bytes, n_old) == 0;
     }
-    uint32_t n_codec =
-        RSCache_Dat2ConfigSequenceEncodeCodec(r, k_seq_forms[i].codec, g_pub_bytes, SEQ_ENCODE_CAP);
-    bool codec_same = n_codec == n_old && memcmp(g_old_bytes, g_pub_bytes, n_old) == 0;
     g_seq_records++;
     if( n_old > bound )
         g_seq_over_bound++;
@@ -934,8 +934,7 @@ seq_one_record(
     if( n_new > RSCache_Dat2ConfigSequenceEncodeBound(r) )
         g_seq_new_over_bound++;
 
-    if( n_old != n_new || memcmp(g_old_bytes, g_new_bytes, n_old) != 0 || !pub_same ||
-        !codec_same )
+    if( n_old != n_new || memcmp(g_old_bytes, g_new_bytes, n_old) != 0 || !pub_same )
     {
         if( g_seq_encode_mismatch++ < 10 )
         {
@@ -1288,7 +1287,7 @@ bas_decode_compare(
 {
     for( int j = 0; j < 2; j++ )
     {
-        struct RSCache profile = pinned_profile(RSCACHE_TYPE_BAS, k_bas_forms[j].codec);
+        struct RSCacheOracle profile = pinned_profile(ORACLE_TYPE_BAS, k_bas_forms[j].codec);
         struct RSCache rev_profile;
         bool has_rev = rev_profile_for_form(k_bas_forms[j].form, true, &rev_profile);
         assert(has_rev);
@@ -1597,7 +1596,7 @@ test_slots(void)
 
         /* The oracle reads the seq / bas pins the profile function used to
          * set. */
-        struct RSCache pinned = oracle_historical_pins(profile);
+        struct RSCacheOracle pinned = oracle_historical_pins(profile);
         int old_seq = Old_Dat2ConfigSequenceCodecVersion(&pinned);
         int old_bas = Old_Dat2ConfigBasCodecVersion(&pinned);
         const struct RSCache_OpForm* want_seq = seq_form_of_codec(old_seq);
@@ -1617,13 +1616,6 @@ test_slots(void)
         RSCACHE_CHECK(profile.rev->seq.seq == want_seq);
         RSCACHE_CHECK(profile.rev->seq.bas == want_bas);
         RSCACHE_CHECK(profile.rev->seq.seq_jag == (dat1 ? &seq_jag_v1 : NULL));
-
-        /* The public answer, through the slot.
-         * EXEMPTION (Fix 11): not for a dat1 profile, for which the dat2
-         * sequence CodecVersion now asserts (the oracle answered V3). */
-        if( !dat1 )
-            RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&profile), old_seq);
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigBasCodecVersion(&profile), old_bas);
 
         /* ProfileForIdentity reaches the same table. */
         struct RSCache by_id = RSCache_ProfileForIdentity(

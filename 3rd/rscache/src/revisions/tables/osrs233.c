@@ -1,7 +1,15 @@
 /*
  * Revision table: osrs233. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs233() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs233") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS233) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 233.
+ *
+ * Format-identical to 230 for every datatype this library decodes. Texture
+ * form texture_v2 is named by the revision table from 233 on;
+ * map locs are still XTEA-encrypted (gate is OldSchool >= 237). Declared
+ * separately so `revision=233` resolves to a real profile.
  */
 
 #include "../../rscache_rev.h"

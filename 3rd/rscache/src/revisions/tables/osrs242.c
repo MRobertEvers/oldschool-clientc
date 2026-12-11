@@ -1,7 +1,12 @@
 /*
  * Revision table: osrs242. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs242() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs242") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS242) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 242 (`cache.osrs242`, OpenRS2 #2772, 2026-11-18; first taken
+ * as #2757, 2026-11-06). Fetched by tools/fetch_cache_osrs242.sh. The repo's
+ * default cache.
  */
 
 #include "../../rscache_rev.h"

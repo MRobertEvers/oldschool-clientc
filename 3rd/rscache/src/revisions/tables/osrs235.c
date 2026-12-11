@@ -1,7 +1,15 @@
 /*
  * Revision table: osrs235. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs235() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs235") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS235) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 235.
+ *
+ * Cache-side deltas vs 234:
+ *   - npc opcodes 145 canHideForOverlap, 146 overlapTintHSL
+ *   - loc opcode 95 soundVisibility (already under OSRS_220 gate)
+ *   - container trailer revision may be 4 bytes when enough remain
  */
 
 #include "../../rscache_rev.h"

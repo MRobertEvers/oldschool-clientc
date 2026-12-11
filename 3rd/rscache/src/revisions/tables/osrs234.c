@@ -1,7 +1,16 @@
 /*
  * Revision table: osrs234. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs234() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs234") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS234) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 234.
+ *
+ * Cache-side deltas vs 233:
+ *   - npc opcode 129 unknown1 (payload-free flag)
+ *   - loc opcode 94 unknown1 (payload-free flag under OSRS; RS2 still uses it
+ *     as contour_ground_type = 4)
+ *   - seq opcode 19 soundsCrossWorldView
  */
 
 #include "../../rscache_rev.h"

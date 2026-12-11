@@ -70,10 +70,7 @@ lc_textures_load(struct LC_Ctx* ctx)
         return;
     }
 
-    /* The texture group's own revision selects the record codec — the modern
-     * single-sprite layout against the older multi-sprite one. */
     struct RSCache local = ctx->src->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_TEXTURE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);

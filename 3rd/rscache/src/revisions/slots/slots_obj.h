@@ -12,8 +12,9 @@
  * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
  *
  * Every value below is what the pre-forms derivation gave that revision's
- * profile (RSCache_Dat2ConfigObjFlags / CodecVersion, incl. the codec pins in
- * rev_dat2_rs530/558/634/643/727.c); test_obj_forms checks each one against a
+ * profile (RSCache_Dat2ConfigObjFlags and the deleted CodecVersion, incl. the
+ * codec pins the deleted rev_dat2_rs530/558/634/643/727.c set, restated in
+ * test/oracle_pins.h); test_obj_forms checks each one against a
  * verbatim copy of that derivation:
  *   - OldSchool: no 237 flags before 237 (kronos, 230-236 -> v1), then one
  *     form per flag the ladder adds: 237 v2, 238 v3, 239 v4, 241+ v5;

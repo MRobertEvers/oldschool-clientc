@@ -1,7 +1,20 @@
 /*
  * Revision table: osrs230. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs230() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs230") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS230) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 230 (`cache.osrs230`, manifests/manifest_osrs230.ini).
+ *
+ * Reference: rsprot's osrs-230 tree for the protocol side, and the mock server
+ * under src/torirsserver/torirsserver which mirrors the Kronos client.
+ *
+ * What its slots say, in words:
+ *   - loc  : >= 220 payloads (opcode 93 is sound fades, 95/96 carry a byte)
+ *   - npc  : >= 210 head icons (bitfield, not a single sprite index)
+ *   - component: pre-237 field widths, so type-6 model ids stay u16
+ *   - map locs: still XTEA-encrypted (gate is OldSchool >= 237)
+ *   - seq opcode 18 debugName / spotanim opcode 9 debugName (rev 230 ops)
  */
 
 #include "../../rscache_rev.h"

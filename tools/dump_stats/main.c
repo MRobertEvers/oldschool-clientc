@@ -637,10 +637,7 @@ walk_npcs(
             continue;
         }
 
-        /* The group's own revision selects the codec variant for records inside
-         * it — a cache can hold groups written at different times. */
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -862,7 +859,6 @@ walk_objs(
         }
 
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_OBJ, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);

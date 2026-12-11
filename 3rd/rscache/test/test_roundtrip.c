@@ -320,7 +320,6 @@ scan_config_group(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -352,7 +351,6 @@ scan_table_archives(
     const char* root,
     const char* cache_dir,
     int table_id,
-    enum RSCache_Type type,
     record_visitor visit,
     struct tally* tally)
 {
@@ -376,7 +374,6 @@ scan_table_archives(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, table->version);
 
     /* Cap the sweep: some of these tables hold tens of thousands of archives and
      * every one is a separate sector-chain read. A few thousand is ample to catch a
@@ -2225,7 +2222,7 @@ static bool
 sequence_equal(
     const struct RSCache_Dat2ConfigSequence* lhs,
     const struct RSCache_Dat2ConfigSequence* rhs,
-    int codec_version)
+    const struct RSCache_OpForm* form)
 {
     if( lhs->frame_count != rhs->frame_count || lhs->frame_step != rhs->frame_step ||
         lhs->stretches != rhs->stretches || lhs->forced_priority != rhs->forced_priority ||
@@ -2286,12 +2283,12 @@ sequence_equal(
             return false;
         /* v1 packs three fields into 24 bits, so retain and weight have nowhere to
          * live and are not expected to survive. */
-        if( codec_version != RSCACHE_CODEC_SEQUENCE_V1 )
+        if( form != &seq_osrs_v1 )
         {
             if( want->retain != got->retain )
                 return false;
         }
-        if( codec_version == RSCACHE_CODEC_SEQUENCE_V3 && want->weight != got->weight )
+        if( form == &seq_osrs_v3 && want->weight != got->weight )
             return false;
     }
 
@@ -2305,7 +2302,7 @@ visit_sequence(
     int size,
     struct tally* tally)
 {
-    int codec = RSCache_Dat2ConfigSequenceCodecVersion(profile);
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(profile)->seq.seq;
 
     struct RSCache_Dat2ConfigSequence first;
     struct RSCache_Dat2ConfigSequence second;
@@ -2326,7 +2323,7 @@ visit_sequence(
         return;
     }
 
-    uint32_t written = RSCache_Dat2ConfigSequenceEncodeCodec(&first, codec, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigSequenceEncode(profile, &first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2337,7 +2334,7 @@ visit_sequence(
     note_bytes(tally, encoded, written, data, size);
 
     RSCache_Dat2ConfigSequenceDecodeProfile(&second, profile, (char*)encoded, (int)written);
-    if( sequence_equal(&first, &second, codec) )
+    if( sequence_equal(&first, &second, form) )
         tally->semantic_ok++;
 
     RSCache_Dat2ConfigSequenceFreeInplace(&first);
@@ -2393,15 +2390,13 @@ main(int argc, char** argv)
     {
         const char* name;
         int table_id;
-        enum RSCache_Type type;
         record_visitor visit;
     };
     static const struct table_case TABLE_CASES[] = {
-        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, RSCACHE_TYPE_FRAMEMAP, visit_framemap },
-        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, RSCACHE_TYPE_SPRITE, visit_sprites },
-        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, RSCACHE_TYPE_CLIENTSCRIPT,
-          visit_clientscript },
-        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, RSCACHE_TYPE_MODEL, visit_model },
+        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, visit_framemap },
+        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, visit_sprites },
+        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, visit_clientscript },
+        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, visit_model },
     };
 
     int scanned_any = 0;
@@ -2427,7 +2422,6 @@ main(int argc, char** argv)
                 root,
                 CACHE_DIRS[d],
                 TABLE_CASES[c].table_id,
-                TABLE_CASES[c].type,
                 TABLE_CASES[c].visit,
                 &tally);
             if( tally.records > 0 )

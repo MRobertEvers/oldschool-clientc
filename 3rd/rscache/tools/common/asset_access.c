@@ -188,7 +188,6 @@ tool_dat2_npc_load_checked(
     }
 
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -230,7 +229,6 @@ walk_npc_group(
     void* user)
 {
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -379,7 +377,6 @@ tool_dat2_seq_load(
     }
 
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_SEQUENCE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -421,7 +418,6 @@ load_seq_group(
     int* capacity)
 {
     struct RSCache local = c->profile;
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_SEQUENCE, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);

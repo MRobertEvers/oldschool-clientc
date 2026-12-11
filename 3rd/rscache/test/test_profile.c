@@ -22,18 +22,7 @@ test_profile_zero(void)
     RSCACHE_CHECK_EQ(cache.revision, RSCACHE_REVISION_UNKNOWN);
     RSCACHE_CHECK_EQ(cache.quirks, 0u);
     RSCACHE_CHECK(!RSCache_ProfileIsIdentified(&cache));
-
-    bool all_neutral = true;
-    for( int i = 0; i < RSCACHE_TYPE_COUNT; i++ )
-    {
-        if( cache.group_revision[i] != RSCACHE_GROUP_REVISION_UNKNOWN ||
-            cache.codec[i] != RSCACHE_CODEC_AUTO )
-        {
-            all_neutral = false;
-            break;
-        }
-    }
-    RSCACHE_CHECK(all_neutral);
+    RSCACHE_CHECK(cache.rev == NULL);
     RSCACHE_CHECK(!RSCache_IsDat1(&cache));
     RSCACHE_CHECK(!RSCache_IsOsrs(&cache));
     RSCACHE_CHECK(!RSCache_IsRs2Dat2(&cache));
@@ -102,20 +91,17 @@ test_profile_for_identity(void)
     RSCACHE_CHECK_EQ(cache.game, RSCACHE_GAME_OLDSCHOOL);
     RSCACHE_CHECK_EQ(cache.epoch, RSCACHE_EPOCH_DAT2);
     RSCACHE_CHECK_EQ(cache.revision, 230);
-    /* No revision pins a codec any more: every layout is a table slot. */
-    cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 727, 0);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_AUTO);
+    RSCACHE_CHECK(cache.rev == &RSCACHE_REV_OSRS230);
 
     /* Caller-stated quirks are not overwritten by the registry row. */
     cache = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184, RSCACHE_QUIRK_KRONOS);
     RSCACHE_CHECK(RSCache_HasQuirk(&cache, RSCACHE_QUIRK_KRONOS));
 
-    /* No exact match: identity verbatim, codecs stay AUTO. */
+    /* No exact match: identity verbatim, no table. */
     cache = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 250, RSCACHE_QUIRK_NONE);
     RSCACHE_CHECK_EQ(cache.revision, 250);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_AUTO);
 
     /* A listed identity reaches its revision table; an unlisted one has none. */
     RSCACHE_CHECK(cache.rev == NULL);
@@ -177,84 +163,6 @@ test_name_parsers(void)
 }
 
 static void
-test_revision_at_least_osrs(void)
-{
-    RSCACHE_TEST_GROUP("RevisionAtLeastOsrs (OldSchool only)");
-
-    /* UNSET identity never takes the game-revision path; with default false it
-     * clears every threshold (default true is the caller's explicit choice). */
-    {
-        struct RSCache unset = RSCache_ProfileZero();
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastOsrs(
-            &unset, RSCACHE_TYPE_LOC, 1, RSCACHE_GROUP_REVISION_UNKNOWN, false));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastRs2(
-            &unset, RSCACHE_TYPE_TEXTURE, 1, RSCACHE_GROUP_REVISION_UNKNOWN, false));
-    }
-
-    /* Declared OldSchool game revision wins. */
-    {
-        struct RSCache cache = RSCache_ProfileZero();
-        cache.game = RSCACHE_GAME_OLDSCHOOL;
-        cache.epoch = RSCACHE_EPOCH_DAT2;
-        cache.revision = 230;
-        RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_LOC, 1);
-        RSCACHE_CHECK(RSCache_RevisionAtLeastOsrs(&cache, RSCACHE_TYPE_LOC, 220, 2000, false));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastOsrs(&cache, RSCACHE_TYPE_LOC, 237, 2000, true));
-    }
-
-    /* RS2 profiles never satisfy OldSchool thresholds. */
-    {
-        struct RSCache lc254;
-        RSCACHE_CHECK(RSCache_ProfileByName("lc254", &lc254));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastOsrs(&lc254, RSCACHE_TYPE_LOC, 220, 2000, false));
-        RSCACHE_CHECK(
-            !RSCache_RevisionAtLeastOsrs(&lc254, RSCACHE_TYPE_SEQUENCE, 226, 1268, false));
-
-        struct RSCache rs643;
-        RSCACHE_CHECK(RSCache_ProfileByName("643", &rs643));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastOsrs(&rs643, RSCACHE_TYPE_LOC, 220, 2000, false));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastOsrs(&rs643, RSCACHE_TYPE_NPC, 210, 1493, false));
-    }
-
-    /* Archive revision fallback when game revision unknown. */
-    {
-        struct RSCache cache = RSCache_ProfileZero();
-        cache.game = RSCACHE_GAME_OLDSCHOOL;
-        cache.epoch = RSCACHE_EPOCH_DAT2;
-        RSCache_ProfileSetGroupRevision(&cache, RSCACHE_TYPE_LOC, 1767694604);
-        RSCACHE_CHECK(RSCache_RevisionAtLeastOsrs(&cache, RSCACHE_TYPE_LOC, 220, 2000, false));
-    }
-}
-
-static void
-test_revision_at_least_rs2(void)
-{
-    RSCACHE_TEST_GROUP("RevisionAtLeastRs2 (RS2 only)");
-
-    {
-        struct RSCache rs643;
-        RSCACHE_CHECK(RSCache_ProfileByName("643", &rs643));
-        RSCACHE_CHECK(RSCache_RevisionAtLeastRs2(&rs643, RSCACHE_TYPE_TEXTURE, 474, -1, false));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastRs2(&rs643, RSCACHE_TYPE_TEXTURE, 700, -1, false));
-    }
-
-    /* OldSchool never satisfies RS2 thresholds when the default is false. */
-    {
-        struct RSCache osrs230;
-        RSCACHE_CHECK(RSCache_ProfileByName("osrs230", &osrs230));
-        RSCACHE_CHECK(!RSCache_RevisionAtLeastRs2(
-            &osrs230, RSCACHE_TYPE_TEXTURE, 474, RSCACHE_GROUP_REVISION_UNKNOWN, false));
-    }
-
-    /* dat1 RS2 can use RS2 thresholds. */
-    {
-        struct RSCache lc254;
-        RSCACHE_CHECK(RSCache_ProfileByName("lc254", &lc254));
-        RSCACHE_CHECK(RSCache_RevisionAtLeastRs2(&lc254, RSCACHE_TYPE_TEXTURE, 200, -1, false));
-    }
-}
-
-static void
 test_map_locs_encrypted(void)
 {
     RSCACHE_TEST_GROUP("MapLocsEncrypted");
@@ -298,7 +206,7 @@ test_map_locs_encrypted(void)
 static void
 test_loc_flags(void)
 {
-    RSCACHE_TEST_GROUP("loc flags via profile + group revision");
+    RSCACHE_TEST_GROUP("loc flags via the profile's table");
 
     struct RSCache dat1 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 254, RSCACHE_QUIRK_NONE);
@@ -338,12 +246,6 @@ test_loc_flags(void)
     RSCACHE_CHECK(flags & RSCACHE_CONFIG_LOC_DECODE_RS2);
     RSCACHE_CHECK(flags & RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS);
     RSCACHE_CHECK(flags & RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS);
-
-    /* The loc layout is the revision table's, not the group's archive
-     * revision: a group revision set on a listed profile changes nothing. */
-    struct RSCache by_archive = osrs230;
-    RSCache_ProfileSetGroupRevision(&by_archive, RSCACHE_TYPE_LOC, 997);
-    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&by_archive), RSCache_Dat2ConfigLocFlags(&osrs230));
 }
 
 static void
@@ -380,44 +282,32 @@ test_font_metrics_codec_version(void)
 static void
 test_rs2_config_codec_boundaries(void)
 {
-    RSCACHE_TEST_GROUP("RS2 config codec boundaries");
+    RSCACHE_TEST_GROUP("RS2 config form boundaries");
 
     struct RSCache rs530 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 530, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSequenceCodecVersion(&rs530), RSCACHE_CODEC_SEQUENCE_RS2_530);
-    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjCodecVersion(&rs530), RSCACHE_CODEC_OBJ_RS2_530);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs530)->seq.seq == &seq_rs2_v1);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs530)->obj.obj == &obj_rs2_v1);
 
-    /* Slice 2b is a profile pin, not a branch-wide inference. These assertions
-     * are the 634/727 A/B guard: neither revision may pick up the other's
-     * codecs by inference.
-     *
-     * 634 now has pins of its own (rev_dat2_rs634.c), which ProfileForIdentity
-     * borrows on an exact revision match — so the guard is no longer "634 gets
-     * nothing" but "634 gets ITS obj codec, not 727's". Its sequence codec is
-     * the same constant as 727's, which is not leakage: the payload-free flags
-     * 15/16/18 exist from 558 up and rev_dat2_rs558.c pins the same body. */
+    /* The 634/727 A/B guard: neither revision may pick up the other's forms.
+     * 634 has its own obj form; its sequence form is 727's, which is not
+     * leakage: the payload-free flags 15/16/18 exist from 558 up and rs558
+     * names the same form. */
     struct RSCache rs634 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 634, RSCACHE_QUIRK_VOID_RS634_NO_XTEAS);
     struct RSCache rs727 = RSCache_ProfileForIdentity(
         RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 727, RSCACHE_QUIRK_NONE);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSequenceCodecVersion(&rs634), RSCACHE_CODEC_SEQUENCE_RS2_727);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigObjCodecVersion(&rs634), RSCACHE_CODEC_OBJ_RS2_634);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs634)->seq.seq == &seq_rs2_v2);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs634)->obj.obj == &obj_rs2_v2);
     /* The build-670 varuint model ids are the thing that must NOT reach 634. */
-    RSCACHE_CHECK(
-        RSCache_Dat2ConfigObjCodecVersion(&rs634) != RSCACHE_CODEC_OBJ_RS2_BUILD670);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs634)->obj.obj != &obj_rs2_v3);
     RSCACHE_CHECK(
         !(RSCache_Dat2ConfigObjFlags(&rs634) & RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670));
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigSequenceCodecVersion(&rs727), RSCACHE_CODEC_SEQUENCE_RS2_727);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->seq.seq == &seq_rs2_v2);
     /* rs727's spotanim layout is its revision table's misc.spotanim slot
      * (spotanim_rs2_v1), pinned in test/test_spotanim_forms.c. */
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigBasCodecVersion(&rs727), RSCACHE_CODEC_BAS_RS2_727);
-    RSCACHE_CHECK_EQ(
-        RSCache_Dat2ConfigObjCodecVersion(&rs727), RSCACHE_CODEC_OBJ_RS2_BUILD670);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->seq.bas == &bas_rs2_v2);
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs727)->obj.obj == &obj_rs2_v3);
 }
 
 int
@@ -428,8 +318,6 @@ main(void)
     test_named_profiles();
     test_profile_for_identity();
     test_name_parsers();
-    test_revision_at_least_osrs();
-    test_revision_at_least_rs2();
     test_map_locs_encrypted();
     test_loc_flags();
     test_font_metrics_codec_version();

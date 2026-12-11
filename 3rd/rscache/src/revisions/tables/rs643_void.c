@@ -1,7 +1,14 @@
 /*
  * Revision table: rs643_void. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Rs643Void() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("rs643_void") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_RS643_VOID) give a profile whose
+ * `rev` points here.
+ *
+ * `cache.void634` booted as revision 643 (manifests/manifest_rs634void.ini:
+ * game=rs2 epoch=dat2 revision=643 quirks=void_rs634_no_xteas). The 643
+ * revision with the Void repack's plaintext map locs: every slot is 643's (the
+ * quirk only says there are no map keys to want), so the table is rs643's with
+ * the quirk stated.
  */
 
 #include "../../rscache_rev.h"

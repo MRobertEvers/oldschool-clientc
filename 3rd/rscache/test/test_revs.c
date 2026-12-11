@@ -12,38 +12,37 @@
 struct table_case
 {
     const char* name;
-    struct RSCache (*profile)(void);
     const struct RSCache_Rev* table;
 };
 
 static const struct table_case TABLES[] = {
-    { "lc225", RSCache_ProfileDat1Lc225, &RSCACHE_REV_LC225 },
-    { "lc245_2", RSCache_ProfileDat1Lc245_2, &RSCACHE_REV_LC245_2 },
-    { "lc254", RSCache_ProfileDat1Lc254, &RSCACHE_REV_LC254 },
-    { "lc289", RSCache_ProfileDat1Lc289, &RSCACHE_REV_LC289 },
-    { "rs377", RSCache_ProfileDat1Rs377, &RSCACHE_REV_RS377 },
-    { "osrs184", RSCache_ProfileDat2Osrs184, &RSCACHE_REV_OSRS184 },
-    { "osrs184_kronos", RSCache_ProfileDat2Osrs184Kronos, &RSCACHE_REV_OSRS184_KRONOS },
-    { "osrs230", RSCache_ProfileDat2Osrs230, &RSCACHE_REV_OSRS230 },
-    { "osrs231", RSCache_ProfileDat2Osrs231, &RSCACHE_REV_OSRS231 },
-    { "osrs232", RSCache_ProfileDat2Osrs232, &RSCACHE_REV_OSRS232 },
-    { "osrs233", RSCache_ProfileDat2Osrs233, &RSCACHE_REV_OSRS233 },
-    { "osrs234", RSCache_ProfileDat2Osrs234, &RSCACHE_REV_OSRS234 },
-    { "osrs235", RSCache_ProfileDat2Osrs235, &RSCACHE_REV_OSRS235 },
-    { "osrs236", RSCache_ProfileDat2Osrs236, &RSCACHE_REV_OSRS236 },
-    { "osrs237", RSCache_ProfileDat2Osrs237, &RSCACHE_REV_OSRS237 },
-    { "osrs238", RSCache_ProfileDat2Osrs238, &RSCACHE_REV_OSRS238 },
-    { "osrs239", RSCache_ProfileDat2Osrs239, &RSCACHE_REV_OSRS239 },
-    { "osrs241", RSCache_ProfileDat2Osrs241, &RSCACHE_REV_OSRS241 },
-    { "osrs242", RSCache_ProfileDat2Osrs242, &RSCACHE_REV_OSRS242 },
-    { "osrs243", RSCache_ProfileDat2Osrs243, &RSCACHE_REV_OSRS243 },
-    { "rs530", RSCache_ProfileDat2Rs530, &RSCACHE_REV_RS530 },
-    { "rs558", RSCache_ProfileDat2Rs558, &RSCACHE_REV_RS558 },
-    { "rs634", RSCache_ProfileDat2Rs634, &RSCACHE_REV_RS634 },
-    { "rs634_void", RSCache_ProfileDat2Void634, &RSCACHE_REV_RS634_VOID },
-    { "rs643", RSCache_ProfileDat2Rs643, &RSCACHE_REV_RS643 },
-    { "rs643_void", RSCache_ProfileDat2Rs643Void, &RSCACHE_REV_RS643_VOID },
-    { "rs727", RSCache_ProfileDat2Rs727, &RSCACHE_REV_RS727 },
+    { "lc225", &RSCACHE_REV_LC225 },
+    { "lc245_2", &RSCACHE_REV_LC245_2 },
+    { "lc254", &RSCACHE_REV_LC254 },
+    { "lc289", &RSCACHE_REV_LC289 },
+    { "rs377", &RSCACHE_REV_RS377 },
+    { "osrs184", &RSCACHE_REV_OSRS184 },
+    { "osrs184_kronos", &RSCACHE_REV_OSRS184_KRONOS },
+    { "osrs230", &RSCACHE_REV_OSRS230 },
+    { "osrs231", &RSCACHE_REV_OSRS231 },
+    { "osrs232", &RSCACHE_REV_OSRS232 },
+    { "osrs233", &RSCACHE_REV_OSRS233 },
+    { "osrs234", &RSCACHE_REV_OSRS234 },
+    { "osrs235", &RSCACHE_REV_OSRS235 },
+    { "osrs236", &RSCACHE_REV_OSRS236 },
+    { "osrs237", &RSCACHE_REV_OSRS237 },
+    { "osrs238", &RSCACHE_REV_OSRS238 },
+    { "osrs239", &RSCACHE_REV_OSRS239 },
+    { "osrs241", &RSCACHE_REV_OSRS241 },
+    { "osrs242", &RSCACHE_REV_OSRS242 },
+    { "osrs243", &RSCACHE_REV_OSRS243 },
+    { "rs530", &RSCACHE_REV_RS530 },
+    { "rs558", &RSCACHE_REV_RS558 },
+    { "rs634", &RSCACHE_REV_RS634 },
+    { "rs634_void", &RSCACHE_REV_RS634_VOID },
+    { "rs643", &RSCACHE_REV_RS643 },
+    { "rs643_void", &RSCACHE_REV_RS643_VOID },
+    { "rs727", &RSCACHE_REV_RS727 },
 };
 
 #define TABLE_COUNT ((int)(sizeof(TABLES) / sizeof(TABLES[0])))
@@ -153,13 +152,20 @@ test_by_identity(void)
 static void
 test_profiles_point_at_tables(void)
 {
-    RSCACHE_TEST_GROUP("profile functions set rev");
+    RSCACHE_TEST_GROUP("ProfileFromRev / ProfileByName set rev");
 
     for( int i = 0; i < TABLE_COUNT; i++ )
     {
-        struct RSCache profile = TABLES[i].profile();
         const struct RSCache_Rev* t = TABLES[i].table;
+        struct RSCache profile = RSCache_ProfileFromRev(t);
         RSCACHE_CHECK(profile.rev == t);
+        struct RSCache named;
+        RSCACHE_CHECK(RSCache_ProfileByName(TABLES[i].name, &named));
+        RSCACHE_CHECK(named.rev == t);
+        RSCACHE_CHECK_EQ(named.game, profile.game);
+        RSCACHE_CHECK_EQ(named.epoch, profile.epoch);
+        RSCACHE_CHECK_EQ(named.revision, profile.revision);
+        RSCACHE_CHECK_EQ(named.quirks, profile.quirks);
         /* The table states the identity its profile does. */
         RSCACHE_CHECK_EQ(t->game, profile.game);
         RSCACHE_CHECK_EQ(t->epoch, profile.epoch);
@@ -190,9 +196,9 @@ test_profiles_point_at_tables(void)
  * identity. Pinned here by value: before the legacy-profile bridges were
  * removed this group also compared each slot's public answer (flags, codec
  * version, model set and author, sound forms) with the bridge's for the same
- * identity with `rev` cleared, and they agreed. The seq / bas codec ids below
- * are what the sequence and bas bridges answered (0: not asked, a dat1 profile
- * has no dat2 sequence codec).
+ * identity with `rev` cleared, and they agreed. (The sequence and bas codec
+ * ids the bridges answered -- seq v1 / bas u16 for osrs184, bas u16 for rs377,
+ * seq rs2_727 / bas u16 for rs643_void -- are the seq / bas forms below.)
  */
 struct new_table_pin
 {
@@ -214,8 +220,6 @@ struct new_table_pin
     const struct RSCache_SynthMixer* mixer;
     const struct RSCache_ModelSet* models;
     bool music;
-    int seq_codec;
-    int bas_codec;
 };
 
 static void
@@ -227,19 +231,16 @@ test_new_tables_pin_old_derivation(void)
         { &RSCACHE_REV_OSRS184, RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184,
           RSCACHE_QUIRK_NONE, &obj_osrs_v1, NULL, &npc_osrs_v1, NULL,
           &loc_osrs_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
-          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true,
-          RSCACHE_CODEC_SEQUENCE_V1, RSCACHE_CODEC_BAS_RS2_U16 },
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true },
         { &RSCACHE_REV_RS377, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 377, RSCACHE_QUIRK_NONE,
           /* npc NULL: a dat1 revision has no dat2 npc records (N8). */
           &obj_osrs_v1, &obj_jag_v1, NULL, &npc_jag_v1, &loc_jag_v1,
           &seq_osrs_v3, &seq_jag_v1, &bas_rs2_v1, &RSCACHE_SYNTH_V2, &RSCACHE_SYNTH_BANK_V1,
-          &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false, 0,
-          RSCACHE_CODEC_BAS_RS2_U16 },
+          &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT1_SNIFF, false },
         { &RSCACHE_REV_RS643_VOID, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 643,
           RSCACHE_QUIRK_VOID_RS634_NO_XTEAS, &obj_rs2_v2, NULL, &npc_rs2_v1,
           NULL, &loc_rs2_v2, &seq_rs2_v2, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
-          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT2, true,
-          RSCACHE_CODEC_SEQUENCE_RS2_727, RSCACHE_CODEC_BAS_RS2_U16 },
+          &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_RS2_DAT2, true },
     };
 
     for( size_t i = 0; i < sizeof(pins) / sizeof(pins[0]); i++ )
@@ -276,9 +277,6 @@ test_new_tables_pin_old_derivation(void)
             continue;
 
         /* The public answers through the table. */
-        if( profile.epoch != RSCACHE_EPOCH_DAT1 )
-            RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&profile), p->seq_codec);
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigBasCodecVersion(&profile), p->bas_codec);
         RSCACHE_CHECK(RSCache_SoundSlotsFor(&profile) == &t->sound);
     }
 }

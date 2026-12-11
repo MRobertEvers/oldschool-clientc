@@ -1,7 +1,14 @@
 /*
  * Revision table: osrs236. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs236() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs236") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS236) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 236.
+ *
+ * Cache-side deltas vs 235:
+ *   - npc opcodes 130 idleAnimRestart, 147 zbuf=false
+ *   - loc opcode 96 raise (already under OSRS_220 gate)
  */
 
 #include "../../rscache_rev.h"

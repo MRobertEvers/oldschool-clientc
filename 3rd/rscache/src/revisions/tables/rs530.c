@@ -1,7 +1,21 @@
 /*
  * Revision table: rs530. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Rs530() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("rs530") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_RS530) give a profile whose
+ * `rev` points here.
+ *
+ * RuneScape 2, rev 530 — the January 2009 source cache for the marked
+ * 2009scape Summoning lane.
+ *
+ * The boundary declarations here are the important part.  Revision 530 is the
+ * first framemap_v3 build, but it is still a frame_v1 build (frame_v2 starts at
+ * 610).  In particular, do not give its table rs643's frame_v2 slot: doing so
+ * consumes a byte which is not present and shifts every transform in the
+ * archive.
+ *
+ * Sequence and obj are different streams from both contemporary OldSchool and
+ * the later RS2 branches: seq_rs2_v1 and obj_rs2_v1 are this table's (and
+ * rs558's obj).
  */
 
 #include "../../rscache_rev.h"

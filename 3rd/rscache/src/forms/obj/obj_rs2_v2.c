@@ -1,5 +1,5 @@
 /*
- * obj_rs2_v2: RS2 rev 634 / 643 items, RSCACHE_CODEC_OBJ_RS2_634.
+ * obj_rs2_v2: RS2 rev 634 / 643 items, old codec id OBJ_RS2_634.
  *
  * Transcribed from the rev-634 client's own item decoder (Class213.method1566):
  * obj_rs2_v1's table plus 18 (multi stack size, u16, dropped), 132 (quest ids:

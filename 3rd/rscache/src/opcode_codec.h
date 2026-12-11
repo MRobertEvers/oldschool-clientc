@@ -244,8 +244,7 @@ RSCache_OpcodeStreamDecode(
  * separation `tools/cachepack/cp_register.h:6-10` exists to keep.
  *
  * NULL means "not an opcode stream in this epoch", which is a normal answer:
- * `RSCACHE_TYPE_MODEL` has no row in either family, and `RSCACHE_TYPE_HITSPLAT`
- * has one only in dat2.
+ * `RSCACHE_TYPE_HITSPLAT` has a row only in dat2.
  */
 const struct RSCache_OpcodeCodec*
 RSCache_OpcodeCodecFor(

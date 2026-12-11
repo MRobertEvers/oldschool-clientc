@@ -1,7 +1,15 @@
 /*
  * Revision table: osrs231. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs231() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs231") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS231) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 231.
+ *
+ * Cache-side delta vs 230:
+ *   - npc opcode 126 footprintSize (u16), with post-decode default
+ *     footprintSize = (int)(0.4f * size * 128) when unset
+ *   - clientscript PUSH_NULL (63) already took a 1-byte operand
  */
 
 #include "../../rscache_rev.h"

@@ -154,50 +154,31 @@ struct RSCache_Dat2ConfigSequence
 };
 
 /*
- * Codec versions.
+ * Layouts.
  *
  * Sequences are the clearest case of a difference too large for a flag: the
- * frame-sound record changes shape outright between eras, so each gets its own
- * codec rather than a branch inside one.
+ * frame-sound record changes shape outright between eras, so each era is its
+ * own canonical form (src/forms/seq/seq_forms.h) rather than a branch inside
+ * one:
  *
- *  v1  pre-220  — frame sound is a single g3 packing id/loops/location.
- *  v2  220..226 — id/loops/location split into separate fields.
- *  v3  226+     — adds a per-sound weight byte, plus opcode 16 vertical offset.
+ *  seq_osrs_v1  pre-220  -- frame sound is a single g3 packing id/loops/location.
+ *  seq_osrs_v2  220..226 -- id/loops/location split into separate fields.
+ *  seq_osrs_v3  226+     -- adds a per-sound weight byte, plus opcode 16 vertical offset.
+ *  seq_rs2_v1   RS2 530  -- opcode 13 a u16-count nested sound table, 14 a flag.
+ *  seq_rs2_v2   late pre-EoC RS2 -- 530's table plus flags 15/16/18, opcodes 19/20.
  *
  * Which revision reads which is its revision table's `seq.seq` slot
- * (src/revisions/slots/slots_seq.h); these ids name the forms for callers
- * that reason in ids (RSCache_Dat2ConfigSequenceCodecVersion / EncodeCodec).
+ * (src/revisions/slots/slots_seq.h).
  */
-#define RSCACHE_CODEC_SEQUENCE_V1 1
-#define RSCACHE_CODEC_SEQUENCE_V2 2
-#define RSCACHE_CODEC_SEQUENCE_V3 3
-/** RS2 rev 530: opcode 13 is a u16-count nested sound table and opcode 14 is
- *  a payload-free flag. This predates, but is not wire-compatible with, V1. */
-#define RSCACHE_CODEC_SEQUENCE_RS2_530 4
-/** Late pre-EoC RS2 retains 530's nested opcode-13 sound table and adds the
- * payload-free 15/16/18 flags plus opcodes 19/20 sound modifiers and params. */
-#define RSCACHE_CODEC_SEQUENCE_RS2_727 5
 
 /** RuneLite SequenceDefinition field defaults (applied before opcodes). */
 void
 RSCache_Dat2ConfigSequenceSetDefaults(struct RSCache_Dat2ConfigSequence* sequence);
 
 /**
- * Which sequence codec this cache needs: the codec id of the form its revision
- * names (`cache->rev->seq.seq`). A profile without a revision table, and a
- * dat1 profile (dat1 sequences have one layout and no codec id), are contract
- * violations (assert).
+ * Encode a sequence record with the form the profile's revision names.
  *
- * Kept for callers that reason in codec ids (tools/cachepack, tests). The
- * library itself no longer branches on it: decode and encode run the form.
- */
-int
-RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache);
-
-/**
- * Encode a sequence record with the codec the profile selects.
- *
- * The codec version is not optional here: the opcode *numbers* move between eras,
+ * The form is not optional here: the opcode *numbers* move between eras,
  * not just the record shapes. Per RuneLite's SequenceLoader, which this mirrors:
  *
  *   opcode   v1 / v2                   v3 (rev226+)
@@ -230,22 +211,12 @@ RSCache_Dat2ConfigSequenceEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** As RSCache_Dat2ConfigSequenceEncode, for callers that already know the codec
- *  version (RSCACHE_CODEC_SEQUENCE_*): a lookup of that id's form. Any other
- *  value is a contract violation (asserts). */
-uint32_t
-RSCache_Dat2ConfigSequenceEncodeCodec(
-    const struct RSCache_Dat2ConfigSequence* def,
-    int codec_version,
-    uint8_t* out,
-    uint32_t out_capacity);
-
 /** An upper bound on what `RSCache_Dat2ConfigSequenceEncode` will write, with
  *  any of the dat2 sequence forms. */
 uint32_t
 RSCache_Dat2ConfigSequenceEncodeBound(const struct RSCache_Dat2ConfigSequence* def);
 
-/** Decode using the codec version the profile selects. `sequence` must be
+/** Decode with the form the profile's revision names. `sequence` must be
  *  zeroed (a decode replaces, and frees, only what its own opcodes restate).
  *  A record the form cannot read through -- an unknown code, on every dat2
  *  form -- ends with `_consumed` short of `buffer_size`. */

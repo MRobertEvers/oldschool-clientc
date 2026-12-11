@@ -1,7 +1,17 @@
 /*
  * Revision table: lc245_2. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat1Lc245_2() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("lc245_2") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_LC245_2) give a profile whose
+ * `rev` points here.
+ *
+ * Revision 245.2 — the other old-generation revision the client ships
+ * (`cache254`, RevConfig rev_245_2).
+ *
+ * Layout-identical to 254 for every datatype this library decodes; the
+ * differences between the two are in the network protocol, not the cache. Kept
+ * as its own table anyway so that when a cache-side difference does turn up it
+ * has an obvious home, and so `--rev lc245_2` maps to something rather than
+ * silently borrowing 254's identity.
  */
 
 #include "../../rscache_rev.h"
