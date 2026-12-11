@@ -2746,6 +2746,45 @@ ToriRSServer_SceneFindLoc(
 }
 
 int
+ToriRSServer_SceneLocsInRect(
+    int x0,
+    int z0,
+    int x1,
+    int z1,
+    int level,
+    int* out_slots,
+    int max)
+{
+    int n = 0;
+
+    assert(out_slots);
+    assert(max > 0);
+    if( x1 < x0 || z1 < z0 )
+        return 0;
+    for( int sx = (x0 < 0 ? 0 : x0) >> 6; sx <= x1 >> 6 && n < max; sx++ )
+    {
+        for( int sz = (z0 < 0 ? 0 : z0) >> 6; sz <= z1 >> 6 && n < max; sz++ )
+        {
+            struct SceneSquare* square = square_at(sx, sz);
+
+            if( !square )
+                continue;
+            for( int i = 0; i < square->loc_count && n < max; i++ )
+            {
+                const struct ToriRSServerSceneLoc* loc = &square->locs[i];
+
+                if( !loc->active || loc->level != level )
+                    continue;
+                if( loc->x < x0 || loc->x > x1 || loc->z < z0 || loc->z > z1 )
+                    continue;
+                out_slots[n++] = loc_handle(square, i);
+            }
+        }
+    }
+    return n;
+}
+
+int
 ToriRSServer_SceneFindLocId(
     int x,
     int z,

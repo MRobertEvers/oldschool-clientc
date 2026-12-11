@@ -29,6 +29,7 @@
 #include "torirs_server_content.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
+#include "torirs_server_scene.h"
 #include "torirs_server_zone.h"
 #include "ssvm.h"
 #include "ssvm_debug.h"
@@ -3082,6 +3083,692 @@ handle_pause(
     pause_world(dbg);
 }
 
+/* ------------------------------------------------------------------ */
+/* Run and Debug from the editor: who or what a script runs on         */
+/* ------------------------------------------------------------------ */
+
+enum
+{
+    DBG_CANDIDATES_MAX = 200,
+    DBG_CANDIDATE_LOC_RADIUS = 24,
+    DBG_RUN_ARGS_MAX = 32,
+};
+
+/*
+ * A trigger's subject as the editor read it off the script header: `hans`
+ * (one type), `_goblin` (a category, with or without its underscore in the
+ * pack), `_` or empty (any). `kind` is the pack the type is named in.
+ */
+struct DbgSubject
+{
+    int any;
+    int type;
+    int category;
+};
+
+static struct DbgSubject
+subject_parse(
+    enum ToriRSServerPackKind kind,
+    const char* text)
+{
+    struct DbgSubject subject = { 1, -1, -1 };
+
+    assert(text);
+    if( !text[0] || strcmp(text, "_") == 0 )
+        return subject;
+    subject.any = 0;
+    if( text[0] == '_' )
+    {
+        subject.category = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, text + 1);
+        if( subject.category < 0 )
+            subject.category = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, text);
+        return subject;
+    }
+    subject.type = ToriRSServer_ContentSymbol(kind, text);
+    return subject;
+}
+
+/* A runtime type answers a subject: its id, or its category. */
+static int
+subject_matches(
+    const struct DbgSubject* subject,
+    int type,
+    int category)
+{
+    if( subject->any )
+        return 1;
+    if( subject->type >= 0 )
+        return type == subject->type;
+    return subject->category >= 0 && category == subject->category;
+}
+
+/* Chebyshev distance, a level away being further than anything on one. */
+static int
+tile_distance(
+    int ax,
+    int az,
+    int alevel,
+    int bx,
+    int bz,
+    int blevel)
+{
+    int dx = ax > bx ? ax - bx : bx - ax;
+    int dz = az > bz ? az - bz : bz - az;
+
+    return (dx > dz ? dx : dz) + (alevel != blevel ? 100000 : 0);
+}
+
+struct DbgCandidate
+{
+    int distance;
+    /* npc slot, ground slot, inventory slot, pid or scene loc slot. */
+    int handle;
+};
+
+static int
+candidate_cmp(
+    const void* a,
+    const void* b)
+{
+    const struct DbgCandidate* ca = a;
+    const struct DbgCandidate* cb = b;
+
+    if( ca->distance != cb->distance )
+        return ca->distance < cb->distance ? -1 : 1;
+    return ca->handle < cb->handle ? -1 : ca->handle > cb->handle;
+}
+
+static const char*
+symbol_or(
+    enum ToriRSServerPackKind kind,
+    int id,
+    const char* fallback)
+{
+    const char* name = id >= 0 ? ToriRSServer_ContentSymbolName(kind, id) : NULL;
+
+    return name ? name : fallback;
+}
+
+static void
+where_detail(
+    char* out,
+    size_t cap,
+    const char* symbol,
+    int x,
+    int z,
+    int level,
+    int distance)
+{
+    if( distance >= 0 && distance < 100000 )
+        snprintf(out, cap, "%s  %d,%d,%d  %d tile%s away", symbol, x, z, level, distance,
+                 distance == 1 ? "" : "s");
+    else
+        snprintf(out, cap, "%s  %d,%d,%d", symbol, x, z, level);
+}
+
+/*
+ * `torirs/candidates`: who or what a script could run on, for the editor's
+ * pickers. Arguments: `kind` (player, npc, loc, obj, held), `subject` (the
+ * header's second half: a type, `_category` or `_`), and where to look from:
+ * `near` (a player's name) or x/z/level. Nearest first, at most `limit`.
+ * `held` lists `near`'s backpack.
+ */
+static void
+handle_candidates(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq,
+    const char* command)
+{
+    static struct DbgCandidate found[TORIRSSERVER_GROUND_MAX + TORIRSSERVER_NPC_MAX];
+    struct ToriRSServer* srv = dbg->srv;
+    struct ToriRSServerDJsonOut* m = &dbg->msg;
+    struct ToriRSServerPlayer* near = NULL;
+    char kind[16] = "";
+    char subject_text[96] = "";
+    char near_name[64] = "";
+    char label[160];
+    char detail[256];
+    int limit = (int)arg_int(dbg, "limit", 50);
+    int rx = (int)arg_int(dbg, "x", -1);
+    int rz = (int)arg_int(dbg, "z", -1);
+    int rlevel = (int)arg_int(dbg, "level", 0);
+    int has_ref;
+    int n = 0;
+
+    ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "kind"), kind, sizeof(kind));
+    ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "subject"), subject_text, sizeof(subject_text));
+    if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "near"), near_name, sizeof(near_name)) &&
+        near_name[0] )
+    {
+        near = player_named(srv, near_name);
+        if( !near )
+        {
+            simple_response(dbg, seq, command, 0, "no player by that name is logged in");
+            return;
+        }
+        rx = near->x;
+        rz = near->z;
+        rlevel = near->level;
+    }
+    has_ref = rx >= 0 && rz >= 0;
+    if( limit <= 0 || limit > DBG_CANDIDATES_MAX )
+        limit = DBG_CANDIDATES_MAX;
+
+    if( strcmp(kind, "player") == 0 )
+    {
+        for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
+        {
+            const struct ToriRSServerPlayer* p = player_at(srv, i);
+
+            if( !p || !p->display_name[0] )
+                continue;
+            found[n].handle = i;
+            found[n].distance = has_ref ? tile_distance(rx, rz, rlevel, p->x, p->z, p->level) : i;
+            n++;
+        }
+    }
+    else if( strcmp(kind, "npc") == 0 )
+    {
+        struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_NPC, subject_text);
+
+        for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
+        {
+            const struct ToriRSServerNpc* npc = npc_at(srv, i);
+
+            if( !npc || !subject_matches(&subject, npc->type, ToriRSServer_NpcCategory(npc->type)) )
+                continue;
+            found[n].handle = i;
+            found[n].distance =
+                has_ref ? tile_distance(rx, rz, rlevel, npc->x, npc->z, npc->level) : i;
+            n++;
+        }
+    }
+    else if( strcmp(kind, "obj") == 0 )
+    {
+        struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_OBJ, subject_text);
+
+        for( int i = 0; i < TORIRSSERVER_GROUND_MAX; i++ )
+        {
+            const struct ToriRSServerGroundObj* g = &srv->ground[i];
+            const struct ToriRSServerObjInfo* info;
+
+            if( !g->active )
+                continue;
+            info = ToriRSServer_ObjInfo(g->obj_id);
+            if( !subject_matches(&subject, g->obj_id, info ? info->category : -1) )
+                continue;
+            found[n].handle = i;
+            found[n].distance = has_ref ? tile_distance(rx, rz, rlevel, g->x, g->z, g->level) : i;
+            n++;
+        }
+    }
+    else if( strcmp(kind, "held") == 0 )
+    {
+        struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_OBJ, subject_text);
+
+        if( !near )
+        {
+            simple_response(dbg, seq, command, 0, "held items need `near`: whose backpack");
+            return;
+        }
+        for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
+        {
+            const struct ToriRSServerObjInfo* info;
+
+            if( near->inv[i].obj_id < 0 )
+                continue;
+            info = ToriRSServer_ObjInfo(near->inv[i].obj_id);
+            if( !subject_matches(&subject, near->inv[i].obj_id, info ? info->category : -1) )
+                continue;
+            found[n].handle = i;
+            found[n].distance = i;
+            n++;
+        }
+    }
+    else if( strcmp(kind, "loc") == 0 )
+    {
+        static int slots[TORIRSSERVER_GROUND_MAX + TORIRSSERVER_NPC_MAX];
+        struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_LOC, subject_text);
+        int radius = (int)arg_int(dbg, "radius", DBG_CANDIDATE_LOC_RADIUS);
+        int count;
+
+        /* The scene is the whole world's loaded squares; without somewhere to
+         * look from, "every door" is thousands of rows nobody can choose
+         * between. */
+        if( !has_ref )
+        {
+            simple_response(dbg, seq, command, 0,
+                            "locs need somewhere to look from: `near` a player, or x/z/level");
+            return;
+        }
+        count = ToriRSServer_SceneLocsInRect(rx - radius, rz - radius, rx + radius, rz + radius,
+                                            rlevel & 3, slots, (int)(sizeof(slots) / sizeof(slots[0])));
+        for( int i = 0; i < count; i++ )
+        {
+            const struct ToriRSServerSceneLoc* loc = ToriRSServer_SceneLoc(slots[i]);
+
+            if( !loc || !subject_matches(&subject, loc->loc_id, ToriRSServer_LocCategory(loc->loc_id)) )
+                continue;
+            found[n].handle = slots[i];
+            found[n].distance = tile_distance(rx, rz, rlevel, loc->x, loc->z, loc->level);
+            n++;
+        }
+    }
+    else
+    {
+        simple_response(dbg, seq, command, 0, "kind is one of player, npc, loc, obj, held");
+        return;
+    }
+
+    qsort(found, (size_t)n, sizeof(found[0]), candidate_cmp);
+    if( n > limit )
+        n = limit;
+
+    begin_response(dbg, seq, command, 1, NULL);
+    ToriRSServer_DJsonArrBegin(m, "items");
+    for( int i = 0; i < n; i++ )
+    {
+        int h = found[i].handle;
+        int d = has_ref ? found[i].distance : -1;
+
+        ToriRSServer_DJsonObjBegin(m, NULL);
+        if( strcmp(kind, "player") == 0 )
+        {
+            const struct ToriRSServerPlayer* p = &srv->players[h];
+
+            snprintf(label, sizeof(label), "%s", p->display_name);
+            where_detail(detail, sizeof(detail), "player", p->x, p->z, p->level, d);
+            ToriRSServer_DJsonStr(m, "player", p->display_name);
+        }
+        else if( strcmp(kind, "npc") == 0 )
+        {
+            const struct ToriRSServerNpc* npc = &srv->npcs[h];
+            char what[96];
+
+            snprintf(label, sizeof(label), "%s", ToriRSServer_NpcInfo(npc->type)->name);
+            snprintf(what, sizeof(what), "%s  slot %d",
+                     symbol_or(TORIRSSERVER_PACK_NPC, npc->type, "npc"), h);
+            where_detail(detail, sizeof(detail), what, npc->x, npc->z, npc->level, d);
+            ToriRSServer_DJsonNum(m, "npc", h);
+            /* Where it stands, so the editor can look for a loc or a
+             * ground item around it (an ai_oploc has no player to be
+             * near). */
+            ToriRSServer_DJsonObjBegin(m, "at");
+            ToriRSServer_DJsonNum(m, "x", npc->x);
+            ToriRSServer_DJsonNum(m, "z", npc->z);
+            ToriRSServer_DJsonNum(m, "level", npc->level);
+            ToriRSServer_DJsonObjEnd(m);
+        }
+        else if( strcmp(kind, "obj") == 0 )
+        {
+            const struct ToriRSServerGroundObj* g = &srv->ground[h];
+            const struct ToriRSServerObjInfo* info = ToriRSServer_ObjInfo(g->obj_id);
+
+            snprintf(label, sizeof(label), "%s%s", info && info->name ? info->name : "obj",
+                     g->count > 1 ? " (stack)" : "");
+            where_detail(detail, sizeof(detail), symbol_or(TORIRSSERVER_PACK_OBJ, g->obj_id, "obj"),
+                         g->x, g->z, g->level, d);
+            ToriRSServer_DJsonNum(m, "obj", h);
+            ToriRSServer_DJsonNum(m, "count", g->count);
+        }
+        else if( strcmp(kind, "held") == 0 )
+        {
+            const struct ToriRSServerItem* item = &near->inv[h];
+            const struct ToriRSServerObjInfo* info = ToriRSServer_ObjInfo(item->obj_id);
+
+            snprintf(label, sizeof(label), "%s", info && info->name ? info->name : "obj");
+            snprintf(detail, sizeof(detail), "%s  backpack slot %d  x%d",
+                     symbol_or(TORIRSSERVER_PACK_OBJ, item->obj_id, "obj"), h, item->count);
+            ToriRSServer_DJsonNum(m, "held", h);
+        }
+        else
+        {
+            const struct ToriRSServerSceneLoc* loc = ToriRSServer_SceneLoc(h);
+            const char* name = ToriRSServer_LocName(loc->loc_id);
+
+            /* A loc with no name ("null" in its config) is still told
+             * apart by its symbol: castlewall, not "(unnamed loc)". */
+            if( !name || name[0] == '\0' || strcmp(name, "null") == 0 )
+                name = symbol_or(TORIRSSERVER_PACK_LOC, loc->loc_id, "loc");
+            snprintf(label, sizeof(label), "%s", name);
+            where_detail(detail, sizeof(detail), symbol_or(TORIRSSERVER_PACK_LOC, loc->loc_id, "loc"),
+                         loc->x, loc->z, loc->level, d);
+            ToriRSServer_DJsonObjBegin(m, "loc");
+            ToriRSServer_DJsonNum(m, "x", loc->x);
+            ToriRSServer_DJsonNum(m, "z", loc->z);
+            ToriRSServer_DJsonNum(m, "level", loc->level);
+            ToriRSServer_DJsonNum(m, "id", loc->loc_id);
+            ToriRSServer_DJsonObjEnd(m);
+        }
+        ToriRSServer_DJsonStr(m, "label", label);
+        ToriRSServer_DJsonStr(m, "detail", detail);
+        ToriRSServer_DJsonObjEnd(m);
+    }
+    ToriRSServer_DJsonArrEnd(m);
+    end_response(dbg);
+}
+
+/* The pack a script argument's type names its values in, or -1 for a type
+ * whose values are plain numbers (int, and anything this does not know). */
+static int
+arg_type_pack(const char* type)
+{
+    static const struct
+    {
+        const char* type;
+        enum ToriRSServerPackKind kind;
+    } k_types[] = {
+        { "npc", TORIRSSERVER_PACK_NPC },       { "obj", TORIRSSERVER_PACK_OBJ },
+        { "namedobj", TORIRSSERVER_PACK_OBJ },  { "loc", TORIRSSERVER_PACK_LOC },
+        { "seq", TORIRSSERVER_PACK_SEQ },       { "spotanim", TORIRSSERVER_PACK_SPOTANIM },
+        { "inv", TORIRSSERVER_PACK_INV },       { "varp", TORIRSSERVER_PACK_VARP },
+        { "stat", TORIRSSERVER_PACK_STAT },     { "param", TORIRSSERVER_PACK_PARAM },
+        { "interface", TORIRSSERVER_PACK_INTERFACE },
+        { "component", TORIRSSERVER_PACK_COMPONENT },
+        { "enum", TORIRSSERVER_PACK_ENUM },     { "struct", TORIRSSERVER_PACK_STRUCT },
+        { "dbrow", TORIRSSERVER_PACK_DBROW },   { "dbtable", TORIRSSERVER_PACK_DBTABLE },
+        { "category", TORIRSSERVER_PACK_CATEGORY },
+        { "synth", TORIRSSERVER_PACK_SYNTH },   { "hitsplat", TORIRSSERVER_PACK_HITSPLAT },
+        { "idkit", TORIRSSERVER_PACK_IDK },
+    };
+
+    for( size_t i = 0; i < sizeof(k_types) / sizeof(k_types[0]); i++ )
+        if( strcmp(type, k_types[i].type) == 0 )
+            return (int)k_types[i].kind;
+    return -1;
+}
+
+/* A whole decimal integer, nothing after it. */
+static int
+parse_whole_int(
+    const char* text,
+    int32_t* out)
+{
+    char* end;
+    long value;
+
+    errno = 0;
+    value = strtol(text, &end, 10);
+    if( end == text || *end != '\0' || errno != 0 )
+        return 0;
+    *out = (int32_t)value;
+    return 1;
+}
+
+/*
+ * One int-stack argument as the editor typed it, read by the type the
+ * script's header gives it: a number always works; `true`/`false` for a
+ * boolean; `x z [level]`, `x,z,level` or `0_50_50_10_10` for a coord; a
+ * symbol name (`hans`, `bones`) for a config type; `null` for none.
+ */
+static int
+arg_value(
+    const char* type,
+    const char* text,
+    int32_t* out,
+    char* why,
+    size_t why_size)
+{
+    int pack;
+
+    if( strcmp(text, "null") == 0 )
+    {
+        *out = -1;
+        return 1;
+    }
+    if( strcmp(type, "boolean") == 0 )
+    {
+        if( strcmp(text, "true") == 0 || strcmp(text, "1") == 0 )
+            *out = 1;
+        else if( strcmp(text, "false") == 0 || strcmp(text, "0") == 0 )
+            *out = 0;
+        else
+        {
+            snprintf(why, why_size, "a boolean is true or false, not \"%s\"", text);
+            return 0;
+        }
+        return 1;
+    }
+    if( strcmp(type, "coord") == 0 )
+    {
+        int level = 0;
+        int mx;
+        int mz;
+        int lx;
+        int lz;
+        int x;
+        int z;
+
+        if( sscanf(text, "%d_%d_%d_%d_%d", &level, &mx, &mz, &lx, &lz) == 5 && strchr(text, '_') )
+        {
+            *out = ToriRSServer_CoordPack(level, mx * 64 + lx, mz * 64 + lz);
+            return 1;
+        }
+        level = 0;
+        if( sscanf(text, "%d%*[ ,]%d%*[ ,]%d", &x, &z, &level) >= 2 )
+        {
+            *out = ToriRSServer_CoordPack(level, x, z);
+            return 1;
+        }
+        if( parse_whole_int(text, out) )
+            return 1;
+        snprintf(why, why_size, "a coord is \"x z level\" or 0_50_50_10_10, not \"%s\"", text);
+        return 0;
+    }
+    if( parse_whole_int(text, out) )
+        return 1;
+    pack = arg_type_pack(type);
+    if( pack >= 0 )
+    {
+        *out = ToriRSServer_ContentSymbol((enum ToriRSServerPackKind)pack, text);
+        if( *out >= 0 )
+            return 1;
+        snprintf(why, why_size, "no %s named \"%s\"", type, text);
+        return 0;
+    }
+    snprintf(why, why_size, "%s argument \"%s\" is not a number", type, text);
+    return 0;
+}
+
+static const char*
+run_outcome_name(enum ToriRSServerDebugRunOutcome outcome)
+{
+    if( outcome == TORIRSSERVER_DEBUG_RUN_FINISHED )
+        return "finished";
+    if( outcome == TORIRSSERVER_DEBUG_RUN_WAITING )
+        return "waiting";
+    if( outcome == TORIRSSERVER_DEBUG_RUN_HELD )
+        return "held";
+    if( outcome == TORIRSSERVER_DEBUG_RUN_ABORTED )
+        return "aborted";
+    if( outcome == TORIRSSERVER_DEBUG_RUN_DROPPED )
+        return "dropped";
+    return "refused";
+}
+
+/*
+ * `torirs/runTrigger`: start a script for the debugger. `script` is
+ * `[opnpc1,hans]` (brackets optional); every subject is optional:
+ * `player` and `player2` (names), `npc` (slot), `loc` ({x,z,level,id}),
+ * `obj` (ground slot), `held` (a backpack slot of `player`, which becomes
+ * last_slot/last_item), `useHeld` (the slot of the item used on the target,
+ * which becomes last_useslot/last_useitem), `args` ([{type, value}] in the
+ * header's order).
+ * `stopOnEntry` (Debug) halts before the first line; `noStop` (Run) lets no
+ * breakpoint hold it. The response's body says what happened: `outcome` is
+ * finished, waiting, held, aborted or dropped, and `why` says why it was
+ * dropped. Started as a player, it first closes that player's open dialogue,
+ * as their click would; a player in a p_delay or held by the debugger is
+ * refused.
+ */
+static void
+handle_run_trigger(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq,
+    const char* command)
+{
+    static char str_store[DBG_RUN_ARGS_MAX][256];
+    struct ToriRSServer* srv = dbg->srv;
+    struct ToriRSServerDebugStart start;
+    const char* strs[DBG_RUN_ARGS_MAX];
+    int32_t ints[DBG_RUN_ARGS_MAX];
+    char script[128];
+    char who[64];
+    char why[256];
+    int args_node;
+    int held = (int)arg_int(dbg, "held", -1);
+    int use_held = (int)arg_int(dbg, "useHeld", -1);
+    int ground = (int)arg_int(dbg, "obj", -1);
+    enum ToriRSServerDebugRunOutcome outcome;
+
+    memset(&start, 0, sizeof(start));
+    start.npc_slot = (int)arg_int(dbg, "npc", -1);
+    script[0] = '\0';
+    ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "script"), script, sizeof(script));
+    /* `opnpc1,hans` means `[opnpc1,hans]`: scripts are named bracketed. */
+    if( script[0] && script[0] != '[' )
+    {
+        char bare[sizeof(script)];
+
+        snprintf(bare, sizeof(bare), "%s", script);
+        snprintf(script, sizeof(script), "[%.*s]", (int)sizeof(script) - 3, bare);
+    }
+    if( !script[0] )
+    {
+        simple_response(dbg, seq, command, 0, "give the script to run, e.g. [proc,my_proc]");
+        return;
+    }
+    start.name = script;
+    if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "player"), who, sizeof(who)) && who[0] )
+    {
+        start.player = player_named(srv, who);
+        if( !start.player )
+        {
+            simple_response(dbg, seq, command, 0, "no player by that name is logged in");
+            return;
+        }
+    }
+    if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "player2"), who, sizeof(who)) && who[0] )
+    {
+        start.player2 = player_named(srv, who);
+        if( !start.player2 )
+        {
+            simple_response(dbg, seq, command, 0, "no player by the second name is logged in");
+            return;
+        }
+    }
+    if( start.npc_slot >= 0 && !npc_at(srv, start.npc_slot) )
+    {
+        simple_response(dbg, seq, command, 0, "no npc in that slot");
+        return;
+    }
+    if( arg_node(dbg, "loc") >= 0 )
+    {
+        int lx = (int)arg_int(dbg, "loc.x", -1);
+        int lz = (int)arg_int(dbg, "loc.z", -1);
+        int llevel = (int)arg_int(dbg, "loc.level", 0);
+        int lid = (int)arg_int(dbg, "loc.id", -1);
+        int slot = lx >= 0 && lz >= 0 ? ToriRSServer_SceneFindLocId(lx, lz, llevel, lid) : -1;
+        const struct ToriRSServerSceneLoc* loc = slot >= 0 ? ToriRSServer_SceneLoc(slot) : NULL;
+
+        if( !loc || !loc->active )
+        {
+            simple_response(dbg, seq, command, 0, "that loc is no longer there");
+            return;
+        }
+        start.loc_handle = ToriRSServer_ScriptZoneLocHandle(loc->x, loc->z, loc->level, loc->shape);
+    }
+    if( ground >= 0 )
+    {
+        if( ground >= TORIRSSERVER_GROUND_MAX || !srv->ground[ground].active )
+        {
+            simple_response(dbg, seq, command, 0, "that ground item is no longer there");
+            return;
+        }
+        start.obj_handle = ToriRSServer_WorldObjHandle(srv, ground);
+    }
+    if( held >= 0 )
+    {
+        if( !start.player || held >= TORIRSSERVER_INV_SLOTS || start.player->inv[held].obj_id < 0 )
+        {
+            simple_response(dbg, seq, command, 0, "that backpack slot is empty (or no player was given)");
+            return;
+        }
+        start.player->last_slot = held;
+        start.player->last_item = start.player->inv[held].obj_id;
+    }
+    /* The item used ON something: what a use-on trigger (oplocu, opnpcu,
+     * opobju, opplayeru, opheldu) reads, as the engine's use-on sets it. */
+    if( use_held >= 0 )
+    {
+        if( !start.player || use_held >= TORIRSSERVER_INV_SLOTS || start.player->inv[use_held].obj_id < 0 )
+        {
+            simple_response(dbg, seq, command, 0, "the backpack slot to use is empty (or no player was given)");
+            return;
+        }
+        start.player->last_useslot = use_held;
+        start.player->last_useitem = start.player->inv[use_held].obj_id;
+    }
+
+    args_node = arg_node(dbg, "args");
+    if( args_node >= 0 )
+    {
+        int count = ToriRSServer_DJsonLength(&dbg->doc, args_node);
+
+        if( count > DBG_RUN_ARGS_MAX )
+        {
+            simple_response(dbg, seq, command, 0, "too many arguments");
+            return;
+        }
+        for( int i = 0; i < count; i++ )
+        {
+            int node = ToriRSServer_DJsonAt(&dbg->doc, args_node, i);
+            char type[32] = "int";
+            char value[256] = "";
+
+            ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, node, "type"), type,
+                                     sizeof(type));
+            ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, node, "value"), value,
+                                     sizeof(value));
+            if( strcmp(type, "string") == 0 )
+            {
+                snprintf(str_store[start.strc], sizeof(str_store[0]), "%s", value);
+                strs[start.strc] = str_store[start.strc];
+                start.strc++;
+                continue;
+            }
+            if( !arg_value(type, value, &ints[start.intc], why, sizeof(why)) )
+            {
+                simple_response(dbg, seq, command, 0, why);
+                return;
+            }
+            start.intc++;
+        }
+    }
+    start.ints = ints;
+    start.strs = strs;
+    start.stop_on_entry = ToriRSServer_DJsonBool(&dbg->doc, arg_node(dbg, "stopOnEntry"), 1);
+    start.run_only = ToriRSServer_DJsonBool(&dbg->doc, arg_node(dbg, "noStop"), 0);
+
+    dbg->halt.driving++;
+    outcome = ToriRSServer_ScriptsDebugStart(srv, &start, why, sizeof(why));
+    dbg->halt.driving--;
+    if( outcome == TORIRSSERVER_DEBUG_RUN_REFUSED )
+    {
+        simple_response(dbg, seq, command, 0, why);
+        return;
+    }
+    if( why[0] )
+        console(dbg, "%s: %s: %s", script, run_outcome_name(outcome), why);
+    else
+        console(dbg, "%s: %s", script, run_outcome_name(outcome));
+    begin_response(dbg, seq, command, 1, NULL);
+    ToriRSServer_DJsonStr(&dbg->msg, "outcome", run_outcome_name(outcome));
+    if( why[0] )
+        ToriRSServer_DJsonStr(&dbg->msg, "why", why);
+    end_response(dbg);
+}
+
 static void
 handle_custom(
     struct ToriRSServerDebug* dbg,
@@ -3162,52 +3849,12 @@ handle_custom(
     }
     if( strcmp(command, "torirs/runTrigger") == 0 )
     {
-        char script[128];
-        char who[64];
-        struct ToriRSServerPlayer* player = NULL;
-        int npc = (int)arg_int(dbg, "npc", -1);
-
-        ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "script"), script, sizeof(script));
-        /* `opnpc1,hans` means `[opnpc1,hans]`: scripts are named bracketed. */
-        if( script[0] && script[0] != '[' )
-        {
-            char bare[sizeof(script)];
-
-            snprintf(bare, sizeof(bare), "%s", script);
-            snprintf(script, sizeof(script), "[%.*s]", (int)sizeof(script) - 3, bare);
-        }
-        if( !script[0] )
-        {
-            simple_response(dbg, seq, command, 0, "give the script to run, e.g. [proc,my_proc]");
-            return;
-        }
-        if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "player"), who, sizeof(who)) && who[0] )
-        {
-            player = player_named(srv, who);
-            if( !player )
-            {
-                simple_response(dbg, seq, command, 0, "no player by that name is logged in");
-                return;
-            }
-        }
-        if( npc >= 0 && !npc_at(srv, npc) )
-        {
-            simple_response(dbg, seq, command, 0, "no npc in that slot");
-            return;
-        }
-        int started;
-
-        dbg->halt.driving++;
-        started = ToriRSServer_ScriptsDebugStart(srv, script, player, npc,
-                                                 ToriRSServer_DJsonBool(&dbg->doc, arg_node(dbg, "stopOnEntry"), 1));
-        dbg->halt.driving--;
-        if( !started )
-        {
-            simple_response(dbg, seq, command, 0,
-                            "no such script, or it takes arguments the debugger cannot supply");
-            return;
-        }
-        simple_response(dbg, seq, command, 1, NULL);
+        handle_run_trigger(dbg, seq, command);
+        return;
+    }
+    if( strcmp(command, "torirs/candidates") == 0 )
+    {
+        handle_candidates(dbg, seq, command);
         return;
     }
     simple_response(dbg, seq, command, 0, "unknown request");
