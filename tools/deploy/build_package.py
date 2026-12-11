@@ -583,14 +583,15 @@ def stage_content(stage: Path, layout_scripts: bool = False) -> None:
     # port/: the two files a save's load reads (docs/PACK_REVCONFIG.md, "Names,
     # not ids, on disk"); nothing else of port/ ships.
     #   renames.compack      the names a cache upgrade changed, followed before a
-    #                        name is called unknown; none yet is no renames.
+    #                        name is called unknown.
     #   save_old_ids.compack what our own numeric ids meant before names: without
     #                        it a pre-names save's [varps] 7501 = 1 is held, not
     #                        loaded, and the player loses what it records.
     for name in ("renames.compack", "save_old_ids.compack"):
         src = CONTENT / "port" / name
         if not src.is_file():
-            continue
+            die(f"content: {src} is missing; a package without it loads old saves "
+                "with lines held instead of loaded")
         (out / "port").mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, out / "port" / name)
         total += src.stat().st_size
