@@ -355,10 +355,10 @@ test_rules(void)
 
     /* Vars: prefixes, adoption, the ceiling. */
     Editor_AllocNsInit(&state, "varp", 6400, 1);
-    add(Editor_AllocNsAddMembers, &state, "318=varp318_troll_varbit\n");
+    add(Editor_AllocNsAddMembers, &state, "318=varp_troll_varbit\n");
     add(Editor_AllocNsAddLedger, &state, "6400=varp6400_mine\n6405=varp6405_held\n");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
-              && strcmp(name, "varp318_troll_varbit") == 0,
+              && strcmp(name, "varp_troll_varbit") == 0,
         "a bare var name is known by its prefixed spelling");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_LEDGER, "counter", &id, name, sizeof(name))
                   == EDITOR_ALLOC_OK

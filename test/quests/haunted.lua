@@ -62,7 +62,7 @@ return {
     run = function(t)
         t.ticklog.start() -- the wire audit (docs/rsprox-analysis/quests/ernest_the_chicken.md)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp32_haunted",
+            varp = "varp_haunted",
             constants = {
                 not_started = 0,
                 started = 1,

@@ -168,9 +168,9 @@ return {
             "choose:Yes please!",
             "npc:Go through the Rimmington house portal",
         })
-        t.check("buy.location", H.server("varb2187_poh_house_location") == 1,
-            "house location varbit " .. tostring(H.server("varb2187_poh_house_location")))
-        if H.server("varb2187_poh_house_location") ~= 1 then
+        t.check("buy.location", H.server("varbit_poh_house_location") == 1,
+            "house location varbit " .. tostring(H.server("varbit_poh_house_location")))
+        if H.server("varbit_poh_house_location") ~= 1 then
             t.blocked("no house was bought; every later step needs one")
             return
         end
@@ -192,7 +192,7 @@ return {
                 script[#script + 1] = "choose:Yes, move my house."
                 script[#script + 1] = "npc:Your house has been moved."
                 t.exec(tag .. ".relocate", t.chat.play, script)
-                local now = H.server("varb2187_poh_house_location")
+                local now = H.server("varbit_poh_house_location")
                 t.check(tag .. ".moved", now == loc.id, "location varbit " .. tostring(now) .. " want " .. loc.id
                     .. ", paid " .. tostring(coins_before - H.count("coins")))
                 current = now
@@ -206,8 +206,8 @@ return {
             t.ticks(4)
             local inside_tile = H.tile()
             t.check(tag .. ".inside", inside_tile.x >= 6400, "at " .. H.tile_str(inside_tile))
-            t.check(tag .. ".not_building", H.server("varb2176_poh_building_mode") == 0,
-                "building mode " .. tostring(H.server("varb2176_poh_building_mode")))
+            t.check(tag .. ".not_building", H.server("varbit_poh_building_mode") == 0,
+                "building mode " .. tostring(H.server("varbit_poh_building_mode")))
             t.exec(tag .. ".leave", t.player.click_loc, "poh_exit_portal", 1)
             t.ticks(3)
             local out = H.tile()
@@ -218,8 +218,8 @@ return {
             -- The Build-mode op enters in Building Mode.
             t.exec(tag .. ".build_mode", t.player.click_loc, loc.portal, 3)
             t.ticks(4)
-            t.check(tag .. ".build_inside", H.inside() and H.server("varb2176_poh_building_mode") == 1,
-                "at " .. H.tile_str(H.tile()) .. " building " .. tostring(H.server("varb2176_poh_building_mode")))
+            t.check(tag .. ".build_inside", H.inside() and H.server("varbit_poh_building_mode") == 1,
+                "at " .. H.tile_str(H.tile()) .. " building " .. tostring(H.server("varbit_poh_building_mode")))
             -- Building Mode has no exit portal (poh_construct.rs2 ~poh_place_exit_portal):
             -- the garden centrepiece is a hotspot, so the way out is House Options.
             H.options_leave(tag .. ".build_leave")
@@ -247,8 +247,8 @@ return {
         H.options_open("options")
         t.exec("options.build_off", H.press, "poh_options:build_mode_off")
         t.ticks(4)
-        t.check("options.off", H.server("varb2176_poh_building_mode") == 0,
-            "building mode " .. tostring(H.server("varb2176_poh_building_mode")))
+        t.check("options.off", H.server("varbit_poh_building_mode") == 0,
+            "building mode " .. tostring(H.server("varbit_poh_building_mode")))
         -- Switching the mode rebuilds the house, and the rebuild's loading
         -- screen closes the side panel: open it again for the second press.
         if select(2, t.ui.shown("poh_options:build_mode_on")) ~= true then
@@ -256,8 +256,8 @@ return {
         end
         t.exec("options.build_on", H.press, "poh_options:build_mode_on")
         t.ticks(4)
-        t.check("options.on", H.server("varb2176_poh_building_mode") == 1,
-            "building mode " .. tostring(H.server("varb2176_poh_building_mode")))
+        t.check("options.on", H.server("varbit_poh_building_mode") == 1,
+            "building mode " .. tostring(H.server("varbit_poh_building_mode")))
 
         H.options_leave("done.leave")
         t.check("done.outside", not H.inside(), "at " .. H.tile_str(H.tile()))

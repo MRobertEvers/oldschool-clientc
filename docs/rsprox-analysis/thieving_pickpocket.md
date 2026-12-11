@@ -58,8 +58,8 @@ F+1, the tick the birds appear: F+1+8 = S+7, F+1+9 = S+8.
 ## What changed (OSRS-Content e09b02204b, skill_thieving)
 
 - `[proc,thieving_stun](ticks)`, called on F+1 from `~fail_pick_pocket` (and
-  from the Feud villager's stun): `%varp6407_action_delay` = now + ticks (the
-  pickpocket gate), `%varp9856_thieving_stunned` = now + ticks + 1, and
+  from the Feud villager's stun): `%varp_torirs_action_delay` = now + ticks (the
+  pickpocket gate), `%varp_torirs_thieving_stunned` = now + ticks + 1, and
   `walktrigger(stunned)`. `[walktrigger,stunned]` is LostCity's movecheck.rs2
   one: "You're stunned!", `p_walk(coord)`, re-arm. Not `p_stun`, because that
   drops every world click during the stun, and Jagex keeps them.

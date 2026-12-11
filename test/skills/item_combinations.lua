@@ -52,7 +52,7 @@ return {
     id = "item_combinations",
     fixture = "fresh_lumbridge.ini",
     -- Druidic Ritual complete: the Herblore gate.
-    setup = { "::clearinv", "::god 1", "::maxstats", "::setvar varp80_druidquest 4" },
+    setup = { "::clearinv", "::god 1", "::maxstats", "::setvar varp_druidquest 4" },
 
     run = function(t)
         t.ticks(2)

@@ -1,7 +1,7 @@
 -- tfa_ocellus_relog_late: a raider drops mid-fight in Ocellus's room and stays
 -- away past the room's linger (100 ticks), so the room is gone when they come
 -- back: the login rescue moves them off the instance pool's void, and
--- %varp9302_tfa_relog (written by ~tfa_on_logout) is all that says they were
+-- %varp_torirs_tfa_relog (written by ~tfa_on_logout) is all that says they were
 -- in a raid. It counts as a raid death: the Archive lobby, the failure line,
 -- the items past the three kept in a gravestone. Then the same in practice
 -- (::tfa 6): the lobby, "The Archive room you left has closed.", nothing lost.
@@ -141,8 +141,8 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::setlevel attack 99",
         "::setlevel strength 99",
         "::setlevel defence 99",

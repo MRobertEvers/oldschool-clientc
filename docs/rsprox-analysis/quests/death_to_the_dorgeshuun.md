@@ -139,7 +139,7 @@ XP"; model `dttd_dead_zanik`. Mistag gains the water-mill row afterwards ([10448
    Not a defect: at a stage-10 climb-in the guard Zanik shoots turns to her and stays where it is. The
    recording does the same (51499 faces her at [10053], 5 tiles off, and never steps or swings again
    before it dies at [10067]).
-   `varp797_dttd_temp` (the store-room guard varbits and `dttd_mill_guards_dead`) is now transmitted
+   `varp_dttd_temp` (the store-room guard varbits and `dttd_mill_guards_dead`) is now transmitted
    (generated block edited: `transmit=yes`), as the recording sends them.
 2. No wire audit (tick-log/`TRACE_OUT` diff) of the cutscenes' camera/seq timings yet; the shapes are copied from the transcript but unmeasured on our wire.
 3. Npc-info block inventory (`npc_block_inventory.py`) not yet run against our tick log for Zanik's forms, the store-room guards and the cutscene casts.

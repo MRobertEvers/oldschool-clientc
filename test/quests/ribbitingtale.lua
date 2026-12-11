@@ -19,7 +19,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb9844_frog_quest",
+            varp = "varbit_frog_quest",
             constants = {
                 not_started = 0, talk_blue = 2, marcellus2 = 4, gary_leader = 6, yellow = 8,
                 chop = 10, sabotage = 12, hopoff = 14, after_hop = 16, marcellus3 = 18,
@@ -214,14 +214,14 @@ return {
         t.exec("pickUpAxe.held", t.inv.await, "bronze_axe", 1, 10)
         t.exec("goto-chopOrangeTree", t.player.goto_tile, 1695, 2982, 0)
         t.exec("chopOrangeTree", t.player.click_loc, "frog_quest_tree_op", 1)
-        t.exec("chopOrangeTree.stage", t.var.await_server, "varb9844_frog_quest", 12, 20)
+        t.exec("chopOrangeTree.stage", t.var.await_server, "varbit_frog_quest", 12, 20)
         t.expect("quest.stage.sabotage", t.quest.expect_stage("sabotage"))
         t.exec("talkToYellowFrogs.oranges", t.player.talk_to, "frog_quest_dave")
         t.exec("talkToYellowFrogs.oranges.chat", t.chat.play, { "npc:Can't stop to talk!" })
 
         t.exec("goto-sabotageLilyPad", t.player.goto_tile, 1693, 2985, 0)
         t.exec("sabotageLilyPad", t.player.click_loc, "frog_quest_lily_pad_destroyable_op", 1)
-        t.exec("sabotageLilyPad.stage", t.var.await_server, "varb9844_frog_quest", 14, 20)
+        t.exec("sabotageLilyPad.stage", t.var.await_server, "varbit_frog_quest", 14, 20)
         t.expect("quest.stage.hopoff", t.quest.expect_stage("hopoff"))
 
         t.exec("goto-talkToGary2", t.player.goto_tile, 1694, 2996, 0)
@@ -270,12 +270,12 @@ return {
 
         t.exec("goto-plantPlushy", t.player.goto_tile, 1695, 2976, 0)
         t.exec("plantPlushy", t.player.click_loc, "frog_quest_poo_plant_op", 1)
-        t.exec("plantPlushy.stage", t.var.await_server, "varb9844_frog_quest", 26, 20)
+        t.exec("plantPlushy.stage", t.var.await_server, "varbit_frog_quest", 26, 20)
         t.expect("quest.stage.cuthbert", t.quest.expect_stage("cuthbert"))
         t.exec("defeatCuthbert.present", t.npc.await_present, "frog_quest_cuthbert_combat", 15, 10)
         t.exec("defeatCuthbert", t.player.attack, "frog_quest_cuthbert_combat", 2, 10)
         t.exec("defeatCuthbert.dead", t.npc.await_dead_engaged, 300, 6, { eat = { item = "lobster", below = 20 } })
-        t.exec("defeatCuthbert.stage", t.var.await_server, "varb9844_frog_quest", 28, 20)
+        t.exec("defeatCuthbert.stage", t.var.await_server, "varbit_frog_quest", 28, 20)
         t.expect("quest.stage.marcellus_end", t.quest.expect_stage("marcellus_end"))
 
         t.exec("goto-talkToMarcellusEnd", t.player.goto_tile, 1683, 2973, 0)

@@ -148,15 +148,15 @@ local function cross_log(t, name, at_x, land_x)
 end
 -- Poison from a snagged tripwire (regicide_traps.rs2 queue(poison_player, 0, 10)): the brought-along antipoison.
 local function cure_poison(t, name)
-    local _, poison = t.var.server("varp102_poison")
+    local _, poison = t.var.server("varp_poison")
     if (poison or 0) <= 0 then return end
     for _, dose in ipairs({ "1doseantipoison", "2doseantipoison", "3doseantipoison", "4doseantipoison" }) do
         local _, n = t.inv.count(dose)
         if (n or 0) > 0 then
             t.player.inv_op(dose, 1)
             t.ticks(3)
-            local _, after = t.var.server("varp102_poison")
-            t.check(name, (after or 1) <= 0, "varp102_poison " .. tostring(poison) .. " -> " .. tostring(after) .. " (drank " .. dose .. ")")
+            local _, after = t.var.server("varp_poison")
+            t.check(name, (after or 1) <= 0, "varp_poison " .. tostring(poison) .. " -> " .. tostring(after) .. " (drank " .. dose .. ")")
             return
         end
     end
@@ -237,7 +237,7 @@ end
 -- Regicide.java:530-551). Each Cross is an agility roll, stat_random(agility,160,300) (upass_obstacles.rs2:431): at the
 -- guide's Agility 56 that is ~238/256, so a bridge fails ~7% and four bridges about 1 walk in 4. A fall
 -- (upass_obstacles.rs2:432-439) teleports the player to the dwarf cavern below, 2335,9821 or 2333,9866 level 0, for
--- 25% of current hitpoints + 4; while %varb9135_upass_koftik_chat is 0 (::complete quest_undergroundpass does not write
+-- 25% of current hitpoints + 4; while %varbit_upass_koftik_chat is 0 (::complete quest_undergroundpass does not write
 -- it) the fall also adds Koftik, who talks (:441-444, koftik.rs2:172 [label,koftik_isthatyou]).
 -- The way back up is a cavewalltunnel_upass_up (upass_tunnels.rs2:21-25), and from either of its landings the one walk
 -- back without another op is to bridge A's near end -- reach.py: 2113,4729 / 2150,4546 -> 2172,4686 REACH closed-doors
@@ -399,7 +399,7 @@ return {
         "::bankgive shark 8", -- leg 6's food (the second pass, the tripwires, the Isafdar traps), drawn at Draynor in leg 6
     },
     bind = {
-        varp = "varp328_regicide_quest",
+        varp = "varp_regicide_quest",
         constants = {
             not_started = 0, received_message = 1, spoken_lathas = 2, spoken_scouts = 3, spoken_iorwerth = 4,
             spoken_tracker = 5, shown_pendant = 6, found_footprints = 7, spoken_tracker2 = 8, defeated_guard = 9,
@@ -544,9 +544,9 @@ return {
             t.check("crossThePit-outbound-landed", at.x >= 2465, "after the swing at " .. at.x .. "," .. at.z .. " :: " .. last_lines(4))
             climb("climbOverRockslide4", 2491, 9691)
             climb("climbOverRockslide5", 2482, 9679)
-            -- crossTheGrid: %varp6685_upass_grid_pattern names one safe 2-row band per column group (upass_grid.rs2:72-96);
+            -- crossTheGrid: %varp_torirs_upass_grid_pattern names one safe 2-row band per column group (upass_grid.rs2:72-96);
             -- the timer fails a player outside all three. Band of digit d is z 9673+2(d-1) .. +1.
-            local _, pattern = t.var.server("varp6685_upass_grid_pattern")
+            local _, pattern = t.var.server("varp_torirs_upass_grid_pattern")
             pattern = tonumber(pattern) or 0
             local d1, d2, d3 = math.floor(pattern / 100) % 10, math.floor(pattern / 10) % 10, pattern % 10
             local function band_z(d) return 9673 + 2 * (d - 1) end
@@ -748,7 +748,7 @@ return {
             climb("climbOverRockslide4-return", 2491, 9691)
             t.player.walk_to(2484, 9679, 40)
             climb("climbOverRockslide5-return", 2482, 9679)
-            local _, pattern = t.var.server("varp6685_upass_grid_pattern")
+            local _, pattern = t.var.server("varp_torirs_upass_grid_pattern")
             pattern = tonumber(pattern) or 0
             local d1, d2, d3 = math.floor(pattern / 100) % 10, math.floor(pattern / 10) % 10, pattern % 10
             local function band_z(d) return 9673 + 2 * (d - 1) end
@@ -1149,9 +1149,9 @@ return {
                 local wr, pw = t.ui.widget("prayerbook:prayer15")
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
-                local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+                local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
                 local _, pr = t.skill.read("prayer")
-                t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(on)
+                t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(on)
                     .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
             end
             protect_melee("killGuard-protectMelee", 1)
@@ -1179,18 +1179,18 @@ return {
             local _, tw = t.world.tile()
             t.check("crossTripwire-tile", tw.z >= 3155, "player " .. tw.x .. "," .. tw.z .. " :: " .. last_lines(3))
             -- A snag poisons at severity 10 (regicide_traps.rs2:23; poison.rs2 [queue,poison_player]): drink the
-            -- brought-along antipoison when it did (anti_poison.rs2: %varp102_poison = min(poison, -5) cures it).
-            local _, poison_at_wire = t.var.server("varp102_poison")
+            -- brought-along antipoison when it did (anti_poison.rs2: %varp_poison = min(poison, -5) cures it).
+            local _, poison_at_wire = t.var.server("varp_poison")
             local antipoison_note = "not poisoned"
             if (poison_at_wire or 0) > 0 then
                 antipoison_note = "drank antipoison: " .. tostring(t.player.inv_op("4doseantipoison", 1))
                 t.ticks(3)
             end
-            local _, poison_after_wire = t.var.server("varp102_poison")
+            local _, poison_after_wire = t.var.server("varp_poison")
             local _, hp_wire = t.skill.read("hitpoints")
             local hp_after_wire = type(hp_wire) == "table" and hp_wire.level or nil
             t.check("crossTripwire-poison", (poison_after_wire or 1) <= 0 and (hp_after_wire or 0) > 25,
-                "varp102_poison " .. tostring(poison_at_wire) .. " -> " .. tostring(poison_after_wire) .. " (" .. antipoison_note
+                "varp_poison " .. tostring(poison_at_wire) .. " -> " .. tostring(poison_after_wire) .. " (" .. antipoison_note
                 .. "), hitpoints " .. tostring(hp_after_wire) .. "/70 (floor 25)")
 
             local _, w = t.world.tile()
@@ -1277,7 +1277,7 @@ return {
             t.exec("goIntoTyrasCamp-forest1", t.player.click_loc, "regicide_cross_over2_tyras_camp", 1, { at = { 2187, 3169 } })
             t.ticks(6)
             at_exact("goIntoTyrasCamp-forest1-tile", 2188, 3168)
-            local _, camp_stage = t.var.server("varp328_regicide_quest")
+            local _, camp_stage = t.var.server("varp_regicide_quest")
             t.check("quest.stage.entered_camp", camp_stage == 10, "regicide_quest=" .. tostring(camp_stage) .. " :: " .. last_lines(2))
             t.exec("goIntoTyrasCamp-forest2", t.player.click_loc, "regicide_cross_over3", 1, { at = { 2187, 3166 } })
             t.ticks(6)
@@ -1368,8 +1368,8 @@ return {
             -- readBigBookOfBangs: Read the book (regicide_alchemy.rs2:8), five pages
             t.exec("readBigBookOfBangs", t.player.inv_op, "regicide_alchemy", 1)
             t.exec("readBigBookOfBangs-pages", t.chat.drain, { max_pages = 20 }) -- five mesbox pages, each split into a heading and a body page
-            local _, read_flag = t.var.varbit("varb8453_regicide_read_book")
-            t.check("readBigBookOfBangs-flag", read_flag == 1, "varb8453_regicide_read_book=" .. tostring(read_flag))
+            local _, read_flag = t.var.varbit("varbit_regicide_read_book")
+            t.check("readBigBookOfBangs-flag", read_flag == 1, "varbit_regicide_read_book=" .. tostring(read_flag))
 
             -- The five questions Iorwerth answers (lord_iorwerth.rs2:119-192; Regicide.java knowHowToMakeBomb needs every flag).
             -- One conversation: menu A holds quicklime / sulphur / naphtha, "More options..." holds the barrel and the fuse.
@@ -1379,37 +1379,37 @@ return {
                 "player:I need some quicklime", "npc:Quicklime?", "player:Apparently", "npc:Ah, I see", "npc:Anyway, is there anything else",
             })
             t.ticks(2)
-            local _, quicklime_chat = t.var.varbit("varb8458_regicide_quicklime_chat")
-            t.check("askAboutQuicklime-flag", quicklime_chat == 1, "varb8458_regicide_quicklime_chat=" .. tostring(quicklime_chat))
+            local _, quicklime_chat = t.var.varbit("varbit_regicide_quicklime_chat")
+            t.check("askAboutQuicklime-flag", quicklime_chat == 1, "varbit_regicide_quicklime_chat=" .. tostring(quicklime_chat))
             t.exec("askAboutSulphur", t.chat.play, {
                 "options", "choose:I need some sulphur.", "player:I need some sulphur", "npc:Check the shore", "player:Sounds good",
                 "npc:Anyway, is there anything else",
             })
             t.ticks(2)
-            local _, sulphur_chat = t.var.varbit("varb8457_regicide_sulphur_chat")
-            t.check("askAboutSulphur-flag", sulphur_chat == 1, "varb8457_regicide_sulphur_chat=" .. tostring(sulphur_chat))
+            local _, sulphur_chat = t.var.varbit("varbit_regicide_sulphur_chat")
+            t.check("askAboutSulphur-flag", sulphur_chat == 1, "varbit_regicide_sulphur_chat=" .. tostring(sulphur_chat))
             t.exec("askAboutNaphtha", t.chat.play, {
                 "options", "choose:I need some naphtha.", "player:I need some naphtha", "npc:Naphtha?", "player:According to the book",
                 "npc:Well you should be able", "player:Hmm", "npc:Perfect", "npc:Anyway, is there anything else",
             })
             t.ticks(2)
-            local _, naphtha_chat = t.var.varbit("varb8459_regicide_naphtha_chat")
-            t.check("askAboutNaphtha-flag", naphtha_chat == 1, "varb8459_regicide_naphtha_chat=" .. tostring(naphtha_chat))
+            local _, naphtha_chat = t.var.varbit("varbit_regicide_naphtha_chat")
+            t.check("askAboutNaphtha-flag", naphtha_chat == 1, "varbit_regicide_naphtha_chat=" .. tostring(naphtha_chat))
             t.exec("askAboutBarrel", t.chat.play, {
                 "options", "choose:More options...", "options", "choose:I need a barrel.", "player:I need a barrel",
                 "npc:Have a look around the camp", "player:Will do", "npc:Is there anything else",
             })
             t.ticks(2)
-            local _, barrel_chat = t.var.varbit("varb8456_regicide_barrel_chat")
-            t.check("askAboutBarrel-flag", barrel_chat == 1, "varb8456_regicide_barrel_chat=" .. tostring(barrel_chat))
+            local _, barrel_chat = t.var.varbit("varbit_regicide_barrel_chat")
+            t.check("askAboutBarrel-flag", barrel_chat == 1, "varbit_regicide_barrel_chat=" .. tostring(barrel_chat))
             t.exec("askAboutFuse", t.chat.play, {
                 "options", "choose:More options...", "options", "choose:I need a fuse.", "player:I need a fuse",
                 "npc:Some sort of fabric", "npc:Is there anything else",
             })
             t.chat.close()
             t.ticks(2)
-            local _, fuse_chat = t.var.varbit("varb8455_regicide_fuse_chat")
-            t.check("askAboutFuse-flag", fuse_chat == 1, "varb8455_regicide_fuse_chat=" .. tostring(fuse_chat))
+            local _, fuse_chat = t.var.varbit("varbit_regicide_fuse_chat")
+            t.check("askAboutFuse-flag", fuse_chat == 1, "varbit_regicide_fuse_chat=" .. tostring(fuse_chat))
 
             -- useLimestoneOnFurnace: ANY furnace burns limestone (smelting.rs2:81-84 -> regicide_bombcraft.rs2:91, stage 11),
             -- gloved so the quicklime does not burn the hands. The furnace driven is Lumbridge's (reached below).
@@ -1468,8 +1468,8 @@ return {
                 "npc:You'll also need plenty", "player:I see, thanks",
             })
             t.ticks(2)
-            local _, chemist_chat = t.var.varbit("varb8449_regicide_chemist_chat")
-            t.check("talkToChemist-flag", chemist_chat == 1, "varb8449_regicide_chemist_chat=" .. tostring(chemist_chat))
+            local _, chemist_chat = t.var.varbit("varbit_regicide_chemist_chat")
+            t.check("talkToChemist-flag", chemist_chat == 1, "varbit_regicide_chemist_chat=" .. tostring(chemist_chat))
             -- out the way in: the still stands outside the house (Quest Helper "the still outside the Chemist's house")
             t.exec("talkToChemist.doorOut", t.player.pass_door, { closed = "poshdoor", open = "poshdooropen",
                 at = { 2932, 3214, 0 }, near = { 2932, 3213 }, far = { 2932, 3216 } })
@@ -1501,7 +1501,7 @@ return {
 
             -- operateStill: every control on interface 286 is an IF1 graphic button (op 0, trap 33). Tar valve to
             -- the top, back the pressure off once the flow climbs, and feed coal whenever the heat needle drops below
-            -- the green band (bits 13-25 of varp331_regicide_still_settings), reading the server after each press.
+            -- the green band (bits 13-25 of varp_regicide_still_settings), reading the server after each press.
             local _, tar_up = t.ui.widget("regicide_still:regicide_tar_valve_up")
             local _, pressure_up = t.ui.widget("regicide_still:regicide_pressure_valve_up")
             local _, add_coal = t.ui.widget("regicide_still:regicide_add_coal")
@@ -1510,7 +1510,7 @@ return {
             local coal_presses, pressure_presses, total, polls = 0, 0, 0, 0
             while polls < 40 and total < 26 do
                 polls = polls + 1
-                local settings_r, settings = t.var.server("varp331_regicide_still_settings")
+                local settings_r, settings = t.var.server("varp_regicide_still_settings")
                 if settings_r == "ok" and settings ~= nil then
                     if settings < 0 then settings = settings + 4294967296 end
                     local function bit(n) return math.floor(settings / (2 ^ n)) % 2 == 1 end
@@ -1529,10 +1529,10 @@ return {
                     end
                 end
                 t.ticks(2)
-                local total_r, total_v = t.var.server("varp330_regicide_still_total")
+                local total_r, total_v = t.var.server("varp_regicide_still_total")
                 if total_r == "ok" and total_v ~= nil then total = total_v end
             end
-            t.check("operateStill", total >= 26, string.format("varp330_regicide_still_total=%s after %d poll(s), %d coal, %d pressure press(es)",
+            t.check("operateStill", total >= 26, string.format("varp_regicide_still_total=%s after %d poll(s), %d coal, %d pressure press(es)",
                 tostring(total), polls, coal_presses, pressure_presses))
             t.key("escape") -- the close icon fires but never unmounts the panel; Escape is the player's own close
             local closed = t.ui.await_close("regicide_still")
@@ -1693,14 +1693,14 @@ return {
             t.check("crossThePit-again-crossed", swing_at.x >= 2464, "after the swing at " .. swing_at.x .. "," .. swing_at.z .. " :: " .. last_lines(4))
             climb("climbOverRockslide4-again", 2491, 9691)
             climb("climbOverRockslide5-again", 2482, 9679)
-            -- crossTheGrid (again): the safe bands come from %varp6685_upass_grid_pattern (upass_grid.rs2:72-96)
+            -- crossTheGrid (again): the safe bands come from %varp_torirs_upass_grid_pattern (upass_grid.rs2:72-96)
             do
-                local _, pattern = t.var.server("varp6685_upass_grid_pattern")
+                local _, pattern = t.var.server("varp_torirs_upass_grid_pattern")
                 pattern = tonumber(pattern) or 0
                 if pattern == 0 then
-                    -- (no mid-run grid-pattern seed: the ::complete arm rolled it; leg 3/6 read %varp6685_upass_grid_pattern)
+                    -- (no mid-run grid-pattern seed: the ::complete arm rolled it; leg 3/6 read %varp_torirs_upass_grid_pattern)
                     t.ticks(2)
-                    _, pattern = t.var.server("varp6685_upass_grid_pattern")
+                    _, pattern = t.var.server("varp_torirs_upass_grid_pattern")
                     pattern = tonumber(pattern) or 0
                 end
                 local d1, d2, d3 = math.floor(pattern / 100) % 10, math.floor(pattern / 10) % 10, pattern % 10
@@ -1906,14 +1906,14 @@ return {
                 "player:Here, I caught this", "npc:You cooked me a rabbit", "player:No problem",
             })
             t.ticks(2)
-            local _, fed = t.var.varbit("varb8447_regicide_given_rabbit")
-            t.check("useRabbitOnGuard-flag", fed == 1, "varb8447_regicide_given_rabbit=" .. tostring(fed))
+            local _, fed = t.var.varbit("varbit_regicide_given_rabbit")
+            t.check("useRabbitOnGuard-flag", fed == 1, "varbit_regicide_given_rabbit=" .. tostring(fed))
 
             -- useBombOnCatapult: the fused barrel on the catapult (regicide_bombcraft.rs2:215); the player is carried to the
             -- tent and back at the end of the scene
             local catapult = t.player.by_symbol("loc", "regicide_catapult_right")
             t.exec("useBombOnCatapult", t.player.use_on, "regicide_barrel_lid_fused", catapult)
-            t.exec("useBombOnCatapult-stage", t.var.await, "varp328_regicide_quest", 12, 60)
+            t.exec("useBombOnCatapult-stage", t.var.await, "varp_regicide_quest", 12, 60)
             t.ticks(4)
             t.expect("quest.stage.killed_tyras", t.quest.expect_stage(12))
 

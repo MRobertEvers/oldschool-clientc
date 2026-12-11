@@ -315,7 +315,7 @@ event the two sides share (the click, the op, the stage):
 | sickle bloom | C seq d10 + spotanim (200, d30) + `cast_bloom`; C+1 the blooms and synths | [422..423], [444..445] | matched |
 | picks | `human_pickupfloor`, loc back, `pick` | [437..454] | matched |
 | pouch fill | the line, `lunar_hunter_kit_inv` | [457] | matched |
-| invisible ghast | `inv_ghast_attack`, say, the player's defend seq, `ghast_attack` | the player played `swarm_walk` (an unset `%varp6959_com_defendanim`) | **fixed**: `~combat_defend_anim` from the worn weapon/shield |
+| invisible ghast | `inv_ghast_attack`, say, the player's defend seq, `ghast_attack` | the player played `swarm_walk` (an unset `%varp_torirs_com_defendanim`) | **fixed**: `~combat_defend_anim` from the worn weapon/shield |
 | reveal | ... C+3 transformation + `enabled_ops` + `level_change 30` | no `level_change` | **fixed**: `npc_setlevel(30)` |
 | ghast_vis swing | `ghast_attack` seq + `ghast_attack` synth | seq only (its own `[ai_opplayer2]` has no sound) | **fixed** |
 | ghast_vis death | +2 after the kill: seq, spotanim, sound, stage | the engine's seq + sound at +1 (from the new params), then the script's again at +3 | **fixed** the duplicate; the engine's +1 vs Jagex's +2 is engine-generic (open) |

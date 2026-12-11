@@ -1000,7 +1000,7 @@ return {
         "::clearinv", "::setlevel attack 99", "::setlevel strength 99", "::setlevel ranged 99", "::setlevel magic 99",
         "::setlevel hitpoints 99", "::setlevel defence 99", "::setlevel prayer 99",
         "::give twisted_bow", "::give rune_arrow 1500", "::give 4doseprayerrestore 2", "::give shark 26",
-        "::setvar varp172_option_nodef 1",
+        "::setvar varp_option_nodef 1",
     },
     run = function(t)
         t.ticklog.start()

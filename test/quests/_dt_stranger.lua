@@ -18,8 +18,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 60000,
     setup = {
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb375_fd_killed_ninja 0",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fd_killed_ninja 0",
         "::setlevel hitpoints 99",
         "::setlevel attack 99",
         "::setlevel strength 99",
@@ -50,7 +50,7 @@ return {
             return r == "ok"
         end
         local function protect_melee()
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             if now ~= 1 then
                 t.ui.tab("prayer")
                 t.ticks(1)
@@ -85,7 +85,7 @@ return {
         t.player.attack(SYM, 2, 20)
         t.check("fight.swings", swung(16), "he swings back once attacked (4628 [3053] -> [3058])")
         for _ = 1, 60 do
-            if var("varb375_fd_killed_ninja") == 1 or stranger(10) == nil then break end
+            if var("varbit_fd_killed_ninja") == 1 or stranger(10) == nil then break end
             protect_melee()
             local h = hp()
             if h ~= nil and h < 65 then
@@ -96,7 +96,7 @@ return {
             t.ticks(4)
         end
         t.ticks(4)
-        t.check("fight.killed", var("varb375_fd_killed_ninja") == 1, "fd_killed_ninja " .. tostring(var("varb375_fd_killed_ninja")))
+        t.check("fight.killed", var("varbit_fd_killed_ninja") == 1, "fd_killed_ninja " .. tostring(var("varbit_fd_killed_ninja")))
         local _, raw = t.chat.text()
         t.check("fight.page", tostring(raw):find("I wonder what that was all about?", 1, true) ~= nil, "page: " .. tostring(raw))
         t.chat.drain()
@@ -107,7 +107,7 @@ return {
         t.cheat("::dt_stranger_attempt ice")
         t.ticks(4)
         t.check("rules.killed", stranger(10) == nil, "no Stranger after the kill")
-        t.cheat("::setvar varb375_fd_killed_ninja 0")
+        t.cheat("::setvar varbit_fd_killed_ninja 0")
         t.cheat("::clearinv")
         t.cheat("::dt_stranger_attempt ice")
         t.ticks(4)

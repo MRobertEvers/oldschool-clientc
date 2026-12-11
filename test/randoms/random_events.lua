@@ -106,7 +106,7 @@ return {
         local ok, where = at(t, 3228, 3407)
         t.check("pillory.cage", ok, "in the cage " .. where)
         for lock = 1, 3 do
-            local w = server(t, "varp9837_macro_event_want") or 0
+            local w = server(t, "varp_torirs_macro_event_want") or 0
             local shape = w % 4
             local button = 1
             for b = 1, 3 do
@@ -137,7 +137,7 @@ return {
             local want = 0
             for _ = 1, 30 do
                 t.ticks(1)
-                want = server(t, "varp9837_macro_event_want") or 0
+                want = server(t, "varp_torirs_macro_event_want") or 0
                 if want > 0 then break end
             end
             t.check("mime.round" .. round, want > 0, "the panel is up")
@@ -166,7 +166,7 @@ return {
         t.exec("drill.first", t.chat.play, { "npc:Move yourself, Private!" })
         for round = 1, 5 do
             t.exec("drill.order" .. round, t.chat.play, { "npc:private!", "objbox:Go to this mat" })
-            local want = server(t, "varp9837_macro_event_want") or 0
+            local want = server(t, "varp_torirs_macro_event_want") or 0
             local mat = 1
             for m = 1, 4 do
                 local vr, v = t.var.varbit("varb" .. (1334 + m) .. "_macro_drilldemon_post_" .. m)
@@ -268,9 +268,9 @@ return {
             "player:Sure, I like exploring mazes.",
             "npc:Reach the maze centre as fast as possible.",
         })
-        local p0 = server(t, "varp531_macro_transmit")
+        local p0 = server(t, "varp_macro_transmit")
         t.ticks(11)
-        local p1 = server(t, "varp531_macro_transmit")
+        local p1 = server(t, "varp_macro_transmit")
         t.check("maze.clock", p0 == 100 and p1 == 98, "percent " .. tostring(p0) .. " -> " .. tostring(p1))
 
         t.finish(0)

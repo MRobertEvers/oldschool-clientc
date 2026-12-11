@@ -634,7 +634,7 @@ QUEST_REQ_RE = re.compile(r"\bnew\s+QuestRequirement\s*\(\s*QuestHelperQuest\.(\
 # and staged BEFORE the listed ones (the order a player finishes them).
 #   quest_anothersliceofham: Quest Helper lists Death to the Dorgeshuun, which
 #     requires The Lost Tribe, but the guide's own route in (goDownIntoBasement,
-#     climbThroughHole, talkToKazgar, enterCity) reads %varb532_lost_tribe_quest:
+#     climbThroughHole, talkToKazgar, enterCity) reads %varbit_lost_tribe_quest:
 #     the cellar hole is lost_tribe_cellar_wall's multiloc on it (all.loc,
 #     values 4..12), Kazgar is lost_tribe_guide's multinpc on it (values 9..12)
 #     and the city door refuses below ^lt_complete (lotg_intro.rs2:67).
@@ -659,7 +659,7 @@ def parse_quest_point_requirement(text: str) -> int | None:
     return max(values) if values else None
 
 
-# Var names carry their kind and id (`varp29_cookquest`, `varb3185_anma_main`;
+# Var names carry their kind and id (`varp_cookquest`, `varbit_anma_main`;
 # OSRS-Content/docs/VAR_NAMES.md). lint_quest.py owns the table so the
 # scaffold and the lint can never disagree about a spelling.
 sys.path.insert(0, str(HERE))
@@ -669,8 +669,8 @@ _VAR_NAMES: dict[str, str] | None = None
 
 
 def var_name(name: str) -> str | None:
-    """`name` spelled with its kind and id (`cookquest` or `varp29_cookquest`
-    -> `varp29_cookquest`), looked up in all.varp/varbit/varc.compack and
+    """`name` spelled with its kind and id (`cookquest` or `varp_cookquest`
+    -> `varp_cookquest`), looked up in all.varp/varbit/varc.compack and
     pack/varp.alloc; None when no declared var has that name."""
     global _VAR_NAMES
     if _VAR_NAMES is None:
@@ -1997,7 +1997,7 @@ def generate(
     # The bind's var is spelled with its kind and id; an inventory row still
     # carrying a bare name is rewritten from the compacks, and one naming no
     # declared var at all is a CHECK the author resolves before the first run.
-    # Two rows carry a note after the name (`%varp299_elemental_workshop_bits
+    # Two rows carry a note after the name (`%varp_elemental_workshop_bits
     # (bitfield)`, Recipe for Disaster's `(intro) + 9 more: ...`): the name is
     # the first word, and the note becomes a CHECK.
     varp_unresolved = False

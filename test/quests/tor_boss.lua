@@ -113,7 +113,7 @@ return {
         t.exec("kill", t.npc.await_dead, BOSS, 400, 12)
         t.ticks(6)
 
-        local stage_result, stage = t.var.server("varb6358_shayzienquest")
+        local stage_result, stage = t.var.server("varbit_shayzienquest")
         t.check("stage.altar", (stage_result == "ok" and stage == 10) and "ok" or "hollow",
             "shayzienquest after the kill: " .. tostring(stage_result) .. " " .. tostring(stage))
 

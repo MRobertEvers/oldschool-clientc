@@ -7,7 +7,7 @@
 -- from Port Sarim to the wreck (stopped where 4407 stopped it, 3038,3029),
 -- then the raft both ways on Prying Times' measured route.
 
-local STAGE = "varb18314_sailing_intro"
+local STAGE = "varbit_sailing_intro"
 
 return {
     id = "pandemonium",

@@ -11,7 +11,7 @@ constants in `configs/deserttreasure.constant`, one line in `player/logout.rs2`.
 |---|---|---|---|
 | 4623 [1253] x3 oploc1 `sword_haunted_well`; [1260] first answer: 2 player pages, `fd_fw_warningspam` 0->1 on the same tick | a mes line the recording never has | 2 `~chatplayer` pages, varbit written with the first, then return; next click climbs | rebuilt. The click at [1253] (arrival [1257]) answered nothing: a tab click at [1258] intervened; the dialogue is on the click at [1260] |
 | 4623 [1273], 4627 [1107], [1589]: climb | `~climb_ladder(-1)` (ladder anim) | `mes("You climb down the well.")` + `~climb(-1)` (maplink to 3206,9379), no anim; teleport on arrival + 1 (4627) or the click tick when already adjacent (4623) | rebuilt |
-| 4623 [1269] oploc2 `Smoke`: menu "Do you want to turn the smoke overlay off?" / "Yes, hide the smoke overlay.\|No, leave it on." | not bound | bound, menu verbatim; Yes/No set `%varb298_slayer_smoke_toggle` | menu recorded; **answer unrecorded** (the next click at [1273] closed it): Open |
+| 4623 [1269] oploc2 `Smoke`: menu "Do you want to turn the smoke overlay off?" / "Yes, hide the smoke overlay.\|No, leave it on." | not bound | bound, menu verbatim; Yes/No set `%varbit_slayer_smoke_toggle` | menu recorded; **answer unrecorded** (the next click at [1273] closed it): Open |
 | 4623 [1274], 4627 [1108], [1590]: `if_opensub overlay_atmosphere smokeoverlay (313)` one tick after landing; closed with the exit teleport (4627 [1252]) | none | `softtimer dt_smoke_overlay` (+1) opens it, `dt_smoke_watch` (1 tick) closes it when out of the dungeon | built; closing on the exact tick is by a 1-tick watcher, not the teleport itself |
 | 4623 [1299] oploc6 `4d_standing_torch3_unlit`, [1677] `_lit`: "An old mystical torch." | generic examine | generic | ok |
 | 4623 [1305],[1483],[1528],[1618] oploct tinderbox on the torch (parent id `4d_standing_torchN`); effect at arrival + 1: varbit 0->1, "You light the torch.", synth `fire_lit`; the fourth also "The path is lit, now claim the key..." on the same tick; no animation, no delay | "You attempt to light...", `p_delay(2)`, a Firemaking roll, "You fail to light" (none recorded) | one tick, varbit, line, synth, timer; level 50 kept (wiki) with `~displaymessage` as its unrecorded answer | rebuilt; 5/5 recorded attempts succeed |
@@ -68,8 +68,8 @@ chat boxes above. 4623 [1274] and 4627 [1108]: `You have unlocked a new music tr
 | `current_hint_arrow` (14192) | 0->7 4623 [1956] (hint on Fareed), 7->0 [2120] | `hint_npc` / `hint_stop` |
 
 Base varps 440/441/442: stated `perm`, `transmit=yes` in `deserttreasure.varp`; the generated block states only `wholewrite/wholeread` for them, so no key is stated twice.
-Old -> new: `%varp6614_dt_smoke_stage` 0 -> `fd_firechest` 0; 1 (keyed) -> `fd_firechest` 1 and `fd_killed_firewarrior` 0; 100 -> `fd_killed_firewarrior` 1.
-`%varp6613_dt_smoke_gate` 0/1 -> `fd_firewargate` 0/1. `%varp6612_dt_fareed_fighting` (temp spawn guard) is kept and still used by dt_fareed.rs2.
+Old -> new: `%varp_torirs_dt_smoke_stage` 0 -> `fd_firechest` 0; 1 (keyed) -> `fd_firechest` 1 and `fd_killed_firewarrior` 0; 100 -> `fd_killed_firewarrior` 1.
+`%varp_torirs_dt_smoke_gate` 0/1 -> `fd_firewargate` 0/1. `%varp_torirs_dt_fareed_fighting` (temp spawn guard) is kept and still used by dt_fareed.rs2.
 Still read by other files (they must migrate, then the varps can be left dead): `dt_journal.rs2` lines 53, 57, 127 (`varp6614`), `dt_fareed.rs2` line 6.
 
 ## 5. Pages (4623 [1250..2135] + 4627 [900..1800], Smoke part)
@@ -90,7 +90,7 @@ Recorded 5 distinct strings (4 chat/box pages, 1 menu). Before: 0 verbatim (the 
 ## 7. Open
 
 1. Smoke damage is **not recorded**: the recorder wore a slayer facemask throughout (the only gap, [1443]..[1447], is 4 ticks), and every splat in the windows is a fire giant or the desert heat. The fume is the wiki's (20 every 20 ticks, never below 1 hitpoint) without the line `The smoke in the dungeon burns your lungs.` (deleted: no source).
-2. The oploc2 menu's answers are unrecorded; implemented on `varb298_slayer_smoke_toggle` (a guess from its name; its base varp 1077 `slayer_tasks_completed_1` scope/transmit not checked).
+2. The oploc2 menu's answers are unrecorded; implemented on `varbit_slayer_smoke_toggle` (a guess from its name; its base varp 1077 `slayer_tasks_completed_1` scope/transmit not checked).
 3. Firemaking-too-low message for a torch, full-inventory lines, and "a key when one is already held" are unrecorded; defaults noted in the script.
 4. Gate crossing is a `p_teleport`; Jagex walks the step ([1703] etc.). A one-tile `p_walk` through the inviswall is not possible with our routing.
 5. A torch lit and a server restart (timers do not survive): the varbit stays 1 until the next logout/burn; no descent reset (the old script reset on descent, unrecorded).

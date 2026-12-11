@@ -37,7 +37,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp17_arenaquest",
+            varp = "varp_arenaquest",
             constants = {
                 -- This route ends with the General beaten: 15 is its complete
                 -- (arena_escape.lua binds 14, the other ending).
@@ -224,7 +224,7 @@ return {
             "npc:The Head Guard has them.",
             "player:Don't lose heart, I'll be back.",
         })
-        local _, met = t.var.varbit("varb14717_arenaquest_met_sammy")
+        local _, met = t.var.varbit("varbit_arenaquest_met_sammy")
         t.check("talkToSammy.met", met == 1, "varbit arenaquest_met_sammy = " .. tostring(met) .. " (want 1, [225])")
 
         -- ------------------------------------------------- the Head Guard (4395 [246..256])
@@ -371,7 +371,7 @@ return {
             { op = "reset" },
         })
         t.expect("quest.stage.sent_jail", t.quest.expect_stage("sent_jail"))
-        local _, scorp_cut = t.var.varbit("varb14718_arenaquest_scorpion_cutscene")
+        local _, scorp_cut = t.var.varbit("varbit_arenaquest_scorpion_cutscene")
         t.check("scorpionScene.varbit", scorp_cut == 1, "arenaquest_scorpion_cutscene = " .. tostring(scorp_cut))
 
         -- ------------------------------------------------- the scorpion, Bouncer

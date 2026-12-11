@@ -85,7 +85,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb299_dwarfrock_quest",
+            varp = "varbit_dwarfrock_quest",
             constants = {
                 not_started = 0,
                 told_of_rock = 10,
@@ -561,10 +561,10 @@ return {
             "npc:Now that's not a bad thought",
             "mesbox:Dondakan agrees to try firing",
         })
-        local flag_r = t.var.await_server("varb301_dwarfrock_gold_cannonball", 1, 5)
+        local flag_r = t.var.await_server("varbit_dwarfrock_gold_cannonball", 1, 5)
         local bars1_r, bars1 = t.inv.count("gold_bar")
         t.check("useGoldBarOnDondakan.flag", flag_r == "ok" and bars0_r == "ok" and bars1_r == "ok" and bars0 == 4 and bars1 == 4,
-            "varb301_dwarfrock_gold_cannonball await 1 -> " .. tostring(flag_r) .. "; gold_bar " .. tostring(bars0) .. " -> "
+            "varbit_dwarfrock_gold_cannonball await 1 -> " .. tostring(flag_r) .. "; gold_bar " .. tostring(bars0) .. " -> "
                 .. tostring(bars1) .. " (want 4 -> 4: shown, not spent)")
 
         -- ============================================================
@@ -616,10 +616,10 @@ return {
         t.exec("useGoldCannonballOnDondakan-dialog", t.chat.play, {
             "mesbox:Dondakan loads the golden cannonball and fires it point blank",
         })
-        local fired_r = t.var.await_server("varb313_dwarfrock_fired_gold_cannonball", 1, 5)
+        local fired_r = t.var.await_server("varbit_dwarfrock_fired_gold_cannonball", 1, 5)
         local ball2_r, ball2 = t.inv.count("dwarf_rock_cannonball_gold")
         t.check("useGoldCannonballOnDondakan.fired", fired_r == "ok" and ball2_r == "ok" and ball2 == 0,
-            "varb313_dwarfrock_fired_gold_cannonball await 1 -> " .. tostring(fired_r) .. "; dwarf_rock_cannonball_gold 1 -> "
+            "varbit_dwarfrock_fired_gold_cannonball await 1 -> " .. tostring(fired_r) .. "; dwarf_rock_cannonball_gold 1 -> "
                 .. tostring(ball2) .. " (want 0: inv_del, betweenarock_dondakan.rs2:181)")
 
         dondakan_present("talkToDondakanAfterShot")
@@ -760,9 +760,9 @@ return {
         -- on every selected piece, so a finished piece is deselected before
         -- the next is selected.
         local puzzle_pieces = {
-            { n = 1, select = w_select1, dx = "varp7828_dwarfrock_puzzle_dx1", dy = "varp7831_dwarfrock_puzzle_dy1", rot = "varp7843_dwarfrock_puzzle_rot1" },
-            { n = 2, select = w_select2, dx = "varp7829_dwarfrock_puzzle_dx2", dy = "varp7832_dwarfrock_puzzle_dy2", rot = "varp7844_dwarfrock_puzzle_rot2" },
-            { n = 3, select = w_select3, dx = "varp7830_dwarfrock_puzzle_dx3", dy = "varp7833_dwarfrock_puzzle_dy3", rot = "varp7845_dwarfrock_puzzle_rot3" },
+            { n = 1, select = w_select1, dx = "varp_torirs_dwarfrock_puzzle_dx1", dy = "varp_torirs_dwarfrock_puzzle_dy1", rot = "varp_torirs_dwarfrock_puzzle_rot1" },
+            { n = 2, select = w_select2, dx = "varp_torirs_dwarfrock_puzzle_dx2", dy = "varp_torirs_dwarfrock_puzzle_dy2", rot = "varp_torirs_dwarfrock_puzzle_rot2" },
+            { n = 3, select = w_select3, dx = "varp_torirs_dwarfrock_puzzle_dx3", dy = "varp_torirs_dwarfrock_puzzle_dy3", rot = "varp_torirs_dwarfrock_puzzle_rot3" },
         }
         for _, piece in ipairs(puzzle_pieces) do
             t.ui.invoke(piece.select, 1) -- select ON (togglebit)
@@ -809,7 +809,7 @@ return {
             t.ui.invoke(piece.select, 1) -- select OFF (toggle back) before the next piece
         end
 
-        local solved_result, solved_value = t.var.server("varb305_dwarfrock_schematics_solved")
+        local solved_result, solved_value = t.var.server("varbit_dwarfrock_schematics_solved")
         t.step("schematicPuzzle-solved", (solved_result == "ok" and solved_value == 1) and "PASS" or "FAIL",
             "var.server(dwarfrock_schematics_solved) -> " .. tostring(solved_result) .. " " .. tostring(solved_value))
 
@@ -975,12 +975,12 @@ return {
         local pw_widget_r, pw_widget = t.ui.widget("prayerbook:prayer13")
         t.ui.invoke(pw_widget, 1)
         t.ticks(2)
-        local pon_r, pon = t.var.varbit("varb4116_prayer_protectfrommagic")
+        local pon_r, pon = t.var.varbit("varbit_prayer_protectfrommagic")
         local ppts_r, ppts = t.skill.read("prayer")
         t.check("killAvatar.protectFromMagic", ptab_r == "ok" and pw_widget_r == "ok" and pon_r == "ok" and pon == 1
                 and ppts_r == "ok" and ppts.level >= 30,
             "prayer tab -> " .. tostring(ptab_r) .. " " .. tostring(ptab_d) .. "; prayerbook:prayer13 -> " .. tostring(pw_widget_r)
-                .. "; varb4116_prayer_protectfrommagic " .. tostring(pon) .. " (want 1); prayer points "
+                .. "; varbit_prayer_protectfrommagic " .. tostring(pon) .. " (want 1); prayer points "
                 .. tostring(ppts_r == "ok" and (ppts.level .. "/" .. ppts.base_level) or ppts_r) .. " (want >= 30 before the fight)")
         t.ui.tab("inventory")
         t.ticks(1)
@@ -1055,7 +1055,7 @@ return {
             -- poll the stage one tick at a time so hitpoints are sampled
             -- (and food eaten) through the whole fight, not only around it
             for _ = 1, 15 do
-                kill_stage_result = t.var.await_server("varb299_dwarfrock_quest", 100, 1)
+                kill_stage_result = t.var.await_server("varbit_dwarfrock_quest", 100, 1)
                 vitals()
                 prayer_watch()
                 if kill_stage_result == "ok" then break end
@@ -1064,7 +1064,7 @@ return {
         t.check("killAvatar", kill_stage_result == "ok",
             "dwarfrock_quest var.await_server(...,100) polled up to 15 ticks per press, after " .. tostring(kill_attempts)
                 .. " attackAvatar attempt(s) -> " .. tostring(kill_stage_result))
-        local pend_r, pend = t.var.varbit("varb4116_prayer_protectfrommagic")
+        local pend_r, pend = t.var.varbit("varbit_prayer_protectfrommagic")
         t.note("Protect from Magic " .. tostring(pend_r == "ok" and pend or pend_r) .. " at the kill; lowest prayer "
             .. tostring(prayer_low) .. ", prayer potion doses drunk " .. prayer_doses)
         margin_row("killAvatar.margin", "Arzinian Avatar (" .. tostring(avatar_sym) .. ")")
@@ -1088,10 +1088,10 @@ return {
         local poff_wr, poff_w = t.ui.widget("prayerbook:prayer13")
         t.ui.invoke(poff_w, 1)
         t.ticks(2)
-        local poff_r, poff = t.var.varbit("varb4116_prayer_protectfrommagic")
+        local poff_r, poff = t.var.varbit("varbit_prayer_protectfrommagic")
         t.check("killAvatar.prayerOff", poff_tab == "ok" and poff_wr == "ok" and poff_r == "ok" and poff == 0,
             "prayer tab -> " .. tostring(poff_tab) .. "; prayerbook:prayer13 -> " .. tostring(poff_wr)
-                .. "; varb4116_prayer_protectfrommagic " .. tostring(poff) .. " (want 0 after the kill)")
+                .. "; varbit_prayer_protectfrommagic " .. tostring(poff) .. " (want 0 after the kill)")
         t.ui.tab("inventory")
         t.ticks(1)
 

@@ -36,7 +36,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb8403_hosdun_knowledge_search",
+            varp = "varbit_hosdun_knowledge_search",
             constants = { not_started = 0, tomes = 1, logosia = 2, complete = 3 },
             row = "miniquest_insearchofknowledge",
             display = "In Search of Knowledge",
@@ -85,7 +85,7 @@ return {
             t.exec("useFoodOnAimeri" .. i, t.player.use_on, "lobster", aim)
             t.ticks(2)
         end
-        t.expect("aimeri.fed", t.var.expect("varb8393_hosdun_aimeri_status", 5))
+        t.expect("aimeri.fed", t.var.expect("varbit_hosdun_aimeri_status", 5))
 
         t.exec("talkToAimeri", t.player.talk_to, "hosdun_aimeri_healed")
         t.exec("talkToAimeri.place", t.chat.play, {
@@ -137,10 +137,10 @@ return {
             return pr == "ok" and type(reading) == "table" and reading.points or nil
         end
         local pray_drinks, pray_low, fire_drinks, fire_low = 0, 99, 0, 99
-        -- extended antifire: %varb3981_antifire_potion counts down in 30-tick bands (40 per dose, antifire.constant);
+        -- extended antifire: %varbit_antifire_potion counts down in 30-tick bands (40 per dose, antifire.constant);
         -- re-dose with a minute left. Prayer: re-dose under 35 points (a fight costs ~9). Then light Protect from Melee.
         local function ready()
-            local _, fire = t.var.server("varb3981_antifire_potion")
+            local _, fire = t.var.server("varbit_antifire_potion")
             if (fire or 0) <= 2 then
                 for d = 1, 4 do
                     local sym = d .. "dose2antidragon"
@@ -151,7 +151,7 @@ return {
                         break
                     end
                 end
-                _, fire = t.var.server("varb3981_antifire_potion")
+                _, fire = t.var.server("varbit_antifire_potion")
             end
             if (fire or 0) < fire_low then fire_low = fire or 0 end
             for _ = 1, 2 do
@@ -165,8 +165,8 @@ return {
             if points and points < pray_low then pray_low = points end
         end
         ready()
-        local _, melee_on = t.var.server("varb4118_prayer_protectfrommelee")
-        local _, fire_on = t.var.server("varb3981_antifire_potion")
+        local _, melee_on = t.var.server("varbit_prayer_protectfrommelee")
+        local _, fire_on = t.var.server("varbit_antifire_potion")
         t.check("dragonProtection.up", melee_on == 1 and (fire_on or 0) > 0,
             "Protect from Melee " .. tostring(melee_on) .. ", antifire bands " .. tostring(fire_on) .. ", prayer " .. tostring(prayer_points())
                 .. ", anti-dragon shield worn")
@@ -188,9 +188,9 @@ return {
         t.exec("goto-dragons", t.player.goto_tile, 1815, 9934, 0)
         t.ticks(7) -- an idle beat moves the run onto another roll stream
         local pages = {
-            { page = "hosdun_sun_page", tome = "hosdun_sun_tome", var = "varb8399_hosdun_sun_pages", name = "sun" },
-            { page = "hosdun_moon_page", tome = "hosdun_moon_tome", var = "varb8400_hosdun_moon_pages", name = "moon" },
-            { page = "hosdun_temple_page", tome = "hosdun_temple_tome", var = "varb8401_hosdun_temple_pages", name = "temple" },
+            { page = "hosdun_sun_page", tome = "hosdun_sun_tome", var = "varbit_hosdun_sun_pages", name = "sun" },
+            { page = "hosdun_moon_page", tome = "hosdun_moon_tome", var = "varbit_hosdun_moon_pages", name = "moon" },
+            { page = "hosdun_temple_page", tome = "hosdun_temple_tome", var = "varbit_hosdun_temple_pages", name = "temple" },
         }
         local targets = { "red_dragon", "red_dragon2", "red_dragon3", "red_dragon4" }
         local eat = { eat = { item = "shark", below = 30 } }

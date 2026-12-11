@@ -12,7 +12,7 @@
 --   ./src/build_opt/torirsserver --scriptrun test/hunter/crab_traps.lua --bots 1 \
 --       --name crab --ticks 600 --session /tmp/crab --fixture test/raids/fixtures/fresh_lumbridge.ini
 
-local VARBIT = "varb18388_crab_trap_pandemonium_2"
+local VARBIT = "varbit_crab_trap_pandemonium_2"
 local SEQ_CRAB = 12544
 
 local function count(t, name)

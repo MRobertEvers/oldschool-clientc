@@ -24,7 +24,7 @@ Doors and stairs between steps:
   stage is 6 (multinpc shell piscquest_target, value 6).
 - Hughes' house: stairs at 1672,3681 (shared fai_varrock_stairs).
   Chest at 1681,3677 plane 1: Picklock/Search gives the letter.
-  The cache chest is a multiloc keyed on varb12296_akd (Kingdom Divided).
+  The cache chest is a multiloc keyed on varbit_akd (Kingdom Divided).
 
 Differences from the guide:
 - Conrad's death is a dialogue plus "I'm coming, Elizabeth!" and the

@@ -1,0 +1,753 @@
+#!/usr/bin/env python3
+"""Phase 6 of docs/PACK_REVCONFIG.md: the content migration, as a tool.
+
+    python3 tools/pack_names_migrate.py --content <tree> --cache <cache dir>
+        [--code <repo>] [--step vars|maps|tables|all] [--write] [--report FILE]
+
+`<tree>` is the content tree (`OSRS-Content/osrs-content`), `<cache dir>` the
+Jagex cache of the tree's revision (`cache.osrs243`), `<repo>` a source
+checkout whose code and tests spell the tree's names (this repository). Dry
+run unless `--write`. Every step is idempotent: run twice, the second run
+changes nothing. Other sessions keep committing the old spellings until this
+lands, so the migration is re-run at merge time: what it reads is whatever the
+tree holds then, never a list captured today.
+
+Steps, in order (`--step all` runs them in this order):
+
+vars    Every varp, varbit and varc name loses its id
+        (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"):
+
+            varp1672_piscquest_main     -> varp_piscquest_main
+            varb5705_wildwars_damage... -> varbit_wildwars_damage...
+            varc181_meslayermode        -> varc_meslayermode
+            varp6271_varp_6271          -> varp_6271      (Jagex, unnamed)
+            varp6402_bankpin_code       -> varp_torirs_bankpin_code (ours)
+
+        Ours (`torirs` after the kind) is every name a ledger allocated
+        (`pack/varp.alloc`), every table line at an id the revision's cache
+        does not hold that has a record block (the server varbits 20414..,
+        a lane's additions), and a lane's own spelling of an id that it
+        declares a block for. A line with no block anywhere is a stale
+        gameval line the cache upgrade kept and keeps Jagex's shape.
+        The name is rewritten wherever it is spelled: it is a single token
+        that carries its id, so a whole-token match cannot hit anything
+        else. Historical records under `port/` (upgrade logs, rebase maps,
+        removed scripts) are left as they were written. One rename line per
+        var goes to `port/renames.compack` (`varp varp6402_bankpin_code=
+        varp_torirs_bankpin_code`), which the server consults before it
+        holds a save's name, and which this step reads back on a later run,
+        so an old spelling committed after the first run is still rewritten.
+        varn and vars names carry no id and no Jagex name can share them;
+        they are left as spelled.
+
+maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
+        instead of by id: `0 2 12: 64459 4 3` -> `0 2 12: qbd_cave_wall 4 3`.
+        A loc id Jagex's cache names keeps its id only when the name is not
+        the tree's (a name is used only where the lane's tables bind it
+        exactly once).
+
+tables  Our name tables lose their ids. Each `pack/<type>.alloc` (and a
+        lane's) becomes a bare-name table, split by side: names
+        `<type>.client` lists go to `pack/names/<type>.client.names`, the rest
+        to `pack/names/<type>.server.names`; `.client`, `.server` and
+        `.alloc` are deleted. A table the client cache reads keeps its ids
+        (see `CLIENT_PINNED`).
+
+`--code <repo>` applies the vars rename to that checkout's text sources too
+(C, headers, Python, makefiles, docs), the same whole-token rule.
+
+`--report FILE` writes the rename table and the counts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import struct
+import subprocess
+import sys
+import zlib
+import bz2
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+# ---------------------------------------------------------------- dat2 (read)
+
+
+def _read_group(cache: Path, index: int, group: int) -> bytes:
+    with open(cache / f"main_file_cache.idx{index}", "rb") as f:
+        f.seek(group * 6)
+        entry = f.read(6)
+    if len(entry) < 6:
+        raise SystemExit(f"{cache}: index {index} has no group {group}")
+    size = int.from_bytes(entry[:3], "big")
+    sector = int.from_bytes(entry[3:], "big")
+    out = bytearray()
+    with open(cache / "main_file_cache.dat2", "rb") as d:
+        while len(out) < size:
+            d.seek(sector * 520)
+            if group > 0xFFFF:
+                head = d.read(10)
+                nxt = int.from_bytes(head[6:9], "big")
+                out += d.read(min(510, size - len(out)))
+            else:
+                head = d.read(8)
+                nxt = int.from_bytes(head[4:7], "big")
+                out += d.read(min(512, size - len(out)))
+            sector = nxt
+    return bytes(out)
+
+
+def _unpack(container: bytes) -> bytes:
+    kind = container[0]
+    length = struct.unpack(">I", container[1:5])[0]
+    if kind == 0:
+        return container[5:5 + length]
+    body = container[9:9 + length]
+    if kind == 1:
+        return bz2.decompress(b"BZh1" + body)
+    return zlib.decompress(body[10:], -15)
+
+
+def cache_file_ids(cache: Path, index: int) -> dict[int, list[int]]:
+    """group id -> file ids, from index `index`'s reference table."""
+    b = _unpack(_read_group(cache, 255, index))
+    proto = b[0]
+    p = 5 if proto >= 6 else 1
+    flags = b[p]
+    p += 1
+
+    def smart() -> int:
+        nonlocal p
+        if proto >= 7 and b[p] & 0x80:
+            v = struct.unpack(">I", b[p:p + 4])[0] & 0x7FFFFFFF
+            p += 4
+            return v
+        v = struct.unpack(">H", b[p:p + 2])[0]
+        p += 2
+        return v
+
+    n = smart()
+    groups, acc = [], 0
+    for _ in range(n):
+        acc += smart()
+        groups.append(acc)
+    if flags & 1:
+        p += 4 * n          # name hashes
+    p += 4 * n              # crcs
+    if flags & 8:
+        p += 4 * n          # uncompressed crcs
+    if flags & 2:
+        p += 64 * n         # whirlpool
+    if flags & 4:
+        p += 8 * n          # sizes
+    p += 4 * n              # versions
+    counts = [smart() for _ in range(n)]
+    out = {}
+    for g, c in zip(groups, counts):
+        acc, files = 0, []
+        for _ in range(c):
+            acc += smart()
+            files.append(acc)
+        out[g] = files
+    return out
+
+
+# Index 2 groups of the dat2 OldSchool revisions.
+CONFIG_GROUP = {"varbit": 14, "varp": 16, "varc": 19}
+
+# ---------------------------------------------------------------- names
+
+# A var's old spelling: its kind's prefix, its id, its name.
+OLD_PREFIX = {"varp": "varp", "varbit": "varb", "varc": "varc"}
+OLD_KIND = {v: k for k, v in OLD_PREFIX.items()}
+OLD_VAR = re.compile(r"^(varp|varb|varc)(\d+)_([A-Za-z0-9_]+)$")
+OLD_TOKEN = re.compile(r"(?<![A-Za-z0-9_])(?:varp|varb|varc)\d+_[A-Za-z0-9_]+")
+LINE = re.compile(r"^(\d+)=(\S+)(.*)$")
+TORIRS = "torirs"
+KEEP_LINE = "pack-names: old spelling"
+
+
+def new_var_name(kind: str, ident: int, base: str, ours: bool) -> str:
+    """The id-free spelling. A placeholder (`varbit_123` as the base of id
+    123) is the id as its name: `varbit_123`."""
+    if base == f"{kind}_{ident}":
+        return f"{kind}_{ident}" if not ours else f"{kind}_{TORIRS}_{ident}"
+    if ours:
+        if base.startswith(f"{TORIRS}_"):
+            return f"{kind}_{base}"
+        return f"{kind}_{TORIRS}_{base}"
+    return f"{kind}_{base}"
+
+
+def read_table(path: Path) -> list[tuple[int, str]]:
+    out = []
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        m = LINE.match(raw)
+        if m:
+            out.append((int(m.group(1)), m.group(2)))
+    return out
+
+
+def block_names(dirs: list[Path], kind: str) -> set[str]:
+    """Every `[name]` a config file of `kind` declares under `dirs`."""
+    names: set[str] = set()
+    head = re.compile(r"^\[([^\]\s]+)\]", re.M)
+    for d in dirs:
+        if not d.exists():
+            continue
+        for root, _dirs, files in os.walk(d):
+            for f in files:
+                if f == f"all.{kind}" or f.endswith(f".{kind}"):
+                    text = Path(root, f).read_text(encoding="utf-8", errors="replace")
+                    names.update(head.findall(text))
+    return names
+
+
+class VarMap:
+    """Old spelling -> new spelling, for every var the tree's tables name,
+    plus every rename line already in `port/renames.compack` (so a second
+    run, or an old spelling committed after the first, still resolves)."""
+
+    def __init__(self, tree: Path, cache: Path) -> None:
+        self.tree = tree
+        self.map: dict[str, str] = {}
+        self.kind: dict[str, str] = {}
+        self.why: dict[str, str] = {}
+        files = cache_file_ids(cache, 2)
+        in_cache = {k: set(files.get(g, [])) for k, g in CONFIG_GROUP.items()}
+        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+            if (tree / "ported").is_dir() else []
+
+        for kind in OLD_PREFIX:
+            main_blocks = block_names([tree / "configs", tree / "server"], kind)
+            base = dict(read_table(tree / "configs" / f"all.{kind}.compack"))
+            for ident, name in base.items():
+                self._add(kind, ident, name, ours=(ident not in in_cache[kind]
+                                                   and name in main_blocks),
+                          why="table")
+            for ident, name in read_table(tree / "pack" / f"{kind}.alloc"):
+                self._add(kind, ident, name, ours=True, why="alloc")
+            # A lane's line is ours when any tree declares its record: two
+            # lanes carry one copy of `content_restrict_summoning_serverside`
+            # and only one of them its block.
+            lane_blocks = main_blocks | block_names(
+                [d for lane in lanes for d in (lane / "configs", lane / "server")], kind)
+            for lane in lanes:
+                for ident, name in read_table(lane / "configs" / f"all.{kind}.compack"):
+                    if base.get(ident) == name:
+                        continue
+                    self._add(kind, ident, name, ours=name in lane_blocks,
+                              why=f"lane {lane.name}")
+                for ident, name in read_table(lane / "pack" / f"{kind}.alloc"):
+                    self._add(kind, ident, name, ours=True, why=f"lane {lane.name} alloc")
+
+        # Renames this tool wrote on an earlier run: still the answer for an
+        # old spelling that reappears.
+        for kind, old, new in read_renames(tree / RENAMES_REL):
+            if kind in OLD_PREFIX and OLD_VAR.match(old) and old not in self.map:
+                self.map[old] = new
+                self.kind[old] = kind
+                self.why[old] = "renames"
+
+        seen: dict[tuple[str, str], str] = {}
+        for old, new in self.map.items():
+            key = (self.kind[old], new)
+            other = seen.get(key)
+            # Two spellings of one id may land on one name only when they are
+            # one record (a lane's copy of a main line is skipped above).
+            if other is not None and other != old:
+                o, n = OLD_VAR.match(other), OLD_VAR.match(old)
+                if not (o and n and o.group(2) == n.group(2)):
+                    raise SystemExit(f"vars: {other} and {old} both become {new}")
+            seen[key] = old
+
+    def _add(self, kind: str, ident: int, name: str, ours: bool, why: str) -> None:
+        m = OLD_VAR.match(name)
+        if not m:
+            return  # already id-free
+        if OLD_KIND[m.group(1)] != kind or int(m.group(2)) != ident:
+            raise SystemExit(f"vars: {kind} {ident}={name}: the name's id is not its line's")
+        new = new_var_name(kind, ident, m.group(3), ours)
+        prev = self.map.get(name)
+        if prev is not None and prev != new:
+            raise SystemExit(f"vars: {name} is {prev} in one table and {new} in another")
+        self.map[name] = new
+        self.kind[name] = kind
+        self.why[name] = why
+
+    def rewrite(self, text: str) -> tuple[str, int, set[str]]:
+        """`text` with every old spelling replaced. A line that says
+        `pack-names: old spelling` quotes the old shape on purpose (a reader
+        that still accepts it) and is left alone."""
+        if KEEP_LINE in text:
+            parts = text.split("\n")
+            total, unknown = 0, set()
+            for i, part in enumerate(parts):
+                if KEEP_LINE in part:
+                    continue
+                parts[i], n, unk = self._rewrite(part)
+                total += n
+                unknown |= unk
+            return "\n".join(parts), total, unknown
+        return self._rewrite(text)
+
+    def _rewrite(self, text: str) -> tuple[str, int, set[str]]:
+        count = 0
+        unknown: set[str] = set()
+
+        def sub(m: re.Match) -> str:
+            nonlocal count
+            tok = m.group(0)
+            new = self.map.get(tok)
+            if new is None:
+                # A longer token may be a var name glued to a suffix the
+                # writer meant as text (`varp101_qp` is the name; `varp101_qp_x`
+                # a different word): only whole known tokens are rewritten.
+                unknown.add(tok)
+                return tok
+            count += 1
+            return new
+        return OLD_TOKEN.sub(sub, text), count, unknown
+
+
+# ---------------------------------------------------------------- renames
+
+RENAMES_REL = Path("port") / "renames.compack"
+RENAME_LINE = re.compile(r"^(\S+)\s+([^=\s]+)\s*=\s*(\S+)\s*$")
+
+
+def read_renames(path: Path) -> list[tuple[str, str, str]]:
+    out = []
+    if not path.exists():
+        return out
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        s = raw.strip()
+        if not s or s.startswith("//") or s.startswith("#"):
+            continue
+        m = RENAME_LINE.match(s)
+        if m:
+            out.append((m.group(1), m.group(2), m.group(3)))
+    return out
+
+
+RENAMES_HEADER = (
+    "// Renames: `<type> <old>=<new>`, one record that kept its id and changed its name.\n"
+    "// A player save names its records (docs/PACK_REVCONFIG.md \"Names, not ids, on disk\");\n"
+    "// the server looks a name it does not have up here before it holds the line.\n"
+    "// Written by tools/cache_upgrade.py (tools/cache_upgrade_names.py renames_merge)\n"
+    "// and tools/pack_names_migrate.py: one line per old name, chains collapsed to\n"
+    "// their last name, and no line for a name the content has again.\n"
+)
+
+
+def merge_renames(tree: Path, pairs: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """(before, after) text of the rename table with `pairs` merged in.
+
+    One line per `<type> <old>`; a chain A->B, B->C collapses to A->C, B->C;
+    an existing line whose new name this run renamed again is re-pointed."""
+    path = tree / RENAMES_REL
+    before = path.read_text(encoding="utf-8") if path.exists() else ""
+    head, rows = [], []
+    for raw in before.splitlines():
+        s = raw.strip()
+        m = RENAME_LINE.match(s) if s and not s.startswith("//") and not s.startswith("#") else None
+        if m:
+            rows.append([m.group(1), m.group(2), m.group(3)])
+        elif not rows:
+            head.append(raw)
+    index = {(t, o): r for r in rows for t, o in [(r[0], r[1])]}
+    for t, old, new in pairs:
+        row = index.get((t, old))
+        if row is None:
+            row = [t, old, new]
+            rows.append(row)
+            index[(t, old)] = row
+        row[2] = new
+    # Collapse chains.
+    final = {(r[0], r[1]): r[2] for r in rows}
+    for r in rows:
+        seen = 0
+        while (r[0], r[2]) in final and final[(r[0], r[2])] != r[2] and seen < 16:
+            r[2] = final[(r[0], r[2])]
+            seen += 1
+    body = "".join(f"{t} {o}={n}\n" for t, o, n in rows if o != n)
+    header = "\n".join(head) + "\n" if head else RENAMES_HEADER
+    after = header + body
+    return before, after
+
+
+# ---------------------------------------------------------------- files
+
+SKIP_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".ogg", ".wav", ".mid", ".jmid",
+                 ".dat", ".bin", ".gz", ".zip", ".jar", ".class", ".so", ".o", ".a",
+                 ".model", ".ob2", ".ob3", ".dat2", ".idx", ".cs2b", ".png8"}
+# Records of what happened, kept as written: upgrade logs, rebase maps, the
+# scripts an upgrade removed. Rewriting them would make them lie.
+HISTORY = re.compile(r"(^|/)port/(alloc_rebase_|cache_upgrade_|lane_id_rebase_|removed_|stale_)")
+MARKER = "// @rscache-lossless-v1 "
+
+
+def fnv1a64(data: bytes) -> int:
+    h = 14695981039346656037
+    for b in data:
+        h ^= b
+        h = (h * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+    return h
+
+
+def _bytes(text: str) -> bytes:
+    return text.encode("utf-8", errors="surrogateescape")
+
+
+def stamp_ok(text: str) -> bool:
+    i = text.find(MARKER)
+    if i < 0:
+        return False
+    j = i + len(MARKER)
+    return text[j:j + 16] == f"{fnv1a64(_bytes(text[:i])):016x}"
+
+
+def restamp(text: str) -> str:
+    """A decompiled `.cs2` carries a fingerprint of the text above its
+    marker. Re-stamped only where the old stamp held (see rewrite_files)."""
+    i = text.find(MARKER)
+    if i < 0:
+        return text
+    j = i + len(MARKER)
+    return text[:j] + f"{fnv1a64(_bytes(text[:i])):016x}" + text[j + 16:]
+
+
+def git_files(root: Path, sub: str = ".") -> list[Path]:
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", sub],
+                         capture_output=True, check=True).stdout.decode()
+    return [root / f for f in out.split("\0") if f]
+
+
+def text_of(path: Path) -> str | None:
+    if path.suffix.lower() in SKIP_SUFFIXES or not path.is_file():
+        return None
+    data = path.read_bytes()
+    if b"\0" in data[:8192]:
+        return None
+    # Not every text file is UTF-8 (`configs/all.loc` carries cp1252 names):
+    # bytes that are not survive the round trip unchanged.
+    return data.decode("utf-8", errors="surrogateescape")
+
+
+def rewrite_files(files: list[Path], root: Path, varmap: VarMap, write: bool,
+                  skip=lambda rel: False) -> tuple[int, int, dict[str, set[str]]]:
+    changed = refs = 0
+    unknown: dict[str, set[str]] = {}
+    for path in files:
+        rel = path.relative_to(root).as_posix()
+        if HISTORY.search(rel) or skip(rel):
+            continue
+        text = text_of(path)
+        if text is None or not OLD_TOKEN.search(text):
+            continue
+        new, n, unk = varmap.rewrite(text)
+        if unk:
+            unknown[rel] = unk
+        if n and new != text:
+            if path.suffix == ".cs2" and stamp_ok(text):
+                new = restamp(new)
+            changed += 1
+            refs += n
+            if write:
+                path.write_bytes(new.encode("utf-8", errors="surrogateescape"))
+    return changed, refs, unknown
+
+
+def step_vars(args, report: list[str]) -> None:
+    tree = args.content
+    varmap = VarMap(tree, args.cache)
+    repo = Path(subprocess.run(["git", "-C", str(tree), "rev-parse", "--show-toplevel"],
+                               capture_output=True, text=True, check=True).stdout.strip())
+    files = git_files(repo)
+    # The table this step replaces documents the old rule; it is regenerated.
+    skip = lambda rel: rel in ("docs/VAR_NAMES.md", "tools/var_prefix_names.py") \
+        or rel.endswith(RENAMES_REL.as_posix())
+    changed, refs, unknown = rewrite_files(files, repo, varmap, args.write, skip)
+    kinds = {}
+    for old, k in varmap.kind.items():
+        ours = TORIRS in varmap.map[old].split("_", 2)[1:2]
+        kinds.setdefault((k, ours), 0)
+        kinds[(k, ours)] += 1
+    report.append(f"vars: {len(varmap.map)} names: " + ", ".join(
+        f"{k} {'ours' if o else 'jagex'} {n}" for (k, o), n in sorted(kinds.items())))
+    report.append(f"vars: content: {refs} reference(s) in {changed} file(s)")
+
+    pairs = [(k, old, varmap.map[old]) for old, k in sorted(
+        varmap.kind.items(), key=lambda kv: (kv[1], int(OLD_VAR.match(kv[0]).group(2)), kv[0]))
+        if varmap.why[old] != "renames"]
+    before, after = merge_renames(tree, pairs)
+    if before != after:
+        report.append(f"vars: {RENAMES_REL}: {len(read_renames_text(after)) - len(read_renames_text(before))} line(s) added")
+        if args.write:
+            (tree / RENAMES_REL).write_text(after, encoding="utf-8")
+    else:
+        report.append(f"vars: {RENAMES_REL}: unchanged")
+
+    if args.write:
+        table = repo / "docs" / "VAR_NAMES.md"
+        rows = sorted(((k, int(OLD_VAR.match(o).group(2)), o, varmap.map[o])
+                       for o, k in varmap.kind.items()),
+                      key=lambda r: ({"varp": 0, "varbit": 1, "varc": 2}[r[0]], r[1], r[2]))
+        if table.exists() or (repo / "tools" / "var_prefix_names.py").exists():
+            body = ["# Var names: before and after", "",
+                    "Every varp, varbit and varc name is its kind and its name, with no id "
+                    "(`varp_<name>`, `varbit_<name>`, `varc_<name>`); a var that is not "
+                    "Jagex's has `torirs` after the kind. A save written with the old "
+                    "spelling loads through `osrs-content/port/renames.compack`. Written by "
+                    "`tools/pack_names_migrate.py` in the code repository.", "",
+                    "| Kind | Id | Before | After |", "|---|---:|---|---|"]
+            body += [f"| {k} | {i} | `{o}` | `{n}` |" for k, i, o, n in rows]
+            text = "\n".join(body) + "\n"
+            if not table.exists() or table.read_text() != text:
+                table.write_text(text)
+        old_tool = repo / "tools" / "var_prefix_names.py"
+        if old_tool.exists():
+            old_tool.unlink()
+
+    unk = sorted({t for s in unknown.values() for t in s})
+    if unk:
+        report.append(f"vars: {len(unk)} id-carrying token(s) no table names, left as spelled "
+                      f"(first: {', '.join(unk[:8])})")
+
+    if args.code:
+        code_files = [p for p in git_files(args.code)
+                      if not p.relative_to(args.code).as_posix().startswith(("3rd/rscache/test/fixtures/",))]
+        c_changed, c_refs, c_unknown = rewrite_files(
+            code_files, args.code, varmap, args.write, code_keeps_old)
+        report.append(f"vars: code: {c_refs} reference(s) in {c_changed} file(s)")
+        cu = sorted({f"{f}: {t}" for f, s in c_unknown.items() for t in s})
+        if cu:
+            report.append(f"vars: code: {len(cu)} id-carrying token(s) no table names:")
+            report.extend("  " + x for x in cu[:200])
+
+    if args.report_vars:
+        with open(args.report_vars, "w") as f:
+            for old in sorted(varmap.map):
+                f.write(f"{varmap.kind[old]}\t{old}\t{varmap.map[old]}\t{varmap.why[old]}\n")
+
+
+# Code that spells the old shape on purpose: the design and this tool, the
+# cache upgrade's rename tests, the readers of the old shape (rewritten by
+# hand), and other revisions' client revconfigs, whose labels name another
+# cache's vars.
+CODE_KEEPS_OLD = (
+    "docs/PACK_REVCONFIG.md",
+    "tools/pack_names_migrate.py",
+    "tools/test_pack_names_migrate.py",
+    "tools/cache_upgrade.py",
+    "tools/cache_upgrade_names.py",
+    "tools/test_cache_upgrade_renames.py",
+    "src/editor/editor_vars.c",
+    "src/editor/editor_vars.h",
+    "src/editor/test/editor_vars_test.c",
+    "3rd/rscache/src/cs2/",
+    "src/torirsserver/torirs_server_save.c",
+    "src/torirsserver/torirs_server_save.h",
+    "revconfig/osrs1/",
+    "revconfig/osrs217/",
+    "revconfig/osrs239/",
+    "revconfig/osrs242/",
+)
+
+
+def code_keeps_old(rel: str) -> bool:
+    return any(rel == k or (k.endswith("/") and rel.startswith(k)) for k in CODE_KEEPS_OLD)
+
+
+def read_renames_text(text: str) -> list[str]:
+    return [l for l in text.splitlines() if RENAME_LINE.match(l.strip()) and not l.startswith("//")]
+
+
+# ---------------------------------------------------------------- bare names
+#
+# `cachepack unpack` writes a var the tree does not name yet with the cache's
+# spelling (`piscquest_main`) or a filler (`varp_6271`). The cache upgrade
+# then gives each its kind (`varp_piscquest_main`), in its table and wherever
+# a config or script spells it. A bare name is an ordinary word (`attack` is
+# a stat, `imp` an npc), so it is rewritten only where it is a var reference:
+
+KIND_WORD = {"varp": "varp", "varbit": "varbit", "varc": "varc"}
+NAME = r"[A-Za-z0-9_]+"
+KEY_KIND = {"basevar": "varp", "multivarp": "varp", "multivarbit": "varbit",
+            "variantvarbit": "varbit"}
+
+
+def is_full(kind: str, name: str) -> bool:
+    return name.startswith(f"{kind}_") or bool(OLD_VAR.match(name))
+
+
+class BareNames:
+    """bare spelling -> full name, for the vars of one tree (a lane reads its
+    own tables first, then the main tree's)."""
+
+    def __init__(self, tree: Path, parent: "BareNames | None" = None) -> None:
+        self.map: dict[str, str] = {}
+        self.kind: dict[str, str] = {}
+        for kind in KIND_WORD:
+            for _ident, name in read_table(tree / "configs" / f"all.{kind}.compack"):
+                if not is_full(kind, name):
+                    self.map[name] = f"{kind}_{name}"
+                    self.kind[name] = kind
+        if parent:
+            for k, v in parent.map.items():
+                self.map.setdefault(k, v)
+                self.kind.setdefault(k, parent.kind[k])
+
+    def get(self, name: str, kind: str | None = None) -> str | None:
+        new = self.map.get(name)
+        if new is None or (kind and self.kind[name] != kind):
+            return None
+        return new
+
+
+def rewrite_bare(rel: Path, text: str, table: BareNames) -> tuple[str, int]:
+    count = 0
+    m_table = re.match(r"^all\.(varbit|varp|varc)\.compack$", rel.name)
+    if m_table and rel.parent.name == "configs":
+        kind = m_table.group(1)
+
+        def comp(m: re.Match) -> str:
+            nonlocal count
+            name = m.group(2)
+            if is_full(kind, name):
+                return m.group(0)
+            count += 1
+            return f"{m.group(1)}={kind}_{name}{m.group(3)}"
+        return re.sub(r"^(\d+)=(\S+)(.*)$", comp, text, flags=re.M), count
+
+    def sub_name(m: re.Match, group: int, kind: str | None = None) -> str:
+        nonlocal count
+        new = table.get(m.group(group), kind)
+        if not new:
+            return m.group(0)
+        count += 1
+        return m.group(0)[:m.start(group) - m.start(0)] + new + m.group(0)[m.end(group) - m.start(0):]
+
+    suffix = rel.suffix
+    if suffix in (".varp", ".varbit", ".varc"):
+        text = re.sub(rf"^\[({NAME})\]", lambda m: sub_name(m, 1, suffix[1:]), text, flags=re.M)
+    if suffix not in (".rs2", ".cs2", ".md", ".txt", ".tsv", ".csv", ".py", ".wikitext"):
+        text = re.sub(rf"^(\s*)(basevar|multivarp|multivarbit|variantvarbit)(\s*=\s*)({NAME})",
+                      lambda m: sub_name(m, 4, KEY_KIND[m.group(2)]), text, flags=re.M)
+    if suffix == ".enum":
+        types: dict[str, str] = {}
+
+        def enum_line(line: str) -> str:
+            nonlocal count
+            if line.startswith("["):
+                types.clear()
+            m = re.match(r"^(inputtype|outputtype)=(\w+)", line)
+            if m:
+                types[m.group(1)] = m.group(2)
+            m = re.match(rf"^(val=)({NAME}),(.*)$", line)
+            if not m:
+                return line
+            key, value = m.group(2), m.group(3)
+            if types.get("inputtype") in KIND_WORD:
+                key = table.get(key, types["inputtype"]) or key
+            if types.get("outputtype") in KIND_WORD and re.fullmatch(NAME, value):
+                value = table.get(value, types["outputtype"]) or value
+            new = f"{m.group(1)}{key},{value}"
+            if new != line:
+                count += 1
+            return new
+        text = "\n".join(enum_line(line) for line in text.split("\n"))
+    text = re.sub(rf"(?<![\w%])%({NAME})\b", lambda m: sub_name(m, 1), text)
+    if suffix == ".cs2":
+        def triggers(m: re.Match) -> str:
+            return "{" + re.sub(rf"(?<![\w%])({NAME})\b",
+                                lambda v: sub_name(v, 1, "varp"), m.group(1)) + "}"
+
+        def hook_line(line: str) -> str:
+            if "setonvartransmit(" not in line:
+                return line
+            return re.sub(r"\{([^{}\"]*)\}", triggers, line)
+        text = "\n".join(hook_line(line) for line in text.split("\n"))
+    return text, count
+
+
+BARE_SKIP_DIRS = {"models", "animsets", "synth", "samples", "sprites", "maps", "framemaps",
+                  "animayas", "songs", "jingles", "patches", "worldmap", "textures", "fonts",
+                  "binary", "defaults", "wiki", "build", "port"}
+
+
+def name_bare_vars(tree: Path, write: bool) -> tuple[int, int]:
+    """Give every bare var name in `tree` its kind, in its table and where it
+    is referenced (the cache upgrade's step after an unpack). Returns
+    (references, files). Idempotent: a full name is never touched."""
+    main = BareNames(tree)
+    lanes = {}
+    if (tree / "ported").is_dir():
+        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir()}
+    refs = files = 0
+    for root, dirs, names in os.walk(tree):
+        rel_root = Path(root).relative_to(tree)
+        dirs[:] = sorted(d for d in dirs if not (rel_root == Path(".") and d in BARE_SKIP_DIRS)
+                         and d != ".git")
+        for f in sorted(names):
+            path = Path(root) / f
+            rel = path.relative_to(tree)
+            parts = rel.parts
+            table = main
+            if len(parts) > 1 and parts[0] == "ported":
+                table = lanes.get(parts[1], main)
+            else:
+                for part in parts:
+                    if part.startswith("ported_") and part[7:] in lanes:
+                        table = lanes[part[7:]]
+            text = text_of(path)
+            if text is None:
+                continue
+            new, n = rewrite_bare(rel, text, table)
+            if n and new != text:
+                refs += n
+                files += 1
+                if write:
+                    if path.suffix == ".cs2" and stamp_ok(text):
+                        new = restamp(new)
+                    path.write_bytes(_bytes(new))
+    return refs, files
+
+
+# ---------------------------------------------------------------- main
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--content", type=Path, required=True)
+    ap.add_argument("--cache", type=Path, required=True)
+    ap.add_argument("--code", type=Path)
+    ap.add_argument("--step", default="all", choices=["vars", "maps", "tables", "all"])
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--report", type=Path)
+    ap.add_argument("--report-vars", type=Path, help="write old<TAB>new per var here")
+    args = ap.parse_args()
+    args.content = args.content.resolve()
+    if args.code:
+        args.code = args.code.resolve()
+
+    report: list[str] = []
+    steps = ["vars", "maps", "tables"] if args.step == "all" else [args.step]
+    for step in steps:
+        globals()[f"step_{step}"](args, report)
+    if not args.write:
+        report.append("(dry run; --write to apply)")
+    print("\n".join(report))
+    if args.report:
+        args.report.write_text("\n".join(report) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -21,7 +21,7 @@ scripts/vampire_crypt_stairs.rs2, scripts/vampire_journal.rs2, configs/*}`,
 engine `src/torirsserver/torirs_server_combat.c` (`npc_queue_death_script`);
 tests `test/quests/vampire.lua`, `test/quests/vampire_regenerate.lua`.
 
-## The stage ladder (`%varp178_vampire`) and the bits (`varp5662_vampire_secondary`)
+## The stage ladder (`%varp_vampire`) and the bits (`varp_vampire_secondary`)
 
 | var | 4373 tick | written on |
 |---|---|---|

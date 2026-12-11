@@ -17,7 +17,7 @@ check is the private `sscompile` (clean); every run row is `-- UNRUN:` in `test/
 | `shadow_maj_visibility` 14716 | 976 (was `scope=temp transmit=no` in the generated block, so never sent) | written together with 15152 on every ring on/off, and at login | new: stated perm/yes in `deserttreasure.varp`, the generated lines deleted |
 | `poison` (varp 102) | engine | 0 -> 30 on a miss ("You have been poisoned!") | same shape |
 
-Old -> new (private varp `%varp6622_dt_shadow_stage`, left DEFINED): 0 -> varb383 0; 1 (fetch) -> varb383 2;
+Old -> new (private varp `%varp_torirs_dt_shadow_stage`, left DEFINED): 0 -> varb383 0; 1 (fetch) -> varb383 2;
 2 (unlocked) -> varb383 2 and varb384 1; 3 (ring) -> varb383 3; 100 (complete) -> varb383 5. No saved state
 for "declined" (new value 1) or for `fd_shadowwar_intro` (0: the voice replays once). dt_damis.rs2 and
 dt_journal.rs2 still read `varp6622`; nothing writes it now, so Damis does not spawn until they are rewritten.
@@ -138,7 +138,7 @@ never public) at his death tile (2733,5096), varbit 383 4->5, npc deleted; [1153
 
 ## 9. Open
 
-1. `dt_damis.rs2` and `dt_journal.rs2` read `%varp6622_dt_shadow_stage` (old 3/100): rewrite to varbit 383 (3 -> 4 at the
+1. `dt_damis.rs2` and `dt_journal.rs2` read `%varp_torirs_dt_shadow_stage` (old 3/100): rewrite to varbit 383 (3 -> 4 at the
    transformation, 4 -> 5 at death) and drop the dead diamond-return block. Journal text recorded: 4626 [384] (stage 3,
    the ring "I should put the Ring of Visibility on...") and 4625 [310]..[319]/[1540] (stage 2, "I need to find Laheeb's loot...").
 2. Chest and Rasolo at stage < 2, Rasolo after the ring at stage 4/5 with the ring held, the "No" to the shop, the pre-hunting

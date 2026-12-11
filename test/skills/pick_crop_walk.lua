@@ -17,7 +17,7 @@ local function count(t, name)
 end
 
 local function set_run(t, on)
-    local _, run = t.var.server("varp173_option_run")
+    local _, run = t.var.server("varp_option_run")
     if (run == 1) ~= on then
         local _, orb = t.ui.widget("orbs:runbutton")
         t.exec("run." .. (on and "on" or "off"), t.ui.invoke, orb, 1)
@@ -37,8 +37,8 @@ return {
     run = function(t)
         t.ticks(3)
         set_run(t, true)
-        local _, run = t.var.server("varp173_option_run")
-        t.check("run.on", run == 1, "varp173_option_run " .. tostring(run))
+        local _, run = t.var.server("varp_option_run")
+        t.check("run.on", run == 1, "varp_option_run " .. tostring(run))
         local cabbage, why = t.player.by_symbol("loc", "cabbage")
         t.check("cabbage.near", cabbage ~= nil, tostring(why))
         if not cabbage then return end

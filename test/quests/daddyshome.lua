@@ -6,7 +6,7 @@
 -- is a recorded page (docs/rsprox-analysis/quests/daddyshome.md).
 --
 -- The recorder owned a house in Taverley ("Is this necessary? I've got a house
--- of my own, in Taverley"), so this player does too: `varb2187_poh_house_location`
+-- of my own, in Taverley"), so this player does too: `varbit_poh_house_location`
 -- = 2 (^poh_loc_taverley), at the recorder's Construction 75: Yarlo asks a
 -- player with a house and some Construction whether to lecture (index 4350,
 -- house-less at level 1, and 1707, a house at level 1, are not asked; they
@@ -20,7 +20,7 @@ return {
     max_frames = 120000,
     setup = {
         "::clearinv",
-        "::setvar varb2187_poh_house_location 2",
+        "::setvar varbit_poh_house_location 2",
         "::setlevel construction 75",
         -- Exactly what the builds take: ten planks, five bolts of cloth, fourteen
         -- steel nails (2 + 2 + 4 + 4 + 2; nails never bend here).
@@ -32,7 +32,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb10570_daddyshome_status",
+            varp = "varbit_daddyshome_status",
             constants = {
                 not_started = 0, find_yarlo = 1, removing = 2, removed = 3, lectured = 4,
                 waxwood = 5, planks = 6, built = 10, paying = 11, complete = 13, crate_opened = 14,
@@ -116,13 +116,13 @@ return {
 
         -- ---- The removals (4291 [390..438]) ----
         local pieces = {
-            { "daddyshome_bed", 1, 3241, 3397, "varb10568_daddyshome_bed" },
-            { "daddyshome_carpet_middle", 5, 3239, 3395, "varb10569_daddyshome_carpet" },
-            { "daddyshome_stool_2", 1, 3239, 3394, "varb10564_daddyshome_stool_2" },
-            { "daddyshome_table_2", 1, 3240, 3394, "varb10567_daddyshome_table_2" },
-            { "daddyshome_chair", 1, 3241, 3393, "varb10565_daddyshome_chair" },
-            { "daddyshome_stool_1", 1, 3244, 3394, "varb10563_daddyshome_stool_1" },
-            { "daddyshome_table_1", 1, 3245, 3394, "varb10566_daddyshome_table_1" },
+            { "daddyshome_bed", 1, 3241, 3397, "varbit_daddyshome_bed" },
+            { "daddyshome_carpet_middle", 5, 3239, 3395, "varbit_daddyshome_carpet" },
+            { "daddyshome_stool_2", 1, 3239, 3394, "varbit_daddyshome_stool_2" },
+            { "daddyshome_table_2", 1, 3240, 3394, "varbit_daddyshome_table_2" },
+            { "daddyshome_chair", 1, 3241, 3393, "varbit_daddyshome_chair" },
+            { "daddyshome_stool_1", 1, 3244, 3394, "varbit_daddyshome_stool_1" },
+            { "daddyshome_table_1", 1, 3245, 3394, "varbit_daddyshome_table_1" },
         }
         -- Remove only the bed first, and ask Yarlo: 1686 [1283..1284]'s list.
         t.exec("remove.bed", t.player.click_loc, "daddyshome_bed", 1, { at = { 3241, 3397 } })
@@ -232,7 +232,7 @@ return {
         t.check("sawmill.menu", t.ui.await_open("skillmulti", 10) == "ok", "skillmulti open")
         -- The 519x142 panel needs chatbox:chatmodal unclamped (varbit 10670, set
         -- with the open as Jagex does, 4291 [627]); clamped it loses its title.
-        t.expect("sawmill.unclamped", t.var.expect("varb10670_chatmodal_unclamp", 1))
+        t.expect("sawmill.unclamped", t.var.expect("varbit_chatmodal_unclamp", 1))
         local mr, cell = t.ui.widget("skillmulti:h")
         t.check("sawmill.waxwood_row", mr == "ok", "skillmulti:h -> " .. tostring(mr))
         t.exec("sawmill.pick", t.ui.invoke, cell, 1)
@@ -268,7 +268,7 @@ return {
         t.expect("quest.stage.complete", t.quest.expect_stage("complete"))
         t.expect("reward.crate", t.inv.expect_has("daddyshome_reward", 1))
         t.expect("reward.coins", t.inv.expect_has("coins", 1000))
-        t.expect("reward.miniquests", t.var.expect("varb14162_miniquests_completed_count", 1))
+        t.expect("reward.miniquests", t.var.expect("varbit_miniquests_completed_count", 1))
 
         -- ---- Marlo's crate (4291 [759..763]) ----
         t.exec("crate.open", t.player.inv_op, "daddyshome_reward", 1)

@@ -52,7 +52,7 @@ return {
         "::clearinv",
         "::setlevel fishing 51",
         "::setlevel herblore 57",
-        "::setvar varp80_druidquest ^druid_complete",
+        "::setvar varp_druidquest ^druid_complete",
         "::setlevel hitpoints 99",
         "::goto 3109 3433 0",
         "::give fly_fishing_rod 1",

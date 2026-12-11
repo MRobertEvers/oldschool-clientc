@@ -25,7 +25,7 @@ return {
         -- the wire audit against RSProx 4350 reads this (build/quest_gate/<run>/ticklog.tsv)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varb10570_daddyshome_status",
+            varp = "varbit_daddyshome_status",
             constants = {
                 not_started = 0, find_yarlo = 1, removing = 2, removed = 3, lectured = 4,
                 waxwood = 5, planks = 6, built = 10, paying = 11, complete = 13, crate_opened = 14,
@@ -85,13 +85,13 @@ return {
 
         -- ---- The removals; the bed first, then Yarlo's list (4350 [244..247]) ----
         local pieces = {
-            { "daddyshome_bed", 1, 3241, 3397, "varb10568_daddyshome_bed" },
-            { "daddyshome_carpet_middle", 5, 3239, 3395, "varb10569_daddyshome_carpet" },
-            { "daddyshome_stool_2", 1, 3239, 3394, "varb10564_daddyshome_stool_2" },
-            { "daddyshome_table_2", 1, 3240, 3394, "varb10567_daddyshome_table_2" },
-            { "daddyshome_chair", 1, 3241, 3393, "varb10565_daddyshome_chair" },
-            { "daddyshome_stool_1", 1, 3244, 3394, "varb10563_daddyshome_stool_1" },
-            { "daddyshome_table_1", 1, 3245, 3394, "varb10566_daddyshome_table_1" },
+            { "daddyshome_bed", 1, 3241, 3397, "varbit_daddyshome_bed" },
+            { "daddyshome_carpet_middle", 5, 3239, 3395, "varbit_daddyshome_carpet" },
+            { "daddyshome_stool_2", 1, 3239, 3394, "varbit_daddyshome_stool_2" },
+            { "daddyshome_table_2", 1, 3240, 3394, "varbit_daddyshome_table_2" },
+            { "daddyshome_chair", 1, 3241, 3393, "varbit_daddyshome_chair" },
+            { "daddyshome_stool_1", 1, 3244, 3394, "varbit_daddyshome_stool_1" },
+            { "daddyshome_table_1", 1, 3245, 3394, "varbit_daddyshome_table_1" },
         }
                 t.exec("remove.bed", t.player.click_loc, "daddyshome_bed", 1, { at = { 3241, 3397 } })
         t.ticks(4)
@@ -138,7 +138,7 @@ return {
             "npc:I think that's everything",
             "end",
         })
-        t.expect("lecture.unlocked", t.var.expect("varb542_cutscene_status", 0))
+        t.expect("lecture.unlocked", t.var.expect("varbit_cutscene_status", 0))
         t.expect("quest.stage.waxwood", t.quest.expect_stage("waxwood"))
 
         -- ---- The help menu: the tools (4350 [463..478]) ----
@@ -184,7 +184,7 @@ return {
         t.check("bed.early.row", er == "ok", "row 01 -> " .. tostring(er))
         t.exec("bed.early.pick", t.ui.invoke, ew, 1)
         t.exec("bed.early.box", t.chat.play, { "mesbox:You don't have the right materials:", "end" })
-        t.expect("bed.early.unbuilt", t.var.expect("varb10568_daddyshome_bed", 2))
+        t.expect("bed.early.unbuilt", t.var.expect("varbit_daddyshome_bed", 2))
 
         for i = 2, #pieces do
             build(pieces[i])
@@ -203,7 +203,7 @@ return {
         t.check("sawmill.menu", t.ui.await_open("skillmulti", 10) == "ok", "skillmulti open")
         -- The 519x142 panel needs chatbox:chatmodal unclamped (varbit 10670, set
         -- with the open as Jagex does, 4291 [627]); clamped it loses its title.
-        t.expect("sawmill.unclamped", t.var.expect("varb10670_chatmodal_unclamp", 1))
+        t.expect("sawmill.unclamped", t.var.expect("varbit_chatmodal_unclamp", 1))
         local mr, cell = t.ui.widget("skillmulti:h")
         t.check("sawmill.waxwood_row", mr == "ok", "skillmulti:h -> " .. tostring(mr))
         t.exec("sawmill.pick", t.ui.invoke, cell, 1)
@@ -241,8 +241,8 @@ return {
         t.expect("reward.crate", t.inv.expect_has("daddyshome_reward", 1))
         t.expect("reward.book", t.inv.expect_has("poh_guide_book", 1))
         t.expect("reward.no_coins", t.inv.expect_absent("coins"))
-        t.expect("reward.house", t.var.expect("varb2187_poh_house_location", 1))
-        t.expect("reward.miniquests", t.var.expect("varb14162_miniquests_completed_count", 1))
+        t.expect("reward.house", t.var.expect("varbit_poh_house_location", 1))
+        t.expect("reward.miniquests", t.var.expect("varbit_miniquests_completed_count", 1))
 
         -- ---- Marlo's crate (4350 [784]) ----
         t.exec("crate.open", t.player.inv_op, "daddyshome_reward", 1)

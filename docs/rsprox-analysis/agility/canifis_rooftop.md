@@ -40,7 +40,7 @@ vault's landing 6 ticks after the vault seq. All as recorded.
 
 - varp 1180 `morytania_achievement_diary` was `temp, transmit=no` in the
   generated block: now `perm`, sent (`interface_diaries/configs/diaries.varp`).
-- Lap count: `varp9853_agility_canifis_laps`.
+- Lap count: `varp_torirs_agility_canifis_laps`.
 - Marks of grace: both recorded spawns (3506,3495,2 and 3501,3505,2, first
   seen at despawn 971 and 988: spawned at the lap end, sent when the roof came
   into view) replace two Kronos tiles in `agility_marks_canifis`.

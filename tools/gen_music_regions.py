@@ -24,10 +24,10 @@ and a third, read from the content tree at generation time:
 
 The DBTable's pair is NOT a varp id. Its first half is the music variable,
 1-27, the index CS2 7305/7306 and `[proc,music_unlock_var]` switch on;
-variable 5 lives in varp 24 (`%varp24_musicmulti_5`), not varp 5. Emitting
+variable 5 lives in varp 24 (`%varp_musicmulti_5`), not varp 5. Emitting
 the variable as a varp made every region unlock OR a bit into a quest varp:
 Draynor Village (square 48,50, "Unknown Land" = variable 5 bit 5) turned
-%varp5_grail's spoken_crone (4) into 36. So the table's `varp` column is
+%varp_grail's spoken_crone (4) into 36. So the table's `varp` column is
 the musicmulti varp id, mapped here, and the generator refuses to write a
 row whose variable has no musicmulti varp or whose varp lands below the
 first musicmulti varp.

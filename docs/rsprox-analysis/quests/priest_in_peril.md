@@ -85,7 +85,7 @@ own (Drezel's blessing does not move the player).
 
 ## Stages and vars
 
-Varp 302 `priestperil` (perm, transmit) and seven new varbits on `varp5662_vampire_secondary`
+Varp 302 `priestperil` (perm, transmit) and seven new varbits on `varp_vampire_secondary`
 (perm, transmit), all as recorded. Stage numbers were already Jagex's.
 
 | var | value | recorded | goes out with | ours |

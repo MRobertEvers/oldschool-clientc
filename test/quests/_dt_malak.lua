@@ -11,13 +11,13 @@ return {
         -- The cheat gives the prerequisites; the rows after it put the quest back at the hunts
         -- (stage 11) with the blood diamond's part untouched, north of the tavern's door.
         "::deserttreasure",
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb390_fd_column_blood 0",
-        "::setvar varb387_fd_column_fire 0",
-        "::setvar varb389_fd_column_ice 0",
-        "::setvar varb388_fd_column_shadow 0",
-        "::setvar varb373_fdvw_subquest 0",
-        "::setvar varb372_fdvw_cutscene 0",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fd_column_blood 0",
+        "::setvar varbit_fd_column_fire 0",
+        "::setvar varbit_fd_column_ice 0",
+        "::setvar varbit_fd_column_shadow 0",
+        "::setvar varbit_fdvw_subquest 0",
+        "::setvar varbit_fdvw_cutscene 0",
         "::setlevel hitpoints 99",
         "::tele 0_54_54_38_30",
     },
@@ -30,12 +30,12 @@ return {
             return tostring(r)
         end
         local function var(name) return select(2, t.var.server(name)) end
-        t.check("before", var("varb372_fdvw_cutscene") == 0, "fdvw_cutscene = " .. tostring(var("varb372_fdvw_cutscene")) .. " outside the tavern at " .. reading())
+        t.check("before", var("varbit_fdvw_cutscene") == 0, "fdvw_cutscene = " .. tostring(var("varbit_fdvw_cutscene")) .. " outside the tavern at " .. reading())
         -- In by the north doorway: the recorder ran in at 3494,3479 [3273] and the scene took them [3275].
         t.player.walk_route({ { 3494, 3481 }, { 3494, 3479 } })
         t.ticks(4)
         t.exec("scene.first", t.chat.play, { "npc:M-my Lord Malak, what brings you here?" })
-        t.check("scene.varbit", var("varb372_fdvw_cutscene") == 1, "fdvw_cutscene = " .. tostring(var("varb372_fdvw_cutscene")) .. " with the first page up ([3275])")
+        t.check("scene.varbit", var("varbit_fdvw_cutscene") == 1, "fdvw_cutscene = " .. tostring(var("varbit_fdvw_cutscene")) .. " with the first page up ([3275])")
         t.exec("scene.pages", t.chat.play, {
             "npc:Hmm? You know very well that your tithe is due, Roavar. I am here to collect.",
             "npc:Y-yes of course, sire",

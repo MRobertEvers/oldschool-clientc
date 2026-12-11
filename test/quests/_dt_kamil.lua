@@ -10,9 +10,9 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 60000,
     setup = {
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb382_fd_icewarrior_subquest 2",
-        "::setvar varb378_fd_icewarrior_trollskilled 5",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fd_icewarrior_subquest 2",
+        "::setvar varbit_fd_icewarrior_trollskilled 5",
         "::setlevel hitpoints 99",
         "::setlevel prayer 99",
         "::setlevel magic 75",
@@ -23,7 +23,7 @@ return {
         "::give chaosrune 100",
         "::give shark 10",
         -- the recorder walked (the cold empties the run energy, [1055])
-        "::setvar varp173_option_run 0",
+        "::setvar varp_option_run 0",
         -- 2881,3757: the recorder's tile at [1507], walking west into the clearing
         "::tele 0_45_58_1_45",
     },
@@ -60,7 +60,7 @@ return {
         end
         t.ticks(2)
         -- Protect from Melee is up from before the walk in ([1537]'s prayer_allactive keeps bit 14)
-        prayer("prayerbook:prayer15", "varb4118_prayer_protectfrommelee", 1)
+        prayer("prayerbook:prayer15", "varbit_prayer_protectfrommelee", 1)
 
         -- the evil presence ([1512]) and his add ([1521] at 2855,3757)
         t.ticklog.mark("leg.presence")
@@ -69,7 +69,7 @@ return {
         t.check("presence.message", said("You can feel an evil presence nearby..."), "the zone's line")
         local k = kamil()
         t.check("presence.spawn", k ~= nil, "Kamil " .. (k and (k.x .. "," .. k.z) or "absent") .. " (recorded 2855..2858,3757)")
-        t.check("presence.arrow", var("varb14192_current_hint_arrow") == 7, "current_hint_arrow " .. tostring(var("varb14192_current_hint_arrow")))
+        t.check("presence.arrow", var("varbit_current_hint_arrow") == 7, "current_hint_arrow " .. tostring(var("varbit_current_hint_arrow")))
 
         -- the casts from range ([1526] [1530] [1534]): the player walks in to 2865,3757 and stands
         t.ticklog.mark("leg.range")
@@ -85,7 +85,7 @@ return {
 
         -- Protect from Magic out of reach ([1546]): he telejumps beside the player ([1547], [1548])
         t.ticklog.mark("leg.jump")
-        prayer("prayerbook:prayer13", "varb4116_prayer_protectfrommagic", 1)
+        prayer("prayerbook:prayer13", "varbit_prayer_protectfrommagic", 1)
         local jumped = false
         for _ = 1, 12 do
             t.ticks(1)
@@ -96,7 +96,7 @@ return {
         t.ticks(2)
         k = kamil()
         t.check("jump.beside", jumped, "Kamil " .. (k and (k.x .. "," .. k.z) or "?") .. " after Protect from Magic (recorded (+1,+2) then the tile north)")
-        prayer("prayerbook:prayer15", "varb4118_prayer_protectfrommelee", 1)
+        prayer("prayerbook:prayer15", "varbit_prayer_protectfrommelee", 1)
 
         -- Fire Bolt to the kill ([1598]..[1677])
         t.ticklog.mark("leg.kill")
@@ -104,10 +104,10 @@ return {
         -- (the recorder clicked Fire Bolt on him 2..4 times a cast, [1594]..[1676]).
         local casts = 0
         for _ = 1, 90 do
-            if var("varb377_fd_icewarrior_dead") == 1 then break end
+            if var("varbit_fd_icewarrior_dead") == 1 then break end
             -- The switch back to Protect from Melee is read again every round and pressed again if it did not
             -- take: on one roll the press above was lost and he hit through Protect from Magic to the death.
-            prayer("prayerbook:prayer15", "varb4118_prayer_protectfrommelee", 1)
+            prayer("prayerbook:prayer15", "varbit_prayer_protectfrommelee", 1)
             local _, hp = t.skill.read("hitpoints")
             if type(hp) == "table" and hp.level and hp.level < 50 then
                 t.player.inv_op("shark", 1)
@@ -119,10 +119,10 @@ return {
             t.ticks(3)
         end
         t.ticks(4)
-        t.check("kill", var("varb377_fd_icewarrior_dead") == 1, "Kamil dead after " .. casts .. " Fire Bolt click(s)")
-        t.check("kill.subquest", var("varb382_fd_icewarrior_subquest") == 3, "fd_icewarrior_subquest " .. tostring(var("varb382_fd_icewarrior_subquest")))
-        t.check("kill.dead", var("varb377_fd_icewarrior_dead") == 1, "fd_icewarrior_dead " .. tostring(var("varb377_fd_icewarrior_dead")))
-        t.check("kill.arrow", var("varb14192_current_hint_arrow") == 0, "current_hint_arrow " .. tostring(var("varb14192_current_hint_arrow")))
+        t.check("kill", var("varbit_fd_icewarrior_dead") == 1, "Kamil dead after " .. casts .. " Fire Bolt click(s)")
+        t.check("kill.subquest", var("varbit_fd_icewarrior_subquest") == 3, "fd_icewarrior_subquest " .. tostring(var("varbit_fd_icewarrior_subquest")))
+        t.check("kill.dead", var("varbit_fd_icewarrior_dead") == 1, "fd_icewarrior_dead " .. tostring(var("varbit_fd_icewarrior_dead")))
+        t.check("kill.arrow", var("varbit_current_hint_arrow") == 0, "current_hint_arrow " .. tostring(var("varbit_current_hint_arrow")))
         local _, raw = t.chat.text()
         t.check("kill.page", tostring(raw):find("bad man", 1, true) ~= nil, "page: " .. tostring(raw))
         t.check("kill.drop", t.world.obj_near("4dose2restore", 3) == "ok" and t.world.obj_near("chocolate_cake", 3) == "ok",

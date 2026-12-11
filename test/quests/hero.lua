@@ -79,7 +79,7 @@
 --
 -- The candlestick-chest content bug this file used to stop at
 -- (brimhaven_scarface_mansion.rs2's opencandlechest write clobbering a
--- Phoenix player's %varp188_heroquest with the Black Arm route's own checkpoint,
+-- Phoenix player's %varp_heroquest with the Black Arm route's own checkpoint,
 -- past hero_phoenix_obtained_armband) is FIXED as of the committed source
 -- (brimhaven_scarface_mansion.rs2:134, gated on
 -- `%heroquest >= ^hero_blackarm_gangmember_spoken`, which a Phoenix player
@@ -95,11 +95,11 @@ return {
     max_frames = 360000, -- three dungeons, two islands and the Phoenix cellar twice, all on foot between the gotos
     setup = {
         "::clearinv", -- the fixture's fourteen tutorial slots
-        "::setvar varp101_qp 55", -- prerequisite quest points (hero_required_questpoints), not this quest's own reward
-        "::setvar varp147_zanaris 6", -- Lost City complete (zanaris_complete) -- no ::complete arm for quest_lostcity exists
-        "::setvar varp176_dragonquest 10", -- Dragon Slayer I complete (dragon_complete) -- no ::complete arm for quest_dragonslayer1 exists
-        "::setvar varp14_arthur 7", -- Merlin's Crystal complete (arthur_complete) -- no ::complete arm for quest_merlinscrystal exists
-        "::setvar varp145_phoenixgang 10", -- Shield of Arrav, Phoenix side, complete (phoenixgang_complete) -- ::complete quest_shieldofarrav only ever writes %blackarmgang
+        "::setvar varp_qp 55", -- prerequisite quest points (hero_required_questpoints), not this quest's own reward
+        "::setvar varp_zanaris 6", -- Lost City complete (zanaris_complete) -- no ::complete arm for quest_lostcity exists
+        "::setvar varp_dragonquest 10", -- Dragon Slayer I complete (dragon_complete) -- no ::complete arm for quest_dragonslayer1 exists
+        "::setvar varp_arthur 7", -- Merlin's Crystal complete (arthur_complete) -- no ::complete arm for quest_merlinscrystal exists
+        "::setvar varp_phoenixgang 10", -- Shield of Arrav, Phoenix side, complete (phoenixgang_complete) -- ::complete quest_shieldofarrav only ever writes %blackarmgang
         "::complete quest_druidicritual", -- Druidic Ritual, the DBROW name (all.dbrow.compack:35), not the quest_druid folder name (QUEST_AUTHORING.md docs/quests notes) -- ~herblore_unlocked (quest_druid.rs2:35-39) gates ~attempt_brew_potion on %druidquest >= ^druid_complete, and Heroes' Quest's own Blamish-oil mix (brew_potion.rs2:513-516) needs Herblore unlocked; this is a bring-along prerequisite (trap 16), not the quest's own deliverable
         "::give phoenixkey2 1", -- Shield-of-Arrav bring-along Straven's own script hands a joined Phoenix member, not Heroes' Quest's own deliverable
         -- Combat levels: prerequisite for BOTH real fights below (Grip,
@@ -110,7 +110,7 @@ return {
         "::setlevel strength 99",
         "::setlevel defence 99",
         "::setlevel hitpoints 99",
-        "::give rune_mace 1", -- crush weapon: Ice Queen's own lowest defence stat is crushdefence=20 (combat_stats.generated.npc:14515), vs slashdefence=40/stabdefence=30 -- dragon_mace is unusable here, levelrequire.rs2:171-176 refuses to Wear it until %varp188_heroquest >= ^hero_complete, which is this quest's OWN completion; rune_mace carries no such gate
+        "::give rune_mace 1", -- crush weapon: Ice Queen's own lowest defence stat is crushdefence=20 (combat_stats.generated.npc:14515), vs slashdefence=40/stabdefence=30 -- dragon_mace is unusable here, levelrequire.rs2:171-176 refuses to Wear it until %varp_heroquest >= ^hero_complete, which is this quest's OWN completion; rune_mace carries no such gate
         "::give rune_platebody 1",
         "::give rune_platelegs 1",
         "::give rune_full_helm 1",
@@ -146,7 +146,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp188_heroquest",
+            varp = "varp_heroquest",
             constants = {
                 not_started = 0,
                 started = 1,

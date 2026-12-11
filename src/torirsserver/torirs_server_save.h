@@ -123,7 +123,7 @@ ToriRSServer_LoadPlayerFrom(
 
 /**
  * How a save spells record `id` of `kind`: its name exactly as its table has
- * it (a var's full spelling, `varp6402_bankpin_code`, never the bare
+ * it (a var's full spelling, `varp_torirs_bankpin_code`, never the bare
  * `bankpin_code`), `null` for a negative id,
  * or -- for an id no table names -- the number, which loads back the old way.
  * Returns `buf` or a table's own string; `buf` holds at least 16 bytes.
@@ -180,8 +180,8 @@ enum
 /**
  * The id a save's token names: a name spelled exactly as `kind`'s table spells
  * it, or a number (a save written before names). There is no matching with or
- * without a var's `varp<id>_` prefix: `bankpin_code` is not
- * `varp6402_bankpin_code`. A name the content does not have is looked up in
+ * without a var's `varp_torirs_` prefix: `bankpin_code` is not
+ * `varp_torirs_bankpin_code`. A name the content does not have is looked up in
  * its rename table (ToriRSServer_ContentRenamed, `<type> <old>=<new>`, old and
  * new both full spellings) before it is called unknown, and an unknown name's
  * line is kept.

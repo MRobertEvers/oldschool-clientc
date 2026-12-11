@@ -174,11 +174,11 @@ def merge_varps(lines, names):
     the kit's).
 
     A save keys a varp by its name, spelled exactly as the name table has it
-    (`varp281_tutorial = 1000`), and a save from before names by its id
+    (`varp_tutorial = 1000`), and a save from before names by its id
     (`281 = 1000`). A load matches only that exact spelling
     (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"), so this does too: an
     id is the varp `names` gives it, and is written under that name; a name is
-    only itself. `bankpin_code` is not `varp6402_bankpin_code`, and neither
+    only itself. `bankpin_code` is not `varp_torirs_bankpin_code`, and neither
     is `varp6402_other`: a name the table does not have stays a line of its
     own, which the server holds under [kept.varps]."""
     merged, order = {}, []

@@ -5,10 +5,10 @@ Source: wiki (no LostCity quest). Brief: wiki Rag_and_Bone_Man_I + its Transcrip
 Places
 - Odd Old Man stands at 3361,3505 (m52_54.spawn); the boiler is the next tile north (3360,3505).
 - Fortunato: 3085,3251 (m48_50.spawn). First talk is the refusal then "did HE send you?" and sets
-  %varb2047_rag_wine; later talks offer Yes / Not today, then 1 or 8 jugs at 1gp (the wine shop
+  %varbit_rag_wine; later talks offer Yes / Not today, then 1 or 8 jugs at 1gp (the wine shop
   interface is blocked in this pack, so the sale is a dialogue buy).
 - The client sends the boiler's BASE id (rag_multi_potboiler) for every click and use. All boiler
-  ops dispatch on %varb2046_rag_boiler in ragandboneman_vinegar.rs2 (rag_boiler_use).
+  ops dispatch on %varbit_rag_boiler in ragandboneman_vinegar.rs2 (rag_boiler_use).
 - Boiler values are 0 nologs, 1 logs in, 2 pot on, 3 lit, 4 boiled (multiloc value k = child k+1;
   Quest Helper's RAG_BOILER 1..4). Boiling is 20 ticks. Remove-Pot works while the pot is cold.
 

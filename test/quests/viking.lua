@@ -60,7 +60,7 @@ return {
         "::give coins 5000",         -- guide: talkToAskeladdenForSigmund items Coins, Askeladden sells the promissory note for 5000 (viking_askelapen.rs2:109)
     },
     bind = {
-            varp = "varp347_viking",
+            varp = "varp_viking",
             constants = {
                 complete = 10,
                 not_started = 0,
@@ -281,7 +281,7 @@ return {
             local x, z = tile.x, tile.z
             local _, branch = t.inv.count("viking_musical_tree_branch")
             local _, stage = t.quest.stage()
-            t.check("leg.1.state", branch == 1, string.format("tile %s,%s level %s; varp347_viking=%s; branch=%s fleece=%s, axe+knife carried",
+            t.check("leg.1.state", branch == 1, string.format("tile %s,%s level %s; varp_viking=%s; branch=%s fleece=%s, axe+knife carried",
                 tostring(x), tostring(z), tostring(tile.level), tostring(stage), tostring(branch), tostring(fleece)))
         end },
         -- LEG 1 END
@@ -327,7 +327,7 @@ return {
             t.exec("performMusic-dialog", t.chat.play, {"npc:Wow! That was awesome", "npc:You have certainly earned"})
             t.ticks(2)
             local _, vstage = t.quest.stage()
-            t.check("performMusic.stage", vstage == 2, "varp347_viking=" .. tostring(vstage))
+            t.check("performMusic.stage", vstage == 2, "varp_viking=" .. tostring(vstage))
 
             -- off the stage: it is walled off from the hall (42 tiles), the backstage door is its only way out;
             -- from inside the door passes the player at once (viking_olaf.rs2:528, $entering false)
@@ -371,7 +371,7 @@ return {
             local _, kg = t.inv.count("viking_low_alcahol_beerkeg")
             local _, tile = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.2.state", fc == 1 and tb == 1 and kg == 1, string.format("tile %s,%s level %s; varp347_viking=%s; firecracker=%s tinderbox=%s low_alcohol_keg=%s",
+            t.check("leg.2.state", fc == 1 and tb == 1 and kg == 1, string.format("tile %s,%s level %s; varp_viking=%s; firecracker=%s tinderbox=%s low_alcohol_keg=%s",
                 tostring(tile.x), tostring(tile.z), tostring(tile.level), tostring(stage), tostring(fc), tostring(tb), tostring(kg)))
         end },
         -- LEG 2 END
@@ -413,7 +413,7 @@ return {
             t.exec("cheatInBeerDrinking-dialog3", t.chat.drain, {})
             t.ticks(8)
             local _, rstage = t.quest.stage()
-            t.check("cheatInBeerDrinking.stage", rstage == 3, "varp347_viking=" .. tostring(rstage))
+            t.check("cheatInBeerDrinking.stage", rstage == 3, "varp_viking=" .. tostring(rstage))
 
             -- talkToSigli (viking_sigli.rs2:13 opnpc1)
             t.exec("goto-talkToSigli", t.player.goto_tile, 2660, 3651, 0)
@@ -475,7 +475,7 @@ return {
             t.exec("returnToSigli-dialog", t.chat.drain, {})
             t.ticks(2)
             local _, sstage = t.quest.stage()
-            t.check("returnToSigli.stage", sstage == 4, "varp347_viking=" .. tostring(sstage))
+            t.check("returnToSigli.stage", sstage == 4, "varp_viking=" .. tostring(sstage))
 
             -- talkToSigmund (viking_sigmund.rs2:1)
             t.exec("goto-talkToSigmund", t.player.goto_tile, 2641, 3678, 0)
@@ -503,8 +503,8 @@ return {
 
             local _, tile = t.world.tile()
             local _, stage = t.quest.stage()
-            local _, bits = t.var.server("varp6874_viking_bits")
-            t.check("leg.3.state", stage == 4 and ((bits or 0) >> 23) & 15 == 3, string.format("tile %s,%s level %s; varp347_viking=%s; sigmund progress=%s (spoke to olaf); varp6874_viking_bits=%s",
+            local _, bits = t.var.server("varp_torirs_viking_bits")
+            t.check("leg.3.state", stage == 4 and ((bits or 0) >> 23) & 15 == 3, string.format("tile %s,%s level %s; varp_viking=%s; sigmund progress=%s (spoke to olaf); varp_torirs_viking_bits=%s",
                 tostring(tile.x), tostring(tile.z), tostring(tile.level), tostring(stage), tostring(((bits or 0) >> 23) & 15), tostring(bits)))
         end },
         -- LEG 3 END
@@ -534,7 +534,7 @@ return {
                     end
                 end
                 t.ticks(3)
-                local _, bits = t.var.server("varp6874_viking_bits")
+                local _, bits = t.var.server("varp_torirs_viking_bits")
                 local progress = ((bits or 0) >> 23) & 15
                 t.check(step .. ".progress", progress == want, "sigmund progress=" .. tostring(progress) .. " want=" .. tostring(want))
                 if door then
@@ -554,8 +554,8 @@ return {
 
             local _, tile = t.world.tile()
             local _, stage = t.quest.stage()
-            local _, bits = t.var.server("varp6874_viking_bits")
-            t.check("leg.4.end", stage == 4 and ((bits or 0) >> 23) & 15 == 13, string.format("tile %s,%s level %s; varp347_viking=%s; sigmund progress=%s (spoke to thora); backpack keeps strung lyre, rune scimitar, lobster; askeladden is next",
+            local _, bits = t.var.server("varp_torirs_viking_bits")
+            t.check("leg.4.end", stage == 4 and ((bits or 0) >> 23) & 15 == 13, string.format("tile %s,%s level %s; varp_viking=%s; sigmund progress=%s (spoke to thora); backpack keeps strung lyre, rune scimitar, lobster; askeladden is next",
                 tostring(tile.x), tostring(tile.z), tostring(tile.level), tostring(stage), tostring(((bits or 0) >> 23) & 15)))
         end },
         -- LEG 4 END
@@ -564,7 +564,7 @@ return {
             -- Same dialogue shape as leg 4: "Ask about the Merchant's trial" first, then "Yes" confirmations
             -- (build/parity_state/parity3g/viking_drv/sigmund.lua). `have` is the note/item the npc takes or gives.
             local function progress_of()
-                local _, bits = t.var.server("varp6874_viking_bits")
+                local _, bits = t.var.server("varp_torirs_viking_bits")
                 return ((bits or 0) >> 23) & 15
             end
             local function ask(step, sym, x, z, door)
@@ -624,7 +624,7 @@ return {
 
             local _, tile = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.5.state", stage == 4, string.format("tile %s,%s level %s; varp347_viking=%s; sigmund progress=%s; backpack holds the hunting-grounds map; Brundt is next",
+            t.check("leg.5.state", stage == 4, string.format("tile %s,%s level %s; varp_viking=%s; sigmund progress=%s; backpack holds the hunting-grounds map; Brundt is next",
                 tostring(tile.x), tostring(tile.z), tostring(tile.level), tostring(stage), tostring(progress_of())))
         end },
         -- LEG 5 END
@@ -632,7 +632,7 @@ return {
         { name = "sigmund_final_and_koschei", run = function(t)
             -- Same dialogue shape as legs 4 and 5 (build/parity_state/parity3g/viking_drv/sigmund.lua).
             local function progress_of()
-                local _, bits = t.var.server("varp6874_viking_bits")
+                local _, bits = t.var.server("varp_torirs_viking_bits")
                 return ((bits or 0) >> 23) & 15
             end
             local function ask(step, sym, x, z, door)
@@ -680,7 +680,7 @@ return {
             t.exec("bringExoticFlowerToSigmund.dialogue", t.chat.drain, {})
             t.ticks(3)
             local _, flower = t.inv.count("viking_rare_flower")
-            t.check("bringExoticFlowerToSigmund.item", flower == 0, "flower handed over: x" .. tostring(flower) .. ", varp347_viking=" .. tostring(select(2, t.quest.stage())) .. ", sigmund progress=" .. tostring(progress_of()))
+            t.check("bringExoticFlowerToSigmund.item", flower == 0, "flower handed over: x" .. tostring(flower) .. ", varp_viking=" .. tostring(select(2, t.quest.stage())) .. ", sigmund progress=" .. tostring(progress_of()))
 
             -- Thorvald offers the combat trial (viking_thorvald.rs2:9 opnpc1; the "Yes" is at :69)
             t.exec("goto-talkToThorvald", t.player.goto_tile, 2666, 3691, 0)
@@ -741,7 +741,7 @@ return {
                 for i = 1, 30 do
                     local res, det = t.npc.await_dead_engaged(40, 4, { eat = { item = "lobster", below = 40 } })
                     details[#details + 1] = det
-                    ph = select(2, t.var.server("varp7434_viking_koschei_phase")) or 0
+                    ph = select(2, t.var.server("varp_torirs_viking_koschei_phase")) or 0
                     trace[#trace + 1] = tostring(res) .. "/" .. tostring(ph)
                     if ph >= target or ph == 0 then break end
                 end
@@ -762,20 +762,20 @@ return {
             local phase4 = 4
             for i = 1, 60 do
                 t.npc.await_dead_engaged(30, 2)
-                phase4 = select(2, t.var.server("varp7434_viking_koschei_phase")) or 0
+                phase4 = select(2, t.var.server("varp_torirs_viking_koschei_phase")) or 0
                 if phase4 == 0 then break end
             end
             t.ticks(8)
             t.exec("killKoschei4.chat", t.chat.drain, {})
             local _, tile = t.world.tile()
-            local _, active = t.var.server("varp7433_viking_koschei_active")
+            local _, active = t.var.server("varp_torirs_viking_koschei_active")
             t.check("killKoschei4.done", phase4 == 0 and active == 0 and tile.level == 1, string.format("koschei phase=%s active=%s; woke on tile %s,%s level %s", tostring(phase4), tostring(active), tostring(tile.x), tostring(tile.z), tostring(tile.level)))
             t.exec("killKoschei4.down", t.player.click_loc, "viking_warrior_ladder_down", 1)
             t.ticks(4)
             local _, stage = t.quest.stage()
             local _, lobsters = t.inv.count("lobster")
             tile = select(2, t.world.tile())
-            t.check("leg.6.end", stage == 6 and tile.level == 0, string.format("tile %s,%s level %s; varp347_viking=%s (Thorvald's vote earned; trial over, outside the arena); lobster x%s, everything else banked with Peer",
+            t.check("leg.6.end", stage == 6 and tile.level == 0, string.format("tile %s,%s level %s; varp_viking=%s (Thorvald's vote earned; trial over, outside the arena); lobster x%s, everything else banked with Peer",
                 tostring(tile.x), tostring(tile.z), tostring(tile.level), tostring(stage), tostring(lobsters)))
         end },
         -- LEG 6 END
@@ -784,9 +784,9 @@ return {
             -- killKoschei4 and its parent killKoschei1 (three forms, then the safe death) were driven in leg 6, which had to
             -- end outside the arena (a checkpoint is refused in combat). Read the result here.
             local _, stage0 = t.quest.stage()
-            local _, phase = t.var.server("varp7434_viking_koschei_phase")
-            t.step("killKoschei4.verified", (phase == 0 and stage0 == 6) and "PASS" or "FAIL", string.format("driven in leg 6 (rows killKoschei4/.done): koschei phase=%s, varp347_viking=%s", tostring(phase), tostring(stage0)))
-            t.step("killKoschei1", (stage0 == 6) and "PASS" or "FAIL", string.format("forms 1-3 (killKoschei2, killKoschei2-again, killKoschei3) and the safe death of form 4 done in leg 6; varp347_viking=%s", tostring(stage0)))
+            local _, phase = t.var.server("varp_torirs_viking_koschei_phase")
+            t.step("killKoschei4.verified", (phase == 0 and stage0 == 6) and "PASS" or "FAIL", string.format("driven in leg 6 (rows killKoschei4/.done): koschei phase=%s, varp_viking=%s", tostring(phase), tostring(stage0)))
+            t.step("killKoschei1", (stage0 == 6) and "PASS" or "FAIL", string.format("forms 1-3 (killKoschei2, killKoschei2-again, killKoschei3) and the safe death of form 4 done in leg 6; varp_viking=%s", tostring(stage0)))
 
             -- Swensen (viking_hallifred.rs2:1 opnpc1); the maze offer needs swensen progress 0, then "Yes" (:44)
             -- his hut is walled in (40 tiles): overland to its door, pressed in; the maze below is left by its
@@ -823,7 +823,7 @@ return {
             end
             local _, tend = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.7.end", tend.z > 9900 and stage == 6, string.format("tile %s,%s level %s inside Swensen's maze after portal 5; varp347_viking=%s; backpack empty", tostring(tend.x), tostring(tend.z), tostring(tend.level), tostring(stage)))
+            t.check("leg.7.end", tend.z > 9900 and stage == 6, string.format("tile %s,%s level %s inside Swensen's maze after portal 5; varp_viking=%s; backpack empty", tostring(tend.x), tostring(tend.z), tostring(tend.level), tostring(stage)))
         end },
         -- LEG 7 END
         -- LEG 8 BEGIN: swensen6East
@@ -849,7 +849,7 @@ return {
             t.ticks(3)
             local _, tout = t.world.tile()
             local _, stage7 = t.quest.stage()
-            t.check("swensenUpLadder.done", tout.z < 9000 and stage7 == 7, string.format("tile %s,%s level %s back above ground; varp347_viking=%s (Swensen's vote, viking_hallifred.rs2:154)", tostring(tout.x), tostring(tout.z), tostring(tout.level), tostring(stage7)))
+            t.check("swensenUpLadder.done", tout.z < 9000 and stage7 == 7, string.format("tile %s,%s level %s back above ground; varp_viking=%s (Swensen's vote, viking_hallifred.rs2:154)", tostring(tout.x), tostring(tout.z), tostring(tout.level), tostring(stage7)))
 
             -- Peer (viking_peer.rs2:1): out of Swensen's hut by its door (the maze ladder lands inside it), then the north tile
             door_out(t, "swensenUpLadder.doorOut", DOORS.swensen)
@@ -869,7 +869,7 @@ return {
             t.exec("talkToPeer.bank", t.chat.choose, "Yes")
             t.exec("talkToPeer.done", t.chat.drain, {})
             t.ticks(3)
-            local _, bits = t.var.server("varp6874_viking_bits")
+            local _, bits = t.var.server("varp_torirs_viking_bits")
             local riddle = (bits >> 3) & 7
             local peerprog = (bits >> 18) & 3
             t.check("talkToPeer.state", riddle >= 0 and riddle <= 5 and peerprog == 1, string.format("riddle=%s peer progress=%s (started)", tostring(riddle), tostring(peerprog)))
@@ -895,7 +895,7 @@ return {
             local _, enter = t.ui.widget("seer_combolock:seerenter")
             t.ui.invoke(enter, 1)
             t.ticks(3)
-            local _, bits2 = t.var.server("varp6874_viking_bits")
+            local _, bits2 = t.var.server("varp_torirs_viking_bits")
             t.check("enterCode", ((bits2 >> 18) & 3) == 2, string.format("riddle %s entered as wheels %d,%d,%d,%d; peer progress=%s (completed riddle)", tostring(riddle), w[1], w[2], w[3], w[4], tostring((bits2 >> 18) & 3)))
             t.exec("enterCode.door", t.player.click_loc, "viking_seers_door1", 1)
             t.ticks(4)
@@ -925,7 +925,7 @@ return {
             t.ticks(2)
             local _, fin = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.8.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s inside Peer's house upstairs; varp347_viking=%s; backpack viking_red_herring + viking_uncoloured_wooden_coin", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
+            t.check("leg.8.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s inside Peer's house upstairs; varp_viking=%s; backpack viking_red_herring + viking_uncoloured_wooden_coin", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
         end },
         -- LEG 8 END
         -- LEG 9 BEGIN: searchUnicorn
@@ -960,12 +960,12 @@ return {
             local mural = t.player.by_symbol("loc", "viking_seers_mural")
             t.exec("useDiskOldOnMural", t.player.use_on, "viking_red_wooden_coin_old", mural)
             t.ticks(2)
-            local _, bits1 = t.var.server("varp6874_viking_bits")
+            local _, bits1 = t.var.server("varp_torirs_viking_bits")
             t.exec("useDiskNewOnMural", t.player.use_on, "viking_red_wooden_coin", mural)
             t.ticks(2)
-            local _, bits2 = t.var.server("varp6874_viking_bits")
+            local _, bits2 = t.var.server("varp_torirs_viking_bits")
             t.exec("useDiskNewOnMural.lid", t.inv.await, "viking_vase_lid", 1, 8)
-            t.check("useDiskAnyOnMural", bits2 ~= bits1 and bits1 ~= nil, string.format("both red disks in the mural; varp6874_viking_bits %s -> %s, vase lid taken", tostring(bits1), tostring(bits2)))
+            t.check("useDiskAnyOnMural", bits2 ~= bits1 and bits1 ~= nil, string.format("both red disks in the mural; varp_torirs_viking_bits %s -> %s, vase lid taken", tostring(bits1), tostring(bits2)))
             -- back up (viking_peer.rs2:393)
             t.exec("goUpstairsWithVaseLid", t.player.click_loc, "viking_seer_down_ladder", 1, { at = { 2636, 3663 } })
             t.ticks(3)
@@ -984,7 +984,7 @@ return {
             t.ticks(2)
             local _, fin = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.9.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s in Peer's house upstairs; varp347_viking=%s; backpack viking_vase_lid, viking_bucket_empty (number five), viking_red_herring spent", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
+            t.check("leg.9.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s in Peer's house upstairs; varp_viking=%s; backpack viking_vase_lid, viking_bucket_empty (number five), viking_red_herring spent", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
         end },
         -- LEG 9 END
         -- LEG 10 BEGIN: searchChest2
@@ -1030,7 +1030,7 @@ return {
             t.ticks(2)
             local _, fin = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leg.10.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s in Peer's house upstairs; varp347_viking=%s; backpack viking_airtight_vase, viking_vase_lid, jug and bucket(4)", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
+            t.check("leg.10.end", fin.level == 2 and stage == 7, string.format("tile %s,%s level %s in Peer's house upstairs; varp_viking=%s; backpack viking_airtight_vase, viking_vase_lid, jug and bucket(4)", tostring(fin.x), tostring(fin.z), tostring(fin.level), tostring(stage)))
         end },
         -- LEG 10 END
         -- LEG 11 BEGIN: takeLidOff
@@ -1073,8 +1073,8 @@ return {
             t.ticks(3)
             local _, out = t.world.tile()
             local _, stage = t.quest.stage()
-            t.check("leaveSeersHouse.vote", stage == 8, string.format("tile %s,%s level %s; varp347_viking=%s (Peer's vote, eighth)", tostring(out.x), tostring(out.z), tostring(out.level), tostring(stage)))
-            t.check("resyncStep", stage == 8, "QuestSyncStep: opening the Quest Journal is a client sync, nothing to drive; the server stage reads varp347_viking=" .. tostring(stage))
+            t.check("leaveSeersHouse.vote", stage == 8, string.format("tile %s,%s level %s; varp_viking=%s (Peer's vote, eighth)", tostring(out.x), tostring(out.z), tostring(out.level), tostring(stage)))
+            t.check("resyncStep", stage == 8, "QuestSyncStep: opening the Quest Journal is a client sync, nothing to drive; the server stage reads varp_viking=" .. tostring(stage))
             -- finishQuest (viking_brundt.rs2:21, :64 seven votes)
             t.exec("goto-finishQuest", t.player.goto_tile, 2658, 3669, 0)
             local xp_before_result, xp_before = t.skill.snapshot()

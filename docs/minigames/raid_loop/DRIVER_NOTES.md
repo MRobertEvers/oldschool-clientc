@@ -666,7 +666,7 @@ under `build/seam_state/matthew-mbp-m4-raid-b1-seam3/`.
   Conformance row `seam.attack_exact_copy_on_one_tile` (goblins).
 - With auto-retaliate on, the SERVER swings back at whichever npc hits the player, which
   is not a press. A test that grades which copy was hit turns it off:
-  `::setvar varp172_option_nodef 1`.
+  `::setvar varp_option_nodef 1`.
 - In the Nylocas room filter `hit_npc` rows by nylocas type: the four supports take a
   `hit_npc` row every chew (about 400 rows in 160 ticks).
 
@@ -994,7 +994,7 @@ is a fact about a verb, the tick log, the grader or a room that the sections abo
 ## Specials and stats the driver cannot read
 
 - A special attack is armed with `t.ui.widget('orbs:specbutton')` (the minimap orb;
-  `varp301_sa_attack` reads back 1), then the attack press. Pressing
+  `varp_sa_attack` reads back 1), then the attack press. Pressing
   `combat_interface:special_attack` does NOT arm it (sixth room pass, Xarpus claws). On
   Entry Bloat warhammer specials and Curse usually drained nothing (Defence read 80 of
   80; mage defence 600), but one run read Defence 80 -> 56. STALE since seam10: the drain
@@ -1257,7 +1257,7 @@ Folded from the reviewers' doc gaps and the sampler's send-backs of the third la
 
 ## Maiden: the Ancients spellbook
 
-- Seam5: bring Ancients in `setup` with `::setvar varb4070_spellbook 1` and cast Ice
+- Seam5: bring Ancients in `setup` with `::setvar varbit_spellbook 1` and cast Ice
   Barrage or Ice Burst with `t.player.cast` (seam5 section, "Maiden: the freeze curve").
 
 ## A measured value must come from the log, not from the spec
@@ -1392,7 +1392,7 @@ outside its files, and changed nothing. The fixers' reports are under
 - Only Ice BARRAGE and Ice BURST use it (`~pvm_barrage_spell` -> `~player_npc_hit_roll`).
   Ice Rush and Ice Blitz roll ordinary accuracy. The curve counts equipment magic attack
   only; prayer and Void are not counted (open).
-- Bring Ancients in `setup`: `::setvar varb4070_spellbook 1`.
+- Bring Ancients in `setup`: `::setvar varbit_spellbook 1`.
 - A +152 set in the pack: ancestral_hat, ancestral_robe_top, ancestral_robe_bottom,
   kodai_wand, occult_necklace, eternal_boots, magus_ring, arcane (spirit shield). With it
   3 of 3 barrages hit (spotanim 369) and the crab stood still until killed. At +0 a
@@ -1847,13 +1847,13 @@ damage, hitpoint or spawn rule changed. The fixers' reports and scratches are un
 
 - Verzik's death no longer teleports out. The raid stays active (`varp5893_tob_active` 1),
   the loot sits server-side in the player's `tob_chests` inv (612) with non-stackables
-  noted, and `varb11958_tob_should_have_loot` reads 1 (read it with `t.var.server`). The
+  noted, and `varbit_tob_should_have_loot` reads 1 (read it with `t.var.server`). The
   roll is unchanged.
 - The trapdoor may appear up to 8 ticks after 'The throne collapses' (the throne
   transforms first): await `t.world.loc_near('tob_dungeon_verzik_throne_door_opened', 30)`
   before clicking it. It is an `[aploc1]` trigger, so `t.player.click_loc` works from the
   carpet.
-- In the vault, `t.var.server('varb6450_tob_treasureroom_chest_0') == 2` is 'my chest,
+- In the vault, `t.var.server('varbit_tob_treasureroom_chest_0') == 2` is 'my chest,
   standard' (3 = mine with a unique, 0/1 = a teammate's). `t.player.click_loc(
   'tob_treasureroom_chest_loc0', 1)` opens `tob_chests` (`t.ui.await_open`). The grid is
   cc-created by clientscript 149 on `tob_chests:items`: `t.ui.invoke(<items sub>, 1)` takes
@@ -1945,7 +1945,7 @@ damage, hitpoint or spawn rule changed. The fixers' reports and scratches are un
 
 - `~tob_music_play` unlocks, names and plays: it reads the track's cache music row,
   calls `~music_unlock`, sets `music:now_playing_text`, then `midi_song`. A test reads an
-  unlock as `t.var.varp('varp1681_musicmulti_18')` (bits 8, 10..22) and the name as
+  unlock as `t.var.varp('varp_musicmulti_18')` (bits 8, 10..22) and the name as
   `t.ui.text('music:now_playing_text')`.
 - `~tob_music_vault` (582, The Curtain Closes) and `~tob_music_boss_defeated` (jingle 250).
   `::tobmusic 1|2` plays them (scratch only).
@@ -2026,8 +2026,8 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
 
 - A music row's (variable, bit) pair names a musicmulti WORD by index, 1..27, never a
   varp id. `ToriRSServer_MusicVariableVarp` holds clientscript 7305's table (18 -> varp
-  1681). Ver Sinhaza unlocks 'Welcome to the Theatre' as bit 8 of `varp1681_musicmulti_18`.
-  `varp18_musicplay` no longer reads 256 in the lobby, and the vault prints one unlock
+  1681). Ver Sinhaza unlocks 'Welcome to the Theatre' as bit 8 of `varp_musicmulti_18`.
+  `varp_musicplay` no longer reads 256 in the lobby, and the vault prints one unlock
   line, not two. Row: `seam.music_region_unlocks_its_musicmulti`; C selftest stanza
   'region music unlocks the musicmulti word'.
 
@@ -2196,7 +2196,7 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
   6449 is always 1000. A full pool reads exactly 1000 at the fight start. 6440 reads 2 for
   the whole stay in the raid from the first arrival, and 1 in the lobby with a party.
   6447/6448/6449 read 0 in a room whose barrier is uncrossed. Read them with
-  `t.var.varbit('varb6440_tob_client_partystatus')` and the like.
+  `t.var.varbit('varbit_tob_client_partystatus')` and the like.
 - The chat lines, raw as `t.msg` sees them, tags included:
   - door: 'You enter the Theatre of Blood (Entry Mode)...';
   - lobby member: '<leader> has entered the Theatre of Blood (Entry Mode). Step inside to
@@ -2238,7 +2238,7 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
   9)`. It reads 'Make party' once varp 1740 is -1, which the board writes the first time
   it asks.
 - The Mysterious Stranger: stage the Trade form with `::setvar
-  varb15607_tobquest_stranger_vis 1` (A Night at the Theatre's talk that sets it is not
+  varbit_tobquest_stranger_vis 1` (A Night at the Theatre's talk that sets it is not
   wired). Then `t.shop.open('tob_stranger', 3, 'tob_stranger_shop')` and
   `t.shop.buy('tob_teleport', 1)` cost 75,000. The crystal's Teleport is
   `t.player.inv_op('tob_teleport', 1)`: inside the Theatre it lands on 3677,3219 with
@@ -2485,12 +2485,12 @@ reports, scratch scripts and kept tick logs are under
   prepared damage is above 0. On Entry Bloat (Defence 80) one special gives 56 of 80. A 0
   splat drains nothing: try again in the next down while energy is 500 or more.
 - Arm it from the minimap orb: `t.ui.widget('orbs:specbutton')`, `t.ui.invoke(wid, 1)`,
-  `t.ticks(1)`, then `varp301_sa_attack` reads 1. Never press
+  `t.ticks(1)`, then `varp_sa_attack` reads 1. Never press
   `combat_interface:special_attack`. Pressed while idle it does nothing. Pressed while
   engaged it arms and fires inside one tick, so varp301 reads 0 either way.
 - Prove a special by the energy it SPENDS. Do not use varp301 (the firing swing clears it)
   or the first hitsplat (the first swing after the press can be a plain one: seam10 probe2,
-  a plain 21 on t131 and the special on t137). Read `varp300_sa_energy` before the press,
+  a plain 21 on t131 and the special on t137). Read `varp_sa_energy` before the press,
   call `t.player.attack(boss, 2, 8)`, then poll varp300 once a tick until it falls by 500
   (DWH). That tick is the special swing. The `hit_npc` row on the boss's world slot within
   +-1 tick of it is the special's splat. Keep the hammer worn until then: equipping the
@@ -3269,7 +3269,7 @@ sote12/tornado_scratch*.lua, vz12_kill.lua).
   `fight.levels661` read Strength 86 and shot 020 shows the 86 indicator). Read `.level`,
   and let a missing reading fail the row rather than fall back to a level.
 - The whip has no aggressive style. The combat-tab slot pressed for the bow's rapid
-  (`varp43_com_mode` 1) is the whip's Lash: controlled, +1 Strength, not +3. Standard melee
+  (`varp_com_mode` 1) is the whip's Lash: controlled, +1 Strength, not +3. Standard melee
   max: floor(0.5 + (level * prayer + style + 8) * (bonus + 64) / 640); whip alone, Lash,
   no prayer: Strength 99 -> 25, 86 -> 22, 81 -> 21, 76 -> 20. A brew-drained Strength
   can put the max under a reflect you saw; the `<= max` leg only means something with the
@@ -3374,7 +3374,7 @@ op 1: 'You take N bandages from the chest.' with N = min(10, free slots), a seco
 chest is empty.'; then tob_dungeon_walkway_exit_clickbox op 1 (local 5,31).
 
 NYLOCAS (ten lines): equip the ranger helm and shortbow; combat tab style slot 1 (rapid,
-varp43_com_mode 1); auto-retaliate off (combat_interface:retaliate, varp172_option_nodef 1);
+varp_com_mode 1); auto-retaliate off (combat_interface:retaliate, varp_option_nodef 1);
 walk to fight.x+1; barrier, 'Yes, begin the fight.'; each tick read every
 tob_nylocas_{big_fighting,fighting}_{melee,ranged,magic}_story within 16, pray against the
 weighted majority (a big counts two, melee only within 4); press the unprotected aggros (bigs
@@ -4647,7 +4647,7 @@ behaviour: the three landing reads are each sourced or ruled.
 
 - A press made after `t.ticklog.rows({ kind = "projectile" })` returned the ball is causally after
   the throw even when both carry the same tick (tob_sotetseg: projectile serial 1401 at 279, the
-  drop pressed after it, `varb4116_prayer_protectfrommagic 1 -> 0 (server) read on drive tick 279`).
+  drop pressed after it, `varbit_prayer_protectfrommagic 1 -> 0 (server) read on drive tick 279`).
   Prove the order by the row you waited for, not by the tick numbers.
 - The flight is not always 7: compute each ball's landing as `tick + end_cycle // 30` from its own
   row. From the barrier it is end_cycle 232 (7 ticks); three tiles out in phase 2 it is 96 (3).
@@ -5592,7 +5592,7 @@ player (so a party's leader log carries every raider, by pid) while `t.ticklog.s
 
 | kind | a..g | label |
 |---|---|---|
-| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp83_prayer0` (every prayer lit, one bit each, `configs/all.varbit` startbit), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
+| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp_prayer0` (every prayer lit, one bit each, `configs/all.varbit` startbit), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
 | `input` | pid, trigger, subject type, npc slot | the trigger a script ran for, `[opheld1,shark]` (an `[apnpc*]` re-runs every tick of an approach) |
 | `consume` | pid, obj, op, hp before, hp after, prayer before, prayer after | the `[opheld*]` that took the obj out of the backpack |
 
@@ -6014,8 +6014,8 @@ tick as the walk that leaves ("the scythe back the same tick"). `intent.spec = t
 the special from the minimap orb (`orbs:specbutton`), never the combat tab's bar, before the
 attack press of the same tick. The send records `st.gear_swaps` and `st.spec_arms`. A plan
 that sets neither sends exactly what it sent before. The orb press is a toggle: a plan that
-re-arms reads `varp301_sa_attack` first and presses only when it reads 0. Prove a special
-fired by the energy it spends (`varp300_sa_energy` falls by the weapon's cost, 500 for the
+re-arms reads `varp_sa_attack` first and presses only when it reads 0. Prove a special
+fired by the energy it spends (`varp_sa_energy` falls by the weapon's cost, 500 for the
 Dragon warhammer), not by the first splat. Row: `seam.raid_play_loadout_spec`.
 
 ## Bloat's tank block is local x 29..34 (seam32)
@@ -6773,7 +6773,7 @@ per room, not per raid. A brew boost above base survives the restore (hp 120 sta
 To see it on the tick log, read every pid's `raider` row at npc_death + 3 and + 4: hp is
 column b, prayer column c, special energy column g. A raider whose protection prayer is
 still lit reads one point under max on the restore tick (the drain runs after it).
-`::setvar varp300_sa_energy` does not arm `[timer,sa_regen]`, so a special energy set by
+`::setvar varp_sa_energy` does not arm `[timer,sa_regen]`, so a special energy set by
 cheat stays put until the restore: a clean before and after.
 
 ## Supply chest points are each raider's own (seam41)

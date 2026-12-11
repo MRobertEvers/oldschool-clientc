@@ -147,7 +147,7 @@ both (a test's short clock).
 ## Var names
 
 A `[varbit:]` / `[varp:]` / `[varc:]` section is named the way the content tree
-names vars: kind and id first, `[varbit:varb542_cutscene_status]`, see
+names vars: kind and id first, `[varbit:varbit_cutscene_status]`, see
 OSRS-Content's README "Var names carry their kind and id". The id in the name is
 the one the section declares, and a name means the same var in every revision
 that declares it (`[varp:varp173_run_mode]` is `id=173` in osrs239, rs245_2lc and

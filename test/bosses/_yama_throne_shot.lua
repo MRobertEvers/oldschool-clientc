@@ -7,8 +7,8 @@ return {
     max_frames = 20000,
     setup = {
         "::resetcharacter", "::setlevel hitpoints 99", "::god",
-        "::setvar varb16284_chasm_voice_progress 2",
-        "::setvar varp9561_yama_contract_signed 1",
+        "::setvar varbit_chasm_voice_progress 2",
+        "::setvar varp_torirs_yama_contract_signed 1",
         "::goto 1442 10080 0",
     },
     run = function(t)

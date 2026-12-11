@@ -446,7 +446,7 @@ test_shipped_tab_maps(void)
     TEST_ASSERT(RevConfigRefs_Get(&refs, "iface", "orb_run_off") == 152, "rs245: the walk stone");
     /* A dat1 cache has no varbit table; every name has to answer -1. */
     TEST_ASSERT(
-        RevConfigRefs_Get(&refs, "varbit", "varb14869_ground_items_enabled") == -1,
+        RevConfigRefs_Get(&refs, "varbit", "varbit_ground_items_enabled") == -1,
         "rs245 declares no varbits");
     RevConfigRefs_Free(&refs);
 }

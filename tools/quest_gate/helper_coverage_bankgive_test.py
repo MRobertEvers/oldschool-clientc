@@ -50,7 +50,7 @@ LUA = """return {
     id = "cooks_assistant",
     setup = { "::clearinv", %s },
     run = function(t)
-        t.quest.bind{ row = "quest_cook", varp = "varp29_cookquest" }
+        t.quest.bind{ row = "quest_cook", varp = "varp_cookquest" }
         t.check("cooksassistant.reset", true, "the one row: no step is driven")
     end,
 }

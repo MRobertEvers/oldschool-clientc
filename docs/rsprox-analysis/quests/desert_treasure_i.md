@@ -162,7 +162,7 @@ our files (42; most are generic or built at run time).
   Test: `_dt_lines.lua` (5 rows, two rolls).
 - **The Frozen Door is invented end to end.** DT1's completion starts it, and ours drops the
   letter in at login with a made-up line, a made-up letter and a private varp
-  (`varp7278_gwd_frozen_door_state`).
+  (`varp_torirs_gwd_frozen_door_state`).
   - Jagex: a `nex_messenger` walks up 465 ticks after completion, once the player is idle (4629
     [5929]..[5941]; 3256), says "I have a letter for you. I'm told it's quite important. Please
     read it when you get a chance.", gives `nex_message`, then objbox "The messenger has given you

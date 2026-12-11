@@ -22,7 +22,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp17_arenaquest",
+            varp = "varp_arenaquest",
             constants = {
                 freed_servils = 12,
                 complete = 14,

@@ -30,7 +30,7 @@ Stages: 1 started, 4 dug (contact 2 = Duke's leave), 5 brooch shown (^lt_book), 
   3209,3216 (the loc faces south). HAM trapdoor 3166,3252 (pick-lock op 5); crate 3152,9645 inside.
   The hideout is travel here (plain trapdoor); Duke at stage 9 with silverware accepts at once.
 - H.A.M. lair entry (seam37 losttribe_trapdoor_maplink): drive it, never goto_tile into the lair.
-  `click_loc("osf_trapdoor_closed", 5)` (Pick-Lock, sets varb235_ham_thief=1), then
+  `click_loc("osf_trapdoor_closed", 5)` (Pick-Lock, sets varbit_ham_thief=1), then
   `click_loc("osf_trapdoor_open", 1)` lands on 3149,9652,0 from ANY side of the trapdoor
   (losttribe_ham.rs2 [oploc1,osf_trapdoor_open] -> ^lt_ham_trapdoor_in); `click_loc("osf_ham_ladder", 1)`
   returns to 3165,3251,0. Before the fix the Climb-down said "You can't go any further." (it went

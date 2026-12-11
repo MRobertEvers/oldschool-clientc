@@ -27,12 +27,12 @@ return {
         t.cheat("::toa 1", false)
         t.ticks(4)
         t.expect("hud.open", t.ui.await_open("toa_hud", 6))
-        t.expect("hud.partyslot", server(t, "varb14354_toa_client_partyslot") == 1 and "ok" or "fail",
-            "partyslot " .. server(t, "varb14354_toa_client_partyslot"))
-        t.expect("hud.health", server(t, "varb14346_toa_client_p0") == 27 and "ok" or "fail",
-            "p0 " .. server(t, "varb14346_toa_client_p0"))
-        t.expect("hud.empty_slot", server(t, "varb14347_toa_client_p1") == 0 and "ok" or "fail",
-            "p1 " .. server(t, "varb14347_toa_client_p1"))
+        t.expect("hud.partyslot", server(t, "varbit_toa_client_partyslot") == 1 and "ok" or "fail",
+            "partyslot " .. server(t, "varbit_toa_client_partyslot"))
+        t.expect("hud.health", server(t, "varbit_toa_client_p0") == 27 and "ok" or "fail",
+            "p0 " .. server(t, "varbit_toa_client_p0"))
+        t.expect("hud.empty_slot", server(t, "varbit_toa_client_p1") == 0 and "ok" or "fail",
+            "p1 " .. server(t, "varbit_toa_client_p1"))
 
         t.cheat("::toaspirit", false)
         t.ticks(2)
@@ -44,14 +44,14 @@ return {
             and "ok" or "fail", tostring(box))
         t.chat.continue_()
         t.expect("spirit.bundles", t.ui.await_open("toa_midraid_loot", 10))
-        t.expect("spirit.met", server(t, "varb14462_itt_met_trader") == 1 and "ok" or "fail")
-        t.expect("spirit.rolled", server(t, "varb14322_toa_midraidloot_rolled") == 1 and "ok" or "fail")
+        t.expect("spirit.met", server(t, "varbit_itt_met_trader") == 1 and "ok" or "fail")
+        t.expect("spirit.rolled", server(t, "varbit_toa_midraidloot_rolled") == 1 and "ok" or "fail")
         local _, boost = t.inv.count_in("toa_midraidloot_bundle3", "toa_supply_stats_2")
         t.expect("spirit.boost_salts", tonumber(boost) == 3 and "ok" or "fail", "salts " .. tostring(boost))
         local _, w = t.ui.widget("toa_midraid_loot:select_button_3")
         t.ui.invoke(w, 1)
         t.expect("spirit.chosen", t.ui.await_close("toa_midraid_loot", 6))
-        t.expect("spirit.claimed", server(t, "varb14321_toa_midraidloot_claimed") == 1 and "ok" or "fail")
+        t.expect("spirit.claimed", server(t, "varbit_toa_midraidloot_claimed") == 1 and "ok" or "fail")
         t.expect("bag.held", count(t, "toa_midraidloot_bag") == 1 and "ok" or "fail")
 
         t.player.inv_op("toa_midraidloot_bag", 2)
@@ -60,8 +60,8 @@ return {
             "salts in pack " .. count(t, "toa_supply_stats_2"))
         t.player.inv_op("toa_supply_stats_2", 1)
         t.ticks(3)
-        t.expect("salts.timer", server(t, "varb14344_toa_midraidloot_stats_timer") == 32 and "ok" or "fail",
-            "timer " .. server(t, "varb14344_toa_midraidloot_stats_timer"))
+        t.expect("salts.timer", server(t, "varbit_toa_midraidloot_stats_timer") == 32 and "ok" or "fail",
+            "timer " .. server(t, "varbit_toa_midraidloot_stats_timer"))
         t.expect("salts.message", said(t, "You crush the salts. Your heart rate increases.") and "ok" or "fail")
         t.player.use_item_on_item("toa_supply_stats_1", "toa_midraidloot_bag")
         t.ticks(2)

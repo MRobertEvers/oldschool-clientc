@@ -131,9 +131,9 @@ write_fixture(const char* root)
     make_dir(root, "content/server/scripts/quests/configs");
     make_dir(root, "live");
     make_dir(root, "live/saves");
-    write_text(content, "configs/all.varp", "[varp29_cookquest]\nscope=perm\n\n[varp281_tutorial]\nscope=perm\n");
-    write_text(content, "configs/all.varp.compack", "29=varp29_cookquest\n281=varp281_tutorial\n");
-    write_text(content, "configs/all.varbit", "[varb5078_soulbearer]\nbasevar=varp281_tutorial\nstartbit=30\nendbit=31\n");
+    write_text(content, "configs/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
+    write_text(content, "configs/all.varp.compack", "29=varp_cookquest\n281=varp_tutorial\n");
+    write_text(content, "configs/all.varbit", "[varb5078_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
     write_text(content, "configs/all.varbit.compack", "5078=varb5078_soulbearer\n");
     write_text(content, "configs/all.obj",
         "[coins]\nname=Coins\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n");
@@ -142,7 +142,7 @@ write_fixture(const char* root)
         "[quest_cooksassistant]\ntable=quest\ndata=displayname,Cook's Assistant\n\n[miniquest_bearyoursoul]\ntable=quest\n"
         "data=displayname,Bear Your Soul\n");
     write_text(content, "server/scripts/quests/scripts/quest_cheat.rs2",
-        "if ($row = quest_cooksassistant) {\n    if (%varp29_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
+        "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
         "if ($row = miniquest_bearyoursoul) {\n    if (%varb5078_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
     write_text(content, "server/scripts/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
     write_text(content, "configs/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
@@ -594,7 +594,7 @@ test_panel(const char* root)
     frame();
     ToriRSChrome_SetText(&g_chrome, input_find, "cookquest");
     settle(NULL, 30);
-    CHECK(vlist_has(list_find, "varp 29 varp29_cookquest"), "Find lists varp 29 once the typing settled");
+    CHECK(vlist_has(list_find, "varp 29 varp_cookquest"), "Find lists varp 29 once the typing settled");
     ToriRSChrome_VListSetSelected(&g_chrome, list_find, 0);
     activate(list_find);
     ToriRSChrome_SetText(&g_chrome, input_value, "2");

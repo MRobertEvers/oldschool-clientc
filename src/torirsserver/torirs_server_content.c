@@ -300,7 +300,7 @@ pack_entry_id_compare(
     return left < right ? -1 : left > right;
 }
 
-/* `varb542_cutscene_status` -> `cutscene_status`; NULL for a name that does not
+/* `varbit_cutscene_status` -> `cutscene_status`; NULL for a name that does not
  * carry a var's kind-and-id prefix. */
 static const char*
 pack_var_base(const char* name)

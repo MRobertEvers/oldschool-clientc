@@ -6919,7 +6919,7 @@ app_plugin_facet_ids(struct App* app)
     ids.varbit_sidebar_flash =
         RevConfigRefs_Get(&app->revconfig_refs, "varbit", "varb3756_sidebar_flash_tab");
     ids.varbit_cutscene =
-        RevConfigRefs_Get(&app->revconfig_refs, "varbit", "varb542_cutscene_status");
+        RevConfigRefs_Get(&app->revconfig_refs, "varbit", "varbit_cutscene_status");
     ids.varp_run_mode =
         RevConfigRefs_Get(&app->revconfig_refs, "varp", "varp173_run_mode");
     ids.varp_special_armed =

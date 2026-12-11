@@ -15,10 +15,10 @@ return {
             local r, v = f(name)
             return tostring(r) .. "/" .. tostring(v)
         end
-        t.check("vars", "ok", "zeal_unlocked=" .. rd("varbit", "varb16578_prayer_zeal_unlocked")
-            .. " varp5995=" .. rd("varp", "varp5995_prayer_alternate_unlock_0")
-            .. " zeal_on=" .. rd("varbit", "varb16577_prayer_zeal")
-            .. " event_relics=" .. rd("varp", "varp4910_event_league_relics"))
+        t.check("vars", "ok", "zeal_unlocked=" .. rd("varbit", "varbit_prayer_zeal_unlocked")
+            .. " varp5995=" .. rd("varp", "varp_prayer_alternate_unlock_0")
+            .. " zeal_on=" .. rd("varbit", "varbit_prayer_zeal")
+            .. " event_relics=" .. rd("varp", "varp_event_league_relics"))
         t.finish(0)
     end,
 }

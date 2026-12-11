@@ -1,8 +1,8 @@
 Client of Kourend notes (driven 2026-10-02, source: wiki transcript, no LostCity).
 
-Veos (Piscarilius) is a multinpc shell: it only resolves while varb12146_veos_pisc_vis = 1.
+Veos (Piscarilius) is a multinpc shell: it only resolves while varbit_veos_pisc_vis = 1.
 X Marks the Spot completion writes it; `::complete quest_xmarksthespot` does NOT, so a
-driver must `::setvar varb12146_veos_pisc_vis 1` in setup.
+driver must `::setvar varbit_veos_pisc_vis 1` in setup.
 Veos stands at 1825,3691. 1825,3694 is a ship deck ("I can't reach that!"); stand at 1824,3689.
 Port Sarim Veos (state 0) only ferries you across; the offer is made on the Piscarilius docks.
 

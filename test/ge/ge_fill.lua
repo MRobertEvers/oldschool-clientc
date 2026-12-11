@@ -48,7 +48,7 @@ return {
         if role == 1 then
             -- The snares from the side inventory: a sell offer for all 10.
             press(t, "sell.item", "ge_offers_side:items", 0, 1)
-            t.expect("sell.qty", t.var.await("varb4396_ge_newoffer_quantity", 10, 3))
+            t.expect("sell.qty", t.var.await("varbit_ge_newoffer_quantity", 10, 3))
             press(t, "sell.price.1", "ge_offers:setup", 9, 1)
             press(t, "sell.price.2", "ge_offers:setup", 9, 1)
             confirm(t, "sell.confirm")

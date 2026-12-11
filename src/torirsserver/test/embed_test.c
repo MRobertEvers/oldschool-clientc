@@ -2179,7 +2179,7 @@ main(void)
      * with the use-on (selftest_useon.rs2), 18 that it did not.
      */
     {
-        int progress = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7_mock_quest_progress");
+        int progress = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mock_quest_progress");
         int knife = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "knife");
         int bucket = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_water");
         int range = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "cooksquestrange");

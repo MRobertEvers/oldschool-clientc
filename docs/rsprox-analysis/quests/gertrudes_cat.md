@@ -149,7 +149,7 @@ Gertrude"), not either source.
   the shared mount inline would fix it for every quest; not done here.
 - **`follower_npc` / `follower_obj` (varps 447/448) are never sent.** Both are
   `temp, transmit=no` in `server_fields.generated.varp`, and our follower state
-  is `%varp9497_kitten_pet`. The client uses 447 to rank its own follower's
+  is `%varp_torirs_kitten_pet`. The client uses 447 to rank its own follower's
   ops above other players' pets.
 - **The kitten never grows.** Feeding, stroking, growth, the overgrown cat and
   rat-catching are not built. The kitten can be picked up (op 1) and put down

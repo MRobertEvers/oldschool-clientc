@@ -195,7 +195,7 @@ ToriRSServer_ContentSymbolWalk(
 /*
  * A var by its name without the kind-and-id prefix, or -1.
  *
- * Var names carry their kind and id (`varb542_cutscene_status`), so a name the
+ * Var names carry their kind and id (`varbit_cutscene_status`), so a name the
  * engine *computes* -- `sailing_boat_<slot>_owned`, one varbit per slot -- cannot
  * be formatted into the full spelling. This answers that one case: `base` is
  * `sailing_boat_3_owned`, the answer is the id of `varb<id>_sailing_boat_3_owned`.

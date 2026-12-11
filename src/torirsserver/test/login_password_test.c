@@ -1114,7 +1114,7 @@ check_accounts_import(void)
               sessions[0].start == 1000 && sessions[0].end == 1600 && played == 600,
           "import: the history's login and logout are a session");
     check(HiscoresDb_Player("sid", &row) && row.quest_points == 9,
-          "import: quest points are varp101_qp's, spelled in full, and no other line's");
+          "import: quest points are varp_qp's, spelled in full, and no other line's");
 
     WebsiteUsersDb_GateLoginRevoke("olga");
     remove(ToriRSServer_GateAccountPath("olga"));

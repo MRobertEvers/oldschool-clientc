@@ -13,8 +13,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
     setup = {
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb373_fdvw_subquest 2",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fdvw_subquest 2",
         "::setlevel attack 99",
         "::setlevel strength 99",
         "::setlevel defence 99",
@@ -83,7 +83,7 @@ return {
             end
             t.check("unkillable.heal" .. round, healed, "to 0 and back to full: " .. tostring(d and d.hitpoints))
             t.check("unkillable.alive" .. round, dessous(UNKILLABLE) ~= nil, "still fighting after 0 hp")
-            stage("unkillable.stage" .. round, "varb373_fdvw_subquest", 2)
+            stage("unkillable.stage" .. round, "varbit_fdvw_subquest", 2)
             t.check("unkillable.no-diamond" .. round, count("fd_blood_diamond") == 0, "no diamond")
             t.player.attack(UNKILLABLE, 2, 20)
         end
@@ -108,10 +108,10 @@ return {
         t.check("real.up", dessous(REAL) ~= nil, "the real Dessous in view")
         t.player.attack(REAL, 2, 20)
         -- Protect from Melee: bats (5 + 5, three ticks on); then off: a teleport and his claws
-        t.cheat("::setvar varb4118_prayer_protectfrommelee 1")
+        t.cheat("::setvar varbit_prayer_protectfrommelee 1")
         t.ticks(24)
         topup()
-        t.cheat("::setvar varb4118_prayer_protectfrommelee 0")
+        t.cheat("::setvar varbit_prayer_protectfrommelee 0")
         t.ticks(8)
         topup()
         t.ticklog.mark("leg.kill")
@@ -120,7 +120,7 @@ return {
         local _, detail = t.exec("real.dead", t.npc.await_dead_engaged, 200, 40, { eat = { item = "shark", below = 40 } })
         t.note("kill: " .. tostring(detail))
         t.ticks(4)
-        stage("real.stage", "varb373_fdvw_subquest", 3)
+        stage("real.stage", "varbit_fdvw_subquest", 3)
         t.exec("real.pages", t.chat.play, {
             "player:Well that's Dessous dead, but where is the Diamond he was supposed to have?",
             "player:If Malak lied to me about it, he is going to pay!",

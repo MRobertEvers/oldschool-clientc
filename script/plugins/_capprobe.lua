@@ -9,7 +9,7 @@ local NAMES = {
     "scripts.callbacks",
     "cs2_scripts",
     "highlight_groups",
-    "varbit:varb14869_ground_items_enabled",
+    "varbit:varbit_ground_items_enabled",
     "varbit:no_such_varbit_here",
     "varp:varp3108_tile_marker_color",
     "varp:no_such_varp_here",

@@ -15,7 +15,7 @@ derives that set from the cache's own data -- nothing here is a hand list:
     each tab struct's param_745 enum -> the row structs; param_1077 is the
     row's setting id, param_1078 its kind;
   * the apply hubs: every clientscript whose FIRST statement is
-    `%varb9657_settings_selected_setting = $arg` (the panel's own "this row is
+    `%varbit_settings_selected_setting = $arg` (the panel's own "this row is
     being applied" marker -- the same test the client uses to learn the hub);
   * a row's effect: the hub's `case <setting id> :` body, followed through
     every `~proc` it calls;
@@ -44,7 +44,7 @@ DEFAULT_CONTENT = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content")
 OUT_REL = os.path.join("server", "scripts", "interface_settings_side", "configs",
                        "settings_player_vars.enum")
 
-HUB_MARK = re.compile(r"^%varb9657_settings_selected_setting = \$\w+;$")
+HUB_MARK = re.compile(r"^%varbit_settings_selected_setting = \$\w+;$")
 HEADER = re.compile(r"^\[(proc|clientscript),([^\]]+)\]")
 CALL = re.compile(r"~(\w+)\(?")
 VARB_WRITE = re.compile(r"%varb(\d+)_\w+ = (.+);$")

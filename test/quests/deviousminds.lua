@@ -64,7 +64,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1465_devious_main",
+            varp = "varbit_devious_main",
             constants = { not_started = 0, accepted = 10, bowsword_given = 20, orb_given = 30,
                 cutscene_done = 40, priest_spoken = 50, monk_found_dead = 60,
                 reported_priest = 70, complete = 80 },
@@ -76,11 +76,11 @@ return {
         t.ticks(3)
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
-        local wr, wv = t.var.server("varb1051_wanted_main")
-        -- deviousminds_monk.rs2:193 gates the quest on %varb1051_wanted_main >= ^wanted_complete
+        local wr, wv = t.var.server("varbit_wanted_main")
+        -- deviousminds_monk.rs2:193 gates the quest on %varbit_wanted_main >= ^wanted_complete
         -- (= 11, quest_wanted/configs/wanted.constant:28).
         t.check("prereq.wanted_main", wr == "ok" and wv == 11,
-            "varb1051_wanted_main = " .. tostring(wv) .. " (" .. tostring(wr) .. ") (want 11, ^wanted_complete)")
+            "varbit_wanted_main = " .. tostring(wv) .. " (" .. tostring(wr) .. ") (want 11, ^wanted_complete)")
 
         -- The Varrock members' gate, pressed (or found standing open) on every crossing.
         local function gate_east(name)

@@ -106,7 +106,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp600_deal_quest",
+            varp = "varp_deal_quest",
             constants = {
                 not_started = 0, started = 1, growing_blindweed = 2,
                 deliver_blindweed = 3, hopper_blindweed = 4,
@@ -166,7 +166,7 @@ return {
             "npc:wolf form is incredibly powerful",
             "player:Okay, I will keep it equipped",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -290,10 +290,10 @@ return {
         t.exec("patch.rake1", t.player.use_on, "rake", patch)
         t.exec("patch.rake2", t.player.use_on, "rake", patch)
         t.exec("patch.rake3", t.player.use_on, "rake", patch)
-        t.expect("patch.raked", t.var.expect("varb1366_deal_farming", 3))
+        t.expect("patch.raked", t.var.expect("varbit_deal_farming", 3))
         t.exec("patch.plant", t.player.use_on, "deal_blindweed_seed", patch)
-        t.expect("patch.planted", t.var.expect("varb1366_deal_farming", 4))
-        t.exec("waitForGrowth", t.var.await, "varb1366_deal_farming", 5, 520)
+        t.expect("patch.planted", t.var.expect("varbit_deal_farming", 4))
+        t.exec("waitForGrowth", t.var.await, "varbit_deal_farming", 5, 520)
         t.exec("patch.pick", t.player.click_loc, "deal_blindweed", 1)
         t.expect("braindeath.deliver", t.quest.expect_stage("deliver_blindweed"))
         t.exec("inv.blindweed", t.inv.await, "deal_blindweed", 1, 10)
@@ -383,7 +383,7 @@ return {
         for i = 1, 5 do
             t.exec("slugling.deposit" .. i, t.player.use_on, "deal_slugling", pressure)
         end
-        t.expect("barrel.full", t.var.expect("varb1354_deal_barrel", 5))
+        t.expect("barrel.full", t.var.expect("varbit_deal_barrel", 5))
         t.exec("lever.pull", t.player.click_loc, "deal_multi_lever", 1)
         t.expect("lever.told_spirit", t.quest.expect_stage("told_kill_spirit"))
         down_from_top("goDownAfterSlugs")

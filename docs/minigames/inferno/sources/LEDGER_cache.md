@@ -96,7 +96,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
    - When a token names records of more than one kind, the call it sits in decides
      (`npc_anim(` means a seq, `[oploc1,` a loc, `sound_synth(` a sound, and so on).
    - `param=attack_sound,N` (and `defend_`, `death_`) selects sound N by number.
-   - The selftest scratch var `varp7_mock_quest_progress` is excluded.
+   - The selftest scratch var `varp_mock_quest_progress` is excluded.
    - Clientscripts 948 and 951 are selected by number from
      `^clientscript_fade_in/out` (`inferno.constant:200-201`).
    - Music: track 500 (`inferno`) is selected by name. Archive 502 (Mor Ul Rek, the

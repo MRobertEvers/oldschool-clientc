@@ -20,7 +20,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
     setup = {
-        "::setvar varp365_mm_main 3",
+        "::setvar varp_mm_main 3",
         "::setlevel hitpoints 60", -- the recorder's at [4959]: the blow was 12
         "::tele 0_43_43_20_43", -- 2772,2795: the tile of [4959]
     },

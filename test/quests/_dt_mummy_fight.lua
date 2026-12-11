@@ -19,7 +19,7 @@ return {
     setup = {
         -- auto-retaliate off: ~maxmage's powered staff otherwise swings at whatever hits the
         -- player, over the spell the test pressed
-        "::clearinv", "::~maxmage", "::runes", "::setvar varb4070_spellbook 0", "::setvar varp172_option_nodef 1",
+        "::clearinv", "::~maxmage", "::runes", "::setvar varbit_spellbook 0", "::setvar varp_option_nodef 1",
         "::setlevel magic 99", "::setlevel hitpoints 99", "::setlevel defence 99", "::setlevel prayer 99",
         "::setlevel attack 99", "::setlevel strength 99",
         "::give dragon_scimitar 1", "::give shark 10",
@@ -41,7 +41,7 @@ return {
             return r or {}
         end
         local function protect_melee()
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             if now ~= 1 then
                 t.ui.tab("prayer")
                 t.ticks(1)

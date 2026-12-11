@@ -20,7 +20,7 @@ local function landed(t, name, x1, z1, x2, z2, level)
 end
 
 local function journey_over(t, name)
-    local _, v = t.var.server("varp153_pilot_journey")
+    local _, v = t.var.server("varp_pilot_journey")
     t.check(name, v == -1, "pilot_journey " .. tostring(v) .. " want -1")
 end
 
@@ -40,10 +40,10 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
     setup = {
-        "::setvar varp150_grandtree 160", -- The Grand Tree done: the pilots fly
-        "::setvar varp365_mm_main 3",
-        "::setvar varb123_mm_daero 7",
-        "::setvar varb124_mm_waydar 1", -- Waydar's form with Travel
+        "::setvar varp_grandtree 160", -- The Grand Tree done: the pilots fly
+        "::setvar varp_mm_main 3",
+        "::setvar varbit_mm_daero 7",
+        "::setvar varbit_mm_waydar 1", -- Waydar's form with Travel
         "::setlevel hitpoints 99",
         "::tele 3_38_54_33_44", -- 2465,3500,3: beside Captain Errdo on the Grand Tree
     },
@@ -58,7 +58,7 @@ return {
         press(t, "tree-gandius", "glidermap:karamja_button")
         landed(t, "tree-gandius.landed", 2970, 2968, 2972, 2970, 0)
         journey_over(t, "tree-gandius.journey")
-        local _, prev = t.var.varbit("varb9584_pilot_previous_destination")
+        local _, prev = t.var.varbit("varbit_pilot_previous_destination")
         t.check("tree-gandius.previous", prev == 1, "pilot_previous_destination " .. tostring(prev) .. " want 1")
 
         -- and back by Captain Klemfoodle's map (4562 [858] -> [860] -> [862])
@@ -67,7 +67,7 @@ return {
         press(t, "gandius-tree", "glidermap:grandtree_button")
         landed(t, "gandius-tree.landed", 2465, 3501, 2465, 3501, 3)
         journey_over(t, "gandius-tree.journey")
-        _, prev = t.var.varbit("varb9584_pilot_previous_destination")
+        _, prev = t.var.varbit("varbit_pilot_previous_destination")
         t.check("gandius-tree.previous", prev == 0, "pilot_previous_destination " .. tostring(prev) .. " want 0")
 
         -- Talk-to (op3): the menu, "Of course!", and its click opens the map (4562 [351]..[360]); Close shuts it ([380])

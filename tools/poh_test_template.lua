@@ -75,7 +75,7 @@ return {
             return r == "ok" and live == true
         end
         function H.building()
-            return H.server("varb2176_poh_building_mode") == 1
+            return H.server("varbit_poh_building_mode") == 1
         end
         function H.last_messages(n)
             local _, last = t.msg.last(n or 3)

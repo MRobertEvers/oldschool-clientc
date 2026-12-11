@@ -71,7 +71,7 @@ enum RSCache_CS2_NameTable
     RSCACHE_CS2_NAMES_VARCSTRING,
     /* The long-stack accesses of the same ids: a varc the scripts read with
      * opcode 51/52, a varp with 64/65. Checked before the int tables, because
-     * the id-carrying `varp5753_` spelling would otherwise compile as an int
+     * a `varp_` spelling would otherwise compile as an int
      * read. Seeded by RSCache_CS2_NamesSeedLongVars. */
     RSCACHE_CS2_NAMES_VARCLONG,
     RSCACHE_CS2_NAMES_VARPLONG,

@@ -20,7 +20,7 @@ ring, the telescope, the crate or the deposit chest, or teleports from the book.
 
 ## The stage word
 
-`%varb4391_snakeboss_info` (cache varbit on `varp1117_aide2`, perm, sent):
+`%varbit_snakeboss_info` (cache varbit on `varp_aide2`, perm, sent):
 
 | value | set on | recorded |
 |---|---|---|
@@ -30,7 +30,7 @@ ring, the telescope, the crate or the deposit chest, or teleports from the book.
 
 The boat (multiloc) and Zul-Gwenwynig (multinpc, shell `snakeboss_priest` 2124)
 show their 2-op forms (Quick-Board; Collect) only at 3. The old
-`%varp7390_zulrah_sacrifice_offered` is retired.
+`%varp_torirs_zulrah_sacrifice_offered` is retired.
 
 ## Pages
 
@@ -116,7 +116,7 @@ destination table.
 - Elite diary revive: no line/graphic sent (none sourced).
 - Fairy rings: world rings work only with the permission varbit (no Fairytale II in tree); world-ring departure unrecorded.
 - Master scroll book: quest gates other than Regicide; the Revenant cave scroll's landing; every book line except open/store.
-- The shared retrieval code: `%varp7672_retrieval_service` defaults to 0, which is Zul-Gwenwynig's index, and `~retrieval_has_items` tests `inv_size` (capacity). Zulrah counts the store's items itself (`~zulrah_storage_held`); the shared procs are untouched.
+- The shared retrieval code: `%varp_torirs_retrieval_service` defaults to 0, which is Zul-Gwenwynig's index, and `~retrieval_has_items` tests `inv_size` (capacity). Zulrah counts the store's items itself (`~zulrah_storage_held`); the shared procs are untouched.
 
 - `multiway_indicator` (varbit 4605): recorded 1 at the rise (R+1, also the recorder's first step) and 0 on leaving, 53 boardings; ours is the engine's zone sync, which sends 1 on the move into the copy (O+3), 3+ ticks early.
 

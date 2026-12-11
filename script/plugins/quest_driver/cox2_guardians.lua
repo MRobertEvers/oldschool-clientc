@@ -42,7 +42,7 @@ function QD.COXG.ids(opts)
         { "rock", "spotanim", "motherlode_rockfall" },
         { "pickaxe", "obj", "dragon_pickaxe" }, { "tentacle", "obj", "abyssal_tentacle" },
         { "iron_pickaxe", "obj", "iron_pickaxe" }, { "pick_loc", "loc", "raids_stoneguardians_pickaxe" },
-        { "com_mode", "varp", "varp43_com_mode" }, { "smash", "component", "combat_interface:style_slot_2" },
+        { "com_mode", "varp", "varp_com_mode" }, { "smash", "component", "combat_interface:style_slot_2" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")
@@ -422,7 +422,7 @@ QD.T2.register("cox_guardians", {
         -- the buttons, and QD.ui.style reads the names.)
         for press = 1, 4 do
             local mr, mode = api_drive.varp(ids.com_mode)
-            assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+            assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
             S.g.style = "com_mode " .. tostring(mode)
             if mode == 2 then break end
             assert(press <= 3, S.who .. ": three style presses and com_mode reads " .. tostring(mode))
