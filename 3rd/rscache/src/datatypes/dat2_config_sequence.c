@@ -241,50 +241,6 @@
  * (`cache->rev->seq.seq`), and the record's lifetime.
  */
 
-/* Codec id <-> form. The codec ids are what
- * RSCache_Dat2ConfigSequenceCodecVersion still answers, and
- * RSCache_Dat2ConfigSequenceEncodeCodec takes, for callers that reason in ids
- * (tools/cachepack, tests); nothing inside the library branches on them. */
-static const struct
-{
-    int codec;
-    const struct RSCache_OpForm* form;
-} k_seq_codec_forms[] = {
-    { RSCACHE_CODEC_SEQUENCE_V1, &seq_osrs_v1 },
-    { RSCACHE_CODEC_SEQUENCE_V2, &seq_osrs_v2 },
-    { RSCACHE_CODEC_SEQUENCE_V3, &seq_osrs_v3 },
-    { RSCACHE_CODEC_SEQUENCE_RS2_530, &seq_rs2_v1 },
-    { RSCACHE_CODEC_SEQUENCE_RS2_727, &seq_rs2_v2 },
-};
-
-#define SEQ_CODEC_FORM_COUNT ((int)(sizeof(k_seq_codec_forms) / sizeof(k_seq_codec_forms[0])))
-
-static const struct RSCache_OpForm*
-seq_form_for_codec(int codec_version)
-{
-    for( int i = 0; i < SEQ_CODEC_FORM_COUNT; i++ )
-    {
-        if( k_seq_codec_forms[i].codec == codec_version )
-            return k_seq_codec_forms[i].form;
-    }
-    /* Not one of RSCACHE_CODEC_SEQUENCE_*. */
-    assert(!"unknown sequence codec version");
-    return NULL;
-}
-
-static int
-seq_codec_for_form(const struct RSCache_OpForm* form)
-{
-    for( int i = 0; i < SEQ_CODEC_FORM_COUNT; i++ )
-    {
-        if( k_seq_codec_forms[i].form == form )
-            return k_seq_codec_forms[i].codec;
-    }
-    /* A revision's `seq.seq` slot names a form with no codec id. */
-    assert(!"sequence form has no codec id");
-    return RSCACHE_CODEC_SEQUENCE_V3;
-}
-
 /* The form a profile's sequences are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 seq_form_for_profile(const struct RSCache* cache)
@@ -293,31 +249,6 @@ seq_form_for_profile(const struct RSCache* cache)
     assert(form);
     assert(form->record_size == sizeof(struct RSCache_Dat2ConfigSequence));
     return form;
-}
-
-int
-RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache)
-{
-    assert(cache);
-    /* dat1 has no dat2 sequence codec (its one layout, seq_jag_v1, has no id):
-     * the answer used to be V3, a layout a dat1 cache never contains. */
-    assert(cache->epoch != RSCACHE_EPOCH_DAT1);
-    return seq_codec_for_form(seq_form_for_profile(cache));
-}
-
-uint32_t
-RSCache_Dat2ConfigSequenceEncodeCodec(
-    const struct RSCache_Dat2ConfigSequence* def,
-    int codec_version,
-    uint8_t* out,
-    uint32_t out_capacity)
-{
-    assert(def);
-    assert(out);
-
-    struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
-    return RSCache_OpStreamEncode(seq_form_for_codec(codec_version), def, &buffer);
 }
 
 uint32_t

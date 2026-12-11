@@ -70,8 +70,7 @@ bool
 RSCache_Dat1ConfigIdkDecodeOp(
     struct RSCache_Dat1ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Release what the record owns, leaving the struct itself to the caller. */
 void

@@ -206,17 +206,27 @@ void
 RSCache_CS2_CommandClearOverrides(void);
 
 struct RSCache;
+struct RSCache_CS2CommandsForm;
 
 /**
- * Fit the table to one cache's era. A cache older than 241 still has the
- * Grand Exchange's values on the int stack (3905, 3908, 3932 pushed ints until
- * 241 moved them to longs), so those three get their earlier shapes as
- * overrides; mobile_keyboardshowstring (6522) takes a third int from 243 and is
- * set to its era's shape either way. An unknown revision is taken as the
- * tree's (243). Call once the profile is resolved.
+ * Fit the table to one cache's era: install the command signatures its
+ * revision table names (`rev->cs2.commands`, src/forms/cs2/). A cache older
+ * than 241 still has the Grand Exchange's values on the int stack (3905, 3908,
+ * 3925, 3932 pushed ints until 241 moved them to longs); mobile_keyboardshowstring
+ * (6522) takes a third int from 243 and is set to its era's shape either way.
+ * The profile must carry a revision table (RSCache_ProfileRev asserts it).
+ * Call once the profile is resolved.
  */
 void
 RSCache_CS2_CommandApplyProfile(const struct RSCache* cache);
+
+/**
+ * Install one commands form's signatures. For a caller with no profile that
+ * names the era it means, e.g. RSCACHE_CS2_COMMANDS_LATEST
+ * (src/forms/cs2/cs2_commands_forms.h) for the content tree's.
+ */
+void
+RSCache_CS2_CommandApplyForm(const struct RSCache_CS2CommandsForm* form);
 
 /**
  * Lowercase source spelling. NULL when unnamed — the caller decides whether

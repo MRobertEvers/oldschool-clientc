@@ -131,6 +131,8 @@
 #define RSCache_Dat2ConfigLocFinish Old_Dat2ConfigLocFinish
 #define RSCache_Dat2ConfigLocEncodeBound Old_Dat2ConfigLocEncodeBound
 
+#include "oracle_enter.h"
+
 /* The oracle's public functions, renamed. Declared up front because the copy
  * calls them before their definitions (it relied on the header, which is
  * already included under the real names). */
@@ -150,6 +152,8 @@ uint32_t Old_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc*);
 // clang-format off
 #include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "loc_oracle/dat2_config_loc_old.inc"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #undef RSCache_Dat2ConfigLocCodecVersion
@@ -552,6 +556,28 @@ form_of_flags(int flags)
             return k_forms[i].form;
     }
     return NULL;
+}
+
+/* A profile whose revision table names the form `flags` spells: what the
+ * per-opcode entry points take. */
+static struct RSCache
+profile_of_flags(int flags)
+{
+    const struct RSCache_OpForm* form = form_of_flags(flags);
+    assert(form);
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        if( rscache_revs[i]->loc.loc == form )
+            return RSCache_ProfileFromRev(rscache_revs[i]);
+    }
+    /* loc_osrs_v1 (pre-220 payloads WITH the retain byte) is named by no listed
+     * revision since the real 184 cache showed stock 184 has no retain byte.
+     * It is still a layout the library carries, so it is reached through a
+     * synthetic table: a listed one with only the loc slot replaced. */
+    static struct RSCache_Rev synthetic;
+    synthetic = RSCACHE_REV_OSRS230;
+    synthetic.loc.loc = form;
+    return RSCache_ProfileFromRev(&synthetic);
 }
 
 /* ---- calling each side under the assert catcher --------------------------- */
@@ -2163,6 +2189,7 @@ decode_op_loop(
     struct Outcome out = { false, NULL };
     jmp_buf here;
     struct RSCache_Buffer buffer;
+    struct RSCache profile = profile_of_flags(flags);
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     memset(loc, 0, sizeof(*loc));
     if( setjmp(here) == 0 )
@@ -2178,7 +2205,7 @@ decode_op_loop(
             if( code == 0 )
                 break;
             bool ok = side == 0 ? Old_Dat2ConfigLocDecodeOp(loc, code, &buffer, (unsigned)flags)
-                                : RSCache_Dat2ConfigLocDecodeOp(loc, code, &buffer, (unsigned)flags);
+                                : RSCache_Dat2ConfigLocDecodeOp(loc, code, &buffer, &profile);
             if( !ok )
                 break;
         }
@@ -2186,7 +2213,7 @@ decode_op_loop(
         if( side == 0 )
             Old_Dat2ConfigLocFinish(loc, (unsigned)flags);
         else
-            RSCache_Dat2ConfigLocFinish(loc, (unsigned)flags);
+            RSCache_Dat2ConfigLocFinish(loc);
         g_assert_jmp = NULL;
     }
     else
@@ -2320,7 +2347,12 @@ test_slots(void)
         }
 
         /* The oracle reads the loc pin the profile function used to set. */
-        struct RSCache pinned = oracle_historical_pins(profile);
+        struct RSCacheOracle pinned = oracle_historical_pins(profile);
+        /* The one deliberate departure: the old derivation read stock 184
+         * locs with the retain byte (loc_osrs_v1); the real Jagex 184 cache
+         * has none, so the table names the Kronos layout (slots_loc.h). */
+        if( profile.rev == &RSCACHE_REV_OSRS184 )
+            pinned.quirks |= RSCACHE_QUIRK_KRONOS;
         int old_flags = Old_Dat2ConfigLocFlags(&pinned);
         const struct RSCache_OpForm* want = form_of_flags(old_flags);
         if( profile.rev->loc.loc != want )
@@ -2396,15 +2428,16 @@ test_slots(void)
 
     /* Not a check: where a revision profile meets a loc group revision, the
      * old derivation could add the OldSchool 220 payloads to an RS2 or dat1
-     * profile (RSCache_RevisionAtLeastOsrs falls back to the archive revision
-     * for any game); the slot does not. */
+     * profile (the deleted OldSchool revision ladder fell back to the archive
+     * revision for any game; oracle_revision_at_least_osrs keeps it); the slot
+     * does not. */
     static const char* divergent[] = { "lc254", "rs530", "rs643", "rs727" };
     for( size_t n = 0; n < sizeof(divergent) / sizeof(divergent[0]); n++ )
     {
         struct RSCache profile;
         RSCache_ProfileByName(divergent[n], &profile);
-        RSCache_ProfileSetGroupRevision(&profile, RSCACHE_TYPE_LOC, 1700000000);
-        struct RSCache pinned = oracle_historical_pins(profile);
+        struct RSCacheOracle pinned = oracle_historical_pins(profile);
+        pinned.group_revision[ORACLE_TYPE_LOC] = 1700000000;
         printf("   %s + loc archive revision 1700000000: old flags 0x%x, slot %s (0x%x)\n",
                divergent[n],
                (unsigned)Old_Dat2ConfigLocFlags(&pinned),
@@ -2475,7 +2508,7 @@ test_cache254(const char* dir)
             /* As task_dat1_loc_load reads it: from the entry to the end. */
             capture_to(&cap, 0);
             struct RSCache_Dat2ConfigLoc* a = Old_Dat2ConfigLocNewDecodeProfile(
-                &profile, (char*)data + offset, size - offset);
+                ORACLE_OF(&profile), (char*)data + offset, size - offset);
             capture_to(&cap, 1);
             struct RSCache_Dat2ConfigLoc* b = RSCache_Dat2ConfigLocNewDecodeProfile(
                 &profile, (char*)data + offset, size - offset);
@@ -2503,7 +2536,7 @@ test_cache254(const char* dir)
             uint8_t* eb = malloc(capacity);
             assert(ea);
             assert(eb);
-            uint32_t na = Old_Dat2ConfigLocEncode(&profile, a, ea, capacity);
+            uint32_t na = Old_Dat2ConfigLocEncode(ORACLE_OF(&profile), a, ea, capacity);
             uint32_t nb = RSCache_Dat2ConfigLocEncode(&profile, b, eb, capacity);
             if( na == (uint32_t)len && memcmp(ea, data + offset, na) == 0 )
                 reencoded_exact++;

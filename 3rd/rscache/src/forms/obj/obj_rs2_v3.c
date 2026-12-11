@@ -1,5 +1,5 @@
 /*
- * obj_rs2_v3: RS2 build 670+ items (rev 727), RSCACHE_CODEC_OBJ_RS2_BUILD670.
+ * obj_rs2_v3: RS2 build 670+ items (rev 727), old codec id OBJ_RS2_BUILD670.
  *
  * From rsmv's items.jsonc at buildnr 727; all 24,803 obj records of
  * cache.rs727_preeoc consume exactly. Every model field is a varuint; 23/25

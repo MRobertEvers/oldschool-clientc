@@ -1,6 +1,6 @@
 # src/forms — canonical forms
 
-rscache is moving to the shape of 3rd/rsprot. Three layers:
+rscache has the shape of 3rd/rsprot. Three layers:
 
 | Layer | Where | What |
 |---|---|---|
@@ -25,10 +25,14 @@ rscache is moving to the shape of 3rd/rsprot. Three layers:
   In `src/forms/**` it rejects `struct RSCache` / `cache->` / `->rev`,
   `->revision`, `RSCache_Is(Dat1|Osrs|Rs2Dat2)`, `RSCache_HasQuirk`,
   `RSCache_RevisionAtLeast*`, `flags & RSCACHE_` (`*_slots.h` and `*_api.c`
-  are exempt from the first rule only). In `src/revisions/tables/` and
-  `src/revisions/slots/` it rejects `if`/`switch`/`for`/`while`/`?`. Under
-  `src/` outside `src/porcelain/` it rejects any `#include` of a `porcelain/`
-  header. Comments and strings are ignored.
+  are exempt from the first rule only). In `src/datatypes/**` it rejects
+  `RSCache_Is*` / `RSCache_HasQuirk`. Anywhere under `src/` it rejects the
+  names of the deleted revision ladder (era predicates, codec pins, group
+  revisions, per-revision profile constructors, layout flag words; the
+  docstring of tools/check_forms.py lists them). In `src/revisions/tables/`
+  and `src/revisions/slots/` it rejects `if`/`switch`/`for`/`while`/`?`.
+  Under `src/` outside `src/porcelain/` it rejects any `#include` of a
+  `porcelain/` header. Comments and strings are ignored.
 
 ## Naming
 
@@ -42,35 +46,44 @@ rscache is moving to the shape of 3rd/rsprot. Three layers:
 ## The revision table
 
 `src/rscache_rev.h`: `struct RSCache_Rev { name, game, epoch, revision,
-quirks; struct RSCache_<Area>Slots sound, music, model, seq, obj, npc, loc,
-misc; }`, each slots struct declared in `src/forms/<area>/<area>_slots.h`.
+quirks; struct RSCache_<Area>Slots sound, gfx, anim, music, model, seq, obj,
+npc, loc, misc, cs2; }`, each slots struct declared in
+`src/forms/<area>/<area>_slots.h`.
 
-Tables: lc225 lc245_2 lc254 lc289 osrs184_kronos osrs230..osrs239 osrs241
-osrs242 osrs243 rs530 rs558 rs634 rs634_void rs643 rs727. Each table writes
-`.obj = RSCACHE_OBJ_SLOTS_OSRS239` etc.; the macros live in
-`src/revisions/slots/slots_<area>.h`, all `{ 0 }` (unmigrated) today.
+Tables: lc225 lc245_2 lc254 lc289 rs377 osrs184 osrs184_kronos
+osrs230..osrs239 osrs241 osrs242 osrs243 rs530 rs558 rs634 rs634_void rs643
+rs643_void rs727. Each table writes `.obj = RSCACHE_OBJ_SLOTS_OSRS239` etc.;
+the macros live in `src/revisions/slots/slots_<area>.h`, and every table
+states every slot.
 Registry, `include/rscache_revs.h`: `rscache_revs[]`, `rscache_revs_count`,
 `RSCache_RevByName`, `RSCache_RevFor(game, epoch, revision)` (stock builds
 only), `RSCache_RevForIdentity(game, epoch, revision, quirks)`.
 
-`struct RSCache` carries `const struct RSCache_Rev* rev`, set by every revision
-profile function, `RSCache_ProfileByName`, and `RSCache_ProfileForIdentity` on
-an exact match incl. quirks. NULL from `RSCache_ProfileZero` and for
+`struct RSCache` carries `const struct RSCache_Rev* rev`, set by
+`RSCache_ProfileFromRev` (src/revisions/revisions.h; the one constructor --
+there is no per-revision constructor code), `RSCache_ProfileByName`, and
+`RSCache_ProfileForIdentity` on an exact match incl. quirks. NULL from `RSCache_ProfileZero` and for
 unlisted identities: such a profile names no layout, and a migrated entry
 point refuses it (`RSCache_ProfileRev(cache)`, src/rscache_rev.h, asserts
 `rev` and that the profile's identity and quirks are the table's, so a quirk
-set by hand cannot silently choose a layout). Build a profile with a revision
-function, `RSCache_ProfileByName` or `RSCache_ProfileForIdentity`; an identity
+set by hand cannot silently choose a layout). Build a profile with
+`RSCache_ProfileByName`, `RSCache_ProfileForIdentity` or
+`RSCache_ProfileFromRev`; an identity
 in real use with no table gets one (src/revisions/tables/).
 
 ## How a public entry point forwards
 
-Public functions keep their signatures; migrated, the body is
+A public entry point takes the profile and forwards:
 `return RSCache_ProfileRev(cache)->obj.decode(buffer, out);`, with one assert
 for the slot. There is no fallback for a profile without a table. It lives in
-the area's existing
-`src/datatypes/*.c` or a shim `src/forms/<area>/<area>_api.c`.
-`RSCache_<Type>Flags` / `CodecVersion` go once every table states the slot.
+the area's existing `src/datatypes/*.c` or a shim
+`src/forms/<area>/<area>_api.c`. Nothing passes a layout between two rscache
+functions as a number: the per-type `CodecVersion` lookups and codec pins are
+deleted, and the opcode-at-a-time protocol (`DecodeOp`/`Finish`,
+src/opcode_codec.h) takes the profile. The `RSCache_Dat2Config{Loc,Npc,Obj}Flags`
+words remain only as names of forms for cachepack and the tests, which test
+their bits for "does this era have opcode N"; nothing in the library branches
+on a bit.
 
 ## File ownership (agents run in parallel in one tree)
 
@@ -87,7 +100,9 @@ An area agent edits ONLY:
 Areas: `sound`, `music`, `model`, `seq` (sequences, bas), `obj`, `npc`, `loc`,
 `misc` (everything else: sprites, fonts, textures, frames, framemaps, animaya,
 skeletal bases, components, maps, spotanim, flo, idk, enum/struct/param/db/
-var/inv, healthbar/hitsplat, mapelement, worldmap, soundscape, defaults).
+var/inv, healthbar/hitsplat, mapelement, worldmap, soundscape, defaults),
+`cs2` (the clientscript command signatures, `cs2_commands_vN`; callers with no
+cache name `RSCACHE_CS2_COMMANDS_LATEST`).
 `gfx` (textures, procedural textures and material tables, sprite packs, font
 metrics) and `anim` (frames, framemaps) are split out of `misc`: their slots
 are `struct RSCache_GfxSlots gfx` / `struct RSCache_AnimSlots anim` in
@@ -97,7 +112,7 @@ slot (src/revisions/slots/slots_anim.h, slots_gfx.h say why).
 
 Frame-owned, do NOT edit: `src/rscache_rev.*`, `include/rscache_revs.h`,
 `include/rscache.h`, `rscache_unity.c`, `src/forms/forms_unity.inc`,
-`src/forms/parts/**`, `src/revisions/tables/**`, `src/revisions/rev_*.c`,
+`src/forms/parts/**`, `src/revisions/tables/**`,
 `src/revisions/revisions.*`, `src/rsbuffer.*`, `makefile`,
 `tools/check_forms.py`. A part another area also needs: keep a local copy in
 your directory and report it; it moves to `src/forms/parts/` later.

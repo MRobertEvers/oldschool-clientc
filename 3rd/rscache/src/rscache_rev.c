@@ -9,8 +9,9 @@
 
 /* The registry. Adding a revision: its table file in src/revisions/tables/,
  * its macro in each src/revisions/slots/slots_<area>.h, its extern in
- * include/rscache_revs.h, a row here, an include in rscache_unity.c, and
- * `cache.rev = &RSCACHE_REV_<NAME>;` in its profile function. */
+ * include/rscache_revs.h, a row here and an include in rscache_unity.c
+ * (README.md "Adding a revision"). RSCache_ProfileByName then answers its
+ * name; an alias goes in src/revisions/revisions.c. */
 const struct RSCache_Rev* const rscache_revs[] = {
     &RSCACHE_REV_LC225,
     &RSCACHE_REV_LC245_2,
@@ -54,8 +55,7 @@ RSCache_RevByName(const char* name)
             return rscache_revs[i];
     }
 
-    /* The profile vocabulary ("kronos", "643", ...): each of its profiles
-     * already points at its table. */
+    /* The manifest/CLI aliases ("kronos", "643", ...). */
     struct RSCache profile;
     if( RSCache_ProfileByName(name, &profile) )
         return profile.rev;

@@ -29,12 +29,10 @@ bool
 RSCache_Dat1ConfigObjDecodeOp(
     struct RSCache_Dat1ConfigObj* obj,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
     struct RSCache_OpState state;
 
-    (void)flags; /* dat1 obj has no era-dependent opcode. */
     assert(obj);
     assert(buffer);
     RSCache_OpStateInit(&state, &obj_jag_v1);

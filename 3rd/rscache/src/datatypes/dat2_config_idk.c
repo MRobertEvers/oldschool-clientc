@@ -105,12 +105,10 @@ bool
 RSCache_Dat2ConfigIdkDecodeOp(
     struct RSCache_Dat2ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
     /* No era-dependent opcode in this type: every identkit form decodes the
      * same codes, and an unknown one stops (its width is unknown). */
-    (void)flags;
     struct RSCache_OpState state;
     assert(idk);
     assert(buffer);

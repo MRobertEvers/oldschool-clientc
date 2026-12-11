@@ -165,6 +165,8 @@ oracle_gsmart(
 #define RSCache_ModelBonesFree Oracle_ModelBonesFree
 #define RSCache_ModelFree Oracle_ModelFree
 
+#include "oracle_enter.h"
+
 struct RSCache_ModelBones* Oracle_ModelBonesNewDecode(const uint8_t*, int);
 struct RSCache_Model* Oracle_ModelNewFromArchive(struct RSCache_Dat2DiskArchive*, int);
 struct RSCache_Model* Oracle_ModelNewFromDatArchive(struct RSCache_Dat2DiskArchive*, int);
@@ -198,6 +200,8 @@ void Oracle_ModelFree(struct RSCache_Model*);
 #include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "test_model_forms_oracle.inc"
 #pragma GCC diagnostic pop
+
+#include "oracle_leave.h"
 
 #undef RSCache_BufferG1_at
 #undef RSCache_BufferG2_12_at
@@ -565,12 +569,12 @@ record_codec(
     }
     for( int i = 0; i < ENCODE_PROFILES; i++ )
     {
-        n = old ? Oracle_ModelEncode(g_encode_profiles[i], m, NULL, out, cap)
+        n = old ? Oracle_ModelEncode(ORACLE_OF(g_encode_profiles[i]), m, NULL, out, cap)
                 : RSCache_ModelEncode(g_encode_profiles[i], m, NULL, out, cap);
         snprintf(tag, sizeof(tag), "encode(no prov, profile %d)", i);
         rec_field(r, tag, out, n);
     }
-    n = old ? Oracle_ModelEncode(&g_lc254, m, prov, out, cap)
+    n = old ? Oracle_ModelEncode(ORACLE_OF(&g_lc254), m, prov, out, cap)
             : RSCache_ModelEncode(&g_lc254, m, prov, out, cap);
     if( g_exempt_prov_encode )
         rec_int(r, "encode(profile, prov) [exempt M2/M4]", 1);
@@ -1890,7 +1894,7 @@ part_sets(void)
     {
         const struct RSCache_ModelForm* author = RSCache_ModelAuthorForm(profiles[i]);
         RSCACHE_CHECK(author != NULL);
-        RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(profiles[i]), Oracle_ModelCodecVersion(profiles[i]));
+        RSCACHE_CHECK_EQ(RSCache_ModelAuthorForm(profiles[i])->format, Oracle_ModelCodecVersion(ORACLE_OF(profiles[i])));
     }
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_osrs230) == &RSCACHE_MODEL_FORM_EXT_V2);
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_osrs239) == &RSCACHE_MODEL_FORM_EXT_V2);
@@ -1906,7 +1910,7 @@ part_sets(void)
         RSCACHE_CHECK(p.rev == t);
         RSCACHE_CHECK(RSCache_ModelSetFor(&p) == t->model.models);
         RSCACHE_CHECK(RSCache_ModelAuthorForm(&p) == t->model.models->author);
-        RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(&p), Oracle_ModelCodecVersion(&p));
+        RSCACHE_CHECK_EQ(RSCache_ModelAuthorForm(&p)->format, Oracle_ModelCodecVersion(ORACLE_OF(&p)));
     }
 }
 

@@ -90,13 +90,10 @@ lc_config_record(
     enum RSCache_Type type,
     int config_kind,
     int id,
-    struct Tool_Bytes* out,
-    int* out_group_revision)
+    struct Tool_Bytes* out)
 {
     assert(ctx && out);
     memset(out, 0, sizeof(*out));
-    if( out_group_revision )
-        *out_group_revision = 0;
 
     struct RSCache_RecordAddress addr = RSCache_RecordAddressFor(&ctx->src->profile, type);
     int table;
@@ -122,9 +119,6 @@ lc_config_record(
         RSCache_Dat2DiskArchiveFree(archive);
         return 0;
     }
-    if( out_group_revision )
-        *out_group_revision = archive->revision;
-
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !files )
@@ -1325,7 +1319,7 @@ lc_export_obj(
         return existing;
 
     struct Tool_Bytes rec;
-    if( !lc_config_record(ctx, RSCACHE_TYPE_OBJ, RSCACHE_DAT2_CONFIG_KIND_OBJECT, src_obj_id, &rec, NULL) )
+    if( !lc_config_record(ctx, RSCACHE_TYPE_OBJ, RSCACHE_DAT2_CONFIG_KIND_OBJECT, src_obj_id, &rec) )
     {
         lc_out_warn(ctx->out, "obj %d: not in source cache", src_obj_id);
         return -1;
@@ -1464,14 +1458,12 @@ lc_export_spotanim(
     }
 
     struct Tool_Bytes bytes;
-    int revision = 0;
     if( !lc_config_record(
             ctx,
             RSCACHE_TYPE_SPOTANIM,
             RSCACHE_DAT2_CONFIG_KIND_SPOTANIM,
             src_spotanim_id,
-            &bytes,
-            &revision) )
+            &bytes) )
     {
         lc_out_warn(ctx->out, "spotanim %d: not in source cache", src_spotanim_id);
         return -1;

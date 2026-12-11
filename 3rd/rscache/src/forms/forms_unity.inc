@@ -15,4 +15,5 @@
 #include "npc/npc_unity.inc"
 #include "loc/loc_unity.inc"
 #include "misc/misc_unity.inc"
+#include "cs2/cs2_unity.inc"
 // clang-format on

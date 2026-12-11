@@ -102,7 +102,6 @@ collect_from_archive(
     int written = 0;
 
     assert(archive);
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_OBJ, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !files )
         return 0;

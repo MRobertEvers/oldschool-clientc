@@ -1,7 +1,14 @@
 /*
  * Revision table: osrs236. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs236() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs236") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS236) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 236.
+ *
+ * Cache-side deltas vs 235:
+ *   - npc opcodes 130 idleAnimRestart, 147 zbuf=false
+ *   - loc opcode 96 raise (already under OSRS_220 gate)
  */
 
 #include "../../rscache_rev.h"
@@ -15,6 +22,7 @@
 #include "../slots/slots_npc.h"
 #include "../slots/slots_loc.h"
 #include "../slots/slots_misc.h"
+#include "../slots/slots_cs2.h"
 
 const struct RSCache_Rev RSCACHE_REV_OSRS236 = {
     .name = "osrs236",
@@ -32,4 +40,5 @@ const struct RSCache_Rev RSCACHE_REV_OSRS236 = {
     .npc = RSCACHE_NPC_SLOTS_OSRS236,
     .loc = RSCACHE_LOC_SLOTS_OSRS236,
     .misc = RSCACHE_MISC_SLOTS_OSRS236,
+    .cs2 = RSCACHE_CS2_SLOTS_OSRS236,
 };

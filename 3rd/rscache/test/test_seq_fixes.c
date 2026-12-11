@@ -22,7 +22,8 @@
  *    8  bas_rs2_v2 writes BigSmart; the u16 layout refuses what it cannot carry.
  *    9  an unknown bas code makes the public decode return NULL.
  *   10  RS2-727 opcodes 19/20/249 are stored and written back.
- *   11  Dat2ConfigSequenceCodecVersion asserts on a dat1 profile.
+ *   11  (was: Dat2ConfigSequenceCodecVersion asserts on a dat1 profile; the
+ *       function is gone -- a dat1 table names no dat2 sequence codec id.)
  *
  * Sanitizers (own BUILD dir; a command-line CFLAGS replaces the makefile's):
  *
@@ -1051,35 +1052,6 @@ test_rs2_727_modifiers(void)
     RSCache_Dat2ConfigSequenceFreeInplace(&back);
 }
 
-/* ---- Fix 11 --------------------------------------------------------------- */
-
-static void
-test_codec_version_dat1(void)
-{
-    RSCACHE_TEST_GROUP("Fix 11: Dat2ConfigSequenceCodecVersion asserts on a dat1 profile");
-    struct RSCache lc254;
-    struct RSCache osrs239;
-    RSCACHE_CHECK(RSCache_ProfileByName("lc254", &lc254));
-    RSCACHE_CHECK(RSCache_ProfileByName("osrs239", &osrs239));
-    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigSequenceCodecVersion(&osrs239), RSCACHE_CODEC_SEQUENCE_V3);
-
-    fflush(stdout);
-    pid_t pid = fork();
-    assert(pid >= 0);
-    if( pid == 0 )
-    {
-        /* The child must abort; its assertion message is expected. */
-        FILE* null = fopen("/dev/null", "w");
-        if( null )
-            dup2(fileno(null), 2);
-        (void)RSCache_Dat2ConfigSequenceCodecVersion(&lc254);
-        _exit(0);
-    }
-    int status = 0;
-    waitpid(pid, &status, 0);
-    RSCACHE_CHECK(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
-}
-
 int
 main(void)
 {
@@ -1096,7 +1068,6 @@ main(void)
     test_blend_table();
     test_bas();
     test_rs2_727_modifiers();
-    test_codec_version_dat1();
 
     RSCACHE_TEST_GROUP("nothing the tests decoded is still allocated");
     RSCACHE_CHECK_EQ(g_live, 0);

@@ -1,7 +1,11 @@
 /*
  * Revision table: osrs243. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs243() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs243") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 243 (`cache.osrs243`, OpenRS2 #2778, 2026-12-01; the first 243
+ * cache was #2777, 2026-11-25). Fetched by tools/fetch_cache_osrs243.sh.
  */
 
 #include "../../rscache_rev.h"
@@ -15,6 +19,7 @@
 #include "../slots/slots_npc.h"
 #include "../slots/slots_loc.h"
 #include "../slots/slots_misc.h"
+#include "../slots/slots_cs2.h"
 
 const struct RSCache_Rev RSCACHE_REV_OSRS243 = {
     .name = "osrs243",
@@ -32,4 +37,5 @@ const struct RSCache_Rev RSCACHE_REV_OSRS243 = {
     .npc = RSCACHE_NPC_SLOTS_OSRS243,
     .loc = RSCACHE_LOC_SLOTS_OSRS243,
     .misc = RSCACHE_MISC_SLOTS_OSRS243,
+    .cs2 = RSCACHE_CS2_SLOTS_OSRS243,
 };

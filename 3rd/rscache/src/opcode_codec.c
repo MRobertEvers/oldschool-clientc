@@ -126,30 +126,37 @@
         return size;                                                                               \
     }
 
+/** A type with one layout in every revision: its handler takes no profile. */
 #define WRAP_DECODE_OP(TAG, STRUCT, FN)                                                            \
     static bool cpc_##TAG##_decode_op(                                                             \
-        void* record, int opcode, struct RSCache_Buffer* buffer, unsigned flags)                   \
+        void* record, int opcode, struct RSCache_Buffer* buffer, const struct RSCache* cache)      \
     {                                                                                              \
-        return FN((STRUCT*)record, opcode, buffer, flags);                                         \
+        (void)cache;                                                                               \
+        return FN((STRUCT*)record, opcode, buffer);                                                \
     }
 
-/**
- * Adapt an era-flags function to the hook's type.
- *
- * Needed because these return `int` while the hook is `unsigned`; the wrapper is
- * where that conversion is stated once rather than cast at each call.
- */
-/** Post-decode fixups, adapted to the hook's `void*` form. */
+/** A type whose layout is a revision-table slot: its handler reads the form
+ *  from the profile. */
+#define WRAP_DECODE_OP_PROFILE(TAG, STRUCT, FN)                                                    \
+    static bool cpc_##TAG##_decode_op(                                                             \
+        void* record, int opcode, struct RSCache_Buffer* buffer, const struct RSCache* cache)      \
+    {                                                                                              \
+        return FN((STRUCT*)record, opcode, buffer, cache);                                         \
+    }
+
+/** Post-decode fixups that depend on the profile's form, adapted to the hook. */
 #define WRAP_FINISH(TAG, STRUCT, FN)                                                               \
-    static void cpc_##TAG##_finish(void* record, unsigned flags)                                   \
+    static void cpc_##TAG##_finish(void* record, const struct RSCache* cache)                      \
     {                                                                                              \
-        FN((STRUCT*)record, flags);                                                                \
+        FN((STRUCT*)record, cache);                                                                \
     }
 
-#define WRAP_FLAGS(TAG, FN)                                                                        \
-    static unsigned cpc_##TAG##_flags(const struct RSCache* cache)                                 \
+/** Post-decode fixups that are the same in every layout. */
+#define WRAP_FINISH_ANY_LAYOUT(TAG, STRUCT, FN)                                                    \
+    static void cpc_##TAG##_finish(void* record, const struct RSCache* cache)                      \
     {                                                                                              \
-        return (unsigned)FN(cache);                                                                \
+        (void)cache;                                                                               \
+        FN((STRUCT*)record);                                                                       \
     }
 
 /** An encoder that needs the profile, because its opcode shapes are era-gated. */
@@ -206,7 +213,7 @@ WRAP_INIT(
     hitsplat,
     struct RSCache_Dat2ConfigHitsplat,
     RSCache_Dat2ConfigHitsplatInit)
-WRAP_DECODE_OP(
+WRAP_DECODE_OP_PROFILE(
     hitsplat,
     struct RSCache_Dat2ConfigHitsplat,
     RSCache_Dat2ConfigHitsplatDecodeOp)
@@ -219,9 +226,9 @@ WRAP_BOUND(
     struct RSCache_Dat2ConfigHitsplat,
     RSCache_Dat2ConfigHitsplatEncodeBound)
 /* Group 32 is a hitsplat stream only in the OldSchool lineage — a pre-EoC RS2
- * cache puts something else there entirely. Without this the decoder claimed
- * those bytes and produced thousands of nonsense records. */
-WRAP_FLAGS(hitsplat, RSCache_Dat2ConfigHitsplatFlags)
+ * cache puts something else there entirely, and its revision table names
+ * hitsplat_absent_v1. Without that the decoder claimed those bytes and
+ * produced thousands of nonsense records. */
 
 WRAP_INIT(
     healthbar,
@@ -342,10 +349,7 @@ WRAP_FINISH(
     npc,
     struct RSCache_Dat2ConfigNpc,
     RSCache_Dat2ConfigNpcFinish)
-WRAP_FLAGS(
-    npc,
-    RSCache_Dat2ConfigNpcFlags)
-WRAP_DECODE_OP(
+WRAP_DECODE_OP_PROFILE(
     npc,
     struct RSCache_Dat2ConfigNpc,
     RSCache_Dat2ConfigNpcDecodeOp)
@@ -366,14 +370,11 @@ WRAP_INIT(
     loc,
     struct RSCache_Dat2ConfigLoc,
     RSCache_Dat2ConfigLocInit)
-WRAP_FINISH(
+WRAP_FINISH_ANY_LAYOUT(
     loc,
     struct RSCache_Dat2ConfigLoc,
     RSCache_Dat2ConfigLocFinish)
-WRAP_FLAGS(
-    loc,
-    RSCache_Dat2ConfigLocFlags)
-WRAP_DECODE_OP(
+WRAP_DECODE_OP_PROFILE(
     loc,
     struct RSCache_Dat2ConfigLoc,
     RSCache_Dat2ConfigLocDecodeOp)
@@ -394,10 +395,7 @@ WRAP_INIT(
     obj,
     struct RSCache_Dat2ConfigObj,
     RSCache_Dat2ConfigObjInit)
-WRAP_FLAGS(
-    obj,
-    RSCache_Dat2ConfigObjFlags)
-WRAP_DECODE_OP(
+WRAP_DECODE_OP_PROFILE(
     obj,
     struct RSCache_Dat2ConfigObj,
     RSCache_Dat2ConfigObjDecodeOp)
@@ -437,9 +435,9 @@ WRAP_BOUND(
  *
  * Its layouts are canonical forms (src/forms/seq/, seq_osrs_v1..v3 and
  * seq_rs2_v1..v2) and `RSCache_Dat2ConfigSequenceDecodeProfile` runs the one the
- * profile's revision names through the opcode-stream driver. A `decode_op` here
- * would have to pick that form per call from `flags`, which this interface
- * carries and forms refuse; a server-side seq that ever needs fields delegates
+ * profile's revision names through the opcode-stream driver. No typed
+ * per-opcode entry exists for it yet (loc, npc, obj and hitsplat have one,
+ * taking the profile); a server-side seq that ever needs fields delegates
  * with `RSCache_OpStreamDecodeOp(form, ...)` on the form it already holds. The
  * dat1 row below does take `decode_op`: dat1 has one layout (seq_jag_v1), and
  * `RSCache_Dat1ConfigSeqDecodeOp` is that form's per-opcode entry.
@@ -843,13 +841,13 @@ cpc_d1component_decode(
       .record_init = cpc_##TAG##_init,                                                             \
       .record_finish = NULL,                                                                       \
       .record_free = FREE,                                                                         \
-      .flags_for = NULL,                                                                           \
       .decode_op = cpc_##TAG##_decode_op,                                                          \
       .decode = NULL,                                                                              \
       .encode = cpc_##TAG##_encode,                                                                \
       .encode_bound = cpc_##TAG##_bound }
 
-/** Like ROW, for a type whose opcodes are era-gated and so needs `flags_for`. */
+/** Like ROW, for a type whose layout is a revision-table slot and whose record
+ *  needs fixing up once the stream ends. */
 #define ROW_ERA(NAME, TYPE, EPOCH, STRUCT, TAG, FREE)                                              \
     { .name = NAME,                                                                                \
       .type = TYPE,                                                                                \
@@ -858,13 +856,12 @@ cpc_d1component_decode(
       .record_init = cpc_##TAG##_init,                                                             \
       .record_finish = cpc_##TAG##_finish,                                                         \
       .record_free = FREE,                                                                         \
-      .flags_for = cpc_##TAG##_flags,                                                              \
       .decode_op = cpc_##TAG##_decode_op,                                                          \
       .decode = NULL,                                                                              \
       .encode = cpc_##TAG##_encode,                                                                \
       .encode_bound = cpc_##TAG##_bound }
 
-/** Era-gated, with nothing to fix up once the stream ends. */
+/** A revision-table layout, with nothing to fix up once the stream ends. */
 #define ROW_ERA_NOFINISH(NAME, TYPE, EPOCH, STRUCT, TAG, FREE)                                     \
     { .name = NAME,                                                                                \
       .type = TYPE,                                                                                \
@@ -873,7 +870,6 @@ cpc_d1component_decode(
       .record_init = cpc_##TAG##_init,                                                             \
       .record_finish = NULL,                                                                       \
       .record_free = FREE,                                                                         \
-      .flags_for = cpc_##TAG##_flags,                                                              \
       .decode_op = cpc_##TAG##_decode_op,                                                          \
       .decode = NULL,                                                                              \
       .encode = cpc_##TAG##_encode,                                                                \
@@ -889,7 +885,6 @@ cpc_d1component_decode(
       .record_init = cpc_##TAG##_init,                                                             \
       .record_finish = NULL,                                                                       \
       .record_free = FREE,                                                                         \
-      .flags_for = NULL,                                                                           \
       .decode_op = NULL,                                                                           \
       .decode = cpc_##TAG##_decode,                                                                \
       .encode = cpc_##TAG##_encode,                                                                \
@@ -904,7 +899,6 @@ cpc_d1component_decode(
       .record_init = cpc_##TAG##_init,                                                             \
       .record_finish = NULL,                                                                       \
       .record_free = FREE,                                                                         \
-      .flags_for = NULL,                                                                           \
       .decode_op = NULL,                                                                           \
       .decode = cpc_##TAG##_decode,                                                                \
       .encode = NULL,                                                                              \
@@ -1153,7 +1147,6 @@ RSCache_OpcodeStreamDecode(
     int size)
 {
     struct RSCache_Buffer buffer;
-    unsigned flags;
 
     assert(codec != NULL);
     assert(codec->decode_op != NULL);
@@ -1161,7 +1154,7 @@ RSCache_OpcodeStreamDecode(
     assert(src != NULL);
     assert(size > 0);
 
-    flags = codec->flags_for ? codec->flags_for(cache) : 0u;
+    assert(cache != NULL);
     RSCache_BufferInit(&buffer, (uint8_t*)src, (uint32_t)size);
 
     for( ;; )
@@ -1176,14 +1169,14 @@ RSCache_OpcodeStreamDecode(
         /* An opcode the codec declines ends the record: its payload width is
          * unknown, so skipping it would resynchronise on garbage. The caller sees
          * the shortfall in the return value. */
-        if( !codec->decode_op(record, opcode, &buffer, flags) )
+        if( !codec->decode_op(record, opcode, &buffer, cache) )
             break;
     }
     /* Runs even on a short stream: a record that stopped early still needs its
      * derived fields, and leaving them unset is the difference between a record
      * that re-encodes and one that quietly does not. */
     if( codec->record_finish )
-        codec->record_finish(record, flags);
+        codec->record_finish(record, cache);
     return (int)buffer.position;
 }
 

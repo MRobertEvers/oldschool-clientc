@@ -30,12 +30,10 @@ bool
 RSCache_Dat1ConfigSeqDecodeOp(
     struct RSCache_Dat1ConfigSeq* seq,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
     struct RSCache_OpState state;
 
-    (void)flags; /* dat1 seq has no era-dependent opcode. */
     assert(seq);
     assert(buffer);
     RSCache_OpStateInit(&state, &seq_jag_v1);

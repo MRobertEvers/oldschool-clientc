@@ -200,8 +200,9 @@ struct RSCache_Model
  * the last two bytes, and a single cache holds a mix (osrs230 is ~89% V2 and ~11%
  * V3). The layouts themselves are canonical forms (src/forms/model/model_forms.h);
  * this enum survives for `RSCache_ModelProvenance::format`, for
- * RSCache_ModelEncodeFormat and for RSCache_ModelCodecVersion, all of which
- * callers outside the library read. RSCache_ModelFormForFormat maps an id to its
+ * RSCache_ModelEncodeFormat and for `RSCache_ModelForm::format` (what
+ * RSCache_ModelAuthorForm(profile)->format would write), all of which callers
+ * outside the library read. RSCache_ModelFormForFormat maps an id to its
  * form (V2 -> model_ext_v2, V3 -> model_mat_v2).
  */
 enum RSCache_ModelFormat
@@ -377,15 +378,6 @@ RSCache_ModelAuthorForm(const struct RSCache* profile);
 
 void
 RSCache_ModelProvenanceFree(struct RSCache_ModelProvenance* provenance);
-
-/**
- * Which format this cache would write: RSCache_ModelAuthorForm(cache)->format.
- *
- * Only meaningful for authoring a new model — a *decode* goes by the stamp,
- * because the format travels with the file and a single cache mixes them.
- */
-int
-RSCache_ModelCodecVersion(const struct RSCache* cache);
 
 /**
  * Encode a model.

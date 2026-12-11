@@ -83,6 +83,8 @@ oracle_SoundEffectFree(struct RSCache_SoundEffect* effect);
 static void
 oracle_SoundBankFree(struct RSCache_SoundBank* bank);
 
+#include "oracle_enter.h"
+
 /* ---- BEGIN ORACLE: src/datatypes/sound_synth.c at d77a438d (pre-forms) ---- */
 
 
@@ -852,6 +854,8 @@ oracle_SoundBankFree(struct RSCache_SoundBank* bank)
 }
 
 /* ---- END ORACLE sound_synth.c ---- */
+
+#include "oracle_leave.h"
 
 /* ---- BEGIN ORACLE: src/datatypes/sound_render.c at d77a438d (pre-forms) ---- */
 
@@ -2933,8 +2937,8 @@ t_check_slots_against_oracle(
     const struct RSCache* profile,
     const struct RSCache_SoundSlots* slots)
 {
-    int flags = oracle_SoundFlags(profile);
-    int codec = oracle_SoundCodecVersion(profile);
+    int flags = oracle_SoundFlags(ORACLE_OF(profile));
+    int codec = oracle_SoundCodecVersion(ORACLE_OF(profile));
     RSCACHE_CHECK(
         slots->synth == ((flags & RSCACHE_SOUND_HAS_FILTER) ? &RSCACHE_SYNTH_V2 : &RSCACHE_SYNTH_V1));
     RSCACHE_CHECK(

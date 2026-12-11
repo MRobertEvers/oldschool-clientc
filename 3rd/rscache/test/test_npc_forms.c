@@ -107,6 +107,8 @@
 #define RSCache_Dat1ConfigNpcEncodeBound Old_Dat1ConfigNpcEncodeBound
 #define RSCache_Dat1ConfigNpcEncode Old_Dat1ConfigNpcEncode
 
+#include "oracle_enter.h"
+
 /* The oracle's public functions, renamed. Declared up front because the copies
  * call each other before their definitions. */
 int Old_Dat2ConfigNpcCodecVersion(const struct RSCache*);
@@ -146,6 +148,8 @@ struct RSCache_Dat1ConfigNpcList
 #include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
 #include "npc_oracle/dat2_config_npc_old.inc"
 #include "npc_oracle/dat1_config_npc_old.inc"
+
+#include "oracle_leave.h"
 // clang-format on
 #pragma GCC diagnostic pop
 
@@ -380,7 +384,7 @@ static const struct NpcForm k_npc_forms[] = {
 };
 #define NPC_FORM_COUNT ((int)(sizeof(k_npc_forms) / sizeof(k_npc_forms[0])))
 
-static struct RSCache g_hand[NPC_FORM_COUNT];
+static struct RSCacheOracle g_hand[NPC_FORM_COUNT];
 static struct RSCache g_rev[NPC_FORM_COUNT];
 
 static void
@@ -388,7 +392,7 @@ npc_profiles_init(void)
 {
     for( int i = 0; i < NPC_FORM_COUNT; i++ )
     {
-        struct RSCache hand = RSCache_ProfileZero();
+        struct RSCacheOracle hand = oracle_profile((struct RSCache[1]){ RSCache_ProfileZero() });
         hand.game = k_npc_forms[i].game;
         hand.epoch = RSCACHE_EPOCH_DAT2;
         hand.revision = k_npc_forms[i].revision;
@@ -1132,7 +1136,7 @@ static long g_npc_log_bytes = 0;
 static void
 npc_per_op_old(
     struct RSCache_Dat2ConfigNpc* npc,
-    const struct RSCache* profile,
+    const struct RSCacheOracle* profile,
     char* data,
     int size)
 {
@@ -1157,7 +1161,7 @@ npc_per_op_old(
  * so the old decoder read on as if it were empty; the new one rejects it. */
 static bool
 npc_params_truncated(
-    const struct RSCache* profile,
+    const struct RSCacheOracle* profile,
     char* data,
     int size)
 {
@@ -1205,7 +1209,6 @@ npc_per_op_new(
 {
     memset(npc, 0, sizeof(*npc));
     RSCache_Dat2ConfigNpcInit(npc);
-    unsigned flags = (unsigned)RSCache_Dat2ConfigNpcFlags(profile);
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     while( buffer.position < buffer.size )
@@ -1213,10 +1216,10 @@ npc_per_op_new(
         int opcode = g1(&buffer);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigNpcDecodeOp(npc, opcode, &buffer, flags) )
+        if( !RSCache_Dat2ConfigNpcDecodeOp(npc, opcode, &buffer, profile) )
             break;
     }
-    RSCache_Dat2ConfigNpcFinish(npc, flags);
+    RSCache_Dat2ConfigNpcFinish(npc, profile);
 }
 
 /*
@@ -1569,7 +1572,7 @@ test_npc_dat2(void)
     for( int j = 0; j < NPC_FORM_COUNT; j++ )
     {
         RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&g_hand[j]), k_npc_forms[j].flags);
-        struct RSCache pinned = oracle_historical_pins(g_rev[j]);
+        struct RSCacheOracle pinned = oracle_historical_pins(g_rev[j]);
         RSCACHE_CHECK_EQ(Old_Dat2ConfigNpcFlags(&pinned), k_npc_forms[j].flags);
         RSCACHE_CHECK(g_rev[j].rev->npc.npc == k_npc_forms[j].form);
         for( int n = 0; n < per_form; n++ )
@@ -1699,7 +1702,7 @@ test_npc_hooks(void)
             a.footprint_size = b.footprint_size = rnd_edge(0, 0xFFFF);
         }
         Old_Dat2ConfigNpcFinish(&a, k_npc_forms[j].flags);
-        RSCache_Dat2ConfigNpcFinish(&b, k_npc_forms[j].flags);
+        RSCache_Dat2ConfigNpcFinish(&b, &g_rev[j]);
         RSCACHE_CHECK(npc_diff(&a, &b) == NULL);
     }
 }
@@ -1866,7 +1869,7 @@ jag_per_op_compare(
     while( more_b && bb.position < bb.size )
     {
         int op = g1(&bb);
-        more_b = op != 0 && RSCache_Dat1ConfigNpcDecodeOp(&b, op, &bb, 0);
+        more_b = op != 0 && RSCache_Dat1ConfigNpcDecodeOp(&b, op, &bb);
     }
     g_jag_decodes++;
     /* EXEMPTION (D1): the new DecodeOp refuses the opcode whose read ran out
@@ -2295,7 +2298,7 @@ test_slots(void)
         }
 
         /* The oracle reads the npc pin the profile function used to set. */
-        struct RSCache pinned = oracle_historical_pins(profile);
+        struct RSCacheOracle pinned = oracle_historical_pins(profile);
         int old_flags = Old_Dat2ConfigNpcFlags(&pinned);
         const struct RSCache_OpForm* want = npc_form_of_flags((unsigned)old_flags);
         bool dat1 = profile.epoch == RSCACHE_EPOCH_DAT1;
@@ -2397,7 +2400,7 @@ test_real_cache(
     bool ok = RSCache_ProfileByName(profile_name, &profile);
     RSCACHE_CHECK(ok);
     RSCache_Dat2DiskSetProfile(disk, &profile);
-    struct RSCache hand = RSCache_ProfileZero();
+    struct RSCacheOracle hand = oracle_profile((struct RSCache[1]){ RSCache_ProfileZero() });
     hand.game = RSCACHE_GAME_OLDSCHOOL;
     hand.epoch = RSCACHE_EPOCH_DAT2;
     hand.revision = revision;

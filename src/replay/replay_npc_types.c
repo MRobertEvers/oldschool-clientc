@@ -91,9 +91,6 @@ ReplayNpcTypes_NewFromCacheDir(
         RSCache_Dat2DiskFree(disk);
         return NULL;
     }
-    /* Decoded as the client's npc load decodes them: its profile, at the
-     * group's own revision (the head-icon shape is gated on it). */
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     assert(files);
     for( int i = 0; i < files->file_count; i++ )

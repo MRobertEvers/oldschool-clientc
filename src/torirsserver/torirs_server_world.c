@@ -139,17 +139,6 @@ ToriRSServer_WorldCacheDir(void)
     return g_cache_dir;
 }
 
-struct RSCache
-ToriRSServer_CacheProfile(void)
-{
-    struct RSCache profile = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, TORIRSSERVER_CACHE_REVISION, RSCACHE_QUIRK_NONE);
-
-    /* TORIRSSERVER_CACHE_REVISION names a revision 3rd/rscache has no table for. */
-    assert(profile.rev);
-    return profile;
-}
-
 int
 ToriRSServer_CacheOpen(
     struct ToriRSServer* srv,

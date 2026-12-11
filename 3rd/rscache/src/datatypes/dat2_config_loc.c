@@ -24,12 +24,11 @@
  */
 
 /*
- * Flag word <-> form. The RSCACHE_CONFIG_LOC_DECODE_* words are what callers
- * outside the library still hold (the client's dat1 loader and loc scan,
- * cachepack's cp_loc, opcode_codec's per-opcode path, tests): each word a
- * profile could be given names exactly one layout. Nothing inside a decode or
- * encode body tests a flag; this table is the only place the words meet the
- * forms.
+ * Form -> flag word. The RSCACHE_CONFIG_LOC_DECODE_* words are what
+ * RSCache_Dat2ConfigLocFlags answers for the one caller outside the library
+ * that still reads them, cachepack's cp_loc (which tests bits as features of
+ * the layout), and tests. Nothing inside a decode or encode body tests a
+ * flag; this table is the only place the words meet the forms.
  */
 static const struct
 {
@@ -54,22 +53,6 @@ static const struct
 };
 
 #define LOC_FLAG_FORM_COUNT ((int)(sizeof(k_loc_flag_forms) / sizeof(k_loc_flag_forms[0])))
-
-/* The form a flag word names. A word no layout has (LARGE_MODEL_IDS on an
- * OldSchool stream, KRONOS with the 220 payloads, ...) is a caller's bug: no
- * revision produces it and there is no form to decode it with. */
-static const struct RSCache_OpForm*
-loc_form_for_flags(int flags)
-{
-    for( int i = 0; i < LOC_FLAG_FORM_COUNT; i++ )
-    {
-        if( k_loc_flag_forms[i].flags == flags )
-            return k_loc_flag_forms[i].form;
-    }
-    fprintf(stderr, "RSCache_Dat2ConfigLoc: no loc form for flags 0x%x\n", (unsigned)flags);
-    assert(!"no loc form for these RSCACHE_CONFIG_LOC_DECODE_* flags");
-    return NULL;
-}
 
 static int
 loc_flags_for_form(const struct RSCache_OpForm* form)
@@ -203,7 +186,7 @@ RSCache_Dat2ConfigLocEncode(
 }
 
 /*
- * One opcode of a loc record, through the form `flags` names: the per-opcode
+ * One opcode of a loc record, through the form the profile's revision names: the per-opcode
  * entry point (opcode_codec.c's loc row). The presence bookkeeping is the
  * form's, as in a whole-record decode; a code the form does not list is
  * reported exactly as a whole-record decode reports it (the form's `unknown`
@@ -214,11 +197,12 @@ RSCache_Dat2ConfigLocDecodeOp(
     struct RSCache_Dat2ConfigLoc* loc,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags)
+    const struct RSCache* cache)
 {
     assert(loc);
     assert(buffer);
-    const struct RSCache_OpForm* form = loc_form_for_flags((int)flags);
+    assert(cache);
+    const struct RSCache_OpForm* form = loc_form_for_profile(cache);
     struct RSCache_OpState state;
     RSCache_OpStateInit(&state, form);
 
@@ -232,11 +216,8 @@ RSCache_Dat2ConfigLocDecodeOp(
 }
 
 void
-RSCache_Dat2ConfigLocFinish(
-    struct RSCache_Dat2ConfigLoc* loc,
-    unsigned flags)
+RSCache_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc* loc)
 {
-    (void)flags;
     assert(loc);
     loc_finish_fixups(loc);
 }

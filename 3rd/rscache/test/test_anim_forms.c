@@ -95,6 +95,8 @@
 #define RSCache_Dat2FramemapEncodeCodec Old_Dat2FramemapEncodeCodec
 #define RSCache_Dat2FramemapFree Old_Dat2FramemapFree
 
+#include "oracle_enter.h"
+
 int Old_Dat2FrameCodecVersion(const struct RSCache* cache);
 struct RSCache_Dat2Frame* Old_Dat2FrameNewDecodeCodec(
     int, struct RSCache_Dat2Framemap*, char*, int, int);
@@ -128,6 +130,8 @@ void Old_Dat2FramemapFree(struct RSCache_Dat2Framemap*);
 #include "anim_oracle/dat2_frame_old.inc"
 #include "anim_oracle/dat2_framemap_old.inc"
 
+#include "oracle_leave.h"
+
 #undef RSCache_Dat2FrameCodecVersion
 #undef RSCache_Dat2FrameNewDecodeCodec
 #undef RSCache_Dat2FrameNewDecodeProfile
@@ -159,17 +163,18 @@ void Old_Dat2FramemapFree(struct RSCache_Dat2Framemap*);
  * 290fbfdb). The oracle's CodecVersion reads them; a profile made today has
  * none, so they are given back here.
  */
-static struct RSCache
-anim_oracle_pins(struct RSCache p)
+static struct RSCacheOracle
+anim_oracle_pins(struct RSCache real)
 {
+    struct RSCacheOracle p = oracle_profile(&real);
     if( p.game != RSCACHE_GAME_RS2 || p.epoch != RSCACHE_EPOCH_DAT2 )
         return p;
     if( p.revision == 530 || p.revision == 558 )
-        p.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
+        p.codec[ORACLE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     if( p.revision == 634 || p.revision == 643 || p.revision == 727 )
     {
-        p.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
-        p.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
+        p.codec[ORACLE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
+        p.codec[ORACLE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
     }
     return p;
 }
@@ -228,7 +233,7 @@ test_pins(void)
         RSCACHE_CHECK(pin != NULL);
         if( !pin )
             continue;
-        struct RSCache old = anim_oracle_pins(profile_for(t));
+        struct RSCacheOracle old = anim_oracle_pins(profile_for(t));
         RSCACHE_CHECK_EQ(Old_Dat2FrameCodecVersion(&old), pin->frame);
         RSCACHE_CHECK_EQ(Old_Dat2FramemapCodecVersion(&old), pin->framemap);
     }
@@ -1150,7 +1155,7 @@ test_profiles(void)
         RSCACHE_CHECK(t->anim.framemap == FRAMEMAP_FORMS[pin->framemap - 1]);
 
         struct RSCache pn = profile_for(t);
-        struct RSCache po = anim_oracle_pins(pn);
+        struct RSCacheOracle po = anim_oracle_pins(pn);
         RSCACHE_CHECK(RSCache_ProfileRev(&pn) == t);
 
         for( int round = 0; round < 40; round++ )
@@ -1280,7 +1285,7 @@ corpus_one(const char* dir, const char* profile_name)
         return;
     }
     RSCache_Dat2DiskSetProfile(disk, &p);
-    struct RSCache po = anim_oracle_pins(p);
+    struct RSCacheOracle po = anim_oracle_pins(p);
     struct corpus_counts c;
     memset(&c, 0, sizeof(c));
 
@@ -1479,8 +1484,14 @@ static void
 test_corpus(const char* root)
 {
     RSCACHE_TEST_GROUP("(e) every frame / framemap / animaya / skeletal base of real caches");
-    /* osrs236/237: the frames whose headers the old decoder asserted on (F1). */
-    static const char* const names[] = { "osrs230", "osrs236", "osrs237", "osrs239", "osrs243" };
+    /* osrs236/237 carry the frames whose headers the old decoder asserted
+     * on (F1). */
+    /* Every OldSchool layout the tables name, where the corpus has a cache
+     * (tools/fetch_cache_osrs*.sh; cache.osrs184 is the real Jagex 184). */
+    static const char* const names[] = {
+        "osrs184", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
+        "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+    };
     for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {
         char dir[1024];
@@ -1497,7 +1508,7 @@ main(int argc, char** argv)
     test_framemaps();
     test_frames();
     test_profiles();
-    /* The real caches: the root holding cache.osrs230/239/243 (default ../..,
+    /* The real caches: the root holding the cache.osrs<N> corpus (default ../..,
      * the repository root when run from 3rd/rscache). Missing ones are skipped. */
     test_corpus(argc > 1 ? argv[1] : "../..");
     return rscache_test_report("anim-forms");

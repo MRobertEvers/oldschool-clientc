@@ -33,9 +33,24 @@ static const char* CACHE_DIRS[] = {
     "cache.kronos",
     "cache.osrs184",
     "cache.osrs230",
+    "cache.osrs231",
+    "cache.osrs232",
+    "cache.osrs233",
+    "cache.osrs234",
+    "cache.osrs235",
+    "cache.osrs236",
+    "cache.osrs237",
+    "cache.osrs238",
     "cache.osrs239",
+    "cache.osrs241",
+    "cache.osrs242",
+    "cache.osrs243",
+    "cache.rs530",
+    "cache.rs558",
+    "cache.rs634",
     "cache.643",
     "cache.rs643",
+    "cache.rs727",
 };
 
 struct cache_profile_entry
@@ -46,13 +61,29 @@ struct cache_profile_entry
 
 static const struct cache_profile_entry CACHE_PROFILES[] = {
     { "cache.kronos", "kronos" },
-    /* Kronos-shaped: its locs consume exactly only with the Kronos quirk
-     * (EXCEPTIONS.md D9). "osrs184" names the stock build. */
-    { "cache.osrs184", "kronos" },
+    /* The real Jagex 184 dump (OpenRS2 #109). Its locs have no retain byte
+     * after 78/79 (EXCEPTIONS.md D9 found that on this shape first), which
+     * the stock osrs184 table now names. */
+    { "cache.osrs184", "osrs184" },
     { "cache.osrs230", "osrs230" },
     { "cache.osrs239", "osrs239" },
+    { "cache.osrs231", "osrs231" },
+    { "cache.osrs232", "osrs232" },
+    { "cache.osrs233", "osrs233" },
+    { "cache.osrs234", "osrs234" },
+    { "cache.osrs235", "osrs235" },
+    { "cache.osrs236", "osrs236" },
+    { "cache.osrs237", "osrs237" },
+    { "cache.osrs238", "osrs238" },
+    { "cache.osrs241", "osrs241" },
+    { "cache.osrs242", "osrs242" },
+    { "cache.osrs243", "osrs243" },
+    { "cache.rs530", "rs530" },
+    { "cache.rs558", "rs558" },
+    { "cache.rs634", "rs634" },
     { "cache.643", "643" },
     { "cache.rs643", "643" },
+    { "cache.rs727", "rs727" },
 };
 
 /** Revision name for a labelled cache directory, or NULL when unmapped. */
@@ -172,10 +203,11 @@ struct consumption_allowance
 
 static const struct consumption_allowance CONSUMPTION_ALLOWANCES[] = {
     /* Sequence 8127 carries a 291-frame opcode-1 block and then an opcode the v1
-     * codec does not know, so the decode stops at 1863 of 2631 bytes. Kronos is a
-     * custom client build, so a record with a newer field than its archive revision
-     * implies is plausible; the specific opcode has not been identified and is not
-     * guessed at. One record in 8526. */
+     * codec does not know, so the decode stops at 1863 of 2631 bytes. Not a Kronos
+     * oddity: the real Jagex 184 dump (OpenRS2 #109, cache.osrs184) carries the same
+     * record, and seq_osrs_v1 leaves 768 of its bytes unread there too
+     * (tools/formcensus). The opcode has not been identified and is not guessed at.
+     * One record in 8523. */
     { "sequence", "cache.kronos", 1, "seq 8127: unknown opcode after a 291-frame block" },
     { "sequence", "cache.osrs184", 1, "seq 8127: unknown opcode after a 291-frame block" },
 };
@@ -320,7 +352,6 @@ scan_config_group(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, archive->revision);
 
     struct RSCache_FileList* files =
         RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -352,7 +383,6 @@ scan_table_archives(
     const char* root,
     const char* cache_dir,
     int table_id,
-    enum RSCache_Type type,
     record_visitor visit,
     struct tally* tally)
 {
@@ -376,7 +406,6 @@ scan_table_archives(
         RSCache_Dat2DiskFree(disk);
         return;
     }
-    RSCache_ProfileSetGroupRevision(&profile, type, table->version);
 
     /* Cap the sweep: some of these tables hold tens of thousands of archives and
      * every one is a separate sector-chain read. A few thousand is ample to catch a
@@ -2225,7 +2254,7 @@ static bool
 sequence_equal(
     const struct RSCache_Dat2ConfigSequence* lhs,
     const struct RSCache_Dat2ConfigSequence* rhs,
-    int codec_version)
+    const struct RSCache_OpForm* form)
 {
     if( lhs->frame_count != rhs->frame_count || lhs->frame_step != rhs->frame_step ||
         lhs->stretches != rhs->stretches || lhs->forced_priority != rhs->forced_priority ||
@@ -2286,12 +2315,12 @@ sequence_equal(
             return false;
         /* v1 packs three fields into 24 bits, so retain and weight have nowhere to
          * live and are not expected to survive. */
-        if( codec_version != RSCACHE_CODEC_SEQUENCE_V1 )
+        if( form != &seq_osrs_v1 )
         {
             if( want->retain != got->retain )
                 return false;
         }
-        if( codec_version == RSCACHE_CODEC_SEQUENCE_V3 && want->weight != got->weight )
+        if( form == &seq_osrs_v3 && want->weight != got->weight )
             return false;
     }
 
@@ -2305,7 +2334,7 @@ visit_sequence(
     int size,
     struct tally* tally)
 {
-    int codec = RSCache_Dat2ConfigSequenceCodecVersion(profile);
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(profile)->seq.seq;
 
     struct RSCache_Dat2ConfigSequence first;
     struct RSCache_Dat2ConfigSequence second;
@@ -2326,7 +2355,7 @@ visit_sequence(
         return;
     }
 
-    uint32_t written = RSCache_Dat2ConfigSequenceEncodeCodec(&first, codec, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigSequenceEncode(profile, &first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2337,7 +2366,7 @@ visit_sequence(
     note_bytes(tally, encoded, written, data, size);
 
     RSCache_Dat2ConfigSequenceDecodeProfile(&second, profile, (char*)encoded, (int)written);
-    if( sequence_equal(&first, &second, codec) )
+    if( sequence_equal(&first, &second, form) )
         tally->semantic_ok++;
 
     RSCache_Dat2ConfigSequenceFreeInplace(&first);
@@ -2393,15 +2422,13 @@ main(int argc, char** argv)
     {
         const char* name;
         int table_id;
-        enum RSCache_Type type;
         record_visitor visit;
     };
     static const struct table_case TABLE_CASES[] = {
-        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, RSCACHE_TYPE_FRAMEMAP, visit_framemap },
-        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, RSCACHE_TYPE_SPRITE, visit_sprites },
-        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, RSCACHE_TYPE_CLIENTSCRIPT,
-          visit_clientscript },
-        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, RSCACHE_TYPE_MODEL, visit_model },
+        { "framemap", RSCACHE_DAT2_OSRS_TABLE_SKELETONS, visit_framemap },
+        { "sprites", RSCACHE_DAT2_OSRS_TABLE_SPRITES, visit_sprites },
+        { "cs2script", RSCACHE_DAT2_OSRS_TABLE_CLIENTSCRIPT, visit_clientscript },
+        { "model", RSCACHE_DAT2_OSRS_TABLE_MODELS, visit_model },
     };
 
     int scanned_any = 0;
@@ -2427,7 +2454,6 @@ main(int argc, char** argv)
                 root,
                 CACHE_DIRS[d],
                 TABLE_CASES[c].table_id,
-                TABLE_CASES[c].type,
                 TABLE_CASES[c].visit,
                 &tally);
             if( tally.records > 0 )

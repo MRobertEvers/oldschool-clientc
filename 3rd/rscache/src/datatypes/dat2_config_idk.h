@@ -73,8 +73,7 @@ bool
 RSCache_Dat2ConfigIdkDecodeOp(
     struct RSCache_Dat2ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 void
 RSCache_Dat2ConfigIdkFree(struct RSCache_Dat2ConfigIdk* idk);

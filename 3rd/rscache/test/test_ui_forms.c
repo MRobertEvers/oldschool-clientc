@@ -84,6 +84,8 @@ struct Old_Dat2ComponentDecodeRev
 // clang-format off
 #define RSCache_Dat2ComponentDecodeRev Old_Dat2ComponentDecodeRev
 #include "oracle_writers.h" /* EXEMPTION (D3): the old writers */
+#include "oracle_enter.h"
+
 #include "misc_oracle/dat2_component_old_names.h"
 #include "misc_oracle/dat2_component_old.inc"
 #include "misc_oracle/dat2_component_old_unnames.h"
@@ -91,6 +93,8 @@ struct Old_Dat2ComponentDecodeRev
 #include "misc_oracle/dat1_config_component_old_names.h"
 #include "misc_oracle/dat1_config_component_old.inc"
 #include "misc_oracle/dat1_config_component_old_unnames.h"
+
+#include "oracle_leave.h"
 // clang-format on
 
 #include "misc_oracle/profile_names.h"
@@ -341,7 +345,7 @@ test_slots(void)
         for( int r = 0; r < INDEX_REVISIONS; r++ )
         {
             const struct RSCache_ComponentForm* want =
-                old_rev_form(Old_Dat2ComponentDecodeRevFromProfile(&profile, k_index_revisions[r]));
+                old_rev_form(Old_Dat2ComponentDecodeRevFromProfile(ORACLE_OF(&profile), k_index_revisions[r]));
             struct RSCache_Dat2ComponentDecodeRev got =
                 RSCache_Dat2ComponentDecodeRevFromProfile(&profile, k_index_revisions[r]);
             if( got.form != want || profile.rev->misc.component != want )
@@ -648,9 +652,9 @@ test_dat1_slots(void)
         if( !profile.rev )
             continue;
         /* The deleted rev_dat1_lc225.c pin, restated for the oracle. */
-        struct RSCache old_profile = profile;
+        struct RSCacheOracle old_profile = oracle_profile(&profile);
         if( profile.rev == &RSCACHE_REV_LC225 )
-            old_profile.codec[RSCACHE_TYPE_COMPONENT] = 1;
+            old_profile.codec[ORACLE_TYPE_COMPONENT] = 1;
         const struct RSCache_Dat1ComponentForm* want =
             old_codec_form(Old_Dat1ConfigComponentCodecVersion(&old_profile));
         if( profile.rev->misc.component_jag != want )

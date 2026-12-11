@@ -567,7 +567,6 @@ npc_decode_tracked(
     struct RSCache_Dat2ConfigNpc* out,
     int* out_stop_opcode)
 {
-    int flags = RSCache_Dat2ConfigNpcFlags(profile);
     struct RSCache_Buffer buffer;
 
     /* The library's own entry point callocs before Init, so Init does not zero
@@ -590,14 +589,14 @@ npc_decode_tracked(
             *out_stop_opcode = -1;
             break;
         }
-        if( !RSCache_Dat2ConfigNpcDecodeOp(out, opcode, &buffer, (unsigned)flags) )
+        if( !RSCache_Dat2ConfigNpcDecodeOp(out, opcode, &buffer, profile) )
         {
             *out_stop_opcode = opcode;
             break;
         }
     }
 
-    RSCache_Dat2ConfigNpcFinish(out, (unsigned)flags);
+    RSCache_Dat2ConfigNpcFinish(out, profile);
 }
 
 static int
@@ -637,10 +636,7 @@ walk_npcs(
             continue;
         }
 
-        /* The group's own revision selects the codec variant for records inside
-         * it — a cache can hold groups written at different times. */
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
@@ -790,7 +786,6 @@ obj_decode_tracked(
     int* out_consumed,
     int* out_stop_opcode)
 {
-    int flags = RSCache_Dat2ConfigObjFlags(profile);
     struct RSCache_Buffer buffer;
 
     memset(out, 0, sizeof(*out));
@@ -814,7 +809,7 @@ obj_decode_tracked(
             *out_stop_opcode = -1;
             break;
         }
-        if( !RSCache_Dat2ConfigObjDecodeOp(out, opcode, &buffer, (unsigned)flags) )
+        if( !RSCache_Dat2ConfigObjDecodeOp(out, opcode, &buffer, profile) )
         {
             /* Back up over the opcode byte: nothing after it was consumed. */
             *out_consumed = (int)buffer.position - 1;
@@ -862,7 +857,6 @@ walk_objs(
         }
 
         struct RSCache local = *profile;
-        RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_OBJ, archive->revision);
 
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);

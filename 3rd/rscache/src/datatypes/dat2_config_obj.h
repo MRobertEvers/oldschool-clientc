@@ -283,29 +283,12 @@ struct RSCache_Dat2ConfigObj
 #define RSCACHE_CONFIG_OBJ_DECODE_RS2_634 64
 
 /*
- * Codec ids: names for the obj forms, answered by
- * RSCache_Dat2ConfigObjCodecVersion from the profile's revision table
- * (src/revisions/slots/slots_obj.h says which revision calls which form).
- */
-#define RSCACHE_CODEC_OBJ_DEFAULT 1
-/** RS2 build 670+: varuint model ids and the later opcode set. */
-#define RSCACHE_CODEC_OBJ_RS2_BUILD670 2
-/** RS2 rev 530: bare 23/25 model ids plus opcodes 96 and 121-130. */
-#define RSCACHE_CODEC_OBJ_RS2_530 3
-/** RS2 rev 634/643: the 530 table plus opcodes 18, 132 and 134. */
-#define RSCACHE_CODEC_OBJ_RS2_634 4
-
-/*
  * The layouts are canonical forms (src/forms/obj/obj_forms.h); a revision
- * names the one it decodes and the one it encodes (`cache->rev->obj`). The
- * flag words above and the codec ids are what these two answer for callers
- * outside the library -- each word names one form, and no decoder or encoder
- * tests a bit of it.
+ * names the one it decodes and encodes with (`cache->rev->obj`). The flag
+ * words above are what RSCache_Dat2ConfigObjFlags answers for callers outside
+ * the library -- each word names one form, and no decoder or encoder tests a
+ * bit of it.
  */
-
-/** Which obj codec this cache uses (RSCACHE_CODEC_OBJ_*). */
-int
-RSCache_Dat2ConfigObjCodecVersion(const struct RSCache* cache);
 
 /**
  * The flag word naming the form this cache's objs are decoded with: 0, a
@@ -378,16 +361,16 @@ RSCache_Dat2ConfigObjInit(struct RSCache_Dat2ConfigObj* object);
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
  *
  * The extension point a server-side obj record delegates through. See
- * `opcode_codec.h`. `flags` is not optional: it is RSCache_Dat2ConfigObjFlags'
- * answer and names the form (opcodes 160 and 200-202 exist only from rev
- * 237/239 and are refused below that).
+ * `opcode_codec.h`. The layout is the form `cache`'s revision table names
+ * (opcodes 160 and 200-202 exist only from rev 237/239 and are refused below
+ * that).
  */
 bool
 RSCache_Dat2ConfigObjDecodeOp(
     struct RSCache_Dat2ConfigObj* object,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
 /** Release what the record owns, leaving the struct to the caller. Split out of
  *  `Free` so a caller holding the record by value can release it without the

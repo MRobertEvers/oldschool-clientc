@@ -53,8 +53,8 @@ python3 tools/dump_stats/check_727_opcodes.py /tmp/raw727 npc
 python3 tools/dump_stats/check_727_opcodes.py /tmp/raw727 obj
 ```
 
-The independent check on the rev-727 opcode table that
-`3rd/rscache/src/revisions/rev_dat2_rs727.c` pins. It holds the same table in
+The independent check on the rev-727 opcode table that the rs727 revision
+table (`3rd/rscache/src/revisions/tables/rs727.c`) names. It holds the same table in
 Python and reports what fraction of records consume exactly — 100% of objs,
 99.81% of npcs. Keep it in step with the C decoder; it is the cheap way to test a
 change to that codec without rebuilding, and the only thing that would catch the

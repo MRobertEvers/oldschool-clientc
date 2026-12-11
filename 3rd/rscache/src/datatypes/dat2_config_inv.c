@@ -8,10 +8,8 @@ bool
 RSCache_Dat2ConfigInvDecodeOp(
     struct RSCache_Dat2ConfigInv* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* inv has no era-dependent opcode. */
     switch( opcode )
     {
     case 2:
@@ -50,7 +48,7 @@ RSCache_Dat2ConfigInvDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigInvDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigInvDecodeOp(entry, opcode, buffer) )
             break;
     }
 }

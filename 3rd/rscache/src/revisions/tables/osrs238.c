@@ -1,7 +1,15 @@
 /*
  * Revision table: osrs238. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Osrs238() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("osrs238") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS238) give a profile whose
+ * `rev` points here.
+ *
+ * OSRS revision 238.
+ *
+ * Cache-side deltas vs 237:
+ *   - obj opcode 15 tradeable=false; opcode 65 means geTradeable
+ *   - worldmap MapSquare/Zone no longer carry groupId/fileId
+ *   - worldmap details/compositemap looked up by archive id when unnamed
  */
 
 #include "../../rscache_rev.h"
@@ -15,6 +23,7 @@
 #include "../slots/slots_npc.h"
 #include "../slots/slots_loc.h"
 #include "../slots/slots_misc.h"
+#include "../slots/slots_cs2.h"
 
 const struct RSCache_Rev RSCACHE_REV_OSRS238 = {
     .name = "osrs238",
@@ -32,4 +41,5 @@ const struct RSCache_Rev RSCACHE_REV_OSRS238 = {
     .npc = RSCACHE_NPC_SLOTS_OSRS238,
     .loc = RSCACHE_LOC_SLOTS_OSRS238,
     .misc = RSCACHE_MISC_SLOTS_OSRS238,
+    .cs2 = RSCACHE_CS2_SLOTS_OSRS238,
 };

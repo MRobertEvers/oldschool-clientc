@@ -1,5 +1,5 @@
 /*
- * bas_rs2_v1: RS2 BAS before rev 727 (RSCACHE_CODEC_BAS_RS2_U16): every
+ * bas_rs2_v1: RS2 BAS before rev 727 (old codec id BAS_RS2_U16): every
  * sequence reference is u16, 65535 meaning -1. Also the layout
  * RSCache_Dat2ConfigBasNewDecode (no profile) has always used.
  *

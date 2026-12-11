@@ -17,6 +17,7 @@
 #include "forms/npc/npc_slots.h"
 #include "forms/loc/loc_slots.h"
 #include "forms/misc/misc_slots.h"
+#include "forms/cs2/cs2_slots.h"
 // clang-format on
 
 /*
@@ -57,6 +58,7 @@ struct RSCache_Rev
     struct RSCache_NpcSlots npc;
     struct RSCache_LocSlots loc;
     struct RSCache_MiscSlots misc;
+    struct RSCache_Cs2Slots cs2;
 };
 
 /**
@@ -69,7 +71,7 @@ struct RSCache_Rev
  * edited after construction (a quirk bit set by hand, a revision changed):
  * the table it carries no longer describes it, so that stops here too. Make
  * the profile for the identity you mean (RSCache_ProfileForIdentity,
- * RSCache_ProfileByName, a revision profile function).
+ * RSCache_ProfileByName, RSCache_ProfileFromRev).
  */
 static inline const struct RSCache_Rev*
 RSCache_ProfileRev(const struct RSCache* cache)

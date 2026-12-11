@@ -161,11 +161,7 @@ pg_walk_config(
             continue;
         }
 
-        /* The archive carries its own group revision, and several config decoders
-         * branch on it. Taking the profile's instead misreads records in a cache
-         * whose groups were built at different times. */
         local = c->profile;
-        RSCache_ProfileSetGroupRevision(&local, type, archive->revision);
 
         files = RSCache_FileListNewFromDecode(
             archive->data, archive->data_size, archive->file_count);

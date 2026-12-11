@@ -185,8 +185,6 @@ dump_npc_from_archive(
     assert(archive);
     assert(archive->file_count > 0);
 
-    RSCache_ProfileSetGroupRevision(&local, RSCACHE_TYPE_NPC, archive->revision);
-
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
     if( !files )
         return 0;

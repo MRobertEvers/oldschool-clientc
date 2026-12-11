@@ -1,5 +1,5 @@
 /*
- * seq_osrs_v3: OldSchool sequences from rev 226 (RSCACHE_CODEC_SEQUENCE_V3).
+ * seq_osrs_v3: OldSchool sequences from rev 226 (old codec id SEQUENCE_V3).
  *
  * The opcode numbers move: 13 is the maya id, 14 the framed frame-sound list
  * (with a weight byte per sound), 15 the maya range, 16 the vertical offset;

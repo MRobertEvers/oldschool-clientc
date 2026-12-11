@@ -1,5 +1,5 @@
 /*
- * seq_osrs_v1: OldSchool sequences before rev 220 (RSCACHE_CODEC_SEQUENCE_V1).
+ * seq_osrs_v1: OldSchool sequences before rev 220 (old codec id SEQUENCE_V1).
  *
  * Frame sounds are a single u24 packing id/loops/location. Opcode 13 is the
  * positional list, 15 the framed one; the encoder writes 13 when it carries the

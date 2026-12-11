@@ -100,10 +100,8 @@
 #include "src/rscache_band.c"
 #include "src/rscache_serverpack.c"
 #include "src/rscache_valuetype.c"
-/* Revision modules last: they sit above the datatypes and name the codecs they
- * bind, so they must see every datatype header. */
-/* Revision tables (data only) and their registry, then the profile functions
- * that point `struct RSCache::rev` at them. */
+/* Revision tables last: they name the forms above, so they must see every
+ * form header. Then their registry, and the profiles built from them. */
 #include "src/revisions/tables/lc225.c"
 #include "src/revisions/tables/lc245_2.c"
 #include "src/revisions/tables/lc254.c"
@@ -133,29 +131,4 @@
 #include "src/revisions/tables/rs727.c"
 #include "src/rscache_rev.c"
 #include "src/revisions/revisions.c"
-#include "src/revisions/rev_dat1_lc225.c"
-#include "src/revisions/rev_dat1_lc245_2.c"
-#include "src/revisions/rev_dat1_lc254.c"
-#include "src/revisions/rev_dat1_lc289.c"
-#include "src/revisions/rev_dat1_rs377.c"
-#include "src/revisions/rev_dat2_osrs184.c"
-#include "src/revisions/rev_dat2_osrs184_kronos.c"
-#include "src/revisions/rev_dat2_osrs230.c"
-#include "src/revisions/rev_dat2_osrs231.c"
-#include "src/revisions/rev_dat2_osrs232.c"
-#include "src/revisions/rev_dat2_osrs233.c"
-#include "src/revisions/rev_dat2_osrs234.c"
-#include "src/revisions/rev_dat2_osrs235.c"
-#include "src/revisions/rev_dat2_osrs236.c"
-#include "src/revisions/rev_dat2_osrs237.c"
-#include "src/revisions/rev_dat2_osrs238.c"
-#include "src/revisions/rev_dat2_osrs239.c"
-#include "src/revisions/rev_dat2_osrs241.c"
-#include "src/revisions/rev_dat2_osrs242.c"
-#include "src/revisions/rev_dat2_osrs243.c"
-#include "src/revisions/rev_dat2_rs530.c"
-#include "src/revisions/rev_dat2_rs558.c"
-#include "src/revisions/rev_dat2_rs634.c"
-#include "src/revisions/rev_dat2_rs643.c"
-#include "src/revisions/rev_dat2_rs727.c"
 // clang-format on

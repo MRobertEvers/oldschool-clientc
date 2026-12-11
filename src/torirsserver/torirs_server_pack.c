@@ -1078,7 +1078,6 @@ validate_doors(
         report_error("no loc config archive in the cache");
         return;
     }
-    RSCache_ProfileSetGroupRevision(profile, RSCACHE_TYPE_LOC, archive->revision);
     files = RSCache_FileListNewFromDecode(archive->data, archive->data_size,
                                           archive->file_count);
     if( !files )

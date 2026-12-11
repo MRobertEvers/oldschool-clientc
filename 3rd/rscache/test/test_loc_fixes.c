@@ -141,15 +141,17 @@ rnd_range(
 struct Form
 {
     const struct RSCache_OpForm* form;
-    const char* profile; /* a profile whose revision has this layout */
+    /* A profile whose revision has this layout; NULL for loc_osrs_v1, which
+     * no table names (stock 184 is loc_osrs_kronos_v1's, slots_loc.h). */
+    const char* profile;
     bool jag;
     bool nested;
 };
 
 static const struct Form k_forms[] = {
     { &loc_jag_v1, "lc254", true, false },
-    { &loc_osrs_v1, "osrs184", false, false },
-    { &loc_osrs_kronos_v1, "kronos", false, false },
+    { &loc_osrs_v1, NULL, false, false },
+    { &loc_osrs_kronos_v1, "osrs184", false, false },
     { &loc_osrs_v2, "osrs230", false, false },
     { &loc_osrs_v3, "osrs237", false, false },
     { &loc_osrs_v4, "osrs242", false, false },
@@ -1078,6 +1080,8 @@ test_l4_refusals(void)
     {
         for( int u = 0; u < FORM_COUNT; u++ )
         {
+            if( !k_forms[u].profile )
+                continue;
             struct RSCache_Dat2ConfigLoc loc;
             build_refusal(&loc, which);
             /* Through the public entry point, with exactly the bound. */
@@ -1126,6 +1130,8 @@ test_l5_profiles(void)
     static const uint8_t bytes[] = { 2, 'D', 'o', 'o', 'r', 0, 14, 2, 0 };
     for( int u = 1; u < FORM_COUNT; u++ )
     {
+        if( !k_forms[u].profile )
+            continue;
         struct RSCache profile = profile_of(k_forms[u].profile);
         RSCACHE_CHECK(profile.rev->loc.loc == k_forms[u].form);
         struct RSCache_Dat2ConfigLoc a;
@@ -1139,8 +1145,8 @@ test_l5_profiles(void)
         RSCache_Dat2ConfigLocFreeInplace(&b);
     }
 
-    /* The flags entry points opcode_codec keeps take only a word some profile
-     * answers; any other is the caller's bug. */
+    /* The per-opcode entry point opcode_codec keeps takes a profile with a
+     * revision table; one without is the caller's bug. */
     fflush(stdout);
     pid_t pid = fork();
     assert(pid >= 0);
@@ -1154,8 +1160,8 @@ test_l5_profiles(void)
         uint8_t payload[] = { 1 };
         struct RSCache_Buffer buffer;
         RSCache_BufferInit(&buffer, payload, sizeof(payload));
-        (void)RSCache_Dat2ConfigLocDecodeOp(
-            &loc, 14, &buffer, RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS);
+        struct RSCache bare = RSCache_ProfileZero();
+        (void)RSCache_Dat2ConfigLocDecodeOp(&loc, 14, &buffer, &bare);
         _exit(0);
     }
     int status = 0;
@@ -1240,6 +1246,46 @@ test_l8_nested_cut(void)
     RSCache_Dat2ConfigLocFreeInplace(&loc);
 }
 
+/* ---- stock 184 ------------------------------------------------------------ */
+
+/*
+ * The real Jagex 184 cache (OpenRS2 #109, cache.osrs184) writes 78 without an
+ * ambient-sound retain byte. Loc 68, complete: 19 "Take-from" (19 is
+ * interactive, here 1), 30 "Take-from", 78 sound 0x0be5 distance 3,
+ * 5 (flat models, one model 0x05e1), 2 "Beehive", 0. Read with the retain
+ * byte, opcode 5 is swallowed and the record runs off its end. The osrs184
+ * table must read it exactly (it named loc_osrs_v1 until the corpus census).
+ */
+static void
+test_stock184_no_retain_byte(void)
+{
+    RSCACHE_TEST_GROUP("stock 184: 78/79 carry no retain byte (real cache, loc 68)");
+    static const uint8_t loc68[] = {
+        0x13, 0x01, 0x1e, 'T', 'a', 'k', 'e', '-', 'f', 'r', 'o', 'm', 0x00, 0x4e, 0x0b, 0xe5,
+        0x03, 0x05, 0x01, 0x05, 0xe1, 0x02, 'B', 'e', 'e', 'h', 'i', 'v', 'e', 0x00, 0x00,
+    };
+    struct RSCache profile = profile_of("osrs184");
+    RSCACHE_CHECK(profile.rev->loc.loc == &loc_osrs_kronos_v1);
+
+    struct RSCache_Dat2ConfigLoc loc;
+    memset(&loc, 0, sizeof(loc));
+    RSCache_Dat2ConfigLocDecodeInplace(&profile, &loc, (char*)loc68, (int)sizeof(loc68));
+    RSCACHE_CHECK_EQ(loc._consumed, (int)sizeof(loc68));
+    RSCACHE_CHECK(str_same(loc.name, "Beehive"));
+    RSCACHE_CHECK_EQ(loc.model_table.count, 1);
+    RSCACHE_CHECK(loc.model_table.models && loc.model_table.models[0][0] == 0x05e1);
+    RSCache_Dat2ConfigLocFreeInplace(&loc);
+
+    /* With the retain byte the same bytes do not land on their terminator. */
+    struct RSCache_Dat2ConfigLoc wrong;
+    struct RSCache_Buffer buffer;
+    memset(&wrong, 0, sizeof(wrong));
+    RSCache_BufferInit(&buffer, (uint8_t*)loc68, (uint32_t)sizeof(loc68));
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(&loc_osrs_v1, &wrong, &buffer);
+    RSCACHE_CHECK(end != RSCACHE_OP_END_TERMINATOR || buffer.position != sizeof(loc68));
+    RSCache_Dat2ConfigLocFreeInplace(&wrong);
+}
+
 int
 main(int argc, char** argv)
 {
@@ -1260,6 +1306,7 @@ main(int argc, char** argv)
     test_l6_unknown();
     test_l7_contour();
     test_l8_nested_cut();
+    test_stock184_no_retain_byte();
 
     RSCACHE_TEST_GROUP("L3: nothing the library allocated is still live");
     RSCACHE_CHECK_EQ(g_live, 0);

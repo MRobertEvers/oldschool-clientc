@@ -390,11 +390,13 @@ RSCache_Dat2ConfigNpcInit(struct RSCache_Dat2ConfigNpc* npc);
  * `RSCache_Dat2ConfigNpcDecodeOp` itself (the whole-record decode does this).
  *
  * `footprint_size` falls back to a value derived from `size`, which is only
- * knowable after the last opcode (rev-231+ layouts). `flags` must come from
- * `RSCache_Dat2ConfigNpcFlags`; any other word is a contract violation.
+ * knowable after the last opcode (rev-231+ layouts). `cache` is the profile
+ * the record was decoded under.
  */
 void
-RSCache_Dat2ConfigNpcFinish(struct RSCache_Dat2ConfigNpc* npc, unsigned flags);
+RSCache_Dat2ConfigNpcFinish(
+    struct RSCache_Dat2ConfigNpc* npc,
+    const struct RSCache* cache);
 
 /**
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
@@ -403,18 +405,18 @@ RSCache_Dat2ConfigNpcFinish(struct RSCache_Dat2ConfigNpc* npc, unsigned flags);
  * struct at offset zero, call this first, and handle only what comes back false.
  * See `opcode_codec.h`.
  *
- * `flags` must come from `RSCache_Dat2ConfigNpcFlags`: it names the layout (opcode
- * 102 changes shape at rev 210, and seven further era gates ride on the same
- * word). Passing 0 decodes a modern cache as pre-210 OldSchool, wrongly and
- * silently; a word Flags never returns asserts. An unknown opcode leaves
- * `_consumed` just past its code, as the whole-record decode does.
+ * The layout is the form `cache`'s revision table names (opcode 102 changes
+ * shape at rev 210, and seven further era gates differ between the forms); a
+ * profile without a table, or one without a dat2 npc layout, asserts. An
+ * unknown opcode leaves `_consumed` just past its code, as the whole-record
+ * decode does.
  */
 bool
 RSCache_Dat2ConfigNpcDecodeOp(
     struct RSCache_Dat2ConfigNpc* npc,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
 struct RSCache_Dat2ConfigNpc*
 RSCache_Dat2ConfigNpcNewDecodeProfile(

@@ -1,5 +1,5 @@
 /*
- * seq_rs2_v2: late pre-EoC RuneScape 2 sequences (RSCACHE_CODEC_SEQUENCE_RS2_727;
+ * seq_rs2_v2: late pre-EoC RuneScape 2 sequences (old codec id SEQUENCE_RS2_727;
  * rev 727, and pinned by 558, 634 and 643, whose streams carry the same flags).
  *
  * seq_rs2_v1 plus the payload-free flags 15/16/18, and 19 (sound volume),

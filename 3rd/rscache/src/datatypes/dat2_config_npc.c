@@ -80,30 +80,17 @@ static const struct
 
 #define NPC_FLAG_FORM_COUNT ((int)(sizeof(k_npc_flag_forms) / sizeof(k_npc_flag_forms[0])))
 
+/* The k_npc_flag_forms[] entry of a form a revision's `npc.npc` slot names. */
 static int
-npc_flag_form_index(unsigned flags)
-{
-    for( int i = 0; i < NPC_FLAG_FORM_COUNT; i++ )
-    {
-        if( k_npc_flag_forms[i].flags == flags )
-            return i;
-    }
-    /* Not a word RSCache_Dat2ConfigNpcFlags returns: the caller built one. */
-    assert(!"npc flags word names no npc form");
-    return 0;
-}
-
-static unsigned
-npc_flags_for_form(const struct RSCache_OpForm* form)
+npc_form_index(const struct RSCache_OpForm* form)
 {
     for( int i = 0; i < NPC_FLAG_FORM_COUNT; i++ )
     {
         if( k_npc_flag_forms[i].form == form )
-            return k_npc_flag_forms[i].flags;
+            return i;
     }
-    /* A revision's `npc.npc` slot names a form with no flags word. */
     assert(!"npc form has no flags word");
-    return 0u;
+    return 0;
 }
 
 /* The form a profile's npc records are laid out in: its revision's slot. A dat1
@@ -122,7 +109,7 @@ int
 RSCache_Dat2ConfigNpcFlags(const struct RSCache* cache)
 {
     assert(cache);
-    return (int)npc_flags_for_form(npc_form_for_profile(cache));
+    return (int)k_npc_flag_forms[npc_form_index(npc_form_for_profile(cache))].flags;
 }
 
 uint32_t
@@ -153,10 +140,12 @@ RSCache_Dat2ConfigNpcInit(struct RSCache_Dat2ConfigNpc* npc)
 void
 RSCache_Dat2ConfigNpcFinish(
     struct RSCache_Dat2ConfigNpc* npc,
-    unsigned flags)
+    const struct RSCache* cache)
 {
     assert(npc);
-    void (*fixup)(struct RSCache_Dat2ConfigNpc*) = k_npc_flag_forms[npc_flag_form_index(flags)].fixup;
+    assert(cache);
+    void (*fixup)(struct RSCache_Dat2ConfigNpc*) =
+        k_npc_flag_forms[npc_form_index(npc_form_for_profile(cache))].fixup;
     if( fixup )
         fixup(npc);
 }
@@ -166,11 +155,12 @@ RSCache_Dat2ConfigNpcDecodeOp(
     struct RSCache_Dat2ConfigNpc* npc,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags)
+    const struct RSCache* cache)
 {
     assert(npc);
     assert(buffer);
-    const struct RSCache_OpForm* form = k_npc_flag_forms[npc_flag_form_index(flags)].form;
+    assert(cache);
+    const struct RSCache_OpForm* form = npc_form_for_profile(cache);
 
     struct RSCache_OpState state;
     RSCache_OpStateInit(&state, form);

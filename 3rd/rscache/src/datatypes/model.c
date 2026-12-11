@@ -126,12 +126,6 @@ RSCache_ModelAuthorForm(const struct RSCache* profile)
     return author;
 }
 
-int
-RSCache_ModelCodecVersion(const struct RSCache* cache)
-{
-    return RSCache_ModelAuthorForm(cache)->format;
-}
-
 struct RSCache_Model*
 RSCache_ModelNewDecodeProfile(
     const struct RSCache* profile,

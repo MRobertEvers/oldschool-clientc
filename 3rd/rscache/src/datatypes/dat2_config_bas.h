@@ -5,17 +5,6 @@
 
 struct RSCache;
 
-/** Early RS2 BAS sequence references are u16 with 65535 as the sentinel. */
-#define RSCACHE_CODEC_BAS_RS2_U16 1
-/** The 727 client reads BAS sequence references as BigSmart values. */
-#define RSCACHE_CODEC_BAS_RS2_727 2
-
-/** The codec id of the form the profile's revision names
- *  (`cache->rev->seq.bas`). A profile without a revision table is a contract
- *  violation (asserts in RSCache_ProfileRev). */
-int
-RSCache_Dat2ConfigBasCodecVersion(const struct RSCache* cache);
-
 /**
  * Base Animation Set (BAS)
  * BasType / render-animation config (RS2 config group 32).

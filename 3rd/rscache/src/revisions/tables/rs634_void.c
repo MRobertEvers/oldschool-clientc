@@ -1,7 +1,13 @@
 /*
  * Revision table: rs634_void. Data only -- every slot stated, no logic
- * (make check-forms). The profile function RSCache_ProfileDat2Void634() points
- * `struct RSCache::rev` here.
+ * (make check-forms). RSCache_ProfileByName("rs634_void") and
+ * RSCache_ProfileFromRev(&RSCACHE_REV_RS634_VOID) give a profile whose
+ * `rev` points here.
+ *
+ * `cache.void634` (RSCache_ProfileByName("void634")): revision 634 plus
+ * RSCACHE_QUIRK_VOID_RS634_NO_XTEAS, since that repack rewrote its map locs in
+ * plaintext. Every slot is rs634's except misc.map_locs (plain); see
+ * tables/rs634.c.
  */
 
 #include "../../rscache_rev.h"
@@ -15,6 +21,7 @@
 #include "../slots/slots_npc.h"
 #include "../slots/slots_loc.h"
 #include "../slots/slots_misc.h"
+#include "../slots/slots_cs2.h"
 
 const struct RSCache_Rev RSCACHE_REV_RS634_VOID = {
     .name = "rs634_void",
@@ -32,4 +39,5 @@ const struct RSCache_Rev RSCACHE_REV_RS634_VOID = {
     .npc = RSCACHE_NPC_SLOTS_RS634_VOID,
     .loc = RSCACHE_LOC_SLOTS_RS634_VOID,
     .misc = RSCACHE_MISC_SLOTS_RS634_VOID,
+    .cs2 = RSCACHE_CS2_SLOTS_RS634_VOID,
 };

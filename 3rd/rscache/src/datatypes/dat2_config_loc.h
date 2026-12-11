@@ -441,11 +441,9 @@ struct RSCache_Dat2ConfigLoc
  * loc_forms.h lists them): the word of the revision table's loc slot. A
  * profile without a revision table is a contract violation (asserted).
  *
- * The word survives for exactly two outside users, which take it from here
- * and never spell one by hand: opcode_codec.c's per-opcode protocol
- * (`flags_for` -> RSCache_Dat2ConfigLocDecodeOp / Finish), and cachepack's
- * cp_loc, which tests its bits as features of the layout. Everything else
- * takes the profile.
+ * The word survives for one outside user, which takes it from here and never
+ * spells one by hand: cachepack's cp_loc, which tests its bits as features of
+ * the layout. Everything else takes the profile.
  */
 int
 RSCache_Dat2ConfigLocFlags(const struct RSCache* cache);
@@ -546,21 +544,20 @@ void
 RSCache_Dat2ConfigLocInit(struct RSCache_Dat2ConfigLoc* loc);
 
 /**
- * Fix up the record once its stream is exhausted. `flags` is unused (the
- * fix-ups are the same in every layout); kept for opcode_codec's row.
+ * Fix up the record once its stream is exhausted (the fix-ups are the same in
+ * every layout).
  *
  * `blocks_walk`/`blocks_projectiles` collapse when `break_routefinding` is set,
  * and `is_interactive` is derived from the models, shapes and action count. None
  * of it is knowable opcode by opcode.
  */
 void
-RSCache_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc* loc, unsigned flags);
+RSCache_Dat2ConfigLocFinish(struct RSCache_Dat2ConfigLoc* loc);
 
 /**
- * Handle one opcode, advancing `buffer`, through the form `flags` names.
- * `flags` must be RSCache_Dat2ConfigLocFlags of some profile (anything else
- * is a contract violation and asserts). True when consumed, false when
- * unknown (logged) or rejected.
+ * Handle one opcode, advancing `buffer`, through the form `cache`'s revision
+ * table names (a profile without one asserts). True when consumed, false
+ * when unknown (logged) or rejected.
  *
  * The extension point a server-side loc record delegates through. See
  * `opcode_codec.h`.
@@ -570,6 +567,6 @@ RSCache_Dat2ConfigLocDecodeOp(
     struct RSCache_Dat2ConfigLoc* loc,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
 #endif

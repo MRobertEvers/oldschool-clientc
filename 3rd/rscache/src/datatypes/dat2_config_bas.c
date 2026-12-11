@@ -19,30 +19,6 @@
  * revision names (`cache->rev->seq.bas`).
  */
 
-static const struct
-{
-    int codec;
-    const struct RSCache_OpForm* form;
-} k_bas_codec_forms[] = {
-    { RSCACHE_CODEC_BAS_RS2_U16, &bas_rs2_v1 },
-    { RSCACHE_CODEC_BAS_RS2_727, &bas_rs2_v2 },
-};
-
-#define BAS_CODEC_FORM_COUNT ((int)(sizeof(k_bas_codec_forms) / sizeof(k_bas_codec_forms[0])))
-
-static int
-bas_codec_for_form(const struct RSCache_OpForm* form)
-{
-    for( int i = 0; i < BAS_CODEC_FORM_COUNT; i++ )
-    {
-        if( k_bas_codec_forms[i].form == form )
-            return k_bas_codec_forms[i].codec;
-    }
-    /* A revision's `seq.bas` slot names a form with no codec id. */
-    assert(!"bas form has no codec id");
-    return RSCACHE_CODEC_BAS_RS2_U16;
-}
-
 /* The form a profile's bas records are laid out in: its revision's slot. */
 static const struct RSCache_OpForm*
 bas_form_for_profile(const struct RSCache* cache)
@@ -51,12 +27,6 @@ bas_form_for_profile(const struct RSCache* cache)
     assert(form);
     assert(form->record_size == sizeof(struct RSCache_Dat2ConfigBas));
     return form;
-}
-
-int
-RSCache_Dat2ConfigBasCodecVersion(const struct RSCache* cache)
-{
-    return bas_codec_for_form(bas_form_for_profile(cache));
 }
 
 static struct RSCache_Dat2ConfigBas*
