@@ -1240,43 +1240,6 @@ cs2_cc_numbered_global(const char* name, int* out_push, int* out_pop, int* out_i
         return true;
     }
 
-    /*
-     * A name that carries its kind and id: `varp279_awarded_points`,
-     * `varb542_cutscene_status` (OSRS-Content README, "Var names carry their
-     * kind and id"). The id is in the name, so it resolves whichever name
-     * table is loaded. unpack's round-trip check compiles the decompiled text
-     * against the cache's own (unprefixed) gameval names, and without this
-     * every vartransmit trigger list naming a tree var failed it: 358 of the
-     * 241 tree's scripts stayed bytecode on `'$varp279_awarded_points' is used
-     * before it is defined`. A varc's id does not say int or string, so `varc`
-     * is left to the named tables.
-     */
-    static const struct
-    {
-        const char* prefix;
-        int push;
-        int pop;
-    } carried[] = {
-        { "varp", RSCACHE_CS2_OP_PUSH_VAR, RSCACHE_CS2_OP_POP_VAR },
-        { "varb", RSCACHE_CS2_OP_PUSH_VARBIT, RSCACHE_CS2_OP_POP_VARBIT },
-    };
-    for( size_t i = 0; i < sizeof(carried) / sizeof(carried[0]); i++ )
-    {
-        size_t length = strlen(carried[i].prefix);
-        if( strncmp(name, carried[i].prefix, length) != 0 )
-            continue;
-        const char* cursor = name + length;
-        if( !isdigit((unsigned char)*cursor) )
-            continue;
-        while( isdigit((unsigned char)*cursor) )
-            cursor++;
-        if( *cursor != '_' || !cursor[1] )
-            continue;
-        *out_push = carried[i].push;
-        *out_pop = carried[i].pop;
-        *out_id = atoi(name + length);
-        return true;
-    }
     return false;
 }
 
@@ -1288,8 +1251,8 @@ cs2_cc_global_kind(
     int* out_pop,
     int* out_id)
 {
-    /* The long tables first: a long varp keeps its id-carrying `varp5753_`
-     * name, which the numbered path would otherwise read as an int varp. */
+    /* The long tables first: a long varp's name (`varp_...`) is also a name
+     * the int tables' fallback below could read as an int varp. */
     static const struct
     {
         enum RSCache_CS2_NameTable table;
@@ -1333,6 +1296,52 @@ cs2_cc_global_kind(
             *out_pop = named[i].pop;
             return true;
         }
+    }
+
+    /*
+     * A name that carries its kind: `varp_awarded_points`,
+     * `varbit_cutscene_status`, `varp_6271` (docs/PACK_REVCONFIG.md, "Names,
+     * not ids, on disk"), against tables that do not: unpack's round-trip
+     * check compiles the decompiled text, spelled with the tree's names,
+     * against the cache's own gameval names, and without this every
+     * vartransmit trigger list naming a tree var fails it (`'$varp_...' is
+     * used before it is defined`). After the kind, digits are the id (a var
+     * Jagex has not named); otherwise the rest is looked up in the kind's
+     * table. Only when the full spelling is not bound: a table that holds it
+     * answered above. A var of ours (`varp_torirs_...`) has no Jagex id and is
+     * not found. A varc's kind does not say int or string, so `varc_` is left
+     * to the named tables.
+     */
+    static const struct
+    {
+        const char* prefix;
+        enum RSCache_CS2_NameTable table;
+        int push;
+        int pop;
+    } carried[] = {
+        { "varp_", RSCACHE_CS2_NAMES_VARP, RSCACHE_CS2_OP_PUSH_VAR, RSCACHE_CS2_OP_POP_VAR },
+        { "varbit_", RSCACHE_CS2_NAMES_VARBIT, RSCACHE_CS2_OP_PUSH_VARBIT, RSCACHE_CS2_OP_POP_VARBIT },
+    };
+    for( size_t i = 0; i < sizeof(carried) / sizeof(carried[0]); i++ )
+    {
+        size_t length = strlen(carried[i].prefix);
+        const char* rest = name + length;
+        bool numbered = true;
+
+        if( strncmp(name, carried[i].prefix, length) != 0 || !*rest )
+            continue;
+        for( const char* cursor = rest; *cursor; cursor++ )
+        {
+            if( !isdigit((unsigned char)*cursor) )
+                numbered = false;
+        }
+        if( numbered )
+            *out_id = atoi(rest);
+        else if( !RSCache_CS2_NamesLookupId(cs2_cc_names(cc), carried[i].table, rest, out_id) )
+            continue;
+        *out_push = carried[i].push;
+        *out_pop = carried[i].pop;
+        return true;
     }
     return false;
 }

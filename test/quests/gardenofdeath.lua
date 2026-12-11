@@ -84,7 +84,7 @@ return {
         "::setlevel farming 20", -- the guide's requirement: Farming 20 to start (gardenofdeath.rs2)
     },
     bind = {
-        varp = "varb14609_tgod",
+        varp = "varbit_tgod",
         constants = {
             not_started = 0, journal = 2, t1 = 4, enter1 = 6, take1 = 8, tablet1_read = 10,
             note_taken = 12, read1 = 14, t1_done = 16, enter2 = 20, vines = 22, vines_cut = 24,

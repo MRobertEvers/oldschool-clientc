@@ -4,7 +4,7 @@ return {
     setup = { "::clearinv", "::give spade 1" },
     run = function(t)
         t.quest.bind({
-            varp = "varb8063_cluequest",
+            varp = "varbit_cluequest",
             constants = { not_started = 0, started = 1, dig_bob = 2, dig_castle = 3, dig_draynor = 4, dig_martin = 5, casket = 6, complete = 8 },
             display = "X Marks the Spot",
             points = 1,
@@ -92,7 +92,7 @@ return {
         -- dig 1
         t.exec("goto-digOutsideBob", t.player.goto_tile, 3229, 3209, 0)
         t.exec("digOutsideBob", t.player.inv_op, "spade", 1)
-        t.expect("dig.bob.stage", t.var.await("varb8063_cluequest", 3, 8))
+        t.expect("dig.bob.stage", t.var.await("varbit_cluequest", 3, 8))
         t.expect("dig.bob.item", t.inv.expect_has("cluequest_clue2", 1))
         t.exec("read.clue2", t.player.inv_op, "cluequest_clue2", 1)
         t.ticks(3)
@@ -100,7 +100,7 @@ return {
         t.key("escape")
         t.exec("goto-digCastle", t.player.goto_tile, 3203, 3212, 0)
         t.exec("digCastle", t.player.inv_op, "spade", 1)
-        t.expect("dig.castle.stage", t.var.await("varb8063_cluequest", 4, 8))
+        t.expect("dig.castle.stage", t.var.await("varbit_cluequest", 4, 8))
         t.expect("dig.castle.item", t.inv.expect_has("cluequest_clue3", 1))
         -- the journal at stage 4 (UNVERIFIED wording: no recording opens it past the
         -- overview): three struck steps, then the orb's current one
@@ -126,7 +126,7 @@ return {
         t.exec("feel.shaking", t.player.inv_op, "cluequest_clue3", 1)
         t.expect("feel.shaking.msg", t.msg.expect("This must be the spot"))
         t.exec("digDraynor", t.player.inv_op, "spade", 1)
-        t.expect("dig.dray.stage", t.var.await("varb8063_cluequest", 5, 8))
+        t.expect("dig.dray.stage", t.var.await("varbit_cluequest", 5, 8))
         t.exec("read.clue4", t.player.inv_op, "cluequest_clue4", 1)
         t.ticks(3)
         t.shot("clue4.page")
@@ -138,7 +138,7 @@ return {
         t.exec("walk-digMartin", t.player.walk_to, 3077, 3260, 20)
         t.exec("digMartin", t.player.inv_op, "spade", 1)
         t.exec("dig.pen.chat", t.chat.play, {"*", "player:Must have been the wind", "player:Anyway, this must be the treasure", "end"})
-        t.expect("dig.pen.stage", t.var.await("varb8063_cluequest", 6, 8))
+        t.expect("dig.pen.stage", t.var.await("varbit_cluequest", 6, 8))
         t.exec("open.casket", t.player.inv_op, "cluequest_casket", 1)
         t.exec("open.casket.chat", t.chat.play, {"player:I don't think Veos would want me", "end"})
         door("speakVeosSarim.penOut", "farming_fencegate_l", "farming_openfencegate_l", { 3077, 3258, 0 }, { 3077, 3259 }, { 3077, 3256 })

@@ -70,7 +70,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp122_squire",
+            varp = "varp_squire",
             constants = {
                 complete = 7,
                 given_pie = 3,

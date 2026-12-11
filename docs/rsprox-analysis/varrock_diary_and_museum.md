@@ -67,7 +67,7 @@ then `~diary_task_award` (our mask, the line, the count).
 
 The bowl's first stage: "<col=0040ff>Achievement Diary Stage Task - Current stage: 1.</col>" and
 synth `clock_tick_1` x3 after "You make the clay into a bowl." at Barbarian Village's wheel; no
-var went out with it, so ours keeps it in `varp9842_varrock_diary_bowl_stage` (perm, not sent).
+var went out with it, so ours keeps it in `varp_torirs_varrock_diary_bowl_stage` (perm, not sent).
 
 ### The tier's last task (4649 [1796..1800])
 
@@ -115,7 +115,7 @@ Opens on the first tick the pre-move tile is inside (from 3253,3448 [1204]), clo
 the nearest tile with it down is 3251,3447. Every main modal in the museum shuts it first and it
 comes back as the modal closes (38 display opens, 4 map opens: 42/42). Every kudos gain mounts it
 again. Ours: `[mapzone]` arms a 1-tick soft timer over 50_53/51_53 (pre-move tile), state in
-`varp9843_vm_kudos_overlay` (0 away, 1 up, 2 under a modal).
+`varp_torirs_vm_kudos_overlay` (0 away, 1 up, 2 under a modal).
 
 ### Historian Minas (4649 [1215..1221], [1570..1686])
 

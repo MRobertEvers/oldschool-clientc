@@ -8,7 +8,7 @@ Writes `<tree>/pack/<name>/pack_revconfig_<name>.ini` and the pack files and
 name tables it names (docs/PACK_REVCONFIG.md, phase 3), and beside them
 `server_revconfig_<name>.ini`, the game server's rules for the revision with
 today's values (phase 7: the pack revconfig it serves, the wire, `[logout]`
-from revconfig/<name>/<name>_dat2_cache.ini, the login CRC check off).
+from revconfig/<name>/client_revconfig_<name>.ini, the login CRC check off).
 Nothing outside that directory is written; the tree's own files are only read.
 
 What it states, and where each fact comes from:
@@ -661,7 +661,7 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     # from the pack revconfig, so not in the layout hash.
     if client_revconfig is None:
         client_revconfig = os.path.join(REPO, "revconfig", out_name,
-                                        "%s_dat2_cache.ini" % out_name)
+                                        "client_revconfig_%s.ini" % out_name)
     files["server_revconfig_%s.ini" % out_name] = server_revconfig_text(
         out_name, wire or out_name, client_revconfig)
 

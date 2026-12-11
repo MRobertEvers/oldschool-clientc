@@ -212,6 +212,11 @@ def manifest_locs(path: Path) -> set[int]:
     return found
 
 
+# A minted loc's name, as a `.jl2` writes it (docs/PACK_REVCONFIG.md, "Names,
+# not ids, on disk") -> the id the ledger records for it.
+LEDGER_NAMES: dict[str, int] = {}
+
+
 def ledger_locs(path: Path) -> tuple[dict[int, int], set[int]]:
     mapping: dict[int, int] = {}
     destinations: set[int] = set()
@@ -224,7 +229,17 @@ def ledger_locs(path: Path) -> tuple[dict[int, int], set[int]]:
             assert dest not in destinations, f"duplicate destination loc {dest}"
             mapping[source] = dest
             destinations.add(dest)
+            if row.get("disposition") == "minted":
+                LEDGER_NAMES[row["dest_name"]] = dest
     return mapping, destinations
+
+
+def loc_token(token: str) -> int:
+    """A `.jl2` loc: an id (Jagex's) or the name of a loc the import minted."""
+    if token.isdigit():
+        return int(token)
+    assert token in LEDGER_NAMES, f"loc {token} is no minted loc of the ledger"
+    return LEDGER_NAMES[token]
 
 
 def config_blocks(path: Path) -> list[str]:
@@ -306,7 +321,8 @@ def main() -> int:
         for line, source_record in zip(loc_lines, placements[square], strict=True):
             left, right = line.split(":", 1)
             level, local_x, local_z = map(int, left.split())
-            loc_id, shape, angle = map(int, right.split())
+            token, shape, angle = right.split()
+            loc_id, shape, angle = loc_token(token), int(shape), int(angle)
             assert 0 <= level <= 3 and 0 <= local_x <= 63 and 0 <= local_z <= 63
             assert 0 <= shape <= 63 and 0 <= angle <= 3
             assert loc_id in destination_locs, f"unmapped loc {loc_id} in {square}"

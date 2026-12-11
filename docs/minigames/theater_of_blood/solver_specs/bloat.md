@@ -80,7 +80,7 @@ All tiles below are LOCAL to the room origin (lx, lz), in 0..63.
 | loc | tob_bloat_chamber | 32957 | J:1431 |
 | loc | tob_bloat_pillar | 32955 | J:1419-1430 |
 | loc | tob_arena_barrier | 32755 | J:514-521 |
-| varbit | varb6447_tob_client_waveprogress_type / varb6448_..._val / varb6449_..._max | 6447/6448/6449 | tob_hud.rs2:225-227 (boss bar, permille; B:54 pushes every tick) |
+| varbit | varbit_tob_client_waveprogress_type / varb6448_..._val / varb6449_..._max | 6447/6448/6449 | tob_hud.rs2:225-227 (boss bar, permille; B:54 pushes every tick) |
 | obj | scythe_of_vitur, dragon_warhammer, anglerfish, 4dose2combat, br_4dose2restore, br_4dosepotionofsaradomin | 22325, 13576, 13441, 12695, 23567, 23575 | all.obj.compack |
 
 `varp6836_tob_bloat_burned` (tob.varp:116-119) is server-only bookkeeping; do not read it.

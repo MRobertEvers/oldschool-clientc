@@ -74,7 +74,7 @@ return {
         "::setlevel strength 80",
         "::setlevel defence 99",
         "::setlevel hitpoints 99",
-        "::setvar varp101_qp 100",
+        "::setvar varp_qp 100",
         "::complete quest_onesmallfavour",
         "::complete quest_gardenoftranquillity",
         "::give magic_shortbow 1",
@@ -98,7 +98,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb2098_swansong",
+            varp = "varbit_swansong",
             constants = {
                 not_started = 0, agreed_to_help = 10, wom_told = 20, runes_given = 30,
                 ready_to_fight = 40, trolls_beaten = 50, helping = 70, tasks_done = 80,
@@ -230,7 +230,7 @@ return {
         t.exec("pickUpBones-2", t.player.click_obj, "bones", 3)
         t.exec("pickUpBones-3", t.player.click_obj, "bones", 3)
         t.check("pickUpBones-3-count", t.inv.expect_has("bones", 3))
-        t.check("kill79Trolls-count", t.var.expect("varb2107_swansong_trolls", 3))
+        t.check("kill79Trolls-count", t.var.expect("varbit_swansong_trolls", 3))
         t.expect("quest.stage.trolls_beaten", t.quest.expect_stage("trolls_beaten"))
 
         colony_gate_in("openColonyGate")
@@ -256,7 +256,7 @@ return {
             "npc:The trolls managed to smash",
         })
         t.ticks(2)
-        t.check("talkToFranklin-var", t.var.expect("varb2099_swansong_franklin", 1))
+        t.check("talkToFranklin-var", t.var.expect("varbit_swansong_franklin", 1))
 
         local firebox = t.player.by_symbol("loc", "swan_firebox")
         t.check("firebox.found", firebox ~= nil, "swan_firebox resolved: " .. tostring(firebox and firebox.id))
@@ -264,10 +264,10 @@ return {
         furnace_in("useLog.doorIn")
         t.exec("useLog", t.player.use_on, "logs", firebox)
         t.ticks(2)
-        t.check("useLog-var", t.var.expect("varb2099_swansong_franklin", 2))
+        t.check("useLog-var", t.var.expect("varbit_swansong_franklin", 2))
         t.exec("useTinderbox", t.player.use_on, "tinderbox", firebox)
         t.ticks(2)
-        t.check("useTinderbox-var", t.var.expect("varb2099_swansong_franklin", 3))
+        t.check("useTinderbox-var", t.var.expect("varbit_swansong_franklin", 3))
         -- the firebox is lit: the leftover tinderbox and log only take backpack slots the Queen's food needs
         t.player.drop("tinderbox")
         t.player.drop("logs")
@@ -309,7 +309,7 @@ return {
             "npc:Excellent work",
         })
         t.ticks(2)
-        t.check("talkToFranklinAgain-var", t.var.expect("varb2099_swansong_franklin", 4))
+        t.check("talkToFranklinAgain-var", t.var.expect("varbit_swansong_franklin", 4))
 
         t.exec("goto-talkToArnold", t.player.goto_tile, 2329, 3687, 0)
         t.exec("talkToArnold", t.player.talk_to, "swan_arnold", 1)
@@ -354,7 +354,7 @@ return {
             "npc:That's five now",
         })
         t.ticks(2)
-        t.check("talkToArnoldFish-var", t.var.expect("varb2105_swansong_arnold", 6))
+        t.check("talkToArnoldFish-var", t.var.expect("varbit_swansong_arnold", 6))
         t.player.drop("net")
         t.ticks(3)
         t.check("dropNet-slots", t.inv.expect_absent("net"), "fishing net dropped after the five monkfish to keep slots for food")
@@ -579,7 +579,7 @@ return {
             .. ", eaten in the fight " .. tostring((food_after_topup or 0) - (sharks_left or 0)) .. ", left " .. tostring(sharks_left)
             .. ", lowest hp in the fight " .. tostring(lowest_fight) .. "/99, hp after the kill " .. tostring(hp_now)
             .. "/99, Queen dead after " .. tostring(queen_ticks) .. " ticks (margin: sharks left >= 1 AND lowest hp >= 25)")
-        t.check("killQueen-stage", t.var.await("varb2098_swansong", 190, 20))
+        t.check("killQueen-stage", t.var.await("varbit_swansong", 190, 20))
         t.ticks(3)
         t.expect("quest.stage.queen_dead", t.quest.expect_stage("queen_dead"))
 

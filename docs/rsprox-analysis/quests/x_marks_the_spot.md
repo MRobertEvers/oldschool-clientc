@@ -19,7 +19,7 @@ and passes 100 of 101 on scriptrun (the journal row, as below).
 
 Cites are `[tick]` in index 4353 unless stated.
 
-## The stage ladder (`%varb8063_cluequest`)
+## The stage ladder (`%varbit_cluequest`)
 
 | value | written | ours |
 |---|---|---|

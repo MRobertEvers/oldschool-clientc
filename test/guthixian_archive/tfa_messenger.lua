@@ -15,7 +15,7 @@ local function present(t, sym)
 end
 
 local function unlocked(t)
-    local r, v = t.var.varbit("varb16354_wgs_tfa_shortcut_unlocked")
+    local r, v = t.var.varbit("varbit_wgs_tfa_shortcut_unlocked")
     return r == "ok" and v == 1
 end
 

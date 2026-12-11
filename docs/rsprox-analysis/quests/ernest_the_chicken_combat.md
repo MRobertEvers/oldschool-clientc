@@ -3,7 +3,7 @@
 Two encounters: the closet **skeleton** (`draynor_skeleton`, 3565) guarding the
 rubber tube, and the **undead trees** on the path to the manor's front doors
 (`nasty_tree`, 4418; the client shows `nasty_tree_unchoppable` 4416 /
-`nasty_tree_choppable` 4417 by `%varb3185_anma_main`, the server fights as 4418).
+`nasty_tree_choppable` 4417 by `%varbit_anma_main`, the server fights as 4418).
 Audited 2026-10-24 (rsprox-content skill §3, §9, §13, §13b).
 
 ## Sessions

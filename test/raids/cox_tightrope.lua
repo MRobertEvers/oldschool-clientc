@@ -24,11 +24,11 @@ for _, s in ipairs({ "attack", "strength", "defence", "hitpoints", "prayer", "ma
     kit[#kit + 1] = "::setlevel " .. s .. " 99"
 end
 for _, line in ipairs({
-    "::setvar varb3888_kr_quest ^kr_complete",
-    "::setvar varb3909_kr_knightwaves_state 8",
-    "::setvar varb5451_prayer_rigour_unlocked 1",
-    "::setvar varb5452_prayer_augury_unlocked 1",
-    "::setvar varb5453_prayer_preserve_unlocked 1",
+    "::setvar varbit_kr_quest ^kr_complete",
+    "::setvar varbit_kr_knightwaves_state 8",
+    "::setvar varbit_prayer_rigour_unlocked 1",
+    "::setvar varbit_prayer_augury_unlocked 1",
+    "::setvar varbit_prayer_preserve_unlocked 1",
     "::setvar varp8023_barbarian_vial_smash 1",
 }) do kit[#kit + 1] = line end
 for _, obj in ipairs(WORN) do
@@ -58,9 +58,9 @@ for _, line in ipairs({
     -- to douse a fire-wall segment ("the lowest water spell in the rune
     -- pouch", Noodely's budget solo guide)
     "::give bh_rune_pouch 1",
-    "::setvar varb29_rune_pouch_type_1 1", "::setvar varb1624_rune_pouch_quantity_1 500",
-    "::setvar varb1622_rune_pouch_type_2 2", "::setvar varb1625_rune_pouch_quantity_2 500",
-    "::setvar varb1623_rune_pouch_type_3 5", "::setvar varb1626_rune_pouch_quantity_3 500",
+    "::setvar varbit_rune_pouch_type_1 1", "::setvar varbit_rune_pouch_quantity_1 500",
+    "::setvar varbit_rune_pouch_type_2 2", "::setvar varbit_rune_pouch_quantity_2 500",
+    "::setvar varbit_rune_pouch_type_3 5", "::setvar varbit_rune_pouch_quantity_3 500",
 }) do kit[#kit + 1] = line end
 
 -- The ::coxtest answer, read late: "coxtest seed S centre X,Z".

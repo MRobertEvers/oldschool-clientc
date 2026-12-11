@@ -26,7 +26,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp31_doricquest",
+            varp = "varp_doricquest",
             constants = {
                 complete = 100,
                 diary_blurite_limbs = 11,

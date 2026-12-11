@@ -6,8 +6,8 @@ local QUALIFY = false
 local setup = {
     "::clearinv",
     "::complete quest_childrenofthesun",
-    "::setvar varb9652_vmq2_first_travel 4",
-    "::setvar varb9649_vmq2 42",
+    "::setvar varbit_vmq2_first_travel 4",
+    "::setvar varbit_vmq2 42",
     "::setlevel hitpoints 80", "::setlevel attack 70", "::setlevel strength 70", "::setlevel defence 60",
     "::give rune_scimitar 1", "::give shark 12",
     "::tele 0_22_49_40_58",
@@ -30,7 +30,7 @@ return {
         t.ticks(6)
         local cultists = { "vmq2_cultist_m_1", "vmq2_cultist_f_1", "vmq2_cultist_m_2", "vmq2_cultist_f_2", "vmq2_cultist_m_3", "vmq2_cultist_f_3" }
         for round = 1, 60 do
-            local _, stg = t.var.server("varb9649_vmq2")
+            local _, stg = t.var.server("varbit_vmq2")
             if stg ~= 44 then break end
             for _, sym in ipairs(cultists) do
                 if t.player.attack(sym, 2, 12) == "ok" then break end
@@ -39,14 +39,14 @@ return {
             local _, hp = t.skill.read("hitpoints")
             if type(hp) == "table" and (hp.level or 99) < 40 then t.player.eat("shark") end
         end
-        local _, s46 = t.var.server("varb9649_vmq2")
+        local _, s46 = t.var.server("varbit_vmq2")
         t.expect("battle.over", "ok", "stage " .. tostring(s46))
         t.ticks(8)
         t.chat.drain({ max_pages = 30 })
         t.ticks(6)
         t.chat.drain({ max_pages = 30 })
         t.ticks(3)
-        local _, s50 = t.var.server("varb9649_vmq2")
+        local _, s50 = t.var.server("varbit_vmq2")
         t.check("complete", s50 == 50, "stage " .. tostring(s50))
         if QUALIFY then
             t.ticks(2)

@@ -20,9 +20,12 @@
 #include <time.h>
 
 #define HISCORES_SCHEMA_VERSION 2
-/* configs/all.varp varp101_qp, as a save's [varps] names it, and as a save
- * from before names numbered it. */
-#define ACCOUNTS_VARP_QP_NAME "varp101_qp"
+/* configs/all.varp varp_qp, as a save's [varps] names it; as a save written
+ * before var names lost their ids spelled it (port/renames.compack carries
+ * `varp varp101_qp=varp_qp` (pack-names: old spelling), which the server follows and this reader does
+ * not load); and as a save from before names numbered it. */
+#define ACCOUNTS_VARP_QP_NAME "varp_qp"
+#define ACCOUNTS_VARP_QP_RENAMED "varp101_qp" /* pack-names: old spelling */
 #define ACCOUNTS_VARP_QP_NUMBER "101"
 /* A fresh character's Hitpoints: level 10, in tenths. */
 #define ACCOUNTS_FRESH_HITPOINTS_TENTHS 11540
@@ -1003,14 +1006,18 @@ struct ImportFields
 };
 
 /* Whether a save's `[varps]` key is the quest-point varp. A save names a varp
- * by its full spelling, exactly as configs/all.varp has it (`varp101_qp`), and
+ * by its full spelling, exactly as configs/all.varp has it (`varp_qp`), and
  * a load matches only that (docs/PACK_REVCONFIG.md, "Names, not ids, on
- * disk"); an older save wrote the bare number. Any other spelling is a name
- * the content does not have, which the server keeps under [kept.varps]. */
+ * disk"), or a spelling the rename table maps to it: the one rename that
+ * reaches this varp is `varp101_qp` (pack-names: old spelling), the spelling before ids left var names,
+ * which a save not loaded since still holds. An older save wrote the bare
+ * number. Any other spelling is a name the content does not have, which the
+ * server keeps under [kept.varps]. */
 static int
 save_varp_is_qp(char const* key)
 {
-    return strcmp(key, ACCOUNTS_VARP_QP_NAME) == 0 || strcmp(key, ACCOUNTS_VARP_QP_NUMBER) == 0;
+    return strcmp(key, ACCOUNTS_VARP_QP_NAME) == 0 || strcmp(key, ACCOUNTS_VARP_QP_RENAMED) == 0
+           || strcmp(key, ACCOUNTS_VARP_QP_NUMBER) == 0;
 }
 
 static void

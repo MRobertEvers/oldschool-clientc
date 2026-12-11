@@ -52,7 +52,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb657_rd_main",
+            varp = "varbit_rd_main",
             constants = { not_started = 0, started = 1, complete = 2 },
             display = "Recruitment Drive",
             points = 1,
@@ -217,8 +217,8 @@ return {
             "npc:Don't want people cheating by smuggling stuff in, what?",
             "npc:Come and see me again after you've been to the old",
         }))
-        t.check("tiffy.refused.stage", var("varb657_rd_main") == 1 and var("varb692_rd_spoke_to_tiffy") == 0,
-            "rd_main " .. var("varb657_rd_main") .. " (want 1), rd_spoke_to_tiffy " .. var("varb692_rd_spoke_to_tiffy") .. " (want 0)")
+        t.check("tiffy.refused.stage", var("varbit_rd_main") == 1 and var("varbit_rd_spoke_to_tiffy") == 0,
+            "rd_main " .. var("varbit_rd_main") .. " (want 1), rd_spoke_to_tiffy " .. var("varbit_rd_spoke_to_tiffy") .. " (want 0)")
         t.cheat("::clearinv", false)
         t.ticks(2)
 
@@ -237,8 +237,8 @@ return {
             return await_room(name .. ".room")
         end
         local room = taken_in("talkToSirTiffy-go", true)
-        t.check("tiffy.spoke_to_tiffy", var("varb692_rd_spoke_to_tiffy") == 1,
-            "rd_spoke_to_tiffy " .. var("varb692_rd_spoke_to_tiffy") .. " (want 1)")
+        t.check("tiffy.spoke_to_tiffy", var("varbit_rd_spoke_to_tiffy") == 1,
+            "rd_spoke_to_tiffy " .. var("varbit_rd_spoke_to_tiffy") .. " (want 1)")
 
         -- ---- The rooms ----
         local function exit_door(name, room_id)
@@ -255,7 +255,7 @@ return {
                 "npc:Oh, jolly bad luck, what?",
                 "npc:Well, never mind!",
             })
-            t.check(name .. ".park", at(2996, 3375) and var("varb663_rd_room5_complete") == 0,
+            t.check(name .. ".park", at(2996, 3375) and var("varbit_rd_room5_complete") == 0,
                 "back in Falador Park at 2996,3375 with no room passed")
         end
 
@@ -265,9 +265,9 @@ return {
             t.exec("ren.greeting", t.chat.play, {
                 "npc:Greetings friend, and welcome here,",
                 "choose:Can I have the clue for the door?",
-                "npc:" .. (REN_CLUE[var("varb666_rd_templock_1")] or "?"),
+                "npc:" .. (REN_CLUE[var("varbit_rd_templock_1")] or "?"),
             })
-            local word = fail and "AAAA" or (REN_WORD[var("varb666_rd_templock_1")] or "BITE")
+            local word = fail and "AAAA" or (REN_WORD[var("varbit_rd_templock_1")] or "BITE")
             t.exec("ren.door", t.player.click_loc, "rd_room5_exitdoor", 1, { at = { 2446, 4956, 0 } })
             t.expect("ren.lock", t.ui.await_open("rd_combolock", 10))
             local wheels = { "rda", "rdb", "rdc", "rdd" }
@@ -292,12 +292,12 @@ return {
                 return "fail"
             end
             t.exec("ren.pass", t.chat.play, { "npc:Your wit is sharp, your brains quite clear;" })
-            t.check("ren.room5_complete", var("varb663_rd_room5_complete") == 1, "rd_room5_complete")
+            t.check("ren.room5_complete", var("varbit_rd_room5_complete") == 1, "rd_room5_complete")
             return "pass"
         end
 
         solve[7] = function(fail)
-            local riddle = var("varb667_rd_templock_2")
+            local riddle = var("varbit_rd_templock_2")
             local pages = { "npc:Greetings, " }
             local count_answer = nil
             if riddle == 3 then
@@ -335,9 +335,9 @@ return {
                     -- Live, after an npc page the client has been seen to
                     -- send no RESUME_P_COUNTDIALOG at all (2026-10-29, open
                     -- in docs/rsprox-analysis/quests/recruitment_drive.md).
-                    t.await({ level = function() return var("varb665_rd_room7_complete") == 1
+                    t.await({ level = function() return var("varbit_rd_room7_complete") == 1
                         or (fail and t.chat.kind() ~= "none") end, note = "the answer" }, 6)
-                    if var("varb665_rd_room7_complete") ~= 1 and not fail then
+                    if var("varbit_rd_room7_complete") ~= 1 and not fail then
                         cr, cd = "unsupported", "entered " .. count_answer .. " and the server never heard it"
                     end
                 end
@@ -359,7 +359,7 @@ return {
             end
             table.insert(pages, "npc:Excellent work, ")
             t.exec("hynn.answer", t.chat.play, pages)
-            t.check("hynn.room7_complete", var("varb665_rd_room7_complete") == 1, "rd_room7_complete (riddle " .. riddle .. ")")
+            t.check("hynn.room7_complete", var("varbit_rd_room7_complete") == 1, "rd_room7_complete (riddle " .. riddle .. ")")
             return "pass"
         end
 
@@ -376,7 +376,7 @@ return {
             end
             t.ticks(17)
             t.exec("tinley.pass", t.chat.play, { "npc:Excellent work, " })
-            t.check("tinley.room4_complete", var("varb662_rd_room4_complete") == 1, "rd_room4_complete")
+            t.check("tinley.room4_complete", var("varbit_rd_room4_complete") == 1, "rd_room4_complete")
             return "pass"
         end
 
@@ -415,7 +415,7 @@ return {
                 lines = { "npc:Excellent work, " }
             end
             t.exec("kuam.won", t.chat.play, lines)
-            t.check("kuam.room3_complete", var("varb661_rd_room3_complete") == 1, "rd_room3_complete")
+            t.check("kuam.room3_complete", var("varbit_rd_room3_complete") == 1, "rd_room3_complete")
             return "pass"
         end
 
@@ -426,7 +426,7 @@ return {
                 "npc:We will also mix the order up",
                 "npc:You have 10 seconds to memorise",
             })
-            local order = var("varb658_rd_room_order")
+            local order = var("varbit_rd_room_order")
             local place = TABLE_PLACE[order]
             t.check("table.order", place ~= nil, "rd_room_order " .. order .. " (want 1..12)")
             t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the lights" }, 25)
@@ -437,14 +437,14 @@ return {
             t.exec("table.touch", t.player.click_loc, TABLE_STATUE[place or 1], 1)
             t.ticks(2)
             t.exec("table.pass", t.chat.play, { "npc:Excellent work, " })
-            t.check("table.room2_complete", var("varb660_rd_room2_complete") == 1, "rd_room2_complete")
+            t.check("table.room2_complete", var("varbit_rd_room2_complete") == 1, "rd_room2_complete")
             return "pass"
         end
 
         solve[1] = function()
             -- rd_room1_intro_chat stays set once heard (4414 [0]): a second
             -- visit is greeted with the exchange recorded at 4414 [5..20].
-            if var("varb691_rd_room1_intro_chat") == 1 then
+            if var("varbit_rd_room1_intro_chat") == 1 then
                 t.exec("spishyus.greeting-again", t.chat.play, {
                     "npc:Ah, welcome",
                     "player:Listen, this is really annoying me.",
@@ -495,28 +495,28 @@ return {
                 t.step(name, r == "ok" and "PASS" or "FAIL", "worn press " .. item .. " -> " .. tostring(r))
                 t.ticks(2)
             end
-            take("spishyus.chicken1", "rd_room2_chicken_multi", "varb682_rd_chickleft", 1)
+            take("spishyus.chicken1", "rd_room2_chicken_multi", "varbit_rd_chickleft", 1)
             t.check("spishyus.chicken_worn", count("rd_chicken") == 0, "rd_chicken in the pack " .. count("rd_chicken") .. " (want 0: worn in the left hand)")
             cross("spishyus.cross1", true)
             put("spishyus.put_chicken1", "rd_chicken")
             cross("spishyus.cross2", false)
-            take("spishyus.fox", "rd_room2_fox_multi", "varb680_rd_foxleft", 1)
+            take("spishyus.fox", "rd_room2_fox_multi", "varbit_rd_foxleft", 1)
             cross("spishyus.cross3", true)
             put("spishyus.put_fox", "rd_fox")
-            take("spishyus.chicken2", "rd_room2_chicken_multi_right", "varb683_rd_chickright", 0)
+            take("spishyus.chicken2", "rd_room2_chicken_multi_right", "varbit_rd_chickright", 0)
             cross("spishyus.cross4", false)
             put("spishyus.put_chicken2", "rd_chicken")
-            take("spishyus.grain", "rd_room2_grain_multi", "varb684_rd_grainleft", 1)
+            take("spishyus.grain", "rd_room2_grain_multi", "varbit_rd_grainleft", 1)
             cross("spishyus.cross5", true)
             put("spishyus.put_grain", "rd_sack")
             cross("spishyus.cross6", false)
-            take("spishyus.chicken3", "rd_room2_chicken_multi", "varb682_rd_chickleft", 1)
+            take("spishyus.chicken3", "rd_room2_chicken_multi", "varbit_rd_chickleft", 1)
             cross("spishyus.cross7", true)
             put("spishyus.put_chicken3", "rd_chicken")
             t.drive.camera(0, 128, 600)
-            t.check("spishyus.room1_complete", var("varb659_rd_room1_complete") == 1,
-                "rd_room1_complete; fox/chick/grain right " .. var("varb681_rd_foxright") .. "/"
-                .. var("varb683_rd_chickright") .. "/" .. var("varb685_rd_grainright"))
+            t.check("spishyus.room1_complete", var("varbit_rd_room1_complete") == 1,
+                "rd_room1_complete; fox/chick/grain right " .. var("varbit_rd_foxright") .. "/"
+                .. var("varbit_rd_chickright") .. "/" .. var("varbit_rd_grainright"))
             return "pass"
         end
 
@@ -583,10 +583,10 @@ return {
             t.ticks(2)
             t.exec("cheevers.water_on_door", t.player.use_on, "rd_dihydrogen_monoxide", door)
             t.ticks(2)
-            t.check("cheevers.door.state2", var("varb686_rd_room6_stone_door") == 2, "rd_room6_stone_door " .. var("varb686_rd_room6_stone_door"))
+            t.check("cheevers.door.state2", var("varbit_rd_room6_stone_door") == 2, "rd_room6_stone_door " .. var("varbit_rd_room6_stone_door"))
             t.exec("cheevers.pull", t.player.click_loc, "rd_stone_door", 1)
             t.ticks(3)
-            t.check("cheevers.door.open", var("varb686_rd_room6_stone_door") == 3, "rd_room6_stone_door " .. var("varb686_rd_room6_stone_door"))
+            t.check("cheevers.door.open", var("varbit_rd_room6_stone_door") == 3, "rd_room6_stone_door " .. var("varbit_rd_room6_stone_door"))
             t.exec("cheevers.water_in_tin", t.player.use_item_on_item, "rd_dihydrogen_monoxide", "rd_tin")
             t.ticks(2)
             t.exec("cheevers.gypsum_in_tin", t.player.use_item_on_item, "rd_gypsum", "rd_tin")
@@ -602,8 +602,8 @@ return {
             t.ticks(2)
             t.exec("cheevers.prise", t.player.use_item_on_item, "rd_knife", "rd_full_keymould_complete")
             t.ticks(2)
-            t.check("cheevers.room6_complete", var("varb664_rd_room6_complete") == 1 and count("rd_puzzleroom_key") == 1,
-                "rd_room6_complete " .. var("varb664_rd_room6_complete") .. ", key " .. count("rd_puzzleroom_key"))
+            t.check("cheevers.room6_complete", var("varbit_rd_room6_complete") == 1 and count("rd_puzzleroom_key") == 1,
+                "rd_room6_complete " .. var("varbit_rd_room6_complete") .. ", key " .. count("rd_puzzleroom_key"))
             t.player.walk_to(2476, 4940, 12)
             -- The walk through is the content's (two forced steps), which the
             -- click's own settle reads as a walk that never answered: graded

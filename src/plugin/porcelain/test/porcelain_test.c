@@ -1549,14 +1549,14 @@ test_setting_value_reads_a_number_once(void)
 
     Testbed_Reset();
     snprintf(g_testbed.named_ids, sizeof(g_testbed.named_ids),
-             "varp:varp3_cannon_ammo=3,varp:varp3551_cannon_coord=3551,varbit:varb14176_cannon_low_amount=14176");
+             "varp:varp3_cannon_ammo=3,varp:varp3551_cannon_coord=3551,varbit:varbit_cannon_low_amount=14176");
     porcelain = Porcelain_Open(Testbed_Api(), &DEF_A, NULL);
 
-    CHECK(Porcelain_SettingValue(porcelain, "varbit:varb14176_cannon_low_amount", 0) == 14176,
+    CHECK(Porcelain_SettingValue(porcelain, "varbit:varbit_cannon_low_amount", 0) == 14176,
           "a bare varbit row reads its varbit");
     CHECK(Porcelain_SettingValue(porcelain, "varp:varp3_cannon_ammo", 0) == -3,
           "a varp is read as a varp");
-    CHECK(Porcelain_SettingValue(porcelain, "varb14176_cannon_low_amount", 0) == 14176,
+    CHECK(Porcelain_SettingValue(porcelain, "varbit_cannon_low_amount", 0) == 14176,
           "and an unprefixed name is a varbit, which is what every settings row is");
 
     /* Five more reads of the three names. The PROFILE cannot renumber under a
@@ -1568,7 +1568,7 @@ test_setting_value_reads_a_number_once(void)
     {
         (void)Porcelain_SettingValue(porcelain, "varp:varp3_cannon_ammo", 0);
         (void)Porcelain_SettingValue(porcelain, "varp:varp3551_cannon_coord", 0);
-        (void)Porcelain_SettingValue(porcelain, "varb14176_cannon_low_amount", 0);
+        (void)Porcelain_SettingValue(porcelain, "varbit_cannon_low_amount", 0);
     }
     CHECK(Testbed_LogCountWith("named_id") == 1,
           "the name is resolved ONCE, not once per read");

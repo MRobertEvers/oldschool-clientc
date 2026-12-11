@@ -63,7 +63,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp159_seaslugquest",
+            varp = "varp_seaslugquest",
             constants = {
                 not_started = 0,
                 started = 1,

@@ -35,21 +35,21 @@ return {
         local sr, sd = t.chat.resume_obj(10006)
         t.check("search.answer", sr == "ok", tostring(sd))
         t.ticks(2)
-        t.expect("search.item", t.var.await("varp1151_tradingpost_search", 10006, 3))
+        t.expect("search.item", t.var.await("varp_tradingpost_search", 10006, 3))
         for i = 1, 10 do press(t, "price.plus5." .. i, "ge_offers:setup", 13, 1) end
         for i = 1, 5 do press(t, "qty.plus1." .. i, "ge_offers:setup", 3, 1) end
-        t.expect("qty", t.var.await("varb4396_ge_newoffer_quantity", 6, 3))
+        t.expect("qty", t.var.await("varbit_ge_newoffer_quantity", 6, 3))
 
         local wr, confirm = t.ui.widget("ge_offers:setup_confirm", -1)
         t.check("confirm.widget", wr == "ok", tostring(confirm))
         t.exec("confirm", t.ui.invoke, confirm, 1)
         t.ticks(3)
         t.check("confirm.paid", count(t, "coins") == 922, "coins " .. count(t, "coins") .. " == 1000 - 6 x 13")
-        t.expect("confirm.last_item", t.var.await("varp4725_ge_last_offer_item", 10006, 3))
-        t.expect("confirm.last_price", t.var.await("varp4727_ge_last_offer_price", 13, 3))
+        t.expect("confirm.last_item", t.var.await("varp_ge_last_offer_item", 10006, 3))
+        t.expect("confirm.last_price", t.var.await("varp_ge_last_offer_price", 13, 3))
 
         press(t, "details", "ge_offers:index_3", 2, 1)
-        t.expect("details.slot", t.var.await("varb4439_ge_selectedslot", 4, 3))
+        t.expect("details.slot", t.var.await("varbit_ge_selectedslot", 4, 3))
         press(t, "abort", "ge_offers:details_status", 0, 1)
         t.ticks(4)
         press(t, "collect", "ge_offers:details_collect", 2, 2)

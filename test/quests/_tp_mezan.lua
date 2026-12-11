@@ -20,7 +20,7 @@ local KNIGHT = "vmq2_knight_6_combat"
 local VIS = "vmq2_knight_6_colosseum"
 
 local function knight_var(t)
-    local _, v = t.var.server("varb9832_vmq2_colosseum_knight")
+    local _, v = t.var.server("varbit_vmq2_colosseum_knight")
     return v or -1
 end
 
@@ -84,11 +84,11 @@ return {
         "::give shark 12",
         "::give vmq2_crest 1",
         "::setvar option_nodef 1",
-        "::setvar varb9829_vmq2_bazaar_knights 3",
-        "::setvar varb9830_vmq2_cothon_knight 3",
-        "::setvar varb9831_vmq2_pub_knights 3",
-        "::setvar varb9832_vmq2_colosseum_knight 0",
-        "::setvar varb9649_vmq2 20",
+        "::setvar varbit_vmq2_bazaar_knights 3",
+        "::setvar varbit_vmq2_cothon_knight 3",
+        "::setvar varbit_vmq2_pub_knights 3",
+        "::setvar varbit_vmq2_colosseum_knight 0",
+        "::setvar varbit_vmq2 20",
         "::tele 0_28_48_3_34",
 
     },
@@ -186,7 +186,7 @@ return {
             "player:Perfect! Thanks.",
         })
         t.ticks(2)
-        local _, stage = t.var.server("varb9649_vmq2")
+        local _, stage = t.var.server("varbit_vmq2")
         t.check("out.stage", (stage == 22 and knight_var(t) == 3) and "ok" or "hollow",
             "stage " .. tostring(stage) .. ", his var " .. tostring(knight_var(t)))
         t.ticks(2)

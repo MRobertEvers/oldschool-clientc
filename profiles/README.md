@@ -93,7 +93,7 @@ It is not a test harness, and nothing in it is graded:
 The same scheme the worlds and revconfigs use: `<epoch><revision>`, where the
 epoch is `osrs` (OldSchool) or `rs` (everything before it), with the server
 family glued on where a revision has more than one — `rs289lc` and `rs254lc` are
-Lost City builds, `osrs233xrsps` is an xrsps one.
+Lost City builds.
 
 A `-suffix` after that is a *way of running* the same world, not a different
 world: `osrs239-web`, `osrs239-asan`, `osrs239-net`. Content lanes read the same
@@ -177,8 +177,7 @@ Two things stop a declaration from being a footgun:
 * **A likely omission is a note.** A manifest with `transport=tcp` and no
   `torirsserver` gets a one-line note, and only when nothing is already
   listening on the port. Dialling a server somebody else runs is an ordinary
-  setup here (LostCity for `rs289lc` and `rs254lc`, an external checkout for
-  `osrs233xrsps`), so this never blocks.
+  setup here (LostCity for `rs289lc` and `rs254lc`), so this never blocks.
 
 ## Process ownership
 

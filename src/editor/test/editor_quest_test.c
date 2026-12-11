@@ -130,7 +130,7 @@ static const char k_queue[] = "quest_dir\ttest_id\thelper_dir\thelper_file\ttier
                               "quest_new\tnew_quest\tnewquest\t\t1\ttodo\t\t\t\t\n";
 
 static const char k_inventory[] = "dir\thuman_name\tvarp\tconst_not_started\tconst_complete\thas_run_selftest\n"
-                                  "quest_cook\tCook's Assistant\t%varp29_cookquest\t^cook_not_started\t^cook_complete\tyes\n";
+                                  "quest_cook\tCook's Assistant\t%varp_cookquest\t^cook_not_started\t^cook_complete\tyes\n";
 
 static const char k_constants[] = "^cook_not_started = 0\n"
                                   "^cook_started = 1\n"
@@ -141,10 +141,10 @@ static const char k_constants[] = "^cook_not_started = 0\n"
 
 static const char k_script[] = "// The cook.\n"
                                "[opnpc1,cook]\n"
-                               "if (%varp29_cookquest = ^cook_not_started) {\n"
+                               "if (%varp_cookquest = ^cook_not_started) {\n"
                                "    @cook_start;\n"
                                "}\n"
-                               "if (%varp29_cookquest = ^cook_started) {\n"
+                               "if (%varp_cookquest = ^cook_started) {\n"
                                "    @cook_talk;\n"
                                "}\n"
                                "~chatnpc(^chat_happy, \"Hello.\");\n"
@@ -153,16 +153,16 @@ static const char k_script[] = "// The cook.\n"
                                "~chatnpc(^chat_sad, \"What am I to do?\");\n"
                                "def_int $option = ~p_choice2(\"What's wrong?\", 1, \"No.\", 2);\n"
                                "~chatplayer(^chat_neutral, \"What's wrong?\");\n"
-                               "%varp29_cookquest = ^cook_started;\n"
+                               "%varp_cookquest = ^cook_started;\n"
                                "\n"
                                "[label,cook_talk]\n"
-                               "switch_int (%varp29_cookquest) {\n"
+                               "switch_int (%varp_cookquest) {\n"
                                "    case ^cook_gathering : ~chatnpc(^chat_neutral, \"Got them yet?\");\n"
                                "}\n"
-                               "%varp29_cookquest = ^cook_gathering;\n"
+                               "%varp_cookquest = ^cook_gathering;\n"
                                "\n"
                                "[proc,cook_complete]\n"
-                               "%varp29_cookquest = ^cook_complete;\n"
+                               "%varp_cookquest = ^cook_complete;\n"
                                "~send_quest_complete(questlist:cook);\n";
 
 static const char k_journal[] = "[questjournal,quest_cook]\n"
@@ -299,7 +299,7 @@ test_board(void)
     rows = Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
     CHECK(rows == 8, "board: dbrow, var, start, two stages, complete, journal, test (got %d rows)", rows);
     CHECK(board.queue_found && strcmp(board.quest_dir, "quest_cook") == 0, "board: QUEUE.tsv names the quest's dir");
-    CHECK(strcmp(board.display, "Cook's Assistant") == 0 && strcmp(board.var, "varp29_cookquest") == 0
+    CHECK(strcmp(board.display, "Cook's Assistant") == 0 && strcmp(board.var, "varp_cookquest") == 0
               && strcmp(board.prefix, "cook_") == 0,
         "board: the inventory names the quest, its var and the constants' prefix");
     CHECK(board.points == 1, "board: ^cook_questpoints is the points (got %d)", board.points);
@@ -314,7 +314,7 @@ test_board(void)
         "board: dbrow row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_VAR, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK
-              && strcmp(row->what, "var varp29_cookquest \xc2\xb7 not_started 0 \xc2\xb7 started 1 \xc2\xb7 gathering 2 "
+              && strcmp(row->what, "var varp_cookquest \xc2\xb7 not_started 0 \xc2\xb7 started 1 \xc2\xb7 gathering 2 "
                                    "\xc2\xb7 complete 3")
                      == 0
               && strcmp(row->where, "server/scripts/quests/quest_cook/configs/quest_cook.constant") == 0

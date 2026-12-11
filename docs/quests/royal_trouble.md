@@ -66,7 +66,7 @@ the port is built from this brief and the guide.
 - 9 Nov 2022 (Diversity & Inclusion): the player may romance Brand or Astrid
   regardless of gender or choose to be a best friend instead; the war scene and
   Armod's diary entry still use the old "daughter/son" text. The port reads
-  %varb14607_misc_partner_multivar (1 Brand, 0 Astrid) and has no friend flag.
+  %varbit_misc_partner_multivar (1 Brand, 0 Astrid) and has no friend flag.
 - 4 Apr 2013: diary page retrieval bug fixed (pages come in path order).
 
 ## Cutscenes (owner spec pending: docs/quests/cutscenes/)

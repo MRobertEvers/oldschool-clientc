@@ -378,10 +378,10 @@ test_trigger(void)
                        "    mes(\"There is no room for another instance just now.\");\n"
                        "    return;\n"
                        "}\n"
-                       "%varp6600_map_instance_handle = $handle;\n"
+                       "%varp_torirs_map_instance_handle = $handle;\n"
                        "p_telejump(map_instance_coord($handle, 32, 32, 0));\n")
               != NULL,
-        "the no-room refusal, the handle kept in %%varp6600_map_instance_handle, the entry tile's offset");
+        "the no-room refusal, the handle kept in %%varp_torirs_map_instance_handle, the entry tile's offset");
     CHECK(strstr(text, "[oploc1,cave_entrance]\nif (map_instance_find(coord) ! ^map_instance_none) {\n") != NULL,
         "entering from inside a copy is refused (the template holds the loc too)");
     CHECK(count_of(text, "[oploc1,") == 1 && strstr(text, "npc_add") == NULL

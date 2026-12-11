@@ -87,7 +87,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb5619_veos_progress",
+            varp = "varbit_veos_progress",
             constants = { not_started = 0, houses = 1, returnv = 2, altar = 4, finish = 5, complete = 7 },
             row = "quest_clientofkourend",
             display = "Client of Kourend",
@@ -134,8 +134,8 @@ return {
                 "landed at " .. tostring(dock and (dock.x .. "," .. dock.z)) .. ", recorded 1824,3691")
         end
         t.expect("quest.stage.houses", t.quest.expect_stage("houses"))
-        t.expect("arrival.visited", t.var.expect("varb4897_zeah_playerhasvisited", 1))
-        t.expect("arrival.sarim_travel", t.var.expect("varb12148_veos_sarim_vis", 2))
+        t.expect("arrival.visited", t.var.expect("varbit_zeah_playerhasvisited", 1))
+        t.expect("arrival.sarim_travel", t.var.expect("varbit_veos_sarim_vis", 2))
         t.check("start.scroll", count(t, "veos_scroll") == 1, "veos_scroll " .. count(t, "veos_scroll"))
         journal(t, "journal.scroll", J_SCROLL)
 
@@ -167,7 +167,7 @@ return {
             "player:Hang on a second...", "npc:Listen here pal,", "player:Happy rhyming Leenz, please!",
             "npc:Anytime, my adventuring friend,", "end",
         })
-        t.expect("leenz.recorded", t.var.expect("varb5620_veos_piscarilius", 1))
+        t.expect("leenz.recorded", t.var.expect("varbit_veos_piscarilius", 1))
 
         -- Arceuus general store: double door on the west edge of 1718,3727.
         t.exec("goto-regath", t.player.goto_tile, 1717, 3727, 0)
@@ -185,7 +185,7 @@ return {
             "npc:Very well. As mentioned,", "objbox:You jot down all of the information Regath had to say about Arceuus.",
             "player:Thanks for your help!", "npc:You're welcome.", "end",
         })
-        t.expect("regath.recorded", t.var.expect("varb5621_veos_arceuus", 1))
+        t.expect("regath.recorded", t.var.expect("varbit_veos_arceuus", 1))
         t.exec("regath.doorOut", t.player.pass_door, { closed = "archeuus_door_double_left_blue", open = "archeuus_door_double_left_blue_open",
             at = { 1718, 3727, 0 }, near = { 1718, 3727 }, far = { 1717, 3727 } })
 
@@ -201,7 +201,7 @@ return {
             "objbox:You jot down all of the information Munty had to say about Lovakengj.",
             "player:Thanks for your help!", "npc:Anytime! Come back soon!", "end",
         })
-        t.expect("munty.recorded", t.var.expect("varb5622_veos_lovakengj", 1))
+        t.expect("munty.recorded", t.var.expect("varbit_veos_lovakengj", 1))
         t.exec("munty.doorOut", t.player.pass_door, { closed = "lova_wall_door_lower", open = "lova_wall_door_open_lower",
             at = { 1551, 3754, 0 }, near = { 1551, 3754 }, far = { 1551, 3755 } })
 
@@ -217,7 +217,7 @@ return {
             "objbox:You jot down all of the information Jennifer had to say about Shayzien.",
             "player:Thanks for your help!", "npc:That's alright petal,", "end",
         })
-        t.expect("jennifer.recorded", t.var.expect("varb5623_veos_shayzien", 1))
+        t.expect("jennifer.recorded", t.var.expect("varbit_veos_shayzien", 1))
         t.expect("quest.stage.houses_still", t.quest.expect_stage("houses"))
         t.exec("jennifer.doorOut", t.player.pass_door, { closed = "wallkit_shayzien_door01_l", open = "wallkit_shayzien_door01_l_open",
             at = { 1519, 3587, 0 }, near = { 1519, 3588 }, far = { 1519, 3587 } })
@@ -234,7 +234,7 @@ return {
             "mesbox:As you jot down the final information on Hosidius, you hear a mysterious whisper in your ear.",
             "player:Thanks for your help, Horace!", "npc:Anytime, friend!", "end",
         })
-        t.expect("horace.recorded", t.var.expect("varb5624_veos_hosidius", 1))
+        t.expect("horace.recorded", t.var.expect("varbit_veos_hosidius", 1))
         t.expect("quest.stage.returnv", t.quest.expect_stage("returnv"))
         t.exec("horace.doorOut", t.player.pass_door, { closed = "kore2_hos_door_closed", open = "kore2_hos_door_open",
             at = { 1770, 3590, 0 }, near = { 1770, 3589 }, far = { 1770, 3590 } })
@@ -315,7 +315,7 @@ return {
             t.expect("lamp" .. i .. ".granted", t.msg.expect("500 Agility experience"))
             t.exec("lamp" .. i .. ".box", t.chat.play, { "mesbox:Your wish has been granted!" })
         end
-        t.expect("lamp.counted", t.var.expect("varb5619_veos_progress", 9))
+        t.expect("lamp.counted", t.var.expect("varbit_veos_progress", 9))
         t.ticklog.mark("end")
         t.finish(0)
     end,

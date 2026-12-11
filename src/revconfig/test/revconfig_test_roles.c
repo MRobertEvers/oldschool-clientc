@@ -265,28 +265,28 @@ test_derive_sibling_path(void)
 
     TEST_ASSERT(
         revconfig_derive_sibling_path(
-            "revconfig/osrs239/osrs239_dat2_cache.ini",
-            "_dat2_cache.ini",
-            "_dat2_roles.gen.ini",
+            "revconfig/osrs239/client_revconfig_osrs239.ini",
+            REVCONFIG_CLIENT_ENTRY_SUFFIX,
+            REVCONFIG_CLIENT_ROLES_SUFFIX,
             out,
             sizeof(out)) != NULL,
         "a matching suffix derives a sibling path");
     TEST_ASSERT(
-        strcmp(out, "revconfig/osrs239/osrs239_dat2_roles.gen.ini") == 0,
+        strcmp(out, "revconfig/osrs239/client_revconfig_osrs239_roles.gen.ini") == 0,
         "the derived path swaps only the suffix");
 
     TEST_ASSERT(
         revconfig_derive_sibling_path(
-            "revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini",
-            "_dat2_cache.ini",
-            "_dat2_roles.gen.ini",
+            "revconfig/rs245_2lc/client_revconfig_rs245_2lc.txt",
+            REVCONFIG_CLIENT_ENTRY_SUFFIX,
+            REVCONFIG_CLIENT_ROLES_SUFFIX,
             out,
             sizeof(out)) == NULL,
-        "a dat1 cache ini derives nothing");
+        "a path without the suffix derives nothing");
 
     TEST_ASSERT(
         revconfig_derive_sibling_path(
-            "x_dat2_cache.ini", "_dat2_cache.ini", "_dat2_roles.gen.ini", out, 4) == NULL,
+            "x.ini", REVCONFIG_CLIENT_ENTRY_SUFFIX, REVCONFIG_CLIENT_ROLES_SUFFIX, out, 4) == NULL,
         "an output buffer too small derives nothing");
 }
 

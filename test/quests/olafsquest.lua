@@ -41,7 +41,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb3534_olaf_quest_var",
+            varp = "varbit_olaf_quest_var",
             constants = {
                 carvings_given = 30,
                 complete = 80,
@@ -241,24 +241,24 @@ return {
         local barrel1 = t.player.by_symbol("loc", "olaf2_invis_hotspot_barrel1")
         local barrel2 = t.player.by_symbol("loc", "olaf2_invis_hotspot_barrel2")
         for attempt = 1, 12 do
-            local vr, vv = t.var.varbit("varb3547_olaf2_walkway_1")
+            local vr, vv = t.var.varbit("varbit_olaf2_walkway_1")
             if vv == 1 then break end
             t.player.walk_to(2717, 10162, 40)
             t.player.use_on("olaf2_walkway_repair_barrel", barrel1)
             t.ticks(4)
         end
-        local _, walk1 = t.var.varbit("varb3547_olaf2_walkway_1")
-        t.check("useBarrel", walk1 == 1, "varb3547_olaf2_walkway_1 = " .. tostring(walk1))
+        local _, walk1 = t.var.varbit("varbit_olaf2_walkway_1")
+        t.check("useBarrel", walk1 == 1, "varbit_olaf2_walkway_1 = " .. tostring(walk1))
         for attempt = 1, 12 do
-            local vr, vv = t.var.varbit("varb3548_olaf2_walkway_2")
+            local vr, vv = t.var.varbit("varbit_olaf2_walkway_2")
             if vv == 1 then break end
             t.player.walk_to(2717, 10162, 40)
             t.player.use_on("olaf2_walkway_repair_barrel", barrel1)
             t.player.use_on("olaf2_walkway_repair_barrel", barrel2)
             t.ticks(4)
         end
-        local _, walk2 = t.var.varbit("varb3548_olaf2_walkway_2")
-        t.check("useBarrel2", walk2 == 1, "varb3548_olaf2_walkway_2 = " .. tostring(walk2))
+        local _, walk2 = t.var.varbit("varbit_olaf2_walkway_2")
+        t.check("useBarrel2", walk2 == 1, "varbit_olaf2_walkway_2 = " .. tostring(walk2))
 
         -- openGate: click the key hole matching the held key (olaf_dungeon.rs2:264)
         local lock_button = {
@@ -269,7 +269,7 @@ return {
             olaf2_gate_key_5 = "olaf2_star_lock_button",
         }
         for attempt = 1, 12 do
-            local vr, vv = t.var.varbit("varb3545_olaf2_gate_completed")
+            local vr, vv = t.var.varbit("varbit_olaf2_gate_completed")
             if vv == 1 then break end
             t.player.walk_to(2717, 10162, 40)
             t.player.click_loc("olaf2_rusty_gate_puzzle", 1)
@@ -283,8 +283,8 @@ return {
                 end
             end
         end
-        local _, gate_done = t.var.varbit("varb3545_olaf2_gate_completed")
-        t.check("openGate", gate_done == 1, "varb3545_olaf2_gate_completed = " .. tostring(gate_done) .. " with " .. tostring(key_sym))
+        local _, gate_done = t.var.varbit("varbit_olaf2_gate_completed")
+        t.check("openGate", gate_done == 1, "varbit_olaf2_gate_completed = " .. tostring(gate_done) .. " with " .. tostring(key_sym))
         local _, gate_tile = t.world.tile()
         t.check("openGate-tile", gate_tile.x >= 2730, "through the gate at " .. tostring(gate_tile.x) .. "," .. tostring(gate_tile.z))
 
@@ -296,8 +296,8 @@ return {
         t.exec("killUlfric-attack", t.player.attack, "olaf2_ulfric", 2, 40)
         t.exec("killUlfric", t.npc.await_dead_engaged, 120, 6, { eat = { item = "shark", below = 30 } })
         t.ticks(4)
-        local _, killed = t.var.varbit("varb3539_olaf2_killed_ulfric")
-        t.check("killUlfric-var", killed == 1, "varb3539_olaf2_killed_ulfric = " .. tostring(killed))
+        local _, killed = t.var.varbit("varbit_olaf2_killed_ulfric")
+        t.check("killUlfric-var", killed == 1, "varbit_olaf2_killed_ulfric = " .. tostring(killed))
 
         local _, snap_reward = t.skill.snapshot()
         t.exec("searchChestAgain", t.player.click_loc, "olaf2_chest_closed", 1)

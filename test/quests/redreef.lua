@@ -23,13 +23,13 @@ return {
         "::give shortbow 1", "::give bronze_arrow 500", "::give rune_scimitar 1", "::give shark 16",
         "::give rune_full_helm 1", "::give rune_chainbody 1", "::give rune_platelegs 1", "::give rune_kiteshield 1",
         "::give amulet_of_glory 1", "::give abyssal_whip 1", "::wield shortbow", "::wield bronze_arrow",
-        "::setvar varb19258_sailing_boat_1_owned 1", "::setvar varb19259_sailing_boat_1_type 1", "::setvar varb19260_sailing_boat_1_port 0",
-        "::setvar varb18554_sailing_last_personal_boat_boarded 1", "::setvar varb19279_sailing_boat_1_hotspot_6 1",
+        "::setvar varbit_sailing_boat_1_owned 1", "::setvar varbit_sailing_boat_1_type 1", "::setvar varbit_sailing_boat_1_port 0",
+        "::setvar varbit_sailing_last_personal_boat_boarded 1", "::setvar varbit_sailing_boat_1_hotspot_6 1",
     },
 
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varb18335_trr",
+            varp = "varbit_trr",
             constants = { not_started = 0, finn = 4, katt = 6, floopa = 8, sail = 10, receptionist = 12,
                 cases = 14, paxton = 16, pirates = 18, dock = 20, shore = 22, bethel = 24, ["return"] = 26,
                 zenith = 28, diving_gear = 30, east_dredger = 38, plans = 40, complete = 42 },
@@ -179,8 +179,8 @@ return {
         local press_r, press_d = t.exec("sinkBlackEyeBethelBoats", t.sail._press_deck_row, "Attack", "Pirate")
         for i = 1, 60 do
             t.ticks(10)
-            local _, v = t.var.server("varb18335_trr")
-            local _, n = t.var.server("varp7881_trr_crew_slain")
+            local _, v = t.var.server("varbit_trr")
+            local _, n = t.var.server("varp_torirs_trr_crew_slain")
             local hp = hp_now()
             if hp ~= nil and (ship_low == nil or hp < ship_low) then ship_low = hp end
             t.check("sinkBlackEyeBethelBoats.watch" .. i, true, "trr=" .. tostring(v) .. " slain=" .. tostring(n) .. " hp=" .. tostring(hp)
@@ -229,7 +229,7 @@ return {
                 light_low = lowest_of(kd, light_low)
                 t.ticks(4)
             end
-            local _, v2 = t.var.server("varb18335_trr")
+            local _, v2 = t.var.server("varbit_trr")
             if v2 == 24 then break end
         end
         t.expect("quest.stage.bethel", t.quest.expect_stage("bethel"))
@@ -246,10 +246,10 @@ return {
         local pw_r, pw = t.ui.widget("prayerbook:prayer15")
         t.ui.invoke(pw, 1)
         t.ticks(2)
-        local pon_r, pon = t.var.varbit("varb4118_prayer_protectfrommelee")
+        local pon_r, pon = t.var.varbit("varbit_prayer_protectfrommelee")
         local _, ppts = t.skill.read("prayer")
         t.check("killBlackEyeBethel.protectFromMelee", ptab_r == "ok" and pw_r == "ok" and pon_r == "ok" and pon == 1,
-            "prayer tab " .. tostring(ptab_r) .. ", prayerbook:prayer15 " .. tostring(pw_r) .. ", varb4118_prayer_protectfrommelee "
+            "prayer tab " .. tostring(ptab_r) .. ", prayerbook:prayer15 " .. tostring(pw_r) .. ", varbit_prayer_protectfrommelee "
                 .. tostring(pon) .. " (want 1), prayer points " .. tostring(type(ppts) == "table" and (ppts.level .. "/" .. ppts.base_level) or ppts))
         t.ui.tab("inventory")
         t.ticks(1)

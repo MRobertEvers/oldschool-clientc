@@ -971,7 +971,7 @@
   vislevel=1
   alwaysontop=yes
   renderpriority=1
-  multivarbit=varb9958_quetzal_colosseum
+  multivarbit=varbit_quetzal_colosseum
   multinpc1=-1
   multinpc2=quetzal_child_green
   multinpc3=quetzal_child_orange

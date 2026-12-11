@@ -9,16 +9,16 @@ Nothing was run: the only check is the private compile (clean).
 
 | R | ours | verdict |
 |---|---|---|
-| `fdvw_subquest` (373) 0 -> 1 at 4628 [3848], on the click, same tick as the page | `%varb373_fdvw_subquest = 1` before the player's page | written |
+| `fdvw_subquest` (373) 0 -> 1 at 4628 [3848], on the click, same tick as the page | `%varbit_fdvw_subquest = 1` before the player's page | written |
 | 1 -> 2 at 4628 [3902], the page "Was there anything else you wanted?" | set just before that page, only at the end of the How answer | written |
 | 2 -> 3 at 4629 [3404], two ticks after Dessous's death anim | `[proc,dt_dessous_killed]` (stage + the two player lines [3404], [3409]); the fight agent calls it | procedure written, caller is Open |
 | 3 -> 4 at 4629 [3481] with the diamond and the pot leaving | set after the player's demand, before the page | written |
 | `deserttreasure` 11 -> 12 at 4629 [3490] with the player's line | `[proc,dt_diamond_gained]` (all four `fd_*` diamonds in the pack, stage 11 only) | written |
 | `fdvw_cutscene` (372) | `dt_malak_scene.rs2` (orchestrator) | not touched |
 
-Old -> new: `%varp6607_dt_blood_stage` none/offered(0,1) -> `fdvw_subquest` 0; agreed(2) -> 1 before "How" was asked, 2 after (a
+Old -> new: `%varp_torirs_dt_blood_stage` none/offered(0,1) -> `fdvw_subquest` 0; agreed(2) -> 1 before "How" was asked, 2 after (a
 saved agreed account cannot say which: map to 2); killed(3) -> 3; complete(100) -> 4. Base varp 442 already states `scope=perm`,
-`transmit=yes` in `configs/deserttreasure.varp`; the generated block has a bare `[varp442_deserttreasurevarbit2]` with only
+`transmit=yes` in `configs/deserttreasure.varp`; the generated block has a bare `[varp_deserttreasurevarbit2]` with only
 `wholewrite`/`wholeread` (no key stated twice). `varp6607` is still written by three `BRIDGE` lines in dt_blood.rs2 because
 `dt_dessous.rs2` and `dt_journal.rs2` still read it; `~dt_blood_state` also reads a kill that dessous writes there (3) as subquest 3.
 

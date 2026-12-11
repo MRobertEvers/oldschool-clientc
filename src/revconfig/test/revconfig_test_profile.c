@@ -465,15 +465,15 @@ test_profile(void)
             char const* path;
             int era_2004;
         } const k_rows[] = {
-            { "../revconfig/rs225lc/rs225lc_dat1_cache.ini", 1 },
-            { "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini", 1 },
-            { "../revconfig/rs289lc/rs289lc_dat1_cache.ini", 1 },
-            { "../revconfig/osrs217/osrs217_cache.ini", 0 },
-            { "../revconfig/osrs239/osrs239_dat2_cache.ini", 0 },
-            { "../revconfig/osrs242/osrs242_dat2_cache.ini", 0 },
-            { "../revconfig/osrs243/osrs243_dat2_cache.ini", 0 },
-            { "../revconfig/osrs_kronos/osrs_kronos_ui_cache.ini", 0 },
-            { "../revconfig/osrs_static/osrs_static_ui_cache.ini", 0 },
+            { "../revconfig/rs225lc/client_revconfig_rs225lc.ini", 1 },
+            { "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini", 1 },
+            { "../revconfig/rs289lc/client_revconfig_rs289lc.ini", 1 },
+            { "../revconfig/osrs217/client_revconfig_osrs217.ini", 0 },
+            { "../revconfig/osrs239/client_revconfig_osrs239.ini", 0 },
+            { "../revconfig/osrs242/client_revconfig_osrs242.ini", 0 },
+            { "../revconfig/osrs243/client_revconfig_osrs243.ini", 0 },
+            { "../revconfig/osrs_kronos/client_revconfig_osrs_kronos.ini", 0 },
+            { "../revconfig/osrs_static/client_revconfig_osrs_static.ini", 0 },
         };
         for( size_t i = 0; i < sizeof(k_rows) / sizeof(k_rows[0]); i++ )
         {

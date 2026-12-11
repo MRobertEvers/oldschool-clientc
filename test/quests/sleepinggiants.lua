@@ -16,7 +16,7 @@ return {
         "::give chisel 1",               -- guide: grindstone (sg_repairs.rs2:55)
     },
     bind = {
-        varp = "varb13902_sleeping_giants",
+        varp = "varbit_sleeping_giants",
         -- Recorded stages (RSProx 96, sleepinggiants.constant): 10 is the cutscene + introduction, 15 the repairs.
         constants = { not_started = 0, kovac = 5, intro = 10, repairs = 15, after_repairs = 20, commission = 25, complete = 30 },
         row = "quest_sleepinggiants",
@@ -137,7 +137,7 @@ return {
             t.ticks(2)
             -- All three repaired: the stage stays 15 (recorded); the three repair bits read 2.
             t.expect("quest.stage.repairs.2", t.quest.expect_stage("repairs"))
-            for _, bit in ipairs({ "varb13904_sleeping_giants_repair_hammer", "varb13905_sleeping_giants_repair_grind", "varb13906_sleeping_giants_repair_polish" }) do
+            for _, bit in ipairs({ "varbit_sleeping_giants_repair_hammer", "varbit_sleeping_giants_repair_grind", "varbit_sleeping_giants_repair_polish" }) do
                 local _, v = t.var.server(bit)
                 t.check("repaired." .. bit, tonumber(v) == 2, bit .. " = " .. tostring(v) .. " (2 = repaired)")
             end
@@ -159,7 +159,7 @@ return {
             t.exec("leg.1.leave", t.player.click_loc, "giants_foundry_exit", 1)
             t.ticks(4)
             local _, tile = t.world.tile()
-            local _, stage = t.var.server("varb13902_sleeping_giants")
+            local _, stage = t.var.server("varbit_sleeping_giants")
             local held = {}
             for slot = 0, 27 do
                 local r, cell = t.inv.slot(slot)
@@ -232,8 +232,8 @@ return {
             add_item("bronze_platebody", false)
             add_item("iron_platebody", false)
             t.chat.drain()
-            t.check("fillCrucible.full", select(2, t.var.varbit("varb13937_giants_foundry_crucible_state")) == 2,
-                "crucible state " .. tostring(select(2, t.var.varbit("varb13937_giants_foundry_crucible_state"))) .. " (2 = full); bronze_bar left " .. tostring(select(2, t.inv.count("bronze_bar"))))
+            t.check("fillCrucible.full", select(2, t.var.varbit("varbit_giants_foundry_crucible_state")) == 2,
+                "crucible state " .. tostring(select(2, t.var.varbit("varbit_giants_foundry_crucible_state"))) .. " (2 = full); bronze_bar left " .. tostring(select(2, t.inv.count("bronze_bar"))))
 
             t.exec("speakToKovacAboutMould", t.player.talk_to, "giants_foundry_kovac_multi", 1)
             t.exec("speakToKovacAboutMould-dialog", t.chat.play, {
@@ -259,18 +259,18 @@ return {
                 t.check(name, ir == "ok", "if_button op1 on " .. op_target .. " child " .. tostring(sub) .. " -> " .. tostring(ir))
             end
             pick("selectForte", row_slot(11), "giants_foundry_mould:content")
-            t.check("selectForte.read", varb("varb13910_giants_foundry_mould_selected_ricasso") == 11, "forte part " .. tostring(varb("varb13910_giants_foundry_mould_selected_ricasso")) .. " server " .. tostring(select(2, t.var.server("varb13910_giants_foundry_mould_selected_ricasso"))) .. " smithing " .. tostring(select(2, t.skill.read("smithing"))))
+            t.check("selectForte.read", varb("varbit_giants_foundry_mould_selected_ricasso") == 11, "forte part " .. tostring(varb("varbit_giants_foundry_mould_selected_ricasso")) .. " server " .. tostring(select(2, t.var.server("varbit_giants_foundry_mould_selected_ricasso"))) .. " smithing " .. tostring(select(2, t.skill.read("smithing"))))
             pick("selectBladesTab", 9, "giants_foundry_mould:side_menu")
             pick("selectBlade", row_slot(11), "giants_foundry_mould:content")
-            t.check("selectBlade.read", varb("varb13911_giants_foundry_mould_selected_blade") == 11, "blade part " .. tostring(varb("varb13911_giants_foundry_mould_selected_blade")))
+            t.check("selectBlade.read", varb("varbit_giants_foundry_mould_selected_blade") == 11, "blade part " .. tostring(varb("varbit_giants_foundry_mould_selected_blade")))
             pick("selectTipsTab", 18, "giants_foundry_mould:side_menu")
             pick("selectTip", row_slot(11), "giants_foundry_mould:content")
-            t.check("selectTip.read", varb("varb13912_giants_foundry_mould_selected_tip") == 11, "tip part " .. tostring(varb("varb13912_giants_foundry_mould_selected_tip")))
+            t.check("selectTip.read", varb("varbit_giants_foundry_mould_selected_tip") == 11, "tip part " .. tostring(varb("varbit_giants_foundry_mould_selected_tip")))
             local sr, setw = t.ui.widget("giants_foundry_mould:set_button", -1)
             local setr = t.ui.invoke(setw, 1)
             t.ticks(2)
             t.check("setMould", setr == "ok", "if_button op1 on giants_foundry_mould:set_button -> " .. tostring(setr))
-            t.check("setMould.read", varb("varb13914_giants_foundry_mould_state") == 1, "mould state " .. tostring(varb("varb13914_giants_foundry_mould_state")) .. " tutorial " .. tostring(varb("varb13903_sleeping_giants_tutorial")))
+            t.check("setMould.read", varb("varbit_giants_foundry_mould_state") == 1, "mould state " .. tostring(varb("varbit_giants_foundry_mould_state")) .. " tutorial " .. tostring(varb("varbit_sleeping_giants_tutorial")))
 
             t.exec("talkToKovakAfterMould", t.player.talk_to, "giants_foundry_kovac_multi", 1)
             t.exec("talkToKovakAfterMould-dialog", t.chat.play, {
@@ -278,13 +278,13 @@ return {
                 "npc:Yes, all things", "npc:Well done little one", "npc:Pour the metal", "npc:then take out", "npc:Once you have done", "npc:Kovac will tell",
             })
             t.ticks(2)
-            t.check("talkToKovakAfterMould.read", varb("varb13903_sleeping_giants_tutorial") >= 40, "tutorial " .. tostring(varb("varb13903_sleeping_giants_tutorial")))
+            t.check("talkToKovakAfterMould.read", varb("varbit_sleeping_giants_tutorial") >= 40, "tutorial " .. tostring(varb("varbit_sleeping_giants_tutorial")))
 
             t.exec("pourMetal", t.player.click_loc, "giants_foundry_crucible_multi", 1)
             -- Recorded: six ticks from the push to the poured mould.
             t.ticks(8)
-            t.check("pourMetal.read", varb("varb13914_giants_foundry_mould_state") == 2 and varb("varb13937_giants_foundry_crucible_state") == 0,
-                "mould state " .. tostring(varb("varb13914_giants_foundry_mould_state")) .. " (2 poured), crucible state " .. tostring(varb("varb13937_giants_foundry_crucible_state")) .. ", quality " .. tostring(varb("varb13939_giants_foundry_preform_quality")))
+            t.check("pourMetal.read", varb("varbit_giants_foundry_mould_state") == 2 and varb("varbit_giants_foundry_crucible_state") == 0,
+                "mould state " .. tostring(varb("varbit_giants_foundry_mould_state")) .. " (2 poured), crucible state " .. tostring(varb("varbit_giants_foundry_crucible_state")) .. ", quality " .. tostring(varb("varbit_giants_foundry_preform_quality")))
 
             t.exec("takeBucket", t.player.click_loc, "my2arm_throne_room_buckets", 1)
             t.inv.await("bucket_empty", 1, 10)
@@ -299,14 +299,14 @@ return {
 
             t.exec("coolDownSword", t.player.click_loc, "giants_foundry_mould_jig", 1)
             t.ticks(3)
-            t.check("coolDownSword.read", varb("varb13914_giants_foundry_mould_state") == 0 and varb("varb13903_sleeping_giants_tutorial") == 50,
-                "mould state " .. tostring(varb("varb13914_giants_foundry_mould_state")) .. " (0 empty), tutorial " .. tostring(varb("varb13903_sleeping_giants_tutorial")) .. " (50 preform), empty buckets " .. tostring(select(2, t.inv.count("bucket_empty"))))
+            t.check("coolDownSword.read", varb("varbit_giants_foundry_mould_state") == 0 and varb("varbit_sleeping_giants_tutorial") == 50,
+                "mould state " .. tostring(varb("varbit_giants_foundry_mould_state")) .. " (0 empty), tutorial " .. tostring(varb("varbit_sleeping_giants_tutorial")) .. " (50 preform), empty buckets " .. tostring(select(2, t.inv.count("bucket_empty"))))
 
             -- Quiet boundary: leave the copy (a checkpoint cannot carry an instance).
             t.exec("leg.2.leave", t.player.click_loc, "giants_foundry_exit", 1)
             t.ticks(4)
             local _, tile = t.world.tile()
-            local _, stage = t.var.server("varb13902_sleeping_giants")
+            local _, stage = t.var.server("varbit_sleeping_giants")
             local held = {}
             for slot = 0, 27 do
                 local r, cell = t.inv.slot(slot)
@@ -320,11 +320,11 @@ return {
             t.note(select(2, t.ticklog.start()))
             -- LEG 3 BEGIN: getPreform
             local function sv(name) local _, v = t.var.server(name); return tonumber(v) or -1 end
-            local function temp() return sv("varb13948_giants_foundry_preform_temperature") end
-            local function done() return sv("varb13949_giants_foundry_preform_completion") end
-            local function quality() return sv("varb13939_giants_foundry_preform_quality") end
+            local function temp() return sv("varbit_giants_foundry_preform_temperature") end
+            local function done() return sv("varbit_giants_foundry_preform_completion") end
+            local function quality() return sv("varbit_giants_foundry_preform_quality") end
             -- Heat bands (sg_refine.rs2:106-125): width = 333 - difficulty*167/130; band 0 hammer, 1 grindstone, 2 polishing wheel.
-            local function width() return 333 - math.floor(sv("varb13938_giants_foundry_preform_dificulty") * 167 / 130) end
+            local function width() return 333 - math.floor(sv("varbit_giants_foundry_preform_dificulty") * 167 / 130) end
             local function band(b)
                 local w = width()
                 local start = ({ [0] = 166 + 666, [1] = 166 + 333, [2] = 166 })[b] - math.floor(w / 2)
@@ -380,7 +380,7 @@ return {
                 local caught = false
                 for iteration = 1, 300 do
                     -- A sweet spot (sg_refine.rs2: varp7484 = count * 4 + state, 1 open): click the machine once.
-                    local sweet = sv("varp8159_sg_sweet")
+                    local sweet = sv("varp_torirs_sg_sweet")
                     if mode == "tool" and sweet >= 0 and sweet % 4 == 1 and not caught then
                         press(tool, 1)
                         caught = true
@@ -417,10 +417,10 @@ return {
             -- The preform is gripped fast in the hands; the storage is where it leaves and re-enters them (sg_refine.rs2:399).
             t.exec("storePreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
             t.ticks(2)
-            t.check("storePreform.read", sv("varb13947_giants_foundry_preform_stored") == 1, "stored flag " .. sv("varb13947_giants_foundry_preform_stored"))
+            t.check("storePreform.read", sv("varbit_giants_foundry_preform_stored") == 1, "stored flag " .. sv("varbit_giants_foundry_preform_stored"))
             t.exec("getPreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
             t.ticks(2)
-            t.check("getPreform.read", sv("varb13947_giants_foundry_preform_stored") == 0 and select(2, t.world.tile()) ~= nil, state("held again, stored flag " .. sv("varb13947_giants_foundry_preform_stored")))
+            t.check("getPreform.read", sv("varbit_giants_foundry_preform_stored") == 0 and select(2, t.world.tile()) ~= nil, state("held again, stored flag " .. sv("varbit_giants_foundry_preform_stored")))
 
             local lo0, hi0 = band(0)
             t.check("dunkPreform.target", drive_until("dunkPreform", "giants_foundry_lava_pool", 2, function() return temp() >= math.floor((lo0 + hi0) / 2) - 40 end),
@@ -445,7 +445,7 @@ return {
             t.ticks(2)
             t.check("polishPreform.quality", quality() > 0, state("sword kept some quality"))
             -- Recorded: two sweet spots on the first sword (at 420 and 840); a caught one gives +60 instead of +10.
-            t.check("sweetSpots.caught", sweet_bonus >= 1, "sweet spot bonuses seen: " .. sweet_bonus .. ", varp7484 " .. sv("varp8159_sg_sweet"))
+            t.check("sweetSpots.caught", sweet_bonus >= 1, "sweet spot bonuses seen: " .. sweet_bonus .. ", varp7484 " .. sv("varp_torirs_sg_sweet"))
 
             t.check("handInPreform.quality", quality() > 0, "the sword kept quality " .. quality() .. " (the dialogue below is the 'Great!' branch, sg_refine.rs2:577)")
             local _, xp_before = t.skill.snapshot()

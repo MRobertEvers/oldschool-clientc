@@ -40,7 +40,7 @@ protects, measured on 239 -> 241 (2026-10-20):
                    port/stale_cs2_<rev>/.
  7. removed        server fields of records the new cache deleted move to
                    port/cache_upgrade_removed_<rev>.<type>.
- 8. var prefixes   the new vars get `varb<id>_` names, and the configs are
+ 8. var kinds      the new vars get `varp_`/`varbit_`/`varc_` names, and the configs are
                    exported again so every value naming one uses the final name.
  9. authored data  config blocks and interface files that differ from a fresh
                    export of the OLD cache are authored (241: `type=string` on
@@ -212,7 +212,7 @@ def same_bytes(a: Path, b: Path) -> bool:
 
 def id_respell(x: Path, rev: str):
     """old spelling -> new, for every name the name merge changed, keyed the
-    way a CS2 source writes it: `%varb4398_...` and `obj_33835` bare,
+    way a CS2 source writes it: `%varbit_...` and `obj_33835` bare,
     `chatbox:chatmodal` qualified by its interface. One pass, so a chain
     (565->566->567) cannot cascade."""
     names_log = x / "port" / f"cache_upgrade_names_{rev}.tsv"
@@ -234,7 +234,8 @@ def id_respell(x: Path, rev: str):
 def step_cs2(old: Path, raw_old: Path, raw_new: Path, x: Path, rev: str, log: Log) -> None:
     # A hand-kept source is kept only where the bytecode did not change, so a
     # name in it means the same id as before; it is re-spelled with that id's
-    # name now (241: `%varb4398_ge_newoffer_price` in three GE scripts).
+    # name now (241: `%varbit_ge_newoffer_price`, then spelled with its id, in
+    # three GE scripts).
     respell = id_respell(x, rev)
     # Unpack keeps a source whose bytecode did not change exactly as it was
     # (7,156 of 9,725 at 241), so its names are the OLD names; those, and only
@@ -577,8 +578,8 @@ def step_rename_refs(x: Path, rev: str, log: Log) -> None:
     """References to a FILLER name the new cache gave a real name follow the id.
 
     `varp_448` and `follower_obj` are one variable (241 named it); an authored
-    block or membership line still saying `varp448_varp_448` is the same varp
-    under its old spelling, and cachepack reads it as a second record. A real
+    block or membership line still saying `varp_448` is the same varp under
+    its old spelling, and cachepack reads it as a second record. A real
     name that changed (`mouseover_text_enabled` -> `aerial_fishing_whole_fish_
     toggle`, a reused id) is NOT followed: a reference to it then fails to
     resolve, which is the loud outcome a reused id needs."""
@@ -666,60 +667,18 @@ def step_authored_new_keys(x: Path, raw_old: Path, raw_new: Path, log: Log) -> N
 
 
 def step_var_prefix(x: Path, log: Log) -> None:
-    sys.path.insert(0, str(REPO / "OSRS-Content" / "tools"))
-    import var_prefix_names as v  # noqa: E402
-    v.ROOT = x
-    v.REPO = x.parent
-    rel_root = x.name
-    orig = v.Rewriter.table_for
+    """The new cache's vars get their kind: `cachepack unpack` writes a var
+    the tree does not name yet with the cache's spelling (`piscquest_main`),
+    and the tree spells every var `varp_<name>` / `varbit_<name>` /
+    `varc_<name>` (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). The
+    table lines and every config value and script that spells one
+    (tools/pack_names_migrate.py name_bare_vars, byte-exact on files that are
+    not UTF-8)."""
+    sys.path.insert(0, str(REPO / "tools"))
+    import pack_names_migrate as migrate  # noqa: E402
 
-    def table_for(self, rel):
-        parts = rel.parts
-        if len(parts) > 2 and parts[0] == rel_root and parts[1] == "ported":
-            return self.lanes.get(parts[2], self.main)
-        return orig(self, rel)
-    v.Rewriter.table_for = table_for
-    skip = ["models", "animsets", "synth", "samples", "sprites", "maps", "framemaps", "animayas",
-            "songs", "jingles", "patches", "worldmap", "textures", "fonts", "binary", "defaults",
-            "wiki", "build"]
-    # LC_ALL=C: under a UTF-8 locale grep -I calls a file with cache-charset
-    # bytes "binary" and drops it; only a NUL makes a file binary here.
-    out = subprocess.run(["grep", "-rlI", "-E", ".", rel_root] + [f"--exclude-dir={d}" for d in skip],
-                         cwd=x.parent, capture_output=True, text=True,
-                         env={**os.environ, "LC_ALL": "C"}).stdout
-    v.tracked_files = lambda: [Path(f) for f in out.splitlines()]
-    saved = sys.argv
-    sys.argv = ["var_prefix_names.py", "--write"]
-    try:
-        v.main()
-    finally:
-        sys.argv = saved
-    # var_prefix_names.py reads strict UTF-8 and skips a file that is not --
-    # and configs/all.npc carries cache-charset names (`Le-sabr\xe8`), so the
-    # new cache's `multivarbit=` values there went unprefixed and the server
-    # pack refused 142 npcs. Those files again, byte for byte: surrogateescape
-    # round-trips every byte, the inserted names are ASCII, and the new text is
-    # written whole to a temp file then moved over the old one.
-    rw = v.Rewriter()
-    fixed = 0
-    for rel in v.tracked_files():
-        path = x.parent / rel
-        if path.suffix in v.SKIP_SUFFIXES or "wiki" in rel.parts:
-            continue
-        raw = path.read_bytes()
-        try:
-            raw.decode("utf-8")
-            continue
-        except UnicodeDecodeError:
-            pass
-        text = raw.decode("utf-8", errors="surrogateescape")
-        new, n = rw.rewrite(rel, text)
-        if n and new != text:
-            tmp_path = path.with_name(path.name + ".prefix.tmp")
-            tmp_path.write_bytes(new.encode("utf-8", errors="surrogateescape"))
-            os.replace(tmp_path, path)
-            fixed += 1
-    log(f"var prefixes applied ({fixed} non-UTF-8 file(s) done byte-exact)")
+    refs, files = migrate.name_bare_vars(x, True)
+    log(f"var kinds applied ({refs} name(s) in {files} file(s))")
 
 
 def step_renames(x: Path, rev: str, log: Log) -> None:
@@ -903,7 +862,7 @@ def main() -> int:
     step_removed_records(tmp, raw_old, raw_new, rev, log)
     step_removed_scripts(tmp, raw_old, raw_new, rev, log)
 
-    # The new vars get their `varb<id>_` prefix in the name tables, and the
+    # The new vars get their `varbit_` kind in the name tables, and the
     # configs are then exported AGAIN so every value that names one (a dbrow's
     # varp column, a multivarbit, a basevar) is written with the final name --
     # the first export wrote the raw spelling (241: `bossvarp,total_mad_angel_

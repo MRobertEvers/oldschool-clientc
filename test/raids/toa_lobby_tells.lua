@@ -76,8 +76,8 @@ return {
         t.ui.press_pause("toa_partylist:contents", 1, "toa_partylist:myparty")
         t.ticks(2)
         t.expect("lobby.panel", t.ui.await_open("toa_partydetails", 10) == "ok" and "ok" or "fail")
-        local _, mine = t.var.varp("varp3603_toa_mycontroller")
-        local _, status = t.var.varbit("varb14345_toa_client_partystatus")
+        local _, mine = t.var.varp("varp_toa_mycontroller")
+        local _, status = t.var.varbit("varbit_toa_client_partystatus")
         t.expect("lobby.formed", (tonumber(mine) or -1) > 0 and status == 1 and "ok" or "fail",
             "mycontroller " .. tostring(mine) .. " status " .. tostring(status))
         _, names = t.ui.text("toa_lobby:names")
@@ -100,11 +100,11 @@ return {
         local _, com = t.ui.widget("toa_partydetails:presets_button_click", 0)
         local ir, idt = t.ui.invoke(com, 1)
         t.ticks(2)
-        local _, sel = t.var.varbit("varb14541_toa_preset_selected")
+        local _, sel = t.var.varbit("varbit_toa_preset_selected")
         t.expect("preset.select", sel == 1 and "ok" or "fail", tostring(ir) .. " " .. tostring(idt) .. " sel " .. tostring(sel))
         pd(t, 7, "toa_partydetails:btn_presets_save")
         t.ticks(2)
-        local _, p1 = t.var.varp("varp3680_toa_invocations_preset_1a")
+        local _, p1 = t.var.varp("varp_toa_invocations_preset_1a")
         t.expect("preset.saved", said(t, "Your preset has been saved.") and p1 == 64 and "ok" or "fail", "1a " .. tostring(p1))
 
         -- Clear All: the question, Yes.

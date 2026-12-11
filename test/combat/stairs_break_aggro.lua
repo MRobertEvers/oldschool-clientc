@@ -174,7 +174,7 @@ return {
     },
     run = function(t)
         t.ticklog.start()
-        t.cheat("setvar varp172_option_nodef 1", false)
+        t.cheat("setvar varp_option_nodef 1", false)
         t.cheat("::spawn man", false)
         t.ticks(2)
         local man, man_text = man_slot(t)

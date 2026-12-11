@@ -1139,7 +1139,7 @@ aliases.txt only after checking its id in our compack.
     Helper point draws on the map; panned away, the edge arrow draws in the
     corner; right-click "Focus on Quest Helper" jumped the map back to Karamja.
   - LIVE, a chat-message-driven step: Pirate's Treasure (`::setvar
-    varp71_hunt ^hunt_fetch_rum`, crate varps 10/1), journal opened to sync,
+    varp_hunt ^hunt_fetch_rum`, crate varps 10/1), journal opened to sync,
     "Search Crate" -> "The crate is full of bananas." + "There is also some
     rum stashed in here too." moved the step to "Talk to Luthas ... finished
     filling the crate" (ChatMessageRequirement x2 + WidgetTextRequirement).

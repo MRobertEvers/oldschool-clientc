@@ -319,7 +319,7 @@ def load_packs():
 # quiet ways: `t.quest.bind{varp = "cookquest"}` and `t.var.*("cookquest")`
 # read nothing by that name, and `::setvar <bare>` falls through the cheat's
 # exact rung to its substring rung, which refuses an ambiguous name
-# (`::setvar qp 43` -> `Which qp? varb456_tog_qp_before_return, ...`: ten
+# (`::setvar qp 43` -> `Which qp? varbit_tog_qp_before_return, ...`: ten
 # quests failed setup that way right after the merge) and silently picks the
 # one var containing a unique one. So the lint refuses the bare spelling and
 # names the prefixed one.
@@ -338,8 +338,8 @@ VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 
 def load_var_names():
     """{bare name: prefixed name} for every var the content declares, read
-    from the compacks and the varp allocation (`29=varp29_cookquest` ->
-    `cookquest: varp29_cookquest`). Asserts each line's prefix carries its own
+    from the compacks and the varp allocation (`29=varp_cookquest` ->
+    `cookquest: varp_cookquest`). Asserts each line's prefix carries its own
     kind and id -- a table that disagrees with itself is not one to lint
     against -- and that no bare name maps to two vars (measured 2026-10-01:
     27,704 bare names, none shared)."""

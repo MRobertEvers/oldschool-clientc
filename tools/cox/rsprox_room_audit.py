@@ -42,7 +42,7 @@ ROOMS = {
     "olm": range(7550, 7558),
 }
 HPBAR_NPC_VARP = 1683
-BOSS_VARP, BOSS_BIT = 243, 28          # varb12401_hpbar_hud_boss
+BOSS_VARP, BOSS_BIT = 243, 28          # varbit_hpbar_hud_boss
 TICK = re.compile(r"^\[(\d+)\]$")
 ACTOR = re.compile(r"^\s{8}\[(\w+)\] npc=\(index=(\d+), id=(?:([a-z0-9_]+) \()?(\d+)\)?, coord=\((\d+), (\d+), (\d+)\)(?:, angle=(\d+))?")
 SUB = re.compile(r"^\s{12}\[(\w+)\] ?(.*)$")

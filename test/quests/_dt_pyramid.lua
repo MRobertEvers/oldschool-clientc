@@ -12,11 +12,11 @@ return {
         -- The cheat puts every prerequisite and sub-stage in place; the rows after it take the
         -- diamonds back out of the pillars and stand the player by the north-west one at stage 12.
         "::deserttreasure",
-        "::setvar varb358_deserttreasure 12",
-        "::setvar varb390_fd_column_blood 0",
-        "::setvar varb387_fd_column_fire 0",
-        "::setvar varb389_fd_column_ice 0",
-        "::setvar varb388_fd_column_shadow 0",
+        "::setvar varbit_deserttreasure 12",
+        "::setvar varbit_fd_column_blood 0",
+        "::setvar varbit_fd_column_fire 0",
+        "::setvar varbit_fd_column_ice 0",
+        "::setvar varbit_fd_column_shadow 0",
         "::setlevel hitpoints 99",
         "::setlevel defence 70",
         "::setlevel prayer 70",
@@ -35,7 +35,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local br, bd = t.quest.bind({
-            varp = "varb358_deserttreasure",
+            varp = "varbit_deserttreasure",
             constants = { not_started = 0, started = 1, four_diamonds = 12, columns = 13, azzanadra = 14, complete = 15 },
             row = "quest_deserttreasure",
             display = "Desert Treasure I",
@@ -69,15 +69,15 @@ return {
         t.player.use_on("fd_dark_diamond", t.player.by_symbol("loc", "desert_treasure_oblix_a"))
         t.ticks(4)
         t.exec("wrongDiamond", t.msg.expect, "That doesn't appear to be the correct diamond...")
-        t.check("wrongDiamond-kept", count("fd_dark_diamond") == 1 and var("varb390_fd_column_blood") == 0, "shadow diamond held " .. count("fd_dark_diamond"))
-        place("placeBlood", 3221, 2907, "desert_treasure_oblix_a", "varb390_fd_column_blood", "fd_blood_diamond")
+        t.check("wrongDiamond-kept", count("fd_dark_diamond") == 1 and var("varbit_fd_column_blood") == 0, "shadow diamond held " .. count("fd_dark_diamond"))
+        place("placeBlood", 3221, 2907, "desert_treasure_oblix_a", "varbit_fd_column_blood", "fd_blood_diamond")
         t.exec("placeBlood-line", t.msg.expect, "The diamond is absorbed into the pillar...")
-        place("placeSmoke", 3245, 2907, "desert_treasure_oblix_b", "varb387_fd_column_fire", "fd_diamond_fire")
-        place("placeIce", 3245, 2884, "desert_treasure_oblix_c", "varb389_fd_column_ice", "fd_icediamond")
-        t.check("threeIn-stage", var("varb358_deserttreasure") == 12, "deserttreasure = " .. tostring(var("varb358_deserttreasure")) .. " with three diamonds in (12)")
-        place("placeShadow", 3223, 2885, "desert_treasure_oblix_d", "varb388_fd_column_shadow", "fd_dark_diamond")
+        place("placeSmoke", 3245, 2907, "desert_treasure_oblix_b", "varbit_fd_column_fire", "fd_diamond_fire")
+        place("placeIce", 3245, 2884, "desert_treasure_oblix_c", "varbit_fd_column_ice", "fd_icediamond")
+        t.check("threeIn-stage", var("varbit_deserttreasure") == 12, "deserttreasure = " .. tostring(var("varbit_deserttreasure")) .. " with three diamonds in (12)")
+        place("placeShadow", 3223, 2885, "desert_treasure_oblix_d", "varbit_fd_column_shadow", "fd_dark_diamond")
         t.exec("placeShadow-line", t.msg.expect, "The force preventing access to the Pyramid has now vanished.")
-        t.check("placeShadow-stage", var("varb358_deserttreasure") == 13, "deserttreasure = " .. tostring(var("varb358_deserttreasure")) .. " once the fourth diamond is absorbed (13)")
+        t.check("placeShadow-stage", var("varbit_deserttreasure") == 13, "deserttreasure = " .. tostring(var("varbit_deserttreasure")) .. " once the fourth diamond is absorbed (13)")
 
         -- The door and the ladder ([4476]..[4490]).
         t.exec("goto-enterPyramid", t.player.goto_tile, 3233, 2909, 0)
@@ -85,7 +85,7 @@ return {
         t.exec("enterPyramid.entrance", t.player.cross_gate, { loc = "four_diamonds_door_1", at = { 3233, 2899, 0 }, near = { 3233, 2900 },
             far_ok = function(tile) return tile.z == 2898 end, far_desc = "through the entrance to 3233,2898 ([4481])" })
         t.exec("enterPyramid", t.player.climb, { loc = "desert_laddertop", at = { 3233, 2897, 0 }, src = { 3233, 2898 }, dest = { 2913, 4954, 3 }, slack = 0 })
-        t.check("enterPyramid-clock", var("varb394_fd_pyramid_timer") ~= nil, "fd_pyramid_timer = " .. tostring(var("varb394_fd_pyramid_timer")))
+        t.check("enterPyramid-clock", var("varbit_fd_pyramid_timer") ~= nil, "fd_pyramid_timer = " .. tostring(var("varbit_fd_pyramid_timer")))
 
         -- A search on the top floor ([4504]..[4511]): two lines four ticks apart. A mummy or the pit may follow.
         -- The recorder searched from 2901,4947, the tile the lid opens onto ([4506]).
@@ -164,7 +164,7 @@ return {
             "npc:No! My lord... what has become of you?",
             "npc:My thanks to you friend for your help in freeing me",
         })
-        t.check("talkToAzz-stage14", var("varb358_deserttreasure") == 14, "deserttreasure = " .. tostring(var("varb358_deserttreasure")) .. " with the eighth page up (14, [5419])")
+        t.check("talkToAzz-stage14", var("varbit_deserttreasure") == 14, "deserttreasure = " .. tostring(var("varbit_deserttreasure")) .. " with the eighth page up (14, [5419])")
         t.exec("talkToAzz-dialog2", t.chat.play, {
             "npc:How long have I been trapped here?",
             "npc:My friend, for your efforts in freeing me, I offer you the gift of knowledge.",
@@ -173,8 +173,8 @@ return {
         })
         t.ticks(3)
         t.quest.expect_complete()
-        t.check("complete.stage", var("varb358_deserttreasure") == 15, "deserttreasure = " .. tostring(var("varb358_deserttreasure")))
-        t.check("complete.spellbook", var("varb4070_spellbook") == 1, "spellbook = " .. tostring(var("varb4070_spellbook")) .. " after the scroll's close (1 = Ancient, [5474])")
+        t.check("complete.stage", var("varbit_deserttreasure") == 15, "deserttreasure = " .. tostring(var("varbit_deserttreasure")))
+        t.check("complete.spellbook", var("varbit_spellbook") == 1, "spellbook = " .. tostring(var("varbit_spellbook")) .. " after the scroll's close (1 = Ancient, [5474])")
         t.exec("complete.wisdom", t.msg.expect, "A strange wisdom has filled your mind...")
         local _, magic_after = t.skill.read("magic")
         local magic_before = snapshot and snapshot.magic and snapshot.magic.experience
@@ -220,8 +220,8 @@ return {
         eblis("eblis.no", { "choose:No thanks.", "player:No thanks.", "npc:As you wish.", "choose:I'll leave you to it.", "player:I'll leave you to it." })
         local coins0 = count("coins")
         eblis("eblis.staff", { "choose:Yes please.", "player:Yes please.", "npc:Take care of it, it is the only heirloom from those times I possess" })
-        t.check("eblis.staff-held", count("staff_of_zaros") == 1 and count("coins") == coins0 - 80000 and var("varb391_fd_got_zaros_staff") == 1,
-            "staff held " .. count("staff_of_zaros") .. ", coins " .. coins0 .. " -> " .. count("coins") .. ", fd_got_zaros_staff = " .. tostring(var("varb391_fd_got_zaros_staff")))
+        t.check("eblis.staff-held", count("staff_of_zaros") == 1 and count("coins") == coins0 - 80000 and var("varbit_fd_got_zaros_staff") == 1,
+            "staff held " .. count("staff_of_zaros") .. ", coins " .. coins0 .. " -> " .. count("coins") .. ", fd_got_zaros_staff = " .. tostring(var("varbit_fd_got_zaros_staff")))
         t.finish(0)
     end,
 }

@@ -69,11 +69,11 @@ return {
         -- The quest's own varp is a 21-bit flag accumulator
         -- (configs/all.varbit's elemental_workshop_book/key/gate1/gate2/
         -- switch/bellows/fire/bellows_switch/boxes/stairs/leather/finished
-        -- subfields on basevar varp299_elemental_workshop_bits), so there is
+        -- subfields on basevar varp_elemental_workshop_bits), so there is
         -- no single linear "stage" integer to bind -- bind the completion
         -- varbit itself instead (S2's Prying Times precedent).
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb2067_elemental_workshop_finished",
+            varp = "varbit_elemental_workshop_finished",
             constants = {
                 not_started = 0,
                 complete = 1,
@@ -122,7 +122,7 @@ return {
         -- keeps the book; gotBookBack proves it is still held for the knife.
         t.exec("readBook", t.player.inv_op, "elemental_workshop_shield_book", 1)
         t.exec("readBook.dismiss", t.ui.read_book, 30)
-        flag("readBook.var", "varb2056_elemental_workshop_book", 1)
+        flag("readBook.var", "varbit_elemental_workshop_book", 1)
         local book2_await_result, book2_await_detail = t.inv.await("elemental_workshop_shield_book", 1, 10)
         local book2_count_result, book2_count = t.inv.count("elemental_workshop_shield_book")
         t.check("gotBookBack", book2_await_result == "ok" and book2_count == 1,
@@ -142,7 +142,7 @@ return {
                 .. "; key count=" .. tostring(key_count_result == "ok" and key_count or key_count_result)
                 .. "; battered book " .. tostring(intact_count) .. " (want 0), slashed book "
                 .. tostring(slashed_count) .. " (want 1)")
-        flag("cutSpine.var", "varb2057_elemental_workshop_key", 1)
+        flag("cutSpine.var", "varbit_elemental_workshop_key", 1)
 
         -- Out of the house by its door, then north on foot through the open
         -- double doors (reach.py REACH closed-doors len=17) to the odd wall.
@@ -162,26 +162,26 @@ return {
         -- 0_42_154_28_32 = 2716,9888 in the underground's map frame.
         t.exec("goDownStairs", t.player.climb, { loc = "elemental_workshop_spiralstairstop", op = 1,
             op_name = "Climb-down", at = { 2710, 3497, 0 }, dest = { 2716, 9888, 0 } })
-        flag("goDownStairs.var", "varb2065_elemental_workshop_stairs", 1)
+        flag("goDownStairs.var", "varbit_elemental_workshop_stairs", 1)
 
         -- North room: turn the water controls. East (x > 2719, rs2:73-81)
         -- must open FIRST -- it refuses while the west gate is already open.
         walk("walk-turnEastControl", 2726, 9907)
         t.exec("turnEastControl", t.player.click_loc, "elemental_workshop_valve_1", 1)
         t.chat.close()
-        flag("turnEastControl.var", "varb2059_elemental_workshop_gate2", 1)
+        flag("turnEastControl.var", "varbit_elemental_workshop_gate2", 1)
 
         walk("walk-turnWestControl", 2713, 9907)
         t.exec("turnWestControl", t.player.click_loc, "elemental_workshop_valve_2", 1)
         t.chat.close()
-        flag("turnWestControl.var", "varb2058_elemental_workshop_gate1", 1)
+        flag("turnWestControl.var", "varbit_elemental_workshop_gate1", 1)
 
         -- Pull the lever -- both gates open, so this starts the wheel
         -- (rs2:85-104).
         walk("walk-pullLever", 2723, 9906)
         t.exec("pullLever", t.player.click_loc, "elemental_workshop_water_lever", 1)
         t.chat.close()
-        flag("pullLever.var", "varb2060_elemental_workshop_switch", 1)
+        flag("pullLever.var", "varbit_elemental_workshop_switch", 1)
 
         -- Central room's north-east crate: box_1 grants the stone bowl
         -- (rs2:142-152). Pressed from the open tile south of it.
@@ -199,7 +199,7 @@ return {
         walk("walk-fixBellows", 2733, 9884)
         t.exec("fixBellows", t.player.click_loc, "elemental_workshop_bellows_multiloc", 1)
         t.chat.close()
-        flag("fixBellows.var", "varb2061_elemental_workshop_bellows", 1)
+        flag("fixBellows.var", "varbit_elemental_workshop_bellows", 1)
         -- The backpack's copy can trail the server's var by a tick or two
         -- (S8): poll up to 6 ticks for the thread and leather to leave.
         local thread_result, thread_count, leather_result, leather_count
@@ -220,7 +220,7 @@ return {
         walk("walk-pullBellowsLever", 2734, 9888)
         t.exec("pullBellowsLever", t.player.click_loc, "elemental_workshop_air_lever", 1)
         t.chat.close()
-        flag("pullBellowsLever.var", "varb2063_elemental_workshop_bellows_switch", 1)
+        flag("pullBellowsLever.var", "varbit_elemental_workshop_bellows_switch", 1)
 
         -- South room: fill the stone bowl from the lava trough (OPLOCU,
         -- rs2:185-196), then empty it into the furnace to light it (OPLOCU,
@@ -246,7 +246,7 @@ return {
         t.check("gotEmptyBowl", empty_await_result == "ok" and full_after_result == "ok" and full_after == 0,
             "inv.await(elemental_workshop_lava_bowl,1) -> " .. tostring(empty_await_result) .. " " .. tostring(empty_await_detail)
                 .. "; full bowl left the pack: " .. tostring(full_after) .. " (want 0)")
-        flag("useLavaOnFurnace.var", "varb2062_elemental_workshop_fire", 1)
+        flag("useLavaOnFurnace.var", "varbit_elemental_workshop_fire", 1)
 
         -- West room: mine an elemental rock (opnpc1, elem2_gather.rs2:18-35)
         -- -- it spawns and awakens the earth elemental -- then fight it down

@@ -88,8 +88,8 @@ rsa_mod=c30fcbc01e071ff224ea1a6508052d1140f87abaf8f40f7004efa59926708e5d99e2bc83
 logic=cs2
 chrome=revconfig
 interface_id=161
-revconfig_ui=$REPO/revconfig/osrs242/osrs242_ui.ini
-revconfig_cache=$REPO/revconfig/osrs242/osrs242_dat2_cache.ini
+client_revconfig_ui=$REPO/revconfig/osrs242/client_revconfig_osrs242_ui.ini
+client_revconfig=$REPO/revconfig/osrs242/client_revconfig_osrs242.ini
 hidpi=0
 [chrome]
 [revconfig:component:gameframe]

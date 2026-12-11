@@ -38,7 +38,7 @@ with the generated scope/transmit lines deleted. Ours on the test's wire (tick
 log varp 679): 5 [36], 10 [159], 15 [179], explosion [234] (55 ticks after 15,
 as 1165 -> 1220), 30 [340], 35 [409], 40 and visible 0 [469], tally [471].
 
-The private stage `%varp6944_rfd_goblins` is retired (`transmit=no`) and read
+The private stage `%varp_torirs_rfd_goblins` is retired (`transmit=no`) and read
 once at login by `[proc,rfd_goblins_login_migrate]`: 1 -> 5, 2 -> 10, 3 -> 30
 (our old 3 covered the explosion and the demands), 4 -> 35, 5 -> 40 with
 visible 0 and the tally +1; 15 and up also set the explosion varbit. Every

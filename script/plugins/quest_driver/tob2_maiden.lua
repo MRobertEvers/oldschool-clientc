@@ -83,7 +83,7 @@
 --   S.lag_probe is set in observe() from S.x2.interact.cast_sent (v1
 --   _maiden_crabs measures S.cast_lag from the freeze it lands).
 --   The blowpipe's Rapid style is pressed once in enter(), before the room
---   (varp43_com_mode = 1 survives every wield in the kit: v1 tob_maiden.lua
+--   (varp_com_mode = 1 survives every wield in the kit: v1 tob_maiden.lua
 --   :591-600), so no channel needs it.
 -- ==========================================================================
 
@@ -1372,9 +1372,9 @@ QD.T2.rooms.maiden = {
         local ids = S.ids
         for press = 1, 4 do
             local mr, mode = api_drive.varp(ids.com_mode)
-            assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+            assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
             if mode == 1 then break end
-            assert(press <= 3, S.who .. ": three Rapid presses and varp43_com_mode reads " .. tostring(mode))
+            assert(press <= 3, S.who .. ": three Rapid presses and varp_com_mode reads " .. tostring(mode))
             QD.raid._tob_tab(S, ids.combat_tab)
             local pr, pd = api_drive.if_click(ids.rapid_slot, 1)
             assert(pr == "ok", S.who .. ": the Rapid press answered " .. tostring(pr) .. " " .. tostring(pd))

@@ -72,7 +72,7 @@ function QD.raid._bloat_ids()
         { "sleep", "seq", "tob_bloat_sleep" }, { "death", "seq", "tob_bloat_death" },
         { "flesh1", "spotanim", "tob_bloat_falling_flesh1" }, { "flesh2", "spotanim", "tob_bloat_falling_flesh2" },
         { "flesh3", "spotanim", "tob_bloat_falling_flesh3" }, { "flesh4", "spotanim", "tob_bloat_falling_flesh4" },
-        { "hud", "varbit", "varb6448_tob_client_waveprogress_val" },
+        { "hud", "varbit", "varbit_tob_client_waveprogress_val" },
         { "melee_helm", "obj", "game_pest_melee_helm" }, { "tentacle", "obj", "abyssal_tentacle" },
         { "torture", "obj", "zenyte_amulet_enchanted" }, { "fire_cape", "obj", "tzhaar_cape_fire" },
         { "defender", "obj", "dragon_parryingdagger" },

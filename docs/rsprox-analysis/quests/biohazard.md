@@ -122,9 +122,9 @@ centre tile where Jagex sends the loc tile with `sizex`.
   sends no angle. The Chancys and Da Vinci only reset (0/3).
 - **The face release on the target's death** (engine): Jagex turns the player to an angle on
   the death tick ([616]), ours resets a tick earlier.
-- **Underground Pass's start state**: the recording writes `%varp161_upass` = 1 and Koftik's
+- **Underground Pass's start state**: the recording writes `%varp_upass` = 1 and Koftik's
   five varbits (9139..9143) on the Yes ([1435]); this tree's Underground Pass keeps its start
-  in `%varb9125_upass_lathas_met` until Koftik is met, so that is what is written. Moving it
+  in `%varbit_upass_lathas_met` until Koftik is met, so that is what is written. Moving it
   to the recorded vars is Underground Pass work.
 - **Unrecorded, from the wiki only** (moods unverified): every branch the recorder did not
   take; Investigate on the watchtower without feed does nothing (no source has it); the HQ

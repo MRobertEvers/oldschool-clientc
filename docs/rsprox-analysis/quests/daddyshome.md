@@ -21,7 +21,7 @@ index's named format (rev 238+) as well as the old bare ids; before, it printed 
 
 ## State
 
-`%varb10570_daddyshome_status` (bits 19..22 of varp 393). Values written, with the tick in 4291:
+`%varbit_daddyshome_status` (bits 19..22 of varp 393). Values written, with the tick in 4291:
 
 | value | tick | written with |
 |---|---|---|

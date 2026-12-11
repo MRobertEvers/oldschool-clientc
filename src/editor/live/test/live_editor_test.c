@@ -1429,7 +1429,7 @@ main(
         f = fopen(play_lane.play_manifest, "wb");
         assert(f);
         fputs("[cache:boot]\ndir=../cache.sparse\n\n[net:boot]\ntransport=embed\nhost=localhost\nport=1\n\n"
-              "[ui:boot]\nrevconfig_ui=../revconfig/x.ini\nkeep=plain\n",
+              "[ui:boot]\nclient_revconfig_ui=../revconfig/client_revconfig_x_ui.ini\nkeep=plain\n",
             f);
         fclose(f);
         snprintf(play_lane.play_fixture, sizeof(play_lane.play_fixture), "%s/play_src/fixture.ini", scratch);
@@ -1521,7 +1521,7 @@ main(
             check(manifest && strstr(manifest, text) && strstr(manifest, "host=127.0.0.1\n")
                       && strstr(manifest, "transport=tcp\n"),
                 "play manifest: tcp to the lane's game port");
-            snprintf(text, sizeof(text), "revconfig_ui=%s/play_src/../revconfig/x.ini\n", scratch);
+            snprintf(text, sizeof(text), "client_revconfig_ui=%s/play_src/../revconfig/client_revconfig_x_ui.ini\n", scratch);
             check(manifest && strstr(manifest, text) && strstr(manifest, "keep=plain\n"),
                 "play manifest: relative paths made absolute, the rest kept");
             free(manifest);

@@ -134,9 +134,9 @@ return {
                     if not ok then return false, why end
                 end
             end
-            local _, v1 = t.var.server("varb3985_fairyring_1")
-            local _, v2 = t.var.server("varb3986_fairyring_2")
-            local _, v3 = t.var.server("varb3987_fairyring_3")
+            local _, v1 = t.var.server("varbit_fairyring_1")
+            local _, v2 = t.var.server("varbit_fairyring_2")
+            local _, v3 = t.var.server("varbit_fairyring_3")
             if v1 ~= wheels[1] or v2 ~= wheels[2] or v3 ~= wheels[3] then
                 return false, "wheels " .. tostring(v1) .. tostring(v2) .. tostring(v3)
             end
@@ -185,25 +185,25 @@ return {
 
         -- Every ring a quest or a visit opens, opened.
         t.cheat("::complete quest_childrenofthesun")
-        setvar("varb9632_vmq1", 24)
-        setvar("varb9650_varlamore_visited", 1)
-        setvar("varb13841_bcs", 14)
-        setvar("varb2258_dttd_main", 13)
-        setvar("varb19564_grimstone_visited", 1)
-        setvar("varp387_routequest", 105)
-        setvar("varb4897_zeah_playerhasvisited", 1)
-        setvar("varp347_viking", 10)
-        setvar("varp365_mm_main", 9)
-        setvar("varb18321_tt", 7)
-        setvar("varb13599_lotg", 52)
-        setvar("varp328_regicide_quest", 15)
-        setvar("varp5_grail", 9)
+        setvar("varbit_vmq1", 24)
+        setvar("varbit_varlamore_visited", 1)
+        setvar("varbit_bcs", 14)
+        setvar("varbit_dttd_main", 13)
+        setvar("varbit_grimstone_visited", 1)
+        setvar("varp_routequest", 105)
+        setvar("varbit_zeah_playerhasvisited", 1)
+        setvar("varp_viking", 10)
+        setvar("varp_mm_main", 9)
+        setvar("varbit_tt", 7)
+        setvar("varbit_lotg", 52)
+        setvar("varp_regicide_quest", 15)
+        setvar("varp_grail", 9)
 
         for _, c in ipairs(CODES) do
             stand()
             t.ticklog.mark("code." .. c.name)
             local dok, dwhy = dial(c.code)
-            local _, last = t.var.server("varb5374_fairyring_lastloc")
+            local _, last = t.var.server("varbit_fairyring_lastloc")
             if c.dest == nil or c.code == 19 then
                 -- No ring (or the house's DIQ): back on the stepped-from tile.
                 local kind = t.chat.kind()

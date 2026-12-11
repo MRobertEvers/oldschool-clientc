@@ -39,7 +39,7 @@ return {
         "::give bucket_empty 3",
     },
     bind = {
-        varp = "varb1990_myreque_2_quest",
+        varp = "varbit_myreque_2_quest",
         row = "quest_inaidofthemyreque",
         constants = { not_started = 0, started = 20, met_florin = 30, food_given = 40, told_inn = 60,
             climbed_wall = 70, rubble_mined = 80, trapdoor_open = 90, in_basement = 100, basement_clear = 110,
@@ -159,7 +159,7 @@ return {
             t.exec("rubble-box", t.chat.play, { "mesbox:You manage to mine the rubble to pieces." })
             t.exec("rubble-scoop", t.player.click_loc, "burgh_rubble_a_4", 1)
             t.ticks(6)
-            local _, pile = t.var.varbit("varb1972_burgh_inn_rubble_pile")
+            local _, pile = t.var.varbit("varbit_burgh_inn_rubble_pile")
             t.check("rubble.scooped", pile == 1, "burgh_inn_rubble_pile = " .. tostring(pile))
         end },
 
@@ -171,7 +171,7 @@ return {
             t.cheat("::give bucket_empty 5")
             -- [1594..2151] the other fourteen piles
             for n = 1, 30 do
-                local _, pile = t.var.varbit("varb1972_burgh_inn_rubble_pile")
+                local _, pile = t.var.varbit("varbit_burgh_inn_rubble_pile")
                 if pile >= 15 then break end
                 local r4 = t.world.loc_near("burgh_rubble_a_4", 12)
                 if r4 == "ok" then
@@ -183,7 +183,7 @@ return {
                 end
                 drain(t, "boxes-" .. n)
             end
-            local _, pile = t.var.varbit("varb1972_burgh_inn_rubble_pile")
+            local _, pile = t.var.varbit("varbit_burgh_inn_rubble_pile")
             t.check("rubble.all", pile == 15, "burgh_inn_rubble_pile = " .. tostring(pile))
             t.expect("quest.stage.basement_clear", t.quest.expect_stage("basement_clear"))
             t.exec("plaque", t.player.click_loc, "burgh_inn_wall_plaque", 1)
@@ -256,7 +256,7 @@ return {
                 "player:I'd best be off.",
             })
             t.expect("quest.stage.crate_given", t.quest.expect_stage("crate_given"))
-            local _, food = t.var.varbit("varb1976_burgh_food_type")
+            local _, food = t.var.varbit("varbit_burgh_food_type")
             local food_obj = (food == 1) and "mackerel" or "snail_corpse_cooked1"
             t.cheat("::give bronze_axe 10")
             t.cheat("::give tinderbox 3")
@@ -414,7 +414,7 @@ return {
             t.exec("fight-page", t.chat.play, { "npc:I've had enough of you poking your nose in here!" })
             t.expect("quest.stage.tithe_fight", t.quest.expect_stage("tithe_fight"))
             for _, sym in ipairs({ "burgh_vampire_juve_1_attackable", "burgh_gadderanks_attackable", "burgh_vampire_juve_2_attackable" }) do
-                local _, st = t.var.varbit("varb1990_myreque_2_quest")
+                local _, st = t.var.varbit("varbit_myreque_2_quest")
                 if st >= 260 then break end
                 t.player.attack(sym, 2, 10)
                 t.npc.await_dead_engaged(300, 4, { eat = { item = "shark", below = 40 } })
@@ -451,7 +451,7 @@ return {
             })
             t.ticks(5)
             drain(t, "veliaf-leaves")
-            local _, vis = t.var.varbit("varb1981_blood_tithe_visible")
+            local _, vis = t.var.varbit("varbit_blood_tithe_visible")
             t.check("veliaf.gone", vis == 3, "blood_tithe_visible = " .. tostring(vis))
         end },
 
@@ -532,7 +532,7 @@ return {
             t.ticks(8)
             t.exec("ambush-page", t.chat.play, { "npc:There's that tasty morsel Ivan!" })
             for i = 1, 2 do
-                local _, st = t.var.varbit("varb1990_myreque_2_quest")
+                local _, st = t.var.varbit("varbit_myreque_2_quest")
                 if st >= 315 then break end
                 t.player.attack("burgh_ivan_temple_vampire_juve_1", 2, 10)
                 t.npc.await_dead_engaged(300, 4, { eat = { item = "shark", below = 40 } })

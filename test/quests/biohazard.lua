@@ -40,7 +40,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp68_biohazard",
+            varp = "varp_biohazard",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -190,7 +190,7 @@ return {
         -- gate, so the trip is a real Ardougne Teleport (owner 2026-10-05:
         -- the first goto obeys the door rule). Read Plague City's scroll
         -- first: elena_teleport_scroll.rs2 [opheld1,ardougnescroll] at
-        -- %varp165_elenaquest = ^elena_complete (29, ::complete
+        -- %varp_elenaquest = ^elena_complete (29, ::complete
         -- quest_plaguecity) writes ^elena_complete_read_scroll (30).
         t.exec("readArdougneScroll", t.player.inv_op, "ardougnescroll", 1)
         t.exec("readArdougneScroll-dialog", t.chat.play, { "objbox:You memorise what is written on the scroll.", "end" })
@@ -730,8 +730,8 @@ return {
             "npc:Remember, the Underground Pass is lethal.",
             "end",
         })
-        local met_result, met = t.var.server("varb9125_upass_lathas_met")
-        t.check("upass.started", met_result == "ok" and met == 1, "varb9125_upass_lathas_met -> " .. tostring(met) .. " (" .. tostring(met_result) .. ")")
+        local met_result, met = t.var.server("varbit_upass_lathas_met")
+        t.check("upass.started", met_result == "ok" and met == 1, "varbit_upass_lathas_met -> " .. tostring(met) .. " (" .. tostring(met_result) .. ")")
         t.finish(0)
     end,
 }

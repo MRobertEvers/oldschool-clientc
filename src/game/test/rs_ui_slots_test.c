@@ -73,9 +73,9 @@ main(
     cfg.script_dir = "../script";
     cfg.viewer.interface_id = 84;
     cfg.revconfig_ui_ini =
-        argc > 2 ? argv[2] : "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini";
+        argc > 2 ? argv[2] : "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini";
     cfg.revconfig_cache_ini =
-        argc > 3 ? argv[3] : "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini";
+        argc > 3 ? argv[3] : "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini";
 
     App_Init(&app, &cfg);
     App_OpenRootInterface(&app, cfg.viewer.interface_id);

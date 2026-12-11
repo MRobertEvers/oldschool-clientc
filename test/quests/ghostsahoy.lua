@@ -92,7 +92,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb217_ahoy_questvar",
+            varp = "varbit_ahoy_questvar",
             constants = {
                 not_started = 0,
                 talked_velorina = 1,
@@ -114,9 +114,9 @@ return {
         -- Both prerequisites PAID (1 qp each, Quest Helper GhostsAhoy.java requirements:
         -- Priest in Peril + The Restless Ghost): qp 2 before the quest, and neither
         -- ::complete took its "already complete" branch.
-        local qp0_res, qp0 = t.var.varp("varp101_qp")
+        local qp0_res, qp0 = t.var.varp("varp_qp")
         t.expect("prereq.qp_before", (qp0_res == "ok" and tonumber(qp0) == 2) and "ok" or "refused",
-            "varp101_qp after setup = " .. tostring(qp0) .. " (want 2: Restless Ghost 1 + Priest in Peril 1)")
+            "varp_qp after setup = " .. tostring(qp0) .. " (want 2: Restless Ghost 1 + Priest in Peril 1)")
         -- Wear the tools that must be worn: frees two backpack slots and
         -- satisfies the nettle-picking glove check and arms the lobster fight.
         t.exec("equip.gloves", t.player.equip, "leather_gloves")
@@ -206,7 +206,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -320,7 +320,7 @@ return {
             "player:Do you know where I can find nettles",
             "npc:I believe they grow wild in the Haunted Forest.",
         })
-        t.exec("var.tea_asked", t.var.expect, "varb211_ahoy_subquest_nettletea", 1)
+        t.exec("var.tea_asked", t.var.expect, "varbit_ahoy_subquest_nettletea", 1)
         crone_out("talkToCrone")
 
         -- Nettles (gloves worn), the bowl, the fire.
@@ -421,7 +421,7 @@ return {
             "choose:Okay, wait here - I'll get you your bow.",
             "player:Okay, wait here",
         })
-        t.exec("var.bow_agreed", t.var.expect, "varb212_ahoy_subquest_bow", 1)
+        t.exec("var.bow_agreed", t.var.expect, "varbit_ahoy_subquest_bow", 1)
 
         t.exec("goto-talkToRobin", t.player.goto_tile, 3669, 3497, 0)
         t.exec("talkToRobin.doorIn", t.player.pass_door, INN_IN)
@@ -437,7 +437,7 @@ return {
         -- and play again from Robin's menu until he signs (bow 7).
         local games = 0
         while games < 60 do
-            local br, bow = t.var.server("varb212_ahoy_subquest_bow")
+            local br, bow = t.var.server("varbit_ahoy_subquest_bow")
             if br == "ok" and bow ~= nil and bow >= 7 then
                 break
             end
@@ -484,7 +484,7 @@ return {
                 elseif k == "npc" or k == "player" or k == "objbox" or k == "mesbox" then
                     t.chat.continue_()
                 else
-                    local b2r, b2 = t.var.server("varb212_ahoy_subquest_bow")
+                    local b2r, b2 = t.var.server("varbit_ahoy_subquest_bow")
                     if b2r == "ok" and b2 ~= nil and b2 >= 7 then
                         break
                     end
@@ -492,7 +492,7 @@ return {
                 end
             end
         end
-        t.exec("var.bow_signed", t.var.expect, "varb212_ahoy_subquest_bow", 7)
+        t.exec("var.bow_signed", t.var.expect, "varbit_ahoy_subquest_bow", 7)
         t.exec("inv.signed_bow", t.inv.expect_has, "oak_longbow_signed", 1)
         t.step("runedraw.games", "PASS", games .. " game(s) to four wins")
         t.exec("talkToRobin.doorOut", t.player.pass_door, INN_OUT)
@@ -506,7 +506,7 @@ return {
             "objbox:Ak-Haranu gives you a translation manual",
             "npc:May honour be bestowed upon you",
         })
-        t.exec("var.bow_traded", t.var.expect, "varb212_ahoy_subquest_bow", 8)
+        t.exec("var.bow_traded", t.var.expect, "varbit_ahoy_subquest_bow", 8)
         t.exec("inv.manual", t.inv.expect_has, "ahoy_translation_manual", 1)
 
         -- The robes: the innkeeper's sheet [3252..3271], the ectoplasm [5751],
@@ -543,7 +543,7 @@ return {
         local asks = 0
         local tried = {}
         while asks < 80 do
-            local cr, cnt = t.var.server("varb209_ahoy_signaturecounter")
+            local cr, cnt = t.var.server("varbit_ahoy_signaturecounter")
             if cr == "ok" and cnt ~= nil and cnt >= 11 then
                 break
             end
@@ -581,7 +581,7 @@ return {
                 end
             end
         end
-        t.exec("var.petition_full", t.var.expect, "varb209_ahoy_signaturecounter", 11)
+        t.exec("var.petition_full", t.var.expect, "varbit_ahoy_signaturecounter", 11)
         t.step("petition.asks", "PASS", asks .. " ask(s) for ten signatures (4462: 22)")
         t.exec("unequip.bedsheet", t.player.unequip, "ahoy_bedsheetgreen")
 
@@ -601,7 +601,7 @@ return {
             "mesbox:The petition form turns to ashes in your hand.",
             "mesbox:In his rage, Necrovarus drops a key",
         })
-        t.exec("var.petition_burnt", t.var.expect, "varb209_ahoy_signaturecounter", 31)
+        t.exec("var.petition_burnt", t.var.expect, "varbit_ahoy_signaturecounter", 31)
         -- The recorder drops the ashes ([5959]); the pack is full here, so the
         -- empties go too.
         t.exec("dropAshes", t.player.drop, "ashes")
@@ -616,7 +616,7 @@ return {
             at = { 3666, 3518, 0 }, src = { 3666, 3517 }, dest = { 3666, 3522, 1 } })
         local door_target = t.player.by_symbol("loc", "ahoy_harbour_door")
         t.exec("useKeyOnDoor", t.player.use_on, "ahoy_bone_key", door_target, { at = { 3656, 3514, 1 } })
-        t.exec("var.templedoor", t.var.await_server, "varb213_ahoy_templedoor_unlocked", 1, 5)
+        t.exec("var.templedoor", t.var.await_server, "varbit_ahoy_templedoor_unlocked", 1, 5)
         t.exec("templeDoorIn", t.player.cross_gate, { loc = "ahoy_harbour_door", at = { 3656, 3514, 1 }, near = { 3655, 3514 },
             far_ok = function(tile) return tile.x >= 3656 end, far_desc = "in Necrovarus's room, x >= 3656" })
         t.exec("openCoffin", t.player.click_loc, "ahoy_coffin", 1)
@@ -649,7 +649,7 @@ return {
         end
         t.exec("killLobster.attack", t.player.attack, "giant_lobster", 2, 20)
         t.exec("killLobster.dead", t.npc.await_dead_engaged, 150, 6, { eat = { item = "lobster", below = 16 } })
-        t.exec("var.killed_lobster", t.var.expect, "varb215_ahoy_killed_lobster", 1)
+        t.exec("var.killed_lobster", t.var.expect, "varbit_ahoy_killed_lobster", 1)
         t.exec("searchLobsterChestAgain", t.player.click_loc, "ahoy_chest_open", 1, { at = { 3618, 3542, 0 } })
         t.exec("searchLobsterChestAgain-dialog", t.chat.play, { "objbox:You find a piece of a map inside the chest." })
         t.exec("inv.scrap2", t.inv.expect_has, "ahoy_map_scrap_2", 1)
@@ -730,7 +730,7 @@ return {
         local chest_target = t.player.by_symbol("loc", "ahoy_chest_locked")
         t.exec("useKeyOnChest", t.player.use_on, "ahoy_chest_key", chest_target, { at = { 3619, 3545, 1 } })
         t.exec("useKeyOnChest-dialog", t.chat.play, { "objbox:You unlock the chest." })
-        t.exec("var.chest_unlocked", t.var.expect, "varb214_ahoy_subquest_toyboat", 3)
+        t.exec("var.chest_unlocked", t.var.expect, "varbit_ahoy_subquest_toyboat", 3)
         t.exec("openCaptainChest", t.player.click_loc, "ahoy_chest_locked", 1, { at = { 3619, 3545, 1 } })
         t.exec("openCaptainChest-dialog", t.chat.play, { "objbox:You find a piece of a map inside the chest." })
         t.exec("inv.scrap1", t.inv.expect_has, "ahoy_map_scrap_1", 1)

@@ -21,7 +21,7 @@ three emotes are varbits 3300-3302 (1 shiver 2 spin 3 clap 4 bow 5 cheer 6 wave 
 
 Debrief: KGP in the first room west, 2648,10384. All three reports needed. Noodle needs 2
 free slots. Corridor door 2633,10404 puts you at the course start 2643,4034,1 and sets 100.
-Course (vm-b1-seam1): the instructor refuses 100 -> 105 until %varb3305_peng_agility_state reads
+Course (vm-b1-seam1): the instructor refuses 100 -> 105 until %varbit_peng_agility_state reads
 3 (1 stone 7, 2 the last icicle pillar x=2662, 3 the ice); a goto into the finish no longer works.
 The water leg is drivable since vm-b1-seam2 (gaps-world, Penguin Agility Course): walk_to
 2636,4054 (the ledge climbs you down to 2634,4054,0), walk_to 2630,4055 (wade past the crushers,
@@ -29,7 +29,7 @@ no op), click_loc peng_agility_crushcourse_stepstone01 (lands 2630,4057,1, +55 x
 retry may need a second press). No goto_tile onto the first stone. Retry the first icicle press
 (a pick flake). Talk to the Thing (sheep_shearer_the_thing) with op 3 (Talk-to). Op 1 Shear
 makes it walk away with no wool, or says you need shears (vm-b1-seam3 coldwar_thing_talk_op).
-Lumbridge Larry (peng_multi_larry_lumb) is placed only while varb3298_peng_multi_larry=1, so a
+Lumbridge Larry (peng_multi_larry_lumb) is placed only while varbit_peng_multi_larry=1, so a
 scratch that stages state 45 sets it too. Stones 1-7 jump from two tiles
 (stone 7 is an aploc). The ice ends with a slide to the finish 2657,4039,1; talk to the instructor
 there, then the fence gate (west edge of 2652,4039) takes you west to 2651,4039, and the door

@@ -21,7 +21,7 @@
  * The cache's raid overlay (interface 513, raids_overlay) is filled by
  * raids_overlay_content (4663), and that script's first act is
  *
- *     if (~torirs_duel_notice = 1 & %varb12347_cox_helper_disabled = 0) {
+ *     if (~torirs_duel_notice = 1 & %varbit_cox_helper_disabled = 0) {
  *         return;
  *     }
  *
@@ -52,14 +52,14 @@
  * The room list comes from the instance's rebuild templates and nothing else
  * (nxt_cox_layout.h); the points and the time from the four vars
  * raids_overlay_databox_1511 reads. The time is counted HERE: the cache
- * advances %varb6386_raids_timer itself from raids_overlay_timer (2289), but
+ * advances %varbit_raids_timer itself from raids_overlay_timer (2289), but
  * that timer is installed by the very script that returned above, so on this
  * client nothing would ever move it.
  */
 
 /** raids_overlay's `data` child, where the CS2 box would have been. */
 #define NXT_COX_DATA_CHILD 3
-/** %varb5425_raids_client_progress at which the clock stops (the chest). */
+/** %varbit_raids_client_progress at which the clock stops (the chest). */
 #define NXT_COX_PROGRESS_DONE 5
 
 #define NXT_COX_CAPABILITY "varbit:" NXT_VARBIT_COX_HELPER

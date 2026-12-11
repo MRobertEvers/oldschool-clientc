@@ -54,7 +54,7 @@ tablets, [428] the necklace, [519] into the release copy, [538] out of it (to 32
 | restless_ghost_coffin_var 2129 | 0 -> 1 | [519] | the release | fixed (was never written; ours swapped the coffin to `_with_head` by loc id) |
 | wearing_ghost_speak_amulet 3732 | 0 -> 1 | [328] | the equip | fixed (had no writer) |
 
-All four varbits sit on `varp728_restless_ghost_control` (a loc-transform carrier, transmitted);
+All four varbits sit on `varp_restless_ghost_control` (a loc-transform carrier, transmitted);
 `varp_transmit_audit.py` lists no quest var we fail to send. The journal was never opened
 (`latest_quest_journal` 3679 only ever -1): **every journal stage is UNVERIFIED** (still the
 LostCity text; the wiki has no Journal transcript for this quest).

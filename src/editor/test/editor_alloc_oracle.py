@@ -39,7 +39,8 @@ def main():
         while ident in held:
             ident += 1
         prefix = sa.VAR_PREFIX.get(ns)
-        name = f'{prefix}{ident}_{probe}' if prefix else probe
+        # A var of ours is `<kind>_torirs_<name>` (docs/PACK_REVCONFIG.md).
+        name = f'{prefix}_torirs_{probe}' if prefix else probe
         sa.write_pack(os.path.join(out_dir, f'{ns}.alloc'), ns, raw, [(ident, name)])
         sa.write_pack(os.path.join(out_dir, f'{ns}.empty.alloc'), ns, [], [(ident, name)])
         print(ns, floor, base, ident, name, authority, len(mapping), len(elsewhere), highest)

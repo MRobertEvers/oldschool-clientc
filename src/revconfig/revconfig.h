@@ -2221,9 +2221,12 @@ revconfig_parse_role_derive(
  * revconfig ini reader no-ops on a `fopen` that fails) takes it from there.
  *
  * The one place a lane's cache ini and a generated sibling are spelled as the
- * same stem: `<lane>_dat2_cache.ini` <-> `<lane>_dat2_roles.gen.ini`
+ * same stem: `client_revconfig_<rev>.ini` <-> `client_revconfig_<rev>_roles.gen.ini`
+ * (REVCONFIG_CLIENT_ENTRY_SUFFIX, REVCONFIG_CLIENT_ROLES_SUFFIX)
  * (@see UITreeRoleLoad_LoadSources, RevConfigRefs_LoadSources).
  */
+#define REVCONFIG_CLIENT_ENTRY_SUFFIX ".ini"
+#define REVCONFIG_CLIENT_ROLES_SUFFIX "_roles.gen.ini"
 char const*
 revconfig_derive_sibling_path(
     char const* path,

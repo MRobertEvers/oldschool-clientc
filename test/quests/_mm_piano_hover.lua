@@ -12,7 +12,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 30000,
     setup = {
-        "::setvar varb3468_mistmyst_progress 75",
+        "::setvar varbit_mistmyst_progress 75",
         "::tele 0_25_75_45_42",
     },
 

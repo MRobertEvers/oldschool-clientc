@@ -136,7 +136,7 @@
  * `cannon_no_ammo_notification_enabled`. Both toggles are PLAIN.
  */
 #define NXT_VARBIT_CANNON_LOW_NOTIFY "varb14175_cannon_low_notify"
-#define NXT_VARBIT_CANNON_LOW_AMOUNT "varb14176_cannon_low_amount"
+#define NXT_VARBIT_CANNON_LOW_AMOUNT "varbit_cannon_low_amount"
 #define NXT_VARBIT_CANNON_NO_AMMO_NOTIFY "varb14177_cannon_no_ammo_notify"
 
 /* The two varps the notification reads. Not settings -- they are the game's
@@ -151,15 +151,15 @@
 /** "Chambers of Xeric helper". INVERTED. The cache's raids_overlay_content
  *  (4663) steps aside on an enhanced client while this reads 0, which is the
  *  native helper's cue -- @see nxt_cox_helper.c. */
-#define NXT_VARBIT_COX_HELPER "varb12347_cox_helper_disabled"
+#define NXT_VARBIT_COX_HELPER "varbit_cox_helper_disabled"
 
 /* The raid's own state, as raids_overlay_databox_1511 reads it. */
-#define NXT_VARP_RAIDS_PLAYERSCORE "varp4609_raids_playerscore"
-#define NXT_VARBIT_RAIDS_PARTYSCORE "varb5431_raids_client_partyscore"
+#define NXT_VARP_RAIDS_PLAYERSCORE "varp_raids_playerscore"
+#define NXT_VARBIT_RAIDS_PARTYSCORE "varbit_raids_client_partyscore"
 /** Raid time in server ticks. The client advances it, once a tick, while
  *  the progress below is under 5 (raids_overlay_timer). */
-#define NXT_VARBIT_RAIDS_TIMER "varb6386_raids_timer"
-#define NXT_VARBIT_RAIDS_PROGRESS "varb5425_raids_client_progress"
+#define NXT_VARBIT_RAIDS_TIMER "varbit_raids_timer"
+#define NXT_VARBIT_RAIDS_PROGRESS "varbit_raids_client_progress"
 /** raids_overlay, which the server opens while the player is in a raid. */
 #define NXT_IFACE_RAIDS_OVERLAY "raids_overlay"
 

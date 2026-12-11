@@ -349,7 +349,7 @@ quest_scan_free(struct quest_scan* scan)
     memset(scan, 0, sizeof(*scan));
 }
 
-/** `%<var>` at `p` (either spelling: "varp29_cookquest" or "cookquest"),
+/** `%<var>` at `p` (either spelling: "varp_cookquest" or "cookquest"),
  *  returning the text after it, or NULL. */
 static const char*
 quest_var_at(
@@ -975,12 +975,21 @@ quest_find_use(
 
     if( !board->var[0] )
         return -1;
-    /* "varp29_cookquest" is also written "cookquest" in older files. */
-    if( (strncmp(board->var, "varp", 4) == 0 || strncmp(board->var, "varb", 4) == 0) && isdigit((unsigned char)board->var[4]) )
+    /* "varp_cookquest" (and our "varp_torirs_x") is also written "cookquest"
+     * in older files: the name after its kind. */
     {
-        const char* under = strchr(board->var, '_');
-        if( under )
-            short_var = under + 1;
+        static const char* const k_kinds[] = { "varp_torirs_", "varbit_torirs_", "varp_", "varbit_" };
+
+        for( size_t k = 0; k < sizeof(k_kinds) / sizeof(k_kinds[0]); k++ )
+        {
+            size_t length = strlen(k_kinds[k]);
+
+            if( strncmp(board->var, k_kinds[k], length) == 0 && board->var[length] )
+            {
+                short_var = board->var + length;
+                break;
+            }
+        }
     }
     quest_fmt(constant, sizeof(constant), "%s%s", board->prefix, name);
     for( int i = 0; i < scan->block_count; i++ )

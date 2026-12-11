@@ -302,7 +302,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_jewellery_box_%d", op = "Teleport Menu",
     run = function(t, H, have, tag, op)
         local tier = tonumber(have.loc:match("^poh_jewellery_box_(%d)"))
         -- `dest` is ~poh_jewellery_teleport's number, which the box keeps in
-        -- %varb2308_poh_jewellerybox_multi to pick its multiloc child; the
+        -- %varbit_poh_jewellerybox_multi to pick its multiloc child; the
         -- interface's button for it is index dest - 1.
         local where, dest, label
         if tier == 1 then
@@ -324,8 +324,8 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_jewellery_box_%d", op = "Teleport Menu",
         -- The box now offers the last destination as its own op 3.
         D.back(t, H, tag)
         H.walk_to_piece(have)
-        t.check(tag .. ".remembers", H.server("varb2308_poh_jewellerybox_multi") == dest,
-            "box variant " .. tostring(H.server("varb2308_poh_jewellerybox_multi")) .. " want " .. dest)
+        t.check(tag .. ".remembers", H.server("varbit_poh_jewellerybox_multi") == dest,
+            "box variant " .. tostring(H.server("varbit_poh_jewellerybox_multi")) .. " want " .. dest)
         D.press(t, H, have, 3, tag .. ".previous")
         D.arrive(t, H, tag .. ".previous_landed", where)
     end }
@@ -390,7 +390,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_kitchen_shelves_%d$", op = "Search",
 -- Gnome Stronghold tree, then Last destination back to it.
 local STRONGHOLD = "0_38_53_29_52" -- ^stronghold_tree
 local function spirit_travel(t, H, have, tag, op)
-    D.setvars(t, { { "varp111_treequest", "^tree_complete" } })
+    D.setvars(t, { { "varp_treequest", "^tree_complete" } })
     D.press(t, H, have, op, tag .. ".click")
     D.pick(t, H, tag .. ".menu", "menu", "menu:lj_layer1", 1) -- Gnome Stronghold
     D.arrive(t, H, tag .. ".landed", STRONGHOLD)
@@ -399,7 +399,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_spirit_tree$", op = "Travel", run = spir
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_spirit_ring$", op = "Tree", run = spirit_travel }
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_spirit_tree$", op = "Last-destination",
     run = function(t, H, have, tag, op)
-        D.setvars(t, { { "varp111_treequest", "^tree_complete" } })
+        D.setvars(t, { { "varp_treequest", "^tree_complete" } })
         D.press(t, H, have, op, tag .. ".click")
         D.arrive(t, H, tag .. ".landed", STRONGHOLD)
     end }
@@ -409,7 +409,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_spirit_tree$", op = "Last-destination",
 -- then Last destination back to it.
 local ZANARIS = "0_37_69_44_18"
 local function fairy_ready(t)
-    D.setvars(t, { { "varb2329_fairyring_permission", "1" }, { "varb4498_lumbridge_diary_elite_complete", "1" } })
+    D.setvars(t, { { "varbit_fairyring_permission", "1" }, { "varbit_lumbridge_diary_elite_complete", "1" } })
 end
 local function fairy_zanaris(t, H, have, tag, op)
     fairy_ready(t)
@@ -449,7 +449,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wilderness_obelisk$", op = "Activate",
     end }
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wilderness_obelisk$", op = "Set destination",
     run = function(t, H, have, tag, op)
-        D.setvars(t, { { "varb4468_wilderness_diary_hard_complete", "1" } })
+        D.setvars(t, { { "varbit_wilderness_diary_hard_complete", "1" } })
         local _, top = H.messages_since(-1)
         D.press(t, H, have, op, tag .. ".click")
         D.menu(t, H, tag .. ".menu", { "Level 13: Ferox Enclave" })
@@ -457,7 +457,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wilderness_obelisk$", op = "Set destinat
     end }
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wilderness_obelisk$", op = "Teleport to destination",
     run = function(t, H, have, tag, op)
-        D.setvars(t, { { "varb4468_wilderness_diary_hard_complete", "1" } })
+        D.setvars(t, { { "varbit_wilderness_diary_hard_complete", "1" } })
         -- Set destination is op 3, pressed after this one: choose it first.
         D.press(t, H, have, 3, tag .. ".set")
         D.menu(t, H, tag .. ".set_menu", { "Level 13: Ferox Enclave" })
@@ -487,7 +487,7 @@ local function nexus_configure(t, H, have, tag)
     -- window is still up.
     -- A saved destination leaves the available list: drag only while
     -- Varrock is not already in slot 1.
-    local staged = H.server("varb6654_poh_nexus_tele_1") ~= 1
+    local staged = H.server("varbit_poh_nexus_tele_1") ~= 1
     if staged then
         t.exec(tag .. ".drag", t.ui.drag_rows, "telenexus:non_slotted_list", 1, "telenexus:scrolling2", -1)
         t.ticks(1)
@@ -505,8 +505,8 @@ local function nexus_configure(t, H, have, tag)
         t.exec(tag .. ".confirm", H.press, "telenexus:telenexus_confirm")
         t.ticks(2)
     end
-    t.check(tag .. ".saved", H.server("varb6654_poh_nexus_tele_1") == 1,
-        "saved slot 1 = " .. tostring(H.server("varb6654_poh_nexus_tele_1")) .. " want 1 (Varrock); "
+    t.check(tag .. ".saved", H.server("varbit_poh_nexus_tele_1") == 1,
+        "saved slot 1 = " .. tostring(H.server("varbit_poh_nexus_tele_1")) .. " want 1 (Varrock); "
         .. H.last_messages(2))
     t.check(tag .. ".said_once", select(2, D.said(H, top, "has been saved")) ~= nil and
         #(function() local n = {} for _, l in ipairs(H.messages_since(top)) do
@@ -529,13 +529,13 @@ local function nexus_teleport(t, H, have, tag, op)
     t.note(tag .. ": setup took " .. spent .. " runes")
     H.close_all()
     -- Scry mode first: the same row views Varrock without going there.
-    D.setvars(t, { { "varb6671_poh_nexus_tele_scry_mode", "1" } })
+    D.setvars(t, { { "varbit_poh_nexus_tele_scry_mode", "1" } })
     D.press(t, H, have, op, tag .. ".scry_click")
     local tile = H.tile()
     t.expect(tag .. ".scry_menu", t.ui.await_open("telenexus_teleport", 6))
     t.exec(tag .. ".scry_row", t.ui.press_row, { sym = "telenexus_teleport:key_listeners", sub = 0 })
     D.scried(t, H, tag .. ".scry", tile)
-    D.setvars(t, { { "varb6671_poh_nexus_tele_scry_mode", "0" } })
+    D.setvars(t, { { "varbit_poh_nexus_tele_scry_mode", "0" } })
     D.press(t, H, have, op, tag .. ".click")
     t.expect(tag .. ".menu", t.ui.await_open("telenexus_teleport", 6))
     t.exec(tag .. ".row", t.ui.press_row, { sym = "telenexus_teleport:key_listeners", sub = 0 })
@@ -553,7 +553,7 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_amulet_xeric", op = "Teleport menu",
     end }
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_amulet_dig", op = "Teleport menu",
     run = function(t, H, have, tag, op)
-        D.setvars(t, { { "varb5795_fossilquest_progress", "^bv_complete" } })
+        D.setvars(t, { { "varbit_fossilquest_progress", "^bv_complete" } })
         D.press(t, H, have, op, tag .. ".click")
         D.pick(t, H, tag .. ".menu", "menu", "menu:lj_layer1", 1) -- Fossil Island
         D.arrive(t, H, tag .. ".landed", "1_58_60_51_29") -- ^poh_digsite_pendant_fossil
@@ -646,9 +646,9 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_scrying_pool$", op = "Scry",
 -- Spellbook altars (poh_spellbook_altars.rs2, spellbook_switch.rs2): the
 -- quest done, Venerate switches to the book and back.
 local BOOKS = {
-    ancient = { var = "varb358_deserttreasure", value = "^dt_complete", book = 1 },
-    lunar = { var = "varb2448_lunar_quest_main", value = "^lunardip_complete", book = 2 },
-    dark = { var = "varb12296_akd", value = "^akd_complete", book = 3 },
+    ancient = { var = "varbit_deserttreasure", value = "^dt_complete", book = 1 },
+    lunar = { var = "varbit_lunar_quest_main", value = "^lunardip_complete", book = 2 },
+    dark = { var = "varbit_akd", value = "^akd_complete", book = 3 },
 }
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_altar_[a-z]+$", op = "Venerate",
     run = function(t, H, have, tag, op)
@@ -659,13 +659,13 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_altar_[a-z]+$", op = "Venerate",
         D.setvars(t, { { which.var, which.value } })
         D.press(t, H, have, op, tag .. ".click")
         t.ticks(4)
-        t.check(tag .. ".switched", H.server("varb4070_spellbook") == which.book,
-            "spellbook " .. tostring(H.server("varb4070_spellbook")) .. " want " .. which.book .. "; "
+        t.check(tag .. ".switched", H.server("varbit_spellbook") == which.book,
+            "spellbook " .. tostring(H.server("varbit_spellbook")) .. " want " .. which.book .. "; "
             .. H.last_messages(2))
         D.press(t, H, have, op, tag .. ".again")
         t.ticks(4)
-        t.check(tag .. ".back", H.server("varb4070_spellbook") == 0,
-            "spellbook " .. tostring(H.server("varb4070_spellbook")) .. " want standard")
+        t.check(tag .. ".back", H.server("varbit_spellbook") == 0,
+            "spellbook " .. tostring(H.server("varbit_spellbook")) .. " want standard")
     end }
 
 -- Restoration pools (poh_pools.rs2): each tier restores what the one below
@@ -687,8 +687,8 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_pool_", op = "Drink",
         local energy_before = energy()
         D.press(t, H, have, op, tag .. ".click")
         t.ticks(3)
-        t.check(tag .. ".special", H.server("varp300_sa_energy") == 1000,
-            "special energy " .. tostring(H.server("varp300_sa_energy")) .. "; " .. H.last_messages(2))
+        t.check(tag .. ".special", H.server("varp_sa_energy") == 1000,
+            "special energy " .. tostring(H.server("varp_sa_energy")) .. "; " .. H.last_messages(2))
         local e = energy()
         t.check(tag .. ".run_energy", (tier >= 2) == (e >= 9900),
             "run energy " .. energy_before .. " -> " .. e .. " (tier " .. tier .. ")")
@@ -701,14 +701,14 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_pool_", op = "Drink",
         local hp, hp_base = level("hitpoints")
         t.check(tag .. ".hitpoints", (tier >= 5) == (hp == hp_base),
             "hitpoints " .. hp .. "/" .. hp_base .. " (tier " .. tier .. ")")
-        local cured = H.server("varp102_poison") == 0 and H.server("varp7031_venom") == 0
-            and H.server("varp456_disease") == 0
-        t.check(tag .. ".cured", (tier >= 5) == cured, "poison " .. tostring(H.server("varp102_poison"))
-            .. " venom " .. tostring(H.server("varp7031_venom")) .. " disease " .. tostring(H.server("varp456_disease")))
+        local cured = H.server("varp_poison") == 0 and H.server("varp_torirs_venom") == 0
+            and H.server("varp_disease") == 0
+        t.check(tag .. ".cured", (tier >= 5) == cured, "poison " .. tostring(H.server("varp_poison"))
+            .. " venom " .. tostring(H.server("varp_torirs_venom")) .. " disease " .. tostring(H.server("varp_disease")))
         -- Leave the player whole for the next piece.
-        t.cheat("::setvar varp102_poison 0", false)
-        t.cheat("::setvar varp7031_venom 0", false)
-        t.cheat("::setvar varp456_disease 0", false)
+        t.cheat("::setvar varp_poison 0", false)
+        t.cheat("::setvar varp_torirs_venom 0", false)
+        t.cheat("::setvar varp_disease 0", false)
         t.cheat("::maxstats", false)
     end }
 
@@ -766,9 +766,9 @@ local function fairy_dial(t, H, have, tag, op)
     fairy_ready(t)
     D.press(t, H, have, op, tag .. ".click")
     t.expect(tag .. ".open", t.ui.await_open("fairyrings", 6))
-    local wheels = { { "varb3985_fairyring_1", "fairyrings:1_clockwise", 3 },
-        { "varb3986_fairyring_2", "fairyrings:2_clockwise", 2 },
-        { "varb3987_fairyring_3", "fairyrings:3_clockwise", 2 } }
+    local wheels = { { "varbit_fairyring_1", "fairyrings:1_clockwise", 3 },
+        { "varbit_fairyring_2", "fairyrings:2_clockwise", 2 },
+        { "varbit_fairyring_3", "fairyrings:3_clockwise", 2 } }
     for i = 1, #wheels do
         local var, button, want = wheels[i][1], wheels[i][2], wheels[i][3]
         for _ = 1, 4 do
@@ -814,9 +814,9 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_fairy_ring$", op = "Favourites",
             D.menu(t, H, tag .. ".replace", { "Replace with last destination" })
             D.expect_said(t, H, tag .. ".saved", top, "replaced with your last destination")
         end
-        local last = H.server("varb5374_fairyring_lastloc")
-        t.check(tag .. ".slot_set", last == 26 and H.server("varb20240_fairyring_fave_1") == 64 + last,
-            "favourite 1 = " .. tostring(H.server("varb20240_fairyring_fave_1")) .. ", last destination "
+        local last = H.server("varbit_fairyring_lastloc")
+        t.check(tag .. ".slot_set", last == 26 and H.server("varbit_fairyring_fave_1") == 64 + last,
+            "favourite 1 = " .. tostring(H.server("varbit_fairyring_fave_1")) .. ", last destination "
             .. tostring(last) .. " (the dial's D-K-R is 26)")
         D.press(t, H, have, op, tag .. ".again")
         D.menu(t, H, tag .. ".travel", { "Favourite 1", "Travel" })
@@ -872,7 +872,7 @@ local WARDROBE = {
 }
 local function makeover_try(t, H, tag, what)
     local _, top = H.messages_since(-1)
-    if H.server("varb4130_makeover_interface_type") ~= what.tab then
+    if H.server("varbit_makeover_interface_type") ~= what.tab then
         -- The tab list is the burger menu: on the client it is hidden until
         -- its button's "Show Menu" (burger_menu_click) opens it.
         if select(2, t.ui.shown("makeover:burger_menu_frame")) ~= true then
@@ -883,20 +883,20 @@ local function makeover_try(t, H, tag, what)
         t.ticks(2)
     end
     if what.kind == "tab" then
-        return H.server("varb4130_makeover_interface_type") == what.tab, top
+        return H.server("varbit_makeover_interface_type") == what.tab, top
     end
     if what.kind == "style" then
-        local before = H.server("varp3788_makeover_hair")
+        local before = H.server("varp_makeover_hair")
         local card = (before == 5) and 2 or 1
         t.exec(tag .. ".card", H.press, "makeover:item_area", card * 5)
         t.ticks(1)
-        return H.server("varp3788_makeover_hair") == card * 5, top
+        return H.server("varp_makeover_hair") == card * 5, top
     end
-    local before = H.server("varp3789_makeover_colour")
+    local before = H.server("varp_makeover_colour")
     local swatch = (before == 3) and 4 or 3
     t.exec(tag .. ".swatch", H.press, "makeover:colours", swatch * 2)
     t.ticks(1)
-    return H.server("varp3789_makeover_colour") == swatch, top
+    return H.server("varp_makeover_colour") == swatch, top
 end
 DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wardrobe_%d$", op = "Change-clothes",
     run = function(t, H, have, tag, op)
@@ -904,8 +904,8 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_wardrobe_%d$", op = "Change-clothes",
         local spec = WARDROBE[tier]
         D.press(t, H, have, op, tag .. ".click")
         t.expect(tag .. ".open", t.ui.await_open("makeover", 6))
-        t.check(tag .. ".first_tab", H.server("varb4130_makeover_interface_type") == spec.first,
-            "tab " .. tostring(H.server("varb4130_makeover_interface_type")) .. " want " .. spec.first)
+        t.check(tag .. ".first_tab", H.server("varbit_makeover_interface_type") == spec.first,
+            "tab " .. tostring(H.server("varbit_makeover_interface_type")) .. " want " .. spec.first)
         local ok = makeover_try(t, H, tag .. ".allow", spec.allow)
         t.check(tag .. ".allowed", ok, spec.allow.kind .. " on tab " .. spec.allow.tab .. "; " .. H.last_messages(1))
         if spec.refuse ~= nil then
@@ -950,8 +950,8 @@ DEEP_AFTER[#DEEP_AFTER + 1] = { loc = "^poh_altar_[a-z]+$",
             return t.check(tag .. ".slot", false, "the altar's slot is not known")
         end
         local original = have.tier
-        D.setvars(t, { { "varb358_deserttreasure", "^dt_complete" }, { "varb2448_lunar_quest_main", "^lunardip_complete" },
-            { "varb12296_akd", "^akd_complete" }, { "varb4070_spellbook", "0" } })
+        D.setvars(t, { { "varbit_deserttreasure", "^dt_complete" }, { "varbit_lunar_quest_main", "^lunardip_complete" },
+            { "varbit_akd", "^akd_complete" }, { "varbit_spellbook", "0" } })
         H.set_building(tag .. ".building", true)
         H.reset_inv()
         D.give(t, mats)
@@ -992,8 +992,8 @@ DEEP_AFTER[#DEEP_AFTER + 1] = { loc = "^poh_altar_[a-z]+$",
                 D.menu(t, H, step .. ".menu", { row })
             end
             t.ticks(3)
-            t.check(step .. ".spellbook", H.server("varb4070_spellbook") == want,
-                "spellbook " .. tostring(H.server("varb4070_spellbook")) .. " want " .. want .. "; " .. H.last_messages(1))
+            t.check(step .. ".spellbook", H.server("varbit_spellbook") == want,
+                "spellbook " .. tostring(H.server("varbit_spellbook")) .. " want " .. want .. "; " .. H.last_messages(1))
         end
         -- Back to the room's own altar.
         H.set_building(tag .. ".building2", true)
@@ -1018,9 +1018,9 @@ DEEP_OPS[#DEEP_OPS + 1] = { loc = "^poh_altar_[a-z]+_%d$", op = "Pray",
         t.check(tag .. ".recharged", type(r) == "table" and r.level == r.base_level,
             "prayer " .. tostring(type(r) == "table" and r.level) .. "/" .. tostring(type(r) == "table" and r.base_level)
             .. "; " .. H.last_messages(1))
-        t.cheat("::setvar varp102_poison 0", false)
-        t.cheat("::setvar varp7031_venom 0", false)
-        t.cheat("::setvar varp456_disease 0", false)
+        t.cheat("::setvar varp_poison 0", false)
+        t.cheat("::setvar varp_torirs_venom 0", false)
+        t.cheat("::setvar varp_disease 0", false)
         t.cheat("::maxstats", false)
     end }
 
@@ -1074,7 +1074,7 @@ return {
             return r == "ok" and live == true
         end
         function H.building()
-            return H.server("varb2176_poh_building_mode") == 1
+            return H.server("varbit_poh_building_mode") == 1
         end
         function H.last_messages(n)
             local _, last = t.msg.last(n or 3)

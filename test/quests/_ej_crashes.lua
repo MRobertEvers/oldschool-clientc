@@ -36,7 +36,7 @@ return {
         "::setlevel firemaking 20",
         "::setlevel farming 30",
         "::setlevel crafting 36",
-        "::setvar varp101_qp 20",
+        "::setvar varp_qp 20",
     },
     run = function(t)
         -- over Entrana: 4641 [64..68]
@@ -46,7 +46,7 @@ return {
         t.ticks(3)
         local _, e = t.world.tile()
         t.check("entrana.tile", e.x == 2809 and e.z == 3355, "on " .. e.x .. "," .. e.z)
-        t.check("entrana.stage", select(2, t.var.server("varb2866_zep_quest")) == 90, "still 90")
+        t.check("entrana.stage", select(2, t.var.server("varbit_zep_quest")) == 90, "still 90")
 
         -- the sea: 4644 [2435..2504]
         fly(t, "sea", 15)
@@ -84,7 +84,7 @@ return {
         t.exec("land.falador-dialog", t.chat.play, { "player:The crash must have really sent us off course" })
         local _, f = t.world.tile()
         t.check("land.exit", f.x == 3068 and f.z == 3358, "out at " .. f.x .. "," .. f.z)
-        t.check("land.stage", select(2, t.var.server("varb2866_zep_quest")) == 90, "still 90")
+        t.check("land.stage", select(2, t.var.server("varbit_zep_quest")) == 90, "still 90")
         t.finish(0)
     end,
 }

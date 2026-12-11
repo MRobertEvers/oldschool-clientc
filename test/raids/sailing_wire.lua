@@ -59,7 +59,7 @@ return {
             t.check(tag, false, "no '" .. text .. "'")
         end
         local function mode()
-            return server("varb19175_sailing_sidepanel_boat_move_mode")
+            return server("varbit_sailing_sidepanel_boat_move_mode")
         end
         local function sail(tag, sub, want)
             t.note("wire." .. tag)
@@ -86,16 +86,16 @@ return {
         t.exec("shore.disembark", t.sail.disembark, PLANK)
         t.ticks(4)
         said("shore.line", "You dock the boat at the Pandemonium and disembark.")
-        t.check("shore.panel", server("varb19151_sailing_sidepanel_visible") == 0, "sidepanel visible "
-            .. server("varb19151_sailing_sidepanel_visible"))
+        t.check("shore.panel", server("varbit_sailing_sidepanel_visible") == 0, "sidepanel visible "
+            .. server("varbit_sailing_sidepanel_visible"))
 
         -- Board-previous ([1310]..[1315]).
         t.note("wire.board2")
         t.exec("shore.board_previous", t.sail.board, PLANK, 2)
         t.ticks(4)
         said("board.line", "You board your boat.")
-        t.check("board.panel", server("varb19151_sailing_sidepanel_visible") == 1, "sidepanel visible "
-            .. server("varb19151_sailing_sidepanel_visible"))
+        t.check("board.panel", server("varbit_sailing_sidepanel_visible") == 1, "sidepanel visible "
+            .. server("varbit_sailing_sidepanel_visible"))
 
         -- The helm ([1319]..[1320]).
         t.note("wire.helm")
@@ -124,19 +124,19 @@ return {
         t.ticks(1)
         t.exec("tabs.radio", press, "sailing_sidepanel:crew_radio_buttons", 2)
         t.ticks(1)
-        t.check("tabs.radio.var", server("varb19234_sailing_sidepanel_crew_player_view") == 1,
-            "crew_player_view " .. server("varb19234_sailing_sidepanel_crew_player_view"))
+        t.check("tabs.radio.var", server("varbit_sailing_sidepanel_crew_player_view") == 1,
+            "crew_player_view " .. server("varbit_sailing_sidepanel_crew_player_view"))
         t.exec("tabs.facilities", press, "sailing_sidepanel:facilities_tab")
         t.ticks(1)
         t.note("wire.switch")
         t.exec("tabs.switch", press, "sailing_sidepanel:switch_button", 11)
         t.ticks(2)
-        t.check("tabs.switched", server("varb19151_sailing_sidepanel_visible") == 0, "visible "
-            .. server("varb19151_sailing_sidepanel_visible"))
+        t.check("tabs.switched", server("varbit_sailing_sidepanel_visible") == 0, "visible "
+            .. server("varbit_sailing_sidepanel_visible"))
         t.exec("tabs.switch_back", press, "combat_interface:switch_button")
         t.ticks(2)
-        t.check("tabs.back", server("varb19151_sailing_sidepanel_visible") == 1, "visible "
-            .. server("varb19151_sailing_sidepanel_visible"))
+        t.check("tabs.back", server("varbit_sailing_sidepanel_visible") == 1, "visible "
+            .. server("varbit_sailing_sidepanel_visible"))
 
         -- Leave the helm ([1532]..[1533]).
         t.note("wire.helm_leave")
@@ -147,8 +147,8 @@ return {
         t.note("wire.hold")
         t.exec("hold.open", t.sail._press_deck_row, "Open", "cargo hold")
         t.ticks(3)
-        t.check("hold.opened", server("varp5204_sailing_boat_cargohold_inv") > 0, "hold inv "
-            .. server("varp5204_sailing_boat_cargohold_inv"))
+        t.check("hold.opened", server("varp_sailing_boat_cargohold_inv") > 0, "hold inv "
+            .. server("varp_sailing_boat_cargohold_inv"))
         t.cheat("::closeinterface", false)
         t.ticks(2)
 

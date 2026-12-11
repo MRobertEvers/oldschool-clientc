@@ -377,9 +377,9 @@ def seam_cases():
     table["hm_row_no_effect"] = ("hauntedmine", no_effect[0], no_effect[1],
                                  {"useKeyOnValve": ("UNMATCHED", "shows no effect")}, ())
     effect = hm_case(row_exec + '\n        t.exec("useKeyOnValve.var", t.var.await_server, '
-                     '"varb2394_hauntedmine_liftpowerednow", 1, 4)',
+                     '"varbit_hauntedmine_liftpowerednow", 1, 4)',
                      [("useKeyOnValve", "map_flag"),
-                      ("useKeyOnValve.var", "varb2394_hauntedmine_liftpowerednow = 1 (varbit) after 1 tick(s)")])
+                      ("useKeyOnValve.var", "varbit_hauntedmine_liftpowerednow = 1 (varbit) after 1 tick(s)")])
     table["hm_row_effect_after"] = ("hauntedmine", effect[0], effect[1], {"useKeyOnValve": "DRIVEN"}, ())
     checked = hm_case(HM_VALVE + '        local ur, ud = t.player.use_on("hauntedmine_lift_key", valve)\n'
                       '        t.check("useKeyOnValve", ur == "ok", "use_on -> " .. tostring(ur) .. " " .. tostring(ud))',

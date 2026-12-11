@@ -1062,9 +1062,9 @@ RS_CS2Host_Init(
     host->settings_number_pending = false;
     /* The ground-items overlay, and the two varbits that name its carriers. */
     host->script_ground_items_overlay = cs2_host_ref(refs, "script", "ground_items_overlay");
-    host->varbit_ground_items_enabled = cs2_host_ref(refs, "varbit", "varb14869_ground_items_enabled");
+    host->varbit_ground_items_enabled = cs2_host_ref(refs, "varbit", "varbit_ground_items_enabled");
     host->varbit_ground_items_modifier_key =
-        cs2_host_ref(refs, "varbit", "varb14877_ground_items_modifier_key");
+        cs2_host_ref(refs, "varbit", "varbit_ground_items_modifier_key");
     memset(&host->active_obj, 0, sizeof(host->active_obj));
     host->active_obj_valid = false;
     host->bridge = NULL;

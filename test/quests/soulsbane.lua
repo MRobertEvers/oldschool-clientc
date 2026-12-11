@@ -25,7 +25,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb2011_soulbane_prog",
+            varp = "varbit_soulbane_prog",
             constants = { not_started = 0, started = 1, anger_entered = 2, anger_cleared = 3, fear_entered = 4, fear_cleared = 5,
                 confu_entered = 6, confu_cleared = 7, hope_entered = 8, hope_cleared = 9, tolna_entered = 10,
                 tolna_human = 11, tolna_surface = 12, complete = 13 },
@@ -95,14 +95,14 @@ return {
         -- [923] the rope on the edge Launa stands by.
         t.ticklog.mark("leg.rope")
         t.exec("useRopeOnRift", t.player.use_on, "rope", t.player.by_symbol("loc", "soulbane_falloff1"))
-        t.exec("useRopeOnRift.roped", t.var.await, "varb2032_soulbane_riftrope_pres", 1, 10)
+        t.exec("useRopeOnRift.roped", t.var.await, "varbit_soulbane_riftrope_pres", 1, 10)
         local _, ropes = t.inv.count("rope")
         t.check("useRopeOnRift.gone", ropes == 0, "ropes left " .. tostring(ropes))
 
         -- [931]..[965] down the rope: the scene, then the room's own copy.
         t.ticklog.mark("leg.rage")
         t.exec("enterRift", t.player.click_loc, "soulbane_falloff2_rope_multi", 1)
-        scene("enterRift.scene", "varb2011_soulbane_prog", 2, 120)
+        scene("enterRift.scene", "varbit_soulbane_prog", 2, 120)
         t.expect("quest.stage.anger_entered", t.quest.expect_stage("anger_entered"))
         tile_in_square("enterRift.tile", 3015, 5244, 0)
         t.ticks(3)
@@ -126,9 +126,9 @@ return {
         }
         local turn, wielded = 1, 1
         for i = 1, 30 do
-            local _, st = t.var.server("varb2011_soulbane_prog")
+            local _, st = t.var.server("varbit_soulbane_prog")
             if st ~= 2 then break end
-            local _, special = t.var.server("varb2042_soulbane_anger_donespecial")
+            local _, special = t.var.server("varbit_soulbane_anger_donespecial")
             if special == 1 then break end
             local kind = kinds[turn]
             if wielded ~= turn then
@@ -149,10 +149,10 @@ return {
             end
             t.ticks(2)
         end
-        local _, dealt = t.var.server("varb2036_soulbane_anger_damagedealt")
+        local _, dealt = t.var.server("varbit_soulbane_anger_damagedealt")
         t.check("rage.bar", (dealt or 0) >= 1500, "damage dealt " .. tostring(dealt) .. " (the bar's tenth segment at 1500)")
         -- [1392]..[1436] the special, the page, the memory of Launa and the boy.
-        scene("rageDone.memory", "varb2560_soulbane_watchedcutscene", 1, 120)
+        scene("rageDone.memory", "varbit_soulbane_watchedcutscene", 1, 120)
         t.ticks(5)
         t.expect("quest.stage.anger_cleared", t.quest.expect_stage("anger_cleared"))
         t.exec("rageDone.xp", t.skill.expect_gain, "attack", 40, snap)
@@ -164,7 +164,7 @@ return {
         -- [1439]..[1481] the exit past the dead fire: the scene and the page.
         t.ticklog.mark("leg.fear")
         t.exec("leaveAngerRoom", t.player.click_loc, "soul_bane_awall_void_exit", 1)
-        scene("leaveAngerRoom.scene", "varb2011_soulbane_prog", 4, 120)
+        scene("leaveAngerRoom.scene", "varbit_soulbane_prog", 4, 120)
         t.expect("quest.stage.fear_entered", t.quest.expect_stage("fear_entered"))
         t.exec("fear.page", t.chat.drain, {})
         tile_in_square("leaveAngerRoom.tile", 3054, 5244, 0)
@@ -173,7 +173,7 @@ return {
         local fear = new_fight()
         local holes = { "soul_bane_fwall_void", "soul_bane_fwall_void2", "soul_bane_fwall_void3", "soul_bane_fwall_void4", "soul_bane_fwall_void5", "soul_bane_fwall_void6" }
         for k = 1, 5 do
-            local _, hidden = t.var.server("varb2012_soulbane_fear_enemydoor")
+            local _, hidden = t.var.server("varbit_soulbane_fear_enemydoor")
             if k == 1 then
                 -- first a hole that is NOT the hidden one: nothing may appear
                 local wrong = (hidden + 1) % 6
@@ -188,13 +188,13 @@ return {
             t.exec("killReaper" .. k, t.player.attack, "soulbane_fear_reaper", 2, 80)
             kill_wait("killReaper" .. k .. ".dead", fear, 200, 8, 50)
             t.ticks(4)
-            local _, tally = t.var.server("varb2019_soulbane_fear_killedtally")
-            local _, nexth = t.var.server("varb2012_soulbane_fear_enemydoor")
+            local _, tally = t.var.server("varbit_soulbane_fear_killedtally")
+            local _, nexth = t.var.server("varbit_soulbane_fear_enemydoor")
             t.check("killReaper" .. k .. ".tally", tally == k and nexth ~= hidden,
                 "fear tally=" .. tostring(tally) .. ", hole " .. tostring(hidden) .. " -> " .. tostring(nexth))
         end
         -- [1867]..[1901] the page, the boy and the hole.
-        scene("fearDone.hole", "varb2560_soulbane_watchedcutscene", 1, 120)
+        scene("fearDone.hole", "varbit_soulbane_watchedcutscene", 1, 120)
         t.ticks(5)
         t.expect("quest.stage.fear_cleared", t.quest.expect_stage("fear_cleared"))
         tile_in_square("fearDone.back", 3050, 5221, 0)
@@ -203,7 +203,7 @@ return {
         -- [1906]..[1957] the lit exit: the scene of the room of confusion.
         t.ticklog.mark("leg.confusion")
         t.exec("leaveFearRoom", t.player.click_loc, "soulbane_fwall_exit_multi", 1)
-        scene("leaveFearRoom.scene", "varb2011_soulbane_prog", 6, 120)
+        scene("leaveFearRoom.scene", "varbit_soulbane_prog", 6, 120)
         t.expect("quest.stage.confu_entered", t.quest.expect_stage("confu_entered"))
         tile_in_square("leaveFearRoom.tile", 3060, 5210, 0)
         -- An illusion: eight swings and it was never real.
@@ -218,22 +218,22 @@ return {
             kill_wait("killRealConfusionBeast" .. w .. ".dead", confu, 200, 8, 50)
             t.ticks(3)
             local gone = 0
-            for _, v in ipairs({ "varb2014_soulbane_confu_door1pres", "varb2015_soulbane_confu_door2pres", "varb2016_soulbane_confu_door3pres",
-                "varb2017_soulbane_confu_door4pres", "varb2018_soulbane_confu_door5pres" }) do
+            for _, v in ipairs({ "varbit_soulbane_confu_door1pres", "varbit_soulbane_confu_door2pres", "varbit_soulbane_confu_door3pres",
+                "varbit_soulbane_confu_door4pres", "varbit_soulbane_confu_door5pres" }) do
                 local _, d = t.var.server(v)
                 if d == 1 then gone = gone + 1 end
             end
             t.check("killRealConfusionBeast" .. w .. ".doors", gone == w, "false doors gone " .. gone)
         end
         -- [2530]..[2561] the page, the boy scared.
-        scene("confuDone.scared", "varb2560_soulbane_watchedcutscene", 1, 120)
+        scene("confuDone.scared", "varbit_soulbane_watchedcutscene", 1, 120)
         t.expect("quest.stage.confu_cleared", t.quest.expect_stage("confu_cleared"))
         margin_row("confuDone.margin", confu, "Confusion room (five real confusion beasts)")
 
         -- [2563]..[2604] the real door: the scene of the room of hopelessness.
         t.ticklog.mark("leg.hope")
         t.exec("leaveConfusionRoom", t.player.click_loc, "soulbane_door_multi6", 1)
-        scene("leaveConfusionRoom.scene", "varb2011_soulbane_prog", 8, 120)
+        scene("leaveConfusionRoom.scene", "varbit_soulbane_prog", 8, 120)
         t.expect("quest.stage.hope_entered", t.quest.expect_stage("hope_entered"))
         tile_in_square("leaveConfusionRoom.tile", 3085, 5210, 0)
         -- Five creatures, each through three forms of the SAME npc (a
@@ -244,7 +244,7 @@ return {
         for c = 1, 5 do
             local tally = 0
             for round = 1, 40 do
-                local _, n = t.var.server("varb2021_soulbane_hope_killedtally")
+                local _, n = t.var.server("varbit_soulbane_hope_killedtally")
                 tally = n or 0
                 if tally >= c then break end
                 local pressed = false
@@ -268,7 +268,7 @@ return {
         end
         -- [3276]..[3282] white, the bridge room, the page.
         t.exec("hope.lifeforce", t.msg.expect, "These monsters seem to draw my very lifeforce away!")
-        scene("hopeDone.bridge", "varb2020_soulbane_hope_bridgepres", 1, 60)
+        scene("hopeDone.bridge", "varbit_soulbane_hope_bridgepres", 1, 60)
         t.ticks(4)
         t.exec("hopeDone.page", t.chat.drain, {})
         t.expect("quest.stage.hope_cleared", t.quest.expect_stage("hope_cleared"))
@@ -282,12 +282,12 @@ return {
         t.ticks(2)
         local ex, ez = copy_tile(3020, 5188)
         t.exec("leaveHopelessRoom", t.player.click_loc, "soul_bane_hwall_void_exit", 1, { at = { ex, ez } })
-        scene("leaveHopelessRoom.scene", "varb2011_soulbane_prog", 10, 160)
+        scene("leaveHopelessRoom.scene", "varbit_soulbane_prog", 10, 160)
         t.expect("quest.stage.tolna_entered", t.quest.expect_stage("tolna_entered"))
         tile_in_square("leaveHopelessRoom.tile", 2971, 5212, 1)
         local heads = { "soulbane_final_tolna1", "soulbane_final_tolna2", "soulbane_final_tolna3" }
         t.exec("heads.present", t.npc.await_present, "soulbane_final_tolna1", 30, 20)
-        local head_bits = { "varb2022_soulbane_final_tol1dead", "varb2023_soulbane_final_tol2dead", "varb2024_soulbane_final_tol3dead" }
+        local head_bits = { "varbit_soulbane_final_tol1dead", "varbit_soulbane_final_tol2dead", "varbit_soulbane_final_tol3dead" }
         local tolna = new_fight()
         -- A head is fought until it dies, but auto-retaliate can turn the player on
         -- another while they eat (the north head swings every tick), so one wait

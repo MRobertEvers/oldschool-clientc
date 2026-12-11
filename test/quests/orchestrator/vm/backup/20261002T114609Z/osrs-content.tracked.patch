@@ -32,4 +32,4 @@ index 35b5dfbe86..2b7fa138a9 100644
 +stat_advance(agility, 5);
  
  [proc,doh_veliaf_hub]
- def_int $q = %varb2573_myq3_main_quest;
+ def_int $q = %varbit_myq3_main_quest;

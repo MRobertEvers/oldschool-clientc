@@ -114,7 +114,7 @@ glory x2, the Varrock tunnel's three legs, the lumberyard scroll, Paterdomus and
 barrier (Priest in Peril's), Evil Bob's prison and back (the random), the wreck's ladders and
 plank, the rocks (each a jump), the map's Walk (one step back), the captain both ways.
 
-## Stages (%varb217_ahoy_questvar, varp408 transmitted)
+## Stages (%varbit_ahoy_questvar, varp408 transmitted)
 
 | value | recorded | goes out with | ours (scriptrun ga1) |
 |---|---|---|---|

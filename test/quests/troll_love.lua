@@ -52,7 +52,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp385_troll_love",
+            varp = "varp_troll_love",
             constants = {
                 not_started = 0,
                 started = 5,

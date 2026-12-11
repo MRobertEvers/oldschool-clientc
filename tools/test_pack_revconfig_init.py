@@ -257,8 +257,8 @@ class Tree(unittest.TestCase):
         """server_revconfig_<name>.ini beside the pack revconfig: the pack
         revconfig by its name, the wire (the name unless --wire), the [logout]
         clocks the client's revconfig states and the CRC check off."""
-        cache_ini = os.path.join(self.root, "rc", "osrs243_dat2_cache.ini")
-        put(self.root, "rc/osrs243_dat2_cache.ini",
+        cache_ini = os.path.join(self.root, "rc", "client_revconfig_osrs243.ini")
+        put(self.root, "rc/client_revconfig_osrs243.ini",
             "[features]\nx=1\n[logout]\n; a comment\nno_connection_ticks=500 ; five minutes\n"
             "no_response_ticks = 420\n[lowmem]\nlogin_flag=1\n")
         init.generate(self.root, "osrs243", None, client_revconfig=cache_ini)
@@ -270,14 +270,14 @@ class Tree(unittest.TestCase):
         # Not reached from the pack revconfig, so not in the layout hash.
         self.assertNotIn("server_revconfig", read(out, "pack_revconfig_osrs243.ini"))
         # A client revconfig with no [logout] states none; --wire is kept.
-        put(self.root, "rc/osrs243_dat2_cache.ini", "[features]\nx=1\n")
+        put(self.root, "rc/client_revconfig_osrs243.ini", "[features]\nx=1\n")
         init.generate(self.root, "osrs243", None, force=True, wire="osrs242",
                       client_revconfig=cache_ini)
         self.assertEqual(body(read(out, "server_revconfig_osrs243.ini")),
                          ["[server]", "pack_revconfig = pack_revconfig_osrs243.ini",
                           "wire = osrs242", "[logout]", "[login]", "check_crcs = 0"])
         # A [logout] key the server does not read stops the run.
-        put(self.root, "rc/osrs243_dat2_cache.ini", "[logout]\nidle_ticks=5\n")
+        put(self.root, "rc/client_revconfig_osrs243.ini", "[logout]\nidle_ticks=5\n")
         with self.assertRaises(init.Gap):
             init.generate(self.root, "osrs243", None, force=True, client_revconfig=cache_ini)
 

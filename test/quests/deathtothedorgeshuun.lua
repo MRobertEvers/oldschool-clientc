@@ -12,7 +12,7 @@ return {
         "::give lit_black_candle 1", "::give poh_tablet_lumbridgeteleport 5" },
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varb2258_dttd_main",
+            varp = "varbit_dttd_main",
             constants = { not_started = 0, find_zanik = 1, get_robes = 2, tour = 3, to_ham = 4, trapdoor_found = 5,
                 captured = 6, body_at_juna = 7, revived = 8, to_mill = 9, mill_fight = 10, sigmund_fled = 11,
                 drill_smashed = 12, complete = 13 },
@@ -46,8 +46,8 @@ return {
         choose("mistag.favour", "What is this favour?")
         choose("mistag.start", "Yes.")
         choose("mistag.wayout", "Can you show me the way out of the mines?")
-        t.exec("mistag.started", t.var.await, "varb2258_dttd_main", 1, 2)
-        t.exec("mistag.cellar", t.var.await, "varb2264_dttd_zanik_in_cellar", 1, 2)
+        t.exec("mistag.started", t.var.await, "varbit_dttd_main", 1, 2)
+        t.exec("mistag.cellar", t.var.await, "varbit_dttd_zanik_in_cellar", 1, 2)
         drain_all("mistag.end")
         t.ticks(6)
         tr, tl = t.world.tile()
@@ -61,7 +61,7 @@ return {
         t.exec("zanik.talk", t.player.talk_to, "dttd_zanik_cellar", 1)
         choose("zanik.name", "Yes, I'm deathtothedorgeshuun!")
         choose("zanik.robes", "Where do I get the robes?")
-        t.exec("zanik.met", t.var.await, "varb2258_dttd_main", 2, 2)
+        t.exec("zanik.met", t.var.await, "varbit_dttd_main", 2, 2)
         choose("zanik.ok", "OK")
         drain_all("zanik.end")
 
@@ -77,7 +77,7 @@ return {
         drain_all("robes.end")
         t.expect("quest.stage.tour", t.quest.expect_stage("tour"))
         t.exec("robes.left", t.inv.await, "ham_shirt", 1, 2)
-        t.exec("follower.obj", t.var.await, "varp448_follower_obj", 8887, 2)
+        t.exec("follower.obj", t.var.await, "varp_follower_obj", 8887, 2)
 
         -- [3595..3615] out of the castle on the west: the sun
         t.exec("kitchen.up", t.player.climb, { loc = "ladder_from_cellar", op = 1, op_name = "Climb-up",
@@ -85,7 +85,7 @@ return {
         t.exec("sun.walk", t.player.walk_route, { { 3208, 3214 }, { 3205, 3214 }, { 3203, 3214 } }, { level = 0 })
         t.ticks(3)
         drain_all("sun.pages")
-        t.exec("sun.seen", t.var.await, "varb2263_dttd_tour_sun", 1, 4)
+        t.exec("sun.seen", t.var.await, "varbit_dttd_tour_sun", 1, 4)
 
         -- [3639..3654] Hans with Zanik: her line before his, his rows after
         t.exec("hans.goto", t.player.goto_tile, 3219, 3214, 0)
@@ -98,7 +98,7 @@ return {
         t.cheat("::dttdstage 5"); t.ticks(1)
         t.exec("ham.tp", t.player.goto_tile, 3166, 9623, 0)
         t.exec("trapdoor.pick", t.player.click_loc, "dttd_ham_trapdoor", 2)
-        t.exec("trapdoor.unlocked", t.var.await, "varb2270_dttd_ham_trapdoor_state", 2, 6)
+        t.exec("trapdoor.unlocked", t.var.await, "varbit_dttd_ham_trapdoor_state", 2, 6)
         t.exec("trapdoor.down", t.player.click_loc, "dttd_ham_trapdoor", 1)
         t.ticks(4)
         tr, tl = t.world.tile()
@@ -110,7 +110,7 @@ return {
         t.exec("juna.tp", t.player.goto_tile, 3251, 9516, 2)
         t.exec("juna.talk", t.player.click_loc, "tog_juna", 1)
         drain_all("juna.pages")
-        t.exec("juna.laid", t.var.await, "varb2258_dttd_main", 7, 8)
+        t.exec("juna.laid", t.var.await, "varbit_dttd_main", 7, 8)
         t.exec("body.taken", t.inv.await, "dttd_dead_zanik", 0, 2)
     end,
 }

@@ -25,6 +25,11 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from var_ids import var_ids  # noqa: E402
+
+# A var's name carries no id; its table has it (tools/var_ids.py).
+VAR_IDS = var_ids(CONTENT)
 CS2 = os.path.join(CONTENT, "scripts", "quest_progress_get.cs2")
 DBROWS = os.path.join(CONTENT, "configs", "all.dbrow.compack")
 OUT = os.path.join(CONTENT, "server", "scripts", "quests", "configs", "quest_progress.enum")
@@ -50,7 +55,7 @@ def main():
             if m:
                 keys = [k.strip() for k in m.group(1).split(",")]
                 continue
-            m = re.match(r"^return\((%(varp|varb)(\d+)_\w+)\);$", line)
+            m = re.match(r"^return\((%(varp|varbit)_\w+)\);$", line)
             if m and keys:
                 for k in keys:
                     if k == "default":
@@ -58,7 +63,8 @@ def main():
                     row = int(k)
                     if row not in names:
                         sys.exit("quest_progress_get: dbrow %d has no name in all.dbrow.compack" % row)
-                    rows[m.group(2)].append((int(m.group(3)), names[row], row))
+                    kind = "varb" if m.group(2) == "varbit" else "varp"
+                    rows[kind].append((VAR_IDS[(m.group(2), m.group(1)[1:])], names[row], row))
                     by_quest.append((names[row], m.group(1)))
                 keys = None
 

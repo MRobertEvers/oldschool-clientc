@@ -9,7 +9,7 @@ return {
     max_frames = 20000,
     setup = {
         "::clearinv", "::~maxmage", "::setlevel magic 99", "::setlevel hitpoints 99", "::runes",
-        "::setvar varb4070_spellbook 0", "::tele 0_50_50_6_49",
+        "::setvar varbit_spellbook 0", "::tele 0_50_50_6_49",
     },
     run = function(t)
         local IMMUNE = "Your target is currently immune to that spell."

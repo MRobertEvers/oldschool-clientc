@@ -23,7 +23,7 @@
 --     ./src/<objdir>/torirsserver --scriptrun test/farming/compost_bin.lua --bots 1 \
 --     --name cb0 --ticks 1500 --fixture test/raids/fixtures/fresh_lumbridge.ini
 local BIN = "farming_compost_bin_3"
-local ART = "varb4775_farming_transmit_e"
+local ART = "varbit_farming_transmit_e"
 local SEQ_PUTIN, SEQ_PUSH = 832, 810            -- human_pickuptable, human_push
 local SND_PUTIN, SND_FILLPOT = 2441, 2436       -- farming_putin, farming_fillpot
 local SND_CLOSE, SND_OPEN = 2428, 2429          -- compost_close, compost_open
@@ -288,7 +288,7 @@ return {
             "art " .. (changes[1] and (changes[1].to .. " on " .. changes[1].tick) or "unchanged"))
 
         -- ---- Rot finishes ----
-        t.cheat("::setvar varp6491_farming_phas_compost_next 1")
+        t.cheat("::setvar varp_torirs_farming_phas_compost_next 1")
         t.cheat("::farmtick")
         t.expect("ready.art", t.var.await(ART, 126, 5))
 
@@ -390,7 +390,7 @@ return {
         local now = count(t, "pineapple")
         t.check("fillwalk.stopped", now >= at_walk - 1 and now > 0,
             "pineapples " .. at_walk .. " when the walk began, " .. now .. " after")
-        local _, held = t.var.server("varp6489_farming_phas_compost_count")
+        local _, held = t.var.server("varp_torirs_farming_phas_compost_count")
         t.check("fillwalk.art", art(t) == 32 + (15 - now) and held == 15 - now,
             "art " .. tostring(art(t)) .. ", bin count " .. tostring(held) .. ", pineapples used " .. (15 - now))
 

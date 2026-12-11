@@ -126,7 +126,7 @@ return {
         "::bankgive 4doseprayerrestore 2", -- Quest Helper lists prayer potions (DesertTreasure.java:302/:607); prayer does not regenerate
     },
     bind = {
-        varp = "varb358_deserttreasure",
+        varp = "varbit_deserttreasure",
         constants = {
             not_started = 0, etchings = 1, translating = 2, have_translation = 3,
             read_notes = 4, bandit_camp = 5, heard_diamonds = 6, gather_mirrors = 7,
@@ -423,7 +423,7 @@ return {
 
         t.ticks(2)
         -- UNRUN: stage 11 goes out on "Ah, so you got here at last." (4622 [1229]); the four hunts open at 11, not 10.
-        local _, stage = t.var.server("varb358_deserttreasure")
+        local _, stage = t.var.server("varbit_deserttreasure")
         t.check("leg.1.state", stage == 11, "Eblis at the mirrors talked to; tile " .. reading()
             .. ", deserttreasure stage read from server = " .. tostring(stage) .. ", coins " .. count("coins"))
                 -- LEG 1 END
@@ -453,7 +453,7 @@ return {
             return n
         end
         local function protect_melee(name, want)
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             local tab_result, wr = "ok", "ok"
             if now ~= want then
                 tab_result = t.ui.tab("prayer")
@@ -463,9 +463,9 @@ return {
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
             end
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             local _, pr = t.skill.read("prayer")
-            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
+            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
                 .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
         end
         local function shantay(pfx)
@@ -605,8 +605,8 @@ return {
             "player:Not a problem",
         })
         t.ticks(2)
-        t.check("talkToRasolo-shadow-fetch", select(2, t.var.server("varb383_fd_shadowwarrior_quest")) == 2,
-            "fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varb383_fd_shadowwarrior_quest"))) .. " (agreed, 4624 [504])")
+        t.check("talkToRasolo-shadow-fetch", select(2, t.var.server("varbit_fd_shadowwarrior_quest")) == 2,
+            "fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. " (agreed, 4624 [504])")
 
         -- Back to the Bandit Camp: Lumbridge Teleport, the Al Kharid bank for lockpicks (Quest Helper: "as many
         -- lockpicks as you can"), the Shantay Pass.
@@ -635,7 +635,7 @@ return {
                 t.player.click_loc("fd_bandit_shutchest", 1)
                 t.chat.play({ "mesbox:Your skill as a thief", "choose:Yes" })
                 t.ticks(6)
-                if select(2, t.var.server("varb384_fd_banditchest_disarmed")) == 1 then picked = true break end
+                if select(2, t.var.server("varbit_fd_banditchest_disarmed")) == 1 then picked = true break end
             end
             if picked then break end
             -- Every lockpick snapped: out by the Shantay doorway (free from the south, shantay_pass.rs2:84), more from the bank.
@@ -646,13 +646,13 @@ return {
             shantay("getCross.return" .. trip)
             t.exec("goto-getCross.return" .. trip, t.player.goto_tile, 3169, 2965, 0)
         end
-        t.check("pickChestLocks", picked, "fd_banditchest_disarmed = " .. tostring(select(2, t.var.server("varb384_fd_banditchest_disarmed"))) .. " after " .. pick_tries .. " attempt(s)")
+        t.check("pickChestLocks", picked, "fd_banditchest_disarmed = " .. tostring(select(2, t.var.server("varbit_fd_banditchest_disarmed"))) .. " after " .. pick_tries .. " attempt(s)")
         -- UNRUN: the cross comes with the last lock, four ticks after it (4625 [1493]..[1497]); no second press.
         t.exec("getCross-held", t.inv.await, "fd_sword_cross", 1, 12)
         t.check("getCross-count", count("fd_sword_cross") == 1, "gilded crosses held: " .. count("fd_sword_cross"))
 
         t.ticks(2)
-        local _, stage = t.var.server("varb358_deserttreasure")
+        local _, stage = t.var.server("varbit_deserttreasure")
         t.check("leg.2.end", stage == 11 and count("fd_sword_cross") == 1 and count("fd_diamond_fire") == 1,
             "tile " .. reading() .. ", deserttreasure stage read from server = " .. tostring(stage)
             .. " (11, Eblis at the mirrors), gilded cross " .. count("fd_sword_cross") .. " and smoke diamond " .. count("fd_diamond_fire") .. " held, sharks " .. count("shark")
@@ -708,7 +708,7 @@ return {
         t.ticks(2)
         -- UNRUN: 4626 [381] gives the ring on the player's page and keeps the cross in the pack.
         t.check("returnCross-ring", count("fd_ring_visibility") == 1 and count("fd_sword_cross") == 1, "rings of visibility held: " .. count("fd_ring_visibility")
-            .. ", crosses " .. count("fd_sword_cross") .. ", fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varb383_fd_shadowwarrior_quest"))) .. " (3)")
+            .. ", crosses " .. count("fd_sword_cross") .. ", fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. " (3)")
 
         t.exec("wear-ringOfVisibility", t.player.equip, "fd_ring_visibility")
         t.ticks(2)
@@ -722,7 +722,7 @@ return {
         -- (combat_stats.rs2 playerhit_n_melee_apply). The prayer is UP before he spawns (his first swing). The true form's
         -- aura drains it (deserttreasure.rs2 [proc,dt_damis_prayer_drain]); then food.
         local function protect_melee(name, want)
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             local tab_result, wr = "ok", "ok"
             if now ~= want then
                 tab_result = t.ui.tab("prayer")
@@ -732,9 +732,9 @@ return {
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
             end
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             local _, pr = t.skill.read("prayer")
-            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
+            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
                 .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
         end
         local drunk = {}
@@ -761,7 +761,7 @@ return {
         -- fd_shadowwarrior_quest 3 -> 4), so its end is read from the varbit, not waited out as a death.
         local damis1_result, damis1_ticks = "timeout", 0
         for round = 1, 100 do
-            if select(2, t.var.server("varb383_fd_shadowwarrior_quest")) == 4 then damis1_result = "ok" break end
+            if select(2, t.var.server("varbit_fd_shadowwarrior_quest")) == 4 then damis1_result = "ok" break end
             local _, hp1 = t.skill.read("hitpoints")
             if type(hp1) == "table" and hp1.level < 60 and count("shark") > 0 then t.player.inv_op("shark", 1) end
             -- One press is not the fight: on one roll the character stood 300 ticks beside Damis without felling
@@ -771,7 +771,7 @@ return {
             damis1_ticks = damis1_ticks + 3
         end
         t.check("killDamis1", damis1_result == "ok", "the first form fell after about " .. damis1_ticks .. " tick(s): fd_shadowwarrior_quest = "
-            .. tostring(select(2, t.var.server("varb383_fd_shadowwarrior_quest"))) .. " (4 = the true form)")
+            .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. " (4 = the true form)")
         local _, hp_after1 = t.skill.read("hitpoints")
         local damis_lowest = type(hp_after1) == "table" and hp_after1.level or nil
         t.exec("killDamis2-present", t.npc.await_present, "fd_damis_tougher", 15, 20)
@@ -804,7 +804,7 @@ return {
                         break
                     end
                 end
-                local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+                local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
                 local _, pafter = t.skill.read("prayer")
                 if on ~= 1 and type(pafter) == "table" and pafter.level > 0 then protect_melee("killDamis2-protectMeleeAgain" .. round, 1) end
             end
@@ -819,8 +819,8 @@ return {
             .. table.concat(prayer_doses, ", ") .. "])", damis_lowest, count("shark"))
         protect_melee("killDamis-prayerOff", 0)
         t.ticks(2)
-        t.check("killDamis-stage", select(2, t.var.server("varb383_fd_shadowwarrior_quest")) == 5,
-            "fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varb383_fd_shadowwarrior_quest"))) .. " a tick after the corpse (5 = Damis dead, 4626 [1151])")
+        t.check("killDamis-stage", select(2, t.var.server("varbit_fd_shadowwarrior_quest")) == 5,
+            "fd_shadowwarrior_quest = " .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. " a tick after the corpse (5 = Damis dead, 4626 [1151])")
         t.exec("pickUpShadowDiamond", t.player.click_obj, "fd_dark_diamond", 3)
         t.exec("pickUpShadowDiamond-held", t.inv.await, "fd_dark_diamond", 1, 10)
 
@@ -867,7 +867,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("talkToMalak.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("talkToMalak.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("talkToMalak.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal", at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.z < 6400 and tile.x >= 3420 end, far_desc = "east of the Salve, out at 3423,3485" })
         -- Canifis's bar has open doorways (no door loc): reach.py 87 tiles from the barrier's landing.
@@ -893,7 +893,7 @@ return {
             "npc:Yes, you. Your bearing suggests you are not one of the usual peasants",
             "npc:Come here, I would like to know what you are doing here.",
         })
-        t.check("malakScene-varbit", select(2, t.var.server("varb372_fdvw_cutscene")) == 1, "fdvw_cutscene = " .. tostring(select(2, t.var.server("varb372_fdvw_cutscene"))))
+        t.check("malakScene-varbit", select(2, t.var.server("varbit_fdvw_cutscene")) == 1, "fdvw_cutscene = " .. tostring(select(2, t.var.server("varbit_fdvw_cutscene"))))
         t.ticks(8)
         t.exec("talkToMalak-dialog", t.chat.play, {
             -- Every page of 4628 [3800..3910] on this path, the one-line carry-over pages included.
@@ -934,7 +934,7 @@ return {
             "npc:As you wish. Come and see me",
         })
         t.ticks(2)
-        t.check("talkToMalak-agreed", select(2, t.var.server("varb373_fdvw_subquest")) == 2, "fdvw_subquest = " .. tostring(select(2, t.var.server("varb373_fdvw_subquest"))) .. " (2 after the first How)")
+        t.check("talkToMalak-agreed", select(2, t.var.server("varbit_fdvw_subquest")) == 2, "fdvw_subquest = " .. tostring(select(2, t.var.server("varbit_fdvw_subquest"))) .. " (2 after the first How)")
         -- The repeat talk at sub-stage 2 (RSProx 4629 [191], [2199]): the shorter menu, "again?" wording.
         t.exec("askAboutKillingDessous", t.player.talk_to, "fourdiamonds_vampire_lord", 1)
         t.exec("askAboutKillingDessous-dialog", t.chat.play, {
@@ -990,10 +990,10 @@ return {
         t.exec("goto-talkToRuantun.ladder", t.player.goto_tile, 3118, 9644, 0)
         t.exec("talkToRuantun.climbOut", t.player.cross_gate, { loc = "vampire_ladder", at = { 3118, 9643, 0 }, near = { 3118, 9644 },
             far_ok = function(tile) return tile.z < 6400 end, far_desc = "back up in Draynor (z < 6400)" })
-        local _, stage = t.var.server("varb358_deserttreasure")
+        local _, stage = t.var.server("varbit_deserttreasure")
         t.check("leg.3.end", stage == 11 and count("fd_silver_pot") == 1 and count("fd_dark_diamond") == 1,
             "tile " .. reading() .. ", deserttreasure stage read from server = " .. tostring(stage)
-            .. ", fd_shadowwarrior_quest " .. tostring(select(2, t.var.server("varb383_fd_shadowwarrior_quest"))) .. "; dark diamond "
+            .. ", fd_shadowwarrior_quest " .. tostring(select(2, t.var.server("varbit_fd_shadowwarrior_quest"))) .. "; dark diamond "
             .. count("fd_dark_diamond") .. ", smoke diamond " .. count("fd_diamond_fire") .. ", silver pot " .. count("fd_silver_pot") .. ", sharks " .. count("shark"))
             end,
         },
@@ -1157,8 +1157,8 @@ return {
         end
         margin("killDessous-margin", "Dessous (sharks at the start " .. sharks_at_dessous .. ")", dessous_lowest, count("shark"))
         t.ticks(2)
-        t.check("killDessous-stage", select(2, t.var.server("varb373_fdvw_subquest")) == 3,
-            "fdvw_subquest = " .. tostring(select(2, t.var.server("varb373_fdvw_subquest"))) .. " a tick after the corpse (3 = Dessous dead, 4629 [3404])")
+        t.check("killDessous-stage", select(2, t.var.server("varbit_fdvw_subquest")) == 3,
+            "fdvw_subquest = " .. tostring(select(2, t.var.server("varbit_fdvw_subquest"))) .. " a tick after the corpse (3 = Dessous dead, 4629 [3404])")
 
         t.exec("goto-talkToMalakForDiamond", t.player.goto_tile, 3496, 3477, 0)
         t.exec("talkToMalakForDiamond", t.player.talk_to, "fourdiamonds_vampire_lord", 1)
@@ -1173,8 +1173,8 @@ return {
         })
         t.ticks(2)
         t.check("talkToMalakForDiamond-held", count("fd_blood_diamond") == 1 and count("fd_silver_pot_blessed") == 0
-            and select(2, t.var.server("varb373_fdvw_subquest")) == 4, -- UNRUN: RSProx 4629 [3472..3489]
-            "blood diamonds held: " .. count("fd_blood_diamond") .. ", blessed pots " .. count("fd_silver_pot_blessed") .. ", fdvw_subquest " .. tostring(select(2, t.var.server("varb373_fdvw_subquest"))))
+            and select(2, t.var.server("varbit_fdvw_subquest")) == 4, -- UNRUN: RSProx 4629 [3472..3489]
+            "blood diamonds held: " .. count("fd_blood_diamond") .. ", blessed pots " .. count("fd_silver_pot_blessed") .. ", fdvw_subquest " .. tostring(select(2, t.var.server("varbit_fdvw_subquest"))))
 
         -- To the troll child: Camelot Teleport, the Seers' bank for the Ice Path kit, then the whole walk up to the
         -- Trollheim summit (a pocket on foot: eadgar.lua's route, sampler b58 round 2).
@@ -1286,11 +1286,11 @@ return {
             "player:Absolutely",
         })
         t.ticks(2)
-        local _, stage = t.var.server("varb358_deserttreasure")
-        local sub = select(2, t.var.server("varb382_fd_icewarrior_subquest"))
+        local _, stage = t.var.server("varbit_deserttreasure")
+        local sub = select(2, t.var.server("varbit_fd_icewarrior_subquest"))
         t.check("leg.4.end", stage == 11 and sub == 2 and count("fd_blood_diamond") == 1,
             "tile " .. reading() .. ", deserttreasure stage read from server = " .. tostring(stage)
-            .. " (11 = the hunts), fdvw_subquest " .. tostring(select(2, t.var.server("varb373_fdvw_subquest"))) .. ", fd_icewarrior_subquest " .. tostring(sub)
+            .. " (11 = the hunts), fdvw_subquest " .. tostring(select(2, t.var.server("varbit_fdvw_subquest"))) .. ", fd_icewarrior_subquest " .. tostring(sub)
             .. " (want 2); carrying shadow, smoke and blood diamonds, sharks " .. count("shark"))
                 -- LEG 4 END
             end,
@@ -1383,7 +1383,7 @@ return {
         local sharks_at_trolls = count("shark")
         local trolls_lowest, trolls_ticks = nil, 0
         for round = 1, 12 do
-            if select(2, t.var.server("varb378_fd_icewarrior_trollskilled")) >= 5 then break end
+            if select(2, t.var.server("varbit_fd_icewarrior_trollskilled")) >= 5 then break end
             if cold_deficit() >= 30 then drink_restores("drinkRestore-trolls" .. round) end
             local engaged = "no_row"
             for _, sym in ipairs({ "trollrescue_icetroll_melee1", "trollrescue_icetroll_melee2", "trollrescue_icetroll_melee3",
@@ -1397,8 +1397,8 @@ return {
             trolls_ticks = trolls_ticks + (tonumber(tostring(troll_detail):match("dead after (%d+) tick")) or 0)
         end
         t.ticks(2)
-        t.check("killIceTrolls", select(2, t.var.server("varb378_fd_icewarrior_trollskilled")) >= 5,
-            "ice trolls killed with the whip: fd_icewarrior_trollskilled = " .. tostring(select(2, t.var.server("varb378_fd_icewarrior_trollskilled"))) .. " (needs 5)")
+        t.check("killIceTrolls", select(2, t.var.server("varbit_fd_icewarrior_trollskilled")) >= 5,
+            "ice trolls killed with the whip: fd_icewarrior_trollskilled = " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_trollskilled"))) .. " (needs 5)")
         margin("killIceTrolls-margin", "the ice trolls (sharks at the start " .. tostring(sharks_at_trolls) .. ", " .. trolls_ticks .. " tick(s) to kills)", trolls_lowest)
         -- The cave entrance (3x2 multiloc at 2868,3718, deserttreasure.rs2:1290) -> ^dt_ice_cave_in 2874,3720.
         t.exec("goto-enterTrollCave", t.player.goto_tile, 2866, 3720, 0)
@@ -1410,7 +1410,7 @@ return {
         -- he swings slash for up to 22 (icediamond_icewarrior strength 80 + 100, deserttreasure.npc), a prayed npc melee hit
         -- is 0 (combat_stats.rs2 playerhit_n_melee_apply). UP before the walk to him, so it is on for his first swing.
         local function protect_melee(name, want)
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             local tab_result, wr = "ok", "ok"
             if now ~= want then
                 tab_result = t.ui.tab("prayer")
@@ -1420,9 +1420,9 @@ return {
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
             end
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             local _, pr = t.skill.read("prayer")
-            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
+            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
                 .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
         end
         protect_melee("killKamil-protectMelee", 1)
@@ -1455,8 +1455,8 @@ return {
         margin("killKamil-margin", "Kamil (sharks at the start " .. tostring(sharks_at_kamil) .. ")", kamil_lowest)
         protect_melee("killKamil-prayerOff", 0)
         t.ticks(2)
-        t.check("killKamil-stage", select(2, t.var.server("varb382_fd_icewarrior_subquest")) == 3,
-            "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varb382_fd_icewarrior_subquest"))) .. " a tick after the corpse (3 = Kamil dead)")
+        t.check("killKamil-stage", select(2, t.var.server("varbit_fd_icewarrior_subquest")) == 3,
+            "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_subquest"))) .. " a tick after the corpse (3 = Kamil dead)")
 
         -- Kamil's path runs on to the ice ledge (one walking component: reach.py 204 tiles, every door shut).
         t.exec("goto-climbOnToLedge", t.player.goto_tile, 2837, 3805, 0)
@@ -1479,24 +1479,24 @@ return {
         t.player.cast("fire_blast", "troll_block_1", 8)
         for round = 1, 8 do
             t.ticks(3)
-            if select(2, t.var.server("varb380_fd_icewarrior_dadfree")) == 1 then break end
+            if select(2, t.var.server("varbit_fd_icewarrior_dadfree")) == 1 then break end
             t.player.cast("fire_blast", "troll_block_1", 8)
         end
         t.ticks(2)
-        t.check("breakIce1-dead", select(2, t.var.server("varb380_fd_icewarrior_dadfree")) == 1,
-            "the first block emptied: dadfree " .. tostring(select(2, t.var.server("varb380_fd_icewarrior_dadfree"))))
+        t.check("breakIce1-dead", select(2, t.var.server("varbit_fd_icewarrior_dadfree")) == 1,
+            "the first block emptied: dadfree " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_dadfree"))))
         t.exec("breakIce2", t.player.cast, "fire_blast", "troll_block_2", 8)
         for round = 1, 6 do
             t.ticks(3)
-            if select(2, t.var.server("varb381_fd_icewarrior_mumfree")) == 1 then break end
+            if select(2, t.var.server("varbit_fd_icewarrior_mumfree")) == 1 then break end
             t.player.cast("fire_blast", "troll_block_2", 8)
         end
         t.ticks(2)
-        t.check("breakIce2-dead", select(2, t.var.server("varb381_fd_icewarrior_mumfree")) == 1 and select(2, t.var.server("varb380_fd_icewarrior_dadfree")) == 1,
-            "both blocks shattered by fire_blast: dadfree " .. tostring(select(2, t.var.server("varb380_fd_icewarrior_dadfree"))) .. ", mumfree " .. tostring(select(2, t.var.server("varb381_fd_icewarrior_mumfree"))))
+        t.check("breakIce2-dead", select(2, t.var.server("varbit_fd_icewarrior_mumfree")) == 1 and select(2, t.var.server("varbit_fd_icewarrior_dadfree")) == 1,
+            "both blocks shattered by fire_blast: dadfree " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_dadfree"))) .. ", mumfree " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_mumfree"))))
         t.ticks(2)
-        t.check("breakIce-stage", select(2, t.var.server("varb382_fd_icewarrior_subquest")) == 4,
-            "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varb382_fd_icewarrior_subquest"))) .. " (4 = both parents free)")
+        t.check("breakIce-stage", select(2, t.var.server("varbit_fd_icewarrior_subquest")) == 4,
+            "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_subquest"))) .. " (4 = both parents free)")
         -- UNRUN: the reunion is one run of pages that starts by itself the tick after the second block empties
         -- (4628 [2685]), fades at the last click ([2733]), moves the player beside the child at T+3 ([2736]) and goes on
         -- with the child's pages to "Here ya go" ([2750]) and the player's last line ([2758]); dt_ice.rs2 [queue,dt_ice_reunion].
@@ -1534,10 +1534,10 @@ return {
         t.check("reunion-home", hr == "ok" and ht.level == 0 and ht.x == 2836 and ht.z == 3739,
             "after the reunion: " .. reading() .. " (want 2836,3739,0, ^dt_ice_reunion_tile)")
         t.ticks(2)
-        local _, stage = t.var.server("varb358_deserttreasure")
-        t.check("leg.5.end", count("fd_icediamond") == 1 and stage == 12 and select(2, t.var.server("varb382_fd_icewarrior_subquest")) == 5,
+        local _, stage = t.var.server("varbit_deserttreasure")
+        t.check("leg.5.end", count("fd_icediamond") == 1 and stage == 12 and select(2, t.var.server("varbit_fd_icewarrior_subquest")) == 5,
             "tile " .. reading() .. ", deserttreasure stage read from server = " .. tostring(stage) .. " (12 = all four diamonds held; want subquest 5)"
-            .. ", fd_icewarrior_subquest " .. tostring(select(2, t.var.server("varb382_fd_icewarrior_subquest")))
+            .. ", fd_icewarrior_subquest " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_subquest")))
             .. "; ice diamond held " .. tostring(count("fd_icediamond")) .. ", sharks " .. tostring(count("shark")))
         -- LEG 5 END
             end,
@@ -1602,18 +1602,18 @@ return {
             t.exec("goto-" .. step, t.player.goto_tile, stand_x, stand_z, 0)
             local pillar = t.player.by_symbol("loc", sym)
             t.check(step .. "-pillar", pillar ~= nil, sym .. " resolved: " .. tostring(pillar and pillar.id))
-            local diamond = ({ varb390_fd_column_blood = "fd_blood_diamond", varb387_fd_column_fire = "fd_diamond_fire", varb389_fd_column_ice = "fd_icediamond", varb388_fd_column_shadow = "fd_dark_diamond" })[varname]
+            local diamond = ({ varbit_fd_column_blood = "fd_blood_diamond", varbit_fd_column_fire = "fd_diamond_fire", varbit_fd_column_ice = "fd_icediamond", varbit_fd_column_shadow = "fd_dark_diamond" })[varname]
             local r, d = t.player.use_on(diamond, pillar)
             t.ticks(3)
             t.check(step, column(varname) == 1 and count(diamond) == 0, "use_on " .. diamond .. " -> " .. tostring(r) .. " " .. tostring(d) .. "; " .. varname .. " = "
                 .. tostring(column(varname)) .. " read from the server, " .. diamond .. " held " .. count(diamond) .. "; messages: " .. tostring(t.msg.last(2)))
         end
         -- The recorded order: blood [4374], smoke [4407], ice [4426], shadow [4444].
-        place("placeBlood", 3221, 2907, "desert_treasure_oblix_a", "varb390_fd_column_blood")
-        place("placeSmoke", 3245, 2907, "desert_treasure_oblix_b", "varb387_fd_column_fire")
-        place("placeIce", 3245, 2884, "desert_treasure_oblix_c", "varb389_fd_column_ice")
-        place("placeShadow", 3223, 2885, "desert_treasure_oblix_d", "varb388_fd_column_shadow")
-        t.check("placeShadow-stage", select(2, t.var.server("varb358_deserttreasure")) == 13, "deserttreasure = " .. tostring(select(2, t.var.server("varb358_deserttreasure"))) .. " once the fourth diamond is absorbed (13 = pyramid)")
+        place("placeBlood", 3221, 2907, "desert_treasure_oblix_a", "varbit_fd_column_blood")
+        place("placeSmoke", 3245, 2907, "desert_treasure_oblix_b", "varbit_fd_column_fire")
+        place("placeIce", 3245, 2884, "desert_treasure_oblix_c", "varbit_fd_column_ice")
+        place("placeShadow", 3223, 2885, "desert_treasure_oblix_d", "varbit_fd_column_shadow")
+        t.check("placeShadow-stage", select(2, t.var.server("varbit_deserttreasure")) == 13, "deserttreasure = " .. tostring(select(2, t.var.server("varbit_deserttreasure"))) .. " once the fourth diamond is absorbed (13 = pyramid)")
 
         -- The pyramid: the exterior ladder (desert_laddertop, maplink src 3233,2896/2898 -> 2913,4954,3) and three
         -- ladders down; a trap can throw the player back outside (3233,2886, ^dt_pyramid_outside), so the way in retries.
@@ -1702,7 +1702,7 @@ return {
         t.quest.expect_complete()
         -- The scroll's close [5474]: the line and the Ancient spellbook.
         t.exec("complete.wisdom", t.msg.expect, "A strange wisdom has filled your mind...")
-        t.check("complete.spellbook", select(2, t.var.server("varb4070_spellbook")) == 1, "spellbook = " .. tostring(select(2, t.var.server("varb4070_spellbook"))) .. " (1 = Ancient)")
+        t.check("complete.spellbook", select(2, t.var.server("varbit_spellbook")) == 1, "spellbook = " .. tostring(select(2, t.var.server("varbit_spellbook"))) .. " (1 = Ancient)")
         -- documented 20,006.9 Magic XP (dt_magic_reward_xp = 200069 tenths). The whole-unit readings differ by 20007 or 20006
         -- with the half point the run's spells left in the total (Fire Blast 34.5, Water Blast 28.5).
         local _, magic_after = t.skill.read("magic")
