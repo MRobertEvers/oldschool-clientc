@@ -1,7 +1,7 @@
 /*
  * torirspack client-ids: the body decoding it judges client records by
  * (torirspack_clientids.h). A param key is read out of a client obj body,
- * a band key out of a server body's wide entry (RSCACHE_PARAM_WIDE_KEY), and
+ * the highest key a 24-bit field holds, and
  * a record that carries no params has none.
  */
 #include "torirspack_clientids.h"
@@ -33,12 +33,12 @@ main(void)
     int32_t keys[8];
     int32_t values[8];
     uint8_t kinds[8];
-    /* An obj with two params: a Jagex-range key (3 bytes) and one in the band
-     * (wide: kind | 0x80, 4-byte key) -- what a client body must never hold. */
+    /* An obj with two params, both in osrs243's 3-byte key: a small one and
+     * the largest the field holds. */
     static const uint8_t obj_two[] = {
         249, 2,
         RSCACHE_PARAM_INT, 0x00, 0x00, 0x10, 0, 0, 0, 7,
-        RSCACHE_PARAM_INT | RSCACHE_PARAM_WIDE_KEY, 0x01, 0x00, 0x00, 0x02, 0, 0, 0, 9,
+        RSCACHE_PARAM_INT, 0xFF, 0xFF, 0xFF, 0, 0, 0, 9,
         0,
     };
     /* An obj with no params. */
@@ -50,7 +50,7 @@ main(void)
                                   (int)sizeof(obj_two), keys, values, kinds, 8);
     CHECK(count == 2);
     CHECK(count == 2 && keys[0] == 0x10 && values[0] == 7 && kinds[0] == RSCACHE_PARAM_INT);
-    CHECK(count == 2 && keys[1] == 0x01000002 && values[1] == 9);
+    CHECK(count == 2 && keys[1] == 0x00FFFFFF && values[1] == 9);
     count = TorirsPack_BodyParams(&profile, RSCACHE_DAT2_CONFIG_KIND_OBJECT, obj_none,
                                   (int)sizeof(obj_none), keys, values, kinds, 8);
     CHECK(count == 0);

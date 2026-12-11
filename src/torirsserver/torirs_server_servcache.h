@@ -269,6 +269,18 @@ ToriRSServer_ServCacheStampCheck(
     const char* refusal);
 
 /**
+ * The wide-id set the cache's stamp records (docs/PACK_REVCONFIG.md, "Wide
+ * ids on the client"; src/cache/cache_wide_ids.h) into `*out_mask`. 1, or 0
+ * after a refusal: a tag this build cannot read, or a set the cache revision
+ * (ToriRSServer_CacheRevision) has no wide forms for.
+ */
+int
+ToriRSServer_ServCacheWide(
+    const struct ToriRSServerCache* cache,
+    const char* refusal,
+    uint32_t* out_mask);
+
+/**
  * The boot's lane check: the lanes the scripts were compiled with (when the
  * cache packs scripts) must be the records' lanes, as a set, and a cache that
  * packs scripts must say which. 1, or 0 after a refusal naming both lists.

@@ -95,6 +95,8 @@ struct RSCache_ServerPack;
  */
 #define TORIRSSERVER_CACHE_REVISION 243
 
+#include <stdint.h>
+
 struct RSCache;
 /*
  * The cache revision this run reads: TORIRSSERVER_CACHE_REVISION above unless
@@ -127,6 +129,16 @@ void
 ToriRSServer_SetPackRevision(int revision);
 struct RSCache
 ToriRSServer_PackProfile(void);
+/*
+ * Pick the cache revision by name: a revision derived from the cache
+ * revision's own (osrs243_<set>, the wide ids the server cache's stamp records;
+ * docs/PACK_REVCONFIG.md, "Wide ids on the client"). Both profiles above then
+ * decode with its tables, as they would with any revision's; its wide set is
+ * the profile's (RSCache_ProfileWide), and the wire the boot serves is the
+ * one of the same name (ToriRSServer_BootWire).
+ */
+void
+ToriRSServer_SetCacheRevisionName(const char* name);
 /*
  * The pristine cache, deliberately: the world reads the same directory JS5
  * serves. Every server-authored value reaches the runtime through the content
@@ -10348,6 +10360,22 @@ ToriRSServer_SendIfSetnpchead(
     struct ToriRSServerPlayer* player,
     int uid,
     int npc_id);
+
+struct RsprotBuf;
+struct ToriRSServerWire;
+
+/**
+ * The 239+ appearance block of `player` as `wire` writes it in PLAYER_INFO's
+ * appearance extended block: the wire's own encoding
+ * (`ToriRSServerWire.appearance`), the same path the encoder takes. `wire` is
+ * one of the 239+ wires. The client reads it with
+ * `PktPlayerAppearance_DecodeAs` in the same encoding.
+ */
+void
+ToriRSServer_AppearanceWrite(
+    struct RsprotBuf* buf,
+    const struct ToriRSServerPlayer* player,
+    const struct ToriRSServerWire* wire);
 void
 ToriRSServer_SendIfSetplayerhead(
     struct ToriRSServerPlayer* player,

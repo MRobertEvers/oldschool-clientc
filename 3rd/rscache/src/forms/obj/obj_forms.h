@@ -40,6 +40,7 @@ extern const struct RSCache_OpForm obj_osrs_v2;
 extern const struct RSCache_OpForm obj_osrs_v3;
 extern const struct RSCache_OpForm obj_osrs_v4;
 extern const struct RSCache_OpForm obj_osrs_v5;
+extern const struct RSCache_OpForm obj_osrs_wide_v1;
 extern const struct RSCache_OpForm obj_rs2_v1;
 extern const struct RSCache_OpForm obj_rs2_v2;
 extern const struct RSCache_OpForm obj_rs2_v3;

@@ -317,7 +317,7 @@ test_record_ids_tag(void)
     CHECK(strcmp(tag, "wide=loc npc") == 0);
     wide.all = 1;
     TorirsPack_StampTag(&wide, tag, sizeof(tag));
-    CHECK(strcmp(tag, "wide=all") == 0);
+    CHECK(strcmp(tag, "wide=loc npc obj") == 0);
 }
 
 struct Loaded
@@ -431,7 +431,7 @@ test_build(void)
     }
     memset(&l.policy.wide, 0, sizeof(l.policy.wide));
     tag_length = TorirsPack_StampTag(&l.policy.wide, tag, sizeof(tag));
-    RSCache_PackStampInit(&stamp, l.config.hash, client_crc, tag, tag_length);
+    RSCache_PackStampInit(&stamp, "pack_revconfig_test", l.config.hash, client_crc, tag, tag_length);
     CHECK(TorirsPack_StampWriteClient(client_dir, &stamp));
 
     server = TorirsPack_ServerNew(&l.config, output);
@@ -688,7 +688,7 @@ test_scripts(void)
     snprintf(dir, sizeof(dir), "%s/sw_out", g_dir);
     snprintf(scripts, sizeof(scripts), "%s/ssc", g_dir);
     mkdir(dir, 0755);
-    RSCache_PackStampInit(&stamp, l.config.hash, 0, "wide=", 5);
+    RSCache_PackStampInit(&stamp, "pack_revconfig_test", l.config.hash, 0, "wide=", 5);
     server = TorirsPack_ServerNew(&l.config, 0);
     CHECK(TorirsPack_ServerScripts(server, scripts));
     CHECK(TorirsPack_ServerBuild(server, &stamp, dir, &crc, &err));

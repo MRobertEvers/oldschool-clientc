@@ -84,6 +84,13 @@ void packet_opplayer7_v20_in(RsprotExec *x, MsgOpPlayer7 *m);
 #define packet_opplayer7_osrs241_in packet_opplayer7_v13_in
 #define packet_opplayer7_osrs242_in packet_opplayer7_v5_in
 #define packet_opplayer7_osrs243_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_1_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_2_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_3_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_4_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_5_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_6_in packet_opplayer7_v13_in
+#define packet_opplayer7_osrs243_7_in packet_opplayer7_v13_in
 #define packet_opplayer7_osrsm241_in packet_opplayer7_v18_in
 #define packet_opplayer7_osrsm242_in packet_opplayer7_v19_in
 

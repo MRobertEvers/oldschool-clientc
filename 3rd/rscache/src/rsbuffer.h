@@ -13,16 +13,6 @@ enum RSCache_ParamKind
     RSCACHE_PARAM_LONG = 2,
 };
 
-/**
- * Set in a param entry's kind byte: the key that follows is 4 bytes, not 3.
- * Only a server body writes it (a server-only param past the 24-bit range;
- * docs/PACK_REVCONFIG.md, "32-bit ids on the server"): cachepack never puts a
- * server-only param into a client body, and no Jagex record sets the bit.
- * RSCache_BufferPparams chooses it per key; RSCache_BufferGparams reads both.
- */
-#define RSCACHE_PARAM_WIDE_KEY 0x80
-
-
 struct RSCache_Params
 {
     int* keys;
@@ -437,28 +427,45 @@ RSCache_BufferPvarint2(
     struct RSCache_Buffer* buffer,
     int value);
 
+/**
+ * How many bytes a param entry's key takes, which is a property of the FORM the
+ * caller decodes with, never of the data: 3 in every Jagex layout, 4 in the
+ * forms of a revision whose wide-id set includes `param` and in the server's
+ * bodies (docs/PACK_REVCONFIG.md). The kind byte is the same in both.
+ */
+enum RSCache_ParamKey
+{
+    RSCACHE_PARAM_KEY_U24 = 3,
+    RSCACHE_PARAM_KEY_U32 = 4,
+};
+
 void
 RSCache_BufferGparams(
     struct RSCache_Buffer* buffer,
-    struct RSCache_Params* params);
+    struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width);
 /**
  * Exactly the bytes `RSCache_BufferPparams` will write.
  *
  * Derived from the writer rather than guessed: the count byte, then per entry a
- * kind byte, a 3-byte key and a payload of 4 (int), 8 (long) or `strlen + 1`
+ * kind byte, the form's key (3 or 4 bytes) and a payload of 4 (int), 8 (long) or `strlen + 1`
  * (string). Types carrying params used to allow a flat constant instead — `inv`
  * reserved 4096 — which is a bound that does not depend on what it bounds and
  * silently truncates the first record that outgrows it.
  */
 uint32_t
-RSCache_BufferParamsBound(const struct RSCache_Params* params);
+RSCache_BufferParamsBound(
+    const struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width);
 
 /** Inverse of RSCache_BufferGparams. Param order is preserved, so a decode
  *  followed by an encode reproduces the original bytes. */
+/* With RSCACHE_PARAM_KEY_U24, a key outside 0..0xFFFFFF aborts (every build). */
 void
 RSCache_BufferPparams(
     struct RSCache_Buffer* buffer,
-    const struct RSCache_Params* params);
+    const struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width);
 
 int
 RSCache_BufferGdata(
@@ -693,8 +700,8 @@ RSCache_BufferP4_2143(struct RSCache_Buffer* b, int v)
 #define pjstr(buffer, str) RSCache_BufferPjstr(buffer, str)
 #define pstrnl(buffer, str) RSCache_BufferPstrnl(buffer, str)
 
-#define gparams(buffer, params) RSCache_BufferGparams(buffer, params)
-#define pparams(buffer, params) RSCache_BufferPparams(buffer, params)
+#define gparams(buffer, params, key_width) RSCache_BufferGparams(buffer, params, key_width)
+#define pparams(buffer, params, key_width) RSCache_BufferPparams(buffer, params, key_width)
 #define gdata(buffer, out, out_size, len) RSCache_BufferGdata(buffer, out, out_size, len)
 #define pdata(buffer, data, data_size) RSCache_BufferPdata(buffer, data, data_size)
 

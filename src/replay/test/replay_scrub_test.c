@@ -29,6 +29,7 @@
  * header -- there 10 ms, here GROUP_LATE_MS, so that a 20 ms frame can stop
  * between them.
  */
+#include "net/login/login_osrs_block.h"
 #include "cmd/cmdbus.h"
 #include "mem/torirs_mem.h"
 #include "net/net.h"
@@ -422,6 +423,7 @@ client_open(
     TEST_CHECK(RsproxRecording_Index(&rec, rev, err, sizeof(err)) == 0);
     TEST_CHECK(rec.tick_count == TICKS);
     ToriRS_Network_Init(&c->net, rev, TEST_RSA_E, TEST_RSA_N);
+    ToriRS_Network_SetPackRevconfig(&c->net, OSRS_LOGIN_PACK_NONE);
     CmdBus_Init(c->bus);
     c->t = NetTransport_NewReplay(&rec, rev);
     /* The tests below pin the full-simulation plan's phases whatever the

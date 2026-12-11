@@ -2157,8 +2157,8 @@ param_is_server_only(
 /*
  * The record as an encoder is handed it. `for_client` 1: a client body, so a
  * server-only param's line is left out (the server's own copy of the record,
- * built with 0, keeps every param; its encoder writes a wide key for one past
- * the 24-bit range, RSCACHE_PARAM_WIDE_KEY). `out_withheld` counts the lines
+ * built with 0, keeps every param, encoded in the server-body forms whose
+ * 249 key is 4 bytes, RSCACHE_PARAM_KEY_U32). `out_withheld` counts the lines
  * left out.
  *
  * `project` 0 is the pure client's view (CP_Ctx.client_pure): the record is

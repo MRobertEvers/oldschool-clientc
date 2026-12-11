@@ -120,6 +120,7 @@ peer_begin(
     peer->client_id = client_id;
     ToriRS_Network_Init(&peer->net, GameProtoRev_OSRS239(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
+    ToriRS_Network_SetPackRevconfig(&peer->net, ToriRSServer_WorldPackName());
 }
 
 static void

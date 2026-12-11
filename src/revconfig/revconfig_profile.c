@@ -81,6 +81,8 @@ profile_merge_features(
         dst->on_mobile = src->on_mobile;
     if( src->mouseover_text[0] )
         memcpy(dst->mouseover_text, src->mouseover_text, sizeof(dst->mouseover_text));
+    if( src->wide_ids[0] )
+        memcpy(dst->wide_ids, src->wide_ids, sizeof(dst->wide_ids));
 }
 
 /*

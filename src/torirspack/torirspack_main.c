@@ -321,9 +321,16 @@ build_stamp(
     struct RSCache_PackStamp* stamp)
 {
     char tag[RSCACHE_PACKSTAMP_TAG_MAX + 1];
+    char name[RSCACHE_PACKSTAMP_NAME_MAX];
     uint32_t length = TorirsPack_StampTag(&s->carried.wide, tag, sizeof(tag));
+    /* The pack revconfig's stem: what a client revconfig's [pack] revconfig
+     * names. One past RSCACHE_PACKSTAMP_NAME_MAX is a file named to be
+     * refused. */
+    int named = RSCache_PackStampNameOf(s->config.path, name, sizeof(name));
 
-    RSCache_PackStampInit(stamp, s->config.hash, master_crc, tag, length);
+    assert(named);
+    (void)named;
+    RSCache_PackStampInit(stamp, name, s->config.hash, master_crc, tag, length);
 }
 
 static int

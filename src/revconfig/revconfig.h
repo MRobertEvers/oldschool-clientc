@@ -296,6 +296,7 @@ enum RevConfigFieldKind
     RCFIELD_FEATURES_CLIENTTYPE,
     RCFIELD_FEATURES_ON_MOBILE,
     RCFIELD_FEATURES_MOUSEOVER_TEXT,
+    RCFIELD_FEATURES_WIDE_IDS,
     RCFIELD_CAMERA_REST,
     RCFIELD_CAMERA_ZOOM_CLOSEST,
     RCFIELD_CAMERA_ZOOM_FURTHEST,
@@ -1420,6 +1421,14 @@ struct RevConfigFeaturesItem
      * then draws nothing, or the two lines land on top of each other. "" = not
      * stated, i.e. client. */
     char mouseover_text[16];
+
+    /* INI: wide_ids= — the content types whose ids this client reads as 32
+     * bits where the revision's own field is narrower: `loc npc obj`, `all`,
+     * or `none` (docs/PACK_REVCONFIG.md, "Wide ids on the client"). Carried
+     * verbatim; the App parses it (RSCache_WideParse) and refuses a cache
+     * whose pack.stamp records another set (src/cache/cache_wide_ids.h). ""
+     * = not stated, i.e. none -- every Jagex revision. */
+    char wide_ids[64];
 };
 
 /*

@@ -34,6 +34,13 @@
 #include "osrs241_prot.h"
 #include "osrs242_prot.h"
 #include "osrs243_prot.h"
+#include "osrs243_1_prot.h"
+#include "osrs243_2_prot.h"
+#include "osrs243_3_prot.h"
+#include "osrs243_4_prot.h"
+#include "osrs243_5_prot.h"
+#include "osrs243_6_prot.h"
+#include "osrs243_7_prot.h"
 #include "rs225_prot.h"
 #include "rs245_2_prot.h"
 #include "rs254_prot.h"
@@ -67,6 +74,13 @@ static const RsprotRevTable rsprot_all_revisions[] = {
     { { RSPROT_OSRS_ID(241) }, rsprot_osrs241_server, RSPROT_OSRS241_SERVER_COUNT, rsprot_osrs241_client, RSPROT_OSRS241_CLIENT_COUNT, rsprot_osrs241_zone_order, RSPROT_OSRS241_ZONE_COUNT },
     { { RSPROT_OSRS_ID(242) }, rsprot_osrs242_server, RSPROT_OSRS242_SERVER_COUNT, rsprot_osrs242_client, RSPROT_OSRS242_CLIENT_COUNT, rsprot_osrs242_zone_order, RSPROT_OSRS242_ZONE_COUNT },
     { { RSPROT_OSRS_ID(243) }, rsprot_osrs243_server, RSPROT_OSRS243_SERVER_COUNT, rsprot_osrs243_client, RSPROT_OSRS243_CLIENT_COUNT, rsprot_osrs243_zone_order, RSPROT_OSRS243_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1) }, rsprot_osrs243_1_server, RSPROT_OSRS243_1_SERVER_COUNT, rsprot_osrs243_1_client, RSPROT_OSRS243_1_CLIENT_COUNT, rsprot_osrs243_1_zone_order, RSPROT_OSRS243_1_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2) }, rsprot_osrs243_2_server, RSPROT_OSRS243_2_SERVER_COUNT, rsprot_osrs243_2_client, RSPROT_OSRS243_2_CLIENT_COUNT, rsprot_osrs243_2_zone_order, RSPROT_OSRS243_2_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3) }, rsprot_osrs243_3_server, RSPROT_OSRS243_3_SERVER_COUNT, rsprot_osrs243_3_client, RSPROT_OSRS243_3_CLIENT_COUNT, rsprot_osrs243_3_zone_order, RSPROT_OSRS243_3_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4) }, rsprot_osrs243_4_server, RSPROT_OSRS243_4_SERVER_COUNT, rsprot_osrs243_4_client, RSPROT_OSRS243_4_CLIENT_COUNT, rsprot_osrs243_4_zone_order, RSPROT_OSRS243_4_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5) }, rsprot_osrs243_5_server, RSPROT_OSRS243_5_SERVER_COUNT, rsprot_osrs243_5_client, RSPROT_OSRS243_5_CLIENT_COUNT, rsprot_osrs243_5_zone_order, RSPROT_OSRS243_5_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6) }, rsprot_osrs243_6_server, RSPROT_OSRS243_6_SERVER_COUNT, rsprot_osrs243_6_client, RSPROT_OSRS243_6_CLIENT_COUNT, rsprot_osrs243_6_zone_order, RSPROT_OSRS243_6_ZONE_COUNT },
+    { { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7) }, rsprot_osrs243_7_server, RSPROT_OSRS243_7_SERVER_COUNT, rsprot_osrs243_7_client, RSPROT_OSRS243_7_CLIENT_COUNT, rsprot_osrs243_7_zone_order, RSPROT_OSRS243_7_ZONE_COUNT },
     { { RSPROT_RS_ID(225, 0) }, rsprot_rs225_server, RSPROT_RS225_SERVER_COUNT, rsprot_rs225_client, RSPROT_RS225_CLIENT_COUNT, rsprot_rs225_zone_order, RSPROT_RS225_ZONE_COUNT },
     { { RSPROT_RS_ID(245, 2) }, rsprot_rs245_2_server, RSPROT_RS245_2_SERVER_COUNT, rsprot_rs245_2_client, RSPROT_RS245_2_CLIENT_COUNT, rsprot_rs245_2_zone_order, RSPROT_RS245_2_ZONE_COUNT },
     { { RSPROT_RS_ID(254, 0) }, rsprot_rs254_server, RSPROT_RS254_SERVER_COUNT, rsprot_rs254_client, RSPROT_RS254_CLIENT_COUNT, rsprot_rs254_zone_order, RSPROT_RS254_ZONE_COUNT },

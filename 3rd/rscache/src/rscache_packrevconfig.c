@@ -2630,16 +2630,21 @@ RSCache_PackRevStateFree(char* state)
 void
 RSCache_PackStampInit(
     struct RSCache_PackStamp* stamp,
+    const char* name,
     uint64_t layout_hash,
     uint32_t master_crc,
     const void* tag,
     uint32_t tag_length)
 {
     assert(stamp);
+    assert(name);
+    assert(name[0]);
+    assert(strlen(name) < RSCACHE_PACKSTAMP_NAME_MAX);
     assert(tag_length <= RSCACHE_PACKSTAMP_TAG_MAX);
     if( tag_length > 0 )
         assert(tag);
     memset(stamp, 0, sizeof(*stamp));
+    snprintf(stamp->name, sizeof(stamp->name), "%s", name);
     stamp->layout_hash = layout_hash;
     stamp->master_crc = master_crc;
     stamp->tag_length = tag_length;
@@ -2661,12 +2666,15 @@ RSCache_PackStampWrite(
     for( uint32_t i = 0; i < stamp->tag_length; i++ )
         snprintf(hex + 2 * i, 3, "%02x", stamp->tag[i]);
     hex[2 * stamp->tag_length] = '\0';
+    assert(stamp->name[0]);
     return snprintf(out, out_size,
                     "; the build these caches belong to (rscache_packrevconfig.h)\n"
+                    "name = %s\n"
                     "layout_hash = %016" PRIx64 "\n"
                     "master_crc = %08" PRIx32 "\n"
                     "tag =%s%s\n",
-                    stamp->layout_hash, stamp->master_crc, stamp->tag_length ? " " : "", hex);
+                    stamp->name, stamp->layout_hash, stamp->master_crc,
+                    stamp->tag_length ? " " : "", hex);
 }
 
 static int
@@ -2714,6 +2722,7 @@ RSCache_PackStampParse(
     int line_no = 0;
     const char* line;
     size_t line_length;
+    int have_name = 0;
     int have_hash = 0;
     int have_crc = 0;
     int have_tag = 0;
@@ -2733,7 +2742,15 @@ RSCache_PackStampParse(
             continue;
         if( !pr_split(line, line_length, &key, &key_length, &value, &value_length) )
             return 0;
-        if( pr_key_is(key, key_length, "layout_hash") )
+        if( pr_key_is(key, key_length, "name") )
+        {
+            if( have_name || value_length == 0 || value_length >= RSCACHE_PACKSTAMP_NAME_MAX )
+                return RSCACHE_PACKSTAMP_BAD;
+            memcpy(out->name, value, value_length);
+            out->name[value_length] = '\0';
+            have_name = 1;
+        }
+        else if( pr_key_is(key, key_length, "layout_hash") )
         {
             if( have_hash || !pr_hex(value, value_length, 16, &number) )
                 return 0;
@@ -2767,7 +2784,36 @@ RSCache_PackStampParse(
         else
             return 0;
     }
-    return have_hash && have_crc && have_tag;
+    if( !(have_hash && have_crc && have_tag) )
+        return RSCACHE_PACKSTAMP_BAD;
+    /* Every other field read: a stamp from before the name was written. */
+    if( !have_name )
+        return RSCACHE_PACKSTAMP_OLD;
+    return RSCACHE_PACKSTAMP_OK;
+}
+
+int
+RSCache_PackStampNameOf(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    const char* base;
+    size_t length;
+
+    assert(path);
+    assert(out);
+    assert(out_size > 0);
+    base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    length = strlen(base);
+    if( length > 4 && strcmp(base + length - 4, ".ini") == 0 )
+        length -= 4;
+    if( length == 0 || length >= out_size || length >= RSCACHE_PACKSTAMP_NAME_MAX )
+        return 0;
+    memcpy(out, base, length);
+    out[length] = '\0';
+    return 1;
 }
 
 int
@@ -2777,7 +2823,8 @@ RSCache_PackStampMatch(
 {
     assert(a);
     assert(b);
-    return a->layout_hash == b->layout_hash && a->master_crc == b->master_crc &&
+    return strcmp(a->name, b->name) == 0 && a->layout_hash == b->layout_hash &&
+           a->master_crc == b->master_crc &&
            a->tag_length == b->tag_length && memcmp(a->tag, b->tag, a->tag_length) == 0;
 }
 

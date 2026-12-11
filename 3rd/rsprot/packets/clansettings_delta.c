@@ -88,7 +88,7 @@ packet_clansettings_delta_v1_out(RsprotExec *x, MsgClansettingsDelta *m)
 }
 
 const RsprotVersionRange rsprot_clansettings_delta_out[] = {
-    { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_clansettings_delta_v1_out },
+    { RSPROT_OSRS_ID(222), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_clansettings_delta_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_clansettings_delta_v1_out },
 };
 

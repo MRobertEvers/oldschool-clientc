@@ -44,7 +44,7 @@ RSCache_Dat2ConfigStructDecodeOp(
 {
     if( opcode == 249 )
     {
-        RSCache_BufferGparams(buffer, &entry->params);
+        RSCache_BufferGparams(buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
         RSCache_PresenceSet(&entry->present, RSCACHE_STRUCT_FIELD_PARAMS);
         return true;
     }
@@ -76,7 +76,7 @@ RSCache_Dat2ConfigStructEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_STRUCT_FIELD_PARAMS) )
     {
         p1(&buf, 249);
-        pparams(&buf, &entry->params);
+        pparams(&buf, &entry->params, RSCACHE_PARAM_KEY_U24);
     }
 
     p1(&buf, 0);
@@ -119,5 +119,5 @@ RSCache_Dat2ConfigStructEncodeBound(const struct RSCache_Dat2ConfigStruct* entry
 {
     /* Params opcode (1) + its payload, then the terminator (1). */
     assert(entry);
-    return 2u + RSCache_BufferParamsBound(&entry->params);
+    return 2u + RSCache_BufferParamsBound(&entry->params, RSCACHE_PARAM_KEY_U24);
 }

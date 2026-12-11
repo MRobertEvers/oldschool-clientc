@@ -7,10 +7,12 @@
  * layer may include that header or name `struct App`.
  */
 
+#include "rscache_packrevconfig.h"
 #include "telemetry/telemetry.h"
 #include "engine/uitree_builder/task_group_mount.h"
 #include "game/task_gameproto_exec.h"
 #include "engine/proctex/proctex_generator.h"
+#include "net/login/login_osrs_block.h"
 #include "net/proto/proto_adapt.h"
 #include "app/app_internal.h"
 #include "mem/torirs_mem.h"
@@ -755,6 +757,9 @@ App_Init(
         Platform_IO_InitDat2Disk(app->frame_runner.px, CacheMounts_Dat2Disk(&app->cache_mounts));
     }
 #endif
+    /* Wide ids: the revconfig's flag against the cache's pack.stamp, before
+     * any profile is built from the identity below. */
+    app_wide_ids_settle(app, cfg);
     /* What the boot manifest said about the cache. A local backend ignores it
      * (it has the disk); a remote one needs it to know what to open. */
     Platform_IO_InitCacheId(
@@ -764,6 +769,7 @@ App_Init(
         cfg->cache_revision,
         cfg->cache_quirks,
         cfg->cache_dir);
+    Platform_IO_InitCacheRevision(app->frame_runner.px, app->cache_rev);
     Platform_IO_InitConfigPath(app->frame_runner.px, cfg->config_dir);
     char const* plugin_script_root = getenv("TORIRS_SCRIPT_DIR");
     Platform_IO_InitScriptPath(
@@ -1650,7 +1656,9 @@ App_Init(
             rsa_n = "88c38748a58228f7261cdc340b5691d7d0975dee0ecdb717609e6bf971eb3fe723ef9d130e468"
                     "6813739768ad9472eb46d8bfcc042c1a5fcb05e931f632eea5d";
 
-        char const* rev_name = cfg->net.rev_name;
+        /* The protocol revision app_wide_ids_settle picked (osrs243_<set> for
+         * a wide-id cache). */
+        char const* rev_name = app->net_rev_name;
         if( !rev_name || !rev_name[0] )
             rev_name = getenv("TORIRS_REV");
         struct GameProtoRevTable const* rev =
@@ -1692,6 +1700,23 @@ App_Init(
         app->net = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(struct ToriRS_Network));
         assert(app->net);
         ToriRS_Network_Init(app->net, rev, rsa_e, rsa_n);
+        /* The pack revconfig the login states with the revision's name: the
+         * stem of [pack] revconfig, which app_wide_ids_settle checked, or the
+         * none name for a cache no pack built. Stated either way: the server
+         * compares it with its stamp's (login_osrs_block.h). */
+        if( app->revconfig_profile.pack_revconfig[0] )
+        {
+            char pack_name[RSCACHE_PACKSTAMP_NAME_MAX];
+            int stem = RSCache_PackStampNameOf(
+                app->revconfig_profile.pack_revconfig, pack_name, sizeof(pack_name));
+
+            /* app_wide_ids_settle refused a name with no stem. */
+            assert(stem);
+            (void)stem;
+            ToriRS_Network_SetPackRevconfig(app->net, pack_name);
+        }
+        else
+            ToriRS_Network_SetPackRevconfig(app->net, OSRS_LOGIN_PACK_NONE);
         ToriRS_Network_Enable(app->net);
 #if !defined(TORIRS_PLATFORM_WEB)
         /* A jag-era world's maps arrive on this connection (LostCity 225):

@@ -97,6 +97,7 @@
 #include "torirs_server_boot.h"
 #include "torirs_server_save.h"
 #include "net/rev/pktnames.h"
+#include "torirsserver/wire/core/wire_in.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -272,6 +273,7 @@ botrun_command(
     char* save = NULL;
     struct ToriRSServerPlayer* player;
     uint8_t payload[160];
+    struct RsprotBuf w;
     const char* verb;
 
     line[strcspn(line, "\r\n")] = '\0';
@@ -335,10 +337,9 @@ botrun_command(
             run->refused++;
             return 0;
         }
-        put2(payload, atoi(fields[3]));
-        put2(payload + 2, atoi(fields[4]));
-        put4(payload + 4, (149 << 16) | 0);
-        ToriRSServer_WorldInput(player, PKTOUT_NAME_OPHELD1 + (op - 1), payload, 8);
+        rsprot_buf_wrap(&w, payload, sizeof(payload));
+        wire_in_held(&w, atoi(fields[3]), atoi(fields[4]), (149 << 16) | 0);
+        ToriRSServer_WorldInput(player, PKTOUT_NAME_OPHELD1 + (op - 1), payload, (int)w.wpos);
     }
     else if( strcmp(verb, "opobj") == 0 && n >= 6 )
     {
@@ -349,11 +350,9 @@ botrun_command(
             run->refused++;
             return 0;
         }
-        put2(payload, atoi(fields[3]));
-        put2(payload + 2, atoi(fields[4]));
-        put2(payload + 4, atoi(fields[5]));
-        payload[6] = 0;
-        ToriRSServer_WorldInput(player, PKTOUT_NAME_OPOBJ1 + (op - 1), payload, 7);
+        rsprot_buf_wrap(&w, payload, sizeof(payload));
+        wire_in_tile(&w, atoi(fields[3]), atoi(fields[4]), atoi(fields[5]));
+        ToriRSServer_WorldInput(player, PKTOUT_NAME_OPOBJ1 + (op - 1), payload, (int)w.wpos);
     }
     else if( strcmp(verb, "button") == 0 && n >= 3 )
     {

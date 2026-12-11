@@ -913,10 +913,12 @@ params_cleanup_partial(struct RSCache_Params* params)
 void
 RSCache_BufferGparams(
     struct RSCache_Buffer* buffer,
-    struct RSCache_Params* params)
+    struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width)
 {
     assert(buffer);
     assert(params);
+    assert(key_width == RSCACHE_PARAM_KEY_U24 || key_width == RSCACHE_PARAM_KEY_U32);
 
     /*
      * A map that runs out part way is a short read like any other (D2): it
@@ -948,8 +950,8 @@ RSCache_BufferGparams(
 
     for( int i = 0; i < length; i++ )
     {
-        /* kind byte + 3-byte key */
-        if( !buffer_has(buffer, 4) )
+        /* kind byte + the form's key */
+        if( !buffer_has(buffer, 1u + (uint32_t)key_width) )
         {
             RSCACHE_LOG(
                 "RSCache_BufferGparams: Buffer overflow while reading params at index %d\n", i);
@@ -959,28 +961,10 @@ RSCache_BufferGparams(
         }
 
         int type_byte = RSCache_BufferG1(buffer) & 0xFF;
-        int key;
+        int key = key_width == RSCACHE_PARAM_KEY_U32 ? RSCache_BufferG4_1234(buffer)
+                                                     : RSCache_BufferG3_123(buffer);
         void* value;
         uint8_t kind;
-
-        /* RSCACHE_PARAM_WIDE_KEY: a server body's 32-bit key (a param past
-         * the 24-bit range). No Jagex record sets the bit. */
-        if( type_byte & RSCACHE_PARAM_WIDE_KEY )
-        {
-            type_byte &= ~RSCACHE_PARAM_WIDE_KEY;
-            if( !buffer_has(buffer, 4) )
-            {
-                RSCACHE_LOG("RSCache_BufferGparams: Buffer overflow while reading a wide key at "
-                            "index %d\n",
-                            i);
-                params_cleanup_partial(params);
-                buffer_short(buffer);
-                return;
-            }
-            key = RSCache_BufferG4_1234(buffer);
-        }
-        else
-            key = RSCache_BufferG3_123(buffer);
 
         if( type_byte == RSCACHE_PARAM_STRING )
         {
@@ -1045,16 +1029,12 @@ RSCache_BufferGparams(
     }
 }
 
-/* A key the 3-byte field cannot hold (a server-only param in the band). */
-static int
-param_key_wide(int key)
-{
-    return key < 0 || key > 0xFFFFFF;
-}
-
 uint32_t
-RSCache_BufferParamsBound(const struct RSCache_Params* params)
+RSCache_BufferParamsBound(
+    const struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width)
 {
+    assert(key_width == RSCACHE_PARAM_KEY_U24 || key_width == RSCACHE_PARAM_KEY_U32);
     int count = params ? params->count : 0;
     /* The count byte itself. */
     uint32_t need = 1u;
@@ -1063,8 +1043,8 @@ RSCache_BufferParamsBound(const struct RSCache_Params* params)
     {
         uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
 
-        /* kind + 3-byte key (4 when wide), then the payload. */
-        need += 1u + (param_key_wide(params->keys[i]) ? 4u : 3u);
+        /* kind + the form's key, then the payload. */
+        need += 1u + (uint32_t)key_width;
         if( kind == RSCACHE_PARAM_STRING )
         {
             const char* str = params->values && params->values[i]
@@ -1088,9 +1068,12 @@ RSCache_BufferParamsBound(const struct RSCache_Params* params)
 void
 RSCache_BufferPparams(
     struct RSCache_Buffer* buffer,
-    const struct RSCache_Params* params)
+    const struct RSCache_Params* params,
+    enum RSCache_ParamKey key_width)
 {
     int count = params ? params->count : 0;
+
+    assert(key_width == RSCACHE_PARAM_KEY_U24 || key_width == RSCACHE_PARAM_KEY_U32);
     /* The count is a single byte on the wire. */
     buffer_fits(buffer, count >= 0);
     buffer_fits(buffer, count <= 255);
@@ -1099,14 +1082,23 @@ RSCache_BufferPparams(
     for( int i = 0; i < count; i++ )
     {
         uint8_t kind = params->kinds ? params->kinds[i] : (uint8_t)RSCACHE_PARAM_INT;
-        if( param_key_wide(params->keys[i]) )
-        {
-            RSCache_BufferP1(buffer, kind | RSCACHE_PARAM_WIDE_KEY);
+        RSCache_BufferP1(buffer, kind);
+        if( key_width == RSCACHE_PARAM_KEY_U32 )
             RSCache_BufferP4_1234(buffer, params->keys[i]);
-        }
         else
         {
-            RSCache_BufferP1(buffer, kind);
+            /* A form with 3-byte keys cannot state a wider one: refusing is the
+             * only answer that does not write another param's id. Every build,
+             * not an assert: the caller's data, not its code, is what is wrong. */
+            if( params->keys[i] < 0 || params->keys[i] > 0xFFFFFF )
+            {
+                fprintf(stderr,
+                        "rscache: param %d (entry %d) does not fit this form's 3-byte key; a "
+                        "form with 4-byte param keys (a revision whose wide set has param, or "
+                        "a server body) is needed\n",
+                        params->keys[i], i);
+                abort();
+            }
             RSCache_BufferP3_123(buffer, params->keys[i]);
         }
         if( kind == RSCACHE_PARAM_STRING )

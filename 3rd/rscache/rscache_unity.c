@@ -126,6 +126,7 @@
 #include "src/revisions/tables/osrs241.c"
 #include "src/revisions/tables/osrs242.c"
 #include "src/revisions/tables/osrs243.c"
+#include "src/revisions/tables/osrs243_wide.c"
 #include "src/revisions/tables/rs530.c"
 #include "src/revisions/tables/rs558.c"
 #include "src/revisions/tables/rs634.c"

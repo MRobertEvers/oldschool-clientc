@@ -14,6 +14,7 @@
 #include "loc_osrs_v2.c"
 #include "loc_osrs_v3.c"
 #include "loc_osrs_v4.c"
+#include "loc_osrs_wide_v1.c"
 #include "loc_rs2_v1.c"
 #include "loc_rs2_v2.c"
 #include "loc_rs2_v3.c"

@@ -166,6 +166,7 @@ client_init(
     client->fd = -1;
     ToriRS_Network_Init(&client->net, GameProtoRev_OSRS242(), TORIRSSERVER_RSA_PUBLIC_EXPONENT,
                         TORIRSSERVER_RSA_PUBLIC_MODULUS);
+    ToriRS_Network_SetPackRevconfig(&client->net, ToriRSServer_WorldPackName());
     g_seed_next[0] = first_word;
     g_seed_next[1] = first_word ^ 0x5a5a5a5a;
     g_seed_next[2] = first_word + 0x01010101;

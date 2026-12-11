@@ -255,6 +255,8 @@ push_field_from_ini_kv(
             kind = RCFIELD_FEATURES_ON_MOBILE;
         else if( strcmp(key, "mouseover_text") == 0 )
             kind = RCFIELD_FEATURES_MOUSEOVER_TEXT;
+        else if( strcmp(key, "wide_ids") == 0 )
+            kind = RCFIELD_FEATURES_WIDE_IDS;
         else
             TORIRS_LOG("revconfig: [features] has no key '%s'\n", key);
         if( kind != RCFIELD_NONE )

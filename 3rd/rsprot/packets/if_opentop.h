@@ -118,6 +118,13 @@ void packet_if_opentop_v4_out(RsprotExec *x, MsgIfOpenTop *m);
 #define packet_if_opentop_osrs241_out packet_if_opentop_v4_out
 #define packet_if_opentop_osrs242_out packet_if_opentop_v4_out
 #define packet_if_opentop_osrs243_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_1_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_2_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_3_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_4_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_5_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_6_out packet_if_opentop_v2_out
+#define packet_if_opentop_osrs243_7_out packet_if_opentop_v2_out
 /* osrsm242 -- the Android 242.3 client. */
 void packet_if_opentop_osrsm242_out(RsprotExec *x, MsgIfOpenTop *m);
 #define packet_if_opentop_osrsm241_out packet_if_opentop_v2_out
