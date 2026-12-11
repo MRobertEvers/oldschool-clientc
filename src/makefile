@@ -10897,7 +10897,7 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 #                                  byte for byte.
 #   torirsserver-servcache-torirs  pack/torirs: the live world, the 243 cache
 #                                  plus exactly configs/torirs and the files
-#                                  pack/torirs/assets.txt names.
+#                                  under <kind>/torirs its pack lines name.
 .PHONY: torirsserver-servcache torirsserver-servcache-torirs
 torirsserver-servcache:
 	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else; for the live world's client use make torirsserver-servcache-torirs"
