@@ -353,10 +353,10 @@ rv_member_ids(
     cp_member_pack_load(&members, stem, "memberpack", "record");
     if( members.max > 0 )
     {
-        ids = malloc((size_t)members.max * sizeof(int));
+        ids = malloc((size_t)members.count * sizeof(int));
         assert(ids);
-        for( int m = 0; m < members.max; m++ )
-            if( members.names && members.names[m] )
+        LC_PACK_FOR_EACH(&members, m)
+            if( lc_pack_name(&members, m) )
                 ids[count++] = m;
     }
     lc_pack_free(&members);
