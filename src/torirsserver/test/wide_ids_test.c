@@ -857,6 +857,32 @@ test_appearance_per_wire(void)
     }
 }
 
+/* The seven animations: a seq past 65,535 round-trips in the wide encoding,
+ * and none (-1) stays none in both. */
+static int
+appearance_anim_round_trip(
+    const char* wire_name,
+    int readyanim,
+    struct PktPlayerAppearance* out)
+{
+    const struct ToriRSServerWire* wire = ToriRSServer_WireByName(wire_name);
+    struct ToriRSServerPlayer* player = appearance_fixture(4151, -1);
+    uint8_t bytes[512];
+    struct RsprotBuf buf;
+    int ok;
+
+    assert(wire);
+    player->readyanim = readyanim;
+    player->runanim = -1;
+    rsprot_buf_wrap(&buf, bytes, sizeof(bytes));
+    ToriRSServer_AppearanceWrite(&buf, player, wire);
+    ok = !buf.err &&
+         PktPlayerAppearance_DecodeAs(out, (enum AppearanceEncoding)wire->appearance, bytes,
+                                      (int)buf.wpos);
+    free(player);
+    return ok;
+}
+
 static void
 test_appearance(void)
 {
@@ -886,6 +912,12 @@ test_appearance(void)
     CHECK(appearance_round_trip("osrs243_loc_npc_obj_seq", 70001, 70002, &a) &&
               a.npc_id == 70002,
           "v6_wide: transmog npc 70002 round-trips");
+    CHECK(appearance_anim_round_trip("osrs243_loc_npc_obj_seq", 70003, &a) &&
+              a.readyanim == 70003 && a.runanim == -1,
+          "v6_wide: ready anim 70003 round-trips, and none stays none");
+    CHECK(appearance_anim_round_trip("osrs243", 808, &a) && a.readyanim == 808 &&
+              a.runanim == -1,
+          "v5: a narrow ready anim round-trips, and none stays none");
 }
 
 int
