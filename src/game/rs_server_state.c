@@ -172,6 +172,23 @@ state_inv_container_named(int container)
     return 0;
 }
 
+/* Revision 1 (OS1, the 2013 launch build) states BOTH keys on an inventory
+ * packet, and the client uses both: an IF1 grid (the backpack, 149:0) is drawn
+ * from the component the packet names, and its clientscripts read the inv id.
+ * Every later OldSchool revision draws by inv id alone, and the LostCity
+ * revisions state no inv id. So at revision 1 the slots are kept under the
+ * component's uid as well; -1 everywhere else. */
+static int
+state_inv_component_mirror(
+    struct RS_ServerState const* state,
+    int inv_id,
+    int component_id)
+{
+    if( state->rev_number != 1 || inv_id <= 0 || component_id < 0 )
+        return -1;
+    return component_id;
+}
+
 static enum RS_ServerStateApply
 state_update_inv_full(
     struct RS_ServerState const* state,
@@ -189,6 +206,18 @@ state_update_inv_full(
         (void)source;
     }
     InvManager_ApplyFull(state->invs, container, p->obj_ids, p->obj_counts, p->size);
+    {
+        int const mirror = state_inv_component_mirror(state, p->inv_id, p->component_id);
+
+        if( mirror >= 0 )
+        {
+            int const source =
+                InvManager_EnsureContainer(state->invs, mirror, p->size, "server-inv");
+            assert(source >= 0);
+            (void)source;
+            InvManager_ApplyFull(state->invs, mirror, p->obj_ids, p->obj_counts, p->size);
+        }
+    }
     /* DRIVE_STAMP: inv_packet -- a=container_id. After the write, whose
      * change callback has already stamped inv_changed. */
     state_stamp(state, RS_EVENT_INV_PACKET, container, 0, 0, 0);
@@ -211,6 +240,7 @@ state_update_inv_partial(
     struct PktUpdateInvPartial const* p)
 {
     int const container = RS_ServerState_InvContainerId(p->inv_id, p->component_id);
+    int const mirror = state_inv_component_mirror(state, p->inv_id, p->component_id);
 
     assert(state->invs);
     if( !state_inv_container_named(container) )
@@ -224,6 +254,12 @@ state_update_inv_partial(
     /* DRIVE_STAMP: inv_packet -- a=container_id. Before the slots, so it
      * precedes their inv_changed stamps, as it always has. */
     state_stamp(state, RS_EVENT_INV_PACKET, container, 0, 0, 0);
+    if( mirror >= 0 )
+    {
+        int const source = InvManager_EnsureContainer(state->invs, mirror, 0, "server-inv");
+        assert(source >= 0);
+        (void)source;
+    }
     if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
         TORIRS_LOG("inv-partial: container=%d (com 0x%08x) slots=%d\n",
             container,
@@ -242,6 +278,8 @@ state_update_inv_partial(
         int const obj_id = p->entries[i].obj_id;
         int const obj_count = p->entries[i].count;
         InvManager_ApplyPartial(state->invs, container, &slot, &obj_id, &obj_count, 1);
+        if( mirror >= 0 )
+            InvManager_ApplyPartial(state->invs, mirror, &slot, &obj_id, &obj_count, 1);
         if( ToriTelemetry_DebugEnv("TORIRS_INV_DEBUG") )
             TORIRS_LOG("  slot %2d obj=%d x%d\n", slot, obj_id, obj_count);
     }

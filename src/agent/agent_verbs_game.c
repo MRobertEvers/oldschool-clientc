@@ -500,7 +500,10 @@ agent_npc_wanted(
         return 0;
     if( id >= 0 && npc->npc_id != id && npc->base_npc_id != id )
         return 0;
-    assert(name);
+    /* No `name` in the request is every npc (verb_npcs; npc_click names one
+     * by id or slot instead): the absent name is the caller's no-filter. */
+    if( !name )
+        return 1;
     agent_npc_name(app, npc, plain, sizeof(plain));
     return agent_text_holds(plain, name);
 }

@@ -14700,8 +14700,11 @@ handle_idk_savedesign(
         return;
     }
     assert(payload);
+    /* Gender and colours are unsigned; the seven kits are SIGNED bytes: a
+     * part the body has none of (a female design's jaw) is -1, the scripts'
+     * null idkit, and arrives as 255. */
     for( int i = 0; i < 13; i++ )
-        args[i] = payload[i];
+        args[i] = (i >= 1 && i <= 7) ? (int32_t)(int8_t)payload[i] : (int32_t)payload[i];
     ToriRSServer_ScriptsRunProc(srv, "[proc,idk_savedesign]", args, 13);
 }
 
