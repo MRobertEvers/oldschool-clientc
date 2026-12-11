@@ -32,6 +32,8 @@ struct RSCache_ServerPack;
  * too.
  */
 
+#include "torirs_spawn_text.h"
+
 #include <stdint.h>
 
 /* ------------------------------------------------------------------ */
@@ -951,30 +953,17 @@ const struct ToriRSServerLocDef*
 ToriRSServer_ContentLocAt(int index);
 
 /* ------------------------------------------------------------------ */
-/* Map spawns (content/maps/m<x>_<z>.jm2)                              */
+/* Map spawns (.spawn text, or the server cache's mapspawns index)      */
 /* ------------------------------------------------------------------ */
 
-struct ToriRSServerMapNpcSpawn
-{
-    int npc_id;
-    int x, z, level; /* absolute tile */
-    /* -1: always stands. Otherwise an index into ToriRSServer_ContentEventName:
-     * the row sat under `==== NPC event=<name> ====` and stands only while that
-     * world event is on (srv->world_events). */
-    int event;
-};
+/* struct ToriRSServerMapNpcSpawn and struct ToriRSServerMapObjSpawn are
+ * torirs_spawn_text.h's: the one `.spawn` parser fills them, here and in the
+ * server's packer. */
 
 /** The world-event names `.spawn` sections are tagged with, by index; NULL past
  *  the end. Fixed once the content has loaded. */
 const char*
 ToriRSServer_ContentEventName(int index);
-
-struct ToriRSServerMapObjSpawn
-{
-    int obj_id;
-    int count;
-    int x, z, level;
-};
 
 /** Every npc spawn in the tree, in file order. */
 const struct ToriRSServerMapNpcSpawn*
@@ -1124,6 +1113,41 @@ ToriRSServer_ContentLoadSpawnsWithLanes(
     const char* content_dir,
     const char* const* lanes,
     int lane_count);
+
+/**
+ * NOT CALLED AT BOOT YET. The spawn tables from the server cache's `mapspawns`
+ * index (torirs_mapspawns.h; written by `torirspack build`) instead of the
+ * `.spawn` text: the replacement for ToriRSServer_ContentLoadSpawnsWithLanes
+ * once the server boots from the server cache, behind that switch.
+ *
+ * Fills exactly what the text loader fills, in the same order: the npc roster
+ * and the obj list as the text loader merges them (rows put back at their
+ * stored order), the event names interned in the order the build met them
+ * (an index already interned keeps its slot, as a second text load would),
+ * and one per-file record per .spawn file the build read, holding that file's
+ * surviving rows, so a live reload of one file
+ * (ToriRSServer_ContentReloadSpawnFiles) replaces it in place. The spawn
+ * tables and per-file records present before the call are freed first.
+ *
+ * The index holds the rows AFTER the suppressions, so a reload that removes a
+ * `-name` row cannot bring back what the build removed (restart from text, or
+ * rebuild the cache), and the per-file records hold no suppression rows.
+ * `content_dir` turns a lane file's content-relative path back into the path
+ * the text loader records (`<content_dir>/ported/<lane>/configs/...`); NULL
+ * leaves it content-relative.
+ *
+ * Returns the spawns the build's suppressions removed (what the text loader
+ * returns), or -1, with a content error, when the cache has no `mapspawns`
+ * index or it does not decode (the tables are then empty). `cache` is an open
+ * server cache (ToriRSServer_ServCacheOpen, torirs_server_servcache.h); the
+ * index's two groups are found by name (TorirsPack_FindNamedGroup).
+ */
+struct ToriRSServerCache;
+
+int
+ToriRSServer_ContentLoadSpawnsFromCache(
+    struct ToriRSServerCache* cache,
+    const char* content_dir);
 
 /**
  * Is this tile in a multi-combat zone? — `maps/multiway.csv`, the reference's

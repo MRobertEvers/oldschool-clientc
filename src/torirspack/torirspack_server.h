@@ -23,7 +23,12 @@
  *                      record (today's server pack, groups `type + 64`), its
  *                      own terminating opcode 0 included. A record with no
  *                      client-format body (a type with no encoder, a band on a
- *                      lane overlay, `[default]`) has the empty section: one 0.
+ *                      lane overlay, `[default]`) has NO client section: zero
+ *                      bytes. That is not the body `0` (one byte), which is a
+ *                      record whose client fields are all defaults (3,369 of
+ *                      osrs243's idks, 8,103 varps): the server holds a client
+ *                      record for that one and none for the other, so the two
+ *                      must not share a spelling.
  *   <server section>   present only when the record states a server field:
  *
  *       repeat:  u32 opcode          the register's `server = opcode:<n>`
@@ -31,14 +36,14 @@
  *       then:    u32 0
  *
  *   <trailer>          u32 client_length: the client section's size, its 0
- *                      included (1 for the empty section).
+ *                      included (0 when there is none).
  *
  * So a record splits with no decoder: client = [0, client_length), server
  * section = [client_length, size - 4), absent when the two are equal. Every
  * record file has the trailer, `[default]` included; the smallest record is
- * five bytes (`0`, then `00 00 00 01`). The client section's last byte is
- * always 0; a reader may check it, and nothing else in the client section is
- * the server's to read.
+ * four bytes (`00 00 00 00`: no client section, no server section). A client
+ * section's last byte is always 0; a reader may check it, and nothing else in
+ * the client section is the server's to read.
  *
  * Fields are written ascending by opcode, each at most once; only the fields
  * the record states (rscache_band.h's presence rule: a field is stated or it
@@ -115,6 +120,7 @@
  * groups' file sizes, and the absent ids are its zeros.
  */
 
+#include "torirspack_format.h"
 #include "torirspack_policy.h"
 
 #include "rscache_band.h"
@@ -127,118 +133,11 @@
 
 struct CP_Ctx;
 
-/** The `[default]` record's file id in its type's group: above every client
- *  id a 24-bit field holds and below the server range. */
-#define TORIRSPACK_DEFAULT_RECORD 0x00FFFFFFu
-
-#define TORIRSPACK_GROUP_STAMP "stamp"
-#define TORIRSPACK_GROUP_CLIENT_IDS "client_ids"
-#define TORIRSPACK_GROUP_FIELDS "fields"
-#define TORIRSPACK_GROUP_SCRIPTS "scripts"
-
-/* sscompile's blobs (src/serverscript/ssc_build.h, SSC_BlobsWrite): the names
- * are the same there. */
-#define TORIRSPACK_SCRIPTS_BLOBS "blobs"
-#define TORIRSPACK_SCRIPTS_PACK "scripts.pack"
-#define TORIRSPACK_SCRIPTS_INFO "scripts.info"
-#define TORIRSPACK_SCRIPTS_INFO_SIZE 8
-/** The `scripts` group's files. */
-#define TORIRSPACK_SCRIPTS_FILE_INFO 0u
-#define TORIRSPACK_SCRIPTS_FILE_DBG 1u
-#define TORIRSPACK_SCRIPTS_FILE_INDEX 2u
-/** Beside the client cache's files. */
-#define TORIRSPACK_STAMP_FILE "pack.stamp"
-
-/* ---- the server section -------------------------------------------------- */
-
-/** An upper bound on TorirsPack_SectionEncode's output for `record`. */
-uint32_t
-TorirsPack_SectionBound(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* record);
-
-/**
- * Write `record`'s stated band fields as a server section (above). Returns the
- * bytes written; 0 when the record states no field (it has no section).
- * `out_capacity` must be at least TorirsPack_SectionBound (asserted).
- */
-uint32_t
-TorirsPack_SectionEncode(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* record,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-/**
- * Read a server section into `record`, which must own nothing (it is reset
- * here). Returns the bytes consumed, the terminator included, or -1 when the
- * section is malformed: an opcode the register does not declare, one out of
- * ascending order, a payload or a terminator cut short. On -1 Free the record.
- */
-int
-TorirsPack_SectionDecode(
-    const struct RSCache_Register* reg,
-    struct RSCache_BandRecord* record,
-    const uint8_t* data,
-    uint32_t size);
-
-/** -1 when `a` and `b` state the same band fields with the same values; else
- *  the band index of the first field that differs. */
-int
-TorirsPack_BandRecordDiff(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* a,
-    const struct RSCache_BandRecord* b);
-
-/** The bytes after a record's two sections: `u32 client_length`. */
-#define TORIRSPACK_RECORD_TRAILER 4u
-
-/**
- * One record file: `client` (NULL for the empty section), then `section`
- * (`section_size` 0 for none), then the trailer, `u32 client_length` (the
- * client section's size, its 0 included). A client section must end with its
- * 0 (asserted). Returns an allocation of `*out_size` bytes.
- */
-uint8_t*
-TorirsPack_RecordJoin(
-    const uint8_t* client,
-    uint32_t client_size,
-    const uint8_t* section,
-    uint32_t section_size,
-    uint32_t* out_size);
-
-/**
- * Split a record file by its trailer, with no decoder: the client section is
- * `[0, *out_client_size)`, the server section the `*out_section_size` bytes
- * after it (0: none). 1, or 0 when the file is shorter than an empty record,
- * or the trailer names a length past the sections or one whose last byte is
- * not 0.
- */
-int
-TorirsPack_RecordSplit(
-    const uint8_t* data,
-    uint32_t size,
-    uint32_t* out_client_size,
-    uint32_t* out_section_size);
-
-/* ---- id lists ------------------------------------------------------------ */
-
-/** `u32 count`, `count` u32 ids. Returns 4 + 4 * count; capacity asserted. */
-uint32_t
-TorirsPack_IdsEncode(
-    const uint32_t* ids,
-    int count,
-    uint8_t* out,
-    uint32_t out_capacity);
-
-/** The count, or -1 when the length is not 4 + 4 * count or the ids do not
- *  ascend. Fills up to `max` of them (`out` may be NULL). */
-int
-TorirsPack_IdsDecode(
-    const uint8_t* data,
-    uint32_t size,
-    uint32_t* out,
-    int max);
+/* The format's constants (TORIRSPACK_DEFAULT_RECORD, the group and file
+ * names), the server section's codec, the record split, id lists, the register
+ * comparison and the dat2 readers (TorirsPack_FindNamedGroup,
+ * TorirsPack_GroupFiles*) are torirspack_format.h's: the game server reads
+ * with them too. */
 
 /* ---- the stamp ----------------------------------------------------------- */
 
@@ -256,60 +155,18 @@ TorirsPack_StampWriteClient(
     const char* client_dir,
     const struct RSCache_PackStamp* stamp);
 
-/**
- * Read a client cache's stamp: `<dir>/pack.stamp` into `*stamp`, and the CRC
- * of the master index the cache's own reference tables make into
- * `*actual_crc`. 1, or 0 with a message.
- */
+/** TorirsPack_StampLoadClient (torirspack_format.h), its refusal printed. */
 int
 TorirsPack_StampReadClient(
     const char* client_dir,
     struct RSCache_PackStamp* stamp,
     uint32_t* actual_crc);
 
-/** Read a server cache's stamp: the `stamp` group of its named index. 1, or 0
- *  with a message. */
+/** TorirsPack_StampLoadServer, its refusal printed. */
 int
 TorirsPack_StampReadServer(
     const char* server_dir,
     struct RSCache_PackStamp* stamp);
-
-/**
- * A named group of a dat2 cache: the first index (0..36) whose reference table
- * stores name hashes and lists a group whose hash is `name`'s. 1 with
- * `*out_index`, `*out_group`; 0 when there is none.
- */
-struct RSCache_Dat2Disk;
-
-int
-TorirsPack_FindNamedGroup(
-    struct RSCache_Dat2Disk* disk,
-    const char* name,
-    int* out_index,
-    int* out_group);
-
-/**
- * The files of group (`index`, `group`) of `disk`: `*out_count` files with
- * their ids, bytes and sizes in allocations the caller releases with
- * TorirsPack_GroupFilesFree. 1, or 0 when the group does not load.
- */
-struct TorirsPack_GroupFiles
-{
-    int count;
-    uint32_t* ids;
-    uint8_t** data;
-    uint32_t* sizes;
-};
-
-int
-TorirsPack_GroupFilesLoad(
-    struct RSCache_Dat2Disk* disk,
-    int index,
-    int group,
-    struct TorirsPack_GroupFiles* out);
-
-void
-TorirsPack_GroupFilesFree(struct TorirsPack_GroupFiles* files);
 
 /* ---- the server output --------------------------------------------------- */
 
@@ -341,12 +198,6 @@ TorirsPack_ServerDeclare(
     struct TorirsPack_Server* server,
     const char* type);
 
-/** 1 when two registers say the same (where each was read from aside). */
-int
-TorirsPack_RegisterSame(
-    const struct RSCache_Register* a,
-    const struct RSCache_Register* b);
-
 /**
  * `type`'s register, as text (`fields/<type>.ini`'s bytes): stored in the
  * `fields` group, and every band AddBand is handed for the type must have been
@@ -370,6 +221,21 @@ int
 TorirsPack_ServerScripts(
     struct TorirsPack_Server* server,
     const char* dir);
+
+/**
+ * A named group of the output whose files the caller supplies (the
+ * mapspawns index's, torirspack_mapspawns.h): `file_count` files, ids
+ * ascending, borrowed until TorirsPack_ServerBuild returns. The build refuses
+ * a group the output does not list. 1, or 0 when the ids do not ascend.
+ */
+int
+TorirsPack_ServerGroup(
+    struct TorirsPack_Server* server,
+    const char* name,
+    int file_count,
+    const uint32_t* ids,
+    const uint8_t* const* data,
+    const uint32_t* sizes);
 
 /** A record's client-format body. 1, or 0 when it does not end with its 0. */
 int

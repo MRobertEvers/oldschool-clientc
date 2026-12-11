@@ -3,6 +3,7 @@
 #include "torirs_server_servpack.h"
 #include "torirs_server_control.h"
 #include "torirs_server_packcheck.h"
+#include "torirs_server_servcache.h"
 
 #include <datatypes/dat2_configs.h>
 
@@ -101,6 +102,187 @@ ToriRSServer_ServPackFresh(
     return allow && allow[0] == '1';
 }
 
+/* ------------------------------------------------------------------ */
+/* The server cache behind the door (torirs_server_servcache.h)         */
+/* ------------------------------------------------------------------ */
+
+/* Handles bound to a server cache, by address. A boot binds one at a time;
+ * the equality test binds two. rscache's struct stays as it is: nothing in
+ * rscache learns the server cache exists. */
+enum
+{
+    SERVPACK_CACHE_BINDINGS = 4,
+};
+
+static struct
+{
+    const struct RSCache_ServerPack* pack;
+    struct ToriRSServerCache* cache;
+} g_servpack_bindings[SERVPACK_CACHE_BINDINGS];
+
+void
+ToriRSServer_ServPackOpenCache(
+    struct RSCache_ServerPack* pack,
+    struct ToriRSServerCache* cache)
+{
+    int slot = -1;
+
+    assert(pack);
+    assert(cache);
+    assert(cache->disk);
+    for( int i = 0; i < SERVPACK_CACHE_BINDINGS; i++ )
+    {
+        assert(g_servpack_bindings[i].pack != pack);
+        if( slot < 0 && !g_servpack_bindings[i].pack )
+            slot = i;
+    }
+    assert(slot >= 0);
+    memset(pack, 0, sizeof(*pack));
+    snprintf(pack->dir, sizeof(pack->dir), "%s", cache->dir);
+    g_servpack_bindings[slot].pack = pack;
+    g_servpack_bindings[slot].cache = cache;
+}
+
+void
+ToriRSServer_ServPackCloseCache(struct RSCache_ServerPack* pack)
+{
+    if( !pack )
+        return;
+    for( int i = 0; i < SERVPACK_CACHE_BINDINGS; i++ )
+        if( g_servpack_bindings[i].pack == pack )
+        {
+            g_servpack_bindings[i].pack = NULL;
+            g_servpack_bindings[i].cache = NULL;
+        }
+    memset(pack, 0, sizeof(*pack));
+}
+
+struct ToriRSServerCache*
+ToriRSServer_ServPackCache(const struct RSCache_ServerPack* pack)
+{
+    assert(pack);
+    for( int i = 0; i < SERVPACK_CACHE_BINDINGS; i++ )
+        if( g_servpack_bindings[i].pack == pack )
+            return g_servpack_bindings[i].cache;
+    return NULL;
+}
+
+/* The records of `config_kind` in the cache, or NULL after its report. */
+static const struct TorirsPack_GroupFiles*
+cache_kind(
+    struct ToriRSServerCache* cache,
+    int config_kind)
+{
+    const struct TorirsPack_GroupFiles* files = NULL;
+
+    assert(config_kind >= 0);
+    assert(config_kind < TORIRSSERVER_SERVCACHE_KINDS);
+    if( !ToriRSServer_ServCacheKind(cache, config_kind, &files) )
+        return NULL;
+    return files;
+}
+
+static int
+cache_each_record(
+    struct ToriRSServerCache* cache,
+    int config_kind,
+    ToriRSServerServPackRecordFn visit,
+    void* context)
+{
+    const struct TorirsPack_GroupFiles* files = cache_kind(cache, config_kind);
+    int visited = 0;
+
+    if( !files )
+        return -1;
+    for( int f = 0; f < files->count; f++ )
+    {
+        uint32_t client = 0;
+        uint32_t section = 0;
+
+        if( files->ids[f] == TORIRSPACK_DEFAULT_RECORD )
+            continue;
+        /* Split once already (ToriRSServer_ServCacheKind). */
+        TorirsPack_RecordSplit(files->data[f], files->sizes[f], &client, &section);
+        /* No client section: a server-only record today's pack holds no
+         * body for either. */
+        if( client == 0 )
+            continue;
+        visit(context, (int)files->ids[f], files->data[f], client);
+        visited++;
+    }
+    return visited;
+}
+
+static int
+cache_each_band(
+    struct ToriRSServerCache* cache,
+    int config_kind,
+    ToriRSServerServPackBandFn visit,
+    void* context)
+{
+    const struct TorirsPack_GroupFiles* files = cache_kind(cache, config_kind);
+    int visited = 0;
+
+    if( !files )
+        return -1;
+    for( int f = 0; f < files->count; f++ )
+    {
+        uint32_t client = 0;
+        uint32_t section = 0;
+
+        if( files->ids[f] == TORIRSPACK_DEFAULT_RECORD )
+            continue;
+        TorirsPack_RecordSplit(files->data[f], files->sizes[f], &client, &section);
+        /* An empty section: no server field differs from the type's
+         * `[default]`, the record today's pack writes no band for. */
+        if( section == 0 )
+            continue;
+        visit(context, (int)files->ids[f], files->data[f] + client, section);
+        visited++;
+    }
+    return visited;
+}
+
+static int
+cache_defaults(
+    struct ToriRSServerCache* cache,
+    int config_kind,
+    void** out_owned,
+    const uint8_t** out_band,
+    uint32_t* out_size)
+{
+    const struct TorirsPack_GroupFiles* files = cache_kind(cache, config_kind);
+    uint32_t client = 0;
+    uint32_t section = 0;
+    uint8_t* owned;
+    int at;
+
+    if( !files )
+        return 0;
+    at = TorirsPack_GroupFilesFind(files, TORIRSPACK_DEFAULT_RECORD);
+    if( at < 0 )
+    {
+        fprintf(stderr,
+                "torirsserver: server cache %s: config %d has no `[default]` record (file %u)\n",
+                cache->dir, config_kind, (unsigned)TORIRSPACK_DEFAULT_RECORD);
+        return 0;
+    }
+    TorirsPack_RecordSplit(files->data[at], files->sizes[at], &client, &section);
+    /* An all-default `[default]` has no section (TorirsPack_SectionEncode
+     * writes none); the caller decodes one, so it gets the section that states
+     * no field: the u32 0 terminator alone. */
+    owned = RSCACHE_MALLOC(section ? section : 4);
+    assert(owned);
+    if( section )
+        memcpy(owned, files->data[at] + client, section);
+    else
+        memset(owned, 0, 4);
+    *out_owned = owned;
+    *out_band = owned;
+    *out_size = section ? section : 4;
+    return 1;
+}
+
 /** A refusal, said once per archive with the coordinates that name it. */
 static void
 report_invalid(
@@ -125,9 +307,13 @@ ToriRSServer_ServPackEachRecord(
     int group = RSCache_ServerPackRecordsGroup(config_kind);
     int entries;
     int visited = 0;
+    struct ToriRSServerCache* cache;
 
     assert(pack);
     assert(visit);
+    cache = ToriRSServer_ServPackCache(pack);
+    if( cache )
+        return cache_each_record(cache, config_kind, visit, context);
     entries = RSCache_ServerPackEntryCount(pack, group);
     for( int archive = 0; archive < entries; archive++ )
     {
@@ -186,9 +372,13 @@ ToriRSServer_ServPackEachBand(
 {
     int entries;
     int visited = 0;
+    struct ToriRSServerCache* cache;
 
     assert(pack);
     assert(visit);
+    cache = ToriRSServer_ServPackCache(pack);
+    if( cache )
+        return cache_each_band(cache, config_kind, visit, context);
     entries = RSCache_ServerPackEntryCount(pack, config_kind);
     for( int id = 0; id < entries; id++ )
     {
@@ -227,6 +417,9 @@ ToriRSServer_ServPackDefaults(
     assert(out_owned);
     assert(out_band);
     assert(out_size);
+    if( ToriRSServer_ServPackCache(pack) )
+        return cache_defaults(ToriRSServer_ServPackCache(pack), config_kind, out_owned, out_band,
+                              out_size);
     read = RSCache_ServerPackRead(pack, TORIRSSERVER_SERVPACK_DEFAULTS_GROUP, config_kind,
                                   RSCACHE_SERVERPACK_KIND_BAND, out_owned, out_band, out_size);
     if( read == 1 )
@@ -321,6 +514,8 @@ ToriRSServer_ServPackClientIdBound(
     int bound = 0;
 
     assert(pack);
+    if( ToriRSServer_ServPackCache(pack) )
+        return ToriRSServer_ServCacheClientIdBound(ToriRSServer_ServPackCache(pack), config_kind);
     read = RSCache_ServerPackRead(pack, RSCACHE_SERVERPACK_CLIENT_IDS_GROUP, config_kind,
                                   RSCACHE_SERVERPACK_KIND_IDS, &owned, &payload, &size);
     if( read != 1 )

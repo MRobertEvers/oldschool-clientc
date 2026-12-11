@@ -141,6 +141,30 @@ class Tree(unittest.TestCase):
         self.assertIn("scripts = ../../elsewhere\n", rc)
         self.assertIn("33 = ../../elsewhere/scripts.pack", rc)
 
+    def test_spawns(self):
+        # No .spawn under server/scripts: no map spawns index, no source line.
+        put(self.root, "server/scripts/areas/x.rs2", "")
+        path, stats = init.generate(self.root, "osrs243", None)
+        out = os.path.join(self.root, "pack/osrs243")
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertNotIn("spawns =", rc)
+        self.assertNotIn("34 =", rc)
+        self.assertIsNone(stats["spawns"])
+        # One, however deep: index 34 from its own pack file, server only,
+        # and `[sources] spawns` relative to the content root.
+        put(self.root, "server/scripts/areas/world/configs/m50_50.spawn", "==== NPC ====\n")
+        path, stats = init.generate(self.root, "osrs243", None, force=True)
+        rc = read(out, "pack_revconfig_osrs243.ini")
+        self.assertIn("\nspawns = server/scripts\n", rc)
+        server = rc.split("[dat2_pack:server]")[1]
+        self.assertIn("34 = 34_mapspawns.pack", body(server))
+        self.assertNotIn("34 =", rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0])
+        self.assertEqual(body(read(out, "34_mapspawns.pack")), ["0 = spawns", "1 = spawn_squares"])
+        # A server-only name table may not take a map spawns group's name.
+        put(self.root, "pack/spawns.pack", "0=x\n")
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "osrs243", None, force=True)
+
     def test_hash_matches_rscache(self):
         # hash_djb2 over signed chars (RSCache_ArchiveNameHashDat2).
         self.assertEqual(init.dat2_name_hash(""), 0)

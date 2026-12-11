@@ -13,7 +13,7 @@
  *   (a) the client section: the record splits by its `u32 client_length`
  *       trailer alone, that length is today's body length, and the section is
  *       today's client body byte for byte (a record today holds no body for
- *       has the empty section, a single 0, and is counted apart);
+ *       has no client section, client_length 0, and is counted apart);
  *   (b) the server section: the bytes between the client section and the
  *       trailer decode, to the last byte, to the same fields with the same
  *       values as today's band (or are empty when today has no band);

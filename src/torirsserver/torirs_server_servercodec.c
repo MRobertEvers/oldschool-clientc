@@ -4,6 +4,7 @@
 #include "torirs_server.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_db.h"
+#include "torirspack/torirspack_format.h"
 
 #include <assert.h>
 #include <stddef.h>
@@ -453,6 +454,30 @@ ToriRSServer_ServerDecode(
     assert(src);
     assert(size >= 0);
     consumed = RSCache_BandDecode(reg, record, src, size);
+    if( consumed < 0 )
+        return -1;
+    RSCache_BandBindingApply(reg, type->bindings, type->binding_count, record, object);
+    return consumed;
+}
+
+int
+ToriRSServer_ServerDecodeSection(
+    const struct ToriRSServerBandType* type,
+    const struct RSCache_Register* reg,
+    struct RSCache_BandRecord* record,
+    void* object,
+    const uint8_t* src,
+    int size)
+{
+    int consumed;
+
+    assert(type);
+    assert(reg);
+    assert(record);
+    assert(object);
+    assert(src);
+    assert(size >= 0);
+    consumed = TorirsPack_SectionDecode(reg, record, src, (uint32_t)size);
     if( consumed < 0 )
         return -1;
     RSCache_BandBindingApply(reg, type->bindings, type->binding_count, record, object);

@@ -248,10 +248,10 @@ record_compare(
     }
     else
     {
-        if( client != 1 || data[0] != 0 )
+        if( client != 0 )
         {
-            snprintf(detail, detail_size, "today has no client body; the new record's client "
-                                          "section is %u bytes, not the empty section",
+            snprintf(detail, detail_size, "today has no client body; the new record has a "
+                                          "%u-byte client section, not none",
                      client);
             return 1;
         }
@@ -705,8 +705,8 @@ TorirsPack_CompareServer(
         }
         fprintf(out,
                 "  %-11s %6d compared, %d differ (client %d, server %d, unreadable %d), %d only "
-                "today, %d only new; %d record(s) with no body today start with the empty "
-                "section\n",
+                "today, %d only new; %d record(s) with no body today have no client section "
+                "either\n",
                 type->name, c.compared, c.client_differ + c.server_differ + c.unreadable,
                 c.client_differ, c.server_differ, c.unreadable, c.only_old, c.only_new,
                 c.empty_for_absent);

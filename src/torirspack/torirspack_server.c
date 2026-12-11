@@ -38,401 +38,8 @@ get32(const uint8_t* in)
     return (uint32_t)in[0] << 24 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 8 | in[3];
 }
 
-/* ---- the server section ---------------------------------------------------- */
-
-uint32_t
-TorirsPack_SectionBound(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* record)
-{
-    uint32_t bound = 4;
-
-    assert(reg);
-    assert(record);
-    for( int i = 0; i < reg->band_count; i++ )
-    {
-        const struct RSCache_BandList* list = record->lists[i];
-
-        if( !RSCache_PresenceHas(&record->present, i) )
-            continue;
-        bound += 8;
-        if( record->strings[i] )
-            bound += (uint32_t)strlen(record->strings[i]) + 1;
-        if( list )
-        {
-            for( int k = 0; k < list->count * list->arity; k++ )
-                bound += 4 + (list->items[k].s ? (uint32_t)strlen(list->items[k].s) + 1 : 0);
-        }
-    }
-    return bound;
-}
-
-static uint32_t
-put_text(
-    uint8_t* out,
-    const char* s)
-{
-    size_t n = strlen(s);
-
-    memcpy(out, s, n);
-    out[n] = 0;
-    return (uint32_t)n + 1;
-}
-
-uint32_t
-TorirsPack_SectionEncode(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* record,
-    uint8_t* out,
-    uint32_t out_capacity)
-{
-    uint32_t at = 0;
-    int stated = 0;
-
-    assert(reg);
-    assert(record);
-    assert(out);
-    assert(out_capacity >= TorirsPack_SectionBound(reg, record));
-    /* `entries[0, band_count)` ascend by opcode, so the section does too. */
-    for( int i = 0; i < reg->band_count; i++ )
-    {
-        const struct RSCache_RegisterField* field = &reg->entries[i];
-
-        if( !RSCache_PresenceHas(&record->present, i) )
-            continue;
-        stated++;
-        put32(out + at, (uint32_t)field->opcode);
-        at += 4;
-        if( field->wire == RSCACHE_REGISTER_WIRE_STRING )
-        {
-            assert(record->strings[i]);
-            at += put_text(out + at, record->strings[i]);
-        }
-        else if( field->wire == RSCACHE_REGISTER_WIRE_LIST )
-        {
-            const struct RSCache_BandList* list = record->lists[i];
-
-            assert(list);
-            assert(list->count == 0 || list->arity == field->type_count);
-            put32(out + at, (uint32_t)list->count);
-            at += 4;
-            for( int t = 0; t < list->count; t++ )
-            {
-                for( int e = 0; e < field->type_count; e++ )
-                {
-                    const struct RSCache_BandValue* v = &list->items[t * list->arity + e];
-
-                    if( RSCache_BandElementIsString(reg, i, e) )
-                    {
-                        assert(v->s);
-                        at += put_text(out + at, v->s);
-                    }
-                    else
-                    {
-                        put32(out + at, (uint32_t)v->i);
-                        at += 4;
-                    }
-                }
-            }
-        }
-        else
-        {
-            assert(field->wire == RSCACHE_REGISTER_WIRE_U1 || field->wire == RSCACHE_REGISTER_WIRE_U2 ||
-                   field->wire == RSCACHE_REGISTER_WIRE_U4);
-            put32(out + at, (uint32_t)record->values[i]);
-            at += 4;
-        }
-    }
-    if( stated == 0 )
-        return 0;
-    put32(out + at, 0);
-    at += 4;
-    assert(at <= out_capacity);
-    return at;
-}
-
-/* A NUL-terminated string at `*at`, copied; NULL when the data ends first. */
-static char*
-get_text(
-    const uint8_t* data,
-    uint32_t size,
-    uint32_t* at)
-{
-    uint32_t end = *at;
-    char* out;
-
-    while( end < size && data[end] != 0 )
-        end++;
-    if( end >= size )
-        return NULL;
-    out = malloc((size_t)(end - *at) + 1);
-    assert(out);
-    memcpy(out, data + *at, (size_t)(end - *at));
-    out[end - *at] = '\0';
-    *at = end + 1;
-    return out;
-}
-
-static int
-band_index_of(
-    const struct RSCache_Register* reg,
-    uint32_t opcode)
-{
-    for( int i = 0; i < reg->band_count; i++ )
-    {
-        if( (uint32_t)reg->entries[i].opcode == opcode )
-            return i;
-    }
-    return -1;
-}
-
-int
-TorirsPack_SectionDecode(
-    const struct RSCache_Register* reg,
-    struct RSCache_BandRecord* record,
-    const uint8_t* data,
-    uint32_t size)
-{
-    uint32_t at = 0;
-    uint32_t last = 0;
-
-    assert(reg);
-    assert(record);
-    assert(data || size == 0);
-    RSCache_BandRecordReset(record);
-    for( ;; )
-    {
-        uint32_t opcode;
-        int index;
-        const struct RSCache_RegisterField* field;
-
-        if( size - at < 4 )
-            return -1;
-        opcode = get32(data + at);
-        at += 4;
-        if( opcode == 0 )
-            return (int)at;
-        if( opcode <= last )
-            return -1;
-        last = opcode;
-        index = band_index_of(reg, opcode);
-        if( index < 0 )
-            return -1;
-        field = &reg->entries[index];
-        if( field->wire == RSCACHE_REGISTER_WIRE_STRING )
-        {
-            char* text = get_text(data, size, &at);
-
-            if( !text )
-                return -1;
-            RSCache_BandRecordSetString(record, index, text);
-            free(text);
-            continue;
-        }
-        if( field->wire == RSCACHE_REGISTER_WIRE_LIST )
-        {
-            uint32_t count;
-
-            if( size - at < 4 )
-                return -1;
-            count = get32(data + at);
-            at += 4;
-            RSCache_BandRecordAppendTuple(record, index, NULL, 0);
-            for( uint32_t t = 0; t < count; t++ )
-            {
-                struct RSCache_BandValue tuple[RSCACHE_REGISTER_TYPES_MAX];
-                int ok = 1;
-
-                memset(tuple, 0, sizeof(tuple));
-                for( int e = 0; e < field->type_count && ok; e++ )
-                {
-                    if( RSCache_BandElementIsString(reg, index, e) )
-                    {
-                        tuple[e].s = get_text(data, size, &at);
-                        ok = tuple[e].s != NULL;
-                    }
-                    else if( size - at < 4 )
-                        ok = 0;
-                    else
-                    {
-                        tuple[e].i = (int32_t)get32(data + at);
-                        at += 4;
-                    }
-                }
-                if( ok )
-                    RSCache_BandRecordAppendTuple(record, index, tuple, field->type_count);
-                for( int e = 0; e < field->type_count; e++ )
-                    free(tuple[e].s);
-                if( !ok )
-                    return -1;
-            }
-            continue;
-        }
-        if( size - at < 4 )
-            return -1;
-        RSCache_BandRecordSet(record, index, (int32_t)get32(data + at));
-        at += 4;
-    }
-}
-
-int
-TorirsPack_BandRecordDiff(
-    const struct RSCache_Register* reg,
-    const struct RSCache_BandRecord* a,
-    const struct RSCache_BandRecord* b)
-{
-    assert(reg);
-    assert(a);
-    assert(b);
-    for( int i = 0; i < reg->band_count; i++ )
-    {
-        int has_a = RSCache_PresenceHas(&a->present, i);
-        const struct RSCache_RegisterField* field = &reg->entries[i];
-
-        if( has_a != (int)RSCache_PresenceHas(&b->present, i) )
-            return i;
-        if( !has_a )
-            continue;
-        if( field->wire == RSCACHE_REGISTER_WIRE_STRING )
-        {
-            if( !a->strings[i] || !b->strings[i] || strcmp(a->strings[i], b->strings[i]) != 0 )
-                return i;
-        }
-        else if( field->wire == RSCACHE_REGISTER_WIRE_LIST )
-        {
-            const struct RSCache_BandList* x = a->lists[i];
-            const struct RSCache_BandList* y = b->lists[i];
-
-            if( !x || !y || x->count != y->count )
-                return i;
-            for( int t = 0; t < x->count; t++ )
-            {
-                for( int e = 0; e < field->type_count; e++ )
-                {
-                    const struct RSCache_BandValue* u = &x->items[t * x->arity + e];
-                    const struct RSCache_BandValue* v = &y->items[t * y->arity + e];
-
-                    if( RSCache_BandElementIsString(reg, i, e) )
-                    {
-                        if( !u->s || !v->s || strcmp(u->s, v->s) != 0 )
-                            return i;
-                    }
-                    else if( u->i != v->i )
-                        return i;
-                }
-            }
-        }
-        else if( a->values[i] != b->values[i] )
-            return i;
-    }
-    return -1;
-}
-
-uint8_t*
-TorirsPack_RecordJoin(
-    const uint8_t* client,
-    uint32_t client_size,
-    const uint8_t* section,
-    uint32_t section_size,
-    uint32_t* out_size)
-{
-    static const uint8_t empty[1] = { 0 };
-    uint8_t* out;
-    uint32_t size;
-
-    assert(out_size);
-    assert(section || section_size == 0);
-    if( client )
-    {
-        assert(client_size > 0);
-        assert(client[client_size - 1] == 0);
-    }
-    else
-    {
-        client = empty;
-        client_size = 1;
-    }
-    size = client_size + section_size + TORIRSPACK_RECORD_TRAILER;
-    out = malloc(size);
-    assert(out);
-    memcpy(out, client, client_size);
-    if( section_size )
-        memcpy(out + client_size, section, section_size);
-    put32(out + client_size + section_size, client_size);
-    *out_size = size;
-    return out;
-}
-
-int
-TorirsPack_RecordSplit(
-    const uint8_t* data,
-    uint32_t size,
-    uint32_t* out_client_size,
-    uint32_t* out_section_size)
-{
-    uint32_t client;
-
-    assert(data || size == 0);
-    assert(out_client_size);
-    assert(out_section_size);
-    if( size < 1 + TORIRSPACK_RECORD_TRAILER )
-        return 0;
-    client = get32(data + size - TORIRSPACK_RECORD_TRAILER);
-    if( client < 1 || client > size - TORIRSPACK_RECORD_TRAILER || data[client - 1] != 0 )
-        return 0;
-    *out_client_size = client;
-    *out_section_size = size - TORIRSPACK_RECORD_TRAILER - client;
-    return 1;
-}
-
-/* ---- id lists -------------------------------------------------------------- */
-
-uint32_t
-TorirsPack_IdsEncode(
-    const uint32_t* ids,
-    int count,
-    uint8_t* out,
-    uint32_t out_capacity)
-{
-    assert(count >= 0);
-    assert(ids || count == 0);
-    assert(out);
-    assert(out_capacity >= 4 + 4 * (uint32_t)count);
-    put32(out, (uint32_t)count);
-    for( int i = 0; i < count; i++ )
-    {
-        assert(i == 0 || ids[i] > ids[i - 1]);
-        put32(out + 4 + 4 * i, ids[i]);
-    }
-    return 4 + 4 * (uint32_t)count;
-}
-
-int
-TorirsPack_IdsDecode(
-    const uint8_t* data,
-    uint32_t size,
-    uint32_t* out,
-    int max)
-{
-    uint32_t count;
-
-    assert(data || size == 0);
-    if( size < 4 )
-        return -1;
-    count = get32(data);
-    if( count > (size - 4) / 4 || size != 4 + 4 * count )
-        return -1;
-    for( uint32_t i = 0; i < count; i++ )
-    {
-        uint32_t id = get32(data + 4 + 4 * i);
-
-        if( i > 0 && id <= get32(data + 4 * i) )
-            return -1;
-        if( out && (int)i < max )
-            out[i] = id;
-    }
-    return (int)count;
-}
+/* The server section, records, id lists and the dat2 readers are
+ * torirspack_format.c's, which the game server links too. */
 
 /* ---- the stamp ------------------------------------------------------------- */
 
@@ -506,155 +113,12 @@ TorirsPack_StampReadClient(
     struct RSCache_PackStamp* stamp,
     uint32_t* actual_crc)
 {
-    char path[1200];
-    char text[RSCACHE_PACKSTAMP_TAG_MAX * 2 + 512];
-    size_t length;
-    FILE* in;
-    struct RSCache_Dat2Disk* disk;
-    uint8_t* master;
-    size_t master_size = 0;
-    char err[512] = "";
+    char err[1600];
 
-    assert(client_dir);
-    assert(stamp);
-    assert(actual_crc);
-    snprintf(path, sizeof(path), "%s/%s", client_dir, TORIRSPACK_STAMP_FILE);
-    in = fopen(path, "rb");
-    if( !in )
-    {
-        fprintf(stderr, "torirspack: %s: no stamp (%s)\n", path, strerror(errno));
-        return 0;
-    }
-    length = fread(text, 1, sizeof(text), in);
-    fclose(in);
-    if( length == sizeof(text) || !RSCache_PackStampParse(text, length, stamp) )
-    {
-        fprintf(stderr, "torirspack: %s is not a stamp\n", path);
-        return 0;
-    }
-    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(client_dir);
-    if( !disk )
-    {
-        fprintf(stderr, "torirspack: %s is not a dat2 cache\n", client_dir);
-        return 0;
-    }
-    master = RSCache_MasterIndexBuild(disk, &master_size, actual_crc, err, sizeof(err));
-    RSCache_MasterIndexFree(master);
-    RSCache_Dat2DiskFree(disk);
-    if( !master )
-    {
-        fprintf(stderr, "torirspack: %s: no master index: %s\n", client_dir, err);
-        return 0;
-    }
-    return 1;
-}
-
-int
-TorirsPack_FindNamedGroup(
-    struct RSCache_Dat2Disk* disk,
-    const char* name,
-    int* out_index,
-    int* out_group)
-{
-    int32_t hash;
-
-    assert(disk);
-    assert(name);
-    assert(out_index);
-    assert(out_group);
-    hash = (int32_t)RSCache_ArchiveNameHashDat2((char*)(uintptr_t)name);
-    for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
-    {
-        struct RSCache_ReferenceTable* table = RSCache_Dat2DiskReferenceTable(disk, t);
-
-        if( !table || !(table->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) )
-            continue;
-        for( int g = 0; g < table->archive_count; g++ )
-        {
-            if( RSCache_ReferenceTableHasArchive(table, g) &&
-                RSCache_ReferenceTableIdentifier(table, g) == hash )
-            {
-                *out_index = t;
-                *out_group = g;
-                return 1;
-            }
-        }
-    }
+    if( TorirsPack_StampLoadClient(client_dir, stamp, actual_crc, err, sizeof(err)) )
+        return 1;
+    fprintf(stderr, "torirspack: %s\n", err);
     return 0;
-}
-
-int
-TorirsPack_GroupFilesLoad(
-    struct RSCache_Dat2Disk* disk,
-    int index,
-    int group,
-    struct TorirsPack_GroupFiles* out)
-{
-    struct RSCache_ReferenceTable* table;
-    struct RSCache_Dat2DiskArchive* archive;
-    int count;
-
-    assert(disk);
-    assert(out);
-    memset(out, 0, sizeof(*out));
-    table = RSCache_Dat2DiskReferenceTable(disk, index);
-    if( !table || !RSCache_ReferenceTableHasArchive(table, group) )
-        return 0;
-    archive = RSCache_Dat2DiskArchiveNewLoad(disk, index, group);
-    if( !archive )
-        return 0;
-    count = RSCache_ReferenceTableChildCount(table, group);
-    out->count = count;
-    out->ids = malloc((size_t)(count + 1) * sizeof(*out->ids));
-    out->data = calloc((size_t)count + 1, sizeof(*out->data));
-    out->sizes = malloc((size_t)(count + 1) * sizeof(*out->sizes));
-    assert(out->ids);
-    assert(out->data);
-    assert(out->sizes);
-    for( int f = 0; f < count; f++ )
-        out->ids[f] = (uint32_t)RSCache_ReferenceTableChildId(table, group, f);
-    if( count == 1 )
-    {
-        out->data[0] = malloc((size_t)archive->data_size + 1);
-        assert(out->data[0]);
-        memcpy(out->data[0], archive->data, (size_t)archive->data_size);
-        out->sizes[0] = (uint32_t)archive->data_size;
-    }
-    else
-    {
-        struct RSCache_FileList* files =
-            RSCache_FileListNewFromDecode(archive->data, archive->data_size, count);
-
-        if( !files )
-        {
-            RSCache_Dat2DiskArchiveFree(archive);
-            TorirsPack_GroupFilesFree(out);
-            return 0;
-        }
-        for( int f = 0; f < count; f++ )
-        {
-            out->data[f] = malloc((size_t)files->file_sizes[f] + 1);
-            assert(out->data[f]);
-            memcpy(out->data[f], files->files[f], (size_t)files->file_sizes[f]);
-            out->sizes[f] = (uint32_t)files->file_sizes[f];
-        }
-        RSCache_FileListFree(files);
-    }
-    RSCache_Dat2DiskArchiveFree(archive);
-    return 1;
-}
-
-void
-TorirsPack_GroupFilesFree(struct TorirsPack_GroupFiles* files)
-{
-    if( !files )
-        return;
-    for( int f = 0; f < files->count && files->data; f++ )
-        free(files->data[f]);
-    free(files->ids);
-    free(files->data);
-    free(files->sizes);
-    memset(files, 0, sizeof(*files));
 }
 
 int
@@ -662,36 +126,12 @@ TorirsPack_StampReadServer(
     const char* server_dir,
     struct RSCache_PackStamp* stamp)
 {
-    struct RSCache_Dat2Disk* disk;
-    struct TorirsPack_GroupFiles files;
-    int index = 0;
-    int group = 0;
-    int ok = 0;
+    char err[1600];
 
-    assert(server_dir);
-    assert(stamp);
-    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(server_dir);
-    if( !disk )
-    {
-        fprintf(stderr, "torirspack: %s is not a dat2 cache\n", server_dir);
-        return 0;
-    }
-    if( !TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_STAMP, &index, &group) )
-        fprintf(stderr, "torirspack: %s has no `%s` group\n", server_dir, TORIRSPACK_GROUP_STAMP);
-    else if( !TorirsPack_GroupFilesLoad(disk, index, group, &files) )
-        fprintf(stderr, "torirspack: %s: index %d group %d does not load\n", server_dir, index,
-                group);
-    else
-    {
-        ok = files.count == 1 && files.ids[0] == 0 &&
-             RSCache_PackStampParse((const char*)files.data[0], files.sizes[0], stamp);
-        if( !ok )
-            fprintf(stderr, "torirspack: %s: index %d group %d is not a stamp\n", server_dir,
-                    index, group);
-        TorirsPack_GroupFilesFree(&files);
-    }
-    RSCache_Dat2DiskFree(disk);
-    return ok;
+    if( TorirsPack_StampLoadServer(server_dir, stamp, err, sizeof(err)) )
+        return 1;
+    fprintf(stderr, "torirspack: %s\n", err);
+    return 0;
 }
 
 /* ---- the server output ----------------------------------------------------- */
@@ -769,7 +209,68 @@ struct TorirsPack_Server
     int scripts_file_count;
     uint8_t* blob;
     int scripts_written;
+    /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
+     * the mapspawns index's. Borrowed. */
+    int extra_count;
+    struct ts_extra
+    {
+        const char* name;
+        int file_count;
+        const uint32_t* ids;
+        const uint8_t* const* data;
+        const uint32_t* sizes;
+    } extras[4];
 };
+
+int
+TorirsPack_ServerGroup(
+    struct TorirsPack_Server* server,
+    const char* name,
+    int file_count,
+    const uint32_t* ids,
+    const uint8_t* const* data,
+    const uint32_t* sizes)
+{
+    struct ts_extra* extra;
+
+    assert(server);
+    assert(name);
+    assert(file_count > 0);
+    assert(ids);
+    assert(data);
+    assert(sizes);
+    assert(server->extra_count < (int)(sizeof(server->extras) / sizeof(server->extras[0])));
+    for( int e = 0; e < server->extra_count; e++ )
+        assert(strcmp(server->extras[e].name, name) != 0);
+    for( int f = 1; f < file_count; f++ )
+    {
+        if( ids[f] <= ids[f - 1] )
+        {
+            fprintf(stderr, "torirspack: group %s: file ids do not ascend\n", name);
+            return 0;
+        }
+    }
+    extra = &server->extras[server->extra_count++];
+    extra->name = name;
+    extra->file_count = file_count;
+    extra->ids = ids;
+    extra->data = data;
+    extra->sizes = sizes;
+    return 1;
+}
+
+static const struct ts_extra*
+ts_extra_named(
+    const struct TorirsPack_Server* server,
+    const char* name)
+{
+    for( int e = 0; e < server->extra_count; e++ )
+    {
+        if( strcmp(server->extras[e].name, name) == 0 )
+            return &server->extras[e];
+    }
+    return NULL;
+}
 
 struct TorirsPack_Server*
 TorirsPack_ServerNew(
@@ -1001,32 +502,6 @@ TorirsPack_ServerAddBand(
     }
     ts_list_add(&t->bands, (uint32_t)id, name, section, size);
     return 1;
-}
-
-int
-TorirsPack_RegisterSame(
-    const struct RSCache_Register* a,
-    const struct RSCache_Register* b)
-{
-    struct RSCache_Register* x;
-    struct RSCache_Register* y;
-    int same;
-
-    assert(a);
-    assert(b);
-    x = malloc(sizeof(*x));
-    y = malloc(sizeof(*y));
-    assert(x);
-    assert(y);
-    memcpy(x, a, sizeof(*x));
-    memcpy(y, b, sizeof(*y));
-    /* Where the text came from is not part of what it says. */
-    x->from_file = 0;
-    y->from_file = 0;
-    same = memcmp(x, y, sizeof(*x)) == 0;
-    free(x);
-    free(y);
-    return same;
 }
 
 int
@@ -1659,6 +1134,14 @@ src_open_group(
                             group->name);
         return 1;
     }
+    if( ts_extra_named(server, group->name) )
+    {
+        const struct ts_extra* extra = ts_extra_named(server, group->name);
+
+        format->file_count = extra->file_count;
+        format->file_ids = extra->ids;
+        return 1;
+    }
     return src_fail(err, group, "the server output has no source for group %s", group->name);
 }
 
@@ -1743,6 +1226,21 @@ src_file(
         *data = server->scripts_dbg;
         *size = server->scripts_dbg_size;
         return 1;
+    }
+    if( ts_extra_named(server, group->name) )
+    {
+        const struct ts_extra* extra = ts_extra_named(server, group->name);
+
+        for( int f = 0; f < extra->file_count; f++ )
+        {
+            if( extra->ids[f] == file_id )
+            {
+                *data = extra->data[f];
+                *size = extra->sizes[f];
+                return 1;
+            }
+        }
+        return src_fail(err, group, "%s: no file %u", group->name, file_id);
     }
     /* client_ids and fields: file id = a records type's group id */
     for( int k = 0; k < server->type_count; k++ )
@@ -1851,6 +1349,13 @@ TorirsPack_ServerBuild(
                     "it (the server-only index's pack file, docs/PACK_REVCONFIG.md)",
                     server->register_group_count, server->config->outputs[server->output].name,
                     TORIRSPACK_GROUP_FIELDS);
+    for( int e = 0; e < server->extra_count; e++ )
+    {
+        if( !ts_output_has_group(server, server->extras[e].name) )
+            build_error(&errors, "the %s output lists no `%s` group to hold what the build "
+                                 "gathered for it",
+                        server->config->outputs[server->output].name, server->extras[e].name);
+    }
     for( int i = 1; i < server->client_id_group_count; i++ )
     {
         if( server->client_id_groups[i] == server->client_id_groups[i - 1] )

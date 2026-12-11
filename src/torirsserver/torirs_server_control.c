@@ -22,6 +22,7 @@
 #include "torirs_server_save.h"
 #include "torirs_server_savefile.h"
 #include "torirs_server_servpack.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_session.h"
 #include "torirs_server_varps.h"
 #include "torirs_server_wire.h"
@@ -480,7 +481,19 @@ ToriRSServer_Reload(
             groups[2 * group_count + 1] = 0;
             group_count++;
         }
-        if( group_count > 0 )
+        if( group_count > 0 && ToriRSServer_ServCacheEnv() )
+        {
+            /* The records came from the server cache, and nothing rebuilds
+             * one group of it: refused, never read from today's pack. */
+            failed = 1;
+            ToriRSServer_ReloadLine(
+                result,
+                "config: 0 of %d server-pack group(s) replaced: the server booted from the "
+                "server cache %s (%s), and live reload of its records is not supported yet; "
+                "rebuild it with `torirspack build` and restart",
+                group_count, ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV);
+        }
+        else if( group_count > 0 )
         {
             char pack_dir[1024];
             int replaced;
@@ -931,9 +944,17 @@ ctl_send_status(
     char pack_dir[1024];
 
     ToriRSServer_ScriptsStampText(srv, scripts, sizeof(scripts));
-    ToriRSServer_ServPackDir(ToriRSServer_BootContentDir(), ToriRSServer_WorldCacheDir(), pack_dir,
-                             sizeof(pack_dir));
-    ToriRSServer_ServPackStampText(pack_dir, servpack, sizeof(servpack));
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* The server cache's stamp, `<layout hash>:<master crc>`. */
+        ToriRSServer_ServCacheStampText(ToriRSServer_ServCacheEnv(), servpack, sizeof(servpack));
+    }
+    else
+    {
+        ToriRSServer_ServPackDir(ToriRSServer_BootContentDir(), ToriRSServer_WorldCacheDir(),
+                                 pack_dir, sizeof(pack_dir));
+        ToriRSServer_ServPackStampText(pack_dir, servpack, sizeof(servpack));
+    }
     ctl_frame_u32(&frame, (uint32_t)ctl_active_players(srv));
     ctl_frame_u32(&frame, (uint32_t)srv->tick);
     ctl_frame_str(&frame, scripts);

@@ -43,6 +43,7 @@
 #include "torirs_server_shop.h"
 #include "torirs_server_control.h"
 #include "torirs_server_debug.h"
+#include "torirs_server_servcache.h"
 
 #include "ss_meta.h"
 #include "ss_opcode.h"
@@ -598,6 +599,15 @@ ToriRSServer_ScriptsStampText(
 
     assert(srv);
     assert(out);
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* The scripts are the server cache's: its stamp names them. */
+        if( !srv->scripts_ok )
+            snprintf(out, cap, "%s", "");
+        else
+            ToriRSServer_ServCacheStampText(ToriRSServer_ServCacheEnv(), out, cap);
+        return;
+    }
     stamp = scripts_stamp_slot(srv, 0);
     if( !srv->scripts_ok || !stamp )
     {
@@ -788,6 +798,23 @@ ToriRSServer_ScriptsReload(
         *out_changed = 0;
     if( why && why_cap )
         why[0] = '\0';
+
+    /* Booted from the server cache: its scripts are one build's, and nothing
+     * rebuilds part of one. Refused, never read from `dir`'s script.dat. */
+    if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
+    {
+        fprintf(stderr,
+                "torirsserver: script reload REFUSED: the scripts came from the server cache %s "
+                "(%s); hot reload of them is not supported yet. Rebuild it with `torirspack "
+                "build` and restart (%s was not read)\n",
+                ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
+        if( why )
+            snprintf(why, why_cap,
+                     "script hot reload is not supported when the server boots from the server "
+                     "cache %s; rebuild it and restart",
+                     ToriRSServer_ServCacheEnv());
+        return 0;
+    }
 
     /* Nothing running yet: a reload is a load, with all of its checks. */
     if( !srv->scripts_ok )
@@ -990,6 +1017,12 @@ ToriRSServer_ScriptsLoad(
      * the last one finishes). The same script.dat is still a no-op; a login
      * never sits behind a 40k-script decode for nothing.
      */
+    if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
+    {
+        /* One table per boot from the server cache (ToriRSServer_ScriptsReload
+         * refuses to swap one in); `dir` is not read. */
+        return srv->scripts->loaded > 0 ? srv->scripts->loaded : 1;
+    }
     if( srv->scripts_ok )
     {
         if( scripts_stamp_same(srv, dir) )
@@ -1008,9 +1041,22 @@ ToriRSServer_ScriptsLoad(
     assert(srv->script_env);
 
     SSVM_ErrorClear(&err);
-    /* Shared while the two files are read, so a build swapping in a new
-     * script.dat/script.idx pair is never seen half-done (ssc_build.c). */
+    if( ToriRSServer_ServCacheEnv() )
     {
+        /* Every script from the server cache (its scripts index, the `scripts`
+         * group's header and script.dbg); script.dat/script.idx at `dir` are
+         * not read, and nothing falls back to them. */
+        fprintf(stderr,
+                "torirsserver: scripts from the server cache %s (%s); the script pack at %s is "
+                "not read\n",
+                ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
+        dir = ToriRSServer_ServCacheEnv();
+        loaded = ToriRSServer_ServCacheScriptsLoad(dir, srv->scripts, &err);
+    }
+    else
+    {
+        /* Shared while the two files are read, so a build swapping in a new
+         * script.dat/script.idx pair is never seen half-done (ssc_build.c). */
         long lock = ToriRSServer_PackLockShared(dir);
 
         loaded = SSVM_ProviderLoadDir(srv->scripts, dir, &err);
@@ -1106,6 +1152,17 @@ ToriRSServer_ScriptsLoad(
      * your own shows up in the list by name. A pack with no manifest is held to
      * the old whole-tree mtime rule below.
      */
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* The cache carries no per-unit manifest and no script.dat mtime to
+         * hold the tree to: staleness against the content tree is NOT checked
+         * in this mode (not supported yet). */
+        fprintf(stderr,
+                "torirsserver: script staleness against the content tree is not checked: the "
+                "server cache records no build manifest (not supported yet with %s)\n",
+                TORIRSSERVER_SERVCACHE_ENV);
+        goto checked;
+    }
     {
         int stale = ToriRSServer_PackCheck("script pack", dir, ToriRSServer_BootContentDir());
 
@@ -1196,7 +1253,8 @@ checked:
      * cannot wait for a session to notice it — the timer has to fire first, and
      * a quest-completion queue does not fire until somebody finishes the quest. */
     ToriRSServer_ScriptsReportScriptIdArgs(srv);
-    scripts_stamp_record(srv, dir);
+    if( !ToriRSServer_ServCacheEnv() )
+        scripts_stamp_record(srv, dir);
     return srv->scripts->loaded;
 }
 

@@ -136,18 +136,49 @@ ContentFields_Defaults(
 }
 
 int
+ContentFields_FromText(
+    struct RSCache_Register* fields,
+    const char* type,
+    const char* text,
+    size_t size)
+{
+    const char* defaults;
+    size_t defaults_size;
+    char* merged;
+
+    assert(fields);
+    assert(type);
+    if( size == 0 )
+        return ContentFields_Defaults(fields, type);
+    assert(text);
+
+    /* The defaults, a line break, then the file: one text, so the grammar's own
+     * section merge is the overlay (content_fields.h). */
+    defaults = ContentFields_DefaultsText(type);
+    defaults_size = strlen(defaults);
+    merged = ToriMem_Alloc(ToriMem_ServerContent(), defaults_size + 1 + size);
+    assert(merged);
+    memcpy(merged, defaults, defaults_size);
+    merged[defaults_size] = '\n';
+    memcpy(merged + defaults_size + 1, text, size);
+
+    RSCache_RegisterParse(fields, type, merged, defaults_size + 1 + size);
+    fields->from_file = 1;
+    ToriMem_Free(ToriMem_ServerContent(), merged);
+    return fields->count;
+}
+
+int
 ContentFields_Load(
     struct RSCache_Register* fields,
     const char* dir,
     const char* type)
 {
-    const char* defaults;
-    size_t defaults_size;
     char path[1024];
     FILE* file;
     long size;
     char* text;
-    size_t text_size;
+    int count;
 
     assert(fields);
     assert(dir);
@@ -167,16 +198,9 @@ ContentFields_Load(
         return ContentFields_Defaults(fields, type);
     }
 
-    /* The defaults, a line break, then the file: one text, so the grammar's own
-     * section merge is the overlay (content_fields.h). */
-    defaults = ContentFields_DefaultsText(type);
-    defaults_size = strlen(defaults);
-    text = ToriMem_Alloc(ToriMem_ServerContent(), defaults_size + 1 + (size_t)size);
+    text = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size);
     assert(text);
-    memcpy(text, defaults, defaults_size);
-    text[defaults_size] = '\n';
-    text_size = defaults_size + 1;
-    if( fread(text + text_size, 1, (size_t)size, file) != (size_t)size )
+    if( fread(text, 1, (size_t)size, file) != (size_t)size )
     {
         fprintf(stderr, "%s: short read\n", path);
         fclose(file);
@@ -186,10 +210,8 @@ ContentFields_Load(
         return fields->count;
     }
     fclose(file);
-    text_size += (size_t)size;
 
-    RSCache_RegisterParse(fields, type, text, text_size);
-    fields->from_file = 1;
+    count = ContentFields_FromText(fields, type, text, (size_t)size);
     ToriMem_Free(ToriMem_ServerContent(), text);
-    return fields->count;
+    return count;
 }

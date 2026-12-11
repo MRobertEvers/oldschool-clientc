@@ -37,8 +37,11 @@
 #include "torirs_server_scene.h"
 #include "torirs_server_servercodec.h"
 #include "torirs_server_servpack.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_control.h"
+#include "torirs_mapspawns.h"
+#include "torirs_spawn_text.h"
 
 #include <rscache.h>
 #include "rscache_valuetype.h"
@@ -81,6 +84,13 @@ static struct RSCache_Register g_dbtable_fields;
  * load (ToriRSServer_ServerCheck). Non-zero refuses the pack: it is a startup
  * error, already counted in g_errors. */
 static int g_band_register_problems;
+/* 1 when this load's registers came from a server cache's `fields` group
+ * (content_load_symbols): its records' server fields are SECTIONS
+ * (torirspack_format.h), read by ToriRSServer_ServerDecodeSection, not bands. */
+static int g_band_sections;
+/* 1 while content_load_symbols reads the `category` and `stat` names from a
+ * server cache: the tree's pack files for those two are not read. */
+static int g_names_from_cache;
 
 /*
  * Every rejection prints and counts. A content tree that half-loads is the
@@ -1000,6 +1010,9 @@ load_ported_pack_symbols(const char* dir)
 
             if( kind == TORIRSSERVER_PACK_COMPONENT )
                 continue; /* composed from lane interface compacks below */
+            if( g_names_from_cache &&
+                (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
+                continue; /* the server cache's table (content_load_symbols) */
             snprintf(path, sizeof(path), "%s/pack/%s.pack", lane, name);
             loaded += pack_load(&g_packs[kind], path, 1);
             snprintf(path, sizeof(path), "%s/pack/%s.alloc", lane, name);
@@ -1158,16 +1171,7 @@ static int g_obj_spawn_capacity;
 /* `-name x z level` rows: spawns another file makes that the edited lane
  * suppresses. Collected while the .spawn files merge, applied once after
  * the last one (ToriRSServer_ContentLoadSpawns), then dropped. */
-struct SpawnSuppression
-{
-    int is_obj;
-    int id;
-    int x;
-    int z;
-    int level;
-    int matched;
-};
-static struct SpawnSuppression* g_spawn_suppressions;
+static struct ToriRSSpawnSuppression* g_spawn_suppressions;
 static int g_spawn_suppression_count;
 static int g_spawn_suppression_capacity;
 
@@ -1931,279 +1935,120 @@ ToriRSServer_ContentStructParam(
 /* ------------------------------------------------------------------ */
 
 /*
- * Where the world's npcs and ground objs stand.
- *
- *     ==== NPC ====
- *     cook                         3208 3213 0
- *
- *     ==== OBJ ====
- *     bones                        3210 3215 0 28
- *
- * Names rather than ids, and absolute world tiles rather than a square-local
- * pair, which is the whole reason this is not a `.jm2` section any more. The
- * `====` markers are kept from that format so the file reads the same way.
- *
- * A name that does not resolve is an error. That is not politeness: a spawn was
- * the last place in this tree carrying a bare id, so it was the last place a
- * cache bump could silently repoint at a different creature — and it already
- * had (`sos_pest_giantspider1`, level 50, standing in the Lumbridge Swamp).
- *
- * A row whose name starts with `-` is a SUPPRESSION (docs/MAPED_DESIGN.html
- * #placement): it names a spawn some other file makes — the generated
- * `areas/world` file the map editor must not write into — and every spawn of
- * that npc/obj on that tile and level is removed once all files are merged.
- * The name resolves exactly like a spawn's, so the key is (kind, id, x, z,
- * level); an obj suppression's count, if stated, is ignored.
+ * Where the world's npcs and ground objs stand: the `.spawn` text, whose one
+ * parser (grammar, `#<id>` escape, `-name` suppressions, `event=` sections) is
+ * torirs_spawn_text.h, shared with the server's packer. This side resolves
+ * names against the packs the loader has read, keeps the rows, and counts
+ * every rejection as a content error.
  */
-enum SpawnSection
-{
-    SPAWN_NONE = 0,
-    SPAWN_NPC,
-    SPAWN_OBJ,
-};
 
 /*
  * World-event names a `.spawn` section may be tagged with. A row under
  * `==== NPC event=halloween2026 ====` carries the name's index here and stands
  * only while that event is on (torirs_server_world.c `world_static_npcs_sync`);
  * the switch is the world's, at run time, so one pack holds every holiday.
+ * Not cleared by ToriRSServer_ContentFree: a name keeps its index for the
+ * life of the process.
  */
-enum
-{
-    SPAWN_EVENT_MAX = 32,
-    SPAWN_EVENT_NAME = 32,
-};
-static char g_spawn_events[SPAWN_EVENT_MAX][SPAWN_EVENT_NAME];
-static int g_spawn_event_count;
+static struct ToriRSSpawnEvents g_spawn_events;
 
 const char*
 ToriRSServer_ContentEventName(int index)
 {
-    if( index < 0 || index >= g_spawn_event_count )
+    if( index < 0 || index >= g_spawn_events.count )
         return NULL;
-    return g_spawn_events[index];
+    return g_spawn_events.names[index];
 }
 
-/* The index of the section header's `event=<name>`, interned; -1 when the
- * header names none. An over-long or extra name is a content error. */
 static int
-spawn_section_event(
-    const char* path,
-    int line_number,
-    const char* line)
+spawn_text_resolve(
+    void* user,
+    enum ToriRSSpawnKind kind,
+    const char* name)
 {
-    const char* at = strstr(line, "event=");
-    char name[SPAWN_EVENT_NAME];
-    size_t length = 0;
-
-    if( !at )
-        return -1;
-    at += 6;
-    while( at[length] && at[length] != ' ' && at[length] != '=' )
-        length++;
-    if( length == 0 || length >= sizeof(name) )
-    {
-        CONTENT_ERROR("%s:%d: `%s` -- an event name is 1..%d characters\n", path, line_number,
-                      line, (int)sizeof(name) - 1);
-        return -1;
-    }
-    memcpy(name, at, length);
-    name[length] = '\0';
-    for( int i = 0; i < g_spawn_event_count; i++ )
-    {
-        if( strcmp(g_spawn_events[i], name) == 0 )
-            return i;
-    }
-    if( g_spawn_event_count >= SPAWN_EVENT_MAX )
-    {
-        CONTENT_ERROR("%s:%d: more than %d world events tag .spawn sections\n", path,
-                      line_number, SPAWN_EVENT_MAX);
-        return -1;
-    }
-    memcpy(g_spawn_events[g_spawn_event_count], name, length + 1);
-    return g_spawn_event_count++;
+    (void)user;
+    return ToriRSServer_ContentSymbol(
+        kind == TORIRS_SPAWN_NPC ? TORIRSSERVER_PACK_NPC : TORIRSSERVER_PACK_OBJ, name);
 }
 
+static void
+spawn_text_error(
+    void* user,
+    const char* path,
+    int line,
+    const char* message)
+{
+    (void)user;
+    (void)path;
+    (void)line;
+    ToriRSServer_ContentReportError("%s", message);
+}
+
+static void
+spawn_text_npc(
+    void* user,
+    const char* path,
+    int line,
+    const struct ToriRSServerMapNpcSpawn* row)
+{
+    (void)user;
+    (void)path;
+    (void)line;
+    g_npc_spawns =
+        grow(g_npc_spawns, &g_npc_spawn_capacity, g_npc_spawn_count, sizeof(*g_npc_spawns));
+    assert(g_npc_spawns);
+    g_npc_spawns[g_npc_spawn_count++] = *row;
+}
+
+static void
+spawn_text_obj(
+    void* user,
+    const char* path,
+    int line,
+    const struct ToriRSServerMapObjSpawn* row)
+{
+    (void)user;
+    (void)path;
+    (void)line;
+    g_obj_spawns =
+        grow(g_obj_spawns, &g_obj_spawn_capacity, g_obj_spawn_count, sizeof(*g_obj_spawns));
+    assert(g_obj_spawns);
+    g_obj_spawns[g_obj_spawn_count++] = *row;
+}
+
+static void
+spawn_text_suppression(
+    void* user,
+    const char* path,
+    int line,
+    const struct ToriRSSpawnSuppression* row)
+{
+    (void)user;
+    (void)path;
+    (void)line;
+    g_spawn_suppressions = grow(g_spawn_suppressions, &g_spawn_suppression_capacity,
+                                g_spawn_suppression_count, sizeof(*g_spawn_suppressions));
+    assert(g_spawn_suppressions);
+    g_spawn_suppressions[g_spawn_suppression_count++] = *row;
+}
+
+/* Append one file's rows to the merged tables (and its suppressions to the
+ * pending list). */
 static void
 load_spawn_config(const char* path)
 {
-    FILE* file = fopen(path, "rb");
-    char raw[512];
-    enum SpawnSection section = SPAWN_NONE;
-    int section_event = -1;
-    int line_number = 0;
+    struct ToriRSSpawnTextReader reader;
 
-    if( !file )
-        return;
-    while( fgets(raw, sizeof(raw), file) )
-    {
-        char* line = ToriRSServer_ContentCleanLine(raw);
-        char name[128];
-        int x;
-        int z;
-        int level;
-        int count;
-        int id;
-        int fields;
-        int suppress;
-
-        line_number++;
-        if( !*line )
-            continue;
-
-        if( strncmp(line, "====", 4) == 0 )
-        {
-            section_event = -1;
-            if( strstr(line, "NPC") )
-            {
-                section = SPAWN_NPC;
-                section_event = spawn_section_event(path, line_number, line);
-            }
-            else if( strstr(line, "OBJ") )
-                section = SPAWN_OBJ;
-            else
-            {
-                CONTENT_ERROR("%s:%d: `%s` — a .spawn file has ==== NPC ==== and "
-                              "==== OBJ ==== sections and nothing else\n",
-                              path, line_number, line);
-                section = SPAWN_NONE;
-            }
-            if( section == SPAWN_OBJ && strstr(line, "event=") )
-                CONTENT_ERROR("%s:%d: `%s` -- only npc sections take an event\n", path,
-                              line_number, line);
-            continue;
-        }
-        if( section == SPAWN_NONE )
-        {
-            CONTENT_ERROR("%s:%d: `%s` before any ==== NPC ==== / ==== OBJ ==== header\n",
-                          path, line_number, line);
-            continue;
-        }
-
-        count = 1;
-        fields = sscanf(line, "%127s %d %d %d %d", name, &x, &z, &level, &count);
-        if( fields < 4 )
-        {
-            CONTENT_ERROR("%s:%d: expected `<name> <x> <z> <level>%s`, got `%s`\n",
-                          path, line_number,
-                          section == SPAWN_OBJ ? " [count]" : "", line);
-            continue;
-        }
-        if( section == SPAWN_NPC && fields > 4 )
-        {
-            CONTENT_ERROR("%s:%d: an npc spawn has no count\n", path, line_number);
-            continue;
-        }
-        suppress = name[0] == '-';
-        if( suppress )
-            memmove(name, name + 1, strlen(name));
-        if( !name[0] )
-        {
-            CONTENT_ERROR("%s:%d: a suppression row names nothing\n", path, line_number);
-            continue;
-        }
-        if( level < 0 || level > 3 )
-        {
-            CONTENT_ERROR("%s:%d: level %d is not 0..3\n", path, line_number, level);
-            continue;
-        }
-        if( count < 1 )
-        {
-            CONTENT_ERROR("%s:%d: count %d is not at least 1\n", path, line_number, count);
-            continue;
-        }
-
-        /* `#<id>` is the numeric escape the MAP EDITOR writes: it holds cache
-         * display names, not pack symbols, and a display name here would
-         * resolve to nothing -- or to the wrong record, which is worse. The
-         * escape is explicit (a leading `#`) rather than "digits mean id", so
-         * a pack symbol that happens to be numeric can never be shadowed. */
-        if( name[0] == '#' )
-        {
-            char* end = NULL;
-            id = (int)strtol(name + 1, &end, 10);
-            if( !end || *end != '\0' || id < 0 )
-            {
-                CONTENT_ERROR("%s:%d: `%s` is not a valid #id\n", path, line_number, name);
-                continue;
-            }
-        }
-        else
-        {
-            id = ToriRSServer_ContentSymbol(
-                section == SPAWN_NPC ? TORIRSSERVER_PACK_NPC : TORIRSSERVER_PACK_OBJ, name);
-            if( id < 0 )
-            {
-                CONTENT_ERROR("%s:%d: `%s` is not in configs/all.%s.compack\n", path, line_number,
-                              name, section == SPAWN_NPC ? "npc" : "obj");
-                continue;
-            }
-        }
-
-        if( suppress )
-        {
-            g_spawn_suppressions = grow(g_spawn_suppressions, &g_spawn_suppression_capacity,
-                                        g_spawn_suppression_count, sizeof(*g_spawn_suppressions));
-            g_spawn_suppressions[g_spawn_suppression_count].is_obj = section == SPAWN_OBJ;
-            g_spawn_suppressions[g_spawn_suppression_count].id = id;
-            g_spawn_suppressions[g_spawn_suppression_count].x = x;
-            g_spawn_suppressions[g_spawn_suppression_count].z = z;
-            g_spawn_suppressions[g_spawn_suppression_count].level = level;
-            g_spawn_suppressions[g_spawn_suppression_count].matched = 0;
-            g_spawn_suppression_count++;
-        }
-        else if( section == SPAWN_NPC )
-        {
-            g_npc_spawns = grow(g_npc_spawns, &g_npc_spawn_capacity, g_npc_spawn_count,
-                                sizeof(*g_npc_spawns));
-            g_npc_spawns[g_npc_spawn_count].npc_id = id;
-            g_npc_spawns[g_npc_spawn_count].x = x;
-            g_npc_spawns[g_npc_spawn_count].z = z;
-            g_npc_spawns[g_npc_spawn_count].level = level;
-            g_npc_spawns[g_npc_spawn_count].event = section_event;
-            g_npc_spawn_count++;
-        }
-        else
-        {
-            g_obj_spawns = grow(g_obj_spawns, &g_obj_spawn_capacity, g_obj_spawn_count,
-                                sizeof(*g_obj_spawns));
-            g_obj_spawns[g_obj_spawn_count].obj_id = id;
-            g_obj_spawns[g_obj_spawn_count].count = count;
-            g_obj_spawns[g_obj_spawn_count].x = x;
-            g_obj_spawns[g_obj_spawn_count].z = z;
-            g_obj_spawns[g_obj_spawn_count].level = level;
-            g_obj_spawn_count++;
-        }
-    }
-    fclose(file);
-}
-
-/* Defined with the other directory walks below. */
-static void
-walk_configs(
-    const char* dir,
-    const char* suffix,
-    void (*load)(const char*));
-
-static int
-suppressed(
-    int is_obj,
-    int id,
-    int x,
-    int z,
-    int level)
-{
-    for( int i = 0; i < g_spawn_suppression_count; i++ )
-    {
-        struct SpawnSuppression* row = &g_spawn_suppressions[i];
-        if( row->is_obj == is_obj && row->id == id && row->x == x && row->z == z
-            && row->level == level )
-        {
-            row->matched = 1;
-            return 1;
-        }
-    }
-    return 0;
+    memset(&reader, 0, sizeof(reader));
+    reader.resolve = spawn_text_resolve;
+    reader.unknown[TORIRS_SPAWN_NPC] = "in configs/all.npc.compack";
+    reader.unknown[TORIRS_SPAWN_OBJ] = "in configs/all.obj.compack";
+    reader.error = spawn_text_error;
+    reader.npc = spawn_text_npc;
+    reader.obj = spawn_text_obj;
+    reader.suppression = spawn_text_suppression;
+    reader.events = &g_spawn_events;
+    ToriRSSpawnText_ParseFile(&reader, path);
 }
 
 /*
@@ -2215,45 +2060,21 @@ suppressed(
 static int
 spawn_apply_suppressions(void)
 {
-    int removed = 0;
-    int kept;
+    int removed = ToriRSSpawnText_Suppress(g_npc_spawns, &g_npc_spawn_count, g_obj_spawns,
+                                           &g_obj_spawn_count, g_spawn_suppressions,
+                                           g_spawn_suppression_count);
 
-    if( g_spawn_suppression_count > 0 )
+    /* A suppression that hides nothing is stale — the generated spawn it
+     * named moved or went away — which is worth a line, not an error:
+     * the world it asked for (no such spawn there) is the world loaded. */
+    for( int i = 0; i < g_spawn_suppression_count; i++ )
     {
-        kept = 0;
-        for( int i = 0; i < g_npc_spawn_count; i++ )
-        {
-            const struct ToriRSServerMapNpcSpawn* spawn = &g_npc_spawns[i];
-            if( suppressed(0, spawn->npc_id, spawn->x, spawn->z, spawn->level) )
-                continue;
-            g_npc_spawns[kept++] = *spawn;
-        }
-        removed += g_npc_spawn_count - kept;
-        g_npc_spawn_count = kept;
-
-        kept = 0;
-        for( int i = 0; i < g_obj_spawn_count; i++ )
-        {
-            const struct ToriRSServerMapObjSpawn* spawn = &g_obj_spawns[i];
-            if( suppressed(1, spawn->obj_id, spawn->x, spawn->z, spawn->level) )
-                continue;
-            g_obj_spawns[kept++] = *spawn;
-        }
-        removed += g_obj_spawn_count - kept;
-        g_obj_spawn_count = kept;
-
-        /* A suppression that hides nothing is stale — the generated spawn it
-         * named moved or went away — which is worth a line, not an error:
-         * the world it asked for (no such spawn there) is the world loaded. */
-        for( int i = 0; i < g_spawn_suppression_count; i++ )
-        {
-            if( !g_spawn_suppressions[i].matched )
-                fprintf(stderr,
-                        "torirsserver: spawn suppression of %s %d at %d %d %d matched nothing\n",
-                        g_spawn_suppressions[i].is_obj ? "obj" : "npc", g_spawn_suppressions[i].id,
-                        g_spawn_suppressions[i].x, g_spawn_suppressions[i].z,
-                        g_spawn_suppressions[i].level);
-        }
+        if( !g_spawn_suppressions[i].matched )
+            fprintf(stderr,
+                    "torirsserver: spawn suppression of %s %d at %d %d %d matched nothing\n",
+                    g_spawn_suppressions[i].is_obj ? "obj" : "npc", g_spawn_suppressions[i].id,
+                    g_spawn_suppressions[i].x, g_spawn_suppressions[i].z,
+                    g_spawn_suppressions[i].level);
     }
 
     ToriMem_Free(ToriMem_ServerContent(), g_spawn_suppressions);
@@ -2277,7 +2098,7 @@ struct SpawnFileRows
     int npc_count;
     struct ToriRSServerMapObjSpawn* objs;
     int obj_count;
-    struct SpawnSuppression* supps;
+    struct ToriRSSpawnSuppression* supps;
     int supp_count;
 };
 static struct SpawnFileRows* g_spawn_files;
@@ -2360,10 +2181,14 @@ spawn_file_add(const char* rel)
 
 /* The walk's per-file callback at boot. */
 static void
-load_spawn_config_tracked(const char* path)
+load_spawn_config_tracked(
+    void* user,
+    const char* path)
 {
     size_t dir_length = strlen(g_spawn_scripts_dir);
     const char* rel = path;
+
+    (void)user;
 
     if( dir_length && strncmp(path, g_spawn_scripts_dir, dir_length) == 0 && path[dir_length] == '/' )
         rel = path + dir_length + 1;
@@ -2387,7 +2212,7 @@ ToriRSServer_ContentLoadSpawnsWithLanes(
     assert(lane_count >= 0);
 
     snprintf(g_spawn_scripts_dir, sizeof(g_spawn_scripts_dir), "%s", scripts_dir);
-    walk_configs(scripts_dir, ".spawn", load_spawn_config_tracked);
+    ToriRSSpawnText_Walk(scripts_dir, load_spawn_config_tracked, NULL);
     for( int l = 0; l < lane_count; l++ )
     {
         char path[1024];
@@ -2396,9 +2221,154 @@ ToriRSServer_ContentLoadSpawnsWithLanes(
         assert(lanes);
         assert(lanes[l]);
         snprintf(path, sizeof(path), "%s/ported/%s/configs", content_dir, lanes[l]);
-        walk_configs(path, ".spawn", load_spawn_config_tracked);
+        ToriRSSpawnText_Walk(path, load_spawn_config_tracked, NULL);
     }
     return spawn_apply_suppressions();
+}
+
+/* ---- the server cache's mapspawns index (ToriRSServer_ContentLoadSpawnsFromCache) */
+
+/* One named group of the server cache, every file: 1, 0 when no index lists
+ * it, -1 when it does not load. */
+static int
+spawn_cache_group(
+    struct ToriRSServerCache* cache,
+    const char* name,
+    struct TorirsPack_GroupFiles* out)
+{
+    int index = -1;
+    int group = -1;
+
+    memset(out, 0, sizeof(*out));
+    if( !TorirsPack_FindNamedGroup(cache->disk, name, &index, &group) )
+        return 0;
+    return TorirsPack_GroupFilesLoad(cache->disk, index, group, out) ? 1 : -1;
+}
+
+/* Every spawn table and per-file record, freed; the event names stay. */
+static void
+spawn_tables_free(void)
+{
+    ToriMem_Free(ToriMem_ServerContent(), g_npc_spawns);
+    g_npc_spawns = NULL;
+    g_npc_spawn_count = g_npc_spawn_capacity = 0;
+    ToriMem_Free(ToriMem_ServerContent(), g_obj_spawns);
+    g_obj_spawns = NULL;
+    g_obj_spawn_count = g_obj_spawn_capacity = 0;
+    ToriMem_Free(ToriMem_ServerContent(), g_spawn_suppressions);
+    g_spawn_suppressions = NULL;
+    g_spawn_suppression_count = g_spawn_suppression_capacity = 0;
+    for( int f = 0; f < g_spawn_file_count; f++ )
+        spawn_file_rows_clear(&g_spawn_files[f]);
+    ToriMem_Free(ToriMem_ServerContent(), g_spawn_files);
+    g_spawn_files = NULL;
+    g_spawn_file_count = 0;
+    g_spawn_file_capacity = 0;
+}
+
+int
+ToriRSServer_ContentLoadSpawnsFromCache(
+    struct ToriRSServerCache* cache,
+    const char* content_dir)
+{
+    struct TorirsPack_GroupFiles info;
+    struct TorirsPack_GroupFiles squares;
+    struct ToriRSMapSpawns spawns;
+    int event_slot[TORIRS_SPAWN_EVENT_MAX];
+    char why[512] = "";
+    int found_info;
+    int found_squares;
+    int ok;
+
+    assert(cache);
+    assert(cache->disk);
+    spawn_tables_free();
+
+    found_info = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP, &info);
+    found_squares = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP_SQUARES, &squares);
+    if( found_info <= 0 || found_squares <= 0 )
+        snprintf(why, sizeof(why), "group `%s` %s, group `%s` %s", TORIRS_MAPSPAWNS_GROUP,
+                 found_info < 0 ? "does not load" : (found_info ? "found" : "is missing"),
+                 TORIRS_MAPSPAWNS_GROUP_SQUARES,
+                 found_squares < 0 ? "does not load" : (found_squares ? "found" : "is missing"));
+    else if( info.count != 1 || info.ids[0] != 0 )
+        snprintf(why, sizeof(why), "group `%s` holds %d file(s), not the one file 0",
+                 TORIRS_MAPSPAWNS_GROUP, info.count);
+    ok = !why[0] && ToriRSMapSpawns_Decode(info.data[0], info.sizes[0], squares.count,
+                                           squares.ids, (const uint8_t* const*)squares.data,
+                                           squares.sizes, &spawns, why, sizeof(why));
+    TorirsPack_GroupFilesFree(&info);
+    TorirsPack_GroupFilesFree(&squares);
+    if( !ok )
+    {
+        CONTENT_ERROR("the server cache's mapspawns index: %s\n", why);
+        return -1;
+    }
+
+    /* The build's event index -> this process's: interned in the build's
+     * order, so a fresh process gets the same numbers the text would. */
+    for( int e = 0; e < spawns.events.count; e++ )
+    {
+        event_slot[e] = ToriRSSpawnText_EventIntern(&g_spawn_events, spawns.events.names[e]);
+        if( event_slot[e] < 0 )
+        {
+            CONTENT_ERROR("the server cache's mapspawns index: more than %d world events tag "
+                          "spawns\n",
+                          TORIRS_SPAWN_EVENT_MAX);
+            ToriRSMapSpawns_Free(&spawns);
+            return -1;
+        }
+    }
+
+    if( spawns.npc_count > 0 )
+    {
+        g_npc_spawns = ToriMem_Alloc(ToriMem_ServerContent(),
+                                     (size_t)spawns.npc_count * sizeof(*g_npc_spawns));
+        assert(g_npc_spawns);
+        for( int i = 0; i < spawns.npc_count; i++ )
+        {
+            g_npc_spawns[i] = spawns.npcs[i];
+            if( g_npc_spawns[i].event >= 0 )
+                g_npc_spawns[i].event = event_slot[g_npc_spawns[i].event];
+        }
+        g_npc_spawn_count = g_npc_spawn_capacity = spawns.npc_count;
+    }
+    if( spawns.obj_count > 0 )
+    {
+        g_obj_spawns = ToriMem_Alloc(ToriMem_ServerContent(),
+                                     (size_t)spawns.obj_count * sizeof(*g_obj_spawns));
+        assert(g_obj_spawns);
+        memcpy(g_obj_spawns, spawns.objs, (size_t)spawns.obj_count * sizeof(*g_obj_spawns));
+        g_obj_spawn_count = g_obj_spawn_capacity = spawns.obj_count;
+    }
+    for( int f = 0; f < spawns.file_count; f++ )
+    {
+        const struct ToriRSMapSpawnsFile* file = &spawns.files[f];
+        struct SpawnFileRows* rows;
+        char rel[1600];
+
+        if( file->origin == TORIRS_MAPSPAWNS_ORIGIN_LANE && content_dir )
+            snprintf(rel, sizeof(rel), "%s/%s", content_dir, file->path);
+        else
+            snprintf(rel, sizeof(rel), "%s", file->path);
+        rows = spawn_file_add(rel);
+        rows->npc_count = (int)file->npc_count;
+        rows->obj_count = (int)file->obj_count;
+        rows->npcs = rows->npc_count > 0 ? spawn_rows_copy(g_npc_spawns + file->npc_first,
+                                                            rows->npc_count, sizeof(*g_npc_spawns))
+                                         : NULL;
+        rows->objs = rows->obj_count > 0 ? spawn_rows_copy(g_obj_spawns + file->obj_first,
+                                                            rows->obj_count, sizeof(*g_obj_spawns))
+                                         : NULL;
+    }
+    ok = (int)spawns.suppressed;
+    fprintf(stderr,
+            "torirsserver: spawns from the server cache: %d npc, %d obj in %d file(s), %d "
+            "event(s), %u suppressed at build\n",
+            g_npc_spawn_count, g_obj_spawn_count, spawns.file_count, spawns.events.count,
+            spawns.suppressed);
+    ToriRSMapSpawns_Free(&spawns);
+    return ok;
 }
 
 /* Merged tables again from every file's rows, in walk order, then the
@@ -3416,8 +3386,39 @@ symbol_ids(
  * other. The first half of ToriRSServer_ContentLoad, and all a reader of
  * names (a save, a probe) needs from a tree. Returns the symbol count.
  */
+/* One name of a server cache's `category` or `stat` table, into its pack. */
+static void
+content_cache_name(
+    void* context,
+    int id,
+    const char* name)
+{
+    pack_add((struct Pack*)context, name, id, 0);
+}
+
+/* A register from the server cache's `fields` group: the bytes the build read
+ * as `fields/<type>.ini`, never the tree's own file. */
+static void
+content_cache_fields(
+    struct RSCache_Register* fields,
+    const struct ToriRSServerCache* cache,
+    int kind,
+    const char* type)
+{
+    const char* text = NULL;
+    size_t size = 0;
+
+    ToriRSServer_ServCacheFields(cache, kind, &text, &size);
+    ContentFields_FromText(fields, type, text, size);
+}
+
+/* `cache`: the server cache this boot reads (torirs_server_servcache.h), or
+ * NULL for today's server pack. With one, the six registers and the `category`
+ * and `stat` names come from it and not from the tree. */
 static int
-content_load_symbols(const char* dir)
+content_load_symbols(
+    const char* dir,
+    struct ToriRSServerCache* cache)
 {
     struct ContentRegister reg;
     char path[1024];
@@ -3434,12 +3435,27 @@ content_load_symbols(const char* dir)
      * `configs/all.param.compack`'s 58-line header once.
      */
     ContentRegister_Load(&reg, dir);
-    ContentFields_Load(&g_npc_fields, dir, "npc");
-    ContentFields_Load(&g_loc_fields, dir, "loc");
-    ContentFields_Load(&g_obj_fields, dir, "obj");
-    ContentFields_Load(&g_varp_fields, dir, "varp");
-    ContentFields_Load(&g_inv_fields, dir, "inv");
-    ContentFields_Load(&g_dbtable_fields, dir, "dbtable");
+    g_band_sections = cache != NULL;
+    g_names_from_cache = cache != NULL;
+    if( cache )
+    {
+        content_cache_fields(&g_npc_fields, cache, RSCACHE_DAT2_CONFIG_KIND_NPC, "npc");
+        content_cache_fields(&g_loc_fields, cache, RSCACHE_DAT2_CONFIG_KIND_LOCS, "loc");
+        content_cache_fields(&g_obj_fields, cache, RSCACHE_DAT2_CONFIG_KIND_OBJECT, "obj");
+        content_cache_fields(&g_varp_fields, cache, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, "varp");
+        content_cache_fields(&g_inv_fields, cache, RSCACHE_DAT2_CONFIG_KIND_INV, "inv");
+        content_cache_fields(&g_dbtable_fields, cache, RSCACHE_DAT2_CONFIG_KIND_DBTABLE,
+                             "dbtable");
+    }
+    else
+    {
+        ContentFields_Load(&g_npc_fields, dir, "npc");
+        ContentFields_Load(&g_loc_fields, dir, "loc");
+        ContentFields_Load(&g_obj_fields, dir, "obj");
+        ContentFields_Load(&g_varp_fields, dir, "varp");
+        ContentFields_Load(&g_inv_fields, dir, "inv");
+        ContentFields_Load(&g_dbtable_fields, dir, "dbtable");
+    }
     g_band_register_problems = content_fields_check(&g_npc_fields) +
                                content_fields_check(&g_loc_fields) +
                                content_fields_check(&g_obj_fields) +
@@ -3466,6 +3482,19 @@ content_load_symbols(const char* dir)
 
         if( kind == TORIRSSERVER_PACK_COMPONENT )
             continue; /* composed below, from the interfaces and their compacks */
+        if( cache && (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
+        {
+            /* The server cache's name table, the build's pack/<ns>.pack: the
+             * tree's file, its `.alloc` and any lane's are not read. */
+            int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
+                                                    &g_packs[kind]);
+
+            if( names < 0 )
+                CONTENT_ERROR("server cache %s: no `%s` name table\n", cache->dir, name);
+            else
+                symbols += names;
+            continue;
+        }
         if( pack_kind_is_config((enum ToriRSServerPackKind)kind) )
             snprintf(path, sizeof(path), "%s/configs/all.%s.compack", dir, name);
         else
@@ -3490,6 +3519,7 @@ content_load_symbols(const char* dir)
     ToriRSServer_ContentLoadRenames(path);
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);
+    g_names_from_cache = 0;
     /* After the loop: it needs the interface pack to already be loaded. */
     symbols += load_component_symbols_from_root(dir, 0);
     symbols += load_ported_component_symbols(dir);
@@ -3511,7 +3541,7 @@ ToriRSServer_ContentLoadSymbols(const char* dir)
 {
     assert(dir);
     ToriRSServer_ContentFree();
-    return content_load_symbols(dir);
+    return content_load_symbols(dir, NULL);
 }
 
 int
@@ -3545,7 +3575,7 @@ ToriRSServer_ContentLoad(
     }
     closedir(probe);
 
-    symbols = content_load_symbols(dir);
+    symbols = content_load_symbols(dir, ToriRSServer_ServPackCache(pack));
 
     /*
      * A varp the per-player array cannot hold, refused at boot.
@@ -3673,7 +3703,17 @@ ToriRSServer_ContentLoad(
         const char* lanes[RSCACHE_SERVERPACK_STAMP_LANES] = { 0 };
 
         memset(&stamp, 0, sizeof(stamp));
-        if( !RSCache_ServerPackStampRead(pack->dir, &stamp) )
+        if( ToriRSServer_ServPackCache(pack) )
+        {
+            /* The server cache records no lanes (not supported yet): a lane's
+             * `.spawn` rows stand in no world booted from one. */
+            fprintf(stderr,
+                    "torirsserver: the server cache %s records no lanes (not supported yet): "
+                    "spawns load with no lane's rows\n",
+                    pack->dir);
+            stamp.lane_count = 0;
+        }
+        else if( !RSCache_ServerPackStampRead(pack->dir, &stamp) )
             stamp.lane_count = 0; /* The boot check has already said so (ToriRSServer_ServPackFresh). */
         assert(stamp.lane_count >= 0);
         assert(stamp.lane_count <= RSCACHE_SERVERPACK_STAMP_LANES);
@@ -3755,7 +3795,10 @@ band_decode_whole(
 
     assert(type);
     RSCache_BandRecordReset(record);
-    consumed = ToriRSServer_ServerDecode(type, fields, record, object, band, (int)size);
+    if( g_band_sections )
+        consumed = ToriRSServer_ServerDecodeSection(type, fields, record, object, band, (int)size);
+    else
+        consumed = ToriRSServer_ServerDecode(type, fields, record, object, band, (int)size);
     if( consumed == (int)size )
         return 1;
     CONTENT_ERROR("server pack: %s %d: the band %s — rebuild the pack with `%s`\n", type_name, id,
@@ -4037,6 +4080,9 @@ ToriRSServer_ContentLoadPack(struct RSCache_ServerPack* pack)
     int ops = 0;
 
     assert(pack);
+    /* The registers ContentLoad read are the ones this pack's records were
+     * written with: a server cache's sections need its own `fields`. */
+    assert(g_band_sections == (ToriRSServer_ServPackCache(pack) != NULL));
     /* A register that disagrees with the bindings was a startup error at content
      * load (content_fields_check); a band read under no contract is not read. */
     if( g_band_register_problems )

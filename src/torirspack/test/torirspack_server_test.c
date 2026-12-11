@@ -253,16 +253,18 @@ test_record_ids_tag(void)
                                        sizeof(section), &size);
         CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
         CHECK(client_size == 4 && section_size == sizeof(section));
-        /* refused: a length past the sections, one not ending in 0, too short */
+        /* refused: a length past the sections, one not ending in 0, too short;
+         * 0 is not refused, it is a record with no client section */
         record[size - 1] = (uint8_t)(size - 3);
         CHECK(!TorirsPack_RecordSplit(record, size, &client_size, &section_size));
-        record[size - 1] = 0;
-        CHECK(!TorirsPack_RecordSplit(record, size, &client_size, &section_size));
+        record[size - 1] = 0; /* no client section: all of it is the section */
+        CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
+        CHECK(client_size == 0 && section_size == size - 4);
         record[size - 1] = 5; /* the section's first byte, 0: accepted as a 0... */
         CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
         record[size - 1] = 8; /* ...its fourth, 77: not a client section's end */
         CHECK(!TorirsPack_RecordSplit(record, size, &client_size, &section_size));
-        CHECK(!TorirsPack_RecordSplit(record, 4, &client_size, &section_size));
+        CHECK(!TorirsPack_RecordSplit(record, 3, &client_size, &section_size));
         free(record);
     }
     record = TorirsPack_RecordJoin(client, sizeof(client), NULL, 0, &size);
@@ -270,14 +272,28 @@ test_record_ids_tag(void)
     CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
     CHECK(client_size == sizeof(client) && section_size == 0);
     free(record);
+    /* no client-format body: no client section, client_length 0 */
     record = TorirsPack_RecordJoin(NULL, 0, section, sizeof(section), &size);
-    CHECK(size == 1 + sizeof(section) + 4 && record[0] == 0);
+    CHECK(size == sizeof(section) + 4 && memcmp(record, section, sizeof(section)) == 0);
+    CHECK(memcmp(record + sizeof(section), "\0\0\0\0", 4) == 0);
     CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
-    CHECK(client_size == 1 && section_size == sizeof(section));
+    CHECK(client_size == 0 && section_size == sizeof(section));
     free(record);
-    /* the smallest record: the empty client section and its trailer */
+    /* ...which is not the body `0`, a record whose client fields are defaults */
+    {
+        static const uint8_t empty_body[] = { 0 };
+
+        record = TorirsPack_RecordJoin(empty_body, 1, NULL, 0, &size);
+        CHECK(size == 5 && memcmp(record, "\0\0\0\0\1", 5) == 0);
+        CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
+        CHECK(client_size == 1 && section_size == 0);
+        free(record);
+    }
+    /* the smallest record: the trailer alone */
     record = TorirsPack_RecordJoin(NULL, 0, NULL, 0, &size);
-    CHECK(size == 5 && memcmp(record, "\0\0\0\0\1", 5) == 0);
+    CHECK(size == 4 && memcmp(record, "\0\0\0\0", 4) == 0);
+    CHECK(TorirsPack_RecordSplit(record, size, &client_size, &section_size));
+    CHECK(client_size == 0 && section_size == 0);
     free(record);
 
     CHECK(TorirsPack_IdsEncode(ids, 4, list, sizeof(list)) == 20);
@@ -470,12 +486,12 @@ test_build(void)
         /* man and guard: their bodies alone */
         CHECK(files.sizes[1] == 1 + 4 && files.data[1][0] == 0 && files.data[1][4] == 1);
         CHECK(files.sizes[2] == 2 + 4 && memcmp(files.data[2], guard, 2) == 0);
-        /* [default]: the empty client section, then hitpoints 10 */
-        CHECK(files.sizes[3] == 1 + 12 + 4 && files.data[3][0] == 0 && files.data[3][8] == 10);
-        CHECK(files.data[3][16] == 1);
-        /* the server-only record: the empty client section, then the section */
-        CHECK(files.sizes[4] == 1 + sizeof(k_sample_section) + 4 && files.data[4][0] == 0);
-        CHECK(memcmp(files.data[4] + 1, k_sample_section, sizeof(k_sample_section)) == 0);
+        /* [default]: no client section, then hitpoints 10 */
+        CHECK(files.sizes[3] == 12 + 4 && files.data[3][7] == 10);
+        CHECK(files.data[3][15] == 0);
+        /* the server-only record: no client section, then the section */
+        CHECK(files.sizes[4] == sizeof(k_sample_section) + 4);
+        CHECK(memcmp(files.data[4], k_sample_section, sizeof(k_sample_section)) == 0);
         for( int f = 0; f < files.count; f++ )
         {
             uint32_t client_size = 0;

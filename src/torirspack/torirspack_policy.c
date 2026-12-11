@@ -352,6 +352,7 @@ read_sources(
 {
     const struct RSCache_PackRevValue* content = NULL;
     const struct RSCache_PackRevValue* configs = NULL;
+    const struct RSCache_PackRevValue* spawns = NULL;
     int ok = 1;
 
     for( int v = 0; v < config->value_count; v++ )
@@ -403,10 +404,21 @@ read_sources(
                                          "the scripts into it, or regenerate the layout)",
                                          out->scripts);
         }
+        else if( strcmp(value->key, "spawns") == 0 )
+        {
+            spawns = value;
+            if( !value->value[0] || strlen(value->value) >= sizeof(out->spawns) ||
+                strchr(value->value, ' ') || strchr(value->value, '\t') )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] spawns: one directory under the content "
+                                         "root");
+            else
+                snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
+        }
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "lanes, scripts",
+                                     "lanes, scripts, spawns",
                                      value->key);
     }
     if( !configs )
@@ -438,6 +450,15 @@ read_sources(
         if( !is_dir(path) )
             ok = TorirsPack_ErrorAdd(errors, config->path, 0, "[sources] lanes: no lane %s",
                                      path);
+    }
+    if( spawns && out->spawns[0] )
+    {
+        char path[1600];
+
+        snprintf(path, sizeof(path), "%s/%s", out->content, out->spawns);
+        if( !is_dir(path) )
+            ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
+                                     "[sources] spawns: %s is not a directory", path);
     }
     return ok;
 }

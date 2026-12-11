@@ -45,8 +45,16 @@
  *       The scripts gate: script.dat / script.idx / script.dbg against the
  *       server cache's scripts index and `scripts` group. Exit 0 when nothing
  *       differs.
+ *
+ *   torirspack compare-spawns <pack_revconfig> <server cache dir>
+ *       The map spawns gate: the layout's `.spawn` composition read again
+ *       through the server's parser (torirspack_mapspawns.h) against the
+ *       server cache's mapspawns index: every npc and obj row in roster
+ *       order, the event names, the lanes, the per-file ranges and the
+ *       suppression counts. Prints the totals; exit 0 when nothing differs.
  */
 #include "torirspack_compare.h"
+#include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
 
@@ -81,7 +89,8 @@ usage(void)
             "                         [--base DIR] [--rev NAME] [--state FILE]\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
-            "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n");
+            "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
+            "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n");
 }
 
 static void
@@ -269,6 +278,12 @@ build_stamp(
     RSCache_PackStampInit(stamp, s->config.hash, master_crc, tag, length);
 }
 
+static int
+layout_lists_group(
+    const struct RSCache_PackRevConfig* config,
+    int output,
+    const char* name);
+
 /* The server output of `s` into `out_dir`, stamped with `stamp`. */
 static int
 write_server(
@@ -280,6 +295,7 @@ write_server(
     int output = RSCache_PackRevOutputNamed(&s->config, "server");
     struct TorirsPack_Server* server;
     struct RSCache_PackRevError err;
+    struct ToriRSMapSpawnsEncoded spawns;
     uint32_t crc = 0;
     int ok;
 
@@ -290,9 +306,19 @@ write_server(
     }
     if( !make_dir(out_dir) )
         return 0;
+    memset(&spawns, 0, sizeof(spawns));
     server = TorirsPack_ServerNew(&s->config, output);
     ok = !s->carried.sources.scripts[0] ||
          TorirsPack_ServerScripts(server, s->carried.sources.scripts);
+    if( ok && s->carried.sources.spawns[0] )
+        ok = TorirsPack_MapSpawnsAdd(server, &s->config, output, &s->carried.sources, &spawns);
+    else if( ok && layout_lists_group(&s->config, output, TORIRS_MAPSPAWNS_GROUP) )
+    {
+        fprintf(stderr, "torirspack: the server output lists a `%s` group, and the layout names "
+                        "no [sources] spawns directory to fill it from\n",
+                TORIRS_MAPSPAWNS_GROUP);
+        ok = 0;
+    }
     ok = ok && TorirsPack_ServerCollect(server, ctx);
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
@@ -306,6 +332,83 @@ write_server(
             print_error(&err);
     }
     TorirsPack_ServerFree(server);
+    ToriRSMapSpawns_EncodedFree(&spawns);
+    return ok;
+}
+
+/* Does output `output` list a group named `name`, in any index? */
+static int
+layout_lists_group(
+    const struct RSCache_PackRevConfig* config,
+    int output,
+    const char* name)
+{
+    for( int i = 0; i < config->index_count; i++ )
+    {
+        const struct RSCache_PackRevIndex* index = &config->indexes[i];
+
+        for( int g = 0; g < index->group_count; g++ )
+        {
+            if( (index->groups[g].outputs & (1u << output)) && index->groups[g].name &&
+                strcmp(index->groups[g].name, name) == 0 )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/* compare-spawns: the text through the server's parser against the index. */
+static int
+compare_spawns(
+    const char* revconfig,
+    const char* server_dir)
+{
+    struct Session session;
+    struct ToriRSMapSpawns text;
+    struct ToriRSMapSpawns index;
+    struct TorirsPack_MapSpawnsStats stats;
+    struct TorirsPack_Errors errors;
+    int output;
+    int squares = 0;
+    int differences;
+    int ok = session_load(&session, revconfig, NULL);
+
+    memset(&text, 0, sizeof(text));
+    memset(&index, 0, sizeof(index));
+    memset(&errors, 0, sizeof(errors));
+    output = session.loaded ? RSCache_PackRevOutputNamed(&session.config, "server") : -1;
+    if( ok && (output < 0 || !session.carried.sources.spawns[0]) )
+    {
+        fprintf(stderr, "torirspack: %s: %s\n", revconfig,
+                output < 0 ? "no [dat2_pack:server]" : "no [sources] spawns");
+        ok = 0;
+    }
+    if( ok )
+    {
+        ok = TorirsPack_MapSpawnsCollect(&session.config, output, session.carried.sources.content,
+                                         session.carried.sources.spawns,
+                                         session.carried.sources.lanes,
+                                         session.carried.sources.lane_count, &text, &stats,
+                                         &errors);
+        for( int e = 0; e < errors.count; e++ )
+            print_error(&errors.list[e]);
+    }
+    ok = ok && TorirsPack_MapSpawnsRead(server_dir, &index, &squares);
+    if( ok )
+    {
+        differences = TorirsPack_MapSpawnsCompare(&text, &index, stdout);
+        printf("torirspack: spawns: %d file(s), %d lane(s); text %d npc row(s) and %d obj "
+               "row(s), %d suppression row(s) removing %d (%d matched nothing); index %d npc and "
+               "%d obj in %d square(s), %d event(s), %u suppressed at build; %d difference(s)\n",
+               stats.files, text.lane_count, stats.npc_rows, stats.obj_rows,
+               stats.suppression_rows, stats.suppressed, stats.unmatched, index.npc_count,
+               index.obj_count, squares, index.events.count, index.suppressed, differences);
+        ok = differences == 0;
+    }
+    TorirsPack_ErrorsFree(&errors);
+    ToriRSMapSpawns_Free(&text);
+    ToriRSMapSpawns_Free(&index);
+    session_free(&session);
     return ok;
 }
 
@@ -409,6 +512,15 @@ main(
             return 2;
         }
         return TorirsPack_CompareScripts(argv[2], argv[3], stdout) ? 0 : 1;
+    }
+    if( strcmp(command, "compare-spawns") == 0 )
+    {
+        if( argc != 4 )
+        {
+            usage();
+            return 2;
+        }
+        return compare_spawns(argv[2], argv[3]) ? 0 : 1;
     }
     for( int i = 3; i < argc; i++ )
     {

@@ -1,0 +1,117 @@
+/*
+ * ToriRSServer_ServCacheScriptsLoad (torirs_server_servcache.h): the server
+ * cache's scripts into a script provider. Its own file because it is the one
+ * part of the server cache that needs the script VM: the server pack's door
+ * (torirs_server_servpack.c) links the rest into tools and tests that carry no
+ * VM.
+ */
+#include "torirs_server_servcache.h"
+
+#include "serverscript/ssvm_provider.h"
+
+#include "dat2disk.h"
+#include "reference_table.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static uint32_t
+get32(const uint8_t* in)
+{
+    return (uint32_t)in[0] << 24 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 8 | in[3];
+}
+
+struct ScriptsBlobs
+{
+    struct RSCache_Dat2Disk* disk;
+    struct RSCache_ReferenceTable* table;
+    int index;
+    /** The last body handed out; freed at the next. */
+    struct TorirsPack_GroupFiles current;
+};
+
+static int
+scripts_blob(
+    void* context,
+    int32_t id,
+    const uint8_t** out_body,
+    size_t* out_size)
+{
+    struct ScriptsBlobs* blobs = (struct ScriptsBlobs*)context;
+
+    TorirsPack_GroupFilesFree(&blobs->current);
+    if( id >= blobs->table->archive_count || !RSCache_ReferenceTableHasArchive(blobs->table, id) )
+        return 0;
+    if( !TorirsPack_GroupFilesLoad(blobs->disk, blobs->index, id, &blobs->current) ||
+        blobs->current.count != 1 || blobs->current.ids[0] != 0 )
+        return -1;
+    *out_body = blobs->current.data[0];
+    *out_size = blobs->current.sizes[0];
+    return 1;
+}
+
+int
+ToriRSServer_ServCacheScriptsLoad(
+    const char* dir,
+    struct SSVM_Provider* provider,
+    struct SSVM_Error* err)
+{
+    struct ScriptsBlobs blobs;
+    struct TorirsPack_GroupFiles info;
+    int index = 0;
+    int group = 0;
+    int at_info;
+    int at_index;
+    int at_dbg;
+    int ok;
+
+    assert(dir);
+    assert(provider);
+    memset(provider, 0, sizeof(*provider));
+    memset(&blobs, 0, sizeof(blobs));
+    blobs.disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    if( !blobs.disk )
+        return SSVM_ErrorSet(err, -1, -1, "the server cache %s is not a dat2 cache", dir);
+    if( !TorirsPack_FindNamedGroup(blobs.disk, TORIRSPACK_GROUP_SCRIPTS, &index, &group) ||
+        !TorirsPack_GroupFilesLoad(blobs.disk, index, group, &info) )
+    {
+        RSCache_Dat2DiskFree(blobs.disk);
+        return SSVM_ErrorSet(err, -1, -1,
+                             "the server cache %s has no `%s` group: it was built from a tree "
+                             "with no compiled scripts",
+                             dir, TORIRSPACK_GROUP_SCRIPTS);
+    }
+    at_info = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_INFO);
+    at_index = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_INDEX);
+    at_dbg = TorirsPack_GroupFilesFind(&info, TORIRSPACK_SCRIPTS_FILE_DBG);
+    if( at_info < 0 || at_index < 0 || info.sizes[at_info] != TORIRSPACK_SCRIPTS_INFO_SIZE ||
+        info.sizes[at_index] != 4 )
+    {
+        TorirsPack_GroupFilesFree(&info);
+        RSCache_Dat2DiskFree(blobs.disk);
+        return SSVM_ErrorSet(err, -1, -1,
+                             "the server cache %s: the `%s` group lacks its header or its index",
+                             dir, TORIRSPACK_GROUP_SCRIPTS);
+    }
+    blobs.index = (int)get32(info.data[at_index]);
+    blobs.table = RSCache_Dat2DiskReferenceTable(blobs.disk, blobs.index);
+    if( !blobs.table )
+    {
+        TorirsPack_GroupFilesFree(&info);
+        RSCache_Dat2DiskFree(blobs.disk);
+        return SSVM_ErrorSet(err, -1, -1, "the server cache %s has no scripts index %d", dir,
+                             blobs.index);
+    }
+    ok = SSVM_ProviderLoadBlobs(provider, (int32_t)get32(info.data[at_info]),
+                                (int32_t)get32(info.data[at_info] + 4), scripts_blob, &blobs,
+                                err);
+    TorirsPack_GroupFilesFree(&blobs.current);
+    /* Optional, as script.dbg beside script.dat is: only the debugger reads
+     * it. */
+    if( ok && at_dbg >= 0 )
+        SSVM_ProviderLoadLocalNames(provider, (const char*)info.data[at_dbg], info.sizes[at_dbg]);
+    TorirsPack_GroupFilesFree(&info);
+    RSCache_Dat2DiskFree(blobs.disk);
+    return ok;
+}

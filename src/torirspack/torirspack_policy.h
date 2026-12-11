@@ -91,6 +91,11 @@ struct TorirsPack_Sources
      *  index is packed from, and whose `scripts.pack` is that index's pack
      *  file. Empty when the layout packs no scripts. */
     char scripts[1024];
+    /** `spawns = <dir>`, relative to `content` (`server/scripts`): the
+     *  directory whose `.spawn` files, with each lane's
+     *  `ported/<lane>/configs`, the server output's mapspawns index is built
+     *  from (torirspack_mapspawns.h). Empty when the layout packs no spawns. */
+    char spawns[512];
 };
 
 /* `[pack] renames = <file>`, else `<content>/port/renames.compack` when

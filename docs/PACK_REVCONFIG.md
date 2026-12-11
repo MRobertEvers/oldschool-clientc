@@ -145,19 +145,66 @@ changed, and a blob can be inspected on its own.
 The same adapter interface lets a compiler hand its output to the packer
 directly, with no files between, if that is ever wanted.
 
-### Map spawns (planned)
+### Map spawns
 
-Npc and obj spawns are text the server reads at boot today: 1,038 `.spawn`
-files (about 25,000 npc rows and 2,300 obj rows), most generated one per map
-square, plus hand-written ones and a lane's. Loc "spawns" are not spawns:
-they are the map squares of index 5, which the server reads from its cache.
+Npc and obj spawns are `.spawn` text: 1,037 files on the osrs243 tree (about
+25,100 npc rows and 2,300 obj rows), most generated one per map square, plus
+hand-written ones and a lane's. Loc "spawns" are not spawns: they are the
+map squares of index 5.
 
-A `mapspawns` server-only index holds, per map square, the npc rows (32-bit
-npc id, position, event) and obj rows (32-bit obj id, count, position), with
-a lane's suppressions already applied, and one file of event names. The
-server's packer writes it, resolving names against the layout's tables, so
-a spawn that names an unknown npc fails the build instead of the boot. The
-`.spawn` grammar lives only in the server today and has to be shared.
+The `.spawn` grammar is one module (`torirs_spawn_text`) that the server's
+text loader and the server's packer both link; names are resolved through a
+callback the caller supplies. The packer resolves them against the layout's
+tables, so a spawn that names an unknown npc, obj or event, or a malformed
+row, fails the build with its file and line instead of the boot.
+
+- **`[sources] spawns = <dir>`** (relative to the content root) names the
+  directory the packer walks, and `lanes =` the lanes merged after it. The
+  generator writes the default composition: the base tree plus the lanes
+  whose descriptor says `default=on`.
+- **The `mapspawns` index** (34 on osrs243, `34_mapspawns.pack`) has two
+  groups, found by name. All integers are big-endian, names end with a 0,
+  and every id is 32 bits.
+
+  `spawns`, one file: the frame.
+
+  ```
+  u32 version (1)
+  u32 npc_count, obj_count          ; rows in the npc roster and the obj list
+  u32 square_count, file_count
+  u32 event_count (at most 32), lane_count
+  u32 suppression_rows, suppressed  ; `-name` rows read, spawns they removed
+  event_count x name                ; an npc row's event indexes this list
+  lane_count  x name
+  file_count  x u8 origin           ; 0: under the spawns directory, 1: a lane's
+                path
+                u32 npc_first, npc_count, obj_first, obj_count
+  ```
+
+  `spawn_squares`, one file per map square with at least one row, file id =
+  `(x >> 6) << 8 | (z >> 6)`:
+
+  ```
+  u32 npc_count
+  npc_count x u32 order, u32 npc_id, u16 x, u16 z, u8 level, u8 event (0xFF: none)
+  u32 obj_count
+  obj_count x u32 order, u32 obj_id, u32 count, u16 x, u16 z, u8 level
+  ```
+
+- **Load order is kept.** The server depends on the order spawns are merged
+  in: an npc's roster position is its static-spawn number and decides its
+  npc slot, and ground objs are added in list order, which decides stacking
+  on a tile. The text loader walks the directory sorted by name, appends
+  rows in line order, then the lanes, and applies suppressions once after
+  the whole merge. So every row stores its `order`, its position in the
+  merged list, and the reader puts each row back there. Event names are
+  stored in the order the text loader interns them, and the per-file ranges
+  let the reader rebuild the per-file record the reload diff uses.
+- **Suppressed rows are not in the index.** A live reload that deletes a
+  `-name` row therefore cannot bring back what the build removed.
+- **The build is stricter than the text loader** in two places: `#<id>` must
+  be a record the output lists (the server accepts any id), and a tile off
+  the map is an error.
 
 ## The pack revconfig
 
@@ -182,7 +229,7 @@ master_index = 255
 32 = 32_server.pack            ; server only: stamp, client ids, registers, name tables
 33 = ../../server/scripts/build/scripts.pack
                                ; server only: replaces script.dat / script.idx
-34 = 34_mapspawns.pack         ; server only (planned)
+34 = 34_mapspawns.pack         ; server only: npc and obj spawns
 ```
 
 - A section is one output. `client` is the cache the client reads and JS5
@@ -363,15 +410,22 @@ server record is the client record followed by a server section:
 - **The length trailer** lets a reader split a record without the type's
   client decoder: the client section is bytes `[0, L)`, the server section
   is `[L, size - 4)`. A payload may hold a 0 byte, so the terminators alone
-  cannot say where the client section ends. `[default]` has it too, so the
-  smallest record is five bytes.
+  cannot say where the client section ends. Every record has it,
+  `[default]` included, so the smallest record is the four bytes of the
+  trailer alone.
 - **The client section** is the record's client-format encoding byte for
   byte, its own terminating 0 included. A server-only enum or dbrow has one
   too: its values are a client-format body, it is just in no client cache.
-  A record with no client-format body (a type with no encoder, a server
-  band on a lane overlay, `[default]`) has the empty section, a single 0.
+- **A record with no client-format body** (a type with no encoder, a server
+  band on a lane overlay, `[default]`) has no client section at all:
+  `client_length` is 0. That is not the one-byte body `0`, which is a
+  record whose client fields are all defaults. The server builds an npc or
+  obj definition from a body and not from a bodiless record, so the two
+  must stay apart (106 lane records on the osrs243 tree have server fields
+  and no body).
 - **The server section** is present only when the record states a server
-  field. Fields are written in ascending opcode order, each at most once;
+  field that differs from the type's `[default]`; a record with none has no
+  section, as today's pack writes no band for it. Fields are written in ascending opcode order, each at most once;
   the opcodes are the register's (`fields/<type>.ini`). All integers are
   big-endian, and every integer field is 32 bits whatever the register's
   width says:
@@ -401,9 +455,9 @@ The server-only data that is not a record lives in a server-only index
 
 This removes the server pack's separate band archives and its special
 groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
-tables). On the osrs243 tree the server cache is 4.1 MB against today's
-101 MB server pack, which spends a 520-byte sector on each of 122,000
-small archives.
+tables). On the osrs243 tree the server cache, with scripts and spawns, is
+39 MB against today's 101 MB server pack plus a 28 MB `script.dat`; today's
+pack spends a 520-byte sector on each of 122,000 small archives.
 
 A client field cannot hold a server-only id. The encoder refuses a client
 record that references one; that reference belongs in the server section.
@@ -558,7 +612,11 @@ The server cache holds the stamp in a server-only index; the client cache
 gets it beside its files (`pack.stamp`).
 
 1. The server refuses to boot when the client cache its JS5 serves does not
-   match its own stamp.
+   match its own stamp. *Built.* It reads the stamp from its cache's `stamp`
+   group and requires two things of the client cache: its `pack.stamp` has
+   the same layout hash, master-index CRC and tag, and the master index
+   rscache builds from its reference tables really has that CRC. There is
+   no switch that skips the check.
 2. A JS5 client reads the master index it is served, as now, and fetches
    every group whose CRC differs.
 3. The client sends its real reference-table CRCs in the login block (today
@@ -624,8 +682,27 @@ share under `src/`.
      output is identical to today's bake (0 of 121,768 containers differ,
      same master-index CRC). The server cache with scripts is 38 MB, against
      today's 101 MB pack plus a 28 MB `script.dat`.
-   - *Left:* map spawns; then the server boots from it and checks the
-     stamp.
+   - *Map spawns: done.* One `.spawn` parser for the server and the
+     packer; `torirspack build` writes the `mapspawns` index and
+     `torirspack compare-spawns` is the gate. On the osrs243 tree: 1,037
+     files, 25,142 npc and 2,286 obj rows in 1,059 squares, 0 differ from
+     the text loader's tables, in the same order.
+   - *The server boots from it: done, behind a switch.*
+     `TORIRSSERVER_SERVER_CACHE=<dir>` makes the server read every config
+     record, `[default]`, the client-id sets, the name tables and every
+     script from the server cache, after the stamp check. Unset, the server
+     boots from today's pack exactly as before, and that is still what
+     every live build does. With the switch on and off, the selftest gives
+     the same result (706 passes, the same 114 failure lines), and a direct
+     comparison of what the server holds after loading through each path
+     finds no difference (385,702 checks: every record, default, bound,
+     name and script, and two whole boots).
+   - *Not in the new mode yet; each refuses or says so, none falls back to
+     today's pack:* spawns still load from `.spawn` text (the index's
+     reader is built and compared, not yet called at boot); live reload of
+     records and of scripts; lanes; and any check that the cache is fresh
+     against the content tree. `torirspack build` takes no lock against a
+     server reading the directory.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase

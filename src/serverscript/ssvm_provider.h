@@ -114,6 +114,35 @@ SSVM_ProviderLoadMem(
     size_t idx_length,
     struct SSVM_Error* err);
 
+/**
+ * One script's compiled body for SSVM_ProviderLoadBlobs: the bytes script.dat
+ * holds for script `id` (SSVM_ScriptEncode's). Returns 1 with `*out_body`,
+ * `*out_size` set (valid until the next call), 0 when there is no script at
+ * `id` (a retired id), -1 when it cannot be read.
+ */
+typedef int (*SSVM_ProviderBlobFn)(
+    void* context,
+    int32_t id,
+    const uint8_t** out_body,
+    size_t* out_size);
+
+/**
+ * The provider from bodies handed over one id at a time instead of
+ * script.dat + script.idx: `entry_count` and `compiler_version` are the
+ * container's header (script.dat's first 8 bytes), `blob` is asked for every
+ * id below `entry_count` in order. The same decode, checks and indices as
+ * SSVM_ProviderLoadMem; the caller decides where the bodies live (a server
+ * cache's scripts index), so this reader knows no container but its own.
+ */
+int
+SSVM_ProviderLoadBlobs(
+    struct SSVM_Provider* provider,
+    int32_t entry_count,
+    int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err);
+
 void
 SSVM_ProviderFree(struct SSVM_Provider* provider);
 
