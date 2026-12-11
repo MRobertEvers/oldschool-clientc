@@ -29908,6 +29908,114 @@ ToriRSServer_WorldSelftest(void)
     }
 
     /*
+     * A double door whose leaves keep the cache's own category.
+     *
+     * The Arceuus library's blue double doors (m25_58: left leaf
+     * `archeuus_door_double_left_blue` at 1653,3749 and right leaf
+     * `archeuus_door_double_right_blue` at 1653,3748, both wall_straight at
+     * angle 2) carry Jagex categories 908 and 909, which the server does not
+     * restate. Their side is the server-only `door_kind` param, read by
+     * `~loc_door_kind` when the clicked leaf looks for its partner, and their
+     * triggers are bound by name beside `_door_left_closed` / `_door_right_*`.
+     * Before 2026-12-11 the server overwrote 908/909 with door_left_closed /
+     * door_right_closed; this is the check that they still open and close as
+     * one door without it.
+     */
+    fprintf(stderr, "ToriRSServer selftest: a double door on the cache's own categories\n");
+    {
+        const int shut_l = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_left_blue");
+        const int shut_r = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_right_blue");
+        const int open_l = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_left_blue_open");
+        const int open_r = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_right_blue_open");
+        const int left_closed = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_left_closed");
+
+        SELFTEST_CHECK(shut_l > 0 && shut_r > 0 && open_l > 0 && open_r > 0,
+                       "pack should name all four blue Arceuus leaves: %d/%d/%d/%d", shut_l, shut_r,
+                       open_l, open_r);
+        SELFTEST_CHECK(shut_l > 0 && ToriRSServer_LocCategory(shut_l) != left_closed,
+                       "the left leaf keeps the cache's category, not door_left_closed, got %d",
+                       shut_l > 0 ? ToriRSServer_LocCategory(shut_l) : -1);
+        selftest_park_player(srv, 1653, 3749);
+        if( shut_l > 0 && shut_r > 0 && open_l > 0 && open_r > 0 )
+        {
+            int slot_l = ToriRSServer_SceneFindLoc(1653, 3749, 0, shut_l);
+            int slot_r = ToriRSServer_SceneFindLoc(1653, 3748, 0, shut_r);
+
+            SELFTEST_CHECK(slot_l >= 0 && ToriRSServer_SceneLoc(slot_l)->loc_id == shut_l &&
+                               slot_r >= 0 && ToriRSServer_SceneLoc(slot_r)->loc_id == shut_r,
+                           "both blue leaves should be in the scene: %d/%d", slot_l, slot_r);
+            if( slot_l >= 0 && ToriRSServer_SceneLoc(slot_l)->loc_id == shut_l && slot_r >= 0 &&
+                ToriRSServer_SceneLoc(slot_r)->loc_id == shut_r )
+            {
+                /* SceneFindLoc falls back to any loc on the tile (the floor
+                 * decoration under a doorway), so the leaves are read by
+                 * their wall slot, as the castle door above does. */
+                const int shape = ToriRSServer_SceneLoc(slot_l)->shape;
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                int open_rx = -1;
+                int open_rz = -1;
+                int found_l = 0;
+
+                SELFTEST_CHECK(shape == 0, "the blue leaves are wall_straight, got shape %d", shape);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, 1653, 3749, shut_l);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
+                SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the click on the left leaf should settle");
+                {
+                    struct ToriRSServerSceneLoc* was_l =
+                        ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3749, 0, shape));
+                    struct ToriRSServerSceneLoc* was_r =
+                        ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3748, 0, shape));
+
+                    SELFTEST_CHECK(!was_l || !was_l->active || was_l->loc_id != shut_l,
+                                   "opening takes the clicked leaf off its tile");
+                    SELFTEST_CHECK(!was_r || !was_r->active || was_r->loc_id != shut_r,
+                                   "and the partner found by door_kind off its tile too");
+                }
+                for( int dx = -1; dx <= 1; dx++ )
+                {
+                    for( int dz = -1; dz <= 1; dz++ )
+                    {
+                        struct ToriRSServerSceneLoc* l =
+                            ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653 + dx, 3749 + dz, 0, shape));
+                        struct ToriRSServerSceneLoc* r =
+                            ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653 + dx, 3748 + dz, 0, shape));
+
+                        if( l && l->active && l->loc_id == open_l )
+                            found_l = 1;
+                        if( r && r->active && r->loc_id == open_r )
+                        {
+                            open_rx = 1653 + dx;
+                            open_rz = 3748 + dz;
+                        }
+                    }
+                }
+                SELFTEST_CHECK(found_l && open_rx >= 0, "both leaves hang open beside the doorway: %d/%d",
+                               found_l, open_rx >= 0);
+                /* Closing from the leaf that was not clicked. */
+                if( open_rx >= 0 )
+                {
+                    struct ToriRSServerSceneLoc* back_l;
+                    struct ToriRSServerSceneLoc* back_r;
+
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, open_rx, open_rz, open_r);
+                    selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
+                    SELFTEST_CHECK(selftest_settle(srv, 40) >= 0,
+                                   "the click on the open right leaf should settle");
+                    back_l = ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3749, 0, shape));
+                    back_r = ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3748, 0, shape));
+                    SELFTEST_CHECK(back_l && back_l->active && back_l->loc_id == shut_l && back_r &&
+                                       back_r->active && back_r->loc_id == shut_r,
+                                   "closing puts both leaves back where the map has them");
+                }
+            }
+        }
+        selftest_park_player(srv, 3222, 3218);
+    }
+
+    /*
      * A door with NO second cache record, swinging anyway.
      *
      * `farming_shed_poordoor` is the Lumbridge Swamp priest's hut — Father
