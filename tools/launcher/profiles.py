@@ -25,8 +25,8 @@ MANIFEST_RELATIVE_KEYS = (
     "scripts",
     "content_dir",
     "repo_root",
-    "revconfig_ui",
-    "revconfig_cache",
+    "client_revconfig_ui",
+    "client_revconfig",
 )
 
 

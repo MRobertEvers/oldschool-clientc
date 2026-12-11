@@ -21,6 +21,7 @@
 #include "torirs_server.h"
 #include "torirs_server_auth.h"
 #include "torirs_server_oauth.h"
+#include "torirs_server_revconfig.h"
 
 #include "net/isaac.h"
 #include "net/torirs_control.h"
@@ -383,6 +384,36 @@ ToriRSServer_SessionJs5Reload(void)
     return Js5ServerCacheReload(g_js5) > 0;
 }
 
+int
+ToriRSServer_SessionJs5ReferenceCrcs(
+    uint32_t* crc,
+    int capacity)
+{
+    struct Js5ServerCache* js5 = js5_cache();
+    struct Js5ServerBlob blob;
+    int count;
+
+    assert(crc);
+    assert(capacity > 0);
+    if( !js5 )
+        return 0;
+    memset(&blob, 0, sizeof(blob));
+    if( Js5ServerCacheLoad(js5, 255, 255, &blob) != JS5_SERVER_CACHE_OK )
+        return 0;
+    /* [0] compression (none), [1..4] length, then (crc, version) per index. */
+    count = blob.size > 5 ? (int)((blob.size - 5) / 8) : 0;
+    if( count > capacity )
+        count = capacity;
+    for( int i = 0; i < count; i++ )
+    {
+        const uint8_t* e = blob.data + 5 + 8 * (size_t)i;
+
+        crc[i] = (uint32_t)e[0] << 24 | (uint32_t)e[1] << 16 | (uint32_t)e[2] << 8 | e[3];
+    }
+    Js5ServerBlobFree(&blob);
+    return count;
+}
+
 /**
  * The JS5 handshake: p1 15, p4 revision, p4 seed x4 -> p1 status (no seeds
  * at revision 1).
@@ -646,6 +677,89 @@ login_refused(
         fprintf(stderr, "torirsserver: '%s' had no password; the one it logged in with is now its password\n",
                 user);
     return 0;
+}
+
+/*
+ * The login block's reference-table CRCs against the client cache this world
+ * serves, when its server revconfig says `[login] check_crcs = 1`
+ * (torirs_server_revconfig.h). `body` is the decrypted XTEA body, whose last
+ * 4 * count bytes are the CRC block in the revision's slots
+ * (login_osrs_block.h). The comparison is with the JS5 store's master index:
+ * what a JS5 client would download to match.
+ *
+ * A mismatch is answered with the revision's "game updated" response
+ * (OSRS_LOGINRES_CLIENT_OUT_OF_DATE, 6: the profile's "RuneScape has been
+ * updated!" text) before anything is raised, so no session or player is
+ * made; the log names every index that differs. 1 after such a refusal, 0
+ * when the login goes on (also with the check off).
+ */
+static int
+login_crcs_refused(
+    struct ToriRSServerSession* session,
+    struct ToriRSServer* srv,
+    const uint8_t* body,
+    int body_len,
+    const char* user)
+{
+    const struct ToriRSServerRevconfig* rc = ToriRSServer_Revconfig();
+    const struct ToriRSServerWire* wire;
+    struct OsrsLoginCrcLayout layout;
+    uint32_t sent[OSRS_LOGIN_CRC_MAX];
+    uint8_t present[OSRS_LOGIN_CRC_MAX];
+    uint32_t served[OSRS_LOGIN_CRC_MAX];
+    int served_count;
+    char differ[512];
+    size_t used = 0;
+    int differing = 0;
+    uint8_t refused = OSRS_LOGINRES_CLIENT_OUT_OF_DATE;
+
+    assert(session);
+    assert(body);
+    assert(user);
+    if( !rc || !rc->check_crcs )
+        return 0;
+    wire = (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
+    layout = osrs_login_crc_layout(wire->revision);
+    memset(served, 0, sizeof(served));
+    served_count = ToriRSServer_SessionJs5ReferenceCrcs(served, OSRS_LOGIN_CRC_MAX);
+    differ[0] = '\0';
+    if( body_len < 4 * layout.count )
+    {
+        snprintf(differ, sizeof(differ), " the block is %d bytes, too short for its %d CRCs",
+                 body_len, layout.count);
+        differing = 1;
+    }
+    else if( served_count <= 0 )
+    {
+        snprintf(differ, sizeof(differ), " this world's JS5 store has no master index to check "
+                                         "them against");
+        differing = 1;
+    }
+    else
+    {
+        osrs_login_crc_decode(layout, body + body_len - 4 * layout.count, sent, present);
+        for( int index = 0; index < OSRS_LOGIN_CRC_MAX; index++ )
+        {
+            uint32_t want = index < served_count ? served[index] : 0u;
+
+            if( !present[index] || sent[index] == want )
+                continue;
+            differing++;
+            if( used < sizeof(differ) )
+                used += (size_t)snprintf(differ + used, sizeof(differ) - used,
+                                         " index %d (client %08x, served %08x)", index,
+                                         (unsigned)sent[index], (unsigned)want);
+        }
+    }
+    if( !differing )
+        return 0;
+    fprintf(stderr,
+            "torirsserver: login refused for '%s': its cache is not the client cache this world "
+            "serves (wire %s, CRC slots from %s):%s; answered %d (game updated)\n",
+            user, wire->name, layout.source, differ, refused);
+    ToriRSServer_SessionSend(session, &refused, 1);
+    session->state = TORIRSSERVER_SESSION_DEAD;
+    return 1;
 }
 
 /* Everything a login does once its password (if any) is settled: the name,
@@ -1116,11 +1230,9 @@ step_login(
          * we just recovered. Decrypting in place is safe: the block is fully
          * buffered by the length check above and consumed immediately after.
          *
-         * The rest of the body -- window state, uuid, host platform stats and
-         * 23 archive CRCs -- is read by nothing here. That is a decision, not
-         * an oversight: this server verifies no cache CRCs, so parsing them
-         * would produce values with no consumer. The fields are documented in
-         * loginblock.h for whenever one appears.
+         * The rest of the body -- window state, uuid, host platform stats --
+         * is read by nothing here, and the archive CRCs at its end only when
+         * the server revconfig turns the check on (login_crcs_refused).
          */
         snprintf(user, sizeof(user), "%s", "Player");
         if( body_len > 0 && body_off + body_len <= session->in_len )
@@ -1131,7 +1243,11 @@ step_login(
             rsprot_gjstr_copy(&body, user, sizeof(user));
             if( !rsprot_buf_ok(&body) || !user[0] )
                 snprintf(user, sizeof(user), "%s", "Player");
+            if( login_crcs_refused(session, srv, session->in + body_off, body_len, user) )
+                return 1;
         }
+        else if( login_crcs_refused(session, srv, session->in, 0, user) )
+            return 1;
     }
     else if( session->reconnect )
     {

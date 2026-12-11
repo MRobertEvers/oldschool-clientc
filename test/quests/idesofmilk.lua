@@ -37,7 +37,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb20106_cowquest",
+            varp = "varbit_cowquest",
             constants = {
                 not_started = 0, started = 1, empire = 2, investigate = 3, book = 4,
                 book_given = 5, drink1 = 6, drank1 = 8, duke = 10, gillie2 = 12,
@@ -106,7 +106,7 @@ return {
         talk("talkToGillie", "gillie_the_milkmaid", "options")
         t.exec("talkToGillie.productive", t.chat.choose, "Can you share what makes your cows so productive?")
         drain("talkToGillie.happiness")
-        t.exec("var.gillieInformation", t.var.await, "varb20107_cowquest_gillie_information", 1, 5)
+        t.exec("var.gillieInformation", t.var.await, "varbit_cowquest_gillie_information", 1, 5)
         field_out("talkToSeth")
 
         t.exec("goto-talkToSeth.yardGate", t.player.goto_tile, 3239, 3296, 0)
@@ -123,7 +123,7 @@ return {
             far_ok = function(tt) return tt.x <= 3224 end, far_desc = "in Seth's room, x <= 3224" })
         talk("talkToSeth", "favour_seth_groats")
         t.exec("quest.stage.book", t.quest.expect_stage, "book")
-        t.exec("var.sethInformation", t.var.await, "varb20108_cowquest_seth_information", 1, 5)
+        t.exec("var.sethInformation", t.var.await, "varbit_cowquest_seth_information", 1, 5)
 
         -- -------------------------------------------------------------
         -- The shelf and the book (4325 [427..440])
@@ -259,11 +259,11 @@ return {
         talk("collectRewards", "gillie_the_milkmaid")
         t.exec("reward.cowbellAmulet", t.inv.expect_has, "cowbell_amulet_empty", 1)
         t.exec("reward.lamp", t.inv.expect_has, "cowboss_reward_lamp", 1)
-        t.exec("var.reward", t.var.await, "varb20109_cowquest_reward", 1, 5)
+        t.exec("var.reward", t.var.await, "varbit_cowquest_reward", 1, 5)
 
         t.exec("rubLamp", t.player.inv_op, "cowboss_reward_lamp", 1)
         t.exec("rubLamp.skill", t.chat.play, { "options", "choose:More options...", "options", "choose:Prayer", "options", "choose:Yes.", "mesbox:Your wish has been granted!" })
-        t.exec("var.lampUsed", t.var.await, "varb20110_cowboss_reward_lamp", 1, 5)
+        t.exec("var.lampUsed", t.var.await, "varbit_cowboss_reward_lamp", 1, 5)
 
         t.finish(0)
     end,

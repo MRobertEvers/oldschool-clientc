@@ -123,7 +123,7 @@ return {
         -- is a prerequisite of this quest chain (Underground Pass -> Regicide
         -- -> Roving Elves -> Part I) and gates the HQ door's own branches.
         "::complete quest_plaguecity",
-        "::setvar varp165_elenaquest ^elena_complete_read_scroll",
+        "::setvar varp_elenaquest ^elena_complete_read_scroll",
         "::complete quest_biohazard",
         "::setlevel magic 51",
         "::give lawrune 4",
@@ -141,7 +141,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1103_mourning_quest_main",
+            varp = "varbit_mourning_quest_main",
             constants = {
                 not_started = 0,
                 briefed = 10,
@@ -193,7 +193,7 @@ return {
             h.expect_var(name, var, "0: dark", function(v) return v == 0 end)
         end
         function h.stage_is(name, want)
-            h.expect_var(name, "varb1103_mourning_quest_main", tostring(want), function(v) return v == want end)
+            h.expect_var(name, "varbit_mourning_quest_main", tostring(want), function(v) return v == want end)
         end
         function h.count_at_least(name, obj, n)
             local r, c = t.inv.count(obj)
@@ -614,7 +614,7 @@ return {
             "player:And that's it?",
             "npc:Yes, that is all.",
         })
-        local told_result, told_val = t.var.server("varb1104_mourning_arianwyn_told")
+        local told_result, told_val = t.var.server("varbit_mourning_arianwyn_told")
         t.check("talkToArianwynAfterGivingCrystal.told", told_result == "ok" and told_val == 1,
             "var.server(mourning_arianwyn_told) -> " .. tostring(told_result) .. " " .. tostring(told_val))
 
@@ -665,7 +665,7 @@ return {
         local p1_mirrors_result, p1_mirrors = t.inv.count("mourning_mirror")
         t.check("p1.dispenser.mirrors", p1_mirrors_result == "ok" and p1_mirrors == 4,
             "inv.count(mourning_mirror) -> " .. tostring(p1_mirrors_result) .. " " .. tostring(p1_mirrors) .. " expected 4")
-        local parts1_result, parts1_val = t.var.server("varb1112_mourning_temple_parts_1")
+        local parts1_result, parts1_val = t.var.server("varbit_mourning_temple_parts_1")
         t.check("p1.dispenser.parts1", parts1_result == "ok" and parts1_val == 1,
             "var.server(mourning_temple_parts_1) -> " .. tostring(parts1_result) .. " " .. tostring(parts1_val))
 
@@ -675,7 +675,7 @@ return {
         h.place("p1.pillar1.place", "mourning_mirror", pillar29)
         t.exec("p1.pillar1.turn_open", t.player.click_loc, "mourning_temple_pillar_2_9", 1)
         t.exec("p1.pillar1.turn_choose", t.chat.play, { "choose:North." })
-        h.lit("p1.pillar1.edge", "varb1203_mourning_light_temple_2_7_9")
+        h.lit("p1.pillar1.edge", "varbit_mourning_light_temple_2_7_9")
 
         -- Pillar 2 (2_7): mirror, point west.
         local pillar27 = t.player.by_symbol("loc", "mourning_temple_pillar_2_7")
@@ -683,7 +683,7 @@ return {
         h.place("p1.pillar2.place", "mourning_mirror", pillar27)
         t.exec("p1.pillar2.turn_open", t.player.click_loc, "mourning_temple_pillar_2_7", 1)
         t.exec("p1.pillar2.turn_choose", t.chat.play, { "choose:West." })
-        h.lit("p1.pillar2.edge", "varb1201_mourning_light_temple_2_6_7")
+        h.lit("p1.pillar2.edge", "varbit_mourning_light_temple_2_6_7")
 
         -- Pillar 3 (2_6): mirror, point south.
         local pillar26 = t.player.by_symbol("loc", "mourning_temple_pillar_2_6")
@@ -691,13 +691,13 @@ return {
         h.place("p1.pillar3.place", "mourning_mirror", pillar26)
         t.exec("p1.pillar3.turn_open", t.player.click_loc, "mourning_temple_pillar_2_6", 1)
         t.exec("p1.pillar3.turn_choose", t.chat.play, { "choose:South." })
-        h.lit("p1.pillar3.edge", "varb1202_mourning_light_temple_2_6_11")
+        h.lit("p1.pillar3.edge", "varbit_mourning_light_temple_2_6_11")
 
         -- Pillar 4 (2_11): yellow crystal -- single action, no turn.
         local pillar211 = t.player.by_symbol("loc", "mourning_temple_pillar_2_11")
         t.exec("goto-p1.pillar4", t.player.goto_tile, 1898, 4629, 1)
         h.place("p1.pillar4.crystal", "mourning_crystal_yellow", pillar211)
-        h.lit("p1.pillar4.edge", "varb1207_mourning_light_temple_2_11_15")
+        h.lit("p1.pillar4.edge", "varbit_mourning_light_temple_2_11_15")
 
         -- Pillar 5 (2_15): mirror, point east -- also lights the blue Door
         -- of Light (mourning_door_2_16_west).
@@ -706,8 +706,8 @@ return {
         h.place("p1.pillar5.place", "mourning_mirror", pillar215)
         t.exec("p1.pillar5.turn_open", t.player.click_loc, "mourning_temple_pillar_2_15", 1)
         t.exec("p1.pillar5.turn_choose", t.chat.play, { "choose:East." })
-        h.lit("p1.pillar5.edge", "varb1209_mourning_light_temple_2_15_east")
-        h.lit("p1.pillar5.door", "varb1162_mourning_door_2_16_west")
+        h.lit("p1.pillar5.edge", "varbit_mourning_light_temple_2_15_east")
+        h.lit("p1.pillar5.door", "varbit_mourning_door_2_16_west")
 
         -- The wall-support crossing (mend2_puzzle1.rs2's own
         -- [oploc1,mourning_temple_agility_hanging]) -- a real, same-plane
@@ -744,7 +744,7 @@ return {
         -- own documented seam for this exact room); 6 ticks, not 2.
         t.ticks(6)
         t.exec("p1.chest.search", t.player.click_loc, "mourning_temple_light_parts_2_open", 1)
-        local parts2_result, parts2_val = t.var.server("varb1113_mourning_temple_parts_2")
+        local parts2_result, parts2_val = t.var.server("varbit_mourning_temple_parts_2")
         t.check("p1.chest.parts2", parts2_result == "ok" and parts2_val == 1,
             "var.server(mourning_temple_parts_2) -> " .. tostring(parts2_result) .. " " .. tostring(parts2_val))
 
@@ -781,25 +781,25 @@ return {
             "inv.count(mourning_mirror) -> " .. tostring(p2_mirrors_result) .. " " .. tostring(p2_mirrors) .. " expected 8 (2 carried over from Puzzle 1's chest + 6 new)")
         -- The reset darkened Puzzle 1's beams, so the lit rows below are
         -- this puzzle's own presses.
-        h.dark("p2.dispenser.reset_2_7_9", "varb1203_mourning_light_temple_2_7_9")
-        h.dark("p2.dispenser.reset_2_6_7", "varb1201_mourning_light_temple_2_6_7")
+        h.dark("p2.dispenser.reset_2_7_9", "varbit_mourning_light_temple_2_7_9")
+        h.dark("p2.dispenser.reset_2_6_7", "varbit_mourning_light_temple_2_6_7")
 
         t.exec("goto-p2.pillar1", t.player.goto_tile, 1910, 4639, 1)
         h.place("p2.pillar1.place", "mourning_mirror", pillar29)
         t.exec("p2.pillar1.turn_open", t.player.click_loc, "mourning_temple_pillar_2_9", 1)
         t.exec("p2.pillar1.turn_choose", t.chat.play, { "choose:North." })
-        h.lit("p2.pillar1.edge", "varb1203_mourning_light_temple_2_7_9")
+        h.lit("p2.pillar1.edge", "varbit_mourning_light_temple_2_7_9")
 
         t.exec("goto-p2.pillar2", t.player.goto_tile, 1908, 4650, 1)
         h.place("p2.pillar2.place", "mourning_mirror", pillar27)
         t.exec("p2.pillar2.turn_open", t.player.click_loc, "mourning_temple_pillar_2_7", 1)
         t.exec("p2.pillar2.turn_choose", t.chat.play, { "choose:West." })
-        h.lit("p2.pillar2.edge", "varb1201_mourning_light_temple_2_6_7")
+        h.lit("p2.pillar2.edge", "varbit_mourning_light_temple_2_6_7")
 
         -- Pillar 3 (2_6): cyan crystal this time -- single action.
         t.exec("goto-p2.pillar3", t.player.goto_tile, 1898, 4649, 1)
         h.place("p2.pillar3.crystal", "mourning_crystal_cyan", pillar26)
-        h.lit("p2.pillar3.edge", "varb1199_mourning_light_temple_2_5_6")
+        h.lit("p2.pillar3.edge", "varbit_mourning_light_temple_2_5_6")
 
         -- Pillar 4 (2_5): mirror, point north.
         local pillar25 = t.player.by_symbol("loc", "mourning_temple_pillar_2_5")
@@ -807,7 +807,7 @@ return {
         h.place("p2.pillar4.place", "mourning_mirror", pillar25)
         t.exec("p2.pillar4.turn_open", t.player.click_loc, "mourning_temple_pillar_2_5", 1)
         t.exec("p2.pillar4.turn_choose", t.chat.play, { "choose:North." })
-        h.lit("p2.pillar4.edge", "varb1196_mourning_light_temple_2_2_5")
+        h.lit("p2.pillar4.edge", "varbit_mourning_light_temple_2_2_5")
 
         -- Pillar 5 (2_2): mirror, point east.
         local pillar22 = t.player.by_symbol("loc", "mourning_temple_pillar_2_2")
@@ -815,14 +815,14 @@ return {
         h.place("p2.pillar5.place", "mourning_mirror", pillar22)
         t.exec("p2.pillar5.turn_open", t.player.click_loc, "mourning_temple_pillar_2_2", 1)
         t.exec("p2.pillar5.turn_choose", t.chat.play, { "choose:East." })
-        h.lit("p2.pillar5.edge", "varb1195_mourning_light_temple_2_2_3")
+        h.lit("p2.pillar5.edge", "varbit_mourning_light_temple_2_2_3")
 
         -- Pillar 6 (2_3): yellow crystal -- single action, lights the
         -- magenta Door of Light.
         local pillar23 = t.player.by_symbol("loc", "mourning_temple_pillar_2_3")
         t.exec("goto-p2.pillar6", t.player.goto_tile, 1897, 4665, 1)
         h.place("p2.pillar6.crystal", "mourning_crystal_yellow", pillar23)
-        h.lit("p2.pillar6.edge", "varb1197_mourning_light_temple_2_3_east")
+        h.lit("p2.pillar6.edge", "varbit_mourning_light_temple_2_3_east")
 
         t.exec("goto-p2.door", t.player.goto_tile, 1910, 4665, 1)
         t.exec("p2.door.enter", t.player.click_loc, "mourning_door_2_4_west", 1)
@@ -831,7 +831,7 @@ return {
         t.exec("p2.chest.open", t.player.click_loc, "mourning_temple_light_parts_3_closed", 1)
         t.ticks(6)
         t.exec("p2.chest.search", t.player.click_loc, "mourning_temple_light_parts_3_open", 1)
-        local parts3_result, parts3_val = t.var.server("varb1114_mourning_temple_parts_3")
+        local parts3_result, parts3_val = t.var.server("varbit_mourning_temple_parts_3")
         t.check("p2.chest.parts3", parts3_result == "ok" and parts3_val == 1,
             "var.server(mourning_temple_parts_3) -> " .. tostring(parts3_result) .. " " .. tostring(parts3_val))
 
@@ -856,7 +856,7 @@ return {
         h.place("p3.pillar2_3.place", "mourning_mirror", pillar23)
         t.exec("p3.pillar2_3.turn_open", t.player.click_loc, "mourning_temple_pillar_2_3", 1)
         t.exec("p3.pillar2_3.turn_choose", t.chat.play, { "choose:Up or down...", "choose:Up." })
-        h.lit("p3.pillar2_3.edge", "varb1215_mourning_light_temple_2_3_up")
+        h.lit("p3.pillar2_3.edge", "varbit_mourning_light_temple_2_3_up")
 
         -- goUpLadderNorthForPuzzle3 (java:740): the north ladder, floor 1
         -- -> floor 2, lands in the isolated northRoomF2 pocket
@@ -875,7 +875,7 @@ return {
         h.place("p3.pillar3_3.place", "mourning_mirror", pillar33)
         t.exec("p3.pillar3_3.turn_open", t.player.click_loc, "mourning_temple_pillar_3_3", 1)
         t.exec("p3.pillar3_3.turn_choose", t.chat.play, { "choose:West." })
-        h.lit("p3.pillar3_3.edge", "varb1230_mourning_light_temple_3_2_3")
+        h.lit("p3.pillar3_3.edge", "varbit_mourning_light_temple_3_2_3")
 
         -- goDownFromF2NorthRoomPuzzle3 (java:743): the north room is a
         -- pocket, reachable ONLY via its own ladder -- back down to floor 1
@@ -908,7 +908,7 @@ return {
         h.place("p3.pillar3_1.place", "mourning_mirror", pillar31)
         t.exec("p3.pillar3_1.turn_open", t.player.click_loc, "mourning_temple_pillar_3_1", 1)
         t.exec("p3.pillar3_1.turn_choose", t.chat.play, { "choose:Up or down...", "choose:Down." })
-        local door_e_result, door_e_val = t.var.server("varb1150_mourning_door_1_1_east")
+        local door_e_result, door_e_val = t.var.server("varbit_mourning_door_1_1_east")
         t.check("p3.door_yellow1.lit", door_e_result == "ok" and door_e_val == 1,
             "var.server(mourning_door_1_1_east) -> " .. tostring(door_e_result) .. " " .. tostring(door_e_val))
 
@@ -938,7 +938,7 @@ return {
         -- The pre-placed mirror in pillar_1_1 -- no item, turn only.
         t.exec("p3.pillar1_1.turn", t.player.click_loc, "mourning_temple_pillar_1_1", 1)
         t.exec("p3.pillar1_1.turn_choose", t.chat.play, { "choose:South." })
-        local door_s_result, door_s_val = t.var.server("varb1149_mourning_door_1_1_south")
+        local door_s_result, door_s_val = t.var.server("varbit_mourning_door_1_1_south")
         t.check("p3.door_yellow2.lit", door_s_result == "ok" and door_s_val == 1,
             "var.server(mourning_door_1_1_south) -> " .. tostring(door_s_result) .. " " .. tostring(door_s_val))
 
@@ -948,7 +948,7 @@ return {
         t.exec("p3.chest.open", t.player.click_loc, "mourning_temple_light_parts_5_closed", 1)
         t.ticks(6)
         t.exec("p3.chest.search", t.player.click_loc, "mourning_temple_light_parts_5_open", 1)
-        local parts5_result, parts5_val = t.var.server("varb1116_mourning_temple_parts_5")
+        local parts5_result, parts5_val = t.var.server("varbit_mourning_temple_parts_5")
         t.check("p3.chest.parts5", parts5_result == "ok" and parts5_val == 1,
             "var.server(mourning_temple_parts_5) -> " .. tostring(parts5_result) .. " " .. tostring(parts5_val))
 
@@ -993,7 +993,7 @@ return {
         t.exec("p4.pillar2_6.take", t.player.click_loc, "mourning_temple_pillar_2_6", 1)
         t.ticks(2)
         h.place("p4.pillar2_6.yellow", "mourning_crystal_yellow", pillar26)
-        h.lit("p4.edge2_5_6", "varb1199_mourning_light_temple_2_5_6")
+        h.lit("p4.edge2_5_6", "varbit_mourning_light_temple_2_5_6")
 
         -- goUpToFloor2Puzzle4 (java:780): the south straight stairs again,
         -- floor 1 -> floor 2.
@@ -1010,7 +1010,7 @@ return {
         t.ticks(2)
         t.exec("p4.pillar3_1.turn", t.player.click_loc, "mourning_temple_pillar_3_1", 1)
         t.exec("p4.pillar3_1.turn_choose", t.chat.play, { "choose:South." })
-        h.lit("p4.edge3_1_8", "varb1229_mourning_light_temple_3_1_8")
+        h.lit("p4.edge3_1_8", "varbit_mourning_light_temple_3_1_8")
         -- "Run all the way south, then place Mirror #8 to shine the light down"
         local pillar313 = t.player.by_symbol("loc", "mourning_temple_pillar_3_13")
         t.exec("goto-p4.pillar3_13", t.player.goto_tile, 1860, 4614, 2)
@@ -1018,7 +1018,7 @@ return {
         h.place("p4.pillar3_13.place", "mourning_mirror", pillar313)
         t.exec("p4.pillar3_13.turn", t.player.click_loc, "mourning_temple_pillar_3_13", 1)
         t.exec("p4.pillar3_13.turn_choose", t.chat.play, { "choose:Up or down...", "choose:Down." })
-        h.lit("p4.door_cyan_north.lit", "varb1152_mourning_door_1_13_north")
+        h.lit("p4.door_cyan_north.lit", "varbit_mourning_door_1_13_north")
 
         -- goDownFromF2Puzzle4 (java:786): the south straight stairs down,
         -- floor 2 -> floor 1, to reach the rope.
@@ -1079,7 +1079,7 @@ return {
         t.ticks(6)
         t.exec("p4.chest.search", t.player.click_loc, "mourning_temple_light_parts_4_open", 1)
         t.ticks(2)
-        local parts4_result, parts4_val = t.var.server("varb1115_mourning_temple_parts_4")
+        local parts4_result, parts4_val = t.var.server("varbit_mourning_temple_parts_4")
         t.check("p4.chest.parts4", parts4_result == "ok" and parts4_val == 1,
             "var.server(mourning_temple_parts_4) -> " .. tostring(parts4_result) .. " " .. tostring(parts4_val))
         h.count_at_least("p4.chest.blue", "mourning_crystal_blue", 1)
@@ -1142,30 +1142,30 @@ return {
         h.place("p5.pillar1.place", "mourning_mirror", pillar29)
         t.exec("p5.pillar1.turn", t.player.click_loc, "mourning_temple_pillar_2_9", 1)
         t.exec("p5.pillar1.point", t.chat.choose, "North.")
-        h.lit("p5.pillar1.edge", "varb1203_mourning_light_temple_2_7_9")
+        h.lit("p5.pillar1.edge", "varbit_mourning_light_temple_2_7_9")
 
         t.exec("goto.p5.pillar2", t.player.goto_tile, 1908, 4650, 1) -- pillar 2_7
         h.place("p5.pillar2.place", "mourning_mirror", pillar27)
         t.exec("p5.pillar2.turn", t.player.click_loc, "mourning_temple_pillar_2_7", 1)
         t.exec("p5.pillar2.point", t.chat.choose, "West.")
-        h.lit("p5.pillar2.edge", "varb1201_mourning_light_temple_2_6_7")
+        h.lit("p5.pillar2.edge", "varbit_mourning_light_temple_2_6_7")
 
         t.exec("goto.p5.pillar3", t.player.goto_tile, 1898, 4649, 1) -- pillar 2_6
         h.place("p5.pillar3.place", "mourning_mirror", pillar26)
         t.exec("p5.pillar3.turn", t.player.click_loc, "mourning_temple_pillar_2_6", 1)
         t.exec("p5.pillar3.point", t.chat.choose, "South.")
-        h.lit("p5.pillar3.edge", "varb1202_mourning_light_temple_2_6_11")
+        h.lit("p5.pillar3.edge", "varbit_mourning_light_temple_2_6_11")
 
         t.exec("goto.p5.pillar4", t.player.goto_tile, 1898, 4629, 1) -- pillar 2_11
         h.place("p5.pillar4.place", "mourning_crystal_yellow", pillar211)
-        h.lit("p5.pillar4.edge", "varb1207_mourning_light_temple_2_11_15")
+        h.lit("p5.pillar4.edge", "varbit_mourning_light_temple_2_11_15")
 
         t.exec("goto.p5.pillar5", t.player.goto_tile, 1898, 4614, 1) -- pillar 2_15
         h.place("p5.pillar5.place", "mourning_mirror", pillar215)
         t.exec("p5.pillar5.turn", t.player.click_loc, "mourning_temple_pillar_2_15", 1)
         t.exec("p5.pillar5.point", t.chat.choose, "East.")
-        h.lit("p5.pillar5.edge", "varb1209_mourning_light_temple_2_15_east")
-        h.lit("p5.pillar5.door", "varb1162_mourning_door_2_16_west")
+        h.lit("p5.pillar5.edge", "varbit_mourning_light_temple_2_15_east")
+        h.lit("p5.pillar5.door", "varbit_mourning_door_2_16_west")
 
         -- The wall-support crossing, out, carrying the blue crystal.
         t.exec("goto.p5.crossing_out", t.player.goto_tile, 1901, 4612, 1) -- near bank
@@ -1191,7 +1191,7 @@ return {
         t.ticks(2)
         local pillar216 = t.player.by_symbol("loc", "mourning_temple_pillar_2_16")
         h.place("p5.pillar6.place", "mourning_crystal_blue", pillar216)
-        h.lit("p5.pillar6.edge", "varb1211_mourning_light_temple_2_16_north")
+        h.lit("p5.pillar6.edge", "varbit_mourning_light_temple_2_16_north")
 
         t.exec("p5.crossing.door_out", t.player.click_loc, "mourning_door_2_16_west", 1)
 
@@ -1212,7 +1212,7 @@ return {
         t.exec("goto.p5.pillar5b", t.player.goto_tile, 1898, 4612, 1) -- pillar 2_15 again
         t.exec("p5.pillar5.remove", t.player.click_loc, "mourning_temple_pillar_2_15", 1)
         h.count_at_least("p5.pillar5.mirror_returned", "mourning_mirror", 7)
-        h.dark("p5.pillar5.edge_cleared", "varb1209_mourning_light_temple_2_15_east")
+        h.dark("p5.pillar5.edge_cleared", "varbit_mourning_light_temple_2_15_east")
 
         -- Re-turn pillar 3 (2_6) Up -- the object's SECOND real interaction
         -- this session (South, above, was the first). parity1h once saw its
@@ -1223,7 +1223,7 @@ return {
         t.exec("p5.pillar3.turn_up", t.player.click_loc, "mourning_temple_pillar_2_6", 1)
         t.exec("p5.pillar3.point_up.menu", t.chat.choose, "Up or down...")
         t.exec("p5.pillar3.point_up", t.chat.choose, "Up.")
-        h.lit("p5.pillar3.edge_up", "varb1217_mourning_light_temple_2_6_up")
+        h.lit("p5.pillar3.edge_up", "varbit_mourning_light_temple_2_6_up")
 
         -- goUpToFloor2Puzzle5: the south straight stairs, floor 1 -> floor 2.
         t.exec("goto.southStairsApproach5", t.player.goto_tile, 1896, 4620, 1) -- the south stairs
@@ -1264,12 +1264,12 @@ return {
         h.place("p5.pillar7.place", "mourning_mirror", pillar36)
         t.exec("p5.pillar7.turn", t.player.click_loc, "mourning_temple_pillar_3_6", 1)
         t.exec("p5.pillar7.point", t.chat.choose, "South.")
-        h.lit("p5.pillar7.edge", "varb1238_mourning_light_temple_3_6_11")
+        h.lit("p5.pillar7.edge", "varbit_mourning_light_temple_3_6_11")
 
         t.exec("goto.p5.pillar8", t.player.goto_tile, 1897, 4628, 2) -- pillar 3_11
         local pillar311 = t.player.by_symbol("loc", "mourning_temple_pillar_3_11")
         h.place("p5.pillar8.place", "mourning_fractured_crystal_1", pillar311)
-        h.lit("p5.pillar8.edge", "varb1241_mourning_light_temple_3_10_11")
+        h.lit("p5.pillar8.edge", "varbit_mourning_light_temple_3_10_11")
 
         t.exec("goto.p5.pillar9", t.player.goto_tile, 1888, 4628, 2) -- pillar 3_10
         local pillar310 = t.player.by_symbol("loc", "mourning_temple_pillar_3_10")
@@ -1277,14 +1277,14 @@ return {
         t.exec("p5.pillar9.turn", t.player.click_loc, "mourning_temple_pillar_3_10", 1)
         t.exec("p5.pillar9.point.updown", t.chat.choose, "Up or down...")
         t.exec("p5.pillar9.point", t.chat.choose, "Down.")
-        h.lit("p5.pillar9.edge", "varb1221_mourning_light_temple_2_10_up")
+        h.lit("p5.pillar9.edge", "varbit_mourning_light_temple_2_10_up")
 
         t.exec("goto.p5.pillar10", t.player.goto_tile, 1897, 4613, 2) -- pillar 3_15
         local pillar315 = t.player.by_symbol("loc", "mourning_temple_pillar_3_15")
         h.place("p5.pillar10.place", "mourning_mirror", pillar315)
         t.exec("p5.pillar10.turn", t.player.click_loc, "mourning_temple_pillar_3_15", 1)
         t.exec("p5.pillar10.point", t.chat.choose, "East.")
-        h.lit("p5.pillar10.edge", "varb1247_mourning_light_temple_3_15_16")
+        h.lit("p5.pillar10.edge", "varbit_mourning_light_temple_3_15_16")
 
         t.exec("goto.p5.pillar11", t.player.goto_tile, 1914, 4613, 2) -- pillar 3_16
         local pillar316 = t.player.by_symbol("loc", "mourning_temple_pillar_3_16")
@@ -1292,7 +1292,7 @@ return {
         t.exec("p5.pillar11.turn", t.player.click_loc, "mourning_temple_pillar_3_16", 1)
         t.exec("p5.pillar11.point.updown", t.chat.choose, "Up or down...")
         t.exec("p5.pillar11.point", t.chat.choose, "Down.")
-        h.lit("p5.pillar11.edge", "varb1227_mourning_light_temple_2_16_up")
+        h.lit("p5.pillar11.edge", "varbit_mourning_light_temple_2_16_up")
 
         -- goDownFromF2Puzzle5: the south straight stairs down, floor 2 ->
         -- floor 1.
@@ -1326,14 +1326,14 @@ return {
         h.place("p5.pillar12.place", "mourning_mirror", pillar110)
         t.exec("p5.pillar12.turn", t.player.click_loc, "mourning_temple_pillar_1_10", 1)
         t.exec("p5.pillar12.point", t.chat.choose, "South.")
-        h.lit("p5.pillar12.edge", "varb1172_mourning_light_temple_1_10_14")
+        h.lit("p5.pillar12.edge", "varbit_mourning_light_temple_1_10_14")
 
         t.exec("goto.p5.pillar13", t.player.goto_tile, 1887, 4614, 0) -- pillar 1_14
         local pillar114 = t.player.by_symbol("loc", "mourning_temple_pillar_1_14")
         h.place("p5.pillar13.place", "mourning_mirror", pillar114)
         t.exec("p5.pillar13.turn", t.player.click_loc, "mourning_temple_pillar_1_14", 1)
         t.exec("p5.pillar13.point", t.chat.choose, "East.")
-        h.lit("p5.pillar13.edge", "varb1177_mourning_light_temple_1_14_east")
+        h.lit("p5.pillar13.edge", "varbit_mourning_light_temple_1_14_east")
 
         -- puzzle5Pillar14 ("Enter the south east room", java:846): the lit
         -- west doorway (mourning_door_1_16_west, 1912,4613,0) is the real
@@ -1360,7 +1360,7 @@ return {
         h.place("p5.pillar14.place", "mourning_mirror", pillar116)
         t.exec("p5.pillar14.turn", t.player.click_loc, "mourning_temple_pillar_1_16", 1)
         t.exec("p5.pillar14.point", t.chat.choose, "North.")
-        h.lit("p5.pillar14.edge", "varb1179_mourning_light_temple_1_16_north")
+        h.lit("p5.pillar14.edge", "varbit_mourning_light_temple_1_16_north")
 
         -- searchMagentaYellowChest ("Search the chest ... north of you",
         -- java:849): the lit north doorway (mourning_door_1_16_north,
@@ -1375,7 +1375,7 @@ return {
         h.note_count("p5.chest.mirrors", "mourning_mirror")
         h.note_count("p5.chest.fractured", "mourning_fractured_crystal_1")
         h.count_at_least("p5.chest.fractured2", "mourning_fractured_crystal_2", 1)
-        local parts6_result, parts6_val = t.var.server("varb1117_mourning_temple_parts_6")
+        local parts6_result, parts6_val = t.var.server("varbit_mourning_temple_parts_6")
         t.check("p5.chest.parts6", parts6_result == "ok" and parts6_val == 1,
             "var.server(mourning_temple_parts_6) -> " .. tostring(parts6_result) .. " " .. tostring(parts6_val))
 
@@ -1441,7 +1441,7 @@ return {
         h.place("p6.pillar1.place", "mourning_mirror", pillar29)
         t.exec("p6.pillar1.turn", t.player.click_loc, "mourning_temple_pillar_2_9", 1)
         t.exec("p6.pillar1.point", t.chat.choose, "North.")
-        h.lit("p6.pillar1.edge", "varb1203_mourning_light_temple_2_7_9")
+        h.lit("p6.pillar1.edge", "varbit_mourning_light_temple_2_7_9")
 
         -- Pillar 2 (2_7): NEW "down" branch on Puzzle 1's own object.
         t.exec("goto.p6.pillar2", t.player.goto_tile, 1908, 4650, 1) -- pillar 2_7
@@ -1449,7 +1449,7 @@ return {
         t.exec("p6.pillar2.turn", t.player.click_loc, "mourning_temple_pillar_2_7", 1)
         t.exec("p6.pillar2.point.updown", t.chat.choose, "Up or down...")
         t.exec("p6.pillar2.point", t.chat.choose, "Down.")
-        h.lit("p6.pillar2.edge", "varb1186_mourning_light_temple_1_7_up")
+        h.lit("p6.pillar2.edge", "varbit_mourning_light_temple_1_7_up")
 
         -- goDownFromF1Puzzle6: the east circle staircase down, floor 1 ->
         -- ground floor.
@@ -1467,14 +1467,14 @@ return {
         h.place("p6.pillar3.place", "mourning_mirror", pillar17)
         t.exec("p6.pillar3.turn", t.player.click_loc, "mourning_temple_pillar_1_7", 1)
         t.exec("p6.pillar3.point", t.chat.choose, "West.")
-        h.lit("p6.pillar3.edge", "varb1169_mourning_light_temple_1_6_7")
+        h.lit("p6.pillar3.edge", "varbit_mourning_light_temple_1_6_7")
 
         -- Pillar 4 (1_6, floor 0): fractured crystal 2, splits north/south.
         t.exec("goto.p6.pillar4", t.player.goto_tile, 1898, 4649, 0) -- pillar 1_6
         local pillar16 = t.player.by_symbol("loc", "mourning_temple_pillar_1_6")
         h.place("p6.pillar4.place", "mourning_fractured_crystal_2", pillar16)
-        h.lit("p6.pillar4.edge_north", "varb1167_mourning_light_temple_1_3_6")
-        h.lit("p6.pillar4.edge_south", "varb1170_mourning_light_temple_1_6_11")
+        h.lit("p6.pillar4.edge_north", "varbit_mourning_light_temple_1_3_6")
+        h.lit("p6.pillar4.edge_south", "varbit_mourning_light_temple_1_6_11")
 
         -- Pillar 5 (1_3, floor 0): brand new object, point up.
         t.exec("goto.p6.pillar5", t.player.goto_tile, 1897, 4665, 0) -- pillar 1_3
@@ -1483,14 +1483,14 @@ return {
         t.exec("p6.pillar5.turn", t.player.click_loc, "mourning_temple_pillar_1_3", 1)
         t.exec("p6.pillar5.point.updown", t.chat.choose, "Up or down...")
         t.exec("p6.pillar5.point", t.chat.choose, "Up.")
-        h.lit("p6.pillar5.edge", "varb1183_mourning_light_temple_1_3_up")
+        h.lit("p6.pillar5.edge", "varbit_mourning_light_temple_1_3_up")
 
         -- Pillar 6 (1_11, floor 0): fractured crystal 1, splits west/east.
         t.exec("goto.p6.pillar6", t.player.goto_tile, 1897, 4628, 0) -- pillar 1_11
         local pillar111 = t.player.by_symbol("loc", "mourning_temple_pillar_1_11")
         h.place("p6.pillar6.place", "mourning_fractured_crystal_1", pillar111)
-        h.lit("p6.pillar6.edge_west", "varb1171_mourning_light_temple_1_10_11")
-        h.lit("p6.pillar6.edge_east", "varb1173_mourning_light_temple_1_11_12")
+        h.lit("p6.pillar6.edge_west", "varbit_mourning_light_temple_1_10_11")
+        h.lit("p6.pillar6.edge_east", "varbit_mourning_light_temple_1_11_12")
 
         -- Pillar 7 (1_10, floor 0): NEW "up" branch on Puzzle 5's own object.
         t.exec("goto.p6.pillar7", t.player.goto_tile, 1887, 4627, 0) -- pillar 1_10
@@ -1498,7 +1498,7 @@ return {
         t.exec("p6.pillar7.turn", t.player.click_loc, "mourning_temple_pillar_1_10", 1)
         t.exec("p6.pillar7.point.updown", t.chat.choose, "Up or down...")
         t.exec("p6.pillar7.point", t.chat.choose, "Up.")
-        h.lit("p6.pillar7.edge", "varb1187_mourning_light_temple_1_10_up")
+        h.lit("p6.pillar7.edge", "varbit_mourning_light_temple_1_10_up")
 
         -- Pillar 8 (1_12, floor 0): brand new object, point up.
         t.exec("goto.p6.pillar8", t.player.goto_tile, 1908, 4628, 0) -- pillar 1_12
@@ -1507,10 +1507,10 @@ return {
         t.exec("p6.pillar8.turn", t.player.click_loc, "mourning_temple_pillar_1_12", 1)
         t.exec("p6.pillar8.point.updown", t.chat.choose, "Up or down...")
         t.exec("p6.pillar8.point", t.chat.choose, "Up.")
-        h.lit("p6.pillar8.edge", "varb1189_mourning_light_temple_1_12_up")
+        h.lit("p6.pillar8.edge", "varbit_mourning_light_temple_1_12_up")
 
         -- Pillar 7's up turn sends the column-10 beam up green (f0r1c2U).
-        h.lit("p6.pillar7.green_rises", "varb1221_mourning_light_temple_2_10_up")
+        h.lit("p6.pillar7.green_rises", "varbit_mourning_light_temple_2_10_up")
 
         -- Back up to floor 1 (east circle) for the rest of Puzzle 6.
         t.exec("goto.eastCircleApproach7", t.player.goto_tile, 1905, 4639, 0) -- the east circle stairs
@@ -1526,7 +1526,7 @@ return {
         t.ticks(2)
         local pillar23b = t.player.by_symbol("loc", "mourning_temple_pillar_2_3")
         h.place("p6.pillar9.place", "mourning_crystal_yellow", pillar23b)
-        h.lit("p6.pillar9.edge", "varb1215_mourning_light_temple_2_3_up")
+        h.lit("p6.pillar9.edge", "varbit_mourning_light_temple_2_3_up")
         h.count_is("p6.pillar9.yellow_gone", "mourning_crystal_yellow", 0)
 
         -- goUpNorthLadderToF2Puzzle6: the north ladder, floor 1 -> floor 2
@@ -1545,7 +1545,7 @@ return {
         h.place("p6.pillar10.place", "mourning_mirror", pillar33)
         t.exec("p6.pillar10.turn", t.player.click_loc, "mourning_temple_pillar_3_3", 1)
         t.exec("p6.pillar10.point", t.chat.choose, "West.")
-        h.lit("p6.pillar10.edge", "varb1230_mourning_light_temple_3_2_3")
+        h.lit("p6.pillar10.edge", "varbit_mourning_light_temple_3_2_3")
 
         -- goDownNorthLadderToF1Puzzle6: back down to floor 1 (the north room
         -- is a pocket, same as Puzzle 3), then goUpToFloor2Puzzle6 (south
@@ -1572,7 +1572,7 @@ return {
         h.place("p6.pillar11.place", "mourning_mirror", pillar310)
         t.exec("p6.pillar11.turn", t.player.click_loc, "mourning_temple_pillar_3_10", 1)
         t.exec("p6.pillar11.point", t.chat.choose, "West.")
-        h.lit("p6.pillar11.edge", "varb1243_mourning_light_temple_3_10_west")
+        h.lit("p6.pillar11.edge", "varbit_mourning_light_temple_3_10_west")
 
         -- Pillar 12 (3_12): Mirror #9 west.
         t.exec("goto.p6.pillar12", t.player.goto_tile, 1909, 4629, 2) -- pillar 3_12
@@ -1581,7 +1581,7 @@ return {
         h.place("p6.pillar12.place", "mourning_mirror", pillar312)
         t.exec("p6.pillar12.turn", t.player.click_loc, "mourning_temple_pillar_3_12", 1)
         t.exec("p6.pillar12.point", t.chat.choose, "West.")
-        h.lit("p6.pillar12.edge", "varb1244_mourning_light_temple_3_11_12")
+        h.lit("p6.pillar12.edge", "varbit_mourning_light_temple_3_11_12")
 
         -- Pillar 13 (3_11): Mirror #10 north.
         t.exec("goto.p6.pillar13", t.player.goto_tile, 1898, 4629, 2) -- pillar 3_11
@@ -1589,7 +1589,7 @@ return {
         h.place("p6.pillar13.place", "mourning_mirror", pillar311)
         t.exec("p6.pillar13.turn", t.player.click_loc, "mourning_temple_pillar_3_11", 1)
         t.exec("p6.pillar13.point", t.chat.choose, "North.")
-        h.lit("p6.pillar13.edge", "varb1238_mourning_light_temple_3_6_11")
+        h.lit("p6.pillar13.edge", "varbit_mourning_light_temple_3_6_11")
 
         -- goDownToMiddleFromSouthPuzzle6 / goUpFromMiddleToNorthPuzzle6: the
         -- same south-circle-down, north-circle-up shuffle Puzzle 5 used, to
@@ -1616,14 +1616,14 @@ return {
         h.place("p6.pillar14.place", "mourning_mirror", pillar36)
         t.exec("p6.pillar14.turn", t.player.click_loc, "mourning_temple_pillar_3_6", 1)
         t.exec("p6.pillar14.point", t.chat.choose, "West.")
-        h.lit("p6.pillar14.edge", "varb1234_mourning_light_temple_3_5_6")
+        h.lit("p6.pillar14.edge", "varbit_mourning_light_temple_3_5_6")
 
         -- Pillar 15 (3_5): the blue crystal.
         t.exec("goto.p6.pillar15", t.player.goto_tile, 1887, 4649, 2) -- pillar 3_5
         t.ticks(2)
         local pillar35 = t.player.by_symbol("loc", "mourning_temple_pillar_3_5")
         h.place("p6.pillar15.place", "mourning_crystal_blue", pillar35)
-        h.lit("p6.pillar15.edge", "varb1235_mourning_light_temple_3_5_west")
+        h.lit("p6.pillar15.edge", "varbit_mourning_light_temple_3_5_west")
 
         -- Pillar 16 (3_1): Mirror #12 south (existing Puzzle 3/4 code), red.
         t.exec("goto.p6.pillar16", t.player.goto_tile, 1860, 4664, 2) -- pillar 3_1
@@ -1631,20 +1631,20 @@ return {
         h.place("p6.pillar16.place", "mourning_mirror", pillar31)
         t.exec("p6.pillar16.turn", t.player.click_loc, "mourning_temple_pillar_3_1", 1)
         t.exec("p6.pillar16.point", t.chat.choose, "South.")
-        h.lit("p6.pillar16.edge", "varb1229_mourning_light_temple_3_1_8")
+        h.lit("p6.pillar16.edge", "varbit_mourning_light_temple_3_1_8")
 
         -- Pillar 17 (3_8): Mirror #13 east, red.
         t.exec("goto.p6.pillar17", t.player.goto_tile, 1860, 4640, 2) -- pillar 3_8
         t.ticks(2)
-        h.note_var("p6.pillar17.door_1_b.before", "varb1157_mourning_door_1_b")
+        h.note_var("p6.pillar17.door_1_b.before", "varbit_mourning_door_1_b")
         local pillar38 = t.player.by_symbol("loc", "mourning_temple_pillar_3_8")
         h.place("p6.pillar17.place", "mourning_mirror", pillar38)
         t.exec("p6.pillar17.turn", t.player.click_loc, "mourning_temple_pillar_3_8", 1)
         t.exec("p6.pillar17.point", t.chat.choose, "East.")
-        h.lit("p6.pillar17.edge", "varb1239_mourning_light_temple_3_8_east")
-        h.lit("p6.pillar17.1_b_east", "varb1249_mourning_light_temple_1_b_east")
-        h.lit("p6.pillar17.door_1_b", "varb1157_mourning_door_1_b")
-        h.note_var("p6.pillar17.door_1_c", "varb1158_mourning_door_1_c")
+        h.lit("p6.pillar17.edge", "varbit_mourning_light_temple_3_8_east")
+        h.lit("p6.pillar17.1_b_east", "varbit_mourning_light_temple_1_b_east")
+        h.lit("p6.pillar17.door_1_b", "varbit_mourning_door_1_b")
+        h.note_var("p6.pillar17.door_1_c", "varbit_mourning_door_1_c")
 
         -- ==== the Death Altar leg, on the beams this run lit ====
         h.stage_is("altar.start.stage", 30)
@@ -1689,9 +1689,9 @@ return {
         -- "rotate Mirror #14 to shine the red light west"
         t.exec("altar.mirror14.turn", t.player.click_loc, "mourning_temple_pillar_1_b", 1)
         t.exec("altar.mirror14.west", t.chat.choose, "West.")
-        h.lit("altar.mirror14.1_b_west", "varb1250_mourning_light_temple_1_b_west")
-        h.lit("altar.mirror14.door_1_c", "varb1158_mourning_door_1_c")
-        h.note_var("altar.mirror14.door_1_b", "varb1157_mourning_door_1_b")
+        h.lit("altar.mirror14.1_b_west", "varbit_mourning_light_temple_1_b_west")
+        h.lit("altar.mirror14.door_1_c", "varbit_mourning_door_1_c")
+        h.note_var("altar.mirror14.door_1_b", "varbit_mourning_door_1_b")
 
         -- "The black barrier to the west ... should now be white and open."
         t.exec("altar.door_1_c.in", t.player.click_loc, "mourning_door_1_c", 1)
@@ -1701,7 +1701,7 @@ return {
         t.check("altar.door_1_c.in.tile", r_altar_door_1_c_in_tile == "ok" and tl_altar_door_1_c_in_tile.level == 0
             and tl_altar_door_1_c_in_tile.x == 1864 and math.abs(tl_altar_door_1_c_in_tile.z - 4639) <= 1,
             "world.tile() -> " .. h.tile_text(r_altar_door_1_c_in_tile, tl_altar_door_1_c_in_tile) .. " (want 1864,4638-4640,0: west of the black barrier)")
-        h.note_var("altar.door_1_c.first_time", "varb1330_mourning_light_door_1_c_first_time")
+        h.note_var("altar.door_1_c.first_time", "varbit_mourning_light_door_1_c_first_time")
 
         -- the ruins with the talisman, then the crystal on the altar
         local ruins = t.player.by_symbol("loc", "deathtemple_ruined")
@@ -1735,8 +1735,8 @@ return {
         -- "turn the light back towards the entrance door"
         t.exec("altar.mirror14.turn_back", t.player.click_loc, "mourning_temple_pillar_1_b", 1)
         t.exec("altar.mirror14.east", t.chat.choose, "East.")
-        h.lit("altar.mirror14.back.door_1_b", "varb1157_mourning_door_1_b")
-        h.note_var("altar.mirror14.back.door_1_c", "varb1158_mourning_door_1_c")
+        h.lit("altar.mirror14.back.door_1_b", "varbit_mourning_door_1_b")
+        h.note_var("altar.mirror14.back.door_1_c", "varbit_mourning_door_1_c")
         t.exec("altar.door_1_b.out", t.player.click_loc, "mourning_door_1_b", 1)
         t.ticks(3)
         local r_altar_door_1_b_out_tile, tl_altar_door_1_b_out_tile = t.world.tile()
@@ -1776,9 +1776,9 @@ return {
         local darkCrystal = t.player.by_symbol("loc", "mourning_temple_obsidian_crystal_dead")
         t.exec("altar.crystal.use", t.player.use_on, "mourning_crystal_new_powered", darkCrystal)
         t.ticks(2)
-        h.lit("altar.crystal.safe_guards", "varb1331_mourning_light_temple_safe_guards")
+        h.lit("altar.crystal.safe_guards", "varbit_mourning_light_temple_safe_guards")
         h.count_is("altar.crystal.powered_gone", "mourning_crystal_new_powered", 0)
-        local stage40_result, stage40_val = t.var.server("varb1103_mourning_quest_main")
+        local stage40_result, stage40_val = t.var.server("varbit_mourning_quest_main")
         t.check("quest.stage.puzzle_done", stage40_result == "ok" and stage40_val == 40,
             "var.server(mourning_quest_main) -> " .. tostring(stage40_result) .. " " .. tostring(stage40_val)
                 .. " -- the real 30->40 write, mend2_altar.rs2's own mend2_use_charged_crystal")
@@ -1799,7 +1799,7 @@ return {
         -- (all.dbrow's quest_mourningsendpart1 questpoints column), so the
         -- points check below must be a DELTA across this quest's own
         -- completion, not qp_after read in isolation.
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
         t.note("reward.qp_before: var.varp(qp) -> " .. tostring(qp_before_result) .. " " .. tostring(qp_before))
 
         -- b59: was a goto from the temple's floor 2 straight into Lletya.
@@ -1859,7 +1859,7 @@ return {
                 .. " expected to contain 'Mourning's End Part II'" .. scroll_shot_note)
         t.scroll.close()
 
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         local qp_delta = (qp_after_result == "ok" and qp_before_result == "ok")
             and (tonumber(qp_after) - tonumber(qp_before)) or nil
         t.check("quest.points", qp_delta == 2,

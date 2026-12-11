@@ -1,6 +1,6 @@
 -- skillmulti_quantity: the make-menu remembers the last quantity
 -- (interface_skillmulti/scripts/skill_multi.rs2 ~skill_multi_default /
--- ~skill_multi_remember, varp9854_skillmulti_quantity). From the RSProx
+-- ~skill_multi_remember, varp_torirs_skillmulti_quantity). From the RSProx
 -- index: a pick below the menu's max is remembered as itself, a pick of the
 -- whole max as "All" (^skillmulti_max, 28), and the next menu opens on
 -- min(remembered, its max).
@@ -16,7 +16,7 @@ local function count(t, name)
 end
 
 local function remembered(t)
-    local r, v = t.var.server("varp9854_skillmulti_quantity")
+    local r, v = t.var.server("varp_torirs_skillmulti_quantity")
     return r == "ok" and v or nil
 end
 
@@ -35,7 +35,7 @@ return {
     setup = {
         "::clearinv",
         "::setlevel cooking 99",
-        "::setvar varp29_cookquest 2",
+        "::setvar varp_cookquest 2",
         "::give raw_shrimp 5",
     },
 

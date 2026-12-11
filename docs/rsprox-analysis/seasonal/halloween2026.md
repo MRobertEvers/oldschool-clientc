@@ -70,7 +70,7 @@ the world's unit to keep it.
 Teleports: glory to Draynor (generic), house (generic), the scene's copy in and
 out (this content).
 
-## Stages: `%varb16579_hw26_main` on varp 5996
+## Stages: `%varbit_hw26_main` on varp 5996
 
 Both hw26 varps are now `scope=perm, transmit=yes` (`halloween2026.varp`); every
 hw26 varbit sits on them and the multilocs and multinpcs are picked on the client.

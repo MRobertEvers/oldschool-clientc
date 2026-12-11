@@ -14,7 +14,7 @@ Our content was LostCity's 2004 port (`quest_viking`), already close in its text
 
 ## Stages and vars
 
-Jagex sends only `varp347_viking` and `varbit6486_askelladen_hasop`, plus `varbit812_dagannoth_island_exposition_spam` for Jarvald. The trial progress is server-side, so our `varp6874_viking_bits` and the other authored varps are now `transmit=no`.
+Jagex sends only `varp_viking` and `varbit6486_askelladen_hasop`, plus `varbit812_dagannoth_island_exposition_spam` for Jarvald. The trial progress is server-side, so our `varp_torirs_viking_bits` and the other authored varps are now `transmit=no`.
 
 | Stage write | Recorded | When it goes out |
 |---|---|---|

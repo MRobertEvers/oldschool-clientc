@@ -125,7 +125,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp5_grail",
+            varp = "varp_grail",
             constants = {
                 complete = 10,
                 failed_defeat_titan = 7,
@@ -498,7 +498,7 @@ return {
         -- walks. Not Draynor's bank: arriving in map square 48,50 runs the
         -- engine's region-music unlock, whose table carries the music
         -- VARIABLE index (5, "Unknown Land") as a raw varp id and sets bit 5
-        -- of varp 5 = %varp5_grail (spoken_crone 4 -> 36; run 4 of this
+        -- of varp 5 = %varp_grail (spoken_crone 4 -> 36; run 4 of this
         -- fixer, src/torirsserver/torirs_server_world.c music unlock +
         -- torirs_server_music_regions.gen.h row 12338) -- an engine seam,
         -- reported, not a game rule.

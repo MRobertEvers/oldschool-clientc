@@ -620,7 +620,7 @@ return {
         "::clearinv", "::setlevel attack 99", "::setlevel strength 99", "::setlevel ranged 99", "::setlevel magic 99",
         "::setlevel hitpoints 99", "::setlevel defence 99", "::setlevel prayer 99",
         "::give twisted_bow", "::wield twisted_bow", "::give dragon_arrow 1500", "::wield dragon_arrow", "::give 4doseprayerrestore 1", "::give shark 24", "::give waterrune 300", "::give airrune 300", "::give mindrune 300",
-        "::setvar varp172_option_nodef 1",
+        "::setvar varp_option_nodef 1",
     },
     run = function(t)
         t.ticklog.start()

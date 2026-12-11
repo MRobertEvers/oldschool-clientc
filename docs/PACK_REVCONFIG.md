@@ -41,7 +41,7 @@ Each revision has three files. For osrs243:
 |---|---|---|
 | `pack_revconfig_osrs243.ini` | cachepack and sscompile (to build), the server and the client (to check) | what the client cache and the server cache contain, index by index, and which pack files each index is built from |
 | `server_revconfig_osrs243.ini` | the game server | which pack revconfig it serves; the outbound wire format; server rules that today sit in the client's revconfig (`[logout]` clocks) |
-| `client_revconfig_osrs243.ini` | the client | today's `revconfig/osrs243/osrs243_*.ini` (frame, camera, features, lowmem), renamed; names the pack revconfig whose client cache it expects |
+| `client_revconfig_osrs243.ini` | the client | the client's profile (frame, camera, features, memory, lowmem, the cache bindings), with its layout half `client_revconfig_osrs243_ui.ini` and generated `client_revconfig_osrs243_roles.gen.ini` beside it; `[pack] revconfig` names the pack revconfig whose client cache it expects |
 
 The pack revconfig and the server revconfig live with the content, in
 `<content>/pack/osrs243/`. The client revconfig stays in this repository's
@@ -431,8 +431,9 @@ unpacked, the OS1 models that 243 does not have. The same holds for
 ```
 <content>/models/ sprites/ maps/ ...   one pool per kind, for every revision
 <content>/configs/                     config records, one set of files per revision
-<content>/server/scripts/              scripts, by feature, with a subfolder where a
-                                       revision needs its own version
+<content>/server/scripts/<rev>/        scripts, one folder per revision, features inside
+                                       it; a revision's folder holds only the scripts
+                                       that changed at that revision
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
 ```
 
@@ -466,13 +467,13 @@ directory that is included because it exists.
 - **Assets and records:** only the lines in the revision's pack files.
 - **Scripts:** the revision's scripts file lists every script source it
   compiles, by path, and `sscompile --sources <file>` compiles exactly
-  that set. `server/scripts/` is organised by feature; a script that had
-  to change at a revision has that revision's version under
-  `server/scripts/<rev>/<feature>/` (`server/scripts/osrs1/tutorial/`),
-  and the revision's folder holds only scripts that changed there. A
-  scripts file may name any revision's version: if a script did not have
-  to change between 239 and 243, the 243 list names the 239 one. OS1's
-  client is a different client, so the OS1 list names its own.
+  that set. Scripts are filed by revision first and feature second:
+  `server/scripts/osrs1/tutorial/`, `server/scripts/osrs243/tutorial/`. A
+  revision's folder holds only the scripts that had to change at that
+  revision, so opening it shows at a glance what changed from the one
+  before. A scripts file may name any revision's version: if a script did
+  not have to change between 239 and 243, the 243 list names the 239 one.
+  OS1's client is a different client, so the OS1 list names its own.
 - **Server tables, spawns, registers:** named the same way. If the OS1
   pack wants the skill table or a field register, a line says so.
 - **The engine's own ids** (the names the server's C code looks up) are
@@ -525,8 +526,8 @@ shared folders, and it names everything it packs.
     assets.manifest                   what the unpack wrote, for its edit check
 <content>/models/osrs1/ ...           the assets OS1 has and the pool did not
 <content>/configs/osrs1/              OS1's records and name tables (the unpack)
-<content>/server/scripts/osrs1/tutorial/      Tutorial Island for the OS1 client
-<content>/server/scripts/osrs1/<feature>/     the new-account flow for the OS1 client
+<content>/server/scripts/osrs1/tutorial/       Tutorial Island for the OS1 client
+<content>/server/scripts/osrs1/<new account>/  the new-account flow for the OS1 client
 ```
 
 **A pack line** in a revision's pack file reads
@@ -899,7 +900,21 @@ gets it beside its files (`pack.stamp`).
    it sends 2004-era checksums and zeros). The server compares them with
    its client cache and answers a mismatch with the "game updated" login
    response, not a session. A client running from a local cache with no JS5
-   shows that message and must be given a new package.
+   shows that message and must be given a new package. *Built, off unless
+   the server revconfig's `[login] check_crcs = 1`.* The native client reads
+   the CRCs at every login from the master index rscache builds over its
+   dat2 cache's reference tables (`PlatformX_IO_ArchiveCrcs`), so a JS5
+   client states what it has synced by then. The block keeps 239's slot
+   order at every revision (`login_osrs_block.h`): a client that states no
+   CRCs (a dat1 cache, the browser build, the tests) writes exactly the
+   bytes it wrote before, and a check-on server answers it "game updated".
+   The server holds the block to the master index its JS5 store serves,
+   which the boot has already held to the server cache's stamp (point 1).
+   The check needs a wire whose block carries the CRCs in the decrypted
+   body: osrs239 and later. osrs230 and the `osrs1` login
+   (`step_login_os1`, nine dat1 archive checksums in a 2013 block) are
+   not checked; a server revconfig asking for the check on those wires
+   refuses to boot.
 
 rscache owns the pack revconfig parser, the build state, the layout hash and
 the master-index function. The stamp's content beyond those two numbers (the
@@ -1181,9 +1196,37 @@ re-reads the new directory.
    allocator, the hiscores quest-point name), and the cache-upgrade tool
    that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
-7. **`server_revconfig`.** The pack revconfig it serves, the wire format,
+7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
+   `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`
+   has the grammar) is written beside the pack revconfig by
+   `tools/pack_revconfig_init.py`: `[server] pack_revconfig`, `wire`;
+   `[logout] no_connection_ticks`, `no_response_ticks` (copied from the
+   client revconfig's `[logout]`, the only server rule the client profiles
+   held); `[login] check_crcs = 0`. An unknown section or key is an error.
+   `TORIRSSERVER_SERVER_REVCONFIG` names it; the server then boots only
+   from a server cache (`TORIRSSERVER_SERVER_CACHE`) whose stamp carries
+   the layout hash of the pack revconfig it names, its wire beats `--rev`,
+   and its `[logout]` keys beat the client revconfig's. Unset, nothing
+   changes. `build_package.py --server-cache` stages it and points
+   torirsd.ini at it. Tested by `make -C src test-torirsserver-revconfig`.
 8. **`client_revconfig` rename** and its pack revconfig reference.
+   *(done.)* `revconfig/<rev>/` holds `client_revconfig_<rev>.ini`, the
+   entry a manifest names once (`[ui:boot] client_revconfig=`; it was
+   `<rev>_dat2_cache.ini` / `_dat1_cache.ini`), `client_revconfig_<rev>_ui.ini`,
+   the layout half a world picks for itself (`client_revconfig_ui=`; rs289lc
+   boots rs245_2lc's), and `client_revconfig_<rev>_roles.gen.ini`, chained by
+   name from the entry. Renamed with `git mv`, content unchanged. The old keys
+   (`revconfig_cache=`, `revconfig_ui=`) and file names are refused, the
+   message naming the new ones (`BootManifest_ClientRevconfigName`; the
+   `--revconfig` flags too). The entry's `[pack] revconfig =
+   pack_revconfig_<rev>.ini` (osrs243, osrs1) is a file name, not a path; the
+   client states it at boot and holds it in `RevConfigProfile.pack_revconfig`
+   for the stamp agreement, and does nothing else with it yet. The server's
+   `[logout]` fallback, `pack_revconfig_init.py` and
+   `revconfig_roles_from_pack.py` read the new names. `make -C src
+   check-client-revconfig` loads every manifest and profile and fails on a
+   revconfig file that does not resolve.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.

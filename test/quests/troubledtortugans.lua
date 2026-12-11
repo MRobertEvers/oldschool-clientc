@@ -18,12 +18,12 @@ return {
         "::give amulet_of_glory 1", "::wield amulet_of_glory",
         "::give shark 8",
         -- the boat Pandemonium hands over, berthed at Port Sarim (port 0, as redreef.lua)
-        "::setvar varb19258_sailing_boat_1_owned 1", "::setvar varb19259_sailing_boat_1_type 1", "::setvar varb19260_sailing_boat_1_port 0",
-        "::setvar varb18554_sailing_last_personal_boat_boarded 1", "::setvar varb19279_sailing_boat_1_hotspot_6 1",
+        "::setvar varbit_sailing_boat_1_owned 1", "::setvar varbit_sailing_boat_1_type 1", "::setvar varbit_sailing_boat_1_port 0",
+        "::setvar varbit_sailing_last_personal_boat_boarded 1", "::setvar varbit_sailing_boat_1_hotspot_6 1",
     },
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varb18321_tt",
+            varp = "varbit_tt",
             constants = { not_started = 0, start = 2, bandage = 4, injured = 6, bandaged = 7, sail = 8, boat = 10, korel = 12,
                 raley = 14, list = 16, repair = 18, elder2 = 20, trail = 22, trail_follow = 24, cave = 26, enter = 28,
                 gryphon = 30, elder3 = 32, pearl = 34, pearl_sail = 36, pearl_fight = 38, korel2 = 40, finish = 42, complete = 44 },
@@ -250,7 +250,7 @@ return {
         t.exec("getShield", t.player.talk_to, "tortugan_blunn")
         t.exec("getShield.rest", t.chat.drain, {})
         t.exec("getShield.has", t.inv.await, "tortugan_shield", 1, 10)
-        t.exec("getShield.var", t.var.expect, "varb18333_tt_free_shield", 1)
+        t.exec("getShield.var", t.var.expect, "varbit_tt_free_shield", 1)
         t.exec("equipShield", t.player.equip, "tortugan_shield")
 
         -- 1.23 boardBoatAtConch, 1.24 sailToLittlePearl
@@ -278,7 +278,7 @@ return {
         local pmr, pmd = t.sail._press_row_at(pmp, "Disembark", "Mooring point")
         t.check("sailToLittlePearl", pmr == "ok", tostring(pmr) .. " " .. tostring(pmd))
         t.ticks(6)
-        local _, st = t.var.server("varb18321_tt")
+        local _, st = t.var.server("varbit_tt")
         t.check("arrivePearl.stage", st == 36 or st == 38, "stage=" .. tostring(st))
 
         -- 1.25 fightShellbane (Protect from Melee, tortugan shield worn)
@@ -287,7 +287,7 @@ return {
         local _, pw = t.ui.widget("prayerbook:prayer15")
         t.ui.invoke(pw, 1)
         t.ticks(3)
-        local _, pv = t.var.server("varb4118_prayer_protectfrommelee")
+        local _, pv = t.var.server("varbit_prayer_protectfrommelee")
         t.check("protectMelee", pv == 1, "protect from melee varbit=" .. tostring(pv))
         local _, sharks2 = t.inv.count("shark")
         t.exec("fightShellbane", t.player.attack, "tt_pearl_gryphon")

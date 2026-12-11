@@ -76,7 +76,7 @@ end
 -- agility roll, stat_random(agility,160,300) (upass_obstacles.rs2:431): at setup's Agility 50 that is 231/256, so a press
 -- fails ~10% and the thirteen presses of legs 7-8 fall about once a run. A fall (:432-439) teleports the player to the dwarf
 -- cavern below, 2335,9821 or 2333,9866 level 0, for 25% of current hitpoints + 4, and opens Koftik's first meeting while
--- %varb9135_upass_koftik_chat is 0 (:441-444, koftik.rs2:172) -- leg 6's descent has already played it, so it is checked,
+-- %varbit_upass_koftik_chat is 0 (:441-444, koftik.rs2:172) -- leg 6's descent has already played it, so it is checked,
 -- not expected. The way up is a cavewalltunnel_upass_up (upass_tunnels.rs2:21-25):
 --   landing 2335,9821 -> tunnel 2336,9793 (stand 2336,9794, reach.py REACH closed-doors len=28) -> 1_33_71_38_2 = 2150,4546 L1
 --   landing 2333,9866 -> tunnel 2304,9915 (stand 2305,9915, REACH len=77) -> 1_33_73_1_57 = 2113,4729 L1
@@ -291,7 +291,7 @@ return {
         "::give rope",
     },
     bind = {
-        varp = "varp161_upass",
+        varp = "varp_upass",
         constants = {
             not_started = 0,
             spoken_koftik = 1,
@@ -336,7 +336,7 @@ return {
                 "npc:A warning traveller",
             })
             t.ticks(2)
-            t.check("talkToKingLathas-met", select(2, t.var.varbit("varb9125_upass_lathas_met")) == 1, "upass_lathas_met varbit read " .. tostring(select(2, t.var.varbit("varb9125_upass_lathas_met"))))
+            t.check("talkToKingLathas-met", select(2, t.var.varbit("varbit_upass_lathas_met")) == 1, "upass_lathas_met varbit read " .. tostring(select(2, t.var.varbit("varbit_upass_lathas_met"))))
 
             t.exec("goDownCastleStairs.kingsDoorOut", t.player.pass_door, KINGS_DOOR_OUT())
             t.exec("goDownCastleStairs", t.player.climb, CASTLE_STAIRS_DOWN()) -- maplink_1_40_51_11_30_down
@@ -601,7 +601,7 @@ return {
             -- crossTheGrid: %upass_grid_pattern (set at the quest start by ~setupassgrilltrap, king_lathas.rs2:129)
             -- names one safe 2-row band per column group (upass_grid.rs2:72-96): the timer fails a player who is
             -- outside all three bands. Band of digit d is z 9673+2(d-1) .. +1; col1 x 2473-2478, col3 x 2469-2474, col5 x 2467-2470.
-            local _, pattern = t.var.server("varp6685_upass_grid_pattern")
+            local _, pattern = t.var.server("varp_torirs_upass_grid_pattern")
             pattern = tonumber(pattern) or 0
             local d1, d2, d3 = math.floor(pattern / 100) % 10, math.floor(pattern / 10) % 10, pattern % 10
             local function band_z(d) return 9673 + 2 * (d - 1) end
@@ -1316,7 +1316,7 @@ return {
             -- the first descent meets the insane Koftik (koftik.rs2:172 koftik_isthatyou, %upass_koftik_chat = 0)
             local drained, drain_kind = t.chat.drain{ max_pages = 20 }
             t.ticks(2)
-            t.check("descendCave-koftik", true, "Koftik's dialogue after the descent: drain " .. tostring(drained) .. " " .. tostring(drain_kind) .. "; koftik_chat " .. tostring(select(2, t.var.varbit("varb9135_upass_koftik_chat"))))
+            t.check("descendCave-koftik", true, "Koftik's dialogue after the descent: drain " .. tostring(drained) .. " " .. tostring(drain_kind) .. "; koftik_chat " .. tostring(select(2, t.var.varbit("varbit_upass_koftik_chat"))))
             -- talkToNiloof: the dwarf by the cave mouth (m36_153.spawn: upassdwarf1 2315,9806); nilhoof.rs2:9 stage entered_main_area
             local walk_to_niloof = t.player.walk_to(2318, 9805, 30)
             t.ticks(1)
@@ -1444,7 +1444,7 @@ return {
             t.exec("useCatOnDoor", t.player.use_on, "cavewitchcat", door)
             t.ticks(12)
             local cats_after = select(2, t.inv.count("cavewitchcat"))
-            t.check("useCatOnDoor-gone", cats_after == 0 and select(2, t.var.varbit("varb9123_upass_gavecat")) == 1, "lost cavewitchcat " .. tostring(cats_before) .. "->" .. tostring(cats_after) .. "; varb9123_upass_gavecat " .. tostring(select(2, t.var.varbit("varb9123_upass_gavecat"))) .. " (kardia.rs2:12) at " .. here().x .. "," .. here().z .. " :: " .. door_walk .. " :: " .. last_lines(3))
+            t.check("useCatOnDoor-gone", cats_after == 0 and select(2, t.var.varbit("varbit_upass_gavecat")) == 1, "lost cavewitchcat " .. tostring(cats_before) .. "->" .. tostring(cats_after) .. "; varbit_upass_gavecat " .. tostring(select(2, t.var.varbit("varbit_upass_gavecat"))) .. " (kardia.rs2:12) at " .. here().x .. "," .. here().z .. " :: " .. door_walk .. " :: " .. last_lines(3))
             -- searchWitchsChest: through the door (kardia.rs2:12 gavecat = 1 walks you in), then the chest (kardia.rs2:91)
             t.exec("openWitchDoor", t.player.click_loc, "cavewitch_door", 1)
             t.ticks(6)
@@ -1525,7 +1525,7 @@ return {
             -- (upass_cages.rs2:48)
             t.exec("searchDoomionsChest", t.player.click_loc, "upassshutchest1", 1)
             t.ticks(6)
-            t.check("searchDoomionsChest-shadow", select(2, t.var.server("varb9118_upass_shadow_on_doll")) == 1, "upass_shadow_on_doll " .. tostring(select(2, t.var.server("varb9118_upass_shadow_on_doll"))) .. "; amulets " .. tostring(select(2, t.inv.count("holthion_amulet"))) .. "/" .. tostring(select(2, t.inv.count("doomion_amulet"))) .. "/" .. tostring(select(2, t.inv.count("othainian_amulet"))) .. " at " .. here().x .. "," .. here().z .. " :: " .. last_lines(4))
+            t.check("searchDoomionsChest-shadow", select(2, t.var.server("varbit_upass_shadow_on_doll")) == 1, "upass_shadow_on_doll " .. tostring(select(2, t.var.server("varbit_upass_shadow_on_doll"))) .. "; amulets " .. tostring(select(2, t.inv.count("holthion_amulet"))) .. "/" .. tostring(select(2, t.inv.count("doomion_amulet"))) .. "/" .. tostring(select(2, t.inv.count("othainian_amulet"))) .. " at " .. here().x .. "," .. here().z .. " :: " .. last_lines(4))
             -- returnToDwarfs: the tunnel at the south wall of Iban's cavern drops us at the dwarf encampment (upass_tunnels.rs2:9)
             eat_if_low(50)
             walk_hops("toTunnel", { { 2144, 4560 }, { 2142, 4556 } })
@@ -1552,10 +1552,10 @@ return {
             local tomb = t.player.by_symbol("loc", "ibantomb_left")
             t.exec("useBrewOnTomb", t.player.use_on, "upassdwarfbrew", tomb)
             t.ticks(4)
-            t.check("useBrewOnTomb-poured", select(2, t.inv.count("upassdwarfbrew")) == 0 and select(2, t.inv.count("bucket_empty")) == 1, "brew x" .. tostring(select(2, t.inv.count("upassdwarfbrew"))) .. " bucket_empty x" .. tostring(select(2, t.inv.count("bucket_empty"))) .. " upass_brew_tomb " .. tostring(select(2, t.var.server("varb9134_upass_brew_tomb"))) .. " :: " .. last_lines(3))
+            t.check("useBrewOnTomb-poured", select(2, t.inv.count("upassdwarfbrew")) == 0 and select(2, t.inv.count("bucket_empty")) == 1, "brew x" .. tostring(select(2, t.inv.count("upassdwarfbrew"))) .. " bucket_empty x" .. tostring(select(2, t.inv.count("bucket_empty"))) .. " upass_brew_tomb " .. tostring(select(2, t.var.server("varbit_upass_brew_tomb"))) .. " :: " .. last_lines(3))
             t.ticks(6)
             local final = here()
-            t.check("leg.7.end", true, "at " .. final.x .. "," .. final.z .. " level " .. final.level .. "; upass stage " .. tostring(select(2, t.quest.stage())) .. "; upass_shadow_on_doll " .. tostring(select(2, t.var.server("varb9118_upass_shadow_on_doll"))) .. " upass_brew_tomb " .. tostring(select(2, t.var.server("varb9134_upass_brew_tomb"))) .. "; bucket_empty x" .. tostring(select(2, t.inv.count("bucket_empty"))) .. ", hp " .. hp_now() .. "; adamant_scimitar worn")
+            t.check("leg.7.end", true, "at " .. final.x .. "," .. final.z .. " level " .. final.level .. "; upass stage " .. tostring(select(2, t.quest.stage())) .. "; upass_shadow_on_doll " .. tostring(select(2, t.var.server("varbit_upass_shadow_on_doll"))) .. " upass_brew_tomb " .. tostring(select(2, t.var.server("varbit_upass_brew_tomb"))) .. "; bucket_empty x" .. tostring(select(2, t.inv.count("bucket_empty"))) .. ", hp " .. hp_now() .. "; adamant_scimitar worn")
             -- LEG 7 END
         end },
         { name = "iban_and_the_temple", run = function(t)
@@ -1637,7 +1637,7 @@ return {
             local tomb = t.player.by_symbol("loc", "ibantomb_left")
             t.exec("useTinderboxOnTomb", t.player.use_on, "tinderbox", tomb)
             t.ticks(8)
-            t.check("useTinderboxOnTomb-ashes", var("varb9117_upass_ashes_on_doll") == "1", "upass_ashes_on_doll " .. var("varb9117_upass_ashes_on_doll") .. " ibans_ashes x" .. tostring(select(2, t.inv.count("ibans_ashes"))) .. " :: " .. last_lines(4))
+            t.check("useTinderboxOnTomb-ashes", var("varbit_upass_ashes_on_doll") == "1", "upass_ashes_on_doll " .. var("varbit_upass_ashes_on_doll") .. " ibans_ashes x" .. tostring(select(2, t.inv.count("ibans_ashes"))) .. " :: " .. last_lines(4))
             -- killKalrag: Kalrag (78 across) stands at 2356,9911 (upass_encounters.rs2:324 spawns him for the doll carrier); his blood
             -- is smeared on the doll when he dies (kalrag.rs2:11). The way north is plain travel.
             eat_if_low(95)
@@ -1657,7 +1657,7 @@ return {
             local kalrag_dead, kalrag_dead_detail = t.npc.await_dead_engaged(400, 30, { eat = { item = "lobster", below = 45 } })
             fight_margin(t, "killKalrag.margin", kalrag_dead_detail)
             t.ticks(6)
-            t.check("killKalrag", kalrag_dead == "ok" and var("varb9115_upass_venom_on_doll") == "1", "attack " .. tostring(kalrag_attack) .. " (" .. tostring(kalrag_attack_detail) .. ") dead " .. tostring(kalrag_dead) .. " (" .. tostring(kalrag_dead_detail) .. "); upass_venom_on_doll " .. var("varb9115_upass_venom_on_doll") .. "; hp " .. hp_now() .. " :: " .. last_lines(3))
+            t.check("killKalrag", kalrag_dead == "ok" and var("varbit_upass_venom_on_doll") == "1", "attack " .. tostring(kalrag_attack) .. " (" .. tostring(kalrag_attack_detail) .. ") dead " .. tostring(kalrag_dead) .. " (" .. tostring(kalrag_dead_detail) .. "); upass_venom_on_doll " .. var("varbit_upass_venom_on_doll") .. "; hp " .. hp_now() .. " :: " .. last_lines(3))
             -- ascendToHalfSoulless: the north-west exit at 2304,9915 climbs to the upper level (upass_tunnels.rs2:21)
             eat_if_low(70)
             t.player.walk_to(2306, 9913, 40)
@@ -1673,7 +1673,7 @@ return {
             t.check("walk-searchCage", math.abs(here().x - 2133) <= 3 and math.abs(here().z - 4703) <= 3 and here().level == 1, cage_route .. " now " .. here().x .. "," .. here().z .. " L" .. here().level)
             t.exec("searchCage", t.player.click_loc, "upass_cage_dummy", 1, { at = { 2134, 4702 } })
             t.ticks(10)
-            t.check("searchCage-dove", var("varb9116_upass_dove_on_doll") == "1", "upass_dove_on_doll " .. var("varb9116_upass_dove_on_doll") .. " hp " .. hp_now() .. " :: " .. last_lines(4))
+            t.check("searchCage-dove", var("varbit_upass_dove_on_doll") == "1", "upass_dove_on_doll " .. var("varbit_upass_dove_on_doll") .. " hp " .. hp_now() .. " :: " .. last_lines(4))
             -- killDisciple: the Disciples of Iban stand before the temple (upass_encounters.rs2:340; ibanmonk 2149-2156,4646-4649). A static BFS shows the way:
             -- back west over the cage platform, east along the z~4686 ledge, then north over the two collapsed bridges 2162,4663 and 2161,4654.
             eat_if_low(90)
@@ -1715,7 +1715,7 @@ return {
             t.ticks(2)
             t.exec("wear-zamrobebottom", t.player.equip, "zamrobebottom")
             t.ticks(2)
-            local doll_flags = "venom " .. var("varb9115_upass_venom_on_doll") .. " dove " .. var("varb9116_upass_dove_on_doll") .. " ashes " .. var("varb9117_upass_ashes_on_doll") .. " shadow " .. var("varb9118_upass_shadow_on_doll")
+            local doll_flags = "venom " .. var("varbit_upass_venom_on_doll") .. " dove " .. var("varbit_upass_dove_on_doll") .. " ashes " .. var("varbit_upass_ashes_on_doll") .. " shadow " .. var("varbit_upass_shadow_on_doll")
             t.check("enterTemple-robes", select(2, t.inv.count("zamrobetop")) == 0 and select(2, t.inv.count("zamrobebottom")) == 0 and select(2, t.inv.count("adamant_scimitar")) == 1, "robes worn (none left in the backpack), scimitar in the backpack; doll: " .. doll_flags)
             t.player.walk_to(2147, 4648, 20)
             t.ticks(1)

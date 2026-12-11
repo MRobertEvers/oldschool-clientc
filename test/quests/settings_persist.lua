@@ -47,11 +47,11 @@ return {
             assert(result == "ok", tostring(detail))
         end
 
-        local ESC = "varb4681_keybinding_esc_to_close"
-        local IRON_ICON = "varb13039_iron_noloot_icon_disabled" -- row 182, on options_mobile (was temp)
-        local SPLIT_PM = "varp287_option_pm"                     -- a whole-varp row (35)
-        local QUEST = "varp29_cookquest"                         -- a quest stage
-        local IRONMAN = "varb1777_ironman"                        -- account mode
+        local ESC = "varbit_keybinding_esc_to_close"
+        local IRON_ICON = "varbit_iron_noloot_icon_disabled" -- row 182, on options_mobile (was temp)
+        local SPLIT_PM = "varp_option_pm"                     -- a whole-varp row (35)
+        local QUEST = "varp_cookquest"                         -- a quest stage
+        local IRONMAN = "varbit_ironman"                        -- account mode
 
         -- 0. Not staff: the cheat path a staff client has is shut to this player.
         api_drive.cheat("::setvar " .. ESC .. " 0")

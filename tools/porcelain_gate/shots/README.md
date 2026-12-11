@@ -639,7 +639,7 @@ which is not a pass. `live_check_test.py` pins all of it, and `test-ui-slots`
 pins the client half.
 
 **Neither notification plugin could have drawn here anyway**, and that is the
-other half of the refutation: `revconfig/rs289lc/rs289lc_dat1_cache.ini`
+other half of the refutation: `revconfig/rs289lc/client_revconfig_rs289lc.ini`
 declares no `varbit:bird_nest` and no `varp:cannon_coord`, so both builtins'
 `Porcelain_Require` refuses at start and registers no sampler -- each run log
 says so twice as a `PORCELAIN_FINDING` on frame 0 -- and neither live drive

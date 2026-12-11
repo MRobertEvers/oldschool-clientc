@@ -51,7 +51,7 @@ Scroll rows below are the post-update screenshots, in order, after the quest-poi
   - The XP lands on the tick "There you go." opens; Perdu's menu follows with no greeting.
   - The list reads "N Skill XP. " per skill: free-to-play skills alphabetically,
     then Agility, Farming, Hunter (4465 [64], and the wiki's Lumbridge Guide transcript).
-- **What is owed:** a finished quest whose bit in `%varp9855_quest_xp_paid`
+- **What is owed:** a finished quest whose bit in `%varp_torirs_quest_xp_paid`
   (server-side only) is clear. Every completion sets its bit.
 - **The login line** (4465 [0]) while anything is owed.
 - **The lamps:** from the quest's NPC.
@@ -82,7 +82,7 @@ offered, and the slot to scroll to. Recorded buy branches, all ported:
 - **Full pack:** "You don't have space to take that." (3161 [8143]).
 - **Not enough coins:** "That costs N coins." and the shop closes (3161 [8310]). Coins carried are used first, then the bank.
 - **Multiple-copy items:** the quantity panel, mode 20, max 28 (3161 [9654], 3371 [1786]).
-- **A multiple-copy item already owned:** "You already own this item." with "Buy more…" / "…don't ask me again." / "Don't buy any more." (3161 [11348]; `varb10291_perdu_buy_multiple_warning`).
+- **A multiple-copy item already owned:** "You already own this item." with "Buy more…" / "…don't ask me again." / "Don't buy any more." (3161 [11348]; `varbit_perdu_buy_multiple_warning`).
 - **Mage Arena cape:** a god menu first (3161 [9651]).
 - **Ava's device:** a device menu first (3161 [11360]).
 
@@ -95,7 +95,7 @@ which is what the 3161 mask requires.
 
 - **Recorded:** the five-row menu and the Zanik greeting (4523 [3735..3744]).
 - **From the wiki transcript:**
-  - the first-time greeting (`varb16839_lumbridge_guide_met`);
+  - the first-time greeting (`varbit_lumbridge_guide_met`);
   - the owed-XP offer before his menu;
   - every current answer and the "More options..." page;
   - the lost Amulet of the Eye;

@@ -195,7 +195,7 @@ for example, a query `arg=--connect&arg=host` can replace manifest `--offline`,
 and `--soft3d` can replace a manifest renderer choice. One-way switches such as
 `--bmp` and `--uncapped` remain enabled because there is no opposite CLI flag.
 
-Typed manifest paths such as `revconfig_ui=` resolve relative to the manifest's
+Typed manifest paths such as `client_revconfig_ui=` resolve relative to the manifest's
 directory. A path supplied through `arg=--revconfig` is an ordinary CLI value
 and remains relative to the process working directory. The web host scans both
 forms before `main()` and fetches the named INIs into its virtual filesystem.
@@ -212,7 +212,7 @@ into the virtual filesystem before `main()` runs. Any manifest works against
 any build, and a new one needs no rebuild.
 
 ```
-torirs: boot files manifests/manifest_rs254lc.ini revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini …
+torirs: boot files manifests/manifest_rs254lc.ini revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini …
 ```
 
 `--boot-root` (default the working directory) is where the server reads those

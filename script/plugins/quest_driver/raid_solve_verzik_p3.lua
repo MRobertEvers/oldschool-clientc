@@ -220,9 +220,9 @@ function QD.raid._vzp3_ids(weapon)
         backpack = comp("inventory:items"),
         missiles = comp("prayerbook:prayer14"), magic = comp("prayerbook:prayer13"),
         piety = comp("prayerbook:prayer27"),
-        missiles_lit = sym("varbit", "varb4117_prayer_protectfrommissiles"),
-        magic_lit = sym("varbit", "varb4116_prayer_protectfrommagic"),
-        piety_lit = sym("varbit", "varb4129_prayer_piety"),
+        missiles_lit = sym("varbit", "varbit_prayer_protectfrommissiles"),
+        magic_lit = sym("varbit", "varbit_prayer_protectfrommagic"),
+        piety_lit = sym("varbit", "varbit_prayer_piety"),
         inv_tab = inv_tab, prayer_tab = prayer_tab,
     }
 end

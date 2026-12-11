@@ -13,7 +13,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setvar varp29_cookquest 2",
+        "::setvar varp_cookquest 2",
         "::setlevel cooking 4",
         "::goto 3208 3214 0",
     },
@@ -22,7 +22,7 @@ return {
         t.note(select(2, t.ticklog.start()))
         t.ticks(3)
         local function stage(name, want)
-            local r, v = t.var.server("varb1850_hundred_main_quest_var")
+            local r, v = t.var.server("varbit_hundred_main_quest_var")
             t.check(name, r == "ok" and v == want, "hundred_main_quest_var " .. tostring(v) .. ", want " .. want)
         end
         local function talk(name, npc, list)
@@ -119,7 +119,7 @@ return {
         t.ticks(8)
         stage("stage.3", 3)
         t.ticks(350)
-        local cr, cv = t.var.server("varb542_cutscene_status")
+        local cr, cv = t.var.server("varbit_cutscene_status")
         t.check("banquet.unlocked", cr == "ok" and cv == 0, "cutscene_status " .. tostring(cv))
         t.note(select(2, t.cutscene.await("banquet", { since = mark, quiet = 20 })))
 

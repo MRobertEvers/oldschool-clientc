@@ -3577,7 +3577,7 @@ end
 -- and the arm is not what resolves them.
 --
 -- sub_mounted is filtered against the "chat" interface (the chat_modal_host
--- role is `iface(chat, 567)`, revconfig/osrs239/osrs239_dat2_roles.gen.ini)
+-- role is `iface(chat, 567)`, revconfig/osrs239/client_revconfig_osrs239_roles.gen.ini)
 -- by comparing the event's own `interface_id` field -- not
 -- `DriveUi_GroupPresent`, which answers group-level presence and cannot
 -- distinguish "the base chat interface is up" (true for the whole session)
@@ -3882,7 +3882,7 @@ end
 
 --
 -- WHICH INTERFACE IS "CHAT".  The chat arm above asks the pack for `chat`,
--- which is revconfig's [iface:chat] (osrs239_dat2_cache.ini) and NOT a name
+-- which is revconfig's [iface:chat] (client_revconfig_osrs239.ini) and NOT a name
 -- the content pack carries -- the pack names group 162 `chatbox`
 -- (pack/3_interfaces.pack) -- so on osrs239 that lookup answers not_found
 -- and the chat arm never fires (measured: build/quest_gate/seam12_modal_diag2

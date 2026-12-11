@@ -28,6 +28,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
+sys.path.insert(0, str(ROOT / "tools"))
+from var_ids import var_ids  # noqa: E402
+
+_IDS = var_ids(str(CONTENT))
 
 # Kinds the noise filter drops on both sides: the clock varps and the like.
 NOISE_VARBITS = {8354, 12391, 12392}  # clock, date_milliseconds_past_minute, the seconds clock
@@ -43,14 +47,14 @@ def load_varbits():
     cur = None
     base = lo = hi = None
     for line in (CONTENT / "configs" / "all.varbit").read_text(errors="replace").splitlines():
-        m = re.match(r"\[varb(\d+)_", line)
+        m = re.match(r"\[(varbit_\w+)\]", line)
         if m:
             if cur is not None and base is not None:
                 by_varp[base].append((cur, lo, hi))
-            cur, base, lo, hi = int(m.group(1)), None, None, None
+            cur, base, lo, hi = _IDS.get(("varbit", m.group(1))), None, None, None
             continue
-        if line.startswith("basevar=varp"):
-            base = int(re.match(r"basevar=varp(\d+)", line).group(1))
+        if line.startswith("basevar="):
+            base = _IDS.get(("varp", line.split("=", 1)[1].strip()))
         elif line.startswith("startbit="):
             lo = int(line.split("=")[1])
         elif line.startswith("endbit="):

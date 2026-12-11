@@ -57,7 +57,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp314_death_equiproom",
+            varp = "varp_death_equiproom",
             constants = {
                 not_started = 0,
                 started = 10,
@@ -79,7 +79,7 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         local lr, lv, cr, cd, mr, mv, ur, ud
-        -- The path's progress (varp6442_death_map bits 0..3) is server-only:
+        -- The path's progress (varp_torirs_death_map bits 0..3) is server-only:
         -- ::deathmap says it (death_saba_eohric.rs2).
         local function expect_map(name, want)
             t.cheat("::deathmap", false)
@@ -417,7 +417,7 @@ return {
             local left_result, left = t.inv.count(b[1])
             t.check(order_names[k], tostring(left) == "0", b[1] .. " on " .. b[2] .. " at " .. b[3] .. "," .. b[4] .. " -> " .. tostring(ur) .. " " .. tostring(ud) .. "; backpack " .. tostring(left))
         end
-        t.exec("placeStones-unlock", t.var.await_server, "varp314_death_equiproom", 70, 10)
+        t.exec("placeStones-unlock", t.var.await_server, "varp_death_equiproom", 70, 10)
         t.expect("quest.stage.unlocked_door", t.quest.expect_stage("unlocked_door"))
 
         ---------------------------------------------------------------- 70: Saba

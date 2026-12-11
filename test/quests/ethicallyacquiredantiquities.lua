@@ -14,7 +14,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb11193_eaa",
+            varp = "varbit_eaa",
             constants = { not_started = 0, herminius = 2, investigate = 4, visitors = 6, regulus = 8, crew = 10, sail = 12, crew2 = 14, stan = 16, betty = 18, notes = 20, haig = 22, loot = 24, crate = 26, shame_talk = 28, shame = 30, precut = 32, cutscene = 34, ret = 36, complete = 38 },
             display = "Ethically Acquired Antiquities",
             row = "quest_ethicallyacquiredantiquities",
@@ -83,7 +83,7 @@ return {
             t.ticks(2)
         end
         t.expect("quest.stage.regulus", t.quest.expect_stage("regulus"))
-        local _, witness = t.var.varbit("varb11199_eaa_shame")
+        local _, witness = t.var.varbit("varbit_eaa_shame")
         t.note("witness roll (diagnostic, read after stage 8): " .. tostring(witness) .. " (1 citizen, 2 tourist)")
         t.exec("goto-regulus", t.player.goto_tile, 1701, 3144, 0)
         t.exec("talkToRegulus", t.player.talk_to, "vmq2_quetzal_keeper_fortis")
@@ -200,8 +200,8 @@ return {
         t.exec("crate.tail", t.chat.drain, {})
         t.ticks(3)
         t.expect("quest.stage.shame_talk", t.quest.expect_stage("shame_talk"))
-        local _, dis = t.var.varbit("varb11207_eaa_diadem")
-        t.check("display.still.empty", dis == 0, "varb11207_eaa_diadem=" .. tostring(dis))
+        local _, dis = t.var.varbit("varbit_eaa_diadem")
+        t.check("display.still.empty", dis == 0, "varbit_eaa_diadem=" .. tostring(dis))
         t.exec("storeroomDoorOut", t.player.pass_door, { closed = "vm_store_room_door", open = "vm_store_room_door_open",
             at = { 3266, 3456, 0 }, near = { 3266, 3456 }, far = { 3266, 3455 } })
         -- shame game
@@ -264,14 +264,14 @@ return {
             local cr = t.chat.choose(pick)
             local pr, pd = t.chat.play({ "*", "*" })
             t.ticks(1)
-            local _, m = t.var.varbit("varb11199_eaa_shame")
+            local _, m = t.var.varbit("varbit_eaa_shame")
             t.step("shameCuratorHaigHalen.round" .. round, (cr == "ok" and pr == "ok") and "PASS" or "FAIL",
                 "picked '" .. tostring(pick) .. "' -> " .. tostring(cr) .. " / " .. tostring(pr) .. " " .. tostring(pd) .. " meter " .. tostring(m))
             if m and m >= 100 then won = true break end
         end
-        t.check("shame.won", won, "Shame-o-meter reached 100 (varb11199_eaa_shame)")
+        t.check("shame.won", won, "Shame-o-meter reached 100 (varbit_eaa_shame)")
         -- Stage 32 (precut): the game is won and the player talks on with Haig until he starts
-        -- his story (eaa_haig_confront: the player's page, then %varb11193_eaa = ^eaa_precut).
+        -- his story (eaa_haig_confront: the player's page, then %varbit_eaa = ^eaa_precut).
         t.exec("shame.after", t.chat.play, { "player:You can't just keep claiming" })
         t.expect("quest.stage.precut", t.quest.expect_stage("precut"))
         t.exec("talkToCuratorBeforeCutscene", t.chat.play, {

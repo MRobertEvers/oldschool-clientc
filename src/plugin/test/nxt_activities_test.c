@@ -403,7 +403,7 @@ static struct
 } const k_fake_cache_ids[] = {
     { "varbit", "varb13087_bird_nest", 13087 },
     { "varbit", "varb14175_cannon_low_notify", 14175 },
-    { "varbit", "varb14176_cannon_low_amount", 14176 },
+    { "varbit", "varbit_cannon_low_amount", 14176 },
     { "varbit", "varb14177_cannon_no_ammo_notify", 14177 },
     { "varp", "varp3_cannon_ammo", 3 },
     { "varp", "varp3551_cannon_coord", 3551 },

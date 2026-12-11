@@ -429,5 +429,5 @@ after waiting for the recorded rise instead of assuming it.
 14. Varps: the fight's new state reuses ledger-bound names already allocated to this
     content (`varp7599..7602_zulrah_pend_cloud0..3` hold the four landings,
     `varp7603..7606_zulrah_pend_orb0..3` the heading, the face-reset tick, the dive clock
-    and the face latch, `varp7381_zulrah_jad_next` the forced next rotation), because the
+    and the face latch, `varp_torirs_zulrah_jad_next` the forced next rotation), because the
     ledger binds names to ids.

@@ -76,6 +76,7 @@
 #include "torirs_server_oauth.h"
 #include "torirs_server_save.h"
 #include "torirs_server_servcache.h"
+#include "torirs_server_revconfig.h"
 #include "torirs_server_session.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_savefile.h"
@@ -702,15 +703,48 @@ main(
     ToriMem_InstallRSProt();
     ToriMem_InstallRSCache();
 
+    char const* rev_from = rev_name ? "TORIRSSERVER_REV" : NULL;
+
     for( int i = 1; i < argc - 1; i++ )
         if( strcmp(argv[i], "--rev") == 0 )
+        {
             rev_name = argv[i + 1];
+            rev_from = "--rev";
+        }
 
-    wire = rev_name ? ToriRSServer_WireByName(rev_name) : ToriRSServer_WireDefault();
-    if( !wire )
-    {
-        fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
+    /* The server revconfig (TORIRSSERVER_SERVER_REVCONFIG): read before
+     * anything else, because it states the wire. Unset, nothing changes. */
+    if( !ToriRSServer_RevconfigBoot() )
         return 1;
+    if( ToriRSServer_Revconfig() )
+    {
+        const struct ToriRSServerRevconfig* rc = ToriRSServer_Revconfig();
+
+        /* Its wire beats --rev / TORIRSSERVER_REV; the boot checked the name. */
+        wire = ToriRSServer_WireByName(rc->wire);
+        assert(wire);
+        if( selftest || botrun || scriptrun )
+            fprintf(stderr,
+                    "torirsserver: the server revconfig's wire %s is the listening world's; %s "
+                    "chooses the wire it tests itself\n",
+                    rc->wire, selftest ? "--selftest" : botrun ? "--botrun" : "--scriptrun");
+        else if( !rev_name )
+            fprintf(stderr, "torirsserver: wire %s from %s [server]\n", rc->wire, rc->path);
+        else
+            fprintf(stderr, "torirsserver: wire %s from %s [server]%s%s%s\n", rc->wire, rc->path,
+                    strcmp(rev_name, rc->wire) == 0 ? " (" : " (it beats ", rev_from,
+                    strcmp(rev_name, rc->wire) == 0 ? " says the same)" : ")");
+        if( rev_name && strcmp(rev_name, rc->wire) != 0 && !selftest && !botrun && !scriptrun )
+            fprintf(stderr, "torirsserver:   %s %s is not used\n", rev_from, rev_name);
+    }
+    else
+    {
+        wire = rev_name ? ToriRSServer_WireByName(rev_name) : ToriRSServer_WireDefault();
+        if( !wire )
+        {
+            fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
+            return 1;
+        }
     }
     /*
      * A revision-1 wire serves the revision-1 cache's client, so a world that

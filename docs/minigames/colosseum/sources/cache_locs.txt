@@ -5956,7 +5956,7 @@
   contourground=0
   contourgroundtype=1
   category=1938
-  multivarbit=varb9958_quetzal_colosseum
+  multivarbit=varbit_quetzal_colosseum
   multiloc1=quetzal_landing_site_unbuilt
   multiloc2=quetzal_landing_site_built
   placed: nowhere in the selected map squares

@@ -241,18 +241,21 @@ ids_free(struct Editor_AllocIds* set)
 
 /* ---- state -------------------------------------------------------------------- */
 
-/** ss_allocate.py's VAR_PREFIX. */
+/** A var's kind as its name spells it (docs/PACK_REVCONFIG.md, "Names, not
+ *  ids, on disk"); ours add `torirs_` after it. ss_allocate.py's VAR_PREFIX. */
 static const char*
 var_prefix(const char* ns)
 {
     if( strcmp(ns, "varp") == 0 )
-        return "varp";
+        return "varp_";
     if( strcmp(ns, "varbit") == 0 )
-        return "varb";
+        return "varbit_";
     if( strcmp(ns, "varc") == 0 )
-        return "varc";
+        return "varc_";
     return "";
 }
+
+#define VAR_OURS "torirs_"
 
 /** ss_allocate.py's NON_CONFIG_NAMESPACES: their member index is a pack. */
 static int
@@ -297,7 +300,8 @@ Editor_AllocNsFree(struct Editor_AllocNs* state)
     memset(state, 0, sizeof(*state));
 }
 
-/** `<prefix><digits>_<rest>`: the offset of rest, or 0. */
+/** `<prefix>[torirs_]<rest>`, a var's full name: the offset of rest, or 0.
+ *  A name carries no id; `*out_id` is always -1. */
 static size_t
 prefixed_rest(
     const struct Editor_AllocNs* state,
@@ -307,25 +311,16 @@ prefixed_rest(
 {
     size_t prefix_length = strlen(state->prefix);
     size_t at;
-    long id = 0;
 
+    if( out_id )
+        *out_id = -1;
     if( prefix_length == 0 || length <= prefix_length
         || memcmp(name, state->prefix, prefix_length) != 0 )
         return 0;
     at = prefix_length;
-    if( at >= length || !isdigit((unsigned char)name[at]) )
-        return 0;
-    while( at < length && isdigit((unsigned char)name[at]) )
-    {
-        if( id < 100000000 )
-            id = id * 10 + (name[at] - '0');
-        at++;
-    }
-    if( at >= length - 1 || name[at] != '_' )
-        return 0;
-    if( out_id )
-        *out_id = (int)id;
-    return at + 1;
+    if( length - at > strlen(VAR_OURS) && memcmp(name + at, VAR_OURS, strlen(VAR_OURS)) == 0 )
+        at += strlen(VAR_OURS);
+    return at < length ? at : 0;
 }
 
 static void
@@ -967,7 +962,7 @@ block_name_valid(const char* name)
     return 1;
 }
 
-/** Choose without recording. `*out_adopted` = a prefixed name kept its id. */
+/** Choose without recording. `*out_adopted` is 0: a name holds no id to adopt. */
 static enum Editor_AllocStatus
 choose(
     struct Editor_AllocNs* state,
@@ -994,19 +989,16 @@ choose(
     rest = prefixed_rest(state, name, strlen(name), &prefixed_id);
     if( rest )
     {
-        /* A name that already spells `<prefix><N>_`: keep N if it is free. */
+        /* A full name (`varp_torirs_x`): the name another layer holds under
+         * its rest is that var; otherwise it is allocated as written. */
         if( Editor_AllocNsLookup(state, name + rest, out_id, out_name, name_size) )
             return EDITOR_ALLOC_EXISTS;
-        rebuild_held(state);
-        if( ids_has(&state->held, prefixed_id) || prefixed_id < state->floor )
-            return EDITOR_ALLOC_ID_TAKEN;
-        if( state->ceiling > 0 && prefixed_id >= state->ceiling )
+        *out_id = Editor_AllocNsNextId(state);
+        if( state->ceiling > 0 && *out_id >= state->ceiling )
             return EDITOR_ALLOC_FULL;
         if( strlen(name) + 1 > name_size || strlen(name) + 1 > EDITOR_CMD_NAME_MAX )
             return EDITOR_ALLOC_BAD_NAME;
         snprintf(out_name, name_size, "%s", name);
-        *out_id = prefixed_id;
-        *out_adopted = 1;
         return EDITOR_ALLOC_OK;
     }
 
@@ -1014,7 +1006,7 @@ choose(
     if( state->ceiling > 0 && *out_id >= state->ceiling )
         return EDITOR_ALLOC_FULL;
     if( state->prefix[0] )
-        written = snprintf(out_name, name_size, "%s%d_%s", state->prefix, *out_id, name);
+        written = snprintf(out_name, name_size, "%s" VAR_OURS "%s", state->prefix, name);
     else
         written = snprintf(out_name, name_size, "%s", name);
     if( written < 0 || (size_t)written >= name_size || written + 1 > EDITOR_CMD_NAME_MAX )

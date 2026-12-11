@@ -179,8 +179,8 @@ struct ToriPlatformAndroid_Renderer_GLES3;
 #define DAT1_CACHE_DIR "cache254"
 #define DAT2_CACHE_DIR "cache.jan2026"
 
-#define DEFAULT_REVCONFIG_UI "revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini"
-#define DEFAULT_REVCONFIG_CACHE "revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini"
+#define DEFAULT_REVCONFIG_UI "revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini"
+#define DEFAULT_REVCONFIG_CACHE "revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini"
 #define CONFIG_DIR "config"
 #define SCRIPT_DIR "script"
 

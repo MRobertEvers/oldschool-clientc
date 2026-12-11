@@ -87,7 +87,7 @@ return {
         t.exec("setup.bucket_water", t.inv.await, "bucket_water", 1, 10)
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp10_cogquest",
+            varp = "varp_cogquest",
             constants = {
                 complete = 24, -- native 8 | 16
                 quest_cog_not_started = 0,
@@ -243,7 +243,7 @@ return {
                 tostring(red_near and red_near.tile_x), tostring(red_near and red_near.tile_z), tostring(red_near and red_near.level)))
         local red_pole = t.player.by_symbol("loc", "brokeclockpole_red")
         local red_place_result, red_place_detail = t.player.use_on("redcog", red_pole) -- oplocu,brokeclockpole_red -> ~cog_place
-        local red_await_result = red_place_result == "ok" and t.var.await_server("varp10_cogquest", 2, 15) or "skipped"
+        local red_await_result = red_place_result == "ok" and t.var.await_server("varp_cogquest", 2, 15) or "skipped"
         local red_left_result, red_left_count = t.inv.count("redcog") -- the cog left the pack onto the spindle
         t.check("redCogOnRedSpindle", red_place_result == "ok" and red_await_result == "ok" and red_left_result == "ok" and red_left_count == 0, string.format(
             "use_on(redcog,brokeclockpole_red) -> %s (%s); cogquest await(quest_cog_three_remaining_cogs=2) -> %s; inv redcog after=%s",
@@ -285,7 +285,7 @@ return {
 
         local blue_pole = t.player.by_symbol("loc", "brokeclockpole_blue")
         local blue_place_result, blue_place_detail = t.player.use_on("bluecog", blue_pole)
-        local blue_await_result = blue_place_result == "ok" and t.var.await_server("varp10_cogquest", 3, 15) or "skipped"
+        local blue_await_result = blue_place_result == "ok" and t.var.await_server("varp_cogquest", 3, 15) or "skipped"
         local blue_left_result, blue_left_count = t.inv.count("bluecog") -- the cog left the pack onto the spindle
         t.check("blueCogOnBlueSpindle", blue_place_result == "ok" and blue_await_result == "ok" and blue_left_result == "ok" and blue_left_count == 0, string.format(
             "use_on(bluecog,brokeclockpole_blue) -> %s (%s); cogquest await(quest_cog_two_remaining_cogs=3) -> %s; inv bluecog after=%s",
@@ -341,7 +341,7 @@ return {
                 tostring(black_near and black_near.tile_x), tostring(black_near and black_near.tile_z), tostring(black_near and black_near.level)))
         local black_pole = t.player.by_symbol("loc", "brokeclockpole_black")
         local black_place_result, black_place_detail = t.player.use_on("blackcog", black_pole)
-        local black_place_await = black_place_result == "ok" and t.var.await_server("varp10_cogquest", 4, 15) or "skipped"
+        local black_place_await = black_place_result == "ok" and t.var.await_server("varp_cogquest", 4, 15) or "skipped"
         local black_left_result, black_left_count = t.inv.count("blackcog") -- the cog left the pack onto the spindle
         t.check("blackCogOnBlackSpindle", black_place_result == "ok" and black_place_await == "ok" and black_left_result == "ok" and black_left_count == 0, string.format(
             "use_on(blackcog,brokeclockpole_black) -> %s (%s); cogquest await(quest_cog_one_remaining_cog=4) -> %s; inv blackcog after=%s",
@@ -409,7 +409,7 @@ return {
 
         local white_pole = t.player.by_symbol("loc", "brokeclockpole_white")
         local white_place_result, white_place_detail = t.player.use_on("whitecog", white_pole)
-        local white_await_result = white_place_result == "ok" and t.var.await_server("varp10_cogquest", 21, 15) or "skipped" -- native 5 | 16 (rat-door bit set above)
+        local white_await_result = white_place_result == "ok" and t.var.await_server("varp_cogquest", 21, 15) or "skipped" -- native 5 | 16 (rat-door bit set above)
         local white_left_result, white_left_count = t.inv.count("whitecog") -- the cog left the pack onto the spindle
         t.check("whiteCogOnWhiteSpindle", white_place_result == "ok" and white_await_result == "ok" and white_left_result == "ok" and white_left_count == 0, string.format(
             "use_on(whitecog,brokeclockpole_white) -> %s (%s); cogquest await(quest_cog_no_remaining_cogs=21, native 5|16) -> %s; inv whitecog after=%s",

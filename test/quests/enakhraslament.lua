@@ -86,10 +86,10 @@ return {
             return r == "ok" and v or -1
         end
         local function stage()
-            return var("varb1560_enakh_quest")
+            return var("varbit_enakh_quest")
         end
         local function statue()
-            return var("varb1593_enakh_statue_multivar")
+            return var("varbit_enakh_statue_multivar")
         end
         local function free_slots()
             local free = 0
@@ -103,7 +103,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1560_enakh_quest",
+            varp = "varbit_enakh_quest",
             constants = {
                 not_started = 0,
                 statue = 10,
@@ -352,8 +352,8 @@ return {
             "player:What do you want me to do now?", "npc:Hmph. Well, the base of the statue is done",
             "choose:I'll do it right away!", "player:I'll do it right away!",
         })
-        t.check("talkToLazimAboutBody.blurb", var("varb1562_enakh_lazim_statue_body_blurb") == 1,
-            "enakh_lazim_statue_body_blurb " .. var("varb1562_enakh_lazim_statue_body_blurb") .. " (Quest Helper hasTalkedToLazimAfterBase)")
+        t.check("talkToLazimAboutBody.blurb", var("varbit_enakh_lazim_statue_body_blurb") == 1,
+            "enakh_lazim_statue_body_blurb " .. var("varbit_enakh_lazim_statue_body_blurb") .. " (Quest Helper hasTalkedToLazimAfterBase)")
         local got_body = build_block("bringLazim20Sandstone", 20, "enakh_sandstone_huge_body")
         t.check("bringLazim20Sandstone.block", got_body, "enakh_sandstone_huge_body x" .. count("enakh_sandstone_huge_body"))
         t.exec("useChiselOn20Sandstone", t.player.use_item_on_item, "enakh_sandstone_huge_body", "chisel")
@@ -387,10 +387,10 @@ return {
             "npc:Why, that's very generous", "npc:Are you hoping for a bigger reward", "player:Er, maybe.",
             "npc:Wonderful.", "npc:Now, go and find a suitable block of granite", "npc:And do try to remember",
         })
-        t.check("talkToLazimToChooseHead.chosen", var("varb1563_enakh_lazim_statue_head_blurb") == 1
-                and var("varb1615_enakh_choose_statue_head") == 0,
-            "head_blurb " .. var("varb1563_enakh_lazim_statue_head_blurb") .. ", choose_statue_head "
-                .. var("varb1615_enakh_choose_statue_head") .. " (want 1, 0 = Lazim)")
+        t.check("talkToLazimToChooseHead.chosen", var("varbit_enakh_lazim_statue_head_blurb") == 1
+                and var("varbit_enakh_choose_statue_head") == 0,
+            "head_blurb " .. var("varbit_enakh_lazim_statue_head_blurb") .. ", choose_statue_head "
+                .. var("varbit_enakh_choose_statue_head") .. " (want 1, 0 = Lazim)")
 
         -- Two 5 kg granite: the statue's head and the pedestal's (quick guide); the other tiers
         -- are dropped as they land.
@@ -436,7 +436,7 @@ return {
         local fell = tile()
         t.check("giveLazimHead.fell", fell ~= nil and fell.z > 9000 and fell.level == 0,
             "player at " .. reading() .. " (want the temple's bottom floor, 3127,9323,0); statue multivar " .. statue()
-                .. " (28 = the hole), fallen statue multivar " .. var("varb1587_enakh_fallen_statue_multivar") .. " (want 3)")
+                .. " (28 = the hole), fallen statue multivar " .. var("varbit_enakh_fallen_statue_multivar") .. " (want 3)")
 
         -- ------------------------------------------------ the bottom floor
         local TEMPLE_LAZIM = "enakh_lazim_fallen_statue_east_multinpc"
@@ -450,8 +450,8 @@ return {
             "player:How do I get further into the temple?", "npc:The stories I've heard", "player:Yuck!",
             "npc:You can use your chisel or pick", "npc:Be thankful",
         })
-        t.check("talkToLazimInTemple.reallyamage", var("varb1566_enakh_lazim_reallyamage") == 1,
-            "enakh_lazim_reallyamage " .. var("varb1566_enakh_lazim_reallyamage") .. " (Quest Helper startedTemple)")
+        t.check("talkToLazimInTemple.reallyamage", var("varbit_enakh_lazim_reallyamage") == 1,
+            "enakh_lazim_reallyamage " .. var("varbit_enakh_lazim_reallyamage") .. " (Quest Helper startedTemple)")
 
         -- "If you climb up the ladder and up the sand pile next to the statue now, you'll be able to
         -- exit and enter the temple" (quick guide): out by the east room's ladder and sand pile, which
@@ -461,8 +461,8 @@ return {
             op_name = "Climb-up", dest = { 3126, 9329, 1 }, slack = 2 })
         t.exec("exitTemple-sandPile", t.player.climb, { loc = "enakh_temple_sand_pile", at = { 3124, 9329, 1 },
             op_name = "Climb", dest = { 3194, 2926, 0 }, slack = 1 })
-        t.check("exitTemple.entranceOpen", var("varb1599_enakh_boulder_e_multivar") == 1,
-            "enakh_boulder_e_multivar " .. var("varb1599_enakh_boulder_e_multivar") .. " (the north-east secret entrance)")
+        t.check("exitTemple.entranceOpen", var("varbit_enakh_boulder_e_multivar") == 1,
+            "enakh_boulder_e_multivar " .. var("varbit_enakh_boulder_e_multivar") .. " (the north-east secret entrance)")
         t.exec("enterTemple", t.player.climb, { loc = "enakh_secret_boulder_multiloc_e", at = { 3194, 2925, 0 },
             op_name = "Climb-down", dest = { 3124, 9328, 1 }, slack = 1 })
         t.exec("enterTempleDownLadder", t.player.climb, { loc = "enakh_temple_ladderdown", at = { 3127, 9329, 1 },
@@ -480,10 +480,10 @@ return {
             t.exec("cutOffLimb-" .. limb[1] .. "-choose", t.chat.play, { "choose:" .. limb[2] })
             t.inv.await(limb[3], 1, 5)
         end
-        t.check("cutOffLimb.all", var("varb1587_enakh_fallen_statue_multivar") == 63
+        t.check("cutOffLimb.all", var("varbit_enakh_fallen_statue_multivar") == 63
                 and count("enakh_arm_left") == 1 and count("enakh_arm_right") == 1
                 and count("enakh_leg_left") == 1 and count("enakh_leg_right") == 1,
-            "fallen statue multivar " .. var("varb1587_enakh_fallen_statue_multivar") .. " (want 63, Quest Helper gottenLimbs); limbs "
+            "fallen statue multivar " .. var("varbit_enakh_fallen_statue_multivar") .. " (want 63, Quest Helper gottenLimbs); limbs "
                 .. count("enakh_arm_left") .. count("enakh_arm_right") .. count("enakh_leg_left") .. count("enakh_leg_right"))
 
         -- M sigil: the pedestal south of Lazim, in the room the fall lands in.
@@ -498,8 +498,8 @@ return {
             near = { 3127, 9337 }, far_ok = function(at) return at.x <= 3126 end,
             far_desc = "the north room, x <= 3126",
             chat = { "player:Ow, my head...", "npc:At last, it's complete." } })
-        t.check("enterDoor1.lock", var("varb1608_enakh_right_armlock") == 1 and count("enakh_arm_right") == 0,
-            "enakh_right_armlock " .. var("varb1608_enakh_right_armlock") .. ", right arm x" .. count("enakh_arm_right"))
+        t.check("enterDoor1.lock", var("varbit_enakh_right_armlock") == 1 and count("enakh_arm_right") == 0,
+            "enakh_right_armlock " .. var("varbit_enakh_right_armlock") .. ", right arm x" .. count("enakh_arm_right"))
         t.exec("takeZ", t.player.click_loc, "enakh_pedestal_sigil_z", 1)
         t.inv.await("enakh_sigil_z", 1, 5)
         t.check("takeZ.sigil", count("enakh_sigil_z") == 1, "enakh_sigil_z x" .. count("enakh_sigil_z"))
@@ -511,8 +511,8 @@ return {
             chat = { "player:Ow, my head...", "npc:All right, men", "npc:You will never have this temple",
                 "mesbox:Enakhra casts a spell that kills", "npc:F-for Avarrocka!", "npc:Ah ha ha ha ha!",
                 "mesbox:Enakhra casts a spell that freezes", "npc:Aaaaaargh!" } })
-        t.check("enterDoor2.lock", var("varb1609_enakh_left_leglock") == 1 and count("enakh_leg_left") == 0,
-            "enakh_left_leglock " .. var("varb1609_enakh_left_leglock") .. ", left leg x" .. count("enakh_leg_left"))
+        t.check("enterDoor2.lock", var("varbit_enakh_left_leglock") == 1 and count("enakh_leg_left") == 0,
+            "enakh_left_leglock " .. var("varbit_enakh_left_leglock") .. ", left leg x" .. count("enakh_leg_left"))
         t.exec("takeK", t.player.click_loc, "enakh_pedestal_sigil_k", 1)
         t.inv.await("enakh_sigil_k", 1, 5)
         t.check("takeK.sigil", count("enakh_sigil_k") == 1, "enakh_sigil_k x" .. count("enakh_sigil_k"))
@@ -523,8 +523,8 @@ return {
             far_desc = "the south room, x >= 3082",
             chat = { "player:Ow, my head...", "npc:Well, why would Zamorak want a temple?", "npc:I wish I'd never supported him.",
                 "npc:So you've seen sense?", "npc:Of course.", "mesbox:Akthanakos walks away", "npc:Heh heh heh..." } })
-        t.check("enterDoor3.lock", var("varb1607_enakh_left_armlock") == 1 and count("enakh_arm_left") == 0,
-            "enakh_left_armlock " .. var("varb1607_enakh_left_armlock") .. ", left arm x" .. count("enakh_arm_left"))
+        t.check("enterDoor3.lock", var("varbit_enakh_left_armlock") == 1 and count("enakh_arm_left") == 0,
+            "enakh_left_armlock " .. var("varbit_enakh_left_armlock") .. ", left arm x" .. count("enakh_arm_left"))
         t.exec("takeR", t.player.click_loc, "enakh_pedestal_sigil_r", 1)
         t.inv.await("enakh_sigil_r", 1, 5)
         t.check("takeR.sigil", count("enakh_sigil_r") == 1, "enakh_sigil_r x" .. count("enakh_sigil_r"))
@@ -535,8 +535,8 @@ return {
             far_desc = "back in the east room, z >= 9290",
             chat = { "player:Ow, my head...", "npc:Surely this would make a good weapon...",
                 "mesbox:Enakhra casts a spell on some bones", "npc:No, no! Curse it" } })
-        t.check("enterDoor4.lock", var("varb1610_enakh_right_leglock") == 1 and count("enakh_leg_right") == 0,
-            "enakh_right_leglock " .. var("varb1610_enakh_right_leglock") .. ", right leg x" .. count("enakh_leg_right"))
+        t.check("enterDoor4.lock", var("varbit_enakh_right_leglock") == 1 and count("enakh_leg_right") == 0,
+            "enakh_right_leglock " .. var("varbit_enakh_right_leglock") .. ", right leg x" .. count("enakh_leg_right"))
 
         -- The centre: the K door from the east room, then the M door (Quest Helper's enterMDoor)
         -- out to the west room and back ("Try to open the doors to place the sigils").
@@ -545,22 +545,22 @@ return {
         t.exec("enterKDoor", t.player.cross_gate, { loc = "enakh_door_k_sigil", at = { 3111, 9312, 0 },
             near = { 3112, 9312 }, far_ok = function(at) return at.x <= 3110 end,
             far_desc = "the centre room, x <= 3110", chat = { "mesbox:You place the sigil in the lock." } })
-        t.check("enterKDoor.placed", var("varb1614_enakh_k_door") == 1 and count("enakh_sigil_k") == 0,
-            "enakh_k_door " .. var("varb1614_enakh_k_door") .. ", K sigil x" .. count("enakh_sigil_k"))
+        t.check("enterKDoor.placed", var("varbit_enakh_k_door") == 1 and count("enakh_sigil_k") == 0,
+            "enakh_k_door " .. var("varbit_enakh_k_door") .. ", K sigil x" .. count("enakh_sigil_k"))
         t.exec("walk-enterMDoor", t.player.walk_to, 3099, 9312, 40)
         t.exec("enterMDoor", t.player.cross_gate, { loc = "enakh_door_m_sigil", at = { 3097, 9312, 0 },
             near = { 3098, 9312 }, far_ok = function(at) return at.x <= 3097 end,
             far_desc = "the west room, x <= 3097", chat = { "mesbox:You place the sigil in the lock." } })
-        t.check("enterMDoor.placed", var("varb1612_enakh_m_door") == 1 and count("enakh_sigil_m") == 0,
-            "enakh_m_door " .. var("varb1612_enakh_m_door") .. ", M sigil x" .. count("enakh_sigil_m"))
+        t.check("enterMDoor.placed", var("varbit_enakh_m_door") == 1 and count("enakh_sigil_m") == 0,
+            "enakh_m_door " .. var("varbit_enakh_m_door") .. ", M sigil x" .. count("enakh_sigil_m"))
         t.exec("enterMDoor-back", t.player.cross_gate, { loc = "enakh_door_m_sigil", at = { 3097, 9312, 0 },
             near = { 3097, 9312 }, far_ok = function(at) return at.x >= 3098 end,
             far_desc = "the centre room, x >= 3098" })
 
         t.exec("goUpToPuzzles", t.player.climb, { loc = "enakh_temple_ladderup", at = { 3104, 9309, 0 },
             op_name = "Climb-up", dest = { 3104, 9310, 1 } })
-        t.check("goUpToPuzzles.seenPedestal", var("varb1618_enakh_seen_pedestal") == 1,
-            "enakh_seen_pedestal " .. var("varb1618_enakh_seen_pedestal") .. " (Quest Helper goneUpstairs)")
+        t.check("goUpToPuzzles.seenPedestal", var("varbit_enakh_seen_pedestal") == 1,
+            "enakh_seen_pedestal " .. var("varbit_enakh_seen_pedestal") .. " (Quest Helper goneUpstairs)")
 
         -- ------------------------------------------------ the pedestal
         local pedestal = t.player.by_symbol("loc", "enakh_pedestal_multiloc")
@@ -591,31 +591,31 @@ return {
             "npc:I'm afraid that I'm trapped here", "npc:If you need any hints",
             "choose:It's okay, I don't need any help.", "player:It's okay, I don't need any help.",
         })
-        t.check("useBread.fed", var("varb1576_enakh_blood_room") == 1 and count("bread") == 0,
-            "enakh_blood_room " .. var("varb1576_enakh_blood_room") .. ", bread x" .. count("bread"))
+        t.check("useBread.fed", var("varbit_enakh_blood_room") == 1 and count("bread") == 0,
+            "enakh_blood_room " .. var("varbit_enakh_blood_room") .. ", bread x" .. count("bread"))
 
         -- Ice (south-west): Fire Bolt on the crust of ice.
         t.exec("walk-castFireSpell", t.player.walk_to, 3094, 9309, 40)
         t.exec("castFireSpell", t.player.cast, "fire_bolt", "enakh_dummy_fountain_multinpc", 12)
-        t.var.await_server("varb1577_enakh_ice_room", 1, 10)
-        t.check("castFireSpell.melted", var("varb1577_enakh_ice_room") == 1,
-            "enakh_ice_room " .. var("varb1577_enakh_ice_room") .. "; fire runes x" .. count("firerune"))
+        t.var.await_server("varbit_enakh_ice_room", 1, 10)
+        t.check("castFireSpell.melted", var("varbit_enakh_ice_room") == 1,
+            "enakh_ice_room " .. var("varbit_enakh_ice_room") .. "; fire runes x" .. count("firerune"))
 
         -- Smoke (north-east): Wind Bolt on the furnace grate.
         t.exec("walk-castAirSpell", t.player.walk_to, 3113, 9322, 40)
         t.exec("castAirSpell", t.player.cast, "wind_bolt", "enakh_dummy_furnace_multinpc", 12)
-        t.var.await_server("varb1578_enakh_smoke_room", 1, 10)
-        t.check("castAirSpell.cleared", var("varb1578_enakh_smoke_room") == 1,
-            "enakh_smoke_room " .. var("varb1578_enakh_smoke_room"))
+        t.var.await_server("varbit_enakh_smoke_room", 1, 10)
+        t.check("castAirSpell.cleared", var("varbit_enakh_smoke_room") == 1,
+            "enakh_smoke_room " .. var("varbit_enakh_smoke_room"))
 
         -- Shadow (south-east): the six braziers, each with its own fuel, lit with the tinderbox.
         local BRAZIERS = {
-            { "useLog", "logs", "enakh_brazier_1_multiloc", "varb1581_enakh_brazier_1_multivar" },
-            { "useOakLog", "oak_logs", "enakh_brazier_2_multiloc", "varb1582_enakh_brazier_2_multivar" },
-            { "useWillowLog", "willow_logs", "enakh_brazier_3_multiloc", "varb1583_enakh_brazier_3_multivar" },
-            { "useMapleLog", "maple_logs", "enakh_brazier_4_multiloc", "varb1584_enakh_brazier_4_multivar" },
-            { "useCandle", "unlit_candle", "enakh_brazier_5_multiloc", "varb1585_enakh_brazier_5_multivar" },
-            { "useCoal", "coal", "enakh_brazier_6_multiloc", "varb1586_enakh_brazier_6_multivar" },
+            { "useLog", "logs", "enakh_brazier_1_multiloc", "varbit_enakh_brazier_1_multivar" },
+            { "useOakLog", "oak_logs", "enakh_brazier_2_multiloc", "varbit_enakh_brazier_2_multivar" },
+            { "useWillowLog", "willow_logs", "enakh_brazier_3_multiloc", "varbit_enakh_brazier_3_multivar" },
+            { "useMapleLog", "maple_logs", "enakh_brazier_4_multiloc", "varbit_enakh_brazier_4_multivar" },
+            { "useCandle", "unlit_candle", "enakh_brazier_5_multiloc", "varbit_enakh_brazier_5_multivar" },
+            { "useCoal", "coal", "enakh_brazier_6_multiloc", "varbit_enakh_brazier_6_multivar" },
         }
         t.exec("walk-useLog", t.player.walk_to, 3116, 9307, 40)
         for _, b in ipairs(BRAZIERS) do
@@ -624,8 +624,8 @@ return {
             t.var.await_server(b[4], 1, 8)
             t.check(b[1] .. ".lit", var(b[4]) == 1 and count(b[2]) == 0, b[4] .. " " .. var(b[4]) .. ", " .. b[2] .. " x" .. count(b[2]))
         end
-        t.check("useCoal.shadowRoom", var("varb1579_enakh_shadow_room") == 1,
-            "enakh_shadow_room " .. var("varb1579_enakh_shadow_room") .. " (all six braziers)")
+        t.check("useCoal.shadowRoom", var("varbit_enakh_shadow_room") == 1,
+            "enakh_shadow_room " .. var("varbit_enakh_shadow_room") .. " (all six braziers)")
         t.check("quest.stage.first_boneguard", t.quest.expect_stage("first_boneguard"))
 
         -- ------------------------------------------------ the barrier and the top floor
@@ -641,7 +641,7 @@ return {
             if stage() >= 50 then break end
             t.exec("castCrumbleUndead" .. (cast > 1 and ("-recast" .. cast) or ""), t.player.cast, "crumble_undead",
                 "enakh_boneguard_multinpc", 14)
-            t.var.await_server("varb1560_enakh_quest", 50, 8)
+            t.var.await_server("varbit_enakh_quest", 50, 8)
         end
         t.exec("castCrumbleUndead-spirit", t.chat.play, {
             "npc:Thank you, kind", "npc:I no longer need these bones",
@@ -665,8 +665,8 @@ return {
         t.check("protectThenTalk-prayerwidget", widget_result == "ok", "prayerbook:prayer15 -> " .. tostring(widget_result))
         t.ui.invoke(widget, 1)
         t.ticks(2)
-        t.check("protectThenTalk-prayerOn", var("varb4118_prayer_protectfrommelee") == 1,
-            "varb4118_prayer_protectfrommelee " .. var("varb4118_prayer_protectfrommelee"))
+        t.check("protectThenTalk-prayerOn", var("varbit_prayer_protectfrommelee") == 1,
+            "varbit_prayer_protectfrommelee " .. var("varbit_prayer_protectfrommelee"))
         t.ui.tab("inventory")
         t.exec("protectThenTalk", t.player.talk_to, "enakh_akthanakos_boneguard_multinpc", 1)
         t.exec("protectThenTalk-dialog", t.chat.play, {
@@ -680,20 +680,20 @@ return {
             "choose:Okay, I'll start building.", "player:Okay, I'll start building.", "npc:Thank you. Once you are finished",
         })
         t.check("quest.stage.wall", t.quest.expect_stage("wall"))
-        t.check("protectThenTalk.dodged", var("varb1616_enakh_akthanakos_hits_dodged") == 3,
-            "enakh_akthanakos_hits_dodged " .. var("varb1616_enakh_akthanakos_hits_dodged"))
+        t.check("protectThenTalk.dodged", var("varbit_enakh_akthanakos_hits_dodged") == 3,
+            "enakh_akthanakos_hits_dodged " .. var("varbit_enakh_akthanakos_hits_dodged"))
         -- Prayer off again for the building.
         t.ui.tab("prayer")
         t.ticks(1)
         -- Only toggle while it is still on: the dialogue may have drained the points, and a press then turns it back ON.
-        if var("varb4118_prayer_protectfrommelee") == 1 then
+        if var("varbit_prayer_protectfrommelee") == 1 then
             local off_result, off_widget = t.ui.widget("prayerbook:prayer15")
             t.check("prayerOff-widget", off_result == "ok", "prayerbook:prayer15 -> " .. tostring(off_result))
             t.ui.invoke(off_widget, 1)
         end
         t.ticks(2)
-        t.check("prayerOff", var("varb4118_prayer_protectfrommelee") == 0,
-            "varb4118_prayer_protectfrommelee " .. var("varb4118_prayer_protectfrommelee"))
+        t.check("prayerOff", var("varbit_prayer_protectfrommelee") == 0,
+            "varbit_prayer_protectfrommelee " .. var("varbit_prayer_protectfrommelee"))
         t.ui.tab("inventory")
 
         -- ------------------------------------------------ the wall
@@ -702,11 +702,11 @@ return {
             t.exec("repairWall-takeRock" .. load, t.player.click_loc, "enakh_rubblepile_by_largewall", 1)
             t.inv.await("enakh_sandstone_medium", 1, 6)
             t.exec("repairWall" .. (load > 1 and ("-load" .. load) or ""), t.player.use_on, "enakh_sandstone_medium", wall)
-            t.var.await_server("varb1620_enakh_largewall_needs_trimming", 1, 6)
+            t.var.await_server("varbit_enakh_largewall_needs_trimming", 1, 6)
             t.exec("useChiselOnWall" .. (load > 1 and ("-load" .. load) or ""), t.player.use_on, "chisel", wall)
-            t.var.await_server("varb1602_enakh_largewall_multivar", load, 6)
-            t.check("useChiselOnWall.load" .. load, var("varb1602_enakh_largewall_multivar") == load,
-                "enakh_largewall_multivar " .. var("varb1602_enakh_largewall_multivar") .. " (want " .. load .. ")")
+            t.var.await_server("varbit_enakh_largewall_multivar", load, 6)
+            t.check("useChiselOnWall.load" .. load, var("varbit_enakh_largewall_multivar") == load,
+                "enakh_largewall_multivar " .. var("varbit_enakh_largewall_multivar") .. " (want " .. load .. ")")
         end
         t.exec("useChiselOnWall-enakhra", t.chat.play, { "npc:No! What have you done?" })
 

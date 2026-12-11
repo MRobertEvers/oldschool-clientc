@@ -1,9 +1,9 @@
 # fix.coldwar_agility_course_enforced -- notebook
 ## step 1 (read)
 - instructor: coldwar_outpost.rs2 [opnpc1,peng_agility_instructor] writes 100->105 with no course check.
-- lap tracker: agility_lap.rs2 temp varps varp7344_agility_lap_course / varp7345_agility_lap_step; penguin = course 17,
+- lap tracker: agility_lap.rs2 temp varps varp_torirs_agility_lap_course / varp_torirs_agility_lap_step; penguin = course 17,
   steps crusher=1 stone7=2 icicles 3-6 ice=7 gate=8 (gate calls ~agility_lap_complete -> resets lap).
-- %varb3305_peng_agility_state is used by the port for icelord kills (reset at capture, stage 125).
+- %varbit_peng_agility_state is used by the port for icelord kills (reset at capture, stage 125).
 - sources: wiki Transcript:Cold_War instructor "You've successfully completed the physical"; Quick guide course
   bullets then "Talk to Agility Instructor"; QH ColdWar.java steps.put(100) zones start->water->stones->tread->ice->done->instructor.
 ## step 2 (repro, run --name seam_cw_agility, scripts in build/seam_state/vm-b1-seam1/agility/)
@@ -14,12 +14,12 @@
 - driver: steps01/stepstone01 (level 0) are other_floor (the concurrent driver seam); stones unreachable without them.
 ## plan
 - instructor: 100->105 only if lap (varp6669=penguin(17), varp6670>=7: crusher, stone7, 4 icicles, ice in order) OR
-  %varb3305_peng_agility_state=1 (set by the gate when a full lap completes at stage 100). Capture resets it (icelords).
+  %varbit_peng_agility_state=1 (set by the gate when a full lap completes at stage 100). Capture resets it (icelords).
 - gate: cross the wall to the other side (east->west = the lap's last obstacle, XP+lap; west->east plain crossing).
 ## step 3 (course probe after first fix)
 - course.lua run: Crusher npc menu = only "Examine Crusher" (all.npc has no op) -> [opnpc1,crushblock] never fires ->
   agility lap step 1 never written -> the penguin lap never starts. So the lap-based check would make 105 impossible.
-- REPLACED it: ~coldwar_course_leg(n) in coldwar_outpost.rs2 counts %varb3305_peng_agility_state 1 (stone 7), 2 (icicle
+- REPLACED it: ~coldwar_course_leg(n) in coldwar_outpost.rs2 counts %varbit_peng_agility_state 1 (stone 7), 2 (icicle
   x=2662), 3 (ice) in order at stage 100; instructor needs 3, resets it to 0. penguin_course.rs2 calls it from those three.
 - gate: from west -> loc square (east, plain crossing, no XP); from east -> x-1 (west), XP + lap 8.
 - repro.lua after fix (first version): R2.gate west->2652,4039; R2.instructor refusal page 019-npc.png; R2.stage100_unchanged PASS;

@@ -27,8 +27,8 @@ return {
     setup = {},
 
     run = function(t)
-        local VARP = "varp281_tutorial"
-        local FLASH = "varb3756_flashside"
+        local VARP = "varp_tutorial"
+        local FLASH = "varbit_flashside"
         local S = {
             designed_character = 1, talk_to_guide = 2, open_settings = 3, opened_settings = 7,
             guide_door = 10,
@@ -71,7 +71,7 @@ return {
                 .. (slack > 0 and (" +-" .. slack) or ""))
         end
         -- A tab the instructor points at: its stone is flashing
-        -- (%varb3756_flashside is the tab number plus one), and the player
+        -- (%varbit_flashside is the tab number plus one), and the player
         -- clicks it -- the stone's IF_BUTTON1 is what moves the step on.
         local function open_tab(name, tab, tab_number, next_stage)
             t.exec(name .. ".flash", t.var.await, FLASH, tab_number + 1, 5)
@@ -229,7 +229,7 @@ return {
         on_tile("login.tile", 3094, 3106, 0)
         local NAME = "Tori Newbie"
         local function name_status()
-            local _, v = t.var.varbit("varb5605_displayname_status")
+            local _, v = t.var.varbit("varbit_displayname_status")
             return v
         end
         local function name_press(name, sym)
@@ -380,7 +380,7 @@ return {
 
         local rr, run = t.ui.widget("orbs:runbutton")
         t.check("toggleRun", t.ui.invoke(run, 1), "orbs:runbutton " .. tostring(rr))
-        t.exec("toggleRun.on", t.var.await, "varp173_option_run", 1, 5)
+        t.exec("toggleRun.on", t.var.await, "varp_option_run", 1, 5)
         stage("run_toggled")
 
         ---------------------------------------------------------------

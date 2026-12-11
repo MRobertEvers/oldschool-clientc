@@ -84,19 +84,19 @@ return {
         -- Rune pouch (index 4574 [354]): 18,000 dust runes, 16,000 go in.
         fresh(t, { { "bh_rune_pouch", 1 }, { "dustrune", 18000 }, { "lawrune", 300 }, { "steamrune", 4879 } })
         use(t, "pouchDust", "dustrune", "bh_rune_pouch")
-        t.check("pouchDust.slot1", var(t, "varb29_rune_pouch_type_1") == 17 and var(t, "varb1624_rune_pouch_quantity_1") == 16000
+        t.check("pouchDust.slot1", var(t, "varbit_rune_pouch_type_1") == 17 and var(t, "varbit_rune_pouch_quantity_1") == 16000
             and count(t, "dustrune") == 2000,
-            tostring(var(t, "varb29_rune_pouch_type_1")) .. " x" .. tostring(var(t, "varb1624_rune_pouch_quantity_1")) .. ", left " .. count(t, "dustrune"))
+            tostring(var(t, "varbit_rune_pouch_type_1")) .. " x" .. tostring(var(t, "varbit_rune_pouch_quantity_1")) .. ", left " .. count(t, "dustrune"))
         use(t, "pouchSteam", "steamrune", "bh_rune_pouch")
         use(t, "pouchLaw", "bh_rune_pouch", "lawrune")
-        t.check("pouchLaw.slots", var(t, "varb1622_rune_pouch_type_2") == 19 and var(t, "varb1625_rune_pouch_quantity_2") == 4879
-            and var(t, "varb1623_rune_pouch_type_3") == 11 and var(t, "varb1626_rune_pouch_quantity_3") == 300 and count(t, "lawrune") == 0,
-            tostring(var(t, "varb1622_rune_pouch_type_2")) .. "/" .. tostring(var(t, "varb1623_rune_pouch_type_3")))
+        t.check("pouchLaw.slots", var(t, "varbit_rune_pouch_type_2") == 19 and var(t, "varbit_rune_pouch_quantity_2") == 4879
+            and var(t, "varbit_rune_pouch_type_3") == 11 and var(t, "varbit_rune_pouch_quantity_3") == 300 and count(t, "lawrune") == 0,
+            tostring(var(t, "varbit_rune_pouch_type_2")) .. "/" .. tostring(var(t, "varbit_rune_pouch_type_3")))
         t.cheat("::give steamrune 5121")
         t.ticks(1)
         use(t, "pouchTopUp", "steamrune", "bh_rune_pouch")
-        t.check("pouchTopUp.slot2", var(t, "varb1625_rune_pouch_quantity_2") == 10000 and count(t, "steamrune") == 0,
-            tostring(var(t, "varb1625_rune_pouch_quantity_2")))
+        t.check("pouchTopUp.slot2", var(t, "varbit_rune_pouch_quantity_2") == 10000 and count(t, "steamrune") == 0,
+            tostring(var(t, "varbit_rune_pouch_quantity_2")))
         t.cheat("::give coins 10")
         t.ticks(1)
         local text = use(t, "pouchCoins", "coins", "bh_rune_pouch", 2, true)
@@ -107,17 +107,17 @@ return {
         t.cheat("::give soulrune 964")
         t.ticks(1)
         use(t, "divineSoul", "soulrune", "divine_rune_pouch")
-        t.check("divineSoul.slot4", var(t, "varb14285_rune_pouch_type_4") == 13 and var(t, "varb14286_rune_pouch_quantity_4") == 964,
-            tostring(var(t, "varb14285_rune_pouch_type_4")) .. " x" .. tostring(var(t, "varb14286_rune_pouch_quantity_4")))
+        t.check("divineSoul.slot4", var(t, "varbit_rune_pouch_type_4") == 13 and var(t, "varbit_rune_pouch_quantity_4") == 964,
+            tostring(var(t, "varbit_rune_pouch_type_4")) .. " x" .. tostring(var(t, "varbit_rune_pouch_quantity_4")))
 
         -- Dizana's quiver (index 4120 [357] [1636] [1749], 4123 [178] [187]).
         fresh(t, { { "dizanas_quiver_uncharged", 1 }, { "rune_arrow", 1545 }, { "dragon_arrow", 1214 }, { "tbwt_cooked_karambwan", 1 } })
         text = use(t, "quiverRune", "rune_arrow", "dizanas_quiver_uncharged")
         t.check("quiverRune.stored", has(text, "You put the ammo into Dizana's Quiver.") and count(t, "rune_arrow") == 0
-            and var(t, "varp4141_dizanas_quiver_temp_ammo_amount") == 1545, text)
+            and var(t, "varp_dizanas_quiver_temp_ammo_amount") == 1545, text)
         text = use(t, "quiverSwap", "dragon_arrow", "dizanas_quiver_uncharged")
         t.check("quiverSwap.swapped", has(text, "You swap some ammo into Dizana's Quiver.") and count(t, "rune_arrow") == 1545
-            and count(t, "dragon_arrow") == 0 and var(t, "varp4141_dizanas_quiver_temp_ammo_amount") == 1214, text)
+            and count(t, "dragon_arrow") == 0 and var(t, "varp_dizanas_quiver_temp_ammo_amount") == 1214, text)
         text = use(t, "quiverFood", "tbwt_cooked_karambwan", "dizanas_quiver_uncharged", 2, true)
         t.check("quiverFood.declined", has(text, NOTHING), text)
         t.cheat("::give sunfiresplinter 23233")
@@ -150,14 +150,14 @@ return {
             and count(t, "hundred_dave_spice_red_4") == 1 and count(t, "hundred_dave_spice_red_1") == 1, text)
         text = use(t, "spiceStew", "hundred_dave_spice_red_4", "stew")
         t.check("spiceStew.seasoned", has(text, "You add some red spice to the stew.") and count(t, "hundred_dave_stew") == 1
-            and count(t, "hundred_dave_spice_red_3") == 1 and var(t, "varb1879_hundred_dave_red") == 1, text)
+            and count(t, "hundred_dave_spice_red_3") == 1 and var(t, "varbit_hundred_dave_red") == 1, text)
         use(t, "spiceStew2", "hundred_dave_spice_red_3", "hundred_dave_stew")
         use(t, "spiceStew3", "hundred_dave_stew", "hundred_dave_spice_red_2")
-        t.check("spiceStew3.level", var(t, "varb1879_hundred_dave_red") == 3 and count(t, "hundred_dave_spice_red_1") == 2,
-            tostring(var(t, "varb1879_hundred_dave_red")))
+        t.check("spiceStew3.level", var(t, "varbit_hundred_dave_red") == 3 and count(t, "hundred_dave_spice_red_1") == 2,
+            tostring(var(t, "varbit_hundred_dave_red")))
         text = use(t, "spiceSpoil", "hundred_dave_spice_red_1", "hundred_dave_stew")
         t.check("spiceSpoil.line", has(text, "If you add any more red spice to the stew you'll spoil it.")
-            and var(t, "varb1879_hundred_dave_red") == 3, text)
+            and var(t, "varbit_hundred_dave_red") == 3, text)
         text = use(t, "spiceOther", "hundred_dave_spice_brown_1", "stew")
         t.check("spiceOther.line", has(text, "You have already seasoned a different stew. You should use that one.")
             and count(t, "stew") == 1, text)
@@ -227,7 +227,7 @@ return {
         t.exec("bagSettings.all", t.chat.choose, "Store everything when using items on the bag.")
         t.ticks(1)
         text = lines_since(t, since)
-        t.check("bagSettings.set", var(t, "varb6068_lootingbag_useallitems") == 1, text)
+        t.check("bagSettings.set", var(t, "varbit_lootingbag_useallitems") == 1, text)
         use(t, "bagQuick", "dragon_arrowheads", "looting_bag")
         local heads = bag_total(t, "dragon_arrowheads")
         t.check("bagQuick.stored", count(t, "dragon_arrowheads") == 0 and heads == "50", "bag heads " .. tostring(heads))

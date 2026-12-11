@@ -46,7 +46,7 @@ python3 tools/waves_gate/cache_dump.py --game colosseum \
    Minimus, Gloria or Smol Heredit. Applied to npc, seq, spotanim, loc, obj, varp, varbit,
    varc, inv, enum, dbrow, sounds, interfaces and clientscripts.
    **Excluded:** `placeholder_`, `cert_`, `br_`, `trailblazer`, `league(s)_`, `deadman`
-   anywhere (`deadman_breach_sol_heredit`, `varb19657_deadman_finale_teleport_colosseum_complete`),
+   anywhere (`deadman_breach_sol_heredit`, `varbit_deadman_finale_teleport_colosseum_complete`),
    `vmq2` anywhere (a quest's knight and its varbit), `mag_` (the Meat and Greet quest's
    records: `mag_colosseum_kebab`, `mag_minotaur`; `quest_meatandgreet` uses them),
    `skill_feature_` (skill guide rows) and `cluehelper_`. `sunfire` alone and `fortis`
@@ -68,8 +68,8 @@ python3 tools/waves_gate/cache_dump.py --game colosseum \
    spotanim's or loc's `anim=`, a loc's multiloc, multivar, `soundid` and (Colosseum only)
    `soundrandom1..N`, and a seq's frame `sound=`. A varbit's basevar is recorded.
 7. **By data** (`data_bind`, Colosseum only):
-   - a varbit whose `basevar` is a selected varp (`varb9805_civitas_spawn` on
-     `varp4138_colosseum_rewards_1` is the one this rule alone adds);
+   - a varbit whose `basevar` is a selected varp (`varbit_civitas_spawn` on
+     `varp_colosseum_rewards_1` is the one this rule alone adds);
    - structs by content: combat-achievement tasks with `param_1312=25` (the group of
      "Defeat Sol Heredit once."); modifier records (`param_1895` and `param_1896` present);
      a string param equal to "Fortis Colosseum", "Sol Heredit", "Dizana's", "Dizana's (l)"
@@ -150,9 +150,9 @@ numbers of a skeletal sequence are in the same cycle units.
   every attack sequence (`npc_colossi_finalboss_01_melee_attack`, `npc_manticore_01_triple_throw`...)
   is selected by name or block and its purpose is unsourced.
 - **No spotanim is bound by anything** (projectiles and graphics are the server's choice).
-- **No clientscript reads 7 varps and 19 varbits** (e.g. `varp4133_colosseum_wave_start_time`,
-  `varp4138_colosseum_rewards_1`, `varb11410_colosseum_highest_wave`,
-  `varb9993_colosseum_entry_warning`); they are `unknown_purpose`.
+- **No clientscript reads 7 varps and 19 varbits** (e.g. `varp_colosseum_wave_start_time`,
+  `varp_colosseum_rewards_1`, `varbit_colosseum_highest_wave`,
+  `varbit_colosseum_entry_warning`); they are `unknown_purpose`.
 - **Interfaces 246, 592, 866, 867 are named by no clientscript**; only their own hooks run.
 - **Sol Heredit has one combat npc record** (`colosseum_sol_p1` 12821, stat4 1500); phases
   are not separate records. `colosseum_boss_seated` 12827 is the seated Sol.

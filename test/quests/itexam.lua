@@ -55,7 +55,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp131_itexamlevel",
+            varp = "varp_itexamlevel",
             constants = { complete = 9, not_started = 0, stamping = 1, first_exam = 2,
                 second_exam = 3, third_exam = 4, impress_archeological_expert = 5,
                 mineshaft_permit = 6, poured_compound_on_bricks = 7, removed_blockage = 8 },
@@ -194,7 +194,7 @@ return {
         t.exec("goto-talkToGuide", t.player.goto_tile, 3376, 3376, 0)
         t.exec("talkToGuide", t.player.talk_to, "panning_guide", 1)
         t.exec("talkToGuide-dialog", t.chat.drain, {})
-        local _, tea_value = t.var.server("varb2544_itdigsitetea")
+        local _, tea_value = t.var.server("varbit_itdigsitetea")
         t.check("varbit.itdigsitetea", tea_value == 1 and "ok" or "refused", "itdigsitetea=" .. tostring(tea_value))
 
         -- takeTray, panWater: ground tray (tray_mud), search it, pan at the water
@@ -410,7 +410,7 @@ return {
         local expert = t.player.by_symbol("npc", "archaeological_expert")
         t.exec("talkToExpert", t.player.use_on, "digtalisman", expert)
         t.exec("talkToExpert-dialog", t.chat.drain, {})
-        local _, letter_value = t.var.server("varb2550_itexpertletter")
+        local _, letter_value = t.var.server("varbit_itexpertletter")
         t.check("varbit.itexpertletter", letter_value == 1 and "ok" or "refused", "itexpertletter=" .. tostring(letter_value))
         t.exec("inv.digexpertscroll", t.inv.await, "digexpertscroll", 1, 5)
         t.exec("inv.talisman-gone", t.inv.expect_absent, "digtalisman")
@@ -433,7 +433,7 @@ return {
         local _, rope_after_one = t.inv.count("rope")
         t.check("useRopeOnWinch.ropeTied", (rope_before_one or 0) >= 1 and rope_after_one == rope_before_one - 1,
             "rope " .. tostring(rope_before_one) .. " -> " .. tostring(rope_after_one) .. " (area_digsite.rs2:624 inv_del rope 1)")
-        local _, winch_one_value = t.var.server("varb2545_itdigsitewinch1")
+        local _, winch_one_value = t.var.server("varbit_itdigsitewinch1")
         t.check("varbit.itdigsitewinch1", winch_one_value == 1 and "ok" or "refused", "itdigsitewinch1=" .. tostring(winch_one_value))
         t.exec("goto-useRopeOnWinch2", t.player.goto_tile, 3370, 3426, 0)
         local winch_two = t.player.by_symbol("loc", "digwinch2")
@@ -443,7 +443,7 @@ return {
         local _, rope_after_two = t.inv.count("rope")
         t.check("useRopeOnWinch2.ropeTied", (rope_before_two or 0) >= 1 and rope_after_two == rope_before_two - 1,
             "rope " .. tostring(rope_before_two) .. " -> " .. tostring(rope_after_two) .. " (area_digsite.rs2:677 inv_del rope 1)")
-        local _, winch_two_value = t.var.server("varb2546_itdigsitewinch2")
+        local _, winch_two_value = t.var.server("varbit_itdigsitewinch2")
         t.check("varbit.itdigsitewinch2", winch_two_value == 1 and "ok" or "refused", "itdigsitewinch2=" .. tostring(winch_two_value))
 
         -- searchBricks: Doug's rock-pile option comes only after the bricks are searched
@@ -454,7 +454,7 @@ return {
         t.exec("walk-searchBricks", t.player.walk_to, 3378, 9825)
         t.exec("searchBricks", t.player.click_loc, "digblastbrick", 1)
         t.exec("searchBricks-dialog", t.chat.drain, {})
-        local _, hint_value = t.var.server("varb2549_itdigsitehint")
+        local _, hint_value = t.var.server("varbit_itdigsitehint")
         t.check("varbit.itdigsitehint", hint_value == 1 and "ok" or "refused", "itdigsitehint=" .. tostring(hint_value))
         t.exec("goUpFromBricks", t.player.climb, { loc = "winchladder2", op = 1, op_name = "Climb-up",
             at = { 3369, 9826, 0 }, dest = { 3354, 3417, 0 } })
@@ -495,7 +495,7 @@ return {
         t.exec("useTrowelOnBarrel", t.player.use_on, "trowel", barrel)
         t.exec("useTrowelOnBarrel-dialog", t.chat.drain, {})
         t.ticks(2)
-        local _, barrel_value = t.var.server("varb2547_itdigsitebarrel")
+        local _, barrel_value = t.var.server("varbit_itdigsitebarrel")
         t.check("varbit.itdigsitebarrel", barrel_value == 1 and "ok" or "refused", "itdigsitebarrel=" .. tostring(barrel_value))
         local barrel_open = t.player.by_symbol("loc", "digbarrelclosed")
         t.exec("useVialOnBarrel", t.player.use_on, "vial_empty", barrel_open)

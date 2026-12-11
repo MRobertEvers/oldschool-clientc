@@ -30,6 +30,8 @@ static void
 app_login_set_client_identity(struct App* app);
 static void
 app_login_refresh_jag_checksums(struct App* app);
+static void
+app_login_refresh_archive_crcs(struct App* app);
 static enum RS_TitleScreenPhase
 app_title_phase(struct App const* app);
 static enum RS_TitleLinkState
@@ -154,7 +156,7 @@ app_title_flames_start(struct App* app)
      *
      * A wider backdrop (titlewide.png, 1089) is centred on the 765 frame and
      * does: its strips are cut 22 columns OUTSIDE each frame edge, and the
-     * profile places the two components there with no lean (osrs242_ui.ini).
+     * profile places the two components there with no lean (client_revconfig_osrs242_ui.ini).
      * Cut flush with the frame instead, the fire leant 22 columns out of its
      * own strip and lost them: on a canvas wider than 765 (a phone's 895) the
      * outer edge of each flame stopped dead in mid-air.
@@ -644,6 +646,7 @@ app_accounts_finish_signin(struct App* app)
             app_accounts_save(app);
         }
         app_login_refresh_jag_checksums(app);
+        app_login_refresh_archive_crcs(app);
         app_login_set_client_identity(app);
         ToriRS_Network_ConnectLoginToken(
             app->net, app->title_session.connect_target, signin->name, signin->otl);
@@ -1041,6 +1044,31 @@ app_login_refresh_jag_checksums(struct App* app)
 #endif
 }
 
+/* The OSRS login block's CRC slots: the CRC of each reference table of the
+ * cache this client runs from (login_osrs_block.h), so a world that checks
+ * them (its server revconfig's [login] check_crcs) can tell a client whose
+ * cache is not the one it serves. Read at every login, so a JS5 client
+ * states what it has hydrated by then. A client with no dat2 cache here (a
+ * dat1 cache), and the browser build -- whose cache is a facade over
+ * IndexedDB or the IO server, not read this way -- state none and send the
+ * revision's old values. */
+static void
+app_login_refresh_archive_crcs(struct App* app)
+{
+#if !defined(TORIRS_PLATFORM_WEB)
+    uint32_t crc[TORIRS_NET_ARCHIVE_CRC_MAX];
+    int count = 0;
+
+    assert(app);
+    assert(app->net);
+    if( PlatformX_IO_HasDat2Disk(app->frame_runner.px) )
+        count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
+#else
+    (void)app;
+#endif
+}
+
 /* The session machine works in phases and link states rather than in this
  * client's screens and socket states, because the rules it owns are the same
  * whether the screen is a cache-built title or a headless boot. These two say
@@ -1176,6 +1204,7 @@ app_title_tick(struct App* app)
             &app->title_session, App_NetEnabled(app), app_title_phase(app)) )
     {
         app_login_refresh_jag_checksums(app);
+        app_login_refresh_archive_crcs(app);
         app_login_set_client_identity(app);
         ToriRS_Network_ConnectLogin(
             app->net,
@@ -1332,6 +1361,7 @@ app_title_tick(struct App* app)
         bool const resumed = app->title_session.resume_dial;
 
         app_login_refresh_jag_checksums(app);
+        app_login_refresh_archive_crcs(app);
         app_login_set_client_identity(app);
         ToriRS_Network_ConnectLogin(
             app->net,

@@ -72,7 +72,7 @@ return {
     setup = { "::setlevel magic 99", "::setlevel hitpoints 99", "::give staff_of_air", "::give mindrune 50" },
     run = function(t)
         t.exec("equip.air", t.player.equip, "staff_of_air")
-        t.cheat("setvar varp172_option_nodef 1", false)
+        t.cheat("setvar varp_option_nodef 1", false)
         local log_result, log_detail = t.ticklog.start()
         t.check("ticklog", log_result == "ok", tostring(log_detail))
 

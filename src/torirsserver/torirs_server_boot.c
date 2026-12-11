@@ -13,6 +13,7 @@
 #include "torirs_server_scene.h"
 #include "torirs_server_servpack.h"
 #include "torirs_server_servcache.h"
+#include "torirs_server_revconfig.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_vessel.h"
 #include "torirs_server_packcheck.h"
@@ -279,6 +280,8 @@ boot_load_server_cache(
     client_lock = ToriRSServer_PackLockShared(client_dir);
     failed = !ToriRSServer_ServCacheOpen(cache, server_cache_dir);
     failed = failed || !ToriRSServer_ServCacheStampCheck(cache, cache_dir, "REFUSING TO BOOT") ||
+             !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, server_cache_dir,
+                                                "REFUSING TO BOOT") ||
              !ToriRSServer_ServCacheLanesCheck(cache, "REFUSING TO BOOT");
     if( !failed )
     {
@@ -333,6 +336,17 @@ ToriRSServer_BootLoadContent(
     struct RSCache_ServerPack pack;
 
     assert(content_dir);
+    /* A server revconfig states which pack revconfig the world serves, which
+     * only a server cache's stamp can be held to (torirs_server_revconfig.h). */
+    if( ToriRSServer_Revconfig() && !ToriRSServer_ServCacheEnv() )
+    {
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: the server revconfig %s (%s) needs a server "
+                "cache to hold to its pack revconfig: set %s\n",
+                ToriRSServer_Revconfig()->path, TORIRSSERVER_REVCONFIG_ENV,
+                TORIRSSERVER_SERVCACHE_ENV);
+        return TORIRSSERVER_BOOT_NO_PACK;
+    }
     if( ToriRSServer_ServCacheEnv() )
         return boot_load_server_cache(content_dir, cache_dir, ToriRSServer_ServCacheEnv());
     /*

@@ -34,7 +34,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp0_mcannon",
+            varp = "varp_mcannon",
             constants = { not_started = 0, tasked_with_fixing_railings = 1, tasked_with_checking_guard_tower = 2,
                 found_remains = 3, tasked_with_finding_goblin_cave = 4, tasked_with_finding_gilobs_son = 5,
                 return_to_dwarf_commander = 6, tasked_with_fixing_cannon = 7, has_repaired_cannon = 8,

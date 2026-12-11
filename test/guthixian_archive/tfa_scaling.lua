@@ -18,7 +18,7 @@ local function present(t, sym)
 end
 
 local function bar(t)
-    local _, v = t.var.varbit("varb6100_hpbar_hud_basehp")
+    local _, v = t.var.varbit("varbit_hpbar_hud_basehp")
     return v
 end
 
@@ -34,8 +34,8 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::setlevel hitpoints 99",
         "::goto 4128 5556 0",
     },

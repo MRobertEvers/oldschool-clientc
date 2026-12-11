@@ -451,7 +451,7 @@ check it; a room to re-author must have its `<id>.author.json` / `.review.json` 
   70/50/30 = 75/76/240 (ref 1/76/49). Gap: attacks on her per tick 0.31 vs 0.42 -- the leader's ~15 eats
   (storm sharing re-test) and the dps crab trips (decisions on 24 names: scratchpad rooms24.sh).
   OPEN PLAYER GAP found 2026-10-07 03:00 (owner: "Are all players running?"): a seat whose run energy hits 0
-  has run turned OFF by the server (torirs_server_world.c run_energy_tick sets varp173_option_run 0) and
+  has run turned OFF by the server (torirs_server_world.c run_energy_tick sets varp_option_run 0) and
   nothing turns it back on; the room harnesses carry no stamina (the relay gives one dose). Many one-tile
   moves in both rooms' logs. CONFIRMED (Nylocas owner, 03:25): every seat STARTS the room with run OFF
   (varp173 0 on the play's first tick; no harness presses the run orb; running came only from the library's

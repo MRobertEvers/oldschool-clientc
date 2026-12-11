@@ -176,12 +176,12 @@ index 4a8f10bc04..9b930613a5 100644
      mes("You can only drink this potion inside the Nightmare Zone.");
      return;
 @@ -116,10 +121,9 @@ $next, $left = ~nzone_absorption_dose_step(last_item);
- %varb3956_nzone_absorb_potion_effects = min(add(%varb3956_nzone_absorb_potion_effects, ^nzone_absorb_per_dose), ^nzone_absorb_cap);
+ %varbit_nzone_absorb_potion_effects = min(add(%varbit_nzone_absorb_potion_effects, ^nzone_absorb_per_dose), ^nzone_absorb_cap);
  inv_setslot(inv, last_slot, $next, 1);
  mes("You drink some of your absorption potion.");
 -p_delay(1);
 +~consume_potion_taken;
- mes("Your absorption pool will soak <tostring(%varb3956_nzone_absorb_potion_effects)> more damage.");
+ mes("Your absorption pool will soak <tostring(%varbit_nzone_absorb_potion_effects)> more damage.");
  ~potion_doses_message($left);
 -p_stopaction;
  
@@ -242,7 +242,7 @@ index a5b9e16c1b..7ea690c13b 100644
 +}
  anim(human_eat, 0);
  def_obj $consumable = last_item;
- %varp102_poison = min(%varp102_poison, -5);
+ %varp_poison = min(%varp_poison, -5);
  ~set_poison_timer;
  inv_setslot(inv, last_slot, ~antipoison_next_dose($consumable), 1);
  mes("You drink some of your antipoison potion.");
@@ -257,7 +257,7 @@ index a5b9e16c1b..7ea690c13b 100644
 +}
  anim(human_eat, 0);
  def_obj $consumable = last_item;
- %varp102_poison = min(%varp102_poison, -20);
+ %varp_poison = min(%varp_poison, -20);
  ~set_poison_timer;
  inv_setslot(inv, last_slot, ~antipoison_next_dose($consumable), 1);
  mes("You drink some of your antipoison potion.");
@@ -1582,7 +1582,7 @@ diff --git a/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
 index 28cb6b7b84..9bf150ea94 100644
 --- a/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
 +++ b/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
-@@ -23,6 +23,9 @@ if (%varb822_forget_quest = ^forget_eat_kebab) {
+@@ -23,6 +23,9 @@ if (%varbit_forget_quest = ^forget_eat_kebab) {
  @consume_effect_kebab;
  
  [label,consume_effect_kebab]
@@ -2110,7 +2110,7 @@ index 4d2ebcb5b9..66161efc76 100644
  anim(human_eat, 0);
  inv_delslot(inv, last_slot);
  healenergy(3000);
- %varp102_poison = min(%varp102_poison, -1);
+ %varp_poison = min(%varp_poison, -1);
  ~set_poison_timer;
  mes("You eat the Strange fruit.");
 -p_stopaction;

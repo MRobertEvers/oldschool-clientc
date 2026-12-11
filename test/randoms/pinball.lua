@@ -54,20 +54,20 @@ return {
         t.exec("cave.tilt", t.chat.play, { "npc:You poke 10 flashing pillars, right?" })
         t.ticks(2)
 
-        local lit = varbit(t, "varb2119_macro_pinball_current")
+        local lit = varbit(t, "varbit_macro_pinball_current")
         t.check("game.lit", lit ~= nil, "lit pillar " .. tostring(lit))
         tag(t, ((lit or 0) + 1) % 5)
         t.check("game.wrong", t.msg.expect("Wrong! Your score has been reset."))
-        t.check("game.moved", varbit(t, "varb2119_macro_pinball_current") ~= lit, "the lit pillar moved")
+        t.check("game.moved", varbit(t, "varbit_macro_pinball_current") ~= lit, "the lit pillar moved")
 
         for i = 1, 10 do
-            lit = varbit(t, "varb2119_macro_pinball_current") or 0
+            lit = varbit(t, "varbit_macro_pinball_current") or 0
             tag(t, lit)
-            local score = varbit(t, "varb2121_macro_pinball_score")
+            local score = varbit(t, "varbit_macro_pinball_score")
             t.check("game.score" .. i, score == i, "score " .. tostring(score))
         end
         t.check("game.won", t.msg.expect("Congratulations, you have won!"))
-        t.check("game.complete", varbit(t, "varb2122_macro_pinball_complete") == 1)
+        t.check("game.complete", varbit(t, "varbit_macro_pinball_complete") == 1)
 
         t.exec("troll.talk", t.player.talk_to, "pinball_troll_rht", 1)
         t.exec("troll.pages", t.chat.play, {
@@ -83,6 +83,6 @@ return {
             "home " .. p.x .. "," .. p.z .. " (left from " .. home.x .. "," .. home.z .. ")")
         local got = t.msg.expect("You were awarded five") == "ok" or t.msg.expect("You were awarded two diamonds!") == "ok"
         t.check("exit.reward", got, "the award line")
-        t.check("exit.cleared", varbit(t, "varb2121_macro_pinball_score") == 0)
+        t.check("exit.cleared", varbit(t, "varbit_macro_pinball_score") == 0)
     end,
 }

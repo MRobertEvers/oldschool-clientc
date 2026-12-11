@@ -82,8 +82,8 @@ return {
         "::clearinv",
         "::questmark quest_cooksassistant",
         "::questmark quest_goblindiplomacy",
-        "::setvar varb1850_hundred_main_quest_var 3",
-        "::setvar varb1859_100goblinsvisible 1",
+        "::setvar varbit_hundred_main_quest_var 3",
+        "::setvar varbit_100goblinsvisible 1",
         "::setlevel cooking 10",
         -- What the recorder bought at the Grand Exchange before setting out
         -- (4402 [248]..[346]); the charcoal is not offered until he asks.
@@ -106,7 +106,7 @@ return {
             return r == "ok" and v or nil
         end
         local function stage(name, want)
-            local v = var("varb1867_100goblin")
+            local v = var("varbit_100goblin")
             t.check(name, v == want, "100goblin " .. tostring(v) .. ", want " .. want)
         end
         local function talk(name, npc, list)
@@ -237,8 +237,8 @@ return {
         local cr, coal = t.inv.count("charcoal")
         t.check("charcoal.taken", cr == "ok" and coal == 0, "charcoal " .. tostring(coal))
         t.ticks(100)
-        t.check("explosion.varbit", var("varb1868_100goblin_explosion") == 2, "100goblin_explosion " .. tostring(var("varb1868_100goblin_explosion")))
-        t.check("explosion.unlocked", var("varb542_cutscene_status") == 0, "cutscene_status " .. tostring(var("varb542_cutscene_status")))
+        t.check("explosion.varbit", var("varbit_100goblin_explosion") == 2, "100goblin_explosion " .. tostring(var("varbit_100goblin_explosion")))
+        t.check("explosion.unlocked", var("varbit_cutscene_status") == 0, "cutscene_status " .. tostring(var("varbit_cutscene_status")))
         in_copy_at("explosion.charred_kitchen", 43, 15)
         t.note(select(2, t.cutscene.await("explosion", { since = mark, quiet = 20,
             expect = { { op = "moveto", height = 325 }, { op = "moveto", height = 475 }, { op = "moveto", height = 1000 },
@@ -331,12 +331,12 @@ return {
         t.exec("frozen.in.again", t.player.click_loc, "hundred_lumbridge_door", 1)
         t.ticks(6)
         local _, snap = t.skill.snapshot()
-        local qr, qp0 = t.var.server("varp101_qp")
+        local qr, qp0 = t.var.server("varp_qp")
         t.exec("slop.use", t.player.use_on, "100goblin_compromise_mush", t.player.by_symbol("loc", "hundred_goblin1_base"))
         t.expect("scroll.open", t.ui.await_open("questscroll", 10))
         stage("stage.40", 40)
-        t.check("generals.gone", var("varb1859_100goblinsvisible") == 0, "100goblinsvisible " .. tostring(var("varb1859_100goblinsvisible")))
-        local qr1, qp1 = t.var.server("varp101_qp")
+        t.check("generals.gone", var("varbit_100goblinsvisible") == 0, "100goblinsvisible " .. tostring(var("varbit_100goblinsvisible")))
+        local qr1, qp1 = t.var.server("varp_qp")
         t.check("qp", qr == "ok" and qr1 == "ok" and qp1 == qp0 + 1, "qp " .. tostring(qp0) .. " -> " .. tostring(qp1))
         local wr, close = t.ui.widget("questscroll:close_button")
         if wr ~= "ok" or close == nil then
@@ -351,7 +351,7 @@ return {
         t.ticks(2)
         t.expect("aris.page", t.msg.expect("Aris|Good work adventurer, I've teleported them away to safety! You only have 7 council members left to protect!"))
         t.ticks(3)
-        t.check("tally", var("varb1852_hundred_subquest_tally") == 1, "hundred_subquest_tally " .. tostring(var("varb1852_hundred_subquest_tally")))
+        t.check("tally", var("varbit_hundred_subquest_tally") == 1, "hundred_subquest_tally " .. tostring(var("varbit_hundred_subquest_tally")))
         t.check("xp.cooking", t.skill.expect_gain("cooking", 1000, snap))
         t.check("xp.farming", t.skill.expect_gain("farming", 1000, snap))
         t.check("xp.crafting", t.skill.expect_gain("crafting", 1000, snap))

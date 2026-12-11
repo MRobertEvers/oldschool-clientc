@@ -43,8 +43,8 @@ local function convo(t, name, choices)
 end
 
 local function stage(t, want)
-    local _, v = t.var.server("varb3311_fris_quest")
-    t.check("var.stage=" .. tostring(want), v == want, "varb3311_fris_quest server=" .. tostring(v))
+    local _, v = t.var.server("varbit_fris_quest")
+    t.check("var.stage=" .. tostring(want), v == want, "varbit_fris_quest server=" .. tostring(v))
 end
 
 local function count(t, item)
@@ -112,13 +112,13 @@ local function bridge(t, name, loc, lx, lz, sx, sz, dx, dz, op, op_name)
         op = op or 1, op_name = op_name or "Walk-across", attempts = 2 })
 end
 
--- Auto Retaliate (combat_tab.rs2 [if_button1,combat_interface:retaliate], varp172_option_nodef 1 = off).
+-- Auto Retaliate (combat_tab.rs2 [if_button1,combat_interface:retaliate], varp_option_nodef 1 = off).
 -- Bridge 4's ends stand among the native ice trolls (m36_59.spawn fris_baby_troll_pc 2356,3831 and the
 -- rest; the guide: "you'll automatically cross the aggressive trolls"): a troll that bites at one end is
 -- chased after the crossing, one step back onto the deck's end tile, so the bridge is crossed with
 -- retaliation off and its landing graded on the exact tile.
 local function set_retaliate(t, name, want_off)
-    local _, before = t.var.server("varp172_option_nodef")
+    local _, before = t.var.server("varp_option_nodef")
     if (before == 1) ~= want_off then
         t.ui.tab("combat")
         t.ticks(1)
@@ -126,8 +126,8 @@ local function set_retaliate(t, name, want_off)
         if wr == "ok" then t.ui.invoke(w, 1) end
         t.ticks(2)
     end
-    local _, after = t.var.server("varp172_option_nodef")
-    t.check(name, (after == 1) == want_off, "varp172_option_nodef " .. tostring(before) .. " -> " .. tostring(after)
+    local _, after = t.var.server("varp_option_nodef")
+    t.check(name, (after == 1) == want_off, "varp_option_nodef " .. tostring(before) .. " -> " .. tostring(after)
         .. " (want " .. (want_off and "1, Auto Retaliate off" or "0, Auto Retaliate on") .. ")")
     t.ui.tab("inventory")
     t.ticks(1)
@@ -315,7 +315,7 @@ return {
         -- No dialogue on this route branches on the combat level (grep of quest_thefremennikisles/scripts: no ~player_combat_level).
     },
     bind = {
-        varp = "varb3311_fris_quest",
+        varp = "varbit_fris_quest",
         constants = { not_started = 0, started = 5, king_met = 10, cat_fed = 20, need_ore = 30, ore_handed = 40,
             get_outfit = 50, spy1_briefed = 55, spy1_done = 60, help_mawnis = 90, complete = 340 },
         row = "quest_thefremennikisles",
@@ -436,7 +436,7 @@ return {
                 t.ticks(1)
             end
             local _, tl = t.world.tile()
-            local _, sv = t.var.server("varb3311_fris_quest")
+            local _, sv = t.var.server("varbit_fris_quest")
             t.check("leg.1.state", sv == 90, "tile " .. tl.x .. "," .. tl.z .. "," .. tl.level .. " stage=" .. tostring(sv)
                 .. "; backpack: jester hat/top/tights/boots (unworn), coins, knife, axe, nails, lobsters")
             -- LEG 1 END
@@ -529,7 +529,7 @@ return {
             convo(t, "talkToMawnisAfterRepair-dialog", {})
             stage(t, 160)
             local _, tl = t.world.tile()
-            local _, sv = t.var.server("varb3311_fris_quest")
+            local _, sv = t.var.server("varbit_fris_quest")
             t.check("leg.2.state", sv == 160, "tile " .. tl.x .. "," .. tl.z .. "," .. tl.level .. " stage=" .. tostring(sv)
                 .. "; backpack: knife, axe, nails, jester pieces, coins; rune scimitar worn")
             -- LEG 2 END
@@ -645,7 +645,7 @@ return {
             t.ticks(2)
             stage(t, 230)
             local _, tl = t.world.tile()
-            local _, sv = t.var.server("varb3311_fris_quest")
+            local _, sv = t.var.server("varbit_fris_quest")
             t.check("leg.3.state", sv == 230 and tl ~= nil, "tile " .. tostring(tl and tl.x) .. "," .. tostring(tl and tl.z) .. "," .. tostring(tl and tl.level) .. " stage=" .. tostring(sv)
                 .. "; backpack: coins, knife, axe, nails, jester pieces unworn, lobster; rune scimitar worn; tax bag handed back")
             -- LEG 3 END
@@ -675,7 +675,7 @@ return {
             end
             t.exec("talkToSlugToSpyAgain", t.player.talk_to, "fris_spymaster", 1)
             convo(t, "talkToSlugToSpyAgain-dialog", {})
-            t.expect("quest.stage.spy2_briefed", t.var.expect("varb3311_fris_quest", 235))
+            t.expect("quest.stage.spy2_briefed", t.var.expect("varbit_fris_quest", 235))
 
             abode_in(t, "goSpyOnMawnisAgain.abodeIn")
             t.exec("goSpyOnMawnisAgain", t.player.talk_to, "fris_r_burgher_crown", 1)
@@ -751,7 +751,7 @@ return {
             stage(t, 280)
 
             local _, tl = t.world.tile()
-            local _, sv = t.var.server("varb3311_fris_quest")
+            local _, sv = t.var.server("varbit_fris_quest")
             t.check("leg.4.state", sv == 280 and tl ~= nil, "tile " .. tostring(tl and tl.x) .. "," .. tostring(tl and tl.z) .. "," .. tostring(tl and tl.level) .. " stage=" .. tostring(sv)
                 .. "; backpack: coins, knife, axe, nails, jester pieces unworn, rune scimitar unworn, lobsters; decree handed in (stage 280 yak_armour: Thakkrad wants yak hides)")
             -- LEG 4 END
@@ -844,7 +844,7 @@ return {
             stage(t, 300)
 
             local _, tl = t.world.tile()
-            local _, sv = t.var.server("varb3311_fris_quest")
+            local _, sv = t.var.server("varbit_fris_quest")
             t.check("leg.5.state", sv == 300 and tl ~= nil, "tile " .. tostring(tl and tl.x) .. "," .. tostring(tl and tl.z) .. "," .. tostring(tl and tl.level) .. " stage=" .. tostring(sv)
                 .. "; backpack: yak-hide body and greaves, Neitiznot shield (fremmenik_round_shield), coins, axe, hammer, needle, thread, lobsters; rune scimitar worn")
             -- LEG 5 END
@@ -904,12 +904,12 @@ return {
                 local wr, w = t.ui.widget("prayerbook:prayer15")
                 t.ui.invoke(w, 1)
                 t.ticks(2)
-                local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
-                t.check("killTrolls-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varb4118_prayer_protectfrommelee " .. tostring(on))
+                local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
+                t.check("killTrolls-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varbit_prayer_protectfrommelee " .. tostring(on))
             end
             local troll_details, troll_food = {}, count(t, "tuna")
             for i = 1, 30 do
-                local _, left = t.var.server("varb3312_fris_task")
+                local _, left = t.var.server("varbit_fris_task")
                 if left == 0 then break end
                 if (i == 4 or i == 7 or i == 9) and count(t, "3doseprayerrestore") > 0 then
                     t.exec("killTrolls" .. i .. "-drinkPrayer", t.player.inv_op, "3doseprayerrestore", 1)
@@ -926,8 +926,8 @@ return {
                 troll_details[#troll_details + 1] = d
                 t.ticks(2)
             end
-            local _, left = t.var.server("varb3312_fris_task")
-            t.check("killTrolls.ten", left == 0, "varb3312_fris_task (trolls still needed) = " .. tostring(left))
+            local _, left = t.var.server("varbit_fris_task")
+            t.check("killTrolls.ten", left == 0, "varbit_fris_task (trolls still needed) = " .. tostring(left))
             fight_margin(t, "killTrolls.margin", troll_details, troll_food, "tuna", "the ten frenzied trolls")
 
             -- Protect from Magic for the king, then bridge 6 south
@@ -963,12 +963,12 @@ return {
                 t.check("enterKingRoom-prayertab", tab_result == "ok" and wr == "ok", "prayer tab -> " .. tostring(tab_result) .. " " .. tostring(tab_detail) .. "; prayerbook:prayer13 -> " .. tostring(wr))
                 t.ui.invoke(w, 1)
                 t.ticks(2)
-                local _, on = t.var.varbit("varb4116_prayer_protectfrommagic")
-                t.check("enterKingRoom-protect", on == 1, "varb4116_prayer_protectfrommagic " .. tostring(on))
+                local _, on = t.var.varbit("varbit_prayer_protectfrommagic")
+                t.check("enterKingRoom-protect", on == 1, "varbit_prayer_protectfrommagic " .. tostring(on))
                 -- Ultimate Strength and Incredible Reflexes beside it (prayerbook:prayer11/12): the king has 150
                 -- hitpoints, and every eat is an attack the scimitar does not make
-                for _, pr in ipairs({ { "prayerbook:prayer11", "varb4114_prayer_ultimatestrength" },
-                        { "prayerbook:prayer12", "varb4115_prayer_incrediblereflexes" } }) do
+                for _, pr in ipairs({ { "prayerbook:prayer11", "varbit_prayer_ultimatestrength" },
+                        { "prayerbook:prayer12", "varbit_prayer_incrediblereflexes" } }) do
                     local br, bw = t.ui.widget(pr[1])
                     if br == "ok" then t.ui.invoke(bw, 1) end
                     t.ticks(2)

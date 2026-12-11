@@ -69,16 +69,16 @@ return {
         settle(t, 4)
         x, z, text = tile(t)
         t.check("out.across", x == 3155 and (z == 3634 or z == 3635), tostring(bx) .. "," .. tostring(bz) .. " -> " .. text)
-        local vr, v = t.var.varbit("varb10532_wildy_hub_warning")
+        local vr, v = t.var.varbit("varbit_wildy_hub_warning")
         t.check("out.dont_ask_again", vr == "ok" and v == 1, tostring(vr) .. " " .. tostring(v))
 
         -- 3. Teleblocked: refused, stays outside.
-        t.cheat("setvar varp7122_teleblock 99999999", false)
+        t.cheat("setvar varp_torirs_teleblock 99999999", false)
         bx, bz = pass(t)
         settle(t, 4)
         x, z, text = tile(t)
         t.check("teleblocked.refused", x == 3155, tostring(bx) .. "," .. tostring(bz) .. " -> " .. text)
-        t.cheat("setvar varp7122_teleblock 0", false)
+        t.cheat("setvar varp_torirs_teleblock 0", false)
 
         -- 4. In again, then out with the warning off: straight across, no page.
         bx, bz = pass(t)
@@ -95,7 +95,7 @@ return {
         for _, s in ipairs({ "attack", "strength", "ranged", "magic", "prayer" }) do
             t.cheat("::setlevel " .. s .. " 99", false)
         end
-        t.cheat("setvar varp172_option_nodef 1", false)
+        t.cheat("setvar varp_option_nodef 1", false)
         t.cheat("::goto 3104 3552 0", false)
         settle(t, 2)
         local px, pz, ptext = tile(t)

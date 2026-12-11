@@ -52,7 +52,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp65_waterfall_quest",
+            varp = "varp_waterfall_quest",
             constants = {
                 not_started = 0,
                 started = 1,

@@ -721,8 +721,8 @@ cs2_write_expr(struct cs2_writer* writer, struct RSCache_CS2_Expr* expr)
          * of the local — `$intarray0` — so a rename reaches it; the compiler
          * reads an array name without `(index)` as PUSH_STRING_LOCAL. */
         /* A vartransmit trigger points at a global, and is written bare —
-         * `{varp279_awarded_points}` — which is what the hook compiler reads
-         * as a varp; `$varp279_awarded_points` would be a local it has never
+         * `{varp_awarded_points}` — which is what the hook compiler reads
+         * as a varp; `$varp_awarded_points` would be a local it has never
          * seen (363 of 241's scripts stayed bytecode on it). */
         if( !RSCache_CS2_VarIsGlobal(expr->variable->kind) )
             cs2_put_char(writer, '$');

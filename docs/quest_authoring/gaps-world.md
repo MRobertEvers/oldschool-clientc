@@ -96,7 +96,7 @@ Some stages are written by leaving a map square, not by a click: Shilo Village's
 `queue(exit_ah_za_rhoon)`, and that queue re-checks `inzone` before it moves `%zombiequeen` from
 entered (7) to left (8). The exit and the queue land a few ticks after `goto_tile` returns, and
 `t.quest.expect_stage` does not wait, so a stage row straight after the goto reads 7 and FAILs.
-Wait for the write: `t.var.await("varp116_zombiequeen", 8, 10)`, or at least `t.ticks(4)` before the
+Wait for the write: `t.var.await("varp_zombiequeen", 8, 10)`, or at least `t.ticks(4)` before the
 `expect_stage` (the zombiequeen draft needed 4).
 
 ## An `ok` from a CLICK verb is not the row's thing; the held `map_flag` ok (2026-09-20); fights are waits
@@ -549,7 +549,7 @@ Unknown command` and the await times out at 4. `build/quest_gate/s33clock_new` a
   `::forget_ferment`). Those write the outcome; the skip lets the quest compute it.
 - A tree in a tree patch is ordinary farming: one skip per stage, and each stage lands on the
   growth softtimer, about 500 ticks after the skip. A willow is 6 x `t.clock.skip(40)`, each followed
-  by `t.var.await_server("varb701_varbit_701", 15 + stage, 560)` (Falador park patch). Its branches
+  by `t.var.await_server("varbit_701", 15 + stage, 560)` (Falador park patch). Its branches
   are counted from the deadline instead, so one `t.clock.skip(30)` after check-health grows all 6
   (matthew-mbp-m4-b50-seam1; `test/quests/wip/enlightenedjourney/relay.md`).
 
@@ -591,7 +591,7 @@ try each with `t.world.loc_near(sym, 8)` first (`zombiequeen.lua:388-432`).
   Bridge 4 lands between bridges 2 and 3, so cross 3, then 4. Bridge 5 lands in the pit
   2406..2410,9632..9635: walk to 2407,9632, cross bridge 2406,9632 west, and come round to bridge 5
   again. Never `goto_tile` out of a fall (the b52 round 2 revert).
-- Where the pipe drops you depends on `%varp161_upass` (`upass_obstacles.rs2:410-414`). Before
+- Where the pipe drops you depends on `%varp_upass` (`upass_obstacles.rs2:410-414`). Before
   `^upass_killed_unicorn` the crawl lands one tile on, in the live-unicorn room (x 2393-2417); from
   that stage on (Regicide's walks, Underground Pass complete) it lands 26 tiles further west, at
   2387,9605 in the dead-unicorn copy (x 2368-2392), where skeletons attack. From there walk
@@ -898,7 +898,7 @@ Symptom: `killJerro-supplies` FAILs with `bread x0 stew x0` after the knight's t
 itself PASSes. The author's relay blamed "the RNG shift" from rows added in an earlier leg. The
 shot `178-mesbox` shows the real answer: `[proc,upass_paladin_supplies]` gives nothing unless
 `inv_freespace(inv) >= 7` (`upass_encounters.rs2:101-104`; 2 meat pies, 2 bread, 1 stew, an attack
-potion and a prayer potion). The pack was full of lobsters. `%varb9127_upass_paladin_food` is set
+potion and a prayer potion). The pack was full of lobsters. `%varbit_upass_paladin_food` is set
 only on the give (`:110`), so the same talk works once there is room. A leg that eats less food
 earlier (fewer slips, a shorter fight) arrives with fewer free slots. So before `killJerro-talk`,
 count the empty slots (`t.inv.slot(i)` over the 28 slots) and eat or drop down to 7 free. Do not assume

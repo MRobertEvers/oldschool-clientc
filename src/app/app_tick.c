@@ -798,7 +798,7 @@ app_logic_tick(struct App* app)
          * reads what the timers before it wrote this cycle.
          *
          * The mobile skills tab is the case that showed it: tapping a skill
-         * arms an onTimer on stats:tooltip that stamps %varc1_tooltip_time =
+         * arms an onTimer on stats:tooltip that stamps %varc_tooltip_time =
          * clientclock every cycle, and the toplevel's `mouseover` timer draws
          * the tip only while clientclock <= that stamp. `mouseover` was armed at
          * boot, so it ran FIRST, saw last cycle's stamp, and blanked the text:

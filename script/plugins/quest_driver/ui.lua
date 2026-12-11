@@ -517,7 +517,7 @@ end
 -- every harness pressed slot 1 for every seat, so the scythe seats swung Chop,
 -- which the scythe table makes stab -- 13 percent fewer hits on the Maiden.)
 -- Opens the combat tab, reads the four names, presses the matching slot and
--- checks varp43_com_mode reads it. Results: ok; no_style (the name is on none
+-- checks varp_com_mode reads it. Results: ok; no_style (the name is on none
 -- of the four buttons: `detail` lists what they show); not_set (the press did
 -- not change varp43); and the tab's own failures.
 function QD.ui.style(name)
@@ -550,10 +550,10 @@ function QD.ui.style(name)
         return press_result, "ui.style: press slot " .. slot .. ": " .. tostring(press_detail)
     end
     QD.ticks(2)
-    local read_result, read = QD.var.varp("varp43_com_mode")
+    local read_result, read = QD.var.varp("varp_com_mode")
     if read_result ~= "ok" or read ~= slot then
         return "not_set", "ui.style: pressed slot " .. slot .. " ('" .. tostring(name)
-            .. "') but varp43_com_mode reads " .. tostring(read) .. " (" .. tostring(read_result) .. "); " .. listing
+            .. "') but varp_com_mode reads " .. tostring(read) .. " (" .. tostring(read_result) .. "); " .. listing
     end
     return "ok", "style '" .. tostring(name) .. "' is slot " .. slot .. " (" .. listing .. ")", slot
 end

@@ -53,7 +53,7 @@
  *   npc_findhero and ~npc_default_death              moves the quest on)
  *   ~map_instance_from_square_block,                 general/scripts/misc/map_instance_procs.rs2,
  *   map_instance_coord, map_instance_free,           quests/quest_idesofmilk/scripts/idesofmilk_locs.rs2
- *   %varp6600_map_instance_handle, npc_add           ([proc,iom_arena_enter], [proc,iom_arena_leave])
+ *   %varp_torirs_map_instance_handle, npc_add           ([proc,iom_arena_enter], [proc,iom_arena_leave])
  *   ~fade_screen, ~cutscene_lock / _hud_lock /       general/scripts/fade_move.rs2,
  *   _unlock / _hud_unlock, cam_moveto, cam_lookat    general/scripts/cutscene_frame.rs2
  *   maxrange, defaultmode=patrol, patrol<N>          areas/lumbridge/configs/lumbridge.npc [hans]
@@ -316,18 +316,18 @@ static const struct snippet k_any[] = {
         "    mes(\"There is no room for another copy just now.\");\n"
         "    return;\n"
         "}\n"
-        "%varp6600_map_instance_handle = $handle;\n"
+        "%varp_torirs_map_instance_handle = $handle;\n"
         "p_telejump(map_instance_coord($handle, 24, 18, 0));\n"
         "// man is the npc put in the copy, two tiles east: put the one you want there (Copy name on the npc).\n"
         "npc_add(map_instance_coord($handle, 26, 18, 0), man, 0);\n"
         "\n"
         "// Out again, to the tile given, and the copy handed back.\n"
         "[proc,{s}_leave](coord $out)\n"
-        "def_int $handle = %varp6600_map_instance_handle;\n"
+        "def_int $handle = %varp_torirs_map_instance_handle;\n"
         "p_telejump($out);\n"
         "if ($handle ! ^map_instance_none) {\n"
         "    map_instance_free($handle);\n"
-        "    %varp6600_map_instance_handle = ^map_instance_none;\n"
+        "    %varp_torirs_map_instance_handle = ^map_instance_none;\n"
         "}\n"
         "\n"
         "[debugproc,{s}_enter]\n"

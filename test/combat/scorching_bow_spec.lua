@@ -23,8 +23,8 @@ local function here(t)
 end
 
 local function arm(t)
-    t.cheat("::setvar varp300_sa_energy 1000", false)
-    t.cheat("::setvar varp301_sa_attack 1", false)
+    t.cheat("::setvar varp_sa_energy 1000", false)
+    t.cheat("::setvar varp_sa_attack 1", false)
 end
 
 local function wait(t, n)

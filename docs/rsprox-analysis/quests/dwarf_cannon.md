@@ -48,7 +48,7 @@ compares the varp with the dbrow's states, so the numbers must be Jagex's.
 | 1341 | 9 -> 10 | the two-item box | before the box | matched |
 | 1489 | 10 -> 11 | the last page's click, every quest varbit back to 0 | the finale, varbits kept | matched |
 
-`varp1_mcannonmulti`, the base of all twelve quest varbits (tools 2235-2237,
+`varp_mcannonmulti`, the base of all twelve quest varbits (tools 2235-2237,
 safety 2238, spring 2239, railings 2240-2245, `mcannon_taken_corpse` 2246),
 was undeclared, so temp and never sent; it is now `perm, transmit=yes`.
 `mcannon_taken_corpse` goes to 1 with the sixth railing [541] (not with the

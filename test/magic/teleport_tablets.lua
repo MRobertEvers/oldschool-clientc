@@ -45,7 +45,7 @@ return {
         "::give lunar_tablet_waterbirth_teleport 1", "::give lunar_tablet_ice_plateau_teleport 1",
         "::give teletab_fenk 1", "::give teletab_harmony 1", "::give teletab_mind_altar 1",
         "::give teletab_barrows 1",
-        "::setvar varb358_deserttreasure 15",
+        "::setvar varbit_deserttreasure 15",
     },
     run = function(t)
         t.ticklog.start()

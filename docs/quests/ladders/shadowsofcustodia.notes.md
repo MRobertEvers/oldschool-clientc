@@ -3,7 +3,7 @@
 Port form differs from the guide:
 - Stage 2 to 4 moves on the FIRST citizen asked (wiki: "at least one"), not all four
   (shadowsofcustodia.rs2 soc_citizen_asked). Aemilia/Francis only help once Ictus was
-  heard (%varb16639_soc_sillyman), then the stage jumps to 5 and the wall loc turns to
+  heard (%varbit_soc_sillyman), then the stage jumps to 5 and the wall loc turns to
   "Inspect" (wall_state 1). Wall state 2 = Reinforce (set on the boys scene), 3 = done.
 - Injured boy: talking teleports you home (stage 14); the long scene plays when you
   talk to Aemilia/Francis (stage 14 -> 15), not as an automatic cutscene.

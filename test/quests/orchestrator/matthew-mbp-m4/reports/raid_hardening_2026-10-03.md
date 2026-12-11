@@ -45,9 +45,9 @@ This decides how a "green" should be read:
   - `tools/wiki_droptable.py`
   - The `OSRS-Content` gitlink was staged at the content worktree's HEAD.
 - **Content conflict (1): `osrs239-content/pack/varp.alloc`.** The raid branch's consume varps collided with v3's 7218-7222. They were renumbered in the scratch merge only:
-  - `varp7218_consume_combo_delay` -> `varp7898_consume_combo_delay`
-  - `varp7219_consume_food_delay` -> `varp7899_consume_food_delay`
-  - `varp7220_consume_potion_delay` -> `varp7900_consume_potion_delay`
+  - `varp7218_consume_combo_delay` -> `varp_torirs_consume_combo_delay`
+  - `varp7219_consume_food_delay` -> `varp_torirs_consume_food_delay`
+  - `varp7220_consume_potion_delay` -> `varp_torirs_consume_potion_delay`
   - The three names appear only in `varp.alloc`, `player/configs/consumption/consume_delay.varp` and `player/scripts/consumption/consume_shared.rs2`; all three were edited.
   - A `var_prefix_names.py` dry run reported only a pre-existing `%action_delay` inside a LostCity quote comment.
   - The pack compiled (`compiled 42321 scripts`, fingerprint 27b80ba6).
@@ -98,8 +98,8 @@ This decides how a "green" should be read:
 - Setup `::give 4doseantipoison 1`.
   - Source: Quest Helper `Regicide.java:260` recommends antidotes/antipoisons (`ItemCollections.ANTIPOISONS`).
   - The tripwire is `regicide_traps.rs2:19-28` (`queue(poison_player, 0, 10)` + 2x5 damage).
-  - Antipoison is `anti_poison.rs2` (`%varp102_poison = min(poison,-5)`).
-- New row `crossTripwire-poison`: if `varp102_poison > 0`, drink the antipoison. It asserts poison <= 0 and hp > 25 before `leg.4.end`.
+  - Antipoison is `anti_poison.rs2` (`%varp_poison = min(poison,-5)`).
+- New row `crossTripwire-poison`: if `varp_poison > 0`, drink the antipoison. It asserts poison <= 0 and hp > 25 before `leg.4.end`.
 - Setup `::give shark 12` -> `2`. This is fewer sharks, not more, and it is forced by the pack:
   - Setup must stay at 26 slots or fewer. With 27, leg 1's cloth wrap had no free slot ("You don't have space to do that.", `lightArrow` FAIL in hp_regicide_1).
   - Leg 6 adds 10 slots (cloth, rabbit, 8 coal) to a pack of 15 + the antipoison. Leg 5 eats 2 sharks at its start.
@@ -162,7 +162,7 @@ This decides how a "green" should be read:
   - Setup thieving 53 -> 99
   - Pick loop 14 -> 40 attempts, eating a shark below 30 hp
   - `leg2.kit-items` death runes 100 -> 150
-  - `breakIce1-dead` accepts a one-cast shatter (checks `varb380_fd_icewarrior_dadfree == 1`)
+  - `breakIce1-dead` accepts a one-cast shatter (checks `varbit_fd_icewarrior_dadfree == 1`)
   - `reward.magic_xp` accepts 20006 or 20007
 - Note: like the committed file, this one tops up food and kit with mid-leg `::give` (leg kits). I added no new `::give` row. I only changed amounts or items in existing kit rows: deathrune 150, `4dose2restore`, the shark top-up, `lockpick 1`.
 
@@ -193,7 +193,7 @@ This decides how a "green" should be read:
 ## For the raid orchestrator (reported, not fixed)
 
 - The CONTENT_BUGS "Quest loop impact" entry for deserttreasure lists only Kamil's Magic. The eat-delay port also makes **Damis' true form** lethal: 2/2 deaths under other accounts, and the green run ended at 9/99 OUT. **Unprayed Kamil** is also lethal: 1 death, and 13 sharks eaten in the green run.
-- Varp collision at merge time: the consume delay varps `7218/7219/7220` are already `varp7893_ft_jugs`, `varp7894_ft_fluid_seed` and `varp7220..7222_bv_voy_*` on content v3. They need renumbering, for example to 7223-7225 as above, in `varp.alloc`, `consume_delay.varp` and `consume_shared.rs2`.
+- Varp collision at merge time: the consume delay varps `7218/7219/7220` are already `varp_torirs_ft_jugs`, `varp_torirs_ft_fluid_seed` and `varp7220..7222_bv_voy_*` on content v3. They need renumbering, for example to 7223-7225 as above, in `varp.alloc`, `consume_delay.varp` and `consume_shared.rs2`.
 - The parent merge of the raid branch with v3 conflicts in 5 files where both sides landed the same fix. Taking v3's side compiled and ran.
 
 ## Unified diffs
@@ -232,9 +232,9 @@ This decides how a "green" should be read:
 +            local wr, w = t.ui.widget("prayerbook:prayer15")
 +            t.ui.invoke(w, 1)
 +            t.ticks(2)
-+            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
++            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
 +            local _, pr = t.skill.read("prayer")
-+            t.check("killGeneral-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varb4118_prayer_protectfrommelee " .. tostring(on) .. "; prayer skill " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
++            t.check("killGeneral-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varbit_prayer_protectfrommelee " .. tostring(on) .. "; prayer skill " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
 +        end
 +        local _, sharks_at_general = t.inv.count("shark")
          t.exec("goto-killGeneral", t.player.goto_tile, 2835, 10088, 2)
@@ -300,7 +300,7 @@ This decides how a "green" should be read:
 +        "::give 4doseantipoison 1",
      },
      bind = {
-         varp = "varp328_regicide_quest",
+         varp = "varp_regicide_quest",
 @@ -877,10 +889,34 @@
              local _, me = t.world.tile()
              t.check("climbThroughForest-o1-tile", me.x == 2231 and me.z == 3149, "standing at " .. me.x .. "," .. me.z .. " :: " .. last_lines(3))
@@ -314,9 +314,9 @@ This decides how a "green" should be read:
 +                local wr, pw = t.ui.widget("prayerbook:prayer15")
 +                t.ui.invoke(pw, 1)
 +                t.ticks(2)
-+                local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
++                local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
 +                local _, pr = t.skill.read("prayer")
-+                t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(on)
++                t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(on)
 +                    .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
 +            end
 +            protect_melee("killGuard-protectMelee", 1)
@@ -342,18 +342,18 @@ This decides how a "green" should be read:
              local _, tw = t.world.tile()
              t.check("crossTripwire-tile", tw.z >= 3155, "player " .. tw.x .. "," .. tw.z .. " :: " .. last_lines(3))
 +            -- A snag poisons at severity 10 (regicide_traps.rs2:23; poison.rs2 [queue,poison_player]): drink the
-+            -- brought-along antipoison when it did (anti_poison.rs2: %varp102_poison = min(poison, -5) cures it).
-+            local _, poison_at_wire = t.var.server("varp102_poison")
++            -- brought-along antipoison when it did (anti_poison.rs2: %varp_poison = min(poison, -5) cures it).
++            local _, poison_at_wire = t.var.server("varp_poison")
 +            local antipoison_note = "not poisoned"
 +            if (poison_at_wire or 0) > 0 then
 +                antipoison_note = "drank antipoison: " .. tostring(t.player.inv_op("4doseantipoison", 1))
 +                t.ticks(3)
 +            end
-+            local _, poison_after_wire = t.var.server("varp102_poison")
++            local _, poison_after_wire = t.var.server("varp_poison")
 +            local _, hp_wire = t.skill.read("hitpoints")
 +            local hp_after_wire = type(hp_wire) == "table" and hp_wire.level or nil
 +            t.check("crossTripwire-poison", (poison_after_wire or 1) <= 0 and (hp_after_wire or 0) > 25,
-+                "varp102_poison " .. tostring(poison_at_wire) .. " -> " .. tostring(poison_after_wire) .. " (" .. antipoison_note
++                "varp_poison " .. tostring(poison_at_wire) .. " -> " .. tostring(poison_after_wire) .. " (" .. antipoison_note
 +                .. "), hitpoints " .. tostring(hp_after_wire) .. "/70 (floor 25)")
  
              local _, w = t.world.tile()
@@ -427,7 +427,7 @@ This decides how a "green" should be read:
 +        -- (combat_stats.rs2 playerhit_n_melee_apply). The true form's aura drains it within ~90 ticks; then food. On before the
 +        -- room: a prayer-tab detour between his spawn and the Attack let a wanderer claim the player first (hp_dt_5, hp_dt_6).
 +        local function protect_melee(name, want)
-+            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
++            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
 +            local tab_result, wr = "ok", "ok"
 +            if now ~= want then
 +                tab_result = t.ui.tab("prayer")
@@ -437,9 +437,9 @@ This decides how a "green" should be read:
 +                t.ui.invoke(pw, 1)
 +                t.ticks(2)
 +            end
-+            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
++            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
 +            local _, pr = t.skill.read("prayer")
-+            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
++            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
 +                .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
 +        end
 +        protect_melee("killDamis-protectMelee", 1)
@@ -470,8 +470,8 @@ This decides how a "green" should be read:
 +            .. ", left " .. tostring(sharks_after_damis) .. ", lowest hp " .. tostring(damis_lowest) .. "/99 (margin: sharks left >= 2 or lowest hp > 25)")
 +        protect_melee("killDamis-prayerOff", 0)
          t.ticks(2)
-         t.check("killDamis-stage", select(2, t.var.server("varp6622_dt_shadow_stage")) == 100,
-             "dt_shadow_stage = " .. tostring(select(2, t.var.server("varp6622_dt_shadow_stage"))) .. " a tick after the corpse (was 3 = ring, dt_shadow_complete = 100)")
+         t.check("killDamis-stage", select(2, t.var.server("varp_torirs_dt_shadow_stage")) == 100,
+             "dt_shadow_stage = " .. tostring(select(2, t.var.server("varp_torirs_dt_shadow_stage"))) .. " a tick after the corpse (was 3 = ring, dt_shadow_complete = 100)")
 @@ -473,9 +521,14 @@
              return tostring(type(tile) == "table" and (tostring(tile.x) .. "," .. tostring(tile.z)) or tile) .. " level " .. tostring(level)
          end
@@ -524,7 +524,7 @@ This decides how a "green" should be read:
 +        local sharks_at_trolls = count("shark")
 +        local trolls_lowest, trolls_ticks = nil, 0
          for round = 1, 12 do
-             if select(2, t.var.server("varb378_fd_icewarrior_trollskilled")) >= 5 then break end
+             if select(2, t.var.server("varbit_fd_icewarrior_trollskilled")) >= 5 then break end
 +            -- Since the raid branch's addXp change the cold's drain is not undone by the kills' xp: at 35-40 Attack the 12
 +            -- rounds killed 3-4 of 5 (hp_dt_9, hp_dt_10, hp_dt_13, hp_dt_14). A restore dose once it has taken 30 levels.
 +            if cold_deficit() >= 30 then drink_restores("drinkRestore-trolls" .. round) end
@@ -541,8 +541,8 @@ This decides how a "green" should be read:
 +            trolls_ticks = trolls_ticks + (tonumber(tostring(troll_detail):match("dead after (%d+) tick")) or 0)
          end
          t.ticks(2)
-         t.check("killIceTrolls", select(2, t.var.server("varb378_fd_icewarrior_trollskilled")) >= 5,
-             "ice trolls killed with the scimitar: fd_icewarrior_trollskilled = " .. tostring(select(2, t.var.server("varb378_fd_icewarrior_trollskilled"))) .. " (needs 5)")
+         t.check("killIceTrolls", select(2, t.var.server("varbit_fd_icewarrior_trollskilled")) >= 5,
+             "ice trolls killed with the scimitar: fd_icewarrior_trollskilled = " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_trollskilled"))) .. " (needs 5)")
 +        local sharks_after_trolls = count("shark")
 +        t.check("killIceTrolls-margin", (sharks_after_trolls or 0) >= 2 or (trolls_lowest or 0) > 25,
 +            "sharks at the trolls " .. tostring(sharks_at_trolls) .. ", eaten " .. tostring((sharks_at_trolls or 0) - (sharks_after_trolls or 0))
@@ -560,7 +560,7 @@ This decides how a "green" should be read:
 +        -- is 0 (combat_stats.rs2 playerhit_n_melee_apply), and his freeze is max 5 (^dt_kamil_freeze_maxhit). Since the
 +        -- eat-delay port (raid branch, OSRS-Content 7936c59bf9) an eat no longer holds his hits: unprayed he killed hp_dt_12.
 +        local function protect_melee(name, want)
-+            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
++            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
 +            local tab_result, wr = "ok", "ok"
 +            if now ~= want then
 +                tab_result = t.ui.tab("prayer")
@@ -570,9 +570,9 @@ This decides how a "green" should be read:
 +                t.ui.invoke(pw, 1)
 +                t.ticks(2)
 +            end
-+            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
++            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
 +            local _, pr = t.skill.read("prayer")
-+            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
++            t.check(name, tab_result == "ok" and wr == "ok" and on == want, "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on)
 +                .. " (want " .. want .. "); prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
 +        end
 +        protect_melee("killKamil-protectMelee", 1)
@@ -601,8 +601,8 @@ This decides how a "green" should be read:
 +            .. " (margin: sharks left >= 2 or lowest hp > 25)")
 +        protect_melee("killKamil-prayerOff", 0)
          t.ticks(2)
-         t.check("killKamil-stage", select(2, t.var.server("varb382_fd_icewarrior_subquest")) == 3,
-             "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varb382_fd_icewarrior_subquest"))) .. " a tick after the corpse (3 = Kamil dead), dt_ice_stage " .. tostring(select(2, t.var.server("varp6618_dt_ice_stage"))))
+         t.check("killKamil-stage", select(2, t.var.server("varbit_fd_icewarrior_subquest")) == 3,
+             "fd_icewarrior_subquest = " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_subquest"))) .. " a tick after the corpse (3 = Kamil dead), dt_ice_stage " .. tostring(select(2, t.var.server("varp_torirs_dt_ice_stage"))))
 @@ -713,8 +818,14 @@
          -- The long walk to the blocks drains again; drink only if the cold has taken twenty levels since Kamil.
          if cold_deficit() >= 20 then drink_restores("drinkRestore-breakIce") end
@@ -612,8 +612,8 @@ This decides how a "green" should be read:
 +        local _, ice1_detail = t.exec("breakIce1", t.player.cast, "fire_blast", "troll_block_1", 8)
 +        if string.find(tostring(ice1_detail), "left the pool inside the settle", 1, true) then
 +            -- one Fire Blast at restored Magic can shatter the block inside the cast's own settle (hp_dt_14): no fight to await
-+            t.check("breakIce1-dead", select(2, t.var.server("varb380_fd_icewarrior_dadfree")) == 1,
-+                "the block left the pool inside the cast's settle: dadfree " .. tostring(select(2, t.var.server("varb380_fd_icewarrior_dadfree"))))
++            t.check("breakIce1-dead", select(2, t.var.server("varbit_fd_icewarrior_dadfree")) == 1,
++                "the block left the pool inside the cast's settle: dadfree " .. tostring(select(2, t.var.server("varbit_fd_icewarrior_dadfree"))))
 +        else
 +            t.exec("breakIce1-dead", t.npc.await_dead_engaged, 60, 3, { eat = { item = "shark", below = 60 } })
 +        end

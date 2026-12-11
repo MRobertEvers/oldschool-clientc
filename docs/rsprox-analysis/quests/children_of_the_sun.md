@@ -35,7 +35,7 @@ rebuilt from the recording.
 |---|---|---|---|
 | [2] | 1 | welcome_screen:play | login, generic |
 | [112] | 4 | poh_tablet_varrockteleport op2 (Break) | generic: matched on a scratch run (C 4069 d16 + synth 965 d15, C+2 spotanim 678 + 4071, C+4 the move) |
-| [147], [1107] | 2 | 2dose / 1dose stamina Drink | generic: **fixed**. The messages are spam (every drink, dose and "finished" line in the archive is: 7,028 / 3,755 / 841), now in all 26 potion files; `stamina_duration` (varbit 24) goes out 20 at the sip and one less every 10 ticks, on `varp277_dragonresist`, which was `transmit=no`; the expiry line is Jagex's ("<col=8f4808>Your stamina enhancement has expired.</col>" [348], before `stamina_active` 0); `tracking_potions_sipped` (varp 4519) counts every sip, perm and sent |
+| [147], [1107] | 2 | 2dose / 1dose stamina Drink | generic: **fixed**. The messages are spam (every drink, dose and "finished" line in the archive is: 7,028 / 3,755 / 841), now in all 26 potion files; `stamina_duration` (varbit 24) goes out 20 at the sip and one less every 10 ticks, on `varp_dragonresist`, which was `transmit=no`; the expiry line is Jagex's ("<col=8f4808>Your stamina enhancement has expired.</col>" [348], before `stamina_active` 0); `tracking_potions_sipped` (varp 4519) counts every sip, perm and sent |
 | [149] | 1 | fai_varrock_bankbooth op2 (Bank) | generic: bound and works, but the open **differs** (Open list) |
 | [152]..[167] | 13 | bankside withdraw/deposit | the recorder's banking, generic |
 | [178] | 6 | vmq1_alina Talk-to | **this content**: the start, the topics, the tail restarts |
@@ -79,7 +79,7 @@ rebuilt from the recording.
 
 ## Stages and vars
 
-`%varb9632_vmq1` on varp 4075 (`transmit=yes, perm`); our stage numbers are
+`%varbit_vmq1` on varp 4075 (`transmit=yes, perm`); our stage numbers are
 Jagex's. Every write below is on the recorded click (ticks from 4408, ours
 from the scriptrun tick log, all on the same click/page).
 

@@ -809,7 +809,7 @@ NPC_SPAWN_ADDITIONS = (
     # beside Renata's guide tile 1750,3072 (giveExperimentalKebabToRenata); the
     # Spice Merchant 1685,3101 (talkToSpiceMerchantInBazaar); Alba 1587,3126
     # (talkToAlba); Lelia 1819,9484 (talkToLelia, the Colosseum's southern
-    # lobby room). The connoisseurs are multinpc shells (varb11182_mag 6..14
+    # lobby room). The connoisseurs are multinpc shells (varbit_mag 6..14
     # shows them, the cache's own multinpc7..15), so the BASE is spawned.
     ("mag_emelio", 1754, 3074, 0),
     ("mag_renata", 1750, 3072, 0),

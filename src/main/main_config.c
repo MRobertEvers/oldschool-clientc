@@ -74,22 +74,44 @@ MainConfig_Settle(
         if( !host->cfg.revconfig_cache_ini )
             host->cfg.revconfig_cache_ini = DEFAULT_REVCONFIG_CACHE;
     }
-    /* An explicit --revconfig usually has a sibling sprite/font INI named by
-     * the same stem. Derive it, but only adopt it if it actually exists —
-     * UITreeBuilder treats an empty path as "no cache INI". */
+    /* `--revconfig` / `--revconfig-cache` (and a manifest's keys, already held
+     * to the same names by bootmanifest.c) must name client revconfig files
+     * (docs/PACK_REVCONFIG.md, phase 8): an old name is refused with the new
+     * one, never read as "no profile". */
+    {
+        char suggest[512];
+        if( host->cfg.revconfig_ui_ini &&
+            !BootManifest_ClientRevconfigName(host->cfg.revconfig_ui_ini, 1, suggest, sizeof(suggest)) )
+        {
+            TORIRS_ERR("torirs: --revconfig %s is not a client revconfig name; the file is now %s\n",
+                host->cfg.revconfig_ui_ini, suggest);
+            return 1;
+        }
+        if( host->cfg.revconfig_cache_ini &&
+            !BootManifest_ClientRevconfigName(host->cfg.revconfig_cache_ini, 0, suggest, sizeof(suggest)) )
+        {
+            TORIRS_ERR("torirs: --revconfig-cache %s is not a client revconfig name; the file is now %s\n",
+                host->cfg.revconfig_cache_ini, suggest);
+            return 1;
+        }
+    }
+    /* An explicit --revconfig (the layout half, client_revconfig_<rev>_ui.ini)
+     * usually has its revision's entry beside it, client_revconfig_<rev>.ini.
+     * Derive it, but only adopt it if it actually exists -- UITreeBuilder
+     * treats an empty path as "no cache INI". */
     if( host->cfg.revconfig_ui_ini && !host->cfg.revconfig_cache_ini )
     {
         size_t len = strlen(host->cfg.revconfig_ui_ini);
         char const* suffix = "_ui.ini";
         size_t suffix_len = strlen(suffix);
         if( len > suffix_len && strcmp(host->cfg.revconfig_ui_ini + len - suffix_len, suffix) == 0 &&
-            len - suffix_len + strlen("_cache.ini") < sizeof(derived_cache_ini) )
+            len - suffix_len + strlen(".ini") < sizeof(derived_cache_ini) )
         {
             FILE* probe;
             snprintf(
                 derived_cache_ini,
                 sizeof(derived_cache_ini),
-                "%.*s_cache.ini",
+                "%.*s.ini",
                 (int)(len - suffix_len),
                 host->cfg.revconfig_ui_ini);
             probe = fopen(derived_cache_ini, "rb");

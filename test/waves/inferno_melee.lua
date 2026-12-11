@@ -1056,7 +1056,7 @@ return {
         "::give twisted_bow", "::give rune_arrow 1500", "::give 4doseprayerrestore 3", "::give shark 16",
         "::give ancestral_hat", "::give ancestral_robe_top", "::give ancestral_robe_bottom", "::give occult_necklace",
         "::give bloodrune 40", "::give deathrune 70", "::give waterrune 120",
-        "::setvar varp172_option_nodef 1", "::setvar varb4070_spellbook 1",
+        "::setvar varp_option_nodef 1", "::setvar varbit_spellbook 1",
     },
     run = function(t)
         t.ticklog.start()

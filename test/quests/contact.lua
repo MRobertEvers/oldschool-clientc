@@ -57,7 +57,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb3274_contact",
+            varp = "varbit_contact",
             constants = { not_started = 0, told_jex = 30, investigating = 40, read = 50, met_maisa = 60, told_osman = 70, osman_outside = 80, in_chasm = 90, scarab_killed = 110, ready = 120, complete = 130 },
             display = "Contact!",
             points = 1,
@@ -503,7 +503,7 @@ return {
         -- Protect from Melee BEFORE the approach: the Scarab and its four summons are aggressive
         -- (contact.npc huntmode). Recipe: verbs-combat.md "Turning on a protection prayer".
         local function protect_melee(name, want)
-            local _, now = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, now = t.var.varbit("varbit_prayer_protectfrommelee")
             local tab_result, wr = "ok", "ok"
             if now ~= want then
                 tab_result = t.ui.tab("prayer")
@@ -513,10 +513,10 @@ return {
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
             end
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             local _, pr = t.skill.read("prayer")
             t.check(name, tab_result == "ok" and wr == "ok" and on == want,
-                "varb4118_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on) .. " (want " .. want .. "); prayer "
+                "varbit_prayer_protectfrommelee " .. tostring(now) .. " -> " .. tostring(on) .. " (want " .. want .. "); prayer "
                     .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
         end
         protect_melee("killGiantScarab-protectMelee", 1)
@@ -567,17 +567,17 @@ return {
         -- Cure the poison the Scarab left (its ranged swing poisons, severity 41), then eat back
         -- up before walking on: the b55 run walked off at 50 hp and the poison took it to 13.
         do
-            local _, p0 = t.var.varp("varp102_poison")
+            local _, p0 = t.var.varp("varp_poison")
             local drank = 0
             if (tonumber(p0) or 0) > 0 then
                 t.player.inv_op("4doseantipoison", 1)
                 drank = 1
                 t.ticks(2)
             end
-            local _, p1 = t.var.varp("varp102_poison")
+            local _, p1 = t.var.varp("varp_poison")
             local _, doses = t.inv.count("3doseantipoison")
             t.check("cureScarabPoison", (tonumber(p1) or 1) <= 0 and (drank == 0 or doses == 1),
-                "varp102_poison " .. tostring(p0) .. " -> " .. tostring(p1) .. " (want <= 0); antipoison doses drunk "
+                "varp_poison " .. tostring(p0) .. " -> " .. tostring(p1) .. " (want <= 0); antipoison doses drunk "
                     .. drank .. ", 3doseantipoison now " .. tostring(doses))
         end
         do

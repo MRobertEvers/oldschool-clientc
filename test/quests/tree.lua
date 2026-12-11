@@ -68,7 +68,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp111_treequest",
+            varp = "varp_treequest",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -190,7 +190,7 @@ return {
             "npc:That is if he's still alive.",
             "npc:My assistant shall guide you out.",
         })
-        t.exec("stage.started", t.var.await_server, "varp111_treequest", 1, 10)
+        t.exec("stage.started", t.var.await_server, "varp_treequest", 1, 10)
         -- @bolren_leavemaze_initial: p_telejump(entrance - 1 z) = 2504,3191.
         -- RSProx 4394 [300..304]: the guide box, the fade, the teleport, Elkoy.
         guided("bolren.leaveMaze.elkoy", "npc:We're out of the maze now.")
@@ -210,7 +210,7 @@ return {
             "player:Ok, I'll gather some wood.",
             "npc:Please be as quick as you can",
         })
-        t.exec("stage.spoken_montai", t.var.await_server, "varp111_treequest", 2, 10)
+        t.exec("stage.spoken_montai", t.var.await_server, "varp_treequest", 2, 10)
         t.exec("montai.logs_talk", t.player.talk_to, "commander_montai", 1)
         t.exec("montai.logs", t.chat.play, {
             "player:Hello.",
@@ -218,7 +218,7 @@ return {
             "player:I have some here.",
             "npc:That's excellent",
         })
-        t.exec("stage.given_logs", t.var.await_server, "varp111_treequest", 3, 10)
+        t.exec("stage.given_logs", t.var.await_server, "varp_treequest", 3, 10)
         t.exec("logs.gone", t.inv.expect_absent, "logs")
         t.exec("montai.trackers_talk", t.player.talk_to, "commander_montai", 1)
         t.exec("montai.trackers", t.chat.play, {
@@ -236,7 +236,7 @@ return {
             "npc:I don't know how long",
             "npc:If you can retrieve the orb",
         })
-        t.exec("stage.finding_trackers", t.var.await_server, "varp111_treequest", 4, 10)
+        t.exec("stage.finding_trackers", t.var.await_server, "varp_treequest", 4, 10)
 
         -- Trackers (Quest Helper firstTracker/secondTracker/thirdTracker).
         t.exec("goto-tracker1", t.player.goto_tile, 2501, 3260, 0)
@@ -279,7 +279,7 @@ return {
         -- The x coordinate was rolled with stage 4 (varbit ballista, x =
         -- ballista + 1); tracker 3's riddle names it (RSProx 4394 [1218]: 2,
         -- "More than we, less than our feet."; the others the wiki's).
-        local _, roll = t.var.server("varb602_ballista")
+        local _, roll = t.var.server("varbit_ballista")
         roll = tonumber(roll) or 0
         local RIDDLE = { [0] = "Less than my hands.", [1] = "More than my head, less than my fingers.",
             [2] = "More than we, less than our feet.", [3] = "My legs and your legs, ha ha ha!" }
@@ -325,7 +325,7 @@ return {
             "mesbox:You enter the height and y coordinates",
         })
         t.exec("ballista.hit", t.chat.play, { "mesbox:screams down directly" })
-        t.exec("stage.ballista_fired", t.var.await_server, "varp111_treequest", 5, 10)
+        t.exec("stage.ballista_fired", t.var.await_server, "varp_treequest", 5, 10)
 
         -- cRetrieveOrb: "Enter the tower by the Crumbled wall and climb the
         -- ladder". quest_tree_locs.rs2's [oploc1,khazzacklowwall] accepts only
@@ -352,7 +352,7 @@ return {
         t.exec("chest.search", t.player.click_loc, "chestopen_khazard", 1)
         t.exec("chest.orb_page", t.chat.play, { "mesbox:Inside you find the gnomes' stolen orb" })
         t.exec("orb.held", t.inv.await, "orb_of_protection", 1, 10)
-        t.exec("stage.retrieved_orb", t.var.await_server, "varp111_treequest", 6, 10)
+        t.exec("stage.retrieved_orb", t.var.await_server, "varp_treequest", 6, 10)
         -- Out: the laddertop down, then the stronghold's front door.
         -- [oploc1,khazard_stronghold_door] (quest_tree_locs.rs2:36-58), pressed
         -- from inside (coordz > the door's), passes ~check_axis(coord,
@@ -548,7 +548,7 @@ return {
             "npc:You are brave",
             "npc:I will safeguard this orb",
         })
-        t.exec("stage.returned_first_orb", t.var.await_server, "varp111_treequest", 7, 10)
+        t.exec("stage.returned_first_orb", t.var.await_server, "varp_treequest", 7, 10)
         t.exec("orb.handed_in", t.inv.expect_absent, "orb_of_protection")
         -- @bolren_leavemaze_second: p_telejump to 2504,3191 again.
         guided("bolren.leaveMaze2.elkoy", "npc:Good luck friend.")
@@ -601,7 +601,7 @@ return {
         -- RSProx 4394 [1880]: the orbs land on his tile for the player alone,
         -- with an objbox; picked up by hand ([1887]).
         t.exec("warlord.orbs_page", t.chat.play, { "objbox:As the warlord falls to the ground" })
-        t.exec("stage.defeated_warlord", t.var.await_server, "varp111_treequest", 8, 10)
+        t.exec("stage.defeated_warlord", t.var.await_server, "varp_treequest", 8, 10)
         -- The fight's shape as RSProx 4394 recorded it ([1520..1880];
         -- docs/rsprox-analysis/quests/tree_gnome_village.md, "The Khazard
         -- warlord"): his first swing two ticks after his add, then every 4
@@ -685,7 +685,7 @@ return {
             "player:Thank you King Bolren.",
             "npc:The tree has many other powers",
         })
-        t.exec("stage.complete", t.var.await_server, "varp111_treequest", 9, 10)
+        t.exec("stage.complete", t.var.await_server, "varp_treequest", 9, 10)
         t.exec("orbs.handed_in", t.inv.expect_absent, "orbs_of_protection")
         t.exec("reward.amulet", t.inv.await, "gnome_amulet", 1, 10)
         local amulet_after_r, amulet_after = t.inv.count("gnome_amulet")

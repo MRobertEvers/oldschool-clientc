@@ -148,6 +148,24 @@ ToriRS_Network_Enabled(struct ToriRS_Network const* net)
 }
 
 void
+ToriRS_Network_SetArchiveCrcs(
+    struct ToriRS_Network* net,
+    uint32_t const* crc,
+    int count)
+{
+    assert(net);
+    assert(count >= 0);
+    assert(count <= TORIRS_NET_ARCHIVE_CRC_MAX);
+    memset(net->archive_crc, 0, sizeof(net->archive_crc));
+    if( count > 0 )
+    {
+        assert(crc);
+        memcpy(net->archive_crc, crc, sizeof(crc[0]) * (size_t)count);
+    }
+    net->archive_crc_count = count;
+}
+
+void
 ToriRS_Network_SetSeedFn(
     struct ToriRS_Network* net,
     loginproto_seed_fn seed_fn,

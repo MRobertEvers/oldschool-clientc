@@ -11,7 +11,7 @@ return {
         "::clearinv", -- the fixture's fourteen tutorial slots
         "::twilightspromise", -- debugproc: reset quest state, stand beside Regulus outside Varrock
         "::complete quest_childrenofthesun", -- guide requirement: Children of the Sun
-        "::setvar varb9652_vmq2_first_travel 4", -- flown before: RSProx index 4444 logs in with 4 ([0])
+        "::setvar varbit_vmq2_first_travel 4", -- flown before: RSProx index 4444 logs in with 4 ([0])
         -- LEG 2 brought-along kit: Quest Helper lists "Two combat styles" for the Colosseum knight (guide enterColosseum)
         "::setlevel hitpoints 80",
         "::setlevel attack 60", -- melee style
@@ -30,7 +30,7 @@ return {
         "::give rune_platelegs 1",
     },
     bind = {
-        varp = "varb9649_vmq2",
+        varp = "varbit_vmq2",
         constants = {
             not_started = 0, start = 2, metzli = 4, metzli2 = 6, prince = 8, prince2 = 10,
             ennius2 = 12, knights = 14, complete = 50,
@@ -208,7 +208,7 @@ return {
                 -- LEG 1 END
                 t.ticks(2)
                 local _, lx = t.world.tile()
-                local _, stage = t.var.server("varb9649_vmq2")
+                local _, stage = t.var.server("varbit_vmq2")
                 t.check("leg.1.state", lx ~= nil and lx.z > 3000 and lx.z < 9000 and stage == 14, "tile " .. tostring(lx and (lx.x .. "," .. lx.z .. "," .. lx.level))
                     .. " stage=" .. tostring(stage))
             end,
@@ -236,7 +236,7 @@ return {
                     "player:Well, this doesn't sound",
                 })
                 t.ticks(2)
-                t.expect("bazaar.asked", t.var.expect("varb9829_vmq2_bazaar_knights", 1))
+                t.expect("bazaar.asked", t.var.expect("varbit_vmq2_bazaar_knights", 1))
 
                 t.exec("goto-pickpocketCitizen", t.player.goto_tile, 1686, 3107, 0)
                 local amulet = false
@@ -254,7 +254,7 @@ return {
                 end
                 if not amulet then t.check("pickpocketCitizen", false, "no amulet after 25 pickpocket attempts") end
                 t.chat.drain({})
-                t.expect("bazaar.amulet_taken", t.var.expect("varb9829_vmq2_bazaar_knights", 2))
+                t.expect("bazaar.amulet_taken", t.var.expect("varbit_vmq2_bazaar_knights", 2))
 
                 t.exec("goto-returnAmulet", t.player.goto_tile, 1682, 3106, 0)
                 t.exec("returnAmulet", t.player.talk_to, "vmq2_knight_1_vis", 1)
@@ -287,14 +287,14 @@ return {
                     "player:Good to know",
                 })
                 t.ticks(2)
-                t.expect("cothon.asked", t.var.expect("varb9830_vmq2_cothon_knight", 1))
+                t.expect("cothon.asked", t.var.expect("varbit_vmq2_cothon_knight", 1))
 
                 t.exec("goto-searchCrate", t.player.goto_tile, 1776, 3149, 0)
                 t.exec("searchCrate", t.player.click_loc, "vmq2_cothon_crate", 1, { at = { x = 1778, z = 3149 } })
                 t.ticks(2)
                 t.exec("searchCrate-box", t.chat.drain, {})
                 t.ticks(2)
-                t.expect("cothon.crate_found", t.var.expect("varb9830_vmq2_cothon_knight", 2))
+                t.expect("cothon.crate_found", t.var.expect("varbit_vmq2_cothon_knight", 2))
 
                 t.exec("goto-returnToCothonKnight", t.player.goto_tile, 1746, 3118, 0)
                 t.exec("returnToCothonKnight", t.player.talk_to, "vmq2_knight_3_vis", 1)
@@ -329,14 +329,14 @@ return {
                     "npc:Ohh... We're going somewhere new",
                 })
                 t.ticks(2)
-                t.expect("pub.following", t.var.expect("varb9834_vmq2_drunk_knight_vis", 2))
+                t.expect("pub.following", t.var.expect("varbit_vmq2_drunk_knight_vis", 2))
 
                 -- Lead her to the fountain the way the recorder did (RSProx index 4444
                 -- [1155..1233]): short hops, and talk to her again whenever she stops for
                 -- a break or because the player got ten tiles ahead.
                 local led = false
                 for leg_step = 1, 60 do
-                    local _, pub = t.var.server("varb9831_vmq2_pub_knights")
+                    local _, pub = t.var.server("varbit_vmq2_pub_knights")
                     if (pub or 0) >= 2 then led = true; break end
                     local _, me = t.world.tile()
                     local _, summary = t.npc.tiles("vmq2_knight_5_follower", 20)
@@ -353,7 +353,7 @@ return {
                         t.ticks(2)
                     end
                 end
-                local _, pubv = t.var.server("varb9831_vmq2_pub_knights")
+                local _, pubv = t.var.server("varbit_vmq2_pub_knights")
                 local _, wt = t.world.tile()
                 t.check("takePubKnightsToFountain", led, "walked from the pub, pub group var " .. tostring(pubv) .. ", standing at " .. tostring(wt and (wt.x .. "," .. wt.z)))
 
@@ -425,7 +425,7 @@ return {
                     return best
                 end
                 local function knight_var()
-                    local _, v = t.var.server("varb9832_vmq2_colosseum_knight")
+                    local _, v = t.var.server("varbit_vmq2_colosseum_knight")
                     return v or -1
                 end
                 local _, food0 = t.inv.count("shark")
@@ -468,7 +468,7 @@ return {
                 local _, food1 = t.inv.count("shark")
                 t.check("defeatColosseumKnight.dead", dead, "Mezan yielded (melee until he prays melee, Wind Strike until he prays magic), lowest hp " .. tostring(lowest) .. "/80")
                 t.check("defeatColosseumKnight.dead.margin", (food1 or 0) >= 1 and lowest >= 25, "sharks before " .. tostring(food0) .. ", left " .. tostring(food1) .. ", lowest hp " .. tostring(lowest) .. "/80 (margin: food left >= 1 AND lowest hp >= 25)")
-                t.expect("colosseum.beaten", t.var.expect("varb9832_vmq2_colosseum_knight", 2))
+                t.expect("colosseum.beaten", t.var.expect("varbit_vmq2_colosseum_knight", 2))
 
                 -- His page comes by itself: the fade, the training room at 1803,9521, and
                 -- eight ticks after he yields the talk (4444 [1635..1641], 1679 [1696..1702]).
@@ -487,7 +487,7 @@ return {
                 -- LEG 2 END
                 t.ticks(2)
                 local _, ex = t.world.tile()
-                local _, stage2 = t.var.server("varb9649_vmq2")
+                local _, stage2 = t.var.server("varbit_vmq2")
                 t.check("leg.2.end", ex ~= nil and stage2 == 22 and ex.z > 9000, "tile " .. tostring(ex and (ex.x .. "," .. ex.z .. "," .. ex.level))
                     .. " stage=" .. tostring(stage2) .. "; carrying crest, sharks, runes, scimitar worn")
             end,
@@ -568,7 +568,7 @@ return {
                 t.expect("quest.stage.bring", t.quest.expect_stage(28))
                 t.ticks(2)
                 local _, endt = t.world.tile()
-                local _, st3 = t.var.server("varb9649_vmq2")
+                local _, st3 = t.var.server("varbit_vmq2")
                 t.check("leg.3.state", endt ~= nil and st3 == 28, "tile " .. tostring(endt and (endt.x .. "," .. endt.z .. "," .. endt.level))
                     .. " stage=" .. tostring(st3) .. "; carrying the incriminating letter (read), crest, sharks, runes")
                 -- LEG 3 END
@@ -653,9 +653,9 @@ return {
                 local _, food0 = t.inv.count("shark")
                 local lowest, kills = 999, 0
                 for round = 1, 40 do
-                    local _, k = t.var.server("varp7966_tp_battle_kills")
+                    local _, k = t.var.server("varp_torirs_tp_battle_kills")
                     kills = tonumber(k) or kills
-                    local _, stg = t.var.server("varb9649_vmq2")
+                    local _, stg = t.var.server("varbit_vmq2")
                     if kills >= 8 or stg ~= 44 then break end
                     for _, sym in ipairs(cultists) do
                         local ar = t.player.attack(sym, 2, 12)
@@ -667,9 +667,9 @@ return {
                         end
                     end
                 end
-                local _, kfin = t.var.server("varp7966_tp_battle_kills")
+                local _, kfin = t.var.server("varp_torirs_tp_battle_kills")
                 local _, food1 = t.inv.count("shark")
-                t.check("defeat8Cultists.kills", tonumber(kfin) == 8, "cultists felled " .. tostring(kfin) .. " of 8 (varp7966_tp_battle_kills)")
+                t.check("defeat8Cultists.kills", tonumber(kfin) == 8, "cultists felled " .. tostring(kfin) .. " of 8 (varp_torirs_tp_battle_kills)")
                 t.check("defeat8Cultists.margin", (food1 or 0) >= 1 and lowest >= 25, "sharks before " .. tostring(food0) .. ", left " .. tostring(food1) .. ", lowest hp " .. tostring(lowest) .. "/80 (margin: food left >= 1 AND lowest hp >= 25)")
                 -- The eighth death: the aftermath scene, then the prince's talk with no
                 -- click (4444 [2403..2430]); the quest completes on its last page.
@@ -681,11 +681,11 @@ return {
                 t.quest.expect_complete()
                 local tr, td = t.skill.expect_gain("thieving", 3000, snap)
                 t.check("reward.thieving", tr == "ok", "thieving +3000 xp documented: " .. tostring(tr) .. " " .. tostring(td))
-                local _, ft = t.var.server("varb9652_vmq2_first_travel")
-                t.check("reward.quetzal", (ft or 0) >= 3, "Quetzal Transport System unlocked (varb9652_vmq2_first_travel " .. tostring(ft) .. " >= 3)")
+                local _, ft = t.var.server("varbit_vmq2_first_travel")
+                t.check("reward.quetzal", (ft or 0) >= 3, "Quetzal Transport System unlocked (varbit_vmq2_first_travel " .. tostring(ft) .. " >= 3)")
                 t.ticks(2)
-                local _, vmq2 = t.var.server("varb9649_vmq2")
-                t.check("reward.teleport.unlocked", vmq2 == 50, "varb9649_vmq2 " .. tostring(vmq2) .. " == 50 (tp_complete gate, teleport.rs2:37)")
+                local _, vmq2 = t.var.server("varbit_vmq2")
+                t.check("reward.teleport.unlocked", vmq2 == 50, "varbit_vmq2 " .. tostring(vmq2) .. " == 50 (tp_complete gate, teleport.rs2:37)")
                 t.exec("reward.teleport", t.player.cast, "fortis_teleport")
                 t.ticks(8)
                 local _, at = t.world.tile()

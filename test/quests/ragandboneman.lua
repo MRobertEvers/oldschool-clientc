@@ -38,7 +38,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp714_rag_quest",
+            varp = "varp_rag_quest",
             constants = { not_started = 0, collecting = 1, complete = 4 },
             display = "Rag and Bone Man I",
             points = 1,
@@ -110,8 +110,8 @@ return {
         t.exec("talkToFortunato", t.player.talk_to, "rag_wine_merchant")
         r, d = t.chat.drain({ stop_at = "none" })
         t.expect("talkToFortunato.first", r, d)
-        local _, wine = t.var.varbit("varb2047_rag_wine")
-        t.check("talkToFortunato.flag", wine == 1, "varb2047_rag_wine=" .. tostring(wine))
+        local _, wine = t.var.varbit("varbit_rag_wine")
+        t.check("talkToFortunato.flag", wine == 1, "varbit_rag_wine=" .. tostring(wine))
         t.exec("talkToFortunato.again", t.player.talk_to, "rag_wine_merchant")
         r, d = t.chat.drain({ stop_at = "options" })
         t.expect("talkToFortunato.menu", r, d)
@@ -265,8 +265,8 @@ return {
             t.ticks(2)
             t.exec("lightLogs." .. kind, t.player.use_on, "tinderbox", t.player.by_symbol("loc", "rag_multi_potboiler"))
             t.ticks(25)
-            local _, st = t.var.varbit("varb2046_rag_boiler")
-            t.check("waitForCooking." .. kind, st == 4, "varb2046_rag_boiler=" .. tostring(st) .. " (4 = boiled)")
+            local _, st = t.var.varbit("varbit_rag_boiler")
+            t.check("waitForCooking." .. kind, st == 4, "varbit_rag_boiler=" .. tostring(st) .. " (4 = boiled)")
             t.exec("removePot." .. kind, t.player.click_loc, "rag_multi_potboiler", 1)
             t.exec("removePot." .. kind .. ".have", t.inv.await, "rag_polished_" .. kind .. "_bone", 1, 8)
         end

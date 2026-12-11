@@ -105,7 +105,7 @@ save_token_is_number(const char* token)
 
 /* The id `token` names as it is written, with no rename applied: the name
  * exactly as `kind`'s table spells it, and nothing else. A var's
- * `varp<id>_` / `varb<id>_` prefix is part of its name; a save that spells
+ * `varp_` / `varbit_` kind (and our `torirs_`) is part of its name; a save that spells
  * it with the prefix dropped (or added) names a record the content does not
  * have, which the rename table may name and the load otherwise keeps
  * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). */

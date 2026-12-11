@@ -17,7 +17,7 @@ return {
         -- bind touches the world not at all: it records varp/constants/
         -- display/points for later, and reads %qp now for that delta.
         t.quest.bind({
-            varp = "varp29_cookquest",
+            varp = "varp_cookquest",
             constants = { not_started = 0, started = 1, complete = 2 },
             display = "Cook's Assistant",
             points = 1,
