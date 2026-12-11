@@ -3246,6 +3246,82 @@ selftest_var_spelled_with_id(
  * `renames_path` is the caller's scratch rename table, loaded and rewritten
  * here; the caller puts the content's own back.
  */
+/* A save written before names holds our records by the numbers the deleted
+ * ledgers gave them ([varps] 7501 = 1). The old-id record
+ * (port/save_old_ids.compack, tools/save_old_ids.py) names them; Jagex's
+ * numbers are still the cache's; a number neither names is kept. */
+static void
+selftest_save_old_ids(
+    struct ToriRSServerPlayer* player,
+    const char* path)
+{
+    int const tob = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_tob_completions");
+    int const design = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_newplayer_design_done");
+    int old_inv = -1;
+    int inv = -1;
+
+    SELFTEST_CHECK(ToriRSServer_ContentSaveOldIdName(TORIRSSERVER_PACK_VARP, 7501) != NULL,
+                   "the old-id record is loaded (port/save_old_ids.compack)");
+    SELFTEST_CHECK(tob >= 0 && design >= 0, "the content has the tob and design varps");
+    if( tob < 0 || design < 0 )
+        return;
+    /* One of our invs, by its old number. */
+    for( int id = 0; id < 100000 && old_inv < 0; id++ )
+    {
+        const char* name = ToriRSServer_ContentSaveOldIdName(TORIRSSERVER_PACK_INV, id);
+
+        if( name && ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INV, name) >= 0 )
+        {
+            old_inv = id;
+            inv = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INV, name);
+        }
+    }
+    SELFTEST_CHECK(old_inv >= 0, "the old-id record names an inv the content has");
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "281") == 281,
+                   "a Jagex varp's number is still the cache's");
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "7501") == tob,
+                   "our old varp 7501 is varp_torirs_tob_completions (%d), got %d", tob,
+                   ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "7501"));
+    if( old_inv >= 0 )
+    {
+        char token[16];
+
+        snprintf(token, sizeof(token), "%d", old_inv);
+        SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, token) == inv,
+                       "our old inv %d is inv %d, got %d", old_inv, inv,
+                       ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, token));
+    }
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "9999999") == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a number neither the cache nor the record names is unknown");
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, "7501") != ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "7501"),
+                   "an old id is of one kind");
+
+    /* The verifier's save (test/raids/fixtures/tob_normal_done.ini) as it was
+     * written before names. */
+    ToriRSServer_VarpPut(player, tob, 0);
+    ToriRSServer_VarpPut(player, design, 0);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n[varps]\n281 = 1000\n7811 = 1\n"
+                                             "7501 = 1\n9999999 = 5\n"),
+                   "the numeric save should be written");
+    ToriRSServer_SaveLoadStatsReset();
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, tob) == 1 && ToriRSServer_Varp(player, design) == 1
+                       && ToriRSServer_Varp(player, 281) == 1000,
+                   "tob_completions, newplayer_design_done and the tutorial varp load from numbers "
+                   "(%d %d %d)",
+                   (int)ToriRSServer_Varp(player, tob), (int)ToriRSServer_Varp(player, design),
+                   (int)ToriRSServer_Varp(player, 281));
+    SELFTEST_CHECK(player->save_kept.count == 1 && ToriRSServer_SaveLoadStatsGet().old_ids == 2,
+                   "only the unknown number is kept (%d kept, %d old ids)", player->save_kept.count,
+                   ToriRSServer_SaveLoadStatsGet().old_ids);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path)
+                       && selftest_save_has(path, "\nvarp_torirs_tob_completions = 1\n")
+                       && selftest_save_has(path, "\nvarp_torirs_newplayer_design_done = 1\n")
+                       && !selftest_save_has(path, "\n7501 ="),
+                   "and the next save names them");
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+}
+
 static void
 selftest_save_var_spelling(
     struct ToriRSServerPlayer* player,
@@ -3571,6 +3647,7 @@ selftest_save_kept(struct ToriRSServerPlayer* player)
                        !selftest_save_has(path, "zz_old_sword"),
                    "and its next save names it as the content does now");
     selftest_save_var_spelling(player, path, renames_path);
+    selftest_save_old_ids(player, path);
     ToriRSServer_ContentLoadRenames(renames_before);
     remove(renames_path);
     remove(path);
