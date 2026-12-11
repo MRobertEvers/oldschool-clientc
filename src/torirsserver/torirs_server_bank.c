@@ -603,6 +603,13 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
     struct ToriRSServerBank* bank = &srv->active_player->bank;
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
 
+    ToriRSServer_IdsRequire(ids->inv_bank, "bank", "the bank");
+    ToriRSServer_IdsRequire(ids->iface_bankmain, "bankmain", "the bank");
+    ToriRSServer_IdsRequire(ids->iface_bankside, "bankside", "the bank");
+    ToriRSServer_IdsRequire(ids->com_gameframe_mainmodal, "toplevel_osrs_stretch:mainmodal",
+                            "the bank");
+    ToriRSServer_IdsRequire(ids->com_gameframe_sidemodal, "toplevel_osrs_stretch:sidemodal",
+                            "the bank");
     if( bank->open )
         return;
 

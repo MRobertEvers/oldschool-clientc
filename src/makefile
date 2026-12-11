@@ -5847,18 +5847,33 @@ test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o 
 	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client \
 		$(SRC_DIR)/$(OBJ_DIR)/js5_server$(JS5_EXE_SUFFIX)
 
-# osrs1 against this repo's own server: torirsserver --rev osrs1 over
-# cache.osrs1 on a free port, the same harness logging in, walking and logging
-# out (tools/os1_dummy_server/run_torirsserver.py). Content from the server's
-# usual variables (TORIRSSERVER_CONTENT / _SCRIPTS / _PACK_DIR).
+# osrs1 against this repo's own server: torirsserver --rev osrs1 booted from
+# the OS1 world's pair on a free port, the same harness logging in, walking and
+# logging out (tools/os1_dummy_server/run_torirsserver.py).
+#
+# It needs the OS1 pair, and nothing of the 243 tree (no torirsserver-servpack):
+#   make torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<tree>
+# writes $(WORLD_SERVCACHE_OUT)/{client,server}; this target boots from them
+# with TORIRSSERVER_CONTENT=<tree> (the same TORIRSSERVER_CONTENT_DIR) and
+# presses OS1's logout button (182:6). A new character stands in Lumbridge
+# (TORIRSSERVER_TUTORIAL_HOME). It refuses to run, naming the command, when the
+# pair is not there.
 .PHONY: test-os1-torirsserver
 # (`torirsserver`, not $(TORIRSSERVER_BIN): that variable is defined further
 # down, and a prerequisite list is expanded where it is read.)
 test-os1-torirsserver: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o torirsserver
+	@if [ ! -d $(WORLD_SERVCACHE_OUT)/client ] || [ ! -d $(WORLD_SERVCACHE_OUT)/server ]; then \
+		echo "test-os1-torirsserver: no OS1 pair in $(WORLD_SERVCACHE_OUT); build it first:" >&2; \
+		echo "  make -C src torirsserver-servcache-world WORLD=osrs1 TORIRSSERVER_CONTENT_DIR=<content tree>" >&2; \
+		exit 1; \
+	fi
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/os1_e2e_client $(TORIMEM_SRCS) \
 		net/test/os1_e2e_client.c js5/js5.c js5/js5_rscache.c platform/sockstream.c \
 		platform/platform_mdns.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o \
 		$(JS5_SOCKET_LIBS) -lm
+	TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
+	TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
+	TORIRSSERVER_CONTENT=$(WORLD_TREE) OS1_E2E_LOGOUT_COM=182:6 \
 	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_torirsserver.py \
 		$(SRC_DIR)/$(TORIRSSERVER_BIN) $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client
 
@@ -10961,7 +10976,7 @@ PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
 PACK_REVCONFIG_TREE_ARGS = --name $(SERVCACHE_TREE_NAME) --tree-client --wire $(OSRS_REV) \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(OSRS_REV)/client_revconfig_$(OSRS_REV).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
-PACK_REVCONFIG_OSRS1_ARGS = --name osrs1 --assets assets/osrs1 --world ported/osrs1
+PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
 .PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) \
 	pack-revconfig-osrs1 check-pack-revconfigs
 pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_TREE_NAME) pack-revconfig-osrs1
@@ -10978,44 +10993,61 @@ check-pack-revconfigs:
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check; \
 	else echo "check-pack-revconfigs: pack/$(OSRS_REV) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TREE_ARGS) --check
-	@if [ -d $(TORIRSSERVER_CONTENT_DIR)/assets/osrs1 ]; then \
+	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/osrs1 not checked: no assets/osrs1 (make torirsserver-servcache-world)"; fi
+	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
-# (docs/PACK_REVCONFIG.md, "A second revision: OS1"). In order: the cache's
-# unpack into <content>/assets/$(WORLD) (tools/content_assets.py: unchanged when
-# it is already there, refused when it was edited), the world's scripts compiled
-# against the unpack's names (<content>/ported/$(WORLD)/scripts ->
-# scripts/build), then `torirspack build` of its committed pack revconfig
-# (regenerated only by make pack-revconfig-$(WORLD)) with
-# the cache as the base, and the stamp check. Boot it with
-#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content>/assets/$(WORLD)
+# (docs/PACK_REVCONFIG.md, "A second revision: OS1"). Everything it reads is
+# committed in the content tree: the revision's pack files, records and
+# statements (pack/$(WORLD)/, configs/$(WORLD)/), the asset files they name
+# (`file("...")` under <kind>/), and the world's own server files
+# (pack/$(WORLD)/world.ini names them). No unpack runs: tools/content_assets.py
+# is how those files are regenerated from the cache, and says "unchanged" on a
+# tree that is at the committed state. In order: the scripts
+# pack/$(WORLD)/scripts.sources lists, compiled against the revision's names
+# into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
+# pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
+# check-pack-revconfigs holds it to the generator) with --exact: no base
+# cache, the client packed from the tree alone and equal to cache.$(WORLD)
+# byte for byte; the stamp check; and `torirsserver
+# --check-world` (an engine name the world neither has nor states absent
+# fails the build, naming its feature). Boot it with
+#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content tree>
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
-WORLD_CACHE ?= $(REPO_ROOT)/cache.$(WORLD)
-WORLD_ASSETS = $(TORIRSSERVER_CONTENT_DIR)/assets/$(WORLD)
-WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/ported/$(WORLD)
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
+WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
+WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
+WORLD_SOURCES = $(WORLD_PACK)/scripts.sources
+# world.ini's `[sources] scripts` (sscompile's output) and the directories of
+# its `[names]` tables, read when the recipe runs.
+WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@$(MAKE) --no-print-directory torirspack
-	cd $(REPO_ROOT) && python3 tools/content_assets.py --rev $(WORLD) --cache $(WORLD_CACHE) \
-		--content $(TORIRSSERVER_CONTENT_DIR) --cachepack $(CACHEPACK_BIN)
-	@mkdir -p $(WORLD_DIR)/scripts/build
-	./$(SSC_BIN) --src $(WORLD_DIR)/scripts --out $(WORLD_DIR)/scripts/build \
-		--pack $(WORLD_ASSETS)/pack --pack $(WORLD_ASSETS)/configs --pack $(WORLD_DIR)/names \
-		--content-root $(WORLD_ASSETS) --component-root $(WORLD_ASSETS)
+	@if [ -f $(WORLD_SOURCES) ]; then \
+		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
+		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
+		mkdir -p $$scripts && cd $(WORLD_TREE) && \
+		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
+			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
+			--content-root . || exit 1; \
+	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
+		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --exact \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
 		--state $(WORLD_SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
+	@$(MAKE) --no-print-directory torirsserver
+	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_TREE) \
+		TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
+		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
+		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
 
 # The pack revconfig generator and the script pack's staleness check, on small
 # trees they write (tools/test_pack_revconfig_init.py,

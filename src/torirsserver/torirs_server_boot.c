@@ -239,6 +239,34 @@ boot_load_pack(
  * are read from it and a live reload diffs a rebuilt pair against it.
  */
 static int
+boot_content_revision(const char* content_dir);
+
+/* The revision the server cache's records are encoded under: its world's
+ * meta.ini -- pack/<rev>/meta.ini for a revision that keeps its own names
+ * (the cache's `names <rev>`), else the content tree's. */
+static void
+boot_server_cache_pack_revision(
+    const struct ToriRSServerCache* cache,
+    const char* content_dir)
+{
+    char dir[1200];
+    int revision;
+
+    if( cache->lanes.names_rev[0] )
+        snprintf(dir, sizeof(dir), "%s/pack/%s", content_dir, cache->lanes.names_rev);
+    else
+        snprintf(dir, sizeof(dir), "%s", content_dir);
+    revision = boot_content_revision(dir);
+    ToriRSServer_SetPackRevision(revision);
+    if( revision > 0 && revision != ToriRSServer_CacheRevision() )
+        fprintf(stderr,
+                "torirsserver: %s/meta.ini is revision %d and the cache revision %d: "
+                "server-cache records decode as %d, the cache as %d\n",
+                dir, revision, ToriRSServer_CacheRevision(), revision,
+                ToriRSServer_CacheRevision());
+}
+
+static int
 boot_load_server_cache(
     const char* content_dir,
     const char* cache_dir,
@@ -280,6 +308,8 @@ boot_load_server_cache(
     ToriRSServer_ServCacheResolveClientDir(cache_dir, client_dir, sizeof(client_dir));
     client_lock = ToriRSServer_PackLockShared(client_dir);
     failed = !ToriRSServer_ServCacheOpen(cache, server_cache_dir);
+    if( !failed )
+        boot_server_cache_pack_revision(cache, content_dir);
     failed = failed || !ToriRSServer_ServCacheStampCheck(cache, cache_dir, "REFUSING TO BOOT") ||
              !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, server_cache_dir,
                                                 "REFUSING TO BOOT") ||
@@ -471,6 +501,9 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
 
     ToriRSServer_WorldSetCacheDir(config->cache_dir);
     ToriRSServer_SetCacheRevision(config->cache_revision);
+    /* With a server cache the revision is its world's (set when it opens,
+     * boot_server_cache_pack_revision). */
+    if( !ToriRSServer_ServCacheEnv() )
     {
         int pack_revision = boot_content_revision(config->content_dir);
 
@@ -560,7 +593,19 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
         return TORIRSSERVER_BOOT_NO_PACK;
 
     ToriRSServer_WorldSetHome(config->home_x, config->home_z);
-    ToriRSServer_WorldSetTutorialHome(config->tutorial_home_x, config->tutorial_home_z);
+    /* A world whose engine_ids states `tutorial = -` has no Tutorial Island
+     * content: a new character starts on the home tile, the same opt-out
+     * `TORIRSSERVER_TUTORIAL_HOME=<home>` is, stated by the world rather than
+     * by every launch of it. The environment, when set, still wins. */
+    if( !getenv("TORIRSSERVER_TUTORIAL_HOME") && ToriRSServer_ContentEngineAbsent("tutorial") )
+    {
+        fprintf(stderr, "torirsserver: this world states no tutorial; a new character starts "
+                        "on the home tile %d,%d\n",
+                config->home_x, config->home_z);
+        ToriRSServer_WorldSetTutorialHome(config->home_x, config->home_z);
+    }
+    else
+        ToriRSServer_WorldSetTutorialHome(config->tutorial_home_x, config->tutorial_home_z);
 
     return ToriRSServer_ContentErrorCount();
 }

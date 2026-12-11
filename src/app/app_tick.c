@@ -762,9 +762,10 @@ app_logic_tick(struct App* app)
     /* clientCode-populated components (friends rows, list sizes, design
      * preview) refresh from live state each tick (reference clientComponent
      * runs inside the draw; ours is a tick pass so emit stays pure). This is an
-     * old-gen (IF1/CS1) mechanism; modern UI drives the same state via CS2. */
-    if( App_UiLogic(app) == APP_UI_LOGIC_CS1 &&
-        RS_ClientCode_Tick(
+     * old-gen (IF1) mechanism; modern UI drives the same state via CS2 and
+     * has no clientCode component, so the pass walks an empty list. OS1 runs
+     * cs2 with IF1 panels (its design preview is clientCode 327). */
+    if( RS_ClientCode_Tick(
             app, app->tree, &app->social, FrameClockSerial_LogicCycle(&app->frame_clock.serial)) )
         redraw = 1;
 

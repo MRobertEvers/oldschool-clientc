@@ -177,6 +177,12 @@ struct SSC_Symbol
      *  author wrote rather than a generated index, so it is the one worth
      *  carrying provenance for. */
     char* origin;
+    /** Pack entries only: the `file("<path>")` a revision's pack line ends in,
+     *  where the group's files are under its kind's folder when that is not
+     *  its name (`8=ahoy_islandmap file("osrs1/interface_8")`). An interface's
+     *  member index is read from `interfaces/<file>.compack`. NULL when the
+     *  line names its files by the symbol. */
+    char* file;
 };
 
 /**
@@ -302,6 +308,12 @@ struct SSC_Symbols
     int read_exempt_count;
     int read_exempt_capacity;
 };
+
+/** Does `path` (a directory) hold `.revision`? A revision's own folder
+ *  (`server/scripts/osrs1/`) is compiled only when its pack lists its files
+ *  (`--sources`); no walk of the tree around it enters it. */
+int
+ssc_revision_dir(const char* path);
 
 void
 SSC_SymbolsInit(struct SSC_Symbols* symbols);

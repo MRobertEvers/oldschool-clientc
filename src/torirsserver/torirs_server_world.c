@@ -14691,6 +14691,38 @@ handle_close_modal(
     ToriRSServer_WorldCloseModal(srv);
 }
 
+/*
+ * IDK_SAVEDESIGN: the classic character design's Accept (OS1's interface
+ * 269), which designs the character in the client and sends the result.
+ * What a design is allowed to be and what accepting it does (close the panel,
+ * the tutorial's next step) is content's: `[proc,idk_savedesign]` gets the
+ * gender, the seven kits (255 none) and the five colours, and writes them with
+ * setgender / setidkit / setidkcolour.
+ */
+static void
+handle_idk_savedesign(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    int32_t args[13];
+
+    (void)name;
+    if( len != 13 )
+    {
+        fprintf(stderr, "torirsserver: IDK_SAVEDESIGN of %d bytes dropped (want 13)\n", len);
+        return;
+    }
+    assert(payload);
+    /* Gender and colours are unsigned; the seven kits are SIGNED bytes: a
+     * part the body has none of (a female design's jaw) is -1, the scripts'
+     * null idkit, and arrives as 255. */
+    for( int i = 0; i < 13; i++ )
+        args[i] = (i >= 1 && i <= 7) ? (int32_t)(int8_t)payload[i] : (int32_t)payload[i];
+    ToriRSServer_ScriptsRunProc(srv, "[proc,idk_savedesign]", args, 13);
+}
+
 /* Framed and named so revision telemetry can distinguish a healthy idle
  * heartbeat from an unknown opcode; it intentionally mutates no world state. */
 static void
@@ -15970,6 +16002,7 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_RESUME_P_OBJDIALOG, handle_resume_objdialog },
     { PKTOUT_NAME_CLICK_WORLD_MAP, handle_click_world_map },
     { PKTOUT_NAME_CLOSE_MODAL, handle_close_modal },
+    { PKTOUT_NAME_IDK_SAVEDESIGN, handle_idk_savedesign },
     { PKTOUT_NAME_IDLE_TIMER, handle_idle_logout },
     { PKTOUT_NAME_NO_TIMEOUT, handle_idle_timer },
     { PKTOUT_NAME_EVENT_MOUSE_MOVE, handle_idle_timer },
@@ -18493,20 +18526,26 @@ static int
 login_shows_welcome(struct ToriRSServerPlayer const* player)
 {
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-    int const varp_tutorial = ToriRSServer_WorldVarp("varp_tutorial");
-    int const tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
+    int varp_tutorial;
+    int tutorial_complete;
 
     if( !player->session || player->login_reconnect )
+        return 0;
+    /* A world with no welcome screen (OS1's states it absent) asks nothing of
+     * the tutorial's progress either. */
+    if( ids->iface_toplevel_display <= 0 || ids->iface_welcome_screen <= 0 ||
+        ids->com_toplevel_display_displaymodal <= 0 )
         return 0;
     if( (getenv("TORIRS_CONTENT_TEST") || getenv("TORIRSSERVER_SKIP_WELCOME")) &&
         (!player->world->welcome_next_login[0] ||
          strcmp(player->world->welcome_next_login, player->account_name) != 0) )
         return 0;
+    varp_tutorial = ToriRSServer_WorldVarp("varp_tutorial");
+    tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
     if( varp_tutorial < 0 || tutorial_complete < 0 ||
         ToriRSServer_Varp(player, varp_tutorial) < tutorial_complete )
         return 0;
-    return ids->iface_toplevel_display > 0 && ids->iface_welcome_screen > 0 &&
-           ids->com_toplevel_display_displaymodal > 0;
+    return 1;
 }
 
 /*
@@ -18643,7 +18682,12 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      *    widget and discards all IF_SETEVENTS sent by the login procs.  Actual
      *    WINDOW_STATUS mode changes still use ~gameframe_set_mode and remount.
      *    Mode defaults to 1 in player init; the save overlays it. Do not reset
-     *    it here. */
+     *    it here.
+     *
+     *    A world that states `feature:gameframe = -` mounts its own frame from
+     *    its [login] script (OS1's one fixed frame and the tabs its tutorial
+     *    has given so far), so the engine opens nothing here. */
+    if( !ToriRSServer_IdsFeatureAbsent("gameframe") )
     {
         int mode = player->client_layout_mode;
         int iface = ids->iface_gameframe;
@@ -18810,9 +18854,8 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * means -- mounts no panel for it rather than binding inv -1. */
     if( ids->inv_backpack >= 0 && ids->com_inventory_items >= 0 )
         ToriRSServer_ContainerBind(srv, player, ids->inv_backpack, ids->com_inventory_items);
-    if( ids->inv_worn >= 0 && ids->iface_wornitems >= 0 )
-        ToriRSServer_ContainerBind(srv, player, ids->inv_worn,
-                                   TORIRSSERVER_COM(ids->iface_wornitems, 0));
+    if( ids->inv_worn >= 0 && ids->com_wornitems_items >= 0 )
+        ToriRSServer_ContainerBind(srv, player, ids->inv_worn, ids->com_wornitems_items);
 
     /* The combat tab builds itself from these; nothing else sends them. */
     ToriRSServer_WorldSyncCombatVarbits(srv);

@@ -294,7 +294,11 @@ value_stats(struct CP_Ctx* ctx)
             lc_pack_free(&g_stats.pack);
         memset(&g_stats.pack, 0, sizeof(g_stats.pack));
         snprintf(g_stats.srcdir, sizeof(g_stats.srcdir), "%s", ctx->srcdir);
-        snprintf(path, sizeof(path), "%s/pack/stat.pack", ctx->srcdir);
+        {
+            char pack_dir[1100];
+            cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+            snprintf(path, sizeof(path), "%s/stat.pack", pack_dir);
+        }
         lc_pack_load(&g_stats.pack, path, "stat", 1);
         g_stats.loaded = 1;
     }

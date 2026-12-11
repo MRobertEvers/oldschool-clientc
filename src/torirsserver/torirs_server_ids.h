@@ -227,6 +227,9 @@ struct ToriRSServerIds
     /** The backpack's 28 cells hang off this one component, and an inventory op
      *  names it rather than a cell. */
     int com_inventory_items;
+    /** The component the worn container binds to: 387:0 in 243 (the panel's
+     *  root), 387:28 in OS1 (the slot grid). */
+    int com_wornitems_items;
     /** 387:1, the worn tab's only op: "View equipment stats". */
     int com_worn_equipment_stats;
 
@@ -515,5 +518,29 @@ ToriRSServer_Ids(void);
  */
 int
 ToriRSServer_IdsResolve(void);
+
+/** The engine feature an engine name belongs to (`bank`, `worldmap`,
+ *  `dialogues`, ...; `core` for the names every world must have). A world
+ *  states a feature absent with `feature:<name> = -` in its engine_ids. */
+const char*
+ToriRSServer_IdsFeature(const char* engine_name);
+
+/** Does the world state `feature` absent (`feature:<feature> = -`)? `core`
+ *  never is. */
+int
+ToriRSServer_IdsFeatureAbsent(const char* feature);
+
+/**
+ * A feature's entry point asking for an id it cannot work without: returns
+ * when `id` resolved; otherwise says which feature, which engine name and
+ * whether the world stated the feature absent, and aborts. This is what keeps
+ * content that asks for a feature the world does not have from becoming a
+ * silent no-op.
+ */
+void
+ToriRSServer_IdsRequire(
+    int id,
+    const char* engine_name,
+    const char* feature);
 
 #endif

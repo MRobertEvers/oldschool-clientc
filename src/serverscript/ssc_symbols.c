@@ -57,6 +57,7 @@ SSC_SymbolsFree(struct SSC_Symbols* symbols)
     {
         ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].text);
         ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].origin);
+        ToriMem_Free(ToriMem_Compiler(), symbols->entries[i].file);
     }
     ToriMem_Free(ToriMem_Compiler(), symbols->entries);
     ToriMem_Free(ToriMem_Compiler(), symbols->order);
@@ -575,14 +576,35 @@ SSC_SymbolsLoadPack(
          * font_496 on line 3. */
         {
             char* name = equals + 1;
+            char* file_attr;
+            char* rest;
 
             while( *name == ' ' || *name == '\t' )
                 name++;
-            name[strcspn(name, " \t")] = '\0';
+            rest = name + strcspn(name, " \t");
+            /* A revision's pack line may end in `file("<path>")`: where the
+             * group's files are when that is not its name. Kept on the entry
+             * (an interface's member index is read from there). */
+            file_attr = *rest ? strstr(rest + 1, "file(\"") : NULL;
+            *rest = '\0';
             if( !*name )
                 continue;
             if( SSC_SymbolsAdd(symbols, name, (int32_t)atoi(cursor), kind, NULL) )
+            {
                 loaded++;
+                if( file_attr )
+                {
+                    char* start = file_attr + strlen("file(\"");
+                    char* end = strchr(start, '"');
+
+                    if( end && end > start )
+                    {
+                        *end = '\0';
+                        symbols->entries[symbols->count - 1].file =
+                            ToriMem_Strdup(ToriMem_Compiler(), start);
+                    }
+                }
+            }
         }
     }
     fclose(file);
@@ -1054,6 +1076,7 @@ SSC_SymbolsLoadComponentDir(
     struct
     {
         char name[SSC_MAX_NAME];
+        char file[SSC_MAX_NAME];
         int id;
     }* ifaces = ToriMem_Calloc(ToriMem_Compiler(), (size_t)scanned, sizeof(*ifaces));
     int count = 0;
@@ -1064,6 +1087,8 @@ SSC_SymbolsLoadComponentDir(
             continue;
         snprintf(ifaces[count].name, sizeof(ifaces[count].name), "%s",
                  symbols->entries[i].name);
+        snprintf(ifaces[count].file, sizeof(ifaces[count].file), "%s",
+                 symbols->entries[i].file ? symbols->entries[i].file : symbols->entries[i].name);
         ifaces[count].id = symbols->entries[i].value;
         count++;
     }
@@ -1076,7 +1101,7 @@ SSC_SymbolsLoadComponentDir(
         if( ifaces[i].id < 0 )
             continue;
         snprintf(path, sizeof(path), "%s/interfaces/%s.compack", content_dir,
-                 ifaces[i].name);
+                 ifaces[i].file);
         SSC_SymbolsInit(&children);
         children.observe_input = symbols->observe_input;
         children.entry_is_dir = symbols->entry_is_dir;
@@ -1129,7 +1154,7 @@ SSC_SymbolsLoadConstantDir(
 
         if( is_dir )
         {
-            int count = SSC_SymbolsLoadConstantDir(symbols, path);
+            int count = ssc_revision_dir(path) ? 0 : SSC_SymbolsLoadConstantDir(symbols, path);
 
             if( count > 0 )
                 loaded += count;

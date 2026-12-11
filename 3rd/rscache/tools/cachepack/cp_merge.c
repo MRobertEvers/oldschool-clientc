@@ -539,6 +539,58 @@ cp_merge_rank_for(int index, const char* path)
     return strstr(base, ".generated.") ? 2 : 3;
 }
 
+/*
+ * Under `[sources] names = revision` the records are the revision's own: their
+ * client half is the cache's export (configs/<rev>/, rank 0), and every later
+ * configs root is the SERVER SECTION of those records (docs/PACK_REVCONFIG.md,
+ * "Server records: one record, two sections"). A line there that the client
+ * reads would make the client cache differ from the revision's, so it is
+ * refused, not merged. A client key is one the type's key table encodes, or a
+ * register field the client reads (`client = native`, a `text = param` entry).
+ */
+static int
+revision_client_key(
+    const struct CP_MergeSet* set,
+    const char* key)
+{
+    const struct RSCache_RegisterField* field =
+        set->fields ? RSCache_RegisterFindLine(set->fields, key) : NULL;
+
+    if( field && (field->client == RSCACHE_REGISTER_CLIENT_NATIVE ||
+                  field->text == RSCACHE_REGISTER_TEXT_PARAM) )
+        return 1;
+    return set->keys && cp_key_spec_in(set->keys, key) != NULL;
+}
+
+static int
+revision_server_section_check(
+    const struct CP_MergeSet* set,
+    const struct CP_ConfigFile* file,
+    const char* origin)
+{
+    int ok = 1;
+
+    for( int b = 0; b < file->count; b++ )
+    {
+        const struct CP_Config* block = &file->configs[b];
+
+        for( int l = 0; l < block->count; l++ )
+        {
+            if( !revision_client_key(set, block->lines[l].key) )
+                continue;
+            fprintf(stderr,
+                    "cachepack: %s [%s]: `%s` is a key the client reads; under "
+                    "[sources] names = revision this root is the server section of "
+                    "%s's own records and states server keys only (the client half "
+                    "is configs/%s/, the cache's own)\n",
+                    origin ? origin : "(layer)", block->debugname, block->lines[l].key,
+                    cp_tree_names_rev(), cp_tree_names_rev());
+            ok = 0;
+        }
+    }
+    return ok;
+}
+
 int
 cp_merge_add(
     struct CP_MergeSet* set,
@@ -546,6 +598,8 @@ cp_merge_add(
     int rank,
     const char* origin)
 {
+    if( rank != 0 && cp_tree_names_rev() && !revision_server_section_check(set, file, origin) )
+        return 0;
     for( int b = 0; b < file->count; b++ )
     {
         const struct CP_Config* block = &file->configs[b];
