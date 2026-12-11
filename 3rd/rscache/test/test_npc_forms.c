@@ -26,7 +26,7 @@
  *   4. cache254 (argv[1], default <root>/cache254.lostcity): every npc.dat
  *      entry decodes identically through old and new and re-encodes to the
  *      same bytes.
- *   4b. Real OSRS caches (<root>/cache.osrs230, 239, 243; skipped, loudly,
+ *   4b. Real OSRS caches (<root>/cache.osrs184 .. 243; skipped, loudly,
  *      when absent): every npc decodes identically old vs new and whole,
  *      re-encodes losslessly, and stays byte-exact wherever the old encoder
  *      was.
@@ -2451,9 +2451,18 @@ main(
     test_npc_dat2_noise();
     test_npc_dat1();
     test_cache254(cache254);
-    test_real_cache("../../cache.osrs230", 230, "osrs230");
-    test_real_cache("../../cache.osrs239", 239, "osrs239");
-    test_real_cache("../../cache.osrs243", 243, "osrs243");
+    /* One cache per layout boundary and the newest few (symlink them into a
+     * worktree; each is skipped, loudly, when absent). */
+    static const int k_real_revisions[] = { 184, 230, 231, 233, 234, 235, 236,
+                                            237, 238, 239, 241, 242, 243 };
+    for( size_t r = 0; r < sizeof(k_real_revisions) / sizeof(k_real_revisions[0]); r++ )
+    {
+        char dir[64];
+        char name[32];
+        snprintf(dir, sizeof(dir), "../../cache.osrs%d", k_real_revisions[r]);
+        snprintf(name, sizeof(name), "osrs%d", k_real_revisions[r]);
+        test_real_cache(dir, k_real_revisions[r], name);
+    }
 
     if( rscache_test_failures )
     {
