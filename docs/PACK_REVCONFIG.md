@@ -1265,12 +1265,19 @@ re-reads the new directory.
    gameval does not give that name (older revisions' names, three of them
    on ids Jagex has since renamed); they are classed as Jagex's unless
    listed in `tools/pack_names_ours.txt`. Still to do: the name tables keep
-   their ids (`.alloc`, `.client`, `.server` and the allocator remain). Until
-   the packer's name tables cost memory by count instead of by highest id
-   (one id at `0x01000000` makes each of a table's six arrays 16 million
-   entries long, about 800 MB a table), unpinned server-only names take ids
-   just past each type's pinned high-water mark; the id policy is one
-   function, and it moves to the band when that storage lands.
+   their ids (`.alloc`, `.client`, `.server` and the allocator remain).
+   The packer's name tables now cost memory by count, not by highest id:
+   `struct LC_Pack` keeps its names in 64-id pages behind a sorted
+   directory and is reached only through accessors (`lc_pack_name`,
+   `LC_PACK_FOR_EACH`), so a server pack with 11,754 ids moved into the
+   `0x01000000` band peaks at 1,110 MB, the same as the unmodified tree
+   (it was 10,299 MB, and died with params banded too). That removes the
+   reason unpinned server-only names sat just past each type's pinned
+   high-water mark; the id policy is one function and moves to the band
+   with rule 3. Still in the way of banded params: a param id above 24
+   bits cannot be written into a record's param field, so a server param
+   is never written into a client record, and the server encoding takes
+   the wide key.
 7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
    `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`

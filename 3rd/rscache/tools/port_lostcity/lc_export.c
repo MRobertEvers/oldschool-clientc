@@ -711,9 +711,7 @@ frame_name(
     int lc_frame_id)
 {
     const struct LC_Pack* pack = &ctx->packs->packs[LC_PACK_ANIM];
-    if( lc_frame_id < 0 || lc_frame_id >= pack->capacity )
-        return NULL;
-    return pack->names[lc_frame_id];
+    return lc_pack_name(pack, lc_frame_id);
 }
 
 /*
@@ -1171,7 +1169,7 @@ lc_export_npc(
             lc_str_addf(
                 cfg,
                 "readyanim=%s\n",
-                ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+                lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
     if( npc->walking_animation > 0 )
     {
@@ -1180,7 +1178,7 @@ lc_export_npc(
             lc_str_addf(
                 cfg,
                 "walkanim=%s\n",
-                ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+                lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
 
     if( npc->combat_level > 0 )
@@ -1505,7 +1503,7 @@ lc_export_spotanim(
     {
         int seq = lc_export_seq(ctx, spot->anim, NULL);
         if( seq >= 0 )
-            lc_str_addf(cfg, "anim=%s\n", ctx->packs->packs[LC_PACK_SEQ].names[seq]);
+            lc_str_addf(cfg, "anim=%s\n", lc_pack_name(&ctx->packs->packs[LC_PACK_SEQ], seq));
     }
 
     if( spot->resizeh > 0 && spot->resizeh != 128 && spot->resizeh <= 512 )
