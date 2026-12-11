@@ -1528,7 +1528,9 @@ codec unless named):
 | UPDATE_INV_FULL, UPDATE_INV_PARTIAL | slot obj (id + 1) | obj | u16 | **done** |
 | NPC_INFO add record | type | npc | 12/14/17/24 bits | not narrow (holds every client id below 0x01000000) |
 | NPC_INFO TRANSFORMATION | type | npc | u16 | **done** |
-| LOC_ADD_CHANGE_V3, OBJ_CUSTOMISE/UNCUSTOMISE, *_SPECIFIC | id | loc, obj, model | u16/u24 | not yet (not sent) |
+| OBJ_CUSTOMISE, OBJ_CUSTOMISE_SPECIFIC | obj id | obj | u16 | **done** (U4 in the set; ID_ at osrs243; not sent by this server; test-wide-ids-wire) |
+| OBJ_CUSTOMISE, OBJ_CUSTOMISE_SPECIFIC | model | model | u16 | narrow, refused (ID_): every other model field is 32 bits, so `model` has no set bit; these two packets are not sent |
+| LOC_ADD_CHANGE_V3, OBJ_UNCUSTOMISE, other *_SPECIFIC | id | loc, obj | u16/u24 | not yet (not sent) |
 | IF_SETOBJECT | obj | obj | u16, fixed size | **done** |
 | IF_SETNPCHEAD | npc | npc | u16, fixed size | **done** |
 | PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | **done** |
