@@ -278,13 +278,28 @@ walk_table(
             printf("%s archive %d load=fail\n", type, archive_id);
             continue;
         }
-        if( whole )
+        RSCache_Dat2DiskArchiveInitMetadata(g_disk, archive);
+        if( whole && archive->file_count <= 1 )
         {
             fn(type, archive_id, (const uint8_t*)archive->data, archive->data_size, ctx);
             RSCache_Dat2DiskArchiveFree(archive);
             continue;
         }
-        RSCache_Dat2DiskArchiveInitMetadata(g_disk, archive);
+        if( whole )
+        {
+            /* One record per archive, but the archive is a group (a 239+ sound
+             * effect pairs its synth program, file 0, with a BCV sample): the
+             * record is file 0, as the library's own readers take it. */
+            struct RSCache_FileList* files = RSCache_FileListNewFromDecode(
+                archive->data, archive->data_size, archive->file_count);
+            if( files && files->file_count > 0 && files->file_sizes[0] > 0 )
+                fn(type, archive_id, (const uint8_t*)files->files[0], files->file_sizes[0], ctx);
+            else
+                printf("%s archive %d filelist=fail\n", type, archive_id);
+            RSCache_FileListFree(files);
+            RSCache_Dat2DiskArchiveFree(archive);
+            continue;
+        }
         struct RSCache_FileList* files =
             RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
         if( files )

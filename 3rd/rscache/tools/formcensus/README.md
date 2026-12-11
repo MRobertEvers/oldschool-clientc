@@ -17,6 +17,12 @@ decoded struct for model, terrain, locs, song and patch; elsewhere `eh` (the
 re-encoded bytes) stands for the decode. An encoder that asserts on a record
 prints `ew=-1` and the census carries on.
 
+One-record-per-archive types (model, clientscript, sound, music) take file 0
+when the archive is a group: 239+ sound effects pair the synth program with a
+BCV sample. A sample-only archive prints `sampleblob`; a pre-237 locs square
+with no XTEA key prints `nokey`. `cons=-` means the type has no consumption
+measure (models, clientscripts, songs, locs).
+
 The current tree is told apart by `src/forms/parts/opstream.h`; the few API
 renames (profile-taking model decode, clientscript trailer forms, the BAS
 profile encoder) are `#if CENSUS_NEW`.
