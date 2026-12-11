@@ -199,7 +199,9 @@ component_if1_get(
     {
         self->cs1ComparisonLen = condCount;
         self->cs1ComparisonOpcodes = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)condCount);
+        assert(self->cs1ComparisonOpcodes);
         self->cs1ComparisonOperands = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)condCount);
+        assert(self->cs1ComparisonOperands);
         for( int32_t i = 0; i < condCount; i++ )
         {
             self->cs1ComparisonOpcodes[i] = g1(buf);
@@ -212,12 +214,24 @@ component_if1_get(
     {
         self->cs1ScriptsLen = scriptCount;
         self->cs1Scripts = RSCACHE_CALLOC((size_t)scriptCount, sizeof(int32_t*));
+        assert(self->cs1Scripts);
         self->cs1ScriptsLengths = RSCACHE_CALLOC((size_t)scriptCount, sizeof(int32_t));
+        assert(self->cs1ScriptsLengths);
         for( int32_t i = 0; i < scriptCount; i++ )
         {
             int32_t opCount = g2_12(buf);
+            /* Each op is two bytes: a count past what is left is a truncated
+             * record, and must not size an allocation. */
+            if( (uint32_t)opCount > RSCache_BufferRemaining(buf) / 2u )
+            {
+                buf->short_read = true;
+                return;
+            }
             self->cs1ScriptsLengths[i] = opCount;
+            if( opCount == 0 )
+                continue;
             self->cs1Scripts[i] = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)opCount);
+            assert(self->cs1Scripts[i]);
             for( int32_t j = 0; j < opCount; j++ )
             {
                 int32_t v = g2_12(buf);
@@ -260,8 +274,11 @@ component_if1_get(
         self->marginY = g1(buf);
 
         self->invSlotOffsetX = RSCACHE_CALLOC(20, sizeof(int32_t));
+        assert(self->invSlotOffsetX);
         self->invSlotOffsetY = RSCACHE_CALLOC(20, sizeof(int32_t));
+        assert(self->invSlotOffsetY);
         self->invSlotGraphicId = RSCACHE_CALLOC(20, sizeof(int32_t));
+        assert(self->invSlotGraphicId);
         for( int i = 0; i < 20; i++ )
         {
             int32_t flag = g1(buf);
@@ -276,6 +293,7 @@ component_if1_get(
                 self->invSlotGraphicId[i] = -1;
         }
         self->objOps = RSCACHE_CALLOC(5, sizeof(char*));
+        assert(self->objOps);
         for( int i = 0; i < 5; i++ )
         {
             char* op = component_read_jstring(buf);
@@ -362,6 +380,7 @@ component_if1_get(
             self->clickMask |= 0x40000000;
 
         self->objOps = RSCACHE_CALLOC(5, sizeof(char*));
+        assert(self->objOps);
         for( int i = 0; i < 5; i++ )
         {
             char* op = component_read_jstring(buf);
@@ -670,6 +689,7 @@ component_if3_rs2_get(
             }
             self->opsLen = op_count;
             self->ops = RSCACHE_CALLOC((size_t)op_count, sizeof(char*));
+            assert(self->ops);
             for( int32_t i = 0; i < op_count; i++ )
                 self->ops[i] = component_read_jstring(buf);
         }
@@ -682,6 +702,7 @@ component_if3_rs2_get(
             RSCACHE_FREE(self->opCursors);
             self->opCursorsLen = slot + 1;
             self->opCursors = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)self->opCursorsLen);
+            assert(self->opCursors);
             for( int32_t i = 0; i < self->opCursorsLen; i++ )
                 self->opCursors[i] = -1;
             self->opCursors[slot] = g2_12(buf);
@@ -914,6 +935,7 @@ component_if3_osrs_get(
         }
         self->opsLen = actionCount;
         self->ops = RSCACHE_CALLOC((size_t)actionCount, sizeof(char*));
+        assert(self->ops);
         for( int32_t i = 0; i < actionCount; i++ )
             self->ops[i] = component_read_jstring(buf);
     }

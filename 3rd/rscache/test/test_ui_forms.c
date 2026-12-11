@@ -286,7 +286,10 @@ component_same(
     if( (a->cs1Scripts == NULL) != (b->cs1Scripts == NULL) )
         return false;
     for( int i = 0; a->cs1Scripts && i < a->cs1ScriptsLen; i++ )
-        if( !ints_same(a->cs1Scripts[i], b->cs1Scripts[i], a->cs1ScriptsLengths[i]) )
+        /* EXEMPTION (M2, components): an empty CS1 script was malloc(0) in
+         * the old decoder; the new one allocates nothing for it. */
+        if( a->cs1ScriptsLengths[i] > 0 &&
+            !ints_same(a->cs1Scripts[i], b->cs1Scripts[i], a->cs1ScriptsLengths[i]) )
             return false;
     if( !ints_same(a->cs1ComparisonOpcodes, b->cs1ComparisonOpcodes, a->cs1ComparisonLen) ||
         !ints_same(a->cs1ComparisonOperands, b->cs1ComparisonOperands, a->cs1ComparisonLen) )
