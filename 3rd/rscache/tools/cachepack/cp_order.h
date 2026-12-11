@@ -1,0 +1,90 @@
+#ifndef CP_ORDER_H
+#define CP_ORDER_H
+
+/*
+ * Each config record's opcode order, as the cache it was unpacked from wrote it.
+ *
+ * `pack` writes a record's opcodes in the form's row order. Jagex's packer wrote
+ * them in the order its source text had them, which differs from record to
+ * record, and some records state a field twice (the decoder keeps one; the other
+ * is still in the bytes). Neither is a value the record's text can carry, so
+ * unpack writes them beside it, in `configs/all.<type>.order`:
+ *
+ *     <id>=<token> <token> ...
+ *
+ * one line for every record whose stored bytes are not what pack writes from
+ * its text, and none for the others. The tokens name the record's opcodes in
+ * stored order:
+ *
+ *     N         the next of pack's opcodes with code N
+ *     N@K       pack's K-th (from 0) opcode with code N
+ *     N<M       the next of pack's opcodes with code M, written as code N
+ *               (an alias: a code the decoder reads as M)
+ *     N<M@K     the same, pack's K-th opcode with code M
+ *     N:HEX     opcode N with payload HEX, stated by the order alone: a field the
+ *               record states twice, whose other statement is the one decoded
+ *
+ * Pack writes the record, then rearranges its opcodes in that order; an opcode
+ * the line does not name (a field added since) follows the named ones, and a
+ * name with no opcode (a field removed since) is passed over. The result must
+ * decode to what the text says: if it does not, the order is not used and the
+ * record is written in pack's own order, with a message.
+ */
+
+#include "cachepack.h"
+
+#include <stdint.h>
+#include <stdio.h>
+
+/** True when `type_id`'s records are opcode streams this file can order. */
+int
+cp_order_type_has(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id);
+
+/** Per-type counts of an unpack, for the report. */
+struct CP_OrderStats
+{
+    int records;   /* records the order file names */
+    int aliases;   /* N<M tokens */
+    int raw;       /* N:HEX tokens */
+    int raw_records;
+    int failed;    /* records whose stored bytes no order line reproduces */
+};
+
+/**
+ * Unpack: the order line for one record, written to `out` when `stored` is not
+ * `packed` (what pack writes from the record's text). Returns 0 when no line
+ * reproduces `stored` (counted in `stats->failed`, and reported).
+ */
+int
+cp_order_unpack_record(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    const uint8_t* stored,
+    int stored_size,
+    const uint8_t* packed,
+    int packed_size,
+    FILE* out,
+    struct CP_OrderStats* stats);
+
+/**
+ * Pack: rearrange `buffer` (the `size` bytes pack wrote for record `id`) in the
+ * order `configs/all.<type>.order` gives it. Returns the new size (unchanged
+ * when the file names no order for `id`).
+ */
+uint32_t
+cp_order_apply(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    uint8_t* buffer,
+    uint32_t size,
+    uint32_t capacity);
+
+/** Release what cp_order_apply loaded. */
+void
+cp_order_release(void);
+
+#endif
