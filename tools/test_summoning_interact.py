@@ -37,6 +37,7 @@ import tempfile
 from pathlib import Path
 
 import config_text
+import name_ids
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
@@ -89,13 +90,9 @@ def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
 
 
 def npc_alloc() -> dict[str, int]:
-    rows: dict[str, int] = {}
-    for raw in (LANE / "pack/npc.alloc").read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if "=" in line and not line.startswith("//"):
-            npc_id, name = line.split("=", 1)
-            rows[name] = int(npc_id)
-    return rows
+    """name -> id of every npc the lane's pack/npc.names lists, with the ids
+    the build gives them (tools/name_ids.py)."""
+    return name_ids.id_map(str(CONTENT), "npc", LANE.name)
 
 
 def coord_to_absolute(literal: str) -> tuple[int, int]:

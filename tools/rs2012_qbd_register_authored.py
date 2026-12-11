@@ -21,8 +21,7 @@ Five files have to agree or the npc is half-present in a way nothing reports:
     models/ported/<lane>/*.ob3          the geometry
     ported/<lane>/pack/7_models.pack    id -> path, how the packer finds it
     ported/<lane>/configs/rs2012.npc    the record itself
-    ported/<lane>/pack/npc.alloc        symbol -> id
-    ported/<lane>/pack/npc.client       symbols the client is allowed to see
+    ported/<lane>/pack/npc.names        `id=symbol`: pinned, the client sees it
     port/<lane>.map                     the provenance ledger
 """
 
@@ -80,14 +79,17 @@ def main() -> int:
         block.append(line)
     cfg.write_text(text.rstrip("\n") + "\n\n" + "\n".join(block) + "\n")
 
-    alloc = LANE / "pack" / "npc.alloc"
-    rows = [l for l in alloc.read_text().splitlines() if not l.startswith(f"{NPC_ID}=")]
+    # The lane's npc table (tools/name_ids.py): the npc is client-visible, so
+    # it is pinned at its id. Any earlier line for the symbol or the id goes.
+    table = LANE / "pack" / "npc.names"
+    rows = [
+        l
+        for l in table.read_text().splitlines()
+        if not l.startswith(f"{NPC_ID}=")
+        and (l.strip().split() or [""])[0].rpartition("=")[2] != NPC_SYMBOL
+    ]
     rows.append(f"{NPC_ID}={NPC_SYMBOL}")
-    alloc.write_text("\n".join(rows) + "\n")
-
-    client = LANE / "pack" / "npc.client"
-    names = sorted({l for l in client.read_text().split() if l} | {NPC_SYMBOL})
-    client.write_text("\n".join(names) + "\n")
+    table.write_text("\n".join(rows) + "\n")
 
     ledger = TREE / "port" / "rs2012_qbd_td.map"
     rows = [

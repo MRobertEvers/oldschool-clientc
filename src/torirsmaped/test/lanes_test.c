@@ -416,7 +416,7 @@ write_tree(const char* tree)
         { "quests/q1/a.rs2", "[proc,a]\n" },
         { "quests/q1/b.rs2", "[proc,b]\n" },
         { "server/scripts/hello.rs2", "[proc,hello]\n" },
-        { "pack/npc.alloc", "x=1\n" },
+        { "pack/npc.names", "x=1\n" },
         { "models/1.dat", "model\n" },
         { "meta.ini", "game = 1\n" },
         { "deep/top.txt", "top\n" },
@@ -479,7 +479,7 @@ make_legacy(
         fprintf(stderr, "  mirror: %s\n", why);
         return 0;
     }
-    snprintf(path, sizeof(path), "%s/build/lanes/%s/ancestor/pack/npc.alloc", repo, name);
+    snprintf(path, sizeof(path), "%s/build/lanes/%s/ancestor/pack/npc.names", repo, name);
     write_text(path, "x=1\n");
     snprintf(path, sizeof(path), "%s/build/lanes/%s/lane.ini", repo, name);
     snprintf(text, sizeof(text), "base = %s\ncreated = %lld\nmirrored_files = 1\n", tree, (long long)time(NULL));
@@ -544,7 +544,7 @@ behind_one(
     replace_text(path, "[x2]\n");
     snprintf(path, sizeof(path), "%s/quests/q1/b.rs2", tree);
     remove(path);
-    snprintf(path, sizeof(path), "%s/pack/obj.alloc", tree);
+    snprintf(path, sizeof(path), "%s/pack/obj.names", tree);
     replace_text(path, "a=1\nb=2\n");
 
     count = ToriRSMapEdLanes_Changes(lane, rows, 16, &counts);
@@ -562,7 +562,7 @@ behind_one(
     checkf(text_is(path, "[x2]\n"), "behind (%s): a replaced config shows the base's", kind);
     snprintf(path, sizeof(path), "%s/quests/q1/b.rs2", lane->content);
     checkf(!exists(path), "behind (%s): a file the base removed is gone from the lane", kind);
-    snprintf(path, sizeof(path), "%s/pack/obj.alloc", lane->content);
+    snprintf(path, sizeof(path), "%s/pack/obj.names", lane->content);
     checkf(text_is(path, "a=1\nb=2\n") && is_regular(path), "behind (%s): an untouched copy takes the base's", kind);
     snprintf(path, sizeof(path), "%s/maps/m1.jm2", lane->content);
     checkf(text_is(path, "mine\n"), "behind (%s): the lane's edit is kept", kind);
@@ -671,14 +671,14 @@ fell_behind(const char* scratch)
         snprintf(tree, sizeof(tree), "%s/OSRS-Content/osrs-content", repo);
         write_tree(tree);
         /* A copied file the legacy lane holds no ancestor of. */
-        snprintf(path, sizeof(path), "%s/pack/obj.alloc", tree);
+        snprintf(path, sizeof(path), "%s/pack/obj.names", tree);
         write_text(path, "a=1\n");
         checkf(set_mtime(path, time(NULL) - 3600), "behind (%s): the base's copy is an hour old", kinds[k]);
         if( k == 0 )
         {
             checkf(make_legacy(repo, tree, "old", &lane), "behind (legacy): a lane");
             /* A mirror's copies are made before its lane.ini is written. */
-            snprintf(path, sizeof(path), "%s/pack/obj.alloc", lane.content);
+            snprintf(path, sizeof(path), "%s/pack/obj.names", lane.content);
             checkf(set_mtime(path, time(NULL) - 60), "behind (legacy): its copy is a minute older than lane.ini");
         }
         else
@@ -783,9 +783,9 @@ sparse_against_legacy(const char* scratch)
     check(is_link(path), "sparse create: another directory is one link");
     snprintf(path, sizeof(path), "%s/models", sparse.content);
     check(is_link(path), "sparse create: an asset tree is one link");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", sparse.content);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", sparse.content);
     check(is_regular(path), "sparse create: pack/ is copied");
-    snprintf(path, sizeof(path), "%s/ancestor/pack/npc.alloc", sparse.dir);
+    snprintf(path, sizeof(path), "%s/ancestor/pack/npc.names", sparse.dir);
     check(is_regular(path), "sparse create: pack's ancestor is seeded");
     snprintf(path, sizeof(path), "%s/server/scripts/hello.rs2", sparse.content);
     check(is_link(path), "sparse create: a script is a link in a real server/scripts");
@@ -1239,7 +1239,7 @@ sparse_against_legacy(const char* scratch)
         sleep(1);
         for( int t = 0; t < 2; t++ )
         {
-            snprintf(path, sizeof(path), "%s/pack/sub/new.alloc", trees[t]);
+            snprintf(path, sizeof(path), "%s/pack/sub/new.names", trees[t]);
             write_text(path, "n=1\n");
         }
         ok_s = ToriRSMapEdLanes_Follow(&sparse, &cs, why, sizeof(why));
@@ -1247,8 +1247,8 @@ sparse_against_legacy(const char* scratch)
         check(ok_s && ok_l && cs.written == 1 && cl.written == 1, "pack: both follow the new copied directory");
         for( int t = 0; t < 2; t++ )
         {
-            snprintf(path, sizeof(path), "%s/pack/sub/new.alloc", lanes[t]->content);
-            snprintf(path2, sizeof(path2), "%s/ancestor/pack/sub/new.alloc", lanes[t]->dir);
+            snprintf(path, sizeof(path), "%s/pack/sub/new.names", lanes[t]->content);
+            snprintf(path2, sizeof(path2), "%s/ancestor/pack/sub/new.names", lanes[t]->dir);
             check(is_regular(path) && text_is(path, "n=1\n") && is_regular(path2),
                 t == 0 ? "pack: the sparse lane copies it, with its ancestor"
                        : "pack: the legacy lane copies it, with its ancestor");
@@ -1627,7 +1627,7 @@ main(
     write_text(path, "square 51 50\n");
     snprintf(path, sizeof(path), "%s/areas/lumbridge/configs/lumbridge.npc", tree);
     write_text(path, "[hans]\nname=Hans\n");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", tree);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", tree);
     write_text(path, "hans=1\n");
     snprintf(path, sizeof(path), "%s/models/1.dat", tree);
     write_text(path, "model\n");
@@ -1669,7 +1669,7 @@ main(
     check(!is_link(path) && exists(path), "mirror: a directory is real");
     snprintf(path, sizeof(path), "%s/models", work.content);
     check(is_link(path), "mirror: an asset tree is one directory link");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", work.content);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", work.content);
     check(is_regular(path), "mirror: pack/ is copied");
     snprintf(path, sizeof(path), "%s/server/pack", work.content);
     check(!exists(path), "mirror: server/pack is left out");
@@ -1724,7 +1724,7 @@ main(
     write_text(path, "square 99 99 later\n");
     check(ToriRSMapEdLanes_Changes(&work, rows, 16, &counts) == 0, "a base file younger than the lane is not a deletion");
 
-    /* ---- edits: a save, an addition, a deletion, a ledger rewrite -------- */
+    /* ---- edits: a save, an addition, a deletion, a name table rewrite -------- */
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2", work.content);
     unlink(path);
     write_text(path, "square 50 50 edited\n");
@@ -1732,7 +1732,7 @@ main(
     write_text(path, "square 52 50 new\n");
     snprintf(path, sizeof(path), "%s/maps/m51_50.jm2", work.content);
     unlink(path);
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", work.content);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", work.content);
     write_text(path, "hans=1\nbob=2\n");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2.tmp", work.content);
     write_text(path, "half written\n");
@@ -1746,10 +1746,10 @@ main(
     check(find_change(rows, count, "maps/m50_50.jm2", TORIRSMAPED_LANE_CHANGE_MODIFIED), "changes: the save");
     check(find_change(rows, count, "maps/m52_50.jm2", TORIRSMAPED_LANE_CHANGE_ADDED), "changes: the addition");
     check(find_change(rows, count, "maps/m51_50.jm2", TORIRSMAPED_LANE_CHANGE_DELETED), "changes: the deletion");
-    check(find_change(rows, count, "pack/npc.alloc", TORIRSMAPED_LANE_CHANGE_MODIFIED), "changes: the ledger");
+    check(find_change(rows, count, "pack/npc.names", TORIRSMAPED_LANE_CHANGE_MODIFIED), "changes: the name table");
     check(!find_change(rows, count, "maps/m50_50.jm2.tmp", TORIRSMAPED_LANE_CHANGE_ADDED),
         "changes: a temporary is not one");
-    check(count > 1 && strcmp(rows[0].path, "maps/m50_50.jm2") == 0 && strcmp(rows[3].path, "pack/npc.alloc") == 0,
+    check(count > 1 && strcmp(rows[0].path, "maps/m50_50.jm2") == 0 && strcmp(rows[3].path, "pack/npc.names") == 0,
         "changes: sorted by path");
     check(ToriRSMapEdLanes_Changes(&work, NULL, 0, &counts) == 4, "changes: a count-only scan agrees");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2.tmp", work.content);
@@ -1801,14 +1801,14 @@ main(
     check(text_is(path, "square 52 50 new\n"), "main: the addition landed");
     snprintf(path, sizeof(path), "%s/maps/m51_50.jm2", tree);
     check(!exists(path), "main: the deletion landed");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", tree);
-    check(text_is(path, "hans=1\nbob=2\n"), "main: the ledger landed");
+    snprintf(path, sizeof(path), "%s/pack/npc.names", tree);
+    check(text_is(path, "hans=1\nbob=2\n"), "main: the name table landed");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2", work.content);
     check(is_link(path), "reset: the published save is a link again");
     snprintf(path, sizeof(path), "%s/maps/m52_50.jm2", work.content);
     check(is_link(path), "reset: the published addition is a link");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", work.content);
-    check(is_link(path), "reset: the published ledger is a link (a copy again at the next follow)");
+    snprintf(path, sizeof(path), "%s/pack/npc.names", work.content);
+    check(is_link(path), "reset: the published name table is a link (a copy again at the next follow)");
     check(ToriRSMapEdLanes_Changes(&work, rows, 16, &counts) == 0, "reset: the working lane is clean");
 
     /* ---- discard ------------------------------------------------------- */
@@ -1841,7 +1841,7 @@ main(
     check(!ToriRSMapEdLanes_Discard(&main_lane, &counts, why, sizeof(why)), "discard: main has no base");
 
     /* ---- follow: the mirror catches up with its base -------------------- */
-    snprintf(path, sizeof(path), "%s/ancestor/pack/npc.alloc", fresh.dir);
+    snprintf(path, sizeof(path), "%s/ancestor/pack/npc.names", fresh.dir);
     check(is_regular(path), "create: the copied tree's ancestor");
     snprintf(path, sizeof(path), "%s/meta.ini", work.content);
     unlink(path);
@@ -1850,7 +1850,7 @@ main(
     write_text(path, "[proc,later]\n");
     snprintf(path, sizeof(path), "%s/areas/varrock/configs/varrock.npc", tree);
     write_text(path, "[zaff]\n");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", tree);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", tree);
     write_text(path, "hans\n");
     snprintf(path, sizeof(path), "%s/server/scripts/hello.rs2", tree);
     unlink(path);
@@ -1866,13 +1866,13 @@ main(
     check(is_link(path), "follow: a new directory is one directory link (sparse)");
     snprintf(path, sizeof(path), "%s/areas/varrock/configs/varrock.npc", work.content);
     check(text_is(path, "[zaff]\n"), "follow: the new directory's file reads through it");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", work.content);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", work.content);
     check(is_regular(path) && text_is(path, "hans\n"), "follow: a new copied file is a copy");
     snprintf(path, sizeof(path), "%s/server/scripts/hello.rs2", work.content);
     check(!exists(path), "follow: a link the base's deletion left dangling is dropped");
     snprintf(path, sizeof(path), "%s/meta.ini", work.content);
     check(!exists(path), "follow: the lane's own deletion stays deleted");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", work.content);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", work.content);
     check(is_regular(path), "follow: a re-linked copy is a copy again");
     snprintf(path, sizeof(path), "%s/lane.ini", work.dir);
     {
@@ -1884,22 +1884,22 @@ main(
         "follow: the lane's one change is its deletion");
 
     /* The copies against their ancestor. */
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", tree);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", tree);
     write_text(path, "hans=1\nbob=2\nzaff=3\n");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", work.content);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", work.content);
     write_text(path, "hans\nbob\n");
     check(ToriRSMapEdLanes_Follow(&work, &counts, why, sizeof(why)) && counts.written == 1,
         "follow: one copy refreshed");
-    snprintf(path, sizeof(path), "%s/pack/npc.alloc", work.content);
+    snprintf(path, sizeof(path), "%s/pack/npc.names", work.content);
     check(text_is(path, "hans=1\nbob=2\nzaff=3\n"), "follow: a copy the lane never changed takes the base's");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", work.content);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", work.content);
     check(text_is(path, "hans\nbob\n"), "follow: the lane's own edit of a copy is kept");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", tree);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", tree);
     write_text(path, "hans\nzaff\n");
-    check(!ToriRSMapEdLanes_Follow(&work, &counts, why, sizeof(why)) && strstr(why, "pack/npc.server")
+    check(!ToriRSMapEdLanes_Follow(&work, &counts, why, sizeof(why)) && strstr(why, "pack/varp.names")
               && strstr(why, "AND in the main tree"),
         "follow: a copy both sides changed is refused, named");
-    snprintf(path, sizeof(path), "%s/pack/npc.server", work.content);
+    snprintf(path, sizeof(path), "%s/pack/varp.names", work.content);
     check(text_is(path, "hans\nbob\n"), "follow: a refused copy is left as the lane had it");
     write_text(path, "hans\nzaff\n");
     check(ToriRSMapEdLanes_Follow(&work, &counts, why, sizeof(why)), "follow: agreeing again, it follows");

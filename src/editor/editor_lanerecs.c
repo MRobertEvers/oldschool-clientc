@@ -37,7 +37,7 @@ struct LaneRec
     int busy;
 };
 
-/** A miss answered "nobody has it", good while the kind's ledger stands. */
+/** A miss answered "nobody has it", good while the kind's name table stands. */
 struct LaneRecMiss
 {
     int kind;
@@ -88,7 +88,7 @@ lanerecs_ledger(int kind)
 {
     char key[EDITOR_DOC_KEY_MAX];
 
-    if( !Editor_AllocDocKey(k_lanerec_types[kind], "alloc", key, sizeof(key)) )
+    if( !Editor_AllocDocKey(k_lanerec_types[kind], "names", key, sizeof(key)) )
         return NULL;
     return lanerecs_doc(EDITOR_DOC_TEXT, key);
 }

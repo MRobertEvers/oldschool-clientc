@@ -43,7 +43,7 @@ import wiki_fetch  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
 import wiki_droptable as wd  # noqa: E402
 import config_text  # noqa: E402
-from gen_npc_combat import claim_server_membership  # noqa: E402
+from gen_npc_combat import name_npcs  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -919,8 +919,8 @@ def main() -> None:
         f.write("\n".join(ai_header + ai_body).rstrip() + "\n")
     print("wrote %s (%d ranged, %d magic bindings)" % (AI_OUT, len(set(ranged_npcs)), len(set(magic_npcs))))
 
-    added = claim_server_membership(CONTENT, emitted_names)
-    print("pack/npc.server: %d name(s) added" % added)
+    added = name_npcs(CONTENT, emitted_names)
+    print("pack/npc.names: %d name(s) added" % added)
 
 
 if __name__ == "__main__":

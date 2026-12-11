@@ -263,8 +263,8 @@ selftest_quest_cog(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                        loc_pole_red > 0 && loc_pole_blue > 0 && loc_pole_black > 0 &&
                        loc_pole_white > 0 && loc_ctlevera > 0 && loc_ctfoodtrough > 0 &&
                        loc_ctratgatec > 0 && loc_secretdoor2 > 0 && obj_ice > 0 &&
-                       obj_smiths > 0 && varp_cogquest < TORIRSSERVER_VARP_COUNT &&
-                       varp_cog_bits < TORIRSSERVER_VARP_COUNT,
+                       obj_smiths > 0 && ToriRSServer_VarpSlot(varp_cogquest) >= 0 &&
+                       ToriRSServer_VarpSlot(varp_cog_bits) >= 0,
                    "Clock Tower symbols should all resolve");
     if( npc_kojo <= 0 || varp_cogquest <= 0 || varp_cog_bits <= 0 || obj_red <= 0 ||
         obj_blue <= 0 || obj_black <= 0 || obj_white <= 0 || obj_poison <= 0 ||
@@ -511,9 +511,9 @@ cog_selftest_done:
     }
     cog_clear_inv(player);
     worn_set(player, TORIRSSERVER_WEAR_HANDS, -1, 0);
-    if( varp_cogquest > 0 && varp_cogquest < TORIRSSERVER_VARP_COUNT )
+    if( varp_cogquest > 0 && ToriRSServer_VarpSlot(varp_cogquest) >= 0 )
         ToriRSServer_VarpPut(player, varp_cogquest, 0);
-    if( varp_cog_bits > 0 && varp_cog_bits < TORIRSSERVER_VARP_COUNT )
+    if( varp_cog_bits > 0 && ToriRSServer_VarpSlot(varp_cog_bits) >= 0 )
         ToriRSServer_VarpPut(player, varp_cog_bits, 0);
     player->godmode = 0;
     ToriRSServer_WorldCloseModal(srv);

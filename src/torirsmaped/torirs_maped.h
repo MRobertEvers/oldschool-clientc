@@ -161,8 +161,8 @@
  *                                              (extra = the new id)
  *                  (design #save "Save as new". A CFG record of a loc, npc
  *                   or obj type: "loc:<name>" copied to "loc:<new name>" --
- *                   the id from pack/<type>.alloc, the pack/<type>.client
- *                   line, the [new name] block with every field of the
+ *                   the id pinned in pack/<type>.names (the next pinned
+ *                   id), the [new name] block with every field of the
  *                   source; editor_alloc.h Editor_AllocCopyPlan. REFUSED
  *                   when the new name is taken or not a name, ABSENT when
  *                   the source record is not there, UNSUPPORTED for every

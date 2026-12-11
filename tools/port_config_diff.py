@@ -9,8 +9,9 @@ port_config_diff — the server-allocated config gate (triage §9 step 3c).
 
 The five namespaces this covers — `param`, `struct`, `enum`, `dbtable`, `dbrow` —
 are the ones whose ids are *ours*: nothing in cache.osrs239 names a param, a
-struct or an enum the server defines, so `tools/ss_allocate.py` hands each block
-`max + 1` off layer 0's high-water mark and that number is permanent. Triage §4
+struct or an enum the server defines, so each is a bare name in our
+`pack/<ns>.names` and the build numbers it past layer 0's high-water mark
+(tools/name_ids.py). Triage §4
 group C: a 0 % name-resolution rate against the cache is the correct answer here,
 which is exactly why the name-resolution gate (§14) sees nothing in this family.
 
@@ -57,6 +58,9 @@ import argparse
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -144,10 +148,9 @@ class Tree:
                    "struct", "enum", "dbtable", "dbrow", "varp", "varbit"):
             self.packs[ns] = load_pack(
                 os.path.join(tree, "configs", "all.%s.compack" % ns))
-            # The namespace's second layer: the server's allocation ledger.
-            # A ported name whose id lives there is just as landed.
-            self.packs[ns].update(
-                load_pack(os.path.join(tree, "pack", "%s.alloc" % ns)))
+            # The namespace's second layer: our name tables (tools/name_ids.py).
+            # A ported name listed there is just as landed.
+            self.packs[ns].update(name_ids.id_map(tree, ns))
         for ns in ("stat", "category"):
             self.packs[ns] = load_pack(os.path.join(tree, "pack", "%s.pack" % ns))
         self.packs["interface"] = load_pack(

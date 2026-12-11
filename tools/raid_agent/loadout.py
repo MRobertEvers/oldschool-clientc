@@ -153,18 +153,22 @@ end
 
 def varp_names(content=CONTENT):
     """The varp name table the server boots with, id -> name: the cache's
-    (configs/all.varp.compack) and the ids the content tree assigned itself
-    (pack/varp.alloc), `<id>=<name>` lines both. Empty when the content tree
-    is not checked out here."""
+    (configs/all.varp.compack, `<id>=<name>` lines) and our names
+    (pack/varp.names and each lane's, with the ids the build gives them:
+    tools/name_ids.py). Empty when the content tree is not checked out
+    here."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import name_ids  # noqa: E402
     names = {}
-    for rel in (("configs", "all.varp.compack"), ("pack", "varp.alloc")):
-        path = os.path.join(content, *rel)
-        if not os.path.exists(path):
-            continue
+    path = os.path.join(content, "configs", "all.varp.compack")
+    if os.path.exists(path):
         for line in open(path):
             m = re.match(r"^(\d+)=(\w+)\s*$", line)
             if m:
                 names[int(m.group(1))] = m.group(2)
+    if os.path.isdir(content):
+        for name, ident in name_ids.id_map(content, "varp").items():
+            names[ident] = name
     return names
 
 

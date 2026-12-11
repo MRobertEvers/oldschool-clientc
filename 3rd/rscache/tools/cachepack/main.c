@@ -1259,19 +1259,13 @@ main(int argc, char** argv)
         rc = cp_missing_run(&ctx, &sel) ? 0 : 1;
     else if( strcmp(command, "membership") == 0 )
     {
-        /* No cache, no --out: the routing gates read the text tree and the name
-         * packs and nothing else, which is the same reason `--server-only`
-         * needs neither.
-         *
-         * `--check-only` is the same word `pack` and `ToriRSServer_Pack` use, and it
-         * means the same thing here: read everything, write nothing, exit
-         * non-zero on a disagreement. Seeding and checking are one command
-         * because they walk and merge the same tree through the same gates —
-         * a checker that reconstructed either would be checking itself. */
-        if( check_only )
-            rc = cp_membership_check(&ctx, &sel) ? 0 : 1;
-        else
-            rc = cp_membership_emit(&ctx, &sel) ? 0 : 1;
+        /* There are no membership files (docs/PACK_REVCONFIG.md, phase 6):
+         * a record of ours a client cache holds is pinned in pack/<ns>.names,
+         * and a band is written for a record that states a server field. */
+        fprintf(stderr, "cachepack: `membership` is gone: pin a record of ours a client holds "
+                        "in pack/<ns>.names (id=name)\n");
+        (void)check_only;
+        rc = 2;
     }
     else
     {

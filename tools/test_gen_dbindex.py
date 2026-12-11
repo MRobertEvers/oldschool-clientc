@@ -93,10 +93,11 @@ def main() -> int:
             print("test_gen_dbindex: repaired tree is still stale", file=sys.stderr)
             return 1
 
-        # Authored client rows live outside configs/all.dbrow, receive stable
-        # ids from the allocation ledger, and must become visible to DB_FIND.
+        # Authored client rows live outside configs/all.dbrow, are pinned in
+        # the tree's name table (pack/dbrow.names), and must become visible to
+        # DB_FIND.
         pack = content / "pack"
-        (pack / "dbrow.alloc").write_text(
+        (pack / "dbrow.names").write_text(
             "70000=summoning_test_subsection\n"
             "70001=summoning_test_empty\n", encoding="utf-8"
         )

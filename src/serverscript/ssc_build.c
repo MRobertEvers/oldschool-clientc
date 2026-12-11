@@ -1381,7 +1381,7 @@ walk_file_compare(const void* a, const void* b)
 static int
 symbol_source_name(const char* name)
 {
-    static const char* const k_extensions[] = { ".pack", ".compack", ".alloc", ".constant",
+    static const char* const k_extensions[] = { ".pack", ".compack", ".names", ".constant",
                                                 ".dbtable", ".varp", ".varbit" };
     size_t length = strlen(name);
 

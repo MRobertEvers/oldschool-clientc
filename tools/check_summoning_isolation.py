@@ -102,7 +102,7 @@ def check(tree: Path) -> int:
     for root_name in ("pack", "configs"):
         root = tree / root_name
         for path in root.rglob("*"):
-            if not path.is_file() or path.suffix not in {".pack", ".alloc", ".compack"}:
+            if not path.is_file() or path.suffix not in {".pack", ".names", ".compack"}:
                 continue
             for line_no, line in data_lines(path):
                 checked += 1
@@ -207,12 +207,15 @@ def check(tree: Path) -> int:
         if any(path == root or root in path.parents for root in allowed_roots):
             errors.append(f"Summoning client lane contains a symlink: {path} -> {target}")
 
-    # Base membership and asset packs are the only way otherwise-inert authored
-    # records/assets become part of the ordinary bake.  Ported claims belong in
-    # the staged lane's pack directory, never here.
+    # The root's pinned names (`id=name` in pack/<ns>.names: records the base
+    # client cache holds) and its asset packs are the only way otherwise-inert
+    # authored records/assets become part of the ordinary bake.  Ported claims
+    # belong in the staged lane's pack directory, never here.
     pack_dir = tree / "pack"
-    for path in sorted(pack_dir.glob("*.client")) + sorted(pack_dir.glob("[0-9]*.pack")):
+    for path in sorted(pack_dir.glob("*.names")) + sorted(pack_dir.glob("[0-9]*.pack")):
         for line_no, line in data_lines(path):
+            if path.suffix == ".names" and not re.match(r"^\d+=", line):
+                continue  # a bare name is server-only: no client sees it
             checked += 1
             value = line.split("=", 1)[-1].strip()
             if value.startswith(PREFIX) or f"/{LANE.as_posix()}/" in f"/{value}/":

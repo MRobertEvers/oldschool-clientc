@@ -66,7 +66,6 @@ main(void)
     check(ns && ns->shared_var_domain, "varp shares the %name domain");
 
     ns = ContentRegister_Find(&reg, "stat");
-    check(ns && ns->server_base == 0, "stat cannot be allocated into — the wire fixes it");
     check(ns && ns->names == CONTENT_NAMES_AUTHORED, "and its names are authored");
 
     check(ContentRegister_Find(&reg, "nonesuch") == NULL, "an unknown namespace is NULL");
@@ -125,15 +124,9 @@ main(void)
     ns = ContentRegister_Find(&reg, "dbtable");
     check(ns && ns->gameval_archive == 10, "gameval archive 10 names dbtables");
     check(ns && ns->names == CONTENT_NAMES_CACHE, "so dbtable names come from the cache");
-    check(ns && ns->server_base > 0, "but ids above the cache's are ours to allocate");
     ns = ContentRegister_Find(&reg, "dbrow");
     check(ns && ns->gameval_archive == 9, "gameval archive 9 names dbrows");
     check(ns && ns->names == CONTENT_NAMES_CACHE, "and dbrow names come from the cache too");
-    /* A fixed base far above the cache (2026-08-06). It was 0 — "derive from the
-     * high-water mark" — which parked server rows at 16940+, exactly where a
-     * manually patched future cache lands its own new rows. The nonzero base
-     * also brings dbrow under validate_id_bases for the first time. */
-    check(ns && ns->server_base == 65536, "dbrow's base is fixed above any cache's reach");
 
     /* Archive 14 carries an interface *and* its components in one record, so it
      * is the evidence for two namespaces rather than one. */

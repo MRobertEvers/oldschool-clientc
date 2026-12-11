@@ -12,7 +12,8 @@ Writes, under OSRS-Content/osrs-content/server/scripts/skill_farming/:
     scripts/farming_patch_slots.rs2   the per-patch arms, mapzone syncs
     configs/farming_patch_slots.varp  five server varps per patch
     configs/farming_patch_slots.dbrow the farming_patches registry rows
-and appends the varp ids to pack/varp.alloc (dbrow ids: tools/ss_allocate.py).
+and appends the varp and dbrow names to pack/varp.names and pack/dbrow.names
+as bare (server-only) lines: the build numbers them (tools/name_ids.py).
 
 Each patch: wrapper loc, family, the map square it is placed in (measured off
 maps/m*.jl2), the transmit varbit its wrapper draws from (its multivarbit in
@@ -24,7 +25,6 @@ Usage: python3 tools/gen_farming_patch_slots.py [--check]
 """
 
 import os
-import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,8 +33,8 @@ FARMING = os.path.join(CONTENT, "server", "scripts", "skill_farming")
 OUT_RS2 = os.path.join(FARMING, "scripts", "farming_patch_slots.rs2")
 OUT_VARP = os.path.join(FARMING, "configs", "farming_patch_slots.varp")
 OUT_DBROW = os.path.join(FARMING, "configs", "farming_patch_slots.dbrow")
-VARP_ALLOC = os.path.join(CONTENT, "pack", "varp.alloc")
-FIRST_VARP = 9753
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 TRANSMIT = {
     "a": "varbit_farming_transmit_a",
@@ -78,7 +78,9 @@ SHARED_SQUARES = {"19_58": "skill_farming/scripts/farming_tree.rs2",
 
 
 def varp_name(i, key, field):
-    return "varp%d_farming_%s_%s" % (FIRST_VARP + i * len(FIELDS) + FIELDS.index(field), key, field)
+    """Ours, server-only: no id in the name (docs/PACK_REVCONFIG.md, "Names,
+    not ids, on disk"). `i` is kept for the callers' shape."""
+    return "varp_torirs_farming_%s_%s" % (key, field)
 
 
 def var(i, key, field):
@@ -188,35 +190,37 @@ def build_dbrow():
     return "\n".join(o).rstrip("\n") + "\n"
 
 
-def alloc_lines():
-    return ["%d=%s" % (FIRST_VARP + i * len(FIELDS) + FIELDS.index(field), varp_name(i, p[0], field))
-            for i, p in enumerate(PATCHES) for field in FIELDS]
+def table_names():
+    """{namespace: [name, ...]} this generator's records need in our tables:
+    every one server-only, so each is a bare line."""
+    return {
+        "varp": [varp_name(i, p[0], field) for i, p in enumerate(PATCHES) for field in FIELDS],
+        "dbrow": ["farming_patch_%s" % p[0] for p in PATCHES],
+    }
 
 
 def main():
     outs = {OUT_RS2: build_rs2(), OUT_VARP: build_varp(), OUT_DBROW: build_dbrow()}
-    alloc = open(VARP_ALLOC, encoding="utf-8").read()
-    missing = [l for l in alloc_lines() if l not in alloc.split("\n")]
+    listed = {ns: set(name_ids.id_map(CONTENT, ns)) for ns in table_names()}
+    missing = {ns: [n for n in names if n not in listed[ns]] for ns, names in table_names().items()}
     if "--check" in sys.argv:
         stale = [p for p, t in outs.items()
                  if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
         for p in stale:
             print("stale:", p)
-        if missing:
-            print("varp.alloc lacks %d id(s)" % len(missing))
-        return 1 if stale or missing else 0
+        for ns, names in missing.items():
+            if names:
+                print("pack/%s.names lacks %d name(s)" % (ns, len(names)))
+        return 1 if stale or any(missing.values()) else 0
     for p, t in outs.items():
         with open(p, "w", encoding="utf-8") as f:
             f.write(t)
         print("wrote", p)
-    if missing:
-        for l in missing:
-            n = int(l.split("=")[0])
-            taken = re.search(r"^%d=" % n, alloc, re.M)
-            assert not taken, "varp %d is already allocated to something else" % n
-        with open(VARP_ALLOC, "a", encoding="utf-8") as f:
-            f.write("\n".join(missing) + "\n")
-        print("appended %d varp id(s) to %s" % (len(missing), VARP_ALLOC))
+    for ns, names in missing.items():
+        if names:
+            path = name_ids.table_path(CONTENT, ns)
+            name_ids.add_names(path, {n: None for n in names}, ns)
+            print("appended %d name(s) to %s" % (len(names), path))
     return 0
 
 

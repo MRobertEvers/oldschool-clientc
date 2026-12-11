@@ -673,12 +673,70 @@ params_push(
     return 1;
 }
 
+/* The wide entry for `param_id`, or NULL. */
+static struct CP_ParamTypeWide*
+param_type_wide(
+    struct CP_Ctx* ctx,
+    int param_id)
+{
+    int low = 0;
+    int high = ctx->param_types_wide_count;
+
+    while( low < high )
+    {
+        int mid = low + (high - low) / 2;
+
+        if( ctx->param_types_wide[mid].id < param_id )
+            low = mid + 1;
+        else
+            high = mid;
+    }
+    return low < ctx->param_types_wide_count && ctx->param_types_wide[low].id == param_id
+               ? &ctx->param_types_wide[low]
+               : NULL;
+}
+
+/* State `code` for `param_id`, past the dense table: insert in id order. */
+static void
+param_type_wide_set(
+    struct CP_Ctx* ctx,
+    int param_id,
+    char code)
+{
+    struct CP_ParamTypeWide* at = param_type_wide(ctx, param_id);
+    int pos = 0;
+
+    if( at )
+    {
+        at->code = code;
+        return;
+    }
+    while( pos < ctx->param_types_wide_count && ctx->param_types_wide[pos].id < param_id )
+        pos++;
+    ctx->param_types_wide = realloc(ctx->param_types_wide, sizeof(*ctx->param_types_wide)
+                                                              * (size_t)(ctx->param_types_wide_count + 1));
+    assert(ctx->param_types_wide);
+    memmove(&ctx->param_types_wide[pos + 1], &ctx->param_types_wide[pos],
+            sizeof(*ctx->param_types_wide) * (size_t)(ctx->param_types_wide_count - pos));
+    ctx->param_types_wide[pos].id = param_id;
+    ctx->param_types_wide[pos].code = code;
+    ctx->param_types_wide_count++;
+}
+
 char
 cp_param_type_of(
     struct CP_Ctx* ctx,
     int param_id)
 {
-    if( !ctx->param_types || param_id < 0 || param_id >= ctx->param_types_count )
+    if( param_id < 0 )
+        return 0;
+    if( param_id >= ctx->param_types_count )
+    {
+        const struct CP_ParamTypeWide* wide = param_type_wide(ctx, param_id);
+
+        return wide ? wide->code : 0;
+    }
+    if( !ctx->param_types )
         return 0;
     return ctx->param_types[param_id].code;
 }
@@ -695,6 +753,9 @@ cp_param_types_load(struct CP_Ctx* ctx)
     ctx->param_types = calloc((size_t)capacity, sizeof(*ctx->param_types));
     assert(ctx->param_types);
     ctx->param_types_count = capacity;
+    free(ctx->param_types_wide);
+    ctx->param_types_wide = NULL;
+    ctx->param_types_wide_count = 0;
 
     for( int f = 0; f < found_count; f++ )
     {
@@ -709,13 +770,16 @@ cp_param_types_load(struct CP_Ctx* ctx)
             int id = cp_name_find(ctx, CP_TYPE_PARAM, block->debugname);
             char code;
 
-            if( !type_text || id < 0 || id >= ctx->param_types_count )
+            if( !type_text || id < 0 )
                 continue;
             /* `type=default`: this layer states no type, which clears whatever an
              * earlier layer stated (cp_text.h markers). */
             if( cp_value_is_default(type_text) )
             {
-                ctx->param_types[id].code = 0;
+                if( id >= ctx->param_types_count )
+                    param_type_wide_set(ctx, id, 0);
+                else
+                    ctx->param_types[id].code = 0;
                 continue;
             }
             code = (char)cp_value_char_read(type_text);
@@ -726,8 +790,12 @@ cp_param_types_load(struct CP_Ctx* ctx)
                 continue;
             }
             /* A later layer restating a type overrides an earlier one, matching
-             * the merge's rank rule — `cp_walk` hands them back in rank order. */
-            ctx->param_types[id].code = code;
+             * the merge's rank rule — `cp_walk` hands them back in rank order.
+             * A server-only param in the band goes to the wide list. */
+            if( id >= ctx->param_types_count )
+                param_type_wide_set(ctx, id, code);
+            else
+                ctx->param_types[id].code = code;
             typed++;
         }
         cp_config_file_free(&file);

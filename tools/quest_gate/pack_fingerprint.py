@@ -9,9 +9,10 @@ batch makes 56-76 runs.
 
 This module keeps "never boot a stale pack" and drops the rebuild when nothing
 the pack is built from changed. The test is a STAT fingerprint (path, size,
-mtime_ns -- never file contents) over exactly what sscompile and
-tools/ss_allocate.py read (INPUT_* below; derived from ssc_main.c,
-ssc_symbols.c, ssc_lane.c and ss_allocate.py), plus the compiler's own
+mtime_ns -- never file contents) over exactly what sscompile reads (INPUT_*
+below; derived from ssc_main.c, ssc_symbols.c and ssc_lane.c: our names' ids
+come from `pack/<ns>.names` and each lane's, rscache_nameids.h), plus the
+compiler's own
 sources, the Makefile rules that drive them, and -- recorded after the build --
 the sscompile binary and the pack files themselves, so a pack rewritten by
 anything other than this helper (a direct make, a lane build into the same
@@ -61,7 +62,6 @@ and one relaunch (server_pack_refused / rebuild_server_pack_after_refusal),
 as the scripts pack already did.
 """
 
-import ast
 import fcntl
 import hashlib
 import os
@@ -84,43 +84,34 @@ MAKEFILE = os.path.join(REPO_ROOT, "src", "makefile")
 # `make -C src torirsserver-scripts` with no variables: OPT=1, so OBJ_DIR is
 # build_opt (the Makefile's own default).
 SSCOMPILE = os.path.join(REPO_ROOT, "src", "build_opt", "sscompile")
-ALLOCATE = os.path.join(REPO_ROOT, "tools", "ss_allocate.py")
 ALWAYS_BUILD_ENV = "TORIRS_QUEST_ALWAYS_BUILD"
 MARKER = "STALE SCRIPT PACK"
 
 
-def allocate_namespaces():
-    """ss_allocate.py's SERVER_NAMESPACES, read out of the file rather than
-    restated: it sweeps server/scripts/**/*.<ns> for [block] names, so a
-    `.enum` edit changes pack/<ns>.alloc and therefore the pack."""
-    with open(ALLOCATE, "r", encoding="utf-8") as handle:
-        tree = ast.parse(handle.read(), ALLOCATE)
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id == "SERVER_NAMESPACES" for t in node.targets):
-            return tuple(ast.literal_eval(node.value))
-    raise AssertionError("no SERVER_NAMESPACES in %s" % ALLOCATE)
-
-
 # What sscompile compiles/loads under --src (ssc_compile.c: .rs2;
-# ssc_symbols.c: .constant, .dbtable, .varp), what the server's own stale scan
-# counts (.dbrow), and what ss_allocate declares blocks from.
+# ssc_symbols.c: .constant, .dbtable, .varp) and what the server's own stale
+# scan counts (.dbrow). A record block file (`.enum`, `.param`, ...) gives no
+# name an id any more: ids come from the name tables under INPUT_TREES.
+SCRIPT_EXTENSIONS = frozenset({".rs2", ".constant", ".dbtable", ".dbrow", ".varp"})
+
+
 def script_extensions():
-    exts = {".rs2", ".constant", ".dbtable", ".dbrow", ".varp"}
-    exts.update("." + ns for ns in allocate_namespaces())
-    return frozenset(exts)
+    return SCRIPT_EXTENSIONS
 
 
-# Whole trees, every file: sscompile's --pack defaults (<content>/pack,
-# <content>/configs, walked recursively), the lanes (ported/: lane.ini, lane
-# packs, pack_files, component roots, lane configs ss_allocate reads).
+# Whole trees, every file: sscompile's --pack defaults (<content>/pack, whose
+# `<ns>.names` are our name tables, and <content>/configs, walked
+# recursively), the lanes (ported/: lane.ini, lane packs, each lane's
+# pack/<ns>.names, pack_files, component roots, lane configs).
 INPUT_TREES = ["pack", "configs", "ported"]
-# Single files: ss_allocate's register, the compiler's sources.
+# Single files: the content register, the compiler's sources.
 INPUT_FILES = [
     os.path.join(CONTENT, "content.ini"),
-    ALLOCATE,
     os.path.join(REPO_ROOT, "src", "content", "content_register.c"),
     os.path.join(REPO_ROOT, "src", "content", "content_register.h"),
+    # The one id rule for our names (sscompile links it).
+    os.path.join(REPO_ROOT, "3rd", "rscache", "src", "rscache_nameids.c"),
+    os.path.join(REPO_ROOT, "3rd", "rscache", "src", "rscache_nameids.h"),
     os.path.join(REPO_ROOT, "3rd", "ini", "ini.c"),
     os.path.join(REPO_ROOT, "3rd", "ini", "ini.h"),
     os.path.join(REPO_ROOT, "3rd", "rsprot", "src", "rsprot_buf.c"),

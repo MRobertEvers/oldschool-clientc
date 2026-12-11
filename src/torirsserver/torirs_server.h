@@ -611,7 +611,7 @@ enum
      * while the client range fills the old array to its last slot (as the
      * tree's own varps did on 2026-12-10: 9983 of 9984).
      */
-    TORIRSSERVER_VARP_SERVER_ONLY_MAX = 1024,
+    TORIRSSERVER_VARP_SERVER_ONLY_MAX = 4096,
     TORIRSSERVER_VARP_SLOTS = TORIRSSERVER_VARP_COUNT + TORIRSSERVER_VARP_SERVER_ONLY_MAX,
     /*
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
