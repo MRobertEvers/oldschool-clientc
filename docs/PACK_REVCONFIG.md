@@ -803,12 +803,35 @@ the list of moved files, group by group; every group a non-`torirs/`
 line packs equals the cache's group (checked on the packed bytes, when
 the cache is present).
 
-**Server values a player sees.** 93 Jagex records (100 fields) have a
-server section value that differs from what the client's copy shows: a
-name, an op, a model. `docs/osrs243_client_drift.tsv` lists them. They
-stay server-only until each group is decided: the server takes the
-cache's value, or the record becomes a `torirs` record the client gets
-too.
+**The server agrees with the cache (the owner's ruling, 2026-12-11).** A
+server section never states a different value from the cache's for a key
+the client reads, and never invents what a player would see. Three rules
+follow, and the list above exists only until the content meets them:
+
+- **Category must agree.** Where the cache's record states a category, the
+  server's is that category; a server file that states another one is
+  wrong and the content is fixed (the trigger is bound to the cache's
+  category too, or to the record). Measured: 567 locs and 1 obj today
+  (`lunar_pirate_cooking_range`: cache 529, server `cooking_oven` 687).
+- **The server may add a category where the cache states none**, and that
+  value stays in the server half: it is never written to the client cache.
+  This is stated in the field register (`fields/<type>.ini`), as a class of
+  key a server section may state only for a record whose cache copy has
+  none; cachepack refuses any other use. Measured: 3,852 locs and 32 objs
+  (`cooksquestrange` has no category in the cache; the server gives it
+  `cooking_oven`). The pure client's byte-for-byte equality with the cache
+  is the proof that none of them reaches a client.
+- **No fabricated options, names, icons, sizes or animations.** Every one
+  of the fields a player sees (`docs/osrs243_client_drift.tsv`) takes the
+  cache's value: the server's line is deleted, and content that relied on
+  an option the cache does not have is rewritten to use what the cache
+  does have (the Fountain of Rune has no "Recharge-jewellery" option; the
+  jewellery is used on it). None becomes a `torirs` record. The same holds
+  for the 73 npc params the cache states otherwise.
+
+`torirs` holds the custom settings script, halloween 2026 and thistlewick.
+When the list is empty the file is deleted and the refusal is absolute, as
+it already is for OS1.
 
 ### The pure client: how the tree says it (interim)
 
