@@ -86,7 +86,7 @@ void packet_opplayer1_v21_in(RsprotExec *x, MsgOpPlayer1 *m);
 #define packet_opplayer1_osrs241_in packet_opplayer1_v8_in
 #define packet_opplayer1_osrs242_in packet_opplayer1_v16_in
 #define packet_opplayer1_osrs243_in packet_opplayer1_v18_in
-#define packet_opplayer1_osrs243_loc_npc_obj_seq_in packet_opplayer1_v18_in
+#define packet_opplayer1_osrs243_loc_npc_obj_seq_varp_varbit_in packet_opplayer1_v18_in
 #define packet_opplayer1_rs225_in packet_opplayer1_v17_in
 #define packet_opplayer1_rs245_2_in packet_opplayer1_v17_in
 #define packet_opplayer1_rs254_in packet_opplayer1_v17_in

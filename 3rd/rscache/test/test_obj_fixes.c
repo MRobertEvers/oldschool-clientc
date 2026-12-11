@@ -672,12 +672,12 @@ rnd_entity_ops(struct RSCache_Dat2ConfigObj* r)
         }
         else if( kind == 1 )
         {
-            RSCache_EntityOpsDecodeCondOp(&r->entity_ops, &rd);
+            RSCache_EntityOpsDecodeCondOp(&r->entity_ops, &rd, RSCACHE_VAR_ID_U16);
             RSCache_PresenceSet(&r->present, RSCACHE_OBJ_FIELD_ENTITY_COND_OPS);
         }
         else
         {
-            RSCache_EntityOpsDecodeCondSubOp(&r->entity_ops, &rd);
+            RSCache_EntityOpsDecodeCondSubOp(&r->entity_ops, &rd, RSCACHE_VAR_ID_U16);
             RSCache_PresenceSet(&r->present, RSCACHE_OBJ_FIELD_ENTITY_COND_SUB_OPS);
         }
     }

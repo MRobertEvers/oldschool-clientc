@@ -224,6 +224,17 @@ test_policy(void)
     CHECK(TorirsPack_ClientLimit(&carried.wide, "spotanim") == 0xFFFF);
     CHECK(TorirsPack_ClientLimit(&carried.wide, "loc") == TORIRSPACK_SERVER_BASE - 1);
     CHECK(TorirsPack_ClientLimit(&carried.wide, "enum") == TORIRSPACK_SERVER_BASE - 1);
+    /* `all` widens varp and varbit; narrow, their client ids are two bytes
+     * (VARP_SMALL's id, a varbit's basevar). */
+    CHECK(TorirsPack_ClientLimit(&carried.wide, "varp") == TORIRSPACK_SERVER_BASE - 1);
+    CHECK(TorirsPack_ClientLimit(&carried.wide, "varbit") == TORIRSPACK_SERVER_BASE - 1);
+    {
+        struct TorirsPack_Wide narrow;
+
+        memset(&narrow, 0, sizeof(narrow));
+        CHECK(TorirsPack_ClientLimit(&narrow, "varp") == 0xFFFF);
+        CHECK(TorirsPack_ClientLimit(&narrow, "varbit") == 0xFFFF);
+    }
 
     CHECK(l.config.type_count <= 8);
     TorirsPack_CountTypes(&l.config, &carried.wide, counts);
@@ -253,9 +264,13 @@ test_wide_sets(void)
         const char* wide;
         const char* error; /* NULL: accepted */
     } k_cases[] = {
-        { "loc npc obj seq", NULL },
-        /* The set before seq joined it: spelled, but no revision speaks it. */
+        { "loc npc obj seq varp varbit", NULL },
+        /* The sets before seq, then varp and varbit, joined: spelled, but no
+         * revision speaks them. */
         { "loc npc obj", "3rd/rsprot/spec/tables/osrs243_loc_npc_obj.ini" },
+        { "loc npc obj seq", "3rd/rsprot/spec/tables/osrs243_loc_npc_obj_seq.ini" },
+        { "loc npc obj seq varp", "3rd/rsprot/spec/tables/osrs243_loc_npc_obj_seq_varp.ini" },
+        { "varbit varp", "out of order or named twice" },
         { "all", NULL },
         { "", NULL },
         { "loc", "3rd/rsprot/spec/tables/osrs243_loc.ini" },
@@ -268,7 +283,10 @@ test_wide_sets(void)
 
     put("sets/content/configs/all.npc", "");
     put("sets/c.pack", "9 = npc @ npc.compack\n6 = loc @ loc.compack\n10 = obj @ obj.compack\n"
-                       "12 = seq @ seq.compack\n");
+                       "12 = seq @ seq.compack\n16 = varp @ varp.compack\n"
+                       "14 = varbit @ varbit.compack\n");
+    put("sets/varp.compack", "0=quest_points\n");
+    put("sets/varbit.compack", "0=door_open\n");
     put("sets/npc.compack", "0=hans\n");
     put("sets/loc.compack", "0=tree\n");
     put("sets/obj.compack", "0=coins\n");

@@ -1355,15 +1355,12 @@ npc_multi_read(
     struct RSCache_Dat2ConfigNpc* npc,
     struct RSCache_Buffer* buffer,
     bool trailing,
-    bool wide /* npc ids i32, -1 none (npc_osrs_wide_v2) */)
+    bool wide /* var and npc ids i32, -1 none (npc_osrs_wide_v3) */)
 {
-    npc->varbit_id = g2_12(buffer);
-    if( npc->varbit_id == 0xFFFF )
-        npc->varbit_id = -1;
+    enum RSCache_VarIdWidth var_width = wide ? RSCACHE_VAR_ID_I32 : RSCACHE_VAR_ID_U16;
 
-    npc->varp_index = g2_12(buffer);
-    if( npc->varp_index == 0xFFFF )
-        npc->varp_index = -1;
+    npc->varbit_id = RSCache_VarIdGet(buffer, var_width);
+    npc->varp_index = RSCache_VarIdGet(buffer, var_width);
 
     int var = -1;
     if( trailing && wide )
@@ -1417,8 +1414,8 @@ npc_multi118_get(
     return true;
 }
 
-/* Wide npc ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 106 / 118
- * with four-byte npc ids, -1 none; the varbit and varp stay u16. */
+/* Wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 106 / 118
+ * with four-byte varbit, varp and npc ids, -1 none. */
 static bool
 npc_multi106_wide_get(
     void* record,
@@ -1461,8 +1458,9 @@ npc_multi_write(
     int listed = npc->configs_count - 1; /* entries the loop wrote, i.e. length+1 */
 
     p1(buffer, trailing == -1 ? 106 : 118);
-    p2_12(buffer, npc->varbit_id == -1 ? 0xFFFF : npc->varbit_id);
-    p2_12(buffer, npc->varp_index == -1 ? 0xFFFF : npc->varp_index);
+    enum RSCache_VarIdWidth var_width = wide ? RSCACHE_VAR_ID_I32 : RSCACHE_VAR_ID_U16;
+    RSCache_VarIdPut(buffer, var_width, npc->varbit_id);
+    RSCache_VarIdPut(buffer, var_width, npc->varp_index);
     if( trailing != -1 && wide )
         p4_1234(buffer, trailing);
     else if( trailing != -1 )
@@ -1610,7 +1608,7 @@ npc_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (npc_osrs_param_v1, npc_osrs_wide_param_v2). */
+ * (npc_osrs_param_v1, npc_osrs_wide_param_v3). */
 static bool
 npc_params_u32_get(
     void* record,
@@ -1648,7 +1646,7 @@ npc_cond_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondOp(&NPCF_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
     return true;
 }
 
@@ -1659,7 +1657,31 @@ npc_cond_sub_op_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_EntityOpsDecodeCondSubOp(&NPCF_DEF(record)->entity_ops, buffer);
+    RSCache_EntityOpsDecodeCondSubOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_U16);
+    return true;
+}
+
+/* Wide varp and varbit ids (docs/PACK_REVCONFIG.md): 252 / 253 with four-byte
+ * var ids, -1 none. */
+static bool
+npc_cond_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
+    return true;
+}
+
+static bool
+npc_cond_sub_op_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    RSCache_EntityOpsDecodeCondSubOp(&NPCF_DEF(record)->entity_ops, buffer, RSCACHE_VAR_ID_I32);
     return true;
 }
 
@@ -1668,16 +1690,34 @@ npc_cond_sub_op_get(
  * written by one encode-only PUT row (rule 4) when any of the three lists is
  * stated; the 251..253 rows are decode-only. */
 static void
+npc_entity_ops_write(
+    const struct RSCache_Dat2ConfigNpc* npc,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_VarIdWidth var_width)
+{
+    if( !NPCF_HAS(npc, SUB_OPS) && !NPCF_HAS(npc, COND_OPS) && !NPCF_HAS(npc, COND_SUB_OPS) )
+        return;
+    RSCache_EntityOpsEncode(&npc->entity_ops, buffer, 30, 251, 252, 253, var_width);
+}
+
+static void
 npc_entity_ops_put(
     const void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
     (void)row;
-    if( !NPCF_HAS(npc, SUB_OPS) && !NPCF_HAS(npc, COND_OPS) && !NPCF_HAS(npc, COND_SUB_OPS) )
-        return;
-    RSCache_EntityOpsEncode(&npc->entity_ops, buffer, 30, 251, 252, 253);
+    npc_entity_ops_write(NPCF_CDEF(record), buffer, RSCACHE_VAR_ID_U16);
+}
+
+static void
+npc_entity_ops_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    npc_entity_ops_write(NPCF_CDEF(record), buffer, RSCACHE_VAR_ID_I32);
 }
 
 /* ---- opcodes kept as raw payload bytes ------------------------------------
@@ -1899,7 +1939,7 @@ enum NpcMultiShape
 {
     NPC_MULTI_643,  /* 106 / 118: varbit, varp, [trailing], u8 length, length+1 ids */
     NPC_MULTI_B669, /* 0x6A / 0x76: u32, [u16], u8 count, ids, u32 */
-    NPC_MULTI_WIDE, /* 106 / 118 with i32 npc ids (npc_osrs_wide_v2) */
+    NPC_MULTI_WIDE, /* 106 / 118 with i32 var and npc ids (npc_osrs_wide_v3) */
 };
 
 struct NpcLayout
@@ -2016,7 +2056,11 @@ npc_multi_check(
     /* `length + 1` ids and the trailing slot; the wire length is a byte. */
     if( !npc->configs || !npc_in(npc->configs_count, 2, 257) )
         return false;
-    if( !npc_in(npc->varbit_id, -1, 0xFFFE) || !npc_in(npc->varp_index, -1, 0xFFFE) )
+    enum RSCache_VarIdWidth var_width =
+        shape == NPC_MULTI_WIDE ? RSCACHE_VAR_ID_I32 : RSCACHE_VAR_ID_U16;
+    if( !RSCache_VarIdFits(var_width, npc->varbit_id) )
+        return false;
+    if( !RSCache_VarIdFits(var_width, npc->varp_index) )
         return false;
     for( int i = 0; i < npc->configs_count; i++ )
     {
@@ -2044,6 +2088,18 @@ npc_params_keys_fit(
             return false;
     }
     return true;
+}
+
+/* The var-id width of the form's entity-ops put (its 251 PUT row). */
+static enum RSCache_VarIdWidth
+npc_form_var_width(const struct RSCache_OpForm* form)
+{
+    for( int i = 0; i < form->row_count; i++ )
+    {
+        if( form->rows[i].put == npc_entity_ops_i32_put )
+            return RSCACHE_VAR_ID_I32;
+    }
+    return RSCACHE_VAR_ID_U16;
 }
 
 static bool
@@ -2080,6 +2136,10 @@ npc_layout_check(
     if( NPC_WRITES(HEAD_ICONS) && !npc_head_icons_check(layout->head_icon, npc) )
         return false;
     if( NPC_WRITES(MULTI) && !npc_multi_check(layout->multi, npc) )
+        return false;
+    /* The conditional ops' varp and varbit at the width the form's put writes. */
+    if( (NPCF_HAS(npc, COND_OPS) || NPCF_HAS(npc, COND_SUB_OPS)) &&
+        !RSCache_EntityOpsVarIdsFit(&npc->entity_ops, npc_form_var_width(layout->form)) )
         return false;
     /* Byte-wide values (p1 / p1s assert out of range). */
     if( NPC_WRITES(SIZE) && !npc_in(npc->size, 0, 255) )
@@ -2140,11 +2200,11 @@ NPC_LAYOUT_CHECK(npc_osrs_v8, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BIT
                  NPC_643_SHAPES)
 NPC_LAYOUT_CHECK(npc_osrs_v9, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
-NPC_LAYOUT_CHECK(npc_osrs_wide_v2, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+NPC_LAYOUT_CHECK(npc_osrs_wide_v3, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_osrs_param_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
-NPC_LAYOUT_CHECK(npc_osrs_wide_param_v2, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+NPC_LAYOUT_CHECK(npc_osrs_wide_param_v3, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_rs2_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
                  .overlap_dropped = true, NPC_643_SHAPES)

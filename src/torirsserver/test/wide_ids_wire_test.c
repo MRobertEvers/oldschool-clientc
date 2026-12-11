@@ -4,7 +4,7 @@
  *
  * A wide set is a revision of its own: osrs243_<set> (RSProt's derived
  * revision, 3rd/rsprot/spec/tables/osrs243_<set>.ini, the set's types joined
- * with '_' in bit order: osrs243_loc_npc_obj_seq). The server reaches it as that
+ * with '_' in bit order: osrs243_loc_npc_obj_seq_varp_varbit). The server reaches it as that
  * wire (ToriRSServer_WireByName, the vtable the running server calls); the
  * client as the generated codec packet_<x>_osrs243_<set>_{out,in}, which is
  * what its src/net/rev/osrs243_<set> executor runs. Nothing here sets a flag:
@@ -54,6 +54,9 @@
 #include "packets/resume_p_objdialog.h"
 #include "packets/update_inv_full.h"
 #include "packets/update_inv_partial.h"
+#include "packets/varp_large.h"
+#include "packets/varp_long.h"
+#include "packets/varp_small.h"
 #include "rsprot_exec.h"
 #include "rsprot_rev.h"
 #include "streams/npc_info_layout.h"
@@ -72,10 +75,13 @@
 #define WIDE_NPC 2
 #define WIDE_OBJ 4
 #define WIDE_SEQ 8
-#define MASKS 16
+#define WIDE_VARP 16
+#define WIDE_VARBIT 32
+#define MASKS 64
+#define CLIENT_SET (WIDE_LOC | WIDE_NPC | WIDE_OBJ | WIDE_SEQ | WIDE_VARP | WIDE_VARBIT)
 /* The wide sets a table file names (3rd/rsprot/spec/tables/osrs243_<set>.ini):
  * each has a wire and a client codec; no other set has either. */
-static const int k_sets[] = { WIDE_LOC | WIDE_NPC | WIDE_OBJ | WIDE_SEQ };
+static const int k_sets[] = { CLIENT_SET };
 #define SET_COUNT ((int)(sizeof(k_sets) / sizeof(k_sets[0])))
 
 static int g_checks;
@@ -103,7 +109,7 @@ struct Bytes
 /* The client's codec for one prot, indexed by the wide mask (0 = osrs243). */
 #define BY_MASK(P, DIR)                                                                            \
     {                                                                                              \
-        [0] = P##_osrs243_##DIR, [15] = P##_osrs243_loc_npc_obj_seq_##DIR                               \
+        [0] = P##_osrs243_##DIR, [CLIENT_SET] = P##_osrs243_loc_npc_obj_seq_varp_varbit_##DIR     \
     }
 
 static const struct ToriRSServerWire*
@@ -112,8 +118,8 @@ wire_for(int mask)
     const struct ToriRSServerWire* wire;
 
     /* By the set's name: osrs243_<types in bit order>. */
-    assert(mask == 0 || mask == (WIDE_LOC | WIDE_NPC | WIDE_OBJ | WIDE_SEQ));
-    wire = ToriRSServer_WireByName(mask == 0 ? "osrs243" : "osrs243_loc_npc_obj_seq");
+    assert(mask == 0 || mask == CLIENT_SET);
+    wire = ToriRSServer_WireByName(mask == 0 ? "osrs243" : "osrs243_loc_npc_obj_seq_varp_varbit");
     assert(wire);
     assert(wire->payload);
     assert(wire->translate_in);
@@ -707,6 +713,80 @@ r_if_buttond(int mask, const struct Bytes* in, int* id)
            (int)c.rpos == body.size;
 }
 
+/* VARP_SMALL / VARP_LARGE / VARP_LONG: the varp id is the id field; the
+ * value rides along and must come back too. */
+static int
+w_varp_small(int mask, int id, struct Bytes* out)
+{
+    struct RsprotBuf buf;
+
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    wire_for(mask)->payload->varp_small(&buf, id, 77);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_varp_small(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgVarpSmall*) = BY_MASK(packet_varp_small, out);
+    MsgVarpSmall m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.id;
+    return ok && m.value == 77;
+}
+
+static int
+w_varp_large(int mask, int id, struct Bytes* out)
+{
+    struct RsprotBuf buf;
+
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    wire_for(mask)->payload->varp_large(&buf, id, 0x12345678);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_varp_large(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgVarpLarge*) = BY_MASK(packet_varp_large, out);
+    MsgVarpLarge m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.id;
+    return ok && m.value == 0x12345678;
+}
+
+static int
+w_varp_long(int mask, int id, struct Bytes* out)
+{
+    struct RsprotBuf buf;
+
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    wire_for(mask)->payload->varp_long(&buf, id, ((int64_t)0x01020304 << 32) | 0x05060708);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_varp_long(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgVarpLong*) = BY_MASK(packet_varp_long, out);
+    MsgVarpLong m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.id;
+    return ok && m.high == 0x01020304 && m.low == 0x05060708;
+}
+
 /* ------------------------------------------------------------------ */
 
 struct Case
@@ -744,6 +824,9 @@ static const struct Case k_cases[] = {
     { "IF_BUTTONX (in)", WIDE_OBJ, w_if_buttonx, r_if_buttonx, 1, 1 },
     { "IF_BUTTOND (in)", WIDE_OBJ, w_if_buttond, r_if_buttond, 2, 1 },
     { "RESUME_P_OBJDIALOG (in)", WIDE_OBJ, w_resume_objdialog, r_resume_objdialog, 1, 1 },
+    { "VARP_SMALL", WIDE_VARP, w_varp_small, r_varp_small, 1, 1 },
+    { "VARP_LARGE", WIDE_VARP, w_varp_large, r_varp_large, 1, 1 },
+    { "VARP_LONG", WIDE_VARP, w_varp_long, r_varp_long, 1, 1 },
 };
 
 #define CASE_COUNT ((int)(sizeof(k_cases) / sizeof(k_cases[0])))
@@ -881,11 +964,11 @@ main(void)
         m.id = 70001;
         m.model = 1234;
         m.quantity = 5;
-        WRITE_WITH(packet_obj_customise_osrs243_loc_npc_obj_seq_out, m, &b);
+        WRITE_WITH(packet_obj_customise_osrs243_loc_npc_obj_seq_varp_varbit_out, m, &b);
         memset(&m, 0, sizeof(m));
-        READ_BACK(packet_obj_customise_osrs243_loc_npc_obj_seq_out, &b, m, ok);
+        READ_BACK(packet_obj_customise_osrs243_loc_npc_obj_seq_varp_varbit_out, &b, m, ok);
         check(ok && m.id == 70001 && m.model == 1234,
-              "osrs243_loc_npc_obj_seq: OBJ_CUSTOMISE carries obj 70001");
+              "osrs243_loc_npc_obj_seq_varp_varbit: OBJ_CUSTOMISE carries obj 70001");
     }
 
     /* Only the sets a table file names have a wire: the partial ones are gone,

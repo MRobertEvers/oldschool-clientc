@@ -48,7 +48,7 @@ void packet_oploc1_v2_v9_in(RsprotExec *x, MsgOpLoc1V2 *m);
 #define packet_oploc1_v2_osrs241_in packet_oploc1_v2_v5_in
 #define packet_oploc1_v2_osrs242_in packet_oploc1_v2_v6_in
 #define packet_oploc1_v2_osrs243_in packet_oploc1_v2_v7_in
-#define packet_oploc1_v2_osrs243_loc_npc_obj_seq_in packet_oploc1_v2_v7_in
+#define packet_oploc1_v2_osrs243_loc_npc_obj_seq_varp_varbit_in packet_oploc1_v2_v7_in
 #define packet_oploc1_v2_osrsm241_in packet_oploc1_v2_v8_in
 #define packet_oploc1_v2_osrsm242_in packet_oploc1_v2_v9_in
 

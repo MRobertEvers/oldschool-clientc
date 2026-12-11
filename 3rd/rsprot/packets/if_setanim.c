@@ -154,7 +154,7 @@ packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m)
     RSPROT_ID(x, U2_21, m->anim);
 }
 
-/* v19 -- revs osrs243_loc_npc_obj_seq. */
+/* v19 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
 void
 packet_if_setanim_v19_out(RsprotExec *x, MsgIfSetAnim *m)
 {
@@ -215,7 +215,7 @@ const RsprotVersionRange rsprot_if_setanim_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_setanim_v15_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_setanim_v16_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_setanim_v18_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_if_setanim_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_if_setanim_v19_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_if_setanim_v17_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_if_setanim_v17_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_if_setanim_v17_out },

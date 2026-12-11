@@ -21,7 +21,8 @@ static const struct
     const char* type;
     int bits;
 } k_client_widths[] = {
-    { "npc", 16 }, { "loc", 16 }, { "obj", 16 }, { "seq", 16 }, { "spotanim", 16 }, { "inv", 16 },
+    { "npc", 16 }, { "loc", 16 }, { "obj", 16 },     { "seq", 16 },
+    { "spotanim", 16 }, { "inv", 16 }, { "varp", 16 }, { "varbit", 16 },
 };
 
 void
@@ -161,7 +162,8 @@ wide_word(
      * "Wide ids on the client"); a type without them cannot be wide. */
     if( !RSCache_WideTypeBit(name, length) )
         return TorirsPack_ErrorAdd(ctx->errors, ctx->value->revconfig, ctx->value->line,
-                                   "[ids] wide: %s has no wide form yet (wide types: loc npc obj param)",
+                                   "[ids] wide: %s has no wide form yet (wide types: loc npc obj "
+                                   "seq varp varbit param)",
                                    name);
     for( int w = 0; w < ctx->out->count; w++ )
         if( strcmp(ctx->out->types[w], name) == 0 )
@@ -209,18 +211,20 @@ TorirsPack_WideRead(
             continue;
         }
         /* One spelling per set: the types in RSCACHE_WIDE_* order, none
-         * twice -- what names the revision (osrs243_loc_npc_obj_seq). */
+         * twice -- what names the revision (osrs243_loc_npc_obj_seq_varp_varbit). */
         {
             uint32_t ignored = 0;
             char bad[64];
+            char order[96];
 
             if( !RSCache_WideParse(value->value, &ignored, bad, sizeof(bad)) )
             {
+                RSCache_WideName(RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM, order, sizeof(order));
                 ok = TorirsPack_ErrorAdd(
                     errors, value->revconfig, value->line,
                     "[ids] wide: %s is out of order or named twice; a set is spelled with its "
-                    "types in the order loc npc obj param",
-                    bad);
+                    "types in the order %s",
+                    bad, order);
                 continue;
             }
         }
@@ -234,8 +238,10 @@ TorirsPack_WideRead(
     {
         char words[96];
         char set[96];
+        char client[96];
 
         RSCache_WideName(TorirsPack_WideMask(out), words, sizeof(words));
+        RSCache_WideName(RSCACHE_WIDE_ALL, client, sizeof(client));
         snprintf(set, sizeof(set), "%s", words);
         for( char* c = set; *c; c++ )
             if( *c == ' ' )
@@ -243,9 +249,9 @@ TorirsPack_WideRead(
         ok = TorirsPack_ErrorAdd(
             errors, last->revconfig, last->line,
             "[ids] wide = %s: no revision speaks this set; it needs "
-            "3rd/rsprot/spec/tables/osrs%d_%s.ini (and its forms and server wire). The sets "
-            "with one: loc npc obj",
-            words, config->revision, set);
+            "3rd/rsprot/spec/tables/osrs%d_%s.ini (and its forms and server wire). The set "
+            "with one: %s (`all`)",
+            words, config->revision, set, client);
     }
     return ok;
 }

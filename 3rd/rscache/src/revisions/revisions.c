@@ -126,6 +126,8 @@ static const struct
     { "npc", RSCACHE_WIDE_NPC },
     { "obj", RSCACHE_WIDE_OBJ },
     { "seq", RSCACHE_WIDE_SEQ },
+    { "varp", RSCACHE_WIDE_VARP },
+    { "varbit", RSCACHE_WIDE_VARBIT },
     { "param", RSCACHE_WIDE_PARAM },
 };
 

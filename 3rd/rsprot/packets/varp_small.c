@@ -50,7 +50,7 @@ packet_varp_small_v5_out(RsprotExec *x, MsgVarpSmall *m)
     RSPROT_U1(x, m->value);
 }
 
-/* v6 -- revs osrs228, osrs239, osrs243. */
+/* v6 -- revs osrs228, osrs239. */
 void
 packet_varp_small_v6_out(RsprotExec *x, MsgVarpSmall *m)
 {
@@ -162,8 +162,24 @@ packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m)
     RSPROT_U1_SUB128(x, m->value);
 }
 
+/* v20 -- revs osrs243. */
+void
+packet_varp_small_v20_out(RsprotExec *x, MsgVarpSmall *m)
+{
+    RSPROT_U1_ADD128(x, m->value);
+    RSPROT_ID(x, U2_21_ADD128, m->id);
+}
+
+/* v21 -- revs osrs243_loc_npc_obj_seq_varp_varbit. */
+void
+packet_varp_small_v21_out(RsprotExec *x, MsgVarpSmall *m)
+{
+    RSPROT_U1_ADD128(x, m->value);
+    RSPROT_U4_1234(x, m->id);
+}
+
 /*
- * 31 row(s) for 19 layout(s). A revision not listed has no VARP_SMALL and
+ * 31 row(s) for 21 layout(s). A revision not listed has no VARP_SMALL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_varp_small_out[] = {
@@ -190,8 +206,8 @@ const RsprotVersionRange rsprot_varp_small_out[] = {
     { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(240), (RsprotCodecFn)packet_varp_small_v15_out },
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_varp_small_v4_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_varp_small_v11_out },
-    { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_varp_small_v6_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_varp_small_v6_out },
+    { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_varp_small_v20_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 63), (RsprotCodecFn)packet_varp_small_v21_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_varp_small_v16_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_varp_small_v16_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_varp_small_v16_out },

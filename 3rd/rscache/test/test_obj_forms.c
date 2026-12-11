@@ -902,12 +902,12 @@ rnd_entity_ops(
         }
         else if( kind == 1 )
         {
-            RSCache_EntityOpsDecodeCondOp(&r->entity_ops, &rd);
+            RSCache_EntityOpsDecodeCondOp(&r->entity_ops, &rd, RSCACHE_VAR_ID_U16);
             *has_cond = true;
         }
         else
         {
-            RSCache_EntityOpsDecodeCondSubOp(&r->entity_ops, &rd);
+            RSCache_EntityOpsDecodeCondSubOp(&r->entity_ops, &rd, RSCACHE_VAR_ID_U16);
             *has_cond_sub = true;
         }
     }
@@ -1267,11 +1267,16 @@ encode_compare(
     g_records++;
     uint32_t bound = Old_Dat2ConfigObjEncodeBound(r);
     /* EXEMPTION (O5, dat2): the new bound also counts opcode 161's list
-     * (3 + 2 per id; the old one left it out) and the kept raw ops (none in
-     * these records), so it is the old one plus exactly that. */
+     * (3 + 4 per id at the widest layout; the old one left it out) and the
+     * kept raw ops (none in these records), and it is a bound for the wide
+     * layouts too (docs/PACK_REVCONFIG.md): four more per conditional op
+     * (varp and varbit at four bytes) and one more per param key (four bytes,
+     * not three). So it is the old one plus exactly that. */
     RSCACHE_CHECK_EQ(
         RSCache_Dat2ConfigObjEncodeBound(r),
-        bound + 3u + (uint32_t)(r->op161_count > 0 ? r->op161_count : 0) * 2u);
+        bound + 3u + (uint32_t)(r->op161_count > 0 ? r->op161_count : 0) * 4u +
+            4u * (uint32_t)(r->entity_ops.cond_ops_count + r->entity_ops.cond_sub_ops_count) +
+            (uint32_t)r->params.count);
     if( n_old > bound )
         g_over_bound++;
 

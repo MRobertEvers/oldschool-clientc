@@ -95,7 +95,7 @@ void packet_midi_swap_v25_out(RsprotExec *x, MsgMidiSwap *m);
 #define packet_midi_swap_osrs241_out packet_midi_swap_v21_out
 #define packet_midi_swap_osrs242_out packet_midi_swap_v22_out
 #define packet_midi_swap_osrs243_out packet_midi_swap_v23_out
-#define packet_midi_swap_osrs243_loc_npc_obj_seq_out packet_midi_swap_v23_out
+#define packet_midi_swap_osrs243_loc_npc_obj_seq_varp_varbit_out packet_midi_swap_v23_out
 #define packet_midi_swap_osrsm241_out packet_midi_swap_v24_out
 #define packet_midi_swap_osrsm242_out packet_midi_swap_v25_out
 

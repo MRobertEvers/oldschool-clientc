@@ -41,7 +41,7 @@ void packet_group_var_v1_out(RsprotExec *x, MsgGroupVar *m);
 #define packet_group_var_osrs241_out packet_group_var_v1_out
 #define packet_group_var_osrs242_out packet_group_var_v1_out
 #define packet_group_var_osrs243_out packet_group_var_v1_out
-#define packet_group_var_osrs243_loc_npc_obj_seq_out packet_group_var_v1_out
+#define packet_group_var_osrs243_loc_npc_obj_seq_varp_varbit_out packet_group_var_v1_out
 #define packet_group_var_osrsm241_out packet_group_var_v1_out
 #define packet_group_var_osrsm242_out packet_group_var_v1_out
 
