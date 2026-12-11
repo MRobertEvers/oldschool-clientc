@@ -1285,8 +1285,12 @@ different set.
 
 **The sets.** A set is a revision, and it has one name, the same everywhere:
 `osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc 1,
-npc 2, obj 4, seq 8; 16/32/64 kept for model, varp, varbit; param 128, last,
-so a server-only set reads as the client set plus `_param`). That string is the RSProt table file
+npc 2, obj 4, seq 8; 16/32 kept for varp, varbit; param 128, last, so a
+server-only set reads as the client set plus `_param`). **Model has no bit:**
+every osrs243 model field is already 32 bits (the cache forms since 237,
+IF_SETMODEL_V2, NPC_INFO's customisation), so a model bit would change no byte.
+The one narrow model field is OBJ_CUSTOMISE's (and OBJ_CUSTOMISE_SPECIFIC's),
+refused past 65,535 (`ID_`); it is not sent by this server. That string is the RSProt table file
 (`3rd/rsprot/spec/tables/osrs243_<set>.ini`), the cache revision
 (`RSCache_ProfileByName`), the client's protocol revision
 (`GameProtoRev_ByName`, `src/net/rev/osrs243_<set>/`), the server's wire
