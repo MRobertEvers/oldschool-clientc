@@ -369,7 +369,7 @@ test_freeze_windows(void)
         struct World_TestSeqFns fns = { .frame_count = freeze_frames, .frame_duration = freeze_duration, .max_loops = freeze_loops };
         World_TestSeqFill(world, &fns);
     }
-    npc->animation.secondary.anim_id = (uint16_t)idle.readyanim;
+    npc->animation.secondary.anim_id = (int32_t)idle.readyanim;
     World_NpcSetPrimaryAnimation(world, ni, 500, 0);
     World_Cycle(world, 3);
     TEST_ASSERT(npc->animation.primary.anim_id == 500 && npc->animation.primary.frame > 0, "the sequence plays");
@@ -396,7 +396,7 @@ test_freeze_windows(void)
     World_NpcFreeze(world, ni, 1, 5, true);
     TEST_ASSERT(npc->freeze.count == 1, "a window that is over is reused");
     World_Cycle(world, 1);
-    TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1, "the reset stops the live sequence");
+    TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1, "the reset stops the live sequence");
     drawn = World_EntityDrawnAnimation(&npc->animation, &npc->freeze);
     TEST_ASSERT(drawn->primary.anim_id == 500, "while the frozen drawing keeps it");
 
@@ -411,10 +411,10 @@ test_freeze_windows(void)
     secondary_frame = npc->animation.secondary.frame;
     World_NpcFreeze(world, ni, -1, -1, true);
     TEST_ASSERT(npc->freeze.count == 0, "a cancel drops every window");
-    TEST_ASSERT(npc->animation.primary.anim_id == (uint16_t)-1, "and its reset stops the sequence");
+    TEST_ASSERT(npc->animation.primary.anim_id == (int32_t)-1, "and its reset stops the sequence");
     TEST_ASSERT(npc->freeze.frozen, "the frozen flag is left to the next step");
     drawn = World_EntityDrawnAnimation(&npc->animation, &npc->freeze);
-    TEST_ASSERT(drawn != &npc->animation && drawn->primary.anim_id == (uint16_t)-1,
+    TEST_ASSERT(drawn != &npc->animation && drawn->primary.anim_id == (int32_t)-1,
         "until then no sequence is drawn, not the snapshot");
     TEST_ASSERT(drawn->secondary.frame == secondary_frame, "and the pose as it is held");
     World_Cycle(world, 1);

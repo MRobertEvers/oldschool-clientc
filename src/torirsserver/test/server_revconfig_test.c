@@ -430,9 +430,9 @@ test_login(void)
     check(ToriRSServer_WireDropTotals()[PKT_NAME_UPDATE_PID] == 0,
           "osrs243 states the login's index in its reply: UPDATE_PID is carried, not dropped");
     logout(embed, &peer);
-    g_peer_rev = "osrs243_loc_npc_obj";
+    g_peer_rev = "osrs243_loc_npc_obj_seq";
     check(!login(embed, &peer, "gina", NULL, 0),
-          "a client speaking osrs243_loc_npc_obj does not log in to an osrs243 world");
+          "a client speaking osrs243_loc_npc_obj_seq does not log in to an osrs243 world");
     check(peer.net.login_reply == OSRS_LOGINRES_CLIENT_OUT_OF_DATE, "it is answered 6");
     check(!ToriRSServer_EmbedPlayer(embed, peer.client_id), "and no player was made for it");
     logout(embed, &peer);
@@ -470,7 +470,7 @@ static void
 test_agreement(void)
 {
     const struct ToriRSServerWire* plain = ToriRSServer_WireByName("osrs243");
-    const struct ToriRSServerWire* derived = ToriRSServer_WireByName("osrs243_loc_npc_obj");
+    const struct ToriRSServerWire* derived = ToriRSServer_WireByName("osrs243_loc_npc_obj_seq");
     uint8_t body[256];
     char why[512];
     int pos;
@@ -500,11 +500,11 @@ test_agreement(void)
           "agreement: another pack does not hold");
     check(strcmp(why, "client said osrs243/pack_b, stamp says osrs243/pack_a") == 0,
           "and the sentence names both sides");
-    BODY("osrs243_loc_npc_obj\0pack_a\0");
+    BODY("osrs243_loc_npc_obj_seq\0pack_a\0");
     check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
                                             sizeof(why)),
           "agreement: another revision does not hold");
-    check(strcmp(why, "client said osrs243_loc_npc_obj/pack_a, stamp says osrs243/pack_a") == 0,
+    check(strcmp(why, "client said osrs243_loc_npc_obj_seq/pack_a, stamp says osrs243/pack_a") == 0,
           "and the sentence names both sides");
     BODY("osrs243\0none\0");
     check(!ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why,
@@ -518,7 +518,7 @@ test_agreement(void)
     check(ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
                                            sizeof(why)),
           "agreement: a client of a pack holds on a world of no pack (no stamp to compare)");
-    BODY("osrs243_loc_npc_obj\0pack_a\0");
+    BODY("osrs243_loc_npc_obj_seq\0pack_a\0");
     check(!ToriRSServer_LoginAgreementHolds(plain, OSRS_LOGIN_PACK_NONE, 1, body, len, &pos, why,
                                             sizeof(why)),
           "agreement: and another revision does not, on any world");
@@ -546,11 +546,11 @@ test_agreement(void)
     check(!ToriRSServer_LoginAgreementHolds(derived, "pack_a", 0, NULL, 0, &pos, why,
                                             sizeof(why)),
           "agreement: an unmarked login does not hold on a derived revision");
-    check(strstr(why, "osrs243_loc_npc_obj") != NULL, "and the sentence names the derived revision");
-    BODY("osrs243_loc_npc_obj\0pack_a\0");
+    check(strstr(why, "osrs243_loc_npc_obj_seq") != NULL, "and the sentence names the derived revision");
+    BODY("osrs243_loc_npc_obj_seq\0pack_a\0");
     check(ToriRSServer_LoginAgreementHolds(derived, "pack_a", 1, body, len, &pos, why,
                                            sizeof(why)),
-          "agreement: osrs243_loc_npc_obj with its pack holds on an osrs243_loc_npc_obj world");
+          "agreement: osrs243_loc_npc_obj_seq with its pack holds on an osrs243_loc_npc_obj_seq world");
 #undef BODY
 }
 

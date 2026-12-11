@@ -167,7 +167,7 @@ const RsprotVersionRange rsprot_obj_count_specific_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_count_specific_v10_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_count_specific_v11_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_count_specific_v12_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_obj_count_specific_v12_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_obj_count_specific_v12_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_count_specific_v13_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_count_specific_v14_out },
 };

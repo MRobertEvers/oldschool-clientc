@@ -48,8 +48,8 @@ test_profile(void)
     RSCACHE_CHECK(RSCache_WideParse("", &mask, bad, sizeof(bad)));
     RSCACHE_CHECK_EQ(mask, 0);
     mask = 5;
-    RSCACHE_CHECK(!RSCache_WideParse("loc seq", &mask, bad, sizeof(bad)));
-    RSCACHE_CHECK_STR_EQ(bad, "seq");
+    RSCACHE_CHECK(!RSCache_WideParse("loc model", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_STR_EQ(bad, "model");
     RSCACHE_CHECK_EQ(mask, 5);
     RSCACHE_CHECK(!RSCache_WideParse("npc loc", &mask, bad, sizeof(bad)));
     RSCACHE_CHECK_STR_EQ(bad, "loc");
@@ -77,9 +77,9 @@ test_profile(void)
     RSCACHE_CHECK(!RSCache_ProfileWiden(&p, RSCACHE_WIDE_NPC));
     RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_ALL));
     RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_ALL);
-    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v1);
-    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v1);
-    RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v1);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v2);
+    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v2);
+    RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v2);
     /* Identity unchanged: RSCache_ProfileRev accepts it. */
     RSCACHE_CHECK(RSCache_ProfileRev(&p) == p.rev);
     RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&p) & RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS,
@@ -99,7 +99,7 @@ test_profile(void)
     RSCACHE_CHECK(!RSCache_ProfileWiden(&old, RSCACHE_WIDE_ALL));
     RSCACHE_CHECK(old.rev == &RSCACHE_REV_OSRS242);
     RSCACHE_CHECK(RSCache_ProfileWiden(&old, 0));
-    RSCACHE_CHECK(!RSCache_ProfileWiden(&p, 0x80));
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&p, 0x40));
     for( int i = 0; i < RSCACHE_REV_OSRS243_DERIVED_COUNT; i++ )
         RSCACHE_CHECK(RSCache_OpFormVerify(RSCACHE_REV_OSRS243_DERIVED[i].loc.loc));
 }
@@ -302,9 +302,9 @@ test_derived_revisions(void)
         const char* name;
         uint32_t mask;
     } k_sets[] = {
-        { "osrs243_loc_npc_obj", RSCACHE_WIDE_ALL },
+        { "osrs243_loc_npc_obj_seq", RSCACHE_WIDE_ALL },
         { "osrs243_param", RSCACHE_WIDE_PARAM },
-        { "osrs243_loc_npc_obj_param", RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM },
+        { "osrs243_loc_npc_obj_seq_param", RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM },
     };
     struct RSCache p;
 
@@ -328,7 +328,7 @@ test_derived_revisions(void)
     for( uint32_t m = 1; m < 7; m++ )
         RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_ALL) ==
-                  RSCache_RevByName("osrs243_loc_npc_obj"));
+                  RSCache_RevByName("osrs243_loc_npc_obj_seq"));
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_PARAM) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, RSCACHE_WIDE_LOC) == NULL);
     RSCACHE_CHECK(RSCache_RevDerivedClient(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
@@ -388,7 +388,7 @@ test_param(void)
         RSCACHE_CHECK(RSCache_WideParse("all", &mask, bad, sizeof(bad)));
         RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL);
         RSCACHE_CHECK(!(mask & RSCACHE_WIDE_PARAM));
-        RSCACHE_CHECK(RSCache_WideParse("loc npc obj param", &mask, bad, sizeof(bad)));
+        RSCACHE_CHECK(RSCache_WideParse("loc npc obj seq param", &mask, bad, sizeof(bad)));
         RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
     }
     /* Only the sets a client can take have a param table. */
@@ -517,6 +517,128 @@ test_param(void)
     }
 }
 
+/* `seq`: an animation id past 65,535 round-trips through every wide form that
+ * names one (loc 24/106, npc 13-17/114-117, obj 161, spotanim 2), and the
+ * narrow forms refuse it (Encode 0). */
+static void
+test_seq(void)
+{
+    RSCACHE_TEST_GROUP("seq");
+    struct RSCache wide = wide243(RSCACHE_WIDE_ALL);
+    struct RSCache narrow = plain243();
+    uint8_t in[128];
+    uint8_t out[512];
+    int n = 0;
+    uint32_t w;
+
+    /* loc: 24 anim 70000, 106 two random anims (70001 delay 3, none delay 0). */
+    in[n++] = 24;
+    n = put4(in, n, 70000);
+    in[n++] = 106;
+    in[n++] = 2;
+    n = put4(in, n, 70001);
+    in[n++] = 3;
+    n = put4(in, n, -1);
+    in[n++] = 0;
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigLoc* loc =
+            RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)in, n);
+
+        RSCACHE_CHECK(loc != NULL);
+        RSCACHE_CHECK_EQ(loc->seq_id, 70000);
+        RSCACHE_CHECK_EQ(loc->random_seq_id_count, 2);
+        RSCACHE_CHECK_EQ(loc->random_seq_ids[0], 70001);
+        RSCACHE_CHECK_EQ(loc->random_seq_ids[1], -1);
+        w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigLocFree(loc);
+    }
+
+    /* npc: 13 ready 70000, 17 walk + turns, 115 run + turns, 116 crawl. */
+    n = 0;
+    in[n++] = 13;
+    n = put4(in, n, 70000);
+    in[n++] = 17;
+    n = put4(in, n, 70001);
+    n = put4(in, n, 70002);
+    n = put4(in, n, 70003);
+    n = put4(in, n, -1);
+    in[n++] = 116;
+    n = put4(in, n, 70004);
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigNpc* npc =
+            RSCache_Dat2ConfigNpcNewDecodeProfile(&wide, (char*)in, n);
+
+        RSCACHE_CHECK(npc != NULL);
+        RSCACHE_CHECK_EQ(npc->standing_animation, 70000);
+        RSCACHE_CHECK_EQ(npc->walking_animation, 70001);
+        RSCACHE_CHECK_EQ(npc->rotate_right_animation, -1);
+        RSCACHE_CHECK_EQ(npc->crawl_animation, 70004);
+        w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
+        RSCACHE_CHECK_EQ(w, (uint32_t)n);
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigNpcFree(npc);
+    }
+
+    /* A narrow npc's 65535 (none) is -1 written wide: none stays none. */
+    n = 0;
+    in[n++] = 13;
+    in[n++] = 0xFF;
+    in[n++] = 0xFF;
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigNpc* npc =
+            RSCache_Dat2ConfigNpcNewDecodeProfile(&narrow, (char*)in, n);
+
+        RSCACHE_CHECK(npc != NULL);
+        w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
+        RSCACHE_CHECK(w == 6 && out[0] == 13 && out[1] == 0xFF && out[2] == 0xFF &&
+                      out[3] == 0xFF && out[4] == 0xFF);
+        RSCache_Dat2ConfigNpcFree(npc);
+    }
+
+    /* obj: 161, two seq ids. */
+    n = 0;
+    in[n++] = 161;
+    n = put2(in, n, 2);
+    n = put4(in, n, 70000);
+    n = put4(in, n, 12);
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigObj* obj =
+            RSCache_Dat2ConfigObjNewDecodeProfile(&wide, (char*)in, n);
+
+        RSCACHE_CHECK(obj != NULL);
+        RSCACHE_CHECK_EQ(obj->op161_count, 2);
+        RSCACHE_CHECK_EQ(obj->op161[0], 70000);
+        w = RSCache_Dat2ConfigObjEncodeProfile(&wide, obj, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigObjFree(obj);
+    }
+
+    /* spotanim: 2 anim 70000. */
+    n = 0;
+    in[n++] = 2;
+    n = put4(in, n, 70000);
+    in[n++] = 0;
+    {
+        struct RSCache_Dat2ConfigSpotanim* spot =
+            RSCache_Dat2ConfigSpotanimNewDecodeProfile(&wide, (char*)in, n);
+
+        RSCACHE_CHECK(spot != NULL);
+        RSCACHE_CHECK_EQ(spot->anim, 70000);
+        w = RSCache_Dat2ConfigSpotanimEncodeProfile(&wide, spot, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCache_Dat2ConfigSpotanimFree(spot);
+    }
+    RSCACHE_CHECK(RSCache_OpFormVerify(wide.rev->misc.spotanim));
+}
+
 int
 main(void)
 {
@@ -527,5 +649,6 @@ main(void)
     test_obj();
     test_derived_revisions();
     test_param();
+    test_seq();
     return rscache_test_report("wide_ids");
 }

@@ -52,7 +52,7 @@ void packet_if_script_trigger_v13_in(RsprotExec *x, MsgIfScriptTrigger *m);
 void packet_if_script_trigger_v14_in(RsprotExec *x, MsgIfScriptTrigger *m);
 /* v15 -- revs osrsm242. */
 void packet_if_script_trigger_v15_in(RsprotExec *x, MsgIfScriptTrigger *m);
-/* v16 -- revs osrs243_loc_npc_obj. */
+/* v16 -- revs osrs243_loc_npc_obj_seq. */
 void packet_if_script_trigger_v16_in(RsprotExec *x, MsgIfScriptTrigger *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_script_trigger_<R>_in. */
@@ -69,7 +69,7 @@ void packet_if_script_trigger_v16_in(RsprotExec *x, MsgIfScriptTrigger *m);
 #define packet_if_script_trigger_osrs241_in packet_if_script_trigger_v11_in
 #define packet_if_script_trigger_osrs242_in packet_if_script_trigger_v12_in
 #define packet_if_script_trigger_osrs243_in packet_if_script_trigger_v13_in
-#define packet_if_script_trigger_osrs243_loc_npc_obj_in packet_if_script_trigger_v16_in
+#define packet_if_script_trigger_osrs243_loc_npc_obj_seq_in packet_if_script_trigger_v16_in
 #define packet_if_script_trigger_osrsm241_in packet_if_script_trigger_v14_in
 #define packet_if_script_trigger_osrsm242_in packet_if_script_trigger_v15_in
 

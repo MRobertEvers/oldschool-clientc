@@ -108,8 +108,8 @@ app_world_apply_entity_anim_tracks(
     struct WorldEntityFacet_IdleAnimations const* idle)
 {
     struct ToriDraw_SceneElement* el;
-    int primary_active = anim->primary.anim_id != (uint16_t)-1 && anim->primary.anim_id != 0;
-    int secondary_active = anim->secondary.anim_id != (uint16_t)-1 && anim->secondary.anim_id != 0;
+    int primary_active = anim->primary.anim_id != (int32_t)-1 && anim->primary.anim_id != 0;
+    int secondary_active = anim->secondary.anim_id != (int32_t)-1 && anim->secondary.anim_id != 0;
 
     if( element_id < 0 || !ToriDraw_SceneElementIsLive(app->scene, element_id) )
         return;
@@ -147,7 +147,7 @@ app_world_apply_entity_anim_tracks(
                 static int trace_seq = -2;
                 if( trace_seq == -2 )
                     trace_seq = ToriTelemetry_DebugEnv("TORIRS_MERGE_TRACE") ? atoi(ToriTelemetry_DebugEnv("TORIRS_MERGE_TRACE")) : -1;
-                if( trace_seq >= 0 && anim->primary.anim_id == (uint16_t)trace_seq )
+                if( trace_seq >= 0 && anim->primary.anim_id == (int32_t)trace_seq )
                 {
                     struct ToriDraw_Animation* sa_t =
                         secondary_active ? ToriDraw_SceneAnimationGet(app->scene, anim->secondary.anim_id) : NULL;
@@ -168,7 +168,7 @@ app_world_apply_entity_anim_tracks(
              * primary with an opcode-17 mask hands bones to an Animaya walk
              * on its rig (rev-241 class394.method9194). An Animaya primary
              * with no mask poses every bone itself, so it takes none. */
-            if( secondary_active && idle && anim->secondary.anim_id != (uint16_t)idle->readyanim &&
+            if( secondary_active && idle && anim->secondary.anim_id != (int32_t)idle->readyanim &&
                 (!pa->skeletal || pa->maya_masks) )
             {
                 struct ToriDraw_Animation* sa =
@@ -255,7 +255,7 @@ app_lowmem_crowd_idle(
     if( player->loc_merge_id >= 0 && app->world->cycle >= player->loc_start_cycle &&
         app->world->cycle < player->loc_stop_cycle )
         return 0;
-    return player->animation.secondary.anim_id == (uint16_t)player->idle_animations.readyanim;
+    return player->animation.secondary.anim_id == (int32_t)player->idle_animations.readyanim;
 }
 
 /* Push World animation state to the entity scene elements each frame (the
@@ -270,8 +270,8 @@ app_world_sync_entity_animations(struct App* app)
     /* An idle player of a low-memory crowd draws its body unanimated
      * (ClientPlayer.getTempModel returns the unposed model when field477). */
     memset(&still, 0, sizeof(still));
-    still.primary.anim_id = (uint16_t)-1;
-    still.secondary.anim_id = (uint16_t)-1;
+    still.primary.anim_id = (int32_t)-1;
+    still.secondary.anim_id = (int32_t)-1;
 
     pool = &app->world->entities.player;
     for( int pi = World_EntityPoolHead(pool); pi != WORLD_ENTITY_NIL;

@@ -125,6 +125,7 @@ static const struct
     { "loc", RSCACHE_WIDE_LOC },
     { "npc", RSCACHE_WIDE_NPC },
     { "obj", RSCACHE_WIDE_OBJ },
+    { "seq", RSCACHE_WIDE_SEQ },
     { "param", RSCACHE_WIDE_PARAM },
 };
 

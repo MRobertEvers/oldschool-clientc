@@ -67,7 +67,7 @@ struct RSCache;
  * The profile entry points: the record in the form the profile's revision names
  * (`misc.struct_config`, src/forms/misc/param_record_forms.h). The param map's key
  * width is that form's: 3 bytes on every Jagex revision, 4 where the wide set
- * has `param` (osrs243_param, osrs243_loc_npc_obj_param) -- the form the
+ * has `param` (osrs243_param, osrs243_loc_npc_obj_seq_param) -- the form the
  * server's bodies use for every record. The entry points without a profile
  * above keep 3-byte keys.
  */

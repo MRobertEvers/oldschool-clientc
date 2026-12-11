@@ -741,7 +741,7 @@ World_EntityTurn(struct World_MoverInfo* info)
         orientation->yaw &= 0x7ff;
 
         if( facing->turn_speed > 0 &&
-            animation->secondary.anim_id == (uint16_t)idle->readyanim &&
+            animation->secondary.anim_id == (int32_t)idle->readyanim &&
             (facing->turn_cycles > 25 || still_turning) )
         {
             if( dir == -1 && idle->turnanim != -1 )
@@ -776,7 +776,7 @@ World_EntityTurn(struct World_MoverInfo* info)
         orientation->yaw = (uint16_t)(orientation->yaw + facing->turn_speed);
     orientation->yaw &= 0x7ff;
 
-    if( animation->secondary.anim_id == (uint16_t)idle->readyanim &&
+    if( animation->secondary.anim_id == (int32_t)idle->readyanim &&
         orientation->yaw != orientation->dst_yaw )
         return idle->turnanim != -1 ? idle->turnanim : idle->walkanim;
     return -1;
@@ -792,7 +792,7 @@ World_EntityTurn(struct World_MoverInfo* info)
 static int
 anim_step_active(struct WorldEntityFacet_AnimationStep const* step)
 {
-    return step->anim_id != (uint16_t)-1 && step->anim_id != 0;
+    return step->anim_id != (int32_t)-1 && step->anim_id != 0;
 }
 
 /*
@@ -983,12 +983,12 @@ World_StepFreeze(
                 {
                     freeze->drawn = *anim;
                     if( !anim_step_active(&anim->primary) || anim->primary.delay != 0 )
-                        freeze->drawn.primary.anim_id = (uint16_t)-1;
+                        freeze->drawn.primary.anim_id = (int32_t)-1;
                 }
             }
             if( w->reset_seq )
             {
-                anim->primary.anim_id = (uint16_t)-1;
+                anim->primary.anim_id = (int32_t)-1;
                 anim->primary.frame = 0;
                 anim->primary.cycle = 0;
                 anim->primary.loop = 0;
@@ -1179,12 +1179,12 @@ World_StepEntityAnimation(
                  * is read back is worth more than one that was dropped -- it is
                  * simply no longer what decides this.
                  */
-                anim->primary.anim_id = (uint16_t)-1;
+                anim->primary.anim_id = (int32_t)-1;
                 anim->primary.frame = 0;
                 anim->primary.cycle = 0;
                 anim->primary.loop = 0;
                 if( idle && anim_step_active(&anim->secondary) &&
-                    anim->secondary.anim_id == (uint16_t)idle->readyanim )
+                    anim->secondary.anim_id == (int32_t)idle->readyanim )
                 {
                     anim->secondary.frame = 0;
                     anim->secondary.cycle = 0;
@@ -1299,9 +1299,9 @@ World_ApplySecondaryAnim(
 {
     if( seqId == -1 )
     {
-        if( animation->secondary.anim_id != (uint16_t)-1 && animation->secondary.anim_id != 0 )
+        if( animation->secondary.anim_id != (int32_t)-1 && animation->secondary.anim_id != 0 )
         {
-            animation->secondary.anim_id = (uint16_t)-1;
+            animation->secondary.anim_id = (int32_t)-1;
             animation->secondary.frame = 0;
             animation->secondary.cycle = 0;
         }
@@ -1313,9 +1313,9 @@ World_ApplySecondaryAnim(
      * end is reset by World_StepAnimationTrack's guard). A route that empties
      * for a few cycles between ticks -- a no-rotation npc running -- cuts to
      * the readyanim and back, and must not restart the walk each time. */
-    if( animation->secondary.anim_id != (uint16_t)seqId )
+    if( animation->secondary.anim_id != (int32_t)seqId )
     {
-        animation->secondary.anim_id = (uint16_t)seqId;
+        animation->secondary.anim_id = (int32_t)seqId;
         animation->secondary.loop = 0;
         /* The movement step chose a new stance or walk: its frames. */
         World_SeqWant(world, seqId);
@@ -1379,7 +1379,7 @@ World_ActorLeftSceneReset(
     if( !off_scene && !local_off_band )
         return;
 
-    animation->primary.anim_id = (uint16_t)-1;
+    animation->primary.anim_id = (int32_t)-1;
     animation->primary.frame = 0;
     animation->primary.cycle = 0;
     animation->primary.delay = 0;

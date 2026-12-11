@@ -50,11 +50,11 @@ static const struct
     { OBJ_FLAGS_REV238, &obj_osrs_v3 },
     { OBJ_FLAGS_REV239, &obj_osrs_v4 },
     { OBJ_FLAGS_REV241, &obj_osrs_v5 },
-    { OBJ_FLAGS_REV241 | RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS, &obj_osrs_wide_v1 },
+    { OBJ_FLAGS_REV241 | RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS, &obj_osrs_wide_v2 },
     { OBJ_FLAGS_REV241 | RSCACHE_CONFIG_OBJ_DECODE_WIDE_PARAM_KEYS, &obj_osrs_param_v1 },
     { OBJ_FLAGS_REV241 | RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS |
           RSCACHE_CONFIG_OBJ_DECODE_WIDE_PARAM_KEYS,
-      &obj_osrs_wide_param_v1 },
+      &obj_osrs_wide_param_v2 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_530, &obj_rs2_v1 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_634, &obj_rs2_v2 },
     { RSCACHE_CONFIG_OBJ_DECODE_RS2_BUILD670, &obj_rs2_v3 },

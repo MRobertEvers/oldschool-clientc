@@ -1672,6 +1672,38 @@ loc_anim_big_get(
     return true;
 }
 
+/* 24 in a wide set with `seq`: i32, -1 none. */
+static bool
+loc_anim_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    LOC_DEF(record)->seq_id = g4_1234(buffer);
+    return true;
+}
+
+static void
+loc_anim_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    p1(buffer, row->code);
+    p4_1234(buffer, LOC_CDEF(record)->seq_id);
+}
+
+/* Any id, -1 none. */
+static bool
+loc_anim_i32_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->seq_id >= -1;
+}
+
 static void
 loc_anim_u16_put(
     const void* record,
@@ -2734,13 +2766,22 @@ loc_entity_ops_fits(
 
 /* ---- lists --------------------------------------------------------------- */
 
-/* 106: random animations, `u8 count`, count x (id, u8 delay); ids u16 or (727)
- * big-smart. */
+/* How a form writes a seq id: u16 (65535 none), (727) big-smart, or (a wide
+ * set with `seq`, docs/PACK_REVCONFIG.md) i32, -1 none. */
+enum LocSeqWidth
+{
+    LOC_SEQ_U16 = 0,
+    LOC_SEQ_BIGSMART = 1,
+    LOC_SEQ_I32 = 2,
+};
+
+/* 106: random animations, `u8 count`, count x (id, u8 delay); ids in the
+ * form's seq width. */
 static void
 loc_read_random_anims(
     struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
-    bool big)
+    enum LocSeqWidth width)
 {
     int count = g1(buffer);
     RSCACHE_FREE(loc->random_seq_ids);
@@ -2756,7 +2797,9 @@ loc_read_random_anims(
         assert(loc->random_seq_delays);
         for( int i = 0; i < count; i++ )
         {
-            loc->random_seq_ids[i] = big ? gsmart2or4null(buffer) : g2_12(buffer);
+            loc->random_seq_ids[i] = width == LOC_SEQ_I32        ? g4_1234(buffer)
+                                     : width == LOC_SEQ_BIGSMART ? gsmart2or4null(buffer)
+                                                                 : g2_12(buffer);
             loc->random_seq_delays[i] = g1(buffer);
         }
     }
@@ -2767,13 +2810,16 @@ loc_write_random_anims(
     const struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
     int code,
-    bool big)
+    enum LocSeqWidth width)
 {
     p1(buffer, code);
     p1(buffer, loc->random_seq_id_count);
     for( int i = 0; i < loc->random_seq_id_count; i++ )
     {
-        loc_write_short_id(buffer, big, loc->random_seq_ids[i]);
+        if( width == LOC_SEQ_I32 )
+            p4_1234(buffer, loc->random_seq_ids[i]);
+        else
+            loc_write_short_id(buffer, width == LOC_SEQ_BIGSMART, loc->random_seq_ids[i]);
         p1(buffer, loc->random_seq_delays[i]);
     }
 }
@@ -2781,7 +2827,7 @@ loc_write_random_anims(
 static bool
 loc_random_anims_fit(
     const struct RSCache_Dat2ConfigLoc* loc,
-    bool big)
+    enum LocSeqWidth width)
 {
     if( !loc_byte(loc->random_seq_id_count) )
         return false;
@@ -2793,7 +2839,7 @@ loc_random_anims_fit(
     for( int i = 0; i < loc->random_seq_id_count; i++ )
     {
         int id = loc->random_seq_ids[i];
-        if( big ? id < -1 : !loc_u16(id) )
+        if( width == LOC_SEQ_U16 ? !loc_u16(id) : id < -1 )
             return false;
         if( !loc_byte(loc->random_seq_delays[i]) )
             return false;
@@ -2807,7 +2853,7 @@ loc_random_anims_u16_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_random_anims_fit(loc, false);
+    return loc_random_anims_fit(loc, LOC_SEQ_U16);
 }
 
 static bool
@@ -2816,7 +2862,16 @@ loc_random_anims_big_fits(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    return loc_random_anims_fit(loc, true);
+    return loc_random_anims_fit(loc, LOC_SEQ_BIGSMART);
+}
+
+static bool
+loc_random_anims_i32_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_random_anims_fit(loc, LOC_SEQ_I32);
 }
 
 static bool
@@ -2826,7 +2881,7 @@ loc_random_anims_u16_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_read_random_anims(LOC_DEF(record), buffer, false);
+    loc_read_random_anims(LOC_DEF(record), buffer, LOC_SEQ_U16);
     return true;
 }
 
@@ -2837,7 +2892,18 @@ loc_random_anims_big_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_read_random_anims(LOC_DEF(record), buffer, true);
+    loc_read_random_anims(LOC_DEF(record), buffer, LOC_SEQ_BIGSMART);
+    return true;
+}
+
+static bool
+loc_random_anims_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    loc_read_random_anims(LOC_DEF(record), buffer, LOC_SEQ_I32);
     return true;
 }
 
@@ -2847,7 +2913,7 @@ loc_random_anims_u16_put(
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    loc_write_random_anims(LOC_CDEF(record), buffer, row->code, false);
+    loc_write_random_anims(LOC_CDEF(record), buffer, row->code, LOC_SEQ_U16);
 }
 
 static void
@@ -2856,7 +2922,16 @@ loc_random_anims_big_put(
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    loc_write_random_anims(LOC_CDEF(record), buffer, row->code, true);
+    loc_write_random_anims(LOC_CDEF(record), buffer, row->code, LOC_SEQ_BIGSMART);
+}
+
+static void
+loc_random_anims_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    loc_write_random_anims(LOC_CDEF(record), buffer, row->code, LOC_SEQ_I32);
 }
 
 /* 160: campaigns, `u8 count`, count x u16. */
@@ -2970,7 +3045,7 @@ loc_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (loc_osrs_param_v1, loc_osrs_wide_param_v1). */
+ * (loc_osrs_param_v1, loc_osrs_wide_param_v2). */
 static bool
 loc_params_u32_get(
     void* record,
@@ -3153,6 +3228,8 @@ static const struct
     { loc_sound_fade_put, loc_sound_fade_fits, { -1, -1, -1 } },
     { loc_random_anims_u16_put, loc_random_anims_u16_fits, { -1, -1, -1 } },
     { loc_random_anims_big_put, loc_random_anims_big_fits, { -1, -1, -1 } },
+    { loc_random_anims_i32_put, loc_random_anims_i32_fits, { -1, -1, -1 } },
+    { loc_anim_i32_put, loc_anim_i32_fits, { -1, -1, -1 } },
     { loc_campaigns_put, loc_campaigns_fits, { -1, -1, -1 } },
     { loc_params_put, loc_params_fits, { -1, -1, -1 } },
     { loc_params_u32_put, loc_params_u32_fits, { -1, -1, -1 } },

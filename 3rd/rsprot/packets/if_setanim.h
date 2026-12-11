@@ -54,15 +54,17 @@ void packet_if_setanim_v16_out(RsprotExec *x, MsgIfSetAnim *m);
 void packet_if_setanim_v17_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v18 -- revs osrs243. */
 void packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m);
-/* v19 -- revs osrsm241. */
+/* v19 -- revs osrs243_loc_npc_obj_seq. */
 void packet_if_setanim_v19_out(RsprotExec *x, MsgIfSetAnim *m);
-/* v20 -- revs osrsm242. */
+/* v20 -- revs osrsm241. */
 void packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m);
-/* v21 -- revs osrs1. */
+/* v21 -- revs osrsm242. */
 void packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m);
+/* v22 -- revs osrs1. */
+void packet_if_setanim_v22_out(RsprotExec *x, MsgIfSetAnim *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setanim_<R>_out. */
-#define packet_if_setanim_osrs1_out packet_if_setanim_v21_out
+#define packet_if_setanim_osrs1_out packet_if_setanim_v22_out
 #define packet_if_setanim_osrs221_out packet_if_setanim_v1_out
 #define packet_if_setanim_osrs222_out packet_if_setanim_v2_out
 #define packet_if_setanim_osrs223_out packet_if_setanim_v3_out
@@ -86,13 +88,13 @@ void packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m);
 #define packet_if_setanim_osrs241_out packet_if_setanim_v15_out
 #define packet_if_setanim_osrs242_out packet_if_setanim_v16_out
 #define packet_if_setanim_osrs243_out packet_if_setanim_v18_out
-#define packet_if_setanim_osrs243_loc_npc_obj_out packet_if_setanim_v18_out
+#define packet_if_setanim_osrs243_loc_npc_obj_seq_out packet_if_setanim_v19_out
 #define packet_if_setanim_rs225_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs245_2_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs254_out packet_if_setanim_v17_out
 #define packet_if_setanim_rs289_out packet_if_setanim_v17_out
-#define packet_if_setanim_osrsm241_out packet_if_setanim_v19_out
-#define packet_if_setanim_osrsm242_out packet_if_setanim_v20_out
+#define packet_if_setanim_osrsm241_out packet_if_setanim_v20_out
+#define packet_if_setanim_osrsm242_out packet_if_setanim_v21_out
 
 /** Revision -> layout. See the .c for the rows. */
 extern const RsprotVersionRange rsprot_if_setanim_out[];

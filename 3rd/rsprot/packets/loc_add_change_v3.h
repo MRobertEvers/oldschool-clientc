@@ -37,7 +37,7 @@ void packet_loc_add_change_v3_v3_out(RsprotExec *x, MsgLocAddChangeV3 *m);
 /* Per-revision entry points: what revision R calls is packet_loc_add_change_v3_<R>_out. */
 #define packet_loc_add_change_v3_osrs242_out packet_loc_add_change_v3_v1_out
 #define packet_loc_add_change_v3_osrs243_out packet_loc_add_change_v3_v2_out
-#define packet_loc_add_change_v3_osrs243_loc_npc_obj_out packet_loc_add_change_v3_v2_out
+#define packet_loc_add_change_v3_osrs243_loc_npc_obj_seq_out packet_loc_add_change_v3_v2_out
 #define packet_loc_add_change_v3_osrsm242_out packet_loc_add_change_v3_v3_out
 
 /** Revision -> layout. See the .c for the rows. */

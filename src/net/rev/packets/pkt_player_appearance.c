@@ -41,6 +41,14 @@ anim_g2(struct RSCache_Buffer* rsbuf)
     return value == 65535 ? -1 : value;
 }
 
+/** An animation id four bytes wide (a wide set with `seq`, APPEARANCE_ENC_V6_WIDE):
+ *  -1 is none. */
+static int
+anim_g4(struct RSCache_Buffer* rsbuf)
+{
+    return (int)g4_1234(rsbuf);
+}
+
 /**
  * A NUL-terminated string, bounded by both the buffer and the destination.
  *
@@ -215,14 +223,23 @@ read_slot_word(struct RSCache_Buffer* rsbuf)
 }
 
 static void
-read_colours_and_anims(
+read_colours_and_anims_with(
     struct OpWriter* w,
-    struct RSCache_Buffer* rsbuf)
+    struct RSCache_Buffer* rsbuf,
+    int (*anim)(struct RSCache_Buffer* rsbuf))
 {
     for( int i = 0; i < APPEARANCE_COLOUR_COUNT; i++ )
         op_indexed(w, PKT_APPEARANCE_OP_COLOUR, i, g1(rsbuf));
     for( int i = 0; i < APPEARANCE_ANIM_COUNT; i++ )
-        op_indexed(w, PKT_APPEARANCE_OP_BAS_ANIM, i, anim_g2(rsbuf));
+        op_indexed(w, PKT_APPEARANCE_OP_BAS_ANIM, i, anim(rsbuf));
+}
+
+static void
+read_colours_and_anims(
+    struct OpWriter* w,
+    struct RSCache_Buffer* rsbuf)
+{
+    read_colours_and_anims_with(w, rsbuf, anim_g2);
 }
 
 /* ------------------------------------------------------------------ */
@@ -502,6 +519,9 @@ struct V5Form
 {
     /* The obj customisation blocks are v6's shape, not v5's. */
     int v6;
+    /* The seven animations: anim_g2, or anim_g4 (4 bytes) in a set with seq. */
+    int (*anim)(struct RSCache_Buffer* rsbuf);
+    int anim_bytes;
     /* The transmog npc after APPEARANCE_WIRE_TRANSMOG. 0 when short. */
     int (*npc)(struct RSCache_Buffer* rsbuf, int* out);
     /* One slot, its first word already read, as a canonical slot. 0 when
@@ -564,10 +584,11 @@ slot_wide_obj(
     return 1;
 }
 
-static const struct V5Form k_form_v5 = { 0, npc_u16, slot_tagged };
-static const struct V5Form k_form_v6 = { 1, npc_u16, slot_tagged };
-/* osrs243's derived revisions (wide ids, src/net/rev/revisions.ini). */
-static const struct V5Form k_form_v6_wide_npc_obj = { 1, npc_u32, slot_wide_obj };
+static const struct V5Form k_form_v5 = { 0, anim_g2, 2, npc_u16, slot_tagged };
+static const struct V5Form k_form_v6 = { 1, anim_g2, 2, npc_u16, slot_tagged };
+/* osrs243's client set (wide ids, src/net/rev/revisions.ini): worn objs, the
+ * transmog npc and the seven animations four bytes. */
+static const struct V5Form k_form_v6_wide = { 1, anim_g4, 4, npc_u32, slot_wide_obj };
 
 /* The form of a 239+ encoding; NULL for the classic and osrs1 blocks. */
 static const struct V5Form*
@@ -578,8 +599,8 @@ v5_form(enum AppearanceEncoding encoding)
         return &k_form_v5;
     if( encoding == APPEARANCE_ENC_V6 )
         return &k_form_v6;
-    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
-        return &k_form_v6_wide_npc_obj;
+    if( encoding == APPEARANCE_ENC_V6_WIDE )
+        return &k_form_v6_wide;
     return NULL;
 }
 
@@ -654,9 +675,9 @@ read_v5(
         op_slot_packed(w, APPEARANCE_LAYER_IDENTKIT, i, packed);
     }
 
-    if( !need(rsbuf, APPEARANCE_COLOUR_COUNT + APPEARANCE_ANIM_COUNT * 2) )
+    if( !need(rsbuf, APPEARANCE_COLOUR_COUNT + APPEARANCE_ANIM_COUNT * form->anim_bytes) )
         return 0;
-    read_colours_and_anims(w, rsbuf);
+    read_colours_and_anims_with(w, rsbuf, form->anim);
 
     {
         char name[APPEARANCE_TEXT_MAX];

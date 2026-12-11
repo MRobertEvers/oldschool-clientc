@@ -77,7 +77,7 @@ void packet_oploct_v25_in(RsprotExec *x, MsgOpLocT *m);
 void packet_oploct_v26_in(RsprotExec *x, MsgOpLocT *m);
 /* v27 -- revs osrs1. */
 void packet_oploct_v27_in(RsprotExec *x, MsgOpLocT *m);
-/* v28 -- revs osrs243_loc_npc_obj. */
+/* v28 -- revs osrs243_loc_npc_obj_seq. */
 void packet_oploct_v28_in(RsprotExec *x, MsgOpLocT *m);
 
 /* Per-revision entry points: what revision R calls is packet_oploct_<R>_in. */
@@ -105,7 +105,7 @@ void packet_oploct_v28_in(RsprotExec *x, MsgOpLocT *m);
 #define packet_oploct_osrs241_in packet_oploct_v21_in
 #define packet_oploct_osrs242_in packet_oploct_v23_in
 #define packet_oploct_osrs243_in packet_oploct_v24_in
-#define packet_oploct_osrs243_loc_npc_obj_in packet_oploct_v28_in
+#define packet_oploct_osrs243_loc_npc_obj_seq_in packet_oploct_v28_in
 #define packet_oploct_rs225_in packet_oploct_v22_in
 #define packet_oploct_rs245_2_in packet_oploct_v22_in
 #define packet_oploct_rs254_in packet_oploct_v22_in

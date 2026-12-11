@@ -1,5 +1,5 @@
 /*
- * loc_osrs_wide_v1: loc_osrs_v4 with WIDE loc ids (docs/PACK_REVCONFIG.md,
+ * loc_osrs_wide_v2: loc_osrs_v4 with WIDE loc ids (docs/PACK_REVCONFIG.md,
  * "Wide ids on the client"): the multiloc at 97 / 98 carries four-byte loc
  * ids (-1 none) instead of three-byte ones. Not a Jagex layout: a pack
  * revconfig with `[ids] wide = loc` (or `all`) selects it through the
@@ -10,7 +10,7 @@
 #include "loc_forms.h"
 
 // clang-format off
-#define LOC_OSRS_WIDE_V1_ROWS(F, ROW, PUT) \
+#define LOC_OSRS_WIDE_V2_ROWS(F, ROW, PUT) \
     ROW(F, 1,   RSCACHE_OP_NO_FIELD,                     loc_models_shaped_u16_get,  loc_models_int_put)       \
     ROW(F, 5,   RSCACHE_OP_NO_FIELD,                     loc_models_flat_u16_get,    NULL)                     \
     ROW(F, 6,   RSCACHE_OP_NO_FIELD,                     loc_models_shaped_int_get,  NULL)                     \
@@ -25,7 +25,7 @@
     ROW(F, 21,  RSCACHE_LOC_FIELD_CONTOUR_GROUND,        loc_contour_ground_get,     loc_flag_put)             \
     ROW(F, 22,  RSCACHE_LOC_FIELD_SHARELIGHT,            loc_sharelight_get,         loc_flag_put)             \
     ROW(F, 23,  RSCACHE_LOC_FIELD_OCCLUDE,               loc_occlude_get,            loc_flag_put)             \
-    ROW(F, 24,  RSCACHE_LOC_FIELD_ANIM,                  loc_anim_u16_get,           loc_anim_u16_put)         \
+    ROW(F, 24,  RSCACHE_LOC_FIELD_ANIM,                  loc_anim_i32_get,           loc_anim_i32_put)         \
     ROW(F, 25,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 27,  RSCACHE_LOC_FIELD_INTERACT_TYPE_1,       loc_interact_type_1_get,    loc_flag_put)             \
     ROW(F, 28,  RSCACHE_LOC_FIELD_WALL_WIDTH,            loc_wall_width_get,         loc_wall_width_put)       \
@@ -84,7 +84,7 @@
     ROW(F, 103, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 104, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
     ROW(F, 105, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
-    ROW(F, 106, RSCACHE_LOC_FIELD_RANDOM_ANIMS,          loc_random_anims_u16_get,   loc_random_anims_u16_put) \
+    ROW(F, 106, RSCACHE_LOC_FIELD_RANDOM_ANIMS,          loc_random_anims_i32_get,   loc_random_anims_i32_put) \
     ROW(F, 107, RSCACHE_LOC_FIELD_MAP_FUNCTION,          loc_map_function_get,       NULL)                     \
     ROW(F, 150, RSCACHE_LOC_FIELD_OP1,                   loc_action150_nul_get,      loc_action150_nul_put)    \
     ROW(F, 151, RSCACHE_LOC_FIELD_OP2,                   loc_action150_nul_get,      loc_action150_nul_put)    \
@@ -108,23 +108,23 @@
     ROW(F, 249, RSCACHE_LOC_FIELD_PARAMS,                loc_params_get,             loc_params_put)
 // clang-format on
 
-RSCACHE_OP_FORM_TABLES(loc_osrs_wide_v1, LOC_OSRS_WIDE_V1_ROWS)
+RSCACHE_OP_FORM_TABLES(loc_osrs_wide_v2, LOC_OSRS_WIDE_V2_ROWS)
 
-extern const struct RSCache_OpForm loc_osrs_wide_v1;
+extern const struct RSCache_OpForm loc_osrs_wide_v2;
 
 static bool
-loc_osrs_wide_v1_check(const void* record)
+loc_osrs_wide_v2_check(const void* record)
 {
-    return loc_encode_check(&loc_osrs_wide_v1, record);
+    return loc_encode_check(&loc_osrs_wide_v2, record);
 }
 
-const struct RSCache_OpForm loc_osrs_wide_v1 = {
-    .name = "loc_osrs_wide_v1",
-    RSCACHE_OP_FORM_ROWS(loc_osrs_wide_v1),
+const struct RSCache_OpForm loc_osrs_wide_v2 = {
+    .name = "loc_osrs_wide_v2",
+    RSCACHE_OP_FORM_ROWS(loc_osrs_wide_v2),
     .record_size = sizeof(struct RSCache_Dat2ConfigLoc),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigLoc, present),
     .record_init = loc_init,
     .unknown = loc_unknown_stop_logged,
     .finish = loc_finish_derived,
-    .encode_check = loc_osrs_wide_v1_check,
+    .encode_check = loc_osrs_wide_v2_check,
 };

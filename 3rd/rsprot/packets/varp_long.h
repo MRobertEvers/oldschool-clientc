@@ -34,7 +34,7 @@ void packet_varp_long_v5_out(RsprotExec *x, MsgVarpLong *m);
 #define packet_varp_long_osrs241_out packet_varp_long_v1_out
 #define packet_varp_long_osrs242_out packet_varp_long_v2_out
 #define packet_varp_long_osrs243_out packet_varp_long_v3_out
-#define packet_varp_long_osrs243_loc_npc_obj_out packet_varp_long_v3_out
+#define packet_varp_long_osrs243_loc_npc_obj_seq_out packet_varp_long_v3_out
 #define packet_varp_long_osrsm241_out packet_varp_long_v4_out
 #define packet_varp_long_osrsm242_out packet_varp_long_v5_out
 

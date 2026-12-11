@@ -201,6 +201,8 @@ spotanim_anim_bigsmart_get(
     }
 
 SPOTANIM_SCALAR_GET(spotanim_resizeh_get, resizeh, g2_12)
+/* 2 in a wide set with `seq` (docs/PACK_REVCONFIG.md): i32, -1 none. */
+SPOTANIM_SCALAR_GET(spotanim_anim_i32_get, anim, g4_1234)
 SPOTANIM_SCALAR_GET(spotanim_resizev_get, resizev, g2_12)
 SPOTANIM_SCALAR_GET(spotanim_angle_get, angle, g2_12)
 SPOTANIM_SCALAR_GET(spotanim_ambient_get, ambient, g1)
@@ -358,6 +360,16 @@ spotanim_model_i32_put(
     }
 
 SPOTANIM_SCALAR_PUT(spotanim_anim_put, anim, p2_12)
+
+/* The narrow 65535 none is -1 written wide, so "none" stays none. */
+static void
+spotanim_seq_p4(
+    struct RSCache_Buffer* buffer,
+    int seq)
+{
+    p4_1234(buffer, seq == 65535 ? -1 : seq);
+}
+SPOTANIM_SCALAR_PUT(spotanim_anim_i32_put, anim, spotanim_seq_p4)
 SPOTANIM_SCALAR_PUT(spotanim_resizeh_put, resizeh, p2_12)
 SPOTANIM_SCALAR_PUT(spotanim_resizev_put, resizev, p2_12)
 SPOTANIM_SCALAR_PUT(spotanim_angle_put, angle, p2_12)
