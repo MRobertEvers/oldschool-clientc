@@ -508,7 +508,59 @@ tree, against `cache.osrs243` (master CRC `a71e7de5` against `3a72b58a`):
 | The tree's edits to Jagex records (loc categories, `desc`, names, ops) | about 7,000 locs, 3,800 npcs, 109 objs | Server section, or a lane |
 | Records and assets only the tree has | 3 objs, 41 npcs, 3 locs, 3 varbits, 99 sprite groups, 10 interfaces, 7 gameval groups | Server tables, or a lane |
 
-### The pure client: how the tree says it
+### The live world is its own pack revconfig: `torirs`
+
+A labelled revision's pack revconfig names Jagex's files and nothing of
+ours. Everything ToriRS adds or changes is packed by a world with its own
+name, `pack/torirs/pack_revconfig_torirs.ini`, which lists every file it
+packs: Jagex's, by the same names `pack/osrs243` uses, and its own.
+There is no file that is merged over another revision's records, and no
+switch that makes one layout pack "the tree's" client: what a client
+holds is what its pack files name.
+
+- **Assets.** The pool's plain file (`interfaces/gauntlet_recipes.if`) is
+  what the revision that introduced it shipped. A world's changed version
+  sits in that world's subfolder (`interfaces/torirs/gauntlet_recipes.if`)
+  and that world's pack line says `file("torirs/gauntlet_recipes")`.
+- **Records only we have** (the thistle quest's locs, npcs and objs, our
+  varbits, ported npcs, 99 sprite groups) are authored files that only
+  `pack/torirs` names.
+- **A Jagex record a world replaces** is left out of the Jagex file's
+  line in that world's pack file and stated whole in the world's own
+  file. Every record a pack packs comes from exactly one named file; the
+  same record in two named files is a build error naming both.
+- **What the compiler needs and no client reads** (a varc's `type`) is
+  the record's server section, stated once for every world.
+- **The cache lane** `torirslive`, which today is baked over the cache by
+  three cachepack passes, becomes lines in `pack/torirs`'s pack files.
+  The live package builds `pack/torirs`.
+
+What goes away when this lands: `configs/treeedits.<type>` and
+`[sources] edits`, their merge rank, `pack/osrs243_tree`,
+`[sources] client = pure|tree`, the `<kind>/osrs243/` copies of assets
+the tree had edited, `pure_assets.txt` and `lane_candidates.txt`.
+
+What the 209 "tree edit" records and 17 "edited" asset groups turned out
+to be (2026-12-11):
+
+| What | Count | Where it goes |
+| --- | --- | --- |
+| Records only we have: `thistle_*` (3 loc, 3 npc, 2 obj), `varbit_torirs_poh_menagerie_*` (3) | 11 | Authored files named by `pack/torirs` |
+| Varcs given `type=string` for the compiler | 197 | Server section; not a client value |
+| `enum_5605`: values 0 to 3 point at other components than the cache's | 1 | `pack/torirs`'s own record if deliberate, deleted if drift |
+| Interfaces whose `name=` lost trailing spaces in the tree's text | 7 or 8 | Not an edit: the pool file becomes the cache's unpack |
+| `gauntlet_recipes`, `gauntlet_overlay` (ops, click masks, names), clientscript 6716 `torirs_settings_get` | 3 | `<kind>/torirs/`, named by `pack/torirs` |
+| Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the pool file packs as the cache |
+
+Still to measure: how many authored blocks change a value the client
+reads on a Jagex record (a name, an op, a model). Those are the torirs
+world's changes too, and are counted by field before they are moved.
+
+### The pure client: how the tree says it (interim)
+
+*This is the first form of the split and it is an overlay: it is being
+replaced by the `torirs` world above. It is described here because it is
+what the branch builds today.*
 
 Three pieces, each checkable on its own (2026-12-11):
 
@@ -1285,6 +1337,18 @@ re-reads the new directory.
    becomes the pure unpack again and the differences are stated in a
    server-side file the split tool writes. Gate: the pair's client cache
    against `cache.osrs243`, group by group and record by record.
+   *Done at the record and asset level* (0 of 206,278 records and 0
+   asset groups differ from `cache.osrs243`), but in an interim form:
+   the tree's differences sit in `configs/treeedits.<type>` merged over
+   the cache's records, and the live client is a second layout,
+   `pack/osrs243_tree`. Both are replaced by the `torirs` world ("The
+   live world is its own pack revconfig").
+   **5b-2. The `torirs` world.** `pack/torirs` lists Jagex's files and
+   ours explicitly, takes over the `torirslive` cache lane, and is what
+   the package builds. `treeedits`, `[sources] edits`, `client =
+   pure|tree` and `pack/osrs243_tree` are deleted. Gates: `pack/osrs243`'s
+   client is `cache.osrs243`; `pack/torirs`'s client equals today's live
+   package group for group; server records, scripts and spawns 0 differ.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the
