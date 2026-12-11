@@ -178,9 +178,12 @@ model_enc_carries(
     const struct model_enc_caps* caps,
     const struct RSCache_Model* model)
 {
-    /* The decoders reject a model breaking it (M6); so does the encoder. */
-    if( !model_part_texture_invariant_holds(model) )
-        return false;
+    /* The texture invariant (model_part_texture_invariant_holds) is a
+     * property of a decoded FILE, not of the model handed in: an all -1
+     * coordinate array is the same model as an absent one (model_forms.h).
+     * What the decoders reject -- a written coordinate column that reads back
+     * all -1, an index past the triangles (M6) -- is refused where the
+     * column is written (model_enc_face_info_bytes, model_enc_split_columns). */
     if( !caps->face_z && model_enc_i8_any(model->face_z_offsets, model->face_count) )
         return false;
     /* The version byte is a byte; outside OB3 there is none, and the version
@@ -944,15 +947,18 @@ model_enc_face_columns_packed(
  * coordinate array writes -1 there (the face's own vertices).
  *
  * The decoder allocates the coordinate array for every face (an untextured
- * face reads 0) and the face-texture array whenever the flag is set, and
- * rejects either when no entry is other than -1 (M6): such a model is
- * refused here rather than written.
+ * face reads 0) and the face-texture array whenever the flag is set. Every
+ * order-B decoder rejects a coordinate at or past the triangle count (F2); the
+ * mat decoder (`checks_invariant`) also rejects either array when no entry is
+ * other than -1 (M6), the OB3 decoder -- like the reference -- does not. What
+ * the layout's decoder would reject is refused here rather than written.
  */
 static bool
 model_enc_face_columns_split(
     struct model_sections* s,
     const struct model_header* h,
-    const struct RSCache_Model* model)
+    const struct RSCache_Model* model,
+    bool checks_invariant)
 {
     bool coords_read = h->has_face_textures == 1 && h->textured_face_count > 0;
     bool any_texture = false;
@@ -977,16 +983,16 @@ model_enc_face_columns_split(
         if( !coords_read )
             continue;
         int coord = model->face_texture_coords ? model->face_texture_coords[i] : -1;
-        if( coord < -1 || coord > 254 )
+        if( coord < -1 || coord >= model->textured_face_count )
             return false;
         p1(&s->sec[MODEL_SEC_TEXTURE_COORDS], coord + 1);
         if( coord != -1 )
             any_coord = true;
     }
 
-    if( h->has_face_textures == 1 && !any_texture )
+    if( checks_invariant && h->has_face_textures == 1 && !any_texture )
         return false;
-    if( coords_read && !any_coord )
+    if( checks_invariant && coords_read && !any_coord )
         return false;
     return true;
 }

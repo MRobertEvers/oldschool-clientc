@@ -360,7 +360,7 @@ model_ob3_v1_encode(
     bool ok = model_enc_vertices(&s, model);
     ok = ok && model_enc_face_indices(&s, model, prov);
     ok = ok && model_enc_render_types(&s, &h, model);
-    ok = ok && model_enc_face_columns_split(&s, &h, model);
+    ok = ok && model_enc_face_columns_split(&s, &h, model, false);
     ok = ok && model_enc_face_columns_common(&s, &h, model);
     ok = ok && model_enc_vertex_skins(&s, &h, model);
     ok = ok && model_enc_texture_triangles_simple(&s, &h, model);

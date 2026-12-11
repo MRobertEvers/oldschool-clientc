@@ -728,7 +728,10 @@ model_part_render_types_read(
 }
 
 /** Order-B face textures (u16 + 1 per face) and, for a textured face when the
- *  coordinate array exists, its coordinate byte (+ 1). */
+ *  coordinate array exists, its coordinate byte (+ 1). A coordinate at or past
+ *  the triangle count names a triangle that is not there -- the reference
+ *  client indexes its p/m/n arrays with it and throws -- so it rejects the
+ *  file, as the order-A settle does (F2). */
 static void
 model_part_face_textures_read(
     struct model_bytes* b,
@@ -742,7 +745,11 @@ model_part_face_textures_read(
     {
         model->face_textures[i] = (int16_t)(model_g2(b, &textures_offset) - 1);
         if( model->face_texture_coords != NULL && model->face_textures[i] != -1 )
+        {
             model->face_texture_coords[i] = (int16_t)(model_g1(b, &coords_offset) - 1);
+            if( model->face_texture_coords[i] >= model->textured_face_count )
+                b->short_read = true;
+        }
     }
 }
 

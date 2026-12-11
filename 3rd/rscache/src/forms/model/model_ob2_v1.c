@@ -188,7 +188,10 @@ model_ob2_v1_decode(
     model_part_face_indices_read_repeat(&b, model, &L);
     model_part_texture_triangles_read(&b, model, L.texture_mapping);
 
-    if( textured_face_count > 0 && !model_ob2_v1_texture_coords_settle(model) )
+    /* F2: also with no triangles -- a textured face then names a triangle
+     * that is not there, which ext rejects the same way (the pre-forms OB2
+     * decoder skipped the check and handed the index on). */
+    if( has_textures && !model_ob2_v1_texture_coords_settle(model) )
         b.short_read = true;
 
     model->model_priority = (uint8_t)model_priority;

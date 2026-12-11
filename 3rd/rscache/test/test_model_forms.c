@@ -959,6 +959,62 @@ rec_next(struct rec_cursor* c)
     return 1;
 }
 
+/** The first field tagged `tag` in `r`; 0 if there is none. */
+static int
+rec_find(
+    const struct rec* r,
+    const char* tag,
+    const uint8_t** bytes,
+    int64_t* size)
+{
+    struct rec_cursor c = { r, 0, "", NULL, 0 };
+    while( rec_next(&c) )
+    {
+        if( strcmp(c.tag, tag) == 0 )
+        {
+            *bytes = c.bytes;
+            *size = c.size;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * F2: did the OLD decode hand on a textured face whose coordinate names a
+ * triangle that is not there (index >= textured_face_count)? The forms reject
+ * such a file (order B always; OB2 also with no triangles, as ext did). Read
+ * from the oracle's own record of its decode.
+ */
+static int
+old_names_missing_triangle(const struct rec* old_rec)
+{
+    const uint8_t* b = NULL;
+    int64_t n = 0;
+    if( !rec_find(old_rec, "textured_face_count", &b, &n) || n != 8 )
+        return 0;
+    int64_t tc;
+    memcpy(&tc, b, sizeof(tc));
+    const uint8_t* tex = NULL;
+    const uint8_t* coords = NULL;
+    int64_t ntex = 0;
+    int64_t ncoords = 0;
+    if( !rec_find(old_rec, "face_textures", &tex, &ntex) || ntex <= 0 )
+        return 0;
+    if( !rec_find(old_rec, "face_texture_coords", &coords, &ncoords) || ncoords != ntex )
+        return 0;
+    for( int64_t i = 0; i < ntex / 2; i++ )
+    {
+        int16_t t;
+        int16_t c;
+        memcpy(&t, tex + i * 2, 2);
+        memcpy(&c, coords + i * 2, 2);
+        if( t != -1 && c != -1 && c >= tc )
+            return 1;
+    }
+    return 0;
+}
+
 /**
  * M1: walk two records field by field. A field may differ only if it is an
  * encode without a provenance whose OLD output does not read back as the
@@ -1047,6 +1103,7 @@ struct tally
     /* Exemptions taken (see "oracle exemptions"). */
     int m1_fields;
     int f1_overrun;
+    int f2_missing_triangle;
     int m24_prov_encode;
 };
 
@@ -1216,6 +1273,12 @@ compare_one(
             t->f1_overrun++;
             t->agree++;
         }
+        else if( oc == OLD_MODEL && !new_model && old_names_missing_triangle(&old_rec) )
+        {
+            /* F2: the oracle handed on a coordinate past the triangles. */
+            t->f2_missing_triangle++;
+            t->agree++;
+        }
         else if( new_model && records_agree_m1(&old_rec, &new_rec, new_model, &exempt_fields, diff,
                                                sizeof(diff)) )
         {
@@ -1279,10 +1342,11 @@ tally_print(
     printf(
         "   %s: %d inputs; old: %d model, %d null, %d UB | agree %d, disagree %d | "
         "UB: new rejected %d, read as exact OB2 %d, new accepted %d | byte-exact %d\n"
-        "      exemptions: M1 encode fields %d, M2/M4 prov encodes %d, F1 overruns %d\n",
+        "      exemptions: M1 encode fields %d, M2/M4 prov encodes %d, F1 overruns %d, "
+        "F2 missing triangles %d\n",
         name, t->inputs, t->old_model, t->old_null, t->old_ub, t->agree, t->disagree,
         t->ub_new_rejected, t->ub_rescued, t->ub_new_accepted, t->byte_exact, t->m1_fields,
-        t->m24_prov_encode, t->f1_overrun);
+        t->m24_prov_encode, t->f1_overrun, t->f2_missing_triangle);
 }
 
 /* ========================================================== sample corpus === */

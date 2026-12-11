@@ -200,7 +200,9 @@ model_mat_encode_body(
     else
     {
         model_enc_header_derive(h, model);
-        h->has_face_textures = model->face_textures != NULL;
+        /* All -1 is no textures (model_forms.h), and the mat decoder rejects
+         * a face-texture column with nothing in it. */
+        h->has_face_textures = model_enc_any_textured(model);
         h->has_animaya = model->animaya_group_counts != NULL;
     }
     if( !model_enc_header_satisfied(h, model) || !model_enc_header_satisfied_order_b(h, model) ||
@@ -210,7 +212,7 @@ model_mat_encode_body(
     bool ok = model_enc_vertices(s, model);
     ok = ok && model_enc_face_indices(s, model, prov);
     ok = ok && model_enc_render_types(s, h, model);
-    ok = ok && model_enc_face_columns_split(s, h, model);
+    ok = ok && model_enc_face_columns_split(s, h, model, true);
     ok = ok && model_enc_face_columns_common(s, h, model);
     ok = ok && model_enc_vertex_skins(s, h, model);
     ok = ok && model_enc_animaya(s, h, model);
