@@ -68,7 +68,8 @@ struct RSCache_TextureForm
 struct RSCache_ProcTexForm
 {
     const char* name;
-    /** NULL for a record with no operations or a bad count. A graph that
+    /** NULL for a record with no operations or a bad count, and for one
+     *  whose reads run past its end (a truncated record). A graph that
      *  reaches an operation type or field it does not know stops there and is
      *  returned with a short `_consumed`. */
     struct RSCache_Dat2ProcTexture* (*new_decode)(
@@ -81,7 +82,8 @@ struct RSCache_ProcTexForm
 struct RSCache_MaterialForm
 {
     const char* name;
-    /** NULL for fewer than two bytes. */
+    /** NULL for fewer than two bytes, and for a table whose columns run past
+     *  its end (a truncated table). */
     struct RSCache_Dat2MaterialTable* (*new_decode)(
         const uint8_t* data,
         int data_size);

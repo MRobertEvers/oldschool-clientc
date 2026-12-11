@@ -606,6 +606,48 @@ static int g_proctex_decoded = 0;
 static int g_proctex_stopped = 0;
 static int g_material_ext = 0;
 
+/*
+ * EXEMPTION (G7): a record whose reads run past its end was returned complete
+ * by the old decoders (the reads gave 0); the new ones return NULL. Witness:
+ * the new form, given the same bytes followed by zeros (what the old reads
+ * saw past the end), reads beyond the record's last byte.
+ */
+static int g_g7_exempt = 0;
+
+static uint8_t*
+zero_padded(const struct bytes* b, int pad)
+{
+    uint8_t* p = calloc((size_t)b->size + (size_t)pad, 1);
+    assert(p);
+    if( b->size > 0 )
+        memcpy(p, b->exact, (size_t)b->size);
+    return p;
+}
+
+static bool
+proctex_runs_past_end(const struct RSCache* prof, const struct bytes* b)
+{
+    uint8_t* p = zero_padded(b, 1 << 16);
+    struct RSCache_Dat2ProcTexture* t =
+        RSCache_Dat2ProcTextureNewDecodeProfile(prof, (const char*)p, b->size + (1 << 16), 77);
+    bool past = t && t->_consumed > b->size;
+    RSCache_Dat2ProcTextureFree(t);
+    free(p);
+    return past;
+}
+
+static bool
+material_runs_past_end(const struct RSCache* prof, const struct bytes* b)
+{
+    uint8_t* p = zero_padded(b, 1 << 16);
+    struct RSCache_Dat2MaterialTable* t =
+        RSCache_Dat2MaterialTableNewDecodeProfile(prof, (const char*)p, b->size + (1 << 16));
+    bool past = t && t->_consumed > b->size;
+    RSCache_Dat2MaterialTableFree(t);
+    free(p);
+    return past;
+}
+
 static void
 proctex_check(const struct bytes* b)
 {
@@ -617,7 +659,10 @@ proctex_check(const struct bytes* b)
             Old_Dat2ProcTextureNewDecode((const char*)b->slack, b->size, 77, flags);
         struct RSCache_Dat2ProcTexture* n =
             RSCache_Dat2ProcTextureNewDecodeProfile(prof, (const char*)b->exact, b->size, 77);
-        RSCACHE_CHECK(proctex_eq(o, n));
+        if( o && !n && proctex_runs_past_end(prof, b) )
+            g_g7_exempt++;
+        else
+            RSCACHE_CHECK(proctex_eq(o, n));
         if( n && n->_consumed == b->size )
             g_proctex_decoded++;
         else if( n )
@@ -638,7 +683,10 @@ material_check(const struct bytes* b)
             Old_Dat2MaterialTableNewDecode((const char*)b->slack, b->size, flags);
         struct RSCache_Dat2MaterialTable* n =
             RSCache_Dat2MaterialTableNewDecodeProfile(prof, (const char*)b->exact, b->size);
-        RSCACHE_CHECK(material_table_eq(o, n));
+        if( o && !n && material_runs_past_end(prof, b) )
+            g_g7_exempt++;
+        else
+            RSCACHE_CHECK(material_table_eq(o, n));
         if( n && n->has_extended )
             g_material_ext++;
         Old_Dat2MaterialTableFree(o);
@@ -778,6 +826,8 @@ test_proctex(void)
         bytes_free(&b);
     }
     printf("  materials: %d decodes with the extended block\n", g_material_ext);
+    printf("  exempt: %d truncated programs / tables now refused (G7)\n", g_g7_exempt);
+    RSCACHE_CHECK(g_g7_exempt > 0);
     RSCACHE_CHECK(g_material_ext > 100);
 }
 

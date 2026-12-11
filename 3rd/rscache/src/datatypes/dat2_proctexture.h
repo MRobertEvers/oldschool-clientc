@@ -492,7 +492,7 @@ RSCache_Dat2UsesProcTextures(
     bool materials_table_present);
 
 /** Decode the materials table in the form the profile's revision table names. NULL for
- *  fewer than two bytes. */
+ *  fewer than two bytes or a table that runs past its end. */
 struct RSCache_Dat2MaterialTable*
 RSCache_Dat2MaterialTableNewDecodeProfile(
     const struct RSCache* cache,
@@ -503,8 +503,9 @@ void
 RSCache_Dat2MaterialTableFree(struct RSCache_Dat2MaterialTable* table);
 
 /** Decode one texture program in the form the profile's revision table names. NULL for
- *  an empty record or a bad operation count; an unknown operation type or field stops the
- *  graph there with a short `_consumed`. */
+ *  an empty record, a bad operation count, or a record whose reads run past its end (a
+ *  truncated record); an unknown operation type or field stops the graph there with a
+ *  short `_consumed`. */
 struct RSCache_Dat2ProcTexture*
 RSCache_Dat2ProcTextureNewDecodeProfile(
     const struct RSCache* cache,

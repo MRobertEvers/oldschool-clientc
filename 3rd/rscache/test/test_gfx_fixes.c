@@ -15,6 +15,9 @@
  *       plane the v2 rule rewrote, and palette entries stored as 0 are kept.
  *   G6  A truncated sprite pack decoded with zeros, and a header's crop size
  *       sized the planes before any byte was checked: now NULL.
+ *   G7  A procedural texture program or materials table cut short decoded
+ *       with zeros for what was missing and was returned complete: a read
+ *       past the end (the buffer's short-read latch) is now NULL.
  */
 #include "rscache_test.h"
 
@@ -419,6 +422,93 @@ test_g3_rasterizer(void)
     RSCACHE_CHECK_EQ(g_live, live);
 }
 
+static void
+test_g7_proctex_truncated(void)
+{
+    RSCACHE_TEST_GROUP("G7: a truncated procedural texture or materials table is refused");
+    static const char* const k_profiles[] = { "rs530", "rs643" };
+    for( size_t p = 0; p < sizeof(k_profiles) / sizeof(k_profiles[0]); p++ )
+    {
+        struct RSCache prof;
+        RSCACHE_CHECK(RSCache_ProfileByName(k_profiles[p], &prof));
+        bool v2 = RSCache_ProfileRev(&prof)->gfx.proctex == &RSCACHE_PROCTEX_V2;
+        /* Two operations: a constant (type 0, field 0 = 0x80) and an
+         * arithmetic (type 7, field 0 = 1) wired to it twice; the selectors;
+         * the ten-byte tail. */
+        uint8_t rec[64];
+        int n = 0;
+        rec[n++] = 2;
+        rec[n++] = 0, rec[n++] = 0, rec[n++] = 0, rec[n++] = 1, rec[n++] = 0, rec[n++] = 0x80;
+        rec[n++] = 1, rec[n++] = 7, rec[n++] = 0, rec[n++] = 1, rec[n++] = 0, rec[n++] = 1;
+        rec[n++] = 0, rec[n++] = 0;
+        rec[n++] = 1, rec[n++] = 0;
+        if( v2 )
+            rec[n++] = 0;
+        int selectors_end = n;
+        static const uint8_t k_tail[] = { 1, 0, 1, 1, 2, 0xFE, 3, 0x22, 4, 1 };
+        memcpy(rec + n, k_tail, sizeof(k_tail));
+        n += (int)sizeof(k_tail);
+
+        struct RSCache_Dat2ProcTexture* t =
+            RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, n, 5);
+        RSCACHE_CHECK(t != NULL);
+        if( t )
+        {
+            RSCACHE_CHECK_EQ(t->_consumed, n);
+            RSCACHE_CHECK_EQ(t->operation_count, 2);
+            RSCACHE_CHECK_EQ(t->colour_op, 1);
+            RSCACHE_CHECK_EQ(t->anim_u, -2);
+            RSCACHE_CHECK(t->has_trailing);
+        }
+        RSCache_Dat2ProcTextureFree(t);
+
+        /* The program without its (optional) tail is whole. */
+        t = RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, selectors_end, 5);
+        RSCACHE_CHECK(t != NULL);
+        if( t )
+            RSCACHE_CHECK_EQ(t->_consumed, selectors_end);
+        RSCache_Dat2ProcTextureFree(t);
+
+        /* Every cut before the last selector is a truncated program. */
+        int refused = 0;
+        for( int len = 1; len < selectors_end; len++ )
+        {
+            t = RSCache_Dat2ProcTextureNewDecodeProfile(&prof, (const char*)rec, len, 5);
+            if( !t )
+                refused++;
+            RSCache_Dat2ProcTextureFree(t);
+        }
+        RSCACHE_CHECK_EQ(refused, selectors_end - 1);
+
+        /* Materials: two present materials, the base columns only. */
+        uint8_t mat[64];
+        int m = 0;
+        mat[m++] = 0, mat[m++] = 2, mat[m++] = 1, mat[m++] = 1;
+        int columns = RSCache_ProfileRev(&prof)->gfx.materials == &RSCACHE_MATERIAL_V1 ? 8 : 7;
+        for( int c = 0; c < columns * 2; c++ )
+            mat[m++] = (uint8_t)(c + 1);
+        mat[m++] = 0x12, mat[m++] = 0x34, mat[m++] = 0x56, mat[m++] = 0x78;
+        struct RSCache_Dat2MaterialTable* table =
+            RSCache_Dat2MaterialTableNewDecodeProfile(&prof, (const char*)mat, m);
+        RSCACHE_CHECK(table != NULL);
+        if( table )
+        {
+            RSCACHE_CHECK_EQ(table->_consumed, m);
+            RSCACHE_CHECK_EQ(table->materials[1].average_hsl, 0x5678);
+        }
+        RSCache_Dat2MaterialTableFree(table);
+        refused = 0;
+        for( int len = 2; len < m; len++ )
+        {
+            table = RSCache_Dat2MaterialTableNewDecodeProfile(&prof, (const char*)mat, len);
+            if( !table )
+                refused++;
+            RSCache_Dat2MaterialTableFree(table);
+        }
+        RSCACHE_CHECK_EQ(refused, m - 2);
+    }
+}
+
 int
 main(void)
 {
@@ -433,6 +523,7 @@ main(void)
     test_g6_truncated();
     test_g4_f4_textures();
     test_g3_rasterizer();
+    test_g7_proctex_truncated();
 
     RSCACHE_TEST_GROUP("nothing the tests decoded is still allocated");
     RSCACHE_CHECK_EQ(g_live, 0);
