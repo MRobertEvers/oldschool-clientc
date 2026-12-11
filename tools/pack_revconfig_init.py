@@ -508,17 +508,17 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                               % (pure_assets_file, index, gid, redirects[(index, gid)][0],
                                  name, f))
                 candidates.append("asset %d %d %s" % (index, gid, name))
-                if index in inventory.get("named", ()) and not attr:
-                    # The cache's group keeps the tree name's hash.
-                    attr = 'hashname("%s")' % name.replace("\\", "\\\\").replace('"', '\\"')
-                name = "%s/%s" % (out_name, name)
+            # The fields after the name, as a tree's pack line has them
+            # (3rd/rscache/src/rscache_packline.h): the name hash the tree's
+            # line states, then, for a redirect, where its files are. The
+            # name stays the tree's: scripts and the name hash know it by that.
+            fields = ""
             if attr:
-                # The tree line's field as written: one grammar for both.
-                attr = HASH_ATTR.match(attr).group(1)
+                fields += " " + HASH_ATTR.match(attr).group(1)
                 stats["hashes"] += 1
-                lines.append("%d = %s %s" % (gid, name, attr))
-            else:
-                lines.append("%d = %s" % (gid, name))
+            if (index, gid) in redirects:
+                fields += ' file("%s/%s")' % (out_name, name)
+            lines.append("%d = %s%s" % (gid, name, fields))
         files[f] = header % f + "\n".join(lines) + "\n"
         client_packs[index] = f
 

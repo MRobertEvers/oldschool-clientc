@@ -344,7 +344,7 @@ class Tree(unittest.TestCase):
     def test_pure_asset_redirect(self):
         """pack/<rev>_pure_assets.txt: the pure client packs the cache's copy
         of a group the tree edited, from <dir>/<rev>/<name>; named indexes keep
-        the original name's hash."""
+        the original name, so its hash and the scripts' references stay."""
         put(self.root, "pack/osrs243/pure_assets.txt",
             "// generated\n7 0 npc/goblin models\n")
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
@@ -354,7 +354,7 @@ class Tree(unittest.TestCase):
         out = os.path.join(self.root, "pack/osrs243")
         self.assertIn("assets = pure_assets.txt", read(out, "pack_revconfig_osrs243.ini"))
         self.assertEqual(body(read(out, "7_models.pack")),
-                         ['0 = osrs243/npc/goblin hashname("npc/goblin")', "1 = npc/hans"])
+                         ['0 = npc/goblin file("osrs243/npc/goblin")', "1 = npc/hans"])
         self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
 
     def test_edits_are_named(self):
