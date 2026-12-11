@@ -20,6 +20,7 @@
 #include "reference_table.h"
 #include "datatypes/dat2_component.h"
 #include "datatypes/dat2_sprites.h"
+#include "cp_sprite.h"
 #include "datatypes/dat2_texture.h"
 
 #include <assert.h>
@@ -3172,8 +3173,12 @@ const struct CP_AssetCodec cp_codec_script = { "cs2", NULL, script_write, script
  * palette does not contain (someone edited the BMP) takes the nearest entry, and
  * says so.
  *
- * Alpha rides in the BMP: `bmp_write_file` writes 32-bit BGRA, so the sprite's
- * own alpha plane survives without a second sidecar.
+ * Alpha rides in the BMP: `bmp_write_file` writes 32-bit BGRA. It is the alpha
+ * the client draws, read the way the cache's revision table says
+ * (cp_sprite.h): a 232+ OldSchool pack shows every non-zero index opaque
+ * whatever its stored plane says, as the client does. Such a plane is then not
+ * carried back -- the read-back writes the alphas the BMP shows -- which is
+ * why this codec is on the semantic bar.
  *
  * Decode with RSCACHE_SPRITELOAD_FLAG_NONE — normalising rewrites the pack in
  * place, turning crop sizes into memory sizes and zeroing the offsets, so an
@@ -3191,8 +3196,7 @@ sprite_write(
     int file_count,
     const char* path_stem)
 {
-    struct RSCache_Dat2SpritePack* pack =
-        RSCache_Dat2SpritePackNewDecode(payload, size, RSCACHE_SPRITELOAD_FLAG_NONE);
+    struct RSCache_Dat2SpritePack* pack = cp_sprite_pack_decode(&ctx->profile, payload, size);
     if( !pack || pack->count <= 0 )
     {
         RSCache_Dat2SpritePackFree(pack);
@@ -3232,18 +3236,8 @@ sprite_write(
         if( pixels_count <= 0 )
             continue;
         int* pixels = malloc((size_t)pixels_count * sizeof(int));
-        if( !pixels )
-        {
-            ok = 0;
-            break;
-        }
-        for( int p = 0; p < pixels_count; p++ )
-        {
-            int index = sprite->palette_pixels[p];
-            int rgb = (index >= 0 && index < pack->palette_length) ? pack->palette[index] : 0;
-            int alpha = sprite->pixel_alphas ? sprite->pixel_alphas[p] : (index != 0 ? 255 : 0);
-            pixels[p] = (alpha << 24) | (rgb & 0xFFFFFF);
-        }
+        assert(pixels);
+        cp_sprite_bmp_pixels(pack, i, pixels);
         snprintf(path, sizeof(path), "%s/%d.bmp", path_stem, i);
         bmp_write_file(path, pixels, sprite->crop_width, sprite->crop_height);
         free(pixels);

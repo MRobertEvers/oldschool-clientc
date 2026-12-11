@@ -151,6 +151,7 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_walk.c \
 	$(TOOLS)/cachepack/cp_merge.c \
 	$(TOOLS)/cachepack/cp_decode.c \
+	$(TOOLS)/cachepack/cp_sprite.c \
 	$(TOOLS)/cachepack/cp_incremental.c \
 	$(TOOLS)/cachepack/cp_revconfig.c \
 	$(TOOLS)/cachepack/config/cp_flo.c \
