@@ -159,6 +159,8 @@ struct ToriRSServerSaveLoadStats
     int renames;
     /** Tokens written as a number: a save from before names. */
     int numeric;
+    /** Of those, ours: named by the old-id record (port/save_old_ids.compack). */
+    int old_ids;
 };
 
 void

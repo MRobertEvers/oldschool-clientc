@@ -1890,6 +1890,124 @@ pack_kind_for_type(const char* name)
 /* Renames                                                             */
 /* ------------------------------------------------------------------ */
 
+/* port/save_old_ids.compack: what our numbers meant before names. */
+struct SaveOldId
+{
+    enum ToriRSServerPackKind kind;
+    int id;
+    char* name;
+};
+
+static struct SaveOldId* g_save_old_ids;
+static int g_save_old_id_count;
+
+static int
+save_old_id_compare(
+    const void* a,
+    const void* b)
+{
+    const struct SaveOldId* x = a;
+    const struct SaveOldId* y = b;
+
+    if( x->kind != y->kind )
+        return x->kind < y->kind ? -1 : 1;
+    return x->id < y->id ? -1 : x->id > y->id;
+}
+
+static void
+save_old_ids_free(void)
+{
+    for( int i = 0; i < g_save_old_id_count; i++ )
+        ToriMem_Free(ToriMem_ServerContent(), g_save_old_ids[i].name);
+    ToriMem_Free(ToriMem_ServerContent(), g_save_old_ids);
+    g_save_old_ids = NULL;
+    g_save_old_id_count = 0;
+}
+
+void
+ToriRSServer_ContentLoadSaveOldIds(const char* path)
+{
+    FILE* file;
+    char raw[512];
+    int line_number = 0;
+    int capacity = 0;
+
+    assert(path);
+    save_old_ids_free();
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    while( fgets(raw, sizeof(raw), file) )
+    {
+        char* line = ToriRSServer_ContentCleanLine(raw);
+        char* rest = line;
+        char* name;
+        char* end;
+        long id;
+        enum ToriRSServerPackKind kind;
+        size_t size;
+
+        line_number++;
+        if( !*line )
+            continue;
+        while( *rest && !isspace((unsigned char)*rest) )
+            rest++;
+        if( *rest )
+            *rest++ = '\0';
+        while( isspace((unsigned char)*rest) )
+            rest++;
+        name = ToriRSServer_ContentSplitKeyValue(rest);
+        kind = pack_kind_for_type(line);
+        id = strtol(rest, &end, 10);
+        if( kind == TORIRSSERVER_PACK_COUNT || !*rest || *end || id < 0 || !name || !*name )
+        {
+            CONTENT_ERROR("%s:%d: an old id is `<type> <id>=<name>`\n", path, line_number);
+            continue;
+        }
+        if( g_save_old_id_count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 1024;
+            g_save_old_ids = (struct SaveOldId*)ToriMem_Realloc(
+                ToriMem_ServerContent(), g_save_old_ids, (size_t)capacity * sizeof(*g_save_old_ids));
+            assert(g_save_old_ids);
+        }
+        size = strlen(name) + 1;
+        g_save_old_ids[g_save_old_id_count].kind = kind;
+        g_save_old_ids[g_save_old_id_count].id = (int)id;
+        g_save_old_ids[g_save_old_id_count].name = (char*)ToriMem_Alloc(ToriMem_ServerContent(), size);
+        assert(g_save_old_ids[g_save_old_id_count].name);
+        memcpy(g_save_old_ids[g_save_old_id_count].name, name, size);
+        g_save_old_id_count++;
+    }
+    fclose(file);
+    if( g_save_old_id_count > 1 )
+        qsort(g_save_old_ids, (size_t)g_save_old_id_count, sizeof(*g_save_old_ids), save_old_id_compare);
+    for( int i = 1; i < g_save_old_id_count; i++ )
+    {
+        if( save_old_id_compare(&g_save_old_ids[i - 1], &g_save_old_ids[i]) == 0 )
+            CONTENT_ERROR("%s: %s %d is listed twice\n", path, ToriRSServer_ContentPackName(g_save_old_ids[i].kind),
+                          g_save_old_ids[i].id);
+    }
+}
+
+const char*
+ToriRSServer_ContentSaveOldIdName(
+    enum ToriRSServerPackKind kind,
+    int old_id)
+{
+    struct SaveOldId want;
+    const struct SaveOldId* found;
+
+    want.kind = kind;
+    want.id = old_id;
+    want.name = NULL;
+    if( g_save_old_id_count == 0 )
+        return NULL;
+    found = bsearch(&want, g_save_old_ids, (size_t)g_save_old_id_count, sizeof(*g_save_old_ids),
+                    save_old_id_compare);
+    return found ? found->name : NULL;
+}
+
 struct Rename
 {
     enum ToriRSServerPackKind kind;
@@ -4074,6 +4192,9 @@ content_load_symbols(
     {
         snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
         ToriRSServer_ContentLoadRenames(path);
+        /* What our numbers meant before names: the numeric-save path's alone. */
+        snprintf(path, sizeof(path), "%s/port/save_old_ids.compack", dir);
+        ToriRSServer_ContentLoadSaveOldIds(path);
     }
     if( cache )
         content_cache_server_only_bases(cache);
@@ -5173,6 +5294,7 @@ ToriRSServer_ContentFree(void)
     g_engine_alias_count = 0;
     ToriRSServer_ParamTableFree(&g_struct_overlay);
     renames_free();
+    save_old_ids_free();
     for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
     {
         pack_names_free(&g_packs[kind]);

@@ -1861,6 +1861,22 @@ Nothing on disk may hold an id the build assigned.
   tables the server booted with, so every existing save loads. The next
   write is by name. A number the tables do not have is a record the content
   lacks, and is kept like an unknown name.
+  - **Our own numbers need a record of what they meant.** Jagex's numbers
+    are still the cache's, but ours were handed out by the ledgers rule 3
+    deleted (`pack/<ns>.alloc`) and now sit in the server-only band, so a
+    save's `7501 = 1` named nothing after the migration (a returning
+    player lost their Theatre of Blood completions). `port/save_old_ids.compack`
+    is that record: one `<kind> <old id>=<name>` line per id of ours, for the
+    four kinds a save holds by number (varp, inv, obj, dbrow; enum, struct,
+    param and dbtable are never a save's key), written once by
+    `tools/save_old_ids.py` from the last ledgers (OSRS-Content 34d45c9646,
+    root and lanes; 1,950 varps, 86 invs, 562 objs, 9,048 dbrows, none of
+    them a cache id). It is a MIGRATION RECORD, not a name table: only the
+    numeric-save path reads it (`ToriRSServer_SaveId`, which
+    `--migrate-saves` and the login-time conversion share), never the packer
+    or the compiler, and it is never extended -- a record made after names
+    has no number on disk to translate. A number that neither the cache nor
+    this record names is still kept.
 - **Existing saves are migrated once, at the world's first start.**
   `torirsserver --migrate-saves <saves dir>` rewrites each save through the
   real loader and writer: it writes the save beside the original, reloads
