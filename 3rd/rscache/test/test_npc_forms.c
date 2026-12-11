@@ -672,14 +672,14 @@ rnd_params(struct RSCache_Params* params)
         {
             int64_t* v = RSCACHE_MALLOC(sizeof(int64_t));
             assert(v);
-            *v = ((int64_t)(int32_t)rnd() << 32) | rnd();
+            *v = (int64_t)(((uint64_t)rnd() << 32) | (uint64_t)(uint32_t)rnd());
             params->values[i] = v;
         }
         else
         {
             int* v = RSCACHE_MALLOC(sizeof(int));
             assert(v);
-            *v = (int)rnd() - (int)rnd();
+            *v = (int)(uint32_t)((uint32_t)rnd() - (uint32_t)rnd());
             params->values[i] = v;
         }
     }
