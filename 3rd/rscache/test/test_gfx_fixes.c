@@ -199,7 +199,7 @@ test_g1_palette_bound(void)
     RSCACHE_CHECK_EQ(pack->palette_length, 2);
     int* px = RSCache_Dat2SpriteGetPixels(&pack->sprites[0], pack->palette, pack->palette_length, 0);
     RSCACHE_CHECK(px == NULL);
-    RSCACHE_FREE(px);
+    RSCache_Dat2SpritePixelsFree(px);
     RSCache_Dat2SpritePackFree(pack);
 
     /* In range: the pixels. */
@@ -210,7 +210,7 @@ test_g1_palette_bound(void)
     RSCACHE_CHECK(px != NULL);
     if( px )
         RSCACHE_CHECK_EQ(px[0] & 0xFFFFFF, 0x112233);
-    RSCACHE_FREE(px);
+    RSCache_Dat2SpritePixelsFree(px);
     RSCache_Dat2SpritePackFree(pack);
 }
 

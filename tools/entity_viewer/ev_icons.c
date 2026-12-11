@@ -272,7 +272,7 @@ sprite_argb(
         out[i] = (uint32_t)pixels[i];
     *out_w = s->crop_width;
     *out_h = s->crop_height;
-    free(pixels);
+    RSCache_Dat2SpritePixelsFree(pixels);
     RSCache_Dat2SpritePackFree(pack);
     return out;
 }

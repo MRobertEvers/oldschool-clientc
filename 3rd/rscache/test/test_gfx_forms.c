@@ -1066,7 +1066,7 @@ sprite_compare_encode_stripped(const struct RSCache_Dat2SpritePack* pack)
             RSCACHE_CHECK(
                 memcmp(op, np, (size_t)s->crop_width * s->crop_height * sizeof(int)) == 0);
         free(op);
-        free(np);
+        RSCache_Dat2SpritePixelsFree(np);
     }
 }
 
