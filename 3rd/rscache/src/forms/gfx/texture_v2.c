@@ -5,7 +5,9 @@
  *   sprite id u16, average_hsl u16, opaque u8 (== 1), animation direction u8,
  *   animation speed u8
  *
- * Exact both ways. Short bytes read as zeros (the pre-forms codec, kept).
+ * Exact both ways. Fewer than seven bytes are rejected (F4; the pre-forms
+ * codec read them as zeros). Encode refuses a texture without exactly one
+ * sprite, or a field its width cannot carry.
  */
 
 static struct RSCache_Dat2Texture*
@@ -23,6 +25,8 @@ texture_v2_decode(
     def->opaque = g1(&buffer) == 1;
     def->animation_direction = g1(&buffer);
     def->animation_speed = g1(&buffer);
+    if( buffer.short_read )
+        return NULL;
 
     def->sprite_ids_count = 1;
     def->sprite_ids = RSCACHE_MALLOC(sizeof(int));
@@ -34,6 +38,18 @@ texture_v2_decode(
     return def;
 }
 
+static void
+texture_v2_put(
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_Dat2Texture* texture)
+{
+    p2_12(buffer, texture->sprite_ids[0]);
+    p2_12(buffer, texture->average_hsl);
+    p1(buffer, texture->opaque ? 1 : 0);
+    p1(buffer, texture->animation_direction);
+    p1(buffer, texture->animation_speed);
+}
+
 static uint32_t
 texture_v2_encode(
     const struct RSCache_Dat2Texture* texture,
@@ -42,15 +58,20 @@ texture_v2_encode(
 {
     assert(texture);
     assert(out);
+    /* The layout holds one sprite; the old encoder wrote sprite 0 (or 0 for
+     * none) and dropped the rest. */
+    if( texture->sprite_ids_count != 1 )
+        return 0;
+    assert(texture->sprite_ids);
 
     struct RSCache_Buffer buffer;
-    RSCache_BufferInit(&buffer, out, out_capacity);
+    RSCache_BufferInitProbe(&buffer);
+    texture_v2_put(&buffer, texture);
+    if( RSCache_BufferUnfit(&buffer) )
+        return 0;
 
-    p2_12(&buffer, texture->sprite_ids_count > 0 ? texture->sprite_ids[0] : 0);
-    p2_12(&buffer, texture->average_hsl);
-    p1(&buffer, texture->opaque ? 1 : 0);
-    p1(&buffer, texture->animation_direction);
-    p1(&buffer, texture->animation_speed);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    texture_v2_put(&buffer, texture);
     return buffer.position;
 }
 

@@ -50,13 +50,14 @@ struct RSCache_Dat2FontMetrics;
 struct RSCache_TextureForm
 {
     const char* name;
-    /** Fill a zeroed `def` from `length` bytes. Returns `def`. Short bytes read
-     *  as zeros (the pre-forms behaviour, kept). */
+    /** Fill a zeroed `def` from `length` bytes. Returns `def`, or NULL for a
+     *  record shorter than its layout (nothing left allocated in `def`). */
     struct RSCache_Dat2Texture* (*decode)(
         struct RSCache_Dat2Texture* def,
         const uint8_t* data,
         int length);
-    /** Bytes written. Asserts (through the buffer) when `out` is too small. */
+    /** Bytes written; 0 for a texture the layout cannot hold. Asserts
+     *  (through the buffer) when `out` is too small. */
     uint32_t (*encode)(
         const struct RSCache_Dat2Texture* texture,
         uint8_t* out,

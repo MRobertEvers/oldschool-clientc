@@ -369,9 +369,12 @@ texture_eq(const struct RSCache_Dat2Texture* a, const struct RSCache_Dat2Texture
         a->animation_speed != b->animation_speed )
         return false;
     int count = a->sprite_ids_count;
-    if( (a->sprite_types == NULL) != (b->sprite_types == NULL) )
+    /* EXEMPTION (G4): for count 0 the old decoder allocated zero-length
+     * arrays (malloc(0), NULL or not by platform); the new one leaves them
+     * NULL. Nothing is read through them either way. */
+    if( count > 0 && (a->sprite_types == NULL) != (b->sprite_types == NULL) )
         return false;
-    if( (a->transforms == NULL) != (b->transforms == NULL) )
+    if( count > 0 && (a->transforms == NULL) != (b->transforms == NULL) )
         return false;
     for( int i = 0; i < count; i++ )
     {
@@ -387,6 +390,17 @@ texture_eq(const struct RSCache_Dat2Texture* a, const struct RSCache_Dat2Texture
 
 static struct RSCache g_tex_profiles[64];
 static int g_tex_profile_count = 0;
+static int g_tex_f4 = 0;
+
+/* The bytes a record of `form` needs, read from its own count byte. */
+static int
+texture_need(const struct RSCache_TextureForm* form, const struct bytes* b)
+{
+    if( form == &RSCACHE_TEXTURE_V2 )
+        return RSCACHE_TEXTURE_V2_LENGTH;
+    int count = b->size > 3 ? b->exact[3] : 0;
+    return 4 + 2 * count + (count > 1 ? 2 * (count - 1) : 0) + 4 * count + 2;
+}
 
 static void
 texture_check(const struct bytes* b)
@@ -400,7 +414,15 @@ texture_check(const struct bytes* b)
             Old_Dat2TextureNewDecodeProfile(prof, (char*)b->slack, b->size);
         struct RSCache_Dat2Texture* n =
             RSCache_Dat2TextureNewDecodeProfile(prof, (char*)b->exact, b->size);
-        RSCACHE_CHECK(texture_eq(o, n));
+        /* EXEMPTION (F4): the old decoder read a short record's missing bytes
+         * as zeros; the new one rejects it. */
+        if( b->size < texture_need(RSCache_ProfileRev(prof)->gfx.texture, b) )
+        {
+            RSCACHE_CHECK(n == NULL);
+            g_tex_f4++;
+        }
+        else
+            RSCACHE_CHECK(texture_eq(o, n));
         if( n )
         {
             memset(a, 0xAA, sizeof(a));
@@ -420,8 +442,19 @@ texture_check(const struct bytes* b)
     memset(&nt, 0, sizeof(nt));
     ot._id = nt._id = 5;
     RSCACHE_CHECK(Old_Dat2TextureDecodeInplace(&ot, (char*)b->slack, b->size) == &ot);
-    RSCACHE_CHECK(RSCache_Dat2TextureDecodeInplace(&nt, (char*)b->exact, b->size) == &nt);
-    RSCACHE_CHECK(texture_eq(&ot, &nt));
+    if( b->size < texture_need(&RSCACHE_TEXTURE_V1, b) )
+    {
+        /* EXEMPTION (F4), as above; nothing is left allocated. */
+        RSCACHE_CHECK(RSCache_Dat2TextureDecodeInplace(&nt, (char*)b->exact, b->size) == NULL);
+        RSCACHE_CHECK(nt.sprite_ids == NULL);
+        RSCACHE_CHECK(nt.sprite_types == NULL);
+        RSCACHE_CHECK(nt.transforms == NULL);
+    }
+    else
+    {
+        RSCACHE_CHECK(RSCache_Dat2TextureDecodeInplace(&nt, (char*)b->exact, b->size) == &nt);
+        RSCACHE_CHECK(texture_eq(&ot, &nt));
+    }
     Old_Dat2TextureFreeInplace(&ot);
     RSCache_Dat2TextureFreeInplace(&nt);
 }
@@ -486,6 +519,8 @@ test_textures(void)
         texture_check(&b);
         bytes_free(&b);
     }
+    printf("  textures: %d short records rejected (F4)\n", g_tex_f4);
+    RSCACHE_CHECK(g_tex_f4 > 0);
 }
 
 /* ===================================================== proctex / materials === */

@@ -322,8 +322,8 @@ lc_texture_sprite(
         return NULL;
     /* Normalised: the pixel buffer comes back as the full canvas with index 0
      * in the border, which is the layout a rev-254 texture wants anyway. */
-    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecode(
-        bytes.data, bytes.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &ctx->src->profile, bytes.data, bytes.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     tool_bytes_free(&bytes);
     return pack;
 }

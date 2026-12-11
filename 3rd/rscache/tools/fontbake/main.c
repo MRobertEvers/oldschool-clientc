@@ -184,7 +184,8 @@ load_glyph_pack(
     /* FLAG_NONE, not NORMALIZE: normalising rewrites crop_* to the memory size
      * and zeroes the offsets, and the offsets are exactly what places a glyph
      * on its baseline. */
-    pack = RSCache_Dat2SpritePackNewDecode(raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NONE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &c->profile, raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NONE);
     tool_bytes_free(&raw);
     return pack;
 }

@@ -226,8 +226,11 @@ proc_load_sprite(struct EV_ProcCtx* ctx, int sprite_id)
         return;
     }
 
-    pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &ctx->cache->profile,
+        (const unsigned char*)archive->data,
+        archive->data_size,
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
 
     if( pack && pack->count > 0 )
@@ -672,7 +675,8 @@ load_sprite_backed(struct Tool_Dat2Cache* cache, struct EV_TextureSet* out, int 
                 ok = false;
                 break;
             }
-            packs[s] = RSCache_Dat2SpritePackNewDecode(
+            packs[s] = RSCache_Dat2SpritePackNewDecodeProfile(
+                &cache->profile,
                 (const unsigned char*)sprite_archive->data,
                 sprite_archive->data_size,
                 RSCACHE_SPRITELOAD_FLAG_NORMALIZE);

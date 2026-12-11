@@ -58,6 +58,9 @@ struct RSCache_Dat2Texture
  * discards a run of `count - 1` bytes after the sprite types, so their values are
  * already lost and re-encode as zero. Single-sprite records and all texture_v2
  * records are exact.
+ *
+ * Returns 0 for a texture the layout cannot hold: a field past its byte width,
+ * a negative sprite count, or (texture_v2) a sprite count other than 1.
  */
 uint32_t
 RSCache_Dat2TextureEncodeProfile(
@@ -66,6 +69,7 @@ RSCache_Dat2TextureEncodeProfile(
     uint8_t* out,
     uint32_t out_capacity);
 
+/** NULL for a record shorter than its layout. */
 struct RSCache_Dat2Texture*
 RSCache_Dat2TextureNewDecodeProfile(
     const struct RSCache* cache,
@@ -76,7 +80,8 @@ void
 RSCache_Dat2TextureFree(struct RSCache_Dat2Texture* texture);
 void
 RSCache_Dat2TextureFreeInplace(struct RSCache_Dat2Texture* texture);
-/** Decode a texture_v1 record into a zeroed `texture`. */
+/** Decode a texture_v1 record into a zeroed `texture`. NULL for a record
+ *  shorter than its layout, with nothing left allocated in `texture`. */
 struct RSCache_Dat2Texture*
 RSCache_Dat2TextureDecodeInplace(
     struct RSCache_Dat2Texture* texture,

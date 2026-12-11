@@ -356,7 +356,8 @@ ToriRS_FontFromDat2Archives(
     }
     RSCache_FileListFree(fl);
 
-    pack = RSCache_Dat2SpritePackNewDecode(
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        profile,
         (unsigned char const*)sprite_archive->data,
         sprite_archive->data_size,
         RSCACHE_SPRITELOAD_FLAG_NONE);

@@ -191,6 +191,8 @@ proctex_decode_rasterizer(
     int count = g1(buffer);
     int i;
 
+    /* G3: a repeated field 0 replaces the earlier shapes; free them. */
+    RSCACHE_FREE(op->u.rasterizer.shapes);
     op->u.rasterizer.shape_count = 0;
     op->u.rasterizer.shapes = NULL;
     if( count <= 0 )

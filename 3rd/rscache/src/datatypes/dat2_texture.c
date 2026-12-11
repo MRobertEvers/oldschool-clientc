@@ -40,7 +40,12 @@ RSCache_Dat2TextureNewDecodeProfile(
     assert(def);
     memset(def, 0, sizeof(struct RSCache_Dat2Texture));
 
-    return form->decode(def, (const uint8_t*)data, length);
+    if( !form->decode(def, (const uint8_t*)data, length) )
+    {
+        RSCACHE_FREE(def);
+        return NULL;
+    }
+    return def;
 }
 
 void

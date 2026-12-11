@@ -610,8 +610,11 @@ Task_Dat2TextureSpriteLoad_Run(
         PT_EXIT(&task->pt);
     }
 
-    pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        CacheProvider_Profile(&task->bc->base),
+        (const unsigned char*)archive->data,
+        archive->data_size,
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
 
     if( task->out_pack )

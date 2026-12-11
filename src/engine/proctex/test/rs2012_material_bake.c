@@ -990,8 +990,8 @@ bake_resolve_sprite(
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(context->disk, context->sprites_table, sprite_id);
     if( !archive ) return false;
-    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size,
+    struct RSCache_Dat2SpritePack* pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        RSCache_Dat2DiskProfile(context->disk), (const unsigned char*)archive->data, archive->data_size,
         RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )

@@ -153,7 +153,8 @@ load_pack(
      * baseline, so fontbake must keep them; chrome art is blitted as a whole
      * image, so the memory-sized frame with the offsets already applied is
      * exactly what a blit wants. */
-    pack = RSCache_Dat2SpritePackNewDecode(raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &c->profile, raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     tool_bytes_free(&raw);
     return pack;
 }

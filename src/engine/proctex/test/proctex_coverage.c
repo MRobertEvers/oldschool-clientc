@@ -224,8 +224,11 @@ bake_resolve_sprite(
         return false;
     /* NORMALIZE, matching the client's texture task: the generator samples a full-size
      * sprite, so a cropped one with offsets would sample the wrong pixels. */
-    pack = RSCache_Dat2SpritePackNewDecode(
-        (const unsigned char*)archive->data, archive->data_size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        RSCache_Dat2DiskProfile(ctx->disk),
+        (const unsigned char*)archive->data,
+        archive->data_size,
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )
     {

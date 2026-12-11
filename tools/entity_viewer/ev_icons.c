@@ -237,7 +237,8 @@ sprite_argb(
         return NULL;
     if( !tool_dat2_archive_bytes(c, table, archive, &raw) || raw.size <= 0 )
         return NULL;
-    pack = RSCache_Dat2SpritePackNewDecode(raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        &c->profile, raw.data, raw.size, RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     tool_bytes_free(&raw);
     if( !pack || pack->count < 1 )
     {
