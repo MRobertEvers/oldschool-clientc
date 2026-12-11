@@ -750,13 +750,18 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   not name. torirs's list is osrs243's plus `server/scripts/torirs/`
   (`make -C src torirsserver-scripts-torirs`, into
   `server/scripts/build_torirs`). Compiled, every script the two worlds
-  share is byte-identical; torirs has the 27 thistle scripts more.
+  share is byte-identical; torirs has the thistle and Halloween 2026
+  scripts more.
+- **Halloween 2026 is the torirs world's** (no lane since 2026-12-11):
+  its scripts, constants, varp sections, cast and spawn rows are in
+  `server/scripts/torirs/halloween2026/`. Its spawn rows sit under
+  `==== NPC event=halloween2026 ====` and stand only while the world event
+  is on (`TORIRSSERVER_EVENTS=halloween2026`, `::event`).
 - **A shared script calling into one world's content** does it through a
-  lane seam: `cooking.rs2` and biohazard's `chemist.rs2` call
+  seam: `cooking.rs2` and biohazard's `chemist.rs2` call
   `~hw26_sugar_on_range`, `~hw26_sugar_on_fire` and `~hw26_chemist`, which
-  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs when the
-  halloween2026 lane is off (osrs243, and torirs, which runs no lane today)
-  and the lane defines when it is on.
+  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs (osrs243). A
+  seam is weak, so torirs's own procs replace the stubs.
 - **Client keys in server sections: one list, only shrinking.** A server
   section states server keys only. Where it still states a key the client
   reads for a record the cache holds, the (type, key, record) must be in
@@ -893,7 +898,10 @@ follow, and the list above exists only until the content meets them:
 
 `torirs` holds the custom settings script, halloween 2026 and thistlewick,
 and what the old live lane carried, which the owner confirmed stays: the
-login-screen picture, sprites and song, the fps-cap scripts and enum_3504.
+fps-cap scripts and enum_3504. The login-screen picture, sprites and song
+stay on screen, but torirs no longer carries copies of them: its twelve
+files were byte-identical to cache.osrs243's own groups, so it names the
+shared files (pack/torirs/PROVENANCE.md).
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
 
