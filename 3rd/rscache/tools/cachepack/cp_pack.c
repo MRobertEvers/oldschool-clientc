@@ -253,9 +253,11 @@ ck_push(
  * records: one record, two sections"): a key the client reads in a later
  * root is refused unless `[sources] client_keys` lists it as debt the owner
  * has not ruled on, and a listed one whose value is now the cache's is
- * refused too (the line and the entry go). `param` lines are not checked: the
- * server's own values for the cache's params (attackrate and the rest) are
- * the server section's by ruling. A world's own client folder states client
+ * refused too (the line and the entry go). A `param` line is keyed
+ * `param:<name>` and checked only where the cache's copy of the record states
+ * that param with another value: a param the cache copy lacks (the server's
+ * own, or a Jagex param the server adds) never reaches the client, and an
+ * equal one changes nothing. A world's own client folder states client
  * sections and is not checked.
  */
 static int
@@ -280,7 +282,6 @@ client_keys_check(
             char marker[PATH_MAX + 16];
             struct stat st;
 
-            snprintf(marker, sizeof(marker), "%s/.revision", root);
             if( realpath(ctx->client_roots[r], root) && strcmp(root, dir) == 0 &&
                 (snprintf(marker, sizeof(marker), "%s/.revision", root), stat(marker, &st) == 0) )
                 return 1;
@@ -304,17 +305,46 @@ client_keys_check(
             char entry[512];
             char* const* found;
 
-            if( strcmp(key, "param") == 0 || !cp_merge_client_key(merged, key) )
-                continue;
-            for( int k = 0; rec && k < rec->count; k++ )
+            if( strcmp(key, "param") == 0 )
             {
-                if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, key) == 0 )
+                /* A param is keyed by its name, not by `param`. Only a VALUE the
+                 * cache's own copy states differently is a client disagreement:
+                 * a param the cache copy lacks (a server param, or a Jagex param
+                 * the server adds) never reaches the client, and a restated
+                 * equal value (a generated combat block) changes nothing. */
+                const char* comma = strchr(value, ',');
+                size_t name_len = comma ? (size_t)(comma - value) : strlen(value);
+
+                for( int k = 0; k < rec->count; k++ )
                 {
-                    cache = rec->lines[k].value;
-                    break;
+                    const char* cv = rec->lines[k].value;
+
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, "param") == 0 &&
+                        strncmp(cv, value, name_len) == 0 && cv[name_len] == ',' )
+                    {
+                        cache = cv;
+                        break;
+                    }
                 }
+                if( !cache || strcmp(cache, value) == 0 )
+                    continue;
+                snprintf(entry, sizeof(entry), "%s %s param:%.*s", type, block->debugname,
+                         (int)name_len, value);
             }
-            snprintf(entry, sizeof(entry), "%s %s %s", type, block->debugname, key);
+            else
+            {
+                if( !cp_merge_client_key(merged, key) )
+                    continue;
+                for( int k = 0; k < rec->count; k++ )
+                {
+                    if( rec->lines[k].rank == 0 && strcmp(rec->lines[k].key, key) == 0 )
+                    {
+                        cache = rec->lines[k].value;
+                        break;
+                    }
+                }
+                snprintf(entry, sizeof(entry), "%s %s %s", type, block->debugname, key);
+            }
             if( ctx->client_keys_write[0] )
             {
                 if( cache && strcmp(cache, value) == 0 )

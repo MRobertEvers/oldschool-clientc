@@ -734,18 +734,35 @@ and built by `make -C src torirsserver-servcache-torirs`; `build_package.py
   `pack/osrs243/server_client_keys.txt` (`[sources] client_keys`, read by
   osrs243 and torirs; OS1 has none and stays strict). The build refuses an
   unlisted one, an entry no server section states any more, and one whose
-  value is now the cache's, so the list cannot grow or go stale. `param`
-  lines are not checked (the server's values for the cache's params are the
-  server section's by ruling), and a record only the tree has, or one a
-  world's own client folder states, never needs listing. Written once on
-  2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`), after deleting the 446 lines
-  that only repeated the cache's value (the server pack is unchanged by
-  that). 11,505 entries, two open decisions:
+  value is now the cache's, so the list cannot grow or go stale. A record
+  only the tree has, or one a world's own client folder states, never needs
+  listing. A `param` line is listed as `param:<name>`, and only where the
+  cache's copy of the record states that param with another value. Measured
+  2026-12-11 against `configs/all.*`, per type:
+
+  | type | (i) param not Jagex's | (ii) Jagex param the cache copy lacks | (iii) Jagex param, other value | equal to the cache |
+  | --- | --- | --- | --- | --- |
+  | npc | 182,688 | 24,745 | 73 | 5,677 |
+  | obj | 680,196 | 0 | 0 | 0 |
+  | loc | 372,780 | 0 | 0 | 0 |
+  | struct | 0 | 0 | 0 | 0 |
+
+  (i) and (ii) never reach the client (it is the cache's record), so they
+  are not listed. (ii) is the combat block `gen_npc_stats.py` writes
+  (attackrate 14,114, rangedefence 1,547, ...). The equal lines are that
+  same generated block restating the cache, and are left alone. The 73 in
+  (iii) are listed (attackrate, the defences, strengthbonus and the rest),
+  most from `combat_stats.generated.npc`, a few hand-set in quest npc files.
+
+  The list was written once on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`),
+  after deleting the 446 lines that only repeated the cache's value (the
+  server pack is unchanged by that). 11,578 entries, three open decisions:
 
   | group | entries | the decision |
   | --- | --- | --- |
   | values no player sees | loc category 4,524; loc desc 3,475; npc desc 3,107; varc type 197; obj category 88; param autodisable 14 | whether the server's become a server-only key of their own name |
-  | fields a player sees | loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
+  | npc params the cache states otherwise | 73 `npc <record> param:<name>` | the cache's value, or the server's kept as a server-only param |
+| fields a player sees | loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
