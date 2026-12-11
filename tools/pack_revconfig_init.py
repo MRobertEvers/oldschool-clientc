@@ -47,20 +47,17 @@ What it states, and where each fact comes from:
                       those files and the included lanes' `configs`), and
                       `[sources] spawns` naming the directory.
   name tables         `configs/all.<type>.compack` is listed unchanged
-                      (pinned: the cache's ids). An `.alloc` ledger whose
-                      names are all server-only is listed unchanged too. A
-                      ledger that mixes the two sides cannot be: side comes
-                      from the pack that lists a table, so its client lines
-                      and its server lines are written to two tables here
-                      (`tables/<type>.client.alloc`, `tables/...server.alloc`),
-                      every line still pinned at the ledger's id.
-  routing             Today's rule (cachepack's routing_client_member): a
-                      record is the client's when it is in the cache's member
-                      index or `pack/<type>.client` names it; an `.alloc`
-                      record `pack/<type>.client` does not name is the
-                      server's. `pack/<type>.server` decides nothing about
-                      which cache holds a record (it says which records have
-                      a server half), so it is not read.
+                      (pinned: the cache's ids). Our names
+                      (`pack/<type>.names`, the root's and each lane's) are
+                      read through tools/name_ids.py, with the ids the build
+                      gives them (rscache_nameids.h), and written to two
+                      tables per type: `tables/<type>.client.names` (a name
+                      the root's table pins: a client cache holds it) and
+                      `tables/<tag><type>.server.names` (every other), each
+                      line `id=name`.
+  routing             A record is the client's when the cache's member index
+                      holds it or a table of ours pins it; every other name
+                      of ours is server-only (0x01000000 + n).
   [sources]           The content root, the base cache, its profile name
                       (meta.ini rev_name), the record-block
                       directories in rank order and the lanes a bake

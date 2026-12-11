@@ -336,7 +336,7 @@ class Tree(unittest.TestCase):
         # Every name is still the server's, client table first.
         self.assertEqual(npc[0], "tables/npc.cache.compack")
         self.assertIn("tables/npc.tree.compack", npc)
-        self.assertIn("tables/npc.client.alloc", npc)
+        self.assertIn("tables/npc.client.names", npc)
         gv = body(read(out, "24_gamevals.pack"))
         self.assertNotIn("14 = gameval_14", gv)
         self.assertIn("10 = gameval_10", gv)
@@ -345,7 +345,7 @@ class Tree(unittest.TestCase):
         self.assertIn("record npc 27400 td_melee", cands)
         self.assertIn("group 7 1 npc/hans", cands)
         self.assertIn("group 24 14 gameval_14", cands)
-        self.assertNotIn("record npc 27401 td_server", cands)  # never the client's
+        self.assertNotIn("record npc 16777216 td_server", cands)  # never the client's
         self.assertEqual(stats["candidates"], len(cands))
 
     def test_pure_asset_redirect(self):
