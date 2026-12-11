@@ -10898,6 +10898,15 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 #   torirsserver-servcache-torirs  pack/torirs: the live world, the 243 cache
 #                                  plus exactly configs/torirs and the files
 #                                  under <kind>/torirs its pack lines name.
+#
+# Neither reads a base cache: both are --exact, every group restated from
+# pack/osrs243/*.groups (the torirs layout reads them through `statements`).
+# A group a layout does not change is therefore the 243 cache's own bytes,
+# and a player holding that cache downloads only the groups the world
+# changes (10 for torirs on 2026-12-11). A --base build is not offered: it
+# decodes to the same records but re-compresses every group it copies
+# (121,653 of them), so it cannot be checked equal and would make every
+# player download the whole cache.
 .PHONY: torirsserver-servcache torirsserver-servcache-torirs
 torirsserver-servcache:
 	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else; for the live world's client use make torirsserver-servcache-torirs"
@@ -10926,14 +10935,14 @@ torirsserver-scripts-torirs: sscompile
 		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
 torirsserver-servcache-torirs:
-	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire): cache.$(OSRS_REV) with the world's own records and files over it"
+	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire, --exact, no base cache): cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change"
 	@$(MAKE) --no-print-directory torirsserver-scripts
 	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(SERVCACHE_WORLD_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_WORLD_NAME)/pack_revconfig_$(SERVCACHE_WORLD_NAME).ini \
-		--base $(TORIRSSERVER_CACHE_BASE) \
+		--exact \
 		--client-out $(SERVCACHE_WORLD_OUT)/client --server-out $(SERVCACHE_WORLD_OUT)/server \
 		--state $(SERVCACHE_WORLD_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_WORLD_OUT)/client \
