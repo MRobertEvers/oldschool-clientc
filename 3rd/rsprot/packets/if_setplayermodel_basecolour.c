@@ -254,7 +254,7 @@ const RsprotVersionRange rsprot_if_setplayermodel_basecolour_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v20_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v21_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v22_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v22_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v22_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v23_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_setplayermodel_basecolour_v24_out },
 };

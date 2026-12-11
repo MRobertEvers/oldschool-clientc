@@ -1,5 +1,5 @@
 /*
- * obj_osrs_wide_v1: obj_osrs_v5 with WIDE obj ids (docs/PACK_REVCONFIG.md,
+ * obj_osrs_wide_v2: obj_osrs_v5 with WIDE obj ids (docs/PACK_REVCONFIG.md,
  * "Wide ids on the client"): the cert (97/98), bought (139/140) and
  * placeholder (148/149) links and the count variants' obj ids (100-109) are
  * four bytes. Not a Jagex layout: a pack revconfig with `[ids] wide = obj` (or
@@ -11,7 +11,7 @@
 #include "obj_forms.h"
 
 // clang-format off
-#define OBJ_OSRS_WIDE_V1_ROWS(F, ROW, PUT)                                                                                 \
+#define OBJ_OSRS_WIDE_V2_ROWS(F, ROW, PUT)                                                                                 \
     ROW(F, 1,   RSCACHE_OBJ_FIELD_MODEL,               obj_inv_model_u16_get,        NULL)                            \
     ROW(F, 44,  RSCACHE_OBJ_FIELD_MODEL,               obj_inv_model_i32_get,        obj_inv_model_wide_put)          \
     ROW(F, 2,   RSCACHE_OBJ_FIELD_NAME,                obj_name_get,                 obj_name_put)                    \
@@ -95,19 +95,19 @@
     ROW(F, 202, RSCACHE_OBJ_FIELD_ENTITY_COND_SUB_OPS, obj_entity_cond_sub_op_get,   NULL)                            \
     PUT(F, 200, RSCACHE_OP_NO_FIELD,                                                 obj_entity_ops_put)              \
     ROW(F, 249, RSCACHE_OBJ_FIELD_PARAMS,              obj_params_get,               obj_params_put)                  \
-    ROW(F, 161, RSCACHE_OBJ_FIELD_OP161,               obj_op161_get,                obj_op161_put)                   \
+    ROW(F, 161, RSCACHE_OBJ_FIELD_OP161,               obj_op161_i32_get,                obj_op161_i32_put)                   \
     ROW(F, 251, RSCACHE_OBJ_FIELD_OP251,               obj_op251_get,                obj_code_put)
 // clang-format on
 
-RSCACHE_OP_FORM_TABLES(obj_osrs_wide_v1, OBJ_OSRS_WIDE_V1_ROWS)
+RSCACHE_OP_FORM_TABLES(obj_osrs_wide_v2, OBJ_OSRS_WIDE_V2_ROWS)
 
-const struct RSCache_OpForm obj_osrs_wide_v1 = {
-    .name = "obj_osrs_wide_v1",
-    RSCACHE_OP_FORM_ROWS(obj_osrs_wide_v1),
+const struct RSCache_OpForm obj_osrs_wide_v2 = {
+    .name = "obj_osrs_wide_v2",
+    RSCACHE_OP_FORM_ROWS(obj_osrs_wide_v2),
     .record_size = sizeof(struct RSCache_Dat2ConfigObj),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigObj, present),
     .record_init = obj_init,
     .unknown = NULL,
     .finish = obj_finish_consumed,
-    .encode_check = obj_osrs_wide_v1_encode_check,
+    .encode_check = obj_osrs_wide_v2_encode_check,
 };

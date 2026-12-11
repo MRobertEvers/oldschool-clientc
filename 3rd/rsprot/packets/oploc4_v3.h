@@ -31,7 +31,7 @@ void packet_oploc4_v3_v3_in(RsprotExec *x, MsgOpLoc4V3 *m);
 /* Per-revision entry points: what revision R calls is packet_oploc4_v3_<R>_in. */
 #define packet_oploc4_v3_osrs242_in packet_oploc4_v3_v1_in
 #define packet_oploc4_v3_osrs243_in packet_oploc4_v3_v2_in
-#define packet_oploc4_v3_osrs243_loc_npc_obj_in packet_oploc4_v3_v2_in
+#define packet_oploc4_v3_osrs243_loc_npc_obj_seq_in packet_oploc4_v3_v2_in
 #define packet_oploc4_v3_osrsm242_in packet_oploc4_v3_v3_in
 
 /** Revision -> layout. See the .c for the rows. */

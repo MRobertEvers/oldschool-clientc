@@ -431,7 +431,7 @@ static int
 drive_record_track_seq(struct WorldEntityFacet_AnimationStep const* step)
 {
     assert(step);
-    if( step->anim_id == (uint16_t)-1 || step->anim_id == 0 )
+    if( step->anim_id == (int32_t)-1 || step->anim_id == 0 )
         return -1;
     return (int)step->anim_id;
 }

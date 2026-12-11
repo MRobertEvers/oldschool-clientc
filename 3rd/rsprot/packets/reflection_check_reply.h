@@ -46,7 +46,7 @@ void packet_reflection_check_reply_v1_in(RsprotExec *x, MsgReflectionCheckReply 
 #define packet_reflection_check_reply_osrs241_in packet_reflection_check_reply_v1_in
 #define packet_reflection_check_reply_osrs242_in packet_reflection_check_reply_v1_in
 #define packet_reflection_check_reply_osrs243_in packet_reflection_check_reply_v1_in
-#define packet_reflection_check_reply_osrs243_loc_npc_obj_in packet_reflection_check_reply_v1_in
+#define packet_reflection_check_reply_osrs243_loc_npc_obj_seq_in packet_reflection_check_reply_v1_in
 
 /** Revision -> layout. See the .c for the rows. */
 extern const RsprotVersionRange rsprot_reflection_check_reply_in[];

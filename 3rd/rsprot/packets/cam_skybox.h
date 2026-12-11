@@ -35,7 +35,7 @@ void packet_cam_skybox_v5_out(RsprotExec *x, MsgCamSkybox *m);
 #define packet_cam_skybox_osrs241_out packet_cam_skybox_v3_out
 #define packet_cam_skybox_osrs242_out packet_cam_skybox_v1_out
 #define packet_cam_skybox_osrs243_out packet_cam_skybox_v2_out
-#define packet_cam_skybox_osrs243_loc_npc_obj_out packet_cam_skybox_v2_out
+#define packet_cam_skybox_osrs243_loc_npc_obj_seq_out packet_cam_skybox_v2_out
 #define packet_cam_skybox_osrsm241_out packet_cam_skybox_v4_out
 #define packet_cam_skybox_osrsm242_out packet_cam_skybox_v5_out
 

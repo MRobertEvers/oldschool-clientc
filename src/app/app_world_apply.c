@@ -505,7 +505,7 @@ App_WorldApplyNpcType(
          * regular entity sync will take over with the new idle/walk state on
          * the next world tick, just as it does after a normal spawn.
          */
-        int const primary_live = npc && npc->animation.primary.anim_id != (uint16_t)-1 &&
+        int const primary_live = npc && npc->animation.primary.anim_id != (int32_t)-1 &&
                                  npc->animation.primary.anim_id != 0;
 
         if( model_mounted && !primary_live && element_id >= 0 &&
@@ -585,7 +585,7 @@ App_WorldNpcBodyLanded(
      * BODY_CUSTOM replaced it with the type's). */
     if( npc && World_NpcBodyCustom(app->world, npc)->active )
         npc->body_serial++;
-    primary_live = npc && npc->animation.primary.anim_id != (uint16_t)-1 &&
+    primary_live = npc && npc->animation.primary.anim_id != (int32_t)-1 &&
                    npc->animation.primary.anim_id != 0;
     if( !primary_live && npc && element_id >= 0 && ToriDraw_SceneElementIsLive(app->scene, element_id) )
     {
@@ -689,7 +689,7 @@ app_player_wanted_body(
     struct WorldEntityFacet_Animation const* anim = &player->animation;
 
     memcpy(slots, player->appearance.slots, sizeof(player->appearance.slots));
-    if( anim->primary.anim_id != (uint16_t)-1 && anim->primary.anim_id != 0 &&
+    if( anim->primary.anim_id != (int32_t)-1 && anim->primary.anim_id != 0 &&
         anim->primary.delay == 0 )
     {
         struct ToriDraw_Animation* prim =
@@ -843,7 +843,7 @@ app_held_debug(
         "appearance_resident=%d wanted_resident=%d\n",
         (int)app->world->cycle,
         player->element_id,
-        player->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)player->animation.primary.anim_id,
+        player->animation.primary.anim_id == (int32_t)-1 ? -1 : (int)player->animation.primary.anim_id,
         (int)player->animation.primary.delay,
         slots[3],
         slots[5],

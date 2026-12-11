@@ -209,7 +209,7 @@ TorirsPack_WideRead(
             continue;
         }
         /* One spelling per set: the types in RSCACHE_WIDE_* order, none
-         * twice -- what names the revision (osrs243_loc_npc_obj). */
+         * twice -- what names the revision (osrs243_loc_npc_obj_seq). */
         {
             uint32_t ignored = 0;
             char bad[64];

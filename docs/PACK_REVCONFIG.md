@@ -1324,8 +1324,9 @@ obj`), so a client built with more wide forms cannot read the same word as a
 different set.
 
 **The sets.** A set is a revision, and it has one name, the same everywhere:
-`osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc,
-npc, obj, param). That string is the RSProt table file
+`osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc 1,
+npc 2, obj 4, seq 8; 16/32/64 kept for model, varp, varbit; param 128, last,
+so a server-only set reads as the client set plus `_param`). That string is the RSProt table file
 (`3rd/rsprot/spec/tables/osrs243_<set>.ini`), the cache revision
 (`RSCache_ProfileByName`), the client's protocol revision
 (`GameProtoRev_ByName`, `src/net/rev/osrs243_<set>/`), the server's wire
@@ -1336,9 +1337,9 @@ same set. The sets that exist:
 
 | set | who takes it | what is four bytes |
 | --- | --- | --- |
-| `osrs243_loc_npc_obj` | a client (`[ids] wide = loc npc obj` or `all`) | loc ids (multiloc 97/98; OPLOC*/LOC_ADD_CHANGE id), npc ids (multinpc 106/118; NPC_INFO transformation, OPNPC*, IF_SETNPCHEAD, appearance transmog), obj ids (cert/bought/placeholder links, count variants; OBJ_ADD/DEL/COUNT, inventories, IF_SETOBJECT, the obj fields of every inbound op, appearance worn objs) |
+| `osrs243_loc_npc_obj_seq` | a client (`[ids] wide = loc npc obj seq` or `all`) | loc ids (multiloc 97/98; OPLOC*/LOC_ADD_CHANGE id), npc ids (multinpc 106/118; NPC_INFO transformation, OPNPC*, IF_SETNPCHEAD, appearance transmog), obj ids (cert/bought/placeholder links, count variants; OBJ_ADD/DEL/COUNT, inventories, IF_SETOBJECT, the obj fields of every inbound op, appearance worn objs), seq ids (loc 24/106, npc 13-17/114-117, obj 161, spotanim 2; LOC_ANIM, IF_SETANIM, the info streams' SEQUENCE and BAS, the appearance's seven anims) |
 | `osrs243_param` | the server's bodies on an osrs243 world | opcode 249's param key in obj/npc/loc/struct/inv |
-| `osrs243_loc_npc_obj_param` | the server's bodies on an `osrs243_loc_npc_obj` world | both of the above |
+| `osrs243_loc_npc_obj_seq_param` | the server's bodies on an `osrs243_loc_npc_obj_seq` world | both of the above |
 
 The wire carries exactly the client sets' layouts; `param` has no wire (its
 keys never leave the server). A pack revconfig whose `[ids] wide` set has no
@@ -1359,7 +1360,7 @@ them, and each was a codec, a wire and an executor to keep.
   set's static table (`src/revisions/tables/osrs243_wide.c`), osrs243 with
   those slots swapped (false for a set with no table); the identity is unchanged, nothing is allocated, and
   every caller that decodes through the profile follows.
-- **Param keys (`param`, RSCACHE_WIDE_PARAM = 8).** Opcode 249's key is
+- **Param keys (`param`, RSCACHE_WIDE_PARAM = 128).** Opcode 249's key is
   three bytes in every Jagex layout. Its width is a property of the form the
   caller decodes with, never a bit in the data: `RSCache_BufferGparams` /
   `Pparams` / `ParamsBound` take `enum RSCache_ParamKey` (`U24`, `U32`), and
@@ -1367,7 +1368,7 @@ them, and each was a codec, a wire and an executor to keep.
   with four-byte keys are `{obj,npc,loc}_osrs_param_v1` (osrs243's forms) and
   `*_osrs_wide_param_v1` (the wide forms), each its base's rows with 249
   replaced (`RSCACHE_OP_ROWS_REPLACE`, so nothing is copied). Tables exist for
-  `osrs243_param` (8) and `osrs243_loc_npc_obj_param` (15): the server's
+  `osrs243_param` (128) and `osrs243_loc_npc_obj_seq_param` (143): the server's
   bodies take the client set's tables widened by `param` for every record
   (server-only params, ids from 0x01000000), and a client takes one only by
   naming `param`; `all` does not include it. A narrow form refuses a record
@@ -1397,10 +1398,10 @@ them, and each was a codec, a wire and an executor to keep.
   `[table] base = osrs243`, so it inherits every prot, with a fixed size
   recomputed from the layout it gets; a packet spec gives the derived
   revisions their own `[layout]` only where an id field widens to `U4_1234`
-  (rows `revs = osrs243_loc_npc_obj`), and every other packet
+  (rows `revs = osrs243_loc_npc_obj_seq`), and every other packet
   keeps osrs243's layout; a stream (`spec/streams/npc_info.ini`) inherits
   osrs243's sections and overrides one constant
-  (`[osrs243_loc_npc_obj:v6:constants] transformation.value`). A hand-written
+  (`[osrs243_loc_npc_obj_seq:v6:constants] transformation.value`). A hand-written
   packet's range ends at `RSPROT_OSRS_DERIVED_ID(243)`, so it covers them.
   Off is osrs243 itself: no osrs243 byte changed.
 - **The server** takes the set from its server cache's stamp at boot
@@ -1472,7 +1473,7 @@ byte for byte the base commit's (25 files).
 
 **The client against the test world** (osrs-content 84c06c28, the same pins
 at 70000/70001, `wide = loc npc obj`): the standalone server serves
-`osrs243_loc_npc_obj` from the wide pair (`TORIRSSERVER_REV=osrs243`,
+`osrs243_loc_npc_obj_seq` from the wide pair (`TORIRSSERVER_REV=osrs243`,
 `TORIRSSERVER_SERVER_CACHE`), and the real client (`src/torirs`, SDL dummy
 video, driven through the agent API) boots on the wide client cache with
 `wide_ids=loc npc obj` in its client revconfig. Written without spaces: the
@@ -1524,7 +1525,7 @@ Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 | map `l` files | placement id (delta) | loc | extended smart | not narrow |
 | loc 97/98 (77/92 decode) | multiloc ids, default | loc | u24 (u16) | **done** |
 | loc 77/92/97/98 | multiloc varbit, varp | varbit, varp | u16 | not yet |
-| loc 24, 106 | anim, random anims | seq | u16 | not yet |
+| loc 24, 106 | anim, random anims | seq | u16 | **done** (test_wide_ids `seq`) |
 | loc 60/82/107 | map function | mapelement | u16 | not yet |
 | loc 61 | category | category | u16 | not yet |
 | loc 68 | map scene | sprite index | u16 | not yet |
@@ -1535,16 +1536,17 @@ Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 | loc/npc/obj/inv/struct 249 | param keys | param | u24 | not yet |
 | npc 106/118 | multinpc ids, default | npc | u16 | **done** |
 | npc 106/118 | multinpc varbit, varp | varbit, varp | u16 | not yet |
-| npc 13-17, 114-117 | stand, walk, turn, run, crawl | seq | u16 | not yet |
+| npc 13-17, 114-117 | stand, walk, turn, run, crawl | seq | u16 | **done** (test_wide_ids `seq`) |
 | npc 18, 127 | category, bas | category, bas | u16 | not yet |
 | npc 134 | movement sounds | synth | u16 | not yet |
 | npc 41, 102 | retexture; head icons | texture; sprite | u16; smart | not yet |
 | obj 97/98, 139/140, 148/149 | cert, bought, placeholder links and templates | obj | u16 | **done** |
 | obj 100-109 | count variants | obj | u16 | **done** |
-| obj 94, 161, 41 | category; seq list; retexture | category, seq, texture | u16 | not yet |
+| obj 161 | seq list | seq | u16 | **done** (test_wide_ids `seq`) |
+| obj 94, 41 | category; retexture | category, texture | u16 | not yet |
 | seq 6/7 | left, right hand | obj | u16 | not yet |
 | seq 14 | frame sounds | synth | u16 | not yet |
-| spotanim 2 | anim | seq | u16 | not yet |
+| spotanim 2 | anim | seq | u16 | **done** (spotanim_osrs_wide_v1; test_wide_ids `seq`) |
 | varbit 1 | base varp | varp | u16 | not yet |
 | hitsplat 1, 3-6, 17/18 | sprites, font; varbit, varp, variants | sprite, varbit, varp, hitsplat | u16 | not yet |
 | healthbar 7/8 | sprites | sprite | u16 | not yet |
@@ -1570,8 +1572,8 @@ codec unless named):
 | IF_SETOBJECT | obj | obj | u16, fixed size | **done** |
 | IF_SETNPCHEAD | npc | npc | u16, fixed size | **done** |
 | PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | **done** |
-| PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | not yet |
-| LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | not yet |
+| PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | **done** (appearance: APPEARANCE_ENC_V6_WIDE, test-torirsserver-wide-ids; BAS: the stream constant, id_or_none_width) |
+| LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | **done** (test-wide-ids-wire) |
 | MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
 | UPDATE_INV_*, UPDATE_INV_STOPTRANSMIT | inventory | inv | u16 | not yet |
 | VARP_SMALL, VARP_LARGE, VARP_LONG | varp | varp | u16 | not yet |
@@ -1762,7 +1764,7 @@ gets it beside its files (`pack.stamp`).
      wide forms.
    - A refusal is answered 6, the reply the CRC mismatch uses, so every
      client already shows "game updated". The server logs one line naming
-     both sides (`client said osrs243_loc_npc_obj/pack_a, stamp says
+     both sides (`client said osrs243_loc_npc_obj_seq/pack_a, stamp says
      osrs243/pack_b`); our client logs `client said <rev>/<pack>` from what
      it sent, which is what its revconfig says
      (`ToriRSServer_LoginAgreementHolds`, `login_osrs.c`).

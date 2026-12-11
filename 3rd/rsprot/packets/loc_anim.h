@@ -65,15 +65,17 @@ void packet_loc_anim_v21_out(RsprotExec *x, MsgLocAnim *m);
 void packet_loc_anim_v22_out(RsprotExec *x, MsgLocAnim *m);
 /* v23 -- revs osrs243. */
 void packet_loc_anim_v23_out(RsprotExec *x, MsgLocAnim *m);
-/* v24 -- revs osrsm241. */
+/* v24 -- revs osrs243_loc_npc_obj_seq. */
 void packet_loc_anim_v24_out(RsprotExec *x, MsgLocAnim *m);
-/* v25 -- revs osrsm242. */
+/* v25 -- revs osrsm241. */
 void packet_loc_anim_v25_out(RsprotExec *x, MsgLocAnim *m);
-/* v26 -- revs osrs1. */
+/* v26 -- revs osrsm242. */
 void packet_loc_anim_v26_out(RsprotExec *x, MsgLocAnim *m);
+/* v27 -- revs osrs1. */
+void packet_loc_anim_v27_out(RsprotExec *x, MsgLocAnim *m);
 
 /* Per-revision entry points: what revision R calls is packet_loc_anim_<R>_out. */
-#define packet_loc_anim_osrs1_out packet_loc_anim_v26_out
+#define packet_loc_anim_osrs1_out packet_loc_anim_v27_out
 #define packet_loc_anim_osrs221_out packet_loc_anim_v1_out
 #define packet_loc_anim_osrs222_out packet_loc_anim_v2_out
 #define packet_loc_anim_osrs223_out packet_loc_anim_v3_out
@@ -97,13 +99,13 @@ void packet_loc_anim_v26_out(RsprotExec *x, MsgLocAnim *m);
 #define packet_loc_anim_osrs241_out packet_loc_anim_v20_out
 #define packet_loc_anim_osrs242_out packet_loc_anim_v21_out
 #define packet_loc_anim_osrs243_out packet_loc_anim_v23_out
-#define packet_loc_anim_osrs243_loc_npc_obj_out packet_loc_anim_v23_out
+#define packet_loc_anim_osrs243_loc_npc_obj_seq_out packet_loc_anim_v24_out
 #define packet_loc_anim_rs225_out packet_loc_anim_v22_out
 #define packet_loc_anim_rs245_2_out packet_loc_anim_v22_out
 #define packet_loc_anim_rs254_out packet_loc_anim_v22_out
 #define packet_loc_anim_rs289_out packet_loc_anim_v22_out
-#define packet_loc_anim_osrsm241_out packet_loc_anim_v24_out
-#define packet_loc_anim_osrsm242_out packet_loc_anim_v25_out
+#define packet_loc_anim_osrsm241_out packet_loc_anim_v25_out
+#define packet_loc_anim_osrsm242_out packet_loc_anim_v26_out
 
 /** Revision -> layout. See the .c for the rows. */
 extern const RsprotVersionRange rsprot_loc_anim_out[];

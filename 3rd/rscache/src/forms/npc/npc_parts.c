@@ -539,6 +539,24 @@ npc_chatheads_i32_put(
     npc_ids_put(buffer, row->code, npc->chathead_models, npc->chathead_models_count, true);
 }
 
+/* ---- seq ids in a wide set with `seq` (docs/PACK_REVCONFIG.md) ----------------
+ *
+ * Four bytes, -1 none. The narrow layouts keep a u16 whose 65535 is none and
+ * hold that value as read; written wide it is -1, so "none" stays none. */
+static int
+npc_seq_g4(struct RSCache_Buffer* buffer)
+{
+    return g4_1234(buffer);
+}
+
+static void
+npc_seq_p4(
+    struct RSCache_Buffer* buffer,
+    int seq)
+{
+    p4_1234(buffer, seq == 65535 ? -1 : seq);
+}
+
 /* ---- scalars and flags ------------------------------------------------------ */
 
 /* An opcode that is one value into one member, written back from it when its
@@ -565,6 +583,10 @@ NPCF_SCALAR(size, size, SIZE, g1, p1)
 NPCF_SCALAR(ready_anim, standing_animation, READY_ANIM, g2_12, p2_12)
 NPCF_SCALAR(idle_left_anim, idle_rotate_left_animation, IDLE_LEFT_ANIM, g2_12, p2_12)
 NPCF_SCALAR(idle_right_anim, idle_rotate_right_animation, IDLE_RIGHT_ANIM, g2_12, p2_12)
+NPCF_SCALAR(ready_anim_i32, standing_animation, READY_ANIM, npc_seq_g4, npc_seq_p4)
+NPCF_SCALAR(idle_left_anim_i32, idle_rotate_left_animation, IDLE_LEFT_ANIM, npc_seq_g4, npc_seq_p4)
+NPCF_SCALAR(idle_right_anim_i32, idle_rotate_right_animation, IDLE_RIGHT_ANIM, npc_seq_g4,
+            npc_seq_p4)
 NPCF_SCALAR(category, category, CATEGORY, g2_12, p2_12)
 NPCF_SCALAR(recolor_all, recolor_all, RECOLOR_ALL, g2_12, p2_12)
 NPCF_SCALAR(combat_level, combat_level, COMBAT_LEVEL, g2_12, p2_12)
@@ -752,6 +774,22 @@ npc_turns_put(
     p2_12(buffer, right);
 }
 
+static void
+npc_turns_i32_put(
+    struct RSCache_Buffer* buffer,
+    int code,
+    int forward,
+    int back,
+    int left,
+    int right)
+{
+    p1(buffer, code);
+    npc_seq_p4(buffer, forward);
+    npc_seq_p4(buffer, back);
+    npc_seq_p4(buffer, left);
+    npc_seq_p4(buffer, right);
+}
+
 static bool
 npc_walk_get(
     void* record,
@@ -921,6 +959,181 @@ npc_crawl_turns_put(
     if( !NPCF_HAS(npc, CRAWL_TURN_ANIMS) )
         return;
     npc_turns_put(
+        buffer,
+        row->code,
+        npc->crawl_animation,
+        npc->crawl_rotate180_animation,
+        npc->crawl_rotate_left_animation,
+        npc->crawl_rotate_right_animation);
+}
+
+/* The same, seq ids four bytes (npc_seq_g4 / npc_seq_p4). */
+static bool
+npc_walk_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    NPCF_DEF(record)->walking_animation = npc_seq_g4(buffer);
+    return true;
+}
+
+static void
+npc_walk_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( NPCF_HAS(npc, WALK_TURN_ANIMS) || !NPCF_HAS(npc, WALK_ANIM) )
+        return;
+    p1(buffer, row->code);
+    npc_seq_p4(buffer, npc->walking_animation);
+}
+
+static bool
+npc_walk_turns_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
+    (void)state;
+    npc->walking_animation = npc_seq_g4(buffer);
+    npc->rotate180_animation = npc_seq_g4(buffer);
+    npc->rotate_left_animation = npc_seq_g4(buffer);
+    npc->rotate_right_animation = npc_seq_g4(buffer);
+    NPCF_SET(npc, WALK_ANIM);
+    return true;
+}
+
+static void
+npc_walk_turns_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, WALK_TURN_ANIMS) )
+        return;
+    npc_turns_i32_put(
+        buffer,
+        row->code,
+        npc->walking_animation,
+        npc->rotate180_animation,
+        npc->rotate_left_animation,
+        npc->rotate_right_animation);
+}
+
+static bool
+npc_run_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    NPCF_DEF(record)->run_animation = npc_seq_g4(buffer);
+    return true;
+}
+
+static void
+npc_run_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( NPCF_HAS(npc, RUN_TURN_ANIMS) || !NPCF_HAS(npc, RUN_ANIM) )
+        return;
+    p1(buffer, row->code);
+    npc_seq_p4(buffer, npc->run_animation);
+}
+
+static bool
+npc_run_turns_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
+    (void)state;
+    npc->run_animation = npc_seq_g4(buffer);
+    npc->run_rotate180_animation = npc_seq_g4(buffer);
+    npc->run_rotate_left_animation = npc_seq_g4(buffer);
+    npc->run_rotate_right_animation = npc_seq_g4(buffer);
+    NPCF_SET(npc, RUN_ANIM);
+    return true;
+}
+
+static void
+npc_run_turns_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, RUN_TURN_ANIMS) )
+        return;
+    npc_turns_i32_put(
+        buffer,
+        row->code,
+        npc->run_animation,
+        npc->run_rotate180_animation,
+        npc->run_rotate_left_animation,
+        npc->run_rotate_right_animation);
+}
+
+static bool
+npc_crawl_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    NPCF_DEF(record)->crawl_animation = npc_seq_g4(buffer);
+    return true;
+}
+
+static void
+npc_crawl_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( NPCF_HAS(npc, CRAWL_TURN_ANIMS) || !NPCF_HAS(npc, CRAWL_ANIM) )
+        return;
+    p1(buffer, row->code);
+    npc_seq_p4(buffer, npc->crawl_animation);
+}
+
+static bool
+npc_crawl_turns_i32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    struct RSCache_Dat2ConfigNpc* npc = NPCF_DEF(record);
+    (void)state;
+    npc->crawl_animation = npc_seq_g4(buffer);
+    npc->crawl_rotate180_animation = npc_seq_g4(buffer);
+    npc->crawl_rotate_left_animation = npc_seq_g4(buffer);
+    npc->crawl_rotate_right_animation = npc_seq_g4(buffer);
+    NPCF_SET(npc, CRAWL_ANIM);
+    return true;
+}
+
+static void
+npc_crawl_turns_i32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, CRAWL_TURN_ANIMS) )
+        return;
+    npc_turns_i32_put(
         buffer,
         row->code,
         npc->crawl_animation,
@@ -1142,7 +1355,7 @@ npc_multi_read(
     struct RSCache_Dat2ConfigNpc* npc,
     struct RSCache_Buffer* buffer,
     bool trailing,
-    bool wide /* npc ids i32, -1 none (npc_osrs_wide_v1) */)
+    bool wide /* npc ids i32, -1 none (npc_osrs_wide_v2) */)
 {
     npc->varbit_id = g2_12(buffer);
     if( npc->varbit_id == 0xFFFF )
@@ -1397,7 +1610,7 @@ npc_params_put(
 }
 
 /* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
- * (npc_osrs_param_v1, npc_osrs_wide_param_v1). */
+ * (npc_osrs_param_v1, npc_osrs_wide_param_v2). */
 static bool
 npc_params_u32_get(
     void* record,
@@ -1686,7 +1899,7 @@ enum NpcMultiShape
 {
     NPC_MULTI_643,  /* 106 / 118: varbit, varp, [trailing], u8 length, length+1 ids */
     NPC_MULTI_B669, /* 0x6A / 0x76: u32, [u16], u8 count, ids, u32 */
-    NPC_MULTI_WIDE, /* 106 / 118 with i32 npc ids (npc_osrs_wide_v1) */
+    NPC_MULTI_WIDE, /* 106 / 118 with i32 npc ids (npc_osrs_wide_v2) */
 };
 
 struct NpcLayout
@@ -1927,11 +2140,11 @@ NPC_LAYOUT_CHECK(npc_osrs_v8, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BIT
                  NPC_643_SHAPES)
 NPC_LAYOUT_CHECK(npc_osrs_v9, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
-NPC_LAYOUT_CHECK(npc_osrs_wide_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+NPC_LAYOUT_CHECK(npc_osrs_wide_v2, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_osrs_param_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
-NPC_LAYOUT_CHECK(npc_osrs_wide_param_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+NPC_LAYOUT_CHECK(npc_osrs_wide_param_v2, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_rs2_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
                  .overlap_dropped = true, NPC_643_SHAPES)
