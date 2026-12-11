@@ -881,6 +881,30 @@ symbols_opendir(
 }
 
 int
+SSC_IsPackRevConfigDir(const char* dir)
+{
+    DIR* handle;
+    struct dirent* entry;
+    int found = 0;
+
+    assert(dir);
+    handle = opendir(dir);
+    if( !handle )
+        return 0;
+    while( !found && (entry = readdir(handle)) != NULL )
+    {
+        size_t length = strlen(entry->d_name);
+
+        found = length > strlen(SSC_PACK_REVCONFIG_PREFIX) + 4 &&
+                strncmp(entry->d_name, SSC_PACK_REVCONFIG_PREFIX,
+                        strlen(SSC_PACK_REVCONFIG_PREFIX)) == 0 &&
+                strcmp(entry->d_name + length - 4, ".ini") == 0;
+    }
+    closedir(handle);
+    return found;
+}
+
+int
 SSC_SymbolsLoadPackFile(
     struct SSC_Symbols* symbols,
     const char* path)
@@ -925,6 +949,25 @@ SSC_SymbolsLoadPackDir(
          */
         if( symbols_entry_is_dir(symbols, entry, path) == 1 )
         {
+            /*
+             * Not a pack revconfig's directory (`pack/<name>/`, which
+             * tools/pack_revconfig_init.py writes and `torirspack build`
+             * reads; docs/PACK_REVCONFIG.md). Its tables restate the tree's
+             * own (`.alloc` ledgers split by side, every included lane's
+             * member index as `tables/<lane>.<type>.compack`), so reading
+             * them gave a compile with no `--lane` the lane records' names
+             * and made what a compile produces depend on whether, and for
+             * which lanes, a revconfig had been generated in the tree
+             * since. The directory is reported, not read: an ini removed
+             * from it changes its mtime, which is what makes the next
+             * incremental build read it again.
+             */
+            if( entry->d_name[0] != '.' && SSC_IsPackRevConfigDir(path) )
+            {
+                if( symbols->observe_input )
+                    symbols->observe_input(symbols->observe_context, path, 1);
+                continue;
+            }
             if( entry->d_name[0] != '.' )
             {
                 int nested = SSC_SymbolsLoadPackDir(symbols, path);

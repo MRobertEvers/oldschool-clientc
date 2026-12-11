@@ -920,12 +920,43 @@ re-reads the new directory.
      obj); and the refusals (another composition, a stamp that no longer
      matches, a build holding the lock past the wait) leave the world as
      it was.
-   - *Still to do before the new mode is the deploy's default:* today's
-     deploy pairs a lane-free server pack with lane scripts; the new mode
-     refuses that mix, so the package has to build one composition end to
-     end with `torirspack build` (`tools/deploy/build_package.py`,
-     `tools/build_packs.py`). Windows cannot replace a cache under a
-     running server (see "Replacing a cache").
+   - *The package: done, opt-in.* `tools/deploy/build_package.py
+     --server-cache` builds one composition end to end: the scripts
+     `make torirsserver-scripts` compiles (no `--lane`: the base tree and
+     every `default=on` lane), the pack revconfig generated with no
+     `--lane` (the same lanes by the same rule; torirspack refuses a pair
+     whose records and scripts disagree) into `<content>/pack/<world>/`,
+     then `torirspack build` into the stage: `cache.<world>/` (the client
+     cache the world's JS5 and io_server serve) and `cache.<world>.server/`,
+     with `TORIRSSERVER_SERVER_CACHE` in `torirsd.ini` and the stamp checked
+     before the package is written. The revconfig and the scripts sit
+     inside the content root, so the input manifest names them by paths
+     relative to it and the staged content, which already carries `pack/`
+     and `server/scripts/build`, holds every input: a fresh package boots
+     "fresh" (also under `TORIRSSERVER_STALE=refuse`). sscompile's symbol
+     walk and `tools/server_scripts_stale.py` skip a directory holding a
+     `pack_revconfig_*.ini`, and the generator leaves a file whose bytes
+     are unchanged alone, so a revconfig left in the tree changes neither
+     the next compile nor the next build (before, a revconfig in `pack/`
+     changed 26 compiled scripts: `inv` resolved to `2_configs.server.pack`'s
+     5). `--server-cache --lane <lane>` is refused: a cache lane
+     (torirslive) is baked over the cache by three cachepack passes no pack
+     revconfig states. `make -C src torirsserver-servcache` is the same
+     pair for a developer. On the osrs243 tree (no lane `default=on`, so
+     the composition is no lanes): the staged pair against the same
+     build's server pack and script pack, and against a default package's
+     built before any revconfig existed, is 207,655 records, 56,223
+     scripts and 25,142 npc and 2,286 obj spawn rows with 0 differences;
+     the world's JS5 serves 255/255 with the stamp's CRC; two builds in one
+     tree give byte-identical pairs. What differs from the default package
+     is the client cache: it is the content tree's build (today's bake),
+     not the pristine `cache.<world>` the default package ships, so
+     115,427 of 121,768 groups decode the same but nearly every container
+     is re-encoded, 6,242 groups differ decoded (8 config archives, 10
+     interfaces, 6,217 sprites, 7 gameval groups) and 99 sprites are new.
+     Not yet the default: the live deploy ships `--lane torirslive`.
+     Windows cannot replace a cache under a running server (see
+     "Replacing a cache").
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase

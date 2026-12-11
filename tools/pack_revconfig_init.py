@@ -410,11 +410,23 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     files[os.path.basename(revconfig)] = "\n".join(out)
 
     os.makedirs(os.path.join(out_dir, "tables"), exist_ok=True)
+    stats["unchanged"] = 0
     for name, text in sorted(files.items()):
         path = os.path.join(out_dir, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="latin-1", newline="\n") as fh:
-            fh.write(text)
+        data = text.encode("latin-1")
+        # A file whose bytes are already these is left alone, mtime and all:
+        # every builder that judges a tree by its files' times
+        # (tools/server_scripts_stale.py, the input manifests' mtime fast
+        # path) would otherwise see a regeneration of the same revconfig, as
+        # every package build with --server-cache makes, as an edit.
+        if os.path.isfile(path):
+            with open(path, "rb") as fh:
+                if fh.read() == data:
+                    stats["unchanged"] += 1
+                    continue
+        with open(path, "wb") as fh:
+            fh.write(data)
     stats["files"] = len(files)
     stats["lanes"] = included
     return revconfig, stats
@@ -590,7 +602,8 @@ def main(argv):
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
-    print("wrote %s" % path)
+    print("wrote %s (%d of its %d files already held these bytes and were left alone)"
+          % (path, stats["unchanged"], stats["files"]))
     print("  %(files)d files: %(groups)d groups, %(types)d config types over %(tables)d "
           "tables (%(split_ledgers)d ledgers split by side: %(client_alloc)d client lines, "
           "%(server_alloc)d server lines; %(restated)d restated ledger lines dropped), "

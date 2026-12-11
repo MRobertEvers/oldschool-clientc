@@ -232,6 +232,27 @@ class Tree(unittest.TestCase):
         self.assertEqual(init.dat2_name_hash("ab"), 97 * 31 + 98)
         self.assertEqual(init.dat2_name_hash("\xe9"), -23)
 
+    def test_regenerate_keeps_unchanged_files(self):
+        """A regeneration with nothing changed rewrites nothing: the files keep
+        their mtimes, so a builder that judges the tree by time (the script
+        pack's staleness check) does not see an edit. A changed file is
+        rewritten, and only it."""
+        _, first = init.generate(self.root, "osrs243", None)
+        out = os.path.join(self.root, "pack/osrs243")
+        old = 1_000_000_000
+        paths = [os.path.join(d, f) for d, _, fs in os.walk(out) for f in fs]
+        for p in paths:
+            os.utime(p, (old, old))
+        _, again = init.generate(self.root, "osrs243", None, force=True)
+        self.assertEqual(again["unchanged"], first["files"])
+        self.assertEqual([p for p in paths if os.stat(p).st_mtime != old], [])
+        put(self.root, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n16=gameval_16\n")
+        _, edited = init.generate(self.root, "osrs243", None, force=True)
+        self.assertEqual(edited["unchanged"], first["files"] - 1)
+        self.assertEqual([os.path.relpath(p, out) for p in paths if os.stat(p).st_mtime != old],
+                         ["24_gamevals.pack"])
+        self.assertIn("16 = gameval_16", read(out, "24_gamevals.pack"))
+
     def test_existing_needs_force(self):
         init.generate(self.root, "osrs243", None)
         with self.assertRaises(SystemExit):

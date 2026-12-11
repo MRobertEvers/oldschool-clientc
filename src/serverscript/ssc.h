@@ -370,7 +370,18 @@ SSC_SymbolsDefineConstant(
     const char* text,
     const char* origin);
 
-/** Loads every `*.pack` in a directory, mapping the filename to a kind. */
+/** The file a pack revconfig's directory holds (`pack_revconfig_<name>.ini`). */
+#define SSC_PACK_REVCONFIG_PREFIX "pack_revconfig_"
+
+/** 1 when `dir` holds a pack revconfig (a `pack_revconfig_*.ini`): a
+ *  directory tools/pack_revconfig_init.py wrote, whose tables restate the
+ *  tree's. 0 for any other directory, or one that cannot be read. */
+int
+SSC_IsPackRevConfigDir(const char* dir);
+
+/** Loads every `*.pack` in a directory, mapping the filename to a kind.
+ *  Recurses, except into a pack revconfig's directory (SSC_IsPackRevConfigDir),
+ *  which is reported to the input observer as a directory and not read. */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,

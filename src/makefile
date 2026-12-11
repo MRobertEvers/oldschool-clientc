@@ -10755,6 +10755,41 @@ torirspack: torirspack-lib
 		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
+# The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
+# in one command: the default composition (no lane: the scripts
+# torirsserver-scripts compiles, and a pack revconfig generated with no --lane,
+# which takes the same `default=on` lanes), written into
+# <content>/pack/$(SERVCACHE_NAME)/, then `torirspack build` of both caches into
+# SERVCACHE_OUT and the stamp check the server makes. A world boots from them with
+#   TORIRSSERVER_CACHE=$(SERVCACHE_OUT)/client TORIRSSERVER_SERVER_CACHE=$(SERVCACHE_OUT)/server
+# A rebuild replaces both in place under their locks (docs/PACK_REVCONFIG.md,
+# "Replacing a cache"), so a world running from them takes it on RELOAD. POSIX
+# only: on Windows torirspack refuses a target that already holds a cache.
+SERVCACHE_NAME ?= $(OSRS_REV)
+SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
+.PHONY: torirsserver-servcache
+torirsserver-servcache:
+	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirspack
+	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
+		--name $(SERVCACHE_NAME) --base $(TORIRSSERVER_CACHE_BASE) \
+		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build --force
+	@mkdir -p $(SERVCACHE_OUT)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
+		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
+		--state $(SERVCACHE_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
+
+# The pack revconfig generator and the script pack's staleness check, on small
+# trees they write (tools/test_pack_revconfig_init.py,
+# tools/test_server_scripts_stale.py). Hermetic and sub-second.
+.PHONY: test-pack-revconfig-init test-server-scripts-stale
+test-pack-revconfig-init:
+	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
+test-server-scripts-stale:
+	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
+
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between
 # processes, each waiter saying so. POSIX.
