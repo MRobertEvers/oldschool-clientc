@@ -1031,6 +1031,10 @@ struct corpus_counts
 {
     int framemaps, framemaps_eq, framemaps_exact;
     int frames, frames_eq, frames_exact, frames_null, frames_no_map;
+    /* Header names more transforms than its framemap has: both decoders
+     * assert, so neither is run (cache.osrs237 has 129, archives 7324..7330
+     * and 14225..14227 against framemap 577; 238 no longer ships them). */
+    int frames_unreachable;
     int animayas, animayas_ok;
     int skeletal, skeletal_ok;
 };
@@ -1160,6 +1164,7 @@ corpus_one(const char* dir, const char* profile_name)
             if( frame_header_aborts(&bb, fi, fm) )
             {
                 /* Not reachable with the id read from this file. */
+                c.frames_unreachable++;
                 bytes_free(&bb);
                 continue;
             }
@@ -1227,12 +1232,13 @@ corpus_one(const char* dir, const char* profile_name)
     printf("  %s: framemaps %d (old==new %d, re-encode exact %d); skeletal tails %d (decoded "
            "%d)\n",
            profile_name, c.framemaps, c.framemaps_eq, c.framemaps_exact, c.skeletal, c.skeletal_ok);
-    printf("  %s: frames %d (old==new %d, decoded %d, re-encode exact %d, no framemap %d); "
-           "animaya %d (decoded %d)\n",
-           profile_name, c.frames, c.frames_eq, c.frames - c.frames_null - c.frames_no_map,
-           c.frames_exact, c.frames_no_map, c.animayas, c.animayas_ok);
+    printf("  %s: frames %d (old==new %d, decoded %d, re-encode exact %d, no framemap %d, "
+           "header past its framemap %d); animaya %d (decoded %d)\n",
+           profile_name, c.frames, c.frames_eq,
+           c.frames - c.frames_null - c.frames_no_map - c.frames_unreachable, c.frames_exact,
+           c.frames_no_map, c.frames_unreachable, c.animayas, c.animayas_ok);
     RSCACHE_CHECK_EQ(c.framemaps_eq, c.framemaps);
-    RSCACHE_CHECK_EQ(c.frames_eq, c.frames - c.frames_no_map);
+    RSCACHE_CHECK_EQ(c.frames_eq, c.frames - c.frames_no_map - c.frames_unreachable);
 
     for( int i = 0; i < FM_CACHE; i++ )
         RSCache_Dat2FramemapFree(fms[i]);
@@ -1244,8 +1250,13 @@ static void
 test_corpus(const char* root)
 {
     RSCACHE_TEST_GROUP("(e) every frame / framemap / animaya / skeletal base of real caches");
-    static const char* const names[] = { "osrs230", "osrs239", "osrs243" };
-    for( int i = 0; i < 3; i++ )
+    /* Every OldSchool layout the tables name, where the corpus has a cache
+     * (tools/fetch_cache_osrs*.sh; cache.osrs184 is the real Jagex 184). */
+    static const char* const names[] = {
+        "osrs184", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
+        "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+    };
+    for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {
         char dir[1024];
         snprintf(dir, sizeof(dir), "%s/cache.%s", root, names[i]);
@@ -1261,7 +1272,7 @@ main(int argc, char** argv)
     test_framemaps();
     test_frames();
     test_profiles();
-    /* The real caches: the root holding cache.osrs230/239/243 (default ../..,
+    /* The real caches: the root holding the cache.osrs<N> corpus (default ../..,
      * the repository root when run from 3rd/rscache). Missing ones are skipped. */
     test_corpus(argc > 1 ? argv[1] : "../..");
     return rscache_test_report("anim-forms");
