@@ -875,37 +875,15 @@ rv_group_at(
     return group && (group->outputs & b->bit) ? group : NULL;
 }
 
-/* One group carried whole from the base cache: its stored bytes as they are. */
-static int
-rv_base_group(
-    struct rv_build* b,
-    const struct RSCache_PackRevGroup* group)
-{
-    struct rv_group* g = &b->groups[rv_slot(b, group)];
-    struct RSCache_Dat2DiskArchive* raw =
-        RSCache_Dat2DiskArchiveNewLoadRaw(b->ctx->cache.disk, b->table_id, (int)group->id);
-
-    if( !raw )
-        return rv_fail(&b->pending, group->pack, group->line,
-                       "%s: a pure client carries it from the base cache, which has no "
-                       "group %u in index %d", group->name, group->id, b->table_id);
-    g->whole = malloc((size_t)raw->data_size);
-    assert(g->whole);
-    memcpy(g->whole, raw->data, (size_t)raw->data_size);
-    g->whole_size = (uint32_t)raw->data_size;
-    RSCache_Dat2DiskArchiveFree(raw);
-    g->ready = 1;
-    b->groups_whole++;
-    return 1;
-}
-
 /*
  * The gameval index: flat archives from the names (types, then assets, in
  * cachepack's order), then the raw ones in id order — today's emit.
  *
- * A pure client (CP_Ctx.client_pure) carries every gameval group from the base
- * cache instead: the names are the tree's (filler names for every id, our
- * renames), and Jagex's table is the revision's.
+ * A pure client (CP_Ctx.client_pure) packs every gameval group from the raw
+ * group the tree states for it instead (`gamevals/<rev>/<name>.bin`, written by
+ * tools/pack_pure_split.py from the revision's cache and named by the pure
+ * layout's 24_gamevals.pack): which ids Jagex names, and how, is the cache's
+ * statement, not something the tree's names can derive. No base is read.
  */
 static int
 rv_prepare_gamevals(struct rv_build* b)
@@ -920,9 +898,11 @@ rv_prepare_gamevals(struct rv_build* b)
         {
             const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
 
-            if( (group->outputs & b->bit) && !rv_base_group(b, group) )
+            if( (group->outputs & b->bit) && !rv_raw_group(b, group, "gamevals", &dirty) )
                 return 0;
         }
+        if( dirty )
+            b->passes++;
         return 1;
     }
 

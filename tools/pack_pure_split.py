@@ -548,6 +548,45 @@ def split_assets(content, unpack, rev, apply, wrong=None):
     return moved
 
 
+# ---- gamevals ------------------------------------------------------------------
+
+def split_gamevals(content, cache, rev, apply):
+    """Every group of the cache's gameval index (24), stated as the unpack
+    states its raw ones (cachepack cp_names_export_raw_gamevals): the group's
+    stored bytes, `gamevals/<rev>/<name>.bin`, and its file ids,
+    `<name>.memberpack`. The names in index 24 are the cache's statement (which
+    ids are named, and how: `icon_sailing_docks_18x18,60`), not something the
+    tree derives; a pure layout names these files (pack_revconfig_init.py
+    --pure) and a tree-client layout writes its gamevals from the tree's names.
+    Returns (groups, files written)."""
+    sys.path.insert(0, HERE)
+    import pack_client_records_compare as cmp
+    import pack_revconfig_init as init
+    names = dict(init.gameval_groups(content))
+    c = cmp.Cache(cache)
+    table = c.tables.get(24, {})
+    written = 0
+    for group in sorted(table):
+        name = names.get(group, "gameval_%d" % group)
+        stem = os.path.join(content, "gamevals", rev, name)
+        outs = [(stem + ".bin", c.stored(24, group))]
+        children = table[group][1]
+        if children:
+            outs.append((stem + ".memberpack",
+                         "".join("%d=record_%d\n" % (i, i) for i in children).encode()))
+        for path, data in outs:
+            if os.path.isfile(path):
+                with open(path, "rb") as f:
+                    if f.read() == data:
+                        continue
+            written += 1
+            if apply:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(data)
+    return len(table), written
+
+
 # ---- the server-half check -----------------------------------------------------
 
 def server_pack(cachepack, content, out, types):
@@ -698,6 +737,13 @@ def main():
                   "version is %s/%s/<name>" % (index, d, n, d, args.rev))
         for m in moved_assets[:args.list * 4]:
             print("        %d/%d %s" % (m[0], m[1], m[2]))
+
+    if not args.no_assets and not failed:
+        groups, changed = split_gamevals(content, os.path.abspath(args.cache), args.rev,
+                                         args.apply)
+        print("  gamevals    %d group(s) of the cache's index 24 stated as gamevals/%s/<name>.bin"
+              " (%d file(s) %s)" % (groups, args.rev, changed,
+                                    "written" if args.apply else "would change"))
 
     if failed:
         print("RESULT: refused (see above)")
