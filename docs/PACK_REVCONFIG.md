@@ -631,8 +631,9 @@ shared folders, and it names everything it packs.
     scripts.sources                   every script source the OS1 world compiles
     meta.ini xteas.json               the cache's unpack header and map keys
     assets.manifest                   what the unpack wrote, for its edit check
-<content>/models/osrs1/ ...           the assets OS1 has and the pool did not
-<content>/configs/osrs1/              OS1's records and name tables (the unpack)
+<content>/models/osrs1/ ...           the assets OS1 has and the pool did not (git-ignored:
+                                      regenerated from cache.osrs1 by the unpack)
+<content>/configs/osrs1/              OS1's records and name tables (the unpack; git-ignored)
 <content>/server/scripts/osrs1/tutorial/       Tutorial Island for the OS1 client
 <content>/server/scripts/osrs1/<new account>/  the new-account flow for the OS1 client
 ```
@@ -674,7 +675,9 @@ clientscripts). The unpack prints the counts per type.
   name another revision's file as it is (OS1 names 243's `chat.constant`
   and `tutorial.constant`).
 - `world.ini`: `[sources]` (the field registers, the engine ids file, the
-  compiled scripts), `[names]` (server-only name tables: OS1's `stat`) and
+  compiled scripts, and `configs`: directories of server keys read over
+  `configs/osrs1`, such as `varp_tutorial`'s `scope=perm` and the island
+  fishing spot's `wanderrange=0`), `[names]` (server-only name tables: OS1's `stat`) and
   `[spawns]` (a directory of `.spawn` files).
 - `engine_ids.ini`: which OS1 record each of the engine's built-in names
   means (`inv = inv_93`, `chatbox:chatmodal = toplevel:chatmodal`), and
@@ -693,6 +696,23 @@ and names: the frame and its side panels from `[login,_]`, the design
 panel (OS1's IDK_SAVEDESIGN reaches `[proc,idk_savedesign]`), dialogues on
 OS1's chatbox interfaces (241-244, 64-67, 210-214, 228-234, 519), and the
 island from the RuneScape Guide to the Survival Expert's axe.
+
+Where OS1 lacks what the tree's implementation uses, the port does what
+2013 did or the nearest thing OS1's client can show, and says so in the
+script: no tab flashing; the instruction box (372) in the chatbox's sticky
+slot and the progress overlay (371) in the floater slot; no experience
+screen; a door is taken away for two ticks while the player is stepped
+through (no swinging leaf); the first net cast always lands a shrimp;
+an objbox with two objs shows one; the guide is OS1's RuneScape Guide.
+
+**Committed, never written by a build.** `pack/osrs1/` is committed: the
+unpack's pack files, meta.ini and keys (`tools/content_assets.py`, whose
+`assets.manifest` refuses a hand edit) and the generator's revconfig and
+config packs (`make -C src pack-revconfig-osrs1`; `make -C src
+check-pack-revconfigs` fails when they are not what the generator writes).
+The unpack's own files (`<kind>/osrs1/`, `configs/osrs1/`) are git-ignored;
+the content tree is `git status` clean after `make -C src
+torirsserver-servcache-world`.
 
 ### Commands
 
@@ -717,14 +737,24 @@ TORIRSSERVER_SERVER_CACHE=build/servcache/osrs1/server src/<objdir>/torirsserver
 ### Gates
 
 - **The client output is cache.osrs1, exactly.** `cachepack exact --cache
-  cache.osrs1 --rev osrs1` against the OS1 pack: every group and reference
-  table byte for byte, no base cache. Until the exact container and
-  reference-table writers land, every group decodes to the cache's bytes.
+  cache.osrs1 --revconfig <view>/pack/osrs1/pack_revconfig_osrs1.ini`: every
+  group and reference table byte for byte. Until that holds, the decoded
+  comparison of the built client against cache.osrs1: every config group
+  decodes to the cache's bytes.
 - **Unpacking OS1 changes nothing 243 reads.** The osrs243 pair is byte
   for byte the same before and after OS1 is unpacked into the pool.
 - **The world boots clean and plays.** No unresolved engine id, a new
-  account goes through Tutorial Island in the real OS1 client, and
+  account goes through Tutorial Island in the real OS1 client (driven with
+  `tools/agent/torirs_agent.py` and `manifests/manifest_osrs1.ini`), and
   `make -C src test-os1-torirsserver` passes.
+
+### Packaging
+
+`tools/deploy/build_package.py --world osrs1 --server-cache` runs `make
+torirsserver-servcache-world WORLD=osrs1`, stages its pair as
+`cache.osrs1` and `cache.osrs1.server` (stamp-checked again in the stage),
+and the build layout's server files (`meta.ini`, `pack`, `configs`,
+`names`, `fields`, `scripts.build`) as `content/osrs1`.
 
 ## Server records: one record, two sections
 
