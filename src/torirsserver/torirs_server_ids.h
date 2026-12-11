@@ -530,6 +530,12 @@ ToriRSServer_IdsFeature(const char* engine_name);
 int
 ToriRSServer_IdsFeatureAbsent(const char* feature);
 
+/** The feature rows an earlier row shadows (the first match wins), each said
+ *  on stderr; ToriRSServer_IdsResolve counts them as failures, so a world
+ *  does not boot past a dead row. */
+int
+ToriRSServer_IdsFeatureRowsShadowed(void);
+
 /**
  * A feature's entry point asking for an id it cannot work without: returns
  * when `id` resolved; otherwise says which feature, which engine name and

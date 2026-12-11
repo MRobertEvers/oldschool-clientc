@@ -7608,6 +7608,22 @@ handle_opheld(
         return;
     }
 
+    /*
+     * Any other grid that is not the backpack (a bank or shop the content
+     * draws itself, as the OS1 world's bank is): INV_BUTTON<n> from it is the
+     * component's op, so [inv_button<n>,<com>] answers first. Only when
+     * nothing is bound does it fall through to the obj's own [opheld<n>],
+     * which is what an IF1 grid that mirrors the backpack wants.
+     */
+    if( component != ToriRSServer_Ids()->com_inventory_items )
+    {
+        player->last_slot = slot;
+        player->last_com = component;
+        if( ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_INV_BUTTON1 + (op_num - 1), component,
+                                           -1, -1) != TORIRSSERVER_TRIGGER_NONE )
+            return;
+    }
+
     if( slot < 0 || slot >= TORIRSSERVER_INV_SLOTS || player->inv[slot].obj_id != obj_id )
         return;
 

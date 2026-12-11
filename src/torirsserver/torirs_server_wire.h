@@ -490,6 +490,13 @@ struct ToriRSServerWire
     int npc_type_max;
     /** Where the client learns its own index (enum ToriRSServerWirePid). */
     int local_pid;
+    /** REBUILD_NORMAL's xtea keys leave out the squares the revision-1 client
+     *  leaves out of its key walk around Tutorial Island (Client.rebuildPacket:
+     *  with the build centre in square 48|49,48 or 48,148, z 49, 149, 147,
+     *  x 50 and 49,47). 1 on the osrs1 wire, 0 (unstated) on every other. The
+     *  client's side is its revconfig's `[features]
+     *  rebuild_keys_skip_tutorial_squares`; the two must agree. */
+    int rebuild_keys_skip_tutorial_squares;
 
     /** Canonical PKT_NAME_* -> wire opcode. **-1 means the revision has no
      *  such packet**, which is a real answer and not an error: the caller
