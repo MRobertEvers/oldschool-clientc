@@ -22,10 +22,24 @@
  * ceiling the pack's: a client-range id at or past `client_top` would then share
  * a slot with a server-only one, so it no longer maps.
  *
+ * Two optional parts, both built once per pack load and owned by the
+ * namespace that builds them (today only varp's, ToriRSServer_VarbitLoad):
+ *
+ *   - `declared`: which ids below `client_top` the pack holds. Without it every
+ *     id below `client_top` is its own slot, declared or not -- the rule before
+ *     it. With it an id the pack never declared maps nowhere (-1), so a read of
+ *     one stops where it is made instead of reading a zero.
+ *   - `high_ids`: client-range ids a direct table cannot reach (a wide id,
+ *     past the namespace's direct ceiling, which is below 65,536), ascending.
+ *     They take the slots just past `client_top`, found by binary search, and
+ *     the server-only ids fold on after them. A direct id never reaches the
+ *     search: the common path is the one compare it always was.
+ *
  * This header is the mapping and nothing else: no state, no allocation. Each
  * namespace keeps its own `struct ToriRSServerIdSlots` beside its table.
  */
 #include <assert.h>
+#include <stddef.h>
 #include <stdint.h>
 
 /** The first server-only id. No 24-bit client field can hold it. */
@@ -38,11 +52,18 @@ struct ToriRSServerIdSlots
 {
     /** Slots [0, client_top) are ids [0, client_top). */
     int32_t client_top;
-    /** Slots [client_top, client_top + server_count) are ids
+    /** Slots [client_top + high_count, + server_count) are ids
      *  TORIRSSERVER_ID_SERVER_BASE + [0, server_count). */
     int32_t server_count;
     /** What the storage behind the mapping can hold; every slot is below it. */
     int32_t capacity;
+    /** Slots [client_top, client_top + high_count) are these client-range ids,
+     *  ascending, each past `client_top`. NULL with 0: none. */
+    const int32_t* high_ids;
+    int32_t high_count;
+    /** Bit `id` (`declared[id >> 5] >> (id & 31)`) set: `id` < client_top is
+     *  declared. NULL: every id below client_top is. */
+    const uint32_t* declared;
 };
 
 /** The mapping for a namespace that holds no server-only id: every id below
@@ -56,6 +77,9 @@ ToriRSServer_IdSlotsIdentity(int32_t capacity)
     slots.client_top = capacity;
     slots.server_count = 0;
     slots.capacity = capacity;
+    slots.high_ids = NULL;
+    slots.high_count = 0;
+    slots.declared = NULL;
     return slots;
 }
 
@@ -64,7 +88,32 @@ static inline int32_t
 ToriRSServer_IdSlotsUsed(const struct ToriRSServerIdSlots* slots)
 {
     assert(slots);
-    return slots->client_top + slots->server_count;
+    return slots->client_top + slots->high_count + slots->server_count;
+}
+
+/** The slot of a client-range id past `client_top`: a binary search of
+ *  `high_ids`, or -1. Built once per pack load; nothing is walked. */
+static inline int32_t
+ToriRSServer_IdSlotHigh(
+    const struct ToriRSServerIdSlots* slots,
+    int32_t id)
+{
+    int32_t lo = 0;
+    int32_t hi = slots->high_count - 1;
+
+    assert(slots->high_ids);
+    while( lo <= hi )
+    {
+        int32_t mid = lo + (hi - lo) / 2;
+
+        if( slots->high_ids[mid] == id )
+            return slots->client_top + mid;
+        if( slots->high_ids[mid] < id )
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return -1;
 }
 
 /** The slot `id` occupies, or -1 when the mapping holds no such id. */
@@ -76,11 +125,17 @@ ToriRSServer_IdSlot(
     assert(slots);
     if( id < 0 )
         return -1;
+    if( id < slots->client_top )
+    {
+        if( slots->declared && !((slots->declared[(uint32_t)id >> 5] >> (id & 31)) & 1u) )
+            return -1;
+        return id;
+    }
     if( id < TORIRSSERVER_ID_SERVER_BASE )
-        return id < slots->client_top ? id : -1;
+        return slots->high_count > 0 ? ToriRSServer_IdSlotHigh(slots, id) : -1;
     if( id - TORIRSSERVER_ID_SERVER_BASE >= slots->server_count )
         return -1;
-    return slots->client_top + (id - TORIRSSERVER_ID_SERVER_BASE);
+    return slots->client_top + slots->high_count + (id - TORIRSSERVER_ID_SERVER_BASE);
 }
 
 /** The id held at `slot`, or -1 when the slot is past the mapping. The
@@ -94,10 +149,16 @@ ToriRSServer_IdAtSlot(
     if( slot < 0 )
         return -1;
     if( slot < slots->client_top )
+    {
+        if( slots->declared && !((slots->declared[(uint32_t)slot >> 5] >> (slot & 31)) & 1u) )
+            return -1;
         return slot;
-    if( slot - slots->client_top >= slots->server_count )
+    }
+    if( slot - slots->client_top < slots->high_count )
+        return slots->high_ids[slot - slots->client_top];
+    if( slot - slots->client_top - slots->high_count >= slots->server_count )
         return -1;
-    return TORIRSSERVER_ID_SERVER_BASE + (slot - slots->client_top);
+    return TORIRSSERVER_ID_SERVER_BASE + (slot - slots->client_top - slots->high_count);
 }
 
 /**
@@ -147,6 +208,7 @@ ToriRSServer_IdSlotsFit(
         out->capacity = capacity;
         return highest_client < client_ceiling;
     }
+    *out = ToriRSServer_IdSlotsIdentity(0);
     out->client_top = highest_client + 1 > client_floor ? highest_client + 1 : client_floor;
     out->server_count = highest_server + 1;
     out->capacity = capacity;
