@@ -2934,19 +2934,29 @@ loc_params_free(struct RSCache_Params* params)
  * with empty params, which an encoder would write back as a real empty block;
  * an earlier 249's params are gone with it, and so is their statement. */
 static bool
+loc_params_read(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_ParamKey key_width)
+{
+    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    loc_params_free(&loc->params);
+    RSCache_BufferGparams(buffer, &loc->params, key_width);
+    if( loc->params.keys )
+        return true;
+    LOCP_UNSTATE(loc, PARAMS);
+    return false;
+}
+
+/* 3-byte keys: every Jagex layout. */
+static bool
 loc_params_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc_params_free(&loc->params);
-    RSCache_BufferGparams(buffer, &loc->params, RSCACHE_PARAM_KEY_U24);
-    if( loc->params.keys )
-        return true;
-    LOCP_UNSTATE(loc, PARAMS);
-    return false;
+    return loc_params_read(record, buffer, RSCACHE_PARAM_KEY_U24);
 }
 
 static void
@@ -2959,14 +2969,35 @@ loc_params_put(
     pparams(buffer, &LOC_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
 }
 
-/* A count byte, 3-byte keys, and kinds the reader tells apart; a decoded
- * value is never NULL (pparams would write one as "" or 0). */
+/* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
+ * (loc_osrs_param_v1, loc_osrs_wide_param_v1). */
 static bool
-loc_params_fits(
-    const struct RSCache_Dat2ConfigLoc* loc,
+loc_params_u32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    return loc_params_read(record, buffer, RSCACHE_PARAM_KEY_U32);
+}
+
+static void
+loc_params_u32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    (void)row;
+    p1(buffer, row->code);
+    pparams(buffer, &LOC_CDEF(record)->params, RSCACHE_PARAM_KEY_U32);
+}
+
+/* A count byte, keys the form's width holds, and kinds the reader tells
+ * apart; a decoded value is never NULL (pparams would write one as "" or 0). */
+static bool
+loc_params_fits_width(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    int key_max)
+{
     const struct RSCache_Params* params = &loc->params;
     if( !loc_byte(params->count) )
         return false;
@@ -2978,7 +3009,7 @@ loc_params_fits(
     for( int i = 0; i < params->count; i++ )
     {
         int kind = params->kinds ? params->kinds[i] : RSCACHE_PARAM_INT;
-        if( params->keys[i] < 0 || params->keys[i] > 0xFFFFFF )
+        if( params->keys[i] < 0 || params->keys[i] > key_max )
             return false;
         if( kind != RSCACHE_PARAM_INT && kind != RSCACHE_PARAM_STRING && kind != RSCACHE_PARAM_LONG )
             return false;
@@ -2986,6 +3017,24 @@ loc_params_fits(
             return false;
     }
     return true;
+}
+
+static bool
+loc_params_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_params_fits_width(loc, 0xFFFFFF);
+}
+
+static bool
+loc_params_u32_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_params_fits_width(loc, 0x7FFFFFFF);
 }
 
 /* ---- encode checks (L4) -------------------------------------------------- */
@@ -3106,6 +3155,7 @@ static const struct
     { loc_random_anims_big_put, loc_random_anims_big_fits, { -1, -1, -1 } },
     { loc_campaigns_put, loc_campaigns_fits, { -1, -1, -1 } },
     { loc_params_put, loc_params_fits, { -1, -1, -1 } },
+    { loc_params_u32_put, loc_params_u32_fits, { -1, -1, -1 } },
 };
 
 #define LOC_PUT_COUNT ((int)(sizeof(k_loc_puts) / sizeof(k_loc_puts[0])))

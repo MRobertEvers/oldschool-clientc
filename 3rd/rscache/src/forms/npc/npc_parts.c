@@ -1349,18 +1349,42 @@ npc_params_release(struct RSCache_Params* params)
  * gparams without latching a short read, so its count says so: a truncated
  * map rejects the record instead of reading as an empty one. */
 static bool
+npc_params_read(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    enum RSCache_ParamKey key_width)
+{
+    /* -1: no byte left; gparams only logs, and the record ends there. */
+    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
+    if( length >= 0 )
+        npc_params_release(&NPCF_DEF(record)->params);
+    gparams(buffer, &NPCF_DEF(record)->params, key_width);
+    return length < 0 || NPCF_DEF(record)->params.count == length;
+}
+
+static void
+npc_params_write(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row,
+    enum RSCache_ParamKey key_width)
+{
+    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
+    if( !NPCF_HAS(npc, PARAMS) )
+        return;
+    p1(buffer, row->code);
+    pparams(buffer, &npc->params, key_width);
+}
+
+/* 3-byte keys: every Jagex layout. */
+static bool
 npc_params_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
     (void)state;
-    /* -1: no byte left; gparams only logs, and the record ends there. */
-    int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
-    if( length >= 0 )
-        npc_params_release(&NPCF_DEF(record)->params);
-    gparams(buffer, &NPCF_DEF(record)->params, RSCACHE_PARAM_KEY_U24);
-    return length < 0 || NPCF_DEF(record)->params.count == length;
+    return npc_params_read(record, buffer, RSCACHE_PARAM_KEY_U24);
 }
 
 static void
@@ -1369,11 +1393,28 @@ npc_params_put(
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    const struct RSCache_Dat2ConfigNpc* npc = NPCF_CDEF(record);
-    if( !NPCF_HAS(npc, PARAMS) )
-        return;
-    p1(buffer, row->code);
-    pparams(buffer, &npc->params, RSCACHE_PARAM_KEY_U24);
+    npc_params_write(record, buffer, row, RSCACHE_PARAM_KEY_U24);
+}
+
+/* 4-byte keys: the forms of a wide set with `param`, and the server's bodies
+ * (npc_osrs_param_v1, npc_osrs_wide_param_v1). */
+static bool
+npc_params_u32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    (void)state;
+    return npc_params_read(record, buffer, RSCACHE_PARAM_KEY_U32);
+}
+
+static void
+npc_params_u32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    npc_params_write(record, buffer, row, RSCACHE_PARAM_KEY_U32);
 }
 
 static bool
@@ -1772,12 +1813,34 @@ npc_multi_check(
     return true;
 }
 
+/* The form's 249 row states its key width (npc_params_put: 3 bytes): a key it
+ * cannot state refuses the record, as any other value the layout cannot
+ * carry; Pparams' abort is never reached through Encode. */
+static bool
+npc_params_keys_fit(
+    const struct RSCache_OpForm* form,
+    const struct RSCache_Params* params)
+{
+    const struct RSCache_OpRow* row = RSCache_OpFormRow(form, 249);
+
+    if( !row || row->put != npc_params_put )
+        return true;
+    for( int i = 0; i < params->count; i++ )
+    {
+        if( params->keys[i] < 0 || params->keys[i] > 0xFFFFFF )
+            return false;
+    }
+    return true;
+}
+
 static bool
 npc_layout_check(
     const struct NpcLayout* layout,
     const struct RSCache_Dat2ConfigNpc* npc)
 {
     if( !npc_encode_check_ranges(npc) )
+        return false;
+    if( NPCF_HAS(npc, PARAMS) && !npc_params_keys_fit(layout->form, &npc->params) )
         return false;
 
 /* Stated, and written by this layout: only then does its value matter. */
@@ -1865,6 +1928,10 @@ NPC_LAYOUT_CHECK(npc_osrs_v8, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BIT
 NPC_LAYOUT_CHECK(npc_osrs_v9, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  NPC_643_SHAPES)
 NPC_LAYOUT_CHECK(npc_osrs_wide_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
+NPC_LAYOUT_CHECK(npc_osrs_param_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
+                 NPC_643_SHAPES)
+NPC_LAYOUT_CHECK(npc_osrs_wide_param_v1, .ids = NPC_IDS_I32, .head_icon = NPC_HEAD_ICON_BITFIELD,
                  .multi = NPC_MULTI_WIDE, .pair_count_max = 255)
 NPC_LAYOUT_CHECK(npc_rs2_v1, .ids = NPC_IDS_U16, .head_icon = NPC_HEAD_ICON_SIMPLE,
                  .overlap_dropped = true, NPC_643_SHAPES)

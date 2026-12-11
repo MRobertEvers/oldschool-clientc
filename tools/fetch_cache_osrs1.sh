@@ -10,8 +10,8 @@ DAT2="$DEST/main_file_cache.dat2"
 DAT2_SIZE=42270741
 if [[ -f "$DAT2" ]]; then
 	sz=$(wc -c <"$DAT2" | tr -d ' ')
-	if [[ "$sz" -eq "$DAT2_SIZE" ]]; then
-		echo "cache.osrs1 already present ($sz bytes)"
+	if [[ "$sz" -eq "$DAT2_SIZE" && -s "$DEST/xteas.json" ]]; then
+		echo "cache.osrs1 already present ($sz bytes, with xteas.json)"
 		exit 0
 	fi
 	if [[ -z "${CACHE_OSRS1_URL:-}" ]]; then
@@ -42,3 +42,17 @@ for p in src.glob("main_file_cache.*"):
     shutil.copy2(p, dst / p.name)
 print("installed", dst, "dat2", (dst / "main_file_cache.dat2").stat().st_size)
 PY
+# OS1's map squares are XTEA-encrypted: the keys are OpenRS2's export for the
+# same cache (#241), turned into xteas.json by 3rd/rscache/tools/xteas_from_openrs2.py,
+# which checks each key against this store and writes the 145 loc files
+# OpenRS2 has no key for (stored plain) as zero keys. Without xteas.json every
+# encrypted map group reads as missing and `cachepack exact` fails; with the raw
+# export alone the 145 plain squares have no entry and the library refuses them.
+KEYS_URL="${CACHE_OSRS1_KEYS_URL:-https://archive.openrs2.org/caches/runescape/241/keys.json}"
+if [[ ! -s "$DEST/xteas.json" ]]; then
+	if [[ ! -s "$DEST/openrs2_keys.json" ]]; then
+		echo "fetching $KEYS_URL"
+		curl -fL --retry 5 --retry-delay 4 -o "$DEST/openrs2_keys.json" "$KEYS_URL"
+	fi
+	python3 "$ROOT/3rd/rscache/tools/xteas_from_openrs2.py" "$DEST"
+fi

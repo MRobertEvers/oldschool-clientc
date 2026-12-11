@@ -1124,21 +1124,68 @@ wide = loc npc                           wide_ids = loc npc
 ### What is built (phase 9)
 
 Wide forms exist for **loc, npc and obj**, on osrs243 (the latest revision;
-ours sit beside its layout). `[ids] wide` naming any other type is refused by
-the packer (`seq has no wide form yet`), and `all` means exactly the types
-that have one: the packer lifts only their client limit, and the stamp
-records `all` as that list (`wide=loc npc obj`), so a client built with more
-wide forms cannot read the same word as a different set.
+ours sit beside its layout), and four-byte **param** keys for the server's
+bodies. `[ids] wide` naming any other type is refused by the packer (`seq has
+no wide form yet`), and `all` means exactly loc npc obj: the packer lifts only
+their client limit, and the stamp records `all` as that list (`wide=loc npc
+obj`), so a client built with more wide forms cannot read the same word as a
+different set.
+
+**The sets.** A set is a revision, and it has one name, the same everywhere:
+`osrs243_<set>`, its types joined with `_` in RSCACHE_WIDE_* bit order (loc,
+npc, obj, param). That string is the RSProt table file
+(`3rd/rsprot/spec/tables/osrs243_<set>.ini`), the cache revision
+(`RSCache_ProfileByName`), the client's protocol revision
+(`GameProtoRev_ByName`, `src/net/rev/osrs243_<set>/`), the server's wire
+(`ToriRSServer_WireByName`) and what the stamp's `wide=` set maps to. Another
+order or a repeated name is refused wherever a set is read (RSProt's
+`parse_rev`, `RSCache_WideParse`, the packer), so two files can never name the
+same set. The sets that exist:
+
+| set | who takes it | what is four bytes |
+| --- | --- | --- |
+| `osrs243_loc_npc_obj` | a client (`[ids] wide = loc npc obj` or `all`) | loc ids (multiloc 97/98; OPLOC*/LOC_ADD_CHANGE id), npc ids (multinpc 106/118; NPC_INFO transformation, OPNPC*, IF_SETNPCHEAD, appearance transmog), obj ids (cert/bought/placeholder links, count variants; OBJ_ADD/DEL/COUNT, inventories, IF_SETOBJECT, the obj fields of every inbound op, appearance worn objs) |
+| `osrs243_param` | the server's bodies on an osrs243 world | opcode 249's param key in obj/npc/loc/struct/inv |
+| `osrs243_loc_npc_obj_param` | the server's bodies on an `osrs243_loc_npc_obj` world | both of the above |
+
+The wire carries exactly the client sets' layouts; `param` has no wire (its
+keys never leave the server). A pack revconfig whose `[ids] wide` set has no
+client revision is refused at build: `[ids] wide = loc: no revision speaks
+this set; it needs 3rd/rsprot/spec/tables/osrs243_loc.ini (and its forms and
+server wire)`. rscache marks which of its derived tables a client can take
+(`RSCACHE_REV_OSRS243_DERIVED_CLIENT`, `RSCache_RevDerivedClient`), and
+`test-wide-ids-wire` holds that to the wires and codecs that exist. The six
+partial sets (loc, npc, obj alone and in pairs) were deleted: nothing used
+them, and each was a codec, a wire and an executor to keep.
 
 - **The codecs.** A wide form is a separate form (rscache's rule: forms never
   see a flag): `loc_osrs_wide_v1`, `npc_osrs_wide_v1`, `obj_osrs_wide_v1`,
   each its osrs243 form with the type's own id fields four bytes. Their flag
   words are `RSCACHE_CONFIG_{LOC,NPC,OBJ}_DECODE_WIDE_*_IDS`, beside
   `REV237_INT_MODEL_IDS`. A profile takes a set with
-  `RSCache_ProfileWiden(&profile, RSCACHE_WIDE_*)`, which points it at one of
-  eight static tables (`src/revisions/tables/osrs243_wide.c`), osrs243 with
-  those slots swapped; the identity is unchanged, nothing is allocated, and
+  `RSCache_ProfileWiden(&profile, RSCACHE_WIDE_*)`, which points it at the
+  set's static table (`src/revisions/tables/osrs243_wide.c`), osrs243 with
+  those slots swapped (false for a set with no table); the identity is unchanged, nothing is allocated, and
   every caller that decodes through the profile follows.
+- **Param keys (`param`, RSCACHE_WIDE_PARAM = 8).** Opcode 249's key is
+  three bytes in every Jagex layout. Its width is a property of the form the
+  caller decodes with, never a bit in the data: `RSCache_BufferGparams` /
+  `Pparams` / `ParamsBound` take `enum RSCache_ParamKey` (`U24`, `U32`), and
+  each form's 249 row names one (`<type>_params_get` / `_u32_get`). The forms
+  with four-byte keys are `{obj,npc,loc}_osrs_param_v1` (osrs243's forms) and
+  `*_osrs_wide_param_v1` (the wide forms), each its base's rows with 249
+  replaced (`RSCACHE_OP_ROWS_REPLACE`, so nothing is copied). Tables exist for
+  `osrs243_param` (8) and `osrs243_loc_npc_obj_param` (15): the server's
+  bodies take the client set's tables widened by `param` for every record
+  (server-only params, ids from 0x01000000), and a client takes one only by
+  naming `param`; `all` does not include it. A narrow form refuses a record
+  whose key is past 24 bits (Encode 0); `Pparams` with `U24` aborts on one.
+  Struct and inv have forms too (`struct_osrs_v1` / `struct_osrs_param_v1`,
+  `inv_osrs_v1` / `inv_osrs_param_v1`, the revision's `misc.struct_config` /
+  `misc.inv` slots) and profile entry points
+  (`RSCache_Dat2Config{Struct,Inv}{Decode,DecodeOp,Encode,EncodeBound}Profile`);
+  their entry points without a profile keep three-byte keys. Mapelement still
+  decodes with three-byte keys only.
 - **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
   `[ids] wide` and encodes the client output with the widened profile; the
   base cache stays read in its own layout. A base record that survives into a
@@ -1153,22 +1200,22 @@ wide forms cannot read the same word as a different set.
 - **A wide set is a revision.** As in rscache, where a byte layout is a form
   and a revision table names the forms, the wire's wide layouts are a
   revision of their own and no codec reads a flag. RSProt has a derived
-  revision `osrs243.<mask>` per set (loc = 1, npc = 2, obj = 4; ident and
-  files `osrs243_<mask>`): `spec/tables/osrs243_<mask>.ini` says
+  revision `osrs243_<set>` per client set (its RsprotRev minor is the set's
+  bits): `spec/tables/osrs243_<set>.ini` says
   `[table] base = osrs243`, so it inherits every prot, with a fixed size
   recomputed from the layout it gets; a packet spec gives the derived
   revisions their own `[layout]` only where an id field widens to `U4_1234`
-  (rows `revs = osrs243.4-243.7` and the like), and every other packet
+  (rows `revs = osrs243_loc_npc_obj`), and every other packet
   keeps osrs243's layout; a stream (`spec/streams/npc_info.ini`) inherits
   osrs243's sections and overrides one constant
-  (`[osrs243.{2,3,6,7}:v6:constants] transformation.value`). A hand-written
+  (`[osrs243_loc_npc_obj:v6:constants] transformation.value`). A hand-written
   packet's range ends at `RSPROT_OSRS_DERIVED_ID(243)`, so it covers them.
   Off is osrs243 itself: no osrs243 byte changed.
 - **The server** takes the set from its server cache's stamp at boot
   (`ToriRSServer_ServCacheWide`, `ToriRSServer_SetWideIds`), widens
   `ToriRSServer_CacheProfile` / `PackProfile`, and serves the derived wire
-  `osrs243_<mask>` in place of osrs243 (`ToriRSServer_BootWire`,
-  `ToriRSServer_WireForWideIds`; `wire/osrs243/osrs243_<mask>_wire.c` are the
+  `osrs243_<set>` in place of osrs243 (`ToriRSServer_BootWire`,
+  `ToriRSServer_WireForWideIds`; `wire/osrs243/osrs243_<set>_wire.c` are the
   osrs243 shim over the derived prot table and rsprot revision, plus the
   appearance encoding). It logs `wide ids: loc npc obj` and refuses a stamp it
   cannot read and a wire with no derived revision (anything but osrs243). A
@@ -1233,7 +1280,7 @@ byte for byte the base commit's (25 files).
 
 **The client against the test world** (osrs-content 84c06c28, the same pins
 at 70000/70001, `wide = loc npc obj`): the standalone server serves
-`osrs243_7` from the wide pair (`TORIRSSERVER_REV=osrs243`,
+`osrs243_loc_npc_obj` from the wide pair (`TORIRSSERVER_REV=osrs243`,
 `TORIRSSERVER_SERVER_CACHE`), and the real client (`src/torirs`, SDL dummy
 video, driven through the agent API) boots on the wide client cache with
 `wide_ids=loc npc obj` in its client revconfig. Written without spaces: the
@@ -1523,7 +1570,7 @@ gets it beside its files (`pack.stamp`).
      wide forms.
    - A refusal is answered 6, the reply the CRC mismatch uses, so every
      client already shows "game updated". The server logs one line naming
-     both sides (`client said osrs243_7/pack_a, stamp says
+     both sides (`client said osrs243_loc_npc_obj/pack_a, stamp says
      osrs243/pack_b`); our client logs `client said <rev>/<pack>` from what
      it sent, which is what its revconfig says
      (`ToriRSServer_LoginAgreementHolds`, `login_osrs.c`).

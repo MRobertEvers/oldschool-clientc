@@ -53,7 +53,7 @@ packet_cam_unlock_v6_out(RsprotExec *x, MsgCamUnlock *m)
 }
 
 /*
- * 15 row(s) for 6 layout(s). A revision not listed has no CAM_UNLOCK and
+ * 9 row(s) for 6 layout(s). A revision not listed has no CAM_UNLOCK and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_cam_unlock_out[] = {
@@ -63,12 +63,6 @@ const RsprotVersionRange rsprot_cam_unlock_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_cam_unlock_v3_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_cam_unlock_v1_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_cam_unlock_v4_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_cam_unlock_v4_out },
     { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_cam_unlock_v4_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_cam_unlock_v5_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_cam_unlock_v6_out },

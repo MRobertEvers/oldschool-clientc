@@ -588,8 +588,7 @@ AUDITED_OVERRIDES: dict[str, dict[str, object]] = {
         ],
         "npc_gamevals": [
             "upass_paladin1", "upass_paladin2", "upass_paladin3",
-            "doomion", "holthion", "othainian", "upass_doomion_safe",
-            "upass_holthion_safe", "upass_othainian_safe", "kalrag",
+            "doomion", "holthion", "othainian", "kalrag",
             "ibanmonk", "iban",
         ],
         "item_gamevals": [

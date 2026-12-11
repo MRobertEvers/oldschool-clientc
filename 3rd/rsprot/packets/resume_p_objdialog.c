@@ -24,7 +24,7 @@ packet_resume_p_objdialog_v2_in(RsprotExec *x, MsgResumePObjDialog *m)
     RSPROT_ID_OR_NONE(x, U2_12, m->obj);
 }
 
-/* v3 -- revs osrs243.4-243.7. */
+/* v3 -- revs osrs243_loc_npc_obj. */
 void
 packet_resume_p_objdialog_v3_in(RsprotExec *x, MsgResumePObjDialog *m)
 {
@@ -32,17 +32,14 @@ packet_resume_p_objdialog_v3_in(RsprotExec *x, MsgResumePObjDialog *m)
 }
 
 /*
- * 9 row(s) for 3 layout(s). A revision not listed has no RESUME_P_OBJDIALOG and
+ * 6 row(s) for 3 layout(s). A revision not listed has no RESUME_P_OBJDIALOG and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_resume_p_objdialog_in[] = {
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_resume_p_objdialog_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_resume_p_objdialog_v3_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_resume_p_objdialog_v3_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_resume_p_objdialog_v2_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_resume_p_objdialog_v2_in },
 };

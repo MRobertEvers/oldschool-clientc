@@ -23,6 +23,7 @@
 #include "hitsplat_forms.h"
 #include "idk_forms.h"
 #include "map_forms.h"
+#include "param_record_forms.h"
 #include "spotanim_forms.h"
 #include "worldmap_forms.h"
 
@@ -71,6 +72,12 @@ struct RSCache_MiscSlots
      *  spotanim_osrs_v2 (a hand-built model id as opcode 3) wherever the old
      *  `revision >= 237` held -- in every lineage -- else spotanim_osrs_v1. */
     const struct RSCache_OpForm* spotanim_encode;
+    /** dat2 structs and invs (param_record_forms.h): struct_osrs_v1 /
+     *  inv_osrs_v1 (3-byte param keys) on every table, struct_osrs_param_v1 /
+     *  inv_osrs_param_v1 where the wide set has `param`. What the profile
+     *  entry points RSCache_Dat2Config{Struct,Inv}{Decode,Encode}Profile use. */
+    const struct RSCache_OpForm* struct_config;
+    const struct RSCache_OpForm* inv;
 };
 
 #endif

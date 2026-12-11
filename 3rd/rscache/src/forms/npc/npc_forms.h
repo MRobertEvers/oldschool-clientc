@@ -39,6 +39,8 @@ extern const struct RSCache_OpForm npc_osrs_v7;
 extern const struct RSCache_OpForm npc_osrs_v8;
 extern const struct RSCache_OpForm npc_osrs_v9;
 extern const struct RSCache_OpForm npc_osrs_wide_v1;
+extern const struct RSCache_OpForm npc_osrs_wide_param_v1;
+extern const struct RSCache_OpForm npc_osrs_param_v1;
 extern const struct RSCache_OpForm npc_rs2_v1;
 extern const struct RSCache_OpForm npc_rs2_v2;
 
