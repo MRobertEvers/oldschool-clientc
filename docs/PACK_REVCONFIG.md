@@ -517,6 +517,17 @@ There is no file that is merged over another revision's records, and no
 switch that makes one layout pack "the tree's" client: what a client
 holds is what its pack files name.
 
+- **What is in it** (the owner's ruling, 2026-12-11): the halloween and
+  thistle content, clientscript 6716 `torirs_settings_get`, and the
+  `torirslive` lane (login screen, the fps-cap scripts, `enum_3504`).
+  Everything else a client sees is Jagex's and is the cache's record or
+  asset, with the server scripts changed to work on it: the Underground
+  Pass demons stay their one cache record and are calmed by script, the
+  menagerie's extra pets sit on unused bits of Jagex's own varps, the
+  gauntlet interfaces are the cache's, and `herb_tar`, the retired
+  `tormented_demon_protect_*` npcs and the 99 ToA sprite groups (copies
+  of groups the cache already has under other ids) are deleted. Table
+  names with no record behind them are deleted too.
 - **A full trio.** `pack_revconfig_torirs.ini`, `server_revconfig_torirs.ini`
   and `client_revconfig_torirs.ini` (in `revconfig/torirs/`, a file of its
   own that the live manifest names). The wire and the cache profile stay
@@ -575,8 +586,8 @@ went from 23 groups to 9.
 two fps clientscripts, and the login screen's binary, sprites and song
 from OpenRS2 2740. None of the tree's own client records or assets has
 ever reached a live client. So the `torirs` client is a visible change
-when it ships: it adds 50 records, 99 sprite groups, 2 interfaces and 1
-clientscript of ours to the lane's content.
+when it ships: it adds the thistle records (3 locs, 3 npcs, 2 objs), the
+32 halloween npcs and 1 clientscript of ours to the lane's content.
 
 **Gate for the `torirs` client.** It equals the live client plus exactly
 the list of moved files, group by group; every group a non-`torirs/`
