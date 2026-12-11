@@ -1520,6 +1520,7 @@ test_dat1(void)
     int records = 0;
     int refused = 0;
     int over_bound = 0;
+    int new_over_bound = 0;
 
     capture_open(&capture);
     for( int n = 0; n < 8000; n++ )
@@ -1527,27 +1528,31 @@ test_dat1(void)
         struct RSCache_Dat1ConfigObj r;
         jag_random_record(&r);
         uint32_t bound = Old_Dat1ConfigObjEncodeBound(&r);
-        /* Room past the bound: EncodeBound counts each string once, but the
-         * opcode list may repeat a string opcode (old bug, reported), and a
-         * write past a borrowed buffer asserts on both sides. */
-        uint32_t room = bound + 8u * 1024u;
+        uint32_t new_bound = RSCache_Dat1ConfigObjEncodeBound(&r);
+        /* Room past the bound: the old EncodeBound counts each string once, but
+         * the opcode list may repeat a string opcode (bug O5), and a write past
+         * a borrowed buffer asserts on both sides. */
+        uint32_t room = (bound > new_bound ? bound : new_bound) + 8u * 1024u;
         uint8_t* a = malloc(room);
         uint8_t* b = malloc(room);
         assert(a);
         assert(b);
         uint32_t na = Old_Dat1ConfigObjEncode(&r, a, room);
         uint32_t nb = RSCache_Dat1ConfigObjEncode(&r, b, room);
-        /* Below the bound both refuse before writing. */
-        uint32_t sa = Old_Dat1ConfigObjEncode(&r, a, bound - 1);
-        uint32_t sb = RSCache_Dat1ConfigObjEncode(&r, b, bound - 1);
+        /* Below its own bound each refuses before writing.
+         * EXEMPTION (O5): the bounds are not compared. The new one is the exact
+         * size of the replay (every occurrence of a repeated string opcode
+         * counted), so it differs from the old estimate; what is held instead
+         * is that the new encoder never writes past its own bound. */
+        uint32_t sb = RSCache_Dat1ConfigObjEncode(&r, b, new_bound - 1);
         records++;
         if( na == 0 )
             refused++;
         if( na > bound )
             over_bound++;
-        if( (na != nb || memcmp(a, b, na) != 0 || sa != sb ||
-             RSCache_Dat1ConfigObjEncodeBound(&r) != bound) &&
-            encode_mismatch++ < 10 )
+        if( nb > new_bound )
+            new_over_bound++;
+        if( (na != nb || memcmp(a, b, na) != 0 || sb != 0) && encode_mismatch++ < 10 )
         {
             report_bytes("old", a, (int)na);
             report_bytes("new", b, (int)nb);
@@ -1581,6 +1586,7 @@ test_dat1(void)
         log_bytes);
     RSCACHE_CHECK(refused > 0);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
+    RSCACHE_CHECK_EQ(new_over_bound, 0);
     RSCACHE_CHECK_EQ(g_jag_mismatch, 0);
     RSCACHE_CHECK(same_logs);
 }
@@ -1681,6 +1687,8 @@ test_cache254(const char* dir)
     int decode_diff = 0;
     int encode_diff = 0;
     int exact = 0;
+    int newly_exact = 0;
+    int lost_exact = 0;
     for( int i = 0; i < old_list->objs_count && i < new_list->objs_count; i++ )
     {
         int len = (idxp[2 + i * 2] << 8) | idxp[2 + i * 2 + 1];
@@ -1690,15 +1698,26 @@ test_cache254(const char* dir)
             decode_diff++;
 
         uint32_t bound = Old_Dat1ConfigObjEncodeBound(a);
+        uint32_t new_bound = RSCache_Dat1ConfigObjEncodeBound(b);
         uint8_t* ea = malloc(bound);
-        uint8_t* eb = malloc(bound);
+        uint8_t* eb = malloc(new_bound);
         assert(ea);
         assert(eb);
         uint32_t na = Old_Dat1ConfigObjEncode(a, ea, bound);
-        uint32_t nb = RSCache_Dat1ConfigObjEncode(b, eb, bound);
-        if( na != nb || memcmp(ea, eb, na) != 0 )
+        uint32_t nb = RSCache_Dat1ConfigObjEncode(b, eb, new_bound);
+        bool old_exact = na == (uint32_t)len && memcmp(ea, datp + offset, (size_t)len) == 0;
+        bool new_exact = nb == (uint32_t)len && memcmp(eb, datp + offset, (size_t)len) == 0;
+        /* EXEMPTION (O4): an entry the new encoder writes back to its source
+         * bytes while the old one did not (obj 3006 spells an op "hidden",
+         * which the old decoder threw away) is not an old-vs-new diff; it is
+         * counted separately and must be the only kind of disagreement. */
+        if( new_exact && !old_exact )
+            newly_exact++;
+        else if( na != nb || memcmp(ea, eb, na) != 0 )
             encode_diff++;
-        if( na == (uint32_t)len && memcmp(ea, datp + offset, (size_t)len) == 0 )
+        if( old_exact && !new_exact )
+            lost_exact++;
+        if( new_exact )
             exact++;
         /* And the per-entry decode on the entry's own slice. */
         struct RSCache_Dat1ConfigObj* one_old =
@@ -1715,13 +1734,17 @@ test_cache254(const char* dir)
     }
     printf(
         "   %d entries: %d decode diffs, %d re-encode diffs (old vs new); %d re-encode to "
-        "their source bytes under both\n",
+        "their source bytes (%d only under the new encoder, %d only under the old)\n",
         old_list->objs_count,
         decode_diff,
         encode_diff,
-        exact);
+        exact,
+        newly_exact,
+        lost_exact);
     RSCACHE_CHECK_EQ(decode_diff, 0);
     RSCACHE_CHECK_EQ(encode_diff, 0);
+    RSCACHE_CHECK_EQ(lost_exact, 0);
+    RSCACHE_CHECK_EQ(newly_exact, 1); /* obj 3006 (O4) */
     jag_list_free(old_list, true);
     jag_list_free(new_list, false);
 done:

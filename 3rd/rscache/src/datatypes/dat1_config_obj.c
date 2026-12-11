@@ -52,14 +52,14 @@ RSCache_Dat1ConfigObjDecodeOne(void* data, int size)
     RSCache_BufferInit(&buffer, (uint8_t*)(data), (uint32_t)(size));
     /* The form inits the record (its record_init). */
     enum RSCache_OpEnd end = RSCache_OpStreamDecode(&obj_jag_v1, obj, &buffer);
-    if( end == RSCACHE_OP_END_EXHAUSTED )
+    /* Running out of bytes, an unknown opcode and a rejected one (past
+     * RSCACHE_DAT1_OBJ_OPCODES_MAX) are malformed DATA: a failed decode, not an
+     * assert (the pre-forms decoder asserted on all but the last). */
+    if( end != RSCACHE_OP_END_TERMINATOR )
     {
-        assert(false && "Buffer position exceeded data size");
         RSCache_Dat1ConfigObjFree(obj);
         return NULL;
     }
-    if( end != RSCACHE_OP_END_TERMINATOR )
-        assert(false && "Unrecognized opcode");
     return obj;
 }
 
@@ -88,7 +88,11 @@ RSCache_Dat1ConfigObjListNewDecode(
             filelist_indexed->data_size - filelist_indexed->offsets[i]);
         if( obj == NULL )
         {
-            assert(false && "Failed to decode obj");
+            for( int j = 0; j < i; j++ )
+                RSCache_Dat1ConfigObjFree(obj_list->objs[j]);
+            RSCACHE_FREE(obj_list->objs);
+            RSCACHE_FREE(obj_list);
+            RSCache_FileListDatIndexedFree(filelist_indexed);
             return NULL;
         }
 
@@ -115,6 +119,7 @@ RSCache_Dat1ConfigObjFreeInplace(struct RSCache_Dat1ConfigObj* obj)
     {
         RSCACHE_FREE(obj->op[i]);
         RSCACHE_FREE(obj->iop[i]);
+        RSCACHE_FREE(obj->op_hidden[i]);
     }
     /* Not a full re-init: the caller owns the struct and may still read the
      * scalar fields. Only the owned pointers are cleared, so a second free is
@@ -131,6 +136,7 @@ RSCache_Dat1ConfigObjFreeInplace(struct RSCache_Dat1ConfigObj* obj)
     {
         obj->op[i] = NULL;
         obj->iop[i] = NULL;
+        obj->op_hidden[i] = NULL;
     }
 }
 
@@ -146,25 +152,15 @@ RSCache_Dat1ConfigObjFree(struct RSCache_Dat1ConfigObj* obj)
 uint32_t
 RSCache_Dat1ConfigObjEncodeBound(const struct RSCache_Dat1ConfigObj* obj)
 {
-    uint32_t need = 64u;
-    int i;
+    /* The terminator, plus each replayed opcode's code byte and payload. The
+     * list may state an opcode more than once and the replay writes every
+     * occurrence, a string included -- the pre-forms bound counted each
+     * string once (bug O5). */
+    uint32_t need = 1u;
 
     assert(obj);
-    if( obj->name )
-        need += (uint32_t)strlen(obj->name) + 2u;
-    if( obj->desc )
-        need += (uint32_t)strlen(obj->desc) + 2u;
-    for( i = 0; i < 5; i++ )
-    {
-        if( obj->op[i] )
-            need += (uint32_t)strlen(obj->op[i]) + 2u;
-        if( obj->iop[i] )
-            need += (uint32_t)strlen(obj->iop[i]) + 2u;
-    }
-    need += (uint32_t)obj->recol_count * 4u + 2u;
-    need += (uint32_t)obj->countobj_count * 4u + 2u;
-    /* Every remaining opcode is at most a code byte plus four payload bytes. */
-    need += (uint32_t)obj->opcode_count * 6u;
+    for( int i = 0; i < obj->opcode_count; i++ )
+        need += 1u + obj_jag_payload_bound(obj, obj->opcodes[i]);
     return need;
 }
 
