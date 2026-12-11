@@ -4,6 +4,7 @@
 
 #include "cp_assets.h"
 #include "cp_import.h"
+#include "cp_exact.h"
 #include "rscache_serverpack.h"
 #include "cache_write.h"
 #include "tool_profile.h"
@@ -34,6 +35,8 @@ usage(void)
         "  cachepack pack   --src DIR --server-only [--lane NAME]... [--no-lane NAME]...\n"
         "                   [--server-out DIR] [--force]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR [--base DIR] [--rev NAME]\n"
+        "                   [--exact]  (re-state every group and table from the revision's\n"
+        "                   statements beside the revconfig: its own cache, byte for byte)\n"
         "                   (one output of a pack revconfig, through RSCache_PackBuild;\n"
         "                   [sources] in the revconfig names the content tree and base)\n"
         "  cachepack pack   --src DIR --out DIR --incremental [--base DIR] [--rev NAME] [--types a,b]\n"
@@ -41,6 +44,12 @@ usage(void)
         "  (either pack)    [--defaults=warn|error] [--defaults-report FILE]\n"
         "  cachepack verify --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--assets[=models,sprites]] [--tmp DIR]\n"
+        "  cachepack exact  --cache DIR --rev NAME --src DIR [--tmp DIR]\n"
+        "                   (pack DIR's tree with no base; every group and reference\n"
+        "                   table must equal the cache's, byte for byte)\n"
+        "  cachepack exact  --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]\n"
+        "                   (the same, of one output of a pack revconfig, default client,\n"
+        "                   packed with --exact)\n"
         "  cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]\n"
         "  cachepack keys   --rev NAME [--types a,b] [--src DIR]\n"
         "  cachepack missing --src DIR [--rev NAME] [--types a,b]\n"
@@ -475,6 +484,7 @@ pack_revconfig(
     struct RSCache_PackRevError err;
     struct CP_Ctx ctx;
     uint32_t master_crc = 0;
+    int exact = 0;
     int ok;
 
     for( int i = 2; i < argc; i++ )
@@ -489,6 +499,8 @@ pack_revconfig(
             base = argv[++i];
         else if( strcmp(argv[i], "--rev") == 0 && i + 1 < argc )
             rev = argv[++i];
+        else if( strcmp(argv[i], "--exact") == 0 )
+            exact = 1;
         else
         {
             fprintf(stderr, "cachepack: pack --revconfig: unknown or incomplete option %s\n",
@@ -529,6 +541,20 @@ pack_revconfig(
                master_crc);
     else
         fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+    /* `--exact`: the output is the revision's own cache, so every group and
+     * table is re-stated from the statements beside the revconfig (cp_exact.h):
+     * Jagex's compression, versions, name hashes, table headers and keys. */
+    if( ok && exact )
+    {
+        if( !cp_exact_tree_states(&ctx) )
+        {
+            fprintf(stderr, "cachepack: pack --revconfig --exact: no <index>.groups beside %s\n",
+                    path);
+            ok = 0;
+        }
+        else
+            ok = cp_exact_finish(&ctx, out_dir);
+    }
     cp_rev_close(&ctx);
     RSCache_PackRevFree(&config);
     return ok ? 0 : 1;
@@ -587,6 +613,8 @@ main(int argc, char** argv)
     }
     if( strcmp(command, "import") == 0 )
         return cp_import_command(argc - 2, argv + 2);
+    if( strcmp(command, "exact") == 0 )
+        return cp_exact_command(argc, argv);
     const char* cache_dir = NULL;
     const char* out_dir = NULL;
     const char* base_dir = NULL;
@@ -916,7 +944,12 @@ main(int argc, char** argv)
 
         if( strcmp(command, "unpack") == 0 )
         {
-            rc = cp_unpack_run(&ctx, &sel) ? 0 : 1;
+            /* The map keys first: the asset export reads the encrypted
+             * squares through them. */
+            if( !cp_exact_keys_unpack(&ctx) )
+                rc = 1;
+            else
+                rc = cp_unpack_run(&ctx, &sel) ? 0 : 1;
             /* The archives nothing decodes — undecoded config groups and the
              * nested gameval records — as raw bytes, so a pack with no --base
              * reproduces every archive the cache holds. Unconditional because
@@ -933,6 +966,11 @@ main(int argc, char** argv)
             /* The pack files gain a line per asset, so they are written again
              * after the asset tree rather than only after the configs. */
             if( rc == 0 && want_assets && !cp_names_save(&ctx.names, src_dir) )
+                rc = 1;
+            /* Last: what the tables and containers held that no payload says. */
+            if( rc == 0 && want_assets && !cp_scripts_long_vars_export(&ctx) )
+                rc = 1;
+            if( rc == 0 && !cp_exact_export(&ctx) )
                 rc = 1;
         }
         else
@@ -1090,6 +1128,10 @@ main(int argc, char** argv)
         }
         if( want_assets && ctx.cache_open && writable )
         {
+            /* The map keys the tree carries, so a keyed square is written
+             * encrypted as it was unpacked. */
+            if( !cp_exact_keys_pack(&ctx) )
+                rc = 1;
             if( !cp_assets_import(&ctx, check_only ? NULL : out_dir, asset_kinds,
                                   archive_list_path) )
                 rc = 1;
@@ -1116,6 +1158,17 @@ main(int argc, char** argv)
             cp_assets_selects(asset_kinds, CP_ASSET_SCRIPT) )
         {
             if( !cp_scripts_link_check(&ctx) )
+                rc = 1;
+        }
+        /* Last, after every writer: each group re-stated with the container
+         * and version the tree states, and every reference table rebuilt from
+         * pack/<index>_<name>.groups (cp_exact.h). Only a whole pack: an
+         * incremental or overlay run edits a cache in place and leaves the
+         * rest of it as it was. */
+        if( ctx.cache_open && writable && !check_only && !server_only && !asset_only &&
+            !incremental && cp_exact_tree_states(&ctx) )
+        {
+            if( !cp_exact_finish(&ctx, out_dir) )
                 rc = 1;
         }
     }

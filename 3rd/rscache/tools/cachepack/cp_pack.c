@@ -1,4 +1,5 @@
 #include "cachepack.h"
+#include "cp_order.h"
 #include "cp_incremental.h"
 
 #include "checksum.h"
@@ -2935,6 +2936,8 @@ pack_type(
             stats->failed++;
             continue;
         }
+        /* In the order the cache it was unpacked from stored it (cp_order.h). */
+        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024);
         /* Through cp_client_put: the incremental client pack captures a type's
          * records to compare them with the cache before staging (cp_incremental.c). */
         if( !cp_client_put(edit, config_table, type->config_kind, id, buffer, size) )

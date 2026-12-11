@@ -34,7 +34,10 @@ Trade-off accepted: the block sort is a plain comparison sort, not bzip2's tuned
 `mainSort`/`fallbackSort`, and Huffman table selection is heuristic. Output is a
 valid stream but **not byte-identical to what the `bzip2` binary produces**. Fine
 for offline packing; would matter if someone expected reproducible-vs-Jagex
-archives.
+archives. That case now exists and is served apart from this encoder:
+`src/container_exact.c` compresses with vendored bzip2 1.0.8 (`3rd/bzip2`) for
+`cachepack`'s exact pass, which reproduces every Jagex bzip2 container; the client
+and this encoder are unchanged.
 
 Verified against the reference binary rather than only against our own decoder:
 `test_bzip_interop.sh` runs `bzip2 -t` (which checks the per-block and stream

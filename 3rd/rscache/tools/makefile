@@ -90,6 +90,19 @@ COMMON_SRCS := \
 
 COMMON_OBJS := $(patsubst $(TOOLS)/common/%.c,$(BUILD)/common_%.o,$(COMMON_SRCS))
 
+# The containers Jagex's packer writes, byte for byte (src/container_exact.h):
+# reference zlib and libbz2, vendored, because miniz and 3rd/bzip compress
+# validly but differently. Not in the unity, so only the tools link them.
+# zlib is built with Z_PREFIX so its symbols cannot meet miniz's zlib names;
+# libbz2 with BZ_NO_STDIO (no FILE* API, nothing a cache writer calls).
+VENDOR_CFLAGS := -std=gnu11 -O3 -g -w -DZ_PREFIX -DBZ_NO_STDIO
+ZLIB_SRCS  := adler32 crc32 deflate trees zutil
+BZIP2_SRCS := blocksort bzlib compress crctable decompress huffman randtable
+EXACT_OBJS := \
+	$(BUILD)/container_exact.o \
+	$(patsubst %,$(BUILD)/zlib_%.o,$(ZLIB_SRCS)) \
+	$(patsubst %,$(BUILD)/bzip2_%.o,$(BZIP2_SRCS))
+
 LIB_OBJS := \
 	$(BUILD)/rscache_unity.o \
 	$(BUILD)/bzip.o \
@@ -97,7 +110,9 @@ LIB_OBJS := \
 	$(BUILD)/miniz.o \
 	$(BUILD)/bmp.o \
 	$(BUILD)/xteas.o \
-	$(BUILD)/ini.o
+	$(BUILD)/ini.o \
+	$(EXACT_OBJS)
+
 
 .PHONY: all clean find_anims find_named anim_compare port_npc port_lostcity map_port packfile cs2 cachepack fontbake spritebake audioprobe poser-gl
 .DEFAULT_GOAL := all
@@ -139,6 +154,8 @@ PACKFILE_SRCS := \
 CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/main.c \
 	$(TOOLS)/cachepack/cp_text.c \
+	$(TOOLS)/cachepack/cp_exact.c \
+	$(TOOLS)/cachepack/cp_order.c \
 	$(TOOLS)/cachepack/cp_keys.c \
 	$(TOOLS)/cachepack/cp_types.c \
 	$(TOOLS)/cachepack/cp_names.c \
@@ -194,6 +211,15 @@ $(BUILD)/xteas.o: $(THIRD)/xteas/xteas.c | $(BUILD)
 
 $(BUILD)/ini.o: $(THIRD)/ini/ini.c | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(BUILD)/container_exact.o: $(RSCACHE)/src/container_exact.c | $(BUILD)
+	$(CC) $(CFLAGS) -DZ_PREFIX -DBZ_NO_STDIO $(DEPFLAGS) -c $< -o $@
+
+$(BUILD)/zlib_%.o: $(THIRD)/zlib/%.c | $(BUILD)
+	$(CC) $(VENDOR_CFLAGS) -c $< -o $@
+
+$(BUILD)/bzip2_%.o: $(THIRD)/bzip2/%.c | $(BUILD)
+	$(CC) $(VENDOR_CFLAGS) -c $< -o $@
 
 $(BUILD)/common_%.o: $(TOOLS)/common/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
