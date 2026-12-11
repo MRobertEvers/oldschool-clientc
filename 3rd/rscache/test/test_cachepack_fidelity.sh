@@ -144,10 +144,14 @@ rm -f "$TMP.import.log"
 # first asset archive and no bar noticed. Scoped to one config type and the
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
+# --server-out: a pack also writes the server pack, by default into the tree it
+# read (<src>/server/pack). This bar reads the REAL content tree, so without it
+# every `make test` replaced that tree's server pack with this run's stub, and a
+# server test running beside it booted on a pack with no npc or loc records.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
-rm -rf "$TMP.grow"
+rm -rf "$TMP.grow" "$TMP.grow.server"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --rev "$REV" --out "$TMP.grow" \
+        --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then
     if [ ! -f "$TMP.grow/main_file_cache.idx17" ]; then
         echo "cachepack-fidelity: FAILED — the tree-only pack wrote no idx17"
@@ -168,7 +172,7 @@ else
     tail -5 "$TMP.grow.log"
     exit 1
 fi
-rm -rf "$TMP.grow" "$TMP.grow.log"
+rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 
 # ---------------------------------------------------------------------------
 # Per-record digests against the committed golden.
