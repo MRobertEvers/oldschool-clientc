@@ -278,6 +278,9 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
 
     need += (uint32_t)object->recolor_count * 4u + 2u;
     need += (uint32_t)object->retexture_count * 4u + 2u;
+    /* Opcode 161's list: its code, a u16 count and u16 ids. The pre-fix bound
+     * left it out, so a long list wrote past the bound. */
+    need += 3u + (uint32_t)(object->op161_count > 0 ? object->op161_count : 0) * 2u;
 
     if( object->name )
         need += (uint32_t)strlen(object->name) + 2u;

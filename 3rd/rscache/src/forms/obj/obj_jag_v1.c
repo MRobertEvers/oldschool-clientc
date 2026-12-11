@@ -552,7 +552,12 @@ obj_jag_payload_bound(const struct RSCache_Dat1ConfigObj* obj, int opcode)
         return 3u;
     if( opcode == 12 )
         return 4u;
-    /* Every other code is a bare flag (0), an s8 (1) or a u16 (2). */
+    if( opcode == 9 || opcode == 11 || opcode == 16 )
+        return 0u; /* bare flags */
+    if( opcode == 113 || opcode == 114 )
+        return 1u;
+    /* Every other code this layout has is a u16 (a code it lacks is refused
+     * before anything is written). */
     return 2u;
 }
 

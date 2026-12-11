@@ -1152,7 +1152,12 @@ encode_compare(
     }
     g_records++;
     uint32_t bound = Old_Dat2ConfigObjEncodeBound(r);
-    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjEncodeBound(r), bound);
+    /* EXEMPTION (O5, dat2): the new bound also counts opcode 161's list
+     * (3 + 2 per id; the old one left it out) and the kept raw ops (none in
+     * these records), so it is the old one plus exactly that. */
+    RSCACHE_CHECK_EQ(
+        RSCache_Dat2ConfigObjEncodeBound(r),
+        bound + 3u + (uint32_t)(r->op161_count > 0 ? r->op161_count : 0) * 2u);
     if( n_old > bound )
         g_over_bound++;
 
