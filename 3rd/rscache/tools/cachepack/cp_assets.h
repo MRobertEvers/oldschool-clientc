@@ -286,6 +286,34 @@ cp_assets_import(
     const char* assets_csv,
     const char* archive_list_path);
 
+/** What cp_asset_payload found for one archive. */
+enum CP_AssetPayloadResult
+{
+    /** No file in the tree backs the archive. */
+    CP_ASSET_PAYLOAD_NONE = 0,
+    CP_ASSET_PAYLOAD_OK = 1,
+    /** The codec's form is on disk and did not encode (said on stderr): the
+     *  pack fails rather than keep a base cache's bytes. */
+    CP_ASSET_PAYLOAD_DECLINED = 2
+};
+
+/**
+ * Archive `archive_id` of asset kind `id`, named `name` in its pack: its
+ * payload (malloc'd), and its member ids when the tree states them (malloc'd,
+ * or NULL with *out_file_count 0: the reference table's list stands). The
+ * bytes `pack --assets` writes for that pack line.
+ */
+int
+cp_asset_payload(
+    struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id,
+    const char* name,
+    uint8_t** out_payload,
+    int* out_payload_size,
+    int** out_file_ids,
+    int* out_file_count);
+
 /**
  * Rename models after the configs that reference them, as LostCity's unpacker
  * does (`unpackModelNames` / `renameModel`).

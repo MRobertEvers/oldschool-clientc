@@ -13,6 +13,7 @@
  */
 
 #include "ssc.h"
+#include "ss_dbcolumn.h"
 #include "ssc_hash.h"
 #include <assert.h>
 
@@ -63,6 +64,7 @@ SSC_SymbolsFree(struct SSC_Symbols* symbols)
     ToriMem_Free(ToriMem_Compiler(), symbols->name_next);
     ToriMem_Free(ToriMem_Compiler(), symbols->carriers);
     ToriMem_Free(ToriMem_Compiler(), symbols->varbit_widths);
+    ToriMem_Free(ToriMem_Compiler(), symbols->varbit_widths_server);
     ToriMem_Free(ToriMem_Compiler(), symbols->exempt);
     ToriMem_Free(ToriMem_Compiler(), symbols->read_exempt);
     memset(symbols, 0, sizeof(*symbols));
@@ -1239,11 +1241,30 @@ load_dbtable_file(
                 continue;
             if( table_id >= 0 && *name )
             {
+                int32_t ref;
+
+                /* A client-range table keeps Jagex's packing, bit for bit; a
+                 * server-only one gets the server's column handle
+                 * (ss_dbcolumn.h), which only a server script carries. */
+                if( table_id < SS_DBCOLUMN_SERVER_BASE )
+                    ref = (table_id << 12) | (field_index << 4);
+                else if( SS_DbColumnTableFits(table_id) && field_index < SS_DBCOLUMN_COLUMNS )
+                    ref = SS_DbColumnRef(table_id, field_index);
+                else
+                {
+                    fprintf(stderr,
+                            "sscompile: %s: `%s:%s` (table %d, column %d) is past what a "
+                            "server column handle holds (%d server-only tables, %d "
+                            "columns); not declared\n",
+                            path, table_name, name, (int)table_id, field_index,
+                            SS_DBCOLUMN_SERVER_TABLES, SS_DBCOLUMN_COLUMNS);
+                    continue;
+                }
                 snprintf(qualified, sizeof(qualified), "%s:%s", table_name, name);
                 if( SSC_SymbolsAdd(
                         symbols,
                         qualified,
-                        (table_id << 12) | (field_index << 4),
+                        ref,
                         SSC_SYM_DBCOLUMN,
                         types) )
                     loaded++;
@@ -1382,9 +1403,40 @@ SSC_SymbolsVarbitWidth(
     assert(symbols);
     if( symbols->observe )
         symbols->observe(symbols->observe_context, SSC_QUERY_VARBIT_WIDTH, "", varbit);
-    if( varbit < 0 || varbit >= symbols->varbit_width_capacity )
+    if( varbit < 0 )
+        return 0;
+    if( varbit >= SSC_ID_SERVER_BASE )
+    {
+        varbit -= SSC_ID_SERVER_BASE;
+        return varbit < symbols->varbit_width_server_capacity
+                   ? symbols->varbit_widths_server[varbit]
+                   : 0;
+    }
+    if( varbit >= symbols->varbit_width_capacity )
         return 0;
     return symbols->varbit_widths[varbit];
+}
+
+/* Grow one range of the width table to hold index `at`. */
+static void
+varbit_width_grow(
+    uint8_t** widths,
+    int* capacity,
+    int at,
+    int first)
+{
+    int next = *capacity ? *capacity : first;
+    uint8_t* grown;
+
+    if( at < *capacity )
+        return;
+    while( next <= at )
+        next *= 2;
+    grown = (uint8_t*)ToriMem_Realloc(ToriMem_Compiler(), *widths, (size_t)next);
+    assert(grown);
+    memset(grown + *capacity, 0, (size_t)(next - *capacity));
+    *widths = grown;
+    *capacity = next;
 }
 
 /* A record's range, kept by the varbit's id. A name no pack carries has no id
@@ -1404,21 +1456,17 @@ varbit_width_record(
     varbit = SSC_SymbolsFind(symbols, varbit_name, SSC_SYM_VARBIT);
     if( !varbit || varbit->value < 0 )
         return;
-    if( varbit->value >= symbols->varbit_width_capacity )
+    if( varbit->value >= SSC_ID_SERVER_BASE )
     {
-        int next = symbols->varbit_width_capacity ? symbols->varbit_width_capacity : 32768;
-        uint8_t* grown;
+        int at = varbit->value - SSC_ID_SERVER_BASE;
 
-        while( next <= varbit->value )
-            next *= 2;
-        grown = (uint8_t*)ToriMem_Realloc(ToriMem_Compiler(), symbols->varbit_widths,
-                                          (size_t)next);
-        assert(grown);
-        memset(grown + symbols->varbit_width_capacity, 0,
-               (size_t)(next - symbols->varbit_width_capacity));
-        symbols->varbit_widths = grown;
-        symbols->varbit_width_capacity = next;
+        varbit_width_grow(&symbols->varbit_widths_server, &symbols->varbit_width_server_capacity,
+                          at, 64);
+        symbols->varbit_widths_server[at] = (uint8_t)width;
+        return;
     }
+    varbit_width_grow(&symbols->varbit_widths, &symbols->varbit_width_capacity, varbit->value,
+                      32768);
     symbols->varbit_widths[varbit->value] = (uint8_t)width;
 }
 

@@ -172,26 +172,23 @@ json_string(
 
 /* ---- names from the content tree ---------------------------------------- */
 
-/* `<id>=<name>` lines of a configs/all.<kind>.compack into `names` (each
- * malloc'd); the highest id + 1, or 0 when the file is absent. */
+/* `<id>=<name>` lines of `path` into `names` (each malloc'd); the highest
+ * id + 1 so far, from `top`, which is returned as is when the file is absent. */
 static int
-read_compack(
-    char const* content,
-    char const* kind,
+read_name_table(
+    char const* path,
     char** names,
-    int cap)
+    int cap,
+    int top)
 {
-    char path[1024];
     char line[512];
     FILE* f;
-    int top = 0;
 
-    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content, kind);
     f = fopen(path, "r");
     if( !f )
     {
         fprintf(stderr, "ev_icons: no %s (names left out)\n", path);
-        return 0;
+        return top;
     }
     while( fgets(line, sizeof(line), f) )
     {
@@ -212,6 +209,26 @@ read_compack(
     }
     fclose(f);
     return top;
+}
+
+/* `kind`'s names: the cache's (configs/all.<kind>.compack) and the ids the
+ * content tree assigned itself (pack/<kind>.alloc, same `id=name` lines). A
+ * save names both (torirs_server_save.h), so the player editor needs both to
+ * read one back. */
+static int
+read_compack(
+    char const* content,
+    char const* kind,
+    char** names,
+    int cap)
+{
+    char path[1024];
+    int top;
+
+    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content, kind);
+    top = read_name_table(path, names, cap, 0);
+    snprintf(path, sizeof(path), "%s/pack/%s.alloc", content, kind);
+    return read_name_table(path, names, cap, top);
 }
 
 /* ---- sprites ------------------------------------------------------------ */

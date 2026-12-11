@@ -58,6 +58,42 @@ ToriRSServer_ServPackOpen(
     struct RSCache_ServerPack* pack,
     const char* pack_dir);
 
+/*
+ * The server cache behind the same door (torirs_server_servcache.h).
+ *
+ * Every loader takes a `struct RSCache_ServerPack*` and reads through the
+ * functions below. A handle opened with ToriRSServer_ServPackOpenCache reads
+ * the server cache instead of today's pack: the same records, ids and bounds,
+ * with two differences a loader has to know about --
+ *
+ *   - a record's server fields arrive as its server SECTION
+ *     (torirspack_format.h), not today's band, and are read with the register
+ *     the cache carries (the content loader takes it from the cache when
+ *     ToriRSServer_ServPackCache answers one);
+ *   - a record with no client-format body is not visited by EachRecord, as
+ *     today's pack holds no body for it.
+ *
+ * The handle is bound to the cache by its address until
+ * ToriRSServer_ServPackCloseCache; nothing in rscache knows of it.
+ */
+struct ToriRSServerCache;
+
+/** Bind `pack` to the open server cache `cache`: every door below then reads
+ *  the cache. `pack->dir` is the cache's directory. */
+void
+ToriRSServer_ServPackOpenCache(
+    struct RSCache_ServerPack* pack,
+    struct ToriRSServerCache* cache);
+
+/** Unbind a handle ToriRSServer_ServPackOpenCache bound (the cache stays
+ *  open; its owner closes it). */
+void
+ToriRSServer_ServPackCloseCache(struct RSCache_ServerPack* pack);
+
+/** The server cache `pack` reads, or NULL for today's server pack. */
+struct ToriRSServerCache*
+ToriRSServer_ServPackCache(const struct RSCache_ServerPack* pack);
+
 /**
  * Is the pack at `pack_dir` the one its tree would write now? Its stamp's
  * fingerprint (rscache_serverpack.h) is recomputed over `content_dir` with the

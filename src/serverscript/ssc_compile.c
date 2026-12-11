@@ -2037,11 +2037,11 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
     /* `.%inferno_glyph_dir` reads the variable off the SECONDARY pointer. The
      * lexer leaves the dot as punctuation here (it only glues a dot onto a
      * following identifier, and `%` is not one), so the parser takes it. Var
-     * ops carry the flag in bit 16 of the operand, not in the dot byte
-     * commands use. */
+     * ops carry the flag in the operand (bit 30 since 32-bit ids,
+     * SSVM_VarOperandMake), not in the dot byte commands use. */
     if( SSC_LexIsPunct(lexer, ".") && SSC_LexPeek(lexer)->kind == SSC_TOK_VAR )
     {
-        secondary = 1 << 16;
+        secondary = 1;
         SSC_LexNext(lexer);
     }
 
@@ -2096,8 +2096,11 @@ parse_expression(struct SSC_Compiler* compiler, int* is_string)
 
         if( !resolve_variable(compiler, text, &push, &pop, &id) )
             return fail(compiler, "unknown variable '%%%s'", text);
+        if( id < 0 || id > SSVM_VAR_ID_MAX )
+            return fail(compiler, "`%%%s` is id %d, outside the 30 bits a variable operand holds",
+                        text, id);
         warn_carrier_read(compiler, text, push, id);
-        emit(compiler, push, id | secondary);
+        emit(compiler, push, SSVM_VarOperandMake(id, secondary));
         SSC_LexNext(lexer);
         return 1;
     }
@@ -3094,13 +3097,16 @@ parse_statement(struct SSC_Compiler* compiler)
 
         if( SSC_LexIsPunct(lexer, ".") )
         {
-            secondary = 1 << 16;
+            secondary = 1;
             SSC_LexNext(lexer);
             snprintf(text, sizeof(text), "%s", lexer->current.text);
         }
 
         if( !resolve_variable(compiler, text, &push, &pop, &id) )
             return fail(compiler, "unknown variable '%%%s'", text);
+        if( id < 0 || id > SSVM_VAR_ID_MAX )
+            return fail(compiler, "`%%%s` is id %d, outside the 30 bits a variable operand holds",
+                        text, id);
         if( !check_carrier_write(compiler, text, pop, id) )
             return 0;
         SSC_LexNext(lexer);
@@ -3116,7 +3122,7 @@ parse_statement(struct SSC_Compiler* compiler)
             if( !check_varbit_constant(compiler, text, pop, id, first_op) )
                 return 0;
         }
-        emit(compiler, pop, id | secondary);
+        emit(compiler, pop, SSVM_VarOperandMake(id, secondary));
         if( SSC_LexIsPunct(lexer, ";") )
             SSC_LexNext(lexer);
         return 1;
@@ -4734,10 +4740,10 @@ SSC_Write(
     header[1] = (uint8_t)(count >> 16);
     header[2] = (uint8_t)(count >> 8);
     header[3] = (uint8_t)count;
-    header[4] = 0;
-    header[5] = 0;
-    header[6] = 0;
-    header[7] = SSVM_COMPILER_VERSION;
+    header[4] = (uint8_t)(SSVM_COMPILER_VERSION >> 24);
+    header[5] = (uint8_t)(SSVM_COMPILER_VERSION >> 16);
+    header[6] = (uint8_t)(SSVM_COMPILER_VERSION >> 8);
+    header[7] = (uint8_t)SSVM_COMPILER_VERSION;
     fwrite(header, 1, 8, dat);
     fwrite(header, 1, 4, idx);
 

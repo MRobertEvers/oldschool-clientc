@@ -42,6 +42,11 @@
 
 #include "ssvm_script.h"
 
+/** The first server-only content id (docs/PACK_REVCONFIG.md): the server's
+ *  TORIRSSERVER_ID_SERVER_BASE, restated because the compiler includes no
+ *  server header. */
+#define SSC_ID_SERVER_BASE 0x01000000
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -278,9 +283,14 @@ struct SSC_Symbols
     int carrier_count;
     int carrier_capacity;
     /** Bits each varbit holds (`endbit - startbit + 1`), by varbit id; 0 for
-     *  an id no record gave a range. See SSC_SymbolsVarbitWidth. */
+     *  an id no record gave a range. See SSC_SymbolsVarbitWidth. Two ranges:
+     *  client-range ids by id, server-only ids (SSC_ID_SERVER_BASE + n) by n
+     *  in the second, so a server-only varbit costs n + 1 bytes there, not
+     *  16 MB in the first. */
     uint8_t* varbit_widths;
     int varbit_width_capacity;
+    uint8_t* varbit_widths_server;
+    int varbit_width_server_capacity;
     /** Varps content declared `wholewrite=allow` for, whether or not they carry
      *  anything — kept separately so an exemption naming a varp that carries
      *  nothing can be reported rather than silently accepted. */

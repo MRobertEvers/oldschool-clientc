@@ -584,6 +584,7 @@ cp_names_free(struct CP_Names* names)
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
     {
         lc_pack_free(&names->packs[i]);
+        lc_pack_free(&names->alloc[i]);
         lc_pack_free(&names->lane[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
@@ -1669,15 +1670,13 @@ cp_asset_name_find(
  * The client never opens this table — nothing outside cachepack does — so this
  * cannot break a boot, which is exactly why §5.5 calls it safe to add late.
  */
-static int
-emit_gameval_archive(
-    struct CP_Ctx* ctx,
-    const char* out_cache_dir,
-    int table_id,
-    int archive_id,
-    const char* ns,
+int
+cp_gameval_payload(
     const struct LC_Pack* pack,
-    int* out_dirty)
+    uint8_t** out_payload,
+    uint32_t* out_size,
+    int** out_ids,
+    int* out_count)
 {
     struct RSCache_FileList list;
     int* ids;
@@ -1685,10 +1684,16 @@ emit_gameval_archive(
     uint8_t* payload;
     uint32_t bound;
     uint32_t written;
-    uint8_t* container;
-    uint32_t container_size;
-    int rc;
 
+    assert(pack);
+    assert(out_payload);
+    assert(out_size);
+    assert(out_ids);
+    assert(out_count);
+    *out_payload = NULL;
+    *out_size = 0;
+    *out_ids = NULL;
+    *out_count = 0;
     /* Same rule as pack_server_names: `max` is one past the highest id, and a
      * pack that loaded nothing has a NULL `names`. */
     if( !pack->names || pack->max <= 0 )
@@ -1698,13 +1703,9 @@ emit_gameval_archive(
     ids = (int*)calloc((size_t)pack->max + 1, sizeof(*ids));
     list.files = (char**)calloc((size_t)pack->max + 1, sizeof(*list.files));
     list.file_sizes = (int*)calloc((size_t)pack->max + 1, sizeof(*list.file_sizes));
-    if( !ids || !list.files || !list.file_sizes )
-    {
-        free(ids);
-        free(list.files);
-        free(list.file_sizes);
-        return 0;
-    }
+    assert(ids);
+    assert(list.files);
+    assert(list.file_sizes);
 
     for( int id = 0; id < pack->max; id++ )
     {
@@ -1728,13 +1729,7 @@ emit_gameval_archive(
 
     bound = RSCache_FileListEncodeBound(&list);
     payload = (uint8_t*)malloc(bound ? bound : 1);
-    if( !payload )
-    {
-        free(ids);
-        free(list.files);
-        free(list.file_sizes);
-        return 0;
-    }
+    assert(payload);
     written = RSCache_FileListEncode(&list, payload, bound);
     /* The members are borrowed from the pack, so only the two index arrays here
      * are ours to release — `RSCache_FileListFree` would free the pack's names. */
@@ -1746,6 +1741,35 @@ emit_gameval_archive(
         free(payload);
         return 0;
     }
+
+    *out_payload = payload;
+    *out_size = written;
+    *out_ids = ids;
+    *out_count = count;
+    return 1;
+}
+
+static int
+emit_gameval_archive(
+    struct CP_Ctx* ctx,
+    const char* out_cache_dir,
+    int table_id,
+    int archive_id,
+    const char* ns,
+    const struct LC_Pack* pack,
+    int* out_dirty)
+{
+    int* ids;
+    int count = 0;
+    uint8_t* payload;
+    uint32_t bound;
+    uint32_t written;
+    uint8_t* container;
+    uint32_t container_size;
+    int rc;
+
+    if( !cp_gameval_payload(pack, &payload, &written, &ids, &count) )
+        return 0;
 
     bound = RSCache_ArchiveEncodeBound(written, RSCACHE_ARCHIVE_COMPRESSION_GZIP);
     container = (uint8_t*)malloc(bound ? bound : 1);

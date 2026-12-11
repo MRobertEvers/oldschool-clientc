@@ -7,8 +7,10 @@
 #include "rscache_serverpack.h"
 #include "cache_write.h"
 #include "tool_profile.h"
+#include "cp_revconfig.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +33,9 @@ usage(void)
         "                   --assets=interfaces,scripts [--archive-list FILE]\n"
         "  cachepack pack   --src DIR --server-only [--lane NAME]... [--no-lane NAME]...\n"
         "                   [--server-out DIR] [--force]\n"
+        "  cachepack pack   --revconfig FILE --output NAME --out DIR [--base DIR] [--rev NAME]\n"
+        "                   (one output of a pack revconfig, through RSCache_PackBuild;\n"
+        "                   [sources] in the revconfig names the content tree and base)\n"
         "  cachepack pack   --src DIR --out DIR --incremental [--base DIR] [--rev NAME] [--types a,b]\n"
         "                   [--assets=<kinds> --archive-list FILE]\n"
         "  (either pack)    [--defaults=warn|error] [--defaults-report FILE]\n"
@@ -295,9 +300,6 @@ print_keys(
         {
             if( spec->applies && !spec->applies(&ctx) )
                 continue;
-            /* Not every block states it (CP_KEY_OPTIONAL). */
-            if( spec->flags & CP_KEY_OPTIONAL )
-                continue;
             printf("%s %s %s%s%s\n", type->name, spec->key,
                    (spec->flags & CP_KEY_INDEXED) ? "indexed"
                    : (spec->flags & CP_KEY_LIST) ? "list"
@@ -446,6 +448,92 @@ lanes_with_defaults(
     return kept;
 }
 
+/*
+ * `pack --revconfig FILE --output NAME --out DIR`: the layout loaded with no id
+ * policy (one class after the highest pin; a server's packer loads it with its
+ * own and calls cp_rev_build itself), then cp_revconfig.c.
+ */
+#if defined(_WIN32)
+#include <direct.h>
+#define cp_mkdir(p) _mkdir(p)
+#else
+#define cp_mkdir(p) mkdir(p, 0755)
+#endif
+
+static int
+pack_revconfig(
+    int argc,
+    char** argv)
+{
+    const char* path = NULL;
+    const char* output = NULL;
+    const char* out_dir = NULL;
+    const char* base = NULL;
+    const char* rev = NULL;
+    struct RSCache_PackRevLoadOptions options;
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    struct CP_Ctx ctx;
+    uint32_t master_crc = 0;
+    int ok;
+
+    for( int i = 2; i < argc; i++ )
+    {
+        if( strcmp(argv[i], "--revconfig") == 0 && i + 1 < argc )
+            path = argv[++i];
+        else if( strcmp(argv[i], "--output") == 0 && i + 1 < argc )
+            output = argv[++i];
+        else if( strcmp(argv[i], "--out") == 0 && i + 1 < argc )
+            out_dir = argv[++i];
+        else if( strcmp(argv[i], "--base") == 0 && i + 1 < argc )
+            base = argv[++i];
+        else if( strcmp(argv[i], "--rev") == 0 && i + 1 < argc )
+            rev = argv[++i];
+        else
+        {
+            fprintf(stderr, "cachepack: pack --revconfig: unknown or incomplete option %s\n",
+                    argv[i]);
+            return 1;
+        }
+    }
+    if( !path || !output || !out_dir )
+    {
+        fprintf(stderr, "cachepack: pack --revconfig needs --revconfig FILE --output NAME "
+                        "--out DIR\n");
+        return 1;
+    }
+    if( cp_mkdir(out_dir) != 0 && errno != EEXIST )
+    {
+        fprintf(stderr, "cachepack: cannot create %s\n", out_dir);
+        return 1;
+    }
+
+    memset(&options, 0, sizeof(options));
+    memset(&config, 0, sizeof(config));
+    if( RSCache_PackRevLoad(path, &options, &config, &err) != RSCACHE_PACKREV_OK )
+    {
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+        RSCache_PackRevFree(&config);
+        return 1;
+    }
+    printf("Layout %s: %d output(s), %d index(es), %d type(s), hash %016llx\n", path,
+           config.output_count, config.index_count, config.type_count,
+           (unsigned long long)config.hash);
+
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.warn_limit = 20;
+    ok = cp_rev_open(&ctx, &config, base, rev, &err) &&
+         cp_rev_build(&ctx, &config, output, out_dir, &master_crc, &err);
+    if( ok )
+        printf("Wrote %s of %s into %s: master index CRC %08x\n", output, path, out_dir,
+               master_crc);
+    else
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+    cp_rev_close(&ctx);
+    RSCache_PackRevFree(&config);
+    return ok ? 0 : 1;
+}
+
 int
 main(int argc, char** argv)
 {
@@ -476,6 +564,12 @@ main(int argc, char** argv)
     }
 
     const char* command = argv[1];
+    if( strcmp(command, "pack") == 0 )
+    {
+        for( int i = 2; i < argc; i++ )
+            if( strcmp(argv[i], "--revconfig") == 0 )
+                return pack_revconfig(argc, argv);
+    }
     if( strcmp(command, "--list") == 0 || strcmp(command, "list") == 0 )
     {
         list_types();

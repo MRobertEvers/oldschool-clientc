@@ -108,6 +108,8 @@ struct RSCache_ServerPack;
 
 #include "torirs_server_bank.h"
 #include "torirs_server_varps.h"
+#include "torirs_server_idslot.h"
+#include "torirs_server_save_kept.h"
 #include "torirs_server_interface_state.h"
 #include "torirs_server_poh.h"
 #include "torirs_server_wire.h"
@@ -553,6 +555,19 @@ enum
      */
     TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
+    /*
+     * Room for SERVER-ONLY varps, ids `0x01000000 + n` (docs/PACK_REVCONFIG.md,
+     * "How unpinned names get ids"). They map onto the slots past the pack's
+     * client-range varps (torirs_server_idslot.h), so a table indexed by varp
+     * is sized TORIRSSERVER_VARP_SLOTS and indexed by ToriRSServer_VarpSlot.
+     *
+     * TORIRSSERVER_VARP_COUNT stays the ceiling on a client-range id, exactly
+     * as before; this is added on top so the server-only range has room even
+     * while the client range fills the old array to its last slot (as the
+     * tree's own varps did on 2026-12-10: 9983 of 9984).
+     */
+    TORIRSSERVER_VARP_SERVER_ONLY_MAX = 1024,
+    TORIRSSERVER_VARP_SLOTS = TORIRSSERVER_VARP_COUNT + TORIRSSERVER_VARP_SERVER_ONLY_MAX,
     /*
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
      * world rather than one per player.
@@ -1565,6 +1580,18 @@ struct ToriRSServerObjInfo
 int
 ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_ObjInfoLoad, from records already read
+ *  (ids ascending). Returns the records decoded. */
+int
+ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The obj table's id-to-slot mapping: its rows are
+ *  ToriRSServer_IdSlotsUsed() of it, one per record up to the highest
+ *  client-range id plus one per server-only id. */
+const struct ToriRSServerIdSlots*
+ToriRSServer_ObjInfoSlots(void);
+
 void
 ToriRSServer_ObjInfoFree(void);
 
@@ -1623,8 +1650,10 @@ ToriRSServer_ObjInfoCategoryOverlay(int obj_id, int category);
 const struct ToriRSServerObjInfo*
 ToriRSServer_ObjInfo(int obj_id);
 
-/** How many obj records the cache decoded — the exclusive upper bound on a
- *  scan of the table. 0 before `ToriRSServer_ObjInfoLoad`, and 0 without a cache. */
+/** One past the highest client-range obj id decoded — the exclusive upper
+ *  bound on a scan of the client range. Server-only objs (0x01000000 + n) are
+ *  past it and reached by id. 0 before `ToriRSServer_ObjInfoLoad`, and 0
+ *  without a cache. */
 int
 ToriRSServer_ObjInfoCount(void);
 
@@ -1882,6 +1911,20 @@ ToriRSServer_NpcParam(int npc_id, int param_id);
 int
 ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_NpcInfoLoad, from records already read
+ *  (ids ascending). Frees the table first. Returns the records decoded, or -1
+ *  when one does not decode. */
+int
+ToriRSServer_NpcInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The npc table's id-to-slot mapping, and the rows it holds: one per id up
+ *  to the highest client-range record, plus one per server-only id. */
+const struct ToriRSServerIdSlots*
+ToriRSServer_NpcInfoSlots(void);
+int
+ToriRSServer_NpcInfoRows(void);
+
 void
 ToriRSServer_NpcInfoFree(void);
 
@@ -2092,6 +2135,21 @@ ToriRSServer_StructInfoFree(void);
 /** Records decoded and rows retained, for the tests and the boot line. */
 int
 ToriRSServer_LocInfoCount(void);
+
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_LocInfoLoad, from records already read
+ *  (ids ascending). Frees the tables first. Returns the records decoded, or
+ *  -1 when one does not decode. */
+int
+ToriRSServer_LocInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+/** The loc id-to-slot mapping the known/defer bitmaps are indexed by, and the
+ *  bits they hold (grown in doubling steps to the highest SLOT, not id). */
+const struct ToriRSServerIdSlots*
+ToriRSServer_LocInfoSlots(void);
+int
+ToriRSServer_LocInfoKnownBits(void);
+
 int
 ToriRSServer_LocInfoParamCount(void);
 /** How many of those rows the band's server-only params added. */
@@ -5142,6 +5200,11 @@ struct ToriRSServerPlayer
      *  cleared, as the bank's shutdown does. */
     struct ToriRSServerVarps varps;
 
+    /** The lines of this player's save the content could not place, written
+     *  back by every save (torirs_server_save_kept.h). Heap storage:
+     *  ToriRSServer_SaveKeptFree runs wherever ToriRSServer_VarpsFree does. */
+    struct ToriRSServerSaveKept save_kept;
+
     /** Durable POH model. Active instance coordinates and loc handles never
      *  enter this record; Construction content rebuilds those from these room
      *  and decoration rows whenever the owner enters. */
@@ -5516,8 +5579,64 @@ struct ToriRSServerPlayer
 
 };
 
-_Static_assert(TORIRSSERVER_VARP_COUNT < TORIRSSERVER_VARPS_EMPTY,
-               "a varp id must fit the sparse map's 16-bit slots below the empty marker");
+/*
+ * The varp namespace's id-to-slot mapping (torirs_server_idslot.h). Every
+ * table indexed by varp is indexed by the SLOT, and sized
+ * TORIRSSERVER_VARP_SLOTS. The mapping is the identity below
+ * TORIRSSERVER_VARP_COUNT until the server pack holds a server-only varp
+ * (ToriRSServer_VarbitLoad reads it off the pack's varp records).
+ */
+const struct ToriRSServerIdSlots*
+ToriRSServer_VarpSlots(void);
+
+/** Replace the varp mapping. The loader's, and a test's way to stand up
+ *  server-only varps with no pack. Asserts the mapping fits the slots. */
+void
+ToriRSServer_VarpSlotsSet(const struct ToriRSServerIdSlots* slots);
+
+/** The varp's slot in every table indexed by varp, or -1 for an id the
+ *  mapping does not hold (the old `varp < 0 || varp >= TORIRSSERVER_VARP_COUNT`). */
+static inline int
+ToriRSServer_VarpSlot(int varp)
+{
+    return ToriRSServer_IdSlot(ToriRSServer_VarpSlots(), varp);
+}
+
+/** The varp id at `slot` (0 .. TORIRSSERVER_VARP_SLOTS - 1), or -1 when the
+ *  slot holds none: a loop over every varp walks slots and asks this. */
+static inline int
+ToriRSServer_VarpAtSlot(int slot)
+{
+    return ToriRSServer_IdAtSlot(ToriRSServer_VarpSlots(), slot);
+}
+
+/** The varn's index into ToriRSServerNpc.script_vars, or -1. Identity until
+ *  a content load maps the tree's varns (server-only ids fold onto the array
+ *  past the client range; torirs_server_idslot.h). */
+int
+ToriRSServer_VarnSlot(int varn);
+
+/** The vars's index into ToriRSServer.vars, or -1. As ToriRSServer_VarnSlot. */
+int
+ToriRSServer_VarsSlot(int vars);
+
+/** The varn / vars id stored at a slot, or -1 for a slot no id maps to
+ *  (the inverse of ToriRSServer_VarnSlot / ToriRSServer_VarsSlot). */
+int
+ToriRSServer_VarnAtSlot(int slot);
+int
+ToriRSServer_VarsAtSlot(int slot);
+
+/** Replace a mapping: the content load's, and a test's. Assert it fits. */
+void
+ToriRSServer_VarnSlotsSet(const struct ToriRSServerIdSlots* slots);
+void
+ToriRSServer_VarsSlotsSet(const struct ToriRSServerIdSlots* slots);
+
+/** The varbit's slot in the varbit tables loaded from the server pack, or -1
+ *  for an id the pack does not hold. */
+int
+ToriRSServer_VarbitSlot(int varbit);
 
 /** A player's varp. Unset reads 0, as the dense array's zero fill did. */
 static inline int32_t
@@ -5527,7 +5646,7 @@ ToriRSServer_Varp(
 {
     assert(player);
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(varp) >= 0);
     return ToriRSServer_VarpsGet(&player->varps, varp);
 }
 
@@ -5544,7 +5663,7 @@ ToriRSServer_VarpPut(
 {
     assert(player);
     assert(varp >= 0);
-    assert(varp < TORIRSSERVER_VARP_COUNT);
+    assert(ToriRSServer_VarpSlot(varp) >= 0);
     ToriRSServer_VarpsPut(&player->varps, varp, value);
 }
 
@@ -7892,6 +8011,13 @@ ToriRSServer_HealthbarInfoFree(void);
 int
 ToriRSServer_HealthbarInfoCount(void);
 
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_HealthbarInfoLoad, from records already
+ *  read; replaces the table. Its length (ToriRSServer_HealthbarInfoCount) is
+ *  in slots: a server-only healthbar is one more entry. */
+int
+ToriRSServer_HealthbarInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
 /** Opcode 14 for a healthbar id, or the client constructor's default. Never 0,
  *  so it is always safe to divide by. */
 int
@@ -7916,6 +8042,16 @@ ToriRSServer_NpcHeadbarFill(const struct ToriRSServerNpc* npc, int* width_out);
 /** Index every sequence's debug name. Returns the count, 0 when absent. */
 int
 ToriRSServer_SeqInfoLoad(struct RSCache_ServerPack* pack);
+
+struct ToriRSServerKindRecords;
+/** The decode half of ToriRSServer_SeqInfoLoad, from records already read;
+ *  replaces the tables. They are by seq slot (ToriRSServer_SeqInfoSlots), so
+ *  a server-only seq is one more entry. Returns the named records. */
+int
+ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records);
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_SeqInfoSlots(void);
 
 void
 ToriRSServer_SeqInfoFree(void);

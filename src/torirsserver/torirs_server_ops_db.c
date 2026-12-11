@@ -20,6 +20,10 @@
  * as *unverified*. It is verified now, against the reference's own unpack:
  * table is `>> 12 & 0xffff`, column `>> 4 & 0x7f`, tuple index `& 0xf`.
  *
+ * That is the form for a client-range table. A server-only dbtable
+ * (`0x01000000 + n`) has no room in it, so its columns compile to the server's
+ * column handle instead: bit 31 set, `n` in bits 12..30 (ss_dbcolumn.h).
+ *
  * The tuple index is **1-based, with 0 meaning "the whole tuple"**. That is the
  * one part no naming makes obvious: `db_getfield(row, tbl:col, i)` normally
  * pushes every value in tuple `i`, but a reference written `tbl:col(2)` pushes
@@ -45,12 +49,15 @@
 #include "torirs_server_db.h"
 
 #include "ss_opcode.h"
+#include "ss_dbcolumn.h"
 #include "ssvm.h"
 
 #include <assert.h>
 #include <stdio.h>
 
-/** table id, column index and tuple index out of a packed column reference. */
+/** table id, column index and tuple index out of a column reference: Jagex's
+ *  packing for a client-range table, the server's column handle for a
+ *  server-only one (ss_dbcolumn.h). */
 static void
 unpack_column(
     int32_t packed,
@@ -58,10 +65,13 @@ unpack_column(
     int* out_column,
     int* out_tuple)
 {
-    *out_table = (packed >> 12) & 0xffff;
-    *out_column = (packed >> 4) & 0x7f;
+    int32_t table;
+    int tuple_field;
+
+    SS_DbColumnUnpack(packed, &table, out_column, &tuple_field);
+    *out_table = table;
     /* 1-based on the wire, so -1 here means "the whole tuple". */
-    *out_tuple = (packed & 0xf) - 1;
+    *out_tuple = tuple_field - 1;
 }
 
 /** The table and column a packed reference names, aborting the script when

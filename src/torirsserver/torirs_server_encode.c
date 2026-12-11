@@ -2892,6 +2892,7 @@ ToriRSServer_SendIfSetnpchead(
     int uid,
     int npc_id)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(npc_id);
     struct RsprotBuf buf;
 
     open_packet(&buf, 16);
@@ -2934,6 +2935,7 @@ ToriRSServer_SendIfSetanim(
     int uid,
     int anim_id)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(anim_id);
     struct RsprotBuf buf;
 
     open_packet(&buf, 16);
@@ -3067,6 +3069,7 @@ ToriRSServer_SendIfSetobject(
     int obj_id,
     int value)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(obj_id);
     struct RsprotBuf buf;
 
     open_packet(&buf, 16);
@@ -3224,6 +3227,7 @@ ToriRSServer_SendIfSetplayermodelObj(
     int uid,
     int obj_id)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(obj_id);
     struct RsprotBuf buf;
     const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
@@ -3309,6 +3313,7 @@ ToriRSServer_SendVarpSmall(
     struct RsprotBuf buf;
     int client_count = ToriRSServer_VarpClientCount();
 
+    TORIRSSERVER_WIRE_CLIENT_ID(id);
     /* A transmit declaration can belong to a cache-overlay lane that is not
      * active. Never encode an id the connected client's varp array cannot
      * address; the official client treats it as a fatal protocol error. */
@@ -3344,6 +3349,7 @@ ToriRSServer_SendVarpLarge(
     struct RsprotBuf buf;
     int client_count = ToriRSServer_VarpClientCount();
 
+    TORIRSSERVER_WIRE_CLIENT_ID(id);
     if( id < 0 || (client_count > 0 && id >= client_count) )
         return;
     open_packet(&buf, 8);
@@ -3801,6 +3807,7 @@ ToriRSServer_SendVarpLong(struct ToriRSServerPlayer* player, int id, int64_t val
     struct RsprotBuf buf;
     const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
+    TORIRSSERVER_WIRE_CLIENT_ID(id);
     if( !pl || !pl->varp_long )
         return;
     open_packet(&buf, 16);
@@ -4606,6 +4613,9 @@ ToriRSServer_SendInvFull(
     const struct ToriRSServerItem* slots,
     int slot_count)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(container);
+    for( int i = 0; slots && i < slot_count; i++ )
+        TORIRSSERVER_WIRE_CLIENT_ID(slots[i].obj_id);
     struct RsprotBuf buf;
     /* A slot is at most 7 bytes (count byte + 4-byte escape + 2-byte obj), and
      * the bank is 1220 of them — well past the 8 KB this used to reserve when
@@ -4693,6 +4703,9 @@ ToriRSServer_SendInvPartial(
     int slot_count,
     uint32_t dirty)
 {
+    TORIRSSERVER_WIRE_CLIENT_ID(container);
+    for( int i = 0; slots && i < slot_count; i++ )
+        TORIRSSERVER_WIRE_CLIENT_ID(slots[i].obj_id);
     struct RsprotBuf buf;
     if( dirty == 0 )
         return;
@@ -5206,6 +5219,7 @@ put_player_extended(
     {
         /* -1 goes on the wire as 65535, which is how the client spells "stop
          * whatever is playing". */
+        TORIRSSERVER_WIRE_CLIENT_ID(player->anim_id);
         rsprot_p2_12(buf, player->anim_id < 0 ? 65535 : player->anim_id);
         rsprot_p1(buf, player->anim_delay);
     }
@@ -5238,6 +5252,7 @@ put_player_extended(
     }
     if( mask & TORIRSSERVER_PMASK_SPOTANIM )
     {
+        TORIRSSERVER_WIRE_CLIENT_ID(player->spotanim_id);
         rsprot_p2_12(buf, player->spotanim_id < 0 ? 65535 : player->spotanim_id);
         rsprot_p4_1234(buf, player->spotanim_height_delay);
     }
@@ -5552,6 +5567,11 @@ zone_sub_payload(
      * transcribed, because these packets frame to the right length either way
      * and decode to a different loc on a different tile.
      */
+    /* A loc, obj, spotanim or seq id, by the event's kind; a server-only one
+     * is never sent. (A sound area's id is a synth group, an asset: asset
+     * groups never take the server-only range.) */
+    if( event->kind != TORIRSSERVER_ZONE_EV_SOUNDAREA )
+        TORIRSSERVER_WIRE_CLIENT_ID(event->id);
     if( wire && wire->payload && wire->payload->zone_payload )
     {
         int name = zone_sub_opcode(event->kind);
@@ -7078,6 +7098,9 @@ ToriRSServer_EncodeNpcTransformationUnrequested(void)
 static int
 npc_initial_wire_type(const struct ToriRSServerNpc* npc)
 {
+    /* Every npc a client is told about passes here first, and its type
+     * (and so its later TRANSFORMATION) must be a client record. */
+    TORIRSSERVER_WIRE_CLIENT_ID(npc->type);
     return npc_add_requires_transformation(npc) ? 0 : npc->type;
 }
 
@@ -7614,6 +7637,7 @@ put_npc_extended_v5(
     if( classic & TORIRSSERVER_NMASK_ANIM )
     {
         /* NpcSequenceEncoder: p2 id, p1Alt2 delay. 65535 cancels. */
+        TORIRSSERVER_WIRE_CLIENT_ID(npc->anim_id);
         rsprot_p2_12(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
         rsprot_p1_neg(buf, npc->anim_delay);
     }
@@ -7649,6 +7673,7 @@ put_npc_extended_v5(
             struct ToriRSServerNpcSpotanim const* spot = &npc->spotanims[i];
 
             rsprot_p1(buf, spot->slot);
+            TORIRSSERVER_WIRE_CLIENT_ID(spot->id);
             rsprot_p2_12(buf, spot->id < 0 ? 65535 : spot->id);
             rsprot_p4_3412(buf, spot->height_delay);
         }
@@ -7659,6 +7684,7 @@ put_npc_extended_v5(
         g_npc_transformation_writes++;
         if( force_type_latch && !npc_add_requires_transformation(npc) )
             g_npc_transformation_unrequested++;
+        TORIRSSERVER_WIRE_CLIENT_ID(force_type_latch ? npc->type : npc->change_type);
         rsprot_p2_21_add128(buf, force_type_latch ? npc->type : npc->change_type);
     }
     if( has_face )
@@ -7771,6 +7797,7 @@ put_npc_extended_layout(
                 struct ToriRSServerNpcSpotanim const* spot = &npc->spotanims[i];
 
                 lay->spotanim_loop.slot(buf, spot->slot);
+                TORIRSSERVER_WIRE_CLIENT_ID(spot->id);
                 lay->spotanim_loop.id(buf, spot->id < 0 ? 65535 : spot->id);
                 lay->spotanim_loop.height_delay(buf, spot->height_delay);
                 lay->spotanim_loop.loop(buf, spot->loop ? 1 : 0);
@@ -7815,6 +7842,7 @@ put_npc_extended_layout(
             break;
         }
         case RSPROT_NPC_INFO_B_SEQUENCE:
+            TORIRSSERVER_WIRE_CLIENT_ID(npc->anim_id);
             lay->sequence.id(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
             lay->sequence.delay(buf, npc->anim_delay);
             break;
@@ -7936,6 +7964,7 @@ put_npc_extended_layout(
             g_npc_transformation_writes++;
             if( force_type_latch && !npc_add_requires_transformation(npc) )
                 g_npc_transformation_unrequested++;
+            TORIRSSERVER_WIRE_CLIENT_ID(force_type_latch ? npc->type : npc->change_type);
             lay->transformation.value(buf, force_type_latch ? npc->type : npc->change_type);
             break;
         case RSPROT_NPC_INFO_B_EXACT_MOVE:
@@ -8001,6 +8030,7 @@ npc_put_add_record_layout(
             while( sel < 3 && npc->type >= (1 << rec->type_bits[sel]) )
                 sel++;
             rsprot_pbits(buf, 2, sel);
+            TORIRSSERVER_WIRE_CLIENT_ID(npc->type);
             rsprot_pbits(buf, rec->type_bits[sel], npc->type);
             break;
         }
@@ -8204,6 +8234,7 @@ put_npc_extended(
     }
     if( mask & TORIRSSERVER_NMASK_ANIM )
     {
+        TORIRSSERVER_WIRE_CLIENT_ID(npc->anim_id);
         rsprot_p2_12(buf, npc->anim_id < 0 ? 65535 : npc->anim_id);
         rsprot_p1(buf, npc->anim_delay);
     }
@@ -8264,10 +8295,12 @@ put_npc_extended(
         g_npc_transformation_writes++;
         if( force_type_latch && !npc_add_requires_transformation(npc) )
             g_npc_transformation_unrequested++;
+        TORIRSSERVER_WIRE_CLIENT_ID(force_type_latch ? npc->type : npc->change_type);
         rsprot_p2_12(buf, force_type_latch ? npc->type : npc->change_type);
     }
     if( mask & TORIRSSERVER_NMASK_SPOTANIM )
     {
+        TORIRSSERVER_WIRE_CLIENT_ID(npc->spotanim_id);
         rsprot_p2_12(buf, npc->spotanim_id < 0 ? 65535 : npc->spotanim_id);
         rsprot_p4_1234(buf, npc->spotanim_height_delay);
     }

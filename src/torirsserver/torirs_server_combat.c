@@ -2741,8 +2741,8 @@ singles_varn_npc_lastcombat(void)
     int id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARN, "npc_lastcombat");
 
     assert(id >= 0);
-    assert(id < TORIRSSERVER_NPC_VAR_MAX);
-    return id;
+    assert(ToriRSServer_VarnSlot(id) >= 0);
+    return ToriRSServer_VarnSlot(id);
 }
 
 /* `add(%x, 8) > map_clock`, with content's "stamped at all" guard: an unstamped

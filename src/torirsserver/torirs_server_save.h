@@ -23,8 +23,17 @@
  * field `ToriRSServerVarpDef.scope_perm` has been carried and unread since the
  * config reader was written. Anything undeclared is server bookkeeping and is
  * deliberately not saved, which is the same default the transmit gate uses.
+ *
+ * **Records are saved by NAME, never by id** (docs/PACK_REVCONFIG.md, "Names,
+ * not ids, in saves"): a varp, an obj, an inv and a dbrow are written as the
+ * name the content's tables give them. An id the server assigned is free to
+ * move between builds; a name is what a character keeps. A save written before
+ * names (a number where the name goes) still loads, through the tables the
+ * server booted with, and the next write spells it by name.
  */
 
+#include "torirs_server_content.h"
+#include "torirs_server_save_kept.h"
 #include "torirs_server_savefile.h"
 
 #include <stddef.h>
@@ -111,5 +120,43 @@ ToriRSServer_LoadPlayerFrom(
     const uint8_t* data,
     long size,
     const char* path);
+
+/**
+ * How a save spells record `id` of `kind`: its name exactly as its table has
+ * it (a var's full spelling, `varp6402_bankpin_code`, never the bare
+ * `bankpin_code`), `null` for a negative id,
+ * or -- for an id no table names -- the number, which loads back the old way.
+ * Returns `buf` or a table's own string; `buf` holds at least 16 bytes.
+ */
+const char*
+ToriRSServer_SaveName(
+    enum ToriRSServerPackKind kind,
+    int id,
+    char* buf,
+    size_t buf_size);
+
+/** What ToriRSServer_SaveId answers besides an id. */
+enum
+{
+    /** `null`: the save says "none". */
+    TORIRSSERVER_SAVE_ID_NULL = -1,
+    /** A name this content does not have, under any name it was renamed to:
+     *  the load holds the line (torirs_server_save_kept.h). */
+    TORIRSSERVER_SAVE_ID_UNKNOWN = -2,
+};
+
+/**
+ * The id a save's token names: a name spelled exactly as `kind`'s table spells
+ * it, or a number (a save written before names). There is no matching with or
+ * without a var's `varp<id>_` prefix: `bankpin_code` is not
+ * `varp6402_bankpin_code`. A name the content does not have is looked up in
+ * its rename table (ToriRSServer_ContentRenamed, `<type> <old>=<new>`, old and
+ * new both full spellings) before it is called unknown, and an unknown name's
+ * line is kept.
+ */
+int
+ToriRSServer_SaveId(
+    enum ToriRSServerPackKind kind,
+    const char* token);
 
 #endif

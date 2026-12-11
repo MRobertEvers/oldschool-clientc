@@ -122,6 +122,37 @@ file_has(
     return found;
 }
 
+/* Put `line` into the file at `path` just after the first `header`; 0 when
+ * it has no such header. */
+static int
+insert_after(
+    const char* path,
+    const char* header,
+    const char* line)
+{
+    size_t size;
+    char* text = slurp(path, &size);
+    char* at = text ? strstr(text, header) : NULL;
+    char* edited;
+    size_t head;
+
+    if( !at )
+    {
+        free(text);
+        return 0;
+    }
+    head = (size_t)(at - text) + strlen(header);
+    edited = malloc(size + strlen(line) + 1);
+    assert(edited);
+    memcpy(edited, text, head);
+    memcpy(edited + head, line, strlen(line));
+    memcpy(edited + head + strlen(line), text + head, size - head + 1);
+    write_text(path, edited);
+    free(edited);
+    free(text);
+    return 1;
+}
+
 /* ---- pure pieces ------------------------------------------------------------- */
 
 static void
@@ -212,6 +243,25 @@ test_codec(void)
         ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
         check(strcmp(out, "[inv]\n0 = 1 2\n\n[bank]\n0 = 5 5\n\n[inv]\n3 = 995 100\n7 = 9 9\n") == 0,
             "codec: the first block's key is rewritten in place, a new key lands in the last block");
+        ToriRSMapEd_AcctSaveFree(&save);
+    }
+    /* A save's held lines (`[kept.<section>]`, torirs_server_save_kept.h) are
+     * not the section they were held from: an edit of [inv] neither reads nor
+     * moves them, and every byte of them comes back. */
+    {
+        static const char held[] = "[player]\nname = bob\n\n[kept.inv]\n; held\n1 = zz_old_sword 1\n\n"
+                                   "[kept.inv_var]\n1 coins = 5 zz_old_sword\n";
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, held, sizeof(held) - 1);
+        check(!ToriRSMapEd_AcctSaveNth(&save, "inv", 0, key, sizeof(key), value, sizeof(value)),
+            "codec: [kept.inv] is not [inv]");
+        ToriRSMapEd_AcctSaveSet(&save, "inv", "1", "coins 3");
+        ToriRSMapEd_AcctSaveRemove(&save, "inv_var", "1 coins");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "[player]\nname = bob\n\n[kept.inv]\n; held\n1 = zz_old_sword 1\n\n"
+                          "[kept.inv_var]\n1 coins = 5 zz_old_sword\n\n[inv]\n1 = coins 3\n") == 0,
+            "codec: an [inv] edit leaves the held lines byte for byte (the server places held lines "
+            "after every regular section, wherever it is in the file)");
         ToriRSMapEd_AcctSaveFree(&save);
     }
     /* An empty text. */
@@ -1119,20 +1169,20 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "set: stats.all max writes every stat");
     check(set_ok(&a, "tester_one", "stats.all", "reset", &status) && !file_has(path, "= 99 130344310"),
         "set: stats.all reset removes them");
-    check(set_ok(&a, "tester_one", "varps.varp29_cookquest", "2", &status) && file_has(path, "29 = 2\n"),
+    check(set_ok(&a, "tester_one", "varps.varp29_cookquest", "2", &status) && file_has(path, "varp29_cookquest = 2\n"),
         "set: a varp by its catalog name");
-    check(set_ok(&a, "tester_one", "vars.cookquest", "1", &status) == 0 || file_has(path, "29 = 1\n"),
+    check(set_ok(&a, "tester_one", "vars.cookquest", "1", &status) == 0 || file_has(path, "varp29_cookquest = 1\n"),
         "set: vars.<name> resolves through the catalog (or says it cannot)");
     check(set_ok(&a, "tester_one", "varps.281", "0", &status) && !file_has(path, "281 = "), "set: a varp of 0 removes its line");
-    check(set_ok(&a, "tester_one", "varbits.5078", "3", &status) && file_has(path, "695 = -1073741824\n"),
+    check(set_ok(&a, "tester_one", "varbits.5078", "3", &status) && file_has(path, "varp695_millcheck_multi = -1073741824\n"),
         "set: a varbit by id lands in its base varp's bits (bits 30..31)");
-    check(set_ok(&a, "tester_one", "varbits.varb5078_arceuus_soulbearer_story", "1", &status) && file_has(path, "695 = 1073741824\n"),
+    check(set_ok(&a, "tester_one", "varbits.varb5078_arceuus_soulbearer_story", "1", &status) && file_has(path, "varp695_millcheck_multi = 1073741824\n"),
         "set: a varbit by name rewrites only its bits");
     check(!set_ok(&a, "tester_one", "varbits.5078", "4", &status) && strstr(status.message, "at most 3"),
         "set: a varbit value past its bits is refused");
-    check(set_ok(&a, "tester_one", "inv.3", "coins 100", &status) && file_has(path, "3 = 995 100\n"),
+    check(set_ok(&a, "tester_one", "inv.3", "coins 100", &status) && file_has(path, "3 = coins 100\n"),
         "set: inv.3 coins 100 by catalog name");
-    check(set_ok(&a, "tester_one", "worn.3", "1277", &status) && file_has(path, "[worn]\n3 = 1277 1\n"),
+    check(set_ok(&a, "tester_one", "worn.3", "1277", &status) && file_has(path, "[worn]\n3 = bronze_sword 1\n"),
         "set: worn.3 by id, count 1");
     check(status.obj == 1277 && status.count == 1, "set: the status fact carries the resolved item");
     check(set_ok(&a, "tester_one", "worn.3", "#1277 1", &status) && status.obj == 1277, "set: #<id> is an id");
@@ -1143,7 +1193,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
               && strstr(status.message, "bronze_sword (1277)") && strstr(status.message, "br_bronze_sword (20407)"),
         "set: a display name three objs share is refused with the candidates");
     check(set_ok(&a, "tester_one", "worn.0", "Bronze med helm", &status) && status.obj == 1139
-              && file_has(path, "0 = 1139 1\n"),
+              && file_has(path, "0 = bronze_med_helm 1\n"),
         "set: a display name one obj carries resolves");
     check(!set_ok(&a, "tester_one", "worn.0", "bronze_sword", &status) && strstr(status.message, "slot 3 (weapon), not 0 (head)"),
         "set: worn.0 refuses a weapon");
@@ -1153,10 +1203,10 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "set: the backpack takes any obj, and the count rides in the status");
     check(status.obj == 1278 && set_ok(&a, "tester_one", "player.x", "3222", &status) && status.obj == -1,
         "set: a non-item edit's status carries no item");
-    check(set_ok(&a, "tester_one", "worn.0", "-", &status) && !file_has(path, "0 = 1139 1\n"), "set: worn.0 - takes the helm off");
-    check(set_ok(&a, "tester_one", "bank.5", "995 10000", &status) && file_has(path, "[bank]\n5 = 995 10000\n"),
+    check(set_ok(&a, "tester_one", "worn.0", "-", &status) && !file_has(path, "0 = bronze_med_helm 1\n"), "set: worn.0 - takes the helm off");
+    check(set_ok(&a, "tester_one", "bank.5", "995 10000", &status) && file_has(path, "[bank]\n5 = coins 10000\n"),
         "set: bank.5");
-    check(set_ok(&a, "tester_one", "inv.3", "-", &status) && !file_has(path, "3 = 995 100\n"), "set: inv.3 - removes the slot");
+    check(set_ok(&a, "tester_one", "inv.3", "-", &status) && !file_has(path, "3 = coins 100\n"), "set: inv.3 - removes the slot");
     check(!set_ok(&a, "tester_one", "inv.28", "995", &status) && strstr(status.message, "0..27"), "set: slot 28 refused");
     check(set_ok(&a, "tester_one", "inv.clear", "", &status) && !file_has(path, "0 = 1277 1\n"), "set: inv.clear empties the backpack");
     check(!set_ok(&a, "tester_one", "nothing.x", "1", &status) && strstr(status.message, "unknown key"), "set: an unknown key is refused");
@@ -1199,6 +1249,31 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(at >= 0 && view_quest(&view, "quest_cooksassistant") >= 0
               && view.quest_state[view_quest(&view, "quest_cooksassistant")] == TORIRSMAPED_QUEST_COMPLETE,
         "view: Cook's Assistant complete once varp 29 reaches 2 (the broadcast after SET)");
+
+    /* A save names a record by its full spelling and matches only that
+     * (docs/PACK_REVCONFIG.md "Names, not ids, on disk"): a bare var name
+     * (`cookquest`), or an obj's display name (`Coins`), is no record here;
+     * the server holds such a line under [kept.<section>], and an edit
+     * leaves it as it was. */
+    check(insert_after(path, "[varps]\n", "cookquest = 7\n"), "spelling: a bare varp line goes into the save");
+    check(insert_after(path, "[bank]\n", "7 = Coins 5\n"), "spelling: a display-name bank line goes in too");
+    ToriRSMapEd_PutString(&payload, "tester_one");
+    mark(&a);
+    conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_VIEW, &payload);
+    at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNT, 2000);
+    check(at >= 0, "spelling: the view is answered");
+    if( at >= 0 )
+    {
+        decode_view(&a.facts[at], &view);
+        check(view.varp_count == 2 && view.varp_id[0] == 29 && view.varp_value[0] == 2,
+            "spelling: the bare 'cookquest = 7' is not varp 29, and is no varp of the view");
+        check(view.bank_count == 1, "spelling: 'Coins' (a display name) is no obj of the bank");
+    }
+    check(set_ok(&a, "tester_one", "varps.29", "3", &status) && file_has(path, "varp29_cookquest = 3\n")
+              && file_has(path, "\ncookquest = 7\n") && file_has(path, "\n7 = Coins 5\n"),
+        "spelling: an edit of varp 29 writes its full spelling and leaves the bare line as it was");
+    check(set_ok(&a, "tester_one", "varps.29", "2", &status) && file_has(path, "varp29_cookquest = 2\n"),
+        "spelling: varp 29 back to 2");
 
     /* Quests: the index, and the queue. */
     mark(&a);
@@ -1269,7 +1344,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_DUPLICATE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK,
         "duplicate: second from tester_one");
     snprintf(path, sizeof(path), "%s/saves/second.ini", live);
-    check(file_has(path, "name = second\n") && file_has(path, "29 = 2\n") && file_has(path, "5 = 995 10000\n"),
+    check(file_has(path, "name = second\n") && file_has(path, "varp29_cookquest = 2\n") && file_has(path, "5 = coins 10000\n"),
         "duplicate: the copy carries the values under its own name");
     ToriRSMapEd_PutString(&payload, "second");
     mark(&a);
@@ -1317,9 +1392,18 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         FILE* f = fopen(path, "a");
         assert(f);
         fputs("\n[appearance]\n; gender, then <wearpos> = <idk> and colours\ngender = 1\nkit8 = 5\ncolours = 1 2 3 4 5\n", f);
+        /* Lines the server held (torirs_server_save_kept.h): no offline edit
+         * below may read them as their section or drop them. */
+        fputs("\n[kept.inv]\n; held: this content could not place these lines. Loaded again when it can.\n"
+              "1 = zz_renamed_sword 1\n"
+              "\n[kept.inv_var]\n1 coins = 5 zz_renamed_sword\n"
+              "\n[kept.container.tob_chests]\n4 = zz_held_obj 2\n"
+              "\n[kept.varps]\nzz_held_varp = 7\n"
+              "\n[kept.poh_rooms]\n0 = zz_held_room 4 3 1 0 15\n",
+            f);
         fclose(f);
     }
-    check(set_ok(&a, "tester_one", "container.tob_chests.2", "coins 50", &status) && file_has(path, "[container.612]\n2 = 995 50\n"),
+    check(set_ok(&a, "tester_one", "container.tob_chests.2", "coins 50", &status) && file_has(path, "[container.tob_chests]\n2 = coins 50\n"),
         "container: a slot of tob_chests by name");
     check(!set_ok(&a, "tester_one", "container.612.12", "995", &status) && strstr(status.message, "0..11"),
         "container: the inv's size bounds the slot");
@@ -1337,7 +1421,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
               && strcmp(view.container_name[0], "tob_chests") == 0 && view.container_size[0] == 12
               && view.container_items[0] == 1 && view.container_slot[0] == 2 && view.container_obj[0] == 995,
         "view: the container with its name, size and item");
-    check(set_ok(&a, "tester_one", "container.612.clear", "", &status) && !file_has(path, "2 = 995 50\n"),
+    check(set_ok(&a, "tester_one", "container.612.clear", "", &status) && !file_has(path, "2 = coins 50\n"),
         "container: clear empties it");
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNTS_INVS, NULL);
@@ -1373,7 +1457,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
               && strstr(status.message, "loadout melee_set saved") && strstr(status.message, "1 worn, 1 in the backpack"),
         "loadout: saved under its kept name");
     snprintf(path, sizeof(path), "%s/accounts.ini", live);
-    check(file_has(path, "[loadout.melee_set]\nworn.3 = 1277 1\ninv.0 = 995 7\n"), "loadout: the registry holds it");
+    check(file_has(path, "[loadout.melee_set]\nworn.3 = bronze_sword 1\ninv.0 = coins 7\n"), "loadout: the registry holds it");
     at = wait_fact(&b, TORIRSMAPED_FACT_LOADOUTS, 2000);
     {
         struct loadouts_fact loadouts;
@@ -1388,8 +1472,15 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
               && set_ok(&a, "tester_one", "inv.5", "995 1", &status),
         "loadout: the account changed since");
     check(set_ok(&a, "tester_one", "loadout", "melee set", &status) && strstr(status.message, "loadout melee_set: 1 worn, 1 in the backpack")
-              && file_has(path, "3 = 1277 1\n") && file_has(path, "0 = 995 7\n") && !file_has(path, "5 = 995 1\n"),
+              && file_has(path, "3 = bronze_sword 1\n") && file_has(path, "0 = coins 7\n") && !file_has(path, "5 = coins 1\n"),
         "loadout: applying it offline replaces worn and backpack");
+    check(file_has(path, "\n[kept.inv]\n; held: this content could not place these lines. Loaded again when it can.\n"
+                         "1 = zz_renamed_sword 1\n")
+              && file_has(path, "\n[kept.inv_var]\n1 coins = 5 zz_renamed_sword\n")
+              && file_has(path, "\n[kept.container.tob_chests]\n4 = zz_held_obj 2\n")
+              && file_has(path, "\n[kept.varps]\nzz_held_varp = 7\n")
+              && file_has(path, "\n[kept.poh_rooms]\n0 = zz_held_room 4 3 1 0 15\n"),
+        "kept: every held line survives the container, backpack and loadout edits");
     check(!set_ok(&a, "tester_one", "loadout", "nothing", &status) && strstr(status.message, "no loadout"),
         "loadout: an unknown one is refused");
     ToriRSMapEd_PutString(&payload, "melee_set");
@@ -1423,7 +1514,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "loadout: deleting it again is ABSENT");
     snprintf(path, sizeof(path), "%s/saves/tester_one.ini", live);
     check(set_ok(&a, "tester_one", "varps.29", "2", &status) && set_ok(&a, "tester_one", "quests.quest_cooksassistant", "reset", &status)
-              && strstr(status.message, "reset") && !file_has(path, "29 = 2\n"),
+              && strstr(status.message, "reset") && !file_has(path, "varp29_cookquest = 2\n"),
         "quests: reset puts the quest's varp back to 0 (offline)");
     check(!set_ok(&a, "tester_one", "quests.quest_clocktower", "reset", &status) && strstr(status.message, "proc"),
         "quests: a proc arm cannot be reset");

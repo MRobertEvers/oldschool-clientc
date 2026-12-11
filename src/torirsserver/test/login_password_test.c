@@ -1078,6 +1078,14 @@ check_accounts_import(void)
                                      "[player]\nname = Rex\n[stats]\n0 = 1 50000\n3 = 10 11540\n"
                                      "[varps]\n101 = 7\n"),
           "(an old save)");
+    /* A save of today names its varps by their full spelling, and only that
+     * spelling is the quest-point varp (docs/PACK_REVCONFIG.md "Names, not
+     * ids, on disk"): not the bare `qp`, not another name on its id. */
+    check(ToriRSServer_SaveWriteText(ToriRSServer_SavePath("sid"),
+                                     "[player]\nname = Sid\n[stats]\n3 = 10 11540\n"
+                                     "[varps]\nvarp101_qp = 9\nqp = 3\nvarp101_other = 5\n"
+                                     "[kept.varps]\nvarp101_qp_old = 4\n"),
+          "(a save by name)");
     snprintf(path, sizeof(path), "%s/history/rex.log", ToriRSServer_SaveDir());
     ToriRSServer_SaveMkdirParent(path);
     file = fopen(path, "wb");
@@ -1105,12 +1113,15 @@ check_accounts_import(void)
     check(HiscoresDb_Sessions(row.id, sessions, 4, &total, &played) == 1 &&
               sessions[0].start == 1000 && sessions[0].end == 1600 && played == 600,
           "import: the history's login and logout are a session");
+    check(HiscoresDb_Player("sid", &row) && row.quest_points == 9,
+          "import: quest points are varp101_qp's, spelled in full, and no other line's");
 
     WebsiteUsersDb_GateLoginRevoke("olga");
     remove(ToriRSServer_GateAccountPath("olga"));
     snprintf(path, sizeof(path), "%s/gate/invites/%s.ini", ToriRSServer_SaveDir(), code);
     remove(path);
     remove(ToriRSServer_SavePath("rex"));
+    remove(ToriRSServer_SavePath("sid"));
     snprintf(path, sizeof(path), "%s/history/rex.log", ToriRSServer_SaveDir());
     remove(path);
 }

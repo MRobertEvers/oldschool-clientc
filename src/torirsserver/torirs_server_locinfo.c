@@ -152,9 +152,21 @@ static struct LocOpRow* g_ops;
 static int g_op_count;
 static int g_op_cap;
 
-/** Bit per loc id: 1 when the config group holds a record for it. */
+/** Bit per loc SLOT (torirs_server_idslot.h: a client-range loc is its own
+ *  slot, a server-only one folds on past the highest client-range record):
+ *  1 when the config group holds a record for it. */
 static uint8_t* g_known;
 static int g_known_bits;
+static struct ToriRSServerIdSlots g_loc_slots;
+
+/* The bit `loc_id` occupies, or -1. */
+static int
+loc_slot(int loc_id)
+{
+    int slot = ToriRSServer_IdSlot(&g_loc_slots, loc_id);
+
+    return slot < g_known_bits ? slot : -1;
+}
 /** Bit per loc id, sized with `g_known`: 1 when the record states
  *  `deferanimchange` (opcode 90). See ToriRSServer_LocDefersAnimChange. */
 static uint8_t* g_defer_anim;
@@ -350,9 +362,11 @@ mark_known(int loc_id)
 int
 ToriRSServer_LocDefersAnimChange(int loc_id)
 {
-    if( loc_id < 0 || loc_id >= g_known_bits || !g_defer_anim )
+    int slot = loc_slot(loc_id);
+
+    if( slot < 0 || !g_defer_anim )
         return 0;
-    return (g_defer_anim[loc_id >> 3] >> (loc_id & 7)) & 1;
+    return (g_defer_anim[slot >> 3] >> (slot & 7)) & 1;
 }
 
 /** Rows the overlay added (rather than replaced): the server-only params a loc's
@@ -389,9 +403,11 @@ ToriRSServer_LocParam(
 int
 ToriRSServer_LocKnown(int loc_id)
 {
-    if( loc_id < 0 || loc_id >= g_known_bits || !g_known )
+    int slot = loc_slot(loc_id);
+
+    if( slot < 0 || !g_known )
         return 0;
-    return (g_known[loc_id >> 3] >> (loc_id & 7)) & 1;
+    return (g_known[slot >> 3] >> (slot & 7)) & 1;
 }
 
 const char*
@@ -599,6 +615,18 @@ ToriRSServer_LocInfoCount(void)
     return g_loc_records;
 }
 
+const struct ToriRSServerIdSlots*
+ToriRSServer_LocInfoSlots(void)
+{
+    return &g_loc_slots;
+}
+
+int
+ToriRSServer_LocInfoKnownBits(void)
+{
+    return g_known_bits;
+}
+
 int
 ToriRSServer_LocInfoParamCount(void)
 {
@@ -766,9 +794,14 @@ loc_load_record(
     }
     g_loc_records++;
     ToriRSServer_ParamTableRead(&g_loc_params, id, &loc->params);
-    mark_known(id);
-    if( loc->defer_anim_change )
-        g_defer_anim[id >> 3] |= (uint8_t)(1u << (id & 7));
+    {
+        /* Bits by slot, so a server-only loc costs one bit, not 2 MB. */
+        int slot = ToriRSServer_IdSlotsAppend(&g_loc_slots, id);
+
+        mark_known(slot);
+        if( loc->defer_anim_change )
+            g_defer_anim[slot >> 3] |= (uint8_t)(1u << (slot & 7));
+    }
     if( loc->name )
         add_name(id, loc->name);
     if( loc->desc && loc->desc[0] )
@@ -779,6 +812,39 @@ loc_load_record(
         add_category(id, loc->category);
     add_ops(id, loc);
     RSCache_Dat2ConfigLocFree(loc);
+}
+
+/* Every table the readers binary-search, in order. */
+static void
+loc_sort_tables(void)
+{
+    ToriRSServer_ParamTableSort(&g_loc_params);
+    if( g_names && g_name_count > 1 )
+        qsort(g_names, (size_t)g_name_count, sizeof(*g_names), compare_name_row);
+    if( g_desc_count > 1 )
+        qsort(g_descs, (size_t)g_desc_count, sizeof(*g_descs), compare_name_row);
+    if( g_sizes && g_size_count > 1 )
+        qsort(g_sizes, (size_t)g_size_count, sizeof(*g_sizes), compare_size_row);
+    if( g_categories && g_category_count > 1 )
+        qsort(g_categories, (size_t)g_category_count, sizeof(*g_categories),
+              compare_category_row);
+    if( g_ops && g_op_count > 1 )
+        qsort(g_ops, (size_t)g_op_count, sizeof(*g_ops), compare_op_row);
+}
+
+int
+ToriRSServer_LocInfoLoadRecords(const struct ToriRSServerKindRecords* records)
+{
+    struct LocLoad load;
+
+    assert(records);
+    ToriRSServer_LocInfoFree();
+    memset(&load, 0, sizeof(load));
+    load.profile = ToriRSServer_CacheProfile();
+    for( int i = 0; i < records->count; i++ )
+        loc_load_record(&load, records->ids[i], records->files[i], records->sizes[i]);
+    loc_sort_tables();
+    return load.failed ? -1 : g_loc_records;
 }
 
 /*
@@ -827,18 +893,7 @@ ToriRSServer_LocInfoLoad(struct RSCache_ServerPack* pack)
      * writes records ascending), and are sorted anyway: a binary search that
      * relied on the writer's order would work until it did not.
      */
-    ToriRSServer_ParamTableSort(&g_loc_params);
-    if( g_names && g_name_count > 1 )
-        qsort(g_names, (size_t)g_name_count, sizeof(*g_names), compare_name_row);
-    if( g_desc_count > 1 )
-        qsort(g_descs, (size_t)g_desc_count, sizeof(*g_descs), compare_name_row);
-    if( g_sizes && g_size_count > 1 )
-        qsort(g_sizes, (size_t)g_size_count, sizeof(*g_sizes), compare_size_row);
-    if( g_categories && g_category_count > 1 )
-        qsort(g_categories, (size_t)g_category_count, sizeof(*g_categories),
-              compare_category_row);
-    if( g_ops && g_op_count > 1 )
-        qsort(g_ops, (size_t)g_op_count, sizeof(*g_ops), compare_op_row);
+    loc_sort_tables();
 
     fprintf(stderr,
             "torirsserver: loc configs loaded (%d records from %s; %d param rows in %zu bytes, "
@@ -892,6 +947,7 @@ ToriRSServer_LocInfoFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_defer_anim);
     g_defer_anim = NULL;
     g_known_bits = 0;
+    memset(&g_loc_slots, 0, sizeof(g_loc_slots));
 
     ToriMem_Free(ToriMem_ServerContent(), g_op_blob);
     g_op_blob = NULL;

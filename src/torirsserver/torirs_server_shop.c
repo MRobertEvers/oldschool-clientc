@@ -23,14 +23,64 @@
 static struct ToriRSServerShopDef* g_shop_defs;
 static int g_shop_def_count;
 static int g_shop_def_capacity;
+/* Two ranges (torirs_server_idslot.h): client-range invs by id, server-only
+ * ones (0x01000000 + n) by n in a second index, so a server-only shop costs
+ * its own index past the base, never 16M cells. Each grows to what it holds. */
 static int* g_shop_index;
 static int g_shop_index_capacity;
+static int* g_shop_index_server;
+static int g_shop_index_server_capacity;
+
+int
+ToriRSServer_ShopIndexCells(void)
+{
+    return g_shop_index_capacity + g_shop_index_server_capacity;
+}
+
+/* The cell for `inv_id`, grown to it when `grow`; NULL when absent. */
+static int*
+shop_index_cell(
+    int32_t inv_id,
+    int grow)
+{
+    int** index = &g_shop_index;
+    int* capacity = &g_shop_index_capacity;
+    int at = inv_id;
+
+    if( inv_id < 0 )
+        return NULL;
+    if( TORIRSSERVER_ID_IS_SERVER_ONLY(inv_id) )
+    {
+        index = &g_shop_index_server;
+        capacity = &g_shop_index_server_capacity;
+        at = inv_id - TORIRSSERVER_ID_SERVER_BASE;
+    }
+    if( at >= *capacity )
+    {
+        int want = *capacity ? *capacity : 1024;
+        int* grown;
+
+        if( !grow )
+            return NULL;
+        while( want <= at )
+            want *= 2;
+        grown = (int*)ToriMem_Realloc(ToriMem_ServerContent(), *index, (size_t)want * sizeof(*grown));
+        assert(grown);
+        memset(grown + *capacity, 0, (size_t)(want - *capacity) * sizeof(*grown));
+        *index = grown;
+        *capacity = want;
+    }
+    return &(*index)[at];
+}
 
 void
 ToriRSServer_ShopReset(void)
 {
     ToriMem_Free(ToriMem_ServerContent(), g_shop_defs);
     ToriMem_Free(ToriMem_ServerContent(), g_shop_index);
+    ToriMem_Free(ToriMem_ServerContent(), g_shop_index_server);
+    g_shop_index_server = NULL;
+    g_shop_index_server_capacity = 0;
     g_shop_defs = NULL;
     g_shop_index = NULL;
     g_shop_def_count = 0;
@@ -41,9 +91,11 @@ ToriRSServer_ShopReset(void)
 static struct ToriRSServerShopDef*
 find_def(int32_t inv_id)
 {
-    if( inv_id < 0 || inv_id >= g_shop_index_capacity || !g_shop_index[inv_id] )
+    int* cell = shop_index_cell(inv_id, 0);
+
+    if( !cell || !*cell )
         return NULL;
-    return &g_shop_defs[g_shop_index[inv_id] - 1];
+    return &g_shop_defs[*cell - 1];
 }
 
 struct ToriRSServerShopDef*
@@ -55,19 +107,7 @@ ToriRSServer_ShopDefBegin(int32_t inv_id)
     assert(inv_id >= 0);
     if( existing )
         return existing;
-    if( inv_id >= g_shop_index_capacity )
-    {
-        int capacity = g_shop_index_capacity ? g_shop_index_capacity : 1024;
-
-        while( capacity <= inv_id )
-            capacity *= 2;
-        g_shop_index = (int*)ToriMem_Realloc(
-            ToriMem_ServerContent(), g_shop_index, (size_t)capacity * sizeof(*g_shop_index));
-        assert(g_shop_index);
-        memset(g_shop_index + g_shop_index_capacity, 0,
-               (size_t)(capacity - g_shop_index_capacity) * sizeof(*g_shop_index));
-        g_shop_index_capacity = capacity;
-    }
+    shop_index_cell(inv_id, 1);
     if( g_shop_def_count == g_shop_def_capacity )
     {
         g_shop_def_capacity = g_shop_def_capacity ? g_shop_def_capacity * 2 : 256;
@@ -80,7 +120,7 @@ ToriRSServer_ShopDefBegin(int32_t inv_id)
     def = &g_shop_defs[g_shop_def_count++];
     memset(def, 0, sizeof(*def));
     def->inv_id = inv_id;
-    g_shop_index[inv_id] = g_shop_def_count;
+    *shop_index_cell(inv_id, 0) = g_shop_def_count;
     return def;
 }
 

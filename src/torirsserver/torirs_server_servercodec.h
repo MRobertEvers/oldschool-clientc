@@ -128,4 +128,20 @@ ToriRSServer_ServerDecode(
     const uint8_t* src,
     int size);
 
+/**
+ * ToriRSServer_ServerDecode for a server cache's record: `src` is its server
+ * section (torirspack_format.h, every integer 32 bits, read with the register
+ * the cache carries) instead of today's band. The same bindings apply, by the
+ * same rule. Returns the bytes consumed, or -1 when the section is malformed
+ * (nothing is applied).
+ */
+int
+ToriRSServer_ServerDecodeSection(
+    const struct ToriRSServerBandType* type,
+    const struct RSCache_Register* reg,
+    struct RSCache_BandRecord* record,
+    void* object,
+    const uint8_t* src,
+    int size);
+
 #endif

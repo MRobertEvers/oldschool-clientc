@@ -137,7 +137,7 @@ const struct CP_KeySpec cp_npc_keys[] = {
     { "condsubop", CP_KEY_LIST, npc_applies_rev237_ops, NULL }, /* COND_SUB_OPS */
     { "recol", CP_KEY_INDEXED, NULL, NULL },                    /* RECOLOR */
     { "retex", CP_KEY_INDEXED, NULL, NULL },                    /* RETEXTURE */
-    { "recolall", CP_KEY_OPTIONAL, npc_applies_rev241, NULL },  /* RECOLOR_ALL */
+    { "recolall", 0, npc_applies_rev241, NULL },                /* RECOLOR_ALL */
     { "minimap", 0, NULL, NULL },                               /* MINIMAP_HIDDEN */
     { "vislevel", 0, NULL, NULL },                              /* COMBAT_LEVEL */
     { "resizeh", 0, NULL, NULL },                               /* WIDTH_SCALE */
@@ -412,11 +412,9 @@ emit_npc(
                entry->recolor_count);
     emit_pairs(out, "retex", NPC_HAS(RETEXTURE), entry->retexture_to_find,
                entry->retexture_to_replace, entry->retexture_count);
-    /* Opcode 42, the colour every face takes (an HSL word, 0..65535). Written
-     * only by a record that states it (CP_KEY_OPTIONAL): no shipped record
-     * does, and every other record's text stays as it was. */
-    if( npc_applies_rev241(ctx) && NPC_HAS(RECOLOR_ALL) )
-        cp_lines_addf(out, "recolall=%d", entry->recolor_all);
+    /* Opcode 42, the colour every face takes (an HSL word, 0..65535). */
+    if( npc_applies_rev241(ctx) )
+        emit_int(out, "recolall", NPC_HAS(RECOLOR_ALL), entry->recolor_all);
 
     emit_flag(out, "minimap", NPC_HAS(MINIMAP_HIDDEN), "no");
     emit_int(out, "vislevel", NPC_HAS(COMBAT_LEVEL), entry->combat_level);

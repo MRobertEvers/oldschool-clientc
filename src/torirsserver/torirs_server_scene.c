@@ -704,8 +704,12 @@ enum
 {
     LOC_CONFIG_CACHE_CAP = 1024,
 };
+/* Every table below is indexed by loc SLOT (torirs_server_idslot.h): a
+ * client-range loc is its own slot, a server-only one folds on past the
+ * highest client-range record. `g_loc_config_count` is the slots in use. */
 static struct RSCache_Dat2ConfigLoc** g_loc_configs;
 static int g_loc_config_count;
+static struct ToriRSServerIdSlots g_loc_config_slots;
 static unsigned char* g_loc_raw;
 static uint32_t* g_loc_raw_offset;
 static int32_t* g_loc_raw_size; /* 0 = the cache has no file for this id */
@@ -940,12 +944,27 @@ loc_config_cache_admit(int loc_id)
     }
 }
 
+/* The slot `loc_id`'s config occupies, or -1. */
+static int
+loc_config_slot(int loc_id)
+{
+    int slot;
+
+    if( !g_loc_configs )
+        return -1;
+    slot = ToriRSServer_IdSlot(&g_loc_config_slots, loc_id);
+    return slot < g_loc_config_count ? slot : -1;
+}
+
 static const struct RSCache_Dat2ConfigLoc*
-loc_config(int loc_id)
+loc_config(int id)
 {
     struct RSCache_Dat2ConfigLoc* config;
+    /* From here `loc_id` is the SLOT: every table it indexes is by slot, and
+     * the CLOCK ring holds slots. */
+    int const loc_id = loc_config_slot(id);
 
-    if( !g_loc_configs || loc_id < 0 || loc_id >= g_loc_config_count )
+    if( loc_id < 0 )
         return NULL;
     config = g_loc_configs[loc_id];
     if( !config )
@@ -975,10 +994,12 @@ loc_config(int loc_id)
 struct RSCache_Dat2ConfigLoc*
 ToriRSServer_SceneLocConfigDecode(int loc_id)
 {
-    if( !g_loc_raw || loc_id < 0 || loc_id >= g_loc_config_count || g_loc_raw_size[loc_id] <= 0 )
+    int slot = loc_config_slot(loc_id);
+
+    if( !g_loc_raw || slot < 0 || g_loc_raw_size[slot] <= 0 )
         return NULL;
     return RSCache_Dat2ConfigLocNewDecodeProfile(
-        &g_loc_profile, (char*)(g_loc_raw + g_loc_raw_offset[loc_id]), g_loc_raw_size[loc_id]);
+        &g_loc_profile, (char*)(g_loc_raw + g_loc_raw_offset[slot]), g_loc_raw_size[slot]);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1108,6 +1129,7 @@ free_loc_configs(void)
     ToriMem_Free(ToriMem_ServerContent(), g_loc_configs);
     g_loc_configs = NULL;
     g_loc_config_count = 0;
+    memset(&g_loc_config_slots, 0, sizeof(g_loc_config_slots));
     ToriMem_Free(ToriMem_ServerContent(), g_loc_raw);
     g_loc_raw = NULL;
     ToriMem_Free(ToriMem_ServerContent(), g_loc_raw_offset);
@@ -1137,16 +1159,37 @@ int
 ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
 {
     struct ToriRSServerKindRecords records;
-    struct RSCache profile;
+    int count;
 
     assert(pack);
     if( g_loc_configs )
         return g_loc_config_count;
-    profile = ToriRSServer_CacheProfile();
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_LOCS, &records) )
         return -1;
+    count = ToriRSServer_SceneLocConfigsLoadRecords(&records);
+    ToriRSServer_ServPackKindFree(&records);
+    return count;
+}
 
-    g_loc_config_count = ToriRSServer_ServPackKindIdBound(&records);
+const struct ToriRSServerIdSlots*
+ToriRSServer_SceneLocConfigSlots(void)
+{
+    return &g_loc_config_slots;
+}
+
+int
+ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* records_in)
+{
+    struct ToriRSServerKindRecords records;
+    struct RSCache profile = ToriRSServer_CacheProfile();
+
+    assert(records_in);
+    records = *records_in;
+    if( g_loc_configs )
+        return g_loc_config_count;
+
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_loc_config_slots);
+    g_loc_config_count = ToriRSServer_IdSlotsUsed(&g_loc_config_slots);
     g_loc_configs = ToriMem_Calloc(
         ToriMem_ServerContent(),
         (size_t)(g_loc_config_count > 0 ? g_loc_config_count : 1),
@@ -1181,8 +1224,8 @@ ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
             if( records.sizes[i] == 0 )
                 continue;
             memcpy(g_loc_raw + cursor, records.files[i], (size_t)records.sizes[i]);
-            g_loc_raw_offset[id] = (uint32_t)cursor;
-            g_loc_raw_size[id] = (int)records.sizes[i];
+            g_loc_raw_offset[ToriRSServer_IdSlot(&g_loc_config_slots, id)] = (uint32_t)cursor;
+            g_loc_raw_size[ToriRSServer_IdSlot(&g_loc_config_slots, id)] = (int)records.sizes[i];
             cursor += (size_t)records.sizes[i];
         }
     }
@@ -1191,8 +1234,6 @@ ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack)
     for( int i = 0; i < LOC_CONFIG_CACHE_CAP; i++ )
         g_loc_clock_slots[i] = -1;
     g_loc_clock_cursor = 0;
-
-    ToriRSServer_ServPackKindFree(&records);
     return g_loc_config_count;
 }
 
@@ -1247,7 +1288,7 @@ ToriRSServer_LocResolveTransform(
         index = ToriRSServer_VarbitGet(player, cfg->transform_varbit);
     else if( cfg->transform_varp != -1 )
     {
-        if( cfg->transform_varp >= 0 && cfg->transform_varp < TORIRSSERVER_VARP_COUNT )
+        if( ToriRSServer_VarpSlot(cfg->transform_varp) >= 0 )
             index = (int)ToriRSServer_Varp(player, cfg->transform_varp);
     }
 
@@ -1843,7 +1884,7 @@ area_build_cache(
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
             struct RSCache_MapTerrain* terrain =
-                RSCache_PorcelainMapTerrainNewFromCache(disk, map_x, map_z);
+                RSCache_MapTerrainNewFromCache(disk, map_x, map_z);
 
             if( !terrain )
                 continue;
@@ -1859,7 +1900,7 @@ area_build_cache(
     {
         for( int map_z = square_z0; map_z <= square_z1; map_z++ )
         {
-            struct RSCache_MapLocs* locs = RSCache_PorcelainMapLocsNewFromCache(disk, map_x, map_z);
+            struct RSCache_MapLocs* locs = RSCache_MapLocsNewFromCache(disk, map_x, map_z);
 
             if( !locs )
                 continue;
@@ -1998,7 +2039,7 @@ record_locs_zone(
  *
  * Both instanced passes are grouped by source square rather than by destination
  * zone: a house is dozens of destination zones pointing at a handful of source
- * squares — often one — and each `RSCache_PorcelainMapTerrainNewFromCache` decrypts and
+ * squares — often one — and each `RSCache_MapTerrainNewFromCache` decrypts and
  * decodes a whole 64x64x4 square. Walking destinations in the obvious order
  * would decode the same square up to 676 times.
  *
@@ -2083,7 +2124,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapTerrain* terrain =
-            RSCache_PorcelainMapTerrainNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_MapTerrainNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !terrain )
             continue;
@@ -2108,7 +2149,7 @@ area_build_instance(
     for( int s = 0; s < square_count; s++ )
     {
         struct RSCache_MapLocs* locs =
-            RSCache_PorcelainMapLocsNewFromCache(disk, square_x[s], square_z[s]);
+            RSCache_MapLocsNewFromCache(disk, square_x[s], square_z[s]);
 
         if( !locs )
             continue;

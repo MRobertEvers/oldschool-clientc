@@ -108,7 +108,7 @@ helper_varp(
     int varp)
 {
     assert(player);
-    if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(varp) < 0 )
         return 0;
     return ToriRSServer_Varp(player, varp);
 }

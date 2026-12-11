@@ -25,7 +25,23 @@
 #include <string.h>
 
 static struct ToriRSServerObjInfo* g_objs;
+/* Rows in g_objs: one per SLOT (torirs_server_idslot.h). A client-range obj is
+ * its own slot; a server-only one (0x01000000 + n) folds on after the highest
+ * client-range record, so it costs one row, not 16M. */
 static int g_obj_count;
+static struct ToriRSServerIdSlots g_obj_slots;
+
+/* The row `obj_id` occupies, or -1. */
+static int
+obj_slot(int obj_id)
+{
+    int slot;
+
+    if( !g_objs )
+        return -1;
+    slot = ToriRSServer_IdSlot(&g_obj_slots, obj_id);
+    return slot < g_obj_count ? slot : -1;
+}
 
 static const struct ToriRSServerObjInfo k_unknown = {
     .name = "item",
@@ -483,10 +499,11 @@ record(
     const struct RSCache_Dat2ConfigObj* obj)
 {
     struct ToriRSServerObjInfo* entry;
+    int slot = obj_slot(obj_id);
 
-    if( obj_id < 0 || obj_id >= g_obj_count )
+    if( slot < 0 )
         return;
-    entry = &g_objs[obj_id];
+    entry = &g_objs[slot];
     entry->name = (obj->name && strcmp(obj->name, "null") != 0)
                       ? ToriMem_Strdup(ToriMem_ServerContent(), obj->name)
                       : NULL;
@@ -550,25 +567,21 @@ record(
 }
 
 int
-ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack)
+ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
     struct RSCache profile = ToriRSServer_CacheProfile();
     struct ToriRSServerKindRecords records;
     int loaded = 0;
 
-    /* The server pack's client records: the merge of the tree, encoded by the
-     * codec this decoder reads. */
-    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_OBJECT, &records) )
-        return -1;
+    assert(records_in);
+    records = *records_in;
 
     /* file_ids are sparse, so size the table from the largest one rather than
-     * from the file count. */
-    for( int i = 0; i < records.count; i++ )
-    {
-        int file_id = records.ids[i];
-        if( file_id + 1 > g_obj_count )
-            g_obj_count = file_id + 1;
-    }
+     * from the file count -- through the id-to-slot mapping, so a server-only
+     * record adds one row past the highest client-range one. */
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_obj_slots);
+    if( ToriRSServer_IdSlotsUsed(&g_obj_slots) > g_obj_count )
+        g_obj_count = ToriRSServer_IdSlotsUsed(&g_obj_slots);
     g_objs = ToriMem_Calloc(
         ToriMem_ServerContent(), (size_t)(g_obj_count > 0 ? g_obj_count : 1), sizeof(*g_objs));
     assert(g_objs);
@@ -611,11 +624,11 @@ ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack)
      * about a note reads as "Swordfish" instead of "item". */
     for( int id = 0; id < g_obj_count; id++ )
     {
-        int real = g_objs[id].noted_id;
+        int real = obj_slot(g_objs[id].noted_id);
 
         if( g_objs[id].name || g_objs[id].noted_template < 0 )
             continue;
-        if( real < 0 || real >= g_obj_count || !g_objs[real].name )
+        if( real < 0 || !g_objs[real].name )
             continue;
         g_objs[id].name = ToriMem_Strdup(ToriMem_ServerContent(), g_objs[real].name);
         /* And its examine text, which a note record states no more than it
@@ -633,23 +646,43 @@ ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack)
      * reads "item", and the two forms of one object stop looking related. */
     for( int id = 0; id < g_obj_count; id++ )
     {
-        int real = g_objs[id].placeholder_id;
+        int real = obj_slot(g_objs[id].placeholder_id);
 
         if( g_objs[id].name || g_objs[id].placeholder_template < 0 )
             continue;
-        if( real < 0 || real >= g_obj_count || !g_objs[real].name )
+        if( real < 0 || !g_objs[real].name )
             continue;
         g_objs[id].name = ToriMem_Strdup(ToriMem_ServerContent(), g_objs[real].name);
         if( !g_objs[id].desc && g_objs[real].desc )
             g_objs[id].desc = ToriMem_Strdup(ToriMem_ServerContent(), g_objs[real].desc);
     }
 
+    return loaded;
+}
+
+int
+ToriRSServer_ObjInfoLoad(struct RSCache_ServerPack* pack)
+{
+    struct ToriRSServerKindRecords records;
+    int loaded;
+
+    /* The server pack's client records: the merge of the tree, encoded by the
+     * codec this decoder reads. */
+    if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_OBJECT, &records) )
+        return -1;
+    loaded = ToriRSServer_ObjInfoLoadRecords(&records);
     ToriRSServer_ServPackKindFree(&records);
     fprintf(stderr,
             "torirsserver: obj metadata loaded (%d records from %s, %d params in %zu KB)\n",
             loaded, pack->dir, g_obj_param_count,
             ((size_t)g_obj_param_count * sizeof(struct ObjParam)) / 1024);
     return loaded;
+}
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_ObjInfoSlots(void)
+{
+    return &g_obj_slots;
 }
 
 void
@@ -665,6 +698,7 @@ ToriRSServer_ObjInfoFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_objs);
     g_objs = NULL;
     g_obj_count = 0;
+    memset(&g_obj_slots, 0, sizeof(g_obj_slots));
 
     ToriMem_Free(ToriMem_ServerContent(), g_requires);
     g_requires = NULL;
@@ -699,13 +733,15 @@ ToriRSServer_ObjInfoCategoryOverlay(
      * decoded has no slot to overlay, and that is a content bug rather than a
      * silent one — the caller reports it.
      */
-    if( !g_objs || obj_id < 0 || obj_id >= g_obj_count )
+    int slot = obj_slot(obj_id);
+
+    if( slot < 0 )
         return 0;
-    g_objs[obj_id].category = category;
+    g_objs[slot].category = category;
     /* An id the cache left unnamed is still overlayable, but it has to become
      * `known` or `ToriRSServer_ObjInfo` hands back the shared blank and the category
      * this line just set is unreachable. */
-    g_objs[obj_id].known = 1;
+    g_objs[slot].known = 1;
     return 1;
 }
 
@@ -729,13 +765,17 @@ ToriRSServer_ObjInfo(int obj_id)
 {
     /* Keyed on `known`, not on the name: a record with no name is still a
      * record, and every one of the game's ~8,000 notes is one. */
-    if( !g_objs || obj_id < 0 || obj_id >= g_obj_count || !g_objs[obj_id].known )
+    int slot = obj_slot(obj_id);
+
+    if( slot < 0 || !g_objs[slot].known )
         return &k_unknown;
-    return &g_objs[obj_id];
+    return &g_objs[slot];
 }
 
 int
 ToriRSServer_ObjInfoCount(void)
 {
-    return g_objs ? g_obj_count : 0;
+    /* An exclusive bound on the client-range ids, which every caller loops
+     * over; server-only objs sit past the base, reached by id. */
+    return g_objs ? g_obj_slots.client_top : 0;
 }

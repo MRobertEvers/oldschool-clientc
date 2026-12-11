@@ -30,7 +30,8 @@ SERVER = os.path.join(ROOT, "src", "build_botrun_opt", "torirsserver")
 LOADOUTS = os.path.join(ROOT, "test", "raids", "fixtures", "loadouts")
 BASE = os.path.join(ROOT, "test", "raids", "fixtures", "fresh_lumbridge.ini")
 KEEP = ("stats", "inv", "inv_var", "worn", "worn_var")
-QUEST_CHEAT = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "quests", "scripts",
+CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+QUEST_CHEAT = os.path.join(CONTENT, "server", "scripts", "quests", "scripts",
                            "quest_cheat.rs2")
 
 
@@ -83,9 +84,14 @@ KITS = {"verzik": _verzik, "maiden": _melee_room(16), "bloat": _melee_room(18)}
 
 
 def sections(text):
+    """A save's sections by name, each its lines after the header. Every header
+    starts a section: `[container.<inv>]` and `[kept.<section>]` (lines the
+    server held, torirs_server_save_kept.h) included -- a header this did not
+    match had its lines read as the previous section's, so a container's items
+    after [worn_var] were written into the loadout's [worn_var]."""
     out, name = {}, None
     for line in text.splitlines(True):
-        m = re.match(r"^\[([a-z_]+)\]\s*$", line)
+        m = re.match(r"^\[([^\]\s]+)\]\s*$", line)
         if m:
             name = m.group(1)
             out[name] = []
@@ -138,19 +144,68 @@ end
             f.write("[player]\n" + "".join(base.get("player", [])))
             # the kit's varps (quests done, spec energy, settings) under the base
             # account's two (the tutorial and the character creator finished)
-            merged, order = {}, []
-            for line in snapped.get("varps", []) + base.get("varps", []):
-                m = re.match(r"^(\d+)\s*=\s*(-?\d+)", line)
-                if m:
-                    if m.group(1) not in merged:
-                        order.append(m.group(1))
-                    merged[m.group(1)] = m.group(2)
-            f.write("[varps]\n" + "".join("%s = %s\n" % (k, merged[k]) for k in order) + "\n")
-            for name in KEEP:
-                if name in snapped:
-                    f.write("[%s]\n" % name + "".join(snapped[name]))
+            merged = merge_varps(snapped.get("varps", []) + base.get("varps", []), varp_names())
+            f.write("[varps]\n" + "".join("%s = %s\n" % (k, v) for k, v in merged) + "\n")
+            write_kept_sections(f, snapped)
         print("wrote", os.path.relpath(path, ROOT))
     shutil.rmtree(work)
+
+
+def varp_names(content=CONTENT):
+    """The varp name table the server boots with, id -> name: the cache's
+    (configs/all.varp.compack) and the ids the content tree assigned itself
+    (pack/varp.alloc), `<id>=<name>` lines both. Empty when the content tree
+    is not checked out here."""
+    names = {}
+    for rel in (("configs", "all.varp.compack"), ("pack", "varp.alloc")):
+        path = os.path.join(content, *rel)
+        if not os.path.exists(path):
+            continue
+        for line in open(path):
+            m = re.match(r"^(\d+)=(\w+)\s*$", line)
+            if m:
+                names[int(m.group(1))] = m.group(2)
+    return names
+
+
+def merge_varps(lines, names):
+    """`[varps]` lines as [(token, value)]: one per varp, in the order each
+    first appears, with the value of its last line (the base account's over
+    the kit's).
+
+    A save keys a varp by its name, spelled exactly as the name table has it
+    (`varp281_tutorial = 1000`), and a save from before names by its id
+    (`281 = 1000`). A load matches only that exact spelling
+    (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"), so this does too: an
+    id is the varp `names` gives it, and is written under that name; a name is
+    only itself. `bankpin_code` is not `varp6402_bankpin_code`, and neither
+    is `varp6402_other`: a name the table does not have stays a line of its
+    own, which the server holds under [kept.varps]."""
+    merged, order = {}, []
+    for line in lines:
+        m = re.match(r"^(\w+)\s*=\s*(-?\d+)", line)
+        if not m:
+            continue
+        token = m.group(1)
+        if token.isdigit() and int(token) in names:
+            token = names[int(token)]
+        if token not in merged:
+            order.append(token)
+        merged[token] = m.group(2)
+    return [(k, merged[k]) for k in order]
+
+
+def write_kept_sections(f, snapped):
+    """The sections a loadout keeps, and the lines the server held of each
+    (`[kept.<section>]`, written back by every save until the content can
+    place them): a loadout made from a save must not drop them."""
+    for name in KEEP:
+        if name in snapped:
+            f.write("[%s]\n" % name + "".join(snapped[name]))
+    for name in KEEP + ("varps",):
+        held = "kept." + name
+        if held in snapped:
+            f.write("[%s]\n" % held + "".join(snapped[held]))
 
 
 def lua_table(v):

@@ -1,0 +1,79 @@
+#ifndef CP_REVCONFIG_H
+#define CP_REVCONFIG_H
+
+/*
+ * `cachepack pack --revconfig`: one output of a pack revconfig, written by
+ * RSCache_PackBuild through a cachepack source.
+ *
+ * The layout (rscache_packrevconfig.h) says which indexes, groups and records
+ * the output holds and under which ids; this module supplies their bytes from
+ * the content tree with the same encoders, payload readers and reference-table
+ * rules today's `cachepack pack` uses, so the two write the same cache:
+ *
+ *   - a config type's group: every record `cp_client_pack_type` encodes, over
+ *     the base cache's group (what RSCache_Dat2EditCommit merges), as files;
+ *   - a raw config group (`configs/<name>.bin`), a raw gameval group
+ *     (`gamevals/<name>.bin`): the stored bytes, whole;
+ *   - a flat gameval group (`gameval_<type or asset pack>`): the names FileList,
+ *     gzip, whole;
+ *   - an asset index's groups: `cp_asset_payload`, gzip (XTEA where the asset
+ *     is encrypted, key from the base cache), whole.
+ *
+ * Each index's reference table is today's: the base cache's table with
+ * today's edits replayed on it in today's order (cp_reference_sync, the
+ * Dat2Edit version rule, the identifiers), one version bump per pass that
+ * changed it. The CRC PackBuild computes is checked against the replay's.
+ *
+ * What this module reads from the revconfig is carried (rscache hands it over
+ * uninterpreted):
+ *
+ *   [sources]
+ *   content = <content tree, relative to the revconfig's directory>
+ *   base    = <the base cache directory>
+ *   rev     = <cachepack profile name, e.g. osrs243>
+ *   configs = <walk roots under content; the first is rank 0>
+ *   lanes   = <lanes whose allocs are loaded as names>
+ *
+ *   [name_hashes]
+ *   <index> = <file of `<group id> = <hash>` lines>
+ *
+ * The id policy is the caller's: a revconfig is loaded before cp_rev_open.
+ */
+
+#include "cachepack.h"
+#include "rscache_packrevconfig.h"
+
+#include <stdint.h>
+
+/**
+ * Open `ctx` for `config`'s [sources]: content tree, profile, names, the
+ * walk, and the base cache (read only; nothing is written to it).
+ * `base_override` / `rev_override` replace [sources] base / rev when set.
+ * `ctx` must be zeroed (warn_limit may be set). Returns 1, or 0 with `err`.
+ */
+int
+cp_rev_open(
+    struct CP_Ctx* ctx,
+    const struct RSCache_PackRevConfig* config,
+    const char* base_override,
+    const char* rev_override,
+    struct RSCache_PackRevError* err);
+
+/** Release what cp_rev_open took. NULL-safe on a ctx it never opened. */
+void
+cp_rev_close(struct CP_Ctx* ctx);
+
+/**
+ * Write output `output` of `config` into the empty directory `out_dir`.
+ * Returns 1 with the master index CRC, or 0 with `err`.
+ */
+int
+cp_rev_build(
+    struct CP_Ctx* ctx,
+    const struct RSCache_PackRevConfig* config,
+    const char* output,
+    const char* out_dir,
+    uint32_t* out_master_crc,
+    struct RSCache_PackRevError* err);
+
+#endif

@@ -42,23 +42,28 @@
 
 struct BankVarbit
 {
-    int16_t basevar;
+    /* 32-bit: a varbit on a server-only varp names `0x01000000 + n` here. */
+    int32_t basevar;
     int8_t lsb;
     int8_t msb;
 };
 
-/** Indexed by varbit id; basevar -1 means "no such record". */
+/** Indexed by varbit SLOT (torirs_server_idslot.h); basevar -1 means "no such
+ *  record". */
 static struct BankVarbit* g_varbits;
 static int g_varbit_count;
+static struct ToriRSServerIdSlots g_varbit_slots;
 
-/** Indexed by inv id; 0 means "no such record". */
+/** Indexed by inv SLOT; 0 means "no such record". */
 static int* g_inv_sizes;
 static int g_inv_count;
+static struct ToriRSServerIdSlots g_inv_slots;
 
 static void
 load_inv_sizes(const struct ToriRSServerKindRecords* records)
 {
-    g_inv_count = ToriRSServer_ServPackKindIdBound(records);
+    ToriRSServer_IdSlotsDense(records->ids, records->count, &g_inv_slots);
+    g_inv_count = ToriRSServer_IdSlotsUsed(&g_inv_slots);
     g_inv_sizes = ToriMem_Calloc(
         ToriMem_ServerContent(), (size_t)(g_inv_count > 0 ? g_inv_count : 1), sizeof(*g_inv_sizes));
     assert(g_inv_sizes);
@@ -69,7 +74,7 @@ load_inv_sizes(const struct ToriRSServerKindRecords* records)
 
         memset(&inv, 0, sizeof(inv));
         RSCache_Dat2ConfigInvDecodeInplace(&inv, records->files[i], (int)records->sizes[i]);
-        g_inv_sizes[records->ids[i]] = inv.size;
+        g_inv_sizes[ToriRSServer_IdSlot(&g_inv_slots, records->ids[i])] = inv.size;
         RSCache_Dat2ConfigInvFreeInplace(&inv);
     }
 }
@@ -79,7 +84,8 @@ load_varbits(const struct ToriRSServerKindRecords* records)
 {
     int loaded = 0;
 
-    g_varbit_count = ToriRSServer_ServPackKindIdBound(records);
+    ToriRSServer_IdSlotsDense(records->ids, records->count, &g_varbit_slots);
+    g_varbit_count = ToriRSServer_IdSlotsUsed(&g_varbit_slots);
     g_varbits = ToriMem_Calloc(
         ToriMem_ServerContent(),
         (size_t)(g_varbit_count > 0 ? g_varbit_count : 1),
@@ -90,7 +96,7 @@ load_varbits(const struct ToriRSServerKindRecords* records)
 
     for( int i = 0; i < records->count; i++ )
     {
-        int file_id = records->ids[i];
+        int file_id = ToriRSServer_IdSlot(&g_varbit_slots, records->ids[i]);
         struct RSCache_Dat2ConfigVarbit varbit;
 
         memset(&varbit, 0, sizeof(varbit));
@@ -101,7 +107,7 @@ load_varbits(const struct ToriRSServerKindRecords* records)
             RSCACHE_FREE(varbit.debugname); /* rscache decoded it */
             continue;
         }
-        g_varbits[file_id].basevar = (int16_t)varbit.basevar;
+        g_varbits[file_id].basevar = varbit.basevar;
         g_varbits[file_id].lsb = (int8_t)varbit.startbit;
         g_varbits[file_id].msb = (int8_t)varbit.endbit;
         RSCACHE_FREE(varbit.debugname); /* rscache decoded it */
@@ -147,17 +153,24 @@ ToriRSServer_BankFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_varbits);
     g_varbits = NULL;
     g_varbit_count = 0;
+    g_varbit_slots = ToriRSServer_IdSlotsIdentity(0);
     ToriMem_Free(ToriMem_ServerContent(), g_inv_sizes);
     g_inv_sizes = NULL;
     g_inv_count = 0;
+    g_inv_slots = ToriRSServer_IdSlotsIdentity(0);
 }
 
 int
 ToriRSServer_BankInvSize(int inv_id)
 {
-    if( !g_inv_sizes || inv_id < 0 || inv_id >= g_inv_count )
+    int slot;
+
+    if( !g_inv_sizes )
         return 0;
-    return g_inv_sizes[inv_id];
+    slot = ToriRSServer_IdSlot(&g_inv_slots, inv_id);
+    if( slot < 0 || slot >= g_inv_count )
+        return 0;
+    return g_inv_sizes[slot];
 }
 
 int
@@ -167,8 +180,14 @@ ToriRSServer_BankVarbitResolve(
     int* lsb,
     int* msb)
 {
-    if( !g_varbits || varbit_id < 0 || varbit_id >= g_varbit_count )
+    int slot;
+
+    if( !g_varbits )
         return 0;
+    slot = ToriRSServer_IdSlot(&g_varbit_slots, varbit_id);
+    if( slot < 0 || slot >= g_varbit_count )
+        return 0;
+    varbit_id = slot;
     if( g_varbits[varbit_id].basevar < 0 )
         return 0;
     *basevar = g_varbits[varbit_id].basevar;

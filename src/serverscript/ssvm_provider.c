@@ -161,6 +161,64 @@ build_indices(struct SSVM_Provider* provider)
     }
 }
 
+/* The container's header: the entry count and the compiler version, checked
+ * and the script array laid out. 1, or 0 through `err`. */
+static int
+provider_begin(
+    struct SSVM_Provider* provider,
+    int32_t entries,
+    int32_t compiler_version,
+    struct SSVM_Error* err)
+{
+    int32_t i;
+
+    provider->compiler_version = compiler_version;
+    if( provider->compiler_version != SSVM_COMPILER_VERSION_WIDE_IDS &&
+        provider->compiler_version != SSVM_COMPILER_VERSION_LOSTCITY )
+        return SSVM_ErrorSet(
+            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d and %d",
+            provider->compiler_version, SSVM_COMPILER_VERSION_WIDE_IDS,
+            SSVM_COMPILER_VERSION_LOSTCITY);
+    if( entries < 0 )
+        return SSVM_ErrorSet(err, -1, 0, "negative entry count %d", entries);
+    provider->count = entries;
+    if( entries > 0 )
+    {
+        provider->scripts = (struct SSVM_Script*)ToriMem_Calloc(
+            ToriMem_ServerScripts(), (size_t)entries, sizeof(struct SSVM_Script));
+    }
+    for( i = 0; i < entries; i++ )
+    {
+        provider->scripts[i].id = i;
+        provider->scripts[i].lookup_key = -1;
+        provider->scripts[i].var_secondary_bit =
+            SSVM_VarSecondaryBitFor(provider->compiler_version);
+    }
+    return 1;
+}
+
+/* One script's body into slot `id`. 1, or 0 through `err` (the provider is
+ * freed). */
+static int
+provider_add(
+    struct SSVM_Provider* provider,
+    int32_t id,
+    const uint8_t* body,
+    size_t size,
+    struct SSVM_Error* err)
+{
+    if( !SSVM_ScriptDecode(id, body, size, &provider->scripts[id], err) )
+    {
+        SSVM_ProviderFree(provider);
+        return 0;
+    }
+    /* The decode zeroes the script first; the pack's operand layout goes
+     * back on after it. */
+    provider->scripts[id].var_secondary_bit = SSVM_VarSecondaryBitFor(provider->compiler_version);
+    provider->loaded++;
+    return 1;
+}
+
 int
 SSVM_ProviderLoadMem(
     struct SSVM_Provider* provider,
@@ -174,6 +232,7 @@ SSVM_ProviderLoadMem(
     struct RsprotBuf idx_buf;
     int32_t dat_entries;
     int32_t idx_entries;
+    int32_t compiler_version;
     int32_t i;
     size_t offset;
 
@@ -192,44 +251,50 @@ SSVM_ProviderLoadMem(
     rsprot_buf_wrap_read(&idx_buf, idx, (int32_t)idx_length);
 
     dat_entries = rsprot_g4_1234(&dat_buf);
-    provider->compiler_version = rsprot_g4_1234(&dat_buf);
+    compiler_version = rsprot_g4_1234(&dat_buf);
     idx_entries = rsprot_g4_1234(&idx_buf);
 
-    if( provider->compiler_version != SSVM_COMPILER_VERSION )
+    if( compiler_version != SSVM_COMPILER_VERSION_WIDE_IDS &&
+        compiler_version != SSVM_COMPILER_VERSION_LOSTCITY )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
-            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d",
-            provider->compiler_version, SSVM_COMPILER_VERSION);
+            err, -1, 4, "scripts were compiled by version %d, this reader speaks %d and %d",
+            compiler_version, SSVM_COMPILER_VERSION_WIDE_IDS, SSVM_COMPILER_VERSION_LOSTCITY);
+    }
 
     if( dat_entries != idx_entries )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
             err, -1, -1, "dat declares %d entries, idx declares %d", dat_entries,
             idx_entries);
+    }
 
     if( dat_entries < 0 )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(err, -1, 0, "negative entry count %d", dat_entries);
+    }
 
     /* The .idx is a fixed-stride table, so its length pins the entry count
      * exactly. Checking it here means a mismatched pair fails immediately
      * rather than as a confusing decode error hundreds of scripts in. */
     if( idx_length != 4 + ((size_t)dat_entries * 4) )
+    {
+        provider->compiler_version = compiler_version;
         return SSVM_ErrorSet(
             err, -1, -1, "idx is %zu bytes, %d entries need %zu", idx_length,
             dat_entries, 4 + ((size_t)dat_entries * 4));
-
-    provider->count = dat_entries;
-    if( dat_entries > 0 )
-    {
-        provider->scripts = (struct SSVM_Script*)ToriMem_Calloc(
-            ToriMem_ServerScripts(), (size_t)dat_entries, sizeof(struct SSVM_Script));
     }
+
+    if( !provider_begin(provider, dat_entries, compiler_version, err) )
+        return 0;
 
     offset = (size_t)dat_buf.rpos;
     for( i = 0; i < dat_entries; i++ )
     {
         int32_t size = rsprot_g4_1234(&idx_buf);
-
-        provider->scripts[i].id = i;
-        provider->scripts[i].lookup_key = -1;
 
         if( size == 0 )
             continue; /* no script compiled at this id */
@@ -242,14 +307,10 @@ SSVM_ProviderLoadMem(
                 size, offset, dat_length);
         }
 
-        if( !SSVM_ScriptDecode(i, dat + offset, (size_t)size, &provider->scripts[i], err) )
-        {
-            SSVM_ProviderFree(provider);
+        if( !provider_add(provider, i, dat + offset, (size_t)size, err) )
             return 0;
-        }
 
         offset += (size_t)size;
-        provider->loaded++;
     }
 
     /* The bodies are concatenated with no offsets of their own, so one wrong
@@ -265,6 +326,48 @@ SSVM_ProviderLoadMem(
             offset, dat_length);
     }
 
+    build_indices(provider);
+    return 1;
+}
+
+int
+SSVM_ProviderLoadBlobs(
+    struct SSVM_Provider* provider,
+    int32_t entry_count,
+    int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err)
+{
+    int32_t i;
+
+    assert(provider);
+    assert(blob);
+    memset(provider, 0, sizeof(*provider));
+    if( !provider_begin(provider, entry_count, compiler_version, err) )
+        return 0;
+    for( i = 0; i < entry_count; i++ )
+    {
+        const uint8_t* body = NULL;
+        size_t size = 0;
+        int got = blob(context, i, &body, &size);
+
+        if( got < 0 )
+        {
+            SSVM_ProviderFree(provider);
+            return SSVM_ErrorSet(err, i, -1, "script %d: its blob does not read", i);
+        }
+        if( got == 0 )
+            continue; /* no script compiled at this id */
+        if( size == 0 )
+        {
+            SSVM_ProviderFree(provider);
+            return SSVM_ErrorSet(err, i, -1, "script %d: an empty blob", i);
+        }
+        assert(body);
+        if( !provider_add(provider, i, body, size, err) )
+            return 0;
+    }
     build_indices(provider);
     return 1;
 }

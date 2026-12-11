@@ -59,8 +59,21 @@ static int g_seq_count;
  */
 #define TORIRSSERVER_SEQ_PRIORITY_DEFAULT 5
 
+/* g_seq_priority and g_seq_cycles are by seq SLOT (torirs_server_idslot.h):
+ * a server-only seq folds on past the highest client-range one.
+ * `g_seq_priority_count` is the slots in use. */
 static uint8_t* g_seq_priority;
 static int g_seq_priority_count;
+static struct ToriRSServerIdSlots g_seq_slots;
+
+/* The slot `seq_id` occupies, or -1. */
+static int
+seq_slot(int seq_id)
+{
+    int slot = ToriRSServer_IdSlot(&g_seq_slots, seq_id);
+
+    return slot < g_seq_priority_count ? slot : -1;
+}
 /* Total frame length of each sequence, in client cycles (cache frame_lengths
  * summed): the client's own clock for when an action track ends. Indexed like
  * g_seq_priority; 0 when the record carries no frames. */
@@ -69,23 +82,49 @@ static int32_t* g_seq_cycles;
 int
 ToriRSServer_SeqInfoLoad(struct RSCache_ServerPack* pack)
 {
-    struct RSCache profile;
     struct ToriRSServerKindRecords records;
-    int loaded = 0;
+    int loaded;
 
     assert(pack);
     ToriRSServer_SeqInfoFree();
-
-    profile = ToriRSServer_CacheProfile();
 
     /* The server pack's client records: the merge of the tree, encoded by the
      * codec this decoder reads. */
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, &records) )
         return -1;
+    loaded = ToriRSServer_SeqInfoLoadRecords(&records);
+    ToriRSServer_ServPackKindFree(&records);
+
+    /* OldSchool stopped writing debug names into sequence records, and rev 239
+     * has none at all. That is not an error: pack/seq.pack names all 14,413 of
+     * them, and ToriRSServer_SeqByName falls through to it. */
+    fprintf(stderr, "torirsserver: sequence debug names loaded (%d named%s, %d priorities)\n", loaded,
+            loaded ? "" : " — falling back to pack/seq.pack", g_seq_priority_count);
+    return loaded;
+}
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_SeqInfoSlots(void)
+{
+    return &g_seq_slots;
+}
+
+int
+ToriRSServer_SeqInfoLoadRecords(const struct ToriRSServerKindRecords* records_in)
+{
+    struct RSCache profile = ToriRSServer_CacheProfile();
+    struct ToriRSServerKindRecords records;
+    int loaded = 0;
+
+    assert(records_in);
+    records = *records_in;
+    ToriRSServer_SeqInfoFree();
+
 
     /* Sized by the highest id present, not by the file count: the table is
      * indexed by sequence id and the ids are sparse. */
-    g_seq_priority_count = ToriRSServer_ServPackKindIdBound(&records);
+    ToriRSServer_IdSlotsDense(records.ids, records.count, &g_seq_slots);
+    g_seq_priority_count = ToriRSServer_IdSlotsUsed(&g_seq_slots);
     g_seq_priority =
         (uint8_t*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)g_seq_priority_count + 1);
     assert(g_seq_priority);
@@ -139,26 +178,18 @@ ToriRSServer_SeqInfoLoad(struct RSCache_ServerPack* pack)
          * that number literally would make every un-prioritised animation
          * lose to every other one — the gate would then be a fancier way of
          * saying "the first animation of the tick wins". */
-        if( records.ids[i] < g_seq_priority_count && seq->forced_priority > 0 )
-            g_seq_priority[records.ids[i]] = (uint8_t)seq->forced_priority;
-        if( records.ids[i] >= 0 && records.ids[i] < g_seq_priority_count && seq->frame_lengths )
+        if( seq_slot(records.ids[i]) >= 0 && seq->forced_priority > 0 )
+            g_seq_priority[seq_slot(records.ids[i])] = (uint8_t)seq->forced_priority;
+        if( seq_slot(records.ids[i]) >= 0 && seq->frame_lengths )
         {
             int32_t total = 0;
             for( int f = 0; f < seq->frame_count; f++ )
                 total += seq->frame_lengths[f];
-            g_seq_cycles[records.ids[i]] = total;
+            g_seq_cycles[seq_slot(records.ids[i])] = total;
         }
         RSCache_Dat2ConfigSequenceFree(seq);
     }
     g_seq_count = loaded;
-
-    ToriRSServer_ServPackKindFree(&records);
-
-    /* OldSchool stopped writing debug names into sequence records, and rev 239
-     * has none at all. That is not an error: pack/seq.pack names all 14,413 of
-     * them, and ToriRSServer_SeqByName falls through to it. */
-    fprintf(stderr, "torirsserver: sequence debug names loaded (%d named%s, %d priorities)\n", loaded,
-            loaded ? "" : " — falling back to pack/seq.pack", g_seq_priority_count);
     return loaded;
 }
 
@@ -178,28 +209,33 @@ ToriRSServer_SeqInfoFree(void)
     ToriMem_Free(ToriMem_ServerContent(), g_seq_cycles);
     g_seq_cycles = NULL;
     g_seq_priority_count = 0;
+    memset(&g_seq_slots, 0, sizeof(g_seq_slots));
 }
 
 int
 ToriRSServer_SeqLengthCycles(int seq_id)
 {
-    if( seq_id < 0 || seq_id >= g_seq_priority_count || !g_seq_cycles )
+    int slot = seq_slot(seq_id);
+
+    if( slot < 0 || !g_seq_cycles )
         return 0;
-    return g_seq_cycles[seq_id];
+    return g_seq_cycles[slot];
 }
 
 int
 ToriRSServer_SeqPriority(int seq_id)
 {
-    if( seq_id < 0 || seq_id >= g_seq_priority_count || !g_seq_priority )
+    int slot = seq_slot(seq_id);
+
+    if( slot < 0 || !g_seq_priority )
         return TORIRSSERVER_SEQ_PRIORITY_DEFAULT;
-    return g_seq_priority[seq_id];
+    return g_seq_priority[slot];
 }
 
 int
 ToriRSServer_SeqPriorityKnown(int seq_id)
 {
-    return seq_id >= 0 && seq_id < g_seq_priority_count && g_seq_priority != NULL;
+    return seq_slot(seq_id) >= 0 && g_seq_priority != NULL;
 }
 
 /**

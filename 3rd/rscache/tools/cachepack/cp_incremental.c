@@ -1928,6 +1928,42 @@ client_puts_clear(void)
     g_client_put_count = 0;
 }
 
+void
+cp_client_capture_begin(void)
+{
+    assert(!g_client_capture);
+    client_puts_clear();
+    g_client_capture = 1;
+}
+
+int
+cp_client_capture_end(void)
+{
+    assert(g_client_capture);
+    g_client_capture = 0;
+    return g_client_put_count;
+}
+
+void
+cp_client_captured(
+    int i,
+    int* out_archive,
+    int* out_file,
+    const uint8_t** out_data,
+    uint32_t* out_size)
+{
+    assert(i >= 0);
+    assert(i < g_client_put_count);
+    assert(out_archive);
+    assert(out_file);
+    assert(out_data);
+    assert(out_size);
+    *out_archive = g_client_puts[i].archive;
+    *out_file = g_client_puts[i].file;
+    *out_data = g_client_puts[i].data;
+    *out_size = g_client_puts[i].size;
+}
+
 /**
  * Do the captured puts [first, end) for (table, archive) change what the cache
  * holds? Answered against the archive's own files: a put whose file is absent

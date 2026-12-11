@@ -734,6 +734,129 @@ acct_var_name(
         snprintf(out, out_size, "%s", entry.name);
 }
 
+/*
+ * A save names its objs, invs and varps (torirs_server_save.h, "Records are
+ * saved by NAME"); a save written before that holds their ids, which the
+ * server still reads. These turn a save's TOKEN into the id the panel shows
+ * and an id into the token a write puts down, through the catalog (the
+ * compacks and pack/<ns>.alloc both). Before the catalog is built a name
+ * resolves to -1 and a write falls back to the number -- a legacy token the
+ * server accepts, never a wrong one.
+ *
+ * A token matches only a record's name exactly as its table spells it, as the
+ * server's load does (ToriRSServer_SaveId; docs/PACK_REVCONFIG.md, "Names,
+ * not ids, on disk"): not its display name, and not a var's name with its
+ * `varp<id>_` prefix dropped. A token spelled otherwise is a name the content
+ * does not have, which the server keeps under [kept.<section>].
+ */
+static int
+acct_token_id(
+    struct ToriRSMapEd* maped,
+    uint32_t kind,
+    const char* token)
+{
+    struct ToriRSMapEdCatalogEntry entry;
+    char* end = NULL;
+    long numeric;
+
+    assert(token);
+    numeric = strtol(token, &end, 10);
+    if( end && end != token && *end == '\0' )
+        return numeric >= 0 ? (int)numeric : -1;
+    if( !maped->catalog || !ToriRSMapEdCatalog_Built(maped->catalog) )
+        return -1;
+    {
+        int records[8];
+        int total = ToriRSMapEdCatalog_Query(maped->catalog, kind, token, TORIRSMAPED_CATALOG_EXACT, records, 8);
+        for( int i = 0; i < total && i < 8; i++ )
+        {
+            ToriRSMapEdCatalog_Entry(maped->catalog, records[i], &entry);
+            if( entry.kind == kind && strcmp(entry.name, token) == 0 )
+                return (int)entry.id;
+        }
+    }
+    return -1;
+}
+
+/** `id` as a save writes it: its catalog name, else the number. */
+static const char*
+acct_token_name(
+    struct ToriRSMapEd* maped,
+    uint32_t kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    struct ToriRSMapEdCatalogEntry entry;
+    char text[16];
+
+    snprintf(text, sizeof(text), "%d", id);
+    if( acct_catalog_find(maped, kind, text, &entry) >= 0 && entry.name[0] )
+        snprintf(out, out_size, "%s", entry.name);
+    else
+        snprintf(out, out_size, "%d", id);
+    return out;
+}
+
+/** The key of `[section]` (a varps line, a container header's tail) whose
+ *  token resolves to `id`, into `out`: the line the save already has, in
+ *  whichever form it says it, else the token a new line gets. */
+static void
+acct_token_key(
+    struct ToriRSMapEd* maped,
+    uint32_t kind,
+    const struct ToriRSMapEdAcctSave* save,
+    const char* section,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    char k[128];
+    char v[512];
+
+    for( int i = 0; ToriRSMapEd_AcctSaveNth(save, section, i, k, sizeof(k), v, sizeof(v)); i++ )
+    {
+        if( acct_token_id(maped, kind, k) == id )
+        {
+            snprintf(out, out_size, "%s", k);
+            return;
+        }
+    }
+    acct_token_name(maped, kind, id, out, out_size);
+}
+
+/** An item line's value, `<obj> <count>`, as the obj's id and the count;
+ *  0 when it is not one, or names an obj the catalog does not know. */
+static int
+acct_item_line(
+    struct ToriRSMapEd* maped,
+    const char* value,
+    int* out_obj,
+    int* out_count)
+{
+    char token[128];
+
+    if( sscanf(value, "%127s %d", token, out_count) != 2 || *out_count <= 0 )
+        return 0;
+    *out_obj = acct_token_id(maped, TORIRSMAPED_CATALOG_OBJ, token);
+    return *out_obj >= 0;
+}
+
+/** `<obj> <count>` as a save writes it, the obj by name. */
+static void
+acct_item_text(
+    struct ToriRSMapEd* maped,
+    int obj,
+    int count,
+    char* out,
+    size_t out_size)
+{
+    char name[128];
+
+    snprintf(out, out_size, "%s %d", acct_token_name(maped, TORIRSMAPED_CATALOG_OBJ, obj, name, sizeof(name)),
+        count);
+}
+
 /** A varbit's base varp and bit range from the catalog; 0 when unknown. */
 static int
 acct_varbit_def(
@@ -1180,11 +1303,12 @@ acct_values_int(
 /** The varp's value in the values (0 when absent, as the server reads it). */
 static int
 acct_values_varp(
+    struct ToriRSMapEd* maped,
     const struct acct_values* values,
     int varp)
 {
-    char key[16];
-    snprintf(key, sizeof(key), "%d", varp);
+    char key[128];
+    acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
     return acct_values_int(values, "varps", key, 0);
 }
 
@@ -1236,7 +1360,7 @@ acct_quest_state(
     if( quest->var_kind == 0 || quest->complete_value < 0 )
         return TORIRSMAPED_QUEST_UNKNOWN;
     if( quest->var_kind == 1 )
-        value = acct_values_varp(values, quest->var_id);
+        value = acct_values_varp(state->maped, values, quest->var_id);
     else
     {
         int varp;
@@ -1244,7 +1368,7 @@ acct_quest_state(
         int end;
         if( !acct_varbit_def(state->maped, quest->var_id, &varp, &start, &end) )
             return TORIRSMAPED_QUEST_UNKNOWN;
-        value = (int)(((uint32_t)acct_values_varp(values, varp) >> start) & ((end - start >= 31) ? 0xffffffffu : ((1u << (end - start + 1)) - 1u)));
+        value = (int)(((uint32_t)acct_values_varp(state->maped, values, varp) >> start) & ((end - start >= 31) ? 0xffffffffu : ((1u << (end - start + 1)) - 1u)));
     }
     *out_value = value;
     return value >= quest->complete_value ? TORIRSMAPED_QUEST_COMPLETE : TORIRSMAPED_QUEST_NOT_COMPLETE;
@@ -1485,13 +1609,14 @@ acct_broadcast_list(
 
 static void
 acct_put_items(
+    struct ToriRSMapEd* maped,
     struct ToriRSMapEdBuf* payload,
     const struct acct_values* values,
     const char* section,
     int slot_max)
 {
     char key[64];
-    char value[128];
+    char value[256];
     int count = 0;
     int at = (int)ToriRSMapEd_BufAvailable(payload);
 
@@ -1501,7 +1626,7 @@ acct_put_items(
         int obj = -1;
         int n = 0;
         int const slot = atoi(key);
-        if( slot < 0 || slot >= slot_max || sscanf(value, "%d %d", &obj, &n) != 2 || obj < 0 || n <= 0 )
+        if( slot < 0 || slot >= slot_max || !acct_item_line(maped, value, &obj, &n) )
             continue;
         ToriRSMapEd_PutU32(payload, (uint32_t)slot);
         ToriRSMapEd_PutU32(payload, (uint32_t)obj);
@@ -1709,6 +1834,7 @@ acct_put_look(
  *  order, each once. */
 static int
 acct_save_containers(
+    struct ToriRSMapEd* maped,
     const struct ToriRSMapEdAcctSave* save,
     int* out,
     int max)
@@ -1718,13 +1844,12 @@ acct_save_containers(
     for( int i = 0; i < save->count; i++ )
     {
         char name[128];
-        char* end = NULL;
-        long id;
+        int id;
         int seen = 0;
         if( !acct_line_section(save->lines[i], name, sizeof(name)) || strncmp(name, "container.", 10) != 0 )
             continue;
-        id = strtol(name + 10, &end, 10);
-        if( !end || end == name + 10 || *end != '\0' || id < 0 )
+        id = acct_token_id(maped, TORIRSMAPED_CATALOG_INV, name + 10);
+        if( id < 0 )
             continue;
         for( int k = 0; k < count; k++ )
             seen |= out[k] == (int)id;
@@ -1732,6 +1857,35 @@ acct_save_containers(
             out[count++] = (int)id;
     }
     return count;
+}
+
+/** `[container.<inv>]` and `[container_var.<inv>]` for `inv_id`: the header
+ *  the save already has, in whichever form, else the inv's name. */
+static void
+acct_container_sections(
+    struct ToriRSMapEd* maped,
+    const struct ToriRSMapEdAcctSave* save,
+    int inv_id,
+    char* section,
+    size_t section_size,
+    char* var_section,
+    size_t var_size)
+{
+    char token[128];
+
+    acct_token_name(maped, TORIRSMAPED_CATALOG_INV, inv_id, token, sizeof(token));
+    for( int i = 0; i < save->count; i++ )
+    {
+        char name[192];
+        if( acct_line_section(save->lines[i], name, sizeof(name)) && strncmp(name, "container.", 10) == 0 &&
+            acct_token_id(maped, TORIRSMAPED_CATALOG_INV, name + 10) == inv_id )
+        {
+            snprintf(token, sizeof(token), "%s", name + 10);
+            break;
+        }
+    }
+    snprintf(section, section_size, "container.%s", token);
+    snprintf(var_section, var_size, "container_var.%s", token);
 }
 
 /** The slots of inv `inv_id` an edit or a view accepts: its size, else
@@ -1823,16 +1977,15 @@ acct_broadcast_view(
     ToriRSMapEd_PutU32(&payload, 0);
     count = 0;
     {
-        char key[64];
+        char key[128];
         char value[64];
         for( int i = 0; ToriRSMapEd_AcctSaveNth(&values.save, "varps", i, key, sizeof(key), value, sizeof(value)); i++ )
         {
             char name[96];
-            char* end = NULL;
-            long id = strtol(key, &end, 10);
-            if( !end || end == key || *end != '\0' || id < 0 )
+            int const id = acct_token_id(maped, TORIRSMAPED_CATALOG_VARP, key);
+            if( id < 0 )
                 continue;
-            acct_var_name(maped, 1, (int)id, name, sizeof(name));
+            acct_var_name(maped, 1, id, name, sizeof(name));
             ToriRSMapEd_PutU32(&payload, (uint32_t)id);
             ToriRSMapEd_PutU32(&payload, (uint32_t)atoi(value));
             ToriRSMapEd_PutString(&payload, name);
@@ -1840,9 +1993,9 @@ acct_broadcast_view(
         }
     }
     ToriRSMapEd_WriteU32(payload.data + payload.head + count_at, (uint32_t)count);
-    acct_put_items(&payload, &values, "inv", TORIRSMAPED_ACCT_INV_SLOTS);
-    acct_put_items(&payload, &values, "worn", TORIRSMAPED_ACCT_WORN_SLOTS);
-    acct_put_items(&payload, &values, "bank", TORIRSMAPED_ACCT_BANK_SLOTS);
+    acct_put_items(maped, &payload, &values, "inv", TORIRSMAPED_ACCT_INV_SLOTS);
+    acct_put_items(maped, &payload, &values, "worn", TORIRSMAPED_ACCT_WORN_SLOTS);
+    acct_put_items(maped, &payload, &values, "bank", TORIRSMAPED_ACCT_BANK_SLOTS);
     /* The queue. */
     count = acct_queue_count(state, file);
     ToriRSMapEd_PutU32(&payload, (uint32_t)count);
@@ -1884,11 +2037,12 @@ acct_broadcast_view(
     /* The other containers. */
     {
         int ids[TORIRSMAPED_ACCT_CONTAINERS_MAX];
-        int const n = acct_save_containers(&values.save, ids, TORIRSMAPED_ACCT_CONTAINERS_MAX);
+        int const n = acct_save_containers(maped, &values.save, ids, TORIRSMAPED_ACCT_CONTAINERS_MAX);
         ToriRSMapEd_PutU32(&payload, (uint32_t)n);
         for( int i = 0; i < n; i++ )
         {
-            char section[48];
+            char section[192];
+            char var_section[192];
             char id_text[16];
             const struct acct_inv* inv;
             snprintf(id_text, sizeof(id_text), "%d", ids[i]);
@@ -1896,8 +2050,9 @@ acct_broadcast_view(
             ToriRSMapEd_PutU32(&payload, (uint32_t)ids[i]);
             ToriRSMapEd_PutString(&payload, inv ? inv->name : "");
             ToriRSMapEd_PutU32(&payload, (uint32_t)(inv ? inv->size : 0));
-            snprintf(section, sizeof(section), "container.%d", ids[i]);
-            acct_put_items(&payload, &values, section, acct_container_slots(state, ids[i]));
+            acct_container_sections(maped, &values.save, ids[i], section, sizeof(section), var_section,
+                sizeof(var_section));
+            acct_put_items(maped, &payload, &values, section, acct_container_slots(state, ids[i]));
         }
     }
     ToriRSMapEd_AcctSaveFree(&values.save);
@@ -2023,7 +2178,7 @@ acct_loadout_items(
             snprintf(key, sizeof(key), "%s.%d", pass ? "worn" : "inv", slot);
             if( !ToriRSMapEd_AcctSaveGet(&state->registry, section, key, value, sizeof(value)) )
                 continue;
-            if( sscanf(value, "%d %d", &obj, &n) != 2 || obj < 0 || n <= 0 || count >= max )
+            if( !acct_item_line(state->maped, value, &obj, &n) || count >= max )
                 continue;
             out[count].section = pass;
             out[count].slot = slot;
@@ -2163,15 +2318,15 @@ acct_handle_loadout_save(
         for( int slot = 0; slot < slots; slot++ )
         {
             char key[32];
-            char value[128];
+            char value[256];
             int obj = -1;
             int n = 0;
             snprintf(key, sizeof(key), "%d", slot);
             if( !ToriRSMapEd_AcctSaveGet(&values.save, from, key, value, sizeof(value))
-                || sscanf(value, "%d %d", &obj, &n) != 2 || obj < 0 || n <= 0 )
+                || !acct_item_line(maped, value, &obj, &n) )
                 continue;
             snprintf(key, sizeof(key), "%s.%d", from, slot);
-            snprintf(value, sizeof(value), "%d %d", obj, n);
+            acct_item_text(maped, obj, n, value, sizeof(value));
             ToriRSMapEd_AcctSaveSet(&state->registry, section, key, value);
             if( pass )
                 worn++;
@@ -2510,9 +2665,9 @@ acct_edit_var(
     }
     if( kind == 1 )
     {
-        char key[16];
+        char key[128];
         char text[16];
-        snprintf(key, sizeof(key), "%d", id);
+        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", id, key, sizeof(key));
         snprintf(text, sizeof(text), "%d", a);
         if( a == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2527,16 +2682,16 @@ acct_edit_var(
         uint32_t mask;
         uint32_t old;
         uint32_t fresh;
-        char key[16];
+        char key[128];
         char text[16];
         if( !acct_varbit_def(maped, id, &varp, &start, &end) )
             return acct_edit_refuse(edit, "varbit %d: the catalog has no basevar/startbit/endbit for it (indexing?)", id);
         mask = (end - start >= 31) ? 0xffffffffu : ((1u << (end - start + 1)) - 1u);
         if( (uint32_t)a > mask )
             return acct_edit_refuse(edit, "varbit %d holds %d bit(s): at most %u (got %d)", id, end - start + 1, mask, a);
-        old = (uint32_t)acct_values_varp(values, varp);
+        old = (uint32_t)acct_values_varp(maped, values, varp);
         fresh = (old & ~(mask << start)) | (((uint32_t)a & mask) << start);
-        snprintf(key, sizeof(key), "%d", varp);
+        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
         snprintf(text, sizeof(text), "%d", (int)fresh);
         if( fresh == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2656,8 +2811,8 @@ acct_edit_items(
             return 1;
         }
         {
-            char text[48];
-            snprintf(text, sizeof(text), "%d %d", obj, count);
+            char text[160];
+            acct_item_text(state->maped, obj, count, text, sizeof(text));
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
         }
         return 1;
@@ -2776,8 +2931,8 @@ acct_edit_container(
     const char* value)
 {
     char inv_text[96];
-    char section[48];
-    char var_section[48];
+    char section[192];
+    char var_section[192];
     const char* dot = strrchr(field, '.');
     const struct acct_inv* inv;
     int inv_id;
@@ -2791,17 +2946,16 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        char* end = NULL;
-        long id = strtol(inv_text, &end, 10);
-        if( !end || end == inv_text || *end != '\0' || id < 0 )
+        /* A number, or a name configs/all.inv does not size (pack/inv.alloc). */
+        inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
+        if( inv_id < 0 )
             return acct_edit_refuse(edit, "no inv is named '%s' (configs/all.inv)", inv_text);
-        inv_id = (int)id;
     }
     if( online )
         return acct_edit_refuse(edit, "no cheat edits a container online: edit it when the account is offline");
     slots = acct_container_slots(state, inv_id);
-    snprintf(section, sizeof(section), "container.%d", inv_id);
-    snprintf(var_section, sizeof(var_section), "container_var.%d", inv_id);
+    acct_container_sections(state->maped, &values->save, inv_id, section, sizeof(section), var_section,
+        sizeof(var_section));
     if( strcmp(dot + 1, "clear") == 0 )
     {
         char k[64];
@@ -2832,7 +2986,7 @@ acct_edit_container(
         {
             char obj_text[96] = "";
             char obj_name[96];
-            char text[48];
+            char text[160];
             int count = 1;
             int obj;
             if( !acct_item_value(value, obj_text, sizeof(obj_text), &count) )
@@ -2849,7 +3003,7 @@ acct_edit_container(
             }
             edit->obj = obj;
             edit->count = count;
-            snprintf(text, sizeof(text), "%d %d", obj, count);
+            acct_item_text(state->maped, obj, count, text, sizeof(text));
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
             snprintf(edit->what, sizeof(edit->what), "%s slot %ld = %s%s%d x%d", inv ? inv->name : section, slot, obj_name,
                 obj_name[0] ? " " : "", obj, count);
@@ -2929,9 +3083,9 @@ acct_edit_loadout(
     for( int i = 0; i < count; i++ )
     {
         char key[16];
-        char text[48];
+        char text[160];
         snprintf(key, sizeof(key), "%d", items[i].slot);
-        snprintf(text, sizeof(text), "%d %d", items[i].obj, items[i].count);
+        acct_item_text(state->maped, items[i].obj, items[i].count, text, sizeof(text));
         edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, items[i].section ? "worn" : "inv", key, text);
     }
     snprintf(edit->what, sizeof(edit->what), "loadout %s: %d worn, %d in the backpack", name, worn, inv);

@@ -64,9 +64,9 @@ ToriRSServer_BankSetVarbit(
         fprintf(stderr, "torirsserver: varbit %d is not in the cache; not sent\n", varbit_id);
         return;
     }
-    if( basevar < 0 || basevar >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(basevar) < 0 )
     {
-        fprintf(stderr, "torirsserver: varbit %d lives in varp %d, past TORIRSSERVER_VARP_COUNT\n",
+        fprintf(stderr, "torirsserver: varbit %d lives in varp %d, which the varp mapping does not hold\n",
                 varbit_id, basevar);
         return;
     }
@@ -96,7 +96,7 @@ ToriRSServer_BankGetVarbit(
 
     if( !ToriRSServer_BankVarbitResolve(varbit_id, &basevar, &lsb, &msb) )
         return 0;
-    if( basevar < 0 || basevar >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(basevar) < 0 )
         return 0;
     mask = (msb - lsb) >= 31 ? 0xffffffffu : (((1u << (msb - lsb + 1)) - 1u));
     return (int)(((uint32_t)ToriRSServer_Varp(srv->active_player, basevar) >> lsb) & mask);
@@ -1322,6 +1322,7 @@ ToriRSServer_BankShutdown(struct ToriRSServer* srv)
          * blocks a teardown owes; every host that tears down calls this, so
          * they are released here. */
         ToriRSServer_VarpsFree(&srv->players[i].varps);
+        ToriRSServer_SaveKeptFree(&srv->players[i].save_kept);
         ToriRSServer_WorldInputFree(&srv->players[i]);
     }
 }

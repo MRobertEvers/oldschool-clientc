@@ -125,13 +125,6 @@ struct CP_Ctx;
 /** The key is a numbered family (`recol1s`, `recol2d`, ...): its lines are the
  *  stem followed by a digit, its markers are written on the bare stem. */
 #define CP_KEY_INDEXED 0x2
-/** The one exception to "every block states every key": the key is written only
- *  by a record that sets the field, and a block without it is that field
- *  absent. For a field added after the type's text was exported (npc
- *  `recolall`, opcode 42 from rev 241, which no shipped record states), so that
- *  every record without it keeps exactly the text it had. Not listed by
- *  `cachepack keys`, never added by `missing`. */
-#define CP_KEY_OPTIONAL 0x4
 
 /**
  * One text key of a config type.
@@ -553,6 +546,19 @@ int
 cp_names_emit_gamevals(
     struct CP_Ctx* ctx,
     const char* out_cache_dir);
+
+/**
+ * The payload of one flat gameval archive: a FileList of `pack`'s names, one
+ * file per named id, ascending. Returns 1 with `*out_payload` (malloc'd), its
+ * size and the member ids (malloc'd); 0 when the pack names nothing.
+ */
+int
+cp_gameval_payload(
+    const struct LC_Pack* pack,
+    uint8_t** out_payload,
+    uint32_t* out_size,
+    int** out_ids,
+    int* out_count);
 
 /**
  * The gameval archives the flat emit cannot regenerate, as raw container bytes.

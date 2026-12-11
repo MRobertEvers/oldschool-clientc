@@ -55,6 +55,8 @@
 
 #include "rscache_register.h"
 
+#include <stddef.h>
+
 /**
  * The built-in defaults for `type`, with `<dir>/fields/<type>.ini` laid over them
  * when the tree has one. Returns the field count.
@@ -68,6 +70,19 @@ ContentFields_Load(
     struct RSCache_Register* fields,
     const char* dir,
     const char* type);
+
+/**
+ * ContentFields_Load over a register's text from somewhere other than the tree
+ * (a server cache's `fields` group carries the bytes the build read): the
+ * defaults with `text` laid over them, exactly as Load lays the file. `size` 0
+ * is a type with no register: the defaults alone. Returns the field count.
+ */
+int
+ContentFields_FromText(
+    struct RSCache_Register* fields,
+    const char* type,
+    const char* text,
+    size_t size);
 
 /** The built-in defaults for `type` (`npc`, `loc`; any other type has none),
  *  without touching the filesystem. Returns the field count. */

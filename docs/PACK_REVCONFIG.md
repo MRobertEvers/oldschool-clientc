@@ -1,0 +1,769 @@
+# One pack layout for the client cache and the server cache
+
+Status: design, accepted 2026-12-10, revised the same day after review.
+Implementation in progress (see [Phases](#phases)).
+
+## Why
+
+Today the client and the server agree on content by convention:
+
+- The client cache is laid out by code. cachepack knows which index holds
+  models and which group of index 2 holds varps.
+- The server pack (`<content>/server/pack`) is a dat2 store with a layout
+  of its own: a record's client bytes in group `type + 64`, its server
+  fields in a separate "band" archive, defaults in group 192, client ids in
+  group 193.
+- The server reads map squares and models from a *client* cache directory
+  (`TORIRSSERVER_CACHE`), and scripts from a third format
+  (`script.dat` / `script.idx`, LostCity's).
+- Records this tree adds share Jagex's id range. They are allocated by
+  `tools/ss_allocate.py` into `pack/<type>.alloc` ledgers laid over the
+  cache's `configs/all.<type>.compack`, routed by `pack/<type>.client` /
+  `.server` lists, and renumbered by `tools/alloc_rebase.py` whenever a new
+  OSRS revision grows into them. osrs243's varps reach 6,272; ours start at
+  6,400.
+- Nothing ties the client cache to the server pack at run time. The login
+  block's archive CRCs are read by nothing (`torirs_server_session.c`), and
+  the client does not send real ones (`login_osrs.c`).
+- Player saves stored varps, objs and dbrows by **id**, so no id the tree
+  assigned could ever move.
+
+This design replaces all of that with one rule: **the pack files say what is
+in each cache.** A revision, a lane or a completely custom world is a set of
+pack files. There is no allocation ledger, no routing list and no layout in
+code.
+
+## The three revconfigs
+
+Each revision has three files. For osrs243:
+
+| File | Read by | Says |
+|---|---|---|
+| `pack_revconfig_osrs243.ini` | cachepack and sscompile (to build), the server and the client (to check) | what the client cache and the server cache contain, index by index, and which pack files each index is built from |
+| `server_revconfig_osrs243.ini` | the game server | which pack revconfig it serves; the outbound wire format; server rules that today sit in the client's revconfig (`[logout]` clocks) |
+| `client_revconfig_osrs243.ini` | the client | today's `revconfig/osrs243/osrs243_*.ini` (frame, camera, features, lowmem), renamed; names the pack revconfig whose client cache it expects |
+
+The pack revconfig and the server revconfig live with the content, in
+`<content>/pack/osrs243/`. The client revconfig stays in this repository's
+`revconfig/` tree for now, under its new name.
+
+## Who knows what
+
+rscache packs a cache from a layout and a source of bytes. It does not know
+what a server is.
+
+| Layer | Knows | Does not know |
+|---|---|---|
+| **rscache** (library) | The pack revconfig's file format: outputs, indexes, pack files, groups, name tables, `include`. The dat2 formats: containers, reference tables, the master index, CRCs. Build state. How to write a cache from a layout plus a **source adapter**. | "client" and "server", which ids a client can see, the server-only id range, field widths and wide ids, two-section records, scripts, map spawns, and what `[sources]`, `[ids]` and `renames` mean |
+| **cachepack** (rscache's tool) | Jagex's client formats. Its source adapter turns the content tree's text and assets into client groups. | Server records |
+| **The server's packer** (in `src/`, server-owned) | Everything on the right of the first row: the id policy, the server section of a record, the scripts index, map spawns, the stamp's tag. Its source adapter supplies the server output's bytes. | How a dat2 cache is written |
+
+- **Outputs are names.** `[dat2_pack:client]` and `[dat2_pack:server]` are
+  two outputs to rscache, nothing more. Each group and each name carries the
+  set of outputs that list it.
+- **The source adapter** is a small interface the caller implements: rscache
+  asks it for the bytes of each file of each group it is about to write.
+  rscache ships one adapter of its own, over files on disk laid out by index
+  and group name.
+- **The id policy is the caller's.** rscache assigns an unpinned name the
+  next id of the class the caller's policy puts it in, and keeps the build
+  state. The classes themselves (below) are the server packer's.
+- **Sections rscache does not own are carried.** `[sources]`, `[ids]` and
+  any `[pack]` key it does not know are handed to the caller as written, with
+  the file and line they came from.
+
+### The library's API
+
+`rscache_packrevconfig.h` reads the layout; `rscache_packbuild.h` writes an
+output.
+
+- **`RSCache_PackRevLoad`** reads a pack revconfig, its includes, every pack
+  file and every name table, and assigns ids. It answers OK, ERROR (with file
+  and line) or RESTART (the build state cannot be honoured: a name's class
+  changed, or its stored id is now pinned to another name).
+- **The id policy** is two callbacks. `classes` gives the id classes of one
+  namespace (a config type, or an index's groups): each a label, a range
+  `base..limit`, and whether it starts after the highest pinned id in that
+  range. `classify` puts an unpinned name in one of them; it sees the set of
+  outputs that list the name. Within a class, ids follow table order then
+  line order. A class with no id left is an error naming the type, the class
+  and the count. rscache does not range-check pinned ids; the caller does.
+- **Carried lines.** Every section other than `[pack]` and `[dat2_pack:*]`,
+  and every `[pack]` key other than `revision`, `epoch` and `include`, is
+  kept with its file, directory and line; included files first.
+- **The layout hash** covers every revconfig, pack file and name table
+  reached, each once. A file a carried line only names (the rename table) is
+  not read and not hashed.
+- **`RSCache_PackSource`** is the adapter: `open_group` (optional; may set
+  the group's compression, version, name hash and file ids), `group`
+  (optional; hands over the group's stored container whole, so a group
+  carried from another cache, or one the caller encrypted, is written as
+  given), `file` (the bytes of one file), `close_group`.
+- **`RSCache_PackFileSourceNew(root)`** is the adapter over files on disk:
+  `<root>/<index>/<group name>` is a one-file group, or a directory of files
+  named by id; `<root>/<index>/<type>/<record name>` is a record.
+- **`RSCache_PackBuild`** writes one output as a complete dat2 cache and
+  returns its master-index CRC. Each index chooses reference-table protocol
+  6 or 7; group ids past 65,535 and, under protocol 7, file ids past 65,535
+  are written. Every build writes a fresh cache: it does not update one in
+  place, and it does not encrypt groups (XTEA).
+- **The stamp** is the layout hash, the master-index CRC and a tag the
+  caller chooses; all three must match.
+
+### Scripts
+
+sscompile writes each compiled script as a blob on disk, and the server's
+packer packs those blobs into the scripts index. The compiler and the packer
+stay separate programs, an incremental compile rewrites only the blobs that
+changed, and a blob can be inspected on its own.
+
+- **What sscompile writes**, beside `script.dat` and `script.idx`, which are
+  unchanged: `blobs/<id>` (a script's body bytes exactly as they sit in
+  `script.dat`), `scripts.pack` (`<id> = <name>` for every script, pinned:
+  the compiler owns script ids because bytecode refers to scripts by id) and
+  `scripts.info` (the script count and compiler version). A blob is
+  rewritten only when its bytes differ, and removed when its script is gone.
+- **Blobs are named by id, not by name.** Script names are written verbatim
+  in `scripts.pack` (`4 = [if_button,tanner:tanning_a_1]`), but 1,924 of
+  them hold a `:` and some differ only by case, which a file name cannot
+  carry everywhere. So the packer reads them through its own source, not
+  through rscache's file adapter.
+- **The scripts index** (33 on osrs243) is the index whose pack file is
+  sscompile's `scripts.pack`; `[sources] scripts` names the compiled-script
+  directory. One group per script, group id = script id, one file each. The
+  reference table gives every script its own CRC.
+- **A tree with no compiled scripts** gets no scripts index: compile, then
+  generate the pack revconfig.
+- **What the stamp covers.** The layout hash covers `scripts.pack`, so
+  adding, removing or renaming a script changes the stamp. Editing a
+  script's body does not: the stamp is about what the client and the server
+  must agree on, and a script body is neither's business but the server's.
+  The server cache's own master index covers every script's bytes.
+- **Size.** 56,000 groups each round up to a 520-byte sector, so the scripts
+  index is about 34 MB on disk against 28 MB for `script.dat`.
+
+The same adapter interface lets a compiler hand its output to the packer
+directly, with no files between, if that is ever wanted.
+
+### Map spawns
+
+Npc and obj spawns are `.spawn` text: 1,037 files on the osrs243 tree (about
+25,100 npc rows and 2,300 obj rows), most generated one per map square, plus
+hand-written ones and a lane's. Loc "spawns" are not spawns: they are the
+map squares of index 5.
+
+The `.spawn` grammar is one module (`torirs_spawn_text`) that the server's
+text loader and the server's packer both link; names are resolved through a
+callback the caller supplies. The packer resolves them against the layout's
+tables, so a spawn that names an unknown npc, obj or event, or a malformed
+row, fails the build with its file and line instead of the boot.
+
+- **`[sources] spawns = <dir>`** (relative to the content root) names the
+  directory the packer walks, and `lanes =` the lanes merged after it. The
+  generator writes the default composition: the base tree plus the lanes
+  whose descriptor says `default=on`.
+- **The `mapspawns` index** (34 on osrs243, `34_mapspawns.pack`) has two
+  groups, found by name. All integers are big-endian, names end with a 0,
+  and every id is 32 bits.
+
+  `spawns`, one file: the frame.
+
+  ```
+  u32 version (1)
+  u32 npc_count, obj_count          ; rows in the npc roster and the obj list
+  u32 square_count, file_count
+  u32 event_count (at most 32), lane_count
+  u32 suppression_rows, suppressed  ; `-name` rows read, spawns they removed
+  event_count x name                ; an npc row's event indexes this list
+  lane_count  x name
+  file_count  x u8 origin           ; 0: under the spawns directory, 1: a lane's
+                path
+                u32 npc_first, npc_count, obj_first, obj_count
+  ```
+
+  `spawn_squares`, one file per map square with at least one row, file id =
+  `(x >> 6) << 8 | (z >> 6)`:
+
+  ```
+  u32 npc_count
+  npc_count x u32 order, u32 npc_id, u16 x, u16 z, u8 level, u8 event (0xFF: none)
+  u32 obj_count
+  obj_count x u32 order, u32 obj_id, u32 count, u16 x, u16 z, u8 level
+  ```
+
+- **Load order is kept.** The server depends on the order spawns are merged
+  in: an npc's roster position is its static-spawn number and decides its
+  npc slot, and ground objs are added in list order, which decides stacking
+  on a tile. The text loader walks the directory sorted by name, appends
+  rows in line order, then the lanes, and applies suppressions once after
+  the whole merge. So every row stores its `order`, its position in the
+  merged list, and the reader puts each row back there. Event names are
+  stored in the order the text loader interns them, and the per-file ranges
+  let the reader rebuild the per-file record the reload diff uses.
+- **Suppressed rows are not in the index.** A live reload that deletes a
+  `-name` row therefore cannot bring back what the build removed.
+- **At boot the index is the only source.** A server booted from the server
+  cache reads its spawns from the index and opens no `.spawn` file. A cache
+  with no `mapspawns` index refuses to boot; it never falls back to the
+  text. The boot also refuses an index whose lane list is not the lanes it
+  loads, because a lane's rows name that lane's records.
+- **The build is stricter than the text loader** in two places: `#<id>` must
+  be a record the output lists (the server accepts any id), and a tile off
+  the map is an error.
+
+## The pack revconfig
+
+```ini
+; <content>/pack/osrs243/pack_revconfig_osrs243.ini
+[pack]
+revision = 243
+epoch = dat2
+
+[dat2_pack:client]
+master_index = 255
+0  = 0_animations.pack
+2  = 2_configs.pack
+5  = 5_maps.pack
+7  = 7_models.pack
+; ... every index the client cache has
+
+[dat2_pack:server]
+master_index = 255
+2  = 2_configs.server.pack     ; the same groups, plus the server's tables
+5  = 5_maps.pack               ; the server reads squares from its own cache
+32 = 32_server.pack            ; server only: stamp, client ids, registers, name tables
+33 = ../../server/scripts/build/scripts.pack
+                               ; server only: replaces script.dat / script.idx
+34 = 34_mapspawns.pack         ; server only: npc and obj spawns
+```
+
+- A section is one output. `client` is the cache the client reads and JS5
+  serves; `server` is the cache the game server boots from. The build
+  command gives each output's directory.
+- An index line names the pack file its groups come from, relative to the
+  revconfig's directory.
+- Index numbers are the revision's own. Server-only indexes take numbers
+  the client section does not use: osrs243's client cache ends at 24
+  (gamevals), and rscache's dat2 reader holds indexes up to 36, so the
+  server-only ones start at 32.
+- Only dat2. The server does not run dat1 revisions; the client keeps its
+  existing dat1 paths, which are outside this design.
+
+### Pack files
+
+A pack file lists one index's groups, one per line: `id = name`
+(`11 = npc/fairy2_broken_leg_head` in `7_models.pack`). The name says where
+the group's asset is found in the content tree.
+
+A config index goes one level deeper: each group is a config **type**, and
+its files are that type's records. Its line names the type's **name
+tables** after `@`:
+
+```ini
+; 2_configs.pack (client)
+9  = npc  @ npc.compack qbd/npc.compack
+16 = varp @ varp.compack
+
+; 2_configs.server.pack (server)
+9  = npc  @ npc.compack qbd/npc.compack
+16 = varp @ varp.compack server/varp.compack
+```
+
+### Name tables: one format, one id rule
+
+A name table is plain lines. Each is either pinned or not:
+
+```
+; npc.compack: generated from the cache        ; qbd/npc.compack: ours
+0=hans                                          queen_black_dragon
+1=man                                           tormented_demon
+
+; server/varp.compack: ours, server only
+bankpin_code
+mock_zone_clock
+```
+
+- **`id=name` is pinned.** Jagex's records are pinned: their ids are facts
+  of the cache.
+- **`name` alone is unpinned.** The build assigns its id. Everything this
+  tree adds is unpinned, so a new OSRS revision can never collide with it.
+- **Side comes from the pack that lists the table, not from the file's
+  name.** A table the client pack and the server pack both list is in both
+  caches. A table only the server pack lists is server-only.
+- **All of a type's tables are one namespace.** A name in two tables, or an
+  id pinned twice, is an error. Nothing overrides anything.
+- **A record is in a cache only if its name is in a table that cache's pack
+  lists.** Records stay `[name]` blocks in the content tree. A listed name
+  with no block is an error; a block no table names is not packed.
+  *Today's tree has 23 such names* (22 in Jagex's tables with no record
+  anywhere, and one npc); until they are cleaned up the build leaves them
+  out, as today's bake does, and prints the count.
+- **Comments.** `;`, `#` and `//` start a comment line, and ` //` after
+  whitespace ends a line: Jagex-derived tables carry notes that way
+  (`388=trail_item_group  // cache: param_258`).
+
+This is the whole replacement for `.alloc`, `.client`, `.server`,
+`ss_allocate.py`, the `content.ini` floors and `alloc_rebase.py`. The
+existing `.alloc` files are already `id=name` tables, so the first pack
+revconfig lists them pinned; they lose their ids later, once nothing on
+disk holds one (see [Phases](#phases)). Two things keep them from being
+listed exactly as they are, and `tools/pack_revconfig_init.py` handles
+both when it writes the first pack revconfig:
+
+- The npc, loc and obj ledgers mix names the client cache carries with
+  server-only ones, so each is split by side into
+  `tables/<type>.client.alloc` and `tables/<type>.server.alloc`.
+- A lane's ledger repeats a few of the root ledger's lines (7 today). An
+  identical repeat is dropped; a conflicting one is an error.
+
+### How unpinned names get ids
+
+These are the server packer's classes, given to rscache as its id policy.
+Ids are 32-bit everywhere on the server. For the records of a config type:
+
+| Names | Id |
+|---|---|
+| pinned | as written |
+| unpinned, in a table the client pack lists | the next ids after the highest pinned id, in table order then line order |
+| unpinned, server-only | `0x01000000 + n`, in table order then line order |
+
+- The server-only range starts at 16,777,216: the first id no 24-bit client
+  field can hold. Adding a client-visible record never moves a server-only
+  id, "can the client see this id" is one comparison, and the server's
+  32-bit paths run on every boot instead of waiting for the day a type
+  outgrows 16 bits.
+- Client-visible ids must fit the client's field for that type on that
+  revision (16 bits for npcs, locs, objs, seqs, spotanims and inventories on
+  osrs243; every other type is held below the server range until its real
+  field width is written down). The build stops, naming the type and the
+  count, when a type runs out, unless that type is
+  [wide](#wide-ids-on-the-client). A pinned id a client pack lists is
+  checked the same way.
+  Locs are the tight one: Jagex uses 63,925 of 65,536. We do not expect to
+  add many.
+- Asset **groups** (models, map squares, scripts) are not put in the high
+  range. A dat2 index file is an array by group id, so unpinned groups take
+  the next ids after the highest pinned one, client-listed first, then
+  server-only. Group ids past 65,535 use dat2's extended sector header,
+  which rscache already reads and writes.
+- The server cache's reference tables use format 7, whose file ids are
+  smarts, so a group's record ids may be any 31-bit value.
+- Ids may change on a clean build. They may not change under a running
+  world: build state beside the outputs (not committed) keeps every
+  assigned id across incremental builds and never reissues a retired one.
+  When it cannot be honoured the build says a restart is needed.
+
+### Sources and includes
+
+```ini
+[pack]
+revision = 243
+epoch = dat2
+include = ../osrs243/pack_revconfig_osrs243.ini   ; a lane, or a variant
+
+[sources]
+content = ../..
+base    = ../../../cache.osrs243
+rev     = osrs243
+configs = configs server/scripts
+lanes   =
+
+[name_hashes]
+8 = 8_sprites.hashes
+```
+
+- `[sources]` is the packers' section, carried by rscache as written.
+  `content` is the content tree, `configs` the directories searched for
+  record blocks (a custom world names only its own), `lanes` the lanes
+  built in, `rev` the cache profile, and `base` the cache a client output
+  starts from. `--base` on the command line overrides `base`, so the file
+  need not hold a path from one machine.
+- **The client output is the base cache plus the tree's edits.** A group
+  the tree has no source for is carried from the base whole, and each
+  index's table version, group versions and name flags continue from the
+  base's. That is what makes the output identical to today's bake; a tree
+  with no base writes only what it states.
+- `[name_hashes]` is interim. 19,025 groups of Jagex's (music, sprites,
+  binary, clientscripts) are stored under a name hash that is not the hash
+  of any name the tree holds, so a pack-file line cannot express it. Each
+  index's `<group id> = <hash>` file carries them until pack files can.
+- `include` adds another pack revconfig's indexes, groups and tables to this
+  one. It can only **add**: a second line for the same index or group
+  appends its tables, and a duplicate name is still an error. A lane is a
+  pack revconfig that includes its base and lists its own tables.
+
+### A completely custom world
+
+A new pack revconfig whose pack files list only that world's maps, name
+tables and script directories. Nothing else in the tree is packed. The
+client still needs what its own code requires (the gameframe interfaces,
+fonts, clientscripts), so in practice such a world keeps Jagex's tables for
+those indexes and replaces maps, npcs, locs and scripts. No code changes.
+
+## Server records: one record, two sections
+
+The server cache's index 2 holds one group per config type (the group id
+the client cache uses) and one file per record, file id = record id. A
+server record is the client record followed by a server section:
+
+```
+<client opcodes ...> 0            ; the record's client-format bytes
+<u32 opcode, payload ...> u32 0   ; server fields; every id in it is 32-bit
+<u32 client_length>               ; where the first section ends
+```
+
+- **The length trailer** lets a reader split a record without the type's
+  client decoder: the client section is bytes `[0, L)`, the server section
+  is `[L, size - 4)`. A payload may hold a 0 byte, so the terminators alone
+  cannot say where the client section ends. Every record has it,
+  `[default]` included, so the smallest record is the four bytes of the
+  trailer alone.
+- **The client section** is the record's client-format encoding byte for
+  byte, its own terminating 0 included. A server-only enum or dbrow has one
+  too: its values are a client-format body, it is just in no client cache.
+- **A record with no client-format body** (a type with no encoder, a server
+  band on a lane overlay, `[default]`) has no client section at all:
+  `client_length` is 0. That is not the one-byte body `0`, which is a
+  record whose client fields are all defaults. The server builds an npc or
+  obj definition from a body and not from a bodiless record, so the two
+  must stay apart (106 lane records on the osrs243 tree have server fields
+  and no body).
+- **The server section** is present only when the record states a server
+  field that differs from the type's `[default]`; a record with none has no
+  section, as today's pack writes no band for it. Fields are written in ascending opcode order, each at most once;
+  the opcodes are the register's (`fields/<type>.ini`). All integers are
+  big-endian, and every integer field is 32 bits whatever the register's
+  width says:
+
+  | Register wire | Payload |
+  |---|---|
+  | u1, u2, u4 | s32 |
+  | string | the bytes, then 0 |
+  | list | u32 tuple count, then each element in `type =` order: a string is bytes then 0, anything else s32 |
+
+- **`[default]`** is file `0x00FFFFFF` of its type's group, for every type
+  with server fields.
+- Server fields on a Jagex record are written as today, in a `[name]` block
+  in a server file; the encoder already knows which fields are server-side,
+  so they go to the server section with no routing list.
+
+The server-only data that is not a record lives in a server-only index
+(32 on osrs243, `32_server.pack`), found by group name:
+
+| Group | Holds |
+|---|---|
+| `stamp` | the build's stamp |
+| `client_ids` | one file per config type: the ids of its records whose name a client pack lists. The client's array bounds come from this. It is a list, not a marker in the record, because a server-only record still has a client-format body |
+| `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
+| `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
+| `category`, `stat` | server-only name tables: one file per name, file id = its id |
+
+This removes the server pack's separate band archives and its special
+groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
+tables). On the osrs243 tree the server cache, with scripts and spawns, is
+39 MB against today's 101 MB server pack plus a 28 MB `script.dat`; today's
+pack spends a 520-byte sector on each of 122,000 small archives.
+
+A client field cannot hold a server-only id. The encoder refuses a client
+record that references one; that reference belongs in the server section.
+
+## 32-bit ids on the server
+
+The server treats every content id as 32 bits:
+
+- **Script operands.** A variable operand was a 16-bit id with the
+  secondary-player flag at bit 16. The compiler now writes a 30-bit id with
+  the flag at bit 30 and stamps the pack with compiler version **128**. The
+  reader accepts 128 and 27 (LostCity's, and this tree's until now) and
+  decodes each pack's operands by its version, so an old pack and LostCity's
+  corpus still run.
+- **Tables indexed by id.** Each stays dense through one mapping per
+  namespace (`torirs_server_idslot.h`),
+  `slot = id < 0x01000000 ? id : client_top + (id - 0x01000000)`.
+  `client_top` is one past the namespace's highest client-range id; for
+  varps it is never below the client's own varp count. Per-player varp
+  storage is sparse and holds the full 32-bit id.
+  - Every table the server loads from its pack by id is on it: varp (and
+    everything keyed by a varp), varbit, varn, vars, param, obj, npc, loc
+    (the info bitmaps and the scene's config table), healthbar, seq, idk.
+  - The shop index and the compiler's varbit-width table keep two ranges
+    (client ids by id, server-only ids by offset), because their ids do not
+    arrive in order, or no server header may be included.
+  - enum, struct, dbrow, dbtable and the per-record params are sparse or
+    searched and needed nothing. spotanim, hitsplat, varc, overlay,
+    underlay and mapelement are not loaded by the server at all.
+  - A server-only id costs its offset past `0x01000000`, not one slot, so
+    the packer issues them densely from the base.
+- **A server-only varp cannot be transmitted.** One declared with `transmit`
+  is refused at boot.
+- **Packed values.**
+  - `table:column` is `(table << 12) | (column << 4) | tuple` in Jagex's
+    form, and the server has always read 16 bits of table from it. A
+    client-visible dbtable keeps that form bit for bit. A server-only
+    dbtable's columns compile to a **server handle**: bit 31 set, the
+    table's server-only index in bits 12 to 30, column and tuple where Jagex
+    keeps them. The handle is a fixed function of the table id, so it is the
+    same in every build and needs no table from the compiler.
+  - `(npc type << 16) | slot` in the follower varp and
+    `(interface << 16) | child` component ids are client formats and stay.
+- **The wire.** A server-only id is never sent. Every packet encoder that
+  writes a config record's id (varp, npc, obj, loc, inv, seq, spotanim)
+  asserts it. Asset ids (models, sounds, interfaces, clientscripts) are not
+  config records and are not checked.
+
+Limits that follow from the above:
+
+| What | Limit | Why |
+|---|---|---|
+| variable id in a script operand | 2^30 - 1 | the flag is at bit 30 |
+| server-only varps | 1,024 | `TORIRSSERVER_VARP_SERVER_ONLY_MAX`; raise it when needed |
+| varn, vars | the npc's and the world's slot counts | checked at boot |
+| varbits with quest progress | 65,536 slots | the quest-progress table |
+| client-visible dbtables, on the server | 65,536 | the server reads 16 bits of table |
+| server-only dbtables | 524,288, 128 columns each | the handle's 19 and 7 bits |
+| interfaces | 65,536 | the component id packs the interface in 16 bits |
+| npc type in the follower varp | 65,536 | client format |
+| any id in a packet | that field's client width | until the type is wide (below) |
+
+## Wide ids on the client
+
+A feature flag lets the client read 32-bit ids where the revision's format
+has a narrower field, so a client-visible type can outgrow 16 bits:
+
+```ini
+; pack revconfig                         ; client revconfig
+[ids]                                    [features]
+wide = loc npc                           wide_ids = loc npc
+```
+
+- It is per type (`all` for every type). Off, which is the default on every
+  Jagex revision, a revision's formats are byte-for-byte Jagex's.
+- On, three things change together for that type: cachepack writes the
+  client records' id fields as 32-bit, the server's wire sends them as
+  32-bit, and the client's decoders and packet readers read them as 32-bit.
+  The codecs already carry per-revision width flags of this kind (Jagex
+  made model ids 32-bit in rev 237, `REV237_INT_MODEL_IDS`); this adds ours
+  beside them.
+- The pack revconfig is the source. cachepack records the wide set in the
+  stamp, the server takes it from the pack revconfig it serves, and the
+  client refuses a cache whose stamp disagrees with its own flag.
+- Every type whose ids the client carries gets a wide form: loc, npc, obj,
+  seq, spotanim, inv, varp, varbit, enum, struct, param, model and the rest
+  the audit finds. Where Jagex later ships the same widening for a type,
+  that revision's own flag replaces ours.
+- The one packed value that stays is `table:column` in clientscripts
+  compiled by Jagex: its 20 bits allow 1,048,576 client-visible dbtables,
+  and Jagex uses a few hundred.
+- Until a type is wide, the build's "type is full" error is the guard.
+
+## Names, not ids, on disk
+
+Nothing on disk may hold an id the build assigned.
+
+| Where | Today | After |
+|---|---|---|
+| save `[varps]` | `6402 = 1` | `varp_torirs_bankpin_code = 1` |
+| save inventories | `<slot> = <obj_id> <count>` | `<slot> = <obj_name> <count>` |
+| save item vars | `<slot> <key_obj_id> = <value>` | `<slot> <key_obj_name> = <value>` |
+| save `[poh_rooms]`, `[poh_decorations]` | dbrow ids | dbrow names |
+| lane map text (`.jl2`) | `0 2 12: 64459 4 3` | `0 2 12: qbd_cave_wall 4 3` |
+| other content files that place or reference our records | ids | names (found by audit) |
+
+- **A var's name is its kind and its name, with no id.** Every varp is
+  `varp_<name>` and every varbit is `varbit_<name>`: today's
+  `varp1672_<name>` and `varb20415_<name>` lose the number. A var that is
+  not Jagex's has `torirs` after the kind: `varp_torirs_<name>`,
+  `varbit_torirs_<name>`. So a name says what it is and whose it is, and
+  holds no number that an upgrade could make wrong.
+  - On the osrs243 tree dropping the id collides nowhere: the 6,273 Jagex
+    varp names and 19,933 varbit names stay distinct, and none of our
+    1,950 varps shares a spelling with one once it has `torirs`.
+  - A var Jagex has not named keeps its placeholder, which holds the id as
+    its name: `varp6271_varp_6271` becomes `varp_varp_6271` (2,990 varps
+    and 5,989 varbits).
+- **A save always writes the full spelling**, the name exactly as its name
+  table has it (`varp_torirs_bankpin_code`, never `bankpin_code`), and a load
+  matches only that. A name spelled any other way is a name the content
+  does not have: it is looked up in the rename table and otherwise kept, as
+  below. There is no matching "with or without the prefix".
+- Loading a save accepts the old numeric form and resolves it through the
+  tables the server booted with, so every existing save loads. The next
+  write is by name.
+- **A name the content does not have is kept, not dropped.** The loader
+  holds the line and every save writes it back under `[kept.<section>]`,
+  after the regular sections, which hold only what is live. A record that is
+  renamed or temporarily missing costs the player nothing. The load prints
+  one line saying how many lines it held and why.
+- **A held line is placed by the first load that can name it**, after the
+  whole file is read, so the regular sections win their slots whatever the
+  order in the file:
+  - An item goes to the slot it names if that is free, else to the first
+    free slot, never over what a slot holds now. A stackable joins its
+    existing stack. In the bank it takes its own placeholder's slot.
+  - An item var is held with the item it belongs to and written as
+    `<value> <owner_obj>`, so it follows that item to wherever it lands.
+  - A varp gives way when the same save states a regular value for it.
+  - A house (its rooms and decorations) is held and restored whole, and only
+    into a house with no rooms. Held houses are numbered:
+    `[kept.poh_rooms]`, `[kept.poh_rooms.1]`, and so on.
+  - A line that still cannot be placed (no free slot, no such container, a
+    stack that would overflow) stays held.
+- **A `[kept.<section>]` for a section this server does not read** is held
+  and written back unchanged.
+- **Renames.** A rename table, lines of `<type> <old>=<new>`, is consulted
+  before a name is called unknown; a rename can itself be renamed. It is
+  `<content>/port/renames.compack`: not under `pack/`, because sscompile
+  reads every `pack/*.compack` as a symbol table and the pack's freshness
+  check covers `pack/`. A pack revconfig may name another
+  (`renames = <file>`). The cache-upgrade tool appends a line whenever a
+  Jagex record keeps its id and changes its name between revisions.
+- Appearance kits (idk) and stat indexes are Jagex-fixed and stay numeric.
+
+## Agreement between client and server
+
+Both caches are written by one run of the server's packer (`torirspack`)
+from one pack revconfig. The run stamps both with:
+
+- the hash of the pack revconfig and of every pack file and name table it
+  reaches,
+- the CRC of the client cache's master index, built by one rscache function
+  from the client cache's reference tables (255/255 is not on disk),
+- the wide-id set.
+
+The server cache holds the stamp in a server-only index; the client cache
+gets it beside its files (`pack.stamp`).
+
+1. The server refuses to boot when the client cache its JS5 serves does not
+   match its own stamp. *Built.* It reads the stamp from its cache's `stamp`
+   group and requires two things of the client cache: its `pack.stamp` has
+   the same layout hash, master-index CRC and tag, and the master index
+   rscache builds from its reference tables really has that CRC. There is
+   no switch that skips the check.
+2. A JS5 client reads the master index it is served, as now, and fetches
+   every group whose CRC differs.
+3. The client sends its real reference-table CRCs in the login block (today
+   it sends 2004-era checksums and zeros). The server compares them with
+   its client cache and answers a mismatch with the "game updated" login
+   response, not a session. A client running from a local cache with no JS5
+   shows that message and must be given a new package.
+
+rscache owns the pack revconfig parser, the build state, the layout hash and
+the master-index function. The stamp's content beyond those two numbers (the
+wide-id set) and both checks are the server's and the client's, in code they
+share under `src/`.
+
+## What goes away
+
+- `pack/<type>.alloc`, `pack/<type>.client`, `pack/<type>.server`
+- `tools/ss_allocate.py`, the `content.ini` floors, `tools/alloc_rebase.py`'s
+  id step, and the id in every var name (`varp1672_x` becomes `varp_x`,
+  `varb20415_x` becomes `varbit_x`, ours `varp_torirs_x`)
+- the server pack's groups 64+, 192 and 193, and its band archives
+- `rscache_serverpack.{h,c}`: the server's layout leaves the library
+- `script.dat` / `script.idx` as the server's format (the LostCity reader
+  stays, for the corpus tests)
+- `TORIRSSERVER_CACHE` as a second source of map squares and models: the
+  server reads its own cache
+
+## Phases
+
+1. **Saves by name.** *(done)* varps, inventories, item vars, poh dbrows.
+   Old numeric saves load and convert on their next write.
+   **1b. Unknown names are kept**, and the rename table. Before phase 1 is
+   deployed.
+2. **rscache: the pack revconfig and the pack engine.** *(done.)*
+   The generic parser (outputs by name, pinned and unpinned lines,
+   `include`, carried sections), id assignment by a caller's policy, build
+   state, the layout hash, the master-index function, the source adapter
+   interface, the file adapter, and the function that writes an output.
+3. **cachepack and the server's packer build from a pack revconfig.** The
+   first osrs243 pack revconfig lists today's files as they are (`.alloc`
+   tables pinned). cachepack supplies the client output through its
+   adapter; the server's packer (new, under `src/`) holds the id policy.
+   *(done.)* `tools/pack_revconfig_init.py` writes the pack revconfig;
+   `cachepack pack --revconfig` and `torirspack client` build the client
+   output, the second in one process with the server's id policy;
+   `tools/pack_cache_compare.py` is the gate. Against today's bake of the
+   same tree: the master-index CRC, all 23 reference tables and all 121,768
+   group containers are identical. The `.dat2` file is not, and should not
+   be: today's bake copies the base and appends every rewritten group
+   (519 MB); the new build writes each group once (265 MB).
+   The pack revconfig is generated, not yet committed to the content tree,
+   and today's `cachepack pack` stays the path every live build uses.
+4. **32-bit ids on the server.** *(done.)* Script operands, the
+   id-to-slot mapping on every table the server loads by id, column
+   handles, sparse varp storage, the packed-value audit and the wire
+   asserts. Tested with synthetic server-range ids while the server still
+   boots from today's pack.
+5. **The server cache.** The server's packer writes it through its adapter.
+   - *Records, the stamp and the scripts index: done.* `torirspack build`
+     writes both caches from one load and stamps both;
+     `torirspack compare-server` and `compare-scripts` are the gates.
+     On the osrs243 tree, against today's server pack and `script.dat` built
+     from the same content: 207,655 records over 20 config types, 0 differ;
+     56,223 scripts, 0 differ, same compiler version (128); the client
+     output is identical to today's bake (0 of 121,768 containers differ,
+     same master-index CRC). The server cache with scripts is 38 MB, against
+     today's 101 MB pack plus a 28 MB `script.dat`.
+   - *Map spawns: done.* One `.spawn` parser for the server and the
+     packer; `torirspack build` writes the `mapspawns` index and
+     `torirspack compare-spawns` is the gate. On the osrs243 tree: 1,037
+     files, 25,142 npc and 2,286 obj rows in 1,059 squares, 0 differ from
+     the text loader's tables, in the same order.
+   - *The server boots from it: done, behind a switch.*
+     `TORIRSSERVER_SERVER_CACHE=<dir>` makes the server read every config
+     record, `[default]`, the client-id sets, the name tables and every
+     script from the server cache, after the stamp check. Unset, the server
+     boots from today's pack exactly as before, and that is still what
+     every live build does. With the switch on and off, the selftest gives
+     the same result (706 passes, the same 114 failure lines), and a direct
+     comparison of what the server holds after loading through each path
+     finds no difference (385,702 checks: every record, default, bound,
+     name and script, and two whole boots).
+   - *Spawns at boot and the build lock: done.* In the new mode the
+     spawns come from the `mapspawns` index and no `.spawn` file is opened;
+     a cache with no index, or one built with a lane, refuses to boot.
+     `torirspack client`, `server` and `build` hold `<dir>/.pack.lock`
+     exclusive on every directory they write, and the server holds the
+     server cache's shared for the whole read, so a boot that meets a build
+     says so and waits. The lock is one module (`torirs_pack_lock`) that
+     the server and the packer both link.
+   - *Not in the new mode yet; each refuses or says so, none falls back to
+     today's pack:* live reload of records, of scripts and of spawns;
+     lanes; and any check that the cache is fresh against the content
+     tree. A build still refuses a directory that already holds a cache, so
+     the lock covers a fresh directory being written; replacing a cache
+     under a running server needs build-to-temporary-then-rename, which
+     comes with live reload.
+6. **Content migration.** Lane map text and any other id-holding content
+   file move to names; our tables lose their ids and become unpinned; the
+   `.alloc`, `.client` and `.server` files, the allocator and the rebase
+   step are deleted. Every varp and varbit name loses its id: Jagex's
+   become `varp_<name>` and `varbit_<name>`, ours `varp_torirs_<name>`
+   (`varp6402_bankpin_code` becomes `varp_torirs_bankpin_code`). The
+   rename reaches every script and config that spells one, the code that
+   reads an id out of a name (the editor's var parser, sscompile's
+   allocator, the hiscores quest-point name), and the cache-upgrade tool
+   that names new Jagex vars. The migration writes a rename line for each
+   so a save holding the old spelling loads.
+7. **`server_revconfig`.** The pack revconfig it serves, the wire format,
+   `[logout]`. The client sends real CRCs and the server checks them.
+8. **`client_revconfig` rename** and its pack revconfig reference.
+9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
+   `[features] wide_ids` in the client revconfig: the codecs' wide forms,
+   the wire's, the client's readers, and the stamp check that they agree.
+
+Each phase builds, passes its tests and can be deployed on its own. Phases
+1 to 4 change nothing a player can see.
+
+## Open points
+
+- The `[default]` record's file id (`0x00FFFFFF`) only has to be outside
+  both the client range and the server range.
+- One group per config type means changing one npc rewrites the whole npc
+  group. Measured: writing every group of the server cache takes 0.7 s,
+  against 23 s to collect the records from the tree, so there is nothing to
+  gain by splitting a type. The largest group is obj (855 KB stored, 8.6 MB
+  uncompressed).
+- Whether the client revconfig should move into the content tree with the
+  other two.

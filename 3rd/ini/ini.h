@@ -44,12 +44,16 @@ struct INIElement
     {
         struct
         {
-            char name[64];
+            /* A save's `[container.<inv name>]` and a key holding a content
+             * name (`varp1224_sidestone_keybindings_1 = ...`) are longer than
+             * the 64/48 these once were; a name over the bound stops the
+             * reader (TORI_INI_ERR_*_TOO_LONG), and every later line with it. */
+            char name[192];
         } _section;
 
         struct
         {
-            char name[48];
+            char name[160];
             /* 512 so a 256-hex-char (1024-bit) RSA modulus plus its NUL fits in
              * one boot-manifest value; the bound check in ini.c keys off
              * sizeof(value). */

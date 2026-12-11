@@ -2090,9 +2090,14 @@ list_variables(
 
         if( !n )
             return;
+        /* script_vars is indexed by slot; name each by its varn id. */
         for( int i = 0; i < TORIRSSERVER_NPC_VAR_MAX; i++ )
         {
-            snprintf(name, sizeof(name), "varn %d", i);
+            int varn = ToriRSServer_VarnAtSlot(i);
+
+            if( varn < 0 )
+                continue;
+            snprintf(name, sizeof(name), "varn %d", varn);
             var_int(m, name, n->script_vars[i], 0);
         }
         return;
@@ -2104,11 +2109,14 @@ list_variables(
         var_text(m, "vars", "[256]", REF(REF_WORLD_VARS, 0));
         return;
     case REF_WORLD_VARS:
+        /* vars is indexed by slot; name each by its vars id. */
         for( int i = 0; i < TORIRSSERVER_VARS_COUNT; i++ )
         {
-            if( !srv->vars[i] )
+            int vars = ToriRSServer_VarsAtSlot(i);
+
+            if( vars < 0 || !srv->vars[i] )
                 continue;
-            snprintf(name, sizeof(name), "vars %d", i);
+            snprintf(name, sizeof(name), "vars %d", vars);
             var_int(m, name, srv->vars[i], 0);
         }
         return;
@@ -2405,16 +2413,20 @@ set_variable(
 
         if( !n )
             return "the npc is gone";
-        if( sscanf(name, "varn %d", &index) != 1 || index < 0 ||
-            index >= TORIRSSERVER_NPC_VAR_MAX || !is_int )
+        if( sscanf(name, "varn %d", &index) != 1 || !is_int )
             return "takes a number";
+        index = ToriRSServer_VarnSlot(index);
+        if( index < 0 )
+            return "no such varn";
         n->script_vars[index] = v;
         return NULL;
     }
     case REF_WORLD_VARS:
-        if( sscanf(name, "vars %d", &index) != 1 || index < 0 ||
-            index >= TORIRSSERVER_VARS_COUNT || !is_int )
+        if( sscanf(name, "vars %d", &index) != 1 || !is_int )
             return "takes a number";
+        index = ToriRSServer_VarsSlot(index);
+        if( index < 0 )
+            return "no such vars";
         srv->vars[index] = v;
         return NULL;
     default:

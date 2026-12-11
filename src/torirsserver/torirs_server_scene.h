@@ -575,6 +575,17 @@ struct RSCache_ServerPack;
 int
 ToriRSServer_SceneLocConfigsLoad(struct RSCache_ServerPack* pack);
 
+struct ToriRSServerKindRecords;
+struct ToriRSServerIdSlots;
+/** The table half of ToriRSServer_SceneLocConfigsLoad, from records already
+ *  read (ids ascending). Its tables are indexed by loc SLOT through
+ *  ToriRSServer_SceneLocConfigSlots, so a server-only loc costs one entry. */
+int
+ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* records);
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_SceneLocConfigSlots(void);
+
 /** Release what ToriRSServer_SceneLocConfigsLoad loaded: the raw records and
  *  every decoded config in the cache. Boot teardown calls it. */
 void

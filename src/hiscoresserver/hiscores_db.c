@@ -20,8 +20,10 @@
 #include <time.h>
 
 #define HISCORES_SCHEMA_VERSION 2
-/* configs/all.varp varp101_qp, as a save's [varps] names it. */
-#define ACCOUNTS_VARP_QP 101
+/* configs/all.varp varp101_qp, as a save's [varps] names it, and as a save
+ * from before names numbered it. */
+#define ACCOUNTS_VARP_QP_NAME "varp101_qp"
+#define ACCOUNTS_VARP_QP_NUMBER "101"
 /* A fresh character's Hitpoints: level 10, in tenths. */
 #define ACCOUNTS_FRESH_HITPOINTS_TENTHS 11540
 #define ACCOUNTS_HITPOINTS 3
@@ -1000,6 +1002,17 @@ struct ImportFields
     int quest_points;
 };
 
+/* Whether a save's `[varps]` key is the quest-point varp. A save names a varp
+ * by its full spelling, exactly as configs/all.varp has it (`varp101_qp`), and
+ * a load matches only that (docs/PACK_REVCONFIG.md, "Names, not ids, on
+ * disk"); an older save wrote the bare number. Any other spelling is a name
+ * the content does not have, which the server keeps under [kept.varps]. */
+static int
+save_varp_is_qp(char const* key)
+{
+    return strcmp(key, ACCOUNTS_VARP_QP_NAME) == 0 || strcmp(key, ACCOUNTS_VARP_QP_NUMBER) == 0;
+}
+
 static void
 import_field(
     char const* section,
@@ -1023,7 +1036,7 @@ import_field(
         if( stat >= 0 && stat < TORIRSSERVER_HISCORESLOG_STATS && xp )
             f->xp_tenths[stat] = atoi(xp + 1);
     }
-    else if( strcmp(section, "varps") == 0 && atoi(key) == ACCOUNTS_VARP_QP )
+    else if( strcmp(section, "varps") == 0 && save_varp_is_qp(key) )
         f->quest_points = atoi(value);
 }
 

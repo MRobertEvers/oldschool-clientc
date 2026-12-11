@@ -1617,6 +1617,201 @@ put_archive(
     return rc == 0;
 }
 
+/*
+ * One archive's payload from the tree: the codec's form first, then a split
+ * archive's members, then the raw file, then `<name>.memberpack`'s member ids
+ * for a raw multi-file payload. What `import_one` writes for each pack line,
+ * and what `cachepack pack --revconfig`'s source supplies for each group
+ * (cp_revconfig.c), so the two cannot build an archive differently.
+ */
+int
+cp_asset_payload(
+    struct CP_Ctx* ctx,
+    enum CP_AssetId id,
+    int archive_id,
+    const char* name,
+    uint8_t** out_payload,
+    int* out_payload_size,
+    int** out_file_ids,
+    int* out_file_count)
+{
+    const struct CP_Asset* asset = cp_asset(id);
+
+    assert(ctx);
+    assert(name);
+    assert(out_payload);
+    assert(out_payload_size);
+    assert(out_file_ids);
+    assert(out_file_count);
+    char base[1600];
+    snprintf(base, sizeof(base), "%s/%s/%s", ctx->srcdir, asset->dir, name);
+
+    uint8_t* payload = NULL;
+    int payload_size = 0;
+    int* file_ids = NULL;
+    int file_count = 0;
+
+    const struct CP_AssetCodec* codec = asset_codec(asset);
+
+    /* Codec first, then the split — the same order the export and the fidelity
+     * pass use. A table can have both, and only the codec knows which of its
+     * archives it owns. */
+    if( codec && codec->read )
+        payload = codec->read(ctx, archive_id, base, &file_ids, &file_count, &payload_size);
+
+    /* The codec's own form is on disk and did not encode: that fails the pack,
+     * and nothing below may stand in for it. Falling through used to let a
+     * `.cs2b` beside a `.cs2` that does not compile ship its bytecode with not
+     * even a counter moving. */
+    if( !payload && codec && codec->read )
+    {
+        char codec_path[1700];
+        snprintf(codec_path, sizeof(codec_path), "%s.%s", base, codec->ext);
+        if( file_exists(codec_path) )
+        {
+            fprintf(stderr, "cachepack: %s does not encode — the pack fails rather "
+                            "than keep the base cache's bytes\n", codec_path);
+            return CP_ASSET_PAYLOAD_DECLINED;
+        }
+    }
+
+    if( !payload && (asset->flags & CP_ASSET_SPLIT) )
+    {
+        /*
+         * Rebuilt from the filepack, not from a directory listing: it says which
+         * file each member is and its ascending ids are the order the container
+         * gets. A member it lists and the disk does not is reported — writing a
+         * shorter archive would put every later member under the wrong id.
+         */
+        struct LC_Pack members;
+        cp_member_pack_load(&members, base, "filepack", asset->pack);
+        if( members.max > 0 )
+        {
+            struct RSCache_FileList list;
+            memset(&list, 0, sizeof(list));
+            list.files = calloc((size_t)members.max, sizeof(char*));
+            list.file_sizes = calloc((size_t)members.max, sizeof(int));
+            int* ids = calloc((size_t)members.max, sizeof(int));
+            int missing = 0;
+
+            if( list.files && list.file_sizes && ids )
+            {
+                for( int member = 0; member < members.max; member++ )
+                {
+                    const char* listed = members.names[member];
+                    uint8_t* bytes = NULL;
+                    int bytes_size = 0;
+                    char member_path[1700];
+
+                    if( !listed )
+                        continue;
+                    snprintf(member_path, sizeof(member_path), "%s/%s/%s", ctx->srcdir, asset->dir, listed);
+                    if( !read_file(member_path, &bytes, &bytes_size) )
+                    {
+                        missing++;
+                        continue;
+                    }
+                    list.files[list.file_count] = (char*)bytes;
+                    list.file_sizes[list.file_count] = bytes_size;
+                    ids[list.file_count] = member;
+                    list.file_count++;
+                }
+                if( missing )
+                    cp_warn(ctx, &ctx->warn_unresolved_name,
+                            "cachepack: %s/%s.filepack lists %d member(s) that are not on "
+                            "disk\n",
+                            asset->dir, name, missing);
+                if( list.file_count > 0 )
+                {
+                    uint32_t bound = RSCache_FileListEncodeBound(&list);
+                    payload = malloc(bound ? bound : 1);
+                    uint32_t encoded =
+                        payload ? RSCache_FileListEncode(&list, payload, bound) : 0;
+                    if( encoded == 0 )
+                    {
+                        free(payload);
+                        payload = NULL;
+                    }
+                    else
+                    {
+                        payload_size = (int)encoded;
+                        file_ids = ids;
+                        file_count = list.file_count;
+                        ids = NULL;
+                    }
+                }
+            }
+            for( int f = 0; f < list.file_count; f++ )
+                free(list.files[f]);
+            free(list.files);
+            free(list.file_sizes);
+            free(ids);
+        }
+        lc_pack_free(&members);
+    }
+
+    if( payload )
+    {
+        /* Handled above, and the member list came back with it — in *file order*,
+         * so the container and the reference table's child list agree with what
+         * the tree states rather than with a sort. */
+    }
+    else
+    {
+        /*
+         * Single file: try every extension this table can produce.
+         *
+         * **A codec extension is deliberately not in this list.** The codec's own
+         * `read` has already had first refusal on `<base>.<codec ext>`; if it
+         * declined, that file is its *friendly* form and reading it here as a raw
+         * payload would pack decompiled text into the cache as though it were
+         * bytecode. A codec form that did not encode never reaches this point:
+         * it failed the pack above. (I added the codec extensions here and had
+         * to take them back out — the exclusion is the design, not an
+         * oversight.)
+         */
+        static const char* const SNIFFED[] = { "png", "jpg", "gif", "mid",
+                                               "ogg", "ob2", "ob3", "model" };
+        char path[1700];
+
+        snprintf(path, sizeof(path), "%s.%s", base, asset->ext);
+        read_file(path, &payload, &payload_size);
+        for( size_t c = 0; c < sizeof(SNIFFED) / sizeof(SNIFFED[0]) && !payload; c++ )
+        {
+            snprintf(path, sizeof(path), "%s.%s", base, SNIFFED[c]);
+            read_file(path, &payload, &payload_size);
+        }
+    }
+
+    /* A raw multi-file payload normally inherits its child ids from an
+     * archive already present in --base.  A foreign import mints a brand
+     * new archive, so there is no reference-table entry to inherit from.
+     * `<base>.memberpack` states only that metadata while the adjacent raw
+     * file continues to carry the already-encoded FileList payload. */
+    if( payload && file_count == 0 )
+    {
+        struct LC_Pack members;
+        cp_member_pack_load(&members, base, "memberpack", asset->pack);
+        if( members.max > 0 )
+        {
+            int count = 0;
+            for( int member = 0; member < members.max; member++ )
+                if( members.names && members.names[member] ) count++;
+            file_ids = malloc((size_t)count * sizeof(int));
+            assert(file_ids || count == 0);
+            for( int member = 0; member < members.max; member++ )
+                if( members.names && members.names[member] ) file_ids[file_count++] = member;
+        }
+        lc_pack_free(&members);
+    }
+
+    *out_payload = payload;
+    *out_payload_size = payload_size;
+    *out_file_ids = file_ids;
+    *out_file_count = file_count;
+    return payload ? CP_ASSET_PAYLOAD_OK : CP_ASSET_PAYLOAD_NONE;
+}
+
 static int
 import_one(
     struct CP_Ctx* ctx,
@@ -1684,167 +1879,15 @@ import_one(
         int payload_size = 0;
         int* file_ids = NULL;
         int file_count = 0;
+        int got = cp_asset_payload(ctx, id, archive_id, name, &payload, &payload_size, &file_ids,
+                                   &file_count);
 
-        const struct CP_AssetCodec* codec = asset_codec(asset);
-
-        /* Codec first, then the split — the same order the export and the fidelity
-         * pass use. A table can have both, and only the codec knows which of its
-         * archives it owns. */
-        if( codec && codec->read )
-            payload = codec->read(ctx, archive_id, base, &file_ids, &file_count, &payload_size);
-
-        /* The codec's own form is on disk and did not encode: that fails the pack,
-         * and nothing below may stand in for it. Falling through used to let a
-         * `.cs2b` beside a `.cs2` that does not compile ship its bytecode with not
-         * even a counter moving. */
-        if( !payload && codec && codec->read )
+        if( got == CP_ASSET_PAYLOAD_DECLINED )
         {
-            char codec_path[1700];
-            snprintf(codec_path, sizeof(codec_path), "%s.%s", base, codec->ext);
-            if( file_exists(codec_path) )
-            {
-                declined++;
-                fprintf(stderr, "cachepack: %s does not encode — the pack fails rather "
-                                "than keep the base cache's bytes\n", codec_path);
-                continue;
-            }
+            declined++;
+            continue;
         }
 
-        if( !payload && (asset->flags & CP_ASSET_SPLIT) )
-        {
-            /*
-             * Rebuilt from the filepack, not from a directory listing: it says which
-             * file each member is and its ascending ids are the order the container
-             * gets. A member it lists and the disk does not is reported — writing a
-             * shorter archive would put every later member under the wrong id.
-             */
-            struct LC_Pack members;
-            cp_member_pack_load(&members, base, "filepack", asset->pack);
-            if( members.max > 0 )
-            {
-                struct RSCache_FileList list;
-                memset(&list, 0, sizeof(list));
-                list.files = calloc((size_t)members.max, sizeof(char*));
-                list.file_sizes = calloc((size_t)members.max, sizeof(int));
-                int* ids = calloc((size_t)members.max, sizeof(int));
-                int missing = 0;
-
-                if( list.files && list.file_sizes && ids )
-                {
-                    for( int member = 0; member < members.max; member++ )
-                    {
-                        const char* listed = members.names[member];
-                        uint8_t* bytes = NULL;
-                        int bytes_size = 0;
-                        char member_path[1700];
-
-                        if( !listed )
-                            continue;
-                        snprintf(member_path, sizeof(member_path), "%s/%s", root, listed);
-                        if( !read_file(member_path, &bytes, &bytes_size) )
-                        {
-                            missing++;
-                            continue;
-                        }
-                        list.files[list.file_count] = (char*)bytes;
-                        list.file_sizes[list.file_count] = bytes_size;
-                        ids[list.file_count] = member;
-                        list.file_count++;
-                    }
-                    if( missing )
-                        cp_warn(ctx, &ctx->warn_unresolved_name,
-                                "cachepack: %s/%s.filepack lists %d member(s) that are not on "
-                                "disk\n",
-                                asset->dir, name, missing);
-                    if( list.file_count > 0 )
-                    {
-                        uint32_t bound = RSCache_FileListEncodeBound(&list);
-                        payload = malloc(bound ? bound : 1);
-                        uint32_t encoded =
-                            payload ? RSCache_FileListEncode(&list, payload, bound) : 0;
-                        if( encoded == 0 )
-                        {
-                            free(payload);
-                            payload = NULL;
-                        }
-                        else
-                        {
-                            payload_size = (int)encoded;
-                            file_ids = ids;
-                            file_count = list.file_count;
-                            ids = NULL;
-                        }
-                    }
-                }
-                for( int f = 0; f < list.file_count; f++ )
-                    free(list.files[f]);
-                free(list.files);
-                free(list.file_sizes);
-                free(ids);
-            }
-            lc_pack_free(&members);
-        }
-
-        if( payload )
-        {
-            /* Handled above, and the member list came back with it — in *file order*,
-             * so the container and the reference table's child list agree with what
-             * the tree states rather than with a sort. */
-        }
-        else
-        {
-            /*
-             * Single file: try every extension this table can produce.
-             *
-             * **A codec extension is deliberately not in this list.** The codec's own
-             * `read` has already had first refusal on `<base>.<codec ext>`; if it
-             * declined, that file is its *friendly* form and reading it here as a raw
-             * payload would pack decompiled text into the cache as though it were
-             * bytecode. A codec form that did not encode never reaches this point:
-             * it failed the pack above. (I added the codec extensions here and had
-             * to take them back out — the exclusion is the design, not an
-             * oversight.)
-             */
-            static const char* const SNIFFED[] = { "png", "jpg", "gif", "mid",
-                                                   "ogg", "ob2", "ob3", "model" };
-            char path[1700];
-
-            snprintf(path, sizeof(path), "%s.%s", base, asset->ext);
-            read_file(path, &payload, &payload_size);
-            for( size_t c = 0; c < sizeof(SNIFFED) / sizeof(SNIFFED[0]) && !payload; c++ )
-            {
-                snprintf(path, sizeof(path), "%s.%s", base, SNIFFED[c]);
-                read_file(path, &payload, &payload_size);
-            }
-        }
-
-        /* A raw multi-file payload normally inherits its child ids from an
-         * archive already present in --base.  A foreign import mints a brand
-         * new archive, so there is no reference-table entry to inherit from.
-         * `<base>.memberpack` states only that metadata while the adjacent raw
-         * file continues to carry the already-encoded FileList payload. */
-        if( payload && file_count == 0 )
-        {
-            struct LC_Pack members;
-            cp_member_pack_load(&members, base, "memberpack", asset->pack);
-            if( members.max > 0 )
-            {
-                int count = 0;
-                for( int member = 0; member < members.max; member++ )
-                    if( members.names && members.names[member] ) count++;
-                file_ids = malloc((size_t)count * sizeof(int));
-                if( !file_ids && count > 0 )
-                {
-                    lc_pack_free(&members);
-                    free(payload);
-                    tool_prefetch_end(&prefetch);
-                    return 0;
-                }
-                for( int member = 0; member < members.max; member++ )
-                    if( members.names && members.names[member] ) file_ids[file_count++] = member;
-            }
-            lc_pack_free(&members);
-        }
 
         if( !payload )
         {

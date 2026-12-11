@@ -1,0 +1,547 @@
+#!/usr/bin/env python3
+"""Write a content tree's first pack revconfig, describing its files as they are.
+
+    python3 tools/pack_revconfig_init.py --content <tree> [--base <cache dir>]
+        [--name osrs243] [--scripts <dir>] [--force]
+
+Writes `<tree>/pack/<name>/pack_revconfig_<name>.ini` and the pack files and
+name tables it names (docs/PACK_REVCONFIG.md, phase 3). Nothing outside that
+directory is written; the tree's own files are only read.
+
+What it states, and where each fact comes from:
+
+  [dat2_pack:client]  One pack file per `pack/<index>_<name>.pack` the tree
+                      has, `id = name` per group. Index 2's type groups name
+                      their tables after `@`; index 24 (gamevals) has no
+                      pack file in the tree and gets one here.
+  [dat2_pack:server]  Index 2: every config type with every table, the
+                      server-only ones included. Index SERVER_INDEX (32), the
+                      server-only index `<n>_server.pack`: group `stamp` (the
+                      build's stamp), group `client_ids` (per config type, the
+                      ids the client cache also holds), group `fields` (per
+                      config type, the register its records were written
+                      with) and one name-table
+                      group per server-only namespace, `<ns> @ ../<ns>.pack`
+                      for every `pack/<ns>.pack` that is not an index's pack
+                      file (stat, category: the names no config type
+                      carries).
+                      When the tree has compiled scripts (sscompile's
+                      `scripts.pack` in `--scripts`, default
+                      <tree>/server/scripts/build): group `scripts` (their
+                      count, compiler version and debug names) here, index
+                      SCRIPTS_INDEX (33) = that `scripts.pack` (one group per
+                      script, the compiler's ids), and `[sources] scripts`
+                      naming the directory. With none, all three are left out
+                      and the server cache has no scripts: compile, then run
+                      this again.
+                      When the tree has `.spawn` files under SPAWNS_DIR
+                      (server/scripts): index SPAWNS_INDEX (34) =
+                      `34_mapspawns.pack` (groups `spawns` and
+                      `spawn_squares`, written by the server's packer from
+                      those files and the included lanes' `configs`), and
+                      `[sources] spawns` naming the directory.
+  name tables         `configs/all.<type>.compack` is listed unchanged
+                      (pinned: the cache's ids). An `.alloc` ledger whose
+                      names are all server-only is listed unchanged too. A
+                      ledger that mixes the two sides cannot be: side comes
+                      from the pack that lists a table, so its client lines
+                      and its server lines are written to two tables here
+                      (`tables/<type>.client.alloc`, `tables/...server.alloc`),
+                      every line still pinned at the ledger's id.
+  routing             Today's rule (cachepack's routing_client_member): a
+                      record is the client's when it is in the cache's member
+                      index or `pack/<type>.client` names it; an `.alloc`
+                      record `pack/<type>.client` does not name is the
+                      server's. `pack/<type>.server` decides nothing about
+                      which cache holds a record (it says which records have
+                      a server half), so it is not read.
+  [sources]           The content root, the base cache, its profile name
+                      (meta.ini rev_name), the record-block
+                      directories in rank order and the lanes a bake
+                      includes (every `ported/<lane>/lane.ini` saying
+                      `default=on`). rscache carries them; cachepack reads
+                      them.
+  [name_hashes]       A group whose pack line carries `hashname("...")` or
+                      `hashcode(N)` has a reference-table name hash that is
+                      not the hash of its name. The pack-file grammar has no
+                      place for it (a name has no spaces), so it is written
+                      to `<pack>.hashes` (`<group id> = <hash>`) and named
+                      here, a carried section cachepack reads.
+
+Anything the format cannot express stops the run with the file and line.
+"""
+
+import argparse
+import configparser
+import os
+import re
+import sys
+
+# cachepack's CP_Type.gameval_archive and CP_Asset.gameval_archive for the
+# dat2 OldSchool revisions: which gameval group names which namespace.
+# Archive 10 (dbtable) and 14 (interfaces) are nested, so cachepack carries
+# them as raw bytes like the archives no namespace claims.
+GAMEVAL_TYPES = {
+    0: "obj", 1: "npc", 2: "inv", 3: "varp", 4: "varbit", 6: "loc", 7: "seq",
+    8: "spotanim", 9: "dbrow", 15: "varc",
+}
+GAMEVAL_ASSETS = {12: "8_sprites"}
+
+PACK_FILE = re.compile(r"^(\d+)_([A-Za-z0-9_]+)\.pack$")
+# `pack/<ns>.pack`: a server-only namespace's `id=name` table (stat, category).
+NAME_PACK = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\.pack$")
+
+# The server cache's server-only index. Not a number Jagex's client uses
+# (osrs243 stops at 24), and at most 36: rscache's dat2 reader holds tables
+# 0..36.
+SERVER_INDEX = 32
+# Its fixed groups; the server's packer (src/torirspack) supplies their bytes
+# and finds them by name (the index stores name hashes).
+SERVER_GROUPS = ["stamp", "client_ids", "fields"]
+# Added after them when the tree has compiled scripts.
+SCRIPTS_GROUP = "scripts"
+# The server cache's scripts index: the pack file sscompile writes beside its
+# blobs (src/serverscript/ssc_build.h). Server only, like SERVER_INDEX.
+SCRIPTS_INDEX = 33
+SCRIPTS_PACK = "scripts.pack"
+# The server cache's map spawns (src/torirsserver/torirs_mapspawns.h): built by
+# the server's packer from the `.spawn` files under SPAWNS_DIR (relative to the
+# content root) and each included lane's `ported/<lane>/configs`, the
+# composition the server's text loader reads. Server only.
+SPAWNS_INDEX = 34
+SPAWNS_DIR = "server/scripts"
+SPAWNS_GROUPS = ["spawns", "spawn_squares"]
+HASH_ATTR = re.compile(r'^(hashcode\((-?\d+)\)|hashname\("((?:[^"\\]|\\.)*)"\))(\s*//.*)?$')
+
+
+class Gap(Exception):
+    """Something today's tree does that the pack revconfig cannot say."""
+
+
+def strip_comment(line):
+    s = line.strip()
+    if s.startswith("//") or s.startswith("#"):
+        return ""
+    return s
+
+
+def name_ok(name):
+    return bool(name) and not any(c.isspace() or c in "=@;" for c in name) \
+        and not name.startswith("#") and not name.startswith("//")
+
+
+def read_lines(path):
+    with open(path, "r", encoding="latin-1") as f:
+        return f.read().split("\n")
+
+
+def read_id_table(path, what):
+    """[(id, name, line)] of an `id=name` file: a pack, compack or ledger."""
+    out = []
+    for n, raw in enumerate(read_lines(path), 1):
+        s = strip_comment(raw)
+        if not s:
+            continue
+        if "=" not in s:
+            raise Gap("%s:%d: %s line without an id: %r" % (path, n, what, s))
+        key, value = s.split("=", 1)
+        key = key.strip()
+        if not key.isdigit():
+            raise Gap("%s:%d: %s line whose key is not an id: %r" % (path, n, what, s))
+        out.append((int(key), value.strip(), n))
+    return out
+
+
+def read_names(path):
+    """The names of a membership file (`pack/<type>.client`)."""
+    out = set()
+    if not os.path.isfile(path):
+        return out
+    for raw in read_lines(path):
+        s = strip_comment(raw)
+        if s:
+            out.add(s.split()[0])
+    return out
+
+
+def split_pack_value(path, n, value):
+    """`name [hashcode(N)|hashname("...")]` -> (name, hash attribute or None)."""
+    parts = value.split(None, 1)
+    name = parts[0] if parts else ""
+    attr = parts[1].strip() if len(parts) > 1 else None
+    if attr is not None and attr.startswith("//"):
+        attr = None  # a trailing comment
+    if not name_ok(name):
+        raise Gap("%s:%d: group name %r cannot be a pack revconfig name "
+                  "(no spaces, `=`, `@` or `;`)" % (path, n, name))
+    if attr is not None and not HASH_ATTR.match(attr):
+        raise Gap("%s:%d: %r after the name is not a hashcode()/hashname() the "
+                  "generator knows" % (path, n, attr))
+    return name, attr
+
+
+def lane_default_on(content, lane):
+    path = os.path.join(content, "ported", lane, "lane.ini")
+    if not os.path.isfile(path):
+        return False
+    for raw in read_lines(path):
+        s = raw.split(";", 1)[0].strip()
+        if re.match(r"^default\s*=\s*on$", s):
+            return True
+    return False
+
+
+def has_spawns(content):
+    """Is there a `.spawn` file under SPAWNS_DIR? (Its files only: the grammar
+    is the server's, src/torirsserver/torirs_spawn_text.h.)"""
+    for _, _, names in os.walk(os.path.join(content, SPAWNS_DIR)):
+        if any(n.endswith(".spawn") for n in names):
+            return True
+    return False
+
+
+def rel(path, start):
+    return os.path.relpath(path, start).replace(os.sep, "/")
+
+
+def generate(content, out_name, base, force=False, scripts=None):
+    content = os.path.abspath(content)
+    pack_dir = os.path.join(content, "pack")
+    out_dir = os.path.join(pack_dir, out_name)
+    revconfig = os.path.join(out_dir, "pack_revconfig_%s.ini" % out_name)
+    if os.path.exists(revconfig) and not force:
+        raise SystemExit("pack_revconfig_init: %s exists (--force to rewrite)" % revconfig)
+
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+    ini.read(os.path.join(content, "meta.ini"))
+    revision = ini.get("cache", "revision", fallback=None)
+    epoch = ini.get("cache", "epoch", fallback="2")
+    if revision is None:
+        raise Gap("%s: no [cache] revision" % os.path.join(content, "meta.ini"))
+    if epoch != "2":
+        raise Gap("meta.ini: epoch %s: the pack revconfig is dat2 only" % epoch)
+    if base is None:
+        base = ini.get("source", "dir", fallback=None)
+    rev_name = ini.get("cache", "rev_name", fallback=None)
+
+    lanes = sorted(l for l in os.listdir(os.path.join(content, "ported"))
+                   if os.path.isdir(os.path.join(content, "ported", l))) \
+        if os.path.isdir(os.path.join(content, "ported")) else []
+    included = [l for l in lanes if lane_default_on(content, l)]
+
+    files = {}          # relative path under out_dir -> text
+    hashes = {}         # index -> pack basename of its .hashes
+    client_packs = {}   # index -> pack basename
+    server_packs = {}
+    stats = {"groups": 0, "types": 0, "tables": 0, "split_ledgers": 0,
+             "hashes": 0, "client_alloc": 0, "server_alloc": 0, "restated": 0,
+             "name_tables": 0, "scripts": None, "spawns": None}
+
+    # ---- every index the tree has a pack file for ----------------------
+    index_packs = {}
+    for f in sorted(os.listdir(pack_dir)):
+        m = PACK_FILE.match(f)
+        if m:
+            index = int(m.group(1))
+            if index in index_packs:
+                raise Gap("pack/%s and pack/%s both list index %d"
+                          % (index_packs[index], f, index))
+            index_packs[index] = f
+    if 2 not in index_packs:
+        raise Gap("pack/: no 2_*.pack: the config groups are not named")
+
+    header = ("; Generated by tools/pack_revconfig_init.py from pack/%s.\n"
+              "; Today's groups as they are; regenerate rather than edit.\n\n")
+
+    for index, f in sorted(index_packs.items()):
+        path = os.path.join(pack_dir, f)
+        lines = []
+        hash_lines = []
+        if index == 2:
+            server_lines = []
+            for gid, value, n in read_id_table(path, "pack"):
+                name, attr = split_pack_value(path, n, value)
+                if attr:
+                    raise Gap("%s:%d: a config group with a name hash" % (path, n))
+                stats["groups"] += 1
+                compack = os.path.join(content, "configs", "all.%s.compack" % name)
+                if not os.path.isfile(compack):
+                    # A group no decoder claims: carried as raw bytes.
+                    lines.append("%d = %s" % (gid, name))
+                    continue
+                client_tables, server_tables = type_tables(
+                    content, out_dir, name, lanes, included, files, stats)
+                stats["types"] += 1
+                lines.append("%d = %s @ %s" % (gid, name, " ".join(client_tables)))
+                server_lines.append("%d = %s @ %s" % (
+                    gid, name, " ".join(client_tables + server_tables)))
+            base_name = os.path.splitext(f)[0]
+            files[base_name + ".pack"] = header % f + "\n".join(lines) + "\n"
+            files[base_name + ".server.pack"] = (header % f + "; The server's cache: every "
+                                                 "type, every table.\n\n"
+                                                 + "\n".join(server_lines) + "\n")
+            client_packs[index] = base_name + ".pack"
+            server_packs[index] = base_name + ".server.pack"
+            continue
+        for gid, value, n in read_id_table(path, "pack"):
+            name, attr = split_pack_value(path, n, value)
+            stats["groups"] += 1
+            lines.append("%d = %s" % (gid, name))
+            if attr:
+                m = HASH_ATTR.match(attr)
+                if m.group(2) is not None:
+                    hash_lines.append("%d = %s" % (gid, m.group(2)))
+                else:
+                    text = re.sub(r'\\(["\\])', r"\1", m.group(3))
+                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(text)))
+        files[f] = header % f + "\n".join(lines) + "\n"
+        client_packs[index] = f
+        if hash_lines:
+            hname = os.path.splitext(f)[0] + ".hashes"
+            files[hname] = ("; Reference-table name hashes that are not the hash of the "
+                            "group's name\n; (pack/%s's hashcode()/hashname()). "
+                            "`<group id> = <hash>`.\n\n" % f) + "\n".join(hash_lines) + "\n"
+            hashes[index] = hname
+            stats["hashes"] += len(hash_lines)
+
+    # ---- index 24: the gamevals ------------------------------------------
+    gv = gameval_groups(content)
+    if gv:
+        files["24_gamevals.pack"] = (
+            "; Generated by tools/pack_revconfig_init.py: the gameval index has no\n"
+            "; pack file in the tree. `gameval_<namespace>` is written from that\n"
+            "; namespace's names; `gameval_<id>` is gamevals/<name>.bin, raw.\n\n"
+            + "\n".join("%d = %s" % (g, n) for g, n in gv) + "\n")
+        client_packs[24] = "24_gamevals.pack"
+        stats["groups"] += len(gv)
+
+    # ---- the server-only index ----------------------------------------------
+    if SERVER_INDEX in client_packs:
+        raise Gap("pack/: the client already uses index %d, the server-only index"
+                  % SERVER_INDEX)
+    if scripts is None:
+        scripts = os.path.join(content, "server", "scripts", "build")
+    scripts = os.path.abspath(scripts)
+    have_scripts = os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
+    if have_scripts and SCRIPTS_INDEX in client_packs:
+        raise Gap("pack/: the client already uses index %d, the scripts index" % SCRIPTS_INDEX)
+    fixed = SERVER_GROUPS + ([SCRIPTS_GROUP] if have_scripts else [])
+    server_lines = ["%d = %s" % (g, n) for g, n in enumerate(fixed)]
+    names = sorted(m.group(1) for m in map(NAME_PACK.match, os.listdir(pack_dir)) if m)
+    for ns in names:
+        if ns in fixed or ns == SCRIPTS_GROUP or ns in SPAWNS_GROUPS:
+            raise Gap("pack/%s.pack: a name table named like a fixed server group" % ns)
+        server_lines.append("%d = %s @ %s" % (len(server_lines), ns,
+                                               rel(os.path.join(pack_dir, ns + ".pack"), out_dir)))
+        stats["name_tables"] += 1
+    server_pack = "%d_server.pack" % SERVER_INDEX
+    files[server_pack] = (
+        "; Generated by tools/pack_revconfig_init.py: the server cache's server-only\n"
+        "; index. `stamp`, `client_ids`, `fields` (and `scripts`, when the tree has\n"
+        "; compiled scripts) are written by the server's packer; each\n"
+        "; `<ns> @ ../<ns>.pack` is a server-only name table, one file per name.\n\n"
+        + "\n".join(server_lines) + "\n")
+    server_packs[SERVER_INDEX] = server_pack
+    if have_scripts:
+        server_packs[SCRIPTS_INDEX] = rel(os.path.join(scripts, SCRIPTS_PACK), out_dir)
+        stats["scripts"] = rel(scripts, out_dir)
+    if has_spawns(content):
+        if SPAWNS_INDEX in client_packs:
+            raise Gap("pack/: the client already uses index %d, the map spawns index"
+                      % SPAWNS_INDEX)
+        spawns_pack = "%d_mapspawns.pack" % SPAWNS_INDEX
+        files[spawns_pack] = (
+            "; Generated by tools/pack_revconfig_init.py: the server cache's map spawns.\n"
+            "; Both groups are written by the server's packer from [sources] spawns and\n"
+            "; the included lanes' configs (src/torirsserver/torirs_mapspawns.h).\n\n"
+            + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
+        server_packs[SPAWNS_INDEX] = spawns_pack
+        stats["spawns"] = SPAWNS_DIR
+
+    # ---- the revconfig ----------------------------------------------------
+    roots = ["configs"] + ["ported/%s/configs" % l for l in included] + ["server/scripts"]
+    out = []
+    out.append("; The %s pack revconfig: what each cache this tree builds contains,\n"
+               "; index by index (docs/PACK_REVCONFIG.md). Generated by\n"
+               "; tools/pack_revconfig_init.py from the tree's files as they are.\n" % out_name)
+    out.append("[pack]\nrevision = %s\nepoch = dat2\n" % revision)
+    out.append("[sources]\n"
+               "; The content tree, the cache a bake starts from, the record-block\n"
+               "; directories (first = the cache's export, rank 0; the rest overlay it,\n"
+               "; in this order) and the lanes the bake includes. `rev` is the\n"
+               "; profile the cache is read and written under.\n"
+               "content = %s\n%s%s"
+               "configs = %s\n"
+               "lanes = %s\n%s%s"
+               % (rel(content, out_dir), ("base = %s\n" % base) if base else "",
+                  ("rev = %s\n" % rev_name) if rev_name else "",
+                  " ".join(roots), " ".join(included),
+                  ("; sscompile's output: the scripts index's blobs and pack file.\n"
+                   "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
+                  ("; The .spawn files under the content root the map spawns index is built\n"
+                   "; from, with each lane's configs.\n"
+                   "spawns = %s\n" % stats["spawns"]) if stats["spawns"] else ""))
+    if hashes:
+        out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
+                   "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
+    out.append("[dat2_pack:client]\nmaster_index = 255\n" +
+               "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
+    out.append("[dat2_pack:server]\nmaster_index = 255\n" +
+               "".join("%d = %s\n" % (i, server_packs[i]) for i in sorted(server_packs)))
+    files[os.path.basename(revconfig)] = "\n".join(out)
+
+    os.makedirs(os.path.join(out_dir, "tables"), exist_ok=True)
+    for name, text in sorted(files.items()):
+        path = os.path.join(out_dir, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="latin-1", newline="\n") as fh:
+            fh.write(text)
+    stats["files"] = len(files)
+    return revconfig, stats
+
+
+def type_tables(content, out_dir, ty, lanes, included, files, stats):
+    """(client tables, server-only tables) of one config type, relative to
+    out_dir. Writes the split ledgers into `files`."""
+    pack_dir = os.path.join(content, "pack")
+    client = [rel(os.path.join(content, "configs", "all.%s.compack" % ty), out_dir)]
+    for lane in included:
+        lc = os.path.join(content, "ported", lane, "configs", "all.%s.compack" % ty)
+        if os.path.isfile(lc):
+            raise Gap("%s: an included lane's member index; cachepack folds it into the "
+                      "cache's and the generator does not know its side" % lc)
+    client_names = read_names(os.path.join(pack_dir, "%s.client" % ty))
+    ledgers = []
+    root = os.path.join(pack_dir, "%s.alloc" % ty)
+    if os.path.isfile(root):
+        ledgers.append(("", root))
+    for lane in lanes:
+        p = os.path.join(content, "ported", lane, "pack", "%s.alloc" % ty)
+        if os.path.isfile(p):
+            ledgers.append((lane, p))
+    client_lines = []
+    server = []
+    seen = {}
+    for lane, path in ledgers:
+        entries = []
+        restated = 0
+        for i, name, n in read_id_table(path, "ledger"):
+            if not name_ok(name):
+                raise Gap("%s:%d: %r is not a pack revconfig name" % (path, n, name))
+            if name in seen:
+                # A lane ledger restating the root's line: cachepack merges the
+                # two; a pack revconfig names a record once, so the copy goes.
+                if seen[name][0] != i:
+                    raise Gap("%s:%d: %s is %d here and %d in %s" % (
+                        path, n, name, i, seen[name][0], seen[name][1]))
+                restated += 1
+                continue
+            seen[name] = (i, path)
+            entries.append((i, name, n))
+        stats["restated"] = stats.get("restated", 0) + restated
+        mine = [(i, nm) for i, nm, _ in entries if nm in client_names]
+        theirs = [(i, nm) for i, nm, _ in entries if nm not in client_names]
+        stats["client_alloc"] += len(mine)
+        stats["server_alloc"] += len(theirs)
+        tag = ("%s." % lane) if lane else ""
+        if not mine and not restated:
+            server.append(rel(path, out_dir))
+            continue
+        if not mine:
+            name = "tables/%s%s.server.alloc" % (tag, ty)
+            files[name] = ("; %s without the %d line(s) an earlier ledger already states."
+                           "\n" % (rel(path, content), restated) +
+                           "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
+            server.append(name)
+            continue
+        stats["split_ledgers"] += 1
+        client_lines.append("; from %s\n" % rel(path, content) +
+                            "".join("%d=%s\n" % (i, nm) for i, nm in mine))
+        if theirs:
+            name = "tables/%s%s.server.alloc" % (tag, ty)
+            files[name] = ("; The server-only lines of %s (pack/%s.client does not name "
+                           "them).\n" % (rel(path, content), ty) +
+                           "".join("%d=%s\n" % (i, nm) for i, nm in theirs))
+            server.append(name)
+    if client_lines:
+        name = "tables/%s.client.alloc" % ty
+        files[name] = ("; The lines of the %s ledgers pack/%s.client names: ours, on the "
+                       "client.\n" % (ty, ty) + "".join(client_lines))
+        client.append(name)
+    stats["tables"] += len(client) + len(server)
+    return client, server
+
+
+def gameval_groups(content):
+    """[(group id, name)] of index 24."""
+    out = {}
+    for g, ns in GAMEVAL_TYPES.items():
+        out[g] = "gameval_%s" % ns
+    for g, ns in GAMEVAL_ASSETS.items():
+        out[g] = "gameval_%s" % ns
+    filepack = os.path.join(content, "gamevals", "gamevals.filepack")
+    if os.path.isfile(filepack):
+        for gid, value, n in read_id_table(filepack, "filepack"):
+            name = value.split()[0]
+            if gid in out:
+                raise Gap("%s:%d: gameval group %d is both raw and written from a "
+                          "namespace" % (filepack, n, gid))
+            if not name_ok(name):
+                raise Gap("%s:%d: %r is not a pack revconfig name" % (filepack, n, name))
+            out[gid] = name
+    return sorted(out.items())
+
+
+def dat2_name_hash(text):
+    """RSCache_ArchiveNameHashDat2: Java's String.hashCode over the bytes."""
+    h = 0
+    for c in text.encode("latin-1"):
+        # `char` is signed in hash_djb2: a byte past 0x7F adds negatively.
+        h = (h * 31 + (c - 256 if c > 127 else c)) & 0xFFFFFFFF
+    return h - (1 << 32) if h & 0x80000000 else h
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--content", required=True, help="the content tree")
+    ap.add_argument("--name", help="revconfig name (default: meta.ini rev_name)")
+    ap.add_argument("--base", help="the base cache directory (default: meta.ini "
+                                   "[source] dir)")
+    ap.add_argument("--force", action="store_true", help="rewrite an existing revconfig")
+    ap.add_argument("--scripts", help="sscompile's output directory (default: "
+                                      "<tree>/server/scripts/build); its scripts.pack, when "
+                                      "there is one, becomes the server's scripts index")
+    args = ap.parse_args(argv)
+    name = args.name
+    if not name:
+        ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+        ini.read(os.path.join(args.content, "meta.ini"))
+        name = ini.get("cache", "rev_name", fallback=None)
+        if not name:
+            print("pack_revconfig_init: meta.ini has no [cache] rev_name; give --name",
+                  file=sys.stderr)
+            return 2
+    try:
+        path, stats = generate(args.content, name, args.base, args.force, args.scripts)
+    except Gap as gap:
+        print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
+        return 1
+    print("wrote %s" % path)
+    print("  %(files)d files: %(groups)d groups, %(types)d config types over %(tables)d "
+          "tables (%(split_ledgers)d ledgers split by side: %(client_alloc)d client lines, "
+          "%(server_alloc)d server lines; %(restated)d restated ledger lines dropped), "
+          "%(hashes)d name hashes, %(name_tables)d server-only name tables" % stats)
+    if stats["scripts"]:
+        print("  scripts: index %d from %s/%s" % (SCRIPTS_INDEX, stats["scripts"], SCRIPTS_PACK))
+    else:
+        print("  scripts: none compiled (no %s in the scripts directory): the server "
+              "output packs no scripts" % SCRIPTS_PACK)
+    if stats["spawns"]:
+        print("  spawns: index %d from %s and the included lanes" % (SPAWNS_INDEX, stats["spawns"]))
+    else:
+        print("  spawns: no .spawn under %s: the server output packs no map spawns" % SPAWNS_DIR)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

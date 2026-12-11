@@ -1,0 +1,1387 @@
+/*
+ * The server output: see torirspack_server.h for the format.
+ */
+#include "torirspack_server.h"
+
+#include "cachepack.h"
+#include "cp_incremental.h"
+
+#include "archive.h"
+#include "dat2disk.h"
+#include "filelist.h"
+#include "reference_table.h"
+#include "rscache_presence.h"
+
+#include <assert.h>
+#include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- big-endian ------------------------------------------------------------ */
+
+static void
+put32(
+    uint8_t* out,
+    uint32_t v)
+{
+    out[0] = (uint8_t)(v >> 24);
+    out[1] = (uint8_t)(v >> 16);
+    out[2] = (uint8_t)(v >> 8);
+    out[3] = (uint8_t)v;
+}
+
+static uint32_t
+get32(const uint8_t* in)
+{
+    return (uint32_t)in[0] << 24 | (uint32_t)in[1] << 16 | (uint32_t)in[2] << 8 | in[3];
+}
+
+/* The server section, records, id lists and the dat2 readers are
+ * torirspack_format.c's, which the game server links too. */
+
+/* ---- the stamp ------------------------------------------------------------- */
+
+static int
+compare_cstr(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+uint32_t
+TorirsPack_StampTag(
+    const struct TorirsPack_Wide* wide,
+    char* out,
+    size_t out_size)
+{
+    const char* sorted[TORIRSPACK_WIDE_MAX];
+    size_t at;
+
+    assert(wide);
+    assert(out);
+    assert(out_size > 5);
+    at = (size_t)snprintf(out, out_size, "wide=");
+    if( wide->all )
+        at += (size_t)snprintf(out + at, out_size - at, "all");
+    else
+    {
+        for( int i = 0; i < wide->count; i++ )
+            sorted[i] = wide->types[i];
+        qsort(sorted, (size_t)wide->count, sizeof(sorted[0]), compare_cstr);
+        for( int i = 0; i < wide->count; i++ )
+        {
+            assert(at < out_size);
+            at += (size_t)snprintf(out + at, out_size - at, "%s%s", i ? " " : "", sorted[i]);
+        }
+    }
+    assert(at < out_size);
+    assert(at <= RSCACHE_PACKSTAMP_TAG_MAX);
+    return (uint32_t)at;
+}
+
+int
+TorirsPack_StampWriteClient(
+    const char* client_dir,
+    const struct RSCache_PackStamp* stamp)
+{
+    char path[1200];
+    char text[RSCACHE_PACKSTAMP_TAG_MAX * 2 + 256];
+    int length;
+    FILE* out;
+    int ok;
+
+    assert(client_dir);
+    assert(stamp);
+    length = RSCache_PackStampWrite(stamp, text, sizeof(text));
+    assert(length > 0 && (size_t)length < sizeof(text));
+    snprintf(path, sizeof(path), "%s/%s", client_dir, TORIRSPACK_STAMP_FILE);
+    out = fopen(path, "wb");
+    ok = out && fwrite(text, 1, (size_t)length, out) == (size_t)length;
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    if( !ok )
+        fprintf(stderr, "torirspack: cannot write %s\n", path);
+    return ok;
+}
+
+int
+TorirsPack_StampReadClient(
+    const char* client_dir,
+    struct RSCache_PackStamp* stamp,
+    uint32_t* actual_crc)
+{
+    char err[1600];
+
+    if( TorirsPack_StampLoadClient(client_dir, stamp, actual_crc, err, sizeof(err)) )
+        return 1;
+    fprintf(stderr, "torirspack: %s\n", err);
+    return 0;
+}
+
+int
+TorirsPack_StampReadServer(
+    const char* server_dir,
+    struct RSCache_PackStamp* stamp)
+{
+    char err[1600];
+
+    if( TorirsPack_StampLoadServer(server_dir, stamp, err, sizeof(err)) )
+        return 1;
+    fprintf(stderr, "torirspack: %s\n", err);
+    return 0;
+}
+
+/* ---- the server output ----------------------------------------------------- */
+
+struct ts_entry
+{
+    uint32_t id;
+    char* name;
+    uint8_t* data;
+    uint32_t size;
+};
+
+struct ts_list
+{
+    int count;
+    int capacity;
+    struct ts_entry* items;
+};
+
+struct ts_type
+{
+    const struct RSCache_PackRevIndex* index;
+    const struct RSCache_PackRevGroup* group;
+    const struct RSCache_PackRevType* layout;
+    /** Two-section records (TorirsPack_ServerDeclare); else a name table. */
+    int records;
+    struct ts_list bodies;
+    struct ts_list bands;
+    int has_default;
+    uint8_t* default_section;
+    uint32_t default_size;
+    /* The register as the build used it: `fields/<type>.ini`'s bytes, and
+     * what they parse to (NULL: the type has none). */
+    char* register_text;
+    uint32_t register_size;
+    struct RSCache_Register* reg;
+    /* Built by ServerBuild: the group's files, ascending. */
+    int file_count;
+    uint32_t* file_ids;
+    uint8_t** files;
+    uint32_t* file_sizes;
+    /* client_ids' file for this type. */
+    uint8_t* client_ids;
+    uint32_t client_ids_size;
+};
+
+struct TorirsPack_Server
+{
+    const struct RSCache_PackRevConfig* config;
+    int output;
+    uint32_t bit;
+    uint32_t client_bits;
+    int type_count;
+    struct ts_type* types;
+    /* The build. */
+    char stamp_text[RSCACHE_PACKSTAMP_TAG_MAX * 2 + 256];
+    uint32_t stamp_size;
+    int client_id_group_count;
+    uint32_t* client_id_groups;
+    /* the `fields` group: the group ids of the types with a register */
+    int register_group_count;
+    uint32_t* register_groups;
+    /* The scripts (TorirsPack_ServerScripts): sscompile's output directory,
+     * the index whose pack file is its scripts.pack, scripts.info's bytes and
+     * script.dbg's (NULL when it has none); the blob the build is writing. */
+    char* scripts_dir;
+    const struct RSCache_PackRevIndex* scripts_index;
+    uint8_t scripts_info[TORIRSPACK_SCRIPTS_INFO_SIZE];
+    int32_t scripts_entry_count;
+    int32_t scripts_version;
+    uint8_t* scripts_dbg;
+    uint32_t scripts_dbg_size;
+    uint32_t scripts_files[3];
+    uint8_t scripts_index_id[4];
+    int scripts_file_count;
+    uint8_t* blob;
+    int scripts_written;
+    /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
+     * the mapspawns index's. Borrowed. */
+    int extra_count;
+    struct ts_extra
+    {
+        const char* name;
+        int file_count;
+        const uint32_t* ids;
+        const uint8_t* const* data;
+        const uint32_t* sizes;
+    } extras[4];
+};
+
+int
+TorirsPack_ServerGroup(
+    struct TorirsPack_Server* server,
+    const char* name,
+    int file_count,
+    const uint32_t* ids,
+    const uint8_t* const* data,
+    const uint32_t* sizes)
+{
+    struct ts_extra* extra;
+
+    assert(server);
+    assert(name);
+    assert(file_count > 0);
+    assert(ids);
+    assert(data);
+    assert(sizes);
+    assert(server->extra_count < (int)(sizeof(server->extras) / sizeof(server->extras[0])));
+    for( int e = 0; e < server->extra_count; e++ )
+        assert(strcmp(server->extras[e].name, name) != 0);
+    for( int f = 1; f < file_count; f++ )
+    {
+        if( ids[f] <= ids[f - 1] )
+        {
+            fprintf(stderr, "torirspack: group %s: file ids do not ascend\n", name);
+            return 0;
+        }
+    }
+    extra = &server->extras[server->extra_count++];
+    extra->name = name;
+    extra->file_count = file_count;
+    extra->ids = ids;
+    extra->data = data;
+    extra->sizes = sizes;
+    return 1;
+}
+
+static const struct ts_extra*
+ts_extra_named(
+    const struct TorirsPack_Server* server,
+    const char* name)
+{
+    for( int e = 0; e < server->extra_count; e++ )
+    {
+        if( strcmp(server->extras[e].name, name) == 0 )
+            return &server->extras[e];
+    }
+    return NULL;
+}
+
+struct TorirsPack_Server*
+TorirsPack_ServerNew(
+    const struct RSCache_PackRevConfig* config,
+    int output)
+{
+    struct TorirsPack_Server* server = calloc(1, sizeof(*server));
+    int capacity = 0;
+
+    assert(server);
+    assert(config);
+    assert(output >= 0);
+    assert(output < config->output_count);
+    server->config = config;
+    server->output = output;
+    server->bit = 1u << output;
+    server->client_bits = TorirsPack_ClientOutputs(config);
+    for( int i = 0; i < config->index_count; i++ )
+        capacity += config->indexes[i].group_count;
+    server->types = calloc((size_t)capacity + 1, sizeof(*server->types));
+    assert(server->types);
+    for( int i = 0; i < config->index_count; i++ )
+    {
+        const struct RSCache_PackRevIndex* index = &config->indexes[i];
+
+        if( !(index->outputs & server->bit) )
+            continue;
+        for( int g = 0; g < index->group_count; g++ )
+        {
+            const struct RSCache_PackRevGroup* group = &index->groups[g];
+
+            if( !group->type || !(group->outputs & server->bit) )
+                continue;
+            server->types[server->type_count].index = index;
+            server->types[server->type_count].group = group;
+            server->types[server->type_count].layout = group->type;
+            server->type_count++;
+        }
+    }
+    return server;
+}
+
+static void
+ts_list_free(struct ts_list* list)
+{
+    for( int i = 0; i < list->count; i++ )
+    {
+        free(list->items[i].name);
+        free(list->items[i].data);
+    }
+    free(list->items);
+    memset(list, 0, sizeof(*list));
+}
+
+static void
+ts_type_files_free(struct ts_type* t)
+{
+    for( int f = 0; f < t->file_count; f++ )
+        free(t->files[f]);
+    free(t->files);
+    free(t->file_ids);
+    free(t->file_sizes);
+    free(t->client_ids);
+    t->files = NULL;
+    t->file_ids = NULL;
+    t->file_sizes = NULL;
+    t->client_ids = NULL;
+    t->file_count = 0;
+    t->client_ids_size = 0;
+}
+
+void
+TorirsPack_ServerFree(struct TorirsPack_Server* server)
+{
+    if( !server )
+        return;
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        ts_list_free(&server->types[t].bodies);
+        ts_list_free(&server->types[t].bands);
+        free(server->types[t].default_section);
+        free(server->types[t].register_text);
+        free(server->types[t].reg);
+        ts_type_files_free(&server->types[t]);
+    }
+    free(server->types);
+    free(server->client_id_groups);
+    free(server->register_groups);
+    free(server->scripts_dir);
+    free(server->scripts_dbg);
+    free(server->blob);
+    free(server);
+}
+
+static struct ts_type*
+ts_type_named(
+    struct TorirsPack_Server* server,
+    const char* name)
+{
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        if( strcmp(server->types[t].layout->name, name) == 0 )
+            return &server->types[t];
+    }
+    return NULL;
+}
+
+int
+TorirsPack_ServerDeclare(
+    struct TorirsPack_Server* server,
+    const char* type)
+{
+    struct ts_type* t;
+
+    assert(server);
+    assert(type);
+    t = ts_type_named(server, type);
+    if( !t )
+        return 0;
+    t->records = 1;
+    return 1;
+}
+
+static void
+ts_list_add(
+    struct ts_list* list,
+    uint32_t id,
+    const char* name,
+    uint8_t* data,
+    uint32_t size)
+{
+    if( list->count == list->capacity )
+    {
+        list->capacity = list->capacity ? list->capacity * 2 : 256;
+        list->items = realloc(list->items, (size_t)list->capacity * sizeof(*list->items));
+        assert(list->items);
+    }
+    list->items[list->count].id = id;
+    list->items[list->count].name = strdup(name);
+    assert(list->items[list->count].name);
+    list->items[list->count].data = data;
+    list->items[list->count].size = size;
+    list->count++;
+}
+
+int
+TorirsPack_ServerAddBody(
+    struct TorirsPack_Server* server,
+    const char* type,
+    uint32_t id,
+    const char* name,
+    const uint8_t* data,
+    uint32_t size)
+{
+    struct ts_type* t;
+    uint8_t* copy;
+
+    assert(server);
+    assert(type);
+    assert(name);
+    assert(data);
+    t = ts_type_named(server, type);
+    assert(t);
+    assert(t->records);
+    if( size == 0 || data[size - 1] != 0 )
+    {
+        fprintf(stderr, "torirspack: %s [%s]: its client body does not end with opcode 0\n",
+                type, name);
+        return 0;
+    }
+    copy = malloc(size);
+    assert(copy);
+    memcpy(copy, data, size);
+    ts_list_add(&t->bodies, id, name, copy, size);
+    return 1;
+}
+
+int
+TorirsPack_ServerAddBand(
+    struct TorirsPack_Server* server,
+    const char* type,
+    int64_t id,
+    const char* name,
+    const struct RSCache_Register* reg,
+    const struct RSCache_BandRecord* record)
+{
+    struct ts_type* t;
+    uint32_t bound;
+    uint8_t* section;
+    uint32_t size;
+
+    assert(server);
+    assert(type);
+    assert(name);
+    assert(reg);
+    assert(record);
+    assert(id >= -1);
+    t = ts_type_named(server, type);
+    assert(t);
+    assert(t->records);
+    if( !t->reg || (reg != t->reg && !TorirsPack_RegisterSame(reg, t->reg)) )
+    {
+        fprintf(stderr,
+                "torirspack: %s [%s]: its band was made with a register that is not the one "
+                "the cache stores (%s)\n",
+                type, name, t->reg ? "they differ" : "the type has none");
+        return 0;
+    }
+    bound = TorirsPack_SectionBound(reg, record);
+    section = malloc(bound);
+    assert(section);
+    size = TorirsPack_SectionEncode(reg, record, section, bound);
+    if( id < 0 )
+    {
+        assert(!t->has_default);
+        t->has_default = 1;
+        t->default_section = size ? section : NULL;
+        t->default_size = size;
+        if( !size )
+            free(section);
+        return 1;
+    }
+    if( size == 0 )
+    {
+        /* A band with no stated field is no section: the record is its client
+         * body alone, as a record the band never named. */
+        free(section);
+        return 1;
+    }
+    ts_list_add(&t->bands, (uint32_t)id, name, section, size);
+    return 1;
+}
+
+int
+TorirsPack_ServerAddRegister(
+    struct TorirsPack_Server* server,
+    const char* type,
+    const char* text,
+    uint32_t size)
+{
+    struct ts_type* t;
+
+    assert(server);
+    assert(type);
+    assert(text || size == 0);
+    t = ts_type_named(server, type);
+    assert(t);
+    assert(t->records);
+    assert(!t->register_text);
+    t->reg = malloc(sizeof(*t->reg));
+    assert(t->reg);
+    RSCache_RegisterParse(t->reg, type, text ? text : "", size);
+    if( t->reg->rejected || (t->reg->band_count > 0 && RSCache_RegisterCheck(t->reg) != 0) )
+    {
+        fprintf(stderr, "torirspack: fields/%s.ini is not a register a reader can use\n", type);
+        free(t->reg);
+        t->reg = NULL;
+        return 0;
+    }
+    t->register_text = malloc((size_t)size + 1);
+    assert(t->register_text);
+    if( size )
+        memcpy(t->register_text, text, size);
+    t->register_text[size] = '\0';
+    t->register_size = size;
+    return 1;
+}
+
+/* `<dir>/fields/<type>.ini`, whole: 1 with an allocation, 0 when there is no
+ * such file, -1 when it does not read. */
+static int
+read_register_file(
+    const char* dir,
+    const char* type,
+    char** out,
+    uint32_t* out_size)
+{
+    char path[1200];
+    FILE* file;
+    long size;
+
+    snprintf(path, sizeof(path), "%s/fields/%s.ini", dir, type);
+    file = fopen(path, "rb");
+    if( !file )
+        return 0;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if( size < 0 )
+    {
+        fclose(file);
+        return -1;
+    }
+    *out = malloc((size_t)size + 1);
+    assert(*out);
+    if( fread(*out, 1, (size_t)size, file) != (size_t)size )
+    {
+        fprintf(stderr, "torirspack: %s: short read\n", path);
+        fclose(file);
+        free(*out);
+        *out = NULL;
+        return -1;
+    }
+    fclose(file);
+    *out_size = (uint32_t)size;
+    return 1;
+}
+
+/* `path` whole: 1 with an allocation (`*out` NUL-terminated past `*out_size`),
+ * 0 when there is no such file, -1 when it does not read. */
+static int
+read_whole_file(
+    const char* path,
+    uint8_t** out,
+    uint32_t* out_size)
+{
+    FILE* file = fopen(path, "rb");
+    long size;
+
+    *out = NULL;
+    *out_size = 0;
+    if( !file )
+        return 0;
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        return -1;
+    }
+    *out = malloc((size_t)size + 1);
+    assert(*out);
+    if( size > 0 && fread(*out, 1, (size_t)size, file) != (size_t)size )
+    {
+        fclose(file);
+        free(*out);
+        *out = NULL;
+        return -1;
+    }
+    fclose(file);
+    (*out)[size] = 0;
+    *out_size = (uint32_t)size;
+    return 1;
+}
+
+int
+TorirsPack_ServerScripts(
+    struct TorirsPack_Server* server,
+    const char* dir)
+{
+    char path[1200];
+    uint8_t* info = NULL;
+    uint32_t info_size = 0;
+    int r;
+
+    assert(server);
+    assert(dir);
+    assert(!server->scripts_dir);
+    snprintf(path, sizeof(path), "%s/%s", dir, TORIRSPACK_SCRIPTS_INFO);
+    r = read_whole_file(path, &info, &info_size);
+    if( r <= 0 || info_size != TORIRSPACK_SCRIPTS_INFO_SIZE )
+    {
+        fprintf(stderr, "torirspack: %s: %s (sscompile writes it beside script.dat)\n", path,
+                r == 0 ? "missing" : (r < 0 ? "does not read" : "is not 8 bytes"));
+        free(info);
+        return 0;
+    }
+    memcpy(server->scripts_info, info, TORIRSPACK_SCRIPTS_INFO_SIZE);
+    free(info);
+    server->scripts_entry_count = (int32_t)get32(server->scripts_info);
+    server->scripts_version = (int32_t)get32(server->scripts_info + 4);
+    if( server->scripts_entry_count < 0 )
+    {
+        fprintf(stderr, "torirspack: %s: a negative script count\n", path);
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/script.dbg", dir);
+    r = read_whole_file(path, &server->scripts_dbg, &server->scripts_dbg_size);
+    if( r < 0 )
+    {
+        fprintf(stderr, "torirspack: %s does not read\n", path);
+        return 0;
+    }
+    server->scripts_file_count = 0;
+    server->scripts_files[server->scripts_file_count++] = TORIRSPACK_SCRIPTS_FILE_INFO;
+    if( server->scripts_dbg )
+        server->scripts_files[server->scripts_file_count++] = TORIRSPACK_SCRIPTS_FILE_DBG;
+    server->scripts_files[server->scripts_file_count++] = TORIRSPACK_SCRIPTS_FILE_INDEX;
+    server->scripts_dir = strdup(dir);
+    assert(server->scripts_dir);
+    return 1;
+}
+
+/* ---- gathering through cachepack ------------------------------------------- */
+
+static int
+sink_body(
+    void* user,
+    enum CP_TypeId type,
+    int id,
+    const char* name,
+    const uint8_t* data,
+    uint32_t size)
+{
+    assert(id >= 0);
+    return TorirsPack_ServerAddBody(user, cp_type(type)->name, (uint32_t)id, name, data, size);
+}
+
+static int
+sink_band(
+    void* user,
+    enum CP_TypeId type,
+    int id,
+    const char* name,
+    const struct RSCache_Register* fields,
+    const struct RSCache_BandRecord* record)
+{
+    return TorirsPack_ServerAddBand(user, cp_type(type)->name, id, name, fields, record);
+}
+
+int
+TorirsPack_ServerCollect(
+    struct TorirsPack_Server* server,
+    struct CP_Ctx* ctx)
+{
+    struct CP_ServerSink sink;
+    int unresolved_before;
+    int membership_errors = 0;
+    int records = 0;
+    int ok = 1;
+
+    assert(server);
+    assert(ctx);
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+        int cp = cp_type_by_name(type->layout->name);
+
+        if( cp < 0 )
+            continue; /* a name table */
+        if( cp_type((enum CP_TypeId)cp)->config_kind != (int)type->group->id )
+        {
+            fprintf(stderr,
+                    "%s:%d: %s is config group %d in this cachepack, not %u\n",
+                    type->group->pack, type->group->line, type->layout->name,
+                    cp_type((enum CP_TypeId)cp)->config_kind, type->group->id);
+            ok = 0;
+            continue;
+        }
+        type->records = 1;
+    }
+    if( !ok )
+        return 0;
+    /* The register each type's bands are made with, stored as its text: the
+     * band sink checks every band against it. */
+    for( int t = 0; t < server->type_count && ok; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+        char* text = NULL;
+        uint32_t size = 0;
+        int r;
+
+        if( !type->records )
+            continue;
+        r = read_register_file(ctx->srcdir, type->layout->name, &text, &size);
+        if( r < 0 )
+            ok = 0;
+        else if( r > 0 )
+        {
+            if( !TorirsPack_ServerAddRegister(server, type->layout->name, text, size) )
+                ok = 0;
+            free(text);
+        }
+    }
+    if( !ok )
+        return 0;
+
+    memset(&sink, 0, sizeof(sink));
+    sink.user = server;
+    sink.body = sink_body;
+    sink.band = sink_band;
+    unresolved_before = ctx->warn_unresolved_name;
+    cp_server_sink_set(&sink);
+    printf("Gathering the server records from %s\n", ctx->srcdir);
+    for( int t = 0; t < server->type_count && ok; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+        int total = 0;
+
+        if( !type->records )
+            continue;
+        if( cp_server_pack_type(ctx, (enum CP_TypeId)cp_type_by_name(type->layout->name), "",
+                                &total, &membership_errors) < 0 )
+        {
+            fprintf(stderr, "torirspack: %s: the server half did not pack (see above)\n",
+                    type->layout->name);
+            ok = 0;
+        }
+        records += type->bodies.count;
+    }
+    cp_server_sink_set(NULL);
+    if( !ok )
+        return 0;
+    printf("Gathered %d client body(ies); %d unresolved name(s), %d membership error(s)\n",
+           records, ctx->warn_unresolved_name - unresolved_before, membership_errors);
+    /* today's `pack --server-only` verdicts, in its order */
+    if( membership_errors )
+        printf("Membership: %d record(s) state a server field pack/<ns>.server does not "
+               "claim\n",
+               membership_errors);
+    if( !cp_defaults_verdict(ctx) )
+        return 0;
+    return ctx->warn_unresolved_name == unresolved_before && membership_errors == 0;
+}
+
+/* ---- building ------------------------------------------------------------- */
+
+static int
+entry_order(
+    const void* a,
+    const void* b)
+{
+    const struct ts_entry* x = a;
+    const struct ts_entry* y = b;
+
+    return x->id < y->id ? -1 : (x->id > y->id ? 1 : 0);
+}
+
+static int
+id_order(
+    const void* a,
+    const void* b)
+{
+    uint32_t x = *(const uint32_t*)a;
+    uint32_t y = *(const uint32_t*)b;
+
+    return x < y ? -1 : (x > y ? 1 : 0);
+}
+
+static int
+build_error(
+    int* errors,
+    const char* fmt,
+    ...)
+{
+    va_list args;
+
+    if( (*errors)++ < 20 )
+    {
+        va_start(args, fmt);
+        fprintf(stderr, "torirspack: ");
+        vfprintf(stderr, fmt, args);
+        fprintf(stderr, "\n");
+        va_end(args);
+    }
+    return 0;
+}
+
+/* One records type: merge bodies and bands by id, check them against the
+ * layout, and lay out its files and its client-id list. */
+static int
+ts_type_build(
+    struct TorirsPack_Server* server,
+    struct ts_type* t,
+    int* errors)
+{
+    const struct RSCache_PackRevType* layout = t->layout;
+    int capacity = t->bodies.count + t->bands.count + 1;
+    uint32_t* client = malloc((size_t)capacity * sizeof(*client));
+    int client_count = 0;
+    int b = 0;
+    int s = 0;
+    int listed = 0;
+    int no_body = 0;
+    int errors_before = *errors;
+
+    assert(client);
+    if( t->bodies.count > 1 )
+        qsort(t->bodies.items, (size_t)t->bodies.count, sizeof(struct ts_entry), entry_order);
+    if( t->bands.count > 1 )
+        qsort(t->bands.items, (size_t)t->bands.count, sizeof(struct ts_entry), entry_order);
+    t->file_ids = malloc((size_t)capacity * sizeof(*t->file_ids));
+    t->files = calloc((size_t)capacity, sizeof(*t->files));
+    t->file_sizes = malloc((size_t)capacity * sizeof(*t->file_sizes));
+    assert(t->file_ids);
+    assert(t->files);
+    assert(t->file_sizes);
+    while( b < t->bodies.count || s < t->bands.count )
+    {
+        const struct ts_entry* body = b < t->bodies.count ? &t->bodies.items[b] : NULL;
+        const struct ts_entry* band = s < t->bands.count ? &t->bands.items[s] : NULL;
+        const struct RSCache_PackRevRecord* record;
+        uint32_t id;
+        const char* name;
+
+        if( body && band && body->id != band->id )
+        {
+            if( body->id < band->id )
+                band = NULL;
+            else
+                body = NULL;
+        }
+        id = body ? body->id : band->id;
+        name = body ? body->name : band->name;
+        if( body )
+            b++;
+        if( band )
+            s++;
+        if( (body && b < t->bodies.count && t->bodies.items[b].id == id) ||
+            (band && s < t->bands.count && t->bands.items[s].id == id) )
+            build_error(errors, "%s: two records share id %u ([%s])", layout->name, id, name);
+        if( body && band && strcmp(body->name, band->name) != 0 )
+            build_error(errors, "%s %u: the body is [%s] and the band [%s]", layout->name, id,
+                        body->name, band->name);
+        record = RSCache_PackRevRecordNamed(layout, name);
+        if( !record )
+            build_error(errors, "%s [%s] (id %u) is not in any of the type's tables",
+                        layout->name, name, id);
+        else if( record->id != id )
+            build_error(errors, "%s [%s] is %u in the tree's names and %u in the layout",
+                        layout->name, name, id, record->id);
+        else if( !(record->outputs & server->bit) )
+            build_error(errors, "%s [%s]: no table the %s output lists names it", layout->name,
+                        name, server->config->outputs[server->output].name);
+        if( id == TORIRSPACK_DEFAULT_RECORD || id > TORIRSPACK_ID_MAX )
+            build_error(errors, "%s [%s]: id %u is reserved", layout->name, name, id);
+        if( !body )
+            no_body++;
+        t->file_ids[t->file_count] = id;
+        t->files[t->file_count] =
+            TorirsPack_RecordJoin(body ? body->data : NULL, body ? body->size : 0,
+                                  band ? band->data : NULL, band ? band->size : 0,
+                                  &t->file_sizes[t->file_count]);
+        t->file_count++;
+        if( record && (record->outputs & server->client_bits) )
+            client[client_count++] = id;
+    }
+    if( t->has_default )
+    {
+        /* In id order: below the server range, above every client id. */
+        int at = t->file_count;
+
+        while( at > 0 && t->file_ids[at - 1] > TORIRSPACK_DEFAULT_RECORD )
+        {
+            t->file_ids[at] = t->file_ids[at - 1];
+            t->files[at] = t->files[at - 1];
+            t->file_sizes[at] = t->file_sizes[at - 1];
+            at--;
+        }
+        t->file_ids[at] = TORIRSPACK_DEFAULT_RECORD;
+        t->files[at] = TorirsPack_RecordJoin(NULL, 0, t->default_section, t->default_size,
+                                             &t->file_sizes[at]);
+        t->file_count++;
+    }
+    /* A name a table lists with no block in the tree is left out, as today's
+     * pack leaves it out (docs/PACK_REVCONFIG.md, "Name tables"): counted. */
+    for( int i = 0; i < layout->record_count; i++ )
+    {
+        const struct RSCache_PackRevRecord* record = &layout->records[i];
+
+        if( (record->outputs & server->bit) &&
+            !bsearch(&record->id, t->file_ids, (size_t)t->file_count, sizeof(uint32_t),
+                     id_order) )
+            listed++;
+    }
+    if( listed )
+        printf("  %-11s %d name(s) the output lists have no record in the tree: left out\n",
+               layout->name, listed);
+    t->client_ids_size = 4 + 4 * (uint32_t)client_count;
+    t->client_ids = malloc(t->client_ids_size);
+    assert(t->client_ids);
+    TorirsPack_IdsEncode(client, client_count, t->client_ids, t->client_ids_size);
+    free(client);
+    printf("  %-11s %6d record(s) (%d with a server section, %d without a client body)%s, "
+           "%d client-visible\n",
+           layout->name, t->file_count - t->has_default, t->bands.count, no_body,
+           t->has_default ? " + [default]" : "", client_count);
+    return *errors == errors_before;
+}
+
+/* ---- the source PackBuild reads ------------------------------------------- */
+
+/* The index of the server output whose pack file is `<scripts>/scripts.pack`:
+ * one group per script, group id = script id, its blob the group's one file. */
+static void
+ts_find_scripts_index(
+    struct TorirsPack_Server* server,
+    int* errors)
+{
+    char want[1200];
+    char* want_real;
+
+    snprintf(want, sizeof(want), "%s/%s", server->scripts_dir, TORIRSPACK_SCRIPTS_PACK);
+    want_real = realpath(want, NULL);
+    if( !want_real )
+    {
+        build_error(errors, "%s: missing (sscompile writes it with the blobs)", want);
+        return;
+    }
+    for( int i = 0; i < server->config->index_count && !server->scripts_index; i++ )
+    {
+        const struct RSCache_PackRevIndex* index = &server->config->indexes[i];
+
+        for( int p = 0; p < index->pack_count; p++ )
+        {
+            char* real;
+
+            if( index->packs[p].output != server->output )
+                continue;
+            real = realpath(index->packs[p].path, NULL);
+            if( real && strcmp(real, want_real) == 0 )
+                server->scripts_index = index;
+            free(real);
+        }
+    }
+    if( !server->scripts_index )
+        build_error(errors, "[sources] scripts is %s, and no index of the %s output names %s "
+                            "as its pack file",
+                    server->scripts_dir, server->config->outputs[server->output].name, want);
+    else
+    {
+        const struct RSCache_PackRevIndex* index = server->scripts_index;
+
+        for( int g = 0; g < index->group_count; g++ )
+        {
+            if( index->groups[g].type )
+                build_error(errors, "the scripts index %u holds a type (%s)", index->id,
+                            index->groups[g].name);
+            else if( (int64_t)index->groups[g].id >= server->scripts_entry_count )
+                build_error(errors, "script %u %s is past the %d ids scripts.info states",
+                            index->groups[g].id, index->groups[g].name,
+                            server->scripts_entry_count);
+        }
+        printf("  scripts    index %u: %d script(s) of %d id(s), compiler version %d, %s\n",
+               index->id, index->group_count, server->scripts_entry_count,
+               server->scripts_version, server->scripts_dbg ? "script.dbg" : "no script.dbg");
+    }
+    free(want_real);
+}
+
+/* Does the output list a group of this name (in any index)? */
+static int
+ts_output_has_group(
+    const struct TorirsPack_Server* server,
+    const char* name)
+{
+    for( int i = 0; i < server->config->index_count; i++ )
+    {
+        const struct RSCache_PackRevIndex* index = &server->config->indexes[i];
+
+        if( !(index->outputs & server->bit) )
+            continue;
+        for( int g = 0; g < index->group_count; g++ )
+        {
+            if( (index->groups[g].outputs & server->bit) && index->groups[g].name &&
+                strcmp(index->groups[g].name, name) == 0 )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+struct ts_source
+{
+    struct TorirsPack_Server* server;
+};
+
+static struct ts_type*
+ts_type_of_group(
+    struct TorirsPack_Server* server,
+    const struct RSCache_PackRevGroup* group)
+{
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        if( server->types[t].group == group )
+            return &server->types[t];
+    }
+    return NULL;
+}
+
+/* Does `index` hold a two-section records type? Its other types are then an
+ * error, not name tables, and it stores no name hashes. */
+static int
+index_has_records(
+    const struct TorirsPack_Server* server,
+    const struct RSCache_PackRevIndex* index)
+{
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        if( server->types[t].index == index && server->types[t].records )
+            return 1;
+    }
+    return 0;
+}
+
+static int
+src_fail(
+    struct RSCache_PackRevError* err,
+    const struct RSCache_PackRevGroup* group,
+    const char* fmt,
+    ...)
+{
+    va_list args;
+
+    snprintf(err->file, sizeof(err->file), "%s", group->pack ? group->pack : "");
+    err->line = group->line;
+    va_start(args, fmt);
+    vsnprintf(err->message, sizeof(err->message), fmt, args);
+    va_end(args);
+    return 0;
+}
+
+static int
+src_open_group(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    struct RSCache_PackGroupFormat* format,
+    struct RSCache_PackRevError* err)
+{
+    struct TorirsPack_Server* server = ((struct ts_source*)ctx)->server;
+    const struct RSCache_PackRevGroup* group = ref->group;
+    struct ts_type* t = ts_type_of_group(server, group);
+
+    if( server->scripts_index && ref->index == server->scripts_index )
+        return 1; /* one file, id 0: the blob */
+    if( t && t->records )
+    {
+        format->file_count = t->file_count;
+        format->file_ids = t->file_ids;
+        if( t->file_count == 0 )
+            return src_fail(err, group, "%s: the tree has no record of this type",
+                            group->name);
+        return 1;
+    }
+    if( t )
+    {
+        if( index_has_records(server, ref->index) )
+            return src_fail(err, group, "%s is a type the server's packer cannot encode "
+                                        "(not one of cachepack's config types)",
+                            group->name);
+        return 1; /* a name table: the layout's records, by id (the default) */
+    }
+    if( strcmp(group->name, TORIRSPACK_GROUP_STAMP) == 0 )
+        return 1;
+    if( strcmp(group->name, TORIRSPACK_GROUP_CLIENT_IDS) == 0 )
+    {
+        format->file_count = server->client_id_group_count;
+        format->file_ids = server->client_id_groups;
+        return 1;
+    }
+    if( strcmp(group->name, TORIRSPACK_GROUP_SCRIPTS) == 0 && server->scripts_dir )
+    {
+        format->file_count = server->scripts_file_count;
+        format->file_ids = server->scripts_files;
+        return 1;
+    }
+    if( strcmp(group->name, TORIRSPACK_GROUP_FIELDS) == 0 )
+    {
+        format->file_count = server->register_group_count;
+        format->file_ids = server->register_groups;
+        if( server->register_group_count == 0 )
+            return src_fail(err, group, "%s: no type of this output has a register",
+                            group->name);
+        return 1;
+    }
+    if( ts_extra_named(server, group->name) )
+    {
+        const struct ts_extra* extra = ts_extra_named(server, group->name);
+
+        format->file_count = extra->file_count;
+        format->file_ids = extra->ids;
+        return 1;
+    }
+    return src_fail(err, group, "the server output has no source for group %s", group->name);
+}
+
+static int
+src_file(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    uint32_t file_id,
+    const struct RSCache_PackRevRecord* record,
+    const uint8_t** data,
+    uint32_t* size,
+    struct RSCache_PackRevError* err)
+{
+    struct TorirsPack_Server* server = ((struct ts_source*)ctx)->server;
+    const struct RSCache_PackRevGroup* group = ref->group;
+    struct ts_type* t = ts_type_of_group(server, group);
+
+    if( server->scripts_index && ref->index == server->scripts_index )
+    {
+        char path[1300];
+        size_t name_length = strlen(group->name);
+        int r;
+
+        free(server->blob);
+        server->blob = NULL;
+        snprintf(path, sizeof(path), "%s/%s/%u", server->scripts_dir, TORIRSPACK_SCRIPTS_BLOBS,
+                 group->id);
+        r = read_whole_file(path, &server->blob, size);
+        if( r <= 0 || *size == 0 )
+            return src_fail(err, group, "%s: %s", path,
+                            r == 0 ? "missing" : (r < 0 ? "does not read" : "empty"));
+        /* A script's body starts with its own name: the pack line and the
+         * blob must be one script. */
+        if( *size <= name_length || memcmp(server->blob, group->name, name_length) != 0 ||
+            server->blob[name_length] != 0 )
+            return src_fail(err, group, "%s is not script %s's body (it names another)", path,
+                            group->name);
+        server->scripts_written++;
+        *data = server->blob;
+        return 1;
+    }
+    if( t && t->records )
+    {
+        const uint32_t* at = bsearch(&file_id, t->file_ids, (size_t)t->file_count,
+                                     sizeof(uint32_t), id_order);
+
+        if( !at )
+            return src_fail(err, group, "%s: no file %u", group->name, file_id);
+        *data = t->files[at - t->file_ids];
+        *size = t->file_sizes[at - t->file_ids];
+        return 1;
+    }
+    if( t )
+    {
+        if( !record )
+            return src_fail(err, group, "%s: no name %u", group->name, file_id);
+        *data = (const uint8_t*)record->name;
+        *size = (uint32_t)strlen(record->name);
+        return 1;
+    }
+    if( strcmp(group->name, TORIRSPACK_GROUP_STAMP) == 0 )
+    {
+        *data = (const uint8_t*)server->stamp_text;
+        *size = server->stamp_size;
+        return 1;
+    }
+    if( strcmp(group->name, TORIRSPACK_GROUP_SCRIPTS) == 0 )
+    {
+        if( file_id == TORIRSPACK_SCRIPTS_FILE_INFO )
+        {
+            *data = server->scripts_info;
+            *size = TORIRSPACK_SCRIPTS_INFO_SIZE;
+            return 1;
+        }
+        if( file_id == TORIRSPACK_SCRIPTS_FILE_INDEX )
+        {
+            put32(server->scripts_index_id, server->scripts_index->id);
+            *data = server->scripts_index_id;
+            *size = 4;
+            return 1;
+        }
+        *data = server->scripts_dbg;
+        *size = server->scripts_dbg_size;
+        return 1;
+    }
+    if( ts_extra_named(server, group->name) )
+    {
+        const struct ts_extra* extra = ts_extra_named(server, group->name);
+
+        for( int f = 0; f < extra->file_count; f++ )
+        {
+            if( extra->ids[f] == file_id )
+            {
+                *data = extra->data[f];
+                *size = extra->sizes[f];
+                return 1;
+            }
+        }
+        return src_fail(err, group, "%s: no file %u", group->name, file_id);
+    }
+    /* client_ids and fields: file id = a records type's group id */
+    for( int k = 0; k < server->type_count; k++ )
+    {
+        struct ts_type* type = &server->types[k];
+
+        if( !type->records || type->group->id != file_id )
+            continue;
+        if( strcmp(group->name, TORIRSPACK_GROUP_FIELDS) == 0 )
+        {
+            if( !type->reg )
+                break;
+            *data = (const uint8_t*)type->register_text;
+            *size = type->register_size;
+            return 1;
+        }
+        *data = type->client_ids;
+        *size = type->client_ids_size;
+        return 1;
+    }
+    return src_fail(err, group, "%s: no file %u", group->name, file_id);
+}
+
+static void
+src_index_format(
+    void* ctx,
+    const struct RSCache_PackRevConfig* config,
+    int output,
+    const struct RSCache_PackRevIndex* index,
+    struct RSCache_PackIndexFormat* format)
+{
+    struct TorirsPack_Server* server = ctx;
+
+    format->protocol = 7;
+    format->named = !index_has_records(server, index);
+}
+
+int
+TorirsPack_ServerBuild(
+    struct TorirsPack_Server* server,
+    const struct RSCache_PackStamp* stamp,
+    const char* out_dir,
+    uint32_t* out_master_crc,
+    struct RSCache_PackRevError* err)
+{
+    struct RSCache_PackSource source;
+    struct RSCache_PackBuildOptions options;
+    struct ts_source state;
+    int errors = 0;
+    int length;
+    int ok;
+
+    assert(server);
+    assert(stamp);
+    assert(out_dir);
+    assert(out_master_crc);
+    assert(err);
+    memset(err, 0, sizeof(*err));
+
+    printf("Laying out the %s output\n", server->config->outputs[server->output].name);
+    free(server->client_id_groups);
+    server->client_id_groups = malloc(((size_t)server->type_count + 1) * sizeof(uint32_t));
+    assert(server->client_id_groups);
+    server->client_id_group_count = 0;
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+
+        if( !type->records )
+            continue;
+        ts_type_files_free(type);
+        ts_type_build(server, type, &errors);
+        server->client_id_groups[server->client_id_group_count++] = type->group->id;
+    }
+    qsort(server->client_id_groups, (size_t)server->client_id_group_count, sizeof(uint32_t),
+          id_order);
+    free(server->register_groups);
+    server->register_groups = malloc(((size_t)server->type_count + 1) * sizeof(uint32_t));
+    assert(server->register_groups);
+    server->register_group_count = 0;
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        if( server->types[t].records && server->types[t].reg )
+            server->register_groups[server->register_group_count++] = server->types[t].group->id;
+    }
+    if( server->register_group_count > 1 )
+        qsort(server->register_groups, (size_t)server->register_group_count, sizeof(uint32_t),
+              id_order);
+    server->scripts_index = NULL;
+    server->scripts_written = 0;
+    if( server->scripts_dir )
+    {
+        ts_find_scripts_index(server, &errors);
+        if( !ts_output_has_group(server, TORIRSPACK_GROUP_SCRIPTS) )
+            build_error(&errors, "the layout packs scripts, and the %s output lists no `%s` "
+                                 "group for their count and compiler version",
+                        server->config->outputs[server->output].name, TORIRSPACK_GROUP_SCRIPTS);
+    }
+    else if( ts_output_has_group(server, TORIRSPACK_GROUP_SCRIPTS) )
+        build_error(&errors, "the %s output lists a `%s` group, and the layout names no "
+                             "[sources] scripts directory to fill it from",
+                    server->config->outputs[server->output].name, TORIRSPACK_GROUP_SCRIPTS);
+    if( server->register_group_count > 0 && !ts_output_has_group(server, TORIRSPACK_GROUP_FIELDS) )
+        build_error(&errors,
+                    "%d type(s) have a register, and the %s output lists no `%s` group to hold "
+                    "it (the server-only index's pack file, docs/PACK_REVCONFIG.md)",
+                    server->register_group_count, server->config->outputs[server->output].name,
+                    TORIRSPACK_GROUP_FIELDS);
+    for( int e = 0; e < server->extra_count; e++ )
+    {
+        if( !ts_output_has_group(server, server->extras[e].name) )
+            build_error(&errors, "the %s output lists no `%s` group to hold what the build "
+                                 "gathered for it",
+                        server->config->outputs[server->output].name, server->extras[e].name);
+    }
+    for( int i = 1; i < server->client_id_group_count; i++ )
+    {
+        if( server->client_id_groups[i] == server->client_id_groups[i - 1] )
+            build_error(&errors, "two config types share group %u", server->client_id_groups[i]);
+    }
+    if( errors )
+    {
+        snprintf(err->message, sizeof(err->message),
+                 "%d record(s) do not agree with the layout (the first are above)", errors);
+        return 0;
+    }
+
+    length = RSCache_PackStampWrite(stamp, server->stamp_text, sizeof(server->stamp_text));
+    assert(length > 0 && (size_t)length < sizeof(server->stamp_text));
+    server->stamp_size = (uint32_t)length;
+
+    memset(&state, 0, sizeof(state));
+    state.server = server;
+    memset(&source, 0, sizeof(source));
+    source.ctx = &state;
+    source.open_group = src_open_group;
+    source.file = src_file;
+    memset(&options, 0, sizeof(options));
+    options.ctx = server;
+    options.index_format = src_index_format;
+    ok = RSCache_PackBuild(server->config, server->config->outputs[server->output].name, &source,
+                           out_dir, &options, out_master_crc, err);
+    return ok;
+}

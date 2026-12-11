@@ -43,6 +43,7 @@
 #include "torirs_server_shop.h"
 #include "torirs_server_control.h"
 #include "torirs_server_debug.h"
+#include "torirs_server_servcache.h"
 
 #include "ss_meta.h"
 #include "ss_opcode.h"
@@ -598,6 +599,15 @@ ToriRSServer_ScriptsStampText(
 
     assert(srv);
     assert(out);
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* The scripts are the server cache's: its stamp names them. */
+        if( !srv->scripts_ok )
+            snprintf(out, cap, "%s", "");
+        else
+            ToriRSServer_ServCacheStampText(ToriRSServer_ServCacheEnv(), out, cap);
+        return;
+    }
     stamp = scripts_stamp_slot(srv, 0);
     if( !srv->scripts_ok || !stamp )
     {
@@ -788,6 +798,23 @@ ToriRSServer_ScriptsReload(
         *out_changed = 0;
     if( why && why_cap )
         why[0] = '\0';
+
+    /* Booted from the server cache: its scripts are one build's, and nothing
+     * rebuilds part of one. Refused, never read from `dir`'s script.dat. */
+    if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
+    {
+        fprintf(stderr,
+                "torirsserver: script reload REFUSED: the scripts came from the server cache %s "
+                "(%s); hot reload of them is not supported yet. Rebuild it with `torirspack "
+                "build` and restart (%s was not read)\n",
+                ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
+        if( why )
+            snprintf(why, why_cap,
+                     "script hot reload is not supported when the server boots from the server "
+                     "cache %s; rebuild it and restart",
+                     ToriRSServer_ServCacheEnv());
+        return 0;
+    }
 
     /* Nothing running yet: a reload is a load, with all of its checks. */
     if( !srv->scripts_ok )
@@ -990,6 +1017,12 @@ ToriRSServer_ScriptsLoad(
      * the last one finishes). The same script.dat is still a no-op; a login
      * never sits behind a 40k-script decode for nothing.
      */
+    if( srv->scripts_ok && ToriRSServer_ServCacheEnv() )
+    {
+        /* One table per boot from the server cache (ToriRSServer_ScriptsReload
+         * refuses to swap one in); `dir` is not read. */
+        return srv->scripts->loaded > 0 ? srv->scripts->loaded : 1;
+    }
     if( srv->scripts_ok )
     {
         if( scripts_stamp_same(srv, dir) )
@@ -1008,9 +1041,29 @@ ToriRSServer_ScriptsLoad(
     assert(srv->script_env);
 
     SSVM_ErrorClear(&err);
-    /* Shared while the two files are read, so a build swapping in a new
-     * script.dat/script.idx pair is never seen half-done (ssc_build.c). */
+    if( ToriRSServer_ServCacheEnv() )
     {
+        /* Every script from the server cache (its scripts index, the `scripts`
+         * group's header and script.dbg); script.dat/script.idx at `dir` are
+         * not read, and nothing falls back to them. */
+        fprintf(stderr,
+                "torirsserver: scripts from the server cache %s (%s); the script pack at %s is "
+                "not read\n",
+                ToriRSServer_ServCacheEnv(), TORIRSSERVER_SERVCACHE_ENV, dir);
+        dir = ToriRSServer_ServCacheEnv();
+        {
+            /* Shared, as the boot holds it over the records: `torirspack
+             * build` holds it exclusive while it writes the directory. */
+            long lock = ToriRSServer_PackLockShared(dir);
+
+            loaded = ToriRSServer_ServCacheScriptsLoad(dir, srv->scripts, &err);
+            ToriRSServer_PackUnlock(lock);
+        }
+    }
+    else
+    {
+        /* Shared while the two files are read, so a build swapping in a new
+         * script.dat/script.idx pair is never seen half-done (ssc_build.c). */
         long lock = ToriRSServer_PackLockShared(dir);
 
         loaded = SSVM_ProviderLoadDir(srv->scripts, dir, &err);
@@ -1106,6 +1159,17 @@ ToriRSServer_ScriptsLoad(
      * your own shows up in the list by name. A pack with no manifest is held to
      * the old whole-tree mtime rule below.
      */
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* The cache carries no per-unit manifest and no script.dat mtime to
+         * hold the tree to: staleness against the content tree is NOT checked
+         * in this mode (not supported yet). */
+        fprintf(stderr,
+                "torirsserver: script staleness against the content tree is not checked: the "
+                "server cache records no build manifest (not supported yet with %s)\n",
+                TORIRSSERVER_SERVCACHE_ENV);
+        goto checked;
+    }
     {
         int stale = ToriRSServer_PackCheck("script pack", dir, ToriRSServer_BootContentDir());
 
@@ -1196,7 +1260,8 @@ checked:
      * cannot wait for a session to notice it — the timer has to fire first, and
      * a quest-completion queue does not fire until somebody finishes the quest. */
     ToriRSServer_ScriptsReportScriptIdArgs(srv);
-    scripts_stamp_record(srv, dir);
+    if( !ToriRSServer_ServCacheEnv() )
+        scripts_stamp_record(srv, dir);
     return srv->scripts->loaded;
 }
 
@@ -6471,20 +6536,35 @@ sound_synth_ticklog(
 
 /*
  * The player a player-variable op addresses. `.%name` is the SECONDARY
- * player's variable: the compiler sets bit 16 of the var op's operand
- * (ssc_compile.c, "Var ops carry the flag in bit 16"), and var opcodes sit
+ * player's variable: the compiler sets a flag bit in the var op's operand
+ * (bit 30, or bit 16 in a pack from compiler version 27; SSVM_VarOperandSecondary
+ * reads whichever the pack's compiler wrote), and var opcodes sit
  * below 100, so the VM's per-command dot latch never sees it. Masked off and
  * ignored, a `.%varp` read the PRIMARY player -- in an npc's timer, which has
  * none, a NULL one: every Verzik P3 seed segfaulted on
  * `~tob_dbg_attack`'s `.%varp7555_tob_dbg_attacks` under `.huntnext`
  * (2026-10-09).
  */
+/* The id the current var op's operand names, 32 bits wide (the operand's
+ * layout is the pack's compiler version's: ssvm_script.h). */
+static int
+var_operand_id(const struct SSVM_State* state)
+{
+    return SSVM_VarOperandId(state->script, state->script->int_operands[state->pc]);
+}
+
+static int
+var_operand_secondary(const struct SSVM_State* state)
+{
+    return SSVM_VarOperandSecondary(state->script, state->script->int_operands[state->pc]);
+}
+
 static struct ToriRSServerPlayer*
 var_player(
     struct SSVM_State* state,
     struct ToriRSServerPlayer* player)
 {
-    if( state->script->int_operands[state->pc] & (1 << 16) )
+    if( var_operand_secondary(state) )
         return (struct ToriRSServerPlayer*)SSVM_ActiveSlot(state, SSVM_ENT_PLAYER, SSVM_SECONDARY);
     return player;
 }
@@ -6505,8 +6585,8 @@ var_player_missing(
         return 0;
     SSVM_Abort(state, "%s: %s%s %d read or written with no %s player bound",
         state->script->name ? state->script->name : "?",
-        (state->script->int_operands[state->pc] & (1 << 16)) ? "." : "", kind, id,
-        (state->script->int_operands[state->pc] & (1 << 16)) ? "secondary" : "primary");
+        var_operand_secondary(state) ? "." : "", kind, id,
+        var_operand_secondary(state) ? "secondary" : "primary");
     return 1;
 }
 
@@ -6530,17 +6610,30 @@ enum
     QUEST_PROGRESS_VARBITS = 0x10000
 };
 
-static int32_t g_quest_progress_varp[TORIRSSERVER_VARP_COUNT];
+/* Indexed by varp slot and varbit slot (torirs_server_idslot.h). */
+static int32_t g_quest_progress_varp[TORIRSSERVER_VARP_SLOTS];
 static int32_t g_quest_progress_varbit[QUEST_PROGRESS_VARBITS];
 static const struct ToriRSServerEnumDef* g_quest_progress_from[2];
 static int g_quest_progress_count[2] = { -1, -1 };
+
+/* A client-range varbit keeps its own id as its index, exactly as before (the
+ * table is not tied to the pack's varbit load); a server-only one takes its
+ * slot past the pack's client range. */
+static int
+quest_progress_varbit_slot(int varbit)
+{
+    if( varbit >= 0 && varbit < TORIRSSERVER_ID_SERVER_BASE )
+        return varbit;
+    return ToriRSServer_VarbitSlot(varbit);
+}
 
 static void
 quest_progress_map_load(
     const char* symbol,
     int which,
     int32_t* map,
-    int capacity)
+    int capacity,
+    int (*slot_of)(int id))
 {
     const struct ToriRSServerEnumDef* def = ToriRSServer_ContentEnum(symbol);
     int count = def ? def->count : 0;
@@ -6550,9 +6643,11 @@ quest_progress_map_load(
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
     {
-        assert(def->values[i].key >= 0);
-        assert(def->values[i].key < capacity);
-        map[def->values[i].key] = def->values[i].value + 1;
+        int const slot = slot_of(def->values[i].key);
+
+        assert(slot >= 0);
+        assert(slot < capacity);
+        map[slot] = def->values[i].value + 1;
     }
     g_quest_progress_from[which] = def;
     g_quest_progress_count[which] = count;
@@ -6573,17 +6668,20 @@ quest_progress_written(
         return;
     if( is_varbit )
     {
+        int const slot = quest_progress_varbit_slot(var);
+
         quest_progress_map_load("quest_progress_varbit", 1, g_quest_progress_varbit,
-                                QUEST_PROGRESS_VARBITS);
-        if( var < 0 || var >= QUEST_PROGRESS_VARBITS )
+                                QUEST_PROGRESS_VARBITS, quest_progress_varbit_slot);
+        if( slot < 0 || slot >= QUEST_PROGRESS_VARBITS )
             return;
-        row_plus1 = g_quest_progress_varbit[var];
+        row_plus1 = g_quest_progress_varbit[slot];
     }
     else
     {
         quest_progress_map_load("quest_progress_varp", 0, g_quest_progress_varp,
-                                TORIRSSERVER_VARP_COUNT);
-        row_plus1 = g_quest_progress_varp[var];
+                                TORIRSSERVER_VARP_SLOTS, ToriRSServer_VarpSlot);
+        assert(ToriRSServer_VarpSlot(var) >= 0);
+        row_plus1 = g_quest_progress_varp[ToriRSServer_VarpSlot(var)];
     }
     if( row_plus1 == 0 )
         return;
@@ -7663,9 +7761,9 @@ script_command(
 
     case SS_OP_PUSH_VARP:
     {
-        int varp = state->script->int_operands[state->pc] & 0xffff;
+        int varp = var_operand_id(state);
 
-        if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+        if( ToriRSServer_VarpSlot(varp) < 0 )
         {
             SSVM_Abort(state, "varp %d is outside the mock's range", varp);
             return 1;
@@ -7683,12 +7781,12 @@ script_command(
 
     case SS_OP_POP_VARP:
     {
-        int varp = state->script->int_operands[state->pc] & 0xffff;
+        int varp = var_operand_id(state);
         int32_t value;
 
         if( !SSVM_PopInt(state, &value) )
             return 1;
-        if( varp < 0 || varp >= TORIRSSERVER_VARP_COUNT )
+        if( ToriRSServer_VarpSlot(varp) < 0 )
         {
             SSVM_Abort(state, "varp %d is outside the mock's range", varp);
             return 1;
@@ -7733,26 +7831,26 @@ script_command(
     case SS_OP_PUSH_VARN:
     {
         struct ToriRSServerNpc* npc = active_npc(state);
-        int varn = state->script->int_operands[state->pc] & 0xffff;
+        int varn = var_operand_id(state);
 
         if( !npc )
         {
             SSVM_Abort(state, "push_varn with no active npc");
             return 1;
         }
-        if( varn < 0 || varn >= TORIRSSERVER_NPC_VAR_MAX )
+        if( ToriRSServer_VarnSlot(varn) < 0 )
         {
             SSVM_Abort(state, "varn %d is outside the mock's range", varn);
             return 1;
         }
-        SSVM_PushInt(state, npc->script_vars[varn]);
+        SSVM_PushInt(state, npc->script_vars[ToriRSServer_VarnSlot(varn)]);
         return 1;
     }
 
     case SS_OP_POP_VARN:
     {
         struct ToriRSServerNpc* npc = active_npc(state);
-        int varn = state->script->int_operands[state->pc] & 0xffff;
+        int varn = var_operand_id(state);
         int32_t value;
 
         if( !SSVM_PopInt(state, &value) )
@@ -7762,12 +7860,12 @@ script_command(
             SSVM_Abort(state, "pop_varn with no active npc");
             return 1;
         }
-        if( varn < 0 || varn >= TORIRSSERVER_NPC_VAR_MAX )
+        if( ToriRSServer_VarnSlot(varn) < 0 )
         {
             SSVM_Abort(state, "varn %d is outside the mock's range", varn);
             return 1;
         }
-        npc->script_vars[varn] = value;
+        npc->script_vars[ToriRSServer_VarnSlot(varn)] = value;
         return 1;
     }
 
@@ -7789,30 +7887,30 @@ script_command(
      */
     case SS_OP_PUSH_VARS:
     {
-        int vars = state->script->int_operands[state->pc] & 0xffff;
+        int vars = var_operand_id(state);
 
-        if( vars < 0 || vars >= TORIRSSERVER_VARS_COUNT )
+        if( ToriRSServer_VarsSlot(vars) < 0 )
         {
             SSVM_Abort(state, "vars %d is outside the mock's range", vars);
             return 1;
         }
-        SSVM_PushInt(state, srv->vars[vars]);
+        SSVM_PushInt(state, srv->vars[ToriRSServer_VarsSlot(vars)]);
         return 1;
     }
 
     case SS_OP_POP_VARS:
     {
-        int vars = state->script->int_operands[state->pc] & 0xffff;
+        int vars = var_operand_id(state);
         int32_t value;
 
         if( !SSVM_PopInt(state, &value) )
             return 1;
-        if( vars < 0 || vars >= TORIRSSERVER_VARS_COUNT )
+        if( ToriRSServer_VarsSlot(vars) < 0 )
         {
             SSVM_Abort(state, "vars %d is outside the mock's range", vars);
             return 1;
         }
-        srv->vars[vars] = value;
+        srv->vars[ToriRSServer_VarsSlot(vars)] = value;
         return 1;
     }
 
@@ -17459,8 +17557,8 @@ script_command(
      */
     /*
      * The varbit id is the *operand*, exactly as it is for PUSH_VARP/POP_VARP —
-     * `%name` compiles to one instruction carrying the id, with `1 << 16` set
-     * for the `.%name` secondary-player form (ssc_compile.c `resolve_variable`).
+     * `%name` compiles to one instruction carrying the id, with a flag bit set
+     * for the `.%name` secondary-player form (var_operand_id / ssvm_script.h).
      *
      * Both of these used to pop the id off the int stack instead. That is not a
      * near miss: PUSH_VARBIT pops nothing per ss_meta.gen.h, so it underflowed;
@@ -17471,7 +17569,7 @@ script_command(
      */
     case SS_OP_PUSH_VARBIT:
     {
-        int varbit_id = state->script->int_operands[state->pc] & 0xffff;
+        int varbit_id = var_operand_id(state);
         struct ToriRSServerPlayer* target = var_player(state, player);
 
         if( var_player_missing(state, target, "%varbit", varbit_id) )
@@ -17482,7 +17580,7 @@ script_command(
 
     case SS_OP_POP_VARBIT:
     {
-        int varbit_id = state->script->int_operands[state->pc] & 0xffff;
+        int varbit_id = var_operand_id(state);
         int32_t value;
 
         if( !SSVM_PopInt(state, &value) )

@@ -26,7 +26,7 @@
  *
  * Every build writes `<out>/pack.manifest` (what the server checks staleness
  * against, and what a hot reload diffs) and `<out>/pack.log` (one line per
- * unit and why).
+ * unit and why), and the scripts as blobs (SSC_BlobsWrite, below).
  */
 
 #include "ssc.h"
@@ -69,6 +69,69 @@ struct SSC_BuildOptions
     /** Decide what would compile and print it; change nothing. */
     int dry_run;
 };
+
+/*
+ * The scripts as blobs, beside script.dat (docs/PACK_REVCONFIG.md, "Scripts"):
+ * what the server's packer (src/torirspack) packs into the server cache's
+ * scripts index. Every build writes them; script.dat and script.idx are
+ * unchanged by them.
+ *
+ *   <out>/blobs/<id>      one compiled script: its body bytes exactly as they
+ *                         sit in script.dat (SSVM_ScriptEncode's). Named by
+ *                         the decimal script id, not the name: names hold `:`
+ *                         (`[if_button,tanner:tanning_a_1]`), which Windows
+ *                         refuses in a file name, and differ in case alone on
+ *                         file systems that fold it.
+ *   <out>/scripts.pack    the scripts index's pack file: comment lines, then
+ *                         `<id> = <name>` per script, ascending, every id
+ *                         pinned (bytecode calls a script by id, so the
+ *                         compiler owns them). The name is spelled exactly as
+ *                         declared, brackets and commas included: a pack-file
+ *                         name may hold anything but whitespace, `=`, `@` and
+ *                         `;`, and a script name that holds one of those is
+ *                         refused here rather than respelled.
+ *   <out>/scripts.info    8 bytes, script.dat's own header: i32 entry_count
+ *                         (ids, the empty slots of retired scripts included),
+ *                         i32 compiler_version (SSVM_COMPILER_VERSION).
+ *
+ * A blob is rewritten only when its bytes changed; a numbered blob of a script
+ * that no longer exists is removed. The pack file and the info are rewritten
+ * only when their text changes.
+ */
+#define SSC_BLOB_DIR "blobs"
+#define SSC_BLOB_PACK "scripts.pack"
+#define SSC_BLOB_INFO "scripts.info"
+
+struct SSC_BlobScript
+{
+    int32_t id;
+    const char* name;
+    const uint8_t* bytes;
+    uint32_t length;
+};
+
+struct SSC_BlobStats
+{
+    int written;
+    int unchanged;
+    int removed;
+};
+
+/** Write the blobs above into `out` for `scripts` (`count` of them, ascending
+ *  by id, each with bytes). 1, or 0 having printed why (a file that cannot be
+ *  written, a name the pack file cannot spell, ids out of order). */
+int
+SSC_BlobsWrite(
+    const char* out,
+    const struct SSC_BlobScript* scripts,
+    int count,
+    int32_t entry_count,
+    int32_t compiler_version,
+    struct SSC_BlobStats* stats);
+
+/** 1 when a script name can be a pack-file name as it is. */
+int
+SSC_BlobNameOk(const char* name);
 
 /** Returns 0 on success; 1 on a compile error; 2 on a usage or I/O error. */
 int

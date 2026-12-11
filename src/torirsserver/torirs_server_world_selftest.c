@@ -1337,6 +1337,7 @@ selftest_drop_player(struct ToriRSServerPlayer* player)
     ToriRSServer_BankShutdownPlayer(player);
     ToriRSServer_ContainerShutdownPlayer(player);
     ToriRSServer_VarpsFree(&player->varps);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
     ToriRSServer_WorldInputFree(player);
     player->active = 0;
 }
@@ -2937,6 +2938,653 @@ selftest_clear_inv(struct ToriRSServerPlayer* player)
         player->inv[i].count = 0;
     }
     player->inv_dirty = 0xfffffffu;
+}
+
+/* Write `text` as the save at `path`. 1 on success. */
+static int
+selftest_write_save(
+    const char* path,
+    const char* text)
+{
+    FILE* file = fopen(path, "wb");
+    size_t length = strlen(text);
+    int ok;
+
+    if( !file )
+        return 0;
+    ok = fwrite(text, 1, length, file) == length;
+    fclose(file);
+    return ok;
+}
+
+/* 1 when the save at `path` contains `needle`. */
+static int
+selftest_save_has(
+    const char* path,
+    const char* needle)
+{
+    FILE* file = fopen(path, "rb");
+    char text[16384];
+    size_t length;
+
+    if( !file )
+        return 0;
+    length = fread(text, 1, sizeof(text) - 1, file);
+    fclose(file);
+    text[length] = '\0';
+    return strstr(text, needle) != NULL;
+}
+
+/* The index of the held line `section` / `key`, or -1. */
+static int
+selftest_kept_find(
+    const struct ToriRSServerPlayer* player,
+    const char* section,
+    const char* key)
+{
+    for( int i = 0; i < player->save_kept.count; i++ )
+        if( strcmp(player->save_kept.lines[i].section, section) == 0 &&
+            strcmp(player->save_kept.lines[i].key, key) == 0 )
+            return i;
+    return -1;
+}
+
+static void
+selftest_clear_inv_vars(struct ToriRSServerPlayer* player)
+{
+    selftest_clear_inv(player);
+    for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
+        ToriRSServer_ItemClearVars(&player->inv[i]);
+}
+
+/*
+ * Where a held line comes back, and what follows it (review of the first
+ * version, 2026-12-10):
+ *   - a held line is placed after every regular section, wherever in the
+ *     file the regular one is: an offline editor appends a missing [inv] at
+ *     the end, after [kept.inv], and the regular line wrote over the slot the
+ *     held item had just taken;
+ *   - an item var follows its item: a held var names its owner, and a var of
+ *     a held item is held with it (it was set on the empty slot and lost);
+ *   - a stackable joins its stack; a held varp does not go over a newer one;
+ *   - several held houses keep apart (`poh_rooms.<n>`): a flat list read a
+ *     house with no decorations and the next one's as one house.
+ */
+static void
+selftest_save_kept_placement(
+    struct ToriRSServerPlayer* player,
+    const char* path,
+    int coins,
+    int sword,
+    int dagger,
+    int garden)
+{
+    char text[1024];
+    int line;
+
+    /* ---- a held line goes around a regular section after it ---------- */
+    selftest_clear_inv_vars(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n"
+                                             "[kept.inv]\n0 = bronze_sword 1\n"
+                                             "[inv]\n0 = bronze_dagger 1\n"),
+                   "the held-before-regular fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[0].obj_id == dagger && player->inv[1].obj_id == sword,
+                   "the regular line keeps its slot and the held one takes the next (slot 0 "
+                   "%d, slot 1 %d)",
+                   player->inv[0].obj_id, player->inv[1].obj_id);
+
+    /* ---- a stackable joins its stack ---------------------------------- */
+    selftest_clear_inv_vars(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n[inv]\n0 = coins 5\n"
+                                             "[kept.inv]\n3 = coins 7\n"),
+                   "the stack fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[0].obj_id == coins && player->inv[0].count == 12 &&
+                       player->inv[3].obj_id < 0,
+                   "held coins join the stack (slot 0 x%d, slot 3 holds %d)",
+                   player->inv[0].count, player->inv[3].obj_id);
+
+    /* ---- a var of a held item is held with it, naming its owner ------- */
+    selftest_clear_inv_vars(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n"
+                                             "[inv]\n0 = coins 5\n1 = zz_no_such_obj 1\n"
+                                             "[inv_var]\n1 coins = 9\n"
+                                             "[worn]\n0 = bronze_sword 1\n"
+                                             "[worn_var]\n0 zz_no_such_key = 4\n"),
+                   "the held-var fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    line = selftest_kept_find(player, "inv_var", "1 coins");
+    SELFTEST_CHECK(line >= 0 && strcmp(player->save_kept.lines[line].value,
+                                       "9 zz_no_such_obj") == 0,
+                   "the var of the held item is held, owner named ('%s')",
+                   line >= 0 ? player->save_kept.lines[line].value : "-");
+    line = selftest_kept_find(player, "worn_var", "0 zz_no_such_key");
+    SELFTEST_CHECK(line >= 0 && strcmp(player->save_kept.lines[line].value,
+                                       "4 bronze_sword") == 0,
+                   "a var keyed by an unknown obj is held with its item's name ('%s')",
+                   line >= 0 ? player->save_kept.lines[line].value : "-");
+    player->worn[0].obj_id = -1;
+    player->worn[0].count = 0;
+    ToriRSServer_ItemClearVars(&player->worn[0]);
+
+    /* ---- and it follows the item to wherever it comes back ------------ */
+    selftest_clear_inv_vars(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n"
+                                             "[inv]\n0 = coins 5\n1 = bronze_dagger 1\n"
+                                             "[kept.inv]\n1 = bronze_sword 1\n"
+                                             "[kept.inv_var]\n1 coins = 7 bronze_sword\n"
+                                             "4 coins = 3 bronze_dagger\n"),
+                   "the var-follows fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[2].obj_id == sword &&
+                       ToriRSServer_ItemGetVar(&player->inv[2], coins) == 7 &&
+                       ToriRSServer_ItemGetVar(&player->inv[1], coins) != 7,
+                   "the sword came back to slot 2 with its var, not to the dagger in its old "
+                   "slot (sword %d, dagger %d)",
+                   ToriRSServer_ItemGetVar(&player->inv[2], coins),
+                   ToriRSServer_ItemGetVar(&player->inv[1], coins));
+    SELFTEST_CHECK(ToriRSServer_ItemGetVar(&player->inv[1], coins) == 3 &&
+                       player->save_kept.count == 0,
+                   "a var whose item moved finds it: the dagger, now in slot 1 (var %d, %d held)",
+                   ToriRSServer_ItemGetVar(&player->inv[1], coins), player->save_kept.count);
+    selftest_clear_inv_vars(player);
+
+    /* ---- a held varp does not go over the save's own value ----------- */
+    {
+        char name_buf[32];
+        int varp = -1;
+        int before;
+
+        for( int v = 1; v < TORIRSSERVER_VARP_COUNT && varp < 0; v++ )
+        {
+            const char* name = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, v);
+
+            if( name && name[0] && strlen(name) < 60 )
+                varp = v;
+        }
+        SELFTEST_CHECK(varp >= 0, "a named varp for the held-varp fixture");
+        if( varp >= 0 )
+        {
+            const char* name =
+                ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, name_buf, sizeof(name_buf));
+
+            before = (int)ToriRSServer_Varp(player, varp);
+            snprintf(text, sizeof(text),
+                     "[player]\nversion = 1\n[kept.varps]\n%s = 5\n[varps]\n%s = 3\n", name,
+                     name);
+            SELFTEST_CHECK(selftest_write_save(path, text), "the varp fixture should be written");
+            SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+            SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 3 && player->save_kept.count == 0,
+                           "the [varps] value stands over the held one, which is let go (%s = %d, "
+                           "%d held)",
+                           name, (int)ToriRSServer_Varp(player, varp), player->save_kept.count);
+            ToriRSServer_VarpPut(player, varp, before);
+        }
+    }
+
+    /* ---- the bank: a held item takes its own placeholder's slot -------- */
+    {
+        int placeholder = ToriRSServer_ObjInfo(sword)->placeholder_id;
+        int size = player->bank.size;
+        struct ToriRSServerItem* saved = NULL;
+
+        SELFTEST_CHECK(player->bank.slots && size > 8, "the bank fixture needs a bank (%d slots)",
+                       size);
+        SELFTEST_CHECK(placeholder >= 0 &&
+                           ToriRSServer_ObjInfo(placeholder)->placeholder_template >= 0,
+                       "bronze_sword has a bank placeholder (%d)", placeholder);
+        if( player->bank.slots && size > 8 && placeholder >= 0 )
+        {
+            saved = (struct ToriRSServerItem*)malloc((size_t)size * sizeof(*saved));
+            assert(saved);
+            memcpy(saved, player->bank.slots, (size_t)size * sizeof(*saved));
+            for( int i = 0; i < size; i++ )
+            {
+                player->bank.slots[i].obj_id = -1;
+                player->bank.slots[i].count = 0;
+                ToriRSServer_ItemClearVars(&player->bank.slots[i]);
+            }
+            snprintf(text, sizeof(text),
+                     "[player]\nversion = 1\n[bank]\n0 = coins 10\n1 = %d 0\n"
+                     "[kept.bank]\n7 = bronze_sword 1\n",
+                     placeholder);
+            SELFTEST_CHECK(selftest_write_save(path, text), "the bank-placeholder fixture");
+            SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+            SELFTEST_CHECK(player->bank.slots[1].obj_id == sword &&
+                               player->bank.slots[1].count == 1 &&
+                               player->bank.slots[7].obj_id < 0 && player->save_kept.count == 0,
+                           "the held sword takes its placeholder's slot, not the one its line "
+                           "names (slot 1 %d x%d, slot 7 %d, %d held)",
+                           player->bank.slots[1].obj_id, player->bank.slots[1].count,
+                           player->bank.slots[7].obj_id, player->save_kept.count);
+
+            for( int i = 0; i < size; i++ )
+            {
+                player->bank.slots[i].obj_id = -1;
+                player->bank.slots[i].count = 0;
+            }
+            snprintf(text, sizeof(text),
+                     "[player]\nversion = 1\n[bank]\n0 = bronze_sword 1\n"
+                     "[kept.bank]\n4 = %d 0\n",
+                     placeholder);
+            SELFTEST_CHECK(selftest_write_save(path, text), "the redundant-placeholder fixture");
+            SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+            SELFTEST_CHECK(player->bank.slots[0].obj_id == sword &&
+                               player->bank.slots[4].obj_id < 0 && player->save_kept.count == 0,
+                           "a held placeholder beside its item is let go, not placed or held "
+                           "(slot 4 %d, %d held)",
+                           player->bank.slots[4].obj_id, player->save_kept.count);
+
+            memcpy(player->bank.slots, saved, (size_t)size * sizeof(*saved));
+            free(saved);
+        }
+    }
+
+    /* ---- held houses keep apart --------------------------------------- */
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n"
+                                             "[kept.poh_rooms]\n0 = zz_no_such_room 4 3 1 0 15\n"
+                                             "[kept.poh_rooms.1]\n0 = poh_dummy_garden 4 3 1 0 15\n"
+                                             "1 = poh_dummy_parlour 4 4 1 2 4\n"
+                                             "[kept.poh_decorations.1]\n0 = 0 7 poh_plantsmall1a 3 5\n"),
+                   "the two-held-houses fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->poh.room_count == 2 && player->poh.decoration_count == 1 &&
+                       player->poh.rooms[0].dbrow == garden,
+                   "the second held house comes back whole when the first cannot (%d rooms, %d "
+                   "decorations)",
+                   player->poh.room_count, player->poh.decoration_count);
+    SELFTEST_CHECK(player->save_kept.count == 1 && selftest_kept_find(player, "poh_rooms", "0") >= 0,
+                   "and the first stays held, numbered first (%d held)", player->save_kept.count);
+
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n"
+                                             "[poh_rooms]\n0 = zz_no_such_room 4 3 1 0 15\n"
+                                             "[kept.poh_rooms]\n0 = zz_no_such_room_b 4 3 1 0 15\n"
+                                             "1 = poh_dummy_garden 4 4 1 2 4\n"),
+                   "the both-held fixture should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->poh.room_count == 0 && player->save_kept.count == 3,
+                   "neither house can load, and all three lines are held (%d)",
+                   player->save_kept.count);
+    line = selftest_kept_find(player, "poh_rooms.1", "0");
+    SELFTEST_CHECK(line >= 0 && strncmp(player->save_kept.lines[line].value, "zz_no_such_room ",
+                                        16) == 0,
+                   "the newly held house is numbered after the one held before it");
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) &&
+                       selftest_save_has(path, "[kept.poh_rooms.1]\n") &&
+                       ToriRSServer_LoadPlayer(player, path) && player->save_kept.count == 3 &&
+                       selftest_kept_find(player, "poh_rooms", "1") >= 0 &&
+                       selftest_kept_find(player, "poh_rooms.1", "0") >= 0,
+                   "and both round-trip as two houses (%d held)", player->save_kept.count);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    ToriRSServer_PohReset(&player->poh);
+}
+
+/* 1 when `name` is a var's Jagex spelling, `varp<id>_<rest>` /
+ * `varb<id>_<rest>`; `*out_rest` is <rest>. */
+static int
+selftest_var_spelled_with_id(
+    const char* name,
+    const char** out_rest)
+{
+    const char* c;
+
+    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
+        return 0;
+    c = name + 4;
+    if( !isdigit((unsigned char)*c) )
+        return 0;
+    while( isdigit((unsigned char)*c) )
+        c++;
+    if( *c != '_' || !c[1] )
+        return 0;
+    *out_rest = c + 1;
+    return 1;
+}
+
+/*
+ * A save writes a var by its full spelling, the name exactly as its name table
+ * has it (`varp6402_bankpin_code`), and a load matches only that
+ * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). A name spelled any
+ * other way -- the bare `bankpin_code`, or the prefix put on a name the table
+ * spells without one -- is a name the content does not have: the rename table
+ * may name it, and otherwise the line is held and written back unchanged.
+ *
+ * `renames_path` is the caller's scratch rename table, loaded and rewritten
+ * here; the caller puts the content's own back.
+ */
+static void
+selftest_save_var_spelling(
+    struct ToriRSServerPlayer* player,
+    const char* path,
+    const char* renames_path)
+{
+    char full[96];
+    char bare[96];
+    char text[1024];
+    char needle[160];
+    const char* rest = NULL;
+    const char* unprefixed = NULL;
+    int varp = -1;
+    int other = -1;
+    int before = 0;
+
+    /* A perm varp spelled with its id, whose bare rest is no name of its own:
+     * varp6402_bankpin_code when this content has it. */
+    for( int i = 0, count = 1; i < count; i++ )
+    {
+        int id;
+        const char* name;
+        const struct ToriRSServerVarpDef* def;
+
+        count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, &name);
+        if( i >= count )
+            break;
+        if( !selftest_var_spelled_with_id(name, &rest) )
+        {
+            if( other < 0 && strlen(name) < 60 )
+            {
+                other = id;
+                unprefixed = name;
+            }
+            continue;
+        }
+        def = ToriRSServer_ContentVarp(id);
+        if( !def || !def->scope_perm || ToriRSServer_VarpSlot(id) < 0 || strlen(name) >= 60 ||
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, rest) >= 0 )
+            continue;
+        if( varp < 0 || strcmp(name, "varp6402_bankpin_code") == 0 )
+        {
+            varp = id;
+            snprintf(full, sizeof(full), "%s", name);
+            snprintf(bare, sizeof(bare), "%s", rest);
+        }
+    }
+    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp<id>_<name> for the spelling fixture");
+    if( varp < 0 )
+        return;
+    before = (int)ToriRSServer_Varp(player, varp);
+
+    /* ---- the writer spells it as the table does ---------------------- */
+    {
+        char buf[32];
+
+        SELFTEST_CHECK(strcmp(ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, buf, sizeof(buf)),
+                              full) == 0,
+                       "a save names varp %d '%s', its full spelling", varp, full);
+    }
+
+    /* ---- the load matches only that spelling ------------------------- */
+    SELFTEST_CHECK(selftest_write_save(renames_path, "// <type> <old>=<new>\n"),
+                   "the empty rename table should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, full) == varp,
+                   "'%s' is varp %d", full, varp);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "the bare '%s' is no varp: a name is matched as the table spells it, got %d",
+                   bare, ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare));
+    snprintf(text, sizeof(text), "varp99999_%s", bare);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "'%s' is no varp: the id in a name is part of its spelling, got %d", text,
+                   ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text));
+    if( other >= 0 )
+    {
+        snprintf(text, sizeof(text), "varp%d_%s", other, unprefixed);
+        SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) ==
+                           TORIRSSERVER_SAVE_ID_UNKNOWN,
+                       "'%s' is not the varp the table spells '%s', got %d", text, unprefixed,
+                       ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text));
+    }
+
+    /* ---- the bare spelling is held, and written back unchanged ------- */
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\n%s = 4242\n", bare);
+    SELFTEST_CHECK(selftest_write_save(path, text), "the bare-varp save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == ToriRSServer_WorldVarpDefault(varp),
+                   "'%s = 4242' does not set %s (%d)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp));
+    SELFTEST_CHECK(player->save_kept.count == 1 && selftest_kept_find(player, "varps", bare) >= 0,
+                   "the bare line is held under varps (%d held)", player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4242\n", bare);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) &&
+                       selftest_save_has(path, "[kept.varps]\n") && selftest_save_has(path, needle),
+                   "the next save writes it back under [kept.varps] as '%s = 4242'", bare);
+    snprintf(needle, sizeof(needle), "\n%s = ", full);
+    SELFTEST_CHECK(!selftest_save_has(path, needle),
+                   "and writes no '%s' line for it", full);
+
+    /* ---- a later load places it only when the rename table names it -- */
+    snprintf(text, sizeof(text), "varp %s=%s\n", bare, full);
+    SELFTEST_CHECK(selftest_write_save(renames_path, text), "the bare-name rename should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    snprintf(text, sizeof(text), "varp99999_%s", bare);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename of '%s' does not rename '%s' too", bare, text);
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "the held save reads back");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 4242 && player->save_kept.count == 0,
+                   "the rename places the held '%s' in %s (%d, %d held)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp), player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4242\n", full);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) && selftest_save_has(path, needle) &&
+                       !selftest_save_has(path, "[kept.varps]\n"),
+                   "and the next save writes it as '%s = 4242'", full);
+
+    /* ---- an old full spelling renamed to a new full spelling --------- */
+    /* What a content migration writes: `varp varp6402_bankpin_code=
+     * varp_bankpin_code`. Here the table has the Jagex spelling, so the old
+     * one is the tree's own kind-only spelling. */
+    snprintf(text, sizeof(text), "varp varp_%s=%s\n", bare, full);
+    SELFTEST_CHECK(selftest_write_save(renames_path, text), "the full-spelling rename should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\nvarp_%s = 4343\n", bare);
+    SELFTEST_CHECK(selftest_write_save(path, text), "the renamed-varp save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 4343 && player->save_kept.count == 0,
+                   "'varp_%s' loads into %s through the rename (%d, %d held)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp), player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4343\n", full);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) && selftest_save_has(path, needle),
+                   "and the next save writes '%s = 4343'", full);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "that rename does not name the bare '%s'", bare);
+
+    ToriRSServer_VarpPut(player, varp, before);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+}
+
+/*
+ * A save line that names a record this content does not have is held, not
+ * dropped (torirs_server_save_kept.h): written back by every save, and placed
+ * by the first load that can name it.
+ *
+ * The case this exists for cost nothing to reproduce by hand: rename one obj
+ * in the content, log a player holding it in and out, and the item was gone
+ * from the file.
+ */
+static void
+selftest_save_kept(struct ToriRSServerPlayer* player)
+{
+    const char* path = ToriRSServer_SavePath("save_kept_selftest");
+    char renames_before[1024];
+    char renames_path[1100];
+    int coins = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "coins");
+    int sword = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_sword");
+    int dagger = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_dagger");
+    int garden = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "poh_dummy_garden");
+    int parlour = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "poh_dummy_parlour");
+
+    SELFTEST_CHECK(coins >= 0 && sword >= 0 && dagger >= 0 && garden >= 0 && parlour >= 0,
+                   "the kept-line fixture's records should resolve (%d/%d/%d/%d/%d)", coins,
+                   sword, dagger, garden, parlour);
+
+    /* ---- a load holds what it cannot name ---------------------------- */
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[inv]\n"
+                                       "0 = coins 5\n"
+                                       "1 = zz_no_such_obj 3\n"
+                                       "[varps]\n"
+                                       "zz_no_such_varp = 7\n"
+                                       "[container.zz_no_such_inv]\n"
+                                       "0 = coins 9\n"
+                                       "[poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = zz_no_such_room 4 4 1 2 4\n"
+                                       "[poh_decorations]\n"
+                                       "0 = 0 7 poh_plantsmall1a 3 5\n"),
+                   "the kept-line fixture save should be written to %s", path);
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[0].obj_id == coins && player->inv[0].count == 5,
+                   "a line the content can name still loads (slot 0 holds %d x%d)",
+                   player->inv[0].obj_id, player->inv[0].count);
+    SELFTEST_CHECK(player->inv[1].obj_id < 0, "the unknown obj's slot is left empty, holds %d",
+                   player->inv[1].obj_id);
+    SELFTEST_CHECK(player->save_kept.count == 6,
+                   "the obj, the varp, the container's line and the house's three lines are "
+                   "held: 6, got %d",
+                   player->save_kept.count);
+    SELFTEST_CHECK(player->poh.room_count == 0 && player->poh.decoration_count == 0,
+                   "a house with one room it cannot name is held whole, not loaded in part "
+                   "(%d rooms, %d decorations)",
+                   player->poh.room_count, player->poh.decoration_count);
+
+    /* ---- and the next save writes it back ---------------------------- */
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path), "the save is written again");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.inv]\n") &&
+                       selftest_save_has(path, "\n1 = zz_no_such_obj 3\n"),
+                   "the unknown obj's line is in the new save, under [kept.inv]");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.varps]\n") &&
+                       selftest_save_has(path, "\nzz_no_such_varp = 7\n"),
+                   "and the unknown varp's, under [kept.varps]");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.container.zz_no_such_inv]\n") &&
+                       selftest_save_has(path, "\n0 = coins 9\n"),
+                   "and the unknown container's");
+    SELFTEST_CHECK(selftest_save_has(path, "[kept.poh_rooms]\n") &&
+                       selftest_save_has(path, "\n0 = poh_dummy_garden 4 3 1 0 15\n") &&
+                       selftest_save_has(path, "\n1 = zz_no_such_room 4 4 1 2 4\n") &&
+                       selftest_save_has(path, "[kept.poh_decorations]\n"),
+                   "and every line of the held house, the rooms it could name included");
+
+    /* A second round trip holds the same six: held lines are not held twice,
+     * and not lost on the way through. */
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "that save reads back");
+    SELFTEST_CHECK(player->save_kept.count == 6, "with the same 6 lines held, got %d",
+                   player->save_kept.count);
+
+    /* ---- a load that can name them places them ----------------------- */
+    /* What the file above is once the content has the records: the same
+     * [kept.*] lines under names it knows, and slot 1 taken meanwhile. */
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[inv]\n"
+                                       "0 = coins 5\n"
+                                       "1 = bronze_dagger 1\n"
+                                       "[kept.inv]\n"
+                                       "1 = bronze_sword 1\n"
+                                       "[kept.varps]\n"
+                                       "zz_no_such_varp = 7\n"
+                                       "[kept.poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = poh_dummy_parlour 4 4 1 2 4\n"
+                                       "[kept.poh_decorations]\n"
+                                       "0 = 0 7 poh_plantsmall1a 3 5\n"
+                                       "[kept.player]\n"
+                                       "x = 1\n"),
+                   "the second fixture save should be written");
+    {
+        int x_before = player->x;
+
+        SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+        SELFTEST_CHECK(player->x == x_before,
+                       "a [kept.<section>] of a section that holds nothing is not loaded as "
+                       "that section (x %d -> %d)",
+                       x_before, player->x);
+        /* ...and it is not dropped either: a newer server may have held it. */
+        SELFTEST_CHECK(selftest_kept_find(player, "player", "x") >= 0,
+                       "a [kept.<section>] this server does not read stays held");
+    }
+    SELFTEST_CHECK(player->inv[1].obj_id == dagger,
+                   "a held item does not go over what its slot holds now (slot 1 holds %d)",
+                   player->inv[1].obj_id);
+    SELFTEST_CHECK(player->inv[2].obj_id == sword && player->inv[2].count == 1,
+                   "it goes to the first free slot (slot 2 holds %d x%d)", player->inv[2].obj_id,
+                   player->inv[2].count);
+    SELFTEST_CHECK(player->poh.room_count == 2 && player->poh.decoration_count == 1 &&
+                       player->poh.rooms[1].dbrow == parlour,
+                   "the held house comes back whole into a house with no rooms (%d rooms, %d "
+                   "decorations)",
+                   player->poh.room_count, player->poh.decoration_count);
+    SELFTEST_CHECK(player->save_kept.count == 2 &&
+                       selftest_kept_find(player, "varps", "zz_no_such_varp") >= 0,
+                   "only the varp the content still lacks and the unread section stay held, "
+                   "%d do",
+                   player->save_kept.count);
+
+    /* A held house does not come back over one built since. */
+    SELFTEST_CHECK(selftest_write_save(path,
+                                       "[player]\nversion = 1\n"
+                                       "[poh_rooms]\n"
+                                       "0 = poh_dummy_parlour 4 3 1 0 15\n"
+                                       "[kept.poh_rooms]\n"
+                                       "0 = poh_dummy_garden 4 3 1 0 15\n"
+                                       "1 = poh_dummy_parlour 4 4 1 2 4\n"),
+                   "the third fixture save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->poh.room_count == 1 && player->poh.rooms[0].dbrow == parlour &&
+                       player->save_kept.count == 2,
+                   "the built house stands and the held one stays held (%d rooms, %d held)",
+                   player->poh.room_count, player->save_kept.count);
+
+    selftest_save_kept_placement(player, path, coins, sword, dagger, garden);
+
+    /* ---- a rename is followed before a name is called unknown -------- */
+    snprintf(renames_before, sizeof(renames_before), "%s", ToriRSServer_ContentRenamesPath());
+    /* Not under pack/: sscompile reads every pack/<x>.compack as an id=name
+     * table, and pack/ is the server pack's fingerprint input. */
+    SELFTEST_CHECK(strlen(renames_before) > 21 &&
+                       strcmp(renames_before + strlen(renames_before) - 21,
+                              "/port/renames.compack") == 0,
+                   "the content's rename table is <content>/port/renames.compack, got '%s'",
+                   renames_before);
+    snprintf(renames_path, sizeof(renames_path), "%s.renames", path);
+    SELFTEST_CHECK(selftest_write_save(renames_path,
+                                       "// <type> <old>=<new>\n"
+                                       "obj zz_old_sword=zz_older_sword\n"
+                                       "obj zz_older_sword=bronze_sword\n"
+                                       "varp zz_old_sword=zz_not_a_varp\n"),
+                   "the rename table should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, "zz_old_sword") == sword,
+                   "a renamed obj resolves through two renames to %d, got %d", sword,
+                   ToriRSServer_SaveId(TORIRSSERVER_PACK_OBJ, "zz_old_sword"));
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_INV, "zz_old_sword") ==
+                       TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename is of one type: the same name as an inv is still unknown");
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, "zz_old_sword") ==
+                       TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename to a name the content lacks is still unknown");
+    selftest_clear_inv(player);
+    SELFTEST_CHECK(selftest_write_save(path, "[player]\nversion = 1\n[inv]\n3 = zz_old_sword 1\n"),
+                   "the renamed-obj save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(player->inv[3].obj_id == sword && player->save_kept.count == 0,
+                   "the item saved under its old name loads, and nothing is held (slot 3 "
+                   "holds %d, %d held)",
+                   player->inv[3].obj_id, player->save_kept.count);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) &&
+                       selftest_save_has(path, "\n3 = bronze_sword 1\n") &&
+                       !selftest_save_has(path, "zz_old_sword"),
+                   "and its next save names it as the content does now");
+    selftest_save_var_spelling(player, path, renames_path);
+    ToriRSServer_ContentLoadRenames(renames_before);
+    remove(renames_path);
+    remove(path);
+
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+    ToriRSServer_PohReset(&player->poh);
+    selftest_clear_inv(player);
 }
 
 static void
@@ -15718,7 +16366,9 @@ ToriRSServer_WorldSelftest(void)
             0x33, 0x44, 0x11, 0x22, 0x55,
         };
         static const uint8_t setplayermodel_obj[] = {
-            0x33, 0x44, 0x11, 0x22, 0x66, 0x55, 0x88, 0x77,
+            /* obj 0x00667788: an obj id below the server-only range
+             * (0x01000000), which the encoder refuses on the wire. */
+            0x33, 0x44, 0x11, 0x22, 0x66, 0x00, 0x88, 0x77,
         };
         static const uint8_t setplayermodel_self[] = {
             0x7f, 0x11, 0x22, 0x33, 0x44,
@@ -15800,7 +16450,7 @@ ToriRSServer_WorldSelftest(void)
                 player, 0x11223344, 0x55, 0x66);
             ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
             ToriRSServer_SendIfSetplayermodelObj(
-                player, 0x11223344, 0x55667788);
+                player, 0x11223344, 0x00667788);
             ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
             ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x1234);
             {
@@ -15878,7 +16528,7 @@ ToriRSServer_WorldSelftest(void)
                     player, 0x11223344, 0x55, 0x66);
                 ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
                 ToriRSServer_SendIfSetplayermodelObj(
-                    player, 0x11223344, 0x55667788);
+                    player, 0x11223344, 0x00667788);
                 ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
                 ToriRSServer_CaptureEnd(srv);
                 srv->wire = saved_wire;
@@ -22175,6 +22825,8 @@ ToriRSServer_WorldSelftest(void)
                                    ToriRSServer_VarbitGet(player, vb_qty));
                     remove(path);
                 }
+
+                selftest_save_kept(player);
 
                 /*
                  * Put the world back the way it was found.

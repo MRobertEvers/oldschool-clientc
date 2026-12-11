@@ -26,16 +26,19 @@
 #include <stdint.h>
 #include <string.h>
 
-/** A free slot. Every real id is below it (static-asserted in torirs_server.h). */
-#define TORIRSSERVER_VARPS_EMPTY 0xFFFFu
+/** A free slot. Ids are 32-bit (docs/PACK_REVCONFIG.md: a server-only varp is
+ *  `0x01000000 + n`) and never negative, so no real id is this. It was 0xFFFF
+ *  while ids were stored in 16 bits, which a 32-bit id can equal. */
+#define TORIRSSERVER_VARPS_EMPTY 0xFFFFFFFFu
 /** The first allocation's slot count. A power of two. */
 #define TORIRSSERVER_VARPS_INITIAL 64u
 
 struct ToriRSServerVarps
 {
     /** `mask + 1` slots; TORIRSSERVER_VARPS_EMPTY where nothing is stored.
-     *  NULL until the first non-zero write. */
-    uint16_t* ids;
+     *  NULL until the first non-zero write. The full 32-bit id: the map is
+     *  sparse, so a server-only id needs no slot mapping here. */
+    uint32_t* ids;
     /** Parallel to `ids`, in the same allocation. */
     int32_t* values;
     /** Live entries. */
@@ -86,7 +89,6 @@ ToriRSServer_VarpsGet(
 
     assert(varps);
     assert(id >= 0);
-    assert((uint32_t)id < TORIRSSERVER_VARPS_EMPTY);
     slot = torirs_server_varps_find(varps, (uint32_t)id);
     return slot < 0 ? 0 : varps->values[slot];
 }
@@ -98,13 +100,13 @@ torirs_server_varps_alloc(
     uint32_t slots)
 {
     uint8_t* block = (uint8_t*)ToriMem_Alloc(
-        ToriMem_ServerPlayers(), (size_t)slots * (sizeof(uint16_t) + sizeof(int32_t)));
+        ToriMem_ServerPlayers(), (size_t)slots * (sizeof(uint32_t) + sizeof(int32_t)));
 
     assert(block);
     /* Values first: the int32 half needs the stricter alignment. */
     varps->values = (int32_t*)block;
-    varps->ids = (uint16_t*)(block + (size_t)slots * sizeof(int32_t));
-    memset(varps->ids, 0xFF, (size_t)slots * sizeof(uint16_t));
+    varps->ids = (uint32_t*)(block + (size_t)slots * sizeof(int32_t));
+    memset(varps->ids, 0xFF, (size_t)slots * sizeof(uint32_t));
     varps->mask = slots - 1;
     varps->count = 0;
 }
@@ -119,7 +121,7 @@ torirs_server_varps_insert_new(
 
     while( varps->ids[slot] != TORIRSSERVER_VARPS_EMPTY )
         slot = (slot + 1) & varps->mask;
-    varps->ids[slot] = (uint16_t)id;
+    varps->ids[slot] = id;
     varps->values[slot] = value;
     varps->count++;
 }
@@ -165,7 +167,7 @@ torirs_server_varps_remove_at(
             hole = next;
         }
     }
-    varps->ids[hole] = (uint16_t)TORIRSSERVER_VARPS_EMPTY;
+    varps->ids[hole] = TORIRSSERVER_VARPS_EMPTY;
     varps->count--;
 }
 
@@ -180,7 +182,6 @@ ToriRSServer_VarpsPut(
 
     assert(varps);
     assert(id >= 0);
-    assert((uint32_t)id < TORIRSSERVER_VARPS_EMPTY);
     slot = torirs_server_varps_find(varps, (uint32_t)id);
     if( slot >= 0 )
     {
@@ -224,7 +225,7 @@ ToriRSServer_VarpsCopy(
     if( !src->ids )
         return;
     torirs_server_varps_alloc(dst, src->mask + 1);
-    bytes = (size_t)(src->mask + 1) * (sizeof(uint16_t) + sizeof(int32_t));
+    bytes = (size_t)(src->mask + 1) * (sizeof(uint32_t) + sizeof(int32_t));
     memcpy(dst->values, src->values, bytes);
     dst->count = src->count;
 }
@@ -234,7 +235,7 @@ static inline size_t
 ToriRSServer_VarpsBytes(const struct ToriRSServerVarps* varps)
 {
     assert(varps);
-    return varps->ids ? (size_t)(varps->mask + 1) * (sizeof(uint16_t) + sizeof(int32_t)) : 0;
+    return varps->ids ? (size_t)(varps->mask + 1) * (sizeof(uint32_t) + sizeof(int32_t)) : 0;
 }
 
 #endif

@@ -26,9 +26,26 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/** The only compiler output this reader understands. LostCity bumps it on any
- *  format change, so a mismatch is a hard error rather than a best effort. */
-#define SSVM_COMPILER_VERSION 27
+/*
+ * The compiler versions this reader understands. LostCity bumps theirs on any
+ * format change, so anything else is a hard error rather than a best effort.
+ *
+ *   27   LostCity's, and this tree's compiler until 32-bit ids: a variable
+ *        operand is a 16-bit id with the secondary-player flag at bit 16.
+ *  128   This tree's compiler with 32-bit ids (docs/PACK_REVCONFIG.md, "32-bit
+ *        ids on the server"): the flag is at bit 30 and the id is the 30 bits
+ *        below it, so a server-only id (`0x01000000 + n`) is an operand. The
+ *        number is far from LostCity's so a future LostCity bump cannot be
+ *        mistaken for it; nothing else in the container changed.
+ *
+ * The provider records which one a pack carries on every script it loads
+ * (SSVM_Script.var_secondary_bit), and SSVM_VarOperandId / ..Secondary decode
+ * an operand by it, so a pack from either compiler runs.
+ */
+#define SSVM_COMPILER_VERSION_LOSTCITY 27
+#define SSVM_COMPILER_VERSION_WIDE_IDS 128
+/** What this tree's compiler writes. */
+#define SSVM_COMPILER_VERSION SSVM_COMPILER_VERSION_WIDE_IDS
 
 struct SSVM_NameEntry
 {
@@ -95,6 +112,35 @@ SSVM_ProviderLoadMem(
     size_t dat_length,
     const uint8_t* idx,
     size_t idx_length,
+    struct SSVM_Error* err);
+
+/**
+ * One script's compiled body for SSVM_ProviderLoadBlobs: the bytes script.dat
+ * holds for script `id` (SSVM_ScriptEncode's). Returns 1 with `*out_body`,
+ * `*out_size` set (valid until the next call), 0 when there is no script at
+ * `id` (a retired id), -1 when it cannot be read.
+ */
+typedef int (*SSVM_ProviderBlobFn)(
+    void* context,
+    int32_t id,
+    const uint8_t** out_body,
+    size_t* out_size);
+
+/**
+ * The provider from bodies handed over one id at a time instead of
+ * script.dat + script.idx: `entry_count` and `compiler_version` are the
+ * container's header (script.dat's first 8 bytes), `blob` is asked for every
+ * id below `entry_count` in order. The same decode, checks and indices as
+ * SSVM_ProviderLoadMem; the caller decides where the bodies live (a server
+ * cache's scripts index), so this reader knows no container but its own.
+ */
+int
+SSVM_ProviderLoadBlobs(
+    struct SSVM_Provider* provider,
+    int32_t entry_count,
+    int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
     struct SSVM_Error* err);
 
 void

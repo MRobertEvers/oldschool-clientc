@@ -12,6 +12,7 @@
 #include "torirs_server_ids.h"
 #include "torirs_server_scene.h"
 #include "torirs_server_servpack.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_vessel.h"
 #include "torirs_server_packcheck.h"
@@ -158,6 +159,135 @@ ToriRSServer_BootDefaults(struct ToriRSServerBootConfig* config)
         sscanf(tutorial_env, "%d,%d", &config->tutorial_home_x, &config->tutorial_home_z);
 }
 
+/* The loaders over an open pack handle (today's pack or one bound to a server
+ * cache), in the boot's order. 1 when one of them refused. */
+static int
+boot_load_pack(
+    const char* content_dir,
+    struct RSCache_ServerPack* pack)
+{
+    int failed = 0;
+
+    failed |= ToriRSServer_ObjInfoLoad(pack) < 0;
+    failed |= !ToriRSServer_NpcInfoLoad(pack);
+    failed |= ToriRSServer_SeqInfoLoad(pack) < 0;
+    failed |= ToriRSServer_HealthbarInfoLoad(pack) < 0;
+    failed |= !ToriRSServer_LocInfoLoad(pack);
+    failed |= ToriRSServer_StructInfoLoad(pack) < 0;
+    failed |= ToriRSServer_VarbitLoad(pack) < 0;
+    failed |= ToriRSServer_SceneLocConfigsLoad(pack) < 0;
+
+    /* 2. The content tree's non-config data (symbols, registers, constants,
+     *    spawns, maps) and the config records still above: param types, enums,
+     *    idk, varps and shops. Over a server cache the spawns are its mapspawns
+     *    index, and an index the load refused stops the boot: the world does
+     *    not start with no npcs, nor with another source's. */
+    if( !failed )
+    {
+        ToriRSServer_ContentLoad(content_dir, pack);
+        failed |= ToriRSServer_ContentSpawnsRefused();
+    }
+
+    /* 2b. npc, loc and obj server bands, and the db. */
+    failed |= !failed && ToriRSServer_ContentLoadPack(pack) != 0;
+
+    /* 3. Every interface, component and varbit the engine addresses is a name
+     *    in that tree; then the bank's container sizes and varbit ranges. */
+    if( !failed )
+    {
+        ToriRSServer_IdsResolve();
+        failed |= ToriRSServer_BankLoad(pack) < 0;
+    }
+    return failed;
+}
+
+/*
+ * TORIRSSERVER_SERVER_CACHE: the same loaders over the server cache
+ * (torirs_server_servcache.h), after the stamp check, with the spawns from its
+ * mapspawns index (ToriRSServer_ContentLoad). What today's pack path offers
+ * and this one cannot yet is said here, once, at boot.
+ *
+ * The whole read holds `<server cache>/.pack.lock` shared, as today's pack
+ * path holds its pack's: `torirspack build` holds it exclusive while it writes
+ * the directory, so a boot that meets a build says so and waits for it, and
+ * never reads half a cache.
+ */
+static int
+boot_load_server_cache(
+    const char* content_dir,
+    const char* cache_dir,
+    const char* server_cache_dir)
+{
+    struct ToriRSServerCache* cache;
+    struct RSCache_ServerPack pack;
+    const char* pack_env = getenv("TORIRSSERVER_PACK_DIR");
+    long lock;
+    int failed;
+
+    fprintf(stderr, "torirsserver: booting from the server cache %s (%s)\n", server_cache_dir,
+            TORIRSSERVER_SERVCACHE_ENV);
+    if( pack_env && pack_env[0] )
+        fprintf(stderr,
+                "torirsserver: TORIRSSERVER_PACK_DIR=%s is NOT read: with %s every config "
+                "record comes from the server cache, never from a server pack\n",
+                pack_env, TORIRSSERVER_SERVCACHE_ENV);
+    fprintf(stderr,
+            "torirsserver: not supported yet with %s (each refuses or is skipped, never "
+            "falls back to the server pack or script.dat):\n"
+            "torirsserver:   - freshness against the content tree: the server cache carries no "
+            "input manifest or fingerprint, so a stale cache is NOT detected\n"
+            "torirsserver:   - lanes: this boot loads none; a mapspawns index built with any "
+            "lane is refused, and a `<cache>.serverpack` lane pack is not read\n"
+            "torirsserver:   - live reload of config records, of scripts and of spawns: refused "
+            "(rebuild the cache and restart)\n",
+            TORIRSSERVER_SERVCACHE_ENV);
+    if( !cache_dir || !cache_dir[0] )
+    {
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: %s is set and there is no client cache "
+                "(TORIRSSERVER_CACHE) to check its stamp against\n",
+                TORIRSSERVER_SERVCACHE_ENV);
+        return TORIRSSERVER_BOOT_NO_PACK;
+    }
+    /* Its per-kind tables are kilobytes: off the stack. */
+    cache = calloc(1, sizeof(*cache));
+    assert(cache);
+    lock = ToriRSServer_PackLockShared(server_cache_dir);
+    if( lock < 0 )
+        fprintf(stderr,
+                "torirsserver: the server cache %s has no build lock (.pack.lock): it is read "
+                "unlocked (a cache written before `torirspack build` took one, or a "
+                "read-only copy)\n",
+                server_cache_dir);
+    if( !ToriRSServer_ServCacheOpen(cache, server_cache_dir) )
+    {
+        ToriRSServer_PackUnlock(lock);
+        free(cache);
+        return TORIRSSERVER_BOOT_NO_PACK;
+    }
+    if( !ToriRSServer_ServCacheStampCheck(cache, cache_dir) )
+    {
+        ToriRSServer_ServCacheClose(cache);
+        ToriRSServer_PackUnlock(lock);
+        free(cache);
+        return TORIRSSERVER_BOOT_NO_PACK;
+    }
+    ToriRSServer_ServPackOpenCache(&pack, cache);
+    failed = boot_load_pack(content_dir, &pack);
+    ToriRSServer_ServPackCloseCache(&pack);
+    ToriRSServer_ServCacheClose(cache);
+    ToriRSServer_PackUnlock(lock);
+    free(cache);
+    if( failed )
+    {
+        fprintf(stderr, "torirsserver: the server cache at %s was refused -- rebuild it with "
+                        "`torirspack build`\n",
+                server_cache_dir);
+        return TORIRSSERVER_BOOT_NO_PACK;
+    }
+    return 0;
+}
+
 int
 ToriRSServer_BootLoadContent(
     const char* content_dir,
@@ -166,6 +296,8 @@ ToriRSServer_BootLoadContent(
     struct RSCache_ServerPack pack;
 
     assert(content_dir);
+    if( ToriRSServer_ServCacheEnv() )
+        return boot_load_server_cache(content_dir, cache_dir, ToriRSServer_ServCacheEnv());
     /*
      * 1. The server pack: every config record the server holds -- npc, loc, obj,
      *    seq, healthbar, struct, varbit, param, enum, idk, varp, inv, db -- is the
@@ -205,31 +337,7 @@ ToriRSServer_BootLoadContent(
             ToriRSServer_PackUnlock(lock);
             return TORIRSSERVER_BOOT_NO_PACK;
         }
-        failed |= ToriRSServer_ObjInfoLoad(&pack) < 0;
-        failed |= !ToriRSServer_NpcInfoLoad(&pack);
-        failed |= ToriRSServer_SeqInfoLoad(&pack) < 0;
-        failed |= ToriRSServer_HealthbarInfoLoad(&pack) < 0;
-        failed |= !ToriRSServer_LocInfoLoad(&pack);
-        failed |= ToriRSServer_StructInfoLoad(&pack) < 0;
-        failed |= ToriRSServer_VarbitLoad(&pack) < 0;
-        failed |= ToriRSServer_SceneLocConfigsLoad(&pack) < 0;
-
-        /* 2. The content tree's non-config data (symbols, registers, constants,
-         *    spawns, maps) and the config records still above: param types, enums,
-         *    idk, varps and shops. */
-        if( !failed )
-            ToriRSServer_ContentLoad(content_dir, &pack);
-
-        /* 2b. npc, loc and obj server bands, and the db. */
-        failed |= !failed && ToriRSServer_ContentLoadPack(&pack) != 0;
-
-        /* 3. Every interface, component and varbit the engine addresses is a name
-         *    in that tree; then the bank's container sizes and varbit ranges. */
-        if( !failed )
-        {
-            ToriRSServer_IdsResolve();
-            failed |= ToriRSServer_BankLoad(&pack) < 0;
-        }
+        failed |= boot_load_pack(content_dir, &pack);
         RSCache_ServerPackClose(&pack);
         ToriRSServer_PackUnlock(lock);
         if( failed )

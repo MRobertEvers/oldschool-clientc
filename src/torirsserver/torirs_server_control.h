@@ -388,7 +388,9 @@ ToriRSServer_SendCacheInvalidate(
  * tables: their old rows and suppression rows are dropped and the files
  * parsed again where they still exist; suppressions are then re-applied over
  * the merged rows. The generated lane (areas/world/configs) is boot-only and
- * is refused into `result`'s restart list. Returns 1 when the tables were
+ * is refused into `result`'s restart list. Refused whole (0, nothing read)
+ * while the tables are a server cache's mapspawns index
+ * (ToriRSServer_ContentLoadSpawnsFromCache). Returns 1 when the tables were
  * rebuilt. Call ToriRSServer_ContentNpcSpawns / ObjSpawns again after: the
  * arrays move.
  */

@@ -30,6 +30,21 @@ Run it on a CLONE of the tree, before `cachepack unpack --cache <new>`:
         --log X/port/cache_upgrade_names_241.tsv [--write]
 
 raw239 / raw241 are fresh `cachepack unpack --assets` trees of each cache.
+
+Each changed name is logged with why: `upstream` (the tree had the old cache's
+name), `conflict` (the tree had its own name for a record the old cache had)
+or `authored` (the old cache had no record at that id: the name is the tree's
+own record, which the new cache's record at that id is not).
+
+The RENAME TABLE (`<tree>/port/renames.compack`, docs/PACK_REVCONFIG.md
+"Names, not ids, on disk") is written from these logs: a player save names
+its objs, invs, varps, varbits and dbrows, and a record that kept its id and
+changed its name is found under the old name through `<type> <old>=<new>`.
+tools/cache_upgrade.py merges each upgrade's pairs into it
+(`renames_merge`); for an upgrade already run, from its log:
+
+    tools/cache_upgrade_names.py --renames --tree X \
+        --log X/port/cache_upgrade_names_243.tsv [--write]
 """
 from __future__ import annotations
 
@@ -73,6 +88,158 @@ def name_files(tree: Path) -> list[Path]:
             if pattern.match(f):
                 rels.append(Path(d) / f)
     return rels
+
+
+# The config types the server's rename table takes (torirs_server_content.c
+# pack_kind_for_type): a line of any other type is a content error at boot.
+# A save names obj, inv, varp, varbit and dbrow; the rest are renamed too, so
+# a name a script or a hand-kept file still spells resolves the same way.
+RENAME_TYPES = ("dbrow", "dbtable", "enum", "hitsplat", "inv", "loc", "npc", "obj", "param", "seq",
+                "spotanim", "struct", "varbit", "varp")
+# The server reads these spellings as the same type.
+RENAME_TYPE_ALIASES = {"namedobj": "obj", "hitmark": "hitsplat"}
+RENAMES_REL = Path("port") / "renames.compack"
+RENAME_LINE = re.compile(r"^(\S+)\s+([^=\s]+)\s*=\s*(\S+)\s*$")
+RENAMES_HEADER = (
+    "// Renames: `<type> <old>=<new>`, one record that kept its id and changed its name.\n"
+    "// A player save names its records (docs/PACK_REVCONFIG.md \"Names, not ids, on disk\");\n"
+    "// the server looks a name it does not have up here before it holds the line.\n"
+    "// Written by tools/cache_upgrade.py (tools/cache_upgrade_names.py renames_merge):\n"
+    "// one line per old name, chains collapsed to their last name, and no line for a\n"
+    "// name the content has again.\n"
+)
+
+
+def rename_pairs(rows) -> list[tuple[str, str, str]]:
+    """`(type, old, new)` for each logged name change that is a rename of one
+    record: a config of a type the table takes, and not `authored` (the old
+    cache had no record at that id, so the new one there is another record)."""
+    out = []
+    for f, _ident, old, new, why in rows:
+        m = re.fullmatch(r"configs/all\.(\w+)\.compack", f)
+        if not m or m.group(1) not in RENAME_TYPES or why == "authored":
+            continue
+        # A var's prefix is part of its name: `varp5_x` -> `x` is a rename
+        # (a save matches only the full spelling, "Names, not ids, on disk").
+        if old == new:
+            continue
+        out.append((m.group(1), old, new))
+    return out
+
+
+def read_log(path: Path) -> list[tuple[str, ...]]:
+    rows = []
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        if not ln or ln.startswith("#") or ln.startswith("file\t"):
+            continue
+        cols = ln.split("\t")
+        if len(cols) == 5:
+            rows.append(tuple(cols))
+    return rows
+
+
+def live_names(tree: Path) -> dict[str, set[str]]:
+    """Every name the content has, per type, as the server reads them: the
+    cache's member index and the server's allocation ledger. Exactly as they
+    are spelled: a save's `bankpin_code` is not `varp6402_bankpin_code`."""
+    live: dict[str, set[str]] = {}
+    for kind in RENAME_TYPES:
+        names = set(read_names(tree / "configs" / f"all.{kind}.compack").values())
+        names |= set(read_names(tree / "pack" / f"{kind}.alloc").values())
+        live[kind] = names
+    return live
+
+
+def renames_merge(text: str, pairs: list[tuple[str, str, str]], live: dict[str, set[str]],
+                  label: str = "") -> str:
+    """The rename table `text` with `pairs` merged in, in order.
+
+    - one line per `<type> <old>` (the server refuses two): a later pair for
+      the same old name replaces the earlier;
+    - a chain A->B, B->C is collapsed to A->C, B->C, so a save written before
+      both upgrades resolves in one step;
+    - a line whose old name the content has again goes: the name resolves as
+      it is (A->B then B->A is A live again, and A->B would be a cycle); a
+      cycle of names the content has none of goes whole;
+    - every other line of the file, comments included, stays where it is, and
+      the new pairs are appended under a comment naming `label`.
+    """
+    lines = text.splitlines(keepends=True) if text else []
+    entries: dict[tuple[str, str], str] = {}
+    where: dict[tuple[str, str], int] = {}
+    keep = [True] * len(lines)
+    for i, raw in enumerate(lines):
+        body = raw.split("//", 1)[0].strip()
+        m = RENAME_LINE.match(body)
+        if not m:
+            continue
+        kind = RENAME_TYPE_ALIASES.get(m.group(1), m.group(1))
+        key = (kind, m.group(2))
+        if key in where:
+            keep[where[key]] = False  # the later line stands, as the later pair would
+        where[key] = i
+        entries[key] = m.group(3)
+    added: list[tuple[str, str]] = []
+    for kind, old, new in pairs:
+        key = (RENAME_TYPE_ALIASES.get(kind, kind), old)
+        if key not in entries and key not in added:
+            added.append(key)
+        entries[key] = new
+
+    def is_live(kind: str, name: str) -> bool:
+        return name in live.get(kind, set())
+
+    final: dict[tuple[str, str], str | None] = {}
+    for key in entries:
+        kind, old = key
+        if is_live(kind, old):
+            final[key] = None
+            continue
+        seen = {old}
+        cur = entries[key]
+        while (kind, cur) in entries and cur not in seen and not is_live(kind, cur):
+            seen.add(cur)
+            cur = entries[(kind, cur)]
+        if cur in seen:
+            final[key] = None  # a cycle: no name in it is the record's now
+        else:
+            final[key] = cur
+
+    out: list[str] = []
+    for i, raw in enumerate(lines):
+        body = raw.split("//", 1)[0].strip()
+        m = RENAME_LINE.match(body)
+        if not m:
+            out.append(raw)
+            continue
+        if not keep[i]:
+            continue
+        key = (RENAME_TYPE_ALIASES.get(m.group(1), m.group(1)), m.group(2))
+        new = final.get(key)
+        if new is None:
+            continue
+        if new != m.group(3):
+            comment = raw.split("//", 1)[1].rstrip("\n") if "//" in raw else ""
+            raw = f"{key[0]} {key[1]}={new}" + (f" //{comment}" if comment else "") + "\n"
+        if not raw.endswith("\n"):
+            raw += "\n"
+        out.append(raw)
+    fresh = [k for k in added if final.get(k) is not None]
+    if fresh:
+        if not out:
+            out.append(RENAMES_HEADER)
+        out.append(f"\n// {label or 'cache upgrade'}: {len(fresh)} rename(s)\n")
+        for key in sorted(fresh):
+            out.append(f"{key[0]} {key[1]}={final[key]}\n")
+    return "".join(out)
+
+
+def write_renames(tree: Path, rows, label: str) -> tuple[str, str]:
+    """The tree's rename table before and after this upgrade's `rows`."""
+    path = tree / RENAMES_REL
+    before = path.read_text(encoding="utf-8") if path.exists() else ""
+    after = renames_merge(before, rename_pairs(rows), live_names(tree), label)
+    return before, after
 
 
 def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropped: list) -> str | None:
@@ -128,7 +295,11 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
             out.append(ln)
             continue
         new = f"{kind}{ident}_{theirs_name}" if kind else theirs_name
-        if base_name is None or norm(ours) == norm(base_name):
+        if base_name is None:
+            # The old cache had no record here: `ours` is the tree's own record
+            # on an id the cache left blank, and the new cache's is another one.
+            log.append((str(rel), ident, ours, new, "authored"))
+        elif norm(ours) == norm(base_name):
             log.append((str(rel), ident, ours, new, "upstream"))
         else:
             log.append((str(rel), ident, ours, new, "conflict"))
@@ -142,11 +313,30 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tree", required=True, type=Path)
-    ap.add_argument("--base", required=True, type=Path)
-    ap.add_argument("--theirs", required=True, type=Path)
-    ap.add_argument("--log", required=True, type=Path)
+    ap.add_argument("--base", type=Path)
+    ap.add_argument("--theirs", type=Path)
+    ap.add_argument("--log", required=True, type=Path, action="append",
+                    help="the name log to write; with --renames, the logs to merge, oldest first")
+    ap.add_argument("--renames", action="store_true",
+                    help="merge the --log files' renames into <tree>/port/renames.compack")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
+
+    if args.renames:
+        path = args.tree / RENAMES_REL
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        live = live_names(args.tree)
+        for log_path in args.log:
+            text = renames_merge(text, rename_pairs(read_log(log_path)), live, log_path.stem)
+        count = sum(1 for ln in text.splitlines() if RENAME_LINE.match(ln.split("//", 1)[0].strip()))
+        print(f"{path}: {count} rename(s)" + ("" if args.write else " (dry run; --write to apply)"))
+        if args.write:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        return 0
+    if args.base is None or args.theirs is None or len(args.log) != 1:
+        ap.error("--base, --theirs and one --log are needed to merge names")
+    args.log = args.log[0]
 
     log: list = []
     dropped: list = []
@@ -158,10 +348,10 @@ def main() -> int:
 
     by_file: dict[str, list[int]] = {}
     for f, _, _, _, how in log:
-        c = by_file.setdefault(f, [0, 0])
-        c[0 if how == "upstream" else 1] += 1
-    for f, (up, conf) in sorted(by_file.items(), key=lambda kv: -sum(kv[1]))[:40]:
-        print(f"{f:48s} upstream={up:5d} conflict={conf:4d}")
+        c = by_file.setdefault(f, [0, 0, 0])
+        c[("upstream", "conflict", "authored").index(how)] += 1
+    for f, (up, conf, own) in sorted(by_file.items(), key=lambda kv: -sum(kv[1]))[:40]:
+        print(f"{f:48s} upstream={up:5d} conflict={conf:4d} authored={own:4d}")
     for f in sorted({d[0] for d in dropped}):
         print(f"{f:48s} {sum(1 for d in dropped if d[0] == f):5d} line(s) of deleted components dropped")
     print(f"{len(log)} names in {len(edits)} files"

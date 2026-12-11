@@ -23,7 +23,23 @@
 #include <string.h>
 
 static struct ToriRSServerNpcInfo* g_npcs;
+/* Rows in g_npcs: one per SLOT (torirs_server_idslot.h). A client-range npc is
+ * its own row; a server-only one (0x01000000 + n) folds on after the highest
+ * client-range record. */
 static int g_npc_count;
+static struct ToriRSServerIdSlots g_npc_slots;
+
+/* The row `npc_id` occupies, or -1. */
+static int
+npc_slot(int npc_id)
+{
+    int slot;
+
+    if( !g_npcs )
+        return -1;
+    slot = ToriRSServer_IdSlot(&g_npc_slots, npc_id);
+    return slot < g_npc_count ? slot : -1;
+}
 
 static const struct ToriRSServerNpcInfo k_unknown = { .name = NULL, .combat_level = -1, .size = 0 };
 
@@ -222,11 +238,15 @@ npc_load_record(
 {
     struct NpcLoad* load = (struct NpcLoad*)context;
     struct RSCache_Dat2ConfigNpc* npc;
+    int const npc_id = id;
 
     assert(load);
     assert(id >= 0);
     /* Ids arrive ascending, so the table grows to each new highest id; the gap
-     * rows between sparse ids keep the defaults an absent record answers. */
+     * rows between sparse ids keep the defaults an absent record answers. The
+     * row is the id's SLOT: a server-only id takes the next row past the
+     * client range, not row 0x01000000. From here `id` is that row. */
+    id = ToriRSServer_IdSlotsAppend(&g_npc_slots, npc_id);
     if( id >= load->capacity )
     {
         int want = load->capacity ? load->capacity : 4096;
@@ -314,7 +334,7 @@ npc_load_record(
     }
     read_combat_params(&npc->params, &g_npcs[id]);
     /* The whole list, not only the fourteen keys above. */
-    read_params(id, &npc->params);
+    read_params(npc_id, &npc->params);
     RSCache_Dat2ConfigNpcFree(npc);
 }
 
@@ -374,6 +394,33 @@ ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)
     return 1;
 }
 
+int
+ToriRSServer_NpcInfoLoadRecords(const struct ToriRSServerKindRecords* records)
+{
+    struct NpcLoad load;
+
+    assert(records);
+    ToriRSServer_NpcInfoFree();
+    memset(&load, 0, sizeof(load));
+    load.profile = ToriRSServer_CacheProfile();
+    for( int i = 0; i < records->count; i++ )
+        npc_load_record(&load, records->ids[i], records->files[i], records->sizes[i]);
+    qsort(g_npc_params, (size_t)g_npc_param_count, sizeof(*g_npc_params), compare_npc_param);
+    return load.failed ? -1 : load.records;
+}
+
+const struct ToriRSServerIdSlots*
+ToriRSServer_NpcInfoSlots(void)
+{
+    return &g_npc_slots;
+}
+
+int
+ToriRSServer_NpcInfoRows(void)
+{
+    return g_npc_count;
+}
+
 void
 ToriRSServer_NpcInfoFree(void)
 {
@@ -391,6 +438,7 @@ ToriRSServer_NpcInfoFree(void)
     }
     g_npcs = NULL;
     g_npc_count = 0;
+    memset(&g_npc_slots, 0, sizeof(g_npc_slots));
 
     for( int i = 0; i < g_npc_param_count; i++ )
         ToriMem_Free(ToriMem_ServerContent(), g_npc_params[i].sval);
@@ -404,13 +452,17 @@ int
 ToriRSServer_NpcInfoKnown(int npc_id)
 {
     /* The same gate the accessor below applies, stated once each. */
-    return g_npcs && npc_id >= 0 && npc_id < g_npc_count && g_npcs[npc_id].name != NULL;
+    int slot = npc_slot(npc_id);
+
+    return slot >= 0 && g_npcs[slot].name != NULL;
 }
 
 int
 ToriRSServer_NpcInfoCount(void)
 {
-    return g_npcs ? g_npc_count : 0;
+    /* An exclusive bound on the client-range ids, which callers loop over;
+     * server-only npcs sit past the base, reached by id. */
+    return g_npcs ? g_npc_slots.client_top : 0;
 }
 
 /**
@@ -455,15 +507,15 @@ ToriRSServer_NpcResolveTransform(
         int index = -1;
         int resolved;
 
-        if( !g_npcs || npc_id < 0 || npc_id >= g_npc_count )
+        if( npc_slot(npc_id) < 0 )
             return npc_id;
-        row = &g_npcs[npc_id];
+        row = &g_npcs[npc_slot(npc_id)];
         if( row->transform_count <= 0 || !row->transforms )
             return npc_id;
 
         if( row->transform_varbit != -1 )
             index = ToriRSServer_VarbitGet(player, row->transform_varbit);
-        else if( row->transform_varp >= 0 && row->transform_varp < TORIRSSERVER_VARP_COUNT )
+        else if( ToriRSServer_VarpSlot(row->transform_varp) >= 0 )
             index = (int)ToriRSServer_Varp(player, row->transform_varp);
 
         if( index >= 0 && index < row->transform_count - 1 )
@@ -483,12 +535,14 @@ ToriRSServer_NpcResolveTransform(
 int
 ToriRSServer_NpcCategory(int npc_id)
 {
-    if( !g_npcs || npc_id < 0 || npc_id >= g_npc_count )
+    int slot = npc_slot(npc_id);
+
+    if( slot < 0 )
         return -1;
     /* Not `ToriRSServer_NpcInfo(npc_id)->category`: that accessor hides the whole row
      * of a nameless record, and the nameless records are exactly the multinpc
      * instances a trigger has to reach. See the header. */
-    return g_npcs[npc_id].category > 0 ? g_npcs[npc_id].category : -1;
+    return g_npcs[slot].category > 0 ? g_npcs[slot].category : -1;
 }
 
 int
@@ -511,8 +565,10 @@ ToriRSServer_NpcInfo(int npc_id)
 {
     static struct ToriRSServerNpcInfo placeholder;
 
-    if( g_npcs && npc_id >= 0 && npc_id < g_npc_count && g_npcs[npc_id].name )
-        return &g_npcs[npc_id];
+    int slot = npc_slot(npc_id);
+
+    if( slot >= 0 && g_npcs[slot].name )
+        return &g_npcs[slot];
 
     /* Never NULL: a name is used in player-facing text, so an unknown id has to
      * render as something rather than crash the message that would have told
@@ -535,7 +591,9 @@ ToriRSServer_NpcInfo(int npc_id)
 const struct ToriRSServerNpcInfo*
 ToriRSServer_NpcInfoRecord(int npc_id)
 {
-    if( !g_npcs || npc_id < 0 || npc_id >= g_npc_count )
+    int slot = npc_slot(npc_id);
+
+    if( slot < 0 )
         return NULL;
-    return &g_npcs[npc_id];
+    return &g_npcs[slot];
 }

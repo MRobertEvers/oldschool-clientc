@@ -1369,9 +1369,13 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_hpbar.c \
 	torirsserver/torirs_server_helper.c \
 	torirsserver/torirs_server_scripts.c torirsserver/torirs_server_ws.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
 	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
+	torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c \
+	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_structinfo.c \
@@ -5470,6 +5474,24 @@ test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c -lm
 	./$(OBJ_DIR)/ssc_test
 
+# 32-bit ids in the VM and compiler (docs/PACK_REVCONFIG.md): a var operand's
+# secondary flag at bit 30 in a version-128 pack and at bit 16 in a version-27
+# one, the compiler's server-only varp operands, and table:column handles on a
+# server-only dbtable beside Jagex's packing on a client one. Synthetic, no
+# corpus. -lm: the VM's math ops (atan2, lround) need it on Linux.
+test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_wide_ids_test $(TORIMEM_SRCS) $(SSC_SRCS) \
+		serverscript/test/ss_wide_ids_test.c -lm
+	./$(OBJ_DIR)/ss_wide_ids_test $(OBJ_DIR)/ss_wide_ids_scratch
+
+# sscompile's scripts-as-blobs writer (ssc_build.h, SSC_BlobsWrite): what the
+# server's packer packs into the server cache's scripts index. Under $TMPDIR.
+.PHONY: test-ssc-blobs
+test-ssc-blobs: $(OBJ_DIR) $(SSC_SRCS) serverscript/ssc_build.c serverscript/test/ssc_blobs_test.c
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_blobs_test $(TORIMEM_SRCS) $(SSC_SRCS) \
+		serverscript/ssc_build.c serverscript/test/ssc_blobs_test.c -lm
+	./$(OBJ_DIR)/ssc_blobs_test
+
 # CS1 VM core is engine-agnostic, so the suite links only the VM sources.
 test-cs1vm: $(OBJ_DIR) cs1vm/cs1vm.c cs1vm/cs1vm_script.c cs1vm/test/cs1vm_test.c
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/cs1vm -o $(OBJ_DIR)/cs1vm_test \
@@ -7859,7 +7881,7 @@ TORIRSSERVER_HDRS := $(wildcard torirsserver/*.h scriptrun/*.h serverscript/*.h 
 		world/*.h engine/*.h engine/world_builder/*.h features/*.h game/rs_entity_sync.h \
 		platform/net_transport_ws*.h js5/server/*.h plugin/torirs_plugin_drive_parts.h \
 		plugin/torirs_drive_plan_lua.h accountserver/*.h hiscoresserver/*.h service/*.h \
-		websiteserver/website_client.h websiteserver/website_users.h)
+		websiteserver/website_client.h websiteserver/website_users.h torirspack/torirspack_format.h)
 # THE TARGET IS THE FILE THE LINKER WRITES, AND EACH SOURCE IS ITS OWN OBJECT
 # (2026-11-10). Until then this was one command, `$(CC) $(CFLAGS) -o
 # $(OBJ_DIR)/torirsserver <160 sources>`, under a target of that name. Two
@@ -7980,6 +8002,20 @@ test-scriptrun-core: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
 	./$(OBJ_DIR)/scriptrun_core_test
+
+# The map spawns gate: the server's spawn tables from the `.spawn` text (the
+# boot's content load, TORIRSSERVER_CONTENT / TORIRSSERVER_PACK_DIR) against
+# the same tables from a server cache's mapspawns index
+# (ToriRSServer_ContentLoadSpawnsFromCache): every row in roster order.
+#   make -C src PLATFORM_OBJ_BASE=<objdir> test-torirsserver-mapspawns \
+#        MAPSPAWNS_CACHE=<torirspack build's --server-out> [MAPSPAWNS_DUMP=<file>]
+.PHONY: test-torirsserver-mapspawns
+test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
+		-o $(OBJ_DIR)/mapspawns_test torirsserver/test/mapspawns_test.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/mapspawns_test $(MAPSPAWNS_CACHE) $(MAPSPAWNS_DUMP)
 
 # ---- ToriRSMapEd -----------------------------------------------------------
 #
@@ -9186,6 +9222,7 @@ test-summoning-phase4f: torirsserver-cache-summoning torirsserver-scripts-summon
 # this direction of borrowing is the safe one: cachepack still links nothing from
 # src/ (see cp_register.h).
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_boot.c torirsserver/torirs_server_structinfo.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_ids.c \
@@ -9193,6 +9230,8 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_dbinfo.c torirsserver/torirs_server_healthbarinfo.c \
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
+	torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_server_servcache.c torirspack/torirspack_format.c \
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
@@ -9356,7 +9395,8 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/collision_doors_test $(TORIMEM_SRCS) \
 		torirsserver/test/collision_doors_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
-		torirsserver/torirs_server_servpack.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c \
 		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
@@ -9431,6 +9471,23 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # tree (no cache, no real content) with `key=default`, `key=empty`, `\default`
 # and an overlay `key=default` clearing an earlier block, loaded through the real
 # ToriRSServer_ContentLoad / ToriRSServer_DbLoad. Same link line as the three above.
+# The server cache (TORIRSSERVER_SERVER_CACHE) gives the server what today's
+# server pack and script pack give it, from one tree's build of all three:
+# every record, band/section, `[default]`, register, client-id bound, name
+# table and script through the server's own door, then two whole boots (one
+# per source, each in a child) whose tables must dump identically. Links the
+# server's objects but its main. SERVCACHE_ARGS = <content> <server pack>
+# <server cache> <script pack dir> <client cache> <scratch dir>; the client
+# cache must be the one the same `torirspack build` wrote (the stamp check).
+.PHONY: test-torirsserver-servcache
+test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
+		$(RSPROT_INCLUDES) -o $(OBJ_DIR)/servcache_equal_test torirsserver/test/servcache_equal_test.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	@test -n "$(SERVCACHE_ARGS)" || { echo "test-torirsserver-servcache: set SERVCACHE_ARGS" >&2; exit 2; }
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
+
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every
 # table populated, and a missing pack or a damaged archive is a refusal, never a
@@ -9456,6 +9513,25 @@ test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/npc_test
+
+# 32-bit content ids on the server (docs/PACK_REVCONFIG.md): the id-to-slot
+# mapping, a server-only varp set/read/saved by name/reloaded, `%varp` and
+# `.%varp` on one compiled and run through the real host (secondary flag at bit
+# 30), db_getfield through a server column handle on a server-only dbtable, and
+# the wire asserts. Synthetic ids, no cache, no content tree. Always built with
+# asserts on: the wire checks are asserts. The rsprot objects because the
+# encoders and the script host it calls reach the packet executor.
+.PHONY: test-torirsserver-wide-ids
+test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/wide_ids_test \
+		torirsserver/test/wide_ids_test.c $(PARAM_TEST_SRCS) \
+		$(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/pkt_exec.o $(PLATFORM_STRIP_LDFLAGS) -lm
+	./$(OBJ_DIR)/wide_ids_test $(OBJ_DIR)/wide_ids_scratch
 
 # The namespace register: defaults, [namespace:*] overlay, pack-filename
 # resolution. Its failure mode is silence â a misspelled content.ini loads
@@ -10596,7 +10672,8 @@ test-sailing-collision: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		torirsserver/test/sailing_collision_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
 		torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
-		torirsserver/torirs_server_servpack.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c \
 		world/wev.c world/wev_deck.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c $(TORIDRAW_DIR)/toridraw_math.c \
 		world/map/collision_map.c features/features.c \
@@ -10619,3 +10696,81 @@ test-canoes-server:
 test-sailing-server: torirsserver
 	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_SAILING_ONLY=1 TORIRSSERVER_REV=osrs239 \
 		TORIRSSERVER_CACHE=cache.$(OSRS_REV) ./src/$(OBJ_DIR)/torirsserver --selftest
+
+# torirspack: the game server's packer (docs/PACK_REVCONFIG.md, phase 3). Its
+# id policy and the carried lines it reads ([ids] wide, [sources], [pack]
+# renames) are src/torirspack/; the client output is written by cachepack's
+# revconfig source (3rd/rscache/tools/cachepack/cp_revconfig.c), linked as a
+# library built into this objdir. Nothing a live build uses depends on it.
+#   make -C src PLATFORM_OBJ_BASE=<objdir> torirspack
+#   ./src/<objdir>/torirspack check <pack_revconfig>
+#   ./src/<objdir>/torirspack client <pack_revconfig> --out DIR
+#   ./src/<objdir>/torirspack build <pack_revconfig> --client-out D1 --server-out D2
+#   ./src/<objdir>/torirspack stamp-check D1 D2
+#   ./src/<objdir>/torirspack compare-server <server pack> D2 --content <tree>
+#   ./src/<objdir>/torirspack compare-scripts <sscompile output> D2
+TORIRSPACK_TOOLS = $(abspath $(OBJ_DIR))/torirspack_tools
+TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCACHE_DIR)/src \
+	-I$(RSCACHE_DIR) -I$(RSCACHE_DIR)/tools/common -I$(RSCACHE_DIR)/tools/cachepack \
+	-I$(RSCACHE_DIR)/tools/port_lostcity
+TORIRSPACK_CFLAGS = -std=c11 -g -O2 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE
+
+.PHONY: torirspack torirspack-lib test-torirspack
+torirspack-lib:
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+
+torirspack: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
+		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
+		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
+		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+
+# The build lock both torirspack and the server take, `<dir>/.pack.lock`
+# (torirsserver/torirs_pack_lock.h): shared against exclusive between
+# processes, each waiter saying so. POSIX.
+.PHONY: test-pack-lock
+test-pack-lock: | $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) -I$(SRC_DIR) -o $(OBJ_DIR)/pack_lock_test \
+		torirsserver/test/pack_lock_test.c torirsserver/torirs_pack_lock.c
+	./$(OBJ_DIR)/pack_lock_test
+
+# The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
+# parser and the index's byte format, both under torirsserver/ and linked
+# by the game server too (no server dependency in either).
+TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_spawn_text.c \
+	torirsserver/torirs_mapspawns.c
+
+# The `.spawn` parser and the mapspawns index on a small tree and revconfig
+# the test writes: the format's round trip and refusals, order across files
+# and squares, suppressions, events, lanes, the index through RSCache_PackBuild,
+# and the build errors (unknown npc / obj / event, malformed rows, off the
+# map), each with its file and line. No cache, no content tree.
+.PHONY: test-torirspack-mapspawns
+test-torirspack-mapspawns: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_mapspawns_test \
+		torirspack/test/torirspack_mapspawns_test.c torirspack/torirspack_server.c \
+		torirspack/torirspack_format.c torirspack/torirspack_policy.c $(TORIRSPACK_SPAWNS_SRCS) \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_mapspawns_test
+
+# The policy and the carried lines on small revconfigs it writes; no cache.
+test-torirspack: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_policy_test \
+		torirspack/test/torirspack_policy_test.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_policy_test
+
+# The server output's formats (two-section records, client_ids, name tables,
+# the stamp) on a small revconfig it writes; no cache, no content tree.
+.PHONY: test-torirspack-server
+test-torirspack-server: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test \
+		torirspack/test/torirspack_server_test.c torirspack/torirspack_server.c \
+		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/torirspack_server_test

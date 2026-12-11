@@ -1762,6 +1762,209 @@ touch_outputs(const char* out)
 }
 
 /* ------------------------------------------------------------------ */
+/* The scripts as blobs (ssc_build.h)                                  */
+/* ------------------------------------------------------------------ */
+
+int
+SSC_BlobNameOk(const char* name)
+{
+    assert(name);
+    if( !name[0] )
+        return 0;
+    for( const char* c = name; *c; c++ )
+    {
+        if( *c == ' ' || *c == '\t' || *c == '\r' || *c == '\n' || *c == '\v' || *c == '\f' ||
+            *c == '=' || *c == '@' || *c == ';' )
+            return 0;
+    }
+    return 1;
+}
+
+static int
+make_directory(const char* path)
+{
+#ifdef _WIN32
+    if( _mkdir(path) == 0 || errno == EEXIST )
+        return 1;
+#else
+    if( mkdir(path, 0755) == 0 || errno == EEXIST )
+        return 1;
+#endif
+    return 0;
+}
+
+/* Write `path` unless it already holds exactly these bytes. 1 written, 0 the
+ * same, -1 it cannot be written. */
+static int
+write_if_changed(const char* path, const void* data, size_t length)
+{
+    size_t have_length = 0;
+    char* have = read_whole(path, &have_length);
+    int same = have && have_length == length && (length == 0 || memcmp(have, data, length) == 0);
+
+    if( have )
+        ToriMem_Free(ToriMem_Compiler(), have);
+    if( same )
+        return 0;
+    return write_file_atomic(path, data, length) ? 1 : -1;
+}
+
+static int
+blob_id_order(const void* a, const void* b)
+{
+    int32_t x = *(const int32_t*)a;
+    int32_t y = *(const int32_t*)b;
+
+    return x < y ? -1 : (x > y ? 1 : 0);
+}
+
+int
+SSC_BlobsWrite(
+    const char* out,
+    const struct SSC_BlobScript* scripts,
+    int count,
+    int32_t entry_count,
+    int32_t compiler_version,
+    struct SSC_BlobStats* stats)
+{
+    char dir[1100];
+    char path[1200];
+    struct Buf pack;
+    uint8_t info[8];
+    int32_t* ids;
+    DIR* handle;
+    struct dirent* entry;
+    int ok = 1;
+    int r;
+
+    assert(out);
+    assert(scripts || count == 0);
+    assert(count >= 0);
+    assert(stats);
+    memset(stats, 0, sizeof(*stats));
+    for( int i = 0; i < count; i++ )
+    {
+        if( !SSC_BlobNameOk(scripts[i].name) )
+        {
+            fprintf(stderr, "sscompile: script %d `%s`: a pack-file name holds no whitespace, "
+                            "`=`, `@` or `;`\n",
+                    scripts[i].id, scripts[i].name);
+            return 0;
+        }
+        if( scripts[i].id < 0 || scripts[i].id >= entry_count ||
+            (i > 0 && scripts[i].id <= scripts[i - 1].id) )
+        {
+            fprintf(stderr, "sscompile: script %d `%s`: blob ids must ascend inside [0, %d)\n",
+                    scripts[i].id, scripts[i].name, entry_count);
+            return 0;
+        }
+        assert(scripts[i].bytes);
+        assert(scripts[i].length > 0);
+    }
+
+    snprintf(dir, sizeof(dir), "%s/%s", out, SSC_BLOB_DIR);
+    if( !make_directory(dir) )
+    {
+        fprintf(stderr, "sscompile: cannot make %s\n", dir);
+        return 0;
+    }
+    for( int i = 0; i < count && ok; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/%d", dir, scripts[i].id);
+        r = write_if_changed(path, scripts[i].bytes, scripts[i].length);
+        if( r < 0 )
+        {
+            fprintf(stderr, "sscompile: cannot write %s\n", path);
+            ok = 0;
+        }
+        else if( r > 0 )
+            stats->written++;
+        else
+            stats->unchanged++;
+    }
+    if( !ok )
+        return 0;
+
+    /* A numbered blob whose script is gone. Only names that are a decimal id
+     * are this writer's; anything else in the directory is left alone. */
+    ids = (int32_t*)ToriMem_Alloc(ToriMem_Compiler(), ((size_t)count + 1) * sizeof(*ids));
+    assert(ids);
+    for( int i = 0; i < count; i++ )
+        ids[i] = scripts[i].id;
+    handle = opendir(dir);
+    if( !handle )
+    {
+        fprintf(stderr, "sscompile: cannot list %s\n", dir);
+        ToriMem_Free(ToriMem_Compiler(), ids);
+        return 0;
+    }
+    while( (entry = readdir(handle)) != NULL )
+    {
+        const char* name = entry->d_name;
+        long long value = 0;
+        int32_t id;
+        size_t length = strlen(name);
+        int numeric = length > 0 && length <= 10;
+
+        for( size_t k = 0; numeric && k < length; k++ )
+        {
+            if( name[k] < '0' || name[k] > '9' )
+                numeric = 0;
+            else
+                value = value * 10 + (name[k] - '0');
+        }
+        if( !numeric || value > 0x7FFFFFFF || (length > 1 && name[0] == '0') )
+            continue;
+        id = (int32_t)value;
+        if( count > 0 && bsearch(&id, ids, (size_t)count, sizeof(*ids), blob_id_order) )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, name);
+        if( remove(path) != 0 )
+        {
+            fprintf(stderr, "sscompile: cannot remove %s\n", path);
+            ok = 0;
+            break;
+        }
+        stats->removed++;
+    }
+    closedir(handle);
+    ToriMem_Free(ToriMem_Compiler(), ids);
+    if( !ok )
+        return 0;
+
+    memset(&pack, 0, sizeof(pack));
+    buf_printf(&pack, "; Written by sscompile: the server cache's scripts index\n"
+                      "; (docs/PACK_REVCONFIG.md, \"Scripts\"). `<script id> = <name>`, every id\n"
+                      "; the compiler's; the bytes are %s/<script id>. Do not edit.\n",
+               SSC_BLOB_DIR);
+    for( int i = 0; i < count; i++ )
+        buf_printf(&pack, "%d = %s\n", scripts[i].id, scripts[i].name);
+    snprintf(path, sizeof(path), "%s/%s", out, SSC_BLOB_PACK);
+    if( write_if_changed(path, pack.data, pack.length) < 0 )
+    {
+        fprintf(stderr, "sscompile: cannot write %s\n", path);
+        ok = 0;
+    }
+    ToriMem_Free(ToriMem_Compiler(), pack.data);
+
+    info[0] = (uint8_t)((uint32_t)entry_count >> 24);
+    info[1] = (uint8_t)((uint32_t)entry_count >> 16);
+    info[2] = (uint8_t)((uint32_t)entry_count >> 8);
+    info[3] = (uint8_t)entry_count;
+    info[4] = (uint8_t)((uint32_t)compiler_version >> 24);
+    info[5] = (uint8_t)((uint32_t)compiler_version >> 16);
+    info[6] = (uint8_t)((uint32_t)compiler_version >> 8);
+    info[7] = (uint8_t)compiler_version;
+    snprintf(path, sizeof(path), "%s/%s", out, SSC_BLOB_INFO);
+    if( ok && write_if_changed(path, info, sizeof(info)) < 0 )
+    {
+        fprintf(stderr, "sscompile: cannot write %s\n", path);
+        ok = 0;
+    }
+    return ok;
+}
+
+/* ------------------------------------------------------------------ */
 /* The build                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -1962,6 +2165,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     int explain_found = 0;
     uint32_t generation;
     int outputs_changed = 0;
+    struct SSC_BlobStats blob_stats;
 
     assert(options);
     assert(options->out);
@@ -1970,6 +2174,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     assert(options->load_symbols);
 
     memset(build, 0, sizeof(*build));
+    memset(&blob_stats, 0, sizeof(blob_stats));
     build->options = options;
     build->current_unit = -1;
     normal_path(options->content_root, build->content_normal, sizeof(build->content_normal));
@@ -2167,6 +2372,10 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         snprintf(path, sizeof(path), "%s/pack.manifest", options->out);
         outputs_ok = outputs_ok && stat(path, &info) == 0;
         snprintf(path, sizeof(path), "%s/script.dbg", options->out);
+        outputs_ok = outputs_ok && stat(path, &info) == 0;
+        snprintf(path, sizeof(path), "%s/%s", options->out, SSC_BLOB_PACK);
+        outputs_ok = outputs_ok && stat(path, &info) == 0;
+        snprintf(path, sizeof(path), "%s/%s", options->out, SSC_BLOB_INFO);
         outputs_ok = outputs_ok && stat(path, &info) == 0;
         if( outputs_ok )
         {
@@ -2643,6 +2852,31 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 status = 2;
             ToriMem_Free(ToriMem_Compiler(), dbg.data);
         }
+        /* The same scripts as blobs, for the server's packer. */
+        if( !status )
+        {
+            struct SSC_BlobScript* blobs = (struct SSC_BlobScript*)ToriMem_Alloc(
+                ToriMem_Compiler(), ((size_t)build->id_count + 1) * sizeof(*blobs));
+            int blob_count = 0;
+
+            assert(blobs);
+            for( int id = 0; id < build->id_count; id++ )
+            {
+                const struct UnitScript* script = by_id[id];
+
+                if( !script || !script->length )
+                    continue;
+                blobs[blob_count].id = id;
+                blobs[blob_count].name = build->id_names[id];
+                blobs[blob_count].bytes = script->blob;
+                blobs[blob_count].length = script->length;
+                blob_count++;
+            }
+            if( !SSC_BlobsWrite(options->out, blobs, blob_count, build->id_count,
+                                SSVM_COMPILER_VERSION, &blob_stats) )
+                status = 2;
+            ToriMem_Free(ToriMem_Compiler(), blobs);
+        }
         snprintf(path, sizeof(path), "%s/pack.manifest", options->out);
         if( !status && !write_file_atomic(path, manifest.data, manifest.length) )
             status = 2;
@@ -2671,6 +2905,9 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                   compiled, reused, removed_units, script_total, build->id_count, build->ids_new,
                   build->id_count - script_total - 0, options->out,
                   outputs_changed ? "" : " (unchanged)");
+            logf_(build, 1, "  blobs: %d written, %d unchanged, %d removed -> %s/%s\n",
+                  blob_stats.written, blob_stats.unchanged, blob_stats.removed, options->out,
+                  SSC_BLOB_DIR);
             if( ambiguous )
                 logf_(build, 1, "  %d bare name(s) resolved by namespace sort order alone\n",
                       ambiguous);

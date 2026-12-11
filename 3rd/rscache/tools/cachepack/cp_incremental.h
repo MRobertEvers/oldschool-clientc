@@ -96,6 +96,53 @@ cp_server_pack_names(
     struct CP_Ctx* ctx,
     const char* server_dir);
 
+/*
+ * The server half of a type, handed to a caller instead of written.
+ *
+ * cp_server_pack_type computes, per record, the two things today's server pack
+ * stores: the record's client-format body (what the client codec of the type
+ * encodes from the merged view; the pack's `type + 64` groups) and its band
+ * (the register's band fields the record states; the pack's per-record band
+ * archive), and per type the `[default]` band. A caller that lays those out
+ * itself (src/torirspack, the server cache of docs/PACK_REVCONFIG.md) sets a
+ * sink: while one is set, cp_server_pack_type hands every body and band to it
+ * and writes NOTHING under `server_dir` (no band, body, default, client-id or
+ * name archive). The values are the ones the pack would have written, from the
+ * same merge, gates and encoders; only the destination differs.
+ *
+ * Each callback returns 1, or 0 to count the record as failed.
+ */
+struct RSCache_Register;
+struct RSCache_BandRecord;
+
+struct CP_ServerSink
+{
+    void* user;
+    /** A record's client-format body; `data` is valid for the call only. */
+    int (*body)(
+        void* user,
+        enum CP_TypeId type,
+        int id,
+        const char* name,
+        const uint8_t* data,
+        uint32_t size);
+    /** A record's band (`id` >= 0), or the type's `[default]` band (`id` -1,
+     *  `name` "default"; an empty record when the tree states no `[default]`).
+     *  Only the record's present fields are stated. Valid for the call only. */
+    int (*band)(
+        void* user,
+        enum CP_TypeId type,
+        int id,
+        const char* name,
+        const struct RSCache_Register* fields,
+        const struct RSCache_BandRecord* record);
+};
+
+/** Set the sink (NULL: write the server pack, as without one). The sink is
+ *  borrowed until it is replaced. */
+void
+cp_server_sink_set(const struct CP_ServerSink* sink);
+
 int
 cp_server_stamp_write(
     struct CP_Ctx* ctx,
@@ -149,6 +196,28 @@ cp_client_pack_type(
     int config_table,
     int* out_records,
     int* out_failed);
+
+/**
+ * Capture the client record writes of the calls between begin and end
+ * instead of staging them, for a caller that writes the cache itself
+ * (`pack --revconfig`, cp_revconfig.c). begin drops anything captured
+ * before; the captured writes stay readable until the next begin.
+ */
+void
+cp_client_capture_begin(void);
+
+/** Stop capturing; returns how many writes were captured. */
+int
+cp_client_capture_end(void);
+
+/** The `i`th captured write (0 <= i < cp_client_capture_end's count). */
+void
+cp_client_captured(
+    int i,
+    int* out_archive,
+    int* out_file,
+    const uint8_t** out_data,
+    uint32_t* out_size);
 
 /** `pack --incremental --src S --out O [--base B]`. Returns 1 on success. */
 int
