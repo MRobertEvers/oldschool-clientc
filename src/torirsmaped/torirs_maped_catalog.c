@@ -2848,7 +2848,9 @@ cat_find_exact(
     return -1;
 }
 
-/** "0xRRGGBB" / decimal -> rgb, or -1 for absent / the 0xFF00FF "no colour". */
+/** "0xRRGGBB" / decimal -> rgb, or -1 for the 0xFF00FF "no colour" and for
+ *  text that is not a colour. A record that does not state the field is the
+ *  caller's case (cat_record_colour). */
 static int32_t
 cat_colour(const char* value)
 {
@@ -2859,6 +2861,21 @@ cat_colour(const char* value)
     if( end == value || v < 0 || v > 0xFFFFFF || v == 0xFF00FF )
         return -1;
     return (int32_t)v;
+}
+
+/** A record's colour field as rgb, or -1 when the record does not state it:
+ *  the catalog keeps no field whose value is `default`, and a textured
+ *  overlay states `colour=default` (and often `blendcolour=default`). */
+static int32_t
+cat_record_colour(
+    const struct ToriRSMapEdCatalog* catalog,
+    int record,
+    const char* key)
+{
+    const char* value = cat_record_field(catalog, record, key);
+    if( !value )
+        return -1;
+    return cat_colour(value);
 }
 
 static int
@@ -3075,21 +3092,14 @@ cat_merge_atlas(struct ToriRSMapEdCatalog* catalog)
         if( rec->id < 0 )
             continue;
         if( rec->kind == TORIRSMAPED_CATALOG_UNDERLAY )
-        {
-            const char* colour = cat_record_field(catalog, r, "colour");
-            ul_rgb[rec->id] = colour ? cat_colour(colour) : -1;
-        }
+            ul_rgb[rec->id] = cat_record_colour(catalog, r, "colour");
         else if( rec->kind == TORIRSMAPED_CATALOG_OVERLAY )
         {
             /* A textured floor has no colour of its own; its blend colour is
-             * what the minimap shows. Neither: the underlay shows through.
-             * Both fields are optional: absent is no colour (cat_colour takes
-             * a value). */
-            const char* colour = cat_record_field(catalog, r, "colour");
-            const char* blend = cat_record_field(catalog, r, "blendcolour");
-            int32_t rgb = colour ? cat_colour(colour) : -1;
-            if( rgb < 0 && blend )
-                rgb = cat_colour(blend);
+             * what the minimap shows. Neither: the underlay shows through. */
+            int32_t rgb = cat_record_colour(catalog, r, "colour");
+            if( rgb < 0 )
+                rgb = cat_record_colour(catalog, r, "blendcolour");
             ov_rgb[rec->id] = rgb;
         }
     }
