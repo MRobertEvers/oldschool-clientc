@@ -1085,6 +1085,29 @@ content_engine_alias(
     snprintf(row->world, sizeof(row->world), "%s", world_name);
 }
 
+/* What the world says for the engine's `name`: its alias line's value, or
+ * NULL when it has none. `-` means the world has no such record. */
+static const char*
+engine_alias_line(const char* name)
+{
+    for( int i = 0; i < g_engine_alias_count; i++ )
+    {
+        if( strcmp(g_engine_aliases[i].engine, name) == 0 )
+            return g_engine_aliases[i].world;
+    }
+    return NULL;
+}
+
+int
+ToriRSServer_ContentEngineAbsent(const char* name)
+{
+    const char* line;
+
+    assert(name);
+    line = engine_alias_line(name);
+    return line && strcmp(line, "-") == 0;
+}
+
 /* The world's name for the engine's `name`: its alias, else `name`. */
 static const char*
 engine_alias(const char* name)
@@ -1109,6 +1132,14 @@ ToriRSServer_ContentResolve(
     {
         const char* name = engine_alias(refs[i].name);
 
+        /* Stated absent (`<name> = -`): the world has no such record, and
+         * says so. The id stays -1; a feature that needs it refuses when it
+         * is used (ToriRSServer_IdsRequire), not here. */
+        if( strcmp(name, "-") == 0 )
+        {
+            *refs[i].out = -1;
+            continue;
+        }
         *refs[i].out = ToriRSServer_ContentSymbol(refs[i].kind, name);
         if( *refs[i].out >= 0 )
             continue;
@@ -1149,7 +1180,19 @@ ToriRSServer_ContentConstant(const char* name)
     if( *name == '^' )
         name++;
     at = ContentNameIndex_Find(&g_constant_index, name);
-    return at < 0 ? NULL : g_constants[at].text;
+    if( at < 0 )
+    {
+        /* A constant the engine asks for, stated by the world's engine_ids
+         * (`^name = value`) rather than a .constant file: a revision's world
+         * whose content root is a cache's unpack has no server/scripts. */
+        char key[160];
+        const char* line;
+
+        snprintf(key, sizeof(key), "^%s", name);
+        line = engine_alias_line(key);
+        return line && strcmp(line, "-") != 0 ? line : NULL;
+    }
+    return g_constants[at].text;
 }
 
 int

@@ -18455,20 +18455,26 @@ static int
 login_shows_welcome(struct ToriRSServerPlayer const* player)
 {
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-    int const varp_tutorial = ToriRSServer_WorldVarp("varp281_tutorial");
-    int const tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
+    int varp_tutorial;
+    int tutorial_complete;
 
     if( !player->session || player->login_reconnect )
+        return 0;
+    /* A world with no welcome screen (OS1's states it absent) asks nothing of
+     * the tutorial's progress either. */
+    if( ids->iface_toplevel_display <= 0 || ids->iface_welcome_screen <= 0 ||
+        ids->com_toplevel_display_displaymodal <= 0 )
         return 0;
     if( (getenv("TORIRS_CONTENT_TEST") || getenv("TORIRSSERVER_SKIP_WELCOME")) &&
         (!player->world->welcome_next_login[0] ||
          strcmp(player->world->welcome_next_login, player->account_name) != 0) )
         return 0;
+    varp_tutorial = ToriRSServer_WorldVarp("varp281_tutorial");
+    tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
     if( varp_tutorial < 0 || tutorial_complete < 0 ||
         ToriRSServer_Varp(player, varp_tutorial) < tutorial_complete )
         return 0;
-    return ids->iface_toplevel_display > 0 && ids->iface_welcome_screen > 0 &&
-           ids->com_toplevel_display_displaymodal > 0;
+    return 1;
 }
 
 /*
@@ -18772,9 +18778,8 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * means -- mounts no panel for it rather than binding inv -1. */
     if( ids->inv_backpack >= 0 && ids->com_inventory_items >= 0 )
         ToriRSServer_ContainerBind(srv, player, ids->inv_backpack, ids->com_inventory_items);
-    if( ids->inv_worn >= 0 && ids->iface_wornitems >= 0 )
-        ToriRSServer_ContainerBind(srv, player, ids->inv_worn,
-                                   TORIRSSERVER_COM(ids->iface_wornitems, 0));
+    if( ids->inv_worn >= 0 && ids->com_wornitems_items >= 0 )
+        ToriRSServer_ContainerBind(srv, player, ids->inv_worn, ids->com_wornitems_items);
 
     /* The combat tab builds itself from these; nothing else sends them. */
     ToriRSServer_WorldSyncCombatVarbits(srv);

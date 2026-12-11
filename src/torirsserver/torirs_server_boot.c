@@ -517,7 +517,19 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
         return TORIRSSERVER_BOOT_NO_PACK;
 
     ToriRSServer_WorldSetHome(config->home_x, config->home_z);
-    ToriRSServer_WorldSetTutorialHome(config->tutorial_home_x, config->tutorial_home_z);
+    /* A world whose engine_ids states `tutorial = -` has no Tutorial Island
+     * content: a new character starts on the home tile, the same opt-out
+     * `TORIRSSERVER_TUTORIAL_HOME=<home>` is, stated by the world rather than
+     * by every launch of it. The environment, when set, still wins. */
+    if( !getenv("TORIRSSERVER_TUTORIAL_HOME") && ToriRSServer_ContentEngineAbsent("tutorial") )
+    {
+        fprintf(stderr, "torirsserver: this world states no tutorial; a new character starts "
+                        "on the home tile %d,%d\n",
+                config->home_x, config->home_z);
+        ToriRSServer_WorldSetTutorialHome(config->home_x, config->home_z);
+    }
+    else
+        ToriRSServer_WorldSetTutorialHome(config->tutorial_home_x, config->tutorial_home_z);
 
     return ToriRSServer_ContentErrorCount();
 }

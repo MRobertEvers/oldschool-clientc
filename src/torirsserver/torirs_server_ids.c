@@ -11,7 +11,9 @@
 
 #include "torirs_server_content.h"
 
+#include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static struct ToriRSServerIds g_ids;
 
@@ -118,6 +120,7 @@ static const struct ToriRSServerSymbolRef k_refs[] = {
         { TORIRSSERVER_PACK_COMPONENT, "welcome_screen:model1", &g_ids.com_welcome_screen_model1 },
         { TORIRSSERVER_PACK_COMPONENT, "welcome_screen:model2", &g_ids.com_welcome_screen_model2 },
         { TORIRSSERVER_PACK_COMPONENT, "inventory:items", &g_ids.com_inventory_items },
+        { TORIRSSERVER_PACK_COMPONENT, "wornitems:universe", &g_ids.com_wornitems_items },
         { TORIRSSERVER_PACK_COMPONENT, "wornitems:equipment", &g_ids.com_worn_equipment_stats },
 
         { TORIRSSERVER_PACK_COMPONENT, "bankmain:items", &g_ids.com_bankmain_items },
@@ -312,11 +315,26 @@ ToriRSServer_IdsResolve(void)
         { "ring_of_endurance_passive_charges", &g_ids.ring_of_endurance_passive_charges },
     };
     int failed;
+    int absent = 0;
 
     failed = ToriRSServer_ContentResolve("ids", k_refs, (int)(sizeof(k_refs) / sizeof(k_refs[0])));
 
+    for( size_t i = 0; i < sizeof(k_refs) / sizeof(k_refs[0]); i++ )
+    {
+        if( ToriRSServer_ContentEngineAbsent(k_refs[i].name) )
+            absent++;
+    }
     for( size_t i = 0; i < sizeof(k_constants) / sizeof(k_constants[0]); i++ )
     {
+        char caret[128];
+
+        snprintf(caret, sizeof(caret), "^%s", k_constants[i].name);
+        if( ToriRSServer_ContentEngineAbsent(caret) )
+        {
+            *k_constants[i].out = -1;
+            absent++;
+            continue;
+        }
         /* -1 rather than 0 for a missing one: a quantity mode of 0 is
          * "withdraw 1", so the fallback would be a working bank with the wrong
          * button lit. ToriRSServer_ContentConstantInt does the reporting. */
@@ -330,5 +348,31 @@ ToriRSServer_IdsResolve(void)
                 "torirsserver: %d id(s) did not resolve — the content tree and the packs "
                 "disagree\n",
                 failed);
+    if( absent )
+        printf("torirsserver: %d engine id(s) this world states it does not have (its "
+               "engine_ids `<name> = -` lines); a feature that needs one refuses when used\n",
+               absent);
     return failed;
+}
+
+void
+ToriRSServer_IdsRequire(
+    int id,
+    const char* engine_name,
+    const char* feature)
+{
+    assert(engine_name);
+    assert(feature);
+    if( id >= 0 )
+        return;
+    /* Not an assert: an opt build compiles those out, and this is the line
+     * that says why a world without the feature was asked for it. */
+    fprintf(stderr,
+            "torirsserver: %s needs `%s`, and this world has %s -- content asked for a "
+            "feature the world does not have\n",
+            feature, engine_name,
+            ToriRSServer_ContentEngineAbsent(engine_name) ? "none (its engine_ids states it "
+                                                            "absent)"
+                                                          : "no such record");
+    abort();
 }

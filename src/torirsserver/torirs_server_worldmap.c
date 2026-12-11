@@ -232,6 +232,9 @@ worldmap_open(
     struct ToriRSServerIds const* ids = ToriRSServer_Ids();
     int const phone = worldmap_phone(player);
 
+    ToriRSServer_IdsRequire(ids->iface_worldmap, "worldmap", "the world map");
+    ToriRSServer_IdsRequire(ids->com_gameframe_floater, "toplevel_osrs_stretch:floater",
+                            "the world map");
     if( player->worldmap_open )
         return;
     player->worldmap_return_top = 0;
