@@ -556,9 +556,36 @@ components take the 243 component names too). A renamed symbol is
 renamed in every OS1 text that spells it (records, interfaces,
 clientscripts). The unpack prints the counts per type.
 
+**What the OS1 world reads, all of it named in `pack/osrs1/`:**
+
+- `scripts.sources`: every script the world compiles, one path per line
+  from the content root. A `.rs2` line is a script, a `.constant` line
+  constants they read. `sscompile --sources <file> --content-root <view>`
+  compiles exactly that set against the revision's names (no walk of
+  `server/scripts`, no lanes, no seams). A revision's folder
+  (`server/scripts/osrs1/<feature>/`) holds only its own scripts; a line may
+  name another revision's file as it is (OS1 names 243's `chat.constant`
+  and `tutorial.constant`).
+- `world.ini`: `[sources]` (the field registers, the engine ids file, the
+  compiled scripts), `[names]` (server-only name tables: OS1's `stat`) and
+  `[spawns]` (a directory of `.spawn` files).
+- `engine_ids.ini`: which OS1 record each of the engine's built-in names
+  means (`inv = inv_93`, `chatbox:chatmodal = toplevel:chatmodal`), and
+  `feature:<feature> = -` for each engine feature the world does not have
+  (`gameframe`: the frame is mounted by content; `dialogues`: 243's dialogue
+  interfaces; `categories`, `bank`, `worldmap`, ...). Any other engine name
+  that does not resolve fails `torirsserver --check-world`, which the make
+  target runs last, with the feature that wants it named.
+- `names.ini`: the interfaces and components no naming rule can see (OS1's
+  frame 548 is `toplevel`, its slots `side0`..`side13`, its tab stones
+  `stone0`..`stone13`).
+
 **What the OS1 world is, for now:** Tutorial Island and the new-account
 flow, ported from the tree's current scripts to OS1's interfaces, records
-and names.
+and names: the frame and its side panels from `[login,_]`, the design
+panel (OS1's IDK_SAVEDESIGN reaches `[proc,idk_savedesign]`), dialogues on
+OS1's chatbox interfaces (241-244, 64-67, 210-214, 228-234, 519), and the
+island from the RuneScape Guide to the Survival Expert's axe.
 
 ### Commands
 
