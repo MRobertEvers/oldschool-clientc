@@ -71,7 +71,7 @@ struct RSCache_Rev
  * edited after construction (a quirk bit set by hand, a revision changed):
  * the table it carries no longer describes it, so that stops here too. Make
  * the profile for the identity you mean (RSCache_ProfileForIdentity,
- * RSCache_ProfileByName, a revision profile function).
+ * RSCache_ProfileByName, RSCache_ProfileFromRev).
  */
 static inline const struct RSCache_Rev*
 RSCache_ProfileRev(const struct RSCache* cache)

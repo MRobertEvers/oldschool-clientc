@@ -148,15 +148,18 @@ loc_form_for_profile(const struct RSCache* cache)
   derives a layout from game / epoch / revision / pins for a NULL `rev` (the
   "legacy-profile bridge" of the migration, now removed from every area): an
   identity in use without a table gets a table instead.
-- Old codec ids (`RSCACHE_CODEC_...`) survive only where a caller outside the
-  area uses them: a `k_<area>_codec_forms[]` table maps id <-> form, and
-  `...CodecVersion(cache)` / `...EncodeCodec(def, codec, ...)` become thin
-  lookups. Grep the whole repo (`/src`, `tools/`, tests) before keeping one.
+- No layout travels as a number. The old codec ids (`RSCACHE_CODEC_...`),
+  the `...CodecVersion(cache)` / `...EncodeCodec(def, codec, ...)` lookups and
+  the profile's codec pins are deleted, and check-forms keeps them out of
+  `src/`; a caller that needs to know the layout asks the table for the form
+  (`RSCache_ProfileRev(p)-><area>.<slot>`) and compares pointers, or reads a
+  fact the form states. A number stays only where a file on disk stores it
+  (the model format stamp, `RSCACHE_MODEL_FORMAT_*`).
 - No `codec_version ==` or `flags & ..._REVnnn` test remains in a decode or
   encode body.
-- Slots must reproduce, for every entry of `rscache_revs[]`, the form the old
+- Slots reproduce, for every entry of `rscache_revs[]`, the form the old
   `CodecVersion` (including profile pins) gave: state that answer even for a
-  record the revision does not carry.
+  record the revision does not carry. The oracle tests pin this.
 
 ## The differential oracle
 
@@ -177,9 +180,12 @@ The reference is the pre-change code, verbatim:
    truncated and corrupted inputs likewise. Log lines are captured per side
    (`dup2` stdout into a tmpfile) and compared.
 4. Slots: every revision's slot == the form the oracle's CodecVersion picks
-   for that profile (an oracle that read profile codec pins since deleted is
-   fed them back, test/oracle_pins.h); new CodecVersion == old for every
-   revision profile. Hand-built profiles drive only the oracle.
+   for that profile. The oracle keeps the profile struct it was written
+   against (`struct RSCacheOracle`, with the codec pins and group revisions
+   the library deleted): `test/oracle_enter.h` / `oracle_leave.h` wrap the
+   `.inc` includes, `ORACLE_OF(p)` converts a real profile, and
+   `test/oracle_pins.h` feeds back the pins the deleted per-revision
+   constructors set. Hand-built profiles drive only the oracle.
 5. Sanitizers in their own BUILD dir with full CFLAGS (a command-line CFLAGS
    replaces the makefile's); the command is in `test/test_seq_forms.c`'s
    header. Old-code UB/leaks reproduce identically on both sides: report them,

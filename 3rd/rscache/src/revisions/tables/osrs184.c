@@ -6,7 +6,7 @@
  *
  * Stock OSRS revision 184: the identity (oldschool, dat2, 184, no quirks).
  *
- * Its own table because the Kronos build of 184 (rev_dat2_osrs184_kronos.c)
+ * Its own table because the Kronos build of 184 (osrs184_kronos.c)
  * is a different client: Kronos writes loc opcodes 78/79 without the
  * ambient_sound_retain byte a stock client of the same revision writes, so a
  * stock 184 cache reads its locs with loc_osrs_v1, not loc_osrs_kronos_v1.
