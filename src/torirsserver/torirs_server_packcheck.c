@@ -4,6 +4,8 @@
 
 #include "rscache_serverpack.h"
 #include "ssc_hash.h"
+#include "torirs_pack_inputs.h"
+#include "torirs_server_servcache.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -89,6 +91,14 @@ struct Check
     uint32_t slot_capacity;
     int stale;
     int server_pack;
+    /* The paths reported so far, when more than one manifest feeds one banner
+     * (ToriRSServer_ServCacheInputsCheck: a name table both the cache's own
+     * manifest and sscompile's list is one stale file, said once). Open
+     * addressing over copies; NULL until the first report. */
+    int dedupe;
+    char** reported;
+    uint32_t reported_capacity;
+    uint32_t reported_count;
 };
 
 static uint32_t
@@ -145,9 +155,70 @@ server_unit_of(const char* rel, char* out, size_t capacity)
         snprintf(out, capacity, "every type");
 }
 
+/* 1 the first time `rel` is reported in this check; 0 after. */
+static int
+first_report(struct Check* check, const char* rel)
+{
+    uint32_t slot;
+
+    if( (check->reported_count + 1) * 2 > check->reported_capacity )
+    {
+        uint32_t capacity = check->reported_capacity ? check->reported_capacity * 2 : 64;
+        char** grown =
+            (char**)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)capacity * sizeof(char*));
+
+        assert(grown);
+        memset(grown, 0, (size_t)capacity * sizeof(char*));
+        for( uint32_t i = 0; i < check->reported_capacity; i++ )
+        {
+            char* old = check->reported[i];
+
+            if( !old )
+                continue;
+            slot = rel_hash(old) & (capacity - 1);
+            while( grown[slot] )
+                slot = (slot + 1) & (capacity - 1);
+            grown[slot] = old;
+        }
+        ToriMem_Free(ToriMem_ServerContent(), check->reported);
+        check->reported = grown;
+        check->reported_capacity = capacity;
+    }
+    slot = rel_hash(rel) & (check->reported_capacity - 1);
+    while( check->reported[slot] )
+    {
+        if( strcmp(check->reported[slot], rel) == 0 )
+            return 0;
+        slot = (slot + 1) & (check->reported_capacity - 1);
+    }
+    {
+        size_t length = strlen(rel);
+        char* copy = (char*)ToriMem_Alloc(ToriMem_ServerContent(), length + 1);
+
+        assert(copy);
+        memcpy(copy, rel, length + 1);
+        check->reported[slot] = copy;
+        check->reported_count++;
+    }
+    return 1;
+}
+
+static void
+reported_free(struct Check* check)
+{
+    for( uint32_t i = 0; i < check->reported_capacity; i++ )
+        ToriMem_Free(ToriMem_ServerContent(), check->reported[i]);
+    ToriMem_Free(ToriMem_ServerContent(), check->reported);
+    check->reported = NULL;
+    check->reported_capacity = 0;
+    check->reported_count = 0;
+}
+
 static void
 report(struct Check* check, const char* what, const char* rel)
 {
+    if( check->dedupe && !first_report(check, rel) )
+        return;
     if( check->stale == 0 )
     {
         fprintf(stderr,
@@ -274,15 +345,17 @@ walk_new_sources(
     closedir(handle);
 }
 
-int
-ToriRSServer_PackCheck(
-    const char* label,
-    const char* pack_dir,
-    const char* content_dir)
+/*
+ * One manifest's text (modified in place: it is tokenised) into `check`, which
+ * keeps counting across calls: every entry checked, then the files the build
+ * never saw. The banner's first line is printed by report(); the footer is the
+ * caller's.
+ */
+static void
+check_manifest_text(
+    struct Check* check,
+    char* text)
 {
-    char path[1200];
-    size_t length;
-    char* text;
     char* line;
     char* roots[64];
     int root_count = 0;
@@ -290,20 +363,12 @@ ToriRSServer_PackCheck(
     int exclude_count = 0;
     char* lanes[16];
     int lane_count = 0;
-    struct Check check;
+    const char* content_dir = check->content_dir;
 
-    assert(label);
-    assert(pack_dir);
-    assert(content_dir);
-    snprintf(path, sizeof(path), "%s/pack.manifest", pack_dir);
-    text = read_whole(path, &length);
-    if( !text )
-        return TORIRSSERVER_PACKCHECK_NO_MANIFEST;
-
-    memset(&check, 0, sizeof(check));
-    check.label = label;
-    check.content_dir = content_dir;
-    check.server_pack = strncmp(text, "torirs-server-pack ", 19) == 0;
+    check->entries = NULL;
+    check->count = 0;
+    check->capacity = 0;
+    check->server_pack = strncmp(text, "torirs-server-pack ", 19) == 0;
     for( line = strtok(text, "\n"); line; line = strtok(NULL, "\n") )
     {
         struct Entry entry;
@@ -350,7 +415,7 @@ ToriRSServer_PackCheck(
                             &at);
             rel = fields == 3 ? line + 6 + at : NULL;
         }
-        else if( !check.server_pack && strncmp(line, "unit ", 5) == 0 )
+        else if( !check->server_pack && strncmp(line, "unit ", 5) == 0 )
         {
             unsigned rev;
             int at = 0;
@@ -362,37 +427,37 @@ ToriRSServer_PackCheck(
         if( !rel || !*rel )
             continue;
         entry.rel = rel;
-        if( check.count == check.capacity )
+        if( check->count == check->capacity )
         {
-            check.capacity = check.capacity ? check.capacity * 2 : 4096;
-            check.entries = (struct Entry*)ToriMem_Realloc(
+            check->capacity = check->capacity ? check->capacity * 2 : 4096;
+            check->entries = (struct Entry*)ToriMem_Realloc(
                 ToriMem_ServerContent(),
-                check.entries,
-                (size_t)check.capacity * sizeof(*check.entries));
-            assert(check.entries);
+                check->entries,
+                (size_t)check->capacity * sizeof(*check->entries));
+            assert(check->entries);
         }
-        check.entries[check.count++] = entry;
+        check->entries[check->count++] = entry;
     }
 
-    check.slot_capacity = 1024;
-    while( check.slot_capacity < (uint32_t)check.count * 2 + 16 )
-        check.slot_capacity *= 2;
-    check.slots =
-        (int32_t*)ToriMem_Alloc(ToriMem_ServerContent(), check.slot_capacity * sizeof(int32_t));
-    assert(check.slots);
-    memset(check.slots, -1, check.slot_capacity * sizeof(int32_t));
-    for( int i = 0; i < check.count; i++ )
+    check->slot_capacity = 1024;
+    while( check->slot_capacity < (uint32_t)check->count * 2 + 16 )
+        check->slot_capacity *= 2;
+    check->slots =
+        (int32_t*)ToriMem_Alloc(ToriMem_ServerContent(), check->slot_capacity * sizeof(int32_t));
+    assert(check->slots);
+    memset(check->slots, -1, check->slot_capacity * sizeof(int32_t));
+    for( int i = 0; i < check->count; i++ )
     {
-        uint32_t slot = rel_hash(check.entries[i].rel) & (check.slot_capacity - 1);
+        uint32_t slot = rel_hash(check->entries[i].rel) & (check->slot_capacity - 1);
 
-        while( check.slots[slot] >= 0 )
-            slot = (slot + 1) & (check.slot_capacity - 1);
-        check.slots[slot] = i;
+        while( check->slots[slot] >= 0 )
+            slot = (slot + 1) & (check->slot_capacity - 1);
+        check->slots[slot] = i;
     }
 
-    for( int i = 0; i < check.count; i++ )
-        check_entry(&check, &check.entries[i]);
-    if( check.server_pack )
+    for( int i = 0; i < check->count; i++ )
+        check_entry(check, &check->entries[i]);
+    if( check->server_pack )
     {
         char** inputs = NULL;
         int input_count = RSCache_ServerPackInputs(content_dir, (const char* const*)lanes, lane_count,
@@ -400,8 +465,8 @@ ToriRSServer_PackCheck(
 
         for( int i = 0; i < input_count; i++ )
         {
-            if( !known(&check, inputs[i]) )
-                report(&check, "new", inputs[i]);
+            if( !known(check, inputs[i]) )
+                report(check, "new", inputs[i]);
             RSCACHE_FREE(inputs[i]); /* RSCache_ServerPackInputs' */
         }
         RSCACHE_FREE(inputs);
@@ -424,9 +489,40 @@ ToriRSServer_PackCheck(
                 assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
                 kept[kept_count++] = exclusion;
             }
-            walk_new_sources(&check, roots[i], kept, kept_count);
+            walk_new_sources(check, roots[i], kept, kept_count);
         }
     }
+    ToriMem_Free(ToriMem_ServerContent(), check->slots);
+    ToriMem_Free(ToriMem_ServerContent(), check->entries);
+    check->slots = NULL;
+    check->entries = NULL;
+    check->count = 0;
+    check->capacity = 0;
+}
+
+int
+ToriRSServer_PackCheck(
+    const char* label,
+    const char* pack_dir,
+    const char* content_dir)
+{
+    char path[1200];
+    size_t length;
+    char* text;
+    struct Check check;
+
+    assert(label);
+    assert(pack_dir);
+    assert(content_dir);
+    snprintf(path, sizeof(path), "%s/pack.manifest", pack_dir);
+    text = read_whole(path, &length);
+    if( !text )
+        return TORIRSSERVER_PACKCHECK_NO_MANIFEST;
+
+    memset(&check, 0, sizeof(check));
+    check.label = label;
+    check.content_dir = content_dir;
+    check_manifest_text(&check, text);
 
     if( check.stale )
     {
@@ -440,9 +536,93 @@ ToriRSServer_PackCheck(
                 "torirsserver: ------------------------------------------------------------\n",
                 check.stale, pack_dir);
     }
-    ToriMem_Free(ToriMem_ServerContent(), check.slots);
-    ToriMem_Free(ToriMem_ServerContent(), check.entries);
     ToriMem_Free(ToriMem_ServerContent(), text);
+    return check.stale;
+}
+
+/* TorirsPackInputs_Check's report, into the banner. */
+static void
+inputs_report(
+    void* user,
+    const char* what,
+    const char* path)
+{
+    report((struct Check*)user, what, path);
+}
+
+int
+ToriRSServer_ServCacheInputsCheck(
+    const struct ToriRSServerCache* cache,
+    const char* content_dir)
+{
+    struct Check check;
+    char why[256] = "";
+    int manifest;
+    int scripts;
+    int differences;
+
+    assert(cache);
+    assert(content_dir);
+    manifest = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_MANIFEST);
+    scripts = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
+    if( manifest < 0 || (cache->has_scripts && scripts < 0) )
+    {
+        fprintf(stderr,
+                "torirsserver: the server cache %s's `%s` group has no %s: whether the cache "
+                "is fresh against %s cannot be told\n",
+                cache->dir, TORIRSPACK_GROUP_INPUTS,
+                manifest < 0 ? "input manifest (file 0)" : "script manifest (file 1)",
+                content_dir);
+        return -1;
+    }
+
+    memset(&check, 0, sizeof(check));
+    check.label = "server cache";
+    check.content_dir = content_dir;
+    check.dedupe = 1;
+    /* The records, name tables, layout, spawns and the scripts' blobs. */
+    differences = TorirsPackInputs_Check((const char*)cache->inputs.data[manifest],
+                                         cache->inputs.sizes[manifest], content_dir, inputs_report,
+                                         &check, why, sizeof(why));
+    if( differences < 0 )
+    {
+        fprintf(stderr, "torirsserver: the server cache %s's input manifest does not read: %s\n",
+                cache->dir, why);
+        return -1;
+    }
+    /* The script sources, against sscompile's own manifest of the compile the
+     * cache's scripts came from: the check today's script pack gets. */
+    if( scripts >= 0 )
+    {
+        uint32_t size = cache->inputs.sizes[scripts];
+        char* text = (char*)ToriMem_Alloc(ToriMem_ServerContent(), (size_t)size + 1);
+
+        assert(text);
+        memcpy(text, cache->inputs.data[scripts], size);
+        text[size] = '\0';
+        check_manifest_text(&check, text);
+        ToriMem_Free(ToriMem_ServerContent(), text);
+    }
+    reported_free(&check);
+
+    if( check.stale )
+    {
+        if( check.stale > PACKCHECK_SHOWN )
+            fprintf(stderr, "torirsserver:   ... and %d more\n", check.stale - PACKCHECK_SHOWN);
+        fprintf(stderr,
+                "torirsserver: %d stale; the server cache at %s runs as it was built.\n"
+                "torirsserver: Rebuild: compile the scripts (sscompile), then `torirspack build` "
+                "into a fresh directory\n"
+                "torirsserver: TORIRSSERVER_STALE=refuse makes this a refusal.\n"
+                "torirsserver: ------------------------------------------------------------\n",
+                check.stale, cache->dir);
+    }
+    else
+        fprintf(stderr,
+                "torirsserver: the server cache %s is fresh against %s: no input it was built "
+                "from has changed, none is gone and none is new%s\n",
+                cache->dir, content_dir,
+                scripts >= 0 ? " (records, layout, spawns, blobs and script sources)" : "");
     return check.stale;
 }
 

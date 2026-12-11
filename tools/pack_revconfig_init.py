@@ -2,7 +2,7 @@
 """Write a content tree's first pack revconfig, describing its files as they are.
 
     python3 tools/pack_revconfig_init.py --content <tree> [--base <cache dir>]
-        [--name osrs243] [--scripts <dir>] [--force]
+        [--name osrs243] [--scripts <dir>] [--lane <lane>]... [--force]
 
 Writes `<tree>/pack/<name>/pack_revconfig_<name>.ini` and the pack files and
 name tables it names (docs/PACK_REVCONFIG.md, phase 3). Nothing outside that
@@ -20,7 +20,10 @@ What it states, and where each fact comes from:
                       build's stamp), group `client_ids` (per config type, the
                       ids the client cache also holds), group `fields` (per
                       config type, the register its records were written
-                      with) and one name-table
+                      with), group `lanes` (the lanes the records and the
+                      scripts were composed with), group `inputs` (every file
+                      the build read, for the server's freshness check) and
+                      one name-table
                       group per server-only namespace, `<ns> @ ../<ns>.pack`
                       for every `pack/<ns>.pack` that is not an index's pack
                       file (stat, category: the names no config type
@@ -58,9 +61,13 @@ What it states, and where each fact comes from:
   [sources]           The content root, the base cache, its profile name
                       (meta.ini rev_name), the record-block
                       directories in rank order and the lanes a bake
-                      includes (every `ported/<lane>/lane.ini` saying
-                      `default=on`). rscache carries them; cachepack reads
-                      them.
+                      includes: each `--lane`, in order, then every
+                      `ported/<lane>/lane.ini` saying `default=on`
+                      (cachepack's rule). rscache carries them; cachepack
+                      and the server's packer read them. An included lane's
+                      `configs/all.<type>.compack` adds the ids its base
+                      index does not hold, pinned, as a client table
+                      (`tables/<lane>.<type>.compack`).
   [name_hashes]       A group whose pack line carries `hashname("...")` or
                       `hashcode(N)` has a reference-table name hash that is
                       not the hash of its name. The pack-file grammar has no
@@ -96,8 +103,10 @@ NAME_PACK = re.compile(r"^([A-Za-z][A-Za-z0-9_]*)\.pack$")
 # 0..36.
 SERVER_INDEX = 32
 # Its fixed groups; the server's packer (src/torirspack) supplies their bytes
-# and finds them by name (the index stores name hashes).
-SERVER_GROUPS = ["stamp", "client_ids", "fields"]
+# and finds them by name (the index stores name hashes). `lanes` is the lanes
+# the cache was composed with, `inputs` every file the build read
+# (src/torirspack/torirspack_format.h).
+SERVER_GROUPS = ["stamp", "client_ids", "fields", "lanes", "inputs"]
 # Added after them when the tree has compiled scripts.
 SCRIPTS_GROUP = "scripts"
 # The server cache's scripts index: the pack file sscompile writes beside its
@@ -204,7 +213,7 @@ def rel(path, start):
     return os.path.relpath(path, start).replace(os.sep, "/")
 
 
-def generate(content, out_name, base, force=False, scripts=None):
+def generate(content, out_name, base, force=False, scripts=None, lanes_named=None):
     content = os.path.abspath(content)
     pack_dir = os.path.join(content, "pack")
     out_dir = os.path.join(pack_dir, out_name)
@@ -227,7 +236,17 @@ def generate(content, out_name, base, force=False, scripts=None):
     lanes = sorted(l for l in os.listdir(os.path.join(content, "ported"))
                    if os.path.isdir(os.path.join(content, "ported", l))) \
         if os.path.isdir(os.path.join(content, "ported")) else []
-    included = [l for l in lanes if lane_default_on(content, l)]
+    # cachepack's rule (lanes_with_defaults): the lanes named, in that order,
+    # then every other lane whose lane.ini says `default=on`, by name.
+    included = []
+    for lane in lanes_named or []:
+        if lane not in lanes or not os.path.isfile(
+                os.path.join(content, "ported", lane, "lane.ini")):
+            raise Gap("--lane %s: no ported/%s/lane.ini" % (lane, lane))
+        if lane in included:
+            raise Gap("--lane %s: named twice" % lane)
+        included.append(lane)
+    included += [l for l in lanes if l not in included and lane_default_on(content, l)]
 
     files = {}          # relative path under out_dir -> text
     hashes = {}         # index -> pack basename of its .hashes
@@ -397,6 +416,7 @@ def generate(content, out_name, base, force=False, scripts=None):
         with open(path, "w", encoding="latin-1", newline="\n") as fh:
             fh.write(text)
     stats["files"] = len(files)
+    stats["lanes"] = included
     return revconfig, stats
 
 
@@ -404,12 +424,8 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
     """(client tables, server-only tables) of one config type, relative to
     out_dir. Writes the split ledgers into `files`."""
     pack_dir = os.path.join(content, "pack")
-    client = [rel(os.path.join(content, "configs", "all.%s.compack" % ty), out_dir)]
-    for lane in included:
-        lc = os.path.join(content, "ported", lane, "configs", "all.%s.compack" % ty)
-        if os.path.isfile(lc):
-            raise Gap("%s: an included lane's member index; cachepack folds it into the "
-                      "cache's and the generator does not know its side" % lc)
+    base_compack = os.path.join(content, "configs", "all.%s.compack" % ty)
+    client = [rel(base_compack, out_dir)]
     client_names = read_names(os.path.join(pack_dir, "%s.client" % ty))
     ledgers = []
     root = os.path.join(pack_dir, "%s.alloc" % ty)
@@ -468,6 +484,48 @@ def type_tables(content, out_dir, ty, lanes, included, files, stats):
         files[name] = ("; The lines of the %s ledgers pack/%s.client names: ours, on the "
                        "client.\n" % (ty, ty) + "".join(client_lines))
         client.append(name)
+    # An included lane's own member index (ported/<lane>/configs/all.<ty>.compack):
+    # a snapshot of the base's names plus the records the lane adds at fixed
+    # ids. cachepack (cp_names.c, merge_lane_compack) layers only the additions
+    # into the member index, so they are client records, pinned: an id the
+    # base index has keeps the base's name, a name the lane's ledger allocates
+    # is the ledger's, and an added name the base already uses at another id
+    # is an error.
+    if included:
+        base_ids = {}
+        base_names = {}
+        for i, nm, _ in read_id_table(base_compack, "compack"):
+            base_ids[i] = nm
+            base_names[nm] = i
+        for lane in included:
+            lc = os.path.join(content, "ported", lane, "configs", "all.%s.compack" % ty)
+            if not os.path.isfile(lc):
+                continue
+            added = []
+            for i, nm, n in read_id_table(lc, "compack"):
+                if i in base_ids or nm in seen:
+                    continue
+                if nm in base_names:
+                    raise Gap("%s:%d: %s is %d here and %d in %s" % (
+                        lc, n, nm, i, base_names[nm], rel(base_compack, content)))
+                if not name_ok(nm):
+                    raise Gap("%s:%d: %r is not a pack revconfig name" % (lc, n, nm))
+                added.append((i, nm))
+            # cachepack layers the lanes in order, so a later lane's copy of an
+            # id an earlier lane added is skipped like a base id (curses and
+            # summoning both carry varbit 20411), and a later lane's name at
+            # another id is the error above.
+            for i, nm in added:
+                base_ids[i] = nm
+                base_names[nm] = i
+            if not added:
+                continue
+            name = "tables/%s.%s.compack" % (lane, ty)
+            files[name] = ("; The records %s adds to the %s member index (ids the base's "
+                           "does not hold).\n" % (rel(lc, content), ty) +
+                           "".join("%d=%s\n" % (i, nm) for i, nm in added))
+            client.append(name)
+            stats["lane_compack"] = stats.get("lane_compack", 0) + len(added)
     stats["tables"] += len(client) + len(server)
     return client, server
 
@@ -508,6 +566,11 @@ def main(argv):
     ap.add_argument("--base", help="the base cache directory (default: meta.ini "
                                    "[source] dir)")
     ap.add_argument("--force", action="store_true", help="rewrite an existing revconfig")
+    ap.add_argument("--lane", action="append", default=[],
+                    help="build this lane in too (repeatable; in the order given, before "
+                         "the default=on lanes): its ported/<lane>/configs records, its member "
+                         "indexes and [sources] lanes. Compile the scripts with the same "
+                         "lanes (sscompile --lane)")
     ap.add_argument("--scripts", help="sscompile's output directory (default: "
                                       "<tree>/server/scripts/build); its scripts.pack, when "
                                       "there is one, becomes the server's scripts index")
@@ -522,7 +585,8 @@ def main(argv):
                   file=sys.stderr)
             return 2
     try:
-        path, stats = generate(args.content, name, args.base, args.force, args.scripts)
+        path, stats = generate(args.content, name, args.base, args.force, args.scripts,
+                               args.lane)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
@@ -531,6 +595,9 @@ def main(argv):
           "tables (%(split_ledgers)d ledgers split by side: %(client_alloc)d client lines, "
           "%(server_alloc)d server lines; %(restated)d restated ledger lines dropped), "
           "%(hashes)d name hashes, %(name_tables)d server-only name tables" % stats)
+    print("  lanes: %s%s" % (" ".join(stats["lanes"]) or "none",
+                             (" (%d record(s) from their member indexes)" % stats["lane_compack"])
+                             if stats.get("lane_compack") else ""))
     if stats["scripts"]:
         print("  scripts: index %d from %s/%s" % (SCRIPTS_INDEX, stats["scripts"], SCRIPTS_PACK))
     else:

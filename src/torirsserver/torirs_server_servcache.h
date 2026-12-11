@@ -22,8 +22,20 @@
  *     header and script.dbg);
  *   - every npc and obj spawn (the `mapspawns` index, its groups `spawns` and
  *     `spawn_squares`, torirs_mapspawns.h; ToriRSServer_ContentLoadSpawnsFromCache).
- *     A cache with no such index, one that does not decode, or one built with
- *     lanes is a refusal to boot.
+ *     A cache with no such index, or one that does not decode, is a refusal
+ *     to boot.
+ *
+ * Lanes: the `lanes` group says which lanes the records were composed with
+ * (`[sources] lanes`) and which the scripts were compiled with; the mapspawns
+ * index says which its rows were merged from. The boot loads exactly those
+ * lanes and refuses a cache whose three lists disagree
+ * (ToriRSServer_ServCacheLanesCheck, ToriRSServer_ContentLoadSpawnsFromCache).
+ *
+ * Freshness: the `inputs` group lists every file the build read, with its
+ * size and hash, and sscompile's manifest of the script sources. The boot
+ * checks both against the content tree and names what changed, as today's
+ * pack path does (ToriRSServer_ServCacheInputsCheck): a warning, a refusal
+ * under TORIRSSERVER_STALE=refuse.
  *
  * In that mode the server reads neither the server pack, nor script.dat /
  * script.idx, nor any `.spawn` file, and it refuses to boot unless the client
@@ -72,6 +84,14 @@ struct ToriRSServerCache
     struct TorirsPack_GroupFiles fields;
     /** `client_ids`: file id = config kind, a TorirsPack_IdsEncode list. */
     struct TorirsPack_GroupFiles client_ids;
+    /** `lanes`: what the records (and the scripts) were composed with. */
+    struct TorirsPack_Lanes lanes;
+    /** 1 when the cache packs scripts (it has a `scripts` group). */
+    int has_scripts;
+    /** `inputs`: file 0 the build's input manifest (torirs_pack_inputs.h),
+     *  file 1 sscompile's pack.manifest when the cache packs scripts. Read by
+     *  ToriRSServer_ServCacheInputsCheck (torirs_server_packcheck.h). */
+    struct TorirsPack_GroupFiles inputs;
     /** Index 2's groups, read on first use and kept until close: the loaders
      *  ask for some kinds more than once in one boot. */
     struct TorirsPack_GroupFiles kinds[TORIRSSERVER_SERVCACHE_KINDS];
@@ -80,8 +100,8 @@ struct ToriRSServerCache
 };
 
 /**
- * Open the server cache at `dir`: its `stamp`, `fields` and `client_ids`
- * groups must read. 1, or 0 after saying which part is missing.
+ * Open the server cache at `dir`: its `stamp`, `fields`, `client_ids`, `lanes`
+ * and `inputs` groups must read. 1, or 0 after saying which part is missing.
  */
 int
 ToriRSServer_ServCacheOpen(
@@ -152,6 +172,16 @@ int
 ToriRSServer_ServCacheStampCheck(
     const struct ToriRSServerCache* cache,
     const char* client_dir);
+
+/**
+ * The boot's lane check: the lanes the scripts were compiled with (when the
+ * cache packs scripts) must be the records' lanes, as a set, and a cache that
+ * packs scripts must say which. 1, or 0 after a refusal naming both lists.
+ * The spawns' lanes are held to the records' by
+ * ToriRSServer_ContentLoadSpawnsFromCache, in order.
+ */
+int
+ToriRSServer_ServCacheLanesCheck(const struct ToriRSServerCache* cache);
 
 /** The stamp as one line, `<layout hash>:<master crc>`; "" when the cache at
  *  `dir` has none. For the control channel's status. */

@@ -1374,7 +1374,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
 	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
-	torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
@@ -9231,7 +9231,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_dbinfo.c torirsserver/torirs_server_healthbarinfo.c \
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
-	torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirspack/torirspack_format.c \
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
@@ -10726,7 +10726,7 @@ torirspack: torirspack-lib
 		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
 		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between
@@ -10736,6 +10736,17 @@ test-pack-lock: | $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) -I$(SRC_DIR) -o $(OBJ_DIR)/pack_lock_test \
 		torirsserver/test/pack_lock_test.c torirsserver/torirs_pack_lock.c
 	./$(OBJ_DIR)/pack_lock_test
+
+# The server cache's input manifest (torirsserver/torirs_pack_inputs.h): written,
+# read back and checked against a small tree the test writes, each class of
+# input edited, removed and added in turn. No cache, no content tree.
+.PHONY: test-pack-inputs
+test-pack-inputs: torirspack-lib
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test \
+		torirsserver/test/pack_inputs_test.c torirsserver/torirs_pack_inputs.c \
+		torirsserver/torirs_spawn_text.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	./$(OBJ_DIR)/pack_inputs_test
 
 # The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
 # parser and the index's byte format, both under torirsserver/ and linked

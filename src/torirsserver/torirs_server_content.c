@@ -3781,16 +3781,21 @@ ToriRSServer_ContentLoad(
      *
      * Over a server cache the spawns are its mapspawns index, names resolved
      * and suppressions applied by the build, and no `.spawn` text is read. The
-     * cache records no lanes yet, so this world loads none, and an index built
-     * with any is refused, as is a cache with no index: the boot stops
-     * (ToriRSServer_ContentSpawnsRefused), it never falls back to the text. */
+     * lanes are the ones the cache's records were composed with (its `lanes`
+     * group): an index merged from any other list is refused, as is a cache
+     * with no index: the boot stops (ToriRSServer_ContentSpawnsRefused), it
+     * never falls back to the text. */
     if( ToriRSServer_ServPackCache(pack) )
     {
-        fprintf(stderr, "torirsserver: the server cache %s records no lanes (not supported "
-                        "yet): this world loads none\n",
-                pack->dir);
-        if( ToriRSServer_ContentLoadSpawnsFromCache(ToriRSServer_ServPackCache(pack), dir, NULL,
-                                                    0) < 0 )
+        struct ToriRSServerCache* cache = ToriRSServer_ServPackCache(pack);
+        const char* lanes[TORIRSPACK_LANE_LIST_MAX] = { 0 };
+
+        assert(cache->lanes.records.count >= 0);
+        assert(cache->lanes.records.count <= TORIRSPACK_LANE_LIST_MAX);
+        for( int l = 0; l < cache->lanes.records.count; l++ )
+            lanes[l] = cache->lanes.records.names[l];
+        if( ToriRSServer_ContentLoadSpawnsFromCache(cache, dir, lanes,
+                                                    cache->lanes.records.count) < 0 )
         {
             fprintf(stderr,
                     "torirsserver: REFUSING TO BOOT: the server cache %s gives no spawns this "

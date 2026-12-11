@@ -81,8 +81,9 @@ class Tree(unittest.TestCase):
         # The server-only index: the packer's three groups, then every
         # `pack/<ns>.pack` that is not an index's pack file, as a name table.
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = category @ ../category.pack",
-            "4 = stat @ ../stat.pack"])
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
+            "5 = category @ ../category.pack", "6 = stat @ ../stat.pack"])
+        self.assertEqual(stats["lanes"], ["lane_b"])
         self.assertEqual(stats["name_tables"], 2)
         # No compiled scripts: no scripts index, no `scripts` group or source.
         self.assertNotIn("scripts =", rc)
@@ -131,8 +132,8 @@ class Tree(unittest.TestCase):
                                         "33 = ../../server/scripts/build/scripts.pack"])
         self.assertNotIn("33 =", rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0])
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = scripts",
-            "4 = category @ ../category.pack", "5 = stat @ ../stat.pack"])
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
+            "5 = scripts", "6 = category @ ../category.pack", "7 = stat @ ../stat.pack"])
         # Elsewhere, by --scripts.
         other = os.path.join(self.root, "elsewhere")
         put(self.root, "elsewhere/scripts.pack", "0 = [proc,a]\n")
@@ -164,6 +165,65 @@ class Tree(unittest.TestCase):
         put(self.root, "pack/spawns.pack", "0=x\n")
         with self.assertRaises(init.Gap):
             init.generate(self.root, "osrs243", None, force=True)
+
+    def test_lanes_named(self):
+        # --lane: named lanes first, in the order given, then the default=on
+        # ones by name (cachepack's rule); each lane's configs is a root.
+        put(self.root, "ported/lane_c/lane.ini", "default=off\n")
+        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_c", "lane_a"])
+        rc = read(os.path.join(self.root, "pack/osrs243"), "pack_revconfig_osrs243.ini")
+        self.assertIn("lanes = lane_c lane_a lane_b\n", rc)
+        self.assertIn("configs = configs ported/lane_c/configs ported/lane_a/configs "
+                      "ported/lane_b/configs server/scripts", rc)
+        self.assertEqual(stats["lanes"], ["lane_c", "lane_a", "lane_b"])
+        # A default=on lane named explicitly is not repeated.
+        path, stats = init.generate(self.root, "osrs243", None, force=True,
+                                    lanes_named=["lane_b"])
+        self.assertEqual(stats["lanes"], ["lane_b"])
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "osrs243", None, force=True, lanes_named=["nope"])
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "osrs243", None, force=True,
+                          lanes_named=["lane_a", "lane_a"])
+
+    def test_lane_member_index(self):
+        # An included lane's member index: a snapshot of the base's ids (kept
+        # as the base names them) plus its own, which become a pinned client
+        # table. A name its ledger allocates stays the ledger's.
+        put(self.root, "ported/lane_a/configs/all.varp.compack",
+            "0=old_name_of_mcannon\n5=curses_varp\n6=lane_npc\n")
+        put(self.root, "ported/lane_a/pack/varp.alloc", "6=lane_npc\n")
+        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_a"])
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertEqual(body(read(out, "tables/lane_a.varp.compack")), ["5=curses_varp"])
+        self.assertIn("16 = varp @ ../../configs/all.varp.compack tables/lane_a.varp.compack",
+                      body(read(out, "2_configs.pack")))
+        self.assertEqual(stats["lane_compack"], 1)
+        # Not built in: not read.
+        path, stats = init.generate(self.root, "osrs243", None, force=True)
+        self.assertNotIn("lane_a.varp.compack", read(out, "2_configs.pack"))
+        # An added name the base holds at another id is an error.
+        put(self.root, "ported/lane_a/configs/all.varp.compack", "7=mcannon\n")
+        with self.assertRaises(init.Gap) as cm:
+            init.generate(self.root, "osrs243", None, force=True, lanes_named=["lane_a"])
+        self.assertIn("mcannon is 7 here and 0", str(cm.exception))
+
+    def test_lane_member_index_shared(self):
+        # Two included lanes carrying the same added record (curses and
+        # summoning both hold varbit 20411): the first lane's table has it,
+        # the second's skips it, as cachepack's layering does. The same name
+        # at another id in the later lane is an error.
+        put(self.root, "ported/lane_a/configs/all.varp.compack", "5=shared_varp\n")
+        put(self.root, "ported/lane_b/configs/all.varp.compack", "5=shared_varp\n8=b_varp\n")
+        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_a", "lane_b"])
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertEqual(body(read(out, "tables/lane_a.varp.compack")), ["5=shared_varp"])
+        self.assertEqual(body(read(out, "tables/lane_b.varp.compack")), ["8=b_varp"])
+        self.assertEqual(stats["lane_compack"], 2)
+        put(self.root, "ported/lane_b/configs/all.varp.compack", "9=shared_varp\n")
+        with self.assertRaises(init.Gap) as cm:
+            init.generate(self.root, "osrs243", None, force=True, lanes_named=["lane_a", "lane_b"])
+        self.assertIn("shared_varp is 9 here and 5", str(cm.exception))
 
     def test_hash_matches_rscache(self):
         # hash_djb2 over signed chars (RSCache_ArchiveNameHashDat2).

@@ -384,6 +384,15 @@ struct CP_Names
      * overlay, and the lane's own bake checks the full record.
      */
     struct LC_Pack lane[CP_TYPE_COUNT];
+    /**
+     * The records an included lane's own member index adds
+     * (`ported/<lane>/configs/all.<ns>.compack`, `merge_lane_compack`): also
+     * set in `packs`, and kept here as well because they are a *routing*
+     * statement too, the client-side twin of `alloc`'s: the lane's cache holds
+     * them, so the packer routes them to the client without a membership line
+     * (`routing_client_member`). Empty unless a lane is included.
+     */
+    struct LC_Pack lane_client[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
      *  so the report can distinguish real content names from `<type>_<id>`. */
     bool from_gameval[CP_TYPE_COUNT];

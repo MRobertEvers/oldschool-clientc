@@ -1161,13 +1161,9 @@ ToriRSServer_ScriptsLoad(
      */
     if( ToriRSServer_ServCacheEnv() )
     {
-        /* The cache carries no per-unit manifest and no script.dat mtime to
-         * hold the tree to: staleness against the content tree is NOT checked
-         * in this mode (not supported yet). */
-        fprintf(stderr,
-                "torirsserver: script staleness against the content tree is not checked: the "
-                "server cache records no build manifest (not supported yet with %s)\n",
-                TORIRSSERVER_SERVCACHE_ENV);
+        /* The cache carries sscompile's manifest of these scripts' sources
+         * (its `inputs` group), and the boot has already checked it against
+         * the content tree, under the same rule (ToriRSServer_ServCacheInputsCheck). */
         goto checked;
     }
     {

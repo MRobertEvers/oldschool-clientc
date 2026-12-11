@@ -81,10 +81,39 @@ ToriRSServer_ServCacheOpen(
         return 0;
     }
     if( !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_FIELDS, &cache->fields) ||
-        !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_CLIENT_IDS, &cache->client_ids) )
+        !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_CLIENT_IDS, &cache->client_ids) ||
+        !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_INPUTS, &cache->inputs) )
     {
         ToriRSServer_ServCacheClose(cache);
         return 0;
+    }
+    {
+        struct TorirsPack_GroupFiles lanes;
+        char why[256];
+        int index = 0;
+        int group = 0;
+        int ok;
+
+        if( !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_LANES, &lanes) )
+        {
+            ToriRSServer_ServCacheClose(cache);
+            return 0;
+        }
+        ok = lanes.count == 1 && lanes.ids[0] == 0;
+        if( !ok )
+            snprintf(why, sizeof(why), "%d file(s), not the one file 0", lanes.count);
+        ok = ok && TorirsPack_LanesDecode(lanes.data[0], lanes.sizes[0], &cache->lanes, why,
+                                          sizeof(why));
+        TorirsPack_GroupFilesFree(&lanes);
+        if( !ok )
+        {
+            fprintf(stderr, "torirsserver: server cache %s: the `%s` group does not read: %s\n",
+                    dir, TORIRSPACK_GROUP_LANES, why);
+            ToriRSServer_ServCacheClose(cache);
+            return 0;
+        }
+        cache->has_scripts =
+            TorirsPack_FindNamedGroup(cache->disk, TORIRSPACK_GROUP_SCRIPTS, &index, &group);
     }
     if( !RSCache_Dat2DiskReferenceTable(cache->disk, TORIRSSERVER_SERVCACHE_CONFIG_INDEX) )
     {
@@ -105,6 +134,7 @@ ToriRSServer_ServCacheClose(struct ToriRSServerCache* cache)
         TorirsPack_GroupFilesFree(&cache->kinds[kind]);
     TorirsPack_GroupFilesFree(&cache->fields);
     TorirsPack_GroupFilesFree(&cache->client_ids);
+    TorirsPack_GroupFilesFree(&cache->inputs);
     if( cache->disk )
         RSCache_Dat2DiskFree(cache->disk);
     memset(cache, 0, sizeof(*cache));
@@ -354,6 +384,43 @@ ToriRSServer_ServCacheStampCheck(
                 "%016llx, master_crc %08x, tag %s)\n",
                 resolved, (unsigned long long)cache->stamp.layout_hash, actual, ours_tag);
     return ok;
+}
+
+int
+ToriRSServer_ServCacheLanesCheck(const struct ToriRSServerCache* cache)
+{
+    char records[1200];
+    char scripts[1200];
+
+    assert(cache);
+    TorirsPack_LaneListText(&cache->lanes.records, records, sizeof(records));
+    if( cache->has_scripts != cache->lanes.has_scripts )
+    {
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: the server cache %s %s scripts, and its `%s` "
+                "group %s which lanes they were compiled with -- a cache this build of "
+                "`torirspack` did not write; rebuild it\n",
+                cache->dir, cache->has_scripts ? "packs" : "packs no", TORIRSPACK_GROUP_LANES,
+                cache->lanes.has_scripts ? "says" : "does not say");
+        return 0;
+    }
+    if( cache->has_scripts &&
+        !TorirsPack_LaneListSameSet(&cache->lanes.records, &cache->lanes.scripts) )
+    {
+        TorirsPack_LaneListText(&cache->lanes.scripts, scripts, sizeof(scripts));
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: the server cache %s's records were composed "
+                "with lane(s) %s and its scripts compiled with lane(s) %s: a script would run "
+                "against records of another composition. Compile the scripts with the "
+                "records' lanes and rebuild the cache\n",
+                cache->dir, records, scripts);
+        return 0;
+    }
+    fprintf(stderr, "torirsserver: the server cache %s was composed with lane(s) %s%s\n",
+            cache->dir, records,
+            cache->has_scripts ? " (records and scripts; the spawns are checked as they load)"
+                               : " (records; it packs no scripts)");
+    return 1;
 }
 
 void

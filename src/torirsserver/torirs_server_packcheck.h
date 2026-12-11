@@ -42,6 +42,25 @@ ToriRSServer_PackCheck(
     const char* pack_dir,
     const char* content_dir);
 
+struct ToriRSServerCache;
+
+/**
+ * The server cache's freshness (TORIRSSERVER_SERVER_CACHE): its `inputs`
+ * group against `content_dir`. File 0, the build's input manifest
+ * (torirs_pack_inputs.h): every record source, name table, layout file,
+ * `.spawn` file, blob and scripts.info, each edited, removed or new one named.
+ * File 1, sscompile's manifest of the script sources the cache's scripts were
+ * compiled from, checked as ToriRSServer_PackCheck checks a script pack's.
+ *
+ * Returns the number of stale entries, each named in one banner (or a line
+ * saying the cache is fresh), or -1 after a report when the group is not a
+ * manifest. Never refuses by itself; see ToriRSServer_PackStaleRefuses.
+ */
+int
+ToriRSServer_ServCacheInputsCheck(
+    const struct ToriRSServerCache* cache,
+    const char* content_dir);
+
 /** TORIRSSERVER_STALE=refuse: a stale unit stops the boot. */
 int
 ToriRSServer_PackStaleRefuses(void);

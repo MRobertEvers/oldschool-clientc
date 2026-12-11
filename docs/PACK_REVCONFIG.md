@@ -457,6 +457,56 @@ The server-only data that is not a record lives in a server-only index
 | `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
 | `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
 | `category`, `stat` | server-only name tables: one file per name, file id = its id |
+| `lanes` | the lanes this cache was composed with (below) |
+| `inputs` | every file the build read, so a boot can tell a stale cache (below) |
+
+**`lanes`**, one text file:
+
+```
+torirs-server-cache-lanes 1
+records <lane> <lane>... | -
+scripts <lane> <lane>... | -
+```
+
+`records` is `[sources] lanes`, in order. `scripts` is there exactly when
+the cache packs scripts, and is the lane list sscompile compiled with. The
+spawns' lanes are the ones the `mapspawns` index already stores. The build
+refuses a layout whose records, spawns and scripts were not composed from
+the same lanes, and the boot checks it again: records and scripts must name
+the same lanes in any order (sscompile orders lanes its own way), spawns
+must match records in order, because that is the merge order. It is its own
+group, not lines in `stamp`, because the stamp is the library's format and
+must match the client's `pack.stamp` byte for byte. At most 8 lanes.
+
+A lane's records reach the layout as tables: the generator's `--lane`
+(repeatable; default-on lanes follow the named ones) turns a lane's member
+index into a pinned client table holding only what the lane adds, and
+cachepack routes those names to the client output.
+
+**`inputs`**, file 0, text:
+
+```
+torirs-server-cache-inputs 1
+lanes <lane>... | -
+spawns <dir> | -
+blobs <dir> | -
+input <size> <mtime_ns> <hash16> <path>     ; sorted by path, one per file
+```
+
+It lists every file the build read: the record sources, registers, ledgers
+and name tables of the content tree and of the composed lanes, every
+`.spawn` file, every script blob with `scripts.info` and `scripts.pack`,
+and the pack revconfig with everything it reached. A path is relative to
+the content root, or absolute outside it. File 1, when the cache packs
+scripts, is sscompile's own manifest as the build read it.
+
+At boot the server checks every listed file (missing: `removed`; different
+bytes: `edited`; the mtime only lets it skip hashing a file whose size and
+mtime are unchanged) and walks the same directories again for files no
+line names (`new`). It behaves as today's pack does when stale: it names
+the files, warns and runs; `TORIRSSERVER_STALE=refuse` makes it refuse. A
+cache with no manifest always refuses. The base cache named by `--base` is
+not in the manifest.
 
 This removes the server pack's separate band archives and its special
 groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
@@ -738,19 +788,28 @@ share under `src/`.
      name and script, and two whole boots).
    - *Spawns at boot and the build lock: done.* In the new mode the
      spawns come from the `mapspawns` index and no `.spawn` file is opened;
-     a cache with no index, or one built with a lane, refuses to boot.
+     a cache with no index refuses to boot.
      `torirspack client`, `server` and `build` hold `<dir>/.pack.lock`
      exclusive on every directory they write, and the server holds the
      server cache's shared for the whole read, so a boot that meets a build
      says so and waits. The lock is one module (`torirs_pack_lock`) that
      the server and the packer both link.
+   - *Lanes and freshness: done.* The server cache records its lanes
+     (`lanes`) and every input the build read (`inputs`). A new-mode boot
+     loads exactly the recorded lanes, refuses a cache whose records,
+     spawns and scripts disagree on them, and names the files that changed
+     since the build. On the osrs243 tree with `scape2009_summoning` and
+     `rs558_ancient_curses`, the cache matches today's lane pack and
+     scripts (208,983 records and 56,778 scripts, 0 differ) and the
+     selftest is the same in both modes.
    - *Not in the new mode yet; each refuses or says so, none falls back to
-     today's pack:* live reload of records, of scripts and of spawns;
-     lanes; and any check that the cache is fresh against the content
-     tree. A build still refuses a directory that already holds a cache, so
-     the lock covers a fresh directory being written; replacing a cache
-     under a running server needs build-to-temporary-then-rename, which
-     comes with live reload.
+     today's pack:* live reload of records, of scripts and of spawns. A
+     build still refuses a directory that already holds a cache, so the
+     lock covers a fresh directory being written; replacing a cache under
+     a running server needs build-to-temporary-then-rename, which comes
+     with live reload. Today's deploy pairs a lane-free server pack with
+     lane scripts; the new mode refuses that mix, so making it the default
+     means building one composition end to end.
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase
